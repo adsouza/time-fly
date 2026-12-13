@@ -402,7 +402,7 @@ argv and the query string into one `LaunchArgs`.
 | `ScatterPlugin`, `BoulderPlugin`, `PlantPlugin` | `scatter`, `boulders`, `plants` | Instanced rocks and plants around the fly; the plant plugin also hosts land wildlife. |
 | `SettlementPlugin` | `settlement` | Settlement tiles streamed around the camera, drawn with each culture's kit. |
 | `AerialwaysPlugin` | `aerialways` | Fits nearby passenger cables to the terrain and animates trams and gondolas. |
-| `RailwayPlugin` | `railways` | Streams dated track, reserves tree clearance and builds bridges over drawn water. |
+| `RailwayPlugin` | `railways` | Streams dated track, reserves space for railways and builds bridges and viaducts. |
 | `ShipsPlugin` | `ships` | Vessel routes for the shown era, boats sailing on the region's drawn water, and boats moored at harbours. Marine wildlife shares its pool. |
 | `AirportsPlugin` | `airports` | Local airfields: strips, aprons and buildings, and aircraft flying the field's schedule. |
 | `LandmarksPlugin` | `landmarks` | The landmarks reaching the region, in their stage, in three tiers by distance, with colliders. |
@@ -549,11 +549,19 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   anchor. Cabins follow the same sampled spans as the cables, driven by virtual time.
 - **Railways** (`railways.rs`, `railways/bridge.rs`) load [5-degree tiles](data/README.md#railway-tracks)
   for the current region. The tree and canopy streams share an index of active tracks.
+  In the present day, settlement placement also uses the surveyed segments of that
+  index to keep generated buildings clear. Mapped footprints keep priority. The
+  survey covers the building stream's outer ring, tile diagonal and site reach.
+  Surveyed tracks bypass mountain grading. Their encoded endpoint rises interpolate
+  above drawn ground, including where the radius or an airfield clips the edge.
+  `railways/urban.rs` draws steel girders, masonry arches, concrete spans or sloping
+  earth shoulders. Nearby spans get additional detail. The water deck still sets
+  a minimum elevation at river crossings.
   The bridge builder samples the water ribbon and depth along each edge at intervals of
   up to 10 m. It raises the deck 8 m over water and follows connected edges up to 160 m
   inland to taper the approaches. Piers, girders and trusses are procedural scenery.
-  The dataset does not identify individual bridge designs or their construction dates.
-  On land, `railways/mountain.rs` estimates a bed elevation from terrain up to 400 m
+  The water crossings have no individual construction dates.
+  On unsurveyed land, `railways/mountain.rs` estimates a bed elevation from terrain up to 400 m
   along each side of a connected alignment. It stops at junctions and leaves water
   approaches to the bridge builder. Raised sections get viaducts. Lowered sections
   expose rock walls and transition to lined tunnels at 8 m of cover. A spatial index

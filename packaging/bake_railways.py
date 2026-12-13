@@ -6,6 +6,7 @@
 
 import argparse
 import hashlib
+import json
 import math
 import os
 import re
@@ -15,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import zlib
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -28,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 _BAKE = str(ROOT / "tools" / "bake")
 if _BAKE not in sys.path:
     sys.path.insert(0, _BAKE)
-from timefly_bake.log import configure, traced
+from timefly_bake.log import configure, traced  # noqa: E402
 ASSETS = ROOT / "crates/timefly/assets/railways"
 MODERN = "https://raw.githubusercontent.com/cartobaldrica/RailGlobe/03113874fdd15e89bf1588860d6f485b0e7a3f67/data/processing/railroads.parquet"
 MODERN_SHA = "47b8e72964d320a85e8965a959ec6abee4aeb0312aa4139be2ea40149f1f1e34"
@@ -85,6 +87,10 @@ def bake(modern, history, out):
                 )
                 stats["dated_edges" if start else "modern_edges"] += 1
 
+    survey = ROOT / "data/railways"
+    boxes = json.loads((survey / "boxes.json").read_text())
+    mask = shapely.union_all([shapely.box(*b) for b in boxes.values()])
+    shapely.prepare(mask)
     db = duckdb.connect(config={"threads": 1})
     rows = db.execute(
         """select kind, geometry from read_parquet(?)
@@ -94,8 +100,17 @@ def bake(modern, history, out):
     while batch := rows.fetchmany(2048):
         for kind, geom in batch:
             stats[kind] += 1
-            for line in shapely.get_parts(shapely.from_wkb(geom)):
-                add(list(line.coords), 0, 0)
+            track = shapely.from_wkb(geom)
+            if mask.intersects(track):
+                track = track.difference(mask)
+            for line in shapely.get_parts(track):
+                if line.geom_type == "LineString":
+                    add(list(line.coords), 0, 0)
+    # Only modern records (start == 0) reuse the end year for the deck
+    # style and endpoint heights. Old modern records have a zero here.
+    raw = zlib.decompress((survey / "survey.zlib").read_bytes())
+    for x, y, u, v, code in struct.iter_unpack("<iiiiH", raw):
+        add([(x / 1e5, y / 1e5), (u / 1e5, v / 1e5)], 0, code)
     with history.open("rb") as f:
         for way in ijson.items(f, "elements.item", use_float=True):
             if is_test_feature(f"w{way['id']}", way["tags"]):

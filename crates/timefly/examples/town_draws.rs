@@ -527,6 +527,7 @@ fn kit_scene(world: &mut World) -> (usize, usize) {
         forms: forms.clone(),
         city_block: block.clone(),
         detached: block.clone(),
+        brownstone: block.clone(),
         block,
         platform,
         materials,

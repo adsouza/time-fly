@@ -114,6 +114,11 @@ const RECESSED: u32 = 8u;
 const PROJECTING: u32 = 9u;
 const BALCONY_SLAB: u32 = 10u;
 const BALCONY_RAIL: u32 = 11u;
+const BROWNSTONE_FRONT: u32 = 12u;
+const BROWNSTONE_REAR: u32 = 13u;
+const SANDSTONE: u32 = 14u;
+const IRON: u32 = 15u;
+const CORNICE: u32 = 16u;
 const CONCRETE: vec3<f32> = vec3<f32>(0.62, 0.56, 0.46);
 const GUARD_GLASS: vec3<f32> = vec3<f32>(0.115, 0.22, 0.255);
 const RAIL_METAL: vec3<f32> = vec3<f32>(0.042, 0.054, 0.063);
@@ -227,6 +232,65 @@ fn band_integral(x: f32, period: f32, lo: f32, hi: f32) -> f32 {
     let k = floor(x / period);
     let r = x - k * period;
     return k * (hi - lo) + clamp(r - lo, 0.0, hi - lo);
+}
+
+// LPC high-stoop rowhouse. The left bay meets the landing at 0.16 of
+// the height. Keep three bays across different lot widths. Distances to
+// sills, lintels and sash bars are filtered in the same space as the wall.
+fn brownstone(p: vec2<f32>, half: f32, height: f32, w: vec2<f32>,
+              seed: u32, front: bool, stone: vec3<f32>) -> vec4<f32> {
+    let bay = 2.0 * half / 3.0;
+    let x = (p.x + half) / bay;
+    let y = p.y / height;
+    let basement = y < 0.16;
+    let parlour = y >= 0.16 && y < 0.46;
+    let door = front && parlour && x < 1.0;
+    let bottom = select(select(0.46, 0.69, y >= 0.69), select(0.16, 0.0, basement), y < 0.46);
+    let foot = bottom + select(0.044, 0.0, door);
+    let head = select(select(bottom + 0.194, 0.397, parlour), 0.127, basement);
+    let dx = abs(fract(x) - 0.5) * bay;
+    let radius = bay * select(0.245, 0.30, door);
+    let aa = max(w, vec2<f32>(0.008));
+    let edge = vec2<f32>(radius - dx, min(y - foot, head - y) * height);
+    let mask = clamp(edge / aa + 0.5, vec2<f32>(0.0), vec2<f32>(1.0));
+    var wall = stone * select(1.0, 0.76, basement);
+    let detail = 1.0 - smoothstep(0.08, 0.45, max(w.x, w.y));
+    if front {
+        let courses = filtered_band(p.y, aa.y, select(0.54, 0.34, basement), 0.0, 0.021);
+        wall *= 1.0 - select(0.14, 0.35, basement) * courses;
+        if abs(y - 0.16) < 0.008 {
+            wall = stone * select(0.55, 1.45, y > 0.16);
+        }
+    }
+    if edge.x > -0.16 && edge.y > -0.13 {
+        // Raised surround with a shadow beneath each projecting stone hood.
+        wall *= mix(1.0, select(1.26, 0.56, y < foot), detail);
+    }
+    if dx < radius + 0.23 && y > head && y < head + 0.014 {
+        wall = stone * select(0.57, 1.58, y > head + 0.004);
+    }
+    let pane = unit(seed ^ (u32(x) + 7u * u32(bottom * 100.0)));
+    var glass = vec3<f32>(0.037, 0.063, 0.084) * (0.65 + 1.5 * pane);
+    let bar = abs(y - (foot + head) * 0.5) * height;
+    var sash = min(min(edge.x, edge.y), min(2.0 * dx, 1.7 * bar));
+    var frame = vec3<f32>(0.43, 0.34, 0.25);
+    if door {
+        frame = vec3<f32>(0.026, 0.016, 0.011);
+        sash = min(min(edge.x, edge.y), min(dx, abs(y - 0.353) * height));
+        if y < 0.353 {
+            // Paired wooden leaves with a recessed panel above and below the lock rail.
+            let panel = abs(fract((y - 0.16) / 0.0965) - 0.5);
+            let inset = min(min(dx, radius - dx) - 0.09, (0.38 - panel) * height * 0.0965);
+            glass = vec3<f32>(0.085, 0.038, 0.021)
+                * mix(1.0, select(0.48, 1.6, inset < 0.03), detail * step(0.0, inset));
+        }
+    }
+    let trim = detail * (1.0 - smoothstep(0.035, 0.085, sash));
+    let opening = mask.x * mask.y;
+    let colour = mix(wall, mix(glass, frame, trim), opening);
+    let average = mix(stone, vec3<f32>(0.062, 0.075, 0.085), 0.32);
+    let fade = smoothstep(0.35, 1.3, max(w.x, w.y));
+    return vec4<f32>(mix(colour, average, fade), opening * (1.0 - trim) * (1.0 - fade));
 }
 
 // A whole number of bays fits between corners, including on short return
@@ -615,6 +679,26 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
         albedo = finish.rgb;
         glazing = finish.a;
     }
+    if code == BROWNSTONE_FRONT || code == BROWNSTONE_REAR || code == SANDSTONE {
+        let stone = mix(vec3<f32>(0.19, 0.072, 0.039), vec3<f32>(0.43, 0.235, 0.145),
+                        unit(seed ^ 0xb51c4ae3u)) * jitter * weather;
+        if code == SANDSTONE {
+            albedo = stone * 1.14;
+        } else {
+            let finish = brownstone(in.face_m, in.openings.y, in.openings.z, face_w,
+                seed, code == BROWNSTONE_FRONT, select(albedo, stone, code == BROWNSTONE_FRONT));
+            albedo = finish.rgb;
+            glazing = finish.a;
+        }
+    }
+    if code == IRON {
+        albedo = RAIL_METAL * 0.52;
+    }
+    if code == CORNICE {
+        let brackets = filtered_band(in.face_m.x, max(face_w.x, 0.001), 0.45, 0.0, 0.14);
+        let lip = step(0.954, in.face_m.y / in.openings.z);
+        albedo = vec3<f32>(0.067, 0.044, 0.033) * (1.0 + brackets + lip);
+    }
     if code == BALCONY_SLAB {
         albedo = CONCRETE * jitter;
     }
@@ -638,9 +722,12 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
         let side = select(1u, 2u, face.x > 0.0) + select(0u, 2u, face.z > 0.0);
         albedo = ivy(in.face_m, in.openings.y, in.openings.z, seed ^ (side * 7919u), pixel, albedo);
     }
-    let normal = select(bent, face, block || painted || glazing > 0.25);
+    // The brick normal map belongs to the rear and party walls. The
+    // dressed stone, wooden cornice and ironwork each have a smooth finish.
+    let smooth_finish = code == BROWNSTONE_FRONT || code == SANDSTONE || code == CORNICE || code == IRON;
+    let normal = select(bent, face, block || smooth_finish || painted || glazing > 0.25);
     let roughness = mix(
-        select(nr.w, 0.95, block || painted),
+        select(nr.w, 0.95, block || smooth_finish || painted),
         GLASS_ROUGHNESS,
         glazing,
     );

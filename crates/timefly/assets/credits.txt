@@ -210,14 +210,16 @@ Aerial tramways and gondolas
   Filtered ways and supports with opening years, paint and height estimates.
 
 Railway tracks
-  (c) OpenStreetMap contributors via Protomaps and RailGlobe.
+  (c) OpenStreetMap contributors via Protomaps, RailGlobe, BBBike and Geofabrik.
+  https://download.bbbike.org/osm/bbbike/
+  https://download.geofabrik.de/
   https://www.openstreetmap.org/copyright
   https://cartobaldrica.github.io/RailGlobe/
   Dated ways (c) OpenHistoricalMap contributors (CC0, public domain or ODbL).
   https://www.openhistoricalmap.org/copyright
   The separate assets/railways database is available under ODbL 1.0.
   https://opendatacommons.org/licenses/odbl/1-0/
-  Changes include filtering, year intervals, quantization and spatial indexing.
+  Changes include filtering, year intervals, estimated deck heights and indexing.
 
 Great Wall course
   (c) OpenStreetMap contributors. https://www.openstreetmap.org/copyright

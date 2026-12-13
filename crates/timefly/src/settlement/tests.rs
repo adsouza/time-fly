@@ -1184,3 +1184,39 @@ fn a_city_blocks_box_marks_only_its_top_for_roofs() {
     assert_eq!(seed >> 16 & 1, 1);
     assert!(seed < 1 << 24);
 }
+
+#[test]
+fn brownstone_stoops_leave_the_front_garden_open() {
+    use timefly_core::settlement::{
+        Building, KitId, OrientedRect, architecture::Design, layout::MATERIAL_BAKED_BRICK,
+    };
+    let b = super::tiles::PlacedBuilding {
+        building: Building {
+            footprint: OrientedRect {
+                centre: [7., -9.],
+                half: [3., 8.],
+                yaw: 0.55,
+            },
+            height_m: 12.,
+            form: Design::Brownstone.form(),
+            material: MATERIAL_BAKED_BRICK,
+        },
+        ground_m: 50.,
+        seed: 0,
+        kit: KitId(0),
+        mesh: super::meshes::regional_index(Design::Brownstone),
+        platform_base_m: None,
+        stone_platform: false,
+        temperate: true,
+        band: Band::Any,
+    };
+    let world = super::meshes::building_transform(&b.building, b.ground_m);
+    let blocked = |p| {
+        b.obstacles()
+            .any(|o| o.holds(world.transform_point(p).as_dvec3(), 0.))
+    };
+    assert!(blocked(Vec3::new(0., 0.8, 0.26)));
+    assert!(blocked(Vec3::new(-0.33, 0.11, 0.35)));
+    assert!(!blocked(Vec3::new(-0.33, 0.32, 0.35)));
+    assert!(!blocked(Vec3::new(0.25, 0.11, 0.35)));
+}

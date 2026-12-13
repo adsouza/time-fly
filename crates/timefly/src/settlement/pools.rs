@@ -70,6 +70,7 @@ pub struct SettlementAssets {
     /// A city street block's box ([`city_block_mesh`]).
     pub city_block: Handle<Mesh>,
     pub detached: Handle<Mesh>,
+    pub brownstone: Handle<Mesh>,
     /// A raised building's platform: a unit box ([`platform_mesh`]).
     pub platform: Handle<Mesh>,
     /// Each kit family's material, by [`KitId`].
@@ -101,6 +102,7 @@ pub(super) fn load_settlement_assets(
         balconies: balconies::variants().map(|m| meshes.add(m)).collect(),
         city_block: meshes.add(city_block_mesh()),
         detached: meshes.add(super::meshes::detached_mesh()),
+        brownstone: meshes.add(super::meshes::brownstone(true)),
         platform: meshes.add(platform_mesh()),
         finishes: Finish::ALL
             .into_iter()
@@ -173,6 +175,8 @@ pub fn spawn_building(
         (mesh.clone(), if block { block_range } else { full_range })
     } else if block && b.band == Band::CityBlock {
         (assets.city_block.clone(), block_range)
+    } else if block && b.building.form == Design::Brownstone.form() {
+        (assets.brownstone.clone(), block_range)
     } else if block && b.band == Band::Detached {
         (assets.detached.clone(), block_range)
     } else if block {

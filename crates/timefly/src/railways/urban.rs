@@ -1,0 +1,242 @@
+//! Surveyed rail beds. Only modern edges use the end-year word for a
+//! construction style and two six-bit heights in half metres.
+use super::{Vec3, Vec3Swizzles, bridge::Structure};
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(super) enum Style {
+    Ground,
+    Steel,
+    Brick,
+    Concrete,
+    Earth,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Survey {
+    pub style: Style,
+    rise: [f32; 2],
+}
+
+impl Survey {
+    pub fn decode(start: u16, word: u16) -> Option<Self> {
+        if start != 0 {
+            return None;
+        }
+        let style = match word >> 12 {
+            1 => Style::Ground,
+            2 => Style::Steel,
+            3 => Style::Brick,
+            4 => Style::Concrete,
+            5 => Style::Earth,
+            _ => return None,
+        };
+        Some(Self {
+            style,
+            rise: [
+                f32::from((word >> 6) & 63) * 0.5,
+                f32::from(word & 63) * 0.5,
+            ],
+        })
+    }
+
+    pub fn at(self, t: f64) -> f32 {
+        self.rise[0] + (self.rise[1] - self.rise[0]) * t as f32
+    }
+
+    pub fn clip(self, lo: f64, hi: f64) -> Self {
+        Self {
+            rise: [self.at(lo), self.at(hi)],
+            ..self
+        }
+    }
+}
+
+const IRON: [f32; 3] = [0.119, 0.092, 0.078];
+const RUST: [f32; 3] = [0.255, 0.129, 0.072];
+const CONCRETE: [f32; 3] = [0.45, 0.43, 0.38];
+const BRICK: [f32; 3] = [0.44, 0.128, 0.062];
+
+impl Structure {
+    pub(super) fn urban_span(
+        &mut self,
+        a: Vec3,
+        b: Vec3,
+        side: Vec3,
+        style: Style,
+        rise: [f32; 2],
+        pier: bool,
+    ) {
+        let y = Vec3::Y;
+        let along = (b - a).normalize_or_zero();
+        let near = a.xz().length_squared() < 800. * 800.;
+        let [ha, hb] = rise;
+        if style == Style::Earth {
+            // Sloping shoulders leave the ballast visible down the centre.
+            for sign in [-1., 1.] {
+                let s = side * sign;
+                let foot = |p: Vec3, h: f32| p + s * (2.2 + h * 0.85) - y * (h + 2.);
+                self.face(
+                    [
+                        a + s * 1.92 - y * 0.04,
+                        b + s * 1.92 - y * 0.04,
+                        foot(b, hb),
+                        foot(a, ha),
+                    ],
+                    [0.24, 0.27, 0.125],
+                );
+            }
+            return;
+        }
+        let steel = style == Style::Steel;
+        let color = match style {
+            Style::Steel => IRON,
+            Style::Brick => BRICK,
+            _ => CONCRETE,
+        };
+        self.beam(
+            a - along * 0.09 - y * 0.46,
+            b + along * 0.09 - y * 0.46,
+            side,
+            4.16,
+            0.84,
+            color,
+        );
+        if near {
+            for sign in [-1., 1.] {
+                let offset = side * (sign * 2.03);
+                if steel {
+                    // Flanges, stiffeners and handrails at street level.
+                    if a.xz().length_squared() < 300. * 300. {
+                        for t in [0., 0.5] {
+                            let post = a.lerp(b, t) + offset;
+                            self.beam(post - y * 1.24, post + y * 0.21, side, 0.34, 0.12, IRON);
+                            self.beam(post + y * 0.18, post + y, side, 0.075, 0.075, IRON);
+                        }
+                        self.beam(a + offset + y, b + offset + y, side, 0.085, 0.085, IRON);
+                        self.beam(
+                            a + offset + y * 0.21,
+                            b + offset + y * 0.21,
+                            side,
+                            0.33,
+                            0.11,
+                            IRON,
+                        );
+                    }
+                    self.beam(
+                        a + offset - y * 0.52,
+                        b + offset - y * 0.52,
+                        side,
+                        0.21,
+                        1.42,
+                        RUST,
+                    );
+                    self.beam(
+                        a + offset - y * 1.24,
+                        b + offset - y * 1.24,
+                        side,
+                        0.32,
+                        0.12,
+                        IRON,
+                    );
+                } else {
+                    self.beam(a + offset, b + offset, side, 0.22, 0.42, CONCRETE);
+                }
+            }
+        }
+        if style == Style::Brick && near {
+            self.arch(a, b, side, rise);
+        } else if pier || style == Style::Brick {
+            let foot = a - y * (ha + 3.);
+            if steel {
+                for sign in [-1., 1.] {
+                    let post = side * (1.72 * sign);
+                    self.beam(foot + post, a + post - y, side, 0.42, 0.46, IRON);
+                    if near {
+                        for dir in [-1., 1.] {
+                            let knee = a + post - y * 3.;
+                            self.beam(
+                                knee,
+                                a + post + along * (dir * 1.6) - y,
+                                side,
+                                0.28,
+                                0.32,
+                                RUST,
+                            );
+                        }
+                    }
+                }
+                self.beam(
+                    a - side * 2.14 - y * 1.4,
+                    a + side * 2.14 - y * 1.4,
+                    along,
+                    0.55,
+                    0.48,
+                    IRON,
+                );
+            } else {
+                let width = if style == Style::Brick { 4.1 } else { 1.4 };
+                self.beam(foot, a - y, side, width, 1.4, color);
+                self.beam(a - y * 1.83, a - y * 0.78, side, 3.96, 1.7, color);
+            }
+        }
+    }
+
+    fn arch(&mut self, a: Vec3, b: Vec3, side: Vec3, rise: [f32; 2]) {
+        let y = Vec3::Y;
+        let edge = side * 2.04;
+        let radius = (0.44 * a.xz().distance(b.xz())).min(3.6);
+        // A solid spandrel around an open, shaded barrel vault.
+        let mut last = None;
+        for i in 0..=8 {
+            let theta = std::f32::consts::PI * (i as f32 / 8.);
+            let p = a.lerp(b, 0.5 - 0.5 * theta.cos()) - y * 0.82;
+            let q = p - y * (0.42 + radius * (1. - theta.sin()));
+            if let Some((top, base)) = last {
+                self.face(
+                    [base - edge, base + edge, q + edge, q - edge],
+                    [0.19, 0.055, 0.031],
+                );
+                for s in [-edge, edge] {
+                    self.face([top + s, p + s, q + s, base + s], BRICK);
+                    let offset = s * 1.006;
+                    self.face(
+                        [
+                            base + offset,
+                            q + offset,
+                            q + offset + y * 0.27,
+                            base + offset + y * 0.27,
+                        ],
+                        [0.64, 0.29, 0.14],
+                    );
+                }
+            }
+            last = Some((p, q));
+        }
+        for (p, h) in [(a, rise[0]), (b, rise[1])] {
+            self.beam(
+                p - y * (h + 2.),
+                p - y * (radius + 1.1),
+                side,
+                4.08,
+                1.12,
+                BRICK,
+            );
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn historical_dates_and_unsurveyed_lines_have_no_deck() {
+        assert!(Survey::decode(1900, 9999).is_none());
+        assert!(Survey::decode(0, 0).is_none());
+        assert!(Survey::decode(0, 0xffff).is_none());
+        let deck = Survey::decode(0, 0x5010).unwrap();
+        assert_eq!(deck.style, Style::Earth);
+        assert_eq!(deck.clip(0.25, 0.75).rise, [2., 6.]);
+        assert_eq!(deck.clip(0.75, 0.25).rise, [6., 2.]);
+    }
+}

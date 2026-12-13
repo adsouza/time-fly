@@ -49,7 +49,7 @@ Verified downloads are kept in the system cache under `time-fly/tables` and `tim
 
 ## Run from source
 
-Time Fly uses Rust and Bevy. With `rustup` and `uv` installed, run these commands from the repository root to fetch the datasets (about 650 MB), bake the globe, the region tiles and the past climate, and launch the desktop app. The climate bake streams only the parts of its source file it needs, so it downloads about 40 MB more. Railway preparation uses curl to download about 130 MB of compressed source data and produces about 95 MB of local tiles.
+Time Fly uses Rust and Bevy. With `rustup` and `uv` installed, run these commands from the repository root to fetch the datasets (about 650 MB), bake the globe, the region tiles and the past climate, and launch the desktop app. The climate bake streams only the parts of its source file it needs, so it downloads about 40 MB more. Railway preparation uses curl to download about 130 MB of compressed source data and produces about 101 MB of local tiles.
 
 For desktop play with on-demand downloads, skip the `timefly-bake tiles`, `packaging/bake_railways.py`, `packaging/fetch_modern.py` and `packaging/fetch_osm_history.py` commands. The globe and climate still need their local bakes. `cargo run` reads world tables straight from the checkout's `data/` directory. For a standalone offline binary, run `python3 packaging/stage_tables.py data PATH_TO_BINARY_DIR/assets/tables` from the matching checkout. For a complete offline installation, run all the commands. The historical OSM download adds about 247 MB of installed surveys and the modern download adds about 119 MB. Web builds stream both directly. Run the [modern survey fetch](data/modern/) before testing the game’s survey readers or rebuilding packs.
 

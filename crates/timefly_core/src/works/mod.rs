@@ -81,7 +81,7 @@ fn polyline_distance(points: &[DVec2], p: DVec2) -> f64 {
 
 /// Whether the segment `a`–`b` comes within `r` of a rectangle (`centre`, unit `axis` of its
 /// first side, `half` sizes): it meets the rectangle widened by `r` (corners square).
-fn segment_meets_rect(
+pub fn segment_meets_rect(
     a: DVec2,
     b: DVec2,
     (centre, axis, half): (DVec2, DVec2, DVec2),

@@ -85,6 +85,7 @@ designs!(
     Stockyard,
     Vimana,
     Factory,
+    Brownstone,
 );
 
 impl Design {
@@ -292,6 +293,16 @@ fn tradition(site: &Site, age: YearsBp) -> Option<Tradition> {
 
 /// Work within the existing water, vegetation and collision budgets.
 pub fn regional_layout(site: &Site, age: YearsBp) -> Layout {
+    if let super::SiteOrigin::Fabric(d) = site.origin
+        && matches!(site.style, Style::Modern | Style::Metro)
+        && age.calendar_year() >= 1840.
+    {
+        let (lat, lon) = geo_to_latlon(render_to_geo(site.centre));
+        let share = brownstone_share(lat, lon, age.calendar_year());
+        if share > 0. {
+            return super::fabric::layout_with_brownstones(d, site, share);
+        }
+    }
     let mut out = layout(site);
     super::south_asia::mix(site, age, &mut out);
     let Some(t) = tradition(site, age) else {
@@ -368,4 +379,58 @@ pub fn regional_layout(site: &Site, age: YearsBp) -> Layout {
         b.form = design.form();
     }
     out
+}
+
+/// Approximate share of residential blocks with high-stoop rowhouses. These
+/// are art direction for already built districts, not a survey of addresses.
+/// Neighbourhood centres (degrees), radius (km), first era and peak share.
+/// See NYC LPC's Rowhouse Manual and historic district maps, Boston's South
+/// End, Albany's Center Square and the Spruce Street houses in Philadelphia.
+pub fn brownstone_share(lat: f64, lon: f64, year: f64) -> f64 {
+    if year < 1840. || !(39.8..43.).contains(&lat) || !(-76.0..-70.9).contains(&lon) {
+        return 0.;
+    }
+    let east = 111.2 * lat.to_radians().cos();
+    let mut share: f64 = 0.;
+    for (y, x, radius, start, peak) in [
+        // Brooklyn, from the Heights through the western and central belts.
+        (40.694, -73.996, 1.25, 1840., 0.90), // Brooklyn Heights
+        (40.683, -73.995, 1.55, 1850., 0.90), // Cobble Hill / Carroll Gardens
+        (40.688, -73.969, 1.70, 1850., 0.88), // Fort Greene / Clinton Hill
+        (40.674, -73.966, 1.15, 1870., 0.91), // Prospect Heights
+        (40.667, -73.981, 1.95, 1870., 0.96), // Park Slope
+        (40.684, -73.943, 2.45, 1870., 0.94), // Bedford-Stuyvesant
+        (40.674, -73.945, 1.90, 1880., 0.83), // Crown Heights
+        (40.713, -73.957, 1.70, 1860., 0.45), // Williamsburg
+        (40.728, -73.954, 1.10, 1870., 0.56), // Greenpoint
+        (40.697, -73.922, 1.85, 1880., 0.43), // Bushwick
+        (40.644, -74.008, 1.55, 1890., 0.57), // Sunset Park
+        // Western Queens. More brick and mixed housing beyond Hunters Point.
+        (40.747, -73.947, 1.05, 1870., 0.91),
+        (40.766, -73.927, 1.85, 1880., 0.48), // Astoria
+        (40.744, -73.920, 1.45, 1900., 0.37), // Sunnyside
+        (40.705, -73.907, 1.85, 1890., 0.66), // Ridgewood
+        (40.719, -73.906, 1.20, 1900., 0.32), // southwestern Maspeth
+        // Manhattan and the Hudson waterfront.
+        (40.733, -74.001, 1.25, 1840., 0.53),
+        (40.745, -74.001, 1.15, 1850., 0.50),
+        (40.783, -73.978, 1.65, 1880., 0.55),
+        (40.806, -73.947, 1.75, 1880., 0.78),
+        (40.825, -73.944, 1.15, 1890., 0.67),
+        (40.742, -74.030, 1.40, 1860., 0.69), // Hoboken
+        (40.722, -74.046, 1.25, 1850., 0.74), // Jersey City
+        // Boston, Albany, Troy and Philadelphia.
+        (42.342, -71.074, 1.35, 1850., 0.87), // South End
+        (42.352, -71.081, 1.35, 1860., 0.78), // Back Bay
+        (42.653, -73.764, 1.05, 1850., 0.68), // Center Square
+        (42.726, -73.690, 0.85, 1860., 0.46),
+        (39.948, -75.174, 1.10, 1860., 0.35), // Rittenhouse
+    ] {
+        let distance = ((lat - y) * 111.2).hypot((lon - x) * east);
+        if year >= start && distance < radius {
+            // Let the mix taper over the outer third of each neighbourhood.
+            share = share.max(peak * (3. * (1. - distance / radius)).min(1.));
+        }
+    }
+    share
 }

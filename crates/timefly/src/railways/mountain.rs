@@ -15,6 +15,9 @@ const HALF: f32 = 2.65;
 pub(super) fn grade(edges: &mut [Profile]) {
     let mut nodes = BTreeMap::<_, Vec<(usize, bool)>>::new();
     for (i, e) in edges.iter().enumerate() {
+        if e.survey.is_some() {
+            continue;
+        }
         for (p, reverse) in [(e.a, false), (e.b, true)] {
             nodes.entry(bridge::key(p)).or_default().push((i, reverse));
         }
@@ -30,7 +33,7 @@ pub(super) fn grade(edges: &mut [Profile]) {
         .into_iter()
         .chain((0..edges.len()).map(|i| (i, false)))
     {
-        if seen[i] {
+        if seen[i] || edges[i].survey.is_some() {
             continue;
         }
         let mut path = Vec::new();
@@ -320,6 +323,7 @@ mod tests {
     fn edge(a: f64, b: f64, peak: f32) -> Profile {
         let n = ((a - b).abs() / 10.) as usize;
         Profile {
+            survey: None,
             a: DVec2::new(a, 0.),
             b: DVec2::new(b, 0.),
             step: 10.,

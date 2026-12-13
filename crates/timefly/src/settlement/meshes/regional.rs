@@ -37,7 +37,7 @@ impl Builder {
         let hi = ring(top, end);
         self.skin(lo, hi, part);
     }
-    fn skin<const N: usize>(&mut self, mut lo: [Vec3; N], hi: [Vec3; N], part: Part) {
+    pub(super) fn skin<const N: usize>(&mut self, mut lo: [Vec3; N], hi: [Vec3; N], part: Part) {
         for i in 0..N {
             let j = (i + 1) % N;
             self.polygon(&[lo[i], lo[j], hi[j], hi[i]], part, false);
@@ -171,6 +171,7 @@ pub(super) fn mesh(design: Design) -> Mesh {
     use Design::*;
     let mut b = Builder::default();
     match design {
+        Brownstone => return super::brownstone(false),
         Factory => {
             // Three northlight roof bays above a brick production hall. Each sloping
             // roof is a closed wedge, with a steep clerestory face along its high edge.

@@ -12,4 +12,5 @@ data/hydrology/* -text
 *.opm binary
 *.opg binary
 *.bin binary
+*.zlib binary
 crates/timefly/tests/assets/** -text

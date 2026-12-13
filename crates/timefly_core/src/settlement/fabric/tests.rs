@@ -832,3 +832,67 @@ fn suburban_plans_are_present_only_and_preserve_dense_centres_and_special_plans(
         assert!(!dense.suburban(Style::Metro, year, 4000.));
     }
 }
+
+#[test]
+fn brownstones_follow_neighbourhoods_and_construction_eras() {
+    use crate::settlement::architecture::brownstone_share;
+    for (lat, lon) in [
+        (40.667, -73.981),
+        (40.684, -73.943),
+        (40.747, -73.947),
+        (40.705, -73.907),
+        (40.806, -73.947),
+        (40.722, -74.046),
+        (42.342, -71.074),
+        (42.653, -73.764),
+        (39.948, -75.174),
+    ] {
+        assert!(brownstone_share(lat, lon, 2026.) >= 0.3);
+        assert_eq!(brownstone_share(lat, lon, 1830.), 0.);
+    }
+    assert_eq!(brownstone_share(40.747, -73.947, 1860.), 0.);
+    for (lat, lon) in [
+        (40.71, -73.76),
+        (41.88, -87.63),
+        (42., -73.),
+        (51.51, -0.12),
+    ] {
+        assert_eq!(brownstone_share(lat, lon, 2026.), 0.);
+    }
+}
+
+#[test]
+fn brownstone_blocks_face_out_and_keep_their_distant_mass() {
+    use crate::{
+        deep_time::YearsBp,
+        settlement::architecture::{Design, regional_layout},
+    };
+    let mut d = full(Style::Modern);
+    d.per_ha = 1000.;
+    let mut s = site(Style::Modern, d, 3);
+    s.centre = geo_to_render(latlon_to_geo(40.667, -73.981));
+    assert_eq!(regional_layout(&s, YearsBp::of_year(1800)), layout(d, &s));
+    let built = regional_layout(&s, YearsBp::of_year(1900));
+    let mut count = 0;
+    for b in &built.buildings {
+        if b.form != Design::Brownstone.form() {
+            continue;
+        }
+        count += 1;
+        let f = &b.footprint;
+        let mass = built
+            .masses
+            .iter()
+            .find(|m| m.footprint.contains(f.centre[0], f.centre[1], 0.))
+            .unwrap();
+        let [_, towards_centre] = f.to_local(mass.footprint.centre[0], mass.footprint.centre[1]);
+        assert!(towards_centre < 0.);
+        assert!((mass.height_m - b.height_m).abs() < 0.001);
+        assert!(
+            f.corners()
+                .iter()
+                .all(|&[x, z]| mass.footprint.contains(x, z, 0.01))
+        );
+    }
+    assert!(count > built.buildings.len() / 2);
+}

@@ -30,6 +30,7 @@ impl Level {
 }
 
 pub(super) struct Profile {
+    pub survey: Option<urban::Survey>,
     pub a: DVec2,
     pub b: DVec2,
     pub(super) samples: Vec<Option<Level>>,
@@ -38,7 +39,13 @@ pub(super) struct Profile {
     pub(super) step: f32,
 }
 impl Profile {
-    pub fn sample(grid: &RegionGrid, center: DVec2, a: DVec2, b: DVec2) -> Self {
+    pub fn sample(
+        grid: &RegionGrid,
+        center: DVec2,
+        a: DVec2,
+        b: DVec2,
+        survey: Option<urban::Survey>,
+    ) -> Self {
         let n = (a.distance(b) / PANEL).ceil().max(1.) as usize;
         let mut ground = Vec::with_capacity(n + 1);
         let samples = (0..=n)
@@ -53,6 +60,7 @@ impl Profile {
             })
             .collect();
         Self {
+            survey,
             a,
             b,
             samples,
@@ -66,7 +74,10 @@ impl Profile {
     }
     // Dry edges keep the track renderer's distance-dependent tessellation.
     pub fn render_panels(&self) -> usize {
-        if self.samples.iter().any(Option::is_some) || self.grade.iter().any(|g| *g != 0.) {
+        if self.survey.is_some_and(|s| s.style != urban::Style::Ground)
+            || self.samples.iter().any(Option::is_some)
+            || self.grade.iter().any(|g| *g != 0.)
+        {
             self.panels()
         } else {
             1
@@ -148,6 +159,17 @@ const STONE: [f32; 3] = [0.35, 0.32, 0.27];
 const SLAB: [f32; 3] = [0.19, 0.17, 0.15];
 
 impl Structure {
+    pub(super) fn face(&mut self, v: [Vec3; 4], color: [f32; 3]) {
+        let normal = (v[1] - v[0]).cross(v[2] - v[0]).normalize_or_zero();
+        let shade = 0.64 + 0.32 * normal.y + 0.15 * normal.x;
+        let base = self.positions.len() as u32;
+        self.positions.extend(v.map(|p| p.to_array()));
+        self.colors
+            .extend([(Vec3::from_array(color) * shade).extend(1.).to_array(); 4]);
+        self.indices
+            .extend([base, base + 1, base + 2, base, base + 2, base + 3]);
+    }
+
     // Rectangular beams, with fixed face shading like the unlit track.
     pub(super) fn beam(
         &mut self,
@@ -167,22 +189,12 @@ impl Structure {
         let corners = |p| [p - side - dy, p + side - dy, p + side + dy, p - side + dy];
         let x = corners(a);
         let y = corners(b);
-        let mut face = |v: [Vec3; 4]| {
-            let normal = (v[1] - v[0]).cross(v[2] - v[0]).normalize_or_zero();
-            let shade = 0.64 + 0.32 * normal.y + 0.15 * normal.x;
-            let base = self.positions.len() as u32;
-            self.positions.extend(v.map(|p| p.to_array()));
-            self.colors
-                .extend([(Vec3::from_array(color) * shade).extend(1.).to_array(); 4]);
-            self.indices
-                .extend([base, base + 1, base + 2, base, base + 2, base + 3]);
-        };
         for i in 0..4 {
             let j = (i + 1) % 4;
-            face([x[i], x[j], y[j], y[i]]);
+            self.face([x[i], x[j], y[j], y[i]], color);
         }
-        face([x[3], x[2], x[1], x[0]]);
-        face(y);
+        self.face([x[3], x[2], x[1], x[0]], color);
+        self.face(y, color);
     }
 
     pub fn span(&mut self, a: Vec3, b: Vec3, side: Vec3, wet: bool, pier: bool, end: bool) {
@@ -266,6 +278,7 @@ mod tests {
     #[test]
     fn approaches_cross_reversed_edges_and_stop_on_land() {
         let edge = |x: f64, y: f64| Profile {
+            survey: None,
             a: DVec2::new(x, 0.),
             b: DVec2::new(y, 0.),
             samples: vec![None; 11],
@@ -293,6 +306,44 @@ mod tests {
         assert_eq!(edges[2].deck(80.), None);
         assert!(!edges[1].wet(0));
     }
+    #[test]
+    fn urban_supports_are_finite_and_leave_open_spans() {
+        use urban::Style::*;
+        for style in [Steel, Brick, Concrete, Earth] {
+            let mut mesh = Structure::default();
+            mesh.urban_span(
+                Vec3::Y * 8.,
+                Vec3::new(10., 8., 0.),
+                Vec3::Z,
+                style,
+                [8., 8.],
+                true,
+            );
+            assert!(
+                mesh.positions
+                    .iter()
+                    .all(|p| Vec3::from_array(*p).is_finite())
+            );
+            assert!(mesh.positions.iter().any(|p| p[1] < 0.));
+            assert!(
+                mesh.indices
+                    .iter()
+                    .all(|i| (*i as usize) < mesh.positions.len())
+            );
+            if style != Earth {
+                // A pedestrian can see through the middle of the span.
+                for tri in mesh.indices.chunks_exact(3) {
+                    let points = [0, 1, 2].map(|i| mesh.positions[tri[i] as usize]);
+                    assert!(
+                        points.iter().all(|p| p[1] > 3.)
+                            || points.iter().all(|p| p[0] < 4.)
+                            || points.iter().all(|p| p[0] > 6.)
+                    );
+                }
+            }
+        }
+    }
+
     #[test]
     fn bridge_has_clear_track_and_submerged_footings() {
         let mut mesh = Structure::default();
