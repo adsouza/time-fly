@@ -59805,6 +59805,538 @@
           "top_m": 138.0
         }
       ]
+    },
+    {
+      "id": "losangeles-los-angeles-convention-center",
+      "rank": 318,
+      "group": "losangeles-los-angeles-convention-center",
+      "name": "Los Angeles Convention Center",
+      "category": "conventions & exhibitions",
+      "anchor": [34.039737, -118.270293],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [217, 165]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1971,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-los-angeles-convention-center"
+          },
+          "caption": "Los Angeles, 1971",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Los_Angeles_Convention_Center"
+          ],
+          "top_m": 35.25
+        }
+      ]
+    },
+    {
+      "id": "losangeles-los-angeles-county-museum-of-art",
+      "rank": 319,
+      "group": "losangeles-los-angeles-county-museum-of-art",
+      "name": "Los Angeles County Museum of Art",
+      "category": "museums & galleries",
+      "anchor": [34.0633, -118.3592],
+      "yaw_deg": 86,
+      "footprint": {
+        "rect": [218, 149]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2026,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-los-angeles-county-museum-of-art"
+          },
+          "caption": "Los Angeles, 2026",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Los_Angeles_County_Museum_of_Art"
+          ],
+          "top_m": 17.0
+        }
+      ]
+    },
+    {
+      "id": "losangeles-los-angeles-international-airport-lax",
+      "rank": 320,
+      "group": "losangeles-los-angeles-international-airport-lax",
+      "name": "Los Angeles International Airport (LAX)",
+      "category": "stations & transport",
+      "anchor": [33.94414, -118.40249],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [84, 84]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1961,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-los-angeles-international-airport-lax"
+          },
+          "caption": "Theme Building, 1961",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Los_Angeles_International_Airport",
+            "https://mapcarta.com/W37891817"
+          ],
+          "top_m": 42.25
+        }
+      ]
+    },
+    {
+      "id": "losangeles-los-angeles-memorial-coliseum",
+      "rank": 321,
+      "group": "losangeles-los-angeles-memorial-coliseum",
+      "name": "Los Angeles Memorial Coliseum",
+      "category": "sports & racing",
+      "anchor": [34.01417, -118.28778],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [210, 306]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1923,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-los-angeles-memorial-coliseum"
+          },
+          "caption": "Los Angeles, 1923",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Los_Angeles_Memorial_Coliseum"
+          ],
+          "top_m": 47.0
+        }
+      ]
+    },
+    {
+      "id": "losangeles-music-center",
+      "rank": 322,
+      "group": "losangeles-music-center",
+      "name": "Music Center",
+      "category": "performance & entertainment",
+      "anchor": [34.05639, -118.24861],
+      "yaw_deg": 118,
+      "footprint": {
+        "rect": [91, 81]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1964,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-music-center"
+          },
+          "caption": "Los Angeles, 1964",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dorothy_Chandler_Pavilion"
+          ],
+          "top_m": 31.0
+        }
+      ]
+    },
+    {
+      "id": "losangeles-olvera-street",
+      "rank": 323,
+      "group": "losangeles-olvera-street",
+      "name": "Olvera Street",
+      "category": "streets, squares & districts",
+      "anchor": [34.057495, -118.237996],
+      "yaw_deg": 53,
+      "footprint": {
+        "rect": [40, 124]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1930,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-olvera-street"
+          },
+          "caption": "Los Angeles, 1930",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Olvera_Street"
+          ],
+          "top_m": 13.0
+        }
+      ]
+    },
+    {
+      "id": "losangeles-pacific-design-center",
+      "rank": 324,
+      "group": "losangeles-pacific-design-center",
+      "name": "Pacific Design Center",
+      "category": "offices & campuses",
+      "anchor": [34.08232, -118.38238],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [208, 153]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1975,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-pacific-design-center"
+          },
+          "caption": "Los Angeles, 1975",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pacific_Design_Center"
+          ],
+          "top_m": 56.0
+        }
+      ]
+    },
+    {
+      "id": "losangeles-pinks-hot-dogs",
+      "rank": 325,
+      "group": "losangeles-pinks-hot-dogs",
+      "name": "Pink's Hot Dogs",
+      "category": "hotels, dining & retail",
+      "anchor": [34.083941, -118.344391],
+      "yaw_deg": 94,
+      "footprint": {
+        "rect": [16, 14]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1939,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-pinks-hot-dogs"
+          },
+          "caption": "Los Angeles, 1939",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pink's_Hot_Dogs"
+          ],
+          "top_m": 6.0
+        }
+      ]
+    },
+    {
+      "id": "losangeles-rms-queen-mary",
+      "rank": 326,
+      "group": "losangeles-rms-queen-mary",
+      "name": "RMS Queen Mary",
+      "category": "stations & transport",
+      "anchor": [33.75306, -118.18972],
+      "yaw_deg": 42,
+      "footprint": {
+        "rect": [311, 38]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1967,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-rms-queen-mary"
+          },
+          "caption": "Los Angeles, 1967",
+          "sources": [
+            "https://en.wikipedia.org/wiki/RMS_Queen_Mary"
+          ],
+          "top_m": 63.0
+        }
+      ]
+    },
+    {
+      "id": "losangeles-randys-donuts",
+      "rank": 327,
+      "group": "losangeles-randys-donuts",
+      "name": "Randy’s Donuts",
+      "category": "hotels, dining & retail",
+      "anchor": [33.9618, -118.3703],
+      "yaw_deg": 103,
+      "footprint": {
+        "rect": [16, 12]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1953,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-randys-donuts"
+          },
+          "caption": "Los Angeles, 1953",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Randy's_Donuts"
+          ],
+          "top_m": 13.61
+        }
+      ]
+    },
+    {
+      "id": "losangeles-redondo-beach-station",
+      "rank": 328,
+      "group": "losangeles-redondo-beach-station",
+      "name": "Redondo Beach Station",
+      "category": "stations & transport",
+      "anchor": [33.8947, -118.3693],
+      "yaw_deg": 146,
+      "footprint": {
+        "rect": [100, 19]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1995,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-redondo-beach-station"
+          },
+          "caption": "Los Angeles, 1995",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Redondo_Beach_station"
+          ],
+          "top_m": 7.25
+        }
+      ]
+    },
+    {
+      "id": "losangeles-riviera-country-club",
+      "rank": 329,
+      "group": "losangeles-riviera-country-club",
+      "name": "Riviera Country Club",
+      "category": "sports & racing",
+      "anchor": [34.04983, -118.50124],
+      "yaw_deg": 78,
+      "footprint": {
+        "rect": [89, 107]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1927,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-riviera-country-club"
+          },
+          "caption": "Los Angeles, 1927",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Riviera_Country_Club",
+            "https://www.stonehousegolf.com/shop/riviera-country-club-clubhouse/"
+          ],
+          "top_m": 22.0
+        }
+      ]
+    },
+    {
+      "id": "losangeles-rose-bowl-stadium",
+      "rank": 330,
+      "group": "losangeles-rose-bowl-stadium",
+      "name": "Rose Bowl Stadium",
+      "category": "sports & racing",
+      "anchor": [34.161, -118.168],
+      "yaw_deg": 81,
+      "footprint": {
+        "rect": [209, 264]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1922,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-rose-bowl-stadium"
+          },
+          "caption": "Los Angeles, 1922",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rose_Bowl_(stadium)"
+          ],
+          "top_m": 40.0
+        }
+      ]
+    },
+    {
+      "id": "losangeles-santa-monica-pier",
+      "rank": 331,
+      "group": "losangeles-santa-monica-pier",
+      "name": "Santa Monica Pier",
+      "category": "parks & attractions",
+      "anchor": [34.00861, -118.49861],
+      "yaw_deg": 228,
+      "footprint": {
+        "rect": [303, 73]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1909,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-santa-monica-pier"
+          },
+          "caption": "Los Angeles, 1909",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Santa_Monica_Pier"
+          ],
+          "top_m": 47.61
+        }
+      ]
+    },
+    {
+      "id": "losangeles-sofi-stadium",
+      "rank": 332,
+      "group": "losangeles-sofi-stadium",
+      "name": "SoFi Stadium",
+      "category": "sports & racing",
+      "anchor": [33.953, -118.339],
+      "yaw_deg": 75,
+      "footprint": {
+        "rect": [263, 315]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2020,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-sofi-stadium"
+          },
+          "caption": "Los Angeles, 2020",
+          "sources": [
+            "https://en.wikipedia.org/wiki/SoFi_Stadium"
+          ],
+          "top_m": 49.0
+        }
+      ]
+    },
+    {
+      "id": "losangeles-tcl-chinese-theatres",
+      "rank": 333,
+      "group": "losangeles-tcl-chinese-theatres",
+      "name": "TCL Chinese Theatres",
+      "category": "performance & entertainment",
+      "anchor": [34.10194, -118.340972],
+      "yaw_deg": 94,
+      "footprint": {
+        "rect": [42, 55]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1927,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-tcl-chinese-theatres"
+          },
+          "caption": "Los Angeles, 1927",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Grauman's_Chinese_Theatre"
+          ],
+          "top_m": 27.01
+        }
+      ]
     }
   ]
 }

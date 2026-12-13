@@ -90,6 +90,87 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.setback(WHITE, [0., 0., 55., 45.], 31., 122.);
             s.shard(PALE, [0., 0., 22., 20.], 122., 138.);
         }
+        "los-angeles-convention-center" => {
+            s.masonry(WHITE, [0., 0., 215., 135.], 0., 17.);
+            s.barrel(GLASS, [-82., 0., 47., 153.], 17., 35.);
+            s.curtain(GLASS, [20., 70., 166., 24.], 0., 25.);
+        }
+        "los-angeles-county-museum-of-art" => {
+            s.lacma();
+        }
+        "los-angeles-international-airport-lax" => {
+            s.theme();
+        }
+        "los-angeles-memorial-coliseum" => {
+            s.field(STONE, [0., 0., 209., 304.], 0., 24.);
+            s.gate(PALE, [0., 145., 36., 14.], 0., 37.);
+            s.gate(PALE, [30., 141., 24., 12.], 0., 28.);
+            s.gate(PALE, [-30., 141., 24., 12.], 0., 28.);
+            s.needle(GOLD, [0., 144., 4., 9.], 36., 47.);
+        }
+        "music-center" => {
+            s.masonry(WHITE, [0., 0., 85., 62.], 0., 27.);
+            s.portico(PALE, [0., 34., 80., 11.], 0., 28.);
+            s.block(WHITE, [0., 0., 90., 80.], 28., 31.);
+        }
+        "olvera-street" => {
+            s.pitched(SAND, [13., 0., 12., 122.], 9.);
+            s.pitched(SAND, [-13., 0., 12., 122.], 9.);
+            s.pitched(ROSE, [13., 34., 11., 38.], 13.);
+            s.pitched(ROSE, [-13., 34., 11., 38.], 13.);
+            s.lawn(PALE, [0., 0., 11., 112.], 0., 1.);
+        }
+        "pacific-design-center" => {
+            s.curtain(BLUE, [0., 40., 195., 55.], 0., 28.);
+            s.curtain(COPPER, [-20., -15., 140., 50.], 0., 39.);
+            s.lean(RED, [28., -57., 135., 38.], 0., 56.);
+        }
+        "pinks-hot-dogs" => {
+            s.masonry(WHITE, [0., 0., 14., 9.], 0., 4.);
+            s.block(ROSE, [0., 5., 15., 3.], 2., 3.);
+            s.block(ROSE, [0., 4., 9., 1.], 4., 6.);
+        }
+        "rms-queen-mary" => {
+            s.queen();
+        }
+        "randys-donuts" => {
+            s.masonry(WHITE, [0., 0., 14., 10.], 0., 5.);
+            s.donut();
+        }
+        "redondo-beach-station" => {
+            s.block(STONE, [0., 0., 99., 9.], 0., 1.);
+            s.barrel(COPPER, [26., 0., 9., 17.], 5., 7.);
+            s.barrel(COPPER, [-26., 0., 9., 17.], 5., 7.);
+            s.masonry(COPPER, [26., 0., 3., 3.], 0., 5.);
+            s.masonry(COPPER, [-26., 0., 3., 3.], 0., 5.);
+        }
+        "riviera-country-club" => {
+            s.pitched(SAND, [0., 0., 87., 20.], 13.);
+            s.pitched(SAND, [32., 11., 19., 36.], 16.);
+            s.pitched(SAND, [-32., 11., 19., 36.], 16.);
+            s.rotunda(RED, [0., 6., 14., 14.], 12., 22.);
+            s.lawn(GRASS, [0., 34., 62., 38.], 0., 1.);
+        }
+        "rose-bowl-stadium" => {
+            s.field(PALE, [0., 0., 208., 263.], 0., 23.);
+            s.masonry(WHITE, [-84., 0., 30., 114.], 19., 40.);
+        }
+        "santa-monica-pier" => {
+            s.span(SAND, [0., 0., 302., 72.], 0., 8.);
+            s.wheel(BLUE, [42., 12., 38., 15.], 8., 47.);
+            s.masonry(ROSE, [-41., -12., 52., 20.], 8., 16.);
+            s.barrel(WHITE, [9., -7., 23., 50.], 8., 21.);
+        }
+        "sofi-stadium" => {
+            s.field(GLASS, [0., 0., 211., 284.], 0., 26.);
+            s.sailroof();
+        }
+        "tcl-chinese-theatres" => {
+            s.masonry(RED, [0., 0., 39., 43.], 0., 13.);
+            s.pavilion([0., 15., 28., 21.], 0., 16.67, COPPER);
+            s.belfry(RED, [17., 17., 6., 6.], 0., 25.);
+            s.belfry(RED, [-17., 17., 6., 6.], 0., 25.);
+        }
         _ => return None,
     }
     Some(())

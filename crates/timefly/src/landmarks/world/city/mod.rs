@@ -4,6 +4,7 @@ use super::*;
 use super::{campuses::SAND, castles::GOLD, parks::grove, stations::clock};
 
 const COPPER: Colour = [78, 137, 119];
+const BLUE: Colour = [36, 83, 145];
 const ROSE: Colour = [206, 135, 119];
 
 impl Site<'_> {
@@ -107,6 +108,13 @@ impl Site<'_> {
         self.block(c, [x, z, w, d], h, h + (b - h) * 0.33);
         self.taper(c, [x, z, w, d], h + (b - h) * 0.33, b, [0.2, d]);
     }
+    fn belfry(&mut self, c: Colour, p: [f32; 4], a: f32, b: f32) {
+        let [x, z, w, d] = p;
+        let y = a + (b - a) * 0.76;
+        self.masonry(c, p, a, y);
+        self.taper(TILE, [x, z, w * 1.04, d * 1.04], y, b, [0.28, 0.28]);
+        self.pinnacles(c, [x, z], w * 0.87, y, (b - y) * 0.34);
+    }
     fn dial(&mut self, c: Colour, p: [f32; 4], a: f32, b: f32) {
         let [x, z, w, d] = p;
         let y = b - (b - a) * 0.14;
@@ -205,6 +213,26 @@ impl Site<'_> {
         ] {
             self.masonry(c, [x, z, w * r, d * r], a + (b - a) * lo, a + (b - a) * hi);
         }
+    }
+    fn needle(&mut self, c: Colour, [x, z, w, d]: [f32; 4], a: f32, b: f32) {
+        let h = b - a;
+        self.turn(
+            c,
+            [x, z],
+            &[
+                (w / 2., a),
+                (w * 0.24, a + h * 0.68),
+                (d / 2., a + h * 0.75),
+                (d / 2., a + h * 0.81),
+                (w * 0.14, a + h * 0.82),
+                (0., b),
+            ],
+        );
+        self.roundel(
+            DARK,
+            [x, z],
+            &[(d * 0.51, a + h * 0.76), (d * 0.51, a + h * 0.79)],
+        );
     }
 }
 mod features;

@@ -77,4 +77,53 @@ impl Site<'_> {
             )
         });
     }
+    pub(super) fn wheel(&mut self, c: Colour, [x, z, w, d]: [f32; 4], a: f32, b: f32) {
+        let n = self.steps(48, 24, 12);
+        let hub = Vec3::new(x, b - w * 0.5, z);
+        for side in [-1., 1.] {
+            for sign in [-1., 1.] {
+                self.beam(
+                    METAL,
+                    Vec3::new(x + side * w * 0.16, a, z + sign * d * 0.5),
+                    hub,
+                    w * 0.012,
+                );
+            }
+        }
+        for i in 0..n {
+            let p = hub + (radial(i, n) * w * 0.5).extend(0.);
+            self.beam(
+                c,
+                p,
+                hub + (radial(i + 1, n) * w * 0.5).extend(0.),
+                w * 0.01,
+            );
+            if i % 2 == 0 {
+                self.rod(WHITE, p, hub, w * 0.002);
+                self.block(
+                    GLASS,
+                    [p.x, p.z, w * 0.036, w * 0.036],
+                    p.y - w * 0.016,
+                    p.y + w * 0.016,
+                );
+            }
+        }
+    }
+    pub(super) fn span(&mut self, c: Colour, [x, z, w, d]: [f32; 4], a: f32, b: f32) {
+        let n = (w / (b * 2.).max(24.)).round().clamp(2., 32.) as usize;
+        self.block(c, [x, z, w, d], b * 0.89, b);
+        for i in 1..n {
+            self.block(
+                STONE,
+                [
+                    x + w * (i as f32 / n as f32 - 0.5),
+                    z,
+                    (w / n as f32) * 0.073,
+                    d * 0.9,
+                ],
+                a,
+                b * 0.89,
+            );
+        }
+    }
 }
