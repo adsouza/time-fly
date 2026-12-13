@@ -34,6 +34,7 @@ struct Edge {
     width: f64,
     colour: [u8; 3],
     crossing: u8,
+    clearance: Clearance,
 }
 
 fn node(p: DVec2) -> I64Vec2 {
@@ -67,17 +68,19 @@ impl Network {
 
     pub(super) fn profile(&mut self, segment: freeway::Segment) {
         self.connect(segment.start, segment.end, segment.lifts);
+        self.seed(segment.start, segment.clearance.at(0.));
+        self.seed(segment.end, segment.clearance.at(1.));
         self.profiles.push(segment);
     }
 
     pub(super) fn add(
         &mut self,
-        a: DVec2,
-        b: DVec2,
+        [a, b]: [DVec2; 2],
         road: &Road,
         colour: [u8; 3],
         lo: DVec2,
         hi: DVec2,
+        clearance: Clearance,
     ) {
         if clip(a, b, lo - HALO, hi + HALO).is_none() {
             return;
@@ -88,7 +91,11 @@ impl Network {
                 (1, _) => PATH_LIFT,
                 _ => 0.,
             };
-            self.connect(a, b, [lift; 2]);
+            self.connect(
+                a,
+                b,
+                [lift.max(clearance.at(0.)), lift.max(clearance.at(1.))],
+            );
         }
         self.edges.push(Edge {
             a,
@@ -96,6 +103,7 @@ impl Network {
             width: road.width,
             colour,
             crossing: road.crossing,
+            clearance,
         });
     }
 
@@ -171,11 +179,12 @@ impl Edge {
             let t = along(p);
             let a = start.map_or(0., |n| n.lift);
             let b = end.map_or(0., |n| n.lift);
-            if self.crossing == 1 {
+            let base = if self.crossing == 1 {
                 a + (b - a) * (t / length)
             } else {
                 (a - GRADE * t).max(b - GRADE * (length - t)).max(0.)
-            }
+            };
+            base.max(self.clearance.at(t / length))
         };
         let half = self.width * 0.5;
         let side = axis.perp() * half;
@@ -184,7 +193,7 @@ impl Edge {
         // street even when both reserve the same land. Include tile neighbours.
         if let Some((a, b)) = clip(self.a, self.b, lo - half - 2., hi + half + 2.) {
             let levels = Arc::make_mut(&mut survey.freeway_levels);
-            let steps = if rise(a).max(rise(b)) > 0. {
+            let steps = if !self.clearance.is_empty() || rise(a).max(rise(b)) > 0. {
                 (a.distance(b) / 12.).ceil().max(1.) as usize
             } else {
                 1
@@ -204,7 +213,7 @@ impl Edge {
         let shore = &survey.shore;
         let near_shore =
             !shore.is_empty() && shore.near(centre.x, centre.y, a.distance(b) * 0.5 + half + 5.);
-        let raised = rise(a).max(rise(b)) > 0.;
+        let raised = !self.clearance.is_empty() || rise(a).max(rise(b)) > 0.;
         let normal = |p: DVec2, n: Option<&Node>, sign: f64| {
             let other = n.filter(|n| n.neighbours.len() == 2).and_then(|n| {
                 n.neighbours.iter().find_map(|&(q, _)| {

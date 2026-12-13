@@ -467,6 +467,7 @@ mod tests {
     fn tie_to_a_street_ahead_without_doubling_a_road_or_joining_an_overpass() {
         let mut network = Network::default();
         let cross = |x, crossing| Edge {
+            clearance: Clearance::default(),
             a: DVec2::new(x, -20.),
             b: DVec2::new(x, 20.),
             width: 5.,

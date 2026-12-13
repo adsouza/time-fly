@@ -196,6 +196,7 @@ impl Profile {
                 Arc::make_mut(&mut survey.streets).insert(road.id, a, b, self.half_width());
             }
             network.profile(Segment {
+                clearance: Clearance::road([road.points[i], road.points[i + 1]], length),
                 start,
                 end,
                 lifts: [h0, h1],
@@ -215,6 +216,7 @@ pub(super) struct Segment {
     pub start: DVec2,
     pub end: DVec2,
     pub lifts: [f64; 2],
+    pub clearance: Clearance,
     base: f64,
     normal_a: DVec2,
     normal_b: DVec2,
@@ -233,6 +235,7 @@ impl Segment {
             start,
             end,
             lifts: [h0, h1],
+            clearance,
             base,
             normal_a,
             normal_b,
@@ -249,6 +252,7 @@ impl Segment {
             (h0 + (h1 - h0) * t / length)
                 .max(solved[0] - grades::GRADE * t)
                 .max(solved[1] - grades::GRADE * (length - t))
+                .max(clearance.at(t / length))
         };
         let margin = profile.half_width() + 2.;
         if let Some((a, b)) = clip(start, end, lo - margin, hi + margin) {
@@ -537,6 +541,48 @@ mod tests {
         assert!(!survey.ground.near(25., 18., 0.1));
         assert!(survey.generated_only.near(25., 18., 0.1));
         assert!(!survey.generated_only.near(25., 55., 0.1));
+    }
+
+    #[test]
+    fn rail_clearance_reaches_both_renderers_and_leaves_historical_roads_alone() {
+        use crate::settlement::tiles::mapped_neighbour_tests::flat_source_at;
+        use timefly_core::deep_time::YearsBp;
+        // The long, raised segment northwest of Grandview Cut crosses both
+        // tracks about three quarters of the way along its length.
+        for (year, profiled) in [(2026, false), (2026, true), (1900, false)] {
+            let mut source = flat_source_at(49.267, -123.079, 30.);
+            Arc::make_mut(&mut source.grid).spec.snapshot = YearsBp::of_year(year);
+            let key = SettlementTileKey { ix: 0, iz: 0 };
+            let mut road: Road = serde_json::from_str(
+                "[4742009302,1900,2027,9,1,1,0,0,
+                  [[-1230774361,492660333],[-1230774575,492654137]]]",
+            )
+            .unwrap();
+            if profiled {
+                let mut deck = profile(MOTORWAY | 1);
+                deck.heights[..2].fill(32);
+                road.freeway = Some(Box::new(deck));
+            }
+            let mut network = Network::default();
+            let mut survey = Survey::default();
+            road.project(&source, key, &mut survey, &mut network, false, None);
+            while network.pending() {
+                network.step(&source, key, &mut survey);
+            }
+            let high = survey
+                .chunks
+                .values()
+                .flat_map(|chunk| &chunk.freeways)
+                .flat_map(|span| span.corners)
+                .map(|p| p.y)
+                .reduce(f32::max)
+                .unwrap();
+            if year == 2026 {
+                assert!(high > 44., "deck at {high}");
+            } else {
+                assert!((high - 36.63).abs() < 0.02);
+            }
+        }
     }
 
     #[test]
