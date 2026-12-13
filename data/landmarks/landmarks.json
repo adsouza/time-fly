@@ -80643,7 +80643,21 @@
         "rect": [
           270,
           112
+        ],
+        "spots_m": [
+          [-112, -23, 12], [-98, -21, 12], [-83, -18, 12],
+          [-68, -15, 13], [-52, -12, 14], [-36, -10, 16],
+          [-20, -7, 19], [-4, -3, 23], [13, 0, 26],
+          [31, 2, 31], [47, 4, 35], [66, 2, 30],
+          [83, -1, 24], [101, -3, 20], [115, -5, 15]
         ]
+      },
+      "precinct": {
+        "anchor": [15.53347, -89.95926],
+        "rect": [530, 340],
+        "yaw_deg": 58,
+        "ground": "wild",
+        "sources": ["https://turismo-sigap.conap.gob.gt/rutas-turisticas/ruta-aventura-dentro-de-la-selva-verapaces/monumento-natural-semuc-champey/ (forest around the limestone bridge)"]
       },
       "ground": {
         "kind": "pad",

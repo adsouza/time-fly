@@ -374,7 +374,13 @@ fn sync(
             if let Some(lod) = want {
                 let parts = s.meshes.entry((i, lod)).or_insert_with(|| {
                     model_of(p, lod, &shown.extra)
-                        .map(|m| m.meshes())
+                        .map(|m| {
+                            let mut parts = m.meshes();
+                            if p.stage.model == "semuc_champey" {
+                                semuc::blend_water(&mut parts);
+                            }
+                            parts
+                        })
                         .unwrap_or_default()
                         .into_iter()
                         .map(|(c, m)| (c, meshes.add(m)))

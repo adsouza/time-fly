@@ -7,23 +7,23 @@ use bevy::prelude::*;
 // Approximate cross sections along the SW–NE axis. Metres along, left and
 // right banks, crest above the seat. Adjacent pools share their curved lip.
 const SECTIONS: [[f32; 4]; 8] = [
-    [-118., -30., -16., 10.8],
-    [-86., -26., -11., 9.9],
-    [-52., -21., -3., 8.6],
-    [-25., -23., 8., 7.9],
-    [12., -22., 22., 6.3],
-    [47., -29., 38., 4.5],
-    [86., -21., 18., 3.6],
+    [-118., -30., -16., 5.8],
+    [-86., -26., -11., 5.3],
+    [-52., -21., -3., 4.7],
+    [-25., -23., 8., 4.1],
+    [12., -22., 22., 3.2],
+    [47., -29., 38., 2.1],
+    [86., -21., 18., 1.4],
     [120., -17., 6., 0.],
 ];
 const LIMESTONE: [u8; 3] = [212, 188, 128];
-const MOSS: [u8; 3] = [125, 141, 69];
+const MOSS: [u8; 3] = [82, 109, 57];
 const FOAM: [u8; 3] = [218, 241, 221];
 // Deep spring water, jade, submerged limestone shelves and the wet margin.
 const WATER: [[u8; 3]; 7] = [
-    [14, 99, 96],
-    [16, 131, 121],
-    [29, 158, 142],
+    [19, 121, 112],
+    [23, 147, 135],
+    [38, 168, 150],
     [58, 181, 161],
     [100, 198, 173],
     [147, 206, 166],
@@ -40,7 +40,7 @@ fn point(i: usize, t: f32) -> Vec2 {
 fn surface(i: usize, u: f32, v: f32) -> Vec2 {
     let t = (u + 1.) * 0.5;
     let p = point(i, v).lerp(point(i + 1, v), t);
-    let bend = (1. - u * u) * (1.55 * (p.x * 0.36).sin() + 1.2 * (p.x * 0.71 + v).cos());
+    let bend = (1. - u * u) * (1.55 * (p.x * 0.17).sin() + 0.65 * (p.x * 0.38 + v).cos());
     Vec2::new(p.x, p.y + bend)
 }
 
@@ -78,7 +78,7 @@ fn pool(m: &mut Model, i: usize, n: usize) {
                 };
                 let phase = j as f32 * std::f32::consts::TAU / (4 * n) as f32 + i as f32;
                 let s =
-                    r + r * (1. - r) * (0.33 * (phase * 3.).sin() + 0.24 * (phase * 5. + r).cos());
+                    r + r * (1. - r) * (0.18 * (phase * 3.).sin() + 0.12 * (phase * 5. + r).cos());
                 let p = surface(i, u * s, v * s + offset * (1. - s));
                 at(p, if edge { h + 0.12 } else { h })
             })
@@ -123,8 +123,8 @@ fn banks(m: &mut Model, i: usize, n: usize) {
         for side in [-1., 1.] {
             let p = surface(i, u, side);
             let q = surface(i, v, side);
-            let foot = |p: Vec2| at(p + side * Vec2::Y * (7. + (p.x * 0.7).sin() * 2.), -0.4);
-            let tint = if (p.x * 0.74).sin() > 0.6 {
+            let foot = |p: Vec2| at(p + side * Vec2::Y * (6. + (p.x * 0.19).sin() * 1.4), -0.4);
+            let tint = if (p.x * 0.26).sin() > 0.88 {
                 LIMESTONE
             } else {
                 MOSS
@@ -163,6 +163,53 @@ pub(super) fn pools(lod: Lod) -> Model {
     m
 }
 
+// The flat landmark builder splits vertices at every triangle. Give copies
+// of a shared water vertex the same interpolated colour, without tinting
+// the limestone, foam, or any other site's material in the shared cache.
+pub(super) fn blend_water(parts: &mut [([u8; 3], Mesh)]) {
+    use bevy::mesh::VertexAttributeValues;
+    use std::collections::HashMap;
+    let key = |p: &[f32; 3]| p.map(f32::to_bits);
+    let mut bands = HashMap::<_, (usize, usize)>::new();
+    for (c, m) in parts.iter() {
+        let Some(i) = WATER.iter().position(|v| v == c) else {
+            continue;
+        };
+        if let Some(VertexAttributeValues::Float32x3(points)) =
+            m.attribute(Mesh::ATTRIBUTE_POSITION)
+        {
+            for p in points {
+                let span = bands.entry(key(p)).or_insert((i, i));
+                span.0 = span.0.min(i);
+                span.1 = span.1.max(i);
+            }
+        }
+    }
+    let linear = |[r, g, b]: [u8; 3]| {
+        let c = Color::srgb_u8(r, g, b).to_linear();
+        Vec3::new(c.red, c.green, c.blue)
+    };
+    for (c, m) in parts {
+        if !WATER.contains(c) {
+            continue;
+        }
+        let Some(VertexAttributeValues::Float32x3(points)) = m.attribute(Mesh::ATTRIBUTE_POSITION)
+        else {
+            continue;
+        };
+        let base = linear(*c);
+        let colours: Vec<[f32; 4]> = points
+            .iter()
+            .map(|p| {
+                let (a, b) = bands[&key(p)];
+                let tint = linear(WATER[a]).lerp(linear(WATER[b]), 0.5);
+                (tint / base).extend(1.).to_array()
+            })
+            .collect();
+        m.insert_attribute(Mesh::ATTRIBUTE_COLOR, colours);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -170,7 +217,14 @@ mod tests {
     fn semuc_champey_keeps_seven_descending_turquoise_pools() {
         for lod in [Lod::Full, Lod::Mid, Lod::Far] {
             let m = super::super::models::build("semuc_champey", &Default::default(), lod).unwrap();
-            let colours = m.meshes();
+            let mut colours = m.meshes();
+            blend_water(&mut colours);
+            for (c, mesh) in &colours {
+                assert_eq!(
+                    mesh.contains_attribute(Mesh::ATTRIBUTE_COLOR),
+                    WATER.contains(c)
+                );
+            }
             for c in WATER.iter().chain([&LIMESTONE, &FOAM]) {
                 assert!(colours.iter().any(|(t, _)| t == c));
             }
