@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from check_survey_bundles import LAYERS, check, check_modern_buildings
-from native_downloads import BUILDING_PINS, pins
+import fetch_historical
 from fetch_osm_history import load_pins
 
 ASSETS = Path(__file__).resolve().parents[1] / "crates/timefly/assets"
@@ -14,8 +14,24 @@ def test_shipped_survey_bundles_match_their_indexes():
     assert load_pins()
 
 
-def test_bundled_buildings_match_the_native_download_pins():
-    assert pins(ASSETS, buildings=True) == BUILDING_PINS.read_text()
+def test_historical_packs_match_the_indexes_and_pins():
+    fetch_historical.check(ASSETS, with_inputs=True)
+
+
+@pytest.mark.parametrize("name", ["ohm-political/globe.opg", "ohm-political/19-14.opm",
+                                  "ohm-buildings/0.ohb", "ohm-industry/0.ohb",
+                                  "historical-roads/0.rds"])
+def test_pages_rejects_bundled_historical_geometry(tmp_path, name):
+    def verify():
+        check(tmp_path, remote_osm=True, remote_modern=True, remote_historical=True)
+
+    path = tmp_path / name
+    path.parent.mkdir()
+    (path.parent / "audit.json").write_text("{}")
+    verify()
+    path.touch()
+    with pytest.raises(ValueError, match="Unexpected local packs"):
+        verify()
 
 
 def test_modern_buildings_reject_wrong_layer_truncated_or_misindexed_packs(tmp_path):

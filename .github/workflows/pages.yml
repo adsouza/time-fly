@@ -27,11 +27,12 @@ on:
       - 'crates/timefly/src/tables.rs'
       - 'crates/timefly/assets/landuse/**'
       - 'crates/timefly/assets/railways/**'
-      - 'crates/timefly/assets/ohm-buildings/**'
       - 'data/modern/**'
+      - 'data/historical/**'
+      - 'data/roads/historical/**'
+      - 'crates/timefly/src/globe/political.rs'
       - 'data/roads/modern/**'
       - 'crates/timefly/src/lib.rs'
-      - 'crates/timefly/assets/historical-roads/**'
       - 'crates/timefly/assets/osm-*/**'
       - 'data/osm/history/**'
       - 'data/landmarks/ohm/**'
@@ -40,8 +41,6 @@ on:
       - 'data/industry/ohm/**'
       - 'data/industry/modern/**'
       - 'packaging/bake_metro_piers.py'
-      - 'crates/timefly/assets/ohm-industry/**'
-      - 'crates/timefly/assets/ohm-political/**'
       - 'data/culture/political/**'
       - 'data/hydrology/ohm/**'
       - 'crates/timefly/src/settlement/survey.rs'
@@ -170,8 +169,9 @@ jobs:
           echo "baked climate from cache: ${{ steps.climate-cache.outputs.cache-hit == 'true' }}"
           cp packaging/web/index.html .github/social-preview.jpg _site/
           cp packaging/linux/io.github.adsouza.TimeFly.svg _site/favicon.svg
-          # Stream historical OSM and modern surveys from the pinned data repository.
+          # Stream map geometry from the pinned data repository. Keep credits and audits here.
           rsync -a --exclude=/osm-buildings/ --exclude=/osm-roads/ \
+            --exclude=/ohm-buildings/ --exclude=/ohm-political/ --exclude=/ohm-industry/ --exclude=/historical-roads/ \
             --exclude=/modern-buildings/ --exclude=/modern-roads/ --exclude=/modern-piers/ \
             --exclude=/data/tiles/ --exclude=/data/climate/ --exclude=/landuse/ --exclude=/railways/ --exclude=/tables/ crates/timefly/assets/ _site/assets/
           python3 packaging/stage_tiles.py crates/timefly/assets/data/tiles _site/assets/data/tiles
@@ -184,6 +184,7 @@ jobs:
           test -f _site/assets/data/climate/manifest.json
           test -f _site/assets/landuse/manifest.json
           test -f _site/assets/tables/hydrology/rivers_hybrid.json
+          mkdir -p _site/assets/{ohm-political,ohm-buildings,ohm-industry,historical-roads}
           cp crates/timefly/fonts/{OFL-Unifont.txt,OFL-Noto.txt,LICENSE-HanaMin.txt} _site/assets/ohm-political/
           cp data/culture/political/{features.jsonl.gz,credits.jsonl.gz,audit.json} _site/assets/ohm-political/
           mkdir -p _site/assets/{modern-roads,modern-buildings,modern-piers}
@@ -195,7 +196,7 @@ jobs:
           cp data/industry/modern/{audit.json,sources.jsonl.gz} _site/assets/modern-piers/
           cp data/industry/ohm/*json* _site/assets/ohm-industry/
           cp data/landmarks/ohm/*json* _site/assets/ohm-buildings/
-          python3 packaging/check_survey_bundles.py _site/assets --remote-osm --remote-modern
+          python3 packaging/check_survey_bundles.py _site/assets --remote-osm --remote-modern --remote-historical
           uv run --script packaging/stage_railways.py crates/timefly/assets/railways _site/assets/railways
           python3 packaging/native_downloads.py _site/assets
           test ! -e _site/assets/data/climate/bake.log

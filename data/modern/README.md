@@ -11,6 +11,7 @@ Run these commands from the game checkout. The fetch requires Git and replaces t
 ```sh
 python3 packaging/fetch_modern.py crates/timefly/assets
 python3 packaging/fetch_modern.py --check crates/timefly/assets
+python3 packaging/fetch_historical.py crates/timefly/assets
 python3 packaging/check_survey_bundles.py crates/timefly/assets --remote-osm
 ```
 

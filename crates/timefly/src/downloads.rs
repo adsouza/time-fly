@@ -1,7 +1,7 @@
 //! Native tile fallback and shared verified download cache. Local files always win. Only
 //! paths from compiled pins or their authenticated terrain manifest can trigger
-//! a download. Historical OSM and modern packs come from separately pinned
-//! commits of the survey repository. OHM buildings use the game revision.
+//! a download. OSM, OpenHistoricalMap and modern packs come from separately
+//! pinned commits of the survey repository.
 use crate::region::tiles::{FileEntry, OVERVIEW_PATH, TILE_MANIFEST_PATH, TileManifest, tile_path};
 use bevy::{
     app::App,
@@ -25,9 +25,9 @@ use timefly_core::sha256::sha256_hex;
 pub(crate) const PAGES: &str = "https://tf.adsouza.net/assets/";
 pub(crate) const DATA_REVISION: Option<&str> = option_env!("TIMEFLY_DATA_REVISION");
 type Index = HashMap<PathBuf, FileEntry>;
-static BUILDINGS: LazyLock<Index> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("../../../data/native_buildings.json"))
-        .expect("compiled building pins")
+static OHM_PACKS: LazyLock<Index> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../../data/historical/packs.json"))
+        .expect("compiled OpenHistoricalMap pins")
 });
 
 static MODERN_PACKS: LazyLock<Index> = LazyLock::new(|| {
@@ -40,19 +40,16 @@ static OSM_PACKS: LazyLock<Index> = LazyLock::new(|| {
         .expect("compiled OSM survey pins")
 });
 
-fn asset_url(name: &str, revision: Option<&str>) -> Option<String> {
-    if name.starts_with("osm-") {
-        Some(format!("{}/{name}", crate::osm_assets()))
-    } else if name.starts_with("modern-") {
-        Some(format!("{}/{name}", crate::modern_assets()))
-    } else if name.ends_with(".ohb") {
-        let revision = revision?;
-        Some(format!(
-            "https://raw.githubusercontent.com/adsouza/time-fly/{revision}/crates/timefly/assets/{name}"
-        ))
-    } else {
-        Some(format!("{PAGES}{name}"))
-    }
+fn asset_url(name: &str) -> String {
+    let base = match name.split_once('/').map(|(layer, _)| layer) {
+        Some("osm-roads" | "osm-buildings") => crate::osm_assets(),
+        Some("modern-buildings" | "modern-roads" | "modern-piers") => crate::modern_assets(),
+        Some("historical-roads" | "ohm-buildings" | "ohm-industry" | "ohm-political") => {
+            crate::ohm_assets()
+        }
+        _ => return format!("{PAGES}{name}"),
+    };
+    format!("{base}/{name}")
 }
 
 pub(crate) fn https_agent() -> ureq::Agent {
@@ -135,7 +132,7 @@ impl TileReader {
             .pins
             .get_key_value(path)
             .or_else(|| self.terrain.get()?.get_key_value(path))
-            .or_else(|| BUILDINGS.get_key_value(path))
+            .or_else(|| OHM_PACKS.get_key_value(path))
             .or_else(|| MODERN_PACKS.get_key_value(path))
             .or_else(|| OSM_PACKS.get_key_value(path))
         else {
@@ -150,8 +147,7 @@ impl TileReader {
         blocking::unblock(move || {
             cached_or_fetch(cache.as_deref(), &pin, || {
                 let agent = agent.ok_or_else(|| AssetReaderError::NotFound(name.clone().into()))?;
-                let url = asset_url(&name, DATA_REVISION)
-                    .ok_or_else(|| AssetReaderError::NotFound(name.into()))?;
+                let url = asset_url(&name);
                 fetch(&agent, &url, pin.bytes)
             })
         })

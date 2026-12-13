@@ -92,56 +92,51 @@ fn missing_buildings_use_pinned_packs_and_work_from_cache_offline() {
     let cache = tmp.path().join("cache");
     let reader = TileReader::new(FileAssetReader::new(tmp.path()), Some(cache.clone()), false);
     let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("assets");
-    for (layer, ext) in [
-        ("modern-buildings", "ohb"),
-        ("modern-roads", "rds"),
-        ("modern-piers", "ohb"),
-        ("ohm-buildings", "ohb"),
+    for name in [
+        "modern-buildings/0.ohb",
+        "modern-roads/0.rds",
+        "modern-piers/0.ohb",
+        "ohm-buildings/0.ohb",
+        "historical-roads/0.rds",
+        "ohm-industry/0.ohb",
+        "ohm-political/19-14.opm",
+        "ohm-political/globe.opg",
     ] {
-        let name = format!("{layer}/0.{ext}");
-        let key = Path::new(&name);
-        let expected = if layer == "ohm-buildings" {
-            assert_eq!(asset_url(&name, None), None);
-            assert_eq!(
-                asset_url(&name, Some("abc")).unwrap(),
-                format!(
-                    "https://raw.githubusercontent.com/adsouza/time-fly/abc/crates/timefly/assets/{name}"
-                )
-            );
-            &BUILDINGS[key]
+        let key = Path::new(name);
+        let (root, expected) = if name.starts_with("modern-") {
+            (crate::modern_assets(), &MODERN_PACKS[key])
         } else {
-            assert!(!BUILDINGS.contains_key(key));
-            let url = format!("{}/{name}", crate::modern_assets());
-            assert_eq!(asset_url(&name, None).unwrap(), url);
-            assert_eq!(asset_url(&name, Some("abc")).unwrap(), url);
-            &MODERN_PACKS[key]
+            (crate::ohm_assets(), &OHM_PACKS[key])
         };
-        let bytes = fs::read(assets.join(&name)).unwrap();
+        assert_eq!(asset_url(name), format!("{root}/{name}"));
+        let bytes = fs::read(assets.join(name)).unwrap();
         assert_eq!(pin(&bytes), *expected);
         let file = cache.join(&expected.sha256);
-        assert!(read(&reader, &name).is_err());
+        assert!(read(&reader, name).is_err());
         cached_or_fetch(Some(&file), expected, || Ok(bytes.clone())).unwrap();
-        assert_eq!(read(&reader, &name).unwrap(), bytes);
+        assert_eq!(read(&reader, name).unwrap(), bytes);
         fs::write(&file, b"bad").unwrap();
-        assert!(read(&reader, &name).is_err());
-        fs::create_dir(tmp.path().join(layer)).unwrap();
-        fs::write(tmp.path().join(&name), b"installed").unwrap();
-        assert_eq!(read(&reader, &name).unwrap(), b"installed");
+        assert!(read(&reader, name).is_err());
+        fs::create_dir_all(tmp.path().join(key.parent().unwrap())).unwrap();
+        fs::write(tmp.path().join(name), b"installed").unwrap();
+        assert_eq!(read(&reader, name).unwrap(), b"installed");
     }
     for path in [
         "osm-buildings/../0.ohb",
         "osm-buildings/999999.ohb",
         "modern-piers/999999.ohb",
         "modern-roads/../0.rds",
+        "ohm-political/../globe.opg",
+        "historical-roads/999999.rds",
     ] {
         assert!(!MODERN_PACKS.contains_key(Path::new(path)));
-        assert!(!BUILDINGS.contains_key(Path::new(path)));
+        assert!(!OHM_PACKS.contains_key(Path::new(path)));
         assert!(!OSM_PACKS.contains_key(Path::new(path)));
     }
 }
 
 #[test]
-#[ignore = "downloads one real pack per building survey at the compiled Git revision"]
+#[ignore = "downloads one real pack per survey layer at the pinned Git revisions"]
 fn buildings_then_offline() {
     let tmp = tempfile::tempdir().unwrap();
     for online in [true, false] {
@@ -155,11 +150,15 @@ fn buildings_then_offline() {
             "modern-roads/0.rds",
             "modern-piers/0.ohb",
             "ohm-buildings/0.ohb",
+            "historical-roads/0.rds",
+            "ohm-industry/0.ohb",
+            "ohm-political/19-14.opm",
+            "ohm-political/globe.opg",
             "osm-buildings/0.ohb",
             "osm-roads/0.rds",
         ] {
             let key = Path::new(name);
-            let expected = BUILDINGS
+            let expected = OHM_PACKS
                 .get(key)
                 .or_else(|| MODERN_PACKS.get(key))
                 .or_else(|| OSM_PACKS.get(key))

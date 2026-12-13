@@ -199,7 +199,7 @@ clearance around documented sites. The OpenHistoricalMap settlement import below
 
 The early population estimates in the Cairo series include the aliases Fostat and Fustat. The first Islamic capital grew around the Mosque of Amr after 641. The model places the figures through 969 at Fustat. Later estimates cover an agglomeration centred on Fatimid Cairo, founded farther north in 969. They provide no split between the two centres. A three-hectare estimated residential quarter retains Fustat during their coexistence. The 1168 fire ends that modeled phase. Excavations document later redevelopment as well. [Egyptian Ministry of Tourism and Antiquities](https://egymonuments.gov.eg/en/archaeological-sites/al-fustat-old-cairo) · [Historic Cairo](https://whc.unesco.org/en/list/89/) · [Sheehan on abandonment and redevelopment](https://doi.org/10.5743/cairo/9789774162992.003.0006)
 
-[Six matched native flights before and after the Pearl River and Hakata Bay corrections](../../../docs/testing/metros/east-asian-ports.jpg). All cameras face north from 340 m above terrain at 960 × 600. Camera coordinates in plate order are 23.123/113.2648, 23.0385/113.746, 22.5397/113.91646, 22.5412/114.11556, 33.5794/130.38536 and 33.5865/130.4105.
+[Six matched native flights before and after the Pearl River and Hakata Bay corrections](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/east-asian-ports.jpg). All cameras face north from 340 m above terrain at 960 × 600. Camera coordinates in plate order are 23.123/113.2648, 23.0385/113.746, 22.5397/113.91646, 22.5412/114.11556, 33.5794/130.38536 and 33.5865/130.4105.
 
 ## OpenHistoricalMap settlements
 
@@ -222,7 +222,7 @@ The game tests the inclusive start and exclusive end at the resolution supplied 
 
 Map data courtesy of OpenHistoricalMap contributors. The default dedication is CC0. Individual source and licence tags, including CC BY, CC BY-SA and ODbL exceptions, remain in the ledger. Those terms apply to the corresponding adapted data. The baker selects, reconciles and rasterizes these features. National Library of Scotland material is reproduced with its permission. [OHM copyright and acknowledgements](https://www.openhistoricalmap.org/copyright) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [ODbL](https://opendatacommons.org/licenses/odbl/1-0/)
 
-[Six in-game captures](../../../docs/testing/settlements/ohm-flights.jpg) show Kazimierz in 1338 and 1350, All Pines in 1940 and 1970, and Oretum in 200 and 680. The Kazimierz and All Pines pairs use the same camera position. The Oretum pair follows the occupied centre from Pleiades to OHM.
+[Six in-game captures](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/settlements/ohm-flights.jpg) show Kazimierz in 1338 and 1350, All Pines in 1940 and 1970, and Oretum in 200 and 680. The Kazimierz and All Pines pairs use the same camera position. The Oretum pair follows the occupied centre from Pleiades to OHM.
 
 [Historical centres](historical_centres.json) supplies dated locations and areas for excavated sites, fortified towns and surviving quarters between population observations. Each row links the evidence and identifies approximate extents. Sites can move between phases, as at Euesperides and Berenice. The separate western settlements at Thebes and the satellite towns of Gaza retain their own records.
 

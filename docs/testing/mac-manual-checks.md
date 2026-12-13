@@ -100,7 +100,7 @@ then open the printed URL (`http://127.0.0.1:1334`).
 
 Already verified automatically (2026-11-22): the slider mapping, thumb sync, idle fade, Esc
 toggle, orbit step and zoom limits are unit tests; the scrub bench drove the full range both
-ways on Metal and screenshots of the UI are in `docs/testing/globe-m1/ui/`. What is left is how
+ways on Metal and screenshots of the UI are in [the UI archive](https://github.com/adsouza/time-fly-data/tree/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/globe-m1/ui). What is left is how
 it feels with a real mouse and keyboard. Run `cargo run --release -p timefly`.
 
 ### 6. Loading overlay

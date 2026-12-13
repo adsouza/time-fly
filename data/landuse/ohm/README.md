@@ -28,7 +28,7 @@ The source ledger stores the encoded OHM identity, cover, original interval, dis
 
 ## Flight verification
 
-At 46.800977° N, 17.184540° E in Hungary, the Alsó cser woodland ends and Közép dűlő cropland begins in 1830. At 37.470130° N, 122.179633° W in Atherton, California, the Linden Towers Estate fields give way to the Lindenwood residential subdivision in 1936. Tests sample both transitions from adjoining region frames. In inland Viti Levu, Fiji (17.720° S, 178.008° E, 1750), the survey contributes no polygons. The comparison includes the same flight on the parent build. [In-game flights](../../../docs/testing/settlements/ohm-landuse.jpg)
+At 46.800977° N, 17.184540° E in Hungary, the Alsó cser woodland ends and Közép dűlő cropland begins in 1830. At 37.470130° N, 122.179633° W in Atherton, California, the Linden Towers Estate fields give way to the Lindenwood residential subdivision in 1936. Tests sample both transitions from adjoining region frames. In inland Viti Levu, Fiji (17.720° S, 178.008° E, 1750), the survey contributes no polygons. The comparison includes the same flight on the parent build. [In-game flights](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/settlements/ohm-landuse.jpg)
 
 ## Reproduction and attribution
 

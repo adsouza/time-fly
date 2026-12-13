@@ -2,7 +2,7 @@
 
 The left column shows the earlier target. The right column follows the fixed 1929 approach. The table gives the nearest eligible settlement anchor to the 1929 target within the survey radius. Distances refer to settlement centres.
 
-![Historical flight pairs for Sao Paulo, Rio de Janeiro, Belo Horizonte, Brasilia](latin-america-1.jpg)
+![Historical flight pairs for Sao Paulo, Rio de Janeiro, Belo Horizonte, Brasilia](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/latin-america-1.jpg)
 
 | Approach | Earlier flight and historical assessment | Nearest settlement to the 1929 target |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ The left column shows the earlier target. The right column follows the fixed 192
 | Belo Horizonte | **1776 · Present centre (geographic control).** Curral del Rei preceded the planned capital. Its smaller eighteenth-century settlement has no dated local record in the survey. [History](https://en.wikipedia.org/wiki/Special:PermanentLink/1389891728) | Belo Horizonte (1.2 km) |
 | Brasilia | **1776 · Present centre (geographic control).** Both historical checks precede construction of the capital. An open landscape at the civic site is appropriate. Earlier settlements elsewhere need their own locations. [History](https://en.wikipedia.org/wiki/Special:PermanentLink/1388707330) | No eligible settlement |
 
-![Historical flight pairs for Recife, Fortaleza, Porto Alegre, Salvador](latin-america-2.jpg)
+![Historical flight pairs for Recife, Fortaleza, Porto Alegre, Salvador](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/latin-america-2.jpg)
 
 | Approach | Earlier flight and historical assessment | Nearest settlement to the 1929 target |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ The left column shows the earlier target. The right column follows the fixed 192
 | Porto Alegre | **1776 · Nossa Senhora da Madre de Deus de Porto Alegre.** The parish is represented close to the modern core. It belongs to a different place from the settlement farther northeast. [History](https://en.wikipedia.org/wiki/Special:PermanentLink/1389305743) | Porto Alegre (1.1 km) |
 | Salvador | **1526 · Present centre (geographic control).** The stop predates the colonial capital. A modern-centre control cannot establish the locations of earlier Tupinambá settlements. [History](https://en.wikipedia.org/wiki/Special:PermanentLink/1388670236) | Salvador (0.1 km) |
 
-![Historical flight pairs for Buenos Aires, Bogota, Medellin, Lima](latin-america-3.jpg)
+![Historical flight pairs for Buenos Aires, Bogota, Medellin, Lima](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/latin-america-3.jpg)
 
 | Approach | Earlier flight and historical assessment | Nearest settlement to the 1929 target |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ The left column shows the earlier target. The right column follows the fixed 192
 | Medellin | **1776 · Medellín.** The named villa is present. Its historical valley extent remains less certain than the location of the later city. [History](https://en.wikipedia.org/wiki/Special:PermanentLink/1390078640) | Medellin (0.6 km) |
 | Lima | **1526 · Seat of Taulichusco.** Taulichusco’s seat by the Rímac supplies a distinct precolonial target before the Spanish foundation. [History](https://en.wikipedia.org/wiki/Special:PermanentLink/1390932536) | Lima (0.0 km) |
 
-![Historical flight pairs for Santiago, CDMX, Guadalajara, Monterrey](latin-america-4.jpg)
+![Historical flight pairs for Santiago, CDMX, Guadalajara, Monterrey](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/latin-america-4.jpg)
 
 | Approach | Earlier flight and historical assessment | Nearest settlement to the 1929 target |
 | --- | --- | --- |

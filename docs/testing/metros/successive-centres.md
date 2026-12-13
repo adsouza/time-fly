@@ -14,6 +14,6 @@ The Delhi dates come from the city government’s heritage sequence, the Shahjah
 
 The Hyōgo museum occupies the historic port district. Kobe’s port history dates the opening to January 1, 1868 in the Gregorian calendar. INAH identifies the Templo Mayor as a point of origin for the historic island plan and dates the conventional Mexica foundation to 1325. The game’s population before its first observation in 1500 is modeled. [Hyōgo Prefectural Museum](https://hyogo-no-tsu.jp/en/about/) · [Kobe port history](https://www.city.kobe.lg.jp/a74134/kurashi/access/harbor/rekishi.html) · [INAH on the island plan](https://lugares.inah.gob.mx/es/node/6116) · [Historic centre of Mexico City](https://lugares.inah.gob.mx/en/node/4833)
 
-![Four matched before-and-after approaches to Delhi, Hyōgo and Mexico City](successive-centres.jpg)
+![Four matched before-and-after approaches to Delhi, Hyōgo and Mexico City](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/successive-centres.jpg)
 
 All eight frames use real terrain and the completed river pass at their saved year and position. The 1776 Delhi pair controls for the later centre while the 1526 pair looks towards Firozabad. Hyōgo’s waterfront and the Mexico City island are especially sensitive to different shoreline reconstructions.

@@ -9,7 +9,7 @@ which fixes are ready to ship.
 2560 × 1440; all three replays show the same view and the same defects as the owner's PNGs. For the region
 shots a scratch build (not committed) dumped the region's fields (height, water level, the river
 texel's ribbon and offset, the surface bytes) at the shot, and the texels were projected through
-the shot's camera onto the frame (`defects/phoenix-texels-projected.jpg`), so every feature in a
+the shot's camera onto the frame ([`defects/phoenix-texels-projected.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/phoenix-texels-projected.jpg)), so every feature in a
 frame is tied to texel values. Images are in `defects/`.
 
 ## Summary
@@ -36,7 +36,7 @@ plates' rotations disagree, their shared boundary pulls apart. Through the slot 
 ocean shell, 2 km under sea level (`OCEAN_SHELL_DEPTH_KM`), painted ocean because the frame's
 coverage mask says a plate covers that point.
 
-Evidence (`defects/globe-252-plate-debug.jpg`, the verification view, top; normal view, bottom):
+Evidence ([`defects/globe-252-plate-debug.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/globe-252-plate-debug.jpg), the verification view, top; normal view, bottom):
 the blue shell shows only on the **risers** of the stair-stepped boundary between two plates (red
 and dark red), one stroke per cell step, and never on the treads: the two plates have separated
 across the risers. Each stroke reads as radial because the land is lifted 20× (a 500 m plain
@@ -44,7 +44,7 @@ stands 10 km up), so the slot is deep and seen obliquely.
 
 It is not the documented "slivers 1–2 Myr from a frame" (M1 plan): 250 Ma is 2 Myr from the
 252.0 Ma frame, but the strokes are just as strong **at exactly 252.0 Ma**, and gone at 244.6 Ma
-(`defects/globe-250-252-244.6.jpg`: 250, 252, 244.6 Ma, top to bottom, same pose).
+([`defects/globe-250-252-244.6.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/globe-250-252-244.6.jpg): 250, 252, 244.6 Ma, top to bottom, same pose).
 
 **Before the milestone:** yes. `globe.wesl`, `planet.wesl`, `crates/timefly/src/globe/` and
 `timefly_core::{globe, geodynamics}` are byte-identical to `main`, with the same data.
@@ -91,9 +91,9 @@ holding its level 80 m over the ground; it failed with water drawn 1,397 m from 
 over a dry tap). Both assert their fixture creates the hazard. All 396 `timefly_core` tests pass;
 `shader_compile` validates the shader.
 
-**Renders.** `defects/phoenix-before-after.jpg` (the bug shot's pose, before and after: the
-dotted lines are gone, the river is unchanged) and `defects/andes-before-after.jpg` (§17's pose,
-4 km, 45° down; before is the committed `render-andes-rapids-down.jpg`: both slivers are gone; the
+**Renders.** [`defects/phoenix-before-after.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/phoenix-before-after.jpg) (the bug shot's pose, before and after: the
+dotted lines are gone, the river is unchanged) and [`defects/andes-before-after.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/andes-before-after.jpg) (§17's pose,
+4 km, 45° down; before is the committed [`render-andes-rapids-down.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-andes-rapids-down.jpg): both slivers are gone; the
 river is less white because that render predates Task 11c's later rounds; the straight terraces
 remain, a separate cause, not investigated).
 
@@ -109,7 +109,7 @@ checked.
 **Diagnosis.**
 
 - The "hook" is a corner of the course's polyline: a lattice node, where one straight link meets
-  the next (row 330 in `defects/phoenix-texels-projected.jpg`).
+  the next (row 330 in [`defects/phoenix-texels-projected.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/phoenix-texels-projected.jpg)).
 - Downstream of it the course crosses a plateau at 1,000–1,550 m while the fine DEM's own Verde
   valley, its floor at 790–890 m, runs 3–6 km east of it (rows 332–372, read from the
   uncarved texels beside the carve). The relaxation that moves a course onto its valley floor
@@ -120,7 +120,7 @@ checked.
   to 400 m deep through the plateau to reach `B`.
 - From 70 km the terrain mesh (LOD 3, 1.17 km quads) bridges the slot. The water is drawn the
   whole way: a render with the distant terrain dropped shows the river continuous through the
-  slot (`defects/phoenix-mesh-experiment.jpg`, third panel; a 10× finer water mesh alone changes
+  slot ([`defects/phoenix-mesh-experiment.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/phoenix-mesh-experiment.jpg), third panel; a 10× finer water mesh alone changes
   nothing). The water's depth pull, about 43 m there, cannot reach it under the bridge, and the
   per-pixel shading paints the slot's west wall black: the "pit".
 
@@ -153,15 +153,15 @@ check passing by 0.5%); the rerouted course is longer (53,088 generated, 16,115 
 except the Indus box, which failed identically before. Two of the Amazon box's missed links in
 the Peruvian Andes moved slightly (worst 62.5 → 61.0 km, 27.7 → 28.4 km); the box passes.
 
-**Renders.** `defects/phoenix-reroute-shot.jpg` (the bug shot's pose; left before, right after):
+**Renders.** [`defects/phoenix-reroute-shot.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/phoenix-reroute-shot.jpg) (the bug shot's pose; left before, right after):
 the river runs on past the hook instead of vanishing into a black gash; a few short breaks
 remain where the real valley's own shadowed wall hides the water from 70 km.
-`defects/phoenix-reroute-6km.jpg` (6 km, 45° down; top before, bottom after): the course leaves
+[`defects/phoenix-reroute-6km.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/phoenix-reroute-6km.jpg) (6 km, 45° down; top before, bottom after): the course leaves
 the straight link and curves down the real valley; the slot, its two black trenches and the
 smeared walls across the plateau are gone. The hook's corner stays: the upstream segment's
 corridor does not cut deep enough to be rerouted.
 
-**Sichuan (§14).** `defects/sichuan-reroute.jpg` (the §14 pose, 6 km, 45° down; top the
+**Sichuan (§14).** [`defects/sichuan-reroute.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/sichuan-reroute.jpg) (the §14 pose, 6 km, 45° down; top the
 committed render, bottom after): the near-black pit beside the Min and the orphan dash on the
 slope are gone. The course near the mountain front now swings west round a ridge before turning
 east, with a shadowed slope beside the bend; whether that bend follows the real Min needs the
@@ -180,8 +180,8 @@ level (`SHORE_BAND_M`, `worldgen::generate::surface`), and `terrain.wesl` paints
 flag is set and the height is under about 1–9 m. Nothing in the rule asks how far the coast is,
 although its own comment says sand "along shores, just above the sea". Kanto's plains are low:
 13% of the inner field's land is under 9 m, in broad bands along the lower Tone and the Kujukuri
-coast (`defects/kanto-low-land-map.jpg`: pale = under 9 m, tan = 9–15 m), which is exactly where
-the frame is tan (`defects/kanto-bands-crop.jpg`). River carving adds little: 534 of 5,469 river
+coast ([`defects/kanto-low-land-map.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/kanto-low-land-map.jpg): pale = under 9 m, tan = 9–15 m), which is exactly where
+the frame is tan ([`defects/kanto-bands-crop.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/kanto-bands-crop.jpg)). River carving adds little: 534 of 5,469 river
 texels are under 15 m.
 
 **Before the milestone:** yes (the rule and `terrain.wesl` are unchanged since `main`).
@@ -191,7 +191,7 @@ own water-rule test, a coarse (1.85 km) corner below sea level joined to the oce
 no pass, any such corner). That test is a function of the direction, so every region agrees, and
 it already leaves out sub-zero lowlands the ocean does not reach. The beach is therefore about one
 coarse cell wide on a low coast and absent inland; Barren-era mats follow the same flag.
-`defects/kanto-beach-before-after.jpg` (the bug shot's pose): the bands along the Tone are gone,
+[`defects/kanto-beach-before-after.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/kanto-beach-before-after.jpg) (the bug shot's pose): the bands along the Tone are gone,
 a narrow strip follows the Pacific and the bay, and a little sand rings the sea-level water
 inland where the sea test allows it.
 
@@ -281,8 +281,8 @@ keeps its river; so does sea floor with no sea candidate. All `timefly_core` tes
 is clean. After the fix the dump finds 0 river texels over sea floor.
 
 **Renders** (`region_tour --from-shot`, before = `59e98ae`, after = this fix; top before,
-bottom after): `defects/panama-dashes-23km.jpg`, `defects/panama-dashes-17km.jpg`: the dashes
-are gone and the rivers still run to the coastline. `defects/panama-dashes-6km.jpg`: the river
+bottom after): [`defects/panama-dashes-23km.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/panama-dashes-23km.jpg), [`defects/panama-dashes-17km.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/panama-dashes-17km.jpg): the dashes
+are gone and the rivers still run to the coastline. [`defects/panama-dashes-6km.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/panama-dashes-6km.jpg): the river
 meets the coast as before; the small brown smear past the mouth is gone.
 
 ## Not investigated in this pass
@@ -302,11 +302,11 @@ wind are live in the captures.
 
 | Region and pose | What the pair shows |
 |---|---|
-| [Andes](defects/wave-a-andes.jpg), −15.6°, −68.7°, 4,000 m | The outer shoulder is softer after the lift fades across the valley. Straight inner edges remain. |
-| [Indus tributary](defects/wave-a-indus.jpg), 32.5735°, 75.8714°, 150 m | The narrow river is continuous at the rapids. The change to the trailing foam is subtle at this height. This view does not establish a fix for kinks at other bends. |
-| [Sichuan](defects/wave-a-sichuan.jpg), 31°, 103.6°, 6,000 m | The lighter silt is the sitting 1 candidate. Compare the slower reaches on the plain. |
-| [Phoenix](defects/wave-a-phoenix.jpg), 33.833°, −111.864°, 38,724 m | The Verde still turns sharply. Tracking the previous corridor minimum does not round the turn in this view. |
-| [Panama](defects/wave-a-panama.jpg), 9.035°, −79.252°, 5,700 m, 3 Ma | The coastal reach now descends before the offshore lattice node. The shore continues to the sea without a line of offshore river dashes. |
+| [Andes](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/wave-a-andes.jpg), −15.6°, −68.7°, 4,000 m | The outer shoulder is softer after the lift fades across the valley. Straight inner edges remain. |
+| [Indus tributary](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/wave-a-indus.jpg), 32.5735°, 75.8714°, 150 m | The narrow river is continuous at the rapids. The change to the trailing foam is subtle at this height. This view does not establish a fix for kinks at other bends. |
+| [Sichuan](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/wave-a-sichuan.jpg), 31°, 103.6°, 6,000 m | The lighter silt is the sitting 1 candidate. Compare the slower reaches on the plain. |
+| [Phoenix](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/wave-a-phoenix.jpg), 33.833°, −111.864°, 38,724 m | The Verde still turns sharply. Tracking the previous corridor minimum does not round the turn in this view. |
+| [Panama](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/wave-a-panama.jpg), 9.035°, −79.252°, 5,700 m, 3 Ma | The coastal reach now descends before the offshore lattice node. The shore continues to the sea without a line of offshore river dashes. |
 
 **Andes height probe.** Repeating the same view with `--no-rivers` removes the
 terraces. A second run dumped the inner field at 293 m spacing with and without
@@ -346,7 +346,7 @@ At row 499, column 495 the former 2,112 m bank is now 1,888 m, within 11 m of
 the 1,899 m uncarved terrain. The straight, shadowed terraces across the near
 valley are gone in the repeated 4,000 m view.
 
-[Andes before and after lowering the water](defects/andes-valley-level.jpg)
+[Andes before and after lowering the water](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/andes-valley-level.jpg)
 
 ## Lake surfaces, 2026-12-01
 
@@ -354,10 +354,10 @@ Metal captures at 1280 × 720, fixed render scale 1 and full detail noise:
 
 | Lake and pose | Observation |
 |---|---|
-| [Baikal](defects/surface-baikal.jpg), 53.5° N, 108° E, 150 km | One continuous lake surface. Tan patches remain along the west shore. |
-| [Mega-Chad](defects/surface-mega-chad.jpg), 13° N, 17° E, 8 ka, 150 km | A speckled band extends along the southeastern shore. This past lake comes from the water-balance model. The marsh appearance remains a sitting 1 decision. |
-| [Dead Sea](defects/surface-dead-sea.jpg), 31.5° N, 35.5° E, 400 m | Continuous water at the camera. The hydro check reads −415 m, the HydroLAKES v1.0 value. |
-| [Titicaca](defects/surface-titicaca.jpg), 15.8° S, 69.4° W, 2 km | Continuous water at the camera. The hydro check reads 3,815 m. |
+| [Baikal](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/surface-baikal.jpg), 53.5° N, 108° E, 150 km | One continuous lake surface. Tan patches remain along the west shore. |
+| [Mega-Chad](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/surface-mega-chad.jpg), 13° N, 17° E, 8 ka, 150 km | A speckled band extends along the southeastern shore. This past lake comes from the water-balance model. The marsh appearance remains a sitting 1 decision. |
+| [Dead Sea](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/surface-dead-sea.jpg), 31.5° N, 35.5° E, 400 m | Continuous water at the camera. The hydro check reads −415 m, the HydroLAKES v1.0 value. |
+| [Titicaca](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/surface-titicaca.jpg), 15.8° S, 69.4° W, 2 km | Continuous water at the camera. The hydro check reads 3,815 m. |
 
 ## Modern coastal comparisons, 2026-12-01
 
@@ -367,9 +367,9 @@ surveyed land spans. Both use the same HydroLAKES surface levels.
 
 | Pose | Feature to inspect |
 |---|---|
-| [Kujukuri, Kanto](defects/coast-kanto.jpg), 35.70° N, 140.65° E, 18 km | The blocky patches of sea-level water just inland of the Pacific beach disappear. |
-| [New Orleans](defects/coast-louisiana.jpg), 29.87° N, 90.09° W, 9.5 km | The foreground is dry land around the Mississippi. Lake Pontchartrain retains a continuous near shore. |
-| [Rhine delta](defects/coast-rhine.jpg), 51.84° N, 4.78° E, 9 km | The river ribbon can be followed through the drained polders south of Rotterdam. |
+| [Kujukuri, Kanto](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/coast-kanto.jpg), 35.70° N, 140.65° E, 18 km | The blocky patches of sea-level water just inland of the Pacific beach disappear. |
+| [New Orleans](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/coast-louisiana.jpg), 29.87° N, 90.09° W, 9.5 km | The foreground is dry land around the Mississippi. Lake Pontchartrain retains a continuous near shore. |
+| [Rhine delta](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/coast-rhine.jpg), 51.84° N, 4.78° E, 9 km | The river ribbon can be followed through the drained polders south of Rotterdam. |
 
 ## Rounded river bends
 
@@ -380,8 +380,8 @@ The change applies before river incision and water packing.
 
 | Site | Measured change at the bend | Metal captures, before above and after below |
 | --- | --- | --- |
-| Verde, 33.9885° N, 111.7171° W | 105° to 79°. The channel still follows the steep-sided valley. | [Verde, 3,500 m AGL](defects/rounded-verde.jpg) |
-| Indus tributary, 32.6053° N, 75.9016° E | 66° to 48° at the sharpest sampled corner within 6 km of the original 150 m tour. | [Indus tributary, 1,000 m AGL](defects/rounded-indus-bend.jpg) |
+| Verde, 33.9885° N, 111.7171° W | 105° to 79°. The channel still follows the steep-sided valley. | [Verde, 3,500 m AGL](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/rounded-verde.jpg) |
+| Indus tributary, 32.6053° N, 75.9016° E | 66° to 48° at the sharpest sampled corner within 6 km of the original 150 m tour. | [Indus tributary, 1,000 m AGL](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/rounded-indus-bend.jpg) |
 
 Angles are the changes of direction between consecutive segments of the 500 m
 refined centreline. The camera settings and terrain match within each pair.
@@ -405,7 +405,7 @@ The upper pair replays the owner's saved camera on Metal. The higher ground plac
 that camera in the canopy. The lower pair raises both cameras by 65 m to show the river
 between the trees. Each pair uses the same heading, pitch and 50% render scale.
 
-[Compare both views before and after the fix](defects/forest-river-banks.jpg)
+[Compare both views before and after the fix](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/forest-river-banks.jpg)
 
 ## Stepped ancient shoreline at 66 Ma
 
@@ -427,7 +427,7 @@ the foreground (region-local x from −220 to −120 km and z from 20 to 110 km)
 The same grid had zero afterward. A separate synthetic basin behind a coastal
 ridge stayed inland.
 
-[Compare the shoreline at the saved camera](defects/ancient-shoreline.jpg)
+[Compare the shoreline at the saved camera](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/ancient-shoreline.jpg)
 
 ## A river's head drawn over the shrubs in its path, 2026-12-03
 

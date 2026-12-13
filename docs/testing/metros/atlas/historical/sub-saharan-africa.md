@@ -2,7 +2,7 @@
 
 The left column shows the earlier target. The right column follows the fixed 1929 approach. The table gives the nearest eligible settlement anchor to the 1929 target within the survey radius. Distances refer to settlement centres.
 
-![Historical flight pairs for Lagos, Kano, Abuja, Ibadan](sub-saharan-africa-1.jpg)
+![Historical flight pairs for Lagos, Kano, Abuja, Ibadan](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/sub-saharan-africa-1.jpg)
 
 | Approach | Earlier flight and historical assessment | Nearest settlement to the 1929 target |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ The left column shows the earlier target. The right column follows the fixed 192
 | Abuja | **1776 · Present centre (geographic control).** The early flight predates the planned capital. In 1929 an imported Abuja point sits at the modern core even though the old town of that name was at Suleja. [History](https://en.wikipedia.org/wiki/Special:PermanentLink/1390541820) | Abuja (0.1 km) |
 | Ibadan | **1776 · Present centre (geographic control).** The date precedes the nineteenth-century war camp. Earlier places bearing the name have uncertain positions. [History](https://en.wikipedia.org/wiki/Special:PermanentLink/1390649580) | Ibadan (1.9 km) |
 
-![Historical flight pairs for Johannesburg, Cape Town, Durban, Addis Ababa](sub-saharan-africa-2.jpg)
+![Historical flight pairs for Johannesburg, Cape Town, Durban, Addis Ababa](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/sub-saharan-africa-2.jpg)
 
 | Approach | Earlier flight and historical assessment | Nearest settlement to the 1929 target |
 | --- | --- | --- |

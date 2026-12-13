@@ -435,11 +435,15 @@ impl GlobeBorders {
 mod tests {
     use super::*;
 
+    fn map_pack(file: &str) -> Vec<u8> {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../timefly/assets/ohm-political");
+        std::fs::read(root.join(file))
+            .expect("fetch historical packs with packaging/fetch_historical.py")
+    }
+
     fn german_tile() -> CaptionTile {
-        CaptionTile::decode(include_bytes!(
-            "../../../timefly/assets/ohm-political/19-14.opm"
-        ))
-        .unwrap()
+        CaptionTile::decode(&map_pack("19-14.opm")).unwrap()
     }
 
     #[test]
@@ -463,10 +467,7 @@ mod tests {
 
     #[test]
     fn renamed_city_uses_active_source_and_requested_language() {
-        let tile = CaptionTile::decode(include_bytes!(
-            "../../../timefly/assets/ohm-political/21-14.opm"
-        ))
-        .unwrap();
+        let tile = CaptionTile::decode(&map_pack("21-14.opm")).unwrap();
         let old = tile.at(30.33291, 59.93446, 1991.6, "en", true);
         assert!(
             !old.jurisdictions.iter().any(|s| s == "Saint Petersburg"),
@@ -496,10 +497,7 @@ mod tests {
 
     #[test]
     fn competing_claims_retain_their_separate_intervals() {
-        let tile = CaptionTile::decode(include_bytes!(
-            "../../../timefly/assets/ohm-political/7-12.opm"
-        ))
-        .unwrap();
+        let tile = CaptionTile::decode(&map_pack("7-12.opm")).unwrap();
         let labels = |y| tile.at(-103.26, 33.92, y, "en", false).jurisdictions;
         for (year, expected) in [
             (1836. + 60. / 366., false),  // March 1
@@ -540,10 +538,7 @@ mod tests {
 
     #[test]
     fn globe_uses_dated_levels_and_attested_city_names() {
-        let map = GlobeBorders::decode(include_bytes!(
-            "../../../timefly/assets/ohm-political/globe.opg"
-        ))
-        .unwrap();
+        let map = GlobeBorders::decode(&map_pack("globe.opg")).unwrap();
         assert_eq!(map.active(-1e6, true).count(), 0);
         let wide = map.active(1990., false).count();
         assert!(wide > 0 && map.active(1990., true).count() > wide);

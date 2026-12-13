@@ -2,7 +2,7 @@
 
 The left column shows the earlier target. The right column follows the fixed 1929 approach. The table gives the nearest eligible settlement anchor to the 1929 target within the survey radius. Distances refer to settlement centres.
 
-![Historical flight pairs for Berlin, Munich, Frankfurt, Paris](europe-1.jpg)
+![Historical flight pairs for Berlin, Munich, Frankfurt, Paris](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/europe-1.jpg)
 
 | Approach | Earlier flight and historical assessment | Nearest settlement to the 1929 target |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ The left column shows the earlier target. The right column follows the fixed 192
 | Frankfurt | **1026 · Frankfurt am Main.** The Frankfurt point is close to the medieval core. Nearby Roman Nida belongs to a different place and period. [History](https://en.wikipedia.org/wiki/Special:PermanentLink/1388669561) | Frankfurt am Main (0.6 km) |
 | Paris | **26 · Lutetia.** Lutetia is close to the left-bank Roman district. The Eiffel Tower approach targets a different part of Paris. [History](https://en.wikipedia.org/wiki/Special:PermanentLink/1389201706) | Levallois (3.9 km) |
 
-![Historical flight pairs for Milan, Rome, Naples, Madrid](europe-2.jpg)
+![Historical flight pairs for Milan, Rome, Naples, Madrid](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/europe-2.jpg)
 
 | Approach | Earlier flight and historical assessment | Nearest settlement to the 1929 target |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ The left column shows the earlier target. The right column follows the fixed 192
 | Naples | **26 · Neapolis.** Neapolis is represented separately from other ancient settlements on the bay, including Herculaneum. [History](https://en.wikipedia.org/wiki/Special:PermanentLink/1390200558) | Napoli (0.9 km) |
 | Madrid | **1026 · Maǧrīţ.** The Maǧrīţ point places the medieval settlement near the later royal precinct. A dated point supplies little evidence for the fortress’s size. [History](https://en.wikipedia.org/wiki/Special:PermanentLink/1390925430) | Madrid (0.1 km) |
 
-![Historical flight pairs for Barcelona, Manchester, Birmingham, London](europe-3.jpg)
+![Historical flight pairs for Barcelona, Manchester, Birmingham, London](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/europe-3.jpg)
 
 | Approach | Earlier flight and historical assessment | Nearest settlement to the 1929 target |
 | --- | --- | --- |
