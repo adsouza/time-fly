@@ -53,6 +53,89 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.oval(GLASS, [0., 62., 36., 25.], 44., 75.);
             s.truss(GOLD, [35., 52., 7., 7.], 0., 119.);
         }
+        "high-roller-wheel" => {
+            s.wheel(METAL, [0., 0., 158., 47.], 0., 168.);
+            s.masonry(WHITE, [0., 22., 41., 21.], 0., 13.);
+        }
+        "little-church-of-the-west" => {
+            s.pitched(BRICK, [0., 0., 8., 23.], 9.);
+            s.belfry(SAND, [0., 10., 4., 4.], 0., 15.);
+            s.gate(WHITE, [0., 13., 4., 2.], 0., 5.);
+        }
+        "luxor" => {
+            s.shard(DARK, [0., 0., 183., 183.], 0., 107.);
+            s.column(SAND, [104., 0., 8., 8.], 0., 43.);
+            s.statue(SAND, [0., 113., 17., 23.], 0., 29.);
+        }
+        "mandalay-bay" => {
+            s.curtain(GOLD, [0., 0., 154., 28.], 0., 146.);
+            s.curtain(GOLD, [0., 27., 34., 109.], 0., 139.);
+            s.drum(GLASS, [0., 0., 36., 33.], 0., 148.);
+        }
+        "mgm-grand" => {
+            s.curtain(COPPER, [0., 0., 179., 39.], 0., 89.);
+            s.curtain(COPPER, [0., 0., 42., 161.], 0., 88.);
+            s.drum(GOLD, [34., 77., 31., 32.], 0., 24.);
+            s.statue(GOLD, [64., 82., 11., 10.], 0., 16.);
+        }
+        "new-york-new-york-hotel-casino" => {
+            s.setback(PALE, [-37., 0., 35., 41.], 0., 161.);
+            s.setback(BRICK, [0., 13., 42., 42.], 0., 115.);
+            s.setback(SAND, [34., -7., 29., 33.], 0., 126.);
+            s.statue(COPPER, [-26., 57., 14., 12.], 0., 46.);
+        }
+        "paris-las-vegas-hotel-casino" => {
+            s.masonry(PALE, [0., 0., 137., 27.], 0., 111.);
+            s.truss(SAND, [0., 56., 62., 62.], 0., 165.);
+            s.block(SAND, [0., 56., 38., 33.], 45., 49.);
+            s.block(SAND, [0., 56., 25., 25.], 81., 84.);
+            s.gate(SAND, [56., 42., 25., 12.], 0., 32.);
+            s.globe(BLUE, [-54., 59., 24., 24.], 23., 47.);
+        }
+        "resorts-world-las-vegas" => {
+            s.curtain(RED, [0., 0., 171., 33.], 0., 205.);
+            s.curtain(RED, [-73., -33., 95., 34.], 0., 177.);
+            s.block(DARK, [21., 17., 97., 2.], 47., 168.);
+        }
+        "rio-hotel-casino-a-destination-by-hyatt-hotel" => {
+            s.curtain(BLUE, [0., 0., 124., 33.], 0., 108.);
+            s.curtain(RED, [37., -12., 36., 81.], 0., 123.);
+            s.block(ROSE, [0., 0., 124., 35.], 89., 94.);
+        }
+        "sphere" => {
+            s.globe(DARK, [0., 0., 157., 157.], 1., 112.);
+            s.oval(TILE, [0., 0., 120., 120.], 0., 13.);
+        }
+        "strat-hotel-casino-tower" => {
+            s.needle(WHITE, [0., 0., 19., 43.], 0., 350.);
+            s.masonry(PALE, [66., -19., 94., 31.], 0., 72.);
+            s.shard(RED, [4., 0., 5., 5.], 286., 341.);
+            s.shard(RED, [-4., 0., 5., 5.], 286., 341.);
+        }
+        "t-mobile-arena" => {
+            s.arena(BRICK, [0., 0., 141., 171.], 0., 39.);
+            s.drum(GLASS, [19., 66., 92., 41.], 0., 28.);
+            s.block(METAL, [24., 81., 73., 10.], 21., 26.);
+        }
+        "treasure-island-las-vegas" => {
+            s.masonry(SAND, [0., 0., 145., 32.], 0., 100.);
+            s.masonry(PALE, [0., 0., 32., 96.], 0., 96.);
+            s.pool(WATER, [0., 72., 93., 42.], 0., 1.);
+            s.oval(BRICK, [0., 72., 43., 9.], 0., 6.);
+            s.needle(BRICK, [0., 72., 1., 2.], 6., 23.);
+        }
+        "welcome-to-fabulous-las-vegas-sign" => {
+            s.block(BLUE, [1.8, 0., 0.4, 0.4], 0., 6.);
+            s.block(BLUE, [-1.8, 0., 0.4, 0.4], 0., 6.);
+            s.oval(WHITE, [0., 0., 6., 1.], 3., 6.);
+            s.block(RED, [0., 0.2, 4., 1.], 4., 5.);
+            s.shard(GOLD, [0., 0., 2., 1.], 6., 8.);
+        }
+        "wynn-las-vegas" => {
+            s.drum(BRICK, [0., 0., 174., 36.], 0., 187.);
+            s.drum(GOLD, [0., 0., 176., 37.], 181., 184.);
+            s.masonry(SAND, [0., 51., 154., 71.], 0., 22.);
+        }
         _ => return None,
     }
     Some(())

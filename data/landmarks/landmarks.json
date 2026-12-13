@@ -67748,6 +67748,534 @@
           "top_m": 119.01
         }
       ]
+    },
+    {
+      "id": "lasvegas-high-roller-wheel",
+      "rank": 558,
+      "group": "lasvegas-high-roller-wheel",
+      "name": "High Roller Wheel",
+      "category": "parks & attractions",
+      "anchor": [36.117698, -115.16815],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [165, 67]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2014,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-high-roller-wheel"
+          },
+          "caption": "Las Vegas, 2014",
+          "sources": [
+            "https://en.wikipedia.org/wiki/High_Roller_(Ferris_wheel)"
+          ],
+          "top_m": 170.53
+        }
+      ]
+    },
+    {
+      "id": "lasvegas-little-church-of-the-west",
+      "rank": 559,
+      "group": "lasvegas-little-church-of-the-west",
+      "name": "Little Church of the West",
+      "category": "religious sites",
+      "anchor": [36.08611, -115.17194],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [10, 29]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1943,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-little-church-of-the-west"
+          },
+          "caption": "Las Vegas, 1943",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Little_Church_of_the_West"
+          ],
+          "top_m": 15.0
+        }
+      ]
+    },
+    {
+      "id": "lasvegas-luxor",
+      "rank": 560,
+      "group": "lasvegas-luxor",
+      "name": "Luxor",
+      "category": "hotels, dining & retail",
+      "anchor": [36.0956, -115.1758],
+      "yaw_deg": 88,
+      "footprint": {
+        "rect": [217, 250]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1993,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-luxor"
+          },
+          "caption": "Las Vegas, 1993",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Luxor_Las_Vegas"
+          ],
+          "top_m": 107.0
+        }
+      ]
+    },
+    {
+      "id": "lasvegas-mandalay-bay",
+      "rank": 561,
+      "group": "lasvegas-mandalay-bay",
+      "name": "Mandalay Bay",
+      "category": "hotels, dining & retail",
+      "anchor": [36.09167, -115.17472],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [156, 164]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1999,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-mandalay-bay"
+          },
+          "caption": "Las Vegas, 1999",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mandalay_Bay"
+          ],
+          "top_m": 148.0
+        }
+      ]
+    },
+    {
+      "id": "lasvegas-mgm-grand",
+      "rank": 562,
+      "group": "lasvegas-mgm-grand",
+      "name": "MGM Grand",
+      "category": "hotels, dining & retail",
+      "anchor": [36.1022, -115.1695],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [181, 188]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1993,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-mgm-grand"
+          },
+          "caption": "Las Vegas, 1993",
+          "sources": [
+            "https://en.wikipedia.org/wiki/MGM_Grand_Las_Vegas"
+          ],
+          "top_m": 89.0
+        }
+      ]
+    },
+    {
+      "id": "lasvegas-new-york-new-york-hotel-casino",
+      "rank": 563,
+      "group": "lasvegas-new-york-new-york-hotel-casino",
+      "name": "New York-New York Hotel & Casino",
+      "category": "hotels, dining & retail",
+      "anchor": [36.102, -115.1746],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [111, 127]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1997,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-new-york-new-york-hotel-casino"
+          },
+          "caption": "Las Vegas, 1997",
+          "sources": [
+            "https://en.wikipedia.org/wiki/New_York-New_York_Hotel_and_Casino"
+          ],
+          "top_m": 161.0
+        }
+      ]
+    },
+    {
+      "id": "lasvegas-paris-las-vegas-hotel-casino",
+      "rank": 564,
+      "group": "lasvegas-paris-las-vegas-hotel-casino",
+      "name": "Paris Las Vegas Hotel & Casino",
+      "category": "hotels, dining & retail",
+      "anchor": [36.1125, -115.1722],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [139, 180]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1999,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-paris-las-vegas-hotel-casino"
+          },
+          "caption": "Las Vegas, 1999",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Paris_Las_Vegas"
+          ],
+          "top_m": 165.42
+        }
+      ]
+    },
+    {
+      "id": "lasvegas-resorts-world-las-vegas",
+      "rank": 565,
+      "group": "lasvegas-resorts-world-las-vegas",
+      "name": "Resorts World Las Vegas",
+      "category": "hotels, dining & retail",
+      "anchor": [36.13389, -115.16778],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [243, 102]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2021,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-resorts-world-las-vegas"
+          },
+          "caption": "Las Vegas, 2021",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Resorts_World_Las_Vegas"
+          ],
+          "top_m": 205.0
+        }
+      ]
+    },
+    {
+      "id": "lasvegas-rio-hotel-casino-a-destination-by-hyatt-hotel",
+      "rank": 566,
+      "group": "lasvegas-rio-hotel-casino-a-destination-by-hyatt-hotel",
+      "name": "Rio Hotel & Casino, A Destination by Hyatt Hotel",
+      "category": "hotels, dining & retail",
+      "anchor": [36.1175, -115.18806],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [126, 107]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1990,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-rio-hotel-casino-a-destination-by-hyatt-hotel"
+          },
+          "caption": "Las Vegas, 1990",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rio_Las_Vegas"
+          ],
+          "top_m": 123.0
+        }
+      ]
+    },
+    {
+      "id": "lasvegas-sphere",
+      "rank": 567,
+      "group": "lasvegas-sphere",
+      "name": "Sphere",
+      "category": "performance & entertainment",
+      "anchor": [36.12111, -115.16194],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [159, 159]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2023,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-sphere"
+          },
+          "caption": "Las Vegas, 2023",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sphere_(venue)"
+          ],
+          "top_m": 112.0
+        }
+      ]
+    },
+    {
+      "id": "lasvegas-strat-hotel-casino-tower",
+      "rank": 568,
+      "group": "lasvegas-strat-hotel-casino-tower",
+      "name": "Strat Hotel, Casino & Tower",
+      "category": "towers & skyscrapers",
+      "anchor": [36.147386, -115.155389],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [228, 71]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1996,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-strat-hotel-casino-tower"
+          },
+          "caption": "Las Vegas, 1996",
+          "sources": [
+            "https://en.wikipedia.org/wiki/The_Strat"
+          ],
+          "top_m": 350.0
+        }
+      ]
+    },
+    {
+      "id": "lasvegas-t-mobile-arena",
+      "rank": 569,
+      "group": "lasvegas-t-mobile-arena",
+      "name": "T-Mobile Arena",
+      "category": "sports & racing",
+      "anchor": [36.10278, -115.17833],
+      "yaw_deg": 93,
+      "footprint": {
+        "rect": [145, 176]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2016,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-t-mobile-arena"
+          },
+          "caption": "Las Vegas, 2016",
+          "sources": [
+            "https://en.wikipedia.org/wiki/T-Mobile_Arena"
+          ],
+          "top_m": 39.0
+        }
+      ]
+    },
+    {
+      "id": "lasvegas-treasure-island-las-vegas",
+      "rank": 570,
+      "group": "lasvegas-treasure-island-las-vegas",
+      "name": "Treasure Island Las Vegas",
+      "category": "hotels, dining & retail",
+      "anchor": [36.12472, -115.17194],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [147, 187]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1993,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-treasure-island-las-vegas"
+          },
+          "caption": "Las Vegas, 1993",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Treasure_Island_Hotel_and_Casino"
+          ],
+          "top_m": 100.0
+        }
+      ]
+    },
+    {
+      "id": "lasvegas-welcome-to-fabulous-las-vegas-sign",
+      "rank": 571,
+      "group": "lasvegas-welcome-to-fabulous-las-vegas-sign",
+      "name": "Welcome to Fabulous Las Vegas Sign",
+      "category": "monuments & public art",
+      "anchor": [36.082056, -115.17278],
+      "yaw_deg": 92,
+      "footprint": {
+        "rect": [7, 2]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1959,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-welcome-to-fabulous-las-vegas-sign"
+          },
+          "caption": "Las Vegas, 1959",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Welcome_to_Fabulous_Las_Vegas_sign"
+          ],
+          "top_m": 8.0
+        }
+      ]
+    },
+    {
+      "id": "lasvegas-wynn-las-vegas",
+      "rank": 572,
+      "group": "lasvegas-wynn-las-vegas",
+      "name": "Wynn Las Vegas",
+      "category": "hotels, dining & retail",
+      "anchor": [36.12861, -115.16639],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [178, 175]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2005,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-wynn-las-vegas"
+          },
+          "caption": "Las Vegas, 2005",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wynn_Las_Vegas"
+          ],
+          "top_m": 187.0
+        }
+      ]
+    },
+    {
+      "id": "melbourne-aami-park",
+      "rank": 573,
+      "group": "melbourne-aami-park",
+      "name": "AAMI Park",
+      "category": "sports & racing",
+      "anchor": [-37.82528, 144.98389],
+      "yaw_deg": 74,
+      "footprint": {
+        "rect": [153, 194]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2010,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "melbourne-aami-park"
+          },
+          "caption": "Melbourne, 2010",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Melbourne_Rectangular_Stadium"
+          ],
+          "top_m": 34.0
+        }
+      ]
     }
   ]
 }
