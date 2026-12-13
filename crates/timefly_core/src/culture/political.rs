@@ -298,10 +298,9 @@ impl CaptionTile {
                 .any(|&i| self.jurisdictions[i].source_id == "r2839736");
             area.jurisdictions(year, lang, local, hits.is_empty(), kingdom)
         });
-        let replacement = replacement.or_else(|| {
-            super::territories::area(lon, lat)
-                .and_then(|area| area.jurisdictions(lon, lat, year, local, lang))
-        });
+        let territory = super::territories::area(lon, lat);
+        let replacement = replacement
+            .or_else(|| territory.and_then(|area| area.jurisdictions(lon, lat, year, local, lang)));
         let named: Vec<_> = hits
             .iter()
             .filter_map(|&i| {
@@ -358,7 +357,39 @@ impl CaptionTile {
             .iter()
             .filter_map(|(r, _)| (r.level > 0 && !r.disputed).then_some(r.level));
         let top = levels.clone().min();
-        let lowest = levels.max();
+        // Use the active country record, never a modern border projected
+        // back onto the Raj, the Dominion, the Qing or the Republic of China.
+        // An editorial replacement has already removed ordinary survey hits.
+        let country = named.iter().find_map(|(r, _)| {
+            if r.level != 2 || r.disputed {
+                return None;
+            }
+            let (name, _) = r.name_at(year, "en")?;
+            match name {
+                "India" if year >= super::territories::date(1950, 1, 26) => Some("India"),
+                "People's Republic of China" if year >= super::territories::date(1949, 10, 1) => {
+                    Some("China")
+                }
+                "United States" if year >= 1991. => Some("United States"),
+                _ => None,
+            }
+        });
+        // Where both county and state are available, prefer the state.
+        let division = if country.is_some() && levels.clone().any(|l| l == 4) {
+            Some(4)
+        } else {
+            levels.max()
+        };
+        let province =
+            if local && country == Some("China") && (english(lang) || division == Some(2)) {
+                match territory {
+                    Some(super::territories::Area::HongKong) => Some("Hong Kong"),
+                    Some(super::territories::Area::Macao) => Some("Macao"),
+                    _ => super::territories::province(lon, lat, year, lang),
+                }
+            } else {
+                None
+            };
         let mut labels: Vec<_> = named
             .into_iter()
             .filter(|(r, _)| {
@@ -366,7 +397,7 @@ impl CaptionTile {
                     || top.is_none()
                     || r.level == 2
                     || Some(r.level) == top
-                    || local && Some(r.level) == lowest
+                    || local && province.is_none() && Some(r.level) == division
             })
             .map(|(r, (n, approximate))| {
                 (
@@ -384,6 +415,21 @@ impl CaptionTile {
                 )
             })
             .collect();
+        if let Some(name) = province {
+            labels.push((false, std::cmp::Reverse(4), name.to_owned()));
+        }
+        // Match the survey's level-1 United States Empire convention.
+        // Keep a real level-1 record if a later survey supplies one.
+        if top == Some(2) && english(lang) {
+            let empire = match country {
+                Some("India") => Some("Indian Empire"),
+                Some("China") => Some("Chinese Empire"),
+                _ => None,
+            };
+            if let Some(label) = empire {
+                labels.push((false, std::cmp::Reverse(1), label.to_owned()));
+            }
+        }
         labels.sort();
         if let Some(line) = regional_label {
             let index = labels.partition_point(|(disputed, _, _)| !disputed);

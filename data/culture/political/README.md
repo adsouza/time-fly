@@ -122,6 +122,20 @@ The collective Thirteen Colonies caption follows the local culture from [Georgia
 
 Nunaat is the game’s preferred short form. English jurisdiction labels, Arctic cultural captions on the island, the landmass name and route display names use it. Source titles, data keys and local-language survey names keep their original spellings.
 
+## Modern states and provinces
+
+The English political line uses “Indian Empire” and “Chinese Empire” as editorial labels, following the survey’s “United States Empire” convention. The labels follow the active level-2 India and People’s Republic of China records from 26 January 1950 and 1 October 1949 respectively. Earlier governments and territories under other administrations retain their own names. The specific rules for Kashmir, Tibet and Taiwan take priority. These choices affect flight captions only.
+
+| Sample at the 2026 stop | Regional flight | High altitude |
+| --- | --- | --- |
+| Chicago | Illinois · United States · United States Empire | United States · United States Empire |
+| Mumbai | Maharashtra · India · Indian Empire | India · Indian Empire |
+| Guangzhou | Guangdong · China · Chinese Empire | China · Chinese Empire |
+
+When the survey carries both a state and a district or county, the game prefers the state in modern India, China and the US. The US change applies from the 1991 stop. Identical place and division names appear only once. The game keeps existing higher-level survey records and explicit disputes.
+
+The [mainland province supplement](china-provinces.json) covers 30 provincial divisions using Natural Earth 5.1.2. The regional baker generates both outline files together. From the 1991 stop the game uses these approximate outlines for English names and to fill missing provinces in other map languages. Chongqing uses Sichuan until the [municipality’s inauguration on 18 June 1997](https://cq.gov.cn/zjcq/sqgk/cqsq/202412/t20241231_14378256.html). Hong Kong and Macao have their own geographic selectors.
+
 ## China, Tibet, Taiwan, Kashmir and Ukraine
 
 [The caption selector](../../../crates/timefly_core/src/culture/territories.rs) separates the place, the regional identity and the dated occupation label. The terminology for Tibet and the different parts of Kashmir is Time Fly's editorial choice. The sources below supply geographic and historical context. The game preserves the OHM evidence, explicit disputed claims, settlement names and globe borders. The cultural arrival has its own chronology, so a change of control need not change the local cultural name.

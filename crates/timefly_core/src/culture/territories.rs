@@ -78,6 +78,13 @@ pub(super) enum Area {
 #[derive(Deserialize)]
 struct Polygon([f64; 4], Vec<Ring>);
 
+impl Polygon {
+    fn contains(&self, lon: f64, lat: f64) -> bool {
+        let [w, s, e, n] = self.0;
+        w <= lon && lon <= e && s <= lat && lat <= n && within(&self.1, lon, lat)
+    }
+}
+
 static OUTLINES: LazyLock<BTreeMap<Area, Vec<Polygon>>> = LazyLock::new(|| {
     serde_json::from_str(include_str!(
         "../../../../data/culture/political/regional-outlines.json"
@@ -110,10 +117,7 @@ pub(super) fn area(lon: f64, lat: f64) -> Option<Area> {
     INDEX
         .get(&cell(lon, lat))?
         .iter()
-        .find_map(|&(key, Polygon([w, s, e, n], rings))| {
-            (*w <= lon && lon <= *e && *s <= lat && lat <= *n && within(rings, lon, lat))
-                .then_some(key)
-        })
+        .find_map(|&(key, polygon)| polygon.contains(lon, lat).then_some(key))
 }
 
 pub(super) fn date(year: u16, month: usize, day: u16) -> f64 {
@@ -155,18 +159,61 @@ static PERIODS: LazyLock<Vec<Period>> = LazyLock::new(|| {
     .expect("dated Ukrainian occupation areas")
 });
 
+#[derive(Deserialize)]
+struct Province {
+    names: BTreeMap<String, String>,
+    polygons: Vec<Polygon>,
+}
+
+static PROVINCES: LazyLock<BTreeMap<String, Province>> = LazyLock::new(|| {
+    serde_json::from_str(include_str!(
+        "../../../../data/culture/political/china-provinces.json"
+    ))
+    .expect("modern mainland provinces")
+});
+
+// Only supplement modern PRC records. Taiwan, Tibet and Kashmir are
+// resolved earlier by their own dated jurisdiction selectors.
+pub(super) fn province(lon: f64, lat: f64, year: f64, lang: &str) -> Option<&'static str> {
+    if year < 1991. {
+        return None;
+    }
+    let (code, province) = PROVINCES
+        .iter()
+        .find(|(_, p)| p.polygons.iter().any(|polygon| polygon.contains(lon, lat)))?;
+    let province = if code == "CN-CQ" && year < date(1997, 6, 18) {
+        &PROVINCES["CN-SC"]
+    } else {
+        province
+    };
+    let language = if lang.split('-').next()?.eq_ignore_ascii_case("zh") {
+        if traditional_chinese(lang) {
+            "zht"
+        } else {
+            "zh"
+        }
+    } else {
+        "en"
+    };
+    Some(&province.names[language])
+}
+
+fn traditional_chinese(lang: &str) -> bool {
+    lang.split('-').skip(1).any(|tag| {
+        ["Hant", "TW", "HK", "MO"]
+            .iter()
+            .any(|v| tag.eq_ignore_ascii_case(v))
+    })
+}
+
 // Keep the two components separate in translated jurisdiction lines too.
 // As in the historical supplements, use English for missing translations.
 fn localized<'a>(text: &'a str, lang: &str) -> &'a str {
-    let mut tags = lang.split('-');
-    let base = tags.next().unwrap_or_default().to_ascii_lowercase();
-    let traditional = || {
-        tags.clone().any(|t| {
-            ["Hant", "TW", "HK", "MO"]
-                .iter()
-                .any(|v| t.eq_ignore_ascii_case(v))
-        })
-    };
+    let base = lang
+        .split('-')
+        .next()
+        .unwrap_or_default()
+        .to_ascii_lowercase();
     match (base.as_str(), text) {
         ("uk", "Ukraine") => "Україна",
         ("uk", "Crimea") => "Крим",
@@ -176,16 +223,16 @@ fn localized<'a>(text: &'a str, lang: &str) -> &'a str {
         ("ru", "Crimea") => "Крым",
         ("ru", "Sevastopol") => "Севастополь",
         ("ru", "Russian occupation") => "российская оккупация",
-        ("zh", "Taiwan") if traditional() => "臺灣",
+        ("zh", "Taiwan") if traditional_chinese(lang) => "臺灣",
         ("zh", "Taiwan") => "台湾",
         ("zh", "Tibet") => "西藏",
-        ("zh", "Chinese occupation") if traditional() => "中國佔領",
+        ("zh", "Chinese occupation") if traditional_chinese(lang) => "中國佔領",
         ("zh", "Chinese occupation") => "中国占领",
-        ("zh", "Kashmir") if traditional() => "克什米爾",
+        ("zh", "Kashmir") if traditional_chinese(lang) => "克什米爾",
         ("zh", "Kashmir") => "克什米尔",
         ("zh", "Aksai Chin") => "阿克赛钦",
         ("zh", "Shaksgam Valley") => "沙克斯干谷地",
-        ("zh", "Japanese rule") if traditional() => "日本統治",
+        ("zh", "Japanese rule") if traditional_chinese(lang) => "日本統治",
         ("zh", "Japanese rule") => "日本统治",
         ("zh", "Qing") => "清朝",
         ("hi", "Kashmir") => "कश्मीर",
@@ -429,21 +476,74 @@ mod tests {
             (tw, 2026., "Taiwan"),
             ((118.32, 24.43), 2026., "Taiwan"),
             ((119.94, 26.16), 2026., "Taiwan"),
-            ((116.4, 39.9), 2026., "China"),
-            ((121.47, 31.23), 2026., "China"),
-            ((75.98, 39.47), 2026., "China"),
-            ((118.08, 24.48), 2026., "China"),
+            ((116.4, 39.9), 2026., "China · Chinese Empire"),
+            ((121.47, 31.23), 2026., "China · Chinese Empire"),
+            ((75.98, 39.47), 2026., "China · Chinese Empire"),
+            ((118.08, 24.48), 2026., "China · Chinese Empire"),
             ((110.3, 20.03), date(1949, 12, 1), "Republic of China"),
         ] {
             assert_eq!(at(point, year, false), expected, "{point:?} {year}");
         }
         // At the city centre "Shanghai" already appears on the place line.
-        assert_eq!(at((121.47, 31.23), 2026., true), "China");
-        assert_eq!(at((121.32, 31.18), 2026., true), "Shanghai · China");
+        assert_eq!(at((121.47, 31.23), 2026., true), "China · Chinese Empire");
+        assert_eq!(
+            at((121.32, 31.18), 2026., true),
+            "Shanghai · China · Chinese Empire"
+        );
         assert!(super::super::political::has_regional_history(
             88.88, 29.27, 750.
         ));
         assert!(!at((118.32, 24.43), 1929., true).contains("Japanese rule"));
+    }
+
+    #[test]
+    fn modern_states_and_provinces_precede_the_country_and_empire() {
+        for (point, division, country) in [
+            (
+                (-87.63, 41.88),
+                "Illinois",
+                "United States · United States Empire",
+            ),
+            ((72.88, 19.076), "Maharashtra", "India · Indian Empire"),
+            ((75.86, 22.72), "Madhya Pradesh", "India · Indian Empire"),
+            ((78.49, 17.38), "Telangana", "India · Indian Empire"),
+            ((113.26, 23.13), "Guangdong", "China · Chinese Empire"),
+            ((104.06, 30.67), "Sichuan", "China · Chinese Empire"),
+            ((118.80, 32.06), "Jiangsu", "China · Chinese Empire"),
+            ((118.08, 24.48), "Fujian", "China · Chinese Empire"),
+            ((114.17, 22.304), "Hong Kong", "China · Chinese Empire"),
+        ] {
+            assert_eq!(
+                at(point, 2026., true),
+                format!("{division} · {country}"),
+                "{point:?}"
+            );
+            assert_eq!(at(point, 2026., false), country, "{point:?}");
+        }
+        assert_eq!(province(113.26, 23.13, 2026., "zh-Hans"), Some("广东省"));
+        assert_eq!(province(113.26, 23.13, 2026., "zh-Hant"), Some("廣東省"));
+        assert_eq!(province(106.55, 29.56, 1991., "en"), Some("Sichuan"));
+        assert_eq!(
+            province(106.55, 29.56, date(1997, 6, 18), "en"),
+            Some("Chongqing")
+        );
+    }
+
+    #[test]
+    fn empire_captions_follow_the_dated_republic_records() {
+        let delhi = (77.21, 28.61);
+        let beijing = (116.4, 39.9);
+        for (point, year, expected) in [
+            (delhi, 1929., "British Raj"),
+            (delhi, date(1950, 1, 25), "Dominion of India"),
+            (delhi, date(1950, 1, 26), "India · Indian Empire"),
+            ((73.83, 15.49), 1951., "Portuguese India"),
+            (beijing, date(1949, 9, 30), "China"),
+            (beijing, date(1949, 10, 1), "China · Chinese Empire"),
+            ((114.17, 22.304), 1991., "British Hong Kong"),
+        ] {
+            assert_eq!(at(point, year, false), expected, "{point:?} {year}");
+        }
     }
 
     #[test]
