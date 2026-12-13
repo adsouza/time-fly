@@ -333,17 +333,54 @@ mod tests {
         assert_eq!(crossing[1].deck(40.), Some(20.));
     }
     #[test]
+    fn chicago_freight_crossing_keeps_the_deck_but_neither_steel_post() {
+        // Metres east and south of 41.79429, -87.73827. Each pair has one
+        // post within 0.6 m of the freight centre line. Check the actual mesh.
+        let mut beds = urban::Beds::default();
+        beds.add(Vec3::new(16.58, 0., -572.65), Vec3::new(38.97, 0., 463.68));
+        for (a, b) in [
+            (Vec3::new(29.43, 8., 87.29), Vec3::new(25.70, 8., 95.63)),
+            (Vec3::new(29.02, 8., 102.30), Vec3::new(32.33, 8., 93.40)),
+        ] {
+            let draw = |beds: &urban::Beds| {
+                let mut mesh = Structure::default();
+                mesh.urban_span(
+                    urban::Span {
+                        a,
+                        b,
+                        side: (b - a).cross(Vec3::Y).normalize(),
+                        style: urban::Style::Steel,
+                        rise: [8.; 2],
+                        pier: true,
+                    },
+                    beds,
+                );
+                mesh.positions
+            };
+            let clear = draw(&beds);
+            assert!(!clear.is_empty());
+            assert!(clear.iter().all(|p| p[1] > 6.));
+            let mut upper_only = urban::Beds::default();
+            upper_only.add(a, b);
+            assert!(draw(&upper_only).iter().any(|p| p[1] < 0.));
+        }
+    }
+
+    #[test]
     fn urban_supports_are_finite_and_leave_open_spans() {
         use urban::Style::*;
         for style in [Steel, Brick, Concrete, Earth, Monorail, Suspended] {
             let mut mesh = Structure::default();
             mesh.urban_span(
-                Vec3::Y * 8.,
-                Vec3::new(10., 8., 0.),
-                Vec3::Z,
-                style,
-                [8., 8.],
-                true,
+                urban::Span {
+                    a: Vec3::Y * 8.,
+                    b: Vec3::new(10., 8., 0.),
+                    side: Vec3::Z,
+                    style,
+                    rise: [8., 8.],
+                    pier: true,
+                },
+                &urban::Beds::default(),
             );
             assert!(
                 mesh.positions
