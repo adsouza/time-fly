@@ -407,8 +407,9 @@ pub fn feature_rows(grid: &timefly_core::region::grid::RegionGrid) -> Vec<[f32; 
         rows[0][3] = survey.len() as f32;
         rows.extend_from_slice(survey);
     }
-    // The final row locates the optional streamed roof atlas.
-    rows.push([0.; 4]);
+    // The trailer indexes the streamed roof atlas and the geothermal surveys.
+    let basins = crate::volcano::GeyserClearings::new(grid.spec).append(&mut rows);
+    rows.push([0., basins, 0., 0.]);
     rows
 }
 

@@ -92,8 +92,78 @@ for survey gaps. Every GeoJSON file is embedded at build time.
 A feature is active at ages up to and including `from_years_ago` and ends
 when the next state takes over. In years before 2026 the predicate is
 `until_years_ago < age <= from_years_ago`, with a missing lower bound
-including Present. Activity intervals are calendar years. The rendering
-rule requires coverage of the whole ten-year window.
+including Present. Activity intervals are calendar years. An effect needs at least six years
+of coverage in the decade centred on the stop, capped at 2026. Separate spells
+of the same activity at the same vent count together.
+
+### Lava fountains
+
+Approaching an active eruption plume within 5 km starts a repeating lava
+fountain. Ash-bearing plumes throw fewer fragments over a wider area. Active
+lava lakes splash within 2.5 km and take precedence at shared vents. Each
+source fades over the outer quarter of its range, resets on departure and
+follows the selected region and date. Fumaroles, sulfur and event captions
+alone do not trigger lava. Active vents use the fresh lava or ash material
+to keep the crater floor clear of vegetation, preserving existing ice and
+other deposits that already exclude plants.
+
+The catalog determines where and when a vent is active. The heights, spray
+patterns and short repeat periods are illustrative for flybys. Fragments
+rise under their launch velocity, drift with the wind, cool and fall back
+under gravity. The surface hides them on impact. They leave no lasting flow.
+
+### Lava lakes
+
+The lake and the spatter source have separate radii. At active dates the
+terrain and collision model share a level bed under each pool, with a
+smooth transition back to the original crater wall. Otherwise the 293 m
+terrain samples can meet at a single low point, hiding most of the lake.
+The irregular mesh has a mean diameter of 1.74 times its outer radius.
+A lake uses a representative size throughout its activity intervals, so
+a historical view is an illustration, even when the site has modern survey data.
+
+| Site | Approximate model diameter | Reference for scale |
+| --- | ---: | --- |
+| Nyiragongo | 244 m | [2010–2011 field campaigns](https://agupubs.onlinelibrary.wiley.com/doi/full/10.1002/2013JB010895) estimated an area of about 46,550 square metres. |
+| Kīlauea | 223 m | The [2016 summit lake](https://pubs.usgs.gov/sir/2018/5008/sir20185008.pdf) covered about 39,000 square metres. |
+| Erta Ale | 111 m | The [1992 active pit](https://volcano.si.edu/showreport.cfm?doi=10.5479%2Fsi.GVP.BGVN199211-221080) exceeded 100 m across. Its width serves as a proxy. |
+| Ambrym | 94 m | Both vents use the scale of the [roughly 100 m Marum lake](https://volcano.si.edu/volcano.cfm?vn=257040&vtab=Bulletin). Benbow has sometimes been smaller. |
+| Erebus | 56 m | Stylised for visibility, slightly wider than the [roughly 40 m Ray lake](https://ediss.sub.uni-hamburg.de/bitstream/ediss/3614/1/Dissertation_Alexander_Gerst_2010__400dpi.pdf#page=112). |
+| Masaya | 49 m | The [Santiago lake](https://acp.copernicus.org/articles/21/3371/2021/) was about 40 m by 40 m. |
+
+### Summit vegetation and exposed ground
+
+The [landscape profiles](../../crates/timefly_core/src/region/volcano/landscape.rs)
+apply while the catalog has a terrain state for the site. The inner field
+samples them at roughly 293 m intervals in the volcano's own frame. Bare
+rock, ash and ice exclude plants. Sparse margins admit low plants at reduced
+density and keep trees out. Unmarked slopes use the region's vegetation for
+that era. Existing ice, burial and fresh deposits take priority.
+
+These are visual reconstructions. The sources guide the distribution of
+vegetation, the directions of deposits and selected event dates. Widths,
+treelines, recovery times and the edges of old flows are estimates. The
+model carries persistent high ground and climate bands back with the
+edifice where no older observation is available. It does not reconstruct
+individual prehistoric eruptions. The vegetation rules leave elevations unchanged. A scar can
+remain visible when the vent is quiet.
+
+| System | Landscape cues and dating references |
+| --- | --- |
+| Sakurajima | [Low plants near the summit and succession](https://www.mlit.go.jp/tagengo-db/H30-01413.html) on the [1914 and 1946 flows](https://www.env.go.jp/park/kirishima/Phenology%20Calendar%2C%20Sakurajima%20%20%28English%29%20.pdf). The model allows trees back onto the 1914 flows after 30 years. |
+| Merapi | Exposed dome and scars along the [2010 Gendol drainage](https://www.iagi.or.id/web/digital/9/2012_IAGI_Yogyakarta_Stratigraphy-of-The-2010-Pyroclastic.pdf) and below the [2021 southwest dome](https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20210224-263250). |
+| Kīlauea | [Forested east rim and dry southwest](https://irma.nps.gov/DataStore/FileSource/Get/2186770?filename=HAVO_Crater_Rim_CLI.pdf#page=55) around the [caldera formed around 1500 CE](https://www.usgs.gov/volcanoes/kilauea/science/geology-and-history-kilauea). The [Puʻuʻōʻō flow field](https://www.usgs.gov/volcanoes/kilauea/science/puuoo-eruption-lasted-35-years) persists after 2018. |
+| Popocatépetl | The [Mexican volcanic belt treeline](https://estudiosgeograficos.revistas.csic.es/index.php/estudiosgeograficos/article/download/1047/1244?inline=1) gives way to low alpine vegetation and exposed summit slopes. |
+| Etna | Bare summit and sparse upper slopes. The eastern [Valle del Bove](https://parcoetna.it/wp-content/uploads/2025/07/Site_ITA070016.pdf) begins [roughly 9,300 years ago](https://www.ingv.it/en/urp-press/Press-office/Press-releases/Etna-discovered-the-age-of-the-Valle-del-Bove). |
+| Stromboli | [Exposed summit and eastern flank](https://www.nature.com/articles/s41597-025-04856-6), scrub below and the [Sciara del Fuoco](https://rischi.protezionecivile.gov.it/en/approfondimento/stromboli-0/) to the northwest. |
+| Nyiragongo | Dark lava floor, sparse rim and [southern outflows in 2002 and 2021](https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2021JB023858). |
+| Erta Ale | Arid shield, dark caldera and [southeast fissure flows from 2017](https://science.nasa.gov/earth/earth-observatory/the-smoking-mountain-152150/). |
+| Erebus | [Exposed rock amid Antarctic snow and ice](https://science.nasa.gov/earth/earth-observatory/mount-erebus-antarctica-87444/). |
+| Yasur | [Bare scoria cone](https://www.vmgd.gov.vu/geohazards/volcanoes/yasur) and a northwest ash plain during the [last roughly 800 years of sustained activity](https://volcano.si.edu/volcano.cfm?vn=257100). |
+| Santa María | The [1902 scar and Santiaguito domes from 1922](https://volcano.si.edu/volcano.cfm?vn=342030) interrupt forest on the southwest flank. |
+| Fuego and Acatenango | The separate upper cones have different cover. The [2018 Las Lajas flow](https://volcano.si.edu/gallery/ShowImage.cfm?photo=GVP-12773) runs southeast from Fuego. |
+| Masaya | Bare crater chain with a [west-southwest gas shadow](https://volcano.si.edu/volcano.cfm?vn=344100) modelled from the mid-19th century. |
+| Ambrym | The [caldera ash plain and east-southeast fissure](https://volcano.si.edu/volcano.cfm?vn=257040) surround [Benbow and Marum](https://www.vmgd.gov.vu/geohazards/volcanoes/benbow-and-marum). The central plain begins roughly 1,900 years ago and remains after lake drainage. |
 
 ## Ice caps and runouts
 
@@ -137,3 +207,68 @@ Dissolve and simplify as above. The schematic earlier buffers target the
 approximate [historical areas plotted by Kaser et al.](https://web-static-aws.seas.harvard.edu/climate/eli/Courses/global-change-debates/Sources/Mountain-glaciers/more/Older-debate-Kilimanjaro/Kaser-etal-2004-Kilimanjaro.pdf)
 of 1.6 km² around 1900 and 0.42 km² around 1993. These are proxies for 1929
 and 1991. Only the 2021–22 perimeter is survey-derived.
+
+## Geysers
+
+The [geyser catalog and animation](../../crates/timefly/src/volcano/geyser.rs)
+use a separate clock for each nearby vent. Fly within 2 km to start a cycle.
+The spray fades in over the outer 500 m. Leaving range resets the clock.
+Generated vegetation and loose boulders stay clear of each vent. The
+20–72 m clearing radii are visual estimates scaled to the jet height.
+The 10–36 second periods and initial delays let a passing player see the
+water rise and fall. Each site shows a representative eruption, even for
+dormant Great Geysir and the rare major eruptions of Steamboat. The start
+years limit the reconstruction to roughly the era of recorded observations.
+Individual interruptions and changes in plumbing are omitted.
+
+- The Yellowstone Research Coordination Network gives vent locations for
+  [Old Faithful](https://rcn.montana.edu/Features/Detail.aspx?id=9909),
+  [Castle](https://rcn.montana.edu/Features/Detail.aspx?id=9910),
+  [Grand](https://rcn.montana.edu/Features/Detail.aspx?id=9119) and
+  [Steamboat](https://rcn.montana.edu/Features/Detail.aspx?id=6268).
+  The first three use approximate 1870s expedition dates. Steamboat uses
+  the [NPS major eruption record](https://www.nps.gov/yell/learn/nature/steamboat-geyser.htm).
+- In Iceland, [Great Geysir](https://en.wikipedia.org/wiki/Geysir) uses a
+  historic eruption height. Nearby [Strokkur](https://mapoficeland.is/geysers/strokkur/)
+  appears from its [1963 reopening](https://doi.org/10.1029/2019GL085266).
+- Rotorua's [Pōhutu](https://mapcarta.com/28793800) uses an
+  [early 1900s photograph](https://teara.govt.nz/en/photograph/23170/pohutu-geyser)
+  and [Te Puia's height estimate](https://www.tepuia.com/faqs/).
+- At El Tatio, El Jefe, Vega Rinconada and El Cobreloa use the field locations in
+  [Muñoz-Saez et al., figure 1](https://seismo.berkeley.edu/~manga/munoz-saezetal2015b.pdf).
+  Heights of 2–4 m are illustrative within the [field range](https://iugs-geoheritage.org/geoheritage_sites/el-tatio-geothermal-field/).
+- Velikan uses the [Kamchatka inventory, table 1, entry 7](https://repository.geologyscience.ru/server/api/core/bitstreams/2fc44f00-cdd6-43e3-ad13-05a4ebdd6c98/content)
+  and the [GOSA field account, section 7b-1](https://gosa.org/wp-content/uploads/2022/02/GOSA_Transactions_Kamchatka.pdf)
+  for its typical height and southward angle.
+
+### Geyser landscapes
+
+Run `uv run packaging/bake_geyser_basins.py` to rebuild the six shared
+surveys in `basins/`. Each file contains the following little-endian data.
+
+- Centre latitude and longitude in degrees (two f64s).
+- 65 × 65 surface elevations in whole metres (i16) from the southwest,
+  sampled every 100 m from [Copernicus GLO-30](https://registry.opendata.aws/copernicus-dem/).
+  These blend into the existing region lattice over the outer 800 m.
+  The surface includes trees and buildings. Existing wet taps are preserved.
+- 256 × 256 cover samples at 10 m from the northwest, centre at (128, 128).
+  Each byte holds four cells from low to high bits. The classes are
+  bare (0), low vegetation (1), trees (2) and other (3).
+  Derived from [Zanaga et al., ESA WorldCover 2021 v200](https://doi.org/10.5281/zenodo.7254221)
+  under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  Contains modified Copernicus Sentinel data (2021) processed by the ESA
+  WorldCover consortium.
+
+Modern land cover stands in for the recorded eras. The game uses the
+survey to constrain generated vegetation. It cannot resolve individual
+trees, narrow channels or vents. The vent footprints, sinter mounds, colours, pool sizes
+and runoff patterns are illustrations. Scrub near Pōhutu uses a low
+height cap informed by [regional geothermal vegetation surveys](https://www.waikatoregion.govt.nz/assets/WRC/TR202322.pdf#page=153). Their references include the
+[Upper Basin aerial view](https://commons.wikimedia.org/wiki/File:Aerial_view_of_Old_Faithful_Geyser_and_Old_Faithful_Lodge_(13931227900).jpg),
+[Castle](https://www.nps.gov/places/000/castle-geyser.htm),
+[Grand](https://www.nps.gov/places/000/grand-geyser.htm),
+[Steamboat](https://www.nps.gov/features/yell/slidefile/history/1946_1999/npsemployees/Images/05730.jpg),
+[Haukadalur](https://ust.is/english/visiting-iceland/protected-areas/south/geysir-area/nature-and-geology/),
+[Whakarewarewa](https://www.walkmyworld.com/posts/pohutu-geyser-pohaturoa-track),
+[Velikan](https://www.kamchatsky-krai.ru/fotografii-kamchatki/dolina-geyzerov/133-141.htm)
+and the El Tatio field study above.

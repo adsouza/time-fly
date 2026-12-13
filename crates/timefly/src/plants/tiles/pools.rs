@@ -17,6 +17,7 @@ impl PlantTiles {
         if let Some(times) = &mut self.tile_ms {
             *times = Default::default();
         }
+        self.geysers = Default::default();
         self.grid = None;
         self.placed_count = 0;
         self.cap_warned = [false; 4];
@@ -80,6 +81,9 @@ impl PlantTiles {
                 return;
             };
             plants.retain(|p| field.allows(p.local_m, p.height_m));
+        }
+        if !self.geysers.is_empty() {
+            plants.retain_mut(|p| self.geysers.fit_plant(p));
         }
         let rect = key.rect();
         let key_class = key.class;

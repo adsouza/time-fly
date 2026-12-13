@@ -12,6 +12,7 @@ pub mod biome;
 pub mod coarse;
 pub mod fine_relief;
 pub mod frame;
+pub mod geyser;
 pub mod grid;
 pub mod ground_feature;
 pub mod land_cover;

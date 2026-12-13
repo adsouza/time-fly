@@ -1,6 +1,10 @@
 //! Dated activity follows the region grid, including swaps between stops.
+mod geyser;
+mod lava;
+pub(crate) use geyser::GeyserClearings;
+
 use crate::{
-    fly_camera::FlyState,
+    fly_camera::{FlyState, FlySystems},
     scatter::ScatterAnchor,
     terrain::{TERRAIN_LAYER, TerrainScene, TerrainSceneSystems},
 };
@@ -21,7 +25,10 @@ use timefly_core::{
 pub struct VolcanoPlugin;
 impl Plugin for VolcanoPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, sync.after(TerrainSceneSystems));
+        app.add_systems(
+            Update,
+            sync.after(TerrainSceneSystems).after(FlySystems::Apply),
+        );
     }
 }
 
@@ -29,9 +36,11 @@ impl Plugin for VolcanoPlugin {
 struct Effects {
     grid: Weak<RegionGrid>,
     vents: Vec<Effect>,
+    geysers: Vec<geyser::Geyser>,
 }
 
 struct Effect {
+    fountain: Option<lava::Fountain>,
     entity: Entity,
     material: Handle<StandardMaterial>,
     light: Option<Entity>,
@@ -39,6 +48,87 @@ struct Effect {
     point: DVec3,
     /// Radians per second of the lava crust's slow churn (V4); zero otherwise.
     churn: f32,
+}
+
+/// One reusable mesh per approaching spring or vent. Time starts on arrival and
+/// resets on departure. During a quiet interval we can release the mesh alone.
+struct Spray {
+    point: DVec3,
+    range_m: f64,
+    period_s: f32,
+    elapsed_s: f32,
+    drawing: Option<(Entity, Handle<Mesh>)>,
+}
+
+impl Spray {
+    fn new(point: DVec3, range_m: f64, period_s: f32) -> Self {
+        Self {
+            point,
+            range_m,
+            period_s,
+            elapsed_s: 0.,
+            drawing: None,
+        }
+    }
+
+    fn remove(&mut self, commands: &mut Commands) {
+        if let Some((entity, _)) = self.drawing.take() {
+            commands.entity(entity).despawn();
+        }
+    }
+
+    fn update(
+        &mut self,
+        fly: Option<DVec3>,
+        dt: f32,
+        commands: &mut Commands,
+        meshes: &mut Assets<Mesh>,
+        materials: &mut Assets<StandardMaterial>,
+        build: impl FnOnce(f32, f32) -> Option<Mesh>,
+    ) {
+        let Some(offset) = fly
+            .map(|p| p - self.point)
+            .filter(|d| d.length_squared() < self.range_m * self.range_m)
+        else {
+            self.elapsed_s = 0.;
+            self.remove(commands);
+            return;
+        };
+        let fade = (4. * (1. - offset.length() / self.range_m)).min(1.) as f32;
+        self.elapsed_s = (self.elapsed_s + dt) % self.period_s;
+        let Some(mesh) = build(self.elapsed_s, fade) else {
+            self.remove(commands);
+            return;
+        };
+        let anchor = ScatterAnchor {
+            local_m: self.point - DVec3::Y * curvature_drop_m(offset.xz().length()),
+        };
+        if let Some((entity, handle)) = &self.drawing {
+            commands.entity(*entity).insert(anchor);
+            if let Some(mut current) = meshes.get_mut(handle) {
+                *current = mesh;
+            }
+        } else {
+            let handle = meshes.add(mesh);
+            let entity = commands
+                .spawn((
+                    Mesh3d(handle.clone()),
+                    MeshMaterial3d(materials.add(StandardMaterial {
+                        unlit: true,
+                        alpha_mode: AlphaMode::Blend,
+                        cull_mode: None,
+                        ..default()
+                    })),
+                    // The first frame's bounds can be much smaller than the burst.
+                    bevy::camera::visibility::NoFrustumCulling,
+                    NotShadowCaster,
+                    RenderLayers::layer(TERRAIN_LAYER),
+                    anchor,
+                ))
+                .id();
+            self.drawing = Some((entity, handle));
+        }
+    }
 }
 
 /// At most eight plumes per region (D5), nearest the region centre first.
@@ -131,10 +221,10 @@ fn lava_surface(radius: f32) -> Mesh {
             let u = x * 15. + (z * 7.).sin() + 0.5 * (x * 27. + z * 16.).sin();
             let v = z * 18. + (x * 9.).cos() + 0.4 * (x * 22. - z * 13.).sin();
             let seam = (u.sin() + v.cos() + 0.55 * (u + v).sin()).abs();
-            let heat = (1. - seam * 2.4).max(0.).powi(2);
+            let heat = (1. - seam * 1.75).max(0.).powi(2);
             colors.push([
-                0.08 + 4. * heat,
-                0.005 + 0.44 * heat * heat,
+                0.12 + 5. * heat,
+                0.007 + 0.64 * heat * heat,
                 0.002 + 0.014 * heat,
                 ((1. - t) * 14.).min(1.),
             ]);
@@ -171,11 +261,17 @@ fn sync(
         .as_ref()
         .is_none_or(|s| !effects.grid.ptr_eq(&Arc::downgrade(&s.grid)))
     {
-        for effect in effects.vents.drain(..) {
+        for mut effect in effects.vents.drain(..) {
+            if let Some(fountain) = &mut effect.fountain {
+                fountain.spray.remove(&mut commands);
+            }
             commands.entity(effect.entity).despawn();
             if let Some(light) = effect.light {
                 commands.entity(light).despawn();
             }
+        }
+        for mut geyser in effects.geysers.drain(..) {
+            geyser.spray.remove(&mut commands);
         }
         effects.grid = Weak::new();
         let Some(scene) = scene.as_ref() else {
@@ -183,16 +279,18 @@ fn sync(
         };
         effects.grid = Arc::downgrade(&scene.grid);
         let wind = wind_axis(&scene.grid.spec.frame()).0.as_vec2();
+        effects.geysers = geyser::in_region(scene, wind);
         let active = activity(scene.grid.spec);
         for v in drawn(&active).into_iter().map(|i| &active[i]) {
             let sulfur = v.kind == ActivityKind::Sulfur;
-            let lake = v.kind == ActivityKind::LavaLake || sulfur;
+            let pool = v.lake_radius_m();
+            let lake = pool.is_some() || sulfur;
             let bed = drawn_ground_m(&scene.grid, &scene.settings, v.x, v.z, 0);
             let point = DVec3::new(v.x, f64::from(bed) + 0.5, v.z);
             let mesh = if sulfur {
                 meshes.add(Cylinder::new(10., 1.))
-            } else if lake {
-                meshes.add(lava_surface(v.radius))
+            } else if let Some(radius) = pool {
+                meshes.add(lava_surface(radius))
             } else {
                 let (height, width) = plume_size(v.kind);
                 meshes.add(plume(wind, height, width))
@@ -236,7 +334,7 @@ fn sync(
                                 Color::srgb(1., 0.19, 0.025)
                             },
                             intensity: 2_000_000.,
-                            range: v.radius * 4.,
+                            range: pool.unwrap_or(v.radius) * 4.,
                             ..default()
                         },
                         RenderLayers::layer(TERRAIN_LAYER),
@@ -245,6 +343,7 @@ fn sync(
                     .id()
             });
             effects.vents.push(Effect {
+                fountain: lava::Fountain::new(v, &active, point, wind),
                 entity,
                 material,
                 point,
@@ -258,9 +357,33 @@ fn sync(
     let Some(scene) = scene else {
         return;
     };
+    let camera = transforms
+        .get(scene.camera)
+        .map_or(Quat::IDENTITY, |t| t.rotation);
+    for geyser in &mut effects.geysers {
+        geyser.update(
+            fly.as_ref().map(|f| f.pos_m),
+            camera,
+            time.delta_secs(),
+            &mut commands,
+            &mut meshes,
+            &mut materials,
+        );
+    }
     let dusk = sun.get(scene.sun).is_ok_and(|s| s.illuminance < 3000.);
     let eye = fly.as_ref().map_or(DVec3::ZERO, |f| f.pos_m);
-    for v in &effects.vents {
+    for v in &mut effects.vents {
+        if let Some(fountain) = &mut v.fountain {
+            let burst = &fountain.burst;
+            fountain.spray.update(
+                fly.as_ref().map(|f| f.pos_m),
+                time.delta_secs(),
+                &mut commands,
+                &mut meshes,
+                &mut materials,
+                |t, fade| burst.mesh(t, camera, fade),
+            );
+        }
         if v.churn != 0.
             && let Ok(mut transform) = transforms.get_mut(v.entity)
         {

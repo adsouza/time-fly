@@ -1146,7 +1146,9 @@ fn terrain_normal(
     let span = volcanic_range(xz);
     for (var i = span.x; i < span.z; i += 2u) {
         let shape = volcanic_features[i + 1u];
-        if shape.w == -6.0 { continue; }
+        // Level lava beds keep the terrain's original normal sampling
+        // distance, as in surface_normal. Only real cones need a finer step.
+        if shape.w == -6.0 || (shape.w == 0.0 && shape.x == 0.0 && shape.y == 0.0) { continue; }
         let vent = volcanic_features[i];
         let offset = abs(xz - vent.xy);
         if max(offset.x, offset.y) <= crater_reach(vent, shape) {

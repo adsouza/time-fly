@@ -1358,6 +1358,28 @@ fn tilt_deg(n: [f32; 3]) -> f64 {
 }
 
 #[test]
+fn volcano_lake_beds_keep_the_crater_wall_lighting() {
+    use crate::region::ground_feature::{GroundFeature, GroundShape};
+
+    let mut grid = flat_grid(|x, _| 500. + 120. * (x / 500.).sin());
+    // Inside the feature's square search bounds, but well beyond the circular
+    // bank. Switching to 8 m normal samples here drew a square around Ambrym.
+    let wall = |grid: &RegionGrid| surface_normal(grid, [0., 0.], 390., 390.);
+    let before = wall(&grid);
+    grid.inner.ground_features.push(GroundFeature {
+        centre: [0., 0.],
+        half_span_m: 54.,
+        elevation_m: 500.,
+        shape: GroundShape::Cone {
+            depth_m: 0.,
+            slope: 0.,
+            extent_m: 119.,
+        },
+    });
+    assert_eq!(wall(&grid), before);
+}
+
+#[test]
 fn surface_normal_tilts_with_the_curvature_drop() {
     let r = 6_371_000.0;
     let flat = flat_grid(|_, _| 500.0);
