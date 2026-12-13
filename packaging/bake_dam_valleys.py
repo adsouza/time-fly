@@ -32,6 +32,9 @@ SITES = {
     "neuschwanstein": 50,
 }
 
+# A long oblique bridge can span several WorldCover TIFF blocks.
+FETCH_LIMIT = 24 * 1024 * 1024
+
 
 @lru_cache(maxsize=12)
 def _source(url):
@@ -40,7 +43,7 @@ def _source(url):
     request = urllib.request.Request(url, method="HEAD")
     with urllib.request.urlopen(request, timeout=20) as response:
         size = int(response.headers["Content-Length"])
-    reader = RangeFile(url, size, block=32768, cap_bytes=4 * 1024 * 1024)
+    reader = RangeFile(url, size, block=32768, cap_bytes=FETCH_LIMIT)
     return tifffile.TiffFile(reader), reader
 
 

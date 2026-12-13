@@ -307,6 +307,7 @@ struct Tracks {
 
 #[derive(Default)]
 struct Build {
+    crossings: Vec<timefly_core::landmarks::Placed>,
     clearance: RailClearance,
     edges: Vec<(DVec2, DVec2, Option<urban::Survey>, u8)>,
     routes: traffic::Networks<false>,
@@ -322,6 +323,50 @@ struct Build {
     points: Vec<[f32; 3]>,
     uv: Vec<[f32; 2]>,
     indices: Vec<u32>,
+}
+
+// The railway tiles store long straight chords. Bring each station onto the
+// actual curved span before building track triangles and train routes.
+fn crossing_track(id: &str, x: f64, z: f64, direction: f64) -> Option<(f64, f32)> {
+    // The next chord turns sharply along the face of the Landwasser
+    // cliff. Continue along the tangent through the portal, then curve
+    // back to the surveyed exit inside the rock.
+    if id == "crossing-landwasser"
+        && direction.abs() < 0.3
+        && (60. ..=92.).contains(&x)
+        && (7. ..=210.).contains(&z)
+        && (x - 62. - 0.14 * (z - 9.)).abs() < 3.
+    {
+        let t = ((x - 62.) / 28.).clamp(0., 1.);
+        return Some((10.9 + 23. * t + 174.1 * t * t * t, 65.));
+    }
+    if direction.abs() < 0.6 {
+        return None;
+    }
+    let (offset, height, tolerance) = match id {
+        "crossing-landwasser" if x.abs() <= 63. => (89. - (10000. - x * x).sqrt(), 65., 28.),
+        "crossing-victoria-falls" if x.abs() <= 101. => (0., 128., 6.),
+        // Porto's metro runs on the upper deck.
+        "crossing-dom-luis" if x.abs() <= 197.5 => (1.8 * direction.signum(), 60., 9.),
+        "crossing-erasmus" if x.abs() < 375. => {
+            // The tram survey cuts across the road in plan. Join it back to
+            // the mapped tracks on land at each end of the two approach ramps.
+            let taper = ((x.abs() - 335.) / 40.).clamp(0., 1.);
+            let track = 2. * direction.signum();
+            let ramp = ((-248. - x) / 153.).max((x - 287.) / 114.).max(0.);
+            (track + (z - track) * taper, (16. - 11.3 * ramp) as f32, 60.)
+        }
+        "crossing-oresund" if (-3540. ..=4270.).contains(&x) => {
+            let road = crate::landmarks::oresund_road(x as f32);
+            (
+                f64::from(road.z) + 2.2 * direction.signum(),
+                road.y - 8.5,
+                125.,
+            )
+        }
+        _ => return None,
+    };
+    ((z - offset).abs() < tolerance).then_some((offset, height))
 }
 
 impl Build {
@@ -444,7 +489,13 @@ impl Build {
         let monorail = profile
             .survey
             .is_some_and(|v| matches!(v.style, urban::Style::Monorail | urban::Style::Suspended));
-        let panels = if tram && !self.decks.is_empty() {
+        let crossing = self.crossings.iter().find(|p| {
+            let t = (p.centre - center - a).dot(delta) / delta.length_squared();
+            (!tram || p.entry.id == "crossing-erasmus")
+                && (a + delta * t.clamp(0., 1.) + center).distance(p.centre)
+                    <= p.half.length() + 125.
+        });
+        let panels = if crossing.is_some() || (tram && !self.decks.is_empty()) {
             profile.panels()
         } else {
             profile.render_panels()
@@ -452,12 +503,25 @@ impl Build {
         let step = length / panels as f64;
         let mut last: Option<(Vec3, bool, f32)> = None;
         let mut shared_before = false;
+        let mut fitted_before = false;
         let mut supported = false;
         let mut wet_before = false;
         let mut s = 0.;
         let mut station = 0;
         loop {
-            let p = a + delta * (s / length);
+            let mut p = a + delta * (s / length);
+            let fitted = crossing.and_then(|site| {
+                let local = p + center - site.centre;
+                let x = local.dot(site.axis);
+                let (z, h) = crossing_track(
+                    &site.entry.id,
+                    x,
+                    local.dot(site.axis.perp()),
+                    site.axis.dot(delta) / length,
+                )?;
+                p = site.point(x, z) - center;
+                Some(site.entry.ground.height_m? as f32 + h)
+            });
             let dist = p.length();
             let lod = ((dist / scene.settings.range_m(0)).log2().ceil() as u32).min(9);
             let deck = profile.deck(s);
@@ -498,10 +562,10 @@ impl Build {
             }
             // A surveyed tram viaduct already has a bed and supports. Lay the
             // street rails on it, following the actual ramp and water clearance.
-            let shared = if tram {
+            let shared = if tram && fitted.is_none() {
                 self.decks.height(p, delta / length)
             } else {
-                None
+                fitted
             };
             if let Some(h) = shared {
                 heights = [h + 0.04 - lift; 2];
@@ -536,8 +600,11 @@ impl Build {
                     }
                     let wet = profile.wet(station - 1) || profile.wet(station);
                     let across = Vec3::new(side.x as f32, 0., side.y as f32);
-                    let span = raised || elevated || mapped.is_some();
-                    if let Some(v) = mapped.filter(|v| !wet || v.style != urban::Style::Earth) {
+                    let custom = fitted.is_some() || fitted_before;
+                    let span = raised || elevated || mapped.is_some() || custom;
+                    if let Some(v) =
+                        mapped.filter(|v| !custom && (!wet || v.style != urban::Style::Earth))
+                    {
                         self.spans.push(urban::Span {
                             a: prev,
                             b: here,
@@ -584,6 +651,7 @@ impl Build {
                     wet_before = wet;
                 }
                 shared_before = shared.is_some();
+                fitted_before = fitted.is_some();
                 last = Some((here, elevated, delta));
                 station += 1;
             }
@@ -696,6 +764,20 @@ fn sync(
         );
         st.tiles.retain(|id, _| cells.iter().any(|c| c.tile == *id));
         let mut build = Build::default();
+        use timefly_core::landmarks;
+        build.crossings = landmarks::for_region_in(landmarks::table::shipped(), &scene.grid.spec)
+            .into_iter()
+            .filter(|p| {
+                matches!(
+                    p.entry.id.as_str(),
+                    "crossing-landwasser"
+                        | "crossing-victoria-falls"
+                        | "crossing-oresund"
+                        | "crossing-erasmus"
+                        | "crossing-dom-luis"
+                ) && p.centre.distance(eye) < RADIUS + p.half.length()
+            })
+            .collect();
         build.clearance.airfields = timefly_core::aviation::strips(&scene.grid.spec)
             .into_iter()
             .filter(|r| r.distance(eye) < RESERVE_RADIUS + 500.)
@@ -940,6 +1022,42 @@ fn track_texture() -> Image {
         ..default()
     });
     img
+}
+
+#[test]
+fn surveyed_railways_follow_custom_decks() {
+    assert_eq!(
+        crossing_track("crossing-dom-luis", 0., 3., -1.),
+        Some((-1.8, 60.))
+    );
+    assert_eq!(
+        crossing_track("crossing-erasmus", -204., 52., 1.),
+        Some((2., 16.))
+    );
+    assert_eq!(
+        crossing_track("crossing-landwasser", 0., 10., -1.),
+        Some((-11., 65.))
+    );
+    assert_eq!(
+        crossing_track("crossing-victoria-falls", 0., 1., 1.),
+        Some((0., 128.))
+    );
+    assert_eq!(
+        crossing_track("crossing-oresund", 0., 22., 1.),
+        Some((2.2, 58.5))
+    );
+    assert_eq!(
+        crossing_track("crossing-oresund", 4270., -384., -1.)
+            .unwrap()
+            .1,
+        4.5
+    );
+    assert_eq!(
+        crossing_track("crossing-landwasser", 62., 9., 0.14),
+        Some((10.9, 65.))
+    );
+    assert!(crossing_track("crossing-landwasser", 34., 9., 0.1).is_none());
+    assert!(crossing_track("crossing-oresund", 0., 300., 1.).is_none());
 }
 
 #[cfg(test)]

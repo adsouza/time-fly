@@ -374,8 +374,31 @@ mod tests {
             .landmarks()
             .find(|p| p.entry.id == "crossing-erasmus")
             .unwrap();
+        // The surveyed Rotterdam lanes curve up to 54 m off the model
+        // axis. A surviving lane used to block the exit under the deck.
+        for (x, z) in [(-230., 54.), (-99., 33.), (298., -16.)] {
+            let lane = p.point(x, z);
+            assert!(landmark_span(&source, lane, p.axis));
+            assert!(!landmark_span(&source, lane, p.axis.perp()));
+        }
         assert!(landmark_span(&source, p.centre, p.axis));
         assert!(!landmark_span(&source, p.centre, p.axis.perp()));
+    }
+
+    #[test]
+    fn gateshead_clears_the_outer_bow_of_the_mapped_footway() {
+        let source = crate::settlement::tiles::mapped_neighbour_tests::flat_source_at(
+            54.9696651, -1.5997484, 0.,
+        );
+        let p = source
+            .works
+            .landmarks()
+            .find(|p| p.entry.id == "crossing-gateshead")
+            .unwrap();
+        // A surviving piece of the generic walk blocked the downstream exit.
+        let exit = p.point(0., 38.);
+        assert!(landmark_span(&source, exit, p.axis));
+        assert!(!landmark_span(&source, exit, p.axis.perp()));
     }
 
     #[test]

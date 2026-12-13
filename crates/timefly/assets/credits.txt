@@ -460,9 +460,13 @@ replaced by the fonts above.
 Meroe northern cemetery base positions and sizes: (c) OpenStreetMap contributors,
 Open Database License 1.0 (https://www.openstreetmap.org/copyright).
 Monks Mound elevations: USGS 3D Elevation Program, public domain.
-Marpo Ri ridge elevations: Copernicus DEM GLO-30, WorldDEM-30 (c) DLR e.V.
-2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under
-COPERNICUS by the European Union and ESA. All rights reserved.
+Marpo Ri ridge and bridge valley elevations: Copernicus DEM GLO-30,
+WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH
+2014-2018, provided under COPERNICUS by the European Union and ESA. All rights reserved.
+
+Bridge valley water masks: ESA WorldCover 2021 v200 (c) ESA WorldCover
+project 2021. Contains modified Copernicus Sentinel data (2021) processed by
+the ESA WorldCover consortium, CC BY 4.0 (https://doi.org/10.5281/zenodo.7254221).
 
 Hadrian's Wall course: numbered milecastle coordinates from Wikidata (CC0).
 Castle Nick outline and adjacent curtain: (c) OpenStreetMap contributors, ODbL 1.0.

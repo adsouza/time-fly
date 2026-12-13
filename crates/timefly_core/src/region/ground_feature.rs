@@ -36,6 +36,19 @@ pub enum GroundShape {
         shoulder_m: f32,
         half_width_m: f32,
     },
+    /// A river bed, bank or approach. Unlike a building pad this is part of the
+    /// relief, including its lighting and the ground read by the water shader.
+    Bank {
+        yaw_rad: f32,
+        shoulder_m: f32,
+        half_width_m: f32,
+    },
+    /// Rounded channel which only cuts ground, never creates a sill.
+    Bed {
+        yaw_rad: f32,
+        shoulder_m: f32,
+        half_width_m: f32,
+    },
     Gorge(Segment),
     GorgeWater(Segment),
 }
@@ -168,7 +181,17 @@ impl GroundFeature {
         let r = self.half_span_m;
         match self.shape {
             GroundShape::Plug { extent_m, .. } => (r + 400.).max(extent_m + 260.),
-            GroundShape::Pad {
+            GroundShape::Bed {
+                half_width_m,
+                shoulder_m,
+                ..
+            } => r + half_width_m + shoulder_m,
+            GroundShape::Bank {
+                half_width_m,
+                shoulder_m,
+                ..
+            }
+            | GroundShape::Pad {
                 half_width_m,
                 shoulder_m,
                 ..
@@ -216,12 +239,31 @@ impl GroundFeature {
                 let w = (1. - u * u) * (1. - u * u);
                 h + (rim - h).max(0.) * w
             }
+            GroundShape::Bed {
+                yaw_rad,
+                shoulder_m,
+                half_width_m,
+            } => {
+                let segment = Segment {
+                    yaw_rad,
+                    half_width_m,
+                    grade: 0.,
+                };
+                let (distance, floor) = segment.sample(self, x, z);
+                let t = ((distance - half_width_m) / shoulder_m).clamp(0., 1.);
+                h - (h - floor).max(0.) * (1. - t * t * (3. - 2. * t))
+            }
             GroundShape::GorgeWater(_) => h,
             GroundShape::Gorge(segment) => {
                 let (out, floor) = segment.sample(self, x, z);
                 h.min(floor + GORGE_WALL_SLOPE * (out - segment.half_width_m).max(0.))
             }
-            GroundShape::Pad {
+            GroundShape::Bank {
+                yaw_rad,
+                shoulder_m,
+                half_width_m,
+            }
+            | GroundShape::Pad {
                 yaw_rad,
                 shoulder_m,
                 half_width_m,

@@ -266,13 +266,14 @@ fn field_height(tex: texture_2d<f32>, field: vec4<f32>, xz: vec2<f32>) -> f32 {
 // its extent; a pad (kind -3) reaches its corners and its shoulder; a relief knob (kind -4)
 // its radius.
 fn crater_reach(vent: vec4<f32>, shape: vec4<f32>) -> f32 {
+    if shape.w == -9.0 { return vent.z + shape.y + shape.z; }
     if shape.w == -7.0 { return max(vent.z, shape.z); }
     if shape.w == -4.0 { return vent.z; }
     // A gorge segment (kind -5) reaches its walls' top, GORGE_RELIEF_M above its floor; its
     // water (kind -6) its band.
     if shape.w == -5.0 { return vent.z + shape.y + GORGE_RELIEF_M / GORGE_WALL_SLOPE; }
     if shape.w == -6.0 { return vent.z + shape.y; }
-    if shape.w == -3.0 { return length(vec2<f32>(vent.z, shape.z)) + shape.y; }
+    if shape.w == -3.0 || shape.w == -8.0 { return length(vec2<f32>(vent.z, shape.z)) + shape.y; }
     if shape.w == -1.0 { return max(vent.z + 400.0, shape.z + 260.0); }
     return vent.z + 400.0;
 }
@@ -298,18 +299,37 @@ fn gorge_along(vent: vec4<f32>, shape: vec4<f32>, xz: vec2<f32>) -> vec2<f32> {
 // walls rising GORGE_WALL_SLOPE per metre out from there; never raised.
 fn gorge_cut(vent: vec4<f32>, shape: vec4<f32>, xz: vec2<f32>, h: f32) -> f32 {
     let a = gorge_along(vent, shape, xz);
+    // A rounded bed (-9) stores the shoulder distance in place of grade.
+    if shape.w == -9.0 {
+        let t = clamp((a.x - shape.y) / shape.z, 0.0, 1.0);
+        return h - max(h - vent.w, 0.0) * (1.0 - t*t*(3.0 - 2.0*t));
+    }
     return min(h, a.y + GORGE_WALL_SLOPE * max(a.x - shape.y, 0.0));
 }
 
-// The ground h at xz with the gorges cut into it (only theirs of the records): the ground the
+// GroundFeature::height for pads (-3) and channel beds and banks (-8).
+fn terrace_height(vent: vec4<f32>, shape: vec4<f32>, xz: vec2<f32>, h: f32) -> f32 {
+    let cs = vec2<f32>(cos(shape.x), sin(shape.x));
+    let delta = xz - vent.xy;
+    let u = abs(dot(delta, cs)) - vent.z;
+    let v = abs(dot(delta, vec2<f32>(-cs.y, cs.x))) - shape.z;
+    let out = length(max(vec2<f32>(u, v), vec2<f32>(0.0)));
+    if out >= shape.y { return h; }
+    let t = out / shape.y;
+    return vent.w + (h - vent.w) * (t*t*(3.0 - 2.0*t));
+}
+
+// The ground h at xz with gorges and banks applied in record order: the ground the
 // gorges' water stands over (`gorge_water`).
 fn gorge_ground(xz: vec2<f32>, h: f32) -> f32 {
     var height = h;
     let span = volcanic_range(xz);
     for (var i = span.x; i < span.z; i += 2u) {
         let shape = volcanic_features[i + 1u];
-        if shape.w == -5.0 {
+        if shape.w == -5.0 || shape.w == -9.0 {
             height = gorge_cut(volcanic_features[i], shape, xz, height);
+        } else if shape.w == -8.0 {
+            height = terrace_height(volcanic_features[i], shape, xz, height);
         }
     }
     return height;
@@ -375,24 +395,13 @@ fn crater_height(params: TerrainParams, xz: vec2<f32>, h: f32, pads: bool) -> f3
             height = height + max(vent.w - height, 0.0) * w;
             continue;
         }
-        if shape.w == -5.0 {
+        if shape.w == -5.0 || shape.w == -9.0 {
             height = gorge_cut(vent, shape, xz, height);
             continue;
         }
         if shape.w == -6.0 { continue; }
-        if shape.w == -3.0 {
-            // A landmark's pad (Crater::pad): flat at vent.w over the rectangle, blending
-            // into the land over the shoulder (shape.y). shape.x is the yaw, shape.z the half
-            // width.
-            let cs = vec2<f32>(cos(shape.x), sin(shape.x));
-            let delta = xz - vent.xy;
-            let u = abs(delta.x * cs.x + delta.y * cs.y) - r;
-            let v = abs(delta.y * cs.x - delta.x * cs.y) - shape.z;
-            let out = length(max(vec2<f32>(u, v), vec2<f32>(0.0)));
-            if out < shape.y {
-                let t = out / shape.y;
-                height = vent.w + (height - vent.w) * (t*t*(3.0 - 2.0*t));
-            }
+        if shape.w == -3.0 || shape.w == -8.0 {
+            height = terrace_height(vent, shape, xz, height);
             continue;
         }
         if shape.w == -2.0 {

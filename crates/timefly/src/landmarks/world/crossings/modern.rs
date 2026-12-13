@@ -114,11 +114,7 @@ pub(super) fn zayed(s: &mut Site) {
 pub(super) fn oresund(s: &mut Site) {
     // The 490 m navigation span sits between two pairs of free-standing
     // pylons. Both decks descend towards Sweden and Peberholm.
-    let line = |x: f32| {
-        let d = (x.abs() - 546.).max(0.);
-        let bend = if x > 0. { -0.000022 } else { -0.000025 };
-        Vec3::new(x, 67. - 0.014 * d, x * x * bend)
-    };
+    let line = crate::landmarks::oresund_road;
     let n = s.steps(240, 168, 96);
     let route = |t: f32| line(7810. * t - 3540.);
     s.roadway(METAL, [23.5, 1.6], n, route);
