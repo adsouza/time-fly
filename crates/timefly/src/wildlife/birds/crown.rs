@@ -7,10 +7,7 @@ use crate::plants::{
     tiles::{PlantAssets, PoolKey},
 };
 use bevy::{mesh::VertexAttributeValues, prelude::*};
-use timefly_core::vegetation::{
-    kinds::{PlantKind, plant_variant},
-    place::Plant,
-};
+use timefly_core::vegetation::{kinds::plant_variant, place::Plant};
 
 pub(super) const RANGE: f64 = 85.;
 pub(super) const GRIP: f32 = 0.05;
@@ -122,6 +119,8 @@ pub(super) fn model() -> [(Mesh, Part); 2] {
 mod tests {
     use super::*;
     use crate::{render_origin::RenderOrigin, wildlife::attention::Response};
+    use timefly_core::vegetation::kinds::PlantKind;
+
     #[test]
     fn crown_limb_follows_the_centre_of_the_swaying_trunk() {
         use crate::plants::{
