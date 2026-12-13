@@ -65,7 +65,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested, 64);
+    assert_eq!(tested, 72);
 }
 #[test]
 fn goryokaku_office_leaves_and_returns() {
@@ -147,4 +147,12 @@ fn masp_clears_the_square_and_hamburg_keeps_the_warehouse() {
         assert!(occupied(&m, 0., 30., 0.));
         assert_eq!(occupied(&m, 0., 41., 0.), year == 2026);
     }
+}
+#[test]
+fn samarra_loses_its_roof_and_liege_keeps_the_tracks_open() {
+    assert!(occupied(&at("samarra", 1026), 62., 8., 0.));
+    assert!(!occupied(&at("samarra", 1526), 62., 8., 0.));
+    let station = at("liege-guillemins", 2026);
+    assert!(!occupied(&station, 0., 6., 0.));
+    assert!(occupied(&station, 0., 40., 0.));
 }

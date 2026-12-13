@@ -1,0 +1,162 @@
+//! Selected gardens and park features, measured around each focal point.
+use super::*;
+const LEAF: Colour = [50, 107, 68];
+const LIME: Colour = [144, 173, 79];
+const BARK: Colour = [105, 76, 48];
+const BLOOM: Colour = [207, 82, 105];
+
+fn lawn(s: &mut Site, x: f32, z: f32, a: f32, b: f32) {
+    let n = s.steps(40, 24, 12);
+    let outline: Vec<_> = (0..n)
+        .map(|i| Vec2::new(x, z) + radial(i, n) * Vec2::new(a, b))
+        .collect();
+    s.polygon(GRASS, &outline, 0., 0.72);
+}
+fn grove(s: &mut Site, n: usize, at: impl Fn(f32) -> [f32; 2], y: f32, h: f32) {
+    for i in 0..n {
+        let [x, z] = at(i as f32 / n as f32);
+        let a = h * (0.8 + 0.1 * (i * 7 % 5) as f32);
+        if s.near() {
+            s.block(BARK, [x, z, 0.085 * a, 0.085 * a], y, y + a * 0.55);
+        }
+        let r = a * 0.36;
+        s.roundel(
+            [LEAF, LIME, [64, 126, 64]][i % 3],
+            [x, z],
+            &[
+                (r * 0.5, y + a * 0.28),
+                (r, y + a * 0.56),
+                (r * 0.78, y + a * 0.84),
+                (0., y + a),
+            ],
+        );
+    }
+}
+pub(super) fn gardens_by_the_bay(s: &mut Site) {
+    lawn(s, 0., 0., 104., 85.);
+    grove(
+        s,
+        46,
+        |t| (Vec2::from_angle(TAU * t) * Vec2::new(94., 76.)).into(),
+        0.6,
+        13.,
+    );
+    let steel = [145, 64, 96];
+    for (x, z, h) in [
+        (-66., -9., 33.),
+        (-37., -36., 42.),
+        (0., -58., 27.),
+        (36., -43., 35.),
+        (65., -8., 31.),
+        (46., 23., 41.),
+        (20., 47., 30.),
+        (-13., 54., 26.),
+        (-53., 33., 32.),
+        (5., -12., 50.),
+        (-30., 0., 35.),
+        (11., 20., 26.),
+    ] {
+        let p = Vec2::new(x, z);
+        let r = h * 0.29;
+        s.roundel(
+            LEAF,
+            [x, z],
+            &[(r * 0.47, 0.), (r * 0.26, h * 0.63), (r * 0.42, h * 0.83)],
+        );
+        s.roundel(
+            steel,
+            [x, z],
+            &[(r * 0.42, h * 0.81), (r * 0.52, h * 0.95), (r * 0.49, h)],
+        );
+        let n = s.steps(18, 10, 6);
+        for i in 0..n {
+            let d = radial(i, n);
+            let fork = point(p + d * r * 0.48, h * 0.78);
+            s.rod(steel, point(p + d * r * 0.24, h * 0.48), fork, 0.39);
+            for side in [-1., 1.] {
+                s.beam(
+                    steel,
+                    fork,
+                    point(p + (d + d.perp() * side * 0.16) * r, h * 0.97),
+                    0.31,
+                );
+            }
+            s.rod(
+                BLOOM,
+                point(p + d * r, h * 0.97),
+                point(p + radial(i + 1, n) * r, h * 0.97),
+                0.4,
+            );
+        }
+        if h == 50. {
+            s.dome_on(GLASS, [x, z], h, r * 0.45, 1.8);
+        }
+    }
+    let path = |t: f32| Vec3::new(-37. + 83. * t, 22., -36. + 59. * t - 24. * (TAU * t).sin());
+    let n = s.steps(36, 20, 10);
+    for i in 0..n {
+        let t = i as f32 / n as f32;
+        s.beam(castles::GOLD, path(t), path((i + 1) as f32 / n as f32), 1.3);
+        if s.near() && i % 3 == 0 {
+            s.rod(
+                METAL,
+                path(t),
+                if t < 0.5 { path(0.) } else { path(1.) } + Vec3::Y * 16.,
+                0.14,
+            );
+        }
+    }
+}
+pub(super) fn park_guell(s: &mut Site) {
+    s.block([196, 166, 119], [0., -23., 77., 48.], 13., 15.);
+    for k in 0..8 {
+        s.colonnade(PALE, [0., -44. + 6. * k as f32, 70.], 0., 13., 10, 1.6);
+    }
+    s.block(STONE, [0., -33., 77., 27.], 0., 13.);
+    for j in 0..32 {
+        let x = j as f32 * 2.4 - 37.2;
+        let z = (x * 0.46).sin() * 2.;
+        s.roundel(
+            [WHITE, GLASS, castles::GOLD, WHITE][j % 4],
+            [x, z - 1.],
+            &[(2.2, 13.1), (2.2, 16.3)],
+        );
+    }
+    s.stairs([0., 13., 16., 26.], 0., 6.);
+    s.taper(GRASS, [0., 12., 4., 20.], 0., 5.2, [2., 4.]);
+    s.roundel(
+        [30, 139, 150],
+        [0., 12.],
+        &[(1.4, 4.), (1., 5.8), (0.2, 6.2)],
+    );
+    for (x, h) in [(-18., 9.), (18., 13.)] {
+        s.block([184, 135, 83], [x, 33., 14., 14.], 0., h);
+        s.taper(RED, [x, 33., 16., 16.], h, h + 5., [6., 6.]);
+        for i in 0..7 {
+            s.roundel(
+                WHITE,
+                [x - 6. + i as f32 * 2., 40.],
+                &[(1.5, h), (1.2, h + 1.), (0., h + 2.)],
+            );
+        }
+        s.roundel(
+            WHITE,
+            [x, 33.],
+            &[(3., h + 4.), (1.2, h + 7.), (2., h + 9.), (0., h + 10.)],
+        );
+        for d in [-4., 0., 4.] {
+            s.block(DARK, [x + d, 40., 1.8, 0.4], 2., 6.);
+        }
+        grove(s, 7, |t| [x * 1.86, 6. + 37. * t], 0., 9.);
+    }
+    for i in 0..8 {
+        s.block(
+            [WHITE, GLASS][i % 2],
+            [14., 30., 2., 2.],
+            16. + i as f32 * 1.4,
+            17.4 + i as f32 * 1.4,
+        );
+    }
+    s.block(WHITE, [14., 30., 0.7, 0.7], 27., 31.);
+    s.block(WHITE, [14., 30., 4., 0.7], 29., 29.7);
+}

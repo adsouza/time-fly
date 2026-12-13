@@ -8,6 +8,10 @@ use std::f32::consts::{PI, TAU};
 mod architecture;
 mod churches;
 mod forts;
+mod mosques;
+mod parks;
+mod stations;
+mod temples;
 #[cfg(test)]
 mod tests;
 mod towers;
@@ -95,6 +99,14 @@ pub(super) fn build(id: &str, phase: Option<&str>, lod: Lod) -> Option<Model> {
         "dhaka-parliament" => architecture::dhaka_parliament(&mut s),
         "bibliotheca-alexandrina" => architecture::bibliotheca_alexandrina(&mut s),
         "elbphilharmonie" => architecture::elbphilharmonie(&mut s),
+        "gardens-by-the-bay" => parks::gardens_by_the_bay(&mut s),
+        "park-guell" => parks::park_guell(&mut s),
+        "mumbai-terminus" => stations::mumbai_terminus(&mut s),
+        "liege-guillemins" => stations::liege_guillemins(&mut s),
+        "samarra" => mosques::samarra(&mut s),
+        "hassan-ii" => mosques::hassan_ii(&mut s),
+        "kailasa-ellora" => temples::kailasa_ellora(&mut s),
+        "wat-arun" => temples::wat_arun(&mut s),
         _ => return None,
     }
     Some(s.m)
@@ -238,6 +250,61 @@ impl Site<'_> {
         }
         for (centre, size) in bounds {
             self.m.collide(centre, size);
+        }
+    }
+}
+impl Site<'_> {
+    // Small repeated solids (eaves, foliage, balusters) need fewer sides
+    // than the large domes built with turn.
+    fn roundel(&mut self, c: Colour, p: [f32; 2], profile: &[(f32, f32)]) {
+        let n = self.steps(12, 8, 5);
+        castles::round(&mut self.m, c, p.into(), profile, n);
+    }
+    fn dome_on(&mut self, c: Colour, p: [f32; 2], y: f32, r: f32, rise: f32) {
+        self.turn(
+            c,
+            p,
+            &[
+                (r, y),
+                (r * 0.94, y + rise * 0.38),
+                (r * 0.71, y + rise * 0.72),
+                (r * 0.38, y + rise * 0.93),
+                (0., y + rise),
+            ],
+        );
+    }
+    fn stairs(&mut self, [x, z, l, w]: [f32; 4], lo: f32, hi: f32) {
+        let n = self.steps(16, 8, 4) as f32;
+        for i in 0..n as usize {
+            let t = (i as f32 + 0.5) / n;
+            self.block(
+                PALE,
+                [x, z + w * (0.5 - t), l, w / n],
+                lo,
+                lo + (hi - lo) * (t + 0.5 / n),
+            );
+        }
+    }
+    fn colonnade(
+        &mut self,
+        c: Colour,
+        [x, z, span]: [f32; 3],
+        base: f32,
+        top: f32,
+        bays: usize,
+        width: f32,
+    ) {
+        for j in 0..=bays {
+            let u = x + span * (j as f32 / bays as f32 - 0.5);
+            self.block(c, [u, z, width, width], base, top);
+            if self.full() {
+                self.block(
+                    c,
+                    [u, z, width * 1.45, width * 1.45],
+                    top - width * 0.6,
+                    top + 0.1,
+                );
+            }
         }
     }
 }

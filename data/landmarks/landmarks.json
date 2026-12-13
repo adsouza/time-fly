@@ -55466,6 +55466,290 @@
           ]
         }
       ]
+    },
+    {
+      "id": "gardens-by-the-bay",
+      "rank": 210,
+      "group": "gardens-by-the-bay",
+      "name": "Gardens by the Bay",
+      "category": "park",
+      "anchor": [1.28165, 103.86387],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [222, 182]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 21
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2012,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gardens-by-the-bay"
+          },
+          "caption": "A suspended walkway links the Supertrees at the grove",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gardens_by_the_Bay",
+            "https://www.gardensbythebay.com.sg/en/things-to-do/attractions/ocbc-skyway.html",
+            "https://www.gardensbythebay.com.sg/en/learn-with-us/explore-resources/articles/supertree-grove-and-supertree-observatory.html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "park-guell",
+      "rank": 211,
+      "group": "park-guell",
+      "name": "Park Güell",
+      "category": "park",
+      "anchor": [41.41361, 2.15278],
+      "yaw_deg": 55,
+      "footprint": {
+        "rect": [86, 102]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1914,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "park-guell"
+          },
+          "caption": "A serpentine mosaic bench crowns the columned terrace",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Park_G%C3%BCell",
+            "https://parkguell.barcelona/en/park-guell/emblematic-features"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mumbai-terminus",
+      "rank": 212,
+      "group": "mumbai-terminus",
+      "name": "Chhatrapati Shivaji Maharaj Terminus",
+      "category": "train station",
+      "anchor": [18.93985, 72.83544],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [162, 210]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 19
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1888,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mumbai-terminus"
+          },
+          "caption": "A Gothic stone dome presides over the railway terminus",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chhatrapati_Shivaji_Maharaj_Terminus",
+            "https://whc.unesco.org/en/list/945/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "liege-guillemins",
+      "rank": 213,
+      "group": "liege-guillemins",
+      "name": "Liège-Guillemins",
+      "category": "train station",
+      "anchor": [50.62472, 5.56694],
+      "yaw_deg": 136,
+      "footprint": {
+        "rect": [196, 216]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 23
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2009,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "liege-guillemins"
+          },
+          "caption": "An open vault of steel ribs sweeps over the tracks",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Li%C3%A8ge-Guillemins_railway_station",
+            "https://calatrava.com/projects/guillemins-tgv-railway-station-liege.html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "samarra",
+      "rank": 214,
+      "group": "samarra",
+      "name": "Great Mosque of Samarra",
+      "category": "mosque",
+      "anchor": [34.20583, 43.87972],
+      "yaw_deg": 247,
+      "footprint": {
+        "rect": [168, 316]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 851,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "samarra",
+            "phase": "roofed"
+          },
+          "caption": "Roofed aisles surround a vast open courtyard",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Samarra",
+            "https://whc.unesco.org/en/list/276/"
+          ]
+        },
+        {
+          "from": 1258,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "samarra"
+          },
+          "caption": "The spiral minaret survives beside the outer walls",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Samarra",
+            "https://whc.unesco.org/en/list/276/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hassan-ii",
+      "rank": 215,
+      "group": "hassan-ii",
+      "name": "Hassan II Mosque",
+      "category": "mosque",
+      "anchor": [33.6085, -7.6327],
+      "yaw_deg": 126,
+      "footprint": {
+        "rect": [220, 160]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 19
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1993,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hassan-ii"
+          },
+          "caption": "The square minaret rises above the Atlantic waterfront",
+          "top_m": 210,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hassan_II_Mosque",
+            "https://www.visitmorocco.com/sites/default/files/atoms/files/Casablanca%20ENG_0.pdf#page=6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kailasa-ellora",
+      "rank": 216,
+      "group": "kailasa-ellora",
+      "name": "Kailasa Temple at Ellora",
+      "category": "temple",
+      "anchor": [20.02389, 75.17917],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [64, 96]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 7,
+        "cut_m": 23,
+        "walled": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kailasa-ellora"
+          },
+          "caption": "A temple stands free of the basalt excavated around it",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kailasa_Temple,_Ellora",
+            "https://whc.unesco.org/en/list/243/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wat-arun",
+      "rank": 217,
+      "group": "wat-arun",
+      "name": "Wat Arun",
+      "category": "temple",
+      "anchor": [13.74361, 100.48889],
+      "yaw_deg": 10,
+      "footprint": {
+        "rect": [86, 86]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1851,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "wat-arun"
+          },
+          "caption": "Four smaller prangs flank the riverside tower",
+          "top_m": 70,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wat_Arun",
+            "https://www.tourismthailand.org/Attraction/phraprang-wat-arun-ratchawararam-ratchawora-mahawi",
+            "https://whc.unesco.org/en/tentativelists/6821/"
+          ]
+        }
+      ]
     }
   ]
 }

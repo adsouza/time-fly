@@ -1,0 +1,123 @@
+//! Passenger halls, platform canopies and train sheds. +Z faces the forecourt.
+use super::*;
+const COPPER: Colour = [76, 121, 111];
+const OCHRE: Colour = [196, 145, 83];
+
+fn tracks(s: &mut Site, [x, z, w, d]: [f32; 4], n: usize) {
+    s.block([98, 94, 86], [x, z, w, d], 0., 0.65);
+    for i in 0..n {
+        let p = w / n as f32;
+        let a = x - w * 0.5 + p * (i as f32 + 0.5);
+        s.block(STONE, [a - p * 0.27, z, p * 0.46, d], 0.65, 1.45);
+        if s.near() {
+            for dx in [-0.78, 0.78] {
+                s.block(DARK, [a + p * 0.22 + dx, z, 0.23, d], 0.65, 0.92);
+            }
+        }
+    }
+}
+fn shed(s: &mut Site, [x, z, w, d]: [f32; 4], h: f32, rise: f32, n: usize) {
+    tracks(s, [x, z, w, d], n);
+    let roof = |u: f32, v: f32| {
+        Vec3::new(
+            x - w * 0.5 * (PI * u).cos(),
+            h + rise * (PI * u).sin(),
+            z + d * (v - 0.5),
+        )
+    };
+    let k = s.steps(20, 12, 6);
+    s.shell([121, 160, 168], k, 4, roof);
+    let bays = s.steps(14, 7, 3);
+    for j in 0..=bays {
+        let v = j as f32 / bays as f32;
+        for i in 0..k {
+            s.rod(
+                DARK,
+                roof(i as f32 / k as f32, v),
+                roof((i + 1) as f32 / k as f32, v),
+                0.48,
+            );
+        }
+        for t in [0., 1.] {
+            let p = roof(t, v);
+            s.beam(DARK, p.with_y(0.), p, 0.62);
+        }
+    }
+}
+fn arcade(s: &mut Site, [x, z, w]: [f32; 3], base: f32, h: f32, n: usize) {
+    let p = w / n as f32;
+    for i in 0..n {
+        let a = x - w * 0.5 + p * (0.5 + i as f32);
+        s.block(GLASS, [a, z, p * 0.7, 0.45], base, base + h * 0.72);
+        s.taper(
+            GLASS,
+            [a, z, p * 0.7, 0.45],
+            base + h * 0.72,
+            base + h,
+            [p * 0.3, 0.45],
+        );
+        if s.full() {
+            s.block(PALE, [a, z + 0.23, 0.24, 0.2], base, base + h * 0.96);
+        }
+    }
+}
+pub(super) fn mumbai_terminus(s: &mut Site) {
+    for x in [-38., 0., 38.] {
+        shed(s, [x, -41., 37., 120.], 10., 6., 4);
+    }
+    s.block([170, 131, 91], [0., 29., 146., 22.], 0., 22.);
+    s.taper(TILE, [0., 29., 148., 24.], 22., 31., [137., 2.]);
+    for y in [1., 9., 16.] {
+        arcade(s, [0., 40., 138.], y, 5.6, 30);
+    }
+    for x in [-68., -39., 0., 39., 68.] {
+        let h = if x == 0. { 33. } else { 25. };
+        s.block(OCHRE, [x, 42., 18., 19.], 0., h);
+        s.taper(PALE, [x, 42., 19., 20.], h, h + 7., [0.3, 19.]);
+        arcade(s, [x, 51.6, 14.], 4., 16., 3);
+        for dx in [-8., 8.] {
+            s.roundel(PALE, [x + dx, 51.], &[(1.5, 0.), (1.5, h), (2., h + 2.)]);
+            s.roundel(TILE, [x + dx, 51.], &[(2., h + 2.), (0., h + 10.)]);
+        }
+    }
+    s.turn(PALE, [0., 37.], &[(11., 26.), (11., 43.), (13., 44.)]);
+    s.dome_on(TILE, [0., 37.], 44., 13., 12.);
+    s.roundel(castles::GOLD, [0., 37.], &[(2., 55.), (1., 59.), (0., 61.)]);
+}
+pub(super) fn liege_guillemins(s: &mut Site) {
+    tracks(s, [0., 0., 98., 210.], 9);
+    // Ribs fan out into two projecting canopies above the public stairs.
+    let arch = |u: f32, v: f32| {
+        let a = (u - 0.5) * 2.;
+        let b = (v - 0.5) * 2.;
+        Vec3::new(
+            a * (76. + 18. * b * b),
+            10. + 30. * (1. - a * a) + 12. * b * b,
+            b * (98. - 24. * a * a),
+        )
+    };
+    let n = s.steps(24, 16, 8);
+    s.shell([134, 174, 186], n, 12, arch);
+    let count = s.steps(24, 16, 8);
+    for i in 0..=count {
+        let v = i as f32 / count as f32;
+        for j in 0..n {
+            s.rod(
+                WHITE,
+                arch(j as f32 / n as f32, v),
+                arch((j + 1) as f32 / n as f32, v),
+                0.94,
+            );
+        }
+        for u in [0., 1.] {
+            let p = arch(u, v);
+            s.beam(WHITE, p, (p * 0.79).with_y(0.), 1.);
+        }
+    }
+    for z in [-47., 47.] {
+        s.block(WHITE, [0., z, 130., 10.], 7., 9.);
+    }
+    for x in [-60., 60.] {
+        s.stairs([x, 63., 19., 38.], 0., 9.);
+    }
+}
