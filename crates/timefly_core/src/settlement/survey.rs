@@ -7,7 +7,7 @@ use bevy_math::DVec2;
 
 /// Each geographic frame's longitude/latitude bounds in ten-millionths of a degree and
 /// calendar-year extent. The web fetches the index with its other startup tables.
-static INDEX: std::sync::LazyLock<Vec<[f64; 6]>> = std::sync::LazyLock::new(|| {
+static INDEX: std::sync::LazyLock<FrameIndex> = std::sync::LazyLock::new(|| {
     serde_json::from_str(crate::packed::packed_text!("landmarks/ohm/index.json"))
         .expect("OHM building pack index")
 });
@@ -18,7 +18,7 @@ pub fn nearby_frames(lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usize> {
 }
 
 pub fn nearby_industry_frames(lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usize> {
-    static INDUSTRY: std::sync::LazyLock<Vec<[f64; 6]>> = std::sync::LazyLock::new(|| {
+    static INDUSTRY: std::sync::LazyLock<FrameIndex> = std::sync::LazyLock::new(|| {
         serde_json::from_str(crate::packed::packed_text!("industry/ohm/index.json"))
             .expect("OHM industry index")
     });
@@ -30,7 +30,7 @@ pub fn nearby_pier_frames(lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usize> 
     if !(2026.0..2027.0).contains(&year) {
         return vec![];
     }
-    static PIERS: std::sync::LazyLock<Vec<[f64; 6]>> = std::sync::LazyLock::new(|| {
+    static PIERS: std::sync::LazyLock<FrameIndex> = std::sync::LazyLock::new(|| {
         serde_json::from_str(crate::packed::packed_text!("industry/modern/index.json"))
             .expect("modern pier index")
     });
@@ -38,7 +38,7 @@ pub fn nearby_pier_frames(lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usize> 
 }
 
 pub fn nearby_road_frames(lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usize> {
-    static ROADS: std::sync::LazyLock<Vec<[f64; 6]>> = std::sync::LazyLock::new(|| {
+    static ROADS: std::sync::LazyLock<FrameIndex> = std::sync::LazyLock::new(|| {
         serde_json::from_str(crate::packed::packed_text!("roads/historical/index.json"))
             .expect("dated roads index")
     });
@@ -51,13 +51,13 @@ pub fn nearby_osm_packs(lat: f64, lon: f64, dy: f64, year: f64) -> (Vec<usize>, 
     if year >= 2026. {
         return (vec![], vec![]);
     }
-    static BUILDINGS: std::sync::LazyLock<Vec<[f64; 6]>> = std::sync::LazyLock::new(|| {
+    static BUILDINGS: std::sync::LazyLock<FrameIndex> = std::sync::LazyLock::new(|| {
         serde_json::from_str(crate::packed::packed_text!(
             "osm/history/buildings/index.json"
         ))
         .expect("dated OSM building index")
     });
-    static ROADS: std::sync::LazyLock<Vec<[f64; 6]>> = std::sync::LazyLock::new(|| {
+    static ROADS: std::sync::LazyLock<FrameIndex> = std::sync::LazyLock::new(|| {
         serde_json::from_str(crate::packed::packed_text!("osm/history/roads/index.json"))
             .expect("dated OSM road index")
     });
@@ -71,7 +71,7 @@ pub fn nearby_modern_road_frames(lat: f64, lon: f64, dy: f64, year: f64) -> Vec<
     if !(2026.0..2027.0).contains(&year) {
         return vec![];
     }
-    static INDEX: std::sync::LazyLock<Vec<[f64; 6]>> = std::sync::LazyLock::new(|| {
+    static INDEX: std::sync::LazyLock<FrameIndex> = std::sync::LazyLock::new(|| {
         serde_json::from_str(crate::packed::packed_text!("roads/modern/index.json"))
             .expect("modern street index")
     });
@@ -84,19 +84,79 @@ pub fn nearby_modern_building_packs(lat: f64, lon: f64, dy: f64, year: f64) -> V
     if !(2026.0..2027.0).contains(&year) {
         return vec![];
     }
-    static BUILDINGS: std::sync::LazyLock<Vec<[f64; 6]>> = std::sync::LazyLock::new(|| {
+    static BUILDINGS: std::sync::LazyLock<FrameIndex> = std::sync::LazyLock::new(|| {
         serde_json::from_str(crate::packed::packed_text!("buildings/modern/index.json"))
             .expect("modern building index")
     });
     frames_in(&BUILDINGS, lat, lon, dy, year)
 }
 
-fn frames_in(index: &[[f64; 6]], lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usize> {
-    index
-        .iter()
-        .enumerate()
-        .filter_map(|(i, b)| frame_covers(b, lat, lon, dy, year).then_some(i))
-        .collect()
+/// Latitude bands keep queries local without splitting wrapped longitudes.
+/// IDs retain manifest order because consumers resolve overlaps in that order.
+#[derive(serde::Deserialize)]
+#[serde(from = "Vec<[f64; 6]>")]
+struct FrameIndex {
+    bounds: Vec<[f64; 6]>,
+    bands: Vec<Vec<usize>>,
+}
+
+fn band(lat: f64) -> usize {
+    ((lat + 90.).floor() as usize).min(179)
+}
+
+impl From<Vec<[f64; 6]>> for FrameIndex {
+    fn from(bounds: Vec<[f64; 6]>) -> Self {
+        let mut bands = vec![Vec::new(); 180];
+        for (id, b) in bounds.iter().enumerate() {
+            for row in band(b[1] * 1e-7)..=band(b[3] * 1e-7) {
+                bands[row].push(id);
+            }
+        }
+        Self { bounds, bands }
+    }
+}
+
+fn frames_in(index: &FrameIndex, lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usize> {
+    let (lo, hi) = (band(lat - dy), band(lat + dy));
+    let mut ids = Vec::new();
+    for row in lo..=hi {
+        for &id in &index.bands[row] {
+            let b = &index.bounds[id];
+            // Visit frames spanning multiple query bands just once.
+            if (row == lo || band(b[1] * 1e-7) == row) && frame_covers(b, lat, lon, dy, year) {
+                ids.push(id);
+            }
+        }
+    }
+    if lo != hi {
+        ids.sort_unstable();
+    }
+    ids
+}
+
+#[cfg(test)]
+#[test]
+fn latitude_bands_preserve_order_dates_and_wrapped_coverage() {
+    let index = FrameIndex::from(vec![
+        [-180e7, 1e7, -179e7, 90e7, 1990., 2026.],
+        [179e7, -90e7, 180e7, 90e7, 1800., 2027.],
+        [-180e7, -90e7, 180e7, 0., 1990., 2026.],
+    ]);
+    for lat in [-90., -1., 0., 0.99, 1., 1.5, 90.] {
+        for lon in [-180., -179.99, 179.99, 180.] {
+            for year in [1800., 1990., 2026., 2027.] {
+                for dy in [0., 0.02, 2.] {
+                    let expected: Vec<_> = index
+                        .bounds
+                        .iter()
+                        .enumerate()
+                        .filter_map(|(i, b)| frame_covers(b, lat, lon, dy, year).then_some(i))
+                        .collect();
+                    assert_eq!(frames_in(&index, lat, lon, dy, year), expected);
+                }
+            }
+        }
+    }
 }
 
 pub fn frame_covers(bounds: &[f64; 6], lat: f64, lon: f64, dy: f64, year: f64) -> bool {

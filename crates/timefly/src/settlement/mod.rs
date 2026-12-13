@@ -71,7 +71,6 @@ pub struct SettlementPlugin;
 
 impl Plugin for SettlementPlugin {
     fn build(&self, app: &mut App) {
-        crate::clock::add_load_clock(app);
         app.init_asset::<survey::Pack>()
             .init_asset_loader::<survey::Loader>()
             .add_systems(
@@ -136,6 +135,7 @@ pub fn add_headless_settlement_systems(app: &mut App) {
 }
 
 fn add_settlement_systems(app: &mut App) {
+    crate::clock::add_load_clock(app);
     app.add_message::<RegionSnapshotChanged>()
         .init_resource::<SettlementSettings>()
         .init_resource::<SettlementTiles>()
