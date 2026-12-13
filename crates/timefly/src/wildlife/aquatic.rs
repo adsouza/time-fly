@@ -557,9 +557,12 @@ fn setup(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
-    let mut spawn = |part, mesh: Handle<Mesh>, material: Handle<StandardMaterial>| {
+    let mut spawn = |part,
+                     mesh: Handle<Mesh>,
+                     material: Handle<StandardMaterial>,
+                     body: Option<super::Body>| {
         for index in 0..CAP {
-            commands.spawn((
+            let mut entity = commands.spawn((
                 Slot { index, part },
                 Mesh3d(mesh.clone()),
                 MeshMaterial3d(material.clone()),
@@ -573,6 +576,9 @@ fn setup(
                     use_aabb: false,
                 },
             ));
+            if let Some(body) = &body {
+                entity.insert(body.clone());
+            }
         }
     };
     for animal in ANIMALS {
@@ -587,16 +593,11 @@ fn setup(
             ..default()
         });
         let [front, rear] = body_parts(animal);
-        spawn(
-            Part::Body(animal),
-            meshes.add(countershaded(&front, colour, belly(animal))),
-            material.clone(),
-        );
-        spawn(
-            Part::Tail(animal),
-            meshes.add(countershaded(&rear, colour, belly(animal))),
-            material,
-        );
+        for (part, model) in [(Part::Body(animal), front), (Part::Tail(animal), rear)] {
+            let mesh = countershaded(&model, colour, belly(animal));
+            let body = super::animal_body(&mesh);
+            spawn(part, meshes.add(mesh), material.clone(), Some(body));
+        }
     }
     let mist = materials.add(StandardMaterial {
         base_color: Color::srgba(0.88, 0.96, 1., 0.52),
@@ -605,8 +606,8 @@ fn setup(
         cull_mode: None,
         ..default()
     });
-    spawn(Part::Spray, meshes.add(plume()), mist);
-    spawn(Part::Foam, ships.wake.clone(), ships.foam.clone());
+    spawn(Part::Spray, meshes.add(plume()), mist, None);
+    spawn(Part::Foam, ships.wake.clone(), ships.foam.clone(), None);
 }
 
 #[derive(Default)]
@@ -703,7 +704,12 @@ fn animate(
     view: Option<Res<PlantView>>,
     origin: Option<Res<RenderOrigin>>,
     mut school: Local<School>,
-    mut slots: Query<(&Slot, &mut Transform, &mut Visibility)>,
+    mut slots: Query<(
+        &Slot,
+        &mut Transform,
+        &mut Visibility,
+        Option<&mut super::Body>,
+    )>,
 ) {
     let origin = origin.as_deref().copied().unwrap_or_default();
     let active = view
@@ -738,11 +744,15 @@ fn animate(
             (e.animal, p)
         })
     });
-    for (slot, mut pose, mut visibility) in &mut slots {
+    for (slot, mut pose, mut visibility, body) in &mut slots {
         let target = poses[slot.index].and_then(|(animal, p)| {
             transform(slot.part, animal, p, &origin, camera, (slot.index, elapsed))
         });
         if let Some(t) = target {
+            if let Some(mut body) = body {
+                let e = &school.encounters[slot.index];
+                body.assign(DVec3::new(e.centre.x, f64::from(e.member), e.centre.y));
+            }
             *pose = t;
             visibility.set_if_neq(Visibility::Inherited);
         } else {
@@ -766,6 +776,13 @@ mod tests {
         let mut q = world.query_filtered::<&Visibility, With<Slot>>();
         assert_eq!(q.iter(world).count(), 20 * CAP);
         assert!(q.iter(world).all(|v| *v == Visibility::Hidden));
+        let mut parts = world.query::<(&Slot, Option<&super::super::Body>)>();
+        for (slot, body) in parts.iter(world) {
+            assert_eq!(
+                body.is_some(),
+                matches!(slot.part, Part::Body(_) | Part::Tail(_))
+            );
+        }
     }
     #[test]
     fn diving_animals_show_their_shape_under_the_water_up_close() {

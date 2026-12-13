@@ -112,7 +112,9 @@ fn setup(
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
     let mut add = |b: Builder, [r, g, blue]: [u8; 3], part| {
-        let mesh = meshes.add(b.mesh());
+        let mesh = b.mesh();
+        let body = matches!(part, Part::Body | Part::Head).then(|| super::animal_body(&mesh));
+        let mesh = meshes.add(mesh);
         let colour = Color::srgb_u8(r, g, blue);
         let paint = materials.add(StandardMaterial {
             base_color: colour,
@@ -121,7 +123,7 @@ fn setup(
             ..default()
         });
         for i in 0..CAP {
-            commands.spawn((
+            let mut entity = commands.spawn((
                 Slot(i, part),
                 Mesh3d(mesh.clone()),
                 MeshMaterial3d(paint.clone()),
@@ -134,6 +136,9 @@ fn setup(
                     use_aabb: false,
                 },
             ));
+            if let Some(body) = &body {
+                entity.insert(body.clone());
+            }
         }
     };
     // Origin at the toes. The thicker end penetrates the trunk centre.
@@ -229,7 +234,12 @@ fn draw(
     time: Res<Time>,
     cached: Query<&Perches>,
     mut watching: Local<std::collections::HashMap<u32, Response>>,
-    mut slots: Query<(&Slot, &mut Transform, &mut Visibility)>,
+    mut slots: Query<(
+        &Slot,
+        &mut Transform,
+        &mut Visibility,
+        Option<&mut super::Body>,
+    )>,
 ) {
     let camera = view
         .as_ref()
@@ -286,14 +296,17 @@ fn draw(
         t.rotation *= turn;
         poses[i] = (branch, body, t);
     }
-    for (Slot(i, part), mut transform, mut visibility) in &mut slots {
-        let Some(_) = near
+    for (Slot(i, part), mut transform, mut visibility, collider) in &mut slots {
+        let Some((_, perch)) = near
             .get(*i)
             .filter(|(_, p)| p.nest || !matches!(part, Part::Nest))
         else {
             visibility.set_if_neq(Visibility::Hidden);
             continue;
         };
+        if let Some(mut collider) = collider {
+            collider.assign(perch.root);
+        }
         let (branch, body, head) = poses[*i];
         let t = match part {
             Part::Head => head,
@@ -302,5 +315,28 @@ fn draw(
         };
         transform.set_if_neq(t);
         visibility.set_if_neq(Visibility::Inherited);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_perched_bird_bodies_and_heads_are_solid() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Mesh>>()
+            .init_resource::<Assets<StandardMaterial>>()
+            .add_systems(Startup, setup);
+        app.update();
+        let w = app.world_mut();
+        let mut slots = w.query::<(&Slot, Option<&super::super::Body>)>();
+        assert!(slots.iter(w).count() >= CAP);
+        for (slot, collider) in slots.iter(w) {
+            assert_eq!(
+                collider.is_some(),
+                matches!(slot.1, Part::Body | Part::Head)
+            );
+        }
     }
 }
