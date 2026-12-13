@@ -16,6 +16,8 @@ use crate::region::grid::{Field, RegionGrid, RegionSpec};
 use crate::region::ground_feature::GroundFeature;
 use bevy_math::DVec2;
 
+mod terraces;
+
 /// Coarser texels than this (m) are not graded: the globe's own grid, where a runway or a pad is
 /// smaller than a texel.
 pub const MAX_GRADED_STEP_M: f64 = 320.0;
@@ -311,31 +313,41 @@ fn wet_within(f: &Field, p: DVec2, radius: f64, wet: Wet) -> bool {
 /// narrower than [`GRID_PAD_TEXELS`]: each flat at its surveyed height, or the mean ground under
 /// its footprint, and blending into the land over its shoulder. A pad whose centre lies on a
 /// river or open water is left out, as the grid grade leaves those texels.
+/// Terraced water uses the pad height as a datum for sloping ground instead.
 pub fn analytic_pads(f: &Field, works: &Works, wet: Wet) -> Vec<GroundFeature> {
     let step = step_m(f);
     if step > MAX_GRADED_STEP_M {
         return Vec::new();
     }
-    works
-        .landmarks()
-        .filter_map(Pad::of)
-        .filter(|pad| !pad.grid_graded(step))
-        .filter_map(|pad| {
-            let wet = texel(f, pad.centre).is_none() || wet(f, pad.centre);
-            let height = match pad.height_m {
-                _ if wet => None,
-                Some(h) => Some(h as f32),
-                None => pad.mean_ground(f).map(|h| h - pad.cut_m as f32),
-            }?;
-            Some(GroundFeature::pad(
-                [pad.centre.x as f32, pad.centre.y as f32],
-                [pad.half.x as f32, pad.half.y as f32],
-                pad.axis.y.atan2(pad.axis.x) as f32,
-                height,
-                pad.shoulder_for(f, f64::from(height)) as f32,
-            ))
-        })
-        .collect()
+    let mut records = Vec::new();
+    for landmark in works.landmarks() {
+        let Some(pad) = Pad::of(landmark).filter(|p| !p.grid_graded(step)) else {
+            continue;
+        };
+        if texel(f, pad.centre).is_none() || wet(f, pad.centre) {
+            continue;
+        }
+        let Some(height) = pad
+            .height_m
+            .map(|h| h as f32)
+            .or_else(|| pad.mean_ground(f).map(|h| h - pad.cut_m as f32))
+        else {
+            continue;
+        };
+        let base = GroundFeature::pad(
+            [pad.centre.x as f32, pad.centre.y as f32],
+            [pad.half.x as f32, pad.half.y as f32],
+            pad.axis.y.atan2(pad.axis.x) as f32,
+            height,
+            pad.shoulder_for(f, f64::from(height)) as f32,
+        );
+        if landmark.stage.model == "terraced_water" {
+            terraces::grade(&mut records, landmark, base, f, wet);
+        } else {
+            records.push(base);
+        }
+    }
+    records
 }
 
 /// The index of the texel nearest region-local `p`, if it lies on the field.

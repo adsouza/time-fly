@@ -421,6 +421,9 @@ impl TileLayout {
 pub struct SettlementSource {
     /// The region's built works (airport strips, landmarks), which houses keep off.
     pub works: Arc<timefly_core::works::Works>,
+    // Only these local slopes need the finer road mesh. Cache them once
+    // per region rather than searching all landmarks for every road.
+    pub(super) terrace_slopes: Arc<[(DVec2, f64)]>,
     rails: Option<Arc<crate::railways::RailClearance>>,
     pub grid: Arc<RegionGrid>,
     pub settings: LodSettings,
@@ -446,13 +449,18 @@ impl SettlementSource {
         let city_walls = timefly_core::settlement::walls::region_walls(&grid);
         let walls: Vec<&timefly_core::landmarks::lines::Sections> =
             walls.into_iter().chain([&*city_walls]).collect();
+        // Painted canals (Amsterdam's) and every other canal keep houses and plants off
+        // their water and banks.
+        let works = timefly_core::works::Works::for_region_with(&grid.spec, &walls)
+            .with_canals(crate::region::canals::courses(), &grid.spec);
+        let terrace_slopes = works
+            .landmarks()
+            .filter(|p| p.stage.model == "terraced_water")
+            .map(|p| (p.centre, p.half.length() + 150.))
+            .collect();
         SettlementSource {
-            // Painted canals (Amsterdam's) and every other canal keep houses and plants off
-            // their water and banks.
-            works: Arc::new(
-                timefly_core::works::Works::for_region_with(&grid.spec, &walls)
-                    .with_canals(crate::region::canals::courses(), &grid.spec),
-            ),
+            works: Arc::new(works),
+            terrace_slopes,
             rails: None,
             landuse,
             first_farming: first_farming(Chronology::shipped(), Regions::shipped(), centre),
@@ -1615,9 +1623,12 @@ const PAINTED_SPOT_M: f64 = 20.0;
 pub(super) fn landmark_clearings(
     l: &timefly_core::landmarks::Placed,
 ) -> Vec<timefly_core::settlement::OrientedRect> {
-    // The reflector or the mine's bench mesh covers its own clearing. A surrounding
-    // rectangular patch of grass would expose the footprint's corners beyond the rim.
-    if matches!(l.stage.model.as_str(), "reflector" | "open_pit") {
+    // These meshes cover their own clearings. A surrounding rectangular
+    // patch of grass would expose the footprint's corners beyond the rim.
+    if matches!(
+        l.stage.model.as_str(),
+        "reflector" | "open_pit" | "terraced_water"
+    ) {
         return Vec::new();
     }
     let Some(spots) = l.cleared_spots() else {

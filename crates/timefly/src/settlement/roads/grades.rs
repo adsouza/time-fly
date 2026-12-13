@@ -238,6 +238,15 @@ impl Edge {
         } else {
             [axis.perp(); 2]
         };
+        // A long chord through a switchback disappears inside the hill.
+        // Refine only ground strips in the terraced valleys. Leave the road
+        // graph, bridge grades, and mapped reservations alone.
+        let in_valley = !raised
+            && self.crossing == 0
+            && source
+                .terrace_slopes
+                .iter()
+                .any(|&(c, r)| centre.distance_squared(c) <= (r + a.distance(b) * 0.5).powi(2));
         let ground = |p: DVec2| drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
         let surface = |p: DVec2| blended_surface_m(&source.grid, p.x, p.y);
         let section = |p: DVec2| {
@@ -249,7 +258,15 @@ impl Edge {
                 0.
             };
             [p + delta, p - delta].map(|q| {
-                let h = ground(q);
+                let mut h = ground(q);
+                if in_valley {
+                    // From an aerial view, the wider terrain triangles span
+                    // dips between samples. Cover that discrepancy without
+                    // lifting the path by a full terrain step at close range.
+                    let coarse =
+                        |lod| drawn_ground_m(&source.grid, &source.settings, q.x, q.y, lod);
+                    h = h.max(coarse(4)).max(coarse(5)).min(h + 0.45);
+                }
                 let bank = if near_shore {
                     shore.height_near(q.x, q.y, 5.).unwrap_or(h)
                 } else {
@@ -265,7 +282,9 @@ impl Edge {
                 Vec3::new(q.x as f32, y + 0.23, q.y as f32)
             })
         };
-        let spacing = if near_shore {
+        let spacing = if in_valley {
+            1.5
+        } else if near_shore {
             5.
         } else if raised {
             10.
@@ -323,4 +342,28 @@ impl Edge {
             }
         }
     }
+}
+
+#[test]
+fn valley_trails_follow_the_slopes_without_subdividing_distant_roads() {
+    use crate::settlement::tiles::mapped_neighbour_tests::flat_source_at;
+    let source = flat_source_at(-13.75035, -74.13197, 4000.);
+    let strips = |ix| {
+        let key = SettlementTileKey { ix, iz: 0 };
+        let a = DVec2::from(key.rect().min_m) + DVec2::splat(10.);
+        let edge = Edge {
+            a,
+            b: a + DVec2::X * 60.,
+            width: 1.5,
+            colour: [159, 134, 104],
+            crossing: 0,
+            path: true,
+            clearance: Clearance::default(),
+        };
+        let mut survey = Survey::default();
+        edge.draw(&source, key, &mut survey, &HashMap::new());
+        survey.chunks.values().map(|c| c.roads.len()).sum::<usize>()
+    };
+    assert_eq!(strips(0), 40);
+    assert_eq!(strips(2), 3);
 }

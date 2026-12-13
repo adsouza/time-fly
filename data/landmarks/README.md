@@ -14,7 +14,7 @@ railway and tram connections that supplement the regional maps at individual cro
 |---|---|
 | `id` | Stable ID: lowercase letters, digits and hyphens |
 | `outside_city` | Optional, defaults to false. Mark a standalone destination outside the city on the globe and during descent. Use the main structure of a complex and leave its subsidiary parts unmarked. Only stages with a visible footprint qualify. |
-| `rank`, `group` | Catalog rank (1–928) and the scene group it is built with |
+| `rank`, `group` | Catalog rank (1–934) and the scene group it is built with |
 | `anchor` | `[lat, lon]` of the model origin and footprint centre, WGS84 degrees |
 | `yaw_deg` | Bearing of the model’s local +X axis, clockwise from geographic north |
 | `footprint.rect` | `[length, width]` in metres, centred on the anchor |
@@ -333,6 +333,56 @@ in Alta Verapaz, Guatemala. The [mapped pool outline](https://www.openstreetmap.
 from OpenStreetMap contributors (ODbL, via OpenFreeMap) guides the extent
 and bearing. The [Guatemalan tourism guide](https://biblioteca.inguat.gob.gt/Digital/Doctos%20virtuales/Guia%20turistica%20Las%20Verapaces.pdf#page=8)
 describes seven stepped pools. Pale green shelves surround deeper turquoise
-centres. The drops, shorelines of individual pools and clear-water colours
+centres. A small hillside channel feeds the first pool. The last drains
+through a spill channel above the bridge, separate from the main river.
+An overhanging ledge and mossy rocks frame the hillside source.
+The drops, shorelines of individual pools and clear-water colours
 are illustrative. The model uses the same form throughout the cultural stops.
 It does not simulate seasonal runoff or the underground channel.
+
+### Terraced waters
+
+Ranks 929–934 use the `terraced_water` generator. The six models share a
+cross-section format. Each row sets the water level, banks and number of
+basins. Local palettes shade each pool from the centre to the rim. The
+dimensions, depths, colours and drops are illustrative. Modelled water is
+static and does not change the regional river network.
+
+All seven sites use [short watercourses](../../crates/timefly/src/landmarks/watercourse.rs)
+at the top and bottom. Each channel joins an opening in the end pool at
+its water level. These are local interpretations of the flow. Their outer
+ends, including the bays at Rotomahana, stop within the landmark footprint.
+The spring heads, channel paths and water levels are approximate.
+
+At Millpu and Semuc Champey, the stream extends under a rock shelf.
+Huanglong, Pamukkale and the two silica terraces have shallow ledges
+around a darker spring basin. At Sastavci, the source is a longer stretch
+of open lake with wooded banks. The ledges and vegetation illustrate how
+the water meets the surrounding land. The individual openings and vents
+are artistic interpretations.
+
+The [local valley profiles](../../crates/timefly_core/src/works/grade/terraces.rs)
+supply the relief missing at regional grid resolution. Overlapping hills
+and rounded channels shape the terrain under the banks, paths and trees.
+The terrain and [pool models](../../crates/timefly/src/landmarks/terraces.rs)
+share a height reference. The profiles are illustrative. When moving a
+pool, check the ground clearance and vegetation footprint at its new position.
+
+| Site | Latitude, longitude | Scene |
+| --- | --- | --- |
+| [Millpu](https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=11029), Peru | −13.75035, −74.13197 | A lagoon and falls feed twenty representative pools and a winding canyon stream |
+| [Huanglong](https://whc.unesco.org/en/list/638/), China | 32.72596, 103.83324 | A [spring-fed channel](https://www.swdzgcdz.com/cn/article/pdf/preview/20090123.pdf) through the golden-rimmed Five-Colour Ponds |
+| [Pamukkale](https://whc.unesco.org/en/list/485/), Türkiye | 37.92361, 29.12083 | A thermal spring, wet and dry calcite shelves and a shallow runoff basin |
+| [Sastavci](https://np-plitvicka-jezera.hr/wp-content/uploads/2023/04/Vodic-za-vodice.pdf#page=116), Croatia | 44.902983, 15.609318 | The end of Novakovića Brod and the cascades draining into the Korana |
+| [Te Otukapuarangi](https://teara.govt.nz/en/photograph/6444/bathing-at-the-white-terrace), New Zealand | −38.2593, 176.4238 | Pink silica terrace before 1886 |
+| [Te Tarata](https://teara.govt.nz/en/photograph/6444/bathing-at-the-white-terrace), New Zealand | −38.2563, 176.4329 | White silica terrace before 1886 |
+
+The models use one representative form across cultural stops. Both
+[silica terraces](https://teara.govt.nz/en/hot-springs-mud-pools-and-geysers/page-2)
+descend from a hot spring to a short section of the old lakeshore. At Lake
+Rotomahana both terraces disappear in 1886, the year of the [Tarawera
+eruption](https://www.gns.cri.nz/news/scientists-reaffirm-earlier-findings-on-the-fate-of-pink-and-white-terraces/).
+Compare 1850 CE with today. The [historic locations](https://doi.org/10.1080/03036758.2018.1474479)
+are approximate. The models do not reconstruct the old lake basin or any
+submerged remnants. Present-day paths and buildings for both locations
+share a single [survey window](../buildings/modern/natural.json).

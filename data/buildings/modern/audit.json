@@ -19571,17 +19571,102 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "natural-millpu": {
+      "first_pack": 3431,
+      "packs": 1,
+      "buildings": 665,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "ghsl_2018": 592,
+        "default": 73
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "natural-rotomahana": {
+      "first_pack": 3432,
+      "packs": 1,
+      "buildings": 86,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "ghsl_2018": 76,
+        "default": 10
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "natural-huanglong": {
+      "first_pack": 3433,
+      "packs": 1,
+      "buildings": 26,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "ghsl_2018": 24,
+        "default": 10
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 9
+      }
+    },
+    "natural-pamukkale": {
+      "first_pack": 3434,
+      "packs": 1,
+      "buildings": 4653,
+      "heights": {
+        "reported": 1,
+        "floors": 9,
+        "ghsl_2018": 4116,
+        "default": 541
+      },
+      "street_fits": {
+        "large": 16,
+        "conflicts": 4,
+        "fitted": 3,
+        "wings": 17
+      }
+    },
+    "natural-plitvice": {
+      "first_pack": 3435,
+      "packs": 1,
+      "buildings": 1014,
+      "heights": {
+        "reported": 0,
+        "floors": 12,
+        "ghsl_2018": 969,
+        "default": 33
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 1,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 46463594,
-  "records": 47312582,
-  "bytes": 402657452,
+  "buildings": 46470038,
+  "records": 47319048,
+  "bytes": 402712862,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 274490,
-    "conflicts": 102429,
-    "fitted": 77581,
-    "wings": 364126
+    "large": 274508,
+    "conflicts": 102435,
+    "fitted": 77585,
+    "wings": 364152
   }
 }

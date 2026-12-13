@@ -198,6 +198,11 @@ mod tests {
         }
         assert!(!marked("eiffel-tower", YearsBp(0.)));
         assert!(!marked("central-park", YearsBp(0.)));
+        assert!(marked("millpu", YearsBp(0.)));
+        for id in ["pink-terrace", "white-terrace"] {
+            assert!(marked(id, YearsBp::of_year(1885)));
+            assert!(!marked(id, YearsBp::of_year(1886)));
+        }
         assert!(!marked("machu-picchu", YearsBp::of_year(1449)));
         assert!(marked("machu-picchu", YearsBp::of_year(1450)));
         assert!(marked("abu-simbel-original", YearsBp::of_year(1963)));
