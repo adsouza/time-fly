@@ -84,7 +84,17 @@ mod tests {
 
     #[test]
     fn track_surveys_are_bounded_to_their_own_cells_and_dates() {
+        let sites = timefly_core::landmarks::table::shipped();
         for r in ROUTES.iter() {
+            let site = sites.entries.iter().find(|e| e.id == r.bridge).unwrap();
+            let [lat, lon] = site.anchor;
+            assert!(
+                super::super::nearby(lat, lon, 2000.)
+                    .iter()
+                    .any(|cell| cell.tile * 2500 + cell.slot == r.cell),
+                "{} has no local rail cell",
+                site.id
+            );
             assert!(r.start > 0 && r.start < r.end && i32::from(r.end) <= PRESENT_YEAR_CE);
             assert!(!r.active(r.cell + 1, i32::from(r.start)));
             assert!(!r.active(r.cell, i32::from(r.start) - 1));
@@ -94,7 +104,7 @@ mod tests {
             assert!(r.edges.iter().all(|e| e[..2] != e[2..]));
             let data = r.records();
             assert_eq!(data.len(), r.edges.len() * 12);
-            for edge in data.chunks_exact(12) {
+            for edge in data.as_chunks::<12>().0 {
                 assert_eq!(&edge[8..10], &r.start.to_le_bytes());
                 assert_eq!(&edge[10..12], &r.end.to_le_bytes());
             }
