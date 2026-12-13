@@ -61926,6 +61926,536 @@
           "top_m": 260.0
         }
       ]
+    },
+    {
+      "id": "london-110-the-queens-walk",
+      "rank": 382,
+      "group": "london-110-the-queens-walk",
+      "name": "110 The Queen's Walk",
+      "category": "offices & campuses",
+      "anchor": [51.5047944, -0.0786472],
+      "yaw_deg": 86,
+      "footprint": {
+        "rect": [59, 41]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2002,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-110-the-queens-walk"
+          },
+          "caption": "London, 2002",
+          "sources": [
+            "https://en.wikipedia.org/wiki/110_The_Queen's_Walk"
+          ],
+          "top_m": 45.0
+        }
+      ]
+    },
+    {
+      "id": "london-abbey-road",
+      "rank": 383,
+      "group": "london-abbey-road",
+      "name": "Abbey Road",
+      "category": "streets, squares & districts",
+      "anchor": [51.532056, -0.177333],
+      "yaw_deg": 134,
+      "footprint": {
+        "rect": [17, 48]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1969,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-abbey-road"
+          },
+          "caption": "Pedestrian crossing, 1969",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abbey_Road,_London"
+          ],
+          "top_m": 3.5
+        }
+      ]
+    },
+    {
+      "id": "london-adelphi-theatre",
+      "rank": 384,
+      "group": "london-adelphi-theatre",
+      "name": "Adelphi Theatre",
+      "category": "performance & entertainment",
+      "anchor": [51.51008, -0.12289],
+      "yaw_deg": 71,
+      "footprint": {
+        "rect": [22, 50]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1930,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-adelphi-theatre"
+          },
+          "caption": "London, 1930",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Adelphi_Theatre"
+          ],
+          "top_m": 19.0
+        }
+      ]
+    },
+    {
+      "id": "london-albert-memorial",
+      "rank": 385,
+      "group": "london-albert-memorial",
+      "name": "Albert Memorial",
+      "category": "monuments & public art",
+      "anchor": [51.50241, -0.17774],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [23, 20]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1872,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-albert-memorial"
+          },
+          "caption": "London, 1872",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Albert_Memorial"
+          ],
+          "top_m": 54.0
+        }
+      ]
+    },
+    {
+      "id": "london-aldwych-theatre",
+      "rank": 386,
+      "group": "london-aldwych-theatre",
+      "name": "Aldwych Theatre",
+      "category": "performance & entertainment",
+      "anchor": [51.512948, -0.118634],
+      "yaw_deg": 61,
+      "footprint": {
+        "rect": [29, 53]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1905,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-aldwych-theatre"
+          },
+          "caption": "London, 1905",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Aldwych_Theatre"
+          ],
+          "top_m": 29.0
+        }
+      ]
+    },
+    {
+      "id": "london-apple-covent-garden",
+      "rank": 387,
+      "group": "london-apple-covent-garden",
+      "name": "Apple Covent Garden",
+      "category": "hotels, dining & retail",
+      "anchor": [51.51224, -0.12356],
+      "yaw_deg": 56,
+      "footprint": {
+        "rect": [37, 32]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2010,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-apple-covent-garden"
+          },
+          "caption": "London, 2010",
+          "sources": [
+            "https://mapcarta.com/W175155084"
+          ],
+          "top_m": 17.0
+        }
+      ]
+    },
+    {
+      "id": "london-apple-regent-street",
+      "rank": 388,
+      "group": "london-apple-regent-street",
+      "name": "Apple Regent Street",
+      "category": "hotels, dining & retail",
+      "anchor": [51.51425, -0.1421],
+      "yaw_deg": 36,
+      "footprint": {
+        "rect": [34, 45]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2004,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-apple-regent-street"
+          },
+          "caption": "London, 2004",
+          "sources": [
+            "https://mapcarta.com/W291263216"
+          ],
+          "top_m": 23.0
+        }
+      ]
+    },
+    {
+      "id": "london-battersea-power-station",
+      "rank": 389,
+      "group": "london-battersea-power-station",
+      "name": "Battersea Power Station",
+      "category": "other architecture",
+      "anchor": [51.48167, -0.14472],
+      "yaw_deg": 101,
+      "footprint": {
+        "rect": [154, 168]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1933,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-battersea-power-station"
+          },
+          "caption": "London, 1933",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Battersea_Power_Station"
+          ],
+          "top_m": 103.0
+        }
+      ]
+    },
+    {
+      "id": "london-british-museum",
+      "rank": 390,
+      "group": "london-british-museum",
+      "name": "British Museum",
+      "category": "museums & galleries",
+      "anchor": [51.5194, -0.1269],
+      "yaw_deg": 102,
+      "footprint": {
+        "rect": [178, 174]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1852,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-british-museum"
+          },
+          "caption": "London, 1852",
+          "sources": [
+            "https://en.wikipedia.org/wiki/British_Museum"
+          ],
+          "top_m": 28.0
+        }
+      ]
+    },
+    {
+      "id": "london-bt-tower",
+      "rank": 391,
+      "group": "london-bt-tower",
+      "name": "BT Tower",
+      "category": "towers & skyscrapers",
+      "anchor": [51.5215, -0.1389],
+      "yaw_deg": 112,
+      "footprint": {
+        "rect": [25, 25]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1965,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-bt-tower"
+          },
+          "caption": "London, 1965",
+          "sources": [
+            "https://en.wikipedia.org/wiki/BT_Tower"
+          ],
+          "top_m": 189.0
+        }
+      ]
+    },
+    {
+      "id": "london-buckingham-palace",
+      "rank": 392,
+      "group": "london-buckingham-palace",
+      "name": "Buckingham Palace",
+      "category": "palaces, forts & castles",
+      "anchor": [51.50083, -0.14194],
+      "yaw_deg": 137,
+      "footprint": {
+        "rect": [110, 121]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1913,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-buckingham-palace"
+          },
+          "caption": "London, 1913",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Buckingham_Palace"
+          ],
+          "top_m": 26.0
+        }
+      ]
+    },
+    {
+      "id": "london-eventim-apollo",
+      "rank": 393,
+      "group": "london-eventim-apollo",
+      "name": "Eventim Apollo",
+      "category": "performance & entertainment",
+      "anchor": [51.491, -0.224],
+      "yaw_deg": 98,
+      "footprint": {
+        "rect": [51, 70]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1932,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-eventim-apollo"
+          },
+          "caption": "London, 1932",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hammersmith_Apollo"
+          ],
+          "top_m": 22.0
+        }
+      ]
+    },
+    {
+      "id": "london-kensington-palace",
+      "rank": 394,
+      "group": "london-kensington-palace",
+      "name": "Kensington Palace",
+      "category": "palaces, forts & castles",
+      "anchor": [51.50528, -0.18833],
+      "yaw_deg": 179,
+      "footprint": {
+        "rect": [92, 166]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1704,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-kensington-palace"
+          },
+          "caption": "London, 1704",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kensington_Palace"
+          ],
+          "top_m": 25.0
+        }
+      ]
+    },
+    {
+      "id": "london-kings-cross-station",
+      "rank": 395,
+      "group": "london-kings-cross-station",
+      "name": "King’s Cross station",
+      "category": "stations & transport",
+      "anchor": [51.53105, -0.12291],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [148, 218]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1852,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-kings-cross-station"
+          },
+          "caption": "London, 1852",
+          "sources": [
+            "https://en.wikipedia.org/wiki/London_King's_Cross_railway_station",
+            "https://mapcarta.com/N1270402390"
+          ],
+          "top_m": 37.0
+        }
+      ]
+    },
+    {
+      "id": "london-marble-arch",
+      "rank": 396,
+      "group": "london-marble-arch",
+      "name": "Marble Arch",
+      "category": "monuments & public art",
+      "anchor": [51.51317, -0.15888],
+      "yaw_deg": 103,
+      "footprint": {
+        "rect": [25, 8]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1833,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-marble-arch"
+          },
+          "caption": "London, 1833",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Marble_Arch"
+          ],
+          "top_m": 14.0
+        }
+      ]
+    },
+    {
+      "id": "london-millennium-bridge",
+      "rank": 397,
+      "group": "london-millennium-bridge",
+      "name": "Millennium Bridge",
+      "category": "bridges",
+      "anchor": [51.510173, -0.098438],
+      "yaw_deg": 9,
+      "footprint": {
+        "rect": [326, 11]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-millennium-bridge"
+          },
+          "caption": "London, 2000",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Millennium_Bridge,_London"
+          ],
+          "top_m": 12.0
+        }
+      ]
     }
   ]
 }

@@ -69,9 +69,9 @@ fn digest(f: &Field) -> u64 {
 /// London and New York city pads also reach the London and Newark grids.
 /// The controls below reproduce the earlier fields without those pads.
 const AIRPORTS: [(i32, f64, f64, u64); 6] = [
-    (1929, 51.36, -0.12, 0x1c22e0f43c20bd21),
-    (1991, 51.4775, -0.4614, 0x12f670e177632a22),
-    (2026, 51.4775, -0.4614, 0xc62500bf6ec52788),
+    (1929, 51.36, -0.12, 0x71445b161d547ab1),
+    (1991, 51.4775, -0.4614, 0x47cdfea9cd862bda),
+    (2026, 51.4775, -0.4614, 0x11e250cdc07c8880),
     (1991, 22.31355, 114.2055, 0x19a431d21f8891f0),
     (2026, 22.308, 113.918, 0x2a24cccfe117e1b0),
     (1929, 40.69, -74.17, 0xedd8dffea6a3f0b3),

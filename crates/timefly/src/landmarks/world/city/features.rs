@@ -237,6 +237,25 @@ impl Site<'_> {
     }
 }
 impl Site<'_> {
+    pub(super) fn zebra(&mut self) {
+        for i in -3..=3 {
+            self.block(WHITE, [i as f32 * 2., 0., 1., 5.], 0.7, 0.77);
+        }
+        for t in [-1., 1.] {
+            self.block(TILE, [t * 7., 3., 0.22, 0.22], 0., 3.);
+            self.roundel(GOLD, [t * 7., 3.], &[(0.26, 3.), (0.26, 3.5)]);
+        }
+    }
+    pub(super) fn chimney(&mut self) {
+        for x in [-62., 62.] {
+            for z in [-65., 65.] {
+                self.setback(BRICK, [x, z, 25., 24.], 35., 52.);
+                self.turn(WHITE, [x, z], &[(6., 52.), (4., 103.)]);
+            }
+        }
+    }
+}
+impl Site<'_> {
     pub(super) fn rainbow(&mut self) {
         for (i, c) in [RED, ROSE, GOLD, GRASS, BLUE, TILE].into_iter().enumerate() {
             let y = 6. + i as f32 * 0.27;
