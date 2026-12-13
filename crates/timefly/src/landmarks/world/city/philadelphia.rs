@@ -69,6 +69,19 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.dial(PALE, [0., -46., 25., 24.], 41., 155.);
             s.statue(DARK, [0., -46., 6., 6.], 155., 167.);
         }
+        "philadelphia-museum-of-art" => {
+            s.pitched(SAND, [0., 0., 112., 54.], 29.);
+            s.pitched(SAND, [66., 17., 35., 93.], 27.);
+            s.pitched(SAND, [-66., 17., 35., 93.], 27.);
+            s.portico(PALE, [0., 32., 54., 15.], 0., 29.);
+            s.stairs([0., 59., 74., 41.], 0., 7.);
+        }
+        "xfinity-mobile-arena" => {
+            s.arena(STONE, [0., 0., 149., 189.], 0., 37.);
+            s.masonry(BRICK, [0., 83., 112., 19.], 0., 24.);
+            s.curtain(GLASS, [57., 66., 21., 21.], 0., 30.);
+            s.curtain(GLASS, [-57., 66., 21., 21.], 0., 30.);
+        }
         _ => return None,
     }
     Some(())

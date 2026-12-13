@@ -65103,6 +65103,534 @@
           "top_m": 167.0
         }
       ]
+    },
+    {
+      "id": "philadelphia-philadelphia-museum-of-art",
+      "rank": 478,
+      "group": "philadelphia-philadelphia-museum-of-art",
+      "name": "Philadelphia Museum of Art",
+      "category": "museums & galleries",
+      "anchor": [39.966, -75.181],
+      "yaw_deg": 126,
+      "footprint": {
+        "rect": [169, 160]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1928,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "philadelphia-philadelphia-museum-of-art"
+          },
+          "caption": "Philadelphia, 1928",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Philadelphia_Museum_of_Art"
+          ],
+          "top_m": 29.0
+        }
+      ]
+    },
+    {
+      "id": "philadelphia-xfinity-mobile-arena",
+      "rank": 479,
+      "group": "philadelphia-xfinity-mobile-arena",
+      "name": "Xfinity Mobile Arena",
+      "category": "sports & racing",
+      "anchor": [39.90111, -75.17194],
+      "yaw_deg": 101,
+      "footprint": {
+        "rect": [153, 194]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1996,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "philadelphia-xfinity-mobile-arena"
+          },
+          "caption": "Philadelphia, 1996",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Xfinity_Mobile_Arena"
+          ],
+          "top_m": 37.0
+        }
+      ]
+    },
+    {
+      "id": "montreal-apple-sainte-catherine",
+      "rank": 480,
+      "group": "montreal-apple-sainte-catherine",
+      "name": "Apple Sainte-Catherine",
+      "category": "hotels, dining & retail",
+      "anchor": [45.49763, -73.57573],
+      "yaw_deg": 57,
+      "footprint": {
+        "rect": [27, 40]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2008,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "montreal-apple-sainte-catherine"
+          },
+          "caption": "Montreal, 2008",
+          "sources": [
+            "https://mapcarta.com/W104071953"
+          ],
+          "top_m": 14.0
+        }
+      ]
+    },
+    {
+      "id": "montreal-basilique-notre-dame-de-montreal",
+      "rank": 481,
+      "group": "montreal-basilique-notre-dame-de-montreal",
+      "name": "Basilique Notre-Dame de Montréal",
+      "category": "religious sites",
+      "anchor": [45.50444, -73.55611],
+      "yaw_deg": 42,
+      "footprint": {
+        "rect": [48, 84]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1829,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "montreal-basilique-notre-dame-de-montreal"
+          },
+          "caption": "Montreal, 1829",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Notre-Dame_Basilica_(Montreal)"
+          ],
+          "top_m": 60.0
+        }
+      ]
+    },
+    {
+      "id": "montreal-biodome-de-montreal",
+      "rank": 482,
+      "group": "montreal-biodome-de-montreal",
+      "name": "Biodome de Montreal",
+      "category": "parks & attractions",
+      "anchor": [45.55972, -73.54972],
+      "yaw_deg": 37,
+      "footprint": {
+        "rect": [148, 159]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1976,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "montreal-biodome-de-montreal"
+          },
+          "caption": "Montreal, 1976",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Montreal_Biodome"
+          ],
+          "top_m": 45.0
+        }
+      ]
+    },
+    {
+      "id": "montreal-biosphere",
+      "rank": 483,
+      "group": "montreal-biosphere",
+      "name": "Biosphère",
+      "category": "museums & galleries",
+      "anchor": [45.5140917, -73.5314944],
+      "yaw_deg": 91,
+      "footprint": {
+        "rect": [78, 78]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1967,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "montreal-biosphere"
+          },
+          "caption": "Montreal, 1967",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Montreal_Biosphere"
+          ],
+          "top_m": 62.0
+        }
+      ]
+    },
+    {
+      "id": "montreal-casino-montreal",
+      "rank": 484,
+      "group": "montreal-casino-montreal",
+      "name": "Casino Montreal",
+      "category": "hotels, dining & retail",
+      "anchor": [45.505472, -73.525972],
+      "yaw_deg": 62,
+      "footprint": {
+        "rect": [81, 121]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1993,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "montreal-casino-montreal"
+          },
+          "caption": "Montreal, 1993",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Montreal_Casino"
+          ],
+          "top_m": 52.0
+        }
+      ]
+    },
+    {
+      "id": "montreal-centre-bell",
+      "rank": 485,
+      "group": "montreal-centre-bell",
+      "name": "Centre Bell",
+      "category": "sports & racing",
+      "anchor": [45.49611, -73.56944],
+      "yaw_deg": 56,
+      "footprint": {
+        "rect": [135, 172]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1996,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "montreal-centre-bell"
+          },
+          "caption": "Montreal, 1996",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bell_Centre"
+          ],
+          "top_m": 39.0
+        }
+      ]
+    },
+    {
+      "id": "montreal-cinema-du-musee",
+      "rank": 486,
+      "group": "montreal-cinema-du-musee",
+      "name": "Cinéma du Musée",
+      "category": "performance & entertainment",
+      "anchor": [45.49869, -73.58002],
+      "yaw_deg": 58,
+      "footprint": {
+        "rect": [28, 25]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2018,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "montreal-cinema-du-musee"
+          },
+          "caption": "Montreal, 2018",
+          "sources": [
+            "https://mapcarta.com/fr/N1231386090"
+          ],
+          "top_m": 10.0
+        }
+      ]
+    },
+    {
+      "id": "montreal-congregation-shaar-hashomayim",
+      "rank": 487,
+      "group": "montreal-congregation-shaar-hashomayim",
+      "name": "Congregation Shaar Hashomayim",
+      "category": "religious sites",
+      "anchor": [45.4849, -73.5982],
+      "yaw_deg": 55,
+      "footprint": {
+        "rect": [41, 64]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1922,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "montreal-congregation-shaar-hashomayim"
+          },
+          "caption": "Montreal, 1922",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Congregation_Shaar_Hashomayim"
+          ],
+          "top_m": 29.0
+        }
+      ]
+    },
+    {
+      "id": "montreal-gibeau-orange-julep",
+      "rank": 488,
+      "group": "montreal-gibeau-orange-julep",
+      "name": "Gibeau Orange Julep",
+      "category": "hotels, dining & retail",
+      "anchor": [45.4957, -73.6568],
+      "yaw_deg": 66,
+      "footprint": {
+        "rect": [23, 25]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1966,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "montreal-gibeau-orange-julep"
+          },
+          "caption": "Montreal, 1966",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gibeau_Orange_Julep"
+          ],
+          "top_m": 18.0
+        }
+      ]
+    },
+    {
+      "id": "montreal-grande-roue-de-montreal",
+      "rank": 489,
+      "group": "montreal-grande-roue-de-montreal",
+      "name": "Grande roue de Montréal",
+      "category": "parks & attractions",
+      "anchor": [45.5085, -73.5486],
+      "yaw_deg": 53,
+      "footprint": {
+        "rect": [60, 24]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2017,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "montreal-grande-roue-de-montreal"
+          },
+          "caption": "Montreal, 2017",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Grande_roue_de_Montr%C3%A9al"
+          ],
+          "top_m": 60.91
+        }
+      ]
+    },
+    {
+      "id": "montreal-montreal-clock-tower",
+      "rank": 490,
+      "group": "montreal-montreal-clock-tower",
+      "name": "Montreal Clock Tower",
+      "category": "towers & skyscrapers",
+      "anchor": [45.5123444, -73.5457889],
+      "yaw_deg": 44,
+      "footprint": {
+        "rect": [37, 9]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1922,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "montreal-montreal-clock-tower"
+          },
+          "caption": "Montreal, 1922",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Montreal_Clock_Tower"
+          ],
+          "top_m": 45.0
+        }
+      ]
+    },
+    {
+      "id": "montreal-montreal-museum-of-fine-arts",
+      "rank": 491,
+      "group": "montreal-montreal-museum-of-fine-arts",
+      "name": "Montreal Museum of Fine Arts",
+      "category": "museums & galleries",
+      "anchor": [45.49842, -73.5797],
+      "yaw_deg": 56,
+      "footprint": {
+        "rect": [64, 42]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1912,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "montreal-montreal-museum-of-fine-arts"
+          },
+          "caption": "Montreal, 1912",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Montreal_Museum_of_Fine_Arts"
+          ],
+          "top_m": 21.0
+        }
+      ]
+    },
+    {
+      "id": "montreal-mount-royal-chalet",
+      "rank": 492,
+      "group": "montreal-mount-royal-chalet",
+      "name": "Mount Royal Chalet",
+      "category": "parks & attractions",
+      "anchor": [45.5039, -73.5876],
+      "yaw_deg": 47,
+      "footprint": {
+        "rect": [66, 33]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1932,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "montreal-mount-royal-chalet"
+          },
+          "caption": "Montreal, 1932",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mount_Royal_Chalet"
+          ],
+          "top_m": 22.0
+        }
+      ]
+    },
+    {
+      "id": "montreal-percival-molson-memorial-stadium",
+      "rank": 493,
+      "group": "montreal-percival-molson-memorial-stadium",
+      "name": "Percival Molson Memorial Stadium",
+      "category": "sports & racing",
+      "anchor": [45.51, -73.58056],
+      "yaw_deg": 79,
+      "footprint": {
+        "rect": [135, 186]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1915,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "montreal-percival-molson-memorial-stadium"
+          },
+          "caption": "Montreal, 1915",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Percival_Molson_Memorial_Stadium"
+          ],
+          "top_m": 23.0
+        }
+      ]
     }
   ]
 }
