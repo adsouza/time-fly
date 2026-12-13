@@ -18,6 +18,7 @@ use crate::railways::Clearance;
 pub(super) mod columns;
 pub(super) mod concrete;
 mod grades;
+pub(super) mod historical;
 pub(super) use grades::Network;
 pub(super) mod freeway;
 

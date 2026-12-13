@@ -425,6 +425,7 @@ impl SurveyPacks<'_, '_> {
             return None;
         }
         inputs.roads.collect_landings(source, key);
+        inputs.approaches = super::roads::historical::routes(source, key, year);
         Some(inputs)
     }
 }
@@ -432,6 +433,7 @@ impl SurveyPacks<'_, '_> {
 #[derive(Clone, Default)]
 pub(super) struct Inputs {
     roads: super::roads::Network,
+    approaches: Vec<&'static super::roads::Road>,
     frames: Vec<(Layer, Arc<Frame>)>,
     // Project only after OHM, streets and existing skyline roofs are indexed.
     modern: Vec<Arc<Frame>>,
@@ -538,7 +540,7 @@ pub(super) struct Solid {
 
 impl Inputs {
     pub fn pending(&self) -> bool {
-        !self.frames.is_empty() || self.roads.pending()
+        !self.frames.is_empty() || !self.approaches.is_empty() || self.roads.pending()
     }
     /// Project at most one batch per placement step, also on the browser main thread.
     pub fn step(
@@ -549,6 +551,14 @@ impl Inputs {
         placed: &mut Vec<super::tiles::PlacedBuilding>,
     ) {
         let Some((layer, frame)) = self.frames.last() else {
+            // Resolve the sparse reconstructions last. Both OHM and dated
+            // OSM take priority, including when no other road frame loaded.
+            if !self.approaches.is_empty() {
+                let prior = survey.ground.clone();
+                for road in self.approaches.drain(..) {
+                    road.project(source, key, survey, &mut self.roads, false, Some(&prior));
+                }
+            }
             self.roads.step(source, key, survey);
             return;
         };

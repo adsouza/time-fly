@@ -5,6 +5,7 @@ mod approaches;
 mod bridge;
 mod cable;
 mod clearance;
+mod historical;
 pub(crate) use clearance::Clearance;
 mod mountain;
 mod piers;
@@ -890,6 +891,7 @@ fn sync(
         st.trams.retain(&cells);
         cable::collect(&mut build, scene, eye, year);
         for cell in cells {
+            historical::collect(&mut build, scene, eye, year, cell);
             if year >= 1885
                 && let Some((data, classes)) = st.trams.get(&cell)
             {
