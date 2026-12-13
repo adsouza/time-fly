@@ -7,7 +7,9 @@ use bevy::prelude::*;
 use std::f32::consts::{PI, TAU};
 mod angkor;
 mod architecture;
+mod campuses;
 mod churches;
+mod colleges;
 mod forts;
 mod konark;
 mod mosques;
@@ -17,6 +19,7 @@ mod stations;
 mod temples;
 #[cfg(test)]
 mod tests;
+mod theme_parks;
 mod towers;
 
 const GLASS: Colour = [61, 109, 129];
@@ -170,6 +173,30 @@ pub(super) fn build(id: &str, phase: Option<&str>, lod: Lod) -> Option<Model> {
         "ta-prohm" => angkor::ta_prohm(&mut s),
         "bayon" => angkor::bayon(&mut s),
         "konark" => konark::konark(&mut s),
+        "oxford-radcliffe" => campuses::oxford_radcliffe(&mut s),
+        "virginia-lawn" => campuses::virginia_lawn(&mut s),
+        "unam-library" => campuses::unam_library(&mut s),
+        "boya-pagoda" => campuses::boya_pagoda(&mut s),
+        "cape-town-hall" => campuses::cape_town_hall(&mut s),
+        "coimbra-palace" => campuses::coimbra_palace(&mut s),
+        "sydney-quad" => campuses::sydney_quad(&mut s),
+        "stanford-quad" => campuses::stanford_quad(&mut s),
+        "kings-cambridge" => colleges::kings_cambridge(&mut s),
+        "princeton-college" => colleges::princeton_college(&mut s),
+        "moscow-university" => colleges::moscow_university(&mut s),
+        "caracas-aula" => colleges::caracas_aula(&mut s),
+        "mumbai-fort" => colleges::mumbai_fort(&mut s),
+        "otago-clocktower" => colleges::otago_clocktower(&mut s),
+        "curzon-hall" => colleges::curzon_hall(&mut s),
+        "glasgow-gilmorehill" => colleges::glasgow_gilmorehill(&mut s),
+        "disneyland-matterhorn" => theme_parks::disneyland_matterhorn(&mut s),
+        "epcot-sphere" => theme_parks::epcot_sphere(&mut s),
+        "islands-coaster" => theme_parks::islands_coaster(&mut s),
+        "disneysea-volcano" => theme_parks::disneysea_volcano(&mut s),
+        "efteling-entrance" => theme_parks::efteling_entrance(&mut s),
+        "tivoli-flyer" => theme_parks::tivoli_flyer(&mut s),
+        "ferrari-world" => theme_parks::ferrari_world(&mut s),
+        "lotte-adventure" => theme_parks::lotte_adventure(&mut s),
         _ => return None,
     }
     Some(s.m)

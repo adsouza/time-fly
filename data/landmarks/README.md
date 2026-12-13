@@ -10,7 +10,7 @@ pyramids) has one entry per structure, all with that rank.
 | Field | Meaning |
 |---|---|
 | `id` | Stable ID: lowercase letters, digits and hyphens |
-| `rank`, `group` | Catalog rank (1–277) and the scene group it is built with |
+| `rank`, `group` | Catalog rank (1–301) and the scene group it is built with |
 | `anchor` | `[lat, lon]` of the model origin and footprint centre, WGS84 degrees |
 | `yaw_deg` | Bearing of the model’s local +X axis, clockwise from geographic north |
 | `footprint.rect` | `[length, width]` in metres, centred on the anchor |
@@ -203,3 +203,22 @@ stage represents gradual forest growth, and the 2022 stage restores the Hall
 of Dancers. Bayon uses a single representative plan around 1200. Konark’s
 lost tower is conjectural. The fragment reflects an 1837 view, and 1900
 represents the subsequent ruin without assigning a precise collapse date.
+
+Ranks 278–285 model selected university precincts from Oxford to Stanford.
+Each date marks the appearance of the featured architecture, independent of
+the university's founding. The plans, heights and intermediate phases are
+schematic. A tower or hall used to locate the site can be off-centre within
+the modeled footprint. UNAM uses an original pattern to suggest the palette
+and scale of the library's stone mosaics. The Virginia and Stanford stages
+distinguish the original roofs, damaged shells and rebuilt silhouettes.
+
+Ranks 286–293 add a second set of university buildings. King’s College
+gains the Gibbs Building and the later Front Court screen. At Otago the
+tower precedes its clock. The Aula Magna model shows the roof and adjoining
+plaza from outside. The interiors of these buildings are omitted.
+
+Ranks 294–301 represent eight theme parks through individual attractions,
+entrances or building shells. Dates refer to the featured structure. These
+are static, schematic exteriors. The tracks suggest the characteristic
+inversions and runouts, and the Star Flyer chairs are shown in motion at a
+fixed height. The models omit branding, interiors and most park grounds.
