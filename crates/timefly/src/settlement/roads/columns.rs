@@ -120,7 +120,7 @@ pub(in crate::settlement) fn refresh(
         columns.child = Some(
             commands
                 .spawn((
-                    Mesh3d(meshes.add(mesh.mesh())),
+                    Mesh3d(meshes.add(concrete::mesh(&mesh))),
                     MeshMaterial3d(columns.concrete.clone()),
                     bevy::camera::visibility::RenderLayers::layer(crate::terrain::TERRAIN_LAYER),
                     crate::plants::obstacles::SurveyObstacles::new(obstacles),

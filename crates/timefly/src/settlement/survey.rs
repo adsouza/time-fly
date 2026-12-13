@@ -1256,6 +1256,7 @@ impl Solid {
 pub(super) struct Drawn {
     chunks: HashMap<(Entity, i32, i32), Entity>,
     materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
+    concrete: Option<Handle<StandardMaterial>>,
 }
 
 #[derive(Component)]
@@ -1291,6 +1292,7 @@ pub(super) fn draw(
     view: Option<Res<crate::plants::PlantView>>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    mut images: ResMut<Assets<Image>>,
     assets: Res<super::SettlementAssets>,
     mut drawn: Local<Drawn>,
 ) {
@@ -1342,10 +1344,11 @@ pub(super) fn draw(
             road.draw(origin, &mut colours);
         }
         let mut obstacles = Vec::new();
+        let mut concrete = Builder::default();
         let supports: Vec<_> = solids
             .freeways
             .iter()
-            .filter_map(|span| span.draw(origin, &mut colours, &mut obstacles))
+            .filter_map(|span| span.draw(origin, &mut colours, &mut concrete, &mut obstacles))
             .collect();
         let mut shore = Builder::default();
         for face in &solids.surfaces {
@@ -1415,13 +1418,25 @@ pub(super) fn draw(
                 ChildOf(chunk),
             ));
         }
-        if !supports.is_empty() {
-            let concrete = drawn.materials[&super::roads::freeway::CONCRETE].clone();
-            commands
-                .entity(chunk)
-                .insert(super::roads::columns::Columns::new(
-                    origin, supports, concrete,
-                ));
+        if !concrete.is_empty() {
+            let material = drawn.concrete.get_or_insert_with(|| {
+                materials.add(super::roads::concrete::material(&mut images))
+            });
+            commands.spawn((
+                Mesh3d(meshes.add(super::roads::concrete::mesh(&concrete))),
+                MeshMaterial3d(material.clone()),
+                bevy::camera::visibility::RenderLayers::layer(crate::terrain::TERRAIN_LAYER),
+                ChildOf(chunk),
+            ));
+            if !supports.is_empty() {
+                commands
+                    .entity(chunk)
+                    .insert(super::roads::columns::Columns::new(
+                        origin,
+                        supports,
+                        material.clone(),
+                    ));
+            }
         }
         drawn.chunks.insert(id, chunk);
     }
@@ -1878,7 +1893,12 @@ mod tests {
                     let mut meshes = HashMap::new();
                     for chunk in survey.chunks.values() {
                         for span in &chunk.freeways {
-                            span.draw(DVec2::ZERO, &mut meshes, &mut obstacles);
+                            span.draw(
+                                DVec2::ZERO,
+                                &mut meshes,
+                                &mut Builder::default(),
+                                &mut obstacles,
+                            );
                         }
                     }
                     // Pick a full-height panel between columns and fly across
