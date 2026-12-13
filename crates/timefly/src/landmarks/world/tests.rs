@@ -68,7 +68,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 132);
+    assert_eq!(tested.len(), 140);
 }
 #[test]
 fn goryokaku_office_leaves_and_returns() {
@@ -255,5 +255,34 @@ fn bayon_terraces_and_konark_tower_have_distinct_profiles() {
         assert_eq!(occupied(&m, -34., 54., 0.), year == 1526);
         assert_eq!(occupied(&m, -45., 23., 0.), year != 1929);
         assert!(occupied(&m, 0., 30., 0.));
+    }
+}
+
+#[test]
+fn campus_roofs_change_after_fire_and_earthquake() {
+    for (year, dome) in [(1866, true), (1895, false), (1898, true)] {
+        let m = at("virginia-lawn", year);
+        assert_eq!(occupied(&m, 0., 21., -110.), dome);
+        assert!(!occupied(&m, 0., 5., 0.));
+    }
+    for (year, roof, tower) in [
+        (1891, false, false),
+        (1903, true, true),
+        (1906, false, false),
+        (1913, true, false),
+    ] {
+        let m = at("stanford-quad", year);
+        assert_eq!(occupied(&m, 0., 23., -62.), roof);
+        assert_eq!(occupied(&m, 0., 38., -62.), tower);
+        assert!(!occupied(&m, 0., 3., 72.));
+    }
+}
+#[test]
+fn sydney_completes_the_quad_without_sealing_the_gate() {
+    for year in [1862, 1966] {
+        let m = at("sydney-quad", year);
+        assert!(!occupied(&m, 0., 5., 41.));
+        assert!(occupied(&m, 0., 20., 41.));
+        assert_eq!(occupied(&m, 0., 9., -43.), year == 1966);
     }
 }

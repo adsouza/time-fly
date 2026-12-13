@@ -12,7 +12,7 @@ fn lawn(s: &mut Site, x: f32, z: f32, a: f32, b: f32) {
         .collect();
     s.polygon(GRASS, &outline, 0., 0.72);
 }
-fn grove(s: &mut Site, n: usize, at: impl Fn(f32) -> [f32; 2], y: f32, h: f32) {
+pub(super) fn grove(s: &mut Site, n: usize, at: impl Fn(f32) -> [f32; 2], y: f32, h: f32) {
     for i in 0..n {
         let [x, z] = at(i as f32 / n as f32);
         let a = h * (0.8 + 0.1 * (i * 7 % 5) as f32);

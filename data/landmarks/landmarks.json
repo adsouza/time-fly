@@ -58271,6 +58271,390 @@
           ]
         }
       ]
+    },
+    {
+      "id": "oxford-radcliffe",
+      "rank": 278,
+      "group": "oxford-radcliffe",
+      "name": "Oxford · Radcliffe Square",
+      "category": "university",
+      "anchor": [51.7534, -1.2539],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [100, 130]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1749,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "oxford-radcliffe"
+          },
+          "caption": "The Radcliffe Camera stands between the Schools Quadrangle and the university church",
+          "sources": [
+            "https://visit.bodleian.ox.ac.uk/plan-your-visit/history-bodleian",
+            "https://en.wikipedia.org/wiki/Radcliffe_Camera"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "virginia-lawn",
+      "rank": 279,
+      "group": "virginia-lawn",
+      "name": "University of Virginia · The Lawn",
+      "category": "university",
+      "anchor": [38.034793, -78.504151],
+      "yaw_deg": 115,
+      "footprint": {
+        "rect": [112, 280]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1826,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "virginia-lawn",
+            "phase": "jefferson"
+          },
+          "caption": "Ten pavilions flank the Lawn below the Rotunda",
+          "sources": [
+            "https://rotunda.virginia.edu/history",
+            "https://en.wikipedia.org/wiki/The_Rotunda_(University_of_Virginia)",
+            "https://mapcarta.com/25038394"
+          ]
+        },
+        {
+          "from": 1895,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "virginia-lawn",
+            "phase": "fire"
+          },
+          "caption": "Fire leaves the Rotunda open to the sky",
+          "sources": [
+            "https://rotunda.virginia.edu/history",
+            "https://en.wikipedia.org/wiki/The_Rotunda_(University_of_Virginia)",
+            "https://mapcarta.com/25038394"
+          ]
+        },
+        {
+          "from": 1898,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "virginia-lawn"
+          },
+          "caption": "A new dome and north portico complete the rebuilt Rotunda",
+          "sources": [
+            "https://rotunda.virginia.edu/history",
+            "https://en.wikipedia.org/wiki/The_Rotunda_(University_of_Virginia)",
+            "https://mapcarta.com/25038394"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unam-library",
+      "rank": 280,
+      "group": "unam-library",
+      "name": "UNAM · Central Library",
+      "category": "university",
+      "anchor": [19.3334, -99.18733],
+      "yaw_deg": 97,
+      "footprint": {
+        "rect": [106, 84]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1956,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "unam-library"
+          },
+          "caption": "A slab of polychrome stone mosaics rises from the low reading rooms",
+          "sources": [
+            "https://www.gaceta.unam.mx/wp-content/uploads/2026/06/Biblioteca-Central-UNAM-Lo-que-narran-los-muros.pdf#page=1",
+            "https://en.wikipedia.org/wiki/Central_Library_(UNAM)",
+            "https://mapcarta.com/es/W437171951"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "boya-pagoda",
+      "rank": 281,
+      "group": "boya-pagoda",
+      "name": "Peking University · Boya Pagoda",
+      "category": "university",
+      "anchor": [39.99264, 116.30579],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [44, 44]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1924,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "boya-pagoda"
+          },
+          "caption": "Thirteen tiers of eaves conceal a water tower beside Weiming Lake",
+          "sources": [
+            "https://newsen.pku.edu.cn/news_events/news/campus/8349.html",
+            "https://mapcarta.com/W240825562"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cape-town-hall",
+      "rank": 282,
+      "group": "cape-town-hall",
+      "name": "University of Cape Town · Upper Campus",
+      "category": "university",
+      "anchor": [-33.95757, 18.460955],
+      "yaw_deg": 340,
+      "footprint": {
+        "rect": [156, 138]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1932,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cape-town-hall"
+          },
+          "caption": "The broad staircase climbs to the columned hall above the plaza",
+          "sources": [
+            "https://lecture.uct.ac.za/sites/default/files/media/documents/uct_ac_za/39/idf-uct-conservation-framework-inventory-april-2023-edits-feb-2024.pdf#page=7",
+            "https://en.wikipedia.org/wiki/University_of_Cape_Town",
+            "https://mapcarta.com/W6013785"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coimbra-palace",
+      "rank": 283,
+      "group": "coimbra-palace",
+      "name": "University of Coimbra · University Palace",
+      "category": "university",
+      "anchor": [40.207408, -8.426221],
+      "yaw_deg": 94,
+      "footprint": {
+        "rect": [128, 114]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1724,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "coimbra-palace",
+            "phase": "library"
+          },
+          "caption": "The Joanina Library anchors the palace courtyard",
+          "sources": [
+            "https://worldheritage.uc.pt/universitypalace/",
+            "https://en.wikipedia.org/wiki/University_of_Coimbra",
+            "https://mapcarta.com/pt/W115574903"
+          ]
+        },
+        {
+          "from": 1733,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "coimbra-palace",
+            "phase": "tower"
+          },
+          "caption": "The clock tower rises beside the chapel",
+          "sources": [
+            "https://worldheritage.uc.pt/universitypalace/",
+            "https://en.wikipedia.org/wiki/University_of_Coimbra",
+            "https://mapcarta.com/pt/W115574903"
+          ]
+        },
+        {
+          "from": 1777,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "coimbra-palace"
+          },
+          "caption": "The Via Latina arcade overlooks the courtyard",
+          "sources": [
+            "https://worldheritage.uc.pt/universitypalace/",
+            "https://en.wikipedia.org/wiki/University_of_Coimbra",
+            "https://mapcarta.com/pt/W115574903"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sydney-quad",
+      "rank": 284,
+      "group": "sydney-quad",
+      "name": "University of Sydney · Quadrangle",
+      "category": "university",
+      "anchor": [-33.8859, 151.1888],
+      "yaw_deg": 350,
+      "footprint": {
+        "rect": [152, 122]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1862,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sydney-quad",
+            "phase": "east"
+          },
+          "caption": "The Great Hall and clock tower define the east range",
+          "sources": [
+            "https://archives-search.sydney.edu.au/nodes/view/22337",
+            "https://en.wikipedia.org/wiki/University_of_Sydney_Quadrangle"
+          ]
+        },
+        {
+          "from": 1966,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sydney-quad"
+          },
+          "caption": "The completed ranges surround the central lawn",
+          "sources": [
+            "https://archives-search.sydney.edu.au/nodes/view/22337",
+            "https://en.wikipedia.org/wiki/University_of_Sydney_Quadrangle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stanford-quad",
+      "rank": 285,
+      "group": "stanford-quad",
+      "name": "Stanford · Main Quad",
+      "category": "university",
+      "anchor": [37.4275, -122.17028],
+      "yaw_deg": 158,
+      "footprint": {
+        "rect": [200, 180]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1891,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "stanford-quad",
+            "phase": "quad"
+          },
+          "caption": "Sandstone arcades and red roofs frame the inner court",
+          "sources": [
+            "https://orsl.stanford.edu/memorial-church",
+            "https://en.wikipedia.org/wiki/Main_Quad_(Stanford_University)"
+          ]
+        },
+        {
+          "from": 1903,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "stanford-quad",
+            "phase": "steeple"
+          },
+          "caption": "Memorial Church and its high crossing tower face the quad",
+          "sources": [
+            "https://orsl.stanford.edu/memorial-church",
+            "https://en.wikipedia.org/wiki/Main_Quad_(Stanford_University)"
+          ]
+        },
+        {
+          "from": 1906,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "stanford-quad",
+            "phase": "quake"
+          },
+          "caption": "The earthquake brings down the steeple and roof",
+          "sources": [
+            "https://orsl.stanford.edu/memorial-church",
+            "https://en.wikipedia.org/wiki/Main_Quad_(Stanford_University)"
+          ]
+        },
+        {
+          "from": 1913,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "stanford-quad"
+          },
+          "caption": "The rebuilt church has a low dome in place of its steeple",
+          "sources": [
+            "https://orsl.stanford.edu/memorial-church",
+            "https://en.wikipedia.org/wiki/Main_Quad_(Stanford_University)"
+          ]
+        }
+      ]
     }
   ]
 }

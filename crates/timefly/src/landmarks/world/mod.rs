@@ -7,6 +7,7 @@ use bevy::prelude::*;
 use std::f32::consts::{PI, TAU};
 mod angkor;
 mod architecture;
+mod campuses;
 mod churches;
 mod forts;
 mod konark;
@@ -170,6 +171,14 @@ pub(super) fn build(id: &str, phase: Option<&str>, lod: Lod) -> Option<Model> {
         "ta-prohm" => angkor::ta_prohm(&mut s),
         "bayon" => angkor::bayon(&mut s),
         "konark" => konark::konark(&mut s),
+        "oxford-radcliffe" => campuses::oxford_radcliffe(&mut s),
+        "virginia-lawn" => campuses::virginia_lawn(&mut s),
+        "unam-library" => campuses::unam_library(&mut s),
+        "boya-pagoda" => campuses::boya_pagoda(&mut s),
+        "cape-town-hall" => campuses::cape_town_hall(&mut s),
+        "coimbra-palace" => campuses::coimbra_palace(&mut s),
+        "sydney-quad" => campuses::sydney_quad(&mut s),
+        "stanford-quad" => campuses::stanford_quad(&mut s),
         _ => return None,
     }
     Some(s.m)
