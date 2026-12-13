@@ -471,3 +471,86 @@ pub(super) fn jama_masjid(s: &mut Site) {
     }
     s.stairs([0., 83., 25., 23.], 0., 6.);
 }
+pub(super) fn west_sumatra(s: &mut Site) {
+    s.block(PALE, [0., 0., 108., 108.], 0., 4.);
+    s.block([116, 73, 53], [0., 0., 84., 84.], 4., 16.);
+    let roof = |u: f32, v: f32| {
+        let x = u * 2. - 1.;
+        let z = v * 2. - 1.;
+        let corner = (x * z).abs();
+        Vec3::new(
+            x * (52. + 4. * corner),
+            26. - 7. * (x * x + z * z) + 34. * corner.powi(3),
+            z * (52. + 4. * corner),
+        )
+    };
+    let n = s.steps(24, 14, 8);
+    s.shell(RED, n, n, roof);
+    for i in 0..4 {
+        let a = radial(i, 4);
+        let edge = |u: f32| {
+            let q = roof(u, 1.);
+            point(a.rotate(q.xz()), q.y)
+        };
+        s.shell([112, 73, 42], n, 3, |u, v| {
+            let p = edge(u);
+            let d = a.rotate(Vec2::new(84. * u - 42., 42.));
+            point(d, 12.).lerp(p, v)
+        });
+        for j in 0..n {
+            let u = j as f32 / n as f32;
+            s.rod(GOLD, edge(u), edge((j + 1) as f32 / n as f32), 0.62);
+            if s.near() {
+                let foot = point(a.rotate(Vec2::new(84. * u - 42., 42.)), 11.);
+                s.rod(GOLD, foot, edge(u), 0.29);
+            }
+        }
+    }
+    s.stairs([0., 64., 46., 21.], 0., 4.);
+    if s.phase.is_none() {
+        s.taper(BRICK, [70., -42., 12., 12.], 0., 70., [7., 7.]);
+        s.block(GOLD, [70., -42., 11., 11.], 70., 73.);
+        s.taper(RED, [70., -42., 7., 7.], 73., 85., [0.6, 0.6]);
+    }
+}
+pub(super) fn bobo_dioulasso(s: &mut Site) {
+    let clay = [194, 155, 107];
+    s.block(clay, [0., 0., 38., 31.], 0., 5.);
+    for side in [-1., 1.] {
+        for i in -5..=5 {
+            s.taper(
+                SAND,
+                [i as f32 * 3.5, side * 15.5, 1.8, 2.],
+                0.,
+                6.6,
+                [0.46, 0.6],
+            );
+        }
+    }
+    for (x, z, h) in [(-13., -9., 16.), (10., 11., 20.)] {
+        s.taper(clay, [x, z, 10., 10.], 2., h, [3., 3.]);
+        s.taper(PALE, [x, z, 3., 3.], h, h + 2., [0.3, 0.3]);
+        for i in 0..7 {
+            let t = i as f32 / 7.;
+            let y = 6. + t * (h - 6.);
+            let r = 5.5 - t * 3.;
+            for d in [-0.52, 0., 0.52] {
+                s.rod(
+                    DARK,
+                    Vec3::new(x - r, y, z + r * d),
+                    Vec3::new(x + r, y, z + r * d),
+                    0.18,
+                );
+                s.rod(
+                    DARK,
+                    Vec3::new(x + r * d, y, z - r),
+                    Vec3::new(x + r * d, y, z + r),
+                    0.18,
+                );
+            }
+        }
+    }
+    for x in [-13., -5., 4.] {
+        s.block(DARK, [x, 15.5, 1.7, 0.4], 0., 3.6);
+    }
+}

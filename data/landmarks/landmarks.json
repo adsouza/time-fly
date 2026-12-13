@@ -57651,6 +57651,371 @@
           ]
         }
       ]
+    },
+    {
+      "id": "cosmic-speculation",
+      "rank": 266,
+      "group": "cosmic-speculation",
+      "name": "Garden of Cosmic Speculation",
+      "category": "park",
+      "anchor": [55.12978, -3.66583],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [234, 182]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 21
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1988,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cosmic-speculation"
+          },
+          "caption": "Spiral paths wind around the sculpted earthworks",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Garden_of_Cosmic_Speculation",
+            "https://portal.historicenvironment.scot/apex/f?p=1505%3A300%3A%3A%3A%3A%3AVIEWTYPE%2CVIEWREF%3Adesignation%2CGDL00417"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "parque-amor",
+      "rank": 267,
+      "group": "parque-amor",
+      "name": "Parque del Amor",
+      "category": "park",
+      "anchor": [-12.1268, -77.0365],
+      "yaw_deg": 110,
+      "footprint": {
+        "rect": [116, 76]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 9
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1993,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "parque-amor"
+          },
+          "caption": "El Beso lies between the curling mosaic benches",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Parque_del_Amor"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tokyo-station",
+      "rank": 268,
+      "group": "tokyo-station",
+      "name": "Tokyo Station",
+      "category": "train station",
+      "anchor": [35.68083, 139.76694],
+      "yaw_deg": 23,
+      "footprint": {
+        "rect": [342, 56]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1914,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tokyo-station",
+            "phase": "original"
+          },
+          "caption": "Twin domes frame the red-brick station",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tokyo_Station",
+            "https://www.ejrcf.or.jp/gallery/english/institution.html"
+          ]
+        },
+        {
+          "from": 1947,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tokyo-station",
+            "phase": "postwar"
+          },
+          "caption": "The postwar station has two storeys and hipped roofs",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tokyo_Station",
+            "https://www.ejrcf.or.jp/gallery/english/institution.html"
+          ]
+        },
+        {
+          "from": 2012,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tokyo-station"
+          },
+          "caption": "The Marunouchi station building regains its domes",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tokyo_Station",
+            "https://www.ejrcf.or.jp/gallery/english/institution.html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kuala-lumpur",
+      "rank": 269,
+      "group": "kuala-lumpur",
+      "name": "Kuala Lumpur Railway Station",
+      "category": "train station",
+      "anchor": [3.13944, 101.69333],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [98, 205]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 11
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1917,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kuala-lumpur"
+          },
+          "caption": "White domed pavilions line the station façade",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kuala_Lumpur_railway_station"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "west-sumatra",
+      "rank": 270,
+      "group": "west-sumatra",
+      "name": "Grand Mosque of West Sumatra",
+      "category": "mosque",
+      "anchor": [-0.924234, 100.362492],
+      "yaw_deg": 14,
+      "footprint": {
+        "rect": [158, 156]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 18
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2014,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "west-sumatra",
+            "phase": "hall"
+          },
+          "caption": "The first prayers are held beneath a saddle-shaped roof",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Grand_Mosque_of_West_Sumatra",
+            "https://masjidraya.sumbarprov.go.id/home/profile/3"
+          ]
+        },
+        {
+          "from": 2019,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "west-sumatra"
+          },
+          "caption": "A new minaret rises beside the four sweeping roof corners",
+          "top_m": 85,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Grand_Mosque_of_West_Sumatra",
+            "https://masjidraya.sumbarprov.go.id/home/profile/3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bobo-dioulasso",
+      "rank": 271,
+      "group": "bobo-dioulasso",
+      "name": "Grand Mosque of Bobo-Dioulasso",
+      "category": "mosque",
+      "anchor": [11.1778, -4.2959],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [44, 40]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1890,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bobo-dioulasso"
+          },
+          "caption": "Timber beams project from two tapering earthen towers",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Grand_Mosque_of_Bobo-Dioulasso",
+            "https://www.archnet.org/sites/18886",
+            "https://www.mediateurfaso.gov.bf/fileadmin/user_upload/storage/fichiers/Rapport_2022_Final_Web.pdf#page=78"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paro-taktsang",
+      "rank": 272,
+      "group": "paro-taktsang",
+      "name": "Paro Taktsang",
+      "category": "temple",
+      "anchor": [27.4919111, 89.3634889],
+      "yaw_deg": 130,
+      "footprint": {
+        "rect": [124, 84]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1692,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paro-taktsang",
+            "phase": "original"
+          },
+          "caption": "The monastery occupies a series of cliff ledges",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Paro_Taktsang",
+            "https://tigersnestbhutan.com/history-and-legend/"
+          ]
+        },
+        {
+          "from": 1998,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "paro-taktsang",
+            "phase": "fire"
+          },
+          "caption": "Fire has taken the central halls",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Paro_Taktsang",
+            "https://tigersnestbhutan.com/history-and-legend/"
+          ]
+        },
+        {
+          "from": 2005,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "paro-taktsang"
+          },
+          "caption": "Rebuilt halls cling to the cliffs above Paro",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Paro_Taktsang",
+            "https://tigersnestbhutan.com/history-and-legend/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "concordia",
+      "rank": 273,
+      "group": "concordia",
+      "name": "Temple of Concordia",
+      "category": "temple",
+      "anchor": [37.28968, 13.59206],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [26, 48]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -430,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "concordia",
+            "phase": "greek"
+          },
+          "caption": "A Doric temple stands on the ridge",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Concordia,_Agrigento",
+            "https://whc.unesco.org/en/list/831/",
+            "https://www.valledeitempli.agrigento.it/en/history"
+          ]
+        },
+        {
+          "from": 600,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "concordia",
+            "phase": "church"
+          },
+          "caption": "The colonnade is enclosed for Christian worship",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Concordia,_Agrigento",
+            "https://whc.unesco.org/en/list/831/",
+            "https://www.valledeitempli.agrigento.it/en/history"
+          ]
+        },
+        {
+          "from": 1785,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "concordia"
+          },
+          "caption": "The ancient colonnade is exposed again",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Concordia,_Agrigento",
+            "https://whc.unesco.org/en/list/831/",
+            "https://www.valledeitempli.agrigento.it/en/history"
+          ]
+        }
+      ]
     }
   ]
 }

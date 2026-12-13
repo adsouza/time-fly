@@ -597,3 +597,87 @@ pub(super) fn majorelle(s: &mut Site) {
     }
     s.ring(blue, Vec2::new(0., 29.), [3., 4.], 1., 2.);
 }
+pub(super) fn cosmic_speculation(s: &mut Site) {
+    lawn(s, 0., 0., 113., 86.);
+    pool(s, [-32., -7., 65., 52.], 0.72);
+    pool(s, [49., 19., 44., 35.], 0.72);
+    for (x, z, r, h) in [
+        (-47., -6., 36., 21.),
+        (47., 18., 29., 14.),
+        (4., -46., 19., 9.),
+    ] {
+        let c = Vec2::new(x, z);
+        s.turn(LIME, [x, z], &[(r, 0.8), (r * 0.16, h), (0., h)]);
+        // Each winding follows the cone, with a narrow verge between turns.
+        let n = s.steps(168, 96, 48);
+        s.shell(PALE, n, 1, |u, v| {
+            let d = Vec2::from_angle(5. * TAU * u);
+            point(c + d * (r * (1. - 0.84 * u) + 2. * v), 1.18 + (h - 0.8) * u)
+        });
+    }
+    s.block(BARK, [3., -4., 48., 4.], 1.25, 1.9);
+    grove(
+        s,
+        30,
+        |u| (Vec2::from_angle(TAU * u) * Vec2::new(105., 78.)).into(),
+        0.6,
+        13.,
+    );
+}
+pub(super) fn parque_amor(s: &mut Site) {
+    lawn(s, 0., 0., 55., 35.);
+    let c = Vec2::new(0., 6.);
+    s.turn(PALE, c.into(), &[(14., 0.7), (14., 1.)]);
+    // El Beso, two reclining figures on a round plinth.
+    for side in [-1., 1.] {
+        let shoulder = Vec3::new(side * 1.6, 3.9, 6.);
+        let hip = Vec3::new(side * 4., 2., 6. + side * 0.8);
+        s.beam(BRICK, hip, shoulder, 1.45);
+        s.roundel(
+            BRICK,
+            [side * 0.82, 6.],
+            &[(0.48, 4.), (1., 4.85), (0.78, 5.72), (0., 5.94)],
+        );
+        for z in [-0.62, 0.62] {
+            s.beam(
+                BRICK,
+                hip + Vec3::Z * z,
+                Vec3::new(7. * side, 1.6, 6. + z),
+                0.62,
+            );
+            s.rod(
+                BRICK,
+                shoulder + Vec3::Z * z,
+                Vec3::new(-side, 3.5, 6. + z * 1.8),
+                0.48,
+            );
+        }
+    }
+    for side in [-1., 1.] {
+        let path = |u: f32| {
+            Vec3::new(
+                side * (11. + 32. * u),
+                1.,
+                -12. + 5. * (TAU * u * 1.5).sin(),
+            )
+        };
+        for i in 0..36 {
+            let a = path(i as f32 / 36.);
+            let b = path((i + 1) as f32 / 36.);
+            s.beam(WHITE, a, b, 1.);
+            s.rod(
+                [BLOOM, GLASS, RED, castles::GOLD][i % 4],
+                a + Vec3::Y,
+                b + Vec3::Y,
+                0.65,
+            );
+        }
+        grove(
+            s,
+            6,
+            |t| [side * (24. + 18. * t), 10. + 6. * (TAU * t).sin()],
+            0.7,
+            8.,
+        );
+    }
+}

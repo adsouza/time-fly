@@ -155,6 +155,14 @@ pub(super) fn build(id: &str, phase: Option<&str>, lod: Lod) -> Option<Model> {
         "jama-masjid" => mosques::jama_masjid(&mut s),
         "bacchus" => temples::bacchus(&mut s),
         "inscriptions" => temples::inscriptions(&mut s),
+        "cosmic-speculation" => parks::cosmic_speculation(&mut s),
+        "parque-amor" => parks::parque_amor(&mut s),
+        "tokyo-station" => stations::tokyo_station(&mut s),
+        "kuala-lumpur" => stations::kuala_lumpur(&mut s),
+        "west-sumatra" => mosques::west_sumatra(&mut s),
+        "bobo-dioulasso" => mosques::bobo_dioulasso(&mut s),
+        "paro-taktsang" => temples::paro_taktsang(&mut s),
+        "concordia" => temples::concordia(&mut s),
         _ => return None,
     }
     Some(s.m)
@@ -322,7 +330,11 @@ impl Site<'_> {
         );
     }
     fn stairs(&mut self, [x, z, l, w]: [f32; 4], lo: f32, hi: f32) {
-        let n = self.steps(16, 8, 4) as f32;
+        // A ground-level flight needs a first tread above the embedded pad at every LOD.
+        let mut n = self.steps(16, 8, 4) as f32;
+        if lo == 0. {
+            n = n.min((hi / super::models::GROUND_TOP_M).floor().max(1.));
+        }
         for i in 0..n as usize {
             let t = (i as f32 + 0.5) / n;
             self.block(

@@ -68,7 +68,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 120);
+    assert_eq!(tested.len(), 128);
 }
 #[test]
 fn goryokaku_office_leaves_and_returns() {
@@ -209,5 +209,14 @@ fn cordoba_gains_a_crossing_above_the_prayer_hall() {
         let m = at("cordoba", year);
         assert_eq!(occupied(&m, 0., 25., -27.), crossing);
         assert!(occupied(&m, 48., 11., -27.));
+    }
+}
+#[test]
+fn tokyo_station_recovers_the_two_end_domes() {
+    for year in [1929, 1991, 2026] {
+        let station = at("tokyo-station", year);
+        for x in [-118., 118.] {
+            assert_eq!(occupied(&station, x, 30., 0.), year != 1991);
+        }
     }
 }

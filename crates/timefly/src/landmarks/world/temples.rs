@@ -444,3 +444,55 @@ pub(super) fn inscriptions(s: &mut Site) {
         s.block(OXIDE, [0., 0., 19., 1.], 30., 34.);
     }
 }
+pub(super) fn paro_taktsang(s: &mut Site) {
+    // Steep, broken shelves allow the individual buildings to overhang the gorge.
+    let n = s.steps(36, 22, 12);
+    let cliff = |u: f32, v: f32| {
+        let x = 118. * (u - 0.5);
+        Vec3::new(
+            x,
+            v * (82. + 6. * (x * 0.2).sin()),
+            4. * (x * 0.43).cos() - 29. * v,
+        )
+    };
+    s.shell(ROCK, n, 8, cliff);
+    s.shell(STONE, n, 1, |u, v| {
+        cliff(u, 1.).lerp(Vec3::new(118. * (u - 0.5), 0., -38.), v)
+    });
+    for (x, z, y, w) in [
+        (-43., -7., 30., 18.),
+        (-21., -3., 39., 22.),
+        (4., 1., 44., 25.),
+        (26., -8., 53., 17.),
+        (44., -13., 62., 16.),
+    ] {
+        s.loft(
+            ROCK,
+            Vec3::new(x, y - 25., -15.),
+            Vec3::new(x, y, z),
+            Vec2::new(w + 2., 22.),
+        );
+        if s.phase == Some("fire") && x.abs() < 25_f32 {
+            continue;
+        }
+        s.block(WHITE, [x, z, w, 18.], y, y + 10.);
+        s.block(OXIDE, [x, z, w + 0.4, 18.4], y + 7., y + 9.);
+        for dx in [-0.33, 0., 0.33] {
+            s.block(DARK, [x + w * dx, z + 9., 2.5, 0.5], y + 3., y + 6.);
+        }
+        s.taper(GOLD, [x, z, w + 3., 21.], y + 10., y + 15., [w * 0.5, 1.]);
+        s.roundel(GOLD, [x, z], &[(1., y + 14.), (0., y + 18.)]);
+    }
+}
+pub(super) fn concordia(s: &mut Site) {
+    classical(s, [17., 38.], 5, 12, 10.);
+    for side in [-1., 1.] {
+        s.taper(PALE, [0., side * 19., 19., 2.], 12., 15., [0.4, 2.]);
+        if s.phase == Some("church") {
+            s.block(STONE, [side * 8.5, 0., 1., 37.], 3., 10.);
+        }
+    }
+    if s.phase.is_some() {
+        s.taper(BRICK, [0., 0., 20., 41.], 12., 15.3, [0.6, 41.]);
+    }
+}

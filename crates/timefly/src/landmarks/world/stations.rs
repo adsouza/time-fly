@@ -409,3 +409,57 @@ pub(super) fn la_union(s: &mut Site) {
     clock(s, -34., 55., 31., 3.6);
     s.taper(RED, [-34., 49., 13., 13.], 37., 42., [4., 4.]);
 }
+pub(super) fn tokyo_station(s: &mut Site) {
+    let postwar = s.phase == Some("postwar");
+    let h = if postwar { 13. } else { 20. };
+    s.block(BRICK, [0., 0., 330., 24.], 0., h);
+    s.taper(TILE, [0., 0., 332., 26.], h, h + 5., [320., 2.]);
+    for i in 0..if postwar { 2 } else { 3 } {
+        let y = i as f32 * 6.;
+        arcade(s, [0., 12., 324.], y + 1., 4.3, 60);
+        s.block(PALE, [0., 12., 330., 1.], y + 5.5, y + 6.);
+    }
+    for x in [-118., 118.] {
+        s.block(BRICK, [x, 0., 40., 39.], 0., h + 3.);
+        s.block(PALE, [x, 0., 42., 41.], h + 3., h + 4.);
+        arcade(s, [x, 19.5, 37.], 1., h, 5);
+        if postwar {
+            s.taper(TILE, [x, 0., 42., 42.], h + 4., h + 9., [29., 29.]);
+        } else {
+            s.dome_on(TILE, [x, 0.], h + 4., 20., 14.);
+            s.roundel(COPPER, [x, 0.], &[(3., 37.), (2., 41.), (0., 44.)]);
+            for dx in [-17., 17.] {
+                s.roundel(TILE, [x + dx, 17.], &[(3., 24.), (0., 31.)]);
+            }
+        }
+    }
+    s.block(BRICK, [0., 9., 42., 31.], 0., h + 1.);
+    arcade(s, [0., 24.5, 34.], 2., h - 2., 5);
+    s.taper(TILE, [0., 9., 44., 32.], h + 1., h + 10., [30., 3.]);
+}
+pub(super) fn kuala_lumpur(s: &mut Site) {
+    shed(s, [0., -10., 39., 178.], 8., 10., 4);
+    s.block(WHITE, [-30., 0., 22., 187.], 0., 15.);
+    for i in -14..=14 {
+        let z = i as f32 * 6.;
+        for y in [1., 8.] {
+            s.block(DARK, [-41., z, 0.6, 4.], y, y + 4.);
+            s.taper(DARK, [-41., z, 0.6, 4.], y + 4., y + 6., [0.6, 0.3]);
+        }
+    }
+    for z in [-84., -49., 0., 49., 84.] {
+        let h = if z == 0. { 26. } else { 20. };
+        s.block(PALE, [-34., z, 20., 17.], 0., h);
+        for x in [-41., -26.] {
+            for i in 0..8 {
+                let p = Vec2::new(x, z) + radial(i, 8) * 3.6;
+                s.roundel(WHITE, p.into(), &[(0.43, h), (0.4, h + 5.)]);
+            }
+            s.turn(
+                WHITE,
+                [x, z],
+                &[(4.6, h + 5.), (4.8, h + 7.), (3., h + 9.), (0.3, h + 12.)],
+            );
+        }
+    }
+}
