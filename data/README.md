@@ -941,7 +941,12 @@ waves and subdivides the join with dry terrain to edges of at most 5 m.
 These surfaces follow Overture land minus mapped water within 220 m of
 where a pier meets the coast. Dar es Salaam uses 550 m to include the
 market streets and approaches on both sides of the ferry channel.
-Disconnected land and free-standing pontoons create no new connections.
+Across from Praça XV in Rio, two points on mapped streets select the complete
+dry polygons of Ilha das Cobras and Ilha Fiscal, including the narrow causeway.
+These islands have no pier entrance to trigger the usual shore treatment.
+The points select existing land after mapped water is removed. A point in water
+or on a polygon clipped by the survey boundary fails the bake.
+Free-standing pontoons create no new connections.
 The bake splits long quays into pieces up to 400 m across for streaming.
 The surfaces exclude moorings and leave the terrain grid unchanged.
 Mapped streets follow their height. Each wet sample of a mapped building
