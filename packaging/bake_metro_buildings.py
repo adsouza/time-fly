@@ -18,6 +18,7 @@ import time
 import numpy as np
 import shapely
 import zstandard
+from shapely.affinity import rotate
 
 from bake_skylines import DEFAULT_HEIGHT_M, FLOORS_M, RELEASE
 from timefly_bake.log import traced
@@ -105,6 +106,13 @@ def inputs(cache, window):
 
 # Named models in the CN Tower group have their own dated reservations.
 NAMED = {"85d3f0d4-b629-41ae-b0b4-dee28937732c", "f8848705-3eb8-47b3-b30e-52f44e9d1195"}
+# Reviewed concave parents at Victoria Basin whose single rectangles cross
+# streets. Principal facade angle (degrees CCW from east) and fitting step
+# (metres). Each wing inherits its parent's height and source, never PART.
+FITTED_WINGS = {
+    "d3163e6b-9e27-45e6-af6d-7d35a1104ed9": (38, 3.6),  # Victoria Wharf
+    "686a1ed1-0fc4-4062-be35-8f57258b5b9a": (-8, 3.6),  # adjoining complex
+}
 RECORD = np.dtype(
     [
         ("lon", "<i4"),
@@ -165,16 +173,70 @@ def proxies(raw, grid, boxes, previous, *, parts=()):
     if not keep.any():
         raise ValueError("empty survey window")
     selected = np.array(list(rows.values()), dtype=object)[keep]
-    h, counts = heights(selected, lon[keep], lat[keep], grid)
-    output = _rectangles(shapes[keep], h, origin, scale)
+    shapes, lon, lat = shapes[keep], lon[keep], lat[keep]
+    h, counts = heights(selected, lon, lat, grid)
+    output = _rectangles(shapes, h, origin, scale)
+    parents = {part["building_id"] for part in parts}
+    # Retain the original indices for the part join. Prefer surveyed parts
+    # over a fit to the parent, and count the parent only once in the audit.
+    fit = (FITTED_WINGS.keys() & rows.keys()) - parents
+    if fit:
+        extra = []
+        for i, row in enumerate(selected):
+            if row["id"] not in fit:
+                continue
+            pieces = _fit_wings(shapes[i], origin, scale, *FITTED_WINGS[row["id"]])
+            wings = _rectangles(pieces, np.full(len(pieces), h[i]), origin, scale)
+            output[i] = wings[0]
+            extra.append(wings[1:])
+            _, source = heights([row], lon[i : i + 1], lat[i : i + 1], grid)
+            for name, count in source.items():
+                counts[name] += count * (len(wings) - 1)
+        output = np.concatenate([output, *extra])
     if not parts:
         return output, counts, len(selected)
-    parents = {part["building_id"] for part in parts}
     related = {
         row["id"]: (i, row) for i, row in enumerate(selected) if row["id"] in parents
     }
     records, counts = _with_parts(output, counts, related, parts, boxes, grid)
     return records, counts, len(selected)
+
+
+def _fit_wings(shape, origin, scale, angle, step):
+    """Pack rectangles wholly inside a reviewed footprint, leaving its holes clear."""
+    metres = shapely.transform(shape, lambda xy: (xy - origin) * scale)
+    poly = rotate(metres, -angle, origin=(0, 0))
+    x0, y0, x1, y1 = poly.bounds
+    xs, ys = np.arange(x0 + step / 2, x1, step), np.arange(y0 + step / 2, y1, step)
+    x, y = np.meshgrid(xs, ys)
+    # Leave room for coordinate, bearing and extent quantisation.
+    free = shapely.covers(poly.buffer(-0.4), shapely.box(x, y, x + step, y + step))
+    wings = []
+    while True:
+        # Intersect successive rows. Each run of free columns spans a
+        # candidate rectangle. Take the largest first and skip narrow slivers.
+        best = 0
+        for top in range(len(ys) - 1):
+            row = free[top].copy()
+            for bottom in range(top + 1, len(ys)):
+                row &= free[bottom]
+                if not row.any():
+                    break
+                ends = np.flatnonzero(np.diff(np.r_[False, row, False]))
+                for left, right in ends.reshape(-1, 2):
+                    area = (right - left) * (bottom - top + 1)
+                    if right - left >= 2 and area > best:
+                        best = area
+                        bounds = left, top, right, bottom + 1
+        if best * step**2 < 90:
+            break
+        a, i, b, j = bounds
+        free[i:j, a:b] = False
+        rect = shapely.box(xs[a], ys[i], xs[b - 1] + step, ys[j - 1] + step)
+        wings.append(rotate(rect, angle, origin=(0, 0)))
+    if not wings:
+        raise ValueError("reviewed footprint no longer fits any wings")
+    return shapely.transform(np.array(wings), lambda xy: xy / scale + origin)
 
 
 def _rectangles(shapes, h, origin, scale):
