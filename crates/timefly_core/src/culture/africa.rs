@@ -13,7 +13,7 @@ fn great_zimbabwe(lon: f64, lat: f64) -> bool {
 }
 
 #[derive(PartialEq)]
-enum Natal {
+enum NatalRegion {
     Zululand,
     KwaDukuza,
     PortNatal,
@@ -21,26 +21,26 @@ enum Natal {
     Other,
 }
 
-fn natal(lon: f64, lat: f64) -> Natal {
+fn natal(lon: f64, lat: f64) -> NatalRegion {
     // The historical core north of the lower Thukela, including Ulundi
     // and Isandlwana. Do not equate the modern province with the kingdom.
     if (31.15..=31.45).contains(&lon) && (-29.5..=-29.2).contains(&lat) {
-        Natal::KwaDukuza
+        NatalRegion::KwaDukuza
     } else if (30.85..=31.15).contains(&lon) && (-30.05..=-29.68).contains(&lat) {
-        Natal::PortNatal
+        NatalRegion::PortNatal
     } else if (30.35..=32.6).contains(&lon)
         && (-29.2..=-27.3).contains(&lat)
         && lat >= -28.5 - (lon - 30.6) * 0.57
     {
-        Natal::Zululand
+        NatalRegion::Zululand
     } else if lat < -29.5 && lon >= 29.8 {
-        Natal::SouthernNatal
+        NatalRegion::SouthernNatal
     } else {
-        Natal::Other
+        NatalRegion::Other
     }
 }
 
-impl Natal {
+impl NatalRegion {
     fn political(self, y: f64, local: bool) -> Option<&'static str> {
         if y >= date(1910, 5, 31) {
             return Some(if y < date(1961, 5, 31) {
@@ -116,13 +116,13 @@ impl Area {
             {
                 "Toutswe · Eastern Botswana"
             }
-            KwaZuluNatal if y >= 1816. && natal(lon, lat) == Natal::Zululand => {
+            KwaZuluNatal if y >= 1816. && natal(lon, lat) == NatalRegion::Zululand => {
                 "amaZulu · Zululand"
             }
-            KwaZuluNatal if y >= 1825. && natal(lon, lat) == Natal::KwaDukuza => {
+            KwaZuluNatal if y >= 1825. && natal(lon, lat) == NatalRegion::KwaDukuza => {
                 "amaZulu · KwaDukuza"
             }
-            KwaZuluNatal if y >= 1824. && natal(lon, lat) == Natal::PortNatal => {
+            KwaZuluNatal if y >= 1824. && natal(lon, lat) == NatalRegion::PortNatal => {
                 "amaZulu and other communities · eThekwini"
             }
             KwaZuluNatal if y >= date(1994, 4, 27) => {
