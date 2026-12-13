@@ -256,6 +256,7 @@ mod features;
 mod london;
 mod los_angeles;
 mod new_york_city;
+mod san_diego;
 mod san_francisco;
 mod structures;
 pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
@@ -265,6 +266,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "newyorkcity" => new_york_city::build(s, name),
         "sanfrancisco" => san_francisco::build(s, name),
         "london" => london::build(s, name),
+        "sandiego" => san_diego::build(s, name),
         _ => None,
     }
 }

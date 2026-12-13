@@ -285,6 +285,33 @@ impl Site<'_> {
             }
         }
     }
+    pub(super) fn tent(&mut self) {
+        for i in 0..12 {
+            let u = radial(i, 12);
+            self.beam(GOLD, point(u * 103., 32.), point(u * 111., 100.), 1.7);
+            for r in [24., 178.] {
+                self.rod(
+                    METAL,
+                    point(u * 111., 100.),
+                    point(u * r, if r > 100. { 11. } else { 52. }),
+                    0.55,
+                );
+            }
+        }
+    }
+    pub(super) fn curtainwall(&mut self) {
+        for v in [-1., 1.] {
+            self.block(STONE, [0., v * 56., 137., 3.], 0., 10.);
+            self.block(STONE, [v * 68., 0., 3., 112.], 0., 10.);
+            for i in -2..=2 {
+                self.turn(
+                    PALE,
+                    [i as f32 * 33., v * 56.],
+                    &[(6., 0.), (6., 15.), (0., 22.)],
+                );
+            }
+        }
+    }
 }
 impl Site<'_> {
     pub(super) fn rainbow(&mut self) {

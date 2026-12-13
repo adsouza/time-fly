@@ -62984,6 +62984,535 @@
           "top_m": 180.0
         }
       ]
+    },
+    {
+      "id": "london-the-o2",
+      "rank": 414,
+      "group": "london-the-o2",
+      "name": "The O2",
+      "category": "sports & racing",
+      "anchor": [51.5029, 0.0032],
+      "yaw_deg": 95,
+      "footprint": {
+        "rect": [366, 366]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1999,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-the-o2"
+          },
+          "caption": "London, 1999",
+          "sources": [
+            "https://en.wikipedia.org/wiki/The_O2_Arena"
+          ],
+          "top_m": 100.42
+        }
+      ]
+    },
+    {
+      "id": "london-the-shard",
+      "rank": 415,
+      "group": "london-the-shard",
+      "name": "The Shard",
+      "category": "towers & skyscrapers",
+      "anchor": [51.5045, -0.0865],
+      "yaw_deg": 109,
+      "footprint": {
+        "rect": [70, 57]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2012,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-the-shard"
+          },
+          "caption": "London, 2012",
+          "sources": [
+            "https://en.wikipedia.org/wiki/The_Shard"
+          ],
+          "top_m": 310.0
+        }
+      ]
+    },
+    {
+      "id": "london-theatre-royal-drury-lane",
+      "rank": 416,
+      "group": "london-theatre-royal-drury-lane",
+      "name": "Theatre Royal Drury Lane",
+      "category": "performance & entertainment",
+      "anchor": [51.51306, -0.12028],
+      "yaw_deg": 58,
+      "footprint": {
+        "rect": [46, 84]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1812,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-theatre-royal-drury-lane"
+          },
+          "caption": "London, 1812",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Theatre_Royal,_Drury_Lane"
+          ],
+          "top_m": 30.0
+        }
+      ]
+    },
+    {
+      "id": "london-tower-of-london",
+      "rank": 417,
+      "group": "london-tower-of-london",
+      "name": "Tower of London",
+      "category": "palaces, forts & castles",
+      "anchor": [51.50806, -0.07611],
+      "yaw_deg": 94,
+      "footprint": {
+        "rect": [145, 125]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1285,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-tower-of-london"
+          },
+          "caption": "London, 1285",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tower_of_London"
+          ],
+          "top_m": 36.0
+        }
+      ]
+    },
+    {
+      "id": "london-trafalgar-square",
+      "rank": 418,
+      "group": "london-trafalgar-square",
+      "name": "Trafalgar Square",
+      "category": "streets, squares & districts",
+      "anchor": [51.50806, -0.12806],
+      "yaw_deg": 101,
+      "footprint": {
+        "rect": [87, 52]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1844,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-trafalgar-square"
+          },
+          "caption": "London, 1844",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trafalgar_Square"
+          ],
+          "top_m": 9.0
+        }
+      ]
+    },
+    {
+      "id": "london-wellington-arch",
+      "rank": 419,
+      "group": "london-wellington-arch",
+      "name": "Wellington Arch",
+      "category": "monuments & public art",
+      "anchor": [51.5025, -0.15083],
+      "yaw_deg": 57,
+      "footprint": {
+        "rect": [20, 15]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1827,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-wellington-arch"
+          },
+          "caption": "London, 1827",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wellington_Arch"
+          ],
+          "top_m": 28.0
+        }
+      ]
+    },
+    {
+      "id": "london-westminster-abbey",
+      "rank": 420,
+      "group": "london-westminster-abbey",
+      "name": "Westminster Abbey",
+      "category": "religious sites",
+      "anchor": [51.49944, -0.1275],
+      "yaw_deg": 14,
+      "footprint": {
+        "rect": [65, 147]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1269,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-westminster-abbey"
+          },
+          "caption": "London, 1269",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Westminster_Abbey"
+          ],
+          "top_m": 69.0
+        }
+      ]
+    },
+    {
+      "id": "london-westminster-cathedral",
+      "rank": 421,
+      "group": "london-westminster-cathedral",
+      "name": "Westminster Cathedral",
+      "category": "religious sites",
+      "anchor": [51.4961, -0.1397],
+      "yaw_deg": 31,
+      "footprint": {
+        "rect": [54, 104]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1903,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-westminster-cathedral"
+          },
+          "caption": "London, 1903",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Westminster_Cathedral"
+          ],
+          "top_m": 87.0
+        }
+      ]
+    },
+    {
+      "id": "london-wimbledon-centre-court",
+      "rank": 422,
+      "group": "london-wimbledon-centre-court",
+      "name": "Wimbledon Centre Court",
+      "category": "sports & racing",
+      "anchor": [51.4337444, -0.2140639],
+      "yaw_deg": 95,
+      "footprint": {
+        "rect": [100, 121]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1922,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-wimbledon-centre-court"
+          },
+          "caption": "London, 1922",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Centre_Court"
+          ],
+          "top_m": 25.0
+        }
+      ]
+    },
+    {
+      "id": "london-wyndhams-theatre",
+      "rank": 423,
+      "group": "london-wyndhams-theatre",
+      "name": "Wyndham's Theatre",
+      "category": "performance & entertainment",
+      "anchor": [51.511111, -0.128222],
+      "yaw_deg": 81,
+      "footprint": {
+        "rect": [31, 46]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1899,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-wyndhams-theatre"
+          },
+          "caption": "London, 1899",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wyndham's_Theatre"
+          ],
+          "top_m": 26.0
+        }
+      ]
+    },
+    {
+      "id": "sandiego-botanical-building",
+      "rank": 424,
+      "group": "sandiego-botanical-building",
+      "name": "Botanical Building",
+      "category": "parks & attractions",
+      "anchor": [32.7325, -117.1492],
+      "yaw_deg": 88,
+      "footprint": {
+        "rect": [69, 155]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1915,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sandiego-botanical-building"
+          },
+          "caption": "San Diego, 1915",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Botanical_Building"
+          ],
+          "top_m": 21.0
+        }
+      ]
+    },
+    {
+      "id": "sandiego-gaslamp-quarter",
+      "rank": 425,
+      "group": "sandiego-gaslamp-quarter",
+      "name": "Gaslamp Quarter",
+      "category": "streets, squares & districts",
+      "anchor": [32.71167, -117.15917],
+      "yaw_deg": 93,
+      "footprint": {
+        "rect": [57, 84]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1888,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sandiego-gaslamp-quarter"
+          },
+          "caption": "San Diego, 1888",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gaslamp_Quarter,_San_Diego"
+          ],
+          "top_m": 25.0
+        }
+      ]
+    },
+    {
+      "id": "sandiego-maritime-museum-of-san-diego",
+      "rank": 426,
+      "group": "sandiego-maritime-museum-of-san-diego",
+      "name": "Maritime Museum of San Diego",
+      "category": "museums & galleries",
+      "anchor": [32.720639, -117.173417],
+      "yaw_deg": 7,
+      "footprint": {
+        "rect": [83, 13]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1948,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sandiego-maritime-museum-of-san-diego"
+          },
+          "caption": "San Diego, 1948",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Maritime_Museum_of_San_Diego"
+          ],
+          "top_m": 47.0
+        }
+      ]
+    },
+    {
+      "id": "sandiego-mission-basilica-san-diego-de-alcala",
+      "rank": 427,
+      "group": "sandiego-mission-basilica-san-diego-de-alcala",
+      "name": "Mission Basilica San Diego de Alcalá",
+      "category": "religious sites",
+      "anchor": [32.78444, -117.10639],
+      "yaw_deg": 96,
+      "footprint": {
+        "rect": [69, 45]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1813,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sandiego-mission-basilica-san-diego-de-alcala"
+          },
+          "caption": "San Diego, 1813",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mission_San_Diego_de_Alcal%C3%A1"
+          ],
+          "top_m": 16.0
+        }
+      ]
+    },
+    {
+      "id": "sandiego-mt-soledad-national-veterans-memorial",
+      "rank": 428,
+      "group": "sandiego-mt-soledad-national-veterans-memorial",
+      "name": "Mt. Soledad National Veterans Memorial",
+      "category": "monuments & public art",
+      "anchor": [32.839833, -117.244694],
+      "yaw_deg": 101,
+      "footprint": {
+        "rect": [29, 29]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1954,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sandiego-mt-soledad-national-veterans-memorial"
+          },
+          "caption": "San Diego, 1954",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mount_Soledad_Cross"
+          ],
+          "top_m": 13.0
+        }
+      ]
+    },
+    {
+      "id": "sandiego-museum-of-us",
+      "rank": 429,
+      "group": "sandiego-museum-of-us",
+      "name": "Museum of Us",
+      "category": "museums & galleries",
+      "anchor": [32.7317, -117.1524],
+      "yaw_deg": 93,
+      "footprint": {
+        "rect": [64, 33]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1915,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sandiego-museum-of-us"
+          },
+          "caption": "San Diego, 1915",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Museum_of_Us"
+          ],
+          "top_m": 61.0
+        }
+      ]
     }
   ]
 }

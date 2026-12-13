@@ -179,6 +179,68 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         "the-gherkin" => {
             s.gherkin();
         }
+        "the-o2" => {
+            s.oval(WHITE, [0., 0., 362., 362.], 0., 9.);
+            s.vault(WHITE, [0., 0., 365., 365.], 9., 52.);
+            s.tent();
+        }
+        "the-shard" => {
+            s.shard(GLASS, [0., 0., 69., 55.], 0., 310.);
+            s.shard(METAL, [10., 5., 43., 39.], 0., 287.);
+            s.shard(GLASS, [-10., -2., 45., 52.], 0., 295.);
+        }
+        "theatre-royal-drury-lane" => {
+            s.masonry(SAND, [0., 0., 44., 68.], 0., 22.);
+            s.portico(WHITE, [0., 37., 35., 9.], 0., 17.);
+            s.pitched(PALE, [0., -12., 37., 39.], 30.);
+        }
+        "tower-of-london" => {
+            s.masonry(PALE, [0., 0., 37., 31.], 0., 27.);
+            s.belfry(PALE, [16., 14., 6., 6.], 0., 36.);
+            s.belfry(PALE, [-16., 14., 6., 6.], 0., 36.);
+            s.belfry(PALE, [16., -14., 6., 6.], 0., 36.);
+            s.belfry(PALE, [-16., -14., 6., 6.], 0., 36.);
+            s.curtainwall();
+        }
+        "trafalgar-square" => {
+            s.block(STONE, [0., 0., 86., 51.], 0., 0.8);
+            s.pool(WATER, [21., 0., 24., 24.], 0., 1.4);
+            s.pool(WATER, [-21., 0., 24., 24.], 0., 1.4);
+            s.oval(PALE, [21., 0., 7., 7.], 0., 4.);
+            s.oval(PALE, [-21., 0., 7., 7.], 0., 4.);
+            s.statue(DARK, [38., -18., 4., 6.], 0., 9.);
+            s.statue(DARK, [-38., -18., 4., 6.], 0., 9.);
+        }
+        "wellington-arch" => {
+            s.gate(SAND, [0., 0., 18., 9.], 0., 22.);
+            s.portico(PALE, [0., 5., 15., 3.], 0., 18.);
+            s.statue(DARK, [0., 0., 8., 6.], 22., 28.);
+        }
+        "westminster-abbey" => {
+            s.nave(PALE, [0., 0., 63., 141.], 34.);
+            s.belfry(PALE, [12., 62., 15., 15.], 0., 69.);
+            s.belfry(PALE, [-12., 62., 15., 15.], 0., 69.);
+            s.gate(PALE, [0., 68., 13., 9.], 0., 19.);
+        }
+        "westminster-cathedral" => {
+            s.nave(BRICK, [0., 0., 48., 102.], 33.);
+            s.rotunda(METAL, [0., 19., 24., 25.], 26., 41.);
+            s.rotunda(METAL, [0., -15., 25., 25.], 26., 43.);
+            s.dial(BRICK, [21., 46., 10., 10.], 0., 87.);
+        }
+        "wimbledon-centre-court" => {
+            s.field(COPPER, [0., 0., 91., 109.], 0., 21.);
+            s.block(WHITE, [36., 0., 27., 98.], 21., 25.);
+            s.block(WHITE, [-36., 0., 27., 98.], 21., 25.);
+            s.block(WHITE, [0., -43., 66., 24.], 21., 25.);
+            s.masonry(COPPER, [0., 51., 40., 17.], 0., 24.);
+        }
+        "wyndhams-theatre" => {
+            s.masonry(WHITE, [0., 0., 29., 38.], 0., 21.);
+            s.portico(WHITE, [0., 19., 21., 5.], 0., 20.);
+            s.rotunda(METAL, [11., 15., 6., 6.], 21., 26.);
+            s.rotunda(METAL, [-11., 15., 6., 6.], 21., 26.);
+        }
         _ => return None,
     }
     Some(())
