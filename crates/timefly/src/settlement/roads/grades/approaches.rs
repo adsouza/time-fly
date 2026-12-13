@@ -526,6 +526,7 @@ mod tests {
             b: DVec2::new(x, 20.),
             width: 5.,
             colour: [0; 3],
+            path: false,
             crossing,
         };
         network
@@ -550,6 +551,7 @@ mod tests {
             crossing: 0,
             width: 5.,
             colour: [0; 3],
+            path: false,
         });
     }
 
