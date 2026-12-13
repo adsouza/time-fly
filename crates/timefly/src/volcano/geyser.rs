@@ -140,7 +140,7 @@ impl GeyserClearings {
                 rows.push([p.x, p.y, a.axes.x, a.axes.y]);
                 rows.push([a.shear, a.pool_m, 0., 0.]);
             }
-            for chunk in field.basin.cover().chunks_exact(8) {
+            for chunk in field.basin.cover().as_chunks::<8>().0 {
                 rows.push(std::array::from_fn(|i| {
                     f32::from(u16::from_le_bytes([chunk[2 * i], chunk[2 * i + 1]]))
                 }));
