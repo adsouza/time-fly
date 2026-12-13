@@ -68,7 +68,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 156);
+    assert_eq!(tested.len(), 748);
 }
 #[test]
 fn goryokaku_office_leaves_and_returns() {
@@ -317,4 +317,51 @@ fn park_landmarks_have_open_centres_and_separate_supports() {
     let coaster = at("islands-coaster", 1999);
     assert!(!occupied(&coaster, 10., 16., 13.));
     assert!(occupied(&coaster, 10., 30., 11.));
+}
+
+#[test]
+fn bmo_stadium_leaves_the_pitch_open_between_the_canopies() {
+    let m = at("losangeles-bmo-stadium", 2018);
+    assert!(!occupied(&m, 0., 30., 0.));
+    assert!(occupied(&m, 63., 30., 0.));
+}
+
+#[test]
+fn museum_pavilion_opens_after_the_memorial_pools() {
+    let e = shipped()
+        .entries
+        .iter()
+        .find(|e| e.id == "newyorkcity-9-11-memorial-museum")
+        .unwrap();
+    assert!(standing_at(e, YearsBp::of_year(2013)).is_none());
+    let m = at(&e.id, 2014);
+    assert!(occupied(&m, 0., 7., 0.));
+    assert!(!occupied(&m, 0., 21., 0.));
+}
+
+#[test]
+fn bay_area_courtyard_and_shipping_channels_stay_open() {
+    let park = at("sanfrancisco-apple-park", 2017);
+    assert!(occupied(&park, 207., 8., 0.));
+    assert!(!occupied(&park, 0., 8., 0.));
+    let bridge = at("sanfrancisco-san-franciscooakland-bay-bridge", 1936);
+    for x in [-775., 775.] {
+        assert!(occupied(&bridge, x, 61., 0.));
+        assert!(!occupied(&bridge, x, 40., 0.));
+    }
+}
+
+#[test]
+fn pentagon_has_five_rings_and_an_open_court() {
+    let m = at("washingtondc-the-pentagon", 1943);
+    assert!(!occupied(&m, 0., 10., 0.));
+    for i in 0..5 {
+        assert!(occupied(&m, 104. + 35. * i as f32, 15., 0.));
+    }
+}
+
+#[test]
+fn berlin_memorial_has_an_individual_collider_per_stele() {
+    let m = at("berlin-memorial-to-the-murdered-jews-of-europe", 2005);
+    assert_eq!(m.colliders.len(), 2711);
 }

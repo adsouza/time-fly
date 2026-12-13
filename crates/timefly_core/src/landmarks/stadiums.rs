@@ -252,8 +252,34 @@ fn seed_of(id: &str) -> u32 {
     })
 }
 
-/// Whether a named landmark of `named` stands on or beside `e`'s ground: their footprints'
-/// circles come within [`LANDMARK_CLEARANCE_M`].
+// Dense city sites may share a precinct with a stadium, or succeed it
+// decades later. Test the actual rectangles in the stadium's local frame
+// once the bounding circles have narrowed the search to close neighbours.
+fn shares_site(e: &Entry, n: &Entry) -> bool {
+    use bevy_math::DVec2;
+    if let (Some(last), Some(first)) = (e.stages.last(), n.stages.first())
+        && last.state == State::Destroyed
+        && last.from <= first.from
+    {
+        return false;
+    }
+    let [lat, lon] = e.anchor;
+    let delta = DVec2::new(
+        n.anchor[0] - lat,
+        ((n.anchor[1] - lon + 180.).rem_euclid(360.) - 180.) * lat.to_radians().cos(),
+    ) * 111_195.;
+    let rect = |entry: &Entry, centre| {
+        (
+            centre,
+            DVec2::from_angle(entry.yaw_deg.to_radians()),
+            DVec2::from_array(entry.footprint.rect) * 0.5,
+        )
+    };
+    super::rects_overlap(rect(e, DVec2::ZERO), rect(n, delta))
+}
+
+/// Whether a named landmark takes a stadium's ground. Site-specific
+/// architecture can stand next door inside the usual clearance band.
 pub fn covered_by(e: &Entry, named: &table::Table) -> bool {
     let reach = |x: &Entry| 0.5 * x.footprint.rect[0].hypot(x.footprint.rect[1]);
     named.entries.iter().any(|n| {
@@ -264,6 +290,7 @@ pub fn covered_by(e: &Entry, named: &table::Table) -> bool {
         }
         let d = distance_m(e.anchor, n.anchor);
         d < reach(e) + reach(n) + LANDMARK_CLEARANCE_M
+            && (n.stages.first().is_none_or(|s| s.model != "world_site") || shares_site(e, n))
     })
 }
 

@@ -172,17 +172,7 @@ impl Work {
     }
 }
 
-/// Whether two rectangles, each `(centre, unit axis of its first side, half sizes)`, overlap
-/// (separating axes).
-pub fn rects_overlap(a: (DVec2, DVec2, DVec2), b: (DVec2, DVec2, DVec2)) -> bool {
-    let d = b.0 - a.0;
-    let reach = |(_, axis, half): (DVec2, DVec2, DVec2), n: DVec2| {
-        half.x * axis.dot(n).abs() + half.y * axis.perp().dot(n).abs()
-    };
-    [a.1, a.1.perp(), b.1, b.1.perp()]
-        .into_iter()
-        .all(|n| d.dot(n).abs() <= reach(a, n) + reach(b, n))
-}
+pub use crate::landmarks::rects_overlap;
 
 /// A region's works, bucketed.
 #[derive(Clone, Debug, Default, PartialEq)]
