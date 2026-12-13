@@ -195,3 +195,55 @@ pub(super) fn qufu(s: &mut Site) {
         }
     }
 }
+pub(super) fn hanging_temple(s: &mut Site) {
+    for i in -4..=4 {
+        let x = i as f32 * 11.;
+        s.taper(
+            ROCK,
+            [x, -10., 12., 17.],
+            0.,
+            53. + (x * 0.3).sin() * 5.,
+            [10., 13.],
+        );
+        s.block(STONE, [x, -8., 11., 14.], 36., 38.);
+    }
+    for (x, y, w) in [(-31., 21., 24.), (0., 22., 20.), (29., 25., 25.)] {
+        for j in -2..=2 {
+            let a = x + j as f32 * w * 0.19;
+            s.beam(ROCK, Vec3::new(a, 0., 7.), Vec3::new(a, y, 8.), 0.37);
+            s.block(OXIDE, [a, 3., 0.68, 15.], y - 0.7, y);
+        }
+        s.block(ROCK, [x, 4., w, 12.], y, y + 0.7);
+        s.pavilion([x, 3., w, 10.], y + 0.7, 4., TILE);
+        if x != 0. {
+            s.pavilion([x, 3., w * 0.8, 9.], y + 6., 4., TILE);
+        }
+    }
+    s.block(OXIDE, [0., 10., 80., 2.6], 24., 25.);
+    s.colonnade(RED, [0., 11., 78.], 25., 26., 26, 0.24);
+    s.block(RED, [0., 11., 80., 0.32], 26., 26.3);
+}
+pub(super) fn bulguksa(s: &mut Site) {
+    s.block(STONE, [0., -5., 109., 79.], 0., 8.);
+    for x in [-27., 22.] {
+        s.stairs([x, 46., 11., 24.], 0., 8.);
+        if s.phase != Some("fire") {
+            s.pavilion([x, 29., 24., 10.], 8., 6., TILE);
+            s.pavilion([x, -23., 37., 24.], 8., 9., TILE);
+        }
+    }
+    for x in [8., 36.] {
+        s.block(PALE, [x, 6., 7., 7.], 8., 10.);
+        for j in 0..3 {
+            let y = 10. + j as f32 * 3.;
+            let w = 6. - j as f32;
+            if x == 36. {
+                s.colonnade(PALE, [x, 6., 3.], y, y + 2., 2, 0.59);
+            } else {
+                s.block(PALE, [x, 6., w * 0.55, w * 0.55], y, y + 2.);
+            }
+            s.taper(STONE, [x, 6., w, w], y + 2., y + 3., [w * 0.34, w * 0.34]);
+        }
+        s.roundel(PALE, [x, 6.], &[(1., 19.), (0., 21.)]);
+    }
+}

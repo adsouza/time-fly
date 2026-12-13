@@ -56362,6 +56362,311 @@
           ]
         }
       ]
+    },
+    {
+      "id": "al-azhar",
+      "rank": 234,
+      "group": "al-azhar",
+      "name": "Al-Azhar Park",
+      "category": "park",
+      "anchor": [30.040523, 31.264631],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [250, 450]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2005,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "al-azhar"
+          },
+          "caption": "A long garden axis descends to the lake in Cairo",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Al-Azhar_Park",
+            "https://www.archnet.org/sites/5003"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kenrokuen",
+      "rank": 235,
+      "group": "kenrokuen",
+      "name": "Kenroku-en",
+      "category": "park",
+      "anchor": [36.561944, 136.6625],
+      "yaw_deg": 65,
+      "footprint": {
+        "rect": [196, 164]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 19
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1822,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kenrokuen"
+          },
+          "caption": "An island and a stone lantern mark the pond in Kanazawa",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kenroku-en",
+            "https://visitkanazawa.jp/en/spot/detail_10106.html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "helsinki",
+      "rank": 236,
+      "group": "helsinki",
+      "name": "Helsinki Central Station",
+      "category": "train station",
+      "anchor": [60.17194, 24.94139],
+      "yaw_deg": 95,
+      "footprint": {
+        "rect": [132, 202]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1919,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "helsinki"
+          },
+          "caption": "A copper-capped clock tower rises beside the granite figures",
+          "top_m": 49,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Helsinki_Central_Station"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flinders-street",
+      "rank": 237,
+      "group": "flinders-street",
+      "name": "Flinders Street Station",
+      "category": "train station",
+      "anchor": [-37.818078, 144.96681],
+      "yaw_deg": 275,
+      "footprint": {
+        "rect": [266, 114]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 13
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1910,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "flinders-street"
+          },
+          "caption": "A bank of clocks sits beneath the green corner dome",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Flinders_Street_railway_station"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "omar-ali",
+      "rank": 238,
+      "group": "omar-ali",
+      "name": "Omar Ali Saifuddien Mosque",
+      "category": "mosque",
+      "anchor": [4.8894, 114.9392],
+      "yaw_deg": 156,
+      "footprint": {
+        "rect": [194, 194]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 23
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1958,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "omar-ali",
+            "phase": "lagoon"
+          },
+          "caption": "A gilded dome rises beside the lagoon",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sultan_Omar_Ali_Saifuddien_Mosque",
+            "https://www.bruneitourism.com/places/omar-ali-saifuddien-mosque/"
+          ]
+        },
+        {
+          "from": 1967,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "omar-ali"
+          },
+          "caption": "A ceremonial barge sits in the lagoon",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sultan_Omar_Ali_Saifuddien_Mosque",
+            "https://www.bruneitourism.com/places/omar-ali-saifuddien-mosque/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "istiqlal",
+      "rank": 239,
+      "group": "istiqlal",
+      "name": "Istiqlal Mosque",
+      "category": "mosque",
+      "anchor": [-6.169804, 106.830921],
+      "yaw_deg": 23,
+      "footprint": {
+        "rect": [166, 246]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 19
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1978,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "istiqlal"
+          },
+          "caption": "A steel dome and a single minaret mark the courtyard",
+          "top_m": 96,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Istiqlal_Mosque,_Jakarta"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hanging-temple",
+      "rank": 240,
+      "group": "hanging-temple",
+      "name": "Hanging Temple",
+      "category": "temple",
+      "anchor": [39.66583, 113.705],
+      "yaw_deg": 5,
+      "footprint": {
+        "rect": [106, 42]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 491,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hanging-temple"
+          },
+          "caption": "Timber galleries trace the face of the cliff",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hanging_Temple",
+            "https://en.byhs.net.cn/culture_detial/1938160565999988736.html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bulguksa",
+      "rank": 241,
+      "group": "bulguksa",
+      "name": "Bulguksa",
+      "category": "temple",
+      "anchor": [35.79, 129.33222],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [116, 122]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 13
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 774,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bulguksa",
+            "phase": "silla"
+          },
+          "caption": "Two stone pagodas flank the courtyard",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bulguksa",
+            "https://whc.unesco.org/en/list/736/"
+          ]
+        },
+        {
+          "from": 1593,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "bulguksa",
+            "phase": "fire"
+          },
+          "caption": "Stone terraces and pagodas stand after the fire",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bulguksa",
+            "https://whc.unesco.org/en/list/736/"
+          ]
+        },
+        {
+          "from": 1604,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bulguksa"
+          },
+          "caption": "Timber halls return above the stone terraces",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bulguksa",
+            "https://whc.unesco.org/en/list/736/"
+          ]
+        }
+      ]
     }
   ]
 }

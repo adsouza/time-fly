@@ -304,3 +304,65 @@ pub(super) fn kirstenbosch(s: &mut Site) {
         }
     }
 }
+fn pool(s: &mut Site, [x, z, a, b]: [f32; 4], y: f32) {
+    let n = s.steps(36, 20, 12);
+    let outline: Vec<_> = (0..n)
+        .map(|i| Vec2::new(x, z) + radial(i, n) * Vec2::new(a, b))
+        .collect();
+    s.polygon(WATER, &outline, y, y + 0.36);
+}
+pub(super) fn al_azhar(s: &mut Site) {
+    lawn(s, 0., 0., 121., 220.);
+    pool(s, [0., 123., 65., 54.], 0.72);
+    s.block(PALE, [0., -46., 21., 244.], 0.7, 1.);
+    s.block(WATER, [0., -34., 5., 222.], 1., 1.28);
+    for side in [-1., 1.] {
+        grove(s, 23, |t| [side * 17., -145. + 211. * t], 0.7, 12.);
+        grove(
+            s,
+            24,
+            |t| [side * (64. + 19. * (t * TAU).sin()), -129. + 258. * t],
+            0.7,
+            18.,
+        );
+        for i in 0..6 {
+            let z = -111. + 31. * i as f32;
+            s.block(PALE, [42. * side, z, 51., 4.], 0.7, 1.1);
+            s.ring(LEAF, Vec2::new(38. * side, z + 14.), [8., 11.], 0.7, 2.);
+        }
+    }
+    s.taper(GRASS, [0., -153., 103., 73.], 0., 11., [59., 47.]);
+    s.block([189, 143, 94], [0., -156., 48., 31.], 11., 22.);
+    s.colonnade(PALE, [0., -137., 43.], 11., 22., 9, 1.4);
+    s.block(PALE, [0., -140., 48., 12.], 22., 23.);
+    s.dome_on(STONE, [0., -156.], 22., 9., 7.);
+}
+pub(super) fn kenrokuen(s: &mut Site) {
+    lawn(s, 0., 0., 94., 78.);
+    pool(s, [0., 0., 70., 51.], 0.72);
+    for (x, z, r) in [(6., -4., 17.), (-47., 32., 14.), (51., -22., 11.)] {
+        s.roundel(GRASS, [x, z], &[(r, 1.), (r * 0.76, 3.)]);
+        grove(
+            s,
+            6,
+            |t| [x + r * 0.6 * (TAU * t).cos(), z + r * 0.4 * (TAU * t).sin()],
+            2.,
+            10.,
+        );
+    }
+    grove(
+        s,
+        42,
+        |t| (Vec2::from_angle(TAU * t) * Vec2::new(82., 63.)).into(),
+        0.7,
+        12.,
+    );
+    s.pavilion([-48., -38., 15., 11.], 0.8, 4., TILE);
+    s.block(BARK, [-46., 44., 4., 23.], 1., 2.3);
+    // Two uneven stone legs support the Kotoji lantern at the waterline.
+    for x in [-1., 1.] {
+        s.block(STONE, [x, 50. + x, 0.56, 0.56], 0.8, 3.);
+    }
+    s.block(STONE, [0., 50., 2.6, 2.], 3., 4.4);
+    s.taper(STONE, [0., 50., 4., 4.], 4.4, 5.8, [0.45, 0.45]);
+}

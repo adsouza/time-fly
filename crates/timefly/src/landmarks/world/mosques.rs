@@ -220,3 +220,67 @@ pub(super) fn xian_mosque(s: &mut Site) {
         }
     }
 }
+pub(super) fn omar_ali(s: &mut Site) {
+    s.turn(WATER, [0., 0.], &[(94., 0.), (94., 0.8)]);
+    s.turn(GRASS, [0., -21.], &[(62., 0.8), (61., 1.3)]);
+    s.block(WHITE, [0., -20., 62., 48.], 1., 15.);
+    s.block(WHITE, [0., -20., 36., 36.], 14., 26.);
+    s.colonnade(PALE, [0., 8., 56.], 1., 12., 12, 1.4);
+    s.block(WHITE, [0., 6., 58., 7.], 12., 13.);
+    for i in -5..=5 {
+        let x = i as f32 * 4.7;
+        s.block(JADE, [x, 4., 3.2, 0.5], 1., 7.);
+        s.taper(JADE, [x, 4., 3.2, 0.5], 7., 10., [0.2, 0.5]);
+    }
+    bulb(s, GOLD, [0., -20.], 26., 13.);
+    minaret(s, WHITE, [-32., -7.], 52., 4.8);
+    for x in [-25., 25.] {
+        bulb(s, JADE, [x, -7.], 15., 5.);
+    }
+    s.block(PALE, [7., 40., 4., 61.], 2., 3.);
+    for j in 0..7 {
+        s.block(WHITE, [7., 13. + j as f32 * 9., 4., 1.], 0., 2.);
+    }
+    if s.phase.is_none() {
+        s.polygon(
+            GOLD,
+            &[
+                (-22., 70.),
+                (-12., 63.),
+                (20., 63.),
+                (32., 70.),
+                (20., 77.),
+                (-12., 77.),
+            ]
+            .map(Vec2::from),
+            0.7,
+            4.,
+        );
+        s.colonnade(WHITE, [5., 75., 24.], 4., 9., 6, 0.55);
+        s.colonnade(WHITE, [5., 65., 24.], 4., 9., 6, 0.55);
+        s.taper(JADE, [5., 70., 27., 13.], 9., 14., [17., 1.]);
+    }
+}
+pub(super) fn istiqlal(s: &mut Site) {
+    s.block(PALE, [0., 0., 160., 240.], 0., 1.);
+    s.block([193, 184, 158], [0., -54., 118., 113.], 1., 36.);
+    for x in [-59., 59.] {
+        for i in 0..23 {
+            s.block(WHITE, [x, -107. + 4.8 * i as f32, 2., 1.6], 1., 36.);
+        }
+    }
+    s.block(TILE, [0., 2.5, 116., 1.], 2., 34.);
+    s.colonnade(WHITE, [0., 3., 115.], 1., 36., 28, 1.5);
+    for y in [8., 15., 22., 29.] {
+        s.block(WHITE, [0., 3., 116., 1.6], y, y + 0.85);
+    }
+    s.dome_on(METAL, [0., -54.], 36., 23., 18.);
+    s.block(WHITE, [0., 8., 39., 36.], 1., 26.);
+    s.dome_on(METAL, [0., 8.], 26., 6., 5.);
+    for x in [-69., 69.] {
+        s.block(STONE, [x, 0., 12., 228.], 1., 12.);
+    }
+    s.block(STONE, [0., 108., 130., 12.], 1., 12.);
+    s.turn(WHITE, [63., 88.], &[(5., 1.), (3., 65.), (4., 67.)]);
+    s.roundel(TILE, [63., 88.], &[(2., 67.), (0.15, 96.)]);
+}

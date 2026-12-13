@@ -65,7 +65,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested, 88);
+    assert_eq!(tested, 96);
 }
 #[test]
 fn goryokaku_office_leaves_and_returns() {
@@ -174,5 +174,13 @@ fn kanazawa_gains_its_gate_but_keeps_the_passage() {
         let m = at("kanazawa", year);
         assert_eq!(occupied(&m, 0., 13.75, 50.), year == 2026);
         assert!(!occupied(&m, 0., 6., 50.));
+    }
+}
+#[test]
+fn bulguksa_keeps_the_pagodas_after_the_fire() {
+    for year in [1526, 1600, 1776] {
+        let m = at("bulguksa", year);
+        assert!(occupied(&m, 8., 11., 6.));
+        assert_eq!(occupied(&m, 22., 11., -23.), year != 1600);
     }
 }
