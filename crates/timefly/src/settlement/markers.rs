@@ -1,5 +1,6 @@
-//! Date-specific settlement centres, batched into one mesh in the active world's coordinates.
+//! Dated settlements and standalone landmarks, one batch for each in the active world.
 
+mod landmarks;
 mod spacing;
 
 use crate::globe::GlobeCamera;
@@ -31,7 +32,8 @@ const LAST_YEAR_EXCLUSIVE: i32 = 1820;
 
 #[derive(Asset, TypePath, AsBindGroup, Debug, Clone)]
 struct MarkerMaterial {
-    /// Globe pixel scale or regional radius at 720p, opacity, Earth radius, regional fog end.
+    /// Scale, opacity, Earth radius, regional fog end. Negative scale selects landmark
+    /// ink: globe diameter in physical pixels or regional radius at 720p.
     #[uniform(0)]
     style: Vec4,
 }
@@ -86,18 +88,28 @@ struct MarkerBatch {
     grid: Weak<RegionGrid>,
     has_sites: bool,
     globe: GlobeDots,
+    landmarks: bool,
+    wall_loaded: bool,
 }
 
 fn spawn(mut commands: Commands, mut materials: ResMut<Assets<MarkerMaterial>>) {
-    commands.spawn((
-        Name::new("Historical settlement markers"),
-        MarkerBatch::default(),
-        Mesh3d::default(),
-        MeshMaterial3d(materials.add(MarkerMaterial { style: Vec4::ZERO })),
-        Visibility::Hidden,
-        NoFrustumCulling,
-        RenderLayers::layer(FLY_LAYER),
-    ));
+    for (name, landmarks) in [
+        ("Historical settlement markers", false),
+        ("Landmark markers", true),
+    ] {
+        commands.spawn((
+            Name::new(name),
+            MarkerBatch {
+                landmarks,
+                ..default()
+            },
+            Mesh3d::default(),
+            MeshMaterial3d(materials.add(MarkerMaterial { style: Vec4::ZERO })),
+            Visibility::Hidden,
+            NoFrustumCulling,
+            RenderLayers::layer(FLY_LAYER),
+        ));
+    }
 }
 
 fn region_style(agl_m: f64, sea_level_m: f32) -> Vec4 {
@@ -135,34 +147,29 @@ fn regional_centres(age: YearsBp, grid: &RegionGrid) -> Vec<Vec3> {
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct MarkerDot {
     centre: Vec3,
-    globe_diameter_px: f32,
+    /// Settlement diameter on the globe, or the distance at which a regional star disappears.
+    size: f32,
 }
 
 impl MarkerDot {
     fn single(centre: Vec3) -> Self {
-        Self {
-            centre,
-            globe_diameter_px: 1.,
-        }
+        Self { centre, size: 1. }
     }
 
     fn group(centre: Vec3) -> Self {
-        Self {
-            centre,
-            globe_diameter_px: 4.,
-        }
+        Self { centre, size: 4. }
     }
 }
 
 fn marker_mesh(dots: &[MarkerDot]) -> Mesh {
-    // Three co-located vertices. UV_0 carries the billboard corner index and globe diameter.
+    // Three co-located vertices. UV_0 carries the billboard corner index and size.
     let positions: Vec<_> = dots
         .iter()
         .flat_map(|dot| [dot.centre.to_array(); 3])
         .collect();
     let corners: Vec<_> = dots
         .iter()
-        .flat_map(|dot| [0., 1., 2.].map(|corner| [corner, dot.globe_diameter_px]))
+        .flat_map(|dot| [0., 1., 2.].map(|corner| [corner, dot.size]))
         .collect();
     Mesh::new(
         PrimitiveTopology::TriangleList,
@@ -188,7 +195,8 @@ fn update(
     cameras: Query<(&Camera, &Transform), GlobeCameraFilter>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<MarkerMaterial>>,
-    batch: Single<(
+    wall: crate::landmarks::wall_scene::WallData,
+    mut batches: Query<(
         &mut MarkerBatch,
         &mut Mesh3d,
         &MeshMaterial3d<MarkerMaterial>,
@@ -196,86 +204,100 @@ fn update(
         &mut Visibility,
     )>,
 ) {
-    let (mut batch, mut mesh, material, mut transform, mut visibility) = batch.into_inner();
-    let Some(place) = place
-        .0
-        .filter(|p| YearsBp(p.era_years) > YearsBp::of_year(LAST_YEAR_EXCLUSIVE))
-    else {
-        visibility.set_if_neq(Visibility::Hidden);
-        return;
-    };
-    let age = YearsBp(place.era_years);
-    let (grid, mut style, translation) = match place.world {
-        ShotWorld::Globe => (
-            None,
-            Vec4::new(1., 0.9, EARTH_RADIUS_KM as f32, 0.),
-            Vec3::ZERO,
-        ),
-        ShotWorld::Region => {
-            let Some(scene) = scene.as_deref() else {
-                visibility.set_if_neq(Visibility::Hidden);
-                return;
-            };
-            let foot = flight_surface_m(&scene.grid, &scene.settings, fly.pos_m.x, fly.pos_m.z);
-            (
-                Some(&scene.grid),
-                region_style(fly.pos_m.y - foot, fly.pos_m.y as f32),
-                origin.to_render(bevy::math::DVec3::ZERO),
-            )
-        }
-    };
-    style.y *= 1. - cloud.0;
-    if style.y <= 1. / 255. {
-        visibility.set_if_neq(Visibility::Hidden);
-        return;
-    }
-
-    let grid_key = grid.map(Arc::downgrade).unwrap_or_default();
-    let changed = batch.age != Some(age) || !batch.grid.ptr_eq(&grid_key);
-    let points = if let Some(grid) = grid {
-        changed.then(|| {
-            regional_centres(age, grid)
-                .into_iter()
-                .map(MarkerDot::single)
-                .collect()
-        })
-    } else {
-        let Some((view, pixel_scale)) = cameras.iter().find_map(|(camera, pose)| {
-            Some((
-                GlobeView::from_camera(camera, pose)?,
-                camera.target_scaling_factor()?,
-            ))
+    let sections = wall.sections();
+    for (mut batch, mut mesh, material, mut transform, mut visibility) in &mut batches {
+        let Some(place) = place.0.filter(|p| {
+            batch.landmarks || YearsBp(p.era_years) > YearsBp::of_year(LAST_YEAR_EXCLUSIVE)
         }) else {
             visibility.set_if_neq(Visibility::Hidden);
-            return;
+            continue;
         };
-        style.x = pixel_scale;
+        let age = YearsBp(place.era_years);
+        let grid = match place.world {
+            ShotWorld::Globe => None,
+            ShotWorld::Region => {
+                let Some(scene) = scene.as_deref().filter(|s| s.grid.spec.snapshot == age) else {
+                    visibility.set_if_neq(Visibility::Hidden);
+                    continue;
+                };
+                Some(scene)
+            }
+        };
+        let grid_key = grid.map(|s| Arc::downgrade(&s.grid)).unwrap_or_default();
+        let changed = batch.age != Some(age)
+            || !batch.grid.ptr_eq(&grid_key)
+            || (batch.landmarks && batch.wall_loaded != sections.is_some());
+
+        let (mut style, translation, points) = if let Some(scene) = grid {
+            let style = if batch.landmarks {
+                landmarks::region_style(fly.pos_m.y as f32)
+            } else {
+                let foot = flight_surface_m(&scene.grid, &scene.settings, fly.pos_m.x, fly.pos_m.z);
+                region_style(fly.pos_m.y - foot, fly.pos_m.y as f32)
+            };
+            let points = changed.then(|| {
+                if batch.landmarks {
+                    landmarks::regional(&scene.grid, sections)
+                } else {
+                    regional_centres(age, &scene.grid)
+                        .into_iter()
+                        .map(MarkerDot::single)
+                        .collect()
+                }
+            });
+            (style, origin.to_render(bevy::math::DVec3::ZERO), points)
+        } else {
+            let Some((view, pixel_scale)) = cameras.iter().find_map(|(camera, pose)| {
+                Some((
+                    GlobeView::from_camera(camera, pose)?,
+                    camera.target_scaling_factor()?,
+                ))
+            }) else {
+                visibility.set_if_neq(Visibility::Hidden);
+                continue;
+            };
+            if changed {
+                batch.globe = if batch.landmarks {
+                    landmarks::globe(age, sections)
+                } else {
+                    GlobeDots::at(age)
+                };
+            }
+            let scale = if batch.landmarks {
+                -landmarks::diameter_px(place.altitude_m)
+            } else {
+                pixel_scale
+            };
+            (
+                Vec4::new(scale, 0.9, EARTH_RADIUS_KM as f32, 0.),
+                Vec3::ZERO,
+                batch.globe.select(view),
+            )
+        };
+        style.y *= 1. - cloud.0;
+        if let Some(points) = points {
+            batch.has_sites = !points.is_empty();
+            if batch.has_sites {
+                mesh.0 = meshes.add(marker_mesh(&points));
+            }
+        }
         if changed {
-            batch.globe = GlobeDots::at(age);
+            batch.age = Some(age);
+            batch.grid = grid_key;
+            batch.wall_loaded = sections.is_some();
         }
-        batch.globe.select(view)
-    };
-    if let Some(points) = points {
-        batch.has_sites = !points.is_empty();
-        if batch.has_sites {
-            mesh.0 = meshes.add(marker_mesh(&points));
+        if !batch.has_sites || style.y <= 1. / 255. {
+            visibility.set_if_neq(Visibility::Hidden);
+            continue;
         }
+        if let Some(mut m) = materials.get_mut(&material.0)
+            && m.style != style
+        {
+            m.style = style;
+        }
+        transform.set_if_neq(Transform::from_translation(translation));
+        visibility.set_if_neq(Visibility::Visible);
     }
-    if changed {
-        batch.age = Some(age);
-        batch.grid = grid_key;
-    }
-    if !batch.has_sites {
-        visibility.set_if_neq(Visibility::Hidden);
-        return;
-    }
-    if let Some(mut m) = materials.get_mut(&material.0)
-        && m.style != style
-    {
-        m.style = style;
-    }
-    transform.set_if_neq(Transform::from_translation(translation));
-    visibility.set_if_neq(Visibility::Visible);
 }
 
 #[cfg(test)]

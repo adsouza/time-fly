@@ -319,6 +319,7 @@
     },
     {
       "id": "chateau-de-chambord",
+      "outside_city": true,
       "rank": 125,
       "group": "chateau-de-chambord",
       "name": "Château de Chambord",
@@ -1201,6 +1202,7 @@
     },
     {
       "id": "spring-temple-buddha",
+      "outside_city": true,
       "rank": 127,
       "group": "spring-temple-buddha",
       "name": "Spring Temple Buddha",
@@ -1373,6 +1375,7 @@
     },
     {
       "id": "silbury-hill",
+      "outside_city": true,
       "rank": 130,
       "group": "silbury-hill",
       "name": "Silbury Hill",
@@ -3362,6 +3365,7 @@
     },
     {
       "id": "qin-mausoleum",
+      "outside_city": true,
       "rank": 97,
       "group": "qin-mausoleum",
       "name": "Mausoleum of the First Qin Emperor",
@@ -3670,6 +3674,7 @@
     },
     {
       "id": "prambanan",
+      "outside_city": true,
       "rank": 101,
       "group": "prambanan",
       "name": "Prambanan Temple Compounds",
@@ -4114,6 +4119,7 @@
     },
     {
       "id": "carnac-menec",
+      "outside_city": true,
       "rank": 105,
       "group": "carnac",
       "name": "Carnac alignments",
@@ -4333,6 +4339,7 @@
     },
     {
       "id": "newgrange",
+      "outside_city": true,
       "rank": 106,
       "group": "newgrange",
       "name": "Newgrange",
@@ -5780,6 +5787,7 @@
     },
     {
       "id": "stonehenge",
+      "outside_city": true,
       "rank": 5,
       "group": "stonehenge",
       "name": "Stonehenge",
@@ -8125,6 +8133,7 @@
     },
     {
       "id": "panama-gatun-locks",
+      "outside_city": true,
       "rank": 10,
       "group": "panama-canal",
       "name": "Gatun Locks",
@@ -8170,6 +8179,7 @@
     },
     {
       "id": "panama-pedro-miguel-locks",
+      "outside_city": true,
       "rank": 10,
       "group": "panama-canal",
       "name": "Pedro Miguel Locks",
@@ -8215,6 +8225,7 @@
     },
     {
       "id": "panama-miraflores-locks",
+      "outside_city": true,
       "rank": 10,
       "group": "panama-canal",
       "name": "Miraflores Locks",
@@ -8260,6 +8271,7 @@
     },
     {
       "id": "panama-agua-clara-locks",
+      "outside_city": true,
       "rank": 10,
       "group": "panama-canal",
       "name": "Agua Clara Locks",
@@ -8304,6 +8316,7 @@
     },
     {
       "id": "panama-cocoli-locks",
+      "outside_city": true,
       "rank": 10,
       "group": "panama-canal",
       "name": "Cocolí Locks",
@@ -8348,6 +8361,7 @@
     },
     {
       "id": "abu-simbel",
+      "outside_city": true,
       "rank": 11,
       "group": "abu-simbel",
       "name": "Abu Simbel",
@@ -8390,6 +8404,7 @@
     },
     {
       "id": "abu-simbel-original",
+      "outside_city": true,
       "rank": 11,
       "group": "abu-simbel",
       "name": "Abu Simbel",
@@ -8567,6 +8582,7 @@
     },
     {
       "id": "ahu-tongariki",
+      "outside_city": true,
       "rank": 12,
       "group": "moai",
       "name": "Ahu Tongariki",
@@ -8671,6 +8687,7 @@
     },
     {
       "id": "ahu-akivi",
+      "outside_city": true,
       "rank": 12,
       "group": "moai",
       "name": "Ahu Akivi",
@@ -8796,6 +8813,7 @@
     },
     {
       "id": "bamiyan-buddhas",
+      "outside_city": true,
       "rank": 13,
       "group": "bamiyan",
       "name": "Buddhas of Bamiyan",
@@ -10144,6 +10162,7 @@
     },
     {
       "id": "mount-rushmore",
+      "outside_city": true,
       "rank": 36,
       "group": "mount-rushmore",
       "name": "Mount Rushmore",
@@ -11148,6 +11167,7 @@
     },
     {
       "id": "mont-saint-michel",
+      "outside_city": true,
       "rank": 19,
       "group": "mont-saint-michel",
       "name": "Mont-Saint-Michel",
@@ -15798,6 +15818,7 @@
     },
     {
       "id": "aswan-high-dam",
+      "outside_city": true,
       "rank": 18,
       "group": "aswan",
       "name": "Aswan High Dam",
@@ -16313,6 +16334,7 @@
     },
     {
       "id": "angkor-wat",
+      "outside_city": true,
       "rank": 22,
       "group": "angkor",
       "name": "Angkor Wat",
@@ -17664,6 +17686,7 @@
     },
     {
       "id": "machu-picchu",
+      "outside_city": true,
       "rank": 26,
       "group": "machu-picchu",
       "name": "Machu Picchu",
@@ -18970,6 +18993,7 @@
     },
     {
       "id": "teotihuacan-sun",
+      "outside_city": true,
       "rank": 30,
       "group": "teotihuacan",
       "name": "Teotihuacán",
@@ -23294,6 +23318,7 @@
     },
     {
       "id": "three-gorges-dam",
+      "outside_city": true,
       "rank": 32,
       "group": "three-gorges",
       "name": "Three Gorges Dam",
@@ -23455,6 +23480,7 @@
     },
     {
       "id": "sigiriya",
+      "outside_city": true,
       "rank": 35,
       "group": "sigiriya",
       "name": "Sigiriya",
@@ -23603,6 +23629,7 @@
     },
     {
       "id": "bagan",
+      "outside_city": true,
       "rank": 33,
       "group": "bagan",
       "name": "Bagan",
@@ -31364,6 +31391,7 @@
     },
     {
       "id": "chichen-itza",
+      "outside_city": true,
       "rank": 40,
       "group": "chichen-itza",
       "name": "Chichén Itzá",
@@ -34059,6 +34087,7 @@
     },
     {
       "id": "hoover-dam",
+      "outside_city": true,
       "rank": 24,
       "group": "hoover",
       "name": "Hoover Dam",
@@ -34167,6 +34196,7 @@
     },
     {
       "id": "lalibela-giyorgis",
+      "outside_city": true,
       "rank": 54,
       "group": "lalibela",
       "name": "Rock-Hewn Churches of Lalibela",
@@ -38269,6 +38299,7 @@
     },
     {
       "id": "tikal-temple-i",
+      "outside_city": true,
       "rank": 59,
       "group": "tikal",
       "name": "Tikal",
@@ -40596,6 +40627,7 @@
     },
     {
       "id": "djoser",
+      "outside_city": true,
       "rank": 61,
       "group": "saqqara",
       "name": "Step Pyramid of Djoser",
@@ -40724,6 +40756,7 @@
     },
     {
       "id": "great-zimbabwe",
+      "outside_city": true,
       "rank": 62,
       "group": "great-zimbabwe",
       "name": "Great Zimbabwe",
@@ -43000,6 +43033,7 @@
     },
     {
       "id": "petra-treasury",
+      "outside_city": true,
       "rank": 66,
       "group": "petra",
       "name": "Petra, Al-Khazneh",
@@ -43054,6 +43088,7 @@
     },
     {
       "id": "serpent-mound",
+      "outside_city": true,
       "rank": 67,
       "group": "serpent-mound",
       "name": "Serpent Mound",
@@ -43132,6 +43167,7 @@
     },
     {
       "id": "ziggurat-of-ur",
+      "outside_city": true,
       "rank": 68,
       "group": "ur",
       "name": "Great Ziggurat of Ur",
@@ -43214,6 +43250,7 @@
     },
     {
       "id": "pont-du-gard",
+      "outside_city": true,
       "rank": 69,
       "group": "pont-du-gard",
       "name": "Pont du Gard",
@@ -43286,6 +43323,7 @@
     },
     {
       "id": "meroe-north",
+      "outside_city": true,
       "rank": 45,
       "group": "meroe",
       "name": "Pyramids of Meroë",
@@ -43397,6 +43435,7 @@
     },
     {
       "id": "meroe-south",
+      "outside_city": true,
       "rank": 45,
       "group": "meroe",
       "name": "Pyramids of Meroë · south cemetery",
@@ -43543,6 +43582,7 @@
     },
     {
       "id": "meroe-west",
+      "outside_city": true,
       "rank": 45,
       "group": "meroe",
       "name": "Pyramids of Meroë · west cemetery",
@@ -43890,6 +43930,7 @@
     },
     {
       "id": "afsluitdijk",
+      "outside_city": true,
       "rank": 72,
       "group": "zuiderzee",
       "name": "Afsluitdijk and the IJsselmeer",
@@ -44041,6 +44082,7 @@
     },
     {
       "id": "flevoland-wortman",
+      "outside_city": true,
       "rank": 73,
       "group": "flevoland",
       "name": "Flevoland polders · Eastern Flevoland",
@@ -44081,6 +44123,7 @@
     },
     {
       "id": "flevoland-kuffeler",
+      "outside_city": true,
       "rank": 73,
       "group": "flevoland",
       "name": "Flevoland polders · Southern Flevoland",
@@ -44121,6 +44164,7 @@
     },
     {
       "id": "delta-works",
+      "outside_city": true,
       "rank": 84,
       "group": "delta-works",
       "name": "Delta Works · Eastern Scheldt barrier",
@@ -44262,6 +44306,7 @@
     },
     {
       "id": "delta-zandkreekdam",
+      "outside_city": true,
       "rank": 84,
       "group": "delta-works",
       "name": "Delta Works · Zandkreekdam",
@@ -44330,6 +44375,7 @@
     },
     {
       "id": "delta-veerse-gatdam",
+      "outside_city": true,
       "rank": 84,
       "group": "delta-works",
       "name": "Delta Works · Veerse Gatdam",
@@ -44453,6 +44499,7 @@
     },
     {
       "id": "delta-grevelingendam",
+      "outside_city": true,
       "rank": 84,
       "group": "delta-works",
       "name": "Delta Works · Grevelingendam",
@@ -44661,6 +44708,7 @@
     },
     {
       "id": "delta-brouwersdam",
+      "outside_city": true,
       "rank": 84,
       "group": "delta-works",
       "name": "Delta Works · Brouwersdam",
@@ -44894,6 +44942,7 @@
     },
     {
       "id": "delta-oesterdam",
+      "outside_city": true,
       "rank": 84,
       "group": "delta-works",
       "name": "Delta Works · Oesterdam",
@@ -45212,6 +45261,7 @@
     },
     {
       "id": "delta-philipsdam-krammersluizen",
+      "outside_city": true,
       "rank": 84,
       "group": "delta-works",
       "name": "Delta Works · Philipsdam",
@@ -45497,6 +45547,7 @@
     },
     {
       "id": "delta-bathse-spuisluis",
+      "outside_city": true,
       "rank": 84,
       "group": "delta-works",
       "name": "Delta Works · Bathse discharge sluice",
@@ -45539,6 +45590,7 @@
     },
     {
       "id": "delta-volkerak",
+      "outside_city": true,
       "rank": 84,
       "group": "delta-works",
       "name": "Delta Works · Volkerak locks",
@@ -45596,6 +45648,7 @@
     },
     {
       "id": "delta-haringvliet",
+      "outside_city": true,
       "rank": 84,
       "group": "delta-works",
       "name": "Delta Works · Haringvliet sluices",
@@ -45787,6 +45840,7 @@
     },
     {
       "id": "borobudur",
+      "outside_city": true,
       "rank": 75,
       "group": "borobudur",
       "name": "Borobudur",
@@ -45873,6 +45927,7 @@
     },
     {
       "id": "banaue",
+      "outside_city": true,
       "rank": 76,
       "group": "banaue",
       "name": "Banaue rice terraces · Batad",
@@ -46745,6 +46800,7 @@
     },
     {
       "id": "bourtange",
+      "outside_city": true,
       "rank": 78,
       "group": "bourtange",
       "name": "Fort Bourtange",
@@ -47003,6 +47059,7 @@
     },
     {
       "id": "gobekli-tepe",
+      "outside_city": true,
       "rank": 47,
       "group": "gobekli-tepe",
       "name": "Göbekli Tepe",
@@ -47277,6 +47334,7 @@
     },
     {
       "id": "arecibo",
+      "outside_city": true,
       "rank": 79,
       "group": "arecibo",
       "name": "Arecibo Observatory",
@@ -47689,6 +47747,7 @@
     },
     {
       "id": "kansai",
+      "outside_city": true,
       "rank": 81,
       "group": "kansai",
       "name": "Kansai International Airport",
@@ -47969,6 +48028,7 @@
     },
     {
       "id": "bingham-canyon",
+      "outside_city": true,
       "rank": 85,
       "group": "bingham-canyon",
       "name": "Bingham Canyon Mine",
@@ -48071,6 +48131,7 @@
     },
     {
       "id": "garzweiler-i",
+      "outside_city": true,
       "rank": 87,
       "group": "garzweiler",
       "name": "Garzweiler I",
@@ -48190,6 +48251,7 @@
     },
     {
       "id": "garzweiler-ii",
+      "outside_city": true,
       "rank": 87,
       "group": "garzweiler",
       "name": "Garzweiler II",
@@ -48393,6 +48455,7 @@
     },
     {
       "id": "glen-canyon",
+      "outside_city": true,
       "rank": 88,
       "group": "glen-canyon",
       "name": "Glen Canyon Dam and Lake Powell",
@@ -48681,6 +48744,7 @@
     },
     {
       "id": "forth-bridge",
+      "outside_city": true,
       "rank": 89,
       "group": "forth-bridge",
       "name": "Forth Bridge",
@@ -48719,6 +48783,7 @@
     },
     {
       "id": "millau-viaduct",
+      "outside_city": true,
       "rank": 90,
       "group": "millau-viaduct",
       "name": "Millau Viaduct",
@@ -48757,6 +48822,7 @@
     },
     {
       "id": "statue-of-unity",
+      "outside_city": true,
       "rank": 91,
       "group": "statue-of-unity",
       "name": "Statue of Unity",
@@ -48795,6 +48861,7 @@
     },
     {
       "id": "fast",
+      "outside_city": true,
       "rank": 92,
       "group": "fast",
       "name": "Five-hundred-meter Aperture Spherical Telescope",
@@ -48909,6 +48976,7 @@
     },
     {
       "id": "akosombo",
+      "outside_city": true,
       "rank": 93,
       "group": "akosombo",
       "name": "Akosombo Dam and Lake Volta",
@@ -49125,6 +49193,7 @@
     },
     {
       "id": "itaipu",
+      "outside_city": true,
       "rank": 94,
       "group": "itaipu",
       "name": "Itaipu Dam",
@@ -49563,6 +49632,7 @@
     },
     {
       "id": "monks-mound",
+      "outside_city": true,
       "rank": 49,
       "group": "cahokia",
       "name": "Monks Mound",
@@ -49827,6 +49897,7 @@
     },
     {
       "id": "hadrians-wall",
+      "outside_city": true,
       "rank": 51,
       "group": "hadrians-wall",
       "name": "Hadrian’s Wall",
@@ -49986,6 +50057,7 @@
     },
     {
       "id": "cliff-palace",
+      "outside_city": true,
       "rank": 135,
       "group": "cliff-palace",
       "name": "Cliff Palace",
@@ -50036,6 +50108,7 @@
     },
     {
       "id": "pueblo-bonito",
+      "outside_city": true,
       "rank": 136,
       "group": "pueblo-bonito",
       "name": "Pueblo Bonito",
@@ -50279,6 +50352,7 @@
     },
     {
       "id": "monte-alban",
+      "outside_city": true,
       "rank": 138,
       "group": "monte-alban",
       "name": "Monte Albán",
@@ -50553,6 +50627,7 @@
     },
     {
       "id": "akapana",
+      "outside_city": true,
       "rank": 139,
       "group": "akapana",
       "name": "Akapana",
@@ -50641,6 +50716,7 @@
     },
     {
       "id": "poverty-point",
+      "outside_city": true,
       "rank": 140,
       "group": "poverty-point",
       "name": "Poverty Point",
@@ -51022,6 +51098,7 @@
     },
     {
       "id": "tarbela",
+      "outside_city": true,
       "rank": 109,
       "group": "tarbela",
       "name": "Tarbela Dam",
@@ -51188,6 +51265,7 @@
     },
     {
       "id": "renaissance-dam",
+      "outside_city": true,
       "rank": 110,
       "group": "renaissance-dam",
       "name": "Grand Ethiopian Renaissance Dam",
@@ -51755,6 +51833,7 @@
     },
     {
       "id": "coulee",
+      "outside_city": true,
       "rank": 116,
       "group": "coulee",
       "name": "Grand Coulee Dam",
@@ -52185,6 +52264,7 @@
     },
     {
       "id": "kariba",
+      "outside_city": true,
       "rank": 118,
       "group": "kariba",
       "name": "Kariba Dam",
@@ -52364,6 +52444,7 @@
     },
     {
       "id": "neuschwanstein",
+      "outside_city": true,
       "rank": 119,
       "group": "neuschwanstein",
       "name": "Neuschwanstein Castle",
@@ -53076,6 +53157,7 @@
     },
     {
       "id": "citadelle-laferriere",
+      "outside_city": true,
       "rank": 147,
       "group": "citadelle-laferriere",
       "name": "Citadelle Laferrière",
@@ -53143,6 +53225,7 @@
     },
     {
       "id": "las-lajas",
+      "outside_city": true,
       "rank": 149,
       "group": "las-lajas",
       "name": "Las Lajas Sanctuary",
@@ -53409,6 +53492,7 @@
     },
     {
       "id": "krak-des-chevaliers",
+      "outside_city": true,
       "rank": 156,
       "group": "krak-des-chevaliers",
       "name": "Krak des Chevaliers",
@@ -53842,6 +53926,7 @@
     },
     {
       "id": "santa-teresa",
+      "outside_city": true,
       "rank": 167,
       "group": "santa-teresa",
       "name": "Fortaleza de Santa Teresa",
@@ -53887,6 +53972,7 @@
     },
     {
       "id": "kizhi",
+      "outside_city": true,
       "rank": 168,
       "group": "kizhi",
       "name": "Kizhi Pogost",
@@ -54194,6 +54280,7 @@
     },
     {
       "id": "good-shepherd-tekapo",
+      "outside_city": true,
       "rank": 175,
       "group": "good-shepherd-tekapo",
       "name": "Church of the Good Shepherd",
@@ -54353,6 +54440,7 @@
     },
     {
       "id": "ronchamp",
+      "outside_city": true,
       "rank": 179,
       "group": "ronchamp",
       "name": "Notre-Dame du Haut",
@@ -55108,6 +55196,7 @@
     },
     {
       "id": "fallingwater",
+      "outside_city": true,
       "rank": 200,
       "group": "fallingwater",
       "name": "Fallingwater",
@@ -55683,6 +55772,7 @@
     },
     {
       "id": "kailasa-ellora",
+      "outside_city": true,
       "rank": 216,
       "group": "kailasa-ellora",
       "name": "Kailasa Temple at Ellora",
@@ -56576,6 +56666,7 @@
     },
     {
       "id": "hanging-temple",
+      "outside_city": true,
       "rank": 240,
       "group": "hanging-temple",
       "name": "Hanging Temple",
@@ -56609,6 +56700,7 @@
     },
     {
       "id": "bulguksa",
+      "outside_city": true,
       "rank": 241,
       "group": "bulguksa",
       "name": "Bulguksa",
@@ -56670,6 +56762,7 @@
     },
     {
       "id": "butchart",
+      "outside_city": true,
       "rank": 242,
       "group": "butchart",
       "name": "Butchart Gardens",
@@ -56907,6 +57000,7 @@
     },
     {
       "id": "ulun-danu",
+      "outside_city": true,
       "rank": 248,
       "group": "ulun-danu",
       "name": "Pura Ulun Danu Beratan",
@@ -57003,6 +57097,7 @@
     },
     {
       "id": "keukenhof",
+      "outside_city": true,
       "rank": 251,
       "group": "keukenhof",
       "name": "Keukenhof",
@@ -57178,6 +57273,7 @@
     },
     {
       "id": "philae-original",
+      "outside_city": true,
       "rank": 256,
       "group": "philae",
       "name": "Philae temple complex",
@@ -57258,6 +57354,7 @@
     },
     {
       "id": "philae",
+      "outside_city": true,
       "rank": 256,
       "group": "philae",
       "name": "Philae temple complex",
@@ -57292,6 +57389,7 @@
     },
     {
       "id": "hatshepsut",
+      "outside_city": true,
       "rank": 257,
       "group": "hatshepsut",
       "name": "Mortuary Temple of Hatshepsut",
@@ -57607,6 +57705,7 @@
     },
     {
       "id": "inscriptions",
+      "outside_city": true,
       "rank": 265,
       "group": "inscriptions",
       "name": "Temple of the Inscriptions",
@@ -57654,6 +57753,7 @@
     },
     {
       "id": "cosmic-speculation",
+      "outside_city": true,
       "rank": 266,
       "group": "cosmic-speculation",
       "name": "Garden of Cosmic Speculation",
@@ -57894,6 +57994,7 @@
     },
     {
       "id": "paro-taktsang",
+      "outside_city": true,
       "rank": 272,
       "group": "paro-taktsang",
       "name": "Paro Taktsang",
@@ -57955,6 +58056,7 @@
     },
     {
       "id": "concordia",
+      "outside_city": true,
       "rank": 273,
       "group": "concordia",
       "name": "Temple of Concordia",
@@ -58106,6 +58208,7 @@
     },
     {
       "id": "ta-prohm",
+      "outside_city": true,
       "rank": 275,
       "group": "ta-prohm",
       "name": "Ta Prohm",
@@ -58173,6 +58276,7 @@
     },
     {
       "id": "bayon",
+      "outside_city": true,
       "rank": 276,
       "group": "bayon",
       "name": "Bayon",
@@ -58207,6 +58311,7 @@
     },
     {
       "id": "konark",
+      "outside_city": true,
       "rank": 277,
       "group": "konark",
       "name": "Konark Sun Temple",
@@ -59144,6 +59249,7 @@
     },
     {
       "id": "efteling-entrance",
+      "outside_city": true,
       "rank": 298,
       "group": "efteling-entrance",
       "name": "Efteling · House of the Five Senses",
@@ -79095,6 +79201,7 @@
     },
     {
       "id": "crossing-landwasser",
+      "outside_city": true,
       "rank": 897,
       "group": "crossing-landwasser",
       "name": "Landwasser Viaduct",
@@ -79252,6 +79359,7 @@
     },
     {
       "id": "crossing-chengyang",
+      "outside_city": true,
       "rank": 901,
       "group": "crossing-chengyang",
       "name": "Chengyang Wind and Rain Bridge",
@@ -79287,6 +79395,7 @@
     },
     {
       "id": "crossing-victoria-falls",
+      "outside_city": true,
       "rank": 902,
       "group": "crossing-victoria-falls",
       "name": "Victoria Falls Bridge",
@@ -79574,6 +79683,7 @@
     },
     {
       "id": "crossing-qeswachaka",
+      "outside_city": true,
       "rank": 909,
       "group": "crossing-qeswachaka",
       "name": "Q’eswachaka",
@@ -79644,6 +79754,7 @@
     },
     {
       "id": "crossing-bixby",
+      "outside_city": true,
       "rank": 911,
       "group": "crossing-bixby",
       "name": "Bixby Creek Bridge",
@@ -80051,6 +80162,7 @@
     },
     {
       "id": "crossing-nongriat",
+      "outside_city": true,
       "rank": 918,
       "group": "crossing-nongriat",
       "name": "Double Decker Living Root Bridge",
@@ -80157,6 +80269,7 @@
     },
     {
       "id": "crossing-huajiang",
+      "outside_city": true,
       "rank": 921,
       "group": "crossing-huajiang",
       "name": "Huajiang Grand Canyon Bridge",
@@ -80192,6 +80305,7 @@
     },
     {
       "id": "crossing-sea-cliff",
+      "outside_city": true,
       "rank": 922,
       "group": "crossing-sea-cliff",
       "name": "Sea Cliff Bridge",
@@ -80717,6 +80831,7 @@
     },
     {
       "id": "semuc-champey",
+      "outside_city": true,
       "rank": 928,
       "group": "semuc-champey",
       "name": "Semuc Champey",
