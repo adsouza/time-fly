@@ -374,30 +374,51 @@ impl CaptionTile {
                 _ => None,
             }
         });
-        // Where both county and state are available, prefer the state.
+        // Display country, state/province and one local administration.
+        // OHM's own levels are 2, 3/4 and 5+ respectively. A district can
+        // coexist with a supplemented province. Overlapping district records
+        // sometimes retain an old name, so prefer the most recent start.
+        let three_levels = matches!(country, Some("India" | "China"));
+        let district = if local && three_levels {
+            named
+                .iter()
+                .map(|(r, _)| *r)
+                .filter(|r| !r.disputed && r.level > 4)
+                .max_by(|a, b| a.start.total_cmp(&b.start))
+                .map(|r| r.source_id.as_str())
+        } else {
+            None
+        };
         let division = if country.is_some() && levels.clone().any(|l| l == 4) {
             Some(4)
+        } else if three_levels {
+            Some(3)
         } else {
             levels.max()
         };
-        let province =
-            if local && country == Some("China") && (english(lang) || division == Some(2)) {
-                match territory {
-                    Some(super::territories::Area::HongKong) => Some("Hong Kong"),
-                    Some(super::territories::Area::Macao) => Some("Macao"),
-                    _ => super::territories::province(lon, lat, year, lang),
-                }
-            } else {
-                None
-            };
+        let province = if local
+            && country == Some("China")
+            && (english(lang)
+                || !named
+                    .iter()
+                    .any(|(r, _)| !r.disputed && (3..=4).contains(&r.level)))
+        {
+            match territory {
+                Some(super::territories::Area::HongKong) => Some("Hong Kong"),
+                Some(super::territories::Area::Macao) => Some("Macao"),
+                _ => super::territories::province(lon, lat, year, lang),
+            }
+        } else {
+            None
+        };
         let mut labels: Vec<_> = named
             .into_iter()
             .filter(|(r, _)| {
                 r.disputed
-                    || top.is_none()
                     || r.level == 2
-                    || Some(r.level) == top
-                    || local && province.is_none() && Some(r.level) == division
+                    || (!three_levels && (top.is_none() || Some(r.level) == top))
+                    || (local && province.is_none() && Some(r.level) == division)
+                    || district == Some(r.source_id.as_str())
             })
             .map(|(r, (n, approximate))| {
                 (
@@ -417,18 +438,6 @@ impl CaptionTile {
             .collect();
         if let Some(name) = province {
             labels.push((false, std::cmp::Reverse(4), name.to_owned()));
-        }
-        // Match the survey's level-1 United States Empire convention.
-        // Keep a real level-1 record if a later survey supplies one.
-        if top == Some(2) && english(lang) {
-            let empire = match country {
-                Some("India") => Some("Indian Empire"),
-                Some("China") => Some("Chinese Empire"),
-                _ => None,
-            };
-            if let Some(label) = empire {
-                labels.push((false, std::cmp::Reverse(1), label.to_owned()));
-            }
         }
         labels.sort();
         if let Some(line) = regional_label {

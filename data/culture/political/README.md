@@ -124,15 +124,20 @@ Nunaat is the game’s preferred short form. English jurisdiction labels, Arctic
 
 ## Modern states and provinces
 
-The English political line uses “Indian Empire” and “Chinese Empire” as editorial labels, following the survey’s “United States Empire” convention. The labels follow the active level-2 India and People’s Republic of China records from 26 January 1950 and 1 October 1949 respectively. Earlier governments and territories under other administrations retain their own names. The specific rules for Kashmir, Tibet and Taiwan take priority. These choices affect flight captions only.
+India and China use three display levels. The country is level 1, the state, province or equivalent is level 2, and a metro area, county or district is level 3. The flight shows the most specific name first. At high altitude only the country remains in the political line. Dated regional rules for Kashmir, Tibet and Taiwan still take priority.
 
-| Sample at the 2026 stop | Regional flight | High altitude |
-| --- | --- | --- |
-| Chicago | Illinois · United States · United States Empire | United States · United States Empire |
-| Mumbai | Maharashtra · India · Indian Empire | India · Indian Empire |
-| Guangzhou | Guangdong · China · Chinese Empire | China · Chinese Empire |
+| Sample at the 2026 stop | Place line | Regional jurisdiction line | High altitude |
+| --- | --- | --- | --- |
+| Mumbai | Mumbai | Maharashtra · India | India |
+| Indore city centre | Indore | Madhya Pradesh · India | India |
+| Indore district outside the city label | — | Indore · Madhya Pradesh · India | India |
+| Palakkad district | — | Palakkad District · Kerala · India | India |
+| Guangzhou | Guangzhou | Guangdong · China | China |
+| Pukou district | — | 浦口区 · Jiangsu · China | China |
 
-When the survey carries both a state and a district or county, the game prefers the state in modern India, China and the US. The US change applies from the 1991 stop. Identical place and division names appear only once. The game keeps existing higher-level survey records and explicit disputes.
+The survey retains its own administrative levels. The game reads the active country record (OHM level 2) for India from 26 January 1950 and the People’s Republic of China from 1 October 1949. It keeps the state or province (OHM level 4, or level 3 where applicable) alongside a more local record (OHM level 5 or higher). Among overlapping local records the most recent start wins, so the older South Malabar name does not displace Palakkad. Disputed records remain visible. A name on the place line appears only once. Gaps in the survey can leave a level empty.
+
+The US keeps its existing survey hierarchy, with a state preferred over a county from the 1991 stop.
 
 The [mainland province supplement](china-provinces.json) covers 30 provincial divisions using Natural Earth 5.1.2. The regional baker generates both outline files together. From the 1991 stop the game uses these approximate outlines for English names and to fill missing provinces in other map languages. Chongqing uses Sichuan until the [municipality’s inauguration on 18 June 1997](https://cq.gov.cn/zjcq/sqgk/cqsq/202412/t20241231_14378256.html). Hong Kong and Macao have their own geographic selectors.
 

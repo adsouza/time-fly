@@ -424,12 +424,15 @@ mod tests {
     use super::*;
     use crate::culture::political::{CaptionTile, cell};
 
-    fn at((lon, lat): (f64, f64), year: f64, local: bool) -> String {
+    fn tile(lon: f64, lat: f64) -> CaptionTile {
         let (x, y) = cell(lon, lat);
         let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join(format!("../timefly/assets/ohm-political/{x}-{y}.opm"));
-        CaptionTile::decode(&std::fs::read(file).unwrap())
-            .unwrap()
+        CaptionTile::decode(&std::fs::read(file).unwrap()).unwrap()
+    }
+
+    fn at((lon, lat): (f64, f64), year: f64, local: bool) -> String {
+        tile(lon, lat)
             .at(lon, lat, year, "en", local)
             .jurisdictions
             .join(" · ")
@@ -476,20 +479,17 @@ mod tests {
             (tw, 2026., "Taiwan"),
             ((118.32, 24.43), 2026., "Taiwan"),
             ((119.94, 26.16), 2026., "Taiwan"),
-            ((116.4, 39.9), 2026., "China · Chinese Empire"),
-            ((121.47, 31.23), 2026., "China · Chinese Empire"),
-            ((75.98, 39.47), 2026., "China · Chinese Empire"),
-            ((118.08, 24.48), 2026., "China · Chinese Empire"),
+            ((116.4, 39.9), 2026., "China"),
+            ((121.47, 31.23), 2026., "China"),
+            ((75.98, 39.47), 2026., "China"),
+            ((118.08, 24.48), 2026., "China"),
             ((110.3, 20.03), date(1949, 12, 1), "Republic of China"),
         ] {
             assert_eq!(at(point, year, false), expected, "{point:?} {year}");
         }
         // At the city centre "Shanghai" already appears on the place line.
-        assert_eq!(at((121.47, 31.23), 2026., true), "China · Chinese Empire");
-        assert_eq!(
-            at((121.32, 31.18), 2026., true),
-            "Shanghai · China · Chinese Empire"
-        );
+        assert_eq!(at((121.47, 31.23), 2026., true), "China");
+        assert_eq!(at((121.32, 31.18), 2026., true), "Shanghai · China");
         assert!(super::super::political::has_regional_history(
             88.88, 29.27, 750.
         ));
@@ -497,21 +497,21 @@ mod tests {
     }
 
     #[test]
-    fn modern_states_and_provinces_precede_the_country_and_empire() {
+    fn modern_states_and_provinces_precede_the_country() {
         for (point, division, country) in [
             (
                 (-87.63, 41.88),
                 "Illinois",
                 "United States · United States Empire",
             ),
-            ((72.88, 19.076), "Maharashtra", "India · Indian Empire"),
-            ((75.86, 22.72), "Madhya Pradesh", "India · Indian Empire"),
-            ((78.49, 17.38), "Telangana", "India · Indian Empire"),
-            ((113.26, 23.13), "Guangdong", "China · Chinese Empire"),
-            ((104.06, 30.67), "Sichuan", "China · Chinese Empire"),
-            ((118.80, 32.06), "Jiangsu", "China · Chinese Empire"),
-            ((118.08, 24.48), "Fujian", "China · Chinese Empire"),
-            ((114.17, 22.304), "Hong Kong", "China · Chinese Empire"),
+            ((72.88, 19.076), "Maharashtra", "India"),
+            ((75.86, 22.72), "Madhya Pradesh", "India"),
+            ((78.49, 17.38), "Telangana", "India"),
+            ((113.26, 23.13), "Guangdong", "China"),
+            ((104.06, 30.67), "Sichuan", "China"),
+            ((118.80, 32.06), "Jiangsu", "China"),
+            ((118.08, 24.48), "Fujian", "China"),
+            ((114.17, 22.304), "Hong Kong", "China"),
         ] {
             assert_eq!(
                 at(point, 2026., true),
@@ -530,16 +530,45 @@ mod tests {
     }
 
     #[test]
-    fn empire_captions_follow_the_dated_republic_records() {
+    fn districts_survive_both_survey_and_supplemented_provinces() {
+        for (point, expected, country) in [
+            ((75.804, 22.709), "Indore · Madhya Pradesh · India", "India"),
+            (
+                (76.473, 10.789),
+                "Palakkad District · Kerala · India",
+                "India",
+            ),
+            ((118.535, 32.047), "浦口区 · Jiangsu · China", "China"),
+        ] {
+            assert_eq!(at(point, 2026., true), expected, "{point:?}");
+            assert_eq!(at(point, 2026., false), country, "{point:?}");
+        }
+    }
+
+    #[test]
+    fn metro_names_already_on_the_place_line_appear_once() {
+        for (lon, lat, place, expected) in [
+            (75.86, 22.72, "Indore", "Madhya Pradesh · India"),
+            (72.88, 19.076, "Mumbai", "Maharashtra · India"),
+            (113.26, 23.13, "Guangzhou", "Guangdong · China"),
+        ] {
+            let caption = tile(lon, lat).at(lon, lat, 2026., "en", true);
+            assert_eq!(caption.place.as_deref(), Some(place));
+            assert_eq!(caption.jurisdictions.join(" · "), expected);
+        }
+    }
+
+    #[test]
+    fn country_captions_follow_the_dated_republic_records() {
         let delhi = (77.21, 28.61);
         let beijing = (116.4, 39.9);
         for (point, year, expected) in [
             (delhi, 1929., "British Raj"),
             (delhi, date(1950, 1, 25), "Dominion of India"),
-            (delhi, date(1950, 1, 26), "India · Indian Empire"),
+            (delhi, date(1950, 1, 26), "India"),
             ((73.83, 15.49), 1951., "Portuguese India"),
             (beijing, date(1949, 9, 30), "China"),
-            (beijing, date(1949, 10, 1), "China · Chinese Empire"),
+            (beijing, date(1949, 10, 1), "China"),
             ((114.17, 22.304), 1991., "British Hong Kong"),
         ] {
             assert_eq!(at(point, year, false), expected, "{point:?} {year}");
