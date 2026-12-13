@@ -1866,6 +1866,51 @@ mod mapped_neighbour_tests {
     }
 
     #[test]
+    fn surveyed_banks_keep_their_grade_and_use_the_ground_paint() {
+        use super::super::industry::{self, PIER_SHORE, SHORE_HEIGHT_M};
+        use crate::geometry::Builder;
+
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let origin = DVec2::new(400., 0.);
+        let points = [
+            DVec2::new(410., 10.),
+            DVec2::new(420., 10.),
+            DVec2::new(410., 20.),
+        ];
+        for (form, ground) in [(PIER_SHORE, -5.), (7, 30.)] {
+            let mut survey = super::super::survey::Survey::default();
+            industry::project(
+                &flat_source_at(0., 0., ground),
+                key,
+                &mut survey,
+                form,
+                false,
+                true,
+                0,
+                &[points.to_vec()],
+                &points,
+                &[[0, 1, 2]],
+            );
+            let mut colours = HashMap::new();
+            let mut bank = Builder::default();
+            for face in &survey.chunks[&(1, 0)].surfaces {
+                face.draw(origin, &mut colours, &mut bank);
+            }
+            if form == PIER_SHORE {
+                assert!(colours.is_empty());
+                assert_eq!(bank.positions().len(), 3);
+                for p in bank.positions() {
+                    assert_eq!(p.y, SHORE_HEIGHT_M);
+                    assert!(points.contains(&(origin + DVec2::new(p.x.into(), p.z.into()))));
+                }
+            } else {
+                assert!(bank.is_empty());
+                assert_eq!(colours.len(), 1);
+            }
+        }
+    }
+
+    #[test]
     fn surface_road_only_continues_across_mapped_shore() {
         let source = flat_source_at(0., 0., -5.);
         let key = SettlementTileKey { ix: 0, iz: 0 };

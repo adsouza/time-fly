@@ -1179,6 +1179,7 @@ pub(super) struct SurveyChunk;
 pub(super) fn draw(
     mut commands: Commands,
     mut transforms: Query<&mut Transform, With<SurveyChunk>>,
+    terrain: Option<Res<crate::terrain::TerrainScene>>,
     tiles: Res<super::SettlementTiles>,
     view: Option<Res<crate::plants::PlantView>>,
     mut meshes: ResMut<Assets<Mesh>>,
@@ -1236,8 +1237,9 @@ pub(super) fn draw(
         for span in &solids.freeways {
             span.draw(origin, &mut colours);
         }
+        let mut shore = Builder::default();
         for face in &solids.surfaces {
-            face.draw(origin, &mut colours);
+            face.draw(origin, &mut colours, &mut shore);
         }
         let mut facades = SurveyWalls::default();
         for solid in &solids.buildings {
@@ -1256,6 +1258,19 @@ pub(super) fn draw(
                 ChildOf(id.0),
             ))
             .id();
+        if !shore.is_empty()
+            && let Some(scene) = terrain.as_deref()
+        {
+            commands.spawn((
+                Mesh3d(meshes.add(shore.mesh())),
+                MeshMaterial3d(scene.material.clone()),
+                bevy::mesh::MeshTag::new(crate::terrain::SURVEY_SHORE_TAG),
+                bevy::camera::visibility::RenderLayers::layer(crate::terrain::TERRAIN_LAYER),
+                // The land overlay must not cast its raised inland edge onto the terrain.
+                bevy::light::NotShadowCaster,
+                ChildOf(chunk),
+            ));
+        }
         if let Some(mesh) = facades.finish() {
             let kit = super::kits::shipped_kits().kits.for_family("metro");
             commands.spawn((

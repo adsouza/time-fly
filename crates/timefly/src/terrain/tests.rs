@@ -45,6 +45,22 @@ fn grid() -> Arc<RegionGrid> {
 }
 
 #[test]
+fn survey_geometry_bypasses_the_patch_buffer_in_both_terrain_passes() {
+    let shared = include_str!("../../assets/shaders/terrain_cdlod.wesl");
+    assert!(shared.contains(&format!(
+        "const SURVEY_SHORE_TAG: u32 = {SURVEY_SHORE_TAG:#x}u;"
+    )));
+    for shader in [
+        include_str!("../../assets/shaders/terrain.wesl"),
+        include_str!("../../assets/shaders/terrain_prepass.wesl"),
+    ] {
+        let (bank, _) = shader.split_once("terrain.patches[tag]").unwrap();
+        assert!(bank.contains("if tag == SURVEY_SHORE_TAG"));
+        assert!(bank.contains("get_world_from_local(in.instance_index)"));
+    }
+}
+
+#[test]
 fn pool_grows_in_chunks_and_never_shrinks() {
     assert_eq!(pool_len(0, 0), 0);
     assert_eq!(pool_len(0, 1), PATCH_POOL_CHUNK);
