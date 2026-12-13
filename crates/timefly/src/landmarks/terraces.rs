@@ -311,29 +311,44 @@ impl Run {
             // The ground carries the valley walls. Only the limestone edge
             // and scattered exposed rock should project above the stream.
             let bluff = (p.x * 0.066 + side * 1.7).sin();
-            let peak = crest + 1.6 + 1.7 * bluff + 0.8 * ridge + 0.4 * crag;
+            let peak = crest + 0.4 + 1.4 * bluff + 0.7 * ridge + 0.4 * crag;
             [
                 at(p, level),
                 rock(1.7 + 0.7 * crag, crest + 0.6 + 0.4 * ridge),
                 rock(5. + 1.5 * bluff + 0.6 * ridge + 0.35 * crag, peak),
-                rock(10. + 1.8 * bluff, (crest - 1. + bluff + ridge).max(0.)),
-                rock(18. + 3. * ridge + crag, -1.5),
+                rock(
+                    11. + 2.4 * bluff + ridge,
+                    (crest - 2.4 + bluff + ridge).max(0.),
+                ),
+                rock(23. + 4. * ridge + 2. * crag, -1.5),
             ]
         } else {
             [
                 at(p, level),
                 rock(1.7 + 0.6 * ridge, crest + 0.5 + crag * 0.4),
-                rock(4. + crag, crest * 0.86),
-                rock(7. + 1.5 * ridge, crest * (0.4 + 0.1 * crag)),
+                rock(4. + crag, crest * 0.88 + ridge),
+                rock(7. + 1.5 * ridge, crest * (0.53 + 0.1 * crag)),
                 rock(11. + ridge + crag, -0.5),
             ]
         }
     }
 }
 
+fn bank_tints(id: &str, run: &Run) -> [Tint; 4] {
+    let soil = match id {
+        "millpu" => [109, 99, 78],
+        "pamukkale" => [172, 148, 101],
+        "huanglong" => [110, 115, 63],
+        _ => [66, 85, 52],
+    };
+    let talus = std::array::from_fn(|k| run.bank[k].midpoint(soil[k]));
+    [run.rim, run.bank, talus, soil]
+}
+
 pub(super) fn blend_water(id: &str, parts: &mut [(Tint, Mesh)]) {
     if let Some(run) = site(id) {
         super::semuc::blend_bands(parts, &run.water);
+        super::semuc::blend_bands(parts, &bank_tints(id, &run));
     }
 }
 
@@ -349,14 +364,7 @@ pub(super) fn build(id: &str, lod: Lod) -> Option<Model> {
         Lod::Far => (3, 4),
     };
     let canyon = id == "millpu";
-    let soil = match id {
-        "millpu" => [109, 99, 78],
-        "pamukkale" => [172, 148, 101],
-        "huanglong" => [110, 115, 63],
-        _ => [66, 85, 52],
-    };
-    let talus = std::array::from_fn(|k| run.bank[k].midpoint(soil[k]));
-    let banks = [run.rim, run.bank, talus, soil];
+    let banks = bank_tints(id, &run);
     let mut m = Model::default();
     for i in 0..run.rows.len() - 1 {
         let (x, _, _, h, cells) = run.rows[i];
@@ -427,6 +435,30 @@ pub(super) fn build(id: &str, lod: Lod) -> Option<Model> {
             for side in [-1., 1.] {
                 let a = run.bank_profile(i, u, side, canyon);
                 let b = run.bank_profile(i, v, side, canyon);
+                // Break up the two long edges of the gorge with low
+                // outcrops anchored in the exposed shelf.
+                if canyon && lod == Lod::Full {
+                    let phase = a[1].x * 3.7 + side * 5.3;
+                    if phase.sin() > 0.35 {
+                        let p = a[1].lerp(a[2], 0.5 + 0.4 * phase.cos());
+                        let r = 0.95 + 0.72 * (phase * 2.2).cos();
+                        super::parts::lathe(
+                            m.part(if phase.cos() > 0. {
+                                banks[2]
+                            } else {
+                                [181, 166, 135]
+                            }),
+                            p.xz(),
+                            &[
+                                (r, p.y - 1.6),
+                                (r * 0.86, p.y + 0.18),
+                                (r * 0.33, p.y + r * 0.7 + 0.1),
+                            ],
+                            5,
+                            phase,
+                        );
+                    }
+                }
                 for (j, &tint) in banks.iter().enumerate() {
                     face(m.part(tint), &[a[j], b[j], b[j + 1], a[j + 1]], Vec3::Y);
                 }
