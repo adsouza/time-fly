@@ -340,6 +340,57 @@ pub(crate) fn decide(field: &PlantField, class: SizeClass, cell: &LatticeCell) -
     decide_cell(field, class, cell, &[], false)
 }
 
+/// Sample the habitat before a plant tile is placed, excluding built ground, fields,
+/// active volcanic features and ice that would prevent a plant from taking root.
+pub(crate) fn survey_habitat(
+    grid: &RegionGrid,
+    x: f64,
+    z: f64,
+    dir: crate::geo::RenderDir,
+    seed: u32,
+) -> Option<(BiomeClass, Continent)> {
+    if town_factor(grid, x, z) == 0.
+        || cropland(grid, x, z)
+        || grid.volcanic_at(x, z).excluded()
+        || blended_byte(grid, x, z, |f, i| f.surface()[i][2]) > super::params::MAX_ICE
+    {
+        return None;
+    }
+    let (field, i) = pick_texel(grid, x, z, seed);
+    let biome = BiomeClass::from_u8(field.surface()[i][0])?;
+    let continent = Continent::from_u8(field.ecology()[i][ECOLOGY_CONTINENT])?;
+    let era = vegetation_era(grid.spec.snapshot);
+    Some((habitat_biome(grid, x, z, dir, era, biome), continent))
+}
+
+/// The biome shared by plant placement and wildlife surveys ahead of the plant tiles.
+fn habitat_biome(
+    grid: &RegionGrid,
+    x: f64,
+    z: f64,
+    dir: crate::geo::RenderDir,
+    era: VegetationEra,
+    biome: BiomeClass,
+) -> BiomeClass {
+    // A mapped wood can stand in a broadly open climate cell. Use a woodland mix
+    // there, while keeping the ordinary shoreline, snowline, slope and ice tests.
+    let biome = if matches!(
+        biome,
+        BiomeClass::Steppe | BiomeClass::HotDesert | BiomeClass::ColdDesert
+    ) && grid.surveyed_land().at(x, z)
+        == Some(crate::region::land_cover::Cover::Forest)
+    {
+        if dir.0.y.abs() < 0.4 {
+            BiomeClass::TropicalRainforest
+        } else {
+            BiomeClass::TemperateBroadleaf
+        }
+    } else {
+        biome
+    };
+    effective_biome(era, biome)
+}
+
 /// Decides one cell, the rapids' rocks near it `rapids` (read for boulders only), with `exact_p`
 /// reading the ground rules even where the keep value already exceeds the largest probability
 /// they allow (the tests sum the exact probabilities).
@@ -387,23 +438,7 @@ pub(crate) fn decide_cell(
     let Some(biome) = BiomeClass::from_u8(f.surface()[i][0]) else {
         return d;
     };
-    // A mapped wood can stand in a broadly open climate cell. Use a woodland mix
-    // there, while keeping the ordinary shoreline, snowline, slope and ice tests.
-    let biome = if matches!(
-        biome,
-        BiomeClass::Steppe | BiomeClass::HotDesert | BiomeClass::ColdDesert
-    ) && grid.surveyed_land().at(x, z)
-        == Some(crate::region::land_cover::Cover::Forest)
-    {
-        if cell.dir.0.y.abs() < 0.4 {
-            BiomeClass::TropicalRainforest
-        } else {
-            BiomeClass::TemperateBroadleaf
-        }
-    } else {
-        biome
-    };
-    let biome = effective_biome(era, biome);
+    let biome = habitat_biome(grid, x, z, cell.dir, era, biome);
     let continent =
         Continent::from_u8(f.ecology()[i][ECOLOGY_CONTINENT]).unwrap_or(Continent::Unknown);
     (d.biome, d.continent) = (biome, continent);

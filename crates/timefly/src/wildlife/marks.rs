@@ -1,5 +1,5 @@
 //! Marks that show rare animals and boats from the air: penguin colonies ([`super::colonies`]),
-//! the rare animals on snow, ice and sand ([`super::sightings`]), the sea's animals
+//! rare land animals of every era ([`super::sightings`]), the sea's animals
 //! ([`super::aquatic`]) and the boats on coasts and sea lanes ([`crate::ships`]).
 //!
 //! Wildlife exists only within a few hundred metres of the camera and draws only within about
@@ -324,6 +324,7 @@ fn put<G: GizmoConfigGroup>(
 /// at sea, read together so the mark system keeps few parameters.
 #[derive(bevy::ecs::system::SystemParam)]
 struct Marked<'w, 's> {
+    models: Res<'w, Models>,
     colonies: Res<'w, colonies::Colonies>,
     sightings: Res<'w, sightings::Sightings>,
     sea: Option<Res<'w, aquatic::SeaSightings>>,
@@ -375,7 +376,7 @@ impl Marked<'_, '_> {
         marks.extend(
             self.sightings
                 .all()
-                .map(|s| Mark::on_land(s.at, sightings::look(s.sight), s.yaw)),
+                .map(|s| Mark::on_land(s.at, sightings::look(s.sight, &self.models), s.yaw)),
         );
         if let Some(sea) = &self.sea {
             for &(e, level) in sea.on(grid) {

@@ -10,6 +10,8 @@ Over the last 12,000 years the world has people in it. Between the standard snap
 
 The land is alive too. Animals of the age roam the region, from dinosaurs and Ice Age mammals to today's herds, perched birds, penguins and whales, and farms keep crops and livestock of their place and time. Volcanoes rise, smoke and glow at the dates they were active, sea stacks, arches and karst towers stand along coasts and in limestone country, and twentieth-century airfields fly the aircraft of their day. Famous landmarks, such as the pyramids of Giza, the Great Wall and Stonehenge, stand in the stage they were in at each date.
 
+When flying high over a region, look for small coloured dots and dashes. Descend toward one to spot rare wildlife, from Galápagos iguanas and African rhinos to woolly rhinos and dinosaurs. The marks fade as the animals come into view.
+
 ## Keyboard and mouse controls
 
 - `Shift` + `↑` / `↓` set the cruise throttle: each press steps it a quarter, from flying backward at 1x to forward at 4x. The dragonfly keeps flying at that speed with no key held.

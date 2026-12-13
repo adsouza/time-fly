@@ -309,8 +309,8 @@ struct Tracks {
 struct Build {
     clearance: RailClearance,
     edges: Vec<(DVec2, DVec2, Option<urban::Survey>, u8)>,
-    routes: traffic::Graph<false>,
-    trams: traffic::Graph<true>,
+    routes: traffic::Networks<false>,
+    trams: traffic::Networks<true>,
     decks: streetcars::Decks,
     tram_tracks: streetcars::Decks,
     cars: Vec<cable::Car>,
@@ -1055,6 +1055,12 @@ mod tests {
         use traffic::{LIGHT_RAIL, STRADDLE, SUBWAY, SUSPENDED};
         use urban::Style::{Brick, Concrete, Monorail, Steel, Suspended};
         let mut tiles = HashMap::new();
+        // Each of these viaducts has a usable conventional line alongside.
+        let junctions = [
+            (41.79397, -87.73754, Steel, SUBWAY),
+            (40.69173, -73.90135, Steel, SUBWAY),
+            (49.26353, -123.07009, Concrete, SUBWAY),
+        ];
         for (lat, lon, style, expected) in [
             (41.88574, -87.62783, Steel, SUBWAY),
             (40.74766, -73.88370, Steel, SUBWAY),
@@ -1081,9 +1087,12 @@ mod tests {
             // Conventional rail keeps its traffic over the mapped spans.
             (51.50571, -0.08823, Concrete, 1),   // London
             (-37.88656, 145.05973, Concrete, 1), // Melbourne
-        ] {
+        ]
+        .into_iter()
+        .chain(junctions)
+        {
             let mut found = false;
-            let mut graph = traffic::Graph::<false>::default();
+            let mut graph = traffic::Networks::<false>::default();
             for c in nearby(lat, lon, 1000.)
                 .into_iter()
                 .filter(|c| INDEX[c.tile] != 0)
@@ -1100,7 +1109,7 @@ mod tests {
                     .enumerate()
                 {
                     let class = t.1[first + index];
-                    if class != expected {
+                    if class == 0 {
                         continue;
                     }
                     let word = |i: usize| u16::from_le_bytes([e[i], e[i + 1]]);
@@ -1118,8 +1127,11 @@ mod tests {
                     let b = point(4);
                     let d = b - a;
                     let u = (-a.dot(d) / d.length_squared()).clamp(0., 1.);
-                    found |= deck.style == style && deck.at(u) >= 6. && (a + u * d).length() < 10.;
-                    if class >= SUBWAY {
+                    found |= class == expected
+                        && deck.style == style
+                        && deck.at(u) >= 6.
+                        && (a + u * d).length() < 10.;
+                    if expected >= SUBWAY {
                         graph.add(
                             class,
                             vec![
@@ -1133,10 +1145,16 @@ mod tests {
             assert!(found, "missing {style:?} service {expected} at {lat},{lon}");
             if expected >= SUBWAY {
                 assert_eq!(
-                    graph.nearby_service(Vec3::Y * 10.),
+                    graph.nearby_service(expected, Vec3::Y * 10.),
                     Some(expected),
                     "no route at {lat},{lon}"
                 );
+                if junctions.contains(&(lat, lon, style, expected)) {
+                    assert!(
+                        matches!(graph.nearby_service(1, Vec3::Y * 10.), Some(1 | 3 | 4)),
+                        "no concurrent mainline at {lat},{lon}"
+                    );
+                }
             }
         }
         for (lat, lon) in [

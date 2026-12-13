@@ -4,14 +4,16 @@ mod models;
 mod route;
 
 use super::{FlyState, HEADER, RegionGrid, ScatterAnchor, TERRAIN_LAYER, TerrainScene};
+use crate::plants::obstacles::mobile::TrackOrigin;
 use bevy::{camera::visibility::RenderLayers, math::DVec3, prelude::*};
 use models::Car::{self, *};
+#[cfg(test)]
 pub(super) use route::Graph;
 use route::Route;
 use std::{
-    collections::HashMap,
+    collections::{BTreeMap, HashMap},
     io::Read,
-    sync::{Arc, Weak},
+    sync::{Arc, LazyLock, Weak},
 };
 
 // The bake keys each frame by the raw tile digest. Never apply service
@@ -48,8 +50,33 @@ pub(super) const LIGHT_RAIL: u8 = 7;
 pub(super) const STRADDLE: u8 = 8;
 pub(super) const SUSPENDED: u8 = 9;
 
+// Use the same city boundaries as the survey bake, evaluated on the track.
+fn metro((lat, lon): (f64, f64)) -> &'static [Car] {
+    static BOXES: LazyLock<BTreeMap<String, [f64; 4]>> = LazyLock::new(|| {
+        serde_json::from_str(include_str!("../../../../../data/railways/boxes.json")).unwrap()
+    });
+    let inside = |city: &str| {
+        let [west, south, east, north] = BOXES[city];
+        (west..=east).contains(&lon) && (south..=north).contains(&lat)
+    };
+    if inside("Chicago") {
+        &[ChicagoCab, Chicago, Chicago, ChicagoCab]
+    } else if inside("NewYork") {
+        &[NewYorkCab, NewYork, NewYork, NewYorkCab]
+    } else if inside("Vancouver") {
+        &[SkyTrainCab, SkyTrain, SkyTrain, SkyTrainCab]
+    } else {
+        &[MetroCab, Metro, Metro, MetroCab]
+    }
+}
+
 // Representative services, not a timetable.
-fn service<const TRAM: bool>(year: i32, class: u8, freight: bool) -> (Car, f32, &'static [Car]) {
+fn service<const TRAM: bool>(
+    year: i32,
+    class: u8,
+    freight: bool,
+    location: (f64, f64),
+) -> (Car, f32, &'static [Car]) {
     if TRAM {
         return match (year, class) {
             (_, 8) => (Lisbon, 5., &[Lisbon]),
@@ -62,7 +89,10 @@ fn service<const TRAM: bool>(year: i32, class: u8, freight: bool) -> (Car, f32, 
         };
     }
     match (year, class) {
-        (_, SUBWAY) => (MetroCab, 19., &[MetroCab, Metro, Metro, MetroCab]),
+        (_, SUBWAY) => {
+            let stock = metro(location);
+            (stock[0], 19., stock)
+        }
         (_, LIGHT_RAIL) => (LightCab, 14., &[LightCab, LightCab]),
         (_, STRADDLE) => (MonoCab, 16., &[MonoCab, Mono, MonoCab]),
         (_, SUSPENDED) => (HangingCab, 12., &[HangingCab, Hanging, HangingCab]),
@@ -88,9 +118,10 @@ fn service<const TRAM: bool>(year: i32, class: u8, freight: bool) -> (Car, f32, 
 }
 
 #[cfg(test)]
-impl Graph<false> {
-    pub(super) fn nearby_service(&self, eye: Vec3) -> Option<u8> {
-        self.route(eye, None).map(|route| route.class)
+impl Networks<false> {
+    pub(super) fn nearby_service(&self, class: u8, eye: Vec3) -> Option<u8> {
+        let graph = self.0.get(&route::network(class))?;
+        graph.route(eye, None).map(|route| route.class)
     }
 }
 
@@ -153,14 +184,42 @@ impl Run {
     }
 }
 
+// Partition once when the track mesh is built. Each search sees only its
+// own edges, including its own budget of 32 nearby starting points.
+#[derive(Component, Default)]
+pub(super) struct Networks<const TRAM: bool>(BTreeMap<u8, route::Graph<TRAM>>);
+
+impl<const TRAM: bool> Networks<TRAM> {
+    pub(super) fn add(&mut self, class: u8, points: Vec<Vec3>) {
+        // Streetcar class bytes describe rolling stock and direction, not
+        // separate networks. A tram can cross those boundaries on one run.
+        let key = if TRAM { 0 } else { route::network(class) };
+        self.0.entry(key).or_default().add(class, points);
+    }
+}
+
+#[derive(Default)]
+struct Service {
+    run: Option<Run>,
+    wait: f32,
+    alternate: bool,
+}
+
 #[derive(Default)]
 pub(super) struct Dispatcher {
     grid: Weak<RegionGrid>,
     parent: Option<Entity>,
     origin: DVec3,
-    run: Option<Run>,
-    wait: f32,
-    alternate: bool,
+    services: BTreeMap<u8, Service>,
+}
+
+struct View<'a> {
+    parent: Entity,
+    origin: DVec3,
+    eye: Vec3,
+    year: i32,
+    frame: timefly_core::region::frame::RegionFrame,
+    time: &'a Time<Virtual>,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -168,17 +227,19 @@ pub(super) fn drive<const TRAM: bool>(
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
     fly: Option<Res<FlyState>>,
-    tracks: Query<(Entity, &ScatterAnchor, &Graph<TRAM>)>,
+    tracks: Query<(Entity, &ScatterAnchor, &Networks<TRAM>)>,
     time: Res<Time<Virtual>>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut dispatcher: Local<Dispatcher>,
 ) {
     let state = &mut *dispatcher;
-    let (Some(scene), Some(fly), Ok((parent, anchor, graph))) = (scene, fly, tracks.single())
+    let (Some(scene), Some(fly), Ok((parent, anchor, networks))) = (scene, fly, tracks.single())
     else {
-        if let Some(old) = state.run.take() {
-            commands.entity(old.root).try_despawn();
+        for service in state.services.values_mut() {
+            if let Some(old) = service.run.take() {
+                commands.entity(old.root).try_despawn();
+            }
         }
         *state = default();
         return;
@@ -187,147 +248,346 @@ pub(super) fn drive<const TRAM: bool>(
     if year < 1825 {
         return;
     }
-    let eye = (fly.pos_m - anchor.local_m).as_vec3();
     let grid = Arc::downgrade(&scene.grid);
-    let mut resume = None;
-    if state.parent != Some(parent) {
-        // The previous track mesh and its children have been retired. Match
-        // the nose and heading in the new mesh's local coordinate system.
-        if let Some(old) = state.run.take()
-            && state.grid.ptr_eq(&grid)
-        {
-            let p = old.route.at(old.nose) + (state.origin - anchor.local_m).as_vec3();
-            if let Some(route) =
-                graph.route(p, Some((old.route.heading(old.nose), old.route.class)))
-            {
-                resume = Some((route, old.stock, old.speed, old.cruise));
-            }
-        }
+    if !state.grid.ptr_eq(&grid) {
+        state.services.clear();
         state.grid = grid;
-        state.parent = Some(parent);
-        state.origin = anchor.local_m;
-        state.wait = 0.;
     }
-    let dt = time.delta_secs();
-    if let Some(run) = &mut state.run {
-        run.advance(dt);
-        if run.nose >= run.route.length()
-            || run.route.at(run.nose).distance(eye) > if TRAM { 420. } else { 1200. }
-        {
-            commands.entity(run.root).despawn();
-            state.run = None;
-            state.wait = 4.;
-        } else {
-            run.place(&mut commands, time.elapsed_secs());
+    let view = View {
+        parent,
+        eye: (fly.pos_m - anchor.local_m).as_vec3(),
+        origin: anchor.local_m,
+        year,
+        frame: scene.grid.spec.frame(),
+        time: &time,
+    };
+    state.update(networks, &view, &mut commands, &mut meshes, &mut materials);
+}
+
+impl Dispatcher {
+    fn update<const TRAM: bool>(
+        &mut self,
+        networks: &Networks<TRAM>,
+        view: &View,
+        commands: &mut Commands,
+        meshes: &mut Assets<Mesh>,
+        materials: &mut Assets<StandardMaterial>,
+    ) {
+        // Old roots were children of the retired track entity. Recreate
+        // each surviving train at its previous nose position and heading.
+        let shift =
+            (self.parent != Some(view.parent)).then(|| (self.origin - view.origin).as_vec3());
+        if shift.is_some() {
+            self.services.retain(|key, _| networks.0.contains_key(key));
+            self.parent = Some(view.parent);
+            self.origin = view.origin;
         }
-        return;
-    }
-    state.wait -= dt;
-    if state.wait > 0. {
-        return;
-    }
-    state.wait = 0.6;
-    let (route, stock, speed, cruise, nose) = if let Some((route, stock, speed, cruise)) = resume {
-        let nose = route.nearest;
-        (route, stock, speed, cruise, nose)
-    } else {
-        let Some(route) = graph.route(eye, None) else {
-            return;
-        };
-        let (lat, lon) = timefly_core::geo::geo_to_latlon(timefly_core::geo::render_to_geo(
-            scene
-                .grid
-                .spec
-                .frame()
-                .local_to_dir(fly.pos_m.x, fly.pos_m.z),
-        ));
-        let north_america = lat > 20. && (-168. ..-52.).contains(&lon);
-        let (_, cruise, stock) =
-            service::<TRAM>(year, route.class, north_america ^ state.alternate);
-        state.alternate = !state.alternate;
-        let nose = route.nearest - cruise * 4.;
-        (route, stock, cruise, cruise, nose)
-    };
-    let length = stock.iter().map(|c| c.length()).sum::<f32>();
-    let root = commands
-        .spawn((ChildOf(parent), Transform::default(), Visibility::Inherited))
-        .id();
-    let mut run = Run {
-        root,
-        route,
-        nose: nose.max(length),
-        speed,
-        cruise,
-        stock,
-        cars: vec![],
-        rods: None,
-        smoke: vec![],
-    };
-    let material = materials.add(StandardMaterial {
-        unlit: true,
-        ..default()
-    });
-    let layer = RenderLayers::layer(TERRAIN_LAYER);
-    let engine = stock[0];
-    let mut built = HashMap::new();
-    for &car in stock {
-        let (mesh, body) = built.entry(car).or_insert_with(|| {
-            let mesh = car.mesh(engine);
-            let body = car.body(&mesh);
-            (meshes.add(mesh), body)
-        });
-        run.cars.push(
-            commands
+        for (&key, graph) in &networks.0 {
+            let state = self.services.entry(key).or_default();
+            let resume = shift.and_then(|delta| {
+                let old = state.run.take()?;
+                state.wait = 0.;
+                let p = old.route.at(old.nose) + delta;
+                let route = graph.route(p, Some((old.route.heading(old.nose), old.route.class)))?;
+                Some((route, old.stock, old.speed, old.cruise))
+            });
+            let dt = view.time.delta_secs();
+            if let Some(run) = &mut state.run {
+                run.advance(dt);
+                if run.nose >= run.route.length()
+                    || run.route.at(run.nose).distance(view.eye) > if TRAM { 420. } else { 1200. }
+                {
+                    commands.entity(run.root).despawn();
+                    state.run = None;
+                    state.wait = 4.;
+                } else {
+                    run.place(commands, view.time.elapsed_secs());
+                }
+                continue;
+            }
+            state.wait -= dt;
+            if state.wait > 0. {
+                continue;
+            }
+            let (route, stock, speed, cruise, nose) =
+                if let Some((route, stock, speed, cruise)) = resume {
+                    let nose = route.nearest;
+                    (route, stock, speed, cruise, nose)
+                } else {
+                    let Some(route) = graph.route(view.eye, None) else {
+                        state.wait = 0.6;
+                        continue;
+                    };
+                    let p = view.origin + route.at(route.nearest).as_dvec3();
+                    let (lat, lon) = timefly_core::geo::geo_to_latlon(
+                        timefly_core::geo::render_to_geo(view.frame.local_to_dir(p.x, p.z)),
+                    );
+                    let north_america = lat > 20. && (-168. ..-52.).contains(&lon);
+                    let (_, cruise, stock) = service::<TRAM>(
+                        view.year,
+                        route.class,
+                        north_america ^ state.alternate,
+                        (lat, lon),
+                    );
+                    state.alternate = !state.alternate;
+                    let nose = route.nearest - cruise * 4.;
+                    (route, stock, cruise, cruise, nose)
+                };
+            let length = stock.iter().map(|c| c.length()).sum::<f32>();
+            let root = commands
                 .spawn((
-                    ChildOf(root),
-                    Mesh3d(mesh.clone()),
-                    body.clone(),
-                    crate::plants::obstacles::mobile::TrackOrigin(anchor.local_m.xz()),
-                    MeshMaterial3d(material.clone()),
-                    layer.clone(),
+                    ChildOf(view.parent),
+                    Transform::default(),
+                    Visibility::Inherited,
                 ))
-                .id(),
-        );
+                .id();
+            let mut run = Run {
+                root,
+                route,
+                nose: nose.max(length),
+                speed,
+                cruise,
+                stock,
+                cars: Vec::with_capacity(stock.len()),
+                rods: None,
+                smoke: vec![],
+            };
+            run.spawn(commands, meshes, materials, view.origin);
+            run.place(commands, view.time.elapsed_secs());
+            state.run = Some(run);
+        }
     }
-    if let Some((mesh, radius)) = engine.rods() {
-        let id = commands
-            .spawn((
-                ChildOf(run.cars[0]),
-                Mesh3d(meshes.add(mesh)),
-                MeshMaterial3d(material),
-                layer.clone(),
-            ))
-            .id();
-        run.rods = Some((id, radius));
-    }
-    if engine.funnel().is_some() {
-        let puff = meshes.add(Sphere::new(1.).mesh().uv(8, 5));
-        let vapour = materials.add(StandardMaterial {
-            base_color: Color::srgba(0.79, 0.8, 0.82, 0.32),
-            alpha_mode: AlphaMode::Blend,
+}
+
+impl Run {
+    fn spawn(
+        &mut self,
+        commands: &mut Commands,
+        meshes: &mut Assets<Mesh>,
+        materials: &mut Assets<StandardMaterial>,
+        origin: DVec3,
+    ) {
+        let root = self.root;
+        let stock = self.stock;
+        let material = materials.add(StandardMaterial {
             unlit: true,
             ..default()
         });
-        for _ in 0..18 {
-            run.smoke.push(
+        let layer = RenderLayers::layer(TERRAIN_LAYER);
+        let engine = stock[0];
+        let mut built = HashMap::new();
+        for &car in stock {
+            let (mesh, body) = built.entry(car).or_insert_with(|| {
+                let mesh = car.mesh(engine);
+                let body = car.body(&mesh);
+                (meshes.add(mesh), body)
+            });
+            self.cars.push(
                 commands
                     .spawn((
                         ChildOf(root),
-                        Mesh3d(puff.clone()),
-                        MeshMaterial3d(vapour.clone()),
+                        Mesh3d(mesh.clone()),
+                        body.clone(),
+                        TrackOrigin(origin.xz()),
+                        MeshMaterial3d(material.clone()),
                         layer.clone(),
                     ))
                     .id(),
             );
         }
+        if let Some((mesh, radius)) = engine.rods() {
+            let id = commands
+                .spawn((
+                    ChildOf(self.cars[0]),
+                    Mesh3d(meshes.add(mesh)),
+                    MeshMaterial3d(material),
+                    layer.clone(),
+                ))
+                .id();
+            self.rods = Some((id, radius));
+        }
+        if engine.funnel().is_some() {
+            let puff = meshes.add(Sphere::new(1.).mesh().uv(8, 5));
+            let vapour = materials.add(StandardMaterial {
+                base_color: Color::srgba(0.79, 0.8, 0.82, 0.32),
+                alpha_mode: AlphaMode::Blend,
+                unlit: true,
+                ..default()
+            });
+            for _ in 0..18 {
+                self.smoke.push(
+                    commands
+                        .spawn((
+                            ChildOf(root),
+                            Mesh3d(puff.clone()),
+                            MeshMaterial3d(vapour.clone()),
+                            layer.clone(),
+                        ))
+                        .id(),
+                );
+            }
+        }
     }
-    run.place(&mut commands, time.elapsed_secs());
-    state.run = Some(run);
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn metro_stock_follows_the_survey_and_fits_the_shortest_route() {
+        assert_eq!(
+            metro((3.09061, 101.74053)),
+            &[MetroCab, Metro, Metro, MetroCab]
+        );
+        for (location, expected) in [
+            ((41.88574, -87.62783), ChicagoCab),
+            ((40.74766, -73.88370), NewYorkCab),
+            ((49.25682, -123.06916), SkyTrainCab),
+            ((49.17262, -123.13651), SkyTrainCab),
+        ] {
+            let (engine, _, stock) = service::<false>(2026, SUBWAY, false, location);
+            assert_eq!(engine, expected);
+            assert_eq!(stock, &[engine, stock[1], stock[1], engine]);
+            assert_ne!(engine, stock[1]);
+            assert!(stock.iter().map(|c| c.length()).sum::<f32>() <= route::margin(SUBWAY));
+            for car in &stock[..2] {
+                let mesh = car.mesh(engine);
+                let vertices = mesh
+                    .attribute(Mesh::ATTRIBUTE_POSITION)
+                    .unwrap()
+                    .as_float3()
+                    .unwrap();
+                assert!(
+                    vertices
+                        .iter()
+                        .all(|&[x, y, z]| x.abs() <= car.length() * 0.5 + 0.001
+                            && (-0.001..4.).contains(&y)
+                            && z.abs() < 1.5)
+                );
+                assert!(vertices.iter().any(|v| v[1].abs() < 0.001));
+            }
+            assert_eq!(
+                service::<false>(2026, LIGHT_RAIL, false, location).0,
+                LightCab
+            );
+            assert_eq!(service::<true>(2026, 7, false, location).0, Toronto);
+        }
+    }
+
+    #[test]
+    fn simultaneous_trains_move_reanchor_and_retire_independently() {
+        use timefly_core::geo::{geo_to_render, latlon_to_geo};
+        let tracks = |origin: Vec3| {
+            let mut networks = Networks::<false>::default();
+            // More mainline edges than the candidate limit, all closer than
+            // the elevated metro. Ordinary, freight and electric form one run.
+            for i in -500..500 {
+                let x = i as f32;
+                networks.add(
+                    [1, 3, 4][(i + 500) as usize % 3],
+                    vec![Vec3::X * x - origin, Vec3::X * (x + 1.) - origin],
+                );
+            }
+            for (i, class) in [SUBWAY, LIGHT_RAIL, STRADDLE, SUSPENDED]
+                .into_iter()
+                .enumerate()
+            {
+                let p = Vec3::new(20. + i as f32 * 10., 10., 0.) - origin;
+                networks.add(class, vec![p - Vec3::Z * 500., p + Vec3::Z * 500.]);
+            }
+            networks
+        };
+        let mut world = World::new();
+        let mut meshes = Assets::default();
+        let mut materials = Assets::default();
+        let mut dispatcher = Dispatcher::default();
+        let mut time = Time::<Virtual>::default();
+        time.advance_by(std::time::Duration::from_secs(1));
+        let mut view = View {
+            parent: world.spawn_empty().id(),
+            origin: DVec3::ZERO,
+            eye: Vec3::Y * 5.,
+            year: 2026,
+            frame: timefly_core::region::frame::RegionFrame {
+                center: geo_to_render(latlon_to_geo(41.88, -87.63)),
+            },
+            time: &time,
+        };
+        let mut tick = |world: &mut World,
+                        dispatcher: &mut Dispatcher,
+                        tracks: &Networks<false>,
+                        view: &View| {
+            dispatcher.update(
+                tracks,
+                view,
+                &mut world.commands(),
+                &mut meshes,
+                &mut materials,
+            );
+            world.flush();
+            dispatcher
+                .services
+                .iter()
+                .filter_map(|(&key, state)| {
+                    let run = state.run.as_ref()?;
+                    for &car in &run.cars {
+                        assert!(
+                            world
+                                .get::<crate::plants::obstacles::mobile::Body>(car)
+                                .is_some()
+                        );
+                        assert_eq!(world.get::<TrackOrigin>(car).unwrap().0, view.origin.xz());
+                    }
+                    let lead = world.get::<Transform>(run.cars[0]).unwrap();
+                    Some((
+                        key,
+                        (run.stock[0], lead.translation + view.origin.as_vec3()),
+                    ))
+                })
+                .collect::<BTreeMap<_, _>>()
+        };
+        let initial = tracks(Vec3::ZERO);
+        let start = tick(&mut world, &mut dispatcher, &initial, &view);
+        assert_eq!(start.len(), 5);
+        assert_eq!(start[&SUBWAY].0, ChicagoCab);
+        let moved = tick(&mut world, &mut dispatcher, &initial, &view);
+        for (key, (_, p)) in start {
+            assert!(moved[&key].1.distance(p) > 10.);
+        }
+
+        world.despawn(view.parent);
+        view.parent = world.spawn_empty().id();
+        view.origin = DVec3::X * 410.;
+        view.eye -= view.origin.as_vec3();
+        let rebuilt = tracks(view.origin.as_vec3());
+        let resumed = tick(&mut world, &mut dispatcher, &rebuilt, &view);
+        for (key, (engine, p)) in moved {
+            assert_eq!(resumed[&key].0, engine);
+            assert!(resumed[&key].1.distance(p) < 0.001);
+        }
+
+        let metro = dispatcher
+            .services
+            .get_mut(&SUBWAY)
+            .unwrap()
+            .run
+            .as_mut()
+            .unwrap();
+        metro.nose = metro.route.length() - 0.1;
+        let old = metro.root;
+        let remaining = tick(&mut world, &mut dispatcher, &rebuilt, &view);
+        assert!(world.get_entity(old).is_err());
+        assert_eq!(remaining.len(), 4);
+        assert!(remaining[&1].1.distance(resumed[&1].1) > 10.);
+        // A track rebuild during the departure delay must not start a second metro early.
+        world.despawn(view.parent);
+        view.parent = world.spawn_empty().id();
+        for _ in 0..3 {
+            assert_eq!(tick(&mut world, &mut dispatcher, &rebuilt, &view).len(), 4);
+        }
+        assert_eq!(tick(&mut world, &mut dispatcher, &rebuilt, &view).len(), 5);
+    }
 
     #[test]
     fn period_and_service_choose_distinct_stock_with_room_on_shortest_route() {
@@ -348,7 +608,7 @@ mod tests {
             (2026, STRADDLE, true, MonoCab),
             (2026, SUSPENDED, false, HangingCab),
         ] {
-            let (engine, speed, stock) = service::<false>(year, class, freight);
+            let (engine, speed, stock) = service::<false>(year, class, freight, (0., 0.));
             assert_eq!(engine, expected);
             assert_eq!(stock[0], expected);
             assert_eq!(engine.funnel().is_some(), year < 1955);
@@ -372,7 +632,7 @@ mod tests {
             (2026, 10, StCharles),
             (2026, 11, Canal),
         ] {
-            let (engine, speed, stock) = service::<true>(year, class, true);
+            let (engine, speed, stock) = service::<true>(year, class, true, (0., 0.));
             assert_eq!(engine, expected);
             assert_eq!(stock[0], engine);
             assert!((5.0..=9.0).contains(&speed));
@@ -392,7 +652,7 @@ mod tests {
             let a = Vec3::Y * 8.;
             graph.add(class, vec![a, a + Vec3::X * 500.]);
             let route = graph.route(a + Vec3::X * 200., None).unwrap();
-            let (_, cruise, stock) = service::<false>(2026, class, true);
+            let (_, cruise, stock) = service::<false>(2026, class, true, (0., 0.));
             let mut run = Run {
                 root: Entity::PLACEHOLDER,
                 route,

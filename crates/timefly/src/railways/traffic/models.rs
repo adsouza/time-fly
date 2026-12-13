@@ -1,5 +1,6 @@
 //! Original low-poly rolling stock. +X faces the direction of travel, y=0
 //! is the rail head. Car lengths include the space between buffers.
+mod metros;
 mod trams;
 mod urban;
 
@@ -32,6 +33,12 @@ pub(super) enum Car {
     Tram,
     Joint,
     Centre,
+    ChicagoCab,
+    Chicago,
+    NewYorkCab,
+    NewYork,
+    SkyTrainCab,
+    SkyTrain,
     MetroCab,
     Metro,
     LightCab,
@@ -86,6 +93,9 @@ impl Car {
             Boxcar => 14.,
             Hood | Diesel | Electric => 19.,
             Coach => 20.,
+            ChicagoCab | Chicago => 14.7,
+            NewYorkCab | NewYork => 15.6,
+            SkyTrainCab | SkyTrain => 17.,
             MetroCab | Metro => 17.,
             LightCab => 13.,
             MonoCab | Mono => 12.,
@@ -132,6 +142,9 @@ impl Car {
     }
 
     pub fn mesh(self, engine: Car) -> Mesh {
+        if matches!(engine, ChicagoCab | NewYorkCab | SkyTrainCab) {
+            return metros::mesh(self, engine);
+        }
         if matches!(engine, MetroCab | LightCab | MonoCab | HangingCab) {
             return urban::mesh(self, engine);
         }
@@ -484,6 +497,9 @@ mod collision_tests {
             (Joint, Toronto),
             (Centre, Tram),
             (Pacific, Pacific),
+            (Chicago, ChicagoCab),
+            (NewYork, NewYorkCab),
+            (SkyTrain, SkyTrainCab),
             (Metro, MetroCab),
             (LightCab, LightCab),
             (Mono, MonoCab),
