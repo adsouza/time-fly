@@ -78,6 +78,26 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.gate(STONE, [0., 14., 33., 9.], 0., 25.);
             s.oval(STONE, [0., 58., 85., 76.], 0., 2.);
         }
+        "sporting-park" => {
+            s.field(BLUE, [0., 0., 145., 182.], 0., 21.);
+            s.block(METAL, [59., 0., 32., 144.], 21., 27.);
+            s.block(METAL, [-59., 0., 32., 144.], 21., 27.);
+            s.block(WHITE, [0., -78., 101., 23.], 20., 26.);
+        }
+        "union-station" => {
+            s.pitched(SAND, [0., 0., 187., 54.], 29.);
+            s.barrel(METAL, [0., 0., 53., 66.], 25., 41.);
+            s.gate(PALE, [0., 27., 46., 9.], 0., 31.);
+            s.gate(PALE, [43., 27., 27., 9.], 0., 27.);
+            s.gate(PALE, [-43., 27., 27., 9.], 0., 27.);
+        }
+        "western-auto-sign" => {
+            s.drum(BRICK, [0., 0., 46., 21.], 0., 38.);
+            s.truss(DARK, [14., 0., 3., 4.], 38., 51.);
+            s.truss(DARK, [-14., 0., 3., 4.], 38., 51.);
+            s.block(RED, [0., 0., 38., 1.], 46., 55.);
+            s.oval(WHITE, [0., 0., 33., 2.], 44., 46.);
+        }
         _ => return None,
     }
     Some(())

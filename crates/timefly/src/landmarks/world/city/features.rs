@@ -757,6 +757,16 @@ impl Site<'_> {
             }
         }
     }
+    pub(super) fn milan(&mut self) {
+        for sign in [-1., 1.] {
+            for i in -5..=5 {
+                let z = i as f32 * 13.;
+                for (x, h) in [(27., 47.), (16., 61.)] {
+                    self.belfry(WHITE, [x * sign, z, 3., 3.], 24., h);
+                }
+            }
+        }
+    }
 }
 impl Site<'_> {
     pub(super) fn deck(&mut self) {

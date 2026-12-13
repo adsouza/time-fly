@@ -76754,6 +76754,535 @@
           "top_m": 43.0
         }
       ]
+    },
+    {
+      "id": "kansascity-sporting-park",
+      "rank": 830,
+      "group": "kansascity-sporting-park",
+      "name": "Sporting Park",
+      "category": "sports & racing",
+      "anchor": [39.12174, -94.82318],
+      "yaw_deg": 46,
+      "footprint": {
+        "rect": [151, 183]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2011,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kansascity-sporting-park"
+          },
+          "caption": "Kansas City, 2011",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sporting_Park"
+          ],
+          "top_m": 27.0
+        }
+      ]
+    },
+    {
+      "id": "kansascity-union-station",
+      "rank": 831,
+      "group": "kansascity-union-station",
+      "name": "Union Station",
+      "category": "stations & transport",
+      "anchor": [39.0848, -94.5853],
+      "yaw_deg": 86,
+      "footprint": {
+        "rect": [189, 68]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1914,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kansascity-union-station"
+          },
+          "caption": "Kansas City, 1914",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kansas_City_Union_Station"
+          ],
+          "top_m": 41.25
+        }
+      ]
+    },
+    {
+      "id": "kansascity-western-auto-sign",
+      "rank": 832,
+      "group": "kansascity-western-auto-sign",
+      "name": "Western Auto Sign",
+      "category": "monuments & public art",
+      "anchor": [39.08778, -94.58111],
+      "yaw_deg": 75,
+      "footprint": {
+        "rect": [48, 23]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1952,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kansascity-western-auto-sign"
+          },
+          "caption": "Kansas City, 1952",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Western_Auto_Building"
+          ],
+          "top_m": 55.0
+        }
+      ]
+    },
+    {
+      "id": "milan-apple-piazza-liberty",
+      "rank": 833,
+      "group": "milan-apple-piazza-liberty",
+      "name": "Apple Piazza Liberty",
+      "category": "hotels, dining & retail",
+      "anchor": [45.46537, 9.19408],
+      "yaw_deg": 42,
+      "footprint": {
+        "rect": [27, 40]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2018,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "milan-apple-piazza-liberty"
+          },
+          "caption": "Milan, 2018",
+          "sources": [
+            "https://mapcarta.com/W5110274"
+          ],
+          "top_m": 9.0
+        }
+      ]
+    },
+    {
+      "id": "milan-milan-cathedral",
+      "rank": 834,
+      "group": "milan-milan-cathedral",
+      "name": "Milan Cathedral",
+      "category": "religious sites",
+      "anchor": [45.46417, 9.19139],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [93, 160]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1965,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "milan-milan-cathedral"
+          },
+          "caption": "Milan, 1965",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Milan_Cathedral"
+          ],
+          "top_m": 108.0
+        }
+      ]
+    },
+    {
+      "id": "milan-sforza-castle",
+      "rank": 835,
+      "group": "milan-sforza-castle",
+      "name": "Sforza Castle",
+      "category": "palaces, forts & castles",
+      "anchor": [45.47, 9.17861],
+      "yaw_deg": 131,
+      "footprint": {
+        "rect": [161, 157]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1499,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "milan-sforza-castle"
+          },
+          "caption": "Milan, 1499",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sforza_Castle"
+          ],
+          "top_m": 69.0
+        }
+      ]
+    },
+    {
+      "id": "naples-basilica-of-san-francesco-di-paola",
+      "rank": 836,
+      "group": "naples-basilica-of-san-francesco-di-paola",
+      "name": "Basilica of San Francesco di Paola",
+      "category": "religious sites",
+      "anchor": [40.835296, 14.247471],
+      "yaw_deg": 195,
+      "footprint": {
+        "rect": [84, 65]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1846,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "naples-basilica-of-san-francesco-di-paola"
+          },
+          "caption": "Naples, 1846",
+          "sources": [
+            "https://en.wikipedia.org/wiki/San_Francesco_di_Paola,_Naples"
+          ],
+          "top_m": 54.0
+        }
+      ]
+    },
+    {
+      "id": "naples-castel-nuovo",
+      "rank": 837,
+      "group": "naples-castel-nuovo",
+      "name": "Castel Nuovo",
+      "category": "palaces, forts & castles",
+      "anchor": [40.838408, 14.253307],
+      "yaw_deg": 9,
+      "footprint": {
+        "rect": [91, 77]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1479,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "naples-castel-nuovo"
+          },
+          "caption": "Naples, 1479",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Castel_Nuovo"
+          ],
+          "top_m": 39.0
+        }
+      ]
+    },
+    {
+      "id": "rome-apple-via-del-corso",
+      "rank": 838,
+      "group": "rome-apple-via-del-corso",
+      "name": "Apple Via del Corso",
+      "category": "hotels, dining & retail",
+      "anchor": [41.90225, 12.48013],
+      "yaw_deg": 11,
+      "footprint": {
+        "rect": [53, 51]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2021,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "rome-apple-via-del-corso"
+          },
+          "caption": "Rome, 2021",
+          "sources": [
+            "https://mapcarta.com/it/N8768621917"
+          ],
+          "top_m": 21.0
+        }
+      ]
+    },
+    {
+      "id": "rome-auditorium-parco-della-musica-ennio-morricone",
+      "rank": 839,
+      "group": "rome-auditorium-parco-della-musica-ennio-morricone",
+      "name": "Auditorium Parco della Musica Ennio Morricone",
+      "category": "performance & entertainment",
+      "anchor": [41.929075, 12.474557],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [137, 161]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2002,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "rome-auditorium-parco-della-musica-ennio-morricone"
+          },
+          "caption": "Rome, 2002",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Parco_della_Musica"
+          ],
+          "top_m": 34.0
+        }
+      ]
+    },
+    {
+      "id": "rome-borghese-gallery",
+      "rank": 840,
+      "group": "rome-borghese-gallery",
+      "name": "Borghese Gallery",
+      "category": "museums & galleries",
+      "anchor": [41.9142, 12.4922],
+      "yaw_deg": 136,
+      "footprint": {
+        "rect": [52, 31]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1613,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "rome-borghese-gallery"
+          },
+          "caption": "Rome, 1613",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Galleria_Borghese"
+          ],
+          "top_m": 24.0
+        }
+      ]
+    },
+    {
+      "id": "rome-piazza-del-popolo",
+      "rank": 841,
+      "group": "rome-piazza-del-popolo",
+      "name": "Piazza del Popolo",
+      "category": "streets, squares & districts",
+      "anchor": [41.9107, 12.4763],
+      "yaw_deg": 94,
+      "footprint": {
+        "rect": [92, 75]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1589,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "rome-piazza-del-popolo"
+          },
+          "caption": "Rome, 1589",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Piazza_del_Popolo"
+          ],
+          "top_m": 25.0
+        }
+      ]
+    },
+    {
+      "id": "rome-piazza-navona",
+      "rank": 842,
+      "group": "rome-piazza-navona",
+      "name": "Piazza Navona",
+      "category": "streets, squares & districts",
+      "anchor": [41.899, 12.4731],
+      "yaw_deg": 94,
+      "footprint": {
+        "rect": [45, 180]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1651,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "rome-piazza-navona"
+          },
+          "caption": "Rome, 1651",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Piazza_Navona"
+          ],
+          "top_m": 25.0
+        }
+      ]
+    },
+    {
+      "id": "rome-ponte-santangelo",
+      "rank": 843,
+      "group": "rome-ponte-santangelo",
+      "name": "Ponte Sant'Angelo",
+      "category": "bridges",
+      "anchor": [41.90192, 12.46645],
+      "yaw_deg": 7,
+      "footprint": {
+        "rect": [137, 13]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 134,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "rome-ponte-santangelo"
+          },
+          "caption": "Rome, 134",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ponte_Sant'Angelo"
+          ],
+          "top_m": 14.0
+        }
+      ]
+    },
+    {
+      "id": "rome-spanish-steps",
+      "rank": 844,
+      "group": "rome-spanish-steps",
+      "name": "Spanish Steps",
+      "category": "monuments & public art",
+      "anchor": [41.9061, 12.4828],
+      "yaw_deg": 143,
+      "footprint": {
+        "rect": [55, 148]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1725,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "rome-spanish-steps"
+          },
+          "caption": "Rome, 1725",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Spanish_Steps"
+          ],
+          "top_m": 29.0
+        }
+      ]
+    },
+    {
+      "id": "rome-trevi-fountain",
+      "rank": 845,
+      "group": "rome-trevi-fountain",
+      "name": "Trevi Fountain",
+      "category": "monuments & public art",
+      "anchor": [41.90083, 12.48306],
+      "yaw_deg": 102,
+      "footprint": {
+        "rect": [51, 68]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1762,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "rome-trevi-fountain"
+          },
+          "caption": "Rome, 1762",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trevi_Fountain"
+          ],
+          "top_m": 25.0
+        }
+      ]
     }
   ]
 }
