@@ -56968,6 +56968,360 @@
           ]
         }
       ]
+    },
+    {
+      "id": "la-villette",
+      "rank": 250,
+      "group": "la-villette",
+      "name": "Parc de la Villette",
+      "category": "park",
+      "anchor": [48.89444, 2.38861],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [342, 318]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1987,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "la-villette"
+          },
+          "caption": "A grid of red follies crosses the Canal de l’Ourcq",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Parc_de_la_Villette"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "keukenhof",
+      "rank": 251,
+      "group": "keukenhof",
+      "name": "Keukenhof",
+      "category": "park",
+      "anchor": [52.271256, 4.546365],
+      "yaw_deg": 83,
+      "footprint": {
+        "rect": [304, 202]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 24
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1950,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "keukenhof",
+            "phase": "flowers"
+          },
+          "caption": "The flower exhibition opens to the public",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Keukenhof"
+          ]
+        },
+        {
+          "from": 1957,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "keukenhof"
+          },
+          "caption": "The windmill looks out across ribbons of spring bulbs",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Keukenhof"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "retiro-mitre",
+      "rank": 252,
+      "group": "retiro-mitre",
+      "name": "Retiro Mitre",
+      "category": "train station",
+      "anchor": [-34.59139, -58.37472],
+      "yaw_deg": 135,
+      "footprint": {
+        "rect": [124, 270]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1915,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "retiro-mitre"
+          },
+          "caption": "Two parallel vaults cover the platforms at Retiro",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Retiro_Mitre_railway_station"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "haydarpasa",
+      "rank": 253,
+      "group": "haydarpasa",
+      "name": "Haydarpaşa Station",
+      "category": "train station",
+      "anchor": [40.9962, 29.0187],
+      "yaw_deg": 126,
+      "footprint": {
+        "rect": [126, 118]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1909,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "haydarpasa"
+          },
+          "caption": "Twin cone roofs flank a terminal on the Bosphorus",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Haydarpa%C5%9Fa_railway_station"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "selimiye",
+      "rank": 254,
+      "group": "selimiye",
+      "name": "Selimiye Mosque",
+      "category": "mosque",
+      "anchor": [41.67806, 26.55944],
+      "yaw_deg": 215,
+      "footprint": {
+        "rect": [94, 154]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 11
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1575,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "selimiye"
+          },
+          "caption": "Four slender minarets enclose Sinan’s central dome",
+          "top_m": 83,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Selimiye_Mosque,_Edirne"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "umayyad",
+      "rank": 255,
+      "group": "umayyad",
+      "name": "Umayyad Mosque",
+      "category": "mosque",
+      "anchor": [33.51139, 36.30667],
+      "yaw_deg": 93,
+      "footprint": {
+        "rect": [162, 104]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 715,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "umayyad"
+          },
+          "caption": "The Dome of the Eagle rises over the prayer hall",
+          "top_m": 77,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Umayyad_Mosque"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "philae-original",
+      "rank": 256,
+      "group": "philae",
+      "name": "Philae temple complex",
+      "category": "temple",
+      "anchor": [24.02167, 32.88893],
+      "yaw_deg": 91,
+      "footprint": {
+        "rect": [118, 224]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -180,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "philae-original",
+            "phase": "ptolemaic"
+          },
+          "caption": "The temple of Isis stands on Philae Island",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Philae",
+            "https://egymonuments.gov.eg/en/archaeological-sites/philae/",
+            "https://web.ujaen.es/investiga/egiptologia/journalarchitecture/downloads/JAEA1-2016.pdf#page=32"
+          ]
+        },
+        {
+          "from": 110,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "philae-original",
+            "phase": "roman"
+          },
+          "caption": "Trajan’s kiosk overlooks the Nile",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Philae",
+            "https://egymonuments.gov.eg/en/archaeological-sites/philae/",
+            "https://web.ujaen.es/investiga/egiptologia/journalarchitecture/downloads/JAEA1-2016.pdf#page=32"
+          ]
+        },
+        {
+          "from": 1902,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "philae-original",
+            "phase": "flooded"
+          },
+          "caption": "Water from the low dam reaches the island temples",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Philae",
+            "https://egymonuments.gov.eg/en/archaeological-sites/philae/",
+            "https://web.ujaen.es/investiga/egiptologia/journalarchitecture/downloads/JAEA1-2016.pdf#page=32"
+          ]
+        },
+        {
+          "from": 1977,
+          "state": "moved",
+          "model": "world_site",
+          "params": {
+            "site": "philae-original",
+            "phase": "moved"
+          },
+          "caption": "The buildings are dismantled for relocation",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Philae",
+            "https://egymonuments.gov.eg/en/archaeological-sites/philae/",
+            "https://web.ujaen.es/investiga/egiptologia/journalarchitecture/downloads/JAEA1-2016.pdf#page=32"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "philae",
+      "rank": 256,
+      "group": "philae",
+      "name": "Philae temple complex",
+      "category": "temple",
+      "anchor": [24.02532, 32.88423],
+      "yaw_deg": 91,
+      "footprint": {
+        "rect": [118, 224]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1980,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "philae"
+          },
+          "caption": "The rescued sanctuary stands on Agilkia Island",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Philae",
+            "https://egymonuments.gov.eg/en/archaeological-sites/philae/",
+            "https://web.ujaen.es/investiga/egiptologia/journalarchitecture/downloads/JAEA1-2016.pdf#page=32"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hatshepsut",
+      "rank": 257,
+      "group": "hatshepsut",
+      "name": "Mortuary Temple of Hatshepsut",
+      "category": "temple",
+      "anchor": [25.738278, 32.606583],
+      "yaw_deg": 35,
+      "footprint": {
+        "rect": [166, 190]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 19
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1458,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hatshepsut"
+          },
+          "caption": "Central ramps join three colonnaded terraces at Deir el-Bahari",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Hatshepsut",
+            "https://egymonuments.gov.eg/en/archaeological-sites/deir-al-bahari"
+          ]
+        }
+      ]
     }
   ]
 }

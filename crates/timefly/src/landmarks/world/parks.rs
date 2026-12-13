@@ -434,3 +434,93 @@ pub(super) fn summer_palace(s: &mut Site) {
         s.roundel(castles::GOLD, [0., -22.], &[(11., 90.), (1., 97.)]);
     }
 }
+pub(super) fn la_villette(s: &mut Site) {
+    s.block(GRASS, [0., 0., 336., 310.], 0., 0.7);
+    s.block(WATER, [0., 32., 336., 32.], 0.7, 1.);
+    for i in -1..=1 {
+        let x = i as f32 * 120.;
+        s.block(PALE, [x + 13., 0., 7., 310.], 0.7, 1.2);
+        s.block(TILE, [x + 13., 32., 7., 47.], 1.2, 3.);
+        for j in -1..=1 {
+            let z = j as f32 * 120.;
+            for d in [-5., 0., 5.] {
+                for offset in [-5., 5.] {
+                    s.block(RED, [x + d, z + offset, 0.65, 0.65], 0., 13.);
+                    s.block(RED, [x + offset, z + d, 0.65, 0.65], 0., 13.);
+                    s.block(RED, [x + d, z, 0.65, 11.], 7. + offset, 7.7 + offset);
+                }
+            }
+            s.block(RED, [x, z, 11., 11.], 6., 7.);
+            if j == 0 {
+                s.roundel(RED, [x - 5., z - 5.], &[(3.8, 0.), (3.8, 17.)]);
+            } else {
+                s.block(RED, [x, z + 4., 10., 2.], 7., 13.);
+            }
+        }
+    }
+    pool(s, [-62., -72., 49., 36.], 0.71);
+    s.turn(
+        [122, 163, 186],
+        [-62., -72.],
+        &[
+            (9., 1.),
+            (16., 9.),
+            (18., 17.),
+            (16., 25.),
+            (10., 32.),
+            (0., 35.),
+        ],
+    );
+    ribbon(
+        s,
+        PALE,
+        |u| Vec3::new(-155. + 310. * u, 1.27, 87. + 16. * (TAU * 2. * u).sin()),
+        7.,
+    );
+}
+pub(super) fn keukenhof(s: &mut Site) {
+    lawn(s, 0., 0., 146., 94.);
+    pool(s, [-38., 0., 45., 24.], 0.72);
+    for j in 0..9 {
+        let a = j as f32 * 6.;
+        ribbon(
+            s,
+            [
+                BLOOM,
+                WHITE,
+                [230, 155, 37],
+                RED,
+                [133, 84, 155],
+                PALE,
+                LIME,
+                [240, 193, 50],
+                BLOOM,
+            ][j],
+            |u| {
+                let t = u * TAU;
+                Vec3::new(
+                    -17. + (71. + a) * t.cos(),
+                    1.3,
+                    (31. + a) * t.sin() + 11. * (3. * t).sin(),
+                )
+            },
+            5.7,
+        );
+    }
+    grove(
+        s,
+        43,
+        |u| (Vec2::from_angle(TAU * u) * Vec2::new(139., 86.)).into(),
+        0.7,
+        15.,
+    );
+    if s.phase.is_none() {
+        s.roundel(BARK, [98., 0.], &[(7., 1.), (4., 16.), (0., 20.)]);
+        s.roundel(WHITE, [98., 0.], &[(8., 7.), (8., 8.)]);
+        for i in 0..4 {
+            let d = Vec2::from_angle(0.55 + PI * 0.5 * i as f32);
+            let hub = Vec3::new(98., 15., 6.);
+            s.beam(PALE, hub, hub + (d * 13.).extend(0.), 0.78);
+        }
+    }
+}

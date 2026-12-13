@@ -15,15 +15,18 @@ fn occupied(m: &Model, x: f32, y: f32, z: f32) -> bool {
 }
 #[test]
 fn architecture_stages_fit_their_sites() {
-    let mut tested = 0;
+    let mut tested = std::collections::BTreeSet::new();
     for e in &shipped().entries {
         if e.stages[0].model != "world_site" {
             continue;
         }
-        tested += 1;
+        tested.insert(e.rank);
         assert!(standing_at(e, YearsBp::of_year(e.stages[0].from - 1)).is_none());
         let [l, w] = e.footprint.rect.map(|v| v as f32);
         for stage in &e.stages {
+            if !stage.state.has_footprint() {
+                continue;
+            }
             assert_eq!(stage.params["site"], e.id);
             let mut previous = 65000;
             for lod in [Lod::Full, Lod::Mid, Lod::Far] {
@@ -65,7 +68,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested, 104);
+    assert_eq!(tested.len(), 112);
 }
 #[test]
 fn goryokaku_office_leaves_and_returns() {
@@ -182,5 +185,21 @@ fn bulguksa_keeps_the_pagodas_after_the_fire() {
         let m = at("bulguksa", year);
         assert!(occupied(&m, 8., 11., 6.));
         assert_eq!(occupied(&m, 22., 11., -23.), year != 1600);
+    }
+}
+#[test]
+fn philae_changes_islands() {
+    for (year, expected) in [
+        (1929, vec!["philae-original"]),
+        (1978, vec![]),
+        (1991, vec!["philae"]),
+    ] {
+        let sites: Vec<_> = shipped()
+            .entries
+            .iter()
+            .filter(|e| e.group == "philae" && standing_at(e, YearsBp::of_year(year)).is_some())
+            .map(|e| e.id.as_str())
+            .collect();
+        assert_eq!(sites, expected);
     }
 }

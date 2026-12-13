@@ -300,3 +300,94 @@ pub(super) fn lotus_temple(s: &mut Site) {
     }
     s.dome_on(GLASS, [0., 0.], 34., 6., 2.);
 }
+fn pylon(s: &mut Site, z: f32, h: f32) {
+    for x in [-12., 12.] {
+        s.taper([201, 157, 99], [x, z, 19., 9.], 0., h, [16., 6.]);
+        s.block(PALE, [x, z, 17., 7.], h, h + 1.);
+    }
+    s.block(STONE, [0., z, 9., 6.], h * 0.47, h * 0.61);
+}
+pub(super) fn philae(s: &mut Site) {
+    let n = s.steps(40, 24, 12);
+    let island: Vec<_> = (0..n)
+        .map(|i| radial(i, n) * Vec2::new(56., 108.))
+        .collect();
+    s.polygon(STONE, &island, 0., 1.4);
+    pylon(s, -5., 18.);
+    pylon(s, -36., 14.);
+    s.block(PALE, [0., -62., 34., 42.], 1., 13.);
+    for x in [-17., 17.] {
+        s.block(ROCK, [x, -22., 7., 21.], 1., 9.);
+    }
+    for i in 0..14 {
+        let z = 6. + i as f32 * 5.;
+        for side in [-1., 1.] {
+            let x = side * 22. - z * 0.12;
+            s.roundel(PALE, [x, z], &[(1., 1.), (0.8, 7.), (1.4, 8.)]);
+        }
+    }
+    if s.phase != Some("ptolemaic") {
+        for z in [8., 23.] {
+            s.colonnade(PALE, [35., z, 14.], 1., 12., 4, 1.5);
+        }
+        for x in [28., 42.] {
+            s.block(STONE, [x, 15.5, 2., 18.], 12., 14.);
+            for z in [13., 18.] {
+                s.block(PALE, [x, z, 1.5, 1.5], 1., 12.);
+            }
+        }
+        for z in [8., 23.] {
+            s.block(STONE, [35., z, 15., 2.], 12., 14.);
+        }
+    }
+    if s.phase == Some("flooded") {
+        s.polygon(WATER, &island, 1.4, 5.);
+    }
+}
+pub(super) fn hatshepsut(s: &mut Site) {
+    let sand = [207, 168, 117];
+    // Layer the eroded escarpment behind the highest portico.
+    let n = s.steps(50, 32, 16);
+    let ridge = |u: f32| {
+        let x = (u - 0.5) * 160.;
+        47. + 8. * (0.11 * x).sin() + 4. * (0.37 * x).sin() + 0.13 * x.abs()
+    };
+    s.shell(sand, n, 6, |u, v| {
+        let x = (u - 0.5) * 160.;
+        Vec3::new(
+            x,
+            ridge(u) * v,
+            -66. - 16. * v + 3. * (0.43 * x).sin() + 1.4 * (v * 16.).sin(),
+        )
+    });
+    s.shell(STONE, n, 1, |u, v| {
+        let x = (u - 0.5) * 160.;
+        Vec3::new(
+            x,
+            ridge(u) * (1. - v),
+            -82. + 3. * (0.43 * x).sin() + 1.4 * 16_f32.sin() - 8. * v,
+        )
+    });
+    for j in 0..3 {
+        let y = j as f32 * 10.;
+        let z = 37. - j as f32 * 43.;
+        s.block(sand, [0., z - 18., 126., 36.], 0., y + 1.);
+        for x in [-34., 34.] {
+            s.colonnade(PALE, [x, z, 54.], y, y + 9., 13, 1.8);
+            s.block(PALE, [x, z - 4., 57., 12.], y + 9., y + 10.);
+            s.block(sand, [x, z - 20., 57., 33.], y, y + 9.);
+        }
+        s.shell(PALE, 14, 1, |u, v| {
+            Vec3::new((v - 0.5) * 12., y + 10.4 * u, z + 42. - 43. * u)
+        });
+        for x in [-6., 6.] {
+            s.beam(
+                sand,
+                Vec3::new(x, y + 1., z + 42.),
+                Vec3::new(x, y + 11., z - 1.),
+                0.8,
+            );
+        }
+    }
+    s.block(ROCK, [0., -68., 13., 10.], 20., 31.);
+}

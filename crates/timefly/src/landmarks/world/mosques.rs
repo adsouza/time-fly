@@ -339,3 +339,53 @@ pub(super) fn touba(s: &mut Site) {
     s.block(PALE, [0., 52., 13., 13.], 57., 76.);
     bulb(s, JADE, [0., 52.], 76., 6.);
 }
+pub(super) fn selimiye(s: &mut Site) {
+    s.block(PALE, [0., 0., 89., 149.], 0., 1.);
+    s.block(SAND, [0., -30., 65., 63.], 0., 21.);
+    for side in [-1., 1.] {
+        for z in [-62., 2.] {
+            minaret(s, STONE, [side * 34., z], 83., 3.1);
+        }
+        s.block(PALE, [side * 29., 34., 9., 58.], 1., 10.);
+        for i in 0..6 {
+            s.dome_on(METAL, [side * 29., 10. + i as f32 * 10.], 10., 4.7, 4.);
+        }
+    }
+    for j in 0..8 {
+        let p = Vec2::new(0., -30.) + radial(j, 8) * 20.;
+        s.roundel(PALE, p.into(), &[(5., 20.), (4., 32.), (0., 39.)]);
+    }
+    s.turn(PALE, [0., -30.], &[(19., 21.), (17., 31.)]);
+    s.dome_on(TILE, [0., -30.], 31., 17., 13.);
+    s.roundel(GOLD, [0., -30.], &[(1., 44.), (0., 47.)]);
+    s.colonnade(PALE, [0., 61., 54.], 0., 9., 11, 1.);
+    s.block(STONE, [0., 61., 55., 7.], 9., 10.);
+    s.roundel(WHITE, [0., 32.], &[(4., 1.), (4., 3.)]);
+}
+pub(super) fn umayyad(s: &mut Site) {
+    s.block(PALE, [0., 0., 158., 98.], 0., 1.);
+    for z in [-9., -24., -39.] {
+        s.block(SAND, [0., z, 155., 15.], 1., 17.);
+        s.taper(TILE, [0., z, 155., 15.], 17., 23., [155., 0.6]);
+    }
+    s.block(SAND, [0., -23., 23., 44.], 0., 26.);
+    s.taper(PALE, [0., -23., 24., 45.], 26., 32., [1., 45.]);
+    s.turn(STONE, [0., -22.], &[(9., 27.), (9., 34.)]);
+    s.dome_on(METAL, [0., -22.], 34., 10., 9.);
+    s.colonnade(STONE, [0., 39., 144.], 1., 13., 26, 1.4);
+    s.block(TILE, [0., 43., 149., 11.], 13., 15.);
+    for x in [-73., 73.] {
+        s.block(SAND, [x, 21., 11., 44.], 1., 14.);
+    }
+    minaret(s, PALE, [73., -41.], 77., 4.);
+    for (x, z, h) in [(-73., -41., 48.), (-10., 43., 37.)] {
+        s.block(SAND, [x, z, 8., 8.], 0., h);
+        s.roundel(JADE, [x, z], &[(5., h), (0., h + 9.)]);
+    }
+    s.roundel(
+        STONE,
+        [-47., 19.],
+        &[(3., 1.), (3., 6.), (6., 6.1), (6., 12.)],
+    );
+    s.dome_on(METAL, [-47., 19.], 12., 6., 4.);
+}
