@@ -48,6 +48,8 @@ on:
       - 'packaging/check_railways.py'
       - 'packaging/stage_railways.py'
       - 'crates/timefly/src/railways.rs'
+      - 'crates/timefly/src/railways/**'
+      - 'data/railways/traffic.bin'
       - 'packaging/native_downloads.py'
       - 'data/native_downloads.json'
       - 'packaging/bake_railways.py'
