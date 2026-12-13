@@ -29,22 +29,25 @@ fn main() {
         .or_else(|| git(&["rev-parse", "--short", "HEAD"]))
         .unwrap_or_else(|| "unknown".to_string());
 
-    // Rebuild when HEAD moves: watch HEAD, the branch it points at, and packed refs.
-    if let Some(git_dir) = git(&["rev-parse", "--absolute-git-dir"]).map(PathBuf::from) {
-        let head = git_dir.join("HEAD");
-        println!("cargo:rerun-if-changed={}", head.display());
-        if let Some(reference) = std::fs::read_to_string(&head)
-            .ok()
-            .and_then(|h| h.strip_prefix("ref: ").map(|r| r.trim().to_string()))
+    // HEAD belongs to this worktree, but refs and packed-refs are shared.
+    // A packed branch becomes a loose ref on the next commit. Watch its
+    // parent until it exists so Cargo notices that transition too.
+    for name in ["HEAD", "packed-refs"]
+        .into_iter()
+        .map(String::from)
+        .chain(git(&["symbolic-ref", "-q", "HEAD"]))
+    {
+        let Some(path) =
+            git(&["rev-parse", "--path-format=absolute", "--git-path", &name]).map(PathBuf::from)
+        else {
+            continue;
+        };
+        if path.is_file() {
+            println!("cargo:rerun-if-changed={}", path.display());
+        } else if name.starts_with("refs/")
+            && let Some(parent) = path.ancestors().find(|p| p.is_dir())
         {
-            let ref_path = git_dir.join(reference);
-            if ref_path.exists() {
-                println!("cargo:rerun-if-changed={}", ref_path.display());
-            }
-        }
-        let packed = git_dir.join("packed-refs");
-        if packed.exists() {
-            println!("cargo:rerun-if-changed={}", packed.display());
+            println!("cargo:rerun-if-changed={}", parent.display());
         }
     }
 
@@ -60,6 +63,9 @@ fn main() {
             .filter(|s| !s.is_empty() && !s.starts_with('#'))
             .map(|s| format!("../../data/{s}"))
             .collect();
+        for path in &paths {
+            println!("cargo:rerun-if-changed={path}");
+        }
         let mut args = vec!["log", "-1", "--format=%H", "--"];
         args.extend(paths.iter().map(String::as_str));
         if let Some(revision) =
