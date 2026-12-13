@@ -340,6 +340,27 @@ impl Road {
     }
 }
 
+// Short footway links between the two sides of these decks are mapped
+// across the road. Drawing them at the default path lift hangs a detached
+// walkway just above the water. Test the full edge before tile clipping
+// so a longer crossing street is never mistaken for a link.
+fn deck_walk(source: &SettlementSource, a: DVec2, b: DVec2) -> bool {
+    source.works.landmarks().any(|p| {
+        if !p.contains(a, 0.) || !p.contains(b, 0.) {
+            return false;
+        }
+        let x = ((a + b) * 0.5 - p.centre).dot(p.axis);
+        match p.entry.id.as_str() {
+            "sydney-harbour-bridge" => x.abs() <= 280.,
+            "tower-bridge" => x.abs() <= 60.,
+            "williamsburg-bridge" => x.abs() <= 650.,
+            "newyorkcity-george-washington-bridge" => x.abs() <= 560.,
+            "paris-pont-neuf" => !(-50.0..=0.0).contains(&x),
+            _ => false,
+        }
+    })
+}
+
 // Do not hang a second low deck through a purpose-built bridge. Other roads
 // crossing its footprint still pass underneath it.
 fn landmark_span(source: &SettlementSource, mid: DVec2, axis: DVec2) -> bool {
@@ -391,6 +412,23 @@ fn landmark_span(source: &SettlementSource, mid: DVec2, axis: DVec2) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn transverse_walks_belong_to_the_deck_but_crossing_routes_do_not() {
+        let source = crate::settlement::tiles::mapped_neighbour_tests::flat_source_at(
+            -33.852411, 151.210597, 0.,
+        );
+        let p = source
+            .works
+            .landmarks()
+            .find(|p| p.entry.id == "sydney-harbour-bridge")
+            .unwrap();
+        for x in [-230., 21., 274.] {
+            assert!(deck_walk(&source, p.point(x, 13.), p.point(x, -17.)));
+            assert!(!deck_walk(&source, p.point(x, 13.), p.point(x, -30.)));
+        }
+        assert!(!deck_walk(&source, p.point(450., 13.), p.point(450., -17.)));
+    }
 
     #[test]
     fn elevated_roads_yield_only_to_the_custom_crossing_corridor() {
