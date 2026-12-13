@@ -119,6 +119,10 @@ pub struct GenerationContract {
     pub land_use_sha256: Option<String>,
 }
 
+/// Abandon just this foreground request, leaving any replacement alone.
+#[derive(Message, Copy, Clone, Debug)]
+pub struct RegionCancelRequested(pub RequestId);
+
 /// One terminal result for the message ID returned by writing RegionRequested.
 #[derive(Message, Clone, Debug)]
 pub struct RegionOutcome {
@@ -528,6 +532,7 @@ impl Plugin for RegionPlugin {
             .add_logged_state::<RegionState>()
             .add_structured_domain_event(RegionOutcome::log)
             .add_domain_event::<RegionRequested>()
+            .add_domain_event::<RegionCancelRequested>()
             .add_domain_event::<RegionGenerated>()
             .add_domain_event::<RegionEntered>()
             .add_domain_event::<RegionLeaveRequested>()
@@ -541,6 +546,7 @@ impl Plugin for RegionPlugin {
                 Update,
                 (
                     leave_region,
+                    job::cancel_request,
                     cancel_preload,
                     start_region_request,
                     poll_tile_manifest,

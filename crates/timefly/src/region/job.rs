@@ -307,6 +307,28 @@ pub(super) fn spec_for(
     })
 }
 
+pub(super) fn cancel_request(
+    mut cancellations: MessageReader<super::RegionCancelRequested>,
+    job: Option<Res<RegionJob>>,
+    active: Option<Res<ActiveRegion>>,
+    mut commands: Commands,
+    mut next: ResMut<NextState<RegionState>>,
+) {
+    let Some(job) = job.filter(|j| j.purpose != RequestPurpose::Neighbour) else {
+        cancellations.clear();
+        return;
+    };
+    if cancellations.read().any(|c| c.0 == job.id) {
+        job.cancel(&mut commands);
+        commands.remove_resource::<RegionJob>();
+        next.set_if_different(if active.is_some() {
+            RegionState::InRegion
+        } else {
+            RegionState::Globe
+        });
+    }
+}
+
 pub(super) fn leave_region(
     mut left: MessageReader<RegionLeaveRequested>,
     job: Option<Res<RegionJob>>,

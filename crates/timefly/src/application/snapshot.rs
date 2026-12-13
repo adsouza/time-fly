@@ -369,6 +369,7 @@ impl Plugin for ShotRestorePlugin {
         app.add_message::<TimeChanged>()
             .init_resource::<FlyPlacements>()
             .add_message::<RegionRequested>()
+            .add_message::<crate::region::RegionCancelRequested>()
             .add_message::<RegionOutcome>()
             .add_systems(
                 PreUpdate,
@@ -759,9 +760,17 @@ fn restore_shot(
                 file = pose.file,
                 waited_s, failed, "{label}: region restoration stopped"
             );
+            if let Some(id) = restore.pending.id.take() {
+                commands.write_message(crate::region::RegionCancelRequested(id));
+            }
             // Failure messages arrive before NextState takes effect.
             if resume && region.is_none() {
                 place_globe(&mut worlds, pose);
+                // A saved dive point at the flight floor would immediately dive again.
+                let globe = worlds.placer.globe_mut();
+                globe.altitude_km = globe
+                    .altitude_km
+                    .max(timefly_core::flight::altitudes::CLOUD_TOP_KM);
             }
         }
         RestoreAction::PlaceRegion => {

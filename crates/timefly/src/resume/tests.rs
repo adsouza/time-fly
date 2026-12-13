@@ -404,7 +404,8 @@ mod apps {
 
     #[test]
     fn a_region_that_never_loads_resumes_over_the_globe() {
-        let pose = region_pose();
+        let mut pose = region_pose();
+        pose.globe.altitude_km = timefly_core::flight::altitudes::DIVE_ALTITUDE_KM;
         let mut app = globe_app(None);
         app.init_resource::<crate::application::ReplayTrace>();
         app.insert_resource(GlobeRenderStatus::Interactive { first_frame: 1 })
@@ -442,7 +443,7 @@ mod apps {
         );
         let f = app.world().resource::<GlobeFlightState>().0;
         assert_eq!(f.dir.to_array(), pose.globe.dir);
-        assert_eq!(f.altitude_km, pose.globe.altitude_km);
+        assert!(f.altitude_km > pose.globe.altitude_km);
         assert_eq!(
             app.world().resource::<GlobeTime>().years(),
             YearsBp(pose.era_years)
