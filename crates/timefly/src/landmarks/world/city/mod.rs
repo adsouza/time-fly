@@ -252,6 +252,8 @@ impl Site<'_> {
         );
     }
 }
+mod atlanta;
+mod chicago;
 mod features;
 mod london;
 mod los_angeles;
@@ -262,6 +264,7 @@ mod san_diego;
 mod san_francisco;
 mod structures;
 mod toronto;
+mod vancouver;
 mod washington_d_c;
 pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     let (city, name) = id.split_once('-')?;
@@ -275,6 +278,9 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "philadelphia" => philadelphia::build(s, name),
         "montreal" => montreal::build(s, name),
         "toronto" => toronto::build(s, name),
+        "vancouver" => vancouver::build(s, name),
+        "atlanta" => atlanta::build(s, name),
+        "chicago" => chicago::build(s, name),
         _ => None,
     }
 }

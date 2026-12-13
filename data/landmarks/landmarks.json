@@ -66159,6 +66159,538 @@
           "top_m": 3.84
         }
       ]
+    },
+    {
+      "id": "vancouver-canada-place",
+      "rank": 510,
+      "group": "vancouver-canada-place",
+      "name": "Canada Place",
+      "category": "conventions & exhibitions",
+      "anchor": [49.288635, -123.111119],
+      "yaw_deg": 16,
+      "footprint": {
+        "rect": [222, 78]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1986,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vancouver-canada-place"
+          },
+          "caption": "Vancouver, 1986",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Canada_Place"
+          ],
+          "top_m": 56.0
+        }
+      ]
+    },
+    {
+      "id": "vancouver-capilano-suspension-bridge",
+      "rank": 511,
+      "group": "vancouver-capilano-suspension-bridge",
+      "name": "Capilano Suspension Bridge",
+      "category": "bridges",
+      "anchor": [49.342874, -123.115129],
+      "yaw_deg": 79,
+      "footprint": {
+        "rect": [138, 3]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 35
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1889,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vancouver-capilano-suspension-bridge"
+          },
+          "caption": "Vancouver, 1889",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Capilano_Suspension_Bridge"
+          ],
+          "top_m": 77.88
+        }
+      ]
+    },
+    {
+      "id": "vancouver-dr-sun-yat-sen-classical-chinese-garden",
+      "rank": 512,
+      "group": "vancouver-dr-sun-yat-sen-classical-chinese-garden",
+      "name": "Dr. Sun Yat-Sen Classical Chinese Garden",
+      "category": "parks & attractions",
+      "anchor": [49.279551, -123.103416],
+      "yaw_deg": 66,
+      "footprint": {
+        "rect": [49, 56]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1986,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vancouver-dr-sun-yat-sen-classical-chinese-garden"
+          },
+          "caption": "Vancouver, 1986",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dr._Sun_Yat-Sen_Classical_Chinese_Garden"
+          ],
+          "top_m": 12.0
+        }
+      ]
+    },
+    {
+      "id": "vancouver-gastown-steam-clock",
+      "rank": 513,
+      "group": "vancouver-gastown-steam-clock",
+      "name": "Gastown Steam Clock",
+      "category": "monuments & public art",
+      "anchor": [49.28438, -123.10889],
+      "yaw_deg": 66,
+      "footprint": {
+        "rect": [3, 3]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1977,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vancouver-gastown-steam-clock"
+          },
+          "caption": "Vancouver, 1977",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Steam_clock#Gastown_steam_clock",
+            "https://mapcarta.com/N703754423"
+          ],
+          "top_m": 6.0
+        }
+      ]
+    },
+    {
+      "id": "vancouver-inukshuk",
+      "rank": 514,
+      "group": "vancouver-inukshuk",
+      "name": "Inukshuk",
+      "category": "monuments & public art",
+      "anchor": [49.28431, -123.14373],
+      "yaw_deg": 136,
+      "footprint": {
+        "rect": [6, 3]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1986,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vancouver-inukshuk"
+          },
+          "caption": "Vancouver, 1986",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Inukshuk_(Kanak)"
+          ],
+          "top_m": 6.0
+        }
+      ]
+    },
+    {
+      "id": "vancouver-richmond-olympic-oval",
+      "rank": 515,
+      "group": "vancouver-richmond-olympic-oval",
+      "name": "Richmond Olympic Oval",
+      "category": "sports & racing",
+      "anchor": [49.17472, -123.15139],
+      "yaw_deg": 92,
+      "footprint": {
+        "rect": [118, 205]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2008,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vancouver-richmond-olympic-oval"
+          },
+          "caption": "Vancouver, 2008",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Richmond_Olympic_Oval"
+          ],
+          "top_m": 29.25
+        }
+      ]
+    },
+    {
+      "id": "vancouver-rogers-arena",
+      "rank": 516,
+      "group": "vancouver-rogers-arena",
+      "name": "Rogers Arena",
+      "category": "sports & racing",
+      "anchor": [49.27778, -123.10889],
+      "yaw_deg": 58,
+      "footprint": {
+        "rect": [142, 166]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1995,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vancouver-rogers-arena"
+          },
+          "caption": "Vancouver, 1995",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rogers_Arena"
+          ],
+          "top_m": 33.0
+        }
+      ]
+    },
+    {
+      "id": "vancouver-science-world",
+      "rank": 517,
+      "group": "vancouver-science-world",
+      "name": "Science World",
+      "category": "museums & galleries",
+      "anchor": [49.273251, -123.103767],
+      "yaw_deg": 64,
+      "footprint": {
+        "rect": [79, 79]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1986,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vancouver-science-world"
+          },
+          "caption": "Vancouver, 1986",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Science_World_(Vancouver)"
+          ],
+          "top_m": 47.0
+        }
+      ]
+    },
+    {
+      "id": "vancouver-totem-poles-in-stanley-park",
+      "rank": 518,
+      "group": "vancouver-totem-poles-in-stanley-park",
+      "name": "Totem Poles in Stanley Park",
+      "category": "monuments & public art",
+      "anchor": [49.29935, -123.12118],
+      "yaw_deg": 88,
+      "footprint": {
+        "rect": [25, 11]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1920,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vancouver-totem-poles-in-stanley-park"
+          },
+          "caption": "Vancouver, 1920",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Stanley_Park",
+            "https://aroundus.com/p/5577597-brockton-point-totem-poles"
+          ],
+          "top_m": 14.0
+        }
+      ]
+    },
+    {
+      "id": "vancouver-vancouver-convention-centre",
+      "rank": 519,
+      "group": "vancouver-vancouver-convention-centre",
+      "name": "Vancouver Convention Centre",
+      "category": "conventions & exhibitions",
+      "anchor": [49.289167, -123.1137972],
+      "yaw_deg": 71,
+      "footprint": {
+        "rect": [175, 128]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2009,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vancouver-vancouver-convention-centre"
+          },
+          "caption": "Vancouver, 2009",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vancouver_Convention_Centre"
+          ],
+          "top_m": 36.0
+        }
+      ]
+    },
+    {
+      "id": "vancouver-vancouver-house",
+      "rank": 520,
+      "group": "vancouver-vancouver-house",
+      "name": "Vancouver House",
+      "category": "houses & apartments",
+      "anchor": [49.275056, -123.130889],
+      "yaw_deg": 74,
+      "footprint": {
+        "rect": [60, 38]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2020,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vancouver-vancouver-house"
+          },
+          "caption": "Vancouver, 2020",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vancouver_House"
+          ],
+          "top_m": 150.0
+        }
+      ]
+    },
+    {
+      "id": "vancouver-vancouver-lookout",
+      "rank": 521,
+      "group": "vancouver-vancouver-lookout",
+      "name": "Vancouver Lookout",
+      "category": "towers & skyscrapers",
+      "anchor": [49.2846, -123.1123],
+      "yaw_deg": 69,
+      "footprint": {
+        "rect": [43, 43]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1977,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "vancouver-vancouver-lookout"
+          },
+          "caption": "Vancouver, 1977",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Harbour_Centre"
+          ],
+          "top_m": 168.0
+        }
+      ]
+    },
+    {
+      "id": "atlanta-ebenezer-baptist-church",
+      "rank": 522,
+      "group": "atlanta-ebenezer-baptist-church",
+      "name": "Ebenezer Baptist Church",
+      "category": "religious sites",
+      "anchor": [33.75528, -84.37417],
+      "yaw_deg": 89,
+      "footprint": {
+        "rect": [21, 40]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1922,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "atlanta-ebenezer-baptist-church"
+          },
+          "caption": "Atlanta, 1922",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ebenezer_Baptist_Church"
+          ],
+          "top_m": 19.0
+        }
+      ]
+    },
+    {
+      "id": "atlanta-truist-park",
+      "rank": 523,
+      "group": "atlanta-truist-park",
+      "name": "Truist Park",
+      "category": "sports & racing",
+      "anchor": [33.89, -84.468],
+      "yaw_deg": 120,
+      "footprint": {
+        "rect": [202, 195]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2017,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "atlanta-truist-park"
+          },
+          "caption": "Atlanta, 2017",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Truist_Park"
+          ],
+          "top_m": 45.0
+        }
+      ]
+    },
+    {
+      "id": "atlanta-world-of-coca-cola",
+      "rank": 524,
+      "group": "atlanta-world-of-coca-cola",
+      "name": "World of Coca-Cola",
+      "category": "museums & galleries",
+      "anchor": [33.7628, -84.3928],
+      "yaw_deg": 78,
+      "footprint": {
+        "rect": [71, 58]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2007,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "atlanta-world-of-coca-cola"
+          },
+          "caption": "Atlanta, 2007",
+          "sources": [
+            "https://en.wikipedia.org/wiki/World_of_Coca-Cola"
+          ],
+          "top_m": 38.0
+        }
+      ]
+    },
+    {
+      "id": "chicago-875-north-michigan-avenue",
+      "rank": 525,
+      "group": "chicago-875-north-michigan-avenue",
+      "name": "875 North Michigan Avenue",
+      "category": "towers & skyscrapers",
+      "anchor": [41.8988, -87.623],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [82, 53]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1969,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chicago-875-north-michigan-avenue"
+          },
+          "caption": "Chicago, 1969",
+          "sources": [
+            "https://en.wikipedia.org/wiki/John_Hancock_Center"
+          ],
+          "top_m": 457.0
+        }
+      ]
     }
   ]
 }

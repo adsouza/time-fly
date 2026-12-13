@@ -468,6 +468,49 @@ impl Site<'_> {
             }
         }
     }
+    pub(super) fn sails(&mut self) {
+        for i in -2..=2 {
+            let x = i as f32 * 37.;
+            for sign in [-1., 1.] {
+                self.shell(WHITE, 8, 6, |u, v| {
+                    Vec3::new(
+                        x + 18. * (2. * u - 1.) * (1. - v),
+                        19. + 29. * v * v + 8. * u,
+                        sign * 29. * (1. - v),
+                    )
+                });
+            }
+        }
+    }
+    pub(super) fn capilano(&mut self) {
+        let n = self.steps(64, 32, 16);
+        for j in 0..n {
+            let at = |i: usize| {
+                let t = 2. * i as f32 / n as f32 - 1.;
+                Vec3::new(t * 68.5, 70. + 6. * t * t, 0.)
+            };
+            self.beam(BRICK, at(j), at(j + 1), 0.7);
+            for side in [-1., 1.] {
+                let v = Vec3::new(0., 1.8, side * 0.75);
+                self.rod(METAL, at(j) + v, at(j + 1) + v, 0.09);
+                self.rod(METAL, at(j), at(j) + v, 0.08);
+            }
+        }
+    }
+    pub(super) fn hancock(&mut self) {
+        self.taper(DARK, [0., 0., 80., 49.], 0., 344., [48., 28.]);
+        for sign in [-1., 1.] {
+            self.shard(METAL, [sign * 13., 0., 3., 3.], 344., 457.);
+            for j in 0..5 {
+                for k in [-1., 1.] {
+                    let p = |t: f32, r: f32| {
+                        Vec3::new(r * (40. - 16. * t), 344. * t, sign * (25. - 10.5 * t))
+                    };
+                    self.rod(METAL, p(j as f32 / 5., k), p((j + 1) as f32 / 5., -k), 1.);
+                }
+            }
+        }
+    }
 }
 impl Site<'_> {
     pub(super) fn deck(&mut self) {

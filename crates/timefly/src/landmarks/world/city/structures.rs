@@ -255,6 +255,25 @@ impl Site<'_> {
     }
 }
 impl Site<'_> {
+    pub(super) fn ballpark(&mut self, c: Colour, [x, z, w, d]: [f32; 4], a: f32, b: f32) {
+        self.bowl(c, [x, z, w, d], a, b);
+        let centre = Vec2::new(x, z + d * 0.095);
+        let diamond = |r: f32| [0, 1, 2, 3].map(|i| centre + radial(i, 4) * r);
+        self.polygon(BRICK, &diamond(24.), a + 0.74, a + 0.86);
+        self.polygon(GRASS, &diamond(17.), a + 0.86, a + 0.95);
+        self.oval(SAND, [x, centre.y, 6., 6.], a + 0.95, a + 1.18);
+        for v in diamond(19.4) {
+            self.block(WHITE, [v.x, v.y, 1.7, 1.7], a + 0.86, a + 1.);
+        }
+        for side in [-1., 1.] {
+            self.rod(
+                WHITE,
+                point(centre + Vec2::Y * 19.4, a + 1.),
+                point(centre + Vec2::new(side * 46., -27.), a + 1.),
+                0.14,
+            );
+        }
+    }
     pub(super) fn arcades(&mut self, c: Colour, [x, z, w, d]: [f32; 4], a: f32, b: f32, n: usize) {
         let l = w / n as f32;
         self.block(c, [x, z, w, d], b - 1., b);
