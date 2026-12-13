@@ -65,7 +65,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested, 56);
+    assert_eq!(tested, 64);
 }
 #[test]
 fn goryokaku_office_leaves_and_returns() {
@@ -135,4 +135,16 @@ fn niteroi_gallery_floats_above_the_pool() {
     assert!(occupied(&m, 7., 3., 0.));
     assert!(!occupied(&m, 20., 3., 0.));
     assert!(occupied(&m, 20., 13., 0.));
+}
+
+#[test]
+fn masp_clears_the_square_and_hamburg_keeps_the_warehouse() {
+    let m = at("masp", 1991);
+    assert!(!occupied(&m, 0., 4., 0.));
+    assert!(occupied(&m, 0., 12., 0.));
+    for year in [1991, 2026] {
+        let m = at("elbphilharmonie", year);
+        assert!(occupied(&m, 0., 30., 0.));
+        assert_eq!(occupied(&m, 0., 41., 0.), year == 2026);
+    }
 }

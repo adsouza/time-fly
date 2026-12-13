@@ -55172,6 +55172,300 @@
           ]
         }
       ]
+    },
+    {
+      "id": "louvre-abu-dhabi",
+      "rank": 202,
+      "group": "louvre-abu-dhabi",
+      "name": "Louvre Abu Dhabi",
+      "category": "architecture",
+      "anchor": [24.533, 54.40001],
+      "yaw_deg": 124,
+      "footprint": {
+        "rect": [268, 244]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2017,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "louvre-abu-dhabi"
+          },
+          "caption": "Jean Nouvel’s patterned dome shades galleries at the water’s edge",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Louvre_Abu_Dhabi",
+            "https://www.louvreabudhabi.ae/en/about-us/architecture"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qatar-national-museum",
+      "rank": 203,
+      "group": "qatar-national-museum",
+      "name": "National Museum of Qatar",
+      "category": "architecture",
+      "anchor": [25.2879, 51.5494],
+      "yaw_deg": 60,
+      "footprint": {
+        "rect": [332, 266]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1975,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "qatar-national-museum",
+            "phase": "palace"
+          },
+          "caption": "The former palace houses the national museum",
+          "sources": [
+            "https://en.wikipedia.org/wiki/National_Museum_of_Qatar",
+            "https://www.jeannouvel.com/en/projects/musee-national-du-qatar/"
+          ]
+        },
+        {
+          "from": 2019,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "qatar-national-museum"
+          },
+          "caption": "Interlocking discs enclose the old palace in Doha",
+          "sources": [
+            "https://en.wikipedia.org/wiki/National_Museum_of_Qatar",
+            "https://www.jeannouvel.com/en/projects/musee-national-du-qatar/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "twa-flight-center",
+      "rank": 204,
+      "group": "twa-flight-center",
+      "name": "TWA Flight Center",
+      "category": "architecture",
+      "anchor": [40.64583, -73.7775],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [252, 194]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 23
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1962,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "twa-flight-center"
+          },
+          "caption": "Saarinen’s winged terminal opens at Idlewild Airport",
+          "sources": [
+            "https://en.wikipedia.org/wiki/TWA_Flight_Center"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "casa-mila",
+      "rank": 205,
+      "group": "casa-mila",
+      "name": "Casa Milà",
+      "category": "architecture",
+      "anchor": [41.39528, 2.16167],
+      "yaw_deg": 45,
+      "footprint": {
+        "rect": [80, 70]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1912,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "casa-mila"
+          },
+          "caption": "Gaudí’s undulating stone balconies turn the corner on Passeig de Gràcia",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Casa_Mil%C3%A0",
+            "https://whc.unesco.org/en/list/320/",
+            "https://www.lapedrera.com/en/casa-mila/architecture/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "masp",
+      "rank": 206,
+      "group": "masp",
+      "name": "São Paulo Museum of Art",
+      "category": "architecture",
+      "anchor": [-23.5611, -46.6558],
+      "yaw_deg": 48,
+      "footprint": {
+        "rect": [98, 48]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1968,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "masp"
+          },
+          "caption": "Lina Bo Bardi suspends the museum above a public square",
+          "sources": [
+            "https://en.wikipedia.org/wiki/S%C3%A3o_Paulo_Museum_of_Art",
+            "https://masp.org.br/en/exhibitions/ivan-argote-the-other-me-and-the-others"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dhaka-parliament",
+      "rank": 207,
+      "group": "dhaka-parliament",
+      "name": "National Parliament House",
+      "category": "architecture",
+      "anchor": [23.76222, 90.37861],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [350, 342]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1982,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dhaka-parliament"
+          },
+          "caption": "Louis Kahn’s assembly building faces the lake",
+          "sources": [
+            "https://en.wikipedia.org/wiki/National_Assembly_Building_of_Bangladesh",
+            "https://www.parliament.gov.bd/about/history"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bibliotheca-alexandrina",
+      "rank": 208,
+      "group": "bibliotheca-alexandrina",
+      "name": "Bibliotheca Alexandrina",
+      "category": "architecture",
+      "anchor": [31.20889, 29.90917],
+      "yaw_deg": 115,
+      "footprint": {
+        "rect": [236, 214]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2002,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bibliotheca-alexandrina"
+          },
+          "caption": "Snøhetta’s tilted disc faces the Mediterranean",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bibliotheca_Alexandrina",
+            "https://www.snohetta.com/projects/bibliotheca-alexandrina"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elbphilharmonie",
+      "rank": 209,
+      "group": "elbphilharmonie",
+      "name": "Elbphilharmonie",
+      "category": "architecture",
+      "anchor": [53.54139, 9.98417],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [138, 108]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1966,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "elbphilharmonie",
+            "phase": "warehouse"
+          },
+          "caption": "Kaispeicher A stores goods on the quay",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Elbphilharmonie",
+            "https://www.elbphilharmonie.de/media/filer_public/43/86/4386f78b-fd9a-4137-b929-334ad1bf857e/broschuere_elbphilharmonie_hamburg_eng.pdf#page=5"
+          ]
+        },
+        {
+          "from": 2017,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "elbphilharmonie"
+          },
+          "caption": "A glass wave rises over the former warehouse",
+          "top_m": 110,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Elbphilharmonie",
+            "https://www.elbphilharmonie.de/media/filer_public/43/86/4386f78b-fd9a-4137-b929-334ad1bf857e/broschuere_elbphilharmonie_hamburg_eng.pdf#page=5"
+          ]
+        }
+      ]
     }
   ]
 }
