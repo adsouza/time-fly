@@ -218,7 +218,7 @@ pub(super) fn round_house_height(layout_height: f32, uphill_m: f32) -> f32 {
 const YURT_EAVES: f32 = 0.55;
 /// A stilt house's floor and eaves (shares of its height), and its posts' side and inset
 /// (shares of the footprint's side): a floor a man's height up on four corner posts.
-const STILT_FLOOR: f32 = 0.3;
+pub(super) const STILT_FLOOR: f32 = 0.3;
 /// A stilt house is drawn this many times its layout's height, so that its floor stands a man's
 /// height up under a steep roof: at a village house's 2.5–4 m it read as a low slab on short
 /// posts (the Mac's Ban Chiang render, 2026-12-04).
@@ -239,8 +239,8 @@ pub fn has_courtyard(mesh: u16) -> bool {
     matches!(MESHES[usize::from(mesh)], "courtyard_house" | "flats")
 }
 const STILT_EAVES: f32 = 0.6;
-const STILT_POST: f32 = 0.08;
-const STILT_POST_INSET: f32 = ROOF_OVERHANG;
+pub(super) const STILT_POST: f32 = 0.08;
+pub(super) const STILT_POST_INSET: f32 = ROOF_OVERHANG;
 /// A stepped platform's tiers, and how far each steps in from the one below on every side
 /// (share of the footprint's side).
 pub const STEPS: usize = 4;

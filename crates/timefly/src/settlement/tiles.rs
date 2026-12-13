@@ -267,7 +267,17 @@ impl PlacedBuilding {
         // The unbuilt part of the front garden stays flyable beside and
         // above the stoop. The garden is still reserved for plant placement.
         let brownstone = self.building.form == Design::Brownstone.form();
-        let parts = if brownstone {
+        let stilts = super::meshes::MESHES[usize::from(self.mesh)] == "stilt_house";
+        let aqueduct = self.mesh == super::meshes::regional_index(Design::Aqueduct);
+        let parts = if stilts {
+            use super::meshes::{STILT_POST, STILT_POST_INSET};
+            let side = f64::from(STILT_POST);
+            let k = 1. - 2. * f64::from(STILT_POST_INSET) - side;
+            [(1., 1.), (-1., 1.), (1., -1.), (-1., -1.)]
+                .map(|(x, z)| Some(([x * k * hx, z * k * hz], [side * hx, side * hz])))
+        } else if aqueduct {
+            [-0.87, -0.29, 0.29, 0.87].map(|x| Some(([x * hx, 0.], [0.13 * hx, 0.29 * hz])))
+        } else if brownstone {
             let end = f64::from(super::meshes::FRONT);
             [
                 Some(([0., (end - 0.5) * hz], [hx, (end + 0.5) * hz])),
@@ -306,7 +316,11 @@ impl PlacedBuilding {
         };
         let gate = pen.then_some(([-0.96 * hx, 0.6 * hz], [0.04 * hx, 0.34 * hz]));
         let factory = self.building.form == Design::Factory.form();
-        let roof = if factory {
+        let roof = if stilts {
+            h * super::meshes::STILT_FLOOR
+        } else if aqueduct {
+            h * 0.78
+        } else if factory {
             h * super::meshes::FACTORY_ROOF
         } else {
             h
@@ -329,7 +343,15 @@ impl PlacedBuilding {
                 yaw: f.yaw as f32,
             }
         });
-        let lintel = passage.filter(|p| p.3 < 1.).map(|(_, _, _, bottom)| {
+        // The raised room or aqueduct channel, above the open bays.
+        let overhead = if stilts {
+            Some((super::meshes::STILT_FLOOR, 1.))
+        } else if aqueduct {
+            Some((0.69, 0.36))
+        } else {
+            passage.filter(|p| p.3 < 1.).map(|p| (p.3, 1.))
+        };
+        let lintel = overhead.map(|(bottom, depth)| {
             let half = h * (1. - bottom) / 2.;
             Obstacle::OrientedBox {
                 centre_m: DVec3::new(
@@ -337,7 +359,7 @@ impl PlacedBuilding {
                     f64::from(self.ground_m + h - half),
                     f.centre[1],
                 ),
-                half_m: Vec3::new(hx as f32, half, hz as f32),
+                half_m: Vec3::new(hx as f32, half, hz as f32 * depth),
                 yaw: f.yaw as f32,
             }
         });
@@ -351,7 +373,24 @@ impl PlacedBuilding {
                 h * (super::meshes::STOOP + 0.08),
             )
         });
+        // The outer halves of the arch shoulders drop below the crown.
+        let shoulders = [-0.58, 0., 0.58]
+            .into_iter()
+            .flat_map(move |x| {
+                [-1., 1.]
+                    .into_iter()
+                    .map(move |sign| (x + sign * 0.12) * hx)
+            })
+            .take(if aqueduct { 6 } else { 0 })
+            .map(move |x| {
+                let mut block = part(([x, 0.], [0.04 * hx, 0.27 * hz]), h * 0.2);
+                if let Obstacle::OrientedBox { centre_m, .. } = &mut block {
+                    centre_m.y += f64::from(h * 0.51);
+                }
+                block
+            });
         building
+            .chain(shoulders)
             .chain(stoop)
             .chain(stack)
             .chain(lintel)

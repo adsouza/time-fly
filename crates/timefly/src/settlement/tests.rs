@@ -1314,3 +1314,55 @@ fn brownstone_stoops_leave_the_front_garden_open() {
     assert!(!blocked(Vec3::new(-0.33, 0.32, 0.35)));
     assert!(!blocked(Vec3::new(0.25, 0.11, 0.35)));
 }
+
+#[test]
+fn rotated_stilt_houses_and_aqueducts_leave_the_bays_underneath_open() {
+    use timefly_core::settlement::{
+        Building, KitId, MaterialId, OrientedRect, architecture::Design,
+    };
+    for (mesh, form, x, z) in [
+        (
+            meshes::mesh_index("stilt_house").unwrap() as u16,
+            timefly_core::settlement::layout::FORM_HOUSE,
+            0.4,
+            0.4,
+        ),
+        (
+            meshes::regional_index(Design::Aqueduct),
+            Design::Aqueduct.form(),
+            0.145,
+            0.,
+        ),
+    ] {
+        let b = tiles::PlacedBuilding {
+            building: Building {
+                footprint: OrientedRect {
+                    centre: [78., -13.],
+                    half: [8., 4.],
+                    yaw: 0.81,
+                },
+                height_m: 8.,
+                form,
+                material: MaterialId(3),
+            },
+            ground_m: 40.,
+            seed: 1,
+            kit: KitId(0),
+            mesh,
+            platform_base_m: None,
+            stone_platform: false,
+            temperate: true,
+            band: Band::Any,
+        };
+        let world = meshes::building_transform(&b.building, b.ground_m);
+        let blocked = |x, y, z| {
+            b.obstacles()
+                .any(|o| o.holds(world.transform_point(Vec3::new(x, y, z)).as_dvec3(), 0.1))
+        };
+        for i in -10..=10 {
+            assert!(!blocked(0., 0.17, i as f32 / 20.));
+        }
+        assert!(blocked(x, 0.17, z));
+        assert!(blocked(0., 0.82, 0.));
+    }
+}
