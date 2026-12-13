@@ -313,9 +313,14 @@ struct Tracks {
     bridge_material: Option<Handle<StandardMaterial>>,
 }
 
+struct RailCrossing {
+    site: timefly_core::landmarks::Placed,
+    road: Option<Box<dyn Fn(f32) -> f32 + Send + Sync>>,
+}
+
 #[derive(Default)]
 struct Build {
-    crossings: Vec<timefly_core::landmarks::Placed>,
+    crossings: Vec<RailCrossing>,
     clearance: RailClearance,
     edges: Vec<(DVec2, DVec2, Option<urban::Survey>, u8)>,
     routes: traffic::Networks<false>,
@@ -353,6 +358,13 @@ fn crossing_track(id: &str, x: f64, z: f64, direction: f64) -> Option<(f64, f32)
         return None;
     }
     let (offset, height, tolerance) = match id {
+        // For the three bridges with graded approaches the height is
+        // supplied by the model once we identify a matching track.
+        "williamsburg-bridge" if x.abs() <= 1113. => (2.2 * direction.signum(), 0., 8.),
+        "manhattan-bridge" if x.abs() <= 1044.5 => (z.clamp(-12., 12.), 0., 4.),
+        "hell-gate-bridge" if x.abs() <= 450. => (z.clamp(-6., 6.), 0., 48.),
+        "forth-bridge" if x.abs() <= 1250. => (2.4 * direction.signum(), 51., 9.),
+        "paris-pont-de-bir-hakeim" if x.abs() <= 118.5 => (2. * direction.signum(), 16., 12.),
         "crossing-landwasser" if x.abs() <= 63. => (89. - (10000. - x * x).sqrt(), 65., 28.),
         "crossing-victoria-falls" if x.abs() <= 101. => (0., 128., 6.),
         // Porto's metro runs on the upper deck.
@@ -498,13 +510,17 @@ impl Build {
         let monorail = profile
             .survey
             .is_some_and(|v| matches!(v.style, urban::Style::Monorail | urban::Style::Suspended));
-        let crossing = self.crossings.iter().find(|p| {
+        // A long chord can pass several bridges in the East River.
+        // Test the individual station against all nearby spans.
+        let nearby = |crossing: &RailCrossing| {
+            let p = &crossing.site;
             let t = (p.centre - center - a).dot(delta) / delta.length_squared();
             (!tram || p.entry.id == "crossing-erasmus")
                 && (a + delta * t.clamp(0., 1.) + center).distance(p.centre)
                     <= p.half.length() + 125.
-        });
-        let panels = if crossing.is_some() || (tram && !self.decks.is_empty()) {
+        };
+        let mut candidates = self.crossings.iter().filter(|p| nearby(p)).peekable();
+        let panels = if candidates.peek().is_some() || (tram && !self.decks.is_empty()) {
             profile.panels()
         } else {
             profile.render_panels()
@@ -519,7 +535,8 @@ impl Build {
         let mut station = 0;
         loop {
             let mut p = a + delta * (s / length);
-            let fitted = crossing.and_then(|site| {
+            let fitted = candidates.clone().find_map(|crossing| {
+                let site = &crossing.site;
                 let local = p + center - site.centre;
                 let x = local.dot(site.axis);
                 let (z, h) = crossing_track(
@@ -529,7 +546,10 @@ impl Build {
                     site.axis.dot(delta) / length,
                 )?;
                 p = site.point(x, z) - center;
-                Some(site.entry.ground.height_m? as f32 + h)
+                Some(
+                    site.entry.ground.height_m? as f32
+                        + crossing.road.as_ref().map_or(h, |f| f(x as f32)),
+                )
             });
             let dist = p.length();
             let lod = ((dist / scene.settings.range_m(0)).log2().ceil() as u32).min(9);
@@ -787,12 +807,34 @@ fn sync(
             .filter(|p| {
                 matches!(
                     p.entry.id.as_str(),
-                    "crossing-landwasser"
+                    "williamsburg-bridge"
+                        | "manhattan-bridge"
+                        | "hell-gate-bridge"
+                        | "forth-bridge"
+                        | "paris-pont-de-bir-hakeim"
+                        | "crossing-landwasser"
                         | "crossing-victoria-falls"
                         | "crossing-oresund"
                         | "crossing-erasmus"
                         | "crossing-dom-luis"
                 ) && p.centre.distance(eye) < RADIUS + p.half.length()
+            })
+            .map(|site| {
+                use crate::landmarks::{arches, bridges, seat};
+                let mut span = RailCrossing { site, road: None };
+                if matches!(
+                    span.site.stage.model.as_str(),
+                    "suspension_bridge" | "arch_bridge"
+                ) {
+                    let (_, ends) = seat(&scene.grid, &scene.settings, &span.site);
+                    let mut params = span.site.stage.params.clone();
+                    params.insert("approach_end_m".into(), serde_json::json!(ends));
+                    span.road = match span.site.stage.model.as_str() {
+                        "arch_bridge" => arches::rail_profile(&params).map(|f| Box::new(f) as _),
+                        _ => bridges::rail_profile(&params).map(|f| Box::new(f) as _),
+                    };
+                }
+                span
             })
             .collect();
         build.clearance.airfields = timefly_core::aviation::strips(&scene.grid.spec)
@@ -1383,4 +1425,39 @@ mod tests {
             assert_eq!(found, [true, true], "{lat},{lon}");
         }
     }
+}
+
+#[test]
+fn original_rail_spans_follow_the_model_and_leave_adjacent_tracks_alone() {
+    use crate::landmarks::{arches, bridges};
+    use timefly_core::landmarks::{standing_at, table::shipped};
+    for (id, mid, half) in [
+        ("williamsburg-bridge", 53., 1113.),
+        ("manhattan-bridge", 48.6, 1044.5),
+        ("hell-gate-bridge", 45., 450.),
+    ] {
+        let entry = shipped().entries.iter().find(|p| p.id == id).unwrap();
+        let stage = standing_at(entry, timefly_core::deep_time::YearsBp::of_year(2026)).unwrap();
+        let mut params = stage.params.clone();
+        params.insert("approach_end_m".into(), serde_json::json!([4., 7.]));
+        let profile: Box<dyn Fn(f32) -> f32> = if id == "hell-gate-bridge" {
+            Box::new(arches::rail_profile(&params).unwrap())
+        } else {
+            Box::new(bridges::rail_profile(&params).unwrap())
+        };
+        assert!((profile(0.) - mid).abs() < 0.01, "{id}");
+        assert!((profile(-half) - 4.).abs() < 0.01);
+        assert!((profile(half) - 7.).abs() < 0.01);
+        assert!(crossing_track(id, 0., 3., -1.).is_some());
+        assert!(crossing_track(id, 0., 3., 0.).is_none());
+        assert!(crossing_track(id, 0., 95., 1.).is_none());
+    }
+    assert_eq!(
+        crossing_track("forth-bridge", 40., 3., 1.),
+        Some((2.4, 51.))
+    );
+    assert_eq!(
+        crossing_track("paris-pont-de-bir-hakeim", 20., -1., -1.),
+        Some((-2., 16.))
+    );
 }

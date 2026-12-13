@@ -154,6 +154,13 @@ pub(super) fn list(params: &Map<String, Value>, key: &str) -> Option<Vec<f32>> {
         .collect()
 }
 
+// Track samples use the very same camber, model shift and approach grades
+// as the mesh. Parse the injected parameters just once per railway build.
+pub(crate) fn rail_profile(params: &Map<String, Value>) -> Option<impl Fn(f32) -> f32 + use<>> {
+    let bridge = Bridge::from_params(params)?;
+    Some(move |x| bridge.road(x - bridge.shift))
+}
+
 impl Bridge {
     fn from_params(params: &Map<String, Value>) -> Option<Bridge> {
         let main = num(params, "main_span_m")?;

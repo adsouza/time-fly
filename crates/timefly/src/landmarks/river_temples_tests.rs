@@ -23,10 +23,10 @@ fn the_road_gate_portico_and_three_aqueduct_tiers_keep_their_openings() {
             assert!(!hits(&gard, p), "{lod:?} {p}");
         }
         assert!(hits(&gard, Vec3::new(-31., 10., 0.)));
-        assert!(hits(&gard, Vec3::new(0., 21.4, 5.9)));
+        assert!(hits(&gard, Vec3::new(0., 21.4, -5.9)));
         assert!(!hits(
             &model("pont-du-gard", 526, lod),
-            Vec3::new(0., 21.4, 5.9)
+            Vec3::new(0., 21.4, -5.9)
         ));
         assert!(!hits(&model("red-fort", 1776, lod), Vec3::new(0., 4., 0.)));
         assert!(!hits(

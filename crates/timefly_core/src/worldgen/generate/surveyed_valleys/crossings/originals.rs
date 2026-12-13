@@ -1,0 +1,269 @@
+//! Local corrections for fixed-height spans in the original catalogue.
+//! Distances are in each model's frame, heights relative to its waterline.
+//! Keep city edits within the quays. In particular, do not replace the
+//! historical harbour masks with present-day elevation surveys.
+use super::{GroundFeature, Placed, Site};
+
+pub(super) fn fitted(p: &Placed) -> bool {
+    p.entry.category == "bridges"
+        || matches!(
+            p.entry.id.as_str(),
+            "ponte-vecchio"
+                | "pont-du-gard"
+                | "millau-viaduct"
+                | "forth-bridge"
+                | "queensboro-bridge"
+                | "hell-gate-bridge"
+                | "golden-gate-bridge"
+                | "mont-saint-michel-causeway"
+        )
+}
+
+impl Site<'_> {
+    // Keep a short level seat across the entire width of the deck. The road
+    // meets the surface at the outer end, with the last girder embedded.
+    fn landing(&mut self, x: f64, z: f64, height: f64, width: f64, blend: f32) {
+        let outer = x + 12. * x.signum();
+        self.bank(
+            [x.min(outer) - 2., x.max(outer) + 2.],
+            [z - width, z + width],
+            height - 0.1,
+            blend,
+        );
+    }
+
+    // Small urban waterways fall between region samples. Continue the channel
+    // past the footprint so the model does not sit in an isolated pool.
+    fn quay(&mut self, half: f64, height: f64, water: f64, run: f64) {
+        let reach = (self.p.half.y + 10.).max(20.);
+        self.channel(
+            [-half, half],
+            [2. * water, half - water - 1.],
+            2. * reach,
+            height - 0.1,
+        );
+        // Keep the rounded continuation inside both abutments.
+        let slope = (water * 0.2).clamp(3., 21.).min(half - water - 1.);
+        self.bed(&[[0., -run], [0., run]], water as f32, slope as f32);
+    }
+
+    pub(super) fn original(&mut self, name: &str) {
+        match name {
+            "queensboro-bridge" => {
+                // Roosevelt Island separates the two cantilever spans.
+                self.bank([-305., -202.], [-176., 176.], 3., 40.);
+                for x in [-500., -20.] {
+                    self.course(&[[x, -155.], [x, 155.]], 125.);
+                }
+            }
+            "mont-saint-michel-causeway" => {
+                self.landing(-959., -11., 2.5, 10., 18.);
+                self.landing(959., 0., 4., 20., 50.);
+            }
+            "golden-gate-bridge" => {
+                // Restore the Fort Point approach on the south shore. The
+                // Presidio road was descending into the bay at its last pier.
+                self.bank([-1440., -1330.], [-58., 58.], 47., 124.);
+                self.bank([1318., 1440.], [-53., 53.], 53., 129.);
+            }
+            "hell-gate-bridge" => self.course(&[[0., -160.], [0., 160.]], 109.),
+            "ponte-vecchio" => {
+                // Leave the surveyed Arno bed intact. Fit the two quays
+                // to the outside faces of the stone abutments.
+                self.bank([-58., -48.], [-12., 12.], 8.1, 8.);
+                self.bank([48., 58.], [-12., 12.], 8.1, 8.);
+            }
+            "pont-du-gard" => {
+                // The existing Gardon gorge supplies the bed and water.
+                // Recess the road into the two limestone terraces without
+                // flattening the river or moving its low-water line.
+                self.bank([-110., -90.], [-12., 16.], 21.7, 12.);
+                self.bank([38., 80.], [-12., 16.], 21.7, 12.);
+            }
+            "millau-viaduct" => {
+                // The Tarn passes between the second and third piers, far
+                // from the centre of the deck. The road climbs to the south.
+                self.course(
+                    &[
+                        [-963., -600.],
+                        [-680., -300.],
+                        [-570., 0.],
+                        [-540., 190.],
+                        [-470., 400.],
+                        [-480., 640.],
+                    ],
+                    24.,
+                );
+                self.bank([-1280., -1227.], [-28., 28.], 227.7, 130.);
+                self.bank([1228., 1280.], [-28., 28.], 302., 130.);
+                // The plateau rises through the final 86 m of the road.
+                // Cut the shoulder below the girder, tapering the gap to
+                // zero at the abutment without raising the valley floor.
+                self.cuts.push(GroundFeature::gorge(
+                    self.point([1080., 9.]),
+                    self.point([1230., 0.]),
+                    [self.base as f32 + 290., self.base as f32 + 302.],
+                    21.,
+                ));
+            }
+            "forth-bridge" => {
+                self.landing(-1250., 0., 51., 17., 115.);
+                self.landing(1250., 0., 51., 17., 115.);
+                // Inchgarvie, under the middle cantilever.
+                self.bank([263., 345.], [-32., 32.], 5., 44.);
+            }
+            "newyorkcity-george-washington-bridge" => {
+                self.landing(-725., 0., 67., 35., 145.);
+                self.landing(1050., 0., 40., 36., 106.);
+            }
+            "newyorkcity-verrazzanonarrows-bridge" => {
+                self.landing(-1615., 0., 32., 35., 105.);
+                self.landing(1615., 0., 19., 35., 88.);
+            }
+            "sanfrancisco-san-franciscooakland-bay-bridge" => {
+                self.landing(-1925., 0., 26., 28., 135.);
+                self.landing(1550., 0., 63., 42., 148.);
+            }
+            "london-millennium-bridge" => {
+                self.landing(-162.5, 0., 9.8, 8., 29.);
+                self.landing(162.5, 0., 12., 8., 29.);
+            }
+            "sandiego-san-diegocoronado-bridge" => {
+                self.landing(-1110., -368., 7., 22., 50.);
+                self.landing(1181., -196., 12., 22., 65.);
+            }
+            "philadelphia-frankford-avenue-bridge" => self.quay(23.5, 7., 14., 115.),
+            "vancouver-capilano-suspension-bridge" => {
+                self.channel([-69., 69.], [27., 54.], 160., 75.8);
+                self.bed(
+                    &[
+                        [88., -365.],
+                        [26., -137.],
+                        [0., -53.],
+                        [0., 67.],
+                        [-56., 198.],
+                        [-96., 348.],
+                    ],
+                    12.,
+                    47.,
+                );
+            }
+            "paris-pont-alexandre-iii" => self.quay(80., 10., 68., 275.),
+            "paris-pont-diena" => self.quay(77.5, 9., 63., 262.),
+            "paris-pont-de-bir-hakeim" => {
+                // Île aux Cygnes carries the joint of the two spans.
+                for x in [-59., 59.] {
+                    self.channel([x - 59., x + 59.], [91., 12.], 82., 8.9);
+                    self.course(&[[x, -234.], [x, 234.]], 45.);
+                }
+            }
+            "paris-pont-des-arts" => self.quay(77.5, 9.6, 65., 142.),
+            "paris-pont-neuf" => {
+                // The south arm is narrower, with the square on Île de la Cité
+                // between the two groups of arches.
+                for (x, span) in [(-83., 36.), (57., 62.)] {
+                    self.channel([x - span, x + span], [2. * span - 24., 11.], 89., 9.9);
+                }
+                self.bank([-49., -4.], [-20., 56.], 9.9, 10.);
+                // Rejoin the two arms downstream at the Pont des Arts.
+                self.course(
+                    &[
+                        [-44., -191.],
+                        [-77., -106.],
+                        [-83., -60.],
+                        [-83., 62.],
+                        [-130., 134.],
+                        [-163., 265.],
+                    ],
+                    24.,
+                );
+                self.course(
+                    &[
+                        [-44., -191.],
+                        [21., -147.],
+                        [57., -60.],
+                        [57., 62.],
+                        [96., 139.],
+                        [116., 265.],
+                    ],
+                    49.,
+                );
+            }
+            "amsterdam-magere-brug" => self.quay(40., 4., 34., 132.),
+            "amsterdam-torensluis" => self.quay(20.5, 4., 15., 124.),
+            "copenhagen-circle-bridge" => {
+                // The coarse harbour mask swallows both Christianshavn
+                // quays. Keep the opening between them up the canal.
+                self.bank([-108., -19.], [-9., 242.], 2.9, 12.);
+                self.bank([19., 154.], [-6., 242.], 2.9, 12.);
+                self.bed(&[[0., -52.], [0., 245.]], 16., 3.5);
+            }
+            "singapore-anderson-bridge" => {
+                self.quay(35., 5., 29., 67.);
+                // Upstream bend past the riverfront towards Boat Quay.
+                self.course(&[[0., 54.], [0., 130.], [-46., 199.], [-137., 252.]], 28.);
+            }
+            "singapore-esplanade-bridge" => {
+                // The riverside road crosses the mouth at a skew. A full
+                // width rounded cap on the upstream side would submerge
+                // both Anderson Bridge abutments around the bend.
+                self.channel([-142., 142.], [210., 36.], 49., 10.9);
+                self.course(&[[95., 105.], [55., 66.], [0., 34.], [0., 0.]], 27.);
+                self.course(&[[0., -89.], [0., -178.]], 109.);
+            }
+            "singapore-helix-bridge" => self.quay(140., 7., 119., 104.),
+            "rome-ponte-santangelo" => {
+                self.quay(67.5, 10., 55., 78.);
+                // Turn with the Tiber downstream of the castle.
+                self.course(
+                    &[
+                        [-224., -278.],
+                        [-112., -192.],
+                        [-42., -116.],
+                        [0., -53.],
+                        [0., 60.],
+                        [9., 221.],
+                        [71., 375.],
+                    ],
+                    47.,
+                );
+            }
+            "detroit-ambassador-bridge" => {
+                // Trace the river bend through the permanent-water samples
+                // on either side. The regional field misses the whole reach.
+                self.course(
+                    &[
+                        [-145., -1720.],
+                        [-173., -1070.],
+                        [-94., -600.],
+                        [18., 0.],
+                        [209., 585.],
+                        [430., 1050.],
+                        [752., 1670.],
+                    ],
+                    305.,
+                );
+                for sign in [-1., 1.] {
+                    self.landing(sign * 1040., 0., 9., 16., 58.);
+                }
+            }
+            "austin-ann-w-richards-congress-avenue-bridge" => {
+                self.quay(145., 15., 118., 120.);
+                self.course(
+                    &[
+                        [146., -1240.],
+                        [99., -650.],
+                        [69., -300.],
+                        [0., -110.],
+                        [0., 110.],
+                        [-139., 330.],
+                        [-521., 600.],
+                        [-776., 1050.],
+                    ],
+                    82.,
+                );
+            }
+            _ => {}
+        }
+    }
+}

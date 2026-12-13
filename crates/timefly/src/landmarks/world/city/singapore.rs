@@ -33,9 +33,9 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.stairs([0., 0., 24., 24.], 0., 3.);
         }
         "esplanade-bridge" => {
-            s.arcades(STONE, [0., 0., 261., 28.], 0., 11., 7);
-            s.block(WHITE, [0., 13., 261., 1.], 11., 12.);
-            s.block(WHITE, [0., -13., 261., 1.], 11., 12.);
+            s.arcades(STONE, [0., 0., 284., 28.], 0., 11., 7);
+            s.block(WHITE, [0., 13., 284., 1.], 11., 12.);
+            s.block(WHITE, [0., -13., 284., 1.], 11., 12.);
         }
         "helix-bridge" => {
             s.span(TILE, [0., 0., 280., 6.], 0., 7.);

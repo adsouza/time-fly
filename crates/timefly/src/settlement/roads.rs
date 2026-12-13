@@ -341,23 +341,71 @@ impl Road {
     }
 }
 
+// Short footway links between the two sides of these decks are mapped
+// across the road. Drawing them at the default path lift hangs a detached
+// walkway just above the water. Test the full edge before tile clipping
+// so a longer crossing street is never mistaken for a link.
+fn deck_walk(source: &SettlementSource, a: DVec2, b: DVec2) -> bool {
+    source.works.landmarks().any(|p| {
+        if !p.contains(a, 0.) || !p.contains(b, 0.) {
+            return false;
+        }
+        let x = ((a + b) * 0.5 - p.centre).dot(p.axis);
+        match p.entry.id.as_str() {
+            "sydney-harbour-bridge" => x.abs() <= 280.,
+            "tower-bridge" => x.abs() <= 60.,
+            "williamsburg-bridge" => x.abs() <= 650.,
+            "newyorkcity-george-washington-bridge" => x.abs() <= 560.,
+            "paris-pont-neuf" => !(-50.0..=0.0).contains(&x),
+            _ => false,
+        }
+    })
+}
+
 // Do not hang a second low deck through a purpose-built bridge. Other roads
 // crossing its footprint still pass underneath it.
 fn landmark_span(source: &SettlementSource, mid: DVec2, axis: DVec2) -> bool {
     source.works.landmarks().any(|p| {
-        p.contains(mid, 0.)
-            && p.axis.dot(axis).abs() > 0.8
+        if !p.contains(mid, 0.) {
+            return false;
+        }
+        // Compare against the local tangent on curved decks. A single
+        // bearing would miss the Coronado bend and erase crossing roads.
+        if matches!(
+            p.entry.id.as_str(),
+            "sandiego-san-diegocoronado-bridge" | "mont-saint-michel-causeway"
+        ) {
+            let here = mid - p.centre;
+            let local = DVec2::new(here.dot(p.axis), here.dot(p.axis.perp()));
+            let aligned = |a: DVec2, b: DVec2, width: f64| {
+                let d = b - a;
+                let t = (local - a).dot(d) / d.length_squared();
+                local.distance(a + d * t.clamp(0., 1.)) < width
+                    && axis.dot(p.axis * d.x + p.axis.perp() * d.y).abs() > 0.8 * d.length()
+            };
+            if p.entry.id == "sandiego-san-diegocoronado-bridge" {
+                return p.cleared_spots().is_some_and(|spots| {
+                    spots.array_windows().any(|&[[x, z, _], [u, v, _]]| {
+                        aligned(DVec2::new(x, z), DVec2::new(u, v), 19.)
+                    })
+                });
+            }
+            let Some(course) = p.stage.params["course_m"].as_array() else {
+                return false;
+            };
+            let point = |v: &serde_json::Value| Some(DVec2::new(v[0].as_f64()?, v[1].as_f64()?));
+            return course.array_windows().any(|[start, end]| {
+                let (Some(a), Some(b)) = (point(start), point(end)) else {
+                    return false;
+                };
+                aligned(a, b, 9.)
+            });
+        }
+        p.axis.dot(axis).abs() > 0.8
             && (p.stage.model.ends_with("_bridge")
                 || (p.stage.model == "world_site"
-                    && p.stage
-                        .params
-                        .get("site")
-                        .and_then(|id| id.as_str())
-                        .is_some_and(|id| {
-                            id.starts_with("crossing-")
-                                || id.ends_with("-bridge")
-                                || id == "rome-ponte-santangelo"
-                        }))
+                    && matches!(p.entry.category.as_str(), "bridges" | "bridge"))
+                || p.entry.id == "pont-du-gard"
                 || matches!(p.stage.model.as_str(), "millau_viaduct" | "ponte_vecchio"))
     })
 }
@@ -365,6 +413,59 @@ fn landmark_span(source: &SettlementSource, mid: DVec2, axis: DVec2) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn transverse_walks_belong_to_the_deck_but_crossing_routes_do_not() {
+        let source = crate::settlement::tiles::mapped_neighbour_tests::flat_source_at(
+            -33.852411, 151.210597, 0.,
+        );
+        let p = source
+            .works
+            .landmarks()
+            .find(|p| p.entry.id == "sydney-harbour-bridge")
+            .unwrap();
+        for x in [-230., 21., 274.] {
+            assert!(deck_walk(&source, p.point(x, 13.), p.point(x, -17.)));
+            assert!(!deck_walk(&source, p.point(x, 13.), p.point(x, -30.)));
+        }
+        assert!(!deck_walk(&source, p.point(450., 13.), p.point(450., -17.)));
+    }
+
+    #[test]
+    fn elevated_roads_yield_only_to_the_custom_crossing_corridor() {
+        use crate::settlement::tiles::mapped_neighbour_tests::flat_source_at;
+        for (id, lat, lon) in [
+            ("paris-pont-des-arts", 48.85833, 2.3375),
+            ("amsterdam-torensluis", 52.37462, 4.88944),
+            ("pont-du-gard", 43.94725, 4.5353),
+        ] {
+            let source = flat_source_at(lat, lon, 0.);
+            let p = source.works.landmarks().find(|p| p.entry.id == id).unwrap();
+            assert!(landmark_span(&source, p.centre, p.axis), "{id}");
+            assert!(!landmark_span(&source, p.centre, p.axis.perp()), "{id}");
+        }
+        let source = flat_source_at(32.692, -117.154, 0.);
+        let p = source
+            .works
+            .landmarks()
+            .find(|p| p.entry.id == "sandiego-san-diegocoronado-bridge")
+            .unwrap();
+        assert!(landmark_span(
+            &source,
+            p.point(-1037., -152.),
+            p.axis.perp()
+        ));
+        assert!(!landmark_span(&source, p.point(-1037., -152.), p.axis));
+        assert!(!landmark_span(&source, p.centre, p.axis));
+        let source = flat_source_at(48.626, -1.511, 0.);
+        let p = source
+            .works
+            .landmarks()
+            .find(|p| p.entry.id == "mont-saint-michel-causeway")
+            .unwrap();
+        assert!(landmark_span(&source, p.point(-405., -305.), p.axis));
+        assert!(!landmark_span(&source, p.point(-405., 0.), p.axis));
+    }
 
     #[test]
     fn custom_world_bridges_suppress_parallel_decks_only() {

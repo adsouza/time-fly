@@ -57,6 +57,19 @@ fn the_2014_road_crosses_on_a_bridge_of_piles_east_of_the_old_line() {
     let m = causeway(&stage(2014), Lod::Full).unwrap();
     let mid = c.course[(a + b) / 2];
     assert!(hits(&m, mid.with_y(mid.y - 0.3)));
+    let j = (a + b) / 2;
+    let across = (c.course[j + 1] - mid)
+        .xz()
+        .normalize()
+        .perp()
+        .extend(0.)
+        .xzy();
+    for lod in [Lod::Full, Lod::Mid, Lod::Far] {
+        let m = causeway(&stage(2014), lod).unwrap();
+        assert!(!hits(&m, mid.with_y(1.5)));
+        assert!(hits(&m, mid.with_y(1.5) + across * (c.width / 2. - 0.6)));
+        assert!(hits(&m, c.course[b + 2].with_y(1.5)));
+    }
 }
 
 #[test]

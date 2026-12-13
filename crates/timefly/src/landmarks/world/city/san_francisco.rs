@@ -47,6 +47,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.suspension(METAL, [-775., 0., 1550., 32.], 63., 160.);
             s.suspension(METAL, [775., 0., 1550., 32.], 63., 160.);
             s.block(STONE, [0., 0., 47., 43.], 0., 93.);
+            s.viaduct([-1550., -1925.], [63., 26.], 32.);
         }
         "transamerica-tower" => {
             s.shard(WHITE, [0., 0., 55., 55.], 0., 260.);

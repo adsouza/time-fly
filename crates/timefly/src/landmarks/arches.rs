@@ -159,6 +159,13 @@ fn yes(params: &Map<String, Value>, key: &str) -> Option<bool> {
     }
 }
 
+// Track samples use the very same camber, model shift and approach grades
+// as the mesh. Parse the injected parameters just once per railway build.
+pub(crate) fn rail_profile(params: &Map<String, Value>) -> Option<impl Fn(f32) -> f32 + use<>> {
+    let bridge = Arch::from_params(params)?;
+    Some(move |x| bridge.road_at(x - bridge.shift))
+}
+
 impl Arch {
     fn from_params(params: &Map<String, Value>) -> Option<Arch> {
         let arch = list(params, "arch_m")?;

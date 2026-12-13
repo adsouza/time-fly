@@ -655,6 +655,11 @@ impl Site<'_> {
         for i in -2..=2 {
             let x = i as f32 * 8.;
             let z = if i % 2 == 0 { 1. } else { -1. };
+            // Seat the fixed platforms on piles and leave the central
+            // navigation opening clear under the swinging section.
+            if i != 0 {
+                self.oval(METAL, [x, z, 1.2, 1.2], -3., 2.);
+            }
             self.oval(BRICK, [x, z, 10., 10.], 2., 3.);
             self.needle(WHITE, [x, z, 0.55, 0.7], 3., 16.);
             for j in 0..10 {

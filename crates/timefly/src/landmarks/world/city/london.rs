@@ -94,7 +94,12 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.gate(WHITE, [-9., 0., 6., 7.], 0., 12.);
         }
         "millennium-bridge" => {
-            s.span(METAL, [0., 0., 325., 5.], 0., 12.);
+            // The Tate Modern forecourt fixes the south bank below the
+            // north landing. Descend to the plaza over the final 25 m.
+            s.span(METAL, [12.5, 0., 300., 5.], 0., 12.);
+            s.roadway(METAL, [5., 1.32], 8, |t| {
+                Vec3::new(-162.5 + 25. * t, 9.8 + 2.2 * t, 0.)
+            });
             s.block(METAL, [72., 0., 14., 10.], 0., 9.);
             s.block(METAL, [-72., 0., 14., 10.], 0., 9.);
         }

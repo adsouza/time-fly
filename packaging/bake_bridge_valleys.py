@@ -45,5 +45,7 @@ if __name__ == "__main__":
     configure(None, "INFO")
     sites = json.loads((ROOT / "landmarks.json").read_text())["entries"]
     with ProcessPoolExecutor(4) as pool:
-        blocks = pool.map(sample, [e for e in sites if e["id"].startswith("crossing-")])
+        bridges = [e for e in sites if e["id"].startswith("crossing-")]
+        bridges.extend(e for e in sites if e["id"] in ("pont-du-gard", "millau-viaduct"))
+        blocks = pool.map(sample, bridges)
         (ROOT / "sites/bridge-valleys.bin").write_bytes(b"".join(blocks))
