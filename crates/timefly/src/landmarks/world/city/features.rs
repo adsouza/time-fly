@@ -653,4 +653,22 @@ impl Site<'_> {
             self.block(c, [0., 7.6, 3., 0.15], y, y + 0.27);
         }
     }
+    pub(super) fn cascade(&mut self) {
+        let n = self.steps(40, 20, 10);
+        let at = |i: usize, r: f32| Vec2::from_angle(-PI * i as f32 / n as f32) * r;
+        for i in 0..n {
+            self.polygon(
+                STONE,
+                &[at(i, 23.), at(i, 26.), at(i + 1, 26.), at(i + 1, 23.)],
+                0.,
+                20.,
+            );
+            self.polygon(
+                WATER,
+                &[at(i, 22.6), at(i, 23.), at(i + 1, 23.), at(i + 1, 22.6)],
+                1.,
+                19.,
+            );
+        }
+    }
 }

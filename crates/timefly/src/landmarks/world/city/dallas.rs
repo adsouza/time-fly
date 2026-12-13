@@ -18,6 +18,29 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.masonry(SAND, [49., -19., 31., 42.], 0., 24.);
             s.masonry(SAND, [-49., -19., 31., 42.], 0., 24.);
         }
+        "dealey-plaza-monument" => {
+            s.lawn(GRASS, [0., 0., 63., 55.], 0., 1.);
+            s.column(WHITE, [0., 0., 5., 5.], 0., 17.);
+            s.gate(WHITE, [19., 13., 17., 6.], 0., 8.);
+            s.gate(WHITE, [-19., 13., 17., 6.], 0., 8.);
+        }
+        "perot-museum-of-nature-and-science" => {
+            s.masonry(STONE, [0., 0., 56., 57.], 0., 52.);
+            s.lean(GLASS, [2., 29., 51., 9.], 10., 35.);
+            s.block(METAL, [0., 0., 76., 77.], 6., 9.);
+            s.masonry(STONE, [0., 0., 54., 64.], 0., 7.);
+        }
+        "reunion-tower" => {
+            s.drum(STONE, [7., 0., 5., 5.], 0., 134.);
+            s.drum(STONE, [-7., 0., 5., 5.], 0., 134.);
+            s.drum(STONE, [0., -7., 5., 5.], 0., 134.);
+            s.globe(GLASS, [0., 0., 37., 37.], 134., 171.);
+        }
+        "sixth-floor-museum" => {
+            s.masonry(BRICK, [0., 0., 33., 32.], 0., 27.);
+            s.masonry(RED, [-9., -11., 12., 8.], 27., 31.);
+            s.block(WHITE, [0., 0., 36., 35.], 27., 28.);
+        }
         _ => return None,
     }
     Some(())

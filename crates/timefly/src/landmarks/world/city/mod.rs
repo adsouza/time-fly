@@ -259,7 +259,9 @@ mod chicago;
 mod dallas;
 mod features;
 mod hamburg;
+mod houston;
 mod las_vegas;
+mod lisbon;
 mod london;
 mod los_angeles;
 mod melbourne;
@@ -303,6 +305,8 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "boston" => boston::build(s, name),
         "paris" => paris::build(s, name),
         "dallas" => dallas::build(s, name),
+        "houston" => houston::build(s, name),
+        "lisbon" => lisbon::build(s, name),
         _ => None,
     }
 }

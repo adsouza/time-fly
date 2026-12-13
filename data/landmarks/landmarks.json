@@ -71985,6 +71985,534 @@
           "top_m": 27.25
         }
       ]
+    },
+    {
+      "id": "dallas-dealey-plaza-monument",
+      "rank": 686,
+      "group": "dallas-dealey-plaza-monument",
+      "name": "Dealey Plaza Monument",
+      "category": "monuments & public art",
+      "anchor": [32.77872, -96.8086],
+      "yaw_deg": 89,
+      "footprint": {
+        "rect": [64, 56]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1938,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dallas-dealey-plaza-monument"
+          },
+          "caption": "Dallas, 1938",
+          "sources": [
+            "https://mapcarta.com/21716844"
+          ],
+          "top_m": 17.0
+        }
+      ]
+    },
+    {
+      "id": "dallas-perot-museum-of-nature-and-science",
+      "rank": 687,
+      "group": "dallas-perot-museum-of-nature-and-science",
+      "name": "Perot Museum of Nature and Science",
+      "category": "museums & galleries",
+      "anchor": [32.78689, -96.80665],
+      "yaw_deg": 109,
+      "footprint": {
+        "rect": [77, 78]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2012,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dallas-perot-museum-of-nature-and-science"
+          },
+          "caption": "Dallas, 2012",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Perot_Museum_of_Nature_and_Science"
+          ],
+          "top_m": 52.0
+        }
+      ]
+    },
+    {
+      "id": "dallas-reunion-tower",
+      "rank": 688,
+      "group": "dallas-reunion-tower",
+      "name": "Reunion Tower",
+      "category": "towers & skyscrapers",
+      "anchor": [32.7753, -96.8089],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [38, 38]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1978,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dallas-reunion-tower"
+          },
+          "caption": "Dallas, 1978",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Reunion_Tower"
+          ],
+          "top_m": 171.0
+        }
+      ]
+    },
+    {
+      "id": "dallas-sixth-floor-museum",
+      "rank": 689,
+      "group": "dallas-sixth-floor-museum",
+      "name": "Sixth Floor Museum",
+      "category": "museums & galleries",
+      "anchor": [32.77972, -96.80833],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [37, 36]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1901,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dallas-sixth-floor-museum"
+          },
+          "caption": "Dallas, 1901",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sixth_Floor_Museum_at_Dealey_Plaza"
+          ],
+          "top_m": 31.0
+        }
+      ]
+    },
+    {
+      "id": "houston-gerald-d-hines-waterwall-park",
+      "rank": 690,
+      "group": "houston-gerald-d-hines-waterwall-park",
+      "name": "Gerald D. Hines Waterwall Park",
+      "category": "parks & attractions",
+      "anchor": [29.73583, -95.46111],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [53, 53]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1985,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "houston-gerald-d-hines-waterwall-park"
+          },
+          "caption": "Houston, 1985",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gerald_D._Hines_Waterwall_Park"
+          ],
+          "top_m": 20.0
+        }
+      ]
+    },
+    {
+      "id": "houston-shell-energy-stadium",
+      "rank": 691,
+      "group": "houston-shell-energy-stadium",
+      "name": "Shell Energy Stadium",
+      "category": "sports & racing",
+      "anchor": [29.7522, -95.3524],
+      "yaw_deg": 83,
+      "footprint": {
+        "rect": [157, 180]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2012,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "houston-shell-energy-stadium"
+          },
+          "caption": "Houston, 2012",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shell_Energy_Stadium"
+          ],
+          "top_m": 32.25
+        }
+      ]
+    },
+    {
+      "id": "houston-space-center-houston",
+      "rank": 692,
+      "group": "houston-space-center-houston",
+      "name": "Space Center Houston",
+      "category": "museums & galleries",
+      "anchor": [29.5518812, -95.0983429],
+      "yaw_deg": 105,
+      "footprint": {
+        "rect": [114, 136]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1992,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "houston-space-center-houston"
+          },
+          "caption": "Houston, 1992",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Space_Center_Houston"
+          ],
+          "top_m": 25.25
+        }
+      ]
+    },
+    {
+      "id": "houston-toyota-center",
+      "rank": 693,
+      "group": "houston-toyota-center",
+      "name": "Toyota Center",
+      "category": "sports & racing",
+      "anchor": [29.75083, -95.36222],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [151, 184]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2003,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "houston-toyota-center"
+          },
+          "caption": "Houston, 2003",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Toyota_Center"
+          ],
+          "top_m": 40.0
+        }
+      ]
+    },
+    {
+      "id": "houston-williams-tower",
+      "rank": 694,
+      "group": "houston-williams-tower",
+      "name": "Williams Tower",
+      "category": "towers & skyscrapers",
+      "anchor": [29.73722, -95.46139],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [59, 54]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1983,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "houston-williams-tower"
+          },
+          "caption": "Houston, 1983",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Williams_Tower"
+          ],
+          "top_m": 275.0
+        }
+      ]
+    },
+    {
+      "id": "lisbon-belem-tower",
+      "rank": 695,
+      "group": "lisbon-belem-tower",
+      "name": "Belém Tower",
+      "category": "palaces, forts & castles",
+      "anchor": [38.69167, -9.21611],
+      "yaw_deg": 106,
+      "footprint": {
+        "rect": [25, 29]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1520,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lisbon-belem-tower"
+          },
+          "caption": "Lisbon, 1520",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bel%C3%A9m_Tower"
+          ],
+          "top_m": 33.0
+        }
+      ]
+    },
+    {
+      "id": "lisbon-carmo-convent",
+      "rank": 696,
+      "group": "lisbon-carmo-convent",
+      "name": "Carmo Convent",
+      "category": "religious sites",
+      "anchor": [38.71222, -9.14],
+      "yaw_deg": 17,
+      "footprint": {
+        "rect": [23, 55]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1423,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lisbon-carmo-convent"
+          },
+          "caption": "Lisbon, 1423",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Carmo_Convent"
+          ],
+          "top_m": 21.0
+        }
+      ]
+    },
+    {
+      "id": "lisbon-castelo-de-sao-jorge",
+      "rank": 697,
+      "group": "lisbon-castelo-de-sao-jorge",
+      "name": "Castelo de São Jorge",
+      "category": "palaces, forts & castles",
+      "anchor": [38.71389, -9.13361],
+      "yaw_deg": 60,
+      "footprint": {
+        "rect": [145, 125]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1147,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lisbon-castelo-de-sao-jorge"
+          },
+          "caption": "Lisbon, 1147",
+          "sources": [
+            "https://en.wikipedia.org/wiki/S%C3%A3o_Jorge_Castle"
+          ],
+          "top_m": 25.0
+        }
+      ]
+    },
+    {
+      "id": "lisbon-cathedral-of-lisbon",
+      "rank": 698,
+      "group": "lisbon-cathedral-of-lisbon",
+      "name": "Cathedral of Lisbon",
+      "category": "religious sites",
+      "anchor": [38.70972, -9.13306],
+      "yaw_deg": 7,
+      "footprint": {
+        "rect": [41, 85]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1150,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lisbon-cathedral-of-lisbon"
+          },
+          "caption": "Lisbon, 1150",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lisbon_Cathedral"
+          ],
+          "top_m": 37.0
+        }
+      ]
+    },
+    {
+      "id": "lisbon-elevador-de-santa-justa",
+      "rank": 699,
+      "group": "lisbon-elevador-de-santa-justa",
+      "name": "Elevador de Santa Justa",
+      "category": "stations & transport",
+      "anchor": [38.71222, -9.13944],
+      "yaw_deg": 123,
+      "footprint": {
+        "rect": [25, 36]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1902,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lisbon-elevador-de-santa-justa"
+          },
+          "caption": "Lisbon, 1902",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Santa_Justa_Lift"
+          ],
+          "top_m": 45.0
+        }
+      ]
+    },
+    {
+      "id": "lisbon-mosteiro-dos-jeronimos",
+      "rank": 700,
+      "group": "lisbon-mosteiro-dos-jeronimos",
+      "name": "Mosteiro dos Jerónimos",
+      "category": "religious sites",
+      "anchor": [38.69778, -9.20611],
+      "yaw_deg": 81,
+      "footprint": {
+        "rect": [176, 89]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1601,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lisbon-mosteiro-dos-jeronimos"
+          },
+          "caption": "Lisbon, 1601",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jer%C3%B3nimos_Monastery"
+          ],
+          "top_m": 48.0
+        }
+      ]
+    },
+    {
+      "id": "lisbon-national-palace-of-pena",
+      "rank": 701,
+      "group": "lisbon-national-palace-of-pena",
+      "name": "National Palace of Pena",
+      "category": "palaces, forts & castles",
+      "anchor": [38.78778, -9.39056],
+      "yaw_deg": 74,
+      "footprint": {
+        "rect": [75, 51]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1854,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lisbon-national-palace-of-pena"
+          },
+          "caption": "Lisbon, 1854",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pena_Palace"
+          ],
+          "top_m": 44.0
+        }
+      ]
     }
   ]
 }
