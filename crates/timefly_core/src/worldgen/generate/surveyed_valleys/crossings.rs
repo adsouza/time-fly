@@ -78,7 +78,12 @@ fn surround(f: &mut Field, p: &Placed, map: &Survey, base: f64) {
             // At sea level a bridge's shadow or the deck itself interrupts
             // the mapped water. Treat only zero-height cells beside water as sea.
             let sea = base == 0. && h < 0.5 && wet > 0.;
-            let water = wet >= 0.5 || sea;
+            // At Victoria Falls adjacent samples can be the upper pool
+            // and the bottom of the canyon. Never interpolate the high pool
+            // across the canyon walls. The narrow river is drawn below.
+            let lower_zambezi =
+                p.entry.id == "crossing-victoria-falls" && along.hypot(across) < 650.;
+            let water = (wet >= 0.5 || sea) && !lower_zambezi;
             if water && (h - base).abs() < 4. {
                 h = base;
             }
@@ -216,12 +221,19 @@ impl Site<'_> {
             }
             "landwasser" => {
                 self.bed(
-                    &[[-84., -228.], [-11., -56.], [8., 47.], [118., 220.]],
+                    &[
+                        [210., -228.],
+                        [112., -120.],
+                        [57., -61.],
+                        [7., -27.],
+                        [0., 47.],
+                        [-65., 220.],
+                    ],
                     6.,
                     32.,
                 );
                 self.channel([-69., 69.], [19., 51.], 92., 64.9);
-                self.bank([78., 102.], [-25., 54.], 83., 15.);
+                self.bank([78., 116.], [-25., 186.], 83., 15.);
             }
             "dom-luis" => {
                 self.course(
@@ -258,11 +270,20 @@ impl Site<'_> {
             }
             "victoria-falls" => {
                 self.bed(
-                    &[[-42., -225.], [-15., -85.], [0., 85.], [126., 302.]],
+                    &[
+                        [-38., -470.],
+                        [-122., -306.],
+                        [-113., -213.],
+                        [-15., -85.],
+                        [0., 85.],
+                        [-64., 234.],
+                        [-200., 434.],
+                    ],
                     25.,
                     45.,
                 );
                 self.channel([-110., 110.], [55., 69.], 145., 127.9);
+                self.water([0., -335.], [0., 335.], 280.);
             }
             "gateshead" => {
                 self.course(
@@ -592,7 +613,15 @@ mod tests {
                         check(sign * x, 19.9, h)
                     }
                 }
+                "victoria-falls" => {
+                    for sign in [-1., 1.] {
+                        check(sign * x, 0., h);
+                        assert!(!wet(sign * 160., -205.));
+                    }
+                    assert!(wet(-113., -213.) && wet(-64., 234.));
+                }
                 "landwasser" => {
+                    assert!(y(81., 78.) > h + 10., "missing rock above the tunnel");
                     for sign in [-1., 1.] {
                         check(sign * x, 10.9, h)
                     }

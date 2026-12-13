@@ -326,12 +326,26 @@ struct Build {
 // The railway tiles store long straight chords. Bring each station onto the
 // actual curved span before building track triangles and train routes.
 fn crossing_track(id: &str, x: f64, z: f64, direction: f64) -> Option<(f64, f32)> {
+    // The next chord turns sharply along the face of the Landwasser
+    // cliff. Continue along the tangent through the portal, then curve
+    // back to the surveyed exit inside the rock.
+    if id == "crossing-landwasser"
+        && direction.abs() < 0.3
+        && (60. ..=92.).contains(&x)
+        && (7. ..=210.).contains(&z)
+        && (x - 62. - 0.14 * (z - 9.)).abs() < 3.
+    {
+        let t = ((x - 62.) / 28.).clamp(0., 1.);
+        return Some((10.9 + 23. * t + 174.1 * t * t * t, 65.));
+    }
     if direction.abs() < 0.6 {
         return None;
     }
     let (offset, height, tolerance) = match id {
         "crossing-landwasser" if x.abs() <= 63. => (89. - (10000. - x * x).sqrt(), 65., 28.),
         "crossing-victoria-falls" if x.abs() <= 101. => (0., 128., 6.),
+        // Porto's metro runs on the upper deck.
+        "crossing-dom-luis" if x.abs() <= 197.5 => (1.8 * direction.signum(), 60., 9.),
         "crossing-erasmus" if x.abs() < 375. => {
             // The tram survey cuts across the road in plan. Join it back to
             // the mapped tracks on land at each end of the two approach ramps.
@@ -475,7 +489,7 @@ impl Build {
             .is_some_and(|v| matches!(v.style, urban::Style::Monorail | urban::Style::Suspended));
         let crossing = self.crossings.iter().find(|p| {
             let t = (p.centre - center - a).dot(delta) / delta.length_squared();
-            tram == (p.entry.id == "crossing-erasmus")
+            (!tram || p.entry.id == "crossing-erasmus")
                 && (a + delta * t.clamp(0., 1.) + center).distance(p.centre)
                     <= p.half.length() + 125.
         });
@@ -755,6 +769,7 @@ fn sync(
                         | "crossing-victoria-falls"
                         | "crossing-oresund"
                         | "crossing-erasmus"
+                        | "crossing-dom-luis"
                 ) && p.centre.distance(eye) < RADIUS + p.half.length()
             })
             .collect();
@@ -998,6 +1013,10 @@ fn track_texture() -> Image {
 #[test]
 fn surveyed_railways_follow_custom_decks() {
     assert_eq!(
+        crossing_track("crossing-dom-luis", 0., 3., -1.),
+        Some((-1.8, 60.))
+    );
+    assert_eq!(
         crossing_track("crossing-erasmus", -204., 52., 1.),
         Some((2., 16.))
     );
@@ -1019,7 +1038,11 @@ fn surveyed_railways_follow_custom_decks() {
             .1,
         4.5
     );
-    assert!(crossing_track("crossing-landwasser", 62., 9., 0.1).is_none());
+    assert_eq!(
+        crossing_track("crossing-landwasser", 62., 9., 0.14),
+        Some((10.9, 65.))
+    );
+    assert!(crossing_track("crossing-landwasser", 34., 9., 0.1).is_none());
     assert!(crossing_track("crossing-oresund", 0., 300., 1.).is_none());
 }
 
