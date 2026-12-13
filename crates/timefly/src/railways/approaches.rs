@@ -10,14 +10,7 @@ fn blend(raw: f64, fitted: f64, t: f64) -> f64 {
 // The raw curves diverge from the straight approaches before they reach
 // the bank. Ease back onto them outside the deck instead of jumping from
 // the last fitted panel to a point tens of metres to one side.
-pub(super) fn lateral(
-    id: &str,
-    x: f64,
-    z: f64,
-    heading: f64,
-    modern: bool,
-    tram: bool,
-) -> Option<f64> {
+fn lateral(id: &str, x: f64, z: f64, heading: f64, modern: bool, tram: bool) -> Option<f64> {
     let side = heading.signum();
     match id {
         "williamsburg-bridge" if modern && (950. ..1410.).contains(&x) && heading.abs() > 0.8 => {
@@ -120,9 +113,140 @@ pub(super) fn join(
     ends
 }
 
+impl RailCrossing {
+    pub(super) fn nearby(&self, a: DVec2, b: DVec2, year: i32, tram: bool) -> bool {
+        let p = &self.site;
+        let delta = b - a;
+        let t = (p.centre - a).dot(delta) / delta.length_squared();
+        let sydney = p.entry.id == "sydney-harbour-bridge";
+        (!tram || p.entry.id == "crossing-erasmus" || (sydney && year < 1958))
+            && (a + delta * t.clamp(0., 1.)).distance(p.centre)
+                <= p.half.length() + if sydney { 400. } else { 300. }
+    }
+
+    // Fitted stations use the deck height on the span and keep the normal
+    // terrain or viaduct profile during the lateral transition on land.
+    pub(super) fn fit(
+        &self,
+        p: DVec2,
+        unit: DVec2,
+        year: i32,
+        tram: bool,
+    ) -> Option<(DVec2, Option<f32>)> {
+        let site = &self.site;
+        let local = p - site.centre;
+        let x = local.dot(site.axis);
+        let z = local.dot(site.axis.perp());
+        let heading = site.axis.dot(unit);
+        let ground = site.entry.ground.height_m? as f32;
+        let id = site.entry.id.as_str();
+        let adjusted = lateral(id, x, z, heading, year == PRESENT_YEAR_CE, tram);
+        let rail = if id == "sydney-harbour-bridge" {
+            (x.abs() <= 574.5).then_some((adjusted?, 0.))
+        } else {
+            crossing_track(id, x, adjusted.unwrap_or(z), heading)
+        };
+        if let Some((z, h)) = rail {
+            let height = self.road.as_ref().map_or(h, |f| f(x as f32));
+            Some((site.point(x, z), Some(ground + height)))
+        } else {
+            Some((site.point(x, adjusted?), None))
+        }
+    }
+}
+
+impl RailClearance {
+    // Reserve the same curve as the mesh and trains. Otherwise generated
+    // buildings and trees can obstruct the realigned approach while the
+    // old, straight survey chord leaves an empty strip across the city.
+    pub(super) fn reserve_track(
+        &mut self,
+        crossings: &[RailCrossing],
+        a: DVec2,
+        b: DVec2,
+        year: i32,
+        tram: bool,
+        surveyed: bool,
+    ) {
+        let mut nearby = crossings
+            .iter()
+            .filter(|c| c.nearby(a, b, year, tram))
+            .peekable();
+        if nearby.peek().is_none() {
+            self.add(a, b, surveyed);
+            return;
+        }
+        let unit = (b - a).normalize();
+        let sections = (a.distance(b) / 10.).ceil().max(1.) as usize;
+        let point = |i| {
+            let p = a.lerp(b, i as f64 / sections as f64);
+            nearby
+                .clone()
+                .find_map(|c| c.fit(p, unit, year, tram))
+                .map_or((p, false), |(q, _)| (q, true))
+        };
+        let mut from = point(0);
+        for i in 1..=sections {
+            let to = point(i);
+            // Keep the ordinary bin spacing along unmodified track.
+            if to.1 && !from.1 && i > 1 {
+                let prev = a.lerp(b, (i - 1) as f64 / sections as f64);
+                if prev != from.0 {
+                    self.add(from.0, prev, surveyed);
+                }
+                from.0 = prev;
+            }
+            if from.1 || to.1 || i == sections {
+                self.add(from.0, to.0, surveyed || from.1 || to.1);
+                from = to;
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn generated_buildings_clear_the_fitted_sydney_track_instead_of_the_raw_chord() {
+        use timefly_core::{
+            geo::{geo_to_render, latlon_to_geo},
+            landmarks,
+            region::grid::RegionSpec,
+        };
+        let table = landmarks::table::shipped();
+        let id = "sydney-harbour-bridge";
+        let [lat, lon] = table.entries.iter().find(|e| e.id == id).unwrap().anchor;
+        let spec = RegionSpec::new(
+            geo_to_render(latlon_to_geo(lat, lon)),
+            YearsBp::of_year(2026),
+            1,
+        );
+        let site = landmarks::for_region_in(table, &spec)
+            .into_iter()
+            .find(|p| p.entry.id == id)
+            .unwrap();
+        let block = |z| timefly_core::settlement::OrientedRect {
+            centre: site.point(570., z).to_array(),
+            half: [2., 2.],
+            yaw: 0.,
+        };
+        let (lane, old) = (block(-21.), block(-262.));
+        let a = site.point(-638., -49.);
+        let b = site.point(603., -273.);
+        let mut field = RailClearance::default();
+        field.reserve_track(
+            &[RailCrossing { site, road: None }],
+            a,
+            b,
+            2026,
+            false,
+            true,
+        );
+        assert!(field.overlaps_building(&lane));
+        assert!(!field.overlaps_building(&old));
+    }
 
     #[test]
     fn curves_follow_their_own_approach_and_rejoin_the_survey() {

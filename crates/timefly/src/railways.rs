@@ -468,7 +468,14 @@ impl Build {
                 RESERVE_RADIUS
             };
             if (a + unit * along.clamp(0., length)).length_squared() <= radius * radius {
-                self.clearance.add(a + center, b + center, survey.is_some());
+                self.clearance.reserve_track(
+                    &self.crossings,
+                    a + center,
+                    b + center,
+                    year,
+                    TRAM,
+                    survey.is_some(),
+                );
             }
             let range = if TRAM { TRAM_RADIUS } else { RADIUS };
             let half = (range * range - nearest.length_squared()).sqrt();
@@ -535,15 +542,11 @@ impl Build {
         // A long chord can pass several bridges in the East River.
         // Test the individual station against all nearby spans.
         let year = scene.grid.spec.snapshot.calendar_year().floor() as i32;
-        let nearby = |crossing: &RailCrossing| {
-            let p = &crossing.site;
-            let t = (p.centre - center - a).dot(delta) / delta.length_squared();
-            let sydney = p.entry.id == "sydney-harbour-bridge";
-            (!tram || p.entry.id == "crossing-erasmus" || (sydney && year < 1958))
-                && (a + delta * t.clamp(0., 1.) + center).distance(p.centre)
-                    <= p.half.length() + if sydney { 400. } else { 300. }
-        };
-        let mut candidates = self.crossings.iter().filter(|p| nearby(p)).peekable();
+        let mut candidates = self
+            .crossings
+            .iter()
+            .filter(|p| p.nearby(a + center, b + center, year, tram))
+            .peekable();
         let panels = if candidates.peek().is_some() || (tram && !self.decks.is_empty()) {
             profile.panels()
         } else {
@@ -563,28 +566,7 @@ impl Build {
             let mut p = a + delta * (s / length);
             let fitted = candidates
                 .clone()
-                .find_map(|crossing| {
-                    let site = &crossing.site;
-                    let local = p + center - site.centre;
-                    let x = local.dot(site.axis);
-                    let z = local.dot(site.axis.perp());
-                    let heading = site.axis.dot(delta) / length;
-                    let ground = site.entry.ground.height_m? as f32;
-                    let id = site.entry.id.as_str();
-                    let adjusted =
-                        approaches::lateral(id, x, z, heading, year == PRESENT_YEAR_CE, tram);
-                    let rail = if id == "sydney-harbour-bridge" {
-                        (x.abs() <= 574.5).then_some((adjusted?, 0.))
-                    } else {
-                        crossing_track(id, x, adjusted.unwrap_or(z), heading)
-                    };
-                    if let Some((z, h)) = rail {
-                        let height = crossing.road.as_ref().map_or(h, |f| f(x as f32));
-                        Some((site.point(x, z), Some(ground + height)))
-                    } else {
-                        Some((site.point(x, adjusted?), None))
-                    }
-                })
+                .find_map(|crossing| crossing.fit(p + center, delta / length, year, tram))
                 .and_then(|(point, height)| {
                     p = point - center;
                     height
