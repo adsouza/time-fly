@@ -175,7 +175,8 @@ impl Plugin for RailwayPlugin {
                     cable::move_cars,
                 )
                     .chain()
-                    .after(TerrainSceneSystems),
+                    .after(TerrainSceneSystems)
+                    .before(crate::plants::obstacles::ObstacleSystems),
             );
     }
 }
@@ -828,13 +829,17 @@ fn sync(
         });
         let mut stock = HashMap::new();
         for car in cars {
-            let mesh = stock
-                .entry(car.kind)
-                .or_insert_with(|| meshes.add(car.mesh()));
+            let (mesh, body) = stock.entry(car.kind).or_insert_with(|| {
+                let mesh = car.mesh();
+                let body = cable::body(&mesh);
+                (meshes.add(mesh), body)
+            });
             track.with_child((
                 Mesh3d(mesh.clone()),
                 MeshMaterial3d(material.clone()),
                 RenderLayers::layer(TERRAIN_LAYER),
+                body.clone(),
+                crate::plants::obstacles::mobile::TrackOrigin(st.center),
                 car,
             ));
         }

@@ -26,6 +26,10 @@
 //! end is beside the fly). Rebuilt within 5 m, a list out to 50 m holds every obstacle within
 //! 45 m of the fly, far more than a step reaches.
 
+pub(crate) mod mobile;
+mod path;
+pub(crate) use path::FlightPath;
+
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
@@ -80,6 +84,42 @@ pub struct NearObstacles(pub Vec<Obstacle>);
 #[derive(Resource, Clone, Debug, Default)]
 pub struct BoxObstacles(pub Arc<Vec<Arc<[Obstacle]>>>);
 
+/// Lives on the survey mesh entity so a hidden or unloaded chunk cannot
+/// leave a solid building or deck behind. Positions are already in region metres.
+#[derive(Component)]
+pub(crate) struct SurveyObstacles {
+    obstacles: Vec<Obstacle>,
+    lo: DVec2,
+    hi: DVec2,
+    top_m: f64,
+}
+
+impl SurveyObstacles {
+    pub(crate) fn new(obstacles: Vec<Obstacle>) -> Self {
+        let mut lo = DVec2::splat(f64::INFINITY);
+        let mut hi = DVec2::splat(f64::NEG_INFINITY);
+        for o in &obstacles {
+            let reach = OBSTACLE_REACH_M + o.extent_m();
+            lo = lo.min(o.xz() - reach);
+            hi = hi.max(o.xz() + reach);
+        }
+        let top_m = obstacles
+            .iter()
+            .map(Obstacle::top_m)
+            .fold(f64::NEG_INFINITY, f64::max);
+        Self {
+            obstacles,
+            lo,
+            hi,
+            top_m,
+        }
+    }
+
+    fn near(&self, at: DVec2) -> bool {
+        at.cmpge(self.lo).all() && at.cmple(self.hi).all()
+    }
+}
+
 impl BoxObstacles {
     /// Every box, chunk by chunk.
     pub fn iter(&self) -> impl Iterator<Item = &Obstacle> {
@@ -123,7 +163,26 @@ pub fn with_moving(fixed: &[Obstacle], moving: &[Obstacle], fly: DVec3) -> Vec<O
     let mut found: Vec<(f64, Obstacle)> = fixed
         .iter()
         .chain(moving)
-        .map(|o| (o.ground_distance_m(at), *o))
+        .map(|o| {
+            // A moving part can finish on the far side of the fly. Keep
+            // its swept footprint in the ranking, including at the cap.
+            let travel = o.travel_m();
+            let d = o.ground_distance_m(at);
+            let rank = if travel != DVec3::ZERO
+                && d <= travel.xz().length() + f64::from(crate::fly_camera::FLY_RADIUS_M)
+                && o.sweep(
+                    fly + travel,
+                    fly,
+                    f64::from(crate::fly_camera::FLY_RADIUS_M),
+                )
+                .is_some()
+            {
+                -1.
+            } else {
+                (d - travel.xz().length()).max(0.)
+            };
+            (rank, *o)
+        })
         .filter(|(d, _)| *d <= OBSTACLE_REACH_M)
         .collect();
     found.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -272,12 +331,18 @@ fn fingerprint<'a>(
     grid: Option<*const ()>,
     rocks: Option<*const ()>,
     boxes: [Option<*const ()>; 2],
+    roads: &Query<(Entity, &SurveyObstacles)>,
     at: DVec2,
 ) -> u64 {
     let mut h = std::collections::hash_map::DefaultHasher::new();
     grid.hash(&mut h);
     rocks.hash(&mut h);
     boxes.hash(&mut h);
+    for (entity, chunk) in roads {
+        if chunk.near(at) {
+            entity.hash(&mut h);
+        }
+    }
     let mut near: Vec<(u64, i64, i64, u8)> = tiles
         .filter(|t| t.shown && tile_near(t, at))
         .map(|t| (t.order, t.key.ix, t.key.iz, t.key.class as u8))
@@ -288,12 +353,14 @@ fn fingerprint<'a>(
 }
 
 /// The obstacles other systems publish: moving hulls, airport aircraft, voxel rock and
-/// landmarks.
+/// landmarks and settlement buildings.
 type OtherObstacles<'w> = (
+    Res<'w, mobile::Mobile>,
     Option<Res<'w, MovingObstacles>>,
     Option<Res<'w, crate::airports::AirportObstacles>>,
     Option<Res<'w, RockObstacles>>,
     Option<Res<'w, crate::landmarks::LandmarkObstacles>>,
+    Option<Res<'w, BoxObstacles>>,
 );
 
 /// Rebuilds [`NearObstacles`] when the fly has moved [`OBSTACLE_REBUILD_M`] or the tiles near it
@@ -302,8 +369,8 @@ fn update_near_obstacles(
     fly: Option<Res<FlyState>>,
     tiles: Option<Res<PlantTiles>>,
     rocks: Option<Res<RegionBoulders>>,
-    boxes: Option<Res<BoxObstacles>>,
-    (moving, aviation, voxel, landmarks): OtherObstacles,
+    roads: Query<(Entity, &SurveyObstacles)>,
+    (mobile, moving, aviation, voxel, landmarks, boxes): OtherObstacles,
     mut build: ResMut<ObstacleBuild>,
     (mut near, mut tops): (ResMut<NearObstacles>, ResMut<NearTreeTops>),
 ) {
@@ -328,16 +395,18 @@ fn update_near_obstacles(
             boxes.as_deref().map(|b| Arc::as_ptr(&b.0).cast::<()>()),
             voxel.as_deref().map(|v| Arc::as_ptr(&v.0).cast::<()>()),
         ],
+        &roads,
         p.xz(),
     );
     let moving_set: &[Obstacle] = moving.as_deref().map_or(&[], |m| &m.0);
     let mut combined;
     let air = aviation.as_deref().map_or(&[][..], |a| &a.0[..]);
     let built = landmarks.as_deref().map_or(&[][..], |l| &l.0[..]);
-    let moving_set = if air.is_empty() && built.is_empty() {
+    let moving_set = if mobile.0.is_empty() && air.is_empty() && built.is_empty() {
         moving_set
     } else {
         combined = moving_set.to_vec();
+        combined.extend_from_slice(&mobile.0);
         combined.extend_from_slice(air);
         combined.extend_from_slice(built);
         &combined[..]
@@ -351,7 +420,13 @@ fn update_near_obstacles(
             .as_deref()
             .into_iter()
             .flat_map(|b| b.iter())
-            .chain(voxel_set);
+            .chain(voxel_set)
+            .chain(
+                roads
+                    .iter()
+                    .filter(|(_, road)| road.near(p.xz()))
+                    .flat_map(|(_, road)| &road.obstacles),
+            );
         build.fixed = near_obstacles(tiles.placed(), |c| tiles.cap_m(c), rock_set, box_set, p);
         let found = near_tree_tops(tiles.placed(), |c| tiles.cap_m(c), p);
         if tops.0 != found {
@@ -381,6 +456,7 @@ pub fn add_obstacle_systems(app: &mut App) {
         .init_resource::<NearTreeTops>()
         .init_resource::<BoxObstacles>()
         .init_resource::<MovingObstacles>()
+        .init_resource::<mobile::Mobile>()
         .init_resource::<ObstacleBuild>()
         .configure_sets(
             Update,
@@ -388,7 +464,12 @@ pub fn add_obstacle_systems(app: &mut App) {
                 .after(crate::region::navigate::NavigationSystems)
                 .before(FlySystems::Step),
         )
-        .add_systems(Update, update_near_obstacles.in_set(ObstacleSystems));
+        .add_systems(
+            Update,
+            (mobile::collect, update_near_obstacles)
+                .chain()
+                .in_set(ObstacleSystems),
+        );
 }
 
 #[cfg(test)]

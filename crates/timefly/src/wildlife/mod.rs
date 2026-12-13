@@ -24,6 +24,7 @@ pub(crate) mod sightings;
 mod snakes;
 pub(crate) mod tail;
 use crate::geometry::{Builder, oval, profile, taper};
+use crate::plants::obstacles::mobile::Body;
 use crate::plants::{PlantTiles, PlantView, tiles::PlantTileSystems};
 use crate::render_origin::{RenderOrigin, RenderOriginSystems};
 use crate::terrain::TERRAIN_LAYER;
@@ -107,7 +108,38 @@ struct Models {
     parts: Vec<Vec<Part>>,
     land_marks: Vec<marks::Look>,
 }
+/// Keep the lower left and right limbs separate, and split the rest along
+/// the animal's long axis. In particular a stretched neck or a trailing tail
+/// should not block the whole space underneath it. Tiny details use one box.
+pub(crate) fn animal_body(mesh: &Mesh) -> Body {
+    let (lo, hi) = mesh
+        .attribute(Mesh::ATTRIBUTE_POSITION)
+        .unwrap()
+        .as_float3()
+        .unwrap()
+        .iter()
+        .fold((Vec3::MAX, Vec3::MIN), |(a, b), &p| {
+            (a.min(p.into()), b.max(p.into()))
+        });
+    let span = hi - lo;
+    if span.max_element() < 0.4 {
+        return Body::grouped::<1>(mesh, |_| 0);
+    }
+    Body::from_triangles::<14>(mesh, |[a, b, c]| {
+        let p = (a + b + c) / 3.;
+        let x = ((p.x - lo.x) / span.x.max(0.001)).clamp(0., 0.999);
+        // A hip-to-knee triangle can have its centre above the belly.
+        // Classify by the lowest vertex so the knee never expands a torso box.
+        if a.y.min(b.y).min(c.y) < lo.y + span.y * 0.38 {
+            (x * 4.) as usize * 2 + usize::from(p.z > (lo.z + hi.z) * 0.5)
+        } else {
+            8 + (x * 6.) as usize
+        }
+    })
+}
+
 struct Part {
+    body: Body,
     mesh: Handle<Mesh>,
     paint: Handle<coat::CoatMaterial>,
     motion: Motion,
@@ -640,6 +672,7 @@ fn setup(
             .into_iter()
             .map(|(Painted(mesh, colour, coat), motion)| Part {
                 size: Size::Body(0.),
+                body: animal_body(&mesh),
                 mesh: meshes.add(mesh),
                 paint: materials.add(coat::material(colour, coat, height)),
                 motion,
@@ -682,6 +715,7 @@ fn setup(
             .filter(|p| !matches!(p.motion, Swing(_)))
             .map(|p| Part {
                 size: p.size,
+                body: p.body.clone(),
                 mesh: p.mesh.clone(),
                 paint: p.paint.clone(),
                 motion: match p.motion {
@@ -1444,6 +1478,9 @@ fn spawn_parts(
                 },
             },
         ));
+        if matches!(size, Size::Body(_)) {
+            entity.insert(part.body.clone());
+        }
         if !size.casts_shadow(scale) {
             entity.insert(NotShadowCaster);
         }

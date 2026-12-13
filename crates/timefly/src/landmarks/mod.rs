@@ -221,7 +221,7 @@ pub fn obstacles(p: &Placed, base_m: f64, colliders: &[models::Collider]) -> Vec
             Obstacle::OrientedBox {
                 centre_m: DVec3::new(at.x, base_m + f64::from(c.centre.y), at.y),
                 half_m: c.half,
-                yaw,
+                yaw: yaw + c.yaw,
             }
         })
         .collect()
@@ -494,6 +494,32 @@ mod tests {
             let perp = p.axis.perp();
             assert!((f64::from(across.x) - perp.x).abs() < 1e-5);
             assert!((f64::from(across.z) - perp.y).abs() < 1e-5);
+        }
+    }
+
+    #[test]
+    fn rotated_custom_wings_leave_the_diagonal_passage_open() {
+        let p = &giza(2026)[0];
+        let mut wings = models::Model::default();
+        for z in [-3., 3.] {
+            wings.collide(Vec3::new(0., 2., z), Vec3::new(40., 4., 2.));
+        }
+        let mut court = models::Model::default();
+        court.extend_turned(wings, Vec2::ZERO, 0.6);
+        let mut model = models::Model::default();
+        model.extend_turned(court, Vec2::ZERO, 0.2);
+        let boxes = obstacles(p, 50., &model.colliders);
+        let at = |x, z| {
+            let q = Quat::from_rotation_y(-0.8) * Vec3::new(x, 0., z);
+            let pos = p.point(q.x.into(), q.z.into());
+            DVec3::new(pos.x, 52., pos.y)
+        };
+        assert_eq!(
+            timefly_core::flight::obstacles::sweep_share(at(-22., 0.), at(22., 0.), 0.3, &boxes),
+            1.
+        );
+        for z in [-3., 3.] {
+            assert!(boxes.iter().any(|o| o.holds(at(18., z), 0.1)));
         }
     }
 

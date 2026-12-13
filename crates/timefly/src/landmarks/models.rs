@@ -56,6 +56,8 @@ pub fn lod_at(d: f64, size_m: f64) -> Option<Lod> {
 /// A box the fly bounces off, in model space.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Collider {
+    /// Rotation around +Y in the model frame, in Bevy radians.
+    pub yaw: f32,
     pub centre: Vec3,
     pub half: Vec3,
 }
@@ -88,7 +90,7 @@ impl Model {
     }
 
     /// Take in `other`'s parts and colliders turned by `yaw` (radians, from `+x` toward `+z`)
-    /// about `about` in the ground plane; each collider becomes the box round its turned self.
+    /// about `about` in the ground plane. Keep each box in its own axes.
     pub(super) fn extend_turned(&mut self, other: Model, about: Vec2, yaw: f32) {
         let (sin, cos) = yaw.sin_cos();
         let turn = |p: Vec3| {
@@ -105,13 +107,12 @@ impl Model {
             self.parts.push((t, colour, smooth));
         }
         for c in other.colliders {
-            let centre = turn(c.centre);
-            let half = Vec3::new(
-                c.half.x * cos.abs() + c.half.z * sin.abs(),
-                c.half.y,
-                c.half.x * sin.abs() + c.half.z * cos.abs(),
-            );
-            self.colliders.push(Collider { centre, half });
+            // The model's +x toward +z is negative yaw about Bevy's +Y.
+            self.colliders.push(Collider {
+                centre: turn(c.centre),
+                yaw: c.yaw - yaw,
+                half: c.half,
+            });
         }
     }
 
@@ -133,6 +134,7 @@ impl Model {
 
     pub(super) fn collide(&mut self, centre: Vec3, size: Vec3) {
         self.colliders.push(Collider {
+            yaw: 0.,
             centre,
             half: size / 2.0,
         });

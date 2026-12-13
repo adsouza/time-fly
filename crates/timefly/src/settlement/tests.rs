@@ -160,6 +160,66 @@ fn surveyed_roads_follow_curvature_after_the_camera_flies_in() {
 }
 
 #[test]
+fn flyover_obstacles_arrive_and_leave_with_the_drawn_chunk() {
+    use crate::fly_camera::FlyState;
+    use crate::plants::{
+        PlantTiles,
+        obstacles::{self, NearObstacles, SurveyObstacles},
+    };
+    let mut app = app(unbounded());
+    app.init_asset::<StandardMaterial>()
+        .init_resource::<PlantTiles>()
+        .insert_resource(FlyState {
+            pos_m: DVec3::new(211., 62., 200.),
+            ..default()
+        })
+        .add_systems(PostUpdate, survey::draw.after(SettlementTileSystems));
+    obstacles::add_obstacle_systems(&mut app);
+    let grid = plain();
+    look_from(&mut app, &grid, 200., 200.);
+    settle(&mut app, 60);
+    {
+        let mut tiles = app.world_mut().resource_mut::<SettlementTiles>();
+        let tile = tiles
+            .shown
+            .get_mut(&SettlementTileKey { ix: 0, iz: 0 })
+            .unwrap();
+        let layout = Arc::make_mut(&mut tile.layout);
+        let chunk = Arc::make_mut(&mut layout.survey.chunks)
+            .entry((0, 0))
+            .or_default();
+        let top = |x, z| Vec3::new(x, 66.63, z);
+        chunk.freeways.push(roads::freeway::Span::ordinary(
+            [
+                top(205., 204.),
+                top(215., 204.),
+                top(215., 196.),
+                top(205., 196.),
+            ],
+            [90; 3],
+            None,
+        ));
+    }
+    let present = |app: &App| {
+        app.world()
+            .resource::<NearObstacles>()
+            .0
+            .iter()
+            .any(|o| matches!(o, timefly_core::flight::obstacles::Obstacle::Slab { .. }))
+    };
+    assert!(!present(&app));
+    app.update();
+    assert_eq!(count::<SurveyObstacles>(&mut app), 1);
+    app.update();
+    assert!(present(&app));
+    look_from(&mut app, &grid, 3800., 200.);
+    app.update();
+    assert_eq!(count::<SurveyObstacles>(&mut app), 0);
+    app.update();
+    assert!(!present(&app));
+}
+
+#[test]
 fn tiles_fill_nearest_first_and_report_once() {
     let grid = plain();
     let mut app = app(unbounded());
@@ -1253,4 +1313,64 @@ fn brownstone_stoops_leave_the_front_garden_open() {
     assert!(blocked(Vec3::new(-0.33, 0.11, 0.35)));
     assert!(!blocked(Vec3::new(-0.33, 0.32, 0.35)));
     assert!(!blocked(Vec3::new(0.25, 0.11, 0.35)));
+}
+
+#[test]
+fn rotated_stilt_houses_and_aqueducts_leave_the_bays_underneath_open() {
+    use timefly_core::settlement::{
+        Building, KitId, MaterialId, OrientedRect, architecture::Design,
+    };
+    for (mesh, form, x, z) in [
+        (
+            meshes::mesh_index("stilt_house").unwrap() as u16,
+            timefly_core::settlement::layout::FORM_HOUSE,
+            0.4,
+            0.4,
+        ),
+        (
+            meshes::regional_index(Design::Aqueduct),
+            Design::Aqueduct.form(),
+            0.145,
+            0.,
+        ),
+    ] {
+        let b = tiles::PlacedBuilding {
+            building: Building {
+                footprint: OrientedRect {
+                    centre: [78., -13.],
+                    half: [8., 4.],
+                    yaw: 0.81,
+                },
+                height_m: 8.,
+                form,
+                material: MaterialId(3),
+            },
+            ground_m: 40.,
+            seed: 1,
+            kit: KitId(0),
+            mesh,
+            platform_base_m: None,
+            stone_platform: false,
+            temperate: true,
+            band: Band::Any,
+        };
+        let world = meshes::building_transform(&b.building, b.ground_m);
+        let blocked = |x, y, z| {
+            b.obstacles()
+                .any(|o| o.holds(world.transform_point(Vec3::new(x, y, z)).as_dvec3(), 0.1))
+        };
+        for i in -10..=10 {
+            assert!(!blocked(0., 0.17, i as f32 / 20.));
+        }
+        assert!(blocked(x, 0.17, z));
+        assert!(blocked(0., 0.82, 0.));
+        if mesh == meshes::regional_index(Design::Aqueduct) {
+            for x in [-0.29, 0., 0.29] {
+                for side in [-1., 1.] {
+                    assert!(blocked(x + side * 0.03, 0.655, 0.));
+                    assert!(!blocked(x + side * 0.05, 0.535, 0.));
+                }
+            }
+        }
+    }
 }

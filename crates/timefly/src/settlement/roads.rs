@@ -14,6 +14,8 @@ use super::{
 };
 use crate::geometry::Builder;
 
+mod grades;
+pub(super) use grades::Network;
 pub(super) mod freeway;
 
 #[derive(Deserialize)]
@@ -258,6 +260,7 @@ impl Road {
         source: &SettlementSource,
         key: SettlementTileKey,
         survey: &mut Survey,
+        network: &mut Network,
         mask_modern: bool,
         prior: Option<&timefly_core::settlement::survey::SurveyGround>,
     ) {
@@ -273,7 +276,7 @@ impl Road {
             basis.dir_to_local(dir).map(|(x, z)| DVec2::new(x, z))
         };
         if let Some(profile) = &self.freeway {
-            profile.project(source, key, survey, self, local);
+            profile.project(key, survey, network, self, local);
             return;
         }
         let rect = key.rect();
@@ -329,52 +332,7 @@ impl Road {
                         side,
                         source.grid.spec.snapshot.calendar_year(),
                     );
-                    if let Some((a, b)) = clip(a, b, lo, hi) {
-                        let centre = (a + b) * 0.5;
-                        let shore = &survey.shore;
-                        let near_shore = !shore.is_empty()
-                            && shore.near(
-                                centre.x,
-                                centre.y,
-                                a.distance(b) * 0.5 + self.width * 0.5 + 5.,
-                            );
-                        let spacing = if near_shore { 5. } else { 20. };
-                        let steps = (a.distance(b) / spacing).ceil().max(1.) as usize;
-                        for j in 0..steps {
-                            let u = a.lerp(b, j as f64 / steps as f64);
-                            let v = a.lerp(b, (j + 1) as f64 / steps as f64);
-                            let mid = (u + v) * 0.5;
-                            let depth = blended_surface_m(&source.grid, mid.x, mid.y)
-                                - blended_height_m(&source.grid, mid.x, mid.y);
-                            if depth > 1. && self.crossing == 0 && !shore.near(mid.x, mid.y, 0.) {
-                                continue;
-                            }
-                            let corners = [u + side, v + side, v - side, u - side].map(|p| {
-                                let h = drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
-                                let bank = near_shore
-                                    .then(|| shore.height_near(p.x, p.y, 5.))
-                                    .flatten();
-                                let height = match self.crossing {
-                                    1 => bridge_height(
-                                        h,
-                                        blended_surface_m(&source.grid, p.x, p.y),
-                                        bank,
-                                    ),
-                                    3 => h
-                                        .max(blended_surface_m(&source.grid, p.x, p.y))
-                                        .max(bank.unwrap_or(h)),
-                                    _ => h.max(bank.unwrap_or(h)),
-                                };
-                                Vec3::new(p.x as f32, height + 0.23, p.y as f32)
-                            });
-                            let cell = (mid / CHUNK_M).floor().as_ivec2();
-                            Arc::make_mut(&mut survey.chunks)
-                                .entry((cell.x, cell.y))
-                                .or_default()
-                                .roads
-                                .push(Strip { corners, colour });
-                        }
-                    }
+                    network.add(a, b, self, colour, lo, hi);
                 }
             }
             prev = next;
@@ -382,10 +340,25 @@ impl Road {
     }
 }
 
-// The mapped bank already stands above the water. Adding bridge clearance
-// again leaves a vertical step where the road and bridge share a vertex.
-fn bridge_height(ground: f32, surface: f32, bank: Option<f32>) -> f32 {
-    bank.map_or(ground.max(surface) + 1.5, |grade| ground.max(grade))
+// Do not hang a second low deck through a purpose-built bridge. Other roads
+// crossing its footprint still pass underneath it.
+fn landmark_span(source: &SettlementSource, mid: DVec2, axis: DVec2) -> bool {
+    source.works.landmarks().any(|p| {
+        p.contains(mid, 0.)
+            && p.axis.dot(axis).abs() > 0.8
+            && (p.stage.model.ends_with("_bridge")
+                || (p.stage.model == "world_site"
+                    && p.stage
+                        .params
+                        .get("site")
+                        .and_then(|id| id.as_str())
+                        .is_some_and(|id| {
+                            id.starts_with("crossing-")
+                                || id.ends_with("-bridge")
+                                || id == "rome-ponte-santangelo"
+                        }))
+                || matches!(p.stage.model.as_str(), "millau_viaduct" | "ponte_vecchio"))
+    })
 }
 
 #[cfg(test)]
@@ -393,13 +366,16 @@ mod tests {
     use super::*;
 
     #[test]
-    fn bridge_and_approach_meet_at_the_surveyed_bank_grade() {
-        let bank = super::super::industry::SHORE_HEIGHT_M;
-        for ground in [-5., 3.] {
-            assert_eq!(bridge_height(ground, 0., Some(bank)), ground.max(bank));
-        }
-        assert_eq!(bridge_height(-5., 0., None), 1.5);
-        assert_eq!(bridge_height(3., 3., None), 4.5);
+    fn custom_world_bridges_suppress_parallel_decks_only() {
+        let source =
+            crate::settlement::tiles::mapped_neighbour_tests::flat_source_at(51.909, 4.487, 0.);
+        let p = source
+            .works
+            .landmarks()
+            .find(|p| p.entry.id == "crossing-erasmus")
+            .unwrap();
+        assert!(landmark_span(&source, p.centre, p.axis));
+        assert!(!landmark_span(&source, p.centre, p.axis.perp()));
     }
 
     #[test]

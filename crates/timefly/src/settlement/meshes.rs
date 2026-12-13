@@ -37,6 +37,21 @@
 pub(super) mod balconies;
 mod brownstone;
 mod regional;
+
+/// Lower faces of the two sloping stones forming each arch, in mesh coordinates.
+pub(super) fn arch_soffits() -> impl Iterator<Item = [Vec3; 4]> {
+    [-0.29, 0., 0.29].into_iter().flat_map(|x| {
+        [(-0.083, 0.001, 0.51, 0.69), (-0.001, 0.083, 0.69, 0.51)].map(|(a, b, y, z)| {
+            [
+                Vec3::new(x + a, y, 0.135),
+                Vec3::new(x + b, z, 0.135),
+                Vec3::new(x + b, z, -0.135),
+                Vec3::new(x + a, y, -0.135),
+            ]
+        })
+    })
+}
+
 use bevy::asset::RenderAssetUsages;
 use bevy::math::{Vec2, Vec3};
 use bevy::mesh::{Indices, Mesh, PrimitiveTopology};
@@ -218,7 +233,7 @@ pub(super) fn round_house_height(layout_height: f32, uphill_m: f32) -> f32 {
 const YURT_EAVES: f32 = 0.55;
 /// A stilt house's floor and eaves (shares of its height), and its posts' side and inset
 /// (shares of the footprint's side): a floor a man's height up on four corner posts.
-const STILT_FLOOR: f32 = 0.3;
+pub(super) const STILT_FLOOR: f32 = 0.3;
 /// A stilt house is drawn this many times its layout's height, so that its floor stands a man's
 /// height up under a steep roof: at a village house's 2.5–4 m it read as a low slab on short
 /// posts (the Mac's Ban Chiang render, 2026-12-04).
@@ -239,8 +254,8 @@ pub fn has_courtyard(mesh: u16) -> bool {
     matches!(MESHES[usize::from(mesh)], "courtyard_house" | "flats")
 }
 const STILT_EAVES: f32 = 0.6;
-const STILT_POST: f32 = 0.08;
-const STILT_POST_INSET: f32 = ROOF_OVERHANG;
+pub(super) const STILT_POST: f32 = 0.08;
+pub(super) const STILT_POST_INSET: f32 = ROOF_OVERHANG;
 /// A stepped platform's tiers, and how far each steps in from the one below on every side
 /// (share of the footprint's side).
 pub const STEPS: usize = 4;

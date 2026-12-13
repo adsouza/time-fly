@@ -32,6 +32,7 @@ use super::industry::{PIER_SHORE, SHORE_HEIGHT_M};
 use super::meshes::SurveyWalls;
 use super::tiles::{SITE_REACH_M, SettlementSource, SettlementTileKey};
 use crate::geometry::Builder;
+use timefly_core::flight::obstacles::{Obstacle, SlabBottom};
 
 mod modern;
 
@@ -394,6 +395,7 @@ impl SurveyPacks<'_, '_> {
 
 #[derive(Clone, Default)]
 pub(super) struct Inputs {
+    roads: super::roads::Network,
     frames: Vec<(Layer, Arc<Frame>)>,
     // Project only after OHM, streets and existing skyline roofs are indexed.
     modern: Vec<Arc<Frame>>,
@@ -425,6 +427,14 @@ pub(super) struct Survey {
 }
 
 impl Survey {
+    pub(super) fn reserve_building(&mut self, face: [DVec2; 3], point: bool) {
+        Arc::make_mut(&mut self.ground).insert(face);
+        // Point proxies have no outline in blocks. Keep a pier clear on
+        // either side of a tile boundary, including the non-owning tile.
+        if point {
+            Arc::make_mut(&mut self.freeway_levels).insert_with(face, 0.);
+        }
+    }
     pub(super) fn paint_skyline_roof(
         &mut self,
         rect: &timefly_core::settlement::OrientedRect,
@@ -492,7 +502,7 @@ pub(super) struct Solid {
 
 impl Inputs {
     pub fn pending(&self) -> bool {
-        !self.frames.is_empty()
+        !self.frames.is_empty() || self.roads.pending()
     }
     /// Project at most one batch per placement step, also on the browser main thread.
     pub fn step(
@@ -503,6 +513,7 @@ impl Inputs {
         placed: &mut Vec<super::tiles::PlacedBuilding>,
     ) {
         let Some((layer, frame)) = self.frames.last() else {
+            self.roads.step(source, key, survey);
             return;
         };
         if matches!(layer, Layer::OsmBuildings | Layer::OsmRoads) && self.prior.is_none() {
@@ -518,6 +529,7 @@ impl Inputs {
                         source,
                         key,
                         survey,
+                        &mut self.roads,
                         *layer == Layer::HistoricalRoads && year >= 2026.,
                         self.prior.as_deref(),
                     );
@@ -746,7 +758,7 @@ impl Inputs {
                     continue;
                 }
                 for t in &triangles {
-                    Arc::make_mut(&mut survey.ground).insert(t.map(|i| flat[i]));
+                    survey.reserve_building(t.map(|i| flat[i]), point);
                 }
                 // A site can extend beyond its owner's tile. Every relevant job needs these
                 // real outlines; only their mesh is exclusive to the anchor's owning tile.
@@ -981,6 +993,7 @@ impl Solid {
         origin: DVec2,
         meshes: &mut HashMap<[u8; 3], Builder>,
         facades: &mut SurveyWalls,
+        obstacles: &mut Vec<Obstacle>,
     ) {
         let flat: Vec<_> = self
             .rings
@@ -990,6 +1003,40 @@ impl Solid {
             .collect();
         let centre = flat.iter().copied().sum::<Vec2>() / flat.len() as f32;
         let vec3 = |v: Vec2, h: f32| Vec3::new(v.x, self.ground_m + h, v.y);
+        let offset_m = Vec3::new(origin.x as f32, 0., origin.y as f32);
+        // Ruins and construction frames have no closed roof. Keep their
+        // interiors open, including the space between unfinished posts.
+        let member = |out: &mut Vec<Obstacle>, a: Vec3, b: Vec3, radius: f32| {
+            let d = b - a;
+            out.push(Obstacle::OrientedBox {
+                centre_m: ((a + b) * 0.5 + offset_m).as_dvec3(),
+                half_m: Vec3::new(
+                    (d.xz().length() * 0.5).max(radius),
+                    (d.y.abs() * 0.5).max(radius),
+                    radius,
+                ),
+                yaw: (-d.z).atan2(d.x),
+            });
+        };
+        // Slender diagonal mill and mine timbers must leave the surrounding air
+        // clear. Bound the overhang of each upright box along the shorter axis.
+        let mut timber = |mesh: &mut Builder, a: Vec3, b: Vec3, radius: f32| {
+            mesh.prism(a, b, radius);
+            let d = b - a;
+            let run = d.xz().length();
+            let steps = (d.y.abs().min(run) / (2. * radius)).ceil().clamp(1., 64.) as usize;
+            let pad = radius / d.length().max(0.001);
+            let extra = d.xz().normalize_or_zero() * (pad * d.y.abs());
+            let extra = Vec3::new(extra.x, pad * run * d.y.signum(), extra.y);
+            for i in 0..steps {
+                member(
+                    obstacles,
+                    a.lerp(b, i as f32 / steps as f32) - extra,
+                    a.lerp(b, (i + 1) as f32 / steps as f32) + extra,
+                    radius,
+                );
+            }
+        };
         if self.form == 16 {
             // A vertical timber wheel on the outer wall of a documented watermill.
             let wheel = meshes.entry([93, 71, 51]).or_default();
@@ -1001,8 +1048,8 @@ impl Solid {
                 hub + radius * Vec3::new(0., angle.cos(), angle.sin())
             };
             for i in 0..12 {
-                wheel.prism(hub, spoke(i), 0.10);
-                wheel.prism(spoke(i), spoke(i + 1), 0.22);
+                timber(wheel, hub, spoke(i), 0.10);
+                timber(wheel, spoke(i), spoke(i + 1), 0.22);
             }
         }
         if self.form == 9 {
@@ -1017,10 +1064,11 @@ impl Solid {
             for z in [-span * 0.5, span * 0.5] {
                 let crown = beam(0., z, self.top + span);
                 for x in [-span, span] {
-                    beams.prism(beam(x, z, self.top * 0.65), crown, 0.18);
+                    timber(beams, beam(x, z, self.top * 0.65), crown, 0.18);
                 }
             }
-            beams.prism(
+            timber(
+                beams,
                 beam(0., -span * 0.5, self.top + span),
                 beam(0., span * 0.5, self.top + span),
                 0.22,
@@ -1039,8 +1087,8 @@ impl Solid {
             for i in 0..4 {
                 let angle = 0.45 + i as f32 * std::f32::consts::FRAC_PI_2;
                 let axis = Vec3::new(angle.cos(), angle.sin(), 0.) * self.top * 0.57;
-                sails.prism(hub, hub + axis, 0.18);
-                sails.prism(hub + axis * 0.45, hub + axis, 0.46);
+                timber(sails, hub, hub + axis, 0.18);
+                timber(sails, hub + axis * 0.45, hub + axis, 0.46);
             }
         }
         let taper = if self.point && self.form == 3 {
@@ -1061,6 +1109,19 @@ impl Solid {
         let top = |p: Vec2| vec3(centre + (p - centre) * taper, eaves);
         let bottom = |p: Vec2| Vec3::new(p.x, self.foundation_m, p.y);
 
+        // The upward-facing walls of a tapered tower cover the footprint
+        // between its wide base and narrow roof. Extrude those faces too.
+        let fill = |out: &mut Vec<Obstacle>, face: [Vec3; 3]| {
+            let top = face.map(|v| v + offset_m);
+            if (top[1] - top[0]).cross(top[2] - top[0]).y > 1e-6
+                && self.foundation_m < self.ground_m + eaves
+            {
+                out.push(Obstacle::Slab {
+                    top,
+                    bottom: SlabBottom::Foundation(self.foundation_m),
+                });
+            }
+        };
         let mut offset = 0;
         for (r, ring) in self.rings.iter().enumerate() {
             let slice = &flat[offset..offset + ring.len()];
@@ -1074,6 +1135,10 @@ impl Solid {
                 let (mut a, mut b) = (slice[i], slice[(i + 1) % slice.len()]);
                 if positive != (r == 0) {
                     std::mem::swap(&mut a, &mut b);
+                }
+                if taper < 1. {
+                    fill(obstacles, [bottom(a), top(a), top(b)]);
+                    fill(obstacles, [bottom(a), top(b), bottom(b)]);
                 }
                 if let Some((seed, material)) = self.facade
                     && eaves - self.base >= 2.6
@@ -1090,6 +1155,8 @@ impl Solid {
                 if self.form == 2 {
                     // Open posts and beams distinguish a construction phase from a finished wall.
                     let beam = ((self.top - self.base) * 0.035).clamp(0.12, 0.45);
+                    member(obstacles, bottom(a), top(a), beam);
+                    member(obstacles, top(a), top(b), beam);
                     walls.prism(bottom(a), top(a), beam);
                     walls.prism(top(a), top(b), beam);
                     continue;
@@ -1099,6 +1166,19 @@ impl Solid {
                         let fraction = 0.45 + 0.55 * (p.x * 0.65 + p.y * 0.27).sin().abs();
                         vec3(p, self.base + (self.top - self.base) * fraction)
                     };
+                    let height = remnant(a).y - remnant(b).y;
+                    let steps = (height.abs() / 0.4).ceil().clamp(1., 32.) as usize;
+                    for j in 0..steps {
+                        let t = j as f32 / steps as f32;
+                        let end = (j + 1) as f32 / steps as f32;
+                        let h = remnant(a).y.lerp(remnant(b).y, (t + end) * 0.5);
+                        member(
+                            obstacles,
+                            bottom(a.lerp(b, t)),
+                            bottom(a.lerp(b, end)).with_y(h),
+                            0.1,
+                        );
+                    }
                     walls.add(
                         &[bottom(a), remnant(a), remnant(b), bottom(b)],
                         &[[0, 1, 2], [0, 2, 3], [0, 2, 1], [0, 3, 2]],
@@ -1116,6 +1196,12 @@ impl Solid {
             return;
         }
         let roof = meshes.entry(self.roof).or_default();
+        // Extrude exactly the triangulation used for drawing. Holes in the
+        // polygon remain courtyards, and gable end faces have no footprint.
+        let mut panel = |a: Vec3, b: Vec3, c: Vec3| {
+            roof.add(&[a, b, c], &[[0, 1, 2]]);
+            fill(obstacles, [a, b, c]);
+        };
         if pitched {
             // Ridge endpoints sit above the midpoints of the two short edges. A hipped
             // roof sets them back; a pyramid brings both to the centre.
@@ -1149,7 +1235,7 @@ impl Solid {
                 } else if normal.y < 0. {
                     std::mem::swap(&mut b, &mut c);
                 }
-                roof.add(&[a, b, c], &[[0, 1, 2]]);
+                panel(a, b, c);
             }
         } else {
             let points: Vec<_> = flat.iter().map(|&v| top(v)).collect();
@@ -1158,7 +1244,7 @@ impl Solid {
                 if (b - a).cross(c - a).y < 0. {
                     std::mem::swap(&mut b, &mut c);
                 }
-                roof.add(&[a, b, c], &[[0, 1, 2]]);
+                panel(a, b, c);
             }
         }
     }
@@ -1234,8 +1320,9 @@ pub(super) fn draw(
         for road in &solids.roads {
             road.draw(origin, &mut colours);
         }
+        let mut obstacles = Vec::new();
         for span in &solids.freeways {
-            span.draw(origin, &mut colours);
+            span.draw(origin, &mut colours, &mut obstacles);
         }
         let mut shore = Builder::default();
         for face in &solids.surfaces {
@@ -1243,7 +1330,7 @@ pub(super) fn draw(
         }
         let mut facades = SurveyWalls::default();
         for solid in &solids.buildings {
-            solid.draw(origin, &mut colours, &mut facades)
+            solid.draw(origin, &mut colours, &mut facades, &mut obstacles)
         }
         let offset = origin - tile_origin;
         let chunk = commands
@@ -1258,6 +1345,11 @@ pub(super) fn draw(
                 ChildOf(id.0),
             ))
             .id();
+        if !obstacles.is_empty() {
+            commands
+                .entity(chunk)
+                .insert(crate::plants::obstacles::SurveyObstacles::new(obstacles));
+        }
         if !shore.is_empty()
             && let Some(scene) = terrain.as_deref()
         {
@@ -1299,6 +1391,118 @@ pub(super) fn draw(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn tapered_walls_and_exposed_timbers_follow_their_mesh() {
+        let mut solid = Solid::pier(
+            vec![vec![
+                DVec2::new(-5., -5.),
+                DVec2::new(5., -5.),
+                DVec2::new(5., 5.),
+                DVec2::new(-5., 5.),
+            ]],
+            vec![[0, 1, 2], [0, 2, 3]],
+            false,
+            10.,
+            0.,
+        );
+        solid.top = 10.;
+        solid.foundation_m = 0.;
+        solid.point = true;
+        let mut hit = |form, at: Vec3| {
+            solid.form = form;
+            let mut out = vec![];
+            solid.draw(
+                DVec2::ZERO,
+                &mut HashMap::new(),
+                &mut SurveyWalls::default(),
+                &mut out,
+            );
+            out.iter().any(|o| o.holds(at.as_dvec3(), 0.1))
+        };
+        for x in [-2.9, 2.9] {
+            assert!(hit(3, Vec3::new(x, 5., 0.)));
+            assert!(!hit(3, Vec3::new(x, 8., 0.)));
+        }
+        assert!(hit(9, Vec3::new(0., 14., 0.)));
+        assert!(hit(16, Vec3::new(5.5, 7., 0.)));
+        assert!(hit(11, Vec3::new(4.5, 10.38, 5.4)));
+        assert!(!hit(11, Vec3::new(4.5, 8., 5.4)));
+    }
+
+    #[test]
+    fn surveyed_roofs_follow_the_pitch_and_leave_the_raised_floor_open() {
+        let origin = DVec2::new(400., -800.);
+        let corners =
+            [(0., 0.), (12., 0.), (12., 6.), (0., 6.)].map(|(x, z)| origin + DVec2::new(x, z));
+        let mut solid = Solid::pier(
+            vec![corners.to_vec()],
+            vec![[0, 1, 2], [0, 2, 3]],
+            false,
+            10.,
+            0.,
+        );
+        solid.foundation_m = 4.;
+        solid.base = 4.;
+        solid.top = 12.;
+        solid.roof_shape = 2;
+        solid.roof_rise = 3.;
+        let boxes = |s: &Solid| {
+            let mut out = Vec::new();
+            s.draw(
+                origin,
+                &mut HashMap::new(),
+                &mut SurveyWalls::default(),
+                &mut out,
+            );
+            out
+        };
+        let hit = |obs: &[Obstacle], x, y, z| {
+            obs.iter()
+                .any(|o| o.holds(bevy::math::DVec3::new(origin.x + x, y, origin.y + z), 0.1))
+        };
+        let roof = boxes(&solid);
+        assert!(!hit(&roof, 5., 3., 3.));
+        assert!(hit(&roof, 5., 4.1, 3.) && hit(&roof, 5., 11., 3.));
+        assert!(!hit(&roof, 5., 11., 0.25));
+        for form in [1, 2] {
+            solid.form = form;
+            let open = boxes(&solid);
+            assert!(hit(&open, 0., 5., 0.));
+            assert!(!hit(&open, 5., 5., 3.));
+            assert_eq!(hit(&open, 5., 5., 0.), form == 1);
+        }
+    }
+
+    #[test]
+    fn survey_collision_keeps_holes_in_the_roof_triangulation() {
+        let rings = [5., 2.].map(|r| {
+            vec![
+                DVec2::new(-r, -r),
+                DVec2::new(r, -r),
+                DVec2::new(r, r),
+                DVec2::new(-r, r),
+            ]
+        });
+        let triangles = (0..4)
+            .flat_map(|a| {
+                let b = (a + 1) % 4;
+                [[a, b, b + 4], [a, b + 4, a + 4]]
+            })
+            .collect();
+        let solid = Solid::pier(rings.to_vec(), triangles, false, 10., 0.);
+        let mut out = Vec::new();
+        solid.draw(
+            DVec2::ZERO,
+            &mut HashMap::new(),
+            &mut SurveyWalls::default(),
+            &mut out,
+        );
+        for x in [0., 3., -4., 6.] {
+            let p = bevy::math::DVec3::new(x, 5., 0.);
+            assert_eq!(out.iter().any(|o| o.holds(p, 0.1)), x == 3. || x == -4.);
+        }
+    }
+
     #[test]
     fn metro_windows_are_only_for_completed_building_polygons() {
         use crate::settlement::textures::Surface;
@@ -1599,6 +1803,81 @@ mod tests {
         }
         assert!(nearby_industry_frames(0., -145., 0.05, 1500.).is_empty());
         assert!(nearby_industry_frames(-17.817, 177.449, 0.05, 1750.).is_empty());
+    }
+
+    #[test]
+    fn los_angeles_survey_keeps_ordinary_and_second_level_bridges_flyable() {
+        use super::super::tiles::mapped_neighbour_tests::flat_source_at;
+        use crate::fly_camera::{FlyState, Obstacle, sweep_fly};
+        use timefly_core::settlement::survey::nearby_modern_road_frames;
+
+        // Use the shipped centre lines and MR2 levels. A flat test field
+        // isolates deck height from changes in the terrain generation.
+        let (lat, lon) = (34.044, -118.28);
+        let source = flat_source_at(lat, lon, 30.);
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/modern-roads");
+        let mut found = [false; 2];
+        for id in nearby_modern_road_frames(lat, lon, 0.015, 2026.) {
+            let pack =
+                Pack::parse(&std::fs::read(assets.join(format!("{id}.rds"))).unwrap()).unwrap();
+            for frame in &pack.0 {
+                for road in frame.road_rows() {
+                    let (i, lift) = match road.id {
+                        1_483_566_852 => (0, 12.8),
+                        1_759_630_532 => (1, 6.4),
+                        _ => continue,
+                    };
+                    let mut survey = Survey::default();
+                    let mut network = super::super::roads::Network::default();
+                    road.project(&source, key, &mut survey, &mut network, false, None);
+                    while network.pending() {
+                        network.step(&source, key, &mut survey);
+                    }
+                    survey.finish_roof_paint();
+                    let mut obstacles = Vec::new();
+                    let mut meshes = HashMap::new();
+                    for chunk in survey.chunks.values() {
+                        for span in &chunk.freeways {
+                            span.draw(DVec2::ZERO, &mut meshes, &mut obstacles);
+                        }
+                    }
+                    // Pick a full-height panel between columns and fly across
+                    // the whole width perpendicular to the centre line.
+                    for o in &obstacles {
+                        let Obstacle::Slab { top: [a, b, c], .. } = *o else {
+                            continue;
+                        };
+                        if (a.y - 30.23 - lift).abs() > 0.02 || a.distance(b) < 5. {
+                            continue;
+                        }
+                        let axis = (b - a).normalize();
+                        let across = axis.cross(Vec3::Y).as_dvec3();
+                        let centre = (a + c).as_dvec3() * 0.5;
+                        let start = bevy::math::DVec3::new(centre.x, 32., centre.z) - across * 13.;
+                        let (fly, hit) = sweep_fly(
+                            FlyState {
+                                pos_m: start,
+                                ..default()
+                            },
+                            across * 26.,
+                            1.,
+                            false,
+                            |_, _| 30.,
+                            &obstacles,
+                        );
+                        if hit.is_none()
+                            && fly.pos_m.distance(start + across * 26.) < 0.001
+                            && o.holds(centre, 0.1)
+                        {
+                            found[i] = true;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        assert_eq!(found, [true, true]);
     }
 
     #[test]

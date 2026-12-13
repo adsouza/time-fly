@@ -234,6 +234,8 @@ fn setup(
                      part,
                      slots: std::ops::Range<usize>,
                      fade: std::ops::Range<f32>| {
+        let body = (!matches!(part, Part::Branch | Part::Nest | Part::Fork))
+            .then(|| super::animal_body(&mesh));
         let mesh = meshes.add(mesh);
         let paint = materials.add(StandardMaterial {
             base_color: colour,
@@ -242,7 +244,7 @@ fn setup(
             ..default()
         });
         for i in slots {
-            commands.spawn((
+            let mut entity = commands.spawn((
                 Slot(i, part),
                 Mesh3d(mesh.clone()),
                 MeshMaterial3d(paint.clone()),
@@ -255,6 +257,9 @@ fn setup(
                     use_aabb: false,
                 },
             ));
+            if let Some(body) = &body {
+                entity.insert(body.clone());
+            }
         }
     };
     let mut add_crown = |mesh, part, slots| {
@@ -382,7 +387,12 @@ fn draw(
     time: Res<Time>,
     cached: Query<&Perches>,
     mut watching: Local<std::collections::HashMap<u32, Response>>,
-    mut slots: Query<(&Slot, &mut Transform, &mut Visibility)>,
+    mut slots: Query<(
+        &Slot,
+        &mut Transform,
+        &mut Visibility,
+        Option<&mut super::Body>,
+    )>,
 ) {
     let camera = view
         .as_ref()
@@ -437,7 +447,7 @@ fn draw(
             poses[start + i] = Some(p.pose(&origin, camera, clock, time.delta_secs(), response));
         }
     }
-    for (Slot(i, part), mut transform, mut visibility) in &mut slots {
+    for (Slot(i, part), mut transform, mut visibility, collider) in &mut slots {
         let Some(pose) = poses[*i].filter(|p| match *part {
             Part::Nest => p.nest,
             Part::HeadFor(bird) | Part::BodyFor(bird) => bird == p.species,
@@ -446,6 +456,9 @@ fn draw(
             visibility.set_if_neq(Visibility::Hidden);
             continue;
         };
+        if let Some(mut collider) = collider {
+            collider.assign(pose.root);
+        }
         let t = match part {
             Part::Head | Part::HeadFor(_) => pose.head,
             Part::Body | Part::BodyFor(_) | Part::Fork => pose.body,
@@ -459,6 +472,7 @@ fn draw(
 
 #[derive(Clone, Copy)]
 struct Pose {
+    root: DVec3,
     branch: Transform,
     body: Transform,
     head: Transform,
@@ -515,12 +529,39 @@ impl Perch {
         head.translation += body.rotation * (pivot - turn * pivot);
         head.rotation *= turn;
         Pose {
+            root: self.root,
             branch,
             body,
             head,
             spread: response.wing_spread(),
             species: self.species(),
             nest: self.has_nest(),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn perched_birds_include_animated_wings_but_skip_branches_and_nests() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Mesh>>()
+            .init_resource::<Assets<StandardMaterial>>()
+            .add_systems(Startup, setup);
+        app.update();
+        let w = app.world_mut();
+        let mut slots = w.query::<(&Slot, Option<&super::super::Body>)>();
+        assert!(slots.iter(w).count() >= SLOTS);
+        for (slot, collider) in slots.iter(w) {
+            assert_eq!(
+                collider.is_some(),
+                matches!(
+                    slot.1,
+                    Part::Body | Part::Head | Part::BodyFor(_) | Part::HeadFor(_) | Part::Wing(_)
+                )
+            );
         }
     }
 }

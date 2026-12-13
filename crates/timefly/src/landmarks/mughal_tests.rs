@@ -20,9 +20,11 @@ fn top(m: &Model) -> f32 {
 }
 
 fn hits(m: &Model, p: Vec3) -> bool {
-    m.colliders
-        .iter()
-        .any(|c| ((p - c.centre).abs() - c.half).max_element() <= 0.0)
+    m.colliders.iter().any(|c| {
+        ((bevy::prelude::Quat::from_rotation_y(-c.yaw) * (p - c.centre)).abs() - c.half)
+            .max_element()
+            <= 0.0
+    })
 }
 
 #[test]

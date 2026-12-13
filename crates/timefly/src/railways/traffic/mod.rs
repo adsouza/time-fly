@@ -4,6 +4,7 @@ mod models;
 mod route;
 
 use super::{FlyState, HEADER, RegionGrid, ScatterAnchor, TERRAIN_LAYER, TerrainScene};
+use crate::plants::obstacles::mobile::TrackOrigin;
 use bevy::{camera::visibility::RenderLayers, math::DVec3, prelude::*};
 use models::Car::{self, *};
 #[cfg(test)]
@@ -351,7 +352,7 @@ impl Dispatcher {
                 rods: None,
                 smoke: vec![],
             };
-            run.spawn(commands, meshes, materials);
+            run.spawn(commands, meshes, materials, view.origin);
             run.place(commands, view.time.elapsed_secs());
             state.run = Some(run);
         }
@@ -364,6 +365,7 @@ impl Run {
         commands: &mut Commands,
         meshes: &mut Assets<Mesh>,
         materials: &mut Assets<StandardMaterial>,
+        origin: DVec3,
     ) {
         let root = self.root;
         let stock = self.stock;
@@ -375,14 +377,18 @@ impl Run {
         let engine = stock[0];
         let mut built = HashMap::new();
         for &car in stock {
-            let mesh = built
-                .entry(car)
-                .or_insert_with(|| meshes.add(car.mesh(engine)));
+            let (mesh, body) = built.entry(car).or_insert_with(|| {
+                let mesh = car.mesh(engine);
+                let body = car.body(&mesh);
+                (meshes.add(mesh), body)
+            });
             self.cars.push(
                 commands
                     .spawn((
                         ChildOf(root),
                         Mesh3d(mesh.clone()),
+                        body.clone(),
+                        TrackOrigin(origin.xz()),
                         MeshMaterial3d(material.clone()),
                         layer.clone(),
                     ))
@@ -525,6 +531,14 @@ mod tests {
                 .iter()
                 .filter_map(|(&key, state)| {
                     let run = state.run.as_ref()?;
+                    for &car in &run.cars {
+                        assert!(
+                            world
+                                .get::<crate::plants::obstacles::mobile::Body>(car)
+                                .is_some()
+                        );
+                        assert_eq!(world.get::<TrackOrigin>(car).unwrap().0, view.origin.xz());
+                    }
                     let lead = world.get::<Transform>(run.cars[0]).unwrap();
                     Some((
                         key,

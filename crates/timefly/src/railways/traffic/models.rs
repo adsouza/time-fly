@@ -50,6 +50,34 @@ pub(super) enum Car {
 use Car::*;
 
 impl Car {
+    /// Keep running gear and narrow roof equipment separate from the cabin.
+    /// Each articulated section has its own mesh and follows its own pose.
+    pub(super) fn body(self, mesh: &Mesh) -> crate::plants::obstacles::mobile::Body {
+        let tram = matches!(
+            self,
+            Lisbon | StCharles | Canal | Trolley | Pcc | Toronto | Tram | Joint | Centre
+        );
+        let roof = if tram { 3.35 } else { 4.2 };
+        crate::plants::obstacles::mobile::Body::grouped::<9>(mesh, |p| {
+            let level = if p.y < 0.7 {
+                0
+            } else if p.y < roof {
+                1
+            } else {
+                2
+            };
+            let end = self.length() * 0.24;
+            3 * level
+                + if p.x < -end {
+                    0
+                } else if p.x > end {
+                    2
+                } else {
+                    1
+                }
+        })
+    }
+
     pub fn length(self) -> f32 {
         match self {
             Lisbon | Trolley => 8.4,
@@ -452,6 +480,38 @@ impl Paint {
                 Vec3::new(x - 1., 1.66, s * 0.65),
                 Vec3::new(0.42, 0.14, 0.24),
             );
+        }
+    }
+}
+
+#[cfg(test)]
+mod collision_tests {
+    use super::*;
+    use bevy::math::DVec3;
+
+    #[test]
+    fn individual_cars_cover_the_cabin_but_leave_the_track_ahead_open() {
+        for (car, engine) in [
+            (Coach, Diesel),
+            (Lisbon, Lisbon),
+            (Joint, Toronto),
+            (Centre, Tram),
+            (Pacific, Pacific),
+            (Chicago, ChicagoCab),
+            (NewYork, NewYorkCab),
+            (SkyTrain, SkyTrainCab),
+            (Metro, MetroCab),
+            (LightCab, LightCab),
+            (Mono, MonoCab),
+            (Hanging, HangingCab),
+        ] {
+            let mut body = car.body(&car.mesh(engine));
+            let mut boxes = vec![];
+            body.publish(default(), GlobalTransform::IDENTITY, 0., &mut boxes);
+            let hit = |x, y| boxes.iter().any(|o| o.holds(DVec3::new(x, y, 0.), 0.1));
+            assert!(hit(0., if car == Hanging { -2. } else { 1.8 }), "{car:?}");
+            assert!(!hit(f64::from(car.length()) / 2. + 1., 1.8), "{car:?}");
+            assert!(!hit(0., 8.), "{car:?}");
         }
     }
 }

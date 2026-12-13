@@ -18,6 +18,12 @@ uv run packaging/bake_metro_roads.py /tmp/timefly-metro-road-tiles
 
 The 2,038 TRD1 packs contain 65,198 independently compressed frames. The 7,549,157 clipped lines split into 8,218,122 short records for streaming. A frame without freeway profiles has a Zstandard payload beginning with `MR1`, a one-byte record count (1–128), then two tables in little-endian byte planes. The first table holds each road's u64 source ID, f64 width in metres and five bytes for surface, crossing, conjectural status, path flag and vertex count (2–32). The second holds pairs of i32 longitude and latitude deltas in ten-millionths of a degree. The first point in a frame is absolute. Deltas continue across records and reset at frame boundaries. All records cover 2026 up to the start of 2027. Dated historical packs retain their JSON payloads.
 
+### Ordinary bridges
+
+The renderer estimates a 6.4 m lift for mapped road bridges without a freeway profile and 4.2 m for paths. These are heights above the local ground or water surface, before the road surface offset and deck thickness. The same estimates apply to dated roads. Approaches lose 8 cm of lift per metre along connected roads. A tile includes nearby vertices outside its boundary so an approach can continue across tiles and survey records. Fords stay at surface level and tunnels stay hidden.
+
+Both bridge types use the drawn road triangles for flight and chase camera collisions. The deck, edge barriers, pillar caps and shafts are solid. The space between pillars stays open. Pillar locations are estimates that avoid mapped lower roads and building footprints. Actual clearances depend on terrain and the available map data.
+
 ### Freeway profiles
 
 The same pinned transportation layer supplies motorway, trunk, expressway, ramp, one-way and relative layer tags. The bake joins adjacent rows by coincident vertices across the entire survey before calculating approach grades. A crossing between two segments does not by itself connect them. Tunnels stay hidden. Bridges without a positive layer use level one. Each layer represents an estimated 6.4 m of clearance above the local surface. The bake propagates the highest connected deck down each approach at 8% per metre of horizontal travel until it reaches grade or another approach. Actual slopes also follow the underlying terrain.

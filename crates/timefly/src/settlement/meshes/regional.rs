@@ -423,18 +423,9 @@ pub(super) fn mesh(design: Design) -> Mesh {
                 b.block([x, 0., 0.], [0.13, 0.78, 0.29], Wall);
             }
             // Two voussoirs per span approximate the curved soffit.
-            for x in [-0.29, 0., 0.29] {
-                for (a, c, h0, h1) in [(-0.083, 0.001, 0.51, 0.69), (-0.001, 0.083, 0.69, 0.51)] {
-                    let end = |z| {
-                        [
-                            Vec3::new(x + a, h0, z),
-                            Vec3::new(x + c, h1, z),
-                            Vec3::new(x + c, 0.81, z),
-                            Vec3::new(x + a, 0.81, z),
-                        ]
-                    };
-                    b.skin(end(-0.135), end(0.135), Wall);
-                }
+            for [a, right, c, d] in super::arch_soffits() {
+                let end = |u: Vec3, v: Vec3| [u, v, v.with_y(0.81), u.with_y(0.81)];
+                b.skin(end(d, c), end(a, right), Wall);
             }
             b.block([0., 0.77, 0.], [1., 0.23, 0.36], Wall);
         }
