@@ -521,6 +521,12 @@ pub struct RestorePose {
 
 impl From<ShotPose> for RestorePose {
     fn from(saved: ShotPose) -> Self {
+        let dir = DVec3::from_array(saved.globe.dir);
+        let mut heading = DVec3::from_array(saved.globe.heading);
+        // Preserve bit-exact shots, correcting only meaningful serialization drift.
+        if dir.dot(heading).abs() > 1e-12 || (heading.length_squared() - 1.).abs() > 1e-12 {
+            heading = heading.reject_from(dir).normalize();
+        }
         let region = saved
             .region
             .filter(|_| saved.world == ShotWorld::Region)
@@ -530,8 +536,8 @@ impl From<ShotPose> for RestorePose {
             file: saved.file,
             era: YearsBp(saved.era_years),
             globe: GlobeFlight {
-                dir: DVec3::from_array(saved.globe.dir),
-                heading: DVec3::from_array(saved.globe.heading),
+                dir,
+                heading,
                 altitude_km: saved.globe.altitude_km,
             },
             look_offset_deg: saved.globe.look_offset_deg,

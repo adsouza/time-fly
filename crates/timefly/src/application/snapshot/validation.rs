@@ -93,6 +93,11 @@ pub fn plausible(pose: &ShotPose) -> Result<(), PoseError> {
     let g = &pose.globe;
     unit("the globe direction", g.dir)?;
     unit("the globe heading", g.heading)?;
+    let up = bevy::math::DVec3::from_array(g.dir);
+    let heading = bevy::math::DVec3::from_array(g.heading);
+    if up.dot(heading).abs() > 1e-3 {
+        return Err(PoseError::Direction("the tangent globe heading"));
+    }
     finite("the globe view", &[g.altitude_km, g.look_offset_deg])?;
     SavedAltitudeKm::checked(g.altitude_km)?;
     let c = &pose.camera;

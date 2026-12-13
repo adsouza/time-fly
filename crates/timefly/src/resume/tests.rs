@@ -570,3 +570,16 @@ fn high_flight_round_trips_as_a_resume_and_a_shot() {
     pose.region.as_mut().unwrap().fly_pos_m[1] += 1.;
     assert!(plausible(&pose).is_err());
 }
+
+#[test]
+fn globe_heading_must_be_tangent_even_near_the_pole() {
+    let mut pose = globe_pose();
+    pose.globe.dir = DVec3::Y.to_array();
+    for heading in [DVec3::Y, -DVec3::Y] {
+        pose.globe.heading = heading.to_array();
+        assert!(parse_shot(&serde_json::to_string(&pose).unwrap()).is_err());
+    }
+    pose.globe.heading = [1., 0.00001, 0.];
+    let restored = ShotRestore::new(parse_shot(&serde_json::to_string(&pose).unwrap()).unwrap());
+    assert_eq!(restored.pose.globe.heading, DVec3::X);
+}
