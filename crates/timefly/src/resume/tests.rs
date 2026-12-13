@@ -547,3 +547,25 @@ mod regions {
         );
     }
 }
+
+#[test]
+fn high_flight_round_trips_as_a_resume_and_a_shot() {
+    use timefly_core::flight::altitudes::{REGION_CLOUD_BASE_M, REGION_EMERGE_TO_M};
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join(RESUME_FILE);
+    let store = ResumeStore::File(path.clone());
+    let mut pose = region_pose();
+    for y in [100_001., REGION_EMERGE_TO_M, REGION_CLOUD_BASE_M] {
+        pose.altitude_m = y;
+        pose.fly_position[1] = y;
+        pose.region.as_mut().unwrap().fly_pos_m[1] = y;
+        store.write(&serde_json::to_string(&pose).unwrap()).unwrap();
+        assert_eq!(load(&store).unwrap().as_ref(), Some(&pose));
+        assert_eq!(
+            crate::application::snapshot::load_shot(&path).unwrap(),
+            pose
+        );
+    }
+    pose.region.as_mut().unwrap().fly_pos_m[1] += 1.;
+    assert!(plausible(&pose).is_err());
+}
