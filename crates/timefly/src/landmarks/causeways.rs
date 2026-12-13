@@ -82,24 +82,19 @@ impl Causeway {
             },
         };
         let width = num(params, "width_m")?;
-        // Ramp the mainland end up to the drawn ground.
+        // Both roads finish with a long straight embankment. Split it at
+        // the foot of the ramp so raising the mainland end leaves the ford,
+        // jetty and the far end of the 1879 road at their surveyed heights.
         if let Some([_, end]) = pair(params, "approach_end_m")
-            && let Some(last) = course.last().copied()
-            && end > last.y
+            && let &[.., a, b] = course.as_slice()
+            && end > b.y
         {
-            let total = course
-                .windows(2)
-                .map(|w| (w[1] - w[0]).xz().length())
-                .sum::<f32>();
-            let mut along = 0.0;
-            let n = course.len();
-            for i in 0..n {
-                if i > 0 {
-                    along += (course[i] - course[i - 1]).xz().length();
-                }
-                let t = ((along - (total - RAMP_M)) / RAMP_M).clamp(0.0, 1.0);
-                course[i].y = course[i].y.max(last.y + (end - last.y) * t);
+            let last = course.len() - 1;
+            let length = (b - a).xz().length();
+            if length > RAMP_M + 0.1 && jetty.is_none_or(|(_, j)| j < last) {
+                course.insert(last, b.lerp(a, RAMP_M / length));
             }
+            *course.last_mut()? = b.with_y(end);
         }
         let c = Causeway {
             jetty,

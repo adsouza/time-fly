@@ -2,7 +2,7 @@
 //! the valley and displaced shore at region resolution. Inside a cell, analytic
 //! records carry the bed, water and landings through to both terrain consumers.
 use super::*;
-use crate::landmarks::Placed;
+use crate::landmarks::{self, Placed};
 use crate::region::grid::Field;
 use crate::region::ground_feature::GroundShape;
 
@@ -29,7 +29,17 @@ pub(super) fn grade(grid: &mut RegionGrid) {
     if grid.inner.spacing_m() > crate::works::MAX_GRADED_STEP_M {
         return;
     }
-    for p in crate::landmarks::for_region_in(crate::landmarks::table::shipped(), &grid.spec) {
+    for p in landmarks::sites_in(landmarks::table::shipped(), &grid.spec, landmarks::stage_at) {
+        // A lost span leaves the river in place between reconstructions.
+        // Never restore a model, street, or reservation for a missing bridge.
+        if !p.stage.state.has_footprint()
+            && !matches!(
+                p.entry.id.as_str(),
+                "crossing-avignon" | "crossing-kintai" | "crossing-old-london"
+            )
+        {
+            continue;
+        }
         let Some(base) = p.entry.ground.height_m else {
             continue;
         };
@@ -240,7 +250,9 @@ impl Site<'_> {
                     ],
                     78.,
                 );
-                self.channel([-99., 99.], [158., 15.], 195., 4.9);
+                if self.p.stage.state.has_footprint() {
+                    self.channel([-99., 99.], [158., 15.], 195., 4.9);
+                }
             }
             "landwasser" => {
                 self.bed(
@@ -497,6 +509,11 @@ impl Site<'_> {
                 self.bank([954., 1387.], [-520., 32.], 22., 145.);
                 self.bank([1188., 1301.], [-504., -451.], 38., 170.);
             }
+            "old-london" if !self.p.stage.state.has_footprint() => {
+                // The dated city already supplies the tidal Thames after
+                // removal. Mark its channel without moving either bank.
+                self.water([0., -218.], [0., 222.], 95.);
+            }
             "old-london" => {
                 self.course(&[[0., -218.], [0., 222.]], 95.);
                 self.channel([-145., 145.], [213., 32.], 250., 8.9);
@@ -504,12 +521,38 @@ impl Site<'_> {
             "avignon" => {
                 // Both channels of the Rhône and the intervening island. The
                 // broken tip at x=287 belongs in the eastern channel.
-                for x in [-264., 270.] {
-                    self.course(
-                        &[[x - 80., -620.], [x, -137.], [x, 159.], [x + 60., 610.]],
-                        112.,
-                    );
-                    self.channel([x - 181., x + 181.], [251., 53.], 194., 13.9);
+                // Follow the two distinct bends in the site's water mask
+                // past the local banks, where the coarse field loses them.
+                self.course(
+                    &[
+                        [-530., -1520.],
+                        [-160., -1040.],
+                        [-130., -600.],
+                        [-264., -137.],
+                        [-264., 159.],
+                        [-320., 480.],
+                        [-200., 920.],
+                        [180., 1590.],
+                    ],
+                    112.,
+                );
+                self.course(
+                    &[
+                        [850., -1570.],
+                        [920., -960.],
+                        [780., -720.],
+                        [270., -137.],
+                        [270., 159.],
+                        [330., 600.],
+                        [660., 1200.],
+                        [660., 1600.],
+                    ],
+                    112.,
+                );
+                if self.p.stage.state.has_footprint() {
+                    for x in [-264., 270.] {
+                        self.channel([x - 181., x + 181.], [251., 53.], 194., 13.9);
+                    }
                 }
                 self.bank([-92., 93.], [-128., 128.], 5., 48.);
             }
@@ -697,6 +740,103 @@ mod tests {
         grade(&mut grid);
         assert!(grid.ground_features().is_empty());
         assert!(grid.inner.elevation_m().iter().all(|h| *h == 89.));
+    }
+
+    fn graded_site(id: &str, year: i32) -> (RegionGrid, Placed) {
+        let table = landmarks::table::shipped();
+        let e = table.entries.iter().find(|e| e.id == id).unwrap();
+        let mut grid = region(e.anchor, year);
+        let datum = e.ground.height_m.unwrap() as f32;
+        grid.inner.water_level_m_mut().fill(datum);
+        grid.apron.water_level_m_mut().fill(datum);
+        let site = landmarks::sites_in(table, &grid.spec, landmarks::stage_at)
+            .into_iter()
+            .find(|p| p.entry.id == id)
+            .unwrap();
+        grade(&mut grid);
+        (grid, site)
+    }
+
+    #[test]
+    fn losing_a_span_leaves_the_river_but_no_bridge() {
+        for (id, year, x) in [
+            ("crossing-avignon", 1226, -264.),
+            ("crossing-kintai", 1950, 0.),
+            ("crossing-old-london", 1832, 7.),
+        ] {
+            let (grid, site) = graded_site(id, year);
+            assert!(
+                !landmarks::for_region(&grid.spec)
+                    .iter()
+                    .any(|p| p.entry.id == id)
+            );
+            let q = site.point(x, 0.);
+            if id == "crossing-old-london" {
+                assert!(
+                    GroundFeature::gorge_water_at(grid.ground_features(), q.x as f32, q.y as f32)
+                        .is_some()
+                );
+                assert_eq!(blended_height_m(&grid, q.x, q.y), 89.);
+            } else {
+                assert!(drawn_wet(&grid, q.x, q.y), "{id} in {year}");
+            }
+            if id == "crossing-avignon" {
+                for (x, z, wet) in [
+                    (270., 0., true),
+                    (0., 0., false),
+                    (-200., 920., true),
+                    (780., -720., true),
+                ] {
+                    let v = site.point(x, z);
+                    assert_eq!(drawn_wet(&grid, v.x, v.y), wet, "Rhône at {x}, {z}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn gardon_terraces_support_the_outer_aqueduct_piers() {
+        for year in [50, 1500, 1747] {
+            let (grid, p) = graded_site("pont-du-gard", year);
+            let height = |x, z| {
+                let q = p.point(x, z);
+                f64::from(blended_height_m(&grid, q.x, q.y)) - p.entry.ground.height_m.unwrap()
+            };
+            for x in [-138., -122.32, 128.56, 136.4] {
+                let y = height(x, 0.);
+                assert!((41.37..42.).contains(&y), "{year} at {x} got {y}");
+            }
+            assert!(height(-97., 0.) >= 21.87);
+            assert!((height(-101., -5.9) - 21.85).abs() < 0.3);
+        }
+    }
+
+    #[test]
+    fn causeway_landings_follow_the_road_of_the_period() {
+        for (year, ends) in [
+            (1879, [[-946., -5., 3.], [959., 0., 3.5]]),
+            (2014, [[-959., -11., 2.5], [959., 0., 4.]]),
+        ] {
+            let (grid, p) = graded_site("mont-saint-michel-causeway", year);
+            for [x, z, h] in ends {
+                let q = p.point(x, z);
+                let y = blended_height_m(&grid, q.x, q.y);
+                assert!(!drawn_wet(&grid, q.x, q.y));
+                assert!((y - h).abs() < 0.2, "{year} at {x} expected {h}, got {y}");
+            }
+        }
+    }
+
+    #[test]
+    fn timber_and_stone_decks_meet_their_own_quays() {
+        for (year, deck) in [(996, 7.8), (1345, 8.2), (1565, 8.2)] {
+            let (grid, p) = graded_site("ponte-vecchio", year);
+            for x in [-50.5, 50.5] {
+                let q = p.point(x, 0.);
+                let h = blended_height_m(&grid, q.x, q.y) - p.entry.ground.height_m.unwrap() as f32;
+                assert!((h - deck).abs() < 0.2, "{year} at {x} got {h}");
+            }
+        }
     }
 
     #[test]

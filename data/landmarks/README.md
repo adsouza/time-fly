@@ -248,6 +248,10 @@ not the age of the current ropes. Moving bridges are shown at rest.
 Dimensions, bank profiles and water levels are approximate. While a bridge
 stands, its fixed datum also anchors the local banks, channel and approaches.
 These features resolve sub-grid detail for the renderer and flight collision.
+At Avignon and Kintai the channels persist between the loss of one bridge
+and the construction of its successor. After Old London Bridge disappears,
+the tidal channel stays marked for rock placement without grading the banks.
+These sites have no landmark mesh, collision or reservation while absent.
 The model and the landing profiles in
 `timefly_core/src/worldgen/generate/surveyed_valleys/crossings.rs` use metres
 along and across the same axis. Update both when changing the span.

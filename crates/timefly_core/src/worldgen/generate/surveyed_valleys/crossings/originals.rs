@@ -57,8 +57,22 @@ impl Site<'_> {
                 }
             }
             "mont-saint-michel-causeway" => {
-                self.landing(-959., -11., 2.5, 10., 18.);
-                self.landing(959., 0., 4., 20., 50.);
+                // The straight causeway met the mount farther south than
+                // the replacement jetty. Seat each end of the active course.
+                if let Some(course) = self
+                    .p
+                    .stage
+                    .params
+                    .get("course_m")
+                    .and_then(|v| v.as_array())
+                    && let [first, .., last] = course.as_slice()
+                {
+                    for (point, width, blend) in [(first, 10., 18.), (last, 20., 50.)] {
+                        if let Ok([x, z, h]) = serde_json::from_value::<[f64; 3]>(point.clone()) {
+                            self.landing(x, z, h, width, blend);
+                        }
+                    }
+                }
             }
             "golden-gate-bridge" => {
                 // Restore the Fort Point approach on the south shore. The
@@ -68,17 +82,20 @@ impl Site<'_> {
             }
             "hell-gate-bridge" => self.course(&[[0., -160.], [0., 160.]], 109.),
             "ponte-vecchio" => {
-                // Leave the surveyed Arno bed intact. Fit the two quays
-                // to the outside faces of the stone abutments.
-                self.bank([-58., -48.], [-12., 12.], 8.1, 8.);
-                self.bank([48., 58.], [-12., 12.], 8.1, 8.);
+                // The earlier timber deck sits 40 cm below the stone street.
+                let timber = self.p.stage.params.get("timber").and_then(|v| v.as_bool());
+                let quay = if timber == Some(true) { 7.7 } else { 8.1 };
+                self.bank([-58., -48.], [-12., 12.], quay, 8.);
+                self.bank([48., 58.], [-12., 12.], quay, 8.);
             }
             "pont-du-gard" => {
-                // The existing Gardon gorge supplies the bed and water.
-                // Recess the road into the two limestone terraces without
-                // flattening the river or moving its low-water line.
-                self.bank([-110., -90.], [-12., 16.], 21.7, 12.);
+                // The upper arcade projects past the piers of the middle
+                // tier on both sides. Step the limestone up under its outer
+                // feet, keeping the lower terrace and Gardon bed clear.
+                self.bank([-110., -90.], [-12., 16.], 22., 12.);
                 self.bank([38., 80.], [-12., 16.], 21.7, 12.);
+                self.bank([-157., -121.], [-9., 10.], 41.6, 18.);
+                self.bank([128., 153.], [-9., 10.], 41.6, 18.);
             }
             "millau-viaduct" => {
                 // The Tarn passes between the second and third piers, far
