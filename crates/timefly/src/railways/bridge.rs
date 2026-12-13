@@ -335,7 +335,7 @@ mod tests {
     #[test]
     fn urban_supports_are_finite_and_leave_open_spans() {
         use urban::Style::*;
-        for style in [Steel, Brick, Concrete, Earth] {
+        for style in [Steel, Brick, Concrete, Earth, Monorail] {
             let mut mesh = Structure::default();
             mesh.urban_span(
                 Vec3::Y * 8.,

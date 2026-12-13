@@ -1,6 +1,10 @@
 //! A sparse directory of independently compressed tram cells. No heavy-rail
 //! tile or download is needed to run a streetcar.
-use super::{Cell, MAX_TILE_BYTES};
+use super::{Cell, MAX_TILE_BYTES, RailClearance};
+use bevy::{
+    math::DVec2,
+    prelude::{Vec3, Vec3Swizzles},
+};
 use std::{collections::BTreeMap, io::Read};
 
 const LINES: &[u8] = include_bytes!("../../../../data/streetcars/lines.bin");
@@ -54,11 +58,63 @@ impl Cache {
     }
 }
 
+// The independent tram and viaduct exports quantize to different grids.
+// Match aligned spans within the rounding error, never an intersecting line.
+const TOLERANCE: f64 = 1.35;
+
+#[derive(Default)]
+pub(super) struct Decks(std::collections::HashMap<(i32, i32), Vec<(Vec3, Vec3)>>);
+
+impl Decks {
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
+    pub fn add(&mut self, a: Vec3, b: Vec3) {
+        let lo = a.min(b).xz().as_dvec2() - TOLERANCE;
+        let hi = a.max(b).xz().as_dvec2() + TOLERANCE;
+        for bin in RailClearance::bins_for(lo, hi) {
+            self.0.entry(bin).or_default().push((a, b));
+        }
+    }
+
+    pub fn height(&self, p: DVec2, heading: DVec2) -> Option<f32> {
+        let bin = RailClearance::bins_for(p, p).next()?;
+        let mut nearest = TOLERANCE * TOLERANCE;
+        let mut height = None;
+        for &(a, b) in self.0.get(&bin)? {
+            let d = (b - a).xz().as_dvec2();
+            if d.dot(heading).abs() < 0.95 * d.length() || d.length_squared() < 0.01 {
+                continue;
+            }
+            let offset = p - a.xz().as_dvec2();
+            let t = (offset.dot(d) / d.length_squared()).clamp(0., 1.);
+            let distance = (offset - d * t).length_squared();
+            if distance < nearest {
+                nearest = distance;
+                height = Some(a.lerp(b, t as f32).y);
+            }
+        }
+        height
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::railways::{active, nearby};
     use timefly_core::deep_time::PRESENT_YEAR_CE;
+
+    #[test]
+    fn trams_follow_reversed_ramps_but_not_crossings_or_parallel_lines() {
+        let mut decks = Decks::default();
+        decks.add(Vec3::new(140., 14., 0.3), Vec3::new(120., 12., 0.3));
+        let p = DVec2::new(130., -0.3);
+        assert_eq!(decks.height(p, DVec2::X), Some(13.));
+        assert_eq!(decks.height(p, DVec2::Y), None);
+        assert_eq!(decks.height(p + DVec2::Y * 3., DVec2::X), None);
+        assert_eq!(decks.height(p + DVec2::X * 14., DVec2::X), None);
+    }
 
     #[test]
     fn shipped_cells_decode_and_cover_dated_and_present_services() {

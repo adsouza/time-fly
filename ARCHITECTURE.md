@@ -556,9 +556,11 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   survey covers the building stream's outer ring, tile diagonal and site reach.
   Surveyed tracks bypass mountain grading. Their encoded endpoint rises interpolate
   above drawn ground, including where the radius or an airfield clips the edge.
-  `railways/urban.rs` draws steel girders, masonry arches, concrete spans or sloping
-  earth shoulders. Nearby spans get additional detail. The water deck still sets
-  a minimum elevation at river crossings.
+  The survey bake matches urban rail bridges to conventional track by position
+  and heading. Split edges keep the original train service. `railways/urban.rs`
+  draws steel girders, masonry arches, concrete spans, narrow monorail guideways
+  or sloping earth shoulders. Nearby spans get additional detail. The water deck
+  still sets a minimum elevation at river crossings.
   The bridge builder samples the water ribbon and depth along each edge at intervals of
   up to 10 m. It raises the deck 8 m over water and follows connected edges up to 160 m
   inland to taper the approaches. Piers, girders and trusses are procedural scenery.

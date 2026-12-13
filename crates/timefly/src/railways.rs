@@ -41,9 +41,10 @@ pub(crate) fn empty_cuts() -> ShaderBuffer {
 const INDEX: &[u8; 2592] = include_bytes!("../assets/railways/index.bin");
 const HEADER: usize = 2501 * 4;
 const ZSTD_MAGIC: [u8; 4] = [0x28, 0xb5, 0x2f, 0xfd];
-// Largest raw tile in the pinned bake is 3,277,592 bytes.
+// Largest raw tile in the pinned bake is 3,678,272 bytes.
 const MAX_TILE_BYTES: u64 = 4 * 1024 * 1024;
 const RADIUS: f64 = 6000.;
+const TRAM_RADIUS: f64 = 2200.;
 const MAX_HALF_WIDTH: f64 = 5.;
 // Include the canopy prefetch ring, tile diagonal, and 400 m between rebuilds.
 const RESERVE_RADIUS: f64 = 9000.;
@@ -303,6 +304,7 @@ struct Build {
     edges: Vec<(DVec2, DVec2, Option<urban::Survey>, u8)>,
     routes: traffic::Graph<false>,
     trams: traffic::Graph<true>,
+    decks: streetcars::Decks,
     profiles: Vec<bridge::Profile>,
     structures: bridge::Structure,
     cuts: mountain::Cuts,
@@ -365,7 +367,7 @@ impl Build {
             if (a + unit * along.clamp(0., length)).length_squared() <= radius * radius {
                 self.clearance.add(a + center, b + center, survey.is_some());
             }
-            let range = if tram { 2200. } else { RADIUS };
+            let range = if tram { TRAM_RADIUS } else { RADIUS };
             let half = (range * range - nearest.length_squared()).sqrt();
             if !half.is_finite() {
                 continue;
@@ -419,9 +421,17 @@ impl Build {
         let length = delta.length();
         let side = (delta / length).perp();
         let base = self.points.len() as u32;
-        let panels = profile.render_panels();
+        let monorail = profile
+            .survey
+            .is_some_and(|v| v.style == urban::Style::Monorail);
+        let panels = if tram && !self.decks.is_empty() {
+            profile.panels()
+        } else {
+            profile.render_panels()
+        };
         let step = length / panels as f64;
         let mut last: Option<(Vec3, bool, f32)> = None;
+        let mut shared_before = false;
         let mut supported = false;
         let mut wet_before = false;
         let mut s = 0.;
@@ -438,7 +448,9 @@ impl Build {
             };
             let mapped = profile.survey.filter(|v| v.style != urban::Style::Ground);
             let rise = mapped.map_or(0., |v| v.at(s / length));
-            let width = if tram {
+            let width = if monorail {
+                0.44
+            } else if tram {
                 1.2
             } else if profile.survey.is_some() || deck.is_some() || shift != 0. {
                 2.
@@ -464,11 +476,20 @@ impl Build {
             if let Some(h) = deck.filter(|_| elevated) {
                 heights = [h.max(heights[0]).max(heights[1]); 2];
             }
+            // A surveyed tram viaduct already has a bed and supports. Lay the
+            // street rails on it, following the actual ramp and water clearance.
+            let shared = if tram {
+                self.decks.height(p, delta / length)
+            } else {
+                None
+            };
+            if let Some(h) = shared {
+                heights = [h + 0.04 - lift; 2];
+            }
             for (k, h) in heights.into_iter().enumerate() {
                 let q = p + side * (2. * k as f64 - 1.) * width;
                 self.points.push([q.x as f32, h + lift, q.y as f32]);
-                let u = if tram { 0.5 } else { 0. } + (0.5 + 127. * k as f32) / 256.;
-                self.uv.push([u, (s / 0.65) as f32]);
+                self.uv.push(track_uv(monorail, tram, k, s));
             }
             let i = self.points.len() as u32 - 2;
             if i > base {
@@ -486,6 +507,13 @@ impl Build {
                     here.y - lift - terrain
                 };
                 if let Some((prev, raised, prior)) = last {
+                    if profile.class == 0
+                        && mapped.is_some()
+                        && !monorail
+                        && dist < TRAM_RADIUS + 20.
+                    {
+                        self.decks.add(prev, here);
+                    }
                     let wet = profile.wet(station - 1) || profile.wet(station);
                     let across = Vec3::new(side.x as f32, 0., side.y as f32);
                     let span = raised || elevated || mapped.is_some();
@@ -498,7 +526,7 @@ impl Build {
                             [v.at((station - 1) as f64 / panels as f64), rise],
                             station % 3 == 1,
                         );
-                    } else if span {
+                    } else if span && shared.is_none() && !shared_before {
                         let end = station == panels || !elevated || (wet && !profile.wet(station));
                         let pier = !supported || station % 5 == 1 || wet != wet_before;
                         if tram {
@@ -535,6 +563,7 @@ impl Build {
                     supported = span;
                     wet_before = wet;
                 }
+                shared_before = shared.is_some();
                 last = Some((here, elevated, delta));
                 station += 1;
             }
@@ -693,6 +722,11 @@ fn sync(
         }
         bridge::connect(&mut build.profiles);
         mountain::grade(&mut build.profiles);
+        // Profiles are popped from the end. Build surveyed decks before
+        // laying streetcar rails, preserving order within each network.
+        if build.profiles.iter().any(|p| p.class >= streetcars::FIRST) {
+            build.profiles.sort_by_key(|p| p.class < streetcars::FIRST);
+        }
     }
     let limit = build.points.len() + 2048;
     while let Some(profile) = build.profiles.pop() {
@@ -746,6 +780,18 @@ fn sync(
         ));
     }
     st.entity = Some(track.id());
+}
+
+fn track_uv(monorail: bool, tram: bool, side: usize, distance: f64) -> [f32; 2] {
+    if monorail {
+        // Sample the plain metal stripe in the ballast half across the guideway.
+        return [0.68 * 0.5, 0.];
+    }
+    let offset = if tram { 128. } else { 0. };
+    [
+        (offset + 0.5 + 127. * side as f32) / 256.,
+        (distance / 0.65) as f32,
+    ]
 }
 
 // Left half is 4 m of ballast, right half is 2.4 m of street paving.
@@ -883,6 +929,19 @@ mod tests {
     }
 
     #[test]
+    fn track_atlas_keeps_the_monorail_on_metal_and_trams_on_paving() {
+        let pixels = track_texture().data.unwrap();
+        for side in 0..2 {
+            let [u, v] = track_uv(true, false, side, 12.);
+            assert_eq!(v, 0.);
+            let i = (u * 256.) as usize * 4;
+            assert_eq!(pixels[i..i + 3], [173, 169, 159]);
+            assert!(track_uv(false, false, side, 0.)[0] < 0.5);
+            assert!(track_uv(false, true, side, 0.)[0] > 0.5);
+        }
+    }
+
+    #[test]
     fn validates_directory_and_mip_chain() {
         assert!(Tile::parse(vec![0; HEADER - 1]).is_err());
         let mut bytes = vec![0; HEADER + 12];
@@ -925,11 +984,28 @@ mod tests {
         };
         // Probe the actual spans in the shipped, compressed tiles. The
         // nearby cell can also contain unrelated surface and dated tracks.
-        use urban::Style::{Brick, Steel};
+        use urban::Style::{Brick, Concrete, Monorail, Steel};
         for (lat, lon, style, heavy_rail) in [
             (41.88574, -87.62783, Steel, false),
             (40.74766, -73.88370, Steel, false),
             (52.52258, 13.40227, Brick, true),
+            // Vancouver's Expo, Millennium and Canada lines, then the KL Monorail.
+            (49.25682, -123.06916, Concrete, false),
+            (49.25984, -123.03810, Concrete, false),
+            (49.17262, -123.13651, Concrete, false),
+            (3.15113, 101.71032, Monorail, false),
+            (3.14344, 101.70282, Concrete, false), // Ampang and Sri Petaling
+            (3.09061, 101.74053, Concrete, false), // KL Kajang Line
+            // Regional transit outside the detailed city boxes.
+            (47.61899, -122.34757, Monorail, false), // Seattle
+            (29.55330, 106.54732, Monorail, false),  // Chongqing
+            (51.25590, 7.14844, Monorail, false),    // Wuppertal
+            (6.24979, -75.56854, Concrete, false),   // Medellin
+            (8.98722, 38.76001, Concrete, false),    // Addis Ababa
+            (22.15414, 113.55178, Concrete, false),  // Macau
+            // Conventional rail keeps its traffic over the mapped spans.
+            (51.50571, -0.08823, Concrete, true),   // London
+            (-37.88656, 145.05973, Concrete, true), // Melbourne
         ] {
             let found = nearby(lat, lon, RESERVE_RADIUS)
                 .into_iter()
