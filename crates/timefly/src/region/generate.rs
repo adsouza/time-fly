@@ -364,6 +364,7 @@ fn fill_in_parallel<F: CoarseField + Sync>(
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) struct EarlyFill {
     pub(super) lattices: timefly_core::worldgen::generate::FilledLattices,
+    tiles: TileSet,
     pub(super) fallback: bool,
     pub(super) took: Duration,
 }
@@ -389,13 +390,14 @@ pub(super) fn fill_until_cancelled(
     }
     Some(EarlyFill {
         lattices: prep.into_filled()?,
+        tiles: inputs.tiles.clone(),
         fallback: inputs.fallback,
         took: started.elapsed(),
     })
 }
 
 /// [`generate_parallel`] until `cancel` is set, with the prep's time in each stage. `early` is
-/// this region's [`fill_until_cancelled`], taken up when it was filled with the same `fallback`;
+/// this region's [`fill_until_cancelled`], taken up only for matching tile and overview inputs and `fallback`;
 /// its time is logged apart, as it overlapped the wait for the era's pass.
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn generate_until_cancelled(
@@ -415,7 +417,8 @@ pub(super) fn generate_until_cancelled(
         inputs.hydro.as_deref(),
         inputs.climate.as_ref(),
     );
-    let early = early.filter(|e| e.fallback == inputs.fallback);
+    let early =
+        early.filter(|e| e.fallback == inputs.fallback && e.tiles.same_inputs(&inputs.tiles));
     let early_fill_ms = early.as_ref().map(|e| e.took.as_secs_f64() * 1e3);
     if let Some(early) = early {
         prep = prep.with_filled(early.lattices);

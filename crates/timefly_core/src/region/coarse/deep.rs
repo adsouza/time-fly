@@ -376,6 +376,10 @@ impl<'a> DeepField<'a> {
 }
 
 impl CoarseField for DeepField<'_> {
+    fn share_fine_ground(&self) -> bool {
+        !self.fallback
+    }
+
     fn coast_shift_m(&self, dir: RenderDir, anomaly_m: f64) -> Option<f64> {
         if self.sampling.age_myr > super::PRESENT_FRAME_MAX_MYR {
             return None;

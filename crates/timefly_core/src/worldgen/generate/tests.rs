@@ -4683,6 +4683,35 @@ mod water {
         let b = frame.local_to_dir(60_000.0, 40_000.0);
         let ga = RegionGenerator::new(spec_at(a, 0.0, 129, 65), &field, Some(&hydro));
         assert_eq!(hydro.fine_cache().lakes(), 1, "the era keeps the fit");
+        // A missing tile over the gorge changes the fit without changing the spacing.
+        struct Partial;
+        impl CoarseField for Partial {
+            fn share_fine_ground(&self) -> bool {
+                false
+            }
+            fn source_spacing_m(&self) -> f64 {
+                1852.0
+            }
+            fn sample(&self, d: RenderDir) -> crate::region::coarse::CoarseSample {
+                FnField {
+                    f: |_: RenderDir| 1200.0,
+                    spacing_m: 1852.0,
+                    koppen: Some(8),
+                }
+                .sample(d)
+            }
+        }
+        let fresh = EraHydrology::clone(&hydro);
+        let partial = |h: &EraHydrology| {
+            let g = RegionGenerator::new(spec_at(b, 0.0, 129, 65), &Partial, Some(h));
+            assert!(g.fine_ground(true).unwrap().cache().is_none());
+            g.lake_fits().to_vec()
+        };
+        assert_eq!(partial(&hydro), partial(&fresh));
+        assert_eq!(
+            (fresh.fine_cache().lakes(), fresh.fine_cache().blocks()),
+            (0, 0)
+        );
         let gb = RegionGenerator::new(spec_at(b, 0.0, 129, 65), &field, Some(&hydro));
         // A third region checks it alone, without the era's cache.
         let alone = EraHydrology::clone(&hydro);

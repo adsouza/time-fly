@@ -997,9 +997,13 @@ fn each_request_has_one_correlated_terminal_outcome() {
     app.update();
     let cancelled = send(&mut app, dir(0.0, 0.0));
     app.update();
-    app.world_mut().write_message(RegionLeaveRequested);
+    app.world_mut()
+        .write_message(timefly::region::RegionCancelRequested(cancelled));
     app.update();
     let good = send(&mut app, dir(1.0, 1.0));
+    app.update();
+    app.world_mut()
+        .write_message(timefly::region::RegionCancelRequested(cancelled));
     run_until(&mut app, RegionState::InRegion);
     let results = &app.world().resource::<Seen>().outcomes;
     assert_eq!(results.len(), 4);

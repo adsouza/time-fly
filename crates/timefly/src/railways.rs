@@ -175,6 +175,7 @@ impl RailReservations {
 pub struct RailwayPlugin;
 impl Plugin for RailwayPlugin {
     fn build(&self, app: &mut App) {
+        crate::clock::add_load_clock(app);
         app.init_resource::<RailReservations>()
             .init_asset::<Tile>()
             .init_asset_loader::<Loader>()
@@ -314,7 +315,7 @@ fn active(start: u16, end: u16, year: i32) -> bool {
 struct Tracks {
     grid: Weak<RegionGrid>,
     center: DVec2,
-    tiles: BTreeMap<usize, Handle<Tile>>,
+    tiles: BTreeMap<usize, crate::asset_retry::SceneryLoad<Tile>>,
     trams: streetcars::Cache,
     loaded: usize,
     entity: Option<Entity>,
@@ -763,6 +764,7 @@ impl Build {
 
 #[allow(clippy::too_many_arguments)]
 fn sync(
+    clock: Res<crate::clock::LoadClock>,
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
     fly: Option<Res<FlyState>>,
@@ -799,11 +801,13 @@ fn sync(
     };
     let eye = fly.pos_m.xz();
     let moved = st.grid.strong_count() == 0 || eye.distance(st.center) > 400.;
-    let resolved = |h: &&Handle<Tile>| {
-        tiles.contains(h.id())
-            || matches!(server.load_state(h.id()), bevy::asset::LoadState::Failed(_))
+    let resolved = |st: &mut Tracks| {
+        st.tiles
+            .values_mut()
+            .map(|load| usize::from(load.settled(&server, &tiles, clock.elapsed_s)))
+            .sum::<usize>()
     };
-    let loaded = st.tiles.values().filter(resolved).count();
+    let loaded = resolved(st);
     if moved || loaded != st.loaded {
         st.grid = std::sync::Arc::downgrade(&scene.grid);
         st.center = eye;
@@ -873,11 +877,13 @@ fn sync(
             if INDEX[cell.tile] == 0 {
                 continue;
             }
-            let handle = st
-                .tiles
-                .entry(cell.tile)
-                .or_insert_with(|| server.load(format!("railways/{}.rail", cell.tile)));
-            if let Some(tile) = tiles.get(handle.id()) {
+            let handle = st.tiles.entry(cell.tile).or_insert_with(|| {
+                crate::asset_retry::SceneryLoad::new(
+                    server.load(format!("railways/{}.rail", cell.tile)),
+                    clock.elapsed_s,
+                )
+            });
+            if let Some(tile) = handle.get(&tiles) {
                 let start = tile.offset(cell.slot);
                 let end = tile.offset(cell.slot + 1);
                 let data = &tile.0[HEADER + start..HEADER + end];
@@ -885,7 +891,7 @@ fn sync(
                 build.collect::<false>(scene, eye, year, cell, data, classes);
             }
         }
-        st.loaded = st.tiles.values().filter(resolved).count();
+        st.loaded = resolved(st);
         reservations.grid = st.grid.clone();
         reservations.ready =
             (st.loaded == st.tiles.len()).then(|| Arc::new(std::mem::take(&mut build.clearance)));

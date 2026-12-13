@@ -204,6 +204,7 @@ enum Stage {
         missing_tiles: Vec<(u8, u8)>,
         tile_fallbacks: TileFallbacks,
         hydro_source: Input<f64>,
+        hydro_missing: crate::hydro::MissingInputs,
         probe: Duration,
         tiles_fetched: u32,
         bytes_fetched: u64,
@@ -305,6 +306,28 @@ pub(super) fn spec_for(
         apron_res: settings.apron_res,
         sea_level_anomaly_m: snapshot_sea_level_anomaly_m(timeline, request.snapshot.myr()),
     })
+}
+
+pub(super) fn cancel_request(
+    mut cancellations: MessageReader<super::RegionCancelRequested>,
+    job: Option<Res<RegionJob>>,
+    active: Option<Res<ActiveRegion>>,
+    mut commands: Commands,
+    mut next: ResMut<NextState<RegionState>>,
+) {
+    let Some(job) = job.filter(|j| j.purpose != RequestPurpose::Neighbour) else {
+        cancellations.clear();
+        return;
+    };
+    if cancellations.read().any(|c| c.0 == job.id) {
+        job.cancel(&mut commands);
+        commands.remove_resource::<RegionJob>();
+        next.set_if_different(if active.is_some() {
+            RegionState::InRegion
+        } else {
+            RegionState::Globe
+        });
+    }
 }
 
 pub(super) fn leave_region(
@@ -1035,6 +1058,7 @@ pub(super) fn advance_tiles(
         needed_tiles: std::mem::take(needed),
         missing_tiles: missing,
         tile_fallbacks: std::mem::take(tile_fallbacks),
+        hydro_missing: std::mem::take(&mut hydro.missing),
         hydro_source: if inputs.hydro.is_some() {
             Input::Used(spec.snapshot.0)
         } else {
@@ -1090,6 +1114,7 @@ pub(super) fn advance_climate(
         missing_tiles,
         tile_fallbacks,
         hydro_source,
+        hydro_missing,
         inputs,
         probe,
         tiles_fetched,
@@ -1165,6 +1190,7 @@ pub(super) fn advance_climate(
             generator: super::GENERATOR_VERSION,
             generation_digest: Some(timefly_core::worldgen::GENERATION_DIGEST.to_owned()),
             hydrology_resolution: inputs.hydro.as_ref().map(|h| h.lattice.n),
+            hydrology_missing: hydro_missing.clone(),
             historical_climate: historical_biomes,
             land_use_loaded: inputs.landuse.is_some(),
             overview_used: apron_uses_overview,

@@ -716,9 +716,14 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
                     rivers: &self.rivers,
                     lake_fits: &[],
                 };
-                let mut fine =
-                    fine_ground(&self.spec, self.spacing_m, self.basis, self.hydro, true)
-                        .expect("a pass");
+                let mut fine = fine_ground(
+                    &self.spec,
+                    self.spacing_m,
+                    self.basis,
+                    self.hydro,
+                    self.field.share_fine_ground(),
+                )
+                .expect("a pass");
                 let (key, cache) = (fine.key(), fine.cache());
                 match cache.and_then(|c| c.lake(&key, domain.lake)) {
                     Some(fit) => fit,
@@ -788,7 +793,13 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
             |d: RenderDir| detail.noise_input(&field.lattice_key(d, lattice.kind_at(field, d)));
         let before = builder.units_done();
         let fine = if k == 0 {
-            fine_ground(&self.spec, self.spacing_m, self.basis, self.hydro, true)
+            fine_ground(
+                &self.spec,
+                self.spacing_m,
+                self.basis,
+                self.hydro,
+                self.field.share_fine_ground(),
+            )
         } else {
             None
         };
@@ -1016,7 +1027,13 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
     /// The region's view of the fine ground, through the era's cache when `shared` (`None`
     /// without a pass).
     fn fine_ground(&self, shared: bool) -> Option<FineGround<'a>> {
-        fine_ground(&self.spec, self.spacing_m, self.basis, self.hydro, shared)
+        fine_ground(
+            &self.spec,
+            self.spacing_m,
+            self.basis,
+            self.hydro,
+            shared && self.field.share_fine_ground(),
+        )
     }
 
     /// A field's refined rivers (`None` without a pass).

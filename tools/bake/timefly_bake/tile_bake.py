@@ -52,10 +52,21 @@ def write_tiles(elev, koppen_codes, out, sources: dict, per_deg: int = tiles.PER
         except OSError as error:
             if error.errno not in (errno.EEXIST, errno.ENOTEMPTY) or not destination.is_dir():
                 raise
+            # A directory left by a partial copy can have the correct name.
+            # Only reuse it if all newly baked payloads are already intact.
+            for entry in manifest["tiles"]:
+                name = f"r{entry['row']:02}c{entry['col']:02}.tfgrid"
+                _verify_existing(destination / name, entry)
+            _verify_existing(destination / OVERVIEW_NAME, manifest["overview"])
         staged = stage / MANIFEST_NAME
         staged.write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
         staged.replace(out / MANIFEST_NAME)
         return manifest
+
+
+def _verify_existing(path: Path, entry: dict) -> None:
+    if not path.is_file() or path.stat().st_size != entry["bytes"] or _sha256(path) != entry["sha256"]:
+        raise ValueError(f"damaged tile generation at {path}, cannot reuse it")
 
 
 def _write_tile(out, row, col, tile) -> dict:

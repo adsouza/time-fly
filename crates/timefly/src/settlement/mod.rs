@@ -135,6 +135,7 @@ pub fn add_headless_settlement_systems(app: &mut App) {
 }
 
 fn add_settlement_systems(app: &mut App) {
+    crate::clock::add_load_clock(app);
     app.add_message::<RegionSnapshotChanged>()
         .init_resource::<SettlementSettings>()
         .init_resource::<SettlementTiles>()

@@ -182,6 +182,22 @@ impl TileSet {
         Ok(())
     }
 
+    /// Whether two snapshots use the very same immutable inputs, including the apron.
+    /// A recovered overview or newly available lake tile invalidates an early fill.
+    pub fn same_inputs(&self, other: &Self) -> bool {
+        let overview = match (&self.overview, &other.overview) {
+            (Some(a), Some(b)) => Arc::ptr_eq(a, b),
+            (None, None) => true,
+            _ => false,
+        };
+        overview
+            && self.tiles.len() == other.tiles.len()
+            && self
+                .tiles
+                .iter()
+                .all(|(k, grid)| other.tiles.get(k).is_some_and(|g| Arc::ptr_eq(grid, g)))
+    }
+
     pub fn has_overview(&self) -> bool {
         self.overview.is_some()
     }
@@ -533,6 +549,23 @@ pub(crate) mod tests {
             height: h,
             data,
         }
+    }
+
+    #[test]
+    fn early_fill_requires_the_same_inputs() {
+        let mut tiles = TileSet::new();
+        let early = tiles.clone();
+        tiles
+            .set_overview(overview_from(1, |_, _| (100., 0)))
+            .unwrap();
+        assert!(!tiles.same_inputs(&early));
+        let before = tiles.clone();
+        assert!(tiles.same_inputs(&before));
+        tiles.insert(0, 0, tile_from(0, 0, |_, _| (1., 0))).unwrap();
+        assert!(!tiles.same_inputs(&before));
+        let before = tiles.clone();
+        tiles.insert(0, 0, tile_from(0, 0, |_, _| (2., 0))).unwrap();
+        assert!(!tiles.same_inputs(&before));
     }
 
     #[test]

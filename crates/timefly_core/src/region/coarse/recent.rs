@@ -79,6 +79,10 @@ impl RecentField<'_> {
 }
 
 impl CoarseField for RecentField<'_> {
+    fn share_fine_ground(&self) -> bool {
+        !self.fallback
+    }
+
     fn coast_shift_m(&self, dir: RenderDir, _anomaly_m: f64) -> Option<f64> {
         let (lat, lon) = lat_lon(dir);
         let (present, _) = self.tiles.sample_overview(lat, lon)?;
@@ -180,6 +184,7 @@ mod tests {
         );
         assert_eq!(s.koppen, Some(8));
         assert_eq!(f.sample_overview(dir(41.0, 12.0)), s);
+        assert!(!f.share_fine_ground());
         assert_eq!(f.source_spacing_m(), tiles.overview_spacing_m().unwrap());
         // A loaded tile still wins for the inner field; the apron's view ignores it.
         tiles

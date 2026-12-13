@@ -37,3 +37,20 @@ export function stopStartup() {
 export function failStartup() {
     globalThis.timeFlyStartup?.fail();
 }
+
+// All first attempts share the connection. Allow time for the whole table set,
+// including response bodies. A retry gets a fresh controller and deadline.
+export async function fetchTable(url, reload, timeoutMs = 120_000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+        const response = await fetch(url, {
+            signal: controller.signal,
+            cache: reload ? "reload" : "default",
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return await response.arrayBuffer();
+    } finally {
+        clearTimeout(timer);
+    }
+}

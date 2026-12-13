@@ -72,3 +72,66 @@ pub(crate) fn transport_failure(source: &bevy::asset::AssetLoadError) -> Failure
         _ => FailurePolicy::new("frame_asset", false),
     }
 }
+
+/// Once a scenery input is omitted, ignore late arrivals until eviction. A
+/// partially placed neighbourhood must keep the same reservations throughout.
+pub(crate) struct SceneryLoad<A: bevy::asset::Asset> {
+    handle: Option<bevy::asset::Handle<A>>,
+    started_s: f64,
+}
+
+impl<A: bevy::asset::Asset> SceneryLoad<A> {
+    pub(crate) fn new(handle: bevy::asset::Handle<A>, started_s: f64) -> Self {
+        Self {
+            handle: Some(handle),
+            started_s,
+        }
+    }
+
+    pub(crate) fn get<'a>(&self, assets: &'a bevy::asset::Assets<A>) -> Option<&'a A> {
+        assets.get(self.handle.as_ref()?.id())
+    }
+
+    pub(crate) fn settled(
+        &mut self,
+        server: &bevy::asset::AssetServer,
+        assets: &bevy::asset::Assets<A>,
+        now_s: f64,
+    ) -> bool {
+        let Some(handle) = self.handle.as_ref() else {
+            return true;
+        };
+        if assets.contains(handle.id()) {
+            return true;
+        }
+        if matches!(
+            server.get_load_state(handle.id()),
+            Some(bevy::asset::LoadState::Failed(_))
+        ) || crate::grid_load::load_timed_out(self.started_s, now_s, None)
+        {
+            tracing::warn!(path = ?handle.path(), "omitting unavailable scenery until eviction");
+            self.handle = None;
+            return true;
+        }
+        false
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn missing_scenery_stops_blocking_and_ignores_late_assets() {
+    use bevy::prelude::*;
+    let mut app = App::new();
+    app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+        .init_asset::<Mesh>();
+    let mut meshes = Assets::<Mesh>::default();
+    let h = meshes.reserve_handle();
+    let mut load = SceneryLoad::new(h.clone(), 0.);
+    let server = app.world().resource::<AssetServer>();
+    assert!(!load.settled(server, &meshes, 0.));
+    assert!(load.settled(server, &meshes, crate::grid_load::LOAD_TIMEOUT_S));
+    meshes
+        .insert(h.id(), Mesh::from(Cuboid::default()))
+        .unwrap();
+    assert!(load.get(&meshes).is_none());
+}

@@ -9,7 +9,7 @@ use timefly_core::{deep_time::YearsBp, geo::Coordinates, region::REGION_SIZE_M};
 const MAX_REGION_OFFSET_M: f64 = REGION_SIZE_M;
 /// Saved heights (m above sea level in a region; km above the surface over the globe) beyond
 /// these are corrupt.
-const MAX_REGION_HEIGHT_M: f64 = 100_000.0;
+const MIN_REGION_HEIGHT_M: f64 = -100_000.0;
 const MAX_GLOBE_ALTITUDE_KM: f64 = 100_000.0;
 
 #[derive(Debug, PartialEq, thiserror::Error)]
@@ -51,7 +51,8 @@ impl SavedPositionM {
     fn checked(position: [f64; 3]) -> Result<Self, PoseError> {
         let [x, y, z] = position;
         (x.abs().max(z.abs()) <= MAX_REGION_OFFSET_M
-            && y.abs() <= MAX_REGION_HEIGHT_M
+            && (MIN_REGION_HEIGHT_M..=timefly_core::flight::altitudes::REGION_CLOUD_BASE_M)
+                .contains(&y)
             && position.iter().all(|v| v.is_finite()))
         .then_some(Self(position))
         .ok_or(PoseError::OutsideRegion(position))
@@ -92,6 +93,11 @@ pub fn plausible(pose: &ShotPose) -> Result<(), PoseError> {
     let g = &pose.globe;
     unit("the globe direction", g.dir)?;
     unit("the globe heading", g.heading)?;
+    let up = bevy::math::DVec3::from_array(g.dir);
+    let heading = bevy::math::DVec3::from_array(g.heading);
+    if up.dot(heading).abs() > 1e-3 {
+        return Err(PoseError::Direction("the tangent globe heading"));
+    }
     finite("the globe view", &[g.altitude_km, g.look_offset_deg])?;
     SavedAltitudeKm::checked(g.altitude_km)?;
     let c = &pose.camera;
