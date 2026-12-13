@@ -45,6 +45,20 @@ pub(super) fn grade(grid: &mut RegionGrid) {
         {
             surround(&mut grid.inner, &p, &map, base);
         }
+        if name == "ponte-vecchio" {
+            // The narrow Arno is carved after the ecology pass. Its coarse
+            // cells still carry dry-ground relief, adding up to 0.8 m over
+            // the level stone quays. Fade it at the two abutments as for
+            // surveyed water cells, without touching the river heights.
+            for x in [-50., 50.] {
+                let q = p.point(x, 0.);
+                if q.abs().max_element() <= grid.inner.size_m * 0.5 {
+                    for i in crate::terrain::taps(&grid.inner, q.x, q.y).0 {
+                        grid.inner.ecology_mut()[i][ECOLOGY_WATER_FADE] = 0;
+                    }
+                }
+            }
+        }
         let mut site = Site {
             p: &p,
             base,
@@ -767,6 +781,11 @@ mod tests {
             let datum = e.ground.height_m.unwrap() as f32;
             grid.inner.water_level_m_mut().fill(datum);
             grid.apron.water_level_m_mut().fill(datum);
+            if id == "ponte-vecchio" {
+                for cell in grid.inner.ecology_mut() {
+                    cell[ECOLOGY_WATER_FADE] = 255;
+                }
+            }
             let p = landmarks::for_region_in(table, &grid.spec)
                 .into_iter()
                 .find(|p| p.entry.id == id)
@@ -806,6 +825,15 @@ mod tests {
                         let y = f64::from(blended_height_m(&grid, q.x, q.y));
                         assert!(y < 615. + 0.03025 * x, "plateau crosses Millau at {x}");
                     }
+                }
+                "ponte-vecchio" => {
+                    for x in [-50., 50.] {
+                        let q = p.point(x, 0.);
+                        for i in crate::terrain::taps(&grid.inner, q.x, q.y).0 {
+                            assert_eq!(grid.inner.ecology()[i][ECOLOGY_WATER_FADE], 0);
+                        }
+                    }
+                    assert_eq!(grid.inner.ecology()[0][ECOLOGY_WATER_FADE], 255);
                 }
                 "paris-pont-neuf" => assert!(wet(-83.) && !wet(-27.)),
                 "copenhagen-circle-bridge" => {
