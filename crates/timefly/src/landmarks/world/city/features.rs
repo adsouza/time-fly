@@ -568,6 +568,37 @@ impl Site<'_> {
             self.beam(METAL, Vec3::new(x, 31., -58.), Vec3::new(x, 31., 58.), 1.);
         }
     }
+    pub(super) fn library(&mut self) {
+        self.lawn(GRASS, [0., 0., 201., 81.], 0., 1.);
+        for i in [-1., 1.] {
+            for j in [-1., 1.] {
+                self.curtain(GLASS, [i * 112., j * 74., 61., 17.], 0., 79.);
+                self.curtain(GLASS, [i * 134., j * 43., 17., 53.], 0., 79.);
+            }
+        }
+    }
+    pub(super) fn pompidou(&mut self) {
+        for i in -7..=7 {
+            let x = i as f32 * 11.;
+            self.rod(WHITE, Vec3::new(x, 0., 31.), Vec3::new(x, 43., 31.), 0.83);
+            self.rod(
+                [BLUE, GOLD, RED][((i + 7) % 3) as usize],
+                Vec3::new(x, 0., -31.),
+                Vec3::new(x, 44., -31.),
+                1.6,
+            );
+        }
+        for i in 0..5 {
+            let a = Vec3::new(i as f32 * 30. - 75., i as f32 * 7. + 2., 34.);
+            self.beam(RED, a, a + Vec3::new(21., 7., 0.), 2.);
+            self.beam(
+                METAL,
+                a + Vec3::new(21., 7., 0.),
+                a + Vec3::new(30., 7., 0.),
+                2.,
+            );
+        }
+    }
 }
 impl Site<'_> {
     pub(super) fn deck(&mut self) {

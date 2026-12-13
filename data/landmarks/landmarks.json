@@ -70392,6 +70392,535 @@
           "top_m": 28.0
         }
       ]
+    },
+    {
+      "id": "paris-bassin-du-dragon",
+      "rank": 638,
+      "group": "paris-bassin-du-dragon",
+      "name": "Bassin du Dragon",
+      "category": "parks & attractions",
+      "anchor": [48.8082, 2.1221],
+      "yaw_deg": 197,
+      "footprint": {
+        "rect": [56, 50]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1668,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-bassin-du-dragon"
+          },
+          "caption": "Paris, 1668",
+          "sources": [
+            "https://commons.wikimedia.org/wiki/Category:Bassin_du_Dragon",
+            "https://mapcarta.com/de/W124531629"
+          ],
+          "top_m": 18.0
+        }
+      ]
+    },
+    {
+      "id": "paris-bibliotheque-nationale-de-france",
+      "rank": 639,
+      "group": "paris-bibliotheque-nationale-de-france",
+      "name": "Bibliothèque nationale de France",
+      "category": "education, science & libraries",
+      "anchor": [48.83361, 2.37583],
+      "yaw_deg": 126,
+      "footprint": {
+        "rect": [287, 167]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1996,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-bibliotheque-nationale-de-france"
+          },
+          "caption": "Paris, 1996",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Biblioth%C3%A8que_nationale_de_France"
+          ],
+          "top_m": 79.0
+        }
+      ]
+    },
+    {
+      "id": "paris-centre-georges-pompidou",
+      "rank": 640,
+      "group": "paris-centre-georges-pompidou",
+      "name": "Centre Georges-Pompidou",
+      "category": "museums & galleries",
+      "anchor": [48.860642, 2.352245],
+      "yaw_deg": 100,
+      "footprint": {
+        "rect": [166, 73]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1977,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-centre-georges-pompidou"
+          },
+          "caption": "Paris, 1977",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Centre_Pompidou"
+          ],
+          "top_m": 44.0
+        }
+      ]
+    },
+    {
+      "id": "paris-dome-de-paris",
+      "rank": 641,
+      "group": "paris-dome-de-paris",
+      "name": "Dôme de Paris",
+      "category": "performance & entertainment",
+      "anchor": [48.8325, 2.28611],
+      "yaw_deg": 112,
+      "footprint": {
+        "rect": [87, 83]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1960,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-dome-de-paris"
+          },
+          "caption": "Paris, 1960",
+          "sources": [
+            "https://en.wikipedia.org/wiki/D%C3%B4me_de_Paris"
+          ],
+          "top_m": 31.0
+        }
+      ]
+    },
+    {
+      "id": "paris-eglise-saint-sulpice",
+      "rank": 642,
+      "group": "paris-eglise-saint-sulpice",
+      "name": "Église Saint Sulpice",
+      "category": "religious sites",
+      "anchor": [48.85111, 2.33472],
+      "yaw_deg": 3,
+      "footprint": {
+        "rect": [59, 123]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1780,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-eglise-saint-sulpice"
+          },
+          "caption": "Paris, 1780",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saint-Sulpice,_Paris"
+          ],
+          "top_m": 73.0
+        }
+      ]
+    },
+    {
+      "id": "paris-flame-of-liberty-memorial",
+      "rank": 643,
+      "group": "paris-flame-of-liberty-memorial",
+      "name": "Flame of Liberty Memorial",
+      "category": "monuments & public art",
+      "anchor": [48.86417, 2.30083],
+      "yaw_deg": 91,
+      "footprint": {
+        "rect": [4, 4]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1989,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-flame-of-liberty-memorial"
+          },
+          "caption": "Paris, 1989",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Flame_of_Liberty"
+          ],
+          "top_m": 4.0
+        }
+      ]
+    },
+    {
+      "id": "paris-foundation-louis-vuitton",
+      "rank": 644,
+      "group": "paris-foundation-louis-vuitton",
+      "name": "Foundation Louis Vuitton",
+      "category": "museums & galleries",
+      "anchor": [48.87667, 2.26333],
+      "yaw_deg": 94,
+      "footprint": {
+        "rect": [91, 111]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2014,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-foundation-louis-vuitton"
+          },
+          "caption": "Paris, 2014",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Louis_Vuitton_Foundation"
+          ],
+          "top_m": 44.0
+        }
+      ]
+    },
+    {
+      "id": "paris-gare-de-lest",
+      "rank": 645,
+      "group": "paris-gare-de-lest",
+      "name": "Gare de l'Est",
+      "category": "stations & transport",
+      "anchor": [48.87694, 2.35917],
+      "yaw_deg": 108,
+      "footprint": {
+        "rect": [174, 192]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1849,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-gare-de-lest"
+          },
+          "caption": "Paris, 1849",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gare_de_l'Est"
+          ],
+          "top_m": 26.0
+        }
+      ]
+    },
+    {
+      "id": "paris-gare-du-nord",
+      "rank": 646,
+      "group": "paris-gare-du-nord",
+      "name": "Gare du Nord",
+      "category": "stations & transport",
+      "anchor": [48.88111, 2.35528],
+      "yaw_deg": 99,
+      "footprint": {
+        "rect": [161, 205]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1864,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-gare-du-nord"
+          },
+          "caption": "Paris, 1864",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gare_du_Nord"
+          ],
+          "top_m": 38.0
+        }
+      ]
+    },
+    {
+      "id": "paris-grand-palais",
+      "rank": 647,
+      "group": "paris-grand-palais",
+      "name": "Grand Palais",
+      "category": "conventions & exhibitions",
+      "anchor": [48.8661, 2.3125],
+      "yaw_deg": 187,
+      "footprint": {
+        "rect": [223, 141]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-grand-palais"
+          },
+          "caption": "Paris, 1900",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Grand_Palais"
+          ],
+          "top_m": 42.25
+        }
+      ]
+    },
+    {
+      "id": "paris-hotel-des-invalides",
+      "rank": 648,
+      "group": "paris-hotel-des-invalides",
+      "name": "Hôtel des Invalides",
+      "category": "museums & galleries",
+      "anchor": [48.855, 2.3125],
+      "yaw_deg": 98,
+      "footprint": {
+        "rect": [87, 93]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1706,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-hotel-des-invalides"
+          },
+          "caption": "Paris, 1706",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Les_Invalides"
+          ],
+          "top_m": 107.0
+        }
+      ]
+    },
+    {
+      "id": "paris-hotel-de-ville",
+      "rank": 649,
+      "group": "paris-hotel-de-ville",
+      "name": "Hôtel de Ville",
+      "category": "government & civic",
+      "anchor": [48.8564, 2.3525],
+      "yaw_deg": 32,
+      "footprint": {
+        "rect": [149, 50]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1892,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-hotel-de-ville"
+          },
+          "caption": "Paris, 1892",
+          "sources": [
+            "https://en.wikipedia.org/wiki/H%C3%B4tel_de_Ville,_Paris"
+          ],
+          "top_m": 50.0
+        }
+      ]
+    },
+    {
+      "id": "paris-institut-du-monde-arabe",
+      "rank": 650,
+      "group": "paris-institut-du-monde-arabe",
+      "name": "Institut du monde arabe",
+      "category": "museums & galleries",
+      "anchor": [48.8489, 2.3572],
+      "yaw_deg": 113,
+      "footprint": {
+        "rect": [89, 69]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1987,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-institut-du-monde-arabe"
+          },
+          "caption": "Paris, 1987",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Institut_du_monde_arabe"
+          ],
+          "top_m": 34.0
+        }
+      ]
+    },
+    {
+      "id": "paris-le-golf-national",
+      "rank": 651,
+      "group": "paris-le-golf-national",
+      "name": "Le Golf National",
+      "category": "sports & racing",
+      "anchor": [48.7532, 2.0755],
+      "yaw_deg": 92,
+      "footprint": {
+        "rect": [129, 216]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1990,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-le-golf-national"
+          },
+          "caption": "Paris, 1990",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Le_Golf_National"
+          ],
+          "top_m": 12.0
+        }
+      ]
+    },
+    {
+      "id": "paris-les-deux-magots",
+      "rank": 652,
+      "group": "paris-les-deux-magots",
+      "name": "Les Deux Magots",
+      "category": "hotels, dining & retail",
+      "anchor": [48.854, 2.3332],
+      "yaw_deg": 103,
+      "footprint": {
+        "rect": [27, 32]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1885,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-les-deux-magots"
+          },
+          "caption": "Paris, 1885",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Les_Deux_Magots"
+          ],
+          "top_m": 21.0
+        }
+      ]
+    },
+    {
+      "id": "paris-louvre",
+      "rank": 653,
+      "group": "paris-louvre",
+      "name": "Louvre",
+      "category": "museums & galleries",
+      "anchor": [48.8611, 2.3358],
+      "yaw_deg": 17,
+      "footprint": {
+        "rect": [217, 202]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1989,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-louvre"
+          },
+          "caption": "Pyramid and palace wings, 1989",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Louvre"
+          ],
+          "top_m": 41.0
+        }
+      ]
     }
   ]
 }
