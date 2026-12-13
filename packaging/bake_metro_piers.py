@@ -274,7 +274,7 @@ def _district(piers, lat, footprints, shore=None):
 def _windows():
     # Preserve pilot ownership. Flights can have three disjoint windows.
     regions = {}
-    for name, centre, boxes in windows():
+    for name, centre, boxes in windows(include_models=False):
         key = name.removeprefix("district-")
         point = centre["target"]
         if name.startswith("district-"):

@@ -11,6 +11,13 @@ import zstandard
 import modern_road_codec as codec
 
 
+def _deck_level(key, level):
+    # In z14 tiles 13720–13721/6698 the two highest trunk decks use
+    # sparse OSM layers above the local 1–5. Keep their ordering within
+    # MR2's three bits. Reject unreviewed out-of-range layers as before.
+    return {(12904560672, 8): 6, (12904560612, 11): 7}.get((key, level), level)
+
+
 def _tags(directory, pins):
     from mapbox_vector_tile.Mapbox import vector_tile_pb2
 
@@ -35,6 +42,7 @@ def _tags(directory, pins):
                 level = max(0, props.get("layer", 0))
                 if props.get("brunnel") == "bridge":
                     level = max(1, level)
+                level = _deck_level(f.id, level)
                 motorway = kind == "motorway" or bool(props.get("expressway"))
                 flags = (
                     level

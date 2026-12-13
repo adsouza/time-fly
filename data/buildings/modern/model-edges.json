@@ -1,0 +1,681 @@
+[
+  {
+    "id": "boston-bunker-hill-monument",
+    "center": [
+      42.3690005,
+      -71.0755165
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "boston-bunker-hill-monument",
+      "boston-ray-and-maria-stata-center"
+    ]
+  },
+  {
+    "id": "chicago-875-north-michigan-avenue",
+    "center": [
+      41.88062,
+      -87.619855
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "chicago-875-north-michigan-avenue",
+      "soldier-field"
+    ]
+  },
+  {
+    "id": "copenhagen-grundtvigs-church",
+    "center": [
+      55.716583,
+      12.53361
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "copenhagen-grundtvigs-church"
+    ]
+  },
+  {
+    "id": "detroit-belle-isle-aquarium",
+    "center": [
+      42.3529042,
+      -83.0254764
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "detroit-belle-isle-aquarium",
+      "detroit-ford-piquette-avenue-plant"
+    ]
+  },
+  {
+    "id": "losangeles-bmo-stadium",
+    "center": [
+      34.043214,
+      -118.26393
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "losangeles-bmo-stadium",
+      "losangeles-los-angeles-memorial-coliseum",
+      "dodger-stadium"
+    ]
+  },
+  {
+    "id": "melbourne-albert-park-grand-prix-circuit",
+    "center": [
+      -37.836385,
+      144.976115
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "melbourne-albert-park-grand-prix-circuit",
+      "melbourne-national-tennis-centre"
+    ]
+  },
+  {
+    "id": "miami-vizcaya-museum-gardens",
+    "center": [
+      25.74361,
+      -80.21028
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "miami-vizcaya-museum-gardens"
+    ]
+  },
+  {
+    "id": "montreal-biosphere",
+    "center": [
+      45.4994959,
+      -73.562086
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "montreal-biosphere",
+      "montreal-casino-montreal",
+      "montreal-congregation-shaar-hashomayim"
+    ]
+  },
+  {
+    "id": "newyorkcity-little-island",
+    "center": [
+      40.74194,
+      -74.01028
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "newyorkcity-little-island"
+    ]
+  },
+  {
+    "id": "paris-accor-arena",
+    "center": [
+      48.85204,
+      2.33236
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "paris-accor-arena",
+      "paris-apple-champs-elysees",
+      "paris-bibliotheque-nationale-de-france",
+      "paris-dome-de-paris",
+      "paris-musee-dorsay",
+      "paris-palais-de-lelysee",
+      "paris-pantheon",
+      "paris-paris-expo-porte-de-versailles",
+      "paris-place-de-la-concorde",
+      "paris-place-de-la-madeleine",
+      "paris-place-vendome",
+      "paris-rodin-museum",
+      "arenes-de-lutece"
+    ]
+  },
+  {
+    "id": "paris-parc-des-princes",
+    "center": [
+      48.844295,
+      2.24972
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "paris-parc-des-princes",
+      "paris-roland-garros",
+      "paris-stade-jean-bouin"
+    ]
+  },
+  {
+    "id": "paris-stade-yves-du-manoir",
+    "center": [
+      48.92944,
+      2.24806
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "paris-stade-yves-du-manoir"
+    ]
+  },
+  {
+    "id": "phoenix-modern-manor",
+    "center": [
+      33.49596,
+      -112.08404
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "phoenix-modern-manor"
+    ]
+  },
+  {
+    "id": "stockholm-3arena",
+    "center": [
+      59.292205,
+      18.084315
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "stockholm-3arena",
+      "stockholm-avicii-arena"
+    ]
+  },
+  {
+    "id": "sydney-accor-stadium",
+    "center": [
+      -33.84722,
+      151.06306
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "sydney-accor-stadium"
+    ]
+  },
+  {
+    "id": "sydney-allianz-stadium",
+    "center": [
+      -33.8675,
+      151.214955
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "sydney-allianz-stadium",
+      "sydney-sydney-cricket-ground",
+      "sydney-taronga-zoo",
+      "sydney-quad",
+      "sydney-football-stadium"
+    ]
+  },
+  {
+    "id": "toronto-bmo-field",
+    "center": [
+      43.65544,
+      -79.4067095
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "toronto-bmo-field",
+      "toronto-casa-loma",
+      "toronto-exhibition-place",
+      "toronto-royal-ontario-museum"
+    ]
+  },
+  {
+    "id": "washingtondc-founders-library",
+    "center": [
+      38.900695,
+      -77.0459835
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "washingtondc-founders-library",
+      "washingtondc-the-pentagon",
+      "washingtondc-tomb-of-the-unknown-soldier",
+      "washingtondc-washington-national-cathedral"
+    ]
+  },
+  {
+    "id": "baghdad",
+    "center": [
+      33.348,
+      44.344
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "baghdad"
+    ]
+  },
+  {
+    "id": "guggenheim-abu-dhabi",
+    "center": [
+      24.53659,
+      54.399485
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "guggenheim-abu-dhabi",
+      "louvre-abu-dhabi"
+    ]
+  },
+  {
+    "id": "haydarpasa",
+    "center": [
+      41.01353,
+      29.015655
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "haydarpasa",
+      "besiktas-stadium",
+      "sukru-saracoglu-stadium"
+    ]
+  },
+  {
+    "id": "heaven-altar",
+    "center": [
+      39.8792592,
+      116.40669
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "heaven-altar",
+      "heaven-east-annex",
+      "heaven-imperial-hall",
+      "heaven-vault",
+      "heaven-west-annex",
+      "temple-of-heaven"
+    ]
+  },
+  {
+    "id": "ibn-tulun",
+    "center": [
+      30.02889,
+      31.24944
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "ibn-tulun"
+    ]
+  },
+  {
+    "id": "kinkaku-ji",
+    "center": [
+      35.01725,
+      135.75675
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "kinkaku-ji",
+      "kiyomizu"
+    ]
+  },
+  {
+    "id": "lotte-adventure",
+    "center": [
+      37.51108,
+      127.09819
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "lotte-adventure"
+    ]
+  },
+  {
+    "id": "luz",
+    "center": [
+      -23.535,
+      -46.63528
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "luz"
+    ]
+  },
+  {
+    "id": "montjuic-tower",
+    "center": [
+      41.3838795,
+      2.1624545
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "montjuic-tower",
+      "sagrada-familia"
+    ]
+  },
+  {
+    "id": "moscow-university",
+    "center": [
+      55.71014,
+      37.570835
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "moscow-university",
+      "shukhov"
+    ]
+  },
+  {
+    "id": "qatar-national-museum",
+    "center": [
+      25.2879,
+      51.5494
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "qatar-national-museum"
+    ]
+  },
+  {
+    "id": "rikers-island-jails",
+    "center": [
+      40.7925,
+      -73.88187
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "rikers-island-jails"
+    ]
+  },
+  {
+    "id": "tokyo-tower",
+    "center": [
+      35.6820551,
+      139.7493895
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "tokyo-tower",
+      "korakuen-stadium",
+      "tokyo-dome"
+    ]
+  },
+  {
+    "id": "al-merrikh-stadium",
+    "center": [
+      15.6413,
+      32.47159
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "al-merrikh-stadium"
+    ]
+  },
+  {
+    "id": "alvear-y-tagle-stadium",
+    "center": [
+      -34.6087875,
+      -58.381104
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "alvear-y-tagle-stadium",
+      "la-bombonera"
+    ]
+  },
+  {
+    "id": "cape-town-stadium",
+    "center": [
+      -33.90345,
+      18.41115
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "cape-town-stadium"
+    ]
+  },
+  {
+    "id": "estadio-da-luz-1954",
+    "center": [
+      38.758294,
+      -9.1710235
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "estadio-da-luz-1954",
+      "estadio-jose-alvalade",
+      "estadio-jose-alvalade-1956"
+    ]
+  },
+  {
+    "id": "estadio-nacional-de-brasilia",
+    "center": [
+      -15.78351,
+      -47.89937
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "estadio-nacional-de-brasilia"
+    ]
+  },
+  {
+    "id": "hong-kong-stadium",
+    "center": [
+      22.27316,
+      114.18902
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "hong-kong-stadium"
+    ]
+  },
+  {
+    "id": "incheon-munhak-stadium",
+    "center": [
+      37.43506,
+      126.69075
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "incheon-munhak-stadium"
+    ]
+  },
+  {
+    "id": "izmir-ataturk-stadium",
+    "center": [
+      38.43498,
+      27.17801
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "izmir-ataturk-stadium"
+    ]
+  },
+  {
+    "id": "jalisco-stadium",
+    "center": [
+      20.70481,
+      -103.32768
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "jalisco-stadium"
+    ]
+  },
+  {
+    "id": "king-baudouin-stadium",
+    "center": [
+      50.89575,
+      4.33418
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "king-baudouin-stadium"
+    ]
+  },
+  {
+    "id": "kingdome",
+    "center": [
+      47.593463,
+      -122.332348
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "kingdome",
+      "lumen-field",
+      "t-mobile-park"
+    ]
+  },
+  {
+    "id": "mohammed-bin-zayed-stadium",
+    "center": [
+      24.45276,
+      54.3922
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "mohammed-bin-zayed-stadium"
+    ]
+  },
+  {
+    "id": "mohammed-v-stadium",
+    "center": [
+      33.58285,
+      -7.64682
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "mohammed-v-stadium"
+    ]
+  },
+  {
+    "id": "nagoya-dome",
+    "center": [
+      35.18595,
+      136.9474
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "nagoya-dome"
+    ]
+  },
+  {
+    "id": "national-stadium",
+    "center": [
+      1.304359,
+      103.8744805
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "national-stadium",
+      "national-stadium-1973"
+    ]
+  },
+  {
+    "id": "old-trafford",
+    "center": [
+      53.46314,
+      -2.29138
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "old-trafford"
+    ]
+  },
+  {
+    "id": "qingdao-conson-stadium",
+    "center": [
+      36.10319,
+      120.44033
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "qingdao-conson-stadium"
+    ]
+  },
+  {
+    "id": "stadio-partenopeo",
+    "center": [
+      40.859722,
+      14.293333
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "stadio-partenopeo"
+    ]
+  },
+  {
+    "id": "stadion-der-weltjugend",
+    "center": [
+      52.533889,
+      13.376667
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "stadion-der-weltjugend"
+    ]
+  },
+  {
+    "id": "strawberry-arena",
+    "center": [
+      59.37252,
+      18.00054
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "strawberry-arena"
+    ]
+  },
+  {
+    "id": "thuwunna-stadium",
+    "center": [
+      16.82135,
+      96.1868
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "thuwunna-stadium"
+    ]
+  },
+  {
+    "id": "tianhe-stadium",
+    "center": [
+      23.14053,
+      113.31936
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "tianhe-stadium"
+    ]
+  },
+  {
+    "id": "tianjin-olympic-center-stadium",
+    "center": [
+      39.07356,
+      117.16949
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "tianjin-olympic-center-stadium"
+    ]
+  },
+  {
+    "id": "tulane-stadium",
+    "center": [
+      29.942778,
+      -90.1175
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "tulane-stadium"
+    ]
+  },
+  {
+    "id": "villa-park",
+    "center": [
+      52.50896,
+      -1.88492
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "villa-park"
+    ]
+  },
+  {
+    "id": "waldstadion",
+    "center": [
+      50.0686,
+      8.64541
+    ],
+    "half_width_m": 5000,
+    "models": [
+      "waldstadion"
+    ]
+  }
+]

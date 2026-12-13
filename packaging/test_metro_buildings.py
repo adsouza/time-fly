@@ -225,7 +225,12 @@ def _check_district(key, target, boxes, assets, index):
     assert np.isclose((east - west) * sx, 10000)
     frames = []
     for i, (w, s, e, n, _, _) in enumerate(index):
-        if w <= east * 1e7 and e >= west * 1e7 and s <= north * 1e7 and n >= south * 1e7:
+        if (
+            w <= east * 1e7
+            and e >= west * 1e7
+            and s <= north * 1e7
+            and n >= south * 1e7
+        ):
             frames.extend(decode((assets / f"{i}.ohb").read_bytes()))
     data = np.concatenate(frames)
     dx = np.abs(data["lon"] * 1e-7 - lon) * sx
@@ -246,16 +251,84 @@ def _check_district(key, target, boxes, assets, index):
         assert np.sum(core & (data["height"] >= 1000)) >= 10, key
 
 
+def test_model_windows_cover_every_catalog_anchor():
+    landmarks = ROOT / "data/landmarks"
+    entries = json.loads((landmarks / "landmarks.json").read_bytes())["entries"]
+    entries += json.loads((landmarks / "stadiums.json").read_bytes())["stadiums"]
+    routes = {key: boxes for key, _, boxes in windows()}
+    margin = 1000 / METRES
+
+    def covers(boxes, anchor):
+        lat, lon = anchor
+        dx = margin / np.cos(np.radians(lat))
+        return any(
+            w <= lon - dx and e >= lon + dx and s <= lat - margin and n >= lat + margin
+            for w, s, e, n in boxes
+        )
+
+    by_id = {}
+    for entry in entries:
+        by_id.setdefault(entry["id"], []).append(entry["anchor"])
+        assert any(covers(boxes, entry["anchor"]) for boxes in routes.values()), entry[
+            "id"
+        ]
+
+    assigned = set()
+    for filename in ("models.json", "model-edges.json"):
+        path = ROOT / "data/buildings/modern" / filename
+        for site in json.loads(path.read_bytes()):
+            boxes = routes["model-" + site["id"]]
+            assert site["models"]
+            for key in site["models"]:
+                assert key not in assigned
+                assigned.add(key)
+                (anchor,) = by_id[key]
+                assert covers(boxes, anchor), key
+    assert len(assigned) == 1036
+
+
+def test_mapped_buildings_around_models():
+    catalog = ROOT / "data/landmarks"
+    sites = json.loads((catalog / "landmarks.json").read_bytes())["entries"]
+    sites += json.loads((catalog / "stadiums.json").read_bytes())["stadiums"]
+    lat, lon = np.array([site["anchor"] for site in sites]).T
+    x, y = lon * 1e7, lat * 1e7
+    dy = 1000 * 1e7 / METRES
+    dx = dy / np.cos(np.radians(lat))
+    nearby = shapely.STRtree(shapely.box(x - dx, y - dy, x + dx, y + dy))
+    found = np.zeros(len(sites), dtype=bool)
+    assets = ROOT / "crates/timefly/assets/modern-buildings"
+    index = json.loads((ROOT / "data/buildings/modern/index.json").read_bytes())
+    for j, (w, s, e, n, start, end) in enumerate(index):
+        assert (start, end) == (2026, 2027)
+        ids = nearby.query(shapely.box(w, s, e, n))
+        if found[ids].all():
+            continue
+        data = np.concatenate(list(decode((assets / f"{j}.ohb").read_bytes())))
+        for i in ids[~found[ids]]:
+            east = (data["lon"] - x[i]) / dx[i]
+            north = (data["lat"] - y[i]) / dy
+            found[i] = np.any(east**2 + north**2 <= 1)
+    # No mapped parent >= 36 square metres within 1 km in this release.
+    assert {sites[i]["id"] for i in np.flatnonzero(~found)} == {
+        "stonehenge",
+        "delta-oesterdam",
+        "pueblo-bonito",
+    }
+
+
 def test_shipped_approaches():
     directory = ROOT / "data/buildings/modern"
     audit = json.loads((directory / "audit.json").read_bytes())
     index = json.loads((directory / "index.json").read_bytes())
     assets = ROOT / "crates/timefly/assets/modern-buildings"
     routes = list(windows())
-    original = [key for key, _, _ in routes if not key.startswith("district-")]
+    original = [
+        key for key, _, _ in routes if not key.startswith(("district-", "model-"))
+    ]
     assert len({key.rsplit("-", 1)[0] for key in original}) == 104
     assert len(original) == 109
-    assert len(routes) == len(audit["approaches"]) == 225
+    assert len(routes) == len(audit["approaches"]) == 907
     assert len({key for key, _, _ in routes}) == len(routes)
     assert audit["district_margins_m"] == [5000]
     cursor = total = size = 0
@@ -276,6 +349,7 @@ def test_shipped_approaches():
             assert bounds(rows) == index[cursor]
             frames.append(rows)
             cursor += 1
+        assert frames and row["buildings"] > 0, key
         data = np.concatenate(frames)
         assert len(data) == sum(row["heights"].values())
         total += len(data)
@@ -306,7 +380,9 @@ def test_shipped_approaches():
                 & (np.abs(data["lat"] - 436490000) < 50000)
                 & (np.abs(data["lon"] + 793790000) < 50000)
             )
-        if key.startswith("district-"):
+        if key.startswith("model-"):
+            assert centre["half_width_m"] == 5000
+        elif key.startswith("district-"):
             assert centre["half_width_m"] == 5000
             _check_district(key, centre["target"], boxes, assets, index)
         else:
