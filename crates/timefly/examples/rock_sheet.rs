@@ -17,6 +17,8 @@
 //!   the cell's biome; the sea a flat translucent plane. A perspective camera looks north.
 //! - Prints each feature's triangles and meshing time, and exits once the screenshot is saved.
 
+mod capture_lock;
+
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
@@ -234,6 +236,7 @@ fn main() -> Result<(), String> {
         .and_then(|s| s.parse::<u32>().ok())
         .unwrap_or(0);
 
+    let _capture = capture_lock::acquire()?;
     let rows = cells(salt).len().div_ceil(COLUMNS);
     let centre_of = |i: usize| {
         Vec3::new(

@@ -41,6 +41,10 @@
 //! skips the wireframe shot. Exits with an error if the region never appears. Set a fresh
 //! `TIMEFLY_LOG_DIR` per run.
 //!
+//! On macOS the capture examples wait for one another before starting the renderer.
+//! The same user lock covers a whole batch, including runs from renamed binaries and
+//! other worktrees. It releases on exit. Leave the lock file in place.
+//!
 //! A sixth argument `AGL_M` places the camera that many metres above `max(ground, 0)` at the
 //! region's centre instead of [`CAMERA_START_ALTITUDE_M`]. Heights outside the flight clearance
 //! and absolute ceiling at that centre cause the tour to exit with an error.
@@ -240,6 +244,8 @@
 //! arguments: `--no-rivers` turns the continental pass off, so the region has no rivers or lakes
 //! (the water still draws its sea and discards over dry land); `--no-water` hides the water
 //! entirely.
+
+mod capture_lock;
 
 use std::path::PathBuf;
 
@@ -2861,6 +2867,13 @@ fn main() -> AppExit {
                 return AppExit::error();
             }
         },
+    };
+    let _capture = match capture_lock::acquire() {
+        Ok(guard) => guard,
+        Err(e) => {
+            eprintln!("{e}");
+            return AppExit::error();
+        }
     };
     let batch = shots.len() > 1;
     for shot in &shots {
