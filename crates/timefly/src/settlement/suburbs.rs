@@ -396,6 +396,7 @@ mod tests {
             temple: None,
             bazaars: 0,
             port: false,
+            carthage: false,
         };
         let site = Site {
             origin: SiteOrigin::Fabric(d),

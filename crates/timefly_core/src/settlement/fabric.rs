@@ -67,6 +67,11 @@ const STREAM_TURN: u32 = 3;
 const STREAM_SHIFT: u32 = 4;
 const STREAM_WIDTH: u32 = 5;
 const STREAM_CHURCH: u32 = 6;
+const STREAM_HOUSE_TYPE: u32 = 8;
+const STREAM_PARAPET: u32 = 9;
+const STREAM_PLASTER: u32 = 10;
+const STREAM_FRONTAGE: u32 = 11;
+const STREAM_DEPTH: u32 = 12;
 
 /// One district of a recorded city (module docs).
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -97,6 +102,8 @@ pub struct District {
     pub bazaars: u8,
     /// This district serves the dated port on the city’s waterfront.
     pub port: bool,
+    /// The Punic and Roman districts around Byrsa have mixed courtyard plots.
+    pub carthage: bool,
 }
 
 /// What a city's streets are laid with (Tony asked for cobbles, 2026-12-09), drawn by the
@@ -584,6 +591,8 @@ pub fn districts(fp: &CityFootprint) -> Vec<([i32; 2], District)> {
                     temple: None,
                     bazaars: 0,
                     port: false,
+                    carthage: fp.name == "Carthage"
+                        && matches!(fp.style, Style::Hippodamian | Style::Castrum),
                 },
             ));
         }
@@ -709,6 +718,7 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
             let slots = match g.fill {
                 Fill::Rows if brownstones => rows(size, [6.3, 16.]),
                 Fill::Rows => rows(size, g.house_m),
+                Fill::Packed if d.carthage => carthage_plots(size, g.house_m, site.seed, k),
                 Fill::Packed => packed(size, g.house_m),
             };
             let (bs, bc) = yaw.sin_cos();
@@ -750,7 +760,31 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
                 }
                 let width = 0.92 + 0.08 * unit(STREAM_WIDTH, h);
                 let [hlo, hhi] = g.height_m;
-                let height = (hlo + (hhi - hlo) * unit(STREAM_HEIGHT, h) as f32) * rise;
+                let draw = unit(STREAM_HEIGHT, h) as f32;
+                let mut height = (hlo + (hhi - hlo) * draw) * rise;
+                let mut form = g.form;
+                let mut material = g.material;
+                if d.carthage {
+                    // An illustrative mix of low workshops, courtyard houses and
+                    // occasional upper floors. Keep the busier Roman centre taller.
+                    let narrow = slot.half[0] < 0.42 * g.house_m[0];
+                    if unit(STREAM_HOUSE_TYPE, h) < if narrow { 0.68 } else { 0.14 } {
+                        form = FORM_HOUSE;
+                        height = (3.8 + draw * 2.4) * rise;
+                    } else {
+                        let floors = if draw < 0.22 {
+                            1.
+                        } else if draw < 0.82 {
+                            2.
+                        } else {
+                            3.
+                        };
+                        height = (floors * 3.1 + unit(STREAM_PARAPET, h) as f32) * rise;
+                    }
+                    if unit(STREAM_PLASTER, h) < 0.32 {
+                        material = MATERIAL_MUD_BRICK;
+                    }
+                }
                 houses.push(Building {
                     footprint: OrientedRect {
                         centre: to_site(u, v),
@@ -758,8 +792,8 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
                         yaw: turn + yaw + slot.yaw,
                     },
                     height_m: height,
-                    form: g.form,
-                    material: g.material,
+                    form,
+                    material,
                 });
                 block_of.push(Some(this_block));
             }
@@ -1196,6 +1230,41 @@ fn rows(size: [f64; 2], house: [f64; 2]) -> Vec<Slot> {
         row(inner, [edge_u, 0.0], false, -1.0);
     }
     out
+}
+
+/// Redistribute the same lots within a block. Adjacent rows share a back wall
+/// and each row has its own frontages. The outer street lines stay fixed.
+fn carthage_plots(size: [f64; 2], house: [f64; 2], seed: u32, block: u64) -> Vec<Slot> {
+    let cols = (size[0] / house[0]).floor().max(1.) as usize;
+    let rows = (size[1] / house[1]).floor().max(1.) as usize;
+    let mut slots = Vec::with_capacity(cols * rows);
+    let cut = |axis: usize, count: usize, i: usize, row: usize| {
+        let key = block * 4096 + (row * 64 + i) as u64;
+        let shift = if i == 0 || i == count {
+            0.
+        } else {
+            let stream = [STREAM_FRONTAGE, STREAM_DEPTH][axis];
+            (seed_unit_at(seed, stream, key) - 0.5) * 0.48
+        };
+        size[axis] * ((i as f64 + shift) / count as f64 - 0.5)
+    };
+    for j in 0..rows {
+        let (back, front) = (cut(1, rows, j, 0), cut(1, rows, j + 1, 0));
+        let mut left = cut(0, cols, 0, j);
+        for i in 0..cols {
+            let right = cut(0, cols, i + 1, j);
+            slots.push(Slot {
+                centre: [(left + right) / 2., (back + front) / 2.],
+                half: [
+                    (right - left - PARTY_GAP_M) / 2.,
+                    (front - back - PARTY_GAP_M) / 2.,
+                ],
+                yaw: 0.,
+            });
+            left = right;
+        }
+    }
+    slots
 }
 
 /// Plots filling a block `size` long and deep, `house` wide and deep, wall to wall.
