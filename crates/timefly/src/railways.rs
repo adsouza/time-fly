@@ -2,6 +2,7 @@
 //! cells followed by 12-byte edges (see packaging/bake_railways.py). Published
 //! tiles wrap that same byte stream in a single Zstandard frame.
 mod bridge;
+mod cable;
 mod mountain;
 mod streetcars;
 mod traffic;
@@ -167,7 +168,12 @@ impl Plugin for RailwayPlugin {
             .init_asset_loader::<Loader>()
             .add_systems(
                 Update,
-                (sync, traffic::drive::<false>, traffic::drive::<true>)
+                (
+                    sync,
+                    traffic::drive::<false>,
+                    traffic::drive::<true>,
+                    cable::move_cars,
+                )
                     .chain()
                     .after(TerrainSceneSystems),
             );
@@ -305,6 +311,8 @@ struct Build {
     routes: traffic::Graph<false>,
     trams: traffic::Graph<true>,
     decks: streetcars::Decks,
+    tram_tracks: streetcars::Decks,
+    cars: Vec<cable::Car>,
     profiles: Vec<bridge::Profile>,
     structures: bridge::Structure,
     cuts: mountain::Cuts,
@@ -314,7 +322,7 @@ struct Build {
 }
 
 impl Build {
-    fn collect(
+    fn collect<const TRAM: bool>(
         &mut self,
         scene: &TerrainScene,
         center: DVec2,
@@ -330,10 +338,14 @@ impl Build {
                 continue;
             }
             let class = classes.get(index).copied().unwrap_or(0);
-            let tram = class >= streetcars::FIRST;
-            let coord = |i| f64::from(word(i) as i16) * if tram { 5e-6 } else { 1e-5 };
+            let class = if TRAM {
+                class | streetcars::NETWORK
+            } else {
+                class
+            };
+            let coord = |i| f64::from(word(i) as i16) * if TRAM { 5e-6 } else { 1e-5 };
             let geo = |i| [cell.lat + coord(i + 2), cell.lon + coord(i)];
-            if !tram && crate::landmarks::channel_terminals::replaces_track(geo(0), geo(4), year) {
+            if !TRAM && crate::landmarks::channel_terminals::replaces_track(geo(0), geo(4), year) {
                 continue;
             }
             let point = |i| {
@@ -354,10 +366,10 @@ impl Build {
             let unit = delta / length;
             let along = -a.dot(unit);
             let nearest = a + unit * along;
-            let survey = if tram {
+            let survey = if TRAM {
                 Some(urban::Survey::GROUND)
             } else {
-                urban::Survey::decode(word(8), word(10))
+                urban::Survey::decode(word(8), word(10), class)
             };
             let radius = if survey.is_some() {
                 BUILDING_RADIUS
@@ -367,7 +379,7 @@ impl Build {
             if (a + unit * along.clamp(0., length)).length_squared() <= radius * radius {
                 self.clearance.add(a + center, b + center, survey.is_some());
             }
-            let range = if tram { TRAM_RADIUS } else { RADIUS };
+            let range = if TRAM { TRAM_RADIUS } else { RADIUS };
             let half = (range * range - nearest.length_squared()).sqrt();
             if !half.is_finite() {
                 continue;
@@ -378,6 +390,11 @@ impl Build {
                 // Surface tracks stop at the airfield boundary. Check long
                 // spans in pieces so rail tunnels never paint over a runway.
                 let mut emit = |x: f64, y: f64| {
+                    if TRAM {
+                        let point = |p: DVec2| Vec3::new(p.x as f32, 0., p.y as f32);
+                        self.tram_tracks
+                            .add(point(a + unit * x), point(a + unit * y));
+                    }
                     self.edges.push((
                         a + unit * x,
                         a + unit * y,
@@ -415,7 +432,7 @@ impl Build {
     }
 
     fn strip(&mut self, scene: &TerrainScene, center: DVec2, profile: bridge::Profile) {
-        let tram = profile.class >= streetcars::FIRST;
+        let tram = profile.class & streetcars::NETWORK != 0;
         let (a, b) = (profile.a, profile.b);
         let delta = b - a;
         let length = delta.length();
@@ -423,7 +440,7 @@ impl Build {
         let base = self.points.len() as u32;
         let monorail = profile
             .survey
-            .is_some_and(|v| v.style == urban::Style::Monorail);
+            .is_some_and(|v| matches!(v.style, urban::Style::Monorail | urban::Style::Suspended));
         let panels = if tram && !self.decks.is_empty() {
             profile.panels()
         } else {
@@ -507,7 +524,7 @@ impl Build {
                     here.y - lift - terrain
                 };
                 if let Some((prev, raised, prior)) = last {
-                    if profile.class == 0
+                    if matches!(profile.class, 0 | traffic::LIGHT_RAIL)
                         && mapped.is_some()
                         && !monorail
                         && dist < TRAM_RADIUS + 20.
@@ -590,7 +607,7 @@ impl Build {
                 .map(|pair| (Vec3::from(pair[0]) + Vec3::from(pair[1])) * 0.5)
                 .collect();
             if tram {
-                self.trams.add(profile.class, points);
+                self.trams.add(profile.class & !streetcars::NETWORK, points);
             } else {
                 self.routes.add(profile.class, points);
             }
@@ -678,11 +695,12 @@ fn sync(
             .filter(|r| r.distance(eye) < RESERVE_RADIUS + 500.)
             .collect();
         st.trams.retain(&cells);
+        cable::collect(&mut build, scene, eye, year);
         for cell in cells {
             if year >= 1885
                 && let Some((data, classes)) = st.trams.get(&cell)
             {
-                build.collect(scene, eye, year, cell, data, classes);
+                build.collect::<true>(scene, eye, year, cell, data, classes);
             }
             if INDEX[cell.tile] == 0 {
                 continue;
@@ -696,7 +714,7 @@ fn sync(
                 let end = tile.offset(cell.slot + 1);
                 let data = &tile.0[HEADER + start..HEADER + end];
                 let classes = tile.1.get(start / 12..end / 12).unwrap_or_default();
-                build.collect(scene, eye, year, cell, data, classes);
+                build.collect::<false>(scene, eye, year, cell, data, classes);
             }
         }
         st.loaded = st.tiles.values().filter(resolved).count();
@@ -713,7 +731,18 @@ fn sync(
         let mut sampled = 0;
         while let Some((a, b, survey, class)) = build.edges.pop() {
             let mut profile = bridge::Profile::sample(&scene.grid, st.center, a, b, survey);
-            profile.class = class;
+            // Elevated trams occur in both exports. Keep the surveyed deck,
+            // but let the streetcar dispatcher own the overlapping service.
+            profile.class = if class == traffic::LIGHT_RAIL
+                && build
+                    .tram_tracks
+                    .height((a + b) * 0.5, (b - a).normalize_or_zero())
+                    .is_some()
+            {
+                0
+            } else {
+                class
+            };
             sampled += profile.panels() + 1;
             build.profiles.push(profile);
             if sampled >= 8192 && !build.edges.is_empty() {
@@ -724,8 +753,14 @@ fn sync(
         mountain::grade(&mut build.profiles);
         // Profiles are popped from the end. Build surveyed decks before
         // laying streetcar rails, preserving order within each network.
-        if build.profiles.iter().any(|p| p.class >= streetcars::FIRST) {
-            build.profiles.sort_by_key(|p| p.class < streetcars::FIRST);
+        if build
+            .profiles
+            .iter()
+            .any(|p| p.class & streetcars::NETWORK != 0)
+        {
+            build
+                .profiles
+                .sort_by_key(|p| p.class & streetcars::NETWORK == 0);
         }
     }
     let limit = build.points.len() + 2048;
@@ -743,7 +778,7 @@ fn sync(
         material.extension.rail_cuts =
             buffers.add(std::mem::take(&mut finished.cuts).buffer(st.center));
     }
-    if finished.points.is_empty() {
+    if finished.points.is_empty() && finished.cars.is_empty() {
         return;
     }
     let mat = st.material.get_or_insert_with(|| {
@@ -755,16 +790,23 @@ fn sync(
         })
     });
     let structure = std::mem::take(&mut finished.structures).mesh();
+    let cars = std::mem::take(&mut finished.cars);
     let mut track = commands.spawn((
         std::mem::take(&mut finished.routes),
         std::mem::take(&mut finished.trams),
-        Mesh3d(meshes.add(finished.mesh())),
-        MeshMaterial3d(mat.clone()),
+        Transform::default(),
+        Visibility::Inherited,
         ScatterAnchor {
             local_m: DVec3::new(st.center.x, 0., st.center.y),
         },
         RenderLayers::layer(TERRAIN_LAYER),
     ));
+    if !finished.points.is_empty() {
+        track.insert((
+            Mesh3d(meshes.add(finished.mesh())),
+            MeshMaterial3d(mat.clone()),
+        ));
+    }
     if let Some(mesh) = structure {
         let material = st.bridge_material.get_or_insert_with(|| {
             materials.add(StandardMaterial {
@@ -778,6 +820,24 @@ fn sync(
             MeshMaterial3d(material.clone()),
             RenderLayers::layer(TERRAIN_LAYER),
         ));
+    }
+    if !cars.is_empty() {
+        let material = materials.add(StandardMaterial {
+            perceptual_roughness: 0.7,
+            ..default()
+        });
+        let mut stock = HashMap::new();
+        for car in cars {
+            let mesh = stock
+                .entry(car.kind)
+                .or_insert_with(|| meshes.add(car.mesh()));
+            track.with_child((
+                Mesh3d(mesh.clone()),
+                MeshMaterial3d(material.clone()),
+                RenderLayers::layer(TERRAIN_LAYER),
+                car,
+            ));
+        }
     }
     st.entity = Some(track.id());
 }
@@ -972,7 +1032,10 @@ mod tests {
                 assert!(frame.starts_with(&ZSTD_MAGIC), "{name}");
                 let tile = Tile::parse(frame).unwrap();
                 assert_eq!(tile.1.len(), (tile.0.len() - HEADER) / 12, "{name}");
-                assert!(tile.1.iter().all(|&class| class <= 5), "{name}");
+                assert!(
+                    tile.1.iter().all(|&class| class <= traffic::SUSPENDED),
+                    "{name}"
+                );
                 assert!(
                     tile.0 == std::fs::read(baked.join(&name)).unwrap(),
                     "{name}"
@@ -984,64 +1047,92 @@ mod tests {
         };
         // Probe the actual spans in the shipped, compressed tiles. The
         // nearby cell can also contain unrelated surface and dated tracks.
-        use urban::Style::{Brick, Concrete, Monorail, Steel};
-        for (lat, lon, style, heavy_rail) in [
-            (41.88574, -87.62783, Steel, false),
-            (40.74766, -73.88370, Steel, false),
-            (52.52258, 13.40227, Brick, true),
+        use traffic::{LIGHT_RAIL, STRADDLE, SUBWAY, SUSPENDED};
+        use urban::Style::{Brick, Concrete, Monorail, Steel, Suspended};
+        let mut tiles = HashMap::new();
+        for (lat, lon, style, expected) in [
+            (41.88574, -87.62783, Steel, SUBWAY),
+            (40.74766, -73.88370, Steel, SUBWAY),
+            (52.52258, 13.40227, Brick, 4),
             // Vancouver's Expo, Millennium and Canada lines, then the KL Monorail.
-            (49.25682, -123.06916, Concrete, false),
-            (49.25984, -123.03810, Concrete, false),
-            (49.17262, -123.13651, Concrete, false),
-            (3.15113, 101.71032, Monorail, false),
-            (3.14344, 101.70282, Concrete, false), // Ampang and Sri Petaling
-            (3.09061, 101.74053, Concrete, false), // KL Kajang Line
+            (49.25682, -123.06916, Concrete, SUBWAY),
+            (49.25984, -123.03810, Concrete, SUBWAY),
+            (49.17262, -123.13651, Concrete, SUBWAY),
+            (3.15113, 101.71032, Monorail, STRADDLE),
+            (3.14344, 101.70282, Concrete, LIGHT_RAIL), // Ampang and Sri Petaling
+            (3.09061, 101.74053, Concrete, SUBWAY),     // KL Kajang Line
             // Regional transit outside the detailed city boxes.
-            (47.61899, -122.34757, Monorail, false), // Seattle
-            (29.55330, 106.54732, Monorail, false),  // Chongqing
-            (51.25590, 7.14844, Monorail, false),    // Wuppertal
-            (6.24979, -75.56854, Concrete, false),   // Medellin
-            (8.98722, 38.76001, Concrete, false),    // Addis Ababa
-            (22.15414, 113.55178, Concrete, false),  // Macau
+            (47.61899, -122.34757, Monorail, STRADDLE), // Seattle
+            (29.55330, 106.54732, Monorail, STRADDLE),  // Chongqing
+            (51.25590, 7.14844, Suspended, SUSPENDED),  // Wuppertal
+            (51.48587, 7.41639, Suspended, SUSPENDED),  // Dortmund
+            (51.28068, 6.77588, Suspended, SUSPENDED),  // Düsseldorf
+            (35.32857, 139.51611, Suspended, SUSPENDED), // Shonan
+            (35.61483, 140.11858, Suspended, SUSPENDED), // Chiba
+            (30.47144, 114.48962, Suspended, SUSPENDED), // Wuhan
+            (6.24979, -75.56854, Concrete, SUBWAY),     // Medellin
+            (8.98722, 38.76001, Concrete, LIGHT_RAIL),  // Addis Ababa
+            (22.15414, 113.55178, Concrete, LIGHT_RAIL), // Macau
             // Conventional rail keeps its traffic over the mapped spans.
-            (51.50571, -0.08823, Concrete, true),   // London
-            (-37.88656, 145.05973, Concrete, true), // Melbourne
+            (51.50571, -0.08823, Concrete, 1),   // London
+            (-37.88656, 145.05973, Concrete, 1), // Melbourne
         ] {
-            let found = nearby(lat, lon, RESERVE_RADIUS)
+            let mut found = false;
+            let mut graph = traffic::Graph::<false>::default();
+            for c in nearby(lat, lon, 1000.)
                 .into_iter()
                 .filter(|c| INDEX[c.tile] != 0)
-                .any(|c| {
-                    let t =
-                        Tile::parse(std::fs::read(root.join(format!("{}.rail", c.tile))).unwrap())
-                            .unwrap();
-                    t.0[HEADER + t.offset(c.slot)..HEADER + t.offset(c.slot + 1)]
-                        .as_chunks::<12>()
-                        .0
-                        .iter()
-                        .enumerate()
-                        .any(|(index, e)| {
-                            let class = t.1[t.offset(c.slot) / 12 + index];
-                            let word = |i: usize| u16::from_le_bytes([e[i], e[i + 1]]);
-                            let Some(deck) = urban::Survey::decode(word(8), word(10)) else {
-                                return false;
-                            };
-                            let point = |i| {
-                                DVec2::new(
-                                    (c.lon - lon + f64::from(word(i) as i16) * 1e-5)
-                                        * lat.to_radians().cos(),
-                                    c.lat - lat + f64::from(word(i + 2) as i16) * 1e-5,
-                                ) * 111_200.
-                            };
-                            let a = point(0);
-                            let d = point(4) - a;
-                            let u = (-a.dot(d) / d.length_squared()).clamp(0., 1.);
-                            (class != 0) == heavy_rail
-                                && deck.style == style
-                                && deck.at(u) >= 6.
-                                && (a + u * d).length() < 10.
-                        })
+            {
+                let t = tiles.entry(c.tile).or_insert_with(|| {
+                    Tile::parse(std::fs::read(root.join(format!("{}.rail", c.tile))).unwrap())
+                        .unwrap()
                 });
-            assert!(found, "missing {style:?} at {lat},{lon}");
+                let first = t.offset(c.slot) / 12;
+                for (index, e) in t.0[HEADER + t.offset(c.slot)..HEADER + t.offset(c.slot + 1)]
+                    .as_chunks::<12>()
+                    .0
+                    .iter()
+                    .enumerate()
+                {
+                    let class = t.1[first + index];
+                    if class != expected {
+                        continue;
+                    }
+                    let word = |i: usize| u16::from_le_bytes([e[i], e[i + 1]]);
+                    let Some(deck) = urban::Survey::decode(word(8), word(10), class) else {
+                        continue;
+                    };
+                    let point = |i| {
+                        DVec2::new(
+                            (c.lon - lon + f64::from(word(i) as i16) * 1e-5)
+                                * lat.to_radians().cos(),
+                            c.lat - lat + f64::from(word(i + 2) as i16) * 1e-5,
+                        ) * 111_200.
+                    };
+                    let a = point(0);
+                    let b = point(4);
+                    let d = b - a;
+                    let u = (-a.dot(d) / d.length_squared()).clamp(0., 1.);
+                    found |= deck.style == style && deck.at(u) >= 6. && (a + u * d).length() < 10.;
+                    if class >= SUBWAY {
+                        graph.add(
+                            class,
+                            vec![
+                                Vec3::new(a.x as f32, deck.at(0.), a.y as f32),
+                                Vec3::new(b.x as f32, deck.at(1.), b.y as f32),
+                            ],
+                        );
+                    }
+                }
+            }
+            assert!(found, "missing {style:?} service {expected} at {lat},{lon}");
+            if expected >= SUBWAY {
+                assert_eq!(
+                    graph.nearby_service(Vec3::Y * 10.),
+                    Some(expected),
+                    "no route at {lat},{lon}"
+                );
+            }
         }
         for (lat, lon) in [
             (38.87, -99.32),

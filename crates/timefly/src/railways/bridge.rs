@@ -91,7 +91,7 @@ impl Profile {
         let f = (u - i as f64) as f32;
         // A mapped waterfront street may be wet on the coarse water grid.
         // Stay at the quay height used by settlement roads, with a short ramp.
-        let clearance = if self.class >= streetcars::FIRST {
+        let clearance = if self.class & streetcars::NETWORK != 0 {
             crate::settlement::SHORE_HEIGHT_M
         } else {
             CLEARANCE
@@ -127,7 +127,7 @@ pub(super) fn connect(edges: &mut [Profile]) {
     let mut ends: HashMap<(Key, bool), Vec<(usize, usize)>> = HashMap::new();
     let mut queue = VecDeque::new();
     for (i, e) in edges.iter().enumerate() {
-        let tram = e.class >= streetcars::FIRST;
+        let tram = e.class & streetcars::NETWORK != 0;
         ends.entry((key(e.a), tram)).or_default().push((i, 0));
         ends.entry((key(e.b), tram))
             .or_default()
@@ -139,7 +139,7 @@ pub(super) fn connect(edges: &mut [Profile]) {
     while let Some(i) = queue.pop_front() {
         let e = &mut edges[i];
         let n = e.panels();
-        let tram = e.class >= streetcars::FIRST;
+        let tram = e.class & streetcars::NETWORK != 0;
         for j in 0..n {
             if let Some(l) = e.samples[j] {
                 improve(&mut e.samples[j + 1], l.advance(e.step));
@@ -322,7 +322,7 @@ mod tests {
         assert_eq!(edges[2].deck(80.), None);
         assert!(!edges[1].wet(0));
         let mut tram = edge(100., 200.);
-        tram.class = streetcars::FIRST;
+        tram.class = streetcars::NETWORK | 6;
         let mut crossing = [edge(0., 100.), tram];
         crossing[0].samples[10] = edges[0].samples[9];
         connect(&mut crossing);
@@ -335,7 +335,7 @@ mod tests {
     #[test]
     fn urban_supports_are_finite_and_leave_open_spans() {
         use urban::Style::*;
-        for style in [Steel, Brick, Concrete, Earth, Monorail] {
+        for style in [Steel, Brick, Concrete, Earth, Monorail, Suspended] {
             let mut mesh = Structure::default();
             mesh.urban_span(
                 Vec3::Y * 8.,
@@ -362,6 +362,13 @@ mod tests {
                 assert!(remainder.is_empty());
                 for tri in triangles {
                     let points = tri.map(|i| mesh.positions[i as usize]);
+                    if style == Suspended {
+                        assert!(
+                            points.iter().all(|p| p[1] >= 8.)
+                                || points.iter().all(|p| p[2] < -1.8)
+                                || points.iter().all(|p| p[2] > 1.8)
+                        );
+                    }
                     assert!(
                         points.iter().all(|p| p[1] > 3.)
                             || points.iter().all(|p| p[0] < 4.)

@@ -9,7 +9,9 @@ use std::{collections::BTreeMap, io::Read};
 
 const LINES: &[u8] = include_bytes!("../../../../data/streetcars/lines.bin");
 pub(super) const DIRECTED: u8 = 128;
-pub(super) const FIRST: u8 = 6;
+// Only used in the shared mesh and bridge builder. Streetcar and railway
+// exports have overlapping class numbers and different coordinate scales.
+pub(super) const NETWORK: u8 = 64;
 
 fn word(bytes: &[u8]) -> usize {
     u32::from_le_bytes(bytes[..4].try_into().unwrap()) as usize
@@ -125,11 +127,7 @@ mod tests {
             let raw = decode(word(row)).unwrap();
             let (edges, classes) = raw.split_at(raw.len() / 13 * 12);
             assert!(!edges.is_empty());
-            assert!(
-                classes
-                    .iter()
-                    .all(|c| (FIRST..=11).contains(&(c & !DIRECTED)))
-            );
+            assert!(classes.iter().all(|c| (6..=11).contains(&(c & !DIRECTED))));
             dated |= edges.as_chunks::<12>().0.iter().any(|e| {
                 active(
                     u16::from_le_bytes([e[8], e[9]]),

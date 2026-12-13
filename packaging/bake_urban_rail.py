@@ -22,7 +22,7 @@ import numpy as np
 import osmium
 import shapely
 
-from bake_railways import _traffic
+from bake_railways import _inactive, _traffic
 from rail_viaducts import city_windows, graded_edges, write_grades
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,16 +36,38 @@ BOXES = json.loads((DATA / "boxes.json").read_text())
 GROUND, STEEL, BRICK, CONCRETE, EARTH, MONORAIL = range(1, 7)
 METRO = ("subway", "light_rail", "monorail", "tram")
 TYPES = (*METRO, "rail", "narrow_gauge", "disused")
-# Only map elevated trams and monorails. Keep ground links for calculating
-# approach slopes, then drop flat track rather than paving over city streets.
-ELEVATED_ONLY = -1
+SUBWAY, LIGHT_RAIL, STRADDLE, SUSPENDED = range(6, 10)
+# The regional layer omits monorail:type. Only match mapped monorail
+# segments within these systems' footprints (west, south, east, north).
+# See data/README.md for system types.
+SUSPENDED_SYSTEMS = {
+    "Wuppertal": (7.06, 51.22, 7.23, 51.28),
+    "Dortmund": (7.40, 51.48, 7.43, 51.50),
+    "Düsseldorf": (6.76, 51.27, 6.79, 51.30),
+    "Chiba": (140.10, 35.60, 140.20, 35.65),
+    "Shonan": (139.48, 35.30, 139.54, 35.36),
+    "Wuhan": (114.48, 30.41, 114.51, 30.51),
+}
 
 
 def _service(tags):
     kind = tags["railway"]
-    if kind in ("tram", "monorail"):
-        return ELEVATED_ONLY
-    return _traffic(kind, tags.get("name", ""), tags)
+    if kind not in METRO:
+        return _traffic(kind, tags.get("name", ""), tags), False
+    # Use ground links for grading, but omit flat street tram and monorail edges.
+    elevated_only = kind in ("tram", "monorail")
+    if _inactive(tags) or tags.get("access") in ("no", "private"):
+        return 0, elevated_only
+    if kind == "monorail":
+        return STRADDLE, True
+    return SUBWAY if kind == "subway" else LIGHT_RAIL, elevated_only
+
+
+def _suspended(a, b):
+    lon, lat = ((x + y) / 200_000 for x, y in zip(a, b))
+    return any(
+        w <= lon <= e and s <= lat <= n for w, s, e, n in SUSPENDED_SYSTEMS.values()
+    )
 
 
 def _style(tags, city):
@@ -265,14 +287,19 @@ def _transit_profiles(ways):
     # Prefer a tagged service to an unclassified duplicate, independently
     # of source order.
     edges = {}
-    for edge, service in _edges(ways):
-        edges[edge] = max(edges.get(edge, service), service)
+    for edge, (service, elevated_only) in _edges(ways):
+        # A tram and a light rail way can share a surface section. Keep it
+        # whenever either source carries the line all the way down to grade.
+        previous, raised_only = edges.get(edge, (0, True))
+        edges[edge] = max(previous, service), raised_only and elevated_only
     ordered = sorted(edges.items())
     del edges
-    for a, b, code, service in _profiles(ordered):
-        if service == ELEVATED_ONLY and code >> 12 == GROUND:
+    for a, b, code, (service, elevated_only) in _profiles(ordered):
+        if elevated_only and code >> 12 == GROUND:
             continue
-        yield a, b, code, max(service, 0)
+        if service == STRADDLE and _suspended(a, b):
+            service = SUSPENDED
+        yield a, b, code, service
 
 
 @traced
