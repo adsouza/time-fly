@@ -48,7 +48,7 @@ on:
       - 'packaging/stage_railways.py'
       - 'crates/timefly/src/railways.rs'
       - 'crates/timefly/src/railways/**'
-      - 'data/railways/traffic.bin'
+      - 'data/railways/**'
       - 'packaging/native_downloads.py'
       - 'data/native_downloads.json'
       - 'packaging/bake_railways.py'

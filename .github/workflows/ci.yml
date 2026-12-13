@@ -690,6 +690,7 @@ jobs:
       - name: Check railway coverage across continents and eras
         if: matrix.suite != 'core'
         run: |
+          uv run --script packaging/test_urban_rail.py
           export TIMEFLY_STAGED_RAILWAYS="$RUNNER_TEMP/staged-railways"
           uv run --script packaging/stage_railways.py crates/timefly/assets/railways "$TIMEFLY_STAGED_RAILWAYS"
           cargo test --locked --profile ci-test -p timefly --lib railways::tests::shipped_network_spans_six_continents_and_both_eras -- --ignored --exact

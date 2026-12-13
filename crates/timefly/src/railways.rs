@@ -4,6 +4,7 @@
 mod bridge;
 mod mountain;
 mod traffic;
+mod urban;
 use crate::terrain::material::TerrainMaterial;
 use crate::{
     fly_camera::FlyState,
@@ -39,19 +40,32 @@ pub(crate) fn empty_cuts() -> ShaderBuffer {
 const INDEX: &[u8; 2592] = include_bytes!("../assets/railways/index.bin");
 const HEADER: usize = 2501 * 4;
 const ZSTD_MAGIC: [u8; 4] = [0x28, 0xb5, 0x2f, 0xfd];
-// Largest raw tile in the pinned bake is 3,102,404 bytes.
+// Largest raw tile in the pinned bake is 3,277,592 bytes.
 const MAX_TILE_BYTES: u64 = 4 * 1024 * 1024;
 const RADIUS: f64 = 6000.;
 const MAX_HALF_WIDTH: f64 = 5.;
 // Include the canopy prefetch ring, tile diagonal, and 400 m between rebuilds.
 const RESERVE_RADIUS: f64 = 9000.;
+// Modern buildings cache whole 4 km tiles within 12 km. Cover the far
+// corner, a site's reach and the 400 m between rebuilds.
+const BUILDING_RADIUS: f64 = crate::settlement::BUILDING_BLOCK_RANGE_M as f64
+    + crate::settlement::tiles::SETTLEMENT_TILE_M * std::f64::consts::SQRT_2
+    + crate::settlement::tiles::SITE_REACH_M
+    + 400.;
 pub(crate) const CROWN_SHARE: f64 = 0.75;
 const BIN: f64 = 128.;
 
 #[derive(Default)]
 pub(crate) struct RailClearance {
     airfields: Vec<timefly_core::aviation::Strip>,
-    bins: HashMap<(i32, i32), Vec<(DVec2, DVec2)>>,
+    bins: HashMap<(i32, i32), Vec<RailSegment>>,
+    has_survey: bool,
+}
+
+struct RailSegment {
+    a: DVec2,
+    b: DVec2,
+    surveyed: bool,
 }
 
 impl RailClearance {
@@ -61,17 +75,45 @@ impl RailClearance {
         (lo.y..=hi.y).flat_map(move |z| (lo.x..=hi.x).map(move |x| (x, z)))
     }
 
-    fn add(&mut self, a: DVec2, b: DVec2) {
+    fn add(&mut self, a: DVec2, b: DVec2, surveyed: bool) {
+        self.has_survey |= surveyed;
         // Short spans keep a diagonal line from filling a square of bins.
         let n = (a.distance(b) / BIN).ceil().max(1.) as usize;
         let mut from = a;
         for i in 1..=n {
             let to = a.lerp(b, i as f64 / n as f64);
             for key in Self::bins_for(from.min(to), from.max(to)) {
-                self.bins.entry(key).or_default().push((from, to));
+                self.bins.entry(key).or_default().push(RailSegment {
+                    a: from,
+                    b: to,
+                    surveyed,
+                });
             }
             from = to;
         }
+    }
+
+    pub(crate) fn overlaps_building(&self, f: &timefly_core::settlement::OrientedRect) -> bool {
+        if !self.has_survey {
+            return false;
+        }
+        let centre = DVec2::from(f.centre);
+        let half = DVec2::from(f.half);
+        let radius = (half + 3.).length();
+        let axis = DVec2::new(f.yaw.cos(), -f.yaw.sin());
+        Self::bins_for(centre - radius, centre + radius).any(|key| {
+            self.bins.get(&key).is_some_and(|edges| {
+                edges.iter().any(|edge| {
+                    edge.surveyed
+                        && timefly_core::works::segment_meets_rect(
+                            edge.a,
+                            edge.b,
+                            (centre, axis, half),
+                            3.,
+                        )
+                })
+            })
+        })
     }
 
     pub(crate) fn allows(&self, position: DVec3, height: f32) -> bool {
@@ -85,7 +127,7 @@ impl RailClearance {
         let radius = MAX_HALF_WIDTH + CROWN_SHARE * f64::from(height);
         !Self::bins_for(p - radius, p + radius).any(|key| {
             self.bins.get(&key).is_some_and(|edges| {
-                edges.iter().any(|&(a, b)| {
+                edges.iter().any(|&RailSegment { a, b, .. }| {
                     let d = b - a;
                     let t = ((p - a).dot(d) / d.length_squared()).clamp(0., 1.);
                     p.distance_squared(a + t * d) <= radius * radius
@@ -204,12 +246,12 @@ struct Cell {
     lon: f64,
     lat: f64,
 }
-fn nearby(lat: f64, lon: f64) -> Vec<Cell> {
+fn nearby(lat: f64, lon: f64, radius: f64) -> Vec<Cell> {
     // No mapped railways above 85 degrees. Pad the search by half an edge.
     if lat.abs() > 85. {
         return vec![];
     }
-    let dy = RESERVE_RADIUS / 110000.;
+    let dy = radius / 110000.;
     let dx = dy / (lat.abs() + dy).to_radians().cos();
     let span = |p: f64, r: f64| {
         ((p - r - 0.05) * 10.).floor() as i32..=((p + r + 0.05) * 10.).floor() as i32
@@ -256,7 +298,7 @@ struct Tracks {
 #[derive(Default)]
 struct Build {
     clearance: RailClearance,
-    edges: Vec<(DVec2, DVec2, u8)>,
+    edges: Vec<(DVec2, DVec2, Option<urban::Survey>, u8)>,
     routes: traffic::Graph,
     profiles: Vec<bridge::Profile>,
     structures: bridge::Structure,
@@ -299,10 +341,14 @@ impl Build {
             let unit = delta / length;
             let along = -a.dot(unit);
             let nearest = a + unit * along;
-            if (a + unit * along.clamp(0., length)).length_squared()
-                <= RESERVE_RADIUS * RESERVE_RADIUS
-            {
-                self.clearance.add(a + center, b + center);
+            let survey = urban::Survey::decode(word(8), word(10));
+            let radius = if survey.is_some() {
+                BUILDING_RADIUS
+            } else {
+                RESERVE_RADIUS
+            };
+            if (a + unit * along.clamp(0., length)).length_squared() <= radius * radius {
+                self.clearance.add(a + center, b + center, survey.is_some());
             }
             let half = (RADIUS * RADIUS - nearest.length_squared()).sqrt();
             if !half.is_finite() {
@@ -314,8 +360,16 @@ impl Build {
                 let class = tile.1.get(first + index).copied().unwrap_or(0);
                 // Surface tracks stop at the airfield boundary. Check long
                 // spans in pieces so rail tunnels never paint over a runway.
+                let mut emit = |x: f64, y: f64| {
+                    self.edges.push((
+                        a + unit * x,
+                        a + unit * y,
+                        survey.map(|s| s.clip(x / length, y / length)),
+                        class,
+                    ));
+                };
                 if self.clearance.airfields.is_empty() {
-                    self.edges.push((a + unit * lo, a + unit * hi, class));
+                    emit(lo, hi);
                     continue;
                 }
                 let mut start = None;
@@ -330,14 +384,14 @@ impl Build {
                         .any(|r| r.reserve(center + a + unit * ((x + y) * 0.5)))
                     {
                         if let Some(begin) = start.take() {
-                            self.edges.push((begin, a + unit * x, class));
+                            emit(begin, x);
                         }
                     } else {
-                        start.get_or_insert(a + unit * x);
+                        start.get_or_insert(x);
                     }
                 }
                 if let Some(begin) = start {
-                    self.edges.push((begin, a + unit * hi, class));
+                    emit(begin, hi);
                 }
             }
         }
@@ -366,7 +420,9 @@ impl Build {
             } else {
                 0.
             };
-            let width = if deck.is_some() || shift != 0. {
+            let mapped = profile.survey.filter(|v| v.style != urban::Style::Ground);
+            let rise = mapped.map_or(0., |v| v.at(s / length));
+            let width = if profile.survey.is_some() || deck.is_some() || shift != 0. {
                 2.
             } else {
                 (2. + dist / 1800.).min(MAX_HALF_WIDTH)
@@ -377,6 +433,9 @@ impl Build {
                 drawn_ground_m(&scene.grid, &scene.settings, q.x, q.y, lod)
             });
             let terrain = (heights[0] + heights[1]) * 0.5;
+            if rise > 0. {
+                heights = [terrain + rise; 2];
+            }
             if shift != 0. && deck.is_none() {
                 let bed = profile.ground[station] + shift;
                 let blend = (shift.abs() / 1.5).min(1.);
@@ -408,20 +467,22 @@ impl Build {
                 };
                 if let Some((prev, raised, prior)) = last {
                     let wet = profile.wet(station - 1) || profile.wet(station);
-                    let span = raised || elevated;
-                    if span {
-                        let end = station == panels || !elevated || (wet && !profile.wet(station));
-                        let pier = !supported || station % 5 == 1 || wet != wet_before;
-                        self.structures.span(
+                    let across = Vec3::new(side.x as f32, 0., side.y as f32);
+                    let span = raised || elevated || mapped.is_some();
+                    if let Some(v) = mapped.filter(|v| !wet || v.style != urban::Style::Earth) {
+                        self.structures.urban_span(
                             prev,
                             here,
-                            Vec3::new(side.x as f32, 0., side.y as f32),
-                            wet,
-                            pier,
-                            end,
+                            across,
+                            v.style,
+                            [v.at((station - 1) as f64 / panels as f64), rise],
+                            station % 3 == 1,
                         );
+                    } else if span {
+                        let end = station == panels || !elevated || (wet && !profile.wet(station));
+                        let pier = !supported || station % 5 == 1 || wet != wet_before;
+                        self.structures.span(prev, here, across, wet, pier, end);
                     }
-                    let across = Vec3::new(side.x as f32, 0., side.y as f32);
                     if !span && prior.min(delta) < -0.05 {
                         self.structures.cutting(
                             &mut self.cuts,
@@ -536,9 +597,17 @@ fn sync(
         let (lat, lon) = geo_to_latlon(render_to_geo(
             scene.grid.spec.frame().local_to_dir(eye.x, eye.y),
         ));
-        let cells = nearby(lat, lon);
-        st.tiles.retain(|id, _| cells.iter().any(|c| c.tile == *id));
         let year = scene.grid.spec.snapshot.calendar_year().floor() as i32;
+        let cells = nearby(
+            lat,
+            lon,
+            if year == PRESENT_YEAR_CE {
+                BUILDING_RADIUS
+            } else {
+                RESERVE_RADIUS
+            },
+        );
+        st.tiles.retain(|id, _| cells.iter().any(|c| c.tile == *id));
         let mut build = Build::default();
         build.clearance.airfields = timefly_core::aviation::strips(&scene.grid.spec)
             .into_iter()
@@ -565,8 +634,8 @@ fn sync(
     // Bound terrain sampling per frame, including single-threaded web builds.
     if !build.edges.is_empty() {
         let mut sampled = 0;
-        while let Some((a, b, class)) = build.edges.pop() {
-            let mut profile = bridge::Profile::sample(&scene.grid, st.center, a, b);
+        while let Some((a, b, survey, class)) = build.edges.pop() {
+            let mut profile = bridge::Profile::sample(&scene.grid, st.center, a, b, survey);
             profile.class = class;
             sampled += profile.panels() + 1;
             build.profiles.push(profile);
@@ -701,7 +770,15 @@ mod tests {
         let mut field = RailClearance::default();
         let at = |x, z| DVec3::new(x, 100., z);
         assert!(field.allows(at(0., 0.), 20.));
-        field.add(DVec2::splat(-512.), DVec2::splat(128.));
+        field.add(DVec2::splat(-512.), DVec2::splat(128.), true);
+        let mut block = timefly_core::settlement::OrientedRect {
+            centre: [0., 0.],
+            half: [20., 5.],
+            yaw: 0.3,
+        };
+        assert!(field.overlaps_building(&block));
+        block.centre = [40., 0.];
+        assert!(!field.overlaps_building(&block));
         assert!(!field.allows(at(-256., -256.), 10.));
         assert!(!field.allows(at(128., 148.), 20.));
         assert!(field.allows(at(128., 148.1), 20.));
@@ -790,6 +867,46 @@ mod tests {
         } else {
             baked
         };
+        // Probe the actual spans in the shipped, compressed tiles. The
+        // nearby cell can also contain unrelated surface and dated tracks.
+        use urban::Style::{Brick, Steel};
+        for (lat, lon, style, heavy_rail) in [
+            (41.88574, -87.62783, Steel, false),
+            (40.74766, -73.88370, Steel, false),
+            (52.52258, 13.40227, Brick, true),
+        ] {
+            let found = nearby(lat, lon, RESERVE_RADIUS).into_iter().any(|c| {
+                let t = Tile::parse(std::fs::read(root.join(format!("{}.rail", c.tile))).unwrap())
+                    .unwrap();
+                t.0[HEADER + t.offset(c.slot)..HEADER + t.offset(c.slot + 1)]
+                    .as_chunks::<12>()
+                    .0
+                    .iter()
+                    .enumerate()
+                    .any(|(index, e)| {
+                        let class = t.1[t.offset(c.slot) / 12 + index];
+                        let word = |i: usize| u16::from_le_bytes([e[i], e[i + 1]]);
+                        let Some(deck) = urban::Survey::decode(word(8), word(10)) else {
+                            return false;
+                        };
+                        let point = |i| {
+                            DVec2::new(
+                                (c.lon - lon + f64::from(word(i) as i16) * 1e-5)
+                                    * lat.to_radians().cos(),
+                                c.lat - lat + f64::from(word(i + 2) as i16) * 1e-5,
+                            ) * 111_200.
+                        };
+                        let a = point(0);
+                        let d = point(4) - a;
+                        let u = (-a.dot(d) / d.length_squared()).clamp(0., 1.);
+                        (class != 0) == heavy_rail
+                            && deck.style == style
+                            && deck.at(u) >= 6.
+                            && (a + u * d).length() < 10.
+                    })
+            });
+            assert!(found, "missing {style:?} at {lat},{lon}");
+        }
         for (lat, lon) in [
             (38.87, -99.32),
             (51.53, -0.12),
@@ -799,7 +916,7 @@ mod tests {
             (-34.6, -58.4),
         ] {
             let mut found = [false; 2];
-            for c in nearby(lat, lon) {
+            for c in nearby(lat, lon, RESERVE_RADIUS) {
                 let path = root.join(format!("{}.rail", c.tile));
                 let t = Tile::parse(std::fs::read(path).unwrap()).unwrap();
                 for (i, edge) in t.0[HEADER + t.offset(c.slot)..HEADER + t.offset(c.slot + 1)]

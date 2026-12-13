@@ -8,6 +8,7 @@ use timefly_core::{
     region::{frame::FrameBasis, noise::hash3},
     settlement::{
         Building, Layout, OrientedRect, Path, Site, SiteCarry, SiteOrigin,
+        architecture::{Design, brownstone_share},
         fabric::{District, Surface},
         layout::{FORM_HOUSE, MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK, MATERIAL_REED},
         sites::seed_unit_at,
@@ -128,6 +129,7 @@ impl Plan {
 struct Lots {
     district: District,
     seed: u32,
+    brownstones: f64,
     occupied: SurveyGround,
     layout: Layout,
 }
@@ -173,6 +175,29 @@ impl Lots {
         });
     }
 
+    /// A common building line, depth and roofline along each side of a
+    /// street. Keep the stair and landing inside the plot. Reserve individual
+    /// houses so a crossing or measured roof can interrupt a row.
+    fn row_house(&mut self, p: DVec2, front: DVec2, pitch: f64, height_m: f32) {
+        let footprint = OrientedRect {
+            centre: p.to_array(),
+            half: [0.5 * pitch - 0.01, 8.],
+            yaw: front.x.atan2(front.y),
+        };
+        if !self.inside(p) || self.occupied.overlaps(&footprint) {
+            return;
+        }
+        let [a, b, c, d] = footprint.corners().map(DVec2::from);
+        self.occupied.insert([a, b, c]);
+        self.occupied.insert([a, c, d]);
+        self.layout.buildings.push(Building {
+            footprint,
+            form: Design::Brownstone.form(),
+            material: MATERIAL_BAKED_BRICK,
+            height_m,
+        });
+    }
+
     fn frontage(
         &mut self,
         a: DVec2,
@@ -186,8 +211,6 @@ impl Lots {
             return;
         };
         let length = a.distance(b);
-        let pitch = 28. - 7. * f64::from(self.district.core) / 255.;
-        let count = (length / pitch).round().max(1.) as usize;
         let seed = hash3(
             [
                 a.x.round() as i32,
@@ -196,6 +219,16 @@ impl Lots {
             ],
             self.seed,
         );
+        let row = !head
+            && length >= 12.
+            && self.brownstones > 0.
+            && seed_unit_at(seed, 12, 0) < self.brownstones;
+        let pitch = if row {
+            6.3
+        } else {
+            28. - 7. * f64::from(self.district.core) / 255.
+        };
+        let count = (length / pitch).round().max(1.) as usize;
         for i in 0..count {
             let mid = a.lerp(b, (i as f64 + 0.5) / count as f64);
             let step = (b - a) * 0.5 / count as f64;
@@ -205,6 +238,14 @@ impl Lots {
                 continue;
             }
             for (j, side) in [axis.perp(), -axis.perp()].into_iter().enumerate() {
+                if row {
+                    let p = mid + side * (half + 10.5);
+                    if mapped || !covered(p) {
+                        let height = 11.5 + 1.6 * seed_unit_at(seed, 13, j as u64) as f32;
+                        self.row_house(p, -side, length / count as f64, height);
+                    }
+                    continue;
+                }
                 let k = (u64::from(seed) << 32) | (i * 2 + j) as u64;
                 let p = mid
                     + side * (half + 9. + 4. * seed_unit_at(self.seed, 9, k))
@@ -278,6 +319,11 @@ impl Infill {
             lots: Lots {
                 district: d,
                 seed: site.seed,
+                brownstones: brownstone_share(
+                    lat,
+                    lon,
+                    f64::from(timefly_core::deep_time::PRESENT_YEAR_CE),
+                ),
                 occupied: SurveyGround::default(),
                 layout: Layout::default(),
             },
@@ -398,6 +444,38 @@ mod tests {
             assert!(DVec2::new(s, c).dot(axis.perp()) * side.signum() < -0.9999);
         }
         assert!(sides.iter().all(|&n| n > 0));
+    }
+
+    #[test]
+    fn brownstones_form_continuous_rows_on_both_sides_of_a_street() {
+        let mut survey = Survey::default();
+        let axis = DVec2::new(3., 4.).normalize();
+        Arc::make_mut(&mut survey.streets).insert(1, -axis * 110., axis * 110., 4.);
+        for (lat, lon) in [(40.667, -73.981), (40.747, -73.947), (42.342, -71.074)] {
+            let layout = scene(lat, lon, &survey);
+            let mut sides = [Vec::new(), Vec::new()];
+            for b in layout.buildings {
+                if b.form != Design::Brownstone.form() {
+                    continue;
+                }
+                let f = b.footprint;
+                let p = DVec2::from(f.centre);
+                let side = axis.perp().dot(p);
+                if (side.abs() - 14.5).abs() > 0.001 {
+                    continue;
+                }
+                assert_eq!(f.half[1], 8.);
+                assert!(f.to_local(0., 0.)[1] > 14.);
+                sides[usize::from(side > 0.)].push((p.dot(axis), f.half[0]));
+            }
+            for row in sides {
+                assert!(row.len() >= 28, "{lat}, {lon} has {} houses", row.len());
+                for pair in row.windows(2) {
+                    let gap = pair[1].0 - pair[0].0 - pair[0].1 - pair[1].1;
+                    assert!((0.01..0.03).contains(&gap));
+                }
+            }
+        }
     }
 
     #[test]

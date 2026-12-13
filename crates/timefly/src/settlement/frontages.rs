@@ -66,6 +66,65 @@ impl StreetFrontages {
         })
     }
 
+    /// A narrow, low measured house may take the rowhouse finish if a
+    /// street identifies its front. Only permute axes and reverse direction,
+    /// preserving all four measured lot corners and the reported height.
+    pub(super) fn brownstone(
+        &self,
+        mut lot: OrientedRect,
+        height: f32,
+        basis: &FrameBasis,
+        year: f64,
+    ) -> Option<OrientedRect> {
+        use timefly_core::{
+            geo::{geo_to_latlon, render_to_geo},
+            settlement::{architecture::brownstone_share, sites::seed_unit_at},
+        };
+        if self.streets.is_empty() || !(9.0..=15.5).contains(&height) {
+            return None;
+        }
+        if lot.half[0] > lot.half[1] {
+            lot.half.swap(0, 1);
+            lot.yaw += FRAC_PI_2;
+        }
+        let [width, depth] = lot.half;
+        if !(2.4..=3.95).contains(&width) || !(6.0..=11.5).contains(&depth) {
+            return None;
+        }
+        let p = DVec2::from(lot.centre);
+        let (lat, lon) = geo_to_latlon(render_to_geo(basis.local_to_dir(p.x, p.y)));
+        let share = brownstone_share(lat, lon, year);
+        if share == 0. {
+            return None;
+        }
+        let front = DVec2::new(lot.yaw.sin(), lot.yaw.cos());
+        let reach = depth + 12.;
+        let (sign, id, _) = cells(p - reach, p + reach)
+            .filter_map(|key| self.cells.get(&key))
+            .flatten()
+            .filter_map(|&i| {
+                let s = self.streets[i];
+                let axis = (s.b - s.a).normalize();
+                let along = (p - s.a).dot(axis);
+                if axis.dot(front).abs() > 0.25 || !(0.0..=s.a.distance(s.b)).contains(&along) {
+                    return None;
+                }
+                let offset = (s.a + axis * along - p).dot(front);
+                let gap = offset.abs() - depth - s.half;
+                (-1.0..=10.)
+                    .contains(&gap)
+                    .then_some((offset.signum(), s.id, gap))
+            })
+            .min_by(|a, b| a.2.total_cmp(&b.2).then(a.1.cmp(&b.1)))?;
+        if seed_unit_at((id >> 32) as u32, 12, id) >= share {
+            return None;
+        }
+        if sign < 0. {
+            lot.yaw += std::f64::consts::PI;
+        }
+        Some(lot)
+    }
+
     /// A corner can have two eligible frontages. Pick the nearest one with room for
     /// the whole footprint after its turn and setback. Preserve the source side of the street.
     fn fit(
@@ -431,5 +490,31 @@ mod tests {
                 < 1e-9
         );
         assert!((aa.yaw - a.yaw - (new.yaw - old.yaw)).abs() < 1e-9);
+    }
+    #[test]
+    fn mapped_brownstone_keeps_its_extent_and_turns_its_short_side_to_the_street() {
+        use timefly_core::{
+            geo::{geo_to_render, latlon_to_geo},
+            region::frame::RegionFrame,
+        };
+        let basis = RegionFrame {
+            center: geo_to_render(latlon_to_geo(40.667, -73.981)),
+        }
+        .basis();
+        let mut streets = StreetFrontages::default();
+        let lot = OrientedRect {
+            centre: [0., 0.],
+            half: [8., 3.],
+            yaw: 0.,
+        };
+        let style = |roads: &StreetFrontages, h, year| roads.brownstone(lot, h, &basis, year);
+        assert!(style(&streets, 12., 2026.).is_none());
+        streets.insert(1, DVec2::new(-15., -50.), DVec2::new(-15., 50.), 4.);
+        let f = style(&streets, 12., 2026.).unwrap();
+        assert_eq!(f.half, [3., 8.]);
+        assert!(f.yaw.sin() < -0.99);
+        assert!(f.corners().iter().all(|&[x, z]| lot.contains(x, z, 0.001)));
+        assert!(style(&streets, 30., 2026.).is_none());
+        assert!(style(&streets, 12., 1800.).is_none());
     }
 }

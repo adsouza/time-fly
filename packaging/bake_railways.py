@@ -6,6 +6,7 @@
 
 import argparse
 import hashlib
+import json
 import math
 import os
 import re
@@ -15,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import zlib
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -122,6 +124,10 @@ def bake(modern, history, out):
                 )
                 stats["dated_edges" if start else "modern_edges"] += 1
 
+    survey = ROOT / "data/railways"
+    boxes = json.loads((survey / "boxes.json").read_text())
+    mask = shapely.union_all([shapely.box(*b) for b in boxes.values()])
+    shapely.prepare(mask)
     db = duckdb.connect(config={"threads": 1})
     rows = db.execute(
         """select kind, name, geometry from read_parquet(?)
@@ -131,8 +137,17 @@ def bake(modern, history, out):
     while batch := rows.fetchmany(2048):
         for kind, name, geom in batch:
             stats[kind] += 1
-            for line in shapely.get_parts(shapely.from_wkb(geom)):
-                add(list(line.coords), 0, 0, _traffic(kind, name or ""))
+            track = shapely.from_wkb(geom)
+            if mask.intersects(track):
+                track = track.difference(mask)
+            for line in shapely.get_parts(track):
+                if line.geom_type == "LineString":
+                    add(list(line.coords), 0, 0, _traffic(kind, name or ""))
+    # Only modern records (start == 0) reuse the end year for the deck
+    # style and endpoint heights. Old modern records have a zero here.
+    raw = zlib.decompress((survey / "survey.zlib").read_bytes())
+    for x, y, u, v, code, service in struct.iter_unpack("<iiiiHB", raw):
+        add([(x / 1e5, y / 1e5), (u / 1e5, v / 1e5)], 0, code, service)
     with history.open("rb") as f:
         for way in ijson.items(f, "elements.item", use_float=True):
             if is_test_feature(f"w{way['id']}", way["tags"]):

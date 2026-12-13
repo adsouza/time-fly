@@ -215,6 +215,23 @@ pub fn terrace_levels(b: &Building, ground_at: impl Fn([f64; 2]) -> f32) -> (f32
 }
 
 impl PlacedBuilding {
+    fn style_mapped_house(&mut self, source: &SettlementSource, survey: &super::survey::Survey) {
+        use timefly_core::settlement::architecture::Design;
+        let spec = &source.grid.spec;
+        if self.building.form == FORM_HOUSE
+            && let Some(lot) = survey.streets.brownstone(
+                self.building.footprint,
+                self.building.height_m,
+                &spec.frame().basis(),
+                spec.snapshot.calendar_year(),
+            )
+        {
+            self.building.footprint = lot;
+            self.building.form = Design::Brownstone.form();
+            self.mesh = super::meshes::regional_index(Design::Brownstone);
+        }
+    }
+
     /// Its colliders: a box over its footprint from its base to its top, and its platform's.
     /// A mesh with a courtyard ([`has_courtyard`]) has four, one per wing of rooms, so its
     /// courtyard stays open to the sky as drawn. That goes by the mesh, not the layout's form:
@@ -247,7 +264,18 @@ impl PlacedBuilding {
             Some(Design::BallCourt) => Some((0.76, 0.24, 1., 1.)),
             _ => None,
         };
-        let parts = if let Some((offset, width, depth, _)) = passage {
+        // The unbuilt part of the front garden stays flyable beside and
+        // above the stoop. The garden is still reserved for plant placement.
+        let brownstone = self.building.form == Design::Brownstone.form();
+        let parts = if brownstone {
+            let end = f64::from(super::meshes::FRONT);
+            [
+                Some(([0., (end - 0.5) * hz], [hx, (end + 0.5) * hz])),
+                None,
+                None,
+                None,
+            ]
+        } else if let Some((offset, width, depth, _)) = passage {
             let side = |x| Some(([x, 0.], [hx * width, hz * depth]));
             [side(hx * offset), side(-hx * offset), None, None]
         } else if has_courtyard(self.mesh) {
@@ -313,7 +341,21 @@ impl PlacedBuilding {
                 yaw: f.yaw as f32,
             }
         });
-        building.chain(stack).chain(lintel).chain(platform)
+        let stoop = brownstone.then(|| {
+            let end = f64::from(super::meshes::FRONT);
+            part(
+                (
+                    [-2. * hx / 3., (end + 0.5) * hz],
+                    [0.28 * hx, (0.5 - end) * hz],
+                ),
+                h * (super::meshes::STOOP + 0.08),
+            )
+        });
+        building
+            .chain(stoop)
+            .chain(stack)
+            .chain(lintel)
+            .chain(platform)
     }
 }
 
@@ -341,6 +383,7 @@ impl TileLayout {
 pub struct SettlementSource {
     /// The region's built works (airport strips, landmarks), which houses keep off.
     pub works: Arc<timefly_core::works::Works>,
+    rails: Option<Arc<crate::railways::RailClearance>>,
     pub grid: Arc<RegionGrid>,
     pub settings: LodSettings,
     pub kits: &'static KitTable,
@@ -372,6 +415,7 @@ impl SettlementSource {
                 timefly_core::works::Works::for_region_with(&grid.spec, &walls)
                     .with_canals(crate::region::canals::courses(), &grid.spec),
             ),
+            rails: None,
             landuse,
             first_farming: first_farming(Chronology::shipped(), Regions::shipped(), centre),
             city_footprints: footprint::region_footprints(&grid),
@@ -578,7 +622,11 @@ impl Placement {
         };
         let f = &b.footprint;
         if (band != Band::Mapped
-            && (skyline.overlaps(f)
+            && (source
+                .rails
+                .as_ref()
+                .is_some_and(|rails| rails.overlaps_building(f))
+                || skyline.overlaps(f)
                 || survey.blocks.overlaps(f)
                 || survey.generated_only.overlaps(f)))
             || survey.ground.overlaps(f)
@@ -880,10 +928,11 @@ impl TileJob {
                     if band == Band::Mapped && self.replacements.overlaps(&b.footprint) {
                         continue;
                     }
-                    if let Some(placed) =
+                    if let Some(mut placed) =
                         placement.seat(source, &self.survey, &skyline.roofs, b, band)
                     {
                         if placed.band == Band::Mapped {
+                            placed.style_mapped_house(source, &self.survey);
                             let family = source.kits.family(placed.kit);
                             self.survey.paint_skyline_roof(
                                 &placed.building.footprint,
@@ -994,6 +1043,10 @@ impl TileJob {
                     }
                     if !owns {
                         return;
+                    }
+                    // Keep podiums, annexes and stacked parts intact.
+                    if !part {
+                        placed.style_mapped_house(source, survey);
                     }
                     let ground = Arc::make_mut(&mut survey.generated_only);
                     ground.insert([a, b, c]);
@@ -1557,10 +1610,11 @@ pub(super) fn stream_settlement_tiles(
     mut tiles: ResMut<SettlementTiles>,
     mut snapshots: MessageReader<RegionSnapshotChanged>,
     mut ready: MessageWriter<SettlementsReady>,
-    (landuse, wall, mut packs): (
+    (landuse, wall, mut packs, rails): (
         Option<Res<LandUse>>,
         crate::landmarks::wall_scene::WallData,
         super::survey::SurveyPacks,
+        Option<Res<crate::railways::RailReservations>>,
     ),
 ) {
     let changed_to = snapshots.read().last().map(|m| m.spec);
@@ -1617,9 +1671,20 @@ pub(super) fn stream_settlement_tiles(
             wall_sections,
         ));
     }
-    let Some(source) = tiles.source.clone() else {
+    let Some(mut source) = tiles.source.clone() else {
         return;
     };
+    if let Some(rails) = rails
+        && view.grid.spec.snapshot.calendar_year().floor() as i32
+            == timefly_core::deep_time::PRESENT_YEAR_CE
+    {
+        // Wait for the same tile resolution as the tree stream so new
+        // procedural houses cannot be cached across a surveyed right of way.
+        let Some(field) = rails.for_grid(&view.grid) else {
+            return;
+        };
+        source.rails = Some(field);
+    }
     let camera = DVec2::new(view.camera_local_m.x, view.camera_local_m.z);
     let needed = needed_settlement_tiles(camera, f64::from(BUILDING_BLOCK_RANGE_M));
     // Evict what is no longer needed (and its placement).

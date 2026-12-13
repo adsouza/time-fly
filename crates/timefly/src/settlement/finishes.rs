@@ -19,10 +19,11 @@ pub(super) enum Finish {
     Lime,
     Brick,
     FactoryBrick,
+    Brownstone,
 }
 
 impl Finish {
-    pub const ALL: [Self; 13] = [
+    pub const ALL: [Self; 14] = [
         Self::Cedar,
         Self::Vermilion,
         Self::WhiteTile,
@@ -36,6 +37,7 @@ impl Finish {
         Self::Lime,
         Self::Brick,
         Self::FactoryBrick,
+        Self::Brownstone,
     ];
 
     pub fn of(d: Design) -> Self {
@@ -51,6 +53,7 @@ impl Finish {
             Stupa | Mughal | GreekTemple | Pantheon | Stele => Self::Marble,
             Shikhara | Vimana | Gopuram | Khmer | Pylon | Pyramid | Obelisk => Self::Sandstone,
             Banco | SahelHouse | Pueblo | WindTower | EarthLodge | Mound => Self::Earth,
+            Brownstone => Self::Brownstone,
             Factory => Self::FactoryBrick,
             Silo | Maya | Aztec | BallCourt | RoundChurch => Self::Lime,
             Bagan | Basilica | Aqueduct | Byzantine | RockChurch => Self::Brick,
@@ -75,6 +78,7 @@ impl Finish {
             Self::Granite => (Stone, neutral, Stone, [0.63, 0.67, 0.76]),
             Self::Timber => (Timber, [0.67, 0.68, 0.7], Thatch, neutral),
             Self::Lime => (Whitewash, neutral, RoofTile, [1.17, 0.65, 0.54]),
+            Self::Brownstone => (BakedBrick, [0.76, 0.73, 0.66], Stone, [0.34, 0.35, 0.38]),
             Self::FactoryBrick => (BakedBrick, [0.8, 0.73, 0.65], Stone, [0.55, 0.68, 0.8]),
             Self::Brick => (BakedBrick, neutral, RoofTile, neutral),
         };

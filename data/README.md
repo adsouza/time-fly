@@ -1175,6 +1175,25 @@ uv run --script packaging/bake_modern_anchors.py GHS_UCDB_THEME_GENERAL_CHARACTE
 The game lays the 1990 outline from 1950 (where the population tables' footprints stop) to
 2005 and the 2020 outline after (`settlement::ghsl`).
 
+### Northeastern US brownstones
+
+The high-stoop model follows the NYC Landmarks Preservation Commission's
+[Rowhouse Manual](https://www.nyc.gov/site/lpc/applications/rowhouse-manual.page)
+and [Park Slope designation report](https://s-media.nyc.gov/agencies/lpc/lp/2443.pdf#page=204).
+The game estimates the share of rowhouse streets by neighbourhood and era in
+[`brownstone_share`](../crates/timefly_core/src/settlement/architecture.rs).
+Densities, dates and radii are artistic approximations. In western Queens,
+[Hunters Point](https://www.nyc.gov/html/records/pdf/govpub/2460enginecompany258desigreport.pdf#page=2)
+gets a larger share than the surrounding mixed brick and stone districts.
+Other references include [Jersey City](https://www.destinationjerseycity.com/plan-your-stay/itineraries/historical-walking-tour/),
+[Boston's South End](https://content.boston.gov/neighborhood/south-end),
+[Albany's Center Square](https://albanyny.gov/833/Center-Square-Hudson-Park-Historic-Distr)
+and [Spruce Street in Philadelphia](https://sah-archipedia.org/buildings/PA-02-PH90).
+
+Generated blocks use narrow adjoining lots. On mapped streets the game can
+also infer this style for individual low-rise houses from their proportions
+and orientation. The source surveys do not identify sandstone at each address.
+
 ## City walls
 
 The [city wall database](culture/cities/walls.tfl) is distributed under
@@ -1399,13 +1418,23 @@ and pylons. It is embedded in desktop and web builds and needs no additional dow
 
 The separate [railway database](../crates/timefly/assets/railways) is distributed under
 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The region view loads
-only nearby tiles. The source snapshots were fetched December 5, 2026 (New York).
+only nearby tiles. The original RailGlobe and OHM snapshots were fetched December 5, 2026 (New York).
 
 - Present day uses [RailGlobe](https://cartobaldrica.github.io/RailGlobe/) from
   [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via Protomaps.
   Include ordinary rail, narrow gauge and disused tracks. Geometry is generalized
   for zoom 10. Individual sidings, parallel tracks, tunnels and precise alignments
   are not reliably represented. No construction dates are inferred.
+- The present-day [urban survey](railways/survey.zlib) is also ODbL 1.0, from
+  [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+  Within [six rectangles](railways/boxes.json) around Chicago, New York, Berlin,
+  Hamburg, New Delhi and Tokyo, [BBBike](https://download.bbbike.org/osm/bbbike/)
+  ways from 2026-12-05 replace the generalized tracks. They include ordinary rail,
+  narrow gauge, disused, subway and light rail. Skip underground ways, tunnels,
+  yards, sidings and spurs. Elsewhere the survey adds above-ground subway and
+  light rail from [166 Geofabrik extracts](railways/regions.json), using their
+  bridge and tunnel flags. Coverage varies by region and mapping detail.
+  These sources do not supply a historical opening date for each span.
 - Earlier years use [OpenHistoricalMap contributors](https://www.openhistoricalmap.org/copyright),
   snapshot 2026-12-06T03:13:05Z. Include surface rail, light rail, narrow gauge,
   preserved and disused ways with exact year, month or day dates, under the default
@@ -1457,13 +1486,47 @@ aggregate SHA-256 and compiled index before installing any tiles. Use
 update must review the new digest, index, counts and attribution together.
 
 The RailGlobe input SHA-256 was `47b8e72964d320a85e8965a959ec6abee4aeb0312aa4139be2ea40149f1f1e34`.
-The bake yielded 603 occupied 5-degree tiles, 3,145,993 modern edges and
+The bake yielded 603 occupied 5-degree tiles, 3,604,825 modern edges and
 4,587,278 historical edges from 186,138 dated ways. Tile IDs count east from
 180 W, then north from 90 S. Each decoded tile starts with 2,501 little-endian u32
 byte offsets into its body for 50 by 50 midpoint cells in the same order.
 Each edge stores two longitude/latitude pairs as signed 16-bit offsets from the
-cell's southwest corner in 0.00001 degrees, then two unsigned 16-bit years
-(0/0 for modern, 9999 for an unknown end).
+cell's southwest corner in 0.00001 degrees, then two unsigned 16-bit words.
+Dated edges store start and end years (9999 for an unknown end). Modern edges
+have a zero start. The second word is zero for the generalized network. Survey
+records use bits 15–12 for the style (1 ground, 2 steel, 3 brick, 4 concrete,
+5 earth), 11–6 for the first rise and 5–0 for the last rise in half metres.
+
+The checked-in survey contains 487,356 edges. It is a zlib stream of little-endian
+`<iiiiHB` records with absolute longitude, latitude pairs in 0.00001 degrees,
+the style/height word and the traffic class. Detailed city ways use the same
+heavy-rail classifier as the historical network. Subway and light rail have
+class zero. Approaches retain the class of their original way. The survey
+bake uses bridge material where known and estimates
+steel for Chicago and New York subway bridges and brick for Berliner Stadtbahn
+viaducts. Other bridges default to concrete. Deck height uses numeric `min_height`
+plus 1 m where available, otherwise 8 m. Embankments default to 4 m. The bake
+propagates a 5% approach along connected track and leaves flat ground between
+distant ramps. The OSM `layer` value does not supply a physical height. Supports
+are procedural and can intersect streets, tracks or surveyed buildings.
+
+To refresh the survey separately, install osmium-tool. Put the original
+`CITY.osm.pbf` files from `https://download.bbbike.org/osm/bbbike/CITY/` in
+`SOURCE` (see [hashes](railways/cities.sha256)). From each dated archive in
+[the regional manifest](railways/regions.json) extract the three
+`gis_osm_railways_free_1` files as `SOURCE/extracts/REGION.{dbf,shp,shx}`,
+preserving nested region names such as `us/illinois`. Older extracts can
+expire. Normal builds use the checked-in survey and need none of these files.
+
+```sh
+uv run --script packaging/test_urban_rail.py
+uv run --script packaging/bake_urban_rail.py SOURCE
+```
+
+Review the updated survey and source hashes before rebuilding the tiles with
+`--write-traffic`. Update
+the raw digest in `packaging/check_railways.py` and regenerate native pins on
+the staged assets with `python3 packaging/native_downloads.py ASSETS --write`.
 
 ## Great Wall course
 

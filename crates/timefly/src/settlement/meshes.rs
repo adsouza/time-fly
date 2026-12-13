@@ -35,11 +35,13 @@
 //!   stretch, each sharpened to a point: a stockade's wall. The wall part all over.
 
 pub(super) mod balconies;
+mod brownstone;
 mod regional;
 use bevy::asset::RenderAssetUsages;
 use bevy::math::{Vec2, Vec3};
 use bevy::mesh::{Indices, Mesh, PrimitiveTopology};
 use bevy::prelude::{Quat, Transform};
+pub(super) use brownstone::{FRONT, STOOP, brownstone};
 use timefly_core::settlement::architecture::Design;
 use timefly_core::settlement::layout::{
     FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_MOUND, FORM_PALISADE, FORM_SHELTER, FORM_SPHERE,
@@ -76,6 +78,11 @@ pub enum Openings {
     Projecting = 9,
     BalconySlab = 10,
     BalconyRail = 11,
+    BrownstoneFront = 12,
+    BrownstoneRear = 13,
+    Sandstone = 14,
+    Iron = 15,
+    Cornice = 16,
 }
 
 /// A face's part, for its surface.

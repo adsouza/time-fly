@@ -634,10 +634,14 @@ fn turn_at(fp: &CityFootprint, centre: RenderDir) -> Option<f32> {
 
 /// The layout of a district `site` (module docs), in its own tangent frame.
 pub fn layout(d: District, site: &Site) -> Layout {
+    layout_with_brownstones(d, site, 0.)
+}
+
+pub(super) fn layout_with_brownstones(d: District, site: &Site, share: f64) -> Layout {
     if let Some(t) = d.temple {
         return rings(d, site, t);
     }
-    let (houses, block_of, blocks) = grid(d, site);
+    let (houses, block_of, blocks) = grid(d, site, share);
     if d.bazaars != 0 {
         let (houses, block_of) = bazaars(d, site, houses, block_of);
         return finish(d, site, houses, block_of, &blocks);
@@ -649,7 +653,7 @@ pub fn layout(d: District, site: &Site) -> Layout {
 /// for a landmark), and the blocks.
 type Blocks = (Vec<Building>, Vec<Option<usize>>, Vec<OrientedRect>);
 
-fn grid(d: District, site: &Site) -> Blocks {
+fn grid(d: District, site: &Site, share: f64) -> Blocks {
     let g = grain(site.style);
     let unit = |stream: u32, k: u64| seed_unit_at(site.seed, stream, k);
     let turn = f64::from(d.turn);
@@ -699,7 +703,11 @@ fn grid(d: District, site: &Site) -> Blocks {
             if size[1] < g.house_m[1] {
                 continue;
             }
+            // Pick whole blocks. Reserve the stoop within each lot and
+            // compute the far mass from the same houses and roof heights.
+            let brownstones = share > 0. && unit(7, k) < share && size[1] >= 32.;
             let slots = match g.fill {
+                Fill::Rows if brownstones => rows(size, [6.3, 16.]),
                 Fill::Rows => rows(size, g.house_m),
                 Fill::Packed => packed(size, g.house_m),
             };
@@ -719,6 +727,27 @@ fn grid(d: District, site: &Site) -> Blocks {
                     continue;
                 }
                 let h = k * 4096 + n as u64;
+                if brownstones {
+                    let flip = if slot.yaw != 0. {
+                        -slot.yaw
+                    } else if slot.centre[1] < 0. {
+                        std::f64::consts::PI
+                    } else {
+                        0.
+                    };
+                    houses.push(Building {
+                        footprint: OrientedRect {
+                            centre: to_site(u, v),
+                            half: [slot.half[0] + PARTY_GAP_M * 0.5 - 0.01, slot.half[1]],
+                            yaw: turn + yaw + flip,
+                        },
+                        height_m: 11.5 + 1.5 * unit(STREAM_HEIGHT, k) as f32,
+                        form: super::architecture::Design::Brownstone.form(),
+                        material: MATERIAL_BAKED_BRICK,
+                    });
+                    block_of.push(Some(this_block));
+                    continue;
+                }
                 let width = 0.92 + 0.08 * unit(STREAM_WIDTH, h);
                 let [hlo, hhi] = g.height_m;
                 let height = (hlo + (hhi - hlo) * unit(STREAM_HEIGHT, h) as f32) * rise;
