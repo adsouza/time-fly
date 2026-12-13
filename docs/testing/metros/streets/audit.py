@@ -131,13 +131,14 @@ def district_lengths(output):
     tiles = {key for (key,) in struct.iter_unpack("<I", coverage)}
     with output.open("w", newline="") as f:
         writer = csv.writer(f, lineterminator="\n")
-        writer.writerow(["district", "latitude", "longitude", "surface_streets_m"])
+        writer.writerow(["district", "latitude", "longitude", "width_m", "surface_streets_m"])
         for district in districts:
             lat, lon = district["center"]
-            assert_modern_coverage(lat, lon, tiles, 1500)
-            streets = local_rows("modern", lat, lon, 1500, streets_only=True)
+            half = district["half_width_m"]
+            assert_modern_coverage(lat, lon, tiles, half)
+            streets = local_rows("modern", lat, lon, half, streets_only=True)
             length = union_all([row[3] for row in streets]).length
-            writer.writerow([district["name"], lat, lon, round(length, 1)])
+            writer.writerow([district["name"], lat, lon, 2 * half, round(length, 1)])
 
 
 def observations():

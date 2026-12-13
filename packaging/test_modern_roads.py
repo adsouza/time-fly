@@ -81,7 +81,7 @@ def _nearby_street(index, lon, lat):
 def test_shipped_district_roads_and_coverage():
     pins = json.loads((DATA / "tiles.json").read_bytes())
     tiles = {(x, y) for x, y, _ in pins}
-    assert len(tiles) == len(pins) == 2699
+    assert len(tiles) == len(pins) == 3339
     assert (DATA / "coverage.bin").read_bytes() == b"".join(
         struct.pack("<I", x << 16 | y) for x, y in sorted(tiles)
     )
@@ -89,7 +89,7 @@ def test_shipped_district_roads_and_coverage():
     districts = json.loads((ROOT / "data/buildings/modern/districts.json").read_bytes())
     for district in districts:
         lat, lon = district["center"]
-        dy = math.degrees(1500 / 6371000)
+        dy = math.degrees(district["half_width_m"] / 6371000)
         dx = dy / math.cos(math.radians(lat))
         left, top = _tile(lat + dy, lon - dx)
         right, bottom = _tile(lat - dy, lon + dx)
@@ -97,6 +97,13 @@ def test_shipped_district_roads_and_coverage():
             for y in range(top, bottom + 1):
                 assert (x, y) in tiles, district["id"]
         assert _nearby_street(index, lon, lat), district["id"]
+        if district["half_width_m"] == 5000:
+            # Probe beyond the old square, allowing for water on one side.
+            for x_step, y_step in ((dx, 0), (0, dy)):
+                assert any(
+                    _nearby_street(index, lon + k * x_step, lat + k * y_step)
+                    for k in (-0.8, 0.8)
+                ), district["id"]
 
 
 def test_fringe_grid_needs_length_and_perpendicular_support():

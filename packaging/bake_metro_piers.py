@@ -57,7 +57,8 @@ BRIDGE_SPANS = {
 LAND_CLASSES = {"land", "island", "islet"}
 FRAMES_PER_PACK = 32
 YEAR = int(RELEASE[:4])
-MARGIN_M = 1700  # Include approaches just beyond the 1,500 m skyline half-width.
+PORT_MARGIN_M = 1700
+DISTRICT_BUFFER_M = 200  # Include approaches just beyond the surveyed buildings.
 
 
 @cache
@@ -67,8 +68,8 @@ def _get(url):
     return response.json()
 
 
-def _bounds(lat, lon):
-    dy = MARGIN_M / 111195
+def _bounds(lat, lon, margin_m=PORT_MARGIN_M):
+    dy = margin_m / 111195
     dx = dy / math.cos(math.radians(lat))
     return lon - dx, lat - dy, lon + dx, lat + dy
 
@@ -277,10 +278,9 @@ def _windows():
     for name, centre, boxes in windows():
         key = name.removeprefix("district-")
         point = centre["target"]
-        regions[key] = (
-            point,
-            [_bounds(*point)] if name.startswith("district-") else boxes,
-        )
+        if name.startswith("district-"):
+            boxes = [_bounds(*point, centre["half_width_m"] + DISTRICT_BUFFER_M)]
+        regions[key] = (point, boxes)
     for key, point in PORTS.items():
         regions[key] = (point, [_bounds(*point)])
     return {
@@ -439,7 +439,8 @@ def bake(cache_dir):
     audit = {
         "overture": RELEASE,
         "approach_margin_m": APPROACH_M,
-        "district_margin_m": MARGIN_M,
+        "district_buffer_m": DISTRICT_BUFFER_M,
+        "port_margin_m": PORT_MARGIN_M,
         "sites": summary,
         "without_unique_geometry": empty,
         "unshaped_points": skipped,

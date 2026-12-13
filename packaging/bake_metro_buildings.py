@@ -28,7 +28,6 @@ from timefly_bake.log import traced
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "docs/testing/metros"
 MARGIN_M = 2500
-DISTRICT_MARGIN_M = 1500
 PART = 0x8000
 METRES = math.pi * 6371000 / 180
 
@@ -54,11 +53,11 @@ def windows():
     districts = json.loads((ROOT / "data/buildings/modern/districts.json").read_bytes())
     for district in districts:
         lat, lon = district["center"]
-        dy = DISTRICT_MARGIN_M / METRES
+        dy = district["half_width_m"] / METRES
         dx = dy / math.cos(math.radians(lat))
         yield (
             "district-" + district["id"],
-            dict(target=district["center"]),
+            dict(target=district["center"], half_width_m=district["half_width_m"]),
             [(lon - dx, lat - dy, lon + dx, lat + dy)],
         )
 
@@ -522,7 +521,9 @@ def run(cache, jobs, discard_inputs=False):
         overture=RELEASE,
         height_grid="GHS-BUILT-H ANBH 2018 R2023A",
         margin_m=MARGIN_M,
-        district_margin_m=DISTRICT_MARGIN_M,
+        district_margins_m=sorted(
+            {c["half_width_m"] for _, c, _ in windows() if "half_width_m" in c}
+        ),
         named_exclusions=sorted(NAMED),
         approaches={},
     )
