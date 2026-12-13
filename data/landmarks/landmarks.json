@@ -72513,6 +72513,534 @@
           "top_m": 44.0
         }
       ]
+    },
+    {
+      "id": "barcelona-casa-batllo",
+      "rank": 702,
+      "group": "barcelona-casa-batllo",
+      "name": "Casa Batlló",
+      "category": "houses & apartments",
+      "anchor": [41.39158, 2.16492],
+      "yaw_deg": 47,
+      "footprint": {
+        "rect": [18, 32]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1906,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "barcelona-casa-batllo"
+          },
+          "caption": "Barcelona, 1906",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Casa_Batll%C3%B3"
+          ],
+          "top_m": 32.0
+        }
+      ]
+    },
+    {
+      "id": "barcelona-cathedral-of-barcelona",
+      "rank": 703,
+      "group": "barcelona-cathedral-of-barcelona",
+      "name": "Cathedral of Barcelona",
+      "category": "religious sites",
+      "anchor": [41.38389, 2.17639],
+      "yaw_deg": 127,
+      "footprint": {
+        "rect": [49, 96]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1913,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "barcelona-cathedral-of-barcelona"
+          },
+          "caption": "Barcelona, 1913",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Barcelona_Cathedral"
+          ],
+          "top_m": 93.0
+        }
+      ]
+    },
+    {
+      "id": "barcelona-monumental-bullring-of-barcelona",
+      "rank": 704,
+      "group": "barcelona-monumental-bullring-of-barcelona",
+      "name": "Monumental Bullring of Barcelona",
+      "category": "sports & racing",
+      "anchor": [41.40028, 2.18139],
+      "yaw_deg": 62,
+      "footprint": {
+        "rect": [102, 107]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1916,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "barcelona-monumental-bullring-of-barcelona"
+          },
+          "caption": "Barcelona, 1916",
+          "sources": [
+            "https://en.wikipedia.org/wiki/La_Monumental"
+          ],
+          "top_m": 26.0
+        }
+      ]
+    },
+    {
+      "id": "barcelona-national-art-museum-of-catalonia",
+      "rank": 705,
+      "group": "barcelona-national-art-museum-of-catalonia",
+      "name": "National Art Museum of Catalonia",
+      "category": "museums & galleries",
+      "anchor": [41.36833, 2.15331],
+      "yaw_deg": 222,
+      "footprint": {
+        "rect": [171, 121]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1929,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "barcelona-national-art-museum-of-catalonia"
+          },
+          "caption": "Barcelona, 1929",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Museu_Nacional_d'Art_de_Catalunya"
+          ],
+          "top_m": 67.0
+        }
+      ]
+    },
+    {
+      "id": "barcelona-palau-de-la-musica-catalana",
+      "rank": 706,
+      "group": "barcelona-palau-de-la-musica-catalana",
+      "name": "Palau de la Música Catalana",
+      "category": "performance & entertainment",
+      "anchor": [41.3875, 2.17556],
+      "yaw_deg": 52,
+      "footprint": {
+        "rect": [41, 62]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1908,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "barcelona-palau-de-la-musica-catalana"
+          },
+          "caption": "Barcelona, 1908",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Palau_de_la_M%C3%BAsica_Catalana"
+          ],
+          "top_m": 30.0
+        }
+      ]
+    },
+    {
+      "id": "barcelona-pez-y-esfera",
+      "rank": 707,
+      "group": "barcelona-pez-y-esfera",
+      "name": "Pez y Esfera",
+      "category": "monuments & public art",
+      "anchor": [41.386136, 2.196975],
+      "yaw_deg": 43,
+      "footprint": {
+        "rect": [81, 38]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1992,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "barcelona-pez-y-esfera"
+          },
+          "caption": "Barcelona, 1992",
+          "sources": [
+            "https://commons.wikimedia.org/wiki/Category%3AEl_Peix_%28sculpture_by_Frank_Gehry%29"
+          ],
+          "top_m": 32.0
+        }
+      ]
+    },
+    {
+      "id": "barcelona-temple-of-the-sacred-heart-of-jesus",
+      "rank": 708,
+      "group": "barcelona-temple-of-the-sacred-heart-of-jesus",
+      "name": "Temple of the Sacred Heart of Jesus",
+      "category": "religious sites",
+      "anchor": [41.422075, 2.118861],
+      "yaw_deg": 98,
+      "footprint": {
+        "rect": [43, 46]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1961,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "barcelona-temple-of-the-sacred-heart-of-jesus"
+          },
+          "caption": "Barcelona, 1961",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_Expiatori_del_Sagrat_Cor"
+          ],
+          "top_m": 69.0
+        }
+      ]
+    },
+    {
+      "id": "barcelona-torre-de-collserola",
+      "rank": 709,
+      "group": "barcelona-torre-de-collserola",
+      "name": "Torre de Collserola",
+      "category": "towers & skyscrapers",
+      "anchor": [41.41722, 2.11417],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [29, 29]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1991,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "barcelona-torre-de-collserola"
+          },
+          "caption": "Barcelona, 1991",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Torre_de_Collserola"
+          ],
+          "top_m": 288.0
+        }
+      ]
+    },
+    {
+      "id": "barcelona-torres-venecianas",
+      "rank": 710,
+      "group": "barcelona-torres-venecianas",
+      "name": "Torres Venecianas",
+      "category": "monuments & public art",
+      "anchor": [41.37403, 2.149801],
+      "yaw_deg": 131,
+      "footprint": {
+        "rect": [68, 12]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1929,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "barcelona-torres-venecianas"
+          },
+          "caption": "Barcelona, 1929",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Venetian_Towers"
+          ],
+          "top_m": 47.0
+        }
+      ]
+    },
+    {
+      "id": "madrid-almudena-cathedral",
+      "rank": 711,
+      "group": "madrid-almudena-cathedral",
+      "name": "Almudena Cathedral",
+      "category": "religious sites",
+      "anchor": [40.415586, -3.714558],
+      "yaw_deg": 88,
+      "footprint": {
+        "rect": [72, 114]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1993,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "madrid-almudena-cathedral"
+          },
+          "caption": "Madrid, 1993",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Almudena_Cathedral"
+          ],
+          "top_m": 73.0
+        }
+      ]
+    },
+    {
+      "id": "madrid-kio-towers",
+      "rank": 712,
+      "group": "madrid-kio-towers",
+      "name": "KIO Towers",
+      "category": "towers & skyscrapers",
+      "anchor": [40.46639, -3.68778],
+      "yaw_deg": 97,
+      "footprint": {
+        "rect": [159, 39]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1996,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "madrid-kio-towers"
+          },
+          "caption": "Madrid, 1996",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gate_of_Europe"
+          ],
+          "top_m": 114.42
+        }
+      ]
+    },
+    {
+      "id": "madrid-museo-del-prado",
+      "rank": 713,
+      "group": "madrid-museo-del-prado",
+      "name": "Museo del Prado",
+      "category": "museums & galleries",
+      "anchor": [40.4139, -3.6922],
+      "yaw_deg": 9,
+      "footprint": {
+        "rect": [182, 74]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1819,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "madrid-museo-del-prado"
+          },
+          "caption": "Madrid, 1819",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Museo_del_Prado"
+          ],
+          "top_m": 24.0
+        }
+      ]
+    },
+    {
+      "id": "madrid-museo-nacional-centro-de-arte-reina-sofia",
+      "rank": 714,
+      "group": "madrid-museo-nacional-centro-de-arte-reina-sofia",
+      "name": "Museo Nacional Centro de Arte Reina Sofía",
+      "category": "museums & galleries",
+      "anchor": [40.4086, -3.694],
+      "yaw_deg": 19,
+      "footprint": {
+        "rect": [119, 104]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1992,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "madrid-museo-nacional-centro-de-arte-reina-sofia"
+          },
+          "caption": "Madrid, 1992",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Museo_Nacional_Centro_de_Arte_Reina_Sof%C3%ADa"
+          ],
+          "top_m": 32.0
+        }
+      ]
+    },
+    {
+      "id": "madrid-plaza-mayor",
+      "rank": 715,
+      "group": "madrid-plaza-mayor",
+      "name": "Plaza Mayor",
+      "category": "streets, squares & districts",
+      "anchor": [40.415364, -3.707391],
+      "yaw_deg": 101,
+      "footprint": {
+        "rect": [164, 114]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1619,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "madrid-plaza-mayor"
+          },
+          "caption": "Madrid, 1619",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Plaza_Mayor,_Madrid"
+          ],
+          "top_m": 29.0
+        }
+      ]
+    },
+    {
+      "id": "madrid-puerta-de-alcala",
+      "rank": 716,
+      "group": "madrid-puerta-de-alcala",
+      "name": "Puerta de Alcalá",
+      "category": "monuments & public art",
+      "anchor": [40.42, -3.68889],
+      "yaw_deg": 95,
+      "footprint": {
+        "rect": [44, 8]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1778,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "madrid-puerta-de-alcala"
+          },
+          "caption": "Madrid, 1778",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Puerta_de_Alcal%C3%A1"
+          ],
+          "top_m": 19.0
+        }
+      ]
+    },
+    {
+      "id": "madrid-royal-palace-of-madrid",
+      "rank": 717,
+      "group": "madrid-royal-palace-of-madrid",
+      "name": "Royal Palace of Madrid",
+      "category": "palaces, forts & castles",
+      "anchor": [40.41806, -3.71417],
+      "yaw_deg": 1,
+      "footprint": {
+        "rect": [143, 148]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1755,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "madrid-royal-palace-of-madrid"
+          },
+          "caption": "Madrid, 1755",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Palace_of_Madrid"
+          ],
+          "top_m": 39.0
+        }
+      ]
     }
   ]
 }

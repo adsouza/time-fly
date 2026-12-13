@@ -618,6 +618,34 @@ impl Site<'_> {
             )
         });
     }
+    pub(super) fn balconies(&mut self) {
+        for i in 0..4 {
+            for x in [-5., 0., 5.] {
+                let y = i as f32 * 4. + 6.;
+                self.oval(WHITE, [x, 14., 3.6, 2.6], y, y + 1.2);
+            }
+        }
+    }
+    pub(super) fn kio(&mut self) {
+        for sign in [-1., 1.] {
+            self.loft(
+                GLASS,
+                Vec3::new(sign * 61., 0., 0.),
+                Vec3::new(sign * 31., 114., 0.),
+                Vec2::splat(35.),
+            );
+            for z in [-18., 18.] {
+                for k in [-1., 1.] {
+                    self.rod(
+                        WHITE,
+                        Vec3::new(sign * 61. + k * 17., 0., z),
+                        Vec3::new(sign * 31. - k * 17., 114., z),
+                        1.,
+                    );
+                }
+            }
+        }
+    }
 }
 impl Site<'_> {
     pub(super) fn deck(&mut self) {
