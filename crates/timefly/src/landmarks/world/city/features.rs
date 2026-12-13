@@ -390,6 +390,86 @@ impl Site<'_> {
     }
 }
 impl Site<'_> {
+    pub(super) fn blades(&mut self) {
+        for i in -8..=8 {
+            self.rod(
+                WHITE,
+                Vec3::new(48., 146., -99.),
+                Vec3::new(i as f32 * 7., 48., -25.),
+                0.54,
+            );
+        }
+    }
+    pub(super) fn twist(&mut self) {
+        let n = self.steps(52, 26, 13);
+        for i in 0..n {
+            let t = i as f32 / n as f32;
+            let ring: Vec<_> = (0..16)
+                .map(|j| (radial(j, 16) * Vec2::new(23., 15.)).rotate(Vec2::from_angle(t * 3.65)))
+                .collect();
+            let y = t * 180.;
+            let h = 180. / n as f32;
+            self.polygon(GLASS, &ring, y, y + h * 0.86);
+            self.polygon(WHITE, &ring, y + h * 0.86, y + h);
+        }
+    }
+    pub(super) fn toronto(&mut self) {
+        for (side, height) in [(-1., 80.), (1., 100.)] {
+            let at = |i: usize, r: f32| {
+                let t = i as f32 / 12. - 0.5;
+                Vec2::new(side * r * (t * 1.93).cos(), r * (t * 1.93).sin())
+            };
+            for j in 0..12 {
+                self.polygon(
+                    WHITE,
+                    &[at(j, 33.), at(j, 52.), at(j + 1, 52.), at(j + 1, 33.)],
+                    0.,
+                    height,
+                );
+                self.polygon(
+                    GLASS,
+                    &[at(j, 32.), at(j, 33.), at(j + 1, 33.), at(j + 1, 32.)],
+                    3.,
+                    height - 2.,
+                );
+            }
+        }
+        self.arena(METAL, [0., 0., 53., 53.], 0., 23.);
+    }
+    pub(super) fn torontosign(&mut self) {
+        self.block(STONE, [0., 0., 24., 2.], 0., 0.7);
+        for (i, g) in [
+            "0217",
+            "02288660",
+            "066302243448",
+            "02288660",
+            "060828",
+            "0217",
+            "02288660",
+        ]
+        .iter()
+        .enumerate()
+        {
+            let p = |c: u8| {
+                let n = (c - b'0') as f32;
+                Vec3::new(
+                    i as f32 * 3.3 + n % 3. - 11.,
+                    3.6 - (n / 3.).floor() * 1.35,
+                    0.,
+                )
+            };
+            for t in g.as_bytes().as_chunks::<2>().0 {
+                self.beam(
+                    [RED, BLUE, GOLD, COPPER, ROSE, GLASS, RED][i],
+                    p(t[0]),
+                    p(t[1]),
+                    0.28,
+                );
+            }
+        }
+    }
+}
+impl Site<'_> {
     pub(super) fn deck(&mut self) {
         for x in [-98., -63., -28., 7., 42., 77.] {
             self.block(WHITE, [x, -12., 13., 2.], 18., 19.8);

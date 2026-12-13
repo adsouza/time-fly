@@ -65631,6 +65631,534 @@
           "top_m": 23.0
         }
       ]
+    },
+    {
+      "id": "montreal-place-des-arts",
+      "rank": 494,
+      "group": "montreal-place-des-arts",
+      "name": "Place des Arts",
+      "category": "performance & entertainment",
+      "anchor": [45.508, -73.567],
+      "yaw_deg": 59,
+      "footprint": {
+        "rect": [130, 131]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1963,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "montreal-place-des-arts"
+          },
+          "caption": "Montreal, 1963",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Place_des_Arts"
+          ],
+          "top_m": 28.0
+        }
+      ]
+    },
+    {
+      "id": "montreal-stade-olympique",
+      "rank": 495,
+      "group": "montreal-stade-olympique",
+      "name": "Stade Olympique",
+      "category": "sports & racing",
+      "anchor": [45.558, -73.552],
+      "yaw_deg": 39,
+      "footprint": {
+        "rect": [188, 248]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1976,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "montreal-stade-olympique"
+          },
+          "caption": "Montreal, 1976",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Olympic_Stadium_(Montreal)"
+          ],
+          "top_m": 165.0
+        }
+      ]
+    },
+    {
+      "id": "montreal-stade-saputo",
+      "rank": 496,
+      "group": "montreal-stade-saputo",
+      "name": "Stade Saputo",
+      "category": "sports & racing",
+      "anchor": [45.56306, -73.5525],
+      "yaw_deg": 41,
+      "footprint": {
+        "rect": [140, 172]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2008,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "montreal-stade-saputo"
+          },
+          "caption": "Montreal, 2008",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saputo_Stadium"
+          ],
+          "top_m": 24.0
+        }
+      ]
+    },
+    {
+      "id": "toronto-50-absolute-world",
+      "rank": 497,
+      "group": "toronto-50-absolute-world",
+      "name": "50 Absolute World",
+      "category": "towers & skyscrapers",
+      "anchor": [43.59472, -79.63528],
+      "yaw_deg": 70,
+      "footprint": {
+        "rect": [47, 47]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2012,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-50-absolute-world"
+          },
+          "caption": "Toronto, 2012",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Absolute_World"
+          ],
+          "top_m": 180.0
+        }
+      ]
+    },
+    {
+      "id": "toronto-aga-khan-museum",
+      "rank": 498,
+      "group": "toronto-aga-khan-museum",
+      "name": "Aga Khan Museum",
+      "category": "museums & galleries",
+      "anchor": [43.72528, -79.33222],
+      "yaw_deg": 49,
+      "footprint": {
+        "rect": [78, 120]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2014,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-aga-khan-museum"
+          },
+          "caption": "Toronto, 2014",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Aga_Khan_Museum"
+          ],
+          "top_m": 22.0
+        }
+      ]
+    },
+    {
+      "id": "toronto-art-gallery-of-ontario",
+      "rank": 499,
+      "group": "toronto-art-gallery-of-ontario",
+      "name": "Art Gallery of Ontario",
+      "category": "museums & galleries",
+      "anchor": [43.65361, -79.39278],
+      "yaw_deg": 87,
+      "footprint": {
+        "rect": [96, 82]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2008,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-art-gallery-of-ontario"
+          },
+          "caption": "Toronto, 2008",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Art_Gallery_of_Ontario"
+          ],
+          "top_m": 38.0
+        }
+      ]
+    },
+    {
+      "id": "toronto-bmo-field",
+      "rank": 500,
+      "group": "toronto-bmo-field",
+      "name": "BMO Field",
+      "category": "sports & racing",
+      "anchor": [43.63333, -79.41861],
+      "yaw_deg": 73,
+      "footprint": {
+        "rect": [165, 192]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2007,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-bmo-field"
+          },
+          "caption": "Toronto, 2007",
+          "sources": [
+            "https://en.wikipedia.org/wiki/BMO_Field"
+          ],
+          "top_m": 37.25
+        }
+      ]
+    },
+    {
+      "id": "toronto-casa-loma",
+      "rank": 501,
+      "group": "toronto-casa-loma",
+      "name": "Casa Loma",
+      "category": "palaces, forts & castles",
+      "anchor": [43.6781, -79.4095],
+      "yaw_deg": 77,
+      "footprint": {
+        "rect": [67, 41]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1914,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-casa-loma"
+          },
+          "caption": "Toronto, 1914",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Casa_Loma"
+          ],
+          "top_m": 41.0
+        }
+      ]
+    },
+    {
+      "id": "toronto-city-centre-transit-terminal",
+      "rank": 502,
+      "group": "toronto-city-centre-transit-terminal",
+      "name": "City Centre Transit Terminal",
+      "category": "stations & transport",
+      "anchor": [43.59389, -79.646556],
+      "yaw_deg": 50,
+      "footprint": {
+        "rect": [143, 38]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1997,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-city-centre-transit-terminal"
+          },
+          "caption": "Toronto, 1997",
+          "sources": [
+            "https://en.wikipedia.org/wiki/City_Centre_Transit_Terminal"
+          ],
+          "top_m": 13.25
+        }
+      ]
+    },
+    {
+      "id": "toronto-city-hall",
+      "rank": 503,
+      "group": "toronto-city-hall",
+      "name": "City Hall",
+      "category": "government & civic",
+      "anchor": [43.65333, -79.38389],
+      "yaw_deg": 74,
+      "footprint": {
+        "rect": [105, 87]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1965,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-city-hall"
+          },
+          "caption": "Toronto, 1965",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Toronto_City_Hall"
+          ],
+          "top_m": 100.0
+        }
+      ]
+    },
+    {
+      "id": "toronto-exhibition-place",
+      "rank": 504,
+      "group": "toronto-exhibition-place",
+      "name": "Exhibition Place",
+      "category": "streets, squares & districts",
+      "anchor": [43.63278, -79.41611],
+      "yaw_deg": 77,
+      "footprint": {
+        "rect": [55, 13]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1927,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-exhibition-place"
+          },
+          "caption": "Toronto, 1927",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Exhibition_Place"
+          ],
+          "top_m": 36.0
+        }
+      ]
+    },
+    {
+      "id": "toronto-hockey-hall-of-fame",
+      "rank": 505,
+      "group": "toronto-hockey-hall-of-fame",
+      "name": "Hockey Hall of Fame",
+      "category": "museums & galleries",
+      "anchor": [43.6469, -79.3772],
+      "yaw_deg": 74,
+      "footprint": {
+        "rect": [36, 45]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1885,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-hockey-hall-of-fame"
+          },
+          "caption": "Toronto, 1885",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hockey_Hall_of_Fame"
+          ],
+          "top_m": 29.0
+        }
+      ]
+    },
+    {
+      "id": "toronto-massey-hall",
+      "rank": 506,
+      "group": "toronto-massey-hall",
+      "name": "Massey Hall",
+      "category": "performance & entertainment",
+      "anchor": [43.65417, -79.3790278],
+      "yaw_deg": 74,
+      "footprint": {
+        "rect": [33, 56]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1894,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-massey-hall"
+          },
+          "caption": "Toronto, 1894",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Massey_Hall"
+          ],
+          "top_m": 21.0
+        }
+      ]
+    },
+    {
+      "id": "toronto-royal-ontario-museum",
+      "rank": 507,
+      "group": "toronto-royal-ontario-museum",
+      "name": "Royal Ontario Museum",
+      "category": "museums & galleries",
+      "anchor": [43.667679, -79.394809],
+      "yaw_deg": 73,
+      "footprint": {
+        "rect": [96, 88]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2007,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-royal-ontario-museum"
+          },
+          "caption": "Toronto, 2007",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Ontario_Museum"
+          ],
+          "top_m": 42.0
+        }
+      ]
+    },
+    {
+      "id": "toronto-scotiabank-arena",
+      "rank": 508,
+      "group": "toronto-scotiabank-arena",
+      "name": "Scotiabank Arena",
+      "category": "sports & racing",
+      "anchor": [43.64333, -79.37917],
+      "yaw_deg": 74,
+      "footprint": {
+        "rect": [121, 162]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1999,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-scotiabank-arena"
+          },
+          "caption": "Toronto, 1999",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Scotiabank_Arena"
+          ],
+          "top_m": 37.25
+        }
+      ]
+    },
+    {
+      "id": "toronto-toronto-sign",
+      "rank": 509,
+      "group": "toronto-toronto-sign",
+      "name": "Toronto Sign",
+      "category": "monuments & public art",
+      "anchor": [43.6525, -79.38361],
+      "yaw_deg": 74,
+      "footprint": {
+        "rect": [25, 3]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2015,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "toronto-toronto-sign"
+          },
+          "caption": "Toronto, 2015",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Toronto_Sign"
+          ],
+          "top_m": 3.84
+        }
+      ]
     }
   ]
 }
