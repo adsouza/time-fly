@@ -15,8 +15,8 @@ LAYERS = (
     ("osm-buildings", "osm/history/buildings", "ohb", 1),
     ("osm-roads", "osm/history/roads", "rds", 1),
     ("historical-roads", "roads/historical", "rds", 1),
-    ("modern-roads", "roads/modern", "rds", 1),
     ("modern-buildings", "buildings/modern", "ohb", 1),
+    ("modern-roads", "roads/modern", "rds", 1),
     ("ohm-buildings", "landmarks/ohm", "ohb", FRAMES_PER_PACK),
     ("modern-piers", "industry/modern", "ohb", FRAMES_PER_PACK),
     ("ohm-industry", "industry/ohm", "ohb", FRAMES_PER_PACK),
@@ -49,8 +49,12 @@ def _bounded_pack(path, expected_bounds, magic):
         raise ValueError(f"{path}: building bounds disagree with the index")
 
 
-def check(assets, *, remote_osm=False):
+def check(assets, *, remote_osm=False, remote_modern=False):
     for directory, index_dir, extension, per_bundle in LAYERS:
+        if remote_modern and directory.startswith("modern-"):
+            if any((assets / directory).glob(f"*.{extension}")):
+                raise ValueError(f"Unexpected local packs in remote layer {directory}")
+            continue
         if remote_osm and directory in ("osm-buildings", "osm-roads"):
             continue
         index = json.loads((DATA / index_dir / "index.json").read_bytes())
@@ -68,4 +72,8 @@ def check(assets, *, remote_osm=False):
 
 
 if __name__ == "__main__":
-    check(Path(sys.argv[1]), remote_osm="--remote-osm" in sys.argv[2:])
+    check(
+        Path(sys.argv[1]),
+        remote_osm="--remote-osm" in sys.argv[2:],
+        remote_modern="--remote-modern" in sys.argv[2:],
+    )

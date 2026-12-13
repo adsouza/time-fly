@@ -33,6 +33,9 @@ crates/timefly/assets/tables/
 # Optional full offline surveys fetched from adsouza/time-fly-data.
 /crates/timefly/assets/osm-buildings/
 /crates/timefly/assets/osm-roads/
+/crates/timefly/assets/modern-buildings/
+/crates/timefly/assets/modern-roads/
+/crates/timefly/assets/modern-piers/
 /data/osm/history/*/dates.jsonl.zst
 crates/timefly/assets/wgsl-dump/
 .superpowers/

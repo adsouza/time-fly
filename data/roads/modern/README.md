@@ -1,6 +1,6 @@
 # Present-day metro streets
 
-The 2,560 published level-14 OpenFreeMap tiles cover the 109 survey approaches to 104 metros, their listed city centres, the additional street-audit cameras and [92 skyline districts](../../buildings/modern/districts.json). The bake includes every tile touching a square extending 2.5 km from a core, flight target or eye, or 1.5 km from a district centre. Overlapping windows share tiles. The districts add 613 tiles to the original 1,947. Coverage ends at the outer tile edges.
+The 2,699 published level-14 OpenFreeMap tiles cover the 109 survey approaches to 104 metros, their listed city centres, the additional street-audit cameras and [116 skyline districts](../../buildings/modern/districts.json). The bake includes every tile touching a square extending 2.5 km from a core, flight target or eye, or 1.5 km from a district centre. Overlapping windows share tiles. The districts add 752 tiles to the original 1,947. Coverage ends at the outer tile edges.
 
 The snapshot supplies road and pedestrian line geometry at Present. The game draws dated historical evidence at earlier stops. At the modern tile boundary a historical centreline can continue outside the surveyed area.
 
@@ -14,9 +14,9 @@ uv run packaging/bake_metro_roads.py /tmp/timefly-metro-road-tiles
 
 ## Modern road frames
 
-The 1,117 TRD1 packs contain 35,716 independently compressed frames. The 4,198,497 clipped lines split into 4,498,640 short records for streaming. Each Zstandard payload begins with `MR1`, a one-byte record count (1–128), then two tables in little-endian byte planes. The first table holds each road's u64 source ID, f64 width in metres and five bytes for surface, crossing, conjectural status, path flag and vertex count (2–32). The second holds pairs of i32 longitude and latitude deltas in ten-millionths of a degree. The first point in a frame is absolute. Deltas continue across records and reset at frame boundaries. All records cover 2026 up to the start of 2027. Dated historical packs retain their JSON payloads.
+The 1,155 TRD1 packs contain 36,931 independently compressed frames. The 4,332,126 clipped lines split into 4,647,348 short records for streaming. Each Zstandard payload begins with `MR1`, a one-byte record count (1–128), then two tables in little-endian byte planes. The first table holds each road's u64 source ID, f64 width in metres and five bytes for surface, crossing, conjectural status, path flag and vertex count (2–32). The second holds pairs of i32 longitude and latitude deltas in ten-millionths of a degree. The first point in a frame is absolute. Deltas continue across records and reset at frame boundaries. All records cover 2026 up to the start of 2027. Dated historical packs retain their JSON payloads.
 
-The [district audit](../../../docs/testing/metros/streets/districts.csv) measures surface street length from the shipped packs. Reproduce it from the repository root.
+The [district audit](../../../docs/testing/metros/streets/districts.csv) measures surface street length from the shipped packs. Fetch the [pinned modern packs](../../modern/) before reproducing it from the repository root.
 
 ```sh
 uv run docs/testing/metros/streets/audit.py --districts docs/testing/metros/streets/districts.csv

@@ -116,6 +116,9 @@ def test_shipped_pier_surveys_match_audit_bounds_and_caps():
     sites = audit["sites"]
     assert tuple(islice(sites, 5)) == PILOTS
     assert {
+        "accra",
+        "kochi",
+        "yangon",
         "toronto-1",
         "chicago-1",
         "nyc-1",

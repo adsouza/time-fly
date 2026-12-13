@@ -11,6 +11,7 @@ assets=lib/time-fly/assets
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 python3 "$here/../native_downloads.py" "$full/$assets"
 python3 "$here/../native_downloads.py" --buildings "$full/$assets"
+python3 "$here/../fetch_modern.py" --check "$full/$assets"
 mkdir "$slim"
 # Keep audit files and the .ohb files for piers and industry.
 tar -C "$full" --exclude="./$assets/tables" --exclude="./$assets/data/tiles/*.tfgrid" \

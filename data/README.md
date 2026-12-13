@@ -434,7 +434,7 @@ cell (Pesaresi and Politis, European Commission Joint Research Centre), then a d
 Large building footprints also use [present-day streets](roads/modern/) from OpenFreeMap
 (© OpenStreetMap contributors) to keep fitted wings clear of surface roads.
 
-The [index and audit](buildings/modern/) and [streamed bundles](../crates/timefly/assets/modern-buildings/)
+The [index and audit](buildings/modern/) and [streamed bundles](modern/)
 form a separate database available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 
 ## Skylines
@@ -523,6 +523,11 @@ Los Angeles and Long Beach, Durban, Vancouver, Honolulu and Barcelona. These
 retain surveyed channel widths. A coarse shoreline can otherwise put a harbour
 on dry ground, hiding even large mapped decks. These boxes also apply to
 earlier years, subject to the dated made-land corrections.
+
+The Accra and Kochi boxes follow the mapped shores at Jamestown and Ernakulam
+where the coarse coast mask placed waterfront buildings in the sea. The Yangon
+box uses a seed in the tidal river to reach the downtown docks. All three
+retain mapped channel widths and approximate earlier shores outside dated edits.
 
 The Abu Dhabi box restores Saadiyat Island's western shore and the channel off Mina Zayed.
 The Guggenheim headland joins the island to the south. For earlier stops the made-land
@@ -909,9 +914,9 @@ The worldwide OHM industry survey adds dated mines, quarries, mills, factories a
 
 ## Modern waterfront piers
 
-The 2026 view streams 5,252 decks and 606 buildings across 151 survey areas.
+The 2026 view streams 5,311 decks and 607 buildings across 159 survey areas.
 Run `uv run --script packaging/bake_metro_piers.py /tmp/pier-cache` to rebuild the
-[compressed geometry](../crates/timefly/assets/modern-piers/) from
+[compressed geometry](modern/) from
 [Overture Maps](https://docs.overturemaps.org/attribution/) release 2026-11-18.0,
 © OpenStreetMap contributors and Overture Maps Foundation,
 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The cache holds local
@@ -922,15 +927,15 @@ Overture pier IDs to versioned OpenStreetMap records and lists the contributing
 land, water and building IDs.
 
 The bake checks 109 city approaches, including the 2,500 m windows around
-each flight's target, core and eye. It also checks 92 skyline districts and
+each flight's target, core and eye. It also checks 116 skyline districts and
 five additional port areas with a 1,700 m half-width. Yokohama’s pier window
 remains centred on the port, east of the building survey centre. Each mapped pier belongs
 to one area even where windows overlap. The five original waterfronts keep
-priority. Of the 206 areas, 55 supplied no unique line or polygon.
+priority. Of the 230 areas, 71 supplied no unique line or polygon.
 
-The 10,739 OpenStreetMap pier features comprise 3,559 area features and 7,180
+The 10,827 OpenStreetMap pier features comprise 3,617 area features and 7,210
 centrelines. The bake keeps whole polygons, estimates a four-metre width for
-lines and merges adjoining surfaces, preserving holes. It records 37 points
+lines and merges adjoining surfaces, preserving holes. It records 38 points
 without inferring outlines. A deck uses the deepest wet sample among its
 vertices and triangle centres. It sits 2.25 m above that local water level,
 including on lakes and rivers. A deck with no resolved water stays hidden.

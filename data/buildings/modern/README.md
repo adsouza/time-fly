@@ -1,8 +1,8 @@
 # Present-day metro buildings
 
-The [approaches](../../../docs/testing/metros/approaches.json) and [London flight](../../../docs/testing/metros/atlas/historical/london-approach.json) define 109 routes across 104 metros. Each route uses the union of three squares, extending 2.5 km in each direction from the eye, target and core. The [92 additional districts](districts.json) each cover a 3 km square centred on a skyline, including Canary Wharf, La Défense and Shinjuku. Coordinates are latitude then longitude. Suburbs beyond these windows continue to use the existing settlement layers.
+The [approaches](../../../docs/testing/metros/approaches.json) and [London flight](../../../docs/testing/metros/atlas/historical/london-approach.json) define 109 routes across 104 metros. Each route uses the union of three squares, extending 2.5 km in each direction from the eye, target and core. The [116 additional districts](districts.json) each cover a 3 km square centred on a skyline, including Canary Wharf, La Défense and Shinjuku. Coordinates are latitude then longitude. Suburbs beyond these windows continue to use the existing settlement layers.
 
-The [audit](audit.json) records the source version, exclusions, pack numbers, parent building count and height sources for each window. A building whose centroid belongs to two windows counts once, under the earlier window. The 109 original approaches take precedence. Of 5,116,046 buildings, 540,293 are in the additional districts.
+The [audit](audit.json) records the source version, exclusions, pack numbers, parent building count and height sources for each window. A building whose centroid belongs to two windows counts once, under the earlier window. The 109 original approaches take precedence. Of 5,383,707 buildings, 807,954 are in the additional districts.
 
 ## Geometry and heights
 
@@ -10,18 +10,18 @@ The bake selects the largest polygon of each parent footprint with an area of at
 
 The default approximation uses an area-preserving rectangle aligned to the polygon's minimum rotated envelope. The centre uses the polygon centroid or an interior point for concave shapes and courtyards. This approximation loses irregular edges and can introduce gaps or overlaps. A part's height is its top above grade. Its base comes from its minimum height or floor. Floors use 3.6 m per storey, calibrated for estimated sections when a measured section in the same building has as many or more storeys. If ground-level parts cover less than 85% of the parent, a low podium fills the footprint. If every part is raised, the podium reaches the lowest mapped base.
 
-In total 53,059 parents resolve into parts. The remaining buildings use the parent height, floor count, local raster estimate or default in that order. The bake rejects heights outside (0, 900] m. The [data credits](../../README.md#present-day-metro-buildings) describe the inputs and licence.
+In total 53,360 parents resolve into parts. The remaining buildings use the parent height, floor count, local raster estimate or default in that order. The bake rejects heights outside (0, 900] m. The [data credits](../../README.md#present-day-metro-buildings) describe the inputs and licence.
 
 | Height source | Volumes |
 | --- | ---: |
-| Reported parent height | 834,624 |
-| Parent floor count | 369,841 |
-| 2018 GHS-BUILT-H cell mean | 3,902,390 |
-| 12 m fallback | 1,425 |
-| Reported part height | 134,126 |
-| Part floor count | 88,946 |
-| Inferred podium | 12,039 |
-| **Total** | **5,343,391** |
+| Reported parent height | 838,470 |
+| Parent floor count | 381,875 |
+| 2018 GHS-BUILT-H cell mean | 4,154,698 |
+| 12 m fallback | 1,749 |
+| Reported part height | 134,454 |
+| Part floor count | 89,552 |
+| Inferred podium | 12,094 |
+| **Total** | **5,612,892** |
 
 The game streams these volumes only at Present. Taller parts can replace lower mapped skyline roofs. Dated OHM buildings and named landmarks retain priority. The CN Tower and SkyDome have dedicated models, so the bake omits both Overture IDs. Placement checks for terrain, water and other reservations can reduce the visible count.
 
@@ -31,16 +31,16 @@ The [fitter](../../../packaging/metro_wings.py) checks single building rectangle
 
 The bake tries a new fit when the rectangle covers at least 0.5 m² of street outside the actual footprint. It leaves the original record alone if the street itself takes up more than 5% of the source area. It fits up to 12 rectangular wings inside the remaining polygon, preserving holes. Each wing inherits the original height and source. The packed sections must cover at least 60% of the original area, remain inside its outline and clear the streets after rounding. Narrow projections may be omitted.
 
-Across 201 windows, the audit records 38,435 eligible rectangles and 16,677 street conflicts. The bake replaces 12,577 conflicting rectangles with 57,841 wings. The other 4,100 keep their original placement checks. These are geometry counts. Water, named models and overlapping surveys still affect what appears on screen.
+Across 225 windows, the audit records 39,555 eligible rectangles and 17,160 street conflicts. The bake replaces 12,922 conflicting rectangles with 59,338 wings. The other 4,238 keep their original placement checks. These are geometry counts. Water, named models and overlapping surveys still affect what appears on screen.
 
 ## Reproduce
 
-Run from the repository root with a writable cache outside the checkout. Use the checked-in modern road index and street packs. Rebuild the building survey after changing those streets.
+Run from the repository root with a writable cache outside the checkout. Fetch the [pinned modern packs](../../modern/) to obtain the matching streets before fitting buildings. Rebuild the building survey after changing those streets.
 
 ```sh
 uv run --script packaging/bake_metro_buildings.py /tmp/timefly-metro-cache --jobs 3
 python3 packaging/check_survey_bundles.py crates/timefly/assets --remote-osm
-python3 packaging/native_downloads.py crates/timefly/assets --buildings --write
+python3 packaging/fetch_modern.py crates/timefly/assets --write-pins
 (cd tools/bake && uv run --locked pytest -q ../../packaging/test_{metro_buildings,survey_bundles}.py)
 ```
 
@@ -48,6 +48,6 @@ The cache stores compressed source windows keyed by route, bounds and data relea
 
 ## Bundle format
 
-The [index](index.json) lists one envelope per numbered [pack](../../../crates/timefly/assets/modern-buildings/). All values use little-endian byte order. A TMB2 pack starts with the four ASCII magic bytes, a u32 frame count (1–32) and one u32 byte length per frame. Each frame has four signed i32 coordinates (west, south, east, north in 10⁻⁷ degrees), then two f64 years (inclusive start, exclusive end). Bounds include each rectangle's reach.
+The [index](index.json) lists one envelope per numbered [pack](../../modern/). All values use little-endian byte order. A TMB2 pack starts with the four ASCII magic bytes, a u32 frame count (1–32) and one u32 byte length per frame. Each frame has four signed i32 coordinates (west, south, east, north in 10⁻⁷ degrees), then two f64 years (inclusive start, exclusive end). Bounds include each rectangle's reach.
 
 After that 32-byte header, a Zstandard stream holds up to 512 spatially sorted records. Each logical record has i32 longitude and latitude (10⁻⁷ degrees), u16 half-length and half-width (decimetres), u16 bearing clockwise from true north along the long axis (tenths of a degree modulo 180°), u16 top and u16 base (decimetres). The high bit of the base marks a part or inferred podium. Coordinates are absolute in the first row and differences thereafter. The stream groups all first bytes together, then all second bytes and so on through byte 18. Each frame decodes independently.

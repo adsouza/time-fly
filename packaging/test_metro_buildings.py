@@ -224,7 +224,7 @@ def test_shipped_approaches():
     original = [key for key, _, _ in routes if not key.startswith("district-")]
     assert len({key.rsplit("-", 1)[0] for key in original}) == 104
     assert len(original) == 109
-    assert len(routes) == len(audit["approaches"]) == 201
+    assert len(routes) == len(audit["approaches"]) == 225
     assert len({key for key, _, _ in routes}) == len(routes)
     cursor = total = size = 0
     sums = dict(large=0, conflicts=0, fitted=0, wings=0)
