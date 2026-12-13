@@ -124,8 +124,8 @@ fn landings(p: &Placed, mut emit: impl FnMut(Landing)) {
             lane([4270., -401.12], [1., -0.188], 17.);
         }
         "crossing-maputo" => {
-            lane([-1510., 0.], [-1., 0.], 17.);
-            lane([1240., -470.], [-0.22, -1.], 17.);
+            lane([-1536., 6.], [-1., 0.25], 17.);
+            lane([1426., -425.], [0.28, -1.], 17.);
         }
         "crossing-avignon" => {
             if phase != Some("remnant") {
@@ -364,7 +364,8 @@ mod tests {
         assert_eq!(ends.len(), 1);
         assert_eq!(ends[0].point, p.point(451., 0.));
         let (p, ends) = site("crossing-maputo", 2018);
-        assert_eq!(ends[1].point, p.point(1240., -470.));
+        assert_eq!(ends[0].point, p.point(-1536., 6.));
+        assert_eq!(ends[1].point, p.point(1426., -425.));
         assert!(ends[1].outward.dot(p.axis.perp()) < -0.95);
         assert_eq!(site("crossing-octavio-frias", 2010).1.len(), 4);
     }

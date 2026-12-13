@@ -373,7 +373,7 @@ fn landmark_span(source: &SettlementSource, mid: DVec2, axis: DVec2) -> bool {
         // bearing would miss the Coronado bend and erase crossing roads.
         if matches!(
             p.entry.id.as_str(),
-            "sandiego-san-diegocoronado-bridge" | "mont-saint-michel-causeway"
+            "sandiego-san-diegocoronado-bridge" | "mont-saint-michel-causeway" | "crossing-maputo"
         ) {
             let here = mid - p.centre;
             let local = DVec2::new(here.dot(p.axis), here.dot(p.axis.perp()));
@@ -383,10 +383,15 @@ fn landmark_span(source: &SettlementSource, mid: DVec2, axis: DVec2) -> bool {
                 local.distance(a + d * t.clamp(0., 1.)) < width
                     && axis.dot(p.axis * d.x + p.axis.perp() * d.y).abs() > 0.8 * d.length()
             };
-            if p.entry.id == "sandiego-san-diegocoronado-bridge" {
+            if p.entry.id != "mont-saint-michel-causeway" {
+                let tolerance = if p.entry.id == "crossing-maputo" {
+                    54.
+                } else {
+                    19.
+                };
                 return p.cleared_spots().is_some_and(|spots| {
                     spots.array_windows().any(|&[[x, z, _], [u, v, _]]| {
-                        aligned(DVec2::new(x, z), DVec2::new(u, v), 19.)
+                        aligned(DVec2::new(x, z), DVec2::new(u, v), tolerance)
                     })
                 });
             }
@@ -444,6 +449,15 @@ mod tests {
             assert!(landmark_span(&source, p.centre, p.axis), "{id}");
             assert!(!landmark_span(&source, p.centre, p.axis.perp()), "{id}");
         }
+        let source = flat_source_at(-25.97306, 32.5576, 0.);
+        let p = source
+            .works
+            .landmarks()
+            .find(|p| p.entry.id == "crossing-maputo")
+            .unwrap();
+        let bend = p.point(1400., -315.);
+        assert!(landmark_span(&source, bend, p.axis.perp()));
+        assert!(!landmark_span(&source, bend, p.axis));
         let source = flat_source_at(32.692, -117.154, 0.);
         let p = source
             .works

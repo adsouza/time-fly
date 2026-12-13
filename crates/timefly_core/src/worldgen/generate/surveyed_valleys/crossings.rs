@@ -505,9 +505,10 @@ impl Site<'_> {
                     &[[-60., -600.], [0., -140.], [0., 140.], [-115., 791.]],
                     354.,
                 );
+                self.bank([-1640., -1530.], [-35., 65.], 5., 55.);
                 self.channel([-1540., 1350.], [773., 163.], 270., 5.);
                 self.bank([954., 1387.], [-520., 32.], 22., 145.);
-                self.bank([1188., 1301.], [-504., -451.], 38., 170.);
+                self.bank([1380., 1490.], [-510., -404.], 38., 150.);
             }
             "old-london" if !self.p.stage.state.has_footprint() => {
                 // The dated city already supplies the tidal Thames after
@@ -621,7 +622,7 @@ mod tests {
             ("clifton", 206., 77.),
             ("huajiang", 1445., 625.),
             ("sea-cliff", 224., 29.),
-            ("maputo", 1510., 5.),
+            ("maputo", 1536., 5.),
             ("old-london", 140., 9.),
             ("avignon", 451., 14.),
         ];
@@ -722,8 +723,8 @@ mod tests {
                     check(x, 0., 33.);
                 }
                 "maputo" => {
-                    check(-x, 0., h);
-                    check(1240., -470., 38.);
+                    check(-x, 6., h);
+                    check(1426., -425., 38.);
                 }
                 _ => {
                     for sign in [-1., 1.] {

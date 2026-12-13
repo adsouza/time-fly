@@ -2624,6 +2624,11 @@
   "osm-buildings/2622.ohb": {"bytes": 8985, "sha256": "9ceaa025f76414adfac86f1ebf4aec7f1241973aea993e9c01198aeba6b0ad99"},
   "osm-buildings/2623.ohb": {"bytes": 25332, "sha256": "9e69d95e87ff1213f86af1d696944c5ca36a8925eafbc521e60bfca64bdca979"},
   "osm-buildings/2624.ohb": {"bytes": 5386, "sha256": "860ce42c9173fd95ec9b042d8d94949b8d37629dba15e19721770552829a5792"},
+  "osm-buildings/2625.ohb": {"bytes": 237959, "sha256": "2c7f27f88a08d5e59b6fe092b7a9bd35eb2a9a0b1f02dd3ec06f60dbed83c7ef"},
+  "osm-buildings/2626.ohb": {"bytes": 287345, "sha256": "821c7d65b03abf98935f96950f8905cd0fdef05019183f43fd0fe81aae3a6660"},
+  "osm-buildings/2627.ohb": {"bytes": 246215, "sha256": "790133446c8d900f4590dad8d996568d3f8447a26f46e85d13077f2af2d044b8"},
+  "osm-buildings/2628.ohb": {"bytes": 236475, "sha256": "54893de6a21dc436a7b6205532b5b83a65ca394b96dfa4a76ff4f00d98dd86cf"},
+  "osm-buildings/2629.ohb": {"bytes": 177862, "sha256": "45c6791089d9c68ab7592f146a045cacb49a73a102587b5a9c415fd356a09262"},
   "osm-roads/0.rds": {"bytes": 3633, "sha256": "ef2faa634dd4d02a23dd0350e6bb6673b3540db9b789212ae6498b7e3b8fcfed"},
   "osm-roads/1.rds": {"bytes": 12300, "sha256": "51ecf61b2e710aac9aff8d1b6e9618f48dcaff99c5ab85d7e2804a09e7fd57ad"},
   "osm-roads/2.rds": {"bytes": 20358, "sha256": "d053b9718ca17c6a2c8c54ac92c2cb42e827b83fbc8600dc1b2e71c6342b8348"},
@@ -3787,5 +3792,6 @@
   "osm-roads/1160.rds": {"bytes": 17625, "sha256": "0f3b663103e9b1ee86f174a0e4582e48c82f55bfe58e3e5ec61c28a68767d465"},
   "osm-roads/1161.rds": {"bytes": 6834, "sha256": "702411707c6bde841ab56970553af9e81124f8cf28b078965465e7c860c548aa"},
   "osm-roads/1162.rds": {"bytes": 7064, "sha256": "39fc2b430e21bddd58a206291e8a8482ea83c40983ea3839cf2ef079de0e9ade"},
-  "osm-roads/1163.rds": {"bytes": 3288, "sha256": "6806d1f80261c11935a98654f08df83f52e68b43b4b9c1d94eae3606c4b70d5c"}
+  "osm-roads/1163.rds": {"bytes": 3288, "sha256": "6806d1f80261c11935a98654f08df83f52e68b43b4b9c1d94eae3606c4b70d5c"},
+  "osm-roads/1164.rds": {"bytes": 104148, "sha256": "1aeb39fc8daba8ee17a69758fbbbaa5cdae27455cfddcc7008c49cd7861e3d60"}
 }
