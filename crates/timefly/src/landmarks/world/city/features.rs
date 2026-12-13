@@ -511,6 +511,27 @@ impl Site<'_> {
             }
         }
     }
+    pub(super) fn willis(&mut self) {
+        for (i, h) in [201., 347., 270., 347., 442., 347., 270., 442., 201.]
+            .into_iter()
+            .enumerate()
+        {
+            self.curtain(
+                DARK,
+                [
+                    ((i % 3) as f32 - 1.) * 23.,
+                    ((i / 3) as f32 - 1.) * 23.,
+                    23.,
+                    23.,
+                ],
+                0.,
+                h,
+            );
+        }
+        for z in [0., 23.] {
+            self.shard(WHITE, [0., z, 4., 4.], 442., 527.);
+        }
+    }
 }
 impl Site<'_> {
     pub(super) fn deck(&mut self) {

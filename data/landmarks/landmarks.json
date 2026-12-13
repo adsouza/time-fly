@@ -66691,6 +66691,534 @@
           "top_m": 457.0
         }
       ]
+    },
+    {
+      "id": "chicago-apple-michigan-avenue",
+      "rank": 526,
+      "group": "chicago-apple-michigan-avenue",
+      "name": "Apple Michigan Avenue",
+      "category": "hotels, dining & retail",
+      "anchor": [41.88943, -87.62351],
+      "yaw_deg": 3,
+      "footprint": {
+        "rect": [51, 72]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2017,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chicago-apple-michigan-avenue"
+          },
+          "caption": "Chicago, 2017",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Apple_Michigan_Avenue"
+          ],
+          "top_m": 10.0
+        }
+      ]
+    },
+    {
+      "id": "chicago-art-institute-of-chicago",
+      "rank": 527,
+      "group": "chicago-art-institute-of-chicago",
+      "name": "Art Institute of Chicago",
+      "category": "museums & galleries",
+      "anchor": [41.87944, -87.62389],
+      "yaw_deg": 182,
+      "footprint": {
+        "rect": [143, 82]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1893,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chicago-art-institute-of-chicago"
+          },
+          "caption": "Chicago, 1893",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Art_Institute_of_Chicago"
+          ],
+          "top_m": 25.0
+        }
+      ]
+    },
+    {
+      "id": "chicago-dusable-black-history-museum-and-education-center",
+      "rank": 528,
+      "group": "chicago-dusable-black-history-museum-and-education-center",
+      "name": "DuSable Black History Museum and Education Center",
+      "category": "museums & galleries",
+      "anchor": [41.79194, -87.60722],
+      "yaw_deg": 91,
+      "footprint": {
+        "rect": [69, 37]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1910,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chicago-dusable-black-history-museum-and-education-center"
+          },
+          "caption": "Chicago, 1910",
+          "sources": [
+            "https://en.wikipedia.org/wiki/DuSable_Black_History_Museum"
+          ],
+          "top_m": 21.0
+        }
+      ]
+    },
+    {
+      "id": "chicago-field-museum",
+      "rank": 529,
+      "group": "chicago-field-museum",
+      "name": "Field Museum",
+      "category": "museums & galleries",
+      "anchor": [41.86611, -87.61694],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [188, 168]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1921,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chicago-field-museum"
+          },
+          "caption": "Chicago, 1921",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Field_Museum_of_Natural_History"
+          ],
+          "top_m": 34.25
+        }
+      ]
+    },
+    {
+      "id": "chicago-frederick-c-robie-house",
+      "rank": 530,
+      "group": "chicago-frederick-c-robie-house",
+      "name": "Frederick C. Robie House",
+      "category": "houses & apartments",
+      "anchor": [41.789833, -87.595917],
+      "yaw_deg": 91,
+      "footprint": {
+        "rect": [56, 17]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1910,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chicago-frederick-c-robie-house"
+          },
+          "caption": "Chicago, 1910",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Robie_House"
+          ],
+          "top_m": 14.0
+        }
+      ]
+    },
+    {
+      "id": "chicago-millennium-park",
+      "rank": 531,
+      "group": "chicago-millennium-park",
+      "name": "Millennium Park",
+      "category": "parks & attractions",
+      "anchor": [41.8825, -87.6225],
+      "yaw_deg": 93,
+      "footprint": {
+        "rect": [134, 140]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2004,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chicago-millennium-park"
+          },
+          "caption": "Chicago, 2004",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Millennium_Park"
+          ],
+          "top_m": 32.0
+        }
+      ]
+    },
+    {
+      "id": "chicago-willis-tower",
+      "rank": 532,
+      "group": "chicago-willis-tower",
+      "name": "Willis Tower",
+      "category": "towers & skyscrapers",
+      "anchor": [41.8789, -87.6358],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [71, 71]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1974,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chicago-willis-tower"
+          },
+          "caption": "Chicago, 1974",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Willis_Tower"
+          ],
+          "top_m": 527.0
+        }
+      ]
+    },
+    {
+      "id": "miami-candy-colored-lifeguard-towers",
+      "rank": 533,
+      "group": "miami-candy-colored-lifeguard-towers",
+      "name": "Candy-Colored Lifeguard Towers",
+      "category": "other architecture",
+      "anchor": [25.78383, -80.12788],
+      "yaw_deg": 181,
+      "footprint": {
+        "rect": [27, 7]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1995,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "miami-candy-colored-lifeguard-towers"
+          },
+          "caption": "Miami, 1995",
+          "sources": [
+            "https://mapcarta.com/W567439901"
+          ],
+          "top_m": 7.0
+        }
+      ]
+    },
+    {
+      "id": "miami-chase-stadium",
+      "rank": 534,
+      "group": "miami-chase-stadium",
+      "name": "Chase Stadium",
+      "category": "sports & racing",
+      "anchor": [26.19333, -80.16056],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [137, 177]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2020,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "miami-chase-stadium"
+          },
+          "caption": "Miami, 2020",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Inter_Miami_CF_Stadium"
+          ],
+          "top_m": 19.0
+        }
+      ]
+    },
+    {
+      "id": "miami-fontainebleau-miami-beach",
+      "rank": 535,
+      "group": "miami-fontainebleau-miami-beach",
+      "name": "Fontainebleau Miami Beach",
+      "category": "hotels, dining & retail",
+      "anchor": [25.81806, -80.12222],
+      "yaw_deg": 181,
+      "footprint": {
+        "rect": [177, 136]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1954,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "miami-fontainebleau-miami-beach"
+          },
+          "caption": "Miami, 1954",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fontainebleau_Miami_Beach"
+          ],
+          "top_m": 102.0
+        }
+      ]
+    },
+    {
+      "id": "miami-formula-1-pit-building",
+      "rank": 536,
+      "group": "miami-formula-1-pit-building",
+      "name": "Formula 1 Pit Building",
+      "category": "sports & racing",
+      "anchor": [25.95955, -80.2378],
+      "yaw_deg": 122,
+      "footprint": {
+        "rect": [242, 28]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2022,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "miami-formula-1-pit-building"
+          },
+          "caption": "Miami, 2022",
+          "sources": [
+            "https://mapcarta.com/W1017340360"
+          ],
+          "top_m": 21.0
+        }
+      ]
+    },
+    {
+      "id": "miami-freedom-tower",
+      "rank": 537,
+      "group": "miami-freedom-tower",
+      "name": "Freedom Tower",
+      "category": "towers & skyscrapers",
+      "anchor": [25.78, -80.18972],
+      "yaw_deg": 177,
+      "footprint": {
+        "rect": [54, 34]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1925,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "miami-freedom-tower"
+          },
+          "caption": "Miami, 1925",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Freedom_Tower_(Miami)"
+          ],
+          "top_m": 78.0
+        }
+      ]
+    },
+    {
+      "id": "miami-joes-stone-crab",
+      "rank": 538,
+      "group": "miami-joes-stone-crab",
+      "name": "Joe's Stone Crab",
+      "category": "hotels, dining & retail",
+      "anchor": [25.7692, -80.135],
+      "yaw_deg": 89,
+      "footprint": {
+        "rect": [47, 33]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1913,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "miami-joes-stone-crab"
+          },
+          "caption": "Miami, 1913",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Joe's_Stone_Crab"
+          ],
+          "top_m": 10.0
+        }
+      ]
+    },
+    {
+      "id": "miami-kaseya-center",
+      "rank": 539,
+      "group": "miami-kaseya-center",
+      "name": "Kaseya Center",
+      "category": "sports & racing",
+      "anchor": [25.78139, -80.18806],
+      "yaw_deg": 89,
+      "footprint": {
+        "rect": [148, 186]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1999,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "miami-kaseya-center"
+          },
+          "caption": "Miami, 1999",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kaseya_Center"
+          ],
+          "top_m": 42.0
+        }
+      ]
+    },
+    {
+      "id": "miami-la-carreta",
+      "rank": 540,
+      "group": "miami-la-carreta",
+      "name": "La Carreta",
+      "category": "hotels, dining & retail",
+      "anchor": [25.76447, -80.25384],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [38, 32]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1972,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "miami-la-carreta"
+          },
+          "caption": "Miami, 1972",
+          "sources": [
+            "https://www.whereorg.com/la-carreta-restaurant-4084603"
+          ],
+          "top_m": 8.0
+        }
+      ]
+    },
+    {
+      "id": "miami-little-haiti-cultural-complex",
+      "rank": 541,
+      "group": "miami-little-haiti-cultural-complex",
+      "name": "Little Haiti Cultural Complex",
+      "category": "museums & galleries",
+      "anchor": [25.824385, -80.190711],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [70, 58]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2009,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "miami-little-haiti-cultural-complex"
+          },
+          "caption": "Miami, 2009",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Little_Haiti"
+          ],
+          "top_m": 13.0
+        }
+      ]
     }
   ]
 }
