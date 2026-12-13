@@ -329,6 +329,13 @@ basins. Local palettes shade each pool from the centre to the rim. The
 dimensions, depths, colours and drops are illustrative. Modelled water is
 static and does not change the regional river network.
 
+The [local valley profiles](../../crates/timefly_core/src/works/grade/terraces.rs)
+supply the relief missing at regional grid resolution. Overlapping hills
+and rounded channels shape the terrain under the banks, paths and trees.
+The terrain and [pool models](../../crates/timefly/src/landmarks/terraces.rs)
+share a height reference. The profiles are illustrative. When moving a
+pool, check the ground clearance and vegetation footprint at its new position.
+
 | Site | Latitude, longitude | Scene |
 | --- | --- | --- |
 | [Millpu](https://gra.regionayacucho.gob.pe/communication/tourist-sites/9b6cdf41-4846-42a8-8c79-7706d9c51e2b), Peru | −13.75035, −74.13197 | Twenty narrow turquoise pools between pale banks |

@@ -308,16 +308,16 @@ impl Run {
         let ridge = (0.21 * p.x + side * 1.8).sin();
         let crag = (0.77 * p.x + 0.65 * p.y).cos();
         if canyon {
-            // The pad is excavated. The stream drops towards the toe while
-            // the rock rim follows the surrounding plateau more closely.
-            let bluff = (p.x * 0.066 + side * 3.7).sin();
-            let peak = 9. + 0.62 * crest + 2.0 * bluff + ridge + 0.5 * crag;
+            // The ground carries the valley walls. Only the limestone edge
+            // and scattered exposed rock should project above the stream.
+            let bluff = (p.x * 0.066 + side * 1.7).sin();
+            let peak = crest + 1.6 + 1.7 * bluff + 0.8 * ridge + 0.4 * crag;
             [
                 at(p, level),
-                rock(2.4 + crag, crest + 1.5 + ridge),
-                rock(8. + 2.5 * bluff + ridge + 0.6 * crag, peak),
-                rock(19. + 3. * bluff, 7. + 1.5 * bluff + 0.3 * ridge),
-                rock(34. + 3. * ridge + crag, -0.5),
+                rock(1.7 + 0.7 * crag, crest + 0.6 + 0.4 * ridge),
+                rock(5. + 1.5 * bluff + 0.6 * ridge + 0.35 * crag, peak),
+                rock(10. + 1.8 * bluff, (crest - 1. + bluff + ridge).max(0.)),
+                rock(18. + 3. * ridge + crag, -1.5),
             ]
         } else {
             [
@@ -349,16 +349,14 @@ pub(super) fn build(id: &str, lod: Lod) -> Option<Model> {
         Lod::Far => (3, 4),
     };
     let canyon = id == "millpu";
-    let banks = if canyon {
-        [run.rim, [193, 169, 135], run.bank, [117, 106, 78]]
-    } else {
-        [
-            run.rim,
-            run.bank,
-            run.bank,
-            run.bank.map(|c| (c as f32 * 0.83) as u8),
-        ]
+    let soil = match id {
+        "millpu" => [109, 99, 78],
+        "pamukkale" => [172, 148, 101],
+        "huanglong" => [110, 115, 63],
+        _ => [66, 85, 52],
     };
+    let talus = std::array::from_fn(|k| run.bank[k].midpoint(soil[k]));
+    let banks = [run.rim, run.bank, talus, soil];
     let mut m = Model::default();
     for i in 0..run.rows.len() - 1 {
         let (x, _, _, h, cells) = run.rows[i];
@@ -480,6 +478,80 @@ mod tests {
         deep_time::YearsBp,
         landmarks::{standing_at, table::shipped},
     };
+
+    #[test]
+    fn valleys_rise_beside_the_pools_without_covering_the_water() {
+        use bevy::mesh::VertexAttributeValues;
+        use timefly_core::{
+            geo::{geo_to_render, latlon_to_geo},
+            landmarks::for_region_in,
+            region::grid::{Field, RegionGrid, RegionSpec},
+            terrain::{LodSettings, blended_height_m},
+            works::{Work, Works, analytic_pads, grade, texel_wet},
+        };
+        let table = shipped();
+        for e in table
+            .entries
+            .iter()
+            .filter(|e| e.stages[0].model == "terraced_water")
+        {
+            let [lat, lon] = e.anchor;
+            let spec = RegionSpec::new(
+                geo_to_render(latlon_to_geo(lat, lon)),
+                YearsBp::of_year(1850),
+                7,
+            );
+            let p = for_region_in(table, &spec)
+                .into_iter()
+                .find(|p| p.entry.id == e.id)
+                .unwrap();
+            let field = || Field::dry(65, 16384., vec![500.; 65 * 65], vec![[0; 4]; 65 * 65]);
+            let mut grid = RegionGrid {
+                spec,
+                inner: field(),
+                apron: field(),
+                boulders: vec![],
+            };
+            let works = Works::of([Work::Landmark(p.clone())]);
+            assert!(analytic_pads(&grid.inner, &works, &|_, _| true).is_empty());
+            grade(&mut grid, &texel_wet);
+            let (base, _) = super::super::seat(&grid, &LodSettings::region(), &p);
+            let ground = |x: f32, z: f32| {
+                let q = p.point(x as f64, z as f64);
+                blended_height_m(&grid, q.x, q.y) - base as f32
+            };
+            let run = site(&e.id).unwrap();
+            let upstream = run.rows[0].0;
+            let downstream = run.rows.last().unwrap().0;
+            assert!(
+                ground(upstream, 0.) > ground(downstream, 0.) + 4.,
+                "{}",
+                e.id
+            );
+            if e.id == "millpu" {
+                for side in [-1., 1.] {
+                    assert!(ground(0., 72. * side) > ground(0., 0.) + 20.);
+                }
+            }
+            // Compare the actual rendered vertices, including the widest edges
+            // and the lowest basin, with the CPU copy of the terrain shader.
+            let model =
+                super::super::models::build(&p.stage.model, &p.stage.params, Lod::Full).unwrap();
+            for (tint, mesh) in model.meshes() {
+                if !run.water.contains(&tint) {
+                    continue;
+                }
+                let Some(VertexAttributeValues::Float32x3(vertices)) =
+                    mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+                else {
+                    panic!("missing vertices")
+                };
+                for &[x, y, z] in vertices {
+                    assert!(ground(x, z) < y, "{} at {x}, {z}", e.id);
+                }
+            }
+        }
+    }
 
     #[test]
     fn terraced_water_has_dated_levels_and_consistent_flight_floors() {

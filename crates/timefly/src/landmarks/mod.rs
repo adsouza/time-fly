@@ -177,7 +177,22 @@ const END_FLOOR_M: f64 = 0.5;
 /// that base at its footprint's two ends.
 pub fn seat(grid: &RegionGrid, settings: &LodSettings, p: &Placed) -> (f64, Option<[f32; 2]>) {
     match p.entry.ground.kind {
-        GroundKind::Pad => (seat_m(grid, settings, p), None),
+        GroundKind::Pad => {
+            // The lowest corner of a sloping valley can be well below its
+            // pools. Use the datum that the terrain was built around.
+            if p.stage.model == "terraced_water"
+                && let Some(base) = grid.ground_features().iter().find(|g| {
+                    g.centre == p.centre.as_vec2().to_array()
+                        && matches!(
+                            g.shape,
+                            timefly_core::region::ground_feature::GroundShape::Bank { .. }
+                        )
+                })
+            {
+                return (f64::from(base.elevation_m) - EMBED_M, None);
+            }
+            (seat_m(grid, settings, p), None)
+        }
         GroundKind::Fixed => {
             let reach = p.half.x - END_INSET_M;
             // Sample the actual road ends, including the northern hook in Maputo.
