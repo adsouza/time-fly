@@ -266,6 +266,7 @@ mod miami;
 mod montreal;
 mod munich;
 mod new_york_city;
+mod paris;
 mod philadelphia;
 mod san_diego;
 mod san_francisco;
@@ -299,6 +300,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "hamburg" => hamburg::build(s, name),
         "munich" => munich::build(s, name),
         "boston" => boston::build(s, name),
+        "paris" => paris::build(s, name),
         _ => None,
     }
 }

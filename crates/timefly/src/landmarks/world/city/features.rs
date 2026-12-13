@@ -548,10 +548,24 @@ impl Site<'_> {
             }
         }
     }
+    pub(super) fn obelisk(&mut self) {
+        self.taper(STONE, [0., 0., 9., 9.], 0., 62., [4.6, 4.6]);
+        self.shard(STONE, [0., 0., 4.6, 4.6], 62., 67.);
+    }
     pub(super) fn bubbles(&mut self) {
         for i in 0..20 {
             let v = radial(i, 20) * Vec2::new(57., 78.);
             self.vault(WHITE, [v.x, v.y, 38., 37.], 21., 34.);
+        }
+    }
+}
+impl Site<'_> {
+    pub(super) fn bercy(&mut self) {
+        self.taper(GRASS, [0., 0., 147., 144.], 0., 27., [101., 98.]);
+        self.block(TILE, [0., 0., 112., 108.], 27., 31.);
+        for i in -2..=2 {
+            let x = i as f32 * 19.;
+            self.beam(METAL, Vec3::new(x, 31., -58.), Vec3::new(x, 31., 58.), 1.);
         }
     }
 }

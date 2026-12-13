@@ -69864,6 +69864,534 @@
           "top_m": 24.0
         }
       ]
+    },
+    {
+      "id": "boston-bunker-hill-monument",
+      "rank": 622,
+      "group": "boston-bunker-hill-monument",
+      "name": "Bunker Hill Monument",
+      "category": "monuments & public art",
+      "anchor": [42.376361, -71.060778],
+      "yaw_deg": 87,
+      "footprint": {
+        "rect": [10, 10]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1843,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "boston-bunker-hill-monument"
+          },
+          "caption": "Boston, 1843",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bunker_Hill_Monument"
+          ],
+          "top_m": 67.0
+        }
+      ]
+    },
+    {
+      "id": "boston-faneuil-hall-marketplace",
+      "rank": 623,
+      "group": "boston-faneuil-hall-marketplace",
+      "name": "Faneuil Hall Marketplace",
+      "category": "hotels, dining & retail",
+      "anchor": [42.36, -71.055],
+      "yaw_deg": 88,
+      "footprint": {
+        "rect": [46, 25]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1742,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "boston-faneuil-hall-marketplace"
+          },
+          "caption": "Boston, 1742",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Quincy_Market"
+          ],
+          "top_m": 25.0
+        }
+      ]
+    },
+    {
+      "id": "boston-fenway-park",
+      "rank": 624,
+      "group": "boston-fenway-park",
+      "name": "Fenway Park",
+      "category": "sports & racing",
+      "anchor": [42.34639, -71.09778],
+      "yaw_deg": 76,
+      "footprint": {
+        "rect": [186, 175]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1912,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "boston-fenway-park"
+          },
+          "caption": "Boston, 1912",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fenway_Park"
+          ],
+          "top_m": 42.01
+        }
+      ]
+    },
+    {
+      "id": "boston-isabella-stewart-gardner-museum",
+      "rank": 625,
+      "group": "boston-isabella-stewart-gardner-museum",
+      "name": "Isabella Stewart Gardner Museum",
+      "category": "museums & galleries",
+      "anchor": [42.33861, -71.09889],
+      "yaw_deg": 113,
+      "footprint": {
+        "rect": [49, 56]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1903,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "boston-isabella-stewart-gardner-museum"
+          },
+          "caption": "Boston, 1903",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Isabella_Stewart_Gardner_Museum"
+          ],
+          "top_m": 23.0
+        }
+      ]
+    },
+    {
+      "id": "boston-massachusetts-state-house",
+      "rank": 626,
+      "group": "boston-massachusetts-state-house",
+      "name": "Massachusetts State House",
+      "category": "government & civic",
+      "anchor": [42.358167, -71.063694],
+      "yaw_deg": 83,
+      "footprint": {
+        "rect": [161, 55]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1798,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "boston-massachusetts-state-house"
+          },
+          "caption": "Boston, 1798",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Massachusetts_State_House"
+          ],
+          "top_m": 46.0
+        }
+      ]
+    },
+    {
+      "id": "boston-museum-of-fine-arts",
+      "rank": 627,
+      "group": "boston-museum-of-fine-arts",
+      "name": "Museum of Fine Arts",
+      "category": "museums & galleries",
+      "anchor": [42.3394, -71.0942],
+      "yaw_deg": 123,
+      "footprint": {
+        "rect": [151, 115]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1909,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "boston-museum-of-fine-arts"
+          },
+          "caption": "Boston, 1909",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Museum_of_Fine_Arts,_Boston"
+          ],
+          "top_m": 29.0
+        }
+      ]
+    },
+    {
+      "id": "boston-old-north-church",
+      "rank": 628,
+      "group": "boston-old-north-church",
+      "name": "Old North Church",
+      "category": "religious sites",
+      "anchor": [42.36639, -71.05444],
+      "yaw_deg": 22,
+      "footprint": {
+        "rect": [20, 40]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1723,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "boston-old-north-church"
+          },
+          "caption": "Boston, 1723",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Old_North_Church"
+          ],
+          "top_m": 58.0
+        }
+      ]
+    },
+    {
+      "id": "boston-paul-revere-house",
+      "rank": 629,
+      "group": "boston-paul-revere-house",
+      "name": "Paul Revere House",
+      "category": "houses & apartments",
+      "anchor": [42.36375, -71.05367],
+      "yaw_deg": 41,
+      "footprint": {
+        "rect": [15, 12]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1680,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "boston-paul-revere-house"
+          },
+          "caption": "Boston, 1680",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Paul_Revere_House"
+          ],
+          "top_m": 12.0
+        }
+      ]
+    },
+    {
+      "id": "boston-ray-and-maria-stata-center",
+      "rank": 630,
+      "group": "boston-ray-and-maria-stata-center",
+      "name": "Ray and Maria Stata Center",
+      "category": "education, science & libraries",
+      "anchor": [42.36164, -71.090255],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [100, 82]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2004,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "boston-ray-and-maria-stata-center"
+          },
+          "caption": "Boston, 2004",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Stata_Center"
+          ],
+          "top_m": 41.0
+        }
+      ]
+    },
+    {
+      "id": "boston-south-station",
+      "rank": 631,
+      "group": "boston-south-station",
+      "name": "South Station",
+      "category": "stations & transport",
+      "anchor": [42.35194, -71.05528],
+      "yaw_deg": 133,
+      "footprint": {
+        "rect": [121, 267]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1899,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "boston-south-station"
+          },
+          "caption": "Boston, 1899",
+          "sources": [
+            "https://en.wikipedia.org/wiki/South_Station"
+          ],
+          "top_m": 36.0
+        }
+      ]
+    },
+    {
+      "id": "boston-td-garden",
+      "rank": 632,
+      "group": "boston-td-garden",
+      "name": "TD Garden",
+      "category": "sports & racing",
+      "anchor": [42.36639, -71.06222],
+      "yaw_deg": 82,
+      "footprint": {
+        "rect": [141, 162]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1995,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "boston-td-garden"
+          },
+          "caption": "Boston, 1995",
+          "sources": [
+            "https://en.wikipedia.org/wiki/TD_Garden"
+          ],
+          "top_m": 48.25
+        }
+      ]
+    },
+    {
+      "id": "boston-trinity-church-boston",
+      "rank": 633,
+      "group": "boston-trinity-church-boston",
+      "name": "Trinity Church Boston",
+      "category": "religious sites",
+      "anchor": [42.35, -71.07556],
+      "yaw_deg": 75,
+      "footprint": {
+        "rect": [53, 75]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1877,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "boston-trinity-church-boston"
+          },
+          "caption": "Boston, 1877",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trinity_Church_(Boston)"
+          ],
+          "top_m": 64.0
+        }
+      ]
+    },
+    {
+      "id": "boston-union-oyster-house",
+      "rank": 634,
+      "group": "boston-union-oyster-house",
+      "name": "Union Oyster House",
+      "category": "hotels, dining & retail",
+      "anchor": [42.36139, -71.05694],
+      "yaw_deg": 37,
+      "footprint": {
+        "rect": [47, 27]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1826,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "boston-union-oyster-house"
+          },
+          "caption": "Boston, 1826",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Union_Oyster_House"
+          ],
+          "top_m": 13.0
+        }
+      ]
+    },
+    {
+      "id": "paris-accor-arena",
+      "rank": 635,
+      "group": "paris-accor-arena",
+      "name": "Accor Arena",
+      "category": "sports & racing",
+      "anchor": [48.83861, 2.37861],
+      "yaw_deg": 134,
+      "footprint": {
+        "rect": [148, 145]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1984,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-accor-arena"
+          },
+          "caption": "Paris, 1984",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Accor_Arena"
+          ],
+          "top_m": 31.87
+        }
+      ]
+    },
+    {
+      "id": "paris-adidas-arena",
+      "rank": 636,
+      "group": "paris-adidas-arena",
+      "name": "Adidas Arena",
+      "category": "sports & racing",
+      "anchor": [48.89959, 2.36075],
+      "yaw_deg": 97,
+      "footprint": {
+        "rect": [147, 110]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2024,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-adidas-arena"
+          },
+          "caption": "Paris, 2024",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Adidas_Arena"
+          ],
+          "top_m": 26.0
+        }
+      ]
+    },
+    {
+      "id": "paris-apple-champs-elysees",
+      "rank": 637,
+      "group": "paris-apple-champs-elysees",
+      "name": "Apple Champs-Élysées",
+      "category": "hotels, dining & retail",
+      "anchor": [48.87218, 2.30134],
+      "yaw_deg": 114,
+      "footprint": {
+        "rect": [31, 43]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2018,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-apple-champs-elysees"
+          },
+          "caption": "Paris, 2018",
+          "sources": [
+            "https://mapcarta.com/fr/N838041074"
+          ],
+          "top_m": 28.0
+        }
+      ]
     }
   ]
 }
