@@ -468,6 +468,15 @@ fn circle_bridge_keeps_the_canal_open_between_the_piles() {
 }
 
 #[test]
+fn millennium_footbridge_descends_to_the_south_bank() {
+    let m = at("london-millennium-bridge", 2026);
+    assert!(occupied(&m, -162., 9.5, 0.));
+    assert!(!occupied(&m, -162., 11.5, 0.));
+    assert!(occupied(&m, -136., 11.5, 0.));
+    assert!(occupied(&m, 162., 11.5, 0.));
+}
+
+#[test]
 fn suspension_approaches_have_supported_road_ends() {
     for (id, ends) in [
         (

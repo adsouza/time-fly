@@ -125,9 +125,8 @@ impl Site<'_> {
                 self.landing(1550., 0., 63., 42., 148.);
             }
             "london-millennium-bridge" => {
-                for sign in [-1., 1.] {
-                    self.landing(sign * 162.5, 0., 12., 8., 29.);
-                }
+                self.landing(-162.5, 0., 9.8, 8., 29.);
+                self.landing(162.5, 0., 12., 8., 29.);
             }
             "sandiego-san-diegocoronado-bridge" => {
                 self.landing(-1110., -368., 7., 22., 50.);

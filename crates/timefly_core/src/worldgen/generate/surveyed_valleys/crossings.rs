@@ -717,7 +717,7 @@ mod tests {
                 63.,
                 -775.,
             ),
-            ("london-millennium-bridge", -162.5, 162.5, 12., 12., 0.),
+            ("london-millennium-bridge", -162.5, 162.5, 9.8, 12., 0.),
             (
                 "philadelphia-frankford-avenue-bridge",
                 -23.5,
