@@ -5,7 +5,7 @@
 //!   shared by every kit; the look ([`SettlementLook`]) maps each of the kit's materials and
 //!   parts (wall, roof) to a layer and a tint.
 //! - **The tag** ([`building_tag`]): `temperate << 31 | mapped << 30 | material << 24 | seed & 0xFF_FFFF`. The seed shifts the
-//!   texture's offset and weathers the colour a little, so neighbours differ.
+//!   texture's offset and varies the tone and warmth of walls and roofs independently.
 //! - **The block tier.** The box mesh (its `COLOR.g` 1) draws each material's roof in its mean
 //!   colour ([`SettlementLook::means`]): the texture's mean times the tint, so the switch at
 //!   [`super::BUILDING_FULL_RANGE_M`] keeps the colour.
@@ -50,7 +50,7 @@ pub struct SettlementLook {
     /// entry's w is its material's [`super::kits::Facade`].
     pub means: [Vec4; 8],
     /// x: the metres one texture spans; y: the shade floor (the terrain's); z: Earth's radius
-    /// (m, the curvature drop); w: the seed's colour jitter (± share).
+    /// (m, the curvature drop); w: maximum roof brightness variation (± share).
     pub params: Vec4,
     /// The block tier's cap ([`super::pools::cap_look`]): x the rank (m) at which the cap
     /// hides boxes, 0 while it doesn't bind; y the share of it over which the boxes thin out
@@ -85,7 +85,7 @@ impl SettlementLook {
                 KIT_TEXTURE_M,
                 shade_floor,
                 timefly_core::region::frame::EARTH_RADIUS_M as f32,
-                0.06,
+                0.32,
             ),
             ..default()
         };

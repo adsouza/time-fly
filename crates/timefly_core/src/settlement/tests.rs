@@ -2207,7 +2207,8 @@ fn layouts_are_pinned() {
     assert_eq!(h, LAYOUT_PIN);
 }
 
-const LAYOUT_PIN: u64 = 3_317_152_840_331_088_315;
+// Updated 2026-12-13 for the smoothstep distribution of grid house heights.
+const LAYOUT_PIN: u64 = 1_412_119_131_511_927_158;
 
 /// The settlement lattice's salt as first recorded (2026-12-03).
 const SITE_SALT_PIN: u32 = 3_096_217_610;
