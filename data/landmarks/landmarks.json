@@ -62456,6 +62456,534 @@
           "top_m": 12.0
         }
       ]
+    },
+    {
+      "id": "london-monument-to-the-great-fire-of-london",
+      "rank": 398,
+      "group": "london-monument-to-the-great-fire-of-london",
+      "name": "Monument to the Great Fire of London",
+      "category": "monuments & public art",
+      "anchor": [51.51014, -0.08594],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [9, 9]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1677,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-monument-to-the-great-fire-of-london"
+          },
+          "caption": "London, 1677",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Monument_to_the_Great_Fire_of_London"
+          ],
+          "top_m": 63.0
+        }
+      ]
+    },
+    {
+      "id": "london-nelsons-column",
+      "rank": 399,
+      "group": "london-nelsons-column",
+      "name": "Nelson's Column",
+      "category": "monuments & public art",
+      "anchor": [51.507722, -0.127972],
+      "yaw_deg": 104,
+      "footprint": {
+        "rect": [20, 12]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1843,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-nelsons-column"
+          },
+          "caption": "London, 1843",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nelson's_Column"
+          ],
+          "top_m": 52.0
+        }
+      ]
+    },
+    {
+      "id": "london-no-1-court",
+      "rank": 400,
+      "group": "london-no-1-court",
+      "name": "No. 1 Court",
+      "category": "sports & racing",
+      "anchor": [51.43528, -0.2148056],
+      "yaw_deg": 94,
+      "footprint": {
+        "rect": [93, 99]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1997,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-no-1-court"
+          },
+          "caption": "London, 1997",
+          "sources": [
+            "https://en.wikipedia.org/wiki/No._1_Court_(Wimbledon)"
+          ],
+          "top_m": 27.0
+        }
+      ]
+    },
+    {
+      "id": "london-no-2-court",
+      "rank": 401,
+      "group": "london-no-2-court",
+      "name": "No. 2 Court",
+      "category": "sports & racing",
+      "anchor": [51.43222, -0.21306],
+      "yaw_deg": 95,
+      "footprint": {
+        "rect": [67, 75]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2009,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-no-2-court"
+          },
+          "caption": "London, 2009",
+          "sources": [
+            "https://en.wikipedia.org/wiki/No._2_Court_(Wimbledon)"
+          ],
+          "top_m": 13.0
+        }
+      ]
+    },
+    {
+      "id": "london-no-3-court",
+      "rank": 402,
+      "group": "london-no-3-court",
+      "name": "No. 3 Court",
+      "category": "sports & racing",
+      "anchor": [51.43278, -0.21472],
+      "yaw_deg": 94,
+      "footprint": {
+        "rect": [55, 73]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2011,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-no-3-court"
+          },
+          "caption": "London, 2011",
+          "sources": [
+            "https://en.wikipedia.org/wiki/No._3_Court_(Wimbledon)"
+          ],
+          "top_m": 13.0
+        }
+      ]
+    },
+    {
+      "id": "london-o2-academy-brixton",
+      "rank": 403,
+      "group": "london-o2-academy-brixton",
+      "name": "O2 Academy Brixton",
+      "category": "performance & entertainment",
+      "anchor": [51.465107, -0.114922],
+      "yaw_deg": 62,
+      "footprint": {
+        "rect": [48, 67]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1929,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-o2-academy-brixton"
+          },
+          "caption": "London, 1929",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Brixton_Academy"
+          ],
+          "top_m": 26.0
+        }
+      ]
+    },
+    {
+      "id": "london-o2-forum-kentish-town",
+      "rank": 404,
+      "group": "london-o2-forum-kentish-town",
+      "name": "O2 Forum Kentish Town",
+      "category": "performance & entertainment",
+      "anchor": [51.5522, -0.1422],
+      "yaw_deg": 73,
+      "footprint": {
+        "rect": [35, 60]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1934,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-o2-forum-kentish-town"
+          },
+          "caption": "London, 1934",
+          "sources": [
+            "https://en.wikipedia.org/wiki/O2_Forum_Kentish_Town"
+          ],
+          "top_m": 18.0
+        }
+      ]
+    },
+    {
+      "id": "london-one-canada-square",
+      "rank": 405,
+      "group": "london-one-canada-square",
+      "name": "One Canada Square",
+      "category": "towers & skyscrapers",
+      "anchor": [51.505, -0.019611],
+      "yaw_deg": 91,
+      "footprint": {
+        "rect": [55, 55]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1991,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-one-canada-square"
+          },
+          "caption": "London, 1991",
+          "sources": [
+            "https://en.wikipedia.org/wiki/One_Canada_Square"
+          ],
+          "top_m": 235.0
+        }
+      ]
+    },
+    {
+      "id": "london-piccadilly-circus",
+      "rank": 406,
+      "group": "london-piccadilly-circus",
+      "name": "Piccadilly Circus",
+      "category": "streets, squares & districts",
+      "anchor": [51.51, -0.13444],
+      "yaw_deg": 67,
+      "footprint": {
+        "rect": [12, 12]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1893,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-piccadilly-circus"
+          },
+          "caption": "London, 1893",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Piccadilly_Circus"
+          ],
+          "top_m": 11.0
+        }
+      ]
+    },
+    {
+      "id": "london-queen-victoria-memorial",
+      "rank": 407,
+      "group": "london-queen-victoria-memorial",
+      "name": "Queen Victoria Memorial",
+      "category": "monuments & public art",
+      "anchor": [51.5018472, -0.14065],
+      "yaw_deg": 135,
+      "footprint": {
+        "rect": [29, 29]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1911,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-queen-victoria-memorial"
+          },
+          "caption": "London, 1911",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Victoria_Memorial,_London"
+          ],
+          "top_m": 25.0
+        }
+      ]
+    },
+    {
+      "id": "london-royal-albert-hall",
+      "rank": 408,
+      "group": "london-royal-albert-hall",
+      "name": "Royal Albert Hall",
+      "category": "performance & entertainment",
+      "anchor": [51.5011, -0.1774],
+      "yaw_deg": 94,
+      "footprint": {
+        "rect": [87, 76]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1871,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-royal-albert-hall"
+          },
+          "caption": "London, 1871",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Albert_Hall"
+          ],
+          "top_m": 41.0
+        }
+      ]
+    },
+    {
+      "id": "london-royal-ballet-and-opera",
+      "rank": 409,
+      "group": "london-royal-ballet-and-opera",
+      "name": "Royal Ballet and Opera",
+      "category": "performance & entertainment",
+      "anchor": [51.5131, -0.1228],
+      "yaw_deg": 57,
+      "footprint": {
+        "rect": [109, 88]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1858,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-royal-ballet-and-opera"
+          },
+          "caption": "London, 1858",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Opera_House"
+          ],
+          "top_m": 32.0
+        }
+      ]
+    },
+    {
+      "id": "london-royal-observatory-greenwich",
+      "rank": 410,
+      "group": "london-royal-observatory-greenwich",
+      "name": "Royal Observatory Greenwich",
+      "category": "education, science & libraries",
+      "anchor": [51.477, -0.0147],
+      "yaw_deg": 105,
+      "footprint": {
+        "rect": [42, 16]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1676,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-royal-observatory-greenwich"
+          },
+          "caption": "London, 1676",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Observatory,_Greenwich"
+          ],
+          "top_m": 23.0
+        }
+      ]
+    },
+    {
+      "id": "london-shakespeares-globe",
+      "rank": 411,
+      "group": "london-shakespeares-globe",
+      "name": "Shakespeare's Globe",
+      "category": "performance & entertainment",
+      "anchor": [51.50806, -0.09722],
+      "yaw_deg": 93,
+      "footprint": {
+        "rect": [34, 34]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1997,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-shakespeares-globe"
+          },
+          "caption": "London, 1997",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shakespeare's_Globe"
+          ],
+          "top_m": 21.0
+        }
+      ]
+    },
+    {
+      "id": "london-tate-modern",
+      "rank": 412,
+      "group": "london-tate-modern",
+      "name": "Tate Modern",
+      "category": "museums & galleries",
+      "anchor": [51.5078, -0.0994],
+      "yaw_deg": 87,
+      "footprint": {
+        "rect": [155, 161]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-tate-modern"
+          },
+          "caption": "London, 2000",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tate_Modern"
+          ],
+          "top_m": 99.0
+        }
+      ]
+    },
+    {
+      "id": "london-the-gherkin",
+      "rank": 413,
+      "group": "london-the-gherkin",
+      "name": "The Gherkin",
+      "category": "towers & skyscrapers",
+      "anchor": [51.51444, -0.08028],
+      "yaw_deg": 89,
+      "footprint": {
+        "rect": [59, 59]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2004,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "london-the-gherkin"
+          },
+          "caption": "London, 2004",
+          "sources": [
+            "https://en.wikipedia.org/wiki/The_Gherkin"
+          ],
+          "top_m": 180.0
+        }
+      ]
     }
   ]
 }

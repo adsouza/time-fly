@@ -254,6 +254,37 @@ impl Site<'_> {
             }
         }
     }
+    pub(super) fn gherkin(&mut self) {
+        self.turn(
+            GLASS,
+            [0., 0.],
+            &[
+                (24., 0.),
+                (28., 32.),
+                (28., 76.),
+                (24., 113.),
+                (17., 146.),
+                (10., 168.),
+                (4., 178.),
+                (0., 180.),
+            ],
+        );
+        for i in 0..14 {
+            for sign in [-1., 1.] {
+                let p = |j: usize| {
+                    let t = j as f32 / 30.;
+                    let r = 28.5 - ((t - 0.29) * 6.9).powi(2) - 4. * t.powi(12);
+                    point(
+                        Vec2::from_angle(i as f32 * TAU / 14. + sign * t * 3.) * r,
+                        177. * t,
+                    )
+                };
+                for j in 0..30 {
+                    self.rod(if i % 2 == 0 { METAL } else { TILE }, p(j), p(j + 1), 0.45);
+                }
+            }
+        }
+    }
 }
 impl Site<'_> {
     pub(super) fn rainbow(&mut self) {

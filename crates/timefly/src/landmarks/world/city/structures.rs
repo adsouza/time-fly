@@ -91,6 +91,21 @@ impl Site<'_> {
             );
         }
     }
+    pub(super) fn column(&mut self, c: Colour, [x, z, w, d]: [f32; 4], a: f32, b: f32) {
+        let h = b - a;
+        self.block(STONE, [x, z, w, d], a, a + h * 0.18);
+        self.turn(
+            c,
+            [x, z],
+            &[
+                (w * 0.29, a + h * 0.18),
+                (w * 0.17, b - h * 0.15),
+                (w * 0.31, b - h * 0.13),
+                (w * 0.31, b - h * 0.11),
+            ],
+        );
+        self.statue(COPPER, [x, z, w * 0.36, d * 0.36], b - h * 0.11, b);
+    }
     pub(super) fn gate(&mut self, c: Colour, [x, z, w, d]: [f32; 4], a: f32, b: f32) {
         let h = b - a;
         for side in [-1., 1.] {

@@ -98,6 +98,87 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.block(METAL, [72., 0., 14., 10.], 0., 9.);
             s.block(METAL, [-72., 0., 14., 10.], 0., 9.);
         }
+        "monument-to-the-great-fire-of-london" => {
+            s.column(PALE, [0., 0., 8., 8.], 0., 62.);
+            s.globe(GOLD, [0., 0., 3., 3.], 60., 63.);
+        }
+        "nelsons-column" => {
+            s.column(STONE, [0., 0., 10., 10.], 0., 52.);
+            s.oval(DARK, [7., 0., 5., 11.], 0., 3.);
+            s.oval(DARK, [-7., 0., 5., 11.], 0., 3.);
+        }
+        "no-1-court" => {
+            s.field(COPPER, [0., 0., 86., 98.], 0., 23.);
+            s.block(WHITE, [30., 0., 32., 95.], 23., 27.);
+            s.block(WHITE, [-30., 0., 32., 95.], 23., 27.);
+        }
+        "no-2-court" => {
+            s.field(COPPER, [0., 0., 62., 74.], 0., 11.);
+            s.block(TILE, [25., 0., 16., 57.], 11., 13.);
+            s.block(TILE, [-25., 0., 16., 57.], 11., 13.);
+        }
+        "no-3-court" => {
+            s.field(GLASS, [0., 0., 54., 72.], 0., 9.);
+            s.masonry(COPPER, [0., -31., 38., 8.], 0., 13.);
+        }
+        "o2-academy-brixton" => {
+            s.masonry(SAND, [0., 0., 46., 59.], 0., 19.);
+            s.gate(PALE, [0., 30., 16., 5.], 0., 21.);
+            s.rotunda(COPPER, [0., 28., 10., 10.], 19., 26.);
+        }
+        "o2-forum-kentish-town" => {
+            s.masonry(BRICK, [0., 0., 33., 49.], 0., 18.);
+            s.masonry(PALE, [0., 25., 31., 4.], 0., 16.);
+            s.block(DARK, [0., 28., 24., 3.], 4., 6.);
+        }
+        "one-canada-square" => {
+            s.curtain(METAL, [0., 0., 53., 53.], 0., 205.);
+            s.shard(METAL, [0., 0., 53., 53.], 205., 235.);
+        }
+        "piccadilly-circus" => {
+            s.pool(WATER, [0., 0., 11., 11.], 0., 1.1);
+            s.column(DARK, [0., 0., 6., 6.], 0., 8.);
+            s.statue(DARK, [0., 0., 2., 2.], 8., 11.);
+        }
+        "queen-victoria-memorial" => {
+            s.oval(WHITE, [0., 0., 28., 28.], 0., 3.);
+            s.setback(WHITE, [0., 0., 12., 12.], 3., 19.);
+            s.statue(GOLD, [0., 0., 5., 5.], 19., 25.);
+            s.statue(DARK, [11., 0., 4., 4.], 3., 8.);
+            s.statue(DARK, [-11., 0., 4., 4.], 3., 8.);
+        }
+        "royal-albert-hall" => {
+            s.drum(BRICK, [0., 0., 83., 72.], 0., 27.);
+            s.vault(METAL, [0., 0., 81., 71.], 27., 41.);
+            s.oval(SAND, [0., 0., 86., 75.], 21., 23.);
+            s.gate(PALE, [33., 12., 14., 12.], 0., 20.);
+            s.gate(PALE, [-33., 12., 14., 12.], 0., 20.);
+        }
+        "royal-ballet-and-opera" => {
+            s.masonry(SAND, [0., 0., 70., 69.], 0., 32.);
+            s.portico(PALE, [0., 38., 39., 11.], 0., 24.);
+            s.barrel(GLASS, [43., 2., 21., 64.], 14., 27.);
+        }
+        "royal-observatory-greenwich" => {
+            s.pitched(BRICK, [0., 0., 23., 14.], 14.);
+            s.rotunda(COPPER, [15., 0., 11., 11.], 0., 19.);
+            s.dial(BRICK, [-10., 4., 4., 4.], 0., 17.);
+            s.needle(RED, [-10., 4., 1., 2.], 17., 23.);
+        }
+        "shakespeares-globe" => {
+            s.ring(WHITE, Vec2::new(0., 0.), [11.5, 15.5], 0., 13.);
+            s.ring(SAND, Vec2::new(0., 0.), [11., 16.5], 13., 16.);
+            s.pitched(WHITE, [0., -9., 17., 9.], 21.);
+        }
+        "tate-modern" => {
+            s.masonry(BRICK, [0., 0., 153., 81.], 0., 33.);
+            s.masonry(BRICK, [0., 32., 12., 15.], 0., 99.);
+            s.curtain(GLASS, [0., -11., 146., 17.], 33., 40.);
+            s.lean(BRICK, [43., -58., 44., 44.], 0., 64.);
+        }
+        "the-gherkin" => {
+            s.gherkin();
+        }
         _ => return None,
     }
     Some(())
