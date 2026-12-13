@@ -9,6 +9,55 @@
   },
   "perched": [
     {
+      "animals": ["CommonMarmoset"],
+      "continents": ["Americas"],
+      "biomes": ["MonsoonSavanna", "TropicalRainforest", "Steppe"],
+      "areas": [
+        {"lat": [-10.5, -2], "lon": [-44, -34], "since": 21000, "note": "Northeastern Brazil north of the lower São Francisco"}
+      ]
+    },
+    {
+      "animals": ["Koala"],
+      "continents": ["Australia"],
+      "biomes": ["MonsoonSavanna", "Steppe", "Mediterranean", "TemperateBroadleaf"],
+      "areas": [
+        {"lat": [-28, -16], "lon": [145, 154], "since": 21000, "note": "Eastern Queensland"},
+        {"lat": [-37, -28], "lon": [146, 154], "since": 21000, "note": "New South Wales"},
+        {"lat": [-39, -35], "lon": [140, 150], "since": 21000, "note": "Victoria and southeastern South Australia"}
+      ]
+    },
+    {
+      "animals": ["RingTailedLemur"],
+      "continents": ["Africa"],
+      "biomes": ["MonsoonSavanna", "Steppe", "HotDesert", "TemperateBroadleaf"],
+      "areas": [
+        {"lat": [-26, -20], "lon": [43, 47.5], "since": 21000, "note": "Southern Madagascar, including the dry southwest"}
+      ]
+    },
+    {
+      "animals": ["ThreeToedSloth"],
+      "continents": ["Americas"],
+      "biomes": ["TropicalRainforest", "MonsoonSavanna"],
+      "elevation_m": [0, 1800],
+      "areas": [
+        {"lat": [7, 16], "lon": [-87, -77], "since": 21000, "note": "Honduras through Panama"},
+        {"lat": [-4, 11], "lon": [-81, -68], "since": 21000, "note": "Western Ecuador to Colombia and Venezuela"},
+        {"lat": [-16, 1], "lon": [-76, -49], "since": 21000, "note": "Amazon basin"},
+        {"lat": [-22, -5], "lon": [-49, -34], "since": 21000, "note": "Brazilian Atlantic forests"}
+      ]
+    },
+    {
+      "animals": ["AfricanScopsOwl"],
+      "continents": ["Africa"],
+      "biomes": ["MonsoonSavanna", "Steppe"],
+      "areas": [
+        {"lat": [5, 16], "lon": [-17, 38], "since": 21000, "note": "Sahel and Sudanian savannas"},
+        {"lat": [-17, 12], "lon": [25, 42], "since": 21000, "note": "East African woodlands"},
+        {"lat": [-24, -5], "lon": [13, 35], "since": 21000, "note": "Miombo and mopane woodlands"},
+        {"lat": [-30, -17], "lon": [23, 36], "since": 21000, "note": "Southern African bushveld"}
+      ]
+    },
+    {
       "animals": ["ScarletMacaw"],
       "continents": ["Americas"],
       "biomes": ["TropicalRainforest", "MonsoonSavanna"],
@@ -376,6 +425,19 @@
       "biomes": ["TropicalRainforest", "MonsoonSavanna"],
       "elevation_m": [0, 1500],
       "areas": [{"lat": [-21, -10], "lon": [122, 147]}]
+    },
+    {
+      "animals": ["GiantAnteater"],
+      "continents": ["Americas"],
+      "biomes": ["MonsoonSavanna", "Steppe", "TropicalRainforest", "TemperateBroadleaf"],
+      "elevation_m": [0, 1500],
+      "areas": [
+        {"lat": [11, 16], "lon": [-86, -83], "note": "Caribbean lowlands of Honduras and Nicaragua"},
+        {"lat": [7, 11], "lon": [-85, -76], "note": "Costa Rica, Panama and northwestern Colombia"},
+        {"lat": [-12, 10], "lon": [-76, -49], "note": "Amazon and Orinoco basins and the Guianas"},
+        {"lat": [-22, -3], "lon": [-63, -43], "note": "Cerrado and Pantanal"},
+        {"lat": [-28, -15], "lon": [-65, -54], "note": "Eastern Bolivia and the Gran Chaco"}
+      ]
     }
   ],
   "cenozoic": [

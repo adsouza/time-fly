@@ -169,6 +169,9 @@ impl Stage {
 #[serde(deny_unknown_fields)]
 pub struct Entry {
     pub id: String,
+    /// Standalone destination outside a city, marked from the globe down to the site.
+    #[serde(default)]
+    pub outside_city: bool,
     pub rank: u32,
     /// The scene group it is built with (plan B12).
     pub group: String,
@@ -316,6 +319,9 @@ impl Table {
                 }
             } else if !(1..=MAX_RANK).contains(&e.rank) {
                 return bad("rank outside the catalog");
+            }
+            if e.outside_city && (generic || e.part_of.is_some()) {
+                return bad("only independent catalog landmarks can have a navigation marker");
             }
             let expected_tier = if detailed_rank(e.rank) { 1 } else { 2 };
             if e.tier != expected_tier {

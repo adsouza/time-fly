@@ -48,7 +48,7 @@ enum Representation {
 #[derive(Default)]
 pub(super) struct GlobeDots {
     points: Vec<Vec3>,
-    cities: usize,
+    priority_count: usize,
     selected: Vec<Representation>,
     view: Option<GlobeView>,
 }
@@ -69,9 +69,19 @@ impl GlobeDots {
         sites.retain(|&(_, _, bits, _)| seen.insert(bits));
         let cities = sites.partition_point(|(rank, ..)| rank.0 > 0);
         Self {
-            cities,
+            priority_count: cities,
             selected: vec![Representation::Hidden; sites.len()],
             points: sites.into_iter().map(|(_, _, _, point)| point).collect(),
+            view: None,
+        }
+    }
+
+    /// All landmarks keep their catalog priority when two glyphs coincide.
+    pub(super) fn landmarks(points: Vec<Vec3>) -> Self {
+        Self {
+            priority_count: points.len(),
+            selected: vec![Representation::Hidden; points.len()],
+            points,
             view: None,
         }
     }
@@ -94,9 +104,9 @@ impl GlobeDots {
         let gap = MIN_SPACING_PX.max(view.size.min_element() * 6. / 720.);
         let mut occupied = ScreenGrid::new(view.size, gap);
         let mut next = vec![Representation::Hidden; self.points.len()];
-        let ordinary = self.cities..self.points.len();
+        let ordinary = self.priority_count..self.points.len();
         // Population order for cities, then the ordinary sites that survived last frame.
-        let order = (0..self.cities)
+        let order = (0..self.priority_count)
             .chain(
                 ordinary
                     .clone()
@@ -203,7 +213,7 @@ mod tests {
         let coastal = Vec3::new(0.4, 0., 1.);
         let mut dots = GlobeDots {
             points: vec![city, neighbour, coastal, -Vec3::Z, Vec3::new(2., 0., 1.)],
-            cities: 1,
+            priority_count: 1,
             selected: vec![Representation::Hidden; 5],
             view: None,
         };
@@ -235,7 +245,7 @@ mod tests {
         let held = Vec3::new(-0.96, 0., 1.);
         let mut dots = GlobeDots {
             points: vec![new, held],
-            cities: 0,
+            priority_count: 0,
             selected: vec![Representation::Hidden; 2],
             view: None,
         };
@@ -249,7 +259,7 @@ mod tests {
             [Representation::Hidden, Representation::Group]
         );
         // A documented city entering the same view takes priority over a village.
-        dots.cities = 1;
+        dots.priority_count = 1;
         assert_eq!(dots.select(view(1.)), Some(vec![MarkerDot::single(held)]));
         assert_eq!(dots.select(pan), Some(vec![MarkerDot::group(new)]));
     }
