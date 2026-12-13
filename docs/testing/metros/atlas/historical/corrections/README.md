@@ -32,27 +32,27 @@ The 54 shaded flights include 35 repeats from the original audit and 19 visits t
 
 | Matched flights | Places shown |
 | --- | --- |
-| [1929](comparison-1.jpg) | Abuja, Hong Kong, Jaipur and Johannesburg |
-| [1929 and 1776](comparison-2.jpg) | Surat Castle, the future Abuja capital site, Dayeuhkolot and the present centre of Belo Horizonte |
-| [1776](comparison-3.jpg) | Casablanca, Jaipur, Medan and Mahim |
-| [1776 and 1526](comparison-4.jpg) | Duwamish River, Shenzhen Market, Warrane and Begur |
-| [1526](comparison-5.jpg) | Mylapore, Old Dhaka, Golkonda and Sunda Kelapa |
-| [1526](comparison-6.jpg) | Osaka, Kumortuli, Tondo and the Miami River |
-| [1526](comparison-7.jpg) | Moscow, Munich, Nantou and the Neva estuary before St. Petersburg |
-| [1526 to 250 CE](comparison-8.jpg) | Surabaya, Lahore, Pune and Roman London |
-| [26 CE and early İzmir controls](comparison-9.jpg) | Bank before Londinium, and Yeşilova at 6050 and 9970 BCE |
+| [1929](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/corrections/comparison-1.jpg) | Abuja, Hong Kong, Jaipur and Johannesburg |
+| [1929 and 1776](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/corrections/comparison-2.jpg) | Surat Castle, the future Abuja capital site, Dayeuhkolot and the present centre of Belo Horizonte |
+| [1776](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/corrections/comparison-3.jpg) | Casablanca, Jaipur, Medan and Mahim |
+| [1776 and 1526](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/corrections/comparison-4.jpg) | Duwamish River, Shenzhen Market, Warrane and Begur |
+| [1526](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/corrections/comparison-5.jpg) | Mylapore, Old Dhaka, Golkonda and Sunda Kelapa |
+| [1526](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/corrections/comparison-6.jpg) | Osaka, Kumortuli, Tondo and the Miami River |
+| [1526](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/corrections/comparison-7.jpg) | Moscow, Munich, Nantou and the Neva estuary before St. Petersburg |
+| [1526 to 250 CE](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/corrections/comparison-8.jpg) | Surabaya, Lahore, Pune and Roman London |
+| [26 CE and early İzmir controls](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/corrections/comparison-9.jpg) | Bank before Londinium, and Yeşilova at 6050 and 9970 BCE |
 
 | Additional approaches | Places shown |
 | --- | --- |
-| [Old towns, river ports and landings](sites-1.jpg) | Walled Lahore, Suleja, Curral del Rei, yile’qwud, Labuhan Deli, the Casablanca medina, Sutanuti and Ampel |
-| [Predecessors and dating controls](sites-2.jpg) | Futian, Ishiyama, Maynila, Narinda, Temasek, Ulucak at 9970 and 6720 BCE, and Mylapore |
-| [Close approaches](sites-3.jpg) | Sunda Kelapa and Tondo in 1526, and Ghaznavid Lahore in 1026 |
+| [Old towns, river ports and landings](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/corrections/sites-1.jpg) | Walled Lahore, Suleja, Curral del Rei, yile’qwud, Labuhan Deli, the Casablanca medina, Sutanuti and Ampel |
+| [Predecessors and dating controls](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/corrections/sites-2.jpg) | Futian, Ishiyama, Maynila, Narinda, Temasek, Ulucak at 9970 and 6720 BCE, and Mylapore |
+| [Close approaches](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/corrections/sites-3.jpg) | Sunda Kelapa and Tondo in 1526, and Ghaznavid Lahore in 1026 |
 
-The harbour and river flights show why approach matters. The 1526 Tondo and Sunda Kelapa clusters are small at the original survey height. At 125 m above ground the same clusters resolve into rows of houses. The screenshots verify the position, scale and local captions. Their house plans and the ancient shorelines remain approximate. [Port and landing views](sites-3.jpg) · [Evidence and limits](evidence.md)
+The harbour and river flights show why approach matters. The 1526 Tondo and Sunda Kelapa clusters are small at the original survey height. At 125 m above ground the same clusters resolve into rows of houses. The screenshots verify the position, scale and local captions. Their house plans and the ancient shorelines remain approximate. [Port and landing views](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/corrections/sites-3.jpg) · [Evidence and limits](evidence.md)
 
 ## Check against the merged game
 
-The final catalogue run at revision 6d824d0f reproduced all 5,777 corrected records under the comparison rules above. Eight additional flights used the same Git tree with the worldwide dated-building import and its asset packs present. They cover Hong Kong, Jaipur, old Lahore, Jakarta, Dhaka, Munich and both İzmir mounds. All eight loaded hydrology at the requested camera and date. The 35 earlier before-and-after pairs isolate the metro fixes. The catalogue counts settlement evidence separately from the individual structures introduced by the building import. [Eight integrated flights](merged-flights.jpg) · [Merged revision](https://github.com/adsouza/time-fly/commit/6d824d0f637ae4d81348cba57fa4ab355801e41d) · [Building import](https://github.com/adsouza/time-fly/pull/491)
+The final catalogue run at revision 6d824d0f reproduced all 5,777 corrected records under the comparison rules above. Eight additional flights used the same Git tree with the worldwide dated-building import and its asset packs present. They cover Hong Kong, Jaipur, old Lahore, Jakarta, Dhaka, Munich and both İzmir mounds. All eight loaded hydrology at the requested camera and date. The 35 earlier before-and-after pairs isolate the metro fixes. The catalogue counts settlement evidence separately from the individual structures introduced by the building import. [Eight integrated flights](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/corrections/merged-flights.jpg) · [Merged revision](https://github.com/adsouza/time-fly/commit/6d824d0f637ae4d81348cba57fa4ab355801e41d) · [Building import](https://github.com/adsouza/time-fly/pull/491)
 
 ## Reproduce the checks
 

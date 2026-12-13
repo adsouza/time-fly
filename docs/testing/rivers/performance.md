@@ -571,7 +571,7 @@ and discards (Task 8's fix round), and a river's pixels are a thin share of the 
 
 **Method.** `region_tour` `time --offscreen`, 2560 × 1440, the Indus tributaries bench region
 (32.5° N, 74.5° E, present), 2 km above the centre, looking north along a river that runs to
-the horizon (the shaded shot `indus-tributaries-rivers.png` in this folder: the same pose at 1280 × 720). Three
+the horizon (the shaded shot [`indus-tributaries-rivers.png`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/indus-tributaries-rivers.png) in this folder: the same pose at 1280 × 720). Three
 scenes, interleaved with the cloud runs above over three passes:
 
 - rivers on (the game as it ships);

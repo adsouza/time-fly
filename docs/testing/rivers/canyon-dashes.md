@@ -37,7 +37,7 @@ The mips add 436,906 texels (1.7 MiB) to an upload.
 
 ## Evidence
 
-- `defects/canyon-dashes-before-after.jpg`: shots 9 and 10 replayed on `59e98ae` (left) and with
+- [`defects/canyon-dashes-before-after.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/canyon-dashes-before-after.jpg): shots 9 and 10 replayed on `59e98ae` (left) and with
   the fix (right).
 - The Phoenix, Andes and Kanto shots replay unchanged.
 - **Tests.** `coarse_quads_never_bridge_a_gorge_over_its_river` (a 1,000 m plain cut by a

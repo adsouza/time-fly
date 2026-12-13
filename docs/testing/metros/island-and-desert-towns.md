@@ -4,7 +4,7 @@ The northwestern Lagos Island quarter, At-Turaif and Al-Balad have small estimat
 
 At Eko the matched view looks from the lagoon to the island. The surveyed shoreline places the quarter on land. The 1776 settlement keeps its dry houses where the coarse elevation grid cuts through the estimated occupation. The Overture shoreline approximates the island edge; nineteenth- and twentieth-century reclamation makes the exact earlier bank uncertain.
 
-![Matched native flights](island-and-desert-towns.jpg)
+![Matched native flights](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/island-and-desert-towns.jpg)
 
 The Lagos camera faces south at 180° with a −24° pitch. The other cameras face north. Each view is 960 × 600. Left is the integration baseline at `064a55c0`. Right uses the corrected data. Every selected image had complete regional terrain and dated water.
 

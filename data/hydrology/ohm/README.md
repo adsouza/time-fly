@@ -31,7 +31,7 @@ The baker clips imported canals and river geometry at curated canal corridors an
 | Puddingstone Reservoir, California | 1927 and 1929 | Way 201477660 supplies the impoundment outline from January 1928. |
 | Durme, Belgium | 1930 and 1932 | The bend in way 198817132 is replaced by way 198817133 in 1931. |
 
-Each pair uses the same camera and flight settings on either side of the change. [Six in-game views](../../../docs/testing/rivers/ohm-waterways.jpg)
+Each pair uses the same camera and flight settings on either side of the change. [Six in-game views](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/ohm-waterways.jpg)
 
 The `region_tour` shaded flights use 960x600, heading 0, pitch -50, render scale 1 and `--require-water`. The latitude/longitude, years before 2026 and height above ground follow.
 

@@ -4,15 +4,15 @@ The 106 views cover every component of the 101 metros outside London. Each pair 
 
 | Region | Approaches |
 |---|---:|
-| [China, Japan and Korea](china-japan-and-korea.jpg) | 14 |
-| [South and Central Asia](south-and-central-asia.jpg) | 17 |
-| [Southeast Asia](southeast-asia.jpg) | 11 |
-| [North Africa and Southwest Asia](north-africa-and-southwest-asia.jpg) | 11 |
-| [Sub-Saharan Africa](sub-saharan-africa.jpg) | 8 |
-| [Europe](europe.jpg) | 11 |
-| [United States and Canada](united-states-and-canada.jpg) | 16 |
-| [Latin America](latin-america.jpg) | 16 |
-| [Australia](australia.jpg) | 2 |
+| [China, Japan and Korea](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/china-japan-and-korea.jpg) | 14 |
+| [South and Central Asia](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/south-and-central-asia.jpg) | 17 |
+| [Southeast Asia](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/southeast-asia.jpg) | 11 |
+| [North Africa and Southwest Asia](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/north-africa-and-southwest-asia.jpg) | 11 |
+| [Sub-Saharan Africa](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/sub-saharan-africa.jpg) | 8 |
+| [Europe](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/europe.jpg) | 11 |
+| [United States and Canada](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/united-states-and-canada.jpg) | 16 |
+| [Latin America](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/latin-america.jpg) | 16 |
+| [Australia](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/australia.jpg) | 2 |
 
 The [two-epoch plates](epochs/README.md) match the same cameras in 1991 and Present and tabulate where the built-mask probes change.
 

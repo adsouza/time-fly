@@ -2,7 +2,7 @@
 
 The capital of the Muisca chiefdom comprised several settlements in the Bogotá savanna. The residential site at El Cacique uses an approximate district-level position and a one-hectare estimated nucleus. The city censuses get their own location at Santa Fe after 1538. In Lima the earlier residence of Taulichusco occupies the later palace site. Its area and rounded opening date are estimates. At Salvador, Buenos Aires, Sydney and Melbourne the former extrapolated records were already below the urban threshold. The correction dates the population lookup even where the flight looks similar. The cameras over Sydney Cove and the lower Birrarung show the landscape before colonial settlement. The evidence for Gadigal and Kulin use is recorded in the [historical review](history.md). [Funza survey](https://sites.pitt.edu/~ccapubs/pdfdownloads/PITTmem30-Boada_2025.pdf) · [Lima palace history](https://www.gob.pe/institucion/presidencia/informes-publicaciones/19921-historia-de-palacio)
 
-![Matched native flights](colonial-foundations.jpg)
+![Matched native flights](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/colonial-foundations.jpg)
 
 Both columns face north at 960 × 600. Left is the integration baseline at `064a55c0`. Right uses the corrected data. Every selected image had complete regional terrain and dated water.
 

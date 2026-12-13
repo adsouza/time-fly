@@ -36,7 +36,7 @@ Tick a box when it passes. If one fails, note what you saw next to it, with a bu
 
 **Reference shots** (this folder; `examples/region_tour.rs` offscreen at 1280 × 720 unless
 stated; listed with each check below). They were rendered at `9814212`, the Task 12 tree,
-except `render-rapid-closeup.jpg`, re-rendered at `385bdfc` (check 9). Task 11c's rounds 2–6,
+except [`render-rapid-closeup.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-rapid-closeup.jpg), re-rendered at `385bdfc` (check 9). Task 11c's rounds 2–6,
 after `9814212`, changed the rocks and the white water, so the other shots that show rapids
 predate that look.
 
@@ -54,8 +54,8 @@ predate that look.
       faces and trailing downstream (see check 9 for the white-water look itself).
 - [ ] No rivers on ridges.
 
-Shots: `render-indus-tributaries-down.jpg` (6 km up, 45° down: the plain's river, continuous);
-`render-indus-gorge.jpg` (`34.2,74.3,0`, 1.5 km: the Kashmir valley, the Jhelum winding to
+Shots: [`render-indus-tributaries-down.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-indus-tributaries-down.jpg) (6 km up, 45° down: the plain's river, continuous);
+[`render-indus-gorge.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-indus-gorge.jpg) (`34.2,74.3,0`, 1.5 km: the Kashmir valley, the Jhelum winding to
 the right, no artefact lake since Task 8b).
 
 ### 2. The Amazon
@@ -64,8 +64,8 @@ the right, no artefact lake since Task 8b).
 
 - [ ] Wide, slow and meandering, at true width, with no map lines.
 
-Shots: `render-manaus.jpg` (3 km, looking north: forest, the water only at the horizon) and
-`render-amazon-south-down.jpg` (`-3.6,-60.0,0`, 12 km, 45° down). The second shows the main
+Shots: [`render-manaus.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-manaus.jpg) (3 km, looking north: forest, the water only at the horizon) and
+[`render-amazon-south-down.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-amazon-south-down.jpg) (`-3.6,-60.0,0`, 12 km, 45° down). The second shows the main
 channel at the top and a tributary meandering toward it; note for this check that the tributary
 is drawn **dark maroon-brown** (the slow, silty tint) and reads more like a line than water from
 this height, and the main channel's edges are slightly stepped.
@@ -76,7 +76,7 @@ this height, and the main channel's edges are slightly stepped.
 
 - [ ] Dry: dunes, no lakes, no rivers.
 
-Shot: `render-sahara-0ka-down.jpg` (20 km): dunes only.
+Shot: [`render-sahara-0ka-down.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-sahara-0ka-down.jpg) (20 km): dunes only.
 
 ### 4. The Sahara at 6–9 ka
 
@@ -86,7 +86,7 @@ Shot: `render-sahara-0ka-down.jpg` (20 km): dunes only.
 - [ ] Lakes and rivers, Lake Mega-Chad among them.
 - [ ] The dive at the 10 ka snapshot shows them too.
 
-Shot: `render-sahara-8ka-down.jpg` (150 km, 45° down): a lake filling most of the view, with
+Shot: [`render-sahara-8ka-down.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-sahara-8ka-down.jpg) (150 km, 45° down): a lake filling most of the view, with
 rivers coming in from the east. Its south-eastern shore is speckled (a ragged, grainy fringe of
 small dry and wet patches) rather than a clean line: judge whether that reads as marsh or as
 noise.
@@ -109,8 +109,8 @@ noise.
 - [ ] The Caspian stands at about −28 m (the HUD over open water reads your height plus −28).
 - [ ] The Volga lowlands are not flooded.
 
-Shots: `render-caspian.jpg` (20 km: HUD 19,972 m = 20,000 − 28) and
-`render-caspian-high-down.jpg` (150 km). See check 12 for the Volga delta.
+Shots: [`render-caspian.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-caspian.jpg) (20 km: HUD 19,972 m = 20,000 − 28) and
+[`render-caspian-high-down.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-caspian-high-down.jpg) (150 km). See check 12 for the Volga delta.
 
 ### 7. The Dead Sea, Titicaca, the Great Salt Lake and Victoria
 
@@ -124,7 +124,7 @@ surface (5 m allowed).
 - [ ] Each lake stands at its level (the HUD over the water reads your height above it plus the
       level) with a natural shore, and no water wall at a lattice line.
 
-Current shots: [Dead Sea, 400 m](defects/surface-dead-sea.jpg) and [Titicaca, 2 km](defects/surface-titicaca.jpg).
+Current shots: [Dead Sea, 400 m](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/surface-dead-sea.jpg) and [Titicaca, 2 km](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/surface-titicaca.jpg).
 
 ### 8. A slider change in a region
 
@@ -151,7 +151,7 @@ and white water (11c).
 - [ ] From afar a rapid reads pale, not white (`FOAM_MEAN` 0.19): is that right, or should
       distant rapids read whiter? ______
 
-Shot: `render-rapid-closeup.jpg`, re-rendered at `385bdfc` (Task 11c's round 6;
+Shot: [`render-rapid-closeup.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-rapid-closeup.jpg), re-rendered at `385bdfc` (Task 11c's round 6;
 a crop of a 3840 × 2160 frame at 150 m). Every rock in view sits in the drawn water (since 11c's
 round 2; at `9814212` some sat on the bank). The near breaker trails one broad, solid white wake
 downstream, a fluffy triangle with a feathered edge: the round-5 look the owner shipped
@@ -168,7 +168,7 @@ lies on a smooth grassy slope with no visible banks or gorge at this place.
       ridge into it (Task 11g's ridge rule: the Salmon no longer crosses the 1.7 km ridge at
       45.48° N 116.36° W but drains north-east; the real Salmon joins about 40 km north).
 
-Shots: `render-hells-canyon.jpg` and `render-hells-canyon-down.jpg` (6 km). The river follows the
+Shots: [`render-hells-canyon.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-hells-canyon.jpg) and [`render-hells-canyon-down.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-hells-canyon-down.jpg) (6 km). The river follows the
 canyon floor between bare walls. Note for this check: the near reach is drawn very dark brown
 (slow, silty water in a carved slot) and turns blue-grey farther north; a short side stub joins
 from the east.
@@ -183,9 +183,9 @@ from the east.
 - [ ] Each is one lake at its table level: no lower "fragment" lake inside it at the bed level,
       no step in the water.
 
-Shots: `render-caspian-high-down.jpg`, `render-baikal-down.jpg` (one lake; note blocky tan
+Shots: [`render-caspian-high-down.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-caspian-high-down.jpg), [`render-baikal-down.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-baikal-down.jpg) (one lake; note blocky tan
 patches along the west shore, a strip of texel-sized bare ground) and
-`render-great-lakes-down.jpg` (one water body across Huron, Georgian Bay and the North Channel).
+[`render-great-lakes-down.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-great-lakes-down.jpg) (one water body across Huron, Georgian Bay and the North Channel).
 
 ### 12. The Volga delta
 
@@ -193,8 +193,8 @@ patches along the west shore, a strip of texel-sized bare ground) and
 
 - [ ] The Volga reaches the Caspian (the reality check: it passes 3.8 km from Volgograd and ends
       in the Caspian 70 km from its cited mouth).
-- [ ] Inspect the width and join of the western Volga and the Buzan. The [offtake capture](defects/volga-buzan.jpg) shows the split from 18 km AGL. The hydrology check follows the two arms to different Caspian entry cells.
-- [ ] Compare with the earlier [single-channel view](render-volga-delta-down.jpg). Decide at sitting 1 whether the two major arms read clearly at flight altitude.
+- [ ] Inspect the width and join of the western Volga and the Buzan. The [offtake capture](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/volga-buzan.jpg) shows the split from 18 km AGL. The hydrology check follows the two arms to different Caspian entry cells.
+- [ ] Compare with the earlier [single-channel view](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-volga-delta-down.jpg). Decide at sitting 1 whether the two major arms read clearly at flight altitude.
 
 ### 13. Sri Lanka (you saw odd rivers here)
 
@@ -203,10 +203,10 @@ patches along the west shore, a strip of texel-sized bare ground) and
 - [ ] Rivers where you expect them (the Mahaweli runs north-east to Trincomalee), no gaps.
 - [ ] Note what looked odd when you flew here, with an `F12` shot.
 
-Shots: `render-sri-lanka.jpg` and `render-sri-lanka-down.jpg` (`7.9,80.7,0`, 20 km, looking
+Shots: [`render-sri-lanka.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-sri-lanka.jpg) and [`render-sri-lanka-down.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-sri-lanka-down.jpg) (`7.9,80.7,0`, 20 km, looking
 north over the dry zone): flat tan ground with one short river in the north-west and two small
-lakes near the north-east coast; no river crosses the view's centre. `render-sri-lanka-island-down.jpg`
-(`6.5,80.7,0`, 150 km) and its crop `render-sri-lanka-west-crop.jpg` show what may be what you
+lakes near the north-east coast; no river crosses the view's centre. [`render-sri-lanka-island-down.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-sri-lanka-island-down.jpg)
+(`6.5,80.7,0`, 150 km) and its crop [`render-sri-lanka-west-crop.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-sri-lanka-west-crop.jpg) show what may be what you
 saw:
 - the rivers are mostly **short, thin, dark red-brown lines** in the wet south-west, several
   running side by side to the west coast, some breaking into dashes from this height;
@@ -222,8 +222,8 @@ saw:
 
 - [ ] Tributaries reach the Min down their own valleys, not across a ridge.
 
-Shots: `render-sichuan-min.jpg` and `render-sichuan-min-down.jpg` (6 km), and a crop of a
-3840 × 2160 frame, `render-sichuan-min-crop.jpg`. The Min leaves the mountains and crosses the
+Shots: [`render-sichuan-min.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-sichuan-min.jpg) and [`render-sichuan-min-down.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-sichuan-min-down.jpg) (6 km), and a crop of a
+3840 × 2160 frame, [`render-sichuan-min-crop.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-sichuan-min-crop.jpg). The Min leaves the mountains and crosses the
 plain as one continuous line. Things to look at:
 - where it leaves the mountains it passes the edge of a **near-black pit** beside a bare slope:
   a deep, steep-sided hollow whose floor is in shadow (it may be a carved slot or a lake basin
@@ -235,7 +235,7 @@ plain as one continuous line. Things to look at:
 
 **No tributary join is visible in these frames**: they show the Min alone, so this check's box
 needs a flight up the valley. Task 11e's own frames of a join are
-`joins-sichuan-before.jpg` and `joins-sichuan-after.jpg` in this folder (the biggest-gain join,
+[`joins-sichuan-before.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/joins-sichuan-before.jpg) and [`joins-sichuan-after.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/joins-sichuan-after.jpg) in this folder (the biggest-gain join,
 29.38° N 101.10° E).
 
 ### 15. The big falls (a data-resolution limit, as ruled)
@@ -245,8 +245,8 @@ needs a flight up the valley. Task 11e's own frames of a join are
 - [ ] Understood: the 10 km lattice spreads the 108 m and 82 m drops below the rapid threshold,
       so neither shows white water; waterfalls are a non-goal.
 
-Shots: `render-victoria-falls-down.jpg` (the Zambezi, a wide dark navy river on a flat
-savanna, no white water) and `render-iguazu-falls-down.jpg` (the Iguazu meandering through
+Shots: [`render-victoria-falls-down.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-victoria-falls-down.jpg) (the Zambezi, a wide dark navy river on a flat
+savanna, no white water) and [`render-iguazu-falls-down.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-iguazu-falls-down.jpg) (the Iguazu meandering through
 forest, maroon-brown and blue in turns, no white water).
 
 ### 16. Qattara stays dry
@@ -255,7 +255,7 @@ forest, maroon-brown and blue in turns, no white water).
 
 - [ ] Dry desert; no sea plane over the below-sea basin.
 
-Shot: `render-qattara.jpg` (3 km): dry.
+Shot: [`render-qattara.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-qattara.jpg) (3 km): dry.
 
 ### 17. The Andes east of Titicaca
 
@@ -263,8 +263,8 @@ Shot: `render-qattara.jpg` (3 km): dry.
 
 - [ ] A clear river in its valley, white on steep reaches.
 
-Shots: `render-andes-rapids-down.jpg` (4 km, 45° down) and a crop of a 3840 × 2160 frame of the
-same pose, `render-andes-rapids-crop.jpg`. The main river (pale, white-flecked: rapids) runs
+Shots: [`render-andes-rapids-down.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-andes-rapids-down.jpg) (4 km, 45° down) and a crop of a 3840 × 2160 frame of the
+same pose, [`render-andes-rapids-crop.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-andes-rapids-crop.jpg). The main river (pale, white-flecked: rapids) runs
 continuously up the valley. **Two things look wrong:**
 - **Straight east–west steps in the terrain** across the valley: several sharp, perfectly
   straight edges with hard shadows, like terraces cut along grid rows, on both valley sides;

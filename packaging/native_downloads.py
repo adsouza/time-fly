@@ -2,8 +2,7 @@
 
 Run on a staged Pages or full Linux assets tree after stage_railways.py.
 Only the terrain manifest needs a pin: it authenticates every grid.
-Use --buildings for OHM building surveys. The data repository has its own
-pins for historical OSM and modern survey packs.
+Survey packs have independent pins in the data repository.
 """
 
 import argparse
@@ -12,19 +11,12 @@ import json
 from pathlib import Path
 
 PINS = Path(__file__).resolve().parents[1] / "data/native_downloads.json"
-BUILDING_PINS = PINS.with_name("native_buildings.json")
 
 
-def pins(assets: Path, *, buildings=False) -> str:
-    if buildings:
-        count = len(list((assets / "ohm-buildings").glob("*.ohb")))
-        if not count:
-            raise ValueError("Missing OHM building packs")
-        paths = [f"ohm-buildings/{i}.ohb" for i in range(count)]
-    else:
-        index = (assets / "railways/index.bin").read_bytes()
-        paths = ["data/tiles/manifest.json"]
-        paths.extend(f"railways/{i}.rail" for i, used in enumerate(index) if used)
+def pins(assets: Path) -> str:
+    index = (assets / "railways/index.bin").read_bytes()
+    paths = ["data/tiles/manifest.json"]
+    paths.extend(f"railways/{i}.rail" for i, used in enumerate(index) if used)
     lines = []
     for path in paths:
         data = (assets / path).read_bytes()
@@ -36,12 +28,10 @@ def pins(assets: Path, *, buildings=False) -> str:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("assets", type=Path)
-    parser.add_argument("--buildings", action="store_true")
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
-    target = BUILDING_PINS if args.buildings else PINS
-    expected = pins(args.assets, buildings=args.buildings)
+    expected = pins(args.assets)
     if args.write:
-        target.write_text(expected)
-    elif target.read_text() != expected:
+        PINS.write_text(expected)
+    elif PINS.read_text() != expected:
         parser.error("Native download pins differ. Verify the bake and rerun with --write.")

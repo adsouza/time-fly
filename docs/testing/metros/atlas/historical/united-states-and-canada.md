@@ -2,7 +2,7 @@
 
 The left column shows the earlier target. The right column follows the fixed 1929 approach. The table gives the nearest eligible settlement anchor to the 1929 target within the survey radius. Distances refer to settlement centres.
 
-![Historical flight pairs for Washington DC, Los Angeles, San Francisco, Oakland](united-states-and-canada-1.jpg)
+![Historical flight pairs for Washington DC, Los Angeles, San Francisco, Oakland](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/united-states-and-canada-1.jpg)
 
 | Approach | Earlier flight and historical assessment | Nearest settlement to the 1929 target |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ The left column shows the earlier target. The right column follows the fixed 192
 | San Francisco | **1776 · Chutchui.** Chutchui gives the early flight a Yelamu village target distinct from the Presidio, mission and later port. [History](https://en.wikipedia.org/wiki/Special:PermanentLink/1390960503) | San Francisco (0.9 km) |
 | Oakland | **1776 · Huchiun.** Huchiun supplies an East Bay target. The name also refers to a community and territory, so an exact village layout cannot be inferred. [History](https://en.wikipedia.org/wiki/Special:PermanentLink/1390142031) | Oakland (0.2 km) |
 
-![Historical flight pairs for San Jose, Dallas, Houston, Miami](united-states-and-canada-2.jpg)
+![Historical flight pairs for San Jose, Dallas, Houston, Miami](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/united-states-and-canada-2.jpg)
 
 | Approach | Earlier flight and historical assessment | Nearest settlement to the 1929 target |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ The left column shows the earlier target. The right column follows the fixed 192
 | Houston | **1776 · Present centre (geographic control).** The stop precedes the city at the bayou confluence. The regional Indigenous landscape needs independent locations. [History](https://en.wikipedia.org/wiki/Special:PermanentLink/1390647940) | Houston (0.4 km) |
 | Miami | **1526 · Miami River (Florida).** The Miami River mouth is a strong Tequesta-area target. The survey finds no named settlement at this stop. [History](https://en.wikipedia.org/wiki/Special:PermanentLink/1390035290) · [Location](https://en.wikipedia.org/wiki/Special:PermanentLink/1389895209) | Miami (0.7 km) |
 
-![Historical flight pairs for NYC, Philly, Chicago, Atlanta](united-states-and-canada-3.jpg)
+![Historical flight pairs for NYC, Philly, Chicago, Atlanta](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/united-states-and-canada-3.jpg)
 
 | Approach | Earlier flight and historical assessment | Nearest settlement to the 1929 target |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ The left column shows the earlier target. The right column follows the fixed 192
 | Chicago | **1776 · Present centre (geographic control).** The river mouth and portage predate the Loop. A geographic control cannot distinguish seasonal use from a specific occupied village. [History](https://en.wikipedia.org/wiki/Special:PermanentLink/1390411364) | Chicago (0.8 km) |
 | Atlanta | **1776 · Present centre (geographic control).** The modern centre is a pre-railroad control. Regional Creek occupation needs independently located settlements. [History](https://en.wikipedia.org/wiki/Special:PermanentLink/1390154884) | Atlanta (2.4 km) |
 
-![Historical flight pairs for Seattle, Boston, Toronto, Montreal](united-states-and-canada-4.jpg)
+![Historical flight pairs for Seattle, Boston, Toronto, Montreal](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/united-states-and-canada-4.jpg)
 
 | Approach | Earlier flight and historical assessment | Nearest settlement to the 1929 target |
 | --- | --- | --- |

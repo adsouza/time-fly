@@ -93,7 +93,7 @@ extension matching the host driver; Flatpak normally installs it from Flathub au
 ## 4. Visual checks (Task 10 Step 5 list)
 
 Use the slider (or `[` / `]` to step older / younger), drag to turn and tilt, scroll to climb or descend, `Esc` for
-credits. Compare with the Mac screenshots in `docs/testing/globe-m1/`.
+credits. Compare with the Mac screenshots in [the globe archive](https://github.com/adsouza/time-fly-data/tree/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/globe-m1).
 
 - [ ] Present day: coastlines match a modern map (`globe-present.png`).
 - [ ] About 21 ka: ice sheets over North America and Scandinavia, and the Bering land bridge
@@ -186,7 +186,7 @@ Launch normally. To go straight into a region, add `--region=LAT,LON,AGE_YEARS`,
 
 - [ ] **Alps, present.** Launch with `--region=46.5,10,0` and wait for the cloud to clear. Expect
       ridges, forest and alpine ground, snow on the summits and haze toward the horizon (compare
-      `docs/testing/region-m2/bench-alps-0ka-shaded.png`).
+      [`docs/testing/region-m2/bench-alps-0ka-shaded.png`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/region-m2/bench-alps-0ka-shaded.png)).
 - [ ] **Fly.** `Shift` + `↑` / `↓` step the cruise, `Ctrl` + `↑` / `↓` step the climb, `Space`
       stops both, `←` / `→` turn (with `Shift`, fly sideways), `↑` / `↓` alone tilt the view, a
       drag looks. Skim a ridge low, then climb high and look toward the horizon. There

@@ -2,7 +2,7 @@
 
 The Edo population now grows near the castle and Nihonbashi. Thonburi occupies the west bank of the Chao Phraya during its capital phase. Thăng Long has an early royal precinct at the excavated citadel. The Saigon series is centred between the old citadel and the river. The former names, date bounds and source references accompany the [city chronology](../../../data/culture/cities/histories.json). The smaller precursor precincts have estimated areas.
 
-![Matched native flights](asian-capitals.jpg)
+![Matched native flights](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/asian-capitals.jpg)
 
 Both columns face north at 960 × 600. Left is the integration baseline at `064a55c0`. Right uses the corrected data. Every selected image had complete regional terrain and dated water.
 

@@ -204,7 +204,7 @@ impl Layer {
         match self {
             Self::OsmBuildings | Self::OsmRoads => "osm://",
             Self::ModernBuildings | Self::ModernRoads | Self::ModernPiers => "modern://",
-            Self::Buildings | Self::Industry | Self::HistoricalRoads => "",
+            Self::Buildings | Self::Industry | Self::HistoricalRoads => "ohm://",
         }
     }
     fn directory(self) -> &'static str {
@@ -1428,7 +1428,7 @@ mod tests {
             assert_eq!(layer.web_prefix(), "osm://");
         }
         for layer in [Layer::Buildings, Layer::Industry, Layer::HistoricalRoads] {
-            assert_eq!(layer.web_prefix(), "");
+            assert_eq!(layer.web_prefix(), "ohm://");
         }
     }
 

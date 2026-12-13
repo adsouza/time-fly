@@ -1,5 +1,7 @@
 # OpenHistoricalMap buildings and landmarks
 
+[Fetch the OpenHistoricalMap packs](../../historical/) for offline use and tests.
+
 Time Fly streams dated buildings, building parts and architectural landmarks from the worldwide OpenHistoricalMap planet of December 11, 2026. The extract includes building and lifecycle tags, places of worship, mapped monuments, castles, forts, gates, towers, statues and related structures. The baker reads the entire planet, including member ways and nodes needed to assemble multipolygons and courtyards. The exact tag selection is in the baker. [Source planet](https://planet.openhistoricalmap.org/planet/planet-261211_0000.osm.pbf) · [Baker](../../../packaging/bake_ohm_buildings.py) · [OpenHistoricalMap test feature exclusions](../../README.md#openhistoricalmap-test-features)
 
 ## Worldwide import
@@ -47,4 +49,4 @@ Map data courtesy of OpenHistoricalMap contributors. The default dedication is C
 
 ## Flight checks
 
-The low-altitude captures show the Palacio Episcopal's open courtyard and a point-only church in Mérida, Seattle's Baptist Church on either side of the 1889 fire, and Marawi at the start of the Islamic Center's mapped occupation. Each pair uses the same camera position and heading. [In-game captures](../../../docs/testing/settlements/ohm-buildings.jpg) · [Mérida courtyard](https://www.openhistoricalmap.org/relation/2936754) · [Seattle church](https://www.openhistoricalmap.org/node/2082813405) · [Marawi courtyard](https://www.openhistoricalmap.org/relation/2696400)
+The low-altitude captures show the Palacio Episcopal's open courtyard and a point-only church in Mérida, Seattle's Baptist Church on either side of the 1889 fire, and Marawi at the start of the Islamic Center's mapped occupation. Each pair uses the same camera position and heading. [In-game captures](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/settlements/ohm-buildings.jpg) · [Mérida courtyard](https://www.openhistoricalmap.org/relation/2936754) · [Seattle church](https://www.openhistoricalmap.org/node/2082813405) · [Marawi courtyard](https://www.openhistoricalmap.org/relation/2696400)

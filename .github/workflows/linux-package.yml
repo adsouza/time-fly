@@ -39,6 +39,9 @@ jobs:
         suite: [main, journey_bench, region_bench]
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/historical-surveys
+        with:
+          with-inputs: ${{ matrix.suite == 'main' && 'true' || 'false' }}
       - uses: ./.github/actions/modern-surveys
 
       # The game crate's tests build Bevy, which links these.
@@ -127,6 +130,7 @@ jobs:
       PROFILE: ${{ startsWith(github.ref, 'refs/tags/') && 'dist' || 'release' }}
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/historical-surveys
       - uses: ./.github/actions/modern-surveys
 
       - name: Install system packages

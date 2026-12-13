@@ -663,9 +663,9 @@ Grand Canyon, Mt Fuji, then the Andes again.
     20° nose down, and the chase eye sits 20° above its horizon, so the camera looks straight
     along the body axis. The flap turns the wings about that axis, so the flat wings stayed
     edge-on: 0.05° to the view, and only the body's end showed, clear or in the cloud
-    (`wings-before-descent.jpg`, `wings-before-descent-cloud.jpg`). The cloud was not the cause.
+    ([`wings-before-descent.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/m3/wings-before-descent.jpg), [`wings-before-descent-cloud.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/m3/wings-before-descent-cloud.jpg)). The cloud was not the cause.
   - Fixed: each wing is pitched 20° leading edge up, so it shows at least 20° to that view
-    (`wings-after-descent.jpg`, `wings-after-descent-cloud.jpg`) and 40° in level flight
-    (`wings-after-level.jpg`).
+    ([`wings-after-descent.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/m3/wings-after-descent.jpg), [`wings-after-descent-cloud.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/m3/wings-after-descent-cloud.jpg)) and 40° in level flight
+    ([`wings-after-level.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/m3/wings-after-level.jpg)).
 - **The cloud over near geometry** (the Chrome side of the check above): not reported. Still to
   check in Chrome.

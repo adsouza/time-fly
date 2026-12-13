@@ -176,6 +176,15 @@ fn toggle_borders(keys: Res<ButtonInput<Key>>, fly: Res<FlyPlace>, mut map: ResM
     }
 }
 
+fn map_path(file: &str) -> String {
+    let prefix = if cfg!(target_arch = "wasm32") {
+        "ohm://"
+    } else {
+        ""
+    };
+    format!("{prefix}ohm-political/{file}")
+}
+
 fn request_map(place: Res<FlyPlace>, server: Res<AssetServer>, mut map: ResMut<PoliticalMap>) {
     let Some(p) = place.0.filter(|p| !p.in_a_past_frame()) else {
         map.tile = None;
@@ -192,11 +201,11 @@ fn request_map(place: Res<FlyPlace>, server: Res<AssetServer>, mut map: ResMut<P
     } else if map.tile.as_ref().map(|(k, _)| *k) != Some(key) {
         map.tile = Some((
             key,
-            server.load(format!("ohm-political/{}-{}.opm", key.0, key.1)),
+            server.load(map_path(&format!("{}-{}.opm", key.0, key.1))),
         ));
     }
     if p.world == ShotWorld::Globe && map.globe.is_none() {
-        map.globe = Some(server.load("ohm-political/globe.opg"));
+        map.globe = Some(server.load(map_path("globe.opg")));
     }
 }
 
@@ -478,7 +487,14 @@ mod tests {
         let mut app = App::new();
         let mut surveys = Assets::<Borders>::default();
         let atlas = surveys.add(Borders(
-            GlobeBorders::decode(include_bytes!("../../assets/ohm-political/globe.opg")).unwrap(),
+            GlobeBorders::decode(
+                &std::fs::read(
+                    std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                        .join("assets/ohm-political/globe.opg"),
+                )
+                .expect("fetch historical packs with packaging/fetch_historical.py"),
+            )
+            .unwrap(),
         ));
         app.insert_resource(surveys)
             .init_resource::<Assets<GizmoAsset>>()

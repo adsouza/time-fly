@@ -4,16 +4,16 @@ The plates pair all 108 named approaches in the two modern epochs. Each pair kee
 
 | Region | Components |
 |---|---:|
-| [China, Japan and Korea](china-japan-and-korea.jpg) | 14 |
-| [South and Central Asia](south-and-central-asia.jpg) | 17 |
-| [Southeast Asia](southeast-asia.jpg) | 11 |
-| [North Africa and Southwest Asia](north-africa-and-southwest-asia.jpg) | 11 |
-| [Sub-Saharan Africa](sub-saharan-africa.jpg) | 8 |
-| [Europe](europe.jpg) | 11 |
-| [Moscow and St. Petersburg](moscow-and-st.-petersburg.jpg) | 2 |
-| [United States and Canada](united-states-and-canada.jpg) | 16 |
-| [Latin America](latin-america.jpg) | 16 |
-| [Australia](australia.jpg) | 2 |
+| [China, Japan and Korea](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/epochs/china-japan-and-korea.jpg) | 14 |
+| [South and Central Asia](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/epochs/south-and-central-asia.jpg) | 17 |
+| [Southeast Asia](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/epochs/southeast-asia.jpg) | 11 |
+| [North Africa and Southwest Asia](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/epochs/north-africa-and-southwest-asia.jpg) | 11 |
+| [Sub-Saharan Africa](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/epochs/sub-saharan-africa.jpg) | 8 |
+| [Europe](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/epochs/europe.jpg) | 11 |
+| [Moscow and St. Petersburg](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/epochs/moscow-and-st.-petersburg.jpg) | 2 |
+| [United States and Canada](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/epochs/united-states-and-canada.jpg) | 16 |
+| [Latin America](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/epochs/latin-america.jpg) | 16 |
+| [Australia](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/epochs/australia.jpg) | 2 |
 
 ## What changed at the probes
 
