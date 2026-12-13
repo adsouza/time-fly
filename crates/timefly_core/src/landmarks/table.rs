@@ -14,7 +14,8 @@ use std::sync::LazyLock;
 /// The Guggenheim museums in Manhattan and Abu Dhabi occupy ranks 144–145.
 /// The world architecture series starts at 146.
 /// Parks, passenger stations, mosques and temples start at 210.
-pub const MAX_RANK: u32 = 273;
+/// The Registan, Ta Prohm, Bayon and Konark occupy ranks 274–277.
+pub const MAX_RANK: u32 = 277;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on

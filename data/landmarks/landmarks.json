@@ -58016,6 +58016,261 @@
           ]
         }
       ]
+    },
+    {
+      "id": "registan",
+      "rank": 274,
+      "group": "registan",
+      "name": "Registan",
+      "category": "architecture",
+      "anchor": [39.65472, 66.97556],
+      "yaw_deg": 91,
+      "footprint": {
+        "rect": [262, 182]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1420,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "registan",
+            "phase": "ulugh-beg"
+          },
+          "caption": "Ulugh Beg’s madrasa faces east across the square",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Registan",
+            "https://sam.uz/en/places/registon",
+            "https://www.archnet.org/sites/3069",
+            "https://sam.uz/en/places/tillakori-madrasasi",
+            "https://sam.uz/en/places/sherdor-madrasasi"
+          ]
+        },
+        {
+          "from": 1636,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "registan",
+            "phase": "sher-dor"
+          },
+          "caption": "The ribbed domes of Sher-Dor rise opposite Ulugh Beg",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Registan",
+            "https://sam.uz/en/places/registon",
+            "https://www.archnet.org/sites/3069",
+            "https://sam.uz/en/places/tillakori-madrasasi",
+            "https://sam.uz/en/places/sherdor-madrasasi"
+          ]
+        },
+        {
+          "from": 1660,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "registan",
+            "phase": "tilya-kori"
+          },
+          "caption": "Tilya-Kori closes the north side of the square",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Registan",
+            "https://sam.uz/en/places/registon",
+            "https://www.archnet.org/sites/3069",
+            "https://sam.uz/en/places/tillakori-madrasasi",
+            "https://sam.uz/en/places/sherdor-madrasasi"
+          ]
+        },
+        {
+          "from": 1972,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "registan"
+          },
+          "caption": "A turquoise outer dome crowns the Tilya-Kori mosque",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Registan",
+            "https://sam.uz/en/places/registon",
+            "https://www.archnet.org/sites/3069",
+            "https://sam.uz/en/places/tillakori-madrasasi",
+            "https://sam.uz/en/places/sherdor-madrasasi"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ta-prohm",
+      "rank": 275,
+      "group": "ta-prohm",
+      "name": "Ta Prohm",
+      "category": "temple",
+      "anchor": [13.435, 103.88917],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [148, 140]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1186,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ta-prohm",
+            "phase": "monastery"
+          },
+          "caption": "Galleries enclose the shrine at the royal monastery of Rajavihara",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ta_Prohm",
+            "https://apsaraauthority.gov.kh/2025/11/18/ta-prohm-temple-is-renowned/",
+            "https://ignca.gov.in/PDF_data/Lecture_20141021_conservation.pdf#page=23",
+            "https://apsaraauthority.gov.kh/2022/11/14/the-vice-president-of-the-republic-of-india/"
+          ]
+        },
+        {
+          "from": 1600,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "ta-prohm",
+            "phase": "forest"
+          },
+          "caption": "Tree roots drape the galleries and broken stone fills parts of the court",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ta_Prohm",
+            "https://apsaraauthority.gov.kh/2025/11/18/ta-prohm-temple-is-renowned/",
+            "https://ignca.gov.in/PDF_data/Lecture_20141021_conservation.pdf#page=23",
+            "https://apsaraauthority.gov.kh/2022/11/14/the-vice-president-of-the-republic-of-india/"
+          ]
+        },
+        {
+          "from": 2022,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "ta-prohm"
+          },
+          "caption": "Conservators have restored the Hall of Dancers among the trees",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ta_Prohm",
+            "https://apsaraauthority.gov.kh/2025/11/18/ta-prohm-temple-is-renowned/",
+            "https://ignca.gov.in/PDF_data/Lecture_20141021_conservation.pdf#page=23",
+            "https://apsaraauthority.gov.kh/2022/11/14/the-vice-president-of-the-republic-of-india/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bayon",
+      "rank": 276,
+      "group": "bayon",
+      "name": "Bayon",
+      "category": "temple",
+      "anchor": [13.44111, 103.85861],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [164, 146]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bayon"
+          },
+          "caption": "Stone faces look out from the terraces at the centre of Angkor Thom",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bayon",
+            "https://apsaraauthority.gov.kh/2021/08/05/bayon/",
+            "https://cdn.angkordatabase.asia/libs/docs/unesco-special-issue-wh-cambodia-2013.pdf#page=47"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "konark",
+      "rank": 277,
+      "group": "konark",
+      "name": "Konark Sun Temple",
+      "category": "temple",
+      "anchor": [19.8875, 86.09472],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [122, 42]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1250,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "konark",
+            "phase": "chariot"
+          },
+          "caption": "A great tower rises over the stone wheels of Surya’s chariot",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Konark_Sun_Temple",
+            "https://whc.unesco.org/en/list/246/",
+            "https://www.indiaculture.gov.in/sites/default/files/Annual_Reports_Organizations/ANNUAL_REPORT_OF_NCF_2018-19_%28ENGLISH%29.pdf#page=23",
+            "https://www.cehesh.in/contents/GeochroniclePanorama2023/1.%20Mohapatra_Konark%20Temple_pp.1-11.pdf#page=2"
+          ]
+        },
+        {
+          "from": 1837,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "konark",
+            "phase": "fragment"
+          },
+          "caption": "Part of the sanctuary tower still stands behind the assembly hall",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Konark_Sun_Temple",
+            "https://whc.unesco.org/en/list/246/",
+            "https://www.indiaculture.gov.in/sites/default/files/Annual_Reports_Organizations/ANNUAL_REPORT_OF_NCF_2018-19_%28ENGLISH%29.pdf#page=23",
+            "https://www.cehesh.in/contents/GeochroniclePanorama2023/1.%20Mohapatra_Konark%20Temple_pp.1-11.pdf#page=2"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "konark"
+          },
+          "caption": "The stepped assembly hall dominates the remains of the sanctuary",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Konark_Sun_Temple",
+            "https://whc.unesco.org/en/list/246/",
+            "https://www.indiaculture.gov.in/sites/default/files/Annual_Reports_Organizations/ANNUAL_REPORT_OF_NCF_2018-19_%28ENGLISH%29.pdf#page=23",
+            "https://www.cehesh.in/contents/GeochroniclePanorama2023/1.%20Mohapatra_Konark%20Temple_pp.1-11.pdf#page=2"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -10,7 +10,7 @@ pyramids) has one entry per structure, all with that rank.
 | Field | Meaning |
 |---|---|
 | `id` | Stable ID: lowercase letters, digits and hyphens |
-| `rank`, `group` | Catalog rank (1–273) and the scene group it is built with |
+| `rank`, `group` | Catalog rank (1–277) and the scene group it is built with |
 | `anchor` | `[lat, lon]` of the model origin and footprint centre, WGS84 degrees |
 | `yaw_deg` | Bearing of the model’s local +X axis, clockwise from geographic north |
 | `footprint.rect` | `[length, width]` in metres, centred on the anchor |
@@ -194,3 +194,12 @@ water view. Water levels, planting and cliff profiles within these models
 are schematic. Approximate years such as 800 for Kailasa and 900 for the
 later Palenque roofline distinguish historical periods. They do not date
 particular structural changes to an exact year.
+
+Ranks 274–277 cover the Registan, Ta Prohm, Bayon and Konark. Registan models
+the three surviving madrasas as they join the square. The earlier khanaqah
+and caravanserai are outside the reconstruction. The dome date of 1972 stands
+for the early 1970s. Ta Prohm covers the inner three enclosures. Its 1600
+stage represents gradual forest growth, and the 2022 stage restores the Hall
+of Dancers. Bayon uses a single representative plan around 1200. Konark’s
+lost tower is conjectural. The fragment reflects an 1837 view, and 1900
+represents the subsequent ruin without assigning a precise collapse date.
