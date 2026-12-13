@@ -75695,6 +75695,537 @@
           "top_m": 54.0
         }
       ]
+    },
+    {
+      "id": "singapore-buddha-tooth-relic-temple",
+      "rank": 798,
+      "group": "singapore-buddha-tooth-relic-temple",
+      "name": "Buddha Tooth Relic Temple",
+      "category": "religious sites",
+      "anchor": [1.2815, 103.84423],
+      "yaw_deg": 91,
+      "footprint": {
+        "rect": [62, 52]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2007,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "singapore-buddha-tooth-relic-temple"
+          },
+          "caption": "Singapore, 2007",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Buddha_Tooth_Relic_Temple_and_Museum",
+            "https://mapcarta.com/W47298635"
+          ],
+          "top_m": 39.99
+        }
+      ]
+    },
+    {
+      "id": "singapore-chijmes",
+      "rank": 799,
+      "group": "singapore-chijmes",
+      "name": "CHIJMES",
+      "category": "other architecture",
+      "anchor": [1.295139, 103.851806],
+      "yaw_deg": 129,
+      "footprint": {
+        "rect": [74, 86]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1904,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "singapore-chijmes"
+          },
+          "caption": "Singapore, 1904",
+          "sources": [
+            "https://en.wikipedia.org/wiki/CHIJMES"
+          ],
+          "top_m": 38.0
+        }
+      ]
+    },
+    {
+      "id": "singapore-civilian-war-memorial",
+      "rank": 800,
+      "group": "singapore-civilian-war-memorial",
+      "name": "Civilian War Memorial",
+      "category": "monuments & public art",
+      "anchor": [1.2929389, 103.8548389],
+      "yaw_deg": 128,
+      "footprint": {
+        "rect": [25, 25]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1967,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "singapore-civilian-war-memorial"
+          },
+          "caption": "Singapore, 1967",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Civilian_War_Memorial"
+          ],
+          "top_m": 68.0
+        }
+      ]
+    },
+    {
+      "id": "singapore-esplanade-bridge",
+      "rank": 801,
+      "group": "singapore-esplanade-bridge",
+      "name": "Esplanade Bridge",
+      "category": "bridges",
+      "anchor": [1.28778, 103.85389],
+      "yaw_deg": 139,
+      "footprint": {
+        "rect": [263, 29]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1997,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "singapore-esplanade-bridge"
+          },
+          "caption": "Singapore, 1997",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Esplanade_Bridge"
+          ],
+          "top_m": 12.0
+        }
+      ]
+    },
+    {
+      "id": "singapore-helix-bridge",
+      "rank": 802,
+      "group": "singapore-helix-bridge",
+      "name": "Helix Bridge",
+      "category": "bridges",
+      "anchor": [1.2876222, 103.8605972],
+      "yaw_deg": 137,
+      "footprint": {
+        "rect": [282, 12]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2010,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "singapore-helix-bridge"
+          },
+          "caption": "Singapore, 2010",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Helix_Bridge"
+          ],
+          "top_m": 15.3
+        }
+      ]
+    },
+    {
+      "id": "singapore-lau-pa-sat",
+      "rank": 803,
+      "group": "singapore-lau-pa-sat",
+      "name": "Lau Pa Sat",
+      "category": "hotels, dining & retail",
+      "anchor": [1.280629, 103.850396],
+      "yaw_deg": 117,
+      "footprint": {
+        "rect": [86, 86]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1894,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "singapore-lau-pa-sat"
+          },
+          "caption": "Singapore, 1894",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lau_Pa_Sat"
+          ],
+          "top_m": 21.0
+        }
+      ]
+    },
+    {
+      "id": "singapore-merlion",
+      "rank": 804,
+      "group": "singapore-merlion",
+      "name": "Merlion",
+      "category": "monuments & public art",
+      "anchor": [1.286806, 103.8545],
+      "yaw_deg": 41,
+      "footprint": {
+        "rect": [7, 21]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1972,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "singapore-merlion"
+          },
+          "caption": "Singapore, 1972",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Merlion"
+          ],
+          "top_m": 8.6
+        }
+      ]
+    },
+    {
+      "id": "singapore-national-gallery-singapore",
+      "rank": 805,
+      "group": "singapore-national-gallery-singapore",
+      "name": "National Gallery Singapore",
+      "category": "museums & galleries",
+      "anchor": [1.29049, 103.85186],
+      "yaw_deg": 43,
+      "footprint": {
+        "rect": [133, 74]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2015,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "singapore-national-gallery-singapore"
+          },
+          "caption": "Singapore, 2015",
+          "sources": [
+            "https://en.wikipedia.org/wiki/National_Gallery_Singapore"
+          ],
+          "top_m": 49.0
+        }
+      ]
+    },
+    {
+      "id": "singapore-raffles-hotel",
+      "rank": 806,
+      "group": "singapore-raffles-hotel",
+      "name": "Raffles Hotel",
+      "category": "hotels, dining & retail",
+      "anchor": [1.29489, 103.85448],
+      "yaw_deg": 113,
+      "footprint": {
+        "rect": [99, 102]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1887,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "singapore-raffles-hotel"
+          },
+          "caption": "Singapore, 1887",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Raffles_Hotel"
+          ],
+          "top_m": 19.0
+        }
+      ]
+    },
+    {
+      "id": "singapore-raffles-statue",
+      "rank": 807,
+      "group": "singapore-raffles-statue",
+      "name": "Raffles Statue",
+      "category": "monuments & public art",
+      "anchor": [1.28813, 103.85192],
+      "yaw_deg": 49,
+      "footprint": {
+        "rect": [4, 4]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1887,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "singapore-raffles-statue"
+          },
+          "caption": "Singapore, 1887",
+          "sources": [
+            "https://mapcarta.com/N512071002"
+          ],
+          "top_m": 7.0
+        }
+      ]
+    },
+    {
+      "id": "singapore-singapore-flyer",
+      "rank": 808,
+      "group": "singapore-singapore-flyer",
+      "name": "Singapore Flyer",
+      "category": "parks & attractions",
+      "anchor": [1.2893972, 103.8632306],
+      "yaw_deg": 26,
+      "footprint": {
+        "rect": [156, 61]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2008,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "singapore-singapore-flyer"
+          },
+          "caption": "Singapore, 2008",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Singapore_Flyer"
+          ],
+          "top_m": 167.4
+        }
+      ]
+    },
+    {
+      "id": "singapore-sri-veeramakaliamman-temple",
+      "rank": 809,
+      "group": "singapore-sri-veeramakaliamman-temple",
+      "name": "Sri Veeramakaliamman Temple",
+      "category": "religious sites",
+      "anchor": [1.3078667, 103.8524889],
+      "yaw_deg": 125,
+      "footprint": {
+        "rect": [23, 43]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1881,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "singapore-sri-veeramakaliamman-temple"
+          },
+          "caption": "Singapore, 1881",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sri_Veeramakaliamman_Temple"
+          ],
+          "top_m": 27.0
+        }
+      ]
+    },
+    {
+      "id": "singapore-st-andrews-cathedral",
+      "rank": 810,
+      "group": "singapore-st-andrews-cathedral",
+      "name": "St Andrew's Cathedral",
+      "category": "religious sites",
+      "anchor": [1.29222, 103.85222],
+      "yaw_deg": 36,
+      "footprint": {
+        "rect": [40, 73]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1862,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "singapore-st-andrews-cathedral"
+          },
+          "caption": "Singapore, 1862",
+          "sources": [
+            "https://en.wikipedia.org/wiki/St_Andrew's_Cathedral,_Singapore"
+          ],
+          "top_m": 63.0
+        }
+      ]
+    },
+    {
+      "id": "singapore-sultan-mosque",
+      "rank": 811,
+      "group": "singapore-sultan-mosque",
+      "name": "Sultan Mosque",
+      "category": "religious sites",
+      "anchor": [1.3022, 103.859],
+      "yaw_deg": 116,
+      "footprint": {
+        "rect": [44, 54]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1928,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "singapore-sultan-mosque"
+          },
+          "caption": "Singapore, 1928",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sultan_Mosque"
+          ],
+          "top_m": 34.0
+        }
+      ]
+    },
+    {
+      "id": "singapore-supreme-court-of-singapore",
+      "rank": 812,
+      "group": "singapore-supreme-court-of-singapore",
+      "name": "Supreme Court of Singapore",
+      "category": "government & civic",
+      "anchor": [1.29056, 103.85056],
+      "yaw_deg": 43,
+      "footprint": {
+        "rect": [76, 66]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2005,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "singapore-supreme-court-of-singapore"
+          },
+          "caption": "Singapore, 2005",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Supreme_Court_of_Singapore"
+          ],
+          "top_m": 49.0
+        }
+      ]
+    },
+    {
+      "id": "singapore-ten-square",
+      "rank": 813,
+      "group": "singapore-ten-square",
+      "name": "Ten Square",
+      "category": "offices & campuses",
+      "anchor": [1.302181, 103.850232],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [22, 20]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2021,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "singapore-ten-square"
+          },
+          "caption": "Singapore, 2021",
+          "sources": [
+            "https://www.findlatitudeandlongitude.com/l/Ten%2BSquare%2C%2B1%2C%2BShort%2BStreet%2C%2BSelegie%2C%2BRochor%2C%2BCentral%2C%2BSingapore%2C%2B188218%2C%2BCentral%2BRegion%2C%2BSingapore/10484388/"
+          ],
+          "top_m": 41.0
+        }
+      ]
     }
   ]
 }

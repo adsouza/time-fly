@@ -707,6 +707,41 @@ impl Site<'_> {
             });
         }
     }
+    pub(super) fn helix(&mut self) {
+        let n = self.steps(240, 120, 60);
+        for side in [-1., 1.] {
+            let p = |i: usize| {
+                let t = i as f32 / n as f32;
+                let v = Vec2::from_angle(t * TAU * 10.) * side * 5.;
+                Vec3::new(280. * (t - 0.5), 10. + v.x, v.y)
+            };
+            for i in 0..n {
+                self.beam(METAL, p(i), p(i + 1), 0.35);
+            }
+        }
+    }
+    pub(super) fn merlion(&mut self) {
+        self.turn(
+            WHITE,
+            [0., 0.],
+            &[
+                (2., 1.),
+                (1.3, 3.),
+                (1., 5.),
+                (1.8, 6.),
+                (1.4, 8.),
+                (0., 8.6),
+            ],
+        );
+        self.oval(WHITE, [0., 1.5, 2., 2.], 6., 7.4);
+        for i in 0..12 {
+            let p = |i: usize| {
+                let t = i as f32 / 12.;
+                Vec3::new(0., 6.4 - 5.8 * t * t, 2. + t * 8.)
+            };
+            self.rod(METAL, p(i), p(i + 1), 0.19);
+        }
+    }
 }
 impl Site<'_> {
     pub(super) fn deck(&mut self) {
