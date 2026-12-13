@@ -357,6 +357,7 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
         "world_site" => compact(super::world::build(
             text(params, "site")?,
             text(params, "phase"),
+            super::bridges::pair(params, "approach_end_m"),
             lod,
         )?),
         _ => None,

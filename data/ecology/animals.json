@@ -5,8 +5,103 @@
       {"lat": [-25, 5], "lon": [22, 40], "note": "East African savannas"},
       {"lat": [-23, -16], "lon": [14, 22], "note": "Namibia and Botswana"}
     ],
-    "india": [{"lat": [8, 29], "lon": [72, 93], "note": "the Indian subcontinent"}]
+    "india": [{"lat": [8, 29], "lon": [72, 93], "since": 21000, "note": "the Indian subcontinent at the recent stops"}]
   },
+  "perched": [
+    {
+      "animals": ["ScarletMacaw"],
+      "continents": ["Americas"],
+      "biomes": ["TropicalRainforest", "MonsoonSavanna"],
+      "areas": [
+        {"lat": [-15, 6], "lon": [-79, -49], "since": 21000, "note": "Amazon basin, from the eastern Andes to the lower Amazon"},
+        {"lat": [1, 9], "lon": [-74, -52], "since": 21000, "note": "Orinoco and Guianas"},
+        {"lat": [6, 11], "lon": [-85, -75], "since": 21000, "note": "Costa Rica, Panama and northwestern Colombia"},
+        {"lat": [11, 18], "lon": [-94, -83], "since": 21000, "note": "Southern Mexico to Nicaragua"}
+      ]
+    },
+    {
+      "animals": ["AfricanGrey"],
+      "continents": ["Africa"],
+      "biomes": ["TropicalRainforest"],
+      "areas": [
+        {"lat": [4, 8], "lon": [-5, 10], "since": 21000, "note": "Gulf of Guinea lowland forest"},
+        {"lat": [-5, 6], "lon": [9, 32], "since": 21000, "note": "Congo basin to western Uganda"}
+      ]
+    },
+    {
+      "animals": ["Eclectus"],
+      "continents": ["Eurasia", "Australia"],
+      "biomes": ["TropicalRainforest"],
+      "areas": [
+        {"lat": [-10.8, 1.5], "lon": [127, 151], "since": 21000, "note": "Moluccas and New Guinea"},
+        {"lat": [-16, -10.8], "lon": [142, 146], "since": 21000, "note": "Cape York Peninsula"}
+      ]
+    },
+    {
+      "animals": ["Songbird"],
+      "continents": ["Australia"],
+      "areas": [
+        {"lat": [-45, -8], "lon": [110, 155], "since": 35000000, "note": "Australian oscines, including Tasmania"},
+        {"lat": [-48, -34], "lon": [166, 179], "since": 20000000, "note": "New Zealand oscine lineages"}
+      ]
+    },
+    {
+      "animals": ["Songbird"],
+      "continents": ["Eurasia", "Africa"],
+      "areas": [
+        {"lat": [-11, 72], "lon": [60, 154], "since": 27000000, "note": "New Guinea, Southeast Asia and continental Asia"},
+        {"lat": [32, 72], "lon": [-11, 60], "since": 20000000, "note": "Europe and western Asia"},
+        {"lat": [50, 71], "lon": [154, 180], "since": 10000000, "note": "Northeast Asia"},
+        {"lat": [-36, 38], "lon": [-18, 59], "since": 10000000, "note": "Africa and Arabia"},
+        {"lat": [62, 67], "lon": [-25, -12], "since": 10000, "note": "Postglacial Iceland"}
+      ]
+    },
+    {
+      "animals": ["Songbird"],
+      "continents": ["Americas"],
+      "areas": [
+        {"lat": [8, 72], "lon": [-170, -52], "since": 15000000, "except": [{"lat": [18, 24], "lon": [-162, -154]}], "note": "North and Central America following dispersal via Beringia"},
+        {"lat": [-56, 12], "lon": [-82, -34], "since": 10000000, "note": "South American oscines including tanagers"},
+        {"lat": [18, 23], "lon": [-161, -154], "since": 5000000, "note": "Hawaiian honeycreeper radiation"},
+        {"lat": [-1.6, 1.8], "lon": [-92.2, -89], "since": 1000000, "note": "Galapagos finches"}
+      ]
+    },
+    {
+      "animals": ["BaldEagle"],
+      "continents": ["Americas"],
+      "areas": [
+        {"lat": [25, 50], "lon": [-126, -66], "since": 125000, "note": "Late Pleistocene records from California to Florida and Virginia"},
+        {"lat": [49, 71], "lon": [-169, -52], "since": 10000, "note": "Alaska and Canada after deglaciation"},
+        {"lat": [23, 32], "lon": [-116, -97], "since": 10000, "note": "Northern Mexico"}
+      ]
+    },
+    {
+      "animals": ["Raptor"],
+      "continents": ["Eurasia", "Africa"],
+      "areas": [
+        {"lat": [35, 71], "lon": [-11, 55], "since": 20000000, "note": "Europe and western Asia"},
+        {"lat": [8, 70], "lon": [55, 180], "since": 10000000, "note": "Continental Asia"},
+        {"lat": [-11, 9], "lon": [94, 154], "since": 5000000, "note": "Southeast Asian islands and New Guinea"},
+        {"lat": [-36, 37], "lon": [-18, 52], "since": 10000000, "note": "African accipitrids"}
+      ]
+    },
+    {
+      "animals": ["Raptor"],
+      "continents": ["Americas"],
+      "areas": [
+        {"lat": [15, 71], "lon": [-169, -52], "since": 20000000, "except": [{"lat": [18, 24], "lon": [-162, -154]}], "note": "North America, excluding Hawaii"},
+        {"lat": [-55, 16], "lon": [-94, -34], "since": 10000000, "except": [{"lat": [-2, 2], "lon": [-93, -88]}], "note": "Central and South America, excluding Galapagos"}
+      ]
+    },
+    {
+      "animals": ["Raptor"],
+      "continents": ["Australia"],
+      "areas": [
+        {"lat": [-45, -9], "lon": [110, 155], "since": 25000000, "note": "Australian forest raptors from the late Oligocene"},
+        {"lat": [-47, -42], "lon": [166, 174], "since": 100000, "until_ce": 1500, "note": "South Island, New Zealand, Haast's eagle before its extinction"}
+      ]
+    }
+  ],
   "modern": [
     {
       "animals": ["Dragon"],
@@ -26,9 +121,9 @@
       "continents": ["Africa"],
       "biomes": ["MonsoonSavanna", "Steppe"],
       "areas": [
-        {"lat": [-34, -15], "lon": [14, 34]},
-        {"lat": [-5, 12], "lon": [29, 46]},
-        {"lat": [11, 18], "lon": [-15, 29]}
+        {"lat": [-34, -15], "lon": [14, 34], "since": 21000},
+        {"lat": [-5, 12], "lon": [29, 46], "since": 21000},
+        {"lat": [11, 18], "lon": [-15, 29], "since": 21000}
       ]
     },
     {
@@ -414,16 +509,16 @@
     }
   ],
   "penguin": [
-    {"lat": [-90, -65], "lon": [-180, 180], "note": "The Antarctic coast: emperor and Adelie penguins"},
-    {"lat": [-65, -60], "lon": [-64, -44], "note": "The northern Antarctic Peninsula, South Shetland and South Orkney Islands: Adelie, chinstrap and gentoo colonies"},
-    {"lat": [-60, -56], "lon": [-29, -26], "note": "South Sandwich Islands: chinstraps"},
-    {"lat": [-55, -53.9], "lon": [-38.5, -35.5], "note": "South Georgia: king penguins"},
-    {"lat": [-52.5, -51], "lon": [-61.5, -57.5], "note": "Falkland Islands: gentoo, rockhopper and king penguins"},
-    {"lat": [-47.1, -46.5], "lon": [37.5, 38.1], "note": "Prince Edward Islands"},
-    {"lat": [-46.6, -46], "lon": [50, 52.5], "note": "Crozet Islands: king penguins"},
-    {"lat": [-50, -48.5], "lon": [68.5, 70.6], "note": "Kerguelen Islands"},
-    {"lat": [-53.3, -52.9], "lon": [73.2, 73.9], "note": "Heard Island"},
-    {"lat": [-54.8, -54.4], "lon": [158.7, 159.1], "note": "Macquarie Island: king and royal penguins"}
+    {"lat": [-90, -65], "lon": [-180, 180], "since": 21000, "note": "The Antarctic coast: emperor and Adelie penguins"},
+    {"lat": [-65, -60], "lon": [-64, -44], "since": 21000, "note": "The northern Antarctic Peninsula, South Shetland and South Orkney Islands: Adelie, chinstrap and gentoo colonies"},
+    {"lat": [-60, -56], "lon": [-29, -26], "since": 21000, "note": "South Sandwich Islands: chinstraps"},
+    {"lat": [-55, -53.9], "lon": [-38.5, -35.5], "since": 21000, "note": "South Georgia: king penguins"},
+    {"lat": [-52.5, -51], "lon": [-61.5, -57.5], "since": 21000, "note": "Falkland Islands: gentoo, rockhopper and king penguins"},
+    {"lat": [-47.1, -46.5], "lon": [37.5, 38.1], "since": 21000, "note": "Prince Edward Islands"},
+    {"lat": [-46.6, -46], "lon": [50, 52.5], "since": 21000, "note": "Crozet Islands: king penguins"},
+    {"lat": [-50, -48.5], "lon": [68.5, 70.6], "since": 21000, "note": "Kerguelen Islands"},
+    {"lat": [-53.3, -52.9], "lon": [73.2, 73.9], "since": 21000, "note": "Heard Island"},
+    {"lat": [-54.8, -54.4], "lon": [158.7, 159.1], "since": 21000, "note": "Macquarie Island: king and royal penguins"}
   ],
   "penguin_colonies": [
     {"name": "Port Lockroy", "lat": -64.825, "lon": -63.494, "note": "Gentoo penguins on Goudier Island"},
@@ -519,5 +614,5 @@
     {"lat": [20, 36], "lon": [105, 121]},
     {"lat": [-36, -16], "lon": [142, 153]}
   ],
-  "dodo": [{"lat": [-20.54, -19.97], "lon": [57.29, 57.81], "until_ce": 1699, "note": "Mauritius, until about 1700"}]
+  "dodo": [{"lat": [-20.54, -19.97], "lon": [57.29, 57.81], "since": 100000, "until_ce": 1699, "note": "Mauritius, until about 1700"}]
 }
