@@ -62,6 +62,8 @@ impl Network {
                         a: start,
                         b: p,
                         width,
+                        // The source clearance stations apply only to the surveyed edge.
+                        clearance: Clearance::default(),
                         ..road.clone()
                     });
                 }
@@ -110,6 +112,7 @@ mod tests {
             let b = DVec2::new(end, 8.);
             net.connect(a, b, [f64::from(crossing) * ROAD_LIFT; 2]);
             net.edges.push(Edge {
+                clearance: Clearance::default(),
                 a,
                 b,
                 width: 6.,

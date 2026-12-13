@@ -13,6 +13,7 @@ use super::{
     tiles::{SITE_REACH_M, SettlementSource, SettlementTileKey},
 };
 use crate::geometry::Builder;
+use crate::railways::Clearance;
 
 pub(super) mod columns;
 pub(super) mod concrete;
@@ -293,11 +294,13 @@ impl Road {
             _ if source.grid.spec.snapshot.calendar_year() < 1850. => [157, 136, 111],
             _ => [120, 116, 111],
         };
+        let present = source.grid.spec.snapshot.calendar_year().floor() as i32
+            == timefly_core::deep_time::PRESENT_YEAR_CE;
         let mut prev = None;
-        for &point in &self.points {
+        for (idx, &point) in self.points.iter().enumerate() {
             let next = local(point);
-            if let (Some(a), Some(b)) = (prev, next)
-                && let Some((a, b)) = clip(a, b, lo - SITE_REACH_M, hi + SITE_REACH_M)
+            if let (Some(start), Some(end)) = (prev, next)
+                && let Some((a, b)) = clip(start, end, lo - SITE_REACH_M, hi + SITE_REACH_M)
                 && let Some(axis) = (b - a).try_normalize()
             {
                 let segments = if mask_modern {
@@ -339,7 +342,13 @@ impl Road {
                     if self.crossing == 1 && replaced_deck(source, a, b, axis) {
                         continue;
                     }
-                    network.add(a, b, self, colour, lo, hi);
+                    let clearance = if present && self.crossing != 3 {
+                        Clearance::road([self.points[idx - 1], point], start.distance(end))
+                            .on_segment([start, end], [a, b])
+                    } else {
+                        Clearance::default()
+                    };
+                    network.add([a, b], self, colour, lo, hi, clearance);
                 }
             }
             prev = next;

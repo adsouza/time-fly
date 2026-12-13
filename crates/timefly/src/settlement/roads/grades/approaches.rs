@@ -522,6 +522,7 @@ mod tests {
     fn tie_to_a_street_ahead_without_doubling_a_road_or_joining_an_overpass() {
         let mut network = Network::default();
         let cross = |x, crossing| Edge {
+            clearance: Clearance::default(),
             a: DVec2::new(x, -20.),
             b: DVec2::new(x, 20.),
             width: 5.,
@@ -546,6 +547,7 @@ mod tests {
     fn street(net: &mut Network, a: DVec2, b: DVec2, lifts: [f64; 2]) {
         net.connect(a, b, lifts);
         net.edges.push(Edge {
+            clearance: Clearance::default(),
             a,
             b,
             crossing: 0,

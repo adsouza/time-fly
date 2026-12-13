@@ -20,12 +20,14 @@ pub(super) enum Style {
 pub(super) struct Survey {
     pub style: Style,
     rise: [f32; 2],
+    clearance: super::Clearance,
 }
 
 impl Survey {
     pub const GROUND: Self = Self {
         style: Style::Ground,
         rise: [0.; 2],
+        clearance: super::Clearance::EMPTY,
     };
 
     pub fn decode(start: u16, word: u16, class: u8) -> Option<Self> {
@@ -44,6 +46,7 @@ impl Survey {
         };
         Some(Self {
             style,
+            clearance: super::Clearance::EMPTY,
             rise: [
                 f32::from((word >> 6) & 63) * 0.5,
                 f32::from(word & 63) * 0.5,
@@ -58,13 +61,32 @@ impl Survey {
         })
     }
 
-    pub fn at(self, t: f64) -> f32 {
+    // The tail of a raised span can reach past the original surveyed ramp.
+    // An embankment would block a crossing below it, so open up that span.
+    pub fn adjust(original: Option<Self>, clearance: super::Clearance) -> Option<Self> {
+        if clearance.is_empty() {
+            return original;
+        }
+        let mut deck = original.unwrap_or(Self::GROUND);
+        if matches!(deck.style, Style::Ground | Style::Earth) {
+            deck.style = Style::Concrete;
+        }
+        deck.clearance = clearance;
+        Some(deck)
+    }
+
+    fn base(self, t: f64) -> f32 {
         self.rise[0] + (self.rise[1] - self.rise[0]) * t as f32
+    }
+
+    pub fn at(self, t: f64) -> f32 {
+        self.base(t).max(self.clearance.at(t) as f32)
     }
 
     pub fn clip(self, lo: f64, hi: f64) -> Self {
         Self {
-            rise: [self.at(lo), self.at(hi)],
+            rise: [self.base(lo), self.base(hi)],
+            clearance: self.clearance.clip(lo, hi),
             ..self
         }
     }
