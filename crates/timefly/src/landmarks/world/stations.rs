@@ -121,3 +121,48 @@ pub(super) fn liege_guillemins(s: &mut Site) {
         s.stairs([x, 63., 19., 38.], 0., 9.);
     }
 }
+fn clock(s: &mut Site, x: f32, z: f32, y: f32, r: f32) {
+    let p = Vec3::new(x, y, z);
+    let rim: Vec<_> = (0..24)
+        .map(|i| p + (radial(i, 24) * r).extend(0.))
+        .collect();
+    face(s.m.part(WHITE), &rim, Vec3::Z);
+    for d in [Vec3::new(0.2, 0.8, 0.05), Vec3::new(-0.5, 0.2, 0.05)] {
+        s.rod(DARK, p + Vec3::Z * 0.08, p + d * r, r * 0.065);
+    }
+}
+pub(super) fn grand_central(s: &mut Site) {
+    s.block(STONE, [0., -7., 97., 90.], 0., 29.);
+    s.taper(COPPER, [0., -7., 72., 90.], 29., 40., [36., 83.]);
+    s.block(PALE, [0., 44., 94., 14.], 0., 32.);
+    arcade(s, [0., 51., 62.], 10., 19., 3);
+    s.colonnade(WHITE, [0., 52., 62.], 8., 31., 3, 2.8);
+    s.block(WHITE, [0., 51., 97., 5.], 30., 32.);
+    arcade(s, [0., 51., 87.], 1., 6., 13);
+    for sign in [-1., 1.] {
+        s.block(PALE, [40. * sign, 47., 16., 11.], 0., 36.);
+        s.block(STONE, [53. * sign, 0., 9., 105.], 7., 8.);
+        for z in -3..=3 {
+            s.block(STONE, [53. * sign, z as f32 * 16., 6., 2.], 0., 7.);
+        }
+        s.taper(STONE, [sign * 6., 51., 9., 4.], 32., 39., [2., 1.]);
+    }
+    s.block(PALE, [0., 50., 8., 5.], 30., 37.);
+    clock(s, 0., 53., 34., 2.8);
+    s.roundel(STONE, [0., 51.], &[(2., 36.), (1., 42.), (0., 44.)]);
+}
+pub(super) fn antwerpen_centraal(s: &mut Site) {
+    shed(s, [0., -26., 66., 184.], 13., 30., 6);
+    s.block([168, 139, 103], [0., 91., 78., 49.], 0., 29.);
+    s.taper(TILE, [0., 90., 81., 52.], 29., 40., [62., 20.]);
+    s.turn(STONE, [0., 91.], &[(18., 30.), (18., 42.), (21., 44.)]);
+    s.dome_on(TILE, [0., 91.], 44., 21., 21.);
+    s.roundel(COPPER, [0., 91.], &[(4., 64.), (3., 70.), (0., 75.)]);
+    arcade(s, [0., 115.6, 62.], 2., 21., 7);
+    for x in [-35., -14., 14., 35.] {
+        s.block(PALE, [x, 114., 8., 8.], 0., 35.);
+        s.roundel(TILE, [x, 114.], &[(5., 35.), (4., 41.), (0., 49.)]);
+    }
+    s.taper(PALE, [0., 113., 26., 7.], 26., 36., [1., 7.]);
+    clock(s, 0., 117., 29., 2.4);
+}

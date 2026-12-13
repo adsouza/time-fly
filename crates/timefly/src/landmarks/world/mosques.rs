@@ -91,3 +91,78 @@ pub(super) fn hassan_ii(s: &mut Site) {
         &[(1., 196.), (3., 199.), (1., 203.), (0., 210.)],
     );
 }
+fn minaret(s: &mut Site, c: Colour, [x, z]: [f32; 2], h: f32, r: f32) {
+    s.roundel(
+        c,
+        [x, z],
+        &[(r, 0.), (r * 0.65, h * 0.7), (r * 0.48, h * 0.86)],
+    );
+    for k in [0.51, 0.68, 0.83] {
+        s.roundel(
+            PALE,
+            [x, z],
+            &[(r * 0.58, h * k - r * 0.48), (r, h * k), (r, h * k + 0.55)],
+        );
+    }
+    s.roundel(GOLD, [x, z], &[(r * 0.62, h * 0.86), (0., h)]);
+}
+fn bulb(s: &mut Site, c: Colour, p: [f32; 2], y: f32, r: f32) {
+    s.turn(
+        c,
+        p,
+        &[
+            (r * 0.84, y),
+            (r, y + r * 0.43),
+            (r * 0.86, y + r * 0.81),
+            (r * 0.48, y + r * 1.1),
+            (r * 0.05, y + r * 1.42),
+        ],
+    );
+    s.roundel(GOLD, p, &[(0.08 * r, y + 1.38 * r), (0., y + 1.72 * r)]);
+}
+pub(super) fn sheikh_zayed(s: &mut Site) {
+    s.block(WHITE, [0., 0., 276., 236.], 0., 1.);
+    for side in [-1., 1.] {
+        s.block(WATER, [side * 129., 0., 14., 221.], 1., 1.3);
+        s.block(PALE, [side * 107., 0., 18., 210.], 1., 13.);
+        for z in [-103., 103.] {
+            minaret(s, WHITE, [side * 112., z], 107., 6.);
+        }
+        for i in -5..=7 {
+            bulb(s, WHITE, [107. * side, i as f32 * 14.], 13., 6.);
+        }
+        s.block(WHITE, [side * 60., -67., 80., 70.], 0., 27.);
+        bulb(s, WHITE, [side * 60., -67.], 27., 24.);
+    }
+    s.block(WHITE, [0., -67., 74., 83.], 0., 34.);
+    bulb(s, WHITE, [0., -67.], 34., 30.);
+    s.colonnade(PALE, [0., 97., 197.], 0., 11., 24, 2.);
+    s.block(WHITE, [0., 97., 198., 18.], 11., 13.);
+    for i in -6..=6 {
+        bulb(s, WHITE, [15. * i as f32, 97.], 13., 6.);
+    }
+    s.ring(PALE, Vec2::new(0., 29.), [32., 35.], 1., 1.25);
+}
+pub(super) fn faisal(s: &mut Site) {
+    s.block(PALE, [0., 0., 144., 130.], 0., 3.);
+    for x in [-56., 56.] {
+        for z in [-56., 56.] {
+            minaret(s, WHITE, [x, z], 90., 3.6);
+        }
+    }
+    for i in 0..4 {
+        let a = radial(i, 4) * 49.;
+        let b = a.perp();
+        let ridge = Vec3::new(0., 44., 0.);
+        for p in [a, b] {
+            let corner = point((a + b) * 0.82, 3.);
+            let edge = point(p, 28.);
+            s.shell(WHITE, 4, 4, |u, v| corner.lerp(edge.lerp(ridge, u), v));
+            s.shell(GLASS, 2, 2, |u, v| {
+                corner.lerp(edge.with_y(3.).lerp(edge, u), v)
+            });
+            s.beam(WHITE, corner, edge, 1.2);
+        }
+        s.rod(GOLD, ridge, point(a, 28.), 0.46);
+    }
+}

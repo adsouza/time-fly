@@ -65,7 +65,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested, 72);
+    assert_eq!(tested, 80);
 }
 #[test]
 fn goryokaku_office_leaves_and_returns() {
@@ -155,4 +155,16 @@ fn samarra_loses_its_roof_and_liege_keeps_the_tracks_open() {
     let station = at("liege-guillemins", 2026);
     assert!(!occupied(&station, 0., 6., 0.));
     assert!(occupied(&station, 0., 40., 0.));
+}
+#[test]
+fn park_phases_keep_their_surviving_structures() {
+    for year in [1991, 2026] {
+        let deck = at("high-line", year);
+        assert!(occupied(&deck, 0., 7., 0.));
+        assert_eq!(occupied(&deck, 0., 8.9, 0.), year == 2026);
+        assert!(!occupied(&deck, 6., 3., 0.));
+    }
+    for year in [1929, 1952, 1991] {
+        assert_eq!(occupied(&at("kinkaku-ji", year), 0., 9., -3.), year != 1952);
+    }
 }

@@ -160,3 +160,82 @@ pub(super) fn park_guell(s: &mut Site) {
     s.block(WHITE, [14., 30., 0.7, 0.7], 27., 31.);
     s.block(WHITE, [14., 30., 4., 0.7], 29., 29.7);
 }
+pub(super) fn high_line(s: &mut Site) {
+    // Chelsea section across the side streets. Steel bents stay in both eras.
+    s.block(DARK, [0., 0., 238., 14.], 6., 8.5);
+    for i in -7..=7 {
+        let x = i as f32 * 16.;
+        s.block(TILE, [x, 0., 1.2, 15.], 5.5, 6.5);
+        for side in [-1., 1.] {
+            s.block(DARK, [x, side * 5., 1., 1.], 0., 6.);
+            s.rod(
+                METAL,
+                Vec3::new(x, 2., side * 5.),
+                Vec3::new(x, 6., 0.),
+                0.24,
+            );
+        }
+    }
+    for z in [-4., -2.5, 2.5, 4.] {
+        s.block(STONE, [0., z, 238., 0.22], 8.5, 8.84);
+    }
+    if s.phase.is_some() {
+        return;
+    }
+    s.block(PALE, [0., 0., 238., 4.], 8.5, 8.91);
+    for side in [-1., 1.] {
+        s.block(GRASS, [0., side * 4.4, 238., 4.7], 8.5, 9.1);
+        grove(s, 18, |u| [-110. + 230. * u, 4.7 * side], 9., 5.);
+        for i in -5..=5 {
+            s.block(BLOOM, [i as f32 * 20. + 4., side * 3., 7., 1.], 9., 9.7);
+        }
+    }
+    s.stairs([73., 14., 4., 15.], 0., 9.);
+}
+pub(super) fn ibirapuera(s: &mut Site) {
+    lawn(s, 0., 0., 181., 122.);
+    grove(
+        s,
+        66,
+        |t| (Vec2::from_angle(TAU * t) * Vec2::new(166., 110.)).into(),
+        0.6,
+        18.,
+    );
+    s.dome_on(WHITE, [89., -12.], 0.6, 38., 18.);
+    let canopy = |u: f32, v: f32| {
+        Vec3::new(
+            -135. + 183. * u,
+            6.,
+            17. + 30. * (u * TAU).cos() + v * (17. + 25. * u),
+        )
+    };
+    s.shell(WHITE, 32, 1, canopy);
+    for i in 0..19 {
+        for v in [0.14, 0.86] {
+            let p = canopy(i as f32 / 18., v);
+            s.beam(WHITE, p, p.with_y(0.), 0.8);
+        }
+    }
+    s.block(PALE, [-61., -54., 130., 39.], 0., 15.);
+    for y in [4., 9.] {
+        s.block(GLASS, [-61., -54., 131., 40.], y, y + 3.);
+    }
+    if s.phase.is_none() {
+        s.shell(WHITE, 1, 1, |u, v| {
+            Vec3::new(46. + 63. * u, 1. + 21. * v, 7. + 58. * v)
+        });
+        s.block(WHITE, [77., 64., 63., 3.], 0., 22.);
+        for x in [46., 109.] {
+            s.shell(WHITE, 1, 1, |u, v| {
+                Vec3::new(x, 1. + 21. * v * u, 7. + 58. * v)
+            });
+        }
+        s.shell(RED, 12, 3, |u, v| {
+            Vec3::new(
+                77. + (v - 0.5) * (16. + 14. * u),
+                19. - 14. * (u * PI * 0.63).sin(),
+                65. + 20. * u,
+            )
+        });
+    }
+}

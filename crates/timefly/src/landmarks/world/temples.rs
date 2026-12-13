@@ -75,3 +75,84 @@ pub(super) fn wat_arun(s: &mut Site) {
     }
     s.stairs([0., 19., 5., 18.], 0., 24.);
 }
+pub(super) fn meenakshi(s: &mut Site) {
+    s.block(PALE, [0., 0., 242., 222.], 0., 1.);
+    for side in [-1., 1.] {
+        s.block(STONE, [side * 114., 0., 9., 207.], 1., 10.);
+        s.block(STONE, [0., side * 103., 220., 10.], 1., 10.);
+        for x in [-53., 36.] {
+            s.block(STONE, [x, side * 32., 70., 54.], 1., 9.);
+            s.taper(GOLD, [x, side * 32., 24., 23.], 9., 25., [6., 6.]);
+        }
+    }
+    s.block(WATER, [68., 74., 58., 40.], 1., 1.45);
+    for (x, z, h) in [
+        (0_f32, 103., 52.),
+        (0., -103., 47.),
+        (114., 0., 47.),
+        (-114., 0., 49.),
+        (-75., 74., 29.),
+        (65., -74., 28.),
+        (-79., -74., 31.),
+    ] {
+        let axis = if x.abs() > 100_f32 { Vec2::Y } else { Vec2::X };
+        for i in 0..10 {
+            let t = i as f32 / 10.;
+            let size = (Vec2::splat(15.) + axis * 16.) * (1. - t * 0.65);
+            let y = t * h;
+            let c = [BLUE_TILE, OXIDE, [87, 145, 106], PALE][i % 4];
+            s.taper(
+                c,
+                [x, z, size.x, size.y],
+                y,
+                y + h * 0.1,
+                (size - Vec2::splat(2.)).into(),
+            );
+            if s.near() {
+                for j in -3..=3 {
+                    let q = Vec2::new(x, z)
+                        + axis * j as f32 * size.max_element() * 0.13
+                        + axis.perp() * (size.min_element() * 0.48);
+                    s.roundel(
+                        if j % 2 == 0 { GOLD } else { PALE },
+                        q.into(),
+                        &[(0.82, y + 0.4), (0., y + h * 0.09)],
+                    );
+                }
+            }
+        }
+        s.roundel(GOLD, [x, z], &[(2., h), (0., h + 2.)]);
+    }
+}
+const BLUE_TILE: Colour = [58, 109, 150];
+pub(super) fn kinkaku_ji(s: &mut Site) {
+    s.turn(WATER, [0., 5.], &[(33., 0.), (33., 0.88)]);
+    s.turn(GRASS, [1., -10.], &[(14., 0.88), (12., 1.6)]);
+    for (i, x, z) in [(0, -15., 9.), (1, 15., 13.), (2, -7., 22.)] {
+        s.roundel(STONE, [x, z], &[(4., 0.88), (3., 2.4), (0., 3. + i as f32)]);
+        s.roundel(GRASS, [x, z], &[(2., 2.), (3., 3.5), (0., 5.)]);
+    }
+    if s.phase == Some("fire") {
+        return;
+    }
+    for i in 0..3 {
+        let w = 12. - i as f32 * 1.6;
+        let y = 1.6 + i as f32 * 3.6;
+        let c = if i == 0 || (i == 1 && s.phase.is_some()) {
+            ROCK
+        } else {
+            GOLD
+        };
+        s.block(c, [0., -3., w, w * 0.8], y, y + 2.9);
+        s.block(DARK, [0., -3., w + 0.1, w * 0.8 + 0.1], y + 0.8, y + 2.2);
+        s.colonnade(c, [0., -3. + w * 0.41, w], y, y + 3., 6, 0.26);
+        s.taper(
+            TILE,
+            [0., -3., w + 4., w + 3.],
+            y + 2.9,
+            y + 4.9,
+            [w * 0.47, 1.],
+        );
+    }
+    s.roundel(GOLD, [0., -3.], &[(0.67, 13.5), (0., 15.5)]);
+}

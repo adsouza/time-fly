@@ -55750,6 +55750,316 @@
           ]
         }
       ]
+    },
+    {
+      "id": "high-line",
+      "rank": 218,
+      "group": "high-line",
+      "name": "High Line",
+      "category": "park",
+      "anchor": [40.748, -74.0047],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [244, 44]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1934,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "high-line",
+            "phase": "rail"
+          },
+          "caption": "Freight tracks cross the streets of Chelsea",
+          "sources": [
+            "https://en.wikipedia.org/wiki/High_Line"
+          ]
+        },
+        {
+          "from": 2011,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "high-line"
+          },
+          "caption": "Garden paths take over the elevated freight line in Chelsea",
+          "sources": [
+            "https://en.wikipedia.org/wiki/High_Line"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ibirapuera",
+      "rank": 219,
+      "group": "ibirapuera",
+      "name": "Ibirapuera Park",
+      "category": "park",
+      "anchor": [-23.58833, -46.65889],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [370, 250]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1954,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ibirapuera",
+            "phase": "pavilions"
+          },
+          "caption": "The Marquise winds between the exhibition pavilions",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ibirapuera_Park"
+          ]
+        },
+        {
+          "from": 2005,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ibirapuera"
+          },
+          "caption": "A red canopy curls out of the new auditorium",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ibirapuera_Park"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grand-central",
+      "rank": 220,
+      "group": "grand-central",
+      "name": "Grand Central Terminal",
+      "category": "train station",
+      "anchor": [40.7528, -73.9772],
+      "yaw_deg": 61,
+      "footprint": {
+        "rect": [120, 112]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 13
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1913,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "grand-central"
+          },
+          "caption": "Three arched windows face Park Avenue",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Grand_Central_Terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "antwerpen-centraal",
+      "rank": 221,
+      "group": "antwerpen-centraal",
+      "name": "Antwerpen-Centraal",
+      "category": "train station",
+      "anchor": [51.21722, 4.42111],
+      "yaw_deg": 257,
+      "footprint": {
+        "rect": [86, 242]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1905,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "antwerpen-centraal"
+          },
+          "caption": "A domed station hall meets the iron train shed",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Antwerpen-Centraal_railway_station"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sheikh-zayed",
+      "rank": 222,
+      "group": "sheikh-zayed",
+      "name": "Sheikh Zayed Grand Mosque",
+      "category": "mosque",
+      "anchor": [24.412, 54.474],
+      "yaw_deg": 19,
+      "footprint": {
+        "rect": [280, 242]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2007,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sheikh-zayed"
+          },
+          "caption": "White domes surround the marble courtyard",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sheikh_Zayed_Grand_Mosque"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "faisal",
+      "rank": 223,
+      "group": "faisal",
+      "name": "Faisal Mosque",
+      "category": "mosque",
+      "anchor": [33.72972, 73.03722],
+      "yaw_deg": 230,
+      "footprint": {
+        "rect": [150, 136]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1986,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "faisal"
+          },
+          "caption": "Four slender minarets frame a folded concrete tent",
+          "top_m": 90,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Faisal_Mosque",
+            "https://islam.museum/en/building/faisal-mosque/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meenakshi",
+      "rank": 224,
+      "group": "meenakshi",
+      "name": "Meenakshi Amman Temple",
+      "category": "temple",
+      "anchor": [9.9197, 78.1194],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [248, 228]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1650,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "meenakshi"
+          },
+          "caption": "Painted gateway towers ring the Golden Lotus Tank",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Meenakshi_Temple"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kinkaku-ji",
+      "rank": 225,
+      "group": "kinkaku-ji",
+      "name": "Kinkaku-ji",
+      "category": "temple",
+      "anchor": [35.0395, 135.7285],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [70, 80]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1397,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kinkaku-ji",
+            "phase": "villa"
+          },
+          "caption": "A lakeside villa stands at Kitayama",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kinkaku-ji"
+          ]
+        },
+        {
+          "from": 1950,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "kinkaku-ji",
+            "phase": "fire"
+          },
+          "caption": "Fire has destroyed the pavilion beside the pond",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kinkaku-ji"
+          ]
+        },
+        {
+          "from": 1955,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "kinkaku-ji"
+          },
+          "caption": "The Golden Pavilion is rebuilt beside the pond",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kinkaku-ji"
+          ]
+        }
+      ]
     }
   ]
 }
