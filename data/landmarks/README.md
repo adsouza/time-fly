@@ -10,7 +10,7 @@ pyramids) has one entry per structure, all with that rank.
 | Field | Meaning |
 |---|---|
 | `id` | Stable ID: lowercase letters, digits and hyphens |
-| `rank`, `group` | Catalog rank (1–927) and the scene group it is built with |
+| `rank`, `group` | Catalog rank (1–928) and the scene group it is built with |
 | `anchor` | `[lat, lon]` of the model origin and footprint centre, WGS84 degrees |
 | `yaw_deg` | Bearing of the model’s local +X axis, clockwise from geographic north |
 | `footprint.rect` | `[length, width]` in metres, centred on the anchor |
@@ -285,3 +285,14 @@ Compare 36.853056° N, 10.323056° E at the 230 BCE, 250 CE and present
 stops. The earlier workshops, Roman baths and excavated remains are visible
 at those stops respectively. The slider steps over the late Punic houses
 and the gap after the siege. Exact-year scenes can show those phases.
+
+### Semuc Champey
+
+Rank 928 models the [limestone bridge above the Río Cahabón](https://turismo-sigap.conap.gob.gt/rutas-turisticas/ruta-aventura-dentro-de-la-selva-verapaces/monumento-natural-semuc-champey/)
+in Alta Verapaz, Guatemala. The [mapped pool outline](https://www.openstreetmap.org/relation/9303343)
+from OpenStreetMap contributors (ODbL, via OpenFreeMap) guides the extent
+and bearing. The [Guatemalan tourism guide](https://biblioteca.inguat.gob.gt/Digital/Doctos%20virtuales/Guia%20turistica%20Las%20Verapaces.pdf#page=8)
+describes seven stepped pools. Pale green shelves surround deeper turquoise
+centres. The drops, shorelines of individual pools and clear-water colours
+are illustrative. The model uses the same form throughout the cultural stops.
+It does not simulate seasonal runoff or the underground channel.

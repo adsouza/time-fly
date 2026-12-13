@@ -2,7 +2,7 @@
 
 The [modern survey guide](../../modern/) covers offline installation and publication. Rebuild [building fits](../../buildings/modern/) against the final local street packs before publishing.
 
-The 34,823 published level-14 OpenFreeMap tiles cover the 109 survey approaches to 104 metros, their listed city centres, the additional street-audit cameras, [116 skyline districts](../../buildings/modern/districts.json), [682 model surveys](../../buildings/modern/README.md#model-coverage) and [130 travel surveys](../../buildings/modern/travel.json). The bake includes every tile touching a square extending 2.5 km from a core, flight target or eye, or 5 km from a district, model or travel survey centre (7 km on Cozumel). Overlapping windows share tiles. The districts add 4,241 tiles to the original 1,947. Model surveys add 24,807 more. Travel surveys add 3,828. Coverage ends at the outer tile edges.
+The 34,848 published level-14 OpenFreeMap tiles cover the 109 survey approaches to 104 metros, their listed city centres, the additional street-audit cameras, [116 skyline districts](../../buildings/modern/districts.json), [682 model surveys](../../buildings/modern/README.md#model-coverage), [130 travel surveys](../../buildings/modern/travel.json) and [Semuc Champey](../../buildings/modern/natural.json). The bake includes every tile touching a square extending 2.5 km from a core, flight target or eye, or 5 km from an additional survey centre (7 km on Cozumel). Overlapping windows share tiles. The districts add 4,241 tiles to the original 1,947. Model surveys add 24,807 more. Travel surveys add 3,828 and Semuc Champey adds 25. Coverage ends at the outer tile edges.
 
 The snapshot supplies road and pedestrian line geometry at Present. The game draws dated historical evidence at earlier stops. At the modern tile boundary a historical centreline can continue outside the surveyed area.
 
@@ -16,7 +16,7 @@ uv run packaging/bake_metro_roads.py /tmp/timefly-metro-road-tiles
 
 ## Modern road frames
 
-The 6,562 TRD1 packs contain 209,439 independently compressed frames. The 23,497,501 clipped lines split into 26,119,244 short records for streaming. A frame without freeway profiles has a Zstandard payload beginning with `MR1`, a one-byte record count (1–128), then two tables in little-endian byte planes. The first table holds each road's u64 source ID, f64 width in metres and five bytes for surface, crossing, conjectural status, path flag and vertex count (2–32). The second holds pairs of i32 longitude and latitude deltas in ten-millionths of a degree. The first point in a frame is absolute. Deltas continue across records and reset at frame boundaries. All records cover 2026 up to the start of 2027. Dated historical packs retain their JSON payloads.
+The 6,563 TRD1 packs contain 209,452 independently compressed frames. The 23,498,018 clipped lines split into 26,120,261 short records for streaming. A frame without freeway profiles has a Zstandard payload beginning with `MR1`, a one-byte record count (1–128), then two tables in little-endian byte planes. The first table holds each road's u64 source ID, f64 width in metres and five bytes for surface, crossing, conjectural status, path flag and vertex count (2–32). The second holds pairs of i32 longitude and latitude deltas in ten-millionths of a degree. The first point in a frame is absolute. Deltas continue across records and reset at frame boundaries. All records cover 2026 up to the start of 2027. Dated historical packs retain their JSON payloads.
 
 ### Ordinary bridges
 

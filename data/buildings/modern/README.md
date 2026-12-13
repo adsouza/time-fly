@@ -2,13 +2,13 @@
 
 The [approaches](../../../docs/testing/metros/approaches.json) and [London flight](../../../docs/testing/metros/atlas/historical/london-approach.json) define 109 routes across 104 metros. Each route uses the union of three squares, extending 2.5 km in each direction from the eye, target and core. Each of the [116 additional districts](districts.json) covers a 10 km × 10 km square with a 5,000 m half-width. Coordinates are latitude then longitude. Suburbs beyond these windows continue to use the existing settlement layers.
 
-The [audit](audit.json) records the source version, exclusions, pack numbers, parent building count and height sources for each window. A building whose centroid belongs to two windows counts once, under the earlier window. The 109 original approaches take precedence. Within the districts, Shibuya owns the overlap with Shinjuku. The game uses the spatial index to find nearby roofs across all windows. Of 46,458,991 buildings, 8,273,804 belong to the additional districts, 29,478,594 to model surveys and 4,130,840 to travel surveys.
+The [audit](audit.json) records the source version, exclusions, pack numbers, parent building count and height sources for each window. A building whose centroid belongs to two windows counts once, under the earlier window. The 109 original approaches take precedence. Within the districts, Shibuya owns the overlap with Shinjuku. The game uses the spatial index to find nearby roofs across all windows. Of 46,463,594 buildings, 8,273,804 belong to the additional districts, 29,478,594 to model surveys, 4,130,840 to travel surveys and 4,603 to Semuc Champey.
 
 ## Model coverage
 
-The [625 model surveys](models.json) cover the 927 landmark and stadium anchors that lacked one or both modern layers within 1 km. The [57 edge surveys](model-edges.json) extend coverage around 109 more anchors near a survey boundary. Each square spans 10 km × 10 km. Its `models` field lists the catalog IDs used to choose the centre. Nearby sites share squares, and older surveys own overlapping footprints. All 1,682 catalog anchors now have a full 1 km buffer inside at least one survey, including sites of former structures. The two Carthage anchors fall in the travel surveys.
+The [625 model surveys](models.json) cover the 927 landmark and stadium anchors that lacked one or both modern layers within 1 km. The [57 edge surveys](model-edges.json) extend coverage around 109 more anchors near a survey boundary. Each square spans 10 km × 10 km. Its `models` field lists the catalog IDs used to choose the centre. Nearby sites share squares, and older surveys own overlapping footprints. All 1,683 catalog anchors now have a full 1 km buffer inside at least one survey, including sites of former structures. The two Carthage anchors fall in the travel surveys.
 
-The geometry check counts building volume centres and mapped streets within 1 km. It excludes tunnels, conjectural lines, paths and tracks from the street count. All 592 city models and 553 stadiums have both layers. Of 537 other landmarks, 528 have both. The nine exceptions reflect the source geometry and the same size threshold used elsewhere.
+The geometry check counts building volume centres and mapped streets within 1 km. It excludes tunnels, conjectural lines, paths and tracks from the street count. All 592 city models and 553 stadiums have both layers. Of 538 other landmarks, 529 have both. The nine exceptions reflect the source geometry and the same size threshold used elsewhere.
 
 | Sites | Evidence within 1 km |
 | --- | --- |
@@ -25,6 +25,8 @@ Run [the building tests](../../../packaging/test_metro_buildings.py) and [the st
 
 The Tunis window includes the medina and Bardo. The Carthage window includes Byrsa, the Punic ports, the Antonine Baths and Sidi Bou Said. These buildings are present-day only. The [historic city](../../landmarks/README.md#carthage) uses separate dated geometry.
 
+The [natural site survey](natural.json) adds a 10 km × 10 km window around Semuc Champey in Guatemala. The pools, viewpoint and visitor entrance are all inside this window. The [pool model](../../landmarks/README.md#semuc-champey) supplies the limestone terraces.
+
 ## Geometry and heights
 
 The bake selects the largest polygon of each parent footprint with an area of at least 36 m². It joins [building parts](https://docs.overturemaps.org/schema/reference/buildings/building_part/) to that parent by Overture ID. Parts must intersect the parent and have a plausible top above their base. Each polygon down to 0.1 m² can supply a separate volume, including a narrow mast. A reported parent height takes precedence if the parts provide only floor counts or describe a lower annex.
@@ -37,12 +39,12 @@ The bake produces 693,411 part volumes plus inferred podiums. Buildings without 
 | --- | ---: |
 | Reported parent height | 10,527,991 |
 | Parent floor count | 2,426,267 |
-| 2018 GHS-BUILT-H cell mean | 33,526,863 |
-| 12 m fallback | 92,100 |
+| 2018 GHS-BUILT-H cell mean | 33,531,004 |
+| 12 m fallback | 92,562 |
 | Reported part height | 243,650 |
 | Part floor count | 449,761 |
 | Inferred podium | 41,347 |
-| **Total** | **47,307,979** |
+| **Total** | **47,312,582** |
 
 The game streams these volumes only at Present. Taller parts can replace lower mapped skyline roofs. Dated OHM buildings and named landmarks retain priority. The CN Tower and SkyDome have dedicated models, so the bake omits both Overture IDs. Placement checks for terrain, water and other reservations can reduce the visible count.
 
@@ -52,7 +54,7 @@ The [fitter](../../../packaging/metro_wings.py) checks single building rectangle
 
 The bake tries a new fit when the rectangle covers at least 0.5 m² of street outside the actual footprint. It leaves the original record alone if the street itself takes up more than 5% of the source area. It fits up to 12 rectangular wings inside the remaining polygon, preserving holes. Each wing inherits the original height and source. The packed sections must cover at least 60% of the original area, remain inside its outline and clear the streets after rounding. Narrow projections may be omitted.
 
-Across 1,037 windows, the audit records 274,490 eligible rectangles and 102,429 street conflicts. The bake replaces 77,581 conflicting rectangles with 364,126 wings. The other 24,848 keep their original placement checks. These are geometry counts. Water, named models and overlapping surveys still affect what appears on screen.
+Across 1,038 windows, the audit records 274,490 eligible rectangles and 102,429 street conflicts. The bake replaces 77,581 conflicting rectangles with 364,126 wings. The other 24,848 keep their original placement checks. These are geometry counts. Water, named models and overlapping surveys still affect what appears on screen.
 
 ## Reproduce
 

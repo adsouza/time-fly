@@ -80627,6 +80627,44 @@
           ]
         }
       ]
+    },
+    {
+      "id": "semuc-champey",
+      "rank": 928,
+      "group": "semuc-champey",
+      "name": "Semuc Champey",
+      "category": "Natural wonders",
+      "anchor": [
+        15.53347,
+        -89.95926
+      ],
+      "yaw_deg": 58,
+      "footprint": {
+        "rect": [
+          270,
+          112
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 18
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -9974,
+          "state": "built",
+          "model": "semuc_champey",
+          "params": {},
+          "caption": "seven turquoise pools on the limestone bridge above the Río Cahabón",
+          "sources": [
+            "https://turismo-sigap.conap.gob.gt/rutas-turisticas/ruta-aventura-dentro-de-la-selva-verapaces/monumento-natural-semuc-champey/ (CONAP, limestone bridge and underground river)",
+            "https://biblioteca.inguat.gob.gt/Digital/Doctos%20virtuales/Guia%20turistica%20Las%20Verapaces.pdf#page=8 (INGUAT, seven stepped pools)",
+            "https://www.openstreetmap.org/relation/9303343 (OpenStreetMap contributors via OpenFreeMap, 2026-11-22. Approximate pool extent and orientation. Steps, colours and heights illustrative. The modern form is used throughout the cultural stops.)"
+          ]
+        }
+      ]
     }
   ]
 }

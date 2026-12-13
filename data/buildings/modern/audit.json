@@ -19554,11 +19554,28 @@
         "fitted": 51,
         "wings": 253
       }
+    },
+    "natural-semuc-champey": {
+      "first_pack": 3430,
+      "packs": 1,
+      "buildings": 4603,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "ghsl_2018": 4141,
+        "default": 462
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 46458991,
-  "records": 47307979,
-  "bytes": 402618644,
+  "buildings": 46463594,
+  "records": 47312582,
+  "bytes": 402657452,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,

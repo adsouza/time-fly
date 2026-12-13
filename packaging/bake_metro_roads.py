@@ -38,7 +38,7 @@ EXTRA = [
 ]
 
 
-MODEL_FILES = ("models.json", "model-edges.json", "travel.json")
+MODEL_FILES = ("models.json", "model-edges.json", "travel.json", "natural.json")
 
 
 def _tiles(model_files=MODEL_FILES):
