@@ -813,3 +813,97 @@ fn a_canal_captions_by_its_nearest_reach() {
     assert!(lines((32.50, 119.48), 1776.0).is_empty());
     assert!(lines((32.50, 119.452), -600.0).is_empty());
 }
+
+#[test]
+fn regional_arrivals_keep_local_histories_separate_from_colonial_rule() {
+    for (place, year, expected) in [
+        ((58.15, 68.52), 1526., "Siberian Tatars · Tobol and Irtysh"),
+        ((61.25, 73.4), 1526., "Khanty · Ob basin"),
+        ((52.29, 104.3), 1526., "Buryats · Lake Baikal"),
+        ((62.03, 129.73), 1776., "Sakha · Lena and Vilyuy"),
+        ((64.73, 177.51), 1776., "Chukchi · Chukotka"),
+        (
+            (66.16, -169.81),
+            1526.,
+            "Siberian Yupik and Chukchi · Bering Strait",
+        ),
+        ((53.04, 158.65), 1526., "Itelmen · Kamchatka"),
+        (
+            (43.12, 131.89),
+            1776.,
+            "Udege and other Tungusic peoples · Primorye",
+        ),
+        (
+            (43.65, -79.38),
+            1526.,
+            "Ancestral Wendat · North shore of Lake Ontario",
+        ),
+        (
+            (43.65, -79.38),
+            1776.,
+            "Mississaugas · North shore of Lake Ontario",
+        ),
+        ((57.05, -135.33), 1526., "Tlingit · Southeast Alaska"),
+        ((9.86, -83.92), 1526., "Huetar · El Guarco Valley"),
+        (
+            (25.08, -77.34),
+            1526.,
+            "Forced removal of the Lucayans · Bahamas",
+        ),
+        ((8.95, -79.54), 1776., "Panamá · Casco Antiguo"),
+        ((15.31, -61.38), 1776., "Kalinago · Dominica"),
+        (
+            (13.1, -59.61),
+            1776.,
+            "Sugar plantations and slavery · Barbados",
+        ),
+        ((32.72, -117.16), 1526., "Kumeyaay · San Diego region"),
+        ((61.22, -149.9), 1526., "Dena’ina · Cook Inlet"),
+    ] {
+        let lines = Fly::new(place, ce(year), true).texts_over(24.);
+        assert_eq!(
+            lines.first().map(String::as_str),
+            Some(expected),
+            "{place:?} {year} {lines:?}"
+        );
+        assert!(
+            !lines.iter().any(|s| [
+                "Russian Empire",
+                "Qing ·",
+                "Inuit · Arctic",
+                "Haudenosaunee",
+                "New Spain",
+                "Thirteen Colonies"
+            ]
+            .iter()
+            .any(|label| s.contains(label))),
+            "{place:?} {lines:?}"
+        );
+    }
+}
+
+#[test]
+fn regional_arrivals_include_nunaat_and_distinguish_the_thirteen_colonies() {
+    let nuuk = Fly::new((64.18, -51.72), ce(1776.), true).texts_over(12.);
+    assert!(nuuk[0].starts_with("Inuit · Nunaat · "), "{nuuk:?}");
+    let iqaluit = Fly::new((63.75, -68.52), ce(1776.), true).texts_over(12.);
+    assert!(iqaluit[0].starts_with("Inuit · Arctic · "), "{iqaluit:?}");
+    for (place, people) in [
+        ((43.077, -70.757), "Abenaki"),
+        ((38.978, -76.492), "Algonquian"),
+        ((42.36, -71.06), "Massachusett"),
+        ((39.95, -75.15), "Lenape"),
+        ((40.707, -74.011), "Lenape"),
+        ((42.97, -76.15), "Haudenosaunee"),
+    ] {
+        let lines = Fly::new(place, ce(1776.), true).texts_over(24.);
+        assert!(lines[0].starts_with(people), "{place:?} {lines:?}");
+        assert!(
+            lines
+                .iter()
+                .any(|s| s == "Thirteen Colonies · British America"),
+            "{place:?} {lines:?}"
+        );
+        assert!(!lines.iter().any(|s| s.contains("1607")));
+    }
+}

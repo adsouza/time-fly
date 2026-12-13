@@ -1,0 +1,152 @@
+[
+  {
+    "outline": [[62,55.5],[66,55],[69,55.5],[73,57],[71,59.8],[65,60],[62,58]],
+    "periods": [[900,"Ust-Ishim culture · Irtysh basin"],[1450,"Siberian Tatars · Tobol and Irtysh"]],
+    "frontier": "Sibir"
+  },
+  {
+    "outline": [[60,59],[65,59],[66.5,61],[65.5,65.5],[61,65],[60,62]],
+    "periods": [[1500,"Mansi · Northern Sosva and Pelym"]],
+    "frontier": 1593
+  },
+  {
+    "outline": [[65,66],[68,66],[74,65.5],[80,66],[86,69],[81,73],[64,74]],
+    "periods": [[1500,"Nenets · Yamal and the Gulf of Ob"]],
+    "frontier": 1601
+  },
+  {
+    "outline": [[65,59],[72,58],[81,59],[81,64],[76,66],[67,67],[65,65]],
+    "periods": [[1500,"Khanty · Ob basin"]],
+    "frontier": 1594
+  },
+  {
+    "outline": [[68,54.5],[75,54],[81,54.5],[82,57],[78,59],[70,59]],
+    "periods": [[1500,"Siberian Tatars · Irtysh and Baraba"]],
+    "frontier": 1716
+  },
+  {
+    "outline": [[80,54],[86,54],[89,56],[86,60],[79,63],[77,60],[81,57]],
+    "periods": [[1500,"Tom Tatars and Selkups · Upper Ob"]],
+    "frontier": 1604
+  },
+  {
+    "outline": [[81,50],[87,49.5],[86.4,52],[86,55],[81,54]],
+    "periods": [[1500,"Altai peoples · Upper Ob and Altai"]],
+    "frontier": 1756
+  },
+  {
+    "outline": [[86,52],[90,52],[90,55],[86,55]],
+    "periods": [[1500,"Shor · Mountain Shoria"]],
+    "frontier": 1618
+  },
+  {
+    "outline": [[89,52.5],[95,52.5],[96,55],[91,56],[89,55]],
+    "periods": [[840,"Yenisei Kyrgyz · Minusinsk Basin"],[1703,"Khakas communities · Minusinsk Basin"]],
+    "frontier": 1707
+  },
+  {
+    "outline": [[90,50],[99,50],[99,52.5],[90,52.5]],
+    "periods": [[1500,"Tuvan communities · Upper Yenisei"]],
+    "frontier": "Tuva"
+  },
+  {
+    "outline": [[89,54.8],[96,55],[98,57.5],[89,57.5]],
+    "periods": [[1500,"Kachin and Arin · Middle Yenisei"]],
+    "frontier": 1628
+  },
+  {
+    "outline": [[84,57],[94,57],[94,62],[89,68],[84,67],[80,63]],
+    "periods": [[1500,"Ket and Selkup · Yenisei basin"]],
+    "frontier": 1619
+  },
+  {
+    "outline": [[82,66],[90,67],[103,69],[113,71],[109,77],[85,76]],
+    "periods": [[1500,"Enets and Nganasan · Taymyr"]],
+    "frontier": 1630
+  },
+  {
+    "outline": [[99,50.5],[107,50],[113,50.5],[113,54],[109,55],[101,55.6],[99,54]],
+    "periods": [[900,"Kurykan communities · Western Baikal"],[1500,"Buryats · Lake Baikal"]],
+    "frontier": 1661
+  },
+  {
+    "outline": [[112,50.5],[119,50],[121,53],[118,56],[111,55]],
+    "periods": [[1500,"Evenki and Buryats · Transbaikalia"]],
+    "frontier": "Transbaikalia"
+  },
+  {
+    "outline": [[89,56],[100,54],[111,54],[120,55],[119,60],[116,70],[103,70],[89,67]],
+    "periods": [[1500,"Evenki · Central Siberian Plateau"]],
+    "frontier": 1640
+  },
+  {
+    "outline": [[118,60],[125,58],[135,60],[136,65],[129,67],[116,66]],
+    "periods": [[1500,"Sakha · Lena and Vilyuy"]],
+    "frontier": 1632
+  },
+  {
+    "outline": [[113,65],[132,65],[140,61],[149,61],[145,68],[133,74],[115,74]],
+    "periods": [[1500,"Even and Yukaghir · Northeastern Siberia"]],
+    "frontier": 1638
+  },
+  {
+    "outline": [[144,62],[155,62],[169,64],[163,71],[143,71]],
+    "periods": [[1500,"Yukaghir · Kolyma basin"]],
+    "frontier": 1644
+  },
+  {
+    "outline": [[184,63],[191,64],[191,67],[186,67],[184,65]],
+    "periods": [[900,"Punuk culture · Bering Strait"],[1500,"Siberian Yupik and Chukchi · Bering Strait"]],
+    "frontier": "Chukotka"
+  },
+  {
+    "outline": [[163,64],[173,62],[187,63],[191,67],[179,72],[163,71]],
+    "periods": [[1500,"Chukchi · Chukotka"]],
+    "frontier": "Chukotka"
+  },
+  {
+    "outline": [[155,58],[164,57.5],[174,60],[174,64],[162,65],[154,62]],
+    "periods": [[1500,"Koryak · Northern Kamchatka"]],
+    "frontier": 1700
+  },
+  {
+    "outline": [[155,50.8],[163,54],[164,58],[155,59]],
+    "periods": [[1500,"Itelmen · Kamchatka"]],
+    "frontier": 1697
+  },
+  {
+    "outline": [[141.5,50],[145,50],[145,55],[141.5,55]],
+    "periods": [[1500,"Nivkh and Uilta · Northern Sakhalin"]],
+    "frontier": "Sakhalin"
+  },
+  {
+    "outline": [[141.5,45.8],[145,45.8],[145,50],[141.5,50]],
+    "periods": [[700,"Okhotsk culture · Southern Sakhalin"],[1500,"Ainu · Southern Sakhalin"]],
+    "frontier": "Sakhalin"
+  },
+  {
+    "outline": [[135,51],[141.6,51],[141.6,55],[136,55]],
+    "periods": [[1500,"Nivkh and Ulchi · Lower Amur"]],
+    "frontier": "Amur"
+  },
+  {
+    "outline": [[118,49],[127,48],[132,49],[133,53],[125,55],[118,55]],
+    "periods": [[1500,"Daur and Evenki · Upper Amur"],[1660,"Evenki communities · Upper Amur"]],
+    "frontier": "Amur"
+  },
+  {
+    "outline": [[131,48],[135,47.5],[141,49],[141,52],[132,54]],
+    "periods": [[1500,"Nanai · Amur and Ussuri"]],
+    "frontier": "Primorye"
+  },
+  {
+    "outline": [[130.5,42],[134,42],[141,48],[139,50],[133,48],[130.5,45]],
+    "periods": [[700,"Balhae · Primorye"],[926,"Jurchen communities · Primorye"],[1500,"Udege and other Tungusic peoples · Primorye"]],
+    "frontier": "Primorye"
+  },
+  {
+    "outline": [[118,54],[133,52],[142,55],[154,58],[156,63],[136,62],[124,60]],
+    "periods": [[1500,"Evenki and Even · Stanovoy Range and Okhotsk coast"]],
+    "frontier": 1647
+  }
+]

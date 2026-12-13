@@ -386,9 +386,46 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
         age,
         ..
     } = *input;
-    let local = local_arrival(geo, age);
-    let relevant = |id| local.is_none_or(|(_, polygon)| chron.get(id).polygon != polygon);
+    let (lat, lon) = crate::geo::geo_to_latlon(geo);
+    let year = age.calendar_year();
     let mut here = entries_here(chron, regions, geo);
+    let in_region = |polygon: &str| here.iter().any(|&id| chron.get(id).polygon == polygon);
+    let regional = super::regional::arrival(lon, lat, year).filter(|_| {
+        // Some small islands and inlets fall outside the simplified regions.
+        // Allow a coastal sample within about 5 km of the detailed shore.
+        in_region("northern-eurasia")
+            || in_region("steppes")
+            || in_region("north-america")
+            || in_region("isthmus")
+            || in_region("lesser-antilles")
+            || [(0., 0.), (0.04, 0.), (-0.04, 0.), (0., 0.04), (0., -0.04)]
+                .iter()
+                .any(|&(dy, dx)| crate::hydrology::coastmask::land_at(lat + dy, lon + dx))
+    });
+    let colonies = (1732.0..1776.0 + 185. / 366.).contains(&year)
+        && (in_region("thirteen-colonies")
+            // The simplified Delaware River boundary misses part of Philadelphia.
+            || in_region("lenapehoking"));
+    let nunaat = lat >= 59.
+        && (-75.0..=-10.0).contains(&lon)
+        && crate::landuse::Arrival::shipped()
+            .landmass_at(geo)
+            .is_some_and(|m| m.id == "greenland");
+    let local = local_arrival(geo, age);
+    // Apply this to both the arrival and the queued history. A second,
+    // continent-wide civilization would otherwise follow the local one.
+    let relevant = |id| {
+        let entry = chron.get(id);
+        if entry.polygon == "thirteen-colonies" {
+            // The 1607 entry marks Jamestown. It cannot date all thirteen
+            // colonies or serve as the cultural identity of the whole coast.
+            return false;
+        }
+        if regional.is_some() && matches!(entry.kind, EntryKind::Civilization | EntryKind::End) {
+            return false;
+        }
+        local.is_none_or(|(_, polygon)| entry.polygon != polygon)
+    };
     // A local period replaces the broad Levant culture, but dated arrivals
     // (for example the Persians in 539 BCE) still belong in the history.
     here.retain(|&id| {
@@ -403,10 +440,19 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
             text: epoch_caption(epoch),
         });
     }
-    let caption = |id: EntryId, wording: Wording| Caption {
-        subject: Subject::Entry(id),
-        wording,
-        text: caption_line(chron, regions, chron.get(id), wording, age),
+    let caption = |id: EntryId, wording: Wording| {
+        let e = chron.get(id);
+        let mut text = caption_line(chron, regions, e, wording, age);
+        if nunaat && e.region == "arctic" {
+            text = text
+                .replace(" · Eastern Arctic · ", " · Nunaat · ")
+                .replace(" · Arctic · ", " · Nunaat · ");
+        }
+        Caption {
+            subject: Subject::Entry(id),
+            wording,
+            text,
+        }
     };
     let next_older = stops.next(age);
     // Began and ended since the next older stop, or the end of one that did: kept in the data,
@@ -436,7 +482,7 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
                 text,
             });
         }
-        if let Some((text, _)) = local {
+        if let Some(text) = regional.or_else(|| local.map(|(text, _)| text)) {
             out.push(Caption {
                 subject: Subject::Place(text),
                 wording: Wording::Arrival,
@@ -471,6 +517,18 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
                 .then(a.cmp(b))
         });
         out.extend(since.into_iter().map(|id| caption(id, Wording::Ago)));
+        if colonies {
+            let text = "Thirteen Colonies · British America";
+            out.push(Caption {
+                subject: Subject::Place(text),
+                wording: if arrival.is_none() && regional.is_none() {
+                    Wording::Arrival
+                } else {
+                    Wording::Entry
+                },
+                text: text.into(),
+            });
+        }
     }
 
     let s_age = years_to_slider(age);

@@ -16,6 +16,7 @@ pub mod epochs;
 pub mod kites;
 mod palestine;
 pub mod political;
+mod regional;
 pub mod regions;
 
 #[cfg(test)]

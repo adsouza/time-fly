@@ -1,5 +1,6 @@
 //! Dated OHM jurisdictions and place names, independent of cultural chronology.
 //! The flight loads one ten-degree caption tile, while the globe uses uncut survey rings.
+use super::regional;
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{self, Read};
@@ -144,6 +145,20 @@ pub fn cell(lon: f64, lat: f64) -> (u16, u16) {
     (x, y)
 }
 
+/// Some caption districts predate the first observation in their OHM tile.
+/// The caller still checks that the tile exists before requesting it.
+pub fn has_regional_history(lon: f64, lat: f64, year: f64) -> bool {
+    regional::frontier(lon, lat, year)
+        .and_then(|f| f.jurisdiction(year))
+        .is_some()
+}
+
+fn english(lang: &str) -> bool {
+    lang.split('-')
+        .next()
+        .is_some_and(|tag| tag.eq_ignore_ascii_case("en"))
+}
+
 fn name<'a>(names: &'a Names, lang: &str) -> Option<&'a str> {
     let mut tag = lang;
     loop {
@@ -231,6 +246,8 @@ impl CaptionTile {
     /// sovereign observations and explicit competing claims; show a local division when close.
     pub fn at(&self, lon: f64, lat: f64, year: f64, lang: &str, local: bool) -> LocationCaption {
         let lon = (lon + 180.).rem_euclid(360.) - 180.;
+        let frontier = regional::frontier(lon, lat, year);
+        let mut in_siberia = false;
         let mut hits = BTreeSet::new();
         for (area, rings) in self.areas.iter().zip(&self.polygons) {
             let [w, s, e, n] = area.bounds;
@@ -246,10 +263,30 @@ impl CaptionTile {
                     r.start <= year && year < r.end
                 })
                 .peekable();
-            if live.peek().is_some() && within(rings, lon, lat) {
+            // Clip the editorial overlay at the present-day coastline and
+            // international boundary, including both sides of the date line.
+            let mask = frontier.is_some()
+                && area
+                    .owners
+                    .iter()
+                    .any(|&i| self.jurisdictions[i].source_id == "r2890065");
+            if (live.peek().is_some() || mask) && within(rings, lon, lat) {
+                in_siberia |= mask;
                 hits.extend(live);
             }
         }
+        let frontier = frontier.filter(|_| in_siberia);
+        let regional_label = frontier.and_then(|f| f.jurisdiction(year));
+        let has = |source: &str| {
+            hits.iter()
+                .any(|&i| self.jurisdictions[i].source_id == source)
+        };
+        let new_hampshire = year >= 1741. && has("r2861371");
+        let delaware = [
+            "r2777817", "r2777818", "r2777828", "r2777829", "r2777839", "r2777840",
+        ]
+        .iter()
+        .any(|source| has(source));
         let region = super::palestine::area(lon, lat);
         let replacement = region.and_then(|area| {
             // OHM has the Crusader kingdom only in part of the region.
@@ -265,7 +302,36 @@ impl CaptionTile {
                 if replacement.is_some() && !r.disputed {
                     return None;
                 }
+                if !r.disputed {
+                    // A single 1640–1667 outline both anticipates the advance
+                    // and disappears mid-expansion. Keep dated local divisions.
+                    if frontier.is_some() && r.source_id == "r2961395" {
+                        return None;
+                    }
+                    if regional_label.is_some()
+                        && matches!(
+                            r.names
+                                .get("en")
+                                .or_else(|| r.names.get(""))
+                                .map(String::as_str),
+                            Some("Qing" | "Outer Mongolia" | "Kazakh Khanate" | "Dzungar Khanate")
+                        )
+                    {
+                        return None;
+                    }
+                    if new_hampshire && r.source_id == "r2861369" {
+                        return None;
+                    }
+                }
                 let (mut n, approximate) = r.name_at(year, lang)?;
+                if english(lang) {
+                    n = match r.source_id.as_str() {
+                        "r2847766" | "r2847767" if lat >= 38. => "Virginia charter claim",
+                        "r2847778" | "r2861342" if delaware => "Lower Counties on the Delaware",
+                        "r2841674" if lon < -88. && lat > 28. => "Spanish Louisiana",
+                        _ => n,
+                    };
+                }
                 if r.level == 2
                     && !r.disputed
                     && r.names.get("en").is_some_and(|s| s == "Israel")
@@ -307,6 +373,14 @@ impl CaptionTile {
             })
             .collect();
         labels.sort();
+        if let Some(line) = regional_label {
+            let index = labels.partition_point(|(disputed, _, _)| !disputed);
+            labels.splice(
+                index..index,
+                line.split(" · ")
+                    .map(|name| (false, std::cmp::Reverse(2), name.to_owned())),
+            );
+        }
         let place = self
             .places
             .iter()
@@ -319,7 +393,10 @@ impl CaptionTile {
             .min_by(|(a, _), (b, _)| a.total_cmp(b))
             .and_then(|(_, p)| Some(labelled(name(&p.names, lang)?, p.approximate, false)));
         let mut jurisdictions = replacement.unwrap_or_default();
-        for (_, _, label) in labels {
+        for (_, _, mut label) in labels {
+            if english(lang) && label.contains("Greenland") {
+                label = label.replace("Greenland", "Nunaat");
+            }
             if place.as_ref() != Some(&label) && !jurisdictions.contains(&label) {
                 jurisdictions.push(label);
             }
@@ -459,6 +536,86 @@ mod tests {
             .join("../timefly/assets/ohm-political");
         std::fs::read(root.join(file))
             .expect("fetch historical packs with packaging/fetch_historical.py")
+    }
+
+    fn jurisdictions(lon: f64, lat: f64, year: f64, local: bool) -> String {
+        let (x, y) = cell(lon, lat);
+        CaptionTile::decode(&map_pack(&format!("{x}-{y}.opm")))
+            .unwrap()
+            .at(lon, lat, year, "en", local)
+            .jurisdictions
+            .join(" · ")
+    }
+
+    #[test]
+    fn regional_siberian_frontier_changes_by_river_basin() {
+        for (lon, lat, year, expected) in [
+            (68.52, 58.15, 1526., "Khanate of Sibir"),
+            (68.52, 58.15, 1585., "Khanate of Sibir · Russian conquest"),
+            (68.52, 58.15, 1600., "Tsardom of Russia"),
+            (84.95, 56.49, 1600., ""),
+            (84.95, 56.49, 1604., "Tsardom of Russia"),
+            (129.73, 62.03, 1631., ""),
+            (129.73, 62.03, 1632., "Tsardom of Russia"),
+            (104.3, 52.29, 1650., ""),
+            (104.3, 52.29, 1700., "Tsardom of Russia"),
+            (104.3, 52.29, 1776., "Russian Empire"),
+            (158.65, 53.04, 1700., "Tsardom of Russia"),
+            (131.89, 43.12, 1776., "Qing"),
+            (131.89, 43.12, 1860.85, "Qing"),
+            (131.89, 43.12, 1860.9, "Russian Empire"),
+            (177.51, 64.73, 1776., ""),
+            (-169.81, 66.16, 1800., "Russian Empire (claim)"),
+            (142.95, 53.59, 1880., "Russian Empire"),
+            (142.95, 53.59, 1910., "Russian Empire"),
+            (
+                142.74,
+                46.96,
+                1910.,
+                "Karafuto Prefecture · Empire of Japan",
+            ),
+        ] {
+            assert_eq!(
+                jurisdictions(lon, lat, year, true),
+                expected,
+                "{lon} {lat} {year}"
+            );
+        }
+        assert!(has_regional_history(129.73, 62.03, 1632.));
+        assert!(!has_regional_history(129.73, 62.03, 1631.));
+    }
+
+    #[test]
+    fn regional_north_american_jurisdictions_preserve_quebec_and_independence_dates() {
+        for (lon, lat, year, expected) in [
+            (-79.38, 43.65, 1775., "Province of Quebec"),
+            (-51.72, 64.18, 1775., "Nunaat · Denmark–Norway"),
+            (-70.757, 43.077, 1775., "New Hampshire Colony"),
+            (-75.566, 39.663, 1775., "Lower Counties on the Delaware"),
+            (-75.15, 39.95, 1775., "Colony of Pennsylvania"),
+            (-90.07, 29.954, 1775., "Spanish Louisiana"),
+            (
+                -71.06,
+                42.36,
+                1607.,
+                "Virginia charter claim · English Empire",
+            ),
+        ] {
+            let line = jurisdictions(lon, lat, year, true);
+            assert!(line.ends_with(expected), "{lon} {lat} {year} {line}");
+        }
+        assert_eq!(
+            jurisdictions(-51.72, 64.18, 2026., false),
+            "Nunaat · Danish Realm"
+        );
+        assert!(
+            jurisdictions(-71.06, 42.36, 1776. + 185. / 366., false)
+                .contains("United States (disputed)")
+        );
+        assert_eq!(
+            jurisdictions(-71.06, 42.36, 1783. + 245. / 365., false),
+            "United States"
+        );
     }
 
     fn german_tile() -> CaptionTile {
