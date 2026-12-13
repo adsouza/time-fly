@@ -55,6 +55,15 @@ pub enum Obstacle {
         half_m: Vec3,
         yaw: f32,
     },
+    /// A posed part at the latest frame, with its displacement since the preceding
+    /// pose. Camera and placement queries use the current pose. Flight also sweeps
+    /// the displacement so even a stationary fly can be struck.
+    MovingBox {
+        centre_m: DVec3,
+        half_m: Vec3,
+        yaw: f32,
+        travel_m: Vec3,
+    },
     /// One upward-wound surface triangle extruded vertically downwards.
     Slab { top: [Vec3; 3], bottom: SlabBottom },
     /// A rock feature of the voxel tier.
@@ -154,13 +163,20 @@ fn slab_faces(top: [Vec3; 3], bottom: SlabBottom) -> [(DVec3, DVec3); 8] {
 }
 
 impl Obstacle {
+    pub fn travel_m(&self) -> DVec3 {
+        match self {
+            Self::MovingBox { travel_m, .. } => travel_m.as_dvec3(),
+            _ => DVec3::ZERO,
+        }
+    }
+
     /// Its horizontal position (m).
     pub fn xz(&self) -> bevy_math::DVec2 {
         match *self {
             Obstacle::Capsule { base_m, .. } => base_m.xz(),
-            Obstacle::Sphere { centre_m, .. } | Obstacle::OrientedBox { centre_m, .. } => {
-                centre_m.xz()
-            }
+            Obstacle::Sphere { centre_m, .. }
+            | Obstacle::OrientedBox { centre_m, .. }
+            | Obstacle::MovingBox { centre_m, .. } => centre_m.xz(),
             Obstacle::Slab { .. } => self.anchor().xz(),
             Obstacle::Rock(f) => f.seat_m.xz(),
         }
@@ -174,6 +190,12 @@ impl Obstacle {
                 centre_m,
                 half_m,
                 yaw,
+            }
+            | Obstacle::MovingBox {
+                centre_m,
+                half_m,
+                yaw,
+                ..
             } => {
                 let l = box_local(DVec3::new(at.x - centre_m.x, 0.0, at.y - centre_m.z), yaw);
                 let h = half_m.as_dvec3();
@@ -204,7 +226,9 @@ impl Obstacle {
                 height_m, radius_m, ..
             } => f64::from(height_m) + f64::from(radius_m),
             Obstacle::Sphere { radius_m, .. } => f64::from(radius_m),
-            Obstacle::OrientedBox { half_m, .. } => half_m.as_dvec3().length(),
+            Obstacle::OrientedBox { half_m, .. } | Obstacle::MovingBox { half_m, .. } => {
+                half_m.as_dvec3().length()
+            }
             Obstacle::Slab { top, bottom } => {
                 let centre = self.anchor();
                 top.into_iter()
@@ -222,7 +246,9 @@ impl Obstacle {
     pub fn anchor(&self) -> DVec3 {
         match *self {
             Obstacle::Capsule { base_m, .. } => base_m,
-            Obstacle::Sphere { centre_m, .. } | Obstacle::OrientedBox { centre_m, .. } => centre_m,
+            Obstacle::Sphere { centre_m, .. }
+            | Obstacle::OrientedBox { centre_m, .. }
+            | Obstacle::MovingBox { centre_m, .. } => centre_m,
             Obstacle::Slab { top, bottom } => {
                 top.into_iter()
                     .map(|p| p.as_dvec3() + bottom.at(p).as_dvec3())
@@ -241,6 +267,9 @@ impl Obstacle {
             } => base_m.y + f64::from(height_m),
             Obstacle::Sphere { centre_m, radius_m } => centre_m.y + f64::from(radius_m),
             Obstacle::OrientedBox {
+                centre_m, half_m, ..
+            }
+            | Obstacle::MovingBox {
                 centre_m, half_m, ..
             } => centre_m.y + f64::from(half_m.y),
             Obstacle::Slab { top, .. } => f64::from(top[0].y.max(top[1].y).max(top[2].y)),
@@ -293,6 +322,12 @@ impl Obstacle {
                 centre_m,
                 half_m,
                 yaw,
+            }
+            | Obstacle::MovingBox {
+                centre_m,
+                half_m,
+                yaw,
+                ..
             } => {
                 let l = box_local(p - centre_m, yaw);
                 let h = half_m.as_dvec3();
@@ -361,11 +396,17 @@ impl Obstacle {
     /// The distance (m) from `p` to the nearest point of a box (0 inside); `None` for the other
     /// shapes.
     fn box_distance_m(&self, p: DVec3) -> Option<f64> {
-        let Obstacle::OrientedBox {
+        let (Obstacle::OrientedBox {
             centre_m,
             half_m,
             yaw,
-        } = *self
+        }
+        | Obstacle::MovingBox {
+            centre_m,
+            half_m,
+            yaw,
+            ..
+        }) = *self
         else {
             return None;
         };
@@ -427,7 +468,7 @@ impl Obstacle {
                     o.length_squared() - reach * reach
                 })
             }
-            Obstacle::OrientedBox { centre_m, .. } => {
+            Obstacle::OrientedBox { centre_m, .. } | Obstacle::MovingBox { centre_m, .. } => {
                 // The bounding sphere first: a segment that misses it misses the box.
                 let reach = self.extent_m() + radius_m;
                 let o = from - centre_m;
@@ -563,7 +604,7 @@ pub fn clear_height_m(p: DVec3, radius_m: f64, obstacles: &[Obstacle]) -> f64 {
                     centre_m.y + (reach * reach - h2).max(0.0).sqrt() + 2.0 * CONTACT_SLOP_M
                 }
                 Obstacle::Slab { .. } => o.top_m() + radius_m + 2. * CONTACT_SLOP_M,
-                Obstacle::OrientedBox { .. } => {
+                Obstacle::OrientedBox { .. } | Obstacle::MovingBox { .. } => {
                     // Over the box's top where the sphere stands: its radius above a point over
                     // the footprint, less beside it.
                     let h = o.ground_distance_m(at.xz());

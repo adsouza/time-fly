@@ -81,7 +81,7 @@ pub fn sweep_fly(
     let descent = sink * f64::from(dt);
     let obstacle_top = obstacles
         .iter()
-        .map(|o| o.top_m() + f64::from(FLY_RADIUS_M))
+        .map(|o| o.top_m() - o.travel_m().y.min(0.) + f64::from(FLY_RADIUS_M))
         .fold(f64::NEG_INFINITY, f64::max);
     let among = obstacle_top >= p.y + descent;
     let low = f64::from(agl) + descent < f64::from(LOW_SUBSTEP_AGL_M) || among;
@@ -118,11 +118,21 @@ pub fn sweep_fly(
         let reach = (velocity.length() + bounce.length()) * f64::from(dt);
         [(dt, reach, short), (0.0, 0.0, short), (0.0, 0.0, short)]
     };
+    // Bound relative motion, including a train passing a hovering fly.
+    let inv_dt = if dt > 0. { 1. / f64::from(dt) } else { 0. };
+    let fastest = obstacles
+        .iter()
+        .map(|o| o.travel_m().length_squared())
+        .fold(0., f64::max)
+        .sqrt()
+        * inv_dt;
     let steps = phases
         .into_iter()
         .filter(|&(secs, _, _)| secs > 0.0)
         .flat_map(|(secs, reach, longest)| {
-            let n = (reach / longest).ceil().clamp(1.0, 1_024.0) as u32;
+            let n = ((reach + fastest * f64::from(secs)) / longest)
+                .ceil()
+                .clamp(1.0, 1_024.0) as u32;
             (0..n).map(move |_| secs / n as f32)
         })
         // Even with no elapsed time the floor and obstacle checks still apply.
@@ -138,7 +148,16 @@ pub fn sweep_fly(
     };
     let mut pos = p;
     let mut bumped = None;
+    let mut elapsed = 0.;
     for h in steps {
+        elapsed += f64::from(h);
+        // Express the fly in each moving box's final frame of reference.
+        let remaining = if dt > 0. {
+            (1. - elapsed * inv_dt).max(0.)
+        } else {
+            0.
+        };
+        let relative = |o: &Obstacle, q| q + o.travel_m() * remaining;
         let from = pos;
         let fade = bounce_share(since, since + h);
         let mut next = pos + (velocity + bounce * f64::from(fade)) * f64::from(h);
@@ -151,7 +170,7 @@ pub fn sweep_fly(
         for _ in 0..4 {
             let mut touched = false;
             for o in obstacles {
-                let Some(c) = o.contact(next, radius) else {
+                let Some(c) = o.contact(relative(o, next), radius) else {
                     continue;
                 };
                 touched = true;
@@ -159,7 +178,7 @@ pub fn sweep_fly(
                 confine(&mut next, from);
                 next.y = next.y.max(floor_at(next));
                 let now = bounce * f64::from(bounce_share(since, since));
-                let into = -(velocity + now).dot(c.normal);
+                let into = -(velocity + now - o.travel_m() * inv_dt).dot(c.normal);
                 if into <= 0.0 {
                     continue;
                 }
@@ -175,9 +194,9 @@ pub fn sweep_fly(
                         surface: match o {
                             Obstacle::Capsule { .. } => BumpSurface::Wood,
                             Obstacle::Sphere { .. } | Obstacle::Rock(_) => BumpSurface::Rock,
-                            Obstacle::OrientedBox { .. } | Obstacle::Slab { .. } => {
-                                BumpSurface::Wall
-                            }
+                            Obstacle::MovingBox { .. }
+                            | Obstacle::OrientedBox { .. }
+                            | Obstacle::Slab { .. } => BumpSurface::Wall,
                         },
                         normal: c.normal.as_vec3(),
                         speed_mps: into as f32,
@@ -191,7 +210,7 @@ pub fn sweep_fly(
         }
         // Wedged where the push-outs disagree (between two obstacles, or a boulder over the
         // floor): the substep is undone, so the fly never ends inside anything.
-        let wedged = !clear && obstacles.iter().any(|o| o.holds(next, radius));
+        let wedged = !clear && obstacles.iter().any(|o| o.holds(relative(o, next), radius));
         pos = if wedged { from } else { next };
     }
     // The bounce is over once it has faded; the cooldown's clock stops at its end, so a fly

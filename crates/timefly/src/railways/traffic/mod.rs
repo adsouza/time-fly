@@ -251,14 +251,17 @@ pub(super) fn drive<const TRAM: bool>(
     let engine = stock[0];
     let mut built = HashMap::new();
     for &car in stock {
-        let mesh = built
-            .entry(car)
-            .or_insert_with(|| meshes.add(car.mesh(engine)));
+        let (mesh, body) = built.entry(car).or_insert_with(|| {
+            let mesh = car.mesh(engine);
+            let body = car.body(&mesh);
+            (meshes.add(mesh), body)
+        });
         run.cars.push(
             commands
                 .spawn((
                     ChildOf(root),
                     Mesh3d(mesh.clone()),
+                    body.clone(),
                     MeshMaterial3d(material.clone()),
                     layer.clone(),
                 ))

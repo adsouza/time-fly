@@ -26,6 +26,8 @@
 //! end is beside the fly). Rebuilt within 5 m, a list out to 50 m holds every obstacle within
 //! 45 m of the fly, far more than a step reaches.
 
+pub(crate) mod mobile;
+
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
@@ -322,6 +324,7 @@ fn fingerprint<'a>(
 /// The obstacles other systems publish: moving hulls, airport aircraft, voxel rock and
 /// landmarks and settlement buildings.
 type OtherObstacles<'w> = (
+    Res<'w, mobile::Mobile>,
     Option<Res<'w, MovingObstacles>>,
     Option<Res<'w, crate::airports::AirportObstacles>>,
     Option<Res<'w, RockObstacles>>,
@@ -336,7 +339,7 @@ fn update_near_obstacles(
     tiles: Option<Res<PlantTiles>>,
     rocks: Option<Res<RegionBoulders>>,
     roads: Query<(Entity, &SurveyObstacles)>,
-    (moving, aviation, voxel, landmarks, boxes): OtherObstacles,
+    (mobile, moving, aviation, voxel, landmarks, boxes): OtherObstacles,
     mut build: ResMut<ObstacleBuild>,
     (mut near, mut tops): (ResMut<NearObstacles>, ResMut<NearTreeTops>),
 ) {
@@ -368,10 +371,11 @@ fn update_near_obstacles(
     let mut combined;
     let air = aviation.as_deref().map_or(&[][..], |a| &a.0[..]);
     let built = landmarks.as_deref().map_or(&[][..], |l| &l.0[..]);
-    let moving_set = if air.is_empty() && built.is_empty() {
+    let moving_set = if mobile.0.is_empty() && air.is_empty() && built.is_empty() {
         moving_set
     } else {
         combined = moving_set.to_vec();
+        combined.extend_from_slice(&mobile.0);
         combined.extend_from_slice(air);
         combined.extend_from_slice(built);
         &combined[..]
@@ -421,6 +425,7 @@ pub fn add_obstacle_systems(app: &mut App) {
         .init_resource::<NearTreeTops>()
         .init_resource::<BoxObstacles>()
         .init_resource::<MovingObstacles>()
+        .init_resource::<mobile::Mobile>()
         .init_resource::<ObstacleBuild>()
         .configure_sets(
             Update,
@@ -428,7 +433,12 @@ pub fn add_obstacle_systems(app: &mut App) {
                 .after(crate::region::navigate::NavigationSystems)
                 .before(FlySystems::Step),
         )
-        .add_systems(Update, update_near_obstacles.in_set(ObstacleSystems));
+        .add_systems(
+            Update,
+            (mobile::collect, update_near_obstacles)
+                .chain()
+                .in_set(ObstacleSystems),
+        );
 }
 
 #[cfg(test)]

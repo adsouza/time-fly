@@ -650,7 +650,10 @@ fn a_fast_descent_onto_a_boulder_or_trunk_never_tunnels() {
                     assert!(bumps <= 1, "{o:?} at {dt} s: {bumps} bounces");
                     assert!(axis_m(&o, s.pos_m) >= 0.35 - 1e-6, "{}", s.pos_m);
                 }
-                Obstacle::Slab { .. } | Obstacle::OrientedBox { .. } | Obstacle::Rock(_) => {
+                Obstacle::MovingBox { .. }
+                | Obstacle::Slab { .. }
+                | Obstacle::OrientedBox { .. }
+                | Obstacle::Rock(_) => {
                     unreachable!("no boxes or rock here")
                 }
             }
@@ -3024,4 +3027,23 @@ mod chase {
         app.update();
         assert_eq!(app.world().resource::<FlyAltitude>().0, globe);
     }
+}
+
+#[test]
+fn a_fast_car_crossing_between_frames_hits_a_hovering_fly() {
+    let car = Obstacle::MovingBox {
+        centre_m: DVec3::new(6., 2., 0.),
+        half_m: Vec3::new(2., 1.5, 1.),
+        yaw: 0.,
+        travel_m: Vec3::X * 12.,
+    };
+    let hover = |z| sweep_fly(low(0., z, 0.), DVec3::ZERO, 0.2, false, flat(0.), &[car]);
+    let (fly, bump) = hover(0.);
+    assert!(fly.pos_m.x > 8.);
+    let bump = bump.unwrap();
+    assert_eq!(bump.normal, Vec3::X);
+    assert!((bump.speed_mps - 60.).abs() < 0.01);
+    let (clear, bump) = hover(3.);
+    assert!(bump.is_none());
+    assert_eq!(clear.pos_m.x, 0.);
 }
