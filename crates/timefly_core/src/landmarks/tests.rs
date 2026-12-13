@@ -176,7 +176,7 @@ fn stage_follows_the_stops() {
     assert_eq!(casing(-2560 + 1), Some("smooth"));
     assert_eq!(casing(26), Some("smooth"));
     assert_eq!(casing(1026), Some("smooth"));
-    for year in [1526, 1776, 1929, 1991, 2026] {
+    for year in [1526, 1776, 1857, 1929, 1991, 2026] {
         assert_eq!(casing(year), Some("stripped"), "{year}");
     }
     // 2560 BCE is 4,585 years before 2026 CE: built at that age, absent a year earlier.

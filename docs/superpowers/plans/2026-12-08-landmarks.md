@@ -59,7 +59,7 @@ From the scope doc, spec and project rulings:
 
 - All 134 entries and all three tiers are in scope, built in the 2026-12-07 rank order
   (Codex PR #213, with the owner's moves of 2026-12-08 and four additions on 2026-12-09), with scene groups built together (Aswan with Abu Simbel).
-- Recent stops are 1526, 1776, 1929, 1991 and Present. No new stops without the owner's
+- Recent stops are 1526, 1776, 1857, 1929, 1991 and Present (1857 added 2026-12-13). No new stops without the owner's
   explicit OK. Stages between stops keep their dates. A structure shows under construction
   only where the record supports that stage. Calendar years for construction and destruction.
 - Sculpted figures use CC0 or CC BY scans, simplified offline and credited, where one

@@ -180,8 +180,8 @@ impl StopCatalog {
     pub fn shipped() -> &'static StopCatalog {
         static CATALOG: OnceLock<StopCatalog> = OnceLock::new();
         CATALOG.get_or_init(|| {
-            // The two modern dates sit outside the evenly spaced ancient grid.
-            let mut cultural = [1991, 1776]
+            // The modern dates sit outside the evenly spaced ancient grid.
+            let mut cultural = [1991, 1857, 1776]
                 .map(|year| YearsBp(f64::from(PRESENT_YEAR_CE - year)))
                 .to_vec();
             cultural.extend(cultural_stop_grid());
@@ -281,6 +281,9 @@ pub fn format_years_bp(y: YearsBp) -> String {
     }
     if years == 97 {
         return "about a century ago".into();
+    }
+    if years == 169 {
+        return "about 170 years ago".into();
     }
     if years == 1 {
         return "1 year ago".to_string();
@@ -389,13 +392,15 @@ mod tests {
     #[test]
     fn stop_stepping() {
         let c = catalog();
-        let recent = [0., 35., 97., 250., 500., 1000.];
+        let recent = [0., 35., 97., 169., 250., 500., 1000.];
         for pair in recent.windows(2) {
             assert_eq!(c.next(YearsBp(pair[0])).0, pair[1]);
             assert_eq!(c.prev(YearsBp(pair[1])).0, pair[0]);
         }
-        assert_eq!(c.next(YearsBp(150.0)).0, 250.0);
+        assert_eq!(c.next(YearsBp(150.0)).0, 169.0);
         assert_eq!(c.prev(YearsBp(150.0)).0, 97.0);
+        assert_eq!(c.next(YearsBp(200.0)).0, 250.0);
+        assert_eq!(c.prev(YearsBp(200.0)).0, 169.0);
         assert_eq!(c.prev(YearsBp(0.0)).0, 0.0);
         assert_eq!(c.next(YearsBp(540.0e6)).0, 540.0e6);
         assert_eq!(c.prev(YearsBp(540.0e6)).0, 400.0e6);
@@ -432,8 +437,8 @@ mod tests {
 
     #[test]
     fn modern_and_ancient_cultural_stops() {
-        assert_eq!(cultural()[..2], [35., 250.]);
-        assert_eq!(cultural()[2..], APPENDIX_A);
+        assert_eq!(cultural()[..3], [35., 169., 250.]);
+        assert_eq!(cultural()[3..], APPENDIX_A);
         assert_eq!(cultural_stop_grid().len(), 27);
         assert!(cultural().len() <= MAX_CULTURAL_STOPS);
     }

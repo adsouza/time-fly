@@ -268,8 +268,8 @@ happened at the place below (see [People](#people-culture-land-use-settlements-a
 
 `timefly_core::deep_time` owns the game age (`YearsBp`, years before 2026 CE), the log-scaled slider
 mapping, the 24 standard snapshots, the stop catalog (`StopCatalog`: the snapshots plus 27 cultural
-stops between 1 ka and 12 ka, M5 D4, plus 1776 and 1991 CE) and the age labels.
-The recent sequence is 1526, 1776, 1929, 1991 and Present. The slider shows a calendar year below the age through the most recent millennium. Changes to the stop list require
+stops between 1 ka and 12 ka, M5 D4, plus 1776, 1857 and 1991 CE) and the age labels.
+The recent sequence is 1526, 1776, 1857, 1929, 1991 and Present (1857 added 2026-12-13). The slider shows a calendar year below the age through the most recent millennium. Changes to the stop list require
 explicit owner approval.
 
 The shell's `time` module holds the
