@@ -1,6 +1,7 @@
 //! Surveyed rail beds. Only modern edges use the end-year word for a
 //! construction style and two six-bit heights in half metres.
-use super::{Vec3, Vec3Swizzles, bridge::Structure};
+use super::{RailClearance, Vec3, Vec3Swizzles, bridge::Structure};
+use std::collections::HashMap;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(super) enum Style {
@@ -72,16 +73,77 @@ const RUST: [f32; 3] = [0.255, 0.129, 0.072];
 const CONCRETE: [f32; 3] = [0.45, 0.43, 0.38];
 const BRICK: [f32; 3] = [0.44, 0.128, 0.062];
 
+pub(super) struct Span {
+    pub a: Vec3,
+    pub b: Vec3,
+    pub side: Vec3,
+    pub style: Style,
+    pub rise: [f32; 2],
+    pub pier: bool,
+}
+
+// The final rail heights include terrain, grades, water crossings and ramps.
+// Test against those same centre lines regardless of which tile was built first.
+#[derive(Default)]
+pub(super) struct Beds(HashMap<(i32, i32), Vec<(Vec3, Vec3)>>);
+
+impl Beds {
+    pub fn add(&mut self, a: Vec3, b: Vec3) {
+        for bin in RailClearance::bins_for(a.min(b).xz().as_dvec2(), a.max(b).xz().as_dvec2()) {
+            self.0.entry(bin).or_default().push((a, b));
+        }
+    }
+
+    fn clear(&self, top: Vec3, rise: f32, footprint: f32) -> bool {
+        // Reserve two metres either side of the track for the vehicle and
+        // its overhang on curves. The footprint encloses both legs and braces.
+        let radius = footprint + 2.;
+        let p = top.xz().as_dvec2();
+        let r = f64::from(radius);
+        !RailClearance::bins_for(p - r, p + r).any(|key| {
+            self.0.get(&key).is_some_and(|edges| {
+                edges.iter().any(|&(a, b)| {
+                    // Clip ramps to the vertical reach of the support before
+                    // measuring lateral distance. Exclude the upper deck itself.
+                    let (lo, hi) = if a.y <= b.y { (a, b) } else { (b, a) };
+                    let bottom = top.y - rise - 9.; // 3 m of footing and 6 m of train
+                    let ceiling = top.y - 1.;
+                    if lo.y >= ceiling || hi.y <= bottom {
+                        return false;
+                    }
+                    let d = hi - lo;
+                    let dy = d.y.max(1e-6);
+                    let t = (top - lo).xz().dot(d.xz()) / d.xz().length_squared().max(1e-8);
+                    let t = t.clamp(
+                        ((bottom - lo.y) / dy).max(0.),
+                        ((ceiling - lo.y) / dy).min(1.),
+                    );
+                    (lo + d * t).xz().distance_squared(top.xz()) <= radius * radius
+                })
+            })
+        })
+    }
+}
+
 impl Structure {
-    pub(super) fn urban_span(
-        &mut self,
-        a: Vec3,
-        b: Vec3,
-        side: Vec3,
-        style: Style,
-        rise: [f32; 2],
-        pier: bool,
-    ) {
+    pub(super) fn urban_span(&mut self, span: Span, beds: &Beds) {
+        let Span {
+            a,
+            b,
+            side,
+            style,
+            rise,
+            pier,
+        } = span;
+        let footprint = match style {
+            Style::Steel => 2.6,
+            Style::Suspended => 2.4,
+            Style::Monorail => 1.2,
+            _ => 2.2,
+        };
+        let pier = style != Style::Earth
+            && (pier || style == Style::Brick)
+            && beds.clear(a, rise[0], footprint);
         let y = Vec3::Y;
         let along = (b - a).normalize_or_zero();
         let near = a.xz().length_squared() < 800. * 800.;
@@ -209,9 +271,9 @@ impl Structure {
                 }
             }
         }
-        if style == Style::Brick && near {
+        if style == Style::Brick && near && pier && beds.clear(b, hb, footprint) {
             self.arch(a, b, side, rise);
-        } else if pier || style == Style::Brick {
+        } else if pier {
             let foot = a - y * (ha + 3.);
             if steel {
                 for sign in [-1., 1.] {
@@ -294,6 +356,17 @@ impl Structure {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn clearance_checks_adjacent_bins_and_slopes_but_ignores_deep_tunnels() {
+        let p = Vec3::new(127., 8., 0.);
+        let mut beds = Beds::default();
+        beds.add(Vec3::new(129., -20., -10.), Vec3::new(129., -20., 10.));
+        beds.add(Vec3::new(132., 0., -10.), Vec3::new(132., 0., 10.));
+        assert!(beds.clear(p, 8., 2.2));
+        beds.add(Vec3::new(129., 7.2, 0.), Vec3::new(129., 5.2, 20.));
+        assert!(!beds.clear(p, 8., 2.2));
+    }
 
     #[test]
     fn historical_dates_and_unsurveyed_lines_have_no_deck() {

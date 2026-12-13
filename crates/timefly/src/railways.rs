@@ -315,6 +315,8 @@ struct Build {
     tram_tracks: streetcars::Decks,
     cars: Vec<cable::Car>,
     profiles: Vec<bridge::Profile>,
+    spans: Vec<urban::Span>,
+    beds: urban::Beds,
     structures: bridge::Structure,
     cuts: mountain::Cuts,
     points: Vec<[f32; 3]>,
@@ -536,26 +538,26 @@ impl Build {
                     let across = Vec3::new(side.x as f32, 0., side.y as f32);
                     let span = raised || elevated || mapped.is_some();
                     if let Some(v) = mapped.filter(|v| !wet || v.style != urban::Style::Earth) {
-                        self.structures.urban_span(
-                            prev,
-                            here,
-                            across,
-                            v.style,
-                            [v.at((station - 1) as f64 / panels as f64), rise],
-                            station % 3 == 1,
-                        );
+                        self.spans.push(urban::Span {
+                            a: prev,
+                            b: here,
+                            side: across,
+                            style: v.style,
+                            rise: [v.at((station - 1) as f64 / panels as f64), rise],
+                            pier: station % 3 == 1,
+                        });
                     } else if span && shared.is_none() && !shared_before {
                         let end = station == panels || !elevated || (wet && !profile.wet(station));
                         let pier = !supported || station % 5 == 1 || wet != wet_before;
                         if tram {
-                            self.structures.urban_span(
-                                prev,
-                                here,
-                                across,
-                                urban::Style::Concrete,
-                                [crate::settlement::SHORE_HEIGHT_M; 2],
+                            self.spans.push(urban::Span {
+                                a: prev,
+                                b: here,
+                                side: across,
+                                style: urban::Style::Concrete,
+                                rise: [crate::settlement::SHORE_HEIGHT_M; 2],
                                 pier,
-                            );
+                            });
                         } else {
                             self.structures.span(prev, here, across, wet, pier, end);
                         }
@@ -599,14 +601,17 @@ impl Build {
                 (s + (dist * 0.021).clamp(2., 70.)).min(next)
             };
         }
+        // Even a track with no scheduled traffic needs a clear right of way.
+        let centres = self.points[base as usize..]
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|pair| (Vec3::from(pair[0]) + Vec3::from(pair[1])) * 0.5);
+        for (a, b) in centres.clone().zip(centres.clone().skip(1)) {
+            self.beds.add(a, b);
+        }
         if profile.class != 0 {
-            // Use the actual strip, including every bridge lift, cutting and tunnel.
-            let points = self.points[base as usize..]
-                .as_chunks::<2>()
-                .0
-                .iter()
-                .map(|pair| (Vec3::from(pair[0]) + Vec3::from(pair[1])) * 0.5)
-                .collect();
+            let points = centres.collect();
             if tram {
                 self.trams.add(profile.class & !streetcars::NETWORK, points);
             } else {
@@ -770,6 +775,15 @@ fn sync(
         if build.points.len() >= limit {
             return;
         }
+    }
+    // Decide pier placement only after every crossing track has a final
+    // height. Keep the extra mesh work bounded per frame on the web.
+    for _ in 0..1024 {
+        let Some(span) = build.spans.pop() else { break };
+        build.structures.urban_span(span, &build.beds);
+    }
+    if !build.spans.is_empty() {
+        return;
     }
     let mut finished = st.pending.take().unwrap();
     if let Some(id) = st.entity.take() {
