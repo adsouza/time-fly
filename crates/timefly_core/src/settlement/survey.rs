@@ -108,8 +108,8 @@ impl From<Vec<[f64; 6]>> for FrameIndex {
     fn from(bounds: Vec<[f64; 6]>) -> Self {
         let mut bands = vec![Vec::new(); 180];
         for (id, b) in bounds.iter().enumerate() {
-            for row in band(b[1] * 1e-7)..=band(b[3] * 1e-7) {
-                bands[row].push(id);
+            for row in &mut bands[band(b[1] * 1e-7)..=band(b[3] * 1e-7)] {
+                row.push(id);
             }
         }
         Self { bounds, bands }
