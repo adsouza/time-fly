@@ -221,7 +221,7 @@ impl Layer {
         }
     }
 }
-// A tower polygon’s first vertex can fall outside the curated base, as it does in Shanghai.
+// A mapped polygon's first vertex can fall outside the curated base, as in Shanghai and Carthage.
 // The imported keys encode an OHM way ID as id * 4 + 1.
 fn curated_building(layer: Layer, key: u64) -> Option<&'static str> {
     if layer != Layer::Buildings {
@@ -232,6 +232,7 @@ fn curated_building(layer: Layer, key: u64) -> Option<&'static str> {
         795_031_733 => Some("shanghai-convention-center"),
         795_031_737 => Some("aurora-plaza"),
         794_211_921 => Some("space-needle"),
+        800_642_949 => Some("carthage-baths"),
         _ => None,
     }
 }
@@ -1591,6 +1592,11 @@ mod tests {
             None
         );
         assert_eq!(curated_building(Layer::Industry, 198_757_929 * 4 + 1), None);
+        assert_eq!(
+            curated_building(Layer::Buildings, 200_160_737 * 4 + 1),
+            Some("carthage-baths")
+        );
+        assert_eq!(curated_building(Layer::Industry, 200_160_737 * 4 + 1), None);
     }
 
     #[test]
