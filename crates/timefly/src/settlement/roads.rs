@@ -278,7 +278,7 @@ impl Road {
             basis.dir_to_local(dir).map(|(x, z)| DVec2::new(x, z))
         };
         if let Some(profile) = &self.freeway {
-            profile.project(key, survey, network, self, local);
+            profile.project(source, key, survey, network, self, local);
             return;
         }
         let rect = key.rect();
@@ -334,6 +334,11 @@ impl Road {
                         side,
                         source.grid.spec.snapshot.calendar_year(),
                     );
+                    // A hidden generic deck must not also raise the streets at
+                    // either abutment. Keep its placement reservation above.
+                    if self.crossing == 1 && replaced_deck(source, a, b, axis) {
+                        continue;
+                    }
                     network.add(a, b, self, colour, lo, hi);
                 }
             }
@@ -363,64 +368,86 @@ fn deck_walk(source: &SettlementSource, a: DVec2, b: DVec2) -> bool {
     })
 }
 
+// Only discard whole survey edges. Chords that continue past the model
+// still need their visible portion and its elevation outside the footprint.
+fn replaced_deck(source: &SettlementSource, a: DVec2, b: DVec2, axis: DVec2) -> bool {
+    source
+        .works
+        .landmarks()
+        .any(|p| replaces_edge(p, a, b, axis))
+}
+
+fn replaces_edge(p: &timefly_core::landmarks::Placed, a: DVec2, b: DVec2, axis: DVec2) -> bool {
+    // The mapped deck follows a tighter coastal bend at the ends.
+    let (margin, alignment) = match p.entry.id.as_str() {
+        "crossing-sea-cliff" => (40., 0.6),
+        "crossing-bixby" => (14., 0.8),
+        "crossing-golden" => (2., 0.3),
+        _ => return p.contains(a, 2.) && p.contains(b, 2.) && follows_deck(p, (a + b) * 0.5, axis),
+    };
+    p.axis.dot(axis).abs() > alignment && p.contains(a, margin) && p.contains(b, margin)
+}
+
 // Do not hang a second low deck through a purpose-built bridge. Other roads
 // crossing its footprint still pass underneath it.
 fn landmark_span(source: &SettlementSource, mid: DVec2, axis: DVec2) -> bool {
-    source.works.landmarks().any(|p| {
-        if !p.contains(mid, 0.) {
-            return false;
-        }
-        // The asymmetric footprint extends beyond the island tunnel.
-        // Retain the mapped eastern viaduct from the exit onward.
-        if p.entry.id == "sanfrancisco-san-franciscooakland-bay-bridge"
-            && (mid - p.centre).dot(p.axis) > 1652.
-        {
-            return false;
-        }
-        // Compare against the local tangent on curved decks. A single
-        // bearing would miss the Coronado bend and erase crossing roads.
-        if matches!(
-            p.entry.id.as_str(),
-            "sandiego-san-diegocoronado-bridge" | "mont-saint-michel-causeway" | "crossing-maputo"
-        ) {
-            let here = mid - p.centre;
-            let local = DVec2::new(here.dot(p.axis), here.dot(p.axis.perp()));
-            let aligned = |a: DVec2, b: DVec2, width: f64| {
-                let d = b - a;
-                let t = (local - a).dot(d) / d.length_squared();
-                local.distance(a + d * t.clamp(0., 1.)) < width
-                    && axis.dot(p.axis * d.x + p.axis.perp() * d.y).abs() > 0.8 * d.length()
+    source.works.landmarks().any(|p| follows_deck(p, mid, axis))
+}
+
+fn follows_deck(p: &timefly_core::landmarks::Placed, mid: DVec2, axis: DVec2) -> bool {
+    if !p.contains(mid, 0.) {
+        return false;
+    }
+    // The asymmetric footprint extends beyond the island tunnel.
+    // Retain the mapped eastern viaduct from the exit onward.
+    if p.entry.id == "sanfrancisco-san-franciscooakland-bay-bridge"
+        && (mid - p.centre).dot(p.axis) > 1652.
+    {
+        return false;
+    }
+    // Compare against the local tangent on curved decks. A single
+    // bearing would miss the Coronado bend and erase crossing roads.
+    if matches!(
+        p.entry.id.as_str(),
+        "sandiego-san-diegocoronado-bridge" | "mont-saint-michel-causeway" | "crossing-maputo"
+    ) {
+        let here = mid - p.centre;
+        let local = DVec2::new(here.dot(p.axis), here.dot(p.axis.perp()));
+        let aligned = |a: DVec2, b: DVec2, width: f64| {
+            let d = b - a;
+            let t = (local - a).dot(d) / d.length_squared();
+            local.distance(a + d * t.clamp(0., 1.)) < width
+                && axis.dot(p.axis * d.x + p.axis.perp() * d.y).abs() > 0.8 * d.length()
+        };
+        if p.entry.id != "mont-saint-michel-causeway" {
+            let tolerance = if p.entry.id == "crossing-maputo" {
+                54.
+            } else {
+                19.
             };
-            if p.entry.id != "mont-saint-michel-causeway" {
-                let tolerance = if p.entry.id == "crossing-maputo" {
-                    54.
-                } else {
-                    19.
-                };
-                return p.cleared_spots().is_some_and(|spots| {
-                    spots.array_windows().any(|&[[x, z, _], [u, v, _]]| {
-                        aligned(DVec2::new(x, z), DVec2::new(u, v), tolerance)
-                    })
-                });
-            }
-            let Some(course) = p.stage.params["course_m"].as_array() else {
-                return false;
-            };
-            let point = |v: &serde_json::Value| Some(DVec2::new(v[0].as_f64()?, v[1].as_f64()?));
-            return course.array_windows().any(|[start, end]| {
-                let (Some(a), Some(b)) = (point(start), point(end)) else {
-                    return false;
-                };
-                aligned(a, b, 9.)
+            return p.cleared_spots().is_some_and(|spots| {
+                spots.array_windows().any(|&[[x, z, _], [u, v, _]]| {
+                    aligned(DVec2::new(x, z), DVec2::new(u, v), tolerance)
+                })
             });
         }
-        p.axis.dot(axis).abs() > 0.8
-            && (p.stage.model.ends_with("_bridge")
-                || (p.stage.model == "world_site"
-                    && matches!(p.entry.category.as_str(), "bridges" | "bridge"))
-                || p.entry.id == "pont-du-gard"
-                || matches!(p.stage.model.as_str(), "millau_viaduct" | "ponte_vecchio"))
-    })
+        let Some(course) = p.stage.params["course_m"].as_array() else {
+            return false;
+        };
+        let point = |v: &serde_json::Value| Some(DVec2::new(v[0].as_f64()?, v[1].as_f64()?));
+        return course.array_windows().any(|[start, end]| {
+            let (Some(a), Some(b)) = (point(start), point(end)) else {
+                return false;
+            };
+            aligned(a, b, 9.)
+        });
+    }
+    p.axis.dot(axis).abs() > 0.8
+        && (p.stage.model.ends_with("_bridge")
+            || (p.stage.model == "world_site"
+                && matches!(p.entry.category.as_str(), "bridges" | "bridge"))
+            || p.entry.id == "pont-du-gard"
+            || matches!(p.stage.model.as_str(), "millau_viaduct" | "ponte_vecchio"))
 }
 
 #[cfg(test)]

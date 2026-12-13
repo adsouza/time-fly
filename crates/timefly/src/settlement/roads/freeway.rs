@@ -162,6 +162,7 @@ impl Profile {
 
     pub(super) fn project(
         &self,
+        source: &SettlementSource,
         key: SettlementTileKey,
         survey: &mut Survey,
         network: &mut Network,
@@ -171,7 +172,29 @@ impl Profile {
         let rect = key.rect();
         let lo = DVec2::from(rect.min_m);
         let hi = lo + rect.size_m;
-        let points: Vec<_> = road.points.iter().copied().map(local).collect();
+        let mut points: Vec<_> = road.points.iter().copied().map(local).collect();
+        let mut heights = self.heights;
+        if self.flags & MOTORWAY != 0 {
+            for site in source.works.landmarks().filter(|p| {
+                matches!(
+                    p.entry.id.as_str(),
+                    "crossing-akashi" | "crossing-oresund" | "crossing-sheikh-zayed"
+                )
+            }) {
+                for (p, h) in points.iter_mut().zip(&mut heights) {
+                    if let Some(p) = p {
+                        let d = *p - site.centre;
+                        let (x, z) = (d.dot(site.axis), d.dot(site.axis.perp()));
+                        if let Some((lateral, lift)) =
+                            motorway_end(&site.entry.id, x, z, f64::from(*h) * 0.2)
+                        {
+                            *p = site.point(x, lateral);
+                            *h = (lift * 5.).round() as u8;
+                        }
+                    }
+                }
+            }
+        }
         let direction = |i: usize| (*points.get(i + 1)?.as_ref()? - points[i]?).try_normalize();
         let mut station = 0.;
         for (i, pair) in points.array_windows::<2>().enumerate() {
@@ -184,9 +207,7 @@ impl Profile {
             let Some((a, b)) = clip(start, end, lo - SITE_REACH_M, hi + SITE_REACH_M) else {
                 continue;
             };
-            let h0 = f64::from(self.heights[i]) * 0.2;
-            let h1 = f64::from(self.heights[i + 1]) * 0.2;
-
+            let [h0, h1] = [heights[i], heights[i + 1]].map(|h| f64::from(h) * 0.2);
             let along = |p: DVec2| (p - start).dot(axis);
             let rise = |p| h0 + (h1 - h0) * (along(p) / length);
             self.reserve(survey, a, b, axis.perp(), [rise(a), rise(b)]);
@@ -198,6 +219,7 @@ impl Profile {
             network.profile(Segment {
                 start,
                 end,
+                fitted: heights[i..=i + 1] != self.heights[i..=i + 1],
                 lifts: [h0, h1],
                 base,
                 normal_a: join(axis, i.checked_sub(1).and_then(direction), self.cuts[0]),
@@ -208,6 +230,40 @@ impl Profile {
     }
 }
 
+// The surveyed motorway already has ramps. At these three landings the
+// modelled terrain includes the same embankment. Fit shared vertices in
+// the model frame before computing joins, reservations and grade seeds.
+fn motorway_end(id: &str, x: f64, z: f64, lift: f64) -> Option<(f64, f64)> {
+    match id {
+        "crossing-oresund"
+            if (3700. ..4600.).contains(&x) && (z + 0.000022 * x * x).abs() < 40. =>
+        {
+            Some((z, 0.))
+        }
+        "crossing-sheikh-zayed" if x.abs() < 540. && z.abs() < 25. => {
+            let run = (x.abs() - 450.).max(0.);
+            let lane = z.signum() * 12.;
+            Some((
+                lane + (z - lane) * (run / 85.).min(1.),
+                lift.min(grades::GRADE * run),
+            ))
+        }
+        "crossing-akashi" => {
+            // The simplified Awaji ramp curves away from the straight deck
+            // 200 m early. Bring both carriageways across together and ease
+            // back to the mapped alignment on land.
+            let run = -2380. - x;
+            let centre = 82. + 0.55 * run;
+            if !(-160. ..280.).contains(&run) || (z - centre).abs() > 32. {
+                return None;
+            }
+            let t = (run / 280.).clamp(0., 1.);
+            Some((z - centre * (1. - t * t * (3. - 2. * t)), 0.))
+        }
+        _ => None,
+    }
+}
+
 // Keep the baked profile as a lower bound. Connected ordinary bridges can
 // raise a junction after this segment's frame has already been read.
 #[derive(Clone)]
@@ -215,6 +271,7 @@ pub(super) struct Segment {
     pub start: DVec2,
     pub end: DVec2,
     pub lifts: [f64; 2],
+    fitted: bool,
     base: f64,
     normal_a: DVec2,
     normal_b: DVec2,
@@ -233,6 +290,7 @@ impl Segment {
             start,
             end,
             lifts: [h0, h1],
+            fitted,
             base,
             normal_a,
             normal_b,
@@ -274,7 +332,27 @@ impl Segment {
             let u = a.lerp(b, j as f64 / steps as f64);
             let v = a.lerp(b, (j + 1) as f64 / steps as f64);
             let mid = (u + v) * 0.5;
-            if rise(mid) > 0. && landmark_span(source, mid, axis) {
+            if fitted {
+                // Retain the panel straddling the abutment. The model ends
+                // inside its clearance box and midpoint clipping leaves a gap.
+                if source.works.landmarks().any(|p| {
+                    if !follows_deck(p, mid, axis) {
+                        return false;
+                    }
+                    let inside = |q: DVec2| {
+                        let x = (q - p.centre).dot(p.axis);
+                        match p.entry.id.as_str() {
+                            "crossing-akashi" => (-2379. ..2899.).contains(&x),
+                            "crossing-oresund" => (-3539. ..4269.).contains(&x),
+                            "crossing-sheikh-zayed" => x.abs() < 420.,
+                            _ => true,
+                        }
+                    };
+                    inside(u) && inside(v)
+                }) {
+                    continue;
+                }
+            } else if rise(mid) > 0. && landmark_span(source, mid, axis) {
                 continue;
             }
             if rise(mid) < 0.1
@@ -491,6 +569,30 @@ mod tests {
             cuts: [0; 2],
             heights: [0; 32],
         }
+    }
+
+    #[test]
+    fn fitted_carriageways_reach_their_own_banks_at_grade() {
+        for sign in [-1., 1.] {
+            assert_eq!(
+                motorway_end("crossing-sheikh-zayed", sign * 445., sign * 18., 6.4),
+                Some((sign * 12., 0.))
+            );
+            assert_eq!(
+                motorway_end("crossing-sheikh-zayed", sign * 600., sign * 18., 6.4),
+                None
+            );
+        }
+        assert_eq!(
+            motorway_end("crossing-oresund", 4293., -410., 20.4),
+            Some((-410., 0.))
+        );
+        assert_eq!(motorway_end("crossing-oresund", 4293., -350., 20.4), None);
+        assert_eq!(
+            motorway_end("crossing-akashi", -2380., 89., 6.4),
+            Some((7., 0.))
+        );
+        assert_eq!(motorway_end("crossing-akashi", -2380., -89., 6.4), None);
     }
 
     #[test]
