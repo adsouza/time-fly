@@ -47,7 +47,7 @@
 //   main streets between quarters, fading to their mean colour from afar.
 
 import package::terrain_cdlod::{
-    TAP_RIBBON_NONE_M, TerrainBuffer, TerrainParams, blended_height, cdlod_vertex,
+    TAP_RIBBON_NONE_M, SURVEY_SHORE_TAG, TerrainBuffer, TerrainParams, blended_height, cdlod_vertex,
     cell_octave_noise, detail_coarse_weight, detail_relief_gradient, field_water, fog_position,
     grid_index_of, lit_height, origin_cells, strata_datum, strata_rock, strata_terrace,
     strata_wander, strata_wander_gradient, strata_weight, strata_zone, surveyed_land_at, surveyed_roof_cell, surveyed_shares, terrain_normal, to_local,
@@ -58,7 +58,7 @@ import package::snowline::{snowline_m, snowline_raise_from_byte};
 import package::natural::{
     NaturalDetail, natural_fade, natural_lod, natural_mix, natural_planar, natural_triplanar,
 };
-import bevy_pbr::render::mesh_functions::get_tag;
+import bevy_pbr::render::mesh_functions::{get_tag, get_world_from_local};
 import bevy_pbr::render::mesh_view_bindings::globals;
 import bevy_pbr::render::view_transformations::position_world_to_clip;
 import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
@@ -380,7 +380,20 @@ struct TerrainVertexOutput {
 @vertex
 fn vertex(in: Vertex) -> TerrainVertexOutput {
     let params = terrain.params;
-    let inst = terrain.patches[get_tag(in.instance_index)];
+    let tag = get_tag(in.instance_index);
+    if tag == SURVEY_SHORE_TAG {
+        // Keep the surveyed outline and height, but evaluate the same ground
+        // paint on both sides of the join. Cells are relative to the render
+        // origin, just as for a patch with zero anchor and no morph or relief.
+        var bank: TerrainVertexOutput;
+        bank.world_position = get_world_from_local(in.instance_index) * vec4<f32>(in.position, 1.0);
+        bank.position = position_world_to_clip(bank.world_position.xyz);
+        bank.instance_index = in.instance_index;
+        bank.cells = bank.world_position.xz / params.lattice.x;
+        bank.grid = bank.cells;
+        return bank;
+    }
+    let inst = terrain.patches[tag];
     let grid_index = grid_index_of(in.position, params);
     let v = cdlod_vertex(
         grid_index, inst, params, inner_height, apron_height, inner_ecology, apron_ecology, true,
