@@ -18,6 +18,7 @@ from mapbox_vector_tile.Mapbox import vector_tile_pb2
 import requests
 from shapely.geometry import box, shape
 import modern_road_codec
+import metro_flyovers
 from bake_ohm_roads import PROJECT, RoadWriter, _road_style
 from timefly_bake.log import traced
 
@@ -191,13 +192,20 @@ def bake(directory):
                     writer.line(f.get("id", 0), [2026, 2027], style, geo)
                     counts[kind] += 1
         frames = writer.finish(ASSETS, DATA, encode=modern_road_codec.encode)
+    levels = metro_flyovers.enrich(directory, ASSETS, source)
     (DATA / "coverage.bin").write_bytes(
         b"".join(((x << 16) | y).to_bytes(4, "little") for x, y in coords)
     )
     manifest.write_text(json.dumps(source, separators=(",", ":")) + "\n")
     (DATA / "audit.json").write_text(
         json.dumps(
-            dict(source=SOURCE, tiles=len(coords), frames=frames, lines=counts),
+            dict(
+                source=SOURCE,
+                tiles=len(coords),
+                frames=frames,
+                lines=counts,
+                freeway_rows_by_layer=levels,
+            ),
             indent=2,
             sort_keys=True,
         )

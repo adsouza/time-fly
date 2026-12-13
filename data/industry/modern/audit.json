@@ -1192,8 +1192,9 @@
       "centrelines": 7,
       "buildings": 0,
       "deck_polygons": 16,
-      "shore_polygons": 22,
-      "shore_reach_m": 220
+      "shore_polygons": 56,
+      "shore_reach_m": 220,
+      "bridge_bank_reach_m": 800
     },
     "tokyo-bay": {
       "areas": 19,

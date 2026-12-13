@@ -411,6 +411,8 @@ pub(super) struct Survey {
     pub ground: Arc<SurveyGround>,
     // Reserve these for vegetation and generated lots, without displacing mapped skylines.
     pub generated_only: Arc<SurveyGround>,
+    // Temporary column clearance index, released before streaming meshes.
+    pub(super) freeway_levels: Arc<SurveyGround<f32>>,
     pub blocks: Arc<MappedBlocks>,
     pub factory_zones: super::industry::FactoryZones,
     pub decks: Arc<SurveyGround>,
@@ -446,6 +448,7 @@ impl Survey {
     }
 
     pub(super) fn finish_roof_paint(&mut self) {
+        super::roads::freeway::check_columns(self);
         let raster = Arc::make_mut(&mut self.roofs);
         // Reservations include unplaced modern proxies and neighbouring tiles.
         // Only the owners of actual roofs contribute ground colour and infill.
@@ -467,6 +470,7 @@ pub(super) struct Chunk {
     buildings: Vec<Solid>,
     pub(super) surfaces: Vec<super::industry::Surface>,
     pub(super) roads: Vec<super::roads::Strip>,
+    pub(super) freeways: Vec<super::roads::freeway::Span>,
 }
 
 #[derive(Clone, Debug)]
@@ -1168,8 +1172,13 @@ pub(super) struct Drawn {
     materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
 }
 
+#[derive(Component)]
+pub(super) struct SurveyChunk;
+
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn draw(
     mut commands: Commands,
+    mut transforms: Query<&mut Transform, With<SurveyChunk>>,
     tiles: Res<super::SettlementTiles>,
     view: Option<Res<crate::plants::PlantView>>,
     mut meshes: ResMut<Assets<Mesh>>,
@@ -1196,7 +1205,16 @@ pub(super) fn draw(
             }
             let id = (tile.entity, cx, cz);
             wanted.insert(id);
-            if !drawn.chunks.contains_key(&id) {
+            // Curvature follows the eye. Keeping the drop from first sight
+            // can bury a surface road by 80 cm after the camera flies in.
+            let y = -timefly_core::terrain::curvature_drop_m(dist) as f32;
+            if let Some(&entity) = drawn.chunks.get(&id) {
+                if let Ok(mut transform) = transforms.get_mut(entity)
+                    && transform.translation.y != y
+                {
+                    transform.translation.y = y;
+                }
+            } else {
                 queue.push((dist, id, origin, DVec2::from(key.rect().min_m), solids));
             }
         }
@@ -1215,6 +1233,9 @@ pub(super) fn draw(
         for road in &solids.roads {
             road.draw(origin, &mut colours);
         }
+        for span in &solids.freeways {
+            span.draw(origin, &mut colours);
+        }
         for face in &solids.surfaces {
             face.draw(origin, &mut colours);
         }
@@ -1225,6 +1246,7 @@ pub(super) fn draw(
         let offset = origin - tile_origin;
         let chunk = commands
             .spawn((
+                SurveyChunk,
                 Transform::from_xyz(
                     offset.x as f32,
                     -timefly_core::terrain::curvature_drop_m(dist) as f32,
