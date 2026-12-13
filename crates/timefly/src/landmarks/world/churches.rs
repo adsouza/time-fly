@@ -96,3 +96,123 @@ pub(super) fn las_lajas(s: &mut Site) {
         }
     }
 }
+
+fn onion(s: &mut Site, p: Vec2, y: f32, r: f32) {
+    let head = y + 2.2 * r;
+    s.turn(
+        [149, 139, 121],
+        p.to_array(),
+        &[
+            (r * 0.55, y),
+            (r, y + r * 0.65),
+            (r * 0.88, y + r * 1.22),
+            (r * 0.28, y + r * 1.82),
+            (0.1, head),
+        ],
+    );
+    s.rod(DARK, point(p, head), point(p, head + 1.7), 0.11);
+    if s.near() {
+        s.rod(
+            DARK,
+            point(p, head + 1.) - Vec3::X * 0.6,
+            point(p, head + 1.) + Vec3::X * 0.6,
+            0.1,
+        );
+    }
+}
+pub(super) fn kizhi(s: &mut Site) {
+    let wood = [113, 83, 62];
+    let centre = Vec2::new(38., 0.);
+    for (count, y, d, r) in [
+        (8, 10., 10., 2.6),
+        (8, 16., 7., 2.2),
+        (4, 22., 4., 2.),
+        (1, 28., 0., 2.7),
+    ] {
+        s.turn(
+            wood,
+            centre.to_array(),
+            &[(d + r, 0.), (d + r, y - 3.), (d + 0.9, y)],
+        );
+        for i in 0..count {
+            onion(s, centre + radial(i, count) * d, y, r);
+        }
+    }
+    s.block(wood, [21., 0., 16., 12.], 0., 8.);
+    onion(s, Vec2::new(17., 0.), 8., 2.1);
+    if s.phase == Some("single") {
+        return;
+    }
+    s.block(wood, [-40., 0., 40., 16.], 0., 9.);
+    s.taper(TILE, [-40., 0., 42., 18.], 9., 13., [33., 2.]);
+    s.turn(wood, [-32., 0.], &[(9., 6.), (9., 14.), (5., 17.)]);
+    for i in 0..8 {
+        onion(s, Vec2::new(-32., 0.) + radial(i, 8) * 7., 14., 1.7);
+    }
+    onion(s, Vec2::new(-32., 0.), 17., 2.4);
+    if s.phase.is_none() {
+        s.turn(
+            wood,
+            [0., 14.],
+            &[(5., 0.), (5., 18.), (6., 18.5), (6., 22.), (1., 28.)],
+        );
+        onion(s, Vec2::new(0., 14.), 28., 1.25);
+    }
+}
+
+pub(super) fn florence_duomo(s: &mut Site) {
+    let green = [74, 109, 96];
+    let p = Vec2::new(46., 0.);
+    s.block(WHITE, [-19., 0., 96., 40.], 0., 33.);
+    s.taper(RED, [-19., 0., 98., 42.], 33., 45., [98., 2.]);
+    for d in [Vec2::X, Vec2::Y, Vec2::NEG_Y] {
+        let a = p + d * 27.;
+        s.turn(
+            WHITE,
+            a.to_array(),
+            &[(19., 0.), (19., 30.), (15., 39.), (0., 46.)],
+        );
+    }
+    // Eight planar sails. Keep the marble ribs aligned with the vertices.
+    let profile = [(27., 53.), (26., 65.), (22., 77.), (15., 89.), (6., 98.)];
+    for (c, ring) in [(WHITE, &[(28., 0.), (28., 53.)][..]), (RED, &profile)] {
+        super::super::parts::lathe(s.m.part(c), p, ring, 8, 0.);
+    }
+    for ab in [(0., 54., 25.), (54., 78., 23.), (78., 97., 13.)] {
+        s.m.collide(
+            point(p, (ab.0 + ab.1) / 2.),
+            Vec3::new(ab.2 * 2., ab.1 - ab.0, ab.2 * 2.),
+        );
+    }
+    for i in 0..8 {
+        for pair in profile.windows(2) {
+            let at = |(r, y)| point(p + radial(i, 8) * r, y);
+            s.rod(WHITE, at(pair[0]), at(pair[1]), 0.74);
+        }
+    }
+    s.turn(WHITE, p.to_array(), &[(6., 97.), (5., 105.), (0.6, 116.)]);
+    s.block(WHITE, [-58., 32., 15., 15.], 0., 85.);
+    s.turn(
+        WHITE,
+        [-91., 0.],
+        &[(16., 0.), (16., 21.), (3., 29.), (2., 33.)],
+    );
+    if s.near() {
+        for i in 1..10 {
+            let y = i as f32 * 8.;
+            s.block(green, [-58., 32., 15.3, 15.3], y, y + 1.);
+        }
+        for d in [-1., 1.] {
+            for j in 0..9 {
+                s.block(green, [-60. + j as f32 * 10., 20. * d, 1.2, 1.2], 0., 33.);
+            }
+        }
+    }
+    if s.phase.is_none() {
+        for z in [-12., 0., 12.] {
+            s.block(green, [-67., z, 1.6, 9.], 0., 17.);
+            s.taper(PALE, [-67., z, 2., 11.], 17., 25., [2., 0.2]);
+            s.block(DARK, [-68., z, 1., 6.], 0., 13.);
+        }
+    }
+}

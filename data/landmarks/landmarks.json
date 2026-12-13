@@ -53650,6 +53650,352 @@
           ]
         }
       ]
+    },
+    {
+      "id": "fort-santiago",
+      "rank": 162,
+      "group": "fort-santiago",
+      "name": "Fort Santiago",
+      "category": "fortress",
+      "anchor": [14.595, 120.96944],
+      "yaw_deg": 316,
+      "footprint": {
+        "rect": [302, 198]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 23
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1571,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fort-santiago",
+            "phase": "timber"
+          },
+          "caption": "Wooden walls mark the first Spanish fort",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fort_Santiago"
+          ]
+        },
+        {
+          "from": 1593,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fort-santiago"
+          },
+          "caption": "The stone citadel stands at the mouth of the Pasig",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fort_Santiago"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "san-marcos",
+      "rank": 163,
+      "group": "san-marcos",
+      "name": "Castillo de San Marcos",
+      "category": "fortress",
+      "anchor": [29.89778, -81.31139],
+      "yaw_deg": 7,
+      "footprint": {
+        "rect": [162, 162]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 19
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1695,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "san-marcos"
+          },
+          "caption": "Four coquina bastions enclose a square court",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Castillo_de_San_Marcos"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bellver",
+      "rank": 164,
+      "group": "bellver",
+      "name": "Bellver Castle",
+      "category": "fortress",
+      "anchor": [39.56375, 2.619338],
+      "yaw_deg": 30,
+      "footprint": {
+        "rect": [120, 84]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1311,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bellver"
+          },
+          "caption": "An arched bridge joins the round keep to the castle",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bellver_Castle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fasil-ghebbi",
+      "rank": 165,
+      "group": "fasil-ghebbi",
+      "name": "Fasil Ghebbi",
+      "category": "fortress",
+      "anchor": [12.6075, 37.47],
+      "yaw_deg": 14,
+      "footprint": {
+        "rect": [324, 230]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1636,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fasil-ghebbi"
+          },
+          "caption": "Gondar becomes the royal capital",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fasil_Ghebbi",
+            "https://whc.unesco.org/en/list/19/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "el-morro",
+      "rank": 166,
+      "group": "el-morro",
+      "name": "El Morro",
+      "category": "fortress",
+      "anchor": [23.1504639, -82.3566639],
+      "yaw_deg": 121,
+      "footprint": {
+        "rect": [300, 186]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 22
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1630,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "el-morro",
+            "phase": "early"
+          },
+          "caption": "The fort overlooks the harbor channel",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Morro_Castle_(Havana)",
+            "https://whc.unesco.org/en/list/204/"
+          ]
+        },
+        {
+          "from": 1845,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "el-morro"
+          },
+          "caption": "The lighthouse marks the entrance to Havana Bay",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Morro_Castle_(Havana)",
+            "https://whc.unesco.org/en/list/204/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "santa-teresa",
+      "rank": 167,
+      "group": "santa-teresa",
+      "name": "Fortaleza de Santa Teresa",
+      "category": "fortress",
+      "anchor": [-33.97222, -53.54861],
+      "yaw_deg": 5,
+      "footprint": {
+        "rect": [212, 184]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 21
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1762,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "santa-teresa",
+            "phase": "early"
+          },
+          "caption": "Construction starts near the Atlantic coast",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fortaleza_de_Santa_Teresa"
+          ]
+        },
+        {
+          "from": 1777,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "santa-teresa"
+          },
+          "caption": "Stone walls enclose five irregular corners",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fortaleza_de_Santa_Teresa"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kizhi",
+      "rank": 168,
+      "group": "kizhi",
+      "name": "Kizhi Pogost",
+      "category": "church",
+      "anchor": [62.066667, 35.225],
+      "yaw_deg": 18,
+      "footprint": {
+        "rect": [146, 80]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 9
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1714,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kizhi",
+            "phase": "single"
+          },
+          "caption": "Twenty-two domes crown the Transfiguration Church",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kizhi_Pogost",
+            "https://whc.unesco.org/en/list/544/"
+          ]
+        },
+        {
+          "from": 1764,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kizhi",
+            "phase": "pair"
+          },
+          "caption": "The Intercession Church joins the ensemble",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kizhi_Pogost",
+            "https://whc.unesco.org/en/list/544/"
+          ]
+        },
+        {
+          "from": 1862,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kizhi"
+          },
+          "caption": "A timber bell tower joins the two churches",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kizhi_Pogost",
+            "https://whc.unesco.org/en/list/544/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "florence-duomo",
+      "rank": 169,
+      "group": "florence-duomo",
+      "name": "Florence Cathedral",
+      "category": "church",
+      "anchor": [43.77306, 11.25694],
+      "yaw_deg": 102,
+      "footprint": {
+        "rect": [222, 106]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1436,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "florence-duomo",
+            "phase": "early"
+          },
+          "caption": "Brunelleschi’s dome crowns the cathedral",
+          "top_m": 116,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Florence_Cathedral",
+            "https://whc.unesco.org/en/list/174/",
+            "https://duomo.firenze.it/en/discover/cathedral"
+          ]
+        },
+        {
+          "from": 1887,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "florence-duomo"
+          },
+          "caption": "A new marble façade faces the baptistery",
+          "top_m": 116,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Florence_Cathedral",
+            "https://whc.unesco.org/en/list/174/",
+            "https://duomo.firenze.it/en/discover/cathedral"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -65,7 +65,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested, 16);
+    assert_eq!(tested, 24);
 }
 #[test]
 fn goryokaku_office_leaves_and_returns() {
@@ -93,4 +93,12 @@ fn later_palaces_and_island_buildings_follow_the_first_walls() {
         assert!(!occupied(&at(id, before), x, y, z), "{id}");
         assert!(occupied(&at(id, after), x, y, z), "{id}");
     }
+}
+
+#[test]
+fn bellver_retains_its_open_court_and_detached_tower() {
+    let m = at("bellver", 1526);
+    assert!(!occupied(&m, -17., 8., 0.));
+    assert!(occupied(&m, 42., 25., 0.));
+    assert!(!occupied(&m, 24., 5., 0.));
 }

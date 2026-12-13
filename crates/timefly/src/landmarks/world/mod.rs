@@ -47,6 +47,14 @@ pub(super) fn build(id: &str, phase: Option<&str>, lod: Lod) -> Option<Model> {
         "elmina" => forts::elmina(&mut s),
         "san-felipe-barajas" => forts::san_felipe_barajas(&mut s),
         "fort-denison" => forts::fort_denison(&mut s),
+        "fort-santiago" => forts::fort_santiago(&mut s),
+        "san-marcos" => forts::san_marcos(&mut s),
+        "bellver" => forts::bellver(&mut s),
+        "fasil-ghebbi" => forts::fasil_ghebbi(&mut s),
+        "el-morro" => forts::el_morro(&mut s),
+        "santa-teresa" => forts::santa_teresa(&mut s),
+        "kizhi" => churches::kizhi(&mut s),
+        "florence-duomo" => churches::florence_duomo(&mut s),
         _ => return None,
     }
     Some(s.m)
@@ -138,6 +146,26 @@ impl Site<'_> {
             self.m.collide(
                 base.lerp(roof, (i as f32 + 0.5) / n),
                 Vec3::new(size.x, (roof.y - base.y) / n, size.y),
+            );
+        }
+    }
+}
+
+impl Site<'_> {
+    // Annular gallery or wall with a hollow centre, including the inner faces.
+    fn ring(&mut self, c: Colour, centre: Vec2, radii: [f32; 2], lo: f32, hi: f32) {
+        let n = self.steps(48, 24, 12);
+        let [inner, outer] = radii;
+        for i in 0..n {
+            let a = radial(i, n);
+            let b = radial(i + 1, n);
+            let wedge = [a * inner, a * outer, b * outer, b * inner].map(|p| centre + p);
+            prism(self.m.part(c), &wedge, lo, hi, true);
+            let mid = centre + (a + b) * (inner + outer) * 0.25;
+            let span = (a - b).abs() * outer + (a + b).abs() * (outer - inner) * 0.5;
+            self.m.collide(
+                point(mid, (lo + hi) * 0.5),
+                Vec3::new(span.x, hi - lo, span.y),
             );
         }
     }

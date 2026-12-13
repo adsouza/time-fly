@@ -490,3 +490,222 @@ pub(super) fn fort_denison(s: &mut Site) {
     house(s, PALE, [9., -7., 52., 11.], 3., 9., 2.);
     s.beam(WHITE, Vec3::new(28., 3., 6.), Vec3::new(28., 23., 6.), 0.25);
 }
+
+pub(super) fn fort_santiago(s: &mut Site) {
+    let outline = [
+        [-134., -32.],
+        [-115., -86.],
+        [-66., -52.],
+        [120., -50.],
+        [142., 1.],
+        [94., 83.],
+        [-66., 47.],
+        [-121., 77.],
+    ]
+    .map(Vec2::from);
+    let timber = s.phase.is_some();
+    circuit(
+        s,
+        if timber { BRICK } else { STONE },
+        &outline,
+        0.,
+        if timber { 5. } else { 10. },
+        5.,
+    );
+    house(s, PALE, [24., -39., 114., 14.], 0., 10., 4.);
+    if timber {
+        return;
+    }
+    s.block(WATER, [-108., -2., 18., 102.], 0., 0.7);
+    s.block(PALE, [-108., -4., 52., 10.], 0.7, 4.);
+    for z in [-17., 9.] {
+        s.block(STONE, [-77., z, 16., 17.], 0., 14.);
+    }
+    s.block(PALE, [-77., -4., 14., 11.], 9., 16.);
+    s.taper(PALE, [-77., -4., 11., 12.], 16., 21., [3., 2.]);
+    house(s, BRICK, [46., 39., 82., 15.], 0., 13., 4.);
+    s.turn(STONE, [113., 7.], &[(24., 0.), (22., 13.)]);
+}
+
+pub(super) fn san_marcos(s: &mut Site) {
+    s.block(GRASS, [0., 0., 159., 159.], 0., 0.65);
+    for i in 0..4 {
+        let d = radial(i, 4);
+        let corner =
+            [[34., 34.], [32., 57.], [73., 73.], [57., 32.]].map(|[a, b]| d * a + d.perp() * b);
+        s.polygon([192, 166, 132], &corner, 0., 10.);
+        let p = d * 68. + d.perp() * 68.;
+        s.turn(
+            WHITE,
+            p.to_array(),
+            &[(2.3, 10.), (2.3, 14.), (2.8, 14.3), (2., 16.), (0., 17.)],
+        );
+        let a = d * 42.;
+        for sign in [-1., 1.] {
+            let start = if i == 0 { 5. } else { 0. };
+            castles::segment(
+                &mut s.m,
+                PALE,
+                a + d.perp() * sign * start,
+                a + d.perp() * sign * 43.,
+                0.,
+                9.,
+                17.,
+            );
+        }
+        castles::segment(
+            &mut s.m,
+            STONE,
+            d * 50. + d.perp() * 34.,
+            d * 50. - d.perp() * 34.,
+            9.,
+            10.6,
+            1.5,
+        );
+    }
+    s.block(PALE, [42., 0., 17., 10.], 6., 9.);
+    s.block(BRICK, [64., 0., 30., 6.], 0.7, 1.8);
+}
+pub(super) fn bellver(s: &mut Site) {
+    let c = Vec2::new(-17., 0.);
+    s.ring(PALE, c, [20., 33.5], 0., 16.);
+    for i in 0..3 {
+        let p = c + Vec2::from_angle((2 * i + 1) as f32 * PI / 3.) * 31.;
+        s.turn(PALE, p.to_array(), &[(8., 0.), (7., 20.)]);
+    }
+    s.ring(STONE, c, [17., 20.], 8., 9.);
+    s.ring(STONE, c, [17., 20.], 15., 16.);
+    for i in 0..20 {
+        let p = c + radial(i, 20) * 19.;
+        s.block(WHITE, [p.x, p.y, 0.8, 0.8], 0., 16.);
+    }
+    s.turn(
+        PALE,
+        [42., 0.],
+        &[(12., 0.), (10., 29.), (11., 30.), (11., 32.)],
+    );
+    s.block(STONE, [24., 0., 19., 4.], 12., 15.);
+    for i in 0..16 {
+        let p = Vec2::new(42., 0.) + radial(i, 16) * 10.;
+        s.block(PALE, [p.x, p.y, 1.8, 1.8], 32., 33.);
+    }
+}
+pub(super) fn fasil_ghebbi(s: &mut Site) {
+    let ring = [
+        [-145., -50.],
+        [-99., -99.],
+        [90., -88.],
+        [150., -5.],
+        [93., 98.],
+        [-112., 70.],
+    ]
+    .map(Vec2::from);
+    circuit(s, STONE, &ring, 0., 6., 2.);
+    for (i, [x, z, l, w, h]) in [
+        [-66., 14., 46., 35., 24.],
+        [8., -39., 48., 26., 15.],
+        [69., 14., 41., 26., 12.],
+        [41., 56., 38., 18., 9.],
+        [-70., -55., 22., 18., 11.],
+        [103., -27., 18., 25., 9.],
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        s.block([163, 121, 83], [x, z, l, w], 0., h);
+        for j in 0..4 {
+            let p = [
+                x + if j < 2 { l / 2. } else { -l / 2. },
+                z + if j % 2 == 0 { w / 2. } else { -w / 2. },
+            ];
+            let top = if i < 2 { 0. } else { 4. };
+            s.turn(STONE, p, &[(5., 0.), (5., h + 4.), (top, h + 9.)]);
+        }
+        if i == 0 {
+            s.block(PALE, [x, z, 20., 17.], h, h + 8.);
+        }
+        if s.near() {
+            for k in 0..6 {
+                for side in [-1., 1.] {
+                    s.block(
+                        DARK,
+                        [x + (k as f32 - 2.5) * l / 7., z + side * w / 2., 1.5, 0.4],
+                        h - 5.,
+                        h - 1.,
+                    );
+                }
+            }
+        }
+    }
+}
+pub(super) fn el_morro(s: &mut Site) {
+    let outer = [
+        [-141., -8.],
+        [-62., -49.],
+        [84., -81.],
+        [126., -40.],
+        [99., -7.],
+        [136., 47.],
+        [75., 81.],
+        [-42., 53.],
+    ]
+    .map(Vec2::from);
+    s.polygon(STONE, &outer, 0., 9.);
+    circuit(s, PALE, &outer, 9., 17., 8.);
+    for z in [-27., 35.] {
+        house(s, WHITE, [33., z, 114., 16.], 9., 20., 3.);
+    }
+    if s.phase.is_none() {
+        s.turn(
+            PALE,
+            [-98., 0.],
+            &[(11., 9.), (6., 33.), (7., 34.), (7., 35.), (4., 36.)],
+        );
+        s.turn(TILE, [-98., 0.], &[(4., 36.), (4., 40.), (0., 43.)]);
+    }
+}
+pub(super) fn santa_teresa(s: &mut Site) {
+    let pts = [
+        [-93., -22.],
+        [-17., -75.],
+        [79., -54.],
+        [91., 34.],
+        [-38., 81.],
+    ]
+    .map(Vec2::from);
+    s.polygon(GRASS, &pts, 0., 0.7);
+    circuit(
+        s,
+        STONE,
+        &pts,
+        0.,
+        if s.phase.is_some() { 2. } else { 8. },
+        5.,
+    );
+    if s.phase.is_some() {
+        return;
+    }
+    for p in pts {
+        let d = p.normalize();
+        s.polygon(
+            STONE,
+            &[
+                p - d * 21.,
+                p + d.perp() * 10.,
+                p + d * 10.,
+                p - d.perp() * 10.,
+            ],
+            0.,
+            9.,
+        );
+    }
+    for plan in [
+        [-23., -37., 53., 10.],
+        [35., -28., 35., 12.],
+        [58., 4., 12., 42.],
+        [-35., 27., 43., 13.],
+        [-56., -5., 14., 30.],
+    ] {
+        house(s, PALE, plan, 0., 6., 3.);
+    }
+}
