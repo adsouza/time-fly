@@ -379,6 +379,22 @@ mod tests {
     }
 
     #[test]
+    fn gateshead_clears_the_outer_bow_of_the_mapped_footway() {
+        let source = crate::settlement::tiles::mapped_neighbour_tests::flat_source_at(
+            54.9696651, -1.5997484, 0.,
+        );
+        let p = source
+            .works
+            .landmarks()
+            .find(|p| p.entry.id == "crossing-gateshead")
+            .unwrap();
+        // A surviving piece of the generic walk blocked the downstream exit.
+        let exit = p.point(0., 38.);
+        assert!(landmark_span(&source, exit, p.axis));
+        assert!(!landmark_span(&source, exit, p.axis.perp()));
+    }
+
+    #[test]
     fn modern_road_deltas_cross_rows_and_reset_each_frame() {
         let mut bytes = b"MR1\x02".to_vec();
         let header = |id: u64, width: f64, path| {

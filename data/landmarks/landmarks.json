@@ -79270,7 +79270,7 @@
       "anchor": [54.9696651, -1.5997484],
       "yaw_deg": 339,
       "footprint": {
-        "rect": [144, 74]
+        "rect": [144, 106]
       },
       "ground": {
         "kind": "fixed",
