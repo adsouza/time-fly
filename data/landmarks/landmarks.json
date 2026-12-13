@@ -64573,6 +64573,536 @@
           "top_m": 92.0
         }
       ]
+    },
+    {
+      "id": "washingtondc-washington-union-station",
+      "rank": 462,
+      "group": "washingtondc-washington-union-station",
+      "name": "Washington Union Station",
+      "category": "stations & transport",
+      "anchor": [38.89731, -77.00626],
+      "yaw_deg": 112,
+      "footprint": {
+        "rect": [191, 61]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1908,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-washington-union-station"
+          },
+          "caption": "Washington, D.C., 1908",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Washington_Union_Station"
+          ],
+          "top_m": 39.25
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-watergate-complex",
+      "rank": 463,
+      "group": "washingtondc-watergate-complex",
+      "name": "Watergate Complex",
+      "category": "offices & campuses",
+      "anchor": [38.89889, -77.05417],
+      "yaw_deg": 8,
+      "footprint": {
+        "rect": [188, 122]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1971,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-watergate-complex"
+          },
+          "caption": "Washington, D.C., 1971",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Watergate_complex"
+          ],
+          "top_m": 39.0
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-white-house",
+      "rank": 464,
+      "group": "washingtondc-white-house",
+      "name": "White House",
+      "category": "government & civic",
+      "anchor": [38.89778, -77.03639],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [111, 38]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-white-house"
+          },
+          "caption": "Washington, D.C., 1800",
+          "sources": [
+            "https://en.wikipedia.org/wiki/White_House"
+          ],
+          "top_m": 18.0
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-world-war-ii-memorial",
+      "rank": 465,
+      "group": "washingtondc-world-war-ii-memorial",
+      "name": "World War II Memorial",
+      "category": "monuments & public art",
+      "anchor": [38.88933, -77.04029],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [98, 65]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2004,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-world-war-ii-memorial"
+          },
+          "caption": "Washington, D.C., 2004",
+          "sources": [
+            "https://en.wikipedia.org/wiki/World_War_II_Memorial"
+          ],
+          "top_m": 13.0
+        }
+      ]
+    },
+    {
+      "id": "philadelphia-boathouse-row",
+      "rank": 466,
+      "group": "philadelphia-boathouse-row",
+      "name": "Boathouse Row",
+      "category": "streets, squares & districts",
+      "anchor": [39.969578, -75.187478],
+      "yaw_deg": 67,
+      "footprint": {
+        "rect": [115, 21]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1880,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "philadelphia-boathouse-row"
+          },
+          "caption": "Philadelphia, 1880",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Boathouse_Row"
+          ],
+          "top_m": 19.0
+        }
+      ]
+    },
+    {
+      "id": "philadelphia-elfreths-alley-museum",
+      "rank": 467,
+      "group": "philadelphia-elfreths-alley-museum",
+      "name": "Elfreth's Alley Museum",
+      "category": "museums & galleries",
+      "anchor": [39.9528, -75.1425],
+      "yaw_deg": 92,
+      "footprint": {
+        "rect": [56, 31]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1720,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "philadelphia-elfreths-alley-museum"
+          },
+          "caption": "Philadelphia, 1720",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Elfreth's_Alley"
+          ],
+          "top_m": 14.0
+        }
+      ]
+    },
+    {
+      "id": "philadelphia-fisher-fine-arts-library",
+      "rank": 468,
+      "group": "philadelphia-fisher-fine-arts-library",
+      "name": "Fisher Fine Arts Library",
+      "category": "education, science & libraries",
+      "anchor": [39.95139, -75.1925],
+      "yaw_deg": 101,
+      "footprint": {
+        "rect": [31, 52]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1891,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "philadelphia-fisher-fine-arts-library"
+          },
+          "caption": "Philadelphia, 1891",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fisher_Fine_Arts_Library"
+          ],
+          "top_m": 35.0
+        }
+      ]
+    },
+    {
+      "id": "philadelphia-frankford-avenue-bridge",
+      "rank": 469,
+      "group": "philadelphia-frankford-avenue-bridge",
+      "name": "Frankford Avenue Bridge",
+      "category": "bridges",
+      "anchor": [40.043526, -75.020553],
+      "yaw_deg": 41,
+      "footprint": {
+        "rect": [49, 14]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1697,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "philadelphia-frankford-avenue-bridge"
+          },
+          "caption": "Philadelphia, 1697",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Frankford_Avenue_Bridge"
+          ],
+          "top_m": 7.0
+        }
+      ]
+    },
+    {
+      "id": "philadelphia-franklin-institute",
+      "rank": 470,
+      "group": "philadelphia-franklin-institute",
+      "name": "Franklin Institute",
+      "category": "museums & galleries",
+      "anchor": [39.95824, -75.17312],
+      "yaw_deg": 104,
+      "footprint": {
+        "rect": [76, 91]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1934,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "philadelphia-franklin-institute"
+          },
+          "caption": "Philadelphia, 1934",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Franklin_Institute",
+            "https://mapcarta.com/21461790"
+          ],
+          "top_m": 36.0
+        }
+      ]
+    },
+    {
+      "id": "philadelphia-genos-steaks",
+      "rank": 471,
+      "group": "philadelphia-genos-steaks",
+      "name": "Geno's Steaks",
+      "category": "hotels, dining & retail",
+      "anchor": [39.933702, -75.158898],
+      "yaw_deg": 100,
+      "footprint": {
+        "rect": [19, 27]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1966,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "philadelphia-genos-steaks"
+          },
+          "caption": "Philadelphia, 1966",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Geno's_Steaks"
+          ],
+          "top_m": 10.0
+        }
+      ]
+    },
+    {
+      "id": "philadelphia-independence-hall",
+      "rank": 472,
+      "group": "philadelphia-independence-hall",
+      "name": "Independence Hall",
+      "category": "government & civic",
+      "anchor": [39.94889, -75.15],
+      "yaw_deg": 99,
+      "footprint": {
+        "rect": [74, 26]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1753,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "philadelphia-independence-hall"
+          },
+          "caption": "Philadelphia, 1753",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Independence_Hall"
+          ],
+          "top_m": 51.0
+        }
+      ]
+    },
+    {
+      "id": "philadelphia-john-f-kennedy-plaza-love-park",
+      "rank": 473,
+      "group": "philadelphia-john-f-kennedy-plaza-love-park",
+      "name": "John F. Kennedy Plaza / LOVE Park",
+      "category": "streets, squares & districts",
+      "anchor": [39.9542, -75.1657],
+      "yaw_deg": 102,
+      "footprint": {
+        "rect": [76, 56]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1965,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "philadelphia-john-f-kennedy-plaza-love-park"
+          },
+          "caption": "Philadelphia, 1965",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Love_Park"
+          ],
+          "top_m": 8.0
+        }
+      ]
+    },
+    {
+      "id": "philadelphia-liberty-bell-center",
+      "rank": 474,
+      "group": "philadelphia-liberty-bell-center",
+      "name": "Liberty Bell Center",
+      "category": "monuments & public art",
+      "anchor": [39.94944, -75.15028],
+      "yaw_deg": 98,
+      "footprint": {
+        "rect": [25, 75]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2003,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "philadelphia-liberty-bell-center"
+          },
+          "caption": "Philadelphia, 2003",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Liberty_Bell"
+          ],
+          "top_m": 11.0
+        }
+      ]
+    },
+    {
+      "id": "philadelphia-one-liberty-place",
+      "rank": 475,
+      "group": "philadelphia-one-liberty-place",
+      "name": "One Liberty Place",
+      "category": "towers & skyscrapers",
+      "anchor": [39.9522, -75.1678],
+      "yaw_deg": 100,
+      "footprint": {
+        "rect": [53, 54]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1987,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "philadelphia-one-liberty-place"
+          },
+          "caption": "Philadelphia, 1987",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Liberty_Place"
+          ],
+          "top_m": 288.0
+        }
+      ]
+    },
+    {
+      "id": "philadelphia-pats-king-of-steaks",
+      "rank": 476,
+      "group": "philadelphia-pats-king-of-steaks",
+      "name": "Pat's King of Steaks",
+      "category": "hotels, dining & retail",
+      "anchor": [39.933175, -75.159238],
+      "yaw_deg": 102,
+      "footprint": {
+        "rect": [24, 23]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1930,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "philadelphia-pats-king-of-steaks"
+          },
+          "caption": "Philadelphia, 1930",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pat's_King_of_Steaks"
+          ],
+          "top_m": 7.0
+        }
+      ]
+    },
+    {
+      "id": "philadelphia-philadelphia-city-hall",
+      "rank": 477,
+      "group": "philadelphia-philadelphia-city-hall",
+      "name": "Philadelphia City Hall",
+      "category": "government & civic",
+      "anchor": [39.9523944, -75.1635972],
+      "yaw_deg": 101,
+      "footprint": {
+        "rect": [123, 120]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1901,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "philadelphia-philadelphia-city-hall"
+          },
+          "caption": "Philadelphia, 1901",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Philadelphia_City_Hall"
+          ],
+          "top_m": 167.0
+        }
+      ]
     }
   ]
 }

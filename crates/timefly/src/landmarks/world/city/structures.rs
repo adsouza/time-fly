@@ -254,3 +254,29 @@ impl Site<'_> {
         }
     }
 }
+impl Site<'_> {
+    pub(super) fn arcades(&mut self, c: Colour, [x, z, w, d]: [f32; 4], a: f32, b: f32, n: usize) {
+        let l = w / n as f32;
+        self.block(c, [x, z, w, d], b - 1., b);
+        for i in 0..n {
+            let u = x - w / 2. + i as f32 * l;
+            if i != 0 {
+                self.block(STONE, [u, z, l * 0.09, d], a, b - 1.);
+            }
+            for sign in [-1., 1.] {
+                let slices = self.steps(16, 8, 4);
+                let at = |j: usize| {
+                    let t = j as f32 / slices as f32;
+                    Vec3::new(
+                        u + l * t,
+                        b - 1. - (b - a) * 0.56 * (2. * t - 1.).powi(2),
+                        z + sign * d * 0.46,
+                    )
+                };
+                for j in 0..slices {
+                    self.beam(c, at(j), at(j + 1), 0.55);
+                }
+            }
+        }
+    }
+}

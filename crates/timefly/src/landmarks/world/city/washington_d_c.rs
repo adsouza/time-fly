@@ -146,6 +146,32 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.belfry(STONE, [-15., 67., 15., 15.], 0., 71.);
             s.belfry(PALE, [0., -25., 21., 21.], 0., 92.);
         }
+        "washington-union-station" => {
+            s.masonry(WHITE, [0., 0., 189., 47.], 0., 24.);
+            s.barrel(METAL, [0., 0., 61., 59.], 19., 39.);
+            s.gate(PALE, [0., 24., 58., 9.], 0., 28.);
+            s.portico(PALE, [59., 24., 56., 9.], 0., 19.);
+            s.portico(PALE, [-59., 24., 56., 9.], 0., 19.);
+        }
+        "watergate-complex" => {
+            s.drum(WHITE, [51., 37., 84., 46.], 0., 36.);
+            s.drum(WHITE, [-51., 37., 84., 46.], 0., 36.);
+            s.drum(PALE, [0., -33., 114., 51.], 0., 39.);
+            s.lawn(GRASS, [0., 0., 43., 49.], 0., 1.);
+        }
+        "white-house" => {
+            s.masonry(WHITE, [0., 0., 51., 26.], 0., 18.);
+            s.portico(WHITE, [0., 15., 22., 7.], 0., 18.);
+            s.drum(WHITE, [0., -12., 18., 11.], 0., 16.);
+            s.masonry(WHITE, [40., 0., 29., 12.], 0., 9.);
+            s.masonry(WHITE, [-40., 0., 29., 12.], 0., 9.);
+        }
+        "world-war-ii-memorial" => {
+            s.pool(WATER, [0., 0., 67., 42.], 0., 1.2);
+            s.gate(PALE, [44., 0., 9., 8.], 0., 13.);
+            s.gate(PALE, [-44., 0., 9., 8.], 0., 13.);
+            s.pillars();
+        }
         _ => return None,
     }
     Some(())

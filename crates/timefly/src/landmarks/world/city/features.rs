@@ -381,6 +381,13 @@ impl Site<'_> {
             }
         }
     }
+    pub(super) fn pillars(&mut self) {
+        for i in 0..56 {
+            let p = radial(i, 56) * Vec2::new(44., 31.);
+            self.block(PALE, [p.x, p.y, 1.8, 1.8], 0., 5.);
+            self.block(COPPER, [p.x, p.y, 2., 2.], 4., 4.6);
+        }
+    }
 }
 impl Site<'_> {
     pub(super) fn deck(&mut self) {
@@ -388,6 +395,26 @@ impl Site<'_> {
             self.block(WHITE, [x, -12., 13., 2.], 18., 19.8);
             self.block(METAL, [x - 1., -12., 4., 11.], 18., 19.4);
             self.shard(TILE, [x - 6., -12., 2., 1.], 18., 22.);
+        }
+    }
+    pub(super) fn love(&mut self) {
+        for (dx, h, strokes) in [
+            (-1., 2.5, "0668"),
+            (1., 2.5, "02288660"),
+            (-1., 1., "0727"),
+            (1., 1., "0668033502"),
+        ] {
+            let at = |c: u8| {
+                let t = (c - b'0') as f32;
+                Vec3::new(
+                    dx + (t % 3. - 1.) * 0.72,
+                    h + 1.42 - (t / 3.).floor() * 0.7,
+                    19.,
+                )
+            };
+            for pair in strokes.as_bytes().as_chunks::<2>().0 {
+                self.beam(RED, at(pair[0]), at(pair[1]), 0.22);
+            }
         }
     }
     pub(super) fn rainbow(&mut self) {
