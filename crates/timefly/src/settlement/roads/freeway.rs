@@ -4,7 +4,6 @@ use super::*;
 use timefly_core::flight::obstacles::{Obstacle, SlabBottom};
 use timefly_core::settlement::OrientedRect;
 
-pub(in crate::settlement) const CONCRETE: [u8; 3] = [174, 169, 158];
 const MOTORWAY: u8 = 8;
 const RAMP: u8 = 16;
 const TWO_WAY: u8 = 32;
@@ -406,6 +405,7 @@ impl Span {
         &self,
         origin: DVec2,
         meshes: &mut HashMap<[u8; 3], Builder>,
+        concrete: &mut Builder,
         obstacles: &mut Vec<Obstacle>,
     ) -> Option<columns::Support> {
         let mut support = None;
@@ -423,7 +423,6 @@ impl Span {
         };
         let width = p[0].distance(p[3]).max(1.);
         if self.deck {
-            let concrete = meshes.entry(CONCRETE).or_default();
             let depth = if self.lanes == 0 {
                 (width * 0.14).clamp(0.4, 1.)
             } else {
@@ -605,7 +604,12 @@ mod tests {
         };
         let mut obstacles = Vec::new();
         let support = span
-            .draw(DVec2::ZERO, &mut HashMap::new(), &mut obstacles)
+            .draw(
+                DVec2::ZERO,
+                &mut HashMap::new(),
+                &mut Builder::default(),
+                &mut obstacles,
+            )
             .unwrap();
         assert!(obstacles.iter().all(|o| matches!(o, Obstacle::Slab { .. })));
         let blocked = |a, b| {
@@ -675,8 +679,10 @@ mod tests {
         assert!(spans[3].column.is_none());
         assert!(survey.freeway_levels.is_empty());
         let mut colours = HashMap::new();
-        spans[2].draw(DVec2::ZERO, &mut colours, &mut Vec::new());
-        assert_eq!(colours.len(), 3);
+        let mut concrete = Builder::default();
+        spans[2].draw(DVec2::ZERO, &mut colours, &mut concrete, &mut Vec::new());
+        assert!(!concrete.is_empty());
+        assert_eq!(colours.len(), 2);
         assert!(colours.values().all(|builder| !builder.is_empty()));
     }
 }

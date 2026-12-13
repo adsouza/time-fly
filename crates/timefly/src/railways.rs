@@ -49,6 +49,16 @@ const MAX_TILE_BYTES: u64 = 4 * 1024 * 1024;
 const RADIUS: f64 = 6000.;
 const TRAM_RADIUS: f64 = 2200.;
 const MAX_HALF_WIDTH: f64 = 5.;
+const BALLAST_LIFT: f64 = 0.12;
+const STREET_RAIL_LIFT: f64 = 0.32;
+const DISTANCE_LIFT: f64 = 0.0004;
+
+// The ballast texture catches up to street rail height 500 m from the
+// mesh centre. Taper the steel into its painted footprint by that point.
+fn railhead_rise(distance: f64) -> f32 {
+    (STREET_RAIL_LIFT - BALLAST_LIFT - distance * DISTANCE_LIFT).max(0.) as f32
+}
+
 // Include the canopy prefetch ring, tile diagonal, and 400 m between rebuilds.
 const RESERVE_RADIUS: f64 = 9000.;
 // Modern buildings cache whole 4 km tiles within 12 km. Cover the far
@@ -529,6 +539,8 @@ impl Build {
         let mut last: Option<(Vec3, bool, f32)> = None;
         let mut shared_before = false;
         let mut fitted_before = false;
+        let mut previous_rails = None;
+        let mut contacts = Vec::with_capacity(panels + 1);
         let mut supported = false;
         let mut wet_before = false;
         let mut s = 0.;
@@ -570,8 +582,8 @@ impl Build {
             } else {
                 (2. + dist / 1800.).min(MAX_HALF_WIDTH)
             };
-            let lift =
-                (if tram { 0.32 } else { 0.12 } + dist * 0.0004 - curvature_drop_m(dist)) as f32;
+            let surface = if tram { STREET_RAIL_LIFT } else { BALLAST_LIFT };
+            let lift = (surface + dist * DISTANCE_LIFT - curvature_drop_m(dist)) as f32;
             let mut heights = [-1., 1.].map(|sign| {
                 let q = p + side * sign * width + center;
                 drawn_ground_m(&scene.grid, &scene.settings, q.x, q.y, lod)
@@ -608,6 +620,20 @@ impl Build {
             if i > base {
                 self.indices.extend([i - 2, i - 1, i, i, i - 1, i + 1]);
             }
+            // At level crossings the steel continues through the paving,
+            // while the sleepers and gravel stay underneath it.
+            let [left, right] = [i, i + 1].map(|idx| Vec3::from(self.points[idx as usize]));
+            let steel = if !tram && mapped.is_none() && deck.is_none() && shared.is_none() {
+                railhead_rise(dist)
+            } else {
+                0.
+            };
+            let section = bridge::RailSection { left, right, steel };
+            if let Some(from) = previous_rails {
+                self.structures.railheads(from, section);
+            }
+            previous_rails = Some(section);
+            contacts.push(section.contact());
             if station <= panels && s >= step * station as f64 {
                 let here = Vec3::new(
                     p.x as f32,
@@ -699,24 +725,19 @@ impl Build {
             };
         }
         self.finish_strip(
-            base,
+            contacts,
             profile.class,
             profile.survey.unwrap_or(urban::Survey::GROUND).style,
         );
     }
 
-    fn finish_strip(&mut self, base: u32, class: u8, style: urban::Style) {
-        // Even a track with no scheduled traffic needs a clear right of way.
-        let centres = self.points[base as usize..]
-            .as_chunks::<2>()
-            .0
-            .iter()
-            .map(|pair| (Vec3::from(pair[0]) + Vec3::from(pair[1])) * 0.5);
-        for (a, b) in centres.clone().zip(centres.clone().skip(1)) {
+    fn finish_strip(&mut self, points: Vec<Vec3>, class: u8, style: urban::Style) {
+        // Traffic and clearance both follow the top of the steel, even when
+        // the sleepers are buried in the road and only the heads are visible.
+        for &[a, b] in points.array_windows() {
             self.beds.add_track(a, b, style);
         }
         if class != 0 {
-            let points = centres.collect();
             if class & streetcars::NETWORK != 0 {
                 self.trams.add(class & !streetcars::NETWORK, points);
             } else {
@@ -1150,10 +1171,8 @@ mod tests {
         ] {
             let mut build = Build::default();
             build.beds.center = DVec2::new(400., -800.);
-            for z in [-10., 10.] {
-                build.points.extend([[128., height, z], [130., height, z]]);
-            }
-            build.finish_strip(0, class, style);
+            let points = vec![Vec3::new(129., height, -10.), Vec3::new(129., height, 10.)];
+            build.finish_strip(points, class, style);
             // The shaft is in the adjacent bin and reaches 11 m, high enough
             // to touch a suspended car even though its beam is above the road.
             let column = |y| {
