@@ -1,0 +1,416 @@
+//! Short access lanes between a modelled deck and the dated street network.
+//! Resolve them from the same halo of projected roads on both sides of a tile
+//! boundary. They reserve space for generated lots but are never map evidence.
+use super::*;
+use timefly_core::{
+    landmarks::{Placed, State},
+    terrain::drawn::drawn_wet,
+};
+
+const REACH: f64 = 160.;
+
+#[derive(Clone, Copy)]
+pub(super) struct Landing {
+    point: DVec2,
+    outward: DVec2,
+    width: f64,
+}
+
+// Local road ends in metres, including the direction of curved approaches.
+// The landmark rectangle encompasses towers, cables and sometimes an entire
+// bend. Its ends need not coincide with either end of the travelled deck.
+// Rail-only spans use railways::crossing_track. Aqueducts have no road
+// until the separate Pitot carriageway at Pont du Gard.
+fn landings(p: &Placed, mut emit: impl FnMut(Landing)) {
+    let phase = p.stage.params.get("phase").and_then(|v| v.as_str());
+    if phase == Some("gap") {
+        return;
+    }
+    let mut lane = |[x, z]: [f64; 2], [dx, dz]: [f64; 2], width| {
+        emit(Landing {
+            point: p.point(x, z),
+            outward: (p.axis * dx + p.axis.perp() * dz).normalize(),
+            width,
+        });
+    };
+    let mut ends = |a, b, width| {
+        lane(a, [-1., 0.], width);
+        lane(b, [1., 0.], width);
+    };
+    let mut pair = |half: f64, width| ends([-half, 0.], [half, 0.], width);
+    match p.entry.id.as_str() {
+        "brooklyn-bridge" => pair(854.65, 14.),
+        "williamsburg-bridge" => pair(1113.0, 15.),
+        "manhattan-bridge" => pair(1044.5, 16.),
+        "queensboro-bridge" => pair(1131.5, 14.),
+        "triborough-bridge" => pair(824.0, 16.),
+        "golden-gate-bridge" => pair(1356.5, 18.),
+        "tower-bridge" => pair(160.15, 9.),
+        "sydney-harbour-bridge" if p.stage.state != State::Begun => pair(574.5, 21.),
+        "millau-viaduct" => pair(1230.0, 16.),
+        "ponte-vecchio" => pair(50.5, 6.),
+        "newyorkcity-george-washington-bridge" => ends([-725.0, 0.0], [1050.0, 0.0], 21.),
+        "newyorkcity-verrazzanonarrows-bridge" => pair(1615.0, 22.),
+        "sanfrancisco-san-franciscooakland-bay-bridge" => ends([-1925.0, 0.0], [1550.0, 0.0], 20.),
+        "london-millennium-bridge" => pair(162.5, 4.),
+        "philadelphia-frankford-avenue-bridge" => pair(23.5, 7.),
+        "vancouver-capilano-suspension-bridge" => pair(68.5, 1.5),
+        "paris-pont-alexandre-iii" => pair(80.0, 18.),
+        "paris-pont-diena" => pair(77.0, 18.),
+        "paris-pont-de-bir-hakeim" => pair(118.5, 10.),
+        "paris-pont-des-arts" => pair(77.0, 6.),
+        "paris-pont-neuf" => pair(119.0, 13.),
+        "amsterdam-magere-brug" => pair(40.0, 4.),
+        "amsterdam-torensluis" => pair(20.5, 10.),
+        "copenhagen-circle-bridge" => pair(20.5, 3.),
+        "singapore-anderson-bridge" => pair(35.0, 8.),
+        "singapore-esplanade-bridge" => pair(142.0, 18.),
+        "singapore-helix-bridge" => pair(140.0, 4.),
+        "rome-ponte-santangelo" => pair(67.5, 6.),
+        "detroit-ambassador-bridge" => pair(1040.0, 14.),
+        "austin-ann-w-richards-congress-avenue-bridge" => pair(145.0, 16.),
+        "crossing-stari-most" => pair(23.0, 3.),
+        "crossing-golden" => {
+            for s in [-1., 1.] {
+                lane([58. * s, 19.2], [s, 2.48], 3.);
+            }
+        }
+        "crossing-kintai" => pair(95.0, 4.),
+        "crossing-dom-luis" => pair(197.0, 8.),
+        "crossing-khaju" => pair(69.0, 5.),
+        "crossing-puente-nuevo" => pair(33.0, 7.),
+        "crossing-chengyang" => pair(32.0, 3.),
+        "crossing-victoria-falls" => pair(99.0, 7.),
+        "crossing-gateshead" => pair(63.0, 4.),
+        "crossing-jk" => pair(600.0, 16.),
+        "crossing-vizcaya" => pair(80.0, 6.),
+        "crossing-rialto" => ends([-40.0, 0.0], [34.0, 0.0], 5.),
+        "crossing-charles" => pair(256.0, 8.),
+        "crossing-qeswachaka" => pair(14.0, 1.2),
+        "crossing-akashi" => ends([-2380.0, 0.0], [2900.0, 0.0], 20.),
+        "crossing-bixby" => pair(109.0, 8.),
+        "crossing-chain" => pair(187.0, 12.),
+        "crossing-henderson" => pair(137.0, 4.),
+        "crossing-howrah" => pair(352.0, 15.),
+        "crossing-erasmus" => pair(401.0, 16.),
+        "crossing-nongriat" => pair(11.0, 1.4),
+        "crossing-dragon" => pair(333.0, 17.),
+        "crossing-clifton" => pair(206.0, 7.),
+        "crossing-huajiang" => pair(1445.0, 18.),
+        "crossing-sea-cliff" => pair(224.0, 8.),
+        "crossing-old-london" => pair(140.0, 8.),
+        "mont-saint-michel-causeway" => {
+            // At the mount the road meets the gate. Only continue inland.
+            lane([959., 0.], [1., 0.], 7.);
+        }
+        "pont-du-gard" if phase == Some("road") => ends([-101., -5.9], [67., -5.9], 5.),
+        "sandiego-san-diegocoronado-bridge" => {
+            lane([-1110., -368.], [-73., -216.], 13.);
+            lane([1181., -196.], [125., -44.], 13.);
+        }
+        "crossing-octavio-frias" => {
+            for s in [-1., 1.] {
+                lane([370. * s, 237.], [s, 0.95], 10.);
+                lane([370. * s, -7.], [s, 0.29], 10.);
+            }
+        }
+        "crossing-sheikh-zayed" => {
+            for z in [-12., 12.] {
+                ends([-421., z], [421., z], 12.);
+            }
+        }
+        "crossing-oresund" => {
+            lane([-3540., -313.29], [-1., -0.177], 17.);
+            lane([4270., -401.12], [1., -0.188], 17.);
+        }
+        "crossing-maputo" => {
+            lane([-1510., 0.], [-1., 0.], 17.);
+            lane([1240., -470.], [-0.22, -1.], 17.);
+        }
+        "crossing-avignon" => {
+            if phase != Some("remnant") {
+                lane([-451., 0.], [-1., 0.], 4.);
+            }
+            lane([451., 0.], [1., 0.], 4.);
+        }
+        _ => {}
+    }
+}
+
+impl Landing {
+    // Find an ordinary street ahead, never a tunnel, a parallel bridge
+    // below the deck or a grade-separated road crossing above the quay.
+    fn target(self, roads: &Network) -> Option<DVec2> {
+        let mut best = REACH;
+        let mut target = None;
+        let mut consider = |a: DVec2, b: DVec2, width: f64| {
+            let d = b - a;
+            if d.length_squared() < 0.01 || width < (self.width * 0.3).min(4.) {
+                return;
+            }
+            let project = |q: DVec2| a + d * ((q - a).dot(d) / d.length_squared()).clamp(0., 1.);
+            let nearest = project(self.point);
+            if nearest.distance(self.point) <= width * 0.5 + 0.5 {
+                best = 0.;
+                target = Some(self.point);
+                return;
+            }
+            let q = project(self.point + self.outward * 24.);
+            let v = q - self.point;
+            let forward = v.dot(self.outward);
+            let across = v.perp_dot(self.outward).abs();
+            let score = v.length() + across * 0.4;
+            if forward > 1. && across <= forward + self.width && score < best {
+                best = score;
+                target = Some(q);
+            }
+        };
+        for edge in &roads.edges {
+            if edge.crossing == 0
+                && [edge.a, edge.b]
+                    .into_iter()
+                    .all(|v| roads.nodes.get(&node(v)).is_none_or(|n| n.lift < 0.1))
+            {
+                consider(edge.a, edge.b, edge.width);
+            }
+        }
+        for road in &roads.profiles {
+            if [road.start, road.end]
+                .into_iter()
+                .all(|v| roads.nodes[&node(v)].lift < 0.1)
+            {
+                consider(road.start, road.end, 7.);
+            }
+        }
+        target
+    }
+
+    // No survey in this period? Look for a dry route off the abutment
+    // and out onto the bank. Reject routes through mapped buildings and
+    // score the alternatives by total climb and departure from the deck.
+    fn route(
+        self,
+        source: &SettlementSource,
+        survey: &Survey,
+        target: Option<DVec2>,
+    ) -> Option<DVec2> {
+        let mut best = f64::INFINITY;
+        let mut route = None;
+        let run = (self.width * 10.).clamp(48., 140.);
+        let side = self.outward.perp();
+        let rays = [0., -0.45, 0.45, -1., 1.].into_iter().map(|turn: f64| {
+            (
+                self.point + (self.outward + side * turn).normalize() * run,
+                turn.abs() * 0.08,
+            )
+        });
+        let h = |p: DVec2| blended_height_m(&source.grid, p.x, p.y);
+        'route: for (end, mut score) in target.into_iter().map(|p| (p, 0.)).chain(rays) {
+            let d = end - self.point;
+            let length = d.length();
+            let rect = timefly_core::settlement::OrientedRect {
+                centre: ((self.point + end) * 0.5).to_array(),
+                yaw: (-d.y).atan2(d.x),
+                half: [length * 0.5, self.width * 0.5],
+            };
+            if survey.blocks.overlaps(&rect) {
+                continue;
+            }
+            let shoulder = d.perp() * (self.width * 0.5 / length);
+            let n = (length / 4.).ceil() as usize;
+            let mut prev = h(self.point);
+            for i in 1..=n {
+                let p = self.point + d * (i as f64 / n as f64);
+                if [p, p + shoulder, p - shoulder]
+                    .iter()
+                    .any(|q| drawn_wet(&source.grid, q.x, q.y))
+                {
+                    continue 'route;
+                }
+                let y = h(p);
+                score += f64::from((y - prev).abs()) / length;
+                prev = y;
+            }
+            if score < best {
+                best = score;
+                route = Some(end);
+            }
+            if target == Some(end) || best < 0.035 {
+                break;
+            }
+        }
+        route
+    }
+
+    fn draw(
+        self,
+        roads: &Network,
+        source: &SettlementSource,
+        key: SettlementTileKey,
+        survey: &mut Survey,
+    ) {
+        let target = self.target(roads);
+        if target == Some(self.point) {
+            return;
+        }
+        let Some(end) = self.route(source, survey, target) else {
+            return;
+        };
+        let rect = key.rect();
+        let lo = DVec2::from(rect.min_m);
+        let hi = lo + rect.size_m;
+        let width = self.width;
+        let n = (self.point.distance(end) / 4.).ceil() as usize;
+        let h = |p: DVec2| drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
+        let axis = (end - self.point).normalize();
+        let half = axis.perp() * width * 0.5;
+        let colour = if source.grid.spec.snapshot.calendar_year() < 1850. || width < 4. {
+            [157, 136, 111]
+        } else {
+            [120, 116, 111]
+        };
+        // Keep this conjectural link out of the measured grade graph and
+        // frontage index. Split before clipping so neighbours agree on grade.
+        let mut a = self.point;
+        for i in 1..=n {
+            let b = self.point.lerp(end, i as f64 / n as f64);
+            let ground = Arc::make_mut(&mut survey.generated_only);
+            ground.insert([a + half, b - half, a - half]);
+            ground.insert([a + half, b + half, b - half]);
+            if let Some((u, v)) = clip(a, b, lo, hi) {
+                let mid = (u + v) * 0.5;
+                let cell = (mid / CHUNK_M).floor().as_ivec2();
+                let corners = [u + half, v + half, v - half, u - half]
+                    .map(|p| Vec3::new(p.x as f32, h(p) + 0.18, p.y as f32));
+                Arc::make_mut(&mut survey.chunks)
+                    .entry((cell.x, cell.y))
+                    .or_default()
+                    .roads
+                    .push(Strip { corners, colour });
+            }
+            a = b;
+        }
+    }
+}
+
+impl Network {
+    pub(in crate::settlement) fn collect_landings(
+        &mut self,
+        source: &SettlementSource,
+        key: SettlementTileKey,
+    ) {
+        for site in source.works.landmarks() {
+            landings(site, |end| {
+                if key.distance_m(end.point) <= REACH + end.width {
+                    self.landings.push(end);
+                }
+            });
+        }
+    }
+
+    pub(super) fn draw_landings(
+        &mut self,
+        source: &SettlementSource,
+        key: SettlementTileKey,
+        survey: &mut Survey,
+    ) {
+        for end in std::mem::take(&mut self.landings) {
+            end.draw(self, source, key, survey);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::settlement::tiles::mapped_neighbour_tests::flat_source_at;
+    use timefly_core::{
+        deep_time::YearsBp,
+        geo::{geo_to_render, latlon_to_geo},
+        landmarks,
+        region::grid::RegionSpec,
+    };
+
+    fn site(id: &str, year: i32) -> (Placed, Vec<Landing>) {
+        let table = landmarks::table::shipped();
+        let [lat, lon] = table.entries.iter().find(|e| e.id == id).unwrap().anchor;
+        let spec = RegionSpec::new(
+            geo_to_render(latlon_to_geo(lat, lon)),
+            YearsBp::of_year(year),
+            1,
+        );
+        let bridge = landmarks::for_region_in(table, &spec)
+            .into_iter()
+            .find(|p| p.entry.id == id)
+            .unwrap();
+        let mut ends = vec![];
+        landings(&bridge, |l| ends.push(l));
+        (bridge, ends)
+    }
+
+    #[test]
+    fn approaches_follow_only_travelled_decks() {
+        for (id, year) in [
+            ("sydney-harbour-bridge", 1930),
+            ("crossing-chain", 1945),
+            ("pont-du-gard", 50),
+            ("forth-bridge", 1900),
+        ] {
+            assert!(site(id, year).1.is_empty(), "{id}");
+        }
+        assert_eq!(site("pont-du-gard", 1747).1.len(), 2);
+        assert_eq!(site("crossing-avignon", 1250).1.len(), 2);
+        let (p, ends) = site("crossing-avignon", 1669);
+        assert_eq!(ends.len(), 1);
+        assert_eq!(ends[0].point, p.point(451., 0.));
+        let (p, ends) = site("crossing-maputo", 2018);
+        assert_eq!(ends[1].point, p.point(1240., -470.));
+        assert!(ends[1].outward.dot(p.axis.perp()) < -0.95);
+        assert_eq!(site("crossing-octavio-frias", 2010).1.len(), 4);
+    }
+
+    fn landing() -> Landing {
+        Landing {
+            point: DVec2::new(8., 10.),
+            outward: DVec2::X,
+            width: 4.,
+        }
+    }
+
+    #[test]
+    fn tie_to_a_street_ahead_without_doubling_a_road_or_joining_an_overpass() {
+        let mut network = Network::default();
+        let cross = |x, crossing| Edge {
+            a: DVec2::new(x, -20.),
+            b: DVec2::new(x, 20.),
+            width: 5.,
+            colour: [0; 3],
+            crossing,
+        };
+        network
+            .edges
+            .extend([cross(16., 1), cross(-5., 0), cross(50., 0)]);
+        assert_eq!(landing().target(&network), Some(DVec2::new(50., 10.)));
+        network.edges.push(cross(9., 0));
+        assert_eq!(landing().target(&network), Some(landing().point));
+    }
+
+    #[test]
+    fn an_unsurveyed_approach_needs_a_dry_bank_and_reserves_generated_lots_only() {
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let mut survey = Survey::default();
+        let dry = flat_source_at(43., 5., 5.);
+        let wet = flat_source_at(43., 5., -5.);
+        let mut network = Network::default();
+        network.landings.push(landing());
+        assert!(network.pending());
+        network.step(&wet, key, &mut survey);
+        assert!(survey.chunks.is_empty());
+        network.landings.push(landing());
+        network.step(&dry, key, &mut survey);
+        assert!(!network.pending());
+        assert!(survey.generated_only.near(24., 10., 0.2));
+        assert!(survey.ground.is_empty());
+        assert!(survey.chunks.values().any(|c| !c.roads.is_empty()));
+    }
+}

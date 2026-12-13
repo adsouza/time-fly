@@ -389,7 +389,11 @@ impl SurveyPacks<'_, '_> {
                 waiting = true;
             }
         }
-        (!waiting).then_some(inputs)
+        if waiting {
+            return None;
+        }
+        inputs.roads.collect_landings(source, key);
+        Some(inputs)
     }
 }
 

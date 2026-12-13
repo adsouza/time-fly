@@ -252,6 +252,14 @@ At Avignon and Kintai the channels persist between the loss of one bridge
 and the construction of its successor. After Old London Bridge disappears,
 the tidal channel stays marked for rock placement without grading the banks.
 These sites have no landmark mesh, collision or reservation while absent.
+
+Road and path connections use the deck ends in
+`timefly/src/settlement/roads/grades/approaches.rs`. Keep these in sync
+with curved decks, separate carriageways and dated changes of use. Each
+approach looks for a ground street on the active map. In periods with
+sparse coverage, short conjectural access lanes follow the bank. They
+reserve generated lots without creating surveyed streets or addresses.
+Rail-only crossings follow the track alignment separately.
 The model and the landing profiles in
 `timefly_core/src/worldgen/generate/surveyed_valleys/crossings.rs` use metres
 along and across the same axis. Update both when changing the span.

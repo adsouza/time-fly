@@ -840,6 +840,21 @@ mod tests {
     }
 
     #[test]
+    fn congress_avenue_continues_onto_the_bank_beyond_the_deck() {
+        let (grid, p) = graded_site("austin-ann-w-richards-congress-avenue-bridge", 1910);
+        for x in (145..=240).step_by(5) {
+            for z in [-8., 0., 8.] {
+                let q = p.point(f64::from(x), z);
+                let h = blended_height_m(&grid, q.x, q.y) - p.entry.ground.height_m.unwrap() as f32;
+                assert!(
+                    (h - 15.).abs() < 0.25 && !drawn_wet(&grid, q.x, q.y),
+                    "{x} {z}"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn original_bridges_have_dry_landings_and_open_channels() {
         // Exercise the production placement and feature path on a displaced
         // coarse grid, including neighbours that share the same river.

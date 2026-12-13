@@ -266,6 +266,9 @@ impl Site<'_> {
             }
             "austin-ann-w-richards-congress-avenue-bridge" => {
                 self.quay(145., 15., 118., 120.);
+                // Continue Congress Avenue through the low patch behind
+                // the north abutment to the street on the far side.
+                self.bank([145., 245.], [-19., 19.], 14.9, 42.);
                 self.course(
                     &[
                         [146., -1240.],
