@@ -498,6 +498,14 @@ Modern metro roads: (c) OpenStreetMap contributors, ODbL. Source tiles from
 OpenFreeMap, using the OpenMapTiles schema. https://www.openstreetmap.org/copyright
 https://openfreemap.org/  https://openmaptiles.org/
 
+Historical bridge approaches (ODbL 1.0)
+(c) Ville de Paris, Direction de l’Urbanisme
+https://opendata.paris.fr/explore/dataset/troncon_voie/
+https://opendata.paris.fr/explore/dataset/denominations-emprises-voies-actuelles/
+(c) OpenStreetMap contributors and OpenHistoricalMap contributors
+https://www.openstreetmap.org/copyright  https://www.openhistoricalmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+
 Sultan Ahmed Mosque, Amrit Sarovar, Sacsayhuaman, Prambanan, Carnac,
 Uffington White Horse and Segovia survey geometry: (c) OpenStreetMap
 contributors, ODbL 1.0. https://www.openstreetmap.org/copyright

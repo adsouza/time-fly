@@ -7,6 +7,9 @@ compiled into the game by `timefly_core::landmarks`.
 `landmarks.json` holds one entry per landmark. A catalog rank that covers a group (Giza's three
 pyramids) has one entry per structure, all with that rank.
 
+The [historical bridge approaches](sites/bridge_routes/README.md) list the dated street,
+railway and tram connections that supplement the regional maps at individual crossings.
+
 | Field | Meaning |
 |---|---|
 | `id` | Stable ID: lowercase letters, digits and hyphens |

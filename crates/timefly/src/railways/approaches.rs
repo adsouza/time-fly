@@ -119,7 +119,10 @@ impl RailCrossing {
         let delta = b - a;
         let t = (p.centre - a).dot(delta) / delta.length_squared();
         let sydney = p.entry.id == "sydney-harbour-bridge";
-        (!tram || p.entry.id == "crossing-erasmus" || (sydney && year < 1958))
+        (!tram
+            || p.entry.id == "crossing-erasmus"
+            || (p.entry.id == "crossing-dom-luis" && (1908..1959).contains(&year))
+            || (sydney && year < 1958))
             && (a + delta * t.clamp(0., 1.)).distance(p.centre)
                 <= p.half.length() + if sydney { 400. } else { 300. }
     }
