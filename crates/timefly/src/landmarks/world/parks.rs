@@ -239,3 +239,68 @@ pub(super) fn ibirapuera(s: &mut Site) {
         });
     }
 }
+pub(super) fn chapultepec(s: &mut Site) {
+    s.turn(GRASS, [0., 0.], &[(110., 0.), (85., 22.), (65., 29.)]);
+    grove(
+        s,
+        38,
+        |t| (Vec2::from_angle(TAU * t) * 90.).into(),
+        12.,
+        22.,
+    );
+    s.block(STONE, [0., 0., 122., 68.], 23., 30.);
+    for z in [-25., 25.] {
+        s.block([189, 148, 82], [0., z, 112., 16.], 30., 44.);
+        s.colonnade(PALE, [0., z + 8., 108.], 31., 44., 21, 1.7);
+        s.block(PALE, [0., z, 114., 18.], 44., 45.);
+    }
+    s.block(GRASS, [24., 0., 54., 32.], 30., 30.7);
+    for z in [-9., 9.] {
+        grove(s, 7, |t| [56. * t, z], 30.7, 6.);
+    }
+    s.turn(PALE, [-38., 0.], &[(13., 30.), (13., 49.), (14., 50.)]);
+    s.ring(STONE, Vec2::new(-38., 0.), [13., 14.], 50., 52.);
+    s.beam(
+        DARK,
+        Vec3::new(-38., 50., 0.),
+        Vec3::new(-38., 71., 0.),
+        0.35,
+    );
+}
+pub(super) fn kirstenbosch(s: &mut Site) {
+    lawn(s, 0., 0., 66., 48.);
+    for (z, h) in [(-31., 15.), (-15., 11.), (11., 8.), (29., 12.)] {
+        grove(
+            s,
+            15,
+            |t| [-48. + 100. * t, z + 5. * (t * TAU * 3.).cos()],
+            0.55,
+            h,
+        );
+    }
+    if s.phase.is_some() {
+        return;
+    }
+    let path = |t: f32| {
+        Vec3::new(
+            -53. + 106. * t,
+            1. + 11. * (PI * t).sin(),
+            16. * (TAU * t).sin(),
+        )
+    };
+    let n = s.steps(54, 28, 14);
+    for i in 0..n {
+        let t = i as f32 / n as f32;
+        let a = path(t);
+        let b = path((i + 1) as f32 / n as f32);
+        s.beam(BARK, a, b, 1.1);
+        for side in [-1., 1.] {
+            let d = Vec3::new(0., 1.7, side * 1.4);
+            s.rod(PALE, a + d, b + d, 0.21);
+            s.rod(WHITE, a - Vec3::Y, a + d, 0.16);
+        }
+        if i % 4 == 0 {
+            s.beam(TILE, a.with_y(0.6), a, 0.4);
+        }
+    }
+}

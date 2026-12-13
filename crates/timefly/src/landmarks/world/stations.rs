@@ -166,3 +166,74 @@ pub(super) fn antwerpen_centraal(s: &mut Site) {
     s.taper(PALE, [0., 113., 26., 7.], 26., 36., [1., 7.]);
     clock(s, 0., 117., 29., 2.4);
 }
+pub(super) fn kanazawa(s: &mut Site) {
+    s.block(STONE, [0., -39., 136., 48.], 0., 19.);
+    s.block(GLASS, [0., -39., 137., 49.], 9., 16.);
+    if s.phase.is_some() {
+        return;
+    }
+    let arch =
+        |u: f32, v: f32| Vec3::new(104. * (u - 0.5), 10. + 19. * (PI * u).sin(), -16. + 52. * v);
+    s.shell([112, 162, 178], 20, 4, arch);
+    for i in 0..=20 {
+        let u = i as f32 / 20.;
+        s.rod(WHITE, arch(u, 0.), arch(u, 1.), 0.35);
+        for j in 0..7 {
+            let v = j as f32 / 6.;
+            if i < 20 {
+                s.rod(WHITE, arch(u, v), arch(u + 0.05, v), 0.38);
+            }
+        }
+    }
+    for side in [-1., 1.] {
+        for i in 0..6 {
+            s.beam(
+                WHITE,
+                Vec3::new(52. * side, 0., 10. * i as f32 - 15.),
+                Vec3::new(52. * side, 10., 10. * i as f32 - 15.),
+                0.55,
+            );
+        }
+        let c = Vec2::new(side * 7., 50.);
+        for i in 0..20 {
+            let r = radial(i, 20) * 3.;
+            s.beam(
+                RED,
+                point(c + r, 0.),
+                point(c + Vec2::from_angle(2.3 * side).rotate(r), 13.),
+                0.34,
+            );
+        }
+    }
+    for j in 0..4 {
+        s.shell(BRICK, 16, 1, |u, v| {
+            Vec3::new(
+                26. * (u - 0.5),
+                13. + j as f32 * 0.75 + 7. * (u - 0.5).powi(2),
+                46. + 8. * v,
+            )
+        });
+    }
+}
+pub(super) fn st_pancras(s: &mut Site) {
+    shed(s, [0., -25., 73., 218.], 12., 18., 7);
+    if s.phase.is_none() {
+        tracks(s, [0., -177., 72., 86.], 7);
+        s.block(METAL, [0., -174., 72., 82.], 8., 9.);
+        s.colonnade(DARK, [0., -207., 70.], 0., 8., 7, 1.);
+    }
+    for x in [-54., -18., 18., 54.] {
+        let z = 93. - x * x * 0.004;
+        s.block(BRICK, [x, z, 36., 25.], 0., 28.);
+        s.taper(TILE, [x, z, 37., 26.], 28., 39., [31., 3.]);
+        for y in [2., 11., 20.] {
+            arcade(s, [x, z + 12.5, 34.], y, 6., 7);
+        }
+        for dx in [-13., 12.] {
+            s.block(BRICK, [x + dx, z, 2., 5.], 30., 42.);
+        }
+    }
+    s.block(RED, [54., 87., 14., 14.], 0., 55.);
+    s.taper(TILE, [54., 87., 15., 15.], 55., 82., [0.4, 0.4]);
+    clock(s, 54., 94.3, 47., 4.);
+}

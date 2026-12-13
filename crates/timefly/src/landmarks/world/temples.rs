@@ -156,3 +156,42 @@ pub(super) fn kinkaku_ji(s: &mut Site) {
     }
     s.roundel(GOLD, [0., -3.], &[(0.67, 13.5), (0., 15.5)]);
 }
+pub(super) fn kiyomizu(s: &mut Site) {
+    s.block(ROCK, [0., -14., 55., 23.], 0., 13.);
+    s.block([125, 70, 37], [0., 3., 39., 19.], 12.7, 14.);
+    for x in -5..=5 {
+        for z in [1., 6., 11.] {
+            s.block(ROCK, [x as f32 * 3.6, z, 0.9, 0.9], 0., 13.);
+            for y in [4., 9.] {
+                s.block(ROCK, [x as f32 * 3.6, z, 1., 6.], y, y + 0.7);
+            }
+        }
+    }
+    for y in [4., 9., 14.] {
+        s.block(ROCK, [0., 11., 39., 1.], y, y + 0.65);
+    }
+    s.pavilion([0., -10., 40., 27.], 13., 11., [100, 83, 70]);
+    s.colonnade(ROCK, [0., 12., 38.], 14., 15., 16, 0.26);
+    s.block(ROCK, [0., 12., 39., 0.3], 15., 15.4);
+}
+pub(super) fn qufu(s: &mut Site) {
+    s.block(STONE, [0., 0., 133., 330.], 0., 1.);
+    for x in [-58., 58.] {
+        for i in -3..=3 {
+            s.pavilion([x, i as f32 * 43., 15., 35.], 1., 5., GOLD);
+        }
+    }
+    for z in [-139., -39., 28., 89., 148.] {
+        s.pavilion([0., z, 44., 22.], 1., 8., GOLD);
+    }
+    s.block(PALE, [0., -86., 62., 42.], 0., 5.);
+    s.pavilion([0., -86., 52., 30.], 5., 14., GOLD);
+    s.pavilion([0., -86., 42., 26.], 22., 8., GOLD);
+    s.stairs([0., -58., 14., 15.], 1., 5.);
+    for x in [-32., 32.] {
+        for i in 0..11 {
+            let z = -18. + i as f32 * 14.;
+            s.roundel([52, 105, 65], [x, z], &[(2., 1.), (6., 8.), (0., 19.)]);
+        }
+    }
+}

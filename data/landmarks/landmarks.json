@@ -56060,6 +56060,308 @@
           ]
         }
       ]
+    },
+    {
+      "id": "chapultepec",
+      "rank": 226,
+      "group": "chapultepec",
+      "name": "Bosque de Chapultepec",
+      "category": "park",
+      "anchor": [19.42044, -99.18194],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [228, 228]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1866,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chapultepec"
+          },
+          "caption": "An imperial residence crowns the wooded hill",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chapultepec",
+            "https://en.wikipedia.org/wiki/Chapultepec_Castle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kirstenbosch",
+      "rank": 227,
+      "group": "kirstenbosch",
+      "name": "Kirstenbosch National Botanical Garden",
+      "category": "park",
+      "anchor": [-33.9875, 18.4325],
+      "yaw_deg": 63,
+      "footprint": {
+        "rect": [140, 104]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1913,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kirstenbosch",
+            "phase": "garden"
+          },
+          "caption": "A botanical garden takes root below Table Mountain",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kirstenbosch_National_Botanical_Garden",
+            "https://www.sanbi.org/gardens/kirstenboch/tours/tree-canopy-walkway/"
+          ]
+        },
+        {
+          "from": 2014,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kirstenbosch"
+          },
+          "caption": "The Boomslang winds through the arboretum canopy",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kirstenbosch_National_Botanical_Garden",
+            "https://www.sanbi.org/gardens/kirstenboch/tours/tree-canopy-walkway/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kanazawa",
+      "rank": 228,
+      "group": "kanazawa",
+      "name": "Kanazawa Station",
+      "category": "train station",
+      "anchor": [36.578269, 136.647762],
+      "yaw_deg": 330,
+      "footprint": {
+        "rect": [144, 134]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1990,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kanazawa",
+            "phase": "station"
+          },
+          "caption": "An elevated rail station serves Kanazawa",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kanazawa_Station",
+            "https://visitkanazawa.jp/en/itineraries/detail_74.html"
+          ]
+        },
+        {
+          "from": 2005,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kanazawa"
+          },
+          "caption": "The timber Tsuzumi Gate stands before the glass dome",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kanazawa_Station",
+            "https://visitkanazawa.jp/en/itineraries/detail_74.html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-pancras",
+      "rank": 229,
+      "group": "st-pancras",
+      "name": "St Pancras International",
+      "category": "train station",
+      "anchor": [51.53, -0.12528],
+      "yaw_deg": 70,
+      "footprint": {
+        "rect": [150, 444]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 18
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1876,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "st-pancras",
+            "phase": "hotel"
+          },
+          "caption": "A Gothic hotel fronts the iron train shed",
+          "sources": [
+            "https://en.wikipedia.org/wiki/St_Pancras_railway_station"
+          ]
+        },
+        {
+          "from": 2007,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "st-pancras"
+          },
+          "caption": "Extended platforms take international trains under the new canopy",
+          "sources": [
+            "https://en.wikipedia.org/wiki/St_Pancras_railway_station"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shah-isfahan",
+      "rank": 230,
+      "group": "shah-isfahan",
+      "name": "Shah Mosque",
+      "category": "mosque",
+      "anchor": [32.65444, 51.6775],
+      "yaw_deg": 136,
+      "footprint": {
+        "rect": [114, 152]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 13
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1630,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "shah-isfahan"
+          },
+          "caption": "The entrance turns from the square toward the prayer hall",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shah_Mosque_(Isfahan)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xian-mosque",
+      "rank": 231,
+      "group": "xian-mosque",
+      "name": "Great Mosque of Xi’an",
+      "category": "mosque",
+      "anchor": [34.26333, 108.93639],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [52, 230]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1392,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "xian-mosque"
+          },
+          "caption": "Tiled gateways lead west through a sequence of courts",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Xi%27an"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kiyomizu",
+      "rank": 232,
+      "group": "kiyomizu",
+      "name": "Kiyomizu-dera",
+      "category": "temple",
+      "anchor": [34.995, 135.785],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [60, 54]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "cut_m": 10,
+        "walled": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1633,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kiyomizu"
+          },
+          "caption": "A timber stage projects from the hillside",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kiyomizu-dera"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qufu",
+      "rank": 233,
+      "group": "qufu",
+      "name": "Temple of Confucius",
+      "category": "temple",
+      "anchor": [35.59667, 116.98417],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [144, 338]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 17
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1730,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "qufu"
+          },
+          "caption": "Golden roofs mark the approach to Dacheng Hall",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Confucius,_Qufu"
+          ]
+        }
+      ]
     }
   ]
 }

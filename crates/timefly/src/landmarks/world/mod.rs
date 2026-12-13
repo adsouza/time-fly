@@ -115,6 +115,14 @@ pub(super) fn build(id: &str, phase: Option<&str>, lod: Lod) -> Option<Model> {
         "faisal" => mosques::faisal(&mut s),
         "meenakshi" => temples::meenakshi(&mut s),
         "kinkaku-ji" => temples::kinkaku_ji(&mut s),
+        "chapultepec" => parks::chapultepec(&mut s),
+        "kirstenbosch" => parks::kirstenbosch(&mut s),
+        "kanazawa" => stations::kanazawa(&mut s),
+        "st-pancras" => stations::st_pancras(&mut s),
+        "shah-isfahan" => mosques::shah_isfahan(&mut s),
+        "xian-mosque" => mosques::xian_mosque(&mut s),
+        "kiyomizu" => temples::kiyomizu(&mut s),
+        "qufu" => temples::qufu(&mut s),
         _ => return None,
     }
     Some(s.m)
@@ -313,6 +321,26 @@ impl Site<'_> {
                     top + 0.1,
                 );
             }
+        }
+    }
+}
+impl Site<'_> {
+    fn pavilion(&mut self, [x, z, l, w]: [f32; 4], y: f32, h: f32, tile: Colour) {
+        self.block(RED, [x, z, l * 0.9, w * 0.85], y, y + h);
+        self.block(DARK, [x, z, l * 0.92, w * 0.86], y + h * 0.3, y + h * 0.81);
+        self.colonnade(RED, [x, z + w * 0.44, l * 0.91], y, y + h, 6, 0.75);
+        self.taper(tile, [x, z, l, w], y + h, y + h * 1.62, [l * 0.67, 0.65]);
+        // A shallow sweep beyond the hipped roof curls up at all four corners.
+        let n = self.steps(12, 8, 4);
+        for sign in [-1., 1.] {
+            self.shell(tile, n, 2, |u, v| {
+                let t = 2. * u - 1.;
+                Vec3::new(
+                    x + l * t * (0.46 + 0.09 * v),
+                    y + h * (1.08 - 0.1 * v + 0.17 * t.powi(6) * v),
+                    z + sign * w * (0.43 + 0.14 * v),
+                )
+            });
         }
     }
 }

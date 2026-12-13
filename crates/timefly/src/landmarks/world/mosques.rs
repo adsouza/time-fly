@@ -166,3 +166,57 @@ pub(super) fn faisal(s: &mut Site) {
         s.rod(GOLD, ridge, point(a, 28.), 0.46);
     }
 }
+fn iwan(s: &mut Site, x: f32, z: f32, y: f32) {
+    s.block(BLUE, [x, z, 24., 8.], 0., y);
+    s.block(PALE, [x, z + 4., 21., 0.8], 1., y - 1.);
+    s.block(DARK, [x, z + 4.4, 16., 0.6], 1., y * 0.61);
+    s.taper(DARK, [x, z + 4.4, 16., 0.6], y * 0.61, y * 0.92, [0.4, 0.6]);
+}
+pub(super) fn shah_isfahan(s: &mut Site) {
+    s.block(PALE, [0., -14., 105., 119.], 0., 1.);
+    for side in [-1., 1.] {
+        s.block(SAND, [side * 44., -11., 18., 109.], 1., 12.);
+        s.block(BLUE, [side * 44., -11., 19., 110.], 12., 13.);
+        minaret(s, BLUE, [side * 16., -26.], 48., 3.);
+    }
+    s.block(SAND, [0., -49., 63., 44.], 0., 22.);
+    bulb(s, BLUE, [0., -49.], 22., 18.);
+    iwan(s, 0., -25., 29.);
+    s.block(WATER, [0., 9., 24., 35.], 1., 1.45);
+    // The square and the qibla court meet at a dogleg.
+    let mut gate = Site {
+        m: Model::default(),
+        lod: s.lod,
+        phase: None,
+    };
+    iwan(&mut gate, 0., 49., 26.);
+    for x in [-14., 14.] {
+        minaret(&mut gate, BLUE, [x, 49.], 41., 2.4);
+    }
+    s.block(SAND, [0., 40., 72., 10.], 0., 11.);
+    s.m.extend_turned(gate.m, Vec2::new(0., 49.), -0.75);
+}
+pub(super) fn xian_mosque(s: &mut Site) {
+    s.block(STONE, [0., 0., 47., 224.], 0., 0.8);
+    for x in [-22., 22.] {
+        s.block(PALE, [x, 0., 2., 224.], 0., 4.);
+        s.block(TILE, [x, 0., 3., 224.], 4., 5.);
+    }
+    for z in [-53., 22., 66., 102.] {
+        s.pavilion([0., z, 21., 9.], 0.8, 6., TILE);
+    }
+    for z in [-83., -98.] {
+        s.pavilion([0., z, 38., 18.], 0.8, 11., JADE);
+    }
+    for i in 0..3 {
+        let y = i as f32 * 5.;
+        let w = 10. - y * 0.35;
+        s.roundel(RED, [0., -12.], &[(w * 0.62, y), (w * 0.62, y + 4.)]);
+        s.roundel(JADE, [0., -12.], &[(w, y + 4.), (w * 0.42, y + 7.)]);
+    }
+    for x in [-16., 16.] {
+        for z in [-30., 1., 45., 86.] {
+            s.pavilion([x, z, 10., 17.], 0.8, 4., TILE);
+        }
+    }
+}
