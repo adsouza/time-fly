@@ -85,7 +85,7 @@ fn landings(p: &Placed, mut emit: impl FnMut(Landing)) {
         "crossing-jk" => pair(600.0, 16.),
         "crossing-vizcaya" => pair(80.0, 6.),
         "crossing-rialto" => ends([-40.0, 0.0], [34.0, 0.0], 5.),
-        "crossing-charles" => pair(256.0, 8.),
+        "crossing-charles" => pair(256., 8.),
         "crossing-qeswachaka" => pair(14.0, 1.2),
         "crossing-akashi" => ends([-2380.0, 0.0], [2900.0, 0.0], 20.),
         "crossing-bixby" => pair(109.0, 8.),
@@ -196,30 +196,46 @@ impl Landing {
         source: &SettlementSource,
         survey: &Survey,
         target: Option<DVec2>,
-    ) -> Option<DVec2> {
+    ) -> Option<(DVec2, f64)> {
         let mut best = f64::INFINITY;
         let mut route = None;
         let run = (self.width * 10.).clamp(48., 140.);
         let side = self.outward.perp();
-        let rays = [0., -0.45, 0.45, -1., 1.].into_iter().map(|turn: f64| {
-            (
-                self.point + (self.outward + side * turn).normalize() * run,
-                turn.abs() * 0.08,
-            )
+        // The clear street between buildings can be narrower than the
+        // span, especially through an old gateway. Try the widest fit first.
+        let minimum = if self.width > 10. { 5. } else { 2. };
+        let widths = || {
+            std::iter::successors(Some(self.width), |&w| {
+                (w > minimum).then(|| (w * 0.5).max(minimum))
+            })
+        };
+        let links = target
+            .into_iter()
+            .flat_map(|p| widths().map(move |w| (p, w, 0.)));
+        let rays = widths().flat_map(|width| {
+            [0., -0.45, 0.45, -1., 1.]
+                .into_iter()
+                .map(move |turn: f64| {
+                    (
+                        self.point + (self.outward + side * turn).normalize() * run,
+                        width,
+                        turn.abs() * 0.08 + (1. - width / self.width) * 0.2,
+                    )
+                })
         });
         let h = |p: DVec2| blended_height_m(&source.grid, p.x, p.y);
-        'route: for (end, mut score) in target.into_iter().map(|p| (p, 0.)).chain(rays) {
+        'route: for (end, width, mut score) in links.chain(rays) {
             let d = end - self.point;
             let length = d.length();
             let rect = timefly_core::settlement::OrientedRect {
                 centre: ((self.point + end) * 0.5).to_array(),
                 yaw: (-d.y).atan2(d.x),
-                half: [length * 0.5, self.width * 0.5],
+                half: [length * 0.5, width * 0.5],
             };
-            if survey.blocks.overlaps(&rect) {
+            if survey.blocks.overlaps_outline(&rect) {
                 continue;
             }
-            let shoulder = d.perp() * (self.width * 0.5 / length);
+            let shoulder = d.perp() * (width * 0.5 / length);
             let n = (length / 4.).ceil() as usize;
             let mut prev = h(self.point);
             for i in 1..=n {
@@ -236,7 +252,7 @@ impl Landing {
             }
             if score < best {
                 best = score;
-                route = Some(end);
+                route = Some((end, width));
             }
             if target == Some(end) || best < 0.035 {
                 break;
@@ -256,13 +272,12 @@ impl Landing {
         if target == Some(self.point) {
             return;
         }
-        let Some(end) = self.route(source, survey, target) else {
+        let Some((end, width)) = self.route(source, survey, target) else {
             return;
         };
         let rect = key.rect();
         let lo = DVec2::from(rect.min_m);
         let hi = lo + rect.size_m;
-        let width = self.width;
         let n = (self.point.distance(end) / 4.).ceil() as usize;
         let h = |p: DVec2| drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
         let axis = (end - self.point).normalize();
@@ -297,6 +312,28 @@ impl Landing {
 }
 
 impl Network {
+    // A mapped building can start outside a landmark but extend back
+    // over the end of its deck (the Brooklyn terminal in 1883). Check
+    // the actual triangles so that courtyards remain open.
+    pub(in crate::settlement) fn covers_landing(
+        &self,
+        min: DVec2,
+        max: DVec2,
+        flat: &[DVec2],
+        caps: &[[usize; 3]],
+    ) -> bool {
+        self.landings.iter().any(|end| {
+            let p = end.point;
+            p.cmpge(min).all()
+                && p.cmple(max).all()
+                && caps.iter().any(|t| {
+                    let [a, b, c] = t.map(|i| flat[i] - p);
+                    let sides = [a.perp_dot(b), b.perp_dot(c), c.perp_dot(a)];
+                    sides.iter().all(|&s| s >= 0.) || sides.iter().all(|&s| s <= 0.)
+                })
+        })
+    }
+
     pub(in crate::settlement) fn collect_landings(
         &mut self,
         source: &SettlementSource,
@@ -379,6 +416,36 @@ mod tests {
             outward: DVec2::X,
             width: 4.,
         }
+    }
+
+    #[test]
+    fn a_link_can_narrow_through_a_gate_without_overlapping_the_buildings() {
+        let dry = flat_source_at(43., 5., 5.);
+        let mut survey = Survey::default();
+        for y in [4., 11.5] {
+            Arc::make_mut(&mut survey.blocks).insert_outline(&[
+                DVec2::new(10., y),
+                DVec2::new(20., y),
+                DVec2::new(20., y + 4.5),
+                DVec2::new(10., y + 4.5),
+            ]);
+        }
+        let exit = DVec2::new(24., 10.);
+        assert_eq!(landing().route(&dry, &survey, Some(exit)), Some((exit, 2.)));
+    }
+
+    #[test]
+    fn an_offset_roof_can_cover_a_landing_but_its_bounds_alone_do_not() {
+        let mut network = Network::default();
+        network.landings.push(landing());
+        let flat = [
+            DVec2::ZERO,
+            DVec2::new(14., 0.),
+            DVec2::splat(14.),
+            DVec2::new(0., 14.),
+        ];
+        assert!(network.covers_landing(flat[0], flat[2], &flat, &[[0, 2, 3]]));
+        assert!(!network.covers_landing(flat[0], flat[2], &flat, &[[0, 1, 2]]));
     }
 
     #[test]

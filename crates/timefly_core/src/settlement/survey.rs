@@ -358,6 +358,16 @@ impl MappedBlocks {
     /// Both near lots and far masses test their whole oriented footprint. Isolated roofs
     /// use their precise outline; the inferred cells apply only between surrounding outlines.
     pub fn overlaps(&self, rect: &OrientedRect) -> bool {
+        self.intersects(rect, true)
+    }
+
+    /// A street can run through an open space between mapped buildings.
+    /// Only actual outlines block its route, not inferred infill coverage.
+    pub fn overlaps_outline(&self, rect: &OrientedRect) -> bool {
+        self.intersects(rect, false)
+    }
+
+    fn intersects(&self, rect: &OrientedRect, include_infill: bool) -> bool {
         if self.outlines.is_empty() {
             return false;
         }
@@ -371,6 +381,9 @@ impl MappedBlocks {
             })
         }) {
             return true;
+        }
+        if !include_infill {
+            return false;
         }
         let (x0, z0) = mapped_cell(lo);
         let (x1, z1) = mapped_cell(hi);
@@ -445,6 +458,8 @@ mod tests {
         assert!(blocks.contains(DVec2::new(6., 6.)));
         assert!(blocks.covered_cells().any(|c| c == (0, 0)));
         assert!(blocks.overlaps(&lot(6., 6., [2., 2.], 0.4)));
+        assert!(!blocks.overlaps_outline(&lot(6., 6., [2., 2.], 0.4)));
+        assert!(blocks.overlaps_outline(&lot(-18., 6., [2., 2.], 0.4)));
         // The corner of a larger rotated mass enters the supported cell.
         assert!(blocks.overlaps(&lot(12., 14., [12., 2.], -0.7)));
         assert!(!blocks.overlaps(&lot(74., 6., [3., 2.], 0.3)));
