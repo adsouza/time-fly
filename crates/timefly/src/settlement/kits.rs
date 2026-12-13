@@ -39,9 +39,8 @@ pub struct KitMaterial {
     pub roof_tint: [f32; 3],
 }
 
-/// What a material's walls show on the block tier's box (`kits.json`'s optional `facade`), so
-/// a far town keeps its look: the full meshes paint their own windows and glass, the box only
-/// its wall colour unless the material names one of these.
+/// Modern window patterns shared by the detailed walls and the distant
+/// boxes. Other kits keep the openings marked on their meshes.
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
 pub enum Facade {
     /// The wall's colour alone.
@@ -52,6 +51,8 @@ pub enum Facade {
     /// A glass curtain wall on a tower, windows on a lower building (`"glazed"`: concrete and
     /// glass).
     Glazed = 2,
+    /// Only on houses. Garages and sheds can use the same siding.
+    House = 3,
 }
 
 impl Facade {
@@ -60,6 +61,7 @@ impl Facade {
             "plain" => Some(Facade::Plain),
             "windows" => Some(Facade::Windows),
             "glazed" => Some(Facade::Glazed),
+            "house" => Some(Facade::House),
             _ => None,
         }
     }
@@ -716,6 +718,8 @@ mod tests {
         let metro = t.family(t.kits.for_family("metro"));
         assert_eq!(metro.material(MATERIAL_MONUMENT).facade, Facade::Glazed);
         assert_eq!(metro.material(MATERIAL_BAKED_BRICK).facade, Facade::Windows);
+        assert_eq!(metro.material(MATERIAL_MUD_BRICK).facade, Facade::Windows);
+        assert_eq!(metro.material(MATERIAL_REED).facade, Facade::House);
         let look = super::super::material::SettlementLook::of(metro, 0.1);
         assert_eq!(look.means[2 * usize::from(MATERIAL_MONUMENT.0)].w, 2.0);
         assert_eq!(look.means[2 * usize::from(MATERIAL_BAKED_BRICK.0)].w, 1.0);

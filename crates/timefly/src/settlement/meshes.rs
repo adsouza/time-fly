@@ -34,6 +34,7 @@
 //! - **Palisade** ([`FORM_PALISADE`]): a stretch of upright posts, [`PALISADE_POSTS`] to the
 //!   stretch, each sharpened to a point: a stockade's wall. The wall part all over.
 
+pub(super) mod balconies;
 mod regional;
 use bevy::asset::RenderAssetUsages;
 use bevy::math::{Vec2, Vec3};
@@ -63,14 +64,18 @@ pub enum Openings {
     Courtyard = 3,
     /// A shelter's doorway, lower, under its eaves; reed walls have no windows.
     ShelterDoor = 4,
-    /// A present-day tower's curtain wall: a band of glass on every floor between concrete
-    /// spandrels and slim mullions, the ground floor's glass taller (its lobby and shops).
+    /// A present-day tower's curtain wall with glazed bands between floors.
     Curtain = 5,
     /// A present-day block of flats: a glazed window to each room on every floor.
     Flats = 6,
     /// A city street block's top (the block tier's [`city_block_mesh`]): its houses' roofs and
     /// yards seen from above (`settlement.wesl`'s `city_roofs`).
     CityBlock = 7,
+    /// Seven bays across the entire frontage, including the inset panels.
+    Recessed = 8,
+    Projecting = 9,
+    BalconySlab = 10,
+    BalconyRail = 11,
 }
 
 /// A face's part, for its surface.
@@ -382,7 +387,7 @@ impl Builder {
 /// outer walls, the outer +z (front) wall and the inner walls.
 fn annulus(b: &mut Builder, inner: f32, openings: [Openings; 3], (wall, top): (Part, Part)) {
     let [outer, front, court] = openings;
-    let (o, i, y0, y1) = (0.5, inner / 2.0, 0.0, 1.0);
+    let (o, y0, y1) = (0.5, 0.0, 1.0);
     let v = |x: f32, y: f32, z: f32| Vec3::new(x, y, z);
     // Outer walls: the door on the +z side, high windows on the rest.
     b.openings = outer;
@@ -408,6 +413,12 @@ fn annulus(b: &mut Builder, inner: f32, openings: [Openings; 3], (wall, top): (P
         wall,
         false,
     );
+    court_and_roof(b, inner, court, wall, top);
+}
+
+fn court_and_roof(b: &mut Builder, inner: f32, court: Openings, wall: Part, top: Part) {
+    let (o, i, y0, y1) = (0.5, inner / 2.0, 0.0, 1.0);
+    let v = Vec3::new;
     // Inner walls, facing the courtyard.
     b.openings = court;
     b.polygon(
@@ -1494,6 +1505,38 @@ pub fn form_meshes() -> Vec<Mesh> {
     shapes
 }
 
+/// Polygon surveys batch many buildings into a single mesh. Give each wall
+/// its own coordinates in metres, including diagonal edges and inner rings.
+/// The negative height in COLOR.g distinguishes these from instanced forms.
+/// COLOR.r/b/a store the seed, metro material index and half width.
+#[derive(Default)]
+pub(super) struct SurveyWalls(Builder);
+
+impl SurveyWalls {
+    pub fn push(&mut self, corners: [Vec3; 4], base: f32, seed: u32, material: u16) {
+        let [a, b, c, d] = corners;
+        let half = 0.5 * a.distance(d);
+        let height = b.y - base;
+        let Some(normal) = (b - a).cross(c - a).try_normalize() else {
+            return;
+        };
+        let start = self.0.positions.len() as u32;
+        for (p, x) in [(a, -half), (b, -half), (c, half), (d, half)] {
+            self.0.positions.push(p.to_array());
+            self.0.normals.push(normal.to_array());
+            self.0.uvs.push([x, p.y - base]);
+            self.0
+                .colours
+                .push([(seed & 0xffffff) as f32, -height, f32::from(material), half]);
+        }
+        self.0.indices.extend([0, 1, 2, 0, 2, 3].map(|i| start + i));
+    }
+
+    pub fn finish(self) -> Option<Mesh> {
+        (!self.0.positions.is_empty()).then(|| self.0.mesh())
+    }
+}
+
 /// The block and far tiers' box: the unit footprint up to 1, every face the roof part, flagged
 /// as the block (mean colours).
 pub fn block_mesh() -> Mesh {
@@ -1509,7 +1552,7 @@ pub fn block_mesh() -> Mesh {
 }
 
 /// A porch house at aerial distances. Keep the gable silhouette and the block
-/// tier's shading and fade, dropping the porch, posts and openings.
+/// tier's shading and fade, dropping the porch and posts. Keep the door and window codes.
 pub fn detached_mesh() -> Mesh {
     let mut b = Builder::default();
     gabled_into(
@@ -1517,8 +1560,8 @@ pub fn detached_mesh() -> Mesh {
         0.,
         GABLED_EAVES,
         TILE_THICK,
-        Openings::None,
-        Openings::None,
+        Openings::Door,
+        Openings::Windows,
         0.,
     );
     for colour in &mut b.colours {
@@ -1582,6 +1625,53 @@ mod tests {
         i.chunks(3)
             .map(|t| [t[0] as usize, t[1] as usize, t[2] as usize])
             .collect()
+    }
+
+    #[test]
+    fn surveyed_wall_uvs_follow_the_edge_and_start_above_the_foundation() {
+        let mut walls = SurveyWalls::default();
+        let a = Vec3::new(12., 4., -7.);
+        let b = a + Vec3::Y * 11.;
+        let edge = Vec3::new(6., 0., 8.);
+        walls.push([a, b, b, a], 5., 0, 0);
+        walls.push([a, b, b + edge, a + edge], 5., 0xab123456, 3);
+        let mesh = walls.finish().unwrap();
+        assert_eq!(triangles(&mesh), [[0, 1, 2], [0, 2, 3]]);
+        let Some(VertexAttributeValues::Float32x2(uv)) = mesh.attribute(Mesh::ATTRIBUTE_UV_0)
+        else {
+            panic!("missing face coordinates");
+        };
+        assert_eq!(uv, &[[-5., -1.], [-5., 10.], [5., 10.], [5., -1.]]);
+        let Some(VertexAttributeValues::Float32x4(c)) = mesh.attribute(Mesh::ATTRIBUTE_COLOR)
+        else {
+            panic!("missing wall metadata");
+        };
+        assert_eq!(c, &[[0x123456 as f32, -10., 3., 5.]; 4]);
+    }
+
+    #[test]
+    fn distant_detached_houses_keep_front_doors_and_side_windows_off_the_roof() {
+        let mesh = detached_mesh();
+        let Some(VertexAttributeValues::Float32x4(c)) = mesh.attribute(Mesh::ATTRIBUTE_COLOR)
+        else {
+            panic!("missing openings");
+        };
+        let mut sides = 0;
+        for (colour, normal) in c.iter().zip(attribute3(&mesh, Mesh::ATTRIBUTE_NORMAL)) {
+            let expected = if colour[0] == 0. && normal.y.abs() < 0.01 {
+                sides += 1;
+                if normal.z > 0.99 {
+                    Openings::Door
+                } else {
+                    Openings::Windows
+                }
+            } else {
+                Openings::None
+            };
+            assert_eq!(colour[1], 1.);
+            assert_eq!((colour[2] * 255.).round() as u8, expected as u8);
+        }
+        assert_eq!(sides, 18);
     }
 
     fn all_meshes() -> Vec<(String, Mesh)> {
