@@ -1,6 +1,8 @@
-//! A small pool of perched birds. Cache the eligible branches on the
+//! A small pool of birds and tree mammals. Cache the eligible branches on the
 //! owning tile, so a region or snapshot change also discards its perches.
 mod crown;
+mod mammals;
+mod owl;
 mod parrot;
 mod raptor;
 
@@ -24,7 +26,7 @@ use bevy::{
     transform::TransformSystems,
 };
 use timefly_core::{
-    fauna::ranges::{PerchedBird, Spot, has_perched_birds},
+    fauna::ranges::{PerchedAnimal, Spot, has_perched_animals},
     geo::{geo_to_latlon, render_to_geo},
     region::grid::RegionGrid,
     vegetation::{continent::at_plant, kinds::plant_variant, place::Plant},
@@ -33,8 +35,11 @@ use timefly_core::{
 const SONGBIRDS: usize = 16;
 const RAPTORS: usize = 4;
 const PARROTS: usize = 6;
+// Owls and tree mammals share a pool since their habitat boxes rarely overlap.
+const OTHER: usize = 6;
 const FIRST_PARROT: usize = SONGBIRDS + RAPTORS;
-const SLOTS: usize = FIRST_PARROT + PARROTS;
+const FIRST_OTHER: usize = FIRST_PARROT + PARROTS;
+const SLOTS: usize = FIRST_OTHER + OTHER;
 const RANGE: f64 = 42.;
 const HEAD: Vec3 = Vec3::new(0.063, 0.213, 0.);
 const NEST: Vec3 = Vec3::new(-0.37, 0.049, 0.);
@@ -57,11 +62,11 @@ pub(crate) struct Perch {
     yaw: f32,
     seed: u32,
     sway: f32,
-    bird: Bird,
+    seat: Seat,
 }
 
 #[derive(Clone, Copy)]
-enum Bird {
+enum Seat {
     Songbird {
         nest: bool,
     },
@@ -69,7 +74,7 @@ enum Bird {
     Crown {
         rise: f32,
         width: f32,
-        species: PerchedBird,
+        species: PerchedAnimal,
     },
 }
 
@@ -84,7 +89,9 @@ impl Perch {
         let song = Self::songbird(p);
         let raptor = raptor::eligible(p);
         let parrot = parrot::eligible(p);
-        if song.is_none() && !raptor && !parrot {
+        let owl = owl::eligible(p);
+        let mammal = mammals::eligible(p);
+        if song.is_none() && !raptor && !parrot && !owl && !mammal {
             return None;
         }
         let (lat, lon) = geo_to_latlon(render_to_geo(
@@ -99,28 +106,34 @@ impl Perch {
             elevation: p.local_m.y,
         };
         if parrot
-            && let Some(species) = PerchedBird::PARROTS
+            && let Some(species) = PerchedAnimal::PARROTS
                 .into_iter()
                 .find(|bird| bird.occurs(spot))
         {
             return crown::perch(p, assets, meshes, species);
         }
-        if song.is_some() && PerchedBird::Songbird.occurs(spot) {
+        if song.is_some() && PerchedAnimal::Songbird.occurs(spot) {
             return song;
+        }
+        if owl && PerchedAnimal::AfricanScopsOwl.occurs(spot) {
+            return crown::perch(p, assets, meshes, PerchedAnimal::AfricanScopsOwl);
+        }
+        if mammal && let Some(species) = mammals::choose(p, spot) {
+            return crown::perch(p, assets, meshes, species);
         }
         if !raptor {
             return None;
         }
-        let species = [PerchedBird::BaldEagle, PerchedBird::Raptor]
+        let species = [PerchedAnimal::BaldEagle, PerchedAnimal::Raptor]
             .into_iter()
             .find(|bird| bird.occurs(spot))?;
         crown::perch(p, assets, meshes, species)
     }
 
-    fn species(&self) -> PerchedBird {
-        match self.bird {
-            Bird::Songbird { .. } => PerchedBird::Songbird,
-            Bird::Crown { species, .. } => species,
+    fn species(&self) -> PerchedAnimal {
+        match self.seat {
+            Seat::Songbird { .. } => PerchedAnimal::Songbird,
+            Seat::Crown { species, .. } => species,
         }
     }
 
@@ -130,31 +143,35 @@ impl Perch {
         }
         let (ring, weight) = perch_ring(p.kind, plant_variant(p.seed))?;
         let nest = (p.seed / 7).is_multiple_of(4);
-        Some(Self::at(p, ring, weight, Bird::Songbird { nest }))
+        Some(Self::at(p, ring, weight, Seat::Songbird { nest }))
     }
 
     pub(crate) fn has_nest(&self) -> bool {
-        matches!(self.bird, Bird::Songbird { nest: true })
+        matches!(self.seat, Seat::Songbird { nest: true })
     }
 
     #[cfg(test)]
     pub(crate) fn raptor_fork(&self) -> Option<DVec3> {
-        matches!(self.species(), PerchedBird::Raptor | PerchedBird::BaldEagle).then_some(self.root)
+        matches!(
+            self.species(),
+            PerchedAnimal::Raptor | PerchedAnimal::BaldEagle
+        )
+        .then_some(self.root)
     }
 
     #[cfg(test)]
-    pub(crate) fn macaw_fork(&self) -> Option<DVec3> {
-        (self.species() == PerchedBird::ScarletMacaw).then_some(self.root)
+    pub(crate) fn fork_for(&self, species: PerchedAnimal) -> Option<DVec3> {
+        (self.species() == species).then_some(self.root)
     }
 
-    fn at(p: &Plant, ring: Vec3, weight: f32, bird: Bird) -> Self {
+    fn at(p: &Plant, ring: Vec3, weight: f32, seat: Seat) -> Self {
         let root = p.local_m + (Quat::from_rotation_y(p.yaw) * ring * p.height_m).as_dvec3();
         Self {
             root,
             yaw: p.yaw,
             seed: p.seed,
             sway: weight * weight * p.height_m,
-            bird,
+            seat,
         }
     }
 }
@@ -171,7 +188,7 @@ fn cache(
     meshes: Res<Assets<Mesh>>,
 ) {
     let Some(view) = view else { return };
-    if !has_perched_birds(view.grid.spec.snapshot) {
+    if !has_perched_animals(view.grid.spec.snapshot) {
         return;
     }
     for t in tiles
@@ -195,8 +212,8 @@ enum Part {
     Nest,
     Wing(raptor::Wing),
     Fork,
-    HeadFor(PerchedBird),
-    BodyFor(PerchedBird),
+    HeadFor(PerchedAnimal),
+    BodyFor(PerchedAnimal),
 }
 #[derive(Component)]
 pub(crate) struct Slot(usize, Part);
@@ -205,14 +222,14 @@ pub(crate) struct Slot(usize, Part);
 impl Slot {
     pub(crate) fn raptor_head(&self) -> Option<bool> {
         match self.1 {
-            Part::HeadFor(PerchedBird::Raptor) => Some(false),
-            Part::HeadFor(PerchedBird::BaldEagle) => Some(true),
+            Part::HeadFor(PerchedAnimal::Raptor) => Some(false),
+            Part::HeadFor(PerchedAnimal::BaldEagle) => Some(true),
             _ => None,
         }
     }
 
-    pub(crate) fn is_macaw(&self) -> bool {
-        matches!(self.1, Part::BodyFor(PerchedBird::ScarletMacaw))
+    pub(crate) fn is_body_for(&self, species: PerchedAnimal) -> bool {
+        matches!(self.1, Part::BodyFor(bird) if bird == species)
     }
     pub(crate) fn is_raptor_body(&self) -> bool {
         self.0 >= SONGBIRDS && matches!(self.1, Part::Body)
@@ -278,9 +295,17 @@ fn setup(
     for (mesh, part) in raptor::model() {
         add_crown(mesh, part, SONGBIRDS..FIRST_PARROT);
     }
-    for species in PerchedBird::PARROTS {
+    for species in PerchedAnimal::PARROTS {
         for (mesh, part) in parrot::model(species) {
-            add_crown(mesh, part, FIRST_PARROT..SLOTS);
+            add_crown(mesh, part, FIRST_PARROT..FIRST_OTHER);
+        }
+    }
+    for (mesh, part) in owl::model() {
+        add_crown(mesh, part, FIRST_OTHER..SLOTS);
+    }
+    for species in mammals::SPECIES {
+        for (mesh, part) in mammals::model(species) {
+            add_crown(mesh, part, FIRST_OTHER..SLOTS);
         }
     }
     let mut add = |b: Builder, [r, g, blue]: [u8; 3], part| {
@@ -401,8 +426,9 @@ fn draw(
     let mut songs = Vec::new();
     let mut raptors = Vec::new();
     let mut parrots = Vec::new();
+    let mut other = Vec::new();
     if let Some(view) = view
-        && has_perched_birds(view.grid.spec.snapshot)
+        && has_perched_animals(view.grid.spec.snapshot)
     {
         for tile in tiles
             .placed()
@@ -414,11 +440,12 @@ fn draw(
             for p in &perches.0 {
                 let d = p.root.distance_squared(view.camera_local_m);
                 match p.species() {
-                    PerchedBird::Songbird if d < (RANGE + 2.).powi(2) => songs.push((d, p)),
-                    PerchedBird::Songbird => {}
+                    PerchedAnimal::Songbird if d < (RANGE + 2.).powi(2) => songs.push((d, p)),
+                    PerchedAnimal::Songbird => {}
                     _ if d >= (crown::RANGE + 1.).powi(2) => {}
-                    PerchedBird::Raptor | PerchedBird::BaldEagle => raptors.push((d, p)),
-                    _ => parrots.push((d, p)),
+                    PerchedAnimal::Raptor | PerchedAnimal::BaldEagle => raptors.push((d, p)),
+                    bird if PerchedAnimal::PARROTS.contains(&bird) => parrots.push((d, p)),
+                    _ => other.push((d, p)),
                 }
             }
         }
@@ -427,6 +454,7 @@ fn draw(
         (&mut songs, SONGBIRDS),
         (&mut raptors, RAPTORS),
         (&mut parrots, PARROTS),
+        (&mut other, OTHER),
     ] {
         near.sort_unstable_by(|a, b| a.0.total_cmp(&b.0).then(a.1.seed.cmp(&b.1.seed)));
         near.truncate(cap);
@@ -436,12 +464,18 @@ fn draw(
             .iter()
             .chain(&raptors)
             .chain(&parrots)
+            .chain(&other)
             .any(|(_, p)| p.seed == *seed)
     });
     let clock = time.elapsed_secs_wrapped();
     // Advance each response once, even though a head has several paint layers.
     let mut poses = [None; SLOTS];
-    for (start, near) in [(0, songs), (SONGBIRDS, raptors), (FIRST_PARROT, parrots)] {
+    for (start, near) in [
+        (0, songs),
+        (SONGBIRDS, raptors),
+        (FIRST_PARROT, parrots),
+        (FIRST_OTHER, other),
+    ] {
         for (i, (_, p)) in near.into_iter().enumerate() {
             let response = watching.entry(p.seed).or_default();
             poses[start + i] = Some(p.pose(&origin, camera, clock, time.delta_secs(), response));
@@ -477,7 +511,7 @@ struct Pose {
     body: Transform,
     head: Transform,
     spread: f32,
-    species: PerchedBird,
+    species: PerchedAnimal,
     nest: bool,
 }
 
@@ -495,15 +529,19 @@ impl Perch {
         let base = origin.to_render(self.root) + yaw * Vec3::new(bend.x, 0., bend.y);
         let mut branch = Transform::from_translation(base).with_rotation(yaw);
         let mut body = branch;
-        let (pivot, style, rate) = if let Bird::Crown {
+        let (pivot, style, rate) = if let Seat::Crown {
             rise,
             width,
             species,
-        } = self.bird
+        } = self.seat
         {
             branch.scale = Vec3::new(width, rise, width);
             body.translation += Vec3::Y * crown::GRIP;
-            if PerchedBird::PARROTS.contains(&species) {
+            if species == PerchedAnimal::AfricanScopsOwl {
+                (owl::HEAD, Style::Owl, 0.92)
+            } else if mammals::SPECIES.contains(&species) {
+                mammals::pose(species)
+            } else if PerchedAnimal::PARROTS.contains(&species) {
                 (parrot::HEAD, Style::Parrot, 1.45)
             } else {
                 (raptor::HEAD, Style::Raptor, 0.85)

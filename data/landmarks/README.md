@@ -10,7 +10,8 @@ pyramids) has one entry per structure, all with that rank.
 | Field | Meaning |
 |---|---|
 | `id` | Stable ID: lowercase letters, digits and hyphens |
-| `rank`, `group` | Catalog rank (1–925) and the scene group it is built with |
+| `outside_city` | Optional, defaults to false. Mark a standalone destination outside the city on the globe and during descent. Use the main structure of a complex and leave its subsidiary parts unmarked. Only stages with a visible footprint qualify. |
+| `rank`, `group` | Catalog rank (1–928) and the scene group it is built with |
 | `anchor` | `[lat, lon]` of the model origin and footprint centre, WGS84 degrees |
 | `yaw_deg` | Bearing of the model’s local +X axis, clockwise from geographic north |
 | `footprint.rect` | `[length, width]` in metres, centred on the anchor |

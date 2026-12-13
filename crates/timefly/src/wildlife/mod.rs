@@ -1,4 +1,4 @@
-//! Wildlife encounters. Land animals and perched birds follow vegetation tiles.
+//! Wildlife encounters. Ground and tree animals follow vegetation tiles.
 //! Aquatic animals follow the ship systems and share their water surface and wakes.
 pub(crate) mod aquatic;
 mod attention;

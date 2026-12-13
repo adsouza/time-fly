@@ -37,6 +37,7 @@ pub enum Animal {
     Dodo,
     Python,
     Boa,
+    GiantAnteater,
     SnowLeopard,
 }
 pub const ALL: &[Animal] = &[
@@ -69,6 +70,7 @@ pub const ALL: &[Animal] = &[
     Dodo,
     Python,
     Boa,
+    GiantAnteater,
     SnowLeopard,
 ];
 
@@ -126,6 +128,7 @@ impl Animal {
                 | Polar
                 | Python
                 | Boa
+                | GiantAnteater
                 | Dragon
                 | Gorilla
                 | Orangutan
@@ -171,6 +174,38 @@ mod tests {
         all.dedup();
         all
     }
+
+    #[test]
+    fn giant_anteaters_stay_in_recent_american_lowlands() {
+        for (lat, lon, biome) in [
+            (15., -84., TropicalRainforest),
+            (-3., -60., TropicalRainforest),
+            (-17., -57., MonsoonSavanna),
+            (-25., -61., Steppe),
+        ] {
+            for age in [0., 21000.] {
+                assert!(seen(age, Americas, lat, lon, biome).contains(&GiantAnteater));
+            }
+            assert!(!seen(21001., Americas, lat, lon, biome).contains(&GiantAnteater));
+            assert!(!(0..300).any(|seed| choose(
+                YearsBp(0.),
+                Americas,
+                lat,
+                lon,
+                biome,
+                2400.,
+                seed
+            ) == Some(GiantAnteater)));
+        }
+        for (lat, lon, biome) in [
+            (17., -90., TropicalRainforest),
+            (-40., -65., Steppe),
+            (-17., -57., Alpine),
+        ] {
+            assert!(!seen(0., Americas, lat, lon, biome).contains(&GiantAnteater));
+        }
+    }
+
     #[test]
     fn snow_leopards_keep_to_open_himalayan_highlands() {
         let present = |age, lat, lon, biome, height| {

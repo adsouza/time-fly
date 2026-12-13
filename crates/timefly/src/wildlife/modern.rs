@@ -29,6 +29,7 @@ pub(super) fn shore_top_m(s: Animal) -> f32 {
 
 pub(super) fn footprint(s: Animal) -> (f32, f32, f32, f64) {
     match s {
+        GiantAnteater => (-1.38, 1.08, 0.26, 0.065),
         Armadillo => (-0.58, 0.55, 0.21, 0.04),
         Python | Boa => (-0.65, 0.65, 0.65, 0.04),
         Dodo => (-0.52, 0.68, 0.29, 0.06),
@@ -62,7 +63,12 @@ fn model_parts(layers: impl IntoIterator<Item = (Builder, [u8; 3])>) -> Model {
         .collect()
 }
 pub(super) fn model(s: Animal) -> Model {
-    skinned(bare_model(s), skin(s))
+    if s == GiantAnteater {
+        // Carry the shag across the grey back, pale forelegs and dark plume.
+        skinned_all(bare_model(s), skin(s))
+    } else {
+        skinned(bare_model(s), skin(s))
+    }
 }
 
 /// The skin under a species' coat colour.
@@ -71,7 +77,7 @@ pub(super) fn skin(s: Animal) -> coat::Skin {
     match s {
         // Feathers. The kangaroo takes the cenozoic one's fur.
         Peacock | Penguin | Ostrich | Dodo | Roo => Smooth,
-        Grizzly | Polar | Gorilla | Orangutan | Llama | Panda | SnowLeopard => Shag,
+        Grizzly | Polar | Gorilla | Orangutan | Llama | Panda | GiantAnteater | SnowLeopard => Shag,
         Giraffe | Zebra | Moose | Tiger | Lion | Leopard => Fur,
         Elephant | Rhino | Tapir | Walrus | Armadillo => Hide,
         Dragon | Tortoise | LandIguana | MarineIguana | Turtle | Python | Boa => Scales,
@@ -86,6 +92,7 @@ fn bare_model(s: Animal) -> Model {
         Gorilla | Orangutan => ape(s),
         Tortoise | Turtle => fauna::turtle(s == Tortoise),
         LandIguana | MarineIguana => fauna::iguana(s == MarineIguana),
+        GiantAnteater => fauna::giant_anteater(),
         Armadillo => fauna::armadillo(),
         Ostrich => fauna::ostrich(),
         Llama => llama::model(),

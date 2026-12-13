@@ -222,6 +222,172 @@ pub(super) fn iguana(marine: bool) -> Model {
     ])
 }
 
+/// The pale piping and black shoulder sash follow the same rings as the flanks.
+/// Angles run from the spine down to the belly on each side.
+pub(super) fn giant_anteater() -> Model {
+    const GREY: [u8; 3] = [119, 111, 100];
+    let v = V::new;
+    let mut body = Builder::default();
+    let mut cream = Builder::default();
+    let mut black = Builder::default();
+    let mut brush = Builder::default();
+    let mut head = Builder::default();
+    let mut face = Builder::default();
+
+    // x, centre height, vertical and lateral radii, top and bottom of sash.
+    let rings = [
+        [-0.48, 0.53, 0.07, 0.07, 0.35, 0.4],
+        [-0.36, 0.53, 0.21, 0.16, 0.35, 0.4],
+        [-0.19, 0.54, 0.26, 0.19, 0.45, 0.48],
+        [0.01, 0.52, 0.26, 0.18, 0.87, 1.39],
+        [0.20, 0.49, 0.24, 0.17, 1.25, 2.30],
+        [0.35, 0.49, 0.18, 0.14, 1.50, 2.96],
+        [0.43, 0.49, 0.11, 0.10, 1.60, 3.00],
+    ];
+    for side in [-1., 1.] {
+        let flank = |[x, y, h, w, top, bottom]: [f32; 6]| {
+            [
+                0.,
+                top * 0.45,
+                top - 0.13,
+                top,
+                (top + bottom) / 2.,
+                bottom,
+                bottom + 0.10,
+                (std::f32::consts::PI + bottom + 0.10) / 2.,
+                std::f32::consts::PI,
+            ]
+            .map(|a| v(x, y + h * a.cos(), side * w * a.sin()))
+        };
+        for (i, pair) in rings.windows(2).enumerate() {
+            let (a, b) = (flank(pair[0]), flank(pair[1]));
+            for j in 0..a.len() - 1 {
+                let fur = match j {
+                    2 | 5 if i >= 2 => &mut cream,
+                    3 | 4 if i >= 2 => &mut black,
+                    _ => &mut body,
+                };
+                let points = [a[j], a[j + 1], b[j + 1], b[j]];
+                fur.add(
+                    &points,
+                    if side > 0. {
+                        &[[0, 1, 2], [0, 2, 3]]
+                    } else {
+                        &[[0, 2, 1], [0, 3, 2]]
+                    },
+                );
+            }
+        }
+
+        // Dark haunches and banded, knuckle-walking forelegs.
+        let z = 0.117 * side;
+        oval(&mut body, v(-0.30, 0.37, z), v(0.145, 0.23, 0.098));
+        taper(
+            &mut body,
+            v(-0.34, 0.24, z),
+            v(-0.32, 0.055, z),
+            0.080,
+            0.043,
+        );
+        oval(&mut body, v(-0.28, 0.044, z), v(0.093, 0.044, 0.055));
+        oval(&mut cream, v(0.22, 0.30, z), v(0.097, 0.16, 0.077));
+        taper(
+            &mut cream,
+            v(0.21, 0.30, z),
+            v(0.30, 0.065, z),
+            0.083,
+            0.048,
+        );
+        taper(
+            &mut black,
+            v(0.255, 0.19, z),
+            v(0.28, 0.13, z),
+            0.075,
+            0.068,
+        );
+        oval(&mut black, v(0.31, 0.054, z), v(0.073, 0.054, 0.058));
+        for toe in -1..=1 {
+            let t = z + toe as f32 * 0.024;
+            taper(
+                &mut cream,
+                v(0.36, 0.055, t),
+                v(0.39, 0.012, t),
+                0.014,
+                0.003,
+            );
+        }
+        oval(
+            &mut head,
+            v(0.493, 0.56, 0.076 * side),
+            v(0.041, 0.05, 0.023),
+        );
+        oval(
+            &mut face,
+            v(0.501, 0.56, 0.093 * side),
+            v(0.023, 0.032, 0.009),
+        );
+        oval(&mut face, v(0.59, 0.477, 0.075 * side), V::splat(0.014));
+    }
+    // Round off the open ends under the two moving joints.
+    oval(&mut body, v(-0.46, 0.53, 0.), v(0.055, 0.09, 0.09));
+    oval(&mut body, v(0.41, 0.49, 0.), v(0.062, 0.12, 0.11));
+    // Long trailing locks break up the lower edge of the plume.
+    profile(
+        &mut brush,
+        &[
+            [-1.31, 0.12, 0.05, 0.03],
+            [-1.14, 0.23, 0.18, 0.09],
+            [-0.92, 0.33, 0.25, 0.14],
+            [-0.72, 0.41, 0.22, 0.135],
+            [-0.55, 0.51, 0.14, 0.11],
+            [-0.38, 0.55, 0.08, 0.09],
+        ],
+        0.,
+    );
+    // Start each lock inside the tapered brush so no flat ends show.
+    for i in 0..7 {
+        let t = i as f32 / 6.;
+        let x = -0.63 - 0.48 * t;
+        let y = 0.45 - 0.22 * t;
+        profile(
+            &mut brush,
+            &[
+                [x - 0.24, 0.04 + 0.017 * (i % 2) as f32, 0.009, 0.009],
+                [x - 0.15, 0.05 + (y - 0.1) * 0.27, 0.056, 0.055],
+                [x - 0.07, y * 0.77, 0.095, 0.082],
+                [x, y, 0.055, 0.052],
+            ],
+            0.,
+        );
+    }
+    profile(
+        &mut head,
+        &[
+            [0.31, 0.49, 0.11, 0.102],
+            [0.46, 0.495, 0.12, 0.105],
+            [0.58, 0.46, 0.095, 0.081],
+            [0.70, 0.395, 0.064, 0.053],
+            [0.92, 0.30, 0.043, 0.036],
+            [1.01, 0.25, 0.034, 0.031],
+        ],
+        0.,
+    );
+    oval(&mut face, v(1.012, 0.25, 0.), v(0.035, 0.034, 0.032));
+    let sniff = Motion::Nod(v(0.38, 0.49, 0.), 0.28);
+    layers([
+        (body, GREY, Motion::Still),
+        (cream, [231, 218, 193], Motion::Still),
+        (black, [38, 34, 32], Motion::Still),
+        (
+            brush,
+            [85, 76, 69],
+            Motion::Swish(v(-0.42, 0.56, 0.), false),
+        ),
+        (head, GREY, sniff),
+        (face, DARK, sniff),
+    ])
+}
+
 pub(super) fn armadillo() -> Model {
     let (mut armour, mut ridges, mut head, mut eyes) = (
         Builder::default(),

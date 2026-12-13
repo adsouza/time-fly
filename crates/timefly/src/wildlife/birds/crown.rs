@@ -1,5 +1,5 @@
-//! The supporting fork shared by parrots and eagles.
-use super::{Bird, Part, Perch, PerchedBird};
+//! The supporting fork shared by birds and tree mammals.
+use super::{Part, Perch, PerchedAnimal, Seat};
 use crate::geometry::{Builder, profile, shaded_mesh_in, taper};
 use crate::plants::{
     PlantSurface,
@@ -16,7 +16,7 @@ pub(super) fn perch(
     p: &Plant,
     assets: &PlantAssets,
     meshes: &Assets<Mesh>,
-    species: PerchedBird,
+    species: PerchedAnimal,
 ) -> Option<Perch> {
     let (handles, present) = assets.pool_meshes(&PoolKey {
         kind: p.kind,
@@ -31,7 +31,7 @@ pub(super) fn perch(
     on_wood(p, mesh, species)
 }
 
-fn on_wood(p: &Plant, mesh: &Mesh, species: PerchedBird) -> Option<Perch> {
+fn on_wood(p: &Plant, mesh: &Mesh, species: PerchedAnimal) -> Option<Perch> {
     // Bark tubes run from u=0 to a repeated seam vertex at u=1. Average the
     // highest ring without that duplicate, so the limb grows from its centre.
     let positions = mesh.attribute(Mesh::ATTRIBUTE_POSITION)?.as_float3()?;
@@ -55,12 +55,17 @@ fn on_wood(p: &Plant, mesh: &Mesh, species: PerchedBird) -> Option<Perch> {
         / sides as f32;
     let radius = centre.distance(Vec3::from(positions[first])) * p.height_m;
     let width = radius / STEM_RADIUS;
-    let rise = (1. - centre.y) * p.height_m + 0.32;
+    let clearance = if species == PerchedAnimal::ThreeToedSloth {
+        0.66
+    } else {
+        0.32
+    };
+    let rise = (1. - centre.y) * p.height_m + clearance;
     let mut perch = Perch::at(
         p,
         centre,
         colours[first][1],
-        Bird::Crown {
+        Seat::Crown {
             rise,
             width,
             species,
@@ -156,7 +161,7 @@ mod tests {
             else {
                 panic!()
             };
-            let perch = on_wood(&p, &trunk, PerchedBird::Raptor).unwrap();
+            let perch = on_wood(&p, &trunk, PerchedAnimal::Raptor).unwrap();
             for frame in 0..48 {
                 let clock = frame as f32 / 10.;
                 let pose = perch.pose(

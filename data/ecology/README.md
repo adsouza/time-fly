@@ -7,7 +7,7 @@ crop turns up, rarity, and where on a tile it stands.
 
 | File | Read by | What it holds |
 |---|---|---|
-| `animals.json` | `crates/timefly_core/src/fauna/ranges.rs` | Perched birds, recent and Ice Age animals, fossil assemblages, the polar coast, camels, bamboo, Galápagos, sea turtles, dodos |
+| `animals.json` | `crates/timefly_core/src/fauna/ranges.rs` | Perched birds and mammals, recent and Ice Age animals, fossil assemblages, the polar coast, camels, bamboo, Galápagos, sea turtles, dodos |
 | `crops.json` | `crates/timefly/src/plants/ranges.rs` | Wheat, maize and rice in farm fields |
 | `plants.json` | `crates/timefly/src/plants/ranges.rs` | Coconut palms, bananas, pineapples and Venus flytraps |
 | `livestock.json` | `crates/timefly_core/src/settlement/farms.rs` | Cattle, zebu, water buffalo, sheep, goats, pigs, chickens, horses and llamas in farm stockyards |
@@ -36,7 +36,7 @@ A spot is in a range when any of its boxes holds it.
 
 - `animals.json`, `perched` combines dated boxes with the continent of the tree's
   crust. The game tests the tree's coordinates in the snapshot, so the boxes are
-  broad approximations at deep-time stops. Songbirds, raptors and each parrot have
+  broad approximations at deep-time stops. Perched birds and tree mammals each have
   independent ranges. A matching bald eagle takes precedence over the brown raptor.
   Tree height, species and seed still determine which trees have perches.
 - `animals.json`, `modern`: each row lists one animal, and optionally `continents`,
@@ -86,6 +86,9 @@ The game does not reproduce seasonal migration or every island population.
 - The white head and tail follow the [North American bald eagle range](https://www.nps.gov/places/000/bald-eagle.htm)
   and [late Pleistocene fossils](https://www.floridamuseum.ufl.edu/florida-vertebrate-fossils/species/haliaeetus-leucocephalus/).
   The wider northern range uses the 10,000-year postglacial stop.
+- The [African scops owl](https://www.owlpages.com/owls/species.php?s=550) uses
+  acacias and other trees on the savanna and wooded steppe of sub-Saharan Africa.
+  As with parrots, the game projects its modern range back 21,000 years.
 - The parrot boxes approximate the ranges of [scarlet macaws](https://animaldiversity.org/accounts/Ara_macao/)
   in Central and South America, [African greys](https://animaldiversity.org/accounts/Psittacus_erithacus/)
   in West and Central Africa, and [eclectus parrots](https://animaldiversity.org/accounts/Eclectus_roratus/)
@@ -97,3 +100,27 @@ The game does not reproduce seasonal migration or every island population.
   terror birds in `cenozoic`. Chickens follow the dated regional farm herds in
   `livestock.json`. These windows describe the game's coverage. They do not
   date species origins.
+
+## Tree mammals
+
+These ranges use the same 21,000-year approximation as the parrots. The tree
+itself must also be a suitable host. Woodland boxes alone cannot place an animal
+on bare ground.
+
+- [Common marmosets](https://primate.wisc.edu/primate-info-net/pin-factsheets/pin-factsheet-common-marmoset/)
+  use the native range in northeastern Brazil, excluding introduced populations.
+- [Koalas](https://www.qld.gov.au/environment/plants-animals/animals/living-with/koalas/koala-information/koala-facts)
+  require eucalyptus in eastern and southeastern mainland Australia.
+- [Ring-tailed lemurs](https://lemur.duke.edu/discover/meet-the-lemurs/ring-tailed-lemur/)
+  use wooded areas of southern Madagascar, including dry forest in the southwest.
+- [Brown-throated three-toed sloths](https://xenarthrans.org/species/sloths/brown-throated-three-toed-sloth/)
+  use tropical forest trees from Honduras through the Amazon and along the
+  Atlantic coast of Brazil. The 1,800 m limit approximates lowland habitat.
+
+## Giant anteater
+
+The [Smithsonian species account](https://nationalzoo.si.edu/animals/giant-anteater)
+and [Brazilian phylogeography study](https://www.mdpi.com/1424-2818/14/7/542)
+inform the lowland forest, savanna and grassland boxes from Honduras to northern
+Argentina. The 1,500 m ceiling and the usual 21,000-year window are simulation
+choices. The boxes approximate suitable habitat and omit local population losses.

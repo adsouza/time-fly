@@ -1,5 +1,5 @@
 //! Rainforest parrots. Folded wing colours and tail length distinguish the three silhouettes.
-use super::{Part, PerchedBird};
+use super::{Part, PerchedAnimal};
 use crate::geometry::{Builder, oval, profile, shaded_mesh_in, taper};
 use bevy::prelude::*;
 use timefly_core::vegetation::{kinds::PlantKind, place::Plant};
@@ -12,8 +12,8 @@ pub(super) fn eligible(p: &Plant) -> bool {
         && matches!(p.kind, PlantKind::BroadleafTree | PlantKind::VineTree)
 }
 
-pub(super) fn model(species: PerchedBird) -> [(Mesh, Part); 2] {
-    use PerchedBird::*;
+pub(super) fn model(species: PerchedAnimal) -> [(Mesh, Part); 2] {
+    use PerchedAnimal::*;
     const RED: [u8; 3] = [222, 35, 32];
     const BLUE: [u8; 3] = [24, 84, 198];
     const BLACK: [u8; 3] = [28, 27, 34];
@@ -176,18 +176,18 @@ pub(super) fn model(species: PerchedBird) -> [(Mesh, Part); 2] {
 
 #[cfg(test)]
 mod tests {
-    use super::super::{Bird, Perch, RenderOrigin, Response};
+    use super::super::{Perch, RenderOrigin, Response, Seat};
     use super::*;
 
     #[test]
     fn parrots_track_the_fly_about_their_own_neck() {
-        for species in PerchedBird::PARROTS {
+        for species in PerchedAnimal::PARROTS {
             let perch = Perch {
                 root: default(),
                 yaw: 0.6,
                 seed: 19,
                 sway: 0.,
-                bird: Bird::Crown {
+                seat: Seat::Crown {
                     rise: 3.,
                     width: 2.,
                     species,

@@ -1,5 +1,5 @@
 //! Large hawks and eagles, including the white-headed North American bird.
-use super::{Part, PerchedBird};
+use super::{Part, PerchedAnimal};
 use crate::geometry::{Builder, oval, profile, shaded_mesh_in, taper};
 use bevy::prelude::*;
 use timefly_core::vegetation::{kinds::PlantKind, place::Plant};
@@ -111,11 +111,11 @@ pub(super) fn model() -> [(Mesh, Part); 9] {
         // The North American bald eagle alone has a white head and tail.
         (
             shade(&[(tail.clone(), CREAM)]),
-            Part::BodyFor(PerchedBird::BaldEagle),
+            Part::BodyFor(PerchedAnimal::BaldEagle),
         ),
         (
             shade(&[(tail, [86, 58, 44])]),
-            Part::BodyFor(PerchedBird::Raptor),
+            Part::BodyFor(PerchedAnimal::Raptor),
         ),
         (
             shade(&[
@@ -123,11 +123,11 @@ pub(super) fn model() -> [(Mesh, Part); 9] {
                 (bill.clone(), GOLD),
                 (eyes.clone(), DARK),
             ]),
-            Part::HeadFor(PerchedBird::BaldEagle),
+            Part::HeadFor(PerchedAnimal::BaldEagle),
         ),
         (
             shade(&[(hood, [159, 102, 54]), (bill, GOLD), (eyes, DARK)]),
-            Part::HeadFor(PerchedBird::Raptor),
+            Part::HeadFor(PerchedAnimal::Raptor),
         ),
         Wing::Inner(-1.).model(),
         Wing::Outer(-1.).model(),
@@ -240,7 +240,7 @@ impl Wing {
 
 #[cfg(test)]
 mod tests {
-    use super::super::{Bird, Perch};
+    use super::super::{Perch, Seat};
     use super::*;
     use crate::{render_origin::RenderOrigin, wildlife::attention::Response};
 
@@ -251,10 +251,10 @@ mod tests {
             yaw: 1.1,
             seed: 83,
             sway: 1.8,
-            bird: Bird::Crown {
+            seat: Seat::Crown {
                 rise: 2.,
                 width: 1.,
-                species: PerchedBird::Raptor,
+                species: PerchedAnimal::Raptor,
             },
         };
         let origin = RenderOrigin::default();
@@ -284,10 +284,10 @@ mod tests {
             yaw: 0.,
             seed: 83,
             sway: 0.,
-            bird: Bird::Crown {
+            seat: Seat::Crown {
                 rise: 2.,
                 width: 1.,
-                species: PerchedBird::Raptor,
+                species: PerchedAnimal::Raptor,
             },
         };
         let mut response = Response::default();

@@ -11,18 +11,23 @@ use crate::{
 use serde::Deserialize;
 use std::{collections::BTreeMap, sync::LazyLock};
 
-/// Geographic ranges for the birds drawn on tree branches and crowns.
+/// Geographic ranges for animals drawn on tree branches and crowns.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
-pub enum PerchedBird {
+pub enum PerchedAnimal {
     Songbird,
     Raptor,
     BaldEagle,
     ScarletMacaw,
     AfricanGrey,
     Eclectus,
+    AfricanScopsOwl,
+    CommonMarmoset,
+    Koala,
+    RingTailedLemur,
+    ThreeToedSloth,
 }
 
-impl PerchedBird {
+impl PerchedAnimal {
     pub const PARROTS: [Self; 3] = [Self::ScarletMacaw, Self::AfricanGrey, Self::Eclectus];
 
     pub fn occurs(self, spot: Spot) -> bool {
@@ -33,8 +38,8 @@ impl PerchedBird {
     }
 }
 
-/// Skip surveying trees entirely before the first dated bird range.
-pub fn has_perched_birds(age: YearsBp) -> bool {
+/// Skip surveying trees entirely before the first dated perch range.
+pub fn has_perched_animals(age: YearsBp) -> bool {
     RANGES
         .perched
         .iter()
@@ -93,7 +98,7 @@ pub struct Tables {
     #[serde(rename = "about")]
     _about: String,
     regions: BTreeMap<String, Vec<Area>>,
-    perched: Vec<Rule<PerchedBird>>,
+    perched: Vec<Rule<PerchedAnimal>>,
     /// Every matching row adds its animals, in table order.
     pub modern: Vec<Rule<Animal>>,
     /// The first matching row gives the choice of animals.
@@ -226,8 +231,8 @@ mod tests {
     #[test]
     fn perched_birds_follow_dispersal_fossils_and_extinction() {
         use crate::vegetation::continent::continent_of_present;
-        use PerchedBird::*;
-        let at = |bird: PerchedBird, age, lat, lon| {
+        use PerchedAnimal::*;
+        let at = |bird: PerchedAnimal, age, lat, lon| {
             bird.occurs(Spot {
                 age: YearsBp(age),
                 lat,
@@ -237,8 +242,8 @@ mod tests {
                 elevation: 10.,
             })
         };
-        assert!(!has_perched_birds(YearsBp(50e6)));
-        assert!(has_perched_birds(YearsBp(35e6)));
+        assert!(!has_perched_animals(YearsBp(50e6)));
+        assert!(has_perched_animals(YearsBp(35e6)));
         for (bird, since, lat, lon) in [
             (Songbird, 35e6, -33., 150.),
             (Songbird, 27e6, 24., 106.),
@@ -269,8 +274,77 @@ mod tests {
     }
 
     #[test]
+    fn tree_mammals_have_distinct_recent_ranges() {
+        use BiomeClass::*;
+        use PerchedAnimal::*;
+        let cases = [
+            (CommonMarmoset, -4., -39., MonsoonSavanna),
+            (RingTailedLemur, -23., 44., Steppe),
+            (Koala, -33., 151., TemperateBroadleaf),
+            (ThreeToedSloth, -3., -60., TropicalRainforest),
+            (ThreeToedSloth, 10., -84., TropicalRainforest),
+        ];
+        for (species, lat, lon, biome) in cases {
+            let spot = Spot {
+                age: YearsBp(21000.),
+                lat,
+                lon,
+                biome,
+                continent: crate::vegetation::continent::continent_of_present(lat, lon),
+                elevation: 300.,
+            };
+            for (candidate, ..) in cases {
+                assert_eq!(candidate.occurs(spot), candidate == species);
+            }
+            assert!(species.occurs(Spot {
+                age: YearsBp(0.),
+                ..spot
+            }));
+            assert!(!species.occurs(Spot {
+                age: YearsBp(21001.),
+                ..spot
+            }));
+            assert!(!species.occurs(Spot {
+                biome: IceCap,
+                ..spot
+            }));
+        }
+    }
+
+    #[test]
+    fn scops_owls_need_recent_african_woodland() {
+        use PerchedAnimal::AfricanScopsOwl as owl;
+        let spot = Spot {
+            age: YearsBp(21000.),
+            lat: -19.,
+            lon: 29.,
+            continent: Continent::Africa,
+            biome: BiomeClass::MonsoonSavanna,
+            elevation: 1200.,
+        };
+        assert!(owl.occurs(spot));
+        assert!(owl.occurs(Spot {
+            age: YearsBp(0.),
+            lat: 12.,
+            lon: -5.,
+            biome: BiomeClass::Steppe,
+            ..spot
+        }));
+        assert!(!owl.occurs(Spot {
+            age: YearsBp(21001.),
+            ..spot
+        }));
+        assert!(!owl.occurs(Spot {
+            biome: BiomeClass::TropicalRainforest,
+            ..spot
+        }));
+        assert!(!owl.occurs(Spot { lon: 47., ..spot }));
+        assert!(!owl.occurs(Spot { lat: 32., ..spot }));
+    }
+
+    #[test]
     fn parrots_require_their_own_dated_forests() {
-        use PerchedBird::*;
+        use PerchedAnimal::*;
         for (lat, lon, bird) in [
             (-3., -60., ScarletMacaw),
             (16., -91., ScarletMacaw),
@@ -286,7 +360,7 @@ mod tests {
                 biome: BiomeClass::TropicalRainforest,
                 elevation: 120.,
             };
-            for candidate in PerchedBird::PARROTS {
+            for candidate in PerchedAnimal::PARROTS {
                 assert_eq!(candidate.occurs(spot), candidate == bird);
                 assert!(!candidate.occurs(Spot {
                     age: YearsBp(21001.),
