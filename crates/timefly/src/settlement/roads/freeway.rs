@@ -1,7 +1,7 @@
 //! Present-day motorway and trunk profiles. The bake solves relative heights
 //! on connected ways. Clip only afterwards so streaming can't reset a grade.
 use super::*;
-use timefly_core::flight::obstacles::Obstacle;
+use timefly_core::flight::obstacles::{Obstacle, SlabBottom};
 use timefly_core::settlement::OrientedRect;
 
 const MOTORWAY: u8 = 8;
@@ -336,7 +336,10 @@ impl Span {
             if area < 0. {
                 tri.swap(1, 2);
             }
-            obstacles.push(Obstacle::Slab { top: tri, depth_m });
+            obstacles.push(Obstacle::Slab {
+                top: tri,
+                bottom: SlabBottom::Depth(depth_m),
+            });
         }
     }
 

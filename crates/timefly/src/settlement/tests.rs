@@ -164,7 +164,7 @@ fn flyover_obstacles_arrive_and_leave_with_the_drawn_chunk() {
     use crate::fly_camera::FlyState;
     use crate::plants::{
         PlantTiles,
-        obstacles::{self, NearObstacles, RoadObstacles},
+        obstacles::{self, NearObstacles, SurveyObstacles},
     };
     let mut app = app(unbounded());
     app.init_asset::<StandardMaterial>()
@@ -209,12 +209,12 @@ fn flyover_obstacles_arrive_and_leave_with_the_drawn_chunk() {
     };
     assert!(!present(&app));
     app.update();
-    assert_eq!(count::<RoadObstacles>(&mut app), 1);
+    assert_eq!(count::<SurveyObstacles>(&mut app), 1);
     app.update();
     assert!(present(&app));
     look_from(&mut app, &grid, 3800., 200.);
     app.update();
-    assert_eq!(count::<RoadObstacles>(&mut app), 0);
+    assert_eq!(count::<SurveyObstacles>(&mut app), 0);
     app.update();
     assert!(!present(&app));
 }

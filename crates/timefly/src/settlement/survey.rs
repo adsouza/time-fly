@@ -32,6 +32,7 @@ use super::industry::{PIER_SHORE, SHORE_HEIGHT_M};
 use super::meshes::SurveyWalls;
 use super::tiles::{SITE_REACH_M, SettlementSource, SettlementTileKey};
 use crate::geometry::Builder;
+use timefly_core::flight::obstacles::{Obstacle, SlabBottom};
 
 mod modern;
 
@@ -984,6 +985,7 @@ impl Solid {
         origin: DVec2,
         meshes: &mut HashMap<[u8; 3], Builder>,
         facades: &mut SurveyWalls,
+        obstacles: &mut Vec<Obstacle>,
     ) {
         let flat: Vec<_> = self
             .rings
@@ -1064,6 +1066,21 @@ impl Solid {
         let top = |p: Vec2| vec3(centre + (p - centre) * taper, eaves);
         let bottom = |p: Vec2| Vec3::new(p.x, self.foundation_m, p.y);
 
+        let offset_m = Vec3::new(origin.x as f32, 0., origin.y as f32);
+        // Ruins and construction frames have no closed roof. Keep their
+        // interiors open, including the space between unfinished posts.
+        let member = |out: &mut Vec<Obstacle>, a: Vec3, b: Vec3, radius: f32| {
+            let d = b - a;
+            out.push(Obstacle::OrientedBox {
+                centre_m: ((a + b) * 0.5 + offset_m).as_dvec3(),
+                half_m: Vec3::new(
+                    (d.xz().length() * 0.5).max(radius),
+                    (d.y.abs() * 0.5).max(radius),
+                    radius,
+                ),
+                yaw: (-d.z).atan2(d.x),
+            });
+        };
         let mut offset = 0;
         for (r, ring) in self.rings.iter().enumerate() {
             let slice = &flat[offset..offset + ring.len()];
@@ -1093,6 +1110,8 @@ impl Solid {
                 if self.form == 2 {
                     // Open posts and beams distinguish a construction phase from a finished wall.
                     let beam = ((self.top - self.base) * 0.035).clamp(0.12, 0.45);
+                    member(obstacles, bottom(a), top(a), beam);
+                    member(obstacles, top(a), top(b), beam);
                     walls.prism(bottom(a), top(a), beam);
                     walls.prism(top(a), top(b), beam);
                     continue;
@@ -1102,6 +1121,19 @@ impl Solid {
                         let fraction = 0.45 + 0.55 * (p.x * 0.65 + p.y * 0.27).sin().abs();
                         vec3(p, self.base + (self.top - self.base) * fraction)
                     };
+                    let height = remnant(a).y - remnant(b).y;
+                    let steps = (height.abs() / 0.4).ceil().clamp(1., 32.) as usize;
+                    for j in 0..steps {
+                        let t = j as f32 / steps as f32;
+                        let end = (j + 1) as f32 / steps as f32;
+                        let h = remnant(a).y.lerp(remnant(b).y, (t + end) * 0.5);
+                        member(
+                            obstacles,
+                            bottom(a.lerp(b, t)),
+                            bottom(a.lerp(b, end)).with_y(h),
+                            0.1,
+                        );
+                    }
                     walls.add(
                         &[bottom(a), remnant(a), remnant(b), bottom(b)],
                         &[[0, 1, 2], [0, 2, 3], [0, 2, 1], [0, 3, 2]],
@@ -1119,6 +1151,20 @@ impl Solid {
             return;
         }
         let roof = meshes.entry(self.roof).or_default();
+        // Extrude exactly the triangulation used for drawing. Holes in the
+        // polygon remain courtyards, and gable end faces have no footprint.
+        let mut panel = |a: Vec3, b: Vec3, c: Vec3| {
+            roof.add(&[a, b, c], &[[0, 1, 2]]);
+            let top = [a, b, c].map(|v| v + offset_m);
+            if (top[1] - top[0]).cross(top[2] - top[0]).y > 1e-6
+                && self.foundation_m < self.ground_m + eaves
+            {
+                obstacles.push(Obstacle::Slab {
+                    top,
+                    bottom: SlabBottom::Foundation(self.foundation_m),
+                });
+            }
+        };
         if pitched {
             // Ridge endpoints sit above the midpoints of the two short edges. A hipped
             // roof sets them back; a pyramid brings both to the centre.
@@ -1152,7 +1198,7 @@ impl Solid {
                 } else if normal.y < 0. {
                     std::mem::swap(&mut b, &mut c);
                 }
-                roof.add(&[a, b, c], &[[0, 1, 2]]);
+                panel(a, b, c);
             }
         } else {
             let points: Vec<_> = flat.iter().map(|&v| top(v)).collect();
@@ -1161,7 +1207,7 @@ impl Solid {
                 if (b - a).cross(c - a).y < 0. {
                     std::mem::swap(&mut b, &mut c);
                 }
-                roof.add(&[a, b, c], &[[0, 1, 2]]);
+                panel(a, b, c);
             }
         }
     }
@@ -1247,7 +1293,7 @@ pub(super) fn draw(
         }
         let mut facades = SurveyWalls::default();
         for solid in &solids.buildings {
-            solid.draw(origin, &mut colours, &mut facades)
+            solid.draw(origin, &mut colours, &mut facades, &mut obstacles)
         }
         let offset = origin - tile_origin;
         let chunk = commands
@@ -1265,7 +1311,7 @@ pub(super) fn draw(
         if !obstacles.is_empty() {
             commands
                 .entity(chunk)
-                .insert(crate::plants::obstacles::RoadObstacles::new(obstacles));
+                .insert(crate::plants::obstacles::SurveyObstacles::new(obstacles));
         }
         if !shore.is_empty()
             && let Some(scene) = terrain.as_deref()
@@ -1308,6 +1354,80 @@ pub(super) fn draw(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn surveyed_roofs_follow_the_pitch_and_leave_the_raised_floor_open() {
+        let origin = DVec2::new(400., -800.);
+        let corners =
+            [(0., 0.), (12., 0.), (12., 6.), (0., 6.)].map(|(x, z)| origin + DVec2::new(x, z));
+        let mut solid = Solid::pier(
+            vec![corners.to_vec()],
+            vec![[0, 1, 2], [0, 2, 3]],
+            false,
+            10.,
+            0.,
+        );
+        solid.foundation_m = 4.;
+        solid.base = 4.;
+        solid.top = 12.;
+        solid.roof_shape = 2;
+        solid.roof_rise = 3.;
+        let boxes = |s: &Solid| {
+            let mut out = Vec::new();
+            s.draw(
+                origin,
+                &mut HashMap::new(),
+                &mut SurveyWalls::default(),
+                &mut out,
+            );
+            out
+        };
+        let hit = |obs: &[Obstacle], x, y, z| {
+            obs.iter()
+                .any(|o| o.holds(bevy::math::DVec3::new(origin.x + x, y, origin.y + z), 0.1))
+        };
+        let roof = boxes(&solid);
+        assert!(!hit(&roof, 5., 3., 3.));
+        assert!(hit(&roof, 5., 4.1, 3.) && hit(&roof, 5., 11., 3.));
+        assert!(!hit(&roof, 5., 11., 0.25));
+        for form in [1, 2] {
+            solid.form = form;
+            let open = boxes(&solid);
+            assert!(hit(&open, 0., 5., 0.));
+            assert!(!hit(&open, 5., 5., 3.));
+            assert_eq!(hit(&open, 5., 5., 0.), form == 1);
+        }
+    }
+
+    #[test]
+    fn survey_collision_keeps_holes_in_the_roof_triangulation() {
+        let rings = [5., 2.].map(|r| {
+            vec![
+                DVec2::new(-r, -r),
+                DVec2::new(r, -r),
+                DVec2::new(r, r),
+                DVec2::new(-r, r),
+            ]
+        });
+        let triangles = (0..4)
+            .flat_map(|a| {
+                let b = (a + 1) % 4;
+                [[a, b, b + 4], [a, b + 4, a + 4]]
+            })
+            .collect();
+        let solid = Solid::pier(rings.to_vec(), triangles, false, 10., 0.);
+        let mut out = Vec::new();
+        solid.draw(
+            DVec2::ZERO,
+            &mut HashMap::new(),
+            &mut SurveyWalls::default(),
+            &mut out,
+        );
+        for x in [0., 3., -4., 6.] {
+            let p = bevy::math::DVec3::new(x, 5., 0.);
+            assert_eq!(out.iter().any(|o| o.holds(p, 0.1)), x == 3. || x == -4.);
+        }
+    }
+
     #[test]
     fn metro_windows_are_only_for_completed_building_polygons() {
         use crate::settlement::textures::Surface;

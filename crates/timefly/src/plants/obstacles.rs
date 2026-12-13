@@ -80,16 +80,16 @@ pub struct NearObstacles(pub Vec<Obstacle>);
 #[derive(Resource, Clone, Debug, Default)]
 pub struct BoxObstacles(pub Arc<Vec<Arc<[Obstacle]>>>);
 
-/// Lives on the survey mesh entity so a hidden or unloaded road cannot
-/// leave a solid deck behind. Positions are already in region metres.
+/// Lives on the survey mesh entity so a hidden or unloaded chunk cannot
+/// leave a solid building or deck behind. Positions are already in region metres.
 #[derive(Component)]
-pub(crate) struct RoadObstacles {
+pub(crate) struct SurveyObstacles {
     obstacles: Vec<Obstacle>,
     lo: DVec2,
     hi: DVec2,
 }
 
-impl RoadObstacles {
+impl SurveyObstacles {
     pub(crate) fn new(obstacles: Vec<Obstacle>) -> Self {
         let mut lo = DVec2::splat(f64::INFINITY);
         let mut hi = DVec2::splat(f64::NEG_INFINITY);
@@ -298,7 +298,7 @@ fn fingerprint<'a>(
     grid: Option<*const ()>,
     rocks: Option<*const ()>,
     boxes: [Option<*const ()>; 2],
-    roads: &Query<(Entity, &RoadObstacles)>,
+    roads: &Query<(Entity, &SurveyObstacles)>,
     at: DVec2,
 ) -> u64 {
     let mut h = std::collections::hash_map::DefaultHasher::new();
@@ -335,7 +335,7 @@ fn update_near_obstacles(
     fly: Option<Res<FlyState>>,
     tiles: Option<Res<PlantTiles>>,
     rocks: Option<Res<RegionBoulders>>,
-    roads: Query<(Entity, &RoadObstacles)>,
+    roads: Query<(Entity, &SurveyObstacles)>,
     (moving, aviation, voxel, landmarks, boxes): OtherObstacles,
     mut build: ResMut<ObstacleBuild>,
     (mut near, mut tops): (ResMut<NearObstacles>, ResMut<NearTreeTops>),

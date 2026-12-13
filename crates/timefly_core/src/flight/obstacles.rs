@@ -56,9 +56,26 @@ pub enum Obstacle {
         yaw: f32,
     },
     /// One upward-wound surface triangle extruded vertically downwards.
-    Slab { top: [Vec3; 3], depth_m: f32 },
+    Slab { top: [Vec3; 3], bottom: SlabBottom },
     /// A rock feature of the voxel tier.
     Rock(RockFeature),
+}
+
+/// Bridges have a parallel underside. Roofs extend down to a level foundation,
+/// including when the whole building is raised above an open passage.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub enum SlabBottom {
+    Depth(f32),
+    Foundation(f32),
+}
+
+impl SlabBottom {
+    fn at(self, p: Vec3) -> Vec3 {
+        p.with_y(match self {
+            Self::Depth(d) => p.y - d,
+            Self::Foundation(y) => y,
+        })
+    }
 }
 
 /// A rock's bounding sphere: its local box's centre in region space and half diagonal (m).
@@ -113,14 +130,20 @@ pub const CONTACT_SLOP_M: f64 = 1e-6;
 // corners as well: expanding the acute tip of a long thin barrier triangle
 // without a bevel could stop the chase camera several metres before it.
 // The approximation is conservative at edges, for both contact and sweep.
-fn slab_faces(top: [Vec3; 3], depth: f32) -> [(DVec3, DVec3); 8] {
+fn slab_faces(top: [Vec3; 3], bottom: SlabBottom) -> [(DVec3, DVec3); 8] {
     let [a, b, c] = top.map(|p| p.as_dvec3());
     let n = (b - a).cross(c - a).normalize();
     let side = |p: DVec3, q: DVec3| (q - p).cross(DVec3::Y).normalize();
     let (ab, bc, ca) = (side(a, b), side(b, c), side(c, a));
     [
         (a, n),
-        (a - DVec3::Y * f64::from(depth), -n),
+        (
+            bottom.at(top[0]).as_dvec3(),
+            match bottom {
+                SlabBottom::Depth(_) => -n,
+                SlabBottom::Foundation(_) => -DVec3::Y,
+            },
+        ),
         (a, ab),
         (b, bc),
         (c, ca),
@@ -182,14 +205,13 @@ impl Obstacle {
             } => f64::from(height_m) + f64::from(radius_m),
             Obstacle::Sphere { radius_m, .. } => f64::from(radius_m),
             Obstacle::OrientedBox { half_m, .. } => half_m.as_dvec3().length(),
-            Obstacle::Slab { top, depth_m } => {
+            Obstacle::Slab { top, bottom } => {
                 let centre = self.anchor();
                 top.into_iter()
-                    .map(|q| {
-                        let d = (q.as_dvec3() - centre).abs() + DVec3::Y * f64::from(depth_m) * 0.5;
-                        d.length()
-                    })
+                    .flat_map(|p| [p, bottom.at(p)])
+                    .map(|p| p.as_dvec3().distance_squared(centre))
                     .fold(0., f64::max)
+                    .sqrt()
             }
             Obstacle::Rock(f) => rock_sphere(&f).1,
         }
@@ -201,9 +223,11 @@ impl Obstacle {
         match *self {
             Obstacle::Capsule { base_m, .. } => base_m,
             Obstacle::Sphere { centre_m, .. } | Obstacle::OrientedBox { centre_m, .. } => centre_m,
-            Obstacle::Slab { top, depth_m } => {
-                top.into_iter().map(|p| p.as_dvec3()).sum::<DVec3>() / 3.
-                    - DVec3::Y * f64::from(depth_m) * 0.5
+            Obstacle::Slab { top, bottom } => {
+                top.into_iter()
+                    .map(|p| p.as_dvec3() + bottom.at(p).as_dvec3())
+                    .sum::<DVec3>()
+                    / 6.
             }
             Obstacle::Rock(f) => rock_sphere(&f).0,
         }
@@ -296,12 +320,12 @@ impl Obstacle {
                     depth_m: gap.dot(axis) + radius_m,
                 })
             }
-            Obstacle::Slab { top, depth_m } => {
+            Obstacle::Slab { top, bottom } => {
                 let [a, b, c] = top;
                 let q = p.as_vec3();
                 let pad = Vec3::splat(2. * radius_m as f32 + 0.01);
                 if q.cmpgt(a.max(b).max(c) + pad).any()
-                    || q.cmplt(a.min(b).min(c) - pad - Vec3::Y * depth_m).any()
+                    || q.cmplt(bottom.at(a.min(b).min(c)) - pad).any()
                 {
                     return None;
                 }
@@ -309,7 +333,7 @@ impl Obstacle {
                     normal: DVec3::Y,
                     depth_m: f64::INFINITY,
                 };
-                for (point, normal) in slab_faces(top, depth_m) {
+                for (point, normal) in slab_faces(top, bottom) {
                     let depth_m = radius_m - (p - point).dot(normal);
                     if depth_m <= 0. {
                         return None;
@@ -444,9 +468,9 @@ impl Obstacle {
                 }
                 Some(out)
             }
-            Obstacle::Slab { top, depth_m } => {
+            Obstacle::Slab { top, bottom } => {
                 let (mut enter, mut leave) = (0_f64, 1_f64);
-                for (point, normal) in slab_faces(top, depth_m) {
+                for (point, normal) in slab_faces(top, bottom) {
                     let gap = radius_m - (from - point).dot(normal);
                     let speed = d.dot(normal);
                     if speed < 0. {
@@ -593,7 +617,7 @@ mod tests {
                 Vec3::new(10., 7., 0.),
                 Vec3::new(10., 7., -10.),
             ],
-            depth_m: 1.,
+            bottom: SlabBottom::Depth(1.),
         };
         let below = DVec3::new(5., 3., -2.);
         let above = below + DVec3::Y * 6.;
@@ -611,7 +635,7 @@ mod tests {
         }
         let rail = Obstacle::Slab {
             top: [Vec3::ZERO, Vec3::X * 12., Vec3::X * 12. - Vec3::Z * 0.2],
-            depth_m: 1.,
+            bottom: SlabBottom::Depth(1.),
         };
         assert!(
             rail.sweep(DVec3::new(-2., -0.5, -1.), DVec3::new(-2., -0.5, 1.), 0.3)
