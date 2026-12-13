@@ -576,6 +576,10 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   onward. Each vehicle samples two bogie positions on the route. When the track
   mesh rebuilds within a region, the dispatcher matches the engine's position
   and heading in the new mesh. Changing regions or eras clears the service.
+  A second graph and dispatcher follow the [streetcar database](data/streetcars/README.md).
+  Nearby tram cells load independently of network tiles. Their street rails use
+  the same clipping and clearance pass with a narrower strip, lower waterfront
+  decks and direction-aware routing. Articulated sections follow the bends separately.
 - **Sky** (`sky.rs`): a gradient dome and distance fog, tinted by vegetation era and biome.
 - **Scatter** (`scatter.rs`): a generic instanced-drawing pool. Boulders (`boulders.rs`) and plants
   (`plants/`) use it with their own materials.

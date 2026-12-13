@@ -1,4 +1,4 @@
-//! Dispatch a single nearby service, with each vehicle following its own
+//! Dispatch one nearby service per network, with each vehicle following its own
 //! distance along the drawn track. Nothing is simulated on distant tiles.
 mod models;
 mod route;
@@ -44,6 +44,17 @@ pub(super) fn classes(raw: &[u8]) -> Vec<u8> {
 
 // Representative services, not a timetable. Codes follow _traffic in the bake.
 fn service(year: i32, class: u8, freight: bool) -> (Car, f32, &'static [Car]) {
+    if class >= super::streetcars::FIRST {
+        return match (year, class) {
+            (_, 8) => (Lisbon, 5., &[Lisbon]),
+            (_, 10) => (StCharles, 6., &[StCharles]),
+            (_, 11) => (Canal, 6., &[Canal]),
+            (..=1939, _) => (Trolley, 5., &[Trolley]),
+            (_, 9) | (1940..=1989, _) | (..=2013, 7) => (Pcc, 7., &[Pcc]),
+            (_, 7) => (Toronto, 9., &[Toronto, Joint, Centre, Joint, Toronto]),
+            _ => (Tram, 9., &[Tram, Joint, Centre, Joint, Tram]),
+        };
+    }
     match (year, class) {
         (..=1859, _) => (Pioneer, 8., &[Pioneer, Saloon, Saloon, Saloon]),
         (1860..=1910, _) => (
@@ -136,11 +147,11 @@ pub(super) struct Dispatcher {
 }
 
 #[allow(clippy::too_many_arguments)]
-pub(super) fn drive(
+pub(super) fn drive<const TRAM: bool>(
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
     fly: Option<Res<FlyState>>,
-    tracks: Query<(Entity, &ScatterAnchor, &Graph)>,
+    tracks: Query<(Entity, &ScatterAnchor, &Graph<TRAM>)>,
     time: Res<Time<Virtual>>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
@@ -181,7 +192,9 @@ pub(super) fn drive(
     let dt = time.delta_secs();
     if let Some(run) = &mut state.run {
         run.advance(dt);
-        if run.nose >= run.route.length() || run.route.at(run.nose).distance(eye) > 1200. {
+        if run.nose >= run.route.length()
+            || run.route.at(run.nose).distance(eye) > if TRAM { 420. } else { 1200. }
+        {
             commands.entity(run.root).despawn();
             state.run = None;
             state.wait = 4.;
@@ -320,8 +333,32 @@ mod tests {
     }
 
     #[test]
+    fn streetcar_stock_matches_era_city_and_short_approach() {
+        for (year, class, expected) in [
+            (1910, 7, Trolley),
+            (1950, 7, Pcc),
+            (2014, 7, Toronto),
+            (2026, 6, Tram),
+            (2026, 8, Lisbon),
+            (2026, 9, Pcc),
+            (2026, 10, StCharles),
+            (2026, 11, Canal),
+        ] {
+            let (engine, speed, stock) = service(year, class, true);
+            assert_eq!(engine, expected);
+            assert_eq!(stock[0], engine);
+            assert!((5.0..=9.0).contains(&speed));
+            assert!(stock.iter().map(|c| c.length()).sum::<f32>() <= 32.);
+            for car in stock {
+                assert!(car.funnel().is_none());
+                assert!(car.mesh(engine).count_vertices() > 100);
+            }
+        }
+    }
+
+    #[test]
     fn movement_uses_elapsed_time_and_brakes_at_a_dead_end() {
-        let mut graph = Graph::default();
+        let mut graph = Graph::<false>::default();
         graph.add(1, vec![Vec3::ZERO, Vec3::X * 1000.]);
         let route = graph.route(Vec3::X * 500., None).unwrap();
         let mut run = Run {

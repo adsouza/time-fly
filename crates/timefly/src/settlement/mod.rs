@@ -18,6 +18,7 @@
 
 mod finishes;
 mod industry;
+pub(crate) use industry::SHORE_HEIGHT_M;
 mod kites;
 pub mod kits;
 mod livestock;

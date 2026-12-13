@@ -19,6 +19,11 @@ pub(super) struct Survey {
 }
 
 impl Survey {
+    pub const GROUND: Self = Self {
+        style: Style::Ground,
+        rise: [0.; 2],
+    };
+
     pub fn decode(start: u16, word: u16) -> Option<Self> {
         if start != 0 {
             return None;

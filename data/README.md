@@ -1463,6 +1463,11 @@ Reference files:
 The [aerialways database](aerialways/README.md) supplies dated passenger ropeways, stations
 and pylons. It is embedded in desktop and web builds and needs no additional download.
 
+## Streetcars and trams
+
+The [streetcar database](streetcars/README.md) supplies modern and dated surface tram
+tracks, travel direction and regional rolling stock. Desktop and web builds embed it.
+
 ## Railway tracks
 
 The separate [railway database](../crates/timefly/assets/railways) is distributed under

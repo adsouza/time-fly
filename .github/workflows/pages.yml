@@ -49,6 +49,8 @@ on:
       - 'crates/timefly/src/railways.rs'
       - 'crates/timefly/src/railways/**'
       - 'data/railways/**'
+      - 'data/streetcars/**'
+      - 'packaging/bake_streetcars.py'
       - 'packaging/native_downloads.py'
       - 'data/native_downloads.json'
       - 'packaging/bake_railways.py'

@@ -3,6 +3,7 @@
 //! tiles wrap that same byte stream in a single Zstandard frame.
 mod bridge;
 mod mountain;
+mod streetcars;
 mod traffic;
 mod urban;
 use crate::terrain::material::TerrainMaterial;
@@ -43,6 +44,7 @@ const ZSTD_MAGIC: [u8; 4] = [0x28, 0xb5, 0x2f, 0xfd];
 // Largest raw tile in the pinned bake is 3,678,272 bytes.
 const MAX_TILE_BYTES: u64 = 4 * 1024 * 1024;
 const RADIUS: f64 = 6000.;
+const TRAM_RADIUS: f64 = 2200.;
 const MAX_HALF_WIDTH: f64 = 5.;
 // Include the canopy prefetch ring, tile diagonal, and 400 m between rebuilds.
 const RESERVE_RADIUS: f64 = 9000.;
@@ -165,7 +167,9 @@ impl Plugin for RailwayPlugin {
             .init_asset_loader::<Loader>()
             .add_systems(
                 Update,
-                (sync, traffic::drive).chain().after(TerrainSceneSystems),
+                (sync, traffic::drive::<false>, traffic::drive::<true>)
+                    .chain()
+                    .after(TerrainSceneSystems),
             );
     }
 }
@@ -262,14 +266,12 @@ fn nearby(lat: f64, lon: f64, radius: f64) -> Vec<Cell> {
             let col = (x + 1800).rem_euclid(3600) as usize;
             let row = (y + 900) as usize;
             let tile = row / 50 * 72 + col / 50;
-            if INDEX[tile] != 0 {
-                result.push(Cell {
-                    tile,
-                    slot: row % 50 * 50 + col % 50,
-                    lon: x as f64 / 10.,
-                    lat: y as f64 / 10.,
-                });
-            }
+            result.push(Cell {
+                tile,
+                slot: row % 50 * 50 + col % 50,
+                lon: x as f64 / 10.,
+                lat: y as f64 / 10.,
+            });
         }
     }
     result
@@ -288,6 +290,7 @@ struct Tracks {
     grid: Weak<RegionGrid>,
     center: DVec2,
     tiles: BTreeMap<usize, Handle<Tile>>,
+    trams: streetcars::Cache,
     loaded: usize,
     entity: Option<Entity>,
     material: Option<Handle<StandardMaterial>>,
@@ -299,7 +302,9 @@ struct Tracks {
 struct Build {
     clearance: RailClearance,
     edges: Vec<(DVec2, DVec2, Option<urban::Survey>, u8)>,
-    routes: traffic::Graph,
+    routes: traffic::Graph<false>,
+    trams: traffic::Graph<true>,
+    decks: streetcars::Decks,
     profiles: Vec<bridge::Profile>,
     structures: bridge::Structure,
     cuts: mountain::Cuts,
@@ -309,18 +314,26 @@ struct Build {
 }
 
 impl Build {
-    fn collect(&mut self, scene: &TerrainScene, center: DVec2, year: i32, cell: Cell, tile: &Tile) {
+    fn collect(
+        &mut self,
+        scene: &TerrainScene,
+        center: DVec2,
+        year: i32,
+        cell: Cell,
+        data: &[u8],
+        classes: &[u8],
+    ) {
         let basis = scene.grid.spec.frame().basis();
-        let data = &tile.0[HEADER + tile.offset(cell.slot)..HEADER + tile.offset(cell.slot + 1)];
-        let first = tile.offset(cell.slot) / 12;
         for (index, edge) in data.as_chunks::<12>().0.iter().enumerate() {
             let word = |i: usize| u16::from_le_bytes([edge[i], edge[i + 1]]);
             if !active(word(8), word(10), year) {
                 continue;
             }
-            let coord = |i| f64::from(word(i) as i16) * 1e-5;
+            let class = classes.get(index).copied().unwrap_or(0);
+            let tram = class >= streetcars::FIRST;
+            let coord = |i| f64::from(word(i) as i16) * if tram { 5e-6 } else { 1e-5 };
             let geo = |i| [cell.lat + coord(i + 2), cell.lon + coord(i)];
-            if crate::landmarks::channel_terminals::replaces_track(geo(0), geo(4), year) {
+            if !tram && crate::landmarks::channel_terminals::replaces_track(geo(0), geo(4), year) {
                 continue;
             }
             let point = |i| {
@@ -341,7 +354,11 @@ impl Build {
             let unit = delta / length;
             let along = -a.dot(unit);
             let nearest = a + unit * along;
-            let survey = urban::Survey::decode(word(8), word(10));
+            let survey = if tram {
+                Some(urban::Survey::GROUND)
+            } else {
+                urban::Survey::decode(word(8), word(10))
+            };
             let radius = if survey.is_some() {
                 BUILDING_RADIUS
             } else {
@@ -350,14 +367,14 @@ impl Build {
             if (a + unit * along.clamp(0., length)).length_squared() <= radius * radius {
                 self.clearance.add(a + center, b + center, survey.is_some());
             }
-            let half = (RADIUS * RADIUS - nearest.length_squared()).sqrt();
+            let range = if tram { TRAM_RADIUS } else { RADIUS };
+            let half = (range * range - nearest.length_squared()).sqrt();
             if !half.is_finite() {
                 continue;
             }
             let lo = (along - half).max(0.);
             let hi = (along + half).min(length);
             if hi > lo {
-                let class = tile.1.get(first + index).copied().unwrap_or(0);
                 // Surface tracks stop at the airfield boundary. Check long
                 // spans in pieces so rail tunnels never paint over a runway.
                 let mut emit = |x: f64, y: f64| {
@@ -398,6 +415,7 @@ impl Build {
     }
 
     fn strip(&mut self, scene: &TerrainScene, center: DVec2, profile: bridge::Profile) {
+        let tram = profile.class >= streetcars::FIRST;
         let (a, b) = (profile.a, profile.b);
         let delta = b - a;
         let length = delta.length();
@@ -406,9 +424,14 @@ impl Build {
         let monorail = profile
             .survey
             .is_some_and(|v| v.style == urban::Style::Monorail);
-        let panels = profile.render_panels();
+        let panels = if tram && !self.decks.is_empty() {
+            profile.panels()
+        } else {
+            profile.render_panels()
+        };
         let step = length / panels as f64;
         let mut last: Option<(Vec3, bool, f32)> = None;
+        let mut shared_before = false;
         let mut supported = false;
         let mut wet_before = false;
         let mut s = 0.;
@@ -427,12 +450,15 @@ impl Build {
             let rise = mapped.map_or(0., |v| v.at(s / length));
             let width = if monorail {
                 0.44
+            } else if tram {
+                1.2
             } else if profile.survey.is_some() || deck.is_some() || shift != 0. {
                 2.
             } else {
                 (2. + dist / 1800.).min(MAX_HALF_WIDTH)
             };
-            let lift = (0.12 + dist * 0.0004 - curvature_drop_m(dist)) as f32;
+            let lift =
+                (if tram { 0.32 } else { 0.12 } + dist * 0.0004 - curvature_drop_m(dist)) as f32;
             let mut heights = [-1., 1.].map(|sign| {
                 let q = p + side * sign * width + center;
                 drawn_ground_m(&scene.grid, &scene.settings, q.x, q.y, lod)
@@ -450,15 +476,20 @@ impl Build {
             if let Some(h) = deck.filter(|_| elevated) {
                 heights = [h.max(heights[0]).max(heights[1]); 2];
             }
+            // A surveyed tram viaduct already has a bed and supports. Lay the
+            // street rails on it, following the actual ramp and water clearance.
+            let shared = if tram {
+                self.decks.height(p, delta / length)
+            } else {
+                None
+            };
+            if let Some(h) = shared {
+                heights = [h + 0.04 - lift; 2];
+            }
             for (k, h) in heights.into_iter().enumerate() {
                 let q = p + side * (2. * k as f64 - 1.) * width;
                 self.points.push([q.x as f32, h + lift, q.y as f32]);
-                // Sample the plain metal stripe across the whole guideway.
-                self.uv.push(if monorail {
-                    [0.68, 0.]
-                } else {
-                    [k as f32, (s / 0.65) as f32]
-                });
+                self.uv.push(track_uv(monorail, tram, k, s));
             }
             let i = self.points.len() as u32 - 2;
             if i > base {
@@ -476,6 +507,13 @@ impl Build {
                     here.y - lift - terrain
                 };
                 if let Some((prev, raised, prior)) = last {
+                    if profile.class == 0
+                        && mapped.is_some()
+                        && !monorail
+                        && dist < TRAM_RADIUS + 20.
+                    {
+                        self.decks.add(prev, here);
+                    }
                     let wet = profile.wet(station - 1) || profile.wet(station);
                     let across = Vec3::new(side.x as f32, 0., side.y as f32);
                     let span = raised || elevated || mapped.is_some();
@@ -488,10 +526,21 @@ impl Build {
                             [v.at((station - 1) as f64 / panels as f64), rise],
                             station % 3 == 1,
                         );
-                    } else if span {
+                    } else if span && shared.is_none() && !shared_before {
                         let end = station == panels || !elevated || (wet && !profile.wet(station));
                         let pier = !supported || station % 5 == 1 || wet != wet_before;
-                        self.structures.span(prev, here, across, wet, pier, end);
+                        if tram {
+                            self.structures.urban_span(
+                                prev,
+                                here,
+                                across,
+                                urban::Style::Concrete,
+                                [crate::settlement::SHORE_HEIGHT_M; 2],
+                                pier,
+                            );
+                        } else {
+                            self.structures.span(prev, here, across, wet, pier, end);
+                        }
                     }
                     if !span && prior.min(delta) < -0.05 {
                         self.structures.cutting(
@@ -514,6 +563,7 @@ impl Build {
                     supported = span;
                     wet_before = wet;
                 }
+                shared_before = shared.is_some();
                 last = Some((here, elevated, delta));
                 station += 1;
             }
@@ -539,7 +589,11 @@ impl Build {
                 .iter()
                 .map(|pair| (Vec3::from(pair[0]) + Vec3::from(pair[1])) * 0.5)
                 .collect();
-            self.routes.add(profile.class, points);
+            if tram {
+                self.trams.add(profile.class, points);
+            } else {
+                self.routes.add(profile.class, points);
+            }
         }
     }
 
@@ -623,13 +677,26 @@ fn sync(
             .into_iter()
             .filter(|r| r.distance(eye) < RESERVE_RADIUS + 500.)
             .collect();
+        st.trams.retain(&cells);
         for cell in cells {
+            if year >= 1885
+                && let Some((data, classes)) = st.trams.get(&cell)
+            {
+                build.collect(scene, eye, year, cell, data, classes);
+            }
+            if INDEX[cell.tile] == 0 {
+                continue;
+            }
             let handle = st
                 .tiles
                 .entry(cell.tile)
                 .or_insert_with(|| server.load(format!("railways/{}.rail", cell.tile)));
             if let Some(tile) = tiles.get(handle.id()) {
-                build.collect(scene, eye, year, cell, tile)
+                let start = tile.offset(cell.slot);
+                let end = tile.offset(cell.slot + 1);
+                let data = &tile.0[HEADER + start..HEADER + end];
+                let classes = tile.1.get(start / 12..end / 12).unwrap_or_default();
+                build.collect(scene, eye, year, cell, data, classes);
             }
         }
         st.loaded = st.tiles.values().filter(resolved).count();
@@ -655,6 +722,11 @@ fn sync(
         }
         bridge::connect(&mut build.profiles);
         mountain::grade(&mut build.profiles);
+        // Profiles are popped from the end. Build surveyed decks before
+        // laying streetcar rails, preserving order within each network.
+        if build.profiles.iter().any(|p| p.class >= streetcars::FIRST) {
+            build.profiles.sort_by_key(|p| p.class < streetcars::FIRST);
+        }
     }
     let limit = build.points.len() + 2048;
     while let Some(profile) = build.profiles.pop() {
@@ -685,6 +757,7 @@ fn sync(
     let structure = std::mem::take(&mut finished.structures).mesh();
     let mut track = commands.spawn((
         std::mem::take(&mut finished.routes),
+        std::mem::take(&mut finished.trams),
         Mesh3d(meshes.add(finished.mesh())),
         MeshMaterial3d(mat.clone()),
         ScatterAnchor {
@@ -709,14 +782,33 @@ fn sync(
     st.entity = Some(track.id());
 }
 
-// Four metres across, repeating once per sleeper. Average the mips so
+fn track_uv(monorail: bool, tram: bool, side: usize, distance: f64) -> [f32; 2] {
+    if monorail {
+        // Sample the plain metal stripe in the ballast half across the guideway.
+        return [0.68 * 0.5, 0.];
+    }
+    let offset = if tram { 128. } else { 0. };
+    [
+        (offset + 0.5 + 127. * side as f32) / 256.,
+        (distance / 0.65) as f32,
+    ]
+}
+
+// Left half is 4 m of ballast, right half is 2.4 m of street paving.
+// Repeat once per sleeper. Average the mips so
 // distant track reads as a single corridor without flickering ties.
 fn track_texture() -> Image {
     let mut pixels = Vec::new();
     for y in 0..16 {
-        for x in 0i32..128 {
-            let d = (2 * x - 127).abs();
-            let rgb = if (43..=49).contains(&d) {
+        for x in 0i32..256 {
+            let d = (2 * (x % 128) - 127).abs();
+            let rgb = if x >= 128 {
+                match d {
+                    73..=81 => [194, 191, 180],
+                    65..=72 => [45, 43, 41],
+                    _ => [112, 110, 105],
+                }
+            } else if (43..=49).contains(&d) {
                 [173, 169, 159]
             } else if d < 84 && (5..11).contains(&y) {
                 [74, 58, 44]
@@ -730,7 +822,7 @@ fn track_texture() -> Image {
     }
     let mut img = Image::new(
         Extent3d {
-            width: 128,
+            width: 256,
             height: 16,
             depth_or_array_layers: 1,
         },
@@ -740,7 +832,7 @@ fn track_texture() -> Image {
         RenderAssetUsages::RENDER_WORLD,
     );
     let data = img.data.as_mut().unwrap();
-    let (mut w, mut h, mut offset) = (128usize, 16usize, 0usize);
+    let (mut w, mut h, mut offset) = (256usize, 16usize, 0usize);
     while w > 1 {
         let next = data.len();
         for y in 0..(h / 2).max(1) {
@@ -837,6 +929,19 @@ mod tests {
     }
 
     #[test]
+    fn track_atlas_keeps_the_monorail_on_metal_and_trams_on_paving() {
+        let pixels = track_texture().data.unwrap();
+        for side in 0..2 {
+            let [u, v] = track_uv(true, false, side, 12.);
+            assert_eq!(v, 0.);
+            let i = (u * 256.) as usize * 4;
+            assert_eq!(pixels[i..i + 3], [173, 169, 159]);
+            assert!(track_uv(false, false, side, 0.)[0] < 0.5);
+            assert!(track_uv(false, true, side, 0.)[0] > 0.5);
+        }
+    }
+
+    #[test]
     fn validates_directory_and_mip_chain() {
         assert!(Tile::parse(vec![0; HEADER - 1]).is_err());
         let mut bytes = vec![0; HEADER + 12];
@@ -845,10 +950,10 @@ mod tests {
         bytes[4] = 1;
         assert!(Tile::parse(bytes).is_err());
         let texture = track_texture();
-        assert_eq!(texture.texture_descriptor.mip_level_count, 8);
+        assert_eq!(texture.texture_descriptor.mip_level_count, 9);
         assert_eq!(
             texture.data.unwrap().len(),
-            4 * (2048 + 512 + 128 + 32 + 8 + 4 + 2 + 1)
+            4 * (4096 + 1024 + 256 + 64 + 16 + 8 + 4 + 2 + 1)
         );
     }
 
@@ -902,36 +1007,40 @@ mod tests {
             (51.50571, -0.08823, Concrete, true),   // London
             (-37.88656, 145.05973, Concrete, true), // Melbourne
         ] {
-            let found = nearby(lat, lon, RESERVE_RADIUS).into_iter().any(|c| {
-                let t = Tile::parse(std::fs::read(root.join(format!("{}.rail", c.tile))).unwrap())
-                    .unwrap();
-                t.0[HEADER + t.offset(c.slot)..HEADER + t.offset(c.slot + 1)]
-                    .as_chunks::<12>()
-                    .0
-                    .iter()
-                    .enumerate()
-                    .any(|(index, e)| {
-                        let class = t.1[t.offset(c.slot) / 12 + index];
-                        let word = |i: usize| u16::from_le_bytes([e[i], e[i + 1]]);
-                        let Some(deck) = urban::Survey::decode(word(8), word(10)) else {
-                            return false;
-                        };
-                        let point = |i| {
-                            DVec2::new(
-                                (c.lon - lon + f64::from(word(i) as i16) * 1e-5)
-                                    * lat.to_radians().cos(),
-                                c.lat - lat + f64::from(word(i + 2) as i16) * 1e-5,
-                            ) * 111_200.
-                        };
-                        let a = point(0);
-                        let d = point(4) - a;
-                        let u = (-a.dot(d) / d.length_squared()).clamp(0., 1.);
-                        (class != 0) == heavy_rail
-                            && deck.style == style
-                            && deck.at(u) >= 6.
-                            && (a + u * d).length() < 10.
-                    })
-            });
+            let found = nearby(lat, lon, RESERVE_RADIUS)
+                .into_iter()
+                .filter(|c| INDEX[c.tile] != 0)
+                .any(|c| {
+                    let t =
+                        Tile::parse(std::fs::read(root.join(format!("{}.rail", c.tile))).unwrap())
+                            .unwrap();
+                    t.0[HEADER + t.offset(c.slot)..HEADER + t.offset(c.slot + 1)]
+                        .as_chunks::<12>()
+                        .0
+                        .iter()
+                        .enumerate()
+                        .any(|(index, e)| {
+                            let class = t.1[t.offset(c.slot) / 12 + index];
+                            let word = |i: usize| u16::from_le_bytes([e[i], e[i + 1]]);
+                            let Some(deck) = urban::Survey::decode(word(8), word(10)) else {
+                                return false;
+                            };
+                            let point = |i| {
+                                DVec2::new(
+                                    (c.lon - lon + f64::from(word(i) as i16) * 1e-5)
+                                        * lat.to_radians().cos(),
+                                    c.lat - lat + f64::from(word(i + 2) as i16) * 1e-5,
+                                ) * 111_200.
+                            };
+                            let a = point(0);
+                            let d = point(4) - a;
+                            let u = (-a.dot(d) / d.length_squared()).clamp(0., 1.);
+                            (class != 0) == heavy_rail
+                                && deck.style == style
+                                && deck.at(u) >= 6.
+                                && (a + u * d).length() < 10.
+                        })
+                });
             assert!(found, "missing {style:?} at {lat},{lon}");
         }
         for (lat, lon) in [
@@ -943,7 +1052,10 @@ mod tests {
             (-34.6, -58.4),
         ] {
             let mut found = [false; 2];
-            for c in nearby(lat, lon, RESERVE_RADIUS) {
+            for c in nearby(lat, lon, RESERVE_RADIUS)
+                .into_iter()
+                .filter(|c| INDEX[c.tile] != 0)
+            {
                 let path = root.join(format!("{}.rail", c.tile));
                 let t = Tile::parse(std::fs::read(path).unwrap()).unwrap();
                 for (i, edge) in t.0[HEADER + t.offset(c.slot)..HEADER + t.offset(c.slot + 1)]
