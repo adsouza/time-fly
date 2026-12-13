@@ -7,7 +7,7 @@ use bevy::{
 };
 use std::{io, sync::LazyLock};
 use timefly_core::{
-    culture::political::{BorderStyle, CaptionTile, GlobeBorders, cell},
+    culture::political::{BorderStyle, CaptionTile, GlobeBorders, cell, has_regional_history},
     deep_time::YearsBp,
     geo::{geo_to_render, latlon_to_geo},
     region::tiles::TileSet,
@@ -195,7 +195,10 @@ fn request_map(place: Res<FlyPlace>, server: Res<AssetServer>, mut map: ResMut<P
     let available = CELLS
         .binary_search_by_key(&(key.1 * 36 + key.0), |c| c.0)
         .ok()
-        .is_some_and(|i| CELLS[i].1 <= year && year < CELLS[i].2);
+        .is_some_and(|i| {
+            (CELLS[i].1 <= year && year < CELLS[i].2)
+                || has_regional_history(p.lon_deg, p.lat_deg, year)
+        });
     if !available {
         map.tile = None;
     } else if map.tile.as_ref().map(|(k, _)| *k) != Some(key) {

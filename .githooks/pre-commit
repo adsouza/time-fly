@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs the water shader's source tests when a .wesl shader is staged.
 #
-# water.rs pins parts of water.wesl by exact text, so editing a shader can break a Rust test
+# water.rs checks bindings, constants and shader wiring, so editing a shader can break a Rust test
 # without touching any Rust file. Enable once per checkout with:
 #   git config core.hooksPath .githooks
 # Skip for one commit with `git commit --no-verify`.

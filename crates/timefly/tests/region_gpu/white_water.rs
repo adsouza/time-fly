@@ -4,24 +4,36 @@ use super::*;
 const WATER: &str = include_str!("../../assets/shaders/water.wesl");
 pub(super) const SCATTER: &str = include_str!("../../assets/shaders/scatter.wesl");
 
-/// The text of `fn name(...) { ... }` in `src`, up to its closing brace at the line start.
-pub(super) fn wesl_fn(src: &str, name: &str) -> String {
-    let start = src
-        .find(&format!("\nfn {name}("))
-        .unwrap_or_else(|| panic!("fn {name}"))
-        + 1;
-    let end = start + src[start..].find("\n}\n").expect("the fn's end") + 3;
-    src[start..end].to_string()
+// Use the same WESL parser as Bevy. Take the original bytes, including nested blocks,
+// without depending on line breaks, comments or indentation.
+fn declaration(src: &str, name: &str, function: bool) -> String {
+    use wgsl_parse::syntax::{GlobalDeclaration, TranslationUnit};
+    let module = src.parse::<TranslationUnit>().expect("parse shader");
+    let decl = module
+        .global_declarations
+        .iter()
+        .find(|decl| match decl.node() {
+            GlobalDeclaration::Function(f) => function && *f.ident.name() == name,
+            GlobalDeclaration::Declaration(d) => !function && *d.ident.name() == name,
+            _ => false,
+        })
+        .unwrap_or_else(|| panic!("missing shader declaration {name}"));
+    src[decl.span().range()].to_owned()
 }
 
-/// The line `const NAME ...;` in `src`.
+pub(super) fn wesl_fn(src: &str, name: &str) -> String {
+    declaration(src, name, true)
+}
+
 pub(super) fn wesl_const(src: &str, name: &str) -> String {
-    let start = src
-        .find(&format!("\nconst {name}:"))
-        .unwrap_or_else(|| panic!("const {name}"))
-        + 1;
-    let end = start + src[start..].find('\n').expect("the line's end");
-    src[start..end].to_string()
+    declaration(src, name, false)
+}
+
+#[test]
+fn extraction_ignores_layout_and_commented_out_code() {
+    let src = "// fn wave() {}\nconst\n G : f32 =\n 0.5; fn wave () { if true { } }";
+    assert_eq!(wesl_const(src, "G"), "const\n G : f32 =\n 0.5;");
+    assert_eq!(wesl_fn(src, "wave"), "fn wave () { if true { } }");
 }
 
 const WHITE_WATER_ENTRY: &str = r#"
@@ -116,79 +128,7 @@ fn wesl_white_water_matches_rust() {
         })
         .collect();
 
-    let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
-    let adapter = block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
-        power_preference: wgpu::PowerPreference::HighPerformance,
-        compatible_surface: None,
-        force_fallback_adapter: false,
-        apply_limit_buckets: false,
-    }))
-    .expect("a GPU adapter");
-    let (device, queue) =
-        block_on(adapter.request_device(&wgpu::DeviceDescriptor::default())).expect("device");
-    let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-        label: Some("white water parity"),
-        source: wgpu::ShaderSource::Wgsl(src.into()),
-    });
-    let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
-        label: Some("white water parity"),
-        layout: None,
-        module: &module,
-        entry_point: Some("main"),
-        compilation_options: Default::default(),
-        cache: None,
-    });
-    let query_buf = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-        label: Some("queries"),
-        contents: bytemuck::cast_slice(&queries),
-        usage: wgpu::BufferUsages::STORAGE,
-    });
-    let bytes = (queries.len() * 16) as u64;
-    let out_buf = device.create_buffer(&wgpu::BufferDescriptor {
-        label: Some("out"),
-        size: bytes,
-        usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC,
-        mapped_at_creation: false,
-    });
-    let read_buf = device.create_buffer(&wgpu::BufferDescriptor {
-        label: Some("readback"),
-        size: bytes,
-        usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
-        mapped_at_creation: false,
-    });
-    let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
-        label: None,
-        layout: &pipeline.get_bind_group_layout(0),
-        entries: &[
-            wgpu::BindGroupEntry {
-                binding: 0,
-                resource: query_buf.as_entire_binding(),
-            },
-            wgpu::BindGroupEntry {
-                binding: 1,
-                resource: out_buf.as_entire_binding(),
-            },
-        ],
-    });
-    let mut encoder = device.create_command_encoder(&Default::default());
-    {
-        let mut pass = encoder.begin_compute_pass(&Default::default());
-        pass.set_pipeline(&pipeline);
-        pass.set_bind_group(0, &bind_group, &[]);
-        pass.dispatch_workgroups(queries.len().div_ceil(64) as u32, 1, 1);
-    }
-    encoder.copy_buffer_to_buffer(&out_buf, 0, &read_buf, 0, bytes);
-    queue.submit([encoder.finish()]);
-    read_buf
-        .slice(..)
-        .map_async(wgpu::MapMode::Read, |r| r.expect("map"));
-    device
-        .poll(wgpu::PollType::wait_indefinitely())
-        .expect("poll");
-    let got: Vec<[f32; 4]> =
-        bytemuck::cast_slice(&read_buf.slice(..).get_mapped_range().expect("mapped range"))
-            .to_vec();
-
+    let got = evaluate(src, &queries);
     let (mut diffs, mut shaped, mut foamed) = ([(); 4].map(|_| Vec::new()), 0, 0);
     for (q, g) in queries.iter().zip(&got) {
         let xz = Vec2::new(q[0], q[1]);
@@ -239,4 +179,163 @@ fn wesl_white_water_matches_rust() {
         shaped > 600 && foamed > 15,
         "{shaped} shaped, {foamed} foamed"
     );
+}
+
+fn evaluate(src: String, queries: &[[f32; 4]]) -> Vec<[f32; 4]> {
+    let (device, queue) = gpu();
+    let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: Some("water parity"),
+        source: wgpu::ShaderSource::Wgsl(src.into()),
+    });
+    let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+        label: Some("water parity"),
+        layout: None,
+        module: &module,
+        entry_point: Some("main"),
+        compilation_options: Default::default(),
+        cache: None,
+    });
+    let query_buf = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+        label: Some("queries"),
+        contents: bytemuck::cast_slice(queries),
+        usage: wgpu::BufferUsages::STORAGE,
+    });
+    let bytes = (queries.len() * 16) as u64;
+    let out_buf = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("out"),
+        size: bytes,
+        usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC,
+        mapped_at_creation: false,
+    });
+    let read_buf = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("readback"),
+        size: bytes,
+        usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+        mapped_at_creation: false,
+    });
+    let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+        label: None,
+        layout: &pipeline.get_bind_group_layout(0),
+        entries: &[
+            wgpu::BindGroupEntry {
+                binding: 0,
+                resource: query_buf.as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 1,
+                resource: out_buf.as_entire_binding(),
+            },
+        ],
+    });
+    let mut encoder = device.create_command_encoder(&Default::default());
+    {
+        let mut pass = encoder.begin_compute_pass(&Default::default());
+        pass.set_pipeline(&pipeline);
+        pass.set_bind_group(0, &bind_group, &[]);
+        pass.dispatch_workgroups(queries.len().div_ceil(64) as u32, 1, 1);
+    }
+    encoder.copy_buffer_to_buffer(&out_buf, 0, &read_buf, 0, bytes);
+    queue.submit([encoder.finish()]);
+    read_buf
+        .slice(..)
+        .map_async(wgpu::MapMode::Read, |r| r.expect("map"));
+    device
+        .poll(wgpu::PollType::wait_indefinitely())
+        .expect("poll");
+    bytemuck::cast_slice(&read_buf.slice(..).get_mapped_range().expect("mapped range")).to_vec()
+}
+
+#[test]
+#[ignore = "needs a GPU adapter; run with --ignored"]
+fn wesl_shallows_match_rust() {
+    use timefly::water::{FLOW_PERIOD_S, flow_phase_weights, octave_weight, water_sheen};
+    use timefly_core::terrain::swash::{swash_amplitude_m, swash_reach_factor};
+    use timefly_core::worldgen::generate::rivers::rapid_from_speed;
+
+    const WAVES: &str = include_str!("../../assets/shaders/waves.wesl");
+    let mut src = format!(
+        "struct Look {{ flow: vec4<f32> }}\nconst look = Look(vec4<f32>({FLOW_PERIOD_S:?}));\n"
+    );
+    for (shader, names) in [
+        (
+            WATER,
+            &[
+                "WATER_SHEEN_MIN",
+                "WATER_SHEEN_DEPTH_M",
+                "RAPID_SPEED_BASE_MPS",
+                "RAPID_SPEED_GAIN_MPS",
+            ][..],
+        ),
+        (WAVES, &["SWASH_REACH_M", "SWASH_MAX_AMPLITUDE_M"][..]),
+    ] {
+        for name in names {
+            src += &wesl_const(shader, name);
+        }
+    }
+    for name in [
+        "water_sheen",
+        "rapid_from_speed",
+        "octave_weight",
+        "flow_phase_weights",
+    ] {
+        src += &wesl_fn(WATER, name);
+    }
+    for name in ["swash_amplitude_m", "swash_reach_factor"] {
+        src += &wesl_fn(WAVES, name);
+    }
+    src += r#"
+@group(0) @binding(0) var<storage, read> queries: array<vec4<f32>>;
+@group(0) @binding(1) var<storage, read_write> out: array<vec4<f32>>;
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3<u32>) {
+    let i = id.x;
+    if i >= arrayLength(&out) { return; }
+    let q = queries[i];
+    if q.w == 0.0 {
+        out[i] = vec4<f32>(water_sheen(q.x, q.y), octave_weight(q.y, 1.0),
+            flow_phase_weights(q.x, q.y));
+    } else {
+        let a = swash_amplitude_m(q.z);
+        out[i] = vec4<f32>(a, swash_reach_factor(q.x, q.y - 0.5, a),
+            rapid_from_speed(8.0 * q.y), 0.0);
+    }
+}
+"#;
+    let mut queries = Vec::new();
+    for i in 0..=128 {
+        let t = i as f32 / 128.0;
+        for depth in [-0.2, 0.0, t, 2.0] {
+            queries.push([depth, t, 0.04 * t, 0.0]);
+            queries.push([depth, t, 0.04 * t, 1.0]);
+        }
+    }
+    let compare = |source| {
+        let outputs = evaluate(source, &queries);
+        queries
+            .iter()
+            .zip(outputs)
+            .all(|(&[depth, t, slope, kind], got)| {
+                let [p, q] = flow_phase_weights(depth, t);
+                let a = swash_amplitude_m(slope);
+                let want = if kind == 0.0 {
+                    [water_sheen(depth, t), octave_weight(t, 1.0), p, q]
+                } else {
+                    [
+                        a,
+                        swash_reach_factor(depth, t - 0.5, a),
+                        rapid_from_speed(8.0 * t),
+                        0.0,
+                    ]
+                };
+                got.into_iter().zip(want).all(|(g, w)| (g - w).abs() < 1e-5)
+            })
+    };
+    // A line break at each declaration is immaterial. Halving the sheen must fail.
+    assert!(compare(src.replace(';', ";\n")));
+    let original = wesl_const(WATER, "WATER_SHEEN_MIN");
+    let changed = format!(
+        "const WATER_SHEEN_MIN: f32 = {:?};",
+        timefly::water::WATER_SHEEN_MIN * 0.5
+    );
+    assert!(!compare(src.replace(&original, &changed)));
 }

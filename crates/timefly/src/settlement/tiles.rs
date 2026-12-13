@@ -2047,7 +2047,18 @@ pub(super) mod mapped_neighbour_tests {
         for (&(x, z), chunk) in survey.chunks.iter() {
             let origin = DVec2::new(x as f64, z as f64) * super::super::survey::CHUNK_M;
             for span in &chunk.freeways {
-                span.draw(origin, &mut meshes, &mut obstacles);
+                if let Some(support) = span.draw(
+                    origin,
+                    &mut meshes,
+                    &mut crate::geometry::Builder::default(),
+                    &mut obstacles,
+                ) {
+                    support.draw(
+                        origin,
+                        &mut crate::geometry::Builder::default(),
+                        &mut obstacles,
+                    );
+                }
             }
         }
         obstacles
@@ -2152,7 +2163,12 @@ pub(super) mod mapped_neighbour_tests {
         }
         let mut meshes = HashMap::new();
         for span in &survey.chunks[&(0, 0)].freeways {
-            span.draw(DVec2::ZERO, &mut meshes, &mut Vec::new());
+            span.draw(
+                DVec2::ZERO,
+                &mut meshes,
+                &mut crate::geometry::Builder::default(),
+                &mut Vec::new(),
+            );
         }
         let seam: Vec<_> = meshes[&[91, 91, 89]]
             .positions()

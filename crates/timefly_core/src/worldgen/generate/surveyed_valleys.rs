@@ -1,4 +1,4 @@
-//! Local measured ground around Neuschwanstein and four reservoir walls. The global terrain
+//! Local measured ground around geysers, Neuschwanstein and four reservoir walls. The global terrain
 //! smooths away both the Jugend ridge and the dam valleys. A reservoir can also acquire a
 //! different level in the continental lake fit, so its coarse water spills past the wall.
 //! Fit the valley and its surveyed water together before laying down the analytic channels.
@@ -142,7 +142,7 @@ impl Survey {
         (surface, water)
     }
 
-    fn fit(&self, grid: &mut RegionGrid) {
+    fn fit(&self, grid: &mut RegionGrid, relief_only: bool) {
         let frame = grid.spec.frame();
         let local = |lat, lon| {
             frame
@@ -202,6 +202,16 @@ impl Survey {
                 let t = (edge / (self.half_m() / 4.)).min(1.);
                 let w = t * t * (3. - 2. * t);
                 let (surface, wet) = self.sample(e, n_m);
+                if relief_only {
+                    // Geothermal surveys have no lake heights. Keep existing wet taps and
+                    // channel masks, moving the dry tap with its ground.
+                    if old_water < old {
+                        let lift = (surface - old) * w;
+                        f.elevation_m_mut()[i] = (old + lift) as f32;
+                        f.water_level_m_mut()[i] = (old_water + lift) as f32;
+                    }
+                    continue;
+                }
                 let pool = lake.and_then(|l| {
                     reservoir_shores::shore_m(
                         lat + n_m / METRES_PER_DEGREE,
@@ -246,7 +256,27 @@ fn valley_water(surface: f64, wet: f64, pool: Option<(f64, f64)>) -> (f64, f64) 
 pub(super) fn grade(grid: &mut RegionGrid) {
     if grid.spec.snapshot.0 <= crate::region::fine_relief::FINE_RELIEF_MAX_YEARS {
         for survey in &SURVEYS {
-            survey.fit(grid);
+            survey.fit(grid, false);
+        }
+        for basin in crate::region::geyser::Basin::ALL {
+            Survey {
+                centre: basin.centre(),
+                step_m: 100.,
+                samples: basin.heights(),
+                reservoir: None,
+            }
+            .fit(grid, true);
+        }
+        for (site, x, z) in crate::region::geyser::sites(grid.spec) {
+            if let Some((radius, rise)) = site.mound
+                && let Some(h) = grid.inner.height_at(x, z)
+            {
+                grid.inner.ground_features.push(GroundFeature::knob(
+                    [x as f32, z as f32],
+                    radius,
+                    h + rise,
+                ));
+            }
         }
         crossings::grade(grid);
     }
@@ -266,6 +296,38 @@ mod tests {
         let (ridge, wet) = s.sample(0., 0.);
         let (ground, water) = valley_water(ridge, wet, None);
         assert_eq!(ground - water, NO_WATER_DROP_M);
+    }
+
+    #[test]
+    fn basin_relief_preserves_water_and_dates_the_sinter_cone() {
+        use crate::deep_time::YearsBp;
+        use crate::region::grid::{Field, RegionSpec};
+        let mut field = Field::dry(9, 800., vec![2100.; 81], vec![[0; 4]; 81]);
+        field.water_level_m_mut()[39] = 2101.;
+        let castle = &crate::region::geyser::SITES[1];
+        for year in [1800, 2026] {
+            let mut grid = RegionGrid {
+                spec: RegionSpec::new(
+                    geo_to_render(latlon_to_geo(castle.lat, castle.lon)),
+                    YearsBp::of_year(year),
+                    2,
+                ),
+                inner: field.clone(),
+                apron: field.clone(),
+                boulders: Vec::new(),
+            };
+            grade(&mut grid);
+            assert_eq!(grid.inner.water_level_m()[39], 2101.);
+            assert_eq!(grid.inner.elevation_m()[39], 2100.);
+            let h = grid.inner.elevation_m()[40];
+            assert!((2200.0..2260.0).contains(&h));
+            assert!(grid.inner.water_level_m()[40] < h - 50.);
+            let top = grid
+                .ground_features()
+                .iter()
+                .fold(h, |y, f| f.height(0., 0., y));
+            assert_eq!(top - h, if year >= castle.from_ce { 3.5 } else { 0. });
+        }
     }
 
     #[test]

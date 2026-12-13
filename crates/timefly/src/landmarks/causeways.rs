@@ -169,6 +169,19 @@ pub fn causeway(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
                     }
                 }
             }
+            // Keep the water between piles open at every collision LOD.
+            let n = ((b - a).xz().length() / PILE_STEP_M).ceil().max(1.) as usize;
+            for k in 0..n {
+                let p = a.lerp(b, k as f32 / n as f32);
+                for offset in [-half + 0.6, half - 0.6] {
+                    let top = side(p, offset, -DECK_DEPTH_M);
+                    let height = top.y + FOOTING_M;
+                    m.collide(
+                        top - Vec3::Y * (height * 0.5),
+                        Vec3::new(2. * PILE_R_M, height, 2. * PILE_R_M),
+                    );
+                }
+            }
         } else {
             // The embankment: the road on top, battered stone sides to below the water.
             let road = m.part(c.road);
@@ -224,13 +237,18 @@ pub fn causeway(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
             let lo = p.min(q) - Vec3::new(half, 0.0, half);
             let hi = p.max(q) + Vec3::new(half, 0.0, half);
             let top = p.y.max(q.y);
+            let bottom = if c.on_piles(i) {
+                p.y.min(q.y) - DECK_DEPTH_M
+            } else {
+                -FOOTING_M
+            };
             m.collide(
                 Vec3::new(
                     (lo.x + hi.x) / 2.0,
-                    (top - FOOTING_M) / 2.0,
+                    (top + bottom) / 2.0,
                     (lo.z + hi.z) / 2.0,
                 ),
-                Vec3::new(hi.x - lo.x, top + FOOTING_M, hi.z - lo.z),
+                Vec3::new(hi.x - lo.x, top - bottom, hi.z - lo.z),
             );
         }
     }

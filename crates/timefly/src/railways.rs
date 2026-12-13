@@ -35,6 +35,7 @@ use timefly_core::{
     terrain::{curvature_drop_m, drawn_ground_m},
     worldgen::generate::RegionGrid,
 };
+pub(crate) use urban::Beds as RailBeds;
 
 pub(crate) fn empty_cuts() -> ShaderBuffer {
     mountain::Cuts::default().buffer(DVec2::ZERO)
@@ -48,6 +49,16 @@ const MAX_TILE_BYTES: u64 = 4 * 1024 * 1024;
 const RADIUS: f64 = 6000.;
 const TRAM_RADIUS: f64 = 2200.;
 const MAX_HALF_WIDTH: f64 = 5.;
+const BALLAST_LIFT: f64 = 0.12;
+const STREET_RAIL_LIFT: f64 = 0.32;
+const DISTANCE_LIFT: f64 = 0.0004;
+
+// The ballast texture catches up to street rail height 500 m from the
+// mesh centre. Taper the steel into its painted footprint by that point.
+fn railhead_rise(distance: f64) -> f32 {
+    (STREET_RAIL_LIFT - BALLAST_LIFT - distance * DISTANCE_LIFT).max(0.) as f32
+}
+
 // Include the canopy prefetch ring, tile diagonal, and 400 m between rebuilds.
 const RESERVE_RADIUS: f64 = 9000.;
 // Modern buildings cache whole 4 km tiles within 12 km. Cover the far
@@ -164,6 +175,7 @@ impl RailReservations {
 pub struct RailwayPlugin;
 impl Plugin for RailwayPlugin {
     fn build(&self, app: &mut App) {
+        crate::clock::add_load_clock(app);
         app.init_resource::<RailReservations>()
             .init_asset::<Tile>()
             .init_asset_loader::<Loader>()
@@ -303,7 +315,7 @@ fn active(start: u16, end: u16, year: i32) -> bool {
 struct Tracks {
     grid: Weak<RegionGrid>,
     center: DVec2,
-    tiles: BTreeMap<usize, Handle<Tile>>,
+    tiles: BTreeMap<usize, crate::asset_retry::SceneryLoad<Tile>>,
     trams: streetcars::Cache,
     loaded: usize,
     entity: Option<Entity>,
@@ -312,9 +324,14 @@ struct Tracks {
     bridge_material: Option<Handle<StandardMaterial>>,
 }
 
+struct RailCrossing {
+    site: timefly_core::landmarks::Placed,
+    road: Option<Box<dyn Fn(f32) -> f32 + Send + Sync>>,
+}
+
 #[derive(Default)]
 struct Build {
-    crossings: Vec<timefly_core::landmarks::Placed>,
+    crossings: Vec<RailCrossing>,
     clearance: RailClearance,
     edges: Vec<(DVec2, DVec2, Option<urban::Survey>, u8)>,
     routes: traffic::Networks<false>,
@@ -352,6 +369,13 @@ fn crossing_track(id: &str, x: f64, z: f64, direction: f64) -> Option<(f64, f32)
         return None;
     }
     let (offset, height, tolerance) = match id {
+        // For the three bridges with graded approaches the height is
+        // supplied by the model once we identify a matching track.
+        "williamsburg-bridge" if x.abs() <= 1113. => (2.2 * direction.signum(), 0., 8.),
+        "manhattan-bridge" if x.abs() <= 1044.5 => (z.clamp(-12., 12.), 0., 4.),
+        "hell-gate-bridge" if x.abs() <= 450. => (z.clamp(-6., 6.), 0., 48.),
+        "forth-bridge" if x.abs() <= 1250. => (2.4 * direction.signum(), 51., 9.),
+        "paris-pont-de-bir-hakeim" if x.abs() <= 118.5 => (2. * direction.signum(), 16., 12.),
         "crossing-landwasser" if x.abs() <= 63. => (89. - (10000. - x * x).sqrt(), 65., 28.),
         "crossing-victoria-falls" if x.abs() <= 101. => (0., 128., 6.),
         // Porto's metro runs on the upper deck.
@@ -497,13 +521,17 @@ impl Build {
         let monorail = profile
             .survey
             .is_some_and(|v| matches!(v.style, urban::Style::Monorail | urban::Style::Suspended));
-        let crossing = self.crossings.iter().find(|p| {
+        // A long chord can pass several bridges in the East River.
+        // Test the individual station against all nearby spans.
+        let nearby = |crossing: &RailCrossing| {
+            let p = &crossing.site;
             let t = (p.centre - center - a).dot(delta) / delta.length_squared();
             (!tram || p.entry.id == "crossing-erasmus")
                 && (a + delta * t.clamp(0., 1.) + center).distance(p.centre)
                     <= p.half.length() + 125.
-        });
-        let panels = if crossing.is_some() || (tram && !self.decks.is_empty()) {
+        };
+        let mut candidates = self.crossings.iter().filter(|p| nearby(p)).peekable();
+        let panels = if candidates.peek().is_some() || (tram && !self.decks.is_empty()) {
             profile.panels()
         } else {
             profile.render_panels()
@@ -512,13 +540,16 @@ impl Build {
         let mut last: Option<(Vec3, bool, f32)> = None;
         let mut shared_before = false;
         let mut fitted_before = false;
+        let mut previous_rails = None;
+        let mut contacts = Vec::with_capacity(panels + 1);
         let mut supported = false;
         let mut wet_before = false;
         let mut s = 0.;
         let mut station = 0;
         loop {
             let mut p = a + delta * (s / length);
-            let fitted = crossing.and_then(|site| {
+            let fitted = candidates.clone().find_map(|crossing| {
+                let site = &crossing.site;
                 let local = p + center - site.centre;
                 let x = local.dot(site.axis);
                 let (z, h) = crossing_track(
@@ -528,7 +559,10 @@ impl Build {
                     site.axis.dot(delta) / length,
                 )?;
                 p = site.point(x, z) - center;
-                Some(site.entry.ground.height_m? as f32 + h)
+                Some(
+                    site.entry.ground.height_m? as f32
+                        + crossing.road.as_ref().map_or(h, |f| f(x as f32)),
+                )
             });
             let dist = p.length();
             let lod = ((dist / scene.settings.range_m(0)).log2().ceil() as u32).min(9);
@@ -549,8 +583,8 @@ impl Build {
             } else {
                 (2. + dist / 1800.).min(MAX_HALF_WIDTH)
             };
-            let lift =
-                (if tram { 0.32 } else { 0.12 } + dist * 0.0004 - curvature_drop_m(dist)) as f32;
+            let surface = if tram { STREET_RAIL_LIFT } else { BALLAST_LIFT };
+            let lift = (surface + dist * DISTANCE_LIFT - curvature_drop_m(dist)) as f32;
             let mut heights = [-1., 1.].map(|sign| {
                 let q = p + side * sign * width + center;
                 drawn_ground_m(&scene.grid, &scene.settings, q.x, q.y, lod)
@@ -587,6 +621,20 @@ impl Build {
             if i > base {
                 self.indices.extend([i - 2, i - 1, i, i, i - 1, i + 1]);
             }
+            // At level crossings the steel continues through the paving,
+            // while the sleepers and gravel stay underneath it.
+            let [left, right] = [i, i + 1].map(|idx| Vec3::from(self.points[idx as usize]));
+            let steel = if !tram && mapped.is_none() && deck.is_none() && shared.is_none() {
+                railhead_rise(dist)
+            } else {
+                0.
+            };
+            let section = bridge::RailSection { left, right, steel };
+            if let Some(from) = previous_rails {
+                self.structures.railheads(from, section);
+            }
+            previous_rails = Some(section);
+            contacts.push(section.contact());
             if station <= panels && s >= step * station as f64 {
                 let here = Vec3::new(
                     p.x as f32,
@@ -677,21 +725,24 @@ impl Build {
                 (s + (dist * 0.021).clamp(2., 70.)).min(next)
             };
         }
-        // Even a track with no scheduled traffic needs a clear right of way.
-        let centres = self.points[base as usize..]
-            .as_chunks::<2>()
-            .0
-            .iter()
-            .map(|pair| (Vec3::from(pair[0]) + Vec3::from(pair[1])) * 0.5);
-        for (a, b) in centres.clone().zip(centres.clone().skip(1)) {
-            self.beds.add(a, b);
+        self.finish_strip(
+            contacts,
+            profile.class,
+            profile.survey.unwrap_or(urban::Survey::GROUND).style,
+        );
+    }
+
+    fn finish_strip(&mut self, points: Vec<Vec3>, class: u8, style: urban::Style) {
+        // Traffic and clearance both follow the top of the steel, even when
+        // the sleepers are buried in the road and only the heads are visible.
+        for &[a, b] in points.array_windows() {
+            self.beds.add_track(a, b, style);
         }
-        if profile.class != 0 {
-            let points = centres.collect();
-            if tram {
-                self.trams.add(profile.class & !streetcars::NETWORK, points);
+        if class != 0 {
+            if class & streetcars::NETWORK != 0 {
+                self.trams.add(class & !streetcars::NETWORK, points);
             } else {
-                self.routes.add(profile.class, points);
+                self.routes.add(class, points);
             }
         }
     }
@@ -713,6 +764,7 @@ impl Build {
 
 #[allow(clippy::too_many_arguments)]
 fn sync(
+    clock: Res<crate::clock::LoadClock>,
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
     fly: Option<Res<FlyState>>,
@@ -749,11 +801,13 @@ fn sync(
     };
     let eye = fly.pos_m.xz();
     let moved = st.grid.strong_count() == 0 || eye.distance(st.center) > 400.;
-    let resolved = |h: &&Handle<Tile>| {
-        tiles.contains(h.id())
-            || matches!(server.load_state(h.id()), bevy::asset::LoadState::Failed(_))
+    let resolved = |st: &mut Tracks| {
+        st.tiles
+            .values_mut()
+            .map(|load| usize::from(load.settled(&server, &tiles, clock.elapsed_s)))
+            .sum::<usize>()
     };
-    let loaded = st.tiles.values().filter(resolved).count();
+    let loaded = resolved(st);
     if moved || loaded != st.loaded {
         st.grid = std::sync::Arc::downgrade(&scene.grid);
         st.center = eye;
@@ -778,12 +832,34 @@ fn sync(
             .filter(|p| {
                 matches!(
                     p.entry.id.as_str(),
-                    "crossing-landwasser"
+                    "williamsburg-bridge"
+                        | "manhattan-bridge"
+                        | "hell-gate-bridge"
+                        | "forth-bridge"
+                        | "paris-pont-de-bir-hakeim"
+                        | "crossing-landwasser"
                         | "crossing-victoria-falls"
                         | "crossing-oresund"
                         | "crossing-erasmus"
                         | "crossing-dom-luis"
                 ) && p.centre.distance(eye) < RADIUS + p.half.length()
+            })
+            .map(|site| {
+                use crate::landmarks::{arches, bridges, seat};
+                let mut span = RailCrossing { site, road: None };
+                if matches!(
+                    span.site.stage.model.as_str(),
+                    "suspension_bridge" | "arch_bridge"
+                ) {
+                    let (_, ends) = seat(&scene.grid, &scene.settings, &span.site);
+                    let mut params = span.site.stage.params.clone();
+                    params.insert("approach_end_m".into(), serde_json::json!(ends));
+                    span.road = match span.site.stage.model.as_str() {
+                        "arch_bridge" => arches::rail_profile(&params).map(|f| Box::new(f) as _),
+                        _ => bridges::rail_profile(&params).map(|f| Box::new(f) as _),
+                    };
+                }
+                span
             })
             .collect();
         build.clearance.airfields = timefly_core::aviation::strips(&scene.grid.spec)
@@ -801,11 +877,13 @@ fn sync(
             if INDEX[cell.tile] == 0 {
                 continue;
             }
-            let handle = st
-                .tiles
-                .entry(cell.tile)
-                .or_insert_with(|| server.load(format!("railways/{}.rail", cell.tile)));
-            if let Some(tile) = tiles.get(handle.id()) {
+            let handle = st.tiles.entry(cell.tile).or_insert_with(|| {
+                crate::asset_retry::SceneryLoad::new(
+                    server.load(format!("railways/{}.rail", cell.tile)),
+                    clock.elapsed_s,
+                )
+            });
+            if let Some(tile) = handle.get(&tiles) {
                 let start = tile.offset(cell.slot);
                 let end = tile.offset(cell.slot + 1);
                 let data = &tile.0[HEADER + start..HEADER + end];
@@ -813,7 +891,7 @@ fn sync(
                 build.collect::<false>(scene, eye, year, cell, data, classes);
             }
         }
-        st.loaded = st.tiles.values().filter(resolved).count();
+        st.loaded = resolved(st);
         reservations.grid = st.grid.clone();
         reservations.ready =
             (st.loaded == st.tiles.len()).then(|| Arc::new(std::mem::take(&mut build.clearance)));
@@ -899,7 +977,11 @@ fn sync(
     let structure = std::mem::take(&mut finished.structures).mesh();
     let cars = std::mem::take(&mut finished.cars);
     let piers = std::mem::take(&mut finished.piers);
+    // Publish the fitted beds with the mesh. Its entity is replaced on a
+    // rebuild, so already drawn road columns can recheck exactly once.
+    finished.beds.center = st.center;
     let mut track = commands.spawn((
+        std::mem::take(&mut finished.beds),
         std::mem::take(&mut finished.routes),
         std::mem::take(&mut finished.trams),
         Transform::default(),
@@ -1083,6 +1165,32 @@ fn surveyed_railways_follow_custom_decks() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn road_columns_check_every_rendered_strip_even_without_service() {
+        for (class, style, height) in [
+            (0, urban::Style::Ground, 0.),
+            (1, urban::Style::Ground, 0.),
+            (streetcars::NETWORK | 1, urban::Style::Ground, 0.3),
+            (traffic::SUBWAY, urban::Style::Steel, 8.),
+            (traffic::SUSPENDED, urban::Style::Suspended, 14.),
+        ] {
+            let mut build = Build::default();
+            build.beds.center = DVec2::new(400., -800.);
+            let points = vec![Vec3::new(129., height, -10.), Vec3::new(129., height, 10.)];
+            build.finish_strip(points, class, style);
+            // The shaft is in the adjacent bin and reaches 11 m, high enough
+            // to touch a suspended car even though its beam is above the road.
+            let column = |y| {
+                build
+                    .beds
+                    .overlaps_box(Vec3::new(527., y, -800.), Vec3::new(1., 5., 1.), 0.)
+            };
+            assert!(column(6.), "missed {style:?} class {class}");
+            assert!(!column(30.));
+            assert!(!column(-10.));
+        }
+    }
 
     #[test]
     fn railway_clearance_covers_endpoints_crowns_and_cross_bin_diagonals() {
@@ -1342,4 +1450,39 @@ mod tests {
             assert_eq!(found, [true, true], "{lat},{lon}");
         }
     }
+}
+
+#[test]
+fn original_rail_spans_follow_the_model_and_leave_adjacent_tracks_alone() {
+    use crate::landmarks::{arches, bridges};
+    use timefly_core::landmarks::{standing_at, table::shipped};
+    for (id, mid, half) in [
+        ("williamsburg-bridge", 53., 1113.),
+        ("manhattan-bridge", 48.6, 1044.5),
+        ("hell-gate-bridge", 45., 450.),
+    ] {
+        let entry = shipped().entries.iter().find(|p| p.id == id).unwrap();
+        let stage = standing_at(entry, timefly_core::deep_time::YearsBp::of_year(2026)).unwrap();
+        let mut params = stage.params.clone();
+        params.insert("approach_end_m".into(), serde_json::json!([4., 7.]));
+        let profile: Box<dyn Fn(f32) -> f32> = if id == "hell-gate-bridge" {
+            Box::new(arches::rail_profile(&params).unwrap())
+        } else {
+            Box::new(bridges::rail_profile(&params).unwrap())
+        };
+        assert!((profile(0.) - mid).abs() < 0.01, "{id}");
+        assert!((profile(-half) - 4.).abs() < 0.01);
+        assert!((profile(half) - 7.).abs() < 0.01);
+        assert!(crossing_track(id, 0., 3., -1.).is_some());
+        assert!(crossing_track(id, 0., 3., 0.).is_none());
+        assert!(crossing_track(id, 0., 95., 1.).is_none());
+    }
+    assert_eq!(
+        crossing_track("forth-bridge", 40., 3., 1.),
+        Some((2.4, 51.))
+    );
+    assert_eq!(
+        crossing_track("paris-pont-de-bir-hakeim", 20., -1., -1.),
+        Some((-2., 16.))
+    );
 }

@@ -434,3 +434,69 @@ fn avignon_keeps_only_the_four_bays_next_to_the_chapel() {
     }
     assert!(occupied(&remnant, 369., 16., 5.));
 }
+
+#[test]
+fn coronado_follows_the_bay_bend_and_descends_to_both_shores() {
+    let m = at("sandiego-san-diegocoronado-bridge", 2026);
+    let hit = |p: Vec3| {
+        m.colliders.iter().any(|c| {
+            let local = Quat::from_rotation_y(-c.yaw) * (p - c.centre);
+            local.abs().cmple(c.half).all()
+        })
+    };
+    for v in [
+        Vec3::new(-1110., 6., -368.),
+        Vec3::new(-502., 54., 361.),
+        Vec3::new(-3., 60., 216.),
+        Vec3::new(1181., 11., -196.),
+    ] {
+        assert!(hit(v), "{v}");
+    }
+    assert!(hit(Vec3::new(146., 30., 165.))); // midspan pier
+    assert!(!hit(Vec3::new(109., 30., 178.))); // adjacent bay
+    assert!(!hit(Vec3::new(0., 58., 0.)));
+}
+
+#[test]
+fn circle_bridge_keeps_the_canal_open_between_the_piles() {
+    let m = at("copenhagen-circle-bridge", 2026);
+    for x in [-8., 8.] {
+        assert!(occupied(&m, x, 1., -1.));
+    }
+    assert!(!occupied(&m, 0., 1., 0.));
+    assert!(occupied(&m, 0., 2.5, 1.));
+}
+
+#[test]
+fn millennium_footbridge_descends_to_the_south_bank() {
+    let m = at("london-millennium-bridge", 2026);
+    assert!(occupied(&m, -162., 9.5, 0.));
+    assert!(!occupied(&m, -162., 11.5, 0.));
+    assert!(occupied(&m, -136., 11.5, 0.));
+    assert!(occupied(&m, 162., 11.5, 0.));
+}
+
+#[test]
+fn suspension_approaches_have_supported_road_ends() {
+    for (id, ends) in [
+        (
+            "newyorkcity-verrazzanonarrows-bridge",
+            [(-1615., 32.), (1615., 19.)],
+        ),
+        (
+            "sanfrancisco-san-franciscooakland-bay-bridge",
+            [(-1925., 26.), (1550., 63.)],
+        ),
+        (
+            "newyorkcity-george-washington-bridge",
+            [(-725., 67.), (1050., 40.)],
+        ),
+        ("detroit-ambassador-bridge", [(-1040., 9.), (1040., 9.)]),
+    ] {
+        let m = at(id, 2026);
+        for (x, y) in ends {
+            assert!(occupied(&m, x, y - 1., 0.), "{id} at {x}");
+        }
+        assert!(!occupied(&m, 140., 20., 0.), "{id}");
+    }
+}

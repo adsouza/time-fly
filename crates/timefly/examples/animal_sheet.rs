@@ -15,6 +15,8 @@
 //!   orthographic camera looking north, 15° down.
 //! - Exits itself once the screenshot (taken about 20 frames after the scene settles) is saved.
 
+mod capture_lock;
+
 use std::sync::{Arc, Mutex};
 
 use bevy::app::PluginsState;
@@ -91,6 +93,7 @@ fn main() -> Result<(), String> {
         .and_then(|s| s.parse::<usize>().ok())
         .unwrap_or(COLUMNS)
         .max(1);
+    let _capture = capture_lock::acquire()?;
     let wild = animal_sheet_models().into_iter().map(|(name, parts)| {
         let parts: Vec<(Mesh, Paint)> = parts
             .into_iter()

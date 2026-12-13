@@ -6,6 +6,8 @@
 //! point `back_deg` degrees south of `(lat, lon)` and looks north at it, as the chase camera
 //! sees the globe from low flight. Otherwise it looks straight down from 2.6 Earth radii.
 
+mod capture_lock;
+
 use std::path::PathBuf;
 
 use timefly::globe::EARTH_RADIUS_KM;
@@ -30,6 +32,7 @@ fn main() -> Result<(), String> {
         .get(5)
         .map_or(Ok(640), |s| s.parse::<u32>().map_err(|e| e.to_string()))?;
     let (lat, lon) = (number(2)?, number(3)?);
+    let _capture = capture_lock::acquire()?;
     let shot = if args.len() >= 8 {
         let (altitude_km, back_deg) = (number(6)?, number(7)?);
         let point = |lat: f64| geo_to_render(latlon_to_geo(lat, lon)).0.as_vec3();

@@ -192,12 +192,12 @@ Task 17 builds them in this order, after the Indus family of Task 12:
 | Andes | 1000 BCE–500 CE | Mesoamerican and Andean adobe and stone | family | Chavín, Paracas, Nazca and Moche: adobe and stone. |
 | Andes | 500–1500 CE | Mesoamerican and Andean adobe and stone | family | Wari, Tiwanaku, Chimú and the Inca: stone and adobe. |
 | Andes | 1500 CE–present | Mesoamerican and Andean adobe and stone | family | Inca, then Spanish colonial towns of adobe and stone round a square; modern towns from 1950. |
-| Europe | before farming | Pre-farming camps | family | Upper Palaeolithic and Mesolithic foragers: hide tents, mammoth-bone huts, pit houses. |
-| Europe | early farming | Temperate European timber and thatch | family | Linear Pottery longhouses of timber and wattle (Bickle & Whittle 2013). |
-| Europe | 4000–1000 BCE | Temperate European timber and thatch | family | Neolithic and Bronze Age timber longhouses and roundhouses; Trypillia's towns. |
-| Europe | 1000 BCE–500 CE | Temperate European timber and thatch | family | Iron Age roundhouses, Hallstatt and La Tène farmsteads; Roman towns in the south and west. |
-| Europe | 500–1500 CE | Temperate European timber and thatch | family | Medieval villages and towns of timber frame and thatch. |
-| Europe | 1500 CE–present | Temperate European timber and thatch | family | Early modern villages of timber, brick and thatch; modern towns from 1850. |
+| Frangistan | before farming | Pre-farming camps | family | Upper Palaeolithic and Mesolithic foragers: hide tents, mammoth-bone huts, pit houses. |
+| Frangistan | early farming | Temperate European timber and thatch | family | Linear Pottery longhouses of timber and wattle (Bickle & Whittle 2013). |
+| Frangistan | 4000–1000 BCE | Temperate European timber and thatch | family | Neolithic and Bronze Age timber longhouses and roundhouses; Trypillia's towns. |
+| Frangistan | 1000 BCE–500 CE | Temperate European timber and thatch | family | Iron Age roundhouses, Hallstatt and La Tène farmsteads; Roman towns in the south and west. |
+| Frangistan | 500–1500 CE | Temperate European timber and thatch | family | Medieval villages and towns of timber frame and thatch. |
+| Frangistan | 1500 CE–present | Temperate European timber and thatch | family | Early modern villages of timber, brick and thatch; modern towns from 1850. |
 | Steppes | before farming | Pre-farming camps | family | Palaeolithic and Mesolithic foragers. |
 | Steppes | early farming | Pre-farming camps | family | Foragers; farming only on the Chinese and Caspian margins. |
 | Steppes | 4000–1000 BCE | Pre-farming camps | family | Botai and Sintashta: pit houses; Yamnaya herders' wagons (Anthony 2007). |

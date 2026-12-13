@@ -6006,8 +6006,8 @@
       "group": "new-york",
       "name": "Williamsburg Bridge",
       "category": "bridge",
-      "anchor": [40.71364, -73.97164],
-      "yaw_deg": 111.9,
+      "anchor": [40.7134564, -73.9717374],
+      "yaw_deg": 111.8,
       "footprint": {
         "rect": [2227.0, 44.0]
       },
@@ -6104,10 +6104,10 @@
       "group": "new-york",
       "name": "Queensboro Bridge",
       "category": "bridge",
-      "anchor": [40.755478, -73.952451],
-      "yaw_deg": 123.9,
+      "anchor": [40.7558288, -73.9521398],
+      "yaw_deg": 119.85,
       "footprint": {
-        "rect": [2270.0, 30.0]
+        "rect": [2270, 44]
       },
       "ground": {
         "kind": "fixed",
@@ -6151,8 +6151,8 @@
       "group": "new-york",
       "name": "Triborough Bridge",
       "category": "bridge",
-      "anchor": [40.77922, -73.92623],
-      "yaw_deg": 149.8,
+      "anchor": [40.7791793, -73.9263224],
+      "yaw_deg": 150.1,
       "footprint": {
         "rect": [1648.0, 40.0]
       },
@@ -6228,8 +6228,8 @@
       "group": "new-york",
       "name": "Hell Gate Bridge",
       "category": "bridge",
-      "anchor": [40.782884, -73.921901],
-      "yaw_deg": 146.0,
+      "anchor": [40.782708, -73.9222456],
+      "yaw_deg": 134.5,
       "footprint": {
         "rect": [900.0, 40.0]
       },
@@ -48689,7 +48689,7 @@
         55.99836,
         -3.38762
       ],
-      "yaw_deg": 345,
+      "yaw_deg": 344.7,
       "footprint": {
         "rect": [
           2504,
@@ -60906,10 +60906,10 @@
       "group": "newyorkcity-george-washington-bridge",
       "name": "George Washington Bridge",
       "category": "bridges",
-      "anchor": [40.8517, -73.9527],
-      "yaw_deg": 109,
+      "anchor": [40.8516745, -73.9527116],
+      "yaw_deg": 104.5,
       "footprint": {
-        "rect": [1451, 49]
+        "rect": [2104, 49]
       },
       "ground": {
         "kind": "fixed",
@@ -61436,10 +61436,10 @@
       "group": "newyorkcity-verrazzanonarrows-bridge",
       "name": "Verrazzano–Narrows Bridge",
       "category": "bridges",
-      "anchor": [40.60639, -74.04556],
-      "yaw_deg": 118,
+      "anchor": [40.6063424, -74.0455934],
+      "yaw_deg": 66.95,
       "footprint": {
-        "rect": [2040, 42]
+        "rect": [3240, 42]
       },
       "ground": {
         "kind": "fixed",
@@ -61866,10 +61866,10 @@
       "group": "sanfrancisco-san-franciscooakland-bay-bridge",
       "name": "San Francisco–Oakland Bay Bridge",
       "category": "bridges",
-      "anchor": [37.8018, -122.37618],
-      "yaw_deg": 66,
+      "anchor": [37.7988154, -122.3771645],
+      "yaw_deg": 40.25,
       "footprint": {
-        "rect": [3101, 44]
+        "rect": [3860, 44]
       },
       "ground": {
         "kind": "fixed",
@@ -62429,8 +62429,8 @@
       "group": "london-millennium-bridge",
       "name": "Millennium Bridge",
       "category": "bridges",
-      "anchor": [51.510173, -0.098438],
-      "yaw_deg": 9,
+      "anchor": [51.5101431, -0.0985041],
+      "yaw_deg": 2.35,
       "footprint": {
         "rect": [326, 11]
       },
@@ -63587,10 +63587,69 @@
       "group": "sandiego-san-diegocoronado-bridge",
       "name": "San Diego–Coronado Bridge",
       "category": "bridges",
-      "anchor": [32.6865, -117.1583],
-      "yaw_deg": 119,
+      "anchor": [32.6922445, -117.1537956],
+      "yaw_deg": 59.5,
       "footprint": {
-        "rect": [1251, 23]
+        "rect": [2420, 780],
+        "spots_m": [
+          [-1110, -368, 37],
+          [-1092, -314, 37],
+          [-1074, -260, 37],
+          [-1055, -206, 37],
+          [-1037, -152, 37],
+          [-1020, -106, 37],
+          [-1004, -60, 37],
+          [-987, -14, 37],
+          [-970, 32, 37],
+          [-948, 74, 37],
+          [-925, 117, 37],
+          [-898, 152, 37],
+          [-870, 186, 37],
+          [-844, 210, 37],
+          [-817, 235, 37],
+          [-771, 268, 37],
+          [-725, 300, 37],
+          [-696, 312, 37],
+          [-668, 325, 37],
+          [-634, 336, 37],
+          [-599, 348, 37],
+          [-550, 354, 37],
+          [-502, 361, 37],
+          [-454, 358, 37],
+          [-405, 354, 37],
+          [-354, 345, 37],
+          [-303, 336, 37],
+          [-253, 316, 37],
+          [-203, 296, 37],
+          [-153, 276, 37],
+          [-103, 256, 37],
+          [-53, 236, 37],
+          [-3, 216, 37],
+          [47, 199, 37],
+          [96, 182, 37],
+          [146, 165, 37],
+          [196, 148, 37],
+          [245, 131, 37],
+          [295, 114, 37],
+          [345, 97, 37],
+          [395, 79, 37],
+          [444, 62, 37],
+          [494, 45, 37],
+          [544, 27, 37],
+          [594, 10, 37],
+          [648, -10, 37],
+          [702, -30, 37],
+          [755, -49, 37],
+          [809, -69, 37],
+          [858, -86, 37],
+          [908, -102, 37],
+          [957, -119, 37],
+          [1007, -135, 37],
+          [1056, -152, 37],
+          [1098, -167, 37],
+          [1139, -181, 37],
+          [1181, -196, 37]
+        ]
       },
       "ground": {
         "kind": "fixed",
@@ -64811,15 +64870,15 @@
       "group": "philadelphia-frankford-avenue-bridge",
       "name": "Frankford Avenue Bridge",
       "category": "bridges",
-      "anchor": [40.043526, -75.020553],
-      "yaw_deg": 41,
+      "anchor": [40.0435689, -75.0206444],
+      "yaw_deg": 97.6,
       "footprint": {
-        "rect": [49, 14]
+        "rect": [55, 16]
       },
       "ground": {
         "kind": "fixed",
         "shoulder_m": 0,
-        "height_m": 25
+        "height_m": 8
       },
       "tier": 2,
       "kind": "schematic",
@@ -66200,10 +66259,10 @@
       "group": "vancouver-capilano-suspension-bridge",
       "name": "Capilano Suspension Bridge",
       "category": "bridges",
-      "anchor": [49.342874, -123.115129],
-      "yaw_deg": 79,
+      "anchor": [49.3429039, -123.1151098],
+      "yaw_deg": 106.9,
       "footprint": {
-        "rect": [138, 3]
+        "rect": [138, 9]
       },
       "ground": {
         "kind": "fixed",
@@ -71457,8 +71516,8 @@
       "group": "paris-pont-alexandre-iii",
       "name": "Pont Alexandre III",
       "category": "bridges",
-      "anchor": [48.86361, 2.31361],
-      "yaw_deg": 11,
+      "anchor": [48.8636539, 2.3135533],
+      "yaw_deg": 4.5,
       "footprint": {
         "rect": [161, 41]
       },
@@ -71491,8 +71550,8 @@
       "group": "paris-pont-diena",
       "name": "Pont d'Iéna",
       "category": "bridges",
-      "anchor": [48.85972, 2.29222],
-      "yaw_deg": 129,
+      "anchor": [48.8598132, 2.2920885],
+      "yaw_deg": 134.1,
       "footprint": {
         "rect": [157, 36]
       },
@@ -71525,10 +71584,10 @@
       "group": "paris-pont-de-bir-hakeim",
       "name": "Pont de Bir-Hakeim",
       "category": "bridges",
-      "anchor": [48.85556, 2.28778],
-      "yaw_deg": 131,
+      "anchor": [48.8557102, 2.28758],
+      "yaw_deg": 146.9,
       "footprint": {
-        "rect": [238, 25]
+        "rect": [238, 32]
       },
       "ground": {
         "kind": "fixed",
@@ -71559,8 +71618,8 @@
       "group": "paris-pont-des-arts",
       "name": "Pont des Arts",
       "category": "bridges",
-      "anchor": [48.85833, 2.3375],
-      "yaw_deg": 29,
+      "anchor": [48.8584567, 2.3375755],
+      "yaw_deg": 18.35,
       "footprint": {
         "rect": [157, 13]
       },
@@ -71593,8 +71652,8 @@
       "group": "paris-pont-neuf",
       "name": "Pont Neuf",
       "category": "bridges",
-      "anchor": [48.8575, 2.34167],
-      "yaw_deg": 43,
+      "anchor": [48.8572922, 2.3414876],
+      "yaw_deg": 28,
       "footprint": {
         "rect": [240, 41]
       },
@@ -73279,8 +73338,8 @@
       "group": "amsterdam-magere-brug",
       "name": "Magere Brug",
       "category": "bridges",
-      "anchor": [52.36361, 4.9025],
-      "yaw_deg": 101,
+      "anchor": [52.3635813, 4.9023558],
+      "yaw_deg": 73.2,
       "footprint": {
         "rect": [82, 8]
       },
@@ -73544,8 +73603,8 @@
       "group": "amsterdam-torensluis",
       "name": "Torensluis",
       "category": "bridges",
-      "anchor": [52.37462, 4.88944],
-      "yaw_deg": 100,
+      "anchor": [52.3745507, 4.889405],
+      "yaw_deg": 95.3,
       "footprint": {
         "rect": [43, 43]
       },
@@ -74110,8 +74169,8 @@
       "group": "copenhagen-circle-bridge",
       "name": "Circle Bridge",
       "category": "bridges",
-      "anchor": [55.6723444, 12.58385],
-      "yaw_deg": 38,
+      "anchor": [55.6724226, 12.5837762],
+      "yaw_deg": 44.2,
       "footprint": {
         "rect": [43, 13]
       },
@@ -75601,8 +75660,8 @@
       "group": "singapore-anderson-bridge",
       "name": "Anderson Bridge",
       "category": "bridges",
-      "anchor": [1.2871833, 103.8529398],
-      "yaw_deg": 142,
+      "anchor": [1.2872781, 103.8530027],
+      "yaw_deg": 128.5,
       "footprint": {
         "rect": [71, 27]
       },
@@ -75802,10 +75861,10 @@
       "group": "singapore-esplanade-bridge",
       "name": "Esplanade Bridge",
       "category": "bridges",
-      "anchor": [1.28778, 103.85389],
-      "yaw_deg": 139,
+      "anchor": [1.2879384, 103.854086],
+      "yaw_deg": 190.7,
       "footprint": {
-        "rect": [263, 29]
+        "rect": [290, 34]
       },
       "ground": {
         "kind": "fixed",
@@ -75836,10 +75895,10 @@
       "group": "singapore-helix-bridge",
       "name": "Helix Bridge",
       "category": "bridges",
-      "anchor": [1.2876222, 103.8605972],
-      "yaw_deg": 137,
+      "anchor": [1.2875941, 103.8606726],
+      "yaw_deg": 181,
       "footprint": {
-        "rect": [282, 12]
+        "rect": [282, 16]
       },
       "ground": {
         "kind": "fixed",
@@ -77190,8 +77249,8 @@
       "group": "rome-ponte-santangelo",
       "name": "Ponte Sant'Angelo",
       "category": "bridges",
-      "anchor": [41.90192, 12.46645],
-      "yaw_deg": 7,
+      "anchor": [41.9018285, 12.4664593],
+      "yaw_deg": 356.2,
       "footprint": {
         "rect": [137, 13]
       },
@@ -77290,10 +77349,10 @@
       "group": "detroit-ambassador-bridge",
       "name": "Ambassador Bridge",
       "category": "bridges",
-      "anchor": [42.312, -83.074],
-      "yaw_deg": 132,
+      "anchor": [42.3119532, -83.074057],
+      "yaw_deg": 154.45,
       "footprint": {
-        "rect": [1721, 25]
+        "rect": [2084, 25]
       },
       "ground": {
         "kind": "fixed",
@@ -77687,8 +77746,8 @@
       "group": "austin-ann-w-richards-congress-avenue-bridge",
       "name": "Ann W. Richards Congress Avenue Bridge",
       "category": "bridges",
-      "anchor": [30.26126, -97.74531],
-      "yaw_deg": 17,
+      "anchor": [30.2613969, -97.7452942],
+      "yaw_deg": 18.2,
       "footprint": {
         "rect": [292, 32]
       },

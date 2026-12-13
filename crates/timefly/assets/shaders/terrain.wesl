@@ -50,7 +50,7 @@ import package::terrain_cdlod::{
     TAP_RIBBON_NONE_M, SURVEY_SHORE_TAG, TerrainBuffer, TerrainParams, blended_height, cdlod_vertex,
     cell_octave_noise, detail_coarse_weight, detail_relief_gradient, field_water, fog_position,
     grid_index_of, lit_height, origin_cells, strata_datum, strata_rock, strata_terrace,
-    strata_wander, strata_wander_gradient, strata_weight, strata_zone, surveyed_land_at, surveyed_roof_cell, surveyed_shares, terrain_normal, to_local,
+    strata_wander, strata_wander_gradient, strata_weight, strata_zone, surveyed_land_at, surveyed_roof_cell, surveyed_shares, terrain_normal, to_local, volcanic_features,
 };
 import package::noise::{fade, gradient_noise2, gradient_noise3, hash3, GRADIENTS, NOISE_SCALE};
 import package::planet::planet_position_m;
@@ -619,7 +619,7 @@ fn volcanic_at(params: TerrainParams, xz: vec2<f32>) -> u32 {
     return volcanic_byte(params, vec2<i32>(floor(uv + vec2<f32>(0.5))), outer);
 }
 
-fn deposit_tint(code: u32) -> vec4<f32> {
+fn deposit_tint(code: u32, snow: f32) -> vec4<f32> {
     let deposit = code & 7u;
     let stage = (code >> 3u) & 3u;
     if deposit == 0u || (stage >= 2u && deposit != 7u) { return vec4<f32>(0.0); }
@@ -628,21 +628,30 @@ fn deposit_tint(code: u32) -> vec4<f32> {
             vec3<f32>(0.13, 0.108, 0.091), vec3<f32>(0.104, 0.079, 0.056),
             vec3<f32>(0.63, 0.61, 0.55), vec3<f32>(0.69, 0.51, 0.067), vec3<f32>(0.59, 0.75, 0.85)
         );
-    let opacity = select(1.0, 0.55, stage == 1u);
+    // Exposed slopes and sparse scrub share the catalogue's material codes.
+    // Keep the older basalt lighter than a newly emplaced flow.
+    // Apply snow before interpolating. A bare basalt crater next to snow
+    // otherwise exposes a whole square of the coarse grid at a time.
+    if (code & 128u) != 0u {
+        if stage == 1u { return vec4<f32>(0.235, 0.191, 0.118, 1.0) * (0.64 * (1.0 - snow)); }
+        if deposit == 1u { return vec4<f32>(0.068, 0.061, 0.059, 1.0); }
+        if deposit == 2u { return vec4<f32>(0.204, 0.174, 0.151, 1.0) * (1.0 - snow); }
+    }
+    let opacity = select(1.0, 0.55, stage == 1u) * (1.0 - snow);
     return vec4<f32>(colours[deposit] * opacity, opacity);
 }
 
-fn volcanic_tint(params: TerrainParams, xz: vec2<f32>) -> vec4<f32> {
+fn volcanic_tint(params: TerrainParams, xz: vec2<f32>, snow: f32) -> vec4<f32> {
     let outer = max(abs(xz.x), abs(xz.y)) > params.inner.x * 0.5;
     let field = select(params.inner, params.apron, outer);
     let uv = volcanic_uv(field, xz);
     let corner = min(floor(uv), vec2<f32>(field.z - 2.0));
     let i = vec2<i32>(corner);
     let f = uv - corner;
-    let a = deposit_tint(volcanic_byte(params, i, outer));
-    let b = deposit_tint(volcanic_byte(params, i + vec2<i32>(1, 0), outer));
-    let c = deposit_tint(volcanic_byte(params, i + vec2<i32>(0, 1), outer));
-    let d = deposit_tint(volcanic_byte(params, i + vec2<i32>(1, 1), outer));
+    let a = deposit_tint(volcanic_byte(params, i, outer), snow);
+    let b = deposit_tint(volcanic_byte(params, i + vec2<i32>(1, 0), outer), snow);
+    let c = deposit_tint(volcanic_byte(params, i + vec2<i32>(0, 1), outer), snow);
+    let d = deposit_tint(volcanic_byte(params, i + vec2<i32>(1, 1), outer), snow);
     return mix(mix(a,b,f.x), mix(c,d,f.x), f.y);
 }
 
@@ -2278,6 +2287,80 @@ fn in_rail_cut(xz: vec2<f32>, height: f32) -> bool {
     return false;
 }
 
+// See GeyserClearings::append. Interpolate cover weights, never class numbers.
+fn basin_cover(data: u32, cell: vec2<u32>) -> vec3<f32> {
+    let i = cell.y * 256u + cell.x;
+    let word = u32(volcanic_features[data + i / 32u][(i / 8u) % 4u]);
+    let kind = (word >> (2u * (i % 8u))) & 3u;
+    return select(vec3<f32>(0.0), vec3<f32>(1.0), vec3<u32>(kind) == vec3<u32>(0u, 1u, 2u));
+}
+
+fn geothermal_ground(xz: vec2<f32>, footprint: f32, base: vec3<f32>) -> vec4<f32> {
+    let start = u32(volcanic_features[arrayLength(&volcanic_features) - 1u].y);
+    if start == 0u || footprint > 60.0 { return vec4<f32>(base, 0.0); }
+    let count = u32(volcanic_features[start].x);
+    var h = start + 1u;
+    for (var i = 0u; i < count; i += 1u) {
+        let field = volcanic_features[h];
+        let data = u32(field.z);
+        let east = volcanic_features[h + 1u].xy;
+        let south = vec2<f32>(-east.y, east.x);
+        let d = xz - field.xy;
+        let p = vec2<f32>(dot(d, east), dot(d, south));
+        let edge = max(abs(p.x), abs(p.y));
+        if edge >= 1240.0 {
+            h = data + 2048u;
+            continue;
+        }
+        let broad = stand_noise(p, 29.0, footprint, 435u);
+        let streak = stand_noise(p, 6.3, footprint, 739u);
+        let fleck = stand_noise(p, 1.3, footprint, 73u);
+        let grain = stand_noise(p + vec2<f32>(fleck, streak) * 0.22, 0.21, footprint, 136u);
+        let q = p * 0.1 + 128.0 + vec2<f32>(streak, fleck) * 0.47;
+        let c = vec2<u32>(floor(q));
+        let w = smoothstep(vec2<f32>(0.0), vec2<f32>(1.0), fract(q));
+        let cover = mix(
+            mix(basin_cover(data, c), basin_cover(data, c + vec2<u32>(1u, 0u)), w.x),
+            mix(basin_cover(data, c + vec2<u32>(0u, 1u)), basin_cover(data, c + vec2<u32>(1u)), w.x),
+            w.y,
+        );
+        let soil = volcanic_features[h + 2u].rgb;
+        let meadow = volcanic_features[h + 3u].rgb;
+        let wooded = meadow * vec3<f32>(0.33, 0.52, 0.39);
+        var color = soil * cover.x + meadow * cover.y + wooded * cover.z
+            + base * max(0.0, 1.0 - dot(cover, vec3<f32>(1.0)));
+        color *= 1.0 + 0.42 * broad + 0.18 * streak;
+        var sinter = 0.0;
+        for (var j = 0u; j < u32(field.w); j += 1u) {
+            let vent = volcanic_features[h + 4u + 2u * j];
+            let shape = volcanic_features[h + 5u + 2u * j];
+            let v = xz - vent.xy;
+            let r = vec2<f32>(dot(v, east), dot(v, south));
+            let uv = vec2<f32>(r.x - shape.x * r.y, r.y) / vent.zw;
+            let radius = length(uv);
+            if radius > 1.7 { continue; }
+            // Broken lobes of sinter, with rust-coloured drainage and wet inner lips.
+            let runoff = stand_noise(uv * vec2<f32>(6.0, 2.0), 1.0, footprint / vent.z, 357u);
+            let rim = radius + 0.38 * runoff + 0.23 * streak + 0.11 * fleck;
+            let rust = smoothstep(0.06, 0.44, runoff + 0.42 * fleck + 0.16 * grain)
+                * smoothstep(0.14, 0.65, radius);
+            let silica = mix(vec3<f32>(0.74, 0.69, 0.60), soil, 0.32 + streak * 0.4);
+            let mineral = mix(silica, vec3<f32>(0.46, 0.21, 0.065), 0.85 * rust);
+            let deposit = 1.0 - smoothstep(0.68, 1.15, rim);
+            sinter = max(sinter, deposit);
+            color = mix(color, mineral, deposit);
+            let pool = length(r * vec2<f32>(0.93, 1.12)) / shape.y + 0.22 * fleck + 0.09 * grain;
+            let water = mix(vec3<f32>(0.018, 0.21, 0.24), vec3<f32>(0.13, 0.55, 0.52),
+                smoothstep(0.0, 0.9, pool));
+            color *= 0.73 + 0.27 * smoothstep(1.0, 1.65, pool);
+            color = mix(color, water, 1.0 - smoothstep(0.84, 1.04, pool));
+        }
+        let weight = (1.0 - smoothstep(940.0, 1240.0, edge)) * (1.0 - smoothstep(25.0, 60.0, footprint));
+        return vec4<f32>(mix(base, color * (1.0 + 0.23 * fleck + 0.19 * grain), weight), weight * sinter);
+    }
+    return vec4<f32>(base, 0.0);
+}
+
 @fragment
 fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> FragmentOutput {
     let params = terrain.params;
@@ -2386,6 +2469,9 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
         shading_normal = normalize(mix(shading_normal, detail.normal, NATURAL_NORMAL_STRENGTH));
         detail_roughness = detail.roughness;
     }
+    // Smooth mineral crust keeps the terrain slope without the surrounding gravel normals.
+    let geothermal = geothermal_ground(xz, footprint, painted.albedo * detail_factor);
+    shading_normal = normalize(mix(shading_normal, normalize(vec3<f32>(shading.x, 1.0, shading.y)), 0.9 * geothermal.a));
     var mesh: VertexOutput;
     mesh.position = in.position;
     mesh.world_position = in.world_position;
@@ -2404,15 +2490,24 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
     mesh.visibility_range_dither = 0;
 
     var pbr_input = pbr_input_from_standard_material(mesh, is_front);
-    var albedo = painted.albedo * detail_factor;
+    var albedo = geothermal.rgb;
     if detail_roughness >= 0.0 {
         pbr_input.material.perceptual_roughness = detail_roughness;
     }
-    let tint = volcanic_tint(params, xz);
+    let tint = volcanic_tint(params, xz, painted.snow);
     if tint.a > 0.0 {
-        let coverage = (1.0 - painted.snow) * tint.a;
-        albedo = albedo * (1.0 - coverage) + tint.rgb * detail_factor * (1.0 - painted.snow);
-        let ice = (volcanic_at(params, xz) & 7u) == 7u;
+        let code = volcanic_at(params, xz);
+        let ice = (code & 7u) == 7u;
+        let coverage = tint.a;
+        var deposit_colour = tint.rgb;
+        if (code & 128u) != 0u && !ice {
+            // Break up ash and scoria at outcrop and gravel scales.
+            let mottling = stand_noise(xz, 118.0, footprint, 1021u)
+                + 0.62 * stand_noise(xz, 26.0, footprint, 1024u)
+                + 0.45 * stand_noise(xz, 4.5, footprint, 1025u);
+            deposit_colour *= clamp(1.0 + 0.38 * mottling, 0.68, 1.35);
+        }
+        albedo = albedo * (1.0 - coverage) + deposit_colour * detail_factor;
         pbr_input.material.perceptual_roughness = mix(
             pbr_input.material.perceptual_roughness, select(0.94, 0.48, ice), coverage,
         );

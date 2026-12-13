@@ -173,7 +173,12 @@ fn flyover_obstacles_arrive_and_leave_with_the_drawn_chunk() {
             pos_m: DVec3::new(211., 62., 200.),
             ..default()
         })
-        .add_systems(PostUpdate, survey::draw.after(SettlementTileSystems));
+        .add_systems(
+            PostUpdate,
+            (survey::draw, roads::columns::refresh)
+                .chain()
+                .after(SettlementTileSystems),
+        );
     obstacles::add_obstacle_systems(&mut app);
     let grid = plain();
     look_from(&mut app, &grid, 200., 200.);
@@ -197,7 +202,11 @@ fn flyover_obstacles_arrive_and_leave_with_the_drawn_chunk() {
                 top(205., 196.),
             ],
             [90; 3],
-            None,
+            Some(roads::freeway::Column {
+                top: top(210., 200.),
+                floor: 60.,
+                lift: 6.4,
+            }),
         ));
     }
     let present = |app: &App| {
@@ -207,11 +216,56 @@ fn flyover_obstacles_arrive_and_leave_with_the_drawn_chunk() {
             .iter()
             .any(|o| matches!(o, timefly_core::flight::obstacles::Obstacle::Slab { .. }))
     };
+    let pillars = |app: &App| {
+        app.world()
+            .resource::<NearObstacles>()
+            .0
+            .iter()
+            .filter(|o| {
+                matches!(o, timefly_core::flight::obstacles::Obstacle::OrientedBox {centre_m,..}
+            if centre_m.x == 210. && centre_m.z == 200.)
+            })
+            .count()
+    };
+    let column_mesh = |app: &mut App| {
+        let world = app.world_mut();
+        world
+            .query_filtered::<Entity, (With<SurveyObstacles>, With<Mesh3d>)>()
+            .single(world)
+            .ok()
+    };
     assert!(!present(&app));
     app.update();
-    assert_eq!(count::<SurveyObstacles>(&mut app), 1);
+    assert_eq!(count::<SurveyObstacles>(&mut app), 2);
+    let initial = column_mesh(&mut app).unwrap();
     app.update();
     assert!(present(&app));
+    assert_eq!(pillars(&app), 2);
+
+    // The fly stays still while the railway arrives, moves on a rebuild,
+    // and disappears. The deck must stay solid through every transition.
+    let track = |x| {
+        let mut beds = crate::railways::RailBeds::default();
+        beds.add(Vec3::new(x, 60., 190.), Vec3::new(x, 60., 210.));
+        beds
+    };
+    let rail = app.world_mut().spawn(track(210.)).id();
+    app.update();
+    assert!(app.world().get_entity(initial).is_err());
+    assert!(column_mesh(&mut app).is_none());
+    app.update();
+    assert!(present(&app));
+    assert_eq!(pillars(&app), 0);
+    app.world_mut().despawn(rail);
+    let clear = app.world_mut().spawn(track(250.)).id();
+    app.update();
+    let restored = column_mesh(&mut app).unwrap();
+    app.update();
+    assert!(present(&app));
+    assert_eq!(pillars(&app), 2);
+    app.world_mut().despawn(clear);
+    app.update();
+    assert_eq!(column_mesh(&mut app), Some(restored));
     look_from(&mut app, &grid, 3800., 200.);
     app.update();
     assert_eq!(count::<SurveyObstacles>(&mut app), 0);

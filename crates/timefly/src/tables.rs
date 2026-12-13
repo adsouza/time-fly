@@ -46,9 +46,10 @@ impl TablesError {
             Self::Incomplete(_) | Self::Interrupted => {
                 "Time Fly could not finish loading its data. Reload the page.".to_owned()
             }
-            Self::Fetch { .. } => "Time Fly couldn't download its data. Check your connection \
+            Self::Fetch { path, .. } => format!(
+                "Time Fly couldn't download {path}. Check your connection \
                                    and reload the page."
-                .to_owned(),
+            ),
             Self::Stale { .. } => "Time Fly was updated while this page loaded. Reload the \
                                    page to start the new version."
                 .to_owned(),
@@ -130,35 +131,17 @@ pub fn fetch_table(
     path: &'static str,
     bypass_cache: bool,
 ) -> impl std::future::Future<Output = TableTry> {
-    use wasm_bindgen::JsCast;
-    use wasm_bindgen_futures::JsFuture;
-
-    let request = web_sys::window().map(|window| {
-        let init = web_sys::RequestInit::new();
-        if bypass_cache {
-            init.set_cache(web_sys::RequestCache::Reload);
-        }
-        JsFuture::from(window.fetch_with_str_and_init(&format!("{TABLES_URL}{path}"), &init))
-    });
+    #[wasm_bindgen::prelude::wasm_bindgen(module = "/src/web_startup.js")]
+    extern "C" {
+        #[wasm_bindgen::prelude::wasm_bindgen(js_name = fetchTable)]
+        fn fetch_with_deadline(url: &str, reload: bool) -> js_sys::Promise;
+    }
+    let request = wasm_bindgen_futures::JsFuture::from(fetch_with_deadline(
+        &format!("{TABLES_URL}{path}"),
+        bypass_cache,
+    ));
     async move {
-        let Some(request) = request else {
-            return TableTry::Failed("no window".to_owned());
-        };
-        let response = match request.await {
-            Ok(r) => r,
-            Err(e) => return TableTry::Failed(format!("{e:?}")),
-        };
-        let Ok(response) = response.dyn_into::<web_sys::Response>() else {
-            return TableTry::Failed("fetch gave no Response".to_owned());
-        };
-        if !response.ok() {
-            return TableTry::Failed(format!("HTTP {}", response.status()));
-        }
-        let buffer = match response.array_buffer() {
-            Ok(p) => JsFuture::from(p).await,
-            Err(e) => Err(e),
-        };
-        match buffer {
+        match request.await {
             Ok(buffer) => TableTry::Bytes(js_sys::Uint8Array::new(&buffer).to_vec()),
             Err(e) => TableTry::Failed(format!("{e:?}")),
         }

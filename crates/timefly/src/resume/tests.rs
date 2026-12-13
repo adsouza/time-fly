@@ -404,7 +404,8 @@ mod apps {
 
     #[test]
     fn a_region_that_never_loads_resumes_over_the_globe() {
-        let pose = region_pose();
+        let mut pose = region_pose();
+        pose.globe.altitude_km = timefly_core::flight::altitudes::DIVE_ALTITUDE_KM;
         let mut app = globe_app(None);
         app.init_resource::<crate::application::ReplayTrace>();
         app.insert_resource(GlobeRenderStatus::Interactive { first_frame: 1 })
@@ -442,7 +443,7 @@ mod apps {
         );
         let f = app.world().resource::<GlobeFlightState>().0;
         assert_eq!(f.dir.to_array(), pose.globe.dir);
-        assert_eq!(f.altitude_km, pose.globe.altitude_km);
+        assert!(f.altitude_km > pose.globe.altitude_km);
         assert_eq!(
             app.world().resource::<GlobeTime>().years(),
             YearsBp(pose.era_years)
@@ -509,6 +510,19 @@ mod regions {
     }
 
     #[test]
+    fn recovered_hydrology_releases_the_saved_camera() {
+        let mut pose = region_pose();
+        let age = YearsBp(pose.region.as_ref().unwrap().snapshot_years);
+        let mut saved = crate::region::GenerationContract::default();
+        saved.hydrology_missing.climate_grids.push("rain".into());
+        pose.generation = Some(saved);
+        let pose = parse_shot(&serde_json::to_string(&pose).unwrap()).unwrap();
+        let app = resumed_pose(age, pose);
+        assert!(app.world().resource::<ShotRestore>().placed());
+        assert!(app.world().get_resource::<HeldCamera>().is_none());
+    }
+
+    #[test]
     fn a_changed_manifest_releases_the_camera_even_for_the_same_spec() {
         let mut pose = region_pose();
         let age = YearsBp(pose.region.as_ref().unwrap().snapshot_years);
@@ -546,4 +560,39 @@ mod regions {
             "other ground could bury the saved camera"
         );
     }
+}
+
+#[test]
+fn high_flight_round_trips_as_a_resume_and_a_shot() {
+    use timefly_core::flight::altitudes::{REGION_CLOUD_BASE_M, REGION_EMERGE_TO_M};
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join(RESUME_FILE);
+    let store = ResumeStore::File(path.clone());
+    let mut pose = region_pose();
+    for y in [100_001., REGION_EMERGE_TO_M, REGION_CLOUD_BASE_M] {
+        pose.altitude_m = y;
+        pose.fly_position[1] = y;
+        pose.region.as_mut().unwrap().fly_pos_m[1] = y;
+        store.write(&serde_json::to_string(&pose).unwrap()).unwrap();
+        assert_eq!(load(&store).unwrap().as_ref(), Some(&pose));
+        assert_eq!(
+            crate::application::snapshot::load_shot(&path).unwrap(),
+            pose
+        );
+    }
+    pose.region.as_mut().unwrap().fly_pos_m[1] += 1.;
+    assert!(plausible(&pose).is_err());
+}
+
+#[test]
+fn globe_heading_must_be_tangent_even_near_the_pole() {
+    let mut pose = globe_pose();
+    pose.globe.dir = DVec3::Y.to_array();
+    for heading in [DVec3::Y, -DVec3::Y] {
+        pose.globe.heading = heading.to_array();
+        assert!(parse_shot(&serde_json::to_string(&pose).unwrap()).is_err());
+    }
+    pose.globe.heading = [1., 0.00001, 0.];
+    let restored = ShotRestore::new(parse_shot(&serde_json::to_string(&pose).unwrap()).unwrap());
+    assert_eq!(restored.pose.globe.heading, DVec3::X);
 }

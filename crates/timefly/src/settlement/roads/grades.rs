@@ -149,6 +149,13 @@ impl Edge {
         let hi = lo + rect.size_m;
         let axis = (self.b - self.a).normalize();
         let length = self.a.distance(self.b);
+        if self.crossing == 1
+            && self.width <= 3.
+            && length <= 45.
+            && deck_walk(source, self.a, self.b)
+        {
+            return;
+        }
         let [start, end] = [self.a, self.b].map(|p| nodes.get(&node(p)));
         let along = |p: DVec2| (p - self.a).dot(axis);
         let rise = |p: DVec2| {

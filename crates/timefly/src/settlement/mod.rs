@@ -75,7 +75,11 @@ impl Plugin for SettlementPlugin {
             .init_asset_loader::<survey::Loader>()
             .add_systems(
                 PostUpdate,
-                (survey::draw.in_set(RoadMeshSystems), mapped_roofs::paint)
+                (
+                    survey::draw.in_set(RoadMeshSystems),
+                    roads::columns::refresh.after(RoadMeshSystems),
+                    mapped_roofs::paint,
+                )
                     .after(SettlementTileSystems)
                     .before(RenderOriginSystems),
             )
@@ -131,6 +135,7 @@ pub fn add_headless_settlement_systems(app: &mut App) {
 }
 
 fn add_settlement_systems(app: &mut App) {
+    crate::clock::add_load_clock(app);
     app.add_message::<RegionSnapshotChanged>()
         .init_resource::<SettlementSettings>()
         .init_resource::<SettlementTiles>()

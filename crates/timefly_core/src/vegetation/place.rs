@@ -446,10 +446,12 @@ pub(crate) fn decide_cell(
     if mix.per_ha <= 0.0 {
         return d;
     }
-    let expected = grid.volcanic_at(x, z).plant_factor()
-        * f64::from(mix.per_ha)
-        * cell.area_m2(class.cell_m())
-        / 1e4;
+    let ground = grid.volcanic_at(x, z);
+    if class == SizeClass::Tree && ground.treeless() {
+        return d;
+    }
+    let expected =
+        ground.plant_factor() * f64::from(mix.per_ha) * cell.area_m2(class.cell_m()) / 1e4;
     // The ground factor is at most the riparian gain's `1 + RIPARIAN_GAIN`: most cells of a
     // sparse mix are decided before reading anything more.
     if !exact_p && d.keep >= expected * f64::from(1.0 + RIPARIAN_GAIN) {

@@ -405,8 +405,10 @@ impl Span {
         &self,
         origin: DVec2,
         meshes: &mut HashMap<[u8; 3], Builder>,
+        concrete: &mut Builder,
         obstacles: &mut Vec<Obstacle>,
-    ) {
+    ) -> Option<columns::Support> {
+        let mut support = None;
         let offset = Vec3::new(origin.x as f32, 0., origin.y as f32);
         let p = self.corners.map(|p| p - offset);
         let quad = |b: &mut Builder, p: [Vec3; 4]| b.add(&p, &[[0, 1, 2], [0, 2, 3]]);
@@ -421,7 +423,6 @@ impl Span {
         };
         let width = p[0].distance(p[3]).max(1.);
         if self.deck {
-            let concrete = meshes.entry([174, 169, 158]).or_default();
             let depth = if self.lanes == 0 {
                 (width * 0.14).clamp(0.4, 1.)
             } else {
@@ -436,29 +437,17 @@ impl Span {
             }
             if let Some(Column { top, floor, .. }) = self.column {
                 let axis = (p[0] - p[3]).normalize_or(Vec3::X);
-                let yaw = (-axis.z).atan2(axis.x);
-                let mut pillar = |centre: Vec3, size: Vec3| {
-                    concrete.cuboid(centre - offset, size, Quat::from_rotation_y(yaw));
-                    obstacles.push(Obstacle::OrientedBox {
-                        centre_m: centre.as_dvec3(),
-                        half_m: size * 0.5,
-                        yaw,
-                    });
-                };
-                let h = (top.y - floor).max(2.);
-                let scale = (width / 6.).clamp(0.4, 1.);
-                pillar(
-                    top - Vec3::Y * (h * 0.5 + depth * 0.8),
-                    Vec3::new(2.1 * scale, h, 1.7 * scale),
-                );
-                pillar(
-                    top - Vec3::Y * (depth + 0.39 * scale),
-                    Vec3::new(width * 0.76, scale, 1.9 * scale),
-                );
+                support = Some(columns::Support::new(
+                    top,
+                    floor,
+                    width,
+                    depth,
+                    (-axis.z).atan2(axis.x),
+                ));
             }
         }
         if self.lanes == 0 {
-            return;
+            return support;
         }
         let paint = meshes.entry([224, 220, 202]).or_default();
         let mut stripe = |at: f32, radius: f32, start: f32, end: f32| {
@@ -488,6 +477,7 @@ impl Span {
                 d += 10.;
             }
         }
+        support
     }
 }
 
@@ -592,6 +582,50 @@ mod tests {
     }
 
     #[test]
+    fn freeway_checks_the_rotated_cap_and_the_grade_at_the_crossing() {
+        let span = Span {
+            corners: [
+                Vec3::new(-5., 13., -8.),
+                Vec3::new(5., 13., -8.),
+                Vec3::new(5., 13., 8.),
+                Vec3::new(-5., 13., 8.),
+            ],
+            station: 0.,
+            length: 10.,
+            lanes: 4,
+            colour: [70, 74, 78],
+            two_way: false,
+            deck: true,
+            column: Some(Column {
+                top: Vec3::Y * 13.,
+                floor: 0.,
+                lift: 12.8,
+            }),
+        };
+        let mut obstacles = Vec::new();
+        let support = span
+            .draw(
+                DVec2::ZERO,
+                &mut HashMap::new(),
+                &mut Builder::default(),
+                &mut obstacles,
+            )
+            .unwrap();
+        assert!(obstacles.iter().all(|o| matches!(o, Obstacle::Slab { .. })));
+        let blocked = |a, b| {
+            let mut rails = crate::railways::RailBeds::default();
+            rails.add(a, b);
+            support.blocked(&rails)
+        };
+        // The cap runs along Z. The shaft alone misses this elevated line.
+        assert!(blocked(Vec3::new(-15., 8., 6.), Vec3::new(15., 8., 6.)));
+        assert!(!blocked(Vec3::new(6., 8., -15.), Vec3::new(6., 8., 15.)));
+        assert!(!blocked(Vec3::new(-15., 0., 6.), Vec3::new(15., 0., 6.)));
+        assert!(!blocked(Vec3::new(-20., 8., 0.), Vec3::new(20., 28., 0.)));
+        assert!(blocked(Vec3::new(20., 16., 0.), Vec3::new(-20., 0., 0.)));
+    }
+
+    #[test]
     fn elevated_columns_avoid_lower_decks_and_ground_streets() {
         let mut survey = Survey::default();
         let span = profile(MOTORWAY | 2);
@@ -645,8 +679,10 @@ mod tests {
         assert!(spans[3].column.is_none());
         assert!(survey.freeway_levels.is_empty());
         let mut colours = HashMap::new();
-        spans[2].draw(DVec2::ZERO, &mut colours, &mut Vec::new());
-        assert_eq!(colours.len(), 3);
+        let mut concrete = Builder::default();
+        spans[2].draw(DVec2::ZERO, &mut colours, &mut concrete, &mut Vec::new());
+        assert!(!concrete.is_empty());
+        assert_eq!(colours.len(), 2);
         assert!(colours.values().all(|builder| !builder.is_empty()));
     }
 }

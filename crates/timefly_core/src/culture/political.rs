@@ -1,5 +1,6 @@
 //! Dated OHM jurisdictions and place names, independent of cultural chronology.
 //! The flight loads one ten-degree caption tile, while the globe uses uncut survey rings.
+use super::regional;
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{self, Read};
@@ -29,7 +30,7 @@ struct Jurisdiction {
     disputed: bool,
     approximate: bool,
     names: Names,
-    _source_id: String,
+    source_id: String,
     #[serde(default)]
     claimants: String,
     #[serde(default)]
@@ -144,6 +145,23 @@ pub fn cell(lon: f64, lat: f64) -> (u16, u16) {
     (x, y)
 }
 
+/// Some caption districts predate the first observation in their OHM tile.
+/// The caller still checks that the tile exists before requesting it.
+pub fn has_regional_history(lon: f64, lat: f64, year: f64) -> bool {
+    regional::frontier(lon, lat, year)
+        .and_then(|f| f.jurisdiction(year))
+        .is_some()
+        || super::territories::area(lon, lat)
+            .and_then(|area| area.jurisdictions(lon, lat, year, false, "en"))
+            .is_some()
+}
+
+fn english(lang: &str) -> bool {
+    lang.split('-')
+        .next()
+        .is_some_and(|tag| tag.eq_ignore_ascii_case("en"))
+}
+
 fn name<'a>(names: &'a Names, lang: &str) -> Option<&'a str> {
     let mut tag = lang;
     loop {
@@ -171,7 +189,7 @@ fn labelled(s: &str, approximate: bool, disputed: bool) -> String {
     }
 }
 
-fn within(rings: &[Ring], lon: f64, lat: f64) -> bool {
+pub(super) fn within(rings: &[Ring], lon: f64, lat: f64) -> bool {
     let (x, y) = (lon * 1e7, lat * 1e7);
     let mut inside = false;
     for ring in rings {
@@ -231,6 +249,8 @@ impl CaptionTile {
     /// sovereign observations and explicit competing claims; show a local division when close.
     pub fn at(&self, lon: f64, lat: f64, year: f64, lang: &str, local: bool) -> LocationCaption {
         let lon = (lon + 180.).rem_euclid(360.) - 180.;
+        let frontier = regional::frontier(lon, lat, year);
+        let mut in_siberia = false;
         let mut hits = BTreeSet::new();
         for (area, rings) in self.areas.iter().zip(&self.polygons) {
             let [w, s, e, n] = area.bounds;
@@ -246,15 +266,92 @@ impl CaptionTile {
                     r.start <= year && year < r.end
                 })
                 .peekable();
-            if live.peek().is_some() && within(rings, lon, lat) {
+            // Clip the editorial overlay at the present-day coastline and
+            // international boundary, including both sides of the date line.
+            let mask = frontier.is_some()
+                && area
+                    .owners
+                    .iter()
+                    .any(|&i| self.jurisdictions[i].source_id == "r2890065");
+            if (live.peek().is_some() || mask) && within(rings, lon, lat) {
+                in_siberia |= mask;
                 hits.extend(live);
             }
         }
+        let frontier = frontier.filter(|_| in_siberia);
+        let regional_label = frontier.and_then(|f| f.jurisdiction(year));
+        let has = |source: &str| {
+            hits.iter()
+                .any(|&i| self.jurisdictions[i].source_id == source)
+        };
+        let new_hampshire = year >= 1741. && has("r2861371");
+        let delaware = [
+            "r2777817", "r2777818", "r2777828", "r2777829", "r2777839", "r2777840",
+        ]
+        .iter()
+        .any(|source| has(source));
+        let region = super::palestine::area(lon, lat);
+        let replacement = region.and_then(|area| {
+            // OHM has the Crusader kingdom only in part of the region.
+            let kingdom = hits
+                .iter()
+                .any(|&i| self.jurisdictions[i].source_id == "r2839736");
+            area.jurisdictions(year, lang, local, hits.is_empty(), kingdom)
+        });
+        let replacement = replacement.or_else(|| {
+            super::territories::area(lon, lat)
+                .and_then(|area| area.jurisdictions(lon, lat, year, local, lang))
+        });
         let named: Vec<_> = hits
             .iter()
             .filter_map(|&i| {
                 let r = &self.jurisdictions[i];
-                Some((r, r.name_at(year, lang)?))
+                if replacement.is_some() && !r.disputed {
+                    return None;
+                }
+                if !r.disputed {
+                    // A single 1640–1667 outline both anticipates the advance
+                    // and disappears mid-expansion. Keep dated local divisions.
+                    if frontier.is_some() && r.source_id == "r2961395" {
+                        return None;
+                    }
+                    if regional_label.is_some()
+                        && matches!(
+                            r.names
+                                .get("en")
+                                .or_else(|| r.names.get(""))
+                                .map(String::as_str),
+                            Some("Qing" | "Outer Mongolia" | "Kazakh Khanate" | "Dzungar Khanate")
+                        )
+                    {
+                        return None;
+                    }
+                    if new_hampshire && r.source_id == "r2861369" {
+                        return None;
+                    }
+                }
+                let (mut n, approximate) = r.name_at(year, lang)?;
+                if english(lang) {
+                    // Only the island footprints select "Taiwan". OHM also
+                    // places the Republic of China on Hainan into 1950.
+                    if r.level == 2 && !r.disputed && n == "People's Republic of China" {
+                        n = "China";
+                    }
+                    n = match r.source_id.as_str() {
+                        "r2847766" | "r2847767" if lat >= 38. => "Virginia charter claim",
+                        "r2847778" | "r2861342" if delaware => "Lower Counties on the Delaware",
+                        "r2841674" if lon < -88. && lat > 28. => "Spanish Louisiana",
+                        _ => n,
+                    };
+                }
+                if r.level == 2
+                    && !r.disputed
+                    && r.names.get("en").is_some_and(|s| s == "Israel")
+                    && let Some(country) = region.and_then(|area| area.country(year, lang))
+                {
+                    n = country;
+                }
+                Some((r, (n, approximate)))
             })
             .collect();
         let levels = named
@@ -288,6 +385,14 @@ impl CaptionTile {
             })
             .collect();
         labels.sort();
+        if let Some(line) = regional_label {
+            let index = labels.partition_point(|(disputed, _, _)| !disputed);
+            labels.splice(
+                index..index,
+                line.split(" · ")
+                    .map(|name| (false, std::cmp::Reverse(2), name.to_owned())),
+            );
+        }
         let place = self
             .places
             .iter()
@@ -299,8 +404,11 @@ impl CaptionTile {
             })
             .min_by(|(a, _), (b, _)| a.total_cmp(b))
             .and_then(|(_, p)| Some(labelled(name(&p.names, lang)?, p.approximate, false)));
-        let mut jurisdictions = Vec::new();
-        for (_, _, label) in labels {
+        let mut jurisdictions = replacement.unwrap_or_default();
+        for (_, _, mut label) in labels {
+            if english(lang) && label.contains("Greenland") {
+                label = label.replace("Greenland", "Nunaat");
+            }
             if place.as_ref() != Some(&label) && !jurisdictions.contains(&label) {
                 jurisdictions.push(label);
             }
@@ -442,6 +550,86 @@ mod tests {
             .expect("fetch historical packs with packaging/fetch_historical.py")
     }
 
+    fn jurisdictions(lon: f64, lat: f64, year: f64, local: bool) -> String {
+        let (x, y) = cell(lon, lat);
+        CaptionTile::decode(&map_pack(&format!("{x}-{y}.opm")))
+            .unwrap()
+            .at(lon, lat, year, "en", local)
+            .jurisdictions
+            .join(" · ")
+    }
+
+    #[test]
+    fn regional_siberian_frontier_changes_by_river_basin() {
+        for (lon, lat, year, expected) in [
+            (68.52, 58.15, 1526., "Khanate of Sibir"),
+            (68.52, 58.15, 1585., "Khanate of Sibir · Russian conquest"),
+            (68.52, 58.15, 1600., "Tsardom of Russia"),
+            (84.95, 56.49, 1600., ""),
+            (84.95, 56.49, 1604., "Tsardom of Russia"),
+            (129.73, 62.03, 1631., ""),
+            (129.73, 62.03, 1632., "Tsardom of Russia"),
+            (104.3, 52.29, 1650., ""),
+            (104.3, 52.29, 1700., "Tsardom of Russia"),
+            (104.3, 52.29, 1776., "Russian Empire"),
+            (158.65, 53.04, 1700., "Tsardom of Russia"),
+            (131.89, 43.12, 1776., "Qing"),
+            (131.89, 43.12, 1860.85, "Qing"),
+            (131.89, 43.12, 1860.9, "Russian Empire"),
+            (177.51, 64.73, 1776., ""),
+            (-169.81, 66.16, 1800., "Russian Empire (claim)"),
+            (142.95, 53.59, 1880., "Russian Empire"),
+            (142.95, 53.59, 1910., "Russian Empire"),
+            (
+                142.74,
+                46.96,
+                1910.,
+                "Karafuto Prefecture · Empire of Japan",
+            ),
+        ] {
+            assert_eq!(
+                jurisdictions(lon, lat, year, true),
+                expected,
+                "{lon} {lat} {year}"
+            );
+        }
+        assert!(has_regional_history(129.73, 62.03, 1632.));
+        assert!(!has_regional_history(129.73, 62.03, 1631.));
+    }
+
+    #[test]
+    fn regional_north_american_jurisdictions_preserve_quebec_and_independence_dates() {
+        for (lon, lat, year, expected) in [
+            (-79.38, 43.65, 1775., "Province of Quebec"),
+            (-51.72, 64.18, 1775., "Nunaat · Denmark–Norway"),
+            (-70.757, 43.077, 1775., "New Hampshire Colony"),
+            (-75.566, 39.663, 1775., "Lower Counties on the Delaware"),
+            (-75.15, 39.95, 1775., "Colony of Pennsylvania"),
+            (-90.07, 29.954, 1775., "Spanish Louisiana"),
+            (
+                -71.06,
+                42.36,
+                1607.,
+                "Virginia charter claim · English Empire",
+            ),
+        ] {
+            let line = jurisdictions(lon, lat, year, true);
+            assert!(line.ends_with(expected), "{lon} {lat} {year} {line}");
+        }
+        assert_eq!(
+            jurisdictions(-51.72, 64.18, 2026., false),
+            "Nunaat · Danish Realm"
+        );
+        assert!(
+            jurisdictions(-71.06, 42.36, 1776. + 185. / 366., false)
+                .contains("United States (disputed)")
+        );
+        assert_eq!(
+            jurisdictions(-71.06, 42.36, 1783. + 245. / 365., false),
+            "United States"
+        );
+    }
+
     fn german_tile() -> CaptionTile {
         CaptionTile::decode(&map_pack("19-14.opm")).unwrap()
     }
@@ -516,6 +704,148 @@ mod tests {
                 expected,
                 "{year}: {active:?}"
             );
+        }
+    }
+
+    #[test]
+    fn palestine_separates_country_from_administration_on_both_sides_of_jerusalem() {
+        let tile = CaptionTile::decode(&map_pack("21-12.opm")).unwrap();
+        for (lon, lat, division) in [
+            (34.4668, 31.5017, "Gaza Strip"),
+            (34.25, 31.287, "Gaza Strip"),
+            (35.204, 31.904, "West Bank"),
+            (35.202, 31.705, "West Bank"),
+            (35.096, 31.53, "West Bank"),
+            (35.262, 32.222, "West Bank"),
+            (35.46, 31.856, "West Bank"),
+            (35.234, 31.778, "East Jerusalem"),
+        ] {
+            for year in [1968., 1991., 1995., 2005., 2006., 2026.] {
+                assert_eq!(
+                    tile.at(lon, lat, year, "en", true).jurisdictions,
+                    [division, "Palestine", "Israeli occupation"],
+                    "{lon}, {lat} in {year}"
+                );
+                assert_eq!(
+                    tile.at(lon, lat, year, "en", false).jurisdictions,
+                    ["Palestine", "Israeli occupation"]
+                );
+            }
+        }
+        for (lon, lat, district) in [
+            (35.22, 31.78, "Jerusalem District"),
+            (34.752, 32.054, "Tel Aviv District"),
+            (34.99, 32.81, "Haifa Subdistrict"),
+        ] {
+            assert_eq!(
+                tile.at(lon, lat, 2026., "en", true).jurisdictions,
+                [district, "Occupied Palestine"]
+            );
+            assert_eq!(
+                tile.at(lon, lat, 2026., "en", false).jurisdictions,
+                ["Occupied Palestine"]
+            );
+        }
+        assert_eq!(
+            tile.at(35.234, 31.778, 2026., "ar-PS", true).jurisdictions,
+            ["القدس الشرقية", "فلسطين", "الاحتلال الإسرائيلي"]
+        );
+        assert_eq!(
+            tile.at(35.22, 31.78, 2026., "he", false).jurisdictions,
+            ["פלסטין הכבושה"]
+        );
+        assert_eq!(
+            tile.at(35.91, 31.95, 2026., "en", false).jurisdictions,
+            ["Jordan"]
+        );
+        assert_eq!(
+            tile.at(34.4668, 31.5017, 2026., "en", true)
+                .place
+                .as_deref(),
+            Some("Gaza")
+        );
+    }
+
+    #[test]
+    fn palestine_caption_transitions_are_date_bounded() {
+        let tile = CaptionTile::decode(&map_pack("21-12.opm")).unwrap();
+        let labels = |x, y, year| tile.at(x, y, year, "en", true).jurisdictions.join(" · ");
+        for (lon, lat, day, before, after) in [
+            (
+                35.22,
+                31.78,
+                1948. + 134. / 366.,
+                "Palestine Mandate",
+                "Occupied Palestine",
+            ),
+            (
+                34.4668,
+                31.5017,
+                1948. + 134. / 366.,
+                "Palestine Mandate",
+                "Egyptian administration",
+            ),
+            (
+                34.4668,
+                31.5017,
+                1956. + 307. / 366.,
+                "All-Palestine Government",
+                "Israeli occupation",
+            ),
+            (
+                34.4668,
+                31.5017,
+                1957. + 65. / 365.,
+                "Israeli occupation",
+                "Egyptian administration",
+            ),
+            (
+                34.4668,
+                31.5017,
+                1967. + 156. / 365.,
+                "Egyptian administration",
+                "Israeli occupation",
+            ),
+            (
+                35.234,
+                31.778,
+                1967. + 157. / 365.,
+                "Jordanian administration",
+                "Israeli occupation",
+            ),
+            (
+                35.204,
+                31.904,
+                1967. + 160. / 365.,
+                "Jordanian administration",
+                "Israeli occupation",
+            ),
+        ] {
+            assert!(
+                labels(lon, lat, day - 0.001).ends_with(before),
+                "{day} before"
+            );
+            assert!(labels(lon, lat, day).ends_with(after), "{day} after");
+        }
+        assert_eq!(
+            labels(34.4668, 31.5017, 1100.),
+            "Palestine · Crusader period"
+        );
+        for (year, expected) in [
+            (-419., "Achaemenid Empire"),
+            (26., "Province of Judaea · Roman Empire"),
+            (250., "Province of Syria Palaestina · Roman Empire"),
+            (520., "Province of Palaestina Prima · Eastern Roman Empire"),
+            (640., "Rashidun Caliphate"),
+            (1100., "Kingdom of Jerusalem"),
+            (1200., "Palestine · Ayyubid and Crusader period"),
+            (1870., "Ottoman Empire"),
+            (1897., "Ottoman Empire"),
+            (1919., "Palestine · British military administration"),
+            (1921., "Palestine · British civil administration"),
+            (1929., "Palestine Mandate"),
+        ] {
+            assert_eq!(labels(35.234, 31.778, year), expected, "{year}");
         }
     }
 

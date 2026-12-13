@@ -1,7 +1,7 @@
 # Pull-request gate: formatting, clippy and the wasm32 build check (`lint`), the CPU tests (`check`
 # and `test`, on committed fixtures) and the real-data tests on the full bake (`real-data`), on
-# every PR against main and every push to main. No secrets. The GPU tests stay #[ignore]d
-# everywhere.
+# every PR against main and every push to main. No secrets. The check job selects the water GPU tests
+# explicitly on Mesa software Vulkan.
 #
 # The jobs run in parallel on separate runners: `bench` runs the two headless bench test files,
 # one per runner (journey_bench and region_bench, about 2.5 and 3 minutes on 2026-12-03),
@@ -91,7 +91,7 @@ jobs:
             gh api --paginate "repos/$GH_REPO/pulls/$PR/files?per_page=100" --jq '.[].filename' \
               >"$RUNNER_TEMP/files.txt"
             echo "$(wc -l <"$RUNNER_TEMP/files.txt") changed files"
-            if grep -qE '^(\.github/actions/(modern|historical)-surveys/|data/(osm/history/|modern/|historical/)|crates/timefly/src/downloads|packaging/(fetch_osm_history.py|fetch_modern.py|fetch_historical.py|survey_packs.py|linux/stage-slim.sh))' "$RUNNER_TEMP/files.txt"; then
+            if grep -qE '^(\.github/actions/(modern|historical)-surveys/|data/(osm/history/|modern/|historical/)|crates/timefly/src/(downloads|settlement/(survey|roads)|asset_retry.rs)|crates/timefly_core/src/settlement/survey|data/(buildings|roads|industry|landmarks/ohm)/|packaging/(check_survey_bundles.py|modern_road_codec.py|fetch_osm_history.py|fetch_modern.py|fetch_historical.py|survey_packs.py|linux/stage-slim.sh))' "$RUNNER_TEMP/files.txt"; then
               surveys=true
             fi
             if ! grep -vE '^docs/|\.md$' "$RUNNER_TEMP/files.txt"; then
@@ -178,7 +178,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
+            pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev mesa-vulkan-drivers libvulkan1
 
       - name: Rust toolchain (rust-toolchain.toml)
         run: rustup toolchain install && rustc --version
@@ -230,6 +230,17 @@ jobs:
           echo "tools/dev/run-test-binaries.sh ${args[*]}"
           tools/dev/run-test-binaries.sh --locked --profile ci-test --workspace "${args[@]}"
           cargo test --locked --profile ci-test --workspace --doc
+
+      - name: Water shader numerical parity (Mesa Vulkan)
+        env:
+          XDG_RUNTIME_DIR: ${{ runner.temp }}
+        run: |
+          set -o pipefail
+          cargo test --locked --profile ci-test --workspace --test region_gpu -- \
+            --ignored --exact --test-threads=1 water::wesl_water_matches_rust \
+            white_water::wesl_white_water_matches_rust white_water::wesl_shallows_match_rust \
+            | tee "$RUNNER_TEMP/water-result"
+          grep -Fq 'test result: ok. 3 passed; 0 failed;' "$RUNNER_TEMP/water-result"
 
       # naga accepts shaders Chrome's compiler (Tint) rejects, and one rejected shader blanks the
       # web build (tools/shader-check/tint-check.mjs). Reuses the test step's shader_compile build.
@@ -336,10 +347,15 @@ jobs:
       - name: Check survey downloads, offline replay and historical dates
         if: matrix.shard == 'lib' && needs.changes.outputs.surveys == 'true'
         run: |
-          cargo test --locked --profile ci-test -p timefly --lib -- --ignored --exact downloads::tests::buildings_then_offline
+          set -o pipefail
+          run_survey_test() {
+            cargo test --locked --profile ci-test -p timefly --lib -- --ignored --exact "$1" | tee "$RUNNER_TEMP/survey-result"
+            grep -Fq 'test result: ok. 1 passed; 0 failed;' "$RUNNER_TEMP/survey-result"
+          }
+          run_survey_test downloads::tests::buildings_then_offline
           python3 packaging/fetch_osm_history.py crates/timefly/assets
           python3 packaging/check_survey_bundles.py crates/timefly/assets
-          cargo test --locked --profile ci-test -p timefly --lib -- --ignored --exact settlement::survey::tests::dated_osm_adds_a_chapel_and_a_road_only_during_their_intervals
+          run_survey_test settlement::survey::tests::dated_osm_adds_a_chapel_and_a_road_only_during_their_intervals
 
       - name: Save incremental build state
         if: matrix.save && github.ref == 'refs/heads/main' && steps.incremental.outputs.cache-hit != 'true'

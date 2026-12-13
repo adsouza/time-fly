@@ -109,6 +109,9 @@ pub struct GenerationContract {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub generation_digest: Option<String>,
     pub hydrology_resolution: Option<u32>,
+    /// Missing when the pass ran, even if the region later acquired these inputs.
+    #[serde(default)]
+    pub hydrology_missing: crate::hydro::MissingInputs,
     pub historical_climate: bool,
     pub land_use_loaded: bool,
     pub overview_used: bool,
@@ -118,6 +121,10 @@ pub struct GenerationContract {
     pub climate_sha256: Option<String>,
     pub land_use_sha256: Option<String>,
 }
+
+/// Abandon just this foreground request, leaving any replacement alone.
+#[derive(Message, Copy, Clone, Debug)]
+pub struct RegionCancelRequested(pub RequestId);
 
 /// One terminal result for the message ID returned by writing RegionRequested.
 #[derive(Message, Clone, Debug)]
@@ -528,6 +535,7 @@ impl Plugin for RegionPlugin {
             .add_logged_state::<RegionState>()
             .add_structured_domain_event(RegionOutcome::log)
             .add_domain_event::<RegionRequested>()
+            .add_domain_event::<RegionCancelRequested>()
             .add_domain_event::<RegionGenerated>()
             .add_domain_event::<RegionEntered>()
             .add_domain_event::<RegionLeaveRequested>()
@@ -541,6 +549,7 @@ impl Plugin for RegionPlugin {
                 Update,
                 (
                     leave_region,
+                    job::cancel_request,
                     cancel_preload,
                     start_region_request,
                     poll_tile_manifest,

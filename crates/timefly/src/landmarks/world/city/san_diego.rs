@@ -54,7 +54,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.belfry(WHITE, [-12., 36., 6., 6.], 0., 26.);
         }
         "san-diegocoronado-bridge" => {
-            s.span(BLUE, [0., 0., 1250., 22.], 0., 61.);
+            coronado(s);
         }
         "uss-midway-museum" => {
             s.oval(TILE, [0., 0., 278., 39.], 0., 14.);
@@ -66,4 +66,52 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         _ => return None,
     }
     Some(())
+}
+
+// Midpoints between the two surveyed carriageways, from the Coronado
+// shore around the bend to the San Diego approach. Heights above the bay.
+fn coronado(s: &mut Site) {
+    let course = [
+        [-1110., -368., 7.],
+        [-1037., -152., 17.],
+        [-970., 32., 26.],
+        [-925., 117., 31.],
+        [-870., 186., 35.],
+        [-817., 235., 39.],
+        [-725., 300., 45.],
+        [-668., 325., 48.],
+        [-599., 348., 51.],
+        [-502., 361., 55.],
+        [-405., 354., 58.],
+        [-303., 336., 60.],
+        [-3., 216., 61.],
+        [295., 114., 58.],
+        [594., 10., 45.],
+        [809., -69., 33.],
+        [1056., -152., 19.],
+        [1181., -196., 12.],
+    ];
+    for &[[x, z, y], [u, v, h]] in course.array_windows() {
+        let delta = Vec2::new(u - x, v - z);
+        let length = delta.length();
+        let mut span = Site {
+            m: Model::default(),
+            lod: s.lod,
+            phase: s.phase,
+        };
+        // Overlap at the turns and keep the deck colliders in each
+        // segment's axes so the inside of the bend stays open.
+        span.roadway(BLUE, [24., 3.5], (length / 12.).ceil() as usize, |t| {
+            Vec3::new(x - 2. + t * (length + 4.), y + (h - y) * t, z)
+        });
+        let bays = (length / 100.).ceil() as usize;
+        for i in 0..bays {
+            let t = i as f32 / bays as f32;
+            let top = y + (h - y) * t - 3.4;
+            let at = x + length * t;
+            span.block(STONE, [at, z, 4., 14.], -3., top);
+            span.block(STONE, [at, z, 5., 22.], top - 1.8, top);
+        }
+        s.m.extend_turned(span.m, Vec2::new(x, z), delta.to_angle());
+    }
 }

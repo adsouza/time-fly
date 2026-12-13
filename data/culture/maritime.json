@@ -1198,7 +1198,7 @@
       "culture": "Norse",
       "water": {
         "kind": "sea_lane",
-        "name": "Iceland to Greenland",
+        "name": "Iceland to Nunaat",
         "points": [
           [64.6, -24.0],
           [61.5, -38.0],
@@ -5321,7 +5321,7 @@
       "culture": "Inuit",
       "water": {
         "kind": "coast",
-        "name": "Western Greenland",
+        "name": "Western Nunaat",
         "points": [
           [
             68.85,

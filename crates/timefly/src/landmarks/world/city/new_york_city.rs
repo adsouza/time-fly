@@ -51,6 +51,7 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         "george-washington-bridge" => {
             s.suspension(METAL, [0., 0., 1450., 38.], 67., 184.);
             s.block(TILE, [0., 0., 1450., 32.], 55., 59.);
+            s.viaduct([725., 1050.], [67., 40.], 38.);
         }
         "lincoln-center" => {
             s.masonry(PALE, [0., 0., 95., 67.], 0., 36.);
@@ -145,6 +146,13 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
         "verrazzanonarrows-bridge" => {
             s.suspension(METAL, [0., 0., 2039., 32.], 73., 211.);
             s.block(TILE, [0., 0., 2039., 29.], 61., 65.);
+            for side in [-1., 1.] {
+                s.viaduct(
+                    [side * 1019.5, side * 1615.],
+                    [73., if side < 0. { 32. } else { 19. }],
+                    32.,
+                );
+            }
         }
         "washington-square-arch" => {
             s.gate(WHITE, [0., 0., 18., 6.], 0., 22.);

@@ -115,7 +115,7 @@ fn early_london_shows_the_local_history_on_arrival() {
         let texts = Fly::new((51.51, -0.10), ce(year as f64), true).texts_over(22.0);
         assert!(texts[0].starts_with(place), "{year}: {texts:?}");
         assert!(
-            !texts.iter().any(|s| s.contains("Roman Empire · Europe")),
+            !texts.iter().any(|s| s.starts_with("Roman Empire · ")),
             "{year}: {texts:?}"
         );
     }
@@ -136,7 +136,7 @@ fn dated_local_arrivals_end_at_the_harbour_city_and_fort() {
             (-26.31, 28.01),
             1929.,
             "Johannesburg",
-            "Bantu farmers",
+            "Sotho-Tswana communities",
         ),
         (
             (17.37579, 78.402),
@@ -162,13 +162,7 @@ fn dated_local_arrivals_end_at_the_harbour_city_and_fort() {
     }
     let cove = Fly::new((-33.8658, 151.2117), ce(1776.), true).texts_over(15.);
     assert!(cove[0].contains("Warrane"), "{cove:?}");
-    for (place, year) in [
-        ((-33.8658, 151.2117), 1929.),
-        ((22.304389, 114.17), 1776.),
-        ((22.304389, 114.17), 2026.),
-        ((-26.174482, 28.04115), 1776.),
-        ((17.37579, 78.402), 1026.),
-    ] {
+    for (place, year) in [((22.304389, 114.17), 1776.), ((17.37579, 78.402), 1026.)] {
         let texts = Fly::new(place, ce(year), true).shows_over(15.0);
         assert!(
             !texts.iter().any(|c| matches!(c.subject, Subject::Place(_))),
@@ -254,6 +248,66 @@ fn arrival_names_the_culture_and_its_age() {
 }
 
 #[test]
+fn palestine_arrivals_use_local_periods_and_keep_ancient_kingdoms_distinct() {
+    for (place, age, expected) in [
+        (JERUSALEM, bce(9060.), "Neolithic · Southern Levant"),
+        (
+            (31.5017, 34.4668),
+            bce(850.),
+            "Philistines · Southern coastal plain",
+        ),
+        (JERUSALEM, bce(850.), "Kingdom of Judah · Jerusalem"),
+        ((32.28, 35.19), bce(850.), "Kingdom of Israel · Samaria"),
+        (JERUSALEM, bce(230.), "Hellenistic period · Palestine"),
+        (JERUSALEM, ce(250.), "Roman period · Palestine"),
+        (JERUSALEM, ce(520.), "Byzantine period · Palestine"),
+        (JERUSALEM, ce(750.), "Early Islamic period · Palestine"),
+        (JERUSALEM, ce(1929.), "British rule · Palestine"),
+        (JERUSALEM, ce(2026.), "Modern era · Occupied Palestine"),
+        (
+            (31.904, 35.204),
+            ce(1991.),
+            "Palestinian communities · West Bank",
+        ),
+        (
+            (31.778, 35.234),
+            ce(2026.),
+            "Palestinian communities · East Jerusalem",
+        ),
+    ] {
+        let lines = Fly::new(place, age, true).texts_over(1.);
+        assert_eq!(
+            lines.first().map(String::as_str),
+            Some(expected),
+            "{place:?} at {age:?}"
+        );
+    }
+}
+
+#[test]
+fn palestine_has_an_arrival_at_each_stop_since_the_natufians() {
+    for place in [
+        JERUSALEM,
+        (31.778, 35.234),
+        (31.5017, 34.4668),
+        (31.904, 35.204),
+    ] {
+        for stop in StopCatalog::shipped()
+            .stops()
+            .iter()
+            .filter(|s| s.age.0 <= bce(12000.).0)
+        {
+            let captions = Fly::new(place, stop.age, true).shows_over(9.);
+            assert!(
+                captions.iter().any(|c| c.wording == Wording::Arrival),
+                "{place:?} at {:?}: {captions:?}",
+                stop.age
+            );
+        }
+    }
+}
+
+#[test]
 fn arrival_lists_what_happened_since_the_next_older_stop() {
     // 420 BCE; the next older stop is 630 BCE.
     let mut fly = Fly::new(JERUSALEM, bce(420.0), true);
@@ -263,6 +317,7 @@ fn arrival_lists_what_happened_since_the_next_older_stop() {
         shows.first().is_some_and(|c| c.wording == Wording::Arrival),
         "{shows:?}"
     );
+    assert_eq!(shows[0].text, "Persian period · Southern Levant");
     let ages: Vec<f64> = ago
         .iter()
         .map(|c| chron().get(c.entry().expect("an entry")).game_age.0)
@@ -279,7 +334,6 @@ fn arrival_lists_what_happened_since_the_next_older_stop() {
     assert_eq!(
         levant,
         vec![
-            "End of Israel · Levant · 189 years earlier, 609 BCE",
             "Babylonians arrive · Levant · 177 years earlier, 597 BCE",
             "Persians arrive · Levant · 119 years earlier, 539 BCE",
         ]
@@ -752,4 +806,330 @@ fn a_canal_captions_by_its_nearest_reach() {
     // Beyond its reach, or before it was dug, nothing.
     assert!(lines((32.50, 119.48), 1776.0).is_empty());
     assert!(lines((32.50, 119.452), -600.0).is_empty());
+}
+
+#[test]
+fn regional_arrivals_keep_local_histories_separate_from_colonial_rule() {
+    for (place, year, expected) in [
+        ((58.15, 68.52), 1526., "Siberian Tatars · Tobol and Irtysh"),
+        ((61.25, 73.4), 1526., "Khanty · Ob basin"),
+        ((52.29, 104.3), 1526., "Buryats · Lake Baikal"),
+        ((62.03, 129.73), 1776., "Sakha · Lena and Vilyuy"),
+        ((64.73, 177.51), 1776., "Chukchi · Chukotka"),
+        (
+            (66.16, -169.81),
+            1526.,
+            "Siberian Yupik and Chukchi · Bering Strait",
+        ),
+        ((53.04, 158.65), 1526., "Itelmen · Kamchatka"),
+        (
+            (43.12, 131.89),
+            1776.,
+            "Udege and other Tungusic peoples · Primorye",
+        ),
+        (
+            (43.65, -79.38),
+            1526.,
+            "Ancestral Wendat · North shore of Lake Ontario",
+        ),
+        (
+            (43.65, -79.38),
+            1776.,
+            "Mississaugas · North shore of Lake Ontario",
+        ),
+        ((57.05, -135.33), 1526., "Tlingit · Southeast Alaska"),
+        ((9.86, -83.92), 1526., "Huetar · El Guarco Valley"),
+        (
+            (25.08, -77.34),
+            1526.,
+            "Forced removal of the Lucayans · Bahamas",
+        ),
+        ((8.95, -79.54), 1776., "Panamá · Casco Antiguo"),
+        ((15.31, -61.38), 1776., "Kalinago · Dominica"),
+        (
+            (13.1, -59.61),
+            1776.,
+            "Sugar plantations and slavery · Barbados",
+        ),
+        ((32.72, -117.16), 1526., "Kumeyaay · San Diego region"),
+        ((61.22, -149.9), 1526., "Dena’ina · Cook Inlet"),
+    ] {
+        let lines = Fly::new(place, ce(year), true).texts_over(24.);
+        assert_eq!(
+            lines.first().map(String::as_str),
+            Some(expected),
+            "{place:?} {year} {lines:?}"
+        );
+        assert!(
+            !lines.iter().any(|s| [
+                "Russian Empire",
+                "Qing ·",
+                "Inuit · Arctic",
+                "Haudenosaunee",
+                "New Spain",
+                "Thirteen Colonies"
+            ]
+            .iter()
+            .any(|label| s.contains(label))),
+            "{place:?} {lines:?}"
+        );
+    }
+}
+
+#[test]
+fn regional_arrivals_include_nunaat_and_distinguish_the_thirteen_colonies() {
+    let nuuk = Fly::new((64.18, -51.72), ce(1776.), true).texts_over(12.);
+    assert!(nuuk[0].starts_with("Inuit · Nunaat · "), "{nuuk:?}");
+    let iqaluit = Fly::new((63.75, -68.52), ce(1776.), true).texts_over(12.);
+    assert!(iqaluit[0].starts_with("Inuit · Arctic · "), "{iqaluit:?}");
+    for (place, people) in [
+        ((43.077, -70.757), "Abenaki"),
+        ((38.978, -76.492), "Algonquian"),
+        ((42.36, -71.06), "Massachusett"),
+        ((39.95, -75.15), "Lenape"),
+        ((40.707, -74.011), "Lenape"),
+        ((42.97, -76.15), "Haudenosaunee"),
+    ] {
+        let lines = Fly::new(place, ce(1776.), true).texts_over(24.);
+        assert!(lines[0].starts_with(people), "{place:?} {lines:?}");
+        assert!(
+            lines
+                .iter()
+                .any(|s| s == "Thirteen Colonies · British America"),
+            "{place:?} {lines:?}"
+        );
+        assert!(!lines.iter().any(|s| s.contains("1607")));
+    }
+}
+
+#[test]
+fn regional_histories_keep_tibet_taiwan_kashmir_and_ukraine_distinct() {
+    for (point, year, expected) in [
+        ((29.65, 91.13), 750., "Tibetan Empire · Tibetan Plateau"),
+        ((29.65, 91.13), 1929., "Ganden Phodrang · Tibet"),
+        ((29.65, 91.13), 2026., "Tibet · Chinese occupation"),
+        ((22.304389, 114.17), 2026., "Hong Kong · China"),
+        ((22.19, 113.54), 2026., "Macao · China"),
+        ((25.04, 121.56), 1526., "Indigenous peoples · Taiwan"),
+        ((25.04, 121.56), 1929., "Japanese rule · Taiwan"),
+        ((25.04, 121.56), 2026., "Republic of China · Taiwan"),
+        (
+            (39.9, 116.4),
+            2026.,
+            "People's Republic · Mainland China · since 1949 CE",
+        ),
+        ((44.95, 34.1), 2026., "Crimea · Ukraine"),
+        ((48.01, 37.8), 2026., "Donbas · Ukraine"),
+        (
+            (50.45, 30.52),
+            2026.,
+            "Independence · Ukraine · since 1991 CE",
+        ),
+        ((34.16, 77.58), 2026., "Ladakhi communities · Ladakh"),
+        ((35.1, 79.), 2026., "Aksai Chin · Kashmir"),
+    ] {
+        let mut fly = Fly::new(point, ce(year), true);
+        let lines = fly.texts_over(20.);
+        assert_eq!(
+            lines.first().map(String::as_str),
+            Some(expected),
+            "{point:?} {year} {lines:?}"
+        );
+        assert!(
+            !lines.iter().skip(1).any(|s| s.contains("Republic of China")
+                || s.contains("Russian Empire")
+                || s.contains("British Raj")),
+            "{lines:?}"
+        );
+    }
+}
+
+#[test]
+fn communities_continue_after_the_chronology_cutoffs() {
+    for (lat, lon, expected) in [
+        (53.25, -132.08, "Haida Nation · Haida Gwaii"),
+        (48.37, -124.62, "Makah · Cape Flattery and Neah Bay"),
+        (-33.8658, 151.2117, "Gadigal · Sydney Cove"),
+        (-37.81, 144.96, "Wurundjeri Woi-wurrung · Birrarung"),
+        (-10.58, 142.22, "Kaurareg · Inner Torres Strait Islands"),
+        (-9.92, 144.05, "Meriam · Mer · Torres Strait"),
+        (
+            -25.3,
+            131.03,
+            "Aboriginal and Torres Strait Islander peoples · Australia",
+        ),
+        (-38.14, 176.25, "Māori · Aotearoa"),
+        (-38.74, -72.59, "Mapuche · Araucanía"),
+        (21.31, -157.86, "Kānaka Maoli · Hawaiʻi"),
+        (42.97, -76.15, "Haudenosaunee · Onondaga homelands"),
+        (
+            43.06,
+            -80.0,
+            "Haudenosaunee · Six Nations of the Grand River",
+        ),
+        (45., -74.7, "Mohawk · Akwesasne · Haudenosaunee"),
+        (64.18, -51.72, "Inuit · Nunaat"),
+        (63.75, -68.52, "Inuit · Nunavut · Inuit Nunangat"),
+        (58.10, -68.4, "Inuit · Nunavik · Inuit Nunangat"),
+        (56.54, -61.69, "Inuit · Nunatsiavut · Inuit Nunangat"),
+        (
+            68.36,
+            -133.72,
+            "Inuvialuit · Inuvialuit Settlement Region · Inuit Nunangat",
+        ),
+        (69.47, 25.51, "Sámi · Sápmi"),
+        (67.86, 20.22, "Sámi · Sápmi"),
+        (68.9, 27.02, "Sámi · Sápmi"),
+        (68.01, 35.02, "Sámi · Sápmi"),
+        (43.06, 141.35, "Ainu · Hokkaidō"),
+        (45.23, 147.88, "Ainu heritage · Kuril Islands"),
+        (46.95, 142.74, "Ainu heritage · Southern Sakhalin"),
+        (
+            26.21,
+            127.68,
+            "Ryūkyūan peoples · Okinawa and the southern islands",
+        ),
+        (27.15, -13.2, "Sahrawi people · Western Sahara"),
+        (26.16, -10.56, "Sahrawi people · Western Sahara"),
+    ] {
+        let lines = Fly::new((lat, lon), ce(2026.), true).texts_over(22.);
+        assert!(
+            lines.iter().any(|s| s == expected),
+            "{lat} {lon}: {lines:?}"
+        );
+    }
+}
+
+#[test]
+fn local_communities_and_earlier_periods_coexist() {
+    for (point, local) in [
+        ((-36.85, 174.76), "Ngāti Whātua Ōrākei · Tāmaki Makaurau"),
+        ((-43.53, 172.63), "Ngāi Tūāhuriri · Ngāi Tahu · Canterbury"),
+    ] {
+        let lines = Fly::new(point, ce(2026.), true).texts_over(22.);
+        assert!(
+            lines.starts_with(&["Māori · Aotearoa".into(), local.into()]),
+            "{lines:?}"
+        );
+        assert!(
+            !Fly::new(point, ce(1526.), true)
+                .texts_over(22.)
+                .iter()
+                .any(|s| s == local)
+        );
+    }
+    for (point, year, expected) in [
+        ((-33.8658, 151.2117), 1929., "Gadigal · Sydney Cove"),
+        ((43.06, 141.35), 1776., "Ainu · Ezo"),
+        ((45.23, 147.88), 1776., "Ainu · Kuril Islands"),
+        ((-38.74, -72.59), 1776., "Mapuche · Araucanía"),
+        ((37.56, 126.98), 1929., "Korean people · Korean Peninsula"),
+    ] {
+        let lines = Fly::new(point, ce(year), true).texts_over(22.);
+        assert_eq!(
+            lines.first().map(String::as_str),
+            Some(expected),
+            "{point:?} {lines:?}"
+        );
+    }
+}
+
+#[test]
+fn local_maori_and_moriori_captions_survive_changes_of_government() {
+    for (point, year, expected) in [
+        ((-38.14, 176.25), 1526., "Māori · Aotearoa · since 1280 CE"),
+        ((-38.14, 176.25), 1776., "Te Arawa · Rotorua"),
+        ((-35.27, 174.08), 1776., "Ngāpuhi · Bay of Islands"),
+        ((-37.79, 175.28), 1929., "Waikato-Tainui · Waikato River"),
+        (
+            (-36.85, 174.76),
+            1776.,
+            "Ngāti Whātua Ōrākei · Tāmaki Makaurau",
+        ),
+        (
+            (-43.53, 172.63),
+            1776.,
+            "Ngāi Tūāhuriri · Ngāi Tahu · Canterbury",
+        ),
+        ((-43.95, -176.55), 1776., "Moriori · Rēkohu"),
+        ((-43.95, -176.55), 2026., "Moriori · Rēkohu"),
+        (
+            (-43.95, -176.55),
+            2026.,
+            "Ngāti Mutunga and Ngāti Tama · Wharekauri",
+        ),
+    ] {
+        let lines = Fly::new(point, ce(year), true).texts_over(30.);
+        assert!(
+            lines.iter().any(|s| s == expected),
+            "{point:?} {year} {lines:?}"
+        );
+    }
+}
+
+#[test]
+fn african_communities_have_local_arrivals_across_periods() {
+    for (point, year, expected) in [
+        ((-22.55, 27.13), 940., "Toutswe · Eastern Botswana"),
+        ((-22.19, 29.36), 940., "Schroda · Shashe–Limpopo confluence"),
+        (
+            (-28.3, 31.42),
+            940.,
+            "Farming and pastoral communities · Southern Africa",
+        ),
+        (
+            (-28.3, 31.42),
+            1776.,
+            "Nguni-speaking communities · Southeast Africa",
+        ),
+        ((-28.3, 31.42), 1929., "amaZulu · Zululand"),
+        ((-28.3, 31.42), 2026., "amaZulu · Zululand"),
+        ((-29.34, 31.29), 2026., "amaZulu · KwaDukuza"),
+        (
+            (-29.86, 31.02),
+            1929.,
+            "amaZulu and other communities · eThekwini",
+        ),
+        (
+            (-26.174482, 28.04115),
+            1776.,
+            "Sotho-Tswana communities · Highveld",
+        ),
+        ((-31.59, 28.78), 1776., "abaThembu · Mthatha region"),
+        ((-29.31, 27.48), 1929., "Basotho · Lesotho"),
+        (
+            (-33.93, 18.42),
+            1776.,
+            "Khoekhoe communities · Cape Peninsula and surrounds",
+        ),
+        ((-20.27, 30.93), 1776., "Shona communities · Great Zimbabwe"),
+        ((6.69, -1.62), 1929., "Asante · Kumasi region"),
+        (
+            (-4.32, 15.31),
+            2026.,
+            "Teke and Humbu communities · Pool Malebo",
+        ),
+        ((0.32, 32.58), 2026., "Baganda · Buganda"),
+        (
+            (-4.05, 39.67),
+            2026.,
+            "Swahili communities · East African coast",
+        ),
+    ] {
+        let lines = Fly::new(point, ce(year), true).texts_over(30.);
+        assert!(
+            lines.iter().any(|s| s == expected),
+            "{point:?} {year} {lines:?}"
+        );
+        if year == 940. {
+            assert_eq!(
+                lines
+                    .iter()
+                    .filter(|s| s.contains("Schroda") || s.contains("Toutswe"))
+                    .count(),
+                usize::from(expected.contains("Schroda") || expected.contains("Toutswe")),
+                "{lines:?}"
+            );
+        }
+    }
 }

@@ -386,7 +386,9 @@ pub fn curvature_drop_m(horizontal_distance_m: f64) -> f64 {
 /// from the camera by about `d / R` (9° at 1,000 km).
 ///
 /// Exact formula (mirrored by `terrain_normal` in `terrain_cdlod.wesl`):
-/// - `e` is 8 m around a small crater. Else it is one texel of the field that dominates at `(x, z)`: the inner spacing where
+/// - `e` is 8 m around a small crater. Level lava beds keep the surrounding
+///   slope's sampling distance to avoid exposing individual height texels.
+///   Else it is one texel of the field that dominates at `(x, z)`: the inner spacing where
 ///   `max(|x|, |z|) < e1` (the blend's end), the apron spacing elsewhere;
 /// - `west, east, north, south` are [`lit_height_m`] at `(x ∓ e, z)` and `(x, z ∓ e)`: the
 ///   ground without the landmark pads, so a pad's bank is lit as the land it was cut from and
@@ -396,11 +398,19 @@ pub fn curvature_drop_m(horizontal_distance_m: f64) -> f64 {
 ///   of `h − (dx² + dz²) / 2R`, whose slope is `−d/R` along the line from the camera.
 pub fn surface_normal(grid: &RegionGrid, camera_xz: [f64; 2], x_m: f64, z_m: f64) -> [f32; 3] {
     let e1 = grid.inner.size_m / 2.0;
-    let e = if grid
-        .ground_features()
-        .iter()
-        .any(|c| !c.is_pad() && !c.is_gorge_water() && c.near(x_m, z_m, 0.))
-    {
+    let e = if grid.ground_features().iter().any(|c| {
+        !c.is_pad()
+            && !c.is_gorge_water()
+            && !matches!(
+                c.shape,
+                crate::region::ground_feature::GroundShape::Cone {
+                    depth_m: 0.,
+                    slope: 0.,
+                    ..
+                }
+            )
+            && c.near(x_m, z_m, 0.)
+    }) {
         8.
     } else if x_m.abs().max(z_m.abs()) < e1 {
         grid.inner.spacing_m()

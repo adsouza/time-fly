@@ -1373,6 +1373,9 @@ mod tests {
             assert!(app.world().get_resource::<HeldCamera>().is_none());
             // No region at all: given up once the wait runs out, not before.
             let mut app = asked(None);
+            let restore = app.world().resource::<ShotRestore>();
+            let expired = restore.pending.id.unwrap();
+            let spec = restore.pose.region.unwrap().0;
             let clock = app.world().resource::<LoadClock>().elapsed_s;
             app.world_mut().resource_mut::<LoadClock>().elapsed_s = clock + RESTORE_GIVE_UP_S - 1.0;
             app.update();
@@ -1380,6 +1383,23 @@ mod tests {
             app.world_mut().resource_mut::<LoadClock>().elapsed_s += 1.0;
             app.update();
             assert_eq!(stage(&app), RestoreStage::GaveUp);
+            let cancellations = app
+                .world()
+                .resource::<Messages<crate::region::RegionCancelRequested>>();
+            assert!(
+                cancellations
+                    .iter_current_update_messages()
+                    .map(|event| event.0)
+                    .eq([expired])
+            );
+            assert_eq!(app.world().resource::<ShotRestore>().pending.id, None);
+            // A terminal message already in flight cannot revive the abandoned shot.
+            app.world_mut()
+                .write_message(crate::region::shown_fixture(expired.0, spec));
+            app.update();
+            assert_eq!(stage(&app), RestoreStage::GaveUp);
+            assert!(!app.world().resource::<ShotRestore>().pending.shown);
+            assert!(app.world().get_resource::<HeldCamera>().is_none());
         }
     }
 }

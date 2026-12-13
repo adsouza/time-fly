@@ -83,7 +83,13 @@ impl Site<'_> {
         self.m.collide(centre, 2. * half + Vec3::Z * w);
     }
 
-    fn roadway(&mut self, c: Colour, [w, d]: [f32; 2], n: usize, at: impl Fn(f32) -> Vec3) {
+    pub(super) fn roadway(
+        &mut self,
+        c: Colour,
+        [w, d]: [f32; 2],
+        n: usize,
+        at: impl Fn(f32) -> Vec3,
+    ) {
         for i in 0..n {
             let [a, b] = [i, i + 1].map(|j| at(j as f32 / n as f32));
             self.girder(c, w, a, b, [a.y - d, b.y - d]);

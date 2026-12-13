@@ -246,3 +246,32 @@ def test_failed_rebake_preserves_published_generation(tmp_path, monkeypatch):
     assert second["generation"] != first["generation"]
     assert json.loads(active.read_text()) == second
     assert previous.is_dir()
+
+
+def test_staging_and_reuse_reject_damaged_generation(tmp_path, monkeypatch):
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    elev, kop = _ramp()
+    split = tiles.split_tiles
+    monkeypatch.setattr(tiles, "split_tiles", lambda *args: [next(iter(split(*args)))])
+
+    def bake():
+        return tile_bake.write_tiles(elev, kop, tmp_path, {}, per_deg=1)
+
+    first = bake()
+    assert bake() == first
+    path = tmp_path / first["generation"] / "r00c00.tfgrid"
+    data = path.read_bytes()
+    path.write_bytes(bytes([data[0] ^ 1]) + data[1:])
+    script = Path(__file__).resolve().parents[3] / "packaging" / "stage_tiles.py"
+    result = subprocess.run([sys.executable, script, tmp_path, tmp_path / "stage"],
+                            capture_output=True, text=True)
+    assert result.returncode != 0 and "sha256" in result.stderr
+    assert not (tmp_path / "stage" / "manifest.json").exists()
+    with pytest.raises(ValueError, match="damaged tile generation"):
+        bake()
+    path.unlink()
+    with pytest.raises(ValueError, match="damaged tile generation"):
+        bake()

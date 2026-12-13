@@ -2,6 +2,8 @@
 //! era frame, metres above modern sea level. Only the recent terrain is edited.
 mod basin;
 mod features;
+mod landscape;
+pub(crate) use landscape::mark_landscapes;
 mod relief;
 use super::frame::{EARTH_RADIUS_M, RegionFrame};
 use super::grid::RegionSpec;
@@ -157,6 +159,29 @@ pub struct ActiveVent {
     pub radius: f32,
 }
 
+impl ActiveVent {
+    /// Outer mesh radius. The irregular shoreline averages 87% of this
+    /// distance. Keep the source of spatter independent of the pool area.
+    pub fn lake_radius_m(&self) -> Option<f32> {
+        if self.kind != ActivityKind::LavaLake {
+            return None;
+        }
+        Some(match self.id {
+            "nyiragongo" => 140.,
+            "kilauea" => 128.,
+            "erta-ale" => 64.,
+            "ambrym" => 54.,
+            "erebus" => 32.,
+            "masaya" => 28.,
+            _ => self.radius,
+        })
+    }
+
+    pub fn emits_lava(&self) -> bool {
+        matches!(self.kind, ActivityKind::Plume | ActivityKind::LavaLake)
+    }
+}
+
 /// Years of the decade round a stop that the activity must fill (owner,
 /// 2026-12-08: active for most of the decade, so short gaps don't hide it).
 const ACTIVE_YEARS: f64 = 6.;
@@ -209,6 +234,36 @@ pub fn activity(spec: RegionSpec) -> Vec<ActiveVent> {
         }
     }
     active
+}
+
+/// Keep active vents free of trees even where the catalog has no mapped
+/// flow polygon. Use the existing volcanic material so the terrain, plant
+/// placement and collisions agree. Only touch the local crater neighbourhood.
+fn mark_active_ground(grid: &mut super::grid::RegionGrid) {
+    let field = &mut grid.inner;
+    let step = field.spacing_m();
+    let side = field.res() as usize;
+    let index = |m: f64| {
+        ((m + field.size_m * 0.5) / step)
+            .round()
+            .clamp(0., (side - 1) as f64) as usize
+    };
+    for v in activity(grid.spec).iter().filter(|v| v.emits_lava()) {
+        // The vent radius is 18% of the crater radius, capped for large
+        // calderas. Include half a cell for the nearest-sample plant mask.
+        let radius = f64::from(v.radius) / 0.18 + 0.5 * step;
+        let deposit = if v.ash { Deposit::Ash } else { Deposit::Lava };
+        for row in index(v.z - radius)..=index(v.z + radius) {
+            for col in index(v.x - radius)..=index(v.x + radius) {
+                let (x, z) = field.local_of(row as u32, col as u32);
+                let surface = &mut field.volcanic[row * side + col];
+                let scrub = surface.treeless() && surface.plant_factor() > 0.;
+                if (x - v.x).hypot(z - v.z) <= radius && (!surface.excluded() || scrub) {
+                    *surface = deposit.pack(0., false, false);
+                }
+            }
+        }
+    }
 }
 
 /// Paired region-local footprints and linear water colours, in catalog order, plus the count of
@@ -980,6 +1035,28 @@ pub(crate) fn ground_features(
             },
         });
     }
+    // A lake is smaller than a field texel. Without a level basin the
+    // interpolated walls meet at one point and swallow the glowing surface.
+    // Use a zero-depth circular profile after the cone so flight and the GPU
+    // agree on its bed. The shoulder blends back into the original wall.
+    for vent in activity(spec) {
+        let Some(radius) = vent.lake_radius_m() else {
+            continue;
+        };
+        let Some(bed) = floor(frame.local_to_dir(vent.x, vent.z)) else {
+            continue;
+        };
+        out.push(GroundFeature {
+            centre: [vent.x as f32, vent.z as f32],
+            half_span_m: radius,
+            elevation_m: bed as f32,
+            shape: GroundShape::Cone {
+                depth_m: 0.,
+                slope: 0.,
+                extent_m: radius + radius.max(65.),
+            },
+        });
+    }
     out
 }
 
@@ -1313,6 +1390,56 @@ mod tests {
         craters
             .iter()
             .fold(bed, |h, c| c.height(x as f32, z as f32, h))
+    }
+
+    #[test]
+    fn volcano_lake_beds_match_the_dated_pools_and_leave_the_outer_slope_alone() {
+        for (id, year, expected) in [
+            ("nyiragongo", 1929, 1),
+            ("nyiragongo", 1991, 0),
+            ("kilauea", 2013, 1),
+            ("kilauea", 2026, 0),
+            ("erta-ale", 1991, 1),
+            ("ambrym", 2013, 2),
+            ("ambrym", 2026, 0),
+            ("erebus", 2026, 1),
+            ("masaya", 2026, 1),
+        ] {
+            let site = VENTS.iter().find(|v| v.site.id == id).unwrap();
+            let scene = spec(
+                site.frame.local_to_dir(5400., -1300.),
+                YearsBp::of_year(year).0,
+            );
+            let features = ground_features(scene, |_| Some(1000.));
+            let pools: Vec<_> = features
+                .iter()
+                .filter(|f| {
+                    matches!(f.shape,
+                GroundShape::Cone {depth_m: 0., slope: 0., extent_m} if extent_m > 0.)
+                })
+                .collect();
+            assert_eq!(pools.len(), expected, "{id} {year}");
+            for v in activity(scene).iter().filter(|v| v.id == id) {
+                let Some(radius) = v.lake_radius_m() else {
+                    continue;
+                };
+                let pool = pools
+                    .iter()
+                    .find(|f| f.centre == [v.x as f32, v.z as f32])
+                    .unwrap();
+                let [x, z] = pool.centre;
+                for sign in [-1., 1.] {
+                    assert_eq!(
+                        analytic(&features, v.x + sign * f64::from(radius * 0.96), v.z, 1060.),
+                        1000.
+                    );
+                    assert_eq!(pool.height(x, z + sign as f32 * 350., 1080.), 1080.);
+                }
+                if matches!(id, "nyiragongo" | "kilauea") {
+                    assert!(radius > 120.);
+                }
+            }
+        }
     }
 
     #[test]
@@ -1695,6 +1822,33 @@ fn volcano_kilimanjaro_ice_retreats_at_surveyed_stops() {
     assert!(ice(37.348244, -3.069212, 97.));
     assert!(!ice(37.348244, -3.069212, 35.));
     assert!(!ice(37.348244, -3.069212, 250.));
+}
+
+#[test]
+fn volcano_active_ground_tracks_the_dated_vent_and_preserves_ice() {
+    use super::grid::{Field, RegionGrid};
+    for (lat, lon, age, active) in [
+        (19.408, -155.283, 0., true),
+        (19.408, -155.283, 97., false),
+        (38.789, 15.213, 1000., true),
+        (38.789, 15.213, 2000., false),
+        (-1.52, 29.25, 97., true),
+        (32.884, 131.104, 0., false),
+    ] {
+        let mut field = Field::dry(9, 2400., vec![500.; 81], vec![[0; 4]; 81]);
+        let ice = Deposit::Ice.pack(0., false, false);
+        field.volcanic[41] = ice;
+        let mut grid = RegionGrid {
+            spec: RegionSpec::new(geo_to_render(latlon_to_geo(lat, lon)), YearsBp(age), 7),
+            inner: field.clone(),
+            apron: field,
+            boulders: Vec::new(),
+        };
+        mark_active_ground(&mut grid);
+        assert_eq!(grid.volcanic_at(0., 0.).excluded(), active);
+        assert_eq!(grid.volcanic_at(300., 0.), ice);
+        assert!(!grid.volcanic_at(1200., 0.).excluded());
+    }
 }
 
 #[test]

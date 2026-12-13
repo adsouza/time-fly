@@ -1,6 +1,8 @@
 //! Surveyed rail beds. Only modern edges use the end-year word for a
 //! construction style and two six-bit heights in half metres.
-use super::{RailClearance, Vec3, Vec3Swizzles, bridge::Structure};
+use super::{
+    Component, DVec2, RailClearance, Vec3, Vec3Swizzles, bridge::Structure, curvature_drop_m,
+};
 use std::collections::HashMap;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -85,8 +87,38 @@ pub(super) struct Span {
 
 // The final rail heights include terrain, grades, water crossings and ramps.
 // Test against those same centre lines regardless of which tile was built first.
-#[derive(Default)]
-pub(super) struct Beds(HashMap<(i32, i32), Vec<(Vec3, Vec3)>>);
+#[derive(Component, Default)]
+pub(crate) struct Beds {
+    pub(super) center: DVec2,
+    bins: HashMap<(i32, i32), Vec<Bed>>,
+}
+
+#[derive(Clone, Copy)]
+struct Bed {
+    a: Vec3,
+    b: Vec3,
+    style: Style,
+}
+
+impl Bed {
+    // Clip to the vertical reach of the support before testing the footprint.
+    // A ramp can be close in plan and reach the relevant level far away.
+    fn clip(self, bottom: f32, ceiling: f32) -> Option<(Vec3, Vec3)> {
+        let (lo, hi) = if self.a.y <= self.b.y {
+            (self.a, self.b)
+        } else {
+            (self.b, self.a)
+        };
+        if lo.y >= ceiling || hi.y <= bottom {
+            return None;
+        }
+        if lo.y == hi.y {
+            return Some((lo, hi));
+        }
+        let at = |y: f32| lo.lerp(hi, ((y - lo.y) / (hi.y - lo.y)).clamp(0., 1.));
+        Some((at(bottom), at(ceiling)))
+    }
+}
 
 // Allow for three metres of footing and six metres of vehicle height.
 // Exclude the upper deck itself.
@@ -95,10 +127,20 @@ pub(super) fn clearance_heights(top: f32, rise: f32) -> [f32; 2] {
 }
 
 impl Beds {
-    pub fn add(&mut self, a: Vec3, b: Vec3) {
+    pub(crate) fn add(&mut self, a: Vec3, b: Vec3) {
+        self.add_track(a, b, Style::Ground);
+    }
+
+    pub(super) fn add_track(&mut self, a: Vec3, b: Vec3, style: Style) {
         for bin in RailClearance::bins_for(a.min(b).xz().as_dvec2(), a.max(b).xz().as_dvec2()) {
-            self.0.entry(bin).or_default().push((a, b));
+            self.bins.entry(bin).or_default().push(Bed { a, b, style });
         }
+    }
+
+    fn nearby(&self, p: DVec2, r: f64) -> impl Iterator<Item = &Bed> {
+        RailClearance::bins_for(p - r, p + r)
+            .filter_map(|key| self.bins.get(&key))
+            .flatten()
     }
 
     pub(super) fn clear(&self, top: Vec3, rise: f32, footprint: f32) -> bool {
@@ -106,27 +148,40 @@ impl Beds {
         // its overhang on curves. The footprint encloses both legs and braces.
         let [bottom, ceiling] = clearance_heights(top.y, rise);
         let radius = footprint + 2.;
-        let p = top.xz().as_dvec2();
-        let r = f64::from(radius);
-        !RailClearance::bins_for(p - r, p + r).any(|key| {
-            self.0.get(&key).is_some_and(|edges| {
-                edges.iter().any(|&(a, b)| {
-                    // Clip ramps to the vertical reach of the support before
-                    // measuring lateral distance. Exclude the upper deck itself.
-                    let (lo, hi) = if a.y <= b.y { (a, b) } else { (b, a) };
-                    if lo.y >= ceiling || hi.y <= bottom {
-                        return false;
-                    }
-                    let d = hi - lo;
-                    let dy = d.y.max(1e-6);
-                    let t = (top - lo).xz().dot(d.xz()) / d.xz().length_squared().max(1e-8);
-                    let t = t.clamp(
-                        ((bottom - lo.y) / dy).max(0.),
-                        ((ceiling - lo.y) / dy).min(1.),
-                    );
-                    (lo + d * t).xz().distance_squared(top.xz()) <= radius * radius
-                })
-            })
+        !self.nearby(top.xz().as_dvec2(), radius.into()).any(|edge| {
+            let Some((a, b)) = edge.clip(bottom, ceiling) else {
+                return false;
+            };
+            let d = (b - a).xz();
+            let t = (top - a).xz().dot(d) / d.length_squared().max(1e-8);
+            (a.xz() + d * t.clamp(0., 1.)).distance_squared(top.xz()) <= radius * radius
+        })
+    }
+
+    /// Test a road column's shaft or cap, in uncurved region coordinates.
+    pub(crate) fn overlaps_box(&self, center: Vec3, half: Vec3, yaw: f32) -> bool {
+        let p = center.xz().as_dvec2() - self.center;
+        let y = center.y - curvature_drop_m(p.length()) as f32;
+        let axis = DVec2::from_angle(-f64::from(yaw));
+        let rect = (p, axis, half.xz().as_dvec2());
+        let margin = 2.;
+        self.nearby(p, (rect.2 + margin).length()).any(|edge| {
+            // The suspended car hangs below its beam. For other lines reserve
+            // headroom above the rails and the thickness of raised decks below.
+            let (below, above) = match edge.style {
+                Style::Suspended => (4., 1.),
+                Style::Ground => (0., 6.),
+                _ => (1.5, 6.),
+            };
+            let Some((a, b)) = edge.clip(y - half.y - above, y + half.y + below) else {
+                return false;
+            };
+            timefly_core::works::segment_meets_rect(
+                a.xz().as_dvec2(),
+                b.xz().as_dvec2(),
+                rect,
+                margin,
+            )
         })
     }
 }
