@@ -15,15 +15,10 @@ use super::{
 use crate::deep_time::YearsBp;
 use crate::geo::{geo_to_latlon, render_to_geo};
 use crate::ranges::any;
-use crate::region::biome::{BiomeClass, vegetation_era};
-use crate::region::grid::{ECOLOGY_CONTINENT, RegionGrid};
-use crate::spatial::{blended_byte, pick_texel, seed_unit};
+use crate::region::biome::BiomeClass;
+use crate::region::grid::RegionGrid;
 use crate::terrain::blended_height_m;
-use crate::vegetation::{
-    continent::Continent,
-    params::MAX_ICE,
-    place::{cropland, habitat_biome, town_factor},
-};
+use crate::vegetation::{lattice::seed_unit, place::survey_habitat};
 
 /// The lattice's cell (m): one rare animal at most in each.
 pub const CELL_M: f64 = 750.0;
@@ -51,22 +46,15 @@ pub fn land_at(grid: &RegionGrid, x: f64, z: f64, seed: u32) -> Option<Creature>
     if !has_land_fauna(age) {
         return None;
     }
-    let (field, i) = pick_texel(grid, x, z, seed);
-    let biome = BiomeClass::from_u8(field.surface()[i][0])?;
     let dir = grid.spec.frame().local_to_dir(x, z);
-    let biome = habitat_biome(grid, x, z, dir, vegetation_era(age), biome);
-    if matches!(biome, BiomeClass::IceCap | BiomeClass::HotDesert)
-        || town_factor(grid, x, z) == 0.
-        || cropland(grid, x, z)
-        || grid.volcanic_at(x, z).excluded()
-        || blended_byte(grid, x, z, |f, i| f.surface()[i][2]) > MAX_ICE
-    {
+    let (biome, continent) = survey_habitat(grid, x, z, dir, seed)?;
+    if matches!(biome, BiomeClass::IceCap | BiomeClass::HotDesert) {
         return None;
     }
     let (lat, lon) = geo_to_latlon(render_to_geo(dir));
     let creature = encounter(Site {
         age,
-        continent: Continent::from_u8(field.ecology()[i][ECOLOGY_CONTINENT])?,
+        continent,
         lat,
         lon,
         biome,
