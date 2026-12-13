@@ -82,11 +82,26 @@ island uses `footprint_blocks` with its whole shore as one `seawall` outline
 outline) stands from 1998, when the airport closed: until then the airport grades its own strip
 (`aviation`, at the 1991 stop), and the terrain drew what is left of it as two oval islets.
 
-## Generic stadiums
+## Stadiums
 
-`stadiums.json` places a generic stadium (shell model `stadium`) in cities that had or have one,
-compiled by `timefly_core::landmarks::stadiums` and drawn, reserved and graded like a landmark of
-catalog rank 0 in group `stadiums`. A generic stadium never captions.
+`timefly_core::landmarks::stadiums` compiles each row of `stadiums.json` into a rank 0
+landmark in group `stadiums`. These venues keep the usual grading and ground reservation
+and never caption. The shell receives the stable ID as `venue` on every stage.
+
+The [model plans](../../crates/timefly/src/landmarks/stadium/plans.rs) give each venue its
+own section. Modern plans specify the field, roof, outline exponent, heights of the four
+stands in metres (+X, +Z, −X, −Z), seating and facade. Ancient plans give wall height,
+bay count and arena proportions. Use the catalog footprint for scale and bearing. Treat
+the other dimensions, finishes and stand orientations as visual estimates. A single
+section represents the venue throughout its life unless a refit or ruin is recorded.
+When adding a site, add its plan under the same ID. A refit also needs an original plan.
+
+The renderer adds individual details such as [Wembley's arch](https://populous.com/showcases/wembley-stadium),
+[Beijing's lattice](https://www.herzogdemeuron.com/projects/226-national-stadium/),
+[Pula's towers](https://www.visitpula.hr/see-do/arena-pula/) and
+[Pompeii's exterior stairs](https://pompeiisites.org/wp-content/uploads/A-Guide-to-the-Pompeii-Excavations-2.pdf#page=34).
+Toronto's SkyDome uses the same renderer through its named entry beside the CN Tower.
+The Colosseum keeps its separate dated landmark model.
 
 | Field | Meaning |
 |---|---|
@@ -94,6 +109,7 @@ catalog rank 0 in group `stadiums`. A generic stadium never captions.
 | `style` | `amphitheatre` and `circus` (Roman), `bowl` (open 20th-century bowl), `canopy` (ring roof over the seats), `dome` (fully roofed) |
 | `anchor`, `yaw_deg`, `rect` | Centre `[lat, lon]`, length axis clockwise from north, `[length, width]` in metres |
 | `built` | Year it opened (negative BCE, no year zero) |
+| `refit` | Optional year a modern ground switches from the original plan to the later one. Sources identify the change. |
 | `disused` | Ancient styles only: year it was abandoned and began to fall to ruin |
 | `gone` | Year it was pulled down or built over; it is not drawn from then on |
 | `capacity` | Seats, where known |
@@ -104,12 +120,12 @@ Rules used to compile it:
 
 - A surveyed `rect` is the minimum bounding rectangle of the OpenStreetMap outline. A schematic one
   is length 150 m + capacity / 1000, width 0.82 × length, yaw 0.
-- Modern style: `dome` where the stadium is roofed, `canopy` if built in 1990 or later, else `bowl`.
+- Modern fallback style for unkeyed models: `dome` where the stadium is roofed, `canopy` if built in 1990 or later, else `bowl`.
 - Undated Roman sites stand from 80 (amphitheatres) or 100 (circuses), never before 70 BCE. Undated
   abandonment: amphitheatres 435 in the west and 530 in the east, circuses 500 and 600. Amphitheatres
   still whole today (Verona, Nîmes, Arles, Pula, El Djem) are never ruined.
-- A generic stadium within reach of a `landmarks.json` entry is dropped at load, so a named
-  landmark stadium always takes its ground.
+- A named landmark takes precedence over a nearby stadium. Brasília’s city plan leaves the
+  national stadium site clear, so both appear despite the overlap of their bounding circles.
 
 Outlines derived from OpenStreetMap are © OpenStreetMap contributors, available under the
 [Open Database License](https://opendatacommons.org/licenses/odbl/). Dates and capacities come from

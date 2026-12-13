@@ -44,7 +44,15 @@ fn stadium_table_validates_and_covers_every_era() {
         );
     }
     // Every row the named landmarks don't cover becomes an entry.
-    assert!(shipped().entries.len() <= rows.len());
+    // Only the separate, dated Colosseum replaces a catalog venue.
+    let replaced: Vec<_> = rows
+        .iter()
+        .filter(|r| covered_by(&entry(r), table::shipped()))
+        .map(|r| r.id.as_str())
+        .collect();
+    assert_eq!(replaced, ["colosseum"]);
+    assert_eq!(shipped().entries.len(), rows.len() - 1);
+    assert!(placed(&row("estadio-nacional-de-brasilia"), 2026).is_some());
     assert!(shipped().entries.iter().all(is_generic));
 }
 
@@ -55,6 +63,11 @@ fn the_validator_refuses_bad_rows() {
         "built": 1930, "kind": "surveyed", "sources": ["s"]}]}"#;
     assert!(parse(good).is_ok());
     let cases = [
+        (
+            "\"built\": 1930",
+            "\"built\": 1930, \"refit\": 1930",
+            "refit must be within a modern stadium's lifetime",
+        ),
         (
             "\"built\": 1930",
             "\"built\": 1930, \"gone\": 1920",
@@ -178,4 +191,15 @@ fn surveyed_rows_carry_an_outline_source_and_schematic_rows_say_so() {
             }
         }
     }
+}
+
+#[test]
+fn a_refit_keeps_the_ground_and_replaces_the_original_stands() {
+    let r = row("wrigley-field");
+    let old = placed(&r, 1929).unwrap();
+    let new = placed(&r, 1991).unwrap();
+    assert_eq!(old.entry.id, new.entry.id);
+    assert_eq!(old.stage.params["original"], true);
+    assert_eq!(new.stage.from, 1937);
+    assert!(!new.stage.params.contains_key("original"));
 }

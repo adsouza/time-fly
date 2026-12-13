@@ -1,5 +1,6 @@
-//! The generic stadium model ([`timefly_core::landmarks::stadiums`]): one generator for every
-//! era's style, sized to the footprint it stands on.
+//! Stadium models. The stage carries the venue ID from `timefly_core::landmarks::stadiums`.
+//! `plans` holds the individual sections, `modern` builds the modern grounds and this module
+//! builds the ancient seats, arcades and ruins. Unkeyed models retain their era defaults.
 //!
 //! Every style is a band of seats rising from an arena's front wall to an outer wall: a closed
 //! loop round an oval (amphitheatre) or a rounded rectangle (the modern styles), or an open
@@ -9,6 +10,11 @@
 //!
 //! Model space as every landmark's ([`super::models`]): `+x` along the footprint's length,
 //! `+z` across, `+y` up from the base.
+
+mod fields;
+mod modern;
+mod plans;
+mod roofs;
 
 use bevy::prelude::*;
 use serde_json::{Map, Value};
@@ -202,7 +208,7 @@ fn segments(lod: Lod) -> usize {
     }
 }
 
-/// The generic stadium: `style`, `length_m`, `width_m`, `state` (`standing` or `ruined`), and
+/// The stage uses `venue` for its plan, plus `style`, `length_m`, `width_m`, `state` (`standing` or `ruined`), and
 /// `seed` for its seat colour and its ruin's breaks. Surveyed domes can specify their overall
 /// `height_m` and fit the outline to the mapped area with the superellipse's `outline_power`.
 pub fn stadium(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
@@ -211,7 +217,34 @@ pub fn stadium(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     let width = num(params, "width_m")?;
     let ruined = text(params, "state") == Some("ruined");
     let seed = params.get("seed").and_then(Value::as_u64).unwrap_or(0) as u32;
+    let venue = text(params, "venue").unwrap_or_default();
+    let half = Vec2::new(length, width) / 2.0;
+    if !style.roman() && !ruined {
+        if params.get("original").and_then(Value::as_bool) == Some(true) {
+            // Original grounds do not carry the present-day roof furniture.
+            return Some(modern::build(
+                "",
+                plans::original(venue)?,
+                half,
+                params,
+                lod,
+            ));
+        }
+        if let Some(plan) = plans::modern(venue) {
+            return Some(modern::build(venue, plan, half, params, lod));
+        }
+    }
     let mut shape = style.shape(width);
+    let mut bays = segments(lod);
+    if let Some((height, count, arena)) = plans::ancient(venue) {
+        shape.height = height;
+        shape.arena = Vec2::from_array(arena) / 100.0;
+        bays = match lod {
+            Lod::Full => count,
+            Lod::Mid => count / 2,
+            Lod::Far => count / 4,
+        };
+    }
     let mut dome_top = shape.height + 3.0 + 0.14 * width;
     if style == Style::Dome {
         shape.power = num(params, "outline_power")
@@ -221,11 +254,10 @@ pub fn stadium(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
             .unwrap_or(dome_top)
             .max(shape.height + 3.0);
     }
-    let half = Vec2::new(length, width) / 2.0;
     let mut m = Model::default();
     let band = match style {
-        Style::Circus => circus_band(half, &shape, lod),
-        _ => oval_band(half, &shape, lod),
+        Style::Circus => circus_band(half, &shape, bays),
+        _ => oval_band(half, &shape, bays),
     };
     // The wall's height at each pair: whole, or broken in a ruin (runs of fallen bays, the odd
     // stretch standing near full height, as at Arles and Pula).
@@ -254,7 +286,7 @@ pub fn stadium(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
             Style::Canopy => ring_roof(&mut m, &band, &shape, lod),
             Style::Dome => dome(&mut m, half, &shape, dome_top, lod),
             Style::Circus => spina(&mut m, half, &shape, lod),
-            Style::Amphitheatre => {}
+            Style::Amphitheatre => approaches(&mut m, venue, half, shape.height, lod),
         }
     } else if style == Style::Circus {
         // The spina's footing alone survives.
@@ -266,12 +298,64 @@ pub fn stadium(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
         );
     }
     colliders(&mut m, style, &band, &shape, &heights, half, dome_top);
+    m.batch_flat_parts();
     Some(m)
 }
 
+/// External works beyond the seating ellipse. The towers mask arcade bays on each
+/// flank of Pula. Pompeii's paired stairs follow the wall up to a shared landing.
+fn approaches(m: &mut Model, venue: &str, half: Vec2, h: f32, lod: Lod) {
+    match venue {
+        "pula-arena" => {
+            for x in [-1., 1.] {
+                for z in [-1., 1.] {
+                    let p = at(half * vec2(0.48 * x, 0.87 * z), h * 0.5);
+                    let size = vec3(8., h, 9.);
+                    m.part(STONE).cuboid(p, size, Quat::IDENTITY);
+                    m.collide(p, size);
+                    if lod != Lod::Far {
+                        for level in [0.29, 0.63, 0.97] {
+                            m.part(SEAT_STONE).cuboid(
+                                p.with_y(h * level),
+                                vec3(8.6, 0.8, 9.6),
+                                Quat::IDENTITY,
+                            );
+                        }
+                    }
+                }
+            }
+        }
+        "amphitheatre-of-pompeii" => {
+            let steps = match lod {
+                Lod::Full => 32,
+                Lod::Mid => 12,
+                Lod::Far => 5,
+            };
+            for z in [-1., 1.] {
+                let landing = vec3(0., h * 0.5, z * (half.y + 2.));
+                m.part(STONE)
+                    .cuboid(landing, vec3(6., h, 6.), Quat::IDENTITY);
+                m.collide(landing, vec3(6., h, 6.));
+                for side in [-1., 1.] {
+                    let width = half.x * 0.42 / steps as f32;
+                    for k in 0..steps {
+                        let x = 3. + width * (k as f32 + 0.5);
+                        let y = h * (1. - k as f32 / steps as f32);
+                        let edge = half.y * (1. - (x / half.x).powi(2)).sqrt();
+                        let p = vec3(side * x, y * 0.5, z * (edge + 2.));
+                        let size = vec3(width, y, 5.);
+                        m.part(SEAT_STONE).cuboid(p, size, Quat::IDENTITY);
+                        m.collide(p, size);
+                    }
+                }
+            }
+        }
+        _ => {}
+    }
+}
+
 /// The oval's band: the arena's outline in front, the outer wall's inner face behind.
-fn oval_band(half: Vec2, shape: &Shape, lod: Lod) -> Band {
-    let n = segments(lod);
+fn oval_band(half: Vec2, shape: &Shape, n: usize) -> Band {
     let inner = half * shape.arena;
     let pairs = (0..n)
         .map(|k| {
@@ -289,13 +373,13 @@ fn oval_band(half: Vec2, shape: &Shape, lod: Lod) -> Band {
 
 /// The circus's horseshoe: down the `-z` side from the starting gates, round the rounded `+x`
 /// end, back up the `+z` side.
-fn circus_band(half: Vec2, shape: &Shape, lod: Lod) -> Band {
+fn circus_band(half: Vec2, shape: &Shape, bays: usize) -> Band {
     let gates = (0.06 * 2.0 * half.x).clamp(12.0, 30.0);
     let x0 = -half.x + gates;
     let x1 = half.x - half.y;
     let (arena_r, wall_r) = (half.y * shape.arena.y, half.y - shape.wall);
-    let side = segments(lod) / 2;
-    let turn = segments(lod) / 2;
+    let side = bays / 2;
+    let turn = (bays / 4).max(4);
     let mut pairs = Vec::new();
     for k in 0..side {
         let x = x0 + (x1 - x0) * k as f32 / side as f32;
@@ -599,18 +683,32 @@ fn arcade(m: &mut Model, p: Vec2, q: Vec2, h: f32, storey: f32, out: Vec3) {
     let mut first = true;
     while y < h - 1e-3 {
         let top = if first { storey } else { y + storey }.min(h);
-        let arch_top = if first { 0.0 } else { y } + 0.72 * (top - if first { 0.0 } else { y });
+        let arch_top = if first { 0.0 } else { y } + 0.54 * (top - if first { 0.0 } else { y });
         let whole = top - if first { 0.0 } else { y } > 0.9 * storey;
         let stone = m.part(STONE);
         if whole {
             // Piers either side, spandrel above.
             quad(stone, [at(p, y), at(j0, y), at(j0, top), at(p, top)], out);
             quad(stone, [at(j1, y), at(q, y), at(q, top), at(j1, top)], out);
-            quad(
-                stone,
-                [at(j0, arch_top), at(j1, arch_top), at(j1, top), at(j0, top)],
-                out,
-            );
+            // The opening springs from the jambs. Each wedge has a recessed soffit
+            // and a matching dark backing so the arch reads from oblique approaches.
+            let rise = (0.5 * j0.distance(j1)).min(0.32 * storey);
+            let curve = |k: usize| {
+                let t = std::f32::consts::PI * k as f32 / 6.;
+                at(j0.lerp(j1, 0.5 - 0.5 * t.cos()), arch_top + rise * t.sin())
+            };
+            let depth = at(back, 0.);
+            for k in 0..6 {
+                let (u, v) = (curve(k), curve(k + 1));
+                quad(m.part(STONE), [u, v, v.with_y(top), u.with_y(top)], out);
+                quad(m.part(SEAT_STONE), [u, v, v + depth, u + depth], -Vec3::Y);
+                let c = at((j0 + j1) * 0.5, arch_top) + depth;
+                let mut tri = [c, u + depth, v + depth];
+                if (tri[1] - c).cross(tri[2] - c).dot(out) < 0. {
+                    tri.swap(1, 2);
+                }
+                m.part(VOID).add(&tri, &[[0, 1, 2]]);
+            }
             let (r0, r1) = (j0 + back, j1 + back);
             quad(
                 m.part(VOID),
@@ -628,16 +726,6 @@ fn arcade(m: &mut Model, p: Vec2, q: Vec2, h: f32, storey: f32, out: Vec3) {
                 jamb,
                 [at(j1, y), at(r1, y), at(r1, arch_top), at(j1, arch_top)],
                 -tangent,
-            );
-            quad(
-                jamb,
-                [
-                    at(j0, arch_top),
-                    at(j1, arch_top),
-                    at(r1, arch_top),
-                    at(r0, arch_top),
-                ],
-                -Vec3::Y,
             );
             // The sill an upper arch stands on, closing its recess from above.
             if !first {
@@ -935,6 +1023,13 @@ mod tests {
         let stage = standing_at(site, YearsBp::of_year(1989)).unwrap();
         for lod in [Lod::Full, Lod::Mid, Lod::Far] {
             let m = crate::landmarks::models::build(&stage.model, &stage.params, lod).unwrap();
+            let [length, width] = site.footprint.rect;
+            for p in m.triangles().flatten() {
+                assert!(
+                    f64::from(p.x.abs()) <= length / 2. && f64::from(p.z.abs()) <= width / 2.,
+                    "{lod:?} {p}"
+                );
+            }
             let top = m.triangles().flatten().map(|p| p.y).fold(0.0, f32::max);
             // The mapped outline rounds off the generic dome's 131 m corners.
             let radius = m
@@ -1015,5 +1110,78 @@ mod tests {
         let mut p = params("bowl", 200.0, 160.0, "standing");
         p.remove("width_m");
         assert!(stadium(&p, Lod::Full).is_none());
+    }
+
+    #[test]
+    fn every_catalog_ground_has_a_plan_and_builds_at_each_range() {
+        use timefly_core::landmarks::stadiums;
+        let rows = stadiums::parse(stadiums::shipped_text()).unwrap();
+        for row in rows {
+            let id = &row.id;
+            let entry = stadiums::entry(&row);
+            assert_eq!(entry.stages[0].params["venue"], id.as_str());
+            assert_eq!(plans::original(id).is_some(), row.refit.is_some(), "{id}");
+            assert_eq!(plans::ancient(id).is_some(), row.style.ancient(), "{id}");
+            assert_ne!(plans::modern(id).is_some(), row.style.ancient(), "{id}");
+            for stage in entry.stages.iter().filter(|s| s.params["state"] != "gone") {
+                let mut previous = usize::MAX;
+                for lod in [Lod::Full, Lod::Mid, Lod::Far] {
+                    let m =
+                        crate::landmarks::models::build(&stage.model, &stage.params, lod).unwrap();
+                    assert!(!m.colliders.is_empty(), "{id}");
+                    assert!(
+                        m.colliders.iter().all(|c| c.centre.is_finite()
+                            && c.half.is_finite()
+                            && c.half.min_element() > 0.),
+                        "{id} {lod:?}"
+                    );
+                    let mut count = 0;
+                    for tri in m.triangles() {
+                        count += 1;
+                        for p in tri {
+                            assert!(
+                                p.is_finite()
+                                    && p.x.abs() <= row.rect[0] as f32 * 0.5 + 8.
+                                    && p.z.abs() <= row.rect[1] as f32 * 0.5 + 8.
+                                    && (-1.1..140.).contains(&p.y),
+                                "{id} {lod:?} {p}"
+                            );
+                        }
+                    }
+                    assert!(
+                        count > 0 && count < previous && count < 40_000,
+                        "{id} {lod:?} {count}"
+                    );
+                    previous = count;
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn open_fields_allow_a_vertical_approach_but_closed_roofs_block_it() {
+        use timefly_core::landmarks::stadiums;
+        let rows = stadiums::parse(stadiums::shipped_text()).unwrap();
+        for (id, closed) in [
+            ("wembley-stadium", false),
+            ("beijing-national-stadium", false),
+            ("wrigley-field", false),
+            ("tokyo-dome", true),
+            ("mercedes-benz-stadium", true),
+        ] {
+            let entry = stadiums::entry(rows.iter().find(|r| r.id == id).unwrap());
+            for lod in [Lod::Full, Lod::Mid, Lod::Far] {
+                let model = stadium(&entry.stages.last().unwrap().params, lod).unwrap();
+                let blocked = model
+                    .colliders
+                    .iter()
+                    .any(|c| c.centre.x.abs() <= c.half.x && c.centre.z.abs() <= c.half.z);
+                assert_eq!(blocked, closed, "{id} {lod:?}");
+                if id == "wembley-stadium" {
+                    let peak = model.triangles().flatten().map(|p| p.y).fold(0., f32::max);
+                    assert!((132.0..137.0).contains(&peak));
+                }
+            }
+        }
     }
 }

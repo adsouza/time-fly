@@ -51736,6 +51736,7 @@
           "state": "built",
           "model": "stadium",
           "params": {
+            "venue": "toronto-skydome",
             "style": "dome",
             "state": "standing",
             "length_m": 221.9,
