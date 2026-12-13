@@ -17,6 +17,43 @@ fn wall(m: &mut Model, colour: [u8; 3], x: f32, z: f32, w: f32, d: f32, h: f32) 
     m.collide(centre, size);
 }
 
+// Earlier hillside workshops. Low sheds open onto walled yards with clay hearths.
+fn workshops(m: &mut Model, lod: Lod) {
+    for side in [-1., 1.] {
+        for i in 0..4 {
+            let x = (i as f32 - 1.5) * 20.;
+            let z = side * 13.;
+            let h = [4.2, 3.4, 4.8, 3.9][i];
+            wall(m, STONE, x, z + side * 5., 17., 7., h);
+            wall(m, LIME, x - 7., z - side * 3., 3., 9., 2.8);
+            wall(m, STONE, x + 8., z - side * 3., 0.7, 9., 1.4);
+            if lod == Lod::Far {
+                continue;
+            }
+            let at = Vec2::new(x + 3., z - side * 3.);
+            lathe(
+                m.part(CLAY),
+                at,
+                &[(0., -0.4), (1.5, -0.4), (1.2, 1.4), (0.7, 2.1), (0., 2.1)],
+                10,
+                0.,
+            );
+            m.collide(Vec3::new(at.x, 1., at.y), Vec3::new(3., 2.2, 3.));
+            if lod == Lod::Full {
+                wall(m, SHADE, x - 1., z + side * 1.5, 2.3, 0.2, 2.6);
+                wall(m, STONE, x - 3., z - side * 4., 2.5, 1.5, 1.);
+                lathe(
+                    m.part(SHADE),
+                    at,
+                    &[(0., 2.1), (0.48, 2.1), (0.43, 2.18), (0., 2.18)],
+                    10,
+                    0.,
+                );
+            }
+        }
+    }
+}
+
 fn byrsa(m: &mut Model, lod: Lod, occupied: bool) {
     // Two rows of courts facing a shop street, split by a cross lane.
     for side in [-1., 1.] {
@@ -152,6 +189,7 @@ pub(super) fn build(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     let mut m = Model::default();
     let phase = text(params, "phase")?;
     match (text(params, "site")?, phase) {
+        ("carthage-byrsa", "workshops") => workshops(&mut m, lod),
         ("carthage-byrsa", "intact" | "ruins") => byrsa(&mut m, lod, phase == "intact"),
         ("carthage-baths", "intact" | "partial" | "late" | "ruins") => baths(&mut m, lod, phase),
         _ => return None,
@@ -180,6 +218,11 @@ mod tests {
                 m.triangles().flatten().map(|p| p.y).fold(0., f32::max)
             };
             let byrsa = |year| height("carthage-byrsa", year);
+            // The last Punic slider stop predates the houses on the slope.
+            let stops = timefly_core::deep_time::StopCatalog::shipped();
+            let punic = stops.next(YearsBp::of_year(-145));
+            assert_eq!(punic, YearsBp::of_year(-229));
+            assert!((4.0..5.0).contains(&byrsa(-229)));
             assert!(byrsa(-146) > 7.);
             assert!((0.5..2.).contains(&byrsa(-145)));
             assert_eq!(byrsa(200), 0.);

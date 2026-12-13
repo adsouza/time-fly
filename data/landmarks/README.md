@@ -269,7 +269,8 @@ same alignment as the full crossing, with only its four surviving spans.
 ### Carthage
 
 Ranks 926–927 show two parts of [ancient Carthage](https://whc.unesco.org/en/list/37/).
-The late Punic quarter on Byrsa has courtyard homes and shops. After the siege
+The [metalworking yards](https://www.sciencedirect.com/science/article/pii/S0305440316300036)
+on Byrsa precede the late Punic courtyard homes and shops. After the siege
 of 146 BCE the footings remain until Roman construction covers them. The
 excavated quarter becomes visible again in the modern era. The [Antonine
 Baths](https://www.patrimoinedetunisie.com.tn/en/monuments/the-antoninian-baths/overview/)
@@ -280,5 +281,7 @@ gradual changes are approximate. The [city history](../culture/cities/histories.
 places the wider street grid and housing around Byrsa in two phases. The
 break between 146 BCE and 29 BCE represents the loss of the dense city.
 Scattered settlement and the short-lived colonial attempt are omitted.
-For a comparison, visit 36.853056° N, 10.323056° E in 170 BCE, 100 BCE,
-200 CE and the present.
+Compare 36.853056° N, 10.323056° E at the 230 BCE, 250 CE and present
+stops. The earlier workshops, Roman baths and excavated remains are visible
+at those stops respectively. The slider steps over the late Punic houses
+and the gap after the siege. Exact-year scenes can show those phases.

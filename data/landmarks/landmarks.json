@@ -80484,6 +80484,19 @@
       "kind": "schematic",
       "stages": [
         {
+          "from": -400,
+          "state": "built",
+          "model": "carthage",
+          "params": {
+            "site": "carthage-byrsa",
+            "phase": "workshops"
+          },
+          "caption": "metalworkers’ yards on the southern slope of Byrsa",
+          "sources": [
+            "https://www.sciencedirect.com/science/article/pii/S0305440316300036 (Kaufman et al. 2016, Byrsa metalworking from the late fifth to late third centuries BCE. Approximate bounds and illustrative yard layouts.)"
+          ]
+        },
+        {
           "from": -200,
           "state": "built",
           "model": "carthage",
