@@ -30,7 +30,6 @@ pub(super) fn communities(
     lon: f64,
     lat: f64,
     year: f64,
-    nunaat: bool,
     area: Option<Area>,
     in_region: impl Fn(&str) -> bool,
 ) -> Vec<&'static str> {
@@ -53,9 +52,6 @@ pub(super) fn communities(
         } else {
             "Māori · Aotearoa"
         });
-    }
-    if year >= 1950. && nunaat {
-        lines.push("Inuit · Nunaat");
     }
     for community in COMMUNITIES.iter() {
         if year >= f64::from(community.from)
@@ -109,6 +105,7 @@ impl Area {
             Makah if year >= 1785. => "Makah · Cape Flattery and Neah Bay",
             Hawaii if year >= 1795. => "Kānaka Maoli · Hawaiʻi",
             Araucania if year >= 1100. => "Mapuche · Araucanía",
+            Nunaat if year >= 1950. => "Inuit · Nunaat",
             Nunavut if year >= 1950. => "Inuit · Nunavut · Inuit Nunangat",
             Inuvialuit if year >= 1950. => {
                 "Inuvialuit · Inuvialuit Settlement Region · Inuit Nunangat"

@@ -47,6 +47,7 @@ pub(super) enum Area {
     Sapmi,
     Makah,
     HaidaGwaii,
+    Nunaat,
     Nunavut,
     Nunavik,
     Inuvialuit,

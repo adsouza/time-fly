@@ -20,6 +20,8 @@ import numpy as np
 import shapely
 from shapely import Polygon, box
 
+from timefly_bake.log import configure, traced
+
 ROOT = Path(__file__).resolve().parents[1] / "data/culture/political"
 FILES = {
     "admin_1_states_provinces": "22d0e3ad85eb3e27f17cabf8ba2d50e554fbc27a87796ff891d958185da62fb5",
@@ -27,6 +29,7 @@ FILES = {
 }
 
 
+@traced
 def features(directory, name):
     source = directory / f"ne_10m_{name}.geojson"
     if hashlib.sha256(source.read_bytes()).hexdigest() != FILES[name]:
@@ -35,6 +38,7 @@ def features(directory, name):
         yield item["properties"], item["geometry"]
 
 
+@traced
 def golan(areas):
     # Read the same archived borders as the flight. The land returned in
     # 1974 is the difference between the two Israeli outlines inside Syria.
@@ -142,6 +146,7 @@ for code in (
     )
 
 
+@traced
 def pack(shape, tolerance=0.003):
     # Ignore tiny uninhabited rocks. Keep islands separate to reject most
     # point queries by their bounds, including the offshore Taiwanese islands.
@@ -156,6 +161,7 @@ def pack(shape, tolerance=0.003):
         yield [list(polygon.bounds), rings]
 
 
+@traced
 def bake(directory):
     areas = defaultdict(list)
     golan(areas)
@@ -206,6 +212,7 @@ def bake(directory):
                 "NZL": "Aotearoa"
                 if code.startswith("NZ-") and "-X" not in code
                 else None,
+                "GRL": "Nunaat",
                 "ZAF": "SouthAfrica",
                 "LSO": "Lesotho",
                 "SWZ": "Eswatini",
@@ -288,7 +295,14 @@ def bake(directory):
             if key in ("Golan", "Separation", "CyprusBuffer", "NorthernCyprus")
             else 0.003
         )
-        if key in ("Nunavut", "Inuvialuit", "Nunavik", "Nunatsiavut", "Sapmi"):
+        if key in (
+            "Nunaat",
+            "Nunavut",
+            "Inuvialuit",
+            "Nunavik",
+            "Nunatsiavut",
+            "Sapmi",
+        ):
             tolerance = 0.025
         data[key] = list(pack(shape, tolerance))
     with (ROOT / "regional-outlines.json").open("w", encoding="utf-8") as out:
@@ -297,4 +311,5 @@ def bake(directory):
 
 
 if __name__ == "__main__":
+    configure(None)
     bake(Path(sys.argv[1]))

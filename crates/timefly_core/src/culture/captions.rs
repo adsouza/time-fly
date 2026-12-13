@@ -422,12 +422,8 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
         && (in_region("thirteen-colonies")
             // The simplified Delaware River boundary misses part of Philadelphia.
             || in_region("lenapehoking"));
-    let nunaat = lat >= 59.
-        && (-75.0..=-10.0).contains(&lon)
-        && crate::landuse::Arrival::shipped()
-            .landmass_at(geo)
-            .is_some_and(|m| m.id == "greenland");
-    let communities = super::homelands::communities(lon, lat, year, nunaat, territory, in_region);
+    let nunaat = territory == Some(super::territories::Area::Nunaat);
+    let communities = super::homelands::communities(lon, lat, year, territory, in_region);
     let has_regional_arrival = regional.is_some() || !communities.is_empty();
     let local = local_arrival(geo, age);
     // Apply this to both the arrival and the queued history. A second,
