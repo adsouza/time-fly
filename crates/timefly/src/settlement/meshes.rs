@@ -37,6 +37,21 @@
 pub(super) mod balconies;
 mod brownstone;
 mod regional;
+
+/// Lower faces of the two sloping stones forming each arch, in mesh coordinates.
+pub(super) fn arch_soffits() -> impl Iterator<Item = [Vec3; 4]> {
+    [-0.29, 0., 0.29].into_iter().flat_map(|x| {
+        [(-0.083, 0.001, 0.51, 0.69), (-0.001, 0.083, 0.69, 0.51)].map(|(a, b, y, z)| {
+            [
+                Vec3::new(x + a, y, 0.135),
+                Vec3::new(x + b, z, 0.135),
+                Vec3::new(x + b, z, -0.135),
+                Vec3::new(x + a, y, -0.135),
+            ]
+        })
+    })
+}
+
 use bevy::asset::RenderAssetUsages;
 use bevy::math::{Vec2, Vec3};
 use bevy::mesh::{Indices, Mesh, PrimitiveTopology};

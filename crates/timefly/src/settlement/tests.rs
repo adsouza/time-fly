@@ -1364,5 +1364,13 @@ fn rotated_stilt_houses_and_aqueducts_leave_the_bays_underneath_open() {
         }
         assert!(blocked(x, 0.17, z));
         assert!(blocked(0., 0.82, 0.));
+        if mesh == meshes::regional_index(Design::Aqueduct) {
+            for x in [-0.29, 0., 0.29] {
+                for side in [-1., 1.] {
+                    assert!(blocked(x + side * 0.03, 0.655, 0.));
+                    assert!(!blocked(x + side * 0.05, 0.535, 0.));
+                }
+            }
+        }
     }
 }

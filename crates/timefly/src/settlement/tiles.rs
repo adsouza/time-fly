@@ -347,7 +347,7 @@ impl PlacedBuilding {
         let overhead = if stilts {
             Some((super::meshes::STILT_FLOOR, 1.))
         } else if aqueduct {
-            Some((0.69, 0.36))
+            Some((0.77, 0.36))
         } else {
             passage.filter(|p| p.3 < 1.).map(|p| (p.3, 1.))
         };
@@ -373,21 +373,20 @@ impl PlacedBuilding {
                 h * (super::meshes::STOOP + 0.08),
             )
         });
-        // The outer halves of the arch shoulders drop below the crown.
-        let shoulders = [-0.58, 0., 0.58]
+        // Carry the inclined soffit into the solid channel at y=0.77.
+        // Even the lowest corner reaches it, and the highest stays below the roof.
+        let shoulders = aqueduct
+            .then(|| super::meshes::building_transform(&self.building, self.ground_m))
             .into_iter()
-            .flat_map(move |x| {
-                [-1., 1.]
-                    .into_iter()
-                    .map(move |sign| (x + sign * 0.12) * hx)
-            })
-            .take(if aqueduct { 6 } else { 0 })
-            .map(move |x| {
-                let mut block = part(([x, 0.], [0.04 * hx, 0.27 * hz]), h * 0.2);
-                if let Obstacle::OrientedBox { centre_m, .. } = &mut block {
-                    centre_m.y += f64::from(h * 0.51);
-                }
-                block
+            .flat_map(move |world| {
+                super::meshes::arch_soffits().flat_map(move |face| {
+                    let depth = 0.27 * h;
+                    let p = face.map(|v| world.transform_point(v) + Vec3::Y * depth);
+                    [[0, 1, 2], [0, 2, 3]].map(|indices| Obstacle::Slab {
+                        top: indices.map(|i| p[i]),
+                        bottom: timefly_core::flight::obstacles::SlabBottom::Depth(depth),
+                    })
+                })
             });
         building
             .chain(shoulders)
