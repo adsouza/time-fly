@@ -644,7 +644,7 @@ table's Region is the sheet's column, and `mapping.json` places each entry in it
 | `mesoamerica-new-spain-ce1521` | 1821 CE | Mexico's independence, 1821. |
 | `frangistan-kingdom-of-sweden-ce1523` | 1850 CE | Europe's towns are the game's modern towns from 1850. |
 | `frangistan-denmark-norway-ce1524` | 1814 CE | The Treaty of Kiel parted Norway from Denmark in 1814 (Derry 1979). |
-| `india-mughals-ce1526` | 1857 CE | Britain deposed the last emperor after the 1857 rising (Richards 1993). |
+| `india-mughals-ce1526` | 1858 CE | Britain deposed the last emperor in 1858 after the 1857 rising, so the 1857 stop still shows the Mughals (Richards 1993; owner, 2026-12-13). |
 | `amazonia-and-caribbean-colonial-brazil-ce1532` | 1822 CE | Brazil's independence, 1822. |
 | `mesopotamia-ottomans-ce1534` | 1918 CE | British forces held Mesopotamia by the armistice of 1918 (Rogan 2015). |
 | `southern-africa-merina-kingdom-ce1540` | 1897 CE | France deposed Queen Ranavalona III in 1897 (Campbell 2005). |

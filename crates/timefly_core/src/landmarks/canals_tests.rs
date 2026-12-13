@@ -131,7 +131,7 @@ fn venices_rii_stand_by_their_dates() {
     // A reach not yet dug or gone looks like nothing.
     let gone = None;
     // An old rio at every stop.
-    for year in [1526, 1776, 1929, 1991, 2026] {
+    for year in [1526, 1776, 1857, 1929, 1991, 2026] {
         assert_eq!(state("venice-rii-rio-della-sensa-1", year), water, "{year}");
     }
     // The Rio Novo, dug 1932 to 1933; the Rio de la Crea, filled 1834 and dug out in 1998.

@@ -396,7 +396,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 234 | 1521 | 1,521 CE | 505 | mesoamerica | New Spain | Civilization | mesoamerica | until 1,821 CE |  |
 | 235 | 1523 | 1,523 CE | 503 | frangistan | Kingdom of Sweden | Civilization | sweden | until 1,850 CE |  |
 | 236 | 1524 | 1,524 CE | 502 | frangistan | Denmark–Norway | Civilization | denmark-norway | until 1,814 CE |  |
-| 237 | 1526 | 1,526 CE | 500 | india | Mughals | Civilization | india | until 1,857 CE |  |
+| 237 | 1526 | 1,526 CE | 500 | india | Mughals | Civilization | india | until 1,858 CE |  |
 | 238 | 1532 | 1,532 CE | 494 | amazonia-and-caribbean | Colonial Brazil | Civilization | brazil-coast | until 1,822 CE |  |
 | 239 | 1534 | 1,534 CE | 492 | mesopotamia | Ottomans | Civilization | mesopotamia | until 1,918 CE |  |
 | 240 | 1540 | 1,540 CE | 486 | southern-africa | Merina kingdom | Civilization | merina | until 1,897 CE |  |

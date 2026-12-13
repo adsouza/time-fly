@@ -657,6 +657,7 @@ mod tests {
         for (age, title, year) in [
             (35., "A few decades ago", "1991 CE"),
             (97., "About a century ago", "1929 CE"),
+            (169., "About 170 years ago", "1857 CE"),
             (250., "250 years ago", "1776 CE"),
             (500., "500 years ago", "1526 CE"),
             (1000., "1,000 years ago", "1026 CE"),

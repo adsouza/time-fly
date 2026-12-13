@@ -936,7 +936,7 @@ mod tests {
                 .expect("the box holds it")
                 .0
         };
-        for year in [1526.0, 1776.0, 1929.0, 1991.0, TODAY] {
+        for year in [1526.0, 1776.0, 1857.0, 1929.0, 1991.0, TODAY] {
             assert!(d(43.617, -79.382, year) > 100.0, "Centre Island in {year}");
             assert!(d(43.6325, -79.353, year) > 100.0, "Ward's Island in {year}");
             assert!(d(43.63, -79.37, year) < -100.0, "the harbour in {year}");
