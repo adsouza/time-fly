@@ -65,7 +65,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested, 48);
+    assert_eq!(tested, 56);
 }
 #[test]
 fn goryokaku_office_leaves_and_returns() {
@@ -127,4 +127,12 @@ fn shukhov_keeps_the_radio_tower_hollow() {
 fn montjuic_gains_the_broadcast_mast() {
     assert!(!occupied(&at("montjuic-tower", 1991), 10., 120., 0.));
     assert!(occupied(&at("montjuic-tower", 1992), 10., 120., 0.));
+}
+
+#[test]
+fn niteroi_gallery_floats_above_the_pool() {
+    let m = at("mac-niteroi", 2026);
+    assert!(occupied(&m, 7., 3., 0.));
+    assert!(!occupied(&m, 20., 3., 0.));
+    assert!(occupied(&m, 20., 13., 0.));
 }

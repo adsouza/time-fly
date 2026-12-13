@@ -79,6 +79,14 @@ pub(super) fn build(id: &str, phase: Option<&str>, lod: Lod) -> Option<Model> {
         "telstra-tower" => towers::telstra_tower(&mut s),
         "torre-entel" => towers::torre_entel(&mut s),
         "montjuic-tower" => towers::montjuic_tower(&mut s),
+        "n-seoul" => towers::n_seoul(&mut s),
+        "riga-tv" => towers::riga_tv(&mut s),
+        "mac-niteroi" => architecture::mac_niteroi(&mut s),
+        "guggenheim-bilbao" => architecture::guggenheim_bilbao(&mut s),
+        "zeitz-mocaa" => architecture::zeitz_mocaa(&mut s),
+        "habitat-67" => architecture::habitat_67(&mut s),
+        "fallingwater" => architecture::fallingwater(&mut s),
+        "heydar-aliyev-centre" => architecture::heydar_aliyev_centre(&mut s),
         _ => return None,
     }
     Some(s.m)

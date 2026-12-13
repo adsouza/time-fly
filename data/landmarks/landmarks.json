@@ -54888,6 +54888,290 @@
           ]
         }
       ]
+    },
+    {
+      "id": "n-seoul",
+      "rank": 194,
+      "group": "n-seoul",
+      "name": "N Seoul Tower",
+      "category": "communications tower",
+      "anchor": [37.551216, 126.988276],
+      "yaw_deg": 110,
+      "footprint": {
+        "rect": [76, 68]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1971,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "n-seoul"
+          },
+          "caption": "A broadcast mast crowns Namsan",
+          "top_m": 236.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/N_Seoul_Tower",
+            "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=88026"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "riga-tv",
+      "rank": 195,
+      "group": "riga-tv",
+      "name": "Riga Radio and TV Tower",
+      "category": "communications tower",
+      "anchor": [56.924, 24.137],
+      "yaw_deg": 88,
+      "footprint": {
+        "rect": [172, 155]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 18
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1989,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "riga-tv"
+          },
+          "caption": "Three curved legs meet above the island of Zaķusala",
+          "top_m": 368.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Riga_Radio_and_TV_Tower",
+            "https://www.skyscrapercenter.com/riga/riga-tv-tower/9398/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mac-niteroi",
+      "rank": 196,
+      "group": "mac-niteroi",
+      "name": "Niterói Contemporary Art Museum",
+      "category": "architecture",
+      "anchor": [-22.9079194, -43.1259083],
+      "yaw_deg": 31,
+      "footprint": {
+        "rect": [96, 86]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1996,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mac-niteroi"
+          },
+          "caption": "Niemeyer’s circular gallery cantilevers over Guanabara Bay",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Niter%C3%B3i_Contemporary_Art_Museum"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guggenheim-bilbao",
+      "rank": 197,
+      "group": "guggenheim-bilbao",
+      "name": "Guggenheim Museum Bilbao",
+      "category": "architecture",
+      "anchor": [43.26861, -2.93389],
+      "yaw_deg": 108,
+      "footprint": {
+        "rect": [258, 166]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 19
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1997,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "guggenheim-bilbao"
+          },
+          "caption": "Frank Gehry’s titanium galleries follow the river",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Guggenheim_Museum_Bilbao",
+            "https://www.guggenheim-bilbao.eus/en/about-the-museum/the-museum"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zeitz-mocaa",
+      "rank": 198,
+      "group": "zeitz-mocaa",
+      "name": "Zeitz MOCAA",
+      "category": "architecture",
+      "anchor": [-33.9084, 18.423],
+      "yaw_deg": 124,
+      "footprint": {
+        "rect": [88, 55]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1921,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "zeitz-mocaa",
+            "phase": "silo"
+          },
+          "caption": "Grain silos line the docks",
+          "top_m": 57,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Zeitz_Museum_of_Contemporary_Art_Africa",
+            "https://heatherwick.com/project/zeitz-mocaa/",
+            "https://zeitzmocaa.museum/wp-content/uploads/2018/01/150917_Release_Zeitz-MOCAA-Opening-Release.pdf#page=6"
+          ]
+        },
+        {
+          "from": 2017,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "zeitz-mocaa"
+          },
+          "caption": "Heatherwick Studio transforms the grain silos into galleries",
+          "top_m": 57,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Zeitz_Museum_of_Contemporary_Art_Africa",
+            "https://heatherwick.com/project/zeitz-mocaa/",
+            "https://zeitzmocaa.museum/wp-content/uploads/2018/01/150917_Release_Zeitz-MOCAA-Opening-Release.pdf#page=6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "habitat-67",
+      "rank": 199,
+      "group": "habitat-67",
+      "name": "Habitat 67",
+      "category": "architecture",
+      "anchor": [45.5, -73.54389],
+      "yaw_deg": 27,
+      "footprint": {
+        "rect": [275, 80]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 9
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1967,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "habitat-67"
+          },
+          "caption": "Moshe Safdie’s terraces step down to the Saint Lawrence",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Habitat_67",
+            "https://www.safdiearchitects.com/projects/habitat-67/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fallingwater",
+      "rank": 200,
+      "group": "fallingwater",
+      "name": "Fallingwater",
+      "category": "architecture",
+      "anchor": [39.90626, -79.46783],
+      "yaw_deg": 78,
+      "footprint": {
+        "rect": [66, 62]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 7,
+        "cut_m": 6,
+        "walled": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1937,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fallingwater"
+          },
+          "caption": "Frank Lloyd Wright’s terraces project over Bear Run",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fallingwater",
+            "https://fallingwater.org/history/the-kaufmanns-fallingwater/designing-fallingwater/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "heydar-aliyev-centre",
+      "rank": 201,
+      "group": "heydar-aliyev-centre",
+      "name": "Heydar Aliyev Center",
+      "category": "architecture",
+      "anchor": [40.39528, 49.86694],
+      "yaw_deg": 147,
+      "footprint": {
+        "rect": [240, 156]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 18
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2012,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "heydar-aliyev-centre"
+          },
+          "caption": "Zaha Hadid’s roof flows into the plaza in Baku",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Heydar_Aliyev_Center"
+          ]
+        }
+      ]
     }
   ]
 }

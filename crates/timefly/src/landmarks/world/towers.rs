@@ -389,3 +389,52 @@ pub(super) fn montjuic_tower(s: &mut Site) {
         s.turn(METAL, [10., 0.], &[(7., y), (7., y + 1.)]);
     }
 }
+
+pub(super) fn n_seoul(s: &mut Site) {
+    s.block(PALE, [-4., 0., 57., 42.], 0., 9.);
+    s.block(GLASS, [-7., 0., 50., 39.], 9., 14.);
+    s.block(WHITE, [-7., 0., 52., 41.], 14., 15.);
+    s.turn(
+        [192, 183, 166],
+        [0., 0.],
+        &[(10., 15.), (6., 122.), (5., 143.)],
+    );
+    s.turn(WHITE, [0., 0.], &[(6., 115.), (15., 123.)]);
+    deck(s, 123., 16., 8., WHITE);
+    deck(s, 131., 15., 7., WHITE);
+    s.turn(WHITE, [0., 0.], &[(11., 138.), (9., 143.), (5., 148.)]);
+    aerial(s, [0., 0.], 148., 236.7, 3., 9);
+}
+pub(super) fn riga_tv(s: &mut Site) {
+    let copper = [167, 81, 57];
+    let n = s.steps(22, 12, 6);
+    for i in 0..3 {
+        let dir = radial(i, 3);
+        let section = |j| {
+            let t = j as f32 / n as f32;
+            let radius = 8. + 58. * (1. - t).powi(3);
+            point(dir * radius, 197. * t)
+        };
+        for j in 0..n {
+            let a = section(j);
+            let b = section(j + 1);
+            let size = 16. - 10. * j as f32 / n as f32;
+            s.loft(copper, a, b, Vec2::splat(size));
+            if s.near() {
+                s.rod(
+                    METAL,
+                    a + point(dir * size * 0.51, 0.),
+                    b + point(dir * size * 0.51, 0.),
+                    0.68,
+                );
+            }
+        }
+    }
+    deck(s, 93., 16., 9., TILE);
+    s.turn(
+        METAL,
+        [0., 0.],
+        &[(10., 101.), (8., 197.), (4., 225.), (2., 246.)],
+    );
+    aerial(s, [0., 0.], 245., 368.5, 2.7, 11);
+}
