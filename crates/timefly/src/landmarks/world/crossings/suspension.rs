@@ -116,6 +116,24 @@ pub(super) fn akashi(s: &mut Site) {
         paint: [170, 193, 185],
     }
     .steel(s, 0., 14., true);
+    // Continue beyond the gravity anchorages onto the hills above the coast.
+    for (end, height) in [(-2380., 67.), (2900., 50.)] {
+        let ramp = |t: f32| {
+            Vec3::new(
+                end * t + 1955.5 * f32::signum(end) * (1. - t),
+                79. + (height - 79.) * t,
+                0.,
+            )
+        };
+        s.roadway(IRON, [35.5, 3.], s.steps(32, 24, 16), |t| {
+            ramp(if end < 0. { 1. - t } else { t })
+        });
+        let bays = if end < 0. { 6 } else { 13 };
+        for i in 1..bays {
+            let p = ramp(i as f32 / bays as f32);
+            s.taper(STONE, [p.x, 0., 7., 20.], -6., p.y - 2., [5., 18.]);
+        }
+    }
 }
 
 pub(super) fn huajiang(s: &mut Site) {

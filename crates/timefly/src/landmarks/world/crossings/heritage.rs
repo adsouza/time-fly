@@ -5,6 +5,16 @@ pub(super) fn nongriat(s: &mut Site) {
     let moss = [96, 117, 55];
     for side in SIDES {
         let x = side * 11.;
+        // Root steps climb from the lower bank to the upper walkway.
+        for j in 0..12 {
+            let t = j as f32 / 12.;
+            s.block(
+                bark,
+                [x + side * (1. + 5. * t), 0., 0.56, 1.65],
+                4.,
+                9. - 4. * t,
+            );
+        }
         s.turn(bark, [x, 0.], &[(3., -3.), (1.5, 6.), (0.7, 15.)]);
         for k in 0..5 {
             let a = radial(k, 5);

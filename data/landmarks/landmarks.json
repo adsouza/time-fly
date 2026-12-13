@@ -78886,7 +78886,7 @@
       },
       "ground": {
         "kind": "fixed",
-        "height_m": 40,
+        "height_m": 45,
         "shoulder_m": 0
       },
       "tier": 2,
@@ -78897,8 +78897,7 @@
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "crossing-stari-most",
-            "crossing_deck_m": 22
+            "site": "crossing-stari-most"
           },
           "caption": "Stone arch, 1566",
           "sources": [
@@ -78913,7 +78912,6 @@
           "model": "world_site",
           "params": {
             "site": "crossing-stari-most",
-            "crossing_deck_m": 22,
             "phase": "gap"
           },
           "caption": "Span destroyed, 1993",
@@ -78928,8 +78926,7 @@
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "crossing-stari-most",
-            "crossing_deck_m": 22
+            "site": "crossing-stari-most"
           },
           "caption": "Reconstructed arch, 2004",
           "sources": [
@@ -78953,7 +78950,7 @@
       },
       "ground": {
         "kind": "fixed",
-        "height_m": 1390,
+        "height_m": 1396,
         "shoulder_m": 0
       },
       "tier": 2,
@@ -78964,8 +78961,7 @@
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "crossing-golden",
-            "crossing_deck_m": 18
+            "site": "crossing-golden"
           },
           "caption": "Bà Nà Hills, Vietnam, 2018",
           "sources": [
@@ -78989,7 +78985,7 @@
       },
       "ground": {
         "kind": "fixed",
-        "height_m": 6,
+        "height_m": 2,
         "shoulder_m": 0
       },
       "tier": 2,
@@ -79000,8 +78996,7 @@
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "crossing-kintai",
-            "crossing_deck_m": 9
+            "site": "crossing-kintai"
           },
           "caption": "Timber arches, 1673",
           "sources": [
@@ -79015,8 +79010,7 @@
           "state": "gone",
           "model": "world_site",
           "params": {
-            "site": "crossing-kintai",
-            "crossing_deck_m": 9
+            "site": "crossing-kintai"
           },
           "caption": "Lost in flood, 1950",
           "sources": [
@@ -79029,8 +79023,7 @@
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "crossing-kintai",
-            "crossing_deck_m": 9
+            "site": "crossing-kintai"
           },
           "caption": "Rebuilt arches, 1953",
           "sources": [
@@ -79054,7 +79047,7 @@
       },
       "ground": {
         "kind": "fixed",
-        "height_m": 980,
+        "height_m": 995,
         "shoulder_m": 0
       },
       "tier": 2,
@@ -79065,8 +79058,7 @@
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "crossing-landwasser",
-            "crossing_deck_m": 65
+            "site": "crossing-landwasser"
           },
           "caption": "Filisur, Switzerland, 1902",
           "sources": [
@@ -79142,7 +79134,7 @@
       },
       "ground": {
         "kind": "fixed",
-        "height_m": 1560,
+        "height_m": 1562,
         "shoulder_m": 0
       },
       "tier": 2,
@@ -79153,8 +79145,7 @@
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "crossing-khaju",
-            "crossing_deck_m": 5
+            "site": "crossing-khaju"
           },
           "caption": "Isfahan, Iran, 1650",
           "sources": [
@@ -79178,7 +79169,7 @@
       },
       "ground": {
         "kind": "fixed",
-        "height_m": 630,
+        "height_m": 627,
         "shoulder_m": 0
       },
       "tier": 2,
@@ -79189,8 +79180,7 @@
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "crossing-puente-nuevo",
-            "crossing_deck_m": 98
+            "site": "crossing-puente-nuevo"
           },
           "caption": "Ronda, Spain, 1793",
           "sources": [
@@ -79210,11 +79200,11 @@
       "anchor": [25.900405, 109.638071],
       "yaw_deg": 74,
       "footprint": {
-        "rect": [70, 12]
+        "rect": [70, 29]
       },
       "ground": {
         "kind": "fixed",
-        "height_m": 250,
+        "height_m": 178,
         "shoulder_m": 0
       },
       "tier": 2,
@@ -79225,8 +79215,7 @@
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "crossing-chengyang",
-            "crossing_deck_m": 6
+            "site": "crossing-chengyang"
           },
           "caption": "Sanjiang, China, 1912",
           "sources": [
@@ -79250,7 +79239,7 @@
       },
       "ground": {
         "kind": "fixed",
-        "height_m": 805,
+        "height_m": 755,
         "shoulder_m": 0
       },
       "tier": 2,
@@ -79261,8 +79250,7 @@
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "crossing-victoria-falls",
-            "crossing_deck_m": 128
+            "site": "crossing-victoria-falls"
           },
           "caption": "Zambia and Zimbabwe, 1905",
           "sources": [
@@ -79332,8 +79320,7 @@
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "crossing-jk",
-            "crossing_deck_m": 21
+            "site": "crossing-jk"
           },
           "caption": "Brasília, Brazil, 2002",
           "sources": [
@@ -79420,7 +79407,7 @@
       },
       "ground": {
         "kind": "fixed",
-        "height_m": 718,
+        "height_m": 720,
         "shoulder_m": 0
       },
       "tier": 2,
@@ -79431,8 +79418,7 @@
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "crossing-octavio-frias",
-            "crossing_deck_m": 16
+            "site": "crossing-octavio-frias"
           },
           "caption": "São Paulo, Brazil, 2008",
           "sources": [
@@ -79451,7 +79437,7 @@
       "anchor": [45.438036, 12.3359744],
       "yaw_deg": 129,
       "footprint": {
-        "rect": [45, 28]
+        "rect": [86, 28]
       },
       "ground": {
         "kind": "fixed",
@@ -79490,7 +79476,7 @@
       },
       "ground": {
         "kind": "fixed",
-        "height_m": 175,
+        "height_m": 184,
         "shoulder_m": 0
       },
       "tier": 2,
@@ -79501,8 +79487,7 @@
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "crossing-charles",
-            "crossing_deck_m": 14
+            "site": "crossing-charles"
           },
           "caption": "Stone crossing, 1402",
           "sources": [
@@ -79517,7 +79502,6 @@
           "model": "world_site",
           "params": {
             "site": "crossing-charles",
-            "crossing_deck_m": 14,
             "phase": "saints"
           },
           "caption": "Baroque statues, 1714",
@@ -79538,11 +79522,11 @@
       "anchor": [-14.3813281, -71.4840186],
       "yaw_deg": 84,
       "footprint": {
-        "rect": [38, 8]
+        "rect": [38, 18]
       },
       "ground": {
         "kind": "fixed",
-        "height_m": 3690,
+        "height_m": 3588,
         "shoulder_m": 0
       },
       "tier": 2,
@@ -79553,8 +79537,7 @@
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "crossing-qeswachaka",
-            "crossing_deck_m": 15
+            "site": "crossing-qeswachaka"
           },
           "caption": "Apurímac River, Peru, c. 1500",
           "sources": [
@@ -79574,7 +79557,7 @@
       "anchor": [34.6167126, 135.020959],
       "yaw_deg": 35,
       "footprint": {
-        "rect": [3929, 66]
+        "rect": [5810, 66]
       },
       "ground": {
         "kind": "fixed",
@@ -79648,7 +79631,7 @@
       },
       "ground": {
         "kind": "fixed",
-        "height_m": 96,
+        "height_m": 98,
         "shoulder_m": 0
       },
       "tier": 2,
@@ -79659,8 +79642,7 @@
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "crossing-chain",
-            "crossing_deck_m": 12
+            "site": "crossing-chain"
           },
           "caption": "Chain suspension, 1849",
           "sources": [
@@ -79675,7 +79657,6 @@
           "model": "world_site",
           "params": {
             "site": "crossing-chain",
-            "crossing_deck_m": 12,
             "phase": "gap"
           },
           "caption": "Towers after demolition, 1945",
@@ -79690,8 +79671,7 @@
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "crossing-chain",
-            "crossing_deck_m": 12
+            "site": "crossing-chain"
           },
           "caption": "Rebuilt span, 1949",
           "sources": [
@@ -79711,11 +79691,11 @@
       "anchor": [1.2762389, 103.815464],
       "yaw_deg": 120,
       "footprint": {
-        "rect": [279, 12]
+        "rect": [279, 64]
       },
       "ground": {
         "kind": "fixed",
-        "height_m": 39,
+        "height_m": 36,
         "shoulder_m": 0
       },
       "tier": 2,
@@ -79726,8 +79706,7 @@
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "crossing-henderson",
-            "crossing_deck_m": 36
+            "site": "crossing-henderson"
           },
           "caption": "Singapore, 2008",
           "sources": [
@@ -79954,7 +79933,7 @@
       },
       "ground": {
         "kind": "fixed",
-        "height_m": 4,
+        "height_m": 0,
         "shoulder_m": 0
       },
       "tier": 2,
@@ -79965,8 +79944,7 @@
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "crossing-howrah",
-            "crossing_deck_m": 12
+            "site": "crossing-howrah"
           },
           "caption": "Kolkata and Howrah, India, 1943",
           "sources": [
@@ -80025,7 +80003,7 @@
       },
       "ground": {
         "kind": "fixed",
-        "height_m": 700,
+        "height_m": 374,
         "shoulder_m": 0
       },
       "tier": 2,
@@ -80036,8 +80014,7 @@
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "crossing-nongriat",
-            "crossing_deck_m": 5
+            "site": "crossing-nongriat"
           },
           "caption": "Nongriat, India, c. 1900",
           "sources": [
@@ -80108,8 +80085,7 @@
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "crossing-clifton",
-            "crossing_deck_m": 77
+            "site": "crossing-clifton"
           },
           "caption": "Bristol and Leigh Woods, England, 1864",
           "sources": [
@@ -80133,7 +80109,7 @@
       },
       "ground": {
         "kind": "fixed",
-        "height_m": 540,
+        "height_m": 495,
         "shoulder_m": 0
       },
       "tier": 2,
@@ -80144,8 +80120,7 @@
           "state": "built",
           "model": "world_site",
           "params": {
-            "site": "crossing-huajiang",
-            "crossing_deck_m": 625
+            "site": "crossing-huajiang"
           },
           "caption": "Guizhou, China, 2025",
           "sources": [
@@ -80388,7 +80363,7 @@
       },
       "ground": {
         "kind": "fixed",
-        "height_m": 14,
+        "height_m": 12,
         "shoulder_m": 0
       },
       "tier": 2,
@@ -80400,7 +80375,6 @@
           "model": "world_site",
           "params": {
             "site": "crossing-avignon",
-            "crossing_deck_m": 14,
             "phase": "timber"
           },
           "caption": "Timber crossing, 1185",
@@ -80415,8 +80389,7 @@
           "state": "gone",
           "model": "world_site",
           "params": {
-            "site": "crossing-avignon",
-            "crossing_deck_m": 14
+            "site": "crossing-avignon"
           },
           "caption": "Destroyed in siege, 1226",
           "sources": [
@@ -80430,7 +80403,6 @@
           "model": "world_site",
           "params": {
             "site": "crossing-avignon",
-            "crossing_deck_m": 14,
             "phase": "stone"
           },
           "caption": "Stone crossing, c. 1250",
@@ -80446,7 +80418,6 @@
           "model": "world_site",
           "params": {
             "site": "crossing-avignon",
-            "crossing_deck_m": 14,
             "phase": "remnant"
           },
           "caption": "Surviving arches, 1669",

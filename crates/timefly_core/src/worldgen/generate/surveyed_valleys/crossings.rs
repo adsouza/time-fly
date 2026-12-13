@@ -1,0 +1,645 @@
+//! Bridge relief in the same coordinate system as the span. The local DEM restores
+//! the valley and displaced shore at region resolution. Inside a cell, analytic
+//! records carry the bed, water and landings through to both terrain consumers.
+use super::*;
+use crate::landmarks::Placed;
+use crate::region::grid::Field;
+use crate::region::ground_feature::GroundShape;
+
+const RECORD: usize = 24 + 2 + 81 * 81 * 2;
+const DATA: &[u8] = include_bytes!("../../../../../../data/landmarks/sites/bridge-valleys.bin");
+
+fn survey(name: &str, centre: [f64; 2]) -> Option<Survey> {
+    let row = DATA
+        .as_chunks::<RECORD>()
+        .0
+        .iter()
+        .find(|r| r[..24].split(|&v| v == 0).next() == Some(name.as_bytes()))?;
+    Some(Survey {
+        centre,
+        step_m: u16::from_le_bytes([row[24], row[25]]).into(),
+        samples: &row[26..],
+        reservoir: None,
+    })
+}
+
+pub(super) fn grade(grid: &mut RegionGrid) {
+    if grid.inner.spacing_m() > crate::works::MAX_GRADED_STEP_M {
+        return;
+    }
+    for p in crate::landmarks::for_region_in(crate::landmarks::table::shipped(), &grid.spec) {
+        let Some(name) = p.entry.id.strip_prefix("crossing-") else {
+            continue;
+        };
+        let Some(map) = survey(name, p.entry.anchor) else {
+            continue;
+        };
+        let base = p.entry.ground.height_m.expect("fixed crossing datum");
+        // Keep Venice's island mask and London's dated city surface. A modern
+        // DSM there would restore roofs and embankments from the wrong century.
+        if !matches!(name, "rialto" | "old-london") {
+            surround(&mut grid.inner, &p, &map, base);
+        }
+        let mut site = Site {
+            p: &p,
+            base,
+            records: &mut grid.inner.ground_features,
+            cuts: vec![],
+        };
+        site.fit(name);
+        // The shore blends can otherwise leave a sill across a channel.
+        site.records.append(&mut site.cuts);
+    }
+}
+
+fn surround(f: &mut Field, p: &Placed, map: &Survey, base: f64) {
+    let half = map.half_m();
+    let extent = half * 2f64.sqrt();
+    let step = f.spacing_m();
+    let idx = |x: f64| {
+        ((x + f.size_m / 2.) / step)
+            .round()
+            .clamp(0., f64::from(f.res() - 1)) as u32
+    };
+    let cols = idx(p.centre.x - extent)..=idx(p.centre.x + extent);
+    let rows = idx(p.centre.y - extent)..=idx(p.centre.y + extent);
+    for row in rows {
+        for col in cols.clone() {
+            let (x, z) = f.local_of(row, col);
+            let delta = DVec2::new(x, z) - p.centre;
+            let along = delta.dot(p.axis);
+            let across = delta.dot(p.axis.perp());
+            let edge = half - along.abs().max(across.abs());
+            if edge <= 0. {
+                continue;
+            }
+            let i = (row * f.res() + col) as usize;
+            let (mut h, wet) = map.sample(along, across);
+            // At sea level a bridge's shadow or the deck itself interrupts
+            // the mapped water. Treat only zero-height cells beside water as sea.
+            let sea = base == 0. && h < 0.5 && wet > 0.;
+            let water = wet >= 0.5 || sea;
+            if water && (h - base).abs() < 4. {
+                h = base;
+            }
+            let (bed, level) = valley_water(h, if water { 1. } else { 0. }, None);
+            let t = (edge / (half * 0.4)).min(1.);
+            let weight = (t * t * (3. - 2. * t)) as f32;
+            let old = f.elevation_m()[i];
+            let old_water = f.water_level_m()[i];
+            let height = old + (bed as f32 - old) * weight;
+            f.elevation_m_mut()[i] = height;
+            // Move the wet mask with the valley. Blending an old river's absolute
+            // level through a lowered bank would flood the whole shoulder.
+            if weight >= 0.5 {
+                f.river_mut()[i] = RIVER_NONE;
+                f.water_level_m_mut()[i] = height + (level - bed) as f32;
+                if water
+                    || (along.abs() < p.half.x + step * 2. && across.abs() < p.half.y + step * 2.)
+                {
+                    f.ecology_mut()[i][ECOLOGY_WATER_FADE] = 0;
+                }
+            } else {
+                f.water_level_m_mut()[i] = old_water + (height - old);
+            }
+        }
+    }
+}
+
+struct Site<'a> {
+    p: &'a Placed,
+    base: f64,
+    records: &'a mut Vec<GroundFeature>,
+    cuts: Vec<GroundFeature>,
+}
+
+impl Site<'_> {
+    fn point(&self, [x, z]: [f64; 2]) -> [f32; 2] {
+        self.p.point(x, z).as_vec2().to_array()
+    }
+
+    // Local x and z intervals, elevation relative to the water, and blend distance.
+    fn bank(&mut self, [a, b]: [f64; 2], [c, d]: [f64; 2], h: f64, fade: f32) {
+        self.records.push(GroundFeature {
+            centre: self.point([(a + b) * 0.5, (c + d) * 0.5]),
+            half_span_m: ((b - a) * 0.5) as f32,
+            elevation_m: (self.base + h) as f32,
+            shape: GroundShape::Bank {
+                yaw_rad: self.p.axis.to_angle() as f32,
+                shoulder_m: fade,
+                half_width_m: ((d - c) * 0.5) as f32,
+            },
+        });
+    }
+
+    fn water(&mut self, a: [f64; 2], b: [f64; 2], width: f32) {
+        self.records.push(GroundFeature::gorge_water(
+            self.point(a),
+            self.point(b),
+            [self.base as f32; 2],
+            width,
+        ));
+    }
+
+    // Link the local bed to the river bends on either side. Keep the full
+    // channel beneath the bridge even where a survey classified its deck as land.
+    fn course(&mut self, line: &[[f64; 2]], half: f32) {
+        self.bed(line, half, (half * 0.20).clamp(3., 21.));
+    }
+
+    fn bed(&mut self, line: &[[f64; 2]], half: f32, shoulder_m: f32) {
+        for pair in line.windows(2) {
+            let (a, b) = (self.point(pair[0]), self.point(pair[1]));
+            let d = bevy_math::Vec2::from(b) - bevy_math::Vec2::from(a);
+            let centre = (bevy_math::Vec2::from(a) + bevy_math::Vec2::from(b)) * 0.5;
+            self.cuts.push(GroundFeature {
+                centre: centre.to_array(),
+                half_span_m: d.length() * 0.5,
+                elevation_m: self.base as f32 - 2.,
+                shape: GroundShape::Bed {
+                    yaw_rad: d.to_angle(),
+                    half_width_m: half,
+                    shoulder_m,
+                },
+            });
+            self.water(pair[0], pair[1], half + 18.);
+        }
+    }
+
+    // The thalweg is a flat strip below the datum. The banks rise smoothly
+    // to the landing height over 'slope' metres on either side.
+    fn channel(&mut self, [left, right]: [f64; 2], [bed, slope]: [f64; 2], run: f64, height: f64) {
+        let mid = (left + right) / 2.;
+        let x = bed / 2.;
+        let z = run / 2.;
+        self.bank(
+            [left - 4., right + 4.],
+            [-z, z],
+            height,
+            (height * 1.4 + 20.) as f32,
+        );
+        self.bank([mid - x, mid + x], [-z - 2., z + 2.], -2., slope as f32);
+        self.water([mid, -z], [mid, z], ((right - left) * 0.5 + 12.) as f32);
+    }
+
+    fn fit(&mut self, name: &str) {
+        match name {
+            "stari-most" => {
+                self.course(
+                    &[
+                        [-90., -260.],
+                        [-34., -120.],
+                        [0., -32.],
+                        [0., 44.],
+                        [73., 310.],
+                    ],
+                    13.,
+                );
+                self.channel([-25., 25.], [26., 9.], 64., 15.9);
+            }
+            "golden" => {
+                self.bank([-66., 66.], [-30., 32.], 0., 50.);
+                self.bank([-68., 68.], [18., 32.], 17.9, 26.);
+            }
+            "kintai" => {
+                self.course(
+                    &[
+                        [-270., -690.],
+                        [0., -180.],
+                        [0., 180.],
+                        [180., 530.],
+                        [570., 820.],
+                    ],
+                    78.,
+                );
+                self.channel([-99., 99.], [158., 15.], 195., 4.9);
+            }
+            "landwasser" => {
+                self.bed(
+                    &[[-84., -228.], [-11., -56.], [8., 47.], [118., 220.]],
+                    6.,
+                    32.,
+                );
+                self.channel([-69., 69.], [19., 51.], 92., 64.9);
+                self.bank([78., 102.], [-25., 54.], 83., 15.);
+            }
+            "dom-luis" => {
+                self.course(
+                    &[
+                        [35., -1050.],
+                        [0., -260.],
+                        [0., 170.],
+                        [-45., 500.],
+                        [-120., 940.],
+                    ],
+                    79.,
+                );
+                self.channel([-199., 199.], [149., 12.], 220., 10.4);
+                for side in [-1., 1.] {
+                    let x = side * 200.;
+                    self.bank([x - 6., x + 6.], [-40., 40.], 59.9, 97.);
+                }
+            }
+            "khaju" => {
+                self.course(&[[-24., -491.], [0., -180.], [0., 180.], [25., 501.]], 51.);
+                self.channel([-72., 72.], [120., 8.], 350., 4.7);
+            }
+            "puente-nuevo" => {
+                self.bed(
+                    &[[-55., -170.], [0., -53.], [0., 46.], [47., 157.]],
+                    4.,
+                    23.,
+                );
+                self.channel([-40., 40.], [11., 26.], 90., 97.9);
+            }
+            "chengyang" => {
+                self.course(&[[-73., -240.], [0., -50.], [0., 40.], [59., 220.]], 16.);
+                self.channel([-34., 34.], [43., 10.], 86., 5.9);
+            }
+            "victoria-falls" => {
+                self.bed(
+                    &[[-42., -225.], [-15., -85.], [0., 85.], [126., 302.]],
+                    25.,
+                    45.,
+                );
+                self.channel([-110., 110.], [55., 69.], 145., 127.9);
+            }
+            "gateshead" => {
+                self.course(
+                    &[
+                        [10., -730.],
+                        [0., -112.],
+                        [0., 115.],
+                        [-52., 440.],
+                        [-146., 740.],
+                    ],
+                    47.,
+                );
+                self.channel([-68., 68.], [105., 10.], 190., 4.9);
+            }
+            "jk" => {
+                self.course(&[[0., -481.], [0., 488.]], 468.);
+                self.channel([-620., 620.], [1050., 60.], 410., 6.);
+            }
+            // A transporter bridge lands its moving cabin, not the overhead girder.
+            "vizcaya" => {
+                self.course(&[[-62., -460.], [0., -93.], [0., 143.], [29., 450.]], 64.);
+                self.channel([-143., 143.], [135., 11.], 164., 1.9);
+            }
+            "octavio-frias" => {
+                self.course(&[[0., -940.], [0., 940.]], 47.);
+                self.channel([-381., 381.], [97., 22.], 548., 9.);
+                for s in [-1., 1.] {
+                    let x = s * 373.;
+                    // The two roads swap sides as they cross at the pylon.
+                    for deck in [-1., 1.] {
+                        let z = 115. + 122. * s * deck;
+                        self.bank([x - 6., x + 6.], [z - 15., z + 15.], 21.9 + 6. * deck, 119.);
+                    }
+                }
+            }
+            "rialto" => {
+                // Follow the painted Grand Canal around both bends. The
+                // centreline comes from canal_sources/venice.json.
+                self.bank([-51., 47.], [-23., 23.], 2.9, 12.);
+                self.bed(
+                    &[
+                        [-155., -115.],
+                        [-90., -99.],
+                        [-60., -84.],
+                        [-10., -40.],
+                        [-4., -11.],
+                        [-9., 93.],
+                        [-52., 230.],
+                    ],
+                    29.,
+                    4.,
+                );
+            }
+            "charles" => {
+                self.course(
+                    &[
+                        [100., -770.],
+                        [42., -283.],
+                        [35., 150.],
+                        [15., 450.],
+                        [-40., 830.],
+                    ],
+                    120.,
+                );
+                self.channel([-259., 259.], [351., 72.], 202., 13.9);
+            }
+            "qeswachaka" => {
+                self.bed(&[[-30., -130.], [0., -40.], [0., 27.], [34., 145.]], 4., 7.);
+                self.channel([-17., 17.], [10., 9.], 49., 16.9);
+            }
+            "akashi" => {
+                self.bank([-1910., 1910.], [-48., 48.], -5., 70.);
+                self.water([-1950., 0.], [1950., 0.], 110.);
+                self.bank([-2330., -1960.], [-32., 32.], 4., 55.);
+                self.bank([1960., 2850.], [-34., 34.], 7., 80.);
+                self.bank([-2420., -2360.], [-30., 30.], 66.9, 132.);
+                self.bank([2890., 2960.], [-35., 35.], 49.9, 170.);
+            }
+            "bixby" => {
+                self.bed(&[[23., -300.], [0., -45.], [0., 270.]], 4., 66.);
+                self.channel([-116., 116.], [11., 100.], 141., 80.9);
+            }
+            "chain" => {
+                self.course(&[[-32., -770.], [0., -282.], [0., 300.], [45., 740.]], 147.);
+                self.channel([-191., 191.], [303., 33.], 227., 11.9);
+            }
+            "henderson" => {
+                self.bank([-155., 155.], [-35., 35.], 35.9, 100.);
+                self.bank([-19., 19.], [-46., 46.], 0., 115.);
+            }
+            "sheikh-zayed" => {
+                self.course(
+                    &[
+                        [0., -393.],
+                        [-39., -144.],
+                        [-42., 90.],
+                        [92., 450.],
+                        [255., 715.],
+                    ],
+                    98.,
+                );
+                self.channel([-430., 430.], [379., 184.], 168., 22.9);
+            }
+            "oresund" => {
+                // The Peberholm and Lernacken rail approaches enter the cut
+                // below the motorway. Keep the surface between those levels.
+                self.course(
+                    &[
+                        [-3450., -298.],
+                        [-2000., -100.],
+                        [0., 0.],
+                        [2100., -97.],
+                        [4180., -385.],
+                    ],
+                    65.,
+                );
+                self.water([-3550., -310.], [0., 0.], 370.);
+                self.water([0., 0.], [4300., -403.], 421.);
+                self.bank([-3940., -3520.], [-389., -282.], 3., 95.);
+                self.bank([4250., 4750.], [-535., -347.], 4., 120.);
+                self.bank([-3620., -3540.], [-334., -285.], 12.9, 15.);
+                self.bank([4270., 4390.], [-437., -380.], 12.9, 15.);
+            }
+            "howrah" => {
+                self.course(&[[34., -970.], [0., -140.], [0., 155.], [-70., 960.]], 213.);
+                self.channel([-355., 355.], [441., 107.], 210., 11.9);
+            }
+            "erasmus" => {
+                self.course(&[[-80., -630.], [0., -200.], [0., 190.], [88., 612.]], 213.);
+                self.channel([-410., 410.], [511., 65.], 236., 5.);
+            }
+            "nongriat" => {
+                self.course(&[[-23., -68.], [0., -22.], [0., 22.], [18., 70.]], 3.);
+                self.channel([-14., 14.], [8., 7.], 35., 4.9);
+            }
+            "dragon" => {
+                self.course(
+                    &[[-42., -970.], [0., -250.], [0., 170.], [46., 1000.]],
+                    234.,
+                );
+                self.channel([-338., 338.], [499., 75.], 284., 10.9);
+            }
+            "clifton" => {
+                self.bed(
+                    &[
+                        [161., -711.],
+                        [46., -326.],
+                        [0., 0.],
+                        [-91., 386.],
+                        [-179., 707.],
+                    ],
+                    31.,
+                    63.,
+                );
+                self.channel([-219., 219.], [65., 102.], 166., 76.9);
+            }
+            "huajiang" => {
+                self.bed(
+                    &[
+                        [-410., -1200.],
+                        [-117., -310.],
+                        [0., 0.],
+                        [194., 490.],
+                        [221., 1210.],
+                    ],
+                    41.,
+                    355.,
+                );
+                self.channel([-1470., 1470.], [99., 850.], 280., 604.);
+                for s in [-1., 1.] {
+                    let x = s * 1460.;
+                    self.bank([x - 19., x + 19.], [-38., 38.], 624.9, 198.);
+                }
+            }
+            "sea-cliff" => {
+                self.bank([-305., 312.], [-146., -100.], 105., 72.);
+                self.bank([-220., 220.], [-31., 243.], -4., 57.);
+                self.water([-236., 83.], [236., 83.], 164.);
+                self.bank([-306., -218.], [-49., 21.], 29., 48.);
+                self.bank([218., 298.], [-55., 19.], 33., 46.);
+            }
+            "maputo" => {
+                self.course(
+                    &[[-60., -600.], [0., -140.], [0., 140.], [-115., 791.]],
+                    354.,
+                );
+                self.channel([-1540., 1350.], [773., 163.], 270., 5.);
+                self.bank([954., 1387.], [-520., 32.], 22., 145.);
+                self.bank([1188., 1301.], [-504., -451.], 38., 170.);
+            }
+            "old-london" => {
+                self.course(&[[0., -218.], [0., 222.]], 95.);
+                self.channel([-145., 145.], [213., 32.], 250., 8.9);
+            }
+            "avignon" => {
+                // Both channels of the Rhône and the intervening island. The
+                // broken tip at x=287 belongs in the eastern channel.
+                for x in [-264., 270.] {
+                    self.course(
+                        &[[x - 80., -620.], [x, -137.], [x, 159.], [x + 60., 610.]],
+                        112.,
+                    );
+                    self.channel([x - 181., x + 181.], [251., 53.], 194., 13.9);
+                }
+                self.bank([-92., 93.], [-128., 128.], 5., 48.);
+            }
+            _ => {}
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        deep_time::YearsBp,
+        landmarks,
+        region::grid::RegionSpec,
+        terrain::{blended_height_m, drawn::drawn_wet},
+    };
+
+    fn region(anchor: [f64; 2], year: i32) -> RegionGrid {
+        // Put the site between, not on, samples of the coarse grid.
+        let [lat, lon] = anchor;
+        let field = || Field::dry(65, 18750., vec![89.; 65 * 65], vec![[0; 4]; 65 * 65]);
+        RegionGrid {
+            spec: RegionSpec::new(
+                geo_to_render(latlon_to_geo(lat + 0.0011, lon - 0.0013)),
+                YearsBp::of_year(year),
+                7,
+            ),
+            inner: field(),
+            apron: field(),
+            boulders: vec![],
+        }
+    }
+
+    #[test]
+    fn all_crossings_have_a_clear_bay_and_dry_landings() {
+        // Deck limits in bridge coordinates, landing heights above the datum.
+        // At Vizcaya passengers board the gondola at the foot of each tower.
+        let cases = [
+            ("stari-most", 23., 16.),
+            ("golden", 58., 18.),
+            ("kintai", 95., 5.),
+            ("landwasser", 62.48, 65.),
+            ("dom-luis", 197., 60.),
+            ("khaju", 69., 4.8),
+            ("puente-nuevo", 33., 98.),
+            ("chengyang", 32., 6.),
+            ("victoria-falls", 99., 128.),
+            ("gateshead", 63., 5.),
+            ("jk", 600., 6.),
+            ("vizcaya", 80., 2.),
+            ("octavio-frias", 370., 16.),
+            ("rialto", 40., 2.9),
+            ("charles", 256., 14.),
+            ("qeswachaka", 14., 17.),
+            ("akashi", 2380., 67.),
+            ("bixby", 109., 81.),
+            ("chain", 187.5, 12.),
+            ("henderson", 137., 36.),
+            ("sheikh-zayed", 421., 23.),
+            ("oresund", 3540., 13.),
+            ("howrah", 352., 12.),
+            ("erasmus", 401., 5.),
+            ("nongriat", 11., 5.),
+            ("dragon", 333., 11.),
+            ("clifton", 206., 77.),
+            ("huajiang", 1445., 625.),
+            ("sea-cliff", 224., 29.),
+            ("maputo", 1510., 5.),
+            ("old-london", 140., 9.),
+            ("avignon", 451., 14.),
+        ];
+        assert_eq!(DATA.len(), cases.len() * RECORD);
+        for (name, x, h) in cases {
+            let id = format!("crossing-{name}");
+            let table = landmarks::table::shipped();
+            let entry = table.entries.iter().find(|e| e.id == id).unwrap();
+            let year = if name == "old-london" { 1600 } else { 2026 };
+            let mut grid = region(entry.anchor, year);
+            let p = landmarks::for_region_in(table, &grid.spec)
+                .into_iter()
+                .find(|p| p.entry.id == id)
+                .unwrap();
+            let base = entry.ground.height_m.unwrap();
+            grade(&mut grid);
+            let wet = |x, z| {
+                let v = p.point(x, z);
+                drawn_wet(&grid, v.x, v.y)
+            };
+            let y = |x, z| {
+                let v = p.point(x, z);
+                f64::from(blended_height_m(&grid, v.x, v.y)) - base
+            };
+            match name {
+                "golden" | "henderson" => assert!(!wet(0., 0.) && y(0., 0.) < h - 10., "{name}"),
+                "avignon" => assert!(wet(287., 0.) && wet(348., 0.) && !wet(0., 0.)),
+                "sea-cliff" => assert!(wet(0., 0.) && y(0., -115.) > 70.),
+                _ => assert!(
+                    wet(0., 0.),
+                    "missing channel at {name}, height {}",
+                    y(0., 0.)
+                ),
+            }
+            if matches!(name, "gateshead" | "dom-luis" | "bixby") {
+                for z in -140..=140 {
+                    let x = if name == "bixby" && z < -45 {
+                        (-45 - z) as f64 * 23. / 255.
+                    } else {
+                        0.
+                    };
+                    assert!(wet(x, z as f64), "{name} channel blocked at {z}");
+                }
+            }
+            let check = |x, z, h: f64| {
+                assert!(
+                    !wet(x, z) && (y(x, z) - h).abs() < 0.45,
+                    "{name} at {x},{z} expected {h}, got {}",
+                    y(x, z)
+                )
+            };
+            match name {
+                "golden" => {
+                    for sign in [-1., 1.] {
+                        check(sign * x, 19.9, h)
+                    }
+                }
+                "landwasser" => {
+                    for sign in [-1., 1.] {
+                        check(sign * x, 10.9, h)
+                    }
+                }
+                "octavio-frias" => {
+                    for sign in [-1., 1.] {
+                        check(sign * x, 115. - 122. * sign, h);
+                        check(sign * x, 115. + 122. * sign, 28.);
+                    }
+                }
+                "rialto" => {
+                    check(-x, 0., h);
+                    check(34., 0., h);
+                    for (x, z) in [(-60., -84.), (-10., -40.), (-9., 93.)] {
+                        assert!(wet(x, z), "dry canal at {x},{z}");
+                    }
+                }
+                "akashi" => {
+                    check(-x, 0., h);
+                    check(2900., 0., 50.);
+                }
+                "oresund" => {
+                    check(-x, -313., h);
+                    check(4270., -401., h);
+                }
+                "sea-cliff" => {
+                    check(-x, 0., h);
+                    check(x, 0., 33.);
+                }
+                "maputo" => {
+                    check(-x, 0., h);
+                    check(1240., -470., 38.);
+                }
+                _ => {
+                    for sign in [-1., 1.] {
+                        check(sign * x, 0., h)
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_crossing_does_not_regrade_the_region_before_construction() {
+        let mut grid = region([36.3714889, -121.9020964], 1800);
+        grade(&mut grid);
+        assert!(grid.ground_features().is_empty());
+        assert!(grid.inner.elevation_m().iter().all(|h| *h == 89.));
+    }
+}

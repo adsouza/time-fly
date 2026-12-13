@@ -11,6 +11,7 @@ use bevy_math::DVec2;
 use serde::Deserialize;
 use std::sync::LazyLock;
 
+mod crossings;
 const METRES_PER_DEGREE: f64 = 111_195.;
 
 struct Survey {
@@ -247,6 +248,7 @@ pub(super) fn grade(grid: &mut RegionGrid) {
         for survey in &SURVEYS {
             survey.fit(grid);
         }
+        crossings::grade(grid);
     }
 }
 

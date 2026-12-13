@@ -245,10 +245,20 @@ The dates mark representative forms, including the reconstructed bridges at
 Mostar, Iwakuni and Portugalete. Q’eswachaka represents the Inca tradition,
 not the age of the current ropes. Moving bridges are shown at rest.
 
-Dimensions and river elevations are approximate. These sites leave the terrain
-intact. Where `crossing_deck_m` gives the nominal deck height above an inland
-river or gorge, the model follows the local water or adjusts to the drawn
-valley floor. Relief too small to resolve may hide parts of the piers.
+Dimensions, bank profiles and water levels are approximate. While a bridge
+stands, its fixed datum also anchors the local banks, channel and approaches.
+These features resolve sub-grid detail for the renderer and flight collision.
+The model and the landing profiles in
+`timefly_core/src/worldgen/generate/surveyed_valleys/crossings.rs` use metres
+along and across the same axis. Update both when changing the span.
+
+Rebuild `sites/bridge-valleys.bin` with `uv run packaging/bake_bridge_valleys.py`
+after changing anchors or bearings. Each record holds the ID suffix (24 bytes,
+zero padded), sample spacing in metres (u16), then 81 × 81 elevations (i16,
+little endian, complemented on water). The bake uses Copernicus DEM GLO-30
+and ESA WorldCover 2021 v200. The survey blends into the regional field.
+Rialto and Old London Bridge retain the game's island and historic city
+surfaces outside the local grading.
 
 The Øresund model covers the bridge between Peberholm and Sweden. The
 undersea tunnel is omitted. The double-decker living root bridge has an

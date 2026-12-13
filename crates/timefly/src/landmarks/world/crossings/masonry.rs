@@ -133,6 +133,21 @@ pub(super) fn ronda(s: &mut Site) {
 }
 
 pub(super) fn rialto(s: &mut Site) {
+    // The span ends on the abutments, still inside the painted Grand Canal.
+    // Carry the steps through to the quays on its two unequal sides.
+    for end in [-40_f32, 34.] {
+        let start = end.signum() * 20.;
+        s.roadway(PALE, [22., 1.2], s.steps(12, 8, 4), |u| {
+            let t = if end < 0. { 1. - u } else { u };
+            Vec3::new(start + (end - start) * t, 4.6 - 1.7 * t, 0.)
+        });
+        s.block(
+            STONE,
+            [(start + end) / 2., 0., (end - start).abs(), 21.],
+            -3.,
+            2.6,
+        );
+    }
     let road = |x: f32| 9.5 - 0.31 * x.abs();
     s.voussoirs(PALE, 23., s.steps(32, 16, 10), |t| {
         let x = 32. * t - 16.;
