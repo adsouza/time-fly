@@ -37,7 +37,7 @@ def _tile(lat, lon):
     )
 
 
-def _nearby_street(index, lon, lat):
+def _nearby_street(index, lon, lat, *, path=False):
     # A surveyed tile alone doesn't guarantee streets. Require a non-tunnel
     # street vertex within 1 km, from a pack the game's index would select.
     x, y = lon * 1e7, lat * 1e7
@@ -67,7 +67,8 @@ def _nearby_street(index, lon, lat):
                 for row in codec.decode(data):
                     if (
                         row[5] != 2
-                        and not row[7]
+                        and not row[6]
+                        and bool(row[7]) == path
                         and any(
                             ((u - x) / dx) ** 2 + ((v - y) / dy) ** 2 <= 1
                             for u, v in row[-1]
@@ -81,13 +82,16 @@ def _nearby_street(index, lon, lat):
 def test_shipped_district_roads_and_coverage():
     pins = json.loads((DATA / "tiles.json").read_bytes())
     tiles = {(x, y) for x, y, _ in pins}
-    assert len(tiles) == len(pins) == 6188
+    assert len(tiles) == len(pins) == 30_995
     assert (DATA / "coverage.bin").read_bytes() == b"".join(
         struct.pack("<I", x << 16 | y) for x, y in sorted(tiles)
     )
     index = json.loads((DATA / "index.json").read_bytes())
-    districts = json.loads((ROOT / "data/buildings/modern/districts.json").read_bytes())
-    for district in districts:
+    tables = ROOT / "data/buildings/modern"
+    districts = json.loads((tables / "districts.json").read_bytes())
+    models = json.loads((tables / "models.json").read_bytes())
+    models += json.loads((tables / "model-edges.json").read_bytes())
+    for district in districts + models:
         lat, lon = district["center"]
         dy = math.degrees(district["half_width_m"] / 6371000)
         dx = dy / math.cos(math.radians(lat))
@@ -96,6 +100,10 @@ def test_shipped_district_roads_and_coverage():
         for x in range(left, right + 1):
             for y in range(top, bottom + 1):
                 assert (x, y) in tiles, district["id"]
+    for district in districts:
+        lat, lon = district["center"]
+        dy = math.degrees(district["half_width_m"] / 6371000)
+        dx = dy / math.cos(math.radians(lat))
         assert _nearby_street(index, lon, lat), district["id"]
         # Probe 4 km out on each axis. A coast can put both midpoints in
         # water (Kuwait City), so also try points along the same edges.
@@ -109,6 +117,30 @@ def test_shipped_district_roads_and_coverage():
                 for offset in (0, -0.5, 0.5)
                 for along in (-0.8, 0.8)
             ), district["id"]
+
+
+def test_model_streets_in_shipped_packs():
+    # The mine has no nearby transport line. Check the other five sparse
+    # sites for their actual paths or tracks, without counting them as roads.
+    paths = {
+        "petra-treasury",
+        "luetzerath",
+        "kizhi",
+        "paro-taktsang",
+        "crossing-nongriat",
+    }
+    index = json.loads((DATA / "index.json").read_bytes())
+    catalog = ROOT / "data/landmarks"
+    entries = json.loads((catalog / "landmarks.json").read_bytes())["entries"]
+    entries += json.loads((catalog / "stadiums.json").read_bytes())["stadiums"]
+    missing = set()
+    for site in entries:
+        lat, lon = site["anchor"]
+        if not _nearby_street(index, lon, lat):
+            missing.add(site["id"])
+            if site["id"] in paths:
+                assert _nearby_street(index, lon, lat, path=True), site["id"]
+    assert missing == paths | {"garzweiler-ii"}
 
 
 def test_fringe_grid_needs_length_and_perpendicular_support():
@@ -216,3 +248,12 @@ def test_freeway_mitres_match_split_ways_and_leave_forks_square():
     a, b, c = (-500, 0), (0, 0), (300, -400)
     assert end_cuts([[a, b], [b, c]]) == {(b, a): -32, (b, c): 32}
     assert not end_cuts([[a, b], [b, c], [b, (500, 0)]])
+
+
+def test_high_trunk_decks_keep_their_order():
+    from metro_flyovers import _deck_level
+
+    assert _deck_level(12904560672, 8) == 6
+    assert _deck_level(12904560612, 11) == 7
+    assert _deck_level(12904560672, 3) == 3
+    assert _deck_level(42, 8) == 8

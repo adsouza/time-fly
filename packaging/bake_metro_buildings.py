@@ -33,7 +33,7 @@ METRES = math.pi * 6371000 / 180
 
 
 @traced
-def windows():
+def windows(*, include_models=True):
     metros = json.loads((FIXTURES / "approaches.json").read_bytes())
     metros.append(
         json.loads((FIXTURES / "atlas/historical/london-approach.json").read_bytes())
@@ -50,16 +50,20 @@ def windows():
 
     # Existing approaches always own the overlap, even when a new centre
     # lies close to an older window (La Défense and central Paris).
-    districts = json.loads((ROOT / "data/buildings/modern/districts.json").read_bytes())
-    for district in districts:
-        lat, lon = district["center"]
-        dy = district["half_width_m"] / METRES
-        dx = dy / math.cos(math.radians(lat))
-        yield (
-            "district-" + district["id"],
-            dict(target=district["center"], half_width_m=district["half_width_m"]),
-            [(lon - dx, lat - dy, lon + dx, lat + dy)],
-        )
+    tables = ROOT / "data/buildings/modern"
+    files = [("districts.json", "district-")]
+    if include_models:
+        files.extend([("models.json", "model-"), ("model-edges.json", "model-")])
+    for filename, prefix in files:
+        for district in json.loads((tables / filename).read_bytes()):
+            lat, lon = district["center"]
+            dy = district["half_width_m"] / METRES
+            dx = dy / math.cos(math.radians(lat))
+            yield (
+                prefix + district["id"],
+                dict(target=district["center"], half_width_m=district["half_width_m"]),
+                [(lon - dx, lat - dy, lon + dx, lat + dy)],
+            )
 
 
 @traced

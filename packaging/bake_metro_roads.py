@@ -38,7 +38,10 @@ EXTRA = [
 ]
 
 
-def _tiles():
+MODEL_FILES = ("models.json", "model-edges.json")
+
+
+def _tiles(model_files=MODEL_FILES):
     root = PROJECT / "docs/testing/metros"
     metros = json.loads((root / "approaches.json").read_bytes()) + [
         json.loads((root / "atlas/historical/london-approach.json").read_bytes())
@@ -60,6 +63,9 @@ def _tiles():
     # Use the same half-widths as the building survey.
     windows = [(point, 2500) for point in coords]
     windows.extend((d["center"], d["half_width_m"]) for d in districts)
+    for filename in model_files:
+        models = json.loads((PROJECT / "data/buildings/modern" / filename).read_bytes())
+        windows.extend((m["center"], m["half_width_m"]) for m in models)
     for (lat, lon), margin in windows:
         dy = math.degrees(margin / 6371000)
         dx = dy / math.cos(math.radians(lat))
@@ -67,6 +73,39 @@ def _tiles():
         c, d = tile(lat - dy, lon + dx)
         result.update((x, y) for x in range(a, c + 1) for y in range(b, d + 1))
     return sorted(result)
+
+
+def _groups():
+    """Preserve the original packs and keep contiguous new tiles together."""
+    original = _tiles(())
+    yield original
+    covered = set(original)
+    for filename in MODEL_FILES:
+        tiles = set(_tiles((filename,)))
+        yield from _batches(tiles - covered)
+        covered.update(tiles)
+
+
+def _batches(remaining):
+    group = []
+    for start in sorted(remaining):
+        if start not in remaining:
+            continue
+        todo = [start]
+        remaining.remove(start)
+        while todo:
+            x, y = todo.pop()
+            group.append((x, y))
+            for i in range(x - 1, x + 2):
+                for j in range(y - 1, y + 2):
+                    if (i, j) in remaining:
+                        remaining.remove((i, j))
+                        todo.append((i, j))
+        if len(group) >= 750:
+            yield sorted(group)
+            group = []
+    if group:
+        yield sorted(group)
 
 
 def _lines(geom):
@@ -87,9 +126,8 @@ def _latitude(y):
 
 
 @traced
-def bake(directory):
+def _bake_group(directory, coords, output, pins):
     directory.mkdir(exist_ok=True, parents=True)
-    coords = _tiles()
 
     def fetch(k):
         x, y = k
@@ -104,9 +142,8 @@ def bake(directory):
 
     with ThreadPoolExecutor(4) as pool:
         hashes = list(pool.map(fetch, coords))
-    manifest = DATA / "tiles.json"
     source = [[x, y, h] for (x, y), h in zip(coords, hashes)]
-    if manifest.exists() and json.loads(manifest.read_bytes()) != source:
+    if pins is not None and any(pins.get((x, y)) != h for x, y, h in source):
         raise ValueError("pinned transportation tile digest mismatch")
     counts = Counter()
     with tempfile.TemporaryDirectory() as temp:
@@ -191,8 +228,37 @@ def bake(directory):
                     ]
                     writer.line(f.get("id", 0), [2026, 2027], style, geo)
                     counts[kind] += 1
-        frames = writer.finish(ASSETS, DATA, encode=modern_road_codec.encode)
-    levels = metro_flyovers.enrich(directory, ASSETS, source)
+        frames = writer.finish(output, output, encode=modern_road_codec.encode)
+    return source, frames, counts
+
+
+def _publish(directory, groups, staging):
+    source, index = [], []
+    frames = 0
+    counts = Counter()
+    for folder, (tiles, length, lines) in groups:
+        source.extend(tiles)
+        frames += length
+        counts.update(lines)
+        for i, bounds in enumerate(json.loads((folder / "index.json").read_bytes())):
+            (folder / f"{i}.rds").replace(staging / f"{len(index)}.rds")
+            index.append(bounds)
+    source.sort()
+    coords = [(x, y) for x, y, _ in source]
+    if coords != _tiles():
+        raise ValueError("incomplete or duplicate transportation tiles")
+
+    # Crossings can reach across a batch boundary. Solve grades and joins
+    # on the combined network before replacing any shipped packs.
+    levels = metro_flyovers.enrich(directory, staging, source)
+    ASSETS.mkdir(exist_ok=True, parents=True)
+    for pack in staging.glob("*.rds"):
+        (ASSETS / pack.name).write_bytes(pack.read_bytes())
+    for path in ASSETS.glob("*.rds"):
+        if path.stem.isdecimal() and int(path.stem) >= len(index):
+            path.unlink()
+    (DATA / "index.json").write_text(json.dumps(index, separators=(",", ":")) + "\n")
+    manifest = DATA / "tiles.json"
     (DATA / "coverage.bin").write_bytes(
         b"".join(((x << 16) | y).to_bytes(4, "little") for x, y in coords)
     )
@@ -211,6 +277,23 @@ def bake(directory):
         )
         + "\n"
     )
+
+
+@traced
+def bake(directory):
+    manifest = DATA / "tiles.json"
+    pins = None
+    if manifest.exists():
+        rows = json.loads(manifest.read_bytes())
+        pins = {(x, y): h for x, y, h in rows}
+        if sorted(pins) != _tiles() or len(pins) != len(rows):
+            raise ValueError("pinned transportation tile set mismatch")
+    with tempfile.TemporaryDirectory() as temp:
+        groups = []
+        for i, coords in enumerate(_groups()):
+            output = Path(temp) / str(i)
+            groups.append((output, _bake_group(directory, coords, output, pins)))
+        _publish(directory, groups, Path(temp))
 
 
 if __name__ == "__main__":
