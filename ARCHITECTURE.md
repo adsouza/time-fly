@@ -145,7 +145,7 @@ may not import presentation.
 |---|---|
 | State and use cases | `application` (the flight state in `application::flight`, placements, the HUD's read models), `time`, `clock`, `region` (navigation, the region job), `render_origin`, the flight systems `fly_camera`, `globe_flight` and `flight_input` |
 | Adapters | asset loaders, `downloads`, `grid_load`, `asset_retry`, `storage`, `work`, `data`, `hydro`, `landuse`, `resume`, `window_memory` |
-| Presentation | `ui`, `terrain`, `water`, `sky`, `plants`, `settlement`, `ships`, `wildlife`, `boulders`, `cloud`, `creature`, `railways`, `airports`, `landmarks`, `globe`, `volcano`, `voxel`, `scatter`, `textures`, `geometry`, `art`, `clusters` |
+| Presentation | `ui`, `terrain`, `water`, `sky`, `plants`, `settlement`, `ships`, `wildlife`, `boulders`, `cloud`, `creature`, `railways`, `aerialways`, `airports`, `landmarks`, `globe`, `volcano`, `voxel`, `scatter`, `textures`, `geometry`, `art`, `clusters` |
 | Support & tools | `diagnostics`, `args`, `gpu`, `task_pools`, `build_features`, `bench`, `check_data`, `hydro_check`, `ridged_bake`, `world_consistency` |
 
 The checker's `LAYER_SEAMS` and `ADAPTER_SEAMS` list the places where state or adapters still
@@ -401,6 +401,7 @@ argv and the query string into one `LaunchArgs`.
 | `SkyPlugin`, `WaterPlugin` | `sky`, `water` | The region's sky dome and fog, and its sea, lakes and rivers. |
 | `ScatterPlugin`, `BoulderPlugin`, `PlantPlugin` | `scatter`, `boulders`, `plants` | Instanced rocks and plants around the fly; the plant plugin also hosts land wildlife. |
 | `SettlementPlugin` | `settlement` | Settlement tiles streamed around the camera, drawn with each culture's kit. |
+| `AerialwaysPlugin` | `aerialways` | Fits nearby passenger cables to the terrain and animates trams and gondolas. |
 | `RailwayPlugin` | `railways` | Streams dated track, reserves tree clearance and builds bridges over drawn water. |
 | `ShipsPlugin` | `ships` | Vessel routes for the shown era, boats sailing on the region's drawn water, and boats moored at harbours. Marine wildlife shares its pool. |
 | `AirportsPlugin` | `airports` | Local airfields: strips, aprons and buildings, and aircraft flying the field's schedule. |
@@ -543,6 +544,9 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   patch selection, placement) stays in region-local f64 metres.
 - **Water** (`water.rs`, `water.wesl`, `waves.wesl`): the sea, lakes and rivers from the region's
   water textures.
+- **Aerialways** (`aerialways/`) project the [embedded line database](data/aerialways/README.md)
+  into the current terrain grid. A line owns its structures and cabins under one floating-origin
+  anchor. Cabins follow the same sampled spans as the cables, driven by virtual time.
 - **Railways** (`railways.rs`, `railways/bridge.rs`) load [5-degree tiles](data/README.md#railway-tracks)
   for the current region. The tree and canopy streams share an index of active tracks.
   The bridge builder samples the water ribbon and depth along each edge at intervals of

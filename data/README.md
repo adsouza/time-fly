@@ -1386,6 +1386,11 @@ Reference files:
 - `reference/draft/voxel_surface_nets.wesl`: draft voxel surface nets shader.
 - `data/culture/civilizations.csv`: source chronology of global human civilizations, copied unchanged.
 
+## Aerial tramways and gondolas
+
+The [aerialways database](aerialways/README.md) supplies dated passenger ropeways, stations
+and pylons. It is embedded in desktop and web builds and needs no additional download.
+
 ## Railway tracks
 
 The separate [railway database](../crates/timefly/assets/railways) is distributed under
