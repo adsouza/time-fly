@@ -619,7 +619,7 @@ fn volcanic_at(params: TerrainParams, xz: vec2<f32>) -> u32 {
     return volcanic_byte(params, vec2<i32>(floor(uv + vec2<f32>(0.5))), outer);
 }
 
-fn deposit_tint(code: u32) -> vec4<f32> {
+fn deposit_tint(code: u32, snow: f32) -> vec4<f32> {
     let deposit = code & 7u;
     let stage = (code >> 3u) & 3u;
     if deposit == 0u || (stage >= 2u && deposit != 7u) { return vec4<f32>(0.0); }
@@ -628,21 +628,30 @@ fn deposit_tint(code: u32) -> vec4<f32> {
             vec3<f32>(0.13, 0.108, 0.091), vec3<f32>(0.104, 0.079, 0.056),
             vec3<f32>(0.63, 0.61, 0.55), vec3<f32>(0.69, 0.51, 0.067), vec3<f32>(0.59, 0.75, 0.85)
         );
-    let opacity = select(1.0, 0.55, stage == 1u);
+    // Exposed slopes and sparse scrub share the catalogue's material codes.
+    // Keep the older basalt lighter than a newly emplaced flow.
+    // Apply snow before interpolating. A bare basalt crater next to snow
+    // otherwise exposes a whole square of the coarse grid at a time.
+    if (code & 128u) != 0u {
+        if stage == 1u { return vec4<f32>(0.235, 0.191, 0.118, 1.0) * (0.64 * (1.0 - snow)); }
+        if deposit == 1u { return vec4<f32>(0.068, 0.061, 0.059, 1.0); }
+        if deposit == 2u { return vec4<f32>(0.204, 0.174, 0.151, 1.0) * (1.0 - snow); }
+    }
+    let opacity = select(1.0, 0.55, stage == 1u) * (1.0 - snow);
     return vec4<f32>(colours[deposit] * opacity, opacity);
 }
 
-fn volcanic_tint(params: TerrainParams, xz: vec2<f32>) -> vec4<f32> {
+fn volcanic_tint(params: TerrainParams, xz: vec2<f32>, snow: f32) -> vec4<f32> {
     let outer = max(abs(xz.x), abs(xz.y)) > params.inner.x * 0.5;
     let field = select(params.inner, params.apron, outer);
     let uv = volcanic_uv(field, xz);
     let corner = min(floor(uv), vec2<f32>(field.z - 2.0));
     let i = vec2<i32>(corner);
     let f = uv - corner;
-    let a = deposit_tint(volcanic_byte(params, i, outer));
-    let b = deposit_tint(volcanic_byte(params, i + vec2<i32>(1, 0), outer));
-    let c = deposit_tint(volcanic_byte(params, i + vec2<i32>(0, 1), outer));
-    let d = deposit_tint(volcanic_byte(params, i + vec2<i32>(1, 1), outer));
+    let a = deposit_tint(volcanic_byte(params, i, outer), snow);
+    let b = deposit_tint(volcanic_byte(params, i + vec2<i32>(1, 0), outer), snow);
+    let c = deposit_tint(volcanic_byte(params, i + vec2<i32>(0, 1), outer), snow);
+    let d = deposit_tint(volcanic_byte(params, i + vec2<i32>(1, 1), outer), snow);
     return mix(mix(a,b,f.x), mix(c,d,f.x), f.y);
 }
 
@@ -2485,11 +2494,20 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
     if detail_roughness >= 0.0 {
         pbr_input.material.perceptual_roughness = detail_roughness;
     }
-    let tint = volcanic_tint(params, xz);
+    let tint = volcanic_tint(params, xz, painted.snow);
     if tint.a > 0.0 {
-        let coverage = (1.0 - painted.snow) * tint.a;
-        albedo = albedo * (1.0 - coverage) + tint.rgb * detail_factor * (1.0 - painted.snow);
-        let ice = (volcanic_at(params, xz) & 7u) == 7u;
+        let code = volcanic_at(params, xz);
+        let ice = (code & 7u) == 7u;
+        let coverage = tint.a;
+        var deposit_colour = tint.rgb;
+        if (code & 128u) != 0u && !ice {
+            // Break up ash and scoria at outcrop and gravel scales.
+            let mottling = stand_noise(xz, 118.0, footprint, 1021u)
+                + 0.62 * stand_noise(xz, 26.0, footprint, 1024u)
+                + 0.45 * stand_noise(xz, 4.5, footprint, 1025u);
+            deposit_colour *= clamp(1.0 + 0.38 * mottling, 0.68, 1.35);
+        }
+        albedo = albedo * (1.0 - coverage) + deposit_colour * detail_factor;
         pbr_input.material.perceptual_roughness = mix(
             pbr_input.material.perceptual_roughness, select(0.94, 0.48, ice), coverage,
         );

@@ -92,8 +92,78 @@ for survey gaps. Every GeoJSON file is embedded at build time.
 A feature is active at ages up to and including `from_years_ago` and ends
 when the next state takes over. In years before 2026 the predicate is
 `until_years_ago < age <= from_years_ago`, with a missing lower bound
-including Present. Activity intervals are calendar years. The rendering
-rule requires coverage of the whole ten-year window.
+including Present. Activity intervals are calendar years. An effect needs at least six years
+of coverage in the decade centred on the stop, capped at 2026. Separate spells
+of the same activity at the same vent count together.
+
+### Lava fountains
+
+Approaching an active eruption plume within 5 km starts a repeating lava
+fountain. Ash-bearing plumes throw fewer fragments over a wider area. Active
+lava lakes splash within 2.5 km and take precedence at shared vents. Each
+source fades over the outer quarter of its range, resets on departure and
+follows the selected region and date. Fumaroles, sulfur and event captions
+alone do not trigger lava. Active vents use the fresh lava or ash material
+to keep the crater floor clear of vegetation, preserving existing ice and
+other deposits that already exclude plants.
+
+The catalog determines where and when a vent is active. The heights, spray
+patterns and short repeat periods are illustrative for flybys. Fragments
+rise under their launch velocity, drift with the wind, cool and fall back
+under gravity. The surface hides them on impact. They leave no lasting flow.
+
+### Lava lakes
+
+The lake and the spatter source have separate radii. At active dates the
+terrain and collision model share a level bed under each pool, with a
+smooth transition back to the original crater wall. Otherwise the 293 m
+terrain samples can meet at a single low point, hiding most of the lake.
+The irregular mesh has a mean diameter of 1.74 times its outer radius.
+A lake uses a representative size throughout its activity intervals, so
+a historical view is an illustration, even when the site has modern survey data.
+
+| Site | Approximate model diameter | Reference for scale |
+| --- | ---: | --- |
+| Nyiragongo | 244 m | [2010–2011 field campaigns](https://agupubs.onlinelibrary.wiley.com/doi/full/10.1002/2013JB010895) estimated an area of about 46,550 square metres. |
+| Kīlauea | 223 m | The [2016 summit lake](https://pubs.usgs.gov/sir/2018/5008/sir20185008.pdf) covered about 39,000 square metres. |
+| Erta Ale | 111 m | The [1992 active pit](https://volcano.si.edu/showreport.cfm?doi=10.5479%2Fsi.GVP.BGVN199211-221080) exceeded 100 m across. Its width serves as a proxy. |
+| Ambrym | 94 m | Both vents use the scale of the [roughly 100 m Marum lake](https://volcano.si.edu/volcano.cfm?vn=257040&vtab=Bulletin). Benbow has sometimes been smaller. |
+| Erebus | 56 m | Stylised for visibility, slightly wider than the [roughly 40 m Ray lake](https://ediss.sub.uni-hamburg.de/bitstream/ediss/3614/1/Dissertation_Alexander_Gerst_2010__400dpi.pdf#page=112). |
+| Masaya | 49 m | The [Santiago lake](https://acp.copernicus.org/articles/21/3371/2021/) was about 40 m by 40 m. |
+
+### Summit vegetation and exposed ground
+
+The [landscape profiles](../../crates/timefly_core/src/region/volcano/landscape.rs)
+apply while the catalog has a terrain state for the site. The inner field
+samples them at roughly 293 m intervals in the volcano's own frame. Bare
+rock, ash and ice exclude plants. Sparse margins admit low plants at reduced
+density and keep trees out. Unmarked slopes use the region's vegetation for
+that era. Existing ice, burial and fresh deposits take priority.
+
+These are visual reconstructions. The sources guide the distribution of
+vegetation, the directions of deposits and selected event dates. Widths,
+treelines, recovery times and the edges of old flows are estimates. The
+model carries persistent high ground and climate bands back with the
+edifice where no older observation is available. It does not reconstruct
+individual prehistoric eruptions. The vegetation rules leave elevations unchanged. A scar can
+remain visible when the vent is quiet.
+
+| System | Landscape cues and dating references |
+| --- | --- |
+| Sakurajima | [Low plants near the summit and succession](https://www.mlit.go.jp/tagengo-db/H30-01413.html) on the [1914 and 1946 flows](https://www.env.go.jp/park/kirishima/Phenology%20Calendar%2C%20Sakurajima%20%20%28English%29%20.pdf). The model allows trees back onto the 1914 flows after 30 years. |
+| Merapi | Exposed dome and scars along the [2010 Gendol drainage](https://www.iagi.or.id/web/digital/9/2012_IAGI_Yogyakarta_Stratigraphy-of-The-2010-Pyroclastic.pdf) and below the [2021 southwest dome](https://volcano.si.edu/showreport.cfm?gvpvar=GVP.WVAR20210224-263250). |
+| Kīlauea | [Forested east rim and dry southwest](https://irma.nps.gov/DataStore/FileSource/Get/2186770?filename=HAVO_Crater_Rim_CLI.pdf#page=55) around the [caldera formed around 1500 CE](https://www.usgs.gov/volcanoes/kilauea/science/geology-and-history-kilauea). The [Puʻuʻōʻō flow field](https://www.usgs.gov/volcanoes/kilauea/science/puuoo-eruption-lasted-35-years) persists after 2018. |
+| Popocatépetl | The [Mexican volcanic belt treeline](https://estudiosgeograficos.revistas.csic.es/index.php/estudiosgeograficos/article/download/1047/1244?inline=1) gives way to low alpine vegetation and exposed summit slopes. |
+| Etna | Bare summit and sparse upper slopes. The eastern [Valle del Bove](https://parcoetna.it/wp-content/uploads/2025/07/Site_ITA070016.pdf) begins [roughly 9,300 years ago](https://www.ingv.it/en/urp-press/Press-office/Press-releases/Etna-discovered-the-age-of-the-Valle-del-Bove). |
+| Stromboli | [Exposed summit and eastern flank](https://www.nature.com/articles/s41597-025-04856-6), scrub below and the [Sciara del Fuoco](https://rischi.protezionecivile.gov.it/en/approfondimento/stromboli-0/) to the northwest. |
+| Nyiragongo | Dark lava floor, sparse rim and [southern outflows in 2002 and 2021](https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2021JB023858). |
+| Erta Ale | Arid shield, dark caldera and [southeast fissure flows from 2017](https://science.nasa.gov/earth/earth-observatory/the-smoking-mountain-152150/). |
+| Erebus | [Exposed rock amid Antarctic snow and ice](https://science.nasa.gov/earth/earth-observatory/mount-erebus-antarctica-87444/). |
+| Yasur | [Bare scoria cone](https://www.vmgd.gov.vu/geohazards/volcanoes/yasur) and a northwest ash plain during the [last roughly 800 years of sustained activity](https://volcano.si.edu/volcano.cfm?vn=257100). |
+| Santa María | The [1902 scar and Santiaguito domes from 1922](https://volcano.si.edu/volcano.cfm?vn=342030) interrupt forest on the southwest flank. |
+| Fuego and Acatenango | The separate upper cones have different cover. The [2018 Las Lajas flow](https://volcano.si.edu/gallery/ShowImage.cfm?photo=GVP-12773) runs southeast from Fuego. |
+| Masaya | Bare crater chain with a [west-southwest gas shadow](https://volcano.si.edu/volcano.cfm?vn=344100) modelled from the mid-19th century. |
+| Ambrym | The [caldera ash plain and east-southeast fissure](https://volcano.si.edu/volcano.cfm?vn=257040) surround [Benbow and Marum](https://www.vmgd.gov.vu/geohazards/volcanoes/benbow-and-marum). The central plain begins roughly 1,900 years ago and remains after lake drainage. |
 
 ## Ice caps and runouts
 

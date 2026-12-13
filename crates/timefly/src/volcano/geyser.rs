@@ -152,36 +152,25 @@ impl GeyserClearings {
 
 pub(super) struct Geyser {
     site: &'static Site,
-    point: DVec3,
+    pub(super) spray: Spray,
     wind: Vec3,
-    elapsed_s: f32,
-    drawing: Option<(Entity, Handle<Mesh>)>,
 }
 
 pub(super) fn in_region(scene: &TerrainScene, wind: Vec2) -> Vec<Geyser> {
     sites(scene.grid.spec)
         .map(|(site, x, z)| Geyser {
             site,
-            point: DVec3::new(x, flight_surface_m(&scene.grid, &scene.settings, x, z), z),
+            spray: Spray::new(
+                DVec3::new(x, flight_surface_m(&scene.grid, &scene.settings, x, z), z),
+                2000.,
+                site.period_s,
+            ),
             wind: Vec3::new(wind.x, 0., wind.y),
-            elapsed_s: 0.,
-            drawing: None,
         })
         .collect()
 }
 
-fn strength(distance_m: f64) -> f32 {
-    ((2000. - distance_m) / 500.).clamp(0., 1.) as f32
-}
-
 impl Geyser {
-    pub(super) fn remove(&mut self, commands: &mut Commands) {
-        if let Some((entity, _)) = self.drawing.take() {
-            commands.entity(entity).despawn();
-        }
-        self.elapsed_s = 0.;
-    }
-
     pub(super) fn update(
         &mut self,
         fly: Option<DVec3>,
@@ -191,46 +180,16 @@ impl Geyser {
         meshes: &mut Assets<Mesh>,
         materials: &mut Assets<StandardMaterial>,
     ) {
-        let offset = fly.map(|p| p - self.point);
-        let fade = offset.map_or(0., |d| strength(d.length()));
-        let Some(offset) = offset.filter(|_| fade > 0.) else {
-            self.remove(commands);
-            return;
-        };
-        self.elapsed_s = (self.elapsed_s + dt) % self.site.period_s;
-        let anchor = ScatterAnchor {
-            local_m: self.point - DVec3::Y * curvature_drop_m(offset.xz().length()),
-        };
-        let mesh = fountain(
-            self.site,
-            self.elapsed_s - self.site.delay_s,
-            self.wind,
-            camera,
-            fade,
-        );
-        if let Some((entity, handle)) = &self.drawing {
-            commands.entity(*entity).insert(anchor);
-            if let Some(mut current) = meshes.get_mut(handle) {
-                *current = mesh;
-            }
-        } else {
-            let handle = meshes.add(mesh);
-            let entity = commands
-                .spawn((
-                    Mesh3d(handle.clone()),
-                    MeshMaterial3d(materials.add(StandardMaterial {
-                        unlit: true,
-                        alpha_mode: AlphaMode::Blend,
-                        cull_mode: None,
-                        ..default()
-                    })),
-                    NotShadowCaster,
-                    RenderLayers::layer(TERRAIN_LAYER),
-                    anchor,
+        self.spray
+            .update(fly, dt, commands, meshes, materials, |t, fade| {
+                Some(fountain(
+                    self.site,
+                    t - self.site.delay_s,
+                    self.wind,
+                    camera,
+                    fade,
                 ))
-                .id();
-            self.drawing = Some((entity, handle));
-        }
+            });
     }
 }
 
@@ -480,10 +439,8 @@ mod tests {
         let mut materials = Assets::default();
         let mut geyser = Geyser {
             site: &SITES[0],
-            point: DVec3::ZERO,
+            spray: Spray::new(DVec3::ZERO, 2000., SITES[0].period_s),
             wind: Vec3::X,
-            elapsed_s: 0.,
-            drawing: None,
         };
         let mut step = |fly, dt| {
             geyser.update(

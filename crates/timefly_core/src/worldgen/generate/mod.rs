@@ -1192,6 +1192,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
             apron: join(FieldKind::Apron, apron),
             boulders: Vec::new(),
         };
+        crate::region::volcano::mark_landscapes(&mut grid);
         // Not where the river fades into the apron's (Task 11c fix round 2).
         grid.boulders = crate::terrain::drawn::region_boulders(&grid, &self.boulders);
         grid
