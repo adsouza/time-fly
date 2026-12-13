@@ -24,8 +24,8 @@ impl Level {
             ..self
         }
     }
-    fn height(self) -> f32 {
-        self.water + CLEARANCE * (1. - self.distance / APPROACH)
+    fn height(self, clearance: f32) -> f32 {
+        self.water + (clearance - self.distance * (CLEARANCE / APPROACH)).max(0.)
     }
 }
 
@@ -89,10 +89,19 @@ impl Profile {
         let u = (s / self.step as f64).clamp(0., self.panels() as f64);
         let i = (u as usize).min(self.panels() - 1);
         let f = (u - i as f64) as f32;
+        // A mapped waterfront street may be wet on the coarse water grid.
+        // Stay at the quay height used by settlement roads, with a short ramp.
+        let clearance = if self.class >= streetcars::FIRST {
+            crate::settlement::SHORE_HEIGHT_M
+        } else {
+            CLEARANCE
+        };
         match (self.samples[i], self.samples[i + 1]) {
-            (Some(a), Some(b)) => Some(a.height() + (b.height() - a.height()) * f),
-            (Some(a), None) => Some(a.advance(f * self.step).height()),
-            (None, Some(b)) => Some(b.advance((1. - f) * self.step).height()),
+            (Some(a), Some(b)) => {
+                Some(a.height(clearance) + (b.height(clearance) - a.height(clearance)) * f)
+            }
+            (Some(a), None) => Some(a.advance(f * self.step).height(clearance)),
+            (None, Some(b)) => Some(b.advance((1. - f) * self.step).height(clearance)),
             _ => None,
         }
     }
@@ -115,11 +124,14 @@ pub(super) fn connect(edges: &mut [Profile]) {
     if !edges.iter().any(|e| e.samples.iter().any(Option::is_some)) {
         return;
     }
-    let mut ends: HashMap<Key, Vec<(usize, usize)>> = HashMap::new();
+    let mut ends: HashMap<(Key, bool), Vec<(usize, usize)>> = HashMap::new();
     let mut queue = VecDeque::new();
     for (i, e) in edges.iter().enumerate() {
-        ends.entry(key(e.a)).or_default().push((i, 0));
-        ends.entry(key(e.b)).or_default().push((i, e.panels()));
+        let tram = e.class >= streetcars::FIRST;
+        ends.entry((key(e.a), tram)).or_default().push((i, 0));
+        ends.entry((key(e.b), tram))
+            .or_default()
+            .push((i, e.panels()));
         if e.samples.iter().any(Option::is_some) {
             queue.push_back(i)
         }
@@ -127,6 +139,7 @@ pub(super) fn connect(edges: &mut [Profile]) {
     while let Some(i) = queue.pop_front() {
         let e = &mut edges[i];
         let n = e.panels();
+        let tram = e.class >= streetcars::FIRST;
         for j in 0..n {
             if let Some(l) = e.samples[j] {
                 improve(&mut e.samples[j + 1], l.advance(e.step));
@@ -139,7 +152,7 @@ pub(super) fn connect(edges: &mut [Profile]) {
         }
         for (p, l) in [(e.a, e.samples[0]), (e.b, e.samples[n])] {
             let Some(level) = l else { continue };
-            for &(other, j) in &ends[&key(p)] {
+            for &(other, j) in &ends[&(key(p), tram)] {
                 if improve(&mut edges[other].samples[j], level) {
                     queue.push_back(other)
                 }
@@ -308,11 +321,21 @@ mod tests {
         assert_eq!(edges[2].deck(50.), Some(20.));
         assert_eq!(edges[2].deck(80.), None);
         assert!(!edges[1].wet(0));
+        let mut tram = edge(100., 200.);
+        tram.class = streetcars::FIRST;
+        let mut crossing = [edge(0., 100.), tram];
+        crossing[0].samples[10] = edges[0].samples[9];
+        connect(&mut crossing);
+        assert_eq!(crossing[1].deck(0.), None);
+        crossing[1].samples[0] = edges[0].samples[9];
+        connect(&mut crossing);
+        assert_eq!(crossing[1].deck(0.), Some(22.));
+        assert_eq!(crossing[1].deck(40.), Some(20.));
     }
     #[test]
     fn urban_supports_are_finite_and_leave_open_spans() {
         use urban::Style::*;
-        for style in [Steel, Brick, Concrete, Earth] {
+        for style in [Steel, Brick, Concrete, Earth, Monorail] {
             let mut mesh = Structure::default();
             mesh.urban_span(
                 Vec3::Y * 8.,

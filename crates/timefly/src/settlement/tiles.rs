@@ -150,7 +150,7 @@ pub enum Band {
     /// Full, then block, out to [`BUILDING_BLOCK_RANGE_M`].
     #[default]
     Any,
-    /// An individually mapped skyline roof, eligible over the same range with first claim on drawing slots.
+    /// An individually mapped skyline roof, preferred for full meshes and comparable block sizes.
     Mapped,
     /// A detached house keeps its own roof beyond the city block transition.
     Detached,
@@ -1097,8 +1097,9 @@ fn stand_on_mounds(site_buildings: &mut [PlacedBuilding]) {
 pub struct SettlementSettings {
     /// Natively async tasks; on the web (or in tests) time-boxed placement on the main thread.
     pub budgeted: Option<Duration>,
-    /// The most full-mesh buildings and blocks drawn (the nearest win).
+    /// The most full meshes drawn, preferring mapped buildings and then distance.
     pub full_cap: usize,
+    /// The most blocks drawn, ranked by apparent size with a mapped preference.
     pub block_cap: usize,
 }
 

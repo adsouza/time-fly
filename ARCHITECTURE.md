@@ -556,9 +556,11 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   survey covers the building stream's outer ring, tile diagonal and site reach.
   Surveyed tracks bypass mountain grading. Their encoded endpoint rises interpolate
   above drawn ground, including where the radius or an airfield clips the edge.
-  `railways/urban.rs` draws steel girders, masonry arches, concrete spans or sloping
-  earth shoulders. Nearby spans get additional detail. The water deck still sets
-  a minimum elevation at river crossings.
+  The survey bake matches urban rail bridges to conventional track by position
+  and heading. Split edges keep the original train service. `railways/urban.rs`
+  draws steel girders, masonry arches, concrete spans, narrow monorail guideways
+  or sloping earth shoulders. Nearby spans get additional detail. The water deck
+  still sets a minimum elevation at river crossings.
   The bridge builder samples the water ribbon and depth along each edge at intervals of
   up to 10 m. It raises the deck 8 m over water and follows connected edges up to 160 m
   inland to taper the approaches. Piers, girders and trusses are procedural scenery.
@@ -574,6 +576,10 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   onward. Each vehicle samples two bogie positions on the route. When the track
   mesh rebuilds within a region, the dispatcher matches the engine's position
   and heading in the new mesh. Changing regions or eras clears the service.
+  A second graph and dispatcher follow the [streetcar database](data/streetcars/README.md).
+  Nearby tram cells load independently of network tiles. Their street rails use
+  the same clipping and clearance pass with a narrower strip, lower waterfront
+  decks and direction-aware routing. Articulated sections follow the bends separately.
 - **Sky** (`sky.rs`): a gradient dome and distance fog, tinted by vegetation era and biome.
 - **Scatter** (`scatter.rs`): a generic instanced-drawing pool. Boulders (`boulders.rs`) and plants
   (`plants/`) use it with their own materials.
@@ -628,7 +634,10 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   culture's kit material. `settlement::architecture::regional_layout` assigns dated forms
   in site-local coordinates before water fitting. The renderer maps those forms to shared
   meshes and finishes over the existing kit textures. Far buildings collapse to one
-  instanced block tier. The tiles hand the plants their reservation.
+  instanced block tier. Mapped buildings have first claim on nearby full meshes.
+  Distant blocks compete for one budget by apparent height, with mapped roofs
+  eligible 25% farther away than equally tall generated roofs at the cap.
+  The tiles hand the plants their reservation.
 - **Marine wildlife** uses the maritime core's seeded ocean encounters and virtual-clock
   poses. The ship plugin supplies the active grid and draws the animals, spray and wakes
   from a fixed pool. [Habitat rules and checks](docs/testing/m5/marine-wildlife.md).

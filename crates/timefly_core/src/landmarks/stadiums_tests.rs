@@ -203,3 +203,26 @@ fn a_refit_keeps_the_ground_and_replaces_the_original_stands() {
     assert_eq!(new.stage.from, 1937);
     assert!(!new.stage.params.contains_key("original"));
 }
+
+#[test]
+fn city_sites_respect_adjacent_venues_and_demolition_dates() {
+    let venue = entry(&row("john-f-kennedy-stadium"));
+    let mut site = venue.clone();
+    site.stages.truncate(1);
+    site.stages[0].model = "world_site".into();
+    site.stages[0].from = 1991;
+    assert!(shares_site(&venue, &site));
+    site.stages[0].from = 1992;
+    assert!(!shares_site(&venue, &site));
+
+    let stadium = entry(&row("hard-rock-stadium"));
+    site.anchor = stadium.anchor;
+    site.yaw_deg = stadium.yaw_deg;
+    site.footprint.rect = [242., 28.];
+    assert!(shares_site(&stadium, &site));
+    // Move across the short side. The clearance circles still intersect.
+    let (s, c) = stadium.yaw_deg.to_radians().sin_cos();
+    site.anchor[0] -= s * 180. / 111_195.;
+    site.anchor[1] += c * 180. / (111_195. * stadium.anchor[0].to_radians().cos());
+    assert!(!shares_site(&stadium, &site));
+}

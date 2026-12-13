@@ -9,6 +9,7 @@ pub(super) enum Style {
     Brick,
     Concrete,
     Earth,
+    Monorail,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -18,6 +19,11 @@ pub(super) struct Survey {
 }
 
 impl Survey {
+    pub const GROUND: Self = Self {
+        style: Style::Ground,
+        rise: [0.; 2],
+    };
+
     pub fn decode(start: u16, word: u16) -> Option<Self> {
         if start != 0 {
             return None;
@@ -28,6 +34,7 @@ impl Survey {
             3 => Style::Brick,
             4 => Style::Concrete,
             5 => Style::Earth,
+            6 => Style::Monorail,
             _ => return None,
         };
         Some(Self {
@@ -70,6 +77,22 @@ impl Structure {
         let along = (b - a).normalize_or_zero();
         let near = a.xz().length_squared() < 800. * 800.;
         let [ha, hb] = rise;
+        if style == Style::Monorail {
+            // A single straddle beam and a short bearing on each pier.
+            self.beam(
+                a - along * 0.06 - y * 0.77,
+                b + along * 0.06 - y * 0.77,
+                side,
+                0.88,
+                1.5,
+                CONCRETE,
+            );
+            if pier {
+                self.beam(a - y * (ha + 2.), a - y * 1.55, side, 1.1, 1.2, CONCRETE);
+                self.beam(a - y * 1.85, a - y * 1.45, side, 1.8, 1.5, CONCRETE);
+            }
+            return;
+        }
         if style == Style::Earth {
             // Sloping shoulders leave the ballast visible down the centre.
             for sign in [-1., 1.] {
@@ -234,6 +257,8 @@ mod tests {
         assert!(Survey::decode(1900, 9999).is_none());
         assert!(Survey::decode(0, 0).is_none());
         assert!(Survey::decode(0, 0xffff).is_none());
+        assert_eq!(Survey::decode(0, 0x6410).unwrap().style, Style::Monorail);
+        assert!(Survey::decode(1900, 0x6410).is_none());
         let deck = Survey::decode(0, 0x5010).unwrap();
         assert_eq!(deck.style, Style::Earth);
         assert_eq!(deck.clip(0.25, 0.75).rise, [2., 6.]);

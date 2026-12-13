@@ -93,10 +93,59 @@ def _traffic(kind, name, tags=None):
 
 
 @traced
-def bake(modern, history, out):
+def tracks(modern, survey):
+    """Stable edge order shared by the survey and the normal tile bake."""
     import duckdb
-    import ijson
     import shapely
+
+    boxes = json.loads((survey / "boxes.json").read_text())
+    mask = shapely.union_all([shapely.box(*b) for b in boxes.values()])
+    shapely.prepare(mask)
+    db = duckdb.connect(config={"threads": 1})
+    rows = db.execute(
+        """select kind, name, geometry from read_parquet(?)
+        where kind_detai='rail' or kind in ('ng','du') order by fid""",
+        [str(modern)],
+    )
+    while batch := rows.fetchmany(2048):
+        for kind, name, geom in batch:
+            track = shapely.from_wkb(geom)
+            if mask.intersects(track):
+                track = track.difference(mask)
+            for line in shapely.get_parts(track):
+                if line.geom_type == "LineString":
+                    coords = list(line.coords)
+                    service = _traffic(kind, name or "")
+                    for a, b in zip(coords, coords[1:]):
+                        yield a, b, service, kind
+
+
+@traced
+def graded_tracks(modern, survey):
+    # Replace only affected edges, preserving the service of the original
+    # track through every ramp. Parts store the end point in survey units.
+    raw = zlib.decompress((survey / "grades.zlib").read_bytes())
+    parts = struct.iter_unpack("<IiiH", raw)
+    part = next(parts, None)
+    for i, (a, b, service, _) in enumerate(tracks(modern, survey)):
+        if part is None or part[0] != i:
+            yield a, b, 0, service
+            continue
+        while part and part[0] == i:
+            _, x, y, code = part
+            end = (x / 1e5, y / 1e5)
+            yield a, end, code, service
+            a = end
+            part = next(parts, None)
+        if (x, y) != tuple(round(v * 1e5) for v in b):
+            raise ValueError(f"rail profile does not end on edge {i}")
+    if part:
+        raise ValueError("unused railway grades")
+
+
+@traced
+def bake(modern, history, out):
+    import ijson
     import zstandard
 
     cells = defaultdict(bytearray)
@@ -125,24 +174,8 @@ def bake(modern, history, out):
                 stats["dated_edges" if start else "modern_edges"] += 1
 
     survey = ROOT / "data/railways"
-    boxes = json.loads((survey / "boxes.json").read_text())
-    mask = shapely.union_all([shapely.box(*b) for b in boxes.values()])
-    shapely.prepare(mask)
-    db = duckdb.connect(config={"threads": 1})
-    rows = db.execute(
-        """select kind, name, geometry from read_parquet(?)
-        where kind_detai='rail' or kind in ('ng','du') order by fid""",
-        [str(modern)],
-    )
-    while batch := rows.fetchmany(2048):
-        for kind, name, geom in batch:
-            stats[kind] += 1
-            track = shapely.from_wkb(geom)
-            if mask.intersects(track):
-                track = track.difference(mask)
-            for line in shapely.get_parts(track):
-                if line.geom_type == "LineString":
-                    add(list(line.coords), 0, 0, _traffic(kind, name or ""))
+    for a, b, code, service in graded_tracks(modern, survey):
+        add([a, b], 0, code, service)
     # Only modern records (start == 0) reuse the end year for the deck
     # style and endpoint heights. Old modern records have a zero here.
     raw = zlib.decompress((survey / "survey.zlib").read_bytes())

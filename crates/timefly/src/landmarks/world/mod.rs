@@ -9,6 +9,7 @@ mod angkor;
 mod architecture;
 mod campuses;
 mod churches;
+mod city;
 mod colleges;
 mod forts;
 mod konark;
@@ -197,7 +198,7 @@ pub(super) fn build(id: &str, phase: Option<&str>, lod: Lod) -> Option<Model> {
         "tivoli-flyer" => theme_parks::tivoli_flyer(&mut s),
         "ferrari-world" => theme_parks::ferrari_world(&mut s),
         "lotte-adventure" => theme_parks::lotte_adventure(&mut s),
-        _ => return None,
+        _ => city::build(&mut s, id)?,
     }
     Some(s.m)
 }
