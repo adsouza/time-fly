@@ -345,6 +345,11 @@ fn bay_area_courtyard_and_shipping_channels_stay_open() {
     assert!(occupied(&park, 207., 8., 0.));
     assert!(!occupied(&park, 0., 8., 0.));
     let bridge = at("sanfrancisco-san-franciscooakland-bay-bridge", 1936);
+    for x in [1478., 1550., 1602., 1652.] {
+        assert!(occupied(&bridge, x, 62., -2.));
+        assert!(!occupied(&bridge, x, 66., -2.));
+        assert!(occupied(&bridge, x, 75., -2.));
+    }
     for x in [-775., 775.] {
         assert!(occupied(&bridge, x, 61., 0.));
         assert!(!occupied(&bridge, x, 40., 0.));

@@ -392,7 +392,11 @@ impl SurveyPacks<'_, '_> {
                 }
             }
         }
-        (!waiting).then_some(inputs)
+        if waiting {
+            return None;
+        }
+        inputs.roads.collect_landings(source, key);
+        Some(inputs)
     }
 }
 
@@ -672,6 +676,12 @@ impl Inputs {
                     .copied()
                     .fold(DVec2::splat(f64::NEG_INFINITY), DVec2::max);
                 if min.cmpgt(hi + SURVEY_REACH_M).any() || max.cmplt(lo - SURVEY_REACH_M).any() {
+                    continue;
+                }
+                if matches!(layer, Layer::Buildings | Layer::OsmBuildings)
+                    && row.min_height == 0.
+                    && self.roads.covers_landing(min, max, &flat, &triangles)
+                {
                     continue;
                 }
                 if *layer == Layer::OsmBuildings {

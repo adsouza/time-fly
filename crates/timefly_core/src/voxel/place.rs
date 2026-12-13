@@ -48,6 +48,7 @@ use crate::hydrology::params::RIBBON_NONE_M;
 use crate::region::biome::{BiomeClass, effective_biome, rock_exposure, vegetation_era};
 use crate::region::frame::{EARTH_RADIUS_M, FrameBasis};
 use crate::region::grid::{ECOLOGY_ROUGHNESS, RegionGrid};
+use crate::region::ground_feature::GroundFeature;
 use crate::region::noise::{fbm, hash3};
 use crate::settlement::SettlementField;
 use crate::spatial::{
@@ -271,7 +272,12 @@ pub fn decide(field: &RockField, kind: RockKind, cell: &LatticeCell) -> Option<R
     let water = blended_water(grid, x, z);
     let wet = water.thickness_m > WET_M;
     let standing = water.ribbon_m >= RIBBON_NONE_M as f32;
-    let sea = wet && standing && water.level_m.abs() < SEA_LEVEL_TOLERANCE_M;
+    // Level tidal channels such as the Thames can look exactly like
+    // shallow sea beside steep banks. Keep their navigable water clear.
+    let sea = wet
+        && standing
+        && water.level_m.abs() < SEA_LEVEL_TOLERANCE_M
+        && GroundFeature::gorge_water_at(grid.ground_features(), x as f32, z as f32).is_none();
     if wet && !sea {
         return None;
     }

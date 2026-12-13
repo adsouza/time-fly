@@ -4,6 +4,12 @@ Time Fly supplements the historical surveys with [OpenStreetMap](https://www.ope
 
 Of the 3,471,832 included building records, 3,257,236 fall outside the two selective regions. Of the 327,556 roads and paths, 327,413 fall outside them. The extract excludes 232 building records and one road with placeholder years. A further 81 outer ways are covered by their parent multipolygons.
 
+## Maputo at the end of 2018
+
+The opening-year view of the Maputo–Katembe Bridge uses a separate [street and building survey](https://github.com/adsouza/time-fly-data/tree/29821eafd43d0b3a3a833645690b5b0df075c59a/sources/maputo-2018) from [Geofabrik’s Mozambique archive](https://download.geofabrik.de/africa/mozambique.html). The January 1 extract has a last local edit on December 31, 2018. Its 2,098 roads and paths and 38,702 footprints supplement the worldwide counts above for 2018 only. The survey establishes presence in that observation year. Construction dates, widths and heights are often unknown. The custom deck replaces both elevated carriageways. Two buildings covered by the worldwide selection are excluded.
+
+The six additional packs follow the worldwide packs. After the worldwide bake, run the linked survey script to append them to the two indexes. The country and metro statistics below describe the worldwide selection.
+
 ## Scope
 
 The worldwide pass selects buildings, parts, building points, multipolygons, dated building assemblies and supported highway ways with an explicit `start_date` or `start_date:edtf`. An OSM route's inauguration does not establish the age of the streets on its itinerary. Survey dates, edit timestamps and imagery dates do not establish a start either.
@@ -41,7 +47,7 @@ In 1991 the five leading countries account for 79% of geographically assigned OS
 
 ## Reading the database
 
-Each index lists spatial and temporal envelopes for full packs. A TRD1 directory identifies up to 32 frames, each with its own bounds and a Zstandard payload of dated rows. The [building packs](https://github.com/adsouza/time-fly-data/tree/24d30322500086c96ced058f42df65768fe651ab/osm-buildings/) have the same row format as historical roofs. The [road packs](https://github.com/adsouza/time-fly-data/tree/24d30322500086c96ced058f42df65768fe651ab/osm-roads/) follow the historical road row format. Subtract 2⁴⁸ from the row ID to obtain the ledger key. The quotient on division by four is the OSM ID and remainders 0, 1 and 2 identify nodes, ways and relations. The [compressed date ledgers](https://github.com/adsouza/time-fly-data/tree/24d30322500086c96ced058f42df65768fe651ab/sources/) store the key followed by the original start, start EDTF, end and end EDTF tags.
+Each index lists spatial and temporal envelopes for full packs. A TRD1 directory identifies up to 32 frames, each with its own bounds and a Zstandard payload of dated rows. The [building packs](https://github.com/adsouza/time-fly-data/tree/29821eafd43d0b3a3a833645690b5b0df075c59a/osm-buildings/) have the same row format as historical roofs. The [road packs](https://github.com/adsouza/time-fly-data/tree/29821eafd43d0b3a3a833645690b5b0df075c59a/osm-roads/) follow the historical road row format. Subtract 2⁴⁸ from the row ID to obtain the ledger key. The quotient on division by four is the OSM ID and remainders 0, 1 and 2 identify nodes, ways and relations. The [compressed date ledgers](https://github.com/adsouza/time-fly-data/tree/29821eafd43d0b3a3a833645690b5b0df075c59a/sources/) store the key followed by the original start, start EDTF, end and end EDTF tags.
 
 Full native packages include both pack directories. Slim packages include roads and download buildings as needed. The browser streams both layers from the [data repository](https://github.com/adsouza/time-fly-data) at the commit in [revision.txt](revision.txt). Native builds prefer installed assets and check cached and downloaded OSM data against the [pack sizes and SHA-256 hashes](packs.json). [Modern](../../modern/) and [OpenHistoricalMap](../../historical/) packs have their own revisions and checksums.
 

@@ -29,6 +29,7 @@ fn the_causeway_runs_from_the_mount_to_the_mainland_and_ramps_to_its_ground() {
     let [l, _] = entry().footprint.rect;
     for year in [1879, 2014] {
         let mut p = stage(year);
+        let original = Causeway::from_params(&p).unwrap();
         p.insert("approach_end_m".into(), serde_json::json!([0.5, 7.0]));
         let c = Causeway::from_params(&p).unwrap();
         let (first, last) = (c.course[0], *c.course.last().unwrap());
@@ -36,6 +37,11 @@ fn the_causeway_runs_from_the_mount_to_the_mainland_and_ramps_to_its_ground() {
         // Ends on the footprint's centre line, where the shell samples the drawn ground.
         assert!(last.z.abs() < 1.0, "{last}");
         assert!((last.y - 7.0).abs() < 1e-3);
+        let n = original.course.len();
+        assert_eq!(&c.course[..n - 1], &original.course[..n - 1]);
+        let foot = c.course[n - 1];
+        assert!(((last - foot).xz().length() - RAMP_M).abs() < 1e-3);
+        assert!(foot.y <= original.course[n - 1].y);
         let m = causeway(&p, Lod::Mid).unwrap();
         assert!(hits(&m, last - Vec3::Y));
         assert!(m.colliders.len() < 450, "{}", m.colliders.len());

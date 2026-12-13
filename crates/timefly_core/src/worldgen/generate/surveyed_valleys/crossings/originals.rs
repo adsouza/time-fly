@@ -57,8 +57,22 @@ impl Site<'_> {
                 }
             }
             "mont-saint-michel-causeway" => {
-                self.landing(-959., -11., 2.5, 10., 18.);
-                self.landing(959., 0., 4., 20., 50.);
+                // The straight causeway met the mount farther south than
+                // the replacement jetty. Seat each end of the active course.
+                if let Some(course) = self
+                    .p
+                    .stage
+                    .params
+                    .get("course_m")
+                    .and_then(|v| v.as_array())
+                    && let [first, .., last] = course.as_slice()
+                {
+                    for (point, width, blend) in [(first, 10., 18.), (last, 20., 50.)] {
+                        if let Ok([x, z, h]) = serde_json::from_value::<[f64; 3]>(point.clone()) {
+                            self.landing(x, z, h, width, blend);
+                        }
+                    }
+                }
             }
             "golden-gate-bridge" => {
                 // Restore the Fort Point approach on the south shore. The
@@ -68,31 +82,62 @@ impl Site<'_> {
             }
             "hell-gate-bridge" => self.course(&[[0., -160.], [0., 160.]], 109.),
             "ponte-vecchio" => {
-                // Leave the surveyed Arno bed intact. Fit the two quays
-                // to the outside faces of the stone abutments.
-                self.bank([-58., -48.], [-12., 12.], 8.1, 8.);
-                self.bank([48., 58.], [-12., 12.], 8.1, 8.);
+                // The earlier timber deck sits 40 cm below the stone street.
+                let timber = self.p.stage.params.get("timber").and_then(|v| v.as_bool());
+                let quay = if timber == Some(true) { 7.7 } else { 8.1 };
+                self.bank([-58., -48.], [-12., 12.], quay, 8.);
+                self.bank([48., 123.], [-12., 12.], quay, 8.);
+                // The northern street reaches the mapped network beyond
+                // the steep edge of the coarse Arno cut.
+                self.bank([116., 205.], [-19., 19.], 8.2, 66.);
             }
             "pont-du-gard" => {
-                // The existing Gardon gorge supplies the bed and water.
-                // Recess the road into the two limestone terraces without
-                // flattening the river or moving its low-water line.
-                self.bank([-110., -90.], [-12., 16.], 21.7, 12.);
+                // The upper arcade projects past the piers of the middle
+                // tier on both sides. Step the limestone up under its outer
+                // feet, keeping the lower terrace and Gardon bed clear.
+                self.bank([-110., -90.], [-12., 16.], 22., 12.);
                 self.bank([38., 80.], [-12., 16.], 21.7, 12.);
+                // Pads are evaluated after the Gardon gorge cuts. A bank
+                // alone is cut back to the river terrace under the west piers.
+                let road =
+                    self.p.stage.params.get("phase").and_then(|v| v.as_str()) == Some("road");
+                let mut seat = |at, half, level, shoulder| {
+                    self.records.push(GroundFeature::pad(
+                        self.point(at),
+                        half,
+                        self.p.axis.to_angle() as f32,
+                        self.base as f32 + level,
+                        shoulder,
+                    ));
+                };
+                seat([-139., 0.], [18., 5.], 41.6, 12.);
+                seat([140.5, 0.], [12.5, 5.], 41.6, 12.);
+                if road {
+                    // The Pitot approaches turn along the lower terraces.
+                    seat([-106., -31.], [9., 28.], 21.9, 8.);
+                    seat([72., -31.], [9., 28.], 21.9, 8.);
+                }
             }
             "millau-viaduct" => {
                 // The Tarn passes between the second and third piers, far
                 // from the centre of the deck. The road climbs to the south.
-                self.course(
+                // The valley survey puts the Tarn at 340–342 m, below
+                // the model origin. Give the sloping banks room to blend
+                // across coarse terrain triangles visible from the viaduct.
+                self.bed_at(
                     &[
-                        [-963., -600.],
-                        [-680., -300.],
+                        [-960., -600.],
+                        [-780., -480.],
+                        [-710., -300.],
+                        [-600., -100.],
                         [-570., 0.],
                         [-540., 190.],
-                        [-470., 400.],
+                        [-480., 340.],
                         [-480., 640.],
                     ],
                     24.,
+                    42.,
+                    super::TARN_LEVEL_M,
                 );
                 self.bank([-1280., -1227.], [-28., 28.], 227.7, 130.);
                 self.bank([1228., 1280.], [-28., 28.], 302., 130.);
@@ -113,7 +158,7 @@ impl Site<'_> {
                 self.bank([263., 345.], [-32., 32.], 5., 44.);
             }
             "newyorkcity-george-washington-bridge" => {
-                self.landing(-725., 0., 67., 35., 145.);
+                self.bank([-852., -723.], [-35., 35.], 66.9, 145.);
                 self.landing(1050., 0., 40., 36., 106.);
             }
             "newyorkcity-verrazzanonarrows-bridge" => {
@@ -122,7 +167,10 @@ impl Site<'_> {
             }
             "sanfrancisco-san-franciscooakland-bay-bridge" => {
                 self.landing(-1925., 0., 26., 28., 135.);
-                self.landing(1550., 0., 63., 42., 148.);
+                // At the east portal the 6.4 m road lift brings the
+                // mapped viaduct to the tunnel floor at 63 m.
+                self.bank([1646., 1710.], [-32., 32.], 56.4, 116.);
+                self.landing(1550., 0., 63., 42., 78.);
             }
             "london-millennium-bridge" => {
                 self.landing(-162.5, 0., 9.8, 8., 29.);
@@ -189,8 +237,19 @@ impl Site<'_> {
                     49.,
                 );
             }
-            "amsterdam-magere-brug" => self.quay(40., 4., 34., 132.),
-            "amsterdam-torensluis" => self.quay(20.5, 4., 15., 124.),
+            "amsterdam-magere-brug" | "amsterdam-torensluis" => {
+                let (half, water, run) = if name == "amsterdam-magere-brug" {
+                    (40., 34., 132.)
+                } else {
+                    (20.5, 15., 124.)
+                };
+                self.quay(half, 4., water, run);
+                // The coarse river mask extends past the abutment. Carry the
+                // narrow stone quays along the canal on both sides of the deck.
+                for x in [-half - 11., half + 11.] {
+                    self.bank([x - 12., x + 12.], [-80., 80.], 3.9, 12.);
+                }
+            }
             "copenhagen-circle-bridge" => {
                 // The coarse harbour mask swallows both Christianshavn
                 // quays. Keep the opening between them up the canal.
@@ -249,6 +308,12 @@ impl Site<'_> {
             }
             "austin-ann-w-richards-congress-avenue-bridge" => {
                 self.quay(145., 15., 118., 120.);
+                // The coarse Colorado runs a second time behind the north
+                // abutment, 22 m above the surveyed river. Carry the local
+                // water datum across that displaced ribbon and let Congress
+                // Avenue climb the remaining five metres to the street.
+                self.water([181., -210.], [181., 210.], 80.);
+                self.bank([145., 158.], [-19., 19.], 14.9, 92.);
                 self.course(
                     &[
                         [146., -1240.],

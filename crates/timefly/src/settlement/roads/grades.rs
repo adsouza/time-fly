@@ -1,6 +1,7 @@
 //! A tile's ordinary and profiled roads, collected across dated frames before drawing.
 //! A grade travels along shared map vertices, never across intersecting lines.
 use super::*;
+mod approaches;
 use bevy::math::I64Vec2;
 use std::collections::VecDeque;
 
@@ -17,6 +18,7 @@ pub(in crate::settlement) struct Network {
     queue: VecDeque<I64Vec2>,
     edges: Vec<Edge>,
     profiles: Vec<freeway::Segment>,
+    landings: Vec<approaches::Landing>,
 }
 
 #[derive(Clone, Default)]
@@ -98,7 +100,10 @@ impl Network {
     }
 
     pub(in crate::settlement) fn pending(&self) -> bool {
-        !self.edges.is_empty() || !self.profiles.is_empty() || !self.queue.is_empty()
+        !self.landings.is_empty()
+            || !self.edges.is_empty()
+            || !self.profiles.is_empty()
+            || !self.queue.is_empty()
     }
 
     // Keep both the graph walk and tessellation incremental on the browser.
@@ -121,6 +126,7 @@ impl Network {
         if !self.queue.is_empty() {
             return;
         }
+        self.draw_landings(source, key, survey);
         for _ in 0..128 {
             if let Some(profile) = self.profiles.pop() {
                 let heights = [profile.start, profile.end].map(|p| self.nodes[&node(p)].lift);
