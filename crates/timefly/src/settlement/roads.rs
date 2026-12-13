@@ -374,6 +374,13 @@ mod tests {
             .landmarks()
             .find(|p| p.entry.id == "crossing-erasmus")
             .unwrap();
+        // The surveyed Rotterdam lanes curve up to 54 m off the model
+        // axis. A surviving lane used to block the exit under the deck.
+        for (x, z) in [(-230., 54.), (-99., 33.), (298., -16.)] {
+            let lane = p.point(x, z);
+            assert!(landmark_span(&source, lane, p.axis));
+            assert!(!landmark_span(&source, lane, p.axis.perp()));
+        }
         assert!(landmark_span(&source, p.centre, p.axis));
         assert!(!landmark_span(&source, p.centre, p.axis.perp()));
     }
