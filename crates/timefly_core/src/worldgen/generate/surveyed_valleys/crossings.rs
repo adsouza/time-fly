@@ -8,6 +8,8 @@ use crate::region::ground_feature::GroundShape;
 
 mod originals;
 
+const TARN_LEVEL_M: f32 = 341.;
+
 const RECORD: usize = 24 + 2 + 81 * 81 * 2;
 const DATA: &[u8] = include_bytes!("../../../../../../data/landmarks/sites/bridge-valleys.bin");
 
@@ -53,7 +55,12 @@ pub(super) fn grade(grid: &mut RegionGrid) {
         if !matches!(name, "rialto" | "old-london")
             && let Some(map) = survey(name, p.entry.anchor)
         {
-            surround(&mut grid.inner, &p, &map, base);
+            let level = if name == "millau-viaduct" {
+                f64::from(TARN_LEVEL_M)
+            } else {
+                base
+            };
+            surround(&mut grid.inner, &p, &map, level);
         }
         if name == "ponte-vecchio" {
             // The narrow Arno is carved after the ecology pass. Its coarse
@@ -186,6 +193,10 @@ impl Site<'_> {
     }
 
     fn bed(&mut self, line: &[[f64; 2]], half: f32, shoulder_m: f32) {
+        self.bed_at(line, half, shoulder_m, self.base as f32);
+    }
+
+    fn bed_at(&mut self, line: &[[f64; 2]], half: f32, shoulder_m: f32, level: f32) {
         for pair in line.windows(2) {
             let (a, b) = (self.point(pair[0]), self.point(pair[1]));
             let d = bevy_math::Vec2::from(b) - bevy_math::Vec2::from(a);
@@ -193,14 +204,15 @@ impl Site<'_> {
             self.cuts.push(GroundFeature {
                 centre: centre.to_array(),
                 half_span_m: d.length() * 0.5,
-                elevation_m: self.base as f32 - 2.,
+                elevation_m: level - 2.,
                 shape: GroundShape::Bed {
                     yaw_rad: d.to_angle(),
                     half_width_m: half,
                     shoulder_m,
                 },
             });
-            self.water(pair[0], pair[1], half + 18.);
+            self.records
+                .push(GroundFeature::gorge_water(a, b, [level; 2], half + 18.));
         }
     }
 
@@ -796,19 +808,42 @@ mod tests {
     }
 
     #[test]
+    fn tarn_waterline_follows_the_valley_survey_under_millau() {
+        let (grid, p) = graded_site("millau-viaduct", 2004);
+        for (x, z) in [(-780., -480.), (-570., 0.), (-555., 95.), (-480., 420.)] {
+            for offset in [-20., 0., 20.] {
+                let q = p.point(x + offset, z);
+                let w = crate::terrain::blended_water(&grid, q.x, q.y);
+                assert!((340.0..=342.0).contains(&w.level_m) && w.thickness_m > 1.9);
+            }
+        }
+    }
+
+    #[test]
     fn gardon_terraces_support_the_outer_aqueduct_piers() {
         for year in [50, 1500, 1747] {
-            let (grid, p) = graded_site("pont-du-gard", year);
+            let (mut grid, p) = graded_site("pont-du-gard", year);
+            crate::works::grade(&mut grid, &crate::terrain::drawn::field_wet);
+            let arch = p.point(-16., 0.);
+            assert!(drawn_wet(&grid, arch.x, arch.y));
             let height = |x, z| {
                 let q = p.point(x, z);
                 f64::from(blended_height_m(&grid, q.x, q.y)) - p.entry.ground.height_m.unwrap()
             };
-            for x in [-138., -122.32, 128.56, 136.4] {
+            for x in [-138., -130.16, -122.32, 128.56, 136.4] {
                 let y = height(x, 0.);
                 assert!((41.37..42.).contains(&y), "{year} at {x} got {y}");
             }
             assert!(height(-97., 0.) >= 21.87);
             assert!((height(-101., -5.9) - 21.85).abs() < 0.3);
+            if year == 1747 {
+                for d in 0..=50 {
+                    let t = f64::from(d);
+                    for x in [-101. - t * 0.18, 67. + t * 0.18] {
+                        assert!((height(x, -5.9 - t) - 21.85).abs() < 0.3);
+                    }
+                }
+            }
         }
     }
 

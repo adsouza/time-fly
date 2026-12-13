@@ -103,7 +103,10 @@ fn landings(p: &Placed, mut emit: impl FnMut(Landing)) {
             // At the mount the road meets the gate. Only continue inland.
             lane([959., 0.], [1., 0.], 7.);
         }
-        "pont-du-gard" if phase == Some("road") => ends([-101., -5.9], [67., -5.9], 5.),
+        "pont-du-gard" if phase == Some("road") => {
+            lane([-101., -5.9], [-0.18, -1.], 5.);
+            lane([67., -5.9], [0.18, -1.], 5.);
+        }
         "sandiego-san-diegocoronado-bridge" => {
             lane([-1110., -368.], [-73., -216.], 13.);
             lane([1181., -196.], [125., -44.], 13.);

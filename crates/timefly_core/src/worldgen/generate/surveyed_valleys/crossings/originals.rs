@@ -94,22 +94,47 @@ impl Site<'_> {
                 // feet, keeping the lower terrace and Gardon bed clear.
                 self.bank([-110., -90.], [-12., 16.], 22., 12.);
                 self.bank([38., 80.], [-12., 16.], 21.7, 12.);
-                self.bank([-157., -121.], [-9., 10.], 41.6, 18.);
-                self.bank([128., 153.], [-9., 10.], 41.6, 18.);
+                // Pads are evaluated after the Gardon gorge cuts. A bank
+                // alone is cut back to the river terrace under the west piers.
+                let road =
+                    self.p.stage.params.get("phase").and_then(|v| v.as_str()) == Some("road");
+                let mut seat = |at, half, level, shoulder| {
+                    self.records.push(GroundFeature::pad(
+                        self.point(at),
+                        half,
+                        self.p.axis.to_angle() as f32,
+                        self.base as f32 + level,
+                        shoulder,
+                    ));
+                };
+                seat([-139., 0.], [18., 5.], 41.6, 12.);
+                seat([140.5, 0.], [12.5, 5.], 41.6, 12.);
+                if road {
+                    // The Pitot approaches turn along the lower terraces.
+                    seat([-106., -31.], [9., 28.], 21.9, 8.);
+                    seat([72., -31.], [9., 28.], 21.9, 8.);
+                }
             }
             "millau-viaduct" => {
                 // The Tarn passes between the second and third piers, far
                 // from the centre of the deck. The road climbs to the south.
-                self.course(
+                // The valley survey puts the Tarn at 340–342 m, below
+                // the model origin. Give the sloping banks room to blend
+                // across coarse terrain triangles visible from the viaduct.
+                self.bed_at(
                     &[
-                        [-963., -600.],
-                        [-680., -300.],
+                        [-960., -600.],
+                        [-780., -480.],
+                        [-710., -300.],
+                        [-600., -100.],
                         [-570., 0.],
                         [-540., 190.],
-                        [-470., 400.],
+                        [-480., 340.],
                         [-480., 640.],
                     ],
                     24.,
+                    42.,
+                    super::TARN_LEVEL_M,
                 );
                 self.bank([-1280., -1227.], [-28., 28.], 227.7, 130.);
                 self.bank([1228., 1280.], [-28., 28.], 302., 130.);
