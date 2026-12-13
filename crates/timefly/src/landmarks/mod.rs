@@ -13,7 +13,7 @@
 //!
 //! A landmark on a pad is seated on the lowest drawn ground under its footprint's centre,
 //! corners and edge midpoints, sunk [`EMBED_M`], so no corner floats; the analytic pad (plan
-//! Task 3) flattens its ground. A landmark on fixed ground (a bridge) stands at its table height,
+//! Task 3) flattens its ground. A landmark on fixed ground (a bridge) uses its table or sampled crossing height,
 //! and its model is told the drawn ground's height at the two ends of its footprint
 //! (`approach_end_m`), so its approaches run down to the streets.
 
@@ -168,16 +168,42 @@ pub fn seat(grid: &RegionGrid, settings: &LodSettings, p: &Placed) -> (f64, Opti
     match p.entry.ground.kind {
         GroundKind::Pad => (seat_m(grid, settings, p), None),
         GroundKind::Fixed => {
-            let base = p.entry.ground.height_m.unwrap_or(0.0);
-            let end = |along: f64| {
-                let q = p.point(along, 0.0);
-                let ground = f64::from(drawn_ground_m(grid, settings, q.x, q.y, 0));
-                ((ground - base - EMBED_M).max(END_FLOOR_M)) as f32
-            };
             let reach = p.half.x - END_INSET_M;
-            (base, Some([end(-reach), end(reach)]))
+            let banks = [-reach, reach].map(|along| {
+                let q = p.point(along, 0.0);
+                f64::from(drawn_ground_m(grid, settings, q.x, q.y, 0))
+            });
+            let mut base = p.entry.ground.height_m.unwrap_or(0.0);
+            // Inland water and narrow gorges may be at a different height
+            // in the terrain mesh. Leave the terrain itself undisturbed.
+            if let Some(deck) = p
+                .stage
+                .params
+                .get("crossing_deck_m")
+                .and_then(Value::as_f64)
+            {
+                let q = p.centre;
+                let water = timefly_core::terrain::blended_water(grid, q.x, q.y);
+                base = if water.ribbon_m >= 0. && water.thickness_m > 0. {
+                    f64::from(water.level_m)
+                } else {
+                    let floor = f64::from(drawn_ground_m(grid, settings, q.x, q.y, 0));
+                    crossing_base(base, floor, banks, deck)
+                };
+            }
+            let ends = banks.map(|ground| ((ground - base - EMBED_M).max(END_FLOOR_M)) as f32);
+            (base, Some(ends))
         }
     }
+}
+
+// If the canyon has been smoothed out, sink the foundations but keep
+// some clearance beneath the deck. Never float them above the ground.
+fn crossing_base(datum: f64, floor: f64, banks: [f64; 2], deck: f64) -> f64 {
+    let lower_bank = banks[0].min(banks[1]);
+    datum
+        .max(lower_bank - deck)
+        .clamp(floor - 0.7 * deck, floor)
 }
 
 /// The turn about `+y` that takes model `+x` onto the footprint's axis.
@@ -442,6 +468,13 @@ mod tests {
     use timefly_core::flight::obstacles::Obstacle;
     use timefly_core::geo::{geo_to_render, latlon_to_geo};
     use timefly_core::region::grid::RegionSpec;
+
+    #[test]
+    fn crossing_seat_keeps_the_deck_above_a_smoothed_gorge() {
+        assert_eq!(crossing_base(100., 100., [180., 200.], 100.), 100.);
+        assert_eq!(crossing_base(100., 200., [200., 200.], 100.), 130.);
+        assert_eq!(crossing_base(100., 60., [70., 75.], 10.), 60.);
+    }
 
     fn giza(year: i32) -> Vec<Placed> {
         landmarks::for_region(&RegionSpec::new(

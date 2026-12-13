@@ -78872,6 +78872,698 @@
           "top_m": 21.0
         }
       ]
+    },
+    {
+      "id": "crossing-stari-most",
+      "rank": 894,
+      "group": "crossing-stari-most",
+      "name": "Stari Most",
+      "category": "bridge",
+      "anchor": [43.337271, 17.8150918],
+      "yaw_deg": 78,
+      "footprint": {
+        "rect": [53, 21]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 40,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1566,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-stari-most",
+            "crossing_deck_m": 22
+          },
+          "caption": "Stone arch, 1566",
+          "sources": [
+            "https://whc.unesco.org/en/activities/1299",
+            "https://en.wikipedia.org/wiki/Stari_Most"
+          ],
+          "top_m": 35.0
+        },
+        {
+          "from": 1993,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-stari-most",
+            "crossing_deck_m": 22,
+            "phase": "gap"
+          },
+          "caption": "Span destroyed, 1993",
+          "sources": [
+            "https://whc.unesco.org/en/activities/1299",
+            "https://en.wikipedia.org/wiki/Stari_Most"
+          ],
+          "top_m": 35.0
+        },
+        {
+          "from": 2004,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-stari-most",
+            "crossing_deck_m": 22
+          },
+          "caption": "Reconstructed arch, 2004",
+          "sources": [
+            "https://whc.unesco.org/en/activities/1299",
+            "https://en.wikipedia.org/wiki/Stari_Most"
+          ],
+          "top_m": 35.0
+        }
+      ]
+    },
+    {
+      "id": "crossing-golden",
+      "rank": 895,
+      "group": "crossing-golden",
+      "name": "Golden Bridge",
+      "category": "bridge",
+      "anchor": [15.9949319, 107.9961845],
+      "yaw_deg": 132,
+      "footprint": {
+        "rect": [125, 50]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 1390,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2018,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-golden",
+            "crossing_deck_m": 18
+          },
+          "caption": "Bà Nà Hills, Vietnam, 2018",
+          "sources": [
+            "https://vietnam.travel/things-to-do/explore-ba-na-hills/",
+            "https://en.wikipedia.org/wiki/Golden_Bridge_(Vietnam)"
+          ],
+          "top_m": 28.6
+        }
+      ]
+    },
+    {
+      "id": "crossing-kintai",
+      "rank": 896,
+      "group": "crossing-kintai",
+      "name": "Kintai Bridge",
+      "category": "bridge",
+      "anchor": [34.167648, 132.1783235],
+      "yaw_deg": 127,
+      "footprint": {
+        "rect": [195, 16]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 6,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1673,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-kintai",
+            "crossing_deck_m": 9
+          },
+          "caption": "Timber arches, 1673",
+          "sources": [
+            "https://www.japan.travel/en/spot/2191/",
+            "https://en.wikipedia.org/wiki/Kintai_Bridge"
+          ],
+          "top_m": 10.5
+        },
+        {
+          "from": 1950,
+          "state": "gone",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-kintai",
+            "crossing_deck_m": 9
+          },
+          "caption": "Lost in flood, 1950",
+          "sources": [
+            "https://www.japan.travel/en/spot/2191/",
+            "https://en.wikipedia.org/wiki/Kintai_Bridge"
+          ]
+        },
+        {
+          "from": 1953,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-kintai",
+            "crossing_deck_m": 9
+          },
+          "caption": "Rebuilt arches, 1953",
+          "sources": [
+            "https://www.japan.travel/en/spot/2191/",
+            "https://en.wikipedia.org/wiki/Kintai_Bridge"
+          ],
+          "top_m": 10.5
+        }
+      ]
+    },
+    {
+      "id": "crossing-landwasser",
+      "rank": 897,
+      "group": "crossing-landwasser",
+      "name": "Landwasser Viaduct",
+      "category": "bridge",
+      "anchor": [46.680875, 9.6759611],
+      "yaw_deg": 116,
+      "footprint": {
+        "rect": [136, 37]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 980,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1902,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-landwasser",
+            "crossing_deck_m": 65
+          },
+          "caption": "Filisur, Switzerland, 1902",
+          "sources": [
+            "https://www.graubuenden.ch/en/attractions/landwasserviadukt",
+            "https://en.wikipedia.org/wiki/Landwasser_Viaduct"
+          ],
+          "top_m": 76.8
+        }
+      ]
+    },
+    {
+      "id": "crossing-dom-luis",
+      "rank": 898,
+      "group": "crossing-dom-luis",
+      "name": "Dom Luís I Bridge",
+      "category": "bridge",
+      "anchor": [41.139908, -8.6094076],
+      "yaw_deg": 167,
+      "footprint": {
+        "rect": [400, 25]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1886,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-dom-luis",
+            "phase": "upper"
+          },
+          "caption": "Upper deck, 1886",
+          "sources": [
+            "https://servicos.infraestruturasdeportugal.pt/pt-pt/a-descobrir/obras-de-arte/ponte-luiz-i",
+            "https://visitporto.travel/en-GB/poi/5cd04b46f979e00001234af3",
+            "https://en.wikipedia.org/wiki/Dom_Lu%C3%ADs_I_Bridge"
+          ],
+          "top_m": 60.0
+        },
+        {
+          "from": 1888,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-dom-luis"
+          },
+          "caption": "Both decks, 1888",
+          "sources": [
+            "https://servicos.infraestruturasdeportugal.pt/pt-pt/a-descobrir/obras-de-arte/ponte-luiz-i",
+            "https://visitporto.travel/en-GB/poi/5cd04b46f979e00001234af3",
+            "https://en.wikipedia.org/wiki/Dom_Lu%C3%ADs_I_Bridge"
+          ],
+          "top_m": 60.0
+        }
+      ]
+    },
+    {
+      "id": "crossing-khaju",
+      "rank": 899,
+      "group": "crossing-khaju",
+      "name": "Khaju Bridge",
+      "category": "bridge",
+      "anchor": [32.6368079, 51.6833107],
+      "yaw_deg": 167,
+      "footprint": {
+        "rect": [145, 27]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 1560,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1650,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-khaju",
+            "crossing_deck_m": 5
+          },
+          "caption": "Isfahan, Iran, 1650",
+          "sources": [
+            "https://www.archnet.org/sites/2714",
+            "https://en.wikipedia.org/wiki/Khaju_Bridge"
+          ],
+          "top_m": 13.3
+        }
+      ]
+    },
+    {
+      "id": "crossing-puente-nuevo",
+      "rank": 900,
+      "group": "crossing-puente-nuevo",
+      "name": "Puente Nuevo",
+      "category": "bridge",
+      "anchor": [36.7407202, -5.1658804],
+      "yaw_deg": 149,
+      "footprint": {
+        "rect": [70, 24]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 630,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1793,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-puente-nuevo",
+            "crossing_deck_m": 98
+          },
+          "caption": "Ronda, Spain, 1793",
+          "sources": [
+            "https://info.turismoderonda.es/wp-content/uploads/2024/09/PUENTE-NUEVO-ING.pdf#page=1",
+            "https://en.wikipedia.org/wiki/Puente_Nuevo"
+          ],
+          "top_m": 99.0
+        }
+      ]
+    },
+    {
+      "id": "crossing-chengyang",
+      "rank": 901,
+      "group": "crossing-chengyang",
+      "name": "Chengyang Wind and Rain Bridge",
+      "category": "bridge",
+      "anchor": [25.900405, 109.638071],
+      "yaw_deg": 74,
+      "footprint": {
+        "rect": [70, 12]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 250,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1912,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-chengyang",
+            "crossing_deck_m": 6
+          },
+          "caption": "Sanjiang, China, 1912",
+          "sources": [
+            "https://www.travelchinaguide.com/attraction/guangxi/sanjiang/winds_rain.htm",
+            "https://en.wikipedia.org/wiki/Chengyang_Bridge"
+          ],
+          "top_m": 17.1
+        }
+      ]
+    },
+    {
+      "id": "crossing-victoria-falls",
+      "rank": 902,
+      "group": "crossing-victoria-falls",
+      "name": "Victoria Falls Bridge",
+      "category": "bridge",
+      "anchor": [-17.928294, 25.8571538],
+      "yaw_deg": 144,
+      "footprint": {
+        "rect": [216, 36]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 805,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1905,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-victoria-falls",
+            "crossing_deck_m": 128
+          },
+          "caption": "Zambia and Zimbabwe, 1905",
+          "sources": [
+            "https://www.asce.org/about-civil-engineering/history-and-heritage/historic-landmarks/victoria-falls-bridge/",
+            "https://en.wikipedia.org/wiki/Victoria_Falls_Bridge"
+          ],
+          "top_m": 128.2
+        }
+      ]
+    },
+    {
+      "id": "crossing-gateshead",
+      "rank": 903,
+      "group": "crossing-gateshead",
+      "name": "Gateshead Millennium Bridge",
+      "category": "bridge",
+      "anchor": [54.9696651, -1.5997484],
+      "yaw_deg": 339,
+      "footprint": {
+        "rect": [144, 74]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2001,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-gateshead"
+          },
+          "caption": "Gateshead and Newcastle, England, 2001",
+          "sources": [
+            "https://sitelines.newcastle.gov.uk/SMR/10865",
+            "https://en.wikipedia.org/wiki/Gateshead_Millennium_Bridge"
+          ],
+          "top_m": 51.2
+        }
+      ]
+    },
+    {
+      "id": "crossing-jk",
+      "rank": 904,
+      "group": "crossing-jk",
+      "name": "Juscelino Kubitschek Bridge",
+      "category": "bridge",
+      "anchor": [-15.8240597, -47.8299261],
+      "yaw_deg": 151,
+      "footprint": {
+        "rect": [1205, 68]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 1000,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2002,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-jk",
+            "crossing_deck_m": 21
+          },
+          "caption": "Brasília, Brazil, 2002",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Juscelino_Kubitschek_Bridge"
+          ],
+          "top_m": 63.4
+        }
+      ]
+    },
+    {
+      "id": "crossing-vizcaya",
+      "rank": 905,
+      "group": "crossing-vizcaya",
+      "name": "Vizcaya Bridge",
+      "category": "bridge",
+      "anchor": [43.3232079, -3.0171349],
+      "yaw_deg": 55,
+      "footprint": {
+        "rect": [263, 19]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1893,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-vizcaya"
+          },
+          "caption": "Transporter, 1893",
+          "sources": [
+            "https://whc.unesco.org/en/list/1217/",
+            "https://en.wikipedia.org/wiki/Vizcaya_Bridge"
+          ],
+          "top_m": 61.2
+        },
+        {
+          "from": 1937,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-vizcaya",
+            "phase": "gap"
+          },
+          "caption": "Span lost, 1937",
+          "sources": [
+            "https://whc.unesco.org/en/list/1217/",
+            "https://en.wikipedia.org/wiki/Vizcaya_Bridge"
+          ],
+          "top_m": 61.1
+        },
+        {
+          "from": 1941,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-vizcaya"
+          },
+          "caption": "Restored transporter, 1941",
+          "sources": [
+            "https://whc.unesco.org/en/list/1217/",
+            "https://en.wikipedia.org/wiki/Vizcaya_Bridge"
+          ],
+          "top_m": 61.2
+        }
+      ]
+    },
+    {
+      "id": "crossing-octavio-frias",
+      "rank": 906,
+      "group": "crossing-octavio-frias",
+      "name": "Octávio Frias de Oliveira Bridge",
+      "category": "bridge",
+      "anchor": [-23.61275, -46.699239],
+      "yaw_deg": 103,
+      "footprint": {
+        "rect": [749, 494]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 718,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2008,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-octavio-frias",
+            "crossing_deck_m": 16
+          },
+          "caption": "São Paulo, Brazil, 2008",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Oct%C3%A1vio_Frias_de_Oliveira_Bridge"
+          ],
+          "top_m": 138.0
+        }
+      ]
+    },
+    {
+      "id": "crossing-rialto",
+      "rank": 907,
+      "group": "crossing-rialto",
+      "name": "Rialto Bridge",
+      "category": "bridge",
+      "anchor": [45.438036, 12.3359744],
+      "yaw_deg": 129,
+      "footprint": {
+        "rect": [45, 28]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1591,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-rialto"
+          },
+          "caption": "Venice, Italy, 1591",
+          "sources": [
+            "https://tour.venice.it/venice/what-to-see/details/ponte-di-rialto",
+            "https://en.wikipedia.org/wiki/Rialto_Bridge"
+          ],
+          "top_m": 17.3
+        }
+      ]
+    },
+    {
+      "id": "crossing-charles",
+      "rank": 908,
+      "group": "crossing-charles",
+      "name": "Charles Bridge",
+      "category": "bridge",
+      "anchor": [50.086444, 14.4115616],
+      "yaw_deg": 102,
+      "footprint": {
+        "rect": [523, 20]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 175,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1402,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-charles",
+            "crossing_deck_m": 14
+          },
+          "caption": "Stone crossing, 1402",
+          "sources": [
+            "https://prague.eu/en/objevujte/charles-bridge-karluv-most",
+            "https://en.wikipedia.org/wiki/Charles_Bridge"
+          ],
+          "top_m": 57.0
+        },
+        {
+          "from": 1714,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-charles",
+            "crossing_deck_m": 14,
+            "phase": "saints"
+          },
+          "caption": "Baroque statues, 1714",
+          "sources": [
+            "https://prague.eu/en/objevujte/charles-bridge-karluv-most",
+            "https://en.wikipedia.org/wiki/Charles_Bridge"
+          ],
+          "top_m": 57.0
+        }
+      ]
+    },
+    {
+      "id": "crossing-qeswachaka",
+      "rank": 909,
+      "group": "crossing-qeswachaka",
+      "name": "Q’eswachaka",
+      "category": "bridge",
+      "anchor": [-14.3813281, -71.4840186],
+      "yaw_deg": 84,
+      "footprint": {
+        "rect": [38, 8]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 3690,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1500,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-qeswachaka",
+            "crossing_deck_m": 15
+          },
+          "caption": "Apurímac River, Peru, c. 1500",
+          "sources": [
+            "https://ich.unesco.org/en/RL/knowledge-skills-and-rituals-related-to-the-annual-renewal-of-the-q-eswachaka-bridge-00594",
+            "https://en.wikipedia.org/wiki/Q'eswachaka"
+          ],
+          "top_m": 18.7
+        }
+      ]
     }
   ]
 }
