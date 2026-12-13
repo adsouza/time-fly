@@ -18,6 +18,8 @@
 //!   ground the palette's ground for its era. An orthographic camera looks north, 30° down.
 //! - Exits itself once the screenshot (taken about 20 frames after the scene settles) is saved.
 
+mod capture_lock;
+
 use std::sync::{Arc, Mutex};
 
 use bevy::app::PluginsState;
@@ -125,6 +127,7 @@ fn main() -> Result<(), String> {
     };
     let (width, height) = (size(1, 2000)?, size(2, 1300)?);
 
+    let _capture = capture_lock::acquire()?;
     // The sheet's plants, and a table of triangle counts.
     let mut placed = Vec::new();
     let mut blocks = Vec::new();

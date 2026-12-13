@@ -15,6 +15,8 @@
 //! the share of source land that any valid plate footprint covers. Each comparison is also written
 //! as an equirectangular PNG: source mask, renderer mask, and differences.
 
+mod capture_lock;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -413,6 +415,7 @@ fn main() -> Result<(), String> {
     if args.len() < 2 {
         return Err("usage: coastline_diagnostic <globe dir> <out dir>".into());
     }
+    let _capture = capture_lock::acquire()?;
     fs::create_dir_all(&out).map_err(|e| e.to_string())?;
     let bake = load(&dir)?;
     let asset_root = dir

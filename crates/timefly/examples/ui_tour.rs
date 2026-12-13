@@ -19,6 +19,8 @@
 //! to settle, then [`TIME_SECS`] of frame deltas, logged as one `ui tour frame times` line
 //! (mean, median, p95, worst) before it exits.
 
+mod capture_lock;
+
 use std::path::PathBuf;
 
 use bevy::camera::RenderTarget;
@@ -371,6 +373,13 @@ fn main() -> AppExit {
         .and_then(|s| parse_window_size(s))
         .unwrap_or((1280, 720));
     let timing = args.get(2).is_some_and(|a| a == "time");
+    let _capture = match capture_lock::acquire() {
+        Ok(guard) => guard,
+        Err(e) => {
+            eprintln!("{e}");
+            return AppExit::error();
+        }
+    };
     if let Err(e) = std::fs::create_dir_all(&out) {
         eprintln!("cannot create {}: {e}", out.display());
         return AppExit::error();

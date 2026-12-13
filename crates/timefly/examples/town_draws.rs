@@ -29,6 +29,8 @@
 //! - Exits after [`FRAMES`] frames; with `out.png` (anything ending `.png`), saves a screenshot
 //!   first.
 
+mod capture_lock;
+
 use std::sync::{Arc, Mutex};
 
 use bevy::app::PluginsState;
@@ -217,6 +219,7 @@ fn main() -> Result<(), String> {
     let out = args.iter().skip(1).find(|a| a.ends_with(".png")).cloned();
     let prepass = !args.iter().any(|a| a == "no-prepass");
 
+    let _capture = capture_lock::acquire()?;
     let shared = Shared::default();
     let mut app = App::new();
     app.add_plugins(
