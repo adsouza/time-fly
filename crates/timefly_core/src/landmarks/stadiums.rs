@@ -1,14 +1,14 @@
 //! Generic stadiums (owner request 2026-12-09: "add a stadium model to the city kit & add
 //! stadiums to major cities that had/have them"): the Roman amphitheatres and circuses of the
 //! empire's towns and the large stadiums of the modern cities, from a cited table
-//! (`data/landmarks/stadiums.json`), each drawn by its era's generic model at its real site
+//! (`data/landmarks/stadiums.json`), each drawn from its own plan at its real site
 //! between the years it stood.
 //!
 //! They are not named landmarks: they don't caption and carry no rank. Each becomes a landmark
 //! [`Entry`] (rank 0, group `stadiums`) so that it reaches a region, reserves its ground from
 //! houses, plants and fields, grades its pad and draws its tiers exactly as a landmark does.
-//! A stadium that a named landmark already stands on or beside (the Colosseum, Wembley, the
-//! Maracanã) is left to the landmark ([`covered_by`]), so that ground never holds both.
+//! A stadium that a named landmark already stands on or beside (the Colosseum,
+//! for example) is left to the landmark ([`covered_by`]), so that ground never holds both.
 
 use super::table::{
     self, Entry, Footprint, Ground, GroundKind, Kind, Precinct, PrecinctGround, Stage, State,
@@ -85,6 +85,9 @@ pub struct Row {
     pub rect: [f64; 2],
     /// The year it opened (CE; negative BCE, no year zero).
     pub built: i32,
+    /// The year a later stand, facade or roof replaces the original design.
+    #[serde(default)]
+    pub refit: Option<i32>,
     /// An ancient stadium's last games, after which it stands in ruin.
     #[serde(default)]
     pub disused: Option<i32>,
@@ -144,6 +147,14 @@ pub fn parse(text: &str) -> Result<Vec<Row>, StadiumsError> {
         if !year_ok(r.built) {
             return bad("built out of range or year zero");
         }
+        if let Some(y) = r.refit
+            && (r.style.ancient()
+                || !year_ok(y)
+                || y <= r.built
+                || r.gone.is_some_and(|end| y >= end))
+        {
+            return bad("refit must be within a modern stadium's lifetime");
+        }
         let mut last = r.built;
         for y in [r.disused, r.gone].into_iter().flatten() {
             if !year_ok(y) || y <= last {
@@ -166,6 +177,7 @@ pub fn parse(text: &str) -> Result<Vec<Row>, StadiumsError> {
 pub fn entry(r: &Row) -> Entry {
     let params = |state: &str| {
         let mut p = Map::new();
+        p.insert("venue".into(), json!(r.id));
         p.insert("style".into(), json!(r.style.name()));
         p.insert("state".into(), json!(state));
         p.insert("length_m".into(), json!(r.rect[0]));
@@ -187,6 +199,10 @@ pub fn entry(r: &Row) -> Entry {
         sources: r.sources.clone(),
     };
     let mut stages = vec![stage(r.built, State::Built, "standing", "in use")];
+    if let Some(y) = r.refit {
+        stages[0].params.insert("original".into(), json!(true));
+        stages.push(stage(y, State::Built, "standing", "remodelled"));
+    }
     if let Some(y) = r.disused {
         stages.push(stage(y, State::Ruined, "ruined", "in ruin"));
     }
@@ -229,7 +245,7 @@ pub fn entry(r: &Row) -> Entry {
     }
 }
 
-/// A stable seed from a row's id (FNV-1a), for the model's colours and ruin.
+/// A stable seed from a row's id (FNV-1a), for the model's ruin.
 fn seed_of(id: &str) -> u32 {
     id.bytes().fold(0x811C_9DC5u32, |h, b| {
         (h ^ u32::from(b)).wrapping_mul(0x0100_0193)
@@ -241,6 +257,11 @@ fn seed_of(id: &str) -> u32 {
 pub fn covered_by(e: &Entry, named: &table::Table) -> bool {
     let reach = |x: &Entry| 0.5 * x.footprint.rect[0].hypot(x.footprint.rect[1]);
     named.entries.iter().any(|n| {
+        // The city plan spans both axes of Brasilia. Its actual streets and ministries
+        // leave the sports complex clear, despite the overlap of the bounding circles.
+        if n.id == "brasilia" && e.id == "stadium-estadio-nacional-de-brasilia" {
+            return false;
+        }
         let d = distance_m(e.anchor, n.anchor);
         d < reach(e) + reach(n) + LANDMARK_CLEARANCE_M
     })
