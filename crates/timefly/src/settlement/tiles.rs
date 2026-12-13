@@ -1930,11 +1930,15 @@ mod mapped_neighbour_tests {
         neighbour.step(&source);
         assert!(neighbour.buildings.is_empty());
         assert!(neighbour.survey.blocks.overlaps(&f));
+        assert!(neighbour.finish().survey.roofs.is_empty());
+        assert!(!owner.finish().survey.roofs.is_empty());
         let [a, b, c, _] = f.corners().map(DVec2::from);
         let mut prior = job(0);
         Arc::make_mut(&mut prior.survey.ground).insert([a, b, c]);
         prior.step(&source);
         assert!(prior.buildings.is_empty());
+        assert!(prior.survey.blocks.overlaps(&f));
+        assert!(prior.finish().survey.roofs.is_empty());
         source
             .mapped_skyline
             .write()

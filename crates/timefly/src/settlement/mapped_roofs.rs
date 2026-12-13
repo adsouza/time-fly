@@ -38,6 +38,11 @@ impl RoofPages {
         &mut page[(z.rem_euclid(PAGE) * PAGE + x.rem_euclid(PAGE)) as usize]
     }
 
+    #[cfg(test)]
+    pub(super) fn is_empty(&self) -> bool {
+        self.pages.is_empty()
+    }
+
     fn excludes_generated_fields(&self, p: DVec2, cover: Option<Cover>) -> bool {
         if cover.is_some() {
             return false;

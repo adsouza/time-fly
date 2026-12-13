@@ -1330,7 +1330,7 @@
       "buildings": 12239,
       "heights": {
         "reported": 91,
-        "floors": 2195,
+        "floors": 2224,
         "ghsl_2018": 9804,
         "default": 2,
         "podium": 38,
@@ -2741,6 +2741,6 @@
     }
   },
   "buildings": 5116046,
-  "records": 5298098,
-  "bytes": 45390902
+  "records": 5298127,
+  "bytes": 45391097
 }

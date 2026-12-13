@@ -251,6 +251,13 @@ fn bracketed(mask: u16) -> bool {
 pub struct MappedBlocks {
     outlines: Vec<Box<[DVec2]>>,
     outline_cells: HashMap<(i32, i32), Vec<usize>>,
+    coverage: MappedCoverage,
+}
+
+/// Just the grid, without the geometric index used to reserve lots. The terrain
+/// can track roofs that were placed independently of rejected reservations.
+#[derive(Clone, Debug, Default)]
+pub struct MappedCoverage {
     support: HashMap<(i32, i32), u16>,
 }
 
@@ -270,6 +277,17 @@ impl MappedBlocks {
         }
         self.outlines.push(ring.into());
 
+        self.coverage.insert_outline(ring);
+    }
+}
+
+impl MappedCoverage {
+    pub fn insert_outline(&mut self, ring: &[DVec2]) {
+        if ring.len() < 3 {
+            return;
+        }
+        let lo = ring.iter().copied().fold(ring[0], DVec2::min);
+        let hi = ring.iter().copied().fold(ring[0], DVec2::max);
         let edges = || {
             ring.iter()
                 .copied()
@@ -317,17 +335,24 @@ impl MappedBlocks {
         }
     }
 
+    pub fn covered_cells(&self) -> impl Iterator<Item = (i32, i32)> + '_ {
+        self.support
+            .iter()
+            .filter_map(|(&c, &m)| (m & OBSERVED != 0 || bracketed(m)).then_some(c))
+    }
+}
+
+impl MappedBlocks {
     /// The regional terrain painter samples bounded coverage at its own resolution.
     pub fn contains(&self, point: DVec2) -> bool {
-        self.support
+        self.coverage
+            .support
             .get(&mapped_cell(point))
             .is_some_and(|&m| m & OBSERVED != 0 || bracketed(m))
     }
 
     pub fn covered_cells(&self) -> impl Iterator<Item = (i32, i32)> + '_ {
-        self.support
-            .iter()
-            .filter_map(|(&c, &m)| (m & OBSERVED != 0 || bracketed(m)).then_some(c))
+        self.coverage.covered_cells()
     }
 
     /// Both near lots and far masses test their whole oriented footprint. Isolated roofs
@@ -354,7 +379,12 @@ impl MappedBlocks {
         let projection = h * (s.abs() + c.abs());
         (x0..=x1).any(|x| {
             (z0..=z1).any(|z| {
-                if !self.support.get(&(x, z)).is_some_and(|&m| bracketed(m)) {
+                if !self
+                    .coverage
+                    .support
+                    .get(&(x, z))
+                    .is_some_and(|&m| bracketed(m))
+                {
                     return false;
                 }
                 // The grid bounds above already cover the two grid axes of the SAT.

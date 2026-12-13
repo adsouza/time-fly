@@ -1013,11 +1013,15 @@ fn bazaar_cell(at: vec4<f32>, footprint: f32) -> BazaarCell {
     return out;
 }
 
+fn town_weight(xz: vec2<f32>, built: f32) -> f32 {
+    let edge = 0.12 * brush(xz, 180.0, 0x70a1u);
+    return smoothstep(TOWN_BUILT.x, TOWN_BUILT.y, built + edge);
+}
+
 fn town_at(xz: vec2<f32>, wander: mat2x2<f32>, built: f32, footprint: f32, land: SettlementLand) -> vec4<f32> {
     let ringed = land.ringed;
     let ring = land.ring;
-    let edge = 0.12 * brush(xz, 180.0, 0x70a1u);
-    let weight = smoothstep(TOWN_BUILT.x, TOWN_BUILT.y, built + edge);
+    let weight = town_weight(xz, built);
     if weight <= 0.0 {
         return vec4<f32>(0.0);
     }
@@ -1810,6 +1814,9 @@ fn paint(
     let surveyed_code = surveyed_land_at(xz);
     let surveyed = surveyed_code & 7u;
     let mapped = surveyed_roof_cell(xz);
+    // The same coastal fade also weights town ground. Suppressing generated
+    // fields inside a roof cell must not disable that fade at the cell edge.
+    let suppressed_fields = surveyed == 0u && mapped != 0u && lu.x + lu.y > 0.002;
     if surveyed != 0u {
         land.y = 0.0;
         if surveyed != 5u { land.x = 0.0; }
@@ -1843,7 +1850,7 @@ fn paint(
     // unwarped, so lake shores and low plains inland keep theirs). There the parcels give back
     // the canopy they took, so a removed field leaves no bare outline among its wild neighbours.
     var sea_margin = 1.0;
-    if lu.x + lu.y > 0.002 && height < FIELD_SEA_CHECK_M && shore_near(params, xz) {
+    if (suppressed_fields || lu.x + lu.y > 0.002) && height < FIELD_SEA_CHECK_M && shore_near(params, xz) {
         sea_margin = field_sea_margin(params, xz);
     }
     // Give the canopy back where the slope excludes cultivation, just as on beaches.
@@ -1970,12 +1977,28 @@ fn paint(
     // A city's built-over ground: its roofscape (city fabric), outside the settlements' own
     // clearings, whose houses stand there themselves, and off a verge: a skyline's open ground
     // (Central Park), whose edge the land use's built cells straddle, is grass to its edge.
+    // Near the camera, carry the district ground up to the walls on both
+    // sides of a survey boundary. Otherwise 12 m cells outline diagonal roofs.
+    let near = district.paved * (1.0 - smoothstep(TOWN_NEAR_M.x, TOWN_NEAR_M.y, camera_distance));
+    let detached = (district.street_code & 0xfu) == 6u;
+    var district_ground = c;
+    if near > 0.0 && lu.z > TOWN_BUILT.x - 0.12 && (mapped == 0u || detached) {
+        district_ground = city_ground(xz, district.street_code, district.paved_inside_m, footprint);
+        if detached {
+            district_ground = mix(district_ground, c, 0.15 + 0.27 * surf.sand);
+        }
+    }
     if mapped != 0u {
         // An OHM block's paved/earth substrate between real houses. Do not manufacture roofs,
         // streets or yard patches inside the surveyed neighborhood. Outside urban land the
         // regional ground and land cover remain visible in mapped courtyards.
-        let urban = smoothstep(TOWN_BUILT.x, TOWN_BUILT.y, lu.z);
-        c = mix(c, mix(TRACK, METRO_STREET, look.plants.w), urban * (1.0 - max(settled, verge)) * sea_margin);
+        var urban = smoothstep(TOWN_BUILT.x, TOWN_BUILT.y, lu.z);
+        var substrate = mix(TRACK, METRO_STREET, look.plants.w);
+        if detached && near > 0.0 {
+            urban = mix(urban, town_weight(xz, lu.z), near);
+            substrate = mix(substrate, district_ground, near);
+        }
+        c = mix(c, substrate, urban * (1.0 - max(settled, verge)) * sea_margin);
         let mask = mapped & 65535u;
         if mask != 0u {
             // Mesh chunks end at a horizontal 3.2 km measured to the chunk centre. Paint the
@@ -1994,17 +2017,7 @@ fn paint(
         }
     } else if lu.z > TOWN_BUILT.x - 0.12 {
         let town = town_at(xz, wander, lu.z, footprint, district);
-        // Near the camera a city district's houses stand on its streets.
-        let near = district.paved * (1.0 - smoothstep(TOWN_NEAR_M.x, TOWN_NEAR_M.y, camera_distance));
-        var town_colour = town.rgb;
-        if near > 0.0 {
-            var ground = city_ground(xz, district.street_code, district.paved_inside_m, footprint);
-            if (district.street_code & 0xfu) == 6u {
-                // Use the underlying terrain continuously across district seams.
-                ground = mix(ground, c, 0.15 + 0.27 * surf.sand);
-            }
-            town_colour = mix(town_colour, ground, near);
-        }
+        let town_colour = mix(town.rgb, district_ground, near);
         c = mix(c, town_colour, town.a * (1.0 - max(settled, verge)) * sea_margin);
     }
 

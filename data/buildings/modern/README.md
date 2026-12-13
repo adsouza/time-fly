@@ -8,20 +8,22 @@ The [audit](audit.json) records the source version, exclusions, pack numbers, pa
 
 The bake selects the largest polygon of each parent footprint with an area of at least 36 m². It joins [building parts](https://docs.overturemaps.org/schema/reference/buildings/building_part/) to that parent by Overture ID. Parts must intersect the parent and have a plausible top above their base. Each polygon down to 0.1 m² can supply a separate volume, including a narrow mast. A reported parent height takes precedence if the parts provide only floor counts or describe a lower annex.
 
-Each volume uses an area-preserving rectangle aligned to the polygon's minimum rotated envelope. The centre uses the polygon centroid or an interior point for concave shapes and courtyards. This approximation loses irregular edges and can introduce gaps or overlaps. A part's height is its top above grade. Its base comes from its minimum height or floor. Floors use 3.6 m per storey, calibrated for estimated sections when a measured section in the same building has as many or more storeys. If ground-level parts cover less than 85% of the parent, a low podium fills the footprint. If every part is raised, the podium reaches the lowest mapped base.
+The default approximation uses an area-preserving rectangle aligned to the polygon's minimum rotated envelope. The centre uses the polygon centroid or an interior point for concave shapes and courtyards. This approximation loses irregular edges and can introduce gaps or overlaps. A part's height is its top above grade. Its base comes from its minimum height or floor. Floors use 3.6 m per storey, calibrated for estimated sections when a measured section in the same building has as many or more storeys. If ground-level parts cover less than 85% of the parent, a low podium fills the footprint. If every part is raised, the podium reaches the lowest mapped base.
+
+At Victoria Basin, a single rectangle for Victoria Wharf or its neighbour would block mapped streets. The bake fits 31 rectangular wings inside those two Overture footprints along their main façades. Small recesses and narrow projections are omitted. All wings retain their parent’s floor estimate. They carry no building-part flag.
 
 In total 53,059 parents resolve into parts. The remaining buildings use the parent height, floor count, local raster estimate or default in that order. The bake rejects heights outside (0, 900] m. The [data credits](../../README.md#present-day-metro-buildings) describe the inputs and licence.
 
 | Height source | Volumes |
 | --- | ---: |
 | Reported parent height | 815,824 |
-| Parent floor count | 360,810 |
+| Parent floor count | 360,839 |
 | 2018 GHS-BUILT-H cell mean | 3,884,957 |
 | 12 m fallback | 1,396 |
 | Reported part height | 134,126 |
 | Part floor count | 88,946 |
 | Inferred podium | 12,039 |
-| **Total** | **5,298,098** |
+| **Total** | **5,298,127** |
 
 The game streams these volumes only at Present. Taller parts can replace lower mapped skyline roofs. Dated OHM buildings and named landmarks retain priority. The CN Tower and SkyDome have dedicated models, so the bake omits both Overture IDs. Placement checks for terrain, water and other reservations can reduce the visible count.
 

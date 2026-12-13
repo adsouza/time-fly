@@ -9,6 +9,8 @@ from shapely.affinity import rotate, translate
 import zstandard
 
 from bake_metro_buildings import (
+    FITTED_WINGS,
+    _fit_wings,
     METRES,
     PART,
     NAMED,
@@ -85,6 +87,52 @@ def decode(pack):
         offset += size
         yield records
     assert offset == len(pack)
+
+
+def test_fitted_wings_leave_courtyards_and_concave_entrances_open():
+    shape = shapely.box(0, 0, 130, 80).difference(
+        shapely.union_all([shapely.box(20, 20, 40, 60), shapely.box(90, 30, 140, 50)])
+    )
+    shape = rotate(shape, 38, origin=(0, 0))
+    wings = _fit_wings(shape, np.zeros(2), np.ones(2), 38, 5)
+    assert shapely.covers(shape, wings).all()
+    union = shapely.union_all(wings)
+    assert union.area > 0.7 * shape.area
+    assert np.isclose(union.area, shapely.area(wings).sum())
+
+
+def test_victoria_wharf_keeps_the_access_roads_clear():
+    # East and north in metres from the basin camera. These four-metre street
+    # segments enter the recesses in the two original Overture footprints.
+    roads = shapely.MultiLineString(
+        [
+            [(-387.37, -105.36), (-355.68, -146.44), (-323.01, -133.08)],
+            [(-64.58, 6.04), (-69.52, 0.10)],
+            [(-66.05, -3.86), (-60.12, 1.59), (-57.15, 7.53)],
+        ]
+    ).buffer(2)
+    audit = json.loads((ROOT / "data/buildings/modern/audit.json").read_bytes())
+    pack = audit["approaches"]["cape-town-1"]["first_pack"]
+    path = ROOT / f"crates/timefly/assets/modern-buildings/{pack}.ohb"
+    data = np.concatenate(list(decode(path.read_bytes())))
+    east = (data["lon"] * 1e-7 - 18.422830) * METRES * np.cos(np.radians(33.9026))
+    north = (data["lat"] * 1e-7 + 33.902600) * METRES
+    for height, bounds_m, minimum in [
+        (72, (-400, -260, -40, 60), 38000),
+        (216, (-125, -90, 40, 50), 4500),
+    ]:
+        selected = (data["height"] == height) & shapely.contains_xy(
+            shapely.box(*bounds_m), east, north
+        )
+        wings = []
+        for i in np.flatnonzero(selected):
+            row = data[i]
+            a, b = row["a"] / 10, row["b"] / 10
+            rect = rotate(shapely.box(-a, -b, a, b), 90 - row["bearing"] / 10)
+            wings.append(translate(rect, east[i], north[i]))
+        footprint = shapely.union_all(wings)
+        assert footprint.area >= minimum
+        assert footprint.disjoint(roads)
 
 
 def test_shipped_approaches():
@@ -193,6 +241,16 @@ def _part(identifier, top, bottom=0, half=10, **extra):
         ),
         **extra,
     )
+
+
+def test_fits_inherit_parent_height_and_yield_to_surveyed_parts(monkeypatch):
+    monkeypatch.setitem(FITTED_WINGS, "P", (30, 3.6))
+    rows, counts = _survey([], reported=15)
+    assert len(rows) == counts["reported"] > 1
+    assert np.all(rows["height"] == 150) and np.all(rows["base"] == 0)
+    rows, counts = _survey([_part("tower", 80)])
+    assert counts["part_height"] == counts["podium"] == 1
+    assert len(rows) == 2 and np.all(rows["base"] >= PART)
 
 
 def test_stack_preserves_podium_mast_and_elevation():

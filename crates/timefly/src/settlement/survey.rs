@@ -412,7 +412,7 @@ pub(super) struct Survey {
     pub ports: Arc<Vec<(u64, timefly_core::maritime::harbours::Shore)>>,
     pub chunks: Arc<HashMap<(i32, i32), Chunk>>,
     pub roofs: Arc<super::mapped_roofs::RoofPages>,
-    skyline_blocks: timefly_core::settlement::survey::MappedBlocks,
+    painted_blocks: timefly_core::settlement::survey::MappedCoverage,
 }
 
 impl Survey {
@@ -422,7 +422,6 @@ impl Survey {
         material: &super::kits::KitMaterial,
     ) {
         let corners = rect.corners().map(DVec2::from);
-        self.skyline_blocks.insert_outline(&corners);
         self.paint_mapped_roof(corners, material);
     }
 
@@ -431,6 +430,7 @@ impl Survey {
         corners: [DVec2; 4],
         material: &super::kits::KitMaterial,
     ) {
+        self.painted_blocks.insert_outline(&corners);
         let roof = tinted(material.roof.palette(), material.roof_tint);
         let raster = Arc::make_mut(&mut self.roofs);
         for tri in [[0, 1, 2], [0, 2, 3]] {
@@ -440,9 +440,10 @@ impl Survey {
 
     pub(super) fn finish_roof_paint(&mut self) {
         let raster = Arc::make_mut(&mut self.roofs);
-        let skyline = std::mem::take(&mut self.skyline_blocks);
-        let blocks = std::mem::take(&mut self.blocks);
-        for (x, z) in blocks.covered_cells().chain(skyline.covered_cells()) {
+        // Reservations include unplaced modern proxies and neighbouring tiles.
+        // Only the owners of actual roofs contribute ground colour and infill.
+        self.blocks = Default::default();
+        for (x, z) in std::mem::take(&mut self.painted_blocks).covered_cells() {
             raster.cover(x, z);
         }
     }
@@ -837,6 +838,7 @@ impl Inputs {
                 };
                 let roof = tinted(material.roof.palette(), material.roof_tint);
                 if !point {
+                    survey.painted_blocks.insert_outline(&rings[0]);
                     let raster = Arc::make_mut(&mut survey.roofs);
                     for triangle in &triangles {
                         raster.triangle(triangle.map(|i| flat[i]), roof, false);
