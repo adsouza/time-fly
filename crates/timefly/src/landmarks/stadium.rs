@@ -1023,6 +1023,13 @@ mod tests {
         let stage = standing_at(site, YearsBp::of_year(1989)).unwrap();
         for lod in [Lod::Full, Lod::Mid, Lod::Far] {
             let m = crate::landmarks::models::build(&stage.model, &stage.params, lod).unwrap();
+            let [length, width] = site.footprint.rect;
+            for p in m.triangles().flatten() {
+                assert!(
+                    f64::from(p.x.abs()) <= length / 2. && f64::from(p.z.abs()) <= width / 2.,
+                    "{lod:?} {p}"
+                );
+            }
             let top = m.triangles().flatten().map(|p| p.y).fold(0.0, f32::max);
             // The mapped outline rounds off the generic dome's 131 m corners.
             let radius = m

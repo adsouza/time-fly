@@ -287,7 +287,12 @@ fn facade(m: &mut Model, id: &str, face: Face, [a, b]: [Bay; 2], i: usize, lod: 
         );
     }
     if face != Earth && (lod == Lod::Full || matches!(face, Piers | Nest | Truss)) {
-        let radius = if face == Piers { 1.55 } else { 0.65 };
+        let radius = match face {
+            // SkyDome has 1.05 m between its wall and the surveyed pad on the long axis.
+            Piers if id == "toronto-skydome" => 1.0,
+            Piers => 1.55,
+            _ => 0.65,
+        };
         m.part(CONCRETE).prism(pt(a, 0.), pt(a, 1.), radius);
         if matches!(face, Truss | Nest) {
             m.part(ROOF).prism(pt(a, 0.), pt(b, 1.), radius);
