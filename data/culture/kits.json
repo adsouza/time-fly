@@ -845,7 +845,7 @@
         }
       },
       "forms": {
-        "courtyard_house": "A block of flats round a yard, a glazed window to every room on each floor.",
+        "courtyard_house": "A block of flats round a yard, with glazed windows and sometimes recessed or projecting balconies.",
         "house": "A detached suburban house under a gable roof, in its garden, a porch on posts along its front and the door to the street.",
         "shelter": "A shed, garage or workshop.",
         "stepped": "An office or apartment tower at the centre: glass curtain walls on every floor, a plant floor set back on its flat roof."
@@ -856,7 +856,7 @@
         "stepped": "tower"
       },
       "streets": "A street grid on wide lots: towers at the centre, blocks of flats round them, detached houses in gardens at the edge; the continuous city fabric, motorways and car parks left to Milestone 6.",
-      "not_yet_drawn": "Balconies, shops' signs, street trees, street furniture, cars, motorways, car parks, malls and the towers' own shapes (setbacks, spires, curved glass); every tower is a glazed box.",
+      "not_yet_drawn": "Shops' signs, street trees, street furniture, cars, motorways, car parks, malls and the towers' own shapes (setbacks, spires, curved glass); every tower is a glazed box.",
       "references": [
         "Jackson, K. T. (1985). Crabgrass Frontier: The Suburbanization of the United States. Oxford University Press.",
         "Gottmann, J. (1961). Megalopolis: The Urbanized Northeastern Seaboard of the United States. Twentieth Century Fund.",

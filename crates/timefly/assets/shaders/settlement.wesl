@@ -109,6 +109,14 @@ const GLASS: vec3<f32> = vec3<f32>(0.05, 0.075, 0.1);
 const GLASS_ROUGHNESS: f32 = 0.22;
 // `Openings::CityBlock`: a city street block's top.
 const OPENINGS_CITY_BLOCK: u32 = 7u;
+// Openings on the two long walls of an apartment block (meshes/balconies.rs).
+const RECESSED: u32 = 8u;
+const PROJECTING: u32 = 9u;
+const BALCONY_SLAB: u32 = 10u;
+const BALCONY_RAIL: u32 = 11u;
+const CONCRETE: vec3<f32> = vec3<f32>(0.62, 0.56, 0.46);
+const GUARD_GLASS: vec3<f32> = vec3<f32>(0.115, 0.22, 0.255);
+const RAIL_METAL: vec3<f32> = vec3<f32>(0.042, 0.054, 0.063);
 // A city block's yards and gardens seen from above (linear), and a packed house's courtyard's
 // half side as a share of its plot.
 const CITY_YARD: vec3<f32> = vec3<f32>(0.05, 0.06, 0.03);
@@ -226,7 +234,7 @@ fn band_integral(x: f32, period: f32, lo: f32, hi: f32) -> f32 {
 // bands and then into their average colour in distant and grazing views.
 fn facade_colour(
     p: vec2<f32>, half: f32, height: f32, w: vec2<f32>, seed: u32,
-    tower: bool, house: bool, front: bool, wall: vec3<f32>,
+    tower: bool, house: bool, front: bool, wall: vec3<f32>, balcony: u32, block: bool,
 ) -> vec4<f32> {
     let span = 2.0 * half;
     let h = select(height, height * 0.75, house);
@@ -234,7 +242,7 @@ fn facade_colour(
         return vec4<f32>(wall, 0.0);
     }
     let style = pcg(seed ^ 0x3c6ef372u);
-    let bays = max(1.0, round(span / select(3.25, 1.55, tower)));
+    let bays = select(max(1.0, round(span / select(3.25, 1.55, tower))), 7.0, balcony != 0u);
     let floors = max(1.0, round(h / select(3.1, 3.6, tower)));
     let pitch = vec2<f32>(span / bays, h / floors);
     let uv = vec2<f32>(p.x + half, p.y) / pitch;
@@ -246,11 +254,12 @@ fn facade_colour(
 
     // Punched windows, wider ribbon windows, or a glazed curtain wall.
     let wide = !house && h > 8.0 && (style & 4u) != 0u;
-    let margin = select(select(0.215, 0.105, wide), 0.04, tower);
+    let sliding = balcony != 0u && floor_id > 0u && (bay == 1u || bay == 5u);
+    let margin = select(select(0.215, 0.105, wide || sliding), 0.04, tower);
     let sill = select(0.245, select(0.17, 0.045, floor_id == 0u), tower);
     let head = select(0.82, 0.94, tower);
     let across = filtered_band(uv.x, pixel.x, 1.0, margin, 1.0 - margin);
-    let up = filtered_band(uv.y, pixel.y, 1.0, sill, head);
+    let up = filtered_band(uv.y, pixel.y, 1.0, select(sill, 0.055, sliding), head);
     let cover = across * up;
     let ledge = filtered_band(uv.y, pixel.y, 1.0, sill - 0.05, sill);
     let frame = wall * (1.0 + 0.48 * ledge * across);
@@ -282,6 +291,24 @@ fn facade_colour(
         let door = (1.0 - smoothstep(0.47 - w.x * 0.5, 0.47 + w.x * 0.5,
             abs(fract(uv.x) - 0.5) * pitch.x)) * (1.0 - smoothstep(2.0, 2.15, p.y));
         colour = mix(colour, mix(wall, TIMBER * 0.24, door), detail);
+    }
+    if balcony != 0u {
+        let shade = select(0.75, 0.50, balcony == RECESSED);
+        if sliding {
+            colour *= shade;
+        }
+        if block {
+            // At distance replace the slabs and glass guards by their
+            // pixel coverage. Keep the ground floor and the roof clear.
+            let stacks = filtered_band(uv.x, pixel.x, 7.0, 1.0, 2.0)
+                + filtered_band(uv.x, pixel.x, 7.0, 5.0, 6.0);
+            let slab = filtered_band(uv.y, pixel.y, 1.0, 0.91, 1.0);
+            let guard = filtered_band(uv.y, pixel.y, 1.0, 0.0, 0.35);
+            let upper = smoothstep(1.0 - pixel.y * 0.5, 1.0 + pixel.y * 0.5, uv.y);
+            let below_roof = 1.0 - smoothstep(floors - 0.2 - pixel.y, floors, uv.y);
+            colour = mix(colour, GUARD_GLASS, stacks * guard * upper);
+            colour = mix(colour, CONCRETE, stacks * slab * below_roof);
+        }
     }
     return vec4<f32>(colour, 0.68 * glass_share);
 }
@@ -509,6 +536,10 @@ fn vertex(in: Vertex) -> SettlementVertexOutput {
         in.color.a * dot(axis_a, scale),
         select(scale.y, 0.5 * dot(axis_b, scale), u32(code) == OPENINGS_CITY_BLOCK),
     );
+    if u32(code) == RECESSED || u32(code) == PROJECTING {
+        // All panels share the full façade's UV origin and bay spacing.
+        out.openings.y = scale.x * 0.5;
+    }
     if survey {
         out.part = vec2<f32>(0.0);
         out.openings = vec3<f32>(6.0, in.color.a, -in.color.g);
@@ -550,7 +581,8 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
     let facade = u32(look.means[material * 2u].w + 0.5);
     let urban = facade == FACADE_WINDOWS || facade == FACADE_GLAZED;
     let house = (urban || facade == FACADE_HOUSE) && u32(in.part.x) == 0u && (code == 1u || code == 2u);
-    let modern = house || (urban
+    let balcony = select(0u, code, code == RECESSED || code == PROJECTING);
+    let modern = balcony != 0u || house || (urban
         && (block || code == 5u || code == 6u) && abs(face.y) < 0.5);
     var o = vec2<f32>(0.0);
     if wall && !modern {
@@ -579,9 +611,21 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
     if modern {
         let tower = !house && facade == FACADE_GLAZED && in.openings.z >= FACADE_TOWER_M;
         let finish = facade_colour(in.face_m, in.openings.y, in.openings.z,
-            max(face_w, vec2<f32>(1e-3)), seed, tower, house, code == 1u, albedo);
+            max(face_w, vec2<f32>(1e-3)), seed, tower, house, code == 1u, albedo, balcony, block);
         albedo = finish.rgb;
         glazing = finish.a;
+    }
+    if code == BALCONY_SLAB {
+        albedo = CONCRETE * jitter;
+    }
+    if code == BALCONY_RAIL {
+        // A metal cap and uprights on a smoked glass guard.
+        let pitch = in.openings.z / round(in.openings.z / 3.1);
+        let post = filtered_band(in.face_m.x + 0.025, max(face_w.x, 0.001), 0.95, 0.0, 0.05);
+        let rim = smoothstep(0.31, 0.33, fract(in.face_m.y / pitch));
+        let metal = max(post, rim);
+        albedo = mix(GUARD_GLASS, RAIL_METAL, metal);
+        glazing = 1.0 - metal;
     }
     // A city street block's top: its houses' roofs and yards.
     if block && u32(in.openings.x) == OPENINGS_CITY_BLOCK && face.y > 0.5 {
@@ -590,7 +634,7 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
     }
     // Surface layers: baked brick, whitewash and stone.
     let masonry = layer == 0 || layer == 2 || layer == 6;
-    if wall && !painted && masonry && (tag >> 31u) != 0u && abs(face.y) < 0.08 {
+    if wall && code < RECESSED && !painted && masonry && (tag >> 31u) != 0u && abs(face.y) < 0.08 {
         let side = select(1u, 2u, face.x > 0.0) + select(0u, 2u, face.z > 0.0);
         albedo = ivy(in.face_m, in.openings.y, in.openings.z, seed ^ (side * 7919u), pixel, albedo);
     }

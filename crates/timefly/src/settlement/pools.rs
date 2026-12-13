@@ -35,6 +35,7 @@ use timefly_core::settlement::{KitId, SettlementField};
 
 use super::finishes::Finish;
 use super::material::{SettlementMaterial, building_tag, settlement_material};
+use super::meshes::balconies;
 use super::meshes::{block_mesh, building_transform, city_block_mesh, form_meshes, platform_mesh};
 use super::textures::kit_texture_arrays;
 use super::tiles::{
@@ -64,6 +65,8 @@ pub struct SettlementAssets {
     /// Every mesh, in [`super::meshes::MESHES`] order.
     pub forms: Vec<Handle<Mesh>>,
     pub block: Handle<Mesh>,
+    /// Shared variants for eligible apartment blocks in both tiers.
+    pub balconies: Vec<Handle<Mesh>>,
     /// A city street block's box ([`city_block_mesh`]).
     pub city_block: Handle<Mesh>,
     pub detached: Handle<Mesh>,
@@ -95,6 +98,7 @@ pub(super) fn load_settlement_assets(
     commands.insert_resource(SettlementAssets {
         forms: form_meshes().into_iter().map(|m| meshes.add(m)).collect(),
         block: meshes.add(block_mesh()),
+        balconies: balconies::variants().map(|m| meshes.add(m)).collect(),
         city_block: meshes.add(city_block_mesh()),
         detached: meshes.add(super::meshes::detached_mesh()),
         platform: meshes.add(platform_mesh()),
@@ -158,7 +162,16 @@ pub fn spawn_building(
     let finish = Design::from_form(b.building.form)
         .and_then(|d| assets.finishes.get(Finish::of(d) as usize));
     let material = MeshMaterial3d(finish.unwrap_or_else(|| assets.material(b.kit)).clone());
-    let (mesh, range) = if block && b.band == Band::CityBlock {
+    let balcony = balconies::variant(b.mesh, &b.building, block)
+        .and_then(|index| assets.balconies.get(index));
+    let (mesh, range) = if let Some(mesh) = balcony {
+        // Both tiers run their two balcony stacks along the long walls.
+        if transform.scale.z > transform.scale.x {
+            transform.scale = Vec3::new(transform.scale.z, transform.scale.y, transform.scale.x);
+            transform.rotate_local_y(std::f32::consts::FRAC_PI_2);
+        }
+        (mesh.clone(), if block { block_range } else { full_range })
+    } else if block && b.band == Band::CityBlock {
         (assets.city_block.clone(), block_range)
     } else if block && b.band == Band::Detached {
         (assets.detached.clone(), block_range)

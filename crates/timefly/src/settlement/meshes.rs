@@ -34,6 +34,7 @@
 //! - **Palisade** ([`FORM_PALISADE`]): a stretch of upright posts, [`PALISADE_POSTS`] to the
 //!   stretch, each sharpened to a point: a stockade's wall. The wall part all over.
 
+pub(super) mod balconies;
 mod regional;
 use bevy::asset::RenderAssetUsages;
 use bevy::math::{Vec2, Vec3};
@@ -70,6 +71,11 @@ pub enum Openings {
     /// A city street block's top (the block tier's [`city_block_mesh`]): its houses' roofs and
     /// yards seen from above (`settlement.wesl`'s `city_roofs`).
     CityBlock = 7,
+    /// Seven bays across the entire frontage, including the inset panels.
+    Recessed = 8,
+    Projecting = 9,
+    BalconySlab = 10,
+    BalconyRail = 11,
 }
 
 /// A face's part, for its surface.
@@ -381,7 +387,7 @@ impl Builder {
 /// outer walls, the outer +z (front) wall and the inner walls.
 fn annulus(b: &mut Builder, inner: f32, openings: [Openings; 3], (wall, top): (Part, Part)) {
     let [outer, front, court] = openings;
-    let (o, i, y0, y1) = (0.5, inner / 2.0, 0.0, 1.0);
+    let (o, y0, y1) = (0.5, 0.0, 1.0);
     let v = |x: f32, y: f32, z: f32| Vec3::new(x, y, z);
     // Outer walls: the door on the +z side, high windows on the rest.
     b.openings = outer;
@@ -407,6 +413,12 @@ fn annulus(b: &mut Builder, inner: f32, openings: [Openings; 3], (wall, top): (P
         wall,
         false,
     );
+    court_and_roof(b, inner, court, wall, top);
+}
+
+fn court_and_roof(b: &mut Builder, inner: f32, court: Openings, wall: Part, top: Part) {
+    let (o, i, y0, y1) = (0.5, inner / 2.0, 0.0, 1.0);
+    let v = Vec3::new;
     // Inner walls, facing the courtyard.
     b.openings = court;
     b.polygon(

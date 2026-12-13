@@ -14,6 +14,7 @@ use bevy::{
 };
 use serde::Deserialize;
 use timefly_core::{
+    deep_time::YearsBp,
     geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo},
     settlement::{
         Tier,
@@ -862,7 +863,7 @@ impl Inputs {
                         point,
                         roof_shape,
                         roof_rise: roof_rise.min((top - row.min_height) * 0.9),
-                        facade: survey_facade(row, form, age.0, top, material.wall),
+                        facade: survey_facade(row, form, age, top, material.wall),
                         wall: match (form, inactive, year >= 1800.) {
                             (9..=12 | 16, 1, _) => [122, 119, 110],
                             (12, _, true) => [156, 98, 77],
@@ -908,7 +909,7 @@ fn pier_level(samples: impl Iterator<Item = timefly_core::terrain::WaterSample>)
 fn survey_facade(
     row: &Row,
     form: u8,
-    age_bp: f64,
+    age: YearsBp,
     top: f32,
     wall: super::textures::Surface,
 ) -> Option<(u32, u16)> {
@@ -917,7 +918,7 @@ fn survey_facade(
         skyline::TOWER_M,
         styles::METRO_FROM,
     };
-    if age_bp > METRO_FROM || form != 0 || row.polygons.is_empty() || row.start < 1800. {
+    if age.0 > METRO_FROM || form != 0 || row.polygons.is_empty() || row.start < 1800. {
         return None;
     }
     let seed = (row.id ^ (row.id >> 32)) as u32;
@@ -1266,21 +1267,25 @@ mod tests {
             "[37,1990,2027,0,0,[[[[0,0],[1,0],[0,1]]]],[[[0,1,2]]],60,0,0,0,0,0,0]",
         )
         .unwrap();
-        let facade = |r: &Row| survey_facade(r, 0, 0., 60., Surface::BakedBrick).map(|(_, m)| m);
+        let facade =
+            |r: &Row| survey_facade(r, 0, YearsBp(0.), 60., Surface::BakedBrick).map(|(_, m)| m);
         assert_eq!(facade(&row), Some(MATERIAL_MONUMENT.0));
         assert_eq!(
-            survey_facade(&row, 0, 0., 12., Surface::Whitewash),
+            survey_facade(&row, 0, YearsBp(0.), 12., Surface::Whitewash),
             Some((37, MATERIAL_MUD_BRICK.0))
         );
         for form in 1..=16 {
             assert_eq!(
-                survey_facade(&row, form, 0., 60., Surface::BakedBrick),
+                survey_facade(&row, form, YearsBp(0.), 60., Surface::BakedBrick),
                 None
             );
         }
         row.start = 1900.;
         assert_eq!(facade(&row), Some(MATERIAL_BAKED_BRICK.0));
-        assert_eq!(survey_facade(&row, 0, 90., 60., Surface::BakedBrick), None);
+        assert_eq!(
+            survey_facade(&row, 0, YearsBp(90.), 60., Surface::BakedBrick),
+            None
+        );
         row.start = 1650.;
         assert_eq!(facade(&row), None);
         row.start = 2000.;
