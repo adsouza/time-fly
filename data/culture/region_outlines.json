@@ -46,7 +46,7 @@
     {"id": "andes", "name": "Andes",
      "why": "The central Andes and their coast: Ecuador (Las Vegas, Valdivia, the Manteños), Peru (Caral to the Inca), Bolivia (Tiwanaku), northern Chile, northwest Argentina and the southern Colombian Andes.",
      "parts": [{"countries": ["ECU", "PER", "BOL"]}, {"countries": ["CHL"], "clip": {"lat": [-37.0, -17.0]}}, {"countries": ["ARG"], "clip": {"lat": [-33.0, -21.0], "lon": [-70.0, -64.0]}}, {"countries": ["COL"], "clip": {"lat": [-1.0, 5.0], "lon": [-79.0, -74.0]}}]},
-    {"id": "frangistan", "simplify_deg": 0.25, "name": "Europe",
+    {"id": "frangistan", "simplify_deg": 0.25, "name": "Frangistan",
      "why": "Europe to 40° E (Frangistan in the owner's sheet). Russia west of 40° E and north of 44° N.",
      "parts": [{"countries": ["ALB", "AND", "AUT", "BEL", "BGR", "BIH", "BLR", "CHE", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", "FRO", "FRA", "GBR", "GRC", "HRV", "HUN", "IRL", "ISL", "ITA", "KOS", "LIE", "LTU", "LUX", "LVA", "MDA", "MKD", "MLT", "MNE", "NLD", "NOR", "POL", "PRT", "ROU", "SRB", "SVK", "SVN", "SWE", "UKR"], "clip": {"lat": [34.0, 72.0], "lon": [-25.0, 41.0]}}, {"countries": ["RUS"], "clip": {"lat": [44.0, 70.0], "lon": [19.0, 40.0]}}]},
     {"id": "steppes", "name": "Steppes",

@@ -367,6 +367,10 @@ fn caption_wording_per_kind() {
             "frangistan-minoans-bce2700",
             "Minoans · Aegean · began 2700 BCE",
         ),
+        (
+            "frangistan-roman-empire-bce27",
+            "Roman Empire · Frangistan · began 27 BCE",
+        ),
     ];
     for (id, want) in cases {
         assert_eq!(
@@ -730,7 +734,7 @@ fn the_greater_antilles_caption_their_colonies_and_states() {
 #[test]
 fn a_caption_never_names_its_culture_twice() {
     let caption = |id: &str| caption_text(chron(), regions(), chron().get(entry(id)));
-    assert!(caption("frangistan-al-andalus-ce711").starts_with("Al-Andalus · Europe · "));
+    assert!(caption("frangistan-al-andalus-ce711").starts_with("Al-Andalus · Frangistan · "));
     assert!(
         caption("north-america-thirteen-colonies-ce1607")
             .starts_with("Thirteen Colonies · North America · ")

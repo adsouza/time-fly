@@ -115,7 +115,7 @@ fn early_london_shows_the_local_history_on_arrival() {
         let texts = Fly::new((51.51, -0.10), ce(year as f64), true).texts_over(22.0);
         assert!(texts[0].starts_with(place), "{year}: {texts:?}");
         assert!(
-            !texts.iter().any(|s| s.contains("Roman Empire · Europe")),
+            !texts.iter().any(|s| s.starts_with("Roman Empire · ")),
             "{year}: {texts:?}"
         );
     }
