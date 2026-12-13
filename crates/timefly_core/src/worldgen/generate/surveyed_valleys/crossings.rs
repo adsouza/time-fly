@@ -404,6 +404,9 @@ impl Site<'_> {
                 self.channel([-17., 17.], [10., 9.], 49., 16.9);
                 self.bank([-26., -14.], [0., 51.], 16.9, 13.);
                 self.bank([14., 26.], [-51., 0.], 16.9, 13.);
+                // The gorge cuts deeper than the dry water offset beneath
+                // the plateau. Use the river level on both low ledges.
+                self.water([0., -51.], [0., 51.], 29.);
             }
             "akashi" => {
                 self.bank([-1910., 1910.], [-48., 48.], -5., 70.);
