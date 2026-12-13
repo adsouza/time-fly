@@ -5,59 +5,59 @@
   "port_margin_m": 1700,
   "sites": {
     "doha-west-bay": {
-      "areas": 16,
-      "centrelines": 6,
-      "buildings": 0,
-      "deck_polygons": 12,
-      "shore_polygons": 13,
+      "areas": 73,
+      "centrelines": 121,
+      "buildings": 1,
+      "deck_polygons": 77,
+      "shore_polygons": 74,
       "shore_reach_m": 220
     },
     "san-diego": {
-      "areas": 21,
-      "centrelines": 37,
-      "buildings": 7,
-      "deck_polygons": 31,
-      "shore_polygons": 19,
+      "areas": 61,
+      "centrelines": 191,
+      "buildings": 12,
+      "deck_polygons": 116,
+      "shore_polygons": 69,
       "shore_reach_m": 220
     },
     "dar-es-salaam": {
-      "areas": 7,
-      "centrelines": 0,
+      "areas": 16,
+      "centrelines": 3,
       "buildings": 0,
-      "deck_polygons": 7,
-      "shore_polygons": 29,
+      "deck_polygons": 18,
+      "shore_polygons": 46,
       "shore_reach_m": 550
     },
     "auckland": {
-      "areas": 120,
-      "centrelines": 1,
-      "buildings": 3,
-      "deck_polygons": 102,
-      "shore_polygons": 38,
+      "areas": 241,
+      "centrelines": 170,
+      "buildings": 13,
+      "deck_polygons": 216,
+      "shore_polygons": 87,
       "shore_reach_m": 220
     },
     "kuwait-city": {
       "areas": 1,
-      "centrelines": 17,
+      "centrelines": 39,
       "buildings": 0,
-      "deck_polygons": 5,
-      "shore_polygons": 6,
+      "deck_polygons": 21,
+      "shore_polygons": 18,
       "shore_reach_m": 220
     },
     "abidjan": {
-      "areas": 6,
-      "centrelines": 5,
+      "areas": 12,
+      "centrelines": 26,
       "buildings": 0,
-      "deck_polygons": 11,
-      "shore_polygons": 12,
+      "deck_polygons": 37,
+      "shore_polygons": 38,
       "shore_reach_m": 220
     },
     "abu-dhabi": {
-      "areas": 1,
-      "centrelines": 14,
-      "buildings": 0,
-      "deck_polygons": 3,
-      "shore_polygons": 9,
+      "areas": 65,
+      "centrelines": 91,
+      "buildings": 2,
+      "deck_polygons": 79,
+      "shore_polygons": 73,
       "shore_reach_m": 220
     },
     "abuja-1": {
@@ -101,11 +101,11 @@
       "shore_reach_m": 220
     },
     "amsterdam": {
-      "areas": 85,
-      "centrelines": 123,
-      "buildings": 0,
-      "deck_polygons": 132,
-      "shore_polygons": 105,
+      "areas": 548,
+      "centrelines": 1852,
+      "buildings": 10,
+      "deck_polygons": 1348,
+      "shore_polygons": 766,
       "shore_reach_m": 220
     },
     "ankara-1": {
@@ -114,6 +114,14 @@
       "buildings": 0,
       "deck_polygons": 3,
       "shore_polygons": 5,
+      "shore_reach_m": 220
+    },
+    "athens": {
+      "areas": 0,
+      "centrelines": 20,
+      "buildings": 0,
+      "deck_polygons": 12,
+      "shore_polygons": 13,
       "shore_reach_m": 220
     },
     "atlanta-1": {
@@ -125,11 +133,11 @@
       "shore_reach_m": 220
     },
     "austin": {
-      "areas": 12,
-      "centrelines": 3,
+      "areas": 23,
+      "centrelines": 12,
       "buildings": 0,
-      "deck_polygons": 15,
-      "shore_polygons": 11,
+      "deck_polygons": 28,
+      "shore_polygons": 27,
       "shore_reach_m": 220
     },
     "baghdad-1": {
@@ -138,6 +146,14 @@
       "buildings": 0,
       "deck_polygons": 27,
       "shore_polygons": 26,
+      "shore_reach_m": 220
+    },
+    "balneario-camboriu": {
+      "areas": 1,
+      "centrelines": 5,
+      "buildings": 0,
+      "deck_polygons": 3,
+      "shore_polygons": 6,
       "shore_reach_m": 220
     },
     "bangkok-1": {
@@ -149,11 +165,11 @@
       "shore_reach_m": 220
     },
     "bangkok-sathorn": {
-      "areas": 1,
-      "centrelines": 2,
-      "buildings": 0,
-      "deck_polygons": 2,
-      "shore_polygons": 4,
+      "areas": 30,
+      "centrelines": 54,
+      "buildings": 2,
+      "deck_polygons": 61,
+      "shore_polygons": 79,
       "shore_reach_m": 220
     },
     "barcelona-1": {
@@ -213,27 +229,27 @@
       "shore_reach_m": 220
     },
     "brisbane": {
-      "areas": 49,
-      "centrelines": 2,
-      "buildings": 1,
-      "deck_polygons": 41,
-      "shore_polygons": 39,
+      "areas": 322,
+      "centrelines": 23,
+      "buildings": 4,
+      "deck_polygons": 322,
+      "shore_polygons": 158,
       "shore_reach_m": 220
     },
     "brussels": {
-      "areas": 1,
-      "centrelines": 0,
+      "areas": 10,
+      "centrelines": 6,
       "buildings": 0,
-      "deck_polygons": 1,
-      "shore_polygons": 2,
+      "deck_polygons": 15,
+      "shore_polygons": 30,
       "shore_reach_m": 220
     },
     "budapest": {
-      "areas": 8,
-      "centrelines": 35,
+      "areas": 16,
+      "centrelines": 176,
       "buildings": 0,
-      "deck_polygons": 42,
-      "shore_polygons": 2,
+      "deck_polygons": 115,
+      "shore_polygons": 36,
       "shore_reach_m": 220
     },
     "buenos-aires-1": {
@@ -245,11 +261,11 @@
       "shore_reach_m": 220
     },
     "busan-haeundae": {
-      "areas": 0,
+      "areas": 1,
       "centrelines": 102,
-      "buildings": 0,
-      "deck_polygons": 9,
-      "shore_polygons": 7,
+      "buildings": 1,
+      "deck_polygons": 10,
+      "shore_polygons": 9,
       "shore_reach_m": 220
     },
     "cairo-1": {
@@ -276,12 +292,20 @@
       "shore_polygons": 63,
       "shore_reach_m": 220
     },
-    "cartagena-bocagrande": {
-      "areas": 5,
-      "centrelines": 7,
+    "caracas": {
+      "areas": 2,
+      "centrelines": 0,
       "buildings": 0,
-      "deck_polygons": 12,
-      "shore_polygons": 21,
+      "deck_polygons": 2,
+      "shore_polygons": 5,
+      "shore_reach_m": 220
+    },
+    "cartagena-bocagrande": {
+      "areas": 7,
+      "centrelines": 31,
+      "buildings": 0,
+      "deck_polygons": 29,
+      "shore_polygons": 40,
       "shore_reach_m": 220
     },
     "casablanca-1": {
@@ -292,12 +316,20 @@
       "shore_polygons": 21,
       "shore_reach_m": 220
     },
-    "chengdu": {
+    "charlotte": {
       "areas": 0,
       "centrelines": 1,
       "buildings": 0,
       "deck_polygons": 1,
-      "shore_polygons": 2,
+      "shore_polygons": 4,
+      "shore_reach_m": 220
+    },
+    "chengdu": {
+      "areas": 0,
+      "centrelines": 2,
+      "buildings": 0,
+      "deck_polygons": 2,
+      "shore_polygons": 8,
       "shore_reach_m": 220
     },
     "chicago-1": {
@@ -317,43 +349,51 @@
       "shore_reach_m": 220
     },
     "chongqing": {
-      "areas": 36,
-      "centrelines": 36,
+      "areas": 59,
+      "centrelines": 39,
       "buildings": 0,
-      "deck_polygons": 33,
-      "shore_polygons": 24,
+      "deck_polygons": 58,
+      "shore_polygons": 49,
       "shore_reach_m": 220
     },
     "colombo": {
-      "areas": 8,
-      "centrelines": 5,
+      "areas": 13,
+      "centrelines": 8,
       "buildings": 12,
-      "deck_polygons": 13,
-      "shore_polygons": 24,
+      "deck_polygons": 16,
+      "shore_polygons": 29,
       "shore_reach_m": 220
     },
     "copenhagen": {
-      "areas": 34,
-      "centrelines": 5,
-      "buildings": 4,
-      "deck_polygons": 35,
-      "shore_polygons": 58,
+      "areas": 273,
+      "centrelines": 195,
+      "buildings": 19,
+      "deck_polygons": 376,
+      "shore_polygons": 275,
       "shore_reach_m": 220
     },
     "curitiba": {
+      "areas": 4,
+      "centrelines": 1,
+      "buildings": 2,
+      "deck_polygons": 4,
+      "shore_polygons": 15,
+      "shore_reach_m": 220
+    },
+    "denver": {
       "areas": 1,
-      "centrelines": 0,
+      "centrelines": 14,
       "buildings": 0,
-      "deck_polygons": 1,
-      "shore_polygons": 6,
+      "deck_polygons": 7,
+      "shore_polygons": 21,
       "shore_reach_m": 220
     },
     "detroit": {
-      "areas": 1,
-      "centrelines": 6,
+      "areas": 19,
+      "centrelines": 55,
       "buildings": 0,
-      "deck_polygons": 3,
-      "shore_polygons": 4,
+      "deck_polygons": 51,
+      "shore_polygons": 44,
       "shore_reach_m": 220
     },
     "dhaka-1": {
@@ -365,11 +405,11 @@
       "shore_reach_m": 220
     },
     "dhaka-gulshan": {
-      "areas": 2,
-      "centrelines": 1,
+      "areas": 6,
+      "centrelines": 6,
       "buildings": 0,
-      "deck_polygons": 2,
-      "shore_polygons": 9,
+      "deck_polygons": 8,
+      "shore_polygons": 14,
       "shore_reach_m": 220
     },
     "dortmund": {
@@ -389,27 +429,27 @@
       "shore_reach_m": 220
     },
     "dubai-downtown": {
-      "areas": 6,
-      "centrelines": 3,
-      "buildings": 0,
-      "deck_polygons": 7,
-      "shore_polygons": 18,
+      "areas": 31,
+      "centrelines": 29,
+      "buildings": 8,
+      "deck_polygons": 32,
+      "shore_polygons": 51,
       "shore_reach_m": 220
     },
     "dubai-marina": {
-      "areas": 31,
-      "centrelines": 357,
-      "buildings": 4,
-      "deck_polygons": 41,
-      "shore_polygons": 41,
+      "areas": 71,
+      "centrelines": 381,
+      "buildings": 17,
+      "deck_polygons": 71,
+      "shore_polygons": 76,
       "shore_reach_m": 220
     },
     "dublin": {
-      "areas": 7,
-      "centrelines": 7,
+      "areas": 21,
+      "centrelines": 49,
       "buildings": 1,
-      "deck_polygons": 11,
-      "shore_polygons": 7,
+      "deck_polygons": 33,
+      "shore_polygons": 24,
       "shore_reach_m": 220
     },
     "durban-1": {
@@ -421,11 +461,11 @@
       "shore_reach_m": 220
     },
     "edmonton": {
-      "areas": 2,
-      "centrelines": 0,
+      "areas": 3,
+      "centrelines": 2,
       "buildings": 0,
-      "deck_polygons": 2,
-      "shore_polygons": 4,
+      "deck_polygons": 5,
+      "shore_polygons": 14,
       "shore_reach_m": 220
     },
     "fortaleza-1": {
@@ -453,11 +493,11 @@
       "shore_reach_m": 220
     },
     "gold-coast": {
-      "areas": 16,
-      "centrelines": 25,
-      "buildings": 0,
-      "deck_polygons": 33,
-      "shore_polygons": 26,
+      "areas": 80,
+      "centrelines": 60,
+      "buildings": 2,
+      "deck_polygons": 110,
+      "shore_polygons": 77,
       "shore_reach_m": 220
     },
     "guangzhou-1": {
@@ -477,19 +517,19 @@
       "shore_reach_m": 220
     },
     "hamburg": {
-      "areas": 117,
-      "centrelines": 15,
-      "buildings": 21,
-      "deck_polygons": 121,
-      "shore_polygons": 48,
+      "areas": 285,
+      "centrelines": 197,
+      "buildings": 34,
+      "deck_polygons": 372,
+      "shore_polygons": 241,
       "shore_reach_m": 220
     },
     "hangzhou": {
-      "areas": 0,
-      "centrelines": 3,
+      "areas": 3,
+      "centrelines": 16,
       "buildings": 0,
-      "deck_polygons": 3,
-      "shore_polygons": 2,
+      "deck_polygons": 12,
+      "shore_polygons": 12,
       "shore_reach_m": 220
     },
     "hefei": {
@@ -517,27 +557,27 @@
       "shore_reach_m": 220
     },
     "hong-kong-kowloon-east": {
-      "areas": 6,
-      "centrelines": 0,
-      "buildings": 3,
-      "deck_polygons": 4,
-      "shore_polygons": 7,
+      "areas": 35,
+      "centrelines": 16,
+      "buildings": 8,
+      "deck_polygons": 39,
+      "shore_polygons": 54,
       "shore_reach_m": 220
     },
     "honolulu-waikiki": {
-      "areas": 1,
-      "centrelines": 375,
+      "areas": 13,
+      "centrelines": 500,
       "buildings": 0,
-      "deck_polygons": 190,
-      "shore_polygons": 16,
+      "deck_polygons": 259,
+      "shore_polygons": 68,
       "shore_reach_m": 220
     },
     "incheon-songdo": {
-      "areas": 1,
-      "centrelines": 0,
+      "areas": 31,
+      "centrelines": 17,
       "buildings": 0,
-      "deck_polygons": 1,
-      "shore_polygons": 2,
+      "deck_polygons": 20,
+      "shore_polygons": 31,
       "shore_reach_m": 220
     },
     "istanbul-1": {
@@ -573,11 +613,11 @@
       "shore_reach_m": 220
     },
     "kaohsiung": {
-      "areas": 6,
-      "centrelines": 38,
+      "areas": 19,
+      "centrelines": 64,
       "buildings": 0,
-      "deck_polygons": 6,
-      "shore_polygons": 13,
+      "deck_polygons": 25,
+      "shore_polygons": 36,
       "shore_reach_m": 220
     },
     "karachi-1": {
@@ -653,11 +693,11 @@
       "shore_reach_m": 220
     },
     "kyiv": {
-      "areas": 3,
-      "centrelines": 2,
-      "buildings": 0,
-      "deck_polygons": 5,
-      "shore_polygons": 4,
+      "areas": 84,
+      "centrelines": 228,
+      "buildings": 1,
+      "deck_polygons": 165,
+      "shore_polygons": 123,
       "shore_reach_m": 220
     },
     "lagos-1": {
@@ -677,11 +717,11 @@
       "shore_reach_m": 220
     },
     "lisbon": {
-      "areas": 10,
-      "centrelines": 19,
-      "buildings": 1,
-      "deck_polygons": 18,
-      "shore_polygons": 19,
+      "areas": 33,
+      "centrelines": 98,
+      "buildings": 5,
+      "deck_polygons": 51,
+      "shore_polygons": 70,
       "shore_reach_m": 220
     },
     "london-1": {
@@ -693,11 +733,11 @@
       "shore_reach_m": 220
     },
     "london-canary-wharf": {
-      "areas": 46,
-      "centrelines": 154,
-      "buildings": 6,
-      "deck_polygons": 61,
-      "shore_polygons": 69,
+      "areas": 85,
+      "centrelines": 209,
+      "buildings": 11,
+      "deck_polygons": 125,
+      "shore_polygons": 142,
       "shore_reach_m": 220
     },
     "long-beach": {
@@ -725,19 +765,19 @@
       "shore_reach_m": 220
     },
     "luanda": {
-      "areas": 3,
-      "centrelines": 49,
+      "areas": 9,
+      "centrelines": 109,
       "buildings": 0,
-      "deck_polygons": 10,
-      "shore_polygons": 7,
+      "deck_polygons": 26,
+      "shore_polygons": 32,
       "shore_reach_m": 220
     },
     "macau": {
-      "areas": 23,
-      "centrelines": 2,
-      "buildings": 0,
-      "deck_polygons": 16,
-      "shore_polygons": 21,
+      "areas": 42,
+      "centrelines": 55,
+      "buildings": 2,
+      "deck_polygons": 39,
+      "shore_polygons": 56,
       "shore_reach_m": 220
     },
     "madrid-1": {
@@ -749,11 +789,11 @@
       "shore_reach_m": 220
     },
     "manama": {
-      "areas": 14,
-      "centrelines": 0,
-      "buildings": 1,
-      "deck_polygons": 14,
-      "shore_polygons": 9,
+      "areas": 48,
+      "centrelines": 8,
+      "buildings": 2,
+      "deck_polygons": 49,
+      "shore_polygons": 30,
       "shore_reach_m": 220
     },
     "manchester-1": {
@@ -805,11 +845,19 @@
       "shore_reach_m": 220
     },
     "minneapolis": {
-      "areas": 27,
-      "centrelines": 1,
+      "areas": 54,
+      "centrelines": 16,
       "buildings": 0,
-      "deck_polygons": 28,
-      "shore_polygons": 19,
+      "deck_polygons": 63,
+      "shore_polygons": 67,
+      "shore_reach_m": 220
+    },
+    "mississauga": {
+      "areas": 1,
+      "centrelines": 22,
+      "buildings": 0,
+      "deck_polygons": 14,
+      "shore_polygons": 14,
       "shore_reach_m": 220
     },
     "montreal-1": {
@@ -829,11 +877,11 @@
       "shore_reach_m": 220
     },
     "moscow-city": {
-      "areas": 3,
-      "centrelines": 0,
+      "areas": 6,
+      "centrelines": 7,
       "buildings": 1,
-      "deck_polygons": 3,
-      "shore_polygons": 6,
+      "deck_polygons": 9,
+      "shore_polygons": 22,
       "shore_reach_m": 220
     },
     "mumbai-1": {
@@ -842,6 +890,14 @@
       "buildings": 0,
       "deck_polygons": 9,
       "shore_polygons": 12,
+      "shore_reach_m": 220
+    },
+    "mumbai-bkc": {
+      "areas": 4,
+      "centrelines": 3,
+      "buildings": 6,
+      "deck_polygons": 7,
+      "shore_polygons": 16,
       "shore_reach_m": 220
     },
     "munich-1": {
@@ -860,6 +916,14 @@
       "shore_polygons": 7,
       "shore_reach_m": 220
     },
+    "nanjing": {
+      "areas": 7,
+      "centrelines": 5,
+      "buildings": 0,
+      "deck_polygons": 11,
+      "shore_polygons": 8,
+      "shore_reach_m": 220
+    },
     "naples-1": {
       "areas": 2,
       "centrelines": 35,
@@ -870,50 +934,50 @@
     },
     "nashville": {
       "areas": 5,
-      "centrelines": 5,
+      "centrelines": 7,
       "buildings": 0,
-      "deck_polygons": 7,
-      "shore_polygons": 4,
-      "shore_reach_m": 220
-    },
-    "new-orleans": {
-      "areas": 3,
-      "centrelines": 3,
-      "buildings": 0,
-      "deck_polygons": 6,
+      "deck_polygons": 9,
       "shore_polygons": 9,
       "shore_reach_m": 220
     },
+    "new-orleans": {
+      "areas": 160,
+      "centrelines": 37,
+      "buildings": 14,
+      "deck_polygons": 157,
+      "shore_polygons": 104,
+      "shore_reach_m": 220
+    },
     "new-york-long-island-city": {
-      "areas": 8,
-      "centrelines": 8,
-      "buildings": 2,
-      "deck_polygons": 10,
-      "shore_polygons": 8,
+      "areas": 78,
+      "centrelines": 100,
+      "buildings": 24,
+      "deck_polygons": 103,
+      "shore_polygons": 79,
       "shore_reach_m": 220
     },
     "nyc-1": {
-      "areas": 130,
-      "centrelines": 70,
-      "buildings": 44,
-      "deck_polygons": 139,
-      "shore_polygons": 109,
+      "areas": 89,
+      "centrelines": 41,
+      "buildings": 27,
+      "deck_polygons": 77,
+      "shore_polygons": 70,
       "shore_reach_m": 220
     },
     "ottawa": {
-      "areas": 4,
-      "centrelines": 10,
+      "areas": 10,
+      "centrelines": 75,
       "buildings": 0,
-      "deck_polygons": 8,
-      "shore_polygons": 10,
+      "deck_polygons": 35,
+      "shore_polygons": 41,
       "shore_reach_m": 220
     },
     "panama-city": {
-      "areas": 16,
-      "centrelines": 48,
-      "buildings": 0,
-      "deck_polygons": 10,
-      "shore_polygons": 11,
+      "areas": 28,
+      "centrelines": 76,
+      "buildings": 1,
+      "deck_polygons": 23,
+      "shore_polygons": 30,
       "shore_reach_m": 220
     },
     "paris-1": {
@@ -925,19 +989,19 @@
       "shore_reach_m": 220
     },
     "paris-la-defense": {
-      "areas": 2,
-      "centrelines": 4,
+      "areas": 17,
+      "centrelines": 39,
       "buildings": 0,
-      "deck_polygons": 2,
-      "shore_polygons": 2,
+      "deck_polygons": 46,
+      "shore_polygons": 33,
       "shore_reach_m": 220
     },
     "perth": {
-      "areas": 13,
-      "centrelines": 4,
-      "buildings": 6,
-      "deck_polygons": 11,
-      "shore_polygons": 9,
+      "areas": 35,
+      "centrelines": 54,
+      "buildings": 7,
+      "deck_polygons": 51,
+      "shore_polygons": 59,
       "shore_reach_m": 220
     },
     "philly-1": {
@@ -949,27 +1013,27 @@
       "shore_reach_m": 220
     },
     "phnom-penh": {
-      "areas": 6,
-      "centrelines": 2,
-      "buildings": 0,
-      "deck_polygons": 8,
-      "shore_polygons": 11,
+      "areas": 12,
+      "centrelines": 5,
+      "buildings": 1,
+      "deck_polygons": 17,
+      "shore_polygons": 28,
       "shore_reach_m": 220
     },
     "pittsburgh": {
-      "areas": 3,
-      "centrelines": 30,
+      "areas": 8,
+      "centrelines": 148,
       "buildings": 3,
-      "deck_polygons": 7,
-      "shore_polygons": 12,
+      "deck_polygons": 32,
+      "shore_polygons": 38,
       "shore_reach_m": 220
     },
     "portland-oregon": {
-      "areas": 22,
-      "centrelines": 6,
-      "buildings": 2,
-      "deck_polygons": 14,
-      "shore_polygons": 16,
+      "areas": 79,
+      "centrelines": 28,
+      "buildings": 14,
+      "deck_polygons": 80,
+      "shore_polygons": 75,
       "shore_reach_m": 220
     },
     "porto-alegre-1": {
@@ -981,19 +1045,19 @@
       "shore_reach_m": 220
     },
     "prague": {
-      "areas": 39,
-      "centrelines": 17,
+      "areas": 50,
+      "centrelines": 135,
       "buildings": 0,
-      "deck_polygons": 37,
-      "shore_polygons": 22,
+      "deck_polygons": 106,
+      "shore_polygons": 83,
       "shore_reach_m": 220
     },
     "qingdao": {
-      "areas": 2,
-      "centrelines": 18,
+      "areas": 5,
+      "centrelines": 31,
       "buildings": 0,
-      "deck_polygons": 17,
-      "shore_polygons": 11,
+      "deck_polygons": 29,
+      "shore_polygons": 25,
       "shore_reach_m": 220
     },
     "quanzhou": {
@@ -1020,6 +1084,14 @@
       "shore_polygons": 47,
       "shore_reach_m": 220
     },
+    "riyadh-kafd": {
+      "areas": 6,
+      "centrelines": 0,
+      "buildings": 1,
+      "deck_polygons": 6,
+      "shore_polygons": 6,
+      "shore_reach_m": 220
+    },
     "rome-1": {
       "areas": 1,
       "centrelines": 5,
@@ -1029,11 +1101,11 @@
       "shore_reach_m": 220
     },
     "rotterdam": {
-      "areas": 36,
-      "centrelines": 242,
+      "areas": 82,
+      "centrelines": 518,
       "buildings": 8,
-      "deck_polygons": 89,
-      "shore_polygons": 89,
+      "deck_polygons": 334,
+      "shore_polygons": 347,
       "shore_reach_m": 220
     },
     "salvador-1": {
@@ -1082,6 +1154,14 @@
       "buildings": 0,
       "deck_polygons": 8,
       "shore_polygons": 13,
+      "shore_reach_m": 220
+    },
+    "seoul-gangnam": {
+      "areas": 26,
+      "centrelines": 0,
+      "buildings": 3,
+      "deck_polygons": 21,
+      "shore_polygons": 27,
       "shore_reach_m": 220
     },
     "sf-bay-area-1": {
@@ -1133,11 +1213,11 @@
       "shore_reach_m": 220
     },
     "stockholm": {
-      "areas": 16,
-      "centrelines": 63,
-      "buildings": 1,
-      "deck_polygons": 61,
-      "shore_polygons": 38,
+      "areas": 110,
+      "centrelines": 679,
+      "buildings": 11,
+      "deck_polygons": 584,
+      "shore_polygons": 406,
       "shore_reach_m": 220
     },
     "surabaya-1": {
@@ -1157,11 +1237,11 @@
       "shore_reach_m": 220
     },
     "suzhou": {
-      "areas": 5,
+      "areas": 19,
       "centrelines": 0,
       "buildings": 0,
-      "deck_polygons": 5,
-      "shore_polygons": 4,
+      "deck_polygons": 19,
+      "shore_polygons": 26,
       "shore_reach_m": 220
     },
     "sydney-1": {
@@ -1173,18 +1253,18 @@
       "shore_reach_m": 220
     },
     "sydney-parramatta": {
-      "areas": 1,
-      "centrelines": 0,
-      "buildings": 0,
-      "deck_polygons": 1,
-      "shore_polygons": 2,
+      "areas": 4,
+      "centrelines": 3,
+      "buildings": 1,
+      "deck_polygons": 6,
+      "shore_polygons": 14,
       "shore_reach_m": 220
     },
     "taipei": {
-      "areas": 1,
+      "areas": 3,
       "centrelines": 0,
       "buildings": 0,
-      "deck_polygons": 1,
+      "deck_polygons": 3,
       "shore_polygons": 0,
       "shore_reach_m": 220
     },
@@ -1194,6 +1274,22 @@
       "buildings": 0,
       "deck_polygons": 19,
       "shore_polygons": 8,
+      "shore_reach_m": 220
+    },
+    "tel-aviv": {
+      "areas": 8,
+      "centrelines": 31,
+      "buildings": 0,
+      "deck_polygons": 21,
+      "shore_polygons": 15,
+      "shore_reach_m": 220
+    },
+    "tianjin": {
+      "areas": 6,
+      "centrelines": 0,
+      "buildings": 1,
+      "deck_polygons": 6,
+      "shore_polygons": 16,
       "shore_reach_m": 220
     },
     "tokyo-1": {
@@ -1213,6 +1309,14 @@
       "shore_polygons": 17,
       "shore_reach_m": 220
     },
+    "tokyo-shibuya": {
+      "areas": 2,
+      "centrelines": 0,
+      "buildings": 0,
+      "deck_polygons": 2,
+      "shore_polygons": 2,
+      "shore_reach_m": 220
+    },
     "toronto-1": {
       "areas": 10,
       "centrelines": 191,
@@ -1222,11 +1326,19 @@
       "shore_reach_m": 220
     },
     "vancouver": {
-      "areas": 49,
-      "centrelines": 328,
-      "buildings": 4,
-      "deck_polygons": 68,
-      "shore_polygons": 57,
+      "areas": 109,
+      "centrelines": 414,
+      "buildings": 7,
+      "deck_polygons": 134,
+      "shore_polygons": 124,
+      "shore_reach_m": 220
+    },
+    "vancouver-burnaby": {
+      "areas": 29,
+      "centrelines": 49,
+      "buildings": 10,
+      "deck_polygons": 34,
+      "shore_polygons": 44,
       "shore_reach_m": 220
     },
     "varanasi": {
@@ -1246,11 +1358,19 @@
       "shore_reach_m": 220
     },
     "vienna": {
-      "areas": 6,
-      "centrelines": 0,
+      "areas": 282,
+      "centrelines": 201,
+      "buildings": 2,
+      "deck_polygons": 324,
+      "shore_polygons": 151,
+      "shore_reach_m": 220
+    },
+    "warsaw": {
+      "areas": 51,
+      "centrelines": 15,
       "buildings": 0,
-      "deck_polygons": 5,
-      "shore_polygons": 2,
+      "deck_polygons": 60,
+      "shore_polygons": 81,
       "shore_reach_m": 220
     },
     "washington-dc-1": {
@@ -1262,11 +1382,19 @@
       "shore_reach_m": 220
     },
     "wuhan": {
-      "areas": 6,
+      "areas": 30,
+      "centrelines": 16,
+      "buildings": 3,
+      "deck_polygons": 39,
+      "shore_polygons": 56,
+      "shore_reach_m": 220
+    },
+    "xi-an": {
+      "areas": 4,
       "centrelines": 0,
       "buildings": 0,
-      "deck_polygons": 6,
-      "shore_polygons": 10,
+      "deck_polygons": 4,
+      "shore_polygons": 3,
       "shore_reach_m": 220
     },
     "yangon": {
@@ -1278,40 +1406,35 @@
       "shore_reach_m": 220
     },
     "yokohama": {
-      "areas": 13,
-      "centrelines": 11,
-      "buildings": 2,
-      "deck_polygons": 18,
-      "shore_polygons": 27,
+      "areas": 65,
+      "centrelines": 18,
+      "buildings": 5,
+      "deck_polygons": 75,
+      "shore_polygons": 67,
       "shore_reach_m": 220
     },
     "zurich": {
-      "areas": 34,
-      "centrelines": 11,
-      "buildings": 2,
-      "deck_polygons": 36,
-      "shore_polygons": 31,
+      "areas": 143,
+      "centrelines": 41,
+      "buildings": 8,
+      "deck_polygons": 165,
+      "shore_polygons": 88,
       "shore_reach_m": 220
     }
   },
   "without_unique_geometry": [
     "addis-ababa-1",
     "amman",
-    "athens",
-    "balneario-camboriu",
     "bandung-1",
     "belo-horizonte-1",
     "bengaluru-1",
     "bogota-1",
-    "caracas",
     "cdmx-1",
-    "charlotte",
     "chennai-1",
     "cumilla",
     "dallas-1",
     "damascus",
     "delhi-1",
-    "denver",
     "dongguan-1",
     "faisalabad",
     "guadalajara-1",
@@ -1333,42 +1456,45 @@
     "medan-1",
     "medellin-1",
     "mexico-city-santa-fe",
-    "mississauga",
     "monterrey-1",
-    "mumbai-bkc",
     "nairobi",
-    "nanjing",
     "onitsha",
     "peshawar",
     "phoenix",
     "pune-1",
     "rawalpindi",
     "riyadh-1",
-    "riyadh-kafd",
     "salvador-bahia-pituba",
     "santo-domingo",
     "sao-paulo-1",
-    "seoul-gangnam",
     "sf-bay-area-3",
     "shenyang",
     "shenzhen-2",
     "tehran-1",
-    "tel-aviv",
-    "tianjin",
-    "tokyo-shibuya",
     "tokyo-shinjuku",
     "toronto-north-york",
-    "vancouver-burnaby",
-    "warsaw",
-    "xi-an",
     "yaounde",
     "yogyakarta",
     "zhengzhou"
   ],
   "unshaped_points": {
+    "abidjan": [
+      "576709e5-d30b-387a-9299-5c32c014883e"
+    ],
+    "austin": [
+      "c6edc1f9-f232-373a-a5c9-1ca22b5b0a3a"
+    ],
     "bangkok-1": [
       "1fefb03b-2a41-3213-b1c4-cef995587f4d",
       "68f71dfa-3bd1-303e-93b0-336fa13d6bc6",
+      "98ac58b7-0e72-3590-b284-1e9296909968",
+      "cfbb538b-beff-353b-a245-d70eced5f8f0"
+    ],
+    "bangkok-sathorn": [
+      "1fefb03b-2a41-3213-b1c4-cef995587f4d",
+      "3306a6b7-05a4-3518-973d-909525c9044d",
+      "68f71dfa-3bd1-303e-93b0-336fa13d6bc6",
+      "81643c2f-3352-3cce-b2de-0116df45c577",
       "98ac58b7-0e72-3590-b284-1e9296909968",
       "cfbb538b-beff-353b-a245-d70eced5f8f0"
     ],
@@ -1380,15 +1506,26 @@
       "d5781e62-faba-35ec-a5c7-ab4a5a101a5a",
       "e55c4f0f-e090-35b9-8d89-c7242886b562"
     ],
+    "budapest": [
+      "32805710-61eb-35f9-a332-e409059bb1a2"
+    ],
     "cartagena-bocagrande": [
+      "0d474b3c-59f2-3609-b548-085e17272bb1",
       "1bbda0f3-870c-3d4a-adbb-e8c13c211b33",
       "ae083b8e-f358-30be-84ec-5cd066a816c3"
     ],
     "dortmund": [
       "73424ceb-48cb-3cfb-aa32-3b27cdcf8cca"
     ],
+    "hamburg": [
+      "98362fa6-f4d7-32f9-a862-7d32498bd938",
+      "e1933421-09c7-39b3-a605-c8b91b2a3fda"
+    ],
     "hong-kong-1": [
       "46f5e147-1f75-33d6-a959-ebb9ed41cae0"
+    ],
+    "hong-kong-kowloon-east": [
+      "811c62c3-31a2-381f-976a-5e754470a852"
     ],
     "keihanshin-3": [
       "0281ed55-2764-37de-b048-ff19eea43087",
@@ -1399,6 +1536,11 @@
       "e21ef7a9-f8ef-3b91-b2a9-b39f21a461b9",
       "f14b203f-7b15-3929-8c50-94cb11c38478"
     ],
+    "kyiv": [
+      "9246cd85-205d-3af8-818f-faba19317904",
+      "ab5be89f-03f4-388c-a8f1-c5d4cfc66342",
+      "c9ef017f-ebab-3106-89a5-1a55f8c9d620"
+    ],
     "melbourne-1": [
       "0263186d-ef52-398c-ad9d-ad37c92d77a5",
       "1c56a9d5-be2b-3146-98e5-77aebc38612f",
@@ -1407,8 +1549,17 @@
       "6bcd6dd3-248b-35ce-8b66-ecbcb03e0acc",
       "a8648a43-0eaf-3240-ba37-f572b7f396e5"
     ],
+    "moscow-city": [
+      "98855cda-7c74-3888-94cb-572984620ca1"
+    ],
+    "perth": [
+      "3990938c-7023-3de8-b401-964893a8f626"
+    ],
     "philly-1": [
       "aff7e54a-70b9-3612-80b0-9ab3a296e39c"
+    ],
+    "prague": [
+      "2f33f104-12bd-31f8-bd5d-785f98913924"
     ],
     "sf-bay-area-1": [
       "1175d754-e614-36dd-a3b0-958aa1c991f2",
