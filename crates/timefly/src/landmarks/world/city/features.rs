@@ -742,6 +742,21 @@ impl Site<'_> {
             self.rod(METAL, p(i), p(i + 1), 0.19);
         }
     }
+    pub(super) fn books(&mut self) {
+        for i in 0..22 {
+            let x = (i as f32 - 10.5) * 2.1;
+            let h = 8. + (i % 3) as f32;
+            self.block(
+                [RED, COPPER, SAND, TILE, BLUE][i % 5],
+                [x, 12., 2., 1.],
+                0.,
+                h,
+            );
+            for y in [1., h - 1., h - 2.] {
+                self.block(GOLD, [x, 12.6, 1.8, 0.15], y, y + 0.17);
+            }
+        }
+    }
 }
 impl Site<'_> {
     pub(super) fn deck(&mut self) {

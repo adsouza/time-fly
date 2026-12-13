@@ -104,6 +104,24 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.block(RED, [0., 0., 21., 18.], 39., 41.);
             s.block(BLUE, [0., 9., 17., 1.], 7., 33.);
         }
+        "the-fullerton-hotel" => {
+            s.masonry(SAND, [0., 0., 114., 49.], 0., 37.);
+            s.portico(PALE, [0., 25., 89., 9.], 0., 31.);
+            s.masonry(PALE, [42., 3., 25., 41.], 0., 42.);
+            s.masonry(PALE, [-42., 3., 25., 41.], 0., 42.);
+        }
+        "the-fullerton-waterboat-house" => {
+            s.masonry(WHITE, [0., 0., 32., 16.], 0., 12.);
+            s.drum(WHITE, [-13., 0., 15., 15.], 0., 13.);
+            s.block(METAL, [0., 0., 36., 17.], 12., 14.);
+        }
+        "victoria-theatre-and-concert-hall" => {
+            s.pitched(WHITE, [17., 0., 24., 49.], 22.);
+            s.pitched(WHITE, [-17., 0., 24., 49.], 22.);
+            s.dial(PALE, [0., 11., 9., 9.], 0., 54.);
+            s.portico(WHITE, [17., 25., 18., 6.], 0., 17.);
+            s.portico(WHITE, [-17., 25., 18., 6.], 0., 17.);
+        }
         _ => return None,
     }
     Some(())

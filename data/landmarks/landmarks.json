@@ -76226,6 +76226,534 @@
           "top_m": 41.0
         }
       ]
+    },
+    {
+      "id": "singapore-the-fullerton-hotel",
+      "rank": 814,
+      "group": "singapore-the-fullerton-hotel",
+      "name": "The Fullerton Hotel",
+      "category": "hotels, dining & retail",
+      "anchor": [1.28611, 103.85306],
+      "yaw_deg": 52,
+      "footprint": {
+        "rect": [116, 61]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1928,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "singapore-the-fullerton-hotel"
+          },
+          "caption": "Singapore, 1928",
+          "sources": [
+            "https://en.wikipedia.org/wiki/The_Fullerton_Hotel_Singapore"
+          ],
+          "top_m": 42.0
+        }
+      ]
+    },
+    {
+      "id": "singapore-the-fullerton-waterboat-house",
+      "rank": 815,
+      "group": "singapore-the-fullerton-waterboat-house",
+      "name": "The Fullerton Waterboat House",
+      "category": "hotels, dining & retail",
+      "anchor": [1.28707, 103.85353],
+      "yaw_deg": 22,
+      "footprint": {
+        "rect": [43, 18]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1949,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "singapore-the-fullerton-waterboat-house"
+          },
+          "caption": "Singapore, 1949",
+          "sources": [
+            "https://mapcarta.com/W172931401"
+          ],
+          "top_m": 14.0
+        }
+      ]
+    },
+    {
+      "id": "singapore-victoria-theatre-and-concert-hall",
+      "rank": 816,
+      "group": "singapore-victoria-theatre-and-concert-hall",
+      "name": "Victoria Theatre and Concert Hall",
+      "category": "performance & entertainment",
+      "anchor": [1.28825, 103.851639],
+      "yaw_deg": 42,
+      "footprint": {
+        "rect": [60, 58]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1909,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "singapore-victoria-theatre-and-concert-hall"
+          },
+          "caption": "Singapore, 1909",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Victoria_Theatre_and_Concert_Hall"
+          ],
+          "top_m": 54.0
+        }
+      ]
+    },
+    {
+      "id": "kansascity-arthur-bryants-barbeque",
+      "rank": 817,
+      "group": "kansascity-arthur-bryants-barbeque",
+      "name": "Arthur Bryant’s Barbeque",
+      "category": "hotels, dining & retail",
+      "anchor": [39.09148, -94.55607],
+      "yaw_deg": 93,
+      "footprint": {
+        "rect": [35, 24]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1946,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kansascity-arthur-bryants-barbeque"
+          },
+          "caption": "Kansas City, 1946",
+          "sources": [
+            "https://mapcarta.com/W183523762"
+          ],
+          "top_m": 10.0
+        }
+      ]
+    },
+    {
+      "id": "kansascity-community-bookshelf",
+      "rank": 818,
+      "group": "kansascity-community-bookshelf",
+      "name": "Community Bookshelf",
+      "category": "monuments & public art",
+      "anchor": [39.102274, -94.583919],
+      "yaw_deg": 89,
+      "footprint": {
+        "rect": [50, 26]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2004,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kansascity-community-bookshelf"
+          },
+          "caption": "Kansas City, 2004",
+          "sources": [
+            "https://www.atlasobscura.com/places/kansas-city-library-s-giant-bookshelf"
+          ],
+          "top_m": 10.0
+        }
+      ]
+    },
+    {
+      "id": "kansascity-country-club-plaza",
+      "rank": 819,
+      "group": "kansascity-country-club-plaza",
+      "name": "Country Club Plaza",
+      "category": "streets, squares & districts",
+      "anchor": [39.041323, -94.591813],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [83, 85]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1923,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kansascity-country-club-plaza"
+          },
+          "caption": "Kansas City, 1923",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Country_Club_Plaza"
+          ],
+          "top_m": 40.0
+        }
+      ]
+    },
+    {
+      "id": "kansascity-cpkc-stadium",
+      "rank": 820,
+      "group": "kansascity-cpkc-stadium",
+      "name": "CPKC Stadium",
+      "category": "sports & racing",
+      "anchor": [39.120333, -94.56625],
+      "yaw_deg": 93,
+      "footprint": {
+        "rect": [128, 171]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2024,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kansascity-cpkc-stadium"
+          },
+          "caption": "Kansas City, 2024",
+          "sources": [
+            "https://en.wikipedia.org/wiki/CPKC_Stadium"
+          ],
+          "top_m": 25.25
+        }
+      ]
+    },
+    {
+      "id": "kansascity-joes-kansas-city-bar-b-que",
+      "rank": 821,
+      "group": "kansascity-joes-kansas-city-bar-b-que",
+      "name": "Joe’s Kansas City Bar-B-Que",
+      "category": "hotels, dining & retail",
+      "anchor": [39.0444, -94.6207],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [30, 59]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1996,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kansascity-joes-kansas-city-bar-b-que"
+          },
+          "caption": "Kansas City, 1996",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Joe%27s_Kansas_City_Bar-B-Que"
+          ],
+          "top_m": 6.0
+        }
+      ]
+    },
+    {
+      "id": "kansascity-kauffman-center-for-the-performing-arts",
+      "rank": 822,
+      "group": "kansascity-kauffman-center-for-the-performing-arts",
+      "name": "Kauffman Center for the Performing Arts",
+      "category": "performance & entertainment",
+      "anchor": [39.093698, -94.586824],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [115, 109]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2011,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kansascity-kauffman-center-for-the-performing-arts"
+          },
+          "caption": "Kansas City, 2011",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kauffman_Center_for_the_Performing_Arts"
+          ],
+          "top_m": 49.0
+        }
+      ]
+    },
+    {
+      "id": "kansascity-kauffman-stadium",
+      "rank": 823,
+      "group": "kansascity-kauffman-stadium",
+      "name": "Kauffman Stadium",
+      "category": "sports & racing",
+      "anchor": [39.0514, -94.4806],
+      "yaw_deg": 142,
+      "footprint": {
+        "rect": [198, 182]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1973,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kansascity-kauffman-stadium"
+          },
+          "caption": "Kansas City, 1973",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kauffman_Stadium"
+          ],
+          "top_m": 50.0
+        }
+      ]
+    },
+    {
+      "id": "kansascity-kc-wheel",
+      "rank": 824,
+      "group": "kansascity-kc-wheel",
+      "name": "KC Wheel",
+      "category": "parks & attractions",
+      "anchor": [39.08301, -94.59246],
+      "yaw_deg": 97,
+      "footprint": {
+        "rect": [48, 30]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2023,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kansascity-kc-wheel"
+          },
+          "caption": "Kansas City, 2023",
+          "sources": [
+            "https://mapcarta.com/W1189511608"
+          ],
+          "top_m": 46.72
+        }
+      ]
+    },
+    {
+      "id": "kansascity-national-wwi-museum-and-memorial",
+      "rank": 825,
+      "group": "kansascity-national-wwi-museum-and-memorial",
+      "name": "National WWI Museum and Memorial",
+      "category": "museums & galleries",
+      "anchor": [39.08028, -94.58611],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [111, 57]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1926,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kansascity-national-wwi-museum-and-memorial"
+          },
+          "caption": "Kansas City, 1926",
+          "sources": [
+            "https://en.wikipedia.org/wiki/National_World_War_I_Museum_and_Memorial"
+          ],
+          "top_m": 81.0
+        }
+      ]
+    },
+    {
+      "id": "kansascity-negro-leagues-baseball-museum",
+      "rank": 826,
+      "group": "kansascity-negro-leagues-baseball-museum",
+      "name": "Negro Leagues Baseball Museum",
+      "category": "museums & galleries",
+      "anchor": [39.0914, -94.5627],
+      "yaw_deg": 91,
+      "footprint": {
+        "rect": [86, 42]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1997,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kansascity-negro-leagues-baseball-museum"
+          },
+          "caption": "Kansas City, 1997",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Negro_Leagues_Baseball_Museum"
+          ],
+          "top_m": 17.0
+        }
+      ]
+    },
+    {
+      "id": "kansascity-nelson-atkins-museum-of-art",
+      "rank": 827,
+      "group": "kansascity-nelson-atkins-museum-of-art",
+      "name": "Nelson-Atkins Museum of Art",
+      "category": "museums & galleries",
+      "anchor": [39.0453083, -94.5808417],
+      "yaw_deg": 91,
+      "footprint": {
+        "rect": [212, 119]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1933,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kansascity-nelson-atkins-museum-of-art"
+          },
+          "caption": "Kansas City, 1933",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nelson-Atkins_Museum_of_Art"
+          ],
+          "top_m": 26.0
+        }
+      ]
+    },
+    {
+      "id": "kansascity-one-park-place",
+      "rank": 828,
+      "group": "kansascity-one-park-place",
+      "name": "One Park Place",
+      "category": "towers & skyscrapers",
+      "anchor": [39.07389, -94.59306],
+      "yaw_deg": 93,
+      "footprint": {
+        "rect": [89, 44]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1961,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kansascity-one-park-place"
+          },
+          "caption": "Kansas City, 1961",
+          "sources": [
+            "https://en.wikipedia.org/wiki/BMA_Tower"
+          ],
+          "top_m": 102.0
+        }
+      ]
+    },
+    {
+      "id": "kansascity-starlight",
+      "rank": 829,
+      "group": "kansascity-starlight",
+      "name": "Starlight",
+      "category": "performance & entertainment",
+      "anchor": [39.007813, -94.5348],
+      "yaw_deg": 89,
+      "footprint": {
+        "rect": [86, 193]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1950,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kansascity-starlight"
+          },
+          "caption": "Kansas City, 1950",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Starlight_Theatre_(Kansas_City,_Missouri)"
+          ],
+          "top_m": 43.0
+        }
+      ]
     }
   ]
 }
