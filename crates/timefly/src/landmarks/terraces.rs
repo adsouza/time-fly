@@ -3,6 +3,7 @@
 //! the footprint and sources. A row has one water level across all its basins.
 use super::models::{Lod, Model};
 use super::parts::face;
+use super::watercourse::Reach;
 use bevy::prelude::*;
 
 type Tint = [u8; 3];
@@ -12,6 +13,8 @@ type Section = (f32, f32, f32, f32, usize);
 
 struct Run {
     rows: &'static [Section],
+    inlet: Reach,
+    outlet: Reach,
     water: [Tint; 7],
     rim: Tint,
     bank: Tint,
@@ -22,6 +25,34 @@ struct Run {
 fn site(id: &str) -> Option<Run> {
     Some(match id {
         "millpu" => Run {
+            inlet: Reach::new(
+                Some(0),
+                &[
+                    [-187., 1., 3.5, 10.3],
+                    [-196., -3., 5., 10.8],
+                    [-201., -4., 3.8, 16.],
+                    [-207., -1., 4.5, 16.5],
+                    [-212., 1., 3., 22.],
+                    [-218., 1., 5., 22.3],
+                    [-225., -2., 9., 22.3],
+                    [-231., -3., 7., 22.3],
+                    [-235., -1., 3., 22.3],
+                ],
+            ),
+            outlet: Reach::new(
+                Some(0),
+                &[
+                    [187., 2., 3.1, 0.7],
+                    [196., -2., 4., 0.61],
+                    [208., -3., 3.2, 0.5],
+                    [216., 1., 3.9, 0.46],
+                    [227., 8., 3.2, 0.41],
+                    [235., 10., 4.6, 0.35],
+                    [245., 5., 3.7, 0.29],
+                    [252., -2., 3., 0.24],
+                    [257., -8., 1.2, 0.19],
+                ],
+            ),
             rows: &[
                 (-178., 2., 4., 9.9, 1),
                 (-166., 4., 7., 9.6, 1),
@@ -60,6 +91,27 @@ fn site(id: &str) -> Option<Run> {
             fan: 1.4,
         },
         "huanglong" => Run {
+            inlet: Reach::new(
+                Some(1),
+                &[
+                    [-91., 7., 3., 14.6],
+                    [-98., 5., 2., 15.1],
+                    [-103., 4., 5., 15.4],
+                    [-109., 6., 6., 15.4],
+                    [-113., 7., 3., 15.4],
+                ],
+            ),
+            outlet: Reach::new(
+                Some(0),
+                &[
+                    [94., -3., 4., 0.81],
+                    [100., -1., 3., 0.63],
+                    [106., 4., 3., 0.52],
+                    [113., 6., 5., 0.41],
+                    [120., 3., 3., 0.32],
+                    [124., -2., 1., 0.22],
+                ],
+            ),
             rows: &[
                 (-82., 0., 14., 14., 2),
                 (-73., -6., 25., 13.4, 4),
@@ -94,6 +146,27 @@ fn site(id: &str) -> Option<Run> {
             fan: 3.2,
         },
         "pamukkale" => Run {
+            inlet: Reach::new(
+                Some(1),
+                &[
+                    [-96., 1., 3., 29.8],
+                    [-104., 5., 2., 30.],
+                    [-111., 7., 5., 30.2],
+                    [-117., 5., 5., 30.2],
+                    [-120., 4., 2., 30.2],
+                ],
+            ),
+            outlet: Reach::new(
+                Some(2),
+                &[
+                    [98., 6., 3., 1.2],
+                    [103., 4., 2.5, 0.86],
+                    [111., -2., 4., 0.76],
+                    [116., -4., 9., 0.65],
+                    [121., -1., 10., 0.65],
+                    [126., 3., 5., 0.65],
+                ],
+            ),
             rows: &[
                 (-87., -12., 23., 29., 2),
                 (-71., -4., 52., 27., 3),
@@ -124,6 +197,30 @@ fn site(id: &str) -> Option<Run> {
             fan: 8.,
         },
         "plitvice" => Run {
+            inlet: Reach::new(
+                None,
+                &[
+                    [-108., 4., 18., 29.2],
+                    [-120., 1., 22., 29.2],
+                    [-133., -4., 24., 29.2],
+                    [-146., -8., 21., 29.2],
+                    [-155., -7., 15., 29.2],
+                    [-160., -4., 7., 29.2],
+                ],
+            ),
+            outlet: Reach::new(
+                Some(0),
+                &[
+                    [98., -9., 6., 0.86],
+                    [110., -6., 7., 0.74],
+                    [124., 2., 7., 0.6],
+                    [136., 3., 9., 0.51],
+                    [147., 0., 6., 0.43],
+                    [156., -7., 5., 0.36],
+                    [165., -9., 4., 0.28],
+                    [171., -13., 2., 0.21],
+                ],
+            ),
             rows: &[
                 (-98., 5., 14., 29., 1),
                 (-60., 0., 24., 28., 1),
@@ -150,6 +247,26 @@ fn site(id: &str) -> Option<Run> {
             fan: 3.,
         },
         "pink-terrace" => Run {
+            inlet: Reach::new(
+                Some(0),
+                &[
+                    [-63., -3., 3., 26.6],
+                    [-69., -5., 7., 27.],
+                    [-77., -4., 8., 27.],
+                    [-82., -3., 4., 27.],
+                ],
+            ),
+            outlet: Reach::new(
+                None,
+                &[
+                    [68., 1., 48., 0.84],
+                    [75., 0., 53., 0.63],
+                    [84., -3., 48., 0.63],
+                    [92., -7., 39., 0.63],
+                    [99., -11., 22., 0.63],
+                    [102., -10., 11., 0.63],
+                ],
+            ),
             rows: &[
                 (-56., -2., 10., 26., 1),
                 (-40., -4., 18., 23., 1),
@@ -177,6 +294,27 @@ fn site(id: &str) -> Option<Run> {
             fan: 8.,
         },
         "white-terrace" => Run {
+            inlet: Reach::new(
+                Some(0),
+                &[
+                    [-115., -2., 5., 31.6],
+                    [-121., -1., 8., 31.8],
+                    [-129., 3., 12., 31.8],
+                    [-136., 3., 10., 31.8],
+                    [-140., 1., 6., 31.8],
+                ],
+            ),
+            outlet: Reach::new(
+                None,
+                &[
+                    [116., 0., 88., 0.95],
+                    [125., 1., 93., 0.58],
+                    [139., -2., 87., 0.58],
+                    [148., -8., 71., 0.58],
+                    [154., -14., 49., 0.58],
+                    [159., -17., 21., 0.58],
+                ],
+            ),
             rows: &[
                 (-107., 0., 15., 31., 1),
                 (-89., -3., 26., 29., 2),
@@ -237,38 +375,65 @@ impl Run {
         2. * (j as f32 + shift) / cells as f32 - 1.
     }
 
+    // Sample each common seam once in the same coordinate system, including
+    // the notches where water goes through the otherwise raised outer rim.
+    fn lip_vertex(&self, row: usize, lip: usize, k: usize, width: usize) -> Vec3 {
+        let (_, _, _, h, cells) = self.rows[row];
+        let j = (k / width).min(cells - 1);
+        let v = (k - j * width) as f32 / width as f32;
+        let left = self.split(row, j);
+        let t = left + (self.split(row, j + 1) - left) * v;
+        let notch = |reach: &Reach| {
+            let mouth = reach.mouth(cells, width);
+            k > mouth.start && k < mouth.end
+        };
+        let wet =
+            (lip == 0 && notch(&self.inlet)) || (lip + 1 == self.rows.len() && notch(&self.outlet));
+        at(self.lip(lip, t), if wet { h } else { h + 0.12 })
+    }
+
     // Different numbers of basins meet at a step. Walk both rims in order
     // so each segment of both water surfaces has a matching wall triangle.
     fn spillway(&self, m: &mut Model, i: usize, width: usize) {
-        let edge = |row: usize, lip, level| {
-            let cells = self.rows[row].4;
-            (0..=cells * width)
-                .map(|k| {
-                    let j = (k / width).min(cells - 1);
-                    let v = (k - j * width) as f32 / width as f32;
-                    let left = self.split(row, j);
-                    let t = left + (self.split(row, j + 1) - left) * v;
-                    at(self.lip(lip, t), level)
-                })
+        let edge = |row: usize, lip| {
+            (0..=self.rows[row].4 * width)
+                .map(|k| self.lip_vertex(row, lip, k, width))
                 .collect::<Vec<_>>()
         };
-        let level = self.rows[i].3 + 0.12;
-        let top = edge(i, i + 1, level);
-        let mut slope = |points: &[Vec3], out: Vec3| {
+        let top = edge(i, i + 1);
+        let mut connect = |points: &[Vec3], reach: &Reach, lip: usize, out: Vec3| {
+            let mouth = reach.mouth(self.rows[i].4, width);
             let foot = |p: Vec3| p.with_y(-0.5) + out * 8.;
-            for pair in points.windows(2) {
-                let (a, b) = (pair[0], pair[1]);
-                face(m.part(self.bank), &[a, b, foot(b), foot(a)], out);
+            for (j, pair) in points.windows(2).enumerate() {
+                if !mouth.contains(&j) {
+                    let (a, b) = (pair[0], pair[1]);
+                    face(m.part(self.bank), &[a, b, foot(b), foot(a)], out);
+                }
             }
+            let open = &points[mouth.start..=mouth.end];
+            let (a, b) = (open[0].z, open[open.len() - 1].z);
+            reach.connect(
+                m,
+                open,
+                [
+                    self.rows[lip].0,
+                    a.midpoint(b),
+                    (b - a) * 0.5,
+                    self.rows[i].3,
+                ],
+                &self.water,
+                self.bank,
+                foot,
+            );
         };
         if i == 0 {
-            slope(&edge(0, 0, level), Vec3::NEG_X);
+            connect(&edge(0, 0), &self.inlet, 0, Vec3::NEG_X);
         }
         if i + 2 == self.rows.len() {
-            slope(&top, Vec3::X);
+            connect(&top, &self.outlet, i + 1, Vec3::X);
             return;
         }
-        let bottom = edge(i + 1, i + 1, self.rows[i + 1].3 + 0.12);
+        let bottom = edge(i + 1, i + 1);
         let (mut a, mut b) = (0, 0);
         while a + 1 < top.len() || b + 1 < bottom.len() {
             let (p, q) = (top[a], bottom[b]);
@@ -360,7 +525,7 @@ pub(super) fn build(id: &str, lod: Lod) -> Option<Model> {
     let run = site(id)?;
     let (length, width) = match lod {
         Lod::Full => (12, 12),
-        Lod::Mid => (7, 7),
+        Lod::Mid => (7, 8),
         Lod::Far => (3, 4),
     };
     let canyon = id == "millpu";
@@ -381,7 +546,11 @@ pub(super) fn build(id: &str, lod: Lod) -> Option<Model> {
             let dry = id == "pamukkale" && (i + 3 * j) % 7 == 0;
             let across = |v: f32| left + (right - left) * v;
             // Concentric rounded contours with an off-centre deep shelf.
-            let surface = |u: f32, v: f32| {
+            let surface = |u: f32, k: usize| {
+                if u == 0. || u == 1. {
+                    return run.lip_vertex(i, i + u as usize, j * width + k, width);
+                }
+                let v = k as f32 / width as f32;
                 let r = (2. * u - 1.).abs().max((2. * v - 1.).abs());
                 let a = (2. * u - 1.) * (1. - 0.22 * (2. * v - 1.).powi(2) * (1. - r));
                 let b = (2. * v - 1.) * (1. - 0.22 * (2. * u - 1.).powi(2) * (1. - r));
@@ -400,7 +569,14 @@ pub(super) fn build(id: &str, lod: Lod) -> Option<Model> {
                     let radius = (dx.powi(4) + dz.powi(4)).sqrt().sqrt();
                     let depth = (shallow + 6.2 * radius + 0.38 * (phase + dx * 4. + dz * 5.).sin())
                         .clamp(0., 6.);
-                    let tint = if dry || radius > 0.9 {
+                    let k = j * width + b;
+                    let open = (i == 0 && a == 0 && run.inlet.mouth(cells, width).contains(&k))
+                        || (next == 0.
+                            && a + 1 == length
+                            && run.outlet.mouth(cells, width).contains(&k));
+                    let tint = if open {
+                        run.water[3]
+                    } else if dry || radius > 0.9 {
                         run.rim
                     } else {
                         run.water[depth as usize]
@@ -408,10 +584,10 @@ pub(super) fn build(id: &str, lod: Lod) -> Option<Model> {
                     face(
                         m.part(tint),
                         &[
-                            surface(u, v),
-                            surface(u, v1),
-                            surface(u1, v1),
-                            surface(u1, v),
+                            surface(u, b),
+                            surface(u, b + 1),
+                            surface(u1, b + 1),
+                            surface(u1, b),
                         ],
                         Vec3::Y,
                     );
@@ -614,13 +790,24 @@ mod tests {
             let mut floors = None;
             for lod in [Lod::Far, Lod::Mid, Lod::Full] {
                 let m = super::super::models::build(&past.model, &past.params, lod).unwrap();
-                assert_eq!(m.colliders.len(), (run.rows.len() - 1) * 4 * 5);
+                assert_eq!(
+                    m.colliders.len(),
+                    (run.rows.len() - 1) * 4 * 5 + run.inlet.len() + run.outlet.len()
+                );
                 assert!(m.colliders.iter().all(|c| c.half.cmpgt(Vec3::ZERO).all()));
                 assert_eq!(
                     &m.colliders,
                     floors.get_or_insert_with(|| m.colliders.clone())
                 );
                 let mut parts = m.meshes();
+                run.inlet
+                    .assert_connected(&parts, &run.water, run.rows[0].3, true);
+                run.outlet.assert_connected(
+                    &parts,
+                    &run.water,
+                    run.rows[run.rows.len() - 2].3,
+                    false,
+                );
                 blend_water(&e.id, &mut parts);
                 assert!(
                     parts

@@ -86,6 +86,7 @@ pub mod tibetan;
 pub mod towers;
 pub mod wall_scene;
 pub mod walls;
+mod watercourse;
 mod world;
 
 // Shared by the motorway mesh and the railway beneath it.

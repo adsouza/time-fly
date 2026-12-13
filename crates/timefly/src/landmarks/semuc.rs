@@ -2,6 +2,7 @@
 //! so the Cahabón and other rivers keep their usual colours.
 use super::models::{Lod, Model};
 use super::parts::face;
+use super::watercourse::Reach;
 use bevy::prelude::*;
 
 // Approximate cross sections along the SW–NE axis. Metres along, left and
@@ -29,6 +30,30 @@ const WATER: [[u8; 3]; 7] = [
     [147, 206, 166],
     [184, 211, 159],
 ];
+
+// A hillside feeder and a spill channel on top of the bridge. Neither
+// represents the main Cahabón, which passes underneath.
+const FEED: Reach = Reach::new(
+    Some(0),
+    &[
+        [-127., -25., 2.6, 6.2],
+        [-135., -29., 2.1, 6.7],
+        [-142., -28., 3.4, 7.2],
+        [-148., -23., 5., 7.4],
+        [-154., -22., 2., 7.4],
+    ],
+);
+const SPILL: Reach = Reach::new(
+    Some(0),
+    &[
+        [130., -6., 6., 1.1],
+        [137., -2., 4.5, 0.73],
+        [145., 4., 6., 0.5],
+        [153., 5., 9., 0.4],
+        [161., 2., 7., 0.35],
+        [168., -4., 3., 0.27],
+    ],
+);
 
 fn point(i: usize, t: f32) -> Vec2 {
     let [x, left, right, _] = SECTIONS[i];
@@ -66,7 +91,7 @@ fn pool(m: &mut Model, i: usize, n: usize) {
         } else {
             WATER[(band + depths[i]).min(6)]
         };
-        let b = m.part(colour);
+
         let ring: Vec<_> = (0..n * 4)
             .map(|j| {
                 let t = 2. * (j % n) as f32 / n as f32 - 1.;
@@ -80,15 +105,41 @@ fn pool(m: &mut Model, i: usize, n: usize) {
                 let s =
                     r + r * (1. - r) * (0.18 * (phase * 3.).sin() + 0.12 * (phase * 5. + r).cos());
                 let p = surface(i, u * s, v * s + offset * (1. - s));
-                at(p, if edge { h + 0.12 } else { h })
+                let notch = |reach: &Reach, k| {
+                    let mouth = reach.mouth(1, n);
+                    k > mouth.start && k < mouth.end
+                };
+                let open = (i == 0 && j / n == 3 && notch(&FEED, n - j % n))
+                    || (i == 6 && j / n == 1 && notch(&SPILL, j % n));
+                at(p, if edge && !open { h + 0.12 } else { h })
             })
             .collect();
         for j in 0..ring.len() {
             let k = (j + 1) % ring.len();
+            let flowing = edge
+                && ((i == 0 && j / n == 3 && FEED.mouth(1, n).contains(&(n - 1 - j % n)))
+                    || (i == 6 && j / n == 1 && SPILL.mouth(1, n).contains(&(j % n))));
+            let b = m.part(if flowing { WATER[3] } else { colour });
             face(b, &[last[j], ring[j], ring[k]], Vec3::Y);
             if band > 0 {
                 face(b, &[last[j], ring[k], last[k]], Vec3::Y);
             }
+        }
+        if edge && (i == 0 || i == 6) {
+            let (reach, section) = if i == 0 { (&FEED, 0) } else { (&SPILL, 7) };
+            let open = reach.mouth(1, n);
+            let lip: Vec<_> = (open.start..=open.end)
+                .map(|j| ring[if i == 0 { 4 * n - j } else { n + j }])
+                .collect();
+            let [x, left, right, _] = SECTIONS[section];
+            reach.connect(
+                m,
+                &lip,
+                [x, left.midpoint(right), (right - left) * 0.25, h],
+                &WATER,
+                MOSS,
+                |p| p.with_y(-0.4),
+            );
         }
         last = ring;
     }
@@ -106,12 +157,14 @@ fn banks(m: &mut Model, i: usize, n: usize) {
         let b = point(i + 1, v);
         let base = next + if next > 0. { 0.12 } else { -0.4 };
         let colour = if spill { FOAM } else { MOSS };
-        face(
-            m.part(colour),
-            &[at(a, h), at(b, h), at(b, base), at(a, base)],
-            Vec3::X,
-        );
-        if i == 0 {
+        if i != 6 || !SPILL.mouth(1, n).contains(&j) {
+            face(
+                m.part(colour),
+                &[at(a, h), at(b, h), at(b, base), at(a, base)],
+                Vec3::X,
+            );
+        }
+        if i == 0 && !FEED.mouth(1, n).contains(&j) {
             let a = point(0, u);
             let b = point(0, v);
             face(
@@ -222,6 +275,8 @@ mod tests {
         for lod in [Lod::Full, Lod::Mid, Lod::Far] {
             let m = super::super::models::build("semuc_champey", &Default::default(), lod).unwrap();
             let mut colours = m.meshes();
+            FEED.assert_connected(&colours, &WATER, SECTIONS[0][3], true);
+            SPILL.assert_connected(&colours, &WATER, SECTIONS[6][3], false);
             blend_water(&mut colours);
             for (c, mesh) in &colours {
                 assert_eq!(
@@ -241,7 +296,7 @@ mod tests {
             assert!(
                 m.triangles()
                     .flatten()
-                    .all(|v| v.x.abs() < 135. && v.z.abs() < 56.)
+                    .all(|v| v.x.abs() < 184. && v.z.abs() < 56.)
             );
         }
     }

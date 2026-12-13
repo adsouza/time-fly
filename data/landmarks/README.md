@@ -329,7 +329,9 @@ in Alta Verapaz, Guatemala. The [mapped pool outline](https://www.openstreetmap.
 from OpenStreetMap contributors (ODbL, via OpenFreeMap) guides the extent
 and bearing. The [Guatemalan tourism guide](https://biblioteca.inguat.gob.gt/Digital/Doctos%20virtuales/Guia%20turistica%20Las%20Verapaces.pdf#page=8)
 describes seven stepped pools. Pale green shelves surround deeper turquoise
-centres. The drops, shorelines of individual pools and clear-water colours
+centres. A small hillside channel feeds the first pool. The last drains
+through a spill channel above the bridge, separate from the main river.
+The drops, shorelines of individual pools and clear-water colours
 are illustrative. The model uses the same form throughout the cultural stops.
 It does not simulate seasonal runoff or the underground channel.
 
@@ -341,6 +343,12 @@ basins. Local palettes shade each pool from the centre to the rim. The
 dimensions, depths, colours and drops are illustrative. Modelled water is
 static and does not change the regional river network.
 
+All seven sites use [short watercourses](../../crates/timefly/src/landmarks/watercourse.rs)
+at the top and bottom. Each channel joins an opening in the end pool at
+its water level. These are local interpretations of the flow. Their outer
+ends, including the bays at Rotomahana, stop within the landmark footprint.
+The spring heads, channel paths and water levels are approximate.
+
 The [local valley profiles](../../crates/timefly_core/src/works/grade/terraces.rs)
 supply the relief missing at regional grid resolution. Overlapping hills
 and rounded channels shape the terrain under the banks, paths and trees.
@@ -350,14 +358,16 @@ pool, check the ground clearance and vegetation footprint at its new position.
 
 | Site | Latitude, longitude | Scene |
 | --- | --- | --- |
-| [Millpu](https://gra.regionayacucho.gob.pe/communication/tourist-sites/9b6cdf41-4846-42a8-8c79-7706d9c51e2b), Peru | −13.75035, −74.13197 | Twenty narrow turquoise pools between pale banks |
-| [Huanglong](https://whc.unesco.org/en/list/638/), China | 32.72596, 103.83324 | Five-Colour Ponds with golden travertine rims |
-| [Pamukkale](https://whc.unesco.org/en/list/485/), Türkiye | 37.92361, 29.12083 | A section of the white travertines with wet and dry shelves |
-| [Sastavci](https://www.plitvice-lakes.info/waterfalls/sastavci-waterfalls/), Croatia | 44.902983, 15.609318 | The cascades at the outlet of the lower Plitvice Lakes |
+| [Millpu](https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=11029), Peru | −13.75035, −74.13197 | A lagoon and falls feed twenty representative pools and a winding canyon stream |
+| [Huanglong](https://whc.unesco.org/en/list/638/), China | 32.72596, 103.83324 | A [spring-fed channel](https://www.swdzgcdz.com/cn/article/pdf/preview/20090123.pdf) through the golden-rimmed Five-Colour Ponds |
+| [Pamukkale](https://whc.unesco.org/en/list/485/), Türkiye | 37.92361, 29.12083 | A thermal spring, wet and dry calcite shelves and a shallow runoff basin |
+| [Sastavci](https://np-plitvicka-jezera.hr/wp-content/uploads/2023/04/Vodic-za-vodice.pdf#page=116), Croatia | 44.902983, 15.609318 | The end of Novakovića Brod and the cascades draining into the Korana |
 | [Te Otukapuarangi](https://teara.govt.nz/en/photograph/6444/bathing-at-the-white-terrace), New Zealand | −38.2593, 176.4238 | Pink silica terrace before 1886 |
 | [Te Tarata](https://teara.govt.nz/en/photograph/6444/bathing-at-the-white-terrace), New Zealand | −38.2563, 176.4329 | White silica terrace before 1886 |
 
-The models use one representative form across cultural stops. At Lake
+The models use one representative form across cultural stops. Both
+[silica terraces](https://teara.govt.nz/en/hot-springs-mud-pools-and-geysers/page-2)
+descend from a hot spring to a short section of the old lakeshore. At Lake
 Rotomahana both terraces disappear in 1886, the year of the [Tarawera
 eruption](https://www.gns.cri.nz/news/scientists-reaffirm-earlier-findings-on-the-fate-of-pink-and-white-terraces/).
 Compare 1850 CE with today. The [historic locations](https://doi.org/10.1080/03036758.2018.1474479)
