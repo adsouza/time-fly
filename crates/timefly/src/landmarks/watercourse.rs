@@ -153,7 +153,7 @@ impl Reach {
             else {
                 panic!("missing vertices");
             };
-            for t in vertices.chunks_exact(3) {
+            for t in vertices.as_chunks::<3>().0 {
                 for i in 0..3 {
                     let a = t[i];
                     let b = t[(i + 1) % 3];
