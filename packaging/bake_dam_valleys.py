@@ -75,11 +75,15 @@ def _height(lat, lon):
     return round(float(_sample(url, south + 1 - lat, lon - west, True)))
 
 
-def _is_water(lat, lon):
+def _cover(lat, lon):
     south, west = 3 * math.floor(lat / 3), 3 * math.floor(lon / 3)
     name = f"{'N' if south >= 0 else 'S'}{abs(south):02d}{'E' if west >= 0 else 'W'}{abs(west):03d}"
     url = f"https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{name}_Map.tif"
-    return _sample(url, (south + 3 - lat) / 3, (lon - west) / 3, False) == 80
+    return _sample(url, (south + 3 - lat) / 3, (lon - west) / 3, False)
+
+
+def _is_water(lat, lon):
+    return _cover(lat, lon) == 80
 
 
 def _shore_bands(site, shore, grid, step, reservoir, level):

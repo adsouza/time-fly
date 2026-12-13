@@ -705,6 +705,7 @@ impl PlacedPool {
 /// The streamed plant tiles (module docs).
 #[derive(Resource)]
 pub struct PlantTiles {
+    pub(super) geysers: crate::volcano::GeyserClearings,
     pub(super) rail_clearance: Option<Arc<crate::railways::RailClearance>>,
     pub(super) grid: Option<Arc<RegionGrid>>,
     tiles: HashMap<TileKey, PlacedTile>,
@@ -753,6 +754,7 @@ pub struct PlantTiles {
 impl Default for PlantTiles {
     fn default() -> Self {
         PlantTiles {
+            geysers: Default::default(),
             rail_clearance: Some(Arc::default()),
             grid: None,
             tiles: HashMap::new(),
@@ -1003,6 +1005,7 @@ fn stream_plant_tiles(
             );
         }
         tiles.clear(&mut commands);
+        tiles.geysers = crate::volcano::GeyserClearings::new(view.grid.spec);
         tiles.grid = Some(view.grid.clone());
     }
     if let Some(rails) = rails {

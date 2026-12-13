@@ -1,6 +1,9 @@
 //! Dated activity follows the region grid, including swaps between stops.
+mod geyser;
+pub(crate) use geyser::GeyserClearings;
+
 use crate::{
-    fly_camera::FlyState,
+    fly_camera::{FlyState, FlySystems},
     scatter::ScatterAnchor,
     terrain::{TERRAIN_LAYER, TerrainScene, TerrainSceneSystems},
 };
@@ -21,7 +24,10 @@ use timefly_core::{
 pub struct VolcanoPlugin;
 impl Plugin for VolcanoPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, sync.after(TerrainSceneSystems));
+        app.add_systems(
+            Update,
+            sync.after(TerrainSceneSystems).after(FlySystems::Apply),
+        );
     }
 }
 
@@ -29,6 +35,7 @@ impl Plugin for VolcanoPlugin {
 struct Effects {
     grid: Weak<RegionGrid>,
     vents: Vec<Effect>,
+    geysers: Vec<geyser::Geyser>,
 }
 
 struct Effect {
@@ -177,12 +184,16 @@ fn sync(
                 commands.entity(light).despawn();
             }
         }
+        for mut geyser in effects.geysers.drain(..) {
+            geyser.remove(&mut commands);
+        }
         effects.grid = Weak::new();
         let Some(scene) = scene.as_ref() else {
             return;
         };
         effects.grid = Arc::downgrade(&scene.grid);
         let wind = wind_axis(&scene.grid.spec.frame()).0.as_vec2();
+        effects.geysers = geyser::in_region(scene, wind);
         let active = activity(scene.grid.spec);
         for v in drawn(&active).into_iter().map(|i| &active[i]) {
             let sulfur = v.kind == ActivityKind::Sulfur;
@@ -258,6 +269,19 @@ fn sync(
     let Some(scene) = scene else {
         return;
     };
+    let camera = transforms
+        .get(scene.camera)
+        .map_or(Quat::IDENTITY, |t| t.rotation);
+    for geyser in &mut effects.geysers {
+        geyser.update(
+            fly.as_ref().map(|f| f.pos_m),
+            camera,
+            time.delta_secs(),
+            &mut commands,
+            &mut meshes,
+            &mut materials,
+        );
+    }
     let dusk = sun.get(scene.sun).is_ok_and(|s| s.illuminance < 3000.);
     let eye = fly.as_ref().map_or(DVec3::ZERO, |f| f.pos_m);
     for v in &effects.vents {

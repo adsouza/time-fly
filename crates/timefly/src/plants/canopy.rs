@@ -365,8 +365,8 @@ fn stream(
         let [x, z] = rect(key).min_m;
         let anchor = DVec3::new(x, 0.0, z);
         let mut groups = BTreeMap::<u32, Crowns>::new();
-        for tree in work.finish() {
-            if !rails.allows(tree.local_m, tree.height_m) {
+        for mut tree in work.finish() {
+            if !rails.allows(tree.local_m, tree.height_m) || !trees.geysers.fit_plant(&mut tree) {
                 continue;
             }
             groups

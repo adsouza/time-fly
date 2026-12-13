@@ -147,7 +147,9 @@ fn append_atlas(rows: &mut Vec<[f32; 4]>, tiles: &[&RoofPages]) {
             }
         }
     }
-    rows.push([header as f32, 0., 0., 0.]);
+    let mut trailer = rows[header - 1];
+    trailer[0] = header as f32;
+    rows.push(trailer);
 }
 
 #[derive(Default)]
@@ -251,8 +253,9 @@ mod tests {
         west.cover(0, -1);
         // A separate occupied page leaves an empty directory slot in between.
         west.cover(40, 0);
-        let mut rows = vec![[0.; 4]];
+        let mut rows = vec![[0., 7., 0., 0.]];
         append_atlas(&mut rows, &[&east, &west]);
+        assert_eq!(rows.last().unwrap()[1], 7.); // basin header survives streaming
         assert_eq!(word(&rows, -1, -1) & 0xffff, 0x3333);
         assert_eq!(word(&rows, -1, 0) & 0xffff, 0xff33);
         assert_eq!(word(&rows, 0, 0) & 0xffff, 0xff00);

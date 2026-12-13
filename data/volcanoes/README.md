@@ -137,3 +137,68 @@ Dissolve and simplify as above. The schematic earlier buffers target the
 approximate [historical areas plotted by Kaser et al.](https://web-static-aws.seas.harvard.edu/climate/eli/Courses/global-change-debates/Sources/Mountain-glaciers/more/Older-debate-Kilimanjaro/Kaser-etal-2004-Kilimanjaro.pdf)
 of 1.6 km² around 1900 and 0.42 km² around 1993. These are proxies for 1929
 and 1991. Only the 2021–22 perimeter is survey-derived.
+
+## Geysers
+
+The [geyser catalog and animation](../../crates/timefly/src/volcano/geyser.rs)
+use a separate clock for each nearby vent. Fly within 2 km to start a cycle.
+The spray fades in over the outer 500 m. Leaving range resets the clock.
+Generated vegetation and loose boulders stay clear of each vent. The
+20–72 m clearing radii are visual estimates scaled to the jet height.
+The 10–36 second periods and initial delays let a passing player see the
+water rise and fall. Each site shows a representative eruption, even for
+dormant Great Geysir and the rare major eruptions of Steamboat. The start
+years limit the reconstruction to roughly the era of recorded observations.
+Individual interruptions and changes in plumbing are omitted.
+
+- The Yellowstone Research Coordination Network gives vent locations for
+  [Old Faithful](https://rcn.montana.edu/Features/Detail.aspx?id=9909),
+  [Castle](https://rcn.montana.edu/Features/Detail.aspx?id=9910),
+  [Grand](https://rcn.montana.edu/Features/Detail.aspx?id=9119) and
+  [Steamboat](https://rcn.montana.edu/Features/Detail.aspx?id=6268).
+  The first three use approximate 1870s expedition dates. Steamboat uses
+  the [NPS major eruption record](https://www.nps.gov/yell/learn/nature/steamboat-geyser.htm).
+- In Iceland, [Great Geysir](https://en.wikipedia.org/wiki/Geysir) uses a
+  historic eruption height. Nearby [Strokkur](https://mapoficeland.is/geysers/strokkur/)
+  appears from its [1963 reopening](https://doi.org/10.1029/2019GL085266).
+- Rotorua's [Pōhutu](https://mapcarta.com/28793800) uses an
+  [early 1900s photograph](https://teara.govt.nz/en/photograph/23170/pohutu-geyser)
+  and [Te Puia's height estimate](https://www.tepuia.com/faqs/).
+- At El Tatio, El Jefe, Vega Rinconada and El Cobreloa use the field locations in
+  [Muñoz-Saez et al., figure 1](https://seismo.berkeley.edu/~manga/munoz-saezetal2015b.pdf).
+  Heights of 2–4 m are illustrative within the [field range](https://iugs-geoheritage.org/geoheritage_sites/el-tatio-geothermal-field/).
+- Velikan uses the [Kamchatka inventory, table 1, entry 7](https://repository.geologyscience.ru/server/api/core/bitstreams/2fc44f00-cdd6-43e3-ad13-05a4ebdd6c98/content)
+  and the [GOSA field account, section 7b-1](https://gosa.org/wp-content/uploads/2022/02/GOSA_Transactions_Kamchatka.pdf)
+  for its typical height and southward angle.
+
+### Geyser landscapes
+
+Run `uv run packaging/bake_geyser_basins.py` to rebuild the six shared
+surveys in `basins/`. Each file contains the following little-endian data.
+
+- Centre latitude and longitude in degrees (two f64s).
+- 65 × 65 surface elevations in whole metres (i16) from the southwest,
+  sampled every 100 m from [Copernicus GLO-30](https://registry.opendata.aws/copernicus-dem/).
+  These blend into the existing region lattice over the outer 800 m.
+  The surface includes trees and buildings. Existing wet taps are preserved.
+- 256 × 256 cover samples at 10 m from the northwest, centre at (128, 128).
+  Each byte holds four cells from low to high bits. The classes are
+  bare (0), low vegetation (1), trees (2) and other (3).
+  Derived from [Zanaga et al., ESA WorldCover 2021 v200](https://doi.org/10.5281/zenodo.7254221)
+  under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  Contains modified Copernicus Sentinel data (2021) processed by the ESA
+  WorldCover consortium.
+
+Modern land cover stands in for the recorded eras. The game uses the
+survey to constrain generated vegetation. It cannot resolve individual
+trees, narrow channels or vents. The vent footprints, sinter mounds, colours, pool sizes
+and runoff patterns are illustrations. Scrub near Pōhutu uses a low
+height cap informed by [regional geothermal vegetation surveys](https://www.waikatoregion.govt.nz/assets/WRC/TR202322.pdf#page=153). Their references include the
+[Upper Basin aerial view](https://commons.wikimedia.org/wiki/File:Aerial_view_of_Old_Faithful_Geyser_and_Old_Faithful_Lodge_(13931227900).jpg),
+[Castle](https://www.nps.gov/places/000/castle-geyser.htm),
+[Grand](https://www.nps.gov/places/000/grand-geyser.htm),
+[Steamboat](https://www.nps.gov/features/yell/slidefile/history/1946_1999/npsemployees/Images/05730.jpg),
+[Haukadalur](https://ust.is/english/visiting-iceland/protected-areas/south/geysir-area/nature-and-geology/),
+[Whakarewarewa](https://www.walkmyworld.com/posts/pohutu-geyser-pohaturoa-track),
+[Velikan](https://www.kamchatsky-krai.ru/fotografii-kamchatki/dolina-geyzerov/133-141.htm)
+and the El Tatio field study above.
