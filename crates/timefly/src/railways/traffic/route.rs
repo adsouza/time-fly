@@ -4,7 +4,7 @@ use super::super::streetcars::DIRECTED;
 use bevy::prelude::*;
 use std::collections::{HashMap, HashSet};
 
-#[derive(Component, Default)]
+#[derive(Default)]
 pub(in crate::railways) struct Graph<const TRAM: bool> {
     edges: Vec<Edge>,
     ends: HashMap<IVec2, Vec<(usize, bool)>>,
@@ -33,8 +33,15 @@ impl Edge {
 
 // High-speed systems and urban vehicles stay on their own track type.
 // Conventional services can share ordinary, freight and electrified track.
+pub(super) fn network(class: u8) -> u8 {
+    match class {
+        1 | 3 | 4 => 1,
+        _ => class,
+    }
+}
+
 fn compatible(a: u8, b: u8) -> bool {
-    a == b || (matches!(a, 1 | 3 | 4) && matches!(b, 1 | 3 | 4))
+    network(a) == network(b)
 }
 
 // Leave space for a full train on either side of the starting point.

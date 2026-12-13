@@ -571,19 +571,22 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   expose rock walls and transition to lined tunnels at 8 m of cover. A spatial index
   (terrain binding 114) clips the terrain surface over the cutting while retaining
   the hill above the bore. These visual structures do not change flight collision.
-  `railways/traffic` derives a graph from the final track surface and its baked
-  service classes. A single nearby train follows connected edges from 1825
-  onward. Each vehicle samples two bogie positions on the route. When the track
-  mesh rebuilds within a region, the dispatcher matches the engine's position
-  and heading on compatible track in the new mesh. Metro, light rail, straddling
-  monorail and suspended monorail services each stay on their own class.
+  `railways/traffic` groups the final track surface by compatible service.
+  From 1825 onward, each group can run one nearby train with its own departure
+  clock. Ordinary, freight and electric rail share a graph. The two high-speed
+  classes, metro, light rail and each kind of monorail have independent graphs.
+  The metro uses the nearest track point and the survey's city bounds to select
+  Chicago, New York or Vancouver cars, with generic stock elsewhere.
+  Each vehicle samples two bogie positions on its route. When the track mesh
+  rebuilds within a region, the dispatcher matches each train's position and
+  heading on compatible track in the new mesh.
   Suspended vehicles follow the beam from below on roof mounts, with portal
   supports outside the cabin. Changing regions or eras clears the service.
   `railways/cable` adds [cable railways](data/README.md#street-cable-cars-and-funiculars)
   to the same track mesh and building clearance map. Each nearby line has
   its own car. The simulation clock sets its distance along the fitted rails,
   including time spent in tunnels and at terminals. Shared rails draw once.
-  A second graph and dispatcher follow the [streetcar database](data/streetcars/README.md).
+  A separate graph and dispatcher follow the [streetcar database](data/streetcars/README.md).
   Nearby tram cells load independently of network tiles. Their street rails use
   the same clipping and clearance pass with a narrower strip, lower waterfront
   decks and direction-aware routing. Articulated sections follow the bends separately.
