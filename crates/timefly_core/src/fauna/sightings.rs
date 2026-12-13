@@ -17,8 +17,9 @@ use crate::geo::{geo_to_latlon, render_to_geo};
 use crate::ranges::any;
 use crate::region::biome::BiomeClass;
 use crate::region::grid::RegionGrid;
+use crate::spatial::blended_byte;
 use crate::terrain::blended_height_m;
-use crate::vegetation::{lattice::seed_unit, place::survey_habitat};
+use crate::vegetation::{lattice::seed_unit, params::MAX_ICE, place::survey_habitat};
 
 /// The lattice's cell (m): one rare animal at most in each.
 pub const CELL_M: f64 = 750.0;
@@ -62,6 +63,13 @@ pub fn land_at(grid: &RegionGrid, x: f64, z: f64, seed: u32) -> Option<Creature>
         seed,
     })
     .creature?;
+    // The ice byte includes snow above the local snowline, even on rocky slopes.
+    // Only snow leopards can use those sites. Ice caps are excluded above.
+    if creature != Creature::Living(Animal::SnowLeopard)
+        && blended_byte(grid, x, z, |f, i| f.surface()[i][2]) > MAX_ICE
+    {
+        return None;
+    }
     marked(creature, seed).then_some(creature)
 }
 

@@ -340,8 +340,8 @@ pub(crate) fn decide(field: &PlantField, class: SizeClass, cell: &LatticeCell) -
     decide_cell(field, class, cell, &[], false)
 }
 
-/// Sample the habitat before a plant tile is placed, excluding built ground, fields,
-/// active volcanic features and ice that would prevent a plant from taking root.
+/// Sample the habitat before a plant tile is placed, excluding built ground, fields
+/// and active volcanic features. The wildlife survey checks snow cover by species.
 pub(crate) fn survey_habitat(
     grid: &RegionGrid,
     x: f64,
@@ -349,11 +349,7 @@ pub(crate) fn survey_habitat(
     dir: crate::geo::RenderDir,
     seed: u32,
 ) -> Option<(BiomeClass, Continent)> {
-    if town_factor(grid, x, z) == 0.
-        || cropland(grid, x, z)
-        || grid.volcanic_at(x, z).excluded()
-        || blended_byte(grid, x, z, |f, i| f.surface()[i][2]) > super::params::MAX_ICE
-    {
+    if town_factor(grid, x, z) == 0. || cropland(grid, x, z) || grid.volcanic_at(x, z).excluded() {
         return None;
     }
     let (field, i) = pick_texel(grid, x, z, seed);

@@ -33,6 +33,7 @@ pub(super) fn footprint(s: Animal) -> (f32, f32, f32, f64) {
         Python | Boa => (-0.65, 0.65, 0.65, 0.04),
         Dodo => (-0.52, 0.68, 0.29, 0.06),
         Llama => (-0.79, 0.98, 0.34, 0.082),
+        SnowLeopard => (-1.18, 0.92, 0.45, 0.1),
         Ostrich => (-0.83, 0.94, 0.49, 0.09),
         Elephant => (-2.5, 3.5, 1.3, 0.16),
         Giraffe => (-1.8, 2.5, 0.7, 0.13),
@@ -70,7 +71,7 @@ pub(super) fn skin(s: Animal) -> coat::Skin {
     match s {
         // Feathers. The kangaroo takes the cenozoic one's fur.
         Peacock | Penguin | Ostrich | Dodo | Roo => Smooth,
-        Grizzly | Polar | Gorilla | Orangutan | Llama | Panda => Shag,
+        Grizzly | Polar | Gorilla | Orangutan | Llama | Panda | SnowLeopard => Shag,
         Giraffe | Zebra | Moose | Tiger | Lion | Leopard => Fur,
         Elephant | Rhino | Tapir | Walrus | Armadillo => Hide,
         Dragon | Tortoise | LandIguana | MarineIguana | Turtle | Python | Boa => Scales,
@@ -463,7 +464,7 @@ pub(super) enum Stance {
 fn stance(s: Animal) -> Stance {
     match s {
         // A polar bear has no tree out on the ice and snow: it lies down like the cats.
-        Lion | Tiger | Leopard | Polar => Stance::Lying,
+        Lion | Tiger | Leopard | SnowLeopard | Polar => Stance::Lying,
         Grizzly => Stance::Rearing { clawing: false },
         _ => Stance::Standing,
     }
@@ -608,6 +609,18 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
             [210, 157, 72],
             BLACK,
         ),
+        // The coat also colours the aerial dash. Keep it warmer and darker than snow.
+        SnowLeopard => (
+            0.65,
+            0.5,
+            0.27,
+            0.24,
+            0.66,
+            0.68,
+            0.194,
+            [204, 193, 175],
+            BLACK,
+        ),
         _ => unreachable!(),
     };
     // A lying animal is the standing one lowered onto its belly, its legs folded under it.
@@ -624,7 +637,7 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
     let (h, y) = (h - ground, y - ground);
     let (mut body, mut ink, mut trim) =
         (Builder::default(), Builder::default(), Builder::default());
-    let cat = matches!(s, Lion | Tiger | Leopard);
+    let cat = matches!(s, Lion | Tiger | Leopard | SnowLeopard);
     let neck = matches!(s, Giraffe | Moose | Zebra);
     let leg = if neck {
         w * 0.234
@@ -649,7 +662,7 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
         Elephant => Style::Elephant,
         Rhino => Style::Giant,
         Grizzly | Polar => Style::Bear,
-        Lion | Leopard | Tiger | Dragon => Style::Hunter,
+        Lion | Leopard | SnowLeopard | Tiger | Dragon => Style::Hunter,
         _ => Style::Grazer,
     };
     let pivot = V::new(x - q * 0.36, y, 0.);
@@ -696,14 +709,14 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
         );
     }
     if cat {
-        // Whisker pads either side of the nose, and a tiger's white cheek ruffs.
+        // Whisker pads either side of the nose and pale cheek ruffs.
         for d in [-1., 1.] {
             blob(
                 &mut pale,
                 [nose[0] + q * 0.12, nose[1] - q * 0.08, q * 0.2 * d],
                 [q * 0.3, q * 0.26, q * 0.26],
             );
-            if s == Tiger {
+            if matches!(s, Tiger | SnowLeopard) {
                 blob(
                     &mut pale,
                     [x + q * 0.42, y - q * 0.42, q * 0.6 * d],
@@ -865,7 +878,7 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
         );
     }
     let mut body = torso;
-    let ink = Builder::default();
+    let mut ink = Builder::default();
     let mut trim = Builder::default();
     if s == Grizzly {
         blob(&mut trim, [0.46, 1.214, 0.], [0.462, 0.371, 0.421]);
@@ -916,6 +929,32 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
             0.048,
             0.022,
         );
+    } else if s == SnowLeopard {
+        // The heavy, ringed tail curls back alongside the hind paws.
+        let mut from = base;
+        for (i, to) in [
+            V::new(-0.72, 0.18, 0.04),
+            V::new(-0.86, 0.11, 0.08),
+            V::new(-0.98, 0.09, 0.13),
+            V::new(-1.05, 0.085, 0.2),
+            V::new(-1.07, 0.085, 0.28),
+            V::new(-1.03, 0.085, 0.35),
+            V::new(-0.95, 0.08, 0.38),
+            V::new(-0.86, 0.08, 0.38),
+            V::new(-0.77, 0.08, 0.36),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let layer = if i >= 3 && i % 2 == 1 {
+                &mut ink
+            } else {
+                &mut body
+            };
+            taper(layer, from, to, 0.08, 0.08);
+            oval(layer, to, V::splat(0.08));
+            from = to;
+        }
     } else if lying && cat {
         // Laid along the ground, curling round toward the hind paws.
         let tip = V::new(-1.42 * l, 0.05, 0.75 * w);
@@ -1203,7 +1242,7 @@ fn pattern(s: Animal) -> Pattern {
     match s {
         Zebra => Pattern::Zebra,
         Tiger => Pattern::Tiger,
-        Leopard => Pattern::Leopard,
+        Leopard | SnowLeopard => Pattern::Leopard,
         Giraffe => Pattern::Giraffe,
         _ => Pattern::Plain,
     }
@@ -1681,6 +1720,7 @@ mod tests {
             (Australia, -27., 142., Steppe),
             (Americas, -5., -63., TropicalRainforest),
             (Americas, -16., -69., Alpine),
+            (Eurasia, 28., 86.9, Alpine),
             (Eurasia, 18., 77., MonsoonSavanna),
             (Americas, 58., -126., Boreal),
             (Africa, 0., 14., TropicalRainforest),

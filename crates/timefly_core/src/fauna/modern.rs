@@ -37,6 +37,7 @@ pub enum Animal {
     Dodo,
     Python,
     Boa,
+    SnowLeopard,
 }
 pub const ALL: &[Animal] = &[
     Dragon,
@@ -68,6 +69,7 @@ pub const ALL: &[Animal] = &[
     Dodo,
     Python,
     Boa,
+    SnowLeopard,
 ];
 
 /// A living animal on land at `age`, or `None`; `seed` rolls the encounter, the pick among the
@@ -119,6 +121,7 @@ impl Animal {
             Tiger
                 | Lion
                 | Leopard
+                | SnowLeopard
                 | Grizzly
                 | Polar
                 | Python
@@ -168,6 +171,30 @@ mod tests {
         all.dedup();
         all
     }
+    #[test]
+    fn snow_leopards_keep_to_open_himalayan_highlands() {
+        let present = |age, lat, lon, biome, height| {
+            (0..100).any(|seed| {
+                choose(YearsBp(age), Eurasia, lat, lon, biome, height, seed) == Some(SnowLeopard)
+            })
+        };
+        for (lat, lon, biome) in [
+            (34., 77.5, ColdDesert),
+            (30.5, 79.6, Steppe),
+            (28.7, 84., Alpine),
+            (27.9, 89.5, Tundra),
+        ] {
+            assert!(present(0., lat, lon, biome, 4200.));
+        }
+        assert!(!present(0., 28., 86.9, Alpine, 2999.));
+        assert!(!present(0., 28., 86.9, Alpine, 5501.));
+        assert!(!present(0., 28., 86.9, IceCap, 4600.));
+        assert!(!present(0., 28., 86.9, TropicalRainforest, 3200.));
+        assert!(!present(0., 46., 10., Alpine, 3600.));
+        assert!(!present(0., 34., 86.9, Steppe, 4200.));
+        assert!(!present(100_000., 28., 86.9, Alpine, 4200.));
+    }
+
     #[test]
     fn big_cats_keep_their_historical_ranges() {
         let has = |v: Vec<Animal>, a| v.contains(&a);

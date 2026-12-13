@@ -278,6 +278,19 @@
       "regions": ["india"]
     },
     {
+      "animals": ["SnowLeopard"],
+      "continents": ["Eurasia"],
+      "biomes": ["Alpine", "Tundra", "Steppe", "ColdDesert"],
+      "elevation_m": [3000, 5500],
+      "areas": [
+        {"lat": [32, 36], "lon": [73, 79], "note": "Kashmir and Ladakh"},
+        {"lat": [29.5, 33], "lon": [77, 81.5], "note": "Himachal Pradesh and Uttarakhand"},
+        {"lat": [28, 31], "lon": [80, 84.5], "note": "western Nepal"},
+        {"lat": [27.4, 29.5], "lon": [84, 92.5], "note": "central and eastern Nepal through Sikkim and Bhutan"},
+        {"lat": [27.5, 29.5], "lon": [92.5, 96], "note": "Arunachal Pradesh"}
+      ]
+    },
+    {
       "animals": ["Elephant"],
       "continents": ["Eurasia"],
       "biomes": ["TropicalRainforest", "TemperateRainforest", "TemperateBroadleaf", "MonsoonSavanna"],
