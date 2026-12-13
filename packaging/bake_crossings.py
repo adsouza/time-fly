@@ -35,12 +35,13 @@ import zstandard
 
 import modern_road_codec as codec
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "bake"))
-from timefly_bake.log import traced, configure
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools" / "bake"))
+from timefly_bake.log import configure, traced  # noqa: E402
 
 YEAR = 2026
-DATA = Path("data/roads/modern")
-COVER = set(np.fromfile("data/roads/modern/coverage.bin", "<u4").tolist())
+DATA = ROOT / "data/roads/modern"
+COVER = set(np.fromfile(DATA / "coverage.bin", "<u4").tolist())
 unpack = zstandard.ZstdDecompressor().decompress
 ROAD_GRADE = 0.08
 RAIL_GRADE = 0.05
@@ -103,7 +104,7 @@ def _catalog(assets):
     bb = []
     for d in ["modern", "historical"]:
         for fn, info in sorted(
-            json.loads(Path("data", d, "packs.json").read_bytes()).items()
+            json.loads((ROOT / "data" / d / "packs.json").read_bytes()).items()
         ):
             if not fn.startswith(d + "-roads/"):
                 continue
@@ -201,7 +202,7 @@ def _solve(d, lengths, extra=None):
 
 
 def _cables():
-    b = Path("data/railways/cable.bin").read_bytes()
+    b = (ROOT / "data/railways/cable.bin").read_bytes()
     k = 0
     seen = set()
     cells = collections.defaultdict(list)
@@ -254,7 +255,7 @@ def _cables():
 
 
 def _classes():
-    b = Path("data/railways/traffic.bin").read_bytes()
+    b = (ROOT / "data/railways/traffic.bin").read_bytes()
     res = {}
     i = 0
     while i < len(b):
