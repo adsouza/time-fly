@@ -96,7 +96,12 @@ fn landings(p: &Placed, mut emit: impl FnMut(Landing)) {
         "crossing-vizcaya" => pair(80.0, 6.),
         "crossing-rialto" => ends([-40.0, 0.0], [34.0, 0.0], 5.),
         "crossing-charles" => pair(256., 8.),
-        "crossing-qeswachaka" => pair(14.0, 1.2),
+        "crossing-qeswachaka" => {
+            // Follow the two ledges along the gorge, away from the river bends.
+            for sign in [-1., 1.] {
+                lane([14. * sign, 0.], [0.2 * sign, -sign], 1.2);
+            }
+        }
         "crossing-akashi" => ends([-2380.0, 0.0], [2900.0, 0.0], 20.),
         "crossing-bixby" => pair(109.0, 8.),
         "crossing-chain" => pair(187.0, 12.),

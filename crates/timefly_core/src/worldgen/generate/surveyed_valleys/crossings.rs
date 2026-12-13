@@ -249,7 +249,9 @@ impl Site<'_> {
             }
             "golden" => {
                 self.bank([-66., 66.], [-30., 32.], 0., 50.);
-                self.bank([-68., 68.], [18., 32.], 17.9, 26.);
+                // Both ends turn back onto the ridge. Support the trails
+                // beyond the lip without lifting the hollow under the hands.
+                self.bank([-81., 81.], [18., 69.], 17.9, 26.);
             }
             "kintai" => {
                 self.course(
@@ -400,6 +402,8 @@ impl Site<'_> {
             "qeswachaka" => {
                 self.bed(&[[-30., -130.], [0., -40.], [0., 27.], [34., 145.]], 4., 7.);
                 self.channel([-17., 17.], [10., 9.], 49., 16.9);
+                self.bank([-26., -14.], [0., 51.], 16.9, 13.);
+                self.bank([14., 26.], [-51., 0.], 16.9, 13.);
             }
             "akashi" => {
                 self.bank([-1910., 1910.], [-48., 48.], -5., 70.);
@@ -432,6 +436,11 @@ impl Site<'_> {
                     ],
                     98.,
                 );
+                // Blend down to the low island over the approach run. The
+                // shorter transverse shoulder leaves a step on both roads.
+                for x in [-421., 421.] {
+                    self.bank([x - 13., x + 13.], [-21., 21.], 22.9, 212.);
+                }
                 self.channel([-430., 430.], [379., 184.], 168., 22.9);
             }
             "oresund" => {
@@ -451,8 +460,9 @@ impl Site<'_> {
                 self.water([0., 0.], [4300., -403.], 421.);
                 self.bank([-3940., -3520.], [-389., -282.], 3., 95.);
                 self.bank([4250., 4750.], [-535., -347.], 4., 120.);
-                self.bank([-3620., -3540.], [-334., -285.], 12.9, 15.);
-                self.bank([4270., 4390.], [-437., -380.], 12.9, 15.);
+                // Spread the descent to each island over the road approach.
+                self.bank([-3570., -3540.], [-334., -285.], 12.9, 115.);
+                self.bank([4270., 4300.], [-437., -380.], 12.9, 115.);
             }
             "howrah" => {
                 self.course(&[[34., -970.], [0., -140.], [0., 155.], [-70., 960.]], 213.);
@@ -471,6 +481,9 @@ impl Site<'_> {
                     &[[-42., -970.], [0., -250.], [0., 170.], [46., 1000.]],
                     234.,
                 );
+                // The displaced edge of the Hàn crosses the west approach
+                // again, about 50 metres past the end of the deck.
+                self.bank([-350., -333.], [-23., 23.], 10.9, 123.);
                 self.channel([-338., 338.], [499., 75.], 284., 10.9);
             }
             "clifton" => {
@@ -500,6 +513,9 @@ impl Site<'_> {
                     355.,
                 );
                 self.channel([-1470., 1470.], [99., 850.], 280., 604.);
+                // The high plateau's coarse water sample stands above the
+                // road cut. Carry the canyon datum through the eastern cut.
+                self.water([1470., 0.], [1680., 0.], 72.);
                 for s in [-1., 1.] {
                     let x = s * 1460.;
                     self.bank([x - 19., x + 19.], [-38., 38.], 624.9, 198.);
@@ -700,7 +716,8 @@ mod tests {
             match name {
                 "golden" => {
                     for sign in [-1., 1.] {
-                        check(sign * x, 19.9, h)
+                        check(sign * x, 19.9, h);
+                        check(sign * 76., 64., h);
                     }
                 }
                 "victoria-falls" => {
@@ -733,9 +750,31 @@ mod tests {
                     check(-x, 0., h);
                     check(2900., 0., 50.);
                 }
+                "qeswachaka" => {
+                    for sign in [-1., 1.] {
+                        check(sign * x, 0., h);
+                        check(sign * 23., -sign * 47., h);
+                    }
+                }
+                "sheikh-zayed" => {
+                    for sign in [-1., 1.] {
+                        check(sign * x, 0., h);
+                        assert!(y(sign * 490., 12.) > 16.);
+                    }
+                }
                 "oresund" => {
                     check(-x, -313., h);
                     check(4270., -401., h);
+                }
+                "dragon" => {
+                    check(-x, 0., h);
+                    check(x, 0., h);
+                    assert!(!wet(-382., 0.) && y(-382., 0.) > 6.);
+                }
+                "huajiang" => {
+                    check(-x, 0., h);
+                    check(x, 0., h);
+                    assert!(!wet(1585., 0.));
                 }
                 "sea-cliff" => {
                     check(-x, 0., h);
