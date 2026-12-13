@@ -53328,6 +53328,328 @@
           ]
         }
       ]
+    },
+    {
+      "id": "fort-jesus",
+      "rank": 154,
+      "group": "fort-jesus",
+      "name": "Fort Jesus",
+      "category": "fortress",
+      "anchor": [-4.06278, 39.67972],
+      "yaw_deg": 42,
+      "footprint": {
+        "rect": [142, 126]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1596,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fort-jesus"
+          },
+          "caption": "Coral walls enclose the courtyard on Mombasa Island",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fort_Jesus",
+            "https://whc.unesco.org/en/list/1295/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mehrangarh",
+      "rank": 155,
+      "group": "mehrangarh",
+      "name": "Mehrangarh Fort",
+      "category": "fortress",
+      "anchor": [26.29806, 73.01889],
+      "yaw_deg": 175,
+      "footprint": {
+        "rect": [440, 220]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1459,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "mehrangarh",
+            "phase": "early"
+          },
+          "caption": "Rao Jodha establishes his hilltop fort",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mehrangarh"
+          ]
+        },
+        {
+          "from": 1806,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mehrangarh"
+          },
+          "caption": "Palace terraces rise above Jodhpur’s sandstone walls",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mehrangarh"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "krak-des-chevaliers",
+      "rank": 156,
+      "group": "krak-des-chevaliers",
+      "name": "Krak des Chevaliers",
+      "category": "fortress",
+      "anchor": [34.757, 36.2947],
+      "yaw_deg": 12,
+      "footprint": {
+        "rect": [244, 174]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1271,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "krak-des-chevaliers"
+          },
+          "caption": "An outer curtain surrounds the Hospitaller stronghold",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Krak_des_Chevaliers",
+            "https://whc.unesco.org/en/list/1229/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suomenlinna",
+      "rank": 157,
+      "group": "suomenlinna",
+      "name": "Suomenlinna",
+      "category": "fortress",
+      "anchor": [60.14361, 24.98444],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [1600, 870]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1748,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "suomenlinna",
+            "phase": "early"
+          },
+          "caption": "The first island works of Sveaborg",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suomenlinna",
+            "https://whc.unesco.org/en/list/583/",
+            "https://frantic.s3.eu-west-1.amazonaws.com/suomenlinna/2022/04/27162544/ENG_2022_sl_yleisesite.pdf#page=2"
+          ]
+        },
+        {
+          "from": 1808,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "suomenlinna"
+          },
+          "caption": "Granite ramparts follow the islands off Helsinki",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suomenlinna",
+            "https://whc.unesco.org/en/list/583/",
+            "https://frantic.s3.eu-west-1.amazonaws.com/suomenlinna/2022/04/27162544/ENG_2022_sl_yleisesite.pdf#page=2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "malbork",
+      "rank": 158,
+      "group": "malbork",
+      "name": "Malbork Castle",
+      "category": "fortress",
+      "anchor": [54.03972, 19.02778],
+      "yaw_deg": 342,
+      "footprint": {
+        "rect": [432, 258]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1406,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "malbork"
+          },
+          "caption": "The high and middle castles overlook the Nogat",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Malbork_Castle",
+            "https://whc.unesco.org/en/list/847/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elmina",
+      "rank": 159,
+      "group": "elmina",
+      "name": "Elmina Castle",
+      "category": "fortress",
+      "anchor": [5.0826, -1.3481],
+      "yaw_deg": 35,
+      "footprint": {
+        "rect": [134, 106]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1482,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "elmina",
+            "phase": "early"
+          },
+          "caption": "A Portuguese trading fort on the Gold Coast",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Elmina_Castle",
+            "https://whc.unesco.org/en/list/34/"
+          ]
+        },
+        {
+          "from": 1637,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "elmina"
+          },
+          "caption": "The Dutch take over the trading post used in the Atlantic slave trade",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Elmina_Castle",
+            "https://whc.unesco.org/en/list/34/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "san-felipe-barajas",
+      "rank": 160,
+      "group": "san-felipe-barajas",
+      "name": "Castillo San Felipe de Barajas",
+      "category": "fortress",
+      "anchor": [10.4225, -75.5392],
+      "yaw_deg": 38,
+      "footprint": {
+        "rect": [258, 184]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 22
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1657,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "san-felipe-barajas",
+            "phase": "early"
+          },
+          "caption": "The summit fort overlooks Cartagena",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Castillo_de_San_Felipe_de_Barajas",
+            "https://whc.unesco.org/en/list/285/"
+          ]
+        },
+        {
+          "from": 1763,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "san-felipe-barajas"
+          },
+          "caption": "Terraces extend down San Lázaro hill",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Castillo_de_San_Felipe_de_Barajas",
+            "https://whc.unesco.org/en/list/285/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fort-denison",
+      "rank": 161,
+      "group": "fort-denison",
+      "name": "Fort Denison",
+      "category": "fortress",
+      "anchor": [-33.8549, 151.2255],
+      "yaw_deg": 158,
+      "footprint": {
+        "rect": [116, 48]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1862,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fort-denison"
+          },
+          "caption": "A round sandstone tower rises from the harbor island",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fort_Denison",
+            "https://www.environment.nsw.gov.au/sites/default/files/fort-denison-conservation-management-plan-180234.pdf"
+          ]
+        }
+      ]
     }
   ]
 }

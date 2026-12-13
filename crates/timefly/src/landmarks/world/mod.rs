@@ -39,6 +39,14 @@ pub(super) fn build(id: &str, phase: Option<&str>, lod: Lod) -> Option<Model> {
         "canton-tower" => towers::canton_tower(&mut s),
         "cctv-headquarters" => architecture::cctv_headquarters(&mut s),
         "tjibaou-centre" => architecture::tjibaou_centre(&mut s),
+        "fort-jesus" => forts::fort_jesus(&mut s),
+        "mehrangarh" => forts::mehrangarh(&mut s),
+        "krak-des-chevaliers" => forts::krak_des_chevaliers(&mut s),
+        "suomenlinna" => forts::suomenlinna(&mut s),
+        "malbork" => forts::malbork(&mut s),
+        "elmina" => forts::elmina(&mut s),
+        "san-felipe-barajas" => forts::san_felipe_barajas(&mut s),
+        "fort-denison" => forts::fort_denison(&mut s),
         _ => return None,
     }
     Some(s.m)

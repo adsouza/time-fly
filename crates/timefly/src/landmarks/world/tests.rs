@@ -65,7 +65,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested, 8);
+    assert_eq!(tested, 16);
 }
 #[test]
 fn goryokaku_office_leaves_and_returns() {
@@ -81,4 +81,16 @@ fn openings_are_flyable() {
     let m = at("las-lajas", 2026);
     assert!(!occupied(&m, 0., 24., 0.));
     assert!(occupied(&m, 0., 43., 0.));
+}
+
+#[test]
+fn later_palaces_and_island_buildings_follow_the_first_walls() {
+    for (id, before, after, x, y, z) in [
+        ("mehrangarh", 1526, 1929, 0., 52., 0.),
+        ("suomenlinna", 1776, 1929, 522., 10., 7.),
+        ("elmina", 1526, 1776, 0., 10., 0.),
+    ] {
+        assert!(!occupied(&at(id, before), x, y, z), "{id}");
+        assert!(occupied(&at(id, after), x, y, z), "{id}");
+    }
 }
