@@ -114,7 +114,7 @@ type PosedBody<'a> = (
     &'a mut Body,
     &'a GlobalTransform,
     &'a InheritedVisibility,
-    Option<(&'a TrackOrigin, &'a Transform)>,
+    Option<(&'a TrackOrigin, &'a Transform, &'a Visibility)>,
 );
 
 pub(super) fn collect(
@@ -132,15 +132,17 @@ pub(super) fn collect(
     // Allow for the length of a car and one hitch frame's travel before
     // filtering the individual boxes by footprint in with_moving.
     for (mut body, global, visible, rail) in &mut bodies {
-        let (origin, pose, sample_s) = match rail {
-            Some((track, t)) => (
+        // Cable cars can enter a tunnel this step, before propagation.
+        let (origin, pose, sample_s, shown) = match rail {
+            Some((track, t, visibility)) => (
                 RenderOrigin { origin_m: track.0 },
                 GlobalTransform::from(*t),
                 current_s,
+                *visibility != Visibility::Hidden,
             ),
-            None => (render, *global, previous_s),
+            None => (render, *global, previous_s, visible.get()),
         };
-        if visible.get()
+        if shown
             && fly.as_ref().is_some_and(|f| {
                 origin
                     .to_local(pose.translation())
@@ -226,6 +228,7 @@ mod tests {
         // The car's fresh local transform wins over a stale global one.
         app.world_mut().entity_mut(id).insert((
             TrackOrigin(DVec2::new(490., 0.)),
+            Visibility::Inherited,
             Transform::from_xyz(4., 0., 0.),
         ));
         app.update();
@@ -235,6 +238,9 @@ mod tests {
             .insert(Transform::from_xyz(4.5, 0., 0.));
         app.update();
         assert!((boxes(&app)[0].velocity_mps().x - 50.).abs() < 0.001);
+        app.world_mut().entity_mut(id).insert(Visibility::Hidden);
+        app.update();
+        assert!(boxes(&app).is_empty());
         app.world_mut().despawn(id);
         app.update();
         assert!(boxes(&app).is_empty());

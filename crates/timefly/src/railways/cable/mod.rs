@@ -318,6 +318,28 @@ impl Car {
     }
 }
 
+/// Short sections follow the grade of the funicular without filling the
+/// space under its uphill end with a single upright box.
+pub(super) fn body(mesh: &Mesh) -> crate::plants::obstacles::mobile::Body {
+    crate::plants::obstacles::mobile::Body::grouped::<9>(mesh, |p| {
+        let level = if p.y < 0.7 {
+            0
+        } else if p.y < 2.6 {
+            1
+        } else {
+            2
+        };
+        level * 3
+            + if p.x < -1.5 {
+                0
+            } else if p.x > 1.5 {
+                2
+            } else {
+                1
+            }
+    })
+}
+
 pub(super) fn move_cars(
     time: Res<Time<Virtual>>,
     mut cars: Query<(&Car, &mut Transform, &mut Visibility)>,

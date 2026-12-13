@@ -170,3 +170,17 @@ fn shared_tracks_draw_once_and_tunnel_returns_stay_hidden() {
     let start = -car.phase * 2. * (car.travel + DWELL);
     assert!(car.pose(start + car.travel * 1.5 + DWELL).1);
 }
+
+#[test]
+fn cable_car_collision_covers_the_cabin_and_stops_at_the_ends() {
+    for kind in [Kind::Funicular, Kind::California, Kind::Hyde, Kind::Mason] {
+        let mut boxes = vec![];
+        body(&model::car(kind)).publish(default(), GlobalTransform::IDENTITY, 0., &mut boxes);
+        let solid = |x| {
+            boxes
+                .iter()
+                .any(|o| o.holds(bevy::math::DVec3::new(x, 1.5, 0.), 0.1))
+        };
+        assert!(solid(0.) && !solid(5.), "{kind:?}");
+    }
+}
