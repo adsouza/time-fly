@@ -150,14 +150,23 @@ const BASE_MESHES: [&str; 23] = [
 /// A solid measured wing with windows on every storey. The source footprint defines its yard.
 pub(super) const LOW_RISE_MESH: u16 = (BASE_MESHES.len() + Design::ALL.len()) as u16;
 
-pub const MESHES: [&str; LOW_RISE_MESH as usize + 1] = {
-    let mut names = [""; LOW_RISE_MESH as usize + 1];
+const SMALL_COURT: u16 = LOW_RISE_MESH + 1;
+const LIME_TERRACE: u16 = LOW_RISE_MESH + 2;
+const SMALL_SHARE: f32 = 0.29;
+const LARGE_SHARE: f32 = 0.51;
+
+pub const MESHES: [&str; LIME_TERRACE as usize + 1] = {
+    let mut names = [""; LIME_TERRACE as usize + 1];
     let mut i = 0;
     while i < names.len() {
         names[i] = if i < BASE_MESHES.len() {
             BASE_MESHES[i]
         } else if i == LOW_RISE_MESH as usize {
             "low_rise"
+        } else if i == SMALL_COURT as usize {
+            "small_court"
+        } else if i == LIME_TERRACE as usize {
+            "lime_terrace"
         } else {
             Design::ALL[i - BASE_MESHES.len()].name()
         };
@@ -247,11 +256,24 @@ pub fn height_scale(mesh: u16) -> f32 {
         1.0
     }
 }
-/// Whether `mesh` is rooms round a square open to the sky ([`COURTYARD_SHARE`] of each side):
-/// the courtyard house and the present-day flats. Every other mesh a kit draws in the
-/// courtyard house's place (a camp's hut or tent, the Arctic's winter house) is roofed over.
-pub fn has_courtyard(mesh: u16) -> bool {
-    matches!(MESHES[usize::from(mesh)], "courtyard_house" | "flats")
+/// Share of each side left open. The mesh and the four collision wings use the same value.
+pub(super) fn courtyard_share(mesh: u16) -> Option<f32> {
+    match MESHES[usize::from(mesh)] {
+        "courtyard_house" | "flats" => Some(COURTYARD_SHARE),
+        "small_court" => Some(SMALL_SHARE),
+        "lime_terrace" => Some(LARGE_SHARE),
+        _ => None,
+    }
+}
+
+pub(super) fn carthage_court(whitewashed: bool, narrow: bool) -> u16 {
+    if whitewashed {
+        LIME_TERRACE
+    } else if narrow {
+        SMALL_COURT
+    } else {
+        form_index(FORM_COURTYARD_HOUSE) as u16
+    }
 }
 const STILT_EAVES: f32 = 0.6;
 pub(super) const STILT_POST: f32 = 0.08;
@@ -482,13 +504,13 @@ fn court_and_roof(b: &mut Builder, inner: f32, court: Openings, wall: Part, top:
 }
 
 /// The courtyard house: an annulus of rooms under a flat roof.
-fn courtyard_house() -> Mesh {
+fn courtyard_house(inner: f32, roof: Part) -> Mesh {
     let mut b = Builder::default();
     annulus(
         &mut b,
-        COURTYARD_SHARE,
+        inner,
         [Openings::Windows, Openings::Door, Openings::Courtyard],
-        (Part::Wall, Part::Roof),
+        (Part::Wall, roof),
     );
     b.mesh()
 }
@@ -1487,7 +1509,7 @@ fn pueblo_court() -> Mesh {
 /// Every mesh, in [`MESHES`] order (the roles' own first, in [`FORMS`] order).
 pub fn form_meshes() -> Vec<Mesh> {
     let mut shapes = vec![
-        courtyard_house(),
+        courtyard_house(COURTYARD_SHARE, Part::Roof),
         house(),
         shelter(),
         stepped(),
@@ -1524,6 +1546,9 @@ pub fn form_meshes() -> Vec<Mesh> {
         false,
     );
     shapes.push(low_rise.mesh());
+    shapes.push(courtyard_house(SMALL_SHARE, Part::Roof));
+    // The whitewash continues over the broad flat terrace.
+    shapes.push(courtyard_house(LARGE_SHARE, Part::Wall));
     shapes
 }
 
@@ -1764,14 +1789,18 @@ mod tests {
                 assert!(v.x.abs() <= 0.5 && v.z.abs() <= 0.5 && (0.0..=1.0).contains(&v.y));
             }
         }
-        // The courtyard house's volume: the annulus.
-        let p = attribute3(&form_meshes()[0], Mesh::ATTRIBUTE_POSITION);
-        let tris = triangles(&form_meshes()[0]);
-        let volume: f32 = tris
-            .iter()
-            .map(|t| p[t[0]].dot(p[t[1]].cross(p[t[2]])) / 6.0)
-            .sum();
-        assert!((volume - (1.0 - COURTYARD_SHARE * COURTYARD_SHARE)).abs() < 1e-5);
+        // Geometry and collision wings must agree about the area left open.
+        let shapes = form_meshes();
+        for id in [0, SMALL_COURT, LIME_TERRACE] {
+            let mesh = &shapes[usize::from(id)];
+            let p = attribute3(mesh, Mesh::ATTRIBUTE_POSITION);
+            let volume: f32 = triangles(mesh)
+                .iter()
+                .map(|t| p[t[0]].dot(p[t[1]].cross(p[t[2]])) / 6.0)
+                .sum();
+            let share = courtyard_share(id).unwrap();
+            assert!((volume - (1.0 - share * share)).abs() < 1e-5);
+        }
     }
 
     /// UVs times the instance's scale along the face's axes are metres on the face: for any
@@ -1879,7 +1908,7 @@ mod tests {
             assert_eq!(code, expected as u8, "tower: {n:?} at {r}");
         }
         let low_rise = mesh("low_rise");
-        assert!(!has_courtyard(LOW_RISE_MESH));
+        assert!(courtyard_share(LOW_RISE_MESH).is_none());
         assert_eq!(triangles(low_rise).len(), 12);
         for (n, _, code, _) in faces(low_rise) {
             if n.y.abs() < 0.5 {

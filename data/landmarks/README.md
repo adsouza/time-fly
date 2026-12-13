@@ -301,3 +301,34 @@ channels restore local water below the span between regional samples. They
 do not survey the entire waterway. Check the two sides independently, and
 look for a second road or railway crossing the opening. When a model owns
 the track grade, use the same injected approach heights for its trains.
+
+### Carthage
+
+Ranks 926–927 show two parts of [ancient Carthage](https://whc.unesco.org/en/list/37/).
+The [metalworking yards](https://www.sciencedirect.com/science/article/pii/S0305440316300036)
+on Byrsa precede the late Punic courtyard homes and shops. After the siege
+of 146 BCE the footings remain until Roman construction covers them. The
+excavated quarter becomes visible again in the modern era. The [Antonine
+Baths](https://www.patrimoinedetunisie.com.tn/en/monuments/the-antoninian-baths/overview/)
+have paired bathing suites and vaulted halls. Their roofs fall in stages.
+
+These models are schematic. Heights, colours, room layouts and the dates of
+gradual changes are approximate. The [city history](../culture/cities/histories.json)
+places the wider street grid and housing around Byrsa in two phases. The
+break between 146 BCE and 29 BCE represents the loss of the dense city.
+Scattered settlement and the short-lived colonial attempt are omitted.
+Compare 36.853056° N, 10.323056° E at the 230 BCE, 250 CE and present
+stops. The earlier workshops, Roman baths and excavated remains are visible
+at those stops respectively. The slider steps over the late Punic houses
+and the gap after the siege. Exact-year scenes can show those phases.
+
+### Semuc Champey
+
+Rank 928 models the [limestone bridge above the Río Cahabón](https://turismo-sigap.conap.gob.gt/rutas-turisticas/ruta-aventura-dentro-de-la-selva-verapaces/monumento-natural-semuc-champey/)
+in Alta Verapaz, Guatemala. The [mapped pool outline](https://www.openstreetmap.org/relation/9303343)
+from OpenStreetMap contributors (ODbL, via OpenFreeMap) guides the extent
+and bearing. The [Guatemalan tourism guide](https://biblioteca.inguat.gob.gt/Digital/Doctos%20virtuales/Guia%20turistica%20Las%20Verapaces.pdf#page=8)
+describes seven stepped pools. Pale green shelves surround deeper turquoise
+centres. The drops, shorelines of individual pools and clear-water colours
+are illustrative. The model uses the same form throughout the cultural stops.
+It does not simulate seasonal runoff or the underground channel.

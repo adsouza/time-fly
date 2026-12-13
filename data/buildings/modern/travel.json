@@ -1,0 +1,2432 @@
+[
+  {
+    "id": "t001",
+    "name": "Bali",
+    "center": [
+      -8.506,
+      115.263
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Ubud",
+        -8.506,
+        115.263
+      ]
+    ]
+  },
+  {
+    "id": "t002",
+    "name": "Bali / Denpasar",
+    "center": [
+      -8.687,
+      115.1875
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Seminyak",
+        -8.69,
+        115.158
+      ],
+      [
+        "Puputan Square",
+        -8.656,
+        115.217
+      ],
+      [
+        "Kuta",
+        -8.718,
+        115.169
+      ]
+    ]
+  },
+  {
+    "id": "t003",
+    "name": "Bali",
+    "center": [
+      -8.801,
+      115.231
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Nusa Dua",
+        -8.801,
+        115.231
+      ]
+    ]
+  },
+  {
+    "id": "t004",
+    "name": "Dubai",
+    "center": [
+      25.27,
+      55.298
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Gold Souk",
+        25.27,
+        55.298
+      ]
+    ]
+  },
+  {
+    "id": "t005",
+    "name": "Hanoi",
+    "center": [
+      21.048,
+      105.837
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "West Lake temples",
+        21.048,
+        105.837
+      ]
+    ]
+  },
+  {
+    "id": "t006",
+    "name": "Marrakech",
+    "center": [
+      31.69,
+      -7.983
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Palmeraie",
+        31.69,
+        -7.983
+      ]
+    ]
+  },
+  {
+    "id": "t007",
+    "name": "Bangkok",
+    "center": [
+      13.8,
+      100.55
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Chatuchak",
+        13.8,
+        100.55
+      ]
+    ]
+  },
+  {
+    "id": "t008",
+    "name": "Crete / Elafonissi",
+    "center": [
+      35.518,
+      24.018
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Chania harbour",
+        35.518,
+        24.018
+      ]
+    ]
+  },
+  {
+    "id": "t009",
+    "name": "Crete",
+    "center": [
+      35.369,
+      24.474
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Rethymno",
+        35.369,
+        24.474
+      ]
+    ]
+  },
+  {
+    "id": "t010",
+    "name": "Crete",
+    "center": [
+      35.192,
+      25.717
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Agios Nikolaos",
+        35.192,
+        25.717
+      ]
+    ]
+  },
+  {
+    "id": "t011",
+    "name": "Siem Reap",
+    "center": [
+      13.354,
+      103.855
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Old Market",
+        13.354,
+        103.855
+      ]
+    ]
+  },
+  {
+    "id": "t012",
+    "name": "Kathmandu",
+    "center": [
+      27.7125,
+      85.3345
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Thamel",
+        27.715,
+        85.311
+      ],
+      [
+        "Durbar Square",
+        27.704,
+        85.307
+      ],
+      [
+        "Boudhanath",
+        27.721,
+        85.362
+      ]
+    ]
+  },
+  {
+    "id": "t013",
+    "name": "Edinburgh",
+    "center": [
+      55.977,
+      -3.171
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Leith",
+        55.977,
+        -3.171
+      ]
+    ]
+  },
+  {
+    "id": "t014",
+    "name": "Hurghada",
+    "center": [
+      27.225,
+      33.842
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Marina",
+        27.225,
+        33.842
+      ]
+    ]
+  },
+  {
+    "id": "t015",
+    "name": "Hurghada",
+    "center": [
+      27.396,
+      33.677
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "El Gouna",
+        27.396,
+        33.677
+      ]
+    ]
+  },
+  {
+    "id": "t016",
+    "name": "Hurghada",
+    "center": [
+      27.048,
+      33.892
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Sahl Hasheesh",
+        27.048,
+        33.892
+      ]
+    ]
+  },
+  {
+    "id": "t017",
+    "name": "Cabo San Lucas",
+    "center": [
+      22.8955,
+      -109.898
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Marina",
+        22.883,
+        -109.91
+      ],
+      [
+        "Médano Beach",
+        22.89,
+        -109.901
+      ],
+      [
+        "El Tezal",
+        22.908,
+        -109.886
+      ]
+    ]
+  },
+  {
+    "id": "t018",
+    "name": "Maldives",
+    "center": [
+      4.195,
+      73.527
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Malé",
+        4.175,
+        73.51
+      ],
+      [
+        "Hulhumalé",
+        4.215,
+        73.544
+      ]
+    ]
+  },
+  {
+    "id": "t019",
+    "name": "Maldives",
+    "center": [
+      3.943,
+      73.49
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Maafushi",
+        3.943,
+        73.49
+      ]
+    ]
+  },
+  {
+    "id": "t020",
+    "name": "Delhi",
+    "center": [
+      28.633,
+      77.22
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Connaught Place",
+        28.633,
+        77.22
+      ]
+    ]
+  },
+  {
+    "id": "t021",
+    "name": "Delhi",
+    "center": [
+      28.525,
+      77.185
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Qutub Minar",
+        28.525,
+        77.185
+      ]
+    ]
+  },
+  {
+    "id": "t022",
+    "name": "Hong Kong",
+    "center": [
+      22.313,
+      114.042
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Disneyland",
+        22.313,
+        114.042
+      ]
+    ]
+  },
+  {
+    "id": "t023",
+    "name": "Macau / Zhuhai",
+    "center": [
+      22.124,
+      113.546
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Cotai Strip",
+        22.147,
+        113.562
+      ],
+      [
+        "Coloane Village",
+        22.117,
+        113.552
+      ],
+      [
+        "Chimelong",
+        22.101,
+        113.53
+      ]
+    ]
+  },
+  {
+    "id": "t024",
+    "name": "Mecca",
+    "center": [
+      21.4355,
+      39.876
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Mina",
+        21.413,
+        39.893
+      ],
+      [
+        "Jabal al-Nour",
+        21.458,
+        39.859
+      ]
+    ]
+  },
+  {
+    "id": "t025",
+    "name": "Antalya",
+    "center": [
+      36.856,
+      30.883
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Lara resorts",
+        36.856,
+        30.883
+      ]
+    ]
+  },
+  {
+    "id": "t026",
+    "name": "Kuala Lumpur",
+    "center": [
+      3.237,
+      101.684
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Batu Caves",
+        3.237,
+        101.684
+      ]
+    ]
+  },
+  {
+    "id": "t027",
+    "name": "Milan",
+    "center": [
+      45.478,
+      9.124
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "San Siro",
+        45.478,
+        9.124
+      ]
+    ]
+  },
+  {
+    "id": "t028",
+    "name": "Amsterdam",
+    "center": [
+      52.473,
+      4.821
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Zaanse Schans",
+        52.473,
+        4.821
+      ]
+    ]
+  },
+  {
+    "id": "t029",
+    "name": "Singapore / Johor Bahru",
+    "center": [
+      1.4395,
+      103.76
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Mandai Zoo",
+        1.404,
+        103.793
+      ],
+      [
+        "City Square",
+        1.462,
+        103.765
+      ],
+      [
+        "Danga Bay",
+        1.475,
+        103.727
+      ]
+    ]
+  },
+  {
+    "id": "t030",
+    "name": "Osaka",
+    "center": [
+      34.667,
+      135.4665
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Dotonbori",
+        34.669,
+        135.501
+      ],
+      [
+        "Universal Studios",
+        34.665,
+        135.432
+      ]
+    ]
+  },
+  {
+    "id": "t031",
+    "name": "Taipei",
+    "center": [
+      25.0655,
+      121.5155
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Ximending",
+        25.043,
+        121.507
+      ],
+      [
+        "Shilin",
+        25.088,
+        121.524
+      ]
+    ]
+  },
+  {
+    "id": "t032",
+    "name": "Berlin",
+    "center": [
+      52.505,
+      13.44
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "East Side Gallery",
+        52.505,
+        13.44
+      ]
+    ]
+  },
+  {
+    "id": "t033",
+    "name": "Kyoto",
+    "center": [
+      35.017,
+      135.673
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Arashiyama",
+        35.017,
+        135.673
+      ]
+    ]
+  },
+  {
+    "id": "t034",
+    "name": "Kyoto",
+    "center": [
+      34.967,
+      135.773
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Fushimi Inari",
+        34.967,
+        135.773
+      ]
+    ]
+  },
+  {
+    "id": "t035",
+    "name": "Orlando",
+    "center": [
+      28.543,
+      -81.373
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Lake Eola",
+        28.543,
+        -81.373
+      ]
+    ]
+  },
+  {
+    "id": "t036",
+    "name": "Orlando",
+    "center": [
+      28.418,
+      -81.581
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Magic Kingdom",
+        28.418,
+        -81.581
+      ]
+    ]
+  },
+  {
+    "id": "t037",
+    "name": "Munich",
+    "center": [
+      48.158,
+      11.503
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Nymphenburg",
+        48.158,
+        11.503
+      ]
+    ]
+  },
+  {
+    "id": "t038",
+    "name": "Athens",
+    "center": [
+      37.944,
+      23.644
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Piraeus",
+        37.944,
+        23.644
+      ]
+    ]
+  },
+  {
+    "id": "t039",
+    "name": "Las Vegas",
+    "center": [
+      36.17,
+      -115.144
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Fremont Street",
+        36.17,
+        -115.144
+      ]
+    ]
+  },
+  {
+    "id": "t040",
+    "name": "Sydney",
+    "center": [
+      -33.891,
+      151.277
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Bondi",
+        -33.891,
+        151.277
+      ]
+    ]
+  },
+  {
+    "id": "t041",
+    "name": "Sydney / Manly Beach",
+    "center": [
+      -33.7985,
+      151.2905
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Manly",
+        -33.797,
+        151.288
+      ],
+      [
+        "Manly Beach",
+        -33.797,
+        151.288
+      ],
+      [
+        "Manly Wharf",
+        -33.8,
+        151.283
+      ],
+      [
+        "Shelly Beach",
+        -33.8,
+        151.298
+      ]
+    ]
+  },
+  {
+    "id": "t042",
+    "name": "Melbourne",
+    "center": [
+      -37.799,
+      144.979
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Fitzroy",
+        -37.799,
+        144.979
+      ]
+    ]
+  },
+  {
+    "id": "t043",
+    "name": "Venice",
+    "center": [
+      45.486,
+      12.417
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Burano",
+        45.486,
+        12.417
+      ]
+    ]
+  },
+  {
+    "id": "t044",
+    "name": "Vienna",
+    "center": [
+      48.185,
+      16.312
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Schönbrunn",
+        48.185,
+        16.312
+      ]
+    ]
+  },
+  {
+    "id": "t045",
+    "name": "Dublin",
+    "center": [
+      53.387,
+      -6.066
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Howth",
+        53.387,
+        -6.066
+      ]
+    ]
+  },
+  {
+    "id": "t046",
+    "name": "Shanghai",
+    "center": [
+      31.144,
+      121.657
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Disneyland",
+        31.144,
+        121.657
+      ]
+    ]
+  },
+  {
+    "id": "t047",
+    "name": "Frankfurt",
+    "center": [
+      50.111,
+      8.648
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Messe",
+        50.111,
+        8.648
+      ]
+    ]
+  },
+  {
+    "id": "t048",
+    "name": "Guangzhou",
+    "center": [
+      23.109,
+      113.243
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Shamian",
+        23.109,
+        113.243
+      ]
+    ]
+  },
+  {
+    "id": "t049",
+    "name": "Guangzhou",
+    "center": [
+      23.005,
+      113.33
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Chimelong",
+        23.005,
+        113.33
+      ]
+    ]
+  },
+  {
+    "id": "t050",
+    "name": "Pattaya",
+    "center": [
+      12.914,
+      100.8785
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Beach Road",
+        12.935,
+        100.882
+      ],
+      [
+        "Jomtien",
+        12.893,
+        100.875
+      ]
+    ]
+  },
+  {
+    "id": "t051",
+    "name": "Pattaya",
+    "center": [
+      12.973,
+      100.89
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Sanctuary of Truth",
+        12.973,
+        100.89
+      ]
+    ]
+  },
+  {
+    "id": "t052",
+    "name": "Shenzhen",
+    "center": [
+      22.537,
+      113.974
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Window of the World",
+        22.537,
+        113.974
+      ]
+    ]
+  },
+  {
+    "id": "t053",
+    "name": "Phuket / Banana Beach",
+    "center": [
+      7.853,
+      98.3665
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Old Town",
+        7.885,
+        98.389
+      ],
+      [
+        "Chalong Pier",
+        7.821,
+        98.344
+      ]
+    ]
+  },
+  {
+    "id": "t054",
+    "name": "Phuket",
+    "center": [
+      7.894,
+      98.296
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Patong",
+        7.894,
+        98.296
+      ]
+    ]
+  },
+  {
+    "id": "t055",
+    "name": "Phuket / Banana Beach",
+    "center": [
+      7.797,
+      98.3125
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Kata",
+        7.819,
+        98.298
+      ],
+      [
+        "Rawai",
+        7.775,
+        98.327
+      ]
+    ]
+  },
+  {
+    "id": "t056",
+    "name": "Palma de Mallorca",
+    "center": [
+      39.518,
+      2.745
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Playa de Palma",
+        39.518,
+        2.745
+      ]
+    ]
+  },
+  {
+    "id": "t057",
+    "name": "Palma de Mallorca",
+    "center": [
+      39.508,
+      2.534
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Magaluf",
+        39.508,
+        2.534
+      ]
+    ]
+  },
+  {
+    "id": "t058",
+    "name": "Sapporo",
+    "center": [
+      43.058,
+      141.3315
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Odori Park",
+        43.061,
+        141.354
+      ],
+      [
+        "Susukino",
+        43.055,
+        141.353
+      ],
+      [
+        "Maruyama",
+        43.055,
+        141.309
+      ]
+    ]
+  },
+  {
+    "id": "t059",
+    "name": "Ho Chi Minh City",
+    "center": [
+      10.773,
+      106.6865
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Landmark 81",
+        10.795,
+        106.722
+      ],
+      [
+        "Cholon",
+        10.751,
+        106.651
+      ]
+    ]
+  },
+  {
+    "id": "t060",
+    "name": "Nice",
+    "center": [
+      43.6985,
+      7.2805
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Vieux Nice",
+        43.697,
+        7.275
+      ],
+      [
+        "Promenade",
+        43.693,
+        7.25
+      ],
+      [
+        "Villefranche",
+        43.704,
+        7.311
+      ]
+    ]
+  },
+  {
+    "id": "t061",
+    "name": "Busan",
+    "center": [
+      35.097,
+      129.03
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Jagalchi",
+        35.097,
+        129.03
+      ]
+    ]
+  },
+  {
+    "id": "t062",
+    "name": "Oslo",
+    "center": [
+      59.916,
+      10.713
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Karl Johans gate",
+        59.913,
+        10.739
+      ],
+      [
+        "Bygdøy",
+        59.905,
+        10.687
+      ],
+      [
+        "Vigeland Park",
+        59.927,
+        10.7
+      ]
+    ]
+  },
+  {
+    "id": "t063",
+    "name": "Fukuoka",
+    "center": [
+      33.586,
+      130.376
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Ohori Park",
+        33.586,
+        130.376
+      ]
+    ]
+  },
+  {
+    "id": "t064",
+    "name": "Porto",
+    "center": [
+      41.149,
+      -8.675
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Foz",
+        41.149,
+        -8.675
+      ]
+    ]
+  },
+  {
+    "id": "t065",
+    "name": "Rhodes",
+    "center": [
+      36.443,
+      28.226
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Rhodes Old Town",
+        36.443,
+        28.226
+      ]
+    ]
+  },
+  {
+    "id": "t066",
+    "name": "Rhodes",
+    "center": [
+      36.34,
+      28.202
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Faliraki",
+        36.34,
+        28.202
+      ]
+    ]
+  },
+  {
+    "id": "t067",
+    "name": "Rhodes",
+    "center": [
+      36.091,
+      28.086
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Lindos",
+        36.091,
+        28.086
+      ]
+    ]
+  },
+  {
+    "id": "t068",
+    "name": "Doha",
+    "center": [
+      25.369,
+      51.551
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "The Pearl",
+        25.369,
+        51.551
+      ]
+    ]
+  },
+  {
+    "id": "t069",
+    "name": "Bologna",
+    "center": [
+      44.487,
+      11.3225
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Piazza Maggiore",
+        44.494,
+        11.343
+      ],
+      [
+        "Two Towers",
+        44.494,
+        11.347
+      ],
+      [
+        "San Luca",
+        44.48,
+        11.298
+      ]
+    ]
+  },
+  {
+    "id": "t070",
+    "name": "Riyadh",
+    "center": [
+      24.735,
+      46.573
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Diriyah",
+        24.735,
+        46.573
+      ]
+    ]
+  },
+  {
+    "id": "t071",
+    "name": "Warsaw",
+    "center": [
+      52.165,
+      21.091
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Wilanów",
+        52.165,
+        21.091
+      ]
+    ]
+  },
+  {
+    "id": "t072",
+    "name": "Cancún",
+    "center": [
+      21.16,
+      -86.827
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Downtown",
+        21.16,
+        -86.827
+      ]
+    ]
+  },
+  {
+    "id": "t073",
+    "name": "Cancún",
+    "center": [
+      21.133,
+      -86.747
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Punta Cancún",
+        21.133,
+        -86.747
+      ]
+    ]
+  },
+  {
+    "id": "t074",
+    "name": "Cancún",
+    "center": [
+      21.061,
+      -86.78
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Playa Delfines",
+        21.061,
+        -86.78
+      ]
+    ]
+  },
+  {
+    "id": "t075",
+    "name": "Johor Bahru",
+    "center": [
+      1.427,
+      103.63
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Legoland",
+        1.427,
+        103.63
+      ]
+    ]
+  },
+  {
+    "id": "t076",
+    "name": "Heraklion",
+    "center": [
+      35.3185,
+      25.1485
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Lions Square",
+        35.339,
+        25.134
+      ],
+      [
+        "Knossos",
+        35.298,
+        25.163
+      ]
+    ]
+  },
+  {
+    "id": "t077",
+    "name": "Heraklion",
+    "center": [
+      35.335,
+      25.066
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Ammoudara",
+        35.335,
+        25.066
+      ]
+    ]
+  },
+  {
+    "id": "t078",
+    "name": "Bogotá",
+    "center": [
+      4.681,
+      -74.0425
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Zona T",
+        4.667,
+        -74.054
+      ],
+      [
+        "Usaquén",
+        4.695,
+        -74.031
+      ]
+    ]
+  },
+  {
+    "id": "t079",
+    "name": "Lima",
+    "center": [
+      -12.149,
+      -77.022
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Barranco",
+        -12.149,
+        -77.022
+      ]
+    ]
+  },
+  {
+    "id": "t080",
+    "name": "Nha Trang",
+    "center": [
+      12.2425,
+      109.2195
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Waterfront",
+        12.239,
+        109.197
+      ],
+      [
+        "Po Nagar",
+        12.265,
+        109.195
+      ],
+      [
+        "Hon Tre resorts",
+        12.22,
+        109.244
+      ]
+    ]
+  },
+  {
+    "id": "t081",
+    "name": "Medina",
+    "center": [
+      24.472,
+      39.6145
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Prophet’s Mosque",
+        24.468,
+        39.611
+      ],
+      [
+        "Quba",
+        24.44,
+        39.618
+      ],
+      [
+        "Uhud site",
+        24.504,
+        39.611
+      ]
+    ]
+  },
+  {
+    "id": "t082",
+    "name": "Thessaloniki",
+    "center": [
+      40.6345,
+      22.947
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Aristotelous Square",
+        40.632,
+        22.941
+      ],
+      [
+        "White Tower",
+        40.626,
+        22.948
+      ],
+      [
+        "Ano Poli",
+        40.643,
+        22.953
+      ]
+    ]
+  },
+  {
+    "id": "t083",
+    "name": "Jakarta",
+    "center": [
+      -6.135,
+      106.813
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Kota Tua",
+        -6.135,
+        106.813
+      ]
+    ]
+  },
+  {
+    "id": "t084",
+    "name": "Kraków",
+    "center": [
+      50.057,
+      19.9415
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Main Square",
+        50.062,
+        19.937
+      ],
+      [
+        "Kazimierz",
+        50.052,
+        19.946
+      ]
+    ]
+  },
+  {
+    "id": "t085",
+    "name": "Kraków",
+    "center": [
+      49.983,
+      20.055
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Wieliczka",
+        49.983,
+        20.055
+      ]
+    ]
+  },
+  {
+    "id": "t086",
+    "name": "Punta Cana",
+    "center": [
+      18.683,
+      -68.416
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Bávaro",
+        18.683,
+        -68.416
+      ]
+    ]
+  },
+  {
+    "id": "t087",
+    "name": "Punta Cana",
+    "center": [
+      18.485,
+      -68.395
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Cap Cana",
+        18.485,
+        -68.395
+      ]
+    ]
+  },
+  {
+    "id": "t088",
+    "name": "Punta Cana",
+    "center": [
+      18.772,
+      -68.495
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Macao Beach",
+        18.77596,
+        -68.52986
+      ]
+    ]
+  },
+  {
+    "id": "t089",
+    "name": "Denpasar",
+    "center": [
+      -8.691,
+      115.264
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Sanur",
+        -8.691,
+        115.264
+      ]
+    ]
+  },
+  {
+    "id": "t090",
+    "name": "Zhuhai",
+    "center": [
+      22.262,
+      113.592
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Fisher Girl",
+        22.262,
+        113.592
+      ]
+    ]
+  },
+  {
+    "id": "t091",
+    "name": "Vilnius",
+    "center": [
+      54.68,
+      25.2915
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Cathedral",
+        54.686,
+        25.287
+      ],
+      [
+        "Gates of Dawn",
+        54.674,
+        25.289
+      ],
+      [
+        "Užupis",
+        54.681,
+        25.296
+      ]
+    ]
+  },
+  {
+    "id": "t092",
+    "name": "Muğla",
+    "center": [
+      37.034,
+      27.43
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Bodrum",
+        37.034,
+        27.43
+      ]
+    ]
+  },
+  {
+    "id": "t093",
+    "name": "Muğla",
+    "center": [
+      36.853,
+      28.274
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Marmaris",
+        36.853,
+        28.274
+      ]
+    ]
+  },
+  {
+    "id": "t094",
+    "name": "Muğla",
+    "center": [
+      36.622,
+      29.111
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Fethiye",
+        36.622,
+        29.111
+      ]
+    ]
+  },
+  {
+    "id": "t095",
+    "name": "Mauritius",
+    "center": [
+      -20.014,
+      57.581
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Grand Baie",
+        -20.014,
+        57.581
+      ]
+    ]
+  },
+  {
+    "id": "t096",
+    "name": "Mauritius",
+    "center": [
+      -20.281,
+      57.365
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Flic en Flac",
+        -20.281,
+        57.365
+      ]
+    ]
+  },
+  {
+    "id": "t097",
+    "name": "Mauritius",
+    "center": [
+      -20.162,
+      57.502
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Port Louis",
+        -20.162,
+        57.502
+      ]
+    ]
+  },
+  {
+    "id": "t098",
+    "name": "St Lucia",
+    "center": [
+      14.0415,
+      -60.971
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Rodney Bay",
+        14.073,
+        -60.952
+      ],
+      [
+        "Castries",
+        14.01,
+        -60.99
+      ]
+    ]
+  },
+  {
+    "id": "t099",
+    "name": "St Lucia",
+    "center": [
+      13.855,
+      -61.057
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Soufrière",
+        13.855,
+        -61.057
+      ]
+    ]
+  },
+  {
+    "id": "t100",
+    "name": "Galle",
+    "center": [
+      6.0225,
+      80.232
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Fort",
+        6.027,
+        80.217
+      ],
+      [
+        "Unawatuna",
+        6.011,
+        80.249
+      ],
+      [
+        "Galle station",
+        6.034,
+        80.215
+      ]
+    ]
+  },
+  {
+    "id": "t101",
+    "name": "Hue",
+    "center": [
+      16.4505,
+      107.579
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Imperial City",
+        16.469,
+        107.578
+      ],
+      [
+        "Riverfront",
+        16.465,
+        107.593
+      ],
+      [
+        "Tự Đức tomb",
+        16.432,
+        107.565
+      ]
+    ]
+  },
+  {
+    "id": "t102",
+    "name": "Napa",
+    "center": [
+      38.299,
+      -122.2835
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Downtown",
+        38.297,
+        -122.286
+      ],
+      [
+        "Oxbow",
+        38.301,
+        -122.281
+      ]
+    ]
+  },
+  {
+    "id": "t103",
+    "name": "Napa",
+    "center": [
+      38.402,
+      -122.361
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Yountville",
+        38.402,
+        -122.361
+      ]
+    ]
+  },
+  {
+    "id": "t104",
+    "name": "Positano",
+    "center": [
+      40.6295,
+      14.4875
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Spiaggia Grande",
+        40.628,
+        14.487
+      ],
+      [
+        "Fornillo",
+        40.627,
+        14.481
+      ],
+      [
+        "Montepertuso",
+        40.632,
+        14.494
+      ]
+    ]
+  },
+  {
+    "id": "t105",
+    "name": "Watamu",
+    "center": [
+      -3.338,
+      40.011
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Watamu village",
+        -3.35,
+        40.019
+      ],
+      [
+        "Turtle Bay",
+        -3.367,
+        40.003
+      ],
+      [
+        "Gede",
+        -3.309,
+        40.015
+      ]
+    ]
+  },
+  {
+    "id": "t106",
+    "name": "Antigua",
+    "center": [
+      17.139,
+      -61.847
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "St John’s",
+        17.12,
+        -61.846
+      ],
+      [
+        "Dickenson Bay",
+        17.158,
+        -61.848
+      ]
+    ]
+  },
+  {
+    "id": "t107",
+    "name": "Antigua",
+    "center": [
+      17.008,
+      -61.765
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "English Harbour",
+        17.008,
+        -61.765
+      ]
+    ]
+  },
+  {
+    "id": "t108",
+    "name": "Madeira",
+    "center": [
+      32.648,
+      -16.9425
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Funchal",
+        32.648,
+        -16.909
+      ],
+      [
+        "Câmara de Lobos",
+        32.648,
+        -16.976
+      ]
+    ]
+  },
+  {
+    "id": "t109",
+    "name": "Madeira",
+    "center": [
+      32.867,
+      -17.169
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Porto Moniz",
+        32.867,
+        -17.169
+      ]
+    ]
+  },
+  {
+    "id": "t110",
+    "name": "Quy Nhon",
+    "center": [
+      13.776,
+      109.2185
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Beachfront",
+        13.764,
+        109.227
+      ],
+      [
+        "Twin Towers",
+        13.788,
+        109.21
+      ]
+    ]
+  },
+  {
+    "id": "t111",
+    "name": "Quy Nhon",
+    "center": [
+      13.885,
+      109.294
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Eo Gio",
+        13.885,
+        109.294
+      ]
+    ]
+  },
+  {
+    "id": "t112",
+    "name": "Puerto Escondido",
+    "center": [
+      15.8465,
+      -97.0615
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Zicatela",
+        15.85,
+        -97.053
+      ],
+      [
+        "Carrizalillo",
+        15.859,
+        -97.079
+      ],
+      [
+        "La Punta",
+        15.834,
+        -97.044
+      ]
+    ]
+  },
+  {
+    "id": "t113",
+    "name": "Recife",
+    "center": [
+      -8.133,
+      -34.9
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Boa Viagem",
+        -8.133,
+        -34.9
+      ]
+    ]
+  },
+  {
+    "id": "t114",
+    "name": "Recife",
+    "center": [
+      -8.013,
+      -34.851
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Olinda",
+        -8.013,
+        -34.851
+      ]
+    ]
+  },
+  {
+    "id": "t115",
+    "name": "Bariloche",
+    "center": [
+      -41.134,
+      -71.31
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Centro Cívico",
+        -41.134,
+        -71.31
+      ]
+    ]
+  },
+  {
+    "id": "t116",
+    "name": "Bariloche",
+    "center": [
+      -41.166,
+      -71.44
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Cerro Catedral",
+        -41.166,
+        -71.44
+      ]
+    ]
+  },
+  {
+    "id": "t117",
+    "name": "Bariloche",
+    "center": [
+      -41.055,
+      -71.531
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Llao Llao",
+        -41.055,
+        -71.531
+      ]
+    ]
+  },
+  {
+    "id": "t118",
+    "name": "Isla Pasión",
+    "center": [
+      20.5435,
+      -86.918
+    ],
+    "half_width_m": 7000,
+    "sites": [
+      [
+        "Isla Pasión",
+        20.54704,
+        -86.86429
+      ],
+      [
+        "San Miguel de Cozumel",
+        20.51,
+        -86.949
+      ],
+      [
+        "Cozumel north resorts",
+        20.544,
+        -86.927
+      ]
+    ]
+  },
+  {
+    "id": "t119",
+    "name": "Elafonissi",
+    "center": [
+      35.291,
+      23.538
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Elafonissi Beach",
+        35.27,
+        23.542
+      ],
+      [
+        "Chrysoskalitissa",
+        35.312,
+        23.534
+      ]
+    ]
+  },
+  {
+    "id": "t120",
+    "name": "Balos",
+    "center": [
+      35.549,
+      23.605
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Balos Lagoon",
+        35.583,
+        23.588
+      ],
+      [
+        "Kaliviani",
+        35.515,
+        23.622
+      ]
+    ]
+  },
+  {
+    "id": "t121",
+    "name": "Balos",
+    "center": [
+      35.494,
+      23.655
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Kissamos",
+        35.494,
+        23.655
+      ]
+    ]
+  },
+  {
+    "id": "t122",
+    "name": "Eagle Beach",
+    "center": [
+      12.5455,
+      -70.0465
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Eagle Beach",
+        12.549,
+        -70.056
+      ],
+      [
+        "Palm Beach",
+        12.572,
+        -70.045
+      ],
+      [
+        "Oranjestad",
+        12.519,
+        -70.037
+      ]
+    ]
+  },
+  {
+    "id": "t123",
+    "name": "Praia da Falésia",
+    "center": [
+      37.0875,
+      -8.2095
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Falésia Beach",
+        37.087,
+        -8.167
+      ],
+      [
+        "Albufeira",
+        37.088,
+        -8.252
+      ]
+    ]
+  },
+  {
+    "id": "t124",
+    "name": "Praia da Falésia",
+    "center": [
+      37.077,
+      -8.12
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Vilamoura",
+        37.077,
+        -8.12
+      ]
+    ]
+  },
+  {
+    "id": "t125",
+    "name": "Banana Beach",
+    "center": [
+      7.744,
+      98.378
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Ko He",
+        7.744,
+        98.378
+      ]
+    ]
+  },
+  {
+    "id": "t126",
+    "name": "La Pelosa",
+    "center": [
+      40.952,
+      8.217
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "La Pelosa Beach",
+        40.966,
+        8.208
+      ],
+      [
+        "Stintino",
+        40.938,
+        8.226
+      ]
+    ]
+  },
+  {
+    "id": "t127",
+    "name": "La Pelosa",
+    "center": [
+      40.837,
+      8.402
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Porto Torres",
+        40.837,
+        8.402
+      ]
+    ]
+  },
+  {
+    "id": "t128",
+    "name": "Boulders Beach",
+    "center": [
+      -34.168,
+      18.441
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Boulders Beach",
+        -34.197,
+        18.451
+      ],
+      [
+        "Simon’s Town",
+        -34.193,
+        18.431
+      ],
+      [
+        "Fish Hoek",
+        -34.139,
+        18.431
+      ]
+    ]
+  },
+  {
+    "id": "tunis",
+    "name": "Tunis",
+    "center": [
+      36.806,
+      10.17
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Medina",
+        36.798,
+        10.171
+      ],
+      [
+        "Bardo",
+        36.809,
+        10.135
+      ],
+      [
+        "Avenue Habib Bourguiba",
+        36.8,
+        10.185
+      ]
+    ]
+  },
+  {
+    "id": "carthage",
+    "name": "Carthage",
+    "center": [
+      36.858,
+      10.325
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Byrsa",
+        36.853,
+        10.324
+      ],
+      [
+        "Punic ports",
+        36.843,
+        10.324
+      ],
+      [
+        "Antonine Baths",
+        36.854,
+        10.335
+      ],
+      [
+        "Sidi Bou Said",
+        36.871,
+        10.348
+      ]
+    ]
+  }
+]

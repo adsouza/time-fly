@@ -246,7 +246,10 @@ fn catalogue() -> &'static Catalogue {
                     .collect(),
             }
         }));
-        let (mapped, overrides) = super::ohm::load(&mut sites);
+        let (mapped, mut overrides) = super::ohm::load(&mut sites);
+        // Pleiades 314921 spans several broad periods. Don't put a fallback
+        // village back on Byrsa between the two phases in cities/histories.json.
+        overrides.entry(314921).or_default().push([-145., -28.]);
         sites[curated..].sort_by(|a, b| a.centre.0.z.total_cmp(&b.centre.0.z));
         let max_gazetteer_radius_m = sites[curated..]
             .iter()

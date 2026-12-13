@@ -9,7 +9,7 @@ with file sizes and SHA-256 checksums. The sizes below cover each complete colle
 
 | Collection and rebuild guide | Pack directories in Time Fly Data | Installed size | Game pins |
 |---|---|---:|---|
-| [Modern](modern/) | `modern-buildings/`, `modern-roads/`, `modern-piers/` | 754 MB | [Revision](modern/revision.txt) · [Checksums](modern/packs.json) |
+| [Modern](modern/) | `modern-buildings/`, `modern-roads/`, `modern-piers/` | 823 MB | [Revision](modern/revision.txt) · [Checksums](modern/packs.json) |
 | [Dated OpenStreetMap](osm/history/) | `osm-buildings/`, `osm-roads/` | 247 MB | [Revision](osm/history/revision.txt) · [Checksums](osm/history/packs.json) |
 | [OpenHistoricalMap](historical/) | `ohm-buildings/`, `historical-roads/`, `ohm-industry/`, `ohm-political/` | 288 MB | [Revision](historical/revision.txt) · [Checksums](historical/packs.json) |
 
@@ -470,7 +470,9 @@ The [historical OSM supplement](osm/history/) adds time-bounded footprints and h
 
 The [metro bake](../packaging/bake_metro_buildings.py) fits oriented rectangles to building
 and building-part footprints near the [metro approaches](../docs/testing/metros/approaches.json)
-and in [additional skyline districts](buildings/modern/districts.json). It uses
+and in [additional skyline districts](buildings/modern/districts.json),
+[model surveys](buildings/modern/README.md#model-coverage),
+[travel surveys](buildings/modern/travel.json) and [Semuc Champey](buildings/modern/natural.json). It uses
 the [Overture Maps Foundation buildings theme](https://docs.overturemaps.org/attribution/#buildings)
 from release 2026-11-18.0. The [credits](../crates/timefly/assets/credits.txt) list the
 contributors and source licences. If the reported height and floor count are unavailable
@@ -564,6 +566,10 @@ surveyed widths (`widen_channels` set to false) to retain waterfront buildings. 
 box excludes the broad bay polygon that covers mapped land in Bahrain Bay. The coastline
 and channel outlines still supply the surrounding water. As elsewhere,
 the shore approximates earlier dates wherever the made-land table lacks a dated outline.
+
+The Gulf of Tunis box keeps Byrsa and the Antonine Baths on the Carthage
+peninsula. The present shoreline approximates the ancient coast here. It
+does not reconstruct the outlines of the Punic ports.
 
 The pier survey adds eight boxes for Yokohama, Cape Town, Rio de Janeiro,
 Los Angeles and Long Beach, Durban, Vancouver, Honolulu and Barcelona. These

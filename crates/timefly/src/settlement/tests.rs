@@ -857,11 +857,18 @@ fn tairona_houses_stand_on_their_terraces() {
 /// mesh's annulus is inside one and the courtyard is in none, at any turn and either shape.
 #[test]
 fn a_courtyard_houses_colliders_leave_its_courtyard_open() {
+    use super::meshes::carthage_court;
+    for mesh in [0, carthage_court(false, true), carthage_court(true, false)] {
+        check_courtyard_wings(mesh);
+    }
+}
+
+fn check_courtyard_wings(mesh: u16) {
     use timefly_core::flight::obstacles::Obstacle;
     use timefly_core::settlement::layout::FORM_COURTYARD_HOUSE;
     use timefly_core::settlement::{Building, KitId, OrientedRect};
 
-    use super::meshes::{COURTYARD_SHARE, building_transform};
+    use super::meshes::{building_transform, courtyard_share};
     use super::tiles::PlacedBuilding;
 
     for (half, yaw) in [([6.0, 6.0], 0.0), ([7.0, 5.0], 0.7), ([5.0, 8.0], -2.4)] {
@@ -879,7 +886,7 @@ fn a_courtyard_houses_colliders_leave_its_courtyard_open() {
             ground_m: 60.0,
             seed: 7,
             kit: KitId(0),
-            mesh: 0,
+            mesh,
             platform_base_m: None,
             stone_platform: false,
             temperate: true,
@@ -887,9 +894,9 @@ fn a_courtyard_houses_colliders_leave_its_courtyard_open() {
         };
         let boxes: Vec<Obstacle> = placed.obstacles().collect();
         assert_eq!(boxes.len(), 4, "{boxes:?}");
-        // The mesh's own frame: the unit footprint, the courtyard COURTYARD_SHARE of each side.
+        // The mesh's own frame: the unit footprint, the courtyard open.
         let world = building_transform(&placed.building, placed.ground_m);
-        let inner = COURTYARD_SHARE / 2.0;
+        let inner = courtyard_share(mesh).unwrap() / 2.0;
         let n = 40;
         for i in 0..=n {
             for j in 0..=n {

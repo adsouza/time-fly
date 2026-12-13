@@ -80544,6 +80544,228 @@
           ]
         }
       ]
+    },
+    {
+      "id": "carthage-byrsa",
+      "rank": 926,
+      "group": "carthage-byrsa",
+      "name": "Punic quarter on Byrsa Hill",
+      "category": "Ancient sites",
+      "anchor": [
+        36.85225,
+        10.3242
+      ],
+      "yaw_deg": 62,
+      "footprint": {
+        "rect": [
+          90,
+          54
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -400,
+          "state": "built",
+          "model": "carthage",
+          "params": {
+            "site": "carthage-byrsa",
+            "phase": "workshops"
+          },
+          "caption": "metalworkers’ yards on the southern slope of Byrsa",
+          "sources": [
+            "https://www.sciencedirect.com/science/article/pii/S0305440316300036 (Kaufman et al. 2016, Byrsa metalworking from the late fifth to late third centuries BCE. Approximate bounds and illustrative yard layouts.)"
+          ]
+        },
+        {
+          "from": -200,
+          "state": "built",
+          "model": "carthage",
+          "params": {
+            "site": "carthage-byrsa",
+            "phase": "intact"
+          },
+          "caption": "courtyard homes and shops on the slope of Byrsa",
+          "sources": [
+            "https://publikationen.uni-tuebingen.de/xmlui/bitstream/handle/10900/72648/SFB1070_Karthago-ONLINE.pdf?isAllowed=y&sequence=1#page=43 (New Observations on the Urbanism of the Byrsa Hill, late Punic quarter). https://www.inp2020.tn/cedac/cedac_12.pdf#page=30 (French excavations). Approximate slope location, schematic rooms, 200 BCE, 29 BCE and 1980 stand for building, burial under the Roman terrace and archaeological exposure."
+          ]
+        },
+        {
+          "from": -146,
+          "state": "destroyed",
+          "model": "carthage",
+          "params": {
+            "site": "carthage-byrsa",
+            "phase": "ruins"
+          },
+          "caption": "the burned quarter after the siege",
+          "sources": [
+            "https://publikationen.uni-tuebingen.de/xmlui/bitstream/handle/10900/72648/SFB1070_Karthago-ONLINE.pdf?isAllowed=y&sequence=1#page=43 (New Observations on the Urbanism of the Byrsa Hill, late Punic quarter). https://www.inp2020.tn/cedac/cedac_12.pdf#page=30 (French excavations). Approximate slope location, schematic rooms, 200 BCE, 29 BCE and 1980 stand for building, burial under the Roman terrace and archaeological exposure."
+          ]
+        },
+        {
+          "from": -29,
+          "state": "gone",
+          "model": "carthage",
+          "params": {
+            "site": "carthage-byrsa",
+            "phase": "buried"
+          },
+          "caption": "under the Roman terrace",
+          "sources": [
+            "https://publikationen.uni-tuebingen.de/xmlui/bitstream/handle/10900/72648/SFB1070_Karthago-ONLINE.pdf?isAllowed=y&sequence=1#page=43 (New Observations on the Urbanism of the Byrsa Hill, late Punic quarter). https://www.inp2020.tn/cedac/cedac_12.pdf#page=30 (French excavations). Approximate slope location, schematic rooms, 200 BCE, 29 BCE and 1980 stand for building, burial under the Roman terrace and archaeological exposure."
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "ruined",
+          "model": "carthage",
+          "params": {
+            "site": "carthage-byrsa",
+            "phase": "ruins"
+          },
+          "caption": "excavated streets and house foundations",
+          "sources": [
+            "https://publikationen.uni-tuebingen.de/xmlui/bitstream/handle/10900/72648/SFB1070_Karthago-ONLINE.pdf?isAllowed=y&sequence=1#page=43 (New Observations on the Urbanism of the Byrsa Hill, late Punic quarter). https://www.inp2020.tn/cedac/cedac_12.pdf#page=30 (French excavations). Approximate slope location, schematic rooms, 200 BCE, 29 BCE and 1980 stand for building, burial under the Roman terrace and archaeological exposure."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "carthage-baths",
+      "rank": 927,
+      "group": "carthage-baths",
+      "name": "Antonine Baths of Carthage",
+      "category": "Ancient sites",
+      "anchor": [
+        36.85432,
+        10.3351
+      ],
+      "yaw_deg": 32,
+      "footprint": {
+        "rect": [
+          184,
+          98
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 162,
+          "state": "built",
+          "model": "carthage",
+          "params": {
+            "site": "carthage-baths",
+            "phase": "intact"
+          },
+          "caption": "twin suites and a vaulted cold hall by the sea",
+          "sources": [
+            "https://www.patrimoinedetunisie.com.tn/en/monuments/the-antoninian-baths/overview/ (Tunisian heritage agency, completion, paired chambers and vault collapses. Dates 390, 450 and 650 are approximate. The plan, elevations and surviving walls are schematic.)",
+            "https://www.openhistoricalmap.org/way/200160737 (Thermae Antoninianae, CC0. Approximate long axis of the mapped outline.)"
+          ]
+        },
+        {
+          "from": 390,
+          "state": "altered",
+          "model": "carthage",
+          "params": {
+            "site": "carthage-baths",
+            "phase": "partial"
+          },
+          "caption": "cold hall open to the sky, other rooms still in use",
+          "sources": [
+            "https://www.patrimoinedetunisie.com.tn/en/monuments/the-antoninian-baths/overview/ (Tunisian heritage agency, completion, paired chambers and vault collapses. Dates 390, 450 and 650 are approximate. The plan, elevations and surviving walls are schematic.)"
+          ]
+        },
+        {
+          "from": 450,
+          "state": "ruined",
+          "model": "carthage",
+          "params": {
+            "site": "carthage-baths",
+            "phase": "late"
+          },
+          "caption": "broken vaults and workshops",
+          "sources": [
+            "https://www.patrimoinedetunisie.com.tn/en/monuments/the-antoninian-baths/overview/ (Tunisian heritage agency, completion, paired chambers and vault collapses. Dates 390, 450 and 650 are approximate. The plan, elevations and surviving walls are schematic.)"
+          ]
+        },
+        {
+          "from": 650,
+          "state": "ruined",
+          "model": "carthage",
+          "params": {
+            "site": "carthage-baths",
+            "phase": "ruins"
+          },
+          "caption": "exposed substructures of the baths",
+          "sources": [
+            "https://www.patrimoinedetunisie.com.tn/en/monuments/the-antoninian-baths/overview/ (Tunisian heritage agency, completion, paired chambers and vault collapses. Dates 390, 450 and 650 are approximate. The plan, elevations and surviving walls are schematic.)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "semuc-champey",
+      "rank": 928,
+      "group": "semuc-champey",
+      "name": "Semuc Champey",
+      "category": "Natural wonders",
+      "anchor": [
+        15.53347,
+        -89.95926
+      ],
+      "yaw_deg": 58,
+      "footprint": {
+        "rect": [
+          270,
+          112
+        ],
+        "spots_m": [
+          [-112, -23, 12], [-98, -21, 12], [-83, -18, 12],
+          [-68, -15, 13], [-52, -12, 14], [-36, -10, 16],
+          [-20, -7, 19], [-4, -3, 23], [13, 0, 26],
+          [31, 2, 31], [47, 4, 35], [66, 2, 30],
+          [83, -1, 24], [101, -3, 20], [115, -5, 15]
+        ]
+      },
+      "precinct": {
+        "anchor": [15.53347, -89.95926],
+        "rect": [530, 340],
+        "yaw_deg": 58,
+        "ground": "wild",
+        "sources": ["https://turismo-sigap.conap.gob.gt/rutas-turisticas/ruta-aventura-dentro-de-la-selva-verapaces/monumento-natural-semuc-champey/ (forest around the limestone bridge)"]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 18
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -9974,
+          "state": "built",
+          "model": "semuc_champey",
+          "params": {},
+          "caption": "seven turquoise pools on the limestone bridge above the Río Cahabón",
+          "sources": [
+            "https://turismo-sigap.conap.gob.gt/rutas-turisticas/ruta-aventura-dentro-de-la-selva-verapaces/monumento-natural-semuc-champey/ (CONAP, limestone bridge and underground river)",
+            "https://biblioteca.inguat.gob.gt/Digital/Doctos%20virtuales/Guia%20turistica%20Las%20Verapaces.pdf#page=8 (INGUAT, seven stepped pools)",
+            "https://www.openstreetmap.org/relation/9303343 (OpenStreetMap contributors via OpenFreeMap, 2026-11-22. Approximate pool extent and orientation. Steps, colours and heights illustrative. The modern form is used throughout the cultural stops.)"
+          ]
+        }
+      ]
     }
   ]
 }

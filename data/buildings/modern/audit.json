@@ -3,7 +3,8 @@
   "height_grid": "GHS-BUILT-H ANBH 2018 R2023A",
   "margin_m": 2500,
   "district_margins_m": [
-    5000
+    5000,
+    7000
   ],
   "named_exclusions": [
     "85d3f0d4-b629-41ae-b0b4-dee28937732c",
@@ -17157,17 +17158,2430 @@
         "fitted": 69,
         "wings": 299
       }
+    },
+    "travel-t001": {
+      "first_pack": 3104,
+      "packs": 6,
+      "buildings": 86066,
+      "heights": {
+        "reported": 7,
+        "floors": 1796,
+        "ghsl_2018": 83789,
+        "default": 487,
+        "podium": 2,
+        "part_floors": 2
+      },
+      "street_fits": {
+        "large": 14,
+        "conflicts": 8,
+        "fitted": 6,
+        "wings": 21
+      }
+    },
+    "travel-t002": {
+      "first_pack": 3110,
+      "packs": 12,
+      "buildings": 188690,
+      "heights": {
+        "reported": 21,
+        "floors": 511,
+        "ghsl_2018": 188266,
+        "default": 82,
+        "podium": 3,
+        "part_floors": 3,
+        "part_height": 1
+      },
+      "street_fits": {
+        "large": 162,
+        "conflicts": 83,
+        "fitted": 62,
+        "wings": 255
+      }
+    },
+    "travel-t003": {
+      "first_pack": 3122,
+      "packs": 2,
+      "buildings": 31470,
+      "heights": {
+        "reported": 12,
+        "floors": 675,
+        "ghsl_2018": 30779,
+        "default": 50,
+        "part_floors": 264,
+        "podium": 10
+      },
+      "street_fits": {
+        "large": 73,
+        "conflicts": 40,
+        "fitted": 27,
+        "wings": 156
+      }
+    },
+    "travel-t004": {
+      "first_pack": 3124,
+      "packs": 2,
+      "buildings": 19611,
+      "heights": {
+        "reported": 456,
+        "floors": 650,
+        "ghsl_2018": 19131,
+        "default": 269,
+        "podium": 10,
+        "part_height": 12,
+        "part_floors": 4
+      },
+      "street_fits": {
+        "large": 691,
+        "conflicts": 340,
+        "fitted": 270,
+        "wings": 1176
+      }
+    },
+    "travel-t005": {
+      "first_pack": 3126,
+      "packs": 4,
+      "buildings": 51830,
+      "heights": {
+        "reported": 165,
+        "floors": 256,
+        "ghsl_2018": 50538,
+        "default": 935,
+        "podium": 11,
+        "part_floors": 89,
+        "part_height": 11
+      },
+      "street_fits": {
+        "large": 84,
+        "conflicts": 37,
+        "fitted": 27,
+        "wings": 125
+      }
+    },
+    "travel-t006": {
+      "first_pack": 3130,
+      "packs": 1,
+      "buildings": 8088,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "ghsl_2018": 7553,
+        "default": 565
+      },
+      "street_fits": {
+        "large": 28,
+        "conflicts": 10,
+        "fitted": 6,
+        "wings": 36
+      }
+    },
+    "travel-t007": {
+      "first_pack": 3131,
+      "packs": 8,
+      "buildings": 129746,
+      "heights": {
+        "reported": 27,
+        "floors": 2645,
+        "ghsl_2018": 127629,
+        "default": 1,
+        "podium": 11,
+        "part_height": 20,
+        "part_floors": 18
+      },
+      "street_fits": {
+        "large": 482,
+        "conflicts": 268,
+        "fitted": 208,
+        "wings": 777
+      }
+    },
+    "travel-t008": {
+      "first_pack": 3139,
+      "packs": 2,
+      "buildings": 23603,
+      "heights": {
+        "reported": 2,
+        "floors": 132,
+        "ghsl_2018": 23455,
+        "default": 39,
+        "part_floors": 3,
+        "podium": 1
+      },
+      "street_fits": {
+        "large": 32,
+        "conflicts": 14,
+        "fitted": 9,
+        "wings": 36
+      }
+    },
+    "travel-t009": {
+      "first_pack": 3141,
+      "packs": 1,
+      "buildings": 9020,
+      "heights": {
+        "reported": 4,
+        "floors": 683,
+        "ghsl_2018": 8230,
+        "default": 118
+      },
+      "street_fits": {
+        "large": 19,
+        "conflicts": 6,
+        "fitted": 3,
+        "wings": 18
+      }
+    },
+    "travel-t010": {
+      "first_pack": 3142,
+      "packs": 1,
+      "buildings": 5391,
+      "heights": {
+        "reported": 5,
+        "floors": 905,
+        "ghsl_2018": 4390,
+        "default": 110
+      },
+      "street_fits": {
+        "large": 6,
+        "conflicts": 5,
+        "fitted": 4,
+        "wings": 23
+      }
+    },
+    "travel-t011": {
+      "first_pack": 3143,
+      "packs": 4,
+      "buildings": 65148,
+      "heights": {
+        "reported": 5,
+        "floors": 133,
+        "ghsl_2018": 64432,
+        "default": 699
+      },
+      "street_fits": {
+        "large": 98,
+        "conflicts": 41,
+        "fitted": 32,
+        "wings": 153
+      }
+    },
+    "travel-t012": {
+      "first_pack": 3147,
+      "packs": 15,
+      "buildings": 236012,
+      "heights": {
+        "reported": 121,
+        "floors": 12516,
+        "ghsl_2018": 223171,
+        "default": 248,
+        "podium": 39,
+        "part_height": 383,
+        "part_floors": 25
+      },
+      "street_fits": {
+        "large": 78,
+        "conflicts": 33,
+        "fitted": 26,
+        "wings": 121
+      }
+    },
+    "travel-t013": {
+      "first_pack": 3162,
+      "packs": 1,
+      "buildings": 14822,
+      "heights": {
+        "reported": 3434,
+        "floors": 1662,
+        "ghsl_2018": 9787,
+        "default": 0,
+        "part_floors": 9,
+        "podium": 4
+      },
+      "street_fits": {
+        "large": 44,
+        "conflicts": 18,
+        "fitted": 16,
+        "wings": 83
+      }
+    },
+    "travel-t014": {
+      "first_pack": 3163,
+      "packs": 2,
+      "buildings": 19972,
+      "heights": {
+        "reported": 3,
+        "floors": 301,
+        "ghsl_2018": 19577,
+        "default": 190
+      },
+      "street_fits": {
+        "large": 133,
+        "conflicts": 48,
+        "fitted": 31,
+        "wings": 130
+      }
+    },
+    "travel-t015": {
+      "first_pack": 3165,
+      "packs": 1,
+      "buildings": 5553,
+      "heights": {
+        "reported": 2,
+        "floors": 56,
+        "ghsl_2018": 4713,
+        "default": 825
+      },
+      "street_fits": {
+        "large": 29,
+        "conflicts": 14,
+        "fitted": 9,
+        "wings": 52
+      }
+    },
+    "travel-t016": {
+      "first_pack": 3166,
+      "packs": 1,
+      "buildings": 1993,
+      "heights": {
+        "reported": 4,
+        "floors": 175,
+        "ghsl_2018": 1847,
+        "default": 26
+      },
+      "street_fits": {
+        "large": 46,
+        "conflicts": 19,
+        "fitted": 10,
+        "wings": 69
+      }
+    },
+    "travel-t017": {
+      "first_pack": 3167,
+      "packs": 3,
+      "buildings": 45339,
+      "heights": {
+        "reported": 0,
+        "floors": 25,
+        "ghsl_2018": 45017,
+        "default": 376,
+        "podium": 1,
+        "part_floors": 3
+      },
+      "street_fits": {
+        "large": 66,
+        "conflicts": 25,
+        "fitted": 18,
+        "wings": 98
+      }
+    },
+    "travel-t018": {
+      "first_pack": 3170,
+      "packs": 1,
+      "buildings": 7846,
+      "heights": {
+        "reported": 1294,
+        "floors": 121,
+        "ghsl_2018": 5063,
+        "default": 1416
+      },
+      "street_fits": {
+        "large": 39,
+        "conflicts": 13,
+        "fitted": 13,
+        "wings": 61
+      }
+    },
+    "travel-t019": {
+      "first_pack": 3171,
+      "packs": 1,
+      "buildings": 1432,
+      "heights": {
+        "reported": 0,
+        "floors": 178,
+        "ghsl_2018": 1129,
+        "default": 125
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "travel-t020": {
+      "first_pack": 3172,
+      "packs": 2,
+      "buildings": 30777,
+      "heights": {
+        "reported": 83,
+        "floors": 429,
+        "ghsl_2018": 30487,
+        "default": 65,
+        "part_floors": 69,
+        "podium": 16,
+        "part_height": 88
+      },
+      "street_fits": {
+        "large": 242,
+        "conflicts": 96,
+        "fitted": 70,
+        "wings": 388
+      }
+    },
+    "travel-t021": {
+      "first_pack": 3174,
+      "packs": 4,
+      "buildings": 51021,
+      "heights": {
+        "reported": 884,
+        "floors": 277,
+        "ghsl_2018": 49980,
+        "default": 66,
+        "part_floors": 84,
+        "podium": 4
+      },
+      "street_fits": {
+        "large": 176,
+        "conflicts": 73,
+        "fitted": 52,
+        "wings": 248
+      }
+    },
+    "travel-t022": {
+      "first_pack": 3178,
+      "packs": 1,
+      "buildings": 3405,
+      "heights": {
+        "reported": 21,
+        "floors": 1170,
+        "ghsl_2018": 2211,
+        "default": 52,
+        "podium": 3,
+        "part_floors": 5
+      },
+      "street_fits": {
+        "large": 41,
+        "conflicts": 17,
+        "fitted": 12,
+        "wings": 64
+      }
+    },
+    "travel-t023": {
+      "first_pack": 3179,
+      "packs": 1,
+      "buildings": 3673,
+      "heights": {
+        "reported": 577,
+        "floors": 285,
+        "ghsl_2018": 2730,
+        "default": 278,
+        "podium": 8,
+        "part_height": 38
+      },
+      "street_fits": {
+        "large": 193,
+        "conflicts": 58,
+        "fitted": 43,
+        "wings": 249
+      }
+    },
+    "travel-t024": {
+      "first_pack": 3180,
+      "packs": 1,
+      "buildings": 14291,
+      "heights": {
+        "reported": 7,
+        "floors": 2,
+        "ghsl_2018": 14394,
+        "default": 15
+      },
+      "street_fits": {
+        "large": 197,
+        "conflicts": 39,
+        "fitted": 28,
+        "wings": 155
+      }
+    },
+    "travel-t025": {
+      "first_pack": 3181,
+      "packs": 1,
+      "buildings": 9038,
+      "heights": {
+        "reported": 2,
+        "floors": 124,
+        "ghsl_2018": 8253,
+        "default": 821,
+        "part_floors": 11
+      },
+      "street_fits": {
+        "large": 494,
+        "conflicts": 57,
+        "fitted": 44,
+        "wings": 208
+      }
+    },
+    "travel-t026": {
+      "first_pack": 3182,
+      "packs": 5,
+      "buildings": 67365,
+      "heights": {
+        "reported": 6,
+        "floors": 4387,
+        "ghsl_2018": 63497,
+        "default": 106,
+        "part_height": 44,
+        "podium": 5,
+        "part_floors": 9
+      },
+      "street_fits": {
+        "large": 694,
+        "conflicts": 290,
+        "fitted": 228,
+        "wings": 886
+      }
+    },
+    "travel-t027": {
+      "first_pack": 3187,
+      "packs": 2,
+      "buildings": 23696,
+      "heights": {
+        "reported": 9716,
+        "floors": 2837,
+        "ghsl_2018": 11358,
+        "default": 3,
+        "part_floors": 257,
+        "podium": 20,
+        "part_height": 8
+      },
+      "street_fits": {
+        "large": 603,
+        "conflicts": 138,
+        "fitted": 91,
+        "wings": 393
+      }
+    },
+    "travel-t028": {
+      "first_pack": 3189,
+      "packs": 4,
+      "buildings": 58673,
+      "heights": {
+        "reported": 7945,
+        "floors": 1025,
+        "ghsl_2018": 49901,
+        "default": 18,
+        "part_floors": 2,
+        "part_height": 4
+      },
+      "street_fits": {
+        "large": 220,
+        "conflicts": 77,
+        "fitted": 60,
+        "wings": 279
+      }
+    },
+    "travel-t029": {
+      "first_pack": 3193,
+      "packs": 2,
+      "buildings": 22769,
+      "heights": {
+        "reported": 68,
+        "floors": 6944,
+        "ghsl_2018": 16037,
+        "default": 374,
+        "part_floors": 463,
+        "podium": 31,
+        "part_height": 13
+      },
+      "street_fits": {
+        "large": 717,
+        "conflicts": 322,
+        "fitted": 240,
+        "wings": 1058
+      }
+    },
+    "travel-t030": {
+      "first_pack": 3195,
+      "packs": 5,
+      "buildings": 81310,
+      "heights": {
+        "reported": 41006,
+        "floors": 3003,
+        "ghsl_2018": 37483,
+        "default": 0,
+        "part_height": 48,
+        "part_floors": 164,
+        "podium": 6
+      },
+      "street_fits": {
+        "large": 568,
+        "conflicts": 95,
+        "fitted": 72,
+        "wings": 316
+      }
+    },
+    "travel-t031": {
+      "first_pack": 3200,
+      "packs": 3,
+      "buildings": 33703,
+      "heights": {
+        "reported": 663,
+        "floors": 5529,
+        "ghsl_2018": 27325,
+        "default": 9,
+        "part_floors": 2101,
+        "podium": 110,
+        "part_height": 7
+      },
+      "street_fits": {
+        "large": 266,
+        "conflicts": 121,
+        "fitted": 91,
+        "wings": 396
+      }
+    },
+    "travel-t032": {
+      "first_pack": 3203,
+      "packs": 2,
+      "buildings": 28314,
+      "heights": {
+        "reported": 8546,
+        "floors": 15419,
+        "ghsl_2018": 3642,
+        "default": 1,
+        "part_floors": 3495,
+        "podium": 239,
+        "part_height": 937
+      },
+      "street_fits": {
+        "large": 377,
+        "conflicts": 207,
+        "fitted": 152,
+        "wings": 625
+      }
+    },
+    "travel-t033": {
+      "first_pack": 3205,
+      "packs": 3,
+      "buildings": 37854,
+      "heights": {
+        "reported": 20,
+        "floors": 269,
+        "ghsl_2018": 37562,
+        "default": 27
+      },
+      "street_fits": {
+        "large": 34,
+        "conflicts": 12,
+        "fitted": 8,
+        "wings": 32
+      }
+    },
+    "travel-t034": {
+      "first_pack": 3208,
+      "packs": 6,
+      "buildings": 87262,
+      "heights": {
+        "reported": 453,
+        "floors": 2760,
+        "ghsl_2018": 84179,
+        "default": 18,
+        "part_floors": 68,
+        "podium": 28,
+        "part_height": 2
+      },
+      "street_fits": {
+        "large": 188,
+        "conflicts": 68,
+        "fitted": 54,
+        "wings": 248
+      }
+    },
+    "travel-t035": {
+      "first_pack": 3214,
+      "packs": 3,
+      "buildings": 36813,
+      "heights": {
+        "reported": 37011,
+        "floors": 2,
+        "ghsl_2018": 198,
+        "default": 24,
+        "part_height": 161,
+        "podium": 18
+      },
+      "street_fits": {
+        "large": 396,
+        "conflicts": 147,
+        "fitted": 120,
+        "wings": 594
+      }
+    },
+    "travel-t036": {
+      "first_pack": 3217,
+      "packs": 1,
+      "buildings": 11265,
+      "heights": {
+        "reported": 10726,
+        "floors": 10,
+        "ghsl_2018": 401,
+        "default": 131,
+        "part_height": 37
+      },
+      "street_fits": {
+        "large": 40,
+        "conflicts": 10,
+        "fitted": 5,
+        "wings": 17
+      }
+    },
+    "travel-t037": {
+      "first_pack": 3218,
+      "packs": 3,
+      "buildings": 44420,
+      "heights": {
+        "reported": 19051,
+        "floors": 9984,
+        "ghsl_2018": 15243,
+        "default": 10,
+        "part_height": 1001,
+        "part_floors": 146,
+        "podium": 51
+      },
+      "street_fits": {
+        "large": 196,
+        "conflicts": 81,
+        "fitted": 57,
+        "wings": 275
+      }
+    },
+    "travel-t038": {
+      "first_pack": 3221,
+      "packs": 3,
+      "buildings": 39571,
+      "heights": {
+        "reported": 172,
+        "floors": 9078,
+        "ghsl_2018": 30410,
+        "default": 1,
+        "part_floors": 284,
+        "part_height": 194,
+        "podium": 11
+      },
+      "street_fits": {
+        "large": 153,
+        "conflicts": 70,
+        "fitted": 53,
+        "wings": 221
+      }
+    },
+    "travel-t039": {
+      "first_pack": 3224,
+      "packs": 3,
+      "buildings": 43687,
+      "heights": {
+        "reported": 40902,
+        "floors": 45,
+        "ghsl_2018": 3240,
+        "default": 2,
+        "part_floors": 6,
+        "part_height": 54,
+        "podium": 3
+      },
+      "street_fits": {
+        "large": 413,
+        "conflicts": 148,
+        "fitted": 127,
+        "wings": 635
+      }
+    },
+    "travel-t040": {
+      "first_pack": 3227,
+      "packs": 2,
+      "buildings": 16291,
+      "heights": {
+        "reported": 3214,
+        "floors": 1334,
+        "ghsl_2018": 11776,
+        "default": 0,
+        "podium": 57,
+        "part_height": 93,
+        "part_floors": 25
+      },
+      "street_fits": {
+        "large": 45,
+        "conflicts": 24,
+        "fitted": 21,
+        "wings": 118
+      }
+    },
+    "travel-t041": {
+      "first_pack": 3229,
+      "packs": 2,
+      "buildings": 17440,
+      "heights": {
+        "reported": 12976,
+        "floors": 1014,
+        "ghsl_2018": 3567,
+        "default": 2,
+        "part_floors": 9,
+        "podium": 4,
+        "part_height": 6
+      },
+      "street_fits": {
+        "large": 96,
+        "conflicts": 44,
+        "fitted": 37,
+        "wings": 164
+      }
+    },
+    "travel-t042": {
+      "first_pack": 3231,
+      "packs": 3,
+      "buildings": 48832,
+      "heights": {
+        "reported": 26749,
+        "floors": 972,
+        "ghsl_2018": 21187,
+        "default": 0,
+        "part_height": 176,
+        "podium": 5,
+        "part_floors": 7
+      },
+      "street_fits": {
+        "large": 153,
+        "conflicts": 57,
+        "fitted": 45,
+        "wings": 195
+      }
+    },
+    "travel-t043": {
+      "first_pack": 3234,
+      "packs": 1,
+      "buildings": 5442,
+      "heights": {
+        "reported": 2583,
+        "floors": 43,
+        "ghsl_2018": 2750,
+        "default": 71
+      },
+      "street_fits": {
+        "large": 18,
+        "conflicts": 7,
+        "fitted": 2,
+        "wings": 7
+      }
+    },
+    "travel-t044": {
+      "first_pack": 3235,
+      "packs": 3,
+      "buildings": 40030,
+      "heights": {
+        "reported": 22859,
+        "floors": 5285,
+        "ghsl_2018": 12186,
+        "default": 4,
+        "podium": 41,
+        "part_height": 449,
+        "part_floors": 79
+      },
+      "street_fits": {
+        "large": 289,
+        "conflicts": 126,
+        "fitted": 94,
+        "wings": 461
+      }
+    },
+    "travel-t045": {
+      "first_pack": 3238,
+      "packs": 1,
+      "buildings": 8309,
+      "heights": {
+        "reported": 3051,
+        "floors": 1076,
+        "ghsl_2018": 4191,
+        "default": 5,
+        "part_height": 5
+      },
+      "street_fits": {
+        "large": 9,
+        "conflicts": 6,
+        "fitted": 3,
+        "wings": 18
+      }
+    },
+    "travel-t046": {
+      "first_pack": 3239,
+      "packs": 2,
+      "buildings": 25399,
+      "heights": {
+        "reported": 1,
+        "floors": 26,
+        "ghsl_2018": 25508,
+        "default": 12
+      },
+      "street_fits": {
+        "large": 498,
+        "conflicts": 49,
+        "fitted": 33,
+        "wings": 181
+      }
+    },
+    "travel-t047": {
+      "first_pack": 3241,
+      "packs": 2,
+      "buildings": 22486,
+      "heights": {
+        "reported": 3088,
+        "floors": 8777,
+        "ghsl_2018": 10718,
+        "default": 8,
+        "podium": 15,
+        "part_floors": 61,
+        "part_height": 15
+      },
+      "street_fits": {
+        "large": 127,
+        "conflicts": 48,
+        "fitted": 39,
+        "wings": 172
+      }
+    },
+    "travel-t048": {
+      "first_pack": 3243,
+      "packs": 3,
+      "buildings": 39298,
+      "heights": {
+        "reported": 27,
+        "floors": 2440,
+        "ghsl_2018": 37273,
+        "default": 2,
+        "podium": 14,
+        "part_floors": 50,
+        "part_height": 12
+      },
+      "street_fits": {
+        "large": 694,
+        "conflicts": 186,
+        "fitted": 127,
+        "wings": 592
+      }
+    },
+    "travel-t049": {
+      "first_pack": 3246,
+      "packs": 4,
+      "buildings": 50501,
+      "heights": {
+        "reported": 85,
+        "floors": 765,
+        "ghsl_2018": 50179,
+        "default": 32
+      },
+      "street_fits": {
+        "large": 758,
+        "conflicts": 191,
+        "fitted": 143,
+        "wings": 703
+      }
+    },
+    "travel-t050": {
+      "first_pack": 3250,
+      "packs": 4,
+      "buildings": 49020,
+      "heights": {
+        "reported": 14,
+        "floors": 807,
+        "ghsl_2018": 48347,
+        "default": 66,
+        "part_floors": 30,
+        "podium": 2,
+        "part_height": 2
+      },
+      "street_fits": {
+        "large": 219,
+        "conflicts": 111,
+        "fitted": 93,
+        "wings": 319
+      }
+    },
+    "travel-t051": {
+      "first_pack": 3254,
+      "packs": 2,
+      "buildings": 16986,
+      "heights": {
+        "reported": 0,
+        "floors": 215,
+        "ghsl_2018": 16791,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 37,
+        "conflicts": 12,
+        "fitted": 10,
+        "wings": 31
+      }
+    },
+    "travel-t052": {
+      "first_pack": 3256,
+      "packs": 2,
+      "buildings": 15628,
+      "heights": {
+        "reported": 421,
+        "floors": 2464,
+        "ghsl_2018": 13085,
+        "default": 78,
+        "part_height": 300,
+        "part_floors": 147,
+        "podium": 19
+      },
+      "street_fits": {
+        "large": 640,
+        "conflicts": 201,
+        "fitted": 113,
+        "wings": 646
+      }
+    },
+    "travel-t053": {
+      "first_pack": 3258,
+      "packs": 3,
+      "buildings": 46661,
+      "heights": {
+        "reported": 133,
+        "floors": 565,
+        "ghsl_2018": 45876,
+        "default": 263
+      },
+      "street_fits": {
+        "large": 164,
+        "conflicts": 80,
+        "fitted": 56,
+        "wings": 232
+      }
+    },
+    "travel-t054": {
+      "first_pack": 3261,
+      "packs": 1,
+      "buildings": 15665,
+      "heights": {
+        "reported": 88,
+        "floors": 194,
+        "ghsl_2018": 15115,
+        "default": 326,
+        "podium": 1,
+        "part_floors": 5
+      },
+      "street_fits": {
+        "large": 42,
+        "conflicts": 24,
+        "fitted": 18,
+        "wings": 78
+      }
+    },
+    "travel-t055": {
+      "first_pack": 3262,
+      "packs": 2,
+      "buildings": 16411,
+      "heights": {
+        "reported": 62,
+        "floors": 575,
+        "ghsl_2018": 15628,
+        "default": 151,
+        "podium": 5,
+        "part_floors": 44
+      },
+      "street_fits": {
+        "large": 17,
+        "conflicts": 8,
+        "fitted": 7,
+        "wings": 31
+      }
+    },
+    "travel-t056": {
+      "first_pack": 3264,
+      "packs": 1,
+      "buildings": 10185,
+      "heights": {
+        "reported": 3867,
+        "floors": 2862,
+        "ghsl_2018": 3552,
+        "default": 12
+      },
+      "street_fits": {
+        "large": 87,
+        "conflicts": 35,
+        "fitted": 26,
+        "wings": 134
+      }
+    },
+    "travel-t057": {
+      "first_pack": 3265,
+      "packs": 1,
+      "buildings": 6314,
+      "heights": {
+        "reported": 3996,
+        "floors": 882,
+        "ghsl_2018": 1467,
+        "default": 9,
+        "podium": 1,
+        "part_floors": 2
+      },
+      "street_fits": {
+        "large": 47,
+        "conflicts": 20,
+        "fitted": 10,
+        "wings": 51
+      }
+    },
+    "travel-t058": {
+      "first_pack": 3266,
+      "packs": 8,
+      "buildings": 121923,
+      "heights": {
+        "reported": 60,
+        "floors": 7281,
+        "ghsl_2018": 114858,
+        "default": 10,
+        "part_height": 4,
+        "part_floors": 137,
+        "podium": 20
+      },
+      "street_fits": {
+        "large": 451,
+        "conflicts": 108,
+        "fitted": 87,
+        "wings": 417
+      }
+    },
+    "travel-t059": {
+      "first_pack": 3274,
+      "packs": 6,
+      "buildings": 96455,
+      "heights": {
+        "reported": 19,
+        "floors": 602,
+        "ghsl_2018": 96003,
+        "default": 4,
+        "podium": 20,
+        "part_floors": 52,
+        "part_height": 1
+      },
+      "street_fits": {
+        "large": 297,
+        "conflicts": 120,
+        "fitted": 82,
+        "wings": 281
+      }
+    },
+    "travel-t060": {
+      "first_pack": 3280,
+      "packs": 3,
+      "buildings": 35073,
+      "heights": {
+        "reported": 32052,
+        "floors": 106,
+        "ghsl_2018": 3178,
+        "default": 4,
+        "part_height": 38,
+        "part_floors": 10,
+        "podium": 3
+      },
+      "street_fits": {
+        "large": 165,
+        "conflicts": 95,
+        "fitted": 70,
+        "wings": 354
+      }
+    },
+    "travel-t061": {
+      "first_pack": 3283,
+      "packs": 2,
+      "buildings": 17416,
+      "heights": {
+        "reported": 165,
+        "floors": 1598,
+        "ghsl_2018": 15758,
+        "default": 6,
+        "part_floors": 8
+      },
+      "street_fits": {
+        "large": 186,
+        "conflicts": 37,
+        "fitted": 32,
+        "wings": 144
+      }
+    },
+    "travel-t062": {
+      "first_pack": 3285,
+      "packs": 4,
+      "buildings": 54429,
+      "heights": {
+        "reported": 31789,
+        "floors": 7438,
+        "ghsl_2018": 15429,
+        "default": 22,
+        "podium": 127,
+        "part_floors": 214,
+        "part_height": 802
+      },
+      "street_fits": {
+        "large": 286,
+        "conflicts": 157,
+        "fitted": 121,
+        "wings": 599
+      }
+    },
+    "travel-t063": {
+      "first_pack": 3289,
+      "packs": 5,
+      "buildings": 71697,
+      "heights": {
+        "reported": 63609,
+        "floors": 2589,
+        "ghsl_2018": 5424,
+        "default": 0,
+        "part_height": 287,
+        "podium": 6,
+        "part_floors": 8
+      },
+      "street_fits": {
+        "large": 125,
+        "conflicts": 22,
+        "fitted": 20,
+        "wings": 61
+      }
+    },
+    "travel-t064": {
+      "first_pack": 3294,
+      "packs": 1,
+      "buildings": 15635,
+      "heights": {
+        "reported": 4652,
+        "floors": 4525,
+        "ghsl_2018": 6417,
+        "default": 2,
+        "podium": 103,
+        "part_floors": 144
+      },
+      "street_fits": {
+        "large": 71,
+        "conflicts": 25,
+        "fitted": 17,
+        "wings": 85
+      }
+    },
+    "travel-t065": {
+      "first_pack": 3295,
+      "packs": 1,
+      "buildings": 10469,
+      "heights": {
+        "reported": 8,
+        "floors": 964,
+        "ghsl_2018": 9589,
+        "default": 15,
+        "podium": 1,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 53,
+        "conflicts": 26,
+        "fitted": 21,
+        "wings": 129
+      }
+    },
+    "travel-t066": {
+      "first_pack": 3296,
+      "packs": 1,
+      "buildings": 5267,
+      "heights": {
+        "reported": 2,
+        "floors": 109,
+        "ghsl_2018": 5055,
+        "default": 124,
+        "part_floors": 3
+      },
+      "street_fits": {
+        "large": 20,
+        "conflicts": 12,
+        "fitted": 7,
+        "wings": 31
+      }
+    },
+    "travel-t067": {
+      "first_pack": 3297,
+      "packs": 1,
+      "buildings": 2557,
+      "heights": {
+        "reported": 0,
+        "floors": 57,
+        "ghsl_2018": 2468,
+        "default": 37
+      },
+      "street_fits": {
+        "large": 6,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 6
+      }
+    },
+    "travel-t068": {
+      "first_pack": 3298,
+      "packs": 1,
+      "buildings": 1021,
+      "heights": {
+        "reported": 68,
+        "floors": 230,
+        "ghsl_2018": 776,
+        "default": 2
+      },
+      "street_fits": {
+        "large": 37,
+        "conflicts": 23,
+        "fitted": 15,
+        "wings": 70
+      }
+    },
+    "travel-t069": {
+      "first_pack": 3299,
+      "packs": 3,
+      "buildings": 38410,
+      "heights": {
+        "reported": 12428,
+        "floors": 815,
+        "ghsl_2018": 25388,
+        "default": 13,
+        "podium": 13,
+        "part_height": 72,
+        "part_floors": 169
+      },
+      "street_fits": {
+        "large": 308,
+        "conflicts": 106,
+        "fitted": 65,
+        "wings": 335
+      }
+    },
+    "travel-t070": {
+      "first_pack": 3302,
+      "packs": 1,
+      "buildings": 14553,
+      "heights": {
+        "reported": 36,
+        "floors": 2,
+        "ghsl_2018": 14455,
+        "default": 162
+      },
+      "street_fits": {
+        "large": 154,
+        "conflicts": 26,
+        "fitted": 20,
+        "wings": 122
+      }
+    },
+    "travel-t071": {
+      "first_pack": 3303,
+      "packs": 2,
+      "buildings": 27225,
+      "heights": {
+        "reported": 703,
+        "floors": 23843,
+        "ghsl_2018": 2811,
+        "default": 13,
+        "part_floors": 1091,
+        "part_height": 54,
+        "podium": 31
+      },
+      "street_fits": {
+        "large": 206,
+        "conflicts": 134,
+        "fitted": 83,
+        "wings": 441
+      }
+    },
+    "travel-t072": {
+      "first_pack": 3305,
+      "packs": 5,
+      "buildings": 70423,
+      "heights": {
+        "reported": 15,
+        "floors": 281,
+        "ghsl_2018": 69532,
+        "default": 868
+      },
+      "street_fits": {
+        "large": 238,
+        "conflicts": 100,
+        "fitted": 75,
+        "wings": 348
+      }
+    },
+    "travel-t073": {
+      "first_pack": 3310,
+      "packs": 1,
+      "buildings": 1694,
+      "heights": {
+        "reported": 0,
+        "floors": 10,
+        "ghsl_2018": 1834,
+        "default": 0,
+        "part_floors": 4
+      },
+      "street_fits": {
+        "large": 58,
+        "conflicts": 34,
+        "fitted": 27,
+        "wings": 178
+      }
+    },
+    "travel-t074": {
+      "first_pack": 3311,
+      "packs": 1,
+      "buildings": 813,
+      "heights": {
+        "reported": 22,
+        "floors": 3,
+        "ghsl_2018": 813,
+        "default": 27
+      },
+      "street_fits": {
+        "large": 31,
+        "conflicts": 11,
+        "fitted": 7,
+        "wings": 59
+      }
+    },
+    "travel-t075": {
+      "first_pack": 3312,
+      "packs": 1,
+      "buildings": 7698,
+      "heights": {
+        "reported": 1,
+        "floors": 1712,
+        "ghsl_2018": 5422,
+        "default": 704,
+        "podium": 10,
+        "part_floors": 58
+      },
+      "street_fits": {
+        "large": 85,
+        "conflicts": 43,
+        "fitted": 30,
+        "wings": 190
+      }
+    },
+    "travel-t076": {
+      "first_pack": 3313,
+      "packs": 2,
+      "buildings": 31242,
+      "heights": {
+        "reported": 5,
+        "floors": 238,
+        "ghsl_2018": 31040,
+        "default": 91,
+        "part_floors": 2
+      },
+      "street_fits": {
+        "large": 132,
+        "conflicts": 44,
+        "fitted": 40,
+        "wings": 173
+      }
+    },
+    "travel-t077": {
+      "first_pack": 3315,
+      "packs": 1,
+      "buildings": 7023,
+      "heights": {
+        "reported": 2,
+        "floors": 63,
+        "ghsl_2018": 6858,
+        "default": 149
+      },
+      "street_fits": {
+        "large": 30,
+        "conflicts": 10,
+        "fitted": 7,
+        "wings": 56
+      }
+    },
+    "travel-t078": {
+      "first_pack": 3316,
+      "packs": 7,
+      "buildings": 106976,
+      "heights": {
+        "reported": 212,
+        "floors": 3271,
+        "ghsl_2018": 103461,
+        "default": 75,
+        "podium": 203,
+        "part_floors": 289,
+        "part_height": 66
+      },
+      "street_fits": {
+        "large": 237,
+        "conflicts": 93,
+        "fitted": 73,
+        "wings": 352
+      }
+    },
+    "travel-t079": {
+      "first_pack": 3323,
+      "packs": 4,
+      "buildings": 64072,
+      "heights": {
+        "reported": 523,
+        "floors": 1546,
+        "ghsl_2018": 62207,
+        "default": 3,
+        "podium": 2,
+        "part_height": 5,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 271,
+        "conflicts": 83,
+        "fitted": 63,
+        "wings": 272
+      }
+    },
+    "travel-t080": {
+      "first_pack": 3327,
+      "packs": 3,
+      "buildings": 39727,
+      "heights": {
+        "reported": 5,
+        "floors": 1499,
+        "ghsl_2018": 38175,
+        "default": 139,
+        "podium": 8,
+        "part_floors": 13
+      },
+      "street_fits": {
+        "large": 128,
+        "conflicts": 39,
+        "fitted": 30,
+        "wings": 130
+      }
+    },
+    "travel-t081": {
+      "first_pack": 3330,
+      "packs": 3,
+      "buildings": 39482,
+      "heights": {
+        "reported": 29,
+        "floors": 15,
+        "ghsl_2018": 39659,
+        "default": 10
+      },
+      "street_fits": {
+        "large": 309,
+        "conflicts": 73,
+        "fitted": 60,
+        "wings": 291
+      }
+    },
+    "travel-t082": {
+      "first_pack": 3333,
+      "packs": 5,
+      "buildings": 73560,
+      "heights": {
+        "reported": 135,
+        "floors": 4214,
+        "ghsl_2018": 69257,
+        "default": 12,
+        "part_floors": 353,
+        "part_height": 129,
+        "podium": 49
+      },
+      "street_fits": {
+        "large": 135,
+        "conflicts": 45,
+        "fitted": 37,
+        "wings": 190
+      }
+    },
+    "travel-t083": {
+      "first_pack": 3338,
+      "packs": 5,
+      "buildings": 80690,
+      "heights": {
+        "reported": 159,
+        "floors": 1210,
+        "ghsl_2018": 79414,
+        "default": 4,
+        "podium": 2,
+        "part_floors": 3
+      },
+      "street_fits": {
+        "large": 219,
+        "conflicts": 72,
+        "fitted": 45,
+        "wings": 144
+      }
+    },
+    "travel-t084": {
+      "first_pack": 3343,
+      "packs": 3,
+      "buildings": 46522,
+      "heights": {
+        "reported": 20372,
+        "floors": 10270,
+        "ghsl_2018": 16215,
+        "default": 40,
+        "podium": 56,
+        "part_floors": 311,
+        "part_height": 595
+      },
+      "street_fits": {
+        "large": 333,
+        "conflicts": 187,
+        "fitted": 142,
+        "wings": 689
+      }
+    },
+    "travel-t085": {
+      "first_pack": 3346,
+      "packs": 2,
+      "buildings": 32037,
+      "heights": {
+        "reported": 6588,
+        "floors": 4602,
+        "ghsl_2018": 20652,
+        "default": 235,
+        "part_floors": 24,
+        "podium": 1
+      },
+      "street_fits": {
+        "large": 64,
+        "conflicts": 20,
+        "fitted": 16,
+        "wings": 67
+      }
+    },
+    "travel-t086": {
+      "first_pack": 3348,
+      "packs": 1,
+      "buildings": 10116,
+      "heights": {
+        "reported": 1,
+        "floors": 124,
+        "ghsl_2018": 9965,
+        "default": 204
+      },
+      "street_fits": {
+        "large": 96,
+        "conflicts": 35,
+        "fitted": 33,
+        "wings": 211
+      }
+    },
+    "travel-t087": {
+      "first_pack": 3349,
+      "packs": 1,
+      "buildings": 3701,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "ghsl_2018": 3525,
+        "default": 176
+      },
+      "street_fits": {
+        "large": 24,
+        "conflicts": 3,
+        "fitted": 2,
+        "wings": 3
+      }
+    },
+    "travel-t088": {
+      "first_pack": 3350,
+      "packs": 1,
+      "buildings": 1034,
+      "heights": {
+        "reported": 0,
+        "floors": 24,
+        "ghsl_2018": 970,
+        "default": 121
+      },
+      "street_fits": {
+        "large": 49,
+        "conflicts": 15,
+        "fitted": 12,
+        "wings": 93
+      }
+    },
+    "travel-t089": {
+      "first_pack": 3351,
+      "packs": 3,
+      "buildings": 48127,
+      "heights": {
+        "reported": 6,
+        "floors": 103,
+        "ghsl_2018": 48028,
+        "default": 25,
+        "podium": 1,
+        "part_height": 1,
+        "part_floors": 8
+      },
+      "street_fits": {
+        "large": 31,
+        "conflicts": 18,
+        "fitted": 15,
+        "wings": 53
+      }
+    },
+    "travel-t090": {
+      "first_pack": 3354,
+      "packs": 1,
+      "buildings": 8285,
+      "heights": {
+        "reported": 301,
+        "floors": 176,
+        "ghsl_2018": 7901,
+        "default": 58,
+        "podium": 2,
+        "part_floors": 3
+      },
+      "street_fits": {
+        "large": 205,
+        "conflicts": 53,
+        "fitted": 43,
+        "wings": 196
+      }
+    },
+    "travel-t091": {
+      "first_pack": 3355,
+      "packs": 2,
+      "buildings": 28824,
+      "heights": {
+        "reported": 18040,
+        "floors": 1959,
+        "ghsl_2018": 9361,
+        "default": 160,
+        "part_height": 495,
+        "podium": 20,
+        "part_floors": 29
+      },
+      "street_fits": {
+        "large": 505,
+        "conflicts": 296,
+        "fitted": 221,
+        "wings": 983
+      }
+    },
+    "travel-t092": {
+      "first_pack": 3357,
+      "packs": 2,
+      "buildings": 16986,
+      "heights": {
+        "reported": 24,
+        "floors": 46,
+        "ghsl_2018": 16465,
+        "default": 478
+      },
+      "street_fits": {
+        "large": 50,
+        "conflicts": 17,
+        "fitted": 10,
+        "wings": 37
+      }
+    },
+    "travel-t093": {
+      "first_pack": 3359,
+      "packs": 1,
+      "buildings": 8146,
+      "heights": {
+        "reported": 3,
+        "floors": 45,
+        "ghsl_2018": 7698,
+        "default": 440,
+        "podium": 2,
+        "part_floors": 3
+      },
+      "street_fits": {
+        "large": 32,
+        "conflicts": 19,
+        "fitted": 16,
+        "wings": 58
+      }
+    },
+    "travel-t094": {
+      "first_pack": 3360,
+      "packs": 2,
+      "buildings": 23016,
+      "heights": {
+        "reported": 715,
+        "floors": 303,
+        "ghsl_2018": 20727,
+        "default": 1323,
+        "part_floors": 7,
+        "part_height": 3
+      },
+      "street_fits": {
+        "large": 110,
+        "conflicts": 26,
+        "fitted": 22,
+        "wings": 77
+      }
+    },
+    "travel-t095": {
+      "first_pack": 3362,
+      "packs": 2,
+      "buildings": 23106,
+      "heights": {
+        "reported": 1,
+        "floors": 125,
+        "ghsl_2018": 22813,
+        "default": 230
+      },
+      "street_fits": {
+        "large": 37,
+        "conflicts": 22,
+        "fitted": 17,
+        "wings": 80
+      }
+    },
+    "travel-t096": {
+      "first_pack": 3364,
+      "packs": 1,
+      "buildings": 6666,
+      "heights": {
+        "reported": 9,
+        "floors": 294,
+        "ghsl_2018": 6271,
+        "default": 96,
+        "part_height": 18
+      },
+      "street_fits": {
+        "large": 15,
+        "conflicts": 9,
+        "fitted": 4,
+        "wings": 12
+      }
+    },
+    "travel-t097": {
+      "first_pack": 3365,
+      "packs": 3,
+      "buildings": 42099,
+      "heights": {
+        "reported": 106,
+        "floors": 226,
+        "ghsl_2018": 41837,
+        "default": 54,
+        "part_floors": 3
+      },
+      "street_fits": {
+        "large": 240,
+        "conflicts": 72,
+        "fitted": 50,
+        "wings": 175
+      }
+    },
+    "travel-t098": {
+      "first_pack": 3368,
+      "packs": 2,
+      "buildings": 27471,
+      "heights": {
+        "reported": 0,
+        "floors": 296,
+        "ghsl_2018": 27073,
+        "default": 146
+      },
+      "street_fits": {
+        "large": 36,
+        "conflicts": 18,
+        "fitted": 15,
+        "wings": 59
+      }
+    },
+    "travel-t099": {
+      "first_pack": 3370,
+      "packs": 1,
+      "buildings": 4335,
+      "heights": {
+        "reported": 0,
+        "floors": 21,
+        "ghsl_2018": 4130,
+        "default": 185
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 2
+      }
+    },
+    "travel-t100": {
+      "first_pack": 3371,
+      "packs": 3,
+      "buildings": 43152,
+      "heights": {
+        "reported": 66,
+        "floors": 81,
+        "ghsl_2018": 42949,
+        "default": 84,
+        "part_height": 3,
+        "part_floors": 2,
+        "podium": 1
+      },
+      "street_fits": {
+        "large": 25,
+        "conflicts": 10,
+        "fitted": 6,
+        "wings": 37
+      }
+    },
+    "travel-t101": {
+      "first_pack": 3374,
+      "packs": 7,
+      "buildings": 101804,
+      "heights": {
+        "reported": 16,
+        "floors": 51,
+        "ghsl_2018": 101217,
+        "default": 541,
+        "podium": 3,
+        "part_floors": 16,
+        "part_height": 1
+      },
+      "street_fits": {
+        "large": 45,
+        "conflicts": 11,
+        "fitted": 9,
+        "wings": 35
+      }
+    },
+    "travel-t102": {
+      "first_pack": 3381,
+      "packs": 2,
+      "buildings": 32084,
+      "heights": {
+        "reported": 27582,
+        "floors": 48,
+        "ghsl_2018": 4626,
+        "default": 3,
+        "podium": 1,
+        "part_height": 1
+      },
+      "street_fits": {
+        "large": 124,
+        "conflicts": 55,
+        "fitted": 46,
+        "wings": 222
+      }
+    },
+    "travel-t103": {
+      "first_pack": 3383,
+      "packs": 1,
+      "buildings": 3126,
+      "heights": {
+        "reported": 2133,
+        "floors": 3,
+        "ghsl_2018": 974,
+        "default": 22
+      },
+      "street_fits": {
+        "large": 23,
+        "conflicts": 6,
+        "fitted": 3,
+        "wings": 9
+      }
+    },
+    "travel-t104": {
+      "first_pack": 3384,
+      "packs": 1,
+      "buildings": 8484,
+      "heights": {
+        "reported": 3253,
+        "floors": 10,
+        "ghsl_2018": 5167,
+        "default": 54
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "travel-t105": {
+      "first_pack": 3385,
+      "packs": 1,
+      "buildings": 13396,
+      "heights": {
+        "reported": 0,
+        "floors": 3,
+        "ghsl_2018": 13355,
+        "default": 38
+      },
+      "street_fits": {
+        "large": 2,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "travel-t106": {
+      "first_pack": 3386,
+      "packs": 2,
+      "buildings": 26509,
+      "heights": {
+        "reported": 0,
+        "floors": 12,
+        "ghsl_2018": 26476,
+        "default": 40
+      },
+      "street_fits": {
+        "large": 32,
+        "conflicts": 10,
+        "fitted": 6,
+        "wings": 25
+      }
+    },
+    "travel-t107": {
+      "first_pack": 3388,
+      "packs": 1,
+      "buildings": 4875,
+      "heights": {
+        "reported": 0,
+        "floors": 8,
+        "ghsl_2018": 4776,
+        "default": 91
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "travel-t108": {
+      "first_pack": 3389,
+      "packs": 3,
+      "buildings": 35975,
+      "heights": {
+        "reported": 138,
+        "floors": 9552,
+        "ghsl_2018": 26393,
+        "default": 17,
+        "podium": 10,
+        "part_height": 22,
+        "part_floors": 15
+      },
+      "street_fits": {
+        "large": 101,
+        "conflicts": 62,
+        "fitted": 41,
+        "wings": 178
+      }
+    },
+    "travel-t109": {
+      "first_pack": 3392,
+      "packs": 1,
+      "buildings": 2242,
+      "heights": {
+        "reported": 1,
+        "floors": 4,
+        "ghsl_2018": 2148,
+        "default": 89
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "travel-t110": {
+      "first_pack": 3393,
+      "packs": 2,
+      "buildings": 28052,
+      "heights": {
+        "reported": 1,
+        "floors": 18,
+        "ghsl_2018": 27930,
+        "default": 164,
+        "podium": 2,
+        "part_floors": 4,
+        "part_height": 1
+      },
+      "street_fits": {
+        "large": 106,
+        "conflicts": 36,
+        "fitted": 27,
+        "wings": 91
+      }
+    },
+    "travel-t111": {
+      "first_pack": 3395,
+      "packs": 1,
+      "buildings": 3366,
+      "heights": {
+        "reported": 0,
+        "floors": 1,
+        "ghsl_2018": 2978,
+        "default": 387
+      },
+      "street_fits": {
+        "large": 4,
+        "conflicts": 1,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "travel-t112": {
+      "first_pack": 3396,
+      "packs": 2,
+      "buildings": 22721,
+      "heights": {
+        "reported": 1,
+        "floors": 51,
+        "ghsl_2018": 22278,
+        "default": 408
+      },
+      "street_fits": {
+        "large": 15,
+        "conflicts": 6,
+        "fitted": 4,
+        "wings": 21
+      }
+    },
+    "travel-t113": {
+      "first_pack": 3398,
+      "packs": 6,
+      "buildings": 83178,
+      "heights": {
+        "reported": 246,
+        "floors": 252,
+        "ghsl_2018": 82789,
+        "default": 9,
+        "podium": 3,
+        "part_floors": 7,
+        "part_height": 4
+      },
+      "street_fits": {
+        "large": 244,
+        "conflicts": 76,
+        "fitted": 49,
+        "wings": 171
+      }
+    },
+    "travel-t114": {
+      "first_pack": 3404,
+      "packs": 2,
+      "buildings": 20951,
+      "heights": {
+        "reported": 3,
+        "floors": 14,
+        "ghsl_2018": 20947,
+        "default": 7
+      },
+      "street_fits": {
+        "large": 14,
+        "conflicts": 9,
+        "fitted": 7,
+        "wings": 27
+      }
+    },
+    "travel-t115": {
+      "first_pack": 3406,
+      "packs": 3,
+      "buildings": 34546,
+      "heights": {
+        "reported": 7,
+        "floors": 356,
+        "ghsl_2018": 33691,
+        "default": 498,
+        "podium": 10,
+        "part_floors": 16
+      },
+      "street_fits": {
+        "large": 23,
+        "conflicts": 9,
+        "fitted": 5,
+        "wings": 23
+      }
+    },
+    "travel-t116": {
+      "first_pack": 3409,
+      "packs": 1,
+      "buildings": 4857,
+      "heights": {
+        "reported": 86,
+        "floors": 8,
+        "ghsl_2018": 4627,
+        "default": 145
+      },
+      "street_fits": {
+        "large": 8,
+        "conflicts": 3,
+        "fitted": 1,
+        "wings": 10
+      }
+    },
+    "travel-t117": {
+      "first_pack": 3410,
+      "packs": 1,
+      "buildings": 2275,
+      "heights": {
+        "reported": 0,
+        "floors": 12,
+        "ghsl_2018": 2057,
+        "default": 214
+      },
+      "street_fits": {
+        "large": 1,
+        "conflicts": 1,
+        "fitted": 1,
+        "wings": 9
+      }
+    },
+    "travel-t118": {
+      "first_pack": 3411,
+      "packs": 2,
+      "buildings": 16747,
+      "heights": {
+        "reported": 0,
+        "floors": 3,
+        "ghsl_2018": 16712,
+        "default": 57
+      },
+      "street_fits": {
+        "large": 24,
+        "conflicts": 7,
+        "fitted": 6,
+        "wings": 31
+      }
+    },
+    "travel-t119": {
+      "first_pack": 3413,
+      "packs": 1,
+      "buildings": 454,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "ghsl_2018": 472,
+        "default": 34
+      },
+      "street_fits": {
+        "large": 111,
+        "conflicts": 29,
+        "fitted": 20,
+        "wings": 72
+      }
+    },
+    "travel-t120": {
+      "first_pack": 3414,
+      "packs": 1,
+      "buildings": 517,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "ghsl_2018": 502,
+        "default": 16
+      },
+      "street_fits": {
+        "large": 9,
+        "conflicts": 2,
+        "fitted": 1,
+        "wings": 2
+      }
+    },
+    "travel-t121": {
+      "first_pack": 3415,
+      "packs": 1,
+      "buildings": 4613,
+      "heights": {
+        "reported": 0,
+        "floors": 5,
+        "ghsl_2018": 4508,
+        "default": 115
+      },
+      "street_fits": {
+        "large": 9,
+        "conflicts": 7,
+        "fitted": 6,
+        "wings": 21
+      }
+    },
+    "travel-t122": {
+      "first_pack": 3416,
+      "packs": 3,
+      "buildings": 34399,
+      "heights": {
+        "reported": 26,
+        "floors": 82,
+        "ghsl_2018": 34379,
+        "default": 26
+      },
+      "street_fits": {
+        "large": 98,
+        "conflicts": 39,
+        "fitted": 29,
+        "wings": 143
+      }
+    },
+    "travel-t123": {
+      "first_pack": 3419,
+      "packs": 1,
+      "buildings": 10734,
+      "heights": {
+        "reported": 4,
+        "floors": 169,
+        "ghsl_2018": 10645,
+        "default": 64,
+        "part_floors": 19
+      },
+      "street_fits": {
+        "large": 97,
+        "conflicts": 57,
+        "fitted": 34,
+        "wings": 185
+      }
+    },
+    "travel-t124": {
+      "first_pack": 3420,
+      "packs": 1,
+      "buildings": 10759,
+      "heights": {
+        "reported": 8,
+        "floors": 71,
+        "ghsl_2018": 10702,
+        "default": 38
+      },
+      "street_fits": {
+        "large": 54,
+        "conflicts": 24,
+        "fitted": 13,
+        "wings": 73
+      }
+    },
+    "travel-t125": {
+      "first_pack": 3421,
+      "packs": 1,
+      "buildings": 62,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "ghsl_2018": 53,
+        "default": 9
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
+    },
+    "travel-t126": {
+      "first_pack": 3422,
+      "packs": 1,
+      "buildings": 1506,
+      "heights": {
+        "reported": 915,
+        "floors": 3,
+        "ghsl_2018": 582,
+        "default": 9
+      },
+      "street_fits": {
+        "large": 6,
+        "conflicts": 4,
+        "fitted": 1,
+        "wings": 4
+      }
+    },
+    "travel-t127": {
+      "first_pack": 3423,
+      "packs": 1,
+      "buildings": 3779,
+      "heights": {
+        "reported": 2168,
+        "floors": 5,
+        "ghsl_2018": 1606,
+        "default": 12
+      },
+      "street_fits": {
+        "large": 102,
+        "conflicts": 18,
+        "fitted": 3,
+        "wings": 15
+      }
+    },
+    "travel-t128": {
+      "first_pack": 3424,
+      "packs": 1,
+      "buildings": 12944,
+      "heights": {
+        "reported": 2,
+        "floors": 27,
+        "ghsl_2018": 12900,
+        "default": 45
+      },
+      "street_fits": {
+        "large": 23,
+        "conflicts": 13,
+        "fitted": 5,
+        "wings": 35
+      }
+    },
+    "travel-tunis": {
+      "first_pack": 3425,
+      "packs": 3,
+      "buildings": 36489,
+      "heights": {
+        "reported": 29,
+        "floors": 1899,
+        "ghsl_2018": 34722,
+        "default": 5
+      },
+      "street_fits": {
+        "large": 135,
+        "conflicts": 58,
+        "fitted": 46,
+        "wings": 212
+      }
+    },
+    "travel-carthage": {
+      "first_pack": 3428,
+      "packs": 2,
+      "buildings": 28806,
+      "heights": {
+        "reported": 105,
+        "floors": 636,
+        "ghsl_2018": 28249,
+        "default": 17,
+        "podium": 1,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 158,
+        "conflicts": 75,
+        "fitted": 51,
+        "wings": 253
+      }
+    },
+    "natural-semuc-champey": {
+      "first_pack": 3430,
+      "packs": 1,
+      "buildings": 4603,
+      "heights": {
+        "reported": 0,
+        "floors": 0,
+        "ghsl_2018": 4141,
+        "default": 462
+      },
+      "street_fits": {
+        "large": 0,
+        "conflicts": 0,
+        "fitted": 0,
+        "wings": 0
+      }
     }
   },
-  "buildings": 42328151,
-  "records": 43142966,
-  "bytes": 367273545,
+  "buildings": 46463594,
+  "records": 47312582,
+  "bytes": 402657452,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 254557,
-    "conflicts": 95074,
-    "fitted": 72146,
-    "wings": 339159
+    "large": 274490,
+    "conflicts": 102429,
+    "fitted": 77581,
+    "wings": 364126
   }
 }

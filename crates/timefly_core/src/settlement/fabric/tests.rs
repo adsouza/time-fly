@@ -64,6 +64,7 @@ fn full(style: Style) -> District {
         temple: None,
         bazaars: 0,
         port: false,
+        carthage: false,
     }
 }
 
@@ -119,6 +120,57 @@ fn every_style_fills_a_district_with_about_the_houses_its_people_need() {
             let [x, z] = b.footprint.centre;
             assert!(x.abs() < half && z.abs() < half, "{style:?}: {x} {z}");
             assert!(b.height_m > 2.0, "{style:?}");
+        }
+    }
+}
+
+#[test]
+fn carthage_varies_plots_inside_the_same_streets_in_both_eras() {
+    for style in [Style::Hippodamian, Style::Castrum] {
+        let mut city = footprint(style, 5, |_, _| 200);
+        assert!(districts(&city).iter().all(|(_, d)| !d.carthage));
+        city.name = "Carthage".into();
+        let d = districts(&city)[0].1;
+        assert!(d.carthage);
+        let sample = site(style, d, 7);
+        let (houses, owners, blocks) = grid(d, &sample, 0.);
+        let (regular, _, streets) = grid(
+            District {
+                carthage: false,
+                ..d
+            },
+            &sample,
+            0.,
+        );
+        assert_eq!(blocks, streets);
+        assert_eq!(houses.len(), regular.len());
+        assert_eq!(houses, grid(d, &sample, 0.).0);
+        let count = |form| houses.iter().filter(|b| b.form == form).count();
+        assert!(count(FORM_HOUSE) > houses.len() / 10);
+        assert!(count(FORM_COURTYARD_HOUSE) > houses.len() / 2);
+        assert!(houses.iter().any(|b| b.material == MATERIAL_MUD_BRICK));
+        for axis in [0, 1] {
+            assert!(houses.windows(2).zip(owners.windows(2)).any(|(pair, ids)| {
+                ids[0] == ids[1]
+                    && (pair[0].footprint.half[axis] - pair[1].footprint.half[axis]).abs() > 1.
+            }));
+        }
+        assert!(houses.iter().any(|b| b.height_m > 9.));
+        assert!(houses.iter().any(|b| b.height_m < 5.5));
+        for (i, a) in houses.iter().enumerate() {
+            let f = a.footprint;
+            for b in houses[i + 1..]
+                .iter()
+                .zip(&owners[i + 1..])
+                .take_while(|(_, owner)| **owner == owners[i])
+                .map(|(b, _)| b)
+            {
+                let g = b.footprint;
+                assert!(
+                    (0..2).any(|axis| (f.centre[axis] - g.centre[axis]).abs()
+                        >= f.half[axis] + g.half[axis])
+                );
+            }
         }
     }
 }

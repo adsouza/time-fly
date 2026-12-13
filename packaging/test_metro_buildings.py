@@ -286,6 +286,19 @@ def test_model_windows_cover_every_catalog_anchor():
                 assert covers(boxes, anchor), key
     assert len(assigned) == 1036
 
+    travel = json.loads((ROOT / "data/buildings/modern/travel.json").read_bytes())
+    assert {site["id"] for site in travel} == {"tunis", "carthage"} | {
+        f"t{i:03}" for i in range(1, 129)
+    }
+    natural = json.loads((ROOT / "data/buildings/modern/natural.json").read_bytes())
+    assert [site["id"] for site in natural] == ["semuc-champey"]
+    for prefix, sites in [("travel-", travel), ("natural-", natural)]:
+        for site in sites:
+            boxes = routes[prefix + site["id"]]
+            assert site["sites"]
+            for label, lat, lon in site["sites"]:
+                assert covers(boxes, (lat, lon)), label
+
 
 def test_mapped_buildings_around_models():
     catalog = ROOT / "data/landmarks"
@@ -324,13 +337,15 @@ def test_shipped_approaches():
     assets = ROOT / "crates/timefly/assets/modern-buildings"
     routes = list(windows())
     original = [
-        key for key, _, _ in routes if not key.startswith(("district-", "model-"))
+        key
+        for key, _, _ in routes
+        if not key.startswith(("district-", "model-", "travel-", "natural-"))
     ]
     assert len({key.rsplit("-", 1)[0] for key in original}) == 104
     assert len(original) == 109
-    assert len(routes) == len(audit["approaches"]) == 907
+    assert len(routes) == len(audit["approaches"]) == 1038
     assert len({key for key, _, _ in routes}) == len(routes)
-    assert audit["district_margins_m"] == [5000]
+    assert audit["district_margins_m"] == [5000, 7000]
     cursor = total = size = 0
     sums = dict(large=0, conflicts=0, fitted=0, wings=0)
     for key, centre, boxes in routes:
@@ -380,8 +395,8 @@ def test_shipped_approaches():
                 & (np.abs(data["lat"] - 436490000) < 50000)
                 & (np.abs(data["lon"] + 793790000) < 50000)
             )
-        if key.startswith("model-"):
-            assert centre["half_width_m"] == 5000
+        if key.startswith(("model-", "travel-", "natural-")):
+            assert centre["half_width_m"] == (7000 if key == "travel-t118" else 5000)
         elif key.startswith("district-"):
             assert centre["half_width_m"] == 5000
             _check_district(key, centre["target"], boxes, assets, index)

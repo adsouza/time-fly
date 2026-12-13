@@ -52,7 +52,7 @@ use timefly_core::worldgen::generate::RegionGrid;
 
 use super::frontages::StreetFit;
 use super::kits::{KitTable, shipped_kits};
-use super::meshes::{COURTYARD_SHARE, has_courtyard, height_scale};
+use super::meshes::{carthage_court, courtyard_share, height_scale};
 use super::{
     BUILDING_BLOCK_RANGE_M, BUILDING_FULL_RANGE_M, CITY_BAND_M, CITY_NEAR_RANGE_M, TIER_BAND_M,
 };
@@ -233,7 +233,7 @@ impl PlacedBuilding {
     }
 
     /// Its colliders: a box over its footprint from its base to its top, and its platform's.
-    /// A mesh with a courtyard ([`has_courtyard`]) has four, one per wing of rooms, so its
+    /// A mesh with a courtyard ([`courtyard_share`]) has four, one per wing of rooms, so its
     /// courtyard stays open to the sky as drawn. That goes by the mesh, not the layout's form:
     /// a kit may draw the courtyard house's role as a hut, which is roofed over its middle.
     pub fn obstacles(&self) -> impl Iterator<Item = Obstacle> {
@@ -288,10 +288,10 @@ impl PlacedBuilding {
         } else if let Some((offset, width, depth, _)) = passage {
             let side = |x| Some(([x, 0.], [hx * width, hz * depth]));
             [side(hx * offset), side(-hx * offset), None, None]
-        } else if has_courtyard(self.mesh) {
+        } else if let Some(share) = courtyard_share(self.mesh) {
             // The rooms round the open square: two wings the full width along ±z, two between
-            // them along ±x ([`super::meshes::COURTYARD_SHARE`] of each side is courtyard).
-            let k = f64::from(COURTYARD_SHARE);
+            // them along ±x.
+            let k = f64::from(share);
             let (mid, wing) = ((1.0 + k) / 2.0, (1.0 - k) / 2.0);
             [
                 Some(([0.0, hz * mid], [hx, hz * wing])),
@@ -641,6 +641,7 @@ struct Placement {
     style: Style,
     platform_top_m: Option<f32>,
     urban: bool,
+    carthage: bool,
 }
 
 impl Placement {
@@ -726,6 +727,14 @@ impl Placement {
         // would cut a second courtyard or add a porch outside that footprint.
         let mesh = if band == Band::Mapped && b.form == FORM_HOUSE {
             super::meshes::LOW_RISE_MESH
+        } else if self.carthage
+            && band != Band::CityBlock
+            && b.form == timefly_core::settlement::layout::FORM_COURTYARD_HOUSE
+        {
+            carthage_court(
+                b.material == timefly_core::settlement::layout::MATERIAL_MUD_BRICK,
+                b.footprint.half[0] < 8.0,
+            )
         } else {
             family.mesh(b.form, self.climate)
         };
@@ -937,6 +946,7 @@ impl TileJob {
                     climate: seat.climate,
                     style: site.style,
                     platform_top_m: site.platform_top_m,
+                    carthage: matches!(site.origin, SiteOrigin::Fabric(d) if d.carthage),
                     urban: site.tier >= timefly_core::settlement::Tier::MarketTown,
                 };
                 // The houses, then a city district's block boxes. A district's landmark (its
@@ -1051,6 +1061,7 @@ impl TileJob {
                     kit,
                     style: Style::Metro,
                     urban: true,
+                    carthage: false,
                     platform_top_m: None,
                     climate: climate_at(
                         &source.grid,

@@ -1,0 +1,28 @@
+[
+  {
+    "id": "semuc-champey",
+    "name": "Semuc Champey",
+    "center": [
+      15.53364,
+      -89.95937
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Semuc Champey pools",
+        15.53364,
+        -89.95937
+      ],
+      [
+        "Mirador",
+        15.533466,
+        -89.957514
+      ],
+      [
+        "Visitor entrance",
+        15.537487,
+        -89.955679
+      ]
+    ]
+  }
+]

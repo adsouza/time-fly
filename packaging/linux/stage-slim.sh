@@ -13,9 +13,10 @@ python3 "$here/../native_downloads.py" "$full/$assets"
 python3 "$here/../fetch_historical.py" --check "$full/$assets"
 python3 "$here/../fetch_modern.py" --check "$full/$assets"
 mkdir "$slim"
-# Keep audit files and the .ohb files for piers and industry.
+# Keep survey metadata, dated roads, piers and industry.
 tar -C "$full" --exclude="./$assets/tables" --exclude="./$assets/data/tiles/*.tfgrid" \
   --exclude="./$assets/railways/*.rail" --exclude="./$assets/modern-buildings/*.ohb" \
+  --exclude="./$assets/modern-roads/*.rds" \
   --exclude="./$assets/ohm-buildings/*.ohb" --exclude="./$assets/osm-buildings/*.ohb" -cf - . |
   tar -C "$slim" -xf -
 test -f "$slim/$assets/data/tiles/manifest.json"
@@ -25,6 +26,11 @@ for layer in modern-buildings ohm-buildings osm-buildings; do
   test -f "$slim/$assets/$layer/audit.json"
   test -z "$(find "$slim/$assets/$layer" -name '*.ohb' -print -quit)"
 done
+test -f "$slim/$assets/modern-roads/audit.json"
+test -f "$slim/$assets/modern-roads/tiles.json"
+test -z "$(find "$slim/$assets/modern-roads" -name '*.rds' -print -quit)"
+test -f "$slim/$assets/osm-roads/0.rds"
+test -f "$slim/$assets/historical-roads/0.rds"
 test -f "$slim/$assets/modern-piers/0.ohb"
 test -f "$slim/$assets/ohm-industry/0.ohb"
 test -z "$(find "$slim/$assets/data/tiles" "$slim/$assets/railways" \( -name '*.tfgrid' -o -name '*.rail' \) -print -quit)"
@@ -34,12 +40,12 @@ SLIM INSTALL
   First launch needs an internet connection for the required world tables
   (about 72 MB). They come from https://tf.adsouza.net/assets/tables/ or
   the matching revision on raw.githubusercontent.com. Regional terrain
-  and railways download as you explore. Building packs come from the
-  matching GitHub revision as needed. These requests can reveal the
+  and railways download as you explore. Buildings and present-day streets
+  download from pinned GitHub revisions. These requests can reveal the
   places you visit. Files are checked and cached under
   $XDG_CACHE_HOME/time-fly/ (normally ~/.cache/time-fly/).
   Set TIMEFLY_OFFLINE=1 to use only installed and cached data. You need
   all the world tables to start. Missing tiles use coarse terrain or omit
-  railways or surveyed buildings. Use the full package for benchmarks
-  and headless tools.
+  railways, surveyed buildings or present-day streets. Historical roads
+  are installed locally. Use the full package for benchmarks and headless tools.
 README

@@ -53,7 +53,14 @@ def windows(*, include_models=True):
     tables = ROOT / "data/buildings/modern"
     files = [("districts.json", "district-")]
     if include_models:
-        files.extend([("models.json", "model-"), ("model-edges.json", "model-")])
+        files.extend(
+            [
+                ("models.json", "model-"),
+                ("model-edges.json", "model-"),
+                ("travel.json", "travel-"),
+                ("natural.json", "natural-"),
+            ]
+        )
     for filename, prefix in files:
         for district in json.loads((tables / filename).read_bytes()):
             lat, lon = district["center"]

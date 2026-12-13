@@ -27,6 +27,7 @@ pub mod blocks;
 pub mod bridges;
 pub mod buddha;
 pub mod cantilevers;
+mod carthage;
 pub mod carvings;
 pub mod castles;
 pub mod causeways;
@@ -70,6 +71,7 @@ pub mod precincts;
 mod pudong_waterfront;
 pub mod redeemer;
 pub mod river_temples;
+mod semuc;
 pub mod shells;
 pub mod sinhala;
 pub mod stadium;
@@ -372,7 +374,13 @@ fn sync(
             if let Some(lod) = want {
                 let parts = s.meshes.entry((i, lod)).or_insert_with(|| {
                     model_of(p, lod, &shown.extra)
-                        .map(|m| m.meshes())
+                        .map(|m| {
+                            let mut parts = m.meshes();
+                            if p.stage.model == "semuc_champey" {
+                                semuc::blend_water(&mut parts);
+                            }
+                            parts
+                        })
                         .unwrap_or_default()
                         .into_iter()
                         .map(|(c, m)| (c, meshes.add(m)))
