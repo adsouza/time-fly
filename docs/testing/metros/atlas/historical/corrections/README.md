@@ -56,7 +56,7 @@ The final catalogue run at revision 6d824d0f reproduced all 5,777 corrected reco
 
 ## Reproduce the checks
 
-The original survey includes the shared London fixture and commands for running the catalogue on all approaches. For a flight, use the camera parameters and years before 2026 in the corrected manifest. For example, the following command repeats the original Victoria Harbour approach with the native assets installed. [Catalogue command and mapped-footprint method](../README.md#data-and-attribution) · [Exact cameras and build revisions](flights.csv)
+The original survey includes the shared London fixture and commands for running the catalogue on all approaches. For a flight, use the camera parameters and years before 2026 in the corrected manifest. For example, the following command repeats the original Victoria Harbour approach with the [offline assets and survey packs](../../../../../../README.md#run-from-source) installed. [Catalogue command and mapped-footprint method](../README.md#data-and-attribution) · [Exact cameras and build revisions](flights.csv)
 
 ```sh
 mkdir -p /tmp/historical-metro-shots

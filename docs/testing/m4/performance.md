@@ -1,6 +1,6 @@
 # Milestone 4 performance notes
 
-Find the comparison images named below in the [M4 render archive](https://github.com/adsouza/time-fly/tree/9321263beb9ca77dafd0c1b428daf1d3bd772b22/docs/testing/m4/renders).
+The [three tree comparisons in Time Fly Data](https://github.com/adsouza/time-fly-data/tree/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/m4/renders) show distant forests and tree pop-in. The earlier images named below remain in the [M4 render archive](https://github.com/adsouza/time-fly/tree/9321263beb9ca77dafd0c1b428daf1d3bd772b22/docs/testing/m4/renders).
 
 Measurements for M4 (close-up ground and vegetation), task by task. Reported, not gated, unless a
 section says otherwise.

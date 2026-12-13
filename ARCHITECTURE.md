@@ -33,7 +33,8 @@ data/sources.json ──timefly-fetch──▶ data/raw/ ──timefly-bake─�
                                                                    └─ climate/  (past climate grids, 0–120 ka)
                                                                             │
 HYDE 3.3 (owner's machine) ──timefly-bake landuse──▶ crates/timefly/assets/landuse/ (committed)
-data/culture/ (committed, pinned per build)   ─────────────────────────────┤
+data/culture/ (committed tables) ───────────────────────────────────────────┤
+time-fly-data (pinned surveys) ── stream or install locally ────────────────┤
                                                                             │
                                          timefly (Bevy shell) ◀── loads ────┘
                                                   │ calls
@@ -55,7 +56,8 @@ data/culture/ (committed, pinned per build)   ───────────�
 | `tools/dev/` | Developer scripts: the `target/` disk guard, the real-data test lists, the browser shader check, screenshot helpers. |
 | `tools/shader-check/` | The browser shader check's Node script, with its pinned `webgpu` package (`npm ci`). |
 | `data/` | Dataset pins (`sources.json`), dataset documentation (`README.md`) and committed tables used by the game (`hydrology/`, and `culture/`: the chronology, culture regions, human arrival, documented sites, settlement kits and the vessel table). |
-| `packaging/` | The web page (`web/index.html`), Linux `.deb` and Flatpak packaging, and scripts that stage tiles and climate for shipping. |
+| [Survey manifests](data/README.md#survey-storage) | The game pins three commits of [Time Fly Data](https://github.com/adsouza/time-fly-data). Local copies of the packs under `crates/timefly/assets/` are ignored by Git. |
+| `packaging/` | The web page (`web/index.html`), Linux packages and scripts for fetching surveys and staging assets. |
 | `docs/` | Design specs and plans (`superpowers/`), test evidence and performance notes (`testing/`), and developer notes (`dev/`). |
 | `.github/workflows/` | CI (`ci.yml`), the GitHub Pages deploy (`pages.yml`), Linux packages (`linux-package.yml`) and cache cleanup. |
 
@@ -673,16 +675,26 @@ The same code builds for both targets. The main differences are:
   `crates/timefly` serves the app locally through `wasm-server-runner`. The Pages workflow builds
   the same profile, runs `wasm-bindgen`, and assembles `packaging/web/index.html` with the baked
   assets.
-- **Native tile downloads.** During play, `downloads` wraps Bevy's file reader before the asset
-  plugin starts. Only missing files listed in `data/native_downloads.json` (railways and the
-  terrain manifest) or in the matching terrain manifest (overview and regional grids) can use
-  the cache or HTTPS. Six concurrent workers share a connection pool. Downloads and cache reads
+- **Survey streaming.** The game uses local indexes to choose packs by location and date.
+  For WebGPU, `lib.rs` registers three Bevy asset sources. `modern://`, `osm://` and `ohm://`
+  resolve to the corresponding [pinned commits](data/README.md#survey-storage) on
+  `raw.githubusercontent.com`. The settlement and political map loaders request geometry
+  directly from those sources. Pages serves the tables, audits and credits and excludes the packs.
+- **Native downloads.** During play, `downloads.rs` wraps Bevy's file reader before the asset
+  plugin starts. For a missing file it checks the verified cache before trying HTTPS.
+  The three survey manifests authorize downloads from the same commits as the browser.
+  `data/native_downloads.json` pins the railway files and terrain manifest on Pages.
+  That terrain manifest pins the overview and regional grids.
+  Six concurrent workers share a connection pool. Downloads and cache reads
   are size-limited and checked against SHA-256. Each cache entry is named by digest and published
   by atomic rename. Existing local files always go through the game's normal loaders.
   Set `TIMEFLY_OFFLINE=1` to disable HTTPS. Benchmarks, background captures and headless checks
-  bypass the wrapper. The full Linux packages ship every payload, and the slim packages omit
-  the grids and rail files. Only the slim Flatpak adds network permission.
-  Pages and slim package staging check the pins. After an intentional dataset update, verify
+  bypass the wrapper and need local packs for surveyed scenery.
+- **Linux packages.** Full packages ship all runtime surveys. Slim packages retain roads,
+  industry, piers and political geography. They download building packs, world tables,
+  terrain grids and rail files as needed. Only the slim Flatpak adds network permission.
+- **Terrain and railway pins.** Pages and slim package staging check these pins.
+  After an intentional dataset update, verify
   the raw bake with `python3 packaging/check_railways.py crates/timefly/assets/railways`.
   Pages and full Linux builds run `packaging/stage_railways.py` to compress each tile.
   Regenerate pins from the staged assets with
@@ -704,6 +716,11 @@ The same code builds for both targets. The main differences are:
 
 ## Testing
 
+Use the [survey test setup](data/README.md#survey-tests) in a fresh checkout. CI fetches
+modern and OpenHistoricalMap packs for the affected jobs. The bake tests also need the
+political polygon shards. The live survey check exercises downloads and offline replay
+with `cargo test --locked -p timefly --lib -- --ignored --exact downloads::tests::buildings_then_offline`.
+
 - **Unit tests** sit next to the code (`tests.rs` modules), mostly on the pure functions. Property
   tests use `proptest`.
 - **Golden fixtures** in `crates/timefly_core/tests/fixtures/` pin the binary formats, the noise
@@ -724,7 +741,8 @@ The same code builds for both targets. The main differences are:
 - **Bake tool tests** run `pytest` over `tools/bake/tests` and `packaging` in required PR CI and the Linux package workflow. Both fetch the pinned city and Natural Earth inputs for the table reproducibility tests.
 - **Examples** in `crates/timefly/examples/` render review images: `globe_shot`, `region_tour`,
   `ui_tour`, `plant_sheet` and `coastline_diagnostic`. `town_draws` counts the draw calls a dense
-  town adds under the web renderer's limits.
+  town adds under the web renderer's limits. Keep the notes in [docs/testing](docs/testing/README.md)
+  and publish [reference screenshots](docs/testing/README.md#reference-screenshots) in Time Fly Data.
 
 CI (`ci.yml`) runs formatting, Clippy, the test suite, the browser shader check, a wasm build
 check, the benches headless and the real-data job. Builds use the `ci-test` profile. The optional pre-commit hook in `.githooks/`
@@ -738,5 +756,6 @@ runs the water shader's tests when a `.wesl` file is staged (`git config core.ho
 - To add a culture, settlement or vessel fact, edit the committed table in `data/culture/` with
   its citation (rebaking with the matching `timefly-bake` subcommand where one produces it), and
   run the core's table tests.
-- To add a dataset, pin it in `data/sources.json`, bake it in `tools/bake`, document it in
+- For survey packs, follow the [data publication order](data/README.md#publishing-surveys).
+- To add a bake-tool dataset, pin it in `data/sources.json`, bake it in `tools/bake`, document it in
   `data/README.md`, and add its credit to `crates/timefly/assets/credits.txt`.

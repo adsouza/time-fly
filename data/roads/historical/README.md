@@ -1,6 +1,6 @@
 # Dated roads from OpenHistoricalMap
 
-[Fetch the OpenHistoricalMap packs](../../historical/) for offline use and tests.
+[Fetch the OpenHistoricalMap packs](../../historical/) for offline use and tests. The local packs under `crates/timefly/assets/` are ignored by Git. [Publish rebuilt geometry](../../historical/README.md#publishing-new-geometry) in Time Fly Data before updating the game pins.
 
 The worldwide December 11, 2026 planet supplies 1,188,200 eligible road and path ways. Another 10,677 route relations use their members' geometry. The source ledger records the tags, membership and disposition of each candidate, including 68,883 skipped records. The common skips are missing, ambiguous or reversed dates. The compact index identifies regional bundles. Each bundle has independently compressed frames with spatial and temporal bounds. [Snapshot](https://planet.openhistoricalmap.org/planet/planet-261211_0000.osm.pbf) · [Disposition counts and checksum](audit.json) · [Source ledger](sources.jsonl.gz) · [OpenHistoricalMap test feature exclusions](../../README.md#openhistoricalmap-test-features)
 

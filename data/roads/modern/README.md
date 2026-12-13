@@ -1,5 +1,7 @@
 # Present-day metro streets
 
+The [modern survey guide](../../modern/) covers offline installation and publication. Rebuild [building fits](../../buildings/modern/) against the final local street packs before publishing.
+
 The 2,699 published level-14 OpenFreeMap tiles cover the 109 survey approaches to 104 metros, their listed city centres, the additional street-audit cameras and [116 skyline districts](../../buildings/modern/districts.json). The bake includes every tile touching a square extending 2.5 km from a core, flight target or eye, or 1.5 km from a district centre. Overlapping windows share tiles. The districts add 752 tiles to the original 1,947. Coverage ends at the outer tile edges.
 
 The snapshot supplies road and pedestrian line geometry at Present. The game draws dated historical evidence at earlier stops. At the modern tile boundary a historical centreline can continue outside the surveyed area.

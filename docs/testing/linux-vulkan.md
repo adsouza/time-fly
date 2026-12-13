@@ -95,13 +95,13 @@ extension matching the host driver; Flatpak normally installs it from Flathub au
 Use the slider (or `[` / `]` to step older / younger), drag to turn and tilt, scroll to climb or descend, `Esc` for
 credits. Compare with the Mac screenshots in [the globe archive](https://github.com/adsouza/time-fly-data/tree/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/globe-m1).
 
-- [ ] Present day: coastlines match a modern map (`globe-present.png`).
+- [ ] Present day: coastlines match a modern map ([`globe-present.png`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/globe-m1/globe-present.png)).
 - [ ] About 21 ka: ice sheets over North America and Scandinavia, and the Bering land bridge
-      between Siberia and Alaska (`globe-21ka-bering.png`).
+      between Siberia and Alaska ([`globe-21ka-bering.png`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/globe-m1/globe-21ka-bering.png)).
 - [ ] Bridge, 26-30 ka: scrubbing through it crossfades smoothly from the ICE-6G_C frames to the
-      deep-time terrain, with no pop or black frame (`globe-28ka-bridge.png`).
-- [ ] About 250 Ma: Pangaea as one landmass (`globe-250ma.png`).
-- [ ] 540 Ma: the slider's oldest end shows the Cambrian continents (`globe-540ma.png`).
+      deep-time terrain, with no pop or black frame ([`globe-28ka-bridge.png`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/globe-m1/globe-28ka-bridge.png)).
+- [ ] About 250 Ma: Pangaea as one landmass ([`globe-250ma.png`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/globe-m1/globe-250ma.png)).
+- [ ] 540 Ma: the slider's oldest end shows the Cambrian continents ([`globe-540ma.png`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/globe-m1/globe-540ma.png)).
 - [ ] Full-range scrubbing both ways runs without stalls, gaps or flicker.
 - [ ] Fly over a pole. The heading and view carry through smoothly. Descend through the cloud into a region.
 - [ ] The age label tracks the slider and the stepped ages.
@@ -197,8 +197,8 @@ Launch normally. To go straight into a region, add `--region=LAT,LON,AGE_YEARS`,
       and the age label changes. `]` steps back.
 - [ ] **Leave.** `Backspace` fades back to the globe, centred on the region.
 - [ ] **Scandinavia, 21 ka.** Launch with `--region=63,15,21000`. Expect an ice sheet over rough ground, grey rock showing through
-      (`bench-scandinavia-21ka-shaded.png`). Leave.
-- [ ] **Pangaea, 250 Ma.** Launch with `--region=-22,-18,250000000`. Expect a hot, dry desert (`bench-pangaea-250ma-shaded.png`). Leave.
+      ([`bench-scandinavia-21ka-shaded.png`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/region-m2/bench-scandinavia-21ka-shaded.png)). Leave.
+- [ ] **Pangaea, 250 Ma.** Launch with `--region=-22,-18,250000000`. Expect a hot, dry desert ([`bench-pangaea-250ma-shaded.png`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/region-m2/bench-pangaea-250ma-shaded.png)). Leave.
 - [ ] Enter and leave a few more times. The game stays responsive, and `session.log` shows
       `region tiles ready` and `region generated in parallel` lines with no `warn` about missing
       or corrupt tiles.

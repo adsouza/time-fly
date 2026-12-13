@@ -35,15 +35,18 @@ Across 225 windows, the audit records 39,555 eligible rectangles and 17,160 stre
 
 ## Reproduce
 
-Run from the repository root with a writable cache outside the checkout. Fetch the [pinned modern packs](../../modern/) to obtain the matching streets before fitting buildings. Rebuild the building survey after changing those streets.
+Run from the repository root with a writable cache outside the checkout. Start with the [pinned modern packs](../../modern/) for the streets and piers. If you have already rebuilt streets locally, keep those packs and skip the modern fetch. Fetching again would overwrite them. The survey bundle test also checks the OpenHistoricalMap polygon shards.
 
 ```sh
+python3 packaging/fetch_modern.py crates/timefly/assets
+python3 packaging/fetch_historical.py crates/timefly/assets --with-inputs
 uv run --script packaging/bake_metro_buildings.py /tmp/timefly-metro-cache --jobs 3
-python3 packaging/fetch_historical.py crates/timefly/assets
 python3 packaging/check_survey_bundles.py crates/timefly/assets --remote-osm
 python3 packaging/fetch_modern.py crates/timefly/assets --write-pins
-(cd tools/bake && uv run --locked pytest -q ../../packaging/test_{metro_buildings,survey_bundles}.py)
+(cd tools/bake && uv run --locked pytest -q ../../packaging/test_metro_buildings.py ../../packaging/test_survey_bundles.py)
 ```
+
+Follow the [modern publication steps](../../modern/README.md#updating-the-data) to ship the new packs.
 
 The cache stores compressed source windows keyed by route, bounds and data releases. A full rebuild downloads only intersecting Parquet row groups and raster windows. Use `--discard-inputs` to release each window’s inputs after processing on a small disk. The tests decode every shipped frame and check all route probes and additional district centres.
 

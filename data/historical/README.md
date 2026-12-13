@@ -13,11 +13,18 @@ python3 packaging/fetch_historical.py crates/timefly/assets
 python3 packaging/fetch_historical.py crates/timefly/assets --check
 ```
 
-For political bake tests, add `--with-inputs` to both commands. This also installs and checks the [three polygon shards](political-inputs.json) under `data/culture/political/`. The game never needs those rebuild inputs or the [screenshot archive](https://github.com/adsouza/time-fly-data/tree/main/screenshots).
+For the [survey bundle tests](../README.md#survey-tests), political bake tests or a rebuild of the map from existing polygons, use these commands instead. They also install and check the [three polygon shards](political-inputs.json) under `data/culture/political/`.
+
+```sh
+python3 packaging/fetch_historical.py crates/timefly/assets --with-inputs
+python3 packaging/fetch_historical.py crates/timefly/assets --with-inputs --check
+```
+
+Play and offline packages only need the runtime packs. The polygon shards and [reference screenshots](../../docs/testing/README.md#reference-screenshots) are separate.
 
 ## Publishing new geometry
 
 1. Fetch the complete set with inputs, then run the relevant bakers and review the updated indexes and attribution.
 2. Run `python3 packaging/fetch_historical.py crates/timefly/assets --write-pins --with-inputs` to regenerate both manifests.
 3. Publish the new packs in the matching top-level directories of Time Fly Data. Update the manifests, source ledgers and any changed polygon shards under `sources/historical/` there.
-4. After the data PR merges, put its full commit ID in `revision.txt`, fetch again and run the checks above. Commit the manifests, revision, indexes and updated ledgers in the game.
+4. After the data PR merges, put the full published commit ID in `revision.txt`, update the source link above, fetch again and run the checks above. Commit the manifests, revision, indexes and updated ledgers in the game.

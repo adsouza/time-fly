@@ -89,7 +89,7 @@ bar or the web `sample` step.
    (`scatter.wesl:253-258`) with a streaked mask: multiply it by a flow-stretched noise threshold (the existing `fine` flow-map layer already gives 4:1 streaks) whose cutoff grows
    downstream, so the wake breaks into lace toward its tail; keep the arms and pillow. Re-check the 10-28% white target (`manual-checks.md:154`) and the budget "water plus scatter within +1.0 ms GPU" (plan `:1022`).
 4. **Size:** S to M (the shader is small; the look is iterative; re-bench).
-5. **Dependencies:** none. Needs `shader_compile` (Tint) and `region_gpu -- --ignored`. Re-take `render-rapid-closeup.jpg`.
+5. **Dependencies:** none. Needs `shader_compile` (Tint) and `region_gpu -- --ignored`. Re-take [`render-rapid-closeup.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-rapid-closeup.jpg).
 6. **Owner decision:** yes: look approval by eye (the plan caps tuning at a few rounds).
 
 ### 5. Kinks in the drawn bank on narrow rivers
@@ -125,7 +125,7 @@ bar or the web `sample` step.
 
 ### 8. Sichuan pit
 1. **What:** a near-black pit beside the Min at the mountain front.
-2. **Status:** done in code, owner sign-off outstanding. Rerouted by 78407ce; `defects/sichuan-reroute.jpg` shows the pit and orphan dash gone. `render-defects.md` §C: whether the new bend follows the real Min "needs the owner's eye".
+2. **Status:** done in code, owner sign-off outstanding. Rerouted by 78407ce; [`defects/sichuan-reroute.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/defects/sichuan-reroute.jpg) shows the pit and orphan dash gone. `render-defects.md` §C: whether the new bend follows the real Min "needs the owner's eye".
    Manual check 14 is still unticked (`manual-checks.md:259-279`); the abrupt maroon-to-blue-grey tint switch there falls under item 18.
 3. **What would change:** nothing unless the owner rejects the bend (then `REROUTE_CUT_M`, `params.rs:132`, and `rivers.rs`). A taller pose and a join flight are the remaining checks.
 4. **Size:** S (verify).
@@ -152,7 +152,7 @@ bar or the web `sample` step.
 6. **Owner decision:** yes, required: relax the bar or add rivers.
 
 ### 11. Baikal's shore patches
-1. **What:** blocky tan texel-sized patches along the west shore (`render-baikal-down.jpg`, `manual-checks.md:197-199`).
+1. **What:** blocky tan texel-sized patches along the west shore ([`render-baikal-down.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-baikal-down.jpg), `manual-checks.md:197-199`).
 2. **Status:** open, not investigated. The render came after Task 11f's table fix, so it is not the old bed-level fragment.
 3. **What would change:** *(hypothesis)* the shore is the Data-lake footprint (5.5 km map cells) against the table level. The water rule in `worldgen/generate/water.rs` (`lake_edge` `:172`, `dam_m` `:202`, `h1 = max(h1, L + BANK_FREEBOARD_M)` at an edge) leaves dry texels where the polygon edge cuts steep ground.
    A fix is item 3's re-bake or a footprint rule of "region texels at or below L connected to the lake" instead of mapped cells. Also `hydrology/lakes.rs` (`LakeTap`).
@@ -161,7 +161,7 @@ bar or the web `sample` step.
 6. **Owner decision:** no (diagnostic first).
 
 ### 12. Mega-Chad's speckled shore
-1. **What:** a ragged grainy fringe on the SE shore at 8 ka (`render-sahara-8ka-down.jpg`, `manual-checks.md:140-152`).
+1. **What:** a ragged grainy fringe on the SE shore at 8 ka ([`render-sahara-8ka-down.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/render-sahara-8ka-down.jpg), `manual-checks.md:140-152`).
 2. **Status:** open; the check asks "marsh or noise", still blank. Not investigated.
 3. **What would change:** the palaeolake has no map (water balance only in past eras); its shore is the 10 km lattice taps interpolated onto 293 m texels (`worldgen/generate/mod.rs:1177-1215`, `hydro.lake_tap`, `lake_edge`).
    *(Hypothesis)* per-tap wet or dry on a flat basin edge makes the speckle. Options: fade water depth to the shore over a band (a render choice), or take the lake footprint from a smooth contour of L over the 5' overview. Code: `worldgen/generate/water.rs` and the `terrain/` blend.

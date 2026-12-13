@@ -807,7 +807,7 @@ desktop app's browser pane for the gated numbers (R23).
 
 `--no-dunes` (web `?no-dunes`) skips all the dune work in the terrain shader
 (`docs/superpowers/plans/2026-11-24-no-dunes.md`). Renders, dunes on and off, are in
-`docs/testing/art-pass/no-dunes/`.
+[the dune comparison archive](https://github.com/adsouza/time-fly-data/tree/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/art-pass/no-dunes).
 
 **Native, Sahara erg (23° N, 10° E, 0 ka), M4.** `region_tour`'s `time` mode, 30 s per run,
 2560 × 1440 requested, dev profile (the GPU work is the same as release; a release build would

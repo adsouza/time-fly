@@ -40,8 +40,8 @@ The game remembers where you were flying, how high and which way, the time, and 
 
 The Linux packaging workflow produces full and slim versions of both the Debian package and the Flatpak.
 
-- **Full** includes the world tables, regional terrain, railways and building surveys. Choose this for fully offline play, benchmarks and headless tools.
-- **Slim** (`~slim` in the Debian filename or `-slim.flatpak`) omits about 685 MB of installed data, including 399 MB of building surveys. First launch needs internet access for 33 world tables (about 72 MB). The game also downloads the terrain overview (about 10 MB) and fetches regional tiles, railways and nearby building packs as you explore. Only the slim Flatpak has network permission.
+- **Full** includes the world tables, regional terrain, railways and all survey packs. Choose this for fully offline play, benchmarks and headless tools.
+- **Slim** (`~slim` in the Debian filename or `-slim.flatpak`) omits the world tables, terrain grids, railway tiles and about 402 MB of building surveys. First launch needs internet access for 33 world tables (about 72 MB). The game also downloads the terrain overview (about 10 MB) and fetches regional tiles, railways and nearby building packs as you explore. Only the slim Flatpak has network permission.
 
 The desktop game checks installed files first. Missing world tables come from [the web game](https://tf.adsouza.net/) or, when a table has changed, the matching source revision on `raw.githubusercontent.com`. Every required table must match the build before play starts. The game streams buildings, streets, industry, piers and political boundaries from [Time Fly Data](https://github.com/adsouza/time-fly-data). Modern surveys, dated OpenStreetMap surveys and OpenHistoricalMap surveys each use a separately pinned revision. These requests can reveal which areas you visit.
 
@@ -56,9 +56,11 @@ git clone --filter=blob:none --single-branch https://github.com/adsouza/time-fly
 cd time-fly
 ```
 
-Time Fly uses Rust and Bevy. With `rustup` and `uv` installed, run these commands from the repository root to fetch the datasets (about 650 MB), bake the globe, the region tiles and the past climate, and launch the desktop app. The climate bake streams only the parts of its source file it needs, so it downloads about 40 MB more. Railway preparation uses curl to download about 130 MB of compressed source data and produces about 101 MB of local tiles.
+Time Fly uses Rust and Bevy. With `rustup`, `uv`, Git, Python 3 and curl installed, run these commands from the repository root to fetch the globe and terrain source datasets (about 650 MB), bake the globe, the region tiles and the past climate, and launch the desktop app. The climate bake streams only the parts of its source file it needs, so it downloads about 40 MB more. Railway preparation uses curl to download about 130 MB of compressed source data and produces about 101 MB of local tiles.
 
-For desktop play with on-demand downloads, skip the `timefly-bake tiles`, `packaging/bake_railways.py`, `packaging/fetch_modern.py`, `packaging/fetch_historical.py` and `packaging/fetch_osm_history.py` commands. The globe and climate still need their local bakes. `cargo run` reads world tables straight from the checkout's `data/` directory. For a standalone offline binary, run `python3 packaging/stage_tables.py data PATH_TO_BINARY_DIR/assets/tables` from the matching checkout. For a complete offline installation, run all the commands. The installed surveys add about 247 MB for historical OSM, 119 MB for modern surveys and 288 MB for OpenHistoricalMap. Web builds stream all three directly. Fetch the [modern](data/modern/) and [OpenHistoricalMap](data/historical/) packs before running survey tests. For political bake tests, add `--with-inputs` to the OpenHistoricalMap fetch.
+For desktop play with on-demand downloads, skip the `timefly-bake tiles`, `packaging/bake_railways.py`, `packaging/fetch_modern.py`, `packaging/fetch_historical.py` and `packaging/fetch_osm_history.py` commands. The globe and climate still need their local bakes. `cargo run` reads world tables straight from the checkout's `data/` directory. For a standalone offline binary, run `python3 packaging/stage_tables.py data PATH_TO_BINARY_DIR/assets/tables` from the matching checkout. For a complete offline installation, run all the commands. The three [survey collections](data/README.md#survey-storage) together add about 654 MB for offline play. Web builds stream them directly.
+
+For [survey tests](data/README.md#survey-tests), fetch modern and OpenHistoricalMap packs. Add `--with-inputs` to the OpenHistoricalMap command below for the survey bundle and political bake tests.
 
 ```sh
 cd tools/bake
