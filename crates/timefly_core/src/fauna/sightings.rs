@@ -1,16 +1,29 @@
-//! Rare animals marked from the air where the ground is all one colour (snow and ice, sand).
+//! Rare animals marked from the air, from the earliest land fauna to today.
 //!
 //! Wildlife exists only within a few hundred metres of the camera, so from flying height a rare
 //! animal is impossible to find. The region instead looks ahead: on a lattice of [`CELL_M`]
-//! cells out to [`REACH_M`] around the camera, each cell rolls once ([`sought`]) for the rare
+//! cells out to [`REACH_M`] around the camera, each cell rolls once ([`sought`] or [`land_at`]) for the rare
 //! animal its place allows; the shell checks the ground in the cell, marks the spot with dots and
 //! puts the animal there when the camera comes close.
 
 use super::modern::Animal;
 use super::ranges::RANGES;
-use super::{Camel, RECENT_MAX_YEARS, camel_range, turtle_nesting};
+use super::{
+    Camel, Creature, RECENT_MAX_YEARS, Site, ancient::Ancient, camel_range, cenozoic::Species,
+    encounter, has_land_fauna, turtle_nesting,
+};
 use crate::deep_time::YearsBp;
+use crate::geo::{geo_to_latlon, render_to_geo};
 use crate::ranges::any;
+use crate::region::biome::{BiomeClass, vegetation_era};
+use crate::region::grid::{ECOLOGY_CONTINENT, RegionGrid};
+use crate::spatial::{blended_byte, pick_texel, seed_unit};
+use crate::terrain::blended_height_m;
+use crate::vegetation::{
+    continent::Continent,
+    params::MAX_ICE,
+    place::{cropland, habitat_biome, town_factor},
+};
 
 /// The lattice's cell (m): one rare animal at most in each.
 pub const CELL_M: f64 = 750.0;
@@ -20,12 +33,58 @@ pub const REACH_M: f64 = 12_000.0;
 /// A rare animal worth marking from the air.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Sight {
+    /// A living animal, including those at the fossil and dinosaur stops.
+    Land(Creature),
     /// Polar bears and walruses on Arctic shores, sea turtles on their nesting beaches.
     Shore(Animal),
     /// A camel caravan on the dunes.
     Caravan(Camel),
     /// A scorpion on the dunes, found only by landing beside it.
     Scorpion,
+}
+
+/// Use the local survey's ordinary roll, ranges and plate-aware continent. Modern species
+/// have a scarcity flag. Older stops have few species per biome, so sample only a fraction
+/// of their encounters to avoid blanketing a plain with hundreds of marks.
+pub fn land_at(grid: &RegionGrid, x: f64, z: f64, seed: u32) -> Option<Creature> {
+    let age = grid.spec.snapshot;
+    if !has_land_fauna(age) {
+        return None;
+    }
+    let (field, i) = pick_texel(grid, x, z, seed);
+    let biome = BiomeClass::from_u8(field.surface()[i][0])?;
+    let dir = grid.spec.frame().local_to_dir(x, z);
+    let biome = habitat_biome(grid, x, z, dir, vegetation_era(age), biome);
+    if matches!(biome, BiomeClass::IceCap | BiomeClass::HotDesert)
+        || town_factor(grid, x, z) == 0.
+        || cropland(grid, x, z)
+        || grid.volcanic_at(x, z).excluded()
+        || blended_byte(grid, x, z, |f, i| f.surface()[i][2]) > MAX_ICE
+    {
+        return None;
+    }
+    let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+    let creature = encounter(Site {
+        age,
+        continent: Continent::from_u8(field.ecology()[i][ECOLOGY_CONTINENT])?,
+        lat,
+        lon,
+        biome,
+        elevation_m: f64::from(blended_height_m(grid, x, z)),
+        seed,
+    })
+    .creature?;
+    marked(creature, seed).then_some(creature)
+}
+
+fn marked(creature: Creature, seed: u32) -> bool {
+    use Species::*;
+    match creature {
+        Creature::Living(a) => a.sparse(),
+        Creature::Ancient(Ancient::Bones)
+        | Creature::Fossil(MammothBones | HornedBones | BirdBones | CatBones) => false,
+        Creature::Fossil(_) | Creature::Ancient(_) => seed_unit(seed, 8) < 0.125,
+    }
 }
 
 /// The rare animal a cell centred at `lat`, `lon` looks for at `age`, given its `roll`, if any:
@@ -68,6 +127,43 @@ mod tests {
         x = x.wrapping_mul(0x7feb_352d);
         x ^= x >> 15;
         x.wrapping_mul(0x846c_a68b) ^ (x >> 16)
+    }
+
+    #[test]
+    fn only_scarce_modern_animals_and_live_prehistoric_encounters_are_marked() {
+        for &a in super::super::modern::ALL {
+            assert_eq!(marked(Creature::Living(a), 0), a.sparse());
+        }
+        for &s in super::super::cenozoic::ALL {
+            let bones = matches!(
+                s,
+                Species::MammothBones
+                    | Species::HornedBones
+                    | Species::BirdBones
+                    | Species::CatBones
+            );
+            assert_eq!(
+                (0..256).any(|seed| marked(Creature::Fossil(s), seed)),
+                !bones,
+                "{s:?}"
+            );
+        }
+        for a in [
+            Ancient::Browser,
+            Ancient::Sleeper,
+            Ancient::Plated,
+            Ancient::Horned,
+            Ancient::Bones,
+        ] {
+            let count = (0..2048)
+                .filter(|&seed| marked(Creature::Ancient(a), seed))
+                .count();
+            if a == Ancient::Bones {
+                assert_eq!(count, 0);
+            } else {
+                assert!((160..360).contains(&count), "{a:?} {count}");
+            }
+        }
     }
 
     fn share(lat: f64, lon: f64, want: Sight) -> f64 {

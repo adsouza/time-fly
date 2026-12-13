@@ -20,7 +20,7 @@ mod llama;
 mod mangroves;
 pub(crate) mod marks;
 mod modern;
-mod sightings;
+pub(crate) mod sightings;
 mod snakes;
 pub(crate) mod tail;
 use crate::geometry::{Builder, oval, profile, taper};
@@ -33,6 +33,7 @@ use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use bevy::transform::TransformSystems;
 use grazers::{BONES, BROWSER, HORNED, PLATED, SLEEPER};
+use timefly_core::fauna::Creature;
 use timefly_core::terrain::drawn_ground_m;
 use timefly_core::vegetation::{
     kinds::SizeClass,
@@ -104,6 +105,7 @@ pub(super) struct Pose {
 #[derive(Resource)]
 struct Models {
     parts: Vec<Vec<Part>>,
+    land_marks: Vec<marks::Look>,
 }
 struct Part {
     mesh: Handle<Mesh>,
@@ -146,17 +148,22 @@ fn painted(b: Builder, [r, g, b8]: [u8; 3]) -> Painted {
     )
 }
 
-/// `model` with `skin` laid under its coat colour: the colour covering most of it (by vertex
-/// count), so eyes, claws, horns, hooves, tusks and shells keep their plain colour.
-fn skinned(mut model: Model, skin: coat::Skin) -> Model {
+/// The main coat colour, by vertex count.
+fn main_colour(model: &Model) -> Option<Color> {
     let mut counts: Vec<(Color, usize)> = Vec::new();
-    for (Painted(mesh, colour, _), _) in &model {
+    for (Painted(mesh, colour, _), _) in model {
         match counts.iter_mut().find(|(c, _)| c == colour) {
             Some((_, n)) => *n += mesh.count_vertices(),
             None => counts.push((*colour, mesh.count_vertices())),
         }
     }
-    let Some(&(coat_colour, _)) = counts.iter().max_by_key(|(_, n)| *n) else {
+    counts.into_iter().max_by_key(|(_, n)| *n).map(|(c, _)| c)
+}
+
+/// `model` with `skin` laid under its coat colour: the colour covering most of it (by vertex
+/// count), so eyes, claws, horns, hooves, tusks and shells keep their plain colour.
+fn skinned(mut model: Model, skin: coat::Skin) -> Model {
+    let Some(coat_colour) = main_colour(&model) else {
         return model;
     };
     for (Painted(_, colour, coat), _) in &mut model {
@@ -625,7 +632,9 @@ fn setup(
     use Motion::*;
     // The coat's gradients follow the whole model's height (by default its own; 0: the
     // groves, which take none).
+    let mut colours = Vec::new();
     let mut build = |model: Model, height: Option<f32>| -> Vec<Part> {
+        colours.push(main_colour(&model).unwrap_or(Color::WHITE));
         let height = height.unwrap_or_else(|| model_height(&model));
         model
             .into_iter()
@@ -694,6 +703,7 @@ fn setup(
     parts.push(build(modern::clawing_bear(modern::Animal::Grizzly), None));
     assert_eq!(parts.len(), boughs::DRAPED);
     parts.push(build(modern::draped_leopard(), None));
+    let mut land_marks = Vec::with_capacity(drinking::BASE);
     for (kind, model) in parts.iter_mut().enumerate() {
         let size = if matches!(kind, bamboo::GROVE | mangroves::INDEX) {
             Size::Plant
@@ -706,13 +716,17 @@ fn setup(
                 .fold((Vec3::MAX, Vec3::MIN), |(lo, hi), &v| {
                     (lo.min(v.into()), hi.max(v.into()))
                 });
-            Size::Body((hi - lo).max_element().max(0.))
+            let extent = hi - lo;
+            if kind < drinking::BASE {
+                land_marks.push(sightings::model_look(kind, extent, colours[kind]));
+            }
+            Size::Body(extent.max_element().max(0.))
         };
         for p in model {
             p.size = size;
         }
     }
-    commands.insert_resource(Models { parts });
+    commands.insert_resource(Models { parts, land_marks });
 }
 
 // The browser is modelled at half size. Use the same multiplier for its
@@ -773,7 +787,7 @@ fn populate(
     models: Res<Models>,
     settlements: Option<Res<crate::settlement::SettlementTiles>>,
     surveyed: Query<(), With<Surveyed>>,
-    (colonies, sightings): (Res<colonies::Colonies>, Res<sightings::Sightings>),
+    (colonies, mut sightings): (Res<colonies::Colonies>, ResMut<sightings::Sightings>),
 ) {
     let (Some(view), Some(tiles)) = (view, tiles) else {
         return;
@@ -880,7 +894,8 @@ fn populate(
             }
             !clumps.is_empty()
         };
-        if age <= timefly_core::fauna::DODO_MAX_YEARS {
+        let marked = sightings.in_tile(&habitat);
+        if marked.is_some() || age <= timefly_core::fauna::DODO_MAX_YEARS {
             let seed = (tile.key.ix as u32).wrapping_mul(0x9e3779b9)
                 ^ (tile.key.iz as u32).wrapping_mul(0x85ebca6b);
             // A penguin colony's tile always has its groups.
@@ -915,9 +930,26 @@ fn populate(
                 continue;
             }
             // A rare animal marked from the air is always waiting at its spot.
-            if let Some(s) = sightings.in_tile(centre, half) {
+            if let Some(s) = marked {
                 use timefly_core::fauna::sightings::Sight;
                 match s.sight {
+                    Sight::Land(creature) => {
+                        let kind = model_index(creature);
+                        if creature == Creature::Living(modern::Animal::Panda) {
+                            grove(&mut commands, s.at, s.yaw, seed);
+                        }
+                        spawn(
+                            &mut commands,
+                            &models,
+                            tile.entity,
+                            kind,
+                            s.at,
+                            s.yaw,
+                            animal_scale(kind),
+                            seed,
+                        );
+                        companions(&mut commands, kind, s.at, s.yaw, seed);
+                    }
                     Sight::Shore(animal) => {
                         let kind = modern::BASE + animal as usize;
                         spawn(
@@ -1114,7 +1146,7 @@ fn populate(
                 }
             }
         }
-        let scale = if kind == BROWSER { SAUROPOD_SCALE } else { 1. };
+        let scale = animal_scale(kind);
         let Some((p, at, yaw)) = feeding_site(
             &view,
             field.as_deref(),
@@ -1180,7 +1212,7 @@ fn encounter(
     view: &PlantView,
     first: &timefly_core::vegetation::place::Plant,
 ) -> (Option<usize>, bool) {
-    use timefly_core::fauna::{Creature, Site};
+    use timefly_core::fauna::Site;
     use timefly_core::geo::{geo_to_latlon, render_to_geo};
     use timefly_core::vegetation::continent::at_plant;
     let (lat, lon) = geo_to_latlon(render_to_geo(
@@ -1198,12 +1230,19 @@ fn encounter(
         elevation_m: first.local_m.y,
         seed: first.seed,
     });
-    let kind = e.creature.map(|c| match c {
+    (e.creature.map(model_index), e.bamboo)
+}
+
+fn animal_scale(kind: usize) -> f32 {
+    if kind == BROWSER { SAUROPOD_SCALE } else { 1. }
+}
+
+fn model_index(creature: Creature) -> usize {
+    match creature {
         Creature::Ancient(a) => a as usize,
         Creature::Fossil(s) => cenozoic::BASE + s as usize,
         Creature::Living(a) => modern::BASE + a as usize,
-    });
-    (kind, e.bamboo)
+    }
 }
 
 /// How far ahead of the body's origin the mouth sits (model metres), so a
@@ -1222,6 +1261,18 @@ fn muzzle(kind: usize) -> f32 {
     }
 }
 
+/// Ground probes in model metres and the allowed height difference in world metres.
+fn stance_bounds(kind: usize) -> (f32, f32, f32, f64) {
+    let scale = animal_scale(kind);
+    match kind {
+        k if k >= early::LYSTRO => footprint(k),
+        BROWSER => (-1.3, 1.2, 0.85, 0.13 * f64::from(scale)),
+        HORNED | PLATED => (-1.3, 1.3, 0.88, 0.12),
+        SLEEPER => (-1., 2.2, 0.7, 0.075),
+        _ => (-1.6, 2.05, 1., 0.06),
+    }
+}
+
 /// The plant among `candidates` an animal of `kind` feeds at, where it stands
 /// and its heading: the clearest fit between trunks, wholly inside the
 /// surveyed square (centre, half-size), on level dry ground off any field.
@@ -1236,7 +1287,7 @@ fn feeding_site<'a>(
 ) -> Option<(&'a timefly_core::vegetation::place::Plant, DVec3, f32)> {
     let mut best = None;
     let mut best_gap = 1.6;
-    let scale = if kind == BROWSER { SAUROPOD_SCALE } else { 1. };
+    let scale = animal_scale(kind);
     let muzzle = muzzle(kind);
     let turns = if matches!(kind, BROWSER | HORNED | PLATED) {
         12
@@ -1276,13 +1327,7 @@ fn feeding_site<'a>(
             let ground = |v: DVec3| drawn_ground_m(&view.grid, &view.settings, v.x, v.z, 0) as f64;
             let mut at = point(0., 0.);
             at.y = ground(at);
-            let (rear, front, width, tolerance) = match kind {
-                k if k >= early::LYSTRO => footprint(k),
-                BROWSER => (-1.3, 1.2, 0.85, 0.13 * f64::from(scale)),
-                HORNED | PLATED => (-1.3, 1.3, 0.88, 0.12),
-                SLEEPER => (-1., 2.2, 0.7, 0.075),
-                _ => (-1.6, 2.05, 1., 0.06),
-            };
+            let (rear, front, width, tolerance) = stance_bounds(kind);
             if field.is_some_and(|f| f.cleared(at.x, at.z))
                 || near_drawn_water(&view.grid, at.x, at.z)
                 || [rear, front].into_iter().any(|x| {

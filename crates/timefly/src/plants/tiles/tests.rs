@@ -1635,6 +1635,51 @@ fn evicted_pools_are_reused_only_for_their_own_key_and_material() {
 }
 
 #[test]
+fn wildlife_descent_to_a_dinosaur_mark_streams_the_full_sized_browser() {
+    use crate::wildlife::{self, sightings::Sightings};
+    use timefly_core::fauna::{Creature, ancient::Ancient, sightings::Sight};
+    let mut app = plant_app(GenMode::Parallel);
+    app.init_asset::<StandardMaterial>()
+        .init_asset::<wildlife::coat::CoatMaterial>();
+    wildlife::install(&mut app);
+    let grid = region_with(
+        geo_to_render(latlon_to_geo(45., -105.)),
+        YearsBp::from_myr(150.),
+        BiomeClass::Tundra,
+        0,
+    );
+    enter(&mut app, &grid);
+    place_camera(&mut app, 0., 0., 5000., DVec2::Y);
+    for _ in 0..40 {
+        app.update();
+    }
+    let spot = app
+        .world()
+        .resource::<Sightings>()
+        .all()
+        .filter(|s| s.sight == Sight::Land(Creature::Ancient(Ancient::Browser)))
+        .map(|s| s.at)
+        .min_by(|a, b| a.length_squared().total_cmp(&b.length_squared()))
+        .expect("a sauropod visible from flying height");
+    place_camera(&mut app, spot.x, spot.z, 50., DVec2::Y);
+    settle(&mut app, 400);
+    let mut poses = app
+        .world_mut()
+        .query_filtered::<&Transform, With<wildlife::Pose>>();
+    let target = app.world().resource::<RenderOrigin>().to_render(spot);
+    for _ in 0..60 {
+        app.update();
+        if poses
+            .iter(app.world())
+            .any(|t| t.translation.distance(target) < 0.1 && t.scale.x == 2.)
+        {
+            return;
+        }
+    }
+    panic!("no full-size sauropod at {spot:?}");
+}
+
+#[test]
 fn wildlife_snapshot_21ka() {
     check_wildlife_snapshot(0.021);
 }
