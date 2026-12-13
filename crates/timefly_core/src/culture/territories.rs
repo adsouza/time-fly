@@ -576,6 +576,56 @@ mod tests {
     }
 
     #[test]
+    fn modern_russia_keeps_the_federal_subject_and_local_district() {
+        for (point, expected) in [
+            ((37.617, 55.755), "Tverskoy District · Moscow · Russia"),
+            ((37.45, 55.89), "Moscow Oblast · Russia"),
+            ((49.12, 55.79), "Republic of Tatarstan · Russia"),
+            ((129.73, 62.03), "Republic of Sakha · Russia"),
+            ((131.89, 43.12), "Primorsky Krai · Russia"),
+            ((132.93, 48.8), "Jewish Autonomous Oblast · Russia"),
+            ((-169.81, 66.16), "Chukotka Autonomous Okrug · Russia"),
+            ((53., 67.64), "Nenets Autonomous Okrug · Russia"),
+            ((66.6, 66.53), "Yamalo-Nenets Autonomous Okrug · Russia"),
+            ((69.02, 61.), "Khanty-Mansi Autonomous Okrug–Yugra · Russia"),
+        ] {
+            assert_eq!(at(point, 2026., true), expected, "{point:?}");
+            assert_eq!(at(point, 2026., false), "Russia", "{point:?}");
+        }
+        let moscow = tile(37.617, 55.755);
+        assert_eq!(
+            moscow.at(37.617, 55.755, 2026., "ru", true).jurisdictions,
+            ["Тверской район", "Москва", "Россия"]
+        );
+        let petersburg = tile(30.35385, 59.9318).at(30.35385, 59.9318, 2026., "en", true);
+        assert_eq!(petersburg.place.as_deref(), Some("Saint Petersburg"));
+        assert_eq!(petersburg.jurisdictions, ["Russia"]);
+    }
+
+    #[test]
+    fn russian_hierarchy_follows_the_dated_survey() {
+        let moscow = (37.617, 55.755);
+        assert_eq!(at(moscow, 1991., false), "Soviet Union");
+        assert_eq!(
+            at(moscow, date(1991, 12, 25), false),
+            "Russian Soviet Federative Socialist Republic"
+        );
+        assert_eq!(at(moscow, date(1991, 12, 26), false), "Russia");
+        assert_eq!(
+            at(moscow, 1994., true),
+            "Central Administrative Okrug · Moscow · Russia"
+        );
+        assert_eq!(
+            at((69.02, 61.), 2002., true),
+            "Khanty-Mansi Autonomous Okrug · Russia"
+        );
+        assert_eq!(
+            at((34.1, 44.95), 2026., true),
+            "Crimea · Ukraine · Russian occupation"
+        );
+    }
+
+    #[test]
     fn kashmir_keeps_the_region_and_distinguishes_occupation_by_area() {
         for (point, local, status) in [
             ((74.8, 34.08), "Jammu and Kashmir", "Indian occupation"),

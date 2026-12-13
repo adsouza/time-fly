@@ -48,6 +48,15 @@ struct NamePeriod {
 }
 
 impl Jurisdiction {
+    // The survey nests some Russian federal subjects under an oblast.
+    // City administrative okrugs share level 5 but are local divisions.
+    fn nested_autonomous_okrug(&self, year: f64) -> bool {
+        self.level > 4
+            && self
+                .name_at(year, "en")
+                .is_some_and(|(name, _)| name.contains("Autonomous Okrug"))
+    }
+
     fn name_at(&self, year: f64, lang: &str) -> Option<(&str, bool)> {
         if self.history.is_empty() {
             return Some((name(&self.names, lang)?, self.approximate));
@@ -154,6 +163,29 @@ pub fn has_regional_history(lon: f64, lat: f64, year: f64) -> bool {
         || super::territories::area(lon, lat)
             .and_then(|area| area.jurisdictions(lon, lat, year, false, "en"))
             .is_some()
+}
+
+// These Moscow survey records only carry a Russian name. Keep it
+// for other map languages and use the English district name in English.
+fn moscow_district(source: &str) -> Option<&'static str> {
+    Some(match source {
+        "r2835296" => "Strogino District",
+        "r2835444" => "Pokrovskoye-Streshnevo District",
+        "r2835446" => "Severnoye Tushino District",
+        "r2835447" => "Yuzhnoye Tushino District",
+        "r2835484" => "Tverskoy District",
+        "r2835485" => "Arbat District",
+        "r2835488" => "Central Administrative Okrug",
+        "r2835490" => "Khamovniki District",
+        "r2835491" => "Presnensky District",
+        "r2835492" => "Meshchansky District",
+        "r2835493" => "Krasnoselsky District",
+        "r2835494" => "Basmanny District",
+        "r2835495" => "Tagansky District",
+        "r2835496" => "Zamoskvorechye District",
+        "r2835497" => "Yakimanka District",
+        _ => return None,
+    })
 }
 
 fn english(lang: &str) -> bool {
@@ -370,6 +402,7 @@ impl CaptionTile {
                 "People's Republic of China" if year >= super::territories::date(1949, 10, 1) => {
                     Some("China")
                 }
+                "Russia" if year >= super::territories::date(1991, 12, 26) => Some("Russia"),
                 "United States" if year >= 1991. => Some("United States"),
                 _ => None,
             }
@@ -378,18 +411,38 @@ impl CaptionTile {
         // OHM's own levels are 2, 3/4 and 5+ respectively. A district can
         // coexist with a supplemented province. Overlapping district records
         // sometimes retain an old name, so prefer the most recent start.
-        let three_levels = matches!(country, Some("India" | "China"));
+        let three_levels = matches!(country, Some("India" | "China" | "Russia"));
+        let russia = country == Some("Russia");
+        let okrug = if local && russia {
+            named
+                .iter()
+                .find(|(r, _)| !r.disputed && r.nested_autonomous_okrug(year))
+                .map(|(r, _)| r.source_id.as_str())
+        } else {
+            None
+        };
         let district = if local && three_levels {
             named
                 .iter()
                 .map(|(r, _)| *r)
-                .filter(|r| !r.disputed && r.level > 4)
-                .max_by(|a, b| a.start.total_cmp(&b.start))
+                .filter(|r| !r.disputed && r.level > 4 && okrug != Some(r.source_id.as_str()))
+                .max_by(|a, b| {
+                    // Moscow's districts sit inside administrative okrugs.
+                    if russia && a.level != b.level {
+                        a.level.cmp(&b.level)
+                    } else {
+                        a.start.total_cmp(&b.start)
+                    }
+                })
                 .map(|r| r.source_id.as_str())
         } else {
             None
         };
-        let division = if country.is_some() && levels.clone().any(|l| l == 4) {
+        // Russia's level 3 is a grouping of federal subjects. Do not
+        // substitute it for a missing subject or show it as a district.
+        let division = if okrug.is_some() {
+            None
+        } else if russia || (country.is_some() && levels.clone().any(|l| l == 4)) {
             Some(4)
         } else if three_levels {
             Some(3)
@@ -418,9 +471,15 @@ impl CaptionTile {
                     || r.level == 2
                     || (!three_levels && (top.is_none() || Some(r.level) == top))
                     || (local && province.is_none() && Some(r.level) == division)
+                    || okrug == Some(r.source_id.as_str())
                     || district == Some(r.source_id.as_str())
             })
             .map(|(r, (n, approximate))| {
+                let n = if russia && english(lang) && !r.disputed && !r.names.contains_key("en") {
+                    moscow_district(&r.source_id).unwrap_or(n)
+                } else {
+                    n
+                };
                 (
                     r.disputed,
                     std::cmp::Reverse(r.level),

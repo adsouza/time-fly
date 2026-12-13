@@ -124,7 +124,7 @@ Nunaat is the game’s preferred short form. English jurisdiction labels, Arctic
 
 ## Modern states and provinces
 
-India and China use three display levels. The country is level 1, the state, province or equivalent is level 2, and a metro area, county or district is level 3. The flight shows the most specific name first. At high altitude only the country remains in the political line. Dated regional rules for Kashmir, Tibet and Taiwan still take priority.
+India, China and Russia use three display levels. The country is level 1, the state, province, federal subject or equivalent is level 2, and a metro area, county or district is level 3. The flight shows the most specific name first. At high altitude only the country remains in the political line. Dated regional rules for Kashmir, Tibet, Taiwan and occupied parts of Ukraine still take priority.
 
 | Sample at the 2026 stop | Place line | Regional jurisdiction line | High altitude |
 | --- | --- | --- | --- |
@@ -134,8 +134,12 @@ India and China use three display levels. The country is level 1, the state, pro
 | Palakkad district | — | Palakkad District · Kerala · India | India |
 | Guangzhou | Guangzhou | Guangdong · China | China |
 | Pukou district | — | 浦口区 · Jiangsu · China | China |
+| Central Moscow | Manezhnaya Square | Tverskoy District · Moscow · Russia | Russia |
+| Saint Petersburg | Saint Petersburg | Russia | Russia |
 
 The survey retains its own administrative levels. The game reads the active country record (OHM level 2) for India from 26 January 1950 and the People’s Republic of China from 1 October 1949. It keeps the state or province (OHM level 4, or level 3 where applicable) alongside a more local record (OHM level 5 or higher). Among overlapping local records the most recent start wins, so the older South Malabar name does not displace Palakkad. Disputed records remain visible. A name on the place line appears only once. Gaps in the survey can leave a level empty.
+
+The survey’s modern Russia record starts on 26 December 1991. The game shows the federal subject (usually OHM level 4) and skips the larger federal district grouping. Where an autonomous okrug sits inside an oblast in the survey, the okrug takes the regional slot. For example, Salekhard shows Yamalo-Nenets Autonomous Okrug instead of Tyumen Oblast. The most specific local division wins, so Tverskoy District takes precedence over Moscow’s Central Administrative Okrug. The English map supplies translations for Moscow districts that have only Russian names in the survey.
 
 The US keeps its existing survey hierarchy, with a state preferred over a county from the 1991 stop.
 
