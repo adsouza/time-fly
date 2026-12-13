@@ -259,6 +259,7 @@ mod new_york_city;
 mod san_diego;
 mod san_francisco;
 mod structures;
+mod washington_d_c;
 pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     let (city, name) = id.split_once('-')?;
     match city {
@@ -267,6 +268,7 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "sanfrancisco" => san_francisco::build(s, name),
         "london" => london::build(s, name),
         "sandiego" => san_diego::build(s, name),
+        "washingtondc" => washington_d_c::build(s, name),
         _ => None,
     }
 }

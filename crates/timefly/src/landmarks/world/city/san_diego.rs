@@ -41,6 +41,28 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.dial(PALE, [24., 9., 10., 10.], 0., 61.);
             s.gate(SAND, [0., 14., 12., 4.], 0., 21.);
         }
+        "old-point-loma-lighthouse" => {
+            s.pitched(WHITE, [0., 0., 12., 9.], 8.);
+            s.drum(WHITE, [0., -3., 4., 4.], 0., 12.);
+            s.ring(DARK, Vec2::new(0., -3.), [2., 3.], 12., 13.);
+            s.oval(DARK, [0., -3., 4., 4.], 12., 15.);
+        }
+        "san-diego-air-space-museum" => {
+            s.ring(PALE, Vec2::new(0., 0.), [22.5, 40.], 0., 14.);
+            s.vault(GLASS, [0., 0., 47., 47.], 12., 16.);
+            s.belfry(WHITE, [12., 36., 6., 6.], 0., 26.);
+            s.belfry(WHITE, [-12., 36., 6., 6.], 0., 26.);
+        }
+        "san-diegocoronado-bridge" => {
+            s.span(BLUE, [0., 0., 1250., 22.], 0., 61.);
+        }
+        "uss-midway-museum" => {
+            s.oval(TILE, [0., 0., 278., 39.], 0., 14.);
+            s.block(METAL, [0., 0., 289., 62.], 14., 18.);
+            s.masonry(TILE, [4., 23., 49., 13.], 18., 34.);
+            s.truss(METAL, [8., 23., 10., 10.], 34., 61.);
+            s.deck();
+        }
         _ => return None,
     }
     Some(())

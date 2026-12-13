@@ -63513,6 +63513,537 @@
           "top_m": 61.0
         }
       ]
+    },
+    {
+      "id": "sandiego-old-point-loma-lighthouse",
+      "rank": 430,
+      "group": "sandiego-old-point-loma-lighthouse",
+      "name": "Old Point Loma Lighthouse",
+      "category": "towers & skyscrapers",
+      "anchor": [32.67199, -117.24099],
+      "yaw_deg": 104,
+      "footprint": {
+        "rect": [14, 13]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1855,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sandiego-old-point-loma-lighthouse"
+          },
+          "caption": "San Diego, 1855",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Old_Point_Loma_Lighthouse",
+            "https://mapcarta.com/23103832"
+          ],
+          "top_m": 15.0
+        }
+      ]
+    },
+    {
+      "id": "sandiego-san-diego-air-space-museum",
+      "rank": 431,
+      "group": "sandiego-san-diego-air-space-museum",
+      "name": "San Diego Air & Space Museum",
+      "category": "museums & galleries",
+      "anchor": [32.7262, -117.1543],
+      "yaw_deg": 97,
+      "footprint": {
+        "rect": [81, 81]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1935,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sandiego-san-diego-air-space-museum"
+          },
+          "caption": "San Diego, 1935",
+          "sources": [
+            "https://en.wikipedia.org/wiki/San_Diego_Air_&_Space_Museum"
+          ],
+          "top_m": 26.0
+        }
+      ]
+    },
+    {
+      "id": "sandiego-san-diegocoronado-bridge",
+      "rank": 432,
+      "group": "sandiego-san-diegocoronado-bridge",
+      "name": "San Diego–Coronado Bridge",
+      "category": "bridges",
+      "anchor": [32.6865, -117.1583],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [1251, 23]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1969,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sandiego-san-diegocoronado-bridge"
+          },
+          "caption": "San Diego, 1969",
+          "sources": [
+            "https://en.wikipedia.org/wiki/San_Diego%E2%80%93Coronado_Bridge"
+          ],
+          "top_m": 61.0
+        }
+      ]
+    },
+    {
+      "id": "sandiego-uss-midway-museum",
+      "rank": 433,
+      "group": "sandiego-uss-midway-museum",
+      "name": "USS Midway Museum",
+      "category": "museums & galleries",
+      "anchor": [32.71445, -117.17315],
+      "yaw_deg": 330,
+      "footprint": {
+        "rect": [290, 63]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2004,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sandiego-uss-midway-museum"
+          },
+          "caption": "San Diego, 2004",
+          "sources": [
+            "https://en.wikipedia.org/wiki/USS_Midway_Museum"
+          ],
+          "top_m": 61.07
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-american-veterans-disabled-for-life-memorial",
+      "rank": 434,
+      "group": "washingtondc-american-veterans-disabled-for-life-memorial",
+      "name": "American Veterans Disabled for Life Memorial",
+      "category": "monuments & public art",
+      "anchor": [38.88639, -77.01333],
+      "yaw_deg": 127,
+      "footprint": {
+        "rect": [42, 28]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2014,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-american-veterans-disabled-for-life-memorial"
+          },
+          "caption": "Washington, D.C., 2014",
+          "sources": [
+            "https://en.wikipedia.org/wiki/American_Veterans_Disabled_for_Life_Memorial"
+          ],
+          "top_m": 3.0
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-apple-carnegie-library",
+      "rank": 435,
+      "group": "washingtondc-apple-carnegie-library",
+      "name": "Apple Carnegie Library",
+      "category": "hotels, dining & retail",
+      "anchor": [38.9026, -77.0229],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [54, 47]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1903,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-apple-carnegie-library"
+          },
+          "caption": "Washington, D.C., 1903",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Carnegie_Library_of_Washington_D.C."
+          ],
+          "top_m": 18.0
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-audi-field",
+      "rank": 436,
+      "group": "washingtondc-audi-field",
+      "name": "Audi Field",
+      "category": "sports & racing",
+      "anchor": [38.868411, -77.012869],
+      "yaw_deg": 98,
+      "footprint": {
+        "rect": [150, 182]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2018,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-audi-field"
+          },
+          "caption": "Washington, D.C., 2018",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Audi_Field"
+          ],
+          "top_m": 30.0
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-capital-one-arena",
+      "rank": 437,
+      "group": "washingtondc-capital-one-arena",
+      "name": "Capital One Arena",
+      "category": "sports & racing",
+      "anchor": [38.89806, -77.02083],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [152, 166]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1997,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-capital-one-arena"
+          },
+          "caption": "Washington, D.C., 1997",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Capital_One_Arena"
+          ],
+          "top_m": 39.25
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-district-of-columbia-war-memorial",
+      "rank": 438,
+      "group": "washingtondc-district-of-columbia-war-memorial",
+      "name": "District of Columbia War Memorial",
+      "category": "monuments & public art",
+      "anchor": [38.8875889, -77.0435],
+      "yaw_deg": 100,
+      "footprint": {
+        "rect": [14, 14]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1931,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-district-of-columbia-war-memorial"
+          },
+          "caption": "Washington, D.C., 1931",
+          "sources": [
+            "https://en.wikipedia.org/wiki/District_of_Columbia_War_Memorial"
+          ],
+          "top_m": 14.24
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-founders-library",
+      "rank": 439,
+      "group": "washingtondc-founders-library",
+      "name": "Founders Library",
+      "category": "education, science & libraries",
+      "anchor": [38.922306, -77.019717],
+      "yaw_deg": 98,
+      "footprint": {
+        "rect": [71, 35]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1939,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-founders-library"
+          },
+          "caption": "Washington, D.C., 1939",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Founders_Library"
+          ],
+          "top_m": 38.0
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-frederick-douglass-national-historic-site",
+      "rank": 440,
+      "group": "washingtondc-frederick-douglass-national-historic-site",
+      "name": "Frederick Douglass National Historic Site",
+      "category": "houses & apartments",
+      "anchor": [38.86333, -76.98528],
+      "yaw_deg": 46,
+      "footprint": {
+        "rect": [21, 35]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1878,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-frederick-douglass-national-historic-site"
+          },
+          "caption": "Washington, D.C., 1878",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Frederick_Douglass_National_Historic_Site"
+          ],
+          "top_m": 12.0
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-kennedy-center",
+      "rank": 441,
+      "group": "washingtondc-kennedy-center",
+      "name": "Kennedy Center",
+      "category": "performance & entertainment",
+      "anchor": [38.8957, -77.0559],
+      "yaw_deg": 7,
+      "footprint": {
+        "rect": [200, 106]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1971,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-kennedy-center"
+          },
+          "caption": "Washington, D.C., 1971",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kennedy_Center"
+          ],
+          "top_m": 29.0
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-korean-war-veterans-memorial",
+      "rank": 442,
+      "group": "washingtondc-korean-war-veterans-memorial",
+      "name": "Korean War Veterans Memorial",
+      "category": "monuments & public art",
+      "anchor": [38.88778, -77.04722],
+      "yaw_deg": 104,
+      "footprint": {
+        "rect": [37, 36]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1995,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-korean-war-veterans-memorial"
+          },
+          "caption": "Washington, D.C., 1995",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Korean_War_Veterans_Memorial"
+          ],
+          "top_m": 10.6
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-library-of-congress",
+      "rank": 443,
+      "group": "washingtondc-library-of-congress",
+      "name": "Library of Congress",
+      "category": "education, science & libraries",
+      "anchor": [38.88861, -77.00472],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [141, 132]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1897,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-library-of-congress"
+          },
+          "caption": "Washington, D.C., 1897",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Library_of_Congress"
+          ],
+          "top_m": 53.0
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-martin-luther-king-jr-memorial",
+      "rank": 444,
+      "group": "washingtondc-martin-luther-king-jr-memorial",
+      "name": "Martin Luther King, Jr. Memorial",
+      "category": "monuments & public art",
+      "anchor": [38.88611, -77.04417],
+      "yaw_deg": 40,
+      "footprint": {
+        "rect": [24, 20]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2011,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-martin-luther-king-jr-memorial"
+          },
+          "caption": "Washington, D.C., 2011",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Martin_Luther_King_Jr._Memorial"
+          ],
+          "top_m": 10.0
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-national-air-and-space-museum",
+      "rank": 445,
+      "group": "washingtondc-national-air-and-space-museum",
+      "name": "National Air and Space Museum",
+      "category": "museums & galleries",
+      "anchor": [38.88833, -77.02],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [186, 81]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1976,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-national-air-and-space-museum"
+          },
+          "caption": "Washington, D.C., 1976",
+          "sources": [
+            "https://en.wikipedia.org/wiki/National_Air_and_Space_Museum"
+          ],
+          "top_m": 23.0
+        }
+      ]
     }
   ]
 }

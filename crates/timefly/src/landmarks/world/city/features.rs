@@ -312,8 +312,37 @@ impl Site<'_> {
             }
         }
     }
+    fn circular_temple(&mut self, r: f32, h: f32, y: f32) {
+        for i in 0..20 {
+            let p = radial(i, 20) * r;
+            self.roundel(WHITE, p.into(), &[(r * 0.069, y), (r * 0.056, y + h)]);
+        }
+        self.ring(PALE, Vec2::ZERO, [r * 0.81, r * 1.1], y + h, y + h * 1.17);
+        self.dome_on(WHITE, [0., 0.], y + h * 1.17, r * 1.08, h * 0.61);
+    }
+    pub(super) fn memorial(&mut self) {
+        self.circular_temple(6., 8., 0.);
+    }
+    pub(super) fn veterans(&mut self) {
+        for i in 0..19 {
+            self.statue(
+                METAL,
+                [((i * 7) % 5) as f32 * 4. - 8., i as f32 * 1.4 - 12., 1., 1.],
+                1.,
+                3.5,
+            );
+        }
+        self.block(DARK, [-13., 0., 1., 35.], 0., 4.);
+    }
 }
 impl Site<'_> {
+    pub(super) fn deck(&mut self) {
+        for x in [-98., -63., -28., 7., 42., 77.] {
+            self.block(WHITE, [x, -12., 13., 2.], 18., 19.8);
+            self.block(METAL, [x - 1., -12., 4., 11.], 18., 19.4);
+            self.shard(TILE, [x - 6., -12., 2., 1.], 18., 22.);
+        }
+    }
     pub(super) fn rainbow(&mut self) {
         for (i, c) in [RED, ROSE, GOLD, GRASS, BLUE, TILE].into_iter().enumerate() {
             let y = 6. + i as f32 * 0.27;

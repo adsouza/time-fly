@@ -18,7 +18,7 @@ use std::sync::LazyLock;
 /// University campuses start at 278.
 /// Theme parks start at 294.
 /// City landmarks start at 302.
-pub const MAX_RANK: u32 = 429;
+pub const MAX_RANK: u32 = 445;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on
