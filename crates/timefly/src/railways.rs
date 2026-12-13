@@ -40,7 +40,7 @@ pub(crate) fn empty_cuts() -> ShaderBuffer {
 const INDEX: &[u8; 2592] = include_bytes!("../assets/railways/index.bin");
 const HEADER: usize = 2501 * 4;
 const ZSTD_MAGIC: [u8; 4] = [0x28, 0xb5, 0x2f, 0xfd];
-// Largest raw tile in the pinned bake is 3,277,592 bytes.
+// Largest raw tile in the pinned bake is 3,678,272 bytes.
 const MAX_TILE_BYTES: u64 = 4 * 1024 * 1024;
 const RADIUS: f64 = 6000.;
 const MAX_HALF_WIDTH: f64 = 5.;
@@ -403,6 +403,9 @@ impl Build {
         let length = delta.length();
         let side = (delta / length).perp();
         let base = self.points.len() as u32;
+        let monorail = profile
+            .survey
+            .is_some_and(|v| v.style == urban::Style::Monorail);
         let panels = profile.render_panels();
         let step = length / panels as f64;
         let mut last: Option<(Vec3, bool, f32)> = None;
@@ -422,7 +425,9 @@ impl Build {
             };
             let mapped = profile.survey.filter(|v| v.style != urban::Style::Ground);
             let rise = mapped.map_or(0., |v| v.at(s / length));
-            let width = if profile.survey.is_some() || deck.is_some() || shift != 0. {
+            let width = if monorail {
+                0.44
+            } else if profile.survey.is_some() || deck.is_some() || shift != 0. {
                 2.
             } else {
                 (2. + dist / 1800.).min(MAX_HALF_WIDTH)
@@ -448,7 +453,12 @@ impl Build {
             for (k, h) in heights.into_iter().enumerate() {
                 let q = p + side * (2. * k as f64 - 1.) * width;
                 self.points.push([q.x as f32, h + lift, q.y as f32]);
-                self.uv.push([k as f32, (s / 0.65) as f32]);
+                // Sample the plain metal stripe across the whole guideway.
+                self.uv.push(if monorail {
+                    [0.68, 0.]
+                } else {
+                    [k as f32, (s / 0.65) as f32]
+                });
             }
             let i = self.points.len() as u32 - 2;
             if i > base {
@@ -869,11 +879,28 @@ mod tests {
         };
         // Probe the actual spans in the shipped, compressed tiles. The
         // nearby cell can also contain unrelated surface and dated tracks.
-        use urban::Style::{Brick, Steel};
+        use urban::Style::{Brick, Concrete, Monorail, Steel};
         for (lat, lon, style, heavy_rail) in [
             (41.88574, -87.62783, Steel, false),
             (40.74766, -73.88370, Steel, false),
             (52.52258, 13.40227, Brick, true),
+            // Vancouver's Expo, Millennium and Canada lines, then the KL Monorail.
+            (49.25682, -123.06916, Concrete, false),
+            (49.25984, -123.03810, Concrete, false),
+            (49.17262, -123.13651, Concrete, false),
+            (3.15113, 101.71032, Monorail, false),
+            (3.14344, 101.70282, Concrete, false), // Ampang and Sri Petaling
+            (3.09061, 101.74053, Concrete, false), // KL Kajang Line
+            // Regional transit outside the detailed city boxes.
+            (47.61899, -122.34757, Monorail, false), // Seattle
+            (29.55330, 106.54732, Monorail, false),  // Chongqing
+            (51.25590, 7.14844, Monorail, false),    // Wuppertal
+            (6.24979, -75.56854, Concrete, false),   // Medellin
+            (8.98722, 38.76001, Concrete, false),    // Addis Ababa
+            (22.15414, 113.55178, Concrete, false),  // Macau
+            // Conventional rail keeps its traffic over the mapped spans.
+            (51.50571, -0.08823, Concrete, true),   // London
+            (-37.88656, 145.05973, Concrete, true), // Melbourne
         ] {
             let found = nearby(lat, lon, RESERVE_RADIUS).into_iter().any(|c| {
                 let t = Tile::parse(std::fs::read(root.join(format!("{}.rail", c.tile))).unwrap())

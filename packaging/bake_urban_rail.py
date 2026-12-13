@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["osmium==4.4.0", "pyshp==3.1.14", "shapely==2.2.0"]
+# dependencies = ["osmium==4.4.0", "pyogrio==0.13.0", "duckdb==2.0.1", "shapely==2.2.0"]
 # ///
 """Prepare the modern survey for bake_railways.py. See data/README.md."""
 
@@ -18,11 +18,12 @@ import zlib
 from collections import Counter, defaultdict
 from pathlib import Path
 
+import numpy as np
 import osmium
 import shapely
-import shapely.geometry
 
 from bake_railways import _traffic
+from rail_viaducts import city_windows, graded_edges, write_grades
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools/bake"))
@@ -32,16 +33,32 @@ DATA = ROOT / "data/railways"
 # Inside these rectangles use detailed OSM ways in place of generalized tracks.
 # Leave a margin inside each BBBike extract so the ways have complete geometry.
 BOXES = json.loads((DATA / "boxes.json").read_text())
-GROUND, STEEL, BRICK, CONCRETE, EARTH = range(1, 6)
-METRO = ("subway", "light_rail")
+GROUND, STEEL, BRICK, CONCRETE, EARTH, MONORAIL = range(1, 7)
+METRO = ("subway", "light_rail", "monorail", "tram")
 TYPES = (*METRO, "rail", "narrow_gauge", "disused")
+# Only map elevated trams and monorails. Keep ground links for calculating
+# approach slopes, then drop flat track rather than paving over city streets.
+ELEVATED_ONLY = -1
+
+
+def _service(tags):
+    kind = tags["railway"]
+    if kind in ("tram", "monorail"):
+        return ELEVATED_ONLY
+    return _traffic(kind, tags.get("name", ""), tags)
 
 
 def _style(tags, city):
     if tags.get("tunnel", "no") != "no" or tags.get("location") == "underground":
         return None
     bridge = tags.get("bridge", "no")
-    if bridge in ("no", "proposed"):
+    mono = tags.get("railway") == "monorail"
+    layer = tags.get("layer", "0")
+    if bridge == "proposed" or (
+        bridge == "no" and not (mono and layer.isdecimal() and int(layer) > 0)
+    ):
+        if mono:
+            return MONORAIL, 0.0
         if tags.get("embankment", "no") != "no":
             return EARTH, 4.0
         return GROUND, 0.0
@@ -68,7 +85,7 @@ def _style(tags, city):
         height = float(tags.get("min_height", "").removesuffix(" m")) + 1
     except ValueError:
         height = 0
-    return kind, height if 3 <= height <= 31 else 8.0
+    return MONORAIL if mono else kind, height if 3 <= height <= 31 else 8.0
 
 
 def _city_ways(folder, city, digest):
@@ -76,6 +93,13 @@ def _city_ways(folder, city, digest):
     with source.open("rb") as f:
         if hashlib.file_digest(f, "sha256").hexdigest() != digest:
             raise ValueError(f"unexpected snapshot: {source}")
+    for tags, line in _pbf_ways(source):
+        style = _style(tags, city)
+        if style:
+            yield style, shapely.clip_by_rect(line, *BOXES[city]), _service(tags)
+
+
+def _pbf_ways(source):
     with tempfile.TemporaryDirectory() as tmp:
         rails = Path(tmp) / "rail.osm.pbf"
         subprocess.run(
@@ -101,16 +125,28 @@ def _city_ways(folder, city, digest):
                 "spur",
             ):
                 continue
-            style = _style(tags, city)
-            if style and len(w.nodes) >= 2 and all(n.location.valid() for n in w.nodes):
-                line = shapely.LineString([(n.lon, n.lat) for n in w.nodes])
-                service = _traffic(tags["railway"], tags.get("name", ""), tags)
-                yield style, shapely.clip_by_rect(line, *BOXES[city]), service
+            if len(w.nodes) >= 2 and all(n.location.valid() for n in w.nodes):
+                yield tags, shapely.LineString([(n.lon, n.lat) for n in w.nodes])
 
 
-def _regional_ways(folder, sources):
-    # Only the standalone survey bake needs the shapefile reader.
-    import shapefile
+def _shapes(path):
+    import pyogrio
+
+    # The regional layer has flags but lacks detailed tag values.
+    _, _, wkb, (kinds, layers, raised, tunnel) = pyogrio.raw.read(
+        path, columns=["fclass", "layer", "bridge", "tunnel"]
+    )
+    transit = np.isin(kinds, METRO)
+    rail = np.isin(kinds, ["rail", "narrow_gauge"]) & (raised == "T")
+    for i in np.flatnonzero((tunnel != "T") & (rail | transit)):
+        tags = {"railway": kinds[i], "layer": str(layers[i])}
+        if raised[i] == "T":
+            tags["bridge"] = "yes"
+        yield tags, shapely.from_wkb(wkb[i])
+
+
+def _regional_ways(folder, sources, bridges):
+    cities = city_windows()
 
     # RailGlobe already supplies conventional track outside the detailed boxes.
     masks = shapely.union_all([shapely.box(*box) for box in BOXES.values()])
@@ -122,21 +158,32 @@ def _regional_ways(folder, sources):
             with path.with_suffix(ext).open("rb") as f:
                 if hashlib.file_digest(f, "sha256").hexdigest() != digest:
                     raise ValueError(f"unexpected snapshot: {url}")
-        with shapefile.Reader(str(path)) as r:
-            for rec in r.iterRecords():
-                if rec.fclass not in METRO or rec.tunnel == "T":
-                    continue
-                style = (CONCRETE, 8.0) if rec.bridge == "T" else (GROUND, 0.0)
-                shape = r.shape(rec.oid)
-                line = shapely.geometry.shape(shape.__geo_interface__)
-                # Neighbouring files can contain the same complete way.
-                key = (rec.osm_id, line.bounds)
-                if key in seen:
-                    continue
-                seen.add(key)
-                if masks.intersects(line):
-                    line = line.difference(masks)
-                yield style, line, 0
+        ways = (
+            _pbf_ways(path.with_suffix(".osm.pbf"))
+            if ".osm.pbf" in hashes
+            else _shapes(path.with_suffix(".shp"))
+        )
+        for tags, line in ways:
+            style = _style(tags, None)
+            if not style or line in seen:
+                continue
+            kind = tags["railway"]
+            if kind not in METRO and (
+                kind not in ("rail", "narrow_gauge")
+                or not style[1]
+                or not cities.intersects(line)
+            ):
+                continue
+            seen.add(line)
+            if masks.intersects(line):
+                line = line.difference(masks)
+            if kind in METRO:
+                yield style, line, _service(tags)
+            else:
+                for part in shapely.get_parts(line):
+                    if part.geom_type == "LineString":
+                        points = list(part.simplify(0.00001).coords)
+                        bridges.extend(zip(points, points[1:]))
 
 
 def _edges(ways):
@@ -214,6 +261,20 @@ def _profiles(edges):
             prev, old = p, h
 
 
+def _transit_profiles(ways):
+    # Prefer a tagged service to an unclassified duplicate, independently
+    # of source order.
+    edges = {}
+    for edge, service in _edges(ways):
+        edges[edge] = max(edges.get(edge, service), service)
+    ordered = sorted(edges.items())
+    del edges
+    for a, b, code, service in _profiles(ordered):
+        if service == ELEVATED_ONLY and code >> 12 == GROUND:
+            continue
+        yield a, b, code, max(service, 0)
+
+
 @traced
 def bake(folder, out):
     cities = {}
@@ -226,18 +287,21 @@ def bake(folder, out):
     ways = itertools.chain.from_iterable(
         _city_ways(folder, c, h) for c, h in cities.items()
     )
-    # Keep one copy of coincident ways. Prefer a tagged service to an
-    # unclassified duplicate, independently of source order.
-    edges = {}
-    for edge, service in _edges(itertools.chain(ways, _regional_ways(folder, sources))):
-        edges[edge] = max(edges.get(edge, 0), service)
+    bridges = []
+    profiles = _transit_profiles(
+        itertools.chain(ways, _regional_ways(folder, sources, bridges))
+    )
     stats = Counter()
     data = bytearray()
-    for a, b, code, service in _profiles(sorted(edges.items())):
+    for a, b, code, service in profiles:
         stats[code >> 12] += 1
         data += struct.pack("<iiiiHB", *a, *b, code, service)
     print(stats)
     out.write_bytes(zlib.compress(data, 9))
+    spans = np.rint(np.array(bridges) * 1e5)
+    del bridges
+    selected = graded_edges(folder / "railroads.parquet", DATA, spans, GROUND, CONCRETE)
+    write_grades(out.with_name("grades.zlib"), _profiles(list(selected)))
 
 
 if __name__ == "__main__":

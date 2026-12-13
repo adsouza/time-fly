@@ -217,8 +217,8 @@ Railway tracks
   https://cartobaldrica.github.io/RailGlobe/
   Dated ways (c) OpenHistoricalMap contributors (CC0, public domain or ODbL).
   https://www.openhistoricalmap.org/copyright
-  The assets/railways database and derived traffic classes in
-  data/railways/traffic.bin are available under ODbL 1.0.
+  The assets/railways database, urban survey, grades and traffic classes
+  in data/railways are available under ODbL 1.0.
   https://opendatacommons.org/licenses/odbl/1-0/
   Changes include filtering, year intervals, estimated deck heights and indexing.
 
