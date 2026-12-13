@@ -320,6 +320,9 @@ fn local_arrival(geo: GeoDir, age: YearsBp) -> Option<(&'static str, &'static st
     }
     let year = age.calendar_year();
     let (lat, lon) = crate::geo::geo_to_latlon(geo);
+    if let Some(text) = super::palestine::arrival(lon, lat, year) {
+        return Some((text, "levant"));
+    }
     // The Lilyvale midden and the historic cove anchor the late precolonial
     // landscape. Seasonal use of the shore gives no permanent village plan.
     if (1450.0..1788.0).contains(&year)
@@ -349,7 +352,7 @@ fn local_arrival(geo: GeoDir, age: YearsBp) -> Option<(&'static str, &'static st
         } else {
             1860.0 + 297.0 / 366.0
         };
-        if year >= cession && year < 1997.0 + 181.0 / 365.0 {
+        if year >= cession && year < super::territories::date(1997, 7, 1) {
             let text = if (1941.0 + 358.0 / 365.0..1945.0 + 241.0 / 365.0).contains(&year) {
                 "Japanese occupation · Hong Kong"
             } else {
@@ -383,10 +386,66 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
         age,
         ..
     } = *input;
-    let local = local_arrival(geo, age);
-    let relevant = |id| local.is_none_or(|(_, polygon)| chron.get(id).polygon != polygon);
+    let (lat, lon) = crate::geo::geo_to_latlon(geo);
+    let year = age.calendar_year();
     let mut here = entries_here(chron, regions, geo);
-    here.retain(|&id| relevant(id));
+    let in_region = |polygon: &str| here.iter().any(|&id| chron.get(id).polygon == polygon);
+    let territory = super::territories::area(lon, lat);
+    let regional = super::regional::arrival(lon, lat, year).filter(|_| {
+        // Some small islands and inlets fall outside the simplified regions.
+        // Allow a coastal sample within about 5 km of the detailed shore.
+        in_region("northern-eurasia")
+            || in_region("steppes")
+            || in_region("north-america")
+            || in_region("isthmus")
+            || in_region("lesser-antilles")
+            || [(0., 0.), (0.04, 0.), (-0.04, 0.), (0., 0.04), (0., -0.04)]
+                .iter()
+                .any(|&(dy, dx)| crate::hydrology::coastmask::land_at(lat + dy, lon + dx))
+    });
+    let regional = territory
+        .and_then(|area| area.arrival(lon, lat, year))
+        .or(regional)
+        .or_else(|| {
+            // Toutswe and Schroda share the broad Southern Africa polygon
+            // in the source. The local arrivals above locate each site.
+            ((700.0..1300.0).contains(&year) && in_region("southern-africa"))
+                .then_some("Farming and pastoral communities · Southern Africa")
+        })
+        .or_else(|| {
+            (territory.is_none()
+                && year >= super::territories::date(1949, 10, 1)
+                && in_region("china"))
+            .then_some("People's Republic · Mainland China · since 1949 CE")
+        });
+    let colonies = (1732.0..1776.0 + 185. / 366.).contains(&year)
+        && (in_region("thirteen-colonies")
+            // The simplified Delaware River boundary misses part of Philadelphia.
+            || in_region("lenapehoking"));
+    let nunaat = territory == Some(super::territories::Area::Nunaat);
+    let communities = super::homelands::communities(lon, lat, year, territory, in_region);
+    let has_regional_arrival = regional.is_some() || !communities.is_empty();
+    let local = local_arrival(geo, age);
+    // Apply this to both the arrival and the queued history. A second,
+    // continent-wide civilization would otherwise follow the local one.
+    let relevant = |id| {
+        let entry = chron.get(id);
+        if entry.polygon == "thirteen-colonies" {
+            // The 1607 entry marks Jamestown. It cannot date all thirteen
+            // colonies or serve as the cultural identity of the whole coast.
+            return false;
+        }
+        if has_regional_arrival && matches!(entry.kind, EntryKind::Civilization | EntryKind::End) {
+            return false;
+        }
+        local.is_none_or(|(_, polygon)| entry.polygon != polygon)
+    };
+    // A local period replaces the broad Levant culture, but dated arrivals
+    // (for example the Persians in 539 BCE) still belong in the history.
+    here.retain(|&id| {
+        relevant(id)
+            || (chron.get(id).polygon == "levant" && chron.get(id).kind == EntryKind::Admixture)
+    });
     let mut out: Vec<Caption> = Vec::new();
     if let Some(epoch) = epoch_at(age) {
         out.push(Caption {
@@ -395,10 +454,19 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
             text: epoch_caption(epoch),
         });
     }
-    let caption = |id: EntryId, wording: Wording| Caption {
-        subject: Subject::Entry(id),
-        wording,
-        text: caption_line(chron, regions, chron.get(id), wording, age),
+    let caption = |id: EntryId, wording: Wording| {
+        let e = chron.get(id);
+        let mut text = caption_line(chron, regions, e, wording, age);
+        if nunaat && e.region == "arctic" {
+            text = text
+                .replace(" · Eastern Arctic · ", " · Nunaat · ")
+                .replace(" · Arctic · ", " · Nunaat · ");
+        }
+        Caption {
+            subject: Subject::Entry(id),
+            wording,
+            text,
+        }
     };
     let next_older = stops.next(age);
     // Began and ended since the next older stop, or the end of one that did: kept in the data,
@@ -428,7 +496,9 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
                 text,
             });
         }
-        if let Some((text, _)) = local {
+        let arrivals = local.map(|(text, _)| text).or(regional);
+        let has_local_arrival = local.is_some() || has_regional_arrival;
+        for text in arrivals.into_iter().chain(communities) {
             out.push(Caption {
                 subject: Subject::Place(text),
                 wording: Wording::Arrival,
@@ -463,6 +533,18 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
                 .then(a.cmp(b))
         });
         out.extend(since.into_iter().map(|id| caption(id, Wording::Ago)));
+        if colonies {
+            let text = "Thirteen Colonies · British America";
+            out.push(Caption {
+                subject: Subject::Place(text),
+                wording: if arrival.is_none() && !has_local_arrival {
+                    Wording::Arrival
+                } else {
+                    Wording::Entry
+                },
+                text: text.into(),
+            });
+        }
     }
 
     let s_age = years_to_slider(age);
