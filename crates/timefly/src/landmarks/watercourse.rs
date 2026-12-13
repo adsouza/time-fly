@@ -97,30 +97,32 @@ impl Reach {
                 let edge = ripple * (x * 0.63 + t * 3.7).sin() * t * t;
                 next.push(Vec3::new(x + bow + wave, h, z + half * t + edge));
             }
-            for j in 0..n {
-                let r = ((2 * j + 1) as f32 / n as f32 - 1.).abs();
-                let tint = if spring {
-                    // A deep eye in the basin, surrounded by shallow mineral shelves.
-                    let t = (2 * j + 1) as f32 / n as f32 - 1.;
-                    let radius =
-                        ((x.midpoint(px) - sx - 7.) / 8.).hypot(t + 0.18 * (sx * 0.7).sin());
-                    if radius < 0.37_f32.max(1. / n as f32 + 0.12) {
-                        vent(water[0])
+            if self.end == End::Karst && slope > 0.38 {
+                cascade(m, &row, &next, water);
+            } else {
+                for j in 0..n {
+                    let r = ((2 * j + 1) as f32 / n as f32 - 1.).abs();
+                    let tint = if spring {
+                        // A deep eye in the basin, surrounded by shallow mineral shelves.
+                        let t = (2 * j + 1) as f32 / n as f32 - 1.;
+                        let radius =
+                            ((x.midpoint(px) - sx - 7.) / 8.).hypot(t + 0.18 * (sx * 0.7).sin());
+                        if radius < 0.37_f32.max(1. / n as f32 + 0.12) {
+                            vent(water[0])
+                        } else {
+                            water[((radius - 0.34) * 8.).clamp(0., 6.) as usize]
+                        }
+                    } else if end && self.end.recessed() {
+                        water[0]
                     } else {
-                        water[((radius - 0.34) * 8.).clamp(0., 6.) as usize]
-                    }
-                } else if end && self.end.recessed() {
-                    water[0]
-                } else if slope > 0.38 && (j + 3 * k) % 5 != 1 {
-                    [208, 239, 228]
-                } else {
-                    water[(1. + r * r * 5. + 0.7 * (x * 0.7 + r).cos()) as usize]
-                };
-                face(
-                    m.part(tint),
-                    &[row[j], row[j + 1], next[j + 1], next[j]],
-                    Vec3::Y,
-                );
+                        water[(1. + r * r * 5. + 0.7 * (x * 0.7 + r).cos()) as usize]
+                    };
+                    face(
+                        m.part(tint),
+                        &[row[j], row[j + 1], next[j + 1], next[j]],
+                        Vec3::Y,
+                    );
+                }
             }
             for (j, out) in [(0, Vec3::NEG_Z), (n, Vec3::Z)] {
                 let a = row[j];
@@ -164,6 +166,57 @@ impl Reach {
     }
 }
 
+// Split a steep drop into broken tongues of water. Match the four
+// boundaries exactly so the ripples cannot open gaps against the banks.
+pub(super) const SPRAY: [[u8; 3]; 2] = [[150, 220, 207], [220, 248, 241]];
+
+fn cascade(m: &mut Model, low: &[Vec3], high: &[Vec3], water: &[[u8; 3]; 7]) {
+    let n = low.len() - 1;
+    let phase = low[0].x;
+    let point = |j: usize, k: usize| {
+        if k == 0 {
+            return low[j];
+        }
+        if k == 8 {
+            return high[j];
+        }
+        let t = k as f32 / 8.;
+        let mut p = low[j].lerp(high[j], t);
+        if j > 0 && j < n {
+            let crest = (t * std::f32::consts::PI).sin();
+            p.y += crest * (0.32 + 0.19 * (p.z * 2.8 + phase + t * 9.).sin());
+            p.x += crest * 0.34 * (j as f32 * 1.6 + phase).cos();
+        }
+        p
+    };
+    for j in 0..n {
+        let streak = (j as f32 * 2.1 + phase).sin();
+        for k in 0..8 {
+            let t = k as f32 / 8.;
+            let froth = 0.56 * streak + 0.34 * (phase + j as f32 + t * 13.).sin() + (1. - t) * 0.65;
+            let colour = if froth > 0.68 {
+                SPRAY[1]
+            } else if froth > 0.14 {
+                SPRAY[0]
+            } else if froth > -0.15 {
+                water[4]
+            } else {
+                water[2]
+            };
+            face(
+                m.part(colour),
+                &[
+                    point(j, k),
+                    point(j + 1, k),
+                    point(j + 1, k + 1),
+                    point(j, k + 1),
+                ],
+                Vec3::Y,
+            );
+        }
+    }
+}
+
 // The submerged back wall meets every point on the last water section.
 // Extend the roof downstream past the opening. Its shaded underside and
 // the two projecting shoulders leave a genuinely recessed waterline.
@@ -171,7 +224,7 @@ fn spring_head(m: &mut Model, end: End, bank: [u8; 3], [x, z, half, h]: Section,
     let (rise, rock, turf) = match end {
         End::Karst => (6.2, [131, 116, 88], [88, 86, 56]),
         End::Forest => (4.5, [103, 110, 80], [44, 83, 39]),
-        End::Spring => (2.1, bank, [109, 105, 72]),
+        End::Spring => (3.4, bank.map(|c| c.midpoint(104)), [109, 105, 72]),
         _ => unreachable!(),
     };
     let dark = [22, 31, 27];
@@ -248,6 +301,31 @@ fn spring_head(m: &mut Model, end: End, bank: [u8; 3], [x, z, half, h]: Section,
             );
         }
         face(m.part(rock), &[p, b[0], foot(p, out)], Vec3::X);
+        if end == End::Spring {
+            // Broken mineral shelves at either side of the vent interrupt
+            // the joint between the sinter and the rising slope.
+            for (j, (dx, dz, r)) in [
+                (3., 3.5, 2.4),
+                (0., 6.5, 3.2),
+                (-4., 9., 3.8),
+                (-6., 4., 3.1),
+                (6., 7.5, 1.8),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let phase = x + sign * j as f32 * 1.7;
+                let c = Vec2::new(x + dx + phase.cos(), p.z + sign * (dz + phase.sin()));
+                let top = h + 0.9 * r + 1.2 * phase.sin();
+                lathe(
+                    m.part(if j % 2 == 0 { rock } else { bank }),
+                    c,
+                    &[(r * 1.6, h - 4.), (r, top - 0.7), (r * 0.65, top)],
+                    7,
+                    phase,
+                );
+            }
+        }
     }
     // Flight clearance includes the roof, even when the water beneath it
     // is visible. The box is independent of the sampled lip resolution.

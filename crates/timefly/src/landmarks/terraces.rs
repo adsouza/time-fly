@@ -3,7 +3,7 @@
 //! the footprint and sources. A row has one water level across all its basins.
 use super::models::{Lod, Model};
 use super::parts::face;
-use super::watercourse::{End, Reach, vent};
+use super::watercourse::{End, Reach, SPRAY, vent};
 use bevy::prelude::*;
 
 type Tint = [u8; 3];
@@ -540,9 +540,10 @@ fn bank_tints(id: &str, run: &Run) -> [Tint; 4] {
 
 pub(super) fn blend_water(id: &str, parts: &mut [(Tint, Mesh)]) {
     if let Some(run) = site(id) {
-        let mut tones = [[0; 3]; 8];
+        let mut tones = [[0; 3]; 10];
         tones[0] = vent(run.water[0]);
-        tones[1..].copy_from_slice(&run.water);
+        tones[1..8].copy_from_slice(&run.water);
+        tones[8..].copy_from_slice(&SPRAY);
         super::semuc::blend_bands(parts, &tones);
         super::semuc::blend_bands(parts, &bank_tints(id, &run));
     }
@@ -777,7 +778,10 @@ mod tests {
             let model =
                 super::super::models::build(&p.stage.model, &p.stage.params, Lod::Full).unwrap();
             for (tint, mesh) in model.meshes() {
-                if !run.water.contains(&tint) && tint != vent(run.water[0]) {
+                if !run.water.contains(&tint)
+                    && tint != vent(run.water[0])
+                    && !SPRAY.contains(&tint)
+                {
                     continue;
                 }
                 let Some(VertexAttributeValues::Float32x3(vertices)) =
@@ -842,6 +846,12 @@ mod tests {
                     false,
                 );
                 blend_water(&e.id, &mut parts);
+                if e.id == "millpu" && lod == Lod::Full {
+                    for foam in SPRAY {
+                        assert!(parts.iter().any(|(tint, mesh)| *tint == foam
+                            && mesh.contains_attribute(Mesh::ATTRIBUTE_COLOR)));
+                    }
+                }
                 assert!(
                     parts
                         .iter()
