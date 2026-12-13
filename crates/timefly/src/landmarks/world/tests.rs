@@ -68,7 +68,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 140);
+    assert_eq!(tested.len(), 148);
 }
 #[test]
 fn goryokaku_office_leaves_and_returns() {
@@ -284,5 +284,21 @@ fn sydney_completes_the_quad_without_sealing_the_gate() {
         assert!(!occupied(&m, 0., 5., 41.));
         assert!(occupied(&m, 0., 20., 41.));
         assert_eq!(occupied(&m, 0., 9., -43.), year == 1966);
+    }
+}
+
+#[test]
+fn kings_court_and_glasgow_spire_arrive_in_stages() {
+    for year in [1515, 1732, 1828] {
+        let m = at("kings-cambridge", year);
+        assert!(occupied(&m, 0., 20., -40.));
+        assert_eq!(occupied(&m, -42., 10., 7.5), year >= 1732);
+        assert_eq!(occupied(&m, 41., 10., 7.5), year >= 1828);
+        assert!(!occupied(&m, 41., 3., 7.5));
+    }
+    for year in [1870, 1888] {
+        let m = at("glasgow-gilmorehill", year);
+        assert_eq!(occupied(&m, 0., 45., 46.), year == 1888);
+        assert!(!occupied(&m, 44., 10., 0.));
     }
 }

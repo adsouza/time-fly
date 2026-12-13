@@ -58655,6 +58655,357 @@
           ]
         }
       ]
+    },
+    {
+      "id": "kings-cambridge",
+      "rank": 286,
+      "group": "kings-cambridge",
+      "name": "Cambridge · King’s College",
+      "category": "university",
+      "anchor": [52.204442, 0.116551],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [110, 118]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1515,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kings-cambridge",
+            "phase": "chapel"
+          },
+          "caption": "The chapel vault and four corner turrets rise beside the Cam",
+          "sources": [
+            "https://www.kings.cam.ac.uk/history-chapel",
+            "https://en.wikipedia.org/wiki/King's_College_Chapel,_Cambridge"
+          ]
+        },
+        {
+          "from": 1732,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kings-cambridge",
+            "phase": "gibbs"
+          },
+          "caption": "The Gibbs Building defines the west side of Front Court",
+          "sources": [
+            "https://www.kings.cam.ac.uk/history-chapel",
+            "https://en.wikipedia.org/wiki/King's_College_Chapel,_Cambridge"
+          ]
+        },
+        {
+          "from": 1828,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kings-cambridge"
+          },
+          "caption": "The new range and gate screen enclose Front Court",
+          "sources": [
+            "https://www.kings.cam.ac.uk/history-chapel",
+            "https://en.wikipedia.org/wiki/King's_College_Chapel,_Cambridge"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "princeton-college",
+      "rank": 287,
+      "group": "princeton-college",
+      "name": "Princeton · Graduate College",
+      "category": "university",
+      "anchor": [40.341008, -74.665107],
+      "yaw_deg": 102,
+      "footprint": {
+        "rect": [126, 108]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1913,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "princeton-college"
+          },
+          "caption": "Cleveland Tower overlooks the old Graduate College quadrangles",
+          "sources": [
+            "https://gradschool.princeton.edu/about/our-history/architectural-tour",
+            "https://en.wikipedia.org/wiki/Cleveland_Tower",
+            "https://mapcarta.com/22539044"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moscow-university",
+      "rank": 288,
+      "group": "moscow-university",
+      "name": "Moscow State University · Main Building",
+      "category": "university",
+      "anchor": [55.70306, 37.53028],
+      "yaw_deg": 304,
+      "footprint": {
+        "rect": [490, 294]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1953,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "moscow-university"
+          },
+          "caption": "Clock towers and stepped wings flank the spired central block",
+          "sources": [
+            "https://www.thefifthdesk.org/work/moscow-state-university/",
+            "https://en.wikipedia.org/wiki/Main_building_of_Moscow_State_University"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "caracas-aula",
+      "rank": 289,
+      "group": "caracas-aula",
+      "name": "Central University of Venezuela · Aula Magna",
+      "category": "university",
+      "anchor": [10.490818, -66.890323],
+      "yaw_deg": 93,
+      "footprint": {
+        "rect": [158, 176]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1954,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "caracas-aula"
+          },
+          "caption": "The fan of the Aula Magna meets the covered plaza and library tower",
+          "sources": [
+            "https://whc.unesco.org/en/list/986",
+            "https://en.wikipedia.org/wiki/Aula_Magna_(Central_University_of_Venezuela)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mumbai-fort",
+      "rank": 290,
+      "group": "mumbai-fort",
+      "name": "University of Mumbai · Fort Campus",
+      "category": "university",
+      "anchor": [18.929866, 72.830016],
+      "yaw_deg": 177,
+      "footprint": {
+        "rect": [144, 68]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1878,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mumbai-fort"
+          },
+          "caption": "The Rajabai Clock Tower rises above the library beside Convocation Hall",
+          "sources": [
+            "https://mu.ac.in/old/library.html",
+            "https://en.wikipedia.org/wiki/Rajabai_Clock_Tower"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "otago-clocktower",
+      "rank": 291,
+      "group": "otago-clocktower",
+      "name": "University of Otago · Clocktower",
+      "category": "university",
+      "anchor": [-45.86475, 170.51499],
+      "yaw_deg": 64,
+      "footprint": {
+        "rect": [116, 76]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1879,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "otago-clocktower",
+            "phase": "registry"
+          },
+          "caption": "Pale stone trims the dark gables of the first university building",
+          "sources": [
+            "https://www.heritage.org.nz/list-details/62/Listing",
+            "https://en.wikipedia.org/wiki/University_of_Otago_Clocktower_complex"
+          ]
+        },
+        {
+          "from": 1912,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "otago-clocktower",
+            "phase": "oliver"
+          },
+          "caption": "The Oliver classrooms extend the original range",
+          "sources": [
+            "https://www.heritage.org.nz/list-details/62/Listing",
+            "https://en.wikipedia.org/wiki/University_of_Otago_Clocktower_complex"
+          ]
+        },
+        {
+          "from": 1922,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "otago-clocktower",
+            "phase": "physics"
+          },
+          "caption": "A physics wing joins the complex",
+          "sources": [
+            "https://www.heritage.org.nz/list-details/62/Listing",
+            "https://en.wikipedia.org/wiki/University_of_Otago_Clocktower_complex"
+          ]
+        },
+        {
+          "from": 1931,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "otago-clocktower"
+          },
+          "caption": "The long-empty tower finally gains a clock",
+          "sources": [
+            "https://www.heritage.org.nz/list-details/62/Listing",
+            "https://en.wikipedia.org/wiki/University_of_Otago_Clocktower_complex"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "curzon-hall",
+      "rank": 292,
+      "group": "curzon-hall",
+      "name": "University of Dhaka · Curzon Hall",
+      "category": "university",
+      "anchor": [23.727389, 90.401902],
+      "yaw_deg": 268,
+      "footprint": {
+        "rect": [126, 68]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1908,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "curzon-hall"
+          },
+          "caption": "Red brick arcades and small domed pavilions frame the assembly hall",
+          "sources": [
+            "https://iasds-du.ac.bd/news/curzon-hall-a-journey-through-100-years/",
+            "https://en.wikipedia.org/wiki/Curzon_Hall"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "glasgow-gilmorehill",
+      "rank": 293,
+      "group": "glasgow-gilmorehill",
+      "name": "University of Glasgow · Gilmorehill",
+      "category": "university",
+      "anchor": [55.87187, -4.288],
+      "yaw_deg": 100,
+      "footprint": {
+        "rect": [206, 126]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1870,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "glasgow-gilmorehill",
+            "phase": "quads"
+          },
+          "caption": "The main ranges frame twin quadrangles on Gilmorehill",
+          "sources": [
+            "https://www.gla.ac.uk/myglasgow/news/campus/headline_614603_en.html",
+            "https://en.wikipedia.org/wiki/University_of_Glasgow",
+            "https://mapcarta.com/W31914025"
+          ]
+        },
+        {
+          "from": 1888,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "glasgow-gilmorehill"
+          },
+          "caption": "An openwork spire crowns the central tower",
+          "sources": [
+            "https://www.gla.ac.uk/myglasgow/news/campus/headline_614603_en.html",
+            "https://en.wikipedia.org/wiki/University_of_Glasgow",
+            "https://mapcarta.com/W31914025"
+          ]
+        }
+      ]
     }
   ]
 }

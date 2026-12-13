@@ -9,6 +9,7 @@ mod angkor;
 mod architecture;
 mod campuses;
 mod churches;
+mod colleges;
 mod forts;
 mod konark;
 mod mosques;
@@ -179,6 +180,14 @@ pub(super) fn build(id: &str, phase: Option<&str>, lod: Lod) -> Option<Model> {
         "coimbra-palace" => campuses::coimbra_palace(&mut s),
         "sydney-quad" => campuses::sydney_quad(&mut s),
         "stanford-quad" => campuses::stanford_quad(&mut s),
+        "kings-cambridge" => colleges::kings_cambridge(&mut s),
+        "princeton-college" => colleges::princeton_college(&mut s),
+        "moscow-university" => colleges::moscow_university(&mut s),
+        "caracas-aula" => colleges::caracas_aula(&mut s),
+        "mumbai-fort" => colleges::mumbai_fort(&mut s),
+        "otago-clocktower" => colleges::otago_clocktower(&mut s),
+        "curzon-hall" => colleges::curzon_hall(&mut s),
+        "glasgow-gilmorehill" => colleges::glasgow_gilmorehill(&mut s),
         _ => return None,
     }
     Some(s.m)
