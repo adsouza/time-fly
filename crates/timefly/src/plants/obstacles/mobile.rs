@@ -18,6 +18,7 @@ struct Bounds {
 #[derive(Component, Clone)]
 pub(crate) struct Body {
     parts: Arc<[Bounds]>,
+    occupant: Option<DVec3>,
     previous: Option<(RenderOrigin, GlobalTransform)>,
 }
 
@@ -25,6 +26,13 @@ impl Body {
     /// The procedural models use non-indexed triangle lists. Keep whole triangles
     /// together so a long face can't leave a hole between adjacent groups.
     pub(crate) fn grouped<const N: usize>(mesh: &Mesh, group: impl Fn(Vec3) -> usize) -> Self {
+        Self::from_triangles::<N>(mesh, |[a, b, c]| group((a + b + c) / 3.))
+    }
+
+    pub(crate) fn from_triangles<const N: usize>(
+        mesh: &Mesh,
+        group: impl Fn([Vec3; 3]) -> usize,
+    ) -> Self {
         let vertices = mesh
             .attribute(Mesh::ATTRIBUTE_POSITION)
             .unwrap()
@@ -32,9 +40,9 @@ impl Body {
             .unwrap();
         debug_assert!(mesh.indices().is_none());
         let mut limits = [(Vec3::splat(f32::INFINITY), Vec3::splat(f32::NEG_INFINITY)); N];
-        for tri in vertices.chunks_exact(3) {
-            let [a, b, c] = [0, 1, 2].map(|i| Vec3::from(tri[i]));
-            let (min, max) = &mut limits[group((a + b + c) / 3.)];
+        for tri in vertices.as_chunks::<3>().0 {
+            let [a, b, c] = tri.map(Vec3::from);
+            let (min, max) = &mut limits[group([a, b, c])];
             *min = min.min(a).min(b).min(c);
             *max = max.max(a).max(b).max(c);
         }
@@ -48,7 +56,17 @@ impl Body {
             .collect();
         Self {
             parts,
+            occupant: None,
             previous: None,
+        }
+    }
+
+    /// Pooled parts may be reassigned without ever going through a hidden frame.
+    /// Use the encounter's fixed site, independent of the animated pose.
+    pub(crate) fn assign(&mut self, site: DVec3) {
+        if self.occupant != Some(site) {
+            self.occupant = Some(site);
+            self.previous = None;
         }
     }
 
@@ -130,6 +148,7 @@ mod tests {
                 centre: Vec3::X,
                 half: Vec3::new(3., 1., 1.),
             }]),
+            occupant: None,
             previous: None,
         };
         let pose = |x| {
@@ -161,6 +180,14 @@ mod tests {
         app.world_mut()
             .entity_mut(id)
             .insert((pose(10.), InheritedVisibility::VISIBLE));
+        app.update();
+        assert_eq!(boxes(&app)[0].travel_m(), DVec3::ZERO);
+        app.world_mut()
+            .entity_mut(id)
+            .get_mut::<Body>()
+            .unwrap()
+            .assign(DVec3::X);
+        app.world_mut().entity_mut(id).insert(pose(-10.));
         app.update();
         assert_eq!(boxes(&app)[0].travel_m(), DVec3::ZERO);
         app.world_mut().despawn(id);

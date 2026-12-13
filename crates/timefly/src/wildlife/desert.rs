@@ -296,6 +296,7 @@ fn setup(
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
     for (i, Painted(mesh, color, _)) in scorpion().into_iter().enumerate() {
+        let body = super::animal_body(&mesh);
         let m = meshes.add(mesh);
         let paint = materials.add(StandardMaterial {
             base_color: color,
@@ -305,6 +306,7 @@ fn setup(
         for slot in 0..SLOTS {
             commands.spawn((
                 Segment(slot, i == 1),
+                body.clone(),
                 Mesh3d(m.clone()),
                 MeshMaterial3d(paint.clone()),
                 Visibility::Hidden,
@@ -373,7 +375,7 @@ fn draw(
     settlements: Option<Res<crate::settlement::SettlementTiles>>,
     sightings: Option<Res<super::sightings::Sightings>>,
     mut patch: Local<Patch>,
-    mut parts: Query<(&Segment, &mut Transform, &mut Visibility)>,
+    mut parts: Query<(&Segment, &mut Transform, &mut Visibility, &mut super::Body)>,
 ) {
     let active = view.filter(|v| v.grid.spec.snapshot.0 <= 21000.);
     if let Some(v) = &active {
@@ -387,7 +389,7 @@ fn draw(
             let (at, yaw) = s.scorpion_near(v.camera_local_m, MARKED_SCORPION_REACH_M)?;
             scorpion_pose(v, at.xz(), yaw)
         });
-    for (segment, mut t, mut visible) in &mut parts {
+    for (segment, mut t, mut visible, mut body) in &mut parts {
         let spot = match segment.0.cmp(&patch.spots.len()) {
             std::cmp::Ordering::Less => patch.spots.get(segment.0).copied(),
             std::cmp::Ordering::Equal => marked,
@@ -397,6 +399,7 @@ fn draw(
             visible.set_if_neq(Visibility::Hidden);
             continue;
         };
+        body.assign(at);
         let mut pose = Transform::from_translation(origin.to_render(at)).with_rotation(rotation);
         if segment.1 {
             let near = ((3.0 - v.camera_local_m.distance(at)) / 2.).clamp(0., 1.) as f32;

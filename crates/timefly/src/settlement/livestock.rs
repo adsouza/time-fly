@@ -3,7 +3,9 @@
 //! [`herded`]: no pen is laid out where none were herded yet.
 use super::tiles::PlacedBuilding;
 use crate::geometry::{Builder, oval, profile, shaded_mesh, shaded_mesh_in, taper};
+use crate::plants::obstacles::mobile::Body;
 use crate::terrain::TERRAIN_LAYER;
+use crate::wildlife::animal_body;
 use bevy::{
     camera::visibility::{RenderLayers, VisibilityRange},
     light::NotShadowCaster,
@@ -26,7 +28,7 @@ const POSES: usize = 2;
 #[derive(Resource)]
 pub(super) struct LivestockAssets {
     /// `[kind][coat][pose]`, kinds in [`Livestock::ALL`] order.
-    meshes: Vec<[[Handle<Mesh>; POSES]; COATS]>,
+    meshes: Vec<[[AnimalMesh; POSES]; COATS]>,
     /// `[kind][coat]`: the tail that swishes on its own, and where it hangs from, for the kinds
     /// that swish ([`Beast::tail`]).
     tails: Vec<[Option<Tail>; COATS]>,
@@ -34,7 +36,16 @@ pub(super) struct LivestockAssets {
 }
 
 /// A swishing tail's mesh and the point it hangs from (model metres).
-type Tail = (Handle<Mesh>, Vec3);
+type Tail = (AnimalMesh, Vec3);
+
+struct AnimalMesh(Handle<Mesh>, Body);
+
+impl AnimalMesh {
+    fn new(mesh: Mesh, meshes: &mut Assets<Mesh>) -> Self {
+        let body = animal_body(&mesh);
+        Self(meshes.add(mesh), body)
+    }
+}
 
 /// A farm animal's tail, swishing about its root now and then
 /// ([`crate::wildlife::tail::swish`]) by the animal's own `phase`.
@@ -76,7 +87,12 @@ pub(super) fn load(
         .map(|coats| {
             std::array::from_fn(|coat| {
                 let beast = &coats[coat];
-                (!beast.tail.is_empty()).then(|| (meshes.add(beast.tail_mesh()), beast.tail_root))
+                (!beast.tail.is_empty()).then(|| {
+                    (
+                        AnimalMesh::new(beast.tail_mesh(), &mut meshes),
+                        beast.tail_root,
+                    )
+                })
             })
         })
         .collect();
@@ -84,7 +100,8 @@ pub(super) fn load(
         .iter()
         .map(|coats| {
             std::array::from_fn(|coat| {
-                [false, true].map(|graze| meshes.add(coats[coat].mesh(graze, false)))
+                [false, true]
+                    .map(|graze| AnimalMesh::new(coats[coat].mesh(graze, false), &mut meshes))
             })
         })
         .collect();
@@ -863,8 +880,10 @@ pub(super) fn stock(
             let at = turn * Vec3::new(p.x, 0., p.y);
             ground_at(cx + f64::from(at.x), cz + f64::from(at.z)) - floor_m
         };
+        let AnimalMesh(mesh, body) = &assets.meshes[kind as usize][coat][pose];
         let animal = commands.spawn((
-            Mesh3d(assets.meshes[kind as usize][coat][pose].clone()),
+            Mesh3d(mesh.clone()),
+            body.clone(),
             MeshMaterial3d(assets.hide.clone()),
             Transform::from_xyz(p.x, rise, p.y).with_rotation(Quat::from_rotation_y(yaw)),
             ChildOf(pivot),
@@ -882,10 +901,11 @@ pub(super) fn stock(
         ) {
             commands.entity(animal).insert(NotShadowCaster);
         }
-        if let Some((mesh, root)) = &assets.tails[kind as usize][coat] {
+        if let Some((AnimalMesh(mesh, body), root)) = &assets.tails[kind as usize][coat] {
             // The thin tail fades out sooner than the body, and casts no shadow.
             commands.spawn((
                 Mesh3d(mesh.clone()),
+                body.clone(),
                 MeshMaterial3d(assets.hide.clone()),
                 Transform::IDENTITY,
                 ChildOf(animal),
@@ -930,6 +950,23 @@ pub fn sheet() -> Vec<(String, Mesh)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn standing_and_grazing_horses_leave_room_between_the_legs() {
+        for grazing in [false, true] {
+            let mut body = animal_body(&model(Livestock::Horse, 0).mesh(grazing, false));
+            let mut obstacles = vec![];
+            body.publish(default(), GlobalTransform::IDENTITY, &mut obstacles);
+            let hit = |x, y, z| {
+                obstacles
+                    .iter()
+                    .any(|o| o.holds(bevy::math::DVec3::new(x, y, z), 0.1))
+            };
+            assert!(hit(0., 1.18, 0.));
+            assert!(hit(0.5, 0.5, 0.15));
+            assert!(!hit(0., 0.5, 0.));
+        }
+    }
     #[test]
     fn animals_fit_inside_the_fence_and_apart() {
         for kind in Livestock::ALL {
