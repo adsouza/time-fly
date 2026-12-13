@@ -2,28 +2,76 @@
 //! Display conventions and limits of the historical snapshots are documented
 //! in data/culture/political/README.md. These never alter globe linework.
 
-use super::political::{Ring, within};
+use super::political::{Ring, cell, within};
 use serde::Deserialize;
 use std::{collections::BTreeMap, sync::LazyLock};
 
 #[derive(Clone, Copy, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) enum Area {
-    Tibet,
     Taiwan,
     Offshore,
     HongKong,
     Macao,
-    JammuKashmir,
-    Ladakh,
-    Siachen,
-    Azad,
-    Gilgit,
     AksaiChin,
     Shaksgam,
-    Ukraine,
-    Donbas,
-    Crimea,
+    Siachen,
+    Ladakh,
+    JammuKashmir,
+    Azad,
+    Gilgit,
+    Tibet,
     Sevastopol,
+    Crimea,
+    Donbas,
+    Ukraine,
+    Golan,
+    Separation,
+    NorthernCyprus,
+    CyprusBuffer,
+    Abkhazia,
+    SouthOssetia,
+    SaharaWest,
+    SaharaEast,
+    Estonia,
+    Latvia,
+    Lithuania,
+    TimorLeste,
+    Korea,
+    Ryukyu,
+    Amami,
+    Hawaii,
+    Araucania,
+    Hokkaido,
+    Kurils,
+    SouthSakhalin,
+    Sapmi,
+    Makah,
+    HaidaGwaii,
+    Nunavut,
+    Nunavik,
+    Inuvialuit,
+    Nunatsiavut,
+    Northland,
+    Waikato,
+    Aotearoa,
+    Rekohu,
+    KwaZuluNatal,
+    WesternCape,
+    EasternCape,
+    Gauteng,
+    Lesotho,
+    Eswatini,
+    SouthAfrica,
+    Zimbabwe,
+    Botswana,
+    Mozambique,
+    Malawi,
+    Zambia,
+    Namibia,
+    Asante,
+    Kinshasa,
+    Kampala,
+    Mombasa,
 }
 
 #[derive(Deserialize)]
@@ -36,32 +84,35 @@ static OUTLINES: LazyLock<BTreeMap<Area, Vec<Polygon>>> = LazyLock::new(|| {
     .expect("regional caption footprints")
 });
 
+// Only examine polygons intersecting the current 10-degree survey cell.
+// Enum order gives smaller overlapping areas priority (e.g. Aksai Chin
+// before Tibet and Crimea before the broader Ukraine outline).
+type Index = BTreeMap<(u16, u16), Vec<(Area, &'static Polygon)>>;
+static INDEX: LazyLock<Index> = LazyLock::new(|| {
+    let mut cells = Index::new();
+    for (&key, polygons) in OUTLINES.iter() {
+        for polygon in polygons {
+            let [w, s, e, n] = polygon.0;
+            let (x0, y0) = cell(w, s);
+            let (x1, y1) = cell(e, n);
+            for x in x0..=x1 {
+                for y in y0..=y1 {
+                    cells.entry((x, y)).or_default().push((key, polygon));
+                }
+            }
+        }
+    }
+    cells
+});
+
 pub(super) fn area(lon: f64, lat: f64) -> Option<Area> {
-    use Area::*;
-    let candidates: &[Area] = if (22.0..=40.2).contains(&lon) && (44.3..=52.5).contains(&lat) {
-        &[Sevastopol, Crimea, Donbas, Ukraine]
-    } else if (72.4..=99.2).contains(&lon) && (27.2..=37.2).contains(&lat) {
-        // Aksai Chin overlaps two Chinese administrative polygons.
-        &[
-            AksaiChin,
-            Shaksgam,
-            Siachen,
-            Ladakh,
-            JammuKashmir,
-            Azad,
-            Gilgit,
-            Tibet,
-        ]
-    } else if (113.4..=122.1).contains(&lon) && (21.8..=26.5).contains(&lat) {
-        &[Offshore, Taiwan, HongKong, Macao]
-    } else {
-        return None;
-    };
-    candidates.iter().copied().find(|key| {
-        OUTLINES[key].iter().any(|Polygon([w, s, e, n], rings)| {
-            *w <= lon && lon <= *e && *s <= lat && lat <= *n && within(rings, lon, lat)
+    INDEX
+        .get(&cell(lon, lat))?
+        .iter()
+        .find_map(|&(key, Polygon([w, s, e, n], rings))| {
+            (*w <= lon && lon <= *e && *s <= lat && lat <= *n && within(rings, lon, lat))
+                .then_some(key)
         })
-    })
 }
 
 pub(super) fn date(year: u16, month: usize, day: u16) -> f64 {
@@ -226,7 +277,9 @@ impl Area {
     ) -> Option<Vec<String>> {
         use Area::*;
         let mut labels = Vec::new();
-        if let Some(period) = self.himalayan_period(lon, lat, year) {
+        if let Some(line) = self.historical_line(lon, lat, year, local) {
+            labels.extend(line.split(" · "));
+        } else if let Some(period) = self.himalayan_period(lon, lat, year) {
             labels.extend(period.split(" · "));
         } else if let Some((division, status)) = self.kashmir(year) {
             if local {
@@ -308,7 +361,11 @@ impl Area {
             Ukraine if year >= date(1991, 8, 24) => "Independence · Ukraine · since 1991 CE",
             Macao if year >= date(1999, 12, 20) => "Macao · China",
             HongKong if year >= date(1997, 7, 1) => "Hong Kong · China",
-            _ => return None,
+            _ => {
+                return self
+                    .african_culture(lon, lat, year)
+                    .or_else(|| self.regional_culture(lat, year));
+            }
         };
         Some(label)
     }
@@ -497,5 +554,314 @@ mod tests {
         assert!(at((30.52, 50.45), 1985., true).contains("Soviet Union"));
         assert_eq!(at((30.52, 50.45), date(1991, 8, 24), true), "Ukraine");
         assert!(!at((39.72, 47.23), 2026., true).contains("Ukraine"));
+    }
+
+    #[test]
+    fn territories_and_controllers_are_separate_at_the_shipped_locations() {
+        for (point, year, expected) in [
+            (
+                (35.77, 33.27),
+                2026.,
+                "Golan Heights · Syria · Israeli occupation",
+            ),
+            (
+                (35.82, 33.12),
+                1970.,
+                "Golan Heights · Syria · Israeli occupation",
+            ),
+            (
+                (35.82, 33.12),
+                date(1974, 6, 24),
+                "Golan Heights · Syria · Israeli occupation",
+            ),
+            (
+                (35.82, 33.12),
+                date(1974, 6, 25),
+                "Syria · UN separation area",
+            ),
+            (
+                (35.82, 33.12),
+                2026.,
+                "Syria · UN separation area · Israeli military presence",
+            ),
+            ((33.36, 35.17), 2026., "Cyprus · UN buffer zone"),
+            (
+                (41.02, 43.),
+                1995.,
+                "Abkhazia · Georgia · de facto Abkhaz administration",
+            ),
+            (
+                (41.02, 43.),
+                2026.,
+                "Abkhazia · Georgia · Russian occupation",
+            ),
+            (
+                (43.97, 42.23),
+                1995.,
+                "South Ossetia · Georgia · de facto South Ossetian administration",
+            ),
+            (
+                (43.97, 42.23),
+                2026.,
+                "South Ossetia · Georgia · Russian occupation",
+            ),
+            (
+                (-13.2, 27.15),
+                1968.,
+                "Western Sahara · Spanish colonial rule",
+            ),
+            (
+                (-13.2, 27.15),
+                1978.,
+                "Western Sahara · Moroccan occupation",
+            ),
+            (
+                (-15.94, 23.7),
+                1978.,
+                "Western Sahara · Mauritanian occupation",
+            ),
+            (
+                (-15.94, 23.7),
+                2026.,
+                "Western Sahara · Moroccan occupation",
+            ),
+            (
+                (-10.56, 26.16),
+                2026.,
+                "Western Sahara · Polisario administration",
+            ),
+        ] {
+            assert_eq!(at(point, year, true), expected, "{point:?} {year}");
+        }
+        assert_eq!(
+            at((35.77, 33.27), 2026., false),
+            "Syria · Israeli occupation"
+        );
+        assert!(!at((35.77, 33.27), 1966., false).contains("occupation"));
+        assert!(at((33.32, 35.34), date(1974, 7, 22), true).contains("Turkish occupation"));
+        assert!(!at((33.94, 35.12), date(1974, 7, 22), true).contains("Turkish occupation"));
+        let north = at((33.32, 35.34), 2026., true);
+        assert!(north.starts_with("Cyprus · Turkish occupation"), "{north}");
+        assert!(north.contains("Northern Cyprus (disputed)"), "{north}");
+        for point in [(33.32, 35.34), (33.94, 35.12)] {
+            assert!(!at(point, 1970., true).contains("occupation"));
+            assert!(at(point, 2026., true).contains("Turkish occupation"));
+        }
+        let south = at((33.36, 35.16), 2026., true);
+        assert!(
+            !south.contains("occupation") && !south.contains("buffer"),
+            "{south}"
+        );
+    }
+
+    #[test]
+    fn successive_occupations_have_distinct_local_dates() {
+        for (point, country, start, invasion, retake, independence) in [
+            (
+                (24.75, 59.44),
+                "Estonia",
+                date(1940, 6, 17),
+                date(1941, 8, 28),
+                date(1944, 9, 22),
+                date(1991, 8, 20),
+            ),
+            (
+                (24.1, 56.95),
+                "Latvia",
+                date(1940, 6, 17),
+                date(1941, 7, 1),
+                date(1944, 10, 13),
+                date(1991, 8, 21),
+            ),
+            (
+                (25.28, 54.68),
+                "Lithuania",
+                date(1940, 6, 15),
+                date(1941, 6, 24),
+                date(1944, 7, 13),
+                date(1990, 3, 11),
+            ),
+        ] {
+            let soviet = format!("{country} · Soviet occupation");
+            let german = format!("{country} · Nazi German occupation");
+            for (year, expected) in [
+                (start, &soviet),
+                (1941., &soviet),
+                (invasion, &german),
+                (1943., &german),
+                (retake, &soviet),
+                (1960., &soviet),
+            ] {
+                assert_eq!(&at(point, year, true), expected, "{country} {year}");
+            }
+            assert_eq!(at(point, independence, true), country);
+        }
+    }
+
+    #[test]
+    fn asian_and_pacific_periods_retire_obsolete_imperial_labels() {
+        let seoul = (126.98, 37.56);
+        let dili = (125.58, -8.56);
+        let naha = (127.68, 26.21);
+        let honolulu = (-157.86, 21.31);
+        for (point, year, expected) in [
+            ((141.35, 43.06), 1776., "Ezo · Ainu homelands"),
+            (seoul, 1929., "Korea · Japanese colonial rule"),
+            (seoul, date(1945, 8, 15), "Korea"),
+            (seoul, 1946., "Korea · US military administration"),
+            ((125.76, 39.01), 1946., "Korea · Soviet administration"),
+            (dili, date(1975, 12, 6), "Timor-Leste"),
+            (
+                dili,
+                date(1975, 12, 7),
+                "Timor-Leste · Indonesian occupation",
+            ),
+            (dili, 1985., "Timor-Leste · Indonesian occupation"),
+            (dili, date(1999, 10, 25), "Timor-Leste · UN administration"),
+            (dili, date(2002, 5, 20), "Timor-Leste"),
+            (naha, 1776., "Ryūkyū Kingdom · Satsuma overlordship"),
+            (naha, 1929., "Okinawa · Empire of Japan"),
+            (naha, 1960., "Ryūkyū Islands · US administration"),
+            ((129.5, 28.38), 1960., "Amami Islands · Japan"),
+            (naha, date(1972, 5, 15), "Okinawa · Japan"),
+            (honolulu, 1776., "Hawaiian chiefdoms"),
+            (honolulu, 1890., "Hawaiian Kingdom"),
+            (
+                honolulu,
+                date(1893, 1, 17),
+                "Hawaiʻi · Provisional Government",
+            ),
+            (honolulu, 1896., "Republic of Hawaiʻi"),
+            (honolulu, 1899., "Hawaiʻi · US annexation"),
+            (honolulu, 1929., "Territory of Hawaiʻi · United States"),
+            (honolulu, 2026., "Hawaiʻi · United States"),
+            ((-72.59, -38.74), 1776., "Mapuche territory · Spanish claim"),
+            ((-72.59, -38.74), 1870., "Araucanía · Chilean occupation"),
+        ] {
+            assert_eq!(at(point, year, true), expected, "{point:?} {year}");
+        }
+        assert_eq!(at(seoul, 2026., false), "South Korea");
+        assert!(!at((123.59, -10.17), 1985., true).contains("Timor-Leste"));
+    }
+
+    #[test]
+    fn aotearoa_distinguishes_northern_signatories_and_the_waikato() {
+        let waitangi = (174.08, -35.27);
+        let christchurch = (172.63, -43.53);
+        let waikato = (175.28, -37.79);
+        for (point, year, expected) in [
+            (waitangi, date(1835, 10, 27), "Aotearoa · iwi and hapū"),
+            (
+                waitangi,
+                date(1835, 10, 28),
+                "He Whakaputanga · United Tribes of New Zealand",
+            ),
+            (christchurch, 1836., "Aotearoa · iwi and hapū"),
+            ((-176.55, -43.95), date(1835, 11, 16), "Rēkohu · Moriori"),
+            (
+                (-176.55, -43.95),
+                1836.,
+                "Rēkohu · Ngāti Mutunga and Ngāti Tama occupation",
+            ),
+            (
+                waitangi,
+                date(1840, 2, 6),
+                "Te Tiriti o Waitangi · Māori authority",
+            ),
+            (
+                waitangi,
+                date(1840, 5, 21),
+                "Aotearoa · Māori authority · British claim",
+            ),
+            (
+                christchurch,
+                1841.,
+                "Aotearoa · Māori authority · British claim",
+            ),
+            (
+                christchurch,
+                date(1841, 5, 3),
+                "Aotearoa · Māori authority · Colony of New Zealand",
+            ),
+            (waikato, 1860., "Waikato · Kīngitanga · British claim"),
+            (
+                waikato,
+                date(1863, 7, 12),
+                "Waikato · Kīngitanga · British invasion",
+            ),
+            (christchurch, 1929., "Dominion of New Zealand"),
+        ] {
+            assert_eq!(at(point, year, true), expected, "{point:?} {year}");
+        }
+    }
+
+    #[test]
+    fn zululand_and_port_natal_have_distinct_timelines() {
+        let ulundi = (31.42, -28.3);
+        let durban = (31.02, -29.86);
+        assert!(!at(ulundi, 1776., true).contains("Zulu Kingdom"));
+        for (point, year, expected) in [
+            ((31.29, -29.34), 1827., "Zulu Kingdom"),
+            (durban, 1827., "Port Natal · trading settlement"),
+            (durban, 1878., "Natal · British colonial rule"),
+            (ulundi, 1878., "Zulu Kingdom"),
+            (
+                (30.65, -28.36),
+                date(1879, 1, 11),
+                "Zulu Kingdom · British invasion",
+            ),
+            (ulundi, date(1879, 9, 2), "Zululand · British partition"),
+            (ulundi, 1885., "Zululand · contested rule"),
+            (
+                ulundi,
+                date(1887, 5, 19),
+                "Zululand · British colonial rule",
+            ),
+            (ulundi, 1929., "Natal · Union of South Africa"),
+            (
+                ulundi,
+                date(1977, 2, 1),
+                "KwaZulu · South Africa · apartheid homeland",
+            ),
+            (ulundi, 2026., "KwaZulu-Natal · South Africa"),
+        ] {
+            assert_eq!(at(point, year, true), expected, "{point:?} {year}");
+        }
+        assert_eq!(at(ulundi, 2026., false), "South Africa");
+    }
+
+    #[test]
+    fn african_kingdoms_and_colonial_periods_stay_local() {
+        for (point, year, expected) in [
+            ((28.05, -26.21), 2026., "Gauteng · South Africa"),
+            ((28.78, -31.59), 1878., "Thembuland"),
+            (
+                (28.78, -31.59),
+                1980.,
+                "Transkei · South Africa · apartheid homeland",
+            ),
+            ((27.48, -29.31), 1840., "Basotho Kingdom"),
+            ((27.48, -29.31), 1929., "Basutoland · British rule"),
+            ((27.48, -29.31), 2026., "Lesotho"),
+            (
+                (18.42, -33.93),
+                1776.,
+                "Cape Colony · Dutch East India Company",
+            ),
+            ((30.93, -20.27), 1300., "Kingdom of Zimbabwe"),
+            (
+                (30.93, -20.27),
+                1929.,
+                "Southern Rhodesia · British colonial rule",
+            ),
+            ((30.93, -20.27), 2026., "Zimbabwe"),
+            ((-1.62, 6.69), 1776., "Asante Kingdom"),
+            ((-1.62, 6.69), 1929., "Ashanti Colony · British rule"),
+            ((32.58, 0.32), 1776., "Kingdom of Buganda"),
+            ((32.58, 0.32), 1929., "Buganda · Uganda Protectorate"),
+            ((39.67, -4.05), 1776., "Mombasa · Mazrui dynasty"),
+        ] {
+            assert_eq!(at(point, year, true), expected, "{point:?} {year}");
+        }
     }
 }

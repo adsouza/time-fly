@@ -9,11 +9,14 @@
 //! - [`epochs`]: the geologic epoch at a deep-time age, and its caption.
 //! - Here: [`format_entry_date`] and [`caption_text`], D2's wording.
 
+mod africa;
 pub mod attribution;
 pub mod captions;
 pub mod entries;
 pub mod epochs;
+mod homelands;
 pub mod kites;
+mod occupations;
 mod palestine;
 pub mod political;
 mod regional;

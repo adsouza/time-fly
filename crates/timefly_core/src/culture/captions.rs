@@ -407,6 +407,12 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
         .and_then(|area| area.arrival(lon, lat, year))
         .or(regional)
         .or_else(|| {
+            // Toutswe and Schroda share the broad Southern Africa polygon
+            // in the source. The local arrivals above locate each site.
+            ((700.0..1300.0).contains(&year) && in_region("southern-africa"))
+                .then_some("Farming and pastoral communities · Southern Africa")
+        })
+        .or_else(|| {
             (territory.is_none()
                 && year >= super::territories::date(1949, 10, 1)
                 && in_region("china"))
@@ -421,6 +427,8 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
         && crate::landuse::Arrival::shipped()
             .landmass_at(geo)
             .is_some_and(|m| m.id == "greenland");
+    let communities = super::homelands::communities(lon, lat, year, nunaat, territory, in_region);
+    let has_regional_arrival = regional.is_some() || !communities.is_empty();
     let local = local_arrival(geo, age);
     // Apply this to both the arrival and the queued history. A second,
     // continent-wide civilization would otherwise follow the local one.
@@ -431,7 +439,7 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
             // colonies or serve as the cultural identity of the whole coast.
             return false;
         }
-        if regional.is_some() && matches!(entry.kind, EntryKind::Civilization | EntryKind::End) {
+        if has_regional_arrival && matches!(entry.kind, EntryKind::Civilization | EntryKind::End) {
             return false;
         }
         local.is_none_or(|(_, polygon)| entry.polygon != polygon)
@@ -492,7 +500,9 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
                 text,
             });
         }
-        if let Some(text) = regional.or_else(|| local.map(|(text, _)| text)) {
+        let arrivals = local.map(|(text, _)| text).or(regional);
+        let has_local_arrival = local.is_some() || has_regional_arrival;
+        for text in arrivals.into_iter().chain(communities) {
             out.push(Caption {
                 subject: Subject::Place(text),
                 wording: Wording::Arrival,
@@ -531,7 +541,7 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
             let text = "Thirteen Colonies · British America";
             out.push(Caption {
                 subject: Subject::Place(text),
-                wording: if arrival.is_none() && regional.is_none() {
+                wording: if arrival.is_none() && !has_local_arrival {
                     Wording::Arrival
                 } else {
                     Wording::Entry
