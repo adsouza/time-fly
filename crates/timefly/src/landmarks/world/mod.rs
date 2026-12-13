@@ -5,11 +5,14 @@ use super::models::{Lod, Model};
 use super::parts::{face, prism, prism_colliders, wire};
 use bevy::prelude::*;
 use std::f32::consts::{PI, TAU};
+mod angkor;
 mod architecture;
 mod churches;
 mod forts;
+mod konark;
 mod mosques;
 mod parks;
+mod registan;
 mod stations;
 mod temples;
 #[cfg(test)]
@@ -163,6 +166,10 @@ pub(super) fn build(id: &str, phase: Option<&str>, lod: Lod) -> Option<Model> {
         "bobo-dioulasso" => mosques::bobo_dioulasso(&mut s),
         "paro-taktsang" => temples::paro_taktsang(&mut s),
         "concordia" => temples::concordia(&mut s),
+        "registan" => registan::registan(&mut s),
+        "ta-prohm" => angkor::ta_prohm(&mut s),
+        "bayon" => angkor::bayon(&mut s),
+        "konark" => konark::konark(&mut s),
         _ => return None,
     }
     Some(s.m)

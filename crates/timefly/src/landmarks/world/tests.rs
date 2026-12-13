@@ -68,7 +68,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 128);
+    assert_eq!(tested.len(), 132);
 }
 #[test]
 fn goryokaku_office_leaves_and_returns() {
@@ -218,5 +218,42 @@ fn tokyo_station_recovers_the_two_end_domes() {
         for x in [-118., 118.] {
             assert_eq!(occupied(&station, x, 30., 0.), year != 1991);
         }
+    }
+}
+#[test]
+fn registan_fills_three_sides_and_leaves_the_portals_open() {
+    for year in [1526, 1636, 1776, 1991] {
+        let m = at("registan", year);
+        assert!(occupied(&m, -41., 26., 25.));
+        assert_eq!(occupied(&m, 41., 26., 25.), year >= 1636);
+        assert_eq!(occupied(&m, 0., 20., -13.), year >= 1660);
+        assert_eq!(occupied(&m, -32., 26., -39.), year >= 1972);
+        for x in [-41., 0., 41.] {
+            assert!(!occupied(&m, x, 7., 25.));
+        }
+        assert!(!occupied(&m, 0., 7., -13.));
+    }
+}
+
+#[test]
+fn ta_prohm_restores_the_hall_without_removing_the_trees() {
+    for year in [1200, 1929, 2026] {
+        let m = at("ta-prohm", year);
+        assert_eq!(occupied(&m, -34., 17., 54.), year != 1200);
+        assert_eq!(occupied(&m, 40., 6.7, 15.), year != 1929);
+        assert!(!occupied(&m, -56., 3., 0.));
+    }
+}
+
+#[test]
+fn bayon_terraces_and_konark_tower_have_distinct_profiles() {
+    let bayon = at("bayon", 1526);
+    assert!(occupied(&bayon, 0., 41., 0.));
+    assert!(!occupied(&bayon, 0., 41., 26.));
+    for year in [1526, 1837, 1929] {
+        let m = at("konark", year);
+        assert_eq!(occupied(&m, -34., 54., 0.), year == 1526);
+        assert_eq!(occupied(&m, -45., 23., 0.), year != 1929);
+        assert!(occupied(&m, 0., 30., 0.));
     }
 }
