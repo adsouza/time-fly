@@ -1,5 +1,12 @@
-//! The recent globe's level-of-detail patches in the game (Plan B step 2): the land near the
+//! The globe's level-of-detail patches in the game (Plan B steps 2 and 3): the land near the
 //! fly stands up in real geometry at the detail the shading shows, instead of a 1° sphere.
+//!
+//! The deep-time globe's plates draw the same patches on their own fixed lattices
+//! ([`update_plate_patches`], `timefly_core::globe::plate_lod`), from a second pool on the
+//! plate material. Its slots are filled in draw order (plates by descending source-ID rank, so
+//! the lowest source ID draws last and wins exact depth ties, as `PIECE_DEPTH_COMPARE` rules)
+//! and its entities never change visibility or bounds, so the render phase keeps them in slot
+//! order; an empty slot draws nothing (`globe.wesl`).
 //!
 //! Each frame [`update_globe_patches`] selects the patches for the globe camera
 //! ([`select_globe_patches`], `timefly_core::globe::lod`) when it has moved, writes them into
@@ -11,18 +18,21 @@
 
 use bevy::asset::RenderAssetUsages;
 use bevy::camera::primitives::Aabb;
+use bevy::camera::visibility::NoFrustumCulling;
 use bevy::camera::visibility::{NoAutoAabb, RenderLayers};
 use bevy::math::DVec3;
 use bevy::mesh::{Indices, MeshTag, PrimitiveTopology};
 use bevy::prelude::*;
 use bevy::render::storage::ShaderBuffer;
 use bytemuck::{Pod, Zeroable};
+use timefly_core::geodynamics::PlateIndex;
 use timefly_core::globe::lod::{
     GLOBE_MAX_RELIEF_KM, GlobeLod, GlobePatch, face_swaps_axes, patch_bounds_km,
     select_globe_patches,
 };
+use timefly_core::globe::plate_lod::{PlatePatch, PlatesAt, select_plate_patches};
 
-use super::{GlobeCamera, GlobeScene, RECENT_LAYER};
+use super::{DEEP_LAYER, GlobeCamera, GlobeScene, RECENT_LAYER};
 
 /// Pool entities and buffer slots: the core's worst case over a cube corner at the 400 km
 /// dive is under 500 (`patch_counts_stay_small`).
@@ -62,18 +72,40 @@ pub fn patch_instance(patch: &GlobePatch, lod: &GlobeLod) -> GlobePatchInstance 
     }
 }
 
-/// The patch buffer's bytes: `MAX_GLOBE_PATCHES` slots, the instances first, the rest zero.
-pub fn patch_buffer_bytes(instances: &[GlobePatchInstance]) -> Vec<u8> {
-    let mut bytes = vec![0u8; MAX_GLOBE_PATCHES * PATCH_INSTANCE_BYTES];
-    let used = instances.len().min(MAX_GLOBE_PATCHES);
+/// The instance of a plate's patch: [`patch_instance`] with the plate index in `cells.x >> 4`.
+pub fn plate_patch_instance(patch: &PlatePatch, lod: &GlobeLod) -> GlobePatchInstance {
+    let mut instance = patch_instance(&patch.patch, lod);
+    instance.cells[0] |= patch.plate.0 << 4;
+    instance
+}
+
+/// A patch buffer's bytes: `slots` slots, the instances first, the rest zero (an empty slot).
+pub fn patch_buffer_bytes(instances: &[GlobePatchInstance], slots: usize) -> Vec<u8> {
+    let mut bytes = vec![0u8; slots * PATCH_INSTANCE_BYTES];
+    let used = instances.len().min(slots);
     let packed: &[u8] = bytemuck::cast_slice(&instances[..used]);
     bytes[..packed.len()].copy_from_slice(packed);
     bytes
 }
 
-/// An empty patch buffer, for the material before the first selection.
+/// An empty patch buffer for the recent material, before the first selection.
 pub fn patch_buffer() -> ShaderBuffer {
-    ShaderBuffer::new(patch_buffer_bytes(&[]), RenderAssetUsages::default())
+    ShaderBuffer::new(
+        patch_buffer_bytes(&[], MAX_GLOBE_PATCHES),
+        RenderAssetUsages::default(),
+    )
+}
+
+/// Plate pool entities and buffer slots: the core's count over the shipped plates peaks under
+/// 900 at the 400 km dive (`patch_counts_on_the_real_plates`).
+pub const MAX_PLATE_PATCHES: usize = 1280;
+
+/// An empty patch buffer for the plate material.
+pub fn plate_patch_buffer() -> ShaderBuffer {
+    ShaderBuffer::new(
+        patch_buffer_bytes(&[], MAX_PLATE_PATCHES),
+        RenderAssetUsages::default(),
+    )
 }
 
 /// The shared patch mesh: `(quads + 1)²` vertices at `(i, 0, j) / quads`, each quad split on
@@ -164,7 +196,7 @@ pub(super) fn update_globe_patches(
     if let Some(mut buffer) = buffers.get_mut(&scene.patches)
         && let Some(data) = buffer.cast_slice_mut::<u8>()
     {
-        data.copy_from_slice(&patch_buffer_bytes(&instances));
+        data.copy_from_slice(&patch_buffer_bytes(&instances, MAX_GLOBE_PATCHES));
     }
     let bounds = |slot: usize| {
         state.selected.get(slot).map_or_else(Aabb::default, |p| {
@@ -209,6 +241,129 @@ pub(super) fn update_globe_patches(
     }
 }
 
+/// What the plate selection depends on besides the camera, set by `update_globe_view` whenever
+/// the deep view changes: the draw order, each plate's current rotation and the coverage age.
+/// `None` while the globe shows no deep view.
+#[derive(Resource, Default)]
+pub struct PlateSelectionInputs {
+    pub view: Option<PlateView>,
+    /// Bumped on every change, so the selection reruns.
+    pub version: u64,
+}
+
+pub struct PlateView {
+    /// Plates in draw order: descending source-ID rank, the lowest source ID last.
+    pub order: Vec<PlateIndex>,
+    /// Each plate's normalised current rotation, by plate index.
+    pub current: Vec<Option<Quat>>,
+    pub age: timefly_core::globe::plate_lod::CoverageAge,
+}
+
+/// The plate selection and its pool.
+#[derive(Resource, Default)]
+pub struct PlatePatches {
+    key: Option<(DVec3, u64)>,
+    selected: Vec<PlatePatch>,
+    pool: Vec<Entity>,
+    overflow_reported: bool,
+}
+
+impl PlatePatches {
+    /// The plate patches selected last, in draw order.
+    pub fn selected(&self) -> &[PlatePatch] {
+        &self.selected
+    }
+}
+
+/// The plates in draw order for `ranks` (source-ID rank by plate index): descending rank, so
+/// the lowest source ID draws last.
+pub fn plate_draw_order(ranks: &[u32]) -> Vec<PlateIndex> {
+    let mut order: Vec<PlateIndex> = (0..ranks.len() as u32).map(PlateIndex).collect();
+    order.sort_by_key(|p| std::cmp::Reverse(ranks[p.0 as usize]));
+    order
+}
+
+/// Selects the plates' patches for the globe camera when it or the deep view changed, writes
+/// the plate buffer in draw order and grows the pool.
+pub(super) fn update_plate_patches(
+    mut commands: Commands,
+    mut state: ResMut<PlatePatches>,
+    inputs: Res<PlateSelectionInputs>,
+    scene: Res<GlobeScene>,
+    cameras: Query<&Transform, With<GlobeCamera>>,
+    mut buffers: ResMut<Assets<ShaderBuffer>>,
+) {
+    let Ok(camera) = cameras.single() else {
+        return;
+    };
+    let key = (camera.translation.as_dvec3(), inputs.version);
+    if state.key == Some(key) {
+        return;
+    }
+    state.key = Some(key);
+    let lod = GlobeLod::standard();
+    let mut selected = Vec::new();
+    if let Some(view) = &inputs.view {
+        select_plate_patches(
+            key.0,
+            &PlatesAt {
+                order: &view.order,
+                current: &view.current,
+                age: &view.age,
+            },
+            &scene.plate_coverage,
+            &lod,
+            true,
+            &mut selected,
+        );
+    }
+    if selected.len() > MAX_PLATE_PATCHES && !state.overflow_reported {
+        state.overflow_reported = true;
+        warn!(
+            selected = selected.len(),
+            max = MAX_PLATE_PATCHES,
+            "more plate patches selected than the pool holds; the last are not drawn"
+        );
+    }
+    selected.truncate(MAX_PLATE_PATCHES);
+    if selected == state.selected {
+        return;
+    }
+    state.selected = selected;
+    let instances: Vec<GlobePatchInstance> = state
+        .selected
+        .iter()
+        .map(|p| plate_patch_instance(p, &lod))
+        .collect();
+    if let Some(mut buffer) = buffers.get_mut(&scene.plate_patches)
+        && let Some(data) = buffer.cast_slice_mut::<u8>()
+    {
+        data.copy_from_slice(&patch_buffer_bytes(&instances, MAX_PLATE_PATCHES));
+    }
+    // Spawned in slot order and never hidden, so the draw keeps slot order.
+    let want = state
+        .selected
+        .len()
+        .div_ceil(POOL_CHUNK)
+        .saturating_mul(POOL_CHUNK)
+        .min(MAX_PLATE_PATCHES);
+    for slot in state.pool.len()..want {
+        let entity = commands
+            .spawn((
+                Name::new("Plate patch"),
+                GlobePatchSlot { slot: slot as u32 },
+                Mesh3d(scene.patch_mesh.clone()),
+                MeshMaterial3d(scene.plate.clone()),
+                MeshTag::new(slot as u32),
+                Transform::IDENTITY,
+                NoFrustumCulling,
+                RenderLayers::layer(DEEP_LAYER),
+            ))
+            .id();
+        state.pool.push(entity);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -229,10 +384,32 @@ mod tests {
         assert_eq!(inst.morph[2], lod.quad_m(3));
         assert_eq!(inst.morph[3], lod.cells_per_face() as f32);
         assert_eq!(PATCH_INSTANCE_BYTES, 32);
-        let bytes = patch_buffer_bytes(&[inst, inst]);
+        let bytes = patch_buffer_bytes(&[inst, inst], MAX_GLOBE_PATCHES);
         assert_eq!(bytes.len(), MAX_GLOBE_PATCHES * 32);
         assert_eq!(&bytes[32..64], bytemuck::bytes_of(&inst));
         assert!(bytes[64..].iter().all(|&b| b == 0));
+        // A plate patch keeps the face and swap bits under its plate index.
+        let plate = plate_patch_instance(
+            &PlatePatch {
+                plate: PlateIndex(37),
+                patch,
+            },
+            &lod,
+        );
+        assert_eq!(plate.cells[0] & 15, inst.cells[0]);
+        assert_eq!(plate.cells[0] >> 4, 37);
+        assert_eq!(plate.cells[1..], inst.cells[1..]);
+    }
+
+    #[test]
+    fn the_lowest_source_id_draws_last() {
+        // Ranks by plate index: plate 2 has the lowest source ID.
+        let order = plate_draw_order(&[1, 2, 0, 3]);
+        assert_eq!(
+            order,
+            [3, 1, 0, 2].map(PlateIndex).to_vec(),
+            "descending rank"
+        );
     }
 
     /// `globe_lod.wesl` and `globe.wesl` mirror the core's constants.

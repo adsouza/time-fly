@@ -279,7 +279,7 @@ at the stop nearest 12 ka (11,995 years ago, 9970 BCE).
 `timefly_core::surface` turns an age into a `FrameSelection`:
 
 - **`Recent`**: blend two ICE-6G_C frames (0 to 26 ka). Ice and sea level come from these.
-- **`Deep`**: blend two PaleoDEM frames (from about 30 ka to 540 Ma), drawn as rigid plate pieces.
+- **`Deep`**: blend two PaleoDEM frames (from about 30 ka to 540 Ma), drawn as rigid plates.
 - **`Bridge`**: crossfade from the last recent frame to the deep result between the two.
 
 ### Plates
@@ -446,8 +446,14 @@ file as a GPU image through a custom `.tfgrid` asset loader. `globe/` draws:
   (`timefly_core::globe::lod`, `globe::patches`, Plan B step 2): a quadtree per cube face, fine
   near the camera, coarse far away and dropped behind the horizon, crack-free across LODs and
   faces, each vertex lifted by the same detailed height the shading reads at its own spacing,
-- rigid plate pieces over an ocean shell for the `Deep` path, built from the footprint grid
-  (`globe::mesh`) and placed by each plate's rotation,
+- rigid plates over an ocean shell for the `Deep` path (`timefly_core::globe::plate_lod`,
+  Plan B step 3): each plate draws level-of-detail patches of its own fixed lattice, selected
+  for the camera in the plate's frame and pruned to the footprint cells it owns or skirts,
+  placed by its rotation. Per pixel the footprint table decides what draws (own crust, a skirt
+  of frame land at most a cell past the rim, or nothing); where plates meet (seams) or overlap
+  in era space (a per-age candidate map), they rank at the pixel's common era direction and
+  share era-keyed detail, so overlaps resolve as `rendered_surface` does; elsewhere a plate's
+  own detailed surface sets the depth, so relief hides what lies behind it,
 - for the `Bridge`, two offscreen cameras that render both globes with the same view, crossfaded by
   the globe camera,
 - an atmosphere, drawn once by the globe camera in every mode.
@@ -464,8 +470,9 @@ beside an approach), each tile fading in once its nodes
 are written. Each finer level fades in only once a pixel can resolve it, so the land stays sharp
 down to the 600 km dive without shimmering from orbit. On the recent globe the patches carry
 that detail into the geometry down to their quads (about 1/70 to 1/140 of their distance), and
-the shading's bump adds what lies between; the plate pieces and the CPU height query still keep
-the frames' (the drawn relief stays under 20 km, far below the 600 km flight floor). The CPU
+the shading's bump adds what lies between, and the deep plates' patches do the same; the CPU
+height query still keeps the frames' (the drawn relief stays under 20 km, far below the 600 km
+flight floor). The CPU
 reference of its sampling rules is `timefly_core::globe::rendered_surface`, used by the region
 generator, the coastline diagnostic example and the fixture tests.
 

@@ -1,7 +1,7 @@
 //! Globe materials and the GPU data they bind.
 //!
-//! All globe surfaces share `globe.wesl`, specialised by a shader def per material: the plate
-//! pieces (`PLATE_PIECES`), the ocean shell (`OCEAN_SHELL`), the fixed recent globe
+//! All globe surfaces share `globe.wesl`, specialised by a shader def per material: the plates'
+//! level-of-detail patches (`PLATE_PIECES`), the ocean shell (`OCEAN_SHELL`), the fixed recent globe
 //! (`RECENT_GLOBE`) and the bridge crossfade (`COMPOSITE`). The atmosphere has its own shader.
 //!
 //! Validity is decided on the CPU, in f64, whenever the selected age changes: each plate gets
@@ -39,7 +39,9 @@ use crate::region::REGION_SEED;
 
 pub use timefly_core::globe::EARTH_RADIUS_KM;
 
-use super::mesh::{ATTRIBUTE_PIECE, ATTRIBUTE_SEAM, IntervalList, PIECE_DEPTH_COMPARE};
+use timefly_core::globe::plate_lod::IntervalList;
+
+use super::mesh::PIECE_DEPTH_COMPARE;
 
 /// `globe.wesl`, embedded so the globe renders from any asset root.
 pub const GLOBE_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e01");
@@ -226,7 +228,7 @@ impl GlobeParams {
         }
     }
 
-    /// Parameters of the plate pieces and the ocean shell for a deep sampling.
+    /// Parameters of the plates and the ocean shell for a deep sampling.
     pub fn deep(sampling: &DeepSampling, cube_size: u32, sun: Vec3) -> GlobeParams {
         let [a, b] = sampling.anomalies_m();
         GlobeParams::new(
@@ -319,7 +321,7 @@ fn position_only_layout(
     Ok(())
 }
 
-/// The rigid plate pieces of the deep-time globe.
+/// The deep-time globe's rigid plates, drawn as level-of-detail patches per plate.
 #[derive(Asset, TypePath, AsBindGroup, Clone, Debug)]
 pub struct PlateMaterial {
     #[uniform(0)]
@@ -354,6 +356,46 @@ pub struct PlateMaterial {
     #[texture(12)]
     #[sampler(13)]
     pub tile_weights: Handle<Image>,
+    /// The plates' level-of-detail patches (`patches::plate_patch_buffer`).
+    #[storage(14, read_only)]
+    pub patches: Handle<ShaderBuffer>,
+    /// The footprint table (`timefly_core::globe::plate_lod::FootprintTable`'s words).
+    #[storage(15, read_only)]
+    pub footprints: Handle<ShaderBuffer>,
+    /// The seam weights per footprint cell ([`seam_image`]).
+    #[texture(16, dimension = "cube")]
+    #[sampler(17)]
+    pub seams: Handle<Image>,
+    /// The plates that may cover each era-space cell at the current age
+    /// (`timefly_core::globe::plate_lod::EraCandidates`' words), rewritten per age.
+    #[storage(18, read_only)]
+    pub era_plates: Handle<ShaderBuffer>,
+}
+
+/// The seam weights (`plate_lod::seam_weights`, `[face][row][col]` on an `n`-per-face cube) as a
+/// linearly filtered `R8Unorm` cube map.
+pub fn seam_image(weights: &[f32], n: u32) -> Image {
+    let data: Vec<u8> = weights
+        .iter()
+        .map(|w| (w.clamp(0.0, 1.0) * 255.0).round() as u8)
+        .collect();
+    let mut image = Image::new(
+        Extent3d {
+            width: n,
+            height: n,
+            depth_or_array_layers: 6,
+        },
+        TextureDimension::D2,
+        data,
+        TextureFormat::R8Unorm,
+        RenderAssetUsages::RENDER_WORLD,
+    );
+    image.texture_view_descriptor = Some(bevy::render::render_resource::TextureViewDescriptor {
+        dimension: Some(bevy::render::render_resource::TextureViewDimension::Cube),
+        ..default()
+    });
+    image.sampler = ImageSampler::linear();
+    image
 }
 
 impl Material for PlateMaterial {
@@ -379,12 +421,7 @@ impl Material for PlateMaterial {
         if let Some(depth) = descriptor.depth_stencil.as_mut() {
             depth.depth_compare = Some(PIECE_DEPTH_COMPARE);
         }
-        descriptor.vertex.buffers = vec![layout.0.get_layout(&[
-            Mesh::ATTRIBUTE_POSITION.at_shader_location(0),
-            ATTRIBUTE_PIECE.at_shader_location(1),
-            ATTRIBUTE_SEAM.at_shader_location(2),
-        ])?];
-        Ok(())
+        position_only_layout(descriptor, layout)
     }
 }
 
@@ -704,7 +741,7 @@ mod tests {
     };
     use timefly_core::globe::{DeepEndpoint, DeepSampling};
 
-    use crate::globe::mesh::build_plate_pieces;
+    use timefly_core::globe::plate_lod::footprint_lists;
 
     fn about_y(deg: f32) -> Quat {
         Quat::from_rotation_y(deg.to_radians())
@@ -817,15 +854,15 @@ mod tests {
             entry(0, 400.0, 540.0),
             entry(1, boundary, 540.0),
         ]);
-        let pieces = build_plate_pieces(c.footprints(), &[1, 0], 1);
+        let lists = footprint_lists(c.footprints());
         let x = timefly_core::geo::RenderDir(texel_center_dir(CubeFace::PosX, 0, 0, 1).0);
         for ages in [
             [boundary, boundary + 1e-9, below],
             [boundary - 1e-12, 350.0, 400.0],
             [0.0, 540.0, 540.0 + 1e-9],
         ] {
-            let flags = list_flags(&pieces.lists, ages);
-            for (list, &f) in pieces.lists.iter().zip(&flags) {
+            let flags = list_flags(&lists.lists, ages);
+            for (list, &f) in lists.lists.iter().zip(&flags) {
                 for (bit, &age) in [LIST_VALID_NOW, LIST_VALID_SOURCE0, LIST_VALID_SOURCE1]
                     .iter()
                     .zip(&ages)

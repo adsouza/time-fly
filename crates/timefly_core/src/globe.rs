@@ -22,6 +22,7 @@
 //!   water, with land-valued samples clamped to a shallow fallback ([`shell_surface_m`]).
 
 pub mod lod;
+pub mod plate_lod;
 
 use bevy_math::Quat;
 

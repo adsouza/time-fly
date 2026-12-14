@@ -205,11 +205,25 @@ pub fn select_globe_patches(camera_km: DVec3, lod: &GlobeLod, out: &mut Vec<Glob
 /// patch boundary is shared, for tests of the crack-free condition).
 pub fn select_into(camera_km: DVec3, lod: &GlobeLod, cull: bool, out: &mut Vec<GlobePatch>) {
     out.clear();
+    select_where(camera_km, lod, cull, &mut |_| true, out);
+}
+
+/// Appends to `out` the selection of [`select_into`] restricted to patches `keep` accepts: a
+/// patch it refuses is dropped with everything below it (the deep globe keeps only patches its
+/// plate may draw in, `plate_lod`).
+pub fn select_where(
+    camera_km: DVec3,
+    lod: &GlobeLod,
+    cull: bool,
+    keep: &mut dyn FnMut(&GlobePatch) -> bool,
+    out: &mut Vec<GlobePatch>,
+) {
     for face in CubeFace::ALL {
         select_node(
             camera_km,
             lod,
             cull,
+            keep,
             GlobePatch {
                 face,
                 origin: [0, 0],
@@ -224,9 +238,13 @@ fn select_node(
     camera_km: DVec3,
     lod: &GlobeLod,
     cull: bool,
+    keep: &mut dyn FnMut(&GlobePatch) -> bool,
     node: GlobePatch,
     out: &mut Vec<GlobePatch>,
 ) {
+    if !keep(&node) {
+        return;
+    }
     let angle = patch_angle_rad(camera_km, node, lod);
     if cull && beyond_horizon(camera_km.length(), angle) {
         return;
@@ -239,7 +257,7 @@ fn select_node(
                 origin: [node.origin[0] + ds, node.origin[1] + dt],
                 lod: node.lod - 1,
             };
-            select_node(camera_km, lod, cull, child, out);
+            select_node(camera_km, lod, cull, keep, child, out);
         }
     } else {
         out.push(node);

@@ -285,11 +285,13 @@ impl CaptureSession {
                 GlobeRenderStatus::Interactive { .. } => self.interactive = true,
                 _ => {}
             }
-            // The tile clipmap fills and fades in over several frames.
-            let clip_ready = world.resource::<GlobeClip>().ready(
-                &world.resource::<GlobeTileWants>().0,
-                world.resource::<TileCache>(),
-            );
+            // The tile clipmap fills and fades in over several frames (a session without tiles,
+            // as the plate fixtures, has none to wait for).
+            let clip_ready = world.get_resource::<TileCache>().is_none_or(|cache| {
+                world
+                    .resource::<GlobeClip>()
+                    .ready(&world.resource::<GlobeTileWants>().0, cache)
+            });
             if self.interactive && placed && clip_ready {
                 settle += 1;
             }
@@ -407,7 +409,7 @@ impl ParityStats {
 
 /// Compares a verification-view capture with the CPU reference over `dirs`. `cpu(dir)` returns
 /// the winning plate index, [`GAP_LAND_ID`] for gap land on the shell, or `None` for ocean. A direction counts only if the CPU answer is the
-/// same at every point `tolerance_rad` around it (boundaries move with sampling and depth
+/// same everywhere within `tolerance_rad` of it (boundaries move with sampling and depth
 /// interpolation) and the pixel decodes cleanly; `max_view_angle_rad` keeps to the face of the
 /// globe the camera sees head-on.
 pub fn compare_with_reference(
@@ -479,10 +481,15 @@ fn compare_with(
         let up = if d.y.abs() > 0.9 { Vec3::X } else { Vec3::Y };
         let t1 = up.cross(d).normalize();
         let t2 = d.cross(t1);
-        let boundary = (0..8).any(|i| {
-            let a = i as f32 * std::f32::consts::TAU / 8.0;
-            let q = (d + (t1 * a.cos() + t2 * a.sin()) * tolerance_rad).normalize();
-            cpu(q) != centre
+        // Anywhere within the tolerance, not only on its rim: a thin feature (a sliver of gap
+        // land) can pass between the rim's probes and still lie under the GPU's sampling.
+        let boundary = (1..=3).any(|ring| {
+            let r = tolerance_rad * ring as f32 / 3.0;
+            (0..8).any(|i| {
+                let a = (i as f32 + 0.5 * (ring % 2) as f32) * std::f32::consts::TAU / 8.0;
+                let q = (d + (t1 * a.cos() + t2 * a.sin()) * r).normalize();
+                cpu(q) != centre
+            })
         });
         if boundary {
             stats.near_boundary += 1;
