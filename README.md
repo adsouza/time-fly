@@ -43,6 +43,16 @@ If you are used to Minecraft, launch with `--controls=minecraft` (on the web, ad
 - The scroll wheel still descends and climbs, `↑` / `↓` tilt the view, and `[`, `]`, `B`, `Backspace`, `?` and `F12` work as above.
 - There is no flight to switch on or off: the dragonfly always flies.
 
+## Settings file
+
+The game keeps a few settings in a small JSON file that you can edit:
+
+- macOS: `~/Library/Application Support/Time Fly/settings.json`
+- Windows: `%APPDATA%\Time Fly\settings.json`
+- Linux: `~/.config/time-fly/settings.json` (or under `$XDG_CONFIG_HOME`)
+
+The first launch writes it with the defaults. Set `"controls"` to `"minecraft"` to always fly with the Minecraft-style controls, or `"classic"` for the usual ones. A launch flag such as `--controls=classic` overrides the file for that launch. In the browser the settings are kept in the page's local storage instead, and adding `?controls=minecraft` (or `?controls=classic`) to the address is remembered for later visits.
+
 ## Touchscreen controls
 
 - Drag with one finger to turn the dragonfly and tilt the camera.
