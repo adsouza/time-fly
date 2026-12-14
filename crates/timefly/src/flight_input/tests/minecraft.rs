@@ -100,6 +100,22 @@ fn the_throttle_keys_do_nothing() {
 }
 
 #[test]
+fn the_side_arrows_strafe_on_the_globe() {
+    let (mut app, _) = minecraft_app();
+    let start = flight(&app);
+    keys(&mut app).press(KeyCode::ArrowRight);
+    app.update();
+    let m = movement(&app);
+    assert_eq!((m.move_local, m.turn), (Vec3::new(1.0, 0.0, 0.0), 0.0));
+    let moved = flight(&app);
+    assert!(moved.dir.distance(start.dir) > 0.0, "flew sideways");
+    assert!(
+        (moved.dir - start.dir).dot(start.heading).abs() < 1e-3 * moved.dir.distance(start.dir),
+        "sideways, not forward"
+    );
+}
+
+#[test]
 fn a_grabbed_mouse_looks_without_a_button() {
     let (mut app, _) = minecraft_app();
     app.insert_resource(AccumulatedMouseMotion {

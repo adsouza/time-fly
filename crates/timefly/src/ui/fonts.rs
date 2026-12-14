@@ -452,7 +452,7 @@ mod tests {
                     mouse_grabbed: true,
                 },
             ];
-            // The web's sprint off a Mac (`2×W`), which no native variant shows.
+            // The web's sprint off a Mac (`E` alone), which no native variant shows.
             for hint in [sprint_hint(true)] {
                 add(Ui, "key strip word", hint.word.to_string());
                 for chip in hint.chips {
