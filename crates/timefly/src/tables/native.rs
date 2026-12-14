@@ -80,7 +80,8 @@ impl Sources {
         for root in &self.roots {
             match std::fs::File::open(root.join(table.path)) {
                 Ok(file) => {
-                    let mut bytes = Vec::new();
+                    // Sized up front: a growing read can reserve up to twice the table.
+                    let mut bytes = Vec::with_capacity(table.bytes as usize + 1);
                     file.take(table.bytes + 1).read_to_end(&mut bytes)?;
                     return Ok(bytes);
                 }
