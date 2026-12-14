@@ -586,8 +586,8 @@ impl NavPhase {
     }
 
     /// How long a hop has held at full cover waiting for its neighbour (its `elapsed_s` while
-    /// lifted fully, before its end), or `None` outside a hop's hold: the shell shows
-    /// "Descending..." for it as for a region generating (design §6 "Holding"), since a
+    /// lifted fully, before its end), or `None` outside a hop's hold: the shell shows the
+    /// hop's own line for it from the caption's delay (design §6 "Holding"), since a
     /// neighbour's job never enters `RegionStage::Generating`.
     pub fn hop_hold_s(&self) -> Option<f32> {
         match *self {

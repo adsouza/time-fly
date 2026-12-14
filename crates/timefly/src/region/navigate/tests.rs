@@ -273,6 +273,20 @@ fn line_over(phase: NavPhase, hop_age: f64, hold_s: f64) -> Vec<(f64, bool)> {
     shown
 }
 
+/// A hop's line shows from the caption's delay; any other hold's from the reconstruction's.
+#[test]
+fn a_hop_line_shows_where_the_caption_would() {
+    for (hop_s, shown) in [(0.5, false), (CAPTION_DELAY_S as f32 + 0.1, true)] {
+        assert_eq!(
+            line_shown(Some(0.0), hop_s.into(), Some(hop_s)),
+            shown,
+            "{hop_s}"
+        );
+    }
+    assert!(!line_shown(Some(0.0), CAPTION_DELAY_S + 0.1, None));
+    assert!(line_shown(Some(0.0), RECONSTRUCT_DELAY_S + 0.1, None));
+}
+
 #[test]
 fn a_quick_hold_shows_no_line() {
     let seen = line_over(diving_into(0.0), 0.0, 1.4);

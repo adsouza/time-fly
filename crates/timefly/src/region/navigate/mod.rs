@@ -24,8 +24,8 @@
 //!   navigation, before the terrain scene and the fly camera, so that frame draws the new
 //!   region with the fly in it, under the opaque cloud.
 //! - **"Descending..."** shows only after a region has been generating for
-//!   [`CAPTION_DELAY_S`], or a hop has held at full cover for its neighbour that long
-//!   ([`NavPhase::hop_hold_s`]).
+//!   [`CAPTION_DELAY_S`]. A hop descends nowhere: once it has held at full cover for its
+//!   neighbour that long ([`NavPhase::hop_hold_s`]) its own line shows instead ([`line_shown`]).
 //! - **"Reconstructing the world as it was …"** ([`reconstruct_text`]) replaces it, centred, once
 //!   a hold inside the opaque cloud (a dive waiting, a snapshot change at full cover) has lasted
 //!   [`RECONSTRUCT_DELAY_S`]; it hides the frame the hold ends. A hop held for its neighbour
@@ -292,6 +292,14 @@ pub fn reconstruct_since(prev: Option<f64>, holding: bool, now_s: f64) -> Option
 /// Whether the reconstruction line shows at `now_s`, for a hold begun at `since_s`.
 pub fn reconstruct_shown(since_s: Option<f64>, now_s: f64) -> bool {
     since_s.is_some_and(|since| now_s - since > RECONSTRUCT_DELAY_S)
+}
+
+/// Whether the centred line shows at `now_s`, for a hold begun at `since_s`: after
+/// [`RECONSTRUCT_DELAY_S`] ([`reconstruct_shown`]), or for a hop held at full cover for
+/// `hop_hold_s`, from [`CAPTION_DELAY_S`], where "Descending..." would otherwise show; the hop's
+/// line ([`HOP_PHRASES`]) takes the caption's place, since a hop descends nowhere.
+pub fn line_shown(since_s: Option<f64>, now_s: f64, hop_hold_s: Option<f32>) -> bool {
+    reconstruct_shown(since_s, now_s) || caption_shown(None, hop_hold_s)
 }
 
 /// When the fallback notice started, after a frame in which a region appeared
@@ -879,13 +887,11 @@ fn navigate(
     if nav.reconstruct_since != since {
         nav.reconstruct_since = since;
     }
-    let show_reconstruct = !climbing && reconstruct_shown(since, now_s);
+    let show_reconstruct = !climbing && line_shown(since, now_s, phase.hop_hold_s());
+    // A hop's hold shows its own line ([`line_shown`]), never "Descending...".
     let show_caption = !climbing
         && !show_reconstruct
-        && caption_shown(
-            nav.generating_since.map(|since| now_s - since),
-            phase.hop_hold_s(),
-        );
+        && caption_shown(nav.generating_since.map(|since| now_s - since), None);
     let show_notice = fallback_notice_shown(nav.fallback_since, now_s, shown && !climbing);
     // Keep the original region's age through the swap. A queued slider pick belongs
     // to the next trip, and a dive remains a descent even if it snaps the slider.
