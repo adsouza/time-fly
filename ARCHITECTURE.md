@@ -450,10 +450,11 @@ file as a GPU image through a custom `.tfgrid` asset loader. `globe/` draws:
   Plan B step 3): each plate draws level-of-detail patches of its own fixed lattice, selected
   for the camera in the plate's frame and pruned to the footprint cells it owns or skirts,
   placed by its rotation. Per pixel the footprint table decides what draws (own crust, a skirt
-  of frame land at most a cell past the rim, or nothing); where plates meet (seams) or overlap
-  in era space (a per-age candidate map), they rank at the pixel's common era direction and
-  share era-keyed detail, so overlaps resolve as `rendered_surface` does; elsewhere a plate's
-  own detailed surface sets the depth, so relief hides what lies behind it,
+  of frame land at most a cell past the rim, or nothing); where plates meet (seams) they
+  share era-keyed detail, and there or where they overlap in era space (a per-age candidate
+  map) they rank at the pixel's common era direction, so overlaps resolve as
+  `rendered_surface` does; elsewhere a plate's own detailed surface sets the depth, so relief
+  hides what lies behind it,
 - for the `Bridge`, two offscreen cameras that render both globes with the same view, crossfaded by
   the globe camera,
 - an atmosphere, drawn once by the globe camera in every mode.

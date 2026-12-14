@@ -690,9 +690,10 @@ fn footprint_entry(plate: u32, p: vec3<f32>) -> vec2<u32> {
 @group(constants::MATERIAL_BIND_GROUP) @binding(18) var<storage, read> era_plates: array<u32>;
 
 // Whether another plate also has land at era direction `d` (its own cell, valid now): there
-// the plates rank at the pixel's common era direction and share the era-keyed detail, as at
-// seams, so overlapping plates resolve as rendered_surface does (higher land, then the lower
-// source ID) instead of by their own detail noise.
+// the plates rank at the pixel's common era direction, as at seams, so overlapping plates
+// resolve as rendered_surface does (higher land, then the lower source ID) instead of by their
+// own detail noise. Only the depth switches here: the detail stays keyed by the seam weights,
+// so the other plate's straight cell edges never cut the visible plate's noise field.
 fn era_overlap(plate_index: u32, d: vec3<f32>) -> bool {
     let cell = footprint_cell(d, era_plates[0]);
     let end = era_plates[2u + cell];
@@ -716,12 +717,6 @@ fn era_overlap(plate_index: u32, d: vec3<f32>) -> bool {
         }
     }
     return false;
-}
-
-// The detail's seam weight of `plate_index` at plate-fixed `p` and era direction `era`: the
-// footprints' seams, and 1 where another plate overlaps.
-fn plate_seam(plate_index: u32, p: vec3<f32>, era: vec3<f32>) -> f32 {
-    return select(seam_at(p), 1.0, era_overlap(plate_index, era));
 }
 
 // plate_lod::skirt_flare_rad: one footprint cell, at most 1 degree (radians).
@@ -756,6 +751,8 @@ fn skirt_source(plate: u32, p: vec3<f32>) -> vec2<u32> {
     return vec2<u32>(NO_ENTRY, 0u);
 }
 
+// The detail's seam weight at plate-fixed `p`: the footprints' seams, filtered bilinearly so
+// the noise key turns over smoothly.
 fn seam_at(p: vec3<f32>) -> f32 {
     return clamp(textureSampleLevel(seam_map, seam_sampler, p, 0.0).r, 0.0, 1.0);
 }
@@ -772,7 +769,7 @@ fn plate_drawn_lift_km(plate: Plate, plate_index: u32, d: vec3<f32>, footprint_m
         return 0.0;
     }
     let era = quat_rotate(plate.current, d);
-    return lift_km(plate_fine(plate, w, d, era, plate_seam(plate_index, d, era), footprint_m));
+    return lift_km(plate_fine(plate, w, d, era, seam_at(d), footprint_m));
 }
 
 fn quat_conjugate(q: vec4<f32>) -> vec4<f32> {
@@ -794,9 +791,10 @@ struct PieceOut {
 
 struct PieceFragment {
     @location(0) color: vec4<f32>,
-    // Near seams, the depth of the per-pixel surface at the pixel's common era direction, so
-    // overlapping plates rank by the sampled elevation (timefly_core::globe::ranking_surface_km);
-    // elsewhere the depth of the detailed surface at the patch's own point.
+    // Near seams and where plates overlap in era space, the depth of the per-pixel surface at
+    // the pixel's common era direction, so overlapping plates rank by the sampled elevation
+    // (timefly_core::globe::ranking_surface_km); elsewhere the depth of the detailed surface
+    // at the patch's own point.
     @builtin(frag_depth) depth: f32,
 }
 
@@ -896,18 +894,29 @@ fn fragment(in: PieceOut) -> PieceFragment {
     let found = entry.x != NO_ENTRY;
     let list = select(0u, list_flags[entry.y], found);
     let w = endpoint_weights(plate.flags, list);
+    // The shading's derivatives take every endpoint with a rotation, as the vertices do past
+    // the plate's cells: a 2x2 quad that straddles the plate's rim or a change of interval
+    // list then differences one continuous surface, not the drawn one against nothing.
+    let w_all = endpoint_weights(plate.flags, LIST_VALID_SOURCE0 | LIST_VALID_SOURCE1);
     // The era direction every plate at this pixel shares (pixel_era_dir uses no derivatives).
     let d_rank = pixel_era_dir(in.clip, in.world);
-    let seam = plate_seam(plate_index, p, d_rank);
-    let elev = plate_elevation(plate, w, p);
+    let seam = seam_at(p);
     // A skirt's pixel footprint on the surface it uncovers.
     let rank_footprint = pixel_footprint_m(dpdx(d_rank), dpdy(d_rank));
-    let fine = plate_fine(plate, w, p, d_rank, seam, footprint);
+    let elev_all = plate_elevation(plate, w_all, p);
+    let fine_all = plate_fine(plate, w_all, p, d_rank, seam, footprint);
     // The detail's lift over the frames' (km): the vertices stand at the detail of their
     // spacing, and the shading takes the whole difference, as the recent globe does.
-    let extra = (max(fine, 0.0) - max(elev, 0.0)) * params.shape.y / 1000.0;
+    let extra = (max(fine_all, 0.0) - max(elev_all, 0.0)) * params.shape.y / 1000.0;
     let dhx = dpdx(extra);
     let dhy = dpdy(extra);
+    // The pixel's own surface, where its cell's list leaves an endpoint out.
+    var elev = elev_all;
+    var fine = fine_all;
+    if any(w != w_all) {
+        elev = plate_elevation(plate, w, p);
+        fine = plate_fine(plate, w, p, d_rank, seam, footprint);
+    }
     // timefly_core::globe::piece_visible: the plate's cell accepts the current age.
     if !found || (list & LIST_VALID_NOW) == 0u {
         discard;
@@ -950,7 +959,7 @@ fn fragment(in: PieceOut) -> PieceFragment {
     if !(fine > 0.0) {
         discard;
     }
-    if seam > 0.0 {
+    if seam > 0.0 || era_overlap(plate_index, d_rank) {
         // Where plates meet or overlap, rank at the pixel's common era direction: plates tied
         // there get bit-identical depths and the draw order breaks the tie.
         let elev_rank = era_elevation(plate, w, d_rank);

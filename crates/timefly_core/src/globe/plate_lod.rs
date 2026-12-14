@@ -20,10 +20,12 @@
 //! only [`skirt_flare_rad`] past the plate's own cells ([`FootprintTable::skirt_source`]).
 //!
 //! **Seams** ([`seam_weights`]): a footprint cell is a seam where it, or a neighbour, is not
-//! owned by exactly one and the same plate. The shader filters the weights bilinearly, keys the
-//! detail noise on the era-frame direction near seams (so overlapping plates draw one noise
-//! field), and ranks overlapping plates there at the pixel's common era direction, as
-//! [`super::rendered_surface`] does.
+//! owned by exactly one and the same plate. The shader filters the weights bilinearly and keys
+//! the detail noise on the era-frame direction near seams (so plates that meet draw one noise
+//! field). Near seams, and where another plate has land in era space ([`EraCandidates`]),
+//! plates rank at the pixel's common era direction, as [`super::rendered_surface`] does; the
+//! era-space overlap switches only that depth, never the noise key, so the other plate's
+//! straight cell edges draw no line through the visible plate's detail.
 
 use std::collections::{HashMap, HashSet};
 
