@@ -96,7 +96,13 @@ fn the_throttle_keys_do_nothing() {
     app.update();
     let throttles = app.world().resource::<Throttles>();
     assert_eq!((throttles.cruise(), throttles.climb()), (0.0, 0.0));
-    assert_eq!(movement(&app).pitch, 1.0, "the up arrow tilts the view");
+    let m = movement(&app);
+    assert_eq!(m.pitch, 0.0, "no key tilts the view");
+    assert_eq!(
+        m.move_local,
+        Vec3::new(0.0, -1.0, -1.0),
+        "descends and flies forward"
+    );
 }
 
 #[test]
