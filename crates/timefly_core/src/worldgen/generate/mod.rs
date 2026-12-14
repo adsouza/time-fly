@@ -2002,8 +2002,8 @@ fn chamfer_km(mut d: Vec<f32>, res: u32) -> Vec<f32> {
         .collect()
 }
 
-/// Applies built-works grading, navigation canals (when supplied) and recorded-city footprints
-/// to a region grid after the ecology and land-use post-passes, in canonical order.
+/// Applies built-works grading, navigation canals (when supplied), recorded-city footprints and
+/// airport grounds to a region grid after the ecology and land-use post-passes, in canonical order.
 pub fn finalize_grid(
     grid: &mut RegionGrid,
     canal_courses: Option<&crate::landmarks::canals::Courses>,
@@ -2028,6 +2028,7 @@ pub async fn finalize_grid_sliced(
     }
     checkpoint.checkpoint().await;
     crate::settlement::footprint::lay(grid, crate::settlement::recorded::shipped_cities());
+    crate::works::clear_airport_grounds(grid);
     checkpoint.checkpoint().await;
     crate::region::strata::lay(grid);
     grid.inner.surveyed_land = survey::project(&grid.spec, grid.inner.size_m, checkpoint).await;

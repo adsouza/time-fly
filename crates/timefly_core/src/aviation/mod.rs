@@ -352,6 +352,64 @@ pub fn strips(spec: &RegionSpec) -> Vec<Strip> {
         .filter(Strip::inside)
         .collect()
 }
+/// How far (m) a trunk or hub airport's grounds reach past its strips' clearances: across the
+/// strips, and beyond their ends. That is its fenced land (taxiways, aprons, terminals, approach
+/// lights), where no village stands and no crop grows. Lattice hamlets with their fields stood
+/// between Karachi's runways in 1991 and today (bug shots, 2026-12-14).
+pub const GROUNDS_ACROSS_M: f64 = 1_000.;
+pub const GROUNDS_ALONG_M: f64 = 300.;
+/// A trunk or hub airport's grounds, region-local: a rectangle round its strips along the first
+/// strip's heading ([`grounds`]).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Grounds {
+    pub centre: DVec2,
+    /// The unit heading of its first strip.
+    pub axis: DVec2,
+    /// Half its length along `axis` and its width across it.
+    pub half: DVec2,
+}
+impl Grounds {
+    /// Whether region-local `p` lies on the grounds or within `margin` (m) of them.
+    pub fn contains(&self, p: DVec2, margin: f64) -> bool {
+        let d = p - self.centre;
+        d.dot(self.axis).abs() <= self.half.x + margin
+            && d.dot(self.axis.perp()).abs() <= self.half.y + margin
+    }
+}
+/// The grounds of the region's trunk and hub airports at its age: each airport's land strips'
+/// clearances, bounded along its first strip and widened by [`GROUNDS_ALONG_M`] and
+/// [`GROUNDS_ACROSS_M`]. Smaller fields keep only their strips' clearances.
+pub fn grounds(spec: &RegionSpec) -> Vec<Grounds> {
+    airports(spec)
+        .into_iter()
+        .filter(|a| matches!(a.tier, Tier::Trunk | Tier::Hub))
+        .filter_map(|a| {
+            let land: Vec<&Strip> = a.strips.iter().filter(|s| s.surface != 2).collect();
+            let first = land.first()?;
+            let (axis, origin) = (first.dir, first.a);
+            let mut lo = DVec2::splat(f64::INFINITY);
+            let mut hi = DVec2::splat(f64::NEG_INFINITY);
+            for s in &land {
+                for along in [0., s.length] {
+                    for side in [-1., 1.] {
+                        let d = s.point(along, side * s.clearance()) - origin;
+                        let q = DVec2::new(d.dot(axis), d.dot(axis.perp()));
+                        lo = lo.min(q);
+                        hi = hi.max(q);
+                    }
+                }
+            }
+            let reach = DVec2::new(GROUNDS_ALONG_M, GROUNDS_ACROSS_M);
+            let (lo, hi) = (lo - reach, hi + reach);
+            let mid = 0.5 * (lo + hi);
+            Some(Grounds {
+                centre: origin + axis * mid.x + axis.perp() * mid.y,
+                axis,
+                half: 0.5 * (hi - lo),
+            })
+        })
+        .collect()
+}
 impl Strip {
     /// Whether the strip lies inside the region, where it is drawn and graded.
     pub fn inside(&self) -> bool {
