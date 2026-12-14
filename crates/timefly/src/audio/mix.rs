@@ -115,6 +115,20 @@ pub fn pan(toward: Vec3, right: Vec3) -> f32 {
     0.8 * dir.dot(right.normalize_or_zero()).clamp(-1.0, 1.0)
 }
 
+/// How loud a source is at `distance_m` (dB, relative to its level close by), or `None` past
+/// its reach: full within a twentieth of the reach, then 6 dB quieter for each doubling of the
+/// distance (as sound spreads in the open), and fading to silence over the last quarter.
+pub fn distance_db(distance_m: f32, reach_m: f32) -> Option<f32> {
+    // A NaN distance is out of hearing too.
+    if distance_m.is_nan() || distance_m >= reach_m {
+        return None;
+    }
+    let near = reach_m / 20.0;
+    let spread = -20.0 * (distance_m.max(near) / near).log10();
+    let edge = ((reach_m - distance_m) / (0.25 * reach_m)).min(1.0);
+    Some((spread + amplitude_db(edge)).max(SILENCE_DB))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -187,6 +201,22 @@ mod tests {
         assert_eq!(bump_gain_db(4.0), 0.0);
         assert_eq!(bump_gain_db(9.0), 0.0);
         assert!(bump_gain_db(1.0) < bump_gain_db(2.0));
+    }
+
+    #[test]
+    fn sound_fades_with_distance_and_stops_at_its_reach() {
+        assert_eq!(distance_db(0.0, 100.0), Some(0.0));
+        assert_eq!(distance_db(5.0, 100.0), Some(0.0));
+        let ten = distance_db(10.0, 100.0).unwrap();
+        assert!((ten + 6.02).abs() < 0.01, "{ten}");
+        let mut last = 0.0;
+        for d in 6..100 {
+            let db = distance_db(d as f32, 100.0).unwrap();
+            assert!(db < last, "{d}: {db}");
+            last = db;
+        }
+        assert_eq!(distance_db(100.0, 100.0), None);
+        assert_eq!(distance_db(f32::NAN, 100.0), None);
     }
 
     #[test]

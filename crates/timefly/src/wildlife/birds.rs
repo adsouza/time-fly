@@ -45,6 +45,8 @@ const HEAD: Vec3 = Vec3::new(0.063, 0.213, 0.);
 const NEST: Vec3 = Vec3::new(-0.37, 0.049, 0.);
 
 pub(crate) fn install(app: &mut App) {
+    // Birds call when they notice the fly; registered here too for apps that add only birds.
+    app.add_message::<crate::audio::SoundAt>();
     app.add_systems(Startup, setup).add_systems(
         PostUpdate,
         (
@@ -405,6 +407,7 @@ fn setup(
     add(eggs, [190, 225, 218], Part::Nest);
 }
 
+#[allow(clippy::too_many_arguments)]
 fn draw(
     view: Option<Res<PlantView>>,
     tiles: Res<PlantTiles>,
@@ -412,6 +415,7 @@ fn draw(
     time: Res<Time>,
     cached: Query<&Perches>,
     mut watching: Local<std::collections::HashMap<u32, Response>>,
+    mut calls: MessageWriter<crate::audio::SoundAt>,
     mut slots: Query<(
         &Slot,
         &mut Transform,
@@ -478,7 +482,16 @@ fn draw(
     ] {
         for (i, (_, p)) in near.into_iter().enumerate() {
             let response = watching.entry(p.seed).or_default();
-            poses[start + i] = Some(p.pose(&origin, camera, clock, time.delta_secs(), response));
+            let pose = p.pose(&origin, camera, clock, time.delta_secs(), response);
+            if pose.called
+                && let Some(voice) = super::voices::of_perched(pose.species)
+            {
+                calls.write(crate::audio::SoundAt {
+                    voice,
+                    at_m: p.root,
+                });
+            }
+            poses[start + i] = Some(pose);
         }
     }
     for (Slot(i, part), mut transform, mut visibility, collider) in &mut slots {
@@ -513,6 +526,8 @@ struct Pose {
     spread: f32,
     species: PerchedAnimal,
     nest: bool,
+    /// The animal has just noticed the fly (its call plays now).
+    called: bool,
 }
 
 impl Perch {
@@ -555,7 +570,7 @@ impl Perch {
         let phase = clock * rate + ((self.seed & 0xffffff) % 627) as f32 * 0.01;
         let idle = Quat::from_rotation_y(0.72 * phase.sin().powi(3))
             * Quat::from_rotation_z(0.16 * (phase * 2.).sin());
-        response.step(
+        let called = response.step(
             style,
             body.rotation.inverse() * (camera - body.translation) - pivot,
             dt,
@@ -574,6 +589,7 @@ impl Perch {
             spread: response.wing_spread(),
             species: self.species(),
             nest: self.has_nest(),
+            called,
         }
     }
 }

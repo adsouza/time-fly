@@ -1,0 +1,86 @@
+"""Makes the recorded-cue files that no CC0 recording fit, by synthesis (sound plan D1).
+
+    uv run --with numpy python tools/sounds/synth_cues.py crates/timefly/assets/sounds
+
+Writes animals/boom_1.ogg (a big flightless bird's low boom: ostriches, emus, terror birds) and
+animals/llama_hum_1.ogg (a llama's closed-mouth hum). Both are deterministic; ffmpeg encodes them
+as the other cues are (mono 44.1 kHz Vorbis q2, data/sounds/README.md). Their ledger entries in
+data/sounds/manifest.json point at this script.
+"""
+import os
+import subprocess
+import sys
+
+import numpy as np
+
+SR = 44100
+rng = np.random.default_rng(7)
+
+
+def smooth_env(n, attack, release):
+    t = np.arange(n) / SR
+    up = np.clip(t / attack, 0, 1)
+    down = np.clip((t[-1] - t) / release, 0, 1)
+    return np.sin(0.5 * np.pi * up) ** 2 * np.sin(0.5 * np.pi * down) ** 2
+
+
+def tone(f0, n, partials, vibrato=0.0, rate=5.0):
+    """A voiced tone whose pitch follows `f0` (an array, Hz) with the given partial levels."""
+    t = np.arange(n) / SR
+    f = f0 * (1 + vibrato * np.sin(2 * np.pi * rate * t))
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    return sum(a * np.sin(k * phase) for k, a in enumerate(partials, 1))
+
+
+def lowpass(x, cutoff):
+    a = np.exp(-2 * np.pi * cutoff / SR)
+    y = np.empty_like(x)
+    acc = 0.0
+    for i, v in enumerate(x):
+        acc = (1 - a) * v + a * acc
+        y[i] = acc
+    return y
+
+
+def boom():
+    """Three hoots, the last long, each a low voiced tone with a little breath."""
+    out = np.zeros(int(2.4 * SR))
+    for start, length, pitch in [(0.0, 0.28, 92.0), (0.42, 0.3, 90.0), (0.9, 1.1, 88.0)]:
+        n = int(length * SR)
+        f0 = pitch * np.linspace(1.04, 0.94, n)
+        voice = tone(f0, n, [1.0, 0.7, 0.45, 0.25, 0.12, 0.06], vibrato=0.01, rate=7.0)
+        breath = lowpass(rng.standard_normal(n), 500.0) * 0.6
+        s = int(start * SR)
+        out[s:s + n] += (voice + breath) * smooth_env(n, 0.06, 0.18)
+    return out
+
+
+def llama_hum():
+    """A nasal hum that rises then falls, like a questioning "mm-hm"."""
+    n = int(1.3 * SR)
+    t = np.linspace(0, 1, n)
+    f0 = 210 + 60 * np.sin(np.pi * np.clip(t * 1.3, 0, 1)) - 30 * t
+    # Nasal: strong low partials, a dip around 600-900 Hz, some energy near 2 kHz.
+    partials = [1.0, 0.55, 0.12, 0.05, 0.03, 0.03, 0.02, 0.05, 0.07, 0.05, 0.03]
+    voice = tone(f0, n, partials, vibrato=0.012, rate=5.5)
+    breath = lowpass(rng.standard_normal(n), 1500.0) * 0.04
+    return (voice + breath) * smooth_env(n, 0.12, 0.3)
+
+
+def write(x, path):
+    x = x / np.abs(x).max() * 10 ** (-1 / 20)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    subprocess.run(
+        ["ffmpeg", "-v", "quiet", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-",
+         "-c:a", "libvorbis", "-q:a", "2", path],
+        input=x.astype(np.float32).tobytes(), check=True)
+    print(path, os.path.getsize(path))
+
+
+def main():
+    root = sys.argv[1]
+    write(boom(), os.path.join(root, "animals/boom_1.ogg"))
+    write(llama_hum(), os.path.join(root, "animals/llama_hum_1.ogg"))
+
+
+main()

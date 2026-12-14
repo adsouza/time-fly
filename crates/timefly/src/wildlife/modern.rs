@@ -1059,14 +1059,31 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
 /// `phase`, `offset` setting one paw's strokes against the other's: each stroke pulls down the
 /// bark over most of its time and lifts back quickly, in bouts of a few seconds with pauses.
 pub(super) fn rake(clock: f32, phase: f32, offset: f32) -> f32 {
-    let bout = ((clock * 0.45 + phase).sin() * 2. + 0.6).clamp(0., 1.);
-    let stroke = ((clock * 1.6 + phase * 3. + offset) / std::f32::consts::TAU).rem_euclid(1.);
+    let bout = rake_bout(clock, phase);
+    let stroke = rake_strokes(clock, phase, offset).rem_euclid(1.);
     let down = if stroke < 0.7 {
         stroke / 0.7
     } else {
         (1. - stroke) / 0.3
     };
     bout * down
+}
+
+/// How strongly a clawing bear is raking at `clock` (0 between bouts, 1 mid-bout).
+fn rake_bout(clock: f32, phase: f32) -> f32 {
+    ((clock * 0.45 + phase).sin() * 2. + 0.6).clamp(0., 1.)
+}
+
+/// Strokes since the clock started: each whole number is a paw coming down onto the bark.
+fn rake_strokes(clock: f32, phase: f32, offset: f32) -> f32 {
+    (clock * 1.6 + phase * 3. + offset) / std::f32::consts::TAU
+}
+
+/// Whether a paw's stroke began between `before` and `clock` (s) during a bout, so the bark
+/// sounds as the claws bite.
+pub(super) fn rake_began(before: f32, clock: f32, phase: f32, offset: f32) -> bool {
+    rake_bout(clock, phase) > 0.5
+        && rake_strokes(before, phase, offset).floor() < rake_strokes(clock, phase, offset).floor()
 }
 
 /// How far a reared bear leans back from lying flat (radians): its back stands 20° short of
@@ -1623,6 +1640,21 @@ pub(super) mod years {
 mod tests {
     use super::years::{choose, coastal};
     use super::*;
+
+    #[test]
+    fn bark_sounds_once_per_stroke_as_the_claws_bite() {
+        let (phase, offset) = (0.37, 1.1);
+        let mut begun = 0;
+        for frame in 1..1800 {
+            let (before, clock) = ((frame - 1) as f32 / 60., frame as f32 / 60.);
+            if rake_began(before, clock, phase, offset) {
+                begun += 1;
+                assert!(rake(clock, phase, offset) < 0.1, "frame {frame}");
+            }
+        }
+        // 30 s at 1.6 rad/s is about 7.6 strokes, some of them in pauses between bouts.
+        assert!((3..=8).contains(&begun), "{begun}");
+    }
     #[test]
     fn feeding_hand_reaches_the_mouth_and_rests_on_the_ground() {
         let hand = |reach: f32| {

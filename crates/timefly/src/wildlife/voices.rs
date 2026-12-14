@@ -1,0 +1,149 @@
+//! What each animal sounds like when it notices the fly (sound plan PR 2). Extinct animals use
+//! a living relative's call, slowed for size; dinosaurs make closed-mouth bellows, not roars
+//! (sound plan D5). Animals with no fitting call, and bones, stay silent.
+use super::*;
+use crate::audio::{Cue, Voice};
+use cenozoic::Species;
+use modern::Animal;
+use timefly_core::fauna::ranges::PerchedAnimal;
+
+/// The voice of the animal drawn with model `kind`, if it calls.
+pub(super) fn of_kind(kind: usize) -> Option<Voice> {
+    use Cue::*;
+    let v = Voice::pitched;
+    Some(match kind {
+        BROWSER => v(Bellow, 0.55),
+        SLEEPER => v(Bellow, 0.7).at(-6.),
+        BONES => return None,
+        HORNED => v(Bellow, 0.65),
+        PLATED => v(Bellow, 0.7),
+        early::LYSTRO => v(Grunt, 0.8),
+        early::PROTERO => v(Hiss, 0.8),
+        early::PROCOLOPHONID => v(Hiss, 1.3).at(-6.),
+        early::SAIL => v(Hiss, 0.7),
+        early::ARTHRO | early::MEGANEURA => return None,
+        k if (cenozoic::BASE..modern::BASE).contains(&k) => {
+            return fossil(cenozoic::ALL[k - cenozoic::BASE]);
+        }
+        k if (modern::BASE..drinking::BASE).contains(&k) => {
+            return living(modern::ALL[k - modern::BASE]);
+        }
+        k if k == drinking::BASE => Voice::of(Trumpet),
+        k if k == drinking::BASE + 1 => v(Snort, 1.1),
+        herds::LIONESS => v(Growl, 1.05),
+        k if k == desert::BASE || k == desert::BASE + 1 => v(Grunt, 0.75),
+        bears::CLAWING => Voice::of(BearGrowl),
+        boughs::DRAPED => v(Growl, 1.1).at(-4.),
+        _ => return None,
+    })
+}
+
+/// The voice of a perched bird or tree mammal (birds.rs).
+pub(super) fn of_perched(animal: PerchedAnimal) -> Option<Voice> {
+    use PerchedAnimal as P;
+    Some(match animal {
+        P::Songbird => Voice::of(Cue::Songbird),
+        P::Raptor => Voice::of(Cue::Raptor),
+        P::BaldEagle => Voice::pitched(Cue::Raptor, 1.1),
+        P::ScarletMacaw => Voice::pitched(Cue::Parrot, 0.9),
+        P::AfricanGrey => Voice::of(Cue::Parrot),
+        P::Eclectus => Voice::pitched(Cue::Parrot, 1.1),
+        P::AfricanScopsOwl => Voice::pitched(Cue::Owl, 1.4).at(-4.),
+        P::CommonMarmoset => Voice::pitched(Cue::Ape, 1.9).at(-6.),
+        P::RingTailedLemur => Voice::pitched(Cue::Ape, 1.5).at(-3.),
+        P::Koala | P::ThreeToedSloth => return None,
+    })
+}
+
+fn fossil(species: Species) -> Option<Voice> {
+    use Cue::*;
+    use Species::*;
+    let v = Voice::pitched;
+    Some(match species {
+        Gastornis => v(Boom, 0.8),
+        TerrorBird => v(Boom, 0.9),
+        Megacerops => v(Snort, 0.7),
+        Moropus => v(Snort, 0.8),
+        Rhino => v(Snort, 0.7),
+        Daeodon | Diprotodon => v(Grunt, 0.7),
+        GroundSloth => v(Grunt, 0.6),
+        Kangaroo => v(Grunt, 1.3).at(-6.),
+        Deinotherium | EarlyMammoth | StraightTusk | Woolly | Mastodon => v(Trumpet, 0.8),
+        SteppeMammoth | Columbian => v(Trumpet, 0.75),
+        GiantDeer => v(Deer, 0.8),
+        CaveLion => v(Growl, 0.9),
+        Smilodon => v(Growl, 0.95),
+        MarsupialLion => v(Growl, 1.05),
+        Glyptodont => v(Hiss, 0.7).at(-4.),
+        Aurochs | Buffalo => v(Moo, 0.9),
+        Bison => v(Moo, 0.85),
+        CaveBear => v(BearGrowl, 0.85),
+        MammothBones | HornedBones | BirdBones | CatBones => return None,
+    })
+}
+
+fn living(animal: Animal) -> Option<Voice> {
+    use Animal::*;
+    use Cue::*;
+    let v = Voice::pitched;
+    Some(match animal {
+        Dragon => v(Hiss, 0.9),
+        Python => Voice::of(Hiss),
+        Boa => v(Hiss, 0.9),
+        Tortoise => v(Hiss, 0.8).at(-6.),
+        LandIguana | MarineIguana => v(Hiss, 1.2).at(-6.),
+        Panda => v(Bleat, 0.85),
+        Elephant => Voice::of(Trumpet),
+        Giraffe => v(Snort, 0.85).at(-4.),
+        Rhino => v(Snort, 0.75),
+        Zebra => v(Snort, 1.1),
+        Tapir => v(Snort, 0.9).at(-3.),
+        Moose => v(Deer, 0.75),
+        Roo => v(Grunt, 1.3).at(-6.),
+        Grizzly => Voice::of(BearGrowl),
+        Polar => v(BearGrowl, 0.9),
+        Gorilla => v(Ape, 0.85),
+        Orangutan => Voice::of(Ape),
+        Walrus => v(Bellow, 1.1),
+        Tiger => v(Growl, 0.9),
+        Lion => Voice::of(Growl),
+        Leopard => v(Growl, 1.1).at(-3.),
+        SnowLeopard => v(Growl, 1.15).at(-3.),
+        Ostrich => Voice::of(Boom),
+        Dodo => v(Boom, 1.6).at(-6.),
+        Llama => Voice::of(LlamaHum),
+        // A colony's din stands for its penguins (colonies.rs).
+        Penguin => return None,
+        Peacock | Turtle | Armadillo | GiantAnteater => return None,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn dinosaurs_bellow_low_and_bones_are_silent() {
+        for kind in [BROWSER, HORNED, PLATED] {
+            let voice = of_kind(kind).unwrap();
+            assert_eq!(voice.cue, Cue::Bellow);
+            assert!(voice.rate < 0.8, "{kind}");
+        }
+        assert_eq!(of_kind(BONES), None);
+        let bones = cenozoic::BASE + Species::MammothBones as usize;
+        assert_eq!(of_kind(bones), None);
+    }
+
+    #[test]
+    fn every_living_and_fossil_kind_has_an_answer() {
+        // A new species must be placed in the tables above (the match is exhaustive); this
+        // just checks the index ranges line up with the model list.
+        let elephant = modern::BASE + Animal::Elephant as usize;
+        assert_eq!(of_kind(elephant).unwrap().cue, Cue::Trumpet);
+        let woolly = cenozoic::BASE + Species::Woolly as usize;
+        assert_eq!(of_kind(woolly).unwrap().cue, Cue::Trumpet);
+        assert_eq!(of_kind(drinking::BASE + 1).unwrap().cue, Cue::Snort);
+        assert_eq!(of_kind(bamboo::GROVE), None);
+        assert_eq!(of_kind(mangroves::INDEX), None);
+    }
+}

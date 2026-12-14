@@ -15,8 +15,10 @@
 //!   ([`plays_sound`]); they don't even open the audio device.
 //! - **Web.** Browsers start audio only after a click or a key press; `web_startup.js` resumes
 //!   the audio context at the first one.
+pub mod cues;
 pub mod manifest;
 pub mod mix;
+pub mod place;
 pub mod synth;
 
 use bevy::prelude::*;
@@ -26,7 +28,9 @@ use bevy_kira_audio::prelude::{
 };
 use std::{sync::Arc, time::Duration};
 
+pub use cues::{Cue, Voice};
 pub use mix::{SoundKey, SoundSettings};
+pub use place::{SoundAt, SoundLoop};
 
 use crate::fly_camera::{BumpSurface, FlyBumped};
 use crate::terrain::view::RegionCamera;
@@ -63,6 +67,9 @@ impl Plugin for SoundPlugin {
             .add_audio_channel_with_track::<Effects>(effects)
             .add_audio_channel_with_track::<Ambience>(ambience)
             .insert_resource(Buses(vec![effects_volume, ambience_volume]))
+            .add_message::<SoundAt>()
+            .init_resource::<place::CueBank>()
+            .init_resource::<place::Loops>()
             .insert_resource(SoundStore::for_this_machine())
             .add_systems(Startup, (load_settings, make_bank).chain())
             .add_systems(
@@ -71,6 +78,9 @@ impl Plugin for SoundPlugin {
                     sound_keys,
                     apply_volume.run_if(resource_exists_and_changed::<SoundSettings>),
                     play_bumps,
+                    place::preload,
+                    place::play_one_shots,
+                    place::run_loops,
                 )
                     .chain(),
             );
