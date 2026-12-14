@@ -11,6 +11,7 @@
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod capture;
+pub mod clip;
 pub mod dive_outline;
 pub mod material;
 pub mod mesh;
@@ -49,8 +50,8 @@ use crate::region::tiles::TileCache;
 use crate::time::GlobeTime;
 use material::{
     AtmosphereMaterial, CompositeMaterial, GlobeParams, OceanMaterial, PlateMaterial,
-    RecentGlobeMaterial, add_globe_shaders, list_flags, overview_image, overview_placeholder,
-    plate_gpu_data,
+    RecentGlobeMaterial, add_globe_shaders, clip_image, list_flags, overview_image,
+    overview_placeholder, plate_gpu_data, tile_weight_image,
 };
 use mesh::{
     IntervalList, PlatePieces, build_plate_pieces, cube_sphere, fullscreen_triangle,
@@ -357,6 +358,9 @@ struct GlobeScene {
     /// [`upload_overview`] replaces it).
     overview: Handle<Image>,
     overview_ready: bool,
+    /// The tile clipmap's 1′ and 2′ levels and the tiles' weights ([`clip`]).
+    clip: [Handle<Image>; 2],
+    tile_weights: Handle<Image>,
 }
 
 /// Plate geometry ready to attach to the scene on the next frame.
@@ -398,6 +402,8 @@ impl Plugin for GlobePlugin {
         .init_resource::<GlobeExaggeration>()
         .init_resource::<GlobeFlightState>()
         .init_resource::<GlobeLook>()
+        .init_resource::<clip::GlobeClip>()
+        .init_resource::<crate::region::globe_tiles::GlobeTileWants>()
         .insert_resource(probe.clone())
         .add_systems(Startup, spawn_globe_camera)
         .add_systems(OnEnter(GlobeLoadState::Ready), build_globe_geometry)
@@ -421,6 +427,7 @@ impl Plugin for GlobePlugin {
                 sync_exaggeration.in_set(GlobeExaggerationSync),
                 upload_overview,
                 sync_detail,
+                clip::follow_clip,
                 sync_sun,
                 sync_bridge_cameras.in_set(GlobeCameraSync),
                 track_render_status,
@@ -576,6 +583,8 @@ fn assemble_globe(
         .and_then(Camera::physical_target_size)
         .unwrap_or(UVec2::new(1280, 720));
     let overview = queue_scene_asset(&mut scene, &images, overview_placeholder());
+    let clip = [(); 2].map(|_| queue_scene_asset(&mut scene, &images, clip_image(&[])));
+    let tile_weights = queue_scene_asset(&mut scene, &images, tile_weight_image(&[]));
     let recent_target = queue_scene_asset(&mut scene, &images, bridge_target(size));
     let deep_target = queue_scene_asset(&mut scene, &images, bridge_target(size));
 
@@ -589,6 +598,9 @@ fn assemble_globe(
             plates: plates_buffer.clone(),
             list_flags: list_buffer.clone(),
             overview: overview.clone(),
+            clip_fine: clip[0].clone(),
+            clip_coarse: clip[1].clone(),
+            tile_weights: tile_weights.clone(),
         },
     );
     let ocean = queue_scene_asset(
@@ -609,6 +621,9 @@ fn assemble_globe(
             present: first.clone(),
             older: first,
             overview: overview.clone(),
+            clip_fine: clip[0].clone(),
+            clip_coarse: clip[1].clone(),
+            tile_weights: tile_weights.clone(),
         },
     );
     let composite = queue_scene_asset(
@@ -732,6 +747,8 @@ fn assemble_globe(
         view: None,
         overview,
         overview_ready: false,
+        clip,
+        tile_weights,
     });
     commands.remove_resource::<GlobePlateGeometry>();
     commands.insert_resource(PendingGlobeScene(pending));
@@ -986,6 +1003,9 @@ pub(crate) fn add_exaggeration_test_scene(
             plates: default(),
             list_flags: default(),
             overview: default(),
+            clip_fine: default(),
+            clip_coarse: default(),
+            tile_weights: default(),
         });
     let ocean = world
         .resource_mut::<Assets<OceanMaterial>>()
@@ -1002,6 +1022,9 @@ pub(crate) fn add_exaggeration_test_scene(
             older: default(),
             present: default(),
             overview: default(),
+            clip_fine: default(),
+            clip_coarse: default(),
+            tile_weights: default(),
         });
     world.insert_resource(GlobeScene {
         plate: plate.clone(),
@@ -1021,6 +1044,8 @@ pub(crate) fn add_exaggeration_test_scene(
         view: None,
         overview: default(),
         overview_ready: false,
+        clip: default(),
+        tile_weights: default(),
     });
     (plate, ocean, recent)
 }
