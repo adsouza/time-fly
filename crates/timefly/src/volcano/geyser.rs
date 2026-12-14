@@ -154,20 +154,34 @@ pub(super) struct Geyser {
     site: &'static Site,
     pub(super) spray: Spray,
     wind: Vec3,
+    /// The spring's bubbling between eruptions (a sound loop).
+    pub(super) pool: Entity,
 }
 
-pub(super) fn in_region(scene: &TerrainScene, wind: Vec2) -> Vec<Geyser> {
+pub(super) fn in_region(scene: &TerrainScene, wind: Vec2, commands: &mut Commands) -> Vec<Geyser> {
     sites(scene.grid.spec)
-        .map(|(site, x, z)| Geyser {
-            site,
-            spray: Spray::new(
-                DVec3::new(x, flight_surface_m(&scene.grid, &scene.settings, x, z), z),
-                2000.,
-                site.period_s,
-            ),
-            wind: Vec3::new(wind.x, 0., wind.y),
+        .map(|(site, x, z)| {
+            let point = DVec3::new(x, flight_surface_m(&scene.grid, &scene.settings, x, z), z);
+            Geyser {
+                site,
+                spray: Spray::new(point, 2000., site.period_s),
+                wind: Vec3::new(wind.x, 0., wind.y),
+                pool: commands
+                    .spawn(crate::audio::SoundLoop {
+                        voice: crate::audio::Voice::of(crate::audio::Cue::HotSpring).at(-4.),
+                        at_m: point,
+                    })
+                    .id(),
+            }
         })
         .collect()
+}
+
+/// A geyser's eruption as heard: taller ones deeper and louder.
+fn eruption_voice(height_m: f32) -> crate::audio::Voice {
+    let rate = (25. / height_m.max(2.)).sqrt().clamp(0.75, 1.4);
+    let level = (6. * (height_m / 40.).log2()).clamp(-10., 3.);
+    crate::audio::Voice::pitched(crate::audio::Cue::GeyserErupt, rate).at(level)
 }
 
 impl Geyser {
@@ -180,6 +194,7 @@ impl Geyser {
         meshes: &mut Assets<Mesh>,
         materials: &mut Assets<StandardMaterial>,
     ) {
+        let before = self.spray.elapsed_s;
         self.spray
             .update(fly, dt, commands, meshes, materials, |t, fade| {
                 Some(fountain(
@@ -190,6 +205,15 @@ impl Geyser {
                     fade,
                 ))
             });
+        if self.spray.passed(before, self.site.delay_s) {
+            crate::audio::play_at(
+                commands,
+                crate::audio::SoundAt {
+                    voice: eruption_voice(self.site.height_m),
+                    at_m: self.spray.point,
+                },
+            );
+        }
     }
 }
 
@@ -441,7 +465,9 @@ mod tests {
             site: &SITES[0],
             spray: Spray::new(DVec3::ZERO, 2000., SITES[0].period_s),
             wind: Vec3::X,
+            pool: Entity::PLACEHOLDER,
         };
+        world.init_resource::<Messages<crate::audio::SoundAt>>();
         let mut step = |fly, dt| {
             geyser.update(
                 fly,
@@ -469,5 +495,8 @@ mod tests {
         assert_eq!(step(Some(DVec3::X * 2000.), 1.), None);
         assert_eq!(step(near, 0.).unwrap().1, quiet.1);
         assert_eq!(step(None, 0.), None);
+        // Each eruption the fly is near for is heard once as it starts.
+        let heard = world.resource::<Messages<crate::audio::SoundAt>>().len();
+        assert!((1..=2).contains(&heard), "{heard}");
     }
 }

@@ -74,11 +74,23 @@ pub enum Cue {
     SailCreak,
     /// Oars pulling through water (a loop).
     Oars,
+    /// A geyser's eruption: the roar and rush of water and steam.
+    GeyserErupt,
+    /// Hot springs and mud pots bubbling (a loop).
+    HotSpring,
+    /// A restless volcano's deep rumble (a loop).
+    VolcanoRumble,
+    /// A volcano's belch or a lava fountain's burst: a distant boom.
+    VolcanoBlast,
+    /// A lava lake's gloop and crackle (a loop).
+    LavaLake,
+    /// A fumarole's steady hiss (a loop).
+    Fumarole,
 }
 
 impl Cue {
     /// Every cue, for preloading and the tests.
-    pub const ALL: [Cue; 34] = [
+    pub const ALL: [Cue; 40] = [
         Cue::Songbird,
         Cue::Raptor,
         Cue::Parrot,
@@ -113,6 +125,12 @@ impl Cue {
         Cue::BoatMotor,
         Cue::SailCreak,
         Cue::Oars,
+        Cue::GeyserErupt,
+        Cue::HotSpring,
+        Cue::VolcanoRumble,
+        Cue::VolcanoBlast,
+        Cue::LavaLake,
+        Cue::Fumarole,
     ];
 
     /// The cue's files under `assets/sounds/`.
@@ -160,6 +178,12 @@ impl Cue {
             BoatMotor => &["vehicles/boat_motor.ogg"],
             SailCreak => &["vehicles/sail_creak.ogg"],
             Oars => &["vehicles/oars.ogg"],
+            GeyserErupt => &["earth/geyser_1.ogg", "earth/geyser_2.ogg"],
+            HotSpring => &["earth/hot_spring.ogg"],
+            VolcanoRumble => &["earth/volcano_rumble.ogg"],
+            VolcanoBlast => &["earth/volcano_blast_1.ogg", "earth/volcano_blast_2.ogg"],
+            LavaLake => &["earth/lava_lake.ogg"],
+            Fumarole => &["earth/fumarole.ogg"],
         }
     }
 
@@ -173,7 +197,12 @@ impl Cue {
             Raptor | Ape | Growl | BearGrowl | Boom => 180.0,
             Trumpet | Bellow => 300.0,
             PenguinColony => 400.0,
-            SailCreak | Oars => 60.0,
+            SailCreak | Oars | HotSpring => 60.0,
+            Fumarole => 250.0,
+            LavaLake => 500.0,
+            GeyserErupt => 900.0,
+            VolcanoRumble => 4000.0,
+            VolcanoBlast => 8000.0,
             CableCar | TramBell => 150.0,
             Tram | BoatMotor => 250.0,
             DieselTrain | ElectricTrain | ShipEngine => 500.0,
@@ -200,6 +229,10 @@ impl Cue {
                 | BoatMotor
                 | SailCreak
                 | Oars
+                | HotSpring
+                | VolcanoRumble
+                | LavaLake
+                | Fumarole
         )
     }
 }

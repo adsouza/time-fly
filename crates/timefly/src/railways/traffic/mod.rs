@@ -401,14 +401,7 @@ impl Dispatcher {
                     voice: sounds(stock[0], TRAM).1,
                     at_m: view.origin + run.route.at(run.nose).as_dvec3(),
                 };
-                // Only where the sound messages are registered (not in bare test worlds).
-                commands.queue(move |world: &mut World| {
-                    if let Some(mut calls) =
-                        world.get_resource_mut::<Messages<crate::audio::SoundAt>>()
-                    {
-                        calls.write(call);
-                    }
-                });
+                crate::audio::play_at(commands, call);
             }
             state.run = Some(run);
         }

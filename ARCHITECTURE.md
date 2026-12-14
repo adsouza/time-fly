@@ -720,6 +720,12 @@ way (engines by hull length, oars, sailing ships' creaking timbers) sound too. A
 entity that moves by its transform is marked `audio::Carried`, and `place::follow_carriers`
 keeps its place on the entity (silent while hidden).
 
+The earth sounds too (`volcano`): each geyser's spring bubbles and its eruption roars as it
+starts (deeper for taller geysers), each drawn vent carries a loop (a plume's rumble, a lava
+lake's gloop, a fumarole's hiss), restless volcanoes belch on a rhythm of their own, and lava
+fountains boom as they burst. Code with only `Commands` sends a one-shot with
+`audio::play_at`, which drops it where the sound messages aren't registered.
+
 ## Native and web
 
 The same code builds for both targets. The main differences are:

@@ -289,6 +289,70 @@
       "edits": "cut 3.61-5.88 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
     },
     {
+      "file": "earth/fumarole.ogg",
+      "title": "Steam.wav",
+      "author": "sniperous",
+      "source": "https://freesound.org/people/sniperous/sounds/365071/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.50-7.50 s, mono 44.1 kHz, 60 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "earth/geyser_1.ogg",
+      "title": "Spouting Horn Kauai.wav",
+      "author": "tec_studio",
+      "source": "https://freesound.org/people/tec_studio/sounds/222642/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.40-6.44 s, mono 44.1 kHz, 30 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "earth/geyser_2.ogg",
+      "title": "steam sfx.wav",
+      "author": "adr1911",
+      "source": "https://freesound.org/people/adr1911/sounds/542585/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.00-5.40 s, mono 44.1 kHz, 30 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "earth/hot_spring.ogg",
+      "title": "Hot Bubbling Mud",
+      "author": "Breviceps",
+      "source": "https://freesound.org/people/Breviceps/sounds/456806/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.30-12.30 s, mono 44.1 kHz, 40 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "earth/lava_lake.ogg",
+      "title": "Lava Loop 1",
+      "author": "Fission9",
+      "source": "https://freesound.org/people/Fission9/sounds/474849/",
+      "licence": "CC0-1.0",
+      "edits": "cut 1.00-15.00 s, mono 44.1 kHz, 30 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "earth/volcano_blast_1.ogg",
+      "title": "Distant Boom.wav",
+      "author": "Henrythetrain",
+      "source": "https://freesound.org/people/Henrythetrain/sounds/142598/",
+      "licence": "CC0-1.0",
+      "edits": "cut 2.37-9.42 s, mono 44.1 kHz, 20 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "earth/volcano_blast_2.ogg",
+      "title": "Explosion Distant ",
+      "author": "Johnnyfarmer",
+      "source": "https://freesound.org/people/Johnnyfarmer/sounds/209769/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.20-3.40 s, mono 44.1 kHz, 20 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "earth/volcano_rumble.ogg",
+      "title": "Earthquake in cave",
+      "author": "Bertsz",
+      "source": "https://freesound.org/people/Bertsz/sounds/524307/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.50-13.50 s, mono 44.1 kHz, 20 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
       "file": "vehicles/boat_motor.ogg",
       "title": "River Motor Boat Jungle Cruise.wav",
       "author": "paulprit",
