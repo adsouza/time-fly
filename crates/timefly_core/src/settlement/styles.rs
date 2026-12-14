@@ -489,6 +489,8 @@ pub const CAPTION_REGIONS: &[&str] = &[
     "thirteen-colonies",
     "maya-lowlands",
     "mexico",
+    "peru",
+    "transoxiana",
     "greater-antilles",
     "cuba",
     "hispaniola",
