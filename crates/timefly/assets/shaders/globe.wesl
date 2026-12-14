@@ -1187,7 +1187,11 @@ fn fragment(in: PieceOut) -> PieceFragment {
     // step 6, the globe bench), which before cost as much as a drawn pixel.
     let own = found && !skirt && (list & LIST_VALID_NOW) != 0u && w.x + w.y > 0.0;
     let own_f = select(0.0, 1.0, own);
-    let needed = own || dpdxFine(own_f) != 0.0 || dpdyFine(own_f) != 0.0;
+    // Both derivatives unconditionally: `||` short-circuits, and a derivative behind it is in
+    // non-uniform control flow, which Chrome's compiler (Tint) rejects.
+    let own_dx = dpdxFine(own_f);
+    let own_dy = dpdyFine(own_f);
+    let needed = own || own_dx != 0.0 || own_dy != 0.0;
     let w_detail = select(vec2<f32>(0.0), w_all, needed);
     let elev_all = plate_elevation(plate, w_detail, p);
     let fine_all = plate_fine(plate, w_detail, p, d_rank, seam, footprint);
