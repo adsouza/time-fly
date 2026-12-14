@@ -27,6 +27,10 @@ const DEGREE_M: f64 = std::f64::consts::PI * 6_371_000.0 / 180.0;
 const LAWN_SHARE: f64 = 0.12;
 const MAX_LAWN_M: f64 = 4.0;
 const MIN_LAWN_M: f64 = 1.5;
+/// A mapped play area's largest halves (m, along and across): the rest of a larger mapped area
+/// is lawn round it. Its smallest half across, however wide the lawn.
+const MAX_PAD_HALF_M: [f64; 2] = [18.0, 12.0];
+const MIN_PAD_HALF_M: f64 = 3.0;
 /// How far (m) along its long side a playground's bearing is measured in the region's frame.
 const BEARING_PROBE_M: f64 = 10.0;
 
@@ -75,10 +79,21 @@ impl MappedPlayground {
     }
 }
 
-/// The lawn (m) round a mapped play area of `half` extents.
+/// The lawn (m) round a mapped play area of `half` extents: a narrow edge, or, round a large
+/// area (a park mapped as a playground: Tokyo's 120 m squares), whatever leaves a play area of
+/// at most [`MAX_PAD_HALF_M`].
 pub fn lawn_m(half: [f64; 2]) -> f64 {
-    let lawn = (LAWN_SHARE * 2.0 * half[0].min(half[1])).min(MAX_LAWN_M);
-    if lawn < MIN_LAWN_M { 0.0 } else { lawn }
+    let edge = (LAWN_SHARE * 2.0 * half[0].min(half[1])).min(MAX_LAWN_M);
+    let edge = if edge < MIN_LAWN_M { 0.0 } else { edge };
+    let [long, short] = if half[0] >= half[1] {
+        half
+    } else {
+        [half[1], half[0]]
+    };
+    edge.max(long - MAX_PAD_HALF_M[0])
+        .max(short - MAX_PAD_HALF_M[1])
+        .min(short - MIN_PAD_HALF_M)
+        .max(0.0)
 }
 
 /// The playgrounds in a `TPG1` table (module docs), sorted by latitude.
@@ -209,7 +224,10 @@ mod tests {
     fn a_small_play_area_has_no_lawn() {
         assert_eq!(lawn_m([4.0, 3.0]), 0.0);
         assert!((lawn_m([20.0, 10.0]) - 2.4).abs() < 1e-9);
-        assert_eq!(lawn_m([60.0, 60.0]), MAX_LAWN_M);
+        assert!((lawn_m([12.0, 8.0]) - 1.92).abs() < 1e-9);
+        // A park mapped as a playground: a play area of at most 36 by 24 m in a lawn.
+        assert_eq!(lawn_m([60.0, 60.0]), 48.0);
+        assert_eq!(lawn_m([30.0, 9.0]), 12.0f64.min(9.0 - MIN_PAD_HALF_M));
     }
 
     #[test]

@@ -66,6 +66,9 @@ pub const MAPPED_PLAYGROUND_REACH_M: f64 = 200_000.0;
 /// The share of a mapped playground's halves that must be clear of mapped buildings: a mapped
 /// play area may touch the buildings round it, but not stand on them.
 pub const MAPPED_PLAYGROUND_CORE: f64 = 0.6;
+/// How far (m) past a tile's edge a mapped playground's park still keeps the tile's generated
+/// houses off it (a house standing across the edge).
+pub const MAPPED_PLAYGROUND_KEEP_OFF_M: f64 = 100.0;
 
 /// A settlement tile's side (m).
 pub const SETTLEMENT_TILE_M: f64 = 4_000.0;
@@ -1106,11 +1109,23 @@ impl TileJob {
     }
 
     /// Stands the region's mapped playgrounds whose centres lie in this tile, where the
-    /// middle of each is clear of the mapped buildings, railways, landmarks and water.
+    /// middle of each is clear of the mapped buildings, railways, landmarks and water, and keeps
+    /// every generated house and road off the parks of those in and near it (Paris's and Tokyo's
+    /// first renders had generated houses standing on mapped play areas).
     fn seat_mapped_playgrounds(&mut self, source: &SettlementSource) {
         let tile = self.key.rect();
+        let [x0, z0] = tile.min_m;
+        let (x1, z1) = (x0 + SETTLEMENT_TILE_M, z0 + SETTLEMENT_TILE_M);
         for p in source.mapped_playgrounds() {
             let [x, z] = p.park.centre;
+            let reach = MAPPED_PLAYGROUND_KEEP_OFF_M + p.park.half[0].hypot(p.park.half[1]);
+            if x < x0 - reach || x > x1 + reach || z < z0 - reach || z > z1 + reach {
+                continue;
+            }
+            let [a, b, c, d] = p.park.corners().map(DVec2::from);
+            let ground = Arc::make_mut(&mut self.survey.generated_only);
+            ground.insert([a, b, c]);
+            ground.insert([a, c, d]);
             if !tile.contains(x, z) {
                 continue;
             }
