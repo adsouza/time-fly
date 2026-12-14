@@ -231,10 +231,10 @@ mod tests {
                     d > fly_km + 100.0,
                     "{altitude}: {d} km vs the fly's {fly_km}"
                 );
-                // The highest drawn relief (Everest at the globe's full exaggeration) under the
-                // point is still further away along the same sight line.
+                // The highest drawn relief (Everest at the exaggeration the globe draws at this
+                // altitude) under the point is still further away along the same sight line.
                 let ground_km = (p - pose.eye).normalize();
-                let peak = timefly_core::globe::ELEVATION_EXAGGERATION * 8.85;
+                let peak = timefly_core::flight::cloud::globe_exaggeration(altitude) * 8.85;
                 let ray_to_ground = {
                     // Distance along the sight line to the sphere of radius R + peak.
                     let r = EARTH_RADIUS_KM + peak;
