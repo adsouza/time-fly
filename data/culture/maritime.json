@@ -3470,9 +3470,13 @@
         ],
         "note": "from Table Bay round the Cape and up the east coast by Durban, Mozambique, Zanzibar and Mombasa, round Cape Guardafui to Aden"
       },
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1872 CE", "1950 CE"],
       "traffic_per_100km": 0.3,
+      "calls": [
+        "era: the first regular steamers up the east coast were the Union Line's Zanzibar mail and British India's Aden–Zanzibar service of 1872 (owner's 1857 stop, 2026-12-13)"
+      ],
       "citations": [
+        "Munro, J. F. (2003). Maritime Enterprise and Empire: Sir William Mackinnon and His Business Network, 1823–93. Woodbridge: Boydell Press.",
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
       ]
     },
@@ -3605,9 +3609,13 @@
         ],
         "note": "from the Tagus by the Canaries and Cape Verde down the Guinea coast to Elmina and Lagos, past the Congo's mouth to Luanda and down to Table Bay"
       },
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1852 CE", "1950 CE"],
       "traffic_per_100km": 0.3,
+      "calls": [
+        "era: the African Steamship Company's first West African mail sailed in 1852 (owner's 1857 stop, 2026-12-13)"
+      ],
       "citations": [
+        "Davies, P. N. (1973). The Trade Makers: Elder Dempster in West Africa, 1852–1972. London: George Allen & Unwin.",
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
       ]
     },
@@ -3742,9 +3750,13 @@
         ],
         "note": "from Hakata through the Kanmon strait into the Suō sea, down the Bungo channel and round Shikoku's Pacific capes to the Kii channel and Osaka Bay; the Inland Sea's narrows are too tight for the lattice's sea, so the lane takes the outer coast"
       },
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1870 CE", "1950 CE"],
       "traffic_per_100km": 0.3,
+      "calls": [
+        "era: Japan's coastal steam lines began with Tsukumo Shokai (Mitsubishi) in 1870; before then the closed country's coastal trade sailed (owner's 1857 stop, 2026-12-13)"
+      ],
       "citations": [
+        "Wray, W. D. (1984). Mitsubishi and the N.Y.K., 1870–1914: Business Strategy in the Japanese Shipping Industry. Cambridge, MA: Harvard University Press.",
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
       ]
     },
@@ -4400,9 +4412,13 @@
         ],
         "note": "from the Tagus by the Cape Verdes across the Atlantic to Recife and Salvador, down the Brazilian coast by Rio de Janeiro to the Río de la Plata and Buenos Aires"
       },
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1851 CE", "1950 CE"],
       "traffic_per_100km": 0.3,
+      "calls": [
+        "era: the Royal Mail Steam Packet Company's Brazil and River Plate mail began in 1851 (owner's 1857 stop, 2026-12-13)"
+      ],
       "citations": [
+        "Bushell, T. A. (1939). Royal Mail: A Centenary History of the Royal Mail Line, 1839–1939. London: Trade and Travel Publications.",
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
       ]
     },
