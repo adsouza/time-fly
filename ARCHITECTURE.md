@@ -741,6 +741,12 @@ lakes, ice, the land's life by biome and era (songbirds from 50 Ma, jungle and c
 stop, voices and hooves before). Life fades fast with height; at most five beds play beside
 the wind.
 
+The game's own moments are synthesised at startup (`audio::synth::Gesture`) and played by
+`audio::gestures`: a gust and a dragonfly darting off once at launch (on the web, at the first
+click, when the browser lets audio start), a falling rush as a dive commits and a rising one as
+a climb starts (`NavPhaseChanged`), a soft tick when a slider or key time change passes a stop
+(`TimeChanged`, at most one every 60 ms), and a shutter when a bug shot is named (`LastShot`).
+
 ## Native and web
 
 The same code builds for both targets. The main differences are:
