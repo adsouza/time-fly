@@ -29,7 +29,7 @@ use std::{sync::Arc, time::Duration};
 
 pub use cues::{Cue, Voice};
 pub use mix::{SoundKey, SoundSettings};
-pub use place::{Carried, SoundAt, SoundLoop};
+pub use place::{Carried, SoundAt, SoundLoop, play_at};
 
 use crate::fly_camera::{BumpSurface, FlyBumped};
 use crate::terrain::view::RegionCamera;

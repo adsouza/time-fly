@@ -18,6 +18,13 @@ pub(super) struct Burst {
     phase: f32,
 }
 
+impl Burst {
+    /// Whether these are a lava lake's low splashes rather than a fountain's.
+    pub(super) fn splashes(&self) -> bool {
+        self.height < 60.
+    }
+}
+
 impl Fountain {
     pub(super) fn new(
         vent: &ActiveVent,

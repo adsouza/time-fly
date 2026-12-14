@@ -407,6 +407,16 @@ Vehicles, from Freesound (freesound.org), CC0 1.0 unless noted:
   "Tram on San Francisco's Market Street" by mhtaylor67
   "Tram_4.mp3" by SoundAppProject
 
+Geysers and volcanoes, from Freesound (freesound.org), CC0 1.0 unless noted:
+  "Distant Boom.wav" by Henrythetrain
+  "Earthquake in cave" by Bertsz
+  "Explosion Distant " by Johnnyfarmer
+  "Hot Bubbling Mud" by Breviceps
+  "Lava Loop 1" by Fission9
+  "Spouting Horn Kauai.wav" by tec_studio
+  "steam sfx.wav" by adr1911
+  "Steam.wav" by sniperous
+
 
 FONTS
 

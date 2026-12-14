@@ -48,6 +48,8 @@ struct Effect {
     point: DVec3,
     /// Radians per second of the lava crust's slow churn (V4); zero otherwise.
     churn: f32,
+    /// Seconds between a restless volcano's belches (and their offset), if it belches.
+    belch: Option<(f32, f32)>,
 }
 
 /// One reusable mesh per approaching spring or vent. Time starts on arrival and
@@ -69,6 +71,18 @@ impl Spray {
             elapsed_s: 0.,
             drawing: None,
         }
+    }
+
+    /// Whether the cycle passed `mark_s` (seconds into it) on the last update, while the fly
+    /// was in range: `before_s` is the cycle time before that update.
+    fn passed(&self, before_s: f32, mark_s: f32) -> bool {
+        let (after, mark) = (self.elapsed_s, mark_s.rem_euclid(self.period_s));
+        self.drawing.is_some()
+            && if after >= before_s {
+                before_s < mark && mark <= after
+            } else {
+                mark > before_s || mark <= after
+            }
     }
 
     fn remove(&mut self, commands: &mut Commands) {
@@ -129,6 +143,27 @@ impl Spray {
             self.drawing = Some((entity, handle));
         }
     }
+}
+
+/// How a vent sounds: a plume's deep rumble (louder with ash), a lava lake's gloop, a
+/// fumarole's hiss, a sulfur vent's fainter one.
+fn vent_voice(kind: ActivityKind, ash: bool) -> crate::audio::Voice {
+    use crate::audio::{Cue, Voice};
+    match kind {
+        ActivityKind::Plume => Voice::of(Cue::VolcanoRumble).at(if ash { 0. } else { -5. }),
+        ActivityKind::LavaLake => Voice::of(Cue::LavaLake),
+        ActivityKind::Fumarole => Voice::of(Cue::Fumarole),
+        ActivityKind::Sulfur => Voice::pitched(Cue::Fumarole, 1.2).at(-6.),
+    }
+}
+
+/// A restless volcano's belches: every 25 to 55 s (seconds, offset), steady for one vent.
+fn belch_rhythm(id: &str) -> (f32, f32) {
+    let seed = id
+        .bytes()
+        .fold(7_u32, |n, c| n.wrapping_mul(31).wrapping_add(u32::from(c)));
+    let period = 25. + (seed % 31) as f32;
+    (period, (seed / 31 % 97) as f32 / 97. * period)
 }
 
 /// At most eight plumes per region (D5), nearest the region centre first.
@@ -272,6 +307,7 @@ fn sync(
         }
         for mut geyser in effects.geysers.drain(..) {
             geyser.spray.remove(&mut commands);
+            commands.entity(geyser.pool).despawn();
         }
         effects.grid = Weak::new();
         let Some(scene) = scene.as_ref() else {
@@ -279,7 +315,7 @@ fn sync(
         };
         effects.grid = Arc::downgrade(&scene.grid);
         let wind = wind_axis(&scene.grid.spec.frame()).0.as_vec2();
-        effects.geysers = geyser::in_region(scene, wind);
+        effects.geysers = geyser::in_region(scene, wind, &mut commands);
         let active = activity(scene.grid.spec);
         for v in drawn(&active).into_iter().map(|i| &active[i]) {
             let sulfur = v.kind == ActivityKind::Sulfur;
@@ -322,6 +358,10 @@ fn sync(
                     NotShadowCaster,
                     RenderLayers::layer(TERRAIN_LAYER),
                     ScatterAnchor { local_m: point },
+                    crate::audio::SoundLoop {
+                        voice: vent_voice(v.kind, v.ash),
+                        at_m: point,
+                    },
                 ))
                 .id();
             let light = lake.then(|| {
@@ -351,6 +391,7 @@ fn sync(
                 night_only: sulfur,
                 // About one turn in 25 minutes: the crust drifts without spinning.
                 churn: if lake && !sulfur { 0.004 } else { 0. },
+                belch: (v.kind == ActivityKind::Plume).then(|| belch_rhythm(v.id)),
             });
         }
     }
@@ -372,8 +413,22 @@ fn sync(
     }
     let dusk = sun.get(scene.sun).is_ok_and(|s| s.illuminance < 3000.);
     let eye = fly.as_ref().map_or(DVec3::ZERO, |f| f.pos_m);
+    let now = time.elapsed_secs();
     for v in &mut effects.vents {
+        if let Some((period, offset)) = v.belch
+            && ((now + offset) / period).floor()
+                > ((now - time.delta_secs() + offset) / period).floor()
+        {
+            crate::audio::play_at(
+                &mut commands,
+                crate::audio::SoundAt {
+                    voice: crate::audio::Voice::of(crate::audio::Cue::VolcanoBlast),
+                    at_m: v.point + DVec3::Y * 150.,
+                },
+            );
+        }
         if let Some(fountain) = &mut v.fountain {
+            let before = fountain.spray.elapsed_s;
             let burst = &fountain.burst;
             fountain.spray.update(
                 fly.as_ref().map(|f| f.pos_m),
@@ -383,6 +438,17 @@ fn sync(
                 &mut materials,
                 |t, fade| burst.mesh(t, camera, fade),
             );
+            // Each fountain burst goes off with a boom; a lake's low splashes don't.
+            if !fountain.burst.splashes() && fountain.spray.passed(before, 0.) {
+                crate::audio::play_at(
+                    &mut commands,
+                    crate::audio::SoundAt {
+                        voice: crate::audio::Voice::pitched(crate::audio::Cue::VolcanoBlast, 1.2)
+                            .at(-4.),
+                        at_m: v.point,
+                    },
+                );
+            }
         }
         if v.churn != 0.
             && let Ok(mut transform) = transforms.get_mut(v.entity)
@@ -480,4 +546,27 @@ fn volcano_fumaroles_stay_low_and_plumes_are_capped_nearest_first() {
     // The four farthest plumes drop; the lake always draws.
     assert!(shown.iter().all(|&i| i >= 4));
     assert!(shown.contains(&12));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn plumes_rumble_and_belch_on_a_steady_rhythm_of_their_own() {
+        use crate::audio::Cue;
+        assert_eq!(
+            vent_voice(ActivityKind::Plume, true).cue,
+            Cue::VolcanoRumble
+        );
+        assert!(vent_voice(ActivityKind::Plume, false).level_db < 0.);
+        assert_eq!(vent_voice(ActivityKind::LavaLake, false).cue, Cue::LavaLake);
+        assert_eq!(vent_voice(ActivityKind::Fumarole, false).cue, Cue::Fumarole);
+        let (a, b) = (belch_rhythm("etna"), belch_rhythm("stromboli"));
+        assert_eq!(a, belch_rhythm("etna"));
+        assert_ne!(a, b);
+        for (period, offset) in [a, b] {
+            assert!((25. ..56.).contains(&period) && (0. ..period).contains(&offset));
+        }
+    }
 }

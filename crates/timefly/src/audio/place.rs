@@ -28,6 +28,16 @@ pub struct SoundAt {
     pub at_m: DVec3,
 }
 
+/// Sends `sound` from code that has only [`Commands`] (or runs in a bare test world): it is
+/// dropped where the sound messages aren't registered.
+pub fn play_at(commands: &mut Commands, sound: SoundAt) {
+    commands.queue(move |world: &mut World| {
+        if let Some(mut sounds) = world.get_resource_mut::<Messages<SoundAt>>() {
+            sounds.write(sound);
+        }
+    });
+}
+
 /// A source that sounds continuously while the camera is within its reach (a penguin colony,
 /// a geyser's roar, a passing train). Its place is the entity's `at_m`, kept current by its
 /// owner.
