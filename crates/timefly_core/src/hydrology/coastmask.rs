@@ -174,11 +174,115 @@ pub(crate) mod harbours {
         /// at the box's first lookup. The island table inflates to 95 MB, a second of work in
         /// CI's unoptimized zstd, and decoding it all at once inside the continental pass, on the
         /// compute pool every test shares, timed out region_loading's 0 ka pass (PR 424).
-        distance: OnceLock<Vec<i8>>,
+        distance: OnceLock<Tiles>,
+    }
+
+    /// A box's distances in [`TILE`]-cell square tiles: a tile far from any shore holds one
+    /// value (the distance saturates at ±1 km) and is kept as that value alone. All the boxes
+    /// inflate to about 105 MB whole and about 27 MB tiled; the continental pass reads nearly
+    /// every box, so the whole grids stayed in memory for the rest of the game.
+    struct Tiles {
+        /// Tiles per row.
+        across: usize,
+        /// Per tile, south to north and west to east: [`UNIFORM`] plus its one value as a byte,
+        /// or the index of its cells' first entry in `cells`.
+        tiles: Vec<u32>,
+        /// The mixed tiles' cells, [`TILE`] × [`TILE`] each, row by row (cells past the box's
+        /// edge repeat nothing and read 0).
+        cells: Vec<i8>,
+    }
+
+    /// A tile's side in cells.
+    const TILE: usize = 16;
+    /// Marks a tile of one value.
+    const UNIFORM: u32 = 1 << 31;
+
+    impl Tiles {
+        fn new(grid: &[u8], cols: usize, rows: usize) -> Self {
+            let across = cols.div_ceil(TILE);
+            let down = rows.div_ceil(TILE);
+            let mut tiles = Vec::with_capacity(across * down);
+            let mut cells = Vec::new();
+            for ty in 0..down {
+                for tx in 0..across {
+                    let (x0, y0) = (tx * TILE, ty * TILE);
+                    let (x1, y1) = ((x0 + TILE).min(cols), (y0 + TILE).min(rows));
+                    let first = grid[y0 * cols + x0];
+                    let uniform = (y0..y1).all(|y| {
+                        grid[y * cols + x0..y * cols + x1]
+                            .iter()
+                            .all(|&v| v == first)
+                    });
+                    if uniform {
+                        tiles.push(UNIFORM | u32::from(first));
+                        continue;
+                    }
+                    let at = u32::try_from(cells.len()).expect("shore tiles under 2 GB");
+                    assert!(at < UNIFORM, "shore tiles under 2 GB");
+                    tiles.push(at);
+                    for y in y0..y0 + TILE {
+                        for x in x0..x0 + TILE {
+                            let v = if x < x1 && y < y1 {
+                                grid[y * cols + x]
+                            } else {
+                                0
+                            };
+                            cells.push(v as i8);
+                        }
+                    }
+                }
+            }
+            cells.shrink_to_fit();
+            Self {
+                across,
+                tiles,
+                cells,
+            }
+        }
+
+        /// The distance at cell `(i, j)` (in [`STEP_M`]).
+        fn get(&self, i: usize, j: usize) -> i8 {
+            let tile = self.tiles[(j / TILE) * self.across + i / TILE];
+            if tile & UNIFORM != 0 {
+                tile as u8 as i8
+            } else {
+                self.cells[tile as usize + (j % TILE) * TILE + i % TILE]
+            }
+        }
+    }
+
+    #[cfg(test)]
+    #[test]
+    fn tiles_read_back_every_cell() {
+        for (cols, rows) in [(2, 2), (16, 16), (17, 33), (50, 41)] {
+            // Saturated land and water with a mixed shore band and a lone odd cell.
+            let grid: Vec<u8> = (0..cols * rows)
+                .map(|k| {
+                    let (x, y) = (k % cols, k / cols);
+                    match (x + y) as i32 - 30 {
+                        d if d < -4 => 127,
+                        d if d > 4 => (-128i8) as u8,
+                        d => (-d * 20) as i8 as u8,
+                    }
+                })
+                .enumerate()
+                .map(|(k, v)| if k == cols * rows / 2 { 3 } else { v })
+                .collect();
+            let tiles = Tiles::new(&grid, cols, rows);
+            for j in 0..rows {
+                for i in 0..cols {
+                    assert_eq!(
+                        tiles.get(i, j),
+                        grid[j * cols + i] as i8,
+                        "{cols}x{rows} ({i}, {j})"
+                    );
+                }
+            }
+        }
     }
 
     impl Harbour {
-        fn distance(&self) -> &[i8] {
+        fn distance(&self) -> &Tiles {
             self.distance.get_or_init(|| {
                 let mut out = Vec::with_capacity(self.cols * self.rows);
                 ruzstd::decoding::StreamingDecoder::new(self.packed)
@@ -186,7 +290,7 @@ pub(crate) mod harbours {
                     .read_to_end(&mut out)
                     .expect("harbour zstd");
                 assert_eq!(out.len(), self.cols * self.rows, "harbour {} size", self.id);
-                out.into_iter().map(|b| b as i8).collect()
+                Tiles::new(&out, self.cols, self.rows)
             })
         }
 
@@ -231,7 +335,7 @@ pub(crate) mod harbours {
             );
             let (fx, fy) = (x - i as f64, y - j as f64);
             let distance = self.distance();
-            let v = |i: usize, j: usize| f64::from(distance[j * self.cols + i]) * STEP_M;
+            let v = |i: usize, j: usize| f64::from(distance.get(i, j)) * STEP_M;
             let south = v(i, j) + (v(i + 1, j) - v(i, j)) * fx;
             let north = v(i, j + 1) + (v(i + 1, j + 1) - v(i, j + 1)) * fx;
             let metres_per_cell = self.cell.to_radians() * crate::region::frame::EARTH_RADIUS_M;
