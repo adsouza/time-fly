@@ -85,9 +85,11 @@ fn main() -> AppExit {
                     return;
                 }
                 advance_startup("WebGPU adapter check", "Checking graphics support…");
+                session.startup_stage("WebGPU adapter check");
                 let gpu = timefly::gpu::probe_browser().await;
                 if gpu.can_start() {
                     advance_startup("data tables", "Loading the world’s data…");
+                    session.startup_stage("data tables");
                     let ready = match tables.await {
                         Ok(ready) => ready,
                         Err(error) => {
@@ -97,6 +99,7 @@ fn main() -> AppExit {
                         }
                     };
                     advance_startup("renderer startup", "Starting the renderer…");
+                    session.startup_stage("renderer startup");
                     let _ = wasm_bindgen_futures::JsFuture::from(wait_for_startup_paint()).await;
                     let exit = timefly::app(&session, ready)
                         .add_systems(bevy::prelude::PreStartup, handoff_startup)

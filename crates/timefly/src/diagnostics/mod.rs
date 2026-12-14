@@ -186,6 +186,30 @@ impl Shared {
         Ok(())
     }
 
+    /// Web: adds a line with the wasm memory size to the flight recorder directly (it works
+    /// before the `App`'s log subscriber exists, and while the page is hidden) and saves the
+    /// log at once.
+    #[cfg(target_arch = "wasm32")]
+    pub(crate) fn note_and_save(&self, target: &str, message: &str) {
+        let (_, linear) = memory::web_memory();
+        let fields = linear.map_or_else(String::new, |b| {
+            format!(" wasm_memory_mib={:.1}", b as f64 / (1024.0 * 1024.0))
+        });
+        let line = recorder::format_line(
+            self.started.elapsed(),
+            &Level::INFO,
+            target,
+            message,
+            &fields,
+        );
+        if let Ok(mut recorder) = self.recorder.try_lock() {
+            recorder.push(line);
+        }
+        if let Err(e) = session::web::save_log(self) {
+            self.problem(e.to_string());
+        }
+    }
+
     /// Prints to stderr with the home directory replaced by `~`.
     pub fn eprint(&self, message: &str) {
         eprintln!("{}", report::redact(message, &self.home));
@@ -292,6 +316,15 @@ impl Session {
         self.shared.eprint(message);
     }
 
+    /// Web: records a startup stage before the `App` runs and saves the log at once, so a page
+    /// the browser kills during startup (out of memory, say) still leaves the stage it reached
+    /// and the wasm memory size (#516). The `App` saves the log every 2 s once it runs.
+    #[cfg(target_arch = "wasm32")]
+    pub fn startup_stage(&self, stage: &str) {
+        self.shared
+            .note_and_save("timefly::startup", &format!("startup stage: {stage}"));
+    }
+
     /// Where this session's log is, as shown to the player (home directory as `~`).
     pub fn log_location(&self) -> String {
         SessionInfo::of(&self.shared).log
@@ -384,7 +417,15 @@ pub fn start_web(args: LaunchArgs, run: impl FnOnce(Session) + 'static) {
         let session = start_session(args, now, session_id, held);
         let pending = lock(&session.shared.pending_notice).take();
         if let Some(pending) = pending {
-            notice::show_web_notice(session.shared.clone(), pending, move || run(session));
+            // The game hasn't started while the notice waits. "Report problem" opens GitHub in
+            // another tab, and Safari may later discard this one without a `pagehide`; that
+            // must not read as a crash with an empty log next time (#516).
+            let shared = session.shared.clone();
+            shared.update_record(|r| r.status = SessionStatus::Clean);
+            notice::show_web_notice(shared.clone(), pending, move || {
+                shared.update_record(|r| r.status = SessionStatus::Running);
+                run(session);
+            });
         } else {
             run(session);
         }

@@ -31,6 +31,43 @@ pub fn notice_text(saved: &str) -> String {
     )
 }
 
+/// The previous session's record, at the top of the web's downloaded log. When the page died
+/// before saving any log this is all there is: when it started, which build, and how far it got.
+#[cfg(any(target_arch = "wasm32", test))]
+fn session_summary(
+    id: &str,
+    record: Option<&super::session::SessionRecord>,
+    has_log: bool,
+) -> String {
+    use super::session::SessionStatus;
+    let Some(record) = record else {
+        return format!("Session:  {id} (no record saved)\n");
+    };
+    let status = match record.status {
+        SessionStatus::Running => "running when the page stopped (no clean exit or pagehide)",
+        SessionStatus::Clean => "closed normally",
+        SessionStatus::Crashed { panicked: true } => "crashed (panic)",
+        SessionStatus::Crashed { panicked: false } => "crashed (render or exit error)",
+    };
+    let frame = if record.reached_first_frame {
+        "yes"
+    } else {
+        "no (stopped during startup)"
+    };
+    let log = if has_log {
+        "saved"
+    } else {
+        "none: the page stopped before the first save (at each startup stage, then every 2 s)"
+    };
+    format!(
+        "Session:  {id}\nStarted:  {}\nBuild:    {}\nPlatform: {}\nStatus:   {status}\n\
+         First frame: {frame}\nLog:      {log}\n",
+        record.started_utc,
+        record.build.summary(),
+        record.platform.summary(),
+    )
+}
+
 /// "at <path>" for a native log file, "in <place>" for the web's browser storage.
 pub fn saved_phrase(location: &str, on_web: bool) -> String {
     if on_web {
@@ -408,7 +445,7 @@ mod web {
     use std::sync::Arc;
 
     use super::super::Shared;
-    use super::super::session::web::{crash_key, get, log_key};
+    use super::super::session::web::{crash_key, get, log_key, read_record};
     use super::{PendingNotice, open_report_page};
 
     const OVERLAY_STYLE: &str = "position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;\
@@ -427,14 +464,20 @@ mod web {
 
     /// The previous session's log (and crash report), for **Download log**.
     fn log_text(id: &str) -> Result<String, super::super::session::SessionError> {
+        let record = read_record(id)?;
+        let log = get(&log_key(id))?;
         let mut text = String::new();
         if let Some(report) = get(&crash_key(id))? {
             text.push_str(&report);
-            text.push_str("\n\n--- session log ---\n");
+            text.push_str("\n\n");
         }
-        text.push_str(&get(&log_key(id))?.unwrap_or_else(|| "(no log saved)".to_string()));
+        text.push_str(&super::session_summary(id, record.as_ref(), log.is_some()));
+        text.push_str("\n--- session log ---\n");
+        text.push_str(log.as_deref().unwrap_or(NO_LOG));
         Ok(text)
     }
+
+    const NO_LOG: &str = "(no log saved)";
 
     fn download(document: &Document, filename: &str, text: &str) -> Option<()> {
         let parts = js_sys::Array::of1(&text.into());
@@ -545,6 +588,29 @@ mod web {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_session_without_a_log_still_says_when_and_how_far_it_got() {
+        use super::super::session::{BuildInfo, PlatformInfo, SessionRecord, SessionStatus};
+        let record = SessionRecord {
+            id: "48cfe58d".into(),
+            started_utc: "2026-12-12T18:05:00Z".into(),
+            build: BuildInfo::current(),
+            platform: PlatformInfo::current(),
+            status: SessionStatus::Running,
+            reached_first_frame: false,
+            acknowledged: false,
+        };
+        let text = session_summary("48cfe58d", Some(&record), false);
+        assert!(text.contains("Started:  2026-12-12T18:05:00Z"), "{text}");
+        assert!(text.contains(&BuildInfo::current().summary()), "{text}");
+        assert!(text.contains("running when the page stopped"), "{text}");
+        assert!(text.contains("First frame: no"), "{text}");
+        assert!(text.contains("Log:      none"), "{text}");
+
+        let missing = session_summary("48cfe58d", None, false);
+        assert_eq!(missing, "Session:  48cfe58d (no record saved)\n");
+    }
 
     #[test]
     fn web_notice_says_in_browser_storage() {
