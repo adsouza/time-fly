@@ -48,11 +48,20 @@ fn lerp(a: f32, b: f32, t: f32) -> f32 {
     return a + (b - a) * t;
 }
 
+// dot(GRADIENTS[i], f) without the table: the gradients pair two axes (x and y for 0..3, x and
+// z for 4..7, y and z for 8..11) with bit 0 negating the first and bit 1 the second. Exact, as
+// the table's components are 0 and ±1; a table indexed per pixel is copied into each thread's
+// memory on some backends (Tint's Metal output among them).
+fn gradient_dot(i: u32, f: vec3<f32>) -> f32 {
+    let first = select(f.x, f.y, i >= 8u);
+    let second = select(f.y, f.z, i >= 4u);
+    return select(first, -first, (i & 1u) != 0u) + select(second, -second, (i & 2u) != 0u);
+}
+
 // Dot of the corner's gradient with the offset from that corner to the point.
 fn corner(cell: vec3<i32>, frac: vec3<f32>, d: vec3<i32>, seed: u32) -> f32 {
     let h = hash3(cell + d, seed);
-    let g = GRADIENTS[(h >> 16u) % 12u];
-    return dot(g, frac - vec3<f32>(d));
+    return gradient_dot((h >> 16u) % 12u, frac - vec3<f32>(d));
 }
 
 // Gradient noise at `frac` inside `cell`, within +-0.88 (peaks reach about 0.84), as pinned by

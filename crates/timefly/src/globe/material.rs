@@ -1098,6 +1098,11 @@ mod tests {
         use timefly_core::hydrology::globe_water::{RIVER_BUCKET_MARGIN_M, RIVER_RUN_SEGMENTS};
         assert_eq!(wesl_const("RIVER_BUCKET_MARGIN_M"), RIVER_BUCKET_MARGIN_M);
         assert_eq!(wesl_const("RIVER_RUN_SEGMENTS"), RIVER_RUN_SEGMENTS as f64);
+        // The shader finds a data texel by shift and mask.
+        assert_eq!(
+            1u32 << (wesl_const("WATER_DATA_WIDTH_LOG2") as u32),
+            super::super::water::DATA_TEXTURE_WIDTH
+        );
     }
 
     #[test]
