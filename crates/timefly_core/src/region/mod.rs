@@ -9,6 +9,7 @@
 //! a feature context, so the dependency rules stay acyclic (`tools/dev/check-architecture.py`).
 
 pub mod biome;
+pub mod clip;
 pub mod coarse;
 pub mod fine_relief;
 pub mod frame;

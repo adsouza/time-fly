@@ -499,11 +499,7 @@ mod tests {
     #[test]
     fn modern_states_and_provinces_precede_the_country() {
         for (point, division, country) in [
-            (
-                (-87.63, 41.88),
-                "Illinois",
-                "United States · United States Empire",
-            ),
+            ((-87.63, 41.88), "Cook County · Illinois", "United States"),
             ((72.88, 19.076), "Maharashtra", "India"),
             ((75.86, 22.72), "Madhya Pradesh", "India"),
             ((78.49, 17.38), "Telangana", "India"),
@@ -913,8 +909,12 @@ mod tests {
             ),
             (honolulu, 1896., "Republic of Hawaiʻi"),
             (honolulu, 1899., "Hawaiʻi · US annexation"),
-            (honolulu, 1929., "Territory of Hawaiʻi · United States"),
-            (honolulu, 2026., "Hawaiʻi · United States"),
+            (
+                honolulu,
+                1929.,
+                "Honolulu County · Territory of Hawaiʻi · United States",
+            ),
+            (honolulu, 2026., "Honolulu County · Hawaiʻi · United States"),
             ((-72.59, -38.74), 1776., "Mapuche territory · Spanish claim"),
             ((-72.59, -38.74), 1870., "Araucanía · Chilean occupation"),
         ] {

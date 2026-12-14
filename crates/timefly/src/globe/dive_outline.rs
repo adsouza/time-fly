@@ -40,7 +40,7 @@ pub const POINTS_PER_SIDE: usize = 16;
 /// of the way from the fly to the ground (0 at the fly, 1 on the ground). At the dive altitude
 /// that leaves hundreds of kilometres in front of the ground, far more than the exaggerated
 /// relief rises, and as much again behind the fly.
-pub const PULL_SHARE: f64 = 0.75;
+pub const PULL_SHARE: f64 = 0.67;
 /// Below this alpha the outline draws nothing.
 const MIN_ALPHA: f32 = 1.0 / 255.0;
 

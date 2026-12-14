@@ -371,6 +371,13 @@ impl CaptionTile {
                     if new_hampshire && r.source_id == "r2861369" {
                         return None;
                     }
+                    // The survey groups the US with its territories as a
+                    // level 1 "United States Empire". The country leads instead.
+                    if r.level < 2
+                        && r.name_at(year, "en").map(|(n, _)| n) == Some("United States Empire")
+                    {
+                        return None;
+                    }
                 }
                 let (mut n, approximate) = r.name_at(year, lang)?;
                 if english(lang) {
@@ -414,7 +421,7 @@ impl CaptionTile {
                     Some("China")
                 }
                 "Russia" if year >= super::territories::date(1991, 12, 26) => Some("Russia"),
-                "United States" if year >= 1991. => Some("United States"),
+                "United States" => Some("United States"),
                 _ => None,
             }
         });
@@ -422,8 +429,14 @@ impl CaptionTile {
         // OHM's own levels are 2, 3/4 and 5+ respectively. A district can
         // coexist with a supplemented province. Overlapping district records
         // sometimes retain an old name, so prefer the most recent start.
-        let three_levels = matches!(country, Some("India" | "China" | "Russia"));
+        // In the US the local level is the county, or the consolidated
+        // city-county or borough that OHM records at the county level (6).
+        let three_levels = matches!(
+            country,
+            Some("India" | "China" | "Russia" | "United States")
+        );
         let russia = country == Some("Russia");
+        let us = country == Some("United States");
         let okrug = if local && russia {
             named
                 .iter()
@@ -432,11 +445,31 @@ impl CaptionTile {
         } else {
             None
         };
+        // OHM records Washington, D.C. as both a level 4 district and a
+        // level 6 "District Of Columbia Federal District". Show it once.
+        let us_state = named
+            .iter()
+            .find(|(r, _)| us && !r.disputed && r.level == 4)
+            .map(|(_, (n, _))| n.to_lowercase());
+        let repeats_state = |r: &Jurisdiction| {
+            us_state.as_ref().is_some_and(|state| {
+                r.name_at(year, lang).is_some_and(|(n, _)| {
+                    let n = n.to_lowercase();
+                    n.strip_prefix(state.as_str())
+                        .is_some_and(|rest| rest.is_empty() || rest == " federal district")
+                })
+            })
+        };
         let district = if local && three_levels {
             named
                 .iter()
                 .map(|(r, _)| *r)
-                .filter(|r| !r.disputed && r.level > 4 && okrug != Some(r.source_id.as_str()))
+                .filter(|r| {
+                    !r.disputed
+                        && r.level > 4
+                        && (!us || (r.level == 6 && !repeats_state(r)))
+                        && okrug != Some(r.source_id.as_str())
+                })
                 .max_by(|a, b| {
                     // Moscow's districts sit inside administrative okrugs.
                     if russia && a.level != b.level {
@@ -529,12 +562,38 @@ impl CaptionTile {
             })
             .min_by(|(a, _), (b, _)| a.total_cmp(b))
             .and_then(|(_, p)| Some(labelled(name(&p.names, lang)?, p.approximate, false)));
+        // Hawaiʻi keeps its own state and country wording. Add the
+        // survey's county in front, as for the other states.
+        let replaced_county = replacement
+            .as_ref()
+            .filter(|line| {
+                local && line.len() >= 2 && line.last().is_some_and(|c| c == "United States")
+            })
+            .and_then(|_| {
+                hits.iter()
+                    .map(|&i| &self.jurisdictions[i])
+                    .filter(|r| !r.disputed && r.level == 6)
+                    .max_by(|a, b| a.start.total_cmp(&b.start))
+            })
+            .and_then(|r| r.name_at(year, lang))
+            .map(|(n, approximate)| labelled(n, approximate, false));
         let mut jurisdictions = replacement.unwrap_or_default();
-        for (_, _, mut label) in labels {
+        if let Some(county) = replaced_county
+            && place.as_ref() != Some(&county)
+        {
+            jurisdictions.insert(0, county);
+        }
+        for (_, std::cmp::Reverse(level), mut label) in labels {
             if english(lang) && label.contains("Greenland") {
                 label = label.replace("Greenland", "Nunaat");
             }
-            if place.as_ref() != Some(&label) && !jurisdictions.contains(&label) {
+            // A US state keeps its slot beside a city of the same name
+            // (New York). A consolidated city-county named like the city
+            // on the place line is shown once, dated or not.
+            let echoes_place = place.as_ref().is_some_and(|p| {
+                *p == label || (us && label.strip_suffix(" (approximate date)") == Some(p.as_str()))
+            });
+            if (!echoes_place || (us && level == 4)) && !jurisdictions.contains(&label) {
                 jurisdictions.push(label);
             }
         }
@@ -753,6 +812,104 @@ mod tests {
             jurisdictions(-71.06, 42.36, 1783. + 245. / 365., false),
             "United States"
         );
+    }
+
+    #[test]
+    fn us_captions_read_county_state_and_country_at_every_stop() {
+        for (lon, lat, year, local, expected) in [
+            (
+                -83.0,
+                40.0,
+                1857.,
+                true,
+                "Franklin County · Ohio · United States",
+            ),
+            (
+                -83.0,
+                40.0,
+                1929.,
+                true,
+                "Franklin County · Ohio · United States",
+            ),
+            (
+                -83.0,
+                40.0,
+                2026.,
+                true,
+                "Franklin County · Ohio · United States",
+            ),
+            (-83.0, 40.0, 1929., false, "United States"),
+            (-83.0, 40.0, 2026., false, "United States"),
+            (
+                -90.2,
+                38.63,
+                1857.,
+                true,
+                "St. Louis County · Missouri · United States",
+            ),
+            // The city-county shares the place line's name.
+            (-90.2, 38.63, 1929., true, "Missouri · United States"),
+            (-122.42, 37.77, 1857., true, "California · United States"),
+            (-122.42, 37.77, 1991., true, "California · United States"),
+            (
+                -73.99,
+                40.73,
+                1991.,
+                true,
+                "New York County · New York · United States",
+            ),
+            (
+                -73.95,
+                40.65,
+                1857.,
+                true,
+                "Kings County · New York · United States",
+            ),
+            (
+                -104.99,
+                39.74,
+                1857.,
+                true,
+                "Arapahoe County · Kansas Territory · United States",
+            ),
+            (
+                -77.04,
+                38.9,
+                2026.,
+                true,
+                "District of Columbia · United States",
+            ),
+            (
+                -149.9,
+                61.22,
+                1929.,
+                true,
+                "Third Judicial District · Alaska Territory · United States",
+            ),
+            (-66.1, 18.45, 1929., true, "Puerto Rico · United States"),
+            (-66.1, 18.45, 2026., false, "United States"),
+            (
+                -157.86,
+                21.31,
+                1929.,
+                true,
+                "Honolulu County · Territory of Hawaiʻi · United States",
+            ),
+            (-157.86, 21.31, 1929., false, "United States"),
+            (
+                -157.86,
+                21.31,
+                2026.,
+                true,
+                "Honolulu County · Hawaiʻi · United States",
+            ),
+        ] {
+            assert_eq!(
+                jurisdictions(lon, lat, year, local),
+                expected,
+                "{lon} {lat} {year} {local}"
+            );
+        }
     }
 
     fn german_tile() -> CaptionTile {

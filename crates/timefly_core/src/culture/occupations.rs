@@ -124,7 +124,13 @@ impl Area {
                     "United States"
                 }
             }
-            Hawaii if y >= date(1900, 6, 14) => "Territory of Hawaiʻi · United States",
+            Hawaii if y >= date(1900, 6, 14) => {
+                if local {
+                    "Territory of Hawaiʻi · United States"
+                } else {
+                    "United States"
+                }
+            }
             Hawaii if y >= date(1898, 8, 12) => "Hawaiʻi · US annexation",
             Hawaii if y >= date(1894, 7, 4) => "Republic of Hawaiʻi",
             Hawaii if y >= date(1893, 1, 17) => "Hawaiʻi · Provisional Government",
