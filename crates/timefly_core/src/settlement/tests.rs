@@ -1362,6 +1362,34 @@ fn beirut_and_plovdiv_hand_off_between_sites_and_recorded_districts() {
     }
 }
 
+/// Auckland and Wellington were colonial towns of a few thousand at the 1857
+/// stop. Their census series lets them draw below the city cutoff, from their
+/// 1840 founding.
+#[test]
+fn new_zealand_towns_draw_from_their_founding() {
+    for name in ["Auckland", "Wellington"] {
+        let city = recorded::shipped_cities()
+            .iter()
+            .find(|c| c.name == name)
+            .expect(name);
+        for (year, low, high, draws) in [
+            (1776, 0., 0., false),
+            (1839, 0., 0., false),
+            (1857, 4_000., 7_000., true),
+            (1929, 60_000., 250_000., true),
+        ] {
+            let age = YearsBp::of_year(year);
+            let people = city.people_at(age).unwrap_or(0.);
+            assert!((low..=high).contains(&people), "{name} in {year}: {people}");
+            assert_eq!(
+                footprint::eligible_record(city, people, age),
+                draws,
+                "{name} in {year}"
+            );
+        }
+    }
+}
+
 #[test]
 fn fez_adds_the_royal_town_in_1276() {
     let medina = dir(34.0643, -4.9734);
