@@ -1,4 +1,4 @@
-//! Local settlement traditions and contact dates in the Americas and Australia.
+//! Local settlement traditions and contact dates in the Americas, Australia and New Zealand.
 //!
 //! A site's style cell selects the first matching area whose tradition has started.
 //! Its family and layout apply until the local transition year. Keeping the first
@@ -240,9 +240,55 @@ mod tests {
         assert_eq!(at(16.93, -89.89, 1690), Some("peten")); // Nojpetén
         assert_eq!(at(-23.0, -43.2, 1526), Some("brazil-southeast")); // Rio
         assert_eq!(at(-25.28, -57.63, 1526), Some("paraguay")); // Asunción
-        assert_eq!(at(-3.1, -60.0, 1776), Some("amazonia")); // Manaus
-        assert_eq!(at(-33.87, 151.21, 1776), Some("australia"));
+        assert_eq!(at(-3.1, -60.0, 1776), Some("middle-amazon")); // Manaus
+        assert_eq!(at(-33.87, 151.21, 1776), Some("nsw-coast"));
         assert_eq!(at(-33.87, 151.21, 1788), None);
+    }
+
+    /// At 1857 the colonies hold their founding districts and the gold towns, while the
+    /// frontier beyond them, the Amazon's interior and the far West stay their peoples'.
+    #[test]
+    fn the_1857_frontier_lies_between_the_colonies_and_the_interior() {
+        let settled = [
+            (-37.81, 144.96), // Melbourne
+            (-34.93, 138.6),  // Adelaide
+            (-31.95, 115.86), // Perth
+            (-27.47, 153.03), // Brisbane
+            (-42.88, 147.33), // Hobart
+            (-36.85, 174.76), // Auckland
+            (-41.29, 174.78), // Wellington
+            (-43.53, 172.64), // Christchurch
+            (-1.46, -48.5),   // Belém
+            (-3.1, -60.02),   // Manaus
+            (-15.6, -56.1),   // Cuiabá
+            (40.76, -111.89), // Salt Lake City
+            (38.58, -121.49), // Sacramento
+            (47.6, -122.33),  // Seattle
+            (49.9, -97.14),   // the Red River Settlement
+        ];
+        for (lat, lon) in settled {
+            assert_eq!(at(lat, lon, 1857), None, "{lat}, {lon}");
+        }
+        let native = [
+            ((-23.7, 133.88), "australia"),  // Alice Springs
+            ((-12.46, 130.84), "australia"), // Darwin
+            ((-19.26, 146.82), "australia"), // Townsville
+            ((-37.8, 175.3), "waikato-bay-of-plenty"),
+            ((-38.9, 175.2), "king-country"),
+            ((-11.0, -53.0), "amazonia"),           // the upper Xingu
+            ((39.53, -119.81), "nevada-interior"),  // Truckee Meadows (Reno)
+            ((33.45, -112.07), "arizona-utah"),     // the Salt River (Phoenix)
+            ((43.6, -116.2), "columbia-plateau"),   // Boise
+            ((51.05, -114.07), "british-columbia"), // the Bow at Calgary
+            ((53.55, -113.49), "western-prairies"), // Fort Edmonton
+            ((64.84, -147.72), "far-north"),        // Fairbanks
+            ((54.0, -132.14), "haida-gwaii"),       // Masset
+            ((49.28, -123.12), "fraser-salish"),    // Vancouver
+        ];
+        for ((lat, lon), id) in native {
+            assert_eq!(at(lat, lon, 1857), Some(id), "{lat}, {lon}");
+            assert_eq!(at(lat, lon, 1929), None, "{lat}, {lon} at 1929");
+        }
     }
 
     #[test]

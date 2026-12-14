@@ -253,7 +253,7 @@ pub const METRO_FROM: f64 = 56.0;
 /// - **Colonial** grids round a square: the Spanish Americas from 1521 (the Laws of the Indies
 ///   codified their plan), Panama from 1519, the Río de la Plata from Asunción (1537) and the
 ///   Sierra Nevada de Santa Marta from the Tairona's conquest (about 1600),
-///   Australia from 1788, North America from the Land Ordinance's survey (1785).
+///   Australia from 1788, New Zealand from 1840, North America from the Land Ordinance's survey (1785).
 /// - **Medieval** Europe from Rome's fall (476 CE).
 /// - **Medinas** from the Islamic conquests: Arabia 632, the Levant 636, Mesopotamia 637,
 ///   Egypt 641, Persia 651, Kairouan 670, Transoxiana 712, Anatolia after Manzikert 1071, and
@@ -270,6 +270,7 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("southwest-us", METRO_FROM, true, Style::Metro),
     ("pacific-northwest", METRO_FROM, true, Style::Metro),
     ("australia", METRO_FROM, true, Style::Metro),
+    ("new-zealand", METRO_FROM, true, Style::Metro),
     ("mesoamerica", METRO_FROM, true, Style::Metro),
     ("central-mexico", METRO_FROM, true, Style::Metro),
     ("andes", METRO_FROM, true, Style::Metro),
@@ -304,6 +305,7 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("southwest-us", 146.0, true, Style::Modern),
     ("pacific-northwest", 146.0, true, Style::Modern),
     ("australia", 146.0, true, Style::Modern),
+    ("new-zealand", 146.0, true, Style::Modern),
     ("mesoamerica", 76.0, true, Style::Modern),
     ("central-mexico", 76.0, true, Style::Modern),
     ("andes", 76.0, true, Style::Modern),
@@ -336,6 +338,7 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("southwest-us", 241.0, false, Style::Colonial),
     ("pacific-northwest", 241.0, false, Style::Colonial),
     ("australia", 238.0, false, Style::Colonial),
+    ("new-zealand", 186.0, false, Style::Colonial),
     ("mesoamerica", 505.0, false, Style::Colonial),
     ("central-mexico", 505.0, false, Style::Colonial),
     ("andes", 505.0, false, Style::Colonial),
@@ -499,7 +502,6 @@ pub const CAPTION_REGIONS: &[&str] = &[
     "brazil-coast",
     "tonga",
     "hawaii",
-    "new-zealand",
 ];
 
 /// Whether `region` is one of the [`CAPTION_REGIONS`].
