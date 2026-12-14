@@ -57,9 +57,11 @@ pub const DENSE_MIN_PER_HA: f32 = 200.0;
 /// The kit family a dense district builds with: rendered concrete in pale paint under flat
 /// roof terraces (`data/culture/kits.json`).
 pub const DENSE_FAMILY: &str = "metro-dense";
-/// The share of a dense district's houses painted in the family's second colour
+/// The share of a dense district's blocks painted in the family's second colour
 /// ([`MATERIAL_MUD_BRICK`]), the rest in its first ([`MATERIAL_BAKED_BRICK`]).
 pub const DENSE_PAINT_SHARE: f64 = 0.45;
+/// The share of a dense block's houses painted the other way from their block.
+pub const DENSE_ODD_PAINT_SHARE: f64 = 0.15;
 /// A district's side, in footprint cells.
 pub const DISTRICT_CELLS: u32 = 5;
 /// People to a house: a household with its servants, lodgers and apprentices (London had about
@@ -95,6 +97,12 @@ const STREAM_PLAY: u32 = 15;
 /// their heights into a single distant box, even on a densely built block.
 fn block_rise(seed: u32, block: u64) -> f32 {
     0.88 + 0.24 * seed_unit_at(seed, STREAM_BLOCK_HEIGHT, block) as f32
+}
+
+/// A dense district's block rise: from two-thirds of the grain's height to half as much again,
+/// so the far boxes of a crowded city step up and down block by block.
+fn dense_block_rise(seed: u32, block: u64) -> f32 {
+    0.65 + 0.85 * seed_unit_at(seed, STREAM_BLOCK_HEIGHT, block) as f32
 }
 
 /// Block statistics for the period when this part of a city was developed.
@@ -843,7 +851,15 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
             // Pick whole blocks. Reserve the stoop within each lot and
             // compute the far mass from the same houses and roof heights.
             let brownstones = share > 0. && unit(7, k) < share && size[1] >= 32.;
-            let scale = rise * block_rise(site.seed, k);
+            let dense = d.dense(site.style);
+            // A dense district's blocks differ more in height than a terrace's, and each is
+            // painted as a whole, so its far box keeps both (the houses within a kilometre).
+            let scale = if dense {
+                rise * dense_block_rise(site.seed, k)
+            } else {
+                rise * block_rise(site.seed, k)
+            };
+            let block_paint = dense && unit(STREAM_PLASTER, k) < DENSE_PAINT_SHARE;
             let slots = match g.fill {
                 Fill::Rows if brownstones => rows(size, [6.3, 16.]),
                 Fill::Rows => rows(size, g.house_m),
@@ -939,7 +955,8 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
                 let mut height = house_height(g.height_m, draw) * scale;
                 let mut form = g.form;
                 let mut material = g.material;
-                if d.dense(site.style) && unit(STREAM_PLASTER, h) < DENSE_PAINT_SHARE {
+                // Most of a dense block's walk-ups take its paint, a few the other one.
+                if dense && (block_paint != (unit(STREAM_PLASTER, h) < DENSE_ODD_PAINT_SHARE)) {
                     material = MATERIAL_MUD_BRICK;
                 }
                 if d.carthage {
@@ -1306,7 +1323,14 @@ fn finish(
             kept[i - 1]
         });
     }
-    let masses = masses(&houses, &block_of, blocks, g.form, g.material);
+    let masses = masses(
+        &houses,
+        &block_of,
+        blocks,
+        g.form,
+        g.material,
+        d.dense(site.style),
+    );
     Layout {
         buildings: houses,
         masses,
@@ -1314,19 +1338,25 @@ fn finish(
     }
 }
 
+/// A block's least and greatest corner in its own axes, its houses' heights' sum, their count
+/// and how many are painted ([`masses`]).
+type Span = ([f64; 2], [f64; 2], f64, u32, u32);
+
 /// The middle band's stand-ins: for each block with a house standing, one box in the block's
 /// axes over all its houses, as tall as their mean (the shell draws it as a block-tier box where
-/// the houses themselves are too far to draw).
+/// the houses themselves are too far to draw), of `material`, or where `by_paint` (a dense
+/// district's painted blocks) of [`MATERIAL_MUD_BRICK`] where most of its houses are.
 fn masses(
     houses: &[Building],
     block_of: &[Option<usize>],
     blocks: &[OrientedRect],
     form: FormId,
     material: MaterialId,
+    by_paint: bool,
 ) -> Vec<Building> {
-    // Per block: its least and greatest corner in its own axes, the heights' sum and count.
-    let mut spans: Vec<([f64; 2], [f64; 2], f64, u32)> =
-        vec![([f64::MAX; 2], [f64::MIN; 2], 0.0, 0); blocks.len()];
+    // Per block: its least and greatest corner in its own axes, the heights' sum and count,
+    // and how many of its houses are painted.
+    let mut spans: Vec<Span> = vec![([f64::MAX; 2], [f64::MIN; 2], 0.0, 0, 0); blocks.len()];
     for (b, &of) in houses.iter().zip(block_of) {
         let Some(k) = of else { continue };
         let span = &mut spans[k];
@@ -1337,12 +1367,13 @@ fn masses(
         }
         span.2 += f64::from(b.height_m);
         span.3 += 1;
+        span.4 += u32::from(b.material == MATERIAL_MUD_BRICK);
     }
     blocks
         .iter()
         .zip(&spans)
         .filter(|(_, span)| span.3 > 0)
-        .map(|(block, &(lo, hi, sum, n))| {
+        .map(|(block, &(lo, hi, sum, n, painted))| {
             let mid = [(lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0];
             let (s, c) = block.yaw.sin_cos();
             Building {
@@ -1356,7 +1387,11 @@ fn masses(
                 },
                 height_m: (sum / f64::from(n)) as f32,
                 form,
-                material,
+                material: if by_paint && 2 * painted > n {
+                    MATERIAL_MUD_BRICK
+                } else {
+                    material
+                },
             }
         })
         .collect()
