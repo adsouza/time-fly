@@ -122,6 +122,8 @@ pub const TURN_DEG_PER_S: f64 = 15.0;
 pub enum Probe {
     AsDrawn,
     NoWater,
+    /// The water's lakes without its rivers.
+    NoRivers,
     NoPaint,
     NoWaterOrPaint,
     /// The plates without their continuous detail (vertices and fragments).
@@ -134,8 +136,9 @@ pub enum Probe {
 
 impl Probe {
     /// The probes run after the hold as drawn.
-    pub const OFF: [Probe; 6] = [
+    pub const OFF: [Probe; 7] = [
         Probe::NoWater,
+        Probe::NoRivers,
         Probe::NoPaint,
         Probe::NoWaterOrPaint,
         Probe::NoPlateDetail,
@@ -147,6 +150,7 @@ impl Probe {
         match self {
             Probe::AsDrawn => "as drawn",
             Probe::NoWater => "without water",
+            Probe::NoRivers => "without rivers (lakes kept)",
             Probe::NoPaint => "without paint",
             Probe::NoWaterOrPaint => "without water or paint",
             Probe::NoPlateDetail => "without plate detail",
@@ -160,13 +164,14 @@ impl Probe {
         // The cost probes keep the water and paint, which the plate ids leave off.
         let layers = matches!(
             self,
-            Probe::AsDrawn | Probe::NoPlateDetail | Probe::FlatGapLand
+            Probe::AsDrawn | Probe::NoRivers | Probe::NoPlateDetail | Probe::FlatGapLand
         );
         GlobeFeatures {
             water: layers || self == Probe::NoPaint,
             paint: layers || self == Probe::NoWater,
             plate_detail: self != Probe::NoPlateDetail,
             gap_relief: self != Probe::FlatGapLand,
+            rivers: self != Probe::NoRivers,
         }
     }
 
@@ -859,6 +864,9 @@ mod tests {
         assert!(!flat.plate_detail && flat.water && flat.paint && flat.gap_relief);
         let gap = Probe::FlatGapLand.features();
         assert!(!gap.gap_relief && gap.water && gap.paint && gap.plate_detail);
+        let lakes = Probe::NoRivers.features();
+        assert!(!lakes.rivers && lakes.water && lakes.paint && lakes.gap_relief);
+        assert_eq!(lakes.probe_bits(), crate::globe::material::PROBE_NO_RIVERS);
         assert!(Probe::PlateIds.debug_view() && !Probe::AsDrawn.debug_view());
     }
 

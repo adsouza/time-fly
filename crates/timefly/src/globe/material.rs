@@ -197,8 +197,11 @@ pub fn decode_plate_id(rgb: [u8; 3]) -> IdPixel {
 /// frames' elevation alone), so the globe bench can time what the detail costs.
 pub const PROBE_NO_PLATE_DETAIL: u32 = 1;
 /// Cost probe: gap land (the ocean shell's, and the skirts') is shaded flat, from one height
-/// sample instead of gap_shade's five detailed ones.
+/// sample instead of gap_shade's three detailed ones.
 pub const PROBE_FLAT_GAP_LAND: u32 = 2;
+/// Cost probe: the rivers are left out and the lakes kept, so the globe bench can tell the
+/// two parts of the water's cost apart.
+pub const PROBE_NO_RIVERS: u32 = 4;
 
 /// Uniform shared by the globe surfaces (`GlobeParams` in `globe.wesl`).
 #[derive(ShaderType, Copy, Clone, Debug, PartialEq)]
@@ -211,7 +214,8 @@ pub struct GlobeParams {
     /// `(radius km, exaggeration, ocean fallback m, ocean shell depth km)`.
     pub shape: Vec4,
     /// `x = 1`: verification view (pieces draw their plate index, see [`decode_plate_id`]).
-    /// `y`: the globe bench's cost probes ([`PROBE_NO_PLATE_DETAIL`], [`PROBE_FLAT_GAP_LAND`]).
+    /// `y`: the globe bench's cost probes ([`PROBE_NO_PLATE_DETAIL`], [`PROBE_FLAT_GAP_LAND`],
+    /// [`PROBE_NO_RIVERS`]).
     pub debug: Vec4,
     /// Continuous detail ([`GlobeParams::with_detail`]): `x = 1` once the 5′ overview is bound,
     /// `y` the deep endpoints that read present-day ETOPO (bit 0 younger, bit 1 older).
@@ -289,8 +293,8 @@ impl GlobeParams {
         self
     }
 
-    /// The globe bench's cost probes (bits of [`PROBE_NO_PLATE_DETAIL`] and
-    /// [`PROBE_FLAT_GAP_LAND`]).
+    /// The globe bench's cost probes (bits of [`PROBE_NO_PLATE_DETAIL`], [`PROBE_FLAT_GAP_LAND`]
+    /// and [`PROBE_NO_RIVERS`]).
     pub fn with_probes(mut self, bits: u32) -> GlobeParams {
         self.debug.y = bits as f32;
         self
@@ -1094,6 +1098,19 @@ mod tests {
         use timefly_core::hydrology::globe_water::{RIVER_BUCKET_MARGIN_M, RIVER_RUN_SEGMENTS};
         assert_eq!(wesl_const("RIVER_BUCKET_MARGIN_M"), RIVER_BUCKET_MARGIN_M);
         assert_eq!(wesl_const("RIVER_RUN_SEGMENTS"), RIVER_RUN_SEGMENTS as f64);
+    }
+
+    #[test]
+    fn the_shader_probes_mirror_the_bits() {
+        assert_eq!(
+            wesl_const("PROBE_NO_PLATE_DETAIL"),
+            f64::from(PROBE_NO_PLATE_DETAIL)
+        );
+        assert_eq!(
+            wesl_const("PROBE_FLAT_GAP_LAND"),
+            f64::from(PROBE_FLAT_GAP_LAND)
+        );
+        assert_eq!(wesl_const("PROBE_NO_RIVERS"), f64::from(PROBE_NO_RIVERS));
     }
 
     #[test]

@@ -301,15 +301,17 @@ pub fn next_render_status(
 pub struct GlobeDebugView(pub bool);
 
 /// The globe's optional layers near the dive: the era's rivers and lakes ([`water`]) and the
-/// handoff paint ([`paint`]), and two parts of deep time's cost: the plates' continuous detail
-/// (`plate_detail`) and the ocean shell's relief on gap land (`gap_relief`). All on in play; the
-/// globe bench (`crate::bench::globe`) turns them off in turn to time what each costs.
+/// handoff paint ([`paint`]), and parts of their cost: the plates' continuous detail
+/// (`plate_detail`), the ocean shell's relief on gap land (`gap_relief`) and the rivers among the
+/// water (`rivers`). All on in play; the globe bench (`crate::bench::globe`) turns them off in
+/// turn to time what each costs.
 #[derive(Resource, Copy, Clone, Debug, PartialEq, Eq)]
 pub struct GlobeFeatures {
     pub water: bool,
     pub paint: bool,
     pub plate_detail: bool,
     pub gap_relief: bool,
+    pub rivers: bool,
 }
 
 impl Default for GlobeFeatures {
@@ -319,6 +321,7 @@ impl Default for GlobeFeatures {
             paint: true,
             plate_detail: true,
             gap_relief: true,
+            rivers: true,
         }
     }
 }
@@ -332,6 +335,9 @@ impl GlobeFeatures {
         }
         if !self.gap_relief {
             bits |= material::PROBE_FLAT_GAP_LAND;
+        }
+        if !self.rivers {
+            bits |= material::PROBE_NO_RIVERS;
         }
         bits
     }
