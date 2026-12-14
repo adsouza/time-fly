@@ -225,6 +225,8 @@ struct CachedEra {
     hydrology: Arc<EraHydrology>,
     last_used: u64,
     missing: MissingInputs,
+    /// The pass's own inputs, for the globe's paint ([`HydroCache::with_inputs`]).
+    inputs: Option<Arc<job::HydroInputs>>,
     /// An input it did without has loaded, but a region of its era was shown: kept for that
     /// region's neighbours, dropped for any other job ([`HydroCache::drop_stale`]) and once the
     /// era is no longer shown.
@@ -287,6 +289,13 @@ impl HydroCache {
         }
     }
 
+    /// The era's result with the inputs its pass ran on, where it kept them (a pass this
+    /// session ran), without marking it used.
+    pub fn with_inputs(&self, age: YearsBp) -> Option<(Arc<EraHydrology>, Arc<job::HydroInputs>)> {
+        let e = self.eras.iter().find(|e| e.key == key(age))?;
+        Some((e.hydrology.clone(), e.inputs.clone()?))
+    }
+
     /// The era's result, marked as just used.
     pub fn get(&mut self, age: YearsBp) -> Option<Arc<EraHydrology>> {
         self.touch(age).map(|e| e.hydrology.clone())
@@ -313,6 +322,16 @@ impl HydroCache {
 
     /// [`Self::insert`] for a pass that did without `missing`.
     pub(crate) fn insert_missing(&mut self, hydrology: Arc<EraHydrology>, missing: MissingInputs) {
+        self.insert_with_inputs(hydrology, missing, None);
+    }
+
+    /// [`Self::insert_missing`], keeping the pass's own `inputs` with it.
+    pub(crate) fn insert_with_inputs(
+        &mut self,
+        hydrology: Arc<EraHydrology>,
+        missing: MissingInputs,
+        inputs: Option<Arc<job::HydroInputs>>,
+    ) {
         self.clock += 1;
         let k = key(hydrology.age);
         self.eras.retain(|e| e.key != k);
@@ -322,6 +341,7 @@ impl HydroCache {
             hydrology,
             last_used: self.clock,
             missing,
+            inputs,
             stale: false,
         });
         while self.eras.len() > CACHE_ERAS {

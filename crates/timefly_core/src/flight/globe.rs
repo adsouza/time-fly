@@ -207,17 +207,17 @@ mod tests {
         // Straight down: right below.
         let (below, t) = predicted_dive_point(s, 0.0, 0.0, -1.0).unwrap();
         assert!(below.dot(s.dir) > 1.0 - 1e-12);
-        // The altitude falls by 0.8 of itself a second: ln(800 / 600) / 0.8 s.
-        let want_s = (800.0f64 / 600.0).ln() / SPEED_PER_ALTITUDE;
+        // The altitude falls by 0.8 of itself a second: ln(800 / dive) / 0.8 s.
+        let want_s = (800.0f64 / DIVE_ALTITUDE_KM).ln() / SPEED_PER_ALTITUDE;
         assert!((t - want_s).abs() < 0.02, "{t} s vs {want_s}");
         // No descent, no dive.
         assert_eq!(predicted_dive_point(s, 1.0, 0.0, 0.0), None);
         assert_eq!(predicted_dive_point(s, 1.0, 0.0, 0.5), None);
-        // Forward at the descent's own multiple: the ground track is the height to lose (200 km
-        // of altitude) seen from the centre, ln((R + 800) / (R + 600)) radians ahead.
+        // Forward at the descent's own multiple: the ground track is the height to lose seen
+        // from the centre, ln((R + 800) / (R + dive)) radians ahead.
         let (ahead, _) = predicted_dive_point(s, 1.0, 0.0, -1.0).unwrap();
         let angle = ahead.dot(s.dir).clamp(-1.0, 1.0).acos();
-        let want = ((EARTH_RADIUS_KM + 800.0) / (EARTH_RADIUS_KM + 600.0)).ln();
+        let want = ((EARTH_RADIUS_KM + 800.0) / (EARTH_RADIUS_KM + DIVE_ALTITUDE_KM)).ln();
         assert!((angle - want).abs() < 0.01 * want, "{angle} vs {want}");
         assert!((ahead - s.dir).dot(s.heading) > 0.0, "along the heading");
         // A frame-by-frame flight with the same input lands where it predicts, within the one

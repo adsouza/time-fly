@@ -273,7 +273,7 @@ use timefly::fly_camera::{
     CAMERA_CEILING_M, FLY_CLEARANCE_M, FlyBumped, FlyState, FlySystems, MAX_PITCH_DEG,
     MIN_PITCH_DEG, Obstacle, START_PITCH_DEG,
 };
-use timefly::globe::{GlobeCamera, GlobeRenderStatus};
+use timefly::globe::{GlobeCamera, GlobeRenderStatus, GlobeScene};
 use timefly::globe_flight::{GlobeFlightState, GlobeLook};
 use timefly::hydro::HydroSettings;
 use timefly::plants::obstacles::{NearObstacles, NearTreeTops};
@@ -294,7 +294,9 @@ use timefly::terrain::{
     NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainPatch, TerrainScene, TerrainSettings,
     WIREFRAME_KEY, ground_under_m,
 };
-use timefly::time::{GlobeTime, GlobeTimeWriter, OLDER_KEY, TimeChangeCause, YOUNGER_KEY};
+use timefly::time::{
+    GlobeTime, GlobeTimeWriter, OLDER_KEY, TimeChangeCause, YOUNGER_KEY, nearest_stop,
+};
 use timefly::ui::bug_shot::{
     HeldCamera, LastShot, SHOT_KEY, ShotFolder, ShotPose, ShotRestore, ShotTarget, load_shot,
 };
@@ -348,8 +350,11 @@ const DESCENT_CLOUD_DENSITY: f32 = 0.5;
 const TIMED_CLOUD_DENSITY: f32 = 0.5;
 /// The density `cloudtime1` holds the cloud at: opaque.
 const TIMED_OPAQUE_DENSITY: f32 = 1.0;
-/// The `dive` mode's first shot: the fly this far above the cloud top (km).
-const ABOVE_CLOUD_KM: f64 = 300.0;
+/// The `dive` mode's first shot: the fly this far above the cloud top (km), where the globe's
+/// handoff paint is whole.
+const ABOVE_CLOUD_KM: f64 = 100.0;
+/// The longest the `dive` mode's first shot waits for the globe's handoff paint (s).
+const PAINT_WAIT_SECS: f32 = 60.0;
 /// Frames after a swap before its shot is requested (each shot resolves a few frames later).
 const SWAP_SHOT_FRAMES: u32 = 1;
 /// The `hop` mode puts the fly this far short of the east edge: outside the lift's lead, so the
@@ -1755,6 +1760,7 @@ fn dive_tour(
         ResMut<GlobeLook>,
         GlobeTimeWriter,
     ),
+    scene: Option<Res<GlobeScene>>,
     mut commands: Commands,
     mut exit: MessageWriter<AppExit>,
 ) {
@@ -1793,7 +1799,18 @@ fn dive_tour(
                 ..GlobeFlight::start(r.lat_deg, r.lon_deg)
             };
             look.offset_deg = 0.0;
-            if !dive.shot && now - dive.since >= SETTLE_SECS {
+            // The handoff paint (the era's biomes) comes with the era's water pass: wait for it,
+            // up to PAINT_WAIT_SECS, so the shot shows the globe as a dive meets it.
+            let painted = scene
+                .as_deref()
+                .is_some_and(|s| s.paint_stop() == Some(nearest_stop(YearsBp(r.years))));
+            let settled = now - dive.since >= SETTLE_SECS;
+            if !dive.shot && settled && (painted || now - dive.since >= PAINT_WAIT_SECS) {
+                if !painted {
+                    warn!(
+                        "region tour: the globe's handoff paint is not ready; shooting without it"
+                    );
+                }
                 log_dive("globe above the cloud", &nav, &fly, &flight.0, &time);
                 shoot(&mut commands, &tour, "globe-above");
                 dive.shot = true;

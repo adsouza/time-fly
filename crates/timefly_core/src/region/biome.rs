@@ -161,6 +161,43 @@ pub fn zonal_biome(
     )
 }
 
+/// The biome a surface shows (before [`effective_biome`]): today's Köppen biome where the
+/// data gives a code, else the zonal rule at `class_lat` (degrees, called only then) with the
+/// dryness raise `raise_m`; then, where the era has a baked climate (`climates`: today's and the
+/// era's, called only when `has_climate`), [`era_biome`]. The one rule region texels and the
+/// globe's paint near the dive share, so both show the same biome at a place.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the rule's inputs, two of them lazy"
+)]
+pub fn surface_biome(
+    koppen: Option<u8>,
+    class_lat: impl FnOnce() -> f64,
+    elevation_m: f64,
+    coast_km: f64,
+    sea_level_anomaly_m: f64,
+    raise_m: f64,
+    has_climate: bool,
+    climates: impl FnOnce() -> (Option<Climate>, Option<Climate>),
+) -> BiomeClass {
+    let biome = match koppen.and_then(biome_from_koppen) {
+        Some(b) => b,
+        None => zonal_biome_with_raise(
+            class_lat(),
+            elevation_m,
+            coast_km,
+            sea_level_anomaly_m,
+            raise_m,
+        ),
+    };
+    if has_climate {
+        let (today, era) = climates();
+        era_biome(biome, today, era)
+    } else {
+        biome
+    }
+}
+
 /// Region surfaces must classify ice caps with the same quantized raise as
 /// the snow ramp. Other callers can use the continuous raise in zonal_biome.
 pub(crate) fn zonal_biome_with_raise(

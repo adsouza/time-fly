@@ -210,6 +210,9 @@ pub struct GlobeParams {
     /// The era's rivers and lakes ([`GlobeParams::with_water`]): `(strength, river buckets per
     /// face side, data texture width, 0)`; strength 0 draws none.
     pub water: Vec4,
+    /// The handoff paint ([`GlobeParams::with_paint`]): `(strength, 0, 0, 0)`; strength 0
+    /// keeps the globe's own palette.
+    pub paint: Vec4,
 }
 
 impl GlobeParams {
@@ -229,6 +232,7 @@ impl GlobeParams {
             clip_fine: Vec4::ZERO,
             clip_coarse: Vec4::ZERO,
             water: Vec4::ZERO,
+            paint: Vec4::ZERO,
         }
     }
 
@@ -305,6 +309,23 @@ impl GlobeParams {
             0.0,
         );
         self
+    }
+
+    /// The handoff paint ([`super::paint`]): how far the land blends toward the era's region
+    /// colours (0 none, 1 whole).
+    pub fn with_paint(mut self, strength: f32) -> GlobeParams {
+        self.paint = Vec4::new(strength, 0.0, 0.0, 0.0);
+        self
+    }
+
+    /// The parameters the globe's own systems keep live between view changes (the water and
+    /// the paint), taken from `live`.
+    pub fn keeping_live(self, live: &GlobeParams) -> GlobeParams {
+        GlobeParams {
+            water: live.water,
+            paint: live.paint,
+            ..self
+        }
     }
 
     pub fn with_sun(mut self, sun: Vec3) -> GlobeParams {
@@ -397,6 +418,10 @@ pub struct PlateMaterial {
     /// The rivers' points ([`super::water::points_image`]).
     #[texture(22, sample_type = "float", filterable = false)]
     pub river_points: Handle<Image>,
+    /// The era's region colours for the handoff ([`super::paint`]), read with the lakes'
+    /// sampler.
+    #[texture(23, dimension = "cube")]
+    pub paint: Handle<Image>,
 }
 
 /// The seam weights (`plate_lod::seam_weights`, `[face][row][col]` on an `n`-per-face cube) as a
@@ -473,6 +498,10 @@ pub struct OceanMaterial {
     /// The rivers' points ([`super::water::points_image`]).
     #[texture(22, sample_type = "float", filterable = false)]
     pub river_points: Handle<Image>,
+    /// The era's region colours for the handoff ([`super::paint`]), read with the lakes'
+    /// sampler.
+    #[texture(23, dimension = "cube")]
+    pub paint: Handle<Image>,
 }
 
 impl Material for OceanMaterial {
@@ -546,6 +575,10 @@ pub struct RecentGlobeMaterial {
     /// The rivers' points ([`super::water::points_image`]).
     #[texture(22, sample_type = "float", filterable = false)]
     pub river_points: Handle<Image>,
+    /// The era's region colours for the handoff ([`super::paint`]), read with the lakes'
+    /// sampler.
+    #[texture(23, dimension = "cube")]
+    pub paint: Handle<Image>,
 }
 
 impl Material for RecentGlobeMaterial {

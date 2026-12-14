@@ -34,6 +34,9 @@ struct GlobeParams {
     // The era's rivers and lakes (timefly_core::hydrology::globe_water): (strength, river
     // buckets per face side, data texture width, 0); strength 0 draws none.
     water: vec4<f32>,
+    // The handoff paint (globe::paint): (strength, 0, 0, 0); strength 0 keeps the globe's own
+    // palette.
+    paint: vec4<f32>,
 }
 
 fn debug_view() -> bool {
@@ -486,6 +489,9 @@ fn footprint_cell(p: vec3<f32>, n: u32) -> u32 {
 @group(constants::MATERIAL_BIND_GROUP) @binding(20) var lake_sampler: sampler;
 @group(constants::MATERIAL_BIND_GROUP) @binding(21) var river_index: texture_2d<u32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(22) var river_points: texture_2d<f32>;
+// The era's region colours (globe::paint): linear colour, alpha 1 on land the era's biomes
+// cover and 0 at sea; read with the lakes' sampler.
+@group(constants::MATERIAL_BIND_GROUP) @binding(23) var region_paint: texture_cube<f32>;
 
 // The half width (m) of the thinnest drawn river: hydraulic_geometry's 5 * sqrt(Q) at
 // hydrology::params::APRON_RIVER_MIN_DISCHARGE_M3S (200 m3/s), halved.
@@ -513,6 +519,19 @@ const LAKE_TINT_DEPTH_M: f32 = 600.0;
 
 fn water_on() -> bool {
     return params.water.x > 0.0;
+}
+
+// The land's albedo at era direction `d` and height `elev_m`: the globe's own palette, blended
+// near the dive toward the colour the era's regions paint there (the handoff, globe::paint), so
+// the land above the cloud reads as the land below it.
+fn painted_land(d: vec3<f32>, elev_m: f32) -> vec3<f32> {
+    let own = land_albedo(elev_m);
+    let k = min(params.paint.x, 1.0);
+    if k <= 0.0 {
+        return own;
+    }
+    let region = textureSampleLevel(region_paint, lake_sampler, d, 0.0);
+    return mix(own, region.rgb, region.a * k);
 }
 
 fn water_texel(i: u32) -> vec2<u32> {
@@ -1107,7 +1126,7 @@ fn fragment(in: PieceOut) -> PieceFragment {
             LAKE_SHORE_SOFT * detail_reach_m(DEEP_SPACING_M)
         );
         let n = normalize(mix(select(gap.xyz, d_rank, !(rank_footprint > 0.0)), d_rank, wet.a));
-        let albedo = mix(land_albedo(gap.w), wet.rgb, wet.a);
+        let albedo = mix(painted_land(d_rank, gap.w), wet.rgb, wet.a);
         out.color = select(
             vec4<f32>(painterly(albedo, n, sun(), d_rank), 1.0),
             vec4<f32>(0.0, 1.0, 1.0, 1.0),
@@ -1154,7 +1173,7 @@ fn fragment(in: PieceOut) -> PieceFragment {
         detail_reach_m(DEEP_SPACING_M),
         shore_m
     );
-    let albedo = mix(land_albedo(fine), wet.rgb, wet.a);
+    let albedo = mix(painted_land(era_p, fine), wet.rgb, wet.a);
     let shade_n = normalize(mix(n, era_p, wet.a));
     out.color = vec4<f32>(painterly(albedo, shade_n, sun(), p), 1.0);
     return out;
@@ -1236,7 +1255,7 @@ fn fragment(in: SphereOut) -> @location(0) vec4<f32> {
             let reach = detail_reach_m(DEEP_SPACING_M);
             let wet = land_water(d, gap.w, dpx, dpy, reach, LAKE_SHORE_SOFT * reach);
             let n = normalize(mix(select(gap.xyz, d, !(footprint > 0.0)), d, wet.a));
-            let albedo = mix(land_albedo(gap.w), wet.rgb, wet.a);
+            let albedo = mix(painted_land(d, gap.w), wet.rgb, wet.a);
             return vec4<f32>(painterly(albedo, n, sun(), d), 1.0);
         }
         return vec4<f32>(painterly(water_albedo(params.shape.z), d, sun(), d), 1.0);
@@ -1409,7 +1428,7 @@ fn fragment(in: SphereOut) -> @location(0) vec4<f32> {
     }
     let ice = smoothstep(0.4, 0.6, s.z);
     let water = water_albedo(min(elev, -1.0));
-    var albedo = mix(water, land_albedo(max(elev, 0.0)), land);
+    var albedo = mix(water, painted_land(d, max(elev, 0.0)), land);
     // Grounded ice shades the elevated land; floating ice overlays water at sea level.
     albedo = mix(albedo, ice_albedo(), ice * land);
     albedo = mix(albedo, mix(ice_albedo(), water, 0.2), ice * (1.0 - land));

@@ -22,7 +22,11 @@ use bevy::tasks::Task;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::formats::Grid;
 use timefly_core::geodynamics::CrustModel;
-use timefly_core::hydrology::climate::{BeyerClimate, ClimateSource, ClimateTable, ZonalClimate};
+use timefly_core::hydrology::climate::{
+    BeyerClimate, ClimateSource, ClimateTable, RegionClimate, ZonalClimate,
+};
+use timefly_core::hydrology::globe_paint::GlobeBiomes;
+use timefly_core::hydrology::params::CLIMATE_MAX_KA;
 use timefly_core::hydrology::{
     CubeLattice, EraHydrology, HydroGraph, HydroPrep, LatticeSizes, NodeSource, SnapshotSource,
     SourceMode, hydro_lattice_for,
@@ -89,6 +93,15 @@ pub struct HydroInputs {
     pub table: ClimateTable,
 }
 
+impl std::fmt::Debug for HydroInputs {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("HydroInputs")
+            .field("age", &self.age)
+            .field("climate", &self.climate.is_some())
+            .finish_non_exhaustive()
+    }
+}
+
 impl HydroInputs {
     fn field(&self) -> Result<SnapshotField<'_>, PassError> {
         let age_myr = self.age.myr();
@@ -117,6 +130,34 @@ impl HydroInputs {
             table: &self.table,
             sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&self.timeline, self.age.myr()),
         }
+    }
+
+    /// The era's biomes on an `n`-per-face cube for the globe's paint near the dive
+    /// ([`GlobeBiomes`]), from these inputs and their pass `hydro`: the field and climate the
+    /// era's regions read (the climate only up to [`CLIMATE_MAX_KA`], as region jobs take it).
+    /// `None` when the field cannot be built.
+    pub fn globe_biomes(&self, hydro: &EraHydrology, n: u32) -> Option<GlobeBiomes> {
+        let field = self.field().ok()?;
+        let ka = self.age.0 / 1000.0;
+        let climate = match (&self.climate, &self.climate_today) {
+            (Some((bracket, weight)), Some(today)) if ka > 0.0 && ka <= CLIMATE_MAX_KA => {
+                Some(RegionClimate {
+                    today: today.clone(),
+                    bracket: bracket.clone(),
+                    older_weight: *weight,
+                })
+            }
+            _ => None,
+        };
+        let anomaly = snapshot_sea_level_anomaly_m(&self.timeline, self.age.myr());
+        Some(GlobeBiomes::build(
+            n,
+            &field,
+            hydro,
+            climate.as_ref(),
+            self.age,
+            anomaly,
+        ))
     }
 
     fn beyer(&self) -> Option<BeyerClimate<'_>> {
@@ -660,6 +701,9 @@ pub struct HydroJob {
     stage: Stage,
     /// The inputs it does without, cached with its result.
     missing: MissingInputs,
+    /// The run's own inputs, kept with its result for the globe's paint
+    /// ([`HydroInputs::globe_biomes`]).
+    inputs: Option<Arc<HydroInputs>>,
 }
 
 impl HydroJob {
@@ -760,6 +804,7 @@ pub(super) fn start_hydro_requests(
             climate: Box::new(ClimateLoads::Manifest),
         },
         missing: MissingInputs::default(),
+        inputs: None,
     });
 }
 
@@ -901,7 +946,12 @@ pub(super) fn advance_hydro_job(
     let now_s = clock.elapsed_s;
     let Some(mut job) = job else { return };
     let age = job.age;
-    let HydroJob { stage, missing, .. } = &mut *job;
+    let HydroJob {
+        stage,
+        missing,
+        inputs: kept,
+        ..
+    } = &mut *job;
     let Stage::Loading {
         frames,
         ready,
@@ -968,6 +1018,7 @@ pub(super) fn advance_hydro_job(
         climate_today: beyer_today.take(),
         table: climate_table(),
     };
+    *kept = Some(Arc::new(inputs.clone()));
     let run = if cfg!(target_arch = "wasm32") {
         Run::Sliced(HydroRun::new(
             inputs,
@@ -1113,7 +1164,11 @@ pub(super) fn poll_hydro_run(
             "the continental pass did without inputs; it runs again once they load"
         );
     }
-    cache.insert_missing(Arc::new(out.hydrology), std::mem::take(&mut job.missing));
+    cache.insert_with_inputs(
+        Arc::new(out.hydrology),
+        std::mem::take(&mut job.missing),
+        job.inputs.take(),
+    );
     finished.write(event);
     commands.remove_resource::<HydroJob>();
 }
@@ -1374,6 +1429,7 @@ mod tests {
                         Duration::from_millis(2),
                     ))),
                     missing: MissingInputs::default(),
+                    inputs: None,
                 })
                 .add_systems(Update, poll_hydro_run);
             app.update();
@@ -1434,6 +1490,7 @@ mod tests {
                     cancel: CancelOnDrop(flag),
                 }),
                 missing: MissingInputs::default(),
+                inputs: None,
             })
             .add_systems(Update, poll_hydro_run);
         app.world_mut().resource_mut::<HydroCache>().running = Some(RunningPass {

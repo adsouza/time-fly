@@ -469,10 +469,10 @@ toroidal windows of the region's own 1′ tiles (1′ and a 2′ tent), streamed
 `TileCache` by `region::globe_tiles` while no foreground region job runs (one load at a time
 beside an approach), each tile fading in once its nodes
 are written. Each finer level fades in only once a pixel can resolve it, so the land stays sharp
-down to the 600 km dive without shimmering from orbit. On the recent globe the patches carry
+down to the 400 km dive without shimmering from orbit. On the recent globe the patches carry
 that detail into the geometry down to their quads (about 1/70 to 1/140 of their distance), and
 the shading's bump adds what lies between, and the deep plates' patches do the same; the CPU
-height query still keeps the frames' (the drawn relief stays under 20 km, far below the 600 km
+height query still keeps the frames' (the drawn relief stays under 20 km, far below the 400 km
 flight floor). The CPU
 reference of its sampling rules is `timefly_core::globe::rendered_surface`, used by the region
 generator, the coastline diagnostic example and the fixture tests.
@@ -486,6 +486,15 @@ fragment fills land below a lake's level (with a shore ramp across the footprint
 paints a river where a pixel lies within its half width, drawn wider and stronger from orbit by
 discharge; rivers off today's mapped courses meander by midpoint displacement. The water fades
 out halfway to the next stop.
+
+Near the dive (from 2,500 km of camera altitude down, whole below 900 km) the globe's land blends
+toward the colours the era's regions paint (Plan B step 5, `globe::paint`), so the land above the
+cloud reads as the land below it. The water pass keeps its inputs in the `HydroCache`; from them
+`timefly_core::hydrology::globe_paint` classifies each texel of a cube map with the region texels'
+own biome rule (`region::biome::surface_biome`: today's Köppen code from the overview, else the
+zonal rule with the pass's coast distances, the era's climate, the vegetation era), and the shell
+turns each biome into the mean colour a region's paint gives it from afar (ground under the
+canopy's share of patches). It fades with the water between stops.
 
 `globe_flight.rs` flies the dragonfly over the sphere (a direction, heading and altitude in f64),
 and the globe camera chases it. `globe::dive_outline` draws a red square on the globe around the

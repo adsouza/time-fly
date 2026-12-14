@@ -7,11 +7,12 @@ pub const GLOBE_MAX_CAMERA_DISTANCE_KM: f64 = 2.75 * EARTH_RADIUS_KM;
 pub const GLOBE_MAX_ALTITUDE_KM: f64 = 7_552.881;
 pub const GLOBE_START_ALTITUDE_KM: f64 = GLOBE_MAX_ALTITUDE_KM;
 /// The cloud starts to gather above the altitude where the globe hands off to terrain.
-pub const CLOUD_TOP_KM: f64 = 750.0;
-/// The lowest globe flight altitude and the altitude where a dive commits. 600 km since the
-/// globe shades from the region's own 1′ tiles near the fly (the tile clipmap, Plan B step 1);
-/// 800 km with the 5′ overview alone (owner's option A, 2026-12-04), 2,000 km before that.
-pub const DIVE_ALTITUDE_KM: f64 = 600.0;
+pub const CLOUD_TOP_KM: f64 = 500.0;
+/// The lowest globe flight altitude and the altitude where a dive commits. 400 km since the
+/// globe draws level-of-detail geometry, the era's water and the coming region's own paint near
+/// the fly (Plan B step 5, owner's ruling of 2026-12-04); 600 km with the tile clipmap alone
+/// (step 1), 800 km with the 5′ overview (option A), 2,000 km before that.
+pub const DIVE_ALTITUDE_KM: f64 = 400.0;
 /// Below this, a descending globe fly already has the region it will dive into generating in
 /// the background (the approach, owner's ask 2026-12-13), centred where its descent will reach
 /// [`DIVE_ALTITUDE_KM`]; the dive adopts it.

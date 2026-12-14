@@ -185,7 +185,7 @@ fn apply_limits_stops_and_clamps() {
 #[test]
 fn the_globe_limits_follow_the_altitude() {
     let bottom = ThrottleLimits::globe(GLOBE_MIN_ALTITUDE_KM);
-    assert_eq!(GLOBE_MIN_ALTITUDE_KM, 600.0);
+    assert_eq!(GLOBE_MIN_ALTITUDE_KM, 400.0);
     // At the dive altitude the turn-rate cap is above the throttle's own limit.
     assert_eq!(
         bottom,

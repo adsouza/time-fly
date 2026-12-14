@@ -63,8 +63,8 @@ use crate::hydrology::params::{
 };
 use crate::hydrology::{EraHydrology, LakeTap};
 use crate::region::biome::{
-    BiomeClass, VegetationEra, biome_from_koppen, effective_biome, era_biome, snowline_raise_m,
-    snowline_with_raise_m, vegetation_era, zonal_biome_with_raise,
+    BiomeClass, VegetationEra, effective_biome, snowline_raise_m, snowline_with_raise_m,
+    surface_biome, vegetation_era,
 };
 use crate::region::coarse::{CoarseField, KeyKind};
 use crate::region::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
@@ -1276,26 +1276,20 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
         // and the shader draw the same snowline.
         let raise_byte = encode_snowline_raise(snowline_raise_m(coarse.koppen, coast_km));
         let raise_m = decode_snowline_raise(raise_byte);
-        let biome = match coarse.koppen.and_then(biome_from_koppen) {
-            Some(b) => b,
-            None => {
-                let class_lat = self.field.paleolat(class_warp(dir));
-                zonal_biome_with_raise(
-                    class_lat,
-                    h,
-                    coast_km,
-                    self.spec.sea_level_anomaly_m,
-                    raise_m,
-                )
-            }
-        };
-        let biome = match self.climate {
-            Some(climate) => {
-                let (today, era) = climate.climates(class_warp(dir));
-                era_biome(biome, today, era)
-            }
-            None => biome,
-        };
+        let biome = surface_biome(
+            coarse.koppen,
+            || self.field.paleolat(class_warp(dir)),
+            h,
+            coast_km,
+            self.spec.sea_level_anomaly_m,
+            raise_m,
+            self.climate.is_some(),
+            || {
+                self.climate
+                    .map(|c| c.climates(class_warp(dir)))
+                    .unwrap_or_default()
+            },
+        );
         let biome = effective_biome(self.era, biome);
         let snow = if h > 0.0 {
             let line = snowline_with_raise_m(lat, self.spec.sea_level_anomaly_m, raise_m);
