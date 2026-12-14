@@ -40,6 +40,7 @@ pub mod field;
 pub mod footprint;
 pub mod ghsl;
 pub mod layout;
+pub mod mapped_playgrounds;
 mod ohm;
 pub mod params;
 pub mod perimeter;

@@ -318,7 +318,8 @@ pub(super) fn install_settlement_tiles(
         let field = match &tiles.grid {
             Some(grid) => SettlementField::new(&grid.spec.frame().basis(), &layout.sites)
                 .with_land_cover(grid.surveyed_land())
-                .with_surveys(layout.survey.reservations().cloned().collect()),
+                .with_surveys(layout.survey.reservations().cloned().collect())
+                .with_playgrounds(&layout.mapped_playgrounds),
             None => SettlementField::default(),
         };
         tiles.forget_fields_reading(key);

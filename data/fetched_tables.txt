@@ -25,6 +25,7 @@ landmarks/sites/landscapes.json
 landmarks/stadiums.json
 landmarks/ohm/index.json
 buildings/modern/index.json
+buildings/modern/playgrounds.bin
 roads/historical/index.json
 roads/modern/index.json
 osm/history/buildings/index.json
