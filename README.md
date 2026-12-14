@@ -35,12 +35,12 @@ The game remembers where you were flying, how high and which way, the time, and 
 
 If you are used to Minecraft, launch with `--controls=minecraft` (on the web, add `?controls=minecraft` to the address) to fly with its keys instead. The key strip above the time slider then lists these keys.
 
-- `W` / `S` fly forward and back, and `A` / `D` (or `←` / `→`) fly sideways, while held. Let go to stop. No key turns: the mouse does.
+- `W` / `S` (or `↑` / `↓`) fly forward and back, and `A` / `D` (or `←` / `→`) fly sideways, while held. Let go to stop. No key turns or tilts the view: the mouse does.
 - `Space` climbs and `Shift` descends while held. Descend from the globe to enter a region, or climb from a region to return to the globe.
-- `Ctrl` or `E` while flying forward, or `W` tapped twice and held on the second tap, sprints at twice the speed until you let go of `W`. In a browser on Windows or Linux, use `E`: `Ctrl`+`W` closes the tab there.
+- `Ctrl` or `E` while flying forward, or `W` (or `↑`) tapped twice and held on the second tap, sprints at twice the speed until you let go. In a browser on Windows or Linux, use `E`: `Ctrl`+`W` closes the tab there.
 - Click the globe or terrain to grab the mouse: it then turns the dragonfly and tilts the view as it moves, with a crosshair at the centre. `Esc` frees the mouse (press it again for the credits).
 - Right-click flies toward the spot under the crosshair (or under the cursor, with the mouse free). Any key or click takes over.
-- The scroll wheel still descends and climbs, `↑` / `↓` tilt the view, and `[`, `]`, `B`, `Backspace`, `?` and `F12` work as above.
+- The scroll wheel still descends and climbs, dragging with the mouse free still looks around, and `[`, `]`, `B`, `Backspace`, `?` and `F12` work as above.
 - There is no flight to switch on or off: the dragonfly always flies.
 
 ## Touchscreen controls

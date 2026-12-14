@@ -1,13 +1,13 @@
 //! The Minecraft-style keys (`--controls=minecraft`, web `?controls=minecraft`): held keys move
 //! the fly while held, as in Minecraft's creative flight, instead of stepping the throttles.
 //!
-//! - `W` / `S` fly forward and back, `A` / `D` sideways (as do `←` / `→`: no key turns, as in
-//!   Minecraft, where the mouse turns);
+//! - `W` / `S` fly forward and back, `A` / `D` sideways, and the arrows do the same (`↑` / `↓`
+//!   as `W` / `S`, `←` / `→` as `A` / `D`; owner's pick, 2026-12-14). No key turns or tilts, as in
+//!   Minecraft, where the mouse does;
 //! - `Space` climbs and `Shift` descends;
-//! - `Ctrl` or `E` with `W`, or `W` tapped twice (held on the second tap), sprints at
-//!   [`SPRINT_MULTIPLE`] until `W` is released (Minecraft's `E` opens an inventory, which the
-//!   game has none of);
-//! - `↑` / `↓` tilt the view, with no modifiers.
+//! - `Ctrl` or `E` with `W` (or `↑`), or `W` tapped twice (held on the second tap), sprints at
+//!   [`SPRINT_MULTIPLE`] until forward is released (Minecraft's `E` opens an inventory, which the
+//!   game has none of).
 //!
 //! The mouse looks while it is grabbed (a click on the world grabs it, `Esc` frees it), and a
 //! right-click flies to the place under the crosshair; `gather_intent` and `grab_mouse` own
@@ -28,7 +28,11 @@ pub const DOUBLE_TAP_W_S: f64 = 0.35;
 /// The sprint keys: `Ctrl` (Minecraft's) and `E` (owner's pick, 2026-12-14).
 pub const SPRINT_KEYS: [KeyCode; 3] = [KeyCode::ControlLeft, KeyCode::ControlRight, KeyCode::KeyE];
 
-/// What the keys remember between frames: whether the fly sprints, and the last `W` press.
+/// The keys that fly forward and back.
+const FORWARD_KEYS: [KeyCode; 2] = [KeyCode::KeyW, KeyCode::ArrowUp];
+const BACK_KEYS: [KeyCode; 2] = [KeyCode::KeyS, KeyCode::ArrowDown];
+
+/// What the keys remember between frames: whether the fly sprints, and the last forward press.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct MinecraftKeys {
     sprinting: bool,
@@ -42,21 +46,19 @@ impl MinecraftKeys {
     }
 
     /// One frame of the keys at `now_s` (real seconds): the axes
-    /// `move_local = (strafe, climb, -cruise)` as speed multiples, `turn` and `pitch`, and what
-    /// was held.
+    /// `move_local = (strafe, climb, -cruise)` as speed multiples (`turn` and `pitch` stay 0: the
+    /// mouse looks), and what was held.
     pub fn step(&mut self, keys: &ButtonInput<KeyCode>, now_s: f64) -> (FlightAxes, KeyActivity) {
         let axis = |plus: bool, minus: bool| f32::from(u8::from(plus)) - f32::from(u8::from(minus));
-        let forward = keys.pressed(KeyCode::KeyW);
-        let back = keys.pressed(KeyCode::KeyS);
+        let forward = keys.any_pressed(FORWARD_KEYS);
+        let back = keys.any_pressed(BACK_KEYS);
         let left = keys.any_pressed([KeyCode::KeyA, KeyCode::ArrowLeft]);
         let right = keys.any_pressed([KeyCode::KeyD, KeyCode::ArrowRight]);
         let up = keys.pressed(KeyCode::Space);
         let down = keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]);
         let sprint = keys.any_pressed(SPRINT_KEYS);
-        let arrow_up = keys.pressed(KeyCode::ArrowUp);
-        let arrow_down = keys.pressed(KeyCode::ArrowDown);
 
-        if keys.just_pressed(KeyCode::KeyW) {
+        if keys.any_just_pressed(FORWARD_KEYS) {
             let double = self
                 .last_forward_press_s
                 .is_some_and(|before| (0.0..=DOUBLE_TAP_W_S).contains(&(now_s - before)));
@@ -69,7 +71,7 @@ impl MinecraftKeys {
         if forward && sprint {
             self.sprinting = true;
         }
-        // Sprinting lasts while `W` is held, as in Minecraft: `Ctrl` can be let go.
+        // Sprinting lasts while forward is held, as in Minecraft: `Ctrl` can be let go.
         if !forward {
             self.sprinting = false;
         }
@@ -82,18 +84,10 @@ impl MinecraftKeys {
         let axes = FlightAxes {
             move_local: Vec3::new(axis(right, left), axis(up, down), -cruise),
             turn: 0.0,
-            pitch: axis(arrow_up, arrow_down),
+            pitch: 0.0,
         };
         let activity = KeyActivity {
-            any_held: forward
-                || back
-                || left
-                || right
-                || up
-                || down
-                || sprint
-                || arrow_up
-                || arrow_down,
+            any_held: forward || back || left || right || up || down || sprint,
             // Climbing on the keys: the wheel waits, as for the throttle keys' climb combo.
             climb_combo_held: up || down,
         };
@@ -245,6 +239,29 @@ mod tests {
     }
 
     #[test]
+    fn the_up_arrow_sprints_like_w() {
+        // `Ctrl` with `↑`.
+        let mut s = MinecraftKeys::default();
+        let k = keys(&[KeyCode::ControlLeft, KeyCode::ArrowUp]);
+        assert_eq!(step(&mut s, &k, 0.0).move_local.z, -SPRINT_MULTIPLE);
+        // `↑` tapped twice.
+        let mut s = MinecraftKeys::default();
+        let mut k = keys(&[KeyCode::ArrowUp]);
+        assert_eq!(step(&mut s, &k, 0.0).move_local.z, -1.0);
+        k.clear();
+        k.release(KeyCode::ArrowUp);
+        step(&mut s, &k, 0.1);
+        k.clear();
+        k.press(KeyCode::ArrowUp);
+        assert_eq!(step(&mut s, &k, 0.2).move_local.z, -SPRINT_MULTIPLE);
+        // Let go of `↑`: the sprint ends.
+        k.clear();
+        k.release(KeyCode::ArrowUp);
+        assert_eq!(step(&mut s, &k, 0.3).move_local.z, 0.0);
+        assert!(!s.sprinting());
+    }
+
+    #[test]
     fn w_tapped_slowly_walks() {
         let mut s = MinecraftKeys::default();
         let mut k = keys(&[KeyCode::KeyW]);
@@ -274,31 +291,49 @@ mod tests {
     }
 
     #[test]
-    fn left_and_right_arrows_strafe_and_up_and_down_tilt() {
+    fn the_arrows_move_like_wasd() {
         let mut s = MinecraftKeys::default();
         let axes = step(&mut s, &keys(&[KeyCode::ArrowRight, KeyCode::ArrowUp]), 0.0);
-        assert_eq!(axes.move_local, Vec3::new(1.0, 0.0, 0.0));
-        assert_eq!((axes.turn, axes.pitch), (0.0, 1.0));
+        assert_eq!(axes.move_local, Vec3::new(1.0, 0.0, -1.0));
+        assert_eq!((axes.turn, axes.pitch), (0.0, 0.0));
         let axes = step(
             &mut s,
             &keys(&[KeyCode::ArrowLeft, KeyCode::ArrowDown]),
             0.1,
         );
-        assert_eq!(axes.move_local, Vec3::new(-1.0, 0.0, 0.0));
-        assert_eq!((axes.turn, axes.pitch), (0.0, -1.0));
+        assert_eq!(axes.move_local, Vec3::new(-1.0, 0.0, 1.0));
+        assert_eq!((axes.turn, axes.pitch), (0.0, 0.0));
+        // `↑` with `W`, one forward speed; `↑` against `S`, none. (A fresh state: each `keys`
+        // presses anew, which two frames apart would be a double tap.)
+        let mut s = MinecraftKeys::default();
+        assert_eq!(
+            step(&mut s, &keys(&[KeyCode::ArrowUp, KeyCode::KeyW]), 0.15)
+                .move_local
+                .z,
+            -1.0
+        );
+        assert_eq!(
+            step(&mut s, &keys(&[KeyCode::ArrowUp, KeyCode::KeyS]), 0.17)
+                .move_local
+                .z,
+            0.0
+        );
         // With `A` / `D` they make one sideways speed, and cancel against each other.
         let both = step(&mut s, &keys(&[KeyCode::ArrowLeft, KeyCode::KeyA]), 0.2);
         assert_eq!(both.move_local.x, -1.0);
         let opposed = step(&mut s, &keys(&[KeyCode::ArrowLeft, KeyCode::KeyD]), 0.3);
         assert_eq!(opposed.move_local.x, 0.0);
-        // No key turns: the mouse does.
+        // No key turns or tilts: the mouse does.
         for key in [
             KeyCode::ArrowLeft,
             KeyCode::ArrowRight,
+            KeyCode::ArrowUp,
+            KeyCode::ArrowDown,
             KeyCode::KeyA,
             KeyCode::KeyD,
         ] {
-            assert_eq!(step(&mut s, &keys(&[key]), 0.4).turn, 0.0, "{key:?}");
+            let axes = step(&mut s, &keys(&[key]), 0.4);
+            assert_eq!((axes.turn, axes.pitch), (0.0, 0.0), "{key:?}");
         }
     }
 
