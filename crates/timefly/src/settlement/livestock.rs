@@ -32,7 +32,83 @@ pub(super) struct LivestockAssets {
     /// `[kind][coat]`: the tail that swishes on its own, and where it hangs from, for the kinds
     /// that swish ([`Beast::tail`]).
     tails: Vec<[Option<Tail>; COATS]>,
+    /// `[kind][coat]`: for the kinds that peck ([`pecks`]), the animal drawn without its neck
+    /// and head, and the neck and head that dip on their own.
+    heads: Vec<[Option<Heads>; COATS]>,
     hide: Handle<StandardMaterial>,
+}
+
+/// A pecking animal in three parts: the body, which stays put, and the neck and head, which
+/// the [`Rig`] turns.
+struct Heads {
+    body: AnimalMesh,
+    neck: Handle<Mesh>,
+    head: Handle<Mesh>,
+    rig: Rig,
+}
+
+/// Whether `kind` pecks at the ground now and then ([`crate::wildlife::peck`]) instead of
+/// standing or grazing still: the chickens, which otherwise stood frozen in their yards (the
+/// owner's ask, 2026-12-14).
+fn pecks(kind: Livestock) -> bool {
+    kind == Livestock::Chicken
+}
+
+/// How a neck turns about its shoulder and a head about its poll to bring the muzzle (or beak)
+/// down to the ground: [`Beast::turns`] for grazing, taken part of the way.
+#[derive(Clone, Copy, Debug)]
+struct Rig {
+    pivot: Vec3,
+    poll: Vec3,
+    /// The neck's and head's full turns (radians about +z), grazing.
+    neck: f32,
+    head: f32,
+}
+
+impl Rig {
+    /// The neck's pose with the head `down` of the way (0 standing, 1 at the ground).
+    fn neck(&self, down: f32) -> Transform {
+        let bend = Quat::from_rotation_z(self.neck * down);
+        Transform::from_translation(self.pivot - bend * self.pivot).with_rotation(bend)
+    }
+
+    /// The head's pose with it `down` of the way, riding on the end of the neck.
+    fn head(&self, down: f32) -> Transform {
+        let bend = Quat::from_rotation_z(self.neck * down);
+        let nod = Quat::from_rotation_z(self.head * down);
+        let poll = self.pivot + bend * (self.poll - self.pivot);
+        Transform::from_translation(poll - nod * self.poll).with_rotation(nod)
+    }
+}
+
+/// A pecking animal's neck or head, dipped by its own `phase`.
+#[derive(Component)]
+pub(super) struct Peck {
+    rig: Rig,
+    phase: f32,
+    /// The head, or else the neck.
+    head: bool,
+}
+
+/// Dip the pecking heads in view. Those out of view keep their last pose, and a bird standing
+/// up between bouts leaves its transform unchanged, so it costs nothing to propagate.
+pub(super) fn peck_heads(
+    time: Res<Time>,
+    mut parts: Query<(&Peck, &mut Transform, &ViewVisibility)>,
+) {
+    let clock = time.elapsed_secs();
+    for (peck, mut transform, seen) in &mut parts {
+        if !seen.get() {
+            continue;
+        }
+        let down = crate::wildlife::peck::peck(clock, peck.phase);
+        let pose = if peck.head {
+            peck.rig.head(down)
+        } else {
+            peck.rig.neck(down)
+        };
+        transform.set_if_neq(pose);
+    }
 }
 
 /// A swishing tail's mesh and the point it hangs from (model metres).
@@ -96,6 +172,24 @@ pub(super) fn load(
             })
         })
         .collect();
+    let heads = beasts
+        .iter()
+        .zip(Livestock::ALL)
+        .map(|(coats, kind)| {
+            std::array::from_fn(|coat| {
+                pecks(kind).then(|| {
+                    let beast = &coats[coat];
+                    let [body, neck, head] = beast.parts();
+                    Heads {
+                        body: AnimalMesh::new(body, &mut meshes),
+                        neck: meshes.add(neck),
+                        head: meshes.add(head),
+                        rig: beast.rig(),
+                    }
+                })
+            })
+        })
+        .collect();
     let meshes = beasts
         .iter()
         .map(|coats| {
@@ -108,6 +202,7 @@ pub(super) fn load(
     commands.insert_resource(LivestockAssets {
         meshes,
         tails,
+        heads,
         // The colours, gradients included, ride in the vertices.
         hide: materials.add(StandardMaterial {
             perceptual_roughness: 0.9,
@@ -235,14 +330,40 @@ impl Beast {
         (neck, reach - aim)
     }
 
-    /// The swishing tail on its own, shaded as part of the standing animal.
-    fn tail_mesh(&self) -> Mesh {
-        let height = [&self.body, &self.neck, &self.head, &self.tail]
+    /// The standing animal's height (m), which its parts drawn on their own are shaded by.
+    fn height(&self) -> f32 {
+        [&self.body, &self.neck, &self.head, &self.tail]
             .into_iter()
             .flatten()
             .flat_map(|(b, _)| b.positions().iter().map(|p| p.y))
-            .fold(0.0f32, f32::max);
-        shaded_mesh_in(&self.tail, height)
+            .fold(0.0f32, f32::max)
+    }
+
+    /// The swishing tail on its own, shaded as part of the standing animal.
+    fn tail_mesh(&self) -> Mesh {
+        shaded_mesh_in(&self.tail, self.height())
+    }
+
+    /// The standing animal in three parts, shaded as one: the body (with any tail), the neck
+    /// and the head, for the [`Rig`] to turn the last two.
+    fn parts(&self) -> [Mesh; 3] {
+        let height = self.height();
+        let mut body = self.body.clone();
+        for (b, c) in &self.tail {
+            layer(&mut body, *c).append_with(b, |p| p);
+        }
+        [&body, &self.neck, &self.head].map(|layers| shaded_mesh_in(layers, height))
+    }
+
+    /// How the neck and head turn to graze.
+    fn rig(&self) -> Rig {
+        let (neck, head) = self.turns(true);
+        Rig {
+            pivot: self.pivot,
+            poll: self.poll,
+            neck,
+            head,
+        }
     }
 
     /// The muzzle's tip in the pose.
@@ -880,7 +1001,11 @@ pub(super) fn stock(
             let at = turn * Vec3::new(p.x, 0., p.y);
             ground_at(cx + f64::from(at.x), cz + f64::from(at.z)) - floor_m
         };
-        let AnimalMesh(mesh, body) = &assets.meshes[kind as usize][coat][pose];
+        let heads = assets.heads[kind as usize][coat].as_ref();
+        let AnimalMesh(mesh, body) = match heads {
+            Some(heads) => &heads.body,
+            None => &assets.meshes[kind as usize][coat][pose],
+        };
         let animal = commands.spawn((
             Mesh3d(mesh.clone()),
             body.clone(),
@@ -890,7 +1015,7 @@ pub(super) fn stock(
             RenderLayers::layer(TERRAIN_LAYER),
             VisibilityRange {
                 start_margin: 0.0..0.0,
-                end_margin: 120.0..150.0,
+                end_margin: ANIMAL_RANGE_M,
                 use_aabb: false,
             },
         ));
@@ -900,6 +1025,30 @@ pub(super) fn stock(
             Livestock::Sheep | Livestock::Goat | Livestock::Pig | Livestock::Chicken
         ) {
             commands.entity(animal).insert(NotShadowCaster);
+        }
+        if let Some(heads) = heads {
+            // The neck and head fade with the body, so no bird is ever seen headless.
+            let phase = (mix(r ^ 0x9ec4) % 1000) as f32 * 0.01;
+            for (mesh, head) in [(&heads.neck, false), (&heads.head, true)] {
+                commands.spawn((
+                    Mesh3d(mesh.clone()),
+                    MeshMaterial3d(assets.hide.clone()),
+                    Transform::IDENTITY,
+                    ChildOf(animal),
+                    RenderLayers::layer(TERRAIN_LAYER),
+                    VisibilityRange {
+                        start_margin: 0.0..0.0,
+                        end_margin: ANIMAL_RANGE_M,
+                        use_aabb: false,
+                    },
+                    NotShadowCaster,
+                    Peck {
+                        rig: heads.rig,
+                        phase,
+                        head,
+                    },
+                ));
+            }
         }
         if let Some((AnimalMesh(mesh, body), root)) = &assets.tails[kind as usize][coat] {
             // The thin tail fades out sooner than the body, and casts no shadow.
@@ -924,6 +1073,9 @@ pub(super) fn stock(
         }
     }
 }
+
+/// Where a farm animal fades out (m).
+const ANIMAL_RANGE_M: std::ops::Range<f32> = 120.0..150.0;
 
 /// Where a farm animal's swishing tail fades out (m): past it the tail is under a pixel or two
 /// wide, and the animal draws without it.
@@ -1022,6 +1174,44 @@ mod tests {
                 count(&beast.mesh(false, true)),
                 count(&beast.mesh(false, false)) + count(&tail)
             );
+        }
+    }
+
+    /// A chicken draws as a body, a neck and a head that together make the whole bird, and
+    /// pecking takes the head from standing down to the grazing pose with it never coming off
+    /// the neck.
+    #[test]
+    fn chickens_peck_with_a_neck_and_head_of_their_own() {
+        assert!(
+            Livestock::ALL
+                .iter()
+                .filter(|k| pecks(**k))
+                .eq([&Livestock::Chicken])
+        );
+        for coat in 0..COATS {
+            let beast = model(Livestock::Chicken, coat);
+            let parts = beast.parts();
+            let whole = beast.mesh(false, true).count_vertices();
+            assert_eq!(parts.iter().map(Mesh::count_vertices).sum::<usize>(), whole);
+            let rig = beast.rig();
+            let near = |a: Vec3, b: Vec3| (a - b).length() < 1e-4;
+            assert!(near(
+                rig.head(0.).transform_point(beast.muzzle),
+                beast.muzzle
+            ));
+            assert!(near(rig.neck(0.).transform_point(beast.poll), beast.poll));
+            let beak = rig.head(1.).transform_point(beast.muzzle);
+            assert!(near(beak, beast.muzzle_at(true)), "{beak}");
+            assert!(beak.y < 0.1 && beak.y > -0.01, "{beak}");
+            for i in 0..=20 {
+                let down = i as f32 / 20.;
+                let (neck, head) = (rig.neck(down), rig.head(down));
+                assert!(near(neck.transform_point(beast.pivot), beast.pivot));
+                assert!(near(
+                    head.transform_point(beast.poll),
+                    neck.transform_point(beast.poll)
+                ));
+            }
         }
     }
 

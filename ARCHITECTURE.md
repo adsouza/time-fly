@@ -628,7 +628,9 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   parcels, cropland and grazing at HYDE's shares, matching `landuse::parcels` on the CPU.
   Fields gather round village sites with field tracks out to them; the crop and livestock in
   them come from `landuse::crops`; livestock stand in farm stockyards owned by the pen's
-  building (`settlement::livestock`).
+  building (`settlement::livestock`). Cattle, zebu, buffalo and horses swish their tails, and
+  chickens peck at the ground in bouts, each bird out of step (`wildlife::peck`), their neck
+  and head drawn apart from the body and turned only while in view.
 - **Works on the ground** (terrain patch buffer): landmark pads, verges and clearings are cut
   into the terrain as clearing slots, and ground paint (Nazca's lines, field verges) as mark
   strokes, both read by the terrain shader.

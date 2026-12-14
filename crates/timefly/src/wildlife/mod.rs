@@ -20,6 +20,7 @@ mod llama;
 mod mangroves;
 pub(crate) mod marks;
 mod modern;
+pub(crate) mod peck;
 pub(crate) mod sightings;
 mod snakes;
 pub(crate) mod tail;
