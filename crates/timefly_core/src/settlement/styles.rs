@@ -247,7 +247,9 @@ pub const METRO_FROM: f64 = 56.0;
 ///
 /// - **Metro** towns from 1970: towers at the centre, blocks of flats round them, suburbs at
 ///   the edge, wherever towns were modern by then.
-/// - **Modern** towns of dense blocks: Europe from 1850, North America and Australia from
+/// - **Modern** towns of dense blocks: Europe and the North American east and river valleys from
+///   1850 (brick row houses filled Boston, New York, Philadelphia, Baltimore and the river
+///   towns by then; Jackson 1985), the North American West, Australia and New Zealand from
 ///   1880, Latin America, the Near East, China, Japan and Korea, India, East, Central,
 ///   Southern and Great Lakes Africa, and Russia east of the Urals from 1950.
 /// - **Colonial** grids round a square: the Spanish Americas from 1521 (the Laws of the Indies
@@ -299,9 +301,9 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("india", METRO_FROM, true, Style::Metro),
     ("al-andalus", 176.0, true, Style::Modern),
     ("frangistan", 176.0, true, Style::Modern),
-    ("north-america", 146.0, true, Style::Modern),
-    ("mississippi", 146.0, true, Style::Modern),
-    ("ohio-valley", 146.0, true, Style::Modern),
+    ("north-america", 176.0, true, Style::Modern),
+    ("mississippi", 176.0, true, Style::Modern),
+    ("ohio-valley", 176.0, true, Style::Modern),
     ("southwest-us", 146.0, true, Style::Modern),
     ("pacific-northwest", 146.0, true, Style::Modern),
     ("australia", 146.0, true, Style::Modern),

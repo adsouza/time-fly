@@ -4154,6 +4154,38 @@ fn the_later_centuries_build_in_their_styles() {
     );
 }
 
+/// The eastern North American cities of the 1857 stop are brick row-house towns, not the
+/// Spanish cuadra (renders 2026-12-14: Boston and Cambridge drawn as 100 m adobe blocks).
+/// Their villages keep the colonial grid, and the West keeps it until 1880.
+#[test]
+fn eastern_north_american_towns_are_modern_by_1857() {
+    let at = |lat: f64, lon: f64, year: f64, tier| {
+        style_at(latlon_to_geo(lat, lon), YearsBp(2026.0 - year), tier)
+    };
+    for (lat, lon) in [
+        (42.36, -71.06),
+        (39.95, -75.16),
+        (39.10, -84.51),
+        (38.63, -90.20),
+    ] {
+        assert_eq!(
+            at(lat, lon, 1857.0, Tier::Town),
+            Style::Modern,
+            "{lat},{lon}"
+        );
+        assert_eq!(
+            at(lat, lon, 1857.0, Tier::Village),
+            Style::Colonial,
+            "{lat},{lon}"
+        );
+        assert_ne!(
+            at(lat, lon, 1776.0, Tier::Town),
+            Style::Modern,
+            "{lat},{lon}"
+        );
+    }
+}
+
 /// Venice builds as a lagoon city from the Rialto's founding (811) at every stop since, its
 /// region's towns as theirs (2026-12-09: straight rows over the islands at 1526).
 #[test]
