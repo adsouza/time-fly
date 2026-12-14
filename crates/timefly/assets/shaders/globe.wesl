@@ -47,6 +47,7 @@ fn debug_view() -> bool {
 // The globe bench's cost probes (material::PROBE_*), in params.debug.y.
 const PROBE_NO_PLATE_DETAIL: u32 = 1u;
 const PROBE_FLAT_GAP_LAND: u32 = 2u;
+const PROBE_NO_RIVERS: u32 = 4u;
 
 fn probe_on(bit: u32) -> bool {
     return (u32(params.debug.y) & bit) != 0u;
@@ -619,6 +620,9 @@ const RIVER_RUN_SEGMENTS: u32 = 16u;
 // pixel-wide line. A run whose cap (GlobeWater::runs, after the points from params.water.w) lies
 // farther than its reach and the widest drawn width is skipped whole.
 fn river_cover(d: vec3<f32>, dpx: vec3<f32>, dpy: vec3<f32>) -> f32 {
+    if probe_on(PROBE_NO_RIVERS) {
+        return 0.0;
+    }
     let bucket = footprint_cell(d, max(u32(params.water.y), 1u));
     let first = textureLoad(river_index, water_texel(bucket), 0).r;
     let last = textureLoad(river_index, water_texel(bucket + 1u), 0).r;
@@ -636,34 +640,43 @@ fn river_cover(d: vec3<f32>, dpx: vec3<f32>, dpy: vec3<f32>) -> f32 {
     for (var k = first; k < last; k += 1u) {
         let run = textureLoad(river_index, water_texel(k), 0).r;
         let cap = textureLoad(river_points, water_texel(run_base + run), 0);
-        if length(d - cap.xyz) * radius_m > cap.w + margin_m {
+        let reach_m = cap.w + margin_m;
+        let to_cap = (d - cap.xyz) * radius_m;
+        if dot(to_cap, to_cap) > reach_m * reach_m {
             continue;
         }
+        // Each point is read once: a segment's end is the next one's start.
         let seg0 = run * RIVER_RUN_SEGMENTS;
-        for (var j = 0u; j < RIVER_RUN_SEGMENTS; j += 1u) {
-            let seg = seg0 + j;
-            if seg + 1u >= run_base {
-                break;
-            }
-            let a = textureLoad(river_points, water_texel(seg), 0);
-            // A chain's last point starts no segment.
-            if a.w < 0.0 {
-                continue;
-            }
+        let end = min(seg0 + RIVER_RUN_SEGMENTS, run_base - 1u);
+        var a = textureLoad(river_points, water_texel(seg0), 0);
+        for (var seg = seg0; seg < end; seg += 1u) {
             let b = textureLoad(river_points, water_texel(seg + 1u), 0);
-            let ab = b.xyz - a.xyz;
-            // The ground a pixel spans across the segment.
-            let across = normalize(cross(ab, d) + vec3<f32>(1e-12, 0.0, 0.0));
-            let px = max(length(vec2<f32>(dot(across, dpx), dot(across, dpy))) * radius_m, 1.0);
-            let t = clamp(dot(d - a.xyz, ab) / max(dot(ab, ab), 1e-20), 0.0, 1.0);
-            let dist_m = length(d - normalize(a.xyz + ab * t)) * radius_m;
-            let half = mix(abs(a.w), abs(b.w), t);
-            let size = max(half / RIVER_MIN_HALF_M, 1.0);
-            let shown = min(RIVER_MIN_HALF_PIXELS * sqrt(size), RIVER_MAX_HALF_PIXELS) * px;
-            // Held within the bucket margin, soft edge included.
-            let drawn = min(max(half, shown), half + RIVER_BUCKET_MARGIN_M - 0.5 * px);
-            let alpha = mix(RIVER_MIN_ALPHA, 1.0, clamp(log2(size) / log2(10.0), 0.0, 1.0));
-            cover = max(cover, alpha * clamp((drawn - dist_m) / px + 0.5, 0.0, 1.0));
+            // A chain's last point starts no segment.
+            if a.w >= 0.0 {
+                let ab = b.xyz - a.xyz;
+                let t = clamp(dot(d - a.xyz, ab) / max(dot(ab, ab), 1e-20), 0.0, 1.0);
+                // The chord to the segment itself: a segment a few hundred metres long bows
+                // off the sphere by millimetres.
+                let dist_m = length(d - (a.xyz + ab * t)) * radius_m;
+                let half = mix(abs(a.w), abs(b.w), t);
+                // Out of reach of its drawn width and soft edge (margin_m bounds both past the
+                // half width): the width, opacity and pixel span are needed only near it.
+                if dist_m <= half + margin_m {
+                    // The ground a pixel spans across the segment.
+                    let across = normalize(cross(ab, d) + vec3<f32>(1e-12, 0.0, 0.0));
+                    let px =
+                        max(length(vec2<f32>(dot(across, dpx), dot(across, dpy))) * radius_m, 1.0);
+                    let size = max(half / RIVER_MIN_HALF_M, 1.0);
+                    let shown =
+                        min(RIVER_MIN_HALF_PIXELS * sqrt(size), RIVER_MAX_HALF_PIXELS) * px;
+                    // Held within the bucket margin, soft edge included.
+                    let drawn = min(max(half, shown), half + RIVER_BUCKET_MARGIN_M - 0.5 * px);
+                    let alpha =
+                        mix(RIVER_MIN_ALPHA, 1.0, clamp(log2(size) / log2(10.0), 0.0, 1.0));
+                    cover = max(cover, alpha * clamp((drawn - dist_m) / px + 0.5, 0.0, 1.0));
+                }
+            }
+            a = b;
         }
     }
     return cover;
