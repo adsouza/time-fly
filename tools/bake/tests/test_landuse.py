@@ -21,7 +21,7 @@ SHIPPED = ROOT / "data" / "culture" / "human_arrival.json"
 def test_the_step_list_is_exactly_d6s():
     bce = [f"{y}BC" for y in (10000, 9000, 8000, 7000, 6000, 5000, 4000, 3000, 2000, 1000)]
     ce = ["0AD"] + [f"{y}AD" for y in range(100, 1800, 100)]
-    assert landuse.STEPS == bce + ce + ["1800AD", "1900AD", "1950AD", "2000AD", "2023AD"]
+    assert landuse.STEPS == bce + ce + ["1800AD", "1850AD", "1900AD", "1950AD", "2000AD", "2023AD"]
     ages = [landuse.step_age_years(s) for s in landuse.STEPS]
     assert ages == sorted(ages, reverse=True), "oldest first"
     assert landuse.step_age_years("10000BC") == 12025.0
@@ -471,3 +471,63 @@ def test_the_kk09_command_reads_the_extract(tmp_path):
     assert "clearing_floor" in json.loads((root / "manifest.json").read_text())
     assert landuse.kk09_main(["--kk09", str(npz), "--scenario", "nope",
                               "--landuse", str(root)]) == 1
+
+
+def test_a_bridge_step_is_held_between_its_neighbours_cell_by_cell():
+    older = np.zeros((2, 3, 4), np.uint8)
+    younger = np.zeros((2, 3, 4), np.uint8)
+    grid = np.zeros((2, 3, 4), np.uint8)
+    older[..., 1:3] = 100
+    younger[0, :, 1] = [50, 150, 50]
+    younger[0, :, 2] = [150, 50, 50]
+    younger[1, :, 1] = [50, 50, 255]
+    younger[1, :, 2] = [50, 50, 50]
+    grid[..., 0] = 7
+    grid[..., 3] = 9
+    grid[0, :, 1] = [30, 200, 80]
+    grid[0, :, 2] = [200, 30, 80]
+    grid[1, :, 1] = [120, 20, 200]
+    grid[1, :, 2] = [255, 60, 70]
+    held = landuse.clamp_between(grid, older, younger)
+    assert held[0, :, 1].tolist() == [50, 150, 80]
+    assert held[0, :, 2].tolist() == [150, 50, 80]
+    # Above both, at the higher; an unknown value or bound keeps the step's own byte.
+    assert held[1, :, 1].tolist() == [100, 50, 200]
+    assert held[1, :, 2].tolist() == [255, 60, 70]
+    assert (held[..., 0] == 7).all() and (held[..., 3] == 9).all()
+    assert (landuse.clamp_between(held, older, younger) == held).all()
+
+
+def test_kk09_floors_then_holds_the_bridge_steps(tmp_path):
+    labels = ["1600AD", "1800AD", "1850AD", "1900AD"]
+    root = _landuse_dir(tmp_path / "landuse", labels)
+    manifest = landuse.apply_kk09(root, _kk09([1600, 1800, 1850]), "land_use_high")
+    assert manifest["clearing_floor"]["steps"] == ["1600AD", "1800AD", "1850AD"]
+    assert manifest["bridge"] == {
+        "steps": ["1800AD", "1850AD"],
+        "between": ["1600AD", "1900AD"],
+        "channels": ["cropland", "grazing"],
+    }
+    grids = {label: formats.read_tfgrid(root / f"l{label}.tfgrid")[1] for label in labels}
+    # Floored to KK09's full use like 1600, then held back to HYDE's 1900 share.
+    assert grids["1600AD"][151, 721].tolist() == [40, 127, 127, 0]
+    assert grids["1800AD"][151, 721].tolist() == [40, 127, 127, 0]
+    lo = np.minimum(grids["1600AD"], grids["1900AD"])
+    hi = np.maximum(grids["1600AD"], grids["1900AD"])
+    for label in ("1800AD", "1850AD"):
+        g = grids[label][..., 1:3]
+        assert ((g >= lo[..., 1:3]) & (g <= hi[..., 1:3])).all(), label
+    for entry in manifest["steps"][:3]:
+        blob = (root / entry["file"]).read_bytes()
+        assert entry["sha256"] == hashlib.sha256(blob).hexdigest()
+    # Applying it again changes nothing: a held step is not floored twice.
+    assert landuse.apply_kk09(root, _kk09([1600, 1800, 1850]), "land_use_high") == manifest
+    assert landuse.bridge_steps(root) == manifest
+
+
+def test_bridging_needs_both_bounds(tmp_path):
+    root = _landuse_dir(tmp_path / "landuse", ["1600AD", "1850AD"])
+    with pytest.raises(HydeError):
+        landuse.bridge_steps(root)
+    plain = _landuse_dir(tmp_path / "plain", ["1600AD", "1900AD"])
+    assert "bridge" not in landuse.bridge_steps(plain)

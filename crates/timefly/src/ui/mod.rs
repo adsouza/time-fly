@@ -11,6 +11,7 @@ pub mod bug_shot;
 pub mod caption;
 pub mod copyable;
 pub mod credits;
+pub mod crosshair;
 pub mod fonts;
 pub mod fps;
 pub mod key_strip;
@@ -102,6 +103,7 @@ impl Plugin for GameUiPlugins {
             notices::NavNoticeUiPlugin,
             sound_level::SoundLevelPlugin,
         ))
+        .add_plugins(crosshair::CrosshairPlugin)
         .init_resource::<PointerOverUi>()
         .add_systems(PreUpdate, track_pointer_over_ui);
     }

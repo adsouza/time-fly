@@ -884,6 +884,8 @@ mod clicks;
 
 mod copyable;
 
+mod minecraft;
+
 #[test]
 fn a_completed_arrow_tap_steps_once_without_repeating() {
     for (modifier, arrow, expected) in [

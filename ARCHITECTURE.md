@@ -453,9 +453,13 @@ All globe surfaces share `assets/shaders/globe.wesl`, specialised by shader defi
 they draw finer than the 1° frames (continuous detail, owner's option A, 2026-12-04): the recent
 globe and the deep bridge endpoint read the 5′ overview (bound once the region loader has it), and
 below the source spacing the region generator's own detail noise and coastline rule add relief,
-mirrored constant for constant and seeded per plate as regions are. Each finer level fades in only
-once a pixel can resolve it, so the land stays sharp down to the 800 km dive without shimmering
-from orbit. The detail only shades: the vertices and the CPU height query keep the frames'. The CPU
+mirrored constant for constant and seeded per plate as regions are. Near the fly a tile clipmap
+(`timefly_core::region::clip`, `globe::clip`, Plan B step 1) takes over from the overview: two
+toroidal windows of the region's own 1′ tiles (1′ and a 2′ tent), streamed into the shared
+`TileCache` by `region::globe_tiles` while no region job runs, each tile fading in once its nodes
+are written. Each finer level fades in only once a pixel can resolve it, so the land stays sharp
+down to the 600 km dive without shimmering from orbit. The detail only shades: the vertices and
+the CPU height query keep the frames'. The CPU
 reference of its sampling rules is `timefly_core::globe::rendered_surface`, used by the region
 generator, the coastline diagnostic example and the fixture tests.
 

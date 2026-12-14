@@ -7,11 +7,11 @@ pub const GLOBE_MAX_CAMERA_DISTANCE_KM: f64 = 2.75 * EARTH_RADIUS_KM;
 pub const GLOBE_MAX_ALTITUDE_KM: f64 = 7_552.881;
 pub const GLOBE_START_ALTITUDE_KM: f64 = GLOBE_MAX_ALTITUDE_KM;
 /// The cloud starts to gather above the altitude where the globe hands off to terrain.
-pub const CLOUD_TOP_KM: f64 = 1_000.0;
-/// The lowest globe flight altitude and the altitude where a dive commits. 800 km since the
-/// globe's continuous detail (`globe.wesl`, owner's option A, 2026-12-04) keeps the land sharp
-/// down to it; 2,000 km before.
-pub const DIVE_ALTITUDE_KM: f64 = 800.0;
+pub const CLOUD_TOP_KM: f64 = 750.0;
+/// The lowest globe flight altitude and the altitude where a dive commits. 600 km since the
+/// globe shades from the region's own 1′ tiles near the fly (the tile clipmap, Plan B step 1);
+/// 800 km with the 5′ overview alone (owner's option A, 2026-12-04), 2,000 km before that.
+pub const DIVE_ALTITUDE_KM: f64 = 600.0;
 /// The globe chase's framing reaches the dive's look here and holds it below (the dive altitude
 /// until 2026-12-04, so the framing above it, the opening view included, is unchanged).
 pub const GLOBE_FRAMING_LOW_KM: f64 = 2_000.0;

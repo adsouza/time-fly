@@ -364,6 +364,15 @@ pub fn app(
     if args.night {
         app.insert_resource(sky::NightPreview);
     }
+    // `--controls=minecraft` flies with Minecraft's keys and a grabbed mouse (the benches script
+    // their own flight, so they keep the default).
+    if bench.is_none() && args.controls != flight_input::ControlScheme::default() {
+        let controls = args.controls;
+        app.insert_resource(controls);
+        app.add_systems(Startup, move || {
+            info!(controls = controls.name(), "controls")
+        });
+    }
     // `--no-dunes` reaches every region's look, in play and in the benches.
     app.insert_resource(terrain::TerrainOptions {
         dunes: !args.no_dunes,

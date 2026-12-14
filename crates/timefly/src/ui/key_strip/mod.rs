@@ -4,7 +4,8 @@
 //! ([`super::throttle::chevron`]), since the UI font has no arrow glyphs.
 //!
 //! The variant follows the input used last ([`LastInput`]): a key or mouse event shows the keys,
-//! a touch the gestures. A tap's emulated mouse events (which follow it within
+//! a touch the gestures. With the Minecraft controls (`--controls=minecraft`) the keys are theirs,
+//! and follow whether the mouse is grabbed ([`KeySet`]). A tap's emulated mouse events (which follow it within
 //! [`EMULATED_MOUSE_GUARD_S`]) do not flip it back. `Leave` shows only in a region.
 //!
 //! The strip never takes the pointer (every node is `Pickable::IGNORE` and none blocks the
@@ -28,7 +29,7 @@ use bevy::prelude::*;
 use bevy::ui::UiSystems;
 use bevy::window::CursorMoved;
 
-pub use self::hints::{Chip, Hint, InputKind, World, hints};
+pub use self::hints::{Chip, Hint, InputKind, KeySet, World, hints};
 use super::bug_shot::ShotPending;
 use super::credits::CreditsOpen;
 use super::fonts::FontRole;
@@ -36,6 +37,7 @@ use super::position::{FlyPlace, ShotWorld};
 use super::slider::{IDLE_OPACITY, SliderRoot};
 use super::throttle::{Direction, chevron};
 use super::{FullScreenOverlay, GUTTER_PX, TEXT_COLOR};
+use crate::flight_input::{ControlScheme, MouseGrab};
 
 /// Seconds after a touch in which mouse events are a tap's emulated ones, not a mouse.
 pub const EMULATED_MOUSE_GUARD_S: f64 = 0.5;
@@ -195,6 +197,7 @@ struct Variant {
     kind: InputKind,
     world: World,
     mac: bool,
+    keys: KeySet,
 }
 
 /// The full-screen overlays: not the strip's or the time hint's own nodes.
@@ -216,6 +219,8 @@ struct StripInputs<'w, 's> {
     slider: Query<'w, 's, &'static ComputedNode, With<SliderRoot>>,
     pending: Option<Res<'w, ShotPending>>,
     real: Option<Res<'w, Time<Real>>>,
+    scheme: Option<Res<'w, ControlScheme>>,
+    grab: Option<Res<'w, MouseGrab>>,
 }
 
 impl StripInputs<'_, '_> {
@@ -237,10 +242,17 @@ impl StripInputs<'_, '_> {
             ShotWorld::Globe => World::Globe,
             ShotWorld::Region => World::Region,
         };
+        let keys = match self.scheme.as_deref() {
+            Some(ControlScheme::Minecraft) => KeySet::Minecraft {
+                mouse_grabbed: self.grab.as_ref().is_some_and(|g| g.grabbed),
+            },
+            Some(ControlScheme::Classic) | None => KeySet::Classic,
+        };
         Some(Variant {
             kind: self.last.0,
             world,
             mac: self.mac.0,
+            keys,
         })
     }
 
@@ -286,7 +298,7 @@ fn update_strip(
         .entity(root)
         .despawn_children()
         .with_children(|strip| {
-            for hint in hints(variant.kind, variant.world, variant.mac) {
+            for hint in hints(variant.kind, variant.world, variant.mac, variant.keys) {
                 spawn_hint(strip, &hint);
             }
         });

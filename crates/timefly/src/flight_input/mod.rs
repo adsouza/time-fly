@@ -2,24 +2,27 @@
 
 mod clicks;
 mod keyboard;
+pub mod minecraft;
 mod target;
 mod throttle_rules;
 mod touch;
 
 use bevy::ecs::system::SystemParam;
+use bevy::input::InputSystems;
 use bevy::input::mouse::{AccumulatedMouseMotion, AccumulatedMouseScroll, MouseScrollUnit};
 use bevy::input::touch::{TouchInput, TouchPhase};
 use bevy::picking::Pickable;
 use bevy::prelude::*;
 use bevy::ui::{CalculatedClip, UiGlobalTransform};
-use bevy::window::{PrimaryWindow, WindowFocused};
+use bevy::window::{CursorGrabMode, CursorOptions, PrimaryWindow, WindowFocused};
 
 use crate::fly_camera::{FlySystems, LOOK_RADIANS_PER_PX, MAX_STEP_S};
 use crate::globe_flight::{GlobeFlightSystems, PIXELS_PER_LINE};
 use crate::region::RegionState;
 use crate::region::navigate::{LEAVE_KEY, NavPhase, Navigation, NavigationSystems};
 use crate::ui::copyable::MessageFocus;
-use crate::ui::{BlocksCamera, PointerOverUi, credits::CreditsOpen};
+use crate::ui::credits::{CREDITS_KEY, CreditsOpen};
+use crate::ui::{BlocksCamera, PointerOverUi};
 
 pub use self::keyboard::{
     CLIMB_RANGE, CRUISE_RANGE, FlightAxes, KEY_PITCH_DEG_PER_S, KeyActivity, REPEAT_DELAY_S,
@@ -28,6 +31,7 @@ pub use self::keyboard::{
 };
 
 use self::clicks::Clicks;
+use self::minecraft::{MinecraftKeys, limit_cruise};
 use self::target::{Destination, TargetWorld};
 pub(crate) use self::throttle_rules::ThrottleLimits;
 use self::throttle_rules::{apply_limits, controls_handed_over};
@@ -62,6 +66,45 @@ impl ThrottleControl<'_> {
     pub(crate) fn cross_clouds(&mut self) {
         self.throttles.cross_clouds();
     }
+}
+
+/// Which keys and mouse fly: the throttle keys (the default) or, opted into with
+/// `--controls=minecraft` (web `?controls=minecraft`), Minecraft's ([`minecraft`]).
+#[derive(Resource, Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub enum ControlScheme {
+    /// The throttle keys ([`throttle_step`]), a drag looks and a double-click flies to a place.
+    #[default]
+    Classic,
+    /// Held `WASD` / `Space` / `Shift` move, `Ctrl` sprints, the grabbed mouse looks, `Esc`
+    /// frees it, and a right-click flies to the place under the crosshair.
+    Minecraft,
+}
+
+impl ControlScheme {
+    /// The word `--controls=` takes.
+    pub fn parse(text: &str) -> Option<ControlScheme> {
+        match text {
+            "classic" => Some(ControlScheme::Classic),
+            "minecraft" => Some(ControlScheme::Minecraft),
+            _ => None,
+        }
+    }
+
+    /// The scheme's name in logs and the launch flag.
+    pub fn name(self) -> &'static str {
+        match self {
+            ControlScheme::Classic => "classic",
+            ControlScheme::Minecraft => "minecraft",
+        }
+    }
+}
+
+/// Whether the Minecraft controls hold the mouse: hidden and locked to the window, each motion
+/// a look. A click on the world grabs it; `Esc`, the window losing the focus or (on the web)
+/// the browser ending the pointer lock frees it. Always free in the classic scheme.
+#[derive(Resource, Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub struct MouseGrab {
+    pub grabbed: bool,
 }
 
 /// Time constant for the part of a scroll gesture that continues after the event.
@@ -134,6 +177,14 @@ impl Plugin for FlightInputPlugin {
             .init_resource::<FlightIntent>()
             .init_resource::<Throttles>()
             .init_resource::<ThrottleLimits>()
+            .init_resource::<ControlScheme>()
+            .init_resource::<MouseGrab>()
+            .add_systems(
+                PreUpdate,
+                grab_mouse
+                    .after(InputSystems)
+                    .run_if(resource_equals(ControlScheme::Minecraft)),
+            )
             .add_systems(
                 Update,
                 gather_intent
@@ -214,6 +265,8 @@ struct InputState {
     destination: Option<Destination>,
     /// Whether the flight keys went to a focused copyable message last frame.
     keys_were_in_text: bool,
+    /// The Minecraft keys' sprint and double tap.
+    minecraft: MinecraftKeys,
 }
 
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
@@ -228,8 +281,11 @@ fn gather_intent(
     mut state: Local<InputState>,
     mut throttles: ResMut<Throttles>,
     limits: Res<ThrottleLimits>,
+    (scheme, grab): (Option<Res<ControlScheme>>, Option<Res<MouseGrab>>),
     mut output: ResMut<FlightIntent>,
 ) {
+    let minecraft = scheme.is_some_and(|s| *s == ControlScheme::Minecraft);
+    let grabbed = minecraft && grab.is_some_and(|g| g.grabbed);
     let phase = nav.as_ref().map_or(NavPhase::Globe, |n| n.phase);
     let view = flight_view(region_state.as_deref(), phase);
     let handed_over = state
@@ -241,9 +297,11 @@ fn gather_intent(
         state.mouse_look = false;
         state.gestures.cancel_taps();
         state.clicks = Clicks::default();
+        state.minecraft.reset();
     }
     let modal = ui.credits.as_ref().is_some_and(|c| c.0);
-    let over_ui = ui.pointer_over_ui.as_ref().is_some_and(|o| o.0) || modal;
+    // A grabbed mouse has no pointer: whatever its hidden cursor is over, it flies.
+    let over_ui = (!grabbed && ui.pointer_over_ui.as_ref().is_some_and(|o| o.0)) || modal;
     let mut mouse_pressed = false;
     if let Some(mouse) = devices.mouse.as_ref() {
         if mouse.just_pressed(MouseButton::Left) {
@@ -253,10 +311,11 @@ fn gather_intent(
         }
         mouse_pressed = mouse.get_just_pressed().next().is_some();
     }
+    // Grabbed, every motion looks (Minecraft); otherwise a drag does.
     let mouse_look = devices
         .motion
         .as_ref()
-        .filter(|_| state.mouse_look)
+        .filter(|_| state.mouse_look || (grabbed && view != FlightView::Uncontrolled))
         .map_or(Vec2::ZERO, |m| m.delta);
     let raw_scroll_lines = devices
         .scroll
@@ -281,6 +340,7 @@ fn gather_intent(
             state.gestures = Gestures::default();
             state.clicks = Clicks::default();
             state.destination = None;
+            state.minecraft.reset();
         }
     }
     if modal {
@@ -299,7 +359,19 @@ fn gather_intent(
         real.elapsed_secs_f64(),
     );
 
+    // The Minecraft controls fly to a place with a right-click (Minecraft's "use"): under the
+    // crosshair, the window's centre, while the mouse is grabbed, else under the cursor. The
+    // classic ones with a double-click.
     let double_click = devices.mouse.as_ref().and_then(|mouse| {
+        if minecraft {
+            let (_, w) = window?;
+            let at = if grabbed {
+                Some(w.size() * 0.5)
+            } else {
+                w.cursor_position().filter(|_| !over_ui)
+            };
+            return at.filter(|_| mouse.just_pressed(MouseButton::Right));
+        }
         state.clicks.read(
             mouse,
             window.and_then(|(_, w)| w.cursor_position()),
@@ -307,7 +379,8 @@ fn gather_intent(
             over_ui,
         )
     });
-    // A press that completes a double-click is setting the destination, not cancelling one.
+    // A press that completes a double-click (or the right-click) is setting the destination,
+    // not cancelling one.
     let mouse_pressed = mouse_pressed && double_click.is_none();
     // Likewise for the cursor jitter of a click that pressed and released in one frame, where
     // `mouse_look` was set by the press and never cleared by the release.
@@ -340,7 +413,13 @@ fn gather_intent(
     if focus_left_text {
         before.spend_held_combos(keys, platform_is_mac());
     }
-    let (mut next, mut held, keys_active) = throttle_step(before, keys, dt_s, platform_is_mac());
+    let (mut next, mut held, keys_active) = if minecraft {
+        // The throttles stay as navigation left them (stopped): the held keys move the fly.
+        let (axes, activity) = state.minecraft.step(keys, real.elapsed_secs_f64());
+        (before, axes, activity)
+    } else {
+        throttle_step(before, keys, dt_s, platform_is_mac())
+    };
     if view == FlightView::Uncontrolled {
         // The game holds the controls: whatever the keys stepped is dropped, and a combo held
         // now waits for a fresh press once the controls are back.
@@ -372,12 +451,14 @@ fn gather_intent(
 
     let can_target =
         (phase == NavPhase::Globe || phase.is_flying()) && view != FlightView::Uncontrolled;
+    // A grabbed mouse looks as it moves: that steers no flight to a place (the flight turns
+    // the fly; the mouse still tilts the view), any key or click does.
     let interrupted = modal
         || mouse_pressed
         || touch.look != Vec2::ZERO
         || travel_s != Vec3::ZERO
         || keys_active.any_held
-        || mouse_look != Vec2::ZERO
+        || (mouse_look != Vec2::ZERO && !grabbed)
         || raw_scroll_lines != 0.0
         || scroll_lines != 0.0
         || leave;
@@ -399,9 +480,18 @@ fn gather_intent(
     if *throttles != next {
         *throttles = next;
     }
-    // The axes carry the throttles as stopped and limited this frame.
-    held.move_local.y = next.climb();
-    held.move_local.z = -next.cruise();
+    if minecraft {
+        // The held keys, within the cruise's cap; nothing while the game holds the controls.
+        if view == FlightView::Uncontrolled || state.destination.is_some() {
+            held.move_local.y = 0.0;
+            held.move_local.z = 0.0;
+        }
+        limit_cruise(&mut held, limits.max_cruise);
+    } else {
+        // The axes carry the throttles as stopped and limited this frame.
+        held.move_local.y = next.climb();
+        held.move_local.z = -next.cruise();
+    }
 
     let (movement, dt_s) = combine_movement(held, travel_s, dt_s);
     let mut intent = FlightIntent {
@@ -450,6 +540,122 @@ fn combine_movement(mut held: FlightAxes, travel_s: Vec3, dt_s: f64) -> (FlightA
     held.move_local = clamp_axes(held.move_local * key_share + travel_s / duration as f32);
     held.turn *= key_share;
     (held, duration)
+}
+
+/// Grabs and frees the mouse for the Minecraft controls ([`MouseGrab`]): a left click on the
+/// world (not on the HUD, not under the credits) grabs it; `Esc` frees it, and is then spent,
+/// so it does not open the credits too (Minecraft's `Esc` frees the mouse first). Losing the
+/// window's focus frees it, and so does the browser ending its pointer lock (its own `Esc`).
+/// While grabbed the cursor is hidden and locked; where the platform can only confine it
+/// (Windows, X11), it is put back at the centre each frame, so it never reaches the HUD.
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
+fn grab_mouse(
+    mouse: Option<Res<ButtonInput<MouseButton>>>,
+    keys: Option<ResMut<ButtonInput<KeyCode>>>,
+    mut focus: MessageReader<WindowFocused>,
+    pointer_over_ui: Option<Res<PointerOverUi>>,
+    credits: Option<Res<CreditsOpen>>,
+    mut windows: Query<(&mut Window, &mut CursorOptions), With<PrimaryWindow>>,
+    real: Res<Time<Real>>,
+    mut grab: ResMut<MouseGrab>,
+    mut lock: Local<web_lock::PointerLock>,
+) {
+    let Ok((mut window, mut cursor)) = windows.single_mut() else {
+        return;
+    };
+    let lost_focus = focus.read().any(|e| !e.focused) || !window.focused;
+    let credits_open = credits.is_some_and(|c| c.0);
+    let mut next = grab.grabbed;
+    if grab.grabbed {
+        let escape = keys.as_ref().is_some_and(|k| k.just_pressed(CREDITS_KEY));
+        if escape || lock.lost(real.elapsed_secs_f64()) {
+            if let Some(mut keys) = keys {
+                // The `Esc` that freed the mouse is spent.
+                keys.clear_just_pressed(CREDITS_KEY);
+            }
+            next = false;
+        }
+        if lost_focus || credits_open {
+            next = false;
+        }
+    } else {
+        let over_ui = pointer_over_ui.is_some_and(|o| o.0);
+        let clicked = mouse
+            .as_ref()
+            .is_some_and(|m| m.just_pressed(MouseButton::Left));
+        next = clicked && !over_ui && !credits_open && !lost_focus;
+    }
+    if next != grab.grabbed {
+        grab.grabbed = next;
+        lock.requested(next, real.elapsed_secs_f64());
+        let (grab_mode, visible) = if next {
+            (CursorGrabMode::Locked, false)
+        } else {
+            (CursorGrabMode::None, true)
+        };
+        cursor.grab_mode = grab_mode;
+        cursor.visible = visible;
+        info!(grabbed = next, "mouse grab");
+    }
+    // Locked falls back to confined where the platform cannot lock (Windows, X11).
+    if next && cfg!(not(any(target_os = "macos", target_arch = "wasm32"))) {
+        let centre = window.size() * 0.5;
+        if window.cursor_position() != Some(centre) {
+            window.set_cursor_position(Some(centre));
+        }
+    }
+}
+
+/// The browser's pointer lock, which the page asks for and the browser can end on its own
+/// (its `Esc`, or a refused request). Natively the window keeps the grab until told.
+mod web_lock {
+    /// How long a requested lock may take to show before it counts as refused.
+    #[cfg(target_arch = "wasm32")]
+    const GRANT_WAIT_S: f64 = 1.0;
+
+    #[derive(Default)]
+    pub(super) struct PointerLock {
+        /// When the lock was asked for, while it has not shown yet.
+        #[cfg(target_arch = "wasm32")]
+        asked_s: Option<f64>,
+        /// The lock has shown since it was asked for.
+        #[cfg(target_arch = "wasm32")]
+        seen: bool,
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    impl PointerLock {
+        /// The grab was asked for (`true`) or freed at `now_s`.
+        pub(super) fn requested(&mut self, grab: bool, now_s: f64) {
+            self.asked_s = grab.then_some(now_s);
+            self.seen = false;
+        }
+
+        /// Whether the browser ended the lock (or never granted it) while the game holds the
+        /// mouse grabbed.
+        pub(super) fn lost(&mut self, now_s: f64) -> bool {
+            let locked = web_sys::window()
+                .and_then(|w| w.document())
+                .and_then(|d| d.pointer_lock_element())
+                .is_some();
+            if locked {
+                self.seen = true;
+                self.asked_s = None;
+                return false;
+            }
+            self.seen || self.asked_s.is_some_and(|at| now_s - at > GRANT_WAIT_S)
+        }
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    impl PointerLock {
+        pub(super) fn requested(&mut self, _grab: bool, _now_s: f64) {}
+
+        /// Never: natively nothing but the game frees the grab.
+        pub(super) fn lost(&mut self, _now_s: f64) -> bool {
+            false
+        }
+    }
 }
 
 #[cfg(test)]

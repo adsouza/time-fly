@@ -5583,7 +5583,7 @@
    "year": 1500,
    "game_age": 526.0,
    "uncertain": false,
-   "polygon": "central-asia",
+   "polygon": "transoxiana",
    "end_year": 1920,
    "end_convention": "ce",
    "end_game_age": 106.0
@@ -6370,6 +6370,22 @@
    "game_age": 205.0,
    "uncertain": false,
    "polygon": "mexico",
+   "end_year": 1950,
+   "end_convention": "ce",
+   "end_game_age": 76.0
+  },
+  {
+   "id": "andes-republic-of-peru-ce1824",
+   "region": "andes",
+   "name": "Republic of Peru",
+   "kind": "Civilization",
+   "source_row": 294,
+   "source_text": "1824",
+   "convention": "ce",
+   "year": 1824,
+   "game_age": 202.0,
+   "uncertain": false,
+   "polygon": "peru",
    "end_year": 1950,
    "end_convention": "ce",
    "end_game_age": 76.0

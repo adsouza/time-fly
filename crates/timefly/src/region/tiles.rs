@@ -301,6 +301,23 @@ impl TileCache {
         }
     }
 
+    /// The cached tiles among `keys` and the overview, without marking them used (the globe's
+    /// clipmap reads the tiles its own stream loaded).
+    pub fn peek_set(&self, keys: &[(u8, u8)]) -> TileSet {
+        let mut set = TileSet::new();
+        for key in keys {
+            if let Some(tile) = self.tiles.get(key) {
+                set.insert(key.0, key.1, tile.grid.clone())
+                    .expect("cached tiles were checked on insert");
+            }
+        }
+        if let Some(overview) = &self.overview {
+            set.set_overview(overview.clone())
+                .expect("the overview was checked on insert");
+        }
+        set
+    }
+
     /// The tile set for a region: every cached tile of `needed` (marked as just used) and the
     /// overview. Tiles of `needed` that are not cached are simply absent; the caller compares
     /// with [`TileSet::missing`].

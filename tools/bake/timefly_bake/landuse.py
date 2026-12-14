@@ -53,6 +53,11 @@ and HYDE's density and built-up shares are kept. Steps outside KK09's span, and 
 grid, stay as HYDE has them. ``tools/bake/scripts/extract_kk09.py`` reads the years needed out of
 KK09's 1.1 GB file by HTTP range requests and writes the small ``.npz`` this step reads; neither
 file is in the repository.
+
+**The bridge steps (1800 and 1850 CE).** KK09 ends in 1850 and HYDE's 1900 is not floored, so
+after flooring them the same command holds the two steps' cropland and grazing, cell by cell,
+between the floored 1600 step and HYDE's 1900 (:func:`bridge_steps`): clearing neither dips after
+1600 nor overshoots 1900. Density and built-up stay as HYDE has them.
 """
 
 from __future__ import annotations
@@ -83,12 +88,13 @@ OVERLAP_STEP_DEG = 0.5
 PRESENT_YEAR_CE = 2026
 
 #: HYDE time steps used (D6): every 1,000 years from 10,000 BCE to 0, every 100 years to 1700 CE,
-#: then 1800, 1900, 1950, 2000 and 2023. HYDE's labels: ``10000BC``, ``0AD``, ``1700AD``.
+#: then 1800, 1850 (for the 1857 stop, 2026-12-13), 1900, 1950, 2000 and 2023. HYDE's labels:
+#: ``10000BC``, ``0AD``, ``1700AD``.
 STEPS: list[str] = (
     [f"{y}BC" for y in range(10000, 0, -1000)]
     + ["0AD"]
     + [f"{y}AD" for y in range(100, 1800, 100)]
-    + ["1800AD", "1900AD", "1950AD", "2000AD", "2023AD"]
+    + ["1800AD", "1850AD", "1900AD", "1950AD", "2000AD", "2023AD"]
 )
 
 #: The HYDE files per step, ``{label}`` filled in, plus the per-cell land area (km²).
@@ -520,6 +526,12 @@ KK09_SOURCE = (
     "KK09, Kaplan & Krumhardt (2018), doi:10.1594/PANGAEA.893758, CC BY 3.0; "
     "method: Kaplan, Krumhardt & Zimmermann (2009), QSR 28, 3016-3034"
 )
+#: The floored steps between the last pre-industrial step and HYDE's unfloored 1900 that are then
+#: held between those two (:func:`bridge_steps`), and the two steps that bound them.
+BRIDGE_STEPS = ("1800AD", "1850AD")
+BRIDGE_BOUNDS = ("1600AD", "1900AD")
+#: The channels a bridge step holds between its bounds: cropland and grazing.
+BRIDGE_CHANNELS = (1, 2)
 
 
 @traced
@@ -603,9 +615,14 @@ def apply_kk09(landuse_dir: Path, kk09: dict, scenario: str) -> dict:
     data = kk09[scenario]
     manifest = json.loads((landuse_dir / "manifest.json").read_text())
     floored = []
+    # A bridge step was floored before it was held: flooring it again would undo the hold.
+    already_bridged = set(manifest.get("bridge", {}).get("steps", []))
     for entry in manifest["steps"]:
         year = step_year(entry["label"])
         if not KK09_FIRST_YEAR - KK09_YEAR_TOLERANCE <= year <= KK09_LAST_YEAR:
+            continue
+        if entry["label"] in already_bridged:
+            floored.append(entry["label"])
             continue
         k = min(range(len(years)), key=lambda i: abs(years[i] - year))
         if abs(years[k] - year) > KK09_YEAR_TOLERANCE:
@@ -622,6 +639,58 @@ def apply_kk09(landuse_dir: Path, kk09: dict, scenario: str) -> dict:
     if not floored:
         raise HydeError("no land-use step falls in KK09's span")
     manifest["clearing_floor"] = {"source": KK09_SOURCE, "scenario": scenario, "steps": floored}
+    (landuse_dir / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")
+    return bridge_steps(landuse_dir)
+
+
+@traced
+def clamp_between(grid: np.ndarray, older: np.ndarray, younger: np.ndarray) -> np.ndarray:
+    """``grid`` with each cell's :data:`BRIDGE_CHANNELS` held between that cell's values in
+    ``older`` and ``younger`` (whichever is lower to whichever is higher), where all three are
+    known; every other value is kept. Clamping twice changes nothing."""
+    out = grid.copy()
+    for ch in BRIDGE_CHANNELS:
+        x, a, b = (g[..., ch].astype(np.int64) for g in (grid, older, younger))
+        known = (x != UNKNOWN) & (a != UNKNOWN) & (b != UNKNOWN)
+        held = np.clip(x, np.minimum(a, b), np.maximum(a, b))
+        out[..., ch] = np.where(known, held, x).astype(np.uint8)
+    return out
+
+
+@traced
+def bridge_steps(landuse_dir: Path) -> dict:
+    """Hold each :data:`BRIDGE_STEPS` step in ``landuse_dir`` between the :data:`BRIDGE_BOUNDS`
+    steps, cell by cell (:func:`clamp_between`); rewrite them and the manifest (hashes, sizes and
+    a ``bridge`` note); return the manifest. Unfloored, HYDE's 1800 and 1850 CE would dip below the
+    floored 1600 step in Europe by a third; floored, they overshoot HYDE's (unfloored) 1900 by up
+    to a quarter. Held between the two, they lie between their neighbours in every cell. The
+    command floors a bridge step once: :func:`apply_kk09` leaves the steps the ``bridge`` note
+    lists as they are. A manifest with no bridge step is returned unchanged."""
+    manifest = json.loads((landuse_dir / "manifest.json").read_text())
+    by_label = {e["label"]: e for e in manifest["steps"]}
+    bridged = [label for label in BRIDGE_STEPS if label in by_label]
+    if not bridged:
+        return manifest
+    missing = [label for label in BRIDGE_BOUNDS if label not in by_label]
+    if missing:
+        raise HydeError(f"bridging {', '.join(bridged)} needs the {', '.join(missing)} step")
+    older, younger = (
+        formats.read_tfgrid(landuse_dir / by_label[label]["file"])[1] for label in BRIDGE_BOUNDS
+    )
+    for label in bridged:
+        entry = by_label[label]
+        path = landuse_dir / entry["file"]
+        _, grid = formats.read_tfgrid(path)
+        blob = formats.encode_tfgrid("latlon", clamp_between(grid, older, younger))
+        path.write_bytes(blob)
+        entry["sha256"] = hashlib.sha256(blob).hexdigest()
+        entry["bytes"] = len(blob)
+        _log.info("held %s between %s and %s", label, *BRIDGE_BOUNDS)
+    manifest["bridge"] = {
+        "steps": bridged,
+        "between": list(BRIDGE_BOUNDS),
+        "channels": ["cropland", "grazing"],
+    }
     (landuse_dir / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")
     return manifest
 

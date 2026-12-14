@@ -3,7 +3,7 @@
  "notes": "Hand-written and reviewed (M5 plan D1). Row ranges are CSV lines with the header as row 1. Kinds override the importer's word lists; Phase is never set by hand. Admixtures follow Appendix C, ends and replaces Appendix B, polygons D3, end dates the 2026-12-03 pass (sources in CORRECTIONS.md); Upper Mesopotamia, Italy and Central Mexico are the 2026-12-03 region splits; the Indus Valley, Korea, the Western Sahel, the Swahili Coast, the Great Lakes, the Ethiopian Highlands and labels the 2026-12-04 label fixes; the cultures from 960 CE to the modern towns, with their regions, the 2026-12-09 fill-in.",
  "conventions": [
   {"rows": [2, 131], "convention": "bce"},
-  {"rows": [132, 293], "convention": "ce"}
+  {"rows": [132, 294], "convention": "ce"}
  ],
  "kinds": {
   "frangistan-greek-dark-age-bce1100": "Civilization",
@@ -201,7 +201,9 @@
   "amazonia-and-caribbean-republic-of-cuba-ce1902": "cuba",
   "oceania-tui-tonga-ce950": "tonga",
   "oceania-ancient-hawaii-ce1200": "hawaii",
-  "oceania-maori-ce1280": "new-zealand"
+  "oceania-maori-ce1280": "new-zealand",
+  "andes-republic-of-peru-ce1824": "peru",
+  "central-asia-khanate-of-bukhara-ce1500": "transoxiana"
  },
  "replaces": {
   "india-kot-diji-bce2800": "india-hakra-wares-bce3800",
@@ -493,7 +495,8 @@
   "arctic-inuit-ce1600": "1950 CE",
   "oceania-tui-tonga-ce950": "1865 CE",
   "oceania-ancient-hawaii-ce1200": "1795 CE",
-  "oceania-maori-ce1280": "1840 CE"
+  "oceania-maori-ce1280": "1840 CE",
+  "andes-republic-of-peru-ce1824": "1950 CE"
  },
  "labels": {
   "india-harappa-bce2610": "Harappan civilization"

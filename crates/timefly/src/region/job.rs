@@ -854,8 +854,12 @@ fn receive_tile(
     }
     match state {
         LoadState::Loaded => {
-            let grid = take_grid(grids, &tile.handle).ok_or(ReceiveTileError::Vanished)?;
-            Ok(cache.insert(tile.key, grid, needed)?)
+            match take_grid(grids, &tile.handle) {
+                Some(grid) => Ok(cache.insert(tile.key, grid, needed)?),
+                // The globe's tile stream loaded the same file and took it first.
+                None if cache.contains(tile.key) => Ok(()),
+                None => Err(ReceiveTileError::Vanished),
+            }
         }
         LoadState::Failed(source) => Err(ReceiveTileError::Asset {
             path: tile.path.clone(),
