@@ -396,6 +396,7 @@ fn main() -> AppExit {
     let session = diagnostics::start(LaunchArgs {
         window: Some(size),
         background: !timing && flags.is_empty(),
+        silent: true,
         ..default()
     });
     #[cfg(target_arch = "wasm32")]

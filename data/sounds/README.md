@@ -1,0 +1,38 @@
+# Sounds
+
+The ledger of every recorded sound the game plays (`manifest.json`). The files themselves are
+Ogg Vorbis in `crates/timefly/assets/sounds/`, loaded when first played (on the web, fetched then),
+never compiled into the program. Sounds made in code (`crates/timefly/src/audio/synth.rs`) have
+no files and no entries.
+
+## Licences (sound plan D2, owner 2026-12-13)
+
+- **CC0 or public domain** by default.
+- **CC BY** only where nothing CC0 fits; the author is credited in `assets/credits.txt`.
+- **Never** non-commercial (NC), no-derivatives (ND) or share-alike (SA) licences, the BBC Sound
+  Effects licence, or royalty-free packs whose terms forbid sharing the raw files (Sonniss GDC
+  bundles): the repository is public, so every file in it is redistributed as is.
+
+## An entry
+
+```json
+{
+  "file": "animals/owl_hoot_1.ogg",
+  "title": "Tawny owl hoot",
+  "author": "someone",
+  "source": "https://freesound.org/people/someone/sounds/123456/",
+  "licence": "CC0-1.0",
+  "edits": "Trimmed to 2.1 s, mixed to mono, loudness normalised, Vorbis q2 at 44.1 kHz."
+}
+```
+
+`licence` is one of `CC0-1.0`, `public-domain`, `CC-BY-3.0` or `CC-BY-4.0`. The test
+`audio::manifest::tests` checks that every file is listed, every entry's file exists, every
+licence is allowed and every CC BY author is in the credits.
+
+## Making a file
+
+From the downloaded original (or Freesound's high-quality preview of a CC0 sound): trim, fade the
+ends, mix to mono, normalise to about −16 LUFS (one-shots peak at −1 dBFS), and encode with
+`ffmpeg -i in.wav -ac 1 -ar 44100 -c:a libvorbis -q:a 2 out.ogg`. Loops are cut at zero
+crossings with a short cross-fade so they repeat without a click.

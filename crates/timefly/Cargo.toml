@@ -26,10 +26,11 @@ half = "2"
 # clipboard (`ui::copyable`); without it `bevy_clipboard` keeps an in-process buffer.
 #
 # Bevy's default features minus what the game never uses, to keep the web build under Pages'
-# 100 MB per file: audio, gamepads (gilrs), glTF, scenes and world serialization, morph targets,
-# sprites, mesh and sprite picking, SMAA, post-processing, custom cursors, the system-info plugin
-# and the WebGL2 backend (the web build needs WebGPU; `gpu::probe_browser` refuses to start without
-# `navigator.gpu`). Each was worth 0.3-3 MB of wasm.
+# 100 MB per file: Bevy's audio (the game plays sound through Kira, below), gamepads (gilrs),
+# glTF, scenes and world serialization, morph targets, sprites, mesh and sprite picking, SMAA,
+# post-processing, custom cursors, the system-info plugin and the WebGL2 backend (the web build
+# needs WebGPU; `gpu::probe_browser` refuses to start without `navigator.gpu`). Each was worth
+# 0.3-3 MB of wasm.
 bevy = { version = "0.20", default-features = false, features = [
     # Bevy's `default_app`.
     "async_executor",
@@ -75,6 +76,10 @@ bevy = { version = "0.20", default-features = false, features = [
     "ui_picking",
 ] }
 timefly_core = { path = "../timefly_core" }
+# Sound (sound plan 2026-12-13): Kira through Bevy, Ogg Vorbis only. Its own mixing replaces
+# Bevy's audio feature (left off above), and it plays on the web's single thread through cpal's
+# Web Audio backend.
+bevy_kira_audio = { version = "0.27", default-features = false, features = ["ogg"] }
 serde = { version = "1", features = ["derive"] }
 # `float_roundtrip`: a bug shot's sidecar (`ui::bug_shot`) reads its f64 pose back to the bit.
 serde_json = { version = "1", features = ["float_roundtrip"] }

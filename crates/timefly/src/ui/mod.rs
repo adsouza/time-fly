@@ -20,6 +20,7 @@ pub mod notices;
 mod polygons;
 pub mod position;
 pub mod slider;
+mod sound_level;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod splash;
 pub mod status;
@@ -99,6 +100,7 @@ impl Plugin for GameUiPlugins {
             bug_shot::BugShotPlugin,
             CaptionUiPlugin,
             notices::NavNoticeUiPlugin,
+            sound_level::SoundLevelPlugin,
         ))
         .init_resource::<PointerOverUi>()
         .add_systems(PreUpdate, track_pointer_over_ui);

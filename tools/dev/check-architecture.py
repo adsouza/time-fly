@@ -160,8 +160,8 @@ STATE_LAYER = ("application", "time", "clock", "fly_camera", "globe_flight", "fl
                "render_origin")
 ADAPTERS = ("asset_retry", "data", "downloads", "grid_load", "hydro", "landuse", "resume", "storage",
             "window_memory", "work")
-PRESENTATION = ("aerialways", "airports", "art", "boulders", "cloud", "clusters", "creature", "geometry", "globe",
-                "landmarks", "plants", "railways", "scatter", "settlement", "ships", "sky", "terrain",
+PRESENTATION = ("aerialways", "airports", "art", "audio", "boulders", "cloud", "clusters", "creature", "geometry",
+                "globe", "landmarks", "plants", "railways", "scatter", "settlement", "ships", "sky", "terrain",
                 "textures", "ui", "volcano", "voxel", "water", "wildlife")
 SHELL_SUPPORT = ("args", "bench", "build_features", "check_data", "diagnostics", "gpu", "hydro_check",
                  "ridged_bake", "tables", "task_pools", "world_consistency")
