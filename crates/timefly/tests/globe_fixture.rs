@@ -3,7 +3,8 @@
 //! (lon 0..50) stays put, so at 540 Ma they overlap over lon 0..30 and leave an ocean gap over
 //! lon −60..−20 behind plate 101.
 //!
-//! The CPU tests run the plate pieces and the CPU reference of the shader rules over the bake.
+//! The CPU tests run the plate patches' selection and the CPU reference of the shader rules over
+//! the bake.
 //! The ignored GPU test renders the same fixture through the real shader path, headless:
 //! `cargo test -p timefly --test globe_fixture -- --ignored`.
 
@@ -21,7 +22,12 @@ use timefly_core::globe::{
 use timefly_core::surface::{FrameSelection, Timeline};
 
 use timefly::globe::material::{piece_world_dir, plate_gpu_data};
-use timefly::globe::mesh::{PIECE_DEPTH_COMPARE, build_plate_pieces, later_draw_wins_ties};
+use timefly::globe::mesh::{PIECE_DEPTH_COMPARE, later_draw_wins_ties};
+use timefly::globe::patches::plate_draw_order;
+use timefly_core::globe::lod::GlobeLod;
+use timefly_core::globe::plate_lod::{
+    PlateCoverage, PlatesAt, footprint_lists, select_plate_patches,
+};
 
 fn globe_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/assets/data/globe")
@@ -128,29 +134,42 @@ fn land_of(s: RenderedSurface) -> Option<u32> {
 }
 
 #[test]
-fn tiny_bake_builds_one_plate_per_triangle_in_source_id_order() {
+fn tiny_bake_draws_its_plates_lowest_source_id_last() {
     let t = tiny();
     let ranks = source_id_ranks(t.crust.rotations());
-    let pieces = build_plate_pieces(t.crust.footprints(), &ranks, 2);
-    assert!(pieces.triangle_count() > 0);
-    let plates: Vec<u32> = (0..pieces.triangle_count())
-        .map(|i| pieces.triangle_plate(i))
-        .collect();
-    let rank_order: Vec<u32> = plates.iter().map(|&p| ranks[p as usize]).collect();
+    let order = plate_draw_order(&ranks);
+    let rank_order: Vec<u32> = order.iter().map(|p| ranks[p.0 as usize]).collect();
     // A later primitive wins exact depth ties, so ranks must not increase along the draw.
     assert!(later_draw_wins_ties(PIECE_DEPTH_COMPARE));
     assert!(
         rank_order.windows(2).all(|w| w[0] >= w[1]),
         "stable draw order, lowest source ID last"
     );
-    let p101 = t.plate_index(101).0;
-    let p202 = t.plate_index(202).0;
-    assert!(plates.contains(&p101) && plates.contains(&p202));
-    assert_eq!(
-        *plates.last().unwrap(),
-        p101,
-        "the lower source ID draws last"
+    // Both plates draw patches, plate 101's after plate 202's.
+    let lists = footprint_lists(t.crust.footprints());
+    let coverage = PlateCoverage::new(t.crust.footprints(), &lists);
+    let sampling = t.sampling(0.03);
+    let current: Vec<_> = (0..ranks.len() as u32)
+        .map(|p| plate_rotations(t.crust.rotations(), PlateIndex(p), &sampling).current)
+        .collect();
+    let mut patches = Vec::new();
+    select_plate_patches(
+        bevy::math::DVec3::Z * (3.0 * timefly_core::globe::EARTH_RADIUS_KM),
+        &PlatesAt {
+            order: &order,
+            current: &current,
+            age: &coverage.at_age(&lists.lists, 0.03),
+        },
+        &coverage,
+        &GlobeLod::standard(),
+        true,
+        &mut patches,
     );
+    let p101 = t.plate_index(101);
+    let p202 = t.plate_index(202);
+    let first_101 = patches.iter().position(|p| p.plate == p101).unwrap();
+    let last_202 = patches.iter().rposition(|p| p.plate == p202).unwrap();
+    assert!(last_202 < first_101, "the lower source ID draws last");
 }
 
 #[test]

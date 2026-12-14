@@ -1,5 +1,5 @@
 // The globe surfaces (spec §7.1, §9), one material per shader def:
-//   PLATE_PIECES  rigid plate pieces of the deep-time globe
+//   PLATE_PIECES  the deep-time globe's rigid plates, as level-of-detail patches per plate
 //   OCEAN_SHELL   the continuous ocean beneath them
 //   RECENT_GLOBE  the fixed geographic globe of the ICE-6G_C path (level-of-detail patches)
 //   COMPOSITE     the bridge crossfade of the recent and deep views
@@ -20,7 +20,7 @@ struct GlobeParams {
     endpoint: vec4<f32>,
     // (radius km, exaggeration, ocean fallback m, ocean shell depth km).
     shape: vec4<f32>,
-    // x > 0.5: verification view (plate pieces draw their plate index, the ocean shell blue).
+    // x > 0.5: verification view (plates draw their plate index, the ocean shell blue).
     debug: vec4<f32>,
     // Continuous detail: (x > 0.5 once the 5' overview is bound, y the deep endpoints that read
     // present-day ETOPO: bit 0 younger, bit 1 older, 0, 0).
@@ -77,7 +77,11 @@ fn plate_id_color(index: u32) -> vec4<f32> {
 // The present-day ICE-6G frame (timeline frame 0).
 @group(constants::MATERIAL_BIND_GROUP) @binding(5) var present_frame: texture_cube<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(6) var present_sampler: sampler;
-// The selected level-of-detail patches (globe_lod.wesl), slot i drawn by MeshTag i.
+}
+
+@if(PLATE_PIECES || RECENT_GLOBE) {
+// The selected level-of-detail patches (globe_lod.wesl), slot i drawn by MeshTag i. A plate
+// patch carries its plate index in cells.x >> 4; an empty slot has no cells per face.
 @group(constants::MATERIAL_BIND_GROUP) @binding(14) var<storage, read> globe_patches: array<GlobePatch>;
 }
 
@@ -402,7 +406,7 @@ fn clip_or_overview_m(d: vec3<f32>, footprint_m: f32) -> f32 {
 
 @if(PLATE_PIECES || OCEAN_SHELL) {
 // Gap land's detailed elevation (m) at era direction `d` for a pixel `footprint_m` wide: what
-// plate pieces draw near a seam (the region seed's detail at the era direction, through the
+// plates draw near a seam (the region seed's detail at the era direction, through the
 // coastline rule), on the frames' own elevation (gap_base_m), so the land skirts and the ocean
 // shell uncover between plates carries the same relief as the plates around it.
 fn gap_fine(d: vec3<f32>, footprint_m: f32) -> f32 {
@@ -438,7 +442,7 @@ fn gap_shade(d: vec3<f32>, footprint_m: f32) -> vec4<f32> {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Rigid plate pieces.
+// Rigid plates.
 
 @if(PLATE_PIECES) {
 struct Plate {
@@ -465,9 +469,6 @@ const PLATE_SOURCE1_VALID: u32 = 4u;
 const LIST_VALID_NOW: u32 = 1u;
 const LIST_VALID_SOURCE0: u32 = 2u;
 const LIST_VALID_SOURCE1: u32 = 4u;
-// Plate-index bit of a skirt's foot (crate::globe::mesh::SKIRT_FOOT): the vertex sits on the
-// ocean shell, out past its rim. Skirt triangles lead with a foot, so the flat piece carries it.
-const SKIRT_FOOT: u32 = 0x80000000u;
 
 // timefly_core::globe::endpoint_available + endpoint_weights.
 fn endpoint_weights(plate_flags: u32, list: u32) -> vec2<f32> {
@@ -607,7 +608,7 @@ fn era_elevation(plate: Plate, weights: vec2<f32>, d: vec3<f32>) -> f32 {
     return e;
 }
 
-// What gap_fine details in plate pieces' skirts: the frames' own elevation.
+// What gap_fine details in the plates' skirts: the frames' own elevation.
 fn gap_base_m(d: vec3<f32>) -> f32 {
     return frame_elevation(d);
 }
@@ -623,59 +624,214 @@ fn frame_elevation(d: vec3<f32>) -> f32 {
     return mix(a, b, params.endpoint.z);
 }
 
-struct PieceVertex {
+// The footprints (timefly_core::globe::plate_lod::FootprintTable): footprints[0] is the cube
+// size, footprints[1 + c] .. footprints[2 + c] bound cell c's entries, two words each: the plate
+// index (| FOOTPRINT_SKIRT where the plate only skirts the cell) and its interval list.
+@group(constants::MATERIAL_BIND_GROUP) @binding(15) var<storage, read> footprints: array<u32>;
+// Seam weights per footprint cell (plate_lod::seam_weights), filtered bilinearly: 0 inside one
+// plate, 1 where plates meet or overlap.
+@group(constants::MATERIAL_BIND_GROUP) @binding(16) var seam_map: texture_cube<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(17) var seam_sampler: sampler;
+
+// plate_lod::FOOTPRINT_SKIRT.
+const FOOTPRINT_SKIRT: u32 = 0x80000000u;
+const NO_ENTRY: u32 = 0xffffffffu;
+
+// plate_lod::footprint_cell: the cube tie rule of dir_to_texel, in f32.
+fn footprint_cell(p: vec3<f32>, n: u32) -> u32 {
+    let a = abs(p);
+    var face = 5u;
+    var sc = -p.x / a.z;
+    var tc = -p.y / a.z;
+    if a.x >= a.y && a.x >= a.z {
+        if p.x > 0.0 {
+            face = 0u;
+            sc = -p.z / a.x;
+        } else {
+            face = 1u;
+            sc = p.z / a.x;
+        }
+        tc = -p.y / a.x;
+    } else if a.y >= a.z {
+        sc = p.x / a.y;
+        if p.y > 0.0 {
+            face = 2u;
+            tc = p.z / a.y;
+        } else {
+            face = 3u;
+            tc = -p.z / a.y;
+        }
+    } else if p.z > 0.0 {
+        face = 4u;
+        sc = p.x / a.z;
+    }
+    let last = f32(n) - 1.0;
+    let col = u32(clamp(floor((sc + 1.0) * 0.5 * f32(n)), 0.0, last));
+    let row = u32(clamp(floor((tc + 1.0) * 0.5 * f32(n)), 0.0, last));
+    return (face * n + row) * n + col;
+}
+
+// FootprintTable::entry: the plate's (plate word, list) in the cell of plate-fixed `p`, or
+// (NO_ENTRY, 0) where it neither owns nor skirts the cell.
+fn footprint_entry(plate: u32, p: vec3<f32>) -> vec2<u32> {
+    let cell = footprint_cell(p, footprints[0]);
+    let end = footprints[2u + cell];
+    for (var i = footprints[1u + cell]; i < end; i += 2u) {
+        if (footprints[i] & ~FOOTPRINT_SKIRT) == plate {
+            return vec2<u32>(footprints[i], footprints[i + 1u]);
+        }
+    }
+    return vec2<u32>(NO_ENTRY, 0u);
+}
+
+// The plates that may cover each era-space cell at the current age
+// (timefly_core::globe::plate_lod::EraCandidates): era_plates[0] is the era cube size,
+// era_plates[1 + c] .. era_plates[2 + c] bound cell c's plate indices.
+@group(constants::MATERIAL_BIND_GROUP) @binding(18) var<storage, read> era_plates: array<u32>;
+
+// Whether another plate also has land at era direction `d` (its own cell, valid now): there
+// the plates rank at the pixel's common era direction, as at seams, so overlapping plates
+// resolve as rendered_surface does (higher land, then the lower source ID) instead of by their
+// own detail noise. Only the depth switches here: the detail stays keyed by the seam weights,
+// so the other plate's straight cell edges never cut the visible plate's noise field.
+fn era_overlap(plate_index: u32, d: vec3<f32>) -> bool {
+    let cell = footprint_cell(d, era_plates[0]);
+    let end = era_plates[2u + cell];
+    for (var i = era_plates[1u + cell]; i < end; i += 1u) {
+        let other_index = era_plates[i];
+        if other_index == plate_index {
+            continue;
+        }
+        let other = plates[other_index];
+        if (other.flags & PLATE_CURRENT_VALID) == 0u {
+            continue;
+        }
+        let e = footprint_entry(other_index, quat_rotate(quat_conjugate(other.current), d));
+        if e.x == NO_ENTRY || (e.x & FOOTPRINT_SKIRT) != 0u {
+            continue;
+        }
+        let list = list_flags[e.y];
+        let w = endpoint_weights(other.flags, list);
+        if (list & LIST_VALID_NOW) != 0u && w.x + w.y > 0.0 && era_elevation(other, w, d) > 0.0 {
+            return true;
+        }
+    }
+    return false;
+}
+
+// plate_lod::skirt_flare_rad: one footprint cell, at most 1 degree (radians).
+fn skirt_flare_rad(n: u32) -> f32 {
+    return min(1.5707964 / f32(max(n, 1u)), 0.017453292);
+}
+
+// FootprintTable::skirt_source: where `plate` only skirts the cell of plate-fixed `p`, the
+// entry of its own cell within the skirt's reach (the first probe, along the tangent axes and
+// then the diagonals, that lands in one), or (NO_ENTRY, 0) past the reach.
+fn skirt_source(plate: u32, p: vec3<f32>) -> vec2<u32> {
+    let flare = skirt_flare_rad(footprints[0]);
+    let frame = tangent_frame(p);
+    var steps = array<vec2<f32>, 8>(
+        vec2<f32>(1.0, 0.0),
+        vec2<f32>(-1.0, 0.0),
+        vec2<f32>(0.0, 1.0),
+        vec2<f32>(0.0, -1.0),
+        vec2<f32>(1.0, 1.0),
+        vec2<f32>(-1.0, 1.0),
+        vec2<f32>(1.0, -1.0),
+        vec2<f32>(-1.0, -1.0),
+    );
+    for (var k = 0u; k < 8u; k += 1u) {
+        let s = steps[k];
+        let q = normalize(p + (frame[0] * s.x + frame[1] * s.y) * flare);
+        let e = footprint_entry(plate, q);
+        if e.x != NO_ENTRY && (e.x & FOOTPRINT_SKIRT) == 0u {
+            return e;
+        }
+    }
+    return vec2<u32>(NO_ENTRY, 0u);
+}
+
+// The detail's seam weight at plate-fixed `p`: the footprints' seams, filtered bilinearly so
+// the noise key turns over smoothly.
+fn seam_at(p: vec3<f32>) -> f32 {
+    return clamp(textureSampleLevel(seam_map, seam_sampler, p, 0.0).r, 0.0, 1.0);
+}
+
+// The drawn surface's lift (km) of `plate` at plate-fixed `d`, with the detail of a spacing
+// `footprint_m` wide, as the fragment shades it. Past the plate's cells (a patch's edge beyond
+// its skirt) every source with a rotation counts, so the surface runs on smoothly to where the
+// fragments stop drawing.
+fn plate_drawn_lift_km(plate: Plate, plate_index: u32, d: vec3<f32>, footprint_m: f32) -> f32 {
+    let entry = footprint_entry(plate_index, d);
+    let list = select(LIST_VALID_SOURCE0 | LIST_VALID_SOURCE1, list_flags[entry.y], entry.x != NO_ENTRY);
+    let w = endpoint_weights(plate.flags, list);
+    if w.x + w.y <= 0.0 {
+        return 0.0;
+    }
+    let era = quat_rotate(plate.current, d);
+    return lift_km(plate_fine(plate, w, d, era, seam_at(d), footprint_m));
+}
+
+fn quat_conjugate(q: vec4<f32>) -> vec4<f32> {
+    return vec4<f32>(-q.xyz, q.w);
+}
+
+struct PatchVertex {
     @builtin(instance_index) instance_index: u32,
     @location(0) position: vec3<f32>,
-    // (plate index, cell interval list, corner interval list)
-    @location(1) piece: vec3<u32>,
-    // 1 at a corner where plates meet or overlap, 0 inside one plate (mesh::ATTRIBUTE_SEAM).
-    @location(2) seam: f32,
 }
 
 struct PieceOut {
     @builtin(position) clip: vec4<f32>,
+    // The plate-fixed position (km): its direction is the plate-fixed direction.
     @location(0) plate_dir: vec3<f32>,
-    // (plate index | SKIRT_FOOT on skirts, cell interval list)
-    @location(1) @interpolate(flat) piece: vec2<u32>,
+    @location(1) @interpolate(flat) plate: u32,
     @location(2) world: vec3<f32>,
-    @location(3) seam: f32,
 }
 
 struct PieceFragment {
     @location(0) color: vec4<f32>,
-    // The depth of the per-pixel displaced surface, so overlaps rank by the sampled elevation
-    // (timefly_core::globe::ranking_surface_km), not by interpolated corner lifts.
+    // Near seams and where plates overlap in era space, the depth of the per-pixel surface at
+    // the pixel's common era direction, so overlapping plates rank by the sampled elevation
+    // (timefly_core::globe::ranking_surface_km); elsewhere the depth of the detailed surface
+    // at the patch's own point.
     @builtin(frag_depth) depth: f32,
 }
 
+// A plate's level-of-detail patch vertex (globe_lod.wesl, on the plate's fixed lattice with the
+// camera taken into its frame): its own point and its morph target lifted by the plate's drawn
+// surface, blended by the morph and rotated into the era frame. The heights come from one call
+// site, so a point two of the plate's patches share is lifted bit for bit alike.
 @vertex
-fn vertex(v: PieceVertex) -> PieceOut {
+fn vertex(v: PatchVertex) -> PieceOut {
     var out: PieceOut;
-    out.plate_dir = v.position;
-    out.seam = v.seam;
-    let foot = (v.piece.x & SKIRT_FOOT) != 0u;
-    let plate_index = v.piece.x & ~SKIRT_FOOT;
-    out.piece = v.piece.xy;
+    let gp = globe_patches[mesh_functions::get_tag(v.instance_index)];
+    let plate_index = gp.cells.x >> 4u;
+    out.plate = plate_index;
     let plate = plates[plate_index];
-    // timefly_core::globe::piece_visible. All three vertices share the flags, so the whole
-    // triangle lands outside the clip volume and is dropped.
-    let visible = (plate.flags & PLATE_CURRENT_VALID) != 0u
-        && (list_flags[v.piece.y] & LIST_VALID_NOW) != 0u;
-    if !visible {
+    // An empty slot, or a plate without a current rotation, lands outside the clip volume.
+    if gp.morph.w <= 0.0 || (plate.flags & PLATE_CURRENT_VALID) == 0u {
         out.clip = vec4<f32>(2.0, 2.0, 2.0, 1.0);
         return out;
     }
-    // Displacement uses the canonical corner's availability, so every duplicate of a corner
-    // lifts the same distance.
-    let w = endpoint_weights(plate.flags, list_flags[v.piece.z]);
-    var lift = 0.0;
-    if w.x + w.y > 0.0 {
-        lift = lift_km(plate_elevation(plate, w, v.position));
+    let q = f32(GLOBE_PATCH_QUADS);
+    let ij = vec2<u32>(round(v.position.xz * q));
+    let camera = quat_rotate(quat_conjugate(plate.current), view.world_position);
+    let lod = lod_vertex(gp, ij, camera, params.shape.x);
+    var radii = array<f32, 2>(params.shape.x, params.shape.x);
+    for (var i = 0u; i < 2u; i++) {
+        let d = select(lod.own, lod.collapse, i == 1u);
+        let footprint = select(lod.own_footprint_m, lod.collapse_footprint_m, i == 1u);
+        radii[i] = params.shape.x + plate_drawn_lift_km(plate, plate_index, d, footprint);
+        if lod.k <= 0.0 {
+            radii[1] = radii[0];
+            break;
+        }
     }
-    // A skirt's foot sits on the ocean shell, so the skirt reaches whatever shows beneath.
-    let radius = select(params.shape.x + lift, params.shape.x - params.shape.w, foot);
+    let p = lod_position(lod, radii[0], radii[1]);
+    out.plate_dir = p;
     let world_from_local = mesh_functions::get_world_from_local(v.instance_index);
-    let world = world_from_local * vec4<f32>(quat_rotate(plate.current, v.position) * radius, 1.0);
+    let world = world_from_local * vec4<f32>(quat_rotate(plate.current, p), 1.0);
     out.world = world.xyz;
     out.clip = position_world_to_clip(world.xyz);
     return out;
@@ -717,26 +873,54 @@ fn surface_depth(d: vec3<f32>, elev: f32) -> f32 {
 @fragment
 fn fragment(in: PieceOut) -> PieceFragment {
     var out: PieceFragment;
-    let skirt = (in.piece.x & SKIRT_FOOT) != 0u;
-    let plate_index = in.piece.x & ~SKIRT_FOOT;
+    let plate_index = in.plate;
     let plate = plates[plate_index];
-    let w = endpoint_weights(plate.flags, list_flags[in.piece.y]);
     let p = normalize(in.plate_dir);
     // The continuous detail comes first, before any branch: its screen-space derivatives need
     // uniform control flow.
     let dpx = dpdx(p);
     let dpy = dpdy(p);
     let footprint = pixel_footprint_m(dpx, dpy);
-    let elev = plate_elevation(plate, w, p);
+    // The plate's footprint at the pixel decides what draws: its own cell (the list's validity),
+    // a skirt beside one, or nothing (timefly_core::globe::plate_lod).
+    var entry = footprint_entry(plate_index, p);
+    let skirt = entry.x != NO_ENTRY && (entry.x & FOOTPRINT_SKIRT) != 0u;
+    if skirt {
+        // A skirt reaches only so far past the plate's own cells, and takes the list of the
+        // own cell it reaches from, as the old plate pieces' sloping skirts did.
+        let source = skirt_source(plate_index, p);
+        entry = vec2<u32>(select(NO_ENTRY, entry.x, source.x != NO_ENTRY), source.y);
+    }
+    let found = entry.x != NO_ENTRY;
+    let list = select(0u, list_flags[entry.y], found);
+    let w = endpoint_weights(plate.flags, list);
+    // The shading's derivatives take every endpoint with a rotation, as the vertices do past
+    // the plate's cells: a 2x2 quad that straddles the plate's rim or a change of interval
+    // list then differences one continuous surface, not the drawn one against nothing.
+    let w_all = endpoint_weights(plate.flags, LIST_VALID_SOURCE0 | LIST_VALID_SOURCE1);
     // The era direction every plate at this pixel shares (pixel_era_dir uses no derivatives).
     let d_rank = pixel_era_dir(in.clip, in.world);
-    // A skirt's pixel footprint on the surface it uncovers (the skirt itself is a wall).
+    let seam = seam_at(p);
+    // A skirt's pixel footprint on the surface it uncovers.
     let rank_footprint = pixel_footprint_m(dpdx(d_rank), dpdy(d_rank));
-    let fine = plate_fine(plate, w, p, d_rank, clamp(in.seam, 0.0, 1.0), footprint);
-    // The detail's extra lift over the frames' (km), which only shades: the vertices stay put.
-    let extra = (max(fine, 0.0) - max(elev, 0.0)) * params.shape.y / 1000.0;
+    let elev_all = plate_elevation(plate, w_all, p);
+    let fine_all = plate_fine(plate, w_all, p, d_rank, seam, footprint);
+    // The detail's lift over the frames' (km): the vertices stand at the detail of their
+    // spacing, and the shading takes the whole difference, as the recent globe does.
+    let extra = (max(fine_all, 0.0) - max(elev_all, 0.0)) * params.shape.y / 1000.0;
     let dhx = dpdx(extra);
     let dhy = dpdy(extra);
+    // The pixel's own surface, where its cell's list leaves an endpoint out.
+    var elev = elev_all;
+    var fine = fine_all;
+    if any(w != w_all) {
+        elev = plate_elevation(plate, w, p);
+        fine = plate_fine(plate, w, p, d_rank, seam, footprint);
+    }
+    // timefly_core::globe::piece_visible: the plate's cell accepts the current age.
+    if !found || (list & LIST_VALID_NOW) == 0u {
+        discard;
+    }
     // A skirt takes a near-side depth below, so one on the far hemisphere that faces the eye
     // would show through the globe: keep only skirt points above their own horizon.
     if skirt && dot(in.world, view.world_position) <= dot(in.world, in.world) {
@@ -745,10 +929,9 @@ fn fragment(in: PieceOut) -> PieceFragment {
     if w.x + w.y <= 0.0 {
         discard;
     }
-    // Rank overlaps by the elevation at the pixel's common era direction (d_rank, above).
     if skirt {
         // A skirt uncovers the frames' own land at the pixel, as the ocean shell draws gap
-        // land, where the shell would otherwise show ocean under a texel a piece should cover.
+        // land, where the shell would otherwise show ocean under a texel a plate should cover.
         // Only in a crack: the plate's own crust just past its rim must be land there too, or
         // the frame's land is where a moving plate was at the frame's age, which stays ocean.
         let e = frame_elevation(d_rank);
@@ -776,8 +959,16 @@ fn fragment(in: PieceOut) -> PieceFragment {
     if !(fine > 0.0) {
         discard;
     }
-    let elev_rank = era_elevation(plate, w, d_rank);
-    out.depth = surface_depth(d_rank, select(elev, elev_rank, elev_rank > 0.0));
+    if seam > 0.0 || era_overlap(plate_index, d_rank) {
+        // Where plates meet or overlap, rank at the pixel's common era direction: plates tied
+        // there get bit-identical depths and the draw order breaks the tie.
+        let elev_rank = era_elevation(plate, w, d_rank);
+        out.depth = surface_depth(d_rank, select(elev, elev_rank, elev_rank > 0.0));
+    } else {
+        // Inside one plate, the detailed surface at the patch's own point, so near relief hides
+        // what lies behind it.
+        out.depth = surface_depth(normalize(in.world), fine);
+    }
     if debug_view() {
         out.color = plate_id_color(plate_index);
         return out;

@@ -1,5 +1,6 @@
-//! The globe (spec §7.1): a fixed geographic sphere for the recent path, rigid plate pieces over
-//! an ocean shell for deep time, and a crossfade between the two across the bridge.
+//! The globe (spec §7.1): a fixed geographic sphere for the recent path, rigid plates
+//! (level-of-detail patches) over an ocean shell for deep time, and a crossfade between the two
+//! across the bridge.
 //!
 //! Rendering modes follow the frame selection. `Recent` and `Deep` draw their globe straight
 //! into the globe camera's target. During the `Bridge`, two offscreen cameras render the
@@ -35,7 +36,7 @@ use bevy::render::{Render, RenderApp, RenderSystems};
 use bevy::shader::ShaderCacheError;
 use timefly_core::flight::altitudes::GLOBE_MAX_CAMERA_DISTANCE_KM;
 use timefly_core::flight::chase::globe_chase_pose;
-use timefly_core::globe::{DeepSampling, source_id_ranks};
+use timefly_core::globe::{DeepSampling, plate_rotations, source_id_ranks};
 use timefly_core::region::coarse::is_present_endpoint;
 use timefly_core::surface::{FrameSelection, Timeline};
 use tracing::instrument;
@@ -52,18 +53,19 @@ use crate::time::GlobeTime;
 use material::{
     AtmosphereMaterial, CompositeMaterial, GlobeParams, OceanMaterial, PlateMaterial,
     RecentGlobeMaterial, add_globe_shaders, clip_image, list_flags, overview_image,
-    overview_placeholder, plate_gpu_data, tile_weight_image,
+    overview_placeholder, plate_gpu_data, seam_image, tile_weight_image,
 };
-use mesh::{
-    IntervalList, PlatePieces, build_plate_pieces, cube_sphere, fullscreen_triangle,
-    plate_subdivisions,
+use mesh::{cube_sphere, fullscreen_triangle};
+use timefly_core::globe::plate_lod::{
+    EraCandidates, EraIndex, FootprintTable, IntervalList, PlateCoverage, footprint_lists,
+    seam_weights,
 };
 
 pub use timefly_core::globe::{EARTH_RADIUS_KM, ELEVATION_EXAGGERATION};
 
 /// Render layer of the fixed recent globe.
 pub const RECENT_LAYER: usize = 1;
-/// Render layer of the plate pieces and the ocean shell.
+/// Render layer of the plates and the ocean shell.
 pub const DEEP_LAYER: usize = 2;
 /// Render layer of the bridge crossfade.
 pub const COMPOSITE_LAYER: usize = 3;
@@ -291,7 +293,7 @@ pub fn next_render_status(
     }
 }
 
-/// Switches the globe to the verification view: plate pieces draw their plate index and the
+/// Switches the globe to the verification view: plates draw their plate index and the
 /// ocean shell draws blue (see `material::decode_plate_id`). For headless checks only.
 #[derive(Resource, Copy, Clone, Debug, Default, PartialEq, Eq)]
 pub struct GlobeDebugView(pub bool);
@@ -365,11 +367,25 @@ struct GlobeScene {
     /// The recent globe's level-of-detail patches ([`patches`]): their buffer and grid mesh.
     patches: Handle<ShaderBuffer>,
     patch_mesh: Handle<Mesh>,
+    /// The plates' patch buffer and where each plate may draw ([`patches::update_plate_patches`]).
+    plate_patches: Handle<ShaderBuffer>,
+    plate_coverage: PlateCoverage,
+    /// Where each plate may lie in era space, and the buffer of its per-age candidates.
+    era_index: EraIndex,
+    era_plates: Handle<ShaderBuffer>,
+    /// Plates in draw order (lowest source ID last).
+    plate_order: Vec<timefly_core::geodynamics::PlateIndex>,
 }
 
-/// Plate geometry ready to attach to the scene on the next frame.
+/// The plates' footprint data, ready to attach to the scene on the next frame.
 #[derive(Resource)]
-struct GlobePlateGeometry(PlatePieces);
+struct GlobePlateGeometry {
+    lists: Vec<IntervalList>,
+    table: FootprintTable,
+    seams: Vec<f32>,
+    coverage: PlateCoverage,
+    era_index: EraIndex,
+}
 
 /// Scene assets and entities to publish after the graphics status has had a frame to draw.
 #[derive(Resource)]
@@ -408,6 +424,8 @@ impl Plugin for GlobePlugin {
         .init_resource::<GlobeLook>()
         .init_resource::<clip::GlobeClip>()
         .init_resource::<patches::GlobePatches>()
+        .init_resource::<patches::PlatePatches>()
+        .init_resource::<patches::PlateSelectionInputs>()
         .init_resource::<crate::region::globe_tiles::GlobeTileWants>()
         .insert_resource(probe.clone())
         .add_systems(Startup, spawn_globe_camera)
@@ -436,6 +454,7 @@ impl Plugin for GlobePlugin {
                 sync_sun,
                 sync_bridge_cameras.in_set(GlobeCameraSync),
                 patches::update_globe_patches,
+                patches::update_plate_patches,
                 track_render_status,
             )
                 .chain()
@@ -513,29 +532,32 @@ fn bridge_target(size: UVec2) -> Image {
     )
 }
 
-#[instrument(level = "debug", skip_all, fields(cube_size = data.cube_size))]
 fn build_globe_geometry(
     mut commands: Commands,
     data: Res<GlobeData>,
     mut status: ResMut<GlobeRenderStatus>,
 ) {
     let started_at = Instant::now();
-    let crust = &data.crust;
-    let ranks = source_id_ranks(crust.rotations());
-    let pieces = build_plate_pieces(
-        crust.footprints(),
-        &ranks,
-        plate_subdivisions(data.cube_size),
-    );
+    let footprints = data.crust.footprints();
+    let lists = footprint_lists(footprints);
+    let table = FootprintTable::build(footprints, &lists);
+    let seams = seam_weights(footprints, &lists);
+    let coverage = PlateCoverage::new(footprints, &lists);
+    let era_index = EraIndex::new(footprints, &lists);
     info!(
-        startup_stage = "plate mesh construction",
+        startup_stage = "plate footprint tables",
         elapsed_ms = started_at.elapsed().as_millis(),
-        triangles = pieces.triangle_count(),
-        vertices = pieces.positions.len(),
-        interval_lists = pieces.lists.len(),
-        "plate pieces built"
+        table_words = table.words.len(),
+        interval_lists = lists.lists.len(),
+        "plate footprints prepared"
     );
-    commands.insert_resource(GlobePlateGeometry(pieces));
+    commands.insert_resource(GlobePlateGeometry {
+        lists: lists.lists,
+        table,
+        seams,
+        coverage,
+        era_index,
+    });
     *status = GlobeRenderStatus::SettingUpScene;
 }
 
@@ -560,7 +582,7 @@ fn assemble_globe(
     let mut pending = CommandQueue::default();
     let mut scene = commands.rebound_to(&mut pending);
     let crust = &data.crust;
-    let pieces = &mut geometry.0;
+    let geometry = &mut *geometry;
     let sun = SUN_DIRECTION.normalize();
     let first = data.frame_image(0).clone();
     let view = globe_view(&data.timeline, 0.0);
@@ -580,7 +602,7 @@ fn assemble_globe(
     let list_buffer = queue_scene_asset(
         &mut scene,
         &buffers,
-        ShaderBuffer::from(list_flags(&pieces.lists, ages)),
+        ShaderBuffer::from(list_flags(&geometry.lists, ages)),
     );
     let deep_image = data.frame_image(deep.endpoints[0].frame).clone();
     let size = camera
@@ -594,6 +616,23 @@ fn assemble_globe(
     let recent_target = queue_scene_asset(&mut scene, &images, bridge_target(size));
     let deep_target = queue_scene_asset(&mut scene, &images, bridge_target(size));
     let patch_buffer = queue_scene_asset(&mut scene, &buffers, patches::patch_buffer());
+    let plate_patch_buffer = queue_scene_asset(&mut scene, &buffers, patches::plate_patch_buffer());
+    let footprint_buffer = queue_scene_asset(
+        &mut scene,
+        &buffers,
+        ShaderBuffer::from(std::mem::take(&mut geometry.table.words)),
+    );
+    let seams = queue_scene_asset(
+        &mut scene,
+        &images,
+        seam_image(&geometry.seams, crust.footprints().cube_size),
+    );
+    // Written per age by update_globe_view; until then no era cell lists a plate.
+    let era_plates = queue_scene_asset(
+        &mut scene,
+        &buffers,
+        ShaderBuffer::from(EraCandidates::empty().words),
+    );
 
     let plate = queue_scene_asset(
         &mut scene,
@@ -608,6 +647,10 @@ fn assemble_globe(
             clip_fine: clip[0].clone(),
             clip_coarse: clip[1].clone(),
             tile_weights: tile_weights.clone(),
+            patches: plate_patch_buffer.clone(),
+            footprints: footprint_buffer,
+            seams,
+            era_plates: era_plates.clone(),
         },
     );
     let ocean = queue_scene_asset(
@@ -651,7 +694,8 @@ fn assemble_globe(
         },
     );
 
-    // The recent globe is drawn by `patches`' pool, spawned once the camera has a selection.
+    // The recent globe and the plates are drawn by `patches`' pools, spawned once the camera has
+    // a selection.
     let patch_mesh = queue_scene_asset(
         &mut scene,
         &meshes,
@@ -662,20 +706,11 @@ fn assemble_globe(
         &meshes,
         cube_sphere(SHELL_SUBDIVISIONS).to_mesh(),
     );
-    let plate_mesh = queue_scene_asset(&mut scene, &meshes, pieces.to_mesh());
     let composite_mesh = queue_scene_asset(&mut scene, &meshes, fullscreen_triangle());
     scene.spawn((
         Name::new("Ocean shell"),
         Mesh3d(shell.clone()),
         MeshMaterial3d(ocean.clone()),
-        Transform::IDENTITY,
-        NoFrustumCulling,
-        RenderLayers::layer(DEEP_LAYER),
-    ));
-    scene.spawn((
-        Name::new("Plate pieces"),
-        Mesh3d(plate_mesh),
-        MeshMaterial3d(plate.clone()),
         Transform::IDENTITY,
         NoFrustumCulling,
         RenderLayers::layer(DEEP_LAYER),
@@ -738,7 +773,7 @@ fn assemble_globe(
         atmosphere,
         plates_buffer,
         list_buffer,
-        lists: std::mem::take(&mut pieces.lists),
+        lists: std::mem::take(&mut geometry.lists),
         recent_target,
         deep_target,
         target_size: size,
@@ -752,6 +787,11 @@ fn assemble_globe(
         tile_weights,
         patches: patch_buffer,
         patch_mesh,
+        plate_patches: plate_patch_buffer,
+        plate_coverage: std::mem::take(&mut geometry.coverage),
+        era_index: std::mem::take(&mut geometry.era_index),
+        era_plates,
+        plate_order: patches::plate_draw_order(&source_id_ranks(crust.rotations())),
     });
     commands.remove_resource::<GlobePlateGeometry>();
     commands.insert_resource(PendingGlobeScene(pending));
@@ -818,6 +858,7 @@ fn update_globe_view(
     debug: Res<GlobeDebugView>,
     mut changes: MessageWriter<FrameSelectionChanged>,
     context: Option<ResMut<DiagnosticsContext>>,
+    mut plate_inputs: ResMut<patches::PlateSelectionInputs>,
 ) {
     let age_myr = time.years().myr();
     if scene.applied_age_myr == Some(age_myr) && scene.applied_debug == debug.0 {
@@ -857,7 +898,27 @@ fn update_globe_view(
         if let Some(mut b) = buffers.get_mut(&scene.list_buffer) {
             *b = ShaderBuffer::from(flags);
         }
+        let rotations = data.crust.rotations();
+        let current = (0..rotations.plate_ids.len() as u32)
+            .map(|p| {
+                plate_rotations(rotations, timefly_core::geodynamics::PlateIndex(p), &deep)
+                    .current
+                    .map(Quat::normalize)
+            })
+            .collect::<Vec<_>>();
+        let age = scene.plate_coverage.at_age(&scene.lists, deep.age_myr);
+        if let Some(mut b) = buffers.get_mut(&scene.era_plates) {
+            *b = ShaderBuffer::from(scene.era_index.candidates(&age, &current).words);
+        }
+        plate_inputs.view = Some(patches::PlateView {
+            order: scene.plate_order.clone(),
+            current,
+            age,
+        });
+    } else {
+        plate_inputs.view = None;
     }
+    plate_inputs.version += 1;
     if let Some(mut m) = composites_m.get_mut(&scene.composite) {
         m.params = GlobeParams::composite(view.deep_weight, sun).with_debug(dbg);
     }
@@ -1009,6 +1070,10 @@ pub(crate) fn add_exaggeration_test_scene(
             clip_fine: default(),
             clip_coarse: default(),
             tile_weights: default(),
+            patches: default(),
+            footprints: default(),
+            seams: default(),
+            era_plates: default(),
         });
     let ocean = world
         .resource_mut::<Assets<OceanMaterial>>()
@@ -1052,6 +1117,11 @@ pub(crate) fn add_exaggeration_test_scene(
         tile_weights: default(),
         patches: default(),
         patch_mesh: default(),
+        plate_patches: default(),
+        plate_coverage: default(),
+        era_index: default(),
+        era_plates: default(),
+        plate_order: Vec::new(),
     });
     (plate, ocean, recent)
 }
