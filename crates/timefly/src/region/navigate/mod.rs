@@ -45,7 +45,8 @@ use bevy::ecs::system::SystemParam;
 use bevy::math::DVec3;
 use bevy::prelude::*;
 use timefly_core::deep_time::YearsBp;
-use timefly_core::flight::globe::GlobeFlight;
+use timefly_core::flight::altitudes::APPROACH_MAX_ALTITUDE_KM;
+use timefly_core::flight::globe::{GlobeFlight, predicted_dive_point};
 use timefly_core::flight::hop::{carry_pose, velocity_at_edges};
 use timefly_core::formats::Grid;
 use timefly_core::geo::RenderDir;
@@ -74,7 +75,9 @@ use crate::fly_camera::{
     CAMERA_CEILING_M, FLY_CLEARANCE_M, FlyChase, FlyState, FlySystems, MAX_SPEED_MPS,
     flight_surface_m, fly_speed,
 };
-use crate::globe_flight::{GlobeChase, GlobeFlightState, GlobeFlightSystems, GlobeLook};
+use crate::globe_flight::{
+    GlobeChase, GlobeFlightState, GlobeFlightSystems, GlobeLook, globe_input,
+};
 use crate::plants::PlantTiles;
 use crate::plants::obstacles::NearObstacles;
 use crate::terrain::{TerrainScene, TerrainSceneSystems, TerrainSettings};
@@ -82,12 +85,12 @@ use crate::time::{GlobeTimeWriter, TimeChangeCause};
 use timefly_core::flight::obstacles::clear_height_m;
 
 pub use timefly_flow::navigate::{
-    CLIMB_OUT_M, DIVE_LEAVE_KM, EXPECTED_GEN_S, Fade, FlyControls, HOLD_DRIFT, HOLD_MAX_S,
-    HOP_END_MAX_S, HopEdge, NavAction, NavInputs, NavPhase, RETURN_MIN_MPS, RETURN_RATE_PER_S,
-    RegionRequest, RegionStage, SNAPSHOT_FADE_S, START_TIMEOUT_S, SliderHold, TURN_BACK_INSIDE_M,
-    TimeChange, TimeSelection, World, emerge_altitude_km, emerge_density, emerge_height_m,
-    fade_alpha, fly_on_globe, gather_density, gather_elapsed_for, hold_slider, region_yaw,
-    return_step_m, same_region, select_time, slider_snaps, step_nav,
+    APPROACH_KEEP_KM, Approach, CLIMB_OUT_M, DIVE_LEAVE_KM, EXPECTED_GEN_S, Fade, FlyControls,
+    HOLD_DRIFT, HOLD_MAX_S, HOP_END_MAX_S, HopEdge, NavAction, NavInputs, NavPhase, RETURN_MIN_MPS,
+    RETURN_RATE_PER_S, RegionRequest, RegionStage, SNAPSHOT_FADE_S, START_TIMEOUT_S, SliderHold,
+    TURN_BACK_INSIDE_M, TimeChange, TimeSelection, World, emerge_altitude_km, emerge_density,
+    emerge_height_m, fade_alpha, fly_on_globe, gather_density, gather_elapsed_for, hold_slider,
+    region_yaw, return_step_m, same_region, select_time, slider_snaps, step_nav,
 };
 
 /// Navigation's floor (m above the drawn surface) for the placements made in a hop's hold, high
@@ -309,6 +312,9 @@ pub struct Navigation {
     /// The region's fly's `(x, z)` when navigation last ran, after its placements: its motion
     /// since gives its velocity.
     pub last_fly_m: Option<Vec2>,
+    /// The region generating in the background for the globe fly's descent, from the request
+    /// that started it until the dive's request or its cancel.
+    pub approach: Option<Approach>,
 }
 
 impl Navigation {
@@ -328,6 +334,7 @@ impl Default for Navigation {
             slider: SliderHold::default(),
             density: 0.0,
             last_fly_m: None,
+            approach: None,
         }
     }
 }
@@ -727,6 +734,8 @@ fn navigate(
         globe_altitude_km: flight.altitude_km,
         globe_dir: RenderDir(flight.dir),
         globe_heading: flight.heading,
+        globe_dive: globe_dive(nav.phase, state, &flight, &flies.intent),
+        approach: nav.approach,
         region_height_m: flies.placer.fly().pos_m.y as f32,
         shown_density: nav.density,
         region_ground_m: ground_m,
@@ -779,6 +788,9 @@ fn navigate(
 
     // Apply.
     let ease = Ease { dt_s, ground_m };
+    for action in &actions {
+        nav.approach = approach_after(nav.approach, action, clock.elapsed_s);
+    }
     for action in actions {
         apply_action(
             action, ease, region, pending, &mut time, &mut flies, &mut out,
@@ -900,6 +912,45 @@ pub struct NavigationNotices {
     pub clouded: bool,
 }
 
+/// Where the globe's fly, holding this frame's controls, reaches the dive and in how many
+/// seconds ([`predicted_dive_point`]): only on the globe with no region, and low enough for an
+/// approach.
+fn globe_dive(
+    phase: NavPhase,
+    state: RegionState,
+    flight: &GlobeFlight,
+    intent: &FlightIntent,
+) -> Option<(RenderDir, f64)> {
+    if phase != NavPhase::Globe
+        || state != RegionState::Globe
+        || flight.altitude_km > APPROACH_MAX_ALTITUDE_KM
+    {
+        return None;
+    }
+    let (input, _) = globe_input(
+        intent.movement,
+        Vec2::ZERO,
+        intent.scroll_lines,
+        intent.dt_s,
+    );
+    predicted_dive_point(*flight, input.forward, input.strafe, input.climb)
+        .map(|(dir, s)| (RenderDir(dir), s))
+}
+
+/// The approach the shell keeps after `action`: an approach request starts or moves it, any
+/// other request (the dive's, which adopts it, or another region's) and its cancel end it.
+fn approach_after(approach: Option<Approach>, action: &NavAction, now_s: f64) -> Option<Approach> {
+    match *action {
+        NavAction::Request(r) if r.purpose == RequestPurpose::Approach => Some(Approach {
+            centre: r.era_dir,
+            snapshot: r.snapshot,
+            since_s: now_s,
+        }),
+        NavAction::Request(_) | NavAction::CancelApproach => None,
+        _ => approach,
+    }
+}
+
 /// Frame time and the ground below the region fly for [`NavAction::EaseFly`].
 #[derive(Copy, Clone, Debug)]
 struct Ease {
@@ -957,9 +1008,13 @@ fn apply_action(
             }
             flies.clearance.pending = true;
         }
-        NavAction::PlaceInRegion { yaw, height_m } => {
+        NavAction::PlaceInRegion {
+            yaw,
+            height_m,
+            pos_m,
+        } => {
             *flies.placer.place_in_region() = FlyState {
-                pos_m: DVec3::new(0.0, f64::from(height_m), 0.0),
+                pos_m: DVec3::new(f64::from(pos_m.x), f64::from(height_m), f64::from(pos_m.y)),
                 yaw,
                 ..default()
             };
@@ -1012,6 +1067,9 @@ fn apply_action(
         }
         NavAction::CancelPreload => {
             out.hop.0 = None;
+            out.cancels.write(RegionPreloadCancelRequested);
+        }
+        NavAction::CancelApproach => {
             out.cancels.write(RegionPreloadCancelRequested);
         }
         NavAction::LiftTo { height_m } => {

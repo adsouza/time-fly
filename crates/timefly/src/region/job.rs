@@ -247,6 +247,14 @@ pub(crate) struct RegionJob {
     stage: Stage,
 }
 
+impl RegionJob {
+    /// Whether it generates in the background (a neighbour, an approach), with the world on
+    /// screen still flown.
+    pub(crate) fn is_background(&self) -> bool {
+        self.purpose.is_background()
+    }
+}
+
 /// Snapshot and stage of the in-flight request for diagnostics, without exposing its handles.
 pub fn region_job_progress(world: &World) -> Option<(YearsBp, &'static str)> {
     world
@@ -266,7 +274,7 @@ impl RegionJob {
     /// Its purpose and stage, for diagnostics: `neighbour/frames`, `enter/running`,
     /// `snapshot/hydro` (waiting for the era's continental pass) and so on.
     pub(crate) fn describe(&self) -> &'static str {
-        use RequestPurpose::{Enter, Neighbour, Snapshot};
+        use RequestPurpose::{Approach, Enter, Neighbour, Snapshot};
         let waiting = matches!(&self.stage, Stage::Tiles { hydro, .. } if hydro.waiting());
         match (self.purpose, &self.stage) {
             (Enter, Stage::Frames(_)) => "enter/frames",
@@ -284,6 +292,11 @@ impl RegionJob {
             (Neighbour, Stage::Tiles { .. }) => "neighbour/tiles",
             (Neighbour, Stage::Climate { .. }) => "neighbour/climate",
             (Neighbour, Stage::Running { .. }) => "neighbour/running",
+            (Approach, Stage::Frames(_)) => "approach/frames",
+            (Approach, Stage::Tiles { .. }) if waiting => "approach/hydro",
+            (Approach, Stage::Tiles { .. }) => "approach/tiles",
+            (Approach, Stage::Climate { .. }) => "approach/climate",
+            (Approach, Stage::Running { .. }) => "approach/running",
         }
     }
 }
@@ -315,7 +328,7 @@ pub(super) fn cancel_request(
     mut commands: Commands,
     mut next: ResMut<NextState<RegionState>>,
 ) {
-    let Some(job) = job.filter(|j| j.purpose != RequestPurpose::Neighbour) else {
+    let Some(job) = job.filter(|j| !j.purpose.is_background()) else {
         cancellations.clear();
         return;
     };
@@ -353,8 +366,9 @@ pub(super) fn leave_region(
     commands.write_message(super::RegionLeft);
 }
 
-/// [`RegionPreloadCancelRequested`]: drops the neighbour job in flight (never an enter or snapshot
-/// job) and a ready [`PendingRegion`]. The active region and the state are untouched.
+/// [`RegionPreloadCancelRequested`]: drops the background job in flight (a neighbour's or an
+/// approach's; never an enter or snapshot job) and a ready [`PendingRegion`]. The active region
+/// and the state are untouched.
 pub(super) fn cancel_preload(
     mut cancelled: MessageReader<RegionPreloadCancelRequested>,
     job: Option<Res<RegionJob>>,
@@ -364,7 +378,7 @@ pub(super) fn cancel_preload(
     if cancelled.read().count() == 0 {
         return;
     }
-    if let Some(job) = job.filter(|j| j.purpose == RequestPurpose::Neighbour) {
+    if let Some(job) = job.filter(|j| j.purpose.is_background()) {
         job.cancel(&mut commands);
         commands.remove_resource::<RegionJob>();
     }
@@ -403,6 +417,45 @@ pub(super) fn swap_region(
     next.set_if_different(RegionState::InRegion);
 }
 
+/// How a dive's [`RequestPurpose::Enter`] request takes over its approach.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+enum Adopt {
+    /// The approach's job, still generating, becomes the dive's.
+    Job,
+    /// The approach's region, ready in [`PendingRegion`], is shown.
+    Ready,
+}
+
+/// Whether an enter request for `spec` adopts an approach: its job in flight, or the region it
+/// finished, for exactly this spec (the dive requests the approach's own centre and snapshot).
+fn adopt_approach(
+    job: Option<&RegionJob>,
+    pending: &PendingRegion,
+    spec: &RegionSpec,
+) -> Option<Adopt> {
+    match job {
+        Some(j) if j.purpose == RequestPurpose::Approach && j.spec == *spec => Some(Adopt::Job),
+        Some(_) => None,
+        None => pending
+            .region
+            .as_ref()
+            .filter(|r| r.grid.spec == *spec)
+            .map(|_| Adopt::Ready),
+    }
+}
+
+/// The approach's job carries on as the dive's request `id`: its own request ends superseded,
+/// and from now on it is a foreground job (tile timeouts fall back, the region is shown).
+fn adopt_job(job: &mut RegionJob, id: RequestId, commands: &mut Commands) {
+    commands.write_message(RegionOutcome {
+        id: job.id,
+        purpose: job.purpose,
+        result: RegionResult::Rejected(RegionJobError::Superseded),
+    });
+    job.id = id;
+    job.purpose = RequestPurpose::Enter;
+}
+
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn start_region_request(
     trace: Option<ResMut<ReplayTrace>>,
@@ -413,7 +466,7 @@ pub(super) fn start_region_request(
     settings: Res<RegionSettings>,
     mut frame_cache: ResMut<FrameCache>,
     active: Option<Res<ActiveRegion>>,
-    job: Option<Res<RegionJob>>,
+    job: Option<ResMut<RegionJob>>,
     mut pending: ResMut<PendingRegion>,
     mut failed: MessageWriter<RegionPreloadFailed>,
     mut next: ResMut<NextState<RegionState>>,
@@ -430,7 +483,7 @@ pub(super) fn start_region_request(
     };
     let (request, id) = batch[selected];
     let purpose = request.purpose;
-    let preload = purpose == RequestPurpose::Neighbour;
+    let preload = purpose.is_background();
     for (i, (other, other_id)) in batch.iter().copied().enumerate() {
         if i == selected {
             continue;
@@ -450,9 +503,7 @@ pub(super) fn start_region_request(
     let spec = globe
         .as_ref()
         .and_then(|g| spec_for(&request, &settings, &g.timeline));
-    let busy = job
-        .as_ref()
-        .is_some_and(|j| j.purpose != RequestPurpose::Neighbour);
+    let busy = job.as_ref().is_some_and(|j| !j.purpose.is_background());
     if let Some(mut trace) = trace {
         trace.record(ReplayEvent::Requests {
             purposes: batch.iter().map(|(r, _)| r.purpose).collect(),
@@ -488,6 +539,35 @@ pub(super) fn start_region_request(
         }
         return;
     };
+    // The dive adopts its approach: the job generating this very region carries on as the
+    // dive's, or the region it finished is shown now (`swap_region`).
+    if purpose == RequestPurpose::Enter {
+        match adopt_approach(job.as_deref(), &pending, &spec) {
+            Some(Adopt::Job) => {
+                let mut job = job.expect("adopting a job needs one");
+                info!(
+                    stage = job.describe(),
+                    "the dive adopts its approach, still generating"
+                );
+                adopt_job(&mut job, id, &mut commands);
+                next.set_if_different(RegionState::Generating);
+                return;
+            }
+            Some(Adopt::Ready) => {
+                info!("the dive adopts its approach, ready");
+                if let Some(provenance) = pending.provenance.clone() {
+                    commands.write_message(RegionOutcome {
+                        id,
+                        purpose,
+                        result: RegionResult::Shown(provenance),
+                    });
+                }
+                commands.write_message(RegionSwapRequested);
+                return;
+            }
+            None => {}
+        }
+    }
     if let Some(job) = job {
         job.cancel(&mut commands);
     }
@@ -667,6 +747,11 @@ fn fail(
     if purpose == RequestPurpose::Neighbour {
         // Logged once, by the event's own logger.
         preload_failed.write(RegionPreloadFailed { reason: why });
+        return;
+    }
+    if purpose == RequestPurpose::Approach {
+        // The globe flies on; the dive requests its region afresh.
+        debug!(request_id = id.0, error = %why, "the dive's approach region failed");
         return;
     }
     commands.write_message(super::RegionGenerationFailed {
@@ -1304,7 +1389,7 @@ pub(super) fn poll_generation(
         Running::Task { task, .. } => bevy::tasks::futures::check_ready(task),
         Running::Budgeted(run) => {
             let large = large_budget.is_some_and(|c| c.0);
-            let flight_preload = purpose == RequestPurpose::Neighbour;
+            let flight_preload = purpose.is_background();
             let budget = gen_budget(run.base_budget(), large, flight_preload);
             if run.budget() != budget {
                 debug!(

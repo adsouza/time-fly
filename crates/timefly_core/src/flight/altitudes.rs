@@ -12,6 +12,16 @@ pub const CLOUD_TOP_KM: f64 = 750.0;
 /// globe shades from the region's own 1′ tiles near the fly (the tile clipmap, Plan B step 1);
 /// 800 km with the 5′ overview alone (owner's option A, 2026-12-04), 2,000 km before that.
 pub const DIVE_ALTITUDE_KM: f64 = 600.0;
+/// Below this, a descending globe fly already has the region it will dive into generating in
+/// the background (the approach, owner's ask 2026-12-13), centred where its descent will reach
+/// [`DIVE_ALTITUDE_KM`]; the dive adopts it.
+pub const APPROACH_ALTITUDE_KM: f64 = 800.0;
+/// A fast descent starts the approach higher: once it would reach the dive within this many
+/// seconds (owner, 2026-12-13: "start preload higher if descent is happening fast").
+pub const APPROACH_LEAD_S: f64 = 2.0;
+/// ...but never above this altitude, where a descent's dive point is too uncertain to be worth a
+/// region.
+pub const APPROACH_MAX_ALTITUDE_KM: f64 = 2_500.0;
 /// The globe chase's framing reaches the dive's look here and holds it below (the dive altitude
 /// until 2026-12-04, so the framing above it, the opening view included, is unchanged).
 pub const GLOBE_FRAMING_LOW_KM: f64 = 2_000.0;

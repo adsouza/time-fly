@@ -144,7 +144,7 @@ impl RegionOutcome {
         let event = std::any::type_name::<Self>();
         let (id, purpose) = (self.id.0, self.purpose);
         match &self.result {
-            RegionResult::Rejected(reason) if purpose != RequestPurpose::Neighbour => {
+            RegionResult::Rejected(reason) if !purpose.is_background() => {
                 warn!(event, request_id = id, ?purpose, error = %reason, "region request rejected");
             }
             RegionResult::Rejected(reason) | RegionResult::Failed(reason) => {

@@ -12,6 +12,16 @@
 //!   cloud thins. Climbing back above the cloud top before the swap cancels the dive, as does
 //!   flying off the dive point above the opaque cloud ([`DIVE_LEAVE_KM`]); inside it the fly's
 //!   horizontal flight is damped to a drift ([`NavPhase::damps_dive_drift`]).
+//! - **The approach.** A globe fly descending toward the dive already has its region generating
+//!   in the background ([`RequestPurpose::Approach`]), centred where its descent reaches
+//!   [`DIVE_ALTITUDE_KM`] ([`NavInputs::globe_dive`]) at the snapshot the dive will snap to:
+//!   from [`APPROACH_ALTITUDE_KM`], or higher (up to [`APPROACH_MAX_ALTITUDE_KM`]) once the
+//!   descent would reach the dive within [`APPROACH_LEAD_S`]. It moves with the predicted point
+//!   ([`APPROACH_RETARGET_KM`]) and is dropped by a climb, by a time change to another snapshot,
+//!   or above its ceiling ([`NavAction::CancelApproach`]). The dive adopts it when the fly reaches
+//!   the dive within [`APPROACH_KEEP_KM`] of its centre: it requests that centre, which the region
+//!   plugin matches to the approach's job or ready region, and the fly lands at its own place in
+//!   that region.
 //! - **The climb** (§7.2). Climbing to the cloud base ([`CLIMB_OUT_M`], ruling P3) or pressing
 //!   `Backspace` gathers the cloud over [`CLOUD_GATHER_S`] ([`NavPhase::Climbing`]). After a
 //!   frame at exactly full density the views swap: `RegionLeaveRequested`, and the fly over the globe at the dive altitude
@@ -54,8 +64,9 @@
 use bevy_math::{DVec2, DVec3, Vec2};
 use timefly_core::deep_time::{StopCatalog, YearsBp};
 use timefly_core::flight::altitudes::{
-    CLOUD_CLEAR_S, CLOUD_GATHER_S, CLOUD_TOP_KM, DIVE_ALTITUDE_KM, EMERGE_S, HOP_ALTITUDE_M,
-    LIFT_LEAD_M, NEIGHBOUR_PAST_EDGE_M, REGION_CLOUD_BASE_M, REGION_EMERGE_TO_M,
+    APPROACH_ALTITUDE_KM, APPROACH_LEAD_S, APPROACH_MAX_ALTITUDE_KM, CLOUD_CLEAR_S, CLOUD_GATHER_S,
+    CLOUD_TOP_KM, DIVE_ALTITUDE_KM, EMERGE_S, HOP_ALTITUDE_M, LIFT_LEAD_M, NEIGHBOUR_PAST_EDGE_M,
+    REGION_CLOUD_BASE_M, REGION_EMERGE_TO_M,
 };
 use timefly_core::flight::cloud::{globe_density, region_density};
 use timefly_core::flight::globe::heading_to_region_yaw;
@@ -119,6 +130,32 @@ const RESUME_DIVE_S: f64 = 1.5;
 /// target, so a fly that flew off it would land in a region far from where it was; a descent
 /// then commits a new dive where it is. A climb straight up leaves the target in place.
 pub const DIVE_LEAVE_KM: f64 = 10.0;
+
+/// A dive adopts the approach's region when it commits this close to its centre (km along the
+/// ground) *(call)*: the fly lands at its own place in it, well inside the 300 km field.
+pub const APPROACH_KEEP_KM: f64 = 25.0;
+/// The approach moves to the newly predicted dive point once that is this far from its centre
+/// (km) *(call)*, so the dive lands well within [`APPROACH_KEEP_KM`] of it.
+pub const APPROACH_RETARGET_KM: f64 = 10.0;
+/// ...but at most this often (s, on the `LoadClock`), so a turning descent does not restart the
+/// generation every frame.
+pub const APPROACH_RETARGET_S: f64 = 0.25;
+
+/// The approach in the background: the region requested for the dive point `centre` at
+/// `snapshot`, requested at `since_s` on the `LoadClock`. The shell keeps it from the
+/// [`NavAction::Request`] that asked for it until the dive's request or a
+/// [`NavAction::CancelApproach`].
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Approach {
+    pub centre: RenderDir,
+    pub snapshot: YearsBp,
+    pub since_s: f64,
+}
+
+/// Distance along the ground between two directions (km).
+fn ground_km(a: RenderDir, b: RenderDir) -> f64 {
+    a.0.normalize().angle_between(b.0.normalize()) * timefly_core::geo::EARTH_RADIUS_KM
+}
 
 /// Progress within this of the end counts as reaching it (frame times add up in `f32`).
 const FADE_EPSILON: f32 = 1e-4;
@@ -671,6 +708,11 @@ pub struct NavInputs {
     pub globe_altitude_km: f64,
     pub globe_dir: RenderDir,
     pub globe_heading: DVec3,
+    /// Where the globe's fly, holding its controls, reaches the dive altitude and in how many
+    /// seconds (`predicted_dive_point`); `None` unless it descends.
+    pub globe_dive: Option<(RenderDir, f64)>,
+    /// The approach the shell has in the background, if any.
+    pub approach: Option<Approach>,
     /// The region's fly: its height above sea level, and (with a region) where it is over the
     /// globe and its heading there ([`fly_on_globe`]).
     pub region_height_m: f32,
@@ -724,12 +766,16 @@ pub enum NavAction {
     PlaceAfterChange {
         agl_m: f32,
     },
-    /// Put the region's fly over the centre at `height_m` above sea level, heading `yaw`, at the
-    /// start pitch, with the chase camera's smoothing reset.
+    /// Put the region's fly at `pos_m` (`x`, `z`: the dive point, the centre unless the dive
+    /// adopted an approach) `height_m` above sea level, heading `yaw`, at the start pitch, with
+    /// the chase camera's smoothing reset.
     PlaceInRegion {
         yaw: f32,
         height_m: f32,
+        pos_m: Vec2,
     },
+    /// Drop the approach (`RegionPreloadCancelRequested`): its job, or its ready region.
+    CancelApproach,
     /// Put the globe's fly over `dir` at `altitude_km`, heading along `heading`, with the view's
     /// drag offset and the chase smoothing reset.
     PlaceOnGlobe {
@@ -784,6 +830,51 @@ fn region_is(i: &NavInputs, requested: RenderDir, to: YearsBp) -> bool {
     match (i.region_centre, i.region_snapshot) {
         (Some(centre), Some(snapshot)) => same_region(centre, snapshot, requested, to),
         _ => false,
+    }
+}
+
+/// Whether the active region is the dive's: at `to`, centred on `target` or on an approach the
+/// dive adopted ([`APPROACH_KEEP_KM`]; the region plugin normalizes the request's direction).
+fn region_serves_dive(i: &NavInputs, target: RenderDir, to: YearsBp) -> bool {
+    match (i.region_centre, i.region_snapshot) {
+        (Some(centre), Some(snapshot)) => {
+            same_region(centre, snapshot, target, to)
+                || (snapshot == to && ground_km(centre, target) <= APPROACH_KEEP_KM + 1e-6)
+        }
+        _ => false,
+    }
+}
+
+/// What the approach does this frame on the globe (no dive yet): start, move, drop, or nothing.
+fn approach_step(i: &NavInputs) -> Option<NavAction> {
+    let snapshot = nearest_stop(i.time);
+    let altitude = i.globe_altitude_km;
+    let climbing = i.vertical_held && !i.descending;
+    let request = |dir: RenderDir| {
+        NavAction::Request(RegionRequest {
+            era_dir: dir,
+            snapshot,
+            purpose: RequestPurpose::Approach,
+        })
+    };
+    match i.approach {
+        Some(a) if climbing || altitude > APPROACH_MAX_ALTITUDE_KM || a.snapshot != snapshot => {
+            Some(NavAction::CancelApproach)
+        }
+        Some(a) => i
+            .globe_dive
+            .filter(|&(p, _)| {
+                ground_km(p, a.centre) > APPROACH_RETARGET_KM
+                    && i.load_s - a.since_s >= APPROACH_RETARGET_S
+            })
+            .map(|(p, _)| request(p)),
+        None => i
+            .globe_dive
+            .filter(|&(_, t_s)| {
+                altitude <= APPROACH_ALTITUDE_KM
+                    || (t_s <= APPROACH_LEAD_S && altitude <= APPROACH_MAX_ALTITUDE_KM)
+            })
+            .map(|(p, _)| request(p)),
     }
 }
 
@@ -969,8 +1060,16 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
                     actions.push(NavAction::SnapTime(snapshot));
                 }
                 let target = RenderDir(i.globe_dir.0.normalize());
+                // The approach's region when the dive lands near enough to its centre: the
+                // region plugin adopts its job (or its ready region) for this request.
+                let centre = i
+                    .approach
+                    .filter(|a| {
+                        a.snapshot == snapshot && ground_km(a.centre, target) <= APPROACH_KEEP_KM
+                    })
+                    .map_or(target, |a| a.centre);
                 actions.push(NavAction::Request(RegionRequest {
-                    era_dir: target,
+                    era_dir: centre,
                     snapshot,
                     purpose: RequestPurpose::Enter,
                 }));
@@ -981,6 +1080,9 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
                     started: false,
                 }
             } else {
+                if i.region_state == RegionStage::Globe {
+                    actions.extend(approach_step(i));
+                }
                 NavPhase::Globe
             }
         }
@@ -991,7 +1093,8 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
             started,
         } => {
             let started = started || i.region_state != RegionStage::Globe;
-            let ready = i.region_state == RegionStage::InRegion && region_is(i, target, snapshot);
+            let ready =
+                i.region_state == RegionStage::InRegion && region_serves_dive(i, target, snapshot);
             let failed = (started && i.region_state == RegionStage::Globe)
                 || (!started && i.load_s - since_s > START_TIMEOUT_S);
             if i.climb_key {
@@ -1016,9 +1119,15 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
             } else if ready && i.shown_density == 1.0 && globe_density(i.globe_altitude_km) == 1.0 {
                 // After a frame drawn opaque (a boosted descent can cross the dive altitude in
                 // one frame), on a frame that is.
+                // Over the dive point: the centre, or its place in an adopted approach's region.
+                let pos_m = i
+                    .region_centre
+                    .and_then(|center| RegionFrame { center }.dir_to_local(target))
+                    .map_or(Vec2::ZERO, |(x, z)| Vec2::new(x as f32, z as f32));
                 actions.push(NavAction::PlaceInRegion {
                     yaw: region_yaw(i.region_centre.unwrap_or(target), i.globe_heading),
                     height_m: REGION_CLOUD_BASE_M as f32,
+                    pos_m,
                 });
                 NavPhase::Emerging {
                     world: World::Region,
