@@ -68,8 +68,10 @@ fn index_of(path: &str) -> Option<usize> {
 }
 
 impl TableBatch {
-    /// Accept only the bytes pinned for this path by the build.
-    pub fn insert(&mut self, path: &str, bytes: Vec<u8>) -> Result<(), InstallError> {
+    /// Accept only the bytes pinned for this path by the build. The table is kept for the
+    /// whole game, so spare capacity from reading it (a read grows its buffer by doubling, up
+    /// to twice the table) is given back.
+    pub fn insert(&mut self, path: &str, mut bytes: Vec<u8>) -> Result<(), InstallError> {
         let k = index_of(path).ok_or_else(|| InstallError::Unknown(path.to_owned()))?;
         let table = TABLES[k];
         if bytes.len() as u64 != table.bytes || crate::sha256::sha256_hex(&bytes) != table.sha256 {
@@ -77,6 +79,7 @@ impl TableBatch {
                 path: path.to_owned(),
             });
         }
+        bytes.shrink_to_fit();
         self.0[k] = Some(bytes);
         Ok(())
     }
@@ -196,7 +199,11 @@ mod tests {
             batch.insert("culture/nowhere.json", good.clone()),
             Err(InstallError::Unknown("culture/nowhere.json".to_owned()))
         );
-        assert_eq!(batch.insert(path, good.clone()), Ok(()));
+        let mut roomy = Vec::with_capacity(good.len() * 2);
+        roomy.extend_from_slice(&good);
+        assert_eq!(batch.insert(path, roomy), Ok(()));
+        let kept = batch.0[index_of(path).unwrap()].as_ref().unwrap();
+        assert_eq!(kept.capacity(), good.len(), "spare capacity kept");
         assert!(matches!(batch.publish(), Err(InstallError::Missing(_))));
     }
 }

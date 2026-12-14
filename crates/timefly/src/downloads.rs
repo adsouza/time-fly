@@ -164,7 +164,7 @@ pub(crate) fn cached_or_fetch(
     if let Some(path) = cache
         && let Ok(file) = std::fs::File::open(path)
     {
-        let mut bytes = Vec::new();
+        let mut bytes = Vec::with_capacity(pin.bytes as usize + 1);
         if file.take(pin.bytes + 1).read_to_end(&mut bytes).is_ok() && valid(&bytes) {
             return Ok(bytes);
         }
