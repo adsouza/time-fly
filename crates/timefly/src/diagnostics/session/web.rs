@@ -70,7 +70,7 @@ fn save_json(key: &str, value: &impl serde::Serialize) -> Result<(), SessionErro
     set(key, &json)
 }
 
-fn read_record(id: &str) -> Result<Option<SessionRecord>, SessionError> {
+pub(crate) fn read_record(id: &str) -> Result<Option<SessionRecord>, SessionError> {
     let key = record_key(id);
     decode_session(&key, get(&key)?)
 }
@@ -285,6 +285,7 @@ pub fn install_page_lifecycle(shared: Arc<Shared>) {
     let Some(window) = web_sys::window() else {
         return;
     };
+    let visibility_shared = shared.clone();
     let callback = Closure::<dyn FnMut(web_sys::PageTransitionEvent)>::new(
         move |event: web_sys::PageTransitionEvent| {
             let hiding = event.type_() == "pagehide";
@@ -326,4 +327,21 @@ pub fn install_page_lifecycle(shared: Arc<Shared>) {
         let _ = window.add_event_listener_with_callback(event, callback.as_ref().unchecked_ref());
     }
     callback.forget();
+
+    // iOS Safari often discards a background tab without a `pagehide`, so also save the log
+    // when the page is hidden, with a line saying so: a log that ends there was not a crash
+    // in the game (#516).
+    let Some(document) = window.document() else {
+        return;
+    };
+    let doc = document.clone();
+    let on_visibility = Closure::<dyn FnMut()>::new(move || {
+        let state = if doc.hidden() { "hidden" } else { "visible" };
+        visibility_shared.note_and_save("timefly::page", &format!("page {state}"));
+    });
+    let _ = document.add_event_listener_with_callback(
+        "visibilitychange",
+        on_visibility.as_ref().unchecked_ref(),
+    );
+    on_visibility.forget();
 }
