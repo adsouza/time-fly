@@ -53,10 +53,7 @@ pub const RESUME_FILE_FIELD: &str = "resume";
 /// Whether this launch saves the flight: play only, not the benchmarks, probes, data checks or
 /// a bug shot's repro (which would overwrite the player's flight with the shot's).
 pub fn saves_flight(args: &LaunchArgs) -> bool {
-    !args.scrub_bench
-        && !args.region_bench
-        && !args.low_flight_bench
-        && !args.journey_bench
+    !args.any_bench()
         && args.diagnostics_probe.is_none()
         && args.check_data.is_none()
         && args.hydro_check.is_none()

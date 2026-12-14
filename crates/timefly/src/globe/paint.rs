@@ -142,7 +142,48 @@ pub fn paint_texels(biomes: &GlobeBiomes) -> Vec<u8> {
         let [r, g, b, _] = Srgba::from(LinearRgba::rgb(rgb[0], rgb[1], rgb[2])).to_u8_array();
         out.extend_from_slice(&[r, g, b, alpha]);
     }
+    mark_varied(&mut out, n);
     out
+}
+
+/// How far (texels, on the face) a painted texel's neighbourhood must hold its colour alone for
+/// the shader to skip the lookup's warp there: past the warp's reach ([`PAINT_WARP_KM`], at
+/// most about 1.2 texels natively) and the two bilinear footprints, with room to spare.
+pub const PAINT_UNIFORM_RINGS: usize = 4;
+/// The alpha of a painted texel whose neighbourhood varies: the shader warps its lookup there.
+/// One step short of whole, so the paint's blend is unchanged to the eye (0.4%).
+pub const PAINT_VARIED_ALPHA: u8 = 254;
+
+/// Marks each painted texel (alpha 255) whose [`PAINT_UNIFORM_RINGS`] neighbourhood is not all
+/// painted in its colour (or runs off its face) with [`PAINT_VARIED_ALPHA`]. Where a bilinear
+/// read of the cube is whole (every tap 255), every texel the warped read could reach holds
+/// that one colour, so `globe.wesl` reads it unwarped and skips the warp's nine noise octaves
+/// (Plan B step 6: the warp was a third of the handoff's GPU time).
+fn mark_varied(texels: &mut [u8], n: usize) {
+    let r = PAINT_UNIFORM_RINGS as i64;
+    let px = |t: &[u8], i: usize| [t[4 * i], t[4 * i + 1], t[4 * i + 2], t[4 * i + 3]];
+    let varied: Vec<usize> = (0..texels.len() / 4)
+        .filter(|&i| {
+            let here = px(texels, i);
+            if here[3] != 255 {
+                return false;
+            }
+            let (face, rest) = (i / (n * n), i % (n * n));
+            let (row, col) = ((rest / n) as i64, (rest % n) as i64);
+            (-r..=r).any(|dr| {
+                (-r..=r).any(|dc| {
+                    let (y, x) = (row + dr, col + dc);
+                    if y < 0 || x < 0 || y >= n as i64 || x >= n as i64 {
+                        return true;
+                    }
+                    px(texels, face * n * n + y as usize * n + x as usize) != here
+                })
+            })
+        })
+        .collect();
+    for i in varied {
+        texels[4 * i + 3] = PAINT_VARIED_ALPHA;
+    }
 }
 
 /// The paint cube (`Rgba8UnormSrgb`, filtered) from [`paint_texels`]' bytes on an `n`-per-face
@@ -266,6 +307,7 @@ pub(super) fn follow_dive_sun(
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn sync_paint(
     time: Res<GlobeTime>,
+    features: Res<super::GlobeFeatures>,
     cache: Option<Res<HydroCache>>,
     cameras: Query<(&Camera, &GlobalTransform), With<GlobeCamera>>,
     mut scene: ResMut<GlobeScene>,
@@ -314,7 +356,7 @@ pub(super) fn sync_paint(
             t.translation().as_dvec3().length() - EARTH_RADIUS_KM
         });
     let strength = match scene.paint.stop {
-        Some(s) if s == stop => paint_strength(age, stop, altitude_km),
+        Some(s) if s == stop && features.paint => paint_strength(age, stop, altitude_km),
         _ => 0.0,
     };
     let want = |p: super::material::GlobeParams| p.with_paint(strength);
@@ -364,6 +406,44 @@ mod tests {
     }
 
     #[test]
+    fn only_texels_deep_inside_one_colour_stay_whole() {
+        // One face of 32 × 32: tundra left of column 16, rainforest from it; the rest sea.
+        let n = 32usize;
+        let mut b = vec![NO_BIOME; 6 * n * n];
+        for row in 0..n {
+            for col in 0..n {
+                b[row * n + col] = if col < 16 {
+                    BiomeClass::Tundra as u8
+                } else {
+                    BiomeClass::TropicalRainforest as u8
+                };
+            }
+        }
+        let biomes = GlobeBiomes {
+            n: n as u32,
+            era: VegetationEra::Modern,
+            biomes: b,
+        };
+        let t = paint_texels(&biomes);
+        let alpha = |row: usize, col: usize| t[(row * n + col) * 4 + 3];
+        let r = PAINT_UNIFORM_RINGS;
+        // Deep inside each half: whole.
+        assert_eq!(alpha(16, 16 - r - 1), 255);
+        assert_eq!(alpha(16, 16 + r), 255);
+        // Within the rings of the boundary or the face's edge: marked, still painted.
+        for col in 16 - r..16 + r {
+            assert_eq!(alpha(16, col), PAINT_VARIED_ALPHA, "col {col}");
+        }
+        assert_eq!(alpha(r - 1, 5), PAINT_VARIED_ALPHA);
+        assert_eq!(alpha(16, n - 1), PAINT_VARIED_ALPHA);
+        // The colours themselves are untouched.
+        assert_eq!(
+            t[(16 * n + 3) * 4..(16 * n + 3) * 4 + 3],
+            t[(16 * n) * 4..(16 * n) * 4 + 3]
+        );
+    }
+
+    #[test]
     fn sea_texels_near_land_carry_its_colour_whole() {
         // One face of 4 × 4 texels: the first row tundra, the rest sea; the other faces all
         // sea.
@@ -379,7 +459,8 @@ mod tests {
         assert_eq!(t.len(), 6 * 16 * 4);
         let px = |row: usize, col: usize| &t[(row * 4 + col) * 4..(row * 4 + col) * 4 + 4];
         let land = px(0, 1);
-        assert_eq!(land[3], 255);
+        // Whole but for the varied mark (a face this small is all near its edge).
+        assert_eq!(land[3], PAINT_VARIED_ALPHA);
         // The two rows of sea beside the land take its colour, whole; the row past them none.
         for row in 1..=PAINT_DILATE_RINGS {
             for col in 0..4 {

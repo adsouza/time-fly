@@ -18,9 +18,12 @@
 //! courses where it has them (else the lattice node), meandered by midpoint displacement where
 //! it has none, smoothed by corner cutting with its ends held, and drawn as capsules
 //! [`hydraulic_geometry`] wide.
-//! Segments are listed per bucket of a coarse cube grid (`bucket_n` per face side, the cube
-//! tie rule of [`dir_to_texel`]) for every bucket within their reach, so a pixel tests only
-//! its own bucket's segments.
+//! Segments are grouped into runs of [`RIVER_RUN_SEGMENTS`] consecutive points
+//! ([`GlobeWater::runs`], each with a bounding cap), and runs are listed per bucket of a coarse
+//! cube grid (`bucket_n` per face side, the cube tie rule of [`dir_to_texel`]) for every bucket
+//! one of their segments reaches, so a pixel tests only its own bucket's runs, and the
+//! segments of a run only where its cap is near (Plan B step 6: a meandered, smoothed river
+//! has a segment every few hundred metres, and the Amazon's buckets listed over a thousand).
 
 use bevy_math::DVec3;
 
@@ -35,6 +38,11 @@ pub const NO_LAKE_M: f32 = -60_000.0;
 /// How far past its half width a river's segment is listed in a bucket (m): the shader's
 /// pixel-wide minimum width and its antialiasing reach beyond the channel.
 pub const RIVER_BUCKET_MARGIN_M: f64 = 4_000.0;
+
+/// Consecutive points' segments per run: run `r` holds the segments starting at points
+/// `RIVER_RUN_SEGMENTS·r` to `RIVER_RUN_SEGMENTS·(r + 1) − 1` (the shader's inner loop; a
+/// segment starting at a chain's last point is none).
+pub const RIVER_RUN_SEGMENTS: usize = 16;
 
 /// Corner-cutting rounds a chain takes.
 pub const RIVER_SMOOTHING_ROUNDS: u32 = 2;
@@ -63,6 +71,10 @@ pub struct GlobeWater {
     /// River points: unit era-frame direction and the channel's half width (m). A negative half
     /// width marks a chain's last point: no segment starts there.
     pub points: Vec<[f32; 4]>,
+    /// Each run's bounding cap: its centre (unit era-frame direction) and its reach (m): the
+    /// farthest of its segments' points from the centre plus their widest half width, so every
+    /// point a run's capsules cover lies within the reach of the centre.
+    pub runs: Vec<[f32; 4]>,
 }
 
 /// The bucket grid's size for a lattice of `n` nodes per face side: about eight lattice
@@ -101,22 +113,44 @@ impl GlobeWater {
         }
         let bucket_n = bucket_size(n);
         let index = bucket_index(&points, bucket_n);
+        let runs = run_caps(&points);
         GlobeWater {
             lake_n: n,
             lake_levels,
             bucket_n,
             index,
             points,
+            runs,
         }
     }
 
-    /// The segments listed in `dir`'s bucket, as `(start, end)` point pairs.
+    /// The segments of the runs listed in `dir`'s bucket, as `(start, end)` point pairs.
     pub fn segments_near(&self, dir: RenderDir) -> impl Iterator<Item = ([f32; 4], [f32; 4])> + '_ {
         let b = bucket_of(dir, self.bucket_n) as usize;
         let (start, end) = (self.index[b] as usize, self.index[b + 1] as usize);
         self.index[start..end]
             .iter()
-            .map(|&p| (self.points[p as usize], self.points[p as usize + 1]))
+            .flat_map(|&r| self.run_segments(r as usize))
+    }
+
+    /// Run `r`'s segments, as `(start, end)` point pairs.
+    pub fn run_segments(&self, r: usize) -> impl Iterator<Item = ([f32; 4], [f32; 4])> + '_ {
+        let first = r * RIVER_RUN_SEGMENTS;
+        let last = (first + RIVER_RUN_SEGMENTS).min(self.points.len().saturating_sub(1));
+        (first..last)
+            .filter(|&s| self.points[s][3] >= 0.0)
+            .map(|s| (self.points[s], self.points[s + 1]))
+    }
+
+    /// The points' data texture rows: the points, then the runs' caps from
+    /// [`GlobeWater::run_base`].
+    pub fn point_texels(&self) -> Vec<[f32; 4]> {
+        self.points.iter().chain(&self.runs).copied().collect()
+    }
+
+    /// Where the runs' caps start in [`GlobeWater::point_texels`].
+    pub fn run_base(&self) -> u32 {
+        self.points.len() as u32
     }
 
     /// The river at `dir` (era frame): the widest channel whose capsule holds it, as its half
@@ -150,7 +184,9 @@ impl GlobeWater {
 
     /// The packed sizes (bytes).
     pub fn bytes(&self) -> usize {
-        self.lake_levels.len() * 2 + self.index.len() * 4 + self.points.len() * 16
+        self.lake_levels.len() * 2
+            + self.index.len() * 4
+            + (self.points.len() + self.runs.len()) * 16
     }
 }
 
@@ -353,8 +389,46 @@ fn smooth_chain(chain: &[(DVec3, f64)], rounds: u32) -> Vec<(DVec3, f64)> {
     pts
 }
 
-/// The bucket lists: each segment in every bucket a sample along it, or a sample offset by its
-/// half width and [`RIVER_BUCKET_MARGIN_M`] across it, falls in.
+/// Each run's bounding cap ([`GlobeWater::runs`]).
+fn run_caps(points: &[[f32; 4]]) -> Vec<[f32; 4]> {
+    let radius_m = crate::geo::EARTH_RADIUS_KM * 1000.0;
+    let segments = points.len().saturating_sub(1);
+    (0..segments.div_ceil(RIVER_RUN_SEGMENTS))
+        .map(|r| {
+            let first = r * RIVER_RUN_SEGMENTS;
+            let last = (first + RIVER_RUN_SEGMENTS).min(segments);
+            // Every point a segment of the run touches: the starts, and each segment's end.
+            let touched: Vec<[f32; 4]> = (first..last)
+                .filter(|&s| points[s][3] >= 0.0)
+                .flat_map(|s| [points[s], points[s + 1]])
+                .collect();
+            if touched.is_empty() {
+                // No segment: a cap nothing is near.
+                return [0.0, 0.0, 1.0, -1.0];
+            }
+            let centre = touched
+                .iter()
+                .map(|&p| point_dir(p))
+                .sum::<DVec3>()
+                .normalize();
+            let c = centre.as_vec3();
+            // Measured from the centre as stored, with a metre to spare for the f32 rounding.
+            let stored = point_dir([c.x, c.y, c.z, 0.0]);
+            let half = touched
+                .iter()
+                .map(|p| f64::from(p[3].abs()))
+                .fold(0.0, f64::max);
+            let far = touched
+                .iter()
+                .map(|&p| (point_dir(p) - stored).length())
+                .fold(0.0, f64::max);
+            [c.x, c.y, c.z, (far * radius_m + half + 1.0) as f32]
+        })
+        .collect()
+}
+
+/// The bucket lists: each run in every bucket a sample along one of its segments, or a sample
+/// offset by the segment's half width and [`RIVER_BUCKET_MARGIN_M`] across it, falls in.
 fn bucket_index(points: &[[f32; 4]], bucket_n: u32) -> Vec<u32> {
     let buckets = 6 * bucket_n as usize * bucket_n as usize;
     let bucket_rad = std::f64::consts::FRAC_PI_2 / f64::from(bucket_n);
@@ -380,12 +454,14 @@ fn bucket_index(points: &[[f32; 4]], bucket_n: u32) -> Vec<u32> {
                 let bucket = bucket_of(RenderDir(q), bucket_n);
                 if !seen.contains(&bucket) {
                     seen.push(bucket);
-                    pairs.push((bucket, s as u32));
+                    pairs.push((bucket, (s / RIVER_RUN_SEGMENTS) as u32));
                 }
             }
         }
     }
     pairs.sort_unstable();
+    // A run is listed once per bucket, however many of its segments reach it.
+    pairs.dedup();
     let base = buckets + 1;
     let mut index = vec![0u32; base + pairs.len()];
     let mut k = 0usize;

@@ -20,10 +20,7 @@ fn local_only(args: &LaunchArgs) -> bool {
     args.hydro_check.is_some()
         || args.bake_ridged_steps.is_some()
         || args.background
-        || args.scrub_bench
-        || args.region_bench
-        || args.low_flight_bench
-        || args.journey_bench
+        || args.any_bench()
 }
 
 struct Sources {

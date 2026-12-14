@@ -15,8 +15,10 @@
 //! - A sample at or below sea level is not land, so the ocean shell shows through.
 //! - Overlapping land: the highest displaced surface wins ([`ranking_surface_km`]); exact ties go
 //!   to the lower source ID. There is no radial bias: the shader ranks every plate at a pixel at
-//!   the same era direction, so exactly tied plates get bit-identical depths, and the draw order
-//!   (lowest source ID last under a `GreaterEqual` depth test) breaks the tie.
+//!   the same era direction, so exactly tied plates get bit-identical depths, and each tied
+//!   plate's depth moves nearer by a step per tied plate it outranks (`tie_broken` in
+//!   `globe.wesl`), so the lowest source ID wins. Not the draw order: the GPU orders a batch's
+//!   instances differently from frame to frame.
 //! - The ocean shell shows each endpoint frame's own land where that frame's plate-coverage mask
 //!   says no plate covered it at the frame's source age (terrain-drift gaps); elsewhere it shows
 //!   water, with land-valued samples clamped to a shallow fallback ([`shell_surface_m`]).
@@ -206,7 +208,7 @@ pub fn source_id_ranks(rotations: &RotationTable) -> Vec<u32> {
 }
 
 /// The surface the depth test ranks overlapping land by: the displaced height. Exact ties fall
-/// to the lower source ID (in [`CrustModel::resolve`] and, on the GPU, by draw order).
+/// to the lower source ID (in [`CrustModel::resolve`] and, on the GPU, by `tie_broken`).
 pub fn ranking_surface_km(land_m: f64) -> f64 {
     displacement_km(land_m)
 }

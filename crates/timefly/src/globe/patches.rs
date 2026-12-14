@@ -3,10 +3,11 @@
 //!
 //! The deep-time globe's plates draw the same patches on their own fixed lattices
 //! ([`update_plate_patches`], `timefly_core::globe::plate_lod`), from a second pool on the
-//! plate material. Its slots are filled in draw order (plates by descending source-ID rank, so
-//! the lowest source ID draws last and wins exact depth ties, as `PIECE_DEPTH_COMPARE` rules)
-//! and its entities never change visibility or bounds, so the render phase keeps them in slot
-//! order; an empty slot draws nothing (`globe.wesl`).
+//! plate material. Its slots are filled plate by plate (descending source-ID rank) and its
+//! entities never change visibility or bounds; an empty slot draws nothing (`globe.wesl`). The
+//! draw order does not decide exact depth ties between plates (Bevy's GPU preprocessing orders
+//! a batch's instances by atomic counters, differently each frame): the shader moves tied
+//! plates' depths apart by source-ID rank (`tie_broken`).
 //!
 //! Each frame [`update_globe_patches`] selects the patches for the globe camera
 //! ([`select_globe_patches`], `timefly_core::globe::lod`) when it has moved, writes them into
@@ -340,7 +341,7 @@ pub(super) fn update_plate_patches(
     {
         data.copy_from_slice(&patch_buffer_bytes(&instances, MAX_PLATE_PATCHES));
     }
-    // Spawned in slot order and never hidden, so the draw keeps slot order.
+    // Spawned in slot order and never hidden (ties between plates are settled in the shader).
     let want = state
         .selected
         .len()

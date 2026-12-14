@@ -31,6 +31,8 @@ pub struct WaterImages {
     /// The stop whose water the images hold.
     pub stop: Option<YearsBp>,
     pub bucket_n: u32,
+    /// Where the rivers' run caps start in the points image ([`GlobeWater::run_base`]).
+    pub run_base: u32,
 }
 
 /// The lake levels (`[face][row][col]` on an `n`-per-face cube) as an `Rg16Float` cube map: the
@@ -115,6 +117,7 @@ pub fn placeholder_images(mut add: impl FnMut(Image) -> Handle<Image>) -> WaterI
         river_points: add(points_image(&[[0.0; 4]])),
         stop: None,
         bucket_n: 0,
+        run_base: 0,
     }
 }
 
@@ -152,8 +155,10 @@ pub fn water_strength(age: YearsBp, stop: YearsBp) -> f32 {
 /// Uploads the nearest stop's water once its pass is cached, and keeps the materials' water
 /// parameters in step with the time (writing only a material whose value differs; the view for
 /// the age rebuilds their parameters).
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn sync_water(
     time: Res<GlobeTime>,
+    features: Res<super::GlobeFeatures>,
     cache: Option<Res<HydroCache>>,
     mut scene: ResMut<GlobeScene>,
     mut images: ResMut<Assets<Image>>,
@@ -174,7 +179,10 @@ pub(super) fn sync_water(
                 lake_image(&water.lake_levels, water.lake_n),
             ),
             (&scene.water.river_index, index_image(&water.index)),
-            (&scene.water.river_points, points_image(&water.points)),
+            (
+                &scene.water.river_points,
+                points_image(&water.point_texels()),
+            ),
         ];
         for (handle, image) in slots {
             if let Some(mut slot) = images.get_mut(handle) {
@@ -184,34 +192,36 @@ pub(super) fn sync_water(
         info!(
             stop_years = stop.0,
             points = water.points.len(),
+            runs = water.runs.len(),
             bytes = water.bytes(),
             "globe draws the era's rivers and lakes"
         );
         scene.water.stop = Some(stop);
         scene.water.bucket_n = water.bucket_n;
+        scene.water.run_base = water.run_base();
     }
     let strength = match scene.water.stop {
-        Some(s) if s == stop => water_strength(age, stop),
+        Some(s) if s == stop && features.water => water_strength(age, stop),
         _ => 0.0,
     };
-    let bucket_n = scene.water.bucket_n;
+    let (bucket_n, run_base) = (scene.water.bucket_n, scene.water.run_base);
     if let Some(m) = plates_m.get(&scene.plate)
-        && m.params.water != m.params.with_water(strength, bucket_n).water
+        && m.params.water != m.params.with_water(strength, bucket_n, run_base).water
         && let Some(mut m) = plates_m.get_mut(&scene.plate)
     {
-        m.params = m.params.with_water(strength, bucket_n);
+        m.params = m.params.with_water(strength, bucket_n, run_base);
     }
     if let Some(m) = recents_m.get(&scene.recent)
-        && m.params.water != m.params.with_water(strength, bucket_n).water
+        && m.params.water != m.params.with_water(strength, bucket_n, run_base).water
         && let Some(mut m) = recents_m.get_mut(&scene.recent)
     {
-        m.params = m.params.with_water(strength, bucket_n);
+        m.params = m.params.with_water(strength, bucket_n, run_base);
     }
     if let Some(m) = oceans_m.get(&scene.ocean)
-        && m.params.water != m.params.with_water(strength, bucket_n).water
+        && m.params.water != m.params.with_water(strength, bucket_n, run_base).water
         && let Some(mut m) = oceans_m.get_mut(&scene.ocean)
     {
-        m.params = m.params.with_water(strength, bucket_n);
+        m.params = m.params.with_water(strength, bucket_n, run_base);
     }
 }
 

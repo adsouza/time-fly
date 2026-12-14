@@ -32,6 +32,7 @@
 //! (`--journey-bench`, web `?journey-bench`), in [`journey`].
 
 pub mod banner;
+pub mod globe;
 pub mod journey;
 pub mod region;
 

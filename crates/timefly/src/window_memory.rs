@@ -44,10 +44,7 @@ pub struct WindowGeometry {
 /// chooses the window (a `--from-shot` repro takes its shot's size) or runs an automated mode.
 pub fn remembers_window(args: &LaunchArgs) -> bool {
     args.window.is_none()
-        && !args.scrub_bench
-        && !args.region_bench
-        && !args.low_flight_bench
-        && !args.journey_bench
+        && !args.any_bench()
         && args.diagnostics_probe.is_none()
         && args.check_data.is_none()
         && args.hydro_check.is_none()

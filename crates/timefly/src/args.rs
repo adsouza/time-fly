@@ -2,7 +2,7 @@
 //!
 //! Flags: `--diagnostics-probe <mode>` (hidden), `--check-data[=DIR]` (hidden),
 //! `--hydro-check[=OUT_DIR]` (hidden), `--scrub-bench`, `--region-bench`, `--low-flight-bench`,
-//! `--journey-bench`,
+//! `--journey-bench`, `--globe-bench`,
 //! `--keep-going`, `--night`, `--no-dunes`, `--new-flight`, `--noise=full|simple`, `--render-scale=S`, `--target-fps N`,
 //! `--controls=classic|minecraft`,
 //! `--window WxH`, `--async-threads N`,
@@ -39,6 +39,11 @@ pub struct LaunchArgs {
     /// to its neighbours and climb back out, several times, and report. A bare flag. It takes
     /// precedence over the scrub bench, and the region bench over it.
     pub journey_bench: bool,
+    /// `--globe-bench` (web: `?globe-bench`): hold the globe's fly over a few places at a ladder
+    /// of altitudes down to the cloud and report the globe's frame and GPU times, patches and
+    /// memory (`crate::bench::globe`). A bare flag. The region, low-flight and journey benches
+    /// take precedence over it; it takes precedence over the scrub bench.
+    pub globe_bench: bool,
     /// `--keep-going` (web: `?keep-going`): the benches run every stop even after a gate has
     /// failed, instead of stopping at the first failed gate. A bare flag.
     pub keep_going: bool,
@@ -179,6 +184,7 @@ const BENCH_FLAG: &str = "--scrub-bench";
 const REGION_BENCH_FLAG: &str = "--region-bench";
 const LOW_FLIGHT_BENCH_FLAG: &str = "--low-flight-bench";
 const JOURNEY_BENCH_FLAG: &str = "--journey-bench";
+const GLOBE_BENCH_FLAG: &str = "--globe-bench";
 const KEEP_GOING_FLAG: &str = "--keep-going";
 const NO_DUNES_FLAG: &str = "--no-dunes";
 const NEW_FLIGHT_FLAG: &str = "--new-flight";
@@ -239,6 +245,18 @@ fn parse_threads(text: &str) -> Option<usize> {
     text.parse::<usize>().ok().filter(|n| (1..=64).contains(n))
 }
 
+impl LaunchArgs {
+    /// Whether the launch runs one of the benchmarks (each turns vsync off natively and saves
+    /// neither the window nor the flight).
+    pub fn any_bench(&self) -> bool {
+        self.scrub_bench
+            || self.region_bench
+            || self.low_flight_bench
+            || self.journey_bench
+            || self.globe_bench
+    }
+}
+
 /// Parses native arguments, without the program name (`std::env::args().skip(1)`).
 ///
 /// Anything this build does not understand, including a flag with a missing or malformed value
@@ -257,6 +275,10 @@ pub fn parse_launch_args<I: IntoIterator<Item = String>>(args: I) -> LaunchArgs 
         }
         if arg == JOURNEY_BENCH_FLAG {
             parsed.journey_bench = true;
+            continue;
+        }
+        if arg == GLOBE_BENCH_FLAG {
+            parsed.globe_bench = true;
             continue;
         }
         if arg == LOW_FLIGHT_BENCH_FLAG {
@@ -633,6 +655,22 @@ mod tests {
             assert!(parsed.keep_going && parsed.journey_bench, "{q}");
         }
         assert!(!parse_query_args("?journey-bench").keep_going);
+    }
+
+    #[test]
+    fn globe_bench_is_a_bare_flag_on_both_platforms() {
+        let parsed = parse_launch_args(args(&["--globe-bench"]));
+        assert!(parsed.globe_bench && parsed.any_bench());
+        assert!(!parsed.journey_bench && !parsed.scrub_bench);
+        assert!(parsed.unknown.is_empty(), "{:?}", parsed.unknown);
+        assert!(!parse_launch_args(args(&[])).any_bench());
+        let valued = parse_launch_args(args(&["--globe-bench=1"]));
+        assert!(!valued.globe_bench);
+        assert_eq!(valued.unknown, args(&["--globe-bench=1"]));
+        for q in ["?globe-bench&keep-going", "?keep-going&globe-bench"] {
+            let parsed = parse_query_args(q);
+            assert!(parsed.keep_going && parsed.globe_bench, "{q}");
+        }
     }
 
     #[test]
@@ -1082,7 +1120,7 @@ mod properties {
     use proptest::prelude::*;
 
     /// Every flag this build knows, without its `--`.
-    const KEYS: [&str; 16] = [
+    const KEYS: [&str; 17] = [
         "check-data",
         "hydro-check",
         "bake-ridged-steps",
@@ -1091,6 +1129,7 @@ mod properties {
         "region-bench",
         "low-flight-bench",
         "journey-bench",
+        "globe-bench",
         "keep-going",
         "no-dunes",
         "noise",

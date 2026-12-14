@@ -32,7 +32,8 @@ struct GlobeParams {
     clip_fine: vec4<f32>,
     clip_coarse: vec4<f32>,
     // The era's rivers and lakes (timefly_core::hydrology::globe_water): (strength, river
-    // buckets per face side, data texture width, 0); strength 0 draws none.
+    // buckets per face side, data texture width, where the run caps start in river_points);
+    // strength 0 draws none.
     water: vec4<f32>,
     // The handoff paint (globe::paint): (strength, 0, 0, 0); strength 0 keeps the globe's own
     // palette.
@@ -530,9 +531,19 @@ fn painted_land(d: vec3<f32>, elev_m: f32) -> vec3<f32> {
     if k <= 0.0 {
         return own;
     }
-    let region = textureSampleLevel(region_paint, lake_sampler, paint_warp(normalize(d)), 0.0);
+    let p = normalize(d);
+    var region = textureSampleLevel(region_paint, lake_sampler, p, 0.0);
+    // Inside one colour's wide patch (globe::paint::mark_varied leaves its texels whole) the
+    // warped read would find the same colour: only elsewhere is the warp worth its noise.
+    if region.a < PAINT_WHOLE {
+        region = textureSampleLevel(region_paint, lake_sampler, paint_warp(p), 0.0);
+    }
     return mix(own, region.rgb, region.a * k);
 }
+
+// A bilinear read of the paint at or above this alpha took only whole texels
+// (globe::paint::PAINT_VARIED_ALPHA marks the rest a step lower).
+const PAINT_WHOLE: f32 = 0.998;
 
 // The region's class warp (timefly_core::worldgen::generate::detail_mirror::CLASS_WARP and
 // CLASS_WARP_SEED, its three coarsest octaves): cell size and amplitude (m) per octave. A
@@ -578,33 +589,59 @@ fn lake_level_m(d: vec3<f32>) -> f32 {
     return max(max(g.x, g.y), max(g.z, g.w));
 }
 
+// globe_water::RIVER_RUN_SEGMENTS.
+const RIVER_RUN_SEGMENTS: u32 = 16u;
+
 // How much of the pixel at era direction `d` a river covers (0..1), `dpx` and `dpy` the
-// direction's change per screen pixel: each segment of the pixel's bucket as a capsule of its
-// channel's half width (GlobeWater::river_half_width_at), drawn wider and fainter from orbit by
-// its size, with a pixel-wide soft edge. Widths count in pixels across the river, measured
-// along its own normal, so a river seen edge-on toward the horizon stays a pixel-wide line.
+// direction's change per screen pixel: each segment of the runs listed in the pixel's bucket as
+// a capsule of its channel's half width (GlobeWater::river_half_width_at), drawn wider and
+// fainter from orbit by its size, with a pixel-wide soft edge. Widths count in pixels across
+// the river, measured along its own normal, so a river seen edge-on toward the horizon stays a
+// pixel-wide line. A run whose cap (GlobeWater::runs, after the points from params.water.w) lies
+// farther than its reach and the widest drawn width is skipped whole.
 fn river_cover(d: vec3<f32>, dpx: vec3<f32>, dpy: vec3<f32>) -> f32 {
     let bucket = footprint_cell(d, max(u32(params.water.y), 1u));
     let first = textureLoad(river_index, water_texel(bucket), 0).r;
     let last = textureLoad(river_index, water_texel(bucket + 1u), 0).r;
     let radius_m = params.shape.x * 1000.0;
+    let run_base = u32(params.water.w);
+    // No segment's drawn width and soft edge reach past this many metres beyond its half width:
+    // at most RIVER_MAX_HALF_PIXELS plus half a pixel, of a pixel no wider than √2 × pixel_m
+    // across the segment.
+    let pixel_m = max(length(dpx), length(dpy)) * radius_m;
+    let margin_m = 1.5 * (RIVER_MAX_HALF_PIXELS + 0.5) * max(pixel_m, 1.0);
     var cover = 0.0;
     for (var k = first; k < last; k += 1u) {
-        let seg = textureLoad(river_index, water_texel(k), 0).r;
-        let a = textureLoad(river_points, water_texel(seg), 0);
-        let b = textureLoad(river_points, water_texel(seg + 1u), 0);
-        let ab = b.xyz - a.xyz;
-        // The ground a pixel spans across the segment.
-        let across = normalize(cross(ab, d) + vec3<f32>(1e-12, 0.0, 0.0));
-        let px = max(length(vec2<f32>(dot(across, dpx), dot(across, dpy))) * radius_m, 1.0);
-        let t = clamp(dot(d - a.xyz, ab) / max(dot(ab, ab), 1e-20), 0.0, 1.0);
-        let dist_m = length(d - normalize(a.xyz + ab * t)) * radius_m;
-        let half = mix(abs(a.w), abs(b.w), t);
-        let size = max(half / RIVER_MIN_HALF_M, 1.0);
-        let shown = min(RIVER_MIN_HALF_PIXELS * sqrt(size), RIVER_MAX_HALF_PIXELS) * px;
-        let drawn = max(half, shown);
-        let alpha = mix(RIVER_MIN_ALPHA, 1.0, clamp(log2(size) / log2(10.0), 0.0, 1.0));
-        cover = max(cover, alpha * clamp((drawn - dist_m) / px + 0.5, 0.0, 1.0));
+        let run = textureLoad(river_index, water_texel(k), 0).r;
+        let cap = textureLoad(river_points, water_texel(run_base + run), 0);
+        if length(d - cap.xyz) * radius_m > cap.w + margin_m {
+            continue;
+        }
+        let seg0 = run * RIVER_RUN_SEGMENTS;
+        for (var j = 0u; j < RIVER_RUN_SEGMENTS; j += 1u) {
+            let seg = seg0 + j;
+            if seg + 1u >= run_base {
+                break;
+            }
+            let a = textureLoad(river_points, water_texel(seg), 0);
+            // A chain's last point starts no segment.
+            if a.w < 0.0 {
+                continue;
+            }
+            let b = textureLoad(river_points, water_texel(seg + 1u), 0);
+            let ab = b.xyz - a.xyz;
+            // The ground a pixel spans across the segment.
+            let across = normalize(cross(ab, d) + vec3<f32>(1e-12, 0.0, 0.0));
+            let px = max(length(vec2<f32>(dot(across, dpx), dot(across, dpy))) * radius_m, 1.0);
+            let t = clamp(dot(d - a.xyz, ab) / max(dot(ab, ab), 1e-20), 0.0, 1.0);
+            let dist_m = length(d - normalize(a.xyz + ab * t)) * radius_m;
+            let half = mix(abs(a.w), abs(b.w), t);
+            let size = max(half / RIVER_MIN_HALF_M, 1.0);
+            let shown = min(RIVER_MIN_HALF_PIXELS * sqrt(size), RIVER_MAX_HALF_PIXELS) * px;
+            let drawn = max(half, shown);
+            let alpha = mix(RIVER_MIN_ALPHA, 1.0, clamp(log2(size) / log2(10.0), 0.0, 1.0));
+            cover = max(cover, alpha * clamp((drawn - dist_m) / px + 0.5, 0.0, 1.0));
+        }
     }
     return cover;
 }
@@ -688,7 +725,8 @@ struct Plate {
     flags: u32,
     // The region detail seed of the plate's tracked crust (detail_mirror::tracked_seed).
     detail_seed: u32,
-    pad_b: u32,
+    // The plate's source-ID rank (timefly_core::globe::source_id_ranks), for tie_broken.
+    tie_rank: u32,
     pad_c: u32,
 }
 
@@ -773,6 +811,10 @@ fn plate_source_elevation(plate: Plate, weights: vec2<f32>, p: vec3<f32>, ov: f3
 // and the tile clipmap covers the present-day endpoint, its nodes take over from the overview
 // (as a region's inner field reads tiles), by the clipmap's weight there.
 fn plate_fine(plate: Plate, weights: vec2<f32>, p: vec3<f32>, era: vec3<f32>, seam: f32, footprint_m: f32) -> f32 {
+    // No endpoint: nothing to detail (a pixel whose detail is not needed passes none).
+    if weights.x + weights.y <= 0.0 {
+        return 0.0;
+    }
     let ov = select(0.0, level_weight(OVERVIEW_SPACING_M, footprint_m), overview_bound());
     let bits = u32(params.detail.y);
     let etopo = select(0.0, weights.x, (bits & 1u) != 0u) + select(0.0, weights.y, (bits & 2u) != 0u);
@@ -887,12 +929,15 @@ fn footprint_entry(plate: u32, p: vec3<f32>) -> vec2<u32> {
 // era_plates[1 + c] .. era_plates[2 + c] bound cell c's plate indices.
 @group(constants::MATERIAL_BIND_GROUP) @binding(18) var<storage, read> era_plates: array<u32>;
 
-// Whether another plate also has land at era direction `d` (its own cell, valid now): there
-// the plates rank at the pixel's common era direction, as at seams, so overlapping plates
-// resolve as rendered_surface does (higher land, then the lower source ID) instead of by their
-// own detail noise. Only the depth switches here: the detail stays keyed by the seam weights,
-// so the other plate's straight cell edges never cut the visible plate's noise field.
-fn era_overlap(plate_index: u32, d: vec3<f32>) -> bool {
+// The other plates that draw land at era direction `d` (their own cell valid now, not a skirt,
+// above sea level there), and how many of them `rank` outranks (a higher source-ID rank: the
+// lowest source ID wins exact ties, as CrustModel::resolve does). Where any does, the plates
+// rank at the pixel's common era direction, as at seams, so overlapping plates resolve as
+// rendered_surface does (higher land, then the lower source ID) instead of by their own detail
+// noise. Only the depth switches there: the detail stays keyed by the seam weights, so the other
+// plate's straight cell edges never cut the visible plate's noise field.
+fn era_ties(plate_index: u32, rank: u32, d: vec3<f32>) -> vec2<u32> {
+    var ties = vec2<u32>(0u);
     let cell = footprint_cell(d, era_plates[0]);
     let end = era_plates[2u + cell];
     for (var i = era_plates[1u + cell]; i < end; i += 1u) {
@@ -911,10 +956,22 @@ fn era_overlap(plate_index: u32, d: vec3<f32>) -> bool {
         let list = list_flags[e.y];
         let w = endpoint_weights(other.flags, list);
         if (list & LIST_VALID_NOW) != 0u && w.x + w.y > 0.0 && era_elevation(other, w, d) > 0.0 {
-            return true;
+            ties.x += 1u;
+            if other.tie_rank > rank {
+                ties.y += 1u;
+            }
         }
     }
-    return false;
+    return ties;
+}
+
+// A plate's depth moved `wins` steps (ulps) nearer (reversed Z): plates tied exactly at a pixel
+// then settle by source-ID rank, whatever order the patches draw in. The draw order can't break
+// ties: Bevy's GPU preprocessing places a batch's instances by atomic counters, so the order
+// changes from frame to frame and tied plates flickered (Plan B step 6). A few ulps is far
+// below any height difference the depth test ranks.
+fn tie_broken(depth: f32, wins: u32) -> f32 {
+    return min(bitcast<f32>(bitcast<u32>(depth) + wins), 1.0);
 }
 
 // plate_lod::skirt_flare_rad: one footprint cell, at most 1 degree (radians).
@@ -1061,6 +1118,26 @@ fn radial_depth(d: vec3<f32>, radius_km: f32) -> f32 {
     return clamp(clip.z / clip.w, 0.0, 1.0);
 }
 
+// The least incidence eye_footprint_m divides by: a pixel at the limb spans at most this many
+// times its width straight on.
+const MIN_INCIDENCE: f32 = 0.05;
+
+// The ground width of one pixel (m) at world point `world` (km; the globe is centred on the
+// origin) along the steeper screen axis, as pixel_footprint_m measures it, but from the eye's
+// distance and the view's incidence: continuous from pixel to pixel, and unchanged when the view
+// only turns. Screen derivatives are constant over each 2x2 quad, so the detail octaves' fades
+// (level_weight) stepped in pixel blocks that crawled over the mountains as the globe panned.
+// Off the view's axis a pixel spans a little less than this (cos² of the angle), so the edges of
+// the screen keep slightly less detail than the derivatives would give.
+fn eye_footprint_m(world: vec3<f32>) -> f32 {
+    let to_eye = view.world_position - world;
+    let dist_km = max(length(to_eye), 1e-3);
+    // The angle one pixel spans on the view's axis (pixels are square).
+    let pixel_rad = 2.0 / (view.clip_from_view[1][1] * view.viewport.w);
+    let incidence = abs(dot(to_eye / dist_km, normalize(world)));
+    return dist_km * 1000.0 * pixel_rad / max(incidence, MIN_INCIDENCE);
+}
+
 // Reversed-Z depth of the displaced surface along era direction `d` (the plate entity is
 // untransformed). Plates at one pixel share `d` and differ only in radius, so equal elevations
 // give equal depths (the draw order breaks the tie) and higher land is always nearer.
@@ -1076,9 +1153,10 @@ fn fragment(in: PieceOut) -> PieceFragment {
     let p = normalize(in.plate_dir);
     // The continuous detail comes first, before any branch: its screen-space derivatives need
     // uniform control flow.
-    let dpx = dpdx(p);
-    let dpy = dpdy(p);
-    let footprint = pixel_footprint_m(dpx, dpy);
+    // Fine derivatives: the rivers' widths (land_water) take them per pixel, not per 2x2 quad.
+    let dpx = dpdxFine(p);
+    let dpy = dpdyFine(p);
+    let footprint = eye_footprint_m(in.world);
     // The plate's footprint at the pixel decides what draws: its own cell (the list's validity),
     // a skirt beside one, or nothing (timefly_core::globe::plate_lod).
     var entry = footprint_entry(plate_index, p);
@@ -1100,22 +1178,32 @@ fn fragment(in: PieceOut) -> PieceFragment {
     let d_rank = pixel_era_dir(in.clip, in.world);
     let seam = seam_at(p);
     // A skirt's pixel footprint on the surface it uncovers.
-    let rank_footprint = pixel_footprint_m(dpdx(d_rank), dpdy(d_rank));
-    let elev_all = plate_elevation(plate, w_all, p);
-    let fine_all = plate_fine(plate, w_all, p, d_rank, seam, footprint);
+    let rank_footprint = eye_footprint_m(d_rank * params.shape.x);
+    // Whether the pixel can draw the plate's own surface (the tests below that discard it,
+    // short of its height), and whether the detailed surface is needed here at all: for that,
+    // or for the derivatives of a drawn pixel beside it (its partners in the fine derivatives
+    // below). A patch covers more than its plate's cells, and plates' patches overlap, so most
+    // of a patch's pixels far from the fly are another plate's: those skip the detail (Plan B
+    // step 6, the globe bench), which before cost as much as a drawn pixel.
+    let own = found && !skirt && (list & LIST_VALID_NOW) != 0u && w.x + w.y > 0.0;
+    let own_f = select(0.0, 1.0, own);
+    let needed = own || dpdxFine(own_f) != 0.0 || dpdyFine(own_f) != 0.0;
+    let w_detail = select(vec2<f32>(0.0), w_all, needed);
+    let elev_all = plate_elevation(plate, w_detail, p);
+    let fine_all = plate_fine(plate, w_detail, p, d_rank, seam, footprint);
     // The detail's lift over the frames' (km): the vertices stand at the detail of their
     // spacing, and the shading takes the whole difference, as the recent globe does.
     let extra = (max(fine_all, 0.0) - max(elev_all, 0.0)) * params.shape.y / 1000.0;
-    let dhx = dpdx(extra);
-    let dhy = dpdy(extra);
+    let dhx = dpdxFine(extra);
+    let dhy = dpdyFine(extra);
     // The lake shore's change across the pixel, for its antialiasing (land_water).
-    let shore_m = fwidth(
+    let shore_m = fwidthFine(
         lake_margin_m(quat_rotate(plate.current, p), fine_all, detail_reach_m(DEEP_SPACING_M))
     );
     // The pixel's own surface, where its cell's list leaves an endpoint out.
     var elev = elev_all;
     var fine = fine_all;
-    if any(w != w_all) {
+    if own && any(w != w_all) {
         elev = plate_elevation(plate, w, p);
         fine = plate_fine(plate, w, p, d_rank, seam, footprint);
     }
@@ -1170,11 +1258,12 @@ fn fragment(in: PieceOut) -> PieceFragment {
     if !(fine > 0.0) {
         discard;
     }
-    if seam > 0.0 || era_overlap(plate_index, d_rank) {
+    let ties = era_ties(plate_index, plate.tie_rank, d_rank);
+    if seam > 0.0 || ties.x > 0u {
         // Where plates meet or overlap, rank at the pixel's common era direction: plates tied
-        // there get bit-identical depths and the draw order breaks the tie.
+        // there get bit-identical depths, and the source-ID rank breaks the tie (tie_broken).
         let elev_rank = era_elevation(plate, w, d_rank);
-        out.depth = surface_depth(d_rank, select(elev, elev_rank, elev_rank > 0.0));
+        out.depth = tie_broken(surface_depth(d_rank, select(elev, elev_rank, elev_rank > 0.0)), ties.y);
     } else {
         // Inside one plate, the detailed surface at the patch's own point, so near relief hides
         // what lies behind it.
