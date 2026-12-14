@@ -65,6 +65,9 @@ pub const DOCUMENTED_BUILDINGS_PER_HA: f32 = 30.0;
 pub const DOCUMENTED_LONGHOUSES_PER_HA: f32 = 6.0;
 /// Lattice sites keep this far (m) beyond a documented site's own radius.
 pub const DOCUMENTED_CLEARANCE_M: f64 = 2_000.0;
+/// Lattice sites' centres keep this far (m) off a busy airport's grounds
+/// ([`crate::works::airport_grounds`]), so a hamlet's houses and fields stay off them.
+pub const GROUNDS_CLEARANCE_M: f64 = 200.0;
 /// A documented site the era's water or a slope covers moves at most this far (m).
 pub const DOCUMENTED_SHIFT_M: f64 = 1_000.0;
 /// The search for that ground steps out in rings this far apart (m)...

@@ -13,7 +13,7 @@ use crate::aviation::{self, Strip};
 use crate::landmarks::canals;
 use crate::landmarks::lines::{self, Piece, Sections};
 use crate::landmarks::{self, Placed};
-use crate::region::grid::RegionSpec;
+use crate::region::grid::{RegionGrid, RegionSpec};
 use bevy_math::DVec2;
 use std::collections::HashMap;
 
@@ -173,6 +173,36 @@ impl Work {
 }
 
 pub use crate::landmarks::rects_overlap;
+pub use aviation::{Grounds as AirportGrounds, grounds as airport_grounds};
+
+/// Clears the crops and pasture off the region's trunk and hub airports' grounds
+/// ([`airport_grounds`]) in its inner land use, so no painted field or crop shows on airport
+/// land between the city's houses.
+pub fn clear_airport_grounds(grid: &mut RegionGrid) {
+    use crate::region::grid::{
+        LANDUSE_CROPLAND, LANDUSE_PASTURE, decode_landuse_share, encode_landuse_share,
+    };
+    let grounds = airport_grounds(&grid.spec);
+    if grounds.is_empty() {
+        return;
+    }
+    let res = grid.inner.res();
+    let size_m = grid.inner.size_m;
+    let last = f64::from(res - 1);
+    let local = |k: u32| (f64::from(k) / last - 0.5) * size_m;
+    for (k, texel) in grid.inner.landuse_mut().iter_mut().enumerate() {
+        let k = k as u32;
+        let p = DVec2::new(local(k % res), local(k / res));
+        if !grounds.iter().any(|g| g.contains(p, 0.)) {
+            continue;
+        }
+        for band in [LANDUSE_CROPLAND, LANDUSE_PASTURE] {
+            if decode_landuse_share(texel[band]).is_some() {
+                texel[band] = encode_landuse_share(Some(0.0));
+            }
+        }
+    }
+}
 
 /// A region's works, bucketed.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -405,6 +435,70 @@ mod tests {
             YearsBp::of_year(year),
             7,
         )
+    }
+
+    /// Karachi's Jinnah airport (bug shots, 2026-12-14): a trunk airport in 1991 and a hub
+    /// today, its grounds take in the land round its runways and lose their crops; out past
+    /// them, and at the small field of 1929, the land use stands.
+    #[test]
+    fn a_busy_airports_grounds_keep_no_crops() {
+        use crate::region::grid::{
+            Field, LANDUSE_CROPLAND, LANDUSE_PASTURE, decode_landuse_share, encode_landuse_share,
+        };
+        use crate::region::{APRON_SIZE_M, REGION_SIZE_M};
+        let local = |s: &RegionSpec, lat: f64, lon: f64| {
+            let (x, z) = s
+                .frame()
+                .basis()
+                .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
+                .unwrap();
+            DVec2::new(x, z)
+        };
+        assert!(airport_grounds(&spec(1929, 24.9065, 67.1608)).is_empty());
+        for year in [1991, 2026] {
+            let s = RegionSpec {
+                inner_res: 1025,
+                apron_res: 65,
+                ..spec(year, 24.9065, 67.1608)
+            };
+            let grounds = airport_grounds(&s);
+            assert_eq!(grounds.len(), 1, "{year}");
+            let g = grounds[0];
+            // The runway's middle, the land 900 m north of it, and just past its eastern end.
+            for (lat, lon) in [(24.9065, 67.1608), (24.9145, 67.1608), (24.9110, 67.1770)] {
+                assert!(g.contains(local(&s, lat, lon), 0.), "{year}: {lat}, {lon}");
+            }
+            // The city 3 km south, and the desert 3 km north.
+            for (lat, lon) in [(24.8795, 67.1608), (24.9335, 67.1608)] {
+                assert!(!g.contains(local(&s, lat, lon), 0.), "{year}: {lat}, {lon}");
+            }
+            let mut crops = [encode_landuse_share(Some(0.0)); 4];
+            crops[LANDUSE_CROPLAND] = encode_landuse_share(Some(0.4));
+            crops[LANDUSE_PASTURE] = encode_landuse_share(Some(0.3));
+            let field = |res: u32, size: f64| {
+                let n = (res * res) as usize;
+                Field::dry(res, size, vec![20.0; n], vec![[0; 4]; n])
+            };
+            let mut grid = RegionGrid {
+                spec: s,
+                inner: field(1025, REGION_SIZE_M),
+                apron: field(65, APRON_SIZE_M),
+                boulders: vec![],
+            };
+            grid.inner.landuse_mut().fill(crops);
+            clear_airport_grounds(&mut grid);
+            let texel = |p: DVec2| {
+                let last = 1024.0;
+                let k = |v: f64| ((v / REGION_SIZE_M + 0.5) * last).round() as usize;
+                grid.inner.landuse()[k(p.y) * 1025 + k(p.x)]
+            };
+            let share = |t: [u8; 4], band: usize| decode_landuse_share(t[band]);
+            let on = texel(g.centre);
+            assert_eq!(share(on, LANDUSE_CROPLAND), Some(0.0), "{year}");
+            assert_eq!(share(on, LANDUSE_PASTURE), Some(0.0), "{year}");
+            let off = texel(local(&s, 24.9335, 67.1608));
+            assert!(share(off, LANDUSE_CROPLAND).unwrap() > 0.3, "{year}");
+        }
     }
 
     #[test]

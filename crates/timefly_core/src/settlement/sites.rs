@@ -606,6 +606,9 @@ pub fn sites_in(inputs: &SiteInputs, tile: SiteTile) -> Vec<Site> {
 pub struct SiteScan {
     basis: FrameBasis,
     placed: Vec<(DVec3, f64)>,
+    /// The region's busy airports' grounds, which no lattice site comes onto
+    /// ([`crate::works::airport_grounds`]).
+    grounds: Vec<crate::works::AirportGrounds>,
     cells: Vec<LatticeCell>,
     next: usize,
     /// The kept lattice site being tested against its neighbours.
@@ -658,6 +661,7 @@ impl SiteScan {
             .collect();
         let cells = lattice_cells_salted(&basis, tile, SITE_CELL_M, site_salt()).collect();
         SiteScan {
+            grounds: crate::works::airport_grounds(&inputs.grid.spec),
             basis,
             placed,
             cells,
@@ -670,10 +674,20 @@ impl SiteScan {
 
     /// Cell `cell`'s site, crowding aside ([`decide_cell`]), decided once.
     fn site_of(&mut self, inputs: &SiteInputs, cell: &LatticeCell) -> Option<Site> {
-        let (basis, placed) = (&self.basis, &self.placed);
+        let (basis, placed, grounds) = (&self.basis, &self.placed, &self.grounds);
+        let on_grounds = |site: &Site| {
+            basis.dir_to_local(site.centre).is_some_and(|(x, z)| {
+                grounds
+                    .iter()
+                    .any(|g| g.contains(DVec2::new(x, z), GROUNDS_CLEARANCE_M))
+            })
+        };
         self.decided
             .entry((cell.face, cell.ij))
-            .or_insert_with(|| (decide_cell(inputs, basis, cell, placed).site, None))
+            .or_insert_with(|| {
+                let site = decide_cell(inputs, basis, cell, placed).site;
+                (site.filter(|s| !on_grounds(s)), None)
+            })
             .0
     }
 

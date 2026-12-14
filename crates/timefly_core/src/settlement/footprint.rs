@@ -155,6 +155,13 @@ impl CityFootprint {
             .map(move |(k, &c)| (k as u32 % side, k as u32 / side, c))
     }
 
+    /// Whether it is a metro: more than [`MAX_CELLS`] hectares, so it took cells bigger than
+    /// [`CELL_M`] ([`cell_m_for`]). A metro's gaps are wider than a town's
+    /// ([`METRO_ENCLOSED_REACH_M`]).
+    pub fn is_metro(&self) -> bool {
+        self.cell_m > CELL_M
+    }
+
     /// How many hectares it covers.
     pub fn area_ha(&self) -> f64 {
         self.cells.iter().filter(|c| **c > 0).count() as f64 * self.cell_m * self.cell_m / 1e4
@@ -939,6 +946,11 @@ pub fn covers(fps: &[CityFootprint], dir: RenderDir, margin_m: f64) -> bool {
 /// How far (m) a present-day city's farmland looks for built ground or water round it
 /// ([`enclosed_farms`]).
 pub const ENCLOSED_REACH_M: f64 = 2_500.0;
+/// How far (m) a metro's open ground looks ([`CityFootprint::is_metro`]): a metro's airport,
+/// cantonments and riverbeds leave gaps 3–6 km across that GHSL keeps unbuilt, wider than
+/// [`ENCLOSED_REACH_M`], and lattice hamlets farmed them beside Karachi's runways in 1991
+/// and today (bug shots, 2026-12-14).
+pub const METRO_ENCLOSED_REACH_M: f64 = 5_000.0;
 /// Of eight rays, how many must meet built ground or drawn water within [`ENCLOSED_REACH_M`]
 /// for a texel to be enclosed, and how many of those must meet built ground.
 pub const ENCLOSED_RAYS: usize = 7;
@@ -1009,16 +1021,33 @@ pub fn enclosed_farms(
     covered: &[f64],
     wet: impl Fn(u32, u32) -> bool,
 ) -> Vec<bool> {
+    enclosed_within(res, texel_m, ENCLOSED_REACH_M, covered, covered, wet)
+}
+
+/// [`enclosed_farms`] with rays `reach_m` long, cast only from texels within that reach of
+/// `near`'s built ground (a metro's, for [`METRO_ENCLOSED_REACH_M`]); the rays stop at any
+/// city's built ground (`covered`) or water.
+pub fn enclosed_within(
+    res: u32,
+    texel_m: f64,
+    reach_m: f64,
+    covered: &[f64],
+    near: &[f64],
+    wet: impl Fn(u32, u32) -> bool,
+) -> Vec<bool> {
     let n = res as i32;
     let at = |c: i32, r: i32| (r * n + c) as usize;
     let built = |c: i32, r: i32| covered[at(c, r)] >= ENCLOSED_BUILT_SHARE;
-    let steps = (ENCLOSED_REACH_M / texel_m).ceil().max(1.0) as i32;
-    // Only texels with built ground within the reach can be enclosed: a box sum says which.
+    let steps = (reach_m / texel_m).ceil().max(1.0) as i32;
+    // Only texels with `near`'s built ground within the reach can be enclosed: a box sum says
+    // which.
     let mut sum = vec![0u32; ((n + 1) * (n + 1)) as usize];
     for r in 0..n {
         for c in 0..n {
             let k = ((r + 1) * (n + 1) + c + 1) as usize;
-            sum[k] = u32::from(built(c, r)) + sum[k - 1] + sum[k - (n + 1) as usize]
+            sum[k] = u32::from(near[at(c, r)] >= ENCLOSED_BUILT_SHARE)
+                + sum[k - 1]
+                + sum[k - (n + 1) as usize]
                 - sum[k - (n + 2) as usize];
         }
     }
@@ -1058,18 +1087,27 @@ pub fn enclosed_farms(
 /// it at the inner field's texel spacing). A lattice village laid there would farm its fields in
 /// the city's parks: San Francisco's Presidio drew two crop squares in 1991.
 pub fn encloses(grid: &RegionGrid, fps: &[CityFootprint], dir: RenderDir) -> bool {
-    if super::ghsl::epoch_for(grid.spec.snapshot.calendar_year()).is_none()
-        || !covers(fps, dir, ENCLOSED_REACH_M)
-    {
+    if super::ghsl::epoch_for(grid.spec.snapshot.calendar_year()).is_none() {
         return false;
     }
+    let near_metro = fps.iter().filter(|fp| fp.is_metro()).any(|fp| {
+        fp.frame
+            .dir_to_local(dir)
+            .is_some_and(|(x, z)| fp.covers_local(x, z, METRO_ENCLOSED_REACH_M))
+    });
+    (covers(fps, dir, ENCLOSED_REACH_M) && encloses_within(grid, fps, dir, ENCLOSED_REACH_M))
+        || (near_metro && encloses_within(grid, fps, dir, METRO_ENCLOSED_REACH_M))
+}
+
+/// [`encloses`]' rays, `reach_m` long.
+fn encloses_within(grid: &RegionGrid, fps: &[CityFootprint], dir: RenderDir, reach_m: f64) -> bool {
     let region = grid.spec.frame().basis();
     let Some((x, z)) = region.dir_to_local(dir) else {
         return false;
     };
     let step_m = grid.inner.size_m / f64::from(grid.inner.res() - 1);
     let half = 0.5 * grid.inner.size_m;
-    let steps = (ENCLOSED_REACH_M / step_m).ceil().max(1.0) as i32;
+    let steps = (reach_m / step_m).ceil().max(1.0) as i32;
     rays_enclose(steps, |dc, dr, s| {
         let (px, pz) = (
             x + f64::from(dc * s) * step_m,
@@ -1102,6 +1140,12 @@ pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
     let last = f64::from(res - 1);
     let texel_m = size_m / last;
     let mut covered = vec![0.0f64; (res * res) as usize];
+    // The metros' share alone, which the wider reach casts its rays from.
+    let mut metro = if footprints.iter().any(CityFootprint::is_metro) {
+        vec![0.0f64; (res * res) as usize]
+    } else {
+        Vec::new()
+    };
     for fp in footprints {
         let side = fp.side();
         let towers = fp.towers.iter().map(|&k| (k % side, k / side, 0));
@@ -1133,7 +1177,11 @@ pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
                 for c in span(col) {
                     let w = wr * overlap(col, c as f64);
                     if w > 0.0 {
-                        covered[(r as u32 * res + c as u32) as usize] += w;
+                        let k = (r as u32 * res + c as u32) as usize;
+                        covered[k] += w;
+                        if fp.is_metro() {
+                            metro[k] += w;
+                        }
                     }
                 }
             }
@@ -1147,7 +1195,14 @@ pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
             let (x, z) = (local(c), local(r));
             blended_surface_m(grid, x, z) > blended_height_m(grid, x, z) + WET_M
         };
-        enclosed_farms(res, texel_m, &covered, wet)
+        let mut enclosed = enclosed_farms(res, texel_m, &covered, wet);
+        if !metro.is_empty() {
+            let wide = enclosed_within(res, texel_m, METRO_ENCLOSED_REACH_M, &covered, &metro, wet);
+            for (e, w) in enclosed.iter_mut().zip(wide) {
+                *e |= w;
+            }
+        }
+        enclosed
     } else {
         Vec::new()
     };
@@ -1288,6 +1343,55 @@ mod tests {
         let then = grid(1929);
         let fps = footprints(&then, super::super::recorded::shipped_cities());
         assert!(!encloses(&then, &fps, park), "Central Park in 1929");
+    }
+
+    /// Karachi's gaps (bug shots, 2026-12-14): GHSL leaves its airport, cantonments and the
+    /// Malir riverbed unbuilt, gaps 3–5 km across, so a town's 2.5 km rays found them open and
+    /// lattice hamlets farmed them in 1991 and today. A metro's rays reach 5 km; the desert
+    /// beyond the city stays open.
+    #[test]
+    fn a_metros_wide_gaps_are_enclosed_but_the_desert_beyond_is_not() {
+        use crate::geo::latlon_to_geo;
+        use crate::region::grid::{Field, RegionSpec};
+        use crate::region::{APRON_SIZE_M, REGION_SIZE_M};
+        let grid = |year: i32| {
+            let spec = RegionSpec {
+                inner_res: 1025,
+                apron_res: 65,
+                ..RegionSpec::new(
+                    geo_to_render(latlon_to_geo(24.9065, 67.1608)),
+                    YearsBp::of_year(year),
+                    1,
+                )
+            };
+            let field = |res: u32, size: f64| {
+                let n = (res * res) as usize;
+                Field::dry(res, size, vec![20.0; n], vec![[0; 4]; n])
+            };
+            RegionGrid {
+                spec,
+                inner: field(1025, REGION_SIZE_M),
+                apron: field(65, APRON_SIZE_M),
+                boulders: vec![],
+            }
+        };
+        let at = |lat, lon| geo_to_render(latlon_to_geo(lat, lon));
+        for (year, gap) in [(1991, at(24.9065, 67.1608)), (2026, at(24.895, 67.18))] {
+            let g = grid(year);
+            let fps = footprints(&g, super::super::recorded::shipped_cities());
+            let karachi = fps.iter().find(|f| f.name == "Karachi").expect("Karachi");
+            assert!(karachi.is_metro(), "{year}");
+            assert!(!covers(&fps, gap, 0.0), "{year}: the gap is unbuilt");
+            assert!(
+                !encloses_within(&g, &fps, gap, ENCLOSED_REACH_M),
+                "{year}: a town's reach finds it open"
+            );
+            assert!(encloses(&g, &fps, gap), "{year}: the metro encloses it");
+            assert!(
+                !encloses(&g, &fps, at(24.95, 67.40)),
+                "{year}: the desert east"
+            );
+        }
     }
 
     /// HYDE's 15′ built share is a metro's mean, enough to roof a park over; at the present

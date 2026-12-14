@@ -4128,6 +4128,38 @@ fn a_recorded_city_is_drawn_as_its_districts() {
     }
 }
 
+/// Karachi's Jinnah airport (bug shots, 2026-12-14): hamlets with their fields stood between
+/// its runways and in the cantonment ground beside them in 1991 and today. No lattice site
+/// comes onto the airport's grounds; the city's farmed fringe keeps its hamlets.
+#[test]
+fn no_hamlet_stands_on_karachis_airport_grounds() {
+    for year in [1991, 2026] {
+        let g = grid_at_age(
+            dir(24.9065, 67.1608),
+            BiomeClass::HotDesert,
+            0,
+            |_| 20.0,
+            YearsBp::of_year(year),
+        );
+        let land = farmed(400.0);
+        let inp = inputs(&g, &land, &[]);
+        let grounds = crate::works::airport_grounds(&g.spec);
+        assert_eq!(grounds.len(), 1, "{year}");
+        let lattice: Vec<(f64, f64)> = sites_in(&inp, middle())
+            .iter()
+            .filter(|s| matches!(s.origin, SiteOrigin::Lattice(_)))
+            .map(|s| local_of(&g, s.centre))
+            .collect();
+        assert!(!lattice.is_empty(), "{year}: no hamlets anywhere");
+        for &(x, z) in &lattice {
+            assert!(
+                !grounds[0].contains(bevy_math::DVec2::new(x, z), 0.0),
+                "{year}: a hamlet on the airport's grounds at {x:.0}, {z:.0}"
+            );
+        }
+    }
+}
+
 /// The later centuries' styles (2026-12-09): China's walled cities after the Song, the Sahel's
 /// mud-brick towns, the Mughals' and Al-Andalus's medinas, and Spain medieval after 1492.
 #[test]
