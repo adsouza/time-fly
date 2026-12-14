@@ -1,6 +1,126 @@
 {
   "sounds": [
     {
+      "file": "ambient/cicadas.ogg",
+      "title": "forest_cicada_loop.flac",
+      "author": "Nimlos",
+      "source": "https://freesound.org/people/Nimlos/sounds/422048/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.00-14.00 s, mono 44.1 kHz, 300 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "ambient/city_modern.ogg",
+      "title": "1.MUMBAI TRAFFIC.aif",
+      "author": "rohanpp786",
+      "source": "https://freesound.org/people/rohanpp786/sounds/319360/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.50-14.50 s, mono 44.1 kHz, 40 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "ambient/city_old.ogg",
+      "title": "Market Fair Ambience",
+      "author": "ElevatorFan2020",
+      "source": "https://freesound.org/people/ElevatorFan2020/sounds/884083/",
+      "licence": "CC0-1.0",
+      "edits": "cut 1.00-25.00 s, mono 44.1 kHz, 80 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "ambient/crickets.ogg",
+      "title": "crickets",
+      "author": "FreethinkerAnon",
+      "source": "https://freesound.org/people/FreethinkerAnon/sounds/129678/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.50-14.50 s, mono 44.1 kHz, 300 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "ambient/forest_birds.ogg",
+      "title": "Birds_Singing.wav",
+      "author": "ivolipa",
+      "source": "https://freesound.org/people/ivolipa/sounds/274882/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.50-20.50 s, mono 44.1 kHz, 200 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "ambient/frogs.ogg",
+      "title": "Field-recording at night at Brazil Thick vegetation.wav",
+      "author": "Mrthenoronha",
+      "source": "https://freesound.org/people/Mrthenoronha/sounds/370864/",
+      "licence": "CC0-1.0",
+      "edits": "cut 1.00-19.00 s, mono 44.1 kHz, 100 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "ambient/hooves.ogg",
+      "title": "Paardengetrappel.001(13).wav",
+      "author": "kupper",
+      "source": "https://freesound.org/people/kupper/sounds/23500/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.50-12.50 s, mono 44.1 kHz, 80 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "ambient/ice.ogg",
+      "title": "icebergs 01",
+      "author": "rucisko",
+      "source": "https://freesound.org/people/rucisko/sounds/342448/",
+      "licence": "CC0-1.0",
+      "edits": "cut 1.00-23.00 s, mono 44.1 kHz, 40 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "ambient/jungle.ogg",
+      "title": "R28-19-Swamp or Jungle Background.wav",
+      "author": "craigsmith",
+      "source": "https://freesound.org/people/craigsmith/sounds/479575/",
+      "licence": "CC0-1.0",
+      "edits": "cut 1.00-23.00 s, mono 44.1 kHz, 100 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "ambient/lake.ogg",
+      "title": "Water lapping on lake Pukaki,South Island,New Zealand.mp3",
+      "author": "laughatlantic",
+      "source": "https://freesound.org/people/laughatlantic/sounds/528067/",
+      "licence": "CC0-1.0",
+      "edits": "cut 1.00-19.00 s, mono 44.1 kHz, 60 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "ambient/rapids.ogg",
+      "title": "Rushing River Loop",
+      "author": "ThanksForTheInspiration",
+      "source": "https://freesound.org/people/ThanksForTheInspiration/sounds/523022/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.00-11.00 s, mono 44.1 kHz, 50 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "ambient/river.ogg",
+      "title": "Stream, Running Water | Aviemore Scotland",
+      "author": "BurghRecords",
+      "source": "https://freesound.org/people/BurghRecords/sounds/415151/",
+      "licence": "CC0-1.0",
+      "edits": "cut 2.00-22.00 s, mono 44.1 kHz, 60 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "ambient/sea_calm.ogg",
+      "title": "Gentle Waves - Quiet Beach 2",
+      "author": "amholma",
+      "source": "https://freesound.org/people/amholma/sounds/376796/",
+      "licence": "CC0-1.0",
+      "edits": "cut 1.00-23.00 s, mono 44.1 kHz, 40 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "ambient/surf.ogg",
+      "title": "Water wave Beach Peoples ships Field-recording 200815_0037.wav",
+      "author": "szegvari",
+      "source": "https://freesound.org/people/szegvari/sounds/530705/",
+      "licence": "CC0-1.0",
+      "edits": "cut 1.00-21.00 s, mono 44.1 kHz, 40 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "ambient/wind.ogg",
+      "title": "Gusting wind (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/sounds/synth_cues.py",
+      "licence": "CC0-1.0",
+      "edits": "Synthesised by tools/sounds/synth_cues.py: band-limited noise shaped to loop seamlessly over 16 s, with slow gusts and a thin whistle."
+    },
+    {
       "file": "animals/ape_1.ogg",
       "title": "Chest banging.wav",
       "author": "shutup_outcast",
