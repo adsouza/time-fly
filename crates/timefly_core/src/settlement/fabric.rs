@@ -50,6 +50,16 @@ use crate::spatial::TileRect;
 /// garden suburbs at the Present stop ([`District::suburban`]): New York (103) and the thinner
 /// Western metros (London 84, Houston 26), not Tokyo (109), Beijing (117) or Karachi (462).
 pub const SUBURB_MAX_PER_HA: f32 = 105.0;
+/// The people a built hectare from which a present-day district is dense ([`District::dense`]):
+/// above every Western metro's GHS-POP density (New York 103, Paris 92, Tokyo 109, Beijing 117
+/// in 2020), below Delhi's (252) and Karachi's (236 in 1990).
+pub const DENSE_MIN_PER_HA: f32 = 200.0;
+/// The kit family a dense district builds with: rendered concrete in pale paint under flat
+/// roof terraces (`data/culture/kits.json`).
+pub const DENSE_FAMILY: &str = "metro-dense";
+/// The share of a dense district's houses painted in the family's second colour
+/// ([`MATERIAL_MUD_BRICK`]), the rest in its first ([`MATERIAL_BAKED_BRICK`]).
+pub const DENSE_PAINT_SHARE: f64 = 0.45;
 /// A district's side, in footprint cells.
 pub const DISTRICT_CELLS: u32 = 5;
 /// People to a house: a household with its servants, lodgers and apprentices (London had about
@@ -215,6 +225,14 @@ impl District {
     /// so combine it with distance from the recorded city centre. A city whose real density
     /// raised it past its style's and past [`SUBURB_MAX_PER_HA`] lays none: Karachi's and
     /// Dhaka's outskirts are as crowded as their centres.
+    /// Whether it is a crowded present-day district ([`DENSE_MIN_PER_HA`] people a hectare or
+    /// more, as GHS-POP counts Karachi, Mumbai, Dhaka or Delhi): packed plots of rendered
+    /// concrete walk-ups under flat roofs ([`dense_grain`], [`DENSE_FAMILY`]), not the
+    /// terraces of brick under dark roofs that a Metro or Modern city's thinner districts keep.
+    pub fn dense(&self, style: Style) -> bool {
+        matches!(style, Style::Metro | Style::Modern) && self.per_ha >= DENSE_MIN_PER_HA
+    }
+
     fn suburban(&self, style: Style, year: f64, distance: f64) -> bool {
         (2026.0..2027.0).contains(&year)
             && matches!(style, Style::Metro | Style::Modern | Style::Grid)
@@ -296,6 +314,24 @@ pub struct Grain {
     pub material: MaterialId,
     /// Whether the core's houses rise above the edge's ([`CORE_RISE`]).
     pub rises: bool,
+}
+
+/// A dense district's grain ([`District::dense`]): small blocks packed with plots, each a
+/// walk-up of two to six storeys under a flat roof, wall to wall on narrow lanes.
+pub fn dense_grain() -> Grain {
+    Grain {
+        block_m: [80.0, 50.0],
+        street_m: 6.0,
+        main_m: 14.0,
+        house_m: [10.0, 14.0],
+        fill: Fill::Packed,
+        block_turn: 0.0,
+        block_shift_m: 0.0,
+        height_m: [6.0, 19.0],
+        form: FORM_HOUSE,
+        material: MATERIAL_BAKED_BRICK,
+        rises: true,
+    }
 }
 
 /// The city grain of `style` (the plan's table; the town grids' houses).
@@ -573,7 +609,11 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
                     .flatten(),
                 ..district
             };
-            let family = super::coverage::family_at(render_to_geo(centre), age, Tier::Town, style);
+            let family =
+                match super::coverage::family_at(render_to_geo(centre), age, Tier::Town, style) {
+                    "metro" | "modern" if district.dense(style) => DENSE_FAMILY,
+                    family => family,
+                };
             out.push(Site {
                 origin: SiteOrigin::Fabric(district),
                 tier: Tier::Town,
@@ -718,7 +758,11 @@ type Blocks = (
 // reports mean block area and the fraction of built-up land on a regular grid.
 // Sample the latter once per district so adjacent rows on a grid line up.
 fn district_grain(d: District, site: &Site) -> Grain {
-    let mut g = grain(site.style);
+    let mut g = if d.dense(site.style) {
+        dense_grain()
+    } else {
+        grain(site.style)
+    };
     if let Some(survey) = d.atlas {
         let ratio = g.block_m[0] / g.block_m[1];
         let area = f64::from(survey.hectares) * 10_000.;
@@ -895,6 +939,9 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
                 let mut height = house_height(g.height_m, draw) * scale;
                 let mut form = g.form;
                 let mut material = g.material;
+                if d.dense(site.style) && unit(STREAM_PLASTER, h) < DENSE_PAINT_SHARE {
+                    material = MATERIAL_MUD_BRICK;
+                }
                 if d.carthage {
                     let draw = draw as f32;
                     // An illustrative mix of low workshops, courtyard houses and
@@ -1237,7 +1284,7 @@ fn finish(
     mut block_of: Vec<Option<usize>>,
     blocks: &[OrientedRect],
 ) -> Layout {
-    let g = grain(site.style);
+    let g = district_grain(d, site);
     let unit = |stream: u32, k: u64| seed_unit_at(site.seed, stream, k);
     let wanted = d.houses_wanted(site.style);
     let total = houses.len() as f64;

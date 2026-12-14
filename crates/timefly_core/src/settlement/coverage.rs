@@ -177,6 +177,7 @@ pub const KIT_FAMILIES: &[(&str, &str)] = &[
     ("modern", "Modern towns"),
     ("chibchan", "Chibchan stone, cane and thatch"),
     ("metro", "Present-day towns"),
+    ("metro-dense", "Present-day dense cities"),
     (
         "eastern-woodlands",
         "Eastern Woodlands bark longhouses and wigwams",

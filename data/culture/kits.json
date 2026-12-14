@@ -865,6 +865,65 @@
       ]
     },
     {
+      "id": "metro-dense",
+      "name": "Present-day dense cities",
+      "cultures": [],
+      "era_bce": [-1970, -2025],
+      "region": "The crowded districts of present-day cities, 200 people a built hectare or more by GHS-POP (Karachi, Mumbai, Dhaka and Delhi in 2020): settlement::fabric::District::dense, in place of metro or modern",
+      "climate": "any",
+      "materials": {
+        "baked_brick": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "facade": "windows",
+          "wall_tint": [1.0, 0.94, 0.84],
+          "roof_tint": [0.9, 0.88, 0.84],
+          "note": "Walk-ups of reinforced concrete frame and brick infill, rendered and painted cream, buff or off-white, flat roof terraces of lime concrete and cement weathered pale grey, water tanks left to later."
+        },
+        "mud_brick": {
+          "wall": "whitewash",
+          "roof": "mud_plaster",
+          "facade": "windows",
+          "wall_tint": [1.04, 0.86, 0.8],
+          "roof_tint": [0.64, 0.63, 0.62],
+          "note": "The same walk-ups painted a pale salmon or pink, under older flat roofs of cement weathered mid grey."
+        },
+        "reed": {
+          "facade": "house",
+          "wall": "timber",
+          "roof": "stone",
+          "wall_tint": [0.94, 0.92, 0.9],
+          "roof_tint": [0.86, 0.88, 0.92],
+          "note": "Sheds and garages of boards under sheet roofing, drawn as grey coursed stone."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "stone",
+          "facade": "glazed",
+          "wall_tint": [0.62, 0.68, 0.78],
+          "roof_tint": [0.7, 0.7, 0.72],
+          "note": "Towers and blocks of flats: blue-grey steel and glass, flat roofs of gravel and membrane; far off, a tower's box shows its glass curtain wall and a lower block its windows."
+        }
+      },
+      "forms": {
+        "courtyard_house": "A block of flats round a yard, with glazed windows.",
+        "house": "A walk-up of two to five storeys on its own plot, wall to wall with its neighbours, under a flat roof terrace within a parapet, a window to each room.",
+        "shelter": "A shed, garage or workshop.",
+        "stepped": "An office or apartment tower at the centre: glass curtain walls on every floor."
+      },
+      "meshes": {
+        "courtyard_house": "flats",
+        "stepped": "tower"
+      },
+      "streets": "Small blocks packed plot to plot between narrow lanes, the main roads wider; no front gardens or yards.",
+      "not_yet_drawn": "Rooftop water tanks, balconies, shop signs and awnings, informal settlements' tin roofs, street trees, cars, rickshaws and markets.",
+      "references": [
+        "Hasan, A. (1999). Understanding Karachi: Planning and Reform for the Future. City Press.",
+        "Angel, S. (2012). Planet of Cities. Lincoln Institute of Land Policy.",
+        "Schiavina, M., Freire, S., Carioli, A. & MacManus, K. (2023). GHS-POP R2023A: GHS population grid multitemporal (1975-2030). European Commission, Joint Research Centre."
+      ]
+    },
+    {
       "id": "eastern-woodlands",
       "name": "Eastern Woodlands bark longhouses and wigwams",
       "cultures": [

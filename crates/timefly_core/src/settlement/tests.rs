@@ -4188,6 +4188,45 @@ fn no_hamlet_stands_on_karachis_airport_grounds() {
     }
 }
 
+/// Karachi's districts build with the dense family at both modern stops, London's do not.
+#[test]
+fn karachis_districts_build_dense_and_londons_do_not() {
+    for (lat, lon, year, dense) in [
+        (24.86, 67.02, 1991, true),
+        (24.86, 67.02, 2026, true),
+        (51.51, -0.12, 2026, false),
+    ] {
+        let g = grid_at_age(
+            dir(lat, lon),
+            BiomeClass::HotDesert,
+            0,
+            |_| 20.0,
+            YearsBp::of_year(year),
+        );
+        let land = farmed(400.0);
+        let kits = Kits::single().with_families(
+            super::coverage::KIT_FAMILIES
+                .iter()
+                .enumerate()
+                .map(|(k, (id, _))| (id.to_string(), KitId(k as u16 + 1)))
+                .collect(),
+        );
+        let inp = SiteInputs {
+            kits: &kits,
+            ..inputs(&g, &land, &[])
+        };
+        let fabric: Vec<Site> = sites_in(&inp, middle())
+            .into_iter()
+            .filter(|s| matches!(s.origin, SiteOrigin::Fabric(_)))
+            .collect();
+        assert!(!fabric.is_empty(), "{lat},{lon} {year}");
+        let kit = inp.kits.for_family(fabric::DENSE_FAMILY);
+        let built = fabric.iter().filter(|s| s.kit == kit).count();
+        let want = if dense { fabric.len() } else { 0 };
+        assert_eq!(built, want, "{lat},{lon} {year}");
+    }
+}
+
 /// The later centuries' styles (2026-12-09): China's walled cities after the Song, the Sahel's
 /// mud-brick towns, the Mughals' and Al-Andalus's medinas, and Spain medieval after 1492.
 #[test]
