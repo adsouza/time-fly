@@ -11,6 +11,9 @@
 //! - **Which epoch:** from [`super::footprint::FOOTPRINTS_UNTIL_CE`] (1950), where the
 //!   population tables' footprints stop, [`epoch_for`] picks 1990 until [`LATER_EPOCH_FROM_CE`],
 //!   then 2020: the game's stops 1991 and Present draw each city as it stood.
+//! - **In memory:** a decoded epoch keeps each city's grid run-length packed ([`PackedCity`]):
+//!   about 95% of the cells are unbuilt, so the 2020 epoch takes about 15 MB instead of the
+//!   230 MB of its whole grids. A region unpacks only the cities that reach it.
 
 use crate::work::Checkpoint;
 use ruzstd::decoding::{BlockDecodingStrategy, FrameDecoder};
@@ -35,7 +38,129 @@ pub struct ModernCity {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Epoch {
     pub year: u16,
-    pub cities: Vec<ModernCity>,
+    pub cities: Vec<PackedCity>,
+}
+
+/// One city's baked modern footprint with its grid run-length packed: from the first cell,
+/// repeated (unbuilt cells, built cells, the built cells' values), each count a LEB128 varint;
+/// the cells after the last run are unbuilt. [`PackedCity::unpack`] gives the whole grid.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PackedCity {
+    pub name: String,
+    /// As [`ModernCity::at`].
+    pub at: [f64; 2],
+    pub cell_m: f64,
+    pub half: u32,
+    runs: Box<[u8]>,
+}
+
+impl PackedCity {
+    /// Packs `city`'s grid.
+    pub fn pack(city: &ModernCity) -> Self {
+        Self::from_cells(
+            city.name.clone(),
+            city.at,
+            city.cell_m,
+            city.half,
+            &city.cells,
+        )
+    }
+
+    fn from_cells(name: String, at: [f64; 2], cell_m: f64, half: u32, cells: &[u8]) -> Self {
+        let mut runs = Vec::new();
+        let mut k = 0;
+        while k < cells.len() {
+            let zeros = cells[k..].iter().take_while(|&&v| v == 0).count();
+            if k + zeros == cells.len() {
+                break;
+            }
+            let start = k + zeros;
+            let built = cells[start..].iter().take_while(|&&v| v != 0).count();
+            push_varint(&mut runs, zeros);
+            push_varint(&mut runs, built);
+            runs.extend_from_slice(&cells[start..start + built]);
+            k = start + built;
+        }
+        Self {
+            name,
+            at,
+            cell_m,
+            half,
+            runs: runs.into_boxed_slice(),
+        }
+    }
+
+    /// The grid's side in cells.
+    pub fn side(&self) -> u32 {
+        self.half * 2
+    }
+
+    /// Each cell's coreness, laid out as [`ModernCity::cells`].
+    pub fn cells(&self) -> Vec<u8> {
+        let side = self.side() as usize;
+        let mut cells = vec![0; side * side];
+        let mut runs = &self.runs[..];
+        let mut k = 0;
+        while !runs.is_empty() {
+            k += take_varint(&mut runs);
+            let built = take_varint(&mut runs);
+            cells[k..k + built].copy_from_slice(&runs[..built]);
+            runs = &runs[built..];
+            k += built;
+        }
+        cells
+    }
+
+    /// The number of built (non-zero) cells.
+    pub fn built_cells(&self) -> usize {
+        let mut runs = &self.runs[..];
+        let mut count = 0;
+        while !runs.is_empty() {
+            take_varint(&mut runs);
+            let built = take_varint(&mut runs);
+            runs = &runs[built..];
+            count += built;
+        }
+        count
+    }
+
+    /// The whole footprint.
+    pub fn unpack(&self) -> ModernCity {
+        ModernCity {
+            name: self.name.clone(),
+            at: self.at,
+            cell_m: self.cell_m,
+            half: self.half,
+            cells: self.cells(),
+        }
+    }
+
+    /// The packed grid's size in bytes.
+    pub fn packed_bytes(&self) -> usize {
+        self.runs.len()
+    }
+}
+
+fn push_varint(out: &mut Vec<u8>, mut n: usize) {
+    while n >= 0x80 {
+        out.push(n as u8 | 0x80);
+        n >>= 7;
+    }
+    out.push(n as u8);
+}
+
+fn take_varint(bytes: &mut &[u8]) -> usize {
+    let mut n = 0;
+    let mut shift = 0;
+    loop {
+        let byte = bytes[0];
+        *bytes = &bytes[1..];
+        n |= usize::from(byte & 0x7f) << shift;
+        if byte < 0x80 {
+            return n;
+        }
+        shift += 7;
+    }
 }
 
 /// Why a baked epoch could not be read.
@@ -96,7 +221,7 @@ async fn parse_sliced(bytes: &[u8], checkpoint: &mut impl Checkpoint) -> Result<
 }
 
 /// A name length, its UTF-8 bytes, two coordinates, cell size and half-width, then the grid.
-fn city_record(bytes: &[u8]) -> Result<Option<(ModernCity, usize)>, GhslError> {
+fn city_record(bytes: &[u8]) -> Result<Option<(PackedCity, usize)>, GhslError> {
     let Some(&name_len) = bytes.first() else {
         return Ok(None);
     };
@@ -119,13 +244,7 @@ fn city_record(bytes: &[u8]) -> Result<Option<(ModernCity, usize)>, GhslError> {
     };
     let name = std::str::from_utf8(&bytes[1..name_end]).map_err(|_| GhslError("name".into()))?;
     Ok(Some((
-        ModernCity {
-            name: name.to_owned(),
-            at: [lat, lon],
-            cell_m,
-            half: u32::from(half),
-            cells: cells.to_vec(),
-        },
+        PackedCity::from_cells(name.to_owned(), [lat, lon], cell_m, u32::from(half), cells),
         size,
     )))
 }
@@ -183,7 +302,7 @@ pub fn epoch_for(year: f64) -> Option<&'static Epoch> {
 /// ghsl_people.json`, `packaging/bake_ghsl_people.py`): the JRC's GHS-POP R2023A (CC BY 4.0)
 /// summed over them, the 1990 footprints at 1990 and the 2020 ones at 2025. `None` for a city
 /// the table doesn't hold.
-pub fn people(epoch: u16, city: &ModernCity) -> Option<f64> {
+pub fn people(epoch: u16, name: &str, at: [f64; 2]) -> Option<f64> {
     type Key = (u16, String, u64, u64);
     #[derive(serde::Deserialize)]
     struct Table {
@@ -212,12 +331,7 @@ pub fn people(epoch: u16, city: &ModernCity) -> Option<f64> {
             .collect()
     });
     table
-        .get(&(
-            epoch,
-            city.name.clone(),
-            city.at[0].to_bits(),
-            city.at[1].to_bits(),
-        ))
+        .get(&(epoch, name.to_owned(), at[0].to_bits(), at[1].to_bits()))
         .copied()
 }
 
@@ -233,17 +347,15 @@ mod tests {
             let epoch = epoch_for(year).unwrap();
             for city in &epoch.cities {
                 assert!(
-                    people(epoch.year, city).is_some(),
+                    people(epoch.year, &city.name, city.at).is_some(),
                     "{} at {}",
                     city.name,
                     epoch.year
                 );
             }
             let karachi = epoch.cities.iter().find(|c| c.name == "Karachi").unwrap();
-            let ha = karachi.cells.iter().filter(|&&c| c > 0).count() as f64
-                * karachi.cell_m.powi(2)
-                / 1e4;
-            let per_ha = people(epoch.year, karachi).unwrap() / ha;
+            let ha = karachi.built_cells() as f64 * karachi.cell_m.powi(2) / 1e4;
+            let per_ha = people(epoch.year, &karachi.name, karachi.at).unwrap() / ha;
             assert!(per_ha > 200., "Karachi {per_ha:.0} a hectare at {year}");
         }
     }
@@ -286,13 +398,15 @@ mod tests {
         for e in [epoch_for(1991.).unwrap(), epoch_for(2026.).unwrap()] {
             assert!(!e.cities.is_empty(), "{}", e.year);
             for c in &e.cities {
+                let cells = c.cells();
                 assert_eq!(
-                    c.cells.len(),
+                    cells.len(),
                     (c.half * 2 * c.half * 2) as usize,
                     "{}",
                     c.name
                 );
-                assert!(c.cells.iter().any(|v| *v > 0), "{} built", c.name);
+                assert!(cells.iter().any(|v| *v > 0), "{} built", c.name);
+                assert_eq!(c.built_cells(), cells.iter().filter(|v| **v > 0).count());
                 assert!(c.cell_m >= super::super::footprint::CELL_M, "{}", c.name);
             }
         }
@@ -404,8 +518,53 @@ mod tests {
         let epoch = futures_lite::future::block_on(parse_sliced(&file, &mut steps)).unwrap();
         assert!(steps.0 > 1);
         assert_eq!(epoch.cities.len(), 1);
-        assert_eq!(epoch.cities[0].cells, cells);
+        assert_eq!(epoch.cities[0].cells(), cells);
         assert_eq!(epoch.cities[0].at, [22.3, 114.2]);
+    }
+
+    #[test]
+    fn packing_keeps_every_cell() {
+        let grids: [Vec<u8>; 5] = [
+            vec![0; 16],
+            vec![7; 16],
+            [0, 0, 3, 4, 0, 0, 0, 0, 0, 9, 9, 0, 0, 0, 0, 1].to_vec(),
+            [5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0].to_vec(),
+            // Runs past one varint byte.
+            (0..400 * 400)
+                .map(|k| {
+                    if k % 1000 < 300 {
+                        0
+                    } else {
+                        (k % 255 + 1) as u8
+                    }
+                })
+                .collect(),
+        ];
+        for cells in grids {
+            let half = (cells.len() as f64).sqrt() as u32 / 2;
+            let city = ModernCity {
+                name: "X".into(),
+                at: [1.0, 2.0],
+                cell_m: 300.0,
+                half,
+                cells: cells.clone(),
+            };
+            let packed = PackedCity::pack(&city);
+            assert_eq!(packed.unpack(), city);
+            assert_eq!(
+                packed.built_cells(),
+                cells.iter().filter(|v| **v > 0).count()
+            );
+        }
+    }
+
+    /// The shipped epochs stay small in memory once decoded (the 2020 grids are 230 MB whole).
+    #[test]
+    fn the_decoded_epochs_are_small() {
+        for e in [epoch_for(1991.).unwrap(), epoch_for(2026.).unwrap()] {
+            let bytes: usize = e.cities.iter().map(PackedCity::packed_bytes).sum();
+            assert!(bytes < 32 << 20, "{}: {bytes} bytes packed", e.year);
+        }
     }
 
     #[test]

@@ -481,8 +481,10 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
         epoch
             .cities
             .iter()
+            .filter(|city| reaches(grid, city.at, city.cell_m, city.half, reach, false))
             .filter_map(|city| {
-                mapped_footprint(grid, city, reach, None).map(|fp| with_people(fp, city, epoch))
+                let city = city.unpack();
+                mapped_footprint(grid, &city, reach, None).map(|fp| with_people(fp, &city, epoch))
             })
             .collect()
     } else {
@@ -586,6 +588,30 @@ pub fn eligible_record(city: &RecordedCity, people: f64, age: YearsBp) -> bool {
         && !documented_holds(city, age)
 }
 
+/// Whether a survey footprint at `at` (`[lat, lon]`), `half` cells of `cell_m` each way, can
+/// reach this region's inner square ([`mapped_footprint`]'s first test, which needs no cells).
+fn reaches(
+    grid: &RegionGrid,
+    at: [f64; 2],
+    cell_m: f64,
+    half: u32,
+    reach_m: f64,
+    ohm: bool,
+) -> bool {
+    let region = grid.spec.frame().basis();
+    let inner_half = grid.inner.size_m / 2.0;
+    let centre = crate::geo::latlon_to_geo(at[0], at[1]);
+    let Some((x, z)) = region.dir_to_local(geo_to_render(centre)) else {
+        return false;
+    };
+    let outside = if ohm || grid.spec.snapshot.calendar_year() < FOOTPRINTS_UNTIL_CE {
+        cell_m * f64::from(half) * std::f64::consts::SQRT_2
+    } else {
+        OUTSIDE_REACH_M
+    };
+    x.hypot(z) <= reach_m - OUTSIDE_REACH_M + outside && x.abs().max(z.abs()) < inner_half + outside
+}
+
 /// Fit a dated OHM, Atlas or GHSL survey to this region. Drawn water clips built
 /// cells and skyline plans supply their own buildings. The area left supplies
 /// the regional fabric density estimate when population is unknown.
@@ -595,23 +621,14 @@ fn mapped_footprint(
     reach_m: f64,
     ohm_id: Option<u64>,
 ) -> Option<CityFootprint> {
+    if !reaches(grid, c.at, c.cell_m, c.half, reach_m, ohm_id.is_some()) {
+        return None;
+    }
     let spec = &grid.spec;
     let age: YearsBp = spec.snapshot;
     let region = spec.frame().basis();
-    let inner_half = grid.inner.size_m / 2.0;
     let half_extent_m = grid.apron.size_m / 2.0;
     let centre = crate::geo::latlon_to_geo(c.at[0], c.at[1]);
-    let (x, z) = region.dir_to_local(geo_to_render(centre))?;
-    let outside = if ohm_id.is_some() || age.calendar_year() < FOOTPRINTS_UNTIL_CE {
-        c.cell_m * f64::from(c.half) * std::f64::consts::SQRT_2
-    } else {
-        OUTSIDE_REACH_M
-    };
-    if x.hypot(z) > reach_m - OUTSIDE_REACH_M + outside
-        || x.abs().max(z.abs()) >= inner_half + outside
-    {
-        return None;
-    }
     let frame = RegionFrame {
         center: geo_to_render(centre),
     }
@@ -685,7 +702,7 @@ fn with_people(
     epoch: &super::ghsl::Epoch,
 ) -> CityFootprint {
     let hectares = city.cells.iter().filter(|&&v| v > 0).count() as f64 * city.cell_m.powi(2) / 1e4;
-    if let Some(people) = super::ghsl::people(epoch.year, city)
+    if let Some(people) = super::ghsl::people(epoch.year, &city.name, city.at)
         && hectares > 0.0
     {
         let real = (people / hectares).min(MODERN_MAX_PER_HA);
