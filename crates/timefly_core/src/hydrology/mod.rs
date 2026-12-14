@@ -15,6 +15,7 @@ pub mod course_floor;
 pub mod course_lines;
 mod delta;
 mod floodplain;
+pub mod globe_water;
 mod graph;
 pub mod lakemap;
 mod lakes;

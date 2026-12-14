@@ -1,6 +1,9 @@
 //! Renders the globe headless to a PNG through the real shaders, for visual review.
 //!
-//! `cargo run -p timefly --example globe_shot -- <asset_root> <age_years> <lat> <lon> <out.png> [size] [altitude_km back_deg]`
+//! `cargo run -p timefly --example globe_shot -- <asset_root> <age_years> <lat> <lon> <out.png> [size] [altitude_km back_deg] [--water]`
+//!
+//! `--water` first runs the era's continental water pass (as the game does once the slider
+//! settles), so the shot shows the rivers and lakes the globe draws near the fly.
 //!
 //! With `altitude_km` and `back_deg`, the camera is oblique: it sits `altitude_km` above the
 //! point `back_deg` degrees south of `(lat, lon)` and looks north at it, as the chase camera
@@ -11,15 +14,17 @@ mod capture_lock;
 use std::path::PathBuf;
 
 use timefly::globe::EARTH_RADIUS_KM;
-use timefly::globe::capture::{CaptureRequest, CaptureSession, capture_globe};
+use timefly::globe::capture::CaptureSession;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
 
 fn main() -> Result<(), String> {
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    let mut args: Vec<String> = std::env::args().skip(1).collect();
+    let water = args.iter().any(|a| a == "--water");
+    args.retain(|a| a != "--water");
     if args.len() < 5 {
         return Err(
-            "usage: globe_shot <asset_root> <age_years> <lat> <lon> <out.png> [size] [altitude_km back_deg]"
+            "usage: globe_shot <asset_root> <age_years> <lat> <lon> <out.png> [size] [altitude_km back_deg] [--water]"
                 .into(),
         );
     }
@@ -33,24 +38,20 @@ fn main() -> Result<(), String> {
         .map_or(Ok(640), |s| s.parse::<u32>().map_err(|e| e.to_string()))?;
     let (lat, lon) = (number(2)?, number(3)?);
     let _capture = capture_lock::acquire()?;
+    let root = PathBuf::from(&args[0]);
+    let age = YearsBp(number(1)?);
+    let mut session = CaptureSession::new(&root, (size, size), false)?;
+    if water {
+        session.load_water(age)?;
+    }
     let shot = if args.len() >= 8 {
         let (altitude_km, back_deg) = (number(6)?, number(7)?);
         let point = |lat: f64| geo_to_render(latlon_to_geo(lat, lon)).0.as_vec3();
         let target = point(lat) * EARTH_RADIUS_KM as f32;
         let eye = point(lat - back_deg) * (EARTH_RADIUS_KM + altitude_km) as f32;
-        CaptureSession::new(&PathBuf::from(&args[0]), (size, size), false)?.shoot_view(
-            YearsBp(number(1)?),
-            eye,
-            target,
-        )?
+        session.shoot_view(age, eye, target)?
     } else {
-        capture_globe(&CaptureRequest {
-            asset_root: PathBuf::from(&args[0]),
-            age: YearsBp(number(1)?),
-            size: (size, size),
-            look_at_lat_lon: (lat, lon),
-            distance_km: 2.6 * EARTH_RADIUS_KM,
-        })?
+        session.shoot(age, (lat, lon), 2.6 * EARTH_RADIUS_KM)?
     };
     shot.save_png(std::path::Path::new(&args[4]))?;
     println!("wrote {}", args[4]);

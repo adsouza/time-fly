@@ -477,6 +477,16 @@ flight floor). The CPU
 reference of its sampling rules is `timefly_core::globe::rendered_surface`, used by the region
 generator, the coastline diagnostic example and the fixture tests.
 
+Both globes also draw the era's rivers and lakes (Plan B step 4, `globe::water`): once the
+continental water pass of the slider's nearest stop is in the `HydroCache` (the pass regions use),
+`timefly_core::hydrology::globe_water` packs one lake level per lattice node into a cube texture
+and the drawn rivers (the regions' apron threshold) into smoothed chains bucketed per cube cell,
+uploaded as data textures (not storage buffers, which WebGPU caps at eight per stage). The
+fragment fills land below a lake's level (with a shore ramp across the footprint's edge) and
+paints a river where a pixel lies within its half width, drawn wider and stronger from orbit by
+discharge; rivers off today's mapped courses meander by midpoint displacement. The water fades
+out halfway to the next stop.
+
 `globe_flight.rs` flies the dragonfly over the sphere (a direction, heading and altitude in f64),
 and the globe camera chases it. `globe::dive_outline` draws a red square on the globe around the
 ground under the fly: the region a dive from there would request (`RegionFrame::square_outline`),

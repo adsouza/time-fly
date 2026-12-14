@@ -3,6 +3,7 @@
 //! ignored GPU fixture test and the `globe_shot` example (native only).
 
 use std::path::PathBuf;
+use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -20,16 +21,23 @@ use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
 
 use timefly_core::flight::cloud::globe_exaggeration;
-use timefly_core::formats::read_tfgrid;
+use timefly_core::formats::{Grid, read_tfgrid};
+use timefly_core::hydrology::LatticeSizes;
+use timefly_core::region::coarse::frames_needed;
+use timefly_core::region::tiles::TileSet;
 
 use super::clip::{CLIP_ACTIVE_KM, CLIP_MAX_TILES, CLIP_TILE_RADIUS_M, GlobeClip, clip_focus};
 use super::{
-    EARTH_RADIUS_KM, GlobeCamera, GlobeDebugView, GlobeExaggeration, GlobePlugin, GlobeRenderStatus,
+    EARTH_RADIUS_KM, GlobeCamera, GlobeDebugView, GlobeExaggeration, GlobePlugin,
+    GlobeRenderStatus, GlobeScene,
 };
-use crate::data::GlobeDataPlugin;
+use crate::data::{GlobeData, GlobeDataPlugin};
+use crate::hydro::climate::{CLIMATE_MANIFEST_PATH, ClimateManifest, climate_table};
+use crate::hydro::job::{HydroInputs, run_parallel};
+use crate::hydro::{HydroCache, HydroStatus};
 use crate::region::globe_tiles::GlobeTileWants;
 use crate::region::tiles::{OVERVIEW_PATH, TILE_MANIFEST_PATH, TileCache, TileManifest, tile_path};
-use crate::time::{GlobeTime, GlobeTimeWriter, TimeChangeCause, TimePlugin};
+use crate::time::{GlobeTime, GlobeTimeWriter, TimeChangeCause, TimePlugin, nearest_stop};
 use timefly_core::region::clip::Clipmap;
 
 /// Rendering, loading and capture together must finish within this.
@@ -216,6 +224,75 @@ impl CaptureSession {
         }
     }
 
+    /// Runs the continental water pass for the stop nearest `age` and hands it to the globe,
+    /// which then draws that era's rivers and lakes. The game runs the pass on a task once the
+    /// slider settles; capture has no hydrology plugin, so it runs here, on this thread, from
+    /// the bake's frames, climate and overview.
+    pub fn load_water(&mut self, age: YearsBp) -> Result<(), String> {
+        let stop = nearest_stop(age);
+        let deadline = Instant::now() + TIMEOUT;
+        while !self.app.world().contains_resource::<GlobeData>() {
+            if Instant::now() > deadline {
+                return Err("timed out waiting for the globe data".into());
+            }
+            self.step();
+        }
+        let root = self.asset_root.clone();
+        let read = |path: &std::path::Path| -> Result<Arc<Grid>, String> {
+            let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
+            read_tfgrid(&bytes)
+                .map(Arc::new)
+                .map_err(|e| format!("{}: {e}", path.display()))
+        };
+        let world = self.app.world_mut();
+        let data = world.resource::<GlobeData>();
+        let (timeline, crust) = (data.timeline.clone(), data.crust.clone());
+        let mut frames: Vec<Option<Arc<Grid>>> = vec![None; timeline.frames().len()];
+        for i in frames_needed(&timeline, stop.myr()) {
+            frames[i] = Some(read(&root.join(data.frame_path(i).path()))?);
+        }
+        let manifest_path = root.join(CLIMATE_MANIFEST_PATH);
+        let climate = ClimateManifest::parse(
+            &std::fs::read(&manifest_path)
+                .map_err(|e| format!("{}: {e}", manifest_path.display()))?,
+        )
+        .map_err(|e| format!("{}: {e}", manifest_path.display()))?;
+        let beyer = match climate.bracket(stop) {
+            Some(([young, old], w)) => Some((
+                [
+                    read(&root.join(young.path()))?,
+                    read(&root.join(old.path()))?,
+                ],
+                w,
+            )),
+            None => None,
+        };
+        let climate_today = climate
+            .today()
+            .map(|t| read(&root.join(t.path())))
+            .transpose()?;
+        let tiles = world
+            .get_resource_mut::<TileCache>()
+            .map_or_else(TileSet::new, |mut cache| cache.tile_set(&[]));
+        let inputs = HydroInputs {
+            age: stop,
+            sizes: LatticeSizes::default(),
+            timeline,
+            crust,
+            tiles,
+            frames,
+            climate: beyer,
+            climate_today,
+            table: climate_table(),
+        };
+        let pass = run_parallel(&inputs, &AtomicBool::new(false))
+            .map_err(|e| format!("the water pass at {} years: {e}", stop.0))?;
+        world
+            .get_resource_or_insert_with(HydroCache::default)
+            .insert(Arc::new(pass.hydrology));
+        Ok(())
+    }
+
     /// Renders the globe at `age`, looking at `(lat, lon)` from `distance_km`.
     pub fn shoot(
         &mut self,
@@ -292,7 +369,15 @@ impl CaptureSession {
                     .resource::<GlobeClip>()
                     .ready(&world.resource::<GlobeTileWants>().0, cache)
             });
-            if self.interactive && placed && clip_ready {
+            // A session given the era's water draws it before the shot.
+            let water_ready = world.get_resource::<HydroCache>().is_none_or(|cache| {
+                let stop = nearest_stop(age);
+                !matches!(cache.status(stop), HydroStatus::Ready(_))
+                    || world
+                        .get_resource::<GlobeScene>()
+                        .is_some_and(|scene| scene.water.stop == Some(stop))
+            });
+            if self.interactive && placed && clip_ready && water_ready {
                 settle += 1;
             }
             if !requested && settle >= SETTLE_FRAMES {
