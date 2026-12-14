@@ -1056,6 +1056,18 @@ mod tests {
     }
 
     #[test]
+    fn the_paint_warp_mirrors_the_region_class_warp() {
+        use timefly_core::worldgen::generate::detail_mirror::{CLASS_WARP, CLASS_WARP_SEED};
+        assert_eq!(wesl_const("PAINT_WARP_SEED"), f64::from(CLASS_WARP_SEED));
+        for (k, &(cell_m, amp_m)) in CLASS_WARP.iter().take(3).enumerate() {
+            assert_eq!(wesl_const(&format!("PAINT_WARP_CELL_{k}")), cell_m);
+            assert_eq!(wesl_const(&format!("PAINT_WARP_AMP_{k}")), amp_m);
+        }
+        let reach_km: f64 = CLASS_WARP.iter().take(3).map(|o| o.1).sum::<f64>() / 1000.0;
+        assert_eq!(reach_km, crate::globe::paint::PAINT_WARP_KM);
+    }
+
+    #[test]
     fn the_shader_clipmap_mirrors_the_core() {
         use timefly_core::region::clip::{MIN_VALID_NODES, level_cols};
         use timefly_core::region::tiles::{TILE_DEG, TILE_SAMPLES, TILE_SPACING_M};

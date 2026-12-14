@@ -434,6 +434,7 @@ impl Plugin for GlobePlugin {
         .init_resource::<GlobeDebugView>()
         .init_resource::<GlobeExaggeration>()
         .init_resource::<GlobeFlightState>()
+        .init_resource::<paint::SunFollowsDive>()
         .init_resource::<GlobeLook>()
         .init_resource::<clip::GlobeClip>()
         .init_resource::<patches::GlobePatches>()
@@ -466,6 +467,7 @@ impl Plugin for GlobePlugin {
                 water::sync_water,
                 paint::sync_paint,
                 clip::follow_clip,
+                paint::follow_dive_sun,
                 sync_sun,
                 sync_bridge_cameras.in_set(GlobeCameraSync),
                 patches::update_globe_patches,

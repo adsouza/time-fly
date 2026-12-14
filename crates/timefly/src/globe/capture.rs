@@ -170,7 +170,9 @@ impl CaptureSession {
             GlobeDataPlugin::default(),
             GlobePlugin,
         ))
-        .insert_resource(GlobeDebugView(verification_view));
+        .insert_resource(GlobeDebugView(verification_view))
+        // Each shot places its own light.
+        .insert_resource(super::paint::SunFollowsDive(false));
         // The globe's continuous detail reads the 5′ overview, which the region loader keeps in
         // the game; read it straight from the bake when there is one.
         if let Some(tiles) = overview_cache(asset_root) {

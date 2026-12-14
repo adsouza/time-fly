@@ -530,8 +530,39 @@ fn painted_land(d: vec3<f32>, elev_m: f32) -> vec3<f32> {
     if k <= 0.0 {
         return own;
     }
-    let region = textureSampleLevel(region_paint, lake_sampler, d, 0.0);
+    let region = textureSampleLevel(region_paint, lake_sampler, paint_warp(normalize(d)), 0.0);
     return mix(own, region.rgb, region.a * k);
+}
+
+// The region's class warp (timefly_core::worldgen::generate::detail_mirror::CLASS_WARP and
+// CLASS_WARP_SEED, its three coarsest octaves): cell size and amplitude (m) per octave. A
+// region reads its climate and zonal biomes through it, so the paint's lookup takes it too:
+// the biome edges wander as the region's do, not along the cube's texel rows (the staircase
+// and the straight zonal seams of the first renders). The 3 km octave is below a pixel here.
+const PAINT_WARP_SEED: u32 = 0x5EEDC1A5u;
+const PAINT_WARP_CELL_0: f32 = 90000.0;
+const PAINT_WARP_AMP_0: f32 = 30000.0;
+const PAINT_WARP_CELL_1: f32 = 30000.0;
+const PAINT_WARP_AMP_1: f32 = 12000.0;
+const PAINT_WARP_CELL_2: f32 = 9000.0;
+const PAINT_WARP_AMP_2: f32 = 4000.0;
+
+fn paint_warp_octave(p: vec3<f32>, cell_m: f32, amp_m: f32, k: u32) -> vec3<f32> {
+    let cells = EARTH_RADIUS_M / cell_m;
+    let seed = PAINT_WARP_SEED + 3u * k;
+    return amp_m * vec3<f32>(
+        octave_noise(p, cells, seed),
+        octave_noise(p, cells, seed + 1u),
+        octave_noise(p, cells, seed + 2u),
+    );
+}
+
+// Unit direction `p` displaced as a region's `class_warp` displaces it.
+fn paint_warp(p: vec3<f32>) -> vec3<f32> {
+    let offset = paint_warp_octave(p, PAINT_WARP_CELL_0, PAINT_WARP_AMP_0, 0u)
+        + paint_warp_octave(p, PAINT_WARP_CELL_1, PAINT_WARP_AMP_1, 1u)
+        + paint_warp_octave(p, PAINT_WARP_CELL_2, PAINT_WARP_AMP_2, 2u);
+    return p + offset / EARTH_RADIUS_M;
 }
 
 fn water_texel(i: u32) -> vec2<u32> {

@@ -20,9 +20,11 @@ use timefly_core::region::biome::{BiomeClass, VegetationEra, palette};
 
 use super::material::{OceanMaterial, PlateMaterial, RecentGlobeMaterial};
 use super::water::water_strength;
-use super::{EARTH_RADIUS_KM, GlobeCamera, GlobeScene};
+use super::{EARTH_RADIUS_KM, GlobeCamera, GlobeScene, GlobeSun, SUN_DIRECTION};
+use crate::globe_flight::GlobeFlightState;
 use crate::hydro::HydroCache;
 use crate::terrain::material::canopy_cover;
+use crate::terrain::view::REGION_SUN_DIRECTION;
 use crate::time::{GlobeTime, nearest_stop};
 
 /// Texels per face side of the paint cube: about 39 km natively, finer than the 1° climate
@@ -75,12 +77,24 @@ impl PaintImages {
     }
 }
 
-/// `Rgba8UnormSrgb` bytes of the biomes' far colours, `[face][row][col]`: alpha 255 on land and
-/// 0 at sea, where the colour is the mean of the land texels beside it (or a neutral grey), so
-/// a filtered read along a coast blends no foreign colour into the land's.
+/// How many rings of sea texels round the land take the land's colour: the shader's warp of
+/// the lookup ([`PAINT_WARP_KM`]) reads up to about this far past a coast.
+pub const PAINT_DILATE_RINGS: usize = 2;
+/// The largest displacement (km) the shader's lookup warp reaches: the sum of `globe.wesl`'s
+/// `PAINT_WARP` amplitudes, which are the region's own class-warp octaves (`class_warp`) down to
+/// 9 km cells.
+pub const PAINT_WARP_KM: f64 = 30.0 + 12.0 + 4.0;
+
+/// `Rgba8UnormSrgb` bytes of the biomes' far colours, `[face][row][col]`. Land texels hold
+/// their biome's colour; the sea texels within [`PAINT_DILATE_RINGS`] of land (on the same
+/// face) hold the mean of the colours beside them, so a filtered or warped read along a coast
+/// blends no foreign colour into the land's. Both carry alpha 255: the paint draws only on the
+/// globe's land, so a sea texel's alpha would only fade the paint inside the coast (the 20 to
+/// 40 km band of the globe's own palette the first renders showed). Texels farther out to sea
+/// carry alpha 0.
 pub fn paint_texels(biomes: &GlobeBiomes) -> Vec<u8> {
     let n = biomes.n as usize;
-    let colours: Vec<Option<[f32; 3]>> = biomes
+    let mut colours: Vec<Option<[f32; 3]>> = biomes
         .biomes
         .iter()
         .map(|&b| {
@@ -90,11 +104,12 @@ pub fn paint_texels(biomes: &GlobeBiomes) -> Vec<u8> {
                 .map(|b| far_colour(biomes.era, b))
         })
         .collect();
-    let mut out = Vec::with_capacity(colours.len() * 4);
-    for (i, c) in colours.iter().enumerate() {
-        let (alpha, rgb) = match c {
-            Some(c) => (255, *c),
-            None => {
+    for _ in 0..PAINT_DILATE_RINGS {
+        let ring: Vec<(usize, [f32; 3])> = colours
+            .iter()
+            .enumerate()
+            .filter(|(_, c)| c.is_none())
+            .filter_map(|(i, _)| {
                 let (face, rest) = (i / (n * n), i % (n * n));
                 let (row, col) = (rest / n, rest % n);
                 let mut sum = [0.0f32; 3];
@@ -111,13 +126,18 @@ pub fn paint_texels(biomes: &GlobeBiomes) -> Vec<u8> {
                         }
                     }
                 }
-                let rgb = if count > 0.0 {
-                    sum.map(|v| v / count)
-                } else {
-                    [0.2; 3]
-                };
-                (0, rgb)
-            }
+                (count > 0.0).then(|| (i, sum.map(|v| v / count)))
+            })
+            .collect();
+        for (i, rgb) in ring {
+            colours[i] = Some(rgb);
+        }
+    }
+    let mut out = Vec::with_capacity(colours.len() * 4);
+    for c in &colours {
+        let (alpha, rgb) = match c {
+            Some(c) => (255, *c),
+            None => (0, [0.2; 3]),
         };
         let [r, g, b, _] = Srgba::from(LinearRgba::rgb(rgb[0], rgb[1], rgb[2])).to_u8_array();
         out.extend_from_slice(&[r, g, b, alpha]);
@@ -151,8 +171,83 @@ pub fn paint_image(texels: &[u8], n: u32) -> Image {
 /// and below [`PAINT_FULL_KM`], none from [`PAINT_NONE_KM`], smooth in between; times the
 /// water's fade between stops ([`water_strength`]), since both belong to the stop.
 pub fn paint_strength(age: YearsBp, stop: YearsBp, altitude_km: f64) -> f32 {
+    handoff_share(altitude_km) * water_strength(age, stop)
+}
+
+/// How far (0 to 1) the handoff has come at camera `altitude_km`: whole at and below
+/// [`PAINT_FULL_KM`], none from [`PAINT_NONE_KM`], smooth in between.
+pub fn handoff_share(altitude_km: f64) -> f32 {
     let t = ((PAINT_NONE_KM - altitude_km) / (PAINT_NONE_KM - PAINT_FULL_KM)).clamp(0.0, 1.0);
-    (t * t * (3.0 - 2.0 * t)) as f32 * water_strength(age, stop)
+    (t * t * (3.0 - 2.0 * t)) as f32
+}
+
+/// The region's sun (`REGION_SUN_DIRECTION`: x east, y up, z south in a region's frame) as a
+/// world direction over the unit ground direction `ground`, in the frame a region there would
+/// take (`RegionFrame::north_east`: north toward +Y, or +Z at the poles).
+pub fn region_sun_over(ground: Vec3) -> Vec3 {
+    let up = ground.normalize_or(Vec3::Y);
+    let east = Vec3::Y.cross(up);
+    let east = if east.length() < 1e-6 {
+        Vec3::Z.cross(up).normalize()
+    } else {
+        east.normalize()
+    };
+    let north = up.cross(east).normalize();
+    let s = REGION_SUN_DIRECTION.normalize();
+    (east * s.x + up * s.y - north * s.z).normalize()
+}
+
+/// The globe's sun at camera `altitude_km` with the fly over `ground`: the globe's own fixed
+/// sun ([`SUN_DIRECTION`]) from orbit, turning by [`handoff_share`] to the region's sun over the
+/// fly ([`region_sun_over`]), so the land above the cloud is lit as the region below it is
+/// (the handoff, Plan B step 5; a region is always in daylight). Turned along the arc between
+/// them, so a sun on the far side swings round rather than through the planet.
+pub fn dive_sun(ground: Vec3, altitude_km: f64) -> Vec3 {
+    let own = SUN_DIRECTION.normalize();
+    let k = handoff_share(altitude_km);
+    if k <= 0.0 {
+        return own;
+    }
+    let turn = Quat::from_rotation_arc(own, region_sun_over(ground));
+    (Quat::IDENTITY.slerp(turn, k) * own).normalize()
+}
+
+/// Whether the globe's sun follows the dive ([`follow_dive_sun`]): on in the game, off where
+/// a capture places its own light (`CaptureSession`).
+#[derive(Resource, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SunFollowsDive(pub bool);
+
+impl Default for SunFollowsDive {
+    fn default() -> Self {
+        SunFollowsDive(true)
+    }
+}
+
+/// Turns the globe's sun light toward the region's sun over the fly as the camera descends
+/// ([`dive_sun`]); `sync_sun` carries the light into the materials and the cloud reads it.
+pub(super) fn follow_dive_sun(
+    follows: Res<SunFollowsDive>,
+    flight: Res<GlobeFlightState>,
+    cameras: Query<(&Camera, &GlobalTransform), With<GlobeCamera>>,
+    mut lights: Query<&mut Transform, With<GlobeSun>>,
+) {
+    if !follows.0 {
+        return;
+    }
+    let altitude_km = cameras
+        .iter()
+        .find(|(camera, _)| camera.is_active)
+        .map_or(f64::INFINITY, |(_, t)| {
+            t.translation().as_dvec3().length() - EARTH_RADIUS_KM
+        });
+    let sun = dive_sun(flight.0.dir.as_vec3(), altitude_km);
+    for mut light in &mut lights {
+        let up = if sun.y.abs() > 0.99 { Vec3::Z } else { Vec3::Y };
+        let want = Transform::from_translation(sun).looking_at(Vec3::ZERO, up);
+        if light.translation.distance(want.translation) > 1e-6 {
+            *light = want;
+        }
+    }
 }
 
 /// Builds the nearest stop's paint once its water pass is cached with its inputs (on the async
@@ -259,29 +354,59 @@ mod tests {
     }
 
     #[test]
-    fn sea_texels_carry_their_coast_colour_unweighted() {
-        // One face of 2 × 2 texels: three of tundra, one sea; the other faces all sea.
-        let n = 2;
-        let mut b = vec![NO_BIOME; 6 * 4];
-        b[..3].fill(BiomeClass::Tundra as u8);
+    fn sea_texels_near_land_carry_its_colour_whole() {
+        // One face of 4 × 4 texels: the first row tundra, the rest sea; the other faces all
+        // sea.
+        let n = 4;
+        let mut b = vec![NO_BIOME; 6 * 16];
+        b[..4].fill(BiomeClass::Tundra as u8);
         let biomes = GlobeBiomes {
             n,
             era: VegetationEra::Modern,
             biomes: b,
         };
         let t = paint_texels(&biomes);
-        assert_eq!(t.len(), 6 * 4 * 4);
-        let land = &t[0..4];
+        assert_eq!(t.len(), 6 * 16 * 4);
+        let px = |row: usize, col: usize| &t[(row * 4 + col) * 4..(row * 4 + col) * 4 + 4];
+        let land = px(0, 1);
         assert_eq!(land[3], 255);
-        let sea = &t[12..16];
-        assert_eq!(sea[3], 0);
-        assert_eq!(
-            &sea[..3],
-            &land[..3],
-            "the sea texel takes its land neighbours' colour"
-        );
+        // The two rows of sea beside the land take its colour, whole; the row past them none.
+        for row in 1..=PAINT_DILATE_RINGS {
+            for col in 0..4 {
+                assert_eq!(px(row, col), land, "row {row} col {col}");
+            }
+        }
+        assert!((0..4).all(|col| px(3, col)[3] == 0));
         // A face with no land at all: alpha 0 throughout.
-        assert!(t[16..].chunks(4).all(|px| px[3] == 0));
+        assert!(t[16 * 4..].chunks(4).all(|px| px[3] == 0));
+    }
+
+    #[test]
+    fn the_sun_turns_to_the_regions_over_the_fly_near_the_dive() {
+        // A place on the globe's night side, from orbit: the globe's own sun.
+        let plains = Vec3::new(-0.75, 0.64, 0.13).normalize();
+        assert!(SUN_DIRECTION.normalize().dot(plains) < 0.0);
+        assert!(dive_sun(plains, PAINT_NONE_KM).distance(SUN_DIRECTION.normalize()) < 1e-6);
+        // Near the dive: the region's sun, lit as a region's frame lights it (26° up).
+        let near = dive_sun(plains, PAINT_FULL_KM);
+        assert!(near.distance(region_sun_over(plains)) < 1e-5);
+        let up = near.dot(plains).asin().to_degrees();
+        let want = REGION_SUN_DIRECTION.normalize().y.asin().to_degrees();
+        assert!((up - want).abs() < 0.01, "{up} vs {want}");
+        // From the west-south-west: west of the meridian, south of the parallel.
+        let east = Vec3::Y.cross(plains).normalize();
+        let north = plains.cross(east);
+        assert!(near.dot(east) < 0.0 && near.dot(north) < 0.0);
+        // In between it stays a unit direction.
+        for km in [2_400.0, 2_000.0, 1_600.0, 1_200.0] {
+            assert!(
+                (dive_sun(plains, km).length() - 1.0).abs() < 1e-5,
+                "{km} km"
+            );
+        }
+        // At the pole the frame falls back to +Z for north, as a region's does.
+        let pole = region_sun_over(Vec3::Y);
+        assert!((pole.length() - 1.0).abs() < 1e-5 && pole.y > 0.4);
     }
 
     #[test]

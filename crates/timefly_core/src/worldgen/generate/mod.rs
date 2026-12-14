@@ -101,6 +101,9 @@ pub mod detail_mirror {
         MOUNTAIN_FULL_M, MOUNTAIN_RELIEF, MOUNTAIN_START_M, PLAINS_FLOOR, PLAINS_FULL_M,
         PLAINS_RELIEF, RIDGE_SALT, RIDGED_MEAN, SLOPE_FULL, SLOPE_START, tracked_seed,
     };
+    /// The warp a region gives its class reads, which the globe's handoff paint gives its
+    /// lookup (`globe.wesl`, `paint_warp`).
+    pub use super::{CLASS_WARP, CLASS_WARP_SEED};
 }
 use detail::{Detail, octaves_for, smoothstep};
 use fine::{FineGround, FineKey, FineNode};
@@ -1344,14 +1347,15 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
     }
 }
 
-/// The octaves of [`class_warp`]: (noise cell, amplitude) in metres.
-const CLASS_WARP: [(f64, f64); 4] = [
+/// The octaves of `class_warp`: (noise cell, amplitude) in metres.
+pub const CLASS_WARP: [(f64, f64); 4] = [
     (90_000.0, 30_000.0),
     (30_000.0, 12_000.0),
     (9_000.0, 4_000.0),
     (3_000.0, 1_200.0),
 ];
-const CLASS_WARP_SEED: u32 = 0x5EED_C1A5;
+/// The seed of `class_warp`'s first octave; octave `k` takes `3k` to `3k + 2` past it.
+pub const CLASS_WARP_SEED: u32 = 0x5EED_C1A5;
 
 /// Where a texel reads the coarse class fields: the half-degree climate grids (the era's biome)
 /// and, in deep time, the zonal rule's paleolatitude. Both vary smoothly over tens of
