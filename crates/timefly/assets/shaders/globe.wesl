@@ -442,8 +442,11 @@ fn gap_fine(d: vec3<f32>, footprint_m: f32) -> f32 {
     return mix(center, h, first);
 }
 
-// Gap land's (normal, detailed elevation m) at era direction `d`: the normal from central
-// differences a pixel apart, since the callers branch (no screen derivatives there).
+// Gap land's (normal, detailed elevation m) at era direction `d`: the normal from forward
+// differences a pixel apart, since the callers branch (no screen derivatives there). Three
+// detailed heights, not central differences' five: each is a detail fBm over five frame reads,
+// and gap land under the plates' rims and in their gaps cost the 66 Ma globe ~3 ms (Plan B
+// step 6); a half-pixel shift of the normal does not show.
 fn gap_shade(d: vec3<f32>, footprint_m: f32) -> vec4<f32> {
     if probe_on(PROBE_FLAT_GAP_LAND) {
         // No level is fine enough to show past a footprint this wide: the bare frames' height.
@@ -452,10 +455,10 @@ fn gap_shade(d: vec3<f32>, footprint_m: f32) -> vec4<f32> {
     let fine = gap_fine(d, footprint_m);
     let eps = max(footprint_m, 1.0) / EARTH_RADIUS_M;
     let frame = tangent_frame(d);
-    let dh1 = lift_km(gap_fine(normalize(d + frame[0] * eps), footprint_m))
-        - lift_km(gap_fine(normalize(d - frame[0] * eps), footprint_m));
-    let dh2 = lift_km(gap_fine(normalize(d + frame[1] * eps), footprint_m))
-        - lift_km(gap_fine(normalize(d - frame[1] * eps), footprint_m));
+    let here = lift_km(fine);
+    // normal_from_lifts takes rises over 2·eps.
+    let dh1 = 2.0 * (lift_km(gap_fine(normalize(d + frame[0] * eps), footprint_m)) - here);
+    let dh2 = 2.0 * (lift_km(gap_fine(normalize(d + frame[1] * eps), footprint_m)) - here);
     return vec4<f32>(normal_from_lifts(d, frame, dh1, dh2, eps), fine);
 }
 }
