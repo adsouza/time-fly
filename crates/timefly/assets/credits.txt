@@ -355,7 +355,7 @@ The fly's bumps, the big birds' booms and the llamas' hum are synthesised by the
 Recorded sounds are listed here with their authors and licences. The full ledger, with
 each recording's source page and the edits made to it, is data/sounds/manifest.json.
 
-Animal calls, from Freesound (freesound.org), all CC0 1.0:
+Animal calls, from Freesound (freesound.org), CC0 1.0 unless noted:
   "Affen schreit.mp3" by Bidone
   "Alligator Growls 02.wav" by D.jones
   "Angry Beast.wav" by husky70
@@ -388,6 +388,24 @@ Animal calls, from Freesound (freesound.org), all CC0 1.0:
   "Snake hissing.mp3" by schreibsel
   "Songbirds - House Sparrow; Several Sparrows Chirping" by TheKingOfGeeks360
   "Spitting.wav" by ErikH2000
+
+Vehicles, from Freesound (freesound.org), CC0 1.0 unless noted:
+  "11-3 Tram bell" by 16HPanskaWillheimova_Sara
+  "Bi-plane flyby.wav" by itinerantmonk108
+  "Idle F-22 Jet Plane.flac" by qubodup
+  "River Motor Boat Jungle Cruise.wav" by paulprit
+  "rowrow.mp3" by theredshore
+  "ship engine.wav" by monotraum
+  "Slow wooden creaks x5" by peridactyloptrix
+  "Steam engine" by SamsterBirdies
+  "Steam Whistle.mp3" by Bidone
+  "steam_locomotive_distant.aif" by Heigh-hoo
+  "subway train passing (seamless)" by msx2plus
+  "Train horn" by L83
+  "Train Track Joints Slow (Loop)" by KayleRustone
+  "Trainwhistle SBB Re 420 euroblues.wav" by euroblues
+  "Tram on San Francisco's Market Street" by mhtaylor67
+  "Tram_4.mp3" by SoundAppProject
 
 
 FONTS

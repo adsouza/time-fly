@@ -17,6 +17,7 @@ use super::cues::{Cue, Voice};
 use super::mix;
 use super::{Ambience, Effects};
 use crate::plants::PlantView;
+use crate::render_origin::RenderOrigin;
 use crate::terrain::view::RegionCamera;
 
 /// Play `voice` once from `at_m` (region-local metres). Anyone may send it; it is heard only
@@ -35,6 +36,11 @@ pub struct SoundLoop {
     pub voice: Voice,
     pub at_m: DVec3,
 }
+
+/// A [`SoundLoop`] that rides on its entity (a boat, a cable car): its place follows the
+/// entity's transform, and it is silent while the entity is hidden.
+#[derive(Component, Clone, Copy, Debug, Default)]
+pub struct Carried;
 
 /// The fewest seconds between two plays of one cue, so a herd that notices the fly together
 /// doesn't sound as one loud chord.
@@ -146,6 +152,21 @@ pub(super) fn play_one_shots(
     }
 }
 
+/// Keeps each [`Carried`] loop at its entity (last frame's transform, a frame behind at most).
+pub(super) fn follow_carriers(
+    origin: Option<Res<RenderOrigin>>,
+    mut carried: Query<(&mut SoundLoop, &GlobalTransform, &InheritedVisibility), With<Carried>>,
+) {
+    let origin = origin.as_deref().copied().unwrap_or_default();
+    for (mut source, transform, visible) in &mut carried {
+        source.at_m = if visible.get() {
+            origin.to_local(transform.translation())
+        } else {
+            DVec3::INFINITY
+        };
+    }
+}
+
 /// The loops playing now, by their source.
 #[derive(Resource, Default)]
 pub(super) struct Loops(HashMap<Entity, Handle<AudioInstance>>);
@@ -201,6 +222,7 @@ pub(super) fn run_loops(
                 }
                 instance.set_decibels(db, steady);
                 instance.set_panning(pan, steady);
+                instance.set_playback_rate(f64::from(source.voice.rate), steady);
             }
             continue;
         }

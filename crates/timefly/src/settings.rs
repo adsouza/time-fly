@@ -5,9 +5,11 @@
 //!   `%APPDATA%\Time Fly\settings.json`, Linux `$XDG_CONFIG_HOME/time-fly/settings.json` (or
 //!   `~/.config/time-fly/settings.json`) ([`resolve_config_dir`]). `TIMEFLY_LOG_DIR` moves it
 //!   with the logs, so tests and CI never touch the player's file.
-//! - **What:** `"controls": "classic" | "minecraft"` (`crate::flight_input::ControlScheme`). A
-//!   launch flag wins over the file (`--controls=`). Keys this build does not know are kept as
-//!   they are, so an older build saving the file never drops a newer one's settings.
+//! - **What:** `"controls": "classic" | "minecraft"` (`crate::flight_input::ControlScheme`; a
+//!   launch flag wins over the file, `--controls=`) and `"sound": {"volume": 0–10, "muted":
+//!   bool}` (`crate::audio`, changed in play with `M`, `-` and `=`). Keys this build does not
+//!   know are kept as they are, so an older build saving the file never drops a newer one's
+//!   settings.
 //! - **First launch:** a play launch with no file writes one with the defaults, so the player
 //!   finds it to edit. A file that cannot be read or parsed is left alone (the player's typo is
 //!   theirs to fix) and the defaults apply, with a warning in the log.
@@ -36,6 +38,8 @@ pub struct Settings {
     /// Which keys and mouse fly: `"classic"` (the throttle keys) or `"minecraft"`. Kept as
     /// written, so a value this build does not know survives a save.
     pub controls: String,
+    /// The sound's volume and mute.
+    pub sound: SoundLevel,
     /// Keys this build does not know, kept as they are.
     #[serde(flatten)]
     pub other: serde_json::Map<String, serde_json::Value>,
@@ -45,7 +49,27 @@ impl Default for Settings {
     fn default() -> Self {
         Settings {
             controls: ControlScheme::default().name().to_string(),
+            sound: SoundLevel::default(),
             other: serde_json::Map::new(),
+        }
+    }
+}
+
+/// The player's volume and mute, as the settings keep them (`crate::audio::SoundSettings` plays
+/// them): on at 7 of 10 until changed (sound plan D6). A missing key takes its default.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(default)]
+pub struct SoundLevel {
+    /// 0 (silent) to 10 (full).
+    pub volume: u8,
+    pub muted: bool,
+}
+
+impl Default for SoundLevel {
+    fn default() -> Self {
+        SoundLevel {
+            volume: 7,
+            muted: false,
         }
     }
 }
@@ -235,7 +259,10 @@ mod tests {
     fn the_defaults_name_the_classic_controls() {
         let s = Settings::default();
         assert_eq!(s.control_scheme(), Some(ControlScheme::Classic));
-        assert_eq!(s.to_json(), "{\n  \"controls\": \"classic\"\n}\n");
+        assert_eq!(
+            s.to_json(),
+            "{\n  \"controls\": \"classic\",\n  \"sound\": {\n    \"volume\": 7,\n    \"muted\": false\n  }\n}\n"
+        );
         assert_eq!(Settings::parse(&s.to_json()).unwrap(), s);
     }
 
@@ -251,11 +278,8 @@ mod tests {
         }
         let unknown = Settings::parse(r#"{"controls": "creative"}"#).unwrap();
         assert_eq!(unknown.control_scheme(), None);
-        assert_eq!(
-            unknown.to_json(),
-            "{\n  \"controls\": \"creative\"\n}\n",
-            "kept as written"
-        );
+        assert_eq!(unknown.controls, "creative", "kept as written");
+        assert!(unknown.to_json().contains("\"controls\": \"creative\""));
         // Empty or partial: the defaults fill in.
         assert_eq!(Settings::parse("{}").unwrap(), Settings::default());
         assert!(Settings::parse("not json").is_err());
@@ -264,13 +288,26 @@ mod tests {
 
     #[test]
     fn unknown_keys_survive_a_save() {
-        let text = r#"{"controls": "minecraft", "sound": {"volume": 7, "muted": false}}"#;
+        let text = r#"{"controls": "minecraft", "sound": {"volume": 3}, "zoom": {"fov": 70}}"#;
         let mut s = Settings::parse(text).unwrap();
+        assert_eq!(
+            s.sound,
+            SoundLevel {
+                volume: 3,
+                muted: false
+            },
+            "a missing sound key takes its default"
+        );
         s.set_control_scheme(ControlScheme::Classic);
+        s.sound.muted = true;
         let saved: serde_json::Value = serde_json::from_str(&s.to_json()).unwrap();
         assert_eq!(
             saved,
-            serde_json::json!({"controls": "classic", "sound": {"volume": 7, "muted": false}})
+            serde_json::json!({
+                "controls": "classic",
+                "sound": {"volume": 3, "muted": true},
+                "zoom": {"fov": 70}
+            })
         );
     }
 

@@ -1,14 +1,13 @@
 //! The mix's rules, as pure functions: the player's volume, how loud a bump is, and where in
 //! the stereo field a sound sits.
 use bevy::math::Vec3;
-use serde::{Deserialize, Serialize};
 
 /// Volume steps from silent (0) to full (10).
 pub const VOLUME_STEPS: u8 = 10;
 
 /// The player's sound settings (sound plan D6): on at a moderate volume until changed, and
 /// remembered between launches.
-#[derive(bevy::prelude::Resource, Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(bevy::prelude::Resource, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SoundSettings {
     /// 0 to [`VOLUME_STEPS`].
     pub volume: u8,
@@ -72,18 +71,24 @@ impl SoundSettings {
             format!("Sound {}%", u32::from(self.volume) * 10)
         }
     }
+}
 
-    /// The stored form (JSON). Unreadable text falls back to the defaults.
-    pub fn parse(text: &str) -> Self {
-        serde_json::from_str::<Self>(text)
-            .map(|s| Self {
-                volume: s.volume.min(VOLUME_STEPS),
-                ..s
-            })
-            .unwrap_or_default()
+/// The settings file's level, held to the volume steps.
+impl From<crate::settings::SoundLevel> for SoundSettings {
+    fn from(level: crate::settings::SoundLevel) -> Self {
+        Self {
+            volume: level.volume.min(VOLUME_STEPS),
+            muted: level.muted,
+        }
     }
-    pub fn to_text(self) -> String {
-        serde_json::to_string(&self).unwrap_or_default()
+}
+
+impl From<SoundSettings> for crate::settings::SoundLevel {
+    fn from(s: SoundSettings) -> Self {
+        Self {
+            volume: s.volume,
+            muted: s.muted,
+        }
     }
 }
 
@@ -182,17 +187,22 @@ mod tests {
     }
 
     #[test]
-    fn settings_round_trip_and_bad_text_gives_the_defaults() {
+    fn the_settings_file_keeps_the_level_within_the_steps() {
+        use crate::settings::SoundLevel;
         let s = SoundSettings {
             volume: 3,
             muted: true,
         };
-        assert_eq!(SoundSettings::parse(&s.to_text()), s);
-        assert_eq!(SoundSettings::parse("not json"), SoundSettings::default());
+        assert_eq!(SoundSettings::from(SoundLevel::from(s)), s);
         assert_eq!(
-            SoundSettings::parse(r#"{"volume":99,"muted":false}"#).volume,
-            VOLUME_STEPS
+            SoundSettings::from(SoundLevel::default()),
+            SoundSettings::default()
         );
+        let loud = SoundLevel {
+            volume: 99,
+            muted: false,
+        };
+        assert_eq!(SoundSettings::from(loud).volume, VOLUME_STEPS);
     }
 
     #[test]

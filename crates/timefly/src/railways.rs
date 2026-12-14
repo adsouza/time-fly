@@ -180,6 +180,8 @@ pub struct RailwayPlugin;
 impl Plugin for RailwayPlugin {
     fn build(&self, app: &mut App) {
         crate::clock::add_load_clock(app);
+        // New trains whistle (traffic::drive); the sound plugin plays it when there is one.
+        app.add_message::<crate::audio::SoundAt>();
         app.init_resource::<RailReservations>()
             .init_asset::<Tile>()
             .init_asset_loader::<Loader>()
@@ -1062,6 +1064,12 @@ fn sync(
                 body.clone(),
                 crate::plants::obstacles::mobile::TrackOrigin(st.center),
                 car,
+                // The cable's hum and the grip's clatter ride with the car.
+                crate::audio::SoundLoop {
+                    voice: crate::audio::Voice::of(crate::audio::Cue::CableCar),
+                    at_m: DVec3::INFINITY,
+                },
+                crate::audio::Carried,
             ));
         }
     }
