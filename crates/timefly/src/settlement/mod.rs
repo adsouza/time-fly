@@ -104,7 +104,8 @@ impl Plugin for SettlementPlugin {
             )
             .add_systems(
                 PostUpdate,
-                livestock::swish_tails.before(bevy::transform::TransformSystems::Propagate),
+                (livestock::swish_tails, livestock::peck_heads)
+                    .before(bevy::transform::TransformSystems::Propagate),
             );
         add_settlement_systems(app);
     }
