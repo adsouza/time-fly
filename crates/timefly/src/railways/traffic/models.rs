@@ -8,51 +8,26 @@ use crate::geometry::{Builder, coloured_mesh, oval, profile, taper};
 use bevy::prelude::*;
 use std::f32::consts::PI;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub(super) enum Car {
-    Pioneer,
-    American,
-    Pacific,
-    Tender,
-    Saloon,
-    Coach,
-    Diesel,
-    Electric,
-    Hood,
-    Boxcar,
-    Tank,
-    Bullet,
-    Express,
-    Trailer,
-    Lisbon,
-    StCharles,
-    Canal,
-    Trolley,
-    Pcc,
-    Toronto,
-    Tram,
-    Joint,
-    Centre,
-    ChicagoCab,
-    Chicago,
-    NewYorkCab,
-    NewYork,
-    SkyTrainCab,
-    SkyTrain,
-    MetroCab,
-    Metro,
-    LightCab,
-    MonoCab,
-    Mono,
-    HangingCab,
-    Hanging,
-}
 use Car::*;
+pub(super) use timefly_core::transport::stock::Car;
 
-impl Car {
+/// How a car of the core's rolling stock is drawn.
+pub(super) trait Model: Copy {
     /// Keep running gear and narrow roof equipment separate from the cabin.
     /// Each articulated section has its own mesh and follows its own pose.
-    pub(super) fn body(self, mesh: &Mesh) -> crate::plants::obstacles::mobile::Body {
+    fn body(self, mesh: &Mesh) -> crate::plants::obstacles::mobile::Body;
+    /// Length including the space between buffers (m).
+    fn length(self) -> f32;
+    /// Driver radius and axle centres. The crank pins describe the same
+    /// circle on every coupled wheel, keeping the side rod horizontal.
+    fn drivers(self) -> (f32, &'static [f32]);
+    fn funnel(self) -> Option<Vec3>;
+    fn rods(self) -> Option<(Mesh, f32)>;
+    fn mesh(self, engine: Car) -> Mesh;
+}
+
+impl Model for Car {
+    fn body(self, mesh: &Mesh) -> crate::plants::obstacles::mobile::Body {
         let tram = matches!(
             self,
             Lisbon | StCharles | Canal | Trolley | Pcc | Toronto | Tram | Joint | Centre
@@ -78,7 +53,7 @@ impl Car {
         })
     }
 
-    pub fn length(self) -> f32 {
+    fn length(self) -> f32 {
         match self {
             Lisbon | Trolley => 8.4,
             Canal | StCharles => 14.,
@@ -103,8 +78,6 @@ impl Car {
             Bullet | Express | Trailer => 24.,
         }
     }
-    // Driver radius and axle centres. The crank pins describe the same
-    // circle on every coupled wheel, keeping the side rod horizontal.
     fn drivers(self) -> (f32, &'static [f32]) {
         match self {
             Pioneer => (0.74, &[0.65]),
@@ -113,7 +86,7 @@ impl Car {
             _ => (0., &[]),
         }
     }
-    pub fn funnel(self) -> Option<Vec3> {
+    fn funnel(self) -> Option<Vec3> {
         let h = match self {
             Pioneer => 4.75,
             American => 4.45,
@@ -122,7 +95,7 @@ impl Car {
         };
         Some(Vec3::new(self.length() / 2. - 1.25, h, 0.))
     }
-    pub fn rods(self) -> Option<(Mesh, f32)> {
+    fn rods(self) -> Option<(Mesh, f32)> {
         let (radius, axles) = self.drivers();
         if axles.len() < 2 {
             return None;
@@ -141,7 +114,7 @@ impl Car {
         Some((coloured_mesh([(b, [238, 211, 159])]), radius))
     }
 
-    pub fn mesh(self, engine: Car) -> Mesh {
+    fn mesh(self, engine: Car) -> Mesh {
         if matches!(engine, ChicagoCab | NewYorkCab | SkyTrainCab) {
             return metros::mesh(self, engine);
         }

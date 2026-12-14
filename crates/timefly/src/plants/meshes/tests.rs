@@ -461,7 +461,7 @@ fn railway_clearance_includes_all_tree_meshes_and_wind() {
                 for p in part.positions {
                     let radius = p.xz().length() + crate::plants::material::SWAY_AMPLITUDE;
                     assert!(
-                        f64::from(radius) <= crate::railways::CROWN_SHARE,
+                        f64::from(radius) <= timefly_core::works::CROWN_SHARE,
                         "{kind:?} {lod:?} {radius}"
                     );
                 }

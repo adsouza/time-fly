@@ -120,10 +120,7 @@ impl RailCrossing {
         let delta = b - a;
         let t = (p.centre - a).dot(delta) / delta.length_squared();
         let sydney = p.entry.id == "sydney-harbour-bridge";
-        (!tram
-            || p.entry.id == "crossing-erasmus"
-            || (p.entry.id == "crossing-dom-luis" && (1908..1959).contains(&year))
-            || (sydney && year < 1958))
+        (!tram || timefly_core::transport::bridge_carries_streetcars(&p.entry.id, year))
             && (a + delta * t.clamp(0., 1.)).distance(p.centre)
                 <= p.half.length() + if sydney { 400. } else { 300. }
     }
@@ -159,54 +156,52 @@ impl RailCrossing {
     }
 }
 
-impl RailClearance {
-    // Reserve the same curve as the mesh and trains. Otherwise generated
-    // buildings and trees can obstruct the realigned approach while the
-    // old, straight survey chord leaves an empty strip across the city.
-    pub(super) fn reserve_track(
-        &mut self,
-        crossings: &[RailCrossing],
-        a: DVec2,
-        b: DVec2,
-        year: CalendarYear,
-        tram: bool,
-        surveyed: bool,
-    ) {
-        let mut nearby = crossings
-            .iter()
-            .filter(|c| c.nearby(a, b, year, tram))
-            .peekable();
-        if nearby.peek().is_none() {
-            self.add(a, b, surveyed);
-            return;
+// Reserve the same curve as the mesh and trains. Otherwise generated
+// buildings and trees can obstruct the realigned approach while the
+// old, straight survey chord leaves an empty strip across the city.
+pub(super) fn reserve_track(
+    clearance: &mut RailClearance,
+    crossings: &[RailCrossing],
+    a: DVec2,
+    b: DVec2,
+    year: CalendarYear,
+    tram: bool,
+    surveyed: bool,
+) {
+    let mut nearby = crossings
+        .iter()
+        .filter(|c| c.nearby(a, b, year, tram))
+        .peekable();
+    if nearby.peek().is_none() {
+        clearance.add(a, b, surveyed);
+        return;
+    }
+    // Dated lines lack a modern structure code. A track beside a
+    // modelled crossing still needs the bank clear beyond the curve.
+    let surveyed = surveyed || year != PRESENT_YEAR_CE;
+    let unit = (b - a).normalize();
+    let sections = (a.distance(b) / 10.).ceil().max(1.) as usize;
+    let point = |i| {
+        let p = a.lerp(b, i as f64 / sections as f64);
+        nearby
+            .clone()
+            .find_map(|c| c.fit(p, unit, year, tram))
+            .map_or((p, false), |(q, _)| (q, true))
+    };
+    let mut from = point(0);
+    for i in 1..=sections {
+        let to = point(i);
+        // Keep the ordinary bin spacing along unmodified track.
+        if to.1 && !from.1 && i > 1 {
+            let prev = a.lerp(b, (i - 1) as f64 / sections as f64);
+            if prev != from.0 {
+                clearance.add(from.0, prev, surveyed);
+            }
+            from.0 = prev;
         }
-        // Dated lines lack a modern structure code. A track beside a
-        // modelled crossing still needs the bank clear beyond the curve.
-        let surveyed = surveyed || year != PRESENT_YEAR_CE;
-        let unit = (b - a).normalize();
-        let sections = (a.distance(b) / 10.).ceil().max(1.) as usize;
-        let point = |i| {
-            let p = a.lerp(b, i as f64 / sections as f64);
-            nearby
-                .clone()
-                .find_map(|c| c.fit(p, unit, year, tram))
-                .map_or((p, false), |(q, _)| (q, true))
-        };
-        let mut from = point(0);
-        for i in 1..=sections {
-            let to = point(i);
-            // Keep the ordinary bin spacing along unmodified track.
-            if to.1 && !from.1 && i > 1 {
-                let prev = a.lerp(b, (i - 1) as f64 / sections as f64);
-                if prev != from.0 {
-                    self.add(from.0, prev, surveyed);
-                }
-                from.0 = prev;
-            }
-            if from.1 || to.1 || i == sections {
-                self.add(from.0, to.0, surveyed || from.1 || to.1);
-                from = to;
-            }
+        if from.1 || to.1 || i == sections {
+            clearance.add(from.0, to.0, surveyed || from.1 || to.1);
+            from = to;
         }
     }
 }
@@ -234,24 +229,21 @@ mod tests {
             .into_iter()
             .find(|p| p.entry.id == id)
             .unwrap();
-        let block = |z| timefly_core::settlement::OrientedRect {
-            centre: site.point(570., z).to_array(),
-            half: [2., 2.],
-            yaw: 0.,
-        };
+        let block = |z| site.point(570., z).to_array();
         let (lane, old) = (block(-21.), block(-262.));
         let a = site.point(-638., -49.);
         let b = site.point(603., -273.);
         assert!(carries_tracks(&site));
         let mut field = RailClearance::default();
         let spans = [RailCrossing { site, road: None }];
-        field.reserve_track(&spans, a, b, CalendarYear(2026), false, true);
-        assert!(field.overlaps_building(&lane));
-        assert!(!field.overlaps_building(&old));
+        reserve_track(&mut field, &spans, a, b, CalendarYear(2026), false, true);
+        assert!(field.overlaps_footprint(lane, [2., 2.], 0.));
+        assert!(!field.overlaps_footprint(old, [2., 2.], 0.));
 
         let site = &spans[0].site;
         let mut dated = RailClearance::default();
-        dated.reserve_track(
+        reserve_track(
+            &mut dated,
             &spans,
             site.point(-824., -14.),
             site.point(-312., -12.),
@@ -259,13 +251,7 @@ mod tests {
             false,
             false,
         );
-        assert!(
-            dated.overlaps_building(&timefly_core::settlement::OrientedRect {
-                centre: site.point(-810., -14.).to_array(),
-                half: [2., 2.],
-                yaw: 0.
-            })
-        );
+        assert!(dated.overlaps_footprint(site.point(-810., -14.).to_array(), [2., 2.], 0.));
     }
 
     #[test]
