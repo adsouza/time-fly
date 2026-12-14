@@ -882,10 +882,10 @@
         },
         "mud_brick": {
           "wall": "whitewash",
-          "roof": "mud_plaster",
+          "roof": "whitewash",
           "facade": "windows",
           "wall_tint": [1.04, 0.86, 0.8],
-          "roof_tint": [0.64, 0.63, 0.62],
+          "roof_tint": [0.72, 0.71, 0.7],
           "note": "The same walk-ups painted a pale salmon or pink, under older flat roofs of cement weathered mid grey."
         },
         "reed": {
