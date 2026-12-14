@@ -965,7 +965,9 @@ fn brownstone_blocks_face_out_and_keep_their_distant_mass() {
         settlement::architecture::{Design, regional_layout},
     };
     let mut d = full(Style::Modern);
-    d.per_ha = 1000.;
+    // Crowded enough to keep every house, short of a dense district's walk-ups (Brooklyn is
+    // about 103 a hectare).
+    d.per_ha = DENSE_MIN_PER_HA - 1.;
     let mut s = site(Style::Modern, d, 3);
     s.centre = geo_to_render(latlon_to_geo(40.667, -73.981));
     assert_eq!(regional_layout(&s, YearsBp::of_year(1800)), layout(d, &s));
@@ -1133,7 +1135,7 @@ fn dense_districts_pack_painted_walk_ups_on_small_blocks() {
         .filter(|b| b.material == MATERIAL_MUD_BRICK)
         .count() as f64
         / dense.buildings.len() as f64;
-    assert!((0.3..0.5).contains(&painted), "{painted}");
+    assert!((0.35..0.55).contains(&painted), "{painted}");
     // Their heights wander from two storeys to five or more.
     let heights: Vec<f32> = dense.buildings.iter().map(|b| b.height_m).collect();
     let (lo, hi) = heights

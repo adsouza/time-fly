@@ -59,7 +59,7 @@ pub const DENSE_MIN_PER_HA: f32 = 200.0;
 pub const DENSE_FAMILY: &str = "metro-dense";
 /// The share of a dense district's houses painted in the family's second colour
 /// ([`MATERIAL_MUD_BRICK`]), the rest in its first ([`MATERIAL_BAKED_BRICK`]).
-pub const DENSE_PAINT_SHARE: f64 = 0.4;
+pub const DENSE_PAINT_SHARE: f64 = 0.45;
 /// A district's side, in footprint cells.
 pub const DISTRICT_CELLS: u32 = 5;
 /// People to a house: a household with its servants, lodgers and apprentices (London had about
@@ -317,7 +317,7 @@ pub struct Grain {
 }
 
 /// A dense district's grain ([`District::dense`]): small blocks packed with plots, each a
-/// walk-up of two to five storeys under a flat roof, wall to wall on narrow lanes.
+/// walk-up of two to six storeys under a flat roof, wall to wall on narrow lanes.
 pub fn dense_grain() -> Grain {
     Grain {
         block_m: [80.0, 50.0],
@@ -327,7 +327,7 @@ pub fn dense_grain() -> Grain {
         fill: Fill::Packed,
         block_turn: 0.0,
         block_shift_m: 0.0,
-        height_m: [7.0, 15.0],
+        height_m: [6.0, 19.0],
         form: FORM_HOUSE,
         material: MATERIAL_BAKED_BRICK,
         rises: true,
