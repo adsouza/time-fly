@@ -6,7 +6,7 @@ Usage: stage_landuse.py SOURCE DEST [--expect-steps N]
 Copies the manifest and every step it lists, each checked against the manifest's size and
 SHA-256 and its header (a 0.25-degree lat-lon grid of four u8 channels); anything else in SOURCE
 is left out. Fails, copying nothing, when the manifest is missing or unreadable, a listed step is
-missing or differs from its entry, or the manifest lists other than N steps (default: the 27
+missing or differs from its entry, or the manifest lists other than N steps (default: the 29
 steps baked from HYDE 3.3, ruling R21). A build without them would still run with every region
 natural (`LandUse::fetch`), so this is the check that every shipped build carries them. Prints
 the number of steps staged.
@@ -23,7 +23,7 @@ import sys
 
 # The HYDE 3.3 steps baked (D6's 33 less 1200-1400, 1700, 1800 and 2000 CE, which no stop reads;
 # ruling R21). tools/bake/tests/test_stage_landuse.py ties them to the committed bake.
-SHIPPED_STEPS = 27
+SHIPPED_STEPS = 29
 CHANNELS = ["density", "cropland", "grazing", "built"]
 CELLS_PER_DEG = 4
 GRID_HEADER = struct.Struct("<8sBBBBIII")

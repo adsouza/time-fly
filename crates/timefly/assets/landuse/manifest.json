@@ -178,6 +178,20 @@
    "bytes": 314533
   },
   {
+   "label": "1800AD",
+   "age_years": 226.0,
+   "file": "l1800AD.tfgrid",
+   "sha256": "e9af47ec441f15a125e3399ede44b278dd000c9c2242884570c146ffedfaf4fd",
+   "bytes": 372088
+  },
+  {
+   "label": "1850AD",
+   "age_years": 176.0,
+   "file": "l1850AD.tfgrid",
+   "sha256": "017140bca0d1085d79822515539886e6cd80bb97efd40dc0a65672f750a53e6a",
+   "bytes": 403954
+  },
+  {
    "label": "1900AD",
    "age_years": 126.0,
    "file": "l1900AD.tfgrid",
@@ -217,7 +231,23 @@
    "1000AD",
    "1100AD",
    "1500AD",
-   "1600AD"
+   "1600AD",
+   "1800AD",
+   "1850AD"
+  ]
+ },
+ "bridge": {
+  "steps": [
+   "1800AD",
+   "1850AD"
+  ],
+  "between": [
+   "1600AD",
+   "1900AD"
+  ],
+  "channels": [
+   "cropland",
+   "grazing"
   ]
  }
 }

@@ -1409,7 +1409,7 @@ mid-20th-century land use per head, so at 1300 CE it leaves Cambridgeshire about
 at 79 CE the plain round Pompeii mostly wild. Pollen-based land cover (REVEALS) has both largely
 open, and finds HYDE's pre-industrial open land about a quarter short across northern and
 central Europe while the KK models track it (Kaplan et al. 2017, *Land* 6, 91,
-doi:10.3390/land6040091). So every step from 1000 BCE to 1600 CE has its clearing (cropland +
+doi:10.3390/land6040091). So every step from 1000 BCE to 1850 CE has its clearing (cropland +
 grazing + built-up) raised to KK09's land-use fraction where KK09 is higher.
 
 KK09 (Kaplan, J.O. & Krumhardt, K.M., 2018, PANGAEA, doi:10.1594/PANGAEA.893758, CC BY 3.0) is
@@ -1430,6 +1430,18 @@ cloud's network policy refuses the host; nothing but a 12.7 MB `.npz` is written
 `timefly-bake landuse-kk09 --kk09 kk09_years.npz --scenario <name>` rewrote the floored steps
 and the manifest. Like HYDE, neither file is in the repository; applying the floor twice changes
 nothing.
+
+### Bridge steps (1800 and 1850 CE)
+
+The 1800 and 1850 CE steps were added for the 1857 stop (owner, 2026-12-13), baked in the cloud from
+HYDE 3.3's `1800AD` and `1850AD` zips and `general_files.zip`. KK09 stops at 1850 and HYDE's 1900 is
+not floored, so the two steps sit between a floored step and an unfloored one. Unfloored, the mean
+cropland over Europe (35° to 60° N, 10° W to 40° E) would fall from 80 (bytes of 254) at 1600 to 53
+at 1800; floored, it rises to 106 at 1850, a quarter above HYDE's 85 at 1900. After flooring, the
+same command holds each cell's cropland and grazing between that cell's 1600 and 1900 values
+(`bridge_steps`, the manifest's `bridge` note), which brings Europe to 90 at 1800 and 95 at 1850.
+Density and built-up stay as HYDE has them, and outside Europe the hold changes little: Ohio's
+cropland reads 7, 115 and 162 at 1800, 1850 and 1900.
 
 ## Ridged steps into today's courses
 

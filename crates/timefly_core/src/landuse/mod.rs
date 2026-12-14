@@ -11,9 +11,10 @@
 //!   either is unknown. Younger than the youngest step, the youngest stands; older than the oldest
 //!   (HYDE starts at 10,000 BCE), only presence is known.
 //! - **Built-up before [`BUILT_HELD_UNTIL_CE`]:** the smaller of the two steps, not the blend. The
-//!   shipped steps jump 1600 → 1900 → 1950, and a city that grew in between (Boston: 0 → 0.97)
-//!   would read half built for 20 km round at 1776. Before that year the recorded cities'
-//!   footprints draw the cities themselves (`settlement::footprint`).
+//!   shipped steps go 1600 → 1800 → 1850 → 1900 → 1950, and a city that grew in between (Boston:
+//!   0.05 → 0.29 → 0.97 from 1800 to 1900) would read built for 20 km round long before it was.
+//!   Before that year the recorded cities' footprints draw the cities themselves
+//!   (`settlement::footprint`).
 //! - **Not loaded:** the shell loads only the steps it needs. A step it hasn't (or couldn't) load
 //!   reads as unknown, so a region there stays natural.
 //! - **Presence** (`inhabited`) always comes from the arrival table, at every age.
