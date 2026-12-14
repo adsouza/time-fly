@@ -709,6 +709,33 @@ mod tests {
         );
     }
 
+    /// A dense city's districts (Karachi, Mumbai, Dhaka) build walk-ups under flat roofs, painted
+    /// pale with a window to each room, where the metro's thinner districts keep brick houses
+    /// under dark roofs; its towers and flats are the metro's.
+    #[test]
+    fn dense_cities_build_pale_flat_roofed_walk_ups() {
+        use timefly_core::settlement::fabric::DENSE_FAMILY;
+        use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_STEPPED};
+        let t = shipped_kits();
+        let dense = t.family(t.kits.for_family(DENSE_FAMILY));
+        assert_eq!(dense.id, DENSE_FAMILY);
+        let metro = t.family(t.kits.for_family("metro"));
+        let mesh =
+            |form| crate::settlement::meshes::MESHES[usize::from(dense.mesh(form, Climate::Warm))];
+        assert_eq!(mesh(FORM_HOUSE), "house");
+        assert_eq!(mesh(FORM_COURTYARD_HOUSE), "flats");
+        assert_eq!(mesh(FORM_STEPPED), "tower");
+        for m in [MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK] {
+            let paint = dense.material(m);
+            assert_eq!(paint.wall, Surface::Whitewash);
+            assert_eq!(paint.facade, Facade::Windows);
+            assert_ne!(paint.roof, Surface::Stone);
+        }
+        for m in [MATERIAL_MONUMENT, MATERIAL_REED] {
+            assert_eq!(dense.material(m), metro.material(m));
+        }
+    }
+
     /// Far off, the present-day towers show their glass and the lower blocks their brick and
     /// windows (owner, 2026-12-09: the towers "look like cardboard"); other kits' boxes are
     /// plain.

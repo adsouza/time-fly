@@ -1102,3 +1102,51 @@ fn districts_host_playgrounds_by_their_year() {
         late.len()
     );
 }
+
+/// Karachi's districts (GHS-POP: 462 a hectare in 2020) pack painted walk-ups under flat roofs
+/// on small blocks, where a thinner metro keeps its long terraces of brick (Tony's Karachi
+/// shots, 2026-12-14: long dark slabs at 1991).
+#[test]
+fn dense_districts_pack_painted_walk_ups_on_small_blocks() {
+    let karachi = District {
+        per_ha: 462.0,
+        ..full(Style::Metro)
+    };
+    assert!(karachi.dense(Style::Metro) && karachi.dense(Style::Modern));
+    let thin = District {
+        per_ha: 199.0,
+        ..full(Style::Metro)
+    };
+    assert!(!thin.dense(Style::Metro));
+    // The old cities' own grains stay theirs, however crowded.
+    for style in [Style::Medina, Style::Wards, Style::TempleTown, Style::Grid] {
+        assert!(!karachi.dense(style), "{style:?}");
+    }
+    let dense = layout(karachi, &site(Style::Metro, karachi, 3));
+    let terraces = layout(thin, &site(Style::Metro, thin, 3));
+    assert!(dense.buildings.len() > 500, "{}", dense.buildings.len());
+    // Flat-roofed walk-ups in the family's two paints.
+    assert!(dense.buildings.iter().all(|b| b.form == FORM_HOUSE));
+    let painted = dense
+        .buildings
+        .iter()
+        .filter(|b| b.material == MATERIAL_MUD_BRICK)
+        .count() as f64
+        / dense.buildings.len() as f64;
+    assert!((0.3..0.5).contains(&painted), "{painted}");
+    // Their heights wander from two storeys to five or more.
+    let heights: Vec<f32> = dense.buildings.iter().map(|b| b.height_m).collect();
+    let (lo, hi) = heights
+        .iter()
+        .fold((f32::MAX, f32::MIN), |(lo, hi), &h| (lo.min(h), hi.max(h)));
+    assert!(lo < 9.0 && hi > 15.0, "{lo}..{hi}");
+    // The far boxes are the small blocks, not the terraces' long slabs.
+    let longest = |l: &Layout| {
+        l.masses
+            .iter()
+            .map(|m| 2.0 * m.footprint.half[0].max(m.footprint.half[1]))
+            .fold(0.0, f64::max)
+    };
+    assert!(longest(&dense) < 95.0, "{}", longest(&dense));
+    assert!(longest(&terraces) > 110.0, "{}", longest(&terraces));
+}

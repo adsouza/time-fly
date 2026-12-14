@@ -41,7 +41,10 @@ table below differs from the data. For the owner's review (Q8) at the end-of-M5 
   from the present-day family's towers, flats and suburbs; villages keep the band's family,
   except that from 1950, where it is timber and thatch (`coverage::MODERN_VILLAGE_ROWS`: Europe,
   North America, Australia, southern Chile, northern Eurasia), they build the modern family's
-  houses, and from 1970 the present-day family's suburban houses.
+  houses, and from 1970 the present-day family's suburban houses. A city district of 200
+  people a built hectare or more (GHS-POP at 1991 and Present: Karachi, Mumbai, Dhaka, Delhi)
+  builds from the dense family (`metro-dense`, `fabric::District::dense`): small blocks packed
+  with flat-roofed walk-ups painted pale, not the metro's terraces of brick under dark roofs.
 - **South Asia from 1000 BCE** (`settlement::south_asia`): from 1000 BCE (after the Harappan
   towns, through the Mauryas, Guptas and Cholas) to 1858 the Indus rows
   (`india`, `indus-valley`) build with the South Asian mud, thatch and country tile family. The
@@ -104,6 +107,7 @@ Task 17 builds them in this order, after the Indus family of Task 12:
 | Modern towns | `modern` |
 | Chibchan stone, cane and thatch | `chibchan` |
 | Present-day towns | `metro` |
+| Present-day dense cities | `metro-dense` |
 
 ## The table
 
