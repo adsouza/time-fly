@@ -60,9 +60,9 @@ pub struct LaunchArgs {
     /// adapts to the load. A bad or missing value goes to `unknown`.
     pub render_scale: Option<RenderScaleArg>,
     /// `--controls=classic|minecraft` (web: `?controls=minecraft`): which keys and mouse fly
-    /// ([`ControlScheme`]); absent, the classic throttle keys. A bad or missing value goes to
-    /// `unknown`.
-    pub controls: ControlScheme,
+    /// ([`ControlScheme`]); absent, the player's settings choose (`crate::settings`), else the
+    /// classic throttle keys. A bad or missing value goes to `unknown`.
+    pub controls: Option<ControlScheme>,
     /// `--target-fps N`: the frame rate the benchmarks check their frames against.
     pub target_fps: Option<u32>,
     /// `--window WxH`: the window's size in logical pixels (native only): on a 2× display a
@@ -358,7 +358,7 @@ pub fn parse_launch_args<I: IntoIterator<Item = String>>(args: I) -> LaunchArgs 
                     }))
                 .then(|| parsed.map_language = Some(v.to_owned())),
                 NOISE_FLAG => NoiseMode::parse(v).map(|m| parsed.noise = m),
-                CONTROLS_FLAG => ControlScheme::parse(v).map(|c| parsed.controls = c),
+                CONTROLS_FLAG => ControlScheme::parse(v).map(|c| parsed.controls = Some(c)),
                 RENDER_SCALE_FLAG => {
                     RenderScaleArg::parse(v).map(|s| parsed.render_scale = Some(s))
                 }
@@ -463,27 +463,24 @@ mod tests {
 
     #[test]
     fn minecraft_controls_are_opt_in_on_native_and_web() {
-        assert_eq!(
-            parse_launch_args(args(&[])).controls,
-            ControlScheme::Classic
-        );
+        assert_eq!(parse_launch_args(args(&[])).controls, None);
         for list in [
             &["--controls=minecraft"][..],
             &["--controls", "minecraft"],
             &["--no-dunes", "--controls=minecraft"],
         ] {
             let parsed = parse_launch_args(args(list));
-            assert_eq!(parsed.controls, ControlScheme::Minecraft, "{list:?}");
+            assert_eq!(parsed.controls, Some(ControlScheme::Minecraft), "{list:?}");
             assert!(parsed.unknown.is_empty(), "{list:?}");
         }
         assert_eq!(
             parse_launch_args(args(&["--controls=classic"])).controls,
-            ControlScheme::Classic
+            Some(ControlScheme::Classic)
         );
         for q in ["?controls=minecraft", "?new-flight&controls=minecraft"] {
             assert_eq!(
                 parse_query_args(q).controls,
-                ControlScheme::Minecraft,
+                Some(ControlScheme::Minecraft),
                 "{q}"
             );
         }
@@ -497,14 +494,11 @@ mod tests {
             &["--controls="],
         ] {
             let parsed = parse_launch_args(args(list));
-            assert_eq!(parsed.controls, ControlScheme::Classic, "{list:?}");
+            assert_eq!(parsed.controls, None, "{list:?}");
             assert_eq!(parsed.unknown.len(), 1, "{list:?}");
         }
         assert_eq!(parse_query_args("?controls").unknown.len(), 1);
-        assert_eq!(
-            parse_query_args("?controls=Minecraft").controls,
-            ControlScheme::Classic
-        );
+        assert_eq!(parse_query_args("?controls=Minecraft").controls, None);
     }
 
     #[test]
