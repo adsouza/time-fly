@@ -94,6 +94,20 @@ fn wing_at(a: &Airframe, f: f32, side: f32) -> Vec3 {
     Vec3::new(x - back, y + dihedral * half * f, side * half * f)
 }
 /// Propeller hubs, in model space.
+/// How a moving aircraft sounds: jets roar and propellers drone, the bigger the lower; on the
+/// ground (`gear` down) taxiing at part power.
+fn engine_voice(a: &Airframe, gear: f64) -> crate::audio::Voice {
+    use crate::audio::{Cue, Voice};
+    let cue = if is_jet(a) {
+        Cue::JetEngine
+    } else {
+        Cue::PropPlane
+    };
+    let rate = (30. / a.length.max(8.)).sqrt().clamp(0.75, 1.3) as f32;
+    let level = if gear > 0.5 { -8. } else { 0. };
+    Voice::pitched(cue, rate).at(level)
+}
+
 fn propellers(a: &Airframe) -> Vec<Vec3> {
     let (l, h) = (a.length as f32, axis_height(a));
     let nose = Vec3::new(0.5 * l + 0.25, h, 0.);
@@ -942,6 +956,14 @@ fn sync(
                 },
                 Transform::from_rotation(rot),
             ));
+            // Planes on the move (not parked at a stand) sound their engines: full in the air,
+            // quieter taxiing with the gear down.
+            if f.slot > i64::MIN + 100 {
+                commands.entity(id).insert(crate::audio::SoundLoop {
+                    voice: engine_voice(&frame, f.gear),
+                    at_m: f.position,
+                });
+            }
             s.planes.insert(key, id);
         }
     }
@@ -978,6 +1000,18 @@ mod tests {
                 assert!(widest < a.span as f32 * 0.5 + 1., "{m:?} {widest}");
             }
         }
+    }
+    #[test]
+    fn jets_roar_props_drone_and_small_planes_sound_higher() {
+        use crate::audio::Cue;
+        let a320 = engine_voice(&Model::A320.airframe(), 0.);
+        let cessna = engine_voice(&Model::Cessna172.airframe(), 0.);
+        let b747 = engine_voice(&Model::B747.airframe(), 0.);
+        assert_eq!(a320.cue, Cue::JetEngine);
+        assert_eq!(cessna.cue, Cue::PropPlane);
+        assert!(b747.rate < a320.rate && cessna.rate > 1.);
+        let taxiing = engine_voice(&Model::A320.airframe(), 1.);
+        assert!(taxiing.level_db < a320.level_db);
     }
     #[test]
     fn propellers_turn_only_on_propeller_types() {

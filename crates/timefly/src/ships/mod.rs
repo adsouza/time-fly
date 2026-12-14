@@ -750,10 +750,44 @@ fn stream_ships(
                 phase_m: v.starting_phase_m(slot, count, shown.path.length_m()),
                 wake,
             });
+            if let Some(voice) = kits::kit(&v.type_id).and_then(|k| boat_voice(&k, v.hull.length_m))
+            {
+                commands.entity(root).insert((
+                    crate::audio::SoundLoop {
+                        voice,
+                        at_m: DVec3::INFINITY,
+                    },
+                    crate::audio::Carried,
+                ));
+            }
             ships.entities.push(root);
             ships.entities.push(wake);
         }
     }
+}
+
+/// How a boat sounds under way: steamers and motor ships by their engines (the longer, the
+/// deeper), paddle steamers churning, rowed boats by their oars, sailing ships by their creaking
+/// timbers and rigging. Small canoes and rafts are silent.
+pub fn boat_voice(kit: &kits::VesselKit, length_m: f64) -> Option<crate::audio::Voice> {
+    use crate::audio::{Cue, Voice};
+    let deep = ((40.0 / length_m.max(5.0)).sqrt() as f32).clamp(0.6, 1.4);
+    Some(if !kit.funnels.is_empty() || kit.paddle_wheel.is_some() {
+        if length_m < 25.0 {
+            Voice::pitched(Cue::BoatMotor, deep)
+        } else {
+            Voice::pitched(Cue::ShipEngine, deep)
+        }
+    } else if kit.oars.is_some() {
+        Voice::of(Cue::Oars)
+    } else if !kit.masts.is_empty() {
+        Voice::pitched(Cue::SailCreak, deep.max(0.8)).at(if length_m < 15.0 { -6.0 } else { 0.0 })
+    } else if kit.cabins.is_empty() {
+        return None;
+    } else {
+        // A cabin and no masts, oars or funnel: a launch or motor boat.
+        Voice::pitched(Cue::BoatMotor, deep)
+    })
 }
 
 /// The sail's entity, a child of its boat.

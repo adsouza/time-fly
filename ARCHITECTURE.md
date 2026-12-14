@@ -713,6 +713,13 @@ animals borrow a living relative's call, slowed for size), llamas spit, clawing 
 bark, and each penguin colony's spot carries a din loop. Cue files load once the first region
 is shown, so the first dive doesn't compete with the globe's downloads.
 
+Vehicles carry loops: a train's engine chuffs, hums or drones at a rate that follows its speed
+and whistles, sounds its horn or rings its bell as it comes on (`railways::traffic`); cable
+cars and ropeway cabins, moving aircraft (jets or propellers, quieter taxiing) and boats under
+way (engines by hull length, oars, sailing ships' creaking timbers) sound too. A loop on an
+entity that moves by its transform is marked `audio::Carried`, and `place::follow_carriers`
+keeps its place on the entity (silent while hidden).
+
 ## Native and web
 
 The same code builds for both targets. The main differences are:

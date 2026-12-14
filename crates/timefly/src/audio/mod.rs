@@ -30,7 +30,7 @@ use std::{sync::Arc, time::Duration};
 
 pub use cues::{Cue, Voice};
 pub use mix::{SoundKey, SoundSettings};
-pub use place::{SoundAt, SoundLoop};
+pub use place::{Carried, SoundAt, SoundLoop};
 
 use crate::fly_camera::{BumpSurface, FlyBumped};
 use crate::terrain::view::RegionCamera;
@@ -80,6 +80,7 @@ impl Plugin for SoundPlugin {
                     play_bumps,
                     place::preload,
                     place::play_one_shots,
+                    place::follow_carriers,
                     place::run_loops,
                 )
                     .chain(),

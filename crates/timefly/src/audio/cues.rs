@@ -46,11 +46,39 @@ pub enum Cue {
     Boom,
     /// A penguin colony's din (a loop).
     PenguinColony,
+    /// A steam locomotive's chuffing (a loop; its rate follows the train's speed).
+    SteamTrain,
+    /// A diesel locomotive's engine and wheels (a loop).
+    DieselTrain,
+    /// An electric train's hum and wheels (a loop).
+    ElectricTrain,
+    /// A tram's or streetcar's motor and wheels (a loop).
+    Tram,
+    /// A steam whistle.
+    SteamWhistle,
+    /// A diesel or electric train's horn.
+    TrainHorn,
+    /// A tram's bell.
+    TramBell,
+    /// A cable car's or aerial ropeway's hum and clatter (a loop).
+    CableCar,
+    /// A propeller aircraft's engines (a loop).
+    PropPlane,
+    /// A jet aircraft's engines (a loop).
+    JetEngine,
+    /// A ship's engine, deep and slow (a loop).
+    ShipEngine,
+    /// A small motor boat (a loop).
+    BoatMotor,
+    /// A sailing ship's creaking timbers and rigging (a loop).
+    SailCreak,
+    /// Oars pulling through water (a loop).
+    Oars,
 }
 
 impl Cue {
     /// Every cue, for preloading and the tests.
-    pub const ALL: [Cue; 20] = [
+    pub const ALL: [Cue; 34] = [
         Cue::Songbird,
         Cue::Raptor,
         Cue::Parrot,
@@ -71,6 +99,20 @@ impl Cue {
         Cue::Bellow,
         Cue::Boom,
         Cue::PenguinColony,
+        Cue::SteamTrain,
+        Cue::DieselTrain,
+        Cue::ElectricTrain,
+        Cue::Tram,
+        Cue::SteamWhistle,
+        Cue::TrainHorn,
+        Cue::TramBell,
+        Cue::CableCar,
+        Cue::PropPlane,
+        Cue::JetEngine,
+        Cue::ShipEngine,
+        Cue::BoatMotor,
+        Cue::SailCreak,
+        Cue::Oars,
     ];
 
     /// The cue's files under `assets/sounds/`.
@@ -101,6 +143,23 @@ impl Cue {
             Bellow => &["animals/bellow_1.ogg", "animals/bellow_2.ogg"],
             Boom => &["animals/boom_1.ogg"],
             PenguinColony => &["animals/penguin_colony.ogg"],
+            SteamTrain => &["vehicles/steam_train.ogg"],
+            DieselTrain => &["vehicles/diesel_train.ogg"],
+            ElectricTrain => &["vehicles/electric_train.ogg"],
+            Tram => &["vehicles/tram.ogg"],
+            SteamWhistle => &[
+                "vehicles/steam_whistle_1.ogg",
+                "vehicles/steam_whistle_2.ogg",
+            ],
+            TrainHorn => &["vehicles/train_horn_1.ogg", "vehicles/train_horn_2.ogg"],
+            TramBell => &["vehicles/tram_bell_1.ogg"],
+            CableCar => &["vehicles/cable_car.ogg"],
+            PropPlane => &["vehicles/prop_plane.ogg"],
+            JetEngine => &["vehicles/jet_engine.ogg"],
+            ShipEngine => &["vehicles/ship_engine.ogg"],
+            BoatMotor => &["vehicles/boat_motor.ogg"],
+            SailCreak => &["vehicles/sail_creak.ogg"],
+            Oars => &["vehicles/oars.ogg"],
         }
     }
 
@@ -114,12 +173,34 @@ impl Cue {
             Raptor | Ape | Growl | BearGrowl | Boom => 180.0,
             Trumpet | Bellow => 300.0,
             PenguinColony => 400.0,
+            SailCreak | Oars => 60.0,
+            CableCar | TramBell => 150.0,
+            Tram | BoatMotor => 250.0,
+            DieselTrain | ElectricTrain | ShipEngine => 500.0,
+            SteamTrain => 700.0,
+            PropPlane | SteamWhistle | TrainHorn => 1500.0,
+            JetEngine => 2500.0,
         }
     }
 
     /// Whether the cue loops while its source is near, rather than playing once.
     pub fn loops(self) -> bool {
-        matches!(self, Cue::PenguinColony)
+        use Cue::*;
+        matches!(
+            self,
+            PenguinColony
+                | SteamTrain
+                | DieselTrain
+                | ElectricTrain
+                | Tram
+                | CableCar
+                | PropPlane
+                | JetEngine
+                | ShipEngine
+                | BoatMotor
+                | SailCreak
+                | Oars
+        )
     }
 }
 

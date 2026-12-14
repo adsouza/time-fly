@@ -287,6 +287,134 @@
       "source": "https://freesound.org/people/craigsmith/sounds/437949/",
       "licence": "CC0-1.0",
       "edits": "cut 3.61-5.88 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "vehicles/boat_motor.ogg",
+      "title": "River Motor Boat Jungle Cruise.wav",
+      "author": "paulprit",
+      "source": "https://freesound.org/people/paulprit/sounds/507443/",
+      "licence": "CC0-1.0",
+      "edits": "cut 1.00-11.00 s, mono 44.1 kHz, 50 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "vehicles/cable_car.ogg",
+      "title": "Tram_4.mp3",
+      "author": "SoundAppProject",
+      "source": "https://freesound.org/people/SoundAppProject/sounds/537562/",
+      "licence": "CC0-1.0",
+      "edits": "cut 3.00-15.00 s, mono 44.1 kHz, 60 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "vehicles/diesel_train.ogg",
+      "title": "Train Track Joints Slow (Loop)",
+      "author": "KayleRustone",
+      "source": "https://freesound.org/people/KayleRustone/sounds/474977/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.30-12.30 s, mono 44.1 kHz, 40 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "vehicles/electric_train.ogg",
+      "title": "subway train passing (seamless)",
+      "author": "msx2plus",
+      "source": "https://freesound.org/people/msx2plus/sounds/678348/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.00-7.90 s, mono 44.1 kHz, 40 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "vehicles/jet_engine.ogg",
+      "title": "Idle F-22 Jet Plane.flac",
+      "author": "qubodup",
+      "source": "https://freesound.org/people/qubodup/sounds/187734/",
+      "licence": "CC0-1.0",
+      "edits": "cut 2.00-14.00 s, mono 44.1 kHz, 40 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "vehicles/oars.ogg",
+      "title": "rowrow.mp3",
+      "author": "theredshore",
+      "source": "https://freesound.org/people/theredshore/sounds/83977/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.00-9.80 s, mono 44.1 kHz, 60 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "vehicles/prop_plane.ogg",
+      "title": "Bi-plane flyby.wav",
+      "author": "itinerantmonk108",
+      "source": "https://freesound.org/people/itinerantmonk108/sounds/648720/",
+      "licence": "CC0-1.0",
+      "edits": "cut 3.00-11.00 s, mono 44.1 kHz, 50 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "vehicles/sail_creak.ogg",
+      "title": "Slow wooden creaks x5",
+      "author": "peridactyloptrix",
+      "source": "https://freesound.org/people/peridactyloptrix/sounds/218163/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.00-15.00 s, mono 44.1 kHz, 60 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "vehicles/ship_engine.ogg",
+      "title": "ship engine.wav",
+      "author": "monotraum",
+      "source": "https://freesound.org/people/monotraum/sounds/253606/",
+      "licence": "CC0-1.0",
+      "edits": "cut 4.00-16.00 s, mono 44.1 kHz, 30 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "vehicles/steam_train.ogg",
+      "title": "Steam engine",
+      "author": "SamsterBirdies",
+      "source": "https://freesound.org/people/SamsterBirdies/sounds/558259/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.20-7.60 s, mono 44.1 kHz, 40 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "vehicles/steam_whistle_1.ogg",
+      "title": "Steam Whistle.mp3",
+      "author": "Bidone",
+      "source": "https://freesound.org/people/Bidone/sounds/71778/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.00-3.20 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "vehicles/steam_whistle_2.ogg",
+      "title": "steam_locomotive_distant.aif",
+      "author": "Heigh-hoo",
+      "source": "https://freesound.org/people/Heigh-hoo/sounds/9923/",
+      "licence": "CC0-1.0",
+      "edits": "cut 16.50-23.00 s, mono 44.1 kHz, 200 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "vehicles/train_horn_1.ogg",
+      "title": "Train horn",
+      "author": "L83",
+      "source": "https://freesound.org/people/L83/sounds/455157/",
+      "licence": "CC0-1.0",
+      "edits": "cut 1.35-4.65 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "vehicles/train_horn_2.ogg",
+      "title": "Trainwhistle SBB Re 420 euroblues.wav",
+      "author": "euroblues",
+      "source": "https://freesound.org/people/euroblues/sounds/20065/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.03-2.68 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "vehicles/tram.ogg",
+      "title": "Tram on San Francisco's Market Street",
+      "author": "mhtaylor67",
+      "source": "https://freesound.org/people/mhtaylor67/sounds/237501/",
+      "licence": "CC0-1.0",
+      "edits": "cut 2.00-14.00 s, mono 44.1 kHz, 50 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "vehicles/tram_bell_1.ogg",
+      "title": "11-3 Tram bell",
+      "author": "16HPanskaWillheimova_Sara",
+      "source": "https://freesound.org/people/16HPanskaWillheimova_Sara/sounds/497561/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.00-2.40 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
     }
   ]
 }

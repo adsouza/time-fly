@@ -117,6 +117,31 @@ fn service<const TRAM: bool>(
     }
 }
 
+/// What a train led by `engine` sounds like as it runs (a loop) and as it comes on (a whistle,
+/// horn or bell).
+fn sounds(engine: Car, tram: bool) -> (crate::audio::Voice, crate::audio::Voice) {
+    use crate::audio::{Cue, Voice};
+    if tram {
+        return (Voice::of(Cue::Tram), Voice::of(Cue::TramBell));
+    }
+    if engine.funnel().is_some() {
+        return (Voice::of(Cue::SteamTrain), Voice::of(Cue::SteamWhistle));
+    }
+    match engine {
+        Diesel | Hood => (Voice::of(Cue::DieselTrain), Voice::of(Cue::TrainHorn)),
+        // A high-speed set's horn is higher; metros and monorails hum more quietly.
+        Bullet | Express => (
+            Voice::pitched(Cue::ElectricTrain, 1.1),
+            Voice::pitched(Cue::TrainHorn, 1.15),
+        ),
+        Electric => (Voice::of(Cue::ElectricTrain), Voice::of(Cue::TrainHorn)),
+        _ => (
+            Voice::of(Cue::ElectricTrain).at(-4.),
+            Voice::pitched(Cue::TrainHorn, 1.2).at(-8.),
+        ),
+    }
+}
+
 #[cfg(test)]
 impl Networks<false> {
     pub(super) fn nearby_service(&self, class: u8, eye: Vec3) -> Option<u8> {
@@ -150,7 +175,22 @@ impl Run {
         self.speed += (target - self.speed).clamp(-2. * dt, dt);
         self.nose += self.speed * dt;
     }
-    fn place(&self, commands: &mut Commands, time: f32) {
+    fn place(&self, commands: &mut Commands, time: f32, origin: DVec3, tram: bool) {
+        let engine = self.stock[0];
+        let (voice, _) = sounds(engine, tram);
+        // Chuffs (and motors) quicken with the train, from half rate at a crawl.
+        let pace = (self.speed / self.cruise.max(1.)).clamp(0., 1.);
+        let rate = if engine.funnel().is_some() {
+            0.5 + 0.7 * pace
+        } else {
+            0.8 + 0.3 * pace
+        };
+        commands
+            .entity(self.root)
+            .try_insert(crate::audio::SoundLoop {
+                voice: crate::audio::Voice { rate, ..voice },
+                at_m: origin + self.route.at(self.nose - engine.length() / 2.).as_dvec3(),
+            });
         let mut front = self.nose;
         for (i, (&id, &car)) in self.cars.iter().zip(self.stock).enumerate() {
             let mut pose = self.route.pose(front - car.length() / 2., car.length());
@@ -166,7 +206,6 @@ impl Run {
                 Vec3::new(c, s, 0.) * (r * 0.54),
             ));
         }
-        let engine = self.stock[0];
         if let Some(stack) = engine.funnel() {
             for (i, &id) in self.smoke.iter().enumerate() {
                 let t = (time * 0.6 + i as f32 / self.smoke.len() as f32).fract();
@@ -301,7 +340,7 @@ impl Dispatcher {
                     state.run = None;
                     state.wait = 4.;
                 } else {
-                    run.place(commands, view.time.elapsed_secs());
+                    run.place(commands, view.time.elapsed_secs(), view.origin, TRAM);
                 }
                 continue;
             }
@@ -309,6 +348,7 @@ impl Dispatcher {
             if state.wait > 0. {
                 continue;
             }
+            let resumed = resume.as_ref().map(|_| ());
             let (route, stock, speed, cruise, nose) =
                 if let Some((route, stock, speed, cruise)) = resume {
                     let nose = route.nearest;
@@ -353,7 +393,23 @@ impl Dispatcher {
                 smoke: vec![],
             };
             run.spawn(commands, meshes, materials, view.origin);
-            run.place(commands, view.time.elapsed_secs());
+            run.place(commands, view.time.elapsed_secs(), view.origin, TRAM);
+            // A new train (not one carried over a tile change) whistles or sounds its horn
+            // as it comes on.
+            if resumed.is_none() {
+                let call = crate::audio::SoundAt {
+                    voice: sounds(stock[0], TRAM).1,
+                    at_m: view.origin + run.route.at(run.nose).as_dvec3(),
+                };
+                // Only where the sound messages are registered (not in bare test worlds).
+                commands.queue(move |world: &mut World| {
+                    if let Some(mut calls) =
+                        world.get_resource_mut::<Messages<crate::audio::SoundAt>>()
+                    {
+                        calls.write(call);
+                    }
+                });
+            }
             state.run = Some(run);
         }
     }
@@ -433,6 +489,22 @@ impl Run {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn steam_chuffs_and_whistles_diesels_and_electrics_sound_horns_trams_ring() {
+        use crate::audio::Cue;
+        assert_eq!(
+            sounds(Pacific, false),
+            (
+                crate::audio::Voice::of(Cue::SteamTrain),
+                crate::audio::Voice::of(Cue::SteamWhistle)
+            )
+        );
+        assert_eq!(sounds(Hood, false).1.cue, Cue::TrainHorn);
+        assert_eq!(sounds(Bullet, false).0.cue, Cue::ElectricTrain);
+        assert_eq!(sounds(Pcc, true).1.cue, Cue::TramBell);
+        assert!(sounds(Bullet, false).1.rate > sounds(Electric, false).1.rate);
+    }
 
     #[test]
     fn metro_stock_follows_the_survey_and_fits_the_shortest_route() {
@@ -665,7 +737,7 @@ mod tests {
                 smoke: vec![],
             };
             run.advance(1.);
-            run.place(&mut world.commands(), 1.);
+            run.place(&mut world.commands(), 1., DVec3::ZERO, false);
             world.flush();
             let mut front = 200. + cruise;
             for (i, (&id, car)) in run.cars.iter().zip(stock).enumerate() {

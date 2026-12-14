@@ -169,12 +169,24 @@ fn sync(
             RenderLayers::layer(TERRAIN_LAYER),
         ));
         let cabin = meshes.add(model::cabin(line));
+        // An aerial tram's two big cabins hum and clatter at the towers; a gondola line's many
+        // small ones are quieter each (the loudest few are heard).
+        let voice = if line.tram {
+            crate::audio::Voice::pitched(crate::audio::Cue::CableCar, 0.9)
+        } else {
+            crate::audio::Voice::pitched(crate::audio::Cue::CableCar, 1.15).at(-8.)
+        };
         for car in Run::cars(run, line) {
             root.with_child((
                 Mesh3d(cabin.clone()),
                 MeshMaterial3d(material.clone()),
                 RenderLayers::layer(TERRAIN_LAYER),
                 car,
+                crate::audio::SoundLoop {
+                    voice,
+                    at_m: DVec3::INFINITY,
+                },
+                crate::audio::Carried,
             ));
         }
         state.roots.insert(line.id, root.id());

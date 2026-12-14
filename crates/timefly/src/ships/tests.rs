@@ -771,3 +771,29 @@ fn a_dated_obstruction_breaks_the_route_between_samples() {
     assert_eq!(before[0].points(), &pts[..3]);
     assert_eq!(before[1].points(), &pts[3..]);
 }
+
+#[test]
+fn steamers_sound_engines_rowed_boats_oars_and_sailing_ships_creak() {
+    use crate::audio::Cue;
+    let mut cues = std::collections::BTreeSet::new();
+    for v in shipped_vessels() {
+        let Some(kit) = kits::kit(&v.type_id) else {
+            continue;
+        };
+        let voice = boat_voice(&kit, v.hull.length_m);
+        if !kit.funnels.is_empty() {
+            let cue = voice.unwrap().cue;
+            assert!(matches!(cue, Cue::ShipEngine | Cue::BoatMotor), "{}", v.id);
+        } else if kit.oars.is_some() {
+            assert_eq!(voice.unwrap().cue, Cue::Oars, "{}", v.id);
+        }
+        if let Some(voice) = voice {
+            assert!(voice.rate.is_finite() && voice.rate > 0., "{}", v.id);
+            cues.insert(voice.cue);
+        }
+    }
+    assert!(
+        cues.contains(&Cue::SailCreak) && cues.contains(&Cue::ShipEngine),
+        "{cues:?}"
+    );
+}
