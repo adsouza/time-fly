@@ -124,7 +124,7 @@ Nunaat is the game’s preferred short form. English jurisdiction labels, Arctic
 
 ## Modern states and provinces
 
-India, China and Russia use three display levels. The country is level 1, the state, province, federal subject or equivalent is level 2, and a metro area, county or district is level 3. The flight shows the most specific name first. At high altitude only the country remains in the political line. Dated regional rules for Kashmir, Tibet, Taiwan and occupied parts of Ukraine still take priority.
+India, China, Russia and the United States use three display levels. The country is level 1, the state, province, federal subject or equivalent is level 2, and a metro area, county or district is level 3. The flight shows the most specific name first. At high altitude only the country remains in the political line. Dated regional rules for Kashmir, Tibet, Taiwan and occupied parts of Ukraine still take priority.
 
 | Sample at the 2026 stop | Place line | Regional jurisdiction line | High altitude |
 | --- | --- | --- | --- |
@@ -141,7 +141,16 @@ The survey retains its own administrative levels. The game reads the active coun
 
 The survey’s modern Russia record starts on 26 December 1991. The game shows the federal subject (usually OHM level 4) and skips the larger federal district grouping. Where an autonomous okrug sits inside an oblast in the survey, the okrug takes the regional slot. For example, Salekhard shows Yamalo-Nenets Autonomous Okrug instead of Tyumen Oblast. The most specific local division wins, so Tverskoy District takes precedence over Moscow’s Central Administrative Okrug. The English map supplies translations for Moscow districts that have only Russian names in the survey.
 
-The US keeps its existing survey hierarchy, with a state preferred over a county from the 1991 stop.
+The United States uses the same three levels at every stop from 1783, when the survey's country record is named United States. The state, territory or district (OHM level 4) comes second and the county, parish, borough or consolidated city-county (OHM level 6) third. Cities (level 8) stay on the place line. The survey also groups the country with its overseas territories as a level 1 “United States Empire”, which the caption skips. A state keeps its slot beside a city of the same name, and a city-county named like the city on the place line is shown once. The survey records Washington, D.C. twice, so the federal district appears once. Hawaiʻi keeps its own territory and state wording, with the survey's county added in front.
+
+| Sample | Place line | Regional jurisdiction line | High altitude |
+| --- | --- | --- | --- |
+| Columbus, Ohio, 1857 | — | Franklin County · Ohio · United States | United States |
+| Denver, 1857 | — | Arapahoe County · Kansas Territory · United States | United States |
+| St. Louis, 1929 | St. Louis | Missouri · United States | United States |
+| Manhattan, 1991 | New York | New York County · New York · United States | United States |
+| Kailua, Oʻahu, 1929 | — | Honolulu County · Territory of Hawaiʻi · United States | United States |
+| San Juan, 2026 | San Juan | Puerto Rico · United States | United States |
 
 The [mainland province supplement](china-provinces.json) covers 30 provincial divisions using Natural Earth 5.1.2. The regional baker generates both outline files together. From the 1991 stop the game uses these approximate outlines for English names and to fill missing provinces in other map languages. Chongqing uses Sichuan until the [municipality’s inauguration on 18 June 1997](https://cq.gov.cn/zjcq/sqgk/cqsq/202412/t20241231_14378256.html). Hong Kong and Macao have their own geographic selectors.
 
