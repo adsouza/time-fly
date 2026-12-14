@@ -34,6 +34,7 @@ mod grid_load;
 pub mod hydro;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod hydro_check;
+pub mod idle_views;
 pub mod landmarks;
 pub mod landuse;
 pub mod plants;
@@ -309,7 +310,10 @@ pub fn app(
     // After `DefaultPlugins`, whose clipboard the notice's copyable text would otherwise add first.
     diagnostics::add_pending_in_game_notice(&mut app);
     app.add_plugins((
-        clusters::NoClusteringPlugin,
+        (
+            clusters::NoClusteringPlugin,
+            idle_views::IdleViewTexturesPlugin,
+        ),
         time::TimePlugin,
         GlobeDataPlugin::default(),
         (
