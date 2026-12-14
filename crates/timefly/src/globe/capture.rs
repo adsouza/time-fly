@@ -22,12 +22,15 @@ use timefly_core::geo::{geo_to_render, latlon_to_geo};
 use timefly_core::flight::cloud::globe_exaggeration;
 use timefly_core::formats::read_tfgrid;
 
+use super::clip::{CLIP_ACTIVE_KM, CLIP_MAX_TILES, CLIP_TILE_RADIUS_M, GlobeClip, clip_focus};
 use super::{
     EARTH_RADIUS_KM, GlobeCamera, GlobeDebugView, GlobeExaggeration, GlobePlugin, GlobeRenderStatus,
 };
 use crate::data::GlobeDataPlugin;
-use crate::region::tiles::{OVERVIEW_PATH, TILE_MANIFEST_PATH, TileCache, TileManifest};
+use crate::region::globe_tiles::GlobeTileWants;
+use crate::region::tiles::{OVERVIEW_PATH, TILE_MANIFEST_PATH, TileCache, TileManifest, tile_path};
 use crate::time::{GlobeTime, GlobeTimeWriter, TimeChangeCause, TimePlugin};
+use timefly_core::region::clip::Clipmap;
 
 /// Rendering, loading and capture together must finish within this.
 const TIMEOUT: Duration = Duration::from_secs(120);
@@ -122,6 +125,7 @@ pub struct CaptureSession {
     app: App,
     target: Handle<Image>,
     interactive: bool,
+    asset_root: PathBuf,
 }
 
 impl CaptureSession {
@@ -178,6 +182,7 @@ impl CaptureSession {
             app,
             target,
             interactive: false,
+            asset_root: asset_root.to_path_buf(),
         };
         // Spawn the camera, then aim it at the target.
         let deadline = Instant::now() + TIMEOUT;
@@ -269,6 +274,9 @@ impl CaptureSession {
                     *t = Transform::from_translation(sun).looking_at(Vec3::ZERO, Vec3::Y);
                 }
                 placed = lights.iter(world).next().is_some();
+                if placed {
+                    preload_clip_tiles(world, &self.asset_root, eye, target);
+                }
             }
             self.step();
             let world = self.app.world_mut();
@@ -277,7 +285,12 @@ impl CaptureSession {
                 GlobeRenderStatus::Interactive { .. } => self.interactive = true,
                 _ => {}
             }
-            if self.interactive && placed {
+            // The tile clipmap fills and fades in over several frames.
+            let clip_ready = world.resource::<GlobeClip>().ready(
+                &world.resource::<GlobeTileWants>().0,
+                world.resource::<TileCache>(),
+            );
+            if self.interactive && placed && clip_ready {
                 settle += 1;
             }
             if !requested && settle >= SETTLE_FRAMES {
@@ -306,10 +319,41 @@ impl CaptureSession {
     }
 }
 
+/// Reads the tiles the globe's clipmap will want for a shot from `eye` toward `target` into the
+/// [`TileCache`] (the game streams them through the region loader, which capture lacks).
+fn preload_clip_tiles(world: &mut World, asset_root: &std::path::Path, eye: Vec3, target: Vec3) {
+    let (lat, lon, altitude_km) =
+        clip_focus(eye.as_dvec3(), (target - eye).as_dvec3(), EARTH_RADIUS_KM);
+    if altitude_km >= CLIP_ACTIVE_KM || !world.contains_resource::<TileCache>() {
+        return;
+    }
+    let Some(manifest) = read_manifest(asset_root) else {
+        return;
+    };
+    let keys = Clipmap::new().tiles_wanted(lat, lon, CLIP_TILE_RADIUS_M, CLIP_MAX_TILES);
+    let mut cache = world.resource_mut::<TileCache>();
+    for &key in &keys {
+        if cache.contains(key) {
+            continue;
+        }
+        let path = asset_root.join(manifest.payload_path(&tile_path(key.0, key.1)));
+        let grid = std::fs::read(&path)
+            .ok()
+            .and_then(|bytes| read_tfgrid(&bytes).ok());
+        if let Some(grid) = grid {
+            let _ = cache.insert(key, Arc::new(grid), &keys);
+        }
+    }
+}
+
+fn read_manifest(asset_root: &std::path::Path) -> Option<TileManifest> {
+    let manifest = std::fs::read(asset_root.join(TILE_MANIFEST_PATH)).ok()?;
+    TileManifest::parse(&manifest).ok()
+}
+
 /// The tile cache holding just the bake's overview under `asset_root`, if it has one.
 fn overview_cache(asset_root: &std::path::Path) -> Option<TileCache> {
-    let manifest = std::fs::read(asset_root.join(TILE_MANIFEST_PATH)).ok()?;
-    let manifest = TileManifest::parse(&manifest).ok()?;
+    let manifest = read_manifest(asset_root)?;
     let bytes = std::fs::read(asset_root.join(manifest.payload_path(OVERVIEW_PATH))).ok()?;
     let grid = read_tfgrid(&bytes).ok()?;
     let mut cache = TileCache::default();

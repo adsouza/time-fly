@@ -10,6 +10,7 @@ pub mod application;
 pub mod args;
 pub mod art;
 mod asset_retry;
+pub mod audio;
 pub mod bench;
 pub mod boulders;
 pub mod build_features;
@@ -348,6 +349,10 @@ pub fn app(
     ));
     application::position::install(&mut app);
     app.add_plugins(ShotRestorePlugin);
+    // Plain play makes sound; the benches, headless tools and capture tours stay silent.
+    if audio::plays_sound(&args, bench.is_some()) {
+        app.add_plugins(audio::SoundPlugin);
+    }
     #[cfg(not(target_arch = "wasm32"))]
     app.add_systems(Startup, task_pools::log_sizes(pool_sizes));
     #[cfg(not(target_arch = "wasm32"))]

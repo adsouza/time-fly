@@ -14,8 +14,9 @@ was cut through what was left of it, and the rest drained as the IJ polders. Ams
 front grew out over it: the western islands (1611 to 1615), the eastern islands (1650s), the
 Westerdok (1834), the station islands (1870s, the station opened 1889), the docks east of them
 (1875 to 1904), the north bank (Buiksloterham 1832 to 1851, Nieuwendammerham 1879, Zeeburg
-about 1900). Every year from the IJ polders to Zeeburg falls between the 1776 and 1929 stops,
-so OLD_IJ is one piece (water before IJ_DRAINED); the islands are pieces of their own, and IJburg
+about 1900). Every year from the IJ polders to Zeeburg but the Westerdok's and Buiksloterham's
+falls between the 1857 and 1929 stops, so OLD_IJ is one piece (water before IJ_DRAINED; those
+two, small beside it and with no outline of their own on the map, are drawn with it); the islands are pieces of their own, and IJburg
 (raised from the IJmeer from 1999) another. The IJ's old shore is drawn by hand along its dikes
 as OpenStreetMap still names them (the Spaarndammerdijk, the Slaperdijk, the Zeedijk, the
 Westzanerdijk, the Noorder IJ- en Zeedijk, the Buiksloterdijk, the Nieuwendammerdijk, the
@@ -209,7 +210,7 @@ def trace(harbours_path):
     out += piece("amsterdam-eastern-islands", "Amsterdam's eastern islands: Kattenburg, Wittenburg and Oostenburg", 1658, EASTERN_SOURCE, eastern)
     ij = hand(OLD_IJ).difference(western.union(eastern).buffer(1.0))
     out += piece("amsterdam-old-ij", "The IJ before the North Sea Canal, its polders and Amsterdam's docks", IJ_DRAINED,
-                 "Any year between the 1776 and 1929 stops draws the same. " + IJ_SOURCE, ij)
+                 "Any year between the 1857 and 1929 stops draws the same; the Westerdok (1834) and Buiksloterham (1851), made before the 1857 stop, are drawn with the rest (approximate). " + IJ_SOURCE, ij)
     ijburg = unary_union(areas["IJburg"])
     out += piece("amsterdam-ijburg", "IJburg's islands in the IJmeer", 2005,
                  "Any year between the 1991 stop and Present draws the same. " + IJBURG_SOURCE, ijburg)

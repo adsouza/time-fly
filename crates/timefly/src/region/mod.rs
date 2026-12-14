@@ -39,6 +39,7 @@
 pub mod canals;
 pub mod frames;
 pub mod generate;
+pub mod globe_tiles;
 mod job;
 pub mod launch;
 pub mod navigate;
@@ -528,6 +529,8 @@ impl Plugin for RegionPlugin {
             .init_resource::<TileCache>()
             .init_resource::<FrameCache>()
             .init_resource::<TileIndex>()
+            .init_resource::<globe_tiles::GlobeTileWants>()
+            .init_resource::<globe_tiles::GlobeTileLoads>()
             .init_resource::<RegionSettings>()
             .init_resource::<LargeGenBudget>()
             .init_resource::<PendingRegion>()
@@ -554,6 +557,7 @@ impl Plugin for RegionPlugin {
                     start_region_request,
                     poll_tile_manifest,
                     poll_overview,
+                    globe_tiles::stream_globe_tiles,
                     advance_frames,
                     advance_tiles,
                     advance_climate,

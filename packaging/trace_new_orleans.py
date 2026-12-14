@@ -110,7 +110,7 @@ DUG = [
      "at Bayou La Loutre, its channel still water)",
      [("Mississippi River-Gulf Outlet", (-89.925, -89.60))]),
     ("harvey-canal", "The Harvey Canal", 1839,
-     "Any year between the 1776 and 1929 stops draws the same. Campanella, 'Tunnels and the "
+     "Any year between the 1776 and 1857 stops draws the same. Campanella, 'Tunnels and the "
      "Intracoastal Waterway', Geographies of New Orleans, 2024 (Nicholas Noël Destréhan began "
      "digging it in 1839; the federal government bought it in 1924 and locked it in 1934)",
      [("Harvey Canal No. 1", None)]),

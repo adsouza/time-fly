@@ -310,6 +310,44 @@ mod tests {
     }
 
     #[test]
+    fn harbour_fill_under_way_in_1857_stands_by_its_stage() {
+        let p = shipped();
+        let water = |lat, lon, year| unmade_m(p, lat, lon, year).is_some();
+        // Filled between the 1776 and 1857 stops: Lower Manhattan out to West Street, the
+        // Village's Hudson shore, the East River shipyards below 14th Street, Boston's South End
+        // between the Neck and Tremont Street, and Yerba Buena Cove's inner half.
+        for (lat, lon) in [
+            (40.7150, -74.0118),
+            (40.7330, -74.0097),
+            (40.7245, -73.9765),
+            (42.3420, -71.0718),
+            (37.7935, -122.4010),
+        ] {
+            assert!(
+                water(lat, lon, 1776.0) && !water(lat, lon, 1857.0),
+                "{lat} {lon}"
+            );
+        }
+        // Still water in 1857, filled by 1929: the Battery beside Castle Garden, Stuyvesant Cove,
+        // the South End beyond Tremont Street and east of the Neck, Yerba Buena Cove beyond Front
+        // Street, Harsimus Cove and the head of Darling Harbour.
+        for (lat, lon) in [
+            (40.7030, -74.0155),
+            (40.7320, -73.9730),
+            (42.3443, -71.0790),
+            (42.3430, -71.0637),
+            (37.7945, -122.3955),
+            (40.7250, -74.0330),
+            (-33.8765, 151.2015),
+        ] {
+            assert!(
+                water(lat, lon, 1857.0) && !water(lat, lon, 1929.0),
+                "{lat} {lon}"
+            );
+        }
+    }
+
+    #[test]
     fn new_orleans_lakefront_and_canals_stand_by_their_dates() {
         let p = shipped();
         let water = |lat, lon, year| unmade_m(p, lat, lon, year).is_some();

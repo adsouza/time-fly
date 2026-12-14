@@ -88,7 +88,7 @@ use bevy::math::DVec3;
 use bevy::platform::time::Instant;
 use bevy::prelude::*;
 use timefly_core::deep_time::YearsBp;
-use timefly_core::flight::altitudes::HOP_ALTITUDE_M;
+use timefly_core::flight::altitudes::{DIVE_ALTITUDE_KM, HOP_ALTITUDE_M};
 use timefly_core::flight::globe::GlobeFlight;
 use timefly_core::geo::{RenderDir, geo_to_render, latlon_to_geo};
 use timefly_core::region::frame::{EARTH_RADIUS_M, RegionFrame};
@@ -139,6 +139,8 @@ pub const YAW_TOLERANCE_DEG: f32 = 3.0;
 pub const CRUISE_AGL_M: f32 = 20_000.0;
 /// The turn keys rest within this of the wanted heading (degrees), so they never chatter.
 const TURN_DEADBAND_DEG: f64 = 1.5;
+/// Unsettled over the region, the scripted fly stops descending this far (km) above the dive.
+const DIVE_HOLD_KM: f64 = 50.0;
 /// Over the globe, the forward cruise flies only while the heading is within this of the region's bearing
 /// (degrees): a fly facing away turns first.
 const FACE_DEG: f64 = 10.0;
@@ -418,7 +420,9 @@ pub fn globe_axes(flight: &GlobeFlight, target: DVec3) -> FlightAxes {
     if err.abs() < FACE_DEG.to_radians() {
         axes.move_local += forward;
     }
-    if arrived {
+    // Close to the dive it holds its height until settled: from a climb's end at the cloud top
+    // there is too little height left to steer in on the way down.
+    if arrived && flight.altitude_km > DIVE_ALTITUDE_KM + DIVE_HOLD_KM {
         axes.move_local += down;
     }
     axes

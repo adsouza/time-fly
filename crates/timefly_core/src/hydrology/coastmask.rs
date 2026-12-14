@@ -1135,8 +1135,8 @@ mod harbour_tests {
         for (place, lat, lon, made) in [
             ("the West Side Yard", 40.7520, -74.0055, 1870.0),
             ("the Javits Center", 40.7577, -74.0026, 1870.0),
-            ("West Street in the Village", 40.7330, -74.0100, 1870.0),
-            ("Avenue D at 10th Street", 40.7260, -73.9755, 1870.0),
+            ("West Street in the Village", 40.7330, -74.0100, 1835.0),
+            ("Avenue D at 10th Street", 40.7260, -73.9755, 1840.0),
             ("the United Nations", 40.7489, -73.9680, 1870.0),
             ("Ellis Island's south side", 40.6980, -74.0420, 1900.0),
             ("Governors Island's south half", 40.6870, -74.0220, 1910.0),

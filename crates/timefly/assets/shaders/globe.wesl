@@ -26,6 +26,10 @@ struct GlobeParams {
     detail: vec4<f32>,
     // Detail seeds: (region seed for geographic keys, 0, 0, 0).
     seeds: vec4<u32>,
+    // The tile clipmap's valid nodes per level (timefly_core::region::clip): (first row, first
+    // column, rows, columns) of the 1' and 2' levels; no rows when the level is unused.
+    clip_fine: vec4<f32>,
+    clip_coarse: vec4<f32>,
 }
 
 fn debug_view() -> bool {
@@ -55,6 +59,17 @@ fn plate_id_color(index: u32) -> vec4<f32> {
 // The 5' present-day overview (R16Float, its node lattice as texels).
 @group(constants::MATERIAL_BIND_GROUP) @binding(7) var overview: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(8) var overview_sampler: sampler;
+}
+
+@if(PLATE_PIECES || RECENT_GLOBE) {
+// The tile clipmap (timefly_core::region::clip): 1' and 2' ETOPO tile nodes near the fly
+// (R16Float, toroidal: node (row, col) at texel (row, col) mod CLIP_SIZE, repeat sampling), and
+// each 5-degree tile's weight (R8Unorm, 72 x 36, a texel per tile): 1 once its nodes are its own.
+@group(constants::MATERIAL_BIND_GROUP) @binding(9) var clip_fine: texture_2d<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(10) var clip_sampler: sampler;
+@group(constants::MATERIAL_BIND_GROUP) @binding(11) var clip_coarse: texture_2d<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(12) var tile_weights: texture_2d<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(13) var tile_weight_sampler: sampler;
 }
 
 @if(RECENT_GLOBE) {
@@ -325,6 +340,61 @@ fn overview_m(d: vec3<f32>) -> f32 {
     let node = vec2<f32>((lon + 180.0) * per_deg, (90.0 - lat) * per_deg);
     return textureSampleLevel(overview, overview_sampler, (node + 0.5) / dims, 0.0).r;
 }
+
+// timefly_core::region::clip and region::tiles.
+const CLIP_SIZE: f32 = 1080.0;
+const CLIP_MIN_VALID_NODES: f32 = 64.0;
+const TILE_NODES_PER_DEG: f32 = 60.0;
+const TILE_SPACING_M: f32 = 1852.0;
+
+fn clip_bound() -> bool {
+    return params.clip_coarse.z > 0.0 || params.clip_fine.z > 0.0;
+}
+
+// How much of a level's valid nodes `rect` (first row, first column, rows, columns) covers
+// fractional node `node` (row, column) on a level `ncols` columns round: 1 inside, fading out
+// before the edge so the bilinear taps stay inside.
+fn clip_cover(rect: vec4<f32>, node: vec2<f32>, ncols: f32) -> f32 {
+    if rect.z < CLIP_MIN_VALID_NODES || rect.w < CLIP_MIN_VALID_NODES {
+        return 0.0;
+    }
+    let half = (rect.zw - 1.0) * 0.5;
+    let centre = rect.xy + half;
+    let dr = abs(node.x - centre.x);
+    let dc0 = node.y - centre.y;
+    let dc = abs(dc0 - ncols * round(dc0 / ncols));
+    let edge = max(dr / half.x, dc / half.y);
+    return 1.0 - smoothstep(0.8, 0.95, edge);
+}
+
+// The clipmap at render direction `d` for a pixel `footprint_m` wide: (present-day elevation m,
+// weight). Each level shows once the pixels resolve it (level_weight); the weight is 0 where
+// neither does, outside the windows, or over a tile whose nodes are not yet its own.
+fn clip_sample(d: vec3<f32>, footprint_m: f32) -> vec2<f32> {
+    let lat = degrees(asin(clamp(d.y, -1.0, 1.0)));
+    let lon = degrees(atan2(d.x, d.z));
+    let fine = vec2<f32>((90.0 - lat) * TILE_NODES_PER_DEG, (lon + 180.0) * TILE_NODES_PER_DEG);
+    let coarse = fine * 0.5;
+    let a = clip_cover(params.clip_coarse, coarse, 180.0 * TILE_NODES_PER_DEG)
+        * level_weight(2.0 * TILE_SPACING_M, footprint_m);
+    let b = clip_cover(params.clip_fine, fine, 360.0 * TILE_NODES_PER_DEG)
+        * level_weight(TILE_SPACING_M, footprint_m);
+    let wa = a * (1.0 - b);
+    if wa + b <= 0.0 {
+        return vec2<f32>(0.0, 0.0);
+    }
+    let e2 = textureSampleLevel(clip_coarse, clip_sampler, (coarse.yx + 0.5) / CLIP_SIZE, 0.0).r;
+    let e1 = textureSampleLevel(clip_fine, clip_sampler, (fine.yx + 0.5) / CLIP_SIZE, 0.0).r;
+    let uv = vec2<f32>((lon + 180.0) / 360.0, (90.0 - lat) / 180.0);
+    let tile = textureSampleLevel(tile_weights, tile_weight_sampler, uv, 0.0).r;
+    return vec2<f32>((wa * e2 + b * e1) / (wa + b), max(a, b) * tile);
+}
+
+// The clipmap's elevation at `d` where it covers, else the overview's: the tile path's corners.
+fn clip_or_overview_m(d: vec3<f32>, footprint_m: f32) -> f32 {
+    let c = clip_sample(d, footprint_m);
+    return select(overview_m(d), c.x, c.y > 0.0);
+}
 }
 
 @if(PLATE_PIECES || OCEAN_SHELL) {
@@ -429,23 +499,32 @@ fn plate_elevation(plate: Plate, weights: vec2<f32>, p: vec3<f32>) -> f32 {
 }
 
 // plate_elevation with the endpoints that read present-day ETOPO (GlobeParams.detail.y) taking
-// the overview by `ov` instead of their cube, as DeepField::endpoint_sample does.
-fn plate_source_elevation(plate: Plate, weights: vec2<f32>, p: vec3<f32>, ov: f32) -> f32 {
+// the overview by `ov` instead of their cube, as DeepField::endpoint_sample does; or, with
+// `clip`, the tile clipmap (clip_or_overview_m) in full.
+fn plate_source_elevation(plate: Plate, weights: vec2<f32>, p: vec3<f32>, ov: f32, clip: bool, footprint_m: f32) -> f32 {
     let bits = u32(params.detail.y);
     var e = 0.0;
     if weights.x > 0.0 {
         let d = quat_rotate(plate.source_a, p);
         var h = textureSampleLevel(frame_a, sampler_a, d, 0.0).r;
-        if (bits & 1u) != 0u && ov > 0.0 {
-            h = mix(h, overview_m(d), ov);
+        if (bits & 1u) != 0u {
+            if clip {
+                h = clip_or_overview_m(d, footprint_m);
+            } else if ov > 0.0 {
+                h = mix(h, overview_m(d), ov);
+            }
         }
         e += weights.x * (h - params.endpoint.x);
     }
     if weights.y > 0.0 {
         let d = quat_rotate(plate.source_b, p);
         var h = textureSampleLevel(frame_b, sampler_b, d, 0.0).r;
-        if (bits & 2u) != 0u && ov > 0.0 {
-            h = mix(h, overview_m(d), ov);
+        if (bits & 2u) != 0u {
+            if clip {
+                h = clip_or_overview_m(d, footprint_m);
+            } else if ov > 0.0 {
+                h = mix(h, overview_m(d), ov);
+            }
         }
         e += weights.y * (h - params.endpoint.y);
     }
@@ -454,25 +533,47 @@ fn plate_source_elevation(plate: Plate, weights: vec2<f32>, p: vec3<f32>, ov: f3
 
 // The plate's detailed elevation (m) at plate-fixed `p` for a pixel `footprint_m` wide: the
 // region generator's height rule (terrain(): coarse + detail through the coastline rule) at the
-// levels the pixel resolves, and the frames' own elevation from orbit.
+// levels the pixel resolves, and the frames' own elevation from orbit. Where ETOPO dominates
+// and the tile clipmap covers the present-day endpoint, its nodes take over from the overview
+// (as a region's inner field reads tiles), by the clipmap's weight there.
 fn plate_fine(plate: Plate, weights: vec2<f32>, p: vec3<f32>, era: vec3<f32>, seam: f32, footprint_m: f32) -> f32 {
     let ov = select(0.0, level_weight(OVERVIEW_SPACING_M, footprint_m), overview_bound());
     let bits = u32(params.detail.y);
     let etopo = select(0.0, weights.x, (bits & 1u) != 0u) + select(0.0, weights.y, (bits & 2u) != 0u);
     // DeepField::source_spacing_m: the PaleoDEMs' unless ETOPO dominates.
     let paleo = etopo < 0.5;
-    let spacing = select(OVERVIEW_SPACING_M, DEEP_SPACING_M, paleo);
-    let center = plate_source_elevation(plate, weights, p, ov);
+    var clip = 0.0;
+    if clip_bound() && !paleo {
+        // The present-day endpoint's direction (its source frame is geographic).
+        let source = select(plate.source_b, plate.source_a, (bits & 1u) != 0u && weights.x > 0.0);
+        clip = clip_sample(quat_rotate(source, p), footprint_m).y;
+    }
+    var h = 0.0;
+    if clip < 1.0 {
+        let spacing = select(OVERVIEW_SPACING_M, DEEP_SPACING_M, paleo);
+        h = plate_fine_from(plate, weights, p, era, seam, footprint_m, spacing, paleo, ov, false);
+    }
+    if clip > 0.0 {
+        let t = plate_fine_from(plate, weights, p, era, seam, footprint_m, TILE_SPACING_M, false, 0.0, true);
+        h = mix(h, t, clip);
+    }
+    return h;
+}
+
+// plate_fine from one source: the overview by `ov` (or the PaleoDEMs when `paleo`), or the tile
+// clipmap with `clip`, its detail starting at `spacing`.
+fn plate_fine_from(plate: Plate, weights: vec2<f32>, p: vec3<f32>, era: vec3<f32>, seam: f32, footprint_m: f32, spacing: f32, paleo: bool, ov: f32, clip: bool) -> f32 {
+    let center = plate_source_elevation(plate, weights, p, ov, clip, footprint_m);
     let first = level_weight(spacing, footprint_m);
     if first <= 0.0 {
         return center;
     }
     let cd = corner_dirs(p, spacing);
     let c = vec4<f32>(
-        plate_source_elevation(plate, weights, cd[0], ov),
-        plate_source_elevation(plate, weights, cd[1], ov),
-        plate_source_elevation(plate, weights, cd[2], ov),
-        plate_source_elevation(plate, weights, cd[3], ov)
+        plate_source_elevation(plate, weights, cd[0], ov, clip, footprint_m),
+        plate_source_elevation(plate, weights, cd[1], ov, clip, footprint_m),
+        plate_source_elevation(plate, weights, cd[2], ov, clip, footprint_m),
+        plate_source_elevation(plate, weights, cd[3], ov, clip, footprint_m)
     );
     // The plate's own detail inside it (keyed to its crust, as regions key it); near a seam the
     // era-frame direction's, which every plate drawn at a pixel shares, so no plate boundary or
@@ -788,14 +889,51 @@ fn recent_source_m(d: vec3<f32>, s_x: f32, ov: f32) -> f32 {
     if ov <= 0.0 {
         return s_x;
     }
-    let present = textureSampleLevel(present_frame, present_sampler, d, 0.0).r;
-    return s_x + ov * (overview_m(d) - present);
+    return s_x + ov * (overview_m(d) - present_m(d));
 }
 
-// The recent globe's detailed elevation (m) at `d` for a pixel `footprint_m` wide (see
-// plate_fine); `s_x` is the frames' Topo_era there. The detail starts at the overview's spacing,
-// or the cube's before the overview loads (RecentField::source_spacing_m's fallback).
+// The present ICE-6G frame's topography at `d`.
+fn present_m(d: vec3<f32>) -> f32 {
+    return textureSampleLevel(present_frame, present_sampler, d, 0.0).r;
+}
+
+// The recent elevation at `d` from the tile clipmap (the overview where it does not cover).
+fn recent_clip_m(d: vec3<f32>, footprint_m: f32) -> f32 {
+    return recent_sample(d).x + clip_or_overview_m(d, footprint_m) - present_m(d);
+}
+
+// The recent globe's detailed elevation (m) at `d` for a pixel `footprint_m` wide, and how far
+// the detailed height decides the coast (0 to 1). Near the fly the tile clipmap's 1' and 2'
+// nodes take over from the overview (clip_sample's weight), as RecentField reads tiles in a
+// region's inner field: `etopo + Topo_era - Topo_present`, its detail from the tiles' spacing.
 fn recent_fine(d: vec3<f32>, s_x: f32, footprint_m: f32) -> vec2<f32> {
+    var clip = vec2<f32>(0.0, 0.0);
+    if clip_bound() {
+        clip = clip_sample(d, footprint_m);
+    }
+    var out = vec2<f32>(0.0, 0.0);
+    if clip.y < 1.0 {
+        out = recent_fine_overview(d, s_x, footprint_m);
+    }
+    if clip.y <= 0.0 {
+        return out;
+    }
+    let center = s_x + clip.x - present_m(d);
+    let cd = corner_dirs(d, TILE_SPACING_M);
+    let c = vec4<f32>(
+        recent_clip_m(cd[0], footprint_m),
+        recent_clip_m(cd[1], footprint_m),
+        recent_clip_m(cd[2], footprint_m),
+        recent_clip_m(cd[3], footprint_m)
+    );
+    let detail = detail_m(d, params.seeds.x, TILE_SPACING_M, center, corner_slope(c, TILE_SPACING_M), footprint_m);
+    let tile = mix(center, coastline_clamp(center + detail, c), level_weight(TILE_SPACING_M, footprint_m));
+    return mix(out, vec2<f32>(tile, 1.0), clip.y);
+}
+
+// recent_fine from the overview alone. The detail starts at the overview's spacing, or the
+// cube's before the overview loads (RecentField::source_spacing_m's fallback).
+fn recent_fine_overview(d: vec3<f32>, s_x: f32, footprint_m: f32) -> vec2<f32> {
     let ov = select(0.0, level_weight(OVERVIEW_SPACING_M, footprint_m), overview_bound());
     let cube_spacing = 1.5707964 * EARTH_RADIUS_M / max(params.endpoint.w, 1.0);
     let spacing = select(cube_spacing, OVERVIEW_SPACING_M, overview_bound());

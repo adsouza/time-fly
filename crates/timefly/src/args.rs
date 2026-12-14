@@ -89,6 +89,9 @@ pub struct LaunchArgs {
     /// that renders offscreen never shows a window or takes the focus (macOS: the app is not
     /// activated either). Native only.
     pub background: bool,
+    /// Set by the capture tours, not a flag: make no sound and leave the audio device closed
+    /// (`crate::audio`).
+    pub silent: bool,
     /// Unrecognized arguments. Diagnostics log only their count because URL query
     /// values and command-line arguments can contain private data.
     pub unknown: Vec<String>,

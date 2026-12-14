@@ -7,7 +7,36 @@ export function finishEngineStartup() {
     // Close the WASM timer at Rust entry, then keep the message through a paint.
     advanceStartup(undefined, "Starting the game engine…");
     installPbrCompatibility();
+    installAudioUnlock();
     return waitForStartupPaint();
+}
+
+// Browsers start an AudioContext suspended until the page has had a click, tap or key press
+// (their autoplay rules). The game's audio backend makes its context at startup, before any
+// of those, so keep every context the page makes and resume the suspended ones at each
+// gesture (sound plan D6). Later gestures matter too: Safari suspends a context after an
+// interruption such as a call.
+let audioUnlockInstalled = false;
+
+function installAudioUnlock() {
+    const Base = globalThis.AudioContext;
+    if (audioUnlockInstalled || typeof Base !== "function") return;
+    audioUnlockInstalled = true;
+    const contexts = new Set();
+    globalThis.AudioContext = class extends Base {
+        constructor(...args) {
+            super(...args);
+            contexts.add(this);
+        }
+    };
+    const resume = () => {
+        for (const context of contexts) {
+            if (context.state === "suspended") context.resume().catch(() => {});
+        }
+    };
+    for (const type of ["pointerdown", "keydown", "touchend"]) {
+        addEventListener(type, resume, { capture: true, passive: true });
+    }
 }
 
 // Bevy 0.20.1's non-bindless PBR shaders give each texture and sampler a local
