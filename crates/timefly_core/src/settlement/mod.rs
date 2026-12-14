@@ -43,6 +43,7 @@ pub mod layout;
 mod ohm;
 pub mod params;
 pub mod perimeter;
+pub mod playgrounds;
 pub mod recorded;
 pub mod sites;
 pub mod skyline;

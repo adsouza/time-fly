@@ -67,6 +67,7 @@ fn full(style: Style) -> District {
         port: false,
         carthage: false,
         atlas: None,
+        play: None,
     }
 }
 
@@ -135,8 +136,8 @@ fn carthage_varies_plots_inside_the_same_streets_in_both_eras() {
         let d = districts(&city)[0].1;
         assert!(d.carthage);
         let sample = site(style, d, 7);
-        let (houses, owners, blocks) = grid(d, &sample, 0.);
-        let (regular, _, streets) = grid(
+        let (houses, owners, blocks, _) = grid(d, &sample, 0.);
+        let (regular, _, streets, _) = grid(
             District {
                 carthage: false,
                 ..d
@@ -1005,4 +1006,88 @@ fn atlas_block_area_and_grid_share_affect_the_generated_streets() {
     let small = grid(d, &s, 0.).2;
     assert!(small.len() > large.len());
     assert_eq!(small, grid(d, &s, 0.).2);
+}
+
+/// A district with a playground keeps its houses off the park, which lies in one of its blocks
+/// on built ground, mostly with its full lawn; one without has none.
+#[test]
+fn a_districts_playground_park_keeps_its_houses_off() {
+    use crate::settlement::playgrounds::{Era, PARK_CLEAR_M, overlaps};
+    let mut parks = 0;
+    let mut tried = 0;
+    for style in [
+        Style::Medieval,
+        Style::Modern,
+        Style::Colonial,
+        Style::Medina,
+        Style::Wards,
+    ] {
+        for seed in 0..12 {
+            let era = if seed % 2 == 0 {
+                Era::Timber
+            } else {
+                Era::Painted
+            };
+            let d = District {
+                play: Some(era),
+                ..full(style)
+            };
+            tried += 1;
+            let l = layout(d, &site(style, d, 100 + seed));
+            let Some(p) = l.playgrounds.first() else {
+                continue;
+            };
+            parks += 1;
+            assert_eq!(l.playgrounds.len(), 1);
+            assert_eq!(p.era, era);
+            let pad = p.pad();
+            assert!(pad.half[0].max(pad.half[1]) * 2.0 >= era.pad_m()[0] - 1e-9);
+            let half = d.side_m() / 2.0;
+            assert!(
+                p.park
+                    .corners()
+                    .iter()
+                    .all(|c| c[0].abs() < half && c[1].abs() < half)
+            );
+            for b in &l.buildings {
+                assert!(
+                    !overlaps(&p.park, &b.footprint, PARK_CLEAR_M - 0.05),
+                    "{style:?} {seed}: a house in the park"
+                );
+            }
+            // Its own houses still stand round it.
+            assert!(l.buildings.len() > 50, "{style:?} {seed}");
+        }
+        let none = layout(full(style), &site(style, full(style), 100));
+        assert!(none.playgrounds.is_empty());
+    }
+    // The seed's block is too small only now and then.
+    assert!(parks * 10 >= tried * 7, "{parks} of {tried}");
+}
+
+/// The recorded cities' districts host playgrounds from 1929 on, at about the share of their
+/// era, and none before.
+#[test]
+fn districts_host_playgrounds_by_their_year() {
+    use crate::settlement::playgrounds::{Era, hosts};
+    let fp = footprint(Style::Modern, 40, |_, _| 200);
+    let n = districts(&fp).len();
+    let hosted = |year: f64| {
+        districts(&fp)
+            .iter()
+            .enumerate()
+            .filter_map(|(k, _)| hosts(Style::Modern, year, 31 * k as u32 + 5))
+            .collect::<Vec<_>>()
+    };
+    assert!(hosted(1857.0).is_empty());
+    let early = hosted(1929.0);
+    assert!(early.iter().all(|&e| e == Era::Timber));
+    let late = hosted(1991.0);
+    assert!(late.iter().all(|&e| e == Era::Painted));
+    assert!(
+        early.len() * 2 < late.len(),
+        "{} {} of {n}",
+        early.len(),
+        late.len()
+    );
 }

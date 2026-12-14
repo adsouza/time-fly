@@ -268,6 +268,15 @@ impl SettlementField {
                 }
                 f.add_clearing(rect, !skyline);
             }
+            // Its playgrounds' parks: the lawn and the play area painted over the district,
+            // trees kept off the play area ([`super::playgrounds`]).
+            for p in &layout.playgrounds {
+                if let Some(at) = to_region(p.park.centre) {
+                    let p = p.moved([at.0, at.1], turn);
+                    f.paved.push((p.park, p.code()));
+                    f.add_clearing(p.pad(), false);
+                }
+            }
             for p in &layout.fields {
                 if p.lane_m == 0. {
                     continue;

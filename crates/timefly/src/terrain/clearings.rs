@@ -479,12 +479,17 @@ mod tests {
             let line = format!("const {name}: f32 = {v:?};");
             assert!(src.contains(&line), "terrain.wesl lacks `{line}`");
         }
-        // Every street surface has its own look (the green street the last).
-        let last = timefly_core::settlement::fabric::Surface::Greenway as u32;
+        // Every street surface has its own look (a playground's two grounds the last).
+        let last = timefly_core::settlement::fabric::Surface::Rubber as u32;
         assert!(
-            src.contains(&format!("case {last}u: {{")),
+            src.contains(&format!("case {}u, {last}u: {{", last - 1)),
             "terrain.wesl lacks surface {last}"
         );
+        assert!(src.contains(&format!(
+            "const PLAY_TONE_SHIFT: u32 = {}u;",
+            timefly_core::settlement::playgrounds::TONE_SHIFT
+        )));
+        assert_eq!(timefly_core::settlement::playgrounds::TONES, 3);
         // Gradient noise stays within about ±1, so the wobbled edge stays within the allowance.
         const { assert!(CLEARING_WOBBLE_M * 1.5 <= CLEARING_EDGE_M) };
         // A building stands CLEARING_MARGIN_M inside its clearing's edge: wholly on cleared ground.

@@ -11,6 +11,7 @@ use timefly_core::{
         architecture::{Design, brownstone_share},
         fabric::{District, Surface},
         layout::{FORM_HOUSE, MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK, MATERIAL_REED},
+        playgrounds::{self, Era, Playground},
         sites::seed_unit_at,
         survey::SurveyGround,
     },
@@ -20,6 +21,10 @@ use super::{
     roads::{surveyed, tile_position},
     survey::Survey,
 };
+
+/// Where in a suburb its playground's park may go: this many tries, the seed's streams.
+const PARK_TRIES: u64 = 24;
+const PARK_STREAM: u32 = 40;
 
 pub(super) fn district(site: &Site) -> Option<District> {
     match site.origin {
@@ -291,6 +296,8 @@ pub(super) struct Infill {
     tile: DVec2,
     metres: f64,
     streets: std::vec::IntoIter<(DVec2, DVec2, f64)>,
+    /// The mapped streets again, for the playground's park to keep off.
+    mapped: Vec<(DVec2, DVec2, f64)>,
     lanes: Option<std::vec::IntoIter<(DVec2, DVec2, bool)>>,
 }
 
@@ -327,6 +334,7 @@ impl Infill {
                 occupied: SurveyGround::default(),
                 layout: Layout::default(),
             },
+            mapped: streets.clone(),
             streets: streets.into_iter(),
             lanes: None,
         }
@@ -353,6 +361,61 @@ impl Infill {
             lanes.push((a, b, head));
         });
         self.lanes = Some(lanes.into_iter());
+        if let Some(era) = d.play {
+            self.park(era, plan.yaw);
+        }
+    }
+
+    /// The district's playground: a park square to its lanes, near its middle, clear of the
+    /// lanes, the mapped streets and the houses along them ([`timefly_core::settlement::playgrounds`]).
+    /// Its ground is reserved before the lanes' houses, which keep off it.
+    fn park(&mut self, era: Era, yaw: f64) {
+        let Some((half, lawn_m)) = playgrounds::fit(era, [1e3, 1e3]) else {
+            return;
+        };
+        let d = self.lots.district;
+        let dir = DVec2::from_angle(-yaw);
+        let street = |&(a, b, w): &(DVec2, DVec2, f64)| {
+            let mid = (a + b) * 0.5;
+            let along = b - a;
+            OrientedRect {
+                centre: mid.to_array(),
+                half: [along.length() * 0.5, w],
+                yaw: -along.y.atan2(along.x),
+            }
+        };
+        for k in 0..PARK_TRIES {
+            let unit = |stream| seed_unit_at(self.site.seed, stream, k);
+            let at = dir.rotate(
+                DVec2::new(unit(PARK_STREAM) - 0.5, unit(PARK_STREAM + 1) - 0.5) * d.side_m() * 0.6,
+            );
+            let park = OrientedRect {
+                centre: at.to_array(),
+                half,
+                yaw,
+            };
+            if !std::iter::once(park.centre)
+                .chain(park.corners())
+                .all(|p| self.lots.inside(DVec2::from(p)))
+                || self.lots.occupied.overlaps(&park)
+                || self
+                    .mapped
+                    .iter()
+                    .any(|s| playgrounds::overlaps(&park, &street(s), 0.0))
+            {
+                continue;
+            }
+            let [a, b, c, e] = park.corners().map(DVec2::from);
+            self.lots.occupied.insert([a, b, c]);
+            self.lots.occupied.insert([a, c, e]);
+            self.lots.layout.playgrounds.push(Playground {
+                park,
+                lawn_m,
+                era,
+                seed: self.site.seed ^ k as u32,
+            });
+            return;
+        }
     }
 
     pub fn step(&mut self, budget: usize) -> Option<Layout> {
@@ -385,6 +448,10 @@ mod tests {
     };
 
     fn scene(lat: f64, lon: f64, survey: &Survey) -> Layout {
+        scene_with(lat, lon, survey, None)
+    }
+
+    fn scene_with(lat: f64, lon: f64, survey: &Survey, play: Option<Era>) -> Layout {
         let d = District {
             mask: (1 << 25) - 1,
             core: 180,
@@ -398,6 +465,7 @@ mod tests {
             port: false,
             carthage: false,
             atlas: None,
+            play,
         };
         let site = Site {
             origin: SiteOrigin::Fabric(d),
@@ -446,6 +514,33 @@ mod tests {
             assert!(DVec2::new(s, c).dot(axis.perp()) * side.signum() < -0.9999);
         }
         assert!(sides.iter().all(|&n| n > 0));
+    }
+
+    /// A suburb with a playground lays its park clear of its lanes and the mapped streets,
+    /// and its houses keep off it.
+    #[test]
+    fn a_suburbs_playground_keeps_off_its_lanes_and_houses() {
+        let mut survey = Survey::default();
+        let axis = DVec2::new(1., 0.);
+        Arc::make_mut(&mut survey.streets).insert(1, axis * -240., axis * 240., 4.);
+        // A grid fringe (Phoenix) and a meandering one (rural South Dakota).
+        for (lat, lon) in [(33.45, -112.07), (44.37, -100.35)] {
+            let without = scene(lat, lon, &survey);
+            assert!(without.playgrounds.is_empty());
+            let layout = scene_with(lat, lon, &survey, Some(Era::Painted));
+            assert_eq!(layout.playgrounds.len(), 1, "{lat} {lon}");
+            let park = layout.playgrounds[0].park;
+            for b in &layout.buildings {
+                assert!(
+                    !playgrounds::overlaps(&park, &b.footprint, 0.0),
+                    "{lat} {lon}"
+                );
+            }
+            // Off the mapped street along x through the middle.
+            let corners = park.corners();
+            assert!(corners.iter().all(|c| c[1] > 4.0) || corners.iter().all(|c| c[1] < -4.0));
+            assert!(layout.buildings.len() > 20, "{}", layout.buildings.len());
+        }
     }
 
     #[test]
