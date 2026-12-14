@@ -21,6 +21,7 @@
 
 pub mod arrival;
 pub mod crops;
+pub mod frontier;
 pub mod parcels;
 pub mod recorded;
 
@@ -222,7 +223,8 @@ pub fn sample(steps: &LandUseSteps, arrival: &Arrival, geo: GeoDir, age: YearsBp
 }
 
 /// HYDE's values at `geo` and `age` alone, without presence (`inhabited` is `None`), raised to
-/// the [`recorded`] clearings: what the region's land-use field holds ([`LandUsePass`](crate::worldgen::generate::landuse::LandUsePass)).
+/// the [`recorded`] clearings, with no pasture past the [`frontier`]: what the region's
+/// land-use field holds ([`LandUsePass`](crate::worldgen::generate::landuse::LandUsePass)).
 pub fn values(steps: &LandUseSteps, geo: GeoDir, age: YearsBp) -> LandUseSample {
     let mut out = LandUseSample::default();
     let Some((y, o, w)) = steps.bracket(age) else {
@@ -246,5 +248,6 @@ pub fn values(steps: &LandUseSteps, geo: GeoDir, age: YearsBp) -> LandUseSample 
     out.pasture = read(CHANNEL_PASTURE);
     out.built = read(CHANNEL_BUILT);
     recorded::apply(&mut out, recorded::shipped(), lat, lon, age.calendar_year());
+    frontier::apply(&mut out, frontier::shipped(), lat, lon, age.calendar_year());
     out
 }
