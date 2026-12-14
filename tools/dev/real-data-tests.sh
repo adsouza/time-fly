@@ -82,6 +82,7 @@ MANUAL=(
   "timefly region_loading dense_town_poses"
   "timefly region_loading web_settlement_budget"
   "timefly region_loading clearing_plants"
+  "timefly region_loading playground_spots"
   "timefly region_bench plant_tiles_after_a_hops_fast_drop"
   "timefly plant_pop_in low_path_plant_pop_in"
   "timefly region_loading every_vessel_is_drawn_on_water_in_its_region"
