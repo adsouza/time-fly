@@ -76,22 +76,23 @@ const LEAVE_OTHER: Hint = hint(&[Word("Bksp")], "Leave");
 const MOVE: Hint = hint(&[Word("W"), Word("A"), Word("S"), Word("D")], "Move");
 const UP: Hint = hint(&[Word("Space")], "Up");
 const DOWN: Hint = hint(&[Word("Shift")], "Down");
-const SPRINT_CTRL: Hint = hint(&[Word("Ctrl")], "Sprint");
-/// Sprint as a double tap of `W`, where `Ctrl+W` closes the browser tab (a page cannot take it
-/// back): the web off a Mac.
-const SPRINT_DOUBLE_W: Hint = hint(&[Word("2×W")], "Sprint");
+const SPRINT_CTRL_E: Hint = hint(&[Word("Ctrl"), Word("E")], "Sprint");
+/// Sprint on `E` alone where `Ctrl+W` closes the browser tab (a page cannot take it back): the
+/// web off a Mac.
+const SPRINT_E: Hint = hint(&[Word("E")], "Sprint");
 /// A click on the world grabs the mouse; grabbed, it looks as it moves, and `Esc` frees it.
 const GRAB: Hint = hint(&[Word("Click")], "Mouse look");
 const MOUSE_LOOK: Hint = hint(&[Word("Mouse")], "Look");
 const FREE_MOUSE: Hint = hint(&[Word("Esc")], "Free mouse");
 const RIGHT_CLICK_FLY_TO: Hint = hint(&[Word("Right-click")], "Fly to");
 
-/// The Minecraft controls' sprint hint: `Ctrl`, or `W` twice where `Ctrl+W` closes the tab.
+/// The Minecraft controls' sprint hint: `Ctrl` or `E`, or `E` alone where `Ctrl+W` closes the
+/// tab.
 pub fn sprint_hint(ctrl_w_closes_tab: bool) -> Hint {
     if ctrl_w_closes_tab {
-        SPRINT_DOUBLE_W
+        SPRINT_E
     } else {
-        SPRINT_CTRL
+        SPRINT_CTRL_E
     }
 }
 
@@ -332,7 +333,7 @@ mod tests {
                 ][..],
                 &[Chip::Word("Space")],
                 &[Chip::Word("Shift")],
-                &[Chip::Word("Ctrl")],
+                &[Chip::Word("Ctrl"), Chip::Word("E")],
                 &[Chip::Word("Click")],
                 &[Chip::Word("Right-click")],
                 &[Chip::Word("Scroll")],
@@ -366,9 +367,12 @@ mod tests {
     }
 
     #[test]
-    fn sprint_is_w_twice_where_ctrl_w_closes_the_tab() {
-        assert_eq!(sprint_hint(false).chips, [Chip::Word("Ctrl")]);
-        assert_eq!(sprint_hint(true).chips, [Chip::Word("2×W")]);
+    fn sprint_is_e_alone_where_ctrl_w_closes_the_tab() {
+        assert_eq!(
+            sprint_hint(false).chips,
+            [Chip::Word("Ctrl"), Chip::Word("E")]
+        );
+        assert_eq!(sprint_hint(true).chips, [Chip::Word("E")]);
         assert_eq!(sprint_hint(true).word, "Sprint");
         // Natively, `Ctrl+W` is the game's.
         assert!(!ctrl_w_closes_tab(false) && !ctrl_w_closes_tab(true));
@@ -381,7 +385,11 @@ mod tests {
 
         use crate::flight_input::minecraft::SPRINT_KEYS;
         use crate::ui::credits::CREDITS_KEY;
-        assert_eq!(SPRINT_KEYS[0], KeyCode::ControlLeft, "printed Ctrl");
+        assert_eq!(
+            SPRINT_KEYS,
+            [KeyCode::ControlLeft, KeyCode::ControlRight, KeyCode::KeyE],
+            "printed Ctrl and E"
+        );
         assert_eq!(
             CREDITS_KEY,
             KeyCode::Escape,
