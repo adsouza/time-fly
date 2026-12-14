@@ -2077,6 +2077,14 @@ fn paint(
         let town_colour = mix(town.rgb, district_ground, near);
         c = mix(c, town_colour, town.a * (1.0 - max(settled, verge)) * sea_margin);
     }
+    // A playground's park (its lawn and play area, `settlement::playgrounds`) is laid over the
+    // ground round it wherever it reaches, mapped blocks and open land too: the mapped ones
+    // stand between present-day buildings, often in a park.
+    let park_code = district.street_code & 0xfu;
+    if near > 0.0 && (district.street_code & STREET_OVER) != 0u && park_code >= 8u && park_code <= 10u {
+        let park = city_ground(xz, district.street_code, district.paved_inside_m, footprint);
+        c = mix(c, park, near * sea_margin);
+    }
 
     c = mix(c, TRACK, land.z * octave_weight(footprint, 4.0) * sea_margin * (1.0 - district.open));
     // The rock on steep slopes (its weight is above).

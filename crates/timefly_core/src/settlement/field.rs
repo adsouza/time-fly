@@ -157,6 +157,20 @@ impl SettlementField {
         self
     }
 
+    /// With region-local playgrounds that belong to no site (the mapped ones,
+    /// [`super::mapped_playgrounds`]): their parks painted and their play areas kept clear of
+    /// trees, as a site's are.
+    pub fn with_playgrounds<'a>(
+        mut self,
+        playgrounds: impl IntoIterator<Item = &'a super::playgrounds::Playground>,
+    ) -> Self {
+        for p in playgrounds {
+            self.paved.push((p.park, p.code()));
+            self.add_clearing(p.pad(), false);
+        }
+        self
+    }
+
     pub fn with_land_cover(mut self, survey: &crate::region::land_cover::Survey) -> Self {
         self.surveyed_land = survey.clone();
         self

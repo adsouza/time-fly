@@ -10,9 +10,10 @@
 //!   slide and a ladder; a roundabout; spring riders; a climbing dome of bars; a seesaw; a
 //!   painted railing; benches.
 //!
-//! The pieces stand in the play area's four quarters, which the seed deals out and turns, each
-//! on the ground under it (sampled when the tile is placed, [`PlacedPlayground`]); their posts
-//! reach [`SINK_M`] under it. Trees stand in the lawn's corners where it is wide enough.
+//! The pieces stand in the play area's cells (its quarters at the generated sizes; a mapped play
+//! area holds one to eight, by its size), which the seed deals out and turns, each on the ground
+//! under it (sampled when the tile is placed, [`PlacedPlayground`]); their posts reach [`SINK_M`]
+//! under it. Benches stand on the lawn and trees in its corners where it is wide enough.
 //!
 //! A playground's parts are built only while the camera is within [`SPAWN_M`] of it, one
 //! mesh per colour under one entity, and dropped past [`KEEP_M`]: a city of today holds
@@ -598,7 +599,13 @@ fn bench(p: &mut Parts, l: &Look) {
     );
 }
 
-/// The pieces dealt out to the play area's four quarters.
+/// A piece's room (m, along and across the play area): the generated playgrounds' play areas
+/// hold two by two.
+const CELL_M: [f32; 2] = [12.0, 8.0];
+/// The narrowest lawn (m) with benches on it.
+const MIN_BENCH_LAWN_M: f32 = 1.5;
+
+/// The pieces dealt out to the play area's cells.
 const PIECES: [Piece; 4] = [swings, slide, climber, seesaw];
 
 /// The playground's parts (module docs), one builder per colour, in park-local metres over
@@ -609,29 +616,38 @@ pub fn model(p: &PlacedPlayground) -> Vec<(Colour, Builder)> {
     let mut parts = Parts::default();
     let pad = play.pad();
     let unit = |stream: u32, k: u64| seed_unit_at(play.seed, stream, k);
-    // The play area's quarters, the longer way along its length.
+    // The play area's cells (its quarters at the generated playgrounds' sizes), the longer way
+    // along its length: as many pieces as it holds room for, up to two rows of four.
     let long_x = pad.half[0] >= pad.half[1];
     let [a, b] = pad.half.map(|h| h as f32);
-    let quarter = |q: usize| -> (Vec2, f32) {
-        let (i, j) = ((q % 2) as f32 * 2.0 - 1.0, (q / 2) as f32 * 2.0 - 1.0);
-        (
-            Vec2::new(i * a / 2.0, j * b / 2.0),
-            if long_x {
-                0.0
-            } else {
-                std::f32::consts::FRAC_PI_2
-            },
-        )
+    let (along, across) = if long_x { (a, b) } else { (b, a) };
+    let cols = ((2.0 * along / CELL_M[0]).round() as usize).clamp(1, 4);
+    let rows = ((2.0 * across / CELL_M[1]).round() as usize).clamp(1, 2);
+    let turn = if long_x {
+        0.0
+    } else {
+        std::f32::consts::FRAC_PI_2
+    };
+    let cell = |q: usize| -> Vec2 {
+        let (i, j) = ((q % cols) as f32, (q / cols) as f32);
+        let u = (2.0 * i + 1.0) / cols as f32 - 1.0;
+        let v = (2.0 * j + 1.0) / rows as f32 - 1.0;
+        if long_x {
+            Vec2::new(u * a, v * b)
+        } else {
+            Vec2::new(v * a, u * b)
+        }
     };
     let ground = |x: f32, z: f32| p.ground_at([f64::from(x), f64::from(z)]) - p.ground[4];
-    // Deal the pieces out.
+    // Deal the pieces out, all four before any repeats.
     let mut order = [0usize, 1, 2, 3];
     for k in (1..4).rev() {
         let j = (unit(70, k as u64) * (k + 1) as f64) as usize % (k + 1);
         order.swap(k, j);
     }
-    for (q, &piece) in order.iter().enumerate() {
-        let (centre, turn) = quarter(q);
+    for q in 0..cols * rows {
+        let piece = order[q % 4];
+        let centre = cell(q);
         // Each piece turned a half turn now and then, and on its own ground.
         let flip = if unit(71, q as u64) < 0.5 {
             0.0
@@ -651,7 +667,8 @@ pub fn model(p: &PlacedPlayground) -> Vec<(Colour, Builder)> {
     // Benches on the lawn, facing the play area, and trees in its corners.
     let lawn = play.lawn_m as f32;
     let [pa, pb] = play.park.half.map(|h| h as f32);
-    for (k, side) in [-1.0f32, 1.0].into_iter().enumerate() {
+    let benches = if lawn >= MIN_BENCH_LAWN_M { 2 } else { 0 };
+    for (k, side) in [-1.0f32, 1.0].into_iter().enumerate().take(benches) {
         let x = (unit(72, k as u64) as f32 - 0.5) * a;
         let z = side * (b + lawn.min(3.0) * 0.5 + 0.4);
         let mut one = Parts::default();
@@ -914,6 +931,40 @@ mod tests {
                     }
                 }
             }
+        }
+    }
+
+    /// A mapped play area (no lawn) holds as many pieces as it has room for, all within it, and
+    /// no benches outside it.
+    #[test]
+    fn a_mapped_play_area_is_filled_by_its_size() {
+        let mut last = 0;
+        for half in [[4.5, 3.0], [6.0, 4.0], [10.0, 6.0], [24.0, 9.0]] {
+            let play = Playground {
+                park: OrientedRect {
+                    centre: [0.0, 0.0],
+                    half,
+                    yaw: 1.1,
+                },
+                lawn_m: 0.0,
+                era: Era::Painted,
+                seed: 777,
+            };
+            let parts = model(&PlacedPlayground::new(play, |_, _| 3.0));
+            let mut vertices = 0;
+            for (c, builder) in &parts {
+                assert!(*c != TRUNK, "no trees without a lawn");
+                for v in builder.positions() {
+                    vertices += 1;
+                    // Pieces at the smallest sizes may lean a little over the edge.
+                    assert!(
+                        v.x.abs() <= half[0] as f32 + 1.5 && v.z.abs() <= half[1] as f32 + 1.5,
+                        "{half:?} {c:?}: {v}"
+                    );
+                }
+            }
+            assert!(vertices > last, "{half:?}: {vertices} after {last}");
+            last = vertices;
         }
     }
 

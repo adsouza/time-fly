@@ -41,6 +41,7 @@ use timefly_core::landuse::{Arrival, LandUseSteps, sample};
 
 use crate::landuse::LandUse;
 use timefly_core::settlement::layout::{FORM_HOUSE, FORM_MOUND, FORM_SPHERE, MATERIAL_MONUMENT};
+use timefly_core::settlement::playgrounds::Playground;
 use timefly_core::settlement::{
     Building, Climate, DocumentedSite, Layout, SettlementField, Site, SiteCarry, SiteInputs,
     SiteOrigin, SiteScan, SiteTile, Style, WaterFit, add_landing, architecture::regional_layout,
@@ -59,6 +60,15 @@ use super::{
 use crate::plants::PlantView;
 use crate::region::RegionSnapshotChanged;
 use crate::terrain::clearings::{CLEARING_BUCKET_M, TerrainClearings};
+
+/// How far (m) from a region's centre its mapped playgrounds are read.
+pub const MAPPED_PLAYGROUND_REACH_M: f64 = 200_000.0;
+/// The share of a mapped playground's halves that must be clear of mapped buildings: a mapped
+/// play area may touch the buildings round it, but not stand on them.
+pub const MAPPED_PLAYGROUND_CORE: f64 = 0.6;
+/// How far (m) past a tile's edge a mapped playground's park still keeps the tile's generated
+/// houses off it (a house standing across the edge).
+pub const MAPPED_PLAYGROUND_KEEP_OFF_M: f64 = 100.0;
 
 /// A settlement tile's side (m).
 pub const SETTLEMENT_TILE_M: f64 = 4_000.0;
@@ -403,8 +413,11 @@ pub struct TileLayout {
     pub(super) survey: super::survey::Survey,
     pub sites: Vec<(Site, Layout)>,
     pub buildings: Vec<PlacedBuilding>,
-    /// Its sites' playgrounds that stand (region-local, [`super::playgrounds`]).
+    /// Its sites' and its mapped playgrounds that stand (region-local, [`super::playgrounds`]).
     pub playgrounds: Vec<super::playgrounds::PlacedPlayground>,
+    /// Its mapped playgrounds' parks, which belong to no site, for the paint
+    /// ([`SettlementField::with_playgrounds`]).
+    pub mapped_playgrounds: Vec<Playground>,
 }
 
 impl TileLayout {
@@ -435,6 +448,9 @@ pub struct SettlementSource {
     mapped_skyline: Arc<RwLock<SkylineFootprints>>,
     pub first_farming: Option<timefly_core::deep_time::YearsBp>,
     pub landuse: LandUseSteps,
+    /// The region's mapped playgrounds ([`timefly_core::settlement::mapped_playgrounds`]), read
+    /// when a tile first streams present-day buildings.
+    mapped_playgrounds: std::sync::OnceLock<Vec<Playground>>,
 }
 
 impl SettlementSource {
@@ -472,7 +488,19 @@ impl SettlementSource {
             settings,
             kits: shipped_kits(),
             documented: shipped_sites(),
+            mapped_playgrounds: std::sync::OnceLock::new(),
         }
+    }
+
+    /// The region's mapped playgrounds (region-local).
+    fn mapped_playgrounds(&self) -> &[Playground] {
+        self.mapped_playgrounds.get_or_init(|| {
+            timefly_core::settlement::mapped_playgrounds::region_playgrounds(
+                timefly_core::settlement::mapped_playgrounds::shipped(),
+                &self.grid.spec.frame().basis(),
+                MAPPED_PLAYGROUND_REACH_M,
+            )
+        })
     }
 }
 
@@ -614,6 +642,7 @@ pub struct TileJob {
     sites: Vec<(Site, Layout)>,
     buildings: Vec<PlacedBuilding>,
     playgrounds: Vec<super::playgrounds::PlacedPlayground>,
+    mapped_playgrounds: Vec<Playground>,
 }
 
 #[derive(Clone)]
@@ -813,6 +842,7 @@ impl TileJob {
             sites: Vec::new(),
             buildings: Vec::new(),
             playgrounds: Vec::new(),
+            mapped_playgrounds: Vec::new(),
         }
     }
 
@@ -872,6 +902,11 @@ impl TileJob {
                 }
                 None if self.inputs.has_modern() => {
                     self.step_modern(source);
+                    if !self.inputs.has_modern() {
+                        // The tile's present-day buildings are in: its mapped playgrounds
+                        // stand between them.
+                        self.seat_mapped_playgrounds(source);
+                    }
                     Stage::MappedNeighbours(sites)
                 }
                 None => Stage::Layout,
@@ -1073,6 +1108,53 @@ impl TileJob {
         self.sites[seat.index].1.playgrounds = kept;
     }
 
+    /// Stands the region's mapped playgrounds whose centres lie in this tile, where the
+    /// middle of each is clear of the mapped buildings, railways, landmarks and water, and keeps
+    /// every generated house and road off the parks of those in and near it (Paris's and Tokyo's
+    /// first renders had generated houses standing on mapped play areas).
+    fn seat_mapped_playgrounds(&mut self, source: &SettlementSource) {
+        let tile = self.key.rect();
+        let [x0, z0] = tile.min_m;
+        let (x1, z1) = (x0 + SETTLEMENT_TILE_M, z0 + SETTLEMENT_TILE_M);
+        for p in source.mapped_playgrounds() {
+            let [x, z] = p.park.centre;
+            let reach = MAPPED_PLAYGROUND_KEEP_OFF_M + p.park.half[0].hypot(p.park.half[1]);
+            if x < x0 - reach || x > x1 + reach || z < z0 - reach || z > z1 + reach {
+                continue;
+            }
+            let [a, b, c, d] = p.park.corners().map(DVec2::from);
+            let ground = Arc::make_mut(&mut self.survey.generated_only);
+            ground.insert([a, b, c]);
+            ground.insert([a, c, d]);
+            if !tile.contains(x, z) {
+                continue;
+            }
+            let core = timefly_core::settlement::layout::OrientedRect {
+                half: p.park.half.map(|h| h * MAPPED_PLAYGROUND_CORE),
+                ..p.park
+            };
+            let axis = DVec2::new(core.yaw.cos(), -core.yaw.sin());
+            if self.survey.blocks.overlaps(&core)
+                || source
+                    .rails
+                    .as_ref()
+                    .is_some_and(|rails| rails.overlaps_building(&core))
+                || source.works.reserved(x, z)
+                || source
+                    .works
+                    .overlaps_landmark(DVec2::new(x, z), axis, DVec2::from(core.half))
+                || timefly_core::settlement::sites::drawn_water(&source.grid, x, z).is_some()
+            {
+                continue;
+            }
+            self.playgrounds
+                .push(super::playgrounds::PlacedPlayground::new(*p, |x, z| {
+                    drawn_ground_m(&source.grid, &source.settings, x, z, 0)
+                }));
+            self.mapped_playgrounds.push(*p);
+        }
+    }
+
     fn step_modern(&mut self, source: &SettlementSource) {
         let skyline = source.mapped_skyline.read().unwrap();
         let basis = source.grid.spec.frame().basis();
@@ -1172,6 +1254,7 @@ impl TileJob {
             sites: self.sites,
             buildings: self.buildings,
             playgrounds: self.playgrounds,
+            mapped_playgrounds: self.mapped_playgrounds,
         }
     }
 }
@@ -1372,9 +1455,13 @@ impl SettlementTiles {
             .filter_map(|k| self.shown.get(&k))
             .flat_map(|tile| tile.layout.survey.reservations().cloned())
             .collect();
+        let mapped = tiles_in(k0, k1)
+            .filter_map(|k| self.shown.get(&k))
+            .flat_map(|tile| tile.layout.mapped_playgrounds.iter());
         let field = SettlementField::new(&basis, &sites)
             .with_land_cover(source.grid.surveyed_land())
-            .with_surveys(surveys);
+            .with_surveys(surveys)
+            .with_playgrounds(mapped);
         let field = Arc::new(if works {
             field.with_works(source.works.clone())
         } else {
