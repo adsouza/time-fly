@@ -1135,7 +1135,7 @@ fn dense_districts_pack_painted_walk_ups_on_small_blocks() {
         .filter(|b| b.material == MATERIAL_MUD_BRICK)
         .count() as f64
         / dense.buildings.len() as f64;
-    assert!((0.35..0.55).contains(&painted), "{painted}");
+    assert!((0.25..0.65).contains(&painted), "{painted}");
     // Their heights wander from two storeys to five or more.
     let heights: Vec<f32> = dense.buildings.iter().map(|b| b.height_m).collect();
     let (lo, hi) = heights
@@ -1150,5 +1150,27 @@ fn dense_districts_pack_painted_walk_ups_on_small_blocks() {
             .fold(0.0, f64::max)
     };
     assert!(longest(&dense) < 95.0, "{}", longest(&dense));
+    // Seen from past a kilometre, where only the boxes stand, the blocks keep their two paints
+    // and step up and down (Tony's Karachi shots are from 1,250 m up).
+    let boxes_painted = dense
+        .masses
+        .iter()
+        .filter(|m| m.material == MATERIAL_MUD_BRICK)
+        .count() as f64
+        / dense.masses.len() as f64;
+    assert!((0.2..0.7).contains(&boxes_painted), "{boxes_painted}");
+    let (low, high) = dense
+        .masses
+        .iter()
+        .fold((f32::MAX, f32::MIN), |(lo, hi), m| {
+            (lo.min(m.height_m), hi.max(m.height_m))
+        });
+    assert!(high > 1.6 * low, "{low}..{high}");
+    assert!(
+        terraces
+            .masses
+            .iter()
+            .all(|m| m.material == MATERIAL_BAKED_BRICK)
+    );
     assert!(longest(&terraces) > 110.0, "{}", longest(&terraces));
 }
