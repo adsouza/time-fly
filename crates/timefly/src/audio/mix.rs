@@ -1,0 +1,201 @@
+//! The mix's rules, as pure functions: the player's volume, how loud a bump is, and where in
+//! the stereo field a sound sits.
+use bevy::math::Vec3;
+use serde::{Deserialize, Serialize};
+
+/// Volume steps from silent (0) to full (10).
+pub const VOLUME_STEPS: u8 = 10;
+
+/// The player's sound settings (sound plan D6): on at a moderate volume until changed, and
+/// remembered between launches.
+#[derive(bevy::prelude::Resource, Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SoundSettings {
+    /// 0 to [`VOLUME_STEPS`].
+    pub volume: u8,
+    pub muted: bool,
+}
+
+impl Default for SoundSettings {
+    fn default() -> Self {
+        Self {
+            volume: 7,
+            muted: false,
+        }
+    }
+}
+
+/// A key's change to the settings.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SoundKey {
+    /// `M`: mute, or unmute.
+    ToggleMute,
+    /// `=`: one step louder (and unmuted).
+    Louder,
+    /// `-`: one step quieter.
+    Quieter,
+}
+
+impl SoundSettings {
+    /// The settings after `key`. Turning the volume up unmutes, as on a phone; turning it down
+    /// while muted leaves it muted.
+    pub fn after(self, key: SoundKey) -> Self {
+        match key {
+            SoundKey::ToggleMute => Self {
+                muted: !self.muted,
+                ..self
+            },
+            SoundKey::Louder => Self {
+                volume: (self.volume + 1).min(VOLUME_STEPS),
+                muted: false,
+            },
+            SoundKey::Quieter => Self {
+                volume: self.volume.saturating_sub(1),
+                ..self
+            },
+        }
+    }
+
+    /// The gain every channel plays at (dB). The steps follow a square law, which sounds
+    /// roughly even from step to step; silence is Kira's floor.
+    pub fn gain_db(self) -> f32 {
+        if self.muted || self.volume == 0 {
+            return SILENCE_DB;
+        }
+        amplitude_db((f32::from(self.volume) / f32::from(VOLUME_STEPS)).powi(2))
+    }
+
+    /// What the HUD shows for a moment after a key: "Sound 70%" or "Sound off".
+    pub fn label(self) -> String {
+        if self.muted || self.volume == 0 {
+            "Sound off".into()
+        } else {
+            format!("Sound {}%", u32::from(self.volume) * 10)
+        }
+    }
+
+    /// The stored form (JSON). Unreadable text falls back to the defaults.
+    pub fn parse(text: &str) -> Self {
+        serde_json::from_str::<Self>(text)
+            .map(|s| Self {
+                volume: s.volume.min(VOLUME_STEPS),
+                ..s
+            })
+            .unwrap_or_default()
+    }
+    pub fn to_text(self) -> String {
+        serde_json::to_string(&self).unwrap_or_default()
+    }
+}
+
+/// Kira's silence (dB): anything at or below it is not heard.
+pub const SILENCE_DB: f32 = -60.0;
+
+/// An amplitude ratio in decibels, floored at [`SILENCE_DB`].
+pub fn amplitude_db(amplitude: f32) -> f32 {
+    if amplitude <= 0.0 {
+        return SILENCE_DB;
+    }
+    (20.0 * amplitude.log10()).max(SILENCE_DB)
+}
+
+/// How loud a bump is (dB) for the speed the fly hit with: from a gentle touch at the bounce
+/// threshold (about 0.5 m/s, −18 dB) to full at 4 m/s and over.
+pub fn bump_gain_db(speed_mps: f32) -> f32 {
+    let t = ((speed_mps - 0.5) / 3.5).clamp(0.0, 1.0);
+    -18.0 * (1.0 - t * (2.0 - t))
+}
+
+/// Where a sound sits left to right (−1 to 1) when it comes from `toward`, a direction from
+/// the listener, heard by a listener whose right is `right`. Held off the hard edges (±0.8),
+/// so nothing sounds as if it is inside one ear.
+pub fn pan(toward: Vec3, right: Vec3) -> f32 {
+    let Some(dir) = toward.try_normalize() else {
+        return 0.0;
+    };
+    0.8 * dir.dot(right.normalize_or_zero()).clamp(-1.0, 1.0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn keys_change_the_settings() {
+        let s = SoundSettings::default();
+        assert_eq!(s.volume, 7);
+        assert!(s.after(SoundKey::ToggleMute).muted);
+        assert!(
+            !s.after(SoundKey::ToggleMute)
+                .after(SoundKey::ToggleMute)
+                .muted
+        );
+        assert_eq!(s.after(SoundKey::Louder).volume, 8);
+        assert_eq!(s.after(SoundKey::Quieter).volume, 6);
+        let full = SoundSettings {
+            volume: VOLUME_STEPS,
+            muted: false,
+        };
+        assert_eq!(full.after(SoundKey::Louder), full);
+        let none = SoundSettings {
+            volume: 0,
+            muted: false,
+        };
+        assert_eq!(none.after(SoundKey::Quieter), none);
+        // Louder unmutes; quieter keeps the mute.
+        let muted = s.after(SoundKey::ToggleMute);
+        assert!(!muted.after(SoundKey::Louder).muted);
+        assert!(muted.after(SoundKey::Quieter).muted);
+    }
+
+    #[test]
+    fn gain_rises_with_each_step_and_mute_is_silent() {
+        let at = |volume| SoundSettings {
+            volume,
+            muted: false,
+        };
+        assert_eq!(at(0).gain_db(), SILENCE_DB);
+        assert_eq!(at(10).gain_db(), 0.0);
+        for v in 1..=VOLUME_STEPS {
+            assert!(at(v).gain_db() > at(v - 1).gain_db());
+        }
+        let muted = SoundSettings {
+            volume: 10,
+            muted: true,
+        };
+        assert_eq!(muted.gain_db(), SILENCE_DB);
+        assert_eq!(muted.label(), "Sound off");
+        assert_eq!(at(7).label(), "Sound 70%");
+    }
+
+    #[test]
+    fn settings_round_trip_and_bad_text_gives_the_defaults() {
+        let s = SoundSettings {
+            volume: 3,
+            muted: true,
+        };
+        assert_eq!(SoundSettings::parse(&s.to_text()), s);
+        assert_eq!(SoundSettings::parse("not json"), SoundSettings::default());
+        assert_eq!(
+            SoundSettings::parse(r#"{"volume":99,"muted":false}"#).volume,
+            VOLUME_STEPS
+        );
+    }
+
+    #[test]
+    fn harder_bumps_are_louder() {
+        assert_eq!(bump_gain_db(0.5), -18.0);
+        assert_eq!(bump_gain_db(4.0), 0.0);
+        assert_eq!(bump_gain_db(9.0), 0.0);
+        assert!(bump_gain_db(1.0) < bump_gain_db(2.0));
+    }
+
+    #[test]
+    fn sounds_pan_toward_their_side() {
+        let right = Vec3::X;
+        assert_eq!(pan(Vec3::X, right), 0.8);
+        assert_eq!(pan(-Vec3::X, right), -0.8);
+        assert_eq!(pan(Vec3::NEG_Z, right), 0.0);
+        assert_eq!(pan(Vec3::ZERO, right), 0.0);
+        assert!(pan(Vec3::new(1.0, 0.0, -1.0), right) > 0.0);
+    }
+}

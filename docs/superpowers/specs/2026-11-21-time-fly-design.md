@@ -314,6 +314,7 @@ Large human-made features stand in natural worlds at the stops where they stood:
 - Ambient soundscapes by biome and era (wind, water, insects, birds, city murmur), mixed according to altitude and the creature's surroundings.
 - Fauna sounds respect the era: no birds before ~150 Ma, no city sounds before cities. Sound is the only way animals and people are present (§2).
 - A gentle score is optional *(builder)*.
+- **Sound effects throughout** *(owner, 2026-12-13, sound plan D1–D7)*: animals call when they notice the fly, machines (trains, trams, ropeways, aircraft, ships) sound as they pass, geysers and volcanoes erupt audibly, and the fly's bumps tock, click or knock. Recordings for animals, machines, geysers and places; sounds made in code for wind, water, rumble, bumps and the UI. CC0 or public domain, CC BY only where nothing CC0 fits (credited); never NC, ND, SA or terms that forbid sharing the raw files. No wing hum for the fly, no music for now, light UI touches (dive whoosh, a tick at each slider stop, a shutter on F12). Extinct animals make closed-mouth booms, hisses and honks, not film roars. Sound is on at 70% to start; `M` mutes and `-`/`=` step the volume, remembered. Sound files load when needed (fetched on the web, never in the wasm), about 15 MB in all.
 
 ## 14. Suggested build order
 

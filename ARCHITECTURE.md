@@ -147,7 +147,7 @@ may not import presentation.
 |---|---|
 | State and use cases | `application` (the flight state in `application::flight`, placements, the HUD's read models), `time`, `clock`, `region` (navigation, the region job), `render_origin`, the flight systems `fly_camera`, `globe_flight` and `flight_input` |
 | Adapters | asset loaders, `downloads`, `grid_load`, `asset_retry`, `storage`, `work`, `data`, `hydro`, `landuse`, `resume`, `window_memory` |
-| Presentation | `ui`, `terrain`, `water`, `sky`, `plants`, `settlement`, `ships`, `wildlife`, `boulders`, `cloud`, `creature`, `railways`, `aerialways`, `airports`, `landmarks`, `globe`, `volcano`, `voxel`, `scatter`, `textures`, `geometry`, `art`, `clusters` |
+| Presentation | `audio`, `ui`, `terrain`, `water`, `sky`, `plants`, `settlement`, `ships`, `wildlife`, `boulders`, `cloud`, `creature`, `railways`, `aerialways`, `airports`, `landmarks`, `globe`, `volcano`, `voxel`, `scatter`, `textures`, `geometry`, `art`, `clusters` |
 | Support & tools | `diagnostics`, `args`, `gpu`, `task_pools`, `build_features`, `bench`, `check_data`, `hydro_check`, `ridged_bake`, `world_consistency` |
 
 The checker's `LAYER_SEAMS` and `ADAPTER_SEAMS` list the places where state or adapters still
@@ -680,6 +680,19 @@ and a test checks every string the UI draws against each font's glyphs.
 `diagnostics/` records each session (build, platform, adapter, outcome) with a lock, keeps a log
 file natively and `localStorage` records on the web, holds a ring buffer of recent events, and
 shows a "didn't close normally" notice on the next launch after a crash. Nothing is uploaded.
+
+### Sound
+
+`audio` plays the game's sounds through Kira (`bevy_kira_audio`; Bevy's own audio feature
+stays off) on two channels, effects and ambience, each on a track whose volume control is the
+player's volume, so a sound keeps its own level beneath it. `M` mutes, `-` and `=` step the
+volume, and the settings are remembered (`sound.json` beside the resume file, or
+`timefly.sound` in local storage). Short struck sounds are synthesised in code (`audio::synth`);
+recorded sounds are Ogg Vorbis files in `assets/sounds/`, loaded when needed and listed with
+source and licence in `data/sounds/manifest.json`, which a test holds to the files and the
+credits. Benches, headless tools and capture tours never open the audio device
+(`audio::plays_sound`). On the web `web_startup.js` resumes the audio context at the first
+click or key press, as browsers require.
 
 ## Native and web
 

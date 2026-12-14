@@ -404,6 +404,13 @@ mod tests {
             "toast",
             shot_not_saved_text("permission denied (os error 13)"),
         );
+        // The sound level (`ui::sound_level`).
+        for volume in 0..=crate::audio::mix::VOLUME_STEPS {
+            for muted in [false, true] {
+                let settings = crate::audio::SoundSettings { volume, muted };
+                add(Ui, "sound level", settings.label());
+            }
+        }
 
         // region/navigate: the dive and reconstruction captions and the fallback notice.
         add(Narrative, "caption", CAPTION_TEXT.to_string());
@@ -661,6 +668,7 @@ mod tests {
                 "ui/notices.rs",
                 "ui/position.rs",
                 "ui/slider.rs",
+                "ui/sound_level.rs",
                 "ui/status.rs",
                 "ui/throttle.rs",
             ],
