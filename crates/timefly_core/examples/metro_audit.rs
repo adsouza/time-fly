@@ -83,12 +83,13 @@ fn mask_sample(epoch: &ghsl::Epoch, point: GeoDir) -> Value {
         let Some((x, z)) = basis.dir_to_local(geo_to_render(point)) else {
             continue;
         };
+        let cells = city.cells();
         let index = |v: f64| (v / city.cell_m + f64::from(city.half)).floor() as i32;
         let (i, j) = (index(x), index(z));
         let side = 2 * city.half as i32;
         if (0..side).contains(&i) && (0..side).contains(&j) {
             covered = true;
-            if city.cells[(j * side + i) as usize] > 0 {
+            if cells[(j * side + i) as usize] > 0 {
                 built.push(&city.name);
             }
         }
