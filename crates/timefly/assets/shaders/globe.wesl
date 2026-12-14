@@ -1,7 +1,7 @@
 // The globe surfaces (spec §7.1, §9), one material per shader def:
 //   PLATE_PIECES  rigid plate pieces of the deep-time globe
 //   OCEAN_SHELL   the continuous ocean beneath them
-//   RECENT_GLOBE  the fixed geographic globe of the ICE-6G_C path
+//   RECENT_GLOBE  the fixed geographic globe of the ICE-6G_C path (level-of-detail patches)
 //   COMPOSITE     the bridge crossfade of the recent and deep views
 //
 // The sampling rules mirror timefly_core::globe; validity arrives as CPU-decided flags.
@@ -10,6 +10,7 @@ import bevy_pbr::render::mesh_functions;
 import bevy_pbr::render::view_transformations::position_world_to_clip;
 import bevy_pbr::render::mesh_view_bindings::view;
 import package::noise::gradient_noise3;
+import package::globe_lod::{GLOBE_PATCH_QUADS, GlobePatch, LodVertex, lod_position, lod_vertex};
 
 struct GlobeParams {
     // World direction toward the sun.
@@ -76,6 +77,8 @@ fn plate_id_color(index: u32) -> vec4<f32> {
 // The present-day ICE-6G frame (timeline frame 0).
 @group(constants::MATERIAL_BIND_GROUP) @binding(5) var present_frame: texture_cube<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(6) var present_sampler: sampler;
+// The selected level-of-detail patches (globe_lod.wesl), slot i drawn by MeshTag i.
+@group(constants::MATERIAL_BIND_GROUP) @binding(14) var<storage, read> globe_patches: array<GlobePatch>;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -958,13 +961,56 @@ fn recent_lift_km(s: vec3<f32>) -> f32 {
     return lift_km(s.x) * smoothstep(0.35, 0.65, s.y);
 }
 
+// How much of `d` is land, from the frames' sample `s` and the detailed height `fine`
+// (recent_fine): inland and open sea keep the frames' land fraction; along the coast, as the
+// detail fades in, the detailed height's sign draws the shore.
+fn recent_land(s: vec3<f32>, fine: vec2<f32>) -> f32 {
+    let coastal = smoothstep(0.0, 0.05, s.y) * (1.0 - smoothstep(0.95, 1.0, s.y));
+    return mix(smoothstep(0.4, 0.6, s.y), select(0.0, 1.0, fine.x > 0.0), coastal * fine.y);
+}
+
+// The lift (km) the detailed height adds over the frames' own (recent_lift_km), on land.
+fn recent_extra_km(s: vec3<f32>, fine: vec2<f32>, land: f32) -> f32 {
+    return (max(fine.x, 0.0) - max(s.x, 0.0)) * land * params.shape.y / 1000.0;
+}
+
+// The drawn surface's lift (km) at `d` with the detail of a spacing `footprint_m` wide: the
+// frames' lift plus the detailed height's, as the fragment shades it.
+fn recent_drawn_lift_km(d: vec3<f32>, footprint_m: f32) -> f32 {
+    let s = recent_sample(d);
+    let fine = recent_fine(d, s.x, footprint_m);
+    return recent_lift_km(s) + recent_extra_km(s, fine, recent_land(s, fine));
+}
+
+struct PatchVertex {
+    @builtin(instance_index) instance_index: u32,
+    @location(0) position: vec3<f32>,
+}
+
+// A level-of-detail patch vertex (globe_lod.wesl): its own point and its morph target lifted
+// by the drawn surface at their spacings, then blended by the morph. The two heights come from
+// one call site, so a point two patches share is lifted bit for bit alike.
 @vertex
-fn vertex(v: SphereVertex) -> SphereOut {
+fn vertex(v: PatchVertex) -> SphereOut {
     var out: SphereOut;
-    out.dir = v.position;
-    let radius = params.shape.x + recent_lift_km(recent_sample(v.position));
+    let gp = globe_patches[mesh_functions::get_tag(v.instance_index)];
+    let q = f32(GLOBE_PATCH_QUADS);
+    let ij = vec2<u32>(round(v.position.xz * q));
+    let lod = lod_vertex(gp, ij, view.world_position, params.shape.x);
+    var radii = array<f32, 2>(params.shape.x, params.shape.x);
+    for (var i = 0u; i < 2u; i++) {
+        let d = select(lod.own, lod.collapse, i == 1u);
+        let footprint = select(lod.own_footprint_m, lod.collapse_footprint_m, i == 1u);
+        radii[i] = params.shape.x + recent_drawn_lift_km(d, footprint);
+        if lod.k <= 0.0 {
+            radii[1] = radii[0];
+            break;
+        }
+    }
+    let p = lod_position(lod, radii[0], radii[1]);
+    out.dir = p;
     let world_from_local = mesh_functions::get_world_from_local(v.instance_index);
-    let world = world_from_local * vec4<f32>(v.position * radius, 1.0);
+    let world = world_from_local * vec4<f32>(p, 1.0);
     out.clip = position_world_to_clip(world.xyz);
     return out;
 }
@@ -978,11 +1024,11 @@ fn fragment(in: SphereOut) -> @location(0) vec4<f32> {
     let s = recent_sample(d);
     let fine = recent_fine(d, s.x, pixel_footprint_m(dpx, dpy));
     let elev = fine.x;
-    // Inland and open sea keep the frames' land fraction; along the coast, as the detail fades
-    // in, the detailed height's sign draws the shore.
-    let coastal = smoothstep(0.0, 0.05, s.y) * (1.0 - smoothstep(0.95, 1.0, s.y));
-    let land = mix(smoothstep(0.4, 0.6, s.y), select(0.0, 1.0, elev > 0.0), coastal * fine.y);
-    let extra = (max(elev, 0.0) - max(s.x, 0.0)) * land * params.shape.y / 1000.0;
+    let land = recent_land(s, fine);
+    // The shading's bump: the detail over the frames' lift. The patches already stand at the
+    // detail of their vertices' spacing; the normal still starts from the frames' and takes the
+    // whole difference, which is the surface the vertices sample.
+    let extra = recent_extra_km(s, fine, land);
     let dhx = dpdx(extra);
     let dhy = dpdy(extra);
     if debug_view() {

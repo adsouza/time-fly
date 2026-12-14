@@ -21,6 +21,8 @@
 //!   says no plate covered it at the frame's source age (terrain-drift gaps); elsewhere it shows
 //!   water, with land-valued samples clamped to a shallow fallback ([`shell_surface_m`]).
 
+pub mod lod;
+
 use bevy_math::Quat;
 
 use crate::cube::bilinear_taps;

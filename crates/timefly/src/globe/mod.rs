@@ -15,6 +15,7 @@ pub mod clip;
 pub mod dive_outline;
 pub mod material;
 pub mod mesh;
+pub mod patches;
 pub mod political;
 
 use std::sync::{Arc, Mutex};
@@ -361,6 +362,9 @@ struct GlobeScene {
     /// The tile clipmap's 1′ and 2′ levels and the tiles' weights ([`clip`]).
     clip: [Handle<Image>; 2],
     tile_weights: Handle<Image>,
+    /// The recent globe's level-of-detail patches ([`patches`]): their buffer and grid mesh.
+    patches: Handle<ShaderBuffer>,
+    patch_mesh: Handle<Mesh>,
 }
 
 /// Plate geometry ready to attach to the scene on the next frame.
@@ -403,6 +407,7 @@ impl Plugin for GlobePlugin {
         .init_resource::<GlobeFlightState>()
         .init_resource::<GlobeLook>()
         .init_resource::<clip::GlobeClip>()
+        .init_resource::<patches::GlobePatches>()
         .init_resource::<crate::region::globe_tiles::GlobeTileWants>()
         .insert_resource(probe.clone())
         .add_systems(Startup, spawn_globe_camera)
@@ -430,6 +435,7 @@ impl Plugin for GlobePlugin {
                 clip::follow_clip,
                 sync_sun,
                 sync_bridge_cameras.in_set(GlobeCameraSync),
+                patches::update_globe_patches,
                 track_render_status,
             )
                 .chain()
@@ -587,6 +593,7 @@ fn assemble_globe(
     let tile_weights = queue_scene_asset(&mut scene, &images, tile_weight_image(&[]));
     let recent_target = queue_scene_asset(&mut scene, &images, bridge_target(size));
     let deep_target = queue_scene_asset(&mut scene, &images, bridge_target(size));
+    let patch_buffer = queue_scene_asset(&mut scene, &buffers, patches::patch_buffer());
 
     let plate = queue_scene_asset(
         &mut scene,
@@ -624,6 +631,7 @@ fn assemble_globe(
             clip_fine: clip[0].clone(),
             clip_coarse: clip[1].clone(),
             tile_weights: tile_weights.clone(),
+            patches: patch_buffer.clone(),
         },
     );
     let composite = queue_scene_asset(
@@ -643,10 +651,11 @@ fn assemble_globe(
         },
     );
 
-    let recent_sphere = queue_scene_asset(
+    // The recent globe is drawn by `patches`' pool, spawned once the camera has a selection.
+    let patch_mesh = queue_scene_asset(
         &mut scene,
         &meshes,
-        cube_sphere(data.cube_size.max(16)).to_mesh(),
+        patches::patch_grid_mesh(timefly_core::globe::lod::GLOBE_PATCH_QUADS),
     );
     let shell = queue_scene_asset(
         &mut scene,
@@ -655,14 +664,6 @@ fn assemble_globe(
     );
     let plate_mesh = queue_scene_asset(&mut scene, &meshes, pieces.to_mesh());
     let composite_mesh = queue_scene_asset(&mut scene, &meshes, fullscreen_triangle());
-    scene.spawn((
-        Name::new("Recent globe"),
-        Mesh3d(recent_sphere),
-        MeshMaterial3d(recent.clone()),
-        Transform::IDENTITY,
-        NoFrustumCulling,
-        RenderLayers::layer(RECENT_LAYER),
-    ));
     scene.spawn((
         Name::new("Ocean shell"),
         Mesh3d(shell.clone()),
@@ -749,6 +750,8 @@ fn assemble_globe(
         overview_ready: false,
         clip,
         tile_weights,
+        patches: patch_buffer,
+        patch_mesh,
     });
     commands.remove_resource::<GlobePlateGeometry>();
     commands.insert_resource(PendingGlobeScene(pending));
@@ -1025,6 +1028,7 @@ pub(crate) fn add_exaggeration_test_scene(
             clip_fine: default(),
             clip_coarse: default(),
             tile_weights: default(),
+            patches: default(),
         });
     world.insert_resource(GlobeScene {
         plate: plate.clone(),
@@ -1046,6 +1050,8 @@ pub(crate) fn add_exaggeration_test_scene(
         overview_ready: false,
         clip: default(),
         tile_weights: default(),
+        patches: default(),
+        patch_mesh: default(),
     });
     (plate, ocean, recent)
 }
