@@ -10,10 +10,13 @@
 //! - **Recorded sounds** are Ogg Vorbis files in `assets/sounds/`, each listed with its source,
 //!   author and licence in `data/sounds/manifest.json` and credited in the Esc panel. On the web
 //!   they are fetched when first played, never compiled into the wasm.
+//! - **Ambient beds** ([`beds`]): wind, water, the land's life and towns, mixed from what is
+//!   around the fly.
 //! - **Quiet runs.** The benches, the headless tools and the capture tours make no sound
 //!   ([`plays_sound`]); they don't even open the audio device.
 //! - **Web.** Browsers start audio only after a click or a key press; `web_startup.js` resumes
 //!   the audio context at the first one.
+pub mod beds;
 pub mod cues;
 pub mod manifest;
 pub mod mix;
@@ -69,6 +72,9 @@ impl Plugin for SoundPlugin {
             .add_message::<SoundAt>()
             .init_resource::<place::CueBank>()
             .init_resource::<place::Loops>()
+            .init_resource::<beds::BedBank>()
+            .init_resource::<beds::BedMix>()
+            .init_resource::<beds::Playing>()
             .add_systems(Startup, (load_settings, make_bank).chain())
             .add_systems(
                 Update,
@@ -80,6 +86,9 @@ impl Plugin for SoundPlugin {
                     place::play_one_shots,
                     place::follow_carriers,
                     place::run_loops,
+                    beds::preload,
+                    beds::sense,
+                    beds::run_beds,
                 )
                     .chain(),
             );

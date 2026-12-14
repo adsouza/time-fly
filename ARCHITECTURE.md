@@ -726,6 +726,16 @@ lake's gloop, a fumarole's hiss), restless volcanoes belch on a rhythm of their 
 fountains boom as they burst. Code with only `Commands` sends a one-shot with
 `audio::play_at`, which drops it where the sound messages aren't registered.
 
+Under everything, `audio::beds` plays long ambient loops mixed from what is around the fly. A
+few times a second `beds::survey` reads the region's coarse inner field within 2.5 km (nearest
+shore, river and lake shore, the shares of sea, ice, built land and each biome) and the nearest
+rapids boulder; `beds::levels`, pure rules, turns that, the height above ground, the speed and
+the age into a level per bed: wind always (synthesised), surf or open sea, rivers, rapids,
+lakes, ice, the land's life by biome and era (songbirds from 50 Ma, jungle and cicadas from
+66 Ma, crickets from 240 Ma, frogs by fresh water), and towns (motor traffic from the 1929
+stop, voices and hooves before). Life fades fast with height; at most five beds play beside
+the wind.
+
 ## Native and web
 
 The same code builds for both targets. The main differences are:

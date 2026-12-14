@@ -2,8 +2,9 @@
 
     uv run --with numpy python tools/sounds/synth_cues.py crates/timefly/assets/sounds
 
-Writes animals/boom_1.ogg (a big flightless bird's low boom: ostriches, emus, terror birds) and
-animals/llama_hum_1.ogg (a llama's closed-mouth hum). Both are deterministic; ffmpeg encodes them
+Writes animals/boom_1.ogg (a big flightless bird's low boom: ostriches, emus, terror birds),
+animals/llama_hum_1.ogg (a llama's closed-mouth hum) and ambient/wind.ogg (a seamless 16 s loop
+of gusting wind, the bed under everything). All are deterministic; ffmpeg encodes them
 as the other cues are (mono 44.1 kHz Vorbis q2, data/sounds/README.md). Their ledger entries in
 data/sounds/manifest.json point at this script.
 """
@@ -67,6 +68,34 @@ def llama_hum():
     return (voice + breath) * smooth_env(n, 0.12, 0.3)
 
 
+def circular_band(n, low, high, tilt):
+    """Noise of exactly `n` samples that loops seamlessly: shaped in the frequency domain, so the
+    end runs into the start. Energy between `low` and `high` Hz, falling `tilt` dB per octave."""
+    spectrum = rng.standard_normal(n // 2 + 1) + 1j * rng.standard_normal(n // 2 + 1)
+    f = np.fft.rfftfreq(n, 1 / SR)
+    f[0] = 1.0
+    shape = (f / low) ** (tilt / 6.02) / np.sqrt(1 + (low / f) ** 4) / np.sqrt(1 + (f / high) ** 4)
+    x = np.fft.irfft(spectrum * shape, n)
+    return x / np.sqrt((x * x).mean())
+
+
+def periodic_gusts(n, cycles, depth):
+    """A slow swell made of whole cycles over the loop, so it loops too."""
+    t = np.arange(n) / n
+    g = sum(np.sin(2 * np.pi * c * t + rng.uniform(0, 2 * np.pi)) / (i + 1)
+            for i, c in enumerate(cycles))
+    g = (g - g.min()) / (g.max() - g.min())
+    return 1 - depth + depth * g
+
+
+def wind():
+    """Gusting wind: a broad low rush that swells, and a thinner whistle that rises with the gusts."""
+    n = 16 * SR
+    rush = circular_band(n, 60.0, 700.0, -3.0) * periodic_gusts(n, [1, 2, 3, 5], 0.6)
+    whistle = circular_band(n, 500.0, 2200.0, -6.0) * periodic_gusts(n, [2, 3, 7], 0.8) ** 2
+    return rush + 0.35 * whistle
+
+
 def write(x, path):
     x = x / np.abs(x).max() * 10 ** (-1 / 20)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -81,6 +110,7 @@ def main():
     root = sys.argv[1]
     write(boom(), os.path.join(root, "animals/boom_1.ogg"))
     write(llama_hum(), os.path.join(root, "animals/llama_hum_1.ogg"))
+    write(wind(), os.path.join(root, "ambient/wind.ogg"))
 
 
 main()
