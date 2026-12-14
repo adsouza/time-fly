@@ -481,7 +481,9 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
         epoch
             .cities
             .iter()
-            .filter_map(|city| mapped_footprint(grid, city, reach, None))
+            .filter_map(|city| {
+                mapped_footprint(grid, city, reach, None).map(|fp| with_people(fp, city, epoch))
+            })
             .collect()
     } else {
         let centre = render_to_geo(RenderDir(region.center));
@@ -666,6 +668,33 @@ fn mapped_footprint(
         towers,
         atlas: [None; 2],
     })
+}
+
+/// The most people a hectare a modern footprint's built cells hold ([`with_people`]).
+pub const MODERN_MAX_PER_HA: f64 = 1_000.0;
+
+/// `fp` at its city's real density at the epoch where that is the higher: GHS-POP's people over
+/// the whole baked map's built hectares ([`super::ghsl::people`]), up to
+/// [`MODERN_MAX_PER_HA`]. Every footprint used to take its style's density, so Karachi (a
+/// metro, 100 a hectare) held 3 million people in 1991 and 4 million today, against GHS-POP's
+/// 7 and 20, and drew sparse rows. A thinner city keeps its style's density: its houses already
+/// stand far enough apart.
+fn with_people(
+    mut fp: CityFootprint,
+    city: &super::ghsl::ModernCity,
+    epoch: &super::ghsl::Epoch,
+) -> CityFootprint {
+    let hectares = city.cells.iter().filter(|&&v| v > 0).count() as f64 * city.cell_m.powi(2) / 1e4;
+    if let Some(people) = super::ghsl::people(epoch.year, city)
+        && hectares > 0.0
+    {
+        let real = (people / hectares).min(MODERN_MAX_PER_HA);
+        if real > fp.people_per_ha {
+            fp.people_per_ha = real;
+            fp.people = real * fp.area_ha();
+        }
+    }
+    fp
 }
 
 /// Suppress a second layer of streets and houses in cells already claimed by a survey.
@@ -1392,6 +1421,68 @@ mod tests {
                 "{year}: the desert east"
             );
         }
+    }
+
+    /// Karachi's people (GHS-POP): about 7 million in 1990 and 20 million in 2025 live in its
+    /// built cells, not the 3 and 4 million a metro's 100 a hectare gave it, so its districts
+    /// fill their blocks. A city thinner than its style keeps the style's density.
+    #[test]
+    fn a_modern_city_takes_its_real_density_where_that_is_higher() {
+        use crate::geo::latlon_to_geo;
+        use crate::region::grid::{Field, RegionSpec};
+        use crate::region::{APRON_SIZE_M, REGION_SIZE_M};
+        let grid = |year: i32, lat: f64, lon: f64| {
+            let spec = RegionSpec {
+                inner_res: 1025,
+                apron_res: 65,
+                ..RegionSpec::new(
+                    geo_to_render(latlon_to_geo(lat, lon)),
+                    YearsBp::of_year(year),
+                    1,
+                )
+            };
+            let field = |res: u32, size: f64| {
+                let n = (res * res) as usize;
+                Field::dry(res, size, vec![20.0; n], vec![[0; 4]; n])
+            };
+            RegionGrid {
+                spec,
+                inner: field(1025, REGION_SIZE_M),
+                apron: field(65, APRON_SIZE_M),
+                boulders: vec![],
+            }
+        };
+        let city = |year: i32, lat: f64, lon: f64, name: &str| {
+            footprints(
+                &grid(year, lat, lon),
+                super::super::recorded::shipped_cities(),
+            )
+            .into_iter()
+            .find(|f| f.name == name)
+            .unwrap_or_else(|| panic!("{name} at {year}"))
+        };
+        for (year, millions, per_ha) in [
+            (1991, 7.0..7.7, 200.0..260.0),
+            (2026, 19.0..21.0, 420.0..500.0),
+        ] {
+            let k = city(year, 24.9, 67.1, "Karachi");
+            assert!(
+                millions.contains(&(k.people / 1e6)),
+                "{year}: {:.1}M",
+                k.people / 1e6
+            );
+            assert!(
+                per_ha.contains(&k.people_per_ha),
+                "{year}: {:.0}",
+                k.people_per_ha
+            );
+        }
+        let houston = city(2026, 29.76, -95.37, "Houston");
+        assert_eq!(
+            houston.people_per_ha,
+            density_per_ha(houston.style),
+            "Houston"
+        );
     }
 
     /// HYDE's 15′ built share is a metro's mean, enough to roof a park over; at the present

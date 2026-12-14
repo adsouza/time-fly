@@ -88,6 +88,7 @@ bundle check without `--remote-osm`.
 | City walls (traced) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; dates in [`culture/cities/walls.json`](culture/cities/walls.json); see [City walls](#city-walls) | ODbL 1.0, separate database (`culture/cities/walls.tfl`) | [City wall bake](../packaging/bake_city_walls.py) |
 | Historical city outlines and blocks (1929) | [Atlas of Urban Expansion](https://atlasofurbanexpansion.org/historical-data), 2016. See [sources and limitations](#atlas-of-urban-expansion-1929) | Redistribution terms for derived data unconfirmed | [Atlas bake](../packaging/bake_atlas_cities.py) |
 | Modern city outlines (city fabric, 1991 and Present) | European Commission, Joint Research Centre: [GHS-BUILT-S R2023A](https://human-settlement.emergency.copernicus.eu/ghs_buS2023.php) (Pesaresi & Politis 2023), epochs 1990 and 2020, WGS84 at 3 arcseconds; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [GHSL bake](../packaging/bake_ghsl_cities.py) |
+| Modern city people (city fabric density, 1991 and Present) | European Commission, Joint Research Centre: [GHS-POP R2023A](https://human-settlement.emergency.copernicus.eu/ghs_pop2023.php) (Schiavina et al. 2023), epochs 1990 and 2025, WGS84 at 3 arcseconds; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [People bake](../packaging/bake_ghsl_people.py) |
 | Modern metro anchors (city fabric, 1991 and Present) | European Commission, Joint Research Centre: [GHS-UCDB R2024A](https://human-settlement.emergency.copernicus.eu/ghs_ucdb_2024.php) (Mari Rivero et al. 2024), urban centres of 500,000 people or more in 2025; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [Anchor script](../packaging/bake_modern_anchors.py) |
 | Recorded clearings (islands HYDE leaves unknown) | Hand-kept boxes, years and shares in [`landuse/recorded_clearings.json`](landuse/recorded_clearings.json), each with its sources; see [Recorded clearings](#recorded-clearings) | The project's own approximations from the cited facts | Compiled in; no bake |
 | Animal, crop and livestock ranges | Hand-kept boxes and dates in [`ecology/`](ecology/README.md) | The project's own approximations | Compiled in; no bake |
@@ -1259,6 +1260,22 @@ fetches about 2.2 GB of tiles, one at a time, from jeodpp.jrc.ec.europa.eu):
 ```sh
 uv run --script packaging/bake_ghsl_cities.py data/culture/cities/cities.json 1990 data/culture/cities/ghsl_E1990.bin
 uv run --script packaging/bake_ghsl_cities.py data/culture/cities/cities.json 2020 data/culture/cities/ghsl_E2020.bin
+```
+
+[`culture/cities/ghsl_people.json`](culture/cities/ghsl_people.json) holds how many people live in
+each footprint's built cells, from the same Layer's population grid: GHS-POP R2023A (Schiavina, M.,
+Freire, S., Carioli, A., MacManus, K. (2023): GHS-POP R2023A, GHS population grid multitemporal
+(1975-2030). European Commission, Joint Research Centre, doi:10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE),
+reused under the Commission's reuse notice (CC BY 4.0) with this acknowledgement. The 1990
+footprints take the 1990 grid and the 2020 footprints, drawn at the Present stop, the 2025 grid;
+each 3-arcsecond pixel counts where its centre falls on a built cell. A footprint denser than
+its style's density takes this one (Karachi: 236 people a hectare in 1990, 462 in 2025, against
+a metro's 100), and only cities up to 105 a hectare (New York, London, Houston) lay garden
+suburbs at the Present stop. The bake reads the footprint files, so run it after them (it fetches
+about 5 GB of tiles per epoch, four at a time):
+
+```sh
+uv run --script packaging/bake_ghsl_people.py data/culture/cities data/culture/cities/ghsl_people.json
 ```
 
 [Regional city centres](culture/cities/regional_centres.json) also participate in the nearest-city allocation. These identify contemporary towns independently of their ancient settlements and population series. Their occupied cells come from each satellite epoch. At Siem Reap the 1990 survey splits the town into small built clusters. The bake keeps those clusters within the documented two-kilometre urban core and applies the usual built-share cutoff to every pixel.

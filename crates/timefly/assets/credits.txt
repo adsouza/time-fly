@@ -293,6 +293,9 @@ Skyline and metro footprints and heights for buildings and building parts
   estimate missing heights from floors, 2018 neighbourhood heights or a default.
   GHS-BUILT-H R2023A, European Commission Joint Research Centre, Pesaresi and Politis.
   https://doi.org/10.2905/85005901-3A49-48DD-9D19-6261354F56FE
+  Modern cities' people (1991 and Present) use GHS-POP R2023A, European Commission Joint
+  Research Centre, Schiavina, Freire, Carioli and MacManus.
+  https://doi.org/10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE
   Chicago construction dates and floor counts also use City of Chicago Building Footprints.
   https://data.cityofchicago.org/Buildings/Building-Footprints/syp8-uezg
 

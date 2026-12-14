@@ -917,6 +917,17 @@ fn suburban_plans_are_present_only_and_preserve_dense_centres_and_special_plans(
     for year in [1900., 1990., 2025., 2027.] {
         assert!(!dense.suburban(Style::Metro, year, 4000.));
     }
+    // Karachi's outskirts are as crowded as its centre (GHS-POP: 462 a hectare).
+    let karachi = District {
+        per_ha: 462.0,
+        ..full(Style::Metro)
+    };
+    assert!(!karachi.suburban(Style::Metro, 2026., 4000.));
+    let new_york = District {
+        per_ha: 103.0,
+        ..full(Style::Metro)
+    };
+    assert!(new_york.suburban(Style::Metro, 2026., 4000.));
 }
 
 #[test]
