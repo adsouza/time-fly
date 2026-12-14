@@ -12,6 +12,12 @@
 //! known share becoming none and an unknown one staying unknown ([`apply`]). Cropland, built-up
 //! land and population stay as HYDE has them. The table belongs to the settlements; this module
 //! reads its data file, not its code.
+//!
+//! **Soft edges.** The boxes are rough, and a hard edge drew grazing stopping on a straight line
+//! of longitude, with two overlapping regions reading different pasture beside it (the land-use
+//! overlap test near 154.5°E, 2026-12-14). So the pasture is scaled by one less the held share of
+//! the square [`FEATHER_DEG`] round the place ([`withheld_share`]): none held keeps it, all held
+//! clears it, and across an edge it fades over twice that width.
 
 use std::sync::OnceLock;
 
@@ -84,10 +90,60 @@ pub fn withheld(frontiers: &[Frontier], lat: f64, lon: f64, year: f64) -> bool {
         .is_some_and(|f| year < f.until)
 }
 
-/// Clears `s`'s known pasture where the frontier holds (module notes).
+/// Half the width (degrees) of the band across a frontier's edge over which its hold fades.
+pub const FEATHER_DEG: f64 = 0.25;
+
+/// The share of the square `[lat ± FEATHER_DEG] × [lon ± FEATHER_DEG]` (in degrees) where
+/// [`withheld`] holds in calendar `year`, exactly: the boxes' edges cut the square into
+/// rectangles, each decided at its centre. It is continuous in the place, so the fade it gives
+/// is too.
+pub fn withheld_share(frontiers: &[Frontier], lat: f64, lon: f64, year: f64) -> f64 {
+    let h = FEATHER_DEG;
+    let (south, north, west, east) = (lat - h, lat + h, lon - h, lon + h);
+    let meets = |b: &[f64; 4]| b[0] < north && b[2] > south && b[1] < east && b[3] > west;
+    // Only a frontier still holding can make any of the square held.
+    if !frontiers
+        .iter()
+        .any(|f| year < f.until && f.boxes.iter().any(meets))
+    {
+        return 0.0;
+    }
+    let (mut lats, mut lons) = (vec![south, north], vec![west, east]);
+    for b in frontiers.iter().flat_map(|f| &f.boxes).filter(|b| meets(b)) {
+        lats.extend(
+            [b[0], b[2]]
+                .into_iter()
+                .filter(|v| *v > south && *v < north),
+        );
+        lons.extend([b[1], b[3]].into_iter().filter(|v| *v > west && *v < east));
+    }
+    for v in [&mut lats, &mut lons] {
+        v.sort_by(f64::total_cmp);
+        v.dedup();
+    }
+    let mut held = 0.0;
+    for la in lats.windows(2) {
+        for lo in lons.windows(2) {
+            let mid = (0.5 * (la[0] + la[1]), 0.5 * (lo[0] + lo[1]));
+            if withheld(frontiers, mid.0, mid.1, year) {
+                held += (la[1] - la[0]) * (lo[1] - lo[0]);
+            }
+        }
+    }
+    (held / (4.0 * h * h)).clamp(0.0, 1.0)
+}
+
+/// Scales `s`'s known pasture by the share the frontier leaves free round the place (module
+/// notes); an unknown share stays unknown.
 pub fn apply(s: &mut LandUseSample, frontiers: &[Frontier], lat: f64, lon: f64, year: f64) {
-    if s.pasture.is_some() && withheld(frontiers, lat, lon, year) {
-        s.pasture = Some(0.0);
+    let Some(pasture) = s.pasture else {
+        return;
+    };
+    let held = withheld_share(frontiers, lat, lon, year);
+    if held > 0.0 {
+        // A wholly held square clears to exactly none, whatever the sum's rounding.
+        let free = if held > 1.0 - 1e-9 { 0.0 } else { 1.0 - held };
+        s.pasture = Some(pasture * free as f32);
     }
 }
 
@@ -143,5 +199,44 @@ mod tests {
         };
         apply(&mut later, shipped(), -23.70, 133.88, 1900.0);
         assert_eq!(later.pasture, Some(0.3));
+    }
+
+    /// Across a held edge the share fades steadily from all to none over twice
+    /// [`FEATHER_DEG`], half held on the edge itself (Australia's east edge, 154.5°E, at 650 CE:
+    /// the overlap test's failing place).
+    #[test]
+    fn the_hold_fades_across_an_edge() {
+        let share = |lon| withheld_share(shipped(), -11.71, lon, 650.0);
+        assert_eq!(share(154.5 - FEATHER_DEG - 0.01), 1.0);
+        assert_eq!(share(154.5 + FEATHER_DEG + 0.01), 0.0);
+        assert!((share(154.5) - 0.5).abs() < 1e-9, "{}", share(154.5));
+        let mut last = 1.0;
+        for i in 0..=100 {
+            let lon = 154.5 - FEATHER_DEG + 2.0 * FEATHER_DEG * f64::from(i) / 100.0;
+            let now = share(lon);
+            assert!(
+                now <= last && last - now <= 0.0101,
+                "{lon}: {last} to {now}"
+            );
+            last = now;
+        }
+    }
+
+    /// Two neighbouring frontiers both free leave no held seam between them, though a held one
+    /// encloses both (New South Wales' coast and slopes meet at 148°E inside Australia's box,
+    /// which still holds in 1857).
+    #[test]
+    fn free_neighbours_leave_no_seam() {
+        for lat in [-35.0, -31.0] {
+            for lon in [147.9, 148.0, 148.1] {
+                assert_eq!(
+                    withheld_share(shipped(), lat, lon, 1857.0),
+                    0.0,
+                    "{lat}, {lon}"
+                );
+            }
+        }
+        // Where the slopes meet the held interior (144°E) the share fades as usual.
+        assert!((withheld_share(shipped(), -33.0, 144.0, 1857.0) - 0.5).abs() < 1e-9);
     }
 }
