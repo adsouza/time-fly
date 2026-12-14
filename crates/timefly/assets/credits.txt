@@ -348,9 +348,43 @@ Airfields and aircraft movements
 
 SOUND
 
-The fly's bumps are synthesised by the game.
+The fly's bumps, the big birds' booms and the llamas' hum are synthesised by the game.
 Recorded sounds are listed here with their authors and licences. The full ledger, with
 each recording's source page and the edits made to it, is data/sounds/manifest.json.
+
+Animal calls, from Freesound (freesound.org), all CC0 1.0:
+  "Affen schreit.mp3" by Bidone
+  "Alligator Growls 02.wav" by D.jones
+  "Angry Beast.wav" by husky70
+  "Angry Elephant.aiff" by Danjocross
+  "Angry Pig Oinking" by Jofae
+  "Bald Eagle Calls / Chirps" by Kinoton
+  "baldeagle-flap_and_cry.ogg" by stackpool
+  "Beast Snarling" by Christopherderp
+  "BIRDSong_Blackcap, Recording 9 _JW Audio" by JW_Audio
+  "Black Cockatoo (Calyptorhynchus banksii)" by Breviceps
+  "Chest banging.wav" by shutup_outcast
+  "Cow moo #8" by spurioustransients
+  "Cow moos" by JosephSardin
+  "Deer barking.m4a" by Spamanator
+  "Deer_Bark_5_s" by ferventtorpor
+  "G12-17-Elephant Trumpeting.wav" by craigsmith
+  "G38-16-Four Horse Snorts.wav" by craigsmith
+  "horse snort.wav" by bruno.auzet
+  "lion_growls.wav" by stratcat322
+  "Macaw Parrot screaming in a park" by felix.blume
+  "Nightingale 23" by qubodup
+  "Owl Hoot" by Breviceps
+  "owl_hooting_000102_0145S3 002-070 000-002 068-074.wav" by Gerent
+  "Pig in slop squealing" by mrmunk
+  "Pinguin Colony at Gourdin Island in the Antarctica Peninsula" by al.barbosa
+  "Scratch in cardboard or wood (aiff)" by kd_jack
+  "Sheep bleating" by zachrau
+  "sheep.wav" by Gitanki
+  "Snake Hiss" by xoiziox
+  "Snake hissing.mp3" by schreibsel
+  "Songbirds - House Sparrow; Several Sparrows Chirping" by TheKingOfGeeks360
+  "Spitting.wav" by ErikH2000
 
 
 FONTS

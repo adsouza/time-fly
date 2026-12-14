@@ -1,5 +1,6 @@
 //! One encounter clock per animal. All angles are local to its +X facing.
 use super::*;
+use crate::audio::{SoundAt, Voice};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Style {
@@ -56,18 +57,22 @@ pub(crate) struct Response {
     display: bool,
 }
 impl Response {
-    pub(crate) fn step(&mut self, style: Style, to: Vec3, dt: f32) {
+    /// Advance by `dt` with the fly at `to` (local to the head); true when the animal has just
+    /// noticed the fly and starts its display (its call plays then).
+    pub(crate) fn step(&mut self, style: Style, to: Vec3, dt: f32) -> bool {
         let [range, speed, side, down, up] = style.limits();
         let dt = dt.min(0.12);
         self.cooldown = (self.cooldown - dt).max(0.);
         let inside = to.length_squared() < (range + if self.near { 1.5 } else { 0. }).powi(2);
         // A quick return across the notice radius must not snap an open wing shut.
         let mid_spread = style == Style::Raptor && self.wing_spread() > 0.;
+        let mut started = false;
         if inside && !self.near && !mid_spread {
             self.elapsed = 0.;
             self.display = self.cooldown == 0.;
             if self.display {
                 self.cooldown = 9.;
+                started = true;
             }
         }
         self.near = inside;
@@ -82,7 +87,7 @@ impl Response {
                     ..default()
                 };
             }
-            return;
+            return started;
         }
         // Stay on the same shoulder when the fly crosses directly behind.
         let mut yaw = (-to.z).atan2(to.x);
@@ -92,6 +97,7 @@ impl Response {
         let pitch = to.y.atan2(to.xz().length());
         self.yaw += (yaw.clamp(-side, side) - self.yaw) * blend;
         self.pitch += (pitch.clamp(-down, up) - self.pitch) * blend;
+        started
     }
     pub(crate) fn turn(self, style: Style) -> Quat {
         let pitch = match style {
@@ -150,9 +156,17 @@ pub(super) struct Attention {
     pivot: Vec3,
     style: Style,
     state: Response,
+    /// What the animal calls when it notices the fly ([`voices::of_kind`]).
+    voice: Option<Voice>,
 }
 impl Attention {
-    pub(super) fn new(parts: &[Part], at: DVec3, yaw: f32, scale: f32) -> Option<Self> {
+    pub(super) fn new(
+        parts: &[Part],
+        at: DVec3,
+        yaw: f32,
+        scale: f32,
+        voice: Option<Voice>,
+    ) -> Option<Self> {
         let (pivot, style) = parts
             .iter()
             .find_map(|p| match p.motion {
@@ -173,6 +187,7 @@ impl Attention {
             pivot,
             style,
             state: default(),
+            voice,
         })
     }
     pub(super) fn spit_launch(&self, scale: f32) -> Option<(DVec3, Vec3)> {
@@ -224,6 +239,7 @@ pub(super) fn update(
     time: Res<Time>,
     view: Option<Res<PlantView>>,
     mut animals: Query<&mut Attention>,
+    mut calls: MessageWriter<SoundAt>,
 ) {
     let Some(view) = view else { return };
     for mut animal in &mut animals {
@@ -234,7 +250,14 @@ pub(super) fn update(
         }
         let to = animal.inverse * delta.as_vec3();
         let style = animal.style;
-        animal.state.step(style, to, time.delta_secs());
+        if animal.state.step(style, to, time.delta_secs())
+            && let Some(voice) = animal.voice
+        {
+            calls.write(SoundAt {
+                voice,
+                at_m: animal.centre,
+            });
+        }
     }
 }
 
@@ -245,9 +268,10 @@ mod tests {
     fn display_once_then_relax_and_rearm() {
         let mut r = Response::default();
         let mut pulse = 0;
+        let mut calls = 0;
         let mut open = false;
         for _ in 0..900 {
-            r.step(Style::Hunter, Vec3::Z * 2., 1. / 60.);
+            calls += usize::from(r.step(Style::Hunter, Vec3::Z * 2., 1. / 60.));
             let now = r.gape() > 0.5;
             if now && !open {
                 pulse += 1;
@@ -255,6 +279,7 @@ mod tests {
             open = now;
         }
         assert_eq!(pulse, 1);
+        assert_eq!(calls, 1, "one call per display");
         assert!(r.gape() < 0.001 && r.weight > 0.99);
         let forward = r.turn(Style::Hunter) * Vec3::X;
         assert!(forward.z > 0.8 && forward.x > 0.);
@@ -262,7 +287,11 @@ mod tests {
             r.step(Style::Hunter, Vec3::X * 18., 1. / 60.);
         }
         assert_eq!(r.weight, 0.);
-        for _ in 0..75 {
+        assert!(
+            r.step(Style::Hunter, Vec3::X, 1. / 60.),
+            "calls again once rearmed"
+        );
+        for _ in 0..74 {
             r.step(Style::Hunter, Vec3::X, 1. / 60.);
         }
         assert!(r.gape() > 0.9);
@@ -360,6 +389,7 @@ mod tests {
             pivot: neck,
             style: Style::Hunter,
             state,
+            voice: None,
         };
         let pose = |motion| Pose {
             at: base.as_dvec3(),

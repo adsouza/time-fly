@@ -2,8 +2,10 @@
 
 The ledger of every recorded sound the game plays (`manifest.json`). The files themselves are
 Ogg Vorbis in `crates/timefly/assets/sounds/`, loaded when first played (on the web, fetched then),
-never compiled into the program. Sounds made in code (`crates/timefly/src/audio/synth.rs`) have
-no files and no entries.
+never compiled into the program. Sounds made in code at run time
+(`crates/timefly/src/audio/synth.rs`) have no files and no entries. A cue that no CC0 recording
+fits may be synthesised offline by `tools/sounds/synth_cues.py`; its file is listed like any
+other, with the script as its source.
 
 ## Licences (sound plan D2, owner 2026-12-13)
 
@@ -31,6 +33,11 @@ no files and no entries.
 licence is allowed and every CC BY author is in the credits.
 
 ## Making a file
+
+The animal calls were chosen from Freesound's CC0 search by title and spectrogram, cut to their
+loudest call (the cut moved back to the quiet before it), high-passed at 60 Hz, levelled to an
+RMS of -18 dBFS over the louder half with peaks under -1 dBFS, and encoded as below. Each entry's
+`edits` gives the cut.
 
 From the downloaded original (or Freesound's high-quality preview of a CC0 sound): trim, fade the
 ends, mix to mono, normalise to about −16 LUFS (one-shots peak at −1 dBFS), and encode with

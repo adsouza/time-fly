@@ -1,3 +1,292 @@
 {
-  "sounds": []
+  "sounds": [
+    {
+      "file": "animals/ape_1.ogg",
+      "title": "Chest banging.wav",
+      "author": "shutup_outcast",
+      "source": "https://freesound.org/people/shutup_outcast/sounds/367821/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.15-2.75 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/ape_2.ogg",
+      "title": "Affen schreit.mp3",
+      "author": "Bidone",
+      "source": "https://freesound.org/people/Bidone/sounds/67361/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.61-3.26 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/bark_scratch_1.ogg",
+      "title": "Scratch in cardboard or wood (aiff)",
+      "author": "kd_jack",
+      "source": "https://freesound.org/people/kd_jack/sounds/271318/",
+      "licence": "CC0-1.0",
+      "edits": "cut 1.98-2.48 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/bear_growl_1.ogg",
+      "title": "Angry Beast.wav",
+      "author": "husky70",
+      "source": "https://freesound.org/people/husky70/sounds/170454/",
+      "licence": "CC0-1.0",
+      "edits": "cut 9.50-11.00 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/bear_growl_2.ogg",
+      "title": "Beast Snarling",
+      "author": "Christopherderp",
+      "source": "https://freesound.org/people/Christopherderp/sounds/342204/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.00-2.26 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/bellow_1.ogg",
+      "title": "Alligator Growls 02.wav",
+      "author": "D.jones",
+      "source": "https://freesound.org/people/D.jones/sounds/527844/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.00-3.20 s, mono 44.1 kHz, 30 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/bellow_2.ogg",
+      "title": "Alligator Growls 02.wav",
+      "author": "D.jones",
+      "source": "https://freesound.org/people/D.jones/sounds/527844/",
+      "licence": "CC0-1.0",
+      "edits": "cut 4.30-6.80 s, mono 44.1 kHz, 30 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/bleat_1.ogg",
+      "title": "sheep.wav",
+      "author": "Gitanki",
+      "source": "https://freesound.org/people/Gitanki/sounds/172712/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.36-2.30 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/bleat_2.ogg",
+      "title": "Sheep bleating",
+      "author": "zachrau",
+      "source": "https://freesound.org/people/zachrau/sounds/362283/",
+      "licence": "CC0-1.0",
+      "edits": "cut 4.45-6.10 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/boom_1.ogg",
+      "title": "Low boom (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/sounds/synth_cues.py",
+      "licence": "CC0-1.0",
+      "edits": "Synthesised by tools/sounds/synth_cues.py: three voiced hoots near 90 Hz with breath noise; no CC0 recording of an ostrich or emu boom fit."
+    },
+    {
+      "file": "animals/deer_1.ogg",
+      "title": "Deer_Bark_5_s",
+      "author": "ferventtorpor",
+      "source": "https://freesound.org/people/ferventtorpor/sounds/696776/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.00-0.80 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/deer_2.ogg",
+      "title": "Deer barking.m4a",
+      "author": "Spamanator",
+      "source": "https://freesound.org/people/Spamanator/sounds/569926/",
+      "licence": "CC0-1.0",
+      "edits": "cut 2.43-3.88 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/growl_1.ogg",
+      "title": "lion_growls.wav",
+      "author": "stratcat322",
+      "source": "https://freesound.org/people/stratcat322/sounds/270383/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.20-2.00 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/growl_2.ogg",
+      "title": "lion_growls.wav",
+      "author": "stratcat322",
+      "source": "https://freesound.org/people/stratcat322/sounds/270383/",
+      "licence": "CC0-1.0",
+      "edits": "cut 2.90-4.90 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/grunt_1.ogg",
+      "title": "Angry Pig Oinking",
+      "author": "Jofae",
+      "source": "https://freesound.org/people/Jofae/sounds/352698/",
+      "licence": "CC0-1.0",
+      "edits": "cut 5.20-6.60 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/grunt_2.ogg",
+      "title": "Pig in slop squealing",
+      "author": "mrmunk",
+      "source": "https://freesound.org/people/mrmunk/sounds/344972/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.00-1.70 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/hiss_1.ogg",
+      "title": "Snake hissing.mp3",
+      "author": "schreibsel",
+      "source": "https://freesound.org/people/schreibsel/sounds/540162/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.17-2.62 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/hiss_2.ogg",
+      "title": "Snake Hiss",
+      "author": "xoiziox",
+      "source": "https://freesound.org/people/xoiziox/sounds/553374/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.33-2.78 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/llama_hum_1.ogg",
+      "title": "Llama hum (made for Time Fly)",
+      "author": "Time Fly",
+      "source": "https://github.com/adsouza/time-fly/blob/main/tools/sounds/synth_cues.py",
+      "licence": "CC0-1.0",
+      "edits": "Synthesised by tools/sounds/synth_cues.py: a rising then falling nasal hum near 230 Hz; no CC0 recording of a llama's hum fit."
+    },
+    {
+      "file": "animals/moo_1.ogg",
+      "title": "Cow moos",
+      "author": "JosephSardin",
+      "source": "https://freesound.org/people/JosephSardin/sounds/177253/",
+      "licence": "CC0-1.0",
+      "edits": "cut 5.80-8.04 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/moo_2.ogg",
+      "title": "Cow moo #8",
+      "author": "spurioustransients",
+      "source": "https://freesound.org/people/spurioustransients/sounds/513565/",
+      "licence": "CC0-1.0",
+      "edits": "cut 3.04-5.48 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/owl_1.ogg",
+      "title": "Owl Hoot",
+      "author": "Breviceps",
+      "source": "https://freesound.org/people/Breviceps/sounds/465697/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.19-4.10 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/owl_2.ogg",
+      "title": "owl_hooting_000102_0145S3 002-070 000-002 068-074.wav",
+      "author": "Gerent",
+      "source": "https://freesound.org/people/Gerent/sounds/558396/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.06-3.12 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/parrot_1.ogg",
+      "title": "Macaw Parrot screaming in a park",
+      "author": "felix.blume",
+      "source": "https://freesound.org/people/felix.blume/sounds/504988/",
+      "licence": "CC0-1.0",
+      "edits": "cut 7.17-9.02 s, mono 44.1 kHz, 150 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/parrot_2.ogg",
+      "title": "Black Cockatoo (Calyptorhynchus banksii)",
+      "author": "Breviceps",
+      "source": "https://freesound.org/people/Breviceps/sounds/535815/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.81-2.66 s, mono 44.1 kHz, 150 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/penguin_colony.ogg",
+      "title": "Pinguin Colony at Gourdin Island  in the Antarctica Peninsula",
+      "author": "al.barbosa",
+      "source": "https://freesound.org/people/al.barbosa/sounds/150873/",
+      "licence": "CC0-1.0",
+      "edits": "cut 1.00-13.50 s, mono 44.1 kHz, 60 Hz high-pass, tail crossfaded into a loop, levelled"
+    },
+    {
+      "file": "animals/raptor_1.ogg",
+      "title": "Bald Eagle Calls / Chirps",
+      "author": "Kinoton",
+      "source": "https://freesound.org/people/Kinoton/sounds/832476/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.29-3.00 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/raptor_2.ogg",
+      "title": "baldeagle-flap_and_cry.ogg",
+      "author": "stackpool",
+      "source": "https://freesound.org/people/stackpool/sounds/39338/",
+      "licence": "CC0-1.0",
+      "edits": "cut 2.90-5.00 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/snort_1.ogg",
+      "title": "horse snort.wav",
+      "author": "bruno.auzet",
+      "source": "https://freesound.org/people/bruno.auzet/sounds/538697/",
+      "licence": "CC0-1.0",
+      "edits": "cut 7.75-9.40 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/snort_2.ogg",
+      "title": "G38-16-Four Horse Snorts.wav",
+      "author": "craigsmith",
+      "source": "https://freesound.org/people/craigsmith/sounds/437111/",
+      "licence": "CC0-1.0",
+      "edits": "cut 5.62-7.06 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/songbird_1.ogg",
+      "title": "BIRDSong_Blackcap, Recording 9 _JW Audio",
+      "author": "JW_Audio",
+      "source": "https://freesound.org/people/JW_Audio/sounds/827197/",
+      "licence": "CC0-1.0",
+      "edits": "cut 1.40-4.64 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/songbird_2.ogg",
+      "title": "Nightingale 23",
+      "author": "qubodup",
+      "source": "https://freesound.org/people/qubodup/sounds/854987/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.64-3.70 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/songbird_3.ogg",
+      "title": "Songbirds - House Sparrow; Several Sparrows Chirping",
+      "author": "TheKingOfGeeks360",
+      "source": "https://freesound.org/people/TheKingOfGeeks360/sounds/861888/",
+      "licence": "CC0-1.0",
+      "edits": "cut 5.35-8.18 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/spit_1.ogg",
+      "title": "Spitting.wav",
+      "author": "ErikH2000",
+      "source": "https://freesound.org/people/ErikH2000/sounds/232211/",
+      "licence": "CC0-1.0",
+      "edits": "cut 0.19-0.94 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/trumpet_1.ogg",
+      "title": "Angry Elephant.aiff",
+      "author": "Danjocross",
+      "source": "https://freesound.org/people/Danjocross/sounds/507467/",
+      "licence": "CC0-1.0",
+      "edits": "cut 1.47-4.90 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    },
+    {
+      "file": "animals/trumpet_2.ogg",
+      "title": "G12-17-Elephant Trumpeting.wav",
+      "author": "craigsmith",
+      "source": "https://freesound.org/people/craigsmith/sounds/437949/",
+      "licence": "CC0-1.0",
+      "edits": "cut 3.61-5.88 s, mono 44.1 kHz, 60 Hz high-pass, faded, levelled"
+    }
+  ]
 }

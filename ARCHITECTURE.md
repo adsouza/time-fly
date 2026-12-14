@@ -694,6 +694,17 @@ credits. Benches, headless tools and capture tours never open the audio device
 (`audio::plays_sound`). On the web `web_startup.js` resumes the audio context at the first
 click or key press, as browsers require.
 
+Sounds in the region are placed: anything may send `audio::SoundAt` (a `Voice`, which is a
+`Cue` at a pitch and level, from a region-local point) for a one-shot, or give an entity an
+`audio::SoundLoop` for a continuous source. `audio::place` hears them from the region camera,
+quieter with distance (`mix::distance_db`, out to each voice's reach) and panned to their side;
+it keeps only the six loudest loops and spaces repeats of one cue, so a herd that notices the
+fly together doesn't sound as one chord. Nothing plays on the globe. Animals call when their
+attention response starts a display (`wildlife::voices` maps each model to its voice; extinct
+animals borrow a living relative's call, slowed for size), llamas spit, clawing bears rake
+bark, and each penguin colony's spot carries a din loop. Cue files load once the first region
+is shown, so the first dive doesn't compete with the globe's downloads.
+
 ## Native and web
 
 The same code builds for both targets. The main differences are:

@@ -1,0 +1,263 @@
+//! Sounds placed in the region: one-shots ([`SoundAt`]) and loops ([`SoundLoop`]), heard from
+//! the region camera, quieter with distance ([`mix::distance_db`]) and panned to their side.
+//! Nothing plays on the globe.
+//!
+//! Recorded cues load once the first region is shown (on the web, fetched then), so the first
+//! dive doesn't compete with the globe's downloads; a cue whose file hasn't arrived yet is
+//! skipped rather than played late.
+use bevy::math::DVec3;
+use bevy::prelude::*;
+use bevy_kira_audio::prelude::{
+    AudioChannel, AudioControl, AudioInstance, AudioSource, AudioTween, PlaybackState,
+};
+use std::collections::HashMap;
+use std::time::Duration;
+
+use super::cues::{Cue, Voice};
+use super::mix;
+use super::{Ambience, Effects};
+use crate::plants::PlantView;
+use crate::terrain::view::RegionCamera;
+
+/// Play `voice` once from `at_m` (region-local metres). Anyone may send it; it is heard only
+/// in a region, within the voice's reach, and only in a launch that makes sound.
+#[derive(Message, Clone, Copy, Debug, PartialEq)]
+pub struct SoundAt {
+    pub voice: Voice,
+    pub at_m: DVec3,
+}
+
+/// A source that sounds continuously while the camera is within its reach (a penguin colony,
+/// a geyser's roar, a passing train). Its place is the entity's `at_m`, kept current by its
+/// owner.
+#[derive(Component, Clone, Copy, Debug, PartialEq)]
+pub struct SoundLoop {
+    pub voice: Voice,
+    pub at_m: DVec3,
+}
+
+/// The fewest seconds between two plays of one cue, so a herd that notices the fly together
+/// doesn't sound as one loud chord.
+const CUE_GAP_S: f64 = 0.6;
+
+/// At most this many loops sound at once, the loudest first.
+const MAX_LOOPS: usize = 6;
+
+/// The recorded cues' files, loaded once the first region is shown.
+#[derive(Resource, Default)]
+pub(super) struct CueBank {
+    handles: HashMap<Cue, Vec<Handle<AudioSource>>>,
+    played: HashMap<Cue, (u32, f64)>,
+}
+
+/// Where the sounds are heard from: the region camera, in region-local metres, and its right.
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Listener {
+    at_m: DVec3,
+    right: Vec3,
+}
+
+impl Listener {
+    /// The level (dB) and pan of a voice at `at_m`, or `None` when it is out of hearing.
+    pub(super) fn hears(&self, voice: Voice, at_m: DVec3) -> Option<(f32, f32)> {
+        let toward = (at_m - self.at_m).as_vec3();
+        let db = mix::distance_db(toward.length(), voice.reach_m())? + voice.level_db;
+        Some((db, mix::pan(toward, self.right)))
+    }
+}
+
+fn listener(
+    view: Option<Res<PlantView>>,
+    camera: Query<(&Camera, &GlobalTransform), With<RegionCamera>>,
+) -> Option<Listener> {
+    let view = view?;
+    let (_, transform) = camera.iter().find(|(c, _)| c.is_active)?;
+    Some(Listener {
+        at_m: view.camera_local_m,
+        right: transform.right().as_vec3(),
+    })
+}
+
+pub(super) fn preload(
+    view: Option<Res<PlantView>>,
+    server: Res<AssetServer>,
+    mut bank: ResMut<CueBank>,
+) {
+    if view.is_none() || !bank.handles.is_empty() {
+        return;
+    }
+    for cue in Cue::ALL {
+        let handles = cue
+            .files()
+            .iter()
+            .map(|f| server.load(format!("sounds/{f}")))
+            .collect();
+        bank.handles.insert(cue, handles);
+    }
+}
+
+impl CueBank {
+    /// The next variant of `cue` to play, if it has loaded and the cue hasn't just played.
+    fn next(
+        &mut self,
+        cue: Cue,
+        now_s: f64,
+        sources: &Assets<AudioSource>,
+    ) -> Option<Handle<AudioSource>> {
+        let handles = self.handles.get(&cue)?;
+        let (count, last) = self.played.get(&cue).copied().unwrap_or((0, f64::MIN));
+        if now_s - last < CUE_GAP_S {
+            return None;
+        }
+        let handle = handles.get(count as usize % handles.len())?;
+        sources.get(handle)?;
+        let handle = handle.clone();
+        self.played.insert(cue, (count.wrapping_add(1), now_s));
+        Some(handle)
+    }
+}
+
+pub(super) fn play_one_shots(
+    mut requests: MessageReader<SoundAt>,
+    view: Option<Res<PlantView>>,
+    camera: Query<(&Camera, &GlobalTransform), With<RegionCamera>>,
+    time: Res<Time<Real>>,
+    sources: Res<Assets<AudioSource>>,
+    mut bank: ResMut<CueBank>,
+    effects: Res<AudioChannel<Effects>>,
+) {
+    let Some(ear) = listener(view, camera) else {
+        requests.clear();
+        return;
+    };
+    let now = time.elapsed_secs_f64();
+    for request in requests.read() {
+        let Some((db, pan)) = ear.hears(request.voice, request.at_m) else {
+            continue;
+        };
+        let Some(sound) = bank.next(request.voice.cue, now, &sources) else {
+            continue;
+        };
+        effects
+            .play(sound)
+            .with_volume(db)
+            .with_panning(pan)
+            .with_playback_rate(f64::from(request.voice.rate));
+    }
+}
+
+/// The loops playing now, by their source.
+#[derive(Resource, Default)]
+pub(super) struct Loops(HashMap<Entity, Handle<AudioInstance>>);
+
+/// Which sources sound: those in hearing, the loudest [`MAX_LOOPS`] (ties by entity, so the
+/// choice is steady).
+pub(super) fn choose_loops(mut heard: Vec<(Entity, f32, f32)>) -> Vec<(Entity, f32, f32)> {
+    heard.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
+    heard.truncate(MAX_LOOPS);
+    heard
+}
+
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
+pub(super) fn run_loops(
+    sources_near: Query<(Entity, &SoundLoop)>,
+    view: Option<Res<PlantView>>,
+    camera: Query<(&Camera, &GlobalTransform), With<RegionCamera>>,
+    sources: Res<Assets<AudioSource>>,
+    bank: Res<CueBank>,
+    mut instances: ResMut<Assets<AudioInstance>>,
+    mut loops: ResMut<Loops>,
+    ambience: Res<AudioChannel<Ambience>>,
+) {
+    let heard = listener(view, camera).map_or_else(Vec::new, |ear| {
+        choose_loops(
+            sources_near
+                .iter()
+                .filter_map(|(e, s)| ear.hears(s.voice, s.at_m).map(|(db, pan)| (e, db, pan)))
+                .collect(),
+        )
+    });
+    let fade = AudioTween::linear(Duration::from_millis(400));
+    // Stop what is no longer heard (or gone).
+    loops.0.retain(|entity, handle| {
+        if heard.iter().any(|(e, ..)| e == entity) {
+            return true;
+        }
+        if let Some(mut instance) = instances.get_mut(handle.id()) {
+            instance.stop(fade);
+        }
+        false
+    });
+    let steady = AudioTween::linear(Duration::from_millis(120));
+    for (entity, db, pan) in heard {
+        let Ok((_, source)) = sources_near.get(entity) else {
+            continue;
+        };
+        if let Some(handle) = loops.0.get(&entity) {
+            if let Some(mut instance) = instances.get_mut(handle.id()) {
+                if instance.state() == PlaybackState::Stopped {
+                    loops.0.remove(&entity);
+                    continue;
+                }
+                instance.set_decibels(db, steady);
+                instance.set_panning(pan, steady);
+            }
+            continue;
+        }
+        let cue = source.voice.cue;
+        let Some(files) = bank.handles.get(&cue) else {
+            continue;
+        };
+        // Neighbouring copies of one loop start at different places and variants.
+        let pick = entity.index_u32() as usize;
+        let Some(file) = files.get(pick % files.len()) else {
+            continue;
+        };
+        let Some(data) = sources.get(file) else {
+            continue;
+        };
+        let length_s = data.sound.duration().as_secs_f64();
+        let start = (f64::from(entity.index_u32() % 97) / 97.0) * length_s;
+        let handle = ambience
+            .play(file.clone())
+            .looped()
+            .start_from(start)
+            .with_volume(db)
+            .with_panning(pan)
+            .with_playback_rate(f64::from(source.voice.rate))
+            .fade_in(fade)
+            .handle();
+        loops.0.insert(entity, handle);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_sources_in_hearing_are_heard_and_nearer_is_louder() {
+        let ear = Listener {
+            at_m: DVec3::ZERO,
+            right: Vec3::X,
+        };
+        let owl = Voice::of(Cue::Owl);
+        let near = ear.hears(owl, DVec3::new(10.0, 0.0, 0.0)).unwrap();
+        let far = ear.hears(owl, DVec3::new(-60.0, 0.0, 0.0)).unwrap();
+        assert!(near.0 > far.0);
+        assert!(near.1 > 0.0 && far.1 < 0.0, "right then left");
+        assert!(ear.hears(owl, DVec3::new(0.0, 0.0, 500.0)).is_none());
+        let quiet = ear.hears(owl.at(-6.0), DVec3::new(10.0, 0.0, 0.0)).unwrap();
+        assert!((near.0 - quiet.0 - 6.0).abs() < 1e-4);
+    }
+
+    #[test]
+    fn the_loudest_loops_are_chosen() {
+        let e = |i| Entity::from_raw_u32(i).unwrap();
+        let heard: Vec<_> = (1..=10).map(|i| (e(i), -(i as f32), 0.0)).collect();
+        let chosen = choose_loops(heard);
+        assert_eq!(chosen.len(), MAX_LOOPS);
+        assert_eq!(chosen[0].0, e(1));
+        assert!(chosen.iter().all(|(_, db, _)| *db >= -(MAX_LOOPS as f32)));
+    }
+}

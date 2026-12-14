@@ -24,8 +24,17 @@ impl Colonies {
     }
 }
 
-/// Finds the region's colony spots when the region changes.
-pub(super) fn update(view: Option<Res<PlantView>>, mut colonies: ResMut<Colonies>) {
+/// A colony's din, heard while the camera is near its spot ([`crate::audio::SoundLoop`]).
+#[derive(Component)]
+pub(super) struct Din;
+
+/// Finds the region's colony spots when the region changes, and places a din at each.
+pub(super) fn update(
+    mut commands: Commands,
+    view: Option<Res<PlantView>>,
+    mut colonies: ResMut<Colonies>,
+    dins: Query<Entity, With<Din>>,
+) {
     let Some(view) = view else {
         return;
     };
@@ -41,6 +50,13 @@ pub(super) fn update(view: Option<Res<PlantView>>, mut colonies: ResMut<Colonies
         .map(|(_, p)| p)
         .collect();
     colonies.grid = Some(view.grid.clone());
+    for din in &dins {
+        commands.entity(din).despawn();
+    }
+    let voice = crate::audio::Voice::of(crate::audio::Cue::PenguinColony);
+    for &at_m in &colonies.spots {
+        commands.spawn((Din, crate::audio::SoundLoop { voice, at_m }));
+    }
 }
 
 /// Where a colony's groups stand around its spot (m east, m south), each with its companions.

@@ -23,6 +23,7 @@ mod modern;
 pub(crate) mod sightings;
 mod snakes;
 pub(crate) mod tail;
+mod voices;
 use crate::geometry::{Builder, oval, profile, taper};
 use crate::plants::obstacles::mobile::Body;
 use crate::plants::{PlantTiles, PlantView, tiles::PlantTileSystems};
@@ -45,6 +46,8 @@ pub(super) fn install(app: &mut App) {
     birds::install(app);
     desert::install(app);
     app.init_resource::<colonies::Colonies>();
+    // The sound plugin reads these; register them here too for launches that make no sound.
+    app.add_message::<crate::audio::SoundAt>();
     app.init_resource::<sightings::Sightings>();
     app.add_systems(Startup, setup).add_systems(
         PostUpdate,
@@ -54,6 +57,7 @@ pub(super) fn install(app: &mut App) {
             populate.after(PlantTileSystems),
             attention::update,
             llama::animate_spit.after(RenderOriginSystems),
+            bears::scratch,
             animate.after(RenderOriginSystems),
         )
             .chain()
@@ -1112,6 +1116,7 @@ fn populate(
                     &mut commands,
                     tile.entity,
                     &models.parts[site.model],
+                    voices::of_kind(site.model),
                     site.at,
                     site.yaw,
                     1.,
@@ -1404,6 +1409,7 @@ fn spawn(
         commands,
         parent,
         &models.parts[kind],
+        voices::of_kind(kind),
         at,
         yaw,
         scale,
@@ -1416,14 +1422,15 @@ fn spawn_parts(
     commands: &mut Commands,
     parent: Entity,
     parts: &[Part],
+    voice: Option<crate::audio::Voice>,
     at: DVec3,
     yaw: f32,
     scale: f32,
     seed: u32,
     dip: f32,
 ) {
-    let watcher =
-        Attention::new(parts, at, yaw, scale).map(|a| commands.spawn((ChildOf(parent), a)).id());
+    let watcher = Attention::new(parts, at, yaw, scale, voice)
+        .map(|a| commands.spawn((ChildOf(parent), a)).id());
     let size = parts.first().map_or(Size::Body(0.), |p| p.size);
     let (fade, end) = size.fade(scale);
     let breathes = parts.iter().any(|p| matches!(p.motion, Motion::Breathe));

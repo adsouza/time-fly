@@ -150,6 +150,7 @@ pub(super) fn animate_spit(
     origin: Option<Res<RenderOrigin>>,
     animals: Query<&Attention>,
     mut drops: Query<(&mut Spit, &mut Transform, &mut Visibility)>,
+    mut sounds: MessageWriter<crate::audio::SoundAt>,
 ) {
     let origin = origin.as_deref().copied().unwrap_or_default();
     for (mut spit, mut transform, mut visibility) in &mut drops {
@@ -157,8 +158,12 @@ pub(super) fn animate_spit(
             .get(spit.watcher)
             .ok()
             .and_then(|a| a.spit_launch(spit.scale));
-        if spit.flight.is_none() && launch.is_none() {
-            continue;
+        if spit.flight.is_none() {
+            let Some((mouth, _)) = launch else { continue };
+            sounds.write(crate::audio::SoundAt {
+                voice: crate::audio::Voice::of(crate::audio::Cue::Spit),
+                at_m: mouth,
+            });
         }
         if let Some((p, v)) = spit.step(launch, time.delta_secs()) {
             *transform = Transform::from_translation(origin.to_render(p))

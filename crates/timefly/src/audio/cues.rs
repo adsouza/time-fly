@@ -1,0 +1,187 @@
+//! The recorded sounds the game can play ([`Cue`]), their files and how far each carries, and a
+//! [`Voice`]: a cue as one source sounds it (its pitch and level). The files are listed with
+//! their sources and licences in `data/sounds/manifest.json`.
+
+/// A recorded sound. Each has one or more files (variants), picked in turn so repeats differ.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum Cue {
+    /// A small bird's song phrase.
+    Songbird,
+    /// A hawk's or eagle's scream.
+    Raptor,
+    /// A parrot's squawk.
+    Parrot,
+    /// An owl's hoot.
+    Owl,
+    /// An ape's or monkey's hoot or scream; pitched up for small monkeys and lemurs.
+    Ape,
+    /// A hiss: snakes, monitor lizards, tortoises.
+    Hiss,
+    /// A horse-like snort: zebras, rhinos, giraffes, early odd-toed grazers.
+    Snort,
+    /// A deer's bark or bellow.
+    Deer,
+    /// A pig-like grunt.
+    Grunt,
+    /// Cattle lowing: cattle, aurochs, bison, buffalo.
+    Moo,
+    /// A sheep's or goat's bleat.
+    Bleat,
+    /// A llama's hum (synthesised: `tools/sounds/synth_cues.py`).
+    LlamaHum,
+    /// A spit.
+    Spit,
+    /// An elephant's trumpet: elephants, mammoths, mastodons.
+    Trumpet,
+    /// A big cat's growl.
+    Growl,
+    /// A bear's growl.
+    BearGrowl,
+    /// Claws raking bark.
+    BarkScratch,
+    /// A crocodilian's closed-mouth bellow; pitched down for dinosaurs (sound plan D5).
+    Bellow,
+    /// A big flightless bird's low boom: ostriches, emus, terror birds (synthesised:
+    /// `tools/sounds/synth_cues.py`).
+    Boom,
+    /// A penguin colony's din (a loop).
+    PenguinColony,
+}
+
+impl Cue {
+    /// Every cue, for preloading and the tests.
+    pub const ALL: [Cue; 20] = [
+        Cue::Songbird,
+        Cue::Raptor,
+        Cue::Parrot,
+        Cue::Owl,
+        Cue::Ape,
+        Cue::Hiss,
+        Cue::Snort,
+        Cue::Deer,
+        Cue::Grunt,
+        Cue::Moo,
+        Cue::Bleat,
+        Cue::LlamaHum,
+        Cue::Spit,
+        Cue::Trumpet,
+        Cue::Growl,
+        Cue::BearGrowl,
+        Cue::BarkScratch,
+        Cue::Bellow,
+        Cue::Boom,
+        Cue::PenguinColony,
+    ];
+
+    /// The cue's files under `assets/sounds/`.
+    pub fn files(self) -> &'static [&'static str] {
+        use Cue::*;
+        match self {
+            Songbird => &[
+                "animals/songbird_1.ogg",
+                "animals/songbird_2.ogg",
+                "animals/songbird_3.ogg",
+            ],
+            Raptor => &["animals/raptor_1.ogg", "animals/raptor_2.ogg"],
+            Parrot => &["animals/parrot_1.ogg", "animals/parrot_2.ogg"],
+            Owl => &["animals/owl_1.ogg", "animals/owl_2.ogg"],
+            Ape => &["animals/ape_1.ogg", "animals/ape_2.ogg"],
+            Hiss => &["animals/hiss_1.ogg", "animals/hiss_2.ogg"],
+            Snort => &["animals/snort_1.ogg", "animals/snort_2.ogg"],
+            Deer => &["animals/deer_1.ogg", "animals/deer_2.ogg"],
+            Grunt => &["animals/grunt_1.ogg", "animals/grunt_2.ogg"],
+            Moo => &["animals/moo_1.ogg", "animals/moo_2.ogg"],
+            Bleat => &["animals/bleat_1.ogg", "animals/bleat_2.ogg"],
+            LlamaHum => &["animals/llama_hum_1.ogg"],
+            Spit => &["animals/spit_1.ogg"],
+            Trumpet => &["animals/trumpet_1.ogg", "animals/trumpet_2.ogg"],
+            Growl => &["animals/growl_1.ogg", "animals/growl_2.ogg"],
+            BearGrowl => &["animals/bear_growl_1.ogg", "animals/bear_growl_2.ogg"],
+            BarkScratch => &["animals/bark_scratch_1.ogg"],
+            Bellow => &["animals/bellow_1.ogg", "animals/bellow_2.ogg"],
+            Boom => &["animals/boom_1.ogg"],
+            PenguinColony => &["animals/penguin_colony.ogg"],
+        }
+    }
+
+    /// The distance (m) beyond which the cue is not heard at all.
+    pub fn reach_m(self) -> f32 {
+        use Cue::*;
+        match self {
+            Spit | BarkScratch => 25.0,
+            Songbird | Hiss | Bleat | LlamaHum | Grunt => 60.0,
+            Parrot | Snort | Owl | Deer | Moo => 120.0,
+            Raptor | Ape | Growl | BearGrowl | Boom => 180.0,
+            Trumpet | Bellow => 300.0,
+            PenguinColony => 400.0,
+        }
+    }
+
+    /// Whether the cue loops while its source is near, rather than playing once.
+    pub fn loops(self) -> bool {
+        matches!(self, Cue::PenguinColony)
+    }
+}
+
+/// A cue as one source sounds it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Voice {
+    pub cue: Cue,
+    /// Playback rate: below 1 sounds bigger and lower (a dinosaur's bellow is a crocodile's,
+    /// slowed), above 1 smaller.
+    pub rate: f32,
+    /// Level relative to the cue's own (dB).
+    pub level_db: f32,
+}
+
+impl Voice {
+    pub const fn of(cue: Cue) -> Self {
+        Self {
+            cue,
+            rate: 1.0,
+            level_db: 0.0,
+        }
+    }
+    pub const fn pitched(cue: Cue, rate: f32) -> Self {
+        Self {
+            cue,
+            rate,
+            level_db: 0.0,
+        }
+    }
+    pub const fn at(self, level_db: f32) -> Self {
+        Self { level_db, ..self }
+    }
+    /// How far this voice carries: a slowed (bigger) voice carries further.
+    pub fn reach_m(self) -> f32 {
+        self.cue.reach_m() / self.rate.clamp(0.5, 2.0).sqrt()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::Path;
+
+    #[test]
+    fn every_cue_is_listed_once_and_its_files_exist() {
+        let mut seen = std::collections::BTreeSet::new();
+        for cue in Cue::ALL {
+            assert!(seen.insert(cue), "{cue:?} listed twice");
+            assert!(!cue.files().is_empty(), "{cue:?}");
+            for file in cue.files() {
+                let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+                    .join("assets/sounds")
+                    .join(file);
+                assert!(path.is_file(), "{cue:?}: {file} is missing");
+            }
+        }
+    }
+
+    #[test]
+    fn bigger_voices_carry_further() {
+        let croc = Voice::of(Cue::Bellow);
+        let dinosaur = Voice::pitched(Cue::Bellow, 0.6);
+        assert!(dinosaur.reach_m() > croc.reach_m());
+    }
+}

@@ -218,6 +218,9 @@ QUIET_MESSAGES = {
     # The slider's time pick, as often as every frame of a drag: the `TimeChanged` it leads
     # to is the logged event.
     "TimeSelectionRequested",
+    # A request to play a sound at a place, as often as animals notice the fly: the sound is
+    # the outcome, and nothing else reacts to it.
+    "SoundAt",
 }
 # Modules that write files themselves: the storage seam, diagnostics (which records its own
 # failures) and the headless tools, which report on stdout.
