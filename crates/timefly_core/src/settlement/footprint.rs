@@ -1195,10 +1195,9 @@ pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
             let (x, z) = (local(c), local(r));
             blended_surface_m(grid, x, z) > blended_height_m(grid, x, z) + WET_M
         };
-        let mut enclosed = enclosed_farms(res, texel_m, &covered, &wet);
+        let mut enclosed = enclosed_farms(res, texel_m, &covered, wet);
         if !metro.is_empty() {
-            let wide =
-                enclosed_within(res, texel_m, METRO_ENCLOSED_REACH_M, &covered, &metro, &wet);
+            let wide = enclosed_within(res, texel_m, METRO_ENCLOSED_REACH_M, &covered, &metro, wet);
             for (e, w) in enclosed.iter_mut().zip(wide) {
                 *e |= w;
             }
