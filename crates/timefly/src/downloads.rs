@@ -155,6 +155,7 @@ impl TileReader {
     }
 }
 
+#[tracing::instrument(level = "debug", skip_all, fields(cache = ?cache, bytes = pin.bytes), err(level = "warn"))]
 pub(crate) fn cached_or_fetch(
     cache: Option<&Path>,
     pin: &FileEntry,
@@ -184,6 +185,7 @@ pub(crate) fn cached_or_fetch(
     Ok(bytes)
 }
 
+#[tracing::instrument(level = "debug", skip(agent), err(level = "warn"))]
 pub(crate) fn fetch(
     agent: &ureq::Agent,
     url: &str,

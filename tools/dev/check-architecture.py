@@ -303,6 +303,14 @@ QUIET_MESSAGES = {
 # Modules that write files themselves: the storage seam, diagnostics (which records its own
 # failures) and the headless tools, which report on stdout.
 FILE_WRITERS = ("storage.rs", "diagnostics/", "bench/", "hydro_check.rs", "ridged_bake.rs")
+# Reads and downloads are seams too: a file read or a network request outside the support tools
+# happens in an `#[instrument]`ed fn, so a slow or failed read shows in the log (review 3 §2.4).
+# Diagnostics reads its own records (logging them would recurse); the tools are run by hand.
+FILE_READERS = ("storage.rs", "diagnostics/", "bench/", "hydro_check.rs", "ridged_bake.rs")
+FILE_READ = re.compile(
+    r"\b(?:std::)?fs::(?:read|read_to_string|read_dir|File::open)\b|\bFile::open\b"
+    r"|\.get\([^;]*?\)\s*\.call\(\)"
+)
 FILE_WRITE = re.compile(
     r"\b(?:std::)?fs::(?:write|create_dir_all|rename|remove_file|File::create(?:_new)?|OpenOptions)\b"
 )
@@ -319,6 +327,10 @@ def enclosing_fn_is_instrumented(source, offset):
     head = source[:start]
     attrs = re.search(r"((?:\s*#\[[^\]]*(?:\[[^\]]*\][^\]]*)*\])*)\s*(?:pub(?:\([\w:]+\))?\s+)?(?:async\s+)?$", head)
     return bool(attrs and "instrument" in attrs.group(1))
+
+
+def path_is_tests(relative):
+    return relative.stem.endswith("_tests")
 
 
 def aspect_violations(app_root):
@@ -352,6 +364,10 @@ def aspect_violations(app_root):
             for write in FILE_WRITE.finditer(source):
                 if not enclosing_fn_is_instrumented(source, write.start()):
                     yield f"{relative}: {write.group()} outside storage needs an #[instrument]ed fn"
+        if not relative.as_posix().startswith(FILE_READERS) and not path_is_tests(relative):
+            for read in FILE_READ.finditer(source):
+                if not enclosing_fn_is_instrumented(source, read.start()):
+                    yield f"{relative}: {read.group()} (a read or download) needs an #[instrument]ed fn"
         for message in re.finditer(r"#\[derive\([^)]*\bMessage\b[^)]*\)\]\s*(?:#\[[^\]]*\]\s*)*pub(?:\([\w:]+\))?\s+(?:struct|enum)\s+(\w+)", source):
             name = message.group(1)
             if name in QUIET_MESSAGES:
@@ -747,7 +763,6 @@ def check_negative_examples():
         (app / "src/scope.rs").write_text(
             "world.resource_scope::<crate::globe_flight::GlobeFlightState, _>(update);"
         )
-        (app / "src/read.rs").write_text("fn step(state: Res<FlyState>) {}")
         (app / "src/time.rs").write_text("use crate::water::WaterScene;")
         (app / "src/data.rs").write_text("use crate::water::WaterScene;")
         (app / "src/dates.rs").write_text(
@@ -777,6 +792,11 @@ def check_negative_examples():
         )
         (app / "src/traced.rs").write_text(
             "impl AssetLoader for Traced { #[instrument(err)] async fn load(&self) -> R { x } }"
+        )
+        (app / "src/read.rs").write_text(
+            "fn step(state: Res<FlyState>) {} fn load() { std::fs::read_to_string(p); } "
+            "fn get(a: &Agent) { a.get(url).call(); } "
+            "#[tracing::instrument(err)] fn kept() { std::fs::read(p); }"
         )
         (app / "src/write.rs").write_text(
             "fn save() { std::fs::write(p, b); } "
@@ -812,6 +832,8 @@ def check_negative_examples():
             "dates.rs: `f64::from(PRESENT_YEAR_CE) -` should be a YearsBp (or calendar_year)",
             "loader.rs: Bare::load needs #[instrument] (spec §20)",
             "write.rs: std::fs::write outside storage needs an #[instrument]ed fn",
+            "read.rs: std::fs::read_to_string (a read or download) needs an #[instrument]ed fn",
+            "read.rs: .get(url).call() (a read or download) needs an #[instrument]ed fn",
             "event.rs: domain event Lost must be registered through DiagnosticsAppExt",
             "event.rs: state Mode must be registered through DiagnosticsAppExt::add_logged_state",
             "landmarks.rs: `from_year: i32` should be a CalendarYear (YearsBp::year)",

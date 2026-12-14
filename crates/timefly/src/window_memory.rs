@@ -83,6 +83,7 @@ pub fn window_file() -> Option<PathBuf> {
 }
 
 /// The saved geometry, or `None` if there is none or it is unreadable or implausible.
+#[tracing::instrument(level = "debug", fields(path = %path.display()))]
 pub fn load_geometry(path: &Path) -> Option<WindowGeometry> {
     let text = match std::fs::read_to_string(path) {
         Ok(text) => text,

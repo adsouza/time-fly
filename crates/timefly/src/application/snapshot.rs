@@ -355,6 +355,7 @@ pub enum SnapshotError {
     InvalidPose(#[from] PoseError),
 }
 
+#[tracing::instrument(level = "debug", fields(path = %path.display()), err(level = "warn"))]
 pub fn load_shot(path: &Path) -> Result<ShotPose, SnapshotError> {
     parse_shot(&std::fs::read_to_string(path)?)
 }

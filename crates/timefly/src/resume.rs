@@ -92,6 +92,7 @@ impl ResumeStore {
         }
     }
 
+    #[tracing::instrument(level = "debug", err(level = "warn"))]
     pub fn read(&self) -> Result<Option<String>, crate::storage::StorageError> {
         use crate::storage::{Scope, StorageError};
         match self {

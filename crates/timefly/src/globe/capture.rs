@@ -230,6 +230,7 @@ impl CaptureSession {
     /// which then draws that era's rivers and lakes. The game runs the pass on a task once the
     /// slider settles; capture has no hydrology plugin, so it runs here, on this thread, from
     /// the bake's frames, climate and overview.
+    #[tracing::instrument(level = "debug", skip(self), err)]
     pub fn load_water(&mut self, age: YearsBp) -> Result<(), String> {
         let stop = nearest_stop(age);
         let deadline = Instant::now() + TIMEOUT;
@@ -410,6 +411,7 @@ impl CaptureSession {
 
 /// Reads the tiles the globe's clipmap will want for a shot from `eye` toward `target` into the
 /// [`TileCache`] (the game streams them through the region loader, which capture lacks).
+#[tracing::instrument(level = "debug", skip(world))]
 fn preload_clip_tiles(world: &mut World, asset_root: &std::path::Path, eye: Vec3, target: Vec3) {
     let (lat, lon, altitude_km) =
         clip_focus(eye.as_dvec3(), (target - eye).as_dvec3(), EARTH_RADIUS_KM);
@@ -435,12 +437,14 @@ fn preload_clip_tiles(world: &mut World, asset_root: &std::path::Path, eye: Vec3
     }
 }
 
+#[tracing::instrument(level = "debug")]
 fn read_manifest(asset_root: &std::path::Path) -> Option<TileManifest> {
     let manifest = std::fs::read(asset_root.join(TILE_MANIFEST_PATH)).ok()?;
     TileManifest::parse(&manifest).ok()
 }
 
 /// The tile cache holding just the bake's overview under `asset_root`, if it has one.
+#[tracing::instrument(level = "debug")]
 fn overview_cache(asset_root: &std::path::Path) -> Option<TileCache> {
     let manifest = read_manifest(asset_root)?;
     let bytes = std::fs::read(asset_root.join(manifest.payload_path(OVERVIEW_PATH))).ok()?;

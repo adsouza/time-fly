@@ -177,6 +177,7 @@ impl SettingsStore {
         }
     }
 
+    #[tracing::instrument(level = "debug", err(level = "warn"))]
     fn read(&self) -> Result<Option<String>, StorageError> {
         match self {
             Self::File(path) => match std::fs::read_to_string(path) {

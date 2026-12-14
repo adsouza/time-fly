@@ -110,8 +110,8 @@ These come from the design spec (§19 and §20) and are followed throughout:
   `#[instrument(err)]` at their seam (`storage::replace` for state and `storage::cache_file` for downloads). The
   architecture check enforces all three: every `Message` type registers through
   `DiagnosticsAppExt` unless `QUIET_MESSAGES` names it, every `AssetLoader::load` is
-  instrumented, and file writes outside `storage`, diagnostics and the headless tools sit in an
-  instrumented function.
+  instrumented, and file writes, file reads and downloads outside `storage`, diagnostics and
+  the headless tools sit in an instrumented function (`FILE_WRITERS`, `FILE_READERS`).
 
 ## Ownership and dependency checks
 
@@ -842,7 +842,9 @@ The same code builds for both targets. The main differences are:
   `cargo test --locked -p timefly --lib downloads::tests::pages_then_offline -- --ignored`.
 - **World tables.** Both targets load the tables in `data/fetched_tables.txt` before play.
   The core build script records each path, byte count and SHA-256. The shell supplies bytes
-  to `packed::TableBatch`, which verifies them and publishes the complete set atomically.
+  to `packed::TableBatch`, which verifies them and publishes the complete set atomically, once
+  per process: the core's one ambient global (spec §19). Either loader fails with a
+  `tables::TablesError` that names the table.
   Tests and examples that call core APIs without a game session have fixtures through the
   dev-only `test-tables` feature. The core does no filesystem or network I/O.
   The browser fetches `assets/tables/` at startup. On desktop, Cargo runs prefer the source
