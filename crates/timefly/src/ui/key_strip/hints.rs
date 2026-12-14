@@ -31,6 +31,15 @@ pub enum InputKind {
     Touch,
 }
 
+/// Which keys the strip names: the throttle keys, or the Minecraft controls
+/// (`crate::flight_input::ControlScheme`) with the mouse grabbed or free
+/// (`crate::flight_input::MouseGrab`).
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum KeySet {
+    Classic,
+    Minecraft { mouse_grabbed: bool },
+}
+
 /// Which world shows the fly.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum World {
@@ -63,6 +72,34 @@ const SCROLL: Hint = hint(&[Word("Scroll")], "Climb");
 const LEAVE_MAC: Hint = hint(&[Word("Del")], "Leave");
 const LEAVE_OTHER: Hint = hint(&[Word("Bksp")], "Leave");
 
+/// The Minecraft controls (`crate::flight_input::minecraft`).
+const MOVE: Hint = hint(&[Word("W"), Word("A"), Word("S"), Word("D")], "Move");
+const UP: Hint = hint(&[Word("Space")], "Up");
+const DOWN: Hint = hint(&[Word("Shift")], "Down");
+const SPRINT_CTRL: Hint = hint(&[Word("Ctrl")], "Sprint");
+/// Sprint as a double tap of `W`, where `Ctrl+W` closes the browser tab (a page cannot take it
+/// back): the web off a Mac.
+const SPRINT_DOUBLE_W: Hint = hint(&[Word("2×W")], "Sprint");
+/// A click on the world grabs the mouse; grabbed, it looks as it moves, and `Esc` frees it.
+const GRAB: Hint = hint(&[Word("Click")], "Mouse look");
+const MOUSE_LOOK: Hint = hint(&[Word("Mouse")], "Look");
+const FREE_MOUSE: Hint = hint(&[Word("Esc")], "Free mouse");
+const RIGHT_CLICK_FLY_TO: Hint = hint(&[Word("Right-click")], "Fly to");
+
+/// The Minecraft controls' sprint hint: `Ctrl`, or `W` twice where `Ctrl+W` closes the tab.
+pub fn sprint_hint(ctrl_w_closes_tab: bool) -> Hint {
+    if ctrl_w_closes_tab {
+        SPRINT_DOUBLE_W
+    } else {
+        SPRINT_CTRL
+    }
+}
+
+/// Whether `Ctrl+W` closes the tab here: in a browser off a Mac (a Mac's is `Cmd+W`).
+pub fn ctrl_w_closes_tab(mac: bool) -> bool {
+    cfg!(target_arch = "wasm32") && !mac
+}
+
 /// The gestures (`crate::flight_input`'s touch controls).
 const TOUCH: [Hint; 6] = [
     hint(&[Word("1 finger drag")], "Turn & look"),
@@ -73,23 +110,38 @@ const TOUCH: [Hint; 6] = [
     hint(&[Word("Double-tap")], "Fly to"),
 ];
 
-/// The strip's hints, in order, for the input kind, the world and whether this is a Mac
-/// (`crate::flight_input::platform_is_mac`). `Leave` shows only in a region.
-pub fn hints(kind: InputKind, world: World, mac: bool) -> Vec<Hint> {
-    match kind {
-        InputKind::Touch => TOUCH.to_vec(),
-        InputKind::Keyboard => {
+/// The strip's hints, in order, for the input kind, the world, whether this is a Mac
+/// (`crate::flight_input::platform_is_mac`) and the key set. `Leave` shows only in a region.
+pub fn hints(kind: InputKind, world: World, mac: bool, keys: KeySet) -> Vec<Hint> {
+    match (kind, keys) {
+        (InputKind::Touch, _) => TOUCH.to_vec(),
+        (InputKind::Keyboard, KeySet::Minecraft { mouse_grabbed }) => {
+            let mut row = vec![MOVE, UP, DOWN, sprint_hint(ctrl_w_closes_tab(mac))];
+            if mouse_grabbed {
+                row.extend([MOUSE_LOOK, RIGHT_CLICK_FLY_TO, SCROLL, FREE_MOUSE]);
+            } else {
+                row.extend([GRAB, RIGHT_CLICK_FLY_TO, SCROLL]);
+            }
+            row.push(last_hint(world, mac));
+            row
+        }
+        (InputKind::Keyboard, KeySet::Classic) => {
             let climb = if mac { CLIMB_MAC } else { CLIMB_OTHER };
             let mut row = vec![
                 TURN, PITCH, CRUISE, climb, STRAFE, STOP, LOOK, FLY_TO, SCROLL,
             ];
-            if world == World::Region {
-                row.push(if mac { LEAVE_MAC } else { LEAVE_OTHER });
-            } else {
-                row.push(BORDERS);
-            }
+            row.push(last_hint(world, mac));
             row
         }
+    }
+}
+
+/// The world's own key: `Leave` in a region, `Borders` on the globe.
+fn last_hint(world: World, mac: bool) -> Hint {
+    match (world, mac) {
+        (World::Region, true) => LEAVE_MAC,
+        (World::Region, false) => LEAVE_OTHER,
+        (World::Globe, _) => BORDERS,
     }
 }
 
@@ -112,7 +164,7 @@ mod tests {
 
     #[test]
     fn the_mac_globe_keyboard_row() {
-        let row = hints(InputKind::Keyboard, World::Globe, true);
+        let row = hints(InputKind::Keyboard, World::Globe, true, KeySet::Classic);
         assert_eq!(
             words(&row),
             [
@@ -140,7 +192,7 @@ mod tests {
 
     #[test]
     fn the_windows_region_keyboard_row() {
-        let row = hints(InputKind::Keyboard, World::Region, false);
+        let row = hints(InputKind::Keyboard, World::Region, false, KeySet::Classic);
         assert_eq!(
             words(&row),
             [
@@ -151,20 +203,20 @@ mod tests {
         assert_eq!(row[3].chips, [Chip::Word("Ctrl"), Chip::Arrows([Up, Down])]);
         assert_eq!(row[9].chips, [Chip::Word("Bksp")]);
         // The last hint follows the active world.
-        let globe = hints(InputKind::Keyboard, World::Globe, false);
+        let globe = hints(InputKind::Keyboard, World::Globe, false, KeySet::Classic);
         assert_eq!(globe[..9], row[..9]);
         assert_eq!(globe[9], BORDERS);
     }
 
     #[test]
     fn the_mac_region_reads_del() {
-        let row = hints(InputKind::Keyboard, World::Region, true);
+        let row = hints(InputKind::Keyboard, World::Region, true, KeySet::Classic);
         assert_eq!(row.len(), 10);
         assert_eq!(row[3].chips[0], Chip::Word("Opt"));
         assert_eq!(chips_of(&row, "Leave"), [&[Chip::Word("Del")][..]]);
         assert_eq!(
             row[..9],
-            hints(InputKind::Keyboard, World::Globe, true)[..9]
+            hints(InputKind::Keyboard, World::Globe, true, KeySet::Classic)[..9]
         );
     }
 
@@ -172,7 +224,7 @@ mod tests {
     fn the_touch_row() {
         for world in [World::Globe, World::Region] {
             for mac in [false, true] {
-                let row = hints(InputKind::Touch, world, mac);
+                let row = hints(InputKind::Touch, world, mac, KeySet::Classic);
                 assert_eq!(
                     words(&row),
                     [
@@ -214,7 +266,7 @@ mod tests {
             (false, KeyCode::ControlLeft, "Ctrl"),
         ] {
             assert_eq!(altitude_modifiers(mac)[0], modifier);
-            let row = hints(InputKind::Keyboard, World::Globe, mac);
+            let row = hints(InputKind::Keyboard, World::Globe, mac, KeySet::Classic);
             assert_eq!(row[3].chips[0], Chip::Word(name), "mac {mac}");
         }
         assert_eq!(
@@ -229,8 +281,9 @@ mod tests {
         for kind in [InputKind::Keyboard, InputKind::Touch] {
             for world in [World::Globe, World::Region] {
                 for mac in [false, true] {
-                    let row = hints(kind, world, mac);
+                    let row = hints(kind, world, mac, KeySet::Classic);
                     assert!(!row.is_empty(), "{kind:?} {world:?} mac {mac}");
+                    // (The Minecraft controls name `Esc`, which frees their grabbed mouse.)
                     for chip in row.iter().flat_map(|h| h.chips) {
                         let word = match chip {
                             Chip::Word(w) | Chip::WordArrows(w, _) => *w,
@@ -243,5 +296,96 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn the_minecraft_rows() {
+        let free = KeySet::Minecraft {
+            mouse_grabbed: false,
+        };
+        let grabbed = KeySet::Minecraft {
+            mouse_grabbed: true,
+        };
+        let row = hints(InputKind::Keyboard, World::Globe, false, free);
+        assert_eq!(
+            words(&row),
+            [
+                "Move",
+                "Up",
+                "Down",
+                "Sprint",
+                "Mouse look",
+                "Fly to",
+                "Climb",
+                "Borders"
+            ]
+        );
+        let chips: Vec<&[Chip]> = row.iter().map(|h| h.chips).collect();
+        assert_eq!(
+            chips,
+            [
+                &[
+                    Chip::Word("W"),
+                    Chip::Word("A"),
+                    Chip::Word("S"),
+                    Chip::Word("D")
+                ][..],
+                &[Chip::Word("Space")],
+                &[Chip::Word("Shift")],
+                &[Chip::Word("Ctrl")],
+                &[Chip::Word("Click")],
+                &[Chip::Word("Right-click")],
+                &[Chip::Word("Scroll")],
+                &[Chip::Word("B")],
+            ]
+        );
+        // Grabbed: the mouse looks, and `Esc` frees it.
+        let row = hints(InputKind::Keyboard, World::Region, true, grabbed);
+        assert_eq!(
+            words(&row),
+            [
+                "Move",
+                "Up",
+                "Down",
+                "Sprint",
+                "Look",
+                "Fly to",
+                "Climb",
+                "Free mouse",
+                "Leave"
+            ]
+        );
+        assert_eq!(chips_of(&row, "Look"), [&[Chip::Word("Mouse")][..]]);
+        assert_eq!(chips_of(&row, "Free mouse"), [&[Chip::Word("Esc")][..]]);
+        assert_eq!(chips_of(&row, "Leave"), [&[Chip::Word("Del")][..]]);
+        // Touch keeps the gestures.
+        assert_eq!(
+            hints(InputKind::Touch, World::Region, false, grabbed),
+            hints(InputKind::Touch, World::Region, false, KeySet::Classic)
+        );
+    }
+
+    #[test]
+    fn sprint_is_w_twice_where_ctrl_w_closes_the_tab() {
+        assert_eq!(sprint_hint(false).chips, [Chip::Word("Ctrl")]);
+        assert_eq!(sprint_hint(true).chips, [Chip::Word("2×W")]);
+        assert_eq!(sprint_hint(true).word, "Sprint");
+        // Natively, `Ctrl+W` is the game's.
+        assert!(!ctrl_w_closes_tab(false) && !ctrl_w_closes_tab(true));
+    }
+
+    /// The Minecraft chips name the keys the game reads.
+    #[test]
+    fn the_minecraft_chips_name_the_keys_the_game_reads() {
+        use bevy::input::keyboard::KeyCode;
+
+        use crate::flight_input::minecraft::SPRINT_KEYS;
+        use crate::ui::credits::CREDITS_KEY;
+        assert_eq!(SPRINT_KEYS[0], KeyCode::ControlLeft, "printed Ctrl");
+        assert_eq!(
+            CREDITS_KEY,
+            KeyCode::Escape,
+            "printed Esc: it frees the mouse first"
+        );
     }
 }

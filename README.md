@@ -31,6 +31,18 @@ When flying high over a region, look for small coloured dots and dashes. Descend
 
 The game remembers where you were flying, how high and which way, the time, and whether you were over the globe or in a region, and starts there the next time you play, on the desktop and in the browser alike. To start at the usual opening instead, launch with `--new-flight` (on the web, add `?new-flight` to the address).
 
+## Minecraft-style controls
+
+If you are used to Minecraft, launch with `--controls=minecraft` (on the web, add `?controls=minecraft` to the address) to fly with its keys instead. The key strip above the time slider then lists these keys.
+
+- `W` / `S` fly forward and back, and `A` / `D` fly sideways, while held. Let go to stop.
+- `Space` climbs and `Shift` descends while held. Descend from the globe to enter a region, or climb from a region to return to the globe.
+- `Ctrl` while flying forward, or `W` tapped twice, sprints at twice the speed until you let go of `W`. In a browser on Windows or Linux, tap `W` twice: `Ctrl`+`W` closes the tab there.
+- Click the globe or terrain to grab the mouse: it then turns the dragonfly and tilts the view as it moves, with a crosshair at the centre. `Esc` frees the mouse (press it again for the credits).
+- Right-click flies toward the spot under the crosshair (or under the cursor, with the mouse free). Any key or click takes over.
+- The scroll wheel still descends and climbs, `←` / `→` still turn and `↑` / `↓` tilt the view, and `[`, `]`, `B`, `Backspace`, `?` and `F12` work as above.
+- There is no flight to switch on or off: the dragonfly always flies.
+
 ## Touchscreen controls
 
 - Drag with one finger to turn the dragonfly and tilt the camera.
