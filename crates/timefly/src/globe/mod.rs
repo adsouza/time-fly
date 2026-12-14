@@ -300,6 +300,24 @@ pub fn next_render_status(
 #[derive(Resource, Copy, Clone, Debug, Default, PartialEq, Eq)]
 pub struct GlobeDebugView(pub bool);
 
+/// The globe's optional layers near the dive: the era's rivers and lakes ([`water`]) and the
+/// handoff paint ([`paint`]). Both on in play; the globe bench (`crate::bench::globe`) turns
+/// them off in turn to time what each costs.
+#[derive(Resource, Copy, Clone, Debug, PartialEq, Eq)]
+pub struct GlobeFeatures {
+    pub water: bool,
+    pub paint: bool,
+}
+
+impl Default for GlobeFeatures {
+    fn default() -> Self {
+        GlobeFeatures {
+            water: true,
+            paint: true,
+        }
+    }
+}
+
 /// Marks the camera that shows the globe. Globe flight (`crate::globe_flight`) drives it.
 ///
 /// Its `Projection` has one owner: `globe_flight::fit_globe_projection` sets the field of view
@@ -388,6 +406,11 @@ impl GlobeScene {
     pub fn paint_stop(&self) -> Option<timefly_core::deep_time::YearsBp> {
         self.paint.stop
     }
+
+    /// The stop whose rivers and lakes ([`water`]) the globe holds, once they are uploaded.
+    pub fn water_stop(&self) -> Option<timefly_core::deep_time::YearsBp> {
+        self.water.stop
+    }
 }
 
 /// The plates' footprint data, ready to attach to the scene on the next frame.
@@ -432,6 +455,7 @@ impl Plugin for GlobePlugin {
         .add_domain_event::<FrameSelectionChanged>()
         .init_resource::<GlobeRenderStatus>()
         .init_resource::<GlobeDebugView>()
+        .init_resource::<GlobeFeatures>()
         .init_resource::<GlobeExaggeration>()
         .init_resource::<GlobeFlightState>()
         .init_resource::<paint::SunFollowsDive>()

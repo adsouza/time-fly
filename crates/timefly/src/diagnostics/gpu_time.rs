@@ -88,6 +88,8 @@ pub enum GpuBenchmarkScope {
     Unmeasured,
     Region(usize),
     Journey(u32),
+    /// The globe bench's hold, by its index in the run.
+    Globe(u32),
 }
 
 /// One frame's GPU time (ms), sent when its readback arrives.

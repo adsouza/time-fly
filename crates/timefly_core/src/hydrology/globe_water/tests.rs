@@ -190,6 +190,38 @@ fn every_segment_is_listed_in_the_buckets_along_it() {
 }
 
 #[test]
+fn each_run_cap_holds_its_segments_capsules() {
+    let water = GlobeWater::build(&fixture());
+    let radius_m = crate::geo::EARTH_RADIUS_KM * 1000.0;
+    let segments = water.points.len() - 1;
+    assert_eq!(water.runs.len(), segments.div_ceil(RIVER_RUN_SEGMENTS));
+    let mut checked = 0;
+    for (r, cap) in water.runs.iter().enumerate() {
+        let centre = point_dir(*cap);
+        for (a, b) in water.run_segments(r) {
+            let (pa, pb) = (point_dir(a), point_dir(b));
+            for t in [0.0, 0.25, 0.5, 0.75, 1.0] {
+                let q = (pa + (pb - pa) * t).normalize();
+                let half = f64::from(a[3].abs()).max(f64::from(b[3].abs()));
+                // The chord distance the shader measures, plus the capsule's half width.
+                let reach = (q - centre).length() * radius_m + half;
+                assert!(
+                    reach <= f64::from(cap[3]) + 1e-3,
+                    "run {r}: {reach} > {}",
+                    cap[3]
+                );
+                checked += 1;
+            }
+        }
+    }
+    assert!(checked > 0);
+    // The shader reads the caps after the points.
+    let texels = water.point_texels();
+    assert_eq!(texels.len(), water.points.len() + water.runs.len());
+    assert_eq!(texels[water.run_base() as usize], water.runs[0]);
+}
+
+#[test]
 fn lake_levels_fill_their_footprint_and_gather_at_the_taps() {
     let hydro = fixture();
     let water = GlobeWater::build(&hydro);

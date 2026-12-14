@@ -30,6 +30,7 @@ use timefly_core::formats::{DType, Grid, GridKind};
 use timefly_core::geodynamics::{CrustModel, PlateIndex, interval_accepts};
 use timefly_core::globe::{
     DeepSampling, ELEVATION_EXAGGERATION, OCEAN_GAP_FALLBACK_M, plate_rotations, relative_rotation,
+    source_id_ranks,
 };
 use timefly_core::region::clip::{CLIP_SIZE, NodeRect};
 use timefly_core::region::tiles::{TILE_COLS, TILE_ROWS};
@@ -85,13 +86,18 @@ pub struct PlateGpu {
     /// The region detail seed of the plate's tracked crust ([`tracked_seed`]), so the globe's
     /// continuous detail draws the relief its regions generate.
     pub detail_seed: u32,
-    pub _pad: [u32; 2],
+    /// The plate's source-ID rank ([`source_id_ranks`]): where plates' land ties exactly in
+    /// depth, the shader moves each nearer by the tied plates it outranks, so the lowest source
+    /// ID wins whatever order the GPU draws the patches in.
+    pub tie_rank: u32,
+    pub _pad: u32,
 }
 
 /// Every plate's GPU record for a deep sampling, indexed by plate index.
 pub fn plate_gpu_data(crust: &CrustModel, sampling: &DeepSampling) -> Vec<PlateGpu> {
     let rotations = crust.rotations();
     let count = rotations.plate_ids.len() as u32;
+    let ranks = source_id_ranks(rotations);
     (0..count)
         .map(|plate| {
             let r = plate_rotations(rotations, PlateIndex(plate), sampling);
@@ -115,7 +121,8 @@ pub fn plate_gpu_data(crust: &CrustModel, sampling: &DeepSampling) -> Vec<PlateG
                 relative,
                 flags,
                 detail_seed: tracked_seed(rotations.plate_ids[plate as usize], REGION_SEED),
-                _pad: [0; 2],
+                tie_rank: ranks[plate as usize],
+                _pad: 0,
             }
         })
         .collect()
@@ -208,7 +215,8 @@ pub struct GlobeParams {
     pub clip_fine: Vec4,
     pub clip_coarse: Vec4,
     /// The era's rivers and lakes ([`GlobeParams::with_water`]): `(strength, river buckets per
-    /// face side, data texture width, 0)`; strength 0 draws none.
+    /// face side, data texture width, where the run caps start in the points image)`; strength
+    /// 0 draws none.
     pub water: Vec4,
     /// The handoff paint ([`GlobeParams::with_paint`]): `(strength, 0, 0, 0)`; strength 0
     /// keeps the globe's own palette.
@@ -301,12 +309,12 @@ impl GlobeParams {
 
     /// The era's water ([`super::water`]): how strongly it draws (0 none, 1 at its stop) and
     /// the river buckets per face side.
-    pub fn with_water(mut self, strength: f32, bucket_n: u32) -> GlobeParams {
+    pub fn with_water(mut self, strength: f32, bucket_n: u32, run_base: u32) -> GlobeParams {
         self.water = Vec4::new(
             strength,
             bucket_n as f32,
             super::water::DATA_TEXTURE_WIDTH as f32,
-            0.0,
+            run_base as f32,
         );
         self
     }
@@ -923,6 +931,13 @@ mod tests {
         let via = Quat::from_array(p.sources[1]) * Quat::from_array(p.current).inverse();
         assert!((rel * Vec3::X - via * Vec3::X).length() < 1e-5);
         assert_eq!(std::mem::size_of::<PlateGpu>(), 96);
+    }
+
+    #[test]
+    fn plate_buffer_ranks_ties_by_source_id() {
+        // Plate 0 is id 300, plate 1 id 100: the lower id ranks first and wins exact ties.
+        let data = plate_gpu_data(&crust(vec![]), &sampling(5.0, [0.0, 10.0]));
+        assert_eq!((data[0].tie_rank, data[1].tie_rank), (1, 0));
     }
 
     #[test]

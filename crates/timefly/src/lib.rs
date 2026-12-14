@@ -73,6 +73,7 @@ mod world_consistency;
 use application::snapshot::{ShotPose, ShotRestore, ShotRestorePlugin};
 use args::LaunchArgs;
 use bench::ScrubBenchPlugin;
+use bench::globe::{GlobeBenchConfig, GlobeBenchPlugin};
 use bench::journey::{JourneyBenchConfig, JourneyBenchPlugin};
 use bench::region::{RegionBenchConfig, RegionBenchPlugin};
 use creature::CreaturePlugin;
@@ -121,7 +122,7 @@ pub fn primary_window(args: &LaunchArgs) -> Window {
         if let Some((w, h)) = args.window {
             window.resolution = WindowResolution::new(w, h);
         }
-        if args.scrub_bench || args.region_bench || args.low_flight_bench || args.journey_bench {
+        if args.any_bench() {
             window.present_mode = PresentMode::AutoNoVsync;
         }
         if args.background {
@@ -142,12 +143,14 @@ pub enum ChosenBench {
     Scrub,
     Region(RegionBenchConfig),
     Journey(JourneyBenchConfig),
+    Globe(GlobeBenchConfig),
 }
 
 /// The benchmark the launch arguments ask for: the region bench over the low-flight bench over the
-/// journey bench over the scrub bench. With `--region`, the region, low-flight and journey benches
-/// fly that region (the region and low-flight benches only that one, with no pan or memory
-/// cycles); the scrub bench leaves it to the launch.
+/// journey bench over the globe bench over the scrub bench. With `--region`, the region,
+/// low-flight, journey and globe benches fly that region (the region and low-flight benches only
+/// that one, with no pan or memory cycles; the globe bench holds over it alone); the scrub bench
+/// leaves it to the launch.
 /// `--keep-going` reaches every bench (the scrub bench's through its plugin).
 pub fn chosen_bench(
     args: &LaunchArgs,
@@ -178,6 +181,14 @@ pub fn chosen_bench(
             ..match args.region {
                 Some(region) => JourneyBenchConfig::chosen(target_fps, exit_when_done, region),
                 None => JourneyBenchConfig::new(target_fps, exit_when_done),
+            }
+        }))
+    } else if args.globe_bench {
+        Some(ChosenBench::Globe(GlobeBenchConfig {
+            keep_going: args.keep_going,
+            ..match args.region {
+                Some(region) => GlobeBenchConfig::chosen(target_fps, exit_when_done, region),
+                None => GlobeBenchConfig::new(target_fps, exit_when_done),
             }
         }))
     } else if args.scrub_bench {
@@ -472,6 +483,9 @@ pub fn app(
         Some(ChosenBench::Journey(config)) => {
             app.add_plugins(JourneyBenchPlugin(config));
         }
+        Some(ChosenBench::Globe(config)) => {
+            app.add_plugins(GlobeBenchPlugin(config));
+        }
         chosen => {
             // `--from-shot` over `--region`.
             match shot {
@@ -536,6 +550,39 @@ mod tests {
                 .iter()
                 .any(|stop| stop.age == age)
         );
+    }
+
+    #[test]
+    fn the_globe_bench_comes_after_the_journey_bench_and_before_the_scrub_bench() {
+        let chosen = |args: LaunchArgs| chosen_bench(&args, 60, true);
+        let globe = LaunchArgs {
+            scrub_bench: true,
+            globe_bench: true,
+            ..default()
+        };
+        assert_eq!(
+            chosen(globe.clone()),
+            Some(ChosenBench::Globe(GlobeBenchConfig::new(60, true)))
+        );
+        assert!(matches!(
+            chosen(LaunchArgs {
+                journey_bench: true,
+                ..globe.clone()
+            }),
+            Some(ChosenBench::Journey(_))
+        ));
+        // `--region` holds over that place alone; `--keep-going` reaches it.
+        let arg = args::parse_region("20,37.5,0").unwrap();
+        let Some(ChosenBench::Globe(c)) = chosen(LaunchArgs {
+            region: Some(arg),
+            keep_going: true,
+            ..globe
+        }) else {
+            panic!("not the globe bench");
+        };
+        assert_eq!(c.stops.len(), 1);
+        assert_eq!(c.stops[0].region, arg);
+        assert!(c.keep_going);
     }
 
     #[test]
