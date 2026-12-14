@@ -83,8 +83,14 @@ struct PlaceName {
     end: f64,
     names: Names,
     approximate: bool,
-    _source_id: String,
+    source_id: String,
 }
+
+/// Survey places whose record runs on past a documented rename. OHM dates the
+/// hamlet of Kou (n2126682012) from about 1100 with no end, beside its own
+/// Honolulu node (n2126682013) from 1809, when Kamehameha I moved his court
+/// to the harbour. Kou sits nearer the fly, so it would otherwise win to 2026.
+const PLACE_ENDS: [(&str, f64); 1] = [("n2126682012", 1809.)];
 
 #[derive(Deserialize)]
 struct Area {
@@ -258,9 +264,14 @@ pub struct LocationCaption {
 impl CaptionTile {
     pub fn decode(bytes: &[u8]) -> io::Result<Self> {
         let Pack {
-            header: (jurisdictions, places, areas),
+            header: (jurisdictions, mut places, areas),
             polygons,
         } = unpack::<(Vec<Jurisdiction>, Vec<PlaceName>, Vec<Area>)>(bytes)?;
+        for place in &mut places {
+            if let Some(&(_, end)) = PLACE_ENDS.iter().find(|(id, _)| *id == place.source_id) {
+                place.end = place.end.min(end);
+            }
+        }
         if areas.len() != polygons.len()
             || areas
                 .iter()
@@ -795,6 +806,26 @@ mod tests {
                 .as_deref(),
             Some("Санкт-Петербург")
         );
+    }
+
+    #[test]
+    fn kou_reads_as_honolulu_from_1809() {
+        // The survey's Kou point, 40 m from its 1809 Honolulu node.
+        let (lon, lat) = (-157.8582036, 21.3043973);
+        let (x, y) = cell(lon, lat);
+        let tile = CaptionTile::decode(&map_pack(&format!("{x}-{y}.opm"))).unwrap();
+        let place = |year| tile.at(lon, lat, year, "en", true).place;
+        for year in [1776., 1808.9] {
+            // OHM dates the hamlet "1100~".
+            assert_eq!(
+                place(year).as_deref(),
+                Some("Kou (approximate date)"),
+                "{year}"
+            );
+        }
+        for year in [1809., 1857., 1929., 1991., 2026.] {
+            assert_eq!(place(year).as_deref(), Some("Honolulu"), "{year}");
+        }
     }
 
     #[test]
