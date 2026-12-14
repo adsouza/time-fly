@@ -2326,6 +2326,7 @@ fn reservation_reaches_across_bucket_edges() {
         fields: vec![],
         landing: None,
         masses: vec![],
+        playgrounds: vec![],
     };
     let field = SettlementField::new(&basis, &[(site, l)]);
     for (x, z) in [
@@ -4391,6 +4392,7 @@ fn a_bazaar_citys_districts_raise_their_own_temples_alone() {
         port: false,
         carthage: false,
         atlas: None,
+        play: None,
     };
     let mut site = a_site(Tier::Town, 5, 0, false);
     site.style = Style::TempleTown;
@@ -4447,6 +4449,7 @@ fn a_ringed_citys_temple_district_alone_raises_the_vimana_and_gopuram() {
         port: false,
         carthage: false,
         atlas: None,
+        play: None,
     };
     let mut site = a_site(Tier::Town, 5, 0, false);
     site.style = Style::TempleTown;

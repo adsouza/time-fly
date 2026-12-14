@@ -686,6 +686,7 @@ pub fn city(site: &Site, n: usize) -> Layout {
         fields,
         landing: None,
         masses: Vec::new(),
+        playgrounds: Vec::new(),
     }
 }
 

@@ -403,6 +403,8 @@ pub struct TileLayout {
     pub(super) survey: super::survey::Survey,
     pub sites: Vec<(Site, Layout)>,
     pub buildings: Vec<PlacedBuilding>,
+    /// Its sites' playgrounds that stand (region-local, [`super::playgrounds`]).
+    pub playgrounds: Vec<super::playgrounds::PlacedPlayground>,
 }
 
 impl TileLayout {
@@ -611,6 +613,7 @@ pub struct TileJob {
     /// The sites fitted to the water, with their layouts.
     sites: Vec<(Site, Layout)>,
     buildings: Vec<PlacedBuilding>,
+    playgrounds: Vec<super::playgrounds::PlacedPlayground>,
 }
 
 #[derive(Clone)]
@@ -809,6 +812,7 @@ impl TileJob {
             found: Vec::new(),
             sites: Vec::new(),
             buildings: Vec::new(),
+            playgrounds: Vec::new(),
         }
     }
 
@@ -1019,6 +1023,7 @@ impl TileJob {
                     Stage::Seat(seat)
                 } else {
                     stand_on_mounds(&mut self.buildings[seat.first..]);
+                    self.seat_playgrounds(source, &basis, &seat, &placement, &skyline.roofs);
                     Stage::Field {
                         next: seat.index + 1,
                     }
@@ -1027,6 +1032,45 @@ impl TileJob {
             Stage::Done => Stage::Done,
         };
         matches!(self.stage, Stage::Done)
+    }
+
+    /// Stands site `seat.index`'s playgrounds where a house of the site could stand (off mapped
+    /// buildings, works, railways and factory yards), on the drawn ground; the rest are left
+    /// out of its layout too, so the paint lays no lawn for them.
+    fn seat_playgrounds(
+        &mut self,
+        source: &SettlementSource,
+        basis: &timefly_core::region::frame::FrameBasis,
+        seat: &Seating,
+        placement: &Placement,
+        roofs: &SurveyGround<f32>,
+    ) {
+        let plays = std::mem::take(&mut self.sites[seat.index].1.playgrounds);
+        let mut kept = Vec::new();
+        for p in plays {
+            let Some((x, z)) = seat.carry.point(basis, p.park.centre) else {
+                continue;
+            };
+            let region = p.moved([x, z], seat.carry.turn);
+            let probe = Building {
+                footprint: region.park,
+                height_m: 3.0,
+                form: timefly_core::settlement::layout::FORM_SHELTER,
+                material: timefly_core::settlement::layout::MATERIAL_BAKED_BRICK,
+            };
+            if placement
+                .seat(source, &self.survey, roofs, probe, Band::CityHouse)
+                .is_none()
+            {
+                continue;
+            }
+            self.playgrounds
+                .push(super::playgrounds::PlacedPlayground::new(region, |x, z| {
+                    drawn_ground_m(&source.grid, &source.settings, x, z, 0)
+                }));
+            kept.push(p);
+        }
+        self.sites[seat.index].1.playgrounds = kept;
     }
 
     fn step_modern(&mut self, source: &SettlementSource) {
@@ -1127,6 +1171,7 @@ impl TileJob {
             survey: self.survey,
             sites: self.sites,
             buildings: self.buildings,
+            playgrounds: self.playgrounds,
         }
     }
 }

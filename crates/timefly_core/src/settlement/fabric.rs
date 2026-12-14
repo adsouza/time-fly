@@ -75,6 +75,7 @@ const STREAM_FRONTAGE: u32 = 11;
 const STREAM_DEPTH: u32 = 12;
 const STREAM_BLOCK_HEIGHT: u32 = 13;
 const STREAM_GRID: u32 = 14;
+const STREAM_PLAY: u32 = 15;
 
 /// Houses along one block share a modest rise or fall. This survives averaging
 /// their heights into a single distant box, even on a densely built block.
@@ -122,6 +123,8 @@ pub struct District {
     pub carthage: bool,
     /// None leaves the regional style in charge of the street layout.
     pub atlas: Option<BlockSurvey>,
+    /// A playground in one of its blocks, and how it is built ([`super::playgrounds`]).
+    pub play: Option<super::playgrounds::Era>,
 }
 
 /// What a city's streets are laid with (Tony asked for cobbles, 2026-12-09), drawn by the
@@ -147,6 +150,12 @@ pub enum Surface {
     /// A green street: pale paving with planting beds where the cars have gone (Barcelona's
     /// superblocks and green axes, [`super::skyline`]).
     Greenway = 7,
+    /// A park's mown lawn, a pale path along its edge ([`super::playgrounds`]).
+    Lawn = 8,
+    /// A playground's sand and gravel, before painted steel.
+    Sand = 9,
+    /// A playground's rubber safety surface, poured or in tiles.
+    Rubber = 10,
 }
 
 /// The year cobbled main streets give way to setts in Europe and its colonies (London's
@@ -540,13 +549,21 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
                     let (main, lanes) = surfaces(fp.style, age.calendar_year());
                     (fp.style, main, lanes)
                 };
+            let seed = hash3([ab[0], ab[1], fp.seed as i32], SEED);
+            let port = port == Some(ab);
+            // A ringed temple city's districts are rings, a bazaar city's its streets, and the
+            // port's its quays.
+            let plain = temple.is_none() && bazaars == 0 && !port && !district.carthage;
             let district = District {
                 turn,
                 main,
                 lanes,
                 temple: temple.map(|t| temple_from(fp, ab, t)),
                 bazaars,
-                port: port == Some(ab),
+                port,
+                play: plain
+                    .then(|| super::playgrounds::hosts(style, age.calendar_year(), seed))
+                    .flatten(),
                 ..district
             };
             let family = super::coverage::family_at(render_to_geo(centre), age, Tier::Town, style);
@@ -555,7 +572,7 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
                 tier: Tier::Town,
                 kit: inputs.kits.for_family(family),
                 centre,
-                seed: hash3([ab[0], ab[1], fp.seed as i32], SEED),
+                seed,
                 buildings: district.houses_wanted(style).round() as u32,
                 city: false,
                 farming: false,
@@ -613,6 +630,7 @@ pub fn districts(fp: &CityFootprint) -> Vec<([i32; 2], District)> {
                     port: false,
                     carthage: fp.name == "Carthage"
                         && matches!(fp.style, Style::Hippodamian | Style::Castrum),
+                    play: None,
                 },
             ));
         }
@@ -670,17 +688,24 @@ pub(super) fn layout_with_brownstones(d: District, site: &Site, share: f64) -> L
     if let Some(t) = d.temple {
         return rings(d, site, t);
     }
-    let (houses, block_of, blocks) = grid(d, site, share);
+    let (houses, block_of, blocks, play) = grid(d, site, share);
     if d.bazaars != 0 {
         let (houses, block_of) = bazaars(d, site, houses, block_of);
         return finish(d, site, houses, block_of, &blocks);
     }
-    finish(d, site, houses, block_of, &blocks)
+    let mut layout = finish(d, site, houses, block_of, &blocks);
+    layout.playgrounds.extend(play);
+    layout
 }
 
 /// A district's houses in blocks between its streets (module docs), each one's block (`None`
-/// for a landmark), and the blocks.
-type Blocks = (Vec<Building>, Vec<Option<usize>>, Vec<OrientedRect>);
+/// for a landmark), the blocks, and its playground's park, if it has one.
+type Blocks = (
+    Vec<Building>,
+    Vec<Option<usize>>,
+    Vec<OrientedRect>,
+    Option<super::playgrounds::Playground>,
+);
 
 // Keep the region's aspect ratio, materials, lots and street widths. The Atlas
 // reports mean block area and the fraction of built-up land on a regular grid.
@@ -727,6 +752,18 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
     let mut church_row = (unit(STREAM_CHURCH, 0) < CHURCH_SHARE
         && matches!(site.style, Style::Medieval | Style::Lagoon))
     .then_some((nv / 2.0).floor() as u64);
+    // The playground's park: in a block of a row the seed picks (not the church's), the one
+    // holding a point the seed picks along the row ([`super::playgrounds`]).
+    let mut play = d.play.map(|era| {
+        let row = (unit(STREAM_PLAY, 0) * nv).floor() as u64;
+        let row = if church_row == Some(row) {
+            (row + 1) % nv as u64
+        } else {
+            row
+        };
+        (era, row, lo + span * (0.25 + 0.5 * unit(STREAM_PLAY, 1)))
+    });
+    let mut park = None;
     let core = f32::from(d.core) / 255.0;
     let rise = if g.rises { 1.0 + CORE_RISE * core } else { 1.0 };
     for bj in 0..nv as u64 {
@@ -769,7 +806,54 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
                 half: [0.0, 0.0],
                 yaw: turn + yaw,
             });
+            // This block's park, in its own axes, where it holds the playground.
+            let mut kept_off = None;
+            if let Some((era, row, at)) = play
+                && row == bj
+                && (start..end).contains(&at)
+            {
+                play = None;
+                if let Some((half, lawn_m)) =
+                    super::playgrounds::fit(era, [size[0] / 2.0, size[1] / 2.0])
+                {
+                    let local = OrientedRect {
+                        centre: [0.0, 0.0],
+                        half,
+                        yaw: 0.0,
+                    };
+                    let built =
+                        std::iter::once(local.centre)
+                            .chain(local.corners())
+                            .all(|[x, z]| {
+                                d.built_at(centre[0] + x * bc + z * bs, centre[1] - x * bs + z * bc)
+                            });
+                    if built {
+                        kept_off = Some(local);
+                        park = Some(super::playgrounds::Playground {
+                            park: OrientedRect {
+                                centre: to_site(centre[0], centre[1]),
+                                half,
+                                yaw: turn + yaw,
+                            },
+                            lawn_m,
+                            era,
+                            seed: site.seed ^ k as u32,
+                        });
+                    }
+                }
+            }
             for (n, slot) in slots.into_iter().enumerate() {
+                if let Some(local) = &kept_off {
+                    let house = OrientedRect {
+                        centre: slot.centre,
+                        half: slot.half,
+                        yaw: slot.yaw,
+                    };
+                    if super::playgrounds::overlaps(local, &house, super::playgrounds::PARK_CLEAR_M)
+                    {
+                        continue;
+                    }
+                }
                 let [u, v] = [
                     centre[0] + slot.centre[0] * bc + slot.centre[1] * bs,
                     centre[1] - slot.centre[0] * bs + slot.centre[1] * bc,
@@ -841,6 +925,7 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
             // The parish church stands in the yard of the district's middle block.
             let [l, w, h] = CHURCH_M;
             if church_row == Some(bj)
+                && kept_off.is_none()
                 && centre[0] - 0.5 * pitch[0] <= 0.0
                 && 0.0 < centre[0] + 0.5 * pitch[0]
                 && size[0] >= l + 2.0 * g.house_m[1] + 4.0
@@ -862,7 +947,7 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
             }
         }
     }
-    (houses, block_of, blocks)
+    (houses, block_of, blocks, park)
 }
 
 /// A bazaar street of `site`'s city in the site's frame (m east and south of its centre): its

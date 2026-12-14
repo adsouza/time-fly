@@ -23,6 +23,7 @@ mod kites;
 pub mod kits;
 mod livestock;
 mod mapped_roofs;
+pub mod playgrounds;
 /// Every farm animal in each coat and pose (the `animal_sheet` example).
 pub use livestock::sheet as livestock_sheet;
 mod frontages;
@@ -97,7 +98,7 @@ impl Plugin for SettlementPlugin {
             )
             .add_systems(
                 PostUpdate,
-                kites::fly
+                (kites::fly, playgrounds::draw)
                     .after(SettlementTileSystems)
                     .before(RenderOriginSystems),
             )

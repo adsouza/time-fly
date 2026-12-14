@@ -268,6 +268,23 @@ const PLANTING_EDGE: vec2<f32> = vec2<f32>(0.08, 0.2);
 const PLANTING_SHARE: f32 = 0.3;
 // The paved-rect code bit laying a rect over its district (`fabric::STREET_OVER`).
 const STREET_OVER: u32 = 65536u;
+// A playground's park (`settlement::playgrounds`): the lawn, a shade lighter and darker in
+// patches, and the pale path along its edge (m wide); the play area's sand and gravel, its
+// rubber safety surface (`playgrounds::TONES` tones, from the code's bits at
+// `playgrounds::TONE_SHIFT`), and the kerb round it (m wide).
+const PARK_LAWN: vec3<f32> = vec3<f32>(0.20, 0.33, 0.11);
+const PARK_LAWN_PALE: vec3<f32> = vec3<f32>(0.30, 0.40, 0.16);
+const PARK_PATH: vec3<f32> = vec3<f32>(0.52, 0.49, 0.43);
+const PARK_PATH_M: f32 = 1.6;
+const PLAY_SAND: vec3<f32> = vec3<f32>(0.62, 0.55, 0.40);
+const PLAY_RUBBER = array<vec3<f32>, 3>(
+    vec3<f32>(0.50, 0.16, 0.11),
+    vec3<f32>(0.16, 0.36, 0.18),
+    vec3<f32>(0.13, 0.25, 0.45),
+);
+const PLAY_KERB: vec3<f32> = vec3<f32>(0.55, 0.54, 0.51);
+const PLAY_KERB_M: f32 = 0.35;
+const PLAY_TONE_SHIFT: u32 = 17u;
 // How much of a farmed parcel's colour replaces the ground's (the rest keeps its brush).
 const FIELD_STRENGTH: f32 = 0.75;
 // Settlement clearings (`crate::terrain::clearings`): the section of the patch buffer after its
@@ -1184,6 +1201,24 @@ fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, footprint: f32) -> vec3<
             let bed = smoothstep(PLANTING_EDGE.x, PLANTING_EDGE.y, brush(xz, PLANTING_SCALE_M, 0x9ee7u));
             let seen = octave_weight(footprint, PLANTING_SCALE_M);
             colour = mix(SURFACE_GREENWAY, SURFACE_PLANTING, mix(PLANTING_SHARE, bed, seen));
+        }
+        case 8u: {
+            // A park's lawn, mown paler in patches, a path along its edge.
+            let mown = smoothstep(-0.4, 0.6, brush(xz, 11.0, 0x1a3au));
+            colour = mix(PARK_LAWN, PARK_LAWN_PALE, 0.5 * mown);
+            let path = 1.0 - smoothstep(PARK_PATH_M - 0.5 * footprint, PARK_PATH_M + 0.5 * footprint, inside_m);
+            colour = mix(colour, PARK_PATH, path);
+        }
+        case 9u, 10u: {
+            // A play area: sand and gravel, or rubber in one of its tones; a kerb round it.
+            if surface == 9u {
+                colour = PLAY_SAND * (0.92 + 0.1 * brush(xz, 2.5, 0x5a4du));
+            } else {
+                colour = PLAY_RUBBER[min((code >> PLAY_TONE_SHIFT) & 3u, 2u)];
+            }
+            let into = inside_m - 0.5 * main_m;
+            let kerb = 1.0 - smoothstep(PLAY_KERB_M - 0.5 * footprint, PLAY_KERB_M + 0.5 * footprint, into);
+            colour = mix(colour, PLAY_KERB, kerb * min(1.0, PLAY_KERB_M / max(footprint, 1e-3)));
         }
         default: {}
     }

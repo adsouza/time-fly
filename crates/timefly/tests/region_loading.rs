@@ -4400,6 +4400,79 @@ fn web_settlement_budget() {
     assert!(over.is_empty(), "over the web's budget: {over:?}");
 }
 
+/// Playgrounds (2026-12-14): the playgrounds that stand round each pose's centre, with a
+/// `region_tour --batch` line looking at the one nearest [`PLAY_SHOT_M`] away.
+/// `TIMEFLY_PLAY_POSES` is `LAT,LON,AGE_YEARS;…` (default: London's East End at 1929).
+#[test]
+#[ignore = "probe: prints a region's playgrounds and shot lines; reads the real bake"]
+fn playground_spots() {
+    use timefly::landuse::{LandUse, LandUsePlugin};
+    use timefly::settlement::tiles::{SettlementSource, SettlementTileKey, place_settlement_tile};
+    use timefly_core::terrain::LodSettings;
+    /// How far from the centre the shot's playground should be, about its eye height.
+    const PLAY_SHOT_M: f64 = 160.0;
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets");
+    if !root.join(TILE_MANIFEST_PATH).exists() {
+        eprintln!("no real tiles under {}; skipped", root.display());
+        return;
+    }
+    let poses = std::env::var("TIMEFLY_PLAY_POSES").unwrap_or_else(|_| "51.5205,-0.0590,97".into());
+    for (n, pose) in poses
+        .split(';')
+        .filter(|p| !p.trim().is_empty())
+        .enumerate()
+    {
+        let v: Vec<f64> = pose.split(',').map(|x| x.trim().parse().unwrap()).collect();
+        let mut app = region_app_with(&root, RegionSettings::default(), None, |app| {
+            use timefly::time::TimePlugin;
+            app.add_plugins((TimePlugin, HydroPlugin, LandUsePlugin));
+        });
+        let age = YearsBp(v[2]);
+        request(&mut app, v[0], v[1], age.0);
+        let deadline = Instant::now() + Duration::from_secs(900);
+        while state(&app) != RegionState::InRegion {
+            app.update();
+            assert!(Instant::now() < deadline, "no region");
+            std::thread::sleep(Duration::from_millis(2));
+        }
+        let grid = active(&app).grid.clone();
+        let steps = app.world().resource::<LandUse>().steps_for(age);
+        let source = SettlementSource::of(grid, LodSettings::region(), steps, None);
+        let mut spots = Vec::new();
+        for iz in -2..2 {
+            for ix in -2..2 {
+                let tile = place_settlement_tile(&source, SettlementTileKey { ix, iz });
+                spots.extend(tile.playgrounds.into_iter().map(|p| p.play));
+            }
+        }
+        println!("pose {pose}: {} playgrounds", spots.len());
+        for p in &spots {
+            let [x, z] = p.park.centre;
+            let bearing = x.atan2(-z).to_degrees().rem_euclid(360.0);
+            println!(
+                "  {:?} at x {x:.0} z {z:.0}: {:.0} m, bearing {bearing:.0}",
+                p.era,
+                x.hypot(z)
+            );
+        }
+        let best = spots.iter().min_by(|a, b| {
+            let off = |p: &&timefly_core::settlement::playgrounds::Playground| {
+                (p.park.centre[0].hypot(p.park.centre[1]) - PLAY_SHOT_M).abs()
+            };
+            off(a).total_cmp(&off(b))
+        });
+        if let Some(p) = best {
+            let [x, z] = p.park.centre;
+            let bearing = x.atan2(-z).to_degrees().rem_euclid(360.0);
+            let agl = x.hypot(z).clamp(80.0, 300.0);
+            println!(
+                "shot: target/claude-renders/playgrounds 1280x720 {},{},{} play-{n} shaded {agl:.0} --heading={bearing:.0} --pitch=-50",
+                v[0], v[1], v[2]
+            );
+        }
+    }
+}
+
 /// M5 Task 17 follow-up (the Fiji render showed trunks among the houses): the plants placed in
 /// the clearing of the site nearest a place, by class and height. `TIMEFLY_CLEARING_POSE` is
 /// `LAT,LON,AGE_YEARS` (default: the Fiji render's village).
