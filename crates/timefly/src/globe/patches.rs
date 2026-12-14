@@ -18,7 +18,7 @@
 //! [`MAX_GLOBE_PATCHES`], and spare entities stay hidden.
 
 use bevy::asset::RenderAssetUsages;
-use bevy::camera::primitives::Aabb;
+use bevy::camera::primitives::{Aabb, Frustum, Sphere};
 use bevy::camera::visibility::NoFrustumCulling;
 use bevy::camera::visibility::{NoAutoAabb, RenderLayers};
 use bevy::math::DVec3;
@@ -28,12 +28,12 @@ use bevy::render::storage::ShaderBuffer;
 use bytemuck::{Pod, Zeroable};
 use timefly_core::geodynamics::PlateIndex;
 use timefly_core::globe::lod::{
-    GLOBE_MAX_RELIEF_KM, GlobeLod, GlobePatch, face_swaps_axes, patch_bounds_km,
-    select_globe_patches,
+    GLOBE_MAX_RELIEF_KM, GlobeLod, GlobePatch, face_swaps_axes, key_dir, lattice_key,
+    patch_bounds_km, select_globe_patches,
 };
 use timefly_core::globe::plate_lod::{PlatePatch, PlatesAt, select_plate_patches};
 
-use super::{DEEP_LAYER, GlobeCamera, GlobeScene, RECENT_LAYER};
+use super::{DEEP_LAYER, EARTH_RADIUS_KM, GlobeCamera, GlobeScene, RECENT_LAYER};
 
 /// Pool entities and buffer slots: the core's worst case over a cube corner at the 400 km
 /// dive is under 500 (`patch_counts_stay_small`).
@@ -263,7 +263,9 @@ pub struct PlateView {
 /// The plate selection and its pool.
 #[derive(Resource, Default)]
 pub struct PlatePatches {
-    key: Option<(DVec3, u64)>,
+    /// The camera's position, rotation and projection, and the deep view's version, the
+    /// selection was made for.
+    key: Option<(DVec3, Quat, Mat4, u64)>,
     selected: Vec<PlatePatch>,
     pool: Vec<Entity>,
     overflow_reported: bool,
@@ -284,24 +286,56 @@ pub fn plate_draw_order(ranks: &[u32]) -> Vec<PlateIndex> {
     order
 }
 
-/// Selects the plates' patches for the globe camera when it or the deep view changed, writes
-/// the plate buffer in draw order and grows the pool.
+/// A sphere (globe world km) round everything a plate's patch draws when the plate is placed
+/// by `current`: the patch's centre on the globe, and its half diagonal (a bound on its arc)
+/// widened by the relief either way (land lifted up to [`GLOBE_MAX_RELIEF_KM`], skirts and the
+/// shell below the surface).
+pub fn plate_patch_sphere(patch: &PlatePatch, current: Quat, lod: &GlobeLod) -> Sphere {
+    let p = &patch.patch;
+    let half = p.cells(lod) / 2;
+    let centre = key_dir(lattice_key(
+        p.face,
+        [p.origin[0] + half, p.origin[1] + half],
+        lod.cells_per_face(),
+    ));
+    let world = current.as_dquat().normalize() * centre * EARTH_RADIUS_KM;
+    let half_diagonal = lod.patch_side_km(p.lod) * std::f64::consts::FRAC_1_SQRT_2;
+    let radius =
+        half_diagonal * (1.0 + GLOBE_MAX_RELIEF_KM / EARTH_RADIUS_KM) + GLOBE_MAX_RELIEF_KM + 1.0;
+    Sphere {
+        center: world.as_vec3().into(),
+        radius: radius as f32,
+    }
+}
+
+/// Selects the plates' patches the globe camera sees when it or the deep view changed (inside
+/// the horizon and the view frustum: off screen their vertices would still run, each lifting
+/// the plate's detail), writes the plate buffer in draw order, grows the pool and hides its
+/// unused slots.
+#[allow(clippy::too_many_arguments)]
 pub(super) fn update_plate_patches(
     mut commands: Commands,
     mut state: ResMut<PlatePatches>,
     inputs: Res<PlateSelectionInputs>,
     scene: Res<GlobeScene>,
-    cameras: Query<&Transform, With<GlobeCamera>>,
+    cameras: Query<(&Transform, &Projection), With<GlobeCamera>>,
     mut buffers: ResMut<Assets<ShaderBuffer>>,
+    mut slots: Query<&mut Visibility, With<GlobePatchSlot>>,
 ) {
-    let Ok(camera) = cameras.single() else {
+    let Ok((camera, projection)) = cameras.single() else {
         return;
     };
-    let key = (camera.translation.as_dvec3(), inputs.version);
+    let key = (
+        camera.translation.as_dvec3(),
+        camera.rotation,
+        projection.get_clip_from_view(),
+        inputs.version,
+    );
     if state.key == Some(key) {
         return;
     }
     state.key = Some(key);
+    let frustum: Frustum = projection.compute_frustum(&GlobalTransform::from(*camera));
     let lod = GlobeLod::standard();
     let mut selected = Vec::new();
     if let Some(view) = &inputs.view {
@@ -317,6 +351,13 @@ pub(super) fn update_plate_patches(
             true,
             &mut selected,
         );
+        selected.retain(|p| {
+            view.current
+                .get(p.plate.0 as usize)
+                .copied()
+                .flatten()
+                .is_some_and(|q| frustum.intersects_sphere(&plate_patch_sphere(p, q, &lod), false))
+        });
     }
     if selected.len() > MAX_PLATE_PATCHES && !state.overflow_reported {
         state.overflow_reported = true;
@@ -341,7 +382,21 @@ pub(super) fn update_plate_patches(
     {
         data.copy_from_slice(&patch_buffer_bytes(&instances, MAX_PLATE_PATCHES));
     }
-    // Spawned in slot order and never hidden (ties between plates are settled in the shader).
+    // Slots past the selection are empty; hidden, they don't run the patch's vertices at all.
+    // Ties between plates are settled in the shader, not by the draw order.
+    let used = state.selected.len();
+    let shown = |slot: usize| {
+        if slot < used {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        }
+    };
+    for (slot, &entity) in state.pool.iter().enumerate() {
+        if let Ok(mut visibility) = slots.get_mut(entity) {
+            visibility.set_if_neq(shown(slot));
+        }
+    }
     let want = state
         .selected
         .len()
@@ -357,6 +412,7 @@ pub(super) fn update_plate_patches(
                 MeshMaterial3d(scene.plate.clone()),
                 MeshTag::new(slot as u32),
                 Transform::IDENTITY,
+                shown(slot),
                 NoFrustumCulling,
                 RenderLayers::layer(DEEP_LAYER),
             ))
@@ -370,6 +426,46 @@ mod tests {
     use super::*;
     use timefly_core::cube::CubeFace;
     use timefly_core::globe::lod::GLOBE_PATCH_QUADS;
+
+    #[test]
+    fn a_plate_patch_sphere_holds_the_patch_lifted_and_rotated() {
+        let lod = GlobeLod::standard();
+        let q = Quat::from_euler(EulerRot::XYZ, 0.4, -1.1, 0.7);
+        for (face, origin, level) in [
+            (CubeFace::PosX, [0, 0], 0),
+            (CubeFace::NegZ, [4096, 2048], 4),
+            (CubeFace::PosY, [0, 0], lod.root_lod()),
+        ] {
+            let patch = PlatePatch {
+                plate: PlateIndex(3),
+                patch: GlobePatch {
+                    face,
+                    origin,
+                    lod: level,
+                },
+            };
+            let sphere = plate_patch_sphere(&patch, q, &lod);
+            let n = lod.cells_per_face();
+            let side = patch.patch.cells(&lod);
+            for a in 0..=8 {
+                for b in 0..=8 {
+                    let c = [origin[0] + side * a / 8, origin[1] + side * b / 8];
+                    let d = q.as_dquat().normalize() * key_dir(lattice_key(face, c, n));
+                    for r in [
+                        EARTH_RADIUS_KM - GLOBE_MAX_RELIEF_KM,
+                        EARTH_RADIUS_KM + GLOBE_MAX_RELIEF_KM,
+                    ] {
+                        let gap = (d * r).as_vec3().distance(Vec3::from(sphere.center));
+                        assert!(
+                            gap <= sphere.radius,
+                            "{face:?} lod {level}: {gap} > {}",
+                            sphere.radius
+                        );
+                    }
+                }
+            }
+        }
+    }
 
     #[test]
     fn instances_pack_like_the_shader() {
