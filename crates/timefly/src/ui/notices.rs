@@ -11,7 +11,7 @@ use super::TEXT_COLOR;
 use super::fonts::FontRole;
 use crate::region::navigate::{
     CAPTION_TEXT, FALLBACK_NOTICE_TEXT, NavigationNotices, NavigationSystems, ReconstructionMotion,
-    reconstruct_phrases,
+    line_phrases,
 };
 
 mod clock;
@@ -265,7 +265,7 @@ fn show_node(node: &mut Mut<Node>, shown: bool) {
 
 fn present_notices(notices: Res<NavigationNotices>, mut ui: NavUi) {
     if let Some(age) = notices.age {
-        let (lead, date) = reconstruct_phrases(age);
+        let (lead, date) = line_phrases(age, notices.motion);
         for (part, mut text) in &mut ui.reconstruct_text {
             let phrase = match part {
                 ReconstructLineText::Lead => lead,

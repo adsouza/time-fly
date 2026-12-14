@@ -27,8 +27,9 @@
 //!   [`CAPTION_DELAY_S`], or a hop has held at full cover for its neighbour that long
 //!   ([`NavPhase::hop_hold_s`]).
 //! - **"Reconstructing the world as it was …"** ([`reconstruct_text`]) replaces it, centred, once
-//!   a hold inside the opaque cloud (a dive waiting, a snapshot change at full cover, a hop held
-//!   for its neighbour) has lasted [`RECONSTRUCT_DELAY_S`]; it hides the frame the hold ends.
+//!   a hold inside the opaque cloud (a dive waiting, a snapshot change at full cover) has lasted
+//!   [`RECONSTRUCT_DELAY_S`]; it hides the frame the hold ends. A hop held for its neighbour
+//!   keeps its date, so its line reads **"Charting the land ahead…"** ([`HOP_PHRASES`]) instead.
 //! - **"terrain detail unavailable here"** ([`FALLBACK_NOTICE_TEXT`]) shows for
 //!   [`FALLBACK_NOTICE_S`] after a region appears (`RegionEntered`, a hop's swap included, or
 //!   `RegionSnapshotChanged`) that fell back (a tile it needs is missing or corrupt, so part of
@@ -235,6 +236,24 @@ pub fn caption_shown(generating_for_s: Option<f64>, hop_hold_s: Option<f32>) -> 
 pub fn reconstruct_text(age: YearsBp) -> String {
     let (lead, date) = reconstruct_phrases(age);
     format!("{lead} {date}")
+}
+
+/// The line for a hop held for its neighbour: the date holds, so it names the land ahead, not
+/// an age (the world is not being rebuilt as it was, only met further on).
+pub const HOP_PHRASES: (&str, &str) = ("Charting the land", "ahead\u{2026}");
+
+/// [`HOP_PHRASES`] as one line.
+pub fn hop_text() -> String {
+    format!("{} {}", HOP_PHRASES.0, HOP_PHRASES.1)
+}
+
+/// The centred line's two phrases for a hold building `age`, brought about by `motion`: a hop's
+/// own line ([`HOP_PHRASES`]), or the reconstruction's ([`reconstruct_phrases`]).
+pub(crate) fn line_phrases(age: YearsBp, motion: ReconstructionMotion) -> (&'static str, String) {
+    if motion == ReconstructionMotion::Hop {
+        return (HOP_PHRASES.0, HOP_PHRASES.1.into());
+    }
+    reconstruct_phrases(age)
 }
 
 /// The reconstruction caption's two phrases, which the UI can lay out on separate lines.
@@ -877,6 +896,7 @@ fn navigate(
             ReconstructionMotion::TimeTravelFrom,
         ),
         (_, NavPhase::ChangingSnapshot { .. }) => notices.motion,
+        (_, NavPhase::Hopping { .. }) => ReconstructionMotion::Hop,
         _ => ReconstructionMotion::SameEra,
     };
     notices.set_if_neq(NavigationNotices {
@@ -893,6 +913,9 @@ fn navigate(
 pub enum ReconstructionMotion {
     Dive,
     TimeTravelFrom(YearsBp),
+    /// A hop to the neighbouring region at the same date: its line names the land ahead
+    /// ([`HOP_PHRASES`]), not an age.
+    Hop,
     #[default]
     SameEra,
 }
@@ -907,6 +930,7 @@ pub struct NavigationNotices {
     pub notice: bool,
     /// The age the reconstruction line names ([`reconstruct_text`]), while it shows.
     pub age: Option<YearsBp>,
+    /// What brought the hold about; a hop's line names no age ([`line_phrases`]).
     pub motion: ReconstructionMotion,
     /// Whether navigation's cloud covers any of the view (its density is above zero).
     pub clouded: bool,

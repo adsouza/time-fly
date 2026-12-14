@@ -330,6 +330,32 @@ fn the_line_ends_in_an_ellipsis_the_narrative_font_can_draw() {
     }
 }
 
+/// A hop's line keeps the reconstruction's shape (two phrases, the real ellipsis, every glyph
+/// in the narrative font) but names no age, whatever the date; every other journey's line is
+/// the reconstruction's.
+#[test]
+fn a_hop_line_names_the_land_ahead_not_an_age() {
+    use crate::ui::fonts::FontRole;
+    let face = ttf_parser::Face::parse(FontRole::Narrative.bytes(), 0).unwrap();
+    let line = hop_text();
+    assert!(line.ends_with('\u{2026}'), "{line}");
+    for ch in line.chars() {
+        assert!(face.glyph_index(ch).is_some(), "{ch:?} in {line}");
+    }
+    for age in [0.0, 21_000.0, 100e6] {
+        let (lead, rest) = line_phrases(YearsBp(age), ReconstructionMotion::Hop);
+        assert_eq!(format!("{lead} {rest}"), line);
+        for motion in [
+            ReconstructionMotion::Dive,
+            ReconstructionMotion::TimeTravelFrom(YearsBp(1_000.0)),
+            ReconstructionMotion::SameEra,
+        ] {
+            let (lead, date) = line_phrases(YearsBp(age), motion);
+            assert_eq!(format!("{lead} {date}"), reconstruct_text(YearsBp(age)));
+        }
+    }
+}
+
 #[test]
 fn the_captions_are_narrative_and_the_fallback_notice_is_the_ui_font() {
     use crate::ui::fonts::{FontRole, font_of};

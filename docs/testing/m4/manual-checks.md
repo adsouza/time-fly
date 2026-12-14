@@ -165,6 +165,8 @@ note what you saw and attach a bug shot.
   visited. A quick dive never shows it. The web's check is in `chrome-bench.md` (run 3); keep it.
 - [ ] **At the present** it reads "Reconstructing the world as it is today…". With the embedded fonts (Task 13e) the
   line ends in the real ellipsis character again, which the old font could not draw.
+- [ ] **A hop held for its neighbour** (fly off a region's edge into unvisited land) reads
+  "Charting the land ahead…", with no date: the date doesn't change in a hop.
 
 ## 11. The web tier (design §8 A4)
 

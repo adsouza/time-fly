@@ -1170,8 +1170,9 @@ fn a_long_hop_hold_shows_the_caption() {
     assert_eq!(phase(&app), NavPhase::Flying);
 }
 
-/// Task 13b: a hop that holds for its neighbour shows the reconstruction line from 1.5 s into
-/// the hold, naming the snapshot (the present: "today"), and not once the hop has swapped.
+/// Task 13b: a hop that holds for its neighbour shows the centred line from 1.5 s into the
+/// hold, and not once the hop has swapped. The date holds through a hop, so the line is the
+/// hop's own ("Charting the land ahead…"), never "Reconstructing the world as it was…".
 #[test]
 fn a_hop_hold_shows_the_line_too() {
     let (mut app, _) = hop_app(40, false, EDGE_M - 1_000.0);
@@ -1179,12 +1180,18 @@ fn a_hop_hold_shows_the_line_too() {
     for _ in 0..200 {
         app.update();
         let p = phase(&app);
+        let notices = app.world().resource::<NavigationNotices>();
+        if notices.age.is_some() {
+            assert_eq!(notices.motion, ReconstructionMotion::Hop);
+        }
         seen.push((p.hop_hold_s(), swapped(&p), shown_line(&mut app)));
         if p == NavPhase::Flying && seen.iter().any(|(_, sw, _)| *sw) {
             break;
         }
     }
-    let want = reconstruct_text(YearsBp(0.0));
+    let want = hop_text();
+    assert_eq!(want, "Charting the land ahead\u{2026}");
+    assert!(!want.contains("Reconstructing"), "{want}");
     let held: Vec<_> = seen
         .iter()
         .filter_map(|(h, _, l)| Some(((*h)?, l)))
