@@ -184,7 +184,7 @@ Task 17 builds them in this order, after the Indus family of Task 12:
 | North America | 4000–1000 BCE | North American longhouse, pueblo and earth lodge | family | Late Archaic: Watson Brake, Poverty Point and the first pit-house villages. |
 | North America | 1000 BCE–500 CE | North American longhouse, pueblo and earth lodge | family | Woodland villages of pit houses and wigwams; Adena and Hopewell. |
 | North America | 500–1500 CE | North American longhouse, pueblo and earth lodge | family | Mississippian towns, Iroquoian longhouses, Plains earth lodges and pueblos (Nabokov & Easton 1989). |
-| North America | 1500 CE–present | Temperate European timber and thatch | fallback (Oliver 1997) | Colonial farms and towns of timber frame and log from 1607; Native longhouses and earth lodges until the removals; modern towns from 1880. |
+| North America | 1500 CE–present | Temperate European timber and thatch | fallback (Oliver 1997) | Colonial farms and towns of timber frame and log from 1607; Native longhouses and earth lodges until the removals; modern towns from 1850. |
 | Mesoamerica | before farming | Pre-farming camps | family | Archaic foragers (Guilá Naquitz). |
 | Mesoamerica | early farming | Mesoamerican and Andean adobe and stone | family | The first villages of wattle and daub on stone footings. |
 | Mesoamerica | 4000–1000 BCE | Mesoamerican and Andean adobe and stone | family | Early Formative villages; the Olmecs (Evans 2013). |
@@ -277,12 +277,12 @@ Task 17 builds them in this order, after the Indus family of Task 12:
 | Ohio Valley | 4000–1000 BCE | North American longhouse, pueblo and earth lodge | family | Late Archaic base camps and the first gardens. |
 | Ohio Valley | 1000 BCE–500 CE | North American longhouse, pueblo and earth lodge | family | Adena and Hopewell hamlets round earthworks. |
 | Ohio Valley | 500–1500 CE | North American longhouse, pueblo and earth lodge | family | Fort Ancient and Mississippian villages of wattle and daub round a plaza. |
-| Ohio Valley | 1500 CE–present | Temperate European timber and thatch | fallback (Oliver 1997) | Colonial farms and towns of timber frame and log; modern towns from 1880. |
+| Ohio Valley | 1500 CE–present | Temperate European timber and thatch | fallback (Oliver 1997) | Colonial farms and towns of timber frame and log; modern towns from 1850. |
 | Mississippi Valley | before farming | Pre-farming camps | family | Paleoindian and Archaic foragers. |
 | Mississippi Valley | 4000–1000 BCE | North American longhouse, pueblo and earth lodge | family | Watson Brake and Poverty Point's concentric ridges. |
 | Mississippi Valley | 1000 BCE–500 CE | North American longhouse, pueblo and earth lodge | family | Woodland villages; Hopewell. |
 | Mississippi Valley | 500–1500 CE | North American longhouse, pueblo and earth lodge | family | Mississippian towns of wattle and daub round mounds and plazas (Cahokia). |
-| Mississippi Valley | 1500 CE–present | Temperate European timber and thatch | fallback (Oliver 1997) | Colonial farms and towns of timber frame and log; modern towns from 1880. |
+| Mississippi Valley | 1500 CE–present | Temperate European timber and thatch | fallback (Oliver 1997) | Colonial farms and towns of timber frame and log; modern towns from 1850. |
 | Madagascar | 500–1500 CE | South and Southeast Asian timber on stilts | fallback (Dewar 1993) | Rectangular houses of timber and plant fibre in the Austronesian manner, some on piles. |
 | Madagascar | 1500 CE–present | South and Southeast Asian timber on stilts | fallback (Dewar 1993) | Merina and Sakalava towns and villages of timber and fibre, later of brick in the highlands. |
 | Taiwan | before farming | Pre-farming camps | family | Palaeolithic foragers (Changbin). |

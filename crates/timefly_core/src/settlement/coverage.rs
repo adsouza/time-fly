@@ -1014,7 +1014,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         Ce1500,
         "european-timber",
         OLIVER,
-        "Colonial farms and towns of timber frame and log from 1607; Native longhouses and earth lodges until the removals; modern towns from 1880."
+        "Colonial farms and towns of timber frame and log from 1607; Native longhouses and earth lodges until the removals; modern towns from 1850."
     ),
     // Mesoamerica.
     fam!(
@@ -1645,7 +1645,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         Ce1500,
         "european-timber",
         OLIVER,
-        "Colonial farms and towns of timber frame and log; modern towns from 1880."
+        "Colonial farms and towns of timber frame and log; modern towns from 1850."
     ),
     // Mississippi.
     fam!(
@@ -1677,7 +1677,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         Ce1500,
         "european-timber",
         OLIVER,
-        "Colonial farms and towns of timber frame and log; modern towns from 1880."
+        "Colonial farms and towns of timber frame and log; modern towns from 1850."
     ),
     // Madagascar.
     fallback!(
