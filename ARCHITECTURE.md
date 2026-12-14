@@ -498,8 +498,8 @@ canopy's share of patches). It fades with the water between stops. The shader re
 through the region's own class warp (`detail_mirror::CLASS_WARP`), so biome edges wander as a
 region's do rather than following texel rows, and sea texels within two rings of land carry the
 land's colour whole. Over the same altitudes the globe's sun light turns from its fixed direction
-to the region's sun over the fly (`paint::dive_sun`), since a region is always in daylight;
-captures switch this off (`SunFollowsDive`) and place their own light.
+to a sun over the fly from the region's sun's bearing, 45° up (`paint::dive_sun`), since a region
+is always in daylight; captures switch this off (`SunFollowsDive`) and place their own light.
 
 `globe_flight.rs` flies the dragonfly over the sphere (a direction, heading and altitude in f64),
 and the globe camera chases it. `globe::dive_outline` draws a red square on the globe around the

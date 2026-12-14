@@ -181,9 +181,16 @@ pub fn handoff_share(altitude_km: f64) -> f32 {
     (t * t * (3.0 - 2.0 * t)) as f32
 }
 
-/// The region's sun (`REGION_SUN_DIRECTION`: x east, y up, z south in a region's frame) as a
-/// world direction over the unit ground direction `ground`, in the frame a region there would
-/// take (`RegionFrame::north_east`: north toward +Y, or +Z at the poles).
+/// The height (degrees) of the globe's sun over the fly near the dive. The region's own sun
+/// stands 26° up, which suits its fine relief; on the globe's coarser heights so low a sun
+/// draws stair-stepped streaks and dark rims along the coast steps (fix round 1 renders), and
+/// darkens the land under the fly against the hazy, bright region below the cloud.
+pub const DIVE_SUN_ELEVATION_DEG: f32 = 45.0;
+
+/// The globe's sun over the unit ground direction `ground` near the dive: from the region's
+/// sun's compass direction (`REGION_SUN_DIRECTION`, x east and z south in a region's frame:
+/// west-south-west), [`DIVE_SUN_ELEVATION_DEG`] up, in the frame a region there would take
+/// (`RegionFrame::north_east`: north toward +Y, or +Z at the poles).
 pub fn region_sun_over(ground: Vec3) -> Vec3 {
     let up = ground.normalize_or(Vec3::Y);
     let east = Vec3::Y.cross(up);
@@ -193,15 +200,18 @@ pub fn region_sun_over(ground: Vec3) -> Vec3 {
         east.normalize()
     };
     let north = up.cross(east).normalize();
-    let s = REGION_SUN_DIRECTION.normalize();
-    (east * s.x + up * s.y - north * s.z).normalize()
+    let s = REGION_SUN_DIRECTION;
+    let toward = (east * s.x - north * s.z).normalize();
+    let (sin, cos) = DIVE_SUN_ELEVATION_DEG.to_radians().sin_cos();
+    (toward * cos + up * sin).normalize()
 }
 
 /// The globe's sun at camera `altitude_km` with the fly over `ground`: the globe's own fixed
-/// sun ([`SUN_DIRECTION`]) from orbit, turning by [`handoff_share`] to the region's sun over the
-/// fly ([`region_sun_over`]), so the land above the cloud is lit as the region below it is
-/// (the handoff, Plan B step 5; a region is always in daylight). Turned along the arc between
-/// them, so a sun on the far side swings round rather than through the planet.
+/// sun ([`SUN_DIRECTION`]) from orbit, turning by [`handoff_share`] to a sun from the region's
+/// sun's direction over the fly ([`region_sun_over`]), so the land above the cloud is lit as
+/// the region below it is (the handoff, Plan B step 5; a region is always in daylight).
+/// Turned along the arc between them, so a sun on the far side swings round rather than
+/// through the planet.
 pub fn dive_sun(ground: Vec3, altitude_km: f64) -> Vec3 {
     let own = SUN_DIRECTION.normalize();
     let k = handoff_share(altitude_km);
@@ -223,7 +233,7 @@ impl Default for SunFollowsDive {
     }
 }
 
-/// Turns the globe's sun light toward the region's sun over the fly as the camera descends
+/// Turns the globe's sun light toward the dive's sun over the fly as the camera descends
 /// ([`dive_sun`]); `sync_sun` carries the light into the materials and the cloud reads it.
 pub(super) fn follow_dive_sun(
     follows: Res<SunFollowsDive>,
@@ -387,12 +397,11 @@ mod tests {
         let plains = Vec3::new(-0.75, 0.64, 0.13).normalize();
         assert!(SUN_DIRECTION.normalize().dot(plains) < 0.0);
         assert!(dive_sun(plains, PAINT_NONE_KM).distance(SUN_DIRECTION.normalize()) < 1e-6);
-        // Near the dive: the region's sun, lit as a region's frame lights it (26° up).
+        // Near the dive: from the region's sun's direction, DIVE_SUN_ELEVATION_DEG up.
         let near = dive_sun(plains, PAINT_FULL_KM);
         assert!(near.distance(region_sun_over(plains)) < 1e-5);
         let up = near.dot(plains).asin().to_degrees();
-        let want = REGION_SUN_DIRECTION.normalize().y.asin().to_degrees();
-        assert!((up - want).abs() < 0.01, "{up} vs {want}");
+        assert!((up - DIVE_SUN_ELEVATION_DEG).abs() < 0.01, "{up}");
         // From the west-south-west: west of the meridian, south of the parallel.
         let east = Vec3::Y.cross(plains).normalize();
         let north = plains.cross(east);
@@ -406,7 +415,7 @@ mod tests {
         }
         // At the pole the frame falls back to +Z for north, as a region's does.
         let pole = region_sun_over(Vec3::Y);
-        assert!((pole.length() - 1.0).abs() < 1e-5 && pole.y > 0.4);
+        assert!((pole.length() - 1.0).abs() < 1e-5 && pole.y > 0.69);
     }
 
     #[test]
