@@ -10,6 +10,7 @@ pub mod application;
 pub mod args;
 pub mod art;
 mod asset_retry;
+pub mod audio;
 pub mod bench;
 pub mod boulders;
 pub mod build_features;
@@ -43,6 +44,7 @@ pub mod resume;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod ridged_bake;
 pub mod scatter;
+pub mod settings;
 pub mod settlement;
 pub mod ships;
 pub mod sky;
@@ -347,6 +349,10 @@ pub fn app(
     ));
     application::position::install(&mut app);
     app.add_plugins(ShotRestorePlugin);
+    // Plain play makes sound; the benches, headless tools and capture tours stay silent.
+    if audio::plays_sound(&args, bench.is_some()) {
+        app.add_plugins(audio::SoundPlugin);
+    }
     #[cfg(not(target_arch = "wasm32"))]
     app.add_systems(Startup, task_pools::log_sizes(pool_sizes));
     #[cfg(not(target_arch = "wasm32"))]
@@ -358,6 +364,39 @@ pub fn app(
         .language = args.map_language.clone().unwrap_or_else(|| "en".into());
     if args.night {
         app.insert_resource(sky::NightPreview);
+    }
+    // The player's settings (`settings`): loaded for every launch, written only by play ones.
+    let play = bench.is_none() && resume::saves_flight(&args);
+    let settings = settings::SettingsStore::for_this_machine().map(|store| {
+        let loaded = store.load();
+        let start =
+            settings::startup_settings(loaded, args.controls, play, cfg!(target_arch = "wasm32"));
+        let saved = start.save.then(|| store.save(&start.settings));
+        let (place, problem) = (store.describe(), start.problem.clone());
+        app.add_systems(Startup, move || {
+            if let Some(problem) = &problem {
+                warn!(settings = %place, %problem, "settings: using the defaults");
+            }
+            match &saved {
+                Some(Err(e)) => warn!(settings = %place, error = %e, "settings: not saved"),
+                Some(Ok(())) => info!(settings = %place, "settings saved"),
+                None => {}
+            }
+        });
+        app.insert_resource(store);
+        start.settings
+    });
+    let settings = settings.unwrap_or_default();
+    // `--controls=minecraft` (or `"controls": "minecraft"` in the settings) flies with
+    // Minecraft's keys and a grabbed mouse. The benches script their own flight, so they keep
+    // the default.
+    let controls = settings::chosen_controls(args.controls, &settings);
+    app.insert_resource(settings);
+    if bench.is_none() && controls != flight_input::ControlScheme::default() {
+        app.insert_resource(controls);
+        app.add_systems(Startup, move || {
+            info!(controls = controls.name(), "controls")
+        });
     }
     // `--no-dunes` reaches every region's look, in play and in the benches.
     app.insert_resource(terrain::TerrainOptions {

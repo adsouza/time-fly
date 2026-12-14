@@ -1286,6 +1286,20 @@ pub const COVERAGE: &[CoverageRow] = &[
         "pacific-islands",
         "Island villages of timber and thatch; colonial towns from the 1800s."
     ),
+    // New Zealand.
+    fam!(
+        "new-zealand",
+        Ce500,
+        "pacific-islands",
+        "Māori whare and pā from the islands' settlement (about 1280 CE)."
+    ),
+    fallback!(
+        "new-zealand",
+        Ce1500,
+        "european-timber",
+        OLIVER,
+        "Māori kāinga and pā until the settlements and the wars (1840–1883), then colonial weatherboard towns; modern towns from 1880."
+    ),
     // Arabia.
     fam!(
         "arabia",

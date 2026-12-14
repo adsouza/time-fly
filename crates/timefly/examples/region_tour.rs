@@ -2907,6 +2907,7 @@ fn main() -> AppExit {
             .then(|| first.from_shot.clone())
             .flatten(),
         background,
+        silent: true,
         ..default()
     });
     #[cfg(target_arch = "wasm32")]

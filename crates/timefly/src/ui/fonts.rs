@@ -404,6 +404,13 @@ mod tests {
             "toast",
             shot_not_saved_text("permission denied (os error 13)"),
         );
+        // The sound level (`ui::sound_level`).
+        for volume in 0..=crate::audio::mix::VOLUME_STEPS {
+            for muted in [false, true] {
+                let settings = crate::audio::SoundSettings { volume, muted };
+                add(Ui, "sound level", settings.label());
+            }
+        }
 
         // region/navigate: the dive and reconstruction captions and the fallback notice.
         add(Narrative, "caption", CAPTION_TEXT.to_string());
@@ -440,21 +447,41 @@ mod tests {
 
         // key_strip: every chip's and hint's word, in every variant.
         {
-            use crate::ui::key_strip::{Chip, InputKind, World, hints};
+            use crate::ui::key_strip::hints::sprint_hint;
+            use crate::ui::key_strip::{Chip, InputKind, KeySet, World, hints};
             let mut strip = 0;
-            for kind in [InputKind::Keyboard, InputKind::Touch] {
-                for world in [World::Globe, World::Region] {
-                    for mac in [false, true] {
-                        for hint in hints(kind, world, mac) {
-                            add(Ui, "key strip word", hint.word.to_string());
-                            for chip in hint.chips {
-                                if let Chip::Word(word) | Chip::WordArrows(word, _) = chip {
-                                    add(Ui, "key strip chip", word.to_string());
-                                }
-                            }
-                            strip += 1;
+            let key_sets = [
+                KeySet::Classic,
+                KeySet::Minecraft {
+                    mouse_grabbed: false,
+                },
+                KeySet::Minecraft {
+                    mouse_grabbed: true,
+                },
+            ];
+            // The web's sprint off a Mac (`E` alone), which no native variant shows.
+            for hint in [sprint_hint(true)] {
+                add(Ui, "key strip word", hint.word.to_string());
+                for chip in hint.chips {
+                    if let Chip::Word(word) = chip {
+                        add(Ui, "key strip chip", word.to_string());
+                    }
+                }
+            }
+            for (kind, world, mac, keys) in [InputKind::Keyboard, InputKind::Touch]
+                .into_iter()
+                .flat_map(|k| [World::Globe, World::Region].map(|w| (k, w)))
+                .flat_map(|(k, w)| [false, true].map(|m| (k, w, m)))
+                .flat_map(|(k, w, m)| key_sets.map(|keys| (k, w, m, keys)))
+            {
+                for hint in hints(kind, world, mac, keys) {
+                    add(Ui, "key strip word", hint.word.to_string());
+                    for chip in hint.chips {
+                        if let Chip::Word(word) | Chip::WordArrows(word, _) = chip {
+                            add(Ui, "key strip chip", word.to_string());
                         }
                     }
+                    strip += 1;
                 }
             }
             assert!(strip >= 50, "the key strip's hints shrank: {strip}");
@@ -641,6 +668,7 @@ mod tests {
                 "ui/notices.rs",
                 "ui/position.rs",
                 "ui/slider.rs",
+                "ui/sound_level.rs",
                 "ui/status.rs",
                 "ui/throttle.rs",
             ],

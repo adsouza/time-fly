@@ -4,6 +4,7 @@
 //! `--hydro-check[=OUT_DIR]` (hidden), `--scrub-bench`, `--region-bench`, `--low-flight-bench`,
 //! `--journey-bench`,
 //! `--keep-going`, `--night`, `--no-dunes`, `--new-flight`, `--noise=full|simple`, `--render-scale=S`, `--target-fps N`,
+//! `--controls=classic|minecraft`,
 //! `--window WxH`, `--async-threads N`,
 //! `--region LAT,LON,AGE_YEARS` and `--from-shot <json>`. A value
 //! may follow its flag as `--flag=value` or as the next argument; a next argument that starts
@@ -14,6 +15,7 @@ use timefly_core::render_scale::RENDER_SCALE_PIN_MIN;
 use timefly_core::{deep_time::YearsBp, geo::Coordinates};
 
 use crate::diagnostics::ProbeMode;
+use crate::flight_input::ControlScheme;
 
 /// What the game was asked to do at launch.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -57,6 +59,10 @@ pub struct LaunchArgs {
     /// fixed `S` × the window's size, from `RENDER_SCALE_PIN_MIN` (0.25) to 1; absent, the scale
     /// adapts to the load. A bad or missing value goes to `unknown`.
     pub render_scale: Option<RenderScaleArg>,
+    /// `--controls=classic|minecraft` (web: `?controls=minecraft`): which keys and mouse fly
+    /// ([`ControlScheme`]); absent, the player's settings choose (`crate::settings`), else the
+    /// classic throttle keys. A bad or missing value goes to `unknown`.
+    pub controls: Option<ControlScheme>,
     /// `--target-fps N`: the frame rate the benchmarks check their frames against.
     pub target_fps: Option<u32>,
     /// `--window WxH`: the window's size in logical pixels (native only): on a 2× display a
@@ -83,6 +89,9 @@ pub struct LaunchArgs {
     /// that renders offscreen never shows a window or takes the focus (macOS: the app is not
     /// activated either). Native only.
     pub background: bool,
+    /// Set by the capture tours, not a flag: make no sound and leave the audio device closed
+    /// (`crate::audio`).
+    pub silent: bool,
     /// Unrecognized arguments. Diagnostics log only their count because URL query
     /// values and command-line arguments can contain private data.
     pub unknown: Vec<String>,
@@ -175,6 +184,7 @@ const NO_DUNES_FLAG: &str = "--no-dunes";
 const NEW_FLIGHT_FLAG: &str = "--new-flight";
 const MAP_LANGUAGE_FLAG: &str = "--map-language";
 const NOISE_FLAG: &str = "--noise";
+const CONTROLS_FLAG: &str = "--controls";
 const RENDER_SCALE_FLAG: &str = "--render-scale";
 const TARGET_FPS_FLAG: &str = "--target-fps";
 const WINDOW_FLAG: &str = "--window";
@@ -323,6 +333,7 @@ pub fn parse_launch_args<I: IntoIterator<Item = String>>(args: I) -> LaunchArgs 
         let Some(flag) = [
             PROBE_FLAG,
             NOISE_FLAG,
+            CONTROLS_FLAG,
             MAP_LANGUAGE_FLAG,
             RENDER_SCALE_FLAG,
             TARGET_FPS_FLAG,
@@ -350,6 +361,7 @@ pub fn parse_launch_args<I: IntoIterator<Item = String>>(args: I) -> LaunchArgs 
                     }))
                 .then(|| parsed.map_language = Some(v.to_owned())),
                 NOISE_FLAG => NoiseMode::parse(v).map(|m| parsed.noise = m),
+                CONTROLS_FLAG => ControlScheme::parse(v).map(|c| parsed.controls = Some(c)),
                 RENDER_SCALE_FLAG => {
                     RenderScaleArg::parse(v).map(|s| parsed.render_scale = Some(s))
                 }
@@ -450,6 +462,46 @@ mod tests {
         let valued = parse_launch_args(args(&["--no-dunes=1"]));
         assert!(!valued.no_dunes);
         assert_eq!(valued.unknown, args(&["--no-dunes=1"]));
+    }
+
+    #[test]
+    fn minecraft_controls_are_opt_in_on_native_and_web() {
+        assert_eq!(parse_launch_args(args(&[])).controls, None);
+        for list in [
+            &["--controls=minecraft"][..],
+            &["--controls", "minecraft"],
+            &["--no-dunes", "--controls=minecraft"],
+        ] {
+            let parsed = parse_launch_args(args(list));
+            assert_eq!(parsed.controls, Some(ControlScheme::Minecraft), "{list:?}");
+            assert!(parsed.unknown.is_empty(), "{list:?}");
+        }
+        assert_eq!(
+            parse_launch_args(args(&["--controls=classic"])).controls,
+            Some(ControlScheme::Classic)
+        );
+        for q in ["?controls=minecraft", "?new-flight&controls=minecraft"] {
+            assert_eq!(
+                parse_query_args(q).controls,
+                Some(ControlScheme::Minecraft),
+                "{q}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_bad_or_missing_controls_value_goes_to_unknown() {
+        for list in [
+            &["--controls=creative"][..],
+            &["--controls"],
+            &["--controls="],
+        ] {
+            let parsed = parse_launch_args(args(list));
+            assert_eq!(parsed.controls, None, "{list:?}");
+            assert_eq!(parsed.unknown.len(), 1, "{list:?}");
+        }
+        assert_eq!(parse_query_args("?controls").unknown.len(), 1);
+        assert_eq!(parse_query_args("?controls=Minecraft").controls, None);
     }
 
     #[test]

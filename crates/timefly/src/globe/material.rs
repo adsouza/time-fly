@@ -14,7 +14,7 @@
 
 use bevy::asset::RenderAssetUsages;
 use bevy::asset::uuid_handle;
-use bevy::image::ImageSampler;
+use bevy::image::{ImageAddressMode, ImageSampler, ImageSamplerDescriptor};
 use bevy::math::{Quat, UVec4, Vec3, Vec4};
 use bevy::mesh::MeshVertexBufferLayoutRef;
 use bevy::pbr::{Material, MaterialPipeline, MaterialPipelineKey};
@@ -31,6 +31,8 @@ use timefly_core::geodynamics::{CrustModel, PlateIndex, interval_accepts};
 use timefly_core::globe::{
     DeepSampling, ELEVATION_EXAGGERATION, OCEAN_GAP_FALLBACK_M, plate_rotations, relative_rotation,
 };
+use timefly_core::region::clip::{CLIP_SIZE, NodeRect};
+use timefly_core::region::tiles::{TILE_COLS, TILE_ROWS};
 use timefly_core::worldgen::generate::detail_mirror::tracked_seed;
 
 use crate::region::REGION_SEED;
@@ -197,6 +199,10 @@ pub struct GlobeParams {
     pub detail: Vec4,
     /// Detail seeds: `x` the region seed (geographic keys, the recent globe).
     pub seeds: UVec4,
+    /// The tile clipmap's valid nodes on its 1′ and 2′ levels ([`GlobeParams::with_clip`]):
+    /// `(first row, first column, rows, columns)`, no rows while a level is unused.
+    pub clip_fine: Vec4,
+    pub clip_coarse: Vec4,
 }
 
 impl GlobeParams {
@@ -213,6 +219,8 @@ impl GlobeParams {
             debug: Vec4::ZERO,
             detail: Vec4::ZERO,
             seeds: UVec4::new(REGION_SEED, 0, 0, 0),
+            clip_fine: Vec4::ZERO,
+            clip_coarse: Vec4::ZERO,
         }
     }
 
@@ -263,6 +271,19 @@ impl GlobeParams {
             0.0,
             0.0,
         );
+        self
+    }
+
+    /// The tile clipmap's valid rectangles (`timefly_core::region::clip::NodeRect`, as
+    /// `(row0, col0, rows, cols)`), fine level first; `None` turns a level off.
+    pub fn with_clip(mut self, valid: [Option<NodeRect>; 2]) -> GlobeParams {
+        let pack = |r: Option<NodeRect>| {
+            r.map_or(Vec4::ZERO, |r| {
+                Vec4::new(r.row0 as f32, r.col0 as f32, r.rows as f32, r.cols as f32)
+            })
+        };
+        self.clip_fine = pack(valid[0]);
+        self.clip_coarse = pack(valid[1]);
         self
     }
 
@@ -319,6 +340,18 @@ pub struct PlateMaterial {
     #[texture(7)]
     #[sampler(8)]
     pub overview: Handle<Image>,
+    /// The tile clipmap's 1′ level ([`clip_image`]; `globe.wesl` reads node `(row, col)` at
+    /// texel `(row, col) mod CLIP_SIZE`, repeat sampling).
+    #[texture(9)]
+    #[sampler(10)]
+    pub clip_fine: Handle<Image>,
+    /// Its 2′ level (sampled with the 1′ level's sampler).
+    #[texture(11)]
+    pub clip_coarse: Handle<Image>,
+    /// Each 5° tile's clipmap weight ([`tile_weight_image`]).
+    #[texture(12)]
+    #[sampler(13)]
+    pub tile_weights: Handle<Image>,
 }
 
 impl Material for PlateMaterial {
@@ -410,6 +443,18 @@ pub struct RecentGlobeMaterial {
     #[texture(7)]
     #[sampler(8)]
     pub overview: Handle<Image>,
+    /// The tile clipmap's 1′ level ([`clip_image`]; `globe.wesl` reads node `(row, col)` at
+    /// texel `(row, col) mod CLIP_SIZE`, repeat sampling).
+    #[texture(9)]
+    #[sampler(10)]
+    pub clip_fine: Handle<Image>,
+    /// Its 2′ level (sampled with the 1′ level's sampler).
+    #[texture(11)]
+    pub clip_coarse: Handle<Image>,
+    /// Each 5° tile's clipmap weight ([`tile_weight_image`]).
+    #[texture(12)]
+    #[sampler(13)]
+    pub tile_weights: Handle<Image>,
 }
 
 impl Material for RecentGlobeMaterial {
@@ -556,6 +601,69 @@ pub fn overview_placeholder() -> Image {
         RenderAssetUsages::RENDER_WORLD,
     );
     image.sampler = ImageSampler::linear();
+    image
+}
+
+/// A clipmap level's texels (`CLIP_SIZE²` f16 elevations, row-major) as a GPU image: R16Float,
+/// linear filtering that repeats both ways (the window is toroidal). An empty slice gives a
+/// 1 × 1 placeholder.
+pub fn clip_image(texels: &[u16]) -> Image {
+    let side = if texels.is_empty() { 1 } else { CLIP_SIZE };
+    let mut bytes = Vec::with_capacity((side * side * 2) as usize);
+    if texels.is_empty() {
+        bytes.extend_from_slice(&[0, 0]);
+    } else {
+        debug_assert_eq!(texels.len(), (CLIP_SIZE * CLIP_SIZE) as usize);
+        bytes.extend(texels.iter().flat_map(|t| t.to_le_bytes()));
+    }
+    let mut image = Image::new(
+        Extent3d {
+            width: side,
+            height: side,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        bytes,
+        TextureFormat::R16Float,
+        RenderAssetUsages::RENDER_WORLD,
+    );
+    image.sampler = ImageSampler::Descriptor(ImageSamplerDescriptor {
+        address_mode_u: ImageAddressMode::Repeat,
+        address_mode_v: ImageAddressMode::Repeat,
+        ..ImageSamplerDescriptor::linear()
+    });
+    image
+}
+
+/// The tiles' clipmap weights (one byte per 5° tile, rows from the north, [`TILE_COLS`] ×
+/// [`TILE_ROWS`]) as a GPU image: R8Unorm, linear between tile centres, wrapping east–west. An
+/// empty slice gives a 1 × 1 zero placeholder.
+pub fn tile_weight_image(weights: &[u8]) -> Image {
+    let (w, h, data) = if weights.is_empty() {
+        (1, 1, vec![0])
+    } else {
+        debug_assert_eq!(
+            weights.len(),
+            usize::from(TILE_COLS) * usize::from(TILE_ROWS)
+        );
+        (u32::from(TILE_COLS), u32::from(TILE_ROWS), weights.to_vec())
+    };
+    let mut image = Image::new(
+        Extent3d {
+            width: w,
+            height: h,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        data,
+        TextureFormat::R8Unorm,
+        RenderAssetUsages::RENDER_WORLD,
+    );
+    image.sampler = ImageSampler::Descriptor(ImageSamplerDescriptor {
+        address_mode_u: ImageAddressMode::Repeat,
+        address_mode_v: ImageAddressMode::ClampToEdge,
+        ..ImageSamplerDescriptor::linear()
+    });
     image
 }
 
@@ -816,6 +924,41 @@ mod tests {
         } else {
             value.trim_end_matches('u').parse().unwrap()
         }
+    }
+
+    #[test]
+    fn the_shader_clipmap_mirrors_the_core() {
+        use timefly_core::region::clip::{MIN_VALID_NODES, level_cols};
+        use timefly_core::region::tiles::{TILE_DEG, TILE_SAMPLES, TILE_SPACING_M};
+        assert_eq!(wesl_const("CLIP_SIZE"), f64::from(CLIP_SIZE));
+        assert_eq!(wesl_const("CLIP_MIN_VALID_NODES"), MIN_VALID_NODES as f64);
+        assert_eq!(wesl_const("TILE_SPACING_M"), TILE_SPACING_M);
+        let per_deg = f64::from(TILE_SAMPLES - 1) / TILE_DEG;
+        assert_eq!(wesl_const("TILE_NODES_PER_DEG"), per_deg);
+        // The shader's column counts (360 and 180 degrees of nodes) are the levels'.
+        assert_eq!(level_cols(1) as f64, 360.0 * per_deg);
+        assert_eq!(level_cols(2) as f64, 180.0 * per_deg);
+        assert_eq!(level_cols(1) % i64::from(CLIP_SIZE), 0);
+        assert_eq!(level_cols(2) % i64::from(CLIP_SIZE), 0);
+    }
+
+    #[test]
+    fn clip_params_pack_the_valid_rectangles() {
+        let r = NodeRect {
+            row0: 2400,
+            col0: 21000,
+            rows: 1080,
+            cols: 700,
+        };
+        let p = GlobeParams::recent(0.0, 64, Vec3::Y).with_clip([Some(r), None]);
+        assert_eq!(p.clip_fine, Vec4::new(2400.0, 21000.0, 1080.0, 700.0));
+        assert_eq!(p.clip_coarse, Vec4::ZERO);
+        let image = clip_image(&vec![0x3c00; (CLIP_SIZE * CLIP_SIZE) as usize]);
+        assert_eq!((image.width(), image.height()), (CLIP_SIZE, CLIP_SIZE));
+        assert_eq!(image.texture_descriptor.format, TextureFormat::R16Float);
+        assert_eq!(clip_image(&[]).width(), 1);
+        let weights = tile_weight_image(&[255; 72 * 36]);
+        assert_eq!((weights.width(), weights.height()), (72, 36));
     }
 
     #[test]

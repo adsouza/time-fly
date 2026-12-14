@@ -346,6 +346,13 @@ Airfields and aircraft movements
   Sources and transformations: data/aviation/README.md
 
 
+SOUND
+
+The fly's bumps are synthesised by the game.
+Recorded sounds are listed here with their authors and licences. The full ledger, with
+each recording's source page and the edits made to it, is data/sounds/manifest.json.
+
+
 FONTS
 
 The interface is set in three typefaces, subset to the Latin letters, accents and
@@ -458,7 +465,8 @@ SIL OPEN FONT LICENSE, VERSION 1.1 (the text, as distributed with the fonts)
 
 SOFTWARE
 
-Built with the Bevy game engine (https://bevyengine.org, MIT or Apache-2.0) and the
+Built with the Bevy game engine (https://bevyengine.org, MIT or Apache-2.0), the Kira audio
+library (https://github.com/tesselode/kira, MIT or Apache-2.0) and the
 Rust crates listed in Cargo.lock, each under its own licence.
 Bevy's built-in font, a Fira Mono subset (SIL Open Font License 1.1), is compiled in but
 replaced by the fonts above.

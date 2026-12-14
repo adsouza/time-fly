@@ -200,6 +200,11 @@ fn ring_road_walls_stand_until_they_came_down() {
     };
     let (vienna, moscow, beijing) = ([48.2085, 16.3725], [55.752, 37.6175], [39.9075, 116.3972]);
     assert_eq!(ids(1776.0, vienna), ["vienna-ring"]);
+    assert_eq!(
+        ids(1857.0, vienna),
+        ["vienna-ring"],
+        "the last year before Franz Joseph's decree"
+    );
     assert!(ids(1929.0, vienna).is_empty(), "the Ringstraße from 1858");
     assert_eq!(
         ids(1700.0, moscow),
@@ -222,7 +227,7 @@ fn ring_road_walls_stand_until_they_came_down() {
     assert_eq!(ids(1929.0, beijing), ["beijing-inner", "beijing-outer"]);
     assert!(ids(1991.0, beijing).is_empty(), "the Second Ring Road");
     // While they stand their cities lay no rule wall; after, none either.
-    for year in [1776, 1929] {
+    for year in [1776, 1857, 1929] {
         let names: Vec<_> = walls(&flat_grid(48.21, 16.37, year))
             .into_iter()
             .map(|w| w.name)

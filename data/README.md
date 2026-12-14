@@ -722,7 +722,8 @@ from the [Overture Maps](https://overturemaps.org) transportation theme (release
 its seaward side is today's land from [Harbour shores](#harbour-shores) widened by 80 m. Lower
 Manhattan's East River shore stood on Pearl and Cherry streets until the waterfront moved out
 to Water Street (1730), Front Street (1780) and South Street (1800); its Hudson shore on
-Greenwich Street, with the Battery (from 1855) and Battery Park City (1976) still river. Run
+Greenwich Street until it was filled out to West Street (about 1830), with the Battery (filled
+from 1855, joined to Castle Garden about 1869) and Battery Park City (1976) still river. Run
 from the repository root:
 
 ```sh
@@ -774,7 +775,8 @@ reached from the city's waterfront to Velsen, 2 to 5 km wide, the Wijkermeer nor
 shore is drawn by hand along the dikes OpenStreetMap still names (the Spaarndammerdijk, the
 Slaperdijk, the Zeedijk, the Westzanerdijk, the Buiksloterdijk, the Nieuwendammerdijk, the
 Zeeburgerdijk; approximate, to about 100 m) as one piece made in 1877: the IJ polders, the
-station islands, the docks, the north bank and Zeeburg all fall between the 1776 and 1929 stops.
+station islands, the docks, the north bank and Zeeburg all fall between the 1857 and 1929 stops,
+but for the Westerdok (1834) and Buiksloterham (1851), which are drawn with them.
 The western islands (1615) are drawn by hand and the eastern islands (1658) are their
 neighbourhood; IJburg (2005) is its neighbourhood. The lakes drained round the city are pieces
 too: the Beemster (1612) and the Wijde Wormer (1626) as the villages laid out on them, the Purmer
@@ -798,8 +800,10 @@ canals are narrower than the harbour grid draws and are left out:
 uv run --script packaging/trace_new_orleans.py data/hydrology/harbours.bin data/hydrology/made_land.json
 ```
 
-City districts on filled land are pieces too: Boston's South End (1870, either side of the Neck,
-which stays land 120 m either side of Washington Street), Back Bay (1882), South Bay (1900, drawn
+City districts on filled land are pieces too: Boston's South End in three, cut from its
+neighbourhood along Tremont and Washington streets (the Neck stays land 120 m either side of
+Washington Street): between the Neck and Tremont Street (1851), beyond Tremont Street (1870) and
+east of the Neck out to the South Bay (1862); Back Bay (1882), South Bay (1900, drawn
 by hand), the South Boston Flats now the Seaport (1915), and Logan Airport (1970), dated after
 Nancy S. Seasholes, *Gaining Ground: A History of Landmaking in Boston* (2003); and in Hong Kong,
 Kai Tak's runway (1958), the West Kowloon Reclamation (1995) and the Chek Lap Kok airport platform
@@ -807,8 +811,9 @@ Kai Tak's runway (1958), the West Kowloon Reclamation (1995) and the Chek Lap Ko
 road that was the shore (Queen's Road to 1900, Hennessy Road to 1930, Connaught, Harcourt and
 Gloucester Roads to 1965, Lung Wo Road to 1997; Shanghai Street to 1905, Chatham Road South to 1975
 and Kwun Tong Road to 1965 in Kowloon; Causeway Road for Victoria Park, 1955), cut to a box drawn by
-hand; in New York, Manhattan's Hudson shore beyond Washington Street and Eleventh Avenue and its
-East River shore beyond Avenue C and First Avenue (1870), Ellis Island beyond its first 3.3 acres
+hand; in New York, Manhattan's Hudson shore beyond Washington Street (1835) and Eleventh Avenue
+(1870) and its East River shore beyond Avenue C, cut at 14th Street (1840 south of it, Stuyvesant
+Cove 1870 north of it), and beyond First Avenue (1870), Ellis Island beyond its first 3.3 acres
 (1900), Governors Island's south half (1910), LaGuardia (1939, the hull of its runways), the
 Collect Pond (1811, an inland pond drawn by hand) and Jersey City's Harsimus Cove (1880) and
 Communipaw Cove, now Liberty State Park (1900), both drawn by hand, East River Park beyond the FDR
@@ -821,7 +826,7 @@ Marina Bay beyond Shenton Way and Raffles Quay (1985), Marina South, East and Ce
 by hand), Nicoll Highway beyond Beach Road (1965) and Marine Parade beyond East Coast and
 Mountbatten Roads (1975); beyond Telok Ayer Street, Shenton Way and Beach Road today's shore is
 past the box, so a point names the side of the road that was sea; San Francisco's Yerba Buena
-Cove beyond Montgomery Street (1860), Mission Bay (1900, drawn by hand), the Marina beyond Chestnut
+Cove beyond Montgomery Street, cut at Front and Fremont streets (1854 inside them, 1865 beyond), Mission Bay (1900, drawn by hand), the Marina beyond Chestnut
 Street (1915) and Treasure Island (1937, drawn by hand); Seattle's Harbor Island (1909) and the
 SoDo tideflats (1915), both drawn by hand, and its waterfront beyond Western Avenue (1934); the
 polders of the bay of Mont-Saint-Michel west (1880) and east (1900) of the Couesnon, drawn by hand;

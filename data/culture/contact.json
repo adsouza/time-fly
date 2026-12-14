@@ -2,7 +2,7 @@
  "version": 1,
  "notes": [
   "Each box is [south, west, north, east] in degrees. The first matching area whose native_from year has arrived controls the site. Its tradition applies up to native_until (exclusive). The default native_from is 1500 CE.",
-  "Dates are the founding of the first lasting colonial town in the area, or the settlers' arrival in its interior; the game's stops are 1526, 1776, 1929, 1991 and the present."
+  "Dates are the founding of the first lasting colonial town in the area, or the settlers' arrival in its interior; the game's stops are 1526, 1776, 1857, 1929, 1991 and the present."
  ],
  "areas": [
   {
@@ -85,12 +85,12 @@
      -124.35
     ]
    ],
-   "native_until": 1850,
+   "native_until": 1870,
    "family": "northwest-plank",
    "native_from": 1,
    "style": "longhouses",
-   "note": "Makah villages. Dates bound the represented settlement tradition.",
-   "source": "Ames & Maschner (1999). Peoples of the Northwest Coast."
+   "note": "Makah villages of plank houses, still standing through the treaty years (Neah Bay, 1855) and Swan's stay at Neah Bay (1862–1866).",
+   "source": "Swan, J. G. (1870). The Indians of Cape Flattery. Smithsonian Contributions to Knowledge 220."
   },
   {
    "id": "haida-gwaii",
@@ -103,12 +103,12 @@
      -130.8
     ]
    ],
-   "native_until": 1850,
+   "native_until": 1876,
    "family": "northwest-plank",
    "native_from": 1,
    "style": "longhouses",
-   "note": "Haida villages. Dates bound the represented settlement tradition.",
-   "source": "Ames & Maschner (1999). Peoples of the Northwest Coast."
+   "note": "Haida towns of plank houses and poles until the missions at Masset (1876) and Skidegate (1883).",
+   "source": "Canadian Museum of History, Haida villages: Masset. https://www.historymuseum.ca/cmc/exhibitions/aborig/haida/hvmas01e.html"
   },
   {
    "id": "salish-sea",
@@ -117,7 +117,7 @@
     [
      47,
      -123.85,
-     50,
+     48.95,
      -122
     ]
    ],
@@ -125,8 +125,26 @@
    "family": "northwest-plank",
    "native_from": 1,
    "style": "longhouses",
-   "note": "Salish Sea villages. Dates bound the represented settlement tradition.",
+   "note": "Salish villages round Puget Sound and the southern Strait of Georgia until Fort Victoria (1843), Olympia and Seattle (1846–1851).",
    "source": "Ames & Maschner (1999). Peoples of the Northwest Coast."
+  },
+  {
+   "id": "fraser-salish",
+   "name": "Lower Fraser Salish villages",
+   "boxes": [
+    [
+     48.95,
+     -123.85,
+     50,
+     -122
+    ]
+   ],
+   "native_until": 1859,
+   "family": "northwest-plank",
+   "native_from": 1,
+   "style": "longhouses",
+   "note": "Stó:lō and Musqueam villages of plank houses until the Fraser gold rush and New Westminster (1858–1859).",
+   "source": "Carlson, K. T. (ed.) (2001). A Stó:lō–Coast Salish Historical Atlas. Douglas & McIntyre."
   },
   {
    "id": "colorado-plateau",
@@ -668,6 +686,24 @@
    "source": "Nabokov, P. & Easton, R. (1989). Native American Architecture. Oxford University Press."
   },
   {
+   "id": "red-river",
+   "name": "Red River Settlement",
+   "boxes": [
+    [
+     49.5,
+     -97.6,
+     50.5,
+     -96.6
+    ]
+   ],
+   "native_until": 1812,
+   "family": "plains",
+   "native_from": 1000,
+   "style": "ring",
+   "note": "Selkirk's Red River Settlement (1812) and the Métis river lots round the Forks.",
+   "source": "Friesen, G. (1984). The Canadian Prairies: A History. University of Toronto Press."
+  },
+  {
    "id": "plains",
    "name": "Great Plains",
    "boxes": [
@@ -702,6 +738,76 @@
    "source": "Heizer, R. F. (ed.) (1978). Handbook of North American Indians, vol. 8: California. Smithsonian Institution."
   },
   {
+   "id": "carson-valley",
+   "name": "Carson Valley",
+   "boxes": [
+    [
+     38.8,
+     -120.1,
+     39.3,
+     -119.6
+    ]
+   ],
+   "native_until": 1851,
+   "family": "north-american",
+   "note": "Washoe and Paiute camps until Mormon Station (Genoa, 1851).",
+   "source": "d'Azevedo, W. L. (ed.) (1986). Handbook of North American Indians, vol. 11: Great Basin. Smithsonian Institution."
+  },
+  {
+   "id": "nevada-interior",
+   "name": "Nevada's interior",
+   "boxes": [
+    [
+     32.5,
+     -119.5,
+     42.0,
+     -114.0
+    ],
+    [
+     39.3,
+     -120.0,
+     42.0,
+     -119.5
+    ]
+   ],
+   "native_until": 1860,
+   "family": "north-american",
+   "note": "Paiute and Shoshone camps until the Comstock Lode (1859) and Virginia City; the railroad towns followed (1868–1869).",
+   "source": "d'Azevedo, W. L. (ed.) (1986). Handbook of North American Indians, vol. 11: Great Basin. Smithsonian Institution."
+  },
+  {
+   "id": "wasatch-front",
+   "name": "Wasatch Front",
+   "boxes": [
+    [
+     37.5,
+     -113.6,
+     42.0,
+     -111.3
+    ]
+   ],
+   "native_until": 1847,
+   "family": "north-american",
+   "note": "Ute and Shoshone camps until Salt Lake City (1847) and the Mormon towns along the Wasatch (Provo 1849, Parowan 1851).",
+   "source": "d'Azevedo, W. L. (ed.) (1986). Handbook of North American Indians, vol. 11: Great Basin. Smithsonian Institution."
+  },
+  {
+   "id": "arizona-utah",
+   "name": "Arizona and the Utah canyons",
+   "boxes": [
+    [
+     32.5,
+     -114.0,
+     42.0,
+     -106.0
+    ]
+   ],
+   "native_until": 1864,
+   "family": "north-american",
+   "note": "O'odham villages on the Gila, Yavapai, Apache and Ute camps until Prescott (1864) and Phoenix (1868).",
+   "source": "Ortiz, A. (ed.) (1983). Handbook of North American Indians, vol. 10: Southwest. Smithsonian Institution."
+  },
+  {
    "id": "great-basin",
    "name": "Great Basin and northern California",
    "boxes": [
@@ -716,6 +822,92 @@
    "family": "north-american",
    "note": "Camps and villages until the gold rush and the Mormon settlements (1847–1850).",
    "source": "Heizer, R. F. (ed.) (1978). Handbook of North American Indians, vol. 8: California. Smithsonian Institution."
+  },
+  {
+   "id": "columbia-plateau",
+   "name": "Columbia Plateau",
+   "boxes": [
+    [
+     42.0,
+     -121.5,
+     49.0,
+     -114.0
+    ]
+   ],
+   "native_until": 1860,
+   "family": "north-american",
+   "note": "Nez Perce, Yakama, Cayuse and Spokane villages until Walla Walla (1859) and the Idaho gold camps (1860–1863).",
+   "source": "Walker, D. E. (ed.) (1998). Handbook of North American Indians, vol. 12: Plateau. Smithsonian Institution."
+  },
+  {
+   "id": "northern-rockies",
+   "name": "Northern Rockies",
+   "boxes": [
+    [
+     42.0,
+     -114.0,
+     49.0,
+     -106.0
+    ]
+   ],
+   "native_until": 1862,
+   "family": "north-american",
+   "note": "Blackfoot, Crow, Shoshone and Salish camps until the Montana gold camps (Bannack 1862, Helena 1864) and the Union Pacific's towns (1867–1868).",
+   "source": "Nabokov, P. & Easton, R. (1989). Native American Architecture. Oxford University Press."
+  },
+  {
+   "id": "british-columbia",
+   "name": "British Columbia's interior and coast",
+   "boxes": [
+    [
+     49.0,
+     -139.0,
+     60.0,
+     -114.0
+    ]
+   ],
+   "native_until": 1858,
+   "family": "north-american",
+   "note": "Villages and fur posts until the Fraser and Cariboo gold rushes (1858–1862).",
+   "source": "Walker, D. E. (ed.) (1998). Handbook of North American Indians, vol. 12: Plateau. Smithsonian Institution."
+  },
+  {
+   "id": "western-prairies",
+   "name": "Western prairies and parklands",
+   "boxes": [
+    [
+     49.0,
+     -114.0,
+     60.0,
+     -95.0
+    ]
+   ],
+   "native_until": 1875,
+   "family": "plains",
+   "note": "Blackfoot, Cree and Assiniboine camps round the fur forts until Fort Calgary (1875) and Treaties 6 and 7 (1876–1877).",
+   "source": "Friesen, G. (1984). The Canadian Prairies: A History. University of Toronto Press."
+  },
+  {
+   "id": "far-north",
+   "name": "Alaska, the Yukon and the Arctic",
+   "boxes": [
+    [
+     60.0,
+     -170.0,
+     72.0,
+     -52.0
+    ],
+    [
+     51.0,
+     -170.0,
+     60.0,
+     -139.0
+    ]
+   ],
+   "native_until": 1898,
+   "family": "north-american",
+   "note": "Camps, winter houses and fur posts until the Klondike and Nome gold rushes (1896–1899).",
+   "source": "Helm, J. (ed.) (1981). Handbook of North American Indians, vol. 6: Subarctic. Smithsonian Institution."
   },
   {
    "id": "north-america-north-west",
@@ -736,7 +928,7 @@
    ],
    "native_until": 1850,
    "family": "north-american",
-   "note": "The Plateau, the Northwest Coast and the subarctic: villages and camps until the fur trade's settlers and the gold rushes (about 1850).",
+   "note": "Western Oregon and Washington, and the subarctic east of Hudson Bay: villages and camps until the Willamette and Puget Sound settlers (1840s) and the timber and fur posts (about 1850). The interior west, British Columbia and the north have later rows above.",
    "source": "Nabokov, P. & Easton, R. (1989). Native American Architecture. Oxford University Press."
   },
   {
@@ -1057,6 +1249,91 @@
    "source": "Rex González & Pérez (1972). Argentina indígena."
   },
   {
+   "id": "guiana-coast",
+   "name": "Guiana coast",
+   "boxes": [
+    [
+     4.5,
+     -60.0,
+     8.6,
+     -51.5
+    ]
+   ],
+   "native_until": 1650,
+   "family": "lowland-longhouse",
+   "style": "ring",
+   "note": "Dutch, English and French plantation colonies on the coast from the 1620s to the 1660s (Essequibo, Suriname, Cayenne).",
+   "source": "Hemming, J. (2008). Tree of Rivers: The Story of the Amazon. Thames & Hudson."
+  },
+  {
+   "id": "lower-amazon",
+   "name": "Lower Amazon and Maranhão coast",
+   "boxes": [
+    [
+     -3.5,
+     -56.0,
+     0.5,
+     -44.0
+    ]
+   ],
+   "native_until": 1616,
+   "family": "lowland-longhouse",
+   "style": "ring",
+   "note": "Portuguese towns from Belém (1616) up the river to Santarém (1661) and Óbidos (1697).",
+   "source": "Hemming, J. (2008). Tree of Rivers: The Story of the Amazon. Thames & Hudson."
+  },
+  {
+   "id": "middle-amazon",
+   "name": "Middle Amazon at the Rio Negro",
+   "boxes": [
+    [
+     -4.5,
+     -61.0,
+     -1.5,
+     -56.0
+    ]
+   ],
+   "native_until": 1850,
+   "family": "lowland-longhouse",
+   "style": "ring",
+   "note": "The fort at the Rio Negro's mouth was a village of the mission peoples until Manaus became a city (1848) and the capital of Amazonas (1850).",
+   "source": "Hemming, J. (2008). Tree of Rivers: The Story of the Amazon. Thames & Hudson."
+  },
+  {
+   "id": "mato-grosso-mines",
+   "name": "Mato Grosso gold mines",
+   "boxes": [
+    [
+     -17.0,
+     -60.5,
+     -14.0,
+     -55.0
+    ]
+   ],
+   "native_until": 1719,
+   "family": "lowland-longhouse",
+   "style": "ring",
+   "note": "Gold-rush towns from Cuiabá (1719) and Vila Bela (1752).",
+   "source": "Hemming, J. (2008). Tree of Rivers: The Story of the Amazon. Thames & Hudson."
+  },
+  {
+   "id": "bolivian-lowlands",
+   "name": "Santa Cruz, Mojos and Chiquitos",
+   "boxes": [
+    [
+     -20.0,
+     -66.0,
+     -11.0,
+     -58.0
+    ]
+   ],
+   "native_until": 1690,
+   "family": "lowland-longhouse",
+   "style": "ring",
+   "note": "Santa Cruz de la Sierra (1561) and the Jesuit reduction towns of Mojos (from 1682) and Chiquitos (from 1691), laid out round their plazas.",
+   "source": "Block, D. (1994). Mission Culture on the Upper Amazon. University of Nebraska Press."
+  },
+  {
    "id": "amazonia",
    "name": "Amazonia",
    "boxes": [
@@ -1067,15 +1344,127 @@
      -44.0
     ]
    ],
-   "native_until": 1850,
+   "native_until": 1880,
    "family": "lowland-longhouse",
    "style": "ring",
-   "note": "Villages of round and long houses round a plaza; mission towns along the rivers stayed few until the rubber boom (1850s).",
+   "note": "Villages of round and long houses round a plaza; the interior's rivers stayed theirs until the rubber boom (1879–1912) put tappers' posts and steamer towns on them.",
    "source": "Fausto, C. (2000). Os Índios antes do Brasil. Jorge Zahar."
   },
   {
+   "id": "tasmania",
+   "name": "Van Diemen's Land",
+   "boxes": [
+    [
+     -44.0,
+     143.5,
+     -39.5,
+     149.0
+    ]
+   ],
+   "native_until": 1803,
+   "family": "camps",
+   "note": "Palawa camps until Risdon Cove (1803) and Hobart (1804).",
+   "source": "Powell, J. M. (1988). An Historical Geography of Modern Australia. Cambridge University Press."
+  },
+  {
+   "id": "port-phillip",
+   "name": "Port Phillip District",
+   "boxes": [
+    [
+     -39.2,
+     140.96,
+     -35.9,
+     150.0
+    ]
+   ],
+   "native_until": 1835,
+   "family": "camps",
+   "note": "Kulin and other nations' camps until Melbourne (1835) and the squatters' runs that followed.",
+   "source": "Powell, J. M. (1988). An Historical Geography of Modern Australia. Cambridge University Press."
+  },
+  {
+   "id": "south-australia",
+   "name": "South Australia's settled districts",
+   "boxes": [
+    [
+     -38.1,
+     135.5,
+     -32.5,
+     140.96
+    ]
+   ],
+   "native_until": 1836,
+   "family": "camps",
+   "note": "Kaurna and Ngarrindjeri camps until Adelaide (1836).",
+   "source": "Powell, J. M. (1988). An Historical Geography of Modern Australia. Cambridge University Press."
+  },
+  {
+   "id": "swan-river",
+   "name": "Swan River and King George Sound",
+   "boxes": [
+    [
+     -35.2,
+     114.5,
+     -29.5,
+     119.0
+    ]
+   ],
+   "native_until": 1829,
+   "family": "camps",
+   "note": "Noongar camps until King George Sound (1826) and Perth (1829).",
+   "source": "Powell, J. M. (1988). An Historical Geography of Modern Australia. Cambridge University Press."
+  },
+  {
+   "id": "moreton-bay",
+   "name": "Moreton Bay and the Darling Downs",
+   "boxes": [
+    [
+     -28.2,
+     150.0,
+     -25.5,
+     153.7
+    ]
+   ],
+   "native_until": 1825,
+   "family": "camps",
+   "note": "Camps until the Moreton Bay penal station (1825); the Darling Downs' runs from 1840.",
+   "source": "Powell, J. M. (1988). An Historical Geography of Modern Australia. Cambridge University Press."
+  },
+  {
+   "id": "nsw-coast",
+   "name": "New South Wales coast and tablelands",
+   "boxes": [
+    [
+     -37.6,
+     148.0,
+     -28.2,
+     153.7
+    ]
+   ],
+   "native_until": 1788,
+   "family": "camps",
+   "note": "Camps until Sydney (1788); the colony crossed the Blue Mountains to Bathurst (1815).",
+   "source": "Mulvaney, D. J. & Kamminga, J. (1999). Prehistory of Australia. Allen & Unwin."
+  },
+  {
+   "id": "nsw-slopes",
+   "name": "New South Wales slopes and the Riverina",
+   "boxes": [
+    [
+     -37.6,
+     144.0,
+     -28.2,
+     148.0
+    ]
+   ],
+   "native_until": 1840,
+   "family": "camps",
+   "note": "Wiradjuri and Kamilaroi camps until the squatters took up the western slopes and the Riverina (1830s–1840s).",
+   "source": "Powell, J. M. (1988). An Historical Geography of Modern Australia. Cambridge University Press."
+  },
+  {
    "id": "australia",
-   "name": "Australia",
+   "name": "Australia's frontier",
    "boxes": [
     [
      -44.0,
@@ -1084,10 +1473,10 @@
      154.5
     ]
    ],
-   "native_until": 1788,
+   "native_until": 1870,
    "family": "camps",
-   "note": "The First Australians' camps until Sydney (1788); the colonies spread from there.",
-   "source": "Mulvaney, D. J. & Kamminga, J. (1999). Prehistory of Australia. Allen & Unwin."
+   "note": "The First Australians' camps beyond the colonies' settled districts until the frontier reached them: Rockhampton (1858), Townsville (1864), Darwin (1869), the Overland Telegraph (1871) and the goldfields.",
+   "source": "Powell, J. M. (1988). An Historical Geography of Modern Australia. Cambridge University Press."
   },
   {
    "id": "araucania",
@@ -1105,6 +1494,118 @@
    "note": "Mapuche timber and thatch ruka in south-central Chile.",
    "source": "Dillehay, T. (2007). Monuments, Empires, and Resistance. Cambridge University Press.",
    "native_from": 1100
+  },
+  {
+   "id": "taranaki",
+   "name": "Taranaki",
+   "boxes": [
+    [
+     -39.3,
+     172.5,
+     -38.6,
+     174.6
+    ]
+   ],
+   "native_until": 1841,
+   "family": "pacific-islands",
+   "note": "Kāinga and pā until New Plymouth (1841).",
+   "source": "Te Ara, the Encyclopedia of New Zealand: History of European settlement (Phillips, J.). https://teara.govt.nz/en/history"
+  },
+  {
+   "id": "king-country",
+   "name": "King Country",
+   "boxes": [
+    [
+     -39.4,
+     174.6,
+     -38.2,
+     176.0
+    ]
+   ],
+   "native_until": 1883,
+   "family": "pacific-islands",
+   "note": "The Kīngitanga's land, closed to settlers after the Waikato war until the Main Trunk survey (1883).",
+   "source": "Belich, J. (1996). Making Peoples: A History of the New Zealanders. Allen Lane."
+  },
+  {
+   "id": "waikato-bay-of-plenty",
+   "name": "Waikato, Bay of Plenty and Taupō",
+   "boxes": [
+    [
+     -39.3,
+     174.5,
+     -37.2,
+     177.0
+    ]
+   ],
+   "native_until": 1864,
+   "family": "pacific-islands",
+   "note": "Kāinga, pā and mission stations until the Waikato war (1863–1864) and Hamilton (1864).",
+   "source": "Belich, J. (1996). Making Peoples: A History of the New Zealanders. Allen Lane."
+  },
+  {
+   "id": "east-coast",
+   "name": "East Coast",
+   "boxes": [
+    [
+     -39.3,
+     177.0,
+     -37.2,
+     178.6
+    ]
+   ],
+   "native_until": 1868,
+   "family": "pacific-islands",
+   "note": "Ngāti Porou and Rongowhakaata kāinga until Gisborne (1868).",
+   "source": "Te Ara, the Encyclopedia of New Zealand: History of European settlement (Phillips, J.). https://teara.govt.nz/en/history"
+  },
+  {
+   "id": "northland-auckland",
+   "name": "Northland and Auckland",
+   "boxes": [
+    [
+     -37.2,
+     172.5,
+     -34.3,
+     176.0
+    ]
+   ],
+   "native_until": 1840,
+   "family": "pacific-islands",
+   "note": "Kāinga and pā until Auckland (1840); Kororāreka's whalers and the missions came first.",
+   "source": "Te Ara, the Encyclopedia of New Zealand: History of European settlement (Phillips, J.). https://teara.govt.nz/en/history"
+  },
+  {
+   "id": "north-island-south",
+   "name": "Wellington, Whanganui and Hawke's Bay",
+   "boxes": [
+    [
+     -41.7,
+     172.5,
+     -39.3,
+     178.6
+    ]
+   ],
+   "native_until": 1840,
+   "family": "pacific-islands",
+   "note": "Kāinga and pā until Wellington (1840), Whanganui (1840) and Napier (1855).",
+   "source": "Te Ara, the Encyclopedia of New Zealand: History of European settlement (Phillips, J.). https://teara.govt.nz/en/history"
+  },
+  {
+   "id": "south-island",
+   "name": "South Island",
+   "boxes": [
+    [
+     -47.5,
+     166.0,
+     -40.4,
+     174.5
+    ]
+   ],
+   "native_until": 1840,
+   "family": "pacific-islands",
+   "note": "Ngāi Tahu kāinga until Akaroa (1840), Nelson (1842), Dunedin (1848) and Christchurch (1850).",
+   "source": "Te Ara, the Encyclopedia of New Zealand: History of European settlement (Phillips, J.). https://teara.govt.nz/en/history"
   }
  ]
 }

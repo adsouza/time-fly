@@ -53,6 +53,8 @@ AIRFIELD_M = 150.0
 # needs, against the wettest side, to count as the old sea.
 ROAD_HALF_M = 25.0
 SEA_SHARE = 0.5
+# Half-width (m) of the line that cuts an outline in two (see "cut" in AREAS).
+CUT_M = 1.0
 # Parts smaller than this (km^2) left by a cut are dropped.
 MIN_PART_KM2 = 0.05
 
@@ -212,7 +214,10 @@ SINGAPORE = (
 # [area name or (name, (lon, lat) near it)], [hand-drawn rings]) for neighbourhoods of every
 # level grown out over the water only), or ("seaward", [road names], box) for the parts of the box
 # the roads cut off that hold today's water, or ("seaward", [road names], box, (lon, lat)) for the
-# part holding that point where the sea beyond is all filled), and the streets on old land through it.
+# part holding that point where the sea beyond is all filled, or ("cut", outline, [(line, (lon,
+# lat)), ...]) for the side of each line holding its point, a line being [road names] or
+# [(lon, lat), ...] drawn by hand, where a fill was made in stages), and the streets on old land
+# through it.
 # Rikers Island's shore in 1891 (USGS Harlem 1:62,500, NAD27, read as WGS84: within about 20 m
 # here), (lon, lat), clockwise from its northern tip, its marsh included.
 RIKERS_1891 = [
@@ -226,21 +231,41 @@ RIKERS_1891 = [
     (-73.8882, 40.7963), (-73.8887, 40.7972), (-73.8886, 40.7980),
 ]
 
+# The South End's sides of Tremont and Washington streets ((lon, lat)): between them, beyond
+# Tremont Street, and east of Washington Street.
+SOUTH_END_INSIDE = (-71.0718, 42.3420)
+SOUTH_END_OUTSIDE = (-71.0790, 42.3443)
+SOUTH_END_EAST = (-71.0637, 42.3430)
+# The East River shore out from Avenue C, and Yerba Buena Cove out from Montgomery Street.
+AVENUE_C = ("seaward", ["Avenue C"], (-73.985, 40.7220, -73.968, 40.7350))
+# East 14th Street, which stops short of the river, drawn on along its bearing.
+FOURTEENTH_STREET = [(-73.9790, 40.72997), (-73.9680, 40.72540)]
+YERBA_BUENA = ("seaward", ["Montgomery Street"], (-122.4045, 37.7895, -122.3880, 37.7985))
+# Front Street and Fremont Street, its line across Market Street (OpenStreetMap's Front Street has
+# a gap at the Embarcadero Center), straightened.
+FRONT_STREET = [(-122.40026, 37.80062), (-122.39830, 37.79173), (-122.39208, 37.78677)]
+
 AREAS = [
     {
         "harbour": "boston",
         "bbox": (-71.12, 42.30, -70.95, 42.40),
         "source": SEASHOLES,
         "pieces": [
-            ("boston-south-end", "Boston's South End, filled either side of the Neck", 1870,
-             "Any year between the 1776 and 1929 stops draws the same.",
-             ("district", "South End"), ["Washington Street"]),
+            ("boston-south-end-tremont", "Boston's South End between the Neck and Tremont Street", 1851,
+             "Shawmut Avenue was filled on the Back Bay side of the Neck early in the century, the land round Tremont Street from about 1830 to the mid-1830s and the city's land round Union Park, laid out in 1851, by the early 1850s (Seasholes, after whenandwhereinboston.org); any year between the 1776 and 1857 stops draws the same.",
+             ("cut", ("district", "South End"), [(["Tremont Street"], SOUTH_END_INSIDE), (["Washington Street"], SOUTH_END_INSIDE)]), ["Washington Street"]),
+            ("boston-south-end-columbus", "Boston's South End beyond Tremont Street, out to the railway", 1870,
+             "Filled by the Boston Water Power Company, a strip by Berkeley Street in 1846-1851 and the rest from 1855 into the 1870s, so the 1857 stop draws it as water (Seasholes, after whenandwhereinboston.org); any year between the 1857 and 1929 stops draws the same.",
+             ("cut", ("district", "South End"), [(["Tremont Street"], SOUTH_END_OUTSIDE)]), []),
+            ("boston-south-end-albany", "Boston's South End east of the Neck, out to the South Bay", 1862,
+             "The city's South Bay lands beyond the Neck's old shore between Harrison Avenue and Albany Street, filled 1845-1862, so the 1857 stop, five years before they were finished, still draws the bay (Seasholes, after whenandwhereinboston.org); any year between the 1857 and 1929 stops draws the same.",
+             ("cut", ("district", "South End"), [(["Washington Street"], SOUTH_END_EAST)]), ["Washington Street"]),
             ("boston-back-bay", "Boston's Back Bay", 1882, "", ("district", "Back Bay"), []),
             ("boston-south-bay", "The South Bay, between the Neck and South Boston", 1900,
-             "Filled from the 1830s into the 20th century; its outline is drawn by hand after Seasholes' maps (the South Boston neighbourhood west of Dorchester Avenue); any year between the 1776 and 1929 stops draws the same.",
+             "Filled from the 1830s into the 20th century; its outline is drawn by hand after Seasholes' maps (the South Boston neighbourhood west of Dorchester Avenue); any year between the 1857 and 1929 stops draws the same.",
              ("polygon", [(-71.0700, 42.3465), (-71.0548, 42.3465), (-71.0560, 42.3380), (-71.0585, 42.3260), (-71.0700, 42.3260)]), ["Washington Street"]),
             ("boston-seaport", "The South Boston Flats, now the Seaport", 1915,
-             "Any year between the 1776 and 1929 stops draws the same.",
+             "Any year between the 1857 and 1929 stops draws the same.",
              ("district", "Seaport"), []),
             ("logan-airport", "Logan Airport", 1970,
              "The first airfield of 1923 was a sliver of today's; any year between the 1929 and 1991 stops draws the same.",
@@ -260,7 +285,7 @@ AREAS = [
              ("polygon", [(114.1655, 22.2995), (114.1640, 22.3080), (114.1610, 22.3160), (114.1600, 22.3250),
                           (114.1400, 22.3250), (114.1400, 22.2995)]), []),
             ("hong-kong-praya", "Victoria's waterfront, Sheung Wan to Wan Chai, filled out to the Praya", 1900,
-             "Queen's Road was the shore in 1841; the land out to Des Voeux Road and then Connaught Road was filled by 1904 (the Praya Reclamation, 1890-1904); any year between the 1776 and 1929 stops draws the same.",
+             "Queen's Road was the shore in 1841; the land out to Des Voeux Road and then Connaught Road was filled by 1904 (the Praya Reclamation, 1890-1904); any year between the 1857 and 1929 stops draws the same.",
              ("seaward", ["皇后大道西 Queen's Road West", "皇后大道中 Queen's Road Central", "金鐘道 Queensway", "皇后大道東 Queen's Road East"], (114.140, 22.270, 114.178, 22.2895)), []),
             ("hong-kong-praya-east", "The Praya East Reclamation, Wan Chai", 1930,
              "Filled 1921-1931 from Hennessy Road out to Gloucester Road.",
@@ -275,7 +300,7 @@ AREAS = [
              "Filled from 1993 into the 2010s beyond Lung Wo Road (the IFC, Tamar); any year between the 1991 and present stops draws the same.",
              ("seaward", ["龍和道 Lung Wo Road"], (114.1600, 22.280, 114.1680, 22.2895)), []),
             ("yau-ma-tei-reclamation", "Yau Ma Tei's waterfront, filled out from Shanghai Street", 1905,
-             "Shanghai Street was the shore; Reclamation Street (1870s) and Ferry Street (1900s) were filled beyond it; any year between the 1776 and 1929 stops draws the same.",
+             "Shanghai Street was the shore; Reclamation Street (1870s) and Ferry Street (1900s) were filled beyond it; any year between the 1857 and 1929 stops draws the same.",
              ("seaward", ["上海街 Shanghai Street"], (114.145, 22.304, 114.175, 22.322)), []),
             ("tsim-sha-tsui-east", "Tsim Sha Tsui East", 1975,
              "Filled in the 1970s beyond Chatham Road South; any year between the 1929 and 1991 stops draws the same.",
@@ -293,38 +318,41 @@ AREAS = [
         "bbox": (-74.06, 40.665, -73.85, 40.80),
         "source": NEW_YORK,
         "pieces": [
-            ("manhattan-washington-street", "The Village's Hudson shore, Washington Street out to West Street", 1870,
-             "Filled through the 19th century; any year between the 1776 and 1929 stops draws the same.",
+            ("manhattan-washington-street", "The Village's Hudson shore, Washington Street out to West Street", 1835,
+             "Filled out to West Street by the 1830s, when Thirteenth Avenue was built on fill beyond it at Gansevoort Street in 1837 (approximate; Wikipedia, Gansevoort Peninsula); any year between the 1776 and 1857 stops draws the same.",
              ("seaward", ["Washington Street"], (-74.020, 40.7220, -74.000, 40.7385)), []),
             ("manhattan-eleventh-avenue", "Chelsea and Hell's Kitchen's Hudson shore, Eleventh Avenue out to Twelfth", 1870,
-             "Filled from the 1830s to the 1890s; any year between the 1776 and 1929 stops draws the same.",
+             "Filled from the 1830s to the 1890s, so the 1857 stop, partway through, draws the river at Eleventh Avenue (approximate); any year between the 1857 and 1929 stops draws the same.",
              ("seaward", ["11th Avenue"], (-74.014, 40.7425, -73.985, 40.7712)), []),
-            ("manhattan-avenue-c", "The East River shore from the East Village to Stuyvesant Cove, Avenue C out", 1870,
-             "The marshes east of Avenue C were filled through the 19th century; any year between the 1776 and 1929 stops draws the same.",
-             ("seaward", ["Avenue C"], (-73.985, 40.7220, -73.968, 40.7350)), []),
+            ("manhattan-avenue-c", "The East River shore from the East Village to 14th Street, Avenue C out", 1840,
+             "The marshes east of Avenue C were raised 10-12 feet between 1820 and 1840, and by the early 1840s the shipyards stood in a solid line along the river from Corlears Hook to 13th Street (Wikipedia, Alphabet City); any year between the 1776 and 1857 stops draws the same.",
+             ("cut", AVENUE_C, [(FOURTEENTH_STREET, (-73.9765, 40.7245))]), []),
+            ("manhattan-stuyvesant-cove", "Stuyvesant Cove, Avenue C out from 14th Street", 1870,
+             "Filled later in the 19th century than the shipyards' shore south of it (approximate); any year between the 1857 and 1929 stops draws the same.",
+             ("cut", AVENUE_C, [(FOURTEENTH_STREET, (-73.9730, 40.7320))]), []),
             ("manhattan-first-avenue", "The East River shore from Kips Bay to Turtle Bay, First Avenue out", 1870,
-             "Kips Bay, Stuyvesant Cove and Turtle Bay were filled through the 19th century; any year between the 1776 and 1929 stops draws the same.",
+             "Kips Bay and Turtle Bay were filled through the 19th century, so the 1857 stop, partway through, draws them as water (approximate); any year between the 1857 and 1929 stops draws the same.",
              ("seaward", ["1st Avenue"], (-73.985, 40.7400, -73.962, 40.7593)), []),
             ("governors-island-south", "Governors Island's south half", 1910,
-             "Filled 1901-1912 with spoil from the subway's tunnels; its old shore drawn by hand south of Fort Jay; any year between the 1776 and 1929 stops draws the same.",
+             "Filled 1901-1912 with spoil from the subway's tunnels; its old shore drawn by hand south of Fort Jay; any year between the 1857 and 1929 stops draws the same.",
              ("polygon", [(-74.0270, 40.6878), (-74.0135, 40.6898), (-74.0135, 40.6845), (-74.0270, 40.6830)]), []),
             ("ellis-island", "Ellis Island, grown from 3.3 acres", 1900,
-             "Filled from 1890 to 1934; its first 3.3 acres drawn by hand under the main building; any year between the 1776 and 1929 stops draws the same.",
+             "Filled from 1890 to 1934; its first 3.3 acres drawn by hand under the main building; any year between the 1857 and 1929 stops draws the same.",
              ("except", (-74.0445, 40.6965, -74.0375, 40.7015), [[(-74.0402, 40.6985), (-74.0388, 40.6985), (-74.0388, 40.6996), (-74.0402, 40.6996)]]), []),
             ("laguardia-airport", "LaGuardia Airport", 1939,
              "Built out from North Beach into Bowery and Flushing bays, 1937-1939, and lengthened on piers in the 1960s; the hull of its runways and taxiways, which takes in North Beach's old shore too.",
              ("airport", (-73.895, 40.762, -73.850, 40.790)), []),
             ("collect-pond", "Collect Pond", 1811,
-             "Fresh Water Pond, filled 1803-1813 where Foley Square and Collect Pond Park are today; any year between the 1776 and 1929 stops draws the same.",
+             "Fresh Water Pond, filled 1803-1813 where Foley Square and Collect Pond Park are today; any year between the 1776 and 1857 stops draws the same.",
              ("polygon", [(-73.99883, 40.71680), (-73.99901, 40.71769), (-73.99952, 40.71845), (-74.00029, 40.71896),
                           (-74.00120, 40.71914), (-74.00211, 40.71896), (-74.00288, 40.71845), (-74.00339, 40.71769),
                           (-74.00357, 40.71680), (-74.00339, 40.71591), (-74.00288, 40.71515), (-74.00211, 40.71464),
                           (-74.00120, 40.71446), (-74.00029, 40.71464), (-73.99952, 40.71515), (-73.99901, 40.71591)]), []),
             ("jersey-city-harsimus", "Harsimus Cove, Jersey City", 1880,
-             "Filled for the Erie and Pennsylvania railroads' yards from the 1850s to the 1890s, north of Paulus Hook and east of the old Harsimus shore; any year between the 1776 and 1929 stops draws the same.",
+             "Filled for the Erie and Pennsylvania railroads' yards from 1856, when the Erie began building its terminal (Wikipedia, Pavonia Terminal), to the 1890s, north of Paulus Hook and east of the old Harsimus shore; much of it filled by 1870 (Wikipedia, Harsimus), so the 1857 stop draws the cove; any year between the 1857 and 1929 stops draws the same.",
              ("polygon", [(-74.0385, 40.7185), (-74.0280, 40.7185), (-74.0280, 40.7340), (-74.0330, 40.7340), (-74.0385, 40.7290)]), []),
             ("jersey-city-communipaw", "Communipaw Cove, now Liberty State Park", 1900,
-             "The Central Railroad of New Jersey's terminal from 1864 and the flats filled south of it into the 1920s; any year between the 1776 and 1929 stops draws the same.",
+             "The Central Railroad of New Jersey's terminal from 1864 and the flats filled south of it into the 1920s; any year between the 1857 and 1929 stops draws the same.",
              ("polygon", [(-74.0598, 40.6900), (-74.0490, 40.6880), (-74.0470, 40.6930), (-74.0460, 40.7030), (-74.0415, 40.7040),
                           (-74.0330, 40.7045), (-74.0330, 40.7105), (-74.0480, 40.7108), (-74.0560, 40.7110), (-74.0598, 40.7060)]), []),
             ("rikers-island-fill", "Rikers Island's landfill, round the old island", 1935,
@@ -334,13 +362,13 @@ AREAS = [
              "Built out on landfill and the old bulkheads for the park that opened in 1939, Montgomery Street to 12th Street; any year between the 1929 and 1991 stops draws the same.",
              ("seaward", ["FDR Drive"], (-73.985, 40.7105, -73.9708, 40.7265)), []),
             ("brooklyn-navy-yard", "The Brooklyn Navy Yard, over Wallabout Bay", 1900,
-             "Wallabout Bay reached south to about Flushing Avenue; the yard filled it from 1801 into the 1900s (approximate); any year between the 1776 and 1929 stops draws the same.",
+             "Wallabout Bay reached south to about Flushing Avenue; the yard filled it from 1801 into the 1900s, so the 1857 stop, partway through, draws the bay (approximate); any year between the 1857 and 1929 stops draws the same.",
              ("seaward", ["Flushing Avenue"], (-73.976, 40.6960, -73.963, 40.7075)), []),
             ("red-hook-atlantic-basin", "Red Hook's Atlantic Basin piers, beyond Imlay Street", 1850,
-             "Built out by the Atlantic Dock Company in the 1840s round the basin dredged in 1850 (approximate); any year between the 1776 and 1929 stops draws the same.",
+             "Built out by the Atlantic Dock Company in the 1840s round the basin dredged in 1850 (approximate); any year between the 1776 and 1857 stops draws the same.",
              ("seaward", ["Imlay Street"], (-74.0165, 40.6796, -74.0055, 40.6834)), []),
             ("red-hook-erie-basin", "Red Hook's Erie Basin, beyond Beard Street", 1870,
-             "The Erie Basin was dredged in 1864 and its breakwater and piers filled after (approximate); any year between the 1776 and 1929 stops draws the same.",
+             "The Erie Basin was dredged in 1864 and its breakwater and piers filled after (approximate); any year between the 1857 and 1929 stops draws the same.",
              ("seaward", ["Beard Street"], (-74.0164, 40.6680, -74.0113, 40.6757)), []),
         ],
     },
@@ -350,17 +378,17 @@ AREAS = [
         "source": VENICE,
         "pieces": [
             ("venezia-marittima", "Venezia Marittima", 1880,
-             "Filled from 1869; any year between the 1776 and 1929 stops draws the same.",
+             "Filled from 1869; any year between the 1857 and 1929 stops draws the same.",
              ("polygon", [(12.3085, 45.4310), (12.3140, 45.4310), (12.3140, 45.4370), (12.3085, 45.4370)]), []),
             ("sant-elena", "Sant'Elena, filled out round its old monastery island", 1900,
-             "Filled from the 1870s into the 1920s; any year between the 1776 and 1929 stops draws the same.",
+             "Filled from the 1870s into the 1920s; any year between the 1857 and 1929 stops draws the same.",
              ("except", (12.3585, 45.4255, 12.3700, 45.4320), [[(12.3628, 45.4266), (12.3652, 45.4266), (12.3652, 45.4286), (12.3628, 45.4286)]]), []),
             ("tronchetto", "Tronchetto", 1961, "Any year between the 1929 and 1991 stops draws the same.",
              ("polygon", [(12.3000, 45.4385), (12.3115, 45.4385), (12.3115, 45.4460), (12.3000, 45.4460)]), []),
             ("sacca-fisola", "Sacca Fisola, off the Giudecca", 1965, "Any year between the 1929 and 1991 stops draws the same.",
              ("polygon", [(12.3080, 45.4230), (12.3170, 45.4230), (12.3170, 45.4285), (12.3080, 45.4285)]), []),
             ("sacca-sessola", "Sacca Sessola", 1870,
-             "Built from 1860 to 1870 of the spoil of the port works at Santa Marta; any year between the 1776 and 1929 stops draws the same.",
+             "Built from 1860 to 1870 of the spoil of the port works at Santa Marta; any year between the 1857 and 1929 stops draws the same.",
              ("polygon", [(12.3160, 45.4030), (12.3260, 45.4030), (12.3260, 45.4090), (12.3160, 45.4090)]), []),
         ],
     },
@@ -369,14 +397,17 @@ AREAS = [
         "bbox": (-122.46, 37.76, -122.35, 37.835),
         "source": SAN_FRANCISCO,
         "pieces": [
-            ("san-francisco-yerba-buena-cove", "Yerba Buena Cove, beyond Montgomery Street", 1860,
-             "Montgomery Street was the shore in 1849; filled out to the Embarcadero through the 1850s and 1860s; any year between the 1776 and 1929 stops draws the same.",
-             ("seaward", ["Montgomery Street"], (-122.4045, 37.7895, -122.3880, 37.7985)), []),
+            ("san-francisco-yerba-buena-cove", "Yerba Buena Cove, Montgomery Street out to Front Street", 1854,
+             "Montgomery Street was the shore in 1849; the cove's inner half was filled out to about Front and Fremont streets by the mid-1850s, round the ships beached in it (approximate); any year between the 1776 and 1857 stops draws the same.",
+             ("cut", YERBA_BUENA, [(FRONT_STREET, (-122.4010, 37.7935))]), []),
+            ("san-francisco-yerba-buena-front", "Yerba Buena Cove, Front Street out to the Embarcadero", 1865,
+             "Filled beyond Front and Fremont streets out to East Street, now the Embarcadero, from the late 1850s; mostly filled by 1860 (Wikipedia, Yerba Buena Cove) and done by the later 1860s, before the seawall of 1878 (approximate); any year between the 1857 and 1929 stops draws the same.",
+             ("cut", YERBA_BUENA, [(FRONT_STREET, (-122.3930, 37.7945))]), []),
             ("san-francisco-mission-bay", "Mission Bay", 1900,
-             "Filled from the 1870s into the 1910s between Rincon Hill and Potrero Point; any year between the 1776 and 1929 stops draws the same.",
+             "Filled from the 1870s into the 1910s between Rincon Hill and Potrero Point; any year between the 1857 and 1929 stops draws the same.",
              ("polygon", [(-122.3990, 37.7790), (-122.3870, 37.7790), (-122.3830, 37.7640), (-122.3985, 37.7640)]), []),
             ("san-francisco-marina", "The Marina, beyond Chestnut Street", 1915,
-             "The Harbor View marsh and cove, filled in 1912-1915 for the Panama-Pacific Exposition; any year between the 1776 and 1929 stops draws the same.",
+             "The Harbor View marsh and cove, filled in 1912-1915 for the Panama-Pacific Exposition; any year between the 1857 and 1929 stops draws the same.",
              ("seaward", ["Chestnut Street"], (-122.4480, 37.7995, -122.4290, 37.8100)), []),
             ("treasure-island", "Treasure Island", 1937,
              "Built on the shoals north of Yerba Buena Island in 1936-1937; any year between the 1929 and 1991 stops draws the same.",
@@ -389,10 +420,10 @@ AREAS = [
         "source": SEATTLE,
         "pieces": [
             ("seattle-harbor-island", "Harbor Island", 1909,
-             "Built from Duwamish dredge spoil in 1903-1909, between the West and East Waterways; any year between the 1776 and 1929 stops draws the same.",
+             "Built from Duwamish dredge spoil in 1903-1909, between the West and East Waterways; any year between the 1857 and 1929 stops draws the same.",
              ("polygon", [(-122.3585, 47.5725), (-122.3462, 47.5700), (-122.3462, 47.5905), (-122.3585, 47.5905)]), []),
             ("seattle-sodo", "SoDo, the tideflats south of King Street", 1915,
-             "Filled out from the foot of Beacon Hill from 1895 into the 1930s; any year between the 1776 and 1929 stops draws the same.",
+             "Filled out from the foot of Beacon Hill from 1895 into the 1930s; any year between the 1857 and 1929 stops draws the same.",
              ("polygon", [(-122.3460, 47.5700), (-122.3220, 47.5700), (-122.3220, 47.5960), (-122.3460, 47.5960)]), []),
             ("seattle-waterfront", "The waterfront beyond Western Avenue", 1934,
              "Railroad Avenue stood on trestles over the bay until it was filled behind the seawall of 1916-1936; any year between the 1929 and 1991 stops draws the same.",
@@ -405,10 +436,10 @@ AREAS = [
         "source": MONT_SAINT_MICHEL,
         "pieces": [
             ("mont-saint-michel-west-polders", "The polders west of the Couesnon", 1880,
-             "Diked out from Roz-sur-Couesnon after the Couesnon was canalised in 1863; any year between the 1776 and 1929 stops draws the same.",
+             "Diked out from Roz-sur-Couesnon after the Couesnon was canalised in 1863; any year between the 1857 and 1929 stops draws the same.",
              ("polygon", [(-1.6600, 48.6100), (-1.6200, 48.6020), (-1.5150, 48.6000), (-1.5150, 48.6300), (-1.6600, 48.6300)]), []),
             ("mont-saint-michel-east-polders", "The polders east of the Couesnon", 1900,
-             "Diked out from Moidrey and Beauvoir in the later 19th century and the 1930s; any year between the 1776 and 1929 stops draws the same.",
+             "Diked out from Moidrey and Beauvoir in the later 19th century and the 1930s; any year between the 1857 and 1929 stops draws the same.",
              ("polygon", [(-1.5080, 48.5970), (-1.4600, 48.6050), (-1.4600, 48.6250), (-1.5080, 48.6250)]), []),
         ],
     },
@@ -418,10 +449,10 @@ AREAS = [
         "source": SYDNEY,
         "pieces": [
             ("sydney-circular-quay", "Circular Quay, the head of Sydney Cove", 1845,
-             "The Tank Stream's mouth, filled for the semicircular quay in 1837-1847; any year between the 1776 and 1929 stops draws the same.",
+             "The Tank Stream's mouth, filled for the semicircular quay in 1837-1847; any year between the 1776 and 1857 stops draws the same.",
              ("polygon", [(151.2075, -33.8635), (151.2135, -33.8635), (151.2135, -33.8612), (151.2075, -33.8612)]), []),
             ("sydney-darling-harbour", "The head of Darling Harbour", 1880,
-             "Cockle Bay's head, filled for the railway goods yards from the 1850s to the 1880s; any year between the 1776 and 1929 stops draws the same.",
+             "Cockle Bay's head, filled for the railway goods yards after the goods line reached Darling Harbour in 1855, into the 1880s, so the 1857 stop draws the bay; any year between the 1857 and 1929 stops draws the same.",
              ("polygon", [(151.1985, -33.8790), (151.2050, -33.8790), (151.2050, -33.8740), (151.1985, -33.8740)]), []),
             ("sydney-garden-island", "Captain Cook Graving Dock, joining Garden Island to Potts Point", 1945,
              "Garden Island was an island until the dock filled the water to Potts Point in 1940-1945; any year between the 1929 and 1991 stops draws the same.",
@@ -444,7 +475,7 @@ AREAS = [
         "source": SINGAPORE,
         "pieces": [
             ("singapore-telok-ayer", "The Telok Ayer Reclamation, Singapore", 1890,
-             "Telok Ayer Street was the shore; filled out to Robinson Road and Raffles Quay from 1879; any year between the 1776 and 1929 stops draws the same.",
+             "Telok Ayer Street was the shore; filled out to Robinson Road and Raffles Quay from 1879; any year between the 1857 and 1929 stops draws the same.",
              ("seaward", ["Telok Ayer Street"], (103.8440, 1.2782, 103.8530, 1.2834), (103.8515, 1.2790)), []),
             ("singapore-marina-bay", "Marina Bay, beyond Shenton Way and Raffles Quay", 1985,
              "Filled from the 1970s to 1992 beyond Shenton Way and Raffles Quay; any year between the 1929 and 1991 stops draws the same.",
@@ -466,7 +497,7 @@ AREAS = [
         "source": MUMBAI,
         "pieces": [
             ("bombay-flats", "The flats and breaches between Bombay's seven islands", 1845,
-             "Filled from the Hornby Vellard (1784) to the Colaba Causeway (1838) and the 1840s; any year between the 1776 and 1929 stops draws the same.",
+             "Filled from the Hornby Vellard (1784) to the Colaba Causeway (1838) and the 1840s; any year between the 1776 and 1857 stops draws the same.",
              ("except", (72.785, 18.885, 72.870, 19.046), SEVEN_ISLANDS), []),
             ("back-bay-marine-drive", "Marine Drive, filled out into Back Bay", 1940,
              "The Back Bay Reclamation, 1920-1940; its old shore drawn by hand along the railway.",
@@ -487,7 +518,7 @@ AREAS = [
              "Filled from the 1590s through the 17th century; any year between the 1526 and 1776 stops draws the same.",
              ("names", EDO_FILL, []), []),
             ("tokyo-meiji-fill", "Tokyo Bay's Meiji and Taisho fill: Tsukishima, Shibaura, the Keihin works", 1920,
-             "Filled from 1887 (Tsukishima) to 1928 (Asano's Tsurumi and Kawasaki works); any year between the 1776 and 1929 stops draws the same.",
+             "Filled from 1887 (Tsukishima) to 1928 (Asano's Tsurumi and Kawasaki works); any year between the 1857 and 1929 stops draws the same.",
              ("names", MEIJI_FILL, []), []),
             ("tokyo-showa-fill", "Tokyo Bay's Showa fill, Kawasaki to Sodegaura", 1970,
              "Filled from 1931 (Harumi) to the 1980s; any year between the 1929 and 1991 stops draws the same. Ichikawa, Funabashi and Narashino's fill, Chiba's port and Sodegaura's works, which the map's areas leave out, are drawn by hand seaward of their old shore, and the Central Breakwater's inner landfill round its outer one.",
@@ -498,6 +529,16 @@ AREAS = [
         ],
     },
 ]
+
+
+def _outline_streets(outline):
+    """The road names `outline` (see AREAS) is drawn from."""
+    if outline[0] == "seaward":
+        return set(outline[1])
+    if outline[0] == "cut":
+        names = {n for line, _ in outline[2] if isinstance(line[0], str) for n in line}
+        return names | _outline_streets(outline[1])
+    return set()
 
 
 def _holeless(shape):
@@ -556,7 +597,7 @@ def trace(area, harbours_path):
         at = Point(metres(*near))
         return min(found, key=lambda g: g.distance(at))
     streets = {s for piece in area["pieces"] for s in piece[5]}
-    streets |= {s for piece in area["pieces"] if piece[4][0] == "seaward" for s in piece[4][1]}
+    streets |= {s for piece in area["pieces"] for s in _outline_streets(piece[4])}
     roads = made.cached(f"{key}-roads-{len(streets)}", lambda: made.segments(bbox, streets)) if streets else []
     airfield = None
     if any(piece[4][0] == "airport" for piece in area["pieces"]):
@@ -572,8 +613,8 @@ def trace(area, harbours_path):
         inside = Polygon([metres(w, s_), metres(e, s_), metres(e, n), metres(w, n)])
         return unary_union([g for g in lines if g.within(inside)]).convex_hull.buffer(AIRFIELD_M)
 
-    out = []
-    for pid, name, made_ce, note, outline, keep in area["pieces"]:
+    def shape_of(outline):
+        """The outline's shape, in metres (see AREAS)."""
         if outline[0] == "district":
             hood = hoods[outline[1]]
             others = unary_union([g for k, g in hoods.items() if k != outline[1]])
@@ -611,8 +652,28 @@ def trace(area, harbours_path):
             shape = line.buffer(outline[2], cap_style="flat").intersection(reach)
         elif outline[0] == "polygon":
             shape = Polygon([metres(*p) for p in outline[1]]).intersection(reach)
+        elif outline[0] == "cut":
+            # The base outline's side of each line (a road by its names, or a line drawn by hand
+            # as [(lon, lat), ...]) that holds the given point.
+            _, base, cuts = outline
+            shape = shape_of(base)
+            for line, at in cuts:
+                if isinstance(line[0], str):
+                    cut = unary_union([LineString([metres(*p) for p in coords]) for street, coords in roads if street in line])
+                else:
+                    cut = LineString([metres(*p) for p in line])
+                sides = list(getattr(shape.difference(cut.buffer(CUT_M)), "geoms", []))
+                big = sorted((q.area for q in sides), reverse=True)
+                assert len(big) > 1 and big[1] > 0.05 * shape.area, f"{outline}: {line} does not cut it"
+                side = min(sides, key=lambda q: q.distance(Point(metres(*at))))
+                shape = shape.intersection(side.buffer(2 * CUT_M))
         else:
             shape = (airport(*outline[1]) if len(outline) > 1 else airfield).intersection(reach)
+        return shape
+
+    out = []
+    for pid, name, made_ce, note, outline, keep in area["pieces"]:
+        shape = shape_of(outline)
         if keep:
             old = unary_union([
                 LineString([metres(*p) for p in coords]).buffer(KEEP_M)

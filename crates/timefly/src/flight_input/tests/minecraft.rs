@@ -1,0 +1,240 @@
+//! The Minecraft controls (`--controls=minecraft`) in the game's input: held keys fly the globe
+//! and leave the throttles alone, a grabbed mouse looks as it moves, a click grabs it and `Esc`
+//! frees it (spent, so the credits stay shut), and a right-click flies to the crosshair.
+
+use bevy::input::mouse::AccumulatedMouseMotion;
+
+use super::*;
+
+/// The globe app with the Minecraft controls, the keys and the mouse, 2,100 km up (low enough
+/// that the globe's cap lets a sprint through).
+fn minecraft_app() -> (App, Entity) {
+    let (mut app, window) = globe_app();
+    app.insert_resource(ControlScheme::Minecraft)
+        .init_resource::<ButtonInput<KeyCode>>()
+        .init_resource::<ButtonInput<MouseButton>>();
+    app.world_mut()
+        .resource_mut::<GlobeFlightState>()
+        .0
+        .altitude_km = 2_100.0;
+    app.update();
+    (app, window)
+}
+
+fn movement(app: &App) -> FlightAxes {
+    app.world().resource::<FlightIntent>().movement
+}
+
+fn keys(app: &mut App) -> Mut<'_, ButtonInput<KeyCode>> {
+    app.world_mut().resource_mut::<ButtonInput<KeyCode>>()
+}
+
+fn mouse(app: &mut App) -> Mut<'_, ButtonInput<MouseButton>> {
+    app.world_mut().resource_mut::<ButtonInput<MouseButton>>()
+}
+
+fn grabbed(app: &App) -> bool {
+    app.world().resource::<MouseGrab>().grabbed
+}
+
+fn cursor(app: &mut App, window: Entity) -> CursorOptions {
+    app.world().get::<CursorOptions>(window).unwrap().clone()
+}
+
+/// Ends a frame's presses (the input plugin's clear, which this app does not run).
+fn clear(app: &mut App) {
+    keys(app).clear();
+    mouse(app).clear();
+}
+
+#[test]
+fn held_keys_fly_the_globe_and_leave_the_throttles() {
+    let (mut app, _) = minecraft_app();
+    let start = flight(&app);
+    keys(&mut app).press(KeyCode::KeyW);
+    app.update();
+    assert_eq!(movement(&app).move_local, Vec3::new(0.0, 0.0, -1.0));
+    let ahead = flight(&app);
+    assert!(
+        (ahead.dir - start.dir).dot(start.heading) > 0.0,
+        "W flies forward"
+    );
+    let throttles = app.world().resource::<Throttles>();
+    assert_eq!((throttles.cruise(), throttles.climb()), (0.0, 0.0));
+
+    clear(&mut app);
+    keys(&mut app).press(KeyCode::ControlLeft);
+    app.update();
+    assert_eq!(movement(&app).move_local.z, -2.0, "Ctrl sprints");
+
+    clear(&mut app);
+    keys(&mut app).release_all();
+    keys(&mut app).press(KeyCode::Space);
+    app.update();
+    assert_eq!(movement(&app).move_local, Vec3::new(0.0, 1.0, 0.0));
+    let before = flight(&app).altitude_km;
+    app.update();
+    assert!(flight(&app).altitude_km > before, "Space climbs");
+
+    clear(&mut app);
+    keys(&mut app).release_all();
+    keys(&mut app).press(KeyCode::ShiftLeft);
+    app.update();
+    assert_eq!(movement(&app).move_local.y, -1.0, "Shift descends");
+
+    clear(&mut app);
+    keys(&mut app).release_all();
+    app.update();
+    assert_eq!(movement(&app).move_local, Vec3::ZERO, "let go, stopped");
+}
+
+#[test]
+fn the_throttle_keys_do_nothing() {
+    let (mut app, _) = minecraft_app();
+    keys(&mut app).press(KeyCode::ShiftLeft);
+    keys(&mut app).press(KeyCode::ArrowUp);
+    app.update();
+    let throttles = app.world().resource::<Throttles>();
+    assert_eq!((throttles.cruise(), throttles.climb()), (0.0, 0.0));
+    assert_eq!(movement(&app).pitch, 1.0, "the up arrow tilts the view");
+}
+
+#[test]
+fn the_side_arrows_strafe_on_the_globe() {
+    let (mut app, _) = minecraft_app();
+    let start = flight(&app);
+    keys(&mut app).press(KeyCode::ArrowRight);
+    app.update();
+    let m = movement(&app);
+    assert_eq!((m.move_local, m.turn), (Vec3::new(1.0, 0.0, 0.0), 0.0));
+    let moved = flight(&app);
+    assert!(moved.dir.distance(start.dir) > 0.0, "flew sideways");
+    assert!(
+        (moved.dir - start.dir).dot(start.heading).abs() < 1e-3 * moved.dir.distance(start.dir),
+        "sideways, not forward"
+    );
+}
+
+#[test]
+fn a_grabbed_mouse_looks_without_a_button() {
+    let (mut app, _) = minecraft_app();
+    app.insert_resource(AccumulatedMouseMotion {
+        delta: Vec2::new(12.0, -5.0),
+    });
+    app.update();
+    assert_eq!(
+        app.world().resource::<FlightIntent>().look_delta,
+        Vec2::ZERO,
+        "free, the mouse moves the cursor"
+    );
+    app.world_mut().resource_mut::<MouseGrab>().grabbed = true;
+    app.update();
+    assert_eq!(
+        app.world().resource::<FlightIntent>().look_delta,
+        Vec2::new(12.0, -5.0)
+    );
+}
+
+#[test]
+fn a_click_grabs_the_mouse_and_esc_frees_it_without_the_credits() {
+    let (mut app, window) = minecraft_app();
+    assert!(!grabbed(&app));
+    mouse(&mut app).press(MouseButton::Left);
+    app.update();
+    assert!(grabbed(&app));
+    let c = cursor(&mut app, window);
+    assert_eq!((c.grab_mode, c.visible), (CursorGrabMode::Locked, false));
+
+    clear(&mut app);
+    mouse(&mut app).release(MouseButton::Left);
+    app.update();
+    assert!(grabbed(&app), "it stays grabbed after the click");
+
+    clear(&mut app);
+    keys(&mut app).press(KeyCode::Escape);
+    app.update();
+    assert!(!grabbed(&app));
+    let c = cursor(&mut app, window);
+    assert_eq!((c.grab_mode, c.visible), (CursorGrabMode::None, true));
+    assert!(
+        !keys(&mut app).just_pressed(KeyCode::Escape),
+        "the Esc that freed the mouse does not open the credits"
+    );
+
+    // Free, Esc is the credits' again.
+    clear(&mut app);
+    keys(&mut app).release(KeyCode::Escape);
+    app.update();
+    clear(&mut app);
+    keys(&mut app).press(KeyCode::Escape);
+    app.update();
+    assert!(keys(&mut app).just_pressed(KeyCode::Escape));
+}
+
+#[test]
+fn no_grab_from_the_hud_and_none_kept_without_the_focus() {
+    let (mut app, window) = minecraft_app();
+    app.insert_resource(PointerOverUi(true));
+    mouse(&mut app).press(MouseButton::Left);
+    app.update();
+    assert!(!grabbed(&app), "a click on the HUD is the HUD's");
+
+    clear(&mut app);
+    mouse(&mut app).release_all();
+    app.insert_resource(PointerOverUi(false));
+    mouse(&mut app).press(MouseButton::Left);
+    app.update();
+    assert!(grabbed(&app));
+    app.world_mut().get_mut::<Window>(window).unwrap().focused = false;
+    clear(&mut app);
+    app.update();
+    assert!(!grabbed(&app), "the window lost the focus");
+}
+
+#[test]
+fn the_classic_controls_never_grab() {
+    let (mut app, _) = globe_app();
+    app.init_resource::<ButtonInput<MouseButton>>();
+    mouse(&mut app).press(MouseButton::Left);
+    app.update();
+    assert!(!grabbed(&app));
+}
+
+/// A right-click flies to the spot under the crosshair; looking about with the grabbed mouse
+/// keeps the flight, a key takes over.
+#[test]
+fn a_right_click_flies_to_the_crosshair() {
+    let (mut app, _) = minecraft_app();
+    let start = flight(&app);
+    let target = camera_over_a_spot_ahead(&mut app);
+    app.world_mut().resource_mut::<MouseGrab>().grabbed = true;
+    mouse(&mut app).press(MouseButton::Right);
+    app.update();
+    assert!(movement(&app).move_local.z < -1.0, "{:?}", movement(&app));
+    clear(&mut app);
+    mouse(&mut app).release_all();
+    app.insert_resource(AccumulatedMouseMotion {
+        delta: Vec2::new(0.0, 3.0),
+    });
+    app.update();
+    assert!(
+        movement(&app).move_local.z < -1.0,
+        "a look keeps the flight"
+    );
+    app.insert_resource(AccumulatedMouseMotion::default());
+    for _ in 0..60 {
+        app.update();
+    }
+    let arrived = flight(&app);
+    assert!(arrived.dir.distance(target) < 1e-5, "{arrived:?}");
+    assert!(arrived.dir.distance(start.dir) > 0.0);
+
+    // Another flight, then a key takes over.
+    mouse(&mut app).press(MouseButton::Right);
+    app.update();
+    clear(&mut app);
+    mouse(&mut app).release_all();
+    keys(&mut app).press(KeyCode::KeyD);
+    app.update();
+    assert_eq!(movement(&app).move_local, Vec3::new(1.0, 0.0, 0.0));
+}

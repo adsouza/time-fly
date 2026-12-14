@@ -31,6 +31,28 @@ When flying high over a region, look for small coloured dots and dashes. Descend
 
 The game remembers where you were flying, how high and which way, the time, and whether you were over the globe or in a region, and starts there the next time you play, on the desktop and in the browser alike. To start at the usual opening instead, launch with `--new-flight` (on the web, add `?new-flight` to the address).
 
+## Minecraft-style controls
+
+If you are used to Minecraft, launch with `--controls=minecraft` (on the web, add `?controls=minecraft` to the address) to fly with its keys instead. The key strip above the time slider then lists these keys.
+
+- `W` / `S` fly forward and back, and `A` / `D` (or `←` / `→`) fly sideways, while held. Let go to stop. No key turns: the mouse does.
+- `Space` climbs and `Shift` descends while held. Descend from the globe to enter a region, or climb from a region to return to the globe.
+- `Ctrl` or `E` while flying forward, or `W` tapped twice and held on the second tap, sprints at twice the speed until you let go of `W`. In a browser on Windows or Linux, use `E`: `Ctrl`+`W` closes the tab there.
+- Click the globe or terrain to grab the mouse: it then turns the dragonfly and tilts the view as it moves, with a crosshair at the centre. `Esc` frees the mouse (press it again for the credits).
+- Right-click flies toward the spot under the crosshair (or under the cursor, with the mouse free). Any key or click takes over.
+- The scroll wheel still descends and climbs, `↑` / `↓` tilt the view, and `[`, `]`, `B`, `Backspace`, `?` and `F12` work as above.
+- There is no flight to switch on or off: the dragonfly always flies.
+
+## Settings file
+
+The game keeps a few settings in a small JSON file that you can edit:
+
+- macOS: `~/Library/Application Support/Time Fly/settings.json`
+- Windows: `%APPDATA%\Time Fly\settings.json`
+- Linux: `~/.config/time-fly/settings.json` (or under `$XDG_CONFIG_HOME`)
+
+The first launch writes it with the defaults. Set `"controls"` to `"minecraft"` to always fly with the Minecraft-style controls, or `"classic"` for the usual ones. A launch flag such as `--controls=classic` overrides the file for that launch. In the browser the settings are kept in the page's local storage instead, and adding `?controls=minecraft` (or `?controls=classic`) to the address is remembered for later visits.
+
 ## Touchscreen controls
 
 - Drag with one finger to turn the dragonfly and tilt the camera.

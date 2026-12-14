@@ -90,7 +90,7 @@ pub fn tile_of(lat_deg: f64, lon_deg: f64) -> (u8, u8) {
 }
 
 /// Longitude wrapped into [−180, 180).
-fn wrap_lon(lon_deg: f64) -> f64 {
+pub fn wrap_lon(lon_deg: f64) -> f64 {
     (lon_deg + 180.0).rem_euclid(360.0) - 180.0
 }
 
@@ -151,6 +151,16 @@ impl TileSet {
 
     pub fn contains(&self, row: u8, col: u8) -> bool {
         self.tiles.contains_key(&(row, col))
+    }
+
+    /// The loaded tile `(row, col)`, if any.
+    pub fn grid(&self, row: u8, col: u8) -> Option<&Grid> {
+        self.tiles.get(&(row, col)).map(|g| g.as_ref())
+    }
+
+    /// The loaded tiles' `(row, col)`, in no particular order.
+    pub fn keys(&self) -> impl Iterator<Item = (u8, u8)> + '_ {
+        self.tiles.keys().copied()
     }
 
     pub fn len(&self) -> usize {

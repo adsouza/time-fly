@@ -27,6 +27,7 @@ on:
       - 'crates/timefly/src/tables.rs'
       - 'crates/timefly/assets/landuse/**'
       - 'crates/timefly/assets/railways/**'
+      - 'crates/timefly/assets/sounds/**'
       - 'data/modern/**'
       - 'data/historical/**'
       - 'data/roads/historical/**'
