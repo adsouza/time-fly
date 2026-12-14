@@ -35,9 +35,18 @@ use crate::geo::RenderDir;
 /// The level of a lattice node on no lake (m): far below any ground, and exact in `f16`.
 pub const NO_LAKE_M: f32 = -60_000.0;
 
-/// How far past its half width a river's segment is listed in a bucket (m): the shader's
-/// pixel-wide minimum width and its antialiasing reach beyond the channel.
-pub const RIVER_BUCKET_MARGIN_M: f64 = 4_000.0;
+/// How far past its half width a river's segment is listed in a bucket (m): the reach of the
+/// shader's pixel-wide minimum width and antialiasing beyond the channel, which `globe.wesl`
+/// holds within it (`RIVER_BUCKET_MARGIN_M` there), so no river is cut at a bucket's edge; from
+/// orbit, where pixels pass a few km, rivers draw thinner and fainter instead. 4 km cut them at
+/// the edges of buckets from about 1,500 km up (Plan B step 6).
+pub const RIVER_BUCKET_MARGIN_M: f64 = 8_000.0;
+
+/// Lattice spacings per bucket side. Every pixel on land tests each run its bucket lists, so a
+/// bucket ~30 km across keeps the list to the few rivers near it: at eight spacings (~90 km) a
+/// bucket listed hundreds of runs and the rivers cost the 66 Ma globe 13 ms of a 23 ms frame at
+/// 1,500 km on the Mac (Plan B step 6).
+pub const RIVER_BUCKET_SPACINGS: u32 = 3;
 
 /// Consecutive points' segments per run: run `r` holds the segments starting at points
 /// `RIVER_RUN_SEGMENTS·r` to `RIVER_RUN_SEGMENTS·(r + 1) − 1` (the shader's inner loop; a
@@ -77,10 +86,10 @@ pub struct GlobeWater {
     pub runs: Vec<[f32; 4]>,
 }
 
-/// The bucket grid's size for a lattice of `n` nodes per face side: about eight lattice
-/// spacings per bucket, and at least 16 per face side.
+/// The bucket grid's size for a lattice of `n` nodes per face side: about
+/// [`RIVER_BUCKET_SPACINGS`] lattice spacings per bucket, and at least 16 per face side.
 pub fn bucket_size(n: u32) -> u32 {
-    (n / 8).max(16)
+    (n / RIVER_BUCKET_SPACINGS).max(16)
 }
 
 /// The bucket of era-frame direction `dir` (face-major, row-major), as `globe.wesl` finds it.
@@ -427,8 +436,26 @@ fn run_caps(points: &[[f32; 4]]) -> Vec<[f32; 4]> {
         .collect()
 }
 
+/// Where [`bucket_index`] samples round a point of a segment, in units of its reach: the point,
+/// and the reach's circle every 45°, so a capsule's round edge that clips a bucket's corner
+/// lists it too.
+const REACH_OFFSETS: [(f64, f64); 9] = {
+    const D: f64 = std::f64::consts::FRAC_1_SQRT_2;
+    [
+        (0.0, 0.0),
+        (1.0, 0.0),
+        (-1.0, 0.0),
+        (0.0, 1.0),
+        (0.0, -1.0),
+        (D, D),
+        (D, -D),
+        (-D, D),
+        (-D, -D),
+    ]
+};
+
 /// The bucket lists: each run in every bucket a sample along one of its segments, or a sample
-/// offset by the segment's half width and [`RIVER_BUCKET_MARGIN_M`] across it, falls in.
+/// offset by the segment's half width and [`RIVER_BUCKET_MARGIN_M`] round it, falls in.
 fn bucket_index(points: &[[f32; 4]], bucket_n: u32) -> Vec<u32> {
     let buckets = 6 * bucket_n as usize * bucket_n as usize;
     let bucket_rad = std::f64::consts::FRAC_PI_2 / f64::from(bucket_n);
@@ -449,7 +476,7 @@ fn bucket_index(points: &[[f32; 4]], bucket_n: u32) -> Vec<u32> {
             let t = f64::from(k) / f64::from(steps);
             let c = (pa + (pb - pa) * t).normalize();
             let (u, v) = tangent_frame(c);
-            for (du, dv) in [(0.0, 0.0), (1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0)] {
+            for (du, dv) in REACH_OFFSETS {
                 let q = (c + (u * du + v * dv) * reach).normalize();
                 let bucket = bucket_of(RenderDir(q), bucket_n);
                 if !seen.contains(&bucket) {
