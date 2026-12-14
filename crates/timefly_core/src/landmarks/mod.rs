@@ -40,12 +40,8 @@ pub fn landscape_sites_json() -> &'static str {
 /// before the first. A `destroyed` stage is returned like any other; the shell decides what it
 /// draws (Bamiyan's empty niches).
 pub fn stage_at(entry: &Entry, age: YearsBp) -> Option<&Stage> {
-    let year = age.calendar_year();
-    entry
-        .stages
-        .iter()
-        .take_while(|s| s.start_year() <= year)
-        .last()
+    let year = age.year();
+    entry.stages.iter().take_while(|s| s.from <= year).last()
 }
 
 /// The stage with a visible structure or remains at this footprint and age.

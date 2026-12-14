@@ -1,7 +1,7 @@
 //! Worldwide settlement points and dated, mapped extents from OpenHistoricalMap.
 use super::documented::DocumentedSite;
 use super::ghsl::ModernCity;
-use crate::deep_time::{PRESENT_YEAR_CE, YearsBp};
+use crate::deep_time::YearsBp;
 use crate::geo::latlon_to_geo;
 use std::io::Read;
 
@@ -53,7 +53,7 @@ pub(super) fn load(sites: &mut Vec<DocumentedSite>) -> (Vec<DatedFootprint>, Ove
                 id,
             });
         } else {
-            let age = |year: f64| f64::from(PRESENT_YEAR_CE) - year;
+            let age = |year: f64| YearsBp::of_date(year).0;
             sites.push(DocumentedSite {
                 name,
                 centre: latlon_to_geo(lat, lon),

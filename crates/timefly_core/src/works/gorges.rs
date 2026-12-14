@@ -23,6 +23,7 @@
 
 use std::sync::OnceLock;
 
+use crate::deep_time::CalendarYear;
 use bevy_math::DVec2;
 use serde::Deserialize;
 
@@ -65,10 +66,10 @@ impl Point {
 pub struct Water {
     /// The first calendar year it stands (inclusive); none: always before `until`.
     #[serde(default)]
-    pub from: Option<i32>,
+    pub from: Option<CalendarYear>,
     /// The year it is gone (exclusive); none: still there.
     #[serde(default)]
-    pub until: Option<i32>,
+    pub until: Option<CalendarYear>,
     /// The run of the line's points it fills, `first` to `last` (indices, inclusive).
     pub first: usize,
     pub last: usize,
@@ -107,7 +108,7 @@ pub struct Gorge {
     pub name: String,
     pub source: String,
     /// The calendar year the gorge is cut from (inclusive).
-    pub from: i32,
+    pub from: CalendarYear,
     /// Upstream first.
     pub points: Vec<Point>,
     pub waters: Vec<Water>,
@@ -151,8 +152,9 @@ impl Gorge {
         for (i, a) in self.waters.iter().enumerate() {
             for b in &self.waters[i + 1..] {
                 let pieces = a.first.max(b.first) < a.last.min(b.last);
-                let years = a.from.max(b.from).unwrap_or(i32::MIN)
-                    < a.until.unwrap_or(i32::MAX).min(b.until.unwrap_or(i32::MAX));
+                let never = CalendarYear(i32::MAX);
+                let years = a.from.max(b.from).unwrap_or(CalendarYear(i32::MIN))
+                    < a.until.unwrap_or(never).min(b.until.unwrap_or(never));
                 if pieces && years {
                     return Err(format!("{id}: '{}' and '{}' overlap", a.note, b.note));
                 }

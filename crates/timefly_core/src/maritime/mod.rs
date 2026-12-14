@@ -195,9 +195,7 @@ pub fn parse_year(text: &str) -> Option<YearsBp> {
     let year: f64 = number.parse().ok().filter(|y: &f64| *y >= 1.0)?;
     match era {
         "BCE" => Some(bce_age(year)),
-        "CE" if year <= f64::from(PRESENT_YEAR_CE) => {
-            Some(YearsBp(f64::from(PRESENT_YEAR_CE) - year))
-        }
+        "CE" if year <= f64::from(PRESENT_YEAR_CE) => Some(YearsBp::of_date(year)),
         _ => None,
     }
 }

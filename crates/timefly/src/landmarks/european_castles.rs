@@ -8,6 +8,7 @@ use bevy::prelude::*;
 use serde::Deserialize;
 use serde_json::{Map, Value};
 use std::sync::LazyLock;
+use timefly_core::deep_time::CalendarYear;
 
 type Colour = [u8; 3];
 const TUFF: Colour = [165, 142, 105];
@@ -112,7 +113,7 @@ impl Hall {
         );
     }
 }
-fn naples(m: &mut Model, year: i32, lod: Lod) {
+fn naples(m: &mut Model, year: CalendarYear, lod: Lod) {
     let p = &PLANS.naples;
     // The castle standing on the tuff predates the built-up fishing waterfront.
     let rock = &PLANS.natural_rock;
@@ -218,7 +219,7 @@ fn naples(m: &mut Model, year: i32, lod: Lod) {
         );
     }
 }
-fn prague(m: &mut Model, year: i32, n: usize, ground: impl Fn(Vec2) -> f32) {
+fn prague(m: &mut Model, year: CalendarYear, n: usize, ground: impl Fn(Vec2) -> f32) {
     let wall = &PLANS.prague;
     let early = year < 1135;
     let line: Vec<_> = wall
@@ -422,7 +423,7 @@ fn prague(m: &mut Model, year: i32, n: usize, ground: impl Fn(Vec2) -> f32) {
         }
     }
 }
-fn berlin(m: &mut Model, year: i32, n: usize) {
+fn berlin(m: &mut Model, year: CalendarYear, n: usize) {
     let sandstone = [207, 190, 160];
     if year < 1791 {
         for z in [-13., 13.] {
@@ -556,7 +557,7 @@ fn berlin(m: &mut Model, year: i32, n: usize) {
     }
 }
 pub(super) fn build(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let year = i32::try_from(p.get("year")?.as_i64()?).ok()?;
+    let year = CalendarYear(i32::try_from(p.get("year")?.as_i64()?).ok()?);
     let n = match lod {
         Lod::Full => 24,
         Lod::Mid => 16,
@@ -602,8 +603,8 @@ mod tests {
                 .map(|p| p.x)
                 .fold(f32::NEG_INFINITY, f32::max)
         };
-        assert!(reach(1503) < 150.);
-        assert!(reach(1900) > 315.);
+        assert!(reach(CalendarYear(1503)) < 150.);
+        assert!(reach(CalendarYear(1900)) > 315.);
         assert_eq!(PLANS.borgo.len(), 16);
     }
 

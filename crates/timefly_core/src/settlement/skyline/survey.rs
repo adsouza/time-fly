@@ -16,12 +16,12 @@ struct Footprint {
     half_depth: i32,
     yaw_deg: i32,
     height: i32,
-    start: i32,
-    end: i32,
+    start: CalendarYear,
+    end: CalendarYear,
 }
 
 impl Footprint {
-    fn stands(&self, year: i32) -> bool {
+    fn stands(&self, year: CalendarYear) -> bool {
         year >= self.start && (self.end == 0 || year < self.end)
     }
 
@@ -37,22 +37,22 @@ impl Footprint {
 #[derive(Deserialize)]
 struct Bake {
     origin: [f64; 2],
-    survey_year: i32,
+    survey_year: CalendarYear,
     bounds: Vec<[i32; 4]>,
     buildings: Vec<Footprint>,
 }
 
 struct Group {
     centre: RenderDir,
-    first_year: i32,
+    first_year: CalendarYear,
     buildings: Vec<Footprint>,
 }
 
 struct Survey {
     frame: FrameBasis,
     bounds: Vec<[i32; 4]>,
-    survey_year: i32,
-    first_year: i32,
+    survey_year: CalendarYear,
+    first_year: CalendarYear,
     radius_m: f64,
     max_half_diagonal: f64,
     groups: BTreeMap<[i32; 2], Group>,
@@ -124,7 +124,7 @@ pub(super) fn districts(
     age: YearsBp,
     mut add: impl FnMut(District, [i32; 2], usize, RenderDir),
 ) {
-    let year = age.calendar_year().floor() as i32;
+    let year = age.year();
     let [x, z] = tile.min_m;
     let half = tile.size_m / 2.;
     let tile_centre = basis.local_to_dir(x + half, z + half);
@@ -156,7 +156,7 @@ pub(super) fn districts(
 }
 
 pub(super) fn claims(d: RenderDir, age: YearsBp, margin: f64) -> bool {
-    let year = age.calendar_year().floor() as i32;
+    let year = age.year();
     surveys().iter().any(|s| {
         let reach = (s.radius_m + s.max_half_diagonal + margin) / EARTH_RADIUS_M;
         if year < s.first_year || (d.0 - s.frame.center).length_squared() > reach * reach {
@@ -189,7 +189,7 @@ pub(super) fn claims(d: RenderDir, age: YearsBp, margin: f64) -> bool {
     })
 }
 
-pub(super) fn layout(plan: u16, ij: [i32; 2], year: i32, centre: RenderDir) -> Layout {
+pub(super) fn layout(plan: u16, ij: [i32; 2], year: CalendarYear, centre: RenderDir) -> Layout {
     let s = &surveys()[usize::from(plan)];
     let group = &s.groups[&ij];
     let local = RegionFrame { center: centre }.basis();

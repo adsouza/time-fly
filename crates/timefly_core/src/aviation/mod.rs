@@ -6,6 +6,7 @@ pub use fleet::{Airframe, Engines, Fleet, Gear, Model, Region, Tail, Tier, Wake,
 pub use schedule::{DAY, DaySchedule, Flight, Relation, Stand, Turnaround};
 
 use crate::{
+    deep_time::CalendarYear,
     geo::{geo_to_render, latlon_to_geo},
     region::grid::{Field, RegionSpec},
 };
@@ -27,9 +28,9 @@ const REGION_HALF: f64 = 157000.;
 pub struct Strip {
     pub key: &'static str,
     /// The year shown.
-    pub year: i32,
+    pub year: CalendarYear,
     /// The stop whose table row gave the strip's layout (1929, 1991 or 2026).
-    pub layout: i32,
+    pub layout: CalendarYear,
     pub a: DVec2,
     pub dir: DVec2,
     pub length: f64,
@@ -44,7 +45,7 @@ pub struct Strip {
 #[derive(Clone, Debug)]
 pub struct Airport {
     pub key: &'static str,
-    pub year: i32,
+    pub year: CalendarYear,
     pub daily: f64,
     pub tier: Tier,
     pub fleet: Fleet,
@@ -61,8 +62,8 @@ pub struct Airport {
 /// One table row's place in time: the years it is the row shown for its site, inclusive.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Window {
-    from: i32,
-    until: i32,
+    from: CalendarYear,
+    until: CalendarYear,
     site: usize,
 }
 #[derive(serde::Deserialize)]
@@ -170,8 +171,8 @@ fn windows() -> &'static [Window] {
                     ),
                 };
                 Window {
-                    from,
-                    until,
+                    from: CalendarYear(from),
+                    until: CalendarYear(until),
                     site: site[i],
                 }
             })
@@ -212,7 +213,8 @@ const SLUMP: [(i32, f64); 5] = [
 ];
 /// No airline flew before 1919.
 const FIRST_AIRLINES: i32 = 1919;
-fn traffic(year: i32) -> f64 {
+fn traffic(year: CalendarYear) -> f64 {
+    let year = year.get();
     let i = TRAFFIC.partition_point(|t| t.0 < year);
     if i == 0 {
         return TRAFFIC[0].1;
@@ -227,7 +229,8 @@ fn traffic(year: i32) -> f64 {
 /// the rate moves geometrically from one stop's to the other's (a row's part of its stop's
 /// rows) as world traffic grows; beyond the site's stops it follows world traffic. 1929 fields
 /// keep their 1929 rate: the bigger airports that replaced them carry the growth.
-fn daily_in(i: usize, year: i32) -> f64 {
+fn daily_in(i: usize, year: CalendarYear) -> f64 {
+    let year = year.get();
     let rows = catalog();
     let w = windows();
     let own = &rows[i];
@@ -252,16 +255,16 @@ fn daily_in(i: usize, year: i32) -> f64 {
         * match other {
             Some((stop, there)) if own.2 > 0. && there > 0. => {
                 let part = own.2 / total(own.0).unwrap_or(own.2);
-                let f =
-                    (traffic(year) / traffic(own.0)).ln() / (traffic(stop) / traffic(own.0)).ln();
+                let f = (traffic(CalendarYear(year)) / traffic(CalendarYear(own.0))).ln()
+                    / (traffic(CalendarYear(stop)) / traffic(CalendarYear(own.0))).ln();
                 own.2 * (there * part / own.2).powf(f)
             }
             _ if own.0 == 1929 && year > 1929 => own.2,
-            _ => own.2 * traffic(year) / traffic(own.0),
+            _ => own.2 * traffic(CalendarYear(year)) / traffic(CalendarYear(own.0)),
         }
 }
 pub fn airports(spec: &RegionSpec) -> Vec<Airport> {
-    let year = 2026 - spec.snapshot.0.round() as i32;
+    let year = spec.snapshot.year();
     let basis = spec.frame().basis();
     let center_lat = crate::geo::geo_to_latlon(crate::geo::render_to_geo(spec.center)).0;
     let mut out = vec![];
@@ -304,7 +307,7 @@ pub fn airports(spec: &RegionSpec) -> Vec<Airport> {
             strips.push(Strip {
                 key,
                 year,
-                layout: *date,
+                layout: CalendarYear(*date),
                 a,
                 dir: (b - a) / length,
                 length,
@@ -320,7 +323,7 @@ pub fn airports(spec: &RegionSpec) -> Vec<Airport> {
         }
         let seed = key
             .bytes()
-            .fold(u64::from(spec.seed) ^ (year as u64) << 32, |v, b| {
+            .fold(u64::from(spec.seed) ^ (year.get() as u64) << 32, |v, b| {
                 (v ^ u64::from(b)).wrapping_mul(0x100000001b3)
             });
         let longest = strips
@@ -756,7 +759,11 @@ mod tests {
             let day = a.schedule(0);
             for t in &day.turnarounds {
                 let s = &a.strips[t.strip];
-                assert!(t.model.in_service(*year), "{key} {:?}", t.model);
+                assert!(
+                    t.model.in_service(CalendarYear(*year)),
+                    "{key} {:?}",
+                    t.model
+                );
                 assert!(t.model.fits(s.length, s.surface), "{key} {:?}", t.model);
             }
             requested += day.requested;
@@ -949,7 +956,12 @@ mod tests {
                     let day = a.schedule(0);
                     assert!(day.shortfall == 0, "{year} {}", a.key);
                     for t in &day.turnarounds {
-                        assert!(t.model.in_service(year), "{year} {} {:?}", a.key, t.model);
+                        assert!(
+                            t.model.in_service(CalendarYear(year)),
+                            "{year} {} {:?}",
+                            a.key,
+                            t.model
+                        );
                     }
                 }
             }

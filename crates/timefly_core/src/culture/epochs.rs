@@ -9,7 +9,7 @@
 //!
 //! The Holocene never captions: it holds all of history, and the culture captions cover it.
 
-use crate::deep_time::{BP_REFERENCE_YEAR_CE, PRESENT_YEAR_CE, YearsBp};
+use crate::deep_time::YearsBp;
 
 /// One epoch: its name, the larger unit it belongs to, and its base (oldest edge).
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -114,7 +114,7 @@ const ON_BOUNDARY: f64 = 1.0e-4;
 /// The index into [`EPOCHS`] of the epoch at `age`, or `None` in the Holocene. An age on a
 /// boundary is the older epoch's last moment: the 66 Ma world is the Late Cretaceous's end.
 pub fn epoch_at(age: YearsBp) -> Option<usize> {
-    let ma = (age.0 - (PRESENT_YEAR_CE - BP_REFERENCE_YEAR_CE) as f64) / 1.0e6;
+    let ma = age.bp_1950() / 1.0e6;
     let past = |boundary: f64| ma > boundary * (1.0 - ON_BOUNDARY);
     if !past(HOLOCENE_BASE_MA) {
         return None;

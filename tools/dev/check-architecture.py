@@ -154,6 +154,34 @@ WRITERS = {
     "TerrainScene": {"terrain/mod.rs"},
     "SettlementTiles": {"settlement/pools.rs", "settlement/tiles.rs"},
     "LandmarkObstacles": {"landmarks/mod.rs", "landmarks/wall_scene.rs"},
+    # The cameras: each world's camera system aims its own; navigation hands the look from one
+    # world to the other on a dive or climb; a bug shot's repro restores the captured ones; the
+    # globe bench points the globe camera along its path.
+    "GlobeLook": {"globe_flight.rs", "region/navigate/mod.rs", "application/snapshot.rs", "bench/globe.rs"},
+    "GlobeChase": {"globe_flight.rs", "region/navigate/mod.rs", "application/snapshot.rs"},
+    "FlyChase": {"fly_camera/chase.rs", "region/navigate/mod.rs", "application/snapshot.rs"},
+    # The keys and pointer set the fly's intent; navigation clears it across a swap; the journey
+    # bench scripts it.
+    "FlightIntent": {"flight_input/mod.rs", "region/navigate/mod.rs", "bench/journey/mod.rs"},
+    # Navigation lowers terrain detail and thickens the cloud for a swap; their owners restore them.
+    "TerrainSettings": {"terrain/mod.rs", "region/navigate/mod.rs"},
+    "CloudDensity": {"cloud.rs", "region/navigate/mod.rs"},
+    # The region bench resets the counters it reads between regions.
+    "RockStats": {"voxel.rs", "bench/region/mod.rs"},
+    "PlantTiles": {"plants/tiles.rs", "bench/region/mod.rs"},
+    # The world-consistency check rebuilds the scenes it compares.
+    "VesselRoutes": {"ships/mod.rs", "world_consistency.rs"},
+    "PlantView": {"plants/tiles.rs", "world_consistency.rs"},
+    # Inserted once at startup from the launch flags or the saved window; then one owner.
+    "PoliticalMap": {"globe/political.rs", "lib.rs"},
+    "PendingWindowRestore": {"window_memory.rs", "lib.rs"},
+    "LaunchRegion": {"region/launch.rs", "lib.rs"},
+    # A notice's buttons and the status line's fields take the keyboard focus.
+    "InputFocus": {"ui/status.rs", "diagnostics/notice.rs"},
+    # A headless capture sets the globe's relief and debug view for its shot; the globe bench
+    # turns layers off.
+    "GlobeExaggeration": {"globe_flight.rs", "globe/capture.rs"},
+    "GlobeDebugView": {"globe/capture.rs", "bench/globe.rs"},
 }
 
 
@@ -205,9 +233,59 @@ RAW_AGES = re.compile(
 )
 RAW_AGE_FILES = ("ui/", "args.rs")
 
+# A calendar year is a `deep_time::CalendarYear`, made by `YearsBp::year` (the one rounding rule:
+# floor) or read from a table (`chronology_year` for tables with no year zero). No bare `i32`
+# year fields or parameters, no hand rounding of `calendar_year()`, no sums with
+# `PRESENT_YEAR_CE` outside `deep_time` (review 3 §1). The UI and the launch flags format and
+# parse raw input.
+RAW_YEARS = re.compile(
+    r"\b[a-z_]*year[a-z_]*\s*:\s*(?:Option<\s*)?(?:&\s*)?i32\b"
+    r"|calendar_year\(\)\s*\.\s*(?:floor|round|ceil|trunc)\(\)\s*as\s+i32"
+    r"|\bPRESENT_YEAR_CE\s*-"
+    r"|\bf64::from\(\s*(?:[\w:]+::)*PRESENT_YEAR_CE\s*\)\s*-"
+)
+RAW_YEAR_FILES = ("deep_time.rs",)
+
+# Presentation modules import each other freely, but not both ways: a pair that imports each
+# other is one module split in two, or shares a piece that belongs in a module of its own (review
+# 3 §2.1). These pairs still do, each to be untangled; the list only shrinks, and a pair that no
+# longer imports both ways must leave it.
+PRESENTATION_CYCLES = {
+    ("audio", "ui"),
+    ("boulders", "plants"),
+    ("boulders", "terrain"),
+    ("cloud", "globe"),
+    ("cloud", "terrain"),
+    ("creature", "globe"),
+    ("creature", "terrain"),
+    ("globe", "terrain"),
+    ("globe", "ui"),
+    ("plants", "railways"),
+    ("plants", "settlement"),
+    ("plants", "ships"),
+    ("plants", "terrain"),
+    ("plants", "voxel"),
+    ("plants", "wildlife"),
+    ("railways", "settlement"),
+    ("railways", "terrain"),
+    ("scatter", "terrain"),
+    ("settlement", "ships"),
+    ("settlement", "wildlife"),
+    ("ships", "wildlife"),
+    ("sky", "terrain"),
+    ("terrain", "volcano"),
+    ("terrain", "water"),
+}
+
+# The benches drive the game from outside: production code never reads them (review 3 §2.1).
+BENCH_IMPORTERS = ("bench/", "lib.rs", "main.rs", "args.rs")
+
 SPEC = ROOT.parent / "docs" / "superpowers" / "specs" / "2026-11-21-time-fly-design.md"
 TABLE_BEGIN = "<!-- contexts: generated from tools/dev/check-architecture.py, do not edit by hand -->"
 TABLE_END = "<!-- /contexts -->"
+ARCHITECTURE = ROOT.parent / "ARCHITECTURE.md"
+LAYERS_BEGIN = "<!-- layers: generated from tools/dev/check-architecture.py, do not edit by hand -->"
+LAYERS_END = "<!-- /layers -->"
 
 # Message types that are not domain events, so the aspect does not log them (spec §20).
 QUIET_MESSAGES = {
@@ -433,6 +511,8 @@ def violations(core_root=CORE, app_root=APP, flow_root=FLOW, check_shell_modules
         for module in sorted(shell_modules - SHELL_LAYERS):
             yield f"shell module {module} needs a layer entry (STATE_LAYER/ADAPTERS/PRESENTATION/SHELL_SUPPORT)"
     pure_roots = [core_root] + ([flow_root] if flow_root and (flow_root / "src").exists() else [])
+    shell_imports = {}
+    seams_used = set()
     for crate in (*pure_roots, app_root):
         for path in sorted((crate / "src").rglob("*.rs")):
             relative = path.relative_to(crate / "src")
@@ -456,6 +536,18 @@ def violations(core_root=CORE, app_root=APP, flow_root=FLOW, check_shell_modules
             for target in denied:
                 if re.search(rf"\b(?:crate|super)::{target}\b", source):
                     yield f"{relative} cannot import {target}"
+            if crate == app_root:
+                imported = {
+                    target for target in re.findall(r"\bcrate::(\w+)", source) if target != module
+                }
+                if not path.stem.endswith("_tests"):
+                    shell_imports.setdefault(module, set()).update(imported & SHELL_LAYERS)
+                for seams in (LAYER_SEAMS, ADAPTER_SEAMS):
+                    for target in seams.get(relative.as_posix(), ()):
+                        if re.search(rf"\b(?:crate|super)::{target}\b", source):
+                            seams_used.add((relative.as_posix(), target))
+                if "bench" in imported and not relative.as_posix().startswith(BENCH_IMPORTERS):
+                    yield f"{relative} cannot import bench; a bench drives the game, the game never reads it"
             if crate == app_root and module in STATE_LAYER:
                 for target in PRESENTATION:
                     if target in denied or target in LAYER_SEAMS.get(relative.as_posix(), ()):
@@ -471,12 +563,36 @@ def violations(core_root=CORE, app_root=APP, flow_root=FLOW, check_shell_modules
             if crate == app_root and not relative.as_posix().startswith(RAW_AGE_FILES):
                 for raw in RAW_AGES.finditer(source):
                     yield f"{relative}: `{raw.group()}` should be a YearsBp (or calendar_year)"
+            if not path.stem.endswith("_tests") and not relative.as_posix().startswith(RAW_YEAR_FILES) and not (
+                crate == app_root and relative.as_posix().startswith(RAW_AGE_FILES)
+            ):
+                for raw in RAW_YEARS.finditer(source):
+                    # The shell's sums with the present are already ages done by hand (above).
+                    if crate == app_root and RAW_AGES.fullmatch(raw.group()):
+                        continue
+                    yield f"{relative}: `{raw.group()}` should be a CalendarYear (YearsBp::year)"
             if crate == app_root:
                 for state, allowed in WRITERS.items():
                     if relative.as_posix() in allowed:
                         continue
                     if writes(source, state):
                         yield f"{relative} must use the application writer for {state}"
+    cycles = {
+        (a, b)
+        for a in PRESENTATION
+        for b in shell_imports.get(a, ())
+        if a < b and b in PRESENTATION and a in shell_imports.get(b, ())
+    }
+    for a, b in sorted(cycles - PRESENTATION_CYCLES):
+        yield f"presentation modules {a} and {b} import each other; move what they share into its own module"
+    if check_shell_modules:
+        for a, b in sorted(PRESENTATION_CYCLES - cycles):
+            yield f"PRESENTATION_CYCLES lists {a} and {b}, which no longer import each other; remove the pair"
+        for seams in (LAYER_SEAMS, ADAPTER_SEAMS):
+            for file, targets in seams.items():
+                for target in sorted(targets):
+                    if (file, target) not in seams_used:
+                        yield f"the seam {file} -> {target} is no longer used; remove it"
     if app_root.exists():
         yield from aspect_violations(app_root)
 
@@ -497,6 +613,38 @@ def context_table(contexts=CONTEXTS, owns=OWNS):
             uses = ["shared"] + sorted(contexts[name] - SHARED)
         rows.append(f"| `{name}` | {owns[name]} | {', '.join(uses) or '–'} |")
     return "\n".join(rows)
+
+
+def layer_table():
+    """ARCHITECTURE.md's table of the game crate's layers, from the lists above."""
+    rows = ["| Layer | Modules |", "|---|---|"]
+    for name, modules in (
+        ("State and use cases", STATE_LAYER),
+        ("Adapters", ADAPTERS),
+        ("Presentation", PRESENTATION),
+        ("Support & tools", SHELL_SUPPORT),
+    ):
+        rows.append(f"| {name} | {', '.join(f'`{m}`' for m in sorted(modules))} |")
+    return "\n".join(rows)
+
+
+def between(text, begin, end):
+    try:
+        start = text.index(begin) + len(begin)
+        return text[start:text.index(end, start)].strip("\n")
+    except ValueError:
+        return None
+
+
+def architecture_violations(architecture=ARCHITECTURE):
+    if not architecture.exists():
+        return
+    table = between(architecture.read_text(), LAYERS_BEGIN, LAYERS_END)
+    if table is None:
+        yield f"{architecture.name}: the layer table markers are missing"
+    elif table != layer_table():
+        yield (f"{architecture.name}: the layer table is out of date; run "
+               "tools/dev/check-architecture.py --write-context-table")
 
 
 def spec_table(text):
@@ -554,11 +702,16 @@ def spec_violations(spec=SPEC, contexts=CONTEXTS, owns=OWNS):
                "tools/dev/check-architecture.py --write-context-table")
 
 
-def write_context_table(spec=SPEC):
-    text = spec.read_text()
-    start = text.index(TABLE_BEGIN) + len(TABLE_BEGIN)
-    end = text.index(TABLE_END, start)
-    spec.write_text(text[:start] + "\n" + context_table() + "\n" + text[end:])
+def write_context_table(spec=SPEC, architecture=ARCHITECTURE):
+    """Rewrites the generated tables: spec §19's contexts and ARCHITECTURE.md's layers."""
+    for path, begin, end, table in (
+        (spec, TABLE_BEGIN, TABLE_END, context_table()),
+        (architecture, LAYERS_BEGIN, LAYERS_END, layer_table()),
+    ):
+        text = path.read_text()
+        start = text.index(begin) + len(begin)
+        stop = text.index(end, start)
+        path.write_text(text[:start] + "\n" + table + "\n" + text[stop:])
 
 
 def check_negative_examples():
@@ -601,6 +754,19 @@ def check_negative_examples():
             "fn shown(age: f64, age_years: f64) -> f64 { "
             "f64::from(PRESENT_YEAR_CE - 1500) + f64::from(PRESENT_YEAR_CE) - age_years }"
         )
+        (core / "src/landmarks.rs").write_text(
+            "pub struct Site { pub from_year: i32, until_year: Option<i32> } "
+            "fn at(age: YearsBp) -> i32 { let y = age.calendar_year().round() as i32; "
+            "f64::from(PRESENT_YEAR_CE) - 3.0; y } "
+            "#[cfg(test)] mod tests { fn t(year: i32) {} }"
+        )
+        (app / "src/railways.rs").write_text(
+            "fn active(year: i32) -> bool { true } "
+            "fn now(s: YearsBp) -> i32 { s.calendar_year().floor() as i32 } "
+            "use crate::{terrain::Scene, bench::region::RegionBench};"
+        )
+        (app / "src/airports.rs").write_text("use crate::art::Palette;")
+        (app / "src/art.rs").write_text("fn hangar() -> crate::airports::Hangar { todo!() }")
         (app / "src/braces.rs").write_text(
             "#[cfg(test)] mod tests { fn t() { let open = \"{\"; let c = '{'; /* { */ } } "
             "fn go(next: ResMut<NextState< crate::region::RegionState >>) {}"
@@ -648,6 +814,14 @@ def check_negative_examples():
             "write.rs: std::fs::write outside storage needs an #[instrument]ed fn",
             "event.rs: domain event Lost must be registered through DiagnosticsAppExt",
             "event.rs: state Mode must be registered through DiagnosticsAppExt::add_logged_state",
+            "landmarks.rs: `from_year: i32` should be a CalendarYear (YearsBp::year)",
+            "landmarks.rs: `until_year: Option<i32` should be a CalendarYear (YearsBp::year)",
+            "landmarks.rs: `calendar_year().round() as i32` should be a CalendarYear (YearsBp::year)",
+            "landmarks.rs: `f64::from(PRESENT_YEAR_CE) -` should be a CalendarYear (YearsBp::year)",
+            "railways.rs: `year: i32` should be a CalendarYear (YearsBp::year)",
+            "railways.rs: `calendar_year().floor() as i32` should be a CalendarYear (YearsBp::year)",
+            "railways.rs cannot import bench; a bench drives the game, the game never reads it",
+            "presentation modules airports and art import each other; move what they share into its own module",
         }
         actual = set(violations(core, app, flow_root=None, check_shell_modules=False))
         if actual != expected:
@@ -690,7 +864,8 @@ if __name__ == "__main__":
         sys.exit()
     if "--write-context-table" in sys.argv:
         write_context_table()
-    errors = list(violations()) + list(spec_violations()) + list(packaging_bake_violations())
+    errors = (list(violations()) + list(spec_violations()) + list(architecture_violations())
+              + list(packaging_bake_violations()))
     if errors:
         sys.exit("\n".join(errors))
     check_negative_examples()

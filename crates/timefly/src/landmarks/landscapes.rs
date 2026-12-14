@@ -4,6 +4,7 @@ use bevy::{math::DVec2, prelude::*};
 use serde::Deserialize;
 use serde_json::{Map, Value};
 use std::{collections::HashMap, sync::LazyLock};
+use timefly_core::deep_time::CalendarYear;
 
 use super::models::{Collider, Lod, Model, text};
 use super::pagan::GroundGrid;
@@ -87,7 +88,7 @@ pub(super) fn landscape(params: &Map<String, Value>, lod: Lod) -> Option<Model> 
             grid.at(x, z) - reference
         })
     };
-    let year = params.get("phase")?.as_i64()? as i32;
+    let year = CalendarYear(params.get("phase")?.as_i64()? as i32);
     let detail = match lod {
         Lod::Far => 0,
         Lod::Mid => 1,

@@ -1,6 +1,7 @@
 //! Corrections in metres in each deck's frame. Only move stations on an
 //! existing, active route. Keep the surveyed grade beyond the abutments.
 use super::*;
+use timefly_core::deep_time::CalendarYear;
 
 fn blend(raw: f64, fitted: f64, t: f64) -> f64 {
     let t = t.clamp(0., 1.);
@@ -114,7 +115,7 @@ pub(super) fn join(
 }
 
 impl RailCrossing {
-    pub(super) fn nearby(&self, a: DVec2, b: DVec2, year: i32, tram: bool) -> bool {
+    pub(super) fn nearby(&self, a: DVec2, b: DVec2, year: CalendarYear, tram: bool) -> bool {
         let p = &self.site;
         let delta = b - a;
         let t = (p.centre - a).dot(delta) / delta.length_squared();
@@ -133,7 +134,7 @@ impl RailCrossing {
         &self,
         p: DVec2,
         unit: DVec2,
-        year: i32,
+        year: CalendarYear,
         tram: bool,
     ) -> Option<(DVec2, Option<f32>)> {
         let site = &self.site;
@@ -167,7 +168,7 @@ impl RailClearance {
         crossings: &[RailCrossing],
         a: DVec2,
         b: DVec2,
-        year: i32,
+        year: CalendarYear,
         tram: bool,
         surveyed: bool,
     ) {
@@ -244,7 +245,7 @@ mod tests {
         assert!(carries_tracks(&site));
         let mut field = RailClearance::default();
         let spans = [RailCrossing { site, road: None }];
-        field.reserve_track(&spans, a, b, 2026, false, true);
+        field.reserve_track(&spans, a, b, CalendarYear(2026), false, true);
         assert!(field.overlaps_building(&lane));
         assert!(!field.overlaps_building(&old));
 
@@ -254,7 +255,7 @@ mod tests {
             &spans,
             site.point(-824., -14.),
             site.point(-312., -12.),
-            1932,
+            CalendarYear(1932),
             false,
             false,
         );

@@ -16,7 +16,7 @@ fn at(id: &str, year: i32) -> Model {
         .stages
         .iter()
         .rev()
-        .find(|s| s.from <= year)
+        .find(|s| s.from.chronology() <= year)
         .unwrap();
     build(&stage.model, &stage.params, Lod::Full).unwrap()
 }

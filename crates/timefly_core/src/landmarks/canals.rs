@@ -29,7 +29,7 @@
 //! - **Keep off:** the works index keeps houses and plants off every canal standing at the
 //!   region's age and its banks ([`crate::works::Work::Canal`], [`BANK_M`]).
 
-use crate::deep_time::YearsBp;
+use crate::deep_time::{CalendarYear, YearsBp};
 use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::landmarks::marks::Mark;
 use crate::region::REGION_SIZE_M;
@@ -146,10 +146,12 @@ pub enum State {
     Gone,
 }
 
-/// A dated stage of a reach: from its calendar year (negative BCE) until the next.
+/// A dated stage of a reach: from its calendar year (written negative BCE, no year zero) until
+/// the next.
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 pub struct Stage {
-    pub from: i32,
+    #[serde(with = "crate::deep_time::chronology_year")]
+    pub from: CalendarYear,
     pub state: State,
     /// The width (m) in this stage, where it differs from the reach's own (today's).
     #[serde(default)]
@@ -206,7 +208,7 @@ pub enum TableError {
     DuplicateReach(String),
     NoStages(String),
     StagesOutOfOrder(String),
-    NoSources(String, i32),
+    NoSources(String, CalendarYear),
     BadSize(String),
     BadLevel(String),
 }
@@ -297,7 +299,7 @@ pub struct Look {
 
 /// How `reach` stands in calendar year `year`: its last stage begun by then, or `None` before
 /// its first stage and once it is gone.
-pub fn look_at(reach: &Reach, year: i32) -> Option<Look> {
+pub fn look_at(reach: &Reach, year: CalendarYear) -> Option<Look> {
     let stage = reach.stages.iter().take_while(|s| s.from <= year).last()?;
     (stage.state != State::Gone).then(|| Look {
         state: stage.state,
@@ -325,7 +327,7 @@ pub struct Piece {
 /// The pieces of the reaches in `courses` that stand at the region's age, each an unbroken run
 /// of its course within the region (and a margin), in the table's order.
 pub fn for_region(courses: &Courses, spec: &RegionSpec) -> Vec<Piece> {
-    let year = spec.snapshot.calendar_year().round() as i32;
+    let year = spec.snapshot.year();
     let basis = spec.frame().basis();
     let limit = REGION_SIZE_M / 2.0 + EDGE_MARGIN_M;
     let mut out = Vec::new();
@@ -637,7 +639,7 @@ pub fn near(
     age: YearsBp,
     radius_m: f64,
 ) -> Option<(&'static Canal, String, f64)> {
-    let year = age.calendar_year().round() as i32;
+    let year = age.year();
     let k = at[0].to_radians().cos();
     let m = 111_195.0;
     let to = |q: [f64; 2]| DVec2::new((q[1] - at[1]) * k * m, (q[0] - at[0]) * m);

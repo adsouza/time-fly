@@ -7,7 +7,7 @@ pub(crate) use landscape::mark_landscapes;
 mod relief;
 use super::frame::{EARTH_RADIUS_M, RegionFrame};
 use super::grid::RegionSpec;
-use crate::deep_time::YearsBp;
+use crate::deep_time::{CalendarYear, YearsBp};
 use crate::geo::{RenderDir, geo_to_render, latlon_to_geo};
 use serde::Deserialize;
 use std::sync::LazyLock;
@@ -140,8 +140,8 @@ pub enum ActivityKind {
 #[serde(deny_unknown_fields)]
 struct Activity {
     kind: ActivityKind,
-    from: i32,
-    to: i32,
+    from: CalendarYear,
+    to: CalendarYear,
     /// Ash-grey rather than steam-white (D5).
     #[serde(default)]
     ash: bool,

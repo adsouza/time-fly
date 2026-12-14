@@ -31,24 +31,30 @@ fn spec(year: i32) -> RegionSpec {
 fn masonry_stands_then_wears_then_falls() {
     let s = badaling(Build::Masonry, Era::Ming);
     let far = [40.35417, 115.9]; // outside every restoration
-    assert!(look_at(&s, 1400, far).is_none());
-    let l = look_at(&s, 1526, far).unwrap();
+    assert!(look_at(&s, CalendarYear(1400), far).is_none());
+    let l = look_at(&s, CalendarYear(1526), far).unwrap();
     assert_eq!(l.condition, Condition::Standing);
     assert!(!l.towers, "Qi Jiguang's hollow towers come in 1569");
     assert_eq!(l.caption, "Ming wall, built from 1474");
-    let l = look_at(&s, 1776, far).unwrap();
+    let l = look_at(&s, CalendarYear(1776), far).unwrap();
     assert_eq!(l.condition, Condition::Worn);
     assert!(l.towers);
     assert_eq!(l.caption, "Ming wall, unkept since 1644");
-    assert_eq!(look_at(&s, 1929, far).unwrap().condition, Condition::Ruin);
+    assert_eq!(
+        look_at(&s, CalendarYear(1929), far).unwrap().condition,
+        Condition::Ruin
+    );
 }
 
 #[test]
 fn restored_stretches_stand_from_their_year() {
     let s = badaling(Build::Masonry, Era::Ming);
     let at = [40.35417, 116.00694];
-    assert_eq!(look_at(&s, 1929, at).unwrap().condition, Condition::Ruin);
-    let l = look_at(&s, 1991, at).unwrap();
+    assert_eq!(
+        look_at(&s, CalendarYear(1929), at).unwrap().condition,
+        Condition::Ruin
+    );
+    let l = look_at(&s, CalendarYear(1991), at).unwrap();
     assert_eq!(l.condition, Condition::Restored);
     assert_eq!(l.caption, "Badaling, restored 1952–1957");
     // 2.5 km away the wall is still a ruin.
@@ -57,7 +63,7 @@ fn restored_stretches_stand_from_their_year() {
         116.00694 + 2_500.0 / (111_195.0 * 40.354_f64.to_radians().cos()),
     ];
     assert_eq!(
-        look_at(&s, 2026, beyond).unwrap().condition,
+        look_at(&s, CalendarYear(2026), beyond).unwrap().condition,
         Condition::Ruin
     );
 }
@@ -66,21 +72,30 @@ fn restored_stretches_stand_from_their_year() {
 fn earth_and_trench_decay_on_their_own_clocks() {
     let han = badaling(Build::Earth, Era::Han);
     let p = [40.0, 100.0];
-    assert_eq!(look_at(&han, 26, p).unwrap().condition, Condition::Standing);
-    assert_eq!(look_at(&han, 1026, p).unwrap().condition, Condition::Ruin);
     assert_eq!(
-        look_at(&han, 26, p).unwrap().caption,
+        look_at(&han, CalendarYear(26), p).unwrap().condition,
+        Condition::Standing
+    );
+    assert_eq!(
+        look_at(&han, CalendarYear(1026), p).unwrap().condition,
+        Condition::Ruin
+    );
+    assert_eq!(
+        look_at(&han, CalendarYear(26), p).unwrap().caption,
         "Han wall, built around 110 BCE"
     );
     let jin = badaling(Build::Trench, Era::Jin);
-    assert!(look_at(&jin, 1026, p).is_none());
+    assert!(look_at(&jin, CalendarYear(1026), p).is_none());
     assert_eq!(
-        look_at(&jin, 1200, p).unwrap().condition,
+        look_at(&jin, CalendarYear(1200), p).unwrap().condition,
         Condition::Standing
     );
-    assert_eq!(look_at(&jin, 1526, p).unwrap().condition, Condition::Ruin);
     assert_eq!(
-        look_at(&jin, 1526, p).unwrap().caption,
+        look_at(&jin, CalendarYear(1526), p).unwrap().condition,
+        Condition::Ruin
+    );
+    assert_eq!(
+        look_at(&jin, CalendarYear(1526), p).unwrap().caption,
         "Jin border trench, dug 1123–1198"
     );
 }
@@ -162,16 +177,18 @@ fn near_finds_the_wall_and_its_caption() {
 #[test]
 fn captions_name_the_wall_and_its_stage() {
     let s = badaling(Build::Masonry, Era::Ming);
-    let look = look_at(&s, 1600, [40.5, 117.0]).expect("built");
+    let look = look_at(&s, CalendarYear(1600), [40.5, 117.0]).expect("built");
     assert_eq!(
         caption_text(&look),
         "Great Wall · Ming wall, built from 1474"
     );
-    let later = look_at(&s, 1700, [40.5, 117.0]).expect("built");
+    let later = look_at(&s, CalendarYear(1700), [40.5, 117.0]).expect("built");
     assert_ne!(look.code(), later.code());
     assert_eq!(
         look.code(),
-        look_at(&s, 1610, [40.5, 117.0]).unwrap().code()
+        look_at(&s, CalendarYear(1610), [40.5, 117.0])
+            .unwrap()
+            .code()
     );
 }
 
@@ -180,7 +197,7 @@ fn sections_meeting_at_a_node_carry_on_into_the_straightest() {
     let section = |points: Vec<[f64; 2]>| Section {
         era: Era::Ming,
         build: Build::Earth,
-        built: 1474,
+        built: CalendarYear(1474),
         points,
         inside: None,
     };
@@ -220,7 +237,7 @@ fn long_runs_are_cut_short_and_pieces_mitre_into_their_neighbours() {
     let s = Section {
         era: Era::Jin,
         build: Build::Trench,
-        built: 1123,
+        built: CalendarYear(1123),
         points: vec![[40.35, 115.98], [40.35, 116.015], [40.36, 116.02]],
         inside: None,
     };
@@ -248,7 +265,7 @@ fn verges_cover_the_course_in_few_straight_runs() {
         build: Build::Masonry,
         look: look_at(
             &badaling(Build::Masonry, Era::Ming),
-            2026,
+            CalendarYear(2026),
             [40.35417, 115.9],
         )
         .unwrap(),

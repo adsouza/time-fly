@@ -20,10 +20,10 @@ fn database_is_well_formed_and_unknown_dates_are_present_only() {
         assert!(l.points.len() >= 2 && l.speed > 0.);
         assert_eq!(l.points[0][8], 0);
         assert_eq!(l.points.last().unwrap()[8], 0);
-        assert!(l.active(PRESENT_YEAR_CE));
-        assert!(!l.active(1911));
+        assert!(l.active(CalendarYear::PRESENT));
+        assert!(!l.active(CalendarYear(1911)));
         if l.opened == 0 {
-            assert!(!l.active(PRESENT_YEAR_CE - 1));
+            assert!(!l.active(CalendarYear(PRESENT_YEAR_CE - 1)));
         }
         let mut length = 0.;
         for pair in l.points.windows(2) {
@@ -66,7 +66,10 @@ fn six_cities_open_in_stages_and_project_into_the_right_region() {
     ] {
         for &(id, year) in openings {
             let l = line(id);
-            assert!(!l.active(year - 1) && l.active(year), "{id}");
+            assert!(
+                !l.active(CalendarYear(year - 1)) && l.active(CalendarYear(year)),
+                "{id}"
+            );
             assert!(l.nearby(&frame(lat, lon), DVec2::ZERO).is_some(), "{id}");
             assert!(l.nearby(&frame(0., 0.), DVec2::ZERO).is_none());
         }

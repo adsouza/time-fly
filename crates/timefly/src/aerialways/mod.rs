@@ -18,6 +18,7 @@ use std::{
     collections::BTreeMap,
     sync::{Arc, Weak},
 };
+use timefly_core::deep_time::CalendarYear;
 use timefly_core::{
     deep_time::PRESENT_YEAR_CE,
     geo::{geo_to_render, latlon_to_geo},
@@ -72,7 +73,7 @@ fn lines() -> impl Iterator<Item = Line> {
 }
 
 impl Line {
-    fn active(self, year: i32) -> bool {
+    fn active(self, year: CalendarYear) -> bool {
         year == PRESENT_YEAR_CE || (self.opened != 0 && year >= i32::from(self.opened))
     }
 
@@ -135,7 +136,7 @@ fn sync(
         return;
     }
     state.center = eye;
-    let year = scene.grid.spec.snapshot.calendar_year().floor() as i32;
+    let year = scene.grid.spec.snapshot.year();
     let basis = scene.grid.spec.frame().basis();
     let mut old = std::mem::take(&mut state.roots);
     for line in lines().filter(|l| l.active(year)) {

@@ -42,7 +42,7 @@ use std::sync::Arc;
 use super::Style;
 use super::footprint::{CityFootprint, footprint_of, region_footprints, region_key, wet_at};
 use super::recorded::{RecordedCity, shipped_cities};
-use crate::deep_time::YearsBp;
+use crate::deep_time::{CalendarYear, YearsBp};
 use crate::geo::{geo_to_latlon, geo_to_render, render_to_geo};
 use crate::landmarks::lines::{Build, Era, Section, Sections};
 use crate::region::grid::RegionGrid;
@@ -149,7 +149,7 @@ fn demolished(city: &RecordedCity) -> Option<f64> {
 pub struct CityWall {
     pub name: String,
     pub build: Build,
-    pub built: i32,
+    pub built: CalendarYear,
     pub runs: Vec<Vec<[f64; 2]>>,
     /// A point `[lat, lon]` inside its ring (the ring's centroid), its parapets facing away.
     pub inside: [f64; 2],
@@ -172,9 +172,9 @@ pub fn walls(grid: &RegionGrid) -> Vec<CityWall> {
                 if city.occupation.as_ref().is_some_and(|o| o.wall.is_some()) {
                     // The archaeological course replaces the generated ring even before the
                     // Romans built it. After the medieval realignment the later rule takes over.
-                    wall.until.is_none_or(|end| year < f64::from(end))
+                    wall.until.is_none_or(|end| year < end.as_f64())
                 } else {
-                    year >= f64::from(wall.built)
+                    year >= wall.built.as_f64()
                 }
             }) {
                 return None;
@@ -250,7 +250,7 @@ fn wall_of(
     (!runs.is_empty()).then(|| CityWall {
         name: fp.name.clone(),
         build: rule.build,
-        built: built as i32,
+        built: CalendarYear(built as i32),
         runs,
         inside: to_latlon(centroid(&ring)),
     })
@@ -265,9 +265,9 @@ pub struct TracedWall {
     /// Its box: centre `[lat, lon]` and half sides (m) east-west and north-south.
     pub at: [f64; 2],
     pub half_m: [f64; 2],
-    pub built: i32,
+    pub built: CalendarYear,
     /// The year it came down, if it did.
-    pub until: Option<i32>,
+    pub until: Option<CalendarYear>,
     pub build: Build,
 }
 
@@ -281,11 +281,16 @@ impl TracedWall {
 
     /// Whether it stands in calendar `year`.
     pub fn stands(&self, year: f64) -> bool {
-        year >= f64::from(self.built) && self.until.is_none_or(|u| year < f64::from(u))
+        year >= self.built.as_f64() && self.until.is_none_or(|u| year < u.as_f64())
     }
 }
 
 const M_PER_DEG: f64 = 111_195.0;
+
+/// A year written the chronology's way (negative BCE, no year zero).
+fn chronology(v: &serde_json::Value) -> Option<CalendarYear> {
+    CalendarYear::from_chronology(i32::try_from(v.as_i64()?).ok()?)
+}
 
 /// Parses `walls.json` (module docs).
 pub fn traced_from_json(text: &str) -> Result<Vec<TracedWall>, String> {
@@ -308,8 +313,11 @@ pub fn traced_from_json(text: &str) -> Result<Vec<TracedWall>, String> {
                 city: w["city"].as_str().map(str::to_owned),
                 at: pair(&w["at"]).ok_or_else(|| bad("at"))?,
                 half_m: [half[0] * 1000.0, half[1] * 1000.0],
-                built: w["built"].as_i64().ok_or_else(|| bad("built"))? as i32,
-                until: w["until"].as_i64().map(|u| u as i32),
+                built: chronology(&w["built"]).ok_or_else(|| bad("built"))?,
+                until: match &w["until"] {
+                    serde_json::Value::Null => None,
+                    until => Some(chronology(until).ok_or_else(|| bad("until"))?),
+                },
                 build: match w["build"].as_str() {
                     Some("masonry") => Build::Masonry,
                     Some("earth") => Build::Earth,

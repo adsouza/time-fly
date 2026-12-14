@@ -3,7 +3,7 @@
 use proptest::prelude::*;
 
 use super::*;
-use crate::deep_time::{StopCatalog, YearsBp};
+use crate::deep_time::{CalendarYear, StopCatalog, YearsBp};
 use crate::geo::{GeoDir, latlon_to_geo};
 
 fn chron() -> &'static Chronology {
@@ -748,7 +748,7 @@ fn the_wall_captions_by_its_nearest_stretch() {
     let section = Section {
         era: Era::Ming,
         build: Build::Masonry,
-        built: 1474,
+        built: CalendarYear(1474),
         points: (0..=60)
             .map(|i| [40.35417, 115.99 + 0.001 * f64::from(i)])
             .collect(),

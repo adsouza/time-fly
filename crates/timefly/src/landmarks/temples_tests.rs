@@ -9,7 +9,7 @@ fn stage(id: &str, year: i32) -> Map<String, Value> {
         .unwrap_or_else(|| panic!("{id}"))
         .stages
         .iter()
-        .find(|s| s.from == year)
+        .find(|s| s.from.chronology() == year)
         .unwrap_or_else(|| panic!("{id} {year}"))
         .params
         .clone()

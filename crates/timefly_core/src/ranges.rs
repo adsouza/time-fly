@@ -2,7 +2,6 @@
 //! of present-day latitude and longitude, each optionally limited in time.
 //! Dates are either years before present (`since`, `until`) or calendar years
 //! (`since_ce`, `until_ce`), and every limit is inclusive.
-use crate::deep_time::PRESENT_YEAR_CE;
 use serde::Deserialize;
 
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
@@ -42,7 +41,7 @@ impl Area {
 
     /// Whether `age` (years before present) is within the box's dates.
     pub fn dated(&self, age: f64) -> bool {
-        let year = f64::from(PRESENT_YEAR_CE) - age;
+        let year = crate::deep_time::YearsBp(age).calendar_year();
         self.since.is_none_or(|y| age <= y)
             && self.until.is_none_or(|y| age >= y)
             && self.since_ce.is_none_or(|y| year >= y)
@@ -110,7 +109,7 @@ mod tests {
         assert!(!a.contains(30000., -0.8, -91.), "before `since`");
         assert!(a.contains(100., -1.09, -90.73), "edges are inclusive");
         let ce = area(r#"{"lat":[-26,26],"lon":[-180,180],"since_ce":1550,"until_ce":1700}"#);
-        let age = |year: i32| f64::from(PRESENT_YEAR_CE - year);
+        let age = |year: i32| crate::deep_time::YearsBp::of_year(year).0;
         assert!(!ce.dated(age(1549)));
         assert!(ce.dated(age(1550)) && ce.dated(age(1700)));
         assert!(!ce.dated(age(1701)));

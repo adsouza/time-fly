@@ -141,20 +141,37 @@ These come from the design spec (§19 and §20) and are followed throughout:
 ### Layers in the game crate
 
 `timefly` has three layers. Presentation may import state and use cases; state and use cases
-may not import presentation.
+may not import presentation. The flight state lives in `application::flight`, beside the
+placements and the HUD's read models; `region` holds navigation and the region job; the flight
+systems are `fly_camera`, `globe_flight` and `flight_input`. Asset loaders are adapters too. The
+table is generated from the checker's lists (`--write-context-table`).
 
+<!-- layers: generated from tools/dev/check-architecture.py, do not edit by hand -->
 | Layer | Modules |
 |---|---|
-| State and use cases | `application` (the flight state in `application::flight`, placements, the HUD's read models), `time`, `clock`, `region` (navigation, the region job), `render_origin`, the flight systems `fly_camera`, `globe_flight` and `flight_input` |
-| Adapters | asset loaders, `downloads`, `grid_load`, `asset_retry`, `storage`, `work`, `data`, `hydro`, `landuse`, `resume`, `window_memory` |
-| Presentation | `audio`, `ui`, `terrain`, `water`, `sky`, `plants`, `settlement`, `ships`, `wildlife`, `boulders`, `cloud`, `creature`, `railways`, `aerialways`, `airports`, `landmarks`, `globe`, `volcano`, `voxel`, `scatter`, `textures`, `geometry`, `art`, `clusters` |
-| Support & tools | `diagnostics`, `args`, `gpu`, `task_pools`, `build_features`, `bench`, `check_data`, `hydro_check`, `ridged_bake`, `world_consistency` |
+| State and use cases | `application`, `clock`, `flight_input`, `fly_camera`, `globe_flight`, `region`, `render_origin`, `time` |
+| Adapters | `asset_retry`, `data`, `downloads`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `window_memory`, `work` |
+| Presentation | `aerialways`, `airports`, `art`, `audio`, `boulders`, `cloud`, `clusters`, `creature`, `geometry`, `globe`, `idle_views`, `landmarks`, `plants`, `railways`, `scatter`, `settlement`, `ships`, `sky`, `terrain`, `textures`, `ui`, `volcano`, `voxel`, `water`, `wildlife` |
+| Support & tools | `args`, `bench`, `build_features`, `check_data`, `diagnostics`, `gpu`, `hydro_check`, `ridged_bake`, `tables`, `task_pools`, `world_consistency` |
+<!-- /layers -->
 
 The checker's `LAYER_SEAMS` and `ADAPTER_SEAMS` list the places where state or adapters still
 read what is drawn, each with its reason: the flies collide with the drawn terrain, trunks and
 creature, navigation holds a swap until the terrain scene and plant tiles are ready, input yields
 to the pointer over UI, and `resume` checks `GlobeRenderStatus` before autosaving. The lists only
-shrink. Every top-level Rust module in `timefly/src` must be classified into one of these layers.
+shrink: the checker fails on a seam that is no longer used. Every top-level Rust module in
+`timefly/src` must be classified into one of these layers.
+
+Presentation modules may import each other, but not both ways. `PRESENTATION_CYCLES` lists the
+pairs that still do; a new pair fails the check, and a pair that is untangled must leave the
+list. The benches drive the game from outside, so only `bench/` and the app's wiring (`lib.rs`,
+`main.rs`, `args.rs`) may import `bench`.
+
+A calendar year is a `deep_time::CalendarYear` everywhere outside the UI and the launch flags:
+`YearsBp::year` makes one (the date floored, exact at the slider's stops), and a dated table
+reads one, through `deep_time::chronology_year` where the table writes BCE years as negative
+numbers with no year zero. The checker refuses bare `i32` year fields and parameters, hand
+rounding of `calendar_year()`, and sums with `PRESENT_YEAR_CE` outside `deep_time`.
 
 Shared state has one writer each, listed in the checker's `WRITERS`. A second writer goes
 through its owner's writer `SystemParam` (`GlobeTimeWriter`, `FlyPlacer`, `ThrottleControl`) or a

@@ -532,7 +532,7 @@ mod tests {
                             top = top.max(p.y);
                         }
                     }
-                    let expected = match (id, s.from) {
+                    let expected = match (id, s.from.get()) {
                         ("guggenheim-abu-dhabi", _) => 88.,
                         (_, 1992) => 41.15,
                         _ => 28.95,

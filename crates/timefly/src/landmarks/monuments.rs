@@ -4,6 +4,7 @@ use super::models::{Lod, Model};
 use super::parts::{block, face, lathe, prism};
 use bevy::prelude::*;
 use std::sync::LazyLock;
+use timefly_core::deep_time::CalendarYear;
 
 const SANDSTONE: [u8; 3] = [200, 171, 132];
 const ANDESITE: [u8; 3] = [123, 121, 111];
@@ -18,7 +19,7 @@ static STUPAS: LazyLock<Vec<[f32; 4]>> = LazyLock::new(|| {
 pub(super) fn details(
     m: &mut Model,
     site: &str,
-    year: i32,
+    year: CalendarYear,
     lod: Lod,
     shift: impl Fn(f32, f32) -> f32,
 ) {
@@ -30,7 +31,7 @@ pub(super) fn details(
     }
 }
 
-fn karnak(m: &mut Model, year: i32, lod: Lod) {
+fn karnak(m: &mut Model, year: CalendarYear, lod: Lod) {
     for (c, h, first) in [
         (Vec2::new(19.7, 52.5), 21.8, -1500),
         (Vec2::new(48.5, 52.4), 29.5, -1457),
@@ -120,7 +121,7 @@ fn karnak(m: &mut Model, year: i32, lod: Lod) {
     }
 }
 
-fn borobudur(m: &mut Model, year: i32, lod: Lod) {
+fn borobudur(m: &mut Model, year: CalendarYear, lod: Lod) {
     let restored = !(1000..1911).contains(&year);
     let sides = if lod == Lod::Full { 16 } else { 8 };
     let b = m.part(ANDESITE);
@@ -207,7 +208,7 @@ fn borobudur(m: &mut Model, year: i32, lod: Lod) {
     }
 }
 
-fn capital(m: &mut Model, year: i32, lod: Lod, shift: impl Fn(f32, f32) -> f32) {
+fn capital(m: &mut Model, year: CalendarYear, lod: Lod, shift: impl Fn(f32, f32) -> f32) {
     let n = if lod == Lod::Full { 40 } else { 20 };
     let mut congress = |c: Vec2, profile: &[(f32, f32)]| {
         let floor = shift(c.x, c.y);

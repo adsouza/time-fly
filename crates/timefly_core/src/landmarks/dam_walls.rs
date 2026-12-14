@@ -15,6 +15,7 @@
 
 use super::stadiums::covered_by;
 use super::table::{self, Entry, Footprint, Ground, GroundKind, Kind, Stage, State};
+use crate::deep_time::CalendarYear;
 use serde::Deserialize;
 use serde_json::{Map, json};
 use std::sync::LazyLock;
@@ -65,7 +66,7 @@ pub struct Row {
     pub height_m: f64,
     pub style: Style,
     /// The year (CE) the reservoir behind it first holds water.
-    pub built: i32,
+    pub built: CalendarYear,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
@@ -113,7 +114,7 @@ pub fn parse(text: &str) -> Result<(Vec<Row>, Vec<String>), WallsError> {
         if !(r.crest_m.is_finite() && (-30.0..=5_000.0).contains(&r.crest_m)) {
             return bad("crest out of range");
         }
-        if !(1800..=crate::deep_time::PRESENT_YEAR_CE).contains(&r.built) {
+        if !(CalendarYear(1800)..=CalendarYear::PRESENT).contains(&r.built) {
             return bad("built must lie in the dam era");
         }
     }

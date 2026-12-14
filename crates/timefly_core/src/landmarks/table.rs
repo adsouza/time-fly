@@ -2,6 +2,7 @@
 //! with dated stages and the sources behind them. Compiled in and parsed once; a malformed table
 //! fails its test, never a player's session (spec §19, compiled-in tables).
 
+use crate::deep_time::CalendarYear;
 use serde::Deserialize;
 use std::collections::HashSet;
 use std::sync::LazyLock;
@@ -33,7 +34,10 @@ pub fn detailed_rank(rank: u32) -> bool {
 
 /// The oldest calendar year a stage may start in: positions stay in modern coordinates, which
 /// hold within the cultural stops (12 ka).
-pub const OLDEST_YEAR: i32 = -9974;
+pub const OLDEST_YEAR: CalendarYear = match CalendarYear::from_chronology(-9974) {
+    Some(year) => year,
+    None => unreachable!(),
+};
 
 /// What happened to a landmark at the start of a stage.
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
@@ -127,8 +131,9 @@ impl Footprint {
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct Stage {
-    /// The calendar year it starts (CE; negative BCE, no year zero, as the chronology).
-    pub from: i32,
+    /// The calendar year it starts (written as the chronology: negative BCE, no year zero).
+    #[serde(with = "crate::deep_time::chronology_year")]
+    pub from: CalendarYear,
     pub state: State,
     /// The shell's generator for this stage (plan B4).
     pub model: String,
@@ -157,12 +162,6 @@ impl Stage {
             p.get(1)?.as_f64()?,
             p.get(2)?.as_f64()?,
         ])
-    }
-
-    /// The astronomical year it starts (1 BCE is 0), comparable with
-    /// [`crate::deep_time::YearsBp::calendar_year`].
-    pub fn start_year(&self) -> f64 {
-        astronomical(self.from)
     }
 }
 
@@ -270,15 +269,6 @@ pub struct Table {
 pub enum TableError {
     Malformed(String),
     Entry(String, &'static str),
-}
-
-/// The astronomical year of a chronology year (negative BCE, no year zero).
-pub fn astronomical(year: i32) -> f64 {
-    if year < 0 {
-        f64::from(year + 1)
-    } else {
-        f64::from(year)
-    }
 }
 
 impl Table {
@@ -401,13 +391,10 @@ impl Table {
                 }
             }
             for (i, s) in e.stages.iter().enumerate() {
-                if s.from == 0 {
-                    return bad("there is no year zero");
-                }
                 if s.from < OLDEST_YEAR {
                     return bad("a stage starts before 12 ka");
                 }
-                if s.from > crate::deep_time::PRESENT_YEAR_CE {
+                if s.from > CalendarYear::PRESENT {
                     return bad("a stage starts after the present");
                 }
                 if i > 0 && s.from <= e.stages[i - 1].from {

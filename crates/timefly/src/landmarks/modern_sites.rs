@@ -5,6 +5,7 @@ use super::parts::{face, prism};
 use bevy::prelude::*;
 use serde::Deserialize;
 use std::sync::LazyLock;
+use timefly_core::deep_time::CalendarYear;
 
 type Colour = [u8; 3];
 const TIMBER: Colour = [114, 69, 46];
@@ -418,7 +419,7 @@ fn extent(ring: &[Vec2]) -> (Vec2, Vec2) {
     ((min + max) * 0.5, max - min)
 }
 
-pub(super) fn castle(year: i32, lod: Lod) -> Model {
+pub(super) fn castle(year: CalendarYear, lod: Lod) -> Model {
     let mut m = Model::default();
     if year < 1869 {
         // Two fragmentary predecessor sites occupied the western and eastern

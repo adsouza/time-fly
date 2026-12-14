@@ -16,7 +16,7 @@ fn the_shipped_walls_validate_and_stand_from_their_reservoirs_fill_year() {
             .find(|l| l["gdw_id"] == r.gdw_id)
             .unwrap_or_else(|| panic!("GDW {} is a listed reservoir", r.gdw_id));
         assert_eq!(
-            i64::from(r.built),
+            i64::from(r.built.get()),
             lake["fill_year"].as_i64().unwrap(),
             "{}",
             r.dam

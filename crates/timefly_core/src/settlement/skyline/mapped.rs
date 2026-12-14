@@ -2,11 +2,12 @@
 //! polygons in the grid's (u,v) frame. A parcel with a courtyard can contribute several
 //! pieces sharing its height. Each piece belongs to exactly one district.
 use super::{PlanBuilding, Skyline, SkylineError, TOWER_M, b64};
+use crate::deep_time::CalendarYear;
 use std::collections::BTreeMap;
 
 #[derive(Clone, Debug)]
 pub(super) struct Mapped {
-    pub year: i32,
+    pub year: CalendarYear,
     pub groups: BTreeMap<[i32; 2], Vec<PlanBuilding>>,
     occupied: Vec<bool>,
 }
@@ -17,6 +18,7 @@ impl Mapped {
         let year = data["year"]
             .as_i64()
             .and_then(|y| i32::try_from(y).ok())
+            .map(CalendarYear)
             .ok_or_else(bad)?;
         let bytes = data["rectangles_dm"]
             .as_str()

@@ -6,6 +6,7 @@
 //! The pass reads it through [`NodeSource::mapped_surface_m`](super::NodeSource), only where the
 //! terrain is today's ([`NodeSource::data_lakes`](super::NodeSource)).
 
+use crate::deep_time::CalendarYear;
 use std::sync::OnceLock;
 
 use super::params::HYDRO_RECENT_N;
@@ -260,7 +261,7 @@ pub const CANAL_LAKES_JSON: &str = include_str!("../../../../data/hydrology/cana
 
 /// The fill year (CE) of lake map lake `id` if a canal filled it ([`CANAL_LAKES_JSON`]): before
 /// it the basin is a past era's dry ground, as a reservoir before its dam.
-pub fn canal_lake_year(id: u16) -> Option<i32> {
+pub fn canal_lake_year(id: u16) -> Option<CalendarYear> {
     #[derive(serde::Deserialize)]
     struct Table {
         lakes: Vec<Row>,
@@ -268,9 +269,9 @@ pub fn canal_lake_year(id: u16) -> Option<i32> {
     #[derive(serde::Deserialize)]
     struct Row {
         at: [f64; 2],
-        fill_year: i32,
+        fill_year: CalendarYear,
     }
-    static LAKES: OnceLock<Vec<(u16, i32)>> = OnceLock::new();
+    static LAKES: OnceLock<Vec<(u16, CalendarYear)>> = OnceLock::new();
     LAKES
         .get_or_init(|| {
             let table: Table =
@@ -325,9 +326,9 @@ impl ReservoirMap {
     }
 
     /// Reservoir `id`'s dam year (CE), `None` where unknown. Panics on an id the map lacks.
-    pub fn year(&self, id: u16) -> Option<i32> {
+    pub fn year(&self, id: u16) -> Option<CalendarYear> {
         let year = self.0.level(id) as i32;
-        (year > 0).then_some(year)
+        (year > 0).then_some(CalendarYear(year))
     }
 
     /// Whether reservoir `id` is yet to fill in the year `year_ce`: its dam is later, or its
@@ -473,7 +474,7 @@ struct ReservoirTable {
 struct ReservoirRow {
     gdw_id: u32,
     name: String,
-    fill_year: i32,
+    fill_year: CalendarYear,
     level_m: f32,
     #[serde(default)]
     replaces_lake_map: bool,
@@ -486,7 +487,7 @@ pub struct ReservoirLake {
     pub gdw_id: u32,
     pub name: String,
     /// The year (CE) it first holds water in the game.
-    pub fill_year: i32,
+    pub fill_year: CalendarYear,
     /// Its drawn surface (m above present sea level): today's terrain's flat surface over it.
     pub level_m: f32,
     /// Whether the lake map draws it as a natural lake: on its outline the table decides, so
@@ -579,7 +580,7 @@ impl ReservoirLakes {
     pub fn filled_at(&self, lat: f64, lon: f64, year_ce: f64) -> Option<(u16, f32)> {
         let id = self.reservoir_at(lat, lon)?;
         let lake = self.lake(id);
-        (f64::from(lake.fill_year) <= year_ce).then_some((id, lake.level_m))
+        (lake.fill_year.as_f64() <= year_ce).then_some((id, lake.level_m))
     }
 }
 
@@ -989,7 +990,7 @@ mod tests {
         let bitter = map
             .lake_at(30.33, 32.38)
             .expect("the Great Bitter Lake is mapped");
-        assert_eq!(canal_lake_year(bitter), Some(1869));
+        assert_eq!(canal_lake_year(bitter), Some(CalendarYear(1869)));
         let victoria = map.lake_at(-1.0, 33.0).expect("Lake Victoria is mapped");
         assert_eq!(canal_lake_year(victoria), None);
     }
@@ -1006,10 +1007,10 @@ mod tests {
         let at = |lat, lon| map.reservoir_at(lat, lon).expect("a reservoir there");
         // Lake Powell (Glen Canyon Dam, 1966) and Gatun Lake (1913).
         let powell = at(37.06, -111.25);
-        assert_eq!(map.year(powell), Some(1966));
+        assert_eq!(map.year(powell), Some(CalendarYear(1966)));
         assert!(map.unfilled_in(powell, 2026.0 - 2000.0));
         assert!(!map.unfilled_in(powell, 1966.0));
-        assert_eq!(map.year(at(9.2, -79.9)), Some(1913));
+        assert_eq!(map.year(at(9.2, -79.9)), Some(CalendarYear(1913)));
         // Not a natural lake, regulated or not: Lake Superior, Mjøsa.
         assert_eq!(map.reservoir_at(47.5, -87.5), None);
         assert_eq!(map.reservoir_at(60.8, 10.7), None);

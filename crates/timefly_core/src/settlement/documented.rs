@@ -138,7 +138,7 @@ pub fn sites_from_json(text: &str) -> Result<Vec<DocumentedSite>, SitesError> {
                 }
                 // Ages run backwards. Store the first representable age inside the
                 // exclusive end so occupied() can use its inclusive interval comparison.
-                let age = |year| f64::from(crate::deep_time::PRESENT_YEAR_CE) - f64::from(year);
+                let age = |year| crate::deep_time::YearsBp::of_year(year).0;
                 phases.push((YearsBp(age(start)), YearsBp(age(end).next_up())));
             }
         } else {

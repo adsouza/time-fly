@@ -76,7 +76,7 @@ use crate::hydro::HydroPassFinished;
 use crate::plants::obstacles::{NearObstacles, NearTreeTops};
 use crate::plants::{PlantMaterial, PlantSettings, PlantTier, PlantTiles, PlantsChanged};
 use crate::region::launch::launch_request;
-use crate::region::navigate::{NavPhase, Navigation, NavigationSystems};
+use crate::region::navigate::{HoldWaterRefresh, NavPhase, Navigation, NavigationSystems};
 use crate::region::{
     ActiveRegion, RegionGenerated, RegionLeaveRequested, RegionRequested, RegionState,
     RegionSystems,
@@ -698,6 +698,11 @@ impl Plugin for RegionBenchPlugin {
         app.add_message::<TimeChanged>()
             .init_resource::<GlobeTime>()
             .insert_resource(RegionBench::new(self.0.clone()))
+            .init_resource::<HoldWaterRefresh>()
+            .add_systems(
+                Update,
+                release_water_hold.run_if(resource_exists::<HoldWaterRefresh>),
+            )
             .add_systems(
                 Startup,
                 |tiles: Option<ResMut<PlantTiles>>, rock: Option<ResMut<RockStats>>| {
@@ -2173,6 +2178,13 @@ fn region_block(bench: &mut RegionBench, region: usize, game: &Game, display: &S
 }
 
 /// The summary block, then the exit.
+/// Once the run has its summary, navigation may rebuild a region for recovered water again.
+fn release_water_hold(bench: Res<RegionBench>, mut commands: Commands) {
+    if bench.summary().is_some() {
+        commands.remove_resource::<HoldWaterRefresh>();
+    }
+}
+
 fn finish(
     bench: &mut RegionBench,
     game: &Game,

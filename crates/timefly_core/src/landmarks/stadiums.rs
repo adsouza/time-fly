@@ -13,6 +13,7 @@
 use super::table::{
     self, Entry, Footprint, Ground, GroundKind, Kind, Precinct, PrecinctGround, Stage, State,
 };
+use crate::deep_time::CalendarYear;
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use std::sync::LazyLock;
@@ -83,17 +84,18 @@ pub struct Row {
     pub yaw_deg: f64,
     /// `[length, width]` (m) of the outer wall.
     pub rect: [f64; 2],
-    /// The year it opened (CE; negative BCE, no year zero).
-    pub built: i32,
+    /// The year it opened (written negative BCE, no year zero).
+    #[serde(with = "crate::deep_time::chronology_year")]
+    pub built: CalendarYear,
     /// The year a later stand, facade or roof replaces the original design.
-    #[serde(default)]
-    pub refit: Option<i32>,
+    #[serde(default, with = "crate::deep_time::chronology_year::option")]
+    pub refit: Option<CalendarYear>,
     /// An ancient stadium's last games, after which it stands in ruin.
-    #[serde(default)]
-    pub disused: Option<i32>,
+    #[serde(default, with = "crate::deep_time::chronology_year::option")]
+    pub disused: Option<CalendarYear>,
     /// The year it was pulled down, quarried away or built over.
-    #[serde(default)]
-    pub gone: Option<i32>,
+    #[serde(default, with = "crate::deep_time::chronology_year::option")]
+    pub gone: Option<CalendarYear>,
     /// Its seats, where recorded.
     #[serde(default)]
     pub capacity: Option<u32>,
@@ -141,11 +143,9 @@ pub fn parse(text: &str) -> Result<Vec<Row>, StadiumsError> {
         if !(l.is_finite() && w.is_finite() && l >= w && w >= 20.0 && l <= 700.0) {
             return bad("rect must be [length, width] with 20 <= width <= length <= 700 m");
         }
-        let year_ok = |y: i32| {
-            y != 0 && (table::OLDEST_YEAR..=crate::deep_time::PRESENT_YEAR_CE).contains(&y)
-        };
+        let year_ok = |y: CalendarYear| (table::OLDEST_YEAR..=CalendarYear::PRESENT).contains(&y);
         if !year_ok(r.built) {
-            return bad("built out of range or year zero");
+            return bad("built out of range");
         }
         if let Some(y) = r.refit
             && (r.style.ancient()
@@ -188,7 +188,7 @@ pub fn entry(r: &Row) -> Entry {
         }
         p
     };
-    let stage = |from: i32, state: State, label: &str, caption: &str| Stage {
+    let stage = |from: CalendarYear, state: State, label: &str, caption: &str| Stage {
         from,
         state,
         model: "stadium".into(),

@@ -15,6 +15,7 @@ use timefly_core::{
         self, Airframe, Airport, DAY, DaySchedule, Engines, Flight, Gear, Model, Strip, Tail, Wake,
         Wing,
     },
+    deep_time::CalendarYear,
     flight::obstacles::Obstacle,
     region::grid::RegionGrid,
     terrain::curvature_drop_m,
@@ -521,7 +522,7 @@ fn buildings(r: &Strip) -> (f32, f32, f32) {
     let z = if old { (w / 2. + 26.).max(94.) } else { 143. };
     (len, height, z)
 }
-fn heathrow_blocks(year: i32) -> impl Iterator<Item = (f32, f32, f32, f32)> {
+fn heathrow_blocks(year: CalendarYear) -> impl Iterator<Item = (f32, f32, f32, f32)> {
     // Simplified terminal and satellite footprints in the northern strip frame.
     let central = [
         (1960., 745., 115., 390.),
@@ -1029,8 +1030,8 @@ mod tests {
             geo::{geo_to_render, latlon_to_geo},
             region::grid::RegionSpec,
         };
-        assert_eq!(heathrow_blocks(1991).count(), 4);
-        assert_eq!(heathrow_blocks(2026).count(), 7);
+        assert_eq!(heathrow_blocks(CalendarYear(1991)).count(), 4);
+        assert_eq!(heathrow_blocks(CalendarYear(2026)).count(), 7);
         for age in [97., 35., 0.] {
             let r = aviation::strips(&RegionSpec::new(
                 geo_to_render(latlon_to_geo(51.47, -0.46)),

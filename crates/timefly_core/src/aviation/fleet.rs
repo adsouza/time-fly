@@ -1,6 +1,7 @@
 //! Real aircraft types, their dated service, the runways they need and the
 //! fleet tables that pick one for a field and year. Distances are metres,
 //! speeds metres per second.
+use crate::deep_time::CalendarYear;
 use std::{collections::BTreeMap, sync::OnceLock};
 
 /// One real type, or the documented representative of a family (the A320
@@ -1056,7 +1057,8 @@ impl Model {
         let a = self.airframe();
         (a.length, a.span)
     }
-    pub fn in_service(self, year: i32) -> bool {
+    pub fn in_service(self, year: CalendarYear) -> bool {
+        let year = year.get();
         let (from, to) = self.airframe().service;
         (from..=to).contains(&year)
     }
@@ -1090,7 +1092,7 @@ pub enum Region {
     SoutheastAsia,
     Oceania,
 }
-pub fn region(key: &str, lat: f64, lon: f64, year: i32) -> Option<Region> {
+pub fn region(key: &str, lat: f64, lon: f64, year: CalendarYear) -> Option<Region> {
     use Region::*;
     // British Hong Kong's airlines, before China's carriers came to Kai Tak.
     if key == "KAI" && year < 1991 {
@@ -1166,7 +1168,7 @@ pub enum Tier {
     Trunk,
     Hub,
 }
-pub fn tier(year: i32, daily: f64, longest: f64, surface: u8) -> Tier {
+pub fn tier(year: CalendarYear, daily: f64, longest: f64, surface: u8) -> Tier {
     if surface == 2 {
         Tier::Water
     } else if year < 1950 || daily <= 8. || longest < 1300. {
@@ -1182,7 +1184,7 @@ pub fn tier(year: i32, daily: f64, longest: f64, surface: u8) -> Tier {
 
 #[derive(serde::Deserialize)]
 struct Table {
-    year: i32,
+    year: CalendarYear,
     #[serde(default)]
     region: Option<Region>,
     #[serde(default)]
@@ -1209,10 +1211,10 @@ fn tables() -> &'static [Table] {
 }
 
 /// The years the fleet tables describe, oldest first.
-fn table_years() -> &'static [i32] {
-    static YEARS: OnceLock<Vec<i32>> = OnceLock::new();
+fn table_years() -> &'static [CalendarYear] {
+    static YEARS: OnceLock<Vec<CalendarYear>> = OnceLock::new();
     YEARS.get_or_init(|| {
-        let mut years: Vec<i32> = tables().iter().map(|t| t.year).collect();
+        let mut years: Vec<CalendarYear> = tables().iter().map(|t| t.year).collect();
         years.sort_unstable();
         years.dedup();
         years
@@ -1230,7 +1232,13 @@ impl Fleet {
     /// The field's fleet in `year`: the tables of the nearest table years either side
     /// (1929, 1950, 1965, 1991, 2026), weighted by how close each is, without the types not
     /// in service that year. At a table year it is that year's table.
-    pub fn of(key: &str, year: i32, region: Option<Region>, tier: Tier, mail: [f64; 2]) -> Fleet {
+    pub fn of(
+        key: &str,
+        year: CalendarYear,
+        region: Option<Region>,
+        tier: Tier,
+        mail: [f64; 2],
+    ) -> Fleet {
         let years = table_years();
         let after = years
             .iter()
@@ -1241,7 +1249,7 @@ impl Fleet {
             let at = if year <= years[0] { years[0] } else { b };
             return Self::table(key, at, region, tier, mail).within(year);
         }
-        let t = f64::from(year - a) / f64::from(b - a);
+        let t = f64::from(year.get() - a.get()) / f64::from(b.get() - a.get());
         let (x, y) = (
             Self::table(key, a, region, tier, mail).within(year),
             Self::table(key, b, region, tier, mail).within(year),
@@ -1264,7 +1272,7 @@ impl Fleet {
         }
     }
     /// Only the types in service in `year`, their weights renormalised.
-    fn within(self, year: i32) -> Fleet {
+    fn within(self, year: CalendarYear) -> Fleet {
         if self.weights.iter().all(|w| w.0.in_service(year)) {
             return self;
         }
@@ -1281,7 +1289,13 @@ impl Fleet {
     }
     /// The table of table year `year`: the field's own, else its region's for the tier, else
     /// the default for the tier. US land fields of 1929 use their mail shares.
-    fn table(key: &str, year: i32, region: Option<Region>, tier: Tier, mail: [f64; 2]) -> Fleet {
+    fn table(
+        key: &str,
+        year: CalendarYear,
+        region: Option<Region>,
+        tier: Tier,
+        mail: [f64; 2],
+    ) -> Fleet {
         if year == 1929 && mail != [0., 0.] || region == Some(Region::NorthAmerica) && year == 1929
         {
             let [ford, ryan] = mail;
@@ -1373,8 +1387,14 @@ mod tests {
             );
             assert_eq!(a.prop > 0., props, "{m:?}");
         }
-        assert!(Model::Concorde.in_service(1991) && !Model::Concorde.in_service(2026));
-        assert!(!Model::B777.in_service(1991) && !Model::Tu154.in_service(2026));
+        assert!(
+            Model::Concorde.in_service(CalendarYear(1991))
+                && !Model::Concorde.in_service(CalendarYear(2026))
+        );
+        assert!(
+            !Model::B777.in_service(CalendarYear(1991))
+                && !Model::Tu154.in_service(CalendarYear(2026))
+        );
         assert!(!Model::B747.fits(2500., 0) && Model::B747.fits(2681., 0));
         assert!(!Model::A320.fits(3000., 1) && Model::Cessna172.fits(600., 1));
     }
@@ -1395,7 +1415,7 @@ mod tests {
             ("TEHRAN", 35.6, 51.4, 1929, Some(MiddleEast)),
             ("05AK", 61.7, -149.2, 2026, Some(NorthAmerica)),
         ] {
-            assert_eq!(region(key, lat, lon, year), expected, "{key}");
+            assert_eq!(region(key, lat, lon, CalendarYear(year)), expected, "{key}");
         }
     }
 }

@@ -21,7 +21,7 @@ fn architecture_stages_fit_their_sites() {
             continue;
         }
         tested.insert(e.rank);
-        assert!(standing_at(e, YearsBp::of_year(e.stages[0].from - 1)).is_none());
+        assert!(standing_at(e, (e.stages[0].from - 1).age()).is_none());
         let [l, w] = e.footprint.rect.map(|v| v as f32);
         for stage in &e.stages {
             if !stage.state.has_footprint() {

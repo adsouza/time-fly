@@ -81,9 +81,9 @@ fn the_dome_rises_in_562_and_the_minarets_come_in_pairs() {
             .filter(|p| p.roof == Roof::Cone && p.top_m > 60.0 && p.stands(from))
             .count()
     };
-    assert_eq!(minarets(1453), 0);
-    assert_eq!(minarets(1481), 2);
-    assert_eq!(minarets(1577), 4);
+    assert_eq!(minarets(CalendarYear(1453)), 0);
+    assert_eq!(minarets(CalendarYear(1481)), 2);
+    assert_eq!(minarets(CalendarYear(1577)), 4);
     assert!((top(&surveyed_parts(&stage(1577), Lod::Full).unwrap()) - 72.0).abs() < 0.01);
 }
 
@@ -170,7 +170,9 @@ fn gable_roofs_rise_to_their_ridge_over_the_long_sides() {
     let nave = site
         .parts
         .iter()
-        .find(|p| p.roof == Roof::Gable && p.stands(1400) && p.outline_m[0][0] < -50.0)
+        .find(|p| {
+            p.roof == Roof::Gable && p.stands(CalendarYear(1400)) && p.outline_m[0][0] < -50.0
+        })
         .expect("the old nave");
     let mut m = Model::default();
     part(&mut m, nave, STONE, Lod::Full);

@@ -26,10 +26,20 @@ impl YearsBp {
         self.0 / 1.0e6
     }
 
-    /// The calendar year (CE; astronomical, so 0 is 1 BCE) at this age: the game's present
-    /// minus the age. Call sites compare dates through this rather than doing calendar maths.
+    /// The date at this age as a continuous calendar year (CE; astronomical, so 0 is 1 BCE):
+    /// the game's present minus the age. Use it where a date is compared with fractional
+    /// years; for "which year is it", use [`YearsBp::year`].
     pub fn calendar_year(self) -> f64 {
         f64::from(PRESENT_YEAR_CE) - self.0
+    }
+
+    /// The calendar year this age falls in. The one rounding rule: a date in mid-1857 is
+    /// in 1857, so the continuous date is floored. At the slider's stops (whole years) it is
+    /// exact.
+    pub fn year(self) -> CalendarYear {
+        let year = self.calendar_year().floor();
+        // Ages run to 540 Myr, inside i32; clamp rather than wrap on a stray input.
+        CalendarYear(year.clamp(f64::from(i32::MIN), f64::from(i32::MAX)) as i32)
     }
 
     /// The age of calendar year `year` CE.
@@ -37,9 +47,178 @@ impl YearsBp {
         YearsBp(f64::from(PRESENT_YEAR_CE - year))
     }
 
+    /// The age of a continuous date (fractional years CE; negative is astronomical BCE), the
+    /// inverse of [`YearsBp::calendar_year`].
+    pub fn of_date(year_ce: f64) -> YearsBp {
+        YearsBp(f64::from(PRESENT_YEAR_CE) - year_ce)
+    }
+
     /// Converts a conventional BP age (counted from 1950 CE) to years before the game's present.
     pub fn from_1950_bp(years: f64) -> YearsBp {
         YearsBp(years + (PRESENT_YEAR_CE - BP_REFERENCE_YEAR_CE) as f64)
+    }
+
+    /// This age as a conventional BP age (counted from 1950 CE), the inverse of
+    /// [`YearsBp::from_1950_bp`].
+    pub fn bp_1950(self) -> f64 {
+        self.0 - (PRESENT_YEAR_CE - BP_REFERENCE_YEAR_CE) as f64
+    }
+}
+
+/// A calendar year, astronomically numbered: 1 is 1 CE, 0 is 1 BCE and -1 is 2 BCE. The
+/// game's dated tables (landmarks, cities, airports, rail lines) are kept in calendar years,
+/// so this is their one type. Years CE compare directly with plain numbers
+/// (`year >= 1826`). A table written the chronology's way (negative BCE, no year zero)
+/// converts at parse time through [`CalendarYear::from_chronology`] or
+/// [`chronology_year`].
+#[derive(
+    Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
+)]
+#[serde(transparent)]
+pub struct CalendarYear(pub i32);
+
+impl CalendarYear {
+    /// The game's present.
+    pub const PRESENT: CalendarYear = CalendarYear(PRESENT_YEAR_CE);
+
+    /// A year as the chronology writes it: negative BCE, no year zero (`-400` is 400 BCE).
+    /// Returns `None` for 0, which no such table may hold.
+    pub const fn from_chronology(year: i32) -> Option<CalendarYear> {
+        match year {
+            0 => None,
+            y if y < 0 => Some(CalendarYear(y + 1)),
+            y => Some(CalendarYear(y)),
+        }
+    }
+
+    /// This year the chronology's way: negative BCE, no year zero.
+    pub const fn chronology(self) -> i32 {
+        if self.0 <= 0 { self.0 - 1 } else { self.0 }
+    }
+
+    /// The astronomical number, for arithmetic between years.
+    pub const fn get(self) -> i32 {
+        self.0
+    }
+
+    /// The game age at the start of this year.
+    pub fn age(self) -> YearsBp {
+        YearsBp(f64::from(PRESENT_YEAR_CE) - f64::from(self.0))
+    }
+
+    /// This year as a continuous date, to compare with [`YearsBp::calendar_year`].
+    pub fn as_f64(self) -> f64 {
+        f64::from(self.0)
+    }
+}
+
+impl PartialEq<i32> for CalendarYear {
+    fn eq(&self, other: &i32) -> bool {
+        self.0 == *other
+    }
+}
+
+impl PartialOrd<i32> for CalendarYear {
+    fn partial_cmp(&self, other: &i32) -> Option<std::cmp::Ordering> {
+        Some(self.0.cmp(other))
+    }
+}
+
+/// So many years later.
+impl std::ops::Add<i32> for CalendarYear {
+    type Output = CalendarYear;
+    fn add(self, years: i32) -> CalendarYear {
+        CalendarYear(self.0 + years)
+    }
+}
+
+/// So many years earlier.
+impl std::ops::Sub<i32> for CalendarYear {
+    type Output = CalendarYear;
+    fn sub(self, years: i32) -> CalendarYear {
+        CalendarYear(self.0 - years)
+    }
+}
+
+/// The years from `earlier` to this year.
+impl std::ops::Sub for CalendarYear {
+    type Output = i32;
+    fn sub(self, earlier: CalendarYear) -> i32 {
+        self.0 - earlier.0
+    }
+}
+
+impl From<CalendarYear> for f64 {
+    fn from(year: CalendarYear) -> f64 {
+        year.as_f64()
+    }
+}
+
+// The other way round too, so a range of plain years holds a `CalendarYear`
+// (`(850..=1431).contains(&year)`).
+impl PartialEq<CalendarYear> for i32 {
+    fn eq(&self, other: &CalendarYear) -> bool {
+        *self == other.0
+    }
+}
+
+impl PartialOrd<CalendarYear> for i32 {
+    fn partial_cmp(&self, other: &CalendarYear) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(&other.0))
+    }
+}
+
+impl std::fmt::Display for CalendarYear {
+    /// `1857`, or `400 BCE`.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        if self.0 <= 0 {
+            write!(f, "{} BCE", 1 - self.0)
+        } else {
+            write!(f, "{}", self.0)
+        }
+    }
+}
+
+/// Serde for a year field written the chronology's way (negative BCE, no year zero):
+/// `#[serde(with = "crate::deep_time::chronology_year")]`. Year zero is refused.
+pub mod chronology_year {
+    use super::CalendarYear;
+    use serde::{Deserialize, Deserializer, Serializer, de::Error};
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<CalendarYear, D::Error> {
+        let year = i32::deserialize(d)?;
+        CalendarYear::from_chronology(year).ok_or_else(|| D::Error::custom("there is no year zero"))
+    }
+
+    pub fn serialize<S: Serializer>(year: &CalendarYear, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_i32(year.chronology())
+    }
+
+    /// The same for an optional field (`#[serde(default, with = "…::chronology_year::option")]`).
+    pub mod option {
+        use super::CalendarYear;
+        use serde::{Deserialize, Deserializer, Serializer, de::Error};
+
+        pub fn deserialize<'de, D: Deserializer<'de>>(
+            d: D,
+        ) -> Result<Option<CalendarYear>, D::Error> {
+            match Option::<i32>::deserialize(d)? {
+                None => Ok(None),
+                Some(year) => CalendarYear::from_chronology(year)
+                    .map(Some)
+                    .ok_or_else(|| D::Error::custom("there is no year zero")),
+            }
+        }
+
+        pub fn serialize<S: Serializer>(
+            year: &Option<CalendarYear>,
+            s: S,
+        ) -> Result<S::Ok, S::Error> {
+            match year {
+                Some(y) => s.serialize_some(&y.chronology()),
+                None => s.serialize_none(),
+            }
+        }
     }
 }
 
@@ -326,6 +505,56 @@ fn group_thousands(n: u64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_year_is_the_floor_of_the_date_and_exact_at_stops() {
+        assert_eq!(YearsBp(169.0).year(), CalendarYear(1857));
+        assert_eq!(YearsBp(168.5).year(), CalendarYear(1857));
+        assert_eq!(YearsBp(169.2).year(), CalendarYear(1856));
+        assert_eq!(YearsBp(0.0).year(), CalendarYear::PRESENT);
+        assert_eq!(CalendarYear(1857).age(), YearsBp(169.0));
+        assert!(YearsBp(169.0).year() >= 1857 && YearsBp(169.0).year() < 1858);
+    }
+
+    #[test]
+    fn chronology_years_have_no_year_zero() {
+        assert_eq!(
+            CalendarYear::from_chronology(-400),
+            Some(CalendarYear(-399))
+        );
+        assert_eq!(CalendarYear::from_chronology(-1), Some(CalendarYear(0)));
+        assert_eq!(CalendarYear::from_chronology(1), Some(CalendarYear(1)));
+        assert_eq!(CalendarYear::from_chronology(0), None);
+        for y in [-3000, -1, 1, 1857] {
+            assert_eq!(CalendarYear::from_chronology(y).unwrap().chronology(), y);
+        }
+        assert_eq!(CalendarYear(-399).to_string(), "400 BCE");
+        assert_eq!(CalendarYear(1857).to_string(), "1857");
+        // 400 BCE is 2,425 years before 2026 CE.
+        assert_eq!(
+            CalendarYear::from_chronology(-400).unwrap().age(),
+            YearsBp(2425.0)
+        );
+    }
+
+    #[test]
+    fn a_chronology_field_parses_and_refuses_year_zero() {
+        #[derive(serde::Deserialize)]
+        struct Row {
+            #[serde(with = "chronology_year")]
+            from: CalendarYear,
+            #[serde(default, with = "chronology_year::option")]
+            until: Option<CalendarYear>,
+        }
+        let row: Row = serde_json::from_str(r#"{"from": -400, "until": 1500}"#).unwrap();
+        assert_eq!(
+            (row.from, row.until),
+            (CalendarYear(-399), Some(CalendarYear(1500)))
+        );
+        let row: Row = serde_json::from_str(r#"{"from": 3}"#).unwrap();
+        assert_eq!(row.until, None);
+        assert!(serde_json::from_str::<Row>(r#"{"from": 0}"#).is_err());
+    }
 
     #[test]
     fn calendar_years_round_trip() {
