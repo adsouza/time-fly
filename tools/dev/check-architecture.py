@@ -127,8 +127,11 @@ WRITERS = {
     "FlyMotion": {"application/position.rs"},
     "MeasuredSpeeds": {"ui/measured_speed.rs"},
     # The two jobs that load tiles share the cache: the region job (relief tiles, the
-    # overview) and the hydro job (river tiles).
-    "TileCache": {"region/job.rs", "hydro/job.rs"},
+    # overview) and the hydro job (river tiles); so do the globe's tile stream (tiles near the
+    # fly for the globe's clipmap) and the headless globe capture (which preloads a shot's).
+    "TileCache": {"region/job.rs", "hydro/job.rs", "region/globe_tiles.rs", "globe/capture.rs"},
+    # The globe's clipmap names the tiles it can show; the region loader's stream loads them.
+    "GlobeTileWants": {"globe/clip.rs"},
     # Region state moves only through the region job's outcomes.
     "NextState<RegionState>": {"region/job.rs"},
     # The region job installs/removes the active region; terrain frees its river texels after upload.
