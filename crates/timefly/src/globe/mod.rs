@@ -18,6 +18,7 @@ pub mod material;
 pub mod mesh;
 pub mod patches;
 pub mod political;
+pub mod water;
 
 use std::sync::{Arc, Mutex};
 
@@ -375,6 +376,8 @@ struct GlobeScene {
     era_plates: Handle<ShaderBuffer>,
     /// Plates in draw order (lowest source ID last).
     plate_order: Vec<timefly_core::geodynamics::PlateIndex>,
+    /// The era's rivers and lakes ([`water`]).
+    water: water::WaterImages,
 }
 
 /// The plates' footprint data, ready to attach to the scene on the next frame.
@@ -450,6 +453,7 @@ impl Plugin for GlobePlugin {
                 sync_exaggeration.in_set(GlobeExaggerationSync),
                 upload_overview,
                 sync_detail,
+                water::sync_water,
                 clip::follow_clip,
                 sync_sun,
                 sync_bridge_cameras.in_set(GlobeCameraSync),
@@ -633,6 +637,7 @@ fn assemble_globe(
         &buffers,
         ShaderBuffer::from(EraCandidates::empty().words),
     );
+    let water = water::placeholder_images(|image| queue_scene_asset(&mut scene, &images, image));
 
     let plate = queue_scene_asset(
         &mut scene,
@@ -651,6 +656,9 @@ fn assemble_globe(
             footprints: footprint_buffer,
             seams,
             era_plates: era_plates.clone(),
+            lakes: water.lakes.clone(),
+            river_index: water.river_index.clone(),
+            river_points: water.river_points.clone(),
         },
     );
     let ocean = queue_scene_asset(
@@ -660,6 +668,9 @@ fn assemble_globe(
             params: GlobeParams::deep(&deep, data.cube_size, sun),
             younger: deep_image.clone(),
             older: deep_image,
+            lakes: water.lakes.clone(),
+            river_index: water.river_index.clone(),
+            river_points: water.river_points.clone(),
         },
     );
     let recent = queue_scene_asset(
@@ -675,6 +686,9 @@ fn assemble_globe(
             clip_coarse: clip[1].clone(),
             tile_weights: tile_weights.clone(),
             patches: patch_buffer.clone(),
+            lakes: water.lakes.clone(),
+            river_index: water.river_index.clone(),
+            river_points: water.river_points.clone(),
         },
     );
     let composite = queue_scene_asset(
@@ -792,6 +806,7 @@ fn assemble_globe(
         era_index: std::mem::take(&mut geometry.era_index),
         era_plates,
         plate_order: patches::plate_draw_order(&source_id_ranks(crust.rotations())),
+        water,
     });
     commands.remove_resource::<GlobePlateGeometry>();
     commands.insert_resource(PendingGlobeScene(pending));
@@ -873,7 +888,10 @@ fn update_globe_view(
     if let Some(r) = view.recent
         && let Some(mut m) = recents_m.get_mut(&scene.recent)
     {
+        // The era's water stays as water::sync_water last set it.
+        let water = m.params.water;
         m.params = GlobeParams::recent(r.older_weight, data.cube_size, sun).with_debug(dbg);
+        m.params.water = water;
         m.younger = data.frame_image(r.frames[0]).clone();
         m.older = data.frame_image(r.frames[1]).clone();
     }
@@ -881,12 +899,18 @@ fn update_globe_view(
         let params = GlobeParams::deep(&deep, data.cube_size, sun).with_debug(dbg);
         let [young, old] = deep.endpoints.map(|e| data.frame_image(e.frame).clone());
         if let Some(mut m) = plates_m.get_mut(&scene.plate) {
-            m.params = params;
+            m.params = GlobeParams {
+                water: m.params.water,
+                ..params
+            };
             m.younger = young.clone();
             m.older = old.clone();
         }
         if let Some(mut m) = oceans_m.get_mut(&scene.ocean) {
-            m.params = params;
+            m.params = GlobeParams {
+                water: m.params.water,
+                ..params
+            };
             m.younger = young;
             m.older = old;
         }
@@ -1074,6 +1098,9 @@ pub(crate) fn add_exaggeration_test_scene(
             footprints: default(),
             seams: default(),
             era_plates: default(),
+            lakes: default(),
+            river_index: default(),
+            river_points: default(),
         });
     let ocean = world
         .resource_mut::<Assets<OceanMaterial>>()
@@ -1081,6 +1108,9 @@ pub(crate) fn add_exaggeration_test_scene(
             params,
             younger: default(),
             older: default(),
+            lakes: default(),
+            river_index: default(),
+            river_points: default(),
         });
     let recent = world
         .resource_mut::<Assets<RecentGlobeMaterial>>()
@@ -1094,6 +1124,9 @@ pub(crate) fn add_exaggeration_test_scene(
             clip_coarse: default(),
             tile_weights: default(),
             patches: default(),
+            lakes: default(),
+            river_index: default(),
+            river_points: default(),
         });
     world.insert_resource(GlobeScene {
         plate: plate.clone(),
@@ -1122,6 +1155,7 @@ pub(crate) fn add_exaggeration_test_scene(
         era_index: default(),
         era_plates: default(),
         plate_order: Vec::new(),
+        water: default(),
     });
     (plate, ocean, recent)
 }

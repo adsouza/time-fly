@@ -1,0 +1,271 @@
+//! The era's rivers and lakes on the globe (Plan B step 4): once the continental water pass of
+//! the stop nearest the globe's time is in the [`HydroCache`] (the regions' cache, which the
+//! globe's settled era prefetches), its [`GlobeWater`] is uploaded to the plate, recent and
+//! ocean-shell (for its gap land) materials; the water draws at full strength at its stop and
+//! fades out halfway, in slider position, to the neighbouring stop, where the geography it was
+//! routed on no longer holds.
+
+use bevy::asset::RenderAssetUsages;
+use bevy::image::ImageSampler;
+use bevy::prelude::*;
+use bevy::render::render_resource::{
+    Extent3d, TextureDimension, TextureFormat, TextureViewDescriptor, TextureViewDimension,
+};
+use timefly_core::deep_time::{StopCatalog, YearsBp, years_to_slider};
+use timefly_core::hydrology::globe_water::{GlobeWater, NO_LAKE_M};
+
+use super::GlobeScene;
+use super::material::{OceanMaterial, PlateMaterial, RecentGlobeMaterial};
+use crate::hydro::{HydroCache, HydroStatus};
+use crate::time::{GlobeTime, nearest_stop};
+
+/// The width (texels) of the rivers' data textures, read by index in `globe.wesl`.
+pub const DATA_TEXTURE_WIDTH: u32 = 1024;
+
+/// The water's GPU images and the stop they hold.
+#[derive(Clone, Debug, Default)]
+pub struct WaterImages {
+    pub lakes: Handle<Image>,
+    pub river_index: Handle<Image>,
+    pub river_points: Handle<Image>,
+    /// The stop whose water the images hold.
+    pub stop: Option<YearsBp>,
+    pub bucket_n: u32,
+}
+
+/// The lake levels (`[face][row][col]` on an `n`-per-face cube) as an `Rg16Float` cube map: the
+/// level in red (gathered), and in green 1 on a lake's footprint and 0 off it, which linear
+/// sampling turns into how far into the footprint a point lies (the shore's ramp).
+pub fn lake_image(levels: &[f32], n: u32) -> Image {
+    let data: Vec<u8> = levels
+        .iter()
+        .flat_map(|&l| {
+            let on = if l > NO_LAKE_M { 1.0 } else { 0.0 };
+            let [a, b] = half::f16::from_f32(l).to_le_bytes();
+            let [c, d] = half::f16::from_f32(on).to_le_bytes();
+            [a, b, c, d]
+        })
+        .collect();
+    let mut image = Image::new(
+        Extent3d {
+            width: n,
+            height: n,
+            depth_or_array_layers: 6,
+        },
+        TextureDimension::D2,
+        data,
+        TextureFormat::Rg16Float,
+        RenderAssetUsages::RENDER_WORLD,
+    );
+    image.texture_view_descriptor = Some(TextureViewDescriptor {
+        dimension: Some(TextureViewDimension::Cube),
+        ..default()
+    });
+    image.sampler = ImageSampler::linear();
+    image
+}
+
+/// A data texture [`DATA_TEXTURE_WIDTH`] wide holding `texels` (of `bytes_per_texel` bytes each)
+/// in reading order, the last row padded with zeros.
+fn data_image(
+    mut data: Vec<u8>,
+    texels: usize,
+    bytes_per_texel: usize,
+    format: TextureFormat,
+) -> Image {
+    let width = DATA_TEXTURE_WIDTH as usize;
+    let rows = texels.div_ceil(width).max(1);
+    data.resize(rows * width * bytes_per_texel, 0);
+    let mut image = Image::new(
+        Extent3d {
+            width: width as u32,
+            height: rows as u32,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        data,
+        format,
+        RenderAssetUsages::RENDER_WORLD,
+    );
+    image.sampler = ImageSampler::nearest();
+    image
+}
+
+/// The rivers' bucket lists ([`GlobeWater::index`]) as an `R32Uint` data texture.
+pub fn index_image(words: &[u32]) -> Image {
+    let data = words.iter().flat_map(|w| w.to_le_bytes()).collect();
+    data_image(data, words.len(), 4, TextureFormat::R32Uint)
+}
+
+/// The rivers' points ([`GlobeWater::points`]) as an `Rgba32Float` data texture.
+pub fn points_image(points: &[[f32; 4]]) -> Image {
+    let data = points
+        .iter()
+        .flat_map(|p| p.iter().flat_map(|c| c.to_le_bytes()))
+        .collect();
+    data_image(data, points.len(), 16, TextureFormat::Rgba32Float)
+}
+
+/// Placeholder images until a stop's water arrives (the water draws at strength 0 meanwhile),
+/// each added by `add`.
+pub fn placeholder_images(mut add: impl FnMut(Image) -> Handle<Image>) -> WaterImages {
+    WaterImages {
+        lakes: add(lake_image(&[NO_LAKE_M; 6], 1)),
+        river_index: add(index_image(&[0])),
+        river_points: add(points_image(&[[0.0; 4]])),
+        stop: None,
+        bucket_n: 0,
+    }
+}
+
+/// How strongly the water of `stop` draws at `age`: fully out to a quarter of the way, in
+/// slider position, to the neighbouring stop on `age`'s side, then fading to nothing halfway,
+/// where the nearest stop changes.
+pub fn water_strength(age: YearsBp, stop: YearsBp) -> f32 {
+    let catalog = StopCatalog::shipped();
+    let s = years_to_slider(stop);
+    let at = years_to_slider(age);
+    let older = age.0 > stop.0;
+    let neighbour = if older {
+        catalog.next(stop)
+    } else {
+        catalog.prev(stop)
+    };
+    let mut gap = (years_to_slider(neighbour) - s).abs();
+    if gap <= 0.0 {
+        // The end of the catalog: the other side's gap.
+        let other = if older {
+            catalog.prev(stop)
+        } else {
+            catalog.next(stop)
+        };
+        gap = (years_to_slider(other) - s).abs();
+    }
+    if gap <= 0.0 {
+        return 1.0;
+    }
+    let off = (at - s).abs() / gap;
+    let t = ((off - 0.25) / 0.25).clamp(0.0, 1.0);
+    (1.0 - t * t * (3.0 - 2.0 * t)) as f32
+}
+
+/// Uploads the nearest stop's water once its pass is cached, and keeps the materials' water
+/// parameters in step with the time (writing only a material whose value differs; the view for
+/// the age rebuilds their parameters).
+pub(super) fn sync_water(
+    time: Res<GlobeTime>,
+    cache: Option<Res<HydroCache>>,
+    mut scene: ResMut<GlobeScene>,
+    mut images: ResMut<Assets<Image>>,
+    mut plates_m: ResMut<Assets<PlateMaterial>>,
+    mut recents_m: ResMut<Assets<RecentGlobeMaterial>>,
+    mut oceans_m: ResMut<Assets<OceanMaterial>>,
+) {
+    let age = time.years();
+    let stop = nearest_stop(age);
+    if scene.water.stop != Some(stop)
+        && let Some(cache) = cache
+        && let HydroStatus::Ready(hydro) = cache.status(stop)
+    {
+        let water = GlobeWater::build(&hydro);
+        let slots = [
+            (
+                &scene.water.lakes,
+                lake_image(&water.lake_levels, water.lake_n),
+            ),
+            (&scene.water.river_index, index_image(&water.index)),
+            (&scene.water.river_points, points_image(&water.points)),
+        ];
+        for (handle, image) in slots {
+            if let Some(mut slot) = images.get_mut(handle) {
+                *slot = image;
+            }
+        }
+        info!(
+            stop_years = stop.0,
+            points = water.points.len(),
+            bytes = water.bytes(),
+            "globe draws the era's rivers and lakes"
+        );
+        scene.water.stop = Some(stop);
+        scene.water.bucket_n = water.bucket_n;
+    }
+    let strength = match scene.water.stop {
+        Some(s) if s == stop => water_strength(age, stop),
+        _ => 0.0,
+    };
+    let bucket_n = scene.water.bucket_n;
+    if let Some(m) = plates_m.get(&scene.plate)
+        && m.params.water != m.params.with_water(strength, bucket_n).water
+        && let Some(mut m) = plates_m.get_mut(&scene.plate)
+    {
+        m.params = m.params.with_water(strength, bucket_n);
+    }
+    if let Some(m) = recents_m.get(&scene.recent)
+        && m.params.water != m.params.with_water(strength, bucket_n).water
+        && let Some(mut m) = recents_m.get_mut(&scene.recent)
+    {
+        m.params = m.params.with_water(strength, bucket_n);
+    }
+    if let Some(m) = oceans_m.get(&scene.ocean)
+        && m.params.water != m.params.with_water(strength, bucket_n).water
+        && let Some(mut m) = oceans_m.get_mut(&scene.ocean)
+    {
+        m.params = m.params.with_water(strength, bucket_n);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn water_draws_fully_at_its_stop_and_fades_out_by_the_midpoint() {
+        let catalog = StopCatalog::shipped();
+        for stop in catalog.stops().iter().map(|s| s.age) {
+            assert_eq!(water_strength(stop, stop), 1.0, "{stop:?}");
+            let older = catalog.next(stop);
+            if older != stop {
+                // Halfway in slider position to the older stop: nothing.
+                let mid = slider_midpoint(stop, older);
+                assert!(water_strength(mid, stop) < 1e-3, "{stop:?} → {older:?}");
+            }
+        }
+    }
+
+    fn slider_midpoint(a: YearsBp, b: YearsBp) -> YearsBp {
+        let target = 0.5 * (years_to_slider(a) + years_to_slider(b));
+        // Bisect the monotonic slider mapping.
+        let (mut lo, mut hi) = (a.0.min(b.0), a.0.max(b.0));
+        for _ in 0..200 {
+            let m = 0.5 * (lo + hi);
+            if years_to_slider(YearsBp(m)) < target {
+                lo = m;
+            } else {
+                hi = m;
+            }
+        }
+        YearsBp(0.5 * (lo + hi))
+    }
+
+    #[test]
+    fn data_images_hold_their_texels_in_reading_order() {
+        let words: Vec<u32> = (0..2500).collect();
+        let image = index_image(&words);
+        assert_eq!(image.width(), DATA_TEXTURE_WIDTH);
+        assert_eq!(image.height(), 3);
+        let bytes = image.data.as_ref().expect("cpu data");
+        let at = |i: usize| u32::from_le_bytes(bytes[i * 4..i * 4 + 4].try_into().unwrap());
+        assert_eq!(at(1500), 1500);
+        assert_eq!(at(2600), 0);
+        let lakes = lake_image(&[NO_LAKE_M, 12.5, 0.0, 0.0, 0.0, 0.0], 1);
+        assert_eq!(lakes.texture_descriptor.size.depth_or_array_layers, 6);
+        assert_eq!(lakes.texture_descriptor.format, TextureFormat::Rg16Float);
+        // Texel 1: level 12.5 on the footprint; texel 0 off it.
+        let texels = lakes.data.as_ref().expect("cpu data");
+        let f16_at = |i: usize| half::f16::from_le_bytes([texels[2 * i], texels[2 * i + 1]]);
+        assert_eq!(f32::from(f16_at(2)), 12.5);
+        assert_eq!(f32::from(f16_at(3)), 1.0);
+        assert_eq!(f32::from(f16_at(1)), 0.0);
+    }
+}

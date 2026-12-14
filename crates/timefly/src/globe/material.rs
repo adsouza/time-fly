@@ -207,6 +207,9 @@ pub struct GlobeParams {
     /// `(first row, first column, rows, columns)`, no rows while a level is unused.
     pub clip_fine: Vec4,
     pub clip_coarse: Vec4,
+    /// The era's rivers and lakes ([`GlobeParams::with_water`]): `(strength, river buckets per
+    /// face side, data texture width, 0)`; strength 0 draws none.
+    pub water: Vec4,
 }
 
 impl GlobeParams {
@@ -225,6 +228,7 @@ impl GlobeParams {
             seeds: UVec4::new(REGION_SEED, 0, 0, 0),
             clip_fine: Vec4::ZERO,
             clip_coarse: Vec4::ZERO,
+            water: Vec4::ZERO,
         }
     }
 
@@ -288,6 +292,18 @@ impl GlobeParams {
         };
         self.clip_fine = pack(valid[0]);
         self.clip_coarse = pack(valid[1]);
+        self
+    }
+
+    /// The era's water ([`super::water`]): how strongly it draws (0 none, 1 at its stop) and
+    /// the river buckets per face side.
+    pub fn with_water(mut self, strength: f32, bucket_n: u32) -> GlobeParams {
+        self.water = Vec4::new(
+            strength,
+            bucket_n as f32,
+            super::water::DATA_TEXTURE_WIDTH as f32,
+            0.0,
+        );
         self
     }
 
@@ -370,6 +386,17 @@ pub struct PlateMaterial {
     /// (`timefly_core::globe::plate_lod::EraCandidates`' words), rewritten per age.
     #[storage(18, read_only)]
     pub era_plates: Handle<ShaderBuffer>,
+    /// The era's lake levels ([`super::water::lake_image`]), gathered at the four nodes a
+    /// bilinear sample reads.
+    #[texture(19, dimension = "cube")]
+    #[sampler(20)]
+    pub lakes: Handle<Image>,
+    /// The rivers' bucket lists ([`super::water::index_image`]).
+    #[texture(21, sample_type = "u_int")]
+    pub river_index: Handle<Image>,
+    /// The rivers' points ([`super::water::points_image`]).
+    #[texture(22, sample_type = "float", filterable = false)]
+    pub river_points: Handle<Image>,
 }
 
 /// The seam weights (`plate_lod::seam_weights`, `[face][row][col]` on an `n`-per-face cube) as a
@@ -436,6 +463,16 @@ pub struct OceanMaterial {
     #[texture(3, dimension = "cube")]
     #[sampler(4)]
     pub older: Handle<Image>,
+    /// The era's lake levels ([`super::water::lake_image`]), for the gap land between plates.
+    #[texture(19, dimension = "cube")]
+    #[sampler(20)]
+    pub lakes: Handle<Image>,
+    /// The rivers' bucket lists ([`super::water::index_image`]).
+    #[texture(21, sample_type = "u_int")]
+    pub river_index: Handle<Image>,
+    /// The rivers' points ([`super::water::points_image`]).
+    #[texture(22, sample_type = "float", filterable = false)]
+    pub river_points: Handle<Image>,
 }
 
 impl Material for OceanMaterial {
@@ -498,6 +535,17 @@ pub struct RecentGlobeMaterial {
     /// patch entity whose `MeshTag` is `i`.
     #[storage(14, read_only)]
     pub patches: Handle<ShaderBuffer>,
+    /// The era's lake levels ([`super::water::lake_image`]), gathered at the four nodes a
+    /// bilinear sample reads.
+    #[texture(19, dimension = "cube")]
+    #[sampler(20)]
+    pub lakes: Handle<Image>,
+    /// The rivers' bucket lists ([`super::water::index_image`]).
+    #[texture(21, sample_type = "u_int")]
+    pub river_index: Handle<Image>,
+    /// The rivers' points ([`super::water::points_image`]).
+    #[texture(22, sample_type = "float", filterable = false)]
+    pub river_points: Handle<Image>,
 }
 
 impl Material for RecentGlobeMaterial {

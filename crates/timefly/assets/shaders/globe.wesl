@@ -31,6 +31,9 @@ struct GlobeParams {
     // column, rows, columns) of the 1' and 2' levels; no rows when the level is unused.
     clip_fine: vec4<f32>,
     clip_coarse: vec4<f32>,
+    // The era's rivers and lakes (timefly_core::hydrology::globe_water): (strength, river
+    // buckets per face side, data texture width, 0); strength 0 draws none.
+    water: vec4<f32>,
 }
 
 fn debug_view() -> bool {
@@ -441,6 +444,185 @@ fn gap_shade(d: vec3<f32>, footprint_m: f32) -> vec4<f32> {
 }
 }
 
+@if(PLATE_PIECES || RECENT_GLOBE || OCEAN_SHELL) {
+// plate_lod::footprint_cell and globe_water::bucket_of: the cube tie rule of dir_to_texel, in
+// f32.
+fn footprint_cell(p: vec3<f32>, n: u32) -> u32 {
+    let a = abs(p);
+    var face = 5u;
+    var sc = -p.x / a.z;
+    var tc = -p.y / a.z;
+    if a.x >= a.y && a.x >= a.z {
+        if p.x > 0.0 {
+            face = 0u;
+            sc = -p.z / a.x;
+        } else {
+            face = 1u;
+            sc = p.z / a.x;
+        }
+        tc = -p.y / a.x;
+    } else if a.y >= a.z {
+        sc = p.x / a.y;
+        if p.y > 0.0 {
+            face = 2u;
+            tc = p.z / a.y;
+        } else {
+            face = 3u;
+            tc = -p.z / a.y;
+        }
+    } else if p.z > 0.0 {
+        face = 4u;
+        sc = p.x / a.z;
+    }
+    let last = f32(n) - 1.0;
+    let col = u32(clamp(floor((sc + 1.0) * 0.5 * f32(n)), 0.0, last));
+    let row = u32(clamp(floor((tc + 1.0) * 0.5 * f32(n)), 0.0, last));
+    return (face * n + row) * n + col;
+}
+
+// The era's water (timefly_core::hydrology::globe_water::GlobeWater): lake levels per lattice
+// node as a cube, and the rivers' bucket lists and points as data textures read by index.
+@group(constants::MATERIAL_BIND_GROUP) @binding(19) var lake_levels: texture_cube<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(20) var lake_sampler: sampler;
+@group(constants::MATERIAL_BIND_GROUP) @binding(21) var river_index: texture_2d<u32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(22) var river_points: texture_2d<f32>;
+
+// The half width (m) of the thinnest drawn river: hydraulic_geometry's 5 * sqrt(Q) at
+// hydrology::params::APRON_RIVER_MIN_DISCHARGE_M3S (200 m3/s), halved.
+const RIVER_MIN_HALF_M: f32 = 35.36;
+// From orbit a river draws wider than its channel, by its size: the thinnest at 0.45 of a pixel
+// each side, growing with the square root of its width up to RIVER_MAX_HALF_PIXELS.
+const RIVER_MIN_HALF_PIXELS: f32 = 0.45;
+const RIVER_MAX_HALF_PIXELS: f32 = 1.5;
+// And stronger by its size: the thinnest at this opacity, full from ten times its width.
+const RIVER_MIN_ALPHA: f32 = 0.5;
+// The lake shores' own irregularity: noise at the lake lattice's spacing (and half of it),
+// shifting the shore by up to this share of the footprint's ramp, so a lake on flat ground is
+// not drawn as the bilinear blur of its lattice cells.
+const LAKE_SHORE_NOISE: f32 = 0.8;
+const LAKE_SHORE_SEED: u32 = 0x5A17C0A5u;
+// The shore's blend where no screen derivative is at hand (skirts, gap land), as a share of the
+// detail noise's reach; elsewhere a pixel's own change of lake_margin_m antialiases it.
+const LAKE_SHORE_SOFT: f32 = 0.06;
+// The least shore blend, as a share of the detail noise's reach: where a pixel quad's margins
+// all sit at the clamp, fwidth gives nothing and a hairline of land would show through.
+const LAKE_SHORE_MIN: f32 = 0.02;
+// The depth (m) whose water tint every lake takes: about a shelf sea's, so lakes read as the
+// same water as the sea beside them rather than as lighter, greener pools.
+const LAKE_TINT_DEPTH_M: f32 = 600.0;
+
+fn water_on() -> bool {
+    return params.water.x > 0.0;
+}
+
+fn water_texel(i: u32) -> vec2<u32> {
+    let w = max(u32(params.water.z), 1u);
+    return vec2<u32>(i % w, i / w);
+}
+
+// The lake level (m, at the era's sea level) at era direction `d`: the highest of the four
+// lattice nodes a bilinear sample reads (GlobeWater::lake_level_at), far below any ground off
+// the lakes.
+fn lake_level_m(d: vec3<f32>) -> f32 {
+    let g = textureGather(0, lake_levels, lake_sampler, d);
+    return max(max(g.x, g.y), max(g.z, g.w));
+}
+
+// How much of the pixel at era direction `d` a river covers (0..1), `dpx` and `dpy` the
+// direction's change per screen pixel: each segment of the pixel's bucket as a capsule of its
+// channel's half width (GlobeWater::river_half_width_at), drawn wider and fainter from orbit by
+// its size, with a pixel-wide soft edge. Widths count in pixels across the river, measured
+// along its own normal, so a river seen edge-on toward the horizon stays a pixel-wide line.
+fn river_cover(d: vec3<f32>, dpx: vec3<f32>, dpy: vec3<f32>) -> f32 {
+    let bucket = footprint_cell(d, max(u32(params.water.y), 1u));
+    let first = textureLoad(river_index, water_texel(bucket), 0).r;
+    let last = textureLoad(river_index, water_texel(bucket + 1u), 0).r;
+    let radius_m = params.shape.x * 1000.0;
+    var cover = 0.0;
+    for (var k = first; k < last; k += 1u) {
+        let seg = textureLoad(river_index, water_texel(k), 0).r;
+        let a = textureLoad(river_points, water_texel(seg), 0);
+        let b = textureLoad(river_points, water_texel(seg + 1u), 0);
+        let ab = b.xyz - a.xyz;
+        // The ground a pixel spans across the segment.
+        let across = normalize(cross(ab, d) + vec3<f32>(1e-12, 0.0, 0.0));
+        let px = max(length(vec2<f32>(dot(across, dpx), dot(across, dpy))) * radius_m, 1.0);
+        let t = clamp(dot(d - a.xyz, ab) / max(dot(ab, ab), 1e-20), 0.0, 1.0);
+        let dist_m = length(d - normalize(a.xyz + ab * t)) * radius_m;
+        let half = mix(abs(a.w), abs(b.w), t);
+        let size = max(half / RIVER_MIN_HALF_M, 1.0);
+        let shown = min(RIVER_MIN_HALF_PIXELS * sqrt(size), RIVER_MAX_HALF_PIXELS) * px;
+        let drawn = max(half, shown);
+        let alpha = mix(RIVER_MIN_ALPHA, 1.0, clamp(log2(size) / log2(10.0), 0.0, 1.0));
+        cover = max(cover, alpha * clamp((drawn - dist_m) / px + 0.5, 0.0, 1.0));
+    }
+    return cover;
+}
+
+// How far into a lake's footprint `d` lies: 1 on its nodes, 0 where no tap is on a lake
+// (bilinear, the green channel of GlobeWater's lake cube).
+fn lake_inside(d: vec3<f32>) -> f32 {
+    return textureSampleLevel(lake_levels, lake_sampler, d, 0.0).g;
+}
+
+// Two octaves of shore noise in about [-1, 1], at the lake lattice's spacing and half of it.
+fn lake_shore_noise(d: vec3<f32>) -> f32 {
+    let n = f32(textureDimensions(lake_levels).x);
+    let cells = n * 4.0 / 3.14159265;
+    return octave_noise(d, cells, LAKE_SHORE_SEED)
+        + 0.5 * octave_noise(d, 2.0 * cells, LAKE_SHORE_SEED + OCTAVE_SEED_STEP);
+}
+
+// How far (m) a lake's surface lies above ground of detailed height `fine_m` at era direction
+// `d`: the level raised by `relief_m` (the detail noise's reach) deep in its footprint, so the
+// noise never punches islands into it, and lowered as much past its edge, so its shore follows
+// the ground rather than the lattice's cells, wandering by lake_shore_noise. Held at or above
+// -`relief_m` (off every lake too), so its screen derivative stays finite for antialiasing.
+fn lake_margin_m(d: vec3<f32>, fine_m: f32, relief_m: f32) -> f32 {
+    if !water_on() {
+        return -relief_m;
+    }
+    let inside = lake_inside(d);
+    if inside <= 0.0 {
+        return -relief_m;
+    }
+    let noise = LAKE_SHORE_NOISE * lake_shore_noise(d);
+    let level = lake_level_m(d) + relief_m * (2.0 * inside - 1.0 + noise);
+    return max(level - fine_m, -relief_m);
+}
+
+// The water drawn over land of detailed height `fine_m` at era direction `d` (`dpx`, `dpy` its
+// change per screen pixel): (albedo, coverage). Lakes where lake_margin_m is positive, blended
+// over `shore_m` of it (its change across the pixel) for an antialiased shore, all in one tint
+// (a depth tint would show the noise and the footprint's bilinear creases); rivers over the
+// rest.
+fn land_water(
+    d: vec3<f32>,
+    fine_m: f32,
+    dpx: vec3<f32>,
+    dpy: vec3<f32>,
+    relief_m: f32,
+    shore_m: f32
+) -> vec4<f32> {
+    if !water_on() {
+        return vec4<f32>(0.0);
+    }
+    let margin = lake_margin_m(d, fine_m, relief_m);
+    let soft = max(shore_m, max(LAKE_SHORE_MIN * relief_m, 0.5));
+    let lake = select(clamp(margin / soft + 0.5, 0.0, 1.0), 0.0, margin <= -relief_m);
+    let river = river_cover(d, dpx, dpy);
+    let cover = max(lake, river) * min(params.water.x, 1.0);
+    let tint = mix(water_albedo(-8.0), water_albedo(-LAKE_TINT_DEPTH_M), lake);
+    return vec4<f32>(tint, cover);
+}
+
+// The detail noise's reach (m) over plains on a source of `spacing_m` (detail_m at full plains
+// amplitude, twice its fBm's unit).
+fn detail_reach_m(spacing_m: f32) -> f32 {
+    return 2.0 * PLAINS_RELIEF * spacing_m;
+}
+}
+
 // ---------------------------------------------------------------------------------------------
 // Rigid plates.
 
@@ -636,40 +818,6 @@ fn frame_elevation(d: vec3<f32>) -> f32 {
 // plate_lod::FOOTPRINT_SKIRT.
 const FOOTPRINT_SKIRT: u32 = 0x80000000u;
 const NO_ENTRY: u32 = 0xffffffffu;
-
-// plate_lod::footprint_cell: the cube tie rule of dir_to_texel, in f32.
-fn footprint_cell(p: vec3<f32>, n: u32) -> u32 {
-    let a = abs(p);
-    var face = 5u;
-    var sc = -p.x / a.z;
-    var tc = -p.y / a.z;
-    if a.x >= a.y && a.x >= a.z {
-        if p.x > 0.0 {
-            face = 0u;
-            sc = -p.z / a.x;
-        } else {
-            face = 1u;
-            sc = p.z / a.x;
-        }
-        tc = -p.y / a.x;
-    } else if a.y >= a.z {
-        sc = p.x / a.y;
-        if p.y > 0.0 {
-            face = 2u;
-            tc = p.z / a.y;
-        } else {
-            face = 3u;
-            tc = -p.z / a.y;
-        }
-    } else if p.z > 0.0 {
-        face = 4u;
-        sc = p.x / a.z;
-    }
-    let last = f32(n) - 1.0;
-    let col = u32(clamp(floor((sc + 1.0) * 0.5 * f32(n)), 0.0, last));
-    let row = u32(clamp(floor((tc + 1.0) * 0.5 * f32(n)), 0.0, last));
-    return (face * n + row) * n + col;
-}
 
 // FootprintTable::entry: the plate's (plate word, list) in the cell of plate-fixed `p`, or
 // (NO_ENTRY, 0) where it neither owns nor skirts the cell.
@@ -910,6 +1058,10 @@ fn fragment(in: PieceOut) -> PieceFragment {
     let extra = (max(fine_all, 0.0) - max(elev_all, 0.0)) * params.shape.y / 1000.0;
     let dhx = dpdx(extra);
     let dhy = dpdy(extra);
+    // The lake shore's change across the pixel, for its antialiasing (land_water).
+    let shore_m = fwidth(
+        lake_margin_m(quat_rotate(plate.current, p), fine_all, detail_reach_m(DEEP_SPACING_M))
+    );
     // The pixel's own surface, where its cell's list leaves an endpoint out.
     var elev = elev_all;
     var fine = fine_all;
@@ -946,9 +1098,18 @@ fn fragment(in: PieceOut) -> PieceFragment {
         // Fill only: halfway down to the ocean shell, behind every plate surface (all at or
         // above sea level at d_rank) and in front of the shell, so a skirt shows only in a crack.
         out.depth = radial_depth(d_rank, params.shape.x - 0.5 * params.shape.w);
-        let n = select(gap.xyz, d_rank, !(rank_footprint > 0.0));
+        let wet = land_water(
+            d_rank,
+            gap.w,
+            quat_rotate(plate.current, dpx),
+            quat_rotate(plate.current, dpy),
+            detail_reach_m(DEEP_SPACING_M),
+            LAKE_SHORE_SOFT * detail_reach_m(DEEP_SPACING_M)
+        );
+        let n = normalize(mix(select(gap.xyz, d_rank, !(rank_footprint > 0.0)), d_rank, wet.a));
+        let albedo = mix(land_albedo(gap.w), wet.rgb, wet.a);
         out.color = select(
-            vec4<f32>(painterly(land_albedo(gap.w), n, sun(), d_rank), 1.0),
+            vec4<f32>(painterly(albedo, n, sun(), d_rank), 1.0),
             vec4<f32>(0.0, 1.0, 1.0, 1.0),
             debug_view()
         );
@@ -983,7 +1144,19 @@ fn fragment(in: PieceOut) -> PieceFragment {
     let coarse_n = normal_from_lifts(p, frame, dh1, dh2, eps);
     let r = params.shape.x;
     let n = quat_rotate(plate.current, bump_normal(coarse_n, dpx * r, dpy * r, dhx, dhy));
-    out.color = vec4<f32>(painterly(land_albedo(fine), n, sun(), p), 1.0);
+    // The era's rivers and lakes, which lie in the era frame, lie flat.
+    let era_p = quat_rotate(plate.current, p);
+    let wet = land_water(
+        era_p,
+        fine,
+        quat_rotate(plate.current, dpx),
+        quat_rotate(plate.current, dpy),
+        detail_reach_m(DEEP_SPACING_M),
+        shore_m
+    );
+    let albedo = mix(land_albedo(fine), wet.rgb, wet.a);
+    let shade_n = normalize(mix(n, era_p, wet.a));
+    out.color = vec4<f32>(painterly(albedo, shade_n, sun(), p), 1.0);
     return out;
 }
 }
@@ -1047,7 +1220,9 @@ fn vertex(v: SphereVertex) -> SphereOut {
 fn fragment(in: SphereOut) -> @location(0) vec4<f32> {
     let d = normalize(in.dir);
     // Before any branch: screen derivatives need uniform control flow.
-    let footprint = pixel_footprint_m(dpdx(d), dpdy(d));
+    let dpx = dpdx(d);
+    let dpy = dpdy(d);
+    let footprint = pixel_footprint_m(dpx, dpy);
     let e = shell_elevation(d);
     if debug_view() {
         return select(vec4<f32>(0.0, 0.0, 1.0, 1.0), vec4<f32>(0.0, 1.0, 1.0, 1.0), e > 0.0);
@@ -1057,8 +1232,12 @@ fn fragment(in: SphereOut) -> @location(0) vec4<f32> {
         // detail dips below sea level it is shallow water, as at a plate's own coast.
         let gap = gap_shade(d, footprint);
         if gap.w > 0.0 {
-            let n = select(gap.xyz, d, !(footprint > 0.0));
-            return vec4<f32>(painterly(land_albedo(gap.w), n, sun(), d), 1.0);
+            // The era's rivers and lakes run on across gap land as on the plates.
+            let reach = detail_reach_m(DEEP_SPACING_M);
+            let wet = land_water(d, gap.w, dpx, dpy, reach, LAKE_SHORE_SOFT * reach);
+            let n = normalize(mix(select(gap.xyz, d, !(footprint > 0.0)), d, wet.a));
+            let albedo = mix(land_albedo(gap.w), wet.rgb, wet.a);
+            return vec4<f32>(painterly(albedo, n, sun(), d), 1.0);
         }
         return vec4<f32>(painterly(water_albedo(params.shape.z), d, sun(), d), 1.0);
     }
@@ -1222,6 +1401,9 @@ fn fragment(in: SphereOut) -> @location(0) vec4<f32> {
     let extra = recent_extra_km(s, fine, land);
     let dhx = dpdx(extra);
     let dhy = dpdy(extra);
+    // The lake shore's change across the pixel, for its antialiasing (land_water).
+    let reach = detail_reach_m(select(DEEP_SPACING_M, OVERVIEW_SPACING_M, overview_bound()));
+    let shore_m = fwidth(lake_margin_m(d, elev, reach));
     if debug_view() {
         return vec4<f32>(0.0, 1.0, 0.0, 1.0);
     }
@@ -1238,7 +1420,12 @@ fn fragment(in: SphereOut) -> @location(0) vec4<f32> {
     let dh2 = recent_lift_km(recent_sample(normalize(d + frame[1] * eps)))
         - recent_lift_km(recent_sample(normalize(d - frame[1] * eps)));
     let r = params.shape.x;
-    let n = bump_normal(normal_from_lifts(d, frame, dh1, dh2, eps), dpx * r, dpy * r, dhx, dhy);
+    var n = bump_normal(normal_from_lifts(d, frame, dh1, dh2, eps), dpx * r, dpy * r, dhx, dhy);
+    // The era's rivers and lakes over the land, lying flat.
+    let wet = land_water(d, elev, dpx, dpy, reach, shore_m);
+    let w = wet.a * land * (1.0 - ice);
+    albedo = mix(albedo, wet.rgb, w);
+    n = normalize(mix(n, d, w));
     return vec4<f32>(painterly(albedo, n, sun(), d), 1.0);
 }
 }
