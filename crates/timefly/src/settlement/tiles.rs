@@ -67,8 +67,9 @@ pub const MAPPED_PLAYGROUND_REACH_M: f64 = 200_000.0;
 /// play area may touch the buildings round it, but not stand on them.
 pub const MAPPED_PLAYGROUND_CORE: f64 = 0.6;
 /// How far (m) past a tile's edge a mapped playground's park still keeps the tile's generated
-/// houses off it (a house standing across the edge).
-pub const MAPPED_PLAYGROUND_KEEP_OFF_M: f64 = 100.0;
+/// houses off it: as far as the tile's sites reach (Les Halles' houses came from a city district
+/// of the tile to the south, 150–190 m past its edge).
+pub const MAPPED_PLAYGROUND_KEEP_OFF_M: f64 = SITE_REACH_M;
 
 /// A settlement tile's side (m).
 pub const SETTLEMENT_TILE_M: f64 = 4_000.0;
