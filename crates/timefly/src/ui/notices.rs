@@ -10,8 +10,8 @@ use bevy::prelude::*;
 use super::TEXT_COLOR;
 use super::fonts::FontRole;
 use crate::region::navigate::{
-    CAPTION_TEXT, FALLBACK_NOTICE_TEXT, NavigationNotices, NavigationSystems, ReconstructionMotion,
-    line_phrases,
+    CAPTION_TEXT, FALLBACK_NOTICE_TEXT, NavigationNotices, NavigationSystems, RESUME_CAPTION_TEXT,
+    ReconstructionMotion, line_phrases,
 };
 
 mod clock;
@@ -34,6 +34,11 @@ impl Plugin for NavNoticeUiPlugin {
 /// The "Descending..." caption.
 #[derive(Component)]
 pub struct DescendingCaption;
+
+/// The caption's text: [`CAPTION_TEXT`], or [`RESUME_CAPTION_TEXT`] while a resumed flight
+/// descends to its saved place.
+#[derive(Component)]
+pub struct DescendingCaptionText;
 
 /// The centred "Reconstructing the world as it was …" line's node, and its text.
 #[derive(Component)]
@@ -139,6 +144,7 @@ fn spawn_notices(mut commands: Commands, mut images: Option<ResMut<Assets<Image>
             },
         ))
         .with_child((
+            DescendingCaptionText,
             Text::new(CAPTION_TEXT),
             narrative_style(),
             caption_panel(),
@@ -253,6 +259,12 @@ struct NavUi<'w, 's> {
     notice: Query<'w, 's, &'static mut Node, NoticeNode>,
     reconstruct: Query<'w, 's, &'static mut Node, ReconstructNode>,
     reconstruct_text: Query<'w, 's, (&'static ReconstructLineText, &'static mut Text)>,
+    caption_text: Query<
+        'w,
+        's,
+        &'static mut Text,
+        (With<DescendingCaptionText>, Without<ReconstructLineText>),
+    >,
 }
 
 /// Shows or hides a UI node.
@@ -278,6 +290,16 @@ fn present_notices(notices: Res<NavigationNotices>, mut ui: NavUi) {
     }
     for mut node in &mut ui.reconstruct {
         show_node(&mut node, notices.age.is_some());
+    }
+    let caption = if notices.resuming {
+        RESUME_CAPTION_TEXT
+    } else {
+        CAPTION_TEXT
+    };
+    for mut text in &mut ui.caption_text {
+        if text.0 != caption {
+            text.0 = caption.to_owned();
+        }
     }
     for mut node in &mut ui.caption {
         show_node(&mut node, notices.caption);

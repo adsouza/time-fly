@@ -167,6 +167,9 @@ note what you saw and attach a bug shot.
   line ends in the real ellipsis character again, which the old font could not draw.
 - [ ] **A hop held for its neighbour** (fly off a region's edge into unvisited land) reads
   "Charting the land ahead…", with no date: the date doesn't change in a hop.
+- [ ] **Resuming in a region** (quit while flying in one, relaunch): the globe swings round to
+  the saved place and descends to it with "Descending to your previous location…"; the region
+  appears under full cloud with you where you were, never popping in over the globe.
 
 ## 11. The web tier (design §8 A4)
 

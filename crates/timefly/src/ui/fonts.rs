@@ -191,7 +191,9 @@ mod tests {
     use crate::bench::region::{BENCH_REGIONS, PathKind, Segment};
     use crate::diagnostics::notice::{NoticeButton, notice_text, saved_phrase};
     use crate::globe::GlobeRenderStatus;
-    use crate::region::navigate::{CAPTION_TEXT, FALLBACK_NOTICE_TEXT, hop_text, reconstruct_text};
+    use crate::region::navigate::{
+        CAPTION_TEXT, FALLBACK_NOTICE_TEXT, RESUME_CAPTION_TEXT, hop_text, reconstruct_text,
+    };
     use crate::ui::altitude::{Altitude, altitude_label};
     use crate::ui::bug_shot::{NOTHING_TO_SHOOT_TEXT, shot_not_saved_text, shot_saved_text};
     use crate::ui::copyable::{COPIED_LABEL, COPY_LABEL};
@@ -445,6 +447,7 @@ mod tests {
             add(Narrative, "reconstruction line", reconstruct_text(age));
         }
         add(Narrative, "hop line", hop_text());
+        add(Narrative, "resume caption", RESUME_CAPTION_TEXT.to_string());
 
         // key_strip: every chip's and hint's word, in every variant.
         {

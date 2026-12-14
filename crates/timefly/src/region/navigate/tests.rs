@@ -803,6 +803,7 @@ fn inputs() -> NavInputs {
         descending: false,
         time_queued: false,
         fields_settling: false,
+        resuming: false,
     }
 }
 
@@ -3291,6 +3292,7 @@ fn a_snapshot_change_left_mid_way_never_swaps_the_terrain() {
 
 mod approach;
 mod hop;
+mod resume;
 
 // ---------------------------------------------------------------------------------------------
 // M4 Task 11: placement clear of trunks and boulders
@@ -3578,6 +3580,7 @@ fn navigation_moves_floor_on_the_drawn_ground() {
                         ease,
                         region.as_deref(),
                         None,
+                        None,
                         &mut time,
                         &mut flies,
                         &mut out,
@@ -3653,6 +3656,7 @@ fn placements_are_recorded_and_flight_moves_are_not() {
                         },
                         region.as_deref(),
                         region.as_deref(),
+                        None,
                         &mut time,
                         &mut flies,
                         &mut out,

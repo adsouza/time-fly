@@ -12,7 +12,7 @@ use crate::globe::{GlobeCamera, GlobeCameraSync, GlobeRenderStatus};
 use crate::globe_flight::{
     GlobeChase, GlobeFlightState, GlobeFlightSystems, GlobeLook, apply_globe_flight,
 };
-use crate::region::navigate::{NavPhase, Navigation, NavigationSystems};
+use crate::region::navigate::{NavPhase, Navigation, NavigationSystems, ResumeDescent};
 use crate::region::{ActiveRegion, RegionRequested, RegionState, RegionSystems, RequestPurpose};
 use crate::render_origin::RenderOrigin;
 use crate::terrain::NoiseQuality;
@@ -36,6 +36,9 @@ use timefly_core::flight::chase::globe_chase_pose;
 use timefly_core::flight::globe::{GLOBE_MIN_ALTITUDE_KM, GlobeFlight};
 use timefly_core::flight::position::{
     compact_latitude, compact_longitude, parse_coordinate, whole_degrees,
+};
+use timefly_core::flight::resume::{
+    RESUME_DESCENT_S_NATIVE, RESUME_DESCENT_S_WEB, descent_pose, descent_progress, descent_target,
 };
 use timefly_core::geo::RenderDir;
 use timefly_core::worldgen::generate::RegionSpec;
@@ -378,8 +381,11 @@ impl Plugin for ShotRestorePlugin {
             .add_systems(
                 Update,
                 (
-                    restore_shot
-                        .run_if(resource_exists::<ShotRestore>)
+                    (
+                        restore_shot.run_if(resource_exists::<ShotRestore>),
+                        descend_to_saved_place.run_if(resource_exists::<ResumeDescent>),
+                    )
+                        .chain()
                         .after(RegionSystems)
                         .after(NavigationSystems)
                         .after(FlySystems::Step)
@@ -747,6 +753,24 @@ fn restore_shot(
             }
             restore.pending.id = Some(RequestId(id.id));
             restore.requested_at = Some(now_load);
+            if resume {
+                // The view swings round to the saved place and descends to it while the region
+                // loads (`timefly_core::flight::resume`).
+                let (_, fly) = pose.region.expect("a region pose");
+                let (dir, heading) = timefly_flow::navigate::fly_on_globe(
+                    &spec.frame(),
+                    fly.pos_m.x,
+                    fly.pos_m.z,
+                    fly.yaw,
+                );
+                commands.insert_resource(ResumeDescent {
+                    from: *worlds.placer.globe(),
+                    to: descent_target(dir.0, heading),
+                    progress: 0.0,
+                    elapsed_s: 0.0,
+                    fly,
+                });
+            }
             info!(
                 file = pose.file,
                 request_id = id.id,
@@ -762,6 +786,7 @@ fn restore_shot(
             info!(file = pose.file, "{label}: over the globe");
         }
         RestoreAction::GiveUp => {
+            commands.remove_resource::<ResumeDescent>();
             warn!(
                 file = pose.file,
                 waited_s, failed, "{label}: region restoration stopped"
@@ -780,6 +805,7 @@ fn restore_shot(
             }
         }
         RestoreAction::PlaceRegion => {
+            commands.remove_resource::<ResumeDescent>();
             let (want, fly) = pose.region.expect("entered a saved region");
             let same = region
                 .as_ref()
@@ -797,6 +823,32 @@ fn restore_shot(
         }
     }
     restore.stage = action.next(restore.stage);
+}
+
+/// Steps a resumed flight's descent to its saved place ([`ResumeDescent`]) while the view is
+/// the globe's: paced to the region's expected generation, and finished within
+/// [`RESUME_FINISH_S`](timefly_core::flight::resume::RESUME_FINISH_S) once the region is in.
+fn descend_to_saved_place(
+    mut descent: ResMut<ResumeDescent>,
+    nav: Option<Res<Navigation>>,
+    state: Option<Res<State<RegionState>>>,
+    real: Res<Time<Real>>,
+    mut placer: FlyPlacer,
+) {
+    if nav.is_some_and(|n| n.phase != NavPhase::Globe) {
+        return;
+    }
+    // A loading hitch moves the view at most a tenth of a second's worth.
+    let dt_s = real.delta_secs_f64().min(0.1);
+    let descent_s = if cfg!(target_arch = "wasm32") {
+        RESUME_DESCENT_S_WEB
+    } else {
+        RESUME_DESCENT_S_NATIVE
+    };
+    let loaded = state.is_some_and(|s| *s.get() == RegionState::InRegion);
+    descent.elapsed_s += dt_s;
+    descent.progress = descent_progress(descent.progress, dt_s, descent_s, loaded);
+    *placer.globe_mut() = descent_pose(descent.from, descent.to, descent.progress);
 }
 
 /// Holds the region camera at the shot's pose (saved in region-local metres, drawn in render

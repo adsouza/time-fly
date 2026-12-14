@@ -743,6 +743,10 @@ pub struct NavInputs {
     /// snapshot change's fade-in hold the cloud at exactly 1 until they are not (the owner's
     /// ruling of 2026-11-25, one more frame in cloud).
     pub fields_settling: bool,
+    /// A resumed flight descends over the globe to its saved place while its region loads
+    /// (`timefly_core::flight::resume`): the restore asked for that region, so no dive or
+    /// approach starts under it, and the shell holds the region's entry for the opaque cloud.
+    pub resuming: bool,
 }
 
 /// What [`step_nav`] asks the shell to do.
@@ -1053,6 +1057,7 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
                     elapsed_s: 0.0,
                 }
             } else if i.region_state == RegionStage::Globe
+                && !i.resuming
                 && i.globe_altitude_km <= DIVE_ALTITUDE_KM
             {
                 let snapshot = nearest_stop(i.time);
@@ -1080,7 +1085,7 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
                     started: false,
                 }
             } else {
-                if i.region_state == RegionStage::Globe {
+                if i.region_state == RegionStage::Globe && !i.resuming {
                     actions.extend(approach_step(i));
                 }
                 NavPhase::Globe
