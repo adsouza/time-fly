@@ -64,7 +64,11 @@ table below differs from the data. For the owner's review (Q8) at the end-of-M5 
 - **Local traditions and contact dates.** The areas in `data/culture/contact.json` give the
   first and last years for local house types and layouts. The eastern woodlands and Plains
   use their regional kits from 1000 CE. The 1526 stop distinguishes Spanish foundations from
-  nearby Nahua and Maya towns. Smaller areas take precedence within a broader region.
+  nearby Nahua and Maya towns. Smaller areas take precedence within a broader region. The
+  1857 stop splits the wide areas by founding date: Australia's colonies (1788–1836) ahead of
+  their frontier (to 1870), New Zealand's settlements (1840–1883), the Amazon's river towns
+  ahead of its interior (to the rubber boom, 1880), and the far West's gold-rush districts
+  (1850–1898).
 - **One family per combination.** A band of five centuries in a region the size of a continent
   hides variety, and the notes say where. The known compromises: South Asia's wet south and
   east built in timber and thatch, not the Indus family's mud brick; the Amazon's forest villages
@@ -382,13 +386,15 @@ Task 17 builds them in this order, after the Indus family of Task 12:
 | Sierra Nevada de Santa Marta | 1000 BCE–500 CE | Sub-Saharan thatch round houses | fallback (Cooke 2005) | Nahuange villages of round houses on the coast and the lower slopes. |
 | Sierra Nevada de Santa Marta | 500–1500 CE | Chibchan stone, cane and thatch | family | Tairona: round houses on stone-walled terraces joined by stone paths and stairs (Ciudad Perdida, Pueblito; Cooke 2005). |
 | Sierra Nevada de Santa Marta | 1500 CE–present | Chibchan stone, cane and thatch | family | Tairona towns until the conquest of 1600, then colonial grids; the Kogi and Arhuaco villages of round thatched houses in the Sierra; modern towns from 1950. |
+| New Zealand | 500–1500 CE | Pacific islands | family | Māori whare and pā from the islands' settlement (about 1280 CE). |
+| New Zealand | 1500 CE–present | Temperate European timber and thatch | fallback (Oliver 1997) | Māori kāinga and pā until the settlements and the wars (1840–1883), then colonial weatherboard towns; modern towns from 1880. |
 | Lesser Antilles | before farming | Pre-farming camps | family | Foragers on the islands. |
 | Lesser Antilles | 4000–1000 BCE | Pre-farming camps | family | Archaic fishing camps. |
 | Lesser Antilles | 1000 BCE–500 CE | Caribbean palm and thatch houses | family | Saladoid horticultural villages. |
 | Lesser Antilles | 500–1500 CE | Caribbean palm and thatch houses | family | Island villages of palm and thatch. |
 | Lesser Antilles | 1500 CE–present | Mediterranean stone | fallback (Oliver 1997) | Colonial towns after settlement; Kalinago villages retain palm and thatch until local contact. |
 
-282 combinations: 208 with their own family, 74 with a fallback, 0 gaps.
+284 combinations: 209 with their own family, 75 with a fallback, 0 gaps.
 
 ### References
 
