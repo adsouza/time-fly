@@ -193,6 +193,13 @@ pub fn decode_plate_id(rgb: [u8; 3]) -> IdPixel {
     }
 }
 
+/// Cost probe: the plates draw without their continuous detail (vertices and fragments take the
+/// frames' elevation alone), so the globe bench can time what the detail costs.
+pub const PROBE_NO_PLATE_DETAIL: u32 = 1;
+/// Cost probe: gap land (the ocean shell's, and the skirts') is shaded flat, from one height
+/// sample instead of gap_shade's five detailed ones.
+pub const PROBE_FLAT_GAP_LAND: u32 = 2;
+
 /// Uniform shared by the globe surfaces (`GlobeParams` in `globe.wesl`).
 #[derive(ShaderType, Copy, Clone, Debug, PartialEq)]
 pub struct GlobeParams {
@@ -204,6 +211,7 @@ pub struct GlobeParams {
     /// `(radius km, exaggeration, ocean fallback m, ocean shell depth km)`.
     pub shape: Vec4,
     /// `x = 1`: verification view (pieces draw their plate index, see [`decode_plate_id`]).
+    /// `y`: the globe bench's cost probes ([`PROBE_NO_PLATE_DETAIL`], [`PROBE_FLAT_GAP_LAND`]).
     pub debug: Vec4,
     /// Continuous detail ([`GlobeParams::with_detail`]): `x = 1` once the 5′ overview is bound,
     /// `y` the deep endpoints that read present-day ETOPO (bit 0 younger, bit 1 older).
@@ -279,6 +287,17 @@ impl GlobeParams {
     pub fn with_debug(mut self, debug: bool) -> GlobeParams {
         self.debug = Vec4::new(if debug { 1.0 } else { 0.0 }, 0.0, 0.0, 0.0);
         self
+    }
+
+    /// The globe bench's cost probes (bits of [`PROBE_NO_PLATE_DETAIL`] and
+    /// [`PROBE_FLAT_GAP_LAND`]).
+    pub fn with_probes(mut self, bits: u32) -> GlobeParams {
+        self.debug.y = bits as f32;
+        self
+    }
+
+    pub fn probes(&self) -> u32 {
+        self.debug.y as u32
     }
 
     /// The continuous detail's inputs: whether the overview is bound, and which deep endpoints
@@ -1068,6 +1087,13 @@ mod tests {
         } else {
             value.trim_end_matches('u').parse().unwrap()
         }
+    }
+
+    #[test]
+    fn the_shader_rivers_mirror_the_core_buckets() {
+        use timefly_core::hydrology::globe_water::{RIVER_BUCKET_MARGIN_M, RIVER_RUN_SEGMENTS};
+        assert_eq!(wesl_const("RIVER_BUCKET_MARGIN_M"), RIVER_BUCKET_MARGIN_M);
+        assert_eq!(wesl_const("RIVER_RUN_SEGMENTS"), RIVER_RUN_SEGMENTS as f64);
     }
 
     #[test]

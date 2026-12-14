@@ -301,12 +301,15 @@ pub fn next_render_status(
 pub struct GlobeDebugView(pub bool);
 
 /// The globe's optional layers near the dive: the era's rivers and lakes ([`water`]) and the
-/// handoff paint ([`paint`]). Both on in play; the globe bench (`crate::bench::globe`) turns
-/// them off in turn to time what each costs.
+/// handoff paint ([`paint`]), and two parts of deep time's cost: the plates' continuous detail
+/// (`plate_detail`) and the ocean shell's relief on gap land (`gap_relief`). All on in play; the
+/// globe bench (`crate::bench::globe`) turns them off in turn to time what each costs.
 #[derive(Resource, Copy, Clone, Debug, PartialEq, Eq)]
 pub struct GlobeFeatures {
     pub water: bool,
     pub paint: bool,
+    pub plate_detail: bool,
+    pub gap_relief: bool,
 }
 
 impl Default for GlobeFeatures {
@@ -314,7 +317,23 @@ impl Default for GlobeFeatures {
         GlobeFeatures {
             water: true,
             paint: true,
+            plate_detail: true,
+            gap_relief: true,
         }
+    }
+}
+
+impl GlobeFeatures {
+    /// The cost probes this turns on, as `GlobeParams::probes` carries them.
+    pub fn probe_bits(self) -> u32 {
+        let mut bits = 0;
+        if !self.plate_detail {
+            bits |= material::PROBE_NO_PLATE_DETAIL;
+        }
+        if !self.gap_relief {
+            bits |= material::PROBE_FLAT_GAP_LAND;
+        }
+        bits
     }
 }
 
@@ -485,6 +504,7 @@ impl Plugin for GlobePlugin {
                 // A region view switches the globe camera off: the globe neither draws nor
                 // follows the time until it is back, then catches up at once.
                 update_globe_view.run_if(globe_camera_active),
+                sync_probes,
                 sync_exaggeration.in_set(GlobeExaggerationSync),
                 upload_overview,
                 sync_detail,
@@ -899,6 +919,31 @@ fn report_load_failure(error: Option<Res<GlobeLoadError>>, mut status: ResMut<Gl
         |e| e.to_string(),
     );
     *status = GlobeRenderStatus::Failed(message);
+}
+
+/// The bench's cost probes ([`GlobeFeatures::probe_bits`]) on the plate and ocean materials,
+/// touched only when they change (update_globe_view rebuilds the parameters without them).
+fn sync_probes(
+    features: Res<GlobeFeatures>,
+    scene: Res<GlobeScene>,
+    mut plates_m: ResMut<Assets<PlateMaterial>>,
+    mut oceans_m: ResMut<Assets<OceanMaterial>>,
+) {
+    let bits = features.probe_bits();
+    if plates_m
+        .get(&scene.plate)
+        .is_some_and(|m| m.params.probes() != bits)
+        && let Some(mut m) = plates_m.get_mut(&scene.plate)
+    {
+        m.params = m.params.with_probes(bits);
+    }
+    if oceans_m
+        .get(&scene.ocean)
+        .is_some_and(|m| m.params.probes() != bits)
+        && let Some(mut m) = oceans_m.get_mut(&scene.ocean)
+    {
+        m.params = m.params.with_probes(bits);
+    }
 }
 
 /// Applies the view for the current age; does nothing while the age is unchanged.

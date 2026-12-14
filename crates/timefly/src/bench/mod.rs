@@ -34,6 +34,8 @@
 pub mod banner;
 pub mod globe;
 pub mod journey;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod offscreen;
 pub mod region;
 
 use std::path::{Path, PathBuf};

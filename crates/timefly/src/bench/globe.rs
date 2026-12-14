@@ -12,9 +12,10 @@
 //!    [`TURN_DEG_PER_S`] from north at the hold's start, so every hold at an altitude sweeps the
 //!    same headings: [`HOLD_SETTLE_SECS`] for the patches and tiles to follow, then
 //!    [`HOLD_SECS`] measured.
-//! 3. **Probes** the lowest [`PROBED_HOLDS`] altitudes again with the globe's layers off in turn
-//!    ([`Probe`]): without the water, without the paint, without both, and as plate ids (no
-//!    shading at all), so the GPU time each layer costs reads off the differences.
+//! 3. **Probes** the [`PROBED_ALTITUDES_KM`] again with the globe's layers off in turn
+//!    ([`Probe`]): without the water, without the paint, without both, without the plates'
+//!    detail, with flat gap land, and as plate ids (no shading at all), so the GPU time each
+//!    costs reads off the differences.
 //!
 //! **Summary** (one block, in the other benches' format): per hold the frame times, the GPU
 //! frame time (timestamp-query, where the device has it), the patches drawn and their
@@ -99,8 +100,9 @@ pub const CHOSEN_STOP: &str = "chosen";
 
 /// The altitudes held (km), from where the handoff paint begins down to just above the cloud.
 pub const HOLD_ALTITUDES_KM: [f64; 5] = [2_500.0, 1_500.0, 900.0, 650.0, CLOUD_TOP_KM + 20.0];
-/// The lowest this many altitudes are held again under each probe.
-pub const PROBED_HOLDS: usize = 2;
+/// The altitudes held again under each probe: where deep time misses its frames (1,500 km)
+/// and where the water and paint are drawn (650 km).
+pub const PROBED_ALTITUDES_KM: [f64; 2] = [1_500.0, 650.0];
 /// Seconds between the first interactive frame and the first stop.
 pub const SETTLE_SECS: f64 = 1.0;
 /// The longest a stop waits for the era's water and paint (s); then it holds without them and
@@ -122,16 +124,22 @@ pub enum Probe {
     NoWater,
     NoPaint,
     NoWaterOrPaint,
+    /// The plates without their continuous detail (vertices and fragments).
+    NoPlateDetail,
+    /// Gap land shaded flat, without gap_shade's detailed relief.
+    FlatGapLand,
     /// The verification view: plates in their index colours, no lighting, water or paint.
     PlateIds,
 }
 
 impl Probe {
     /// The probes run after the hold as drawn.
-    pub const OFF: [Probe; 4] = [
+    pub const OFF: [Probe; 6] = [
         Probe::NoWater,
         Probe::NoPaint,
         Probe::NoWaterOrPaint,
+        Probe::NoPlateDetail,
+        Probe::FlatGapLand,
         Probe::PlateIds,
     ];
 
@@ -141,15 +149,24 @@ impl Probe {
             Probe::NoWater => "without water",
             Probe::NoPaint => "without paint",
             Probe::NoWaterOrPaint => "without water or paint",
+            Probe::NoPlateDetail => "without plate detail",
+            Probe::FlatGapLand => "flat gap land",
             Probe::PlateIds => "plate ids (no shading)",
         }
     }
 
     /// The globe's layers under this probe.
     pub fn features(self) -> GlobeFeatures {
+        // The cost probes keep the water and paint, which the plate ids leave off.
+        let layers = matches!(
+            self,
+            Probe::AsDrawn | Probe::NoPlateDetail | Probe::FlatGapLand
+        );
         GlobeFeatures {
-            water: matches!(self, Probe::AsDrawn | Probe::NoPaint),
-            paint: matches!(self, Probe::AsDrawn | Probe::NoWater),
+            water: layers || self == Probe::NoPaint,
+            paint: layers || self == Probe::NoWater,
+            plate_detail: self != Probe::NoPlateDetail,
+            gap_relief: self != Probe::FlatGapLand,
         }
     }
 
@@ -167,7 +184,7 @@ pub struct Hold {
 }
 
 /// Every hold of a run over `stops`, in order: each stop's altitudes as drawn, top down, then
-/// its lowest [`PROBED_HOLDS`] altitudes under each probe.
+/// its [`PROBED_ALTITUDES_KM`] under each probe.
 pub fn holds(stops: usize) -> Vec<Hold> {
     let mut out = Vec::new();
     for stop in 0..stops {
@@ -178,8 +195,7 @@ pub fn holds(stops: usize) -> Vec<Hold> {
                 probe: Probe::AsDrawn,
             });
         }
-        let probed = &HOLD_ALTITUDES_KM[HOLD_ALTITUDES_KM.len() - PROBED_HOLDS..];
-        for &altitude_km in probed {
+        for altitude_km in PROBED_ALTITUDES_KM {
             for probe in Probe::OFF {
                 out.push(Hold {
                     stop,
@@ -793,9 +809,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn each_stop_holds_its_ladder_then_probes_its_lowest_altitudes() {
+    fn each_stop_holds_its_ladder_then_probes_its_probed_altitudes() {
         let h = holds(2);
-        let per_stop = HOLD_ALTITUDES_KM.len() + PROBED_HOLDS * Probe::OFF.len();
+        let per_stop = HOLD_ALTITUDES_KM.len() + PROBED_ALTITUDES_KM.len() * Probe::OFF.len();
         assert_eq!(h.len(), 2 * per_stop);
         // Top down as drawn first, then the probes.
         let first: Vec<f64> = h[..HOLD_ALTITUDES_KM.len()]
@@ -809,9 +825,18 @@ mod tests {
             .iter()
             .filter(|h| h.probe != Probe::AsDrawn)
             .collect();
-        assert_eq!(probed.len(), PROBED_HOLDS * Probe::OFF.len());
-        let lowest = &HOLD_ALTITUDES_KM[HOLD_ALTITUDES_KM.len() - PROBED_HOLDS..];
-        assert!(probed.iter().all(|h| lowest.contains(&h.altitude_km)));
+        assert_eq!(probed.len(), PROBED_ALTITUDES_KM.len() * Probe::OFF.len());
+        assert!(
+            probed
+                .iter()
+                .all(|h| PROBED_ALTITUDES_KM.contains(&h.altitude_km))
+        );
+        // Each probed altitude is one the ladder holds as drawn, to compare against.
+        assert!(
+            PROBED_ALTITUDES_KM
+                .iter()
+                .all(|a| HOLD_ALTITUDES_KM.contains(a))
+        );
     }
 
     #[test]
@@ -829,6 +854,11 @@ mod tests {
         assert!(Probe::NoPaint.features().water && !Probe::NoPaint.features().paint);
         let bare = Probe::NoWaterOrPaint.features();
         assert!(!bare.water && !bare.paint);
+        assert!(bare.plate_detail && bare.gap_relief);
+        let flat = Probe::NoPlateDetail.features();
+        assert!(!flat.plate_detail && flat.water && flat.paint && flat.gap_relief);
+        let gap = Probe::FlatGapLand.features();
+        assert!(!gap.gap_relief && gap.water && gap.paint && gap.plate_detail);
         assert!(Probe::PlateIds.debug_view() && !Probe::AsDrawn.debug_view());
     }
 

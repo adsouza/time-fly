@@ -2,7 +2,7 @@
 //!
 //! Flags: `--diagnostics-probe <mode>` (hidden), `--check-data[=DIR]` (hidden),
 //! `--hydro-check[=OUT_DIR]` (hidden), `--scrub-bench`, `--region-bench`, `--low-flight-bench`,
-//! `--journey-bench`, `--globe-bench`,
+//! `--journey-bench`, `--globe-bench`, `--offscreen`,
 //! `--keep-going`, `--night`, `--no-dunes`, `--new-flight`, `--noise=full|simple`, `--render-scale=S`, `--target-fps N`,
 //! `--controls=classic|minecraft`,
 //! `--window WxH`, `--async-threads N`,
@@ -44,6 +44,10 @@ pub struct LaunchArgs {
     /// memory (`crate::bench::globe`). A bare flag. The region, low-flight and journey benches
     /// take precedence over it; it takes precedence over the scrub bench.
     pub globe_bench: bool,
+    /// `--offscreen` (native only): draw into an image, not the window, which opens hidden
+    /// ([`LaunchArgs::background`]), so a bench measures real frames with the screen locked or
+    /// the window covered (`crate::bench::offscreen`). A bare flag.
+    pub offscreen: bool,
     /// `--keep-going` (web: `?keep-going`): the benches run every stop even after a gate has
     /// failed, instead of stopping at the first failed gate. A bare flag.
     pub keep_going: bool,
@@ -186,6 +190,7 @@ const LOW_FLIGHT_BENCH_FLAG: &str = "--low-flight-bench";
 const JOURNEY_BENCH_FLAG: &str = "--journey-bench";
 const GLOBE_BENCH_FLAG: &str = "--globe-bench";
 const KEEP_GOING_FLAG: &str = "--keep-going";
+const OFFSCREEN_FLAG: &str = "--offscreen";
 const NO_DUNES_FLAG: &str = "--no-dunes";
 const NEW_FLIGHT_FLAG: &str = "--new-flight";
 const MAP_LANGUAGE_FLAG: &str = "--map-language";
@@ -287,6 +292,11 @@ pub fn parse_launch_args<I: IntoIterator<Item = String>>(args: I) -> LaunchArgs 
         }
         if arg == KEEP_GOING_FLAG {
             parsed.keep_going = true;
+            continue;
+        }
+        if arg == OFFSCREEN_FLAG {
+            parsed.offscreen = true;
+            parsed.background = true;
             continue;
         }
         if arg == "--night" {
@@ -655,6 +665,15 @@ mod tests {
             assert!(parsed.keep_going && parsed.journey_bench, "{q}");
         }
         assert!(!parse_query_args("?journey-bench").keep_going);
+    }
+
+    #[test]
+    fn offscreen_is_a_bare_native_flag_that_hides_the_window() {
+        let parsed = parse_launch_args(args(&["--globe-bench", "--offscreen"]));
+        assert!(parsed.offscreen && parsed.background && parsed.globe_bench);
+        let valued = parse_launch_args(args(&["--offscreen=1"]));
+        assert!(!valued.offscreen && !valued.background);
+        assert_eq!(valued.unknown, args(&["--offscreen=1"]));
     }
 
     #[test]

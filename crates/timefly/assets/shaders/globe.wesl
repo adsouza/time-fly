@@ -44,6 +44,14 @@ fn debug_view() -> bool {
     return params.debug.x > 0.5;
 }
 
+// The globe bench's cost probes (material::PROBE_*), in params.debug.y.
+const PROBE_NO_PLATE_DETAIL: u32 = 1u;
+const PROBE_FLAT_GAP_LAND: u32 = 2u;
+
+fn probe_on(bit: u32) -> bool {
+    return (u32(params.debug.y) & bit) != 0u;
+}
+
 // Verification colour of a plate: (index + 1) in base 16 over red and green, blue zero.
 fn plate_id_color(index: u32) -> vec4<f32> {
     let k = index + 1u;
@@ -437,6 +445,10 @@ fn gap_fine(d: vec3<f32>, footprint_m: f32) -> f32 {
 // Gap land's (normal, detailed elevation m) at era direction `d`: the normal from central
 // differences a pixel apart, since the callers branch (no screen derivatives there).
 fn gap_shade(d: vec3<f32>, footprint_m: f32) -> vec4<f32> {
+    if probe_on(PROBE_FLAT_GAP_LAND) {
+        // No level is fine enough to show past a footprint this wide: the bare frames' height.
+        return vec4<f32>(d, gap_fine(d, 1.0e9));
+    }
     let fine = gap_fine(d, footprint_m);
     let eps = max(footprint_m, 1.0) / EARTH_RADIUS_M;
     let frame = tangent_frame(d);
@@ -503,6 +515,10 @@ const RIVER_MIN_HALF_PIXELS: f32 = 0.45;
 const RIVER_MAX_HALF_PIXELS: f32 = 1.5;
 // And stronger by its size: the thinnest at this opacity, full from ten times its width.
 const RIVER_MIN_ALPHA: f32 = 0.5;
+// globe_water::RIVER_BUCKET_MARGIN_M: how far past its half width a segment is listed in a
+// bucket. No river draws farther out, so none is cut at a bucket's edge: where its pixel-wide
+// width would reach past it (pixels of a few km), it draws thinner and fainter.
+const RIVER_BUCKET_MARGIN_M: f32 = 8000.0;
 // The lake shores' own irregularity: noise at the lake lattice's spacing (and half of it),
 // shifting the shore by up to this share of the footprint's ramp, so a lake on flat ground is
 // not drawn as the bilinear blur of its lattice cells.
@@ -607,9 +623,12 @@ fn river_cover(d: vec3<f32>, dpx: vec3<f32>, dpy: vec3<f32>) -> f32 {
     let run_base = u32(params.water.w);
     // No segment's drawn width and soft edge reach past this many metres beyond its half width:
     // at most RIVER_MAX_HALF_PIXELS plus half a pixel, of a pixel no wider than √2 × pixel_m
-    // across the segment.
+    // across the segment, and never past the bucket margin.
     let pixel_m = max(length(dpx), length(dpy)) * radius_m;
-    let margin_m = 1.5 * (RIVER_MAX_HALF_PIXELS + 0.5) * max(pixel_m, 1.0);
+    let margin_m = min(
+        1.5 * (RIVER_MAX_HALF_PIXELS + 0.5) * max(pixel_m, 1.0),
+        RIVER_BUCKET_MARGIN_M,
+    );
     var cover = 0.0;
     for (var k = first; k < last; k += 1u) {
         let run = textureLoad(river_index, water_texel(k), 0).r;
@@ -638,7 +657,8 @@ fn river_cover(d: vec3<f32>, dpx: vec3<f32>, dpy: vec3<f32>) -> f32 {
             let half = mix(abs(a.w), abs(b.w), t);
             let size = max(half / RIVER_MIN_HALF_M, 1.0);
             let shown = min(RIVER_MIN_HALF_PIXELS * sqrt(size), RIVER_MAX_HALF_PIXELS) * px;
-            let drawn = max(half, shown);
+            // Held within the bucket margin, soft edge included.
+            let drawn = min(max(half, shown), half + RIVER_BUCKET_MARGIN_M - 0.5 * px);
             let alpha = mix(RIVER_MIN_ALPHA, 1.0, clamp(log2(size) / log2(10.0), 0.0, 1.0));
             cover = max(cover, alpha * clamp((drawn - dist_m) / px + 0.5, 0.0, 1.0));
         }
@@ -843,7 +863,7 @@ fn plate_fine(plate: Plate, weights: vec2<f32>, p: vec3<f32>, era: vec3<f32>, se
 fn plate_fine_from(plate: Plate, weights: vec2<f32>, p: vec3<f32>, era: vec3<f32>, seam: f32, footprint_m: f32, spacing: f32, paleo: bool, ov: f32, clip: bool) -> f32 {
     let center = plate_source_elevation(plate, weights, p, ov, clip, footprint_m);
     let first = level_weight(spacing, footprint_m);
-    if first <= 0.0 {
+    if first <= 0.0 || probe_on(PROBE_NO_PLATE_DETAIL) {
         return center;
     }
     let cd = corner_dirs(p, spacing);

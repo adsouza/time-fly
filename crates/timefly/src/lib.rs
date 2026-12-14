@@ -318,6 +318,10 @@ pub fn app(
     if args.background {
         app.insert_resource(bevy::winit::WinitSettings::continuous());
     }
+    #[cfg(not(target_arch = "wasm32"))]
+    if args.offscreen {
+        app.add_plugins(bench::offscreen::OffscreenPlugin);
+    }
     // After `DefaultPlugins`, whose clipboard the notice's copyable text would otherwise add first.
     diagnostics::add_pending_in_game_notice(&mut app);
     app.add_plugins((
