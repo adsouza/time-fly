@@ -179,9 +179,74 @@ pub fn epoch_for(year: f64) -> Option<&'static Epoch> {
     )
 }
 
+/// The people living in the built cells of a baked footprint (`data/culture/cities/
+/// ghsl_people.json`, `packaging/bake_ghsl_people.py`): the JRC's GHS-POP R2023A (CC BY 4.0)
+/// summed over them, the 1990 footprints at 1990 and the 2020 ones at 2025. `None` for a city
+/// the table doesn't hold.
+pub fn people(epoch: u16, city: &ModernCity) -> Option<f64> {
+    type Key = (u16, String, u64, u64);
+    #[derive(serde::Deserialize)]
+    struct Table {
+        epochs: std::collections::HashMap<String, Baked>,
+    }
+    #[derive(serde::Deserialize)]
+    struct Baked {
+        cities: Vec<(String, f64, f64, f64)>,
+    }
+    static PEOPLE: OnceLock<std::collections::HashMap<Key, f64>> = OnceLock::new();
+    let table = PEOPLE.get_or_init(|| {
+        let table: Table = serde_json::from_str(include_str!(
+            "../../../../data/culture/cities/ghsl_people.json"
+        ))
+        .expect("the shipped footprints' people");
+        table
+            .epochs
+            .into_iter()
+            .flat_map(|(year, baked)| {
+                let year: u16 = year.parse().expect("an epoch year");
+                baked
+                    .cities
+                    .into_iter()
+                    .map(move |(name, lat, lon, n)| ((year, name, lat.to_bits(), lon.to_bits()), n))
+            })
+            .collect()
+    });
+    table
+        .get(&(
+            epoch,
+            city.name.clone(),
+            city.at[0].to_bits(),
+            city.at[1].to_bits(),
+        ))
+        .copied()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Every shipped footprint has its people, and Karachi's built cells hold millions more
+    /// than a Western metro's 100 a hectare would give them.
+    #[test]
+    fn every_footprint_has_its_people() {
+        for year in [1991., 2026.] {
+            let epoch = epoch_for(year).unwrap();
+            for city in &epoch.cities {
+                assert!(
+                    people(epoch.year, city).is_some(),
+                    "{} at {}",
+                    city.name,
+                    epoch.year
+                );
+            }
+            let karachi = epoch.cities.iter().find(|c| c.name == "Karachi").unwrap();
+            let ha = karachi.cells.iter().filter(|&&c| c > 0).count() as f64
+                * karachi.cell_m.powi(2)
+                / 1e4;
+            let per_ha = people(epoch.year, karachi).unwrap() / ha;
+            assert!(per_ha > 200., "Karachi {per_ha:.0} a hectare at {year}");
+        }
+    }
 
     #[test]
     fn the_stops_take_their_epochs() {

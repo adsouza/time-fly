@@ -46,6 +46,10 @@ use crate::region::frame::{FrameBasis, RegionFrame};
 use crate::region::noise::hash3;
 use crate::spatial::TileRect;
 
+/// The densest city (people a hectare of its built cells, GHS-POP 2025) whose outskirts are
+/// garden suburbs at the Present stop ([`District::suburban`]): New York (103) and the thinner
+/// Western metros (London 84, Houston 26), not Tokyo (109), Beijing (117) or Karachi (462).
+pub const SUBURB_MAX_PER_HA: f32 = 105.0;
 /// A district's side, in footprint cells.
 pub const DISTRICT_CELLS: u32 = 5;
 /// People to a house: a household with its servants, lodgers and apprentices (London had about
@@ -208,10 +212,13 @@ pub const STREET_OVER: u32 = 1 << 16;
 impl District {
     /// In the Present snapshot, leave compact centres and authored plans alone.
     /// GHSL built fraction often saturates even kilometres outside downtown,
-    /// so combine it with distance from the recorded city centre.
+    /// so combine it with distance from the recorded city centre. A city whose real density
+    /// raised it past its style's and past [`SUBURB_MAX_PER_HA`] lays none: Karachi's and
+    /// Dhaka's outskirts are as crowded as their centres.
     fn suburban(&self, style: Style, year: f64, distance: f64) -> bool {
         (2026.0..2027.0).contains(&year)
             && matches!(style, Style::Metro | Style::Modern | Style::Grid)
+            && self.per_ha <= SUBURB_MAX_PER_HA.max(super::footprint::density_per_ha(style) as f32)
             && (self.core < 160 || distance > 1200.)
     }
 
