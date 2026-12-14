@@ -115,6 +115,8 @@ WRITERS = {
     "NavigationNotices": {"region/navigate/mod.rs"},
     # The keys step the throttles; navigation and the fly use `ThrottleControl`.
     "Throttles": {"flight_input/mod.rs"},
+    # Only the Minecraft controls' grab system grabs and frees the mouse.
+    "MouseGrab": {"flight_input/mod.rs"},
     # The region's chase camera recentres the origin on the eye; the terrain resets it to the
     # region's centre when it builds a new region.
     "RenderOrigin": {"fly_camera/chase.rs", "terrain/mod.rs"},
