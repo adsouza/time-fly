@@ -749,6 +749,8 @@ fn inputs() -> NavInputs {
         globe_altitude_km: GLOBE_MAX_ALTITUDE_KM,
         globe_dir: RenderDir(DVec3::Z),
         globe_heading: DVec3::Y,
+        globe_dive: None,
+        approach: None,
         region_height_m: 8_000.0,
         region_fly: None,
         shown_density: 0.0,
@@ -1079,6 +1081,7 @@ fn entering_places_the_fly_below_the_cloud_base_with_its_heading() {
         vec![NavAction::PlaceInRegion {
             yaw,
             height_m: REGION_CLOUD_BASE_M as f32,
+            pos_m: Vec2::ZERO,
         }]
     );
     assert_eq!((before, after), (1.0, 1.0));
@@ -3246,6 +3249,7 @@ fn a_snapshot_change_left_mid_way_never_swaps_the_terrain() {
     }
 }
 
+mod approach;
 mod hop;
 
 // ---------------------------------------------------------------------------------------------
@@ -3570,6 +3574,7 @@ fn placements_are_recorded_and_flight_moves_are_not() {
         NavAction::PlaceInRegion {
             yaw: 0.4,
             height_m: 7_000.0,
+            pos_m: Vec2::ZERO,
         },
         NavAction::PlaceOnGlobe {
             dir: RenderDir(ON_PLATE),

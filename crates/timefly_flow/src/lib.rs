@@ -13,6 +13,19 @@ pub enum RequestPurpose {
     Enter,
     Snapshot,
     Neighbour,
+    /// The region under a descending globe fly, started before the dive commits (between
+    /// `APPROACH_ALTITUDE_KM` and the dive): generated in the background like a neighbour, and
+    /// adopted by the dive's [`Enter`](RequestPurpose::Enter) request for the same spec.
+    Approach,
+}
+
+impl RequestPurpose {
+    /// Generated in the background without leaving the world on screen: the region state stays
+    /// as it is, the finished region waits in `PendingRegion`, and the job runs on the flight's
+    /// slice budget.
+    pub fn is_background(self) -> bool {
+        matches!(self, RequestPurpose::Neighbour | RequestPurpose::Approach)
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -33,12 +46,13 @@ pub enum Fallback {
     PassFailed,
 }
 
-/// The last foreground command wins. A neighbour wins only in an all-neighbour batch.
+/// The last foreground command wins. A background request (a neighbour, an approach) wins only
+/// in an all-background batch.
 pub fn winner(requests: impl IntoIterator<Item = RequestPurpose>) -> Option<usize> {
     requests
         .into_iter()
         .enumerate()
-        .max_by_key(|(_, purpose)| *purpose != RequestPurpose::Neighbour)
+        .max_by_key(|(_, purpose)| !purpose.is_background())
         .map(|(i, _)| i)
 }
 
@@ -58,7 +72,7 @@ pub fn admit(
     globe: bool,
     valid: bool,
 ) -> Admission {
-    if purpose == RequestPurpose::Neighbour && busy {
+    if purpose.is_background() && busy {
         Admission::Busy
     } else if purpose == RequestPurpose::Neighbour && !active {
         Admission::NoActiveRegion
@@ -167,7 +181,7 @@ pub fn decide_tile(purpose: RequestPurpose, load: TileLoad, timed_out: bool) -> 
     }
     if !timed_out {
         TileStep::Wait
-    } else if purpose == RequestPurpose::Neighbour {
+    } else if purpose.is_background() {
         TileStep::FailJob
     } else {
         TileStep::Take { timed_out: true }
@@ -225,7 +239,7 @@ pub enum Announce<T> {
 /// What a finished run for `purpose` does, replacing the shown snapshot `replaces` (if any).
 pub fn finish_step<T>(purpose: RequestPurpose, replaces: Option<T>) -> Finish<T> {
     match (purpose, replaces) {
-        (RequestPurpose::Neighbour, _) => Finish::Stash,
+        (RequestPurpose::Neighbour | RequestPurpose::Approach, _) => Finish::Stash,
         (_, Some(from)) => Finish::Show(Announce::Changed { from }),
         (_, None) => Finish::Show(Announce::Entered),
     }

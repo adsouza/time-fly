@@ -137,6 +137,15 @@ mod tests {
         assert_eq!(winner([Enter, Snapshot, Neighbour]), Some(1));
         assert_eq!(winner([Neighbour, Neighbour]), Some(1));
         assert_eq!(admit(Neighbour, true, true, true, true), Admission::Busy);
+        // An approach runs on the globe, with no region yet, but never over a foreground job.
+        assert_eq!(winner([Approach, Enter, Approach]), Some(1));
+        assert_eq!(admit(Approach, false, false, true, true), Admission::Start);
+        assert_eq!(admit(Approach, true, false, true, true), Admission::Busy);
+        assert_eq!(
+            decide_tile(Approach, TileLoad::Loading, true),
+            TileStep::FailJob
+        );
+        assert_eq!(finish_step::<u8>(Approach, None), Finish::Stash);
         assert_eq!(
             admit(Enter, false, false, true, false),
             Admission::InvalidDirection

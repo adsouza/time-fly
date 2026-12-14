@@ -122,6 +122,49 @@ pub fn globe_fly_step(state: GlobeFlight, input: GlobeInput) -> GlobeFlight {
     out
 }
 
+/// Where a fly holding these speed multiples (`forward`, `strafe`, `climb`, as in
+/// [`GlobeInput`]; no turn) reaches [`DIVE_ALTITUDE_KM`], and in how many seconds, or `None`
+/// unless it descends.
+/// Steps [`globe_fly_step`] itself, so the speeds, the ground track's cap and the floor are the
+/// flight's own. Both speeds scale with the altitude, so the ground covered is the horizontal
+/// over the vertical multiple times the height still to lose, whatever the frame rate.
+pub fn predicted_dive_point(
+    state: GlobeFlight,
+    forward: f64,
+    strafe: f64,
+    climb: f64,
+) -> Option<(DVec3, f64)> {
+    const DT_S: f64 = 1.0 / 120.0;
+    const MAX_STEPS: usize = 100_000;
+    if climb.is_nan() || climb >= 0.0 || !forward.is_finite() || !strafe.is_finite() {
+        return None;
+    }
+    let mut s = state;
+    let mut t_s = 0.0;
+    for _ in 0..MAX_STEPS {
+        let above = s.altitude_km - DIVE_ALTITUDE_KM;
+        if above <= 0.0 {
+            return Some((s.dir, t_s));
+        }
+        // The last step stops at the dive altitude rather than flying a whole step past it.
+        let sink_km_s = -climb * globe_speed_km_s(s.altitude_km, 1.0);
+        let dt_s = DT_S.min(above / sink_km_s);
+        let input = GlobeInput {
+            forward,
+            strafe,
+            turn_rad: 0.0,
+            climb,
+            dt_s,
+        };
+        s = globe_fly_step(s, input);
+        if dt_s < DT_S {
+            s.altitude_km = DIVE_ALTITUDE_KM;
+        }
+        t_s += dt_s;
+    }
+    None
+}
+
 /// The region `yaw` of a heading at `dir`: 0 faces north, positive turns west.
 pub fn heading_to_region_yaw(dir: DVec3, heading: DVec3, north: DVec3, east: DVec3) -> f32 {
     let h = heading - dir * dir.dot(heading);
@@ -155,6 +198,45 @@ mod tests {
             climb: 0.0,
             dt_s,
         }
+    }
+
+    #[test]
+    fn the_predicted_dive_point_is_where_the_flight_reaches_the_dive() {
+        let mut s = GlobeFlight::start(45.0, 7.0);
+        s.altitude_km = 800.0;
+        // Straight down: right below.
+        let (below, t) = predicted_dive_point(s, 0.0, 0.0, -1.0).unwrap();
+        assert!(below.dot(s.dir) > 1.0 - 1e-12);
+        // The altitude falls by 0.8 of itself a second: ln(800 / 600) / 0.8 s.
+        let want_s = (800.0f64 / 600.0).ln() / SPEED_PER_ALTITUDE;
+        assert!((t - want_s).abs() < 0.02, "{t} s vs {want_s}");
+        // No descent, no dive.
+        assert_eq!(predicted_dive_point(s, 1.0, 0.0, 0.0), None);
+        assert_eq!(predicted_dive_point(s, 1.0, 0.0, 0.5), None);
+        // Forward at the descent's own multiple: the ground track is the height to lose (200 km
+        // of altitude) seen from the centre, ln((R + 800) / (R + 600)) radians ahead.
+        let (ahead, _) = predicted_dive_point(s, 1.0, 0.0, -1.0).unwrap();
+        let angle = ahead.dot(s.dir).clamp(-1.0, 1.0).acos();
+        let want = ((EARTH_RADIUS_KM + 800.0) / (EARTH_RADIUS_KM + 600.0)).ln();
+        assert!((angle - want).abs() < 0.01 * want, "{angle} vs {want}");
+        assert!((ahead - s.dir).dot(s.heading) > 0.0, "along the heading");
+        // A frame-by-frame flight with the same input lands where it predicts, within the one
+        // frame it flies past the dive altitude before the floor holds it.
+        let mut f = s;
+        let input = GlobeInput {
+            forward: 2.0,
+            strafe: 0.0,
+            turn_rad: 0.0,
+            climb: -0.5,
+            dt_s: 1.0 / 60.0,
+        };
+        while f.altitude_km > DIVE_ALTITUDE_KM {
+            f = globe_fly_step(f, input);
+        }
+        let (p, _) = predicted_dive_point(s, 2.0, 0.0, -0.5).unwrap();
+        let km = p.dot(f.dir).clamp(-1.0, 1.0).acos() * EARTH_RADIUS_KM;
+        let frame_km = SPEED_PER_ALTITUDE * DIVE_ALTITUDE_KM * 2.0 / 60.0;
+        assert!(km < frame_km, "{km} km off");
     }
 
     #[test]

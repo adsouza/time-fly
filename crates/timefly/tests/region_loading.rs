@@ -5016,3 +5016,89 @@ fn ground_profile_probe() {
     std::fs::write(out, csv).unwrap();
     println!("ground probe: wrote {out}");
 }
+
+/// The approach (a descending globe fly's region, owner's ask 2026-12-13) generates in the
+/// background on the globe, and the dive's enter request for the same spec shows it without a
+/// second generation: from `PendingRegion` once it is ready.
+#[test]
+fn a_dive_shows_its_ready_approach_without_generating_again() {
+    let mut app = region_app(&tiny_root(), SMALL);
+    request_for(&mut app, RequestPurpose::Approach, 0.0, 0.0, 0.0);
+    run_until_pending(&mut app);
+    assert_eq!(state(&app), RegionState::Globe, "the globe stays on screen");
+    assert!(app.world().get_resource::<ActiveRegion>().is_none());
+    assert!(app.world().resource::<Seen>().entered.is_empty());
+
+    request(&mut app, 0.0, 0.0, 0.0);
+    let deadline = Instant::now() + REGION_TIMEOUT;
+    while state(&app) != RegionState::InRegion {
+        app.update();
+        assert!(Instant::now() < deadline, "the approach was never shown");
+    }
+    settle(&mut app, 50);
+    let seen = app.world().resource::<Seen>();
+    assert_eq!(
+        seen.generated.len(),
+        1,
+        "one generation: {:?}",
+        seen.generated
+    );
+    assert_eq!(seen.entered.len(), 1);
+    assert!(centred(&active(&app), 0.0, 0.0));
+    assert!(pending(&app).is_none());
+    assert!(
+        seen.outcomes
+            .iter()
+            .any(|o| o.purpose == RequestPurpose::Enter
+                && matches!(o.result, timefly::region::RegionResult::Shown(_))),
+        "{:?}",
+        seen.outcomes
+    );
+}
+
+/// ...and the job itself, while it still generates: it carries on as the dive's.
+#[test]
+fn a_dive_adopts_its_approach_in_flight() {
+    let mut app = region_app(&tiny_root(), SMALL);
+    request_for(&mut app, RequestPurpose::Approach, 0.0, 0.0, 0.0);
+    app.update();
+    request(&mut app, 0.0, 0.0, 0.0);
+    run_until(&mut app, RegionState::InRegion);
+    settle(&mut app, 50);
+    let seen = app.world().resource::<Seen>();
+    assert_eq!(
+        seen.generated.len(),
+        1,
+        "one generation: {:?}",
+        seen.generated
+    );
+    assert_eq!(seen.entered.len(), 1);
+    assert!(centred(&active(&app), 0.0, 0.0));
+}
+
+/// A dive somewhere else replaces the approach: its job or region goes, the dive's own comes.
+#[test]
+fn a_dive_elsewhere_replaces_the_approach() {
+    let mut app = region_app(&tiny_root(), SMALL);
+    request_for(&mut app, RequestPurpose::Approach, 0.0, 0.0, 0.0);
+    run_until_pending(&mut app);
+    request(&mut app, 0.0, 0.3, 0.0);
+    run_until(&mut app, RegionState::InRegion);
+    assert!(centred(&active(&app), 0.0, 0.3));
+    assert!(pending(&app).is_none(), "the approach's region is dropped");
+}
+
+/// Cancelling the approach (a climb, a new snapshot) drops its region and leaves the globe be.
+#[test]
+fn a_cancelled_approach_leaves_nothing_behind() {
+    let mut app = region_app(&tiny_root(), SMALL);
+    request_for(&mut app, RequestPurpose::Approach, 0.0, 0.0, 0.0);
+    app.update();
+    app.world_mut()
+        .write_message(timefly::region::RegionPreloadCancelRequested);
+    settle(&mut app, 300);
+    assert_eq!(state(&app), RegionState::Globe);
+    assert!(pending(&app).is_none());
+    assert!(app.world().get_resource::<ActiveRegion>().is_none());
+    assert!(app.world().resource::<Seen>().entered.is_empty());
+}

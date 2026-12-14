@@ -2,8 +2,10 @@
 //! near the fly it can show ([`GlobeTileWants`], nearest first), and this loads them into the
 //! shared [`TileCache`], a few at a time, through the same checked loads as a region's tiles.
 //!
-//! The stream waits while a region job runs, so the two never race for a tile: the job's own
-//! loads come first, and a tile the stream already took counts as loaded for the job.
+//! The stream waits while a foreground region job runs (a dive, a snapshot change), whose loads
+//! come first; beside a background one (the dive's approach, on the globe) it keeps one load
+//! going. A tile both load is taken by whichever finishes first: the other finds it in the
+//! cache (the job counts a tile the stream took as loaded).
 
 use std::collections::HashSet;
 
@@ -16,6 +18,9 @@ use crate::grid_load::{CpuGrid, load_checked, load_timed_out, take_grid};
 
 /// Tiles the globe's stream loads at once.
 pub const GLOBE_TILE_LOADS: usize = 4;
+/// ...while a background region job (the dive's approach) loads its own: the globe keeps
+/// sharpening as the fly descends, leaving most of the reads to the region.
+pub const GLOBE_TILE_LOADS_BESIDE_JOB: usize = 1;
 
 /// The tiles the globe's clipmap can show near the fly, nearest first; empty while it shows
 /// none (written by the globe each frame).
@@ -84,14 +89,17 @@ pub(super) fn stream_globe_tiles(
         }
         true
     });
-    if job.is_some() {
-        return;
-    }
+    // A foreground job (a dive, a snapshot change) has the reads to itself.
+    let most = match job.as_deref() {
+        None => GLOBE_TILE_LOADS,
+        Some(job) if job.is_background() => GLOBE_TILE_LOADS_BESIDE_JOB,
+        Some(_) => return,
+    };
     let Some(manifest) = index.manifest() else {
         return;
     };
     for &key in &wants.0 {
-        if pending.len() >= GLOBE_TILE_LOADS {
+        if pending.len() >= most {
             break;
         }
         if cache.contains(key) || failed.contains(&key) || pending.iter().any(|p| p.key == key) {

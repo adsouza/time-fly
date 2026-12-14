@@ -456,7 +456,8 @@ below the source spacing the region generator's own detail noise and coastline r
 mirrored constant for constant and seeded per plate as regions are. Near the fly a tile clipmap
 (`timefly_core::region::clip`, `globe::clip`, Plan B step 1) takes over from the overview: two
 toroidal windows of the region's own 1′ tiles (1′ and a 2′ tent), streamed into the shared
-`TileCache` by `region::globe_tiles` while no region job runs, each tile fading in once its nodes
+`TileCache` by `region::globe_tiles` while no foreground region job runs (one load at a time
+beside an approach), each tile fading in once its nodes
 are written. Each finer level fades in only once a pixel can resolve it, so the land stays sharp
 down to the 600 km dive without shimmering from orbit. The detail only shades: the vertices and
 the CPU height query keep the frames'. The CPU
@@ -476,7 +477,12 @@ behind the cloud (`cloud.rs`), and swaps views only on a frame where the cloud i
 
 - **Dive.** Descending over the globe to the dive altitude snaps the time to the nearest stop
   and requests the region under the fly. When the region is ready and the cloud is opaque, the fly
-  is placed in the region and eases down as the cloud clears.
+  is placed in the region and eases down as the cloud clears. On the way down the region is
+  already generating (the approach, a background `RequestPurpose::Approach` job): from 800 km,
+  or up to 2,500 km once the descent would reach the dive within 2 s, centred where the descent
+  will reach it (`flight::globe::predicted_dive_point`) and moved as that point moves. A dive
+  within 25 km of its centre requests that centre, and the region job adopts the approach's job
+  or ready region instead of starting again; the fly lands at its own place in it.
 - **Climb.** Climbing to the region's cloud base, or pressing `Backspace`, gathers the cloud and
   puts the fly back over the globe above the same place.
 - **Hop.** Flying near the edge of a region preloads the neighbouring region, lifts the fly into
