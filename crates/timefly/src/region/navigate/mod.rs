@@ -23,12 +23,18 @@
 //!   fly in the same frame, and the region swap ([`RegionSwapSystems`]) runs right after
 //!   navigation, before the terrain scene and the fly camera, so that frame draws the new
 //!   region with the fly in it, under the opaque cloud.
+//! - **A resumed flight** ([`ResumeDescent`], set by the restore in
+//!   `crate::application::snapshot`) descends over the globe to its saved place while its region
+//!   loads. No dive or approach starts under it; a region entered before the cloud is opaque
+//!   waits for it ([`Navigation::held_entry`]), then swaps in with the fly at its saved place;
+//!   and the caption reads [`RESUME_CAPTION_TEXT`].
 //! - **"Descending..."** shows only after a region has been generating for
-//!   [`CAPTION_DELAY_S`], or a hop has held at full cover for its neighbour that long
-//!   ([`NavPhase::hop_hold_s`]).
+//!   [`CAPTION_DELAY_S`]. A hop descends nowhere: once it has held at full cover for its
+//!   neighbour that long ([`NavPhase::hop_hold_s`]) its own line shows instead ([`line_shown`]).
 //! - **"Reconstructing the world as it was …"** ([`reconstruct_text`]) replaces it, centred, once
-//!   a hold inside the opaque cloud (a dive waiting, a snapshot change at full cover, a hop held
-//!   for its neighbour) has lasted [`RECONSTRUCT_DELAY_S`]; it hides the frame the hold ends.
+//!   a hold inside the opaque cloud (a dive waiting, a snapshot change at full cover) has lasted
+//!   [`RECONSTRUCT_DELAY_S`]; it hides the frame the hold ends. A hop held for its neighbour
+//!   keeps its date, so its line reads **"Charting the land ahead…"** ([`HOP_PHRASES`]) instead.
 //! - **"terrain detail unavailable here"** ([`FALLBACK_NOTICE_TEXT`]) shows for
 //!   [`FALLBACK_NOTICE_S`] after a region appears (`RegionEntered`, a hop's swap included, or
 //!   `RegionSnapshotChanged`) that fell back (a tile it needs is missing or corrupt, so part of
@@ -162,6 +168,42 @@ pub fn add_placement_clearance(app: &mut App) {
 pub const CAPTION_DELAY_S: f64 = 1.0;
 /// The caption's text, with the owner's three full stops.
 pub const CAPTION_TEXT: &str = "Descending...";
+/// The caption while a resumed flight descends to its saved place (the owner's wording,
+/// 2026-12-14).
+pub const RESUME_CAPTION_TEXT: &str = "Descending to your previous location\u{2026}";
+
+/// A resumed flight descending over the globe to its saved place while its region loads
+/// (`timefly_core::flight::resume`). The restore (`crate::application::snapshot`) inserts it
+/// when it asks for the region, steps it, and removes it once the fly is placed or the restore
+/// gives up.
+#[derive(Resource, Clone, Debug, PartialEq)]
+pub struct ResumeDescent {
+    /// The globe's fly when the descent began.
+    pub from: GlobeFlight,
+    /// Over the saved place, in the opaque cloud.
+    pub to: GlobeFlight,
+    /// 0 to 1 ([`timefly_core::flight::resume::descent_progress`]).
+    pub progress: f64,
+    /// Real seconds since the descent began (the caption waits [`CAPTION_DELAY_S`]).
+    pub elapsed_s: f64,
+    /// The region's fly as saved: where the swap puts it.
+    pub fly: FlyState,
+}
+
+/// Whether a region entry (`Some(fallback)`, this frame's or one held from before) swaps in
+/// now, `(entry to act on, entry still held)`: at once without a resumed descent, and during
+/// one only once the frame before drew the cloud opaque (`shown_density`), so the region never
+/// pops in over a visible globe.
+pub fn resume_entry(
+    entry: Option<bool>,
+    resuming: bool,
+    shown_density: f32,
+) -> (Option<bool>, Option<bool>) {
+    match entry {
+        Some(fallback) if resuming && shown_density < 1.0 => (None, Some(fallback)),
+        entry => (entry, None),
+    }
+}
 /// The centred reconstruction line shows only once a hold inside the opaque cloud (a dive
 /// generating, a snapshot change waiting for its region, a hop holding for its neighbour) has
 /// lasted this long (design §8 A7).
@@ -237,6 +279,24 @@ pub fn reconstruct_text(age: YearsBp) -> String {
     format!("{lead} {date}")
 }
 
+/// The line for a hop held for its neighbour: the date holds, so it names the land ahead, not
+/// an age (the world is not being rebuilt as it was, only met further on).
+pub const HOP_PHRASES: (&str, &str) = ("Charting the land", "ahead\u{2026}");
+
+/// [`HOP_PHRASES`] as one line.
+pub fn hop_text() -> String {
+    format!("{} {}", HOP_PHRASES.0, HOP_PHRASES.1)
+}
+
+/// The centred line's two phrases for a hold building `age`, brought about by `motion`: a hop's
+/// own line ([`HOP_PHRASES`]), or the reconstruction's ([`reconstruct_phrases`]).
+pub(crate) fn line_phrases(age: YearsBp, motion: ReconstructionMotion) -> (&'static str, String) {
+    if motion == ReconstructionMotion::Hop {
+        return (HOP_PHRASES.0, HOP_PHRASES.1.into());
+    }
+    reconstruct_phrases(age)
+}
+
 /// The reconstruction caption's two phrases, which the UI can lay out on separate lines.
 pub(crate) fn reconstruct_phrases(age: YearsBp) -> (&'static str, String) {
     if age.0 < 0.5 {
@@ -273,6 +333,14 @@ pub fn reconstruct_since(prev: Option<f64>, holding: bool, now_s: f64) -> Option
 /// Whether the reconstruction line shows at `now_s`, for a hold begun at `since_s`.
 pub fn reconstruct_shown(since_s: Option<f64>, now_s: f64) -> bool {
     since_s.is_some_and(|since| now_s - since > RECONSTRUCT_DELAY_S)
+}
+
+/// Whether the centred line shows at `now_s`, for a hold begun at `since_s`: after
+/// [`RECONSTRUCT_DELAY_S`] ([`reconstruct_shown`]), or for a hop held at full cover for
+/// `hop_hold_s`, from [`CAPTION_DELAY_S`], where "Descending..." would otherwise show; the hop's
+/// line ([`HOP_PHRASES`]) takes the caption's place, since a hop descends nowhere.
+pub fn line_shown(since_s: Option<f64>, now_s: f64, hop_hold_s: Option<f32>) -> bool {
+    reconstruct_shown(since_s, now_s) || caption_shown(None, hop_hold_s)
 }
 
 /// When the fallback notice started, after a frame in which a region appeared
@@ -315,6 +383,9 @@ pub struct Navigation {
     /// The region generating in the background for the globe fly's descent, from the request
     /// that started it until the dive's request or its cancel.
     pub approach: Option<Approach>,
+    /// A region entered during a resumed descent before the cloud closed, held until it has
+    /// (its fallback flag; [`resume_entry`]).
+    pub held_entry: Option<bool>,
 }
 
 impl Navigation {
@@ -335,6 +406,7 @@ impl Default for Navigation {
             density: 0.0,
             last_fly_m: None,
             approach: None,
+            held_entry: None,
         }
     }
 }
@@ -610,6 +682,7 @@ struct NavWorld<'w> {
     hydro_settings: Option<Res<'w, crate::hydro::HydroSettings>>,
     provenance: Option<Res<'w, super::RegionProvenance>>,
     held_camera: Option<Res<'w, crate::application::snapshot::HeldCamera>>,
+    resume: Option<Res<'w, ResumeDescent>>,
     region_state: Res<'w, State<RegionState>>,
     globe: Option<Res<'w, GlobeData>>,
     region: Option<Res<'w, ActiveRegion>>,
@@ -671,7 +744,19 @@ fn navigate(
 
     // Gather.
     // The last region entered, and whether it fell back.
-    let entered_fallback = events.0.read().last().map(|e| e.fallback);
+    // A resumed descent holds the entry until the cloud is opaque ([`resume_entry`]).
+    let resuming = world.resume.is_some() && nav.phase == NavPhase::Globe;
+    let (entered_fallback, held_entry) = resume_entry(
+        events
+            .0
+            .read()
+            .last()
+            .map(|e| e.fallback)
+            .or(nav.held_entry),
+        resuming,
+        nav.density,
+    );
+    nav.held_entry = held_entry;
     let entered = entered_fallback.is_some();
     let generated = events.1.read().last().copied();
     let changed = events.2.read().count() > 0;
@@ -752,6 +837,7 @@ fn navigate(
             .scene
             .as_deref()
             .is_some_and(crate::terrain::TerrainScene::holds_cloud),
+        resuming: world.resume.is_some(),
         region_fly: shown_frame.map(|frame| {
             fly_on_globe(
                 &frame,
@@ -791,9 +877,10 @@ fn navigate(
     for action in &actions {
         nav.approach = approach_after(nav.approach, action, clock.elapsed_s);
     }
+    let resume_fly = world.resume.as_deref().map(|d| d.fly);
     for action in actions {
         apply_action(
-            action, ease, region, pending, &mut time, &mut flies, &mut out,
+            action, ease, region, pending, resume_fly, &mut time, &mut flies, &mut out,
         );
     }
     if std::mem::discriminant(&phase) != std::mem::discriminant(&before) {
@@ -860,12 +947,21 @@ fn navigate(
     if nav.reconstruct_since != since {
         nav.reconstruct_since = since;
     }
-    let show_reconstruct = !climbing && reconstruct_shown(since, now_s);
+    let show_reconstruct = !climbing && line_shown(since, now_s, phase.hop_hold_s());
+    // A hop's hold shows its own line ([`line_shown`]), never "Descending...".
+    // A resumed descent names the place it descends to, from the caption's delay.
+    let resume_caption = world
+        .resume
+        .as_deref()
+        .filter(|_| phase == NavPhase::Globe)
+        .map(|d| d.elapsed_s);
     let show_caption = !climbing
         && !show_reconstruct
         && caption_shown(
-            nav.generating_since.map(|since| now_s - since),
-            phase.hop_hold_s(),
+            nav.generating_since
+                .map(|since| now_s - since)
+                .or(resume_caption),
+            None,
         );
     let show_notice = fallback_notice_shown(nav.fallback_since, now_s, shown && !climbing);
     // Keep the original region's age through the swap. A queued slider pick belongs
@@ -877,6 +973,7 @@ fn navigate(
             ReconstructionMotion::TimeTravelFrom,
         ),
         (_, NavPhase::ChangingSnapshot { .. }) => notices.motion,
+        (_, NavPhase::Hopping { .. }) => ReconstructionMotion::Hop,
         _ => ReconstructionMotion::SameEra,
     };
     notices.set_if_neq(NavigationNotices {
@@ -885,6 +982,7 @@ fn navigate(
         age: building.filter(|_| show_reconstruct),
         motion,
         clouded: nav.density > 0.0,
+        resuming: resume_caption.is_some(),
     });
 }
 
@@ -893,6 +991,9 @@ fn navigate(
 pub enum ReconstructionMotion {
     Dive,
     TimeTravelFrom(YearsBp),
+    /// A hop to the neighbouring region at the same date: its line names the land ahead
+    /// ([`HOP_PHRASES`]), not an age.
+    Hop,
     #[default]
     SameEra,
 }
@@ -901,15 +1002,18 @@ pub enum ReconstructionMotion {
 /// (`ui::notices`) draws it; navigation draws nothing itself.
 #[derive(Resource, Default, PartialEq)]
 pub struct NavigationNotices {
-    /// "Descending..." ([`CAPTION_TEXT`]).
+    /// "Descending..." ([`CAPTION_TEXT`]), or [`RESUME_CAPTION_TEXT`] while `resuming`.
     pub caption: bool,
     /// "terrain detail unavailable here" ([`FALLBACK_NOTICE_TEXT`]).
     pub notice: bool,
     /// The age the reconstruction line names ([`reconstruct_text`]), while it shows.
     pub age: Option<YearsBp>,
+    /// What brought the hold about; a hop's line names no age ([`line_phrases`]).
     pub motion: ReconstructionMotion,
     /// Whether navigation's cloud covers any of the view (its density is above zero).
     pub clouded: bool,
+    /// A resumed flight descends to its saved place: the caption names it.
+    pub resuming: bool,
 }
 
 /// Where the globe's fly, holding this frame's controls, reaches the dive and in how many
@@ -958,13 +1062,19 @@ struct Ease {
     ground_m: f32,
 }
 
-/// Applies one action. `pending` is the neighbour ready for a hop's swap.
+/// Applies one action. `pending` is the neighbour ready for a hop's swap; `resume_fly`, a
+/// resumed flight's saved place in the region it enters ([`ResumeDescent::fly`]).
 #[instrument(level = "debug", skip_all, fields(?action))]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the frame's state each action may need"
+)]
 fn apply_action(
     action: NavAction,
     ease: Ease,
     region: Option<&ActiveRegion>,
     pending: Option<&ActiveRegion>,
+    resume_fly: Option<FlyState>,
     time: &mut GlobeTimeWriter,
     flies: &mut Flies,
     out: &mut NavWriters,
@@ -985,7 +1095,10 @@ fn apply_action(
             out.left.write(RegionLeaveRequested);
         }
         NavAction::PlaceAtStart => {
-            if let Some(region) = region {
+            if let Some(fly) = resume_fly {
+                // A resumed flight comes out of the cloud where it was saved.
+                *flies.placer.place_in_region() = fly;
+            } else if let Some(region) = region {
                 *flies.placer.place_in_region() = FlyState::start(&region.grid);
             } else {
                 flies.placer.place_in_region();

@@ -273,6 +273,20 @@ fn line_over(phase: NavPhase, hop_age: f64, hold_s: f64) -> Vec<(f64, bool)> {
     shown
 }
 
+/// A hop's line shows from the caption's delay; any other hold's from the reconstruction's.
+#[test]
+fn a_hop_line_shows_where_the_caption_would() {
+    for (hop_s, shown) in [(0.5, false), (CAPTION_DELAY_S as f32 + 0.1, true)] {
+        assert_eq!(
+            line_shown(Some(0.0), hop_s.into(), Some(hop_s)),
+            shown,
+            "{hop_s}"
+        );
+    }
+    assert!(!line_shown(Some(0.0), CAPTION_DELAY_S + 0.1, None));
+    assert!(line_shown(Some(0.0), RECONSTRUCT_DELAY_S + 0.1, None));
+}
+
 #[test]
 fn a_quick_hold_shows_no_line() {
     let seen = line_over(diving_into(0.0), 0.0, 1.4);
@@ -326,6 +340,32 @@ fn the_line_ends_in_an_ellipsis_the_narrative_font_can_draw() {
         assert!(!line.contains("..."), "{line}");
         for ch in line.chars() {
             assert!(face.glyph_index(ch).is_some(), "{ch:?} in {line}");
+        }
+    }
+}
+
+/// A hop's line keeps the reconstruction's shape (two phrases, the real ellipsis, every glyph
+/// in the narrative font) but names no age, whatever the date; every other journey's line is
+/// the reconstruction's.
+#[test]
+fn a_hop_line_names_the_land_ahead_not_an_age() {
+    use crate::ui::fonts::FontRole;
+    let face = ttf_parser::Face::parse(FontRole::Narrative.bytes(), 0).unwrap();
+    let line = hop_text();
+    assert!(line.ends_with('\u{2026}'), "{line}");
+    for ch in line.chars() {
+        assert!(face.glyph_index(ch).is_some(), "{ch:?} in {line}");
+    }
+    for age in [0.0, 21_000.0, 100e6] {
+        let (lead, rest) = line_phrases(YearsBp(age), ReconstructionMotion::Hop);
+        assert_eq!(format!("{lead} {rest}"), line);
+        for motion in [
+            ReconstructionMotion::Dive,
+            ReconstructionMotion::TimeTravelFrom(YearsBp(1_000.0)),
+            ReconstructionMotion::SameEra,
+        ] {
+            let (lead, date) = line_phrases(YearsBp(age), motion);
+            assert_eq!(format!("{lead} {date}"), reconstruct_text(YearsBp(age)));
         }
     }
 }
@@ -763,6 +803,7 @@ fn inputs() -> NavInputs {
         descending: false,
         time_queued: false,
         fields_settling: false,
+        resuming: false,
     }
 }
 
@@ -3251,6 +3292,7 @@ fn a_snapshot_change_left_mid_way_never_swaps_the_terrain() {
 
 mod approach;
 mod hop;
+mod resume;
 
 // ---------------------------------------------------------------------------------------------
 // M4 Task 11: placement clear of trunks and boulders
@@ -3538,6 +3580,7 @@ fn navigation_moves_floor_on_the_drawn_ground() {
                         ease,
                         region.as_deref(),
                         None,
+                        None,
                         &mut time,
                         &mut flies,
                         &mut out,
@@ -3613,6 +3656,7 @@ fn placements_are_recorded_and_flight_moves_are_not() {
                         },
                         region.as_deref(),
                         region.as_deref(),
+                        None,
                         &mut time,
                         &mut flies,
                         &mut out,
