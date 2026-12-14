@@ -442,7 +442,10 @@ repros, so a hop's ~100 km re-base never reads as speed).
 `data.rs` parses the manifest off the main thread, builds the core aggregates, and loads each frame
 file as a GPU image through a custom `.tfgrid` asset loader. `globe/` draws:
 
-- a fixed geographic sphere for the `Recent` path,
+- a fixed geographic globe for the `Recent` path, drawn as level-of-detail patches
+  (`timefly_core::globe::lod`, `globe::patches`, Plan B step 2): a quadtree per cube face, fine
+  near the camera, coarse far away and dropped behind the horizon, crack-free across LODs and
+  faces, each vertex lifted by the same detailed height the shading reads at its own spacing,
 - rigid plate pieces over an ocean shell for the `Deep` path, built from the footprint grid
   (`globe::mesh`) and placed by each plate's rotation,
 - for the `Bridge`, two offscreen cameras that render both globes with the same view, crossfaded by
@@ -459,8 +462,10 @@ toroidal windows of the region's own 1′ tiles (1′ and a 2′ tent), streamed
 `TileCache` by `region::globe_tiles` while no foreground region job runs (one load at a time
 beside an approach), each tile fading in once its nodes
 are written. Each finer level fades in only once a pixel can resolve it, so the land stays sharp
-down to the 600 km dive without shimmering from orbit. The detail only shades: the vertices and
-the CPU height query keep the frames'. The CPU
+down to the 600 km dive without shimmering from orbit. On the recent globe the patches carry
+that detail into the geometry down to their quads (about 1/70 to 1/140 of their distance), and
+the shading's bump adds what lies between; the plate pieces and the CPU height query still keep
+the frames' (the drawn relief stays under 20 km, far below the 600 km flight floor). The CPU
 reference of its sampling rules is `timefly_core::globe::rendered_surface`, used by the region
 generator, the coastline diagnostic example and the fixture tests.
 

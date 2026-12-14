@@ -51,6 +51,12 @@
 //!   `plants::material::plant_samples`, and `foliage_prepass_draws_what_the_single_pass_drew`
 //!   renders overlapping leaf cards at 4× MSAA with the old single masked pass and with the
 //!   prepass then the `Equal`-depth shaded pass, and checks every sample matches (M4 Task 13c).
+//! - `wesl_globe_patches_match_rust_and_close` runs `globe_lod.wesl`'s `lod_vertex` and
+//!   `lod_position` (the recent globe's level-of-detail patches, Plan B step 2) over every
+//!   boundary vertex of the patches selected for cameras at the dive and above, against
+//!   `timefly_core::globe::lod`, with a stand-in height through one call site as `globe.wesl`
+//!   has, and checks every boundary segment is drawn bit for bit alike by the patches on both
+//!   sides.
 //! - `the_gpu_frame_time_is_measured_on_this_gpu` times frames of 0, 1, 4 and 16 busy full-screen
 //!   passes with the game's `GpuTimer` (pass timestamps): positive, close to linear in the
 //!   passes, and not inflated when frames run back to back (rivers and lakes Task 10).
@@ -109,6 +115,8 @@ mod clouds;
 mod ecology;
 #[path = "region_gpu/foliage.rs"]
 mod foliage;
+#[path = "region_gpu/globe_lod.rs"]
+mod globe_lod;
 #[path = "region_gpu/ground.rs"]
 mod ground;
 #[path = "region_gpu/morph.rs"]

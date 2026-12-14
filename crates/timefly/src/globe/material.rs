@@ -45,6 +45,8 @@ use super::mesh::{ATTRIBUTE_PIECE, ATTRIBUTE_SEAM, IntervalList, PIECE_DEPTH_COM
 pub const GLOBE_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e01");
 /// `atmosphere.wesl`.
 pub const ATMOSPHERE_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e02");
+/// `globe_lod.wesl`: the recent globe's patch placement, imported as `package::globe_lod`.
+pub const GLOBE_LOD_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e03");
 
 /// Plate flag: the plate has a rotation at the current age.
 pub const PLATE_CURRENT_VALID: u32 = 1;
@@ -455,6 +457,10 @@ pub struct RecentGlobeMaterial {
     #[texture(12)]
     #[sampler(13)]
     pub tile_weights: Handle<Image>,
+    /// The selected level-of-detail patches ([`super::patches`]): slot `i` is drawn by the
+    /// patch entity whose `MeshTag` is `i`.
+    #[storage(14, read_only)]
+    pub patches: Handle<ShaderBuffer>,
 }
 
 impl Material for RecentGlobeMaterial {
@@ -678,6 +684,11 @@ pub fn add_globe_shaders(shaders: &mut Assets<Shader>) {
         include_str!("../../assets/shaders/atmosphere.wesl"),
         "embedded://timefly/atmosphere.wesl",
     );
+    let lod = Shader::from_wesl(
+        include_str!("../../assets/shaders/globe_lod.wesl"),
+        "embedded://timefly/globe_lod.wesl",
+    );
+    let _ = shaders.insert(GLOBE_LOD_SHADER.id(), lod);
     let _ = shaders.insert(GLOBE_SHADER.id(), globe);
     let _ = shaders.insert(ATMOSPHERE_SHADER.id(), atmosphere);
 }
