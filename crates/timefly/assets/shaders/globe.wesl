@@ -596,9 +596,12 @@ fn paint_warp(p: vec3<f32>) -> vec3<f32> {
     return p + offset / EARTH_RADIUS_M;
 }
 
+// globe::water::DATA_TEXTURE_WIDTH, as a power of two: texel `i` of a data texture is a shift
+// and a mask away, where a division by the width in params.water.z would cost each read.
+const WATER_DATA_WIDTH_LOG2: u32 = 10u;
+
 fn water_texel(i: u32) -> vec2<u32> {
-    let w = max(u32(params.water.z), 1u);
-    return vec2<u32>(i % w, i / w);
+    return vec2<u32>(i & ((1u << WATER_DATA_WIDTH_LOG2) - 1u), i >> WATER_DATA_WIDTH_LOG2);
 }
 
 // The lake level (m, at the era's sea level) at era direction `d`: the highest of the four
@@ -627,6 +630,7 @@ fn river_cover(d: vec3<f32>, dpx: vec3<f32>, dpy: vec3<f32>) -> f32 {
     let first = textureLoad(river_index, water_texel(bucket), 0).r;
     let last = textureLoad(river_index, water_texel(bucket + 1u), 0).r;
     let radius_m = params.shape.x * 1000.0;
+    let radius2 = radius_m * radius_m;
     let run_base = u32(params.water.w);
     // No segment's drawn width and soft edge reach past this many metres beyond its half width:
     // at most RIVER_MAX_HALF_PIXELS plus half a pixel, of a pixel no wider than √2 × pixel_m
@@ -641,8 +645,8 @@ fn river_cover(d: vec3<f32>, dpx: vec3<f32>, dpy: vec3<f32>) -> f32 {
         let run = textureLoad(river_index, water_texel(k), 0).r;
         let cap = textureLoad(river_points, water_texel(run_base + run), 0);
         let reach_m = cap.w + margin_m;
-        let to_cap = (d - cap.xyz) * radius_m;
-        if dot(to_cap, to_cap) > reach_m * reach_m {
+        let to_cap = d - cap.xyz;
+        if dot(to_cap, to_cap) * radius2 > reach_m * reach_m {
             continue;
         }
         // Each point is read once: a segment's end is the next one's start.
@@ -657,11 +661,15 @@ fn river_cover(d: vec3<f32>, dpx: vec3<f32>, dpy: vec3<f32>) -> f32 {
                 let t = clamp(dot(d - a.xyz, ab) / max(dot(ab, ab), 1e-20), 0.0, 1.0);
                 // The chord to the segment itself: a segment a few hundred metres long bows
                 // off the sphere by millimetres.
-                let dist_m = length(d - (a.xyz + ab * t)) * radius_m;
+                let off = d - (a.xyz + ab * t);
+                let dist2 = dot(off, off) * radius2;
                 let half = mix(abs(a.w), abs(b.w), t);
+                let reach = half + margin_m;
                 // Out of reach of its drawn width and soft edge (margin_m bounds both past the
-                // half width): the width, opacity and pixel span are needed only near it.
-                if dist_m <= half + margin_m {
+                // half width): the distance, width, opacity and pixel span are needed only near
+                // it.
+                if dist2 <= reach * reach {
+                    let dist_m = sqrt(dist2);
                     // The ground a pixel spans across the segment.
                     let across = normalize(cross(ab, d) + vec3<f32>(1e-12, 0.0, 0.0));
                     let px =
