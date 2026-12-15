@@ -13,30 +13,48 @@ export function finishEngineStartup() {
 
 // Browsers start an AudioContext suspended until the page has had a click, tap or key press
 // (their autoplay rules). The game's audio backend makes its context at startup, before any
-// of those, so keep every context the page makes and resume the suspended ones at each
+// of those, so keep every context the page uses and resume the suspended ones at each
 // gesture (sound plan D6). Later gestures matter too: Safari suspends a context after an
 // interruption such as a call.
+//
+// The contexts are found through the prototype, not by replacing `AudioContext`: the
+// generated loader keeps its own reference to the constructor from before this runs
+// (`lAudioContext`), so a replaced global never sees the game's context, which then stayed
+// suspended for good. The audio backend calls `createBuffer` and `createBufferSource` on its
+// context for every block it plays, so a context is known from its first block.
 let audioUnlockInstalled = false;
 
-function installAudioUnlock() {
-    const Base = globalThis.AudioContext;
+export function installAudioUnlock(scope = globalThis) {
+    const Base = scope.AudioContext ?? scope.webkitAudioContext;
     if (audioUnlockInstalled || typeof Base !== "function") return;
     audioUnlockInstalled = true;
     const contexts = new Set();
-    globalThis.AudioContext = class extends Base {
-        constructor(...args) {
-            super(...args);
-            contexts.add(this);
-        }
+    const activated = () => scope.navigator?.userActivation?.hasBeenActive === true;
+    const wake = context => {
+        if (context.state === "suspended") context.resume().catch(() => {});
     };
-    const resume = () => {
-        for (const context of contexts) {
-            if (context.state === "suspended") context.resume().catch(() => {});
-        }
+    const keep = context => {
+        if (!(context instanceof Base) || contexts.has(context)) return;
+        contexts.add(context);
+        // Made after the page's first gesture: resume it now, not at the next one.
+        if (activated()) wake(context);
     };
-    for (const type of ["pointerdown", "keydown", "touchend"]) {
-        addEventListener(type, resume, { capture: true, passive: true });
+    const proto = Object.getPrototypeOf(Base.prototype)?.createBuffer
+        ? Object.getPrototypeOf(Base.prototype)
+        : Base.prototype;
+    for (const name of ["createBuffer", "createBufferSource", "createGain"]) {
+        const original = proto[name];
+        if (typeof original !== "function") continue;
+        proto[name] = function (...args) {
+            keep(this);
+            return original.apply(this, args);
+        };
     }
+    const resume = () => contexts.forEach(wake);
+    for (const type of ["pointerdown", "keydown", "touchend"]) {
+        scope.addEventListener(type, resume, { capture: true, passive: true });
+    }
+    return contexts;
 }
 
 // Bevy 0.20.1's non-bindless PBR shaders give each texture and sampler a local

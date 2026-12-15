@@ -474,6 +474,13 @@ pub fn levels(s: &Surroundings, land_fauna: bool) -> Vec<BedLevel> {
 #[derive(Resource, Default)]
 pub(super) struct BedBank(HashMap<Bed, Handle<AudioSource>>);
 
+impl BedBank {
+    /// Every bed's file handle.
+    pub(super) fn handles(&self) -> impl Iterator<Item = &Handle<AudioSource>> {
+        self.0.values()
+    }
+}
+
 /// What the beds should sound like now ([`levels`]), refreshed a few times a second.
 #[derive(Resource, Default)]
 pub(super) struct BedMix(Vec<BedLevel>);
@@ -481,6 +488,13 @@ pub(super) struct BedMix(Vec<BedLevel>);
 /// The beds playing now.
 #[derive(Resource, Default)]
 pub(super) struct Playing(HashMap<Bed, Handle<AudioInstance>>);
+
+impl Playing {
+    /// Whether any bed plays.
+    pub(super) fn any(&self) -> bool {
+        !self.0.is_empty()
+    }
+}
 
 /// How often the fields are read (s).
 const SURVEY_EVERY_S: f64 = 0.25;

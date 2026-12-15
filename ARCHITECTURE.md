@@ -797,7 +797,10 @@ recorded sounds are Ogg Vorbis files in `assets/sounds/`, loaded when needed and
 source and licence in `data/sounds/manifest.json`, which a test holds to the files and the
 credits. Benches, headless tools and capture tours never open the audio device
 (`audio::plays_sound`). On the web `web_startup.js` resumes the audio context at the first
-click or key press, as browsers require.
+click or key press, as browsers require; it finds the context through the Web Audio
+prototype, since the generated loader keeps its own copy of the `AudioContext` constructor.
+A sound file that fails to load for a passing reason (a 503 from Pages) is asked for again
+(`audio::retry`), and the ambience fades in over 6 s when its first bed starts.
 
 Sounds in the region are placed: anything may send `audio::SoundAt` (a `Voice`, which is a
 `Cue` at a pitch and level, from a region-local point) for a one-shot, or give an entity an

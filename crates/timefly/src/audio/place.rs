@@ -113,6 +113,11 @@ pub(super) fn preload(
 }
 
 impl CueBank {
+    /// Every cue's file handles.
+    pub(super) fn handles(&self) -> impl Iterator<Item = &Handle<AudioSource>> {
+        self.handles.values().flatten()
+    }
+
     /// The next variant of `cue` to play, if it has loaded and the cue hasn't just played.
     fn next(
         &mut self,
