@@ -31,7 +31,9 @@ fn latin_letter(c: char) -> bool {
     matches!(c,
         'A'..='Z' | 'a'..='z'
         | '\u{00C0}'..='\u{024F}' // Latin-1 Supplement letters and Latin Extended-A/B
-        | 'ə' // Azerbaijani schwa (Ağdərə)
+        | 'ª' | 'º' // ordinal indicators (4ª Linha)
+        | '\u{0250}'..='\u{02FF}' // IPA and modifier letters (ʻŌuli, Chʼol, c̓əsnaʔəm)
+        | '\u{2160}'..='\u{2188}' // Roman numerals (Radovesnice Ⅱ)
         | '\u{1E00}'..='\u{1EFF}' // Latin Extended Additional (Vietnamese)
     ) && !matches!(c, '\u{00D7}' | '\u{00F7}')
 }

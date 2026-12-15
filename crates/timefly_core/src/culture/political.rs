@@ -203,6 +203,19 @@ fn english(lang: &str) -> bool {
 }
 
 fn name<'a>(names: &'a Names, lang: &str) -> Option<&'a str> {
+    let found = tagged(names, lang).or_else(|| names.get("").filter(|n| !n.is_empty()))?;
+    // An English map never shows a name in another script, whether the survey
+    // gives no English name or tags a local one as English.
+    Some(
+        english(lang)
+            .then(|| super::english_names::english(found))
+            .flatten()
+            .unwrap_or(found),
+    )
+}
+
+/// The survey's name for `lang`, trying the tag and then its parent languages.
+fn tagged<'a>(names: &'a Names, lang: &str) -> Option<&'a String> {
     let mut tag = lang;
     loop {
         if let Some((_, value)) = names
@@ -212,19 +225,8 @@ fn name<'a>(names: &'a Names, lang: &str) -> Option<&'a str> {
         {
             return Some(value);
         }
-        let Some((parent, _)) = tag.rsplit_once('-') else {
-            break;
-        };
-        tag = parent;
+        tag = tag.rsplit_once('-')?.0;
     }
-    let local = names.get("").filter(|n| !n.is_empty())?;
-    // An English map never shows a name in another script.
-    Some(
-        english(lang)
-            .then(|| super::english_names::english(local))
-            .flatten()
-            .unwrap_or(local),
-    )
 }
 
 /// The survey's records of the Russian state itself, which the occupation
@@ -1473,6 +1475,37 @@ mod tests {
                 .at(12.37, 51.34, -1e6, "en", true)
                 .jurisdictions
                 .is_empty()
+        );
+    }
+
+    #[test]
+    fn every_caption_name_is_english() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../timefly/assets/ohm-political");
+        let mut foreign = std::collections::BTreeSet::new();
+        for entry in std::fs::read_dir(&root).expect("fetch historical packs") {
+            let path = entry.unwrap().path();
+            if path.extension().is_none_or(|e| e != "opm") {
+                continue;
+            }
+            let tile = CaptionTile::decode(&std::fs::read(&path).unwrap()).unwrap();
+            let names =
+                tile.places
+                    .iter()
+                    .map(|p| &p.names)
+                    .chain(tile.jurisdictions.iter().flat_map(|j| {
+                        std::iter::once(&j.names).chain(j.history.iter().map(|h| &h.names))
+                    }));
+            foreign.extend(
+                names
+                    .filter_map(|n| name(n, "en"))
+                    .filter(|n| !crate::culture::english_names::latin_letters(n))
+                    .map(str::to_owned),
+            );
+        }
+        assert!(
+            foreign.is_empty(),
+            "add these to data/culture/political/english-names.json: {foreign:?}"
         );
     }
 
