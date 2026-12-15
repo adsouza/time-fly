@@ -109,7 +109,7 @@ These come from the design spec (§19 and §20) and are followed throughout:
 - **Deterministic memos.** Apart from those `OnceLock`s, the core holds no locks, cells or
   leaked statics. A few memos may: each keeps answers that are pure functions of their key, so
   the cache never changes a result, and each is listed with its reason in `MEMOS` in
-  `tools/dev/check-architecture.py` (the era's `EraMemo` and inlet bits, the coarse field's
+  `tools/dev/check-architecture.py` (the era's `EraMemo` and inlet bits, the past courses' lines for the last two eras, the coarse field's
   support nodes, the settlement style and kit cells, the cities' footprints per region). Region generation keeps the era's fine
   heights in the era's `EraMemo`, so hydrology holds them without importing generation.
 - **Time writes and HUD reads.** Runtime age changes go through `GlobeTimeWriter::set`,

@@ -123,6 +123,7 @@ OWNS = {
 # "Deterministic memos"). Anything else in the core holds no locks, cells or leaked statics.
 MEMOS = {
     "hydrology/mod.rs": "EraMemo and InletCache: an era's lazily filled answers",
+    "hydrology/course_lines.rs": "running past courses' lines per era set, the last 2",
     "region/coarse/modern.rs": "SupportCache: support nodes, pure functions of their index",
     "settlement/styles.rs": "style per site cell, capped at 4,096",
     "settlement/coverage.rs": "kit family per site cell, capped at 4,096",
