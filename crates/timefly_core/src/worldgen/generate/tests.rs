@@ -187,6 +187,41 @@ fn texels_on_the_mangrove_map_carry_its_level() {
     assert!(ecology_mangrove(byte) > 0.9, "{byte:#x}");
 }
 
+/// Texels on land read the forest map (`vegetation::forests`): the Black Forest at Present
+/// carries the 2020 map's closed conifer cover, in 1776 only the 1992 map's kind of trees, and
+/// in the last glacial nothing.
+#[test]
+fn texels_on_land_carry_the_forest_map() {
+    use crate::vegetation::forests::{self, FOREST_COVER, FOREST_KIND, FOREST_NONE};
+    let field = FnField {
+        f: |_: RenderDir| 600.0,
+        spacing_m: 1852.0,
+        koppen: Some(15),
+    };
+    let centre = dir(48.2, 8.2);
+    let now = RegionGenerator::new(spec_at(centre, 0.0, 129, 33), &field, None);
+    let t = now.sample_texel_in(FieldKind::Inner, centre);
+    let (forest, flags) = forests::of_texel(t.forest);
+    assert_eq!(flags, FOREST_COVER | FOREST_KIND, "{t:?}");
+    assert!(forest.cover > 0.6 && forest.needle > 0.6, "{forest:?}");
+    let colonial = RegionGenerator::new(spec_at(centre, 250e-6, 129, 33), &field, None);
+    let (old, flags) = forests::of_texel(colonial.sample_texel_in(FieldKind::Inner, centre).forest);
+    assert_eq!(flags, FOREST_KIND);
+    assert_eq!(old.cover, 0.0);
+    assert!(old.needle > 0.6, "{old:?}");
+    let glacial = RegionGenerator::new(spec_at(centre, 0.02, 129, 33), &field, None);
+    assert_eq!(
+        glacial.sample_texel_in(FieldKind::Inner, centre).forest,
+        FOREST_NONE
+    );
+    // The grid keeps them in its forest field.
+    let grid = now.finish();
+    let i = (64 * 129 + 64) as usize;
+    assert_eq!(grid.inner.forest()[i][3], FOREST_COVER | FOREST_KIND);
+    assert_eq!(grid.inner.forest().len(), grid.inner.elevation_m.len());
+    assert_eq!(grid.apron.forest().len(), grid.apron.elevation_m.len());
+}
+
 #[test]
 fn determinism() {
     let field = FnField {
@@ -2538,6 +2573,7 @@ mod water {
                 surface: vec![[0; 4]; 4],
                 ecology: vec![[0; 4]; 4],
                 landuse: vec![crate::region::grid::LANDUSE_NONE; 4],
+                forest: vec![crate::vegetation::forests::FOREST_NONE; 4],
                 water_level_m: corners.iter().map(|x| x.water_level_m).collect(),
                 river: corners.iter().map(|x| x.river).collect(),
                 river_mask: Vec::new(),

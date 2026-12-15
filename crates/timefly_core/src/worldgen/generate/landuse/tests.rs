@@ -544,3 +544,105 @@ fn mangroves_take_their_share_of_the_fields() {
     };
     assert_eq!(under_mangroves(&unknown, 1.0).cropland, None);
 }
+
+/// The forest map's open ground takes its HYDE cell's fields: a texel under a closed forest
+/// farms nothing, one in a cell's open ground farms its share of the cell's fields over that
+/// ground, and no texel farms more than its open ground holds.
+#[test]
+fn fields_fit_round_the_mapped_forest() {
+    let lu = LandUseSample {
+        density_per_km2: Some(40.0),
+        cropland: Some(0.3),
+        pasture: Some(0.1),
+        built: Some(0.1),
+        inhabited: Some(true),
+    };
+    let fitted = |open, mean| fit_to_forest(&lu, open, mean);
+    // Closed forest.
+    assert_eq!(fitted(0.0, 0.5).cropland, Some(0.0));
+    assert_eq!(fitted(0.0, 0.5).pasture, Some(0.0));
+    // Open ground in a half-forested cell: twice its fields, crop and pasture alike.
+    let open = fitted(1.0, 0.5);
+    assert!((open.cropland.unwrap() - 0.6).abs() < 1e-6, "{open:?}");
+    assert!((open.pasture.unwrap() - 0.2).abs() < 1e-6, "{open:?}");
+    assert_eq!(open.built, lu.built);
+    // Over the cell the fields still follow HYDE: half the texels open, half closed.
+    let mean = (fitted(1.0, 0.5).cropland.unwrap() + fitted(0.0, 0.5).cropland.unwrap()) / 2.0;
+    assert!((mean - 0.3).abs() < 1e-6, "{mean}");
+    // Capped at the open ground the built share leaves, and at the largest gain.
+    let tight = fitted(0.5, 0.05);
+    let farmed = tight.cropland.unwrap() + tight.pasture.unwrap();
+    assert!((farmed - 0.4).abs() < 1e-6, "{tight:?}");
+    let far = fitted(1.0, 0.01);
+    assert!(
+        far.cropland.unwrap() + far.pasture.unwrap() <= 0.9 + 1e-6,
+        "{far:?}"
+    );
+    // An open cell is left as HYDE has it; unknowns stay unknown.
+    assert_eq!(fitted(1.0, 1.0), lu);
+    let unknown = LandUseSample {
+        pasture: None,
+        ..lu
+    };
+    assert_eq!(fit_to_forest(&unknown, 0.0, 0.5), unknown);
+}
+
+/// At a stop with a forest map, a forest biome's open ground is cleared of its trees and
+/// canopy, its forest farms nothing, and a steppe's clearing stays its fields'.
+#[test]
+fn a_forest_biome_is_cleared_to_the_map() {
+    use crate::region::biome::BiomeClass;
+    use crate::vegetation::forests::{FOREST_COVER, FOREST_KIND};
+    let steps = {
+        let grid = Arc::new(smooth_grid());
+        let mut s = LandUseSteps::new(&[YearsBp(0.0), YearsBp(1000.0)], DEFAULT_DENSITY_SCALE);
+        assert!(s.insert(YearsBp(0.0), grid.clone()));
+        assert!(s.insert(YearsBp(1000.0), grid));
+        s
+    };
+    // The Black Forest at Present.
+    let spec = spec_at(48.2, 8.2, 0.0);
+    let res = 17;
+    for biome in [BiomeClass::TemperateBroadleaf, BiomeClass::Steppe] {
+        let mut f = field(res);
+        for (i, t) in f.forest_mut().iter_mut().enumerate() {
+            // The west half under closed forest, the east half open.
+            *t = if (i as u32 % res) < res / 2 {
+                [255, 255, 0, FOREST_COVER | FOREST_KIND]
+            } else {
+                [0, 0, 0, FOREST_COVER]
+            };
+        }
+        for s in f.surface_mut() {
+            s[0] = biome as u8;
+        }
+        landuse_pass(&mut f, &spec, &steps);
+        for (i, t) in f.landuse().iter().enumerate() {
+            let col = i as u32 % res;
+            if col < res / 2 {
+                assert_eq!(t[LANDUSE_CROPLAND], 0, "{biome:?} {t:?}");
+                assert_eq!(t[LANDUSE_CLEARING], 0, "{biome:?} {t:?}");
+            } else if biome == BiomeClass::TemperateBroadleaf {
+                assert_eq!(t[LANDUSE_CLEARING], 254, "{biome:?} {t:?}");
+            } else {
+                // The fields' own clearing: crop, pasture and built-up ground.
+                let sum: u32 = t[..3].iter().map(|&b| u32::from(b)).sum();
+                assert!(t[LANDUSE_CROPLAND] > 0, "{biome:?} {t:?}");
+                assert!(
+                    u32::from(t[LANDUSE_CLEARING]).abs_diff(sum.min(254)) <= 1,
+                    "{t:?}"
+                );
+            }
+        }
+    }
+    // Before the maps the fields are HYDE's alone.
+    let old = spec_at(48.2, 8.2, 1000.0);
+    let mut f = field(res);
+    f.forest_mut().fill([255, 255, 0, FOREST_KIND]);
+    for s in f.surface_mut() {
+        s[0] = BiomeClass::TemperateBroadleaf as u8;
+    }
+    landuse_pass(&mut f, &old, &steps);
+    let plain = passed(&old, &steps, res);
+    assert_eq!(f.landuse(), plain.landuse());
+}

@@ -42,22 +42,34 @@
 //!   inside both (as the ecology bytes do).
 //! - **Nobody farms the mangroves.** Where the ecology field holds mangroves, the cropland and
 //!   pasture shrink by their share ([`under_mangroves`]).
+//! - **Forests stand where the satellites saw them.** At a stop with a forest map (1991 and
+//!   Present, [`forests::map_for`]) the forest field holds the map's tree cover, and a texel's
+//!   *open* share is the ground out of the forest ([`forests::open_share`]). HYDE's farmland
+//!   is fitted to it ([`fit_to_forest`]): multiplied by the texel's open share over its HYDE
+//!   cell's mean ([`forests::OpenMeans`]), so a cell's fields move out of its forests onto its
+//!   open ground and their total still follows HYDE, and never more than the open ground holds.
+//!   In a forest biome ([`forests::forest_biome`]) the clearing is then at least the ground out
+//!   of the forest, so the plants and the painted canopy thin to the map's cover there too;
+//!   elsewhere (steppe, savanna) the climate's open land keeps its own canopy and grass.
 
 use std::collections::HashMap;
 
 use super::Field;
 use super::detail::smoothstep;
 use crate::deep_time::YearsBp;
+use crate::geo::geo_to_latlon;
 use crate::geo::render_to_geo;
-use crate::landuse::{LandUseSample, LandUseSteps, values};
+use crate::landuse::{LANDUSE_UNKNOWN, LandUseSample, LandUseSteps, values};
 use crate::region::biome::{BiomeClass, dryness};
 use crate::region::frame::FrameBasis;
 use crate::region::grid::{
-    ECOLOGY_CONTINENT, LANDUSE_NONE, RegionSpec, ecology_mangrove, encode_landuse_share, local_of,
+    ECOLOGY_CONTINENT, LANDUSE_CLEARING, LANDUSE_NONE, RegionSpec, ecology_mangrove,
+    encode_landuse_share, local_of,
 };
 use crate::settlement::params::SITE_CELL_M;
 use crate::settlement::sites::{STREAM_KEEP, keep_bound, site_salt};
 use crate::spatial::{TileRect, lattice_cells_seeded, seed_unit};
+use crate::vegetation::forests::{self, FOREST_COVER, OpenMeans};
 
 /// How far (m) a village's fields reach: the weight falls to 1/e here (Uruk-period villagers
 /// farmed within a kilometre or two of home).
@@ -300,6 +312,34 @@ pub fn under_mangroves(lu: &LandUseSample, mangrove: f32) -> LandUseSample {
     }
 }
 
+/// The open share's mean below which a HYDE cell counts as this open in [`fit_to_forest`]: a
+/// cell the map shows all but closed still farms its few glades, not without end.
+pub const MIN_OPEN_MEAN: f64 = 0.05;
+/// The most [`fit_to_forest`] multiplies a texel's farmland by.
+pub const FOREST_MAX_GAIN: f64 = 4.0;
+
+/// A texel's land use fitted to the forest map (module docs): `open` the texel's share of
+/// ground out of the forest, `mean_open` its HYDE cell's mean. Its cropland and pasture are
+/// multiplied alike by `open / mean_open` (at most [`FOREST_MAX_GAIN`]) and capped together at
+/// the open ground the built share leaves.
+pub fn fit_to_forest(lu: &LandUseSample, open: f64, mean_open: f64) -> LandUseSample {
+    let (Some(crop), Some(pasture)) = (lu.cropland, lu.pasture) else {
+        return *lu;
+    };
+    let farmed = crop + pasture;
+    if farmed <= 0.0 {
+        return *lu;
+    }
+    let room = (open as f32 - lu.built.unwrap_or(0.0)).max(0.0);
+    let gain = (open / mean_open.max(MIN_OPEN_MEAN)).min(FOREST_MAX_GAIN) as f32;
+    let k = (farmed * gain).min(room) / farmed;
+    LandUseSample {
+        cropland: Some(crop * k),
+        pasture: Some(pasture * k),
+        ..*lu
+    }
+}
+
 /// The anchors of a field's rows: the settlement lattice cells whose land use could keep a site,
 /// in bands [`GATHER_BAND_M`] deep along `z`, each sorted by `x`.
 #[derive(Clone, Debug, Default)]
@@ -476,6 +516,8 @@ pub struct LandUsePass {
     gather: Gather,
     /// The pull toward the field's water, when the ecology pass gave it.
     water: Option<Watered>,
+    /// The forest map's open ground per HYDE cell, at a stop with a map.
+    forest: Option<OpenMeans>,
 }
 
 impl LandUsePass {
@@ -488,6 +530,7 @@ impl LandUsePass {
             ready: steps.ready(spec.snapshot),
             gather: Gather::default(),
             water: None,
+            forest: forests::map_for(spec.snapshot).map(OpenMeans::new),
         }
     }
 
@@ -535,7 +578,25 @@ impl LandUsePass {
                 if mangrove > 0.0 {
                     lu = under_mangroves(&lu, mangrove);
                 }
+                let (forest, flags) = forests::of_texel(field.forest[i]);
+                let mut cleared = None;
+                if let Some(means) = &mut self.forest
+                    && flags & FOREST_COVER != 0
+                {
+                    let open = forests::open_share(forest.cover);
+                    let (lat, lon) = geo_to_latlon(geo);
+                    lu = fit_to_forest(&lu, open, means.at(lat, lon));
+                    if BiomeClass::from_u8(field.surface[i][0]).is_some_and(forests::forest_biome) {
+                        cleared = Some(encode_landuse_share(Some(open as f32)));
+                    }
+                }
                 field.landuse[i] = encode_landuse(&lu);
+                let clearing = &mut field.landuse[i][LANDUSE_CLEARING];
+                if let Some(cleared) = cleared
+                    && *clearing != LANDUSE_UNKNOWN
+                {
+                    *clearing = (*clearing).max(cleared);
+                }
             }
             if gather {
                 self.gather
