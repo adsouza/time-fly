@@ -195,6 +195,97 @@ impl Canopy {
         self.active = false;
     }
 
+    /// Drops everything once no region (or another region's plants) is in view.
+    fn leave(&mut self, commands: &mut Commands) {
+        if self.grid.take().is_some() {
+            self.clear(commands);
+            self.centre = None;
+        }
+    }
+
+    /// Starts over, range control included, when the view's region is a new one.
+    fn follow(&mut self, grid: &Arc<RegionGrid>, commands: &mut Commands) {
+        if self.grid.as_ref().is_none_or(|g| !Arc::ptr_eq(g, grid)) {
+            self.clear(commands);
+            self.centre = None;
+            self.control = RangeControl::default();
+            self.grid = Some(grid.clone());
+        }
+    }
+
+    /// Follows the camera at `range` (m): re-lists the tiles when the camera's tile or the
+    /// range changes. False, with every crown dropped, while the camera is too far above the
+    /// highest ground in range for any crown to show.
+    fn track(&mut self, view: &PlantView, range: f64, commands: &mut Commands) -> bool {
+        let cam = view.camera_local_m;
+        let centre = (
+            (cam.x / TILE_M).floor() as i32,
+            (cam.z / TILE_M).floor() as i32,
+        );
+        let moved = self.centre != Some(centre) || self.requested_m != range;
+        if moved {
+            let [x, z] = rect(centre).min_m;
+            self.upper_m = f64::from(nearby_height_bound_m(
+                &view.grid,
+                x + TILE_M / 2.0,
+                z + TILE_M / 2.0,
+                range + TILE_M,
+            )) + 100.0;
+            self.centre = Some(centre);
+            self.requested_m = range;
+        }
+        if cam.y - self.upper_m > range + TILE_M {
+            if self.active {
+                self.clear(commands);
+            }
+            return false;
+        }
+        if moved || !self.active {
+            self.request(centre, range, view.heading, commands);
+            self.active = true;
+        }
+        true
+    }
+
+    /// Starts placing the first pending tile (by priority, from the back) whose settlements
+    /// are placed, with their reservation. False when no pending tile is ready.
+    fn start_next(
+        &mut self,
+        settlements: Option<&SettlementTiles>,
+        field: PlantField,
+        grid: &Arc<RegionGrid>,
+    ) -> bool {
+        let Some(at) = self
+            .pending
+            .iter()
+            .rposition(|&k| reservation_ready(settlements, rect(k), grid))
+        else {
+            return false;
+        };
+        let key = self.pending.remove(at);
+        let reserve = settlements.and_then(|s| s.field_for(rect(key), grid).flatten());
+        let reserved = PlantField {
+            settlements: reserve.as_deref(),
+            ..field
+        };
+        self.placing = Some((key, TilePlacer::canopy(&reserved, rect(key)), reserve));
+        true
+    }
+
+    /// Places 32 more cells of the tile being placed: its key and trees once it is done.
+    fn step(&mut self, field: PlantField) -> Option<(Key, Vec<Plant>)> {
+        let (_, work, reserve) = self.placing.as_mut()?;
+        let reserved = PlantField {
+            settlements: reserve.as_deref(),
+            ..field
+        };
+        if !work.step(&reserved, 32) {
+            return None;
+        }
+        let (key, work, _) = self.placing.take()?;
+        Some((key, work.finish()))
+    }
+
     fn request(&mut self, centre: Key, range: f64, heading: DVec2, commands: &mut Commands) {
         // The extra ring prefetches every direction and covers motion within the centre tile.
         let rings = (range / TILE_M).ceil() as i32 + 1;
@@ -252,75 +343,28 @@ fn stream(
     mut materials: ResMut<Assets<super::PlantMaterial>>,
 ) {
     let samples = readings.read();
+    let state = &mut *state;
     let view = view
         .as_deref()
         .filter(|v| trees.grid.as_ref().is_some_and(|g| Arc::ptr_eq(g, &v.grid)));
     let Some(view) = view else {
-        if state.grid.take().is_some() {
-            state.clear(&mut commands);
-            state.centre = None;
-        }
+        state.leave(&mut commands);
         return;
     };
     let Some(assets) = assets else { return };
-    if state
-        .grid
-        .as_ref()
-        .is_none_or(|g| !Arc::ptr_eq(g, &view.grid))
-    {
-        state.clear(&mut commands);
-        state.centre = None;
-        state.control = RangeControl::default();
-        state.grid = Some(view.grid.clone());
-    }
+    state.follow(&view.grid, &mut commands);
     if !vegetation_era(view.grid.spec.snapshot).has_forests() {
         return;
     }
-    let cam = view.camera_local_m;
-    let centre = (
-        (cam.x / TILE_M).floor() as i32,
-        (cam.z / TILE_M).floor() as i32,
-    );
     if settings.tier == PlantTier::Native {
         for frame in samples {
             state.control.observe(frame.ms, budget.ms);
         }
     }
     let target = state.control.target(settings.tier);
-    // The outer ring is prefetched. Ease the shader through each step without
-    // rebuilding the tile queue every frame, even when the camera is stationary.
-    if let Some(material) = materials.get(&assets.canopy) {
-        let current = material.extension.look.far.w;
-        if current != target {
-            let limit = 500.0 * time.delta_secs().min(0.1);
-            let next = current + (target - current).clamp(-limit, limit);
-            if let Some(mut material) = materials.get_mut(&assets.canopy) {
-                material.extension.look.far.w = next;
-            }
-        }
-    }
-    let range = f64::from(target);
-    let moved = state.centre != Some(centre) || state.requested_m != range;
-    if moved {
-        let [x, z] = rect(centre).min_m;
-        state.upper_m = f64::from(nearby_height_bound_m(
-            &view.grid,
-            x + TILE_M / 2.0,
-            z + TILE_M / 2.0,
-            range + TILE_M,
-        )) + 100.0;
-        state.centre = Some(centre);
-        state.requested_m = range;
-    }
-    if cam.y - state.upper_m > range + TILE_M {
-        if state.active {
-            state.clear(&mut commands);
-        }
+    ease_range(&mut materials, &assets.canopy, target, time.delta_secs());
+    if !state.track(view, f64::from(target), &mut commands) {
         return;
-    }
-    if moved || !state.active {
-        state.request(centre, range, view.heading, &mut commands);
-        state.active = true;
     }
     let Some(rails) = &trees.rail_clearance else {
         return;
@@ -328,70 +372,103 @@ fn stream(
     let field = PlantField::new(&view.grid, view.settings);
     let start = Instant::now();
     // Budget the sampled cells as well as tile starts on both native and web.
-    let budget = if settings.tier == PlantTier::Web {
+    let budget_s = if settings.tier == PlantTier::Web {
         0.0004
     } else {
         0.001
     };
-    while start.elapsed().as_secs_f64() < budget {
-        if state.placing.is_none() {
-            // The first pending tile (by priority, from the back) whose settlements are placed.
-            let Some(at) = state
-                .pending
-                .iter()
-                .rposition(|&k| reservation_ready(settlements.as_deref(), rect(k), &view.grid))
-            else {
-                break;
-            };
-            let key = state.pending.remove(at);
-            let reserve = settlements
-                .as_deref()
-                .and_then(|s| s.field_for(rect(key), &view.grid).flatten());
-            let reserved = PlantField {
-                settlements: reserve.as_deref(),
-                ..field
-            };
-            state.placing = Some((key, TilePlacer::canopy(&reserved, rect(key)), reserve));
+    while start.elapsed().as_secs_f64() < budget_s {
+        if state.placing.is_none() && !state.start_next(settlements.as_deref(), field, &view.grid) {
+            break;
         }
-        let (_, work, reserve) = state.placing.as_mut().unwrap();
-        let reserved = PlantField {
-            settlements: reserve.as_deref(),
-            ..field
-        };
-        if !work.step(&reserved, 32) {
+        let Some((key, plants)) = state.step(field) else {
             continue;
-        }
-        let (key, work, _) = state.placing.take().unwrap();
-        let [x, z] = rect(key).min_m;
-        let anchor = DVec3::new(x, 0.0, z);
-        let mut groups = BTreeMap::<u32, Crowns>::new();
-        for mut tree in work.finish() {
-            if !rails.allows(tree.local_m, tree.height_m) || !trees.geysers.fit_plant(&mut tree) {
-                continue;
-            }
+        };
+        let groups = group_crowns(plants, rect(key), |tree| {
+            rails.allows(tree.local_m, tree.height_m) && trees.geysers.fit_plant(tree)
+        });
+        let entities = spawn_crowns(
+            &mut commands,
+            &mut meshes,
+            &assets.canopy,
+            rect(key),
+            groups,
+        );
+        state.tiles.insert(key, entities);
+    }
+}
+
+/// Eases the canopy shader's range toward `target` (m) at 500 m/s, without rebuilding the tile
+/// queue every frame: the outer ring is prefetched.
+fn ease_range(
+    materials: &mut Assets<super::PlantMaterial>,
+    canopy: &Handle<super::PlantMaterial>,
+    target: f32,
+    delta_s: f32,
+) {
+    let Some(current) = materials.get(canopy).map(|m| m.extension.look.far.w) else {
+        return;
+    };
+    if current == target {
+        return;
+    }
+    let limit = 500.0 * delta_s.min(0.1);
+    if let Some(mut material) = materials.get_mut(canopy) {
+        material.extension.look.far.w = current + (target - current).clamp(-limit, limit);
+    }
+}
+
+/// The crowns of a finished tile at `rect` that `keep` lets stand (it may also fit them), one
+/// group per plant tag, placed from the tile's corner.
+fn group_crowns(
+    plants: Vec<Plant>,
+    rect: TileRect,
+    mut keep: impl FnMut(&mut Plant) -> bool,
+) -> BTreeMap<u32, Crowns> {
+    let anchor = tile_anchor(rect);
+    let mut groups = BTreeMap::<u32, Crowns>::new();
+    for mut tree in plants {
+        if keep(&mut tree) {
             groups
                 .entry(plant_tag(tree.biome, tree.era, 0))
                 .or_default()
                 .add(&tree, anchor);
         }
-        let entities = groups
-            .into_iter()
-            .map(|(tag, crowns)| {
-                commands
-                    .spawn((
-                        Mesh3d(meshes.add(crowns.mesh())),
-                        MeshMaterial3d(assets.canopy.clone()),
-                        MeshTag::new(tag),
-                        ScatterAnchor { local_m: anchor },
-                        Arriving(0.0),
-                        NotShadowCaster,
-                        RenderLayers::layer(TERRAIN_LAYER),
-                    ))
-                    .id()
-            })
-            .collect();
-        state.tiles.insert(key, entities);
     }
+    groups
+}
+
+/// The tile's corner, where its crowns' meshes are anchored.
+fn tile_anchor(rect: TileRect) -> DVec3 {
+    let [x, z] = rect.min_m;
+    DVec3::new(x, 0.0, z)
+}
+
+/// One fading-in mesh entity per crown group of the tile at `rect`.
+fn spawn_crowns(
+    commands: &mut Commands,
+    meshes: &mut Assets<Mesh>,
+    material: &Handle<super::PlantMaterial>,
+    rect: TileRect,
+    groups: BTreeMap<u32, Crowns>,
+) -> Vec<Entity> {
+    let anchor = tile_anchor(rect);
+    groups
+        .into_iter()
+        .map(|(tag, crowns)| {
+            commands
+                .spawn((
+                    Mesh3d(meshes.add(crowns.mesh())),
+                    MeshMaterial3d(material.clone()),
+                    MeshTag::new(tag),
+                    ScatterAnchor { local_m: anchor },
+                    Arriving(0.0),
+                    NotShadowCaster,
+                    RenderLayers::layer(TERRAIN_LAYER),
+                ))
+                .id()
+        })
+        .collect()
 }
 
 /// Whether a crown tile over `rect` may be placed: without settlements always, otherwise once
@@ -479,5 +556,102 @@ mod tests {
         world.flush();
         assert!(world.get_entity(distant).is_err());
         assert!(state.pending.is_empty());
+    }
+
+    /// The system end to end in a headless app: crowns over a boreal region near the camera,
+    /// the range easing down under GPU load, none from far above, and nothing once the region
+    /// is gone.
+    #[test]
+    fn stream_places_crowns_round_the_camera_and_drops_them_from_above_or_out_of_region() {
+        use crate::diagnostics::gpu_time::GpuBenchmarkScope;
+        use crate::plants::tiles::tests::{enter, finland, place_camera, plant_app};
+        use crate::region::ActiveRegion;
+        use crate::region::GenMode;
+        use bevy::time::TimeUpdateStrategy;
+        use std::time::Duration;
+        use timefly_core::deep_time::YearsBp;
+        use timefly_core::region::biome::BiomeClass;
+
+        let mut app = plant_app(GenMode::Parallel);
+        add_systems(&mut app);
+        app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_micros(
+            16_667,
+        )));
+        let grid = finland(YearsBp(0.0), BiomeClass::Boreal);
+        enter(&mut app, &grid);
+        place_camera(&mut app, 0.0, 0.0, 300.0, DVec2::NEG_Y);
+        let mut frames = 0;
+        while app.world().resource::<Canopy>().tiles.is_empty() {
+            frames += 1;
+            assert!(frames < 20_000, "no crown tile placed");
+            app.update();
+        }
+        let canopy = app.world().resource::<Canopy>();
+        assert!(canopy.active);
+        assert_eq!(canopy.centre, Some((0, 0)));
+        let (&key, entities) = canopy.tiles.iter().next().unwrap();
+        assert!(!entities.is_empty());
+        let first = entities.clone();
+        let anchor = tile_anchor(rect(key));
+        let material = app.world().resource::<PlantAssets>().canopy.clone();
+        for &e in &first {
+            let crown = app.world().entity(e);
+            assert_eq!(crown.get::<ScatterAnchor>().unwrap().local_m, anchor);
+            assert_eq!(
+                crown
+                    .get::<MeshMaterial3d<super::super::PlantMaterial>>()
+                    .unwrap()
+                    .0,
+                material
+            );
+            let mesh = &crown.get::<Mesh3d>().unwrap().0;
+            assert!(
+                app.world()
+                    .resource::<Assets<Mesh>>()
+                    .get(mesh)
+                    .unwrap()
+                    .count_vertices()
+                    >= 7
+            );
+        }
+
+        // Sustained GPU load lowers the range by a step; the shader eases to it.
+        let far = |app: &App| {
+            let assets = app
+                .world()
+                .resource::<Assets<super::super::PlantMaterial>>();
+            assets.get(&material).unwrap().extension.look.far.w
+        };
+        assert_eq!(far(&app), 5_000.0);
+        for frame in 0..30 {
+            app.world_mut().write_message(GpuFrameMeasured {
+                frame,
+                scope: GpuBenchmarkScope::Unmeasured,
+                ms: 40.0,
+            });
+        }
+        app.update();
+        let eased = far(&app);
+        assert!(eased < 5_000.0 && eased > 4_750.0, "{eased}");
+        for _ in 0..60 {
+            app.update();
+        }
+        assert_eq!(far(&app), 4_750.0);
+        assert_eq!(app.world().resource::<Canopy>().requested_m, 4_750.0);
+
+        // Far above the ground: every crown goes.
+        place_camera(&mut app, 0.0, 0.0, 30_000.0, DVec2::NEG_Y);
+        app.update();
+        app.update();
+        let canopy = app.world().resource::<Canopy>();
+        assert!(!canopy.active && canopy.tiles.is_empty() && canopy.pending.is_empty());
+        assert!(first.iter().all(|&e| app.world().get_entity(e).is_err()));
+
+        // Leaving the region forgets it.
+        app.world_mut().remove_resource::<ActiveRegion>();
+        for _ in 0..4 {
+            app.update();
+        }
+        assert!(app.world().resource::<Canopy>().grid.is_none());
     }
 }

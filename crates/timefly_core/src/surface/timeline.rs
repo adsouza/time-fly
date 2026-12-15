@@ -295,6 +295,11 @@ impl Timeline {
         &self.frames
     }
 
+    /// The sea level curve's `(age_myr, anomaly_m)` knots, ascending.
+    pub fn sea_level_knots(&self) -> &[(f64, f64)] {
+        &self.sea_level
+    }
+
     pub fn ages_myr(&self) -> &[f64] {
         &self.ages_myr
     }

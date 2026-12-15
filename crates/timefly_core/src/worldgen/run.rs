@@ -22,6 +22,7 @@ use crate::landuse::LandUseSteps;
 use crate::region::coarse::{
     CoarseField, FieldError, SnapshotField, frames_needed, snapshot_field,
 };
+use crate::region::grid_codec::{GridDecodeError, Reader, Writer};
 use crate::region::tiles::{TILE_MARGIN_M, TileSet};
 use crate::surface::Timeline;
 use crate::work::Checkpoint;
@@ -161,6 +162,33 @@ impl PrepTimes {
     /// The milliseconds spent in every stage.
     pub fn total_ms(&self) -> f64 {
         self.ms.iter().sum()
+    }
+
+    pub(crate) fn write(&self, w: &mut Writer) {
+        w.len(self.ms.len());
+        for ms in self.ms {
+            w.f64(ms);
+        }
+        w.f64(self.ecology_ms);
+        w.f64(self.land_use_ms);
+        w.u64(self.grid_bytes as u64);
+        w.u32(self.slice_overruns);
+    }
+
+    pub(crate) fn read(r: &mut Reader) -> Result<PrepTimes, GridDecodeError> {
+        let mut times = PrepTimes::default();
+        if r.len(8)? != times.ms.len() {
+            return Err(GridDecodeError::Invalid("prep stage count"));
+        }
+        for ms in &mut times.ms {
+            *ms = r.f64()?;
+        }
+        times.ecology_ms = r.f64()?;
+        times.land_use_ms = r.f64()?;
+        times.grid_bytes =
+            usize::try_from(r.u64()?).map_err(|_| GridDecodeError::Invalid("grid bytes"))?;
+        times.slice_overruns = r.u32()?;
+        Ok(times)
     }
 }
 
@@ -339,6 +367,17 @@ pub struct RegionRun {
     pub city_footprints_year: Option<u16>,
     /// The milliseconds the prep took, from the run's start to its last prep step.
     pub prep_ms: f64,
+}
+
+impl std::fmt::Debug for RegionRun {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RegionRun")
+            .field("times", &self.times)
+            .field("boulder_warning", &self.boulder_warning)
+            .field("city_footprints_year", &self.city_footprints_year)
+            .field("prep_ms", &self.prep_ms)
+            .finish_non_exhaustive()
+    }
 }
 
 /// The region from `inputs`, yielding at `checkpoint` between steps: the field, the prep in

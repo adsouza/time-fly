@@ -6,6 +6,8 @@
 //! [`RegionGrid`](crate::region::grid::RegionGrid).
 
 pub mod generate;
+pub mod pass;
+pub mod remote;
 pub mod run;
 #[cfg(test)]
 pub(crate) mod testkit;

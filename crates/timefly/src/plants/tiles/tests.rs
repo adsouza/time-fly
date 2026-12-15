@@ -72,13 +72,13 @@ fn region_with(
     })
 }
 
-fn finland(age: YearsBp, biome: BiomeClass) -> Arc<RegionGrid> {
+pub(in crate::plants) fn finland(age: YearsBp, biome: BiomeClass) -> Arc<RegionGrid> {
     region(geo_to_render(latlon_to_geo(62.0, 27.0)), age, biome)
 }
 
 /// A headless app with the terrain scene (from [`ActiveRegion`]), the scatter and plant pools
 /// and the plants' streaming, placing in `mode`.
-fn plant_app(mode: GenMode) -> App {
+pub(in crate::plants) fn plant_app(mode: GenMode) -> App {
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, AssetPlugin::default()))
         .init_asset::<Image>()
@@ -98,7 +98,7 @@ fn plant_app(mode: GenMode) -> App {
     app
 }
 
-fn enter(app: &mut App, grid: &Arc<RegionGrid>) {
+pub(in crate::plants) fn enter(app: &mut App, grid: &Arc<RegionGrid>) {
     app.insert_resource(ActiveRegion {
         grid: grid.clone(),
         frame: RegionFrame {
@@ -109,7 +109,7 @@ fn enter(app: &mut App, grid: &Arc<RegionGrid>) {
 
 /// Puts the region camera `agl_m` over the ground at region-local `(x, z)`, looking along
 /// `heading` (a unit `(x, z)`), once the scene has spawned it.
-fn place_camera(app: &mut App, x: f64, z: f64, agl_m: f64, heading: DVec2) {
+pub(in crate::plants) fn place_camera(app: &mut App, x: f64, z: f64, agl_m: f64, heading: DVec2) {
     for _ in 0..4 {
         if app.world().contains_resource::<TerrainScene>() {
             break;

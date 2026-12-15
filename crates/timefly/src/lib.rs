@@ -388,6 +388,7 @@ pub fn app(
     if args.night {
         app.insert_resource(sky::NightPreview);
     }
+    app.insert_resource(region::worker::WorkerChoice::from_flag(args.worker));
     // The player's settings (`settings`): loaded for every launch, written only by play ones.
     let play = bench.is_none() && resume::saves_flight(&args);
     let settings = settings::SettingsStore::for_this_machine().map(|store| {

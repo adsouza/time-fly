@@ -3,7 +3,7 @@
 //! Flags: `--diagnostics-probe <mode>` (hidden), `--check-data[=DIR]` (hidden),
 //! `--hydro-check[=OUT_DIR]` (hidden), `--scrub-bench`, `--region-bench`, `--low-flight-bench`,
 //! `--journey-bench`, `--globe-bench`, `--offscreen`,
-//! `--keep-going`, `--night`, `--no-dunes`, `--new-flight`, `--noise=full|simple`, `--render-scale=S`, `--target-fps N`,
+//! `--keep-going`, `--night`, `--no-dunes`, `--worker=0|1` (web), `--new-flight`, `--noise=full|simple`, `--render-scale=S`, `--target-fps N`,
 //! `--controls=classic|minecraft`, `--ambient=on|off`,
 //! `--window WxH`, `--async-threads N`,
 //! `--region LAT,LON,AGE_YEARS` and `--from-shot <json>`. A value
@@ -56,6 +56,9 @@ pub struct LaunchArgs {
     pub no_dunes: bool,
     /// Fixed regional night lighting for flight inspection (web: `?night`).
     pub night: bool,
+    /// Web: `?worker=0` makes regions on the page's main thread, `?worker=1` in the region
+    /// worker even on a phone or tablet (`region::worker`); unset, desktop browsers use it.
+    pub worker: Option<bool>,
     /// `--new-flight` (web: `?new-flight`): start at the usual opening instead of where the
     /// player last left off (`crate::resume`). The saved flight is kept until this one saves
     /// over it. A bare flag.
@@ -318,6 +321,14 @@ pub fn parse_launch_args<I: IntoIterator<Item = String>>(args: I) -> LaunchArgs 
             parsed.night = true;
             continue;
         }
+        if let Some(value) = arg.strip_prefix("--worker=") {
+            match value {
+                "0" => parsed.worker = Some(false),
+                "1" => parsed.worker = Some(true),
+                _ => parsed.unknown.push(arg),
+            }
+            continue;
+        }
         if arg == NO_DUNES_FLAG {
             parsed.no_dunes = true;
             continue;
@@ -502,6 +513,16 @@ mod tests {
         assert!(parse_launch_args(args(&["--night"])).night);
         assert!(parse_query_args("?region=-8.058,114.242,0&night").night);
         assert!(!parse_query_args("?night=0").night);
+    }
+
+    #[test]
+    fn the_region_worker_can_be_switched_on_the_web() {
+        assert_eq!(parse_query_args("?worker=0").worker, Some(false));
+        assert_eq!(parse_query_args("?worker=1").worker, Some(true));
+        assert_eq!(parse_query_args("?night").worker, None);
+        let bad = parse_query_args("?worker=yes");
+        assert_eq!(bad.worker, None);
+        assert_eq!(bad.unknown, vec!["--worker=yes".to_owned()]);
     }
 
     #[test]

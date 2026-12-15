@@ -104,6 +104,16 @@ impl LandUseSteps {
         &self.ages
     }
 
+    /// Each step's grid, in [`ages`](Self::ages) order, shared.
+    pub fn shared_grids(&self) -> &[Option<Arc<Grid>>] {
+        &self.grids
+    }
+
+    /// The scale the steps' densities are read with.
+    pub fn density_scale(&self) -> f32 {
+        self.density_scale
+    }
+
     /// Puts the grid for the step at `age` in place. Refused (returns false) if no step has that
     /// age or the grid doesn't pass [`is_landuse_grid`].
     pub fn insert(&mut self, age: YearsBp, grid: Arc<Grid>) -> bool {
