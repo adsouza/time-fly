@@ -1123,7 +1123,9 @@ fn the_fly_reaches_a_halls_walls_under_its_eaves() {
                 | Design::Aqueduct
                 | Design::Factory
         );
-        let Some(e) = eaves(mesh).filter(|_| !gated) else {
+        // Forms open between their parts have a collider per part instead.
+        let open = super::meshes::open_solids(mesh).is_some();
+        let Some(e) = eaves(mesh).filter(|_| !gated && !open) else {
             continue;
         };
         halls += 1;

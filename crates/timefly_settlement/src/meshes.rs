@@ -37,6 +37,7 @@
 pub mod balconies;
 mod brownstone;
 mod regional;
+pub use regional::Solid;
 
 /// Lower faces of the two sloping stones forming each arch, in mesh coordinates.
 pub fn arch_soffits() -> impl Iterator<Item = [Vec3; 4]> {
@@ -282,6 +283,25 @@ pub fn eaves(mesh: u16) -> Option<Eaves> {
         .get(usize::from(mesh).checked_sub(regional.start)?)
         .copied()
         .flatten()
+}
+
+/// The solids of mesh `mesh` (an index in [`MESHES`]) when it is a regional form the fly can
+/// pass into or through between its parts ([`regional::open_solids`]), for its colliders.
+pub fn open_solids(mesh: u16) -> Option<&'static [Solid]> {
+    static SOLIDS: std::sync::OnceLock<Vec<Option<Vec<Solid>>>> = std::sync::OnceLock::new();
+    let regional = BASE_MESHES.len()..usize::from(LOW_RISE_MESH);
+    if !regional.contains(&usize::from(mesh)) {
+        return None;
+    }
+    SOLIDS
+        .get_or_init(|| {
+            Design::ALL
+                .iter()
+                .map(|&d| regional::open_solids(d))
+                .collect()
+        })
+        .get(usize::from(mesh) - regional.start)?
+        .as_deref()
 }
 
 /// [`eaves`] of one unit form.
@@ -1731,6 +1751,30 @@ mod tests {
             Some(VertexAttributeValues::Float32x3(v)) => v.iter().map(|p| Vec3::from(*p)).collect(),
             _ => panic!("no attribute"),
         }
+    }
+
+    /// An open form's solids hold everything it draws, so its colliders leave none of it out.
+    #[test]
+    fn open_forms_solids_hold_all_they_draw() {
+        let mut forms = 0;
+        for &design in Design::ALL {
+            let Some(solids) = open_solids(regional_index(design)) else {
+                continue;
+            };
+            forms += 1;
+            for v in attribute3(&regional::mesh(design), Mesh::ATTRIBUTE_POSITION) {
+                let held = solids.iter().any(|s| {
+                    let (sin, cos) = s.turn.sin_cos();
+                    let [dx, dz] = [v.x - s.centre[0], v.z - s.centre[1]];
+                    // Along the solid's own x (cos, −sin) and z (sin, cos) axes.
+                    let local = [dx * cos - dz * sin, dx * sin + dz * cos];
+                    (0..2).all(|k| local[k].abs() <= s.half[k] + 1e-4)
+                        && (s.y[0] - 1e-4..=s.y[1] + 1e-4).contains(&v.y)
+                });
+                assert!(held, "{design:?}: {v:?} outside its solids");
+            }
+        }
+        assert_eq!(forms, 6);
     }
 
     fn triangles(mesh: &Mesh) -> Vec<[usize; 3]> {
