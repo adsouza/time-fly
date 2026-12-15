@@ -1134,6 +1134,13 @@ estuary at the stops before 1776. The Tista ran south from Jalpaiguri down the K
 Atrai about 1770–1787 (the 1776 stop), its lower course to Chilmari dry. Their waypoints sample
 the beds as mapped today (OpenStreetMap via Overture, as above), one about every 2 km, joined
 straight.
+The Nile's Pelusiac branch (owner, 2026-12-15, R51) ran about 3000 BCE–25 CE from today's Damietta
+branch past Bubastis and Avaris to the sea at Pelusium, and its Canopic branch about 3000 BCE–900
+CE from today's Rosetta branch past Naukratis and Schedia to the sea by Canopus. Each is a whole
+course with a `"share"` (0.5): a distributary of its era, whose first point is a point of today's
+branch. Where it leaves that branch the water pass forks (`hydrology::today_rivers::era_offtakes`,
+added to the surveyed forks in `hydrology::delta`), so today's branches keep the other half; no
+source gives the split. Their waypoints are the sites, joined over the low ground.
 The ridged steps (`ridged_steps.bin`) are baked from today's courses only.
 
 ## Culture regions: Natural Earth

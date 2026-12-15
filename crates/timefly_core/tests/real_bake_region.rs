@@ -3614,6 +3614,111 @@ fn the_brahmaputra_ran_past_mymensingh() {
     assert!(failed.is_empty(), "no river within reach of {failed:?}");
 }
 
+/// Sites on the Nile's old Pelusiac (to 25 CE) and Canopic (to 900 CE) branches, with the reach
+/// (km) within which a region centred on each draws river water while its branch runs.
+const OLD_NILE_SITES: [(&str, (f64, f64), f64, f64); 4] = [
+    ("Bubastis", (30.573, 31.51), 3.0, -24.0),
+    ("Avaris", (30.787, 31.821), 3.0, -24.0),
+    ("Pelusium", (31.042, 32.545), 3.0, -24.0),
+    ("Naukratis", (30.901, 30.593), 3.0, -899.0),
+];
+
+/// Places printed alongside (no reach asserted): today's Damietta and Rosetta branches, which
+/// keep the rest of the water.
+const OLD_NILE_PROBES: [(&str, (f64, f64)); 2] = [
+    ("Mansoura (Damietta)", (31.04, 31.38)),
+    ("Desouk (Rosetta)", (31.13, 30.645)),
+];
+
+/// The Nile's Pelusiac and Canopic branches (asked for 2026-12-15 with the other shifted
+/// rivers): at the 2975, 630 and 230 BCE stops and at 850 CE each of [`OLD_NILE_SITES`] whose
+/// branch still runs (its last year, BCE) has drawn river water within its reach, and the pass's
+/// river by Bubastis and by Naukratis carries its branch's share (over 300 m³/s) only while the
+/// branch runs. Prints each place's distance and the discharge of the pass's nearest river node.
+#[test]
+#[ignore = "needs the real bake, tiles and climate under assets/"]
+fn the_niles_old_branches_ran_past_bubastis_and_naukratis() {
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::settlement::bce_age;
+    use timefly_core::worldgen::generate::RegionPrep;
+    use timefly_core::worldgen::generate::river_tile_margin_m;
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let climate = baked_region_climate(0.0);
+    let mut failed = Vec::new();
+    let places: Vec<_> = OLD_NILE_SITES
+        .iter()
+        .copied()
+        .chain(
+            OLD_NILE_PROBES
+                .iter()
+                .map(|&(n, at)| (n, at, f64::INFINITY, f64::NEG_INFINITY)),
+        )
+        .collect();
+    for bce in [2975.0, 630.0, 230.0, -849.0] {
+        let age = bce_age(bce);
+        let h = past_pass(age.0 / 1000.0, true);
+        let myr = age.0 / 1e6;
+        let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+        for i in frames_needed(&b.timeline, myr) {
+            grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+        }
+        for &(name, (lat, lon), reach_km, until) in &places {
+            let runs = bce > until;
+            let centre = geo_to_render(latlon_to_geo(lat, lon));
+            let frame = RegionFrame { center: centre };
+            let empty = TileSet::new();
+            let probe = snapshot_field(&b.timeline, &b.crust, &empty, false, myr, |i| {
+                grids[i].as_ref().unwrap()
+            })
+            .unwrap();
+            let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
+            let tiles = probe_tiles().load(&needed);
+            let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, myr, |i| {
+                grids[i].as_ref().unwrap()
+            })
+            .unwrap();
+            let spec = RegionSpec {
+                seed: 0x7F1E_0007,
+                sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, myr),
+                ..RegionSpec::new(centre, age, 0)
+            };
+            let grid = RegionPrep::new(spec, &field, Some(&h), Some(&climate))
+                .finish()
+                .finish();
+            let d_m = nearest_river_water_m(&grid.inner);
+            let q = h
+                .rivers
+                .nodes()
+                .iter()
+                .map(|n| {
+                    (
+                        h.lattice.dir(n.node).0.angle_between(centre.0),
+                        n.discharge_m3s,
+                    )
+                })
+                .min_by(|a, b| a.0.total_cmp(&b.0))
+                .map(|(a, q)| (a * 6_371.0, q));
+            println!(
+                "{bce} BCE {name}: drawn water {:.1} km, nearest river node {q:?} (km, m3/s)",
+                d_m / 1000.0
+            );
+            if runs && d_m > reach_km * 1000.0 {
+                failed.push(format!("{name} {bce} BCE"));
+            }
+            let (km, q) = q.unwrap_or((f64::INFINITY, 0.0));
+            if matches!(name, "Bubastis" | "Naukratis") {
+                assert_eq!(
+                    km < 10.0 && q > 300.0,
+                    runs,
+                    "{bce} BCE: by {name} a river node {km:.1} km off carries {q} m3/s"
+                );
+            }
+        }
+    }
+    assert!(failed.is_empty(), "no river within reach of {failed:?}");
+}
+
 /// Regions at 100 years ago whose rivers reach the sea over flats the hydro lattice reads as
 /// land: `(name, region centre)`. The owner's Indus delta bug shot (2026-12-04, centre from its
 /// sidecar), the Fens beside the Wash (same evening) and the Ganges–Brahmaputra delta.
