@@ -49,6 +49,7 @@
 
 use super::Field;
 use super::detail::smoothstep;
+use super::landuse::FarmWater;
 use crate::region::biome::{BiomeClass, VegetationEra, dryness, era_vegetation, rock_exposure};
 use crate::region::grid::decode_river;
 pub use crate::region::grid::{
@@ -107,6 +108,9 @@ pub struct EcologyPass {
     reach: Vec<u32>,
     band: Vec<u32>,
     level: Vec<f32>,
+    /// How strongly each texel draws a dry land's fields to its water, written with the bytes
+    /// for the land-use pass ([`FarmWater`]).
+    farm: FarmWater,
 }
 
 impl EcologyPass {
@@ -129,6 +133,22 @@ impl EcologyPass {
             reach: vec![FAR; n],
             band: vec![0; n],
             level: vec![0.0; n],
+            farm: if res >= 2 {
+                FarmWater::new(res, spacing)
+            } else {
+                FarmWater::default()
+            },
+        }
+    }
+
+    /// The pull toward the field's water the bytes phase wrote, for
+    /// [`LandUsePass::with_water`](super::landuse::LandUsePass::with_water) (empty before the
+    /// pass is done, and after it is taken).
+    pub fn take_farm_water(&mut self) -> FarmWater {
+        if self.done() {
+            std::mem::take(&mut self.farm)
+        } else {
+            FarmWater::default()
         }
     }
 
@@ -345,14 +365,17 @@ impl EcologyPass {
     }
 
     /// Row `r`'s riparian, roughness and water-fade bytes (the continent byte is kept).
-    fn bytes(&self, field: &mut Field, r: u32) {
+    fn bytes(&mut self, field: &mut Field, r: u32) {
         let n = self.res as usize;
         let r = r as usize;
         let spacing = field.spacing_m();
         let h = |row: usize, col: usize| f64::from(field.elevation_m[row * n + col]);
         let mut out = Vec::with_capacity(n);
+        let (mut pulls, mut dry) = (Vec::with_capacity(n), Vec::with_capacity(n));
         for c in 0..n {
             let i = r * n + c;
+            pulls.push(self.farm_pull(field, i));
+            dry.push(FarmWater::dry_byte(field.surface[i]));
             // Central differences, one-sided at the field's edge.
             let (c0, c1) = (c.saturating_sub(1), (c + 1).min(n - 1));
             let (r0, r1) = (r.saturating_sub(1), (r + 1).min(n - 1));
@@ -371,6 +394,20 @@ impl EcologyPass {
             ));
         }
         field.ecology[r * n..(r + 1) * n].copy_from_slice(&out);
+        self.farm.set_row(r as u32, &pulls, &dry);
+    }
+
+    /// Texel `i`'s pull toward its river or lake ([`FarmWater::pull_byte`]): 0 under drawn
+    /// water, at sea and where no river or lake reaches.
+    fn farm_pull(&self, field: &Field, i: usize) -> u8 {
+        if self.band[i] == 0 || water_kind(field, i) != WaterKind::Land {
+            return 0;
+        }
+        FarmWater::pull_byte(
+            f64::from(self.reach[i]) / UNITS_PER_M,
+            f64::from(self.band[i]) / UNITS_PER_M,
+            f64::from(field.elevation_m[i] - self.level[i]),
+        )
     }
 
     /// Whether the bytes are written.

@@ -21,13 +21,34 @@
 //!   the direction and the age, so overlapping regions agree. A field whose texels are coarser
 //!   than the reach (the apron) is left as HYDE has it. Pasture is grazed far out and stays
 //!   spread; the clearing moves with the cropland.
+//! - **Dry lands farm their rivers.** HYDE spreads a 0.25° cell's cropland over desert cliffs
+//!   and the valley floor alike, so the Nile, the Indus and the Euphrates were painted with
+//!   fields kilometres out in the sand and hardly any on their flood plains (the owner, 2026-12-14:
+//!   "cropland ignores rivers; it should cling to floodplains"). Each texel's *pull*
+//!   ([`FarmWater`], from the ecology pass's river reach) is `(1 − smoothstep(0, 1, d / B)) ·
+//!   (1 − smoothstep(FLOODPLAIN_RISE_M, h))`: `d` the path to the river or lake whose floodplain
+//!   band `B` governs it, `h` its height over that water (0 under water and at sea). Each
+//!   texel keeps `1 − a` of its cropland, `a = dryness · M / (M + WATER_MEAN_SOFT)` with `M`
+//!   the pull's mean over a tent about a HYDE cell across ([`WATER_BOX_M`]), and sends the rest
+//!   over the same tent to the texels there in proportion to their pull. HYDE's cropland is
+//!   taken as even over the tent (its cells are 28 km), so a texel receives `pull · Q`, `Q` the
+//!   tent's mean of `dryness / (M + WATER_MEAN_SOFT)`, and its cropland is multiplied by
+//!   `(1 − a) + pull · Q`. In dry land the cell's fields move onto the flats by its water and
+//!   the share over the window still follows HYDE; wet biomes (dryness 0) are left as they were.
+//!   Fields are only moved, never added (the owner's ruling, 2026-12-15), so where HYDE farms
+//!   little (the Nile valley, about 2% before our era) the flats stay thinly farmed. The pull
+//!   comes from the region's
+//!   own rivers, so overlapping regions agree where the water within a window of a texel lies
+//!   inside both (as the ecology bytes do).
 
 use std::collections::HashMap;
 
 use super::Field;
+use super::detail::smoothstep;
 use crate::deep_time::YearsBp;
 use crate::geo::render_to_geo;
 use crate::landuse::{LandUseSample, LandUseSteps, values};
+use crate::region::biome::{BiomeClass, dryness};
 use crate::region::frame::FrameBasis;
 use crate::region::grid::{LANDUSE_NONE, RegionSpec, encode_landuse_share, local_of};
 use crate::settlement::params::SITE_CELL_M;
@@ -44,6 +65,223 @@ const GATHER_BAND_M: f64 = 6_000.0;
 /// The most the weight raises a texel's cropland, so a lone anchor in near-empty land doesn't
 /// paint its texel solid.
 const GATHER_MAX_GAIN: f32 = 12.0;
+
+/// The pull's coarse grid has blocks about this wide (m): fine against [`WATER_BOX_M`], and a
+/// small grid to smooth (205 blocks across an inner field, a millisecond or two).
+const WATER_BLOCK_M: f64 = 1_500.0;
+/// The pull's mean is a tent of two boxes this far (m) either side, so it reaches twice as far
+/// (16 km): about a HYDE cell (0.25°, 28 km) across, over which the fields are moved.
+pub const WATER_BOX_M: f64 = 8_000.0;
+/// A window holding this mean pull moves half its fields: one with only a stream's thin band at
+/// its edge moves few, so the change fades out smoothly where the water leaves the window.
+pub const WATER_MEAN_SOFT: f32 = 0.02;
+/// The most the pull raises a texel's cropland.
+const WATER_MAX_GAIN: f32 = 8.0;
+
+/// How strongly each texel of a field draws a dry land's fields to its water (module docs), and
+/// the pull summed over blocks of [`WATER_BLOCK_M`]. The ecology pass writes it
+/// ([`EcologyPass::take_farm_water`](super::ecology::EcologyPass::take_farm_water)), row by
+/// row; [`LandUsePass::with_water`] reads it.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct FarmWater {
+    res: u32,
+    /// Texels per block side.
+    block: u32,
+    /// Blocks per side.
+    blocks: u32,
+    /// The field's spacing (m).
+    spacing_m: f64,
+    /// Each texel's pull, 0..=255.
+    pull: Vec<u8>,
+    /// Each texel's dryness, 0..=255.
+    dry: Vec<u8>,
+    /// Each block's pull and dryness summed.
+    sums: Vec<u32>,
+    dry_sums: Vec<u32>,
+}
+
+impl FarmWater {
+    /// No pull yet over a field of `res × res` texels `spacing_m` apart.
+    pub fn new(res: u32, spacing_m: f64) -> FarmWater {
+        let block = ((WATER_BLOCK_M / spacing_m).round() as u32).clamp(1, res.max(1));
+        let blocks = res.div_ceil(block);
+        FarmWater {
+            res,
+            block,
+            blocks,
+            spacing_m,
+            pull: vec![0; (res * res) as usize],
+            dry: vec![0; (res * res) as usize],
+            sums: vec![0; (blocks * blocks) as usize],
+            dry_sums: vec![0; (blocks * blocks) as usize],
+        }
+    }
+
+    /// The pull of a texel `d_m` from the water whose floodplain band is `band_m`, standing
+    /// `rise_m` over its level (module docs), as a byte.
+    pub fn pull_byte(d_m: f64, band_m: f64, rise_m: f64) -> u8 {
+        use super::ecology::FLOODPLAIN_RISE_M;
+        if band_m <= 0.0 || !d_m.is_finite() {
+            return 0;
+        }
+        let near = 1.0 - smoothstep(0.0, 1.0, d_m / band_m);
+        let low = 1.0 - smoothstep(FLOODPLAIN_RISE_M.0, FLOODPLAIN_RISE_M.1, rise_m);
+        (near * low * 255.0).round() as u8
+    }
+
+    /// The dryness byte of a texel whose surface bytes are `surface`.
+    pub fn dry_byte(surface: [u8; 4]) -> u8 {
+        let dry = BiomeClass::from_u8(surface[0]).map_or(0.0, dryness);
+        (dry.clamp(0.0, 1.0) * 255.0).round() as u8
+    }
+
+    /// Writes row `row`'s pulls and dryness (once each row).
+    pub fn set_row(&mut self, row: u32, pulls: &[u8], dry: &[u8]) {
+        let n = self.res as usize;
+        debug_assert_eq!(pulls.len(), n);
+        debug_assert_eq!(dry.len(), n);
+        self.pull[row as usize * n..(row as usize + 1) * n].copy_from_slice(pulls);
+        self.dry[row as usize * n..(row as usize + 1) * n].copy_from_slice(dry);
+        let base = (row / self.block * self.blocks) as usize;
+        for c in 0..n {
+            let j = base + c / self.block as usize;
+            self.sums[j] += u32::from(pulls[c]);
+            self.dry_sums[j] += u32::from(dry[c]);
+        }
+    }
+
+    /// Over the blocks: the pull's mean `M` over the tent about each, and the tent's mean of
+    /// `dryness / (M + WATER_MEAN_SOFT)` (`Q`, module docs). The tent is two box means
+    /// [`WATER_BOX_M`] either side, each over the blocks inside the field.
+    fn smoothed(&self) -> (Vec<f32>, Vec<f32>) {
+        let (b, k) = (self.blocks as usize, self.block as usize);
+        let res = self.res as usize;
+        let count = |i: usize| (k.min(res - i * k)) as f32;
+        let block_mean = |sums: &[u32]| -> Vec<f32> {
+            (0..b * b)
+                .map(|j| sums[j] as f32 / 255.0 / (count(j / b) * count(j % b)))
+                .collect()
+        };
+        let radius = ((WATER_BOX_M / (self.block as f64 * self.spacing_m)).round() as usize).max(1);
+        let tent = |mut v: Vec<f32>| {
+            for _ in 0..2 {
+                v = boxed(&v, b, radius, 1, b);
+                v = boxed(&v, b, radius, b, 1);
+            }
+            v
+        };
+        let mean = tent(block_mean(&self.sums));
+        let dry = block_mean(&self.dry_sums);
+        let spread = tent(
+            dry.iter()
+                .zip(&mean)
+                .map(|(d, m)| d / (m + WATER_MEAN_SOFT))
+                .collect(),
+        );
+        (mean, spread)
+    }
+}
+
+/// The `n × n` grid `v` averaged over `radius` cells either side along one axis, the cells past
+/// the edges left out: along rows with `step` 1 and `line` `n`, along columns with `step` `n`
+/// and `line` 1.
+fn boxed(v: &[f32], n: usize, radius: usize, step: usize, line: usize) -> Vec<f32> {
+    let mut out = vec![0.0; v.len()];
+    // Prefix sums in f64: exact enough over a line.
+    let mut prefix = vec![0.0f64; n + 1];
+    for l in 0..n {
+        let at = |k: usize| l * line + k * step;
+        for k in 0..n {
+            prefix[k + 1] = prefix[k] + f64::from(v[at(k)]);
+        }
+        for k in 0..n {
+            let (lo, hi) = (k.saturating_sub(radius), (k + radius + 1).min(n));
+            out[at(k)] = ((prefix[hi] - prefix[lo]) / (hi - lo) as f64) as f32;
+        }
+    }
+    out
+}
+
+/// A field's pull with its smoothed means, ready to read per texel.
+#[derive(Clone, Debug)]
+struct Watered {
+    water: FarmWater,
+    mean: Vec<f32>,
+    spread: Vec<f32>,
+}
+
+/// What [`watered`] reads at a texel.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct WaterAt {
+    /// The texel's pull (0..1).
+    pub pull: f32,
+    /// The pull's mean over the tent about it, `M`.
+    pub mean: f32,
+    /// The tent's mean of `dryness / (M + WATER_MEAN_SOFT)`, `Q`.
+    pub spread: f32,
+    /// The texel's dryness (0..1).
+    pub dry: f32,
+}
+
+impl Watered {
+    fn new(water: FarmWater) -> Watered {
+        let (mean, spread) = water.smoothed();
+        Watered {
+            water,
+            mean,
+            spread,
+        }
+    }
+
+    /// Texel `(row, col)`'s pull and dryness, and the means about it (bilinear between block
+    /// centres).
+    fn at(&self, row: u32, col: u32) -> WaterAt {
+        let w = &self.water;
+        let i = (row * w.res + col) as usize;
+        if w.dry[i] == 0 {
+            // Wet land keeps its fields; the means aren't read.
+            return WaterAt {
+                pull: 0.0,
+                mean: 0.0,
+                spread: 0.0,
+                dry: 0.0,
+            };
+        }
+        let b = w.blocks as usize;
+        let last = (w.blocks - 1) as f64;
+        let coarse = |t: u32| ((f64::from(t) + 0.5) / f64::from(w.block) - 0.5).clamp(0.0, last);
+        let (v, u) = (coarse(row), coarse(col));
+        let (r0, c0) = (v.floor() as usize, u.floor() as usize);
+        let (r1, c1) = ((r0 + 1).min(b - 1), (c0 + 1).min(b - 1));
+        let (fv, fu) = ((v - r0 as f64) as f32, (u - c0 as f64) as f32);
+        let lerp = |v: &[f32]| {
+            let at = |r: usize, c: usize| v[r * b + c];
+            let top = at(r0, c0) + (at(r0, c1) - at(r0, c0)) * fu;
+            let bottom = at(r1, c0) + (at(r1, c1) - at(r1, c0)) * fu;
+            top + (bottom - top) * fv
+        };
+        WaterAt {
+            pull: f32::from(w.pull[i]) / 255.0,
+            mean: lerp(&self.mean),
+            spread: lerp(&self.spread),
+            dry: f32::from(w.dry[i]) / 255.0,
+        }
+    }
+}
+
+/// `lu` with its cropland drawn to the water (module docs) as `w` gives it at the texel.
+pub fn watered(lu: &LandUseSample, w: WaterAt) -> LandUseSample {
+    let Some(crop) = lu.cropland.filter(|&c| c > 0.0) else {
+        return *lu;
+    };
+    let dry = w.dry.clamp(0.0, 1.0);
+    let a = dry * w.mean.max(0.0) / (w.mean.max(0.0) + WATER_MEAN_SOFT);
+    let gain = (1.0 - a) + w.pull * w.spread;
+    LandUseSample {
+        cropland: Some((crop * gain.min(WATER_MAX_GAIN)).min(1.0)),
+        ..*lu
+    }
+}
 
 /// The anchors of a field's rows: the settlement lattice cells whose land use could keep a site,
 /// in bands [`GATHER_BAND_M`] deep along `z`, each sorted by `x`.
@@ -219,6 +457,8 @@ pub struct LandUsePass {
     ready: bool,
     /// The anchors the cropland gathers round (module docs), found as the rows need them.
     gather: Gather,
+    /// The pull toward the field's water, when the ecology pass gave it.
+    water: Option<Watered>,
 }
 
 impl LandUsePass {
@@ -230,7 +470,18 @@ impl LandUsePass {
             row: 0,
             ready: steps.ready(spec.snapshot),
             gather: Gather::default(),
+            water: None,
         }
+    }
+
+    /// [`new`](Self::new), with the fields of dry land drawn to the water `water` (the ecology
+    /// pass's over the same field) holds.
+    pub fn with_water(spec: &RegionSpec, steps: &LandUseSteps, water: FarmWater) -> LandUsePass {
+        let mut pass = LandUsePass::new(spec, steps);
+        if pass.ready && water.res >= 1 && !water.pull.is_empty() {
+            pass.water = Some(Watered::new(water));
+        }
+        pass
     }
 
     /// Writes up to `max_rows` more rows (all of them when nothing is known); true once done.
@@ -257,6 +508,11 @@ impl LandUsePass {
                         .nearest_m(x, z, &self.basis, half, steps, self.age);
                     lu = gathered(&lu, nearest, area_km2);
                 }
+                if let Some(water) = &self.water
+                    && lu.cropland.is_some_and(|c| c > 0.0)
+                {
+                    lu = watered(&lu, water.at(row, col));
+                }
                 field.landuse[(row * res + col) as usize] = encode_landuse(&lu);
             }
             if gather {
@@ -269,9 +525,18 @@ impl LandUsePass {
     }
 }
 
-/// The whole pass over `field` at once.
+/// The whole pass over `field` at once, without water (as over a field the ecology pass has not
+/// run on).
 pub fn landuse_pass(field: &mut Field, spec: &RegionSpec, steps: &LandUseSteps) {
     let mut pass = LandUsePass::new(spec, steps);
+    while !pass.step(field, steps, u32::MAX) {}
+}
+
+/// The ecology pass and then the land-use pass over `field`, its fields drawn to its water.
+pub fn ecology_and_landuse_pass(field: &mut Field, spec: &RegionSpec, steps: &LandUseSteps) {
+    let mut eco = super::ecology::EcologyPass::new(field);
+    while !eco.step(field, u32::MAX) {}
+    let mut pass = LandUsePass::with_water(spec, steps, eco.take_farm_water());
     while !pass.step(field, steps, u32::MAX) {}
 }
 
