@@ -1374,4 +1374,4 @@ fn slowed<T>(slowdown: u32, work: impl FnOnce() -> T) -> T {
 mod pools;
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;
