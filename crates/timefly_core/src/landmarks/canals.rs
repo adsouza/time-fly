@@ -276,6 +276,12 @@ pub fn shipped_parts() -> (&'static str, &'static [u8]) {
     )
 }
 
+/// The shipped canal courses, parsed once.
+pub fn shipped_courses() -> &'static Courses {
+    static COURSES: OnceLock<Courses> = OnceLock::new();
+    COURSES.get_or_init(|| Courses::parse(shipped_parts().1).expect("the shipped canal courses"))
+}
+
 /// The shipped canal table.
 pub fn table() -> &'static Table {
     static TABLE: OnceLock<Table> = OnceLock::new();
