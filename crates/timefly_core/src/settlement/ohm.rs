@@ -5,11 +5,47 @@ use crate::deep_time::YearsBp;
 use crate::geo::latlon_to_geo;
 use std::io::Read;
 
+/// A mapped extent, kept as a bit per cell: the game holds every one of them for the whole
+/// session (and the web's region worker again), but a region reads only the few near it, as a
+/// [`ModernCity`] ([`DatedFootprint::city`]). Byte-per-cell copies of all of them came to ~30 MB.
 pub(super) struct DatedFootprint {
-    pub city: ModernCity,
+    pub name: String,
+    pub at: [f64; 2],
+    pub cell_m: f64,
+    pub half: u32,
+    /// Built cells, row by row as [`ModernCity::cells`], one bit each.
+    built: Vec<u64>,
     pub start: f64,
     pub end: f64,
     pub id: u64,
+}
+
+impl DatedFootprint {
+    /// Its cells as a city map (built cells 128, the rest 0).
+    pub fn city(&self) -> ModernCity {
+        let n = (2 * self.half as usize).pow(2);
+        let cells = (0..n)
+            .map(|i| {
+                if self.built[i / 64] >> (i % 64) & 1 == 1 {
+                    128
+                } else {
+                    0
+                }
+            })
+            .collect();
+        ModernCity {
+            name: self.name.clone(),
+            at: self.at,
+            cell_m: self.cell_m,
+            half: self.half,
+            cells,
+        }
+    }
+
+    /// How many cells are built.
+    pub fn built_cells(&self) -> usize {
+        self.built.iter().map(|w| w.count_ones() as usize).sum()
+    }
 }
 
 pub(super) fn seed(id: u64) -> u32 {
@@ -36,18 +72,16 @@ pub(super) fn load(sites: &mut Vec<DocumentedSite>) -> (Vec<DatedFootprint>, Ove
     let mut mapped = Vec::new();
     for Row(id, name, lat, lon, start, end, mask) in rows {
         if let Some(Mask(cell_m, half, indices)) = mask {
-            let mut cells = vec![0; (2 * half).pow(2) as usize];
+            let mut built = vec![0u64; (2 * half as usize).pow(2).div_ceil(64)];
             for i in indices {
-                cells[i] = 128;
+                built[i / 64] |= 1 << (i % 64);
             }
             mapped.push(DatedFootprint {
-                city: ModernCity {
-                    name,
-                    at: [lat, lon],
-                    cell_m,
-                    half,
-                    cells,
-                },
+                name,
+                at: [lat, lon],
+                cell_m,
+                half,
+                built,
                 start,
                 end,
                 id,

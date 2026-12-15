@@ -507,7 +507,11 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
         if year < dated.start || year >= dated.end {
             continue;
         }
-        let city = &dated.city;
+        // Most mapped places are nowhere near: check before unpacking one's cells.
+        if !reaches(grid, dated.at, dated.cell_m, dated.half, reach, true) {
+            continue;
+        }
+        let city = &dated.city();
         let Some(fp) = mapped_footprint(grid, city, reach, Some(dated.id)) else {
             continue;
         };
@@ -518,7 +522,7 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
                         < 5000.0)
             });
         }
-        let area = city.cells.iter().filter(|&&v| v > 0).count() as f64 * city.cell_m.powi(2);
+        let area = dated.built_cells() as f64 * city.cell_m.powi(2);
         mapped.push((area, dated.id, fp));
     }
     // The narrower survey owns shared ground. GHSL takes precedence at its two epochs.
