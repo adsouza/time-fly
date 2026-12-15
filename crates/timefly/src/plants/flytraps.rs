@@ -206,7 +206,7 @@ fn attach(
     art: Res<Art>,
 ) {
     let Some(v) = view else { return };
-    if v.grid.spec.snapshot.0 > 21000.
+    if !v.grid.spec.snapshot.is_recent()
         || v.camera_local_m.y > 115.
         || !tiles
             .grid()

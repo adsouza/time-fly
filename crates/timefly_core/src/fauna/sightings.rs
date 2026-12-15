@@ -9,8 +9,8 @@
 use super::modern::Animal;
 use super::ranges::RANGES;
 use super::{
-    Camel, Creature, RECENT_MAX_YEARS, Site, ancient::Ancient, camel_range, cenozoic::Species,
-    encounter, has_land_fauna, turtle_nesting,
+    Camel, Creature, Site, ancient::Ancient, camel_range, cenozoic::Species, encounter,
+    has_land_fauna, turtle_nesting,
 };
 use crate::deep_time::YearsBp;
 use crate::geo::{geo_to_latlon, render_to_geo};
@@ -85,7 +85,7 @@ fn marked(creature: Creature, seed: u32) -> bool {
 /// group), half the nesting coast's cells a turtle, a third of the camel lands' cells a caravan,
 /// and an eighth of all other cells a scorpion. The ground decides whether it is there.
 pub fn sought(age: YearsBp, lat: f64, lon: f64, roll: u32) -> Option<Sight> {
-    if !(0.0..=RECENT_MAX_YEARS).contains(&age.0) {
+    if !age.is_recent() {
         return None;
     }
     let t = &*RANGES;

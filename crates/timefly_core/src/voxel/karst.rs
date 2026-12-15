@@ -15,7 +15,7 @@
 
 /// The ages (years BP) at which the region maps present-day geography (ICE-6G frames reach
 /// 26 ka; this stops at the last glacial maximum, as the recent fauna does).
-pub const PRESENT_GEOGRAPHY_YEARS: f64 = 21_000.0;
+pub const PRESENT_GEOGRAPHY_YEARS: f64 = crate::deep_time::LAST_GLACIAL_MAXIMUM.0;
 
 /// Inside an area the province's noise still thins the towers, but never below this strength.
 pub const AREA_FLOOR: f32 = 0.6;

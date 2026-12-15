@@ -296,104 +296,14 @@ fn sync(
         .as_ref()
         .is_none_or(|s| !effects.grid.ptr_eq(&Arc::downgrade(&s.grid)))
     {
-        for mut effect in effects.vents.drain(..) {
-            if let Some(fountain) = &mut effect.fountain {
-                fountain.spray.remove(&mut commands);
-            }
-            commands.entity(effect.entity).despawn();
-            if let Some(light) = effect.light {
-                commands.entity(light).despawn();
-            }
-        }
-        for mut geyser in effects.geysers.drain(..) {
-            geyser.spray.remove(&mut commands);
-            commands.entity(geyser.pool).despawn();
-        }
-        effects.grid = Weak::new();
+        clear(&mut effects, &mut commands);
         let Some(scene) = scene.as_ref() else {
             return;
         };
         effects.grid = Arc::downgrade(&scene.grid);
         let wind = wind_axis(&scene.grid.spec.frame()).0.as_vec2();
         effects.geysers = geyser::in_region(scene, wind, &mut commands);
-        let active = activity(scene.grid.spec);
-        for v in drawn(&active).into_iter().map(|i| &active[i]) {
-            let sulfur = v.kind == ActivityKind::Sulfur;
-            let pool = v.lake_radius_m();
-            let lake = pool.is_some() || sulfur;
-            let bed = drawn_ground_m(&scene.grid, &scene.settings, v.x, v.z, 0);
-            let point = DVec3::new(v.x, f64::from(bed) + 0.5, v.z);
-            let mesh = if sulfur {
-                meshes.add(Cylinder::new(10., 1.))
-            } else if let Some(radius) = pool {
-                meshes.add(lava_surface(radius))
-            } else {
-                let (height, width) = plume_size(v.kind);
-                meshes.add(plume(wind, height, width))
-            };
-            let material = materials.add(StandardMaterial {
-                base_color: if sulfur {
-                    Color::srgb(0.07, 0.18, 1.)
-                } else if lake {
-                    Color::WHITE
-                } else if v.ash {
-                    Color::srgb(0.52, 0.5, 0.48)
-                } else {
-                    Color::srgb(0.93, 0.93, 0.92)
-                },
-                emissive: if sulfur {
-                    LinearRgba::rgb(0.18, 0.6, 14.)
-                } else {
-                    LinearRgba::BLACK
-                },
-                unlit: !sulfur,
-                alpha_mode: AlphaMode::Blend,
-                cull_mode: None,
-                ..default()
-            });
-            let entity = commands
-                .spawn((
-                    Mesh3d(mesh),
-                    MeshMaterial3d(material.clone()),
-                    NotShadowCaster,
-                    RenderLayers::layer(TERRAIN_LAYER),
-                    ScatterAnchor { local_m: point },
-                    crate::audio::SoundLoop {
-                        voice: vent_voice(v.kind, v.ash),
-                        at_m: point,
-                    },
-                ))
-                .id();
-            let light = lake.then(|| {
-                commands
-                    .spawn((
-                        PointLight {
-                            color: if sulfur {
-                                Color::srgb(0.08, 0.2, 1.)
-                            } else {
-                                Color::srgb(1., 0.19, 0.025)
-                            },
-                            intensity: 2_000_000.,
-                            range: pool.unwrap_or(v.radius) * 4.,
-                            ..default()
-                        },
-                        RenderLayers::layer(TERRAIN_LAYER),
-                        ScatterAnchor { local_m: point },
-                    ))
-                    .id()
-            });
-            effects.vents.push(Effect {
-                fountain: lava::Fountain::new(v, &active, point, wind),
-                entity,
-                material,
-                point,
-                light,
-                night_only: sulfur,
-                // About one turn in 25 minutes: the crust drifts without spinning.
-                churn: if lake && !sulfur { 0.004 } else { 0. },
-                belch: (v.kind == ActivityKind::Plume).then(|| belch_rhythm(v.id)),
-            });
-        }
+        effects.vents = spawn_vents(scene, wind, &mut commands, &mut meshes, &mut materials);
     }
     let Some(scene) = scene else {
         return;
@@ -416,8 +326,7 @@ fn sync(
     let now = time.elapsed_secs();
     for v in &mut effects.vents {
         if let Some((period, offset)) = v.belch
-            && ((now + offset) / period).floor()
-                > ((now - time.delta_secs() + offset) / period).floor()
+            && belches(now, time.delta_secs(), period, offset)
         {
             crate::audio::play_at(
                 &mut commands,
@@ -457,34 +366,221 @@ fn sync(
             transform.rotation = Quat::from_rotation_y(turn as f32);
         }
         let distance = eye.xz().distance(v.point.xz());
-        let alpha = ((45_000. - distance) / 15_000.).clamp(0., 1.) as f32;
+        let shown = Shown::at(distance, v.night_only, dusk);
         let local_m = v.point - DVec3::Y * curvature_drop_m(distance);
-        commands.entity(v.entity).insert((
-            ScatterAnchor { local_m },
-            if alpha > 0. && (!v.night_only || dusk) {
-                Visibility::Inherited
-            } else {
-                Visibility::Hidden
-            },
-        ));
+        commands
+            .entity(v.entity)
+            .insert((ScatterAnchor { local_m }, visibility(shown.vent)));
         if let Some(mut m) = materials.get_mut(&v.material)
-            && m.base_color.alpha() != alpha
+            && m.base_color.alpha() != shown.alpha
         {
-            m.base_color.set_alpha(alpha);
+            m.base_color.set_alpha(shown.alpha);
         }
         if let Some(light) = v.light {
             commands.entity(light).insert((
                 ScatterAnchor {
                     local_m: local_m + DVec3::Y * 10.,
                 },
-                if dusk && alpha > 0. {
-                    Visibility::Inherited
-                } else {
-                    Visibility::Hidden
-                },
+                visibility(shown.light),
             ));
         }
     }
+}
+
+fn visibility(shown: bool) -> Visibility {
+    if shown {
+        Visibility::Inherited
+    } else {
+        Visibility::Hidden
+    }
+}
+
+/// Despawns the region's vents, their lights and sprays, and its geysers.
+fn clear(effects: &mut Effects, commands: &mut Commands) {
+    for mut effect in effects.vents.drain(..) {
+        if let Some(fountain) = &mut effect.fountain {
+            fountain.spray.remove(commands);
+        }
+        commands.entity(effect.entity).despawn();
+        if let Some(light) = effect.light {
+            commands.entity(light).despawn();
+        }
+    }
+    for mut geyser in effects.geysers.drain(..) {
+        geyser.spray.remove(commands);
+        commands.entity(geyser.pool).despawn();
+    }
+    effects.grid = Weak::new();
+}
+
+/// How a vent is drawn: a sulfur flame's blue disc, a lava lake's surface or a plume, its
+/// colour, glow and light, and whether its crust churns.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct VentLook {
+    sulfur: bool,
+    /// A lava lake's radius (m), if the vent is one.
+    pool: Option<f32>,
+    base_color: Color,
+    emissive: LinearRgba,
+    /// The glow over a lake or a sulfur flame: its colour and range (m).
+    light: Option<(Color, f32)>,
+    /// Radians per second of the lava crust's slow churn (V4); zero otherwise.
+    churn: f32,
+}
+
+impl VentLook {
+    fn of(v: &ActiveVent) -> VentLook {
+        let sulfur = v.kind == ActivityKind::Sulfur;
+        let pool = v.lake_radius_m();
+        let lake = pool.is_some() || sulfur;
+        VentLook {
+            sulfur,
+            pool,
+            base_color: if sulfur {
+                Color::srgb(0.07, 0.18, 1.)
+            } else if lake {
+                Color::WHITE
+            } else if v.ash {
+                Color::srgb(0.52, 0.5, 0.48)
+            } else {
+                Color::srgb(0.93, 0.93, 0.92)
+            },
+            emissive: if sulfur {
+                LinearRgba::rgb(0.18, 0.6, 14.)
+            } else {
+                LinearRgba::BLACK
+            },
+            light: lake.then(|| {
+                let colour = if sulfur {
+                    Color::srgb(0.08, 0.2, 1.)
+                } else {
+                    Color::srgb(1., 0.19, 0.025)
+                };
+                (colour, pool.unwrap_or(v.radius) * 4.)
+            }),
+            // About one turn in 25 minutes: the crust drifts without spinning.
+            churn: if lake && !sulfur { 0.004 } else { 0. },
+        }
+    }
+}
+
+/// Spawns the vents the region draws, each as its [`VentLook`], with its sound and light.
+fn spawn_vents(
+    scene: &TerrainScene,
+    wind: Vec2,
+    commands: &mut Commands,
+    meshes: &mut Assets<Mesh>,
+    materials: &mut Assets<StandardMaterial>,
+) -> Vec<Effect> {
+    let active = activity(scene.grid.spec);
+    let mut vents = Vec::new();
+    for v in drawn(&active).into_iter().map(|i| &active[i]) {
+        let look = VentLook::of(v);
+        let bed = drawn_ground_m(&scene.grid, &scene.settings, v.x, v.z, 0);
+        let point = DVec3::new(v.x, f64::from(bed) + 0.5, v.z);
+        let mesh = if look.sulfur {
+            meshes.add(Cylinder::new(10., 1.))
+        } else if let Some(radius) = look.pool {
+            meshes.add(lava_surface(radius))
+        } else {
+            let (height, width) = plume_size(v.kind);
+            meshes.add(plume(wind, height, width))
+        };
+        let material = materials.add(StandardMaterial {
+            base_color: look.base_color,
+            emissive: look.emissive,
+            unlit: !look.sulfur,
+            alpha_mode: AlphaMode::Blend,
+            cull_mode: None,
+            ..default()
+        });
+        let entity = commands
+            .spawn((
+                Mesh3d(mesh),
+                MeshMaterial3d(material.clone()),
+                NotShadowCaster,
+                RenderLayers::layer(TERRAIN_LAYER),
+                ScatterAnchor { local_m: point },
+                crate::audio::SoundLoop {
+                    voice: vent_voice(v.kind, v.ash),
+                    at_m: point,
+                },
+            ))
+            .id();
+        let light = look.light.map(|(color, range)| {
+            commands
+                .spawn((
+                    PointLight {
+                        color,
+                        intensity: 2_000_000.,
+                        range,
+                        ..default()
+                    },
+                    RenderLayers::layer(TERRAIN_LAYER),
+                    ScatterAnchor { local_m: point },
+                ))
+                .id()
+        });
+        vents.push(Effect {
+            fountain: lava::Fountain::new(v, &active, point, wind),
+            entity,
+            material,
+            point,
+            light,
+            night_only: look.sulfur,
+            churn: look.churn,
+            belch: (v.kind == ActivityKind::Plume).then(|| belch_rhythm(v.id)),
+        });
+    }
+    vents
+}
+
+/// Whether a belch with `period` and `offset` (s) falls in the frame ending at `now` (s).
+fn belches(now: f32, dt: f32, period: f32, offset: f32) -> bool {
+    ((now + offset) / period).floor() > ((now - dt + offset) / period).floor()
+}
+
+/// How a vent shows from `distance` (m): its opacity, fading out from 30 to 45 km, and
+/// whether it and its glow show (a sulfur flame and every glow only at dusk).
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Shown {
+    alpha: f32,
+    vent: bool,
+    light: bool,
+}
+
+impl Shown {
+    fn at(distance: f64, night_only: bool, dusk: bool) -> Shown {
+        let alpha = ((45_000. - distance) / 15_000.).clamp(0., 1.) as f32;
+        Shown {
+            alpha,
+            vent: alpha > 0. && (!night_only || dusk),
+            light: dusk && alpha > 0.,
+        }
+    }
+}
+
+#[test]
+fn vents_fade_with_distance_and_sulfur_shows_only_at_dusk() {
+    assert_eq!(Shown::at(10_000., false, false).alpha, 1.);
+    assert!((Shown::at(37_500., false, false).alpha - 0.5).abs() < 1e-6);
+    let gone = Shown::at(50_000., false, true);
+    assert!(!gone.vent && !gone.light);
+    let sulfur_day = Shown::at(1_000., true, false);
+    assert!(!sulfur_day.vent && !sulfur_day.light);
+    let sulfur_dusk = Shown::at(1_000., true, true);
+    assert!(sulfur_dusk.vent && sulfur_dusk.light);
+}
+
+#[test]
+fn a_belch_falls_once_per_period() {
+    let mut n = 0;
+    let mut t = 0.;
+    while t < 60. {
+        t += 0.1;
+        n += usize::from(belches(t, 0.1, 12., 3.));
+    }
+    assert_eq!(n, 5);
 }
 
 #[test]

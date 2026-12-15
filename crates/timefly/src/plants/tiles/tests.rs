@@ -2247,3 +2247,22 @@ fn crop_rows_spawn_only_in_low_flight_over_planted_fields() {
     settle(&mut app, 400);
     assert_eq!(q.iter(app.world()).count(), 0);
 }
+
+#[test]
+fn only_tiles_inside_their_class_cap_are_placed() {
+    let tile = |class: SizeClass, near_m| NeededTile {
+        key: TileKey {
+            class,
+            ix: 0,
+            iz: 0,
+        },
+        distance_m: near_m,
+        priority_m: near_m,
+        near_m,
+    };
+    let mut caps = [f32::INFINITY; 4];
+    caps[SizeClass::Shrub as usize] = 300.;
+    assert!(within_cap(&tile(SizeClass::Shrub, 299.), &caps));
+    assert!(!within_cap(&tile(SizeClass::Shrub, 300.), &caps));
+    assert!(within_cap(&tile(SizeClass::Tree, 5_000.), &caps));
+}

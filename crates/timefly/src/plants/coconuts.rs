@@ -99,7 +99,7 @@ impl Coconut {
     pub(super) fn new(view: &PlantView, p: &Plant) -> Option<Self> {
         if p.kind != PlantKind::Palm
             || !p.seed.is_multiple_of(3)
-            || view.grid.spec.snapshot.0 > 21000.
+            || !view.grid.spec.snapshot.is_recent()
         {
             return None;
         }
@@ -177,7 +177,7 @@ fn attach(
     husk: Res<Husk>,
 ) {
     let Some(v) = view else { return };
-    if v.grid.spec.snapshot.0 > 21000.
+    if !v.grid.spec.snapshot.is_recent()
         || v.camera_local_m.y > 68.
         || !tiles
             .grid()

@@ -377,7 +377,7 @@ fn draw(
     mut patch: Local<Patch>,
     mut parts: Query<(&Segment, &mut Transform, &mut Visibility, &mut super::Body)>,
 ) {
-    let active = view.filter(|v| v.grid.spec.snapshot.0 <= 21000.);
+    let active = view.filter(|v| v.grid.spec.snapshot.is_recent());
     if let Some(v) = &active {
         patch.refresh(v, settlements.as_deref());
     }

@@ -656,7 +656,7 @@ pub(super) fn special(h: &herds::Habitat<'_>, seed: u32) -> Option<(Animal, DVec
     let (lat, lon) = geo_to_latlon(render_to_geo(g.spec.frame().local_to_dir(c.x, c.y)));
     let gal = galapagos(lat, lon);
     let dodo = dodo_range(g.spec.snapshot, lat, lon);
-    if !dodo && (g.spec.snapshot.0 > 21000. || (!gal && !turtle_nesting(lat, lon))) {
+    if !dodo && (!g.spec.snapshot.is_recent() || (!gal && !turtle_nesting(lat, lon))) {
         return None;
     }
     let ground = |p: DVec2| drawn_ground_m(g, &h.view.settings, p.x, p.y, 0);

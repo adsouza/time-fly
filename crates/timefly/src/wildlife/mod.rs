@@ -23,6 +23,7 @@ mod modern;
 pub(crate) mod peck;
 pub(crate) mod sightings;
 mod snakes;
+mod survey;
 pub(crate) mod tail;
 mod voices;
 use crate::geometry::{Builder, oval, profile, taper};
@@ -847,6 +848,7 @@ fn populate(
         .collect();
     waiting.sort_unstable_by(|a, b| a.distance_m.total_cmp(&b.distance_m));
     let survey_shores = timefly_core::fauna::survey_shores(view.grid.spec.snapshot);
+    let settled = timefly_core::fauna::is_cenozoic(view.grid.spec.snapshot);
     let mut budget = SURVEYS_PER_FRAME;
     for tile in waiting {
         if budget == 0 {
@@ -863,14 +865,12 @@ fn populate(
         }) else {
             continue;
         };
-        let age = view.grid.spec.snapshot.0;
-        let recent = age <= 50e6;
         // Like the plants, wait while a settlement tile that reaches this one
         // is not placed: an answer of "none" now would let an animal stand in
         // a village for good.
         let field = match settlements
             .as_ref()
-            .filter(|_| recent)
+            .filter(|_| settled)
             .map(|s| s.field_for(tile.key.rect(), &view.grid))
         {
             None => None,
@@ -879,23 +879,7 @@ fn populate(
         };
         commands.entity(tile.entity).insert(Surveyed);
         budget -= 1;
-        let trees: Vec<_> = forest
-            .plants
-            .iter()
-            .filter(|t| (t.local_m.xz() - centre).abs().max_element() <= half)
-            .map(|t| {
-                use timefly_core::vegetation::kinds::{PlantKind, plant_variant};
-                let radius = if t.kind == PlantKind::Baobab {
-                    crate::plants::obstacles::trunk_shares(t.kind, plant_variant(t.seed))
-                        .unwrap()
-                        .0
-                        * 1.27
-                } else {
-                    0.06
-                };
-                (t.local_m.xz(), f64::from(t.height_m * radius))
-            })
-            .collect();
+        let trees = trunks(&forest.plants, centre, half);
         let cleared = |x, z| field.as_ref().is_some_and(|f| f.cleared(x, z));
         let habitat = herds::Habitat {
             view: &view,
@@ -904,345 +888,80 @@ fn populate(
             trees: &trees,
             cleared: &cleared,
         };
-        let companions = |commands: &mut Commands, kind, at, yaw, seed| {
-            for (model, pos, heading, size, id) in habitat.members(kind, at, yaw, seed) {
-                spawn(
-                    commands,
-                    &models,
-                    tile.entity,
-                    model,
-                    pos,
-                    heading,
-                    size,
-                    id,
-                );
-            }
-        };
-        let grove = |commands: &mut Commands, at, yaw, seed| {
-            let clumps = habitat.bamboo(at, yaw, seed);
-            for &(pos, angle, size) in &clumps {
-                spawn(
-                    commands,
-                    &models,
-                    tile.entity,
-                    bamboo::GROVE,
-                    pos,
-                    angle,
-                    size,
-                    seed,
-                );
-            }
-            !clumps.is_empty()
-        };
         let marked = sightings.in_tile(&habitat);
-        if marked.is_some() || survey_shores {
-            let seed = (tile.key.ix as u32).wrapping_mul(0x9e3779b9)
-                ^ (tile.key.iz as u32).wrapping_mul(0x85ebca6b);
-            // A penguin colony's tile always has its groups.
-            if let Some(spot) = colonies.in_tile(centre, half)
-                && !cleared(spot.x, spot.z)
-            {
-                let kind = modern::BASE + modern::Animal::Penguin as usize;
-                let top = modern::shore_top_m(modern::Animal::Penguin);
-                for (i, &(dx, dz)) in colonies::GROUPS.iter().enumerate() {
-                    let at = if i == 0 {
-                        Some(spot)
-                    } else {
-                        let (x, z) = (spot.x + dx, spot.z + dz);
-                        timefly_core::fauna::colonies::colony_ground(
-                            &view.grid,
-                            &view.settings,
-                            x,
-                            z,
-                            top,
-                        )
-                        .map(|h| DVec3::new(x, f64::from(h), z))
-                    };
-                    let Some(at) = at.filter(|p| (p.xz() - centre).abs().max_element() < half)
-                    else {
-                        continue;
-                    };
-                    let id = seed.wrapping_add(i as u32 * 7919);
-                    let yaw = (id % 628) as f32 * 0.01;
-                    spawn(&mut commands, &models, tile.entity, kind, at, yaw, 1., id);
-                    companions(&mut commands, kind, at, yaw, id);
-                }
-                continue;
-            }
-            // A rare animal marked from the air is always waiting at its spot.
-            if let Some(s) = marked {
-                use timefly_core::fauna::sightings::Sight;
-                match s.sight {
-                    Sight::Land(creature) => {
-                        let kind = model_index(creature);
-                        if creature == Creature::Living(modern::Animal::Panda) {
-                            grove(&mut commands, s.at, s.yaw, seed);
-                        }
-                        spawn(
-                            &mut commands,
-                            &models,
-                            tile.entity,
-                            kind,
-                            s.at,
-                            s.yaw,
-                            animal_scale(kind),
-                            seed,
-                        );
-                        companions(&mut commands, kind, s.at, s.yaw, seed);
-                    }
-                    Sight::Shore(animal) => {
-                        let kind = modern::BASE + animal as usize;
-                        spawn(
-                            &mut commands,
-                            &models,
-                            tile.entity,
-                            kind,
-                            s.at,
-                            s.yaw,
-                            1.,
-                            seed,
-                        );
-                        companions(&mut commands, kind, s.at, s.yaw, seed);
-                    }
-                    Sight::Caravan(camel) => {
-                        let id = herds::mix(seed);
-                        for (model, at, yaw, size) in
-                            desert::caravan_at(&habitat, s.at.xz(), id, camel)
-                        {
-                            spawn(
-                                &mut commands,
-                                &models,
-                                tile.entity,
-                                model,
-                                at,
-                                yaw,
-                                size,
-                                seed.wrapping_add(yaw.to_bits()),
-                            );
-                        }
-                    }
-                    Sight::Scorpion => {}
-                }
-                continue;
-            }
-            if age <= 21000. {
-                for (model, at, yaw, size) in desert::caravan(&habitat, seed) {
-                    spawn(
-                        &mut commands,
-                        &models,
-                        tile.entity,
-                        model,
-                        at,
-                        yaw,
-                        size,
-                        seed.wrapping_add(yaw.to_bits()),
-                    );
-                }
-                for (at, yaw, size) in mangroves::sites(&habitat, seed) {
-                    spawn(
-                        &mut commands,
-                        &models,
-                        tile.entity,
-                        mangroves::INDEX,
-                        at,
-                        yaw,
-                        size,
-                        seed,
-                    );
-                }
-            }
-            if let Some((s, at, yaw)) = fauna::special(&habitat, seed) {
-                spawn(
+        let survey = survey::Survey {
+            half,
+            seed: survey::tile_seed(tile.key.ix, tile.key.iz),
+            plants: &tile.plants,
+            field: field.as_deref(),
+            marked,
+            colony: colonies.in_tile(centre, half),
+            survey_shores,
+            habitat,
+        };
+        for placement in survey::decide(&survey) {
+            match placement {
+                survey::Placement::Whole {
+                    kind,
+                    at,
+                    yaw,
+                    scale,
+                    seed,
+                } => spawn(
                     &mut commands,
                     &models,
                     tile.entity,
-                    modern::BASE + s as usize,
+                    kind,
+                    at,
+                    yaw,
+                    scale,
+                    seed,
+                ),
+                survey::Placement::Dipped {
+                    kind,
+                    at,
+                    yaw,
+                    seed,
+                    angle,
+                } => spawn_parts(
+                    &mut commands,
+                    tile.entity,
+                    &models.parts[kind],
+                    voices::of_kind(kind),
                     at,
                     yaw,
                     1.,
                     seed,
-                );
-                continue;
+                    angle,
+                ),
             }
-            if let Some((kind, at, yaw)) = modern::shore(&view, centre, seed)
-                && !cleared(at.x, at.z)
-            {
-                spawn(&mut commands, &models, tile.entity, kind, at, yaw, 1., seed);
-                companions(&mut commands, kind, at, yaw, seed);
-                continue;
-            }
-        }
-        let ancient = age >= 250e6;
-        let mut candidates: Vec<_> = tile
-            .plants
-            .iter()
-            .filter(|p| recent || ancient || (1.15..=3.5).contains(&p.height_m))
-            .collect();
-        candidates.sort_unstable_by_key(|p| p.seed.wrapping_mul(2654435761));
-        let Some(first) = candidates
-            .iter()
-            .find(|p| p.height_m <= 2.2)
-            .or_else(|| candidates.first())
-            .copied()
-            .or_else(|| {
-                (age <= 21000.)
-                    .then(|| {
-                        forest
-                            .plants
-                            .iter()
-                            .find(|p| (p.local_m.xz() - centre).abs().max_element() < half)
-                    })
-                    .flatten()
-            })
-        else {
-            continue;
-        };
-        let (kind, bamboo) = encounter(&view, first);
-        if bamboo {
-            grove(&mut commands, first.local_m, first.yaw, first.seed);
-        }
-        let Some(kind) = kind else {
-            continue;
-        };
-        if kind >= modern::BASE {
-            let animal = modern::ALL[kind - modern::BASE];
-            use modern::Animal::{Elephant, Giraffe, Moose, Zebra};
-            if matches!(animal, Elephant | Zebra)
-                && first.seed & 256 == 0
-                && let Some(site) = drinking::find(&view, animal, centre, &trees, |x, z| {
-                    field.as_ref().is_some_and(|f| f.cleared(x, z))
-                })
-            {
-                spawn_parts(
-                    &mut commands,
-                    tile.entity,
-                    &models.parts[site.model],
-                    voices::of_kind(site.model),
-                    site.at,
-                    site.yaw,
-                    1.,
-                    first.seed,
-                    site.angle,
-                );
-                companions(&mut commands, kind, site.at, site.yaw, first.seed);
-                continue;
-            }
-            if animal == modern::Animal::Leopard
-                && let Some((at, yaw)) =
-                    boughs::site(&view, &forest.plants, centre, &trees, first.seed)
-            {
-                spawn(
-                    &mut commands,
-                    &models,
-                    tile.entity,
-                    boughs::DRAPED,
-                    at,
-                    yaw,
-                    1.,
-                    first.seed,
-                );
-                continue;
-            }
-            if let Some(model) = bears::clawing_model(animal)
-                && let Some((at, yaw)) =
-                    bears::site(animal, &view, &forest.plants, centre, &trees, |x, z| {
-                        field.as_ref().is_some_and(|f| f.cleared(x, z))
-                    })
-            {
-                spawn(
-                    &mut commands,
-                    &models,
-                    tile.entity,
-                    model,
-                    at,
-                    yaw,
-                    1.,
-                    first.seed,
-                );
-                continue;
-            }
-            if matches!(animal, Giraffe | Moose) {
-                if let Some((at, yaw)) =
-                    modern::browse(animal, &view, &forest.plants, centre, &trees, |x, z| {
-                        field.as_ref().is_some_and(|f| f.cleared(x, z))
-                    })
-                {
-                    spawn(
-                        &mut commands,
-                        &models,
-                        tile.entity,
-                        kind,
-                        at,
-                        yaw,
-                        1.,
-                        first.seed,
-                    );
-                    companions(&mut commands, kind, at, yaw, first.seed);
-                    continue;
-                }
-                // Moose also browse shrubs. Never aim a giraffe at ground cover.
-                if animal == Giraffe {
-                    continue;
-                }
-            }
-        }
-        let scale = animal_scale(kind);
-        let Some((p, at, yaw)) = feeding_site(
-            &view,
-            field.as_deref(),
-            centre,
-            half,
-            kind,
-            candidates,
-            &trees,
-        ) else {
-            continue;
-        };
-        if kind == modern::BASE + modern::Animal::Panda as usize
-            && !grove(&mut commands, at, yaw, p.seed)
-        {
-            continue;
-        }
-        companions(&mut commands, kind, at, yaw, p.seed);
-        let mut herd = vec![(at, scale)];
-        if recent && kind < modern::BASE && cenozoic::ALL[kind - cenozoic::BASE].family() {
-            let rot = Quat::from_rotation_y(yaw);
-            let axis = (rot * Vec3::X).as_dvec3().xz();
-            for (z, size) in [(4., 0.58), (-5., 0.91)] {
-                let mut pos = at + (rot * Vec3::new(-1.4, 0., z)).as_dvec3();
-                let ground =
-                    |x: f64, z: f64| f64::from(drawn_ground_m(&view.grid, &view.settings, x, z, 0));
-                pos.y = ground(pos.x, pos.z);
-                if (pos.xz() - centre).abs().max_element() > half - 9.
-                    || clearance(pos.xz(), axis, kind, &trees) < 1.6
-                    || near_drawn_water(&view.grid, pos.x, pos.z)
-                    || field.as_ref().is_some_and(|f| f.cleared(pos.x, pos.z))
-                {
-                    continue;
-                }
-                if [-1.4, 1.2].into_iter().all(|x| {
-                    [-0.85, 0.85].into_iter().all(|w| {
-                        let v = pos + (rot * Vec3::new(x, 0., w) * size).as_dvec3();
-                        (ground(v.x, v.z) - pos.y).abs() < 0.1 * f64::from(size)
-                    })
-                }) {
-                    herd.push((pos, size));
-                }
-            }
-        }
-        for (at, scale) in herd {
-            spawn(
-                &mut commands,
-                &models,
-                tile.entity,
-                kind,
-                at,
-                yaw,
-                scale,
-                p.seed,
-            );
         }
     }
+}
+
+/// The trunks within `half` of `centre` that animals keep clear of: centre and radius (m).
+/// Baobabs' swollen trunks count at their full girth.
+fn trunks(
+    forest: &[timefly_core::vegetation::place::Plant],
+    centre: DVec2,
+    half: f64,
+) -> Vec<(DVec2, f64)> {
+    use timefly_core::vegetation::kinds::{PlantKind, plant_variant};
+    forest
+        .iter()
+        .filter(|t| (t.local_m.xz() - centre).abs().max_element() <= half)
+        .map(|t| {
+            let radius = if t.kind == PlantKind::Baobab {
+                crate::plants::obstacles::trunk_shares(t.kind, plant_variant(t.seed))
+                    .unwrap()
+                    .0
+                    * 1.27
+            } else {
+                0.06
+            };
+            (t.local_m.xz(), f64::from(t.height_m * radius))
+        })
+        .collect()
 }
 
 /// The model an encounter anchored at plant `first` shows, if any, and whether a bamboo grove

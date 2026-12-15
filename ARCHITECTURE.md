@@ -179,6 +179,14 @@ command message (`TimeSelectionRequested`: the slider picks a time, navigation d
 queues or applies). The HUD reads read models (`FlyPlace`, `FlyMotion`, `MeasuredSpeeds`,
 `NavigationNotices`), never the flight or navigation state.
 
+A system gathers what it needs from the ECS, hands it to a decide fn that tests reach without an
+`App` (`wildlife::survey::decide`, `flight_input::decide_intent`, `pools::Tier::slot`,
+`railways::advance`, `crops::plan_rows`), and applies what comes back. The checker counts each
+system's own branches and refuses more than `FAT_SYSTEM_BRANCHES` (40); `FAT_SYSTEMS` lists the
+scripted bench drivers, and only shrinks. Dated cutoffs the shell reads have one name in the core
+(`deep_time::LAST_GLACIAL_MAXIMUM` for the recent stops, `fauna::is_cenozoic` and
+`fauna::anchors_encounter` for which animals can appear).
+
 Run `python3 tools/dev/check-architecture.py` to reproduce the CI boundary check. It
 checks core dependencies, grouped imports, simple aliases, Bevy resource writers and the
 diagnostics aspect (above). Navigation draws nothing: it publishes `NavigationNotices`, and
