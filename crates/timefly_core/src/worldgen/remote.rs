@@ -130,6 +130,10 @@ pub enum FromWorker {
         id: u32,
         error: String,
     },
+    /// The worker's wasm memory, in bytes, sent when it grows (for reports).
+    Memory {
+        bytes: u64,
+    },
 }
 
 /// Why the worker could not build a request's inputs.
@@ -377,6 +381,7 @@ const SETUP_FAILED: u8 = 1;
 const PASS_DONE: u8 = 2;
 const DONE: u8 = 3;
 const FAILED: u8 = 4;
+const MEMORY: u8 = 5;
 
 /// A [`ToWorker::Setup`] message from borrowed parts, so the game's tables are copied once.
 pub fn setup_bytes<'a>(
@@ -694,6 +699,10 @@ impl FromWorker {
                 w.u32(*id);
                 w.str(error);
             }
+            FromWorker::Memory { bytes } => {
+                header(&mut w, MEMORY);
+                w.u64(*bytes);
+            }
         }
         w.0
     }
@@ -740,6 +749,7 @@ impl FromWorker {
                 id: r.u32()?,
                 error: r.string()?,
             },
+            MEMORY => FromWorker::Memory { bytes: r.u64()? },
             _ => return Err(GridDecodeError::Invalid("message tag")),
         };
         finish(r, message)
@@ -1047,6 +1057,7 @@ mod tests {
                 id: 2,
                 error: "grid 3 was never sent".into(),
             },
+            FromWorker::Memory { bytes: 512 << 20 },
         ] {
             let back = FromWorker::from_bytes(&m.to_bytes()).unwrap();
             assert_eq!(format!("{back:?}"), format!("{m:?}"));

@@ -1318,8 +1318,8 @@ pub(super) fn advance_climate(
         },
         land_use: landuse.source(spec.snapshot),
     };
+    #[cfg(not(target_arch = "wasm32"))]
     let run = match settings.mode {
-        #[cfg(not(target_arch = "wasm32"))]
         GenMode::Parallel => {
             // The run takes up the lattice fill started with the tiles, waiting for it if need
             // be, and shares its cancel flag.
@@ -1340,19 +1340,25 @@ pub(super) fn advance_climate(
                 _cancel: cancel,
             }
         }
-        #[cfg(target_arch = "wasm32")]
-        GenMode::Parallel => {
-            // The era's pass inputs, for the worker to run its own pass on.
-            let pass = inputs.hydro.as_ref().and_then(|h| {
-                let (kept, pass) = hydro_cache.as_deref()?.with_inputs(h.age)?;
-                Arc::ptr_eq(&kept, h).then_some(pass)
-            });
-            match super::worker::submit(inputs, pass.as_deref(), probe) {
-                Ok(run) => Running::Worker(run),
-                Err(inputs) => Running::Budgeted(BudgetedRun::new(*inputs, web_budget(), probe)),
-            }
-        }
         GenMode::Budgeted { budget } => Running::Budgeted(BudgetedRun::new(inputs, budget, probe)),
+    };
+    // On the web the worker makes every region while it runs, whatever the mode (the web's is
+    // time-boxed); the time-boxed run on the main thread is the fallback.
+    #[cfg(target_arch = "wasm32")]
+    let run = {
+        let budget = match settings.mode {
+            GenMode::Budgeted { budget } => budget,
+            GenMode::Parallel => web_budget(),
+        };
+        // The era's pass inputs, for the worker to run its own pass on.
+        let pass = inputs.hydro.as_ref().and_then(|h| {
+            let (kept, pass) = hydro_cache.as_deref()?.with_inputs(h.age)?;
+            Arc::ptr_eq(&kept, h).then_some(pass)
+        });
+        match super::worker::submit(inputs, pass.as_deref(), probe) {
+            Ok(run) => Running::Worker(run),
+            Err(inputs) => Running::Budgeted(BudgetedRun::new(*inputs, budget, probe)),
+        }
     };
     job.stage = Stage::Running {
         provenance,

@@ -1,6 +1,8 @@
 //! The worker's entry points for `packaging/web/region-worker.js`: one [`Engine`] per worker.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
+
+use timefly_core::worldgen::remote::FromWorker;
 
 use wasm_bindgen::prelude::wasm_bindgen;
 
@@ -8,9 +10,18 @@ use super::{Engine, now_ms};
 
 thread_local! {
     static ENGINE: RefCell<Engine> = RefCell::new(Engine::new());
+    /// The wasm memory last reported to the game.
+    static REPORTED: Cell<u64> = const { Cell::new(0) };
 }
 
-fn array(replies: Vec<Vec<u8>>) -> js_sys::Array {
+/// The replies plus, when the worker's wasm memory grew since the last report, a
+/// [`FromWorker::Memory`] for the game's reports.
+fn array(mut replies: Vec<Vec<u8>>) -> js_sys::Array {
+    let bytes = core::arch::wasm32::memory_size(0) as u64 * 65_536;
+    if bytes > REPORTED.get() {
+        REPORTED.set(bytes);
+        replies.push(FromWorker::Memory { bytes }.to_bytes());
+    }
     replies
         .into_iter()
         .map(|r| js_sys::Uint8Array::from(r.as_slice()))

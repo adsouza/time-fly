@@ -570,7 +570,12 @@ impl Plugin for RegionPlugin {
             .configure_sets(Update, RegionSwapSystems.after(RegionSystems))
             .add_systems(Update, swap_region.in_set(RegionSwapSystems));
         #[cfg(target_arch = "wasm32")]
-        app.add_systems(Update, worker::start_worker.before(RegionSystems));
+        app.add_systems(
+            Update,
+            (worker::start_worker, worker::pump_worker)
+                .chain()
+                .before(RegionSystems),
+        );
         crate::clock::add_load_clock(app);
         launch::add_launch_systems(app);
     }

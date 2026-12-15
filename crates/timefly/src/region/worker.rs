@@ -181,6 +181,8 @@ pub struct Link {
     finished: HashMap<u32, Result<Made, String>>,
     made: u32,
     fell_back: u32,
+    /// The worker's wasm memory as it last reported it, in bytes.
+    memory: u64,
 }
 
 impl Link {
@@ -196,6 +198,7 @@ impl Link {
             finished: HashMap::new(),
             made: 0,
             fell_back: 0,
+            memory: 0,
         }
     }
 
@@ -246,6 +249,10 @@ impl Link {
                 }
                 Ok(FromWorker::Failed { id, error }) => {
                     self.finished.insert(id, Err(error));
+                }
+                Ok(FromWorker::Memory { bytes }) => {
+                    debug!(mib = bytes >> 20, "region worker memory");
+                    self.memory = self.memory.max(bytes);
                 }
                 Err(e) => {
                     self.health = Health::Broken(format!("unreadable reply: {e}"));
@@ -365,6 +372,11 @@ impl Link {
         }
     }
 
+    /// Reads the worker's replies (each frame, so its state is current between regions).
+    pub fn tick(&mut self) {
+        self.pump();
+    }
+
     /// How many grids the worker holds for the game.
     pub fn grids(&self) -> usize {
         self.keys.len()
@@ -378,8 +390,11 @@ impl Link {
             Health::Broken(why) => format!("broken ({why})"),
         };
         format!(
-            "worker, {state}; {} regions made there, {} back on the main thread",
-            self.made, self.fell_back
+            "worker, {state}; {} regions made there, {} back on the main thread; worker wasm \
+             memory {} MiB",
+            self.made,
+            self.fell_back,
+            self.memory >> 20
         )
     }
 }
@@ -405,6 +420,21 @@ pub fn uninstall() {
 /// Notes why no worker runs, for [`describe`].
 pub fn set_why_not(why: &'static str) {
     WHY_NOT.with_borrow_mut(|w| *w = why);
+}
+
+/// Reads the worker's replies, if there is one.
+pub fn tick() {
+    LINK.with_borrow_mut(|l| {
+        if let Some(l) = l.as_mut() {
+            l.tick();
+        }
+    });
+}
+
+/// Reads the worker's replies every frame.
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn pump_worker() {
+    tick();
 }
 
 /// Where regions are made this launch, for bench reports.
