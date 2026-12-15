@@ -128,7 +128,7 @@ impl<'a> Reader<'a> {
     pub(crate) fn new(bytes: &'a [u8]) -> Self {
         Self { bytes, at: 0 }
     }
-    fn take(&mut self, n: usize) -> Result<&'a [u8], GridDecodeError> {
+    pub(crate) fn take(&mut self, n: usize) -> Result<&'a [u8], GridDecodeError> {
         let end = self.at.checked_add(n).ok_or(GridDecodeError::Truncated)?;
         let s = self
             .bytes
@@ -495,16 +495,30 @@ impl RegionGrid {
     /// same build.
     pub fn to_bytes(&self) -> Vec<u8> {
         let mut w = Writer(Vec::with_capacity(self.bytes() + 4096));
+        self.write(&mut w);
+        w.0
+    }
+
+    /// Appends [`to_bytes`](Self::to_bytes)'s bytes, length first, without a copy of its own.
+    pub(crate) fn write_sized(&self, w: &mut Writer) {
+        w.0.reserve(self.bytes() + 4096);
+        let at = w.0.len();
+        w.u32(0);
+        self.write(w);
+        let n = u32::try_from(w.0.len() - at - 4).expect("a region fits in u32");
+        w.0[at..at + 4].copy_from_slice(&n.to_le_bytes());
+    }
+
+    fn write(&self, w: &mut Writer) {
         w.0.extend_from_slice(MAGIC);
         w.u32(VERSION);
-        write_spec(&mut w, &self.spec);
-        write_field(&mut w, &self.inner);
-        write_field(&mut w, &self.apron);
+        write_spec(w, &self.spec);
+        write_field(w, &self.inner);
+        write_field(w, &self.apron);
         w.len(self.boulders.len());
         for b in &self.boulders {
-            write_boulder(&mut w, b);
+            write_boulder(w, b);
         }
-        w.0
     }
 
     /// The region [`to_bytes`](Self::to_bytes) wrote.
