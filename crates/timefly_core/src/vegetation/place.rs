@@ -78,11 +78,15 @@ use crate::terrain::{
     taps,
 };
 use crate::vegetation::continent::Continent;
+use crate::vegetation::forests::{self, FOREST_COVER, FOREST_KIND};
 use crate::vegetation::kinds::plant_variant;
 use crate::vegetation::kinds::{PlantKind, SizeClass};
 use crate::vegetation::lattice::{LatticeCell, TileRect, lattice_cells, seed_unit};
 use crate::vegetation::mangroves;
-use crate::vegetation::mix::{MANGROVES, ground_factor, oasis_trees, plant_mix, variant_height_m};
+use crate::vegetation::mix::{
+    MANGROVES, MAPPED_TREE_PER_HA, ground_factor, oasis_trees, pick_by_leaf, plant_mix,
+    variant_height_m,
+};
 use crate::vegetation::params::{MANGROVE_WATER_M, OASIS_RIPARIAN, RIPARIAN_GAIN};
 use crate::voxel::RockFeature;
 use crate::voxel::place::{RockField, features_near};
@@ -456,11 +460,25 @@ pub(crate) fn decide_cell(
     }
     // The forest's leaves are the rainforest canopy's dark green, which the terrain paints under
     // them (`terrain.wesl`'s MANGROVE_BIOME); the biome adds no riparian gain.
-    let (biome, mix) = if mangrove {
+    let (biome, mut mix) = if mangrove {
         (BiomeClass::TropicalRainforest, MANGROVES)
     } else {
         (biome, plant_mix(era, biome, continent, field.age, class))
     };
+    // The forest map (`vegetation::forests`), for the Modern era's trees: where a biome whose
+    // climate grows few trees holds a mapped forest, it grows as many as the map's cover asks
+    // (a forest biome's open ground is thinned by the land use's clearing instead); and where
+    // the map knows the forest's kind, it shares the trees out between needles and broad leaves.
+    let mapped = (class == SizeClass::Tree && era == VegetationEra::Modern && !mangrove)
+        .then(|| forests::of_texel(f.forest()[i]))
+        .filter(|&(_, flags)| flags != 0);
+    if let Some((map, flags)) = mapped
+        && flags & FOREST_COVER != 0
+        && !forests::forest_biome(biome)
+    {
+        let closed = (1.0 - forests::open_share(map.cover)) as f32;
+        mix.per_ha = mix.per_ha.max(MAPPED_TREE_PER_HA * closed);
+    }
     if mix.per_ha <= 0.0 {
         return d;
     }
@@ -522,15 +540,22 @@ pub(crate) fn decide_cell(
         _ => mix.entries,
     };
     let pick = seed_unit(seed, STREAM_KIND) as f32;
-    let mut acc = 0.0;
-    let entry = entries
-        .iter()
-        .find(|e| {
-            acc += e.share;
-            pick < acc
-        })
-        .or(entries.last())
-        .expect("a mix that grows has entries");
+    let needle = mapped
+        .filter(|&(_, flags)| flags & FOREST_KIND != 0)
+        .map(|(map, _)| map.needle as f32);
+    let entry = if needle.is_some() || entries.is_empty() {
+        &pick_by_leaf(entries, pick, needle)
+    } else {
+        let mut acc = 0.0;
+        entries
+            .iter()
+            .find(|e| {
+                acc += e.share;
+                pick < acc
+            })
+            .or(entries.last())
+            .expect("a mix that grows has entries")
+    };
     d.kind = Some(entry.kind);
     // Water. Mangroves stand in the shallows on their stilt roots.
     let water = blended_water(grid, x, z);

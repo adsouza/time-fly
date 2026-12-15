@@ -62,6 +62,7 @@ bundle check without `--remote-osm`.
 | Harbour and strait shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Harbour shores](#harbour-shores) | ODbL 1.0, separate database (`hydrology/harbours.bin`) | [Harbour bake](../packaging/bake_harbours.py) |
 | Small-island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Island shores](#island-shores) | ODbL 1.0, separate database (`hydrology/islands.bin`) | [Island bake](../packaging/bake_islands.py) |
 | Mangrove forests (region vegetation, Holocene) | [ESA WorldCover](https://esa-worldcover.org) 2021 (v200) 10 m mangrove class (Zanaga et al. 2022, doi:10.5281/zenodo.7254221) via [Overture Maps](https://overturemaps.org) base theme `type=land_cover`, release 2026-11-18.0; see [Mangrove forests](#mangrove-forests) | CC BY 4.0 (`vegetation/mangroves.bin`) | [Mangrove bake](../packaging/bake_mangroves.py), fetched by the web build |
+| Forests and their kind of trees (region vegetation, 1991 and Present; kinds through the Holocene) | ESA Climate Change Initiative Land Cover plant functional type maps v2.0.81, 1992 and 2020 (300 m; Harper et al. 2023, doi:10.5285/26a0f46c95ee4c29b5c650b129aab788) from the [CEDA Archive](https://catalogue.ceda.ac.uk/uuid/313854aedcb04a5eb56f711401a87396); see [Forests](#forests) | Free for educational and scientific use with the credit "© ESA Climate Change Initiative - Land Cover led by UCLouvain (2017)" (`vegetation/forests.bin`) | [Forest bake](../packaging/bake_forests.py), fetched by the web build |
 | Lake island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0, cut at the lake's level with [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA); Toronto's dates cited per piece; see [Lake shores](#lake-shores) | ODbL 1.0, separate database (`hydrology/lake_shores.bin`, `hydrology/lake_shores.json`) | [Lake shore bake](../packaging/bake_lake_shores.py) |
 | Made land (old harbour shores, Zuiderzee polders, Amsterdam's IJ and lakes, New Orleans' lakefront and canals) | Street lines, boundaries and water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) transportation, divisions and base themes, release 2026-11-18.0, dated from the sources each piece names; see [Made land](#made-land) | ODbL 1.0, separate database (`hydrology/made_land.json`) | [Made land trace](../packaging/trace_made_land.py), [polders](../packaging/trace_polders.py), [islands](../packaging/trace_islands.py), [canals](../packaging/trace_canals.py), [districts](../packaging/trace_districts.py), [Amsterdam](../packaging/trace_amsterdam.py), [New Orleans](../packaging/trace_new_orleans.py) |
 | Gorges cut at dams (Black Canyon at the Hoover Dam; the reservoir table's canyon dams) | Water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; Copernicus GLO-30 and GLO-90 DEMs; Bureau of Reclamation river levels; Global Dam Watch v1.0; see [Gorges at dams](#gorges-at-dams) | ODbL 1.0, separate database (`hydrology/gorges.json`); GLO-30/GLO-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the EU and ESA; Global Dam Watch CC BY 4.0 | Hand-run survey (Black Canyon), [dam gorges](../packaging/bake_dam_gorges.py) |
@@ -703,6 +704,42 @@ closed dark canopy on tidal mud there, plant placement stands mangrove trees on 
 (450 per hectare, 3.5–12 m) with nothing below them, and the land use leaves those shares
 unfarmed. The map is today's: mangroves cleared for shrimp ponds and rice in recent decades
 are not drawn back for earlier stops.
+
+## Forests
+
+The [forest map](vegetation/forests.bin) is ESA CCI Land Cover's plant functional type maps
+(v2.0.81, 300 m, yearly from 1992; © ESA Climate Change Initiative - Land Cover led by
+UCLouvain (2017); Harper et al. 2023, doi:10.5285/26a0f46c95ee4c29b5c650b129aab788), the
+1992 and 2020 years, downloaded from the CEDA Archive
+(`dap.ceda.ac.uk/neodc/esacci/land_cover/data/pft/v2.0.81/`, 1.8 GB of NetCDF a year). Each
+300 m pixel gives the percentage of its ground under broadleaved evergreen, broadleaved
+deciduous, needleleaved evergreen and needleleaved deciduous trees. The licence allows free
+use for educational and scientific purposes with the credit above; the game, open source
+and free, is both (the owner, 2026-12-15). GLC_FCS30D (CC BY 4.0, 30 m, from 1985) was the
+other candidate, but Zenodo refuses the cloud's downloads.
+
+The bake (`uv run --script packaging/bake_forests.py data/vegetation/forests.bin
+PFT_1992.nc PFT_2020.nc`) averages 6 × 6 pixels into 60″ cells (1.85 km at the equator) and
+keeps per cell one byte: the tree cover's square root in 15 levels (high nibble; level `l` is
+a cover of `(l/15)²`, so sparse woods keep their steps), and the needleleaved and deciduous
+shares of its trees in 4 steps each. Tiles of 1° hold both years' 60 × 60 cells, zstd level
+19; land with no tree in either year has no tile. Output 21,815,525 bytes in 15,383 tiles,
+sha256 e5451d59d8ad6a0f98a2d80538bba6db803ad7d754bbffbdc50f11d8cc8d2ffe, baked 2026-12-15. The cells are integer sums divided once, so any machine bakes the same bytes.
+
+The region generator reads the map at each Holocene texel's present-day position into the
+forest field (`timefly_core::vegetation::forests`):
+
+- **1991 and Present** read their own map (1992 and 2020, the nearest within 15 years). HYDE's
+  fields move out of the mapped forest onto the open ground of their own 0.25° cell, keeping
+  the cell's total, and in a forest biome the rest of the open ground is cleared, so trees and
+  the painted canopy stand where the satellites saw them (Rondônia's fishbone clearings, the
+  Beauce's open wheat, the Black Forest's edge). Where a dry biome holds a mapped forest (a
+  savanna's woodland, the forest-tundra), plant placement grows it at a forest's density.
+- **Every Holocene stop** takes the 1992 map's kind of trees where it has a forest: placement
+  shares the trees out between conifers and broadleaf by the map's needleleaved share, and the
+  terrain turns the canopy toward the conifers' or the broadleaf green as that share passes or
+  falls short of the biome's own. Older stops keep the climate and HYDE for how much forest
+  stands; a kind of forest follows its climate and soil more than its clearing.
 
 ## Lake shores
 

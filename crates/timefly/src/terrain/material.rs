@@ -16,7 +16,7 @@
 //! | 107, 108 | inner and apron ecology, `Rgba8Unorm` (`Field::ecology`: riparian, continent and mangroves, roughness, water fade), `textureLoad` ([`ecology_image`], M4 Task 3) |
 //! | 109 | read-only storage buffer with shared lattice gradients for the coarse paint octaves |
 //! | 110, 111 | the natural surfaces' generated textures, an `Rgba8Unorm` array, and their trilinear, repeating sampler ([`crate::textures::natural_texture_array`], M5 Task 12a) |
-//! | 112 | the fields' land use, `Rgba8Unorm` (`Field::landuse`: cropland, pasture, built, clearing; 255 unknown), inner and apron side by side, fragment only, `textureLoad` ([`landuse_image`], M5 Task 9) |
+//! | 112 | the fields' land use, `Rgba8Unorm` (`Field::landuse`: cropland, pasture, built, clearing; 255 unknown), inner and apron side by side, then their volcanic bytes and their forest bytes (`Field::forest`), fragment only, `textureLoad` ([`landuse_image`], M5 Task 9) |
 //! | 114 | spatial index of exposed rail cuttings and tunnel mouths, fragment only |
 //! | 113 | the inner field's water ([`inner_water_image`], `Rgba32Uint`, the water's own texture), fragment only, `textureLoad`: the wet bank beside a river follows the river's ribbon; [`no_water_image`] while a replace swaps the water |
 //!
@@ -887,13 +887,16 @@ pub fn ecology_image(field: &Field) -> Image {
 /// Both fields' land-use bytes (`[cropland, pasture, built, clearing]`, 255 unknown; M5 Task 9)
 /// as one `Rgba8Unorm` texture, so the terrain binds one texture for them: the inner field in
 /// columns `0..inner.res`, the apron beside it from column `inner.res`, each from row 0 (rows the
-/// smaller field leaves are zero). One binding keeps the material within WebGPU's sampled
-/// textures per stage.
+/// smaller field leaves are zero). After them come both fields' volcanic bytes, four to a texel,
+/// and then both fields' forest kinds ([`forest_kind_byte`], `terrain.wesl`'s `forest_at`),
+/// packed the same way. One binding keeps the material within WebGPU's sampled textures per
+/// stage.
 pub fn landuse_image(grid: &RegionGrid) -> Image {
     let (inner, apron) = (&grid.inner, &grid.apron);
     // Pack four volcanic surface bytes per RGBA texel after the two land-use fields.
     let shares = inner.res() + apron.res();
-    let width = shares + shares.div_ceil(4);
+    let forest0 = shares + shares.div_ceil(4);
+    let width = forest0 + shares.div_ceil(4);
     let height = inner.res().max(apron.res());
     let mut bytes = vec![0u8; (width * height * 4) as usize];
     for (field, x0) in [(inner, 0), (apron, inner.res())] {
@@ -907,6 +910,13 @@ pub fn landuse_image(grid: &RegionGrid) -> Image {
                 .zip(&field.volcanic()[row * res..(row + 1) * res])
             {
                 *target = value.0;
+            }
+            let start = (row * width as usize + forest0 as usize) * 4 + x0 as usize;
+            for (target, texel) in bytes[start..start + res]
+                .iter_mut()
+                .zip(&field.forest()[row * res..(row + 1) * res])
+            {
+                *target = forest_kind_byte(*texel);
             }
         }
     }
@@ -1140,6 +1150,57 @@ fn field_extent(field: &Field) -> Extent3d {
         height: field.res(),
         depth_or_array_layers: 1,
     }
+}
+
+/// A forest texel's kind of trees as the terrain reads it (`terrain.wesl`'s `forest_kind`): 0
+/// where the map gives no kind ([`FOREST_KIND`] unset), else the needleleaved share in 16 steps
+/// in the high nibble and the deciduous share in 15 steps, plus 1, in the low.
+pub fn forest_kind_byte(texel: [u8; 4]) -> u8 {
+    use timefly_core::vegetation::forests::{
+        FOREST_KIND, FOREST_TEXEL_DECIDUOUS, FOREST_TEXEL_FLAGS, FOREST_TEXEL_NEEDLE,
+    };
+    if texel[FOREST_TEXEL_FLAGS] & FOREST_KIND == 0 {
+        return 0;
+    }
+    let steps = |byte: u8, n: f32| (f32::from(byte) / 255.0 * n).round() as u8;
+    steps(texel[FOREST_TEXEL_NEEDLE], 15.0) << 4 | (steps(texel[FOREST_TEXEL_DECIDUOUS], 14.0) + 1)
+}
+
+/// The needleleaved share of `biome`'s own Modern trees (its tree table, Eurasia's): the share
+/// past which `terrain.wesl`'s `forest_canopy` turns the canopy toward the conifers' green, and
+/// short of which toward the broadleaf green (its OWN_NEEDLE table).
+pub fn own_needle(biome: BiomeClass) -> f32 {
+    use timefly_core::vegetation::kinds::SizeClass;
+    use timefly_core::vegetation::mix::{needleleaved, plant_mix};
+    let mix = plant_mix(
+        timefly_core::region::biome::VegetationEra::Modern,
+        biome,
+        timefly_core::vegetation::continent::Continent::Eurasia,
+        timefly_core::deep_time::YearsBp(0.0),
+        SizeClass::Tree,
+    );
+    mix.entries
+        .iter()
+        .filter(|e| needleleaved(e.kind))
+        .fold(0.0, |sum, e| sum + e.share)
+}
+
+/// `terrain.wesl`'s `forest_canopy`: the canopy colour `canopy` turned toward `conifer` or
+/// `broadleaf` by the forest map's kind `kind` (`forest_at`: the needleleaved and deciduous
+/// shares, each times how far the kind is known, and that weight), against the biome's own
+/// needleleaved share `own`.
+pub fn forest_canopy(canopy: Vec3, conifer: Vec3, broadleaf: Vec3, own: f32, kind: Vec3) -> Vec3 {
+    const FOREST_KIND_TINT: f32 = 0.8;
+    const DECIDUOUS_LIGHT: f32 = 0.12;
+    if kind.z <= 0.0 {
+        return canopy;
+    }
+    let (needle, deciduous) = (kind.x / kind.z, kind.y / kind.z);
+    let more = (needle - own).max(0.0) / (1.0 - own).max(1e-3);
+    let fewer = (own - needle).max(0.0) / own.max(1e-3);
+    let tinted =
+        canopy.lerp(conifer, more).lerp(broadleaf, fewer) * (1.0 + DECIDUOUS_LIGHT * deciduous);
+    canopy.lerp(tinted, FOREST_KIND_TINT * kind.z)
 }
 
 /// The CDLOD extension of the terrain's `StandardMaterial` (bindings in the module docs).

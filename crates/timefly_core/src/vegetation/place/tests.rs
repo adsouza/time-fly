@@ -1236,3 +1236,79 @@ fn mangrove_cover_grows_a_mangrove_forest() {
             .all(|p| p.kind != PlantKind::Mangrove)
     );
 }
+
+/// A temperate broadleaf forest the forest map shows as conifers grows conifers in the map's
+/// share; one it shows as broadleaf keeps its broadleaf trees; and the same texel without the
+/// map keeps the climate's mix. A steppe the map shows forested grows a forest's trees.
+#[test]
+fn the_forest_map_sets_the_trees_kind_and_a_dry_biomes_forest() {
+    use crate::vegetation::forests::{FOREST_COVER, FOREST_KIND};
+    let at_age = |biome: BiomeClass, forest: [u8; 4], age: YearsBp| {
+        let mut g = grid_with(dir(48.2, 8.2), age, biome, Continent::Eurasia, 0, |_, _| {
+            1.0
+        });
+        for f in [&mut g.inner, &mut g.apron] {
+            f.forest_mut().fill(forest);
+        }
+        g
+    };
+    let with_forest = |biome, forest| at_age(biome, forest, YearsBp(0.0));
+    let tile = TileRect {
+        min_m: [-128.0, -128.0],
+        size_m: 256.0,
+    };
+    let trees = |g: &RegionGrid| place_tile(&field_of(g), SizeClass::Tree, tile);
+    let conifer_share = |trees: &[Plant]| {
+        let n = trees
+            .iter()
+            .filter(|p| p.kind == PlantKind::ConiferTree)
+            .count();
+        n as f64 / trees.len().max(1) as f64
+    };
+    let flags = FOREST_COVER | FOREST_KIND;
+    let plain = trees(&with_forest(BiomeClass::TemperateBroadleaf, [0; 4]));
+    let conifers = trees(&with_forest(
+        BiomeClass::TemperateBroadleaf,
+        [255, 255, 0, flags],
+    ));
+    let mixed = trees(&with_forest(
+        BiomeClass::TemperateBroadleaf,
+        [255, 128, 0, flags],
+    ));
+    let broad = trees(&with_forest(
+        BiomeClass::TemperateBroadleaf,
+        [255, 0, 255, flags],
+    ));
+    assert!(plain.len() > 50, "{}", plain.len());
+    // The map changes the kind, not how many trees stand.
+    assert_eq!(conifers.len(), plain.len());
+    assert!(conifer_share(&plain) < 0.3, "{}", conifer_share(&plain));
+    assert_eq!(conifer_share(&conifers), 1.0);
+    let half = conifer_share(&mixed);
+    assert!((0.35..0.65).contains(&half), "{half}");
+    assert_eq!(conifer_share(&broad), 0.0);
+    // The conifers keep the climate's own conifer heights.
+    assert!(conifers.iter().all(|p| (12.0..=30.0).contains(&p.height_m)));
+
+    // A steppe: a few trees by its climate, a forest where the map shows a closed one.
+    let steppe = trees(&with_forest(BiomeClass::Steppe, [0, 0, 0, FOREST_COVER]));
+    let wood = trees(&with_forest(BiomeClass::Steppe, [255, 255, 0, flags]));
+    assert!(
+        wood.len() > 20 * steppe.len().max(1),
+        "{} {}",
+        wood.len(),
+        steppe.len()
+    );
+    assert_eq!(conifer_share(&wood), 1.0);
+
+    // A tundra the map shows as larch: conifers where the climate grows none.
+    let taiga = trees(&with_forest(BiomeClass::Tundra, [255, 255, 255, flags]));
+    assert!(taiga.len() > 50, "{}", taiga.len());
+    assert!(taiga.iter().all(|p| p.kind == PlantKind::ConiferTree));
+
+    // Before the Modern era the map is not read.
+    let old = YearsBp::from_myr(50.0);
+    let mapped = trees(&at_age(BiomeClass::Steppe, [255, 255, 0, flags], old));
+    let plain_old = trees(&at_age(BiomeClass::Steppe, [0; 4], old));
+    assert_eq!(mapped, plain_old);
+}

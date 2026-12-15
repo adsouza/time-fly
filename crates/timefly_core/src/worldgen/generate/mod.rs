@@ -71,7 +71,7 @@ use crate::region::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
 use crate::region::tiles::SourceLevel;
 use crate::region::{APRON_RES, APRON_SIZE_M, REGION_SIZE_M};
 use crate::vegetation::continent::{Continent, continent_of_key};
-use crate::vegetation::mangroves;
+use crate::vegetation::{forests, mangroves};
 
 mod detail;
 pub mod ecology;
@@ -205,6 +205,8 @@ pub struct Texel {
     pub continent: Continent,
     /// Its mangrove level (ecology byte 1's high nibble, [`mangroves::texel_level`]).
     pub mangrove: u8,
+    /// Its forest bytes ([`forests::texel`]; [`forests::FOREST_NONE`] off the present-day map).
+    pub forest: [u8; 4],
 }
 
 /// Per-field constants.
@@ -1127,6 +1129,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
             ecology: Vec::with_capacity(count),
             water_level_m: Vec::with_capacity(count),
             river: Vec::with_capacity(count),
+            forest: Vec::with_capacity(count),
         };
         for row in range {
             for col in 0..layer.res {
@@ -1143,6 +1146,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
                 ]);
                 out.water_level_m.push(t.water_level_m);
                 out.river.push(t.river);
+                out.forest.push(t.forest);
             }
         }
         out
@@ -1184,6 +1188,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
                 surface: Vec::with_capacity(total),
                 ecology: Vec::with_capacity(total),
                 landuse: vec![LANDUSE_NONE; total],
+                forest: Vec::with_capacity(total),
                 water_level_m: Vec::with_capacity(total),
                 river: Vec::with_capacity(total),
                 river_mask: Vec::new(),
@@ -1199,7 +1204,8 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
                             b.surface.len(),
                             b.ecology.len(),
                             b.water_level_m.len(),
-                            b.river.len()
+                            b.river.len(),
+                            b.forest.len()
                         ]
                         .into_iter()
                         .all(|len| len == n),
@@ -1211,6 +1217,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
                 field.ecology.extend(b.ecology);
                 field.water_level_m.extend(b.water_level_m);
                 field.river.extend(b.river);
+                field.forest.extend(b.forest);
             }
             field.validate_shape().expect("invalid assembled field");
             field
@@ -1270,6 +1277,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
     fn point(&self, kind: FieldKind, era_dir: RenderDir) -> Texel {
         let (carved, water) = self.sampler().texel(kind, era_dir);
         let key = self.field.lattice_key(carved.dir, carved.coarse.kind);
+        let (mangrove, forest) = self.mapped_plants(&key, carved.h);
         Texel {
             h: carved.h as f32,
             volcanic: carved.volcanic,
@@ -1277,14 +1285,28 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
             water_level_m: water.level_m,
             river: water.river,
             continent: continent_of_key(&key),
-            mangrove: match key {
-                LatticeKey::Geographic(present) => {
-                    let (lat, lon) = geo_to_latlon(render_to_geo(RenderDir(present)));
-                    mangroves::texel_level(self.spec.snapshot, lat, lon, carved.h)
-                }
-                _ => 0,
-            },
+            mangrove,
+            forest,
         }
+    }
+
+    /// A texel's mangrove level and forest bytes, read from the present-day maps where its
+    /// lattice is the present-day globe (elsewhere none).
+    fn mapped_plants(&self, key: &LatticeKey, h: f64) -> (u8, [u8; 4]) {
+        let (mangrove, forest) = match *key {
+            LatticeKey::Geographic(present) => {
+                let (lat, lon) = geo_to_latlon(render_to_geo(RenderDir(present)));
+                let age = self.spec.snapshot;
+                let forest = if h > 0.0 {
+                    forests::texel(age, lat, lon)
+                } else {
+                    forests::FOREST_NONE
+                };
+                (mangroves::texel_level(age, lat, lon, h), forest)
+            }
+            _ => (0, forests::FOREST_NONE),
+        };
+        (mangrove, forest)
     }
 
     /// The texel's surface bytes. `sea`: the sea may stand there (a coarse corner below sea

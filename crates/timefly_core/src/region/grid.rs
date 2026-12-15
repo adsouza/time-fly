@@ -77,6 +77,9 @@ pub const LANDUSE_BUILT: usize = 2;
 pub const LANDUSE_CLEARING: usize = 3;
 /// A land-use texel with nothing known: everything natural.
 pub const LANDUSE_NONE: [u8; 4] = [LANDUSE_UNKNOWN; 4];
+/// A forest texel with nothing mapped (`Field::forest`): the climate's rules alone
+/// (`crate::vegetation::forests`).
+pub const FOREST_NONE: [u8; 4] = [0; 4];
 /// A land-use byte that is unknown (the land-use grids' own encoding, [`crate::landuse`]).
 pub const LANDUSE_UNKNOWN: u8 = 255;
 /// A land-use share byte's full scale.
@@ -260,6 +263,10 @@ pub struct Field {
     /// until a [`LandUsePass`](crate::worldgen::generate::landuse::LandUsePass) writes what is
     /// known.
     pub(crate) landuse: Vec<[u8; 4]>,
+    /// `[tree cover, needleleaved share, deciduous share, flags]` from the forest maps
+    /// ([`crate::vegetation::forests::texel`]): [`FOREST_NONE`]
+    /// where nothing is mapped.
+    pub(crate) forest: Vec<[u8; 4]>,
     pub(crate) surveyed_land: crate::region::land_cover::Survey,
     /// The water surface (m): sea level 0, a lake's level or a river's surface; where there is
     /// no water, [`NO_WATER_DROP_M`] below the ground ([`water`]'s rule).
@@ -288,6 +295,7 @@ impl Field {
         let river = vec![RIVER_NONE; elevation_m.len()];
         let ecology = vec![[0; 4]; elevation_m.len()];
         let landuse = vec![LANDUSE_NONE; elevation_m.len()];
+        let forest = vec![FOREST_NONE; elevation_m.len()];
         let field = Field {
             ground_features: Default::default(),
             strata: Vec::new(),
@@ -298,6 +306,7 @@ impl Field {
             surface,
             ecology,
             landuse,
+            forest,
             water_level_m,
             river,
             river_mask: Vec::new(),
@@ -346,6 +355,12 @@ impl Field {
     pub fn landuse_mut(&mut self) -> &mut [[u8; 4]] {
         &mut self.landuse
     }
+    pub fn forest(&self) -> &[[u8; 4]] {
+        &self.forest
+    }
+    pub fn forest_mut(&mut self) -> &mut [[u8; 4]] {
+        &mut self.forest
+    }
     pub fn water_level_m(&self) -> &[f32] {
         &self.water_level_m
     }
@@ -372,6 +387,7 @@ impl Field {
                 self.surface.len(),
                 self.ecology.len(),
                 self.landuse.len(),
+                self.forest.len(),
                 self.water_level_m.len(),
             ]
             .iter()
@@ -565,6 +581,7 @@ impl RegionGrid {
                     + f.surface.capacity() * 4
                     + f.ecology.capacity() * 4
                     + f.landuse.capacity() * 4
+                    + f.forest.capacity() * 4
                     + std::mem::size_of_val(f.surveyed_land.rows())
                     + f.water_level_m.capacity() * 4
                     + f.river.capacity() * 8
@@ -602,6 +619,8 @@ pub struct FieldRows {
     pub ecology: Vec<[u8; 4]>,
     pub water_level_m: Vec<f32>,
     pub river: Vec<[u16; 4]>,
+    /// The forest bytes ([`Field::forest`]).
+    pub forest: Vec<[u8; 4]>,
 }
 
 impl FieldRows {
@@ -613,5 +632,6 @@ impl FieldRows {
             + self.ecology.capacity() * 4
             + self.water_level_m.capacity() * 4
             + self.river.capacity() * 8
+            + self.forest.capacity() * 4
     }
 }

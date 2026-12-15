@@ -157,6 +157,19 @@ const MANGROVE_COVER: f32 = 0.95;
 // The map's cover at which a stand starts and closes (`mangroves::MANGROVE_STAND`).
 const MANGROVE_STAND: vec2<f32> = vec2<f32>(0.1, 0.5);
 const MANGROVE_MUD: vec3<f32> = vec3<f32>(0.075, 0.068, 0.052);
+// The forest map's kind of trees (the forest field: `timefly_core::vegetation::forests`, packed a
+// byte a texel after the land use and volcanic bytes in binding 112, `landuse_image`): where it
+// knows the kind, the canopy turns toward BiomeClass::Boreal's conifer green as the map's
+// needleleaved share passes the share the biome's own trees hold (OWN_NEEDLE, the Modern tree
+// tables'), and toward the broadleaf green (RIPARIAN_BIOME's) as it falls below it,
+// FOREST_KIND_TINT of the way; deciduous trees lighten it by up to DECIDUOUS_LIGHT (their summer
+// leaves, a larch's soft needles).
+const CONIFER_BIOME: u32 = 8u;
+const FOREST_KIND_TINT: f32 = 0.8;
+const DECIDUOUS_LIGHT: f32 = 0.12;
+const OWN_NEEDLE: array<f32, 12> = array<f32, 12>(
+    0.0, 0.0, 0.0, 0.6, 0.3, 0.4, 0.15, 0.75, 0.85, 0.0, 0.0, 1.0
+);
 
 // Land use (M5 Task 9). Parcels are PARCEL_M (long by short side, m) scaled independently on each axis per
 // block, in blocks of PARCEL_BLOCK_M turned by a hashed angle, so fields meet at angles. The
@@ -455,6 +468,10 @@ struct Surface {
     lush: vec3<f32>,
     // The mangroves' green: TropicalRainforest's canopy in the texel's era.
     mangrove: vec3<f32>,
+    // The conifers' green (CONIFER_BIOME's canopy in the texel's era) and the needleleaved share
+    // of the biome's own trees (OWN_NEEDLE).
+    conifer: vec3<f32>,
+    own_needle: f32,
 }
 
 fn palette_surface(code: vec4<f32>, biome: u32, era: u32) -> Surface {
@@ -475,6 +492,8 @@ fn palette_surface(code: vec4<f32>, biome: u32, era: u32) -> Surface {
     s.snow_raise = snowline_raise_from_byte(byte3);
     s.lush = textureLoad(palette, vec2<i32>(i32(RIPARIAN_BIOME * 3u + 1u), i32(era)), 0).rgb;
     s.mangrove = textureLoad(palette, vec2<i32>(i32(MANGROVE_BIOME * 3u + 1u), i32(era)), 0).rgb;
+    s.conifer = textureLoad(palette, vec2<i32>(i32(CONIFER_BIOME * 3u + 1u), i32(era)), 0).rgb;
+    s.own_needle = OWN_NEEDLE[min(biome, 11u)];
     return s;
 }
 
@@ -489,6 +508,8 @@ fn mix_surface(a: Surface, b: Surface, t: f32) -> Surface {
     s.exposure = mix(a.exposure, b.exposure, t);
     s.lush = mix(a.lush, b.lush, t);
     s.mangrove = mix(a.mangrove, b.mangrove, t);
+    s.conifer = mix(a.conifer, b.conifer, t);
+    s.own_needle = mix(a.own_needle, b.own_needle, t);
     return s;
 }
 
@@ -726,6 +747,71 @@ fn landuse_at(params: TerrainParams, xz: vec2<f32>) -> vec4<f32> {
         return outer;
     }
     return mix(field_landuse(params.inner, 0, xz), outer, s);
+}
+
+// One forest texel's packed kind (`material::forest_kind_byte`), in the four-to-a-texel
+// columns after the volcanic bytes; `ij` in its field's texels, `outer` the apron.
+fn forest_byte(params: TerrainParams, ij: vec2<i32>, outer: bool) -> u32 {
+    let shares = i32(params.inner.z + params.apron.z);
+    let column = ij.x + select(0, i32(params.inner.z), outer);
+    let at = vec2<i32>(shares + (shares + 3) / 4 + column / 4, ij.y);
+    return u32(round(textureLoad(landuse, at, 0)[column % 4] * 255.0));
+}
+
+// A packed kind, weighted by whether the map knows it: (needleleaved share × known, deciduous
+// share × known, known).
+fn forest_kind(byte: u32) -> vec3<f32> {
+    if byte == 0u {
+        return vec3<f32>(0.0);
+    }
+    return vec3<f32>(f32(byte >> 4u) / 15.0, f32((byte & 15u) - 1u) / 14.0, 1.0);
+}
+
+// The forest kind of one field at xz, bilinear over its four surrounding texels like
+// field_landuse.
+fn field_forest(params: TerrainParams, field: vec4<f32>, outer: bool, xz: vec2<f32>) -> vec3<f32> {
+    let last = field.z - 1.0;
+    let uv = clamp((xz + vec2<f32>(field.x * 0.5)) / field.y, vec2<f32>(0.0), vec2<f32>(last));
+    let c0 = min(floor(uv), vec2<f32>(last - 1.0));
+    let f = uv - c0;
+    let i = vec2<i32>(c0);
+    let a = forest_kind(forest_byte(params, i, outer));
+    let b = forest_kind(forest_byte(params, i + vec2<i32>(1, 0), outer));
+    let c = forest_kind(forest_byte(params, i + vec2<i32>(0, 1), outer));
+    let d = forest_kind(forest_byte(params, i + vec2<i32>(1, 1), outer));
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+// The forest kind at xz (forest_kind's weighting), blended between the fields as landuse_at
+// blends.
+fn forest_at(params: TerrainParams, xz: vec2<f32>) -> vec3<f32> {
+    let a = max(abs(xz.x), abs(xz.y));
+    let s = smoothstep(params.inner.w, params.apron.w, a);
+    if s <= 0.0 {
+        return field_forest(params, params.inner, false, xz);
+    }
+    let outer = field_forest(params, params.apron, true, xz);
+    if s >= 1.0 {
+        return outer;
+    }
+    return mix(field_forest(params, params.inner, false, xz), outer, s);
+}
+
+// The canopy colour the forest map's kind turns `surf`'s toward (the constants' docs), from
+// forest_at's `kind`. Mirrored by `crate::terrain::material::forest_canopy`.
+fn forest_canopy(surf: Surface, kind: vec3<f32>) -> vec3<f32> {
+    if kind.z <= 0.0 {
+        return surf.canopy;
+    }
+    let needle = kind.x / kind.z;
+    let deciduous = kind.y / kind.z;
+    let own = surf.own_needle;
+    let more = max(needle - own, 0.0) / max(1.0 - own, 1e-3);
+    let fewer = max(own - needle, 0.0) / max(own, 1e-3);
+    var canopy = mix(surf.canopy, surf.conifer, more);
+    canopy = mix(canopy, surf.lush, fewer);
+    canopy *= 1.0 + DECIDUOUS_LIGHT * deciduous;
+    return mix(surf.canopy, canopy, FOREST_KIND_TINT * kind.z);
 }
 
 // How much region-local xz lies in a settlement's clearing (0..1): 1 a few metres inside one of
@@ -1869,6 +1955,9 @@ fn paint(
     let lush = RIPARIAN_TINT * riparian;
     surf.ground = mix(surf.ground, surf.lush, lush);
     surf.canopy = mix(surf.canopy, surf.lush, lush);
+    // The forest map's kind of trees, read unwarped like the riparian green (the map is finer
+    // than the climate classes): conifer or broadleaf green, lighter where deciduous.
+    surf.canopy = forest_canopy(surf, forest_at(params, xz));
     // Mangrove forest on the tidal mud, read unwarped like the riparian green: the map is finer
     // than the climate classes the warp breaks up.
     let mangrove = smoothstep(MANGROVE_STAND.x, MANGROVE_STAND.y, tints.y);

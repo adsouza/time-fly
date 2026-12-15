@@ -164,6 +164,76 @@ pub const MANGROVES: ClassMix = ClassMix {
     entries: tables::MANGROVES,
 };
 
+/// Trees per hectare, before the ground rules, where the forest map shows a closed forest in a
+/// biome whose climate grows fewer (`vegetation::forests`: a savanna's woodland, a steppe's
+/// forest island, the forest-tundra): a temperate forest's density, scaled by the map's cover.
+pub const MAPPED_TREE_PER_HA: f32 = 250.0;
+
+/// The needleleaved kinds among the trees: the rest have broad leaves (palms, acacias and
+/// eucalypts included).
+pub fn needleleaved(kind: PlantKind) -> bool {
+    kind == PlantKind::ConiferTree
+}
+
+/// The tree a cell draws from `entries` with `pick` (uniform in 0..1), the forest map's
+/// needleleaved share `needle` (`vegetation::forests`) choosing its leaf where known: a share
+/// `needle` of the picks takes the needleleaved entries, the rest the broadleaved, each group
+/// by its own entries' shares. A group the mix lacks takes a plain conifer or broadleaf tree
+/// over the mix's height range (4–14 m in a mix of none, broadleaf where `needle` is unknown),
+/// so the map's kind wins over the climate's table. With `needle` unknown, the plain shares.
+pub fn pick_by_leaf(entries: &[MixEntry], pick: f32, needle: Option<f32>) -> MixEntry {
+    // The entry `u` (0..1) falls on among those `keep` takes, by their shares.
+    let by_share = |keep: &dyn Fn(&MixEntry) -> bool, u: f32| {
+        let total: f32 = entries.iter().filter(|e| keep(e)).map(|e| e.share).sum();
+        if total <= 0.0 {
+            return None;
+        }
+        let mut acc = 0.0;
+        let mut last = None;
+        for e in entries.iter().filter(|e| keep(e)) {
+            acc += e.share / total;
+            last = Some(*e);
+            if u < acc {
+                return last;
+            }
+        }
+        last
+    };
+    if needle.is_none()
+        && let Some(entry) = by_share(&|_| true, pick)
+    {
+        return entry;
+    }
+    // A mix of none, with no kind known: a broadleaf tree.
+    let needle = needle.unwrap_or(0.0).clamp(0.0, 1.0);
+    let conifer = pick < needle;
+    let u = if conifer {
+        pick / needle
+    } else {
+        (pick - needle) / (1.0 - needle)
+    };
+    by_share(&|e| needleleaved(e.kind) == conifer, u).unwrap_or_else(|| {
+        let lo = entries
+            .iter()
+            .map(|e| e.height_m[0])
+            .fold(f32::INFINITY, f32::min);
+        let hi = entries.iter().map(|e| e.height_m[1]).fold(0.0, f32::max);
+        MixEntry {
+            kind: if conifer {
+                PlantKind::ConiferTree
+            } else {
+                PlantKind::BroadleafTree
+            },
+            share: 1.0,
+            height_m: if entries.is_empty() {
+                [4.0, 14.0]
+            } else {
+                [lo, hi]
+            },
+        }
+    })
+}
+
 /// The Boulder class's density (per hectare) on ground of `roughness` (the ecology field's
 /// byte 2 over 255; clamped to 0..1): `40 × roughness²` (Task 10). [`plant_mix`] gives its
 /// ceiling, the density at roughness 1.
@@ -791,6 +861,51 @@ mod tables {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The map's needleleaved share picks the leaf, each group by its shares; a group the mix
+    /// lacks takes a plain tree over the mix's heights; no share known keeps the plain shares.
+    #[test]
+    fn the_map_picks_the_leaf() {
+        let mix = tables::trees(
+            VegetationEra::Modern,
+            BiomeClass::TemperateBroadleaf,
+            Continent::Eurasia,
+            0.0,
+        );
+        let kind = |pick: f32, needle| pick_by_leaf(mix, pick, needle).kind;
+        assert_eq!(kind(0.1, None), PlantKind::BroadleafTree);
+        assert_eq!(kind(0.9, None), PlantKind::ConiferTree);
+        assert_eq!(kind(0.1, Some(1.0)), PlantKind::ConiferTree);
+        assert_eq!(kind(0.99, Some(1.0)), PlantKind::ConiferTree);
+        assert_eq!(kind(0.9, Some(0.0)), PlantKind::BroadleafTree);
+        assert_eq!(kind(0.29, Some(0.3)), PlantKind::ConiferTree);
+        assert_eq!(kind(0.31, Some(0.3)), PlantKind::BroadleafTree);
+        // The pick shares out evenly: a 30% needleleaved forest draws 30% conifers.
+        let n = 10_000;
+        let conifers = (0..n)
+            .filter(|k| kind((*k as f32 + 0.5) / n as f32, Some(0.3)) == PlantKind::ConiferTree)
+            .count();
+        assert_eq!(conifers, 3_000);
+        // A rainforest has no conifer: the map's conifers stand over its heights.
+        let rain = tables::trees(
+            VegetationEra::Modern,
+            BiomeClass::TropicalRainforest,
+            Continent::Americas,
+            0.0,
+        );
+        let pine = pick_by_leaf(rain, 0.5, Some(1.0));
+        assert_eq!(
+            (pine.kind, pine.height_m),
+            (PlantKind::ConiferTree, [8.0, 45.0])
+        );
+        // A mix of none: a plain tree by the map's leaf, broadleaf when unknown.
+        assert_eq!(
+            pick_by_leaf(&[], 0.5, Some(1.0)).kind,
+            PlantKind::ConiferTree
+        );
+        assert_eq!(pick_by_leaf(&[], 0.5, None).kind, PlantKind::BroadleafTree);
+        assert_eq!(pick_by_leaf(&[], 0.5, None).height_m, [4.0, 14.0]);
+    }
     use crate::region::biome::vegetation_era;
 
     fn at_ma(ma: f64) -> (VegetationEra, YearsBp) {

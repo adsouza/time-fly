@@ -16,7 +16,7 @@ use crate::deep_time::YearsBp;
 use crate::geo::RenderDir;
 
 const MAGIC: &[u8; 4] = b"TFRG";
-const VERSION: u32 = 1;
+const VERSION: u32 = 2;
 
 /// Why bytes could not be read as a region.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -403,6 +403,7 @@ fn write_field(w: &mut Writer, f: &Field) {
     w.quads(&f.surface);
     w.quads(&f.ecology);
     w.quads(&f.landuse);
+    w.quads(&f.forest);
     let survey = f.surveyed_land.rows();
     w.len(survey.len());
     for row in survey {
@@ -431,6 +432,7 @@ fn read_field(r: &mut Reader) -> Result<Field, GridDecodeError> {
     let surface = r.quads()?;
     let ecology = r.quads()?;
     let landuse = r.quads()?;
+    let forest = r.quads()?;
     let n = r.len(16)?;
     let rows = (0..n)
         .map(|_| Ok([r.f32()?, r.f32()?, r.f32()?, r.f32()?]))
@@ -450,6 +452,7 @@ fn read_field(r: &mut Reader) -> Result<Field, GridDecodeError> {
         surface,
         ecology,
         landuse,
+        forest,
         surveyed_land,
         water_level_m: r.f32s()?,
         river: r.u16s()?,
@@ -564,6 +567,7 @@ pub(crate) mod tests {
         );
         field.ecology = (0..n).map(|i| [1, i as u8, 3, 4]).collect();
         field.landuse = (0..n).map(|i| [i as u8, 0, 255, 9]).collect();
+        field.forest = (0..n).map(|i| [7, i as u8, 2, 3]).collect();
         field.volcanic = (0..n).map(|i| VolcanicSurface((i % 97) as u8)).collect();
         field.river = (0..n).map(|i| [i as u16, 1, 2, u16::MAX]).collect();
         field.river_mask = vec![0xDEAD_BEEF_0123_4567; n.div_ceil(64)];
@@ -651,7 +655,7 @@ pub(crate) mod tests {
             Err(GridDecodeError::Trailing(1))
         );
         let mut other = bytes.clone();
-        other[4] = 2;
+        other[4] = VERSION as u8 + 1;
         assert_eq!(RegionGrid::from_bytes(&other), Err(GridDecodeError::Header));
         assert_eq!(RegionGrid::from_bytes(&[]), Err(GridDecodeError::Header));
     }

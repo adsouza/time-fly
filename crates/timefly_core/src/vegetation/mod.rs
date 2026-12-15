@@ -8,6 +8,8 @@
 //! - [`params`]: the constants.
 //! - [`continent`]: the continent a point's crust belongs to (Task 3, for the ecology field).
 //! - [`mangroves`]: where mangrove forests stand today (the ecology field's mangrove level).
+//! - [`forests`]: where forests stood at 1991 and Present and the kind of their trees (the forest
+//!   field).
 //!
 //! - [`place`]: the plants of a tile, as a pure function of the region grid (Task 9).
 //!
@@ -15,6 +17,7 @@
 
 pub mod continent;
 pub mod cultivated;
+pub mod forests;
 pub mod kinds;
 pub mod mangroves;
 pub use crate::spatial as lattice;
