@@ -255,7 +255,6 @@ fn upload(model: &Model, meshes: &mut Assets<Mesh>) -> ColourMeshes {
         .collect()
 }
 
-#[allow(clippy::too_many_arguments)]
 pub(super) fn sync(
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
@@ -274,37 +273,8 @@ pub(super) fn sync(
     let current = scene.as_ref().map(|v| Arc::downgrade(&v.grid));
     if current.as_ref().is_none_or(|g| !s.grid.ptr_eq(g)) {
         s.clear(&mut commands);
-        if let Some(v) = scene.as_ref() {
-            s.grid = Arc::downgrade(&v.grid);
-            // The Great Wall, then the region's city walls (`settlement::walls`).
-            let city_walls = timefly_core::settlement::city::walls::region_walls(&v.grid);
-            for (i, piece) in lines::for_region(sections, &v.grid.spec)
-                .into_iter()
-                .chain(lines::for_region(&city_walls, &v.grid.spec))
-                .enumerate()
-            {
-                let Some(&first) = piece.points.first() else {
-                    continue;
-                };
-                let origin = DVec3::new(first.x, ground_at(&v.grid, &v.settings, first), first.y);
-                let cell = s.cells.entry(cell_of(first)).or_default();
-                if cell.pieces.is_empty() {
-                    let (cx, cz) = cell_of(first);
-                    let c = DVec2::new(
-                        (f64::from(cx) + 0.5) * CELL_M,
-                        (f64::from(cz) + 0.5) * CELL_M,
-                    );
-                    cell.origin = DVec3::new(c.x, origin.y, c.y);
-                }
-                cell.pieces.push(i);
-                s.pieces.push(ShownPiece {
-                    bounds: piece.bounds(0.0),
-                    piece,
-                    origin,
-                    drawn: None,
-                    boxes: None,
-                });
-            }
+        if let Some(v) = scene.as_deref() {
+            s.enter(v, sections);
         }
     }
     let (Some(fly), Some(v)) = (fly, scene) else {
@@ -313,98 +283,189 @@ pub(super) fn sync(
     if s.pieces.is_empty() {
         return;
     }
-    let eye = fly.pos_m.xz();
     let ground = |p: DVec2| ground_at(&v.grid, &v.settings, p);
-    let mut far_built = 0;
-    let mut keys: Vec<((i32, i32), f64)> = s
-        .cells
-        .iter()
-        .map(|(k, c)| {
-            let d = c
-                .pieces
-                .iter()
-                .map(|&i| box_distance(s.pieces[i].bounds, eye))
-                .fold(f64::INFINITY, f64::min);
-            (*k, d)
-        })
-        .collect();
-    keys.sort_by(|a, b| a.1.total_cmp(&b.1));
-    for (key, d) in keys {
-        let tier = cell_tier(d);
-        let cell = s.cells.get_mut(&key).expect("listed");
+    let mut out = WallOut {
+        commands: &mut commands,
+        meshes: &mut meshes,
+        materials: &mut materials,
+        obstacles: &mut obstacles_out.0,
+        eye: fly.pos_m.xz(),
+        ground: &ground,
+        far_built: 0,
+    };
+    for (key, d) in s.cells_by_distance(out.eye) {
+        s.update_cell(key, cell_tier(d), &mut out);
+    }
+}
+
+/// What the wall's sync writes this frame, the fly's place and the drawn ground.
+struct WallOut<'a, 'w, 's> {
+    commands: &'a mut Commands<'w, 's>,
+    meshes: &'a mut Assets<Mesh>,
+    materials: &'a mut Assets<StandardMaterial>,
+    obstacles: &'a mut Vec<Obstacle>,
+    eye: DVec2,
+    ground: &'a dyn Fn(DVec2) -> f64,
+    /// Far cells built so far this frame.
+    far_built: usize,
+}
+
+impl WallScene {
+    /// Cuts the region's pieces (the Great Wall, then its city walls) into cells.
+    fn enter(&mut self, v: &TerrainScene, sections: &Sections) {
+        self.grid = Arc::downgrade(&v.grid);
+        // The Great Wall, then the region's city walls (`settlement::walls`).
+        let city_walls = timefly_core::settlement::city::walls::region_walls(&v.grid);
+        for (i, piece) in lines::for_region(sections, &v.grid.spec)
+            .into_iter()
+            .chain(lines::for_region(&city_walls, &v.grid.spec))
+            .enumerate()
+        {
+            let Some(&first) = piece.points.first() else {
+                continue;
+            };
+            let origin = DVec3::new(first.x, ground_at(&v.grid, &v.settings, first), first.y);
+            let cell = self.cells.entry(cell_of(first)).or_default();
+            if cell.pieces.is_empty() {
+                let (cx, cz) = cell_of(first);
+                let c = DVec2::new(
+                    (f64::from(cx) + 0.5) * CELL_M,
+                    (f64::from(cz) + 0.5) * CELL_M,
+                );
+                cell.origin = DVec3::new(c.x, origin.y, c.y);
+            }
+            cell.pieces.push(i);
+            self.pieces.push(ShownPiece {
+                bounds: piece.bounds(0.0),
+                piece,
+                origin,
+                drawn: None,
+                boxes: None,
+            });
+        }
+    }
+
+    /// The cells with the distance (m) from `eye` to their nearest piece, nearest first.
+    fn cells_by_distance(&self, eye: DVec2) -> Vec<((i32, i32), f64)> {
+        let mut keys: Vec<((i32, i32), f64)> = self
+            .cells
+            .iter()
+            .map(|(k, c)| {
+                let d = c
+                    .pieces
+                    .iter()
+                    .map(|&i| box_distance(self.pieces[i].bounds, eye))
+                    .fold(f64::INFINITY, f64::min);
+                (*k, d)
+            })
+            .collect();
+        keys.sort_by(|a, b| a.1.total_cmp(&b.1));
+        keys
+    }
+
+    /// Draws cell `key` in `tier`: its far mesh, or its pieces on their own.
+    fn update_cell(&mut self, key: (i32, i32), tier: CellTier, out: &mut WallOut) {
+        let WallScene {
+            pieces,
+            cells,
+            meshes,
+            far_meshes,
+            materials,
+            ..
+        } = self;
+        let cell = cells.get_mut(&key).expect("listed");
         // The far mesh: drawn only in the far tier, built nearest first, a few a frame.
         if tier == CellTier::Far {
-            if cell.far.is_none() {
-                let parts = match s.far_meshes.get(&key) {
-                    Some(parts) => Some(parts.clone()),
-                    None if far_built < CELLS_PER_FRAME => {
-                        far_built += 1;
-                        let pieces: Vec<&Piece> =
-                            cell.pieces.iter().map(|&i| &s.pieces[i].piece).collect();
-                        let parts = upload(&far_model(&pieces, cell.origin, &ground), &mut meshes);
-                        s.far_meshes.insert(key, parts.clone());
-                        Some(parts)
-                    }
-                    None => None,
-                };
-                if let Some(parts) = parts {
-                    let name = format!("great wall cell {},{}", key.0, key.1);
-                    cell.far = Some(spawn(
-                        &mut commands,
-                        &parts,
-                        &mut s.materials,
-                        &mut materials,
-                        name,
-                    ));
-                }
-            }
-            if let Some(e) = cell.far {
-                place(&mut commands, e, cell.origin, eye);
-            }
+            show_far(cell, key, pieces, far_meshes, materials, out);
         } else if let Some(e) = cell.far.take() {
-            commands.entity(e).despawn();
+            out.commands.entity(e).despawn();
         }
         // The pieces: each on its own in the near tier. While a far cell waits to be built
         // they stay as they were, so no stretch blinks out.
+        let waiting = tier == CellTier::Far && cell.far.is_none();
         for &i in &cell.pieces {
-            let shown = &mut s.pieces[i];
-            let pd = box_distance(shown.bounds, eye);
+            let shown = &mut pieces[i];
+            let pd = box_distance(shown.bounds, out.eye);
             let want = match tier {
                 CellTier::Pieces => Some(piece_lod(pd)),
-                CellTier::Far if cell.far.is_none() => shown.drawn.map(|x| x.0),
+                _ if waiting => shown.drawn.map(|x| x.0),
                 _ => None,
             };
             if shown.drawn.map(|x| x.0) != want {
-                if let Some((_, e)) = shown.drawn.take() {
-                    commands.entity(e).despawn();
-                }
-                if let Some(lod) = want {
-                    let parts = s.meshes.entry((i, lod)).or_insert_with(|| {
-                        let (model, boxes) = piece_model(&shown.piece, lod, shown.origin, &ground);
-                        if lod == Lod::Full {
-                            shown.boxes = Some(Arc::new(boxes));
-                        }
-                        upload(&model, &mut meshes)
-                    });
-                    let name = format!(
-                        "great wall {} {:.0}",
-                        shown.piece.section, shown.piece.start_m
-                    );
-                    let e = spawn(&mut commands, parts, &mut s.materials, &mut materials, name);
-                    shown.drawn = Some((lod, e));
-                }
+                redraw(i, shown, want, meshes, materials, out);
             }
             if let Some((_, e)) = shown.drawn {
-                place(&mut commands, e, shown.origin, eye);
+                place(out.commands, e, shown.origin, out.eye);
             }
             if pd < COLLIDER_RANGE_M {
                 let boxes = shown.boxes.get_or_insert_with(|| {
-                    Arc::new(piece_model(&shown.piece, Lod::Full, shown.origin, &ground).1)
+                    Arc::new(piece_model(&shown.piece, Lod::Full, shown.origin, out.ground).1)
                 });
-                obstacles_out.0.extend(boxes.iter().copied());
+                out.obstacles.extend(boxes.iter().copied());
             }
         }
     }
+}
+
+/// Shows `cell`'s far mesh, building it if this frame still has room.
+fn show_far(
+    cell: &mut Cell,
+    key: (i32, i32),
+    pieces: &[ShownPiece],
+    far_meshes: &mut HashMap<(i32, i32), ColourMeshes>,
+    materials: &mut HashMap<[u8; 3], Handle<StandardMaterial>>,
+    out: &mut WallOut,
+) {
+    if cell.far.is_none() {
+        let parts = match far_meshes.get(&key) {
+            Some(parts) => Some(parts.clone()),
+            None if out.far_built < CELLS_PER_FRAME => {
+                out.far_built += 1;
+                let pieces: Vec<&Piece> = cell.pieces.iter().map(|&i| &pieces[i].piece).collect();
+                let parts = upload(&far_model(&pieces, cell.origin, out.ground), out.meshes);
+                far_meshes.insert(key, parts.clone());
+                Some(parts)
+            }
+            None => None,
+        };
+        if let Some(parts) = parts {
+            let name = format!("great wall cell {},{}", key.0, key.1);
+            cell.far = Some(spawn(out.commands, &parts, materials, out.materials, name));
+        }
+    }
+    if let Some(e) = cell.far {
+        place(out.commands, e, cell.origin, out.eye);
+    }
+}
+
+/// Replaces piece `i`'s entity with one drawn at `want` (none when hidden).
+fn redraw(
+    i: usize,
+    shown: &mut ShownPiece,
+    want: Option<Lod>,
+    meshes: &mut HashMap<(usize, Lod), ColourMeshes>,
+    materials: &mut HashMap<[u8; 3], Handle<StandardMaterial>>,
+    out: &mut WallOut,
+) {
+    if let Some((_, e)) = shown.drawn.take() {
+        out.commands.entity(e).despawn();
+    }
+    let Some(lod) = want else {
+        return;
+    };
+    let parts = meshes.entry((i, lod)).or_insert_with(|| {
+        let (model, boxes) = piece_model(&shown.piece, lod, shown.origin, out.ground);
+        if lod == Lod::Full {
+            shown.boxes = Some(Arc::new(boxes));
+        }
+        upload(&model, out.meshes)
+    });
+    let name = format!(
+        "great wall {} {:.0}",
+        shown.piece.section, shown.piece.start_m
+    );
+    let e = spawn(out.commands, parts, materials, out.materials, name);
+    shown.drawn = Some((lod, e));
 }
 
 #[cfg(test)]
@@ -428,6 +489,67 @@ mod tests {
         );
         assert!(caption(1600).is_some_and(|c| c.starts_with("Great Wall · Ming wall")));
         assert_eq!(caption(1400), None);
+    }
+
+    /// Badaling in a headless app: near pieces drawn with colliders, far cells a few a frame.
+    #[test]
+    fn sync_draws_near_pieces_and_far_cells_round_the_fly() {
+        use crate::fly_camera::FlyState;
+        use crate::terrain::tests::scene::{region, scene_app};
+        let path = format!("{}/assets/{WALL_PATH}", env!("CARGO_MANIFEST_DIR"));
+        let wall = Sections::parse(&std::fs::read(path).expect("the baked wall")).expect("TFL1");
+        let grid = region(40.354, 116.008, 2026, |_, _| 700.);
+        let mut app = scene_app(&grid);
+        app.init_asset::<WallAsset>();
+        let handle = app
+            .world_mut()
+            .resource_mut::<Assets<WallAsset>>()
+            .add(WallAsset(wall.with_hadrians_wall()));
+        app.insert_resource(GreatWall(handle))
+            .init_resource::<LandmarkObstacles>()
+            .add_systems(Update, sync);
+        app.update();
+        let first = {
+            let wall = &app
+                .world()
+                .resource::<Assets<WallAsset>>()
+                .iter()
+                .next()
+                .unwrap()
+                .1
+                .0;
+            lines::for_region(wall, &grid.spec)[0].points[0]
+        };
+        let named = |app: &mut App, prefix: &str| {
+            app.world_mut()
+                .query::<&Name>()
+                .iter(app.world())
+                .filter(|n| n.as_str().starts_with(prefix))
+                .count()
+        };
+        app.init_resource::<FlyState>();
+        app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(first.x, 900., first.y);
+        app.update();
+        let pieces = |app: &mut App| named(app, "great wall ") - named(app, "great wall cell");
+        let near = pieces(&mut app);
+        assert!(near > 0);
+        // Far cells are built a few a frame.
+        assert!((1..=CELLS_PER_FRAME).contains(&named(&mut app, "great wall cell")));
+        assert!(!app.world().resource::<LandmarkObstacles>().0.is_empty());
+        // From 20 km the wall near the start is far cells; its pieces go once they are built.
+        app.world_mut().resource_mut::<FlyState>().pos_m =
+            DVec3::new(first.x + 20_000., 900., first.y);
+        for _ in 0..30 {
+            app.update();
+        }
+        assert!(named(&mut app, "great wall cell") > 0);
+        assert!(pieces(&mut app) < near);
+        app.world_mut()
+            .remove_resource::<crate::region::ActiveRegion>();
+        for _ in 0..3 {
+            app.update();
+        }
+        assert_eq!(named(&mut app, "great wall"), 0);
     }
 
     #[test]

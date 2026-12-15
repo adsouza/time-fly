@@ -2,7 +2,6 @@
 //! independently triggered traps, including across render-origin shifts.
 use super::PlantTiles;
 use crate::application::flight::FlyEye;
-use crate::geometry::{Builder, coloured_mesh, oval, taper};
 use crate::render_origin::{RenderOrigin, RenderOriginSystems};
 use crate::scene::{PlantTileSystems, PlantView};
 use crate::scene::{TERRAIN_LAYER, shade_floor_emissive};
@@ -21,6 +20,7 @@ use timefly_core::{
         place::Plant,
     },
 };
+use timefly_landmarks::geometry::{Builder, coloured_mesh, oval, taper};
 
 const RANGE: f32 = 12.;
 const SNAP: f64 = 0.12;

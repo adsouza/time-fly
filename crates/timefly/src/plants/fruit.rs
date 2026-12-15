@@ -2,7 +2,6 @@
 //! most one, using the seed and footing of a short ground-cover plant.
 mod pumpkin;
 use super::PlantTiles;
-use crate::geometry::{Builder, coloured_mesh, oval, taper};
 use crate::render_origin::RenderOriginSystems;
 use crate::scatter::ScatterAnchor;
 use crate::scene::TERRAIN_LAYER;
@@ -24,6 +23,7 @@ use timefly_core::{
         place::{Plant, class_tile_m, cropland},
     },
 };
+use timefly_landmarks::geometry::{Builder, coloured_mesh, oval, taper};
 
 /// A drawn fruit plant and the fruit it shows ([`tree_fruit`] and [`pumpkin_range`] decide it).
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]

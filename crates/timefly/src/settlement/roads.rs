@@ -12,9 +12,9 @@ use timefly_core::{
 
 use super::survey::{CHUNK_M, Survey};
 use super::tiles::{SettlementSource, SettlementTileKey};
-use crate::geometry::Builder;
 use crate::railways::Clearance;
 use crate::scene::SITE_REACH_M;
+use timefly_landmarks::geometry::Builder;
 
 pub(super) mod columns;
 pub(super) mod concrete;

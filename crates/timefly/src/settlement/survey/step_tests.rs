@@ -1,0 +1,299 @@
+//! Projection of surveyed frames into a tile's survey, one batch per step.
+use std::hash::{DefaultHasher, Hash, Hasher};
+
+use super::*;
+use crate::settlement::tiles::{PlacedBuilding, mapped_neighbour_tests::flat_source_at};
+
+// Beside the Space Needle, whose curated model displaces mapped outlines.
+const LAT: f64 = 47.6205;
+const LON: f64 = -122.3493;
+// Rows sit this far east and north of the needle, inside one tile.
+const EAST_M: f64 = 180.;
+const NORTH_M: f64 = 160.;
+
+fn e7(degrees: f64) -> i32 {
+    (degrees * 1e7).round() as i32
+}
+
+fn lat_units(m: f64) -> i32 {
+    (m / 111_320. * 1e7).round() as i32
+}
+
+fn lon_units(m: f64) -> i32 {
+    (m / (111_320. * LAT.to_radians().cos()) * 1e7).round() as i32
+}
+
+fn row(id: u64, east: f64, north: f64) -> Row {
+    Row {
+        id,
+        start: 1800.,
+        end: 2100.,
+        lon: e7(LON) + lon_units(EAST_M + east),
+        lat: e7(LAT) + lat_units(NORTH_M + north),
+        polygons: Vec::new(),
+        caps: Vec::new(),
+        height: 0.,
+        min_height: 0.,
+        form: 0,
+        _source: 0,
+        part: 0,
+        width: 0.,
+        length: 0.,
+        roof_shape: 0,
+        roof_height: 0.,
+        inactive: 0,
+        group: 0,
+        style_only: false,
+    }
+}
+
+/// `row` with a `w` by `l` metre outline from its anchor.
+fn mapped(mut row: Row, w: f64, l: f64) -> Row {
+    let (x, z) = (lon_units(w), lat_units(l));
+    row.polygons = vec![vec![vec![[0, 0], [x, 0], [x, z], [0, z]]]];
+    row.caps = vec![vec![[0, 1, 2], [0, 2, 3]]];
+    row
+}
+
+fn frame(rows: Vec<Row>) -> Arc<Frame> {
+    Arc::new(Frame {
+        bounds: None,
+        roads: std::sync::OnceLock::from(Vec::new()),
+        modern: Default::default(),
+        compressed: Vec::new(),
+        decoded: std::sync::OnceLock::from(rows),
+    })
+}
+
+fn key_of(source: &SettlementSource) -> SettlementTileKey {
+    let basis = source.grid.spec.frame().basis();
+    let anchor = row(0, 0., 0.);
+    let geo = latlon_to_geo(f64::from(anchor.lat) * 1e-7, f64::from(anchor.lon) * 1e-7);
+    let (x, z) = basis.dir_to_local(geo_to_render(geo)).unwrap();
+    let tile = crate::scene::SETTLEMENT_TILE_M;
+    SettlementTileKey {
+        ix: (x / tile).floor() as i64,
+        iz: (z / tile).floor() as i64,
+    }
+}
+
+/// Steps `inputs` to the end: the number of steps taken and the buildings placed.
+fn run(
+    source: &SettlementSource,
+    key: SettlementTileKey,
+    mut inputs: Inputs,
+    survey: &mut Survey,
+) -> (usize, Vec<PlacedBuilding>) {
+    let mut placed = Vec::new();
+    let mut steps = 0;
+    while inputs.pending() {
+        inputs.step(source, key, survey, &mut placed);
+        steps += 1;
+        assert!(steps < 1_000, "inputs never finish");
+    }
+    // The last step resolves the road network once every frame is in.
+    inputs.step(source, key, survey, &mut placed);
+    (steps, placed)
+}
+
+/// A digest of everything the survey and the placed list hold, independent of hash order.
+fn digest(survey: &Survey, placed: &[PlacedBuilding]) -> u64 {
+    let text = format!("{survey:#?}\n{placed:#?}");
+    let mut lines: Vec<&str> = text.lines().collect();
+    lines.sort_unstable();
+    let mut hasher = DefaultHasher::new();
+    lines.hash(&mut hasher);
+    hasher.finish()
+}
+
+fn solids(survey: &Survey) -> Vec<&Solid> {
+    let mut chunks: Vec<_> = survey.chunks.iter().collect();
+    chunks.sort_by_key(|(cell, _)| **cell);
+    chunks
+        .into_iter()
+        .flat_map(|(_, chunk)| &chunk.buildings)
+        .collect()
+}
+
+fn mapped_rows() -> Vec<Row> {
+    let mut rows = Vec::new();
+    // A style-only entry sets the form of a later, unstyled outline.
+    rows.push(Row {
+        style_only: true,
+        form: 9,
+        inactive: 1,
+        ..row(10, 0., 0.)
+    });
+    rows.push(mapped(row(10, 0., 0.), 20., 14.));
+    // Outlines of each solid kind, one with a measured base and roof.
+    for (i, form) in [0u8, 1, 2, 9, 10, 11, 12, 16].into_iter().enumerate() {
+        let mut r = mapped(row(20 + i as u64, 30. * i as f64, 40.), 18., 12.);
+        r.form = form;
+        r.height = if i % 2 == 0 { 0. } else { 9. + i as f32 };
+        if form == 11 {
+            r.min_height = 3.;
+            r.roof_shape = 3;
+            r.roof_height = 2.;
+        }
+        rows.push(r);
+    }
+    // Monuments and other points with and without their own size.
+    for (i, form) in [3u8, 4, 5, 6, 0, 12].into_iter().enumerate() {
+        let mut r = row(40 + i as u64, 30. * i as f64, 90.);
+        r.form = form;
+        if i == 4 {
+            r.width = 8.;
+            r.length = 5.;
+        }
+        rows.push(r);
+    }
+    // A factory proxy: a point of form 12 that is in use.
+    rows.push(Row {
+        form: 12,
+        height: 15.,
+        ..row(50, 0., 130.)
+    });
+    // Works yards and docks go to the industry pass.
+    for (i, form) in [7u8, 8, 13, 14].into_iter().enumerate() {
+        let mut r = mapped(row(60 + i as u64, 40. * i as f64, 170.), 30., 20.);
+        r.form = form;
+        rows.push(r);
+    }
+    // Out of date, out of reach, and on the needle.
+    rows.push(Row {
+        start: 2050.,
+        ..mapped(row(70, 0., 220.), 10., 10.)
+    });
+    rows.push(mapped(row(71, 30_000., 0.), 10., 10.));
+    rows.push(row(794_211_921, -EAST_M, -NORTH_M));
+    rows.push(Row {
+        form: 10,
+        ..mapped(row(72, -EAST_M - 5., -NORTH_M - 5.), 10., 10.)
+    });
+    // Enough plain houses for a second batch.
+    for i in 0..60 {
+        rows.push(row(
+            100 + i,
+            20. * (i % 10) as f64,
+            260. + 20. * (i / 10) as f64,
+        ));
+    }
+    rows
+}
+
+#[test]
+fn mapped_outlines_points_and_works_are_projected_in_batches() {
+    let source = flat_source_at(LAT, LON, 30.);
+    let key = key_of(&source);
+    let osm = vec![
+        // Under an OHM outline: the earlier source keeps the ground.
+        mapped(row(200, 0., 0.), 20., 14.),
+        mapped(row(201, 0., 600.), 20., 14.),
+    ];
+    let inputs = Inputs {
+        frames: vec![
+            (Layer::OsmRoads, frame(Vec::new())),
+            (Layer::OsmBuildings, frame(osm)),
+            (Layer::HistoricalRoads, frame(Vec::new())),
+            // Dry land: a deck without water leaves the lot as it is.
+            (
+                Layer::ModernPiers,
+                frame(vec![Row {
+                    form: 15,
+                    ..mapped(row(300, 0., 700.), 20., 20.)
+                }]),
+            ),
+            (Layer::Buildings, frame(mapped_rows())),
+        ],
+        ..Default::default()
+    };
+    let mut survey = Survey::default();
+    let (steps, placed) = run(&source, key, inputs, &mut survey);
+    let solids = solids(&survey);
+    eprintln!(
+        "survey step fingerprint: steps {steps}, solids {}, placed {}, digest {:#x}",
+        solids.len(),
+        placed.len(),
+        digest(&survey, &placed)
+    );
+    assert_eq!(
+        steps, 6,
+        "two batches of OHM, then piers, roads, OSM, OSM roads"
+    );
+    assert_eq!(
+        placed.len(),
+        2,
+        "the factory proxies, with and without a height"
+    );
+    assert!(!survey.ground.is_empty());
+    // The style-only row made the unstyled outline a disused hall.
+    assert!(
+        solids
+            .iter()
+            .any(|s| s.form == 9 && s.wall == [122, 119, 110])
+    );
+    // The measured base and roof are kept.
+    assert!(
+        solids
+            .iter()
+            .any(|s| s.form == 11 && s.base == 3. && s.roof_shape == 3)
+    );
+    // Monuments without a roof shape get a spire or a gable.
+    assert!(
+        solids
+            .iter()
+            .any(|s| s.form == 3 && s.point && s.roof_shape == 4)
+    );
+    assert!(
+        solids
+            .iter()
+            .any(|s| s.form == 5 && s.point && s.roof_shape == 2)
+    );
+    // 8 outlines, the styled one, 5 points (the sixth is a factory), 60 houses and the OSM
+    // outline clear of the OHM ground.
+    assert_eq!(solids.len(), 75);
+}
+
+#[test]
+fn piers_stand_at_the_water_their_deck_resolved() {
+    let source = flat_source_at(LAT, LON, -5.);
+    let key = key_of(&source);
+    let rows = vec![
+        Row {
+            form: 15,
+            height: 3.,
+            ..mapped(row(400, 0., 0.), 40., 20.)
+        },
+        // A terminal on the deck, and one whose deck never resolved.
+        Row {
+            form: 1,
+            group: 400,
+            height: 8.,
+            ..mapped(row(401, 5., 5.), 10., 10.)
+        },
+        Row {
+            form: 1,
+            group: 999,
+            ..mapped(row(402, 60., 0.), 10., 10.)
+        },
+        Row {
+            form: PIER_SHORE,
+            ..mapped(row(403, 0., 40.), 30., 10.)
+        },
+    ];
+    let inputs = Inputs {
+        frames: vec![(Layer::ModernPiers, frame(rows))],
+        ..Default::default()
+    };
+    let mut survey = Survey::default();
+    let (steps, placed) = run(&source, key, inputs, &mut survey);
+    let solids = solids(&survey);
+    eprintln!(
+        "pier step fingerprint: steps {steps}, solids {}, digest {:#x}",
+        solids.len(),
+        digest(&survey, &placed)
+    );
+    assert_eq!(solids.len(), 2, "the deck and its terminal");
+    assert!(!survey.decks.is_empty());
+    assert!(placed.is_empty());
+}

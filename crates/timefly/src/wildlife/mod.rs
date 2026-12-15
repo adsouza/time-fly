@@ -24,7 +24,6 @@ pub(crate) mod sightings;
 mod snakes;
 mod survey;
 mod voices;
-use crate::geometry::{Builder, oval, profile, taper};
 use crate::plants::PlantTiles;
 use crate::render_origin::{RenderOrigin, RenderOriginSystems};
 use crate::scene::TERRAIN_LAYER;
@@ -43,6 +42,7 @@ use timefly_core::vegetation::{
     kinds::SizeClass,
     place::{class_tile_m, near_drawn_water},
 };
+use timefly_landmarks::geometry::{Builder, oval, profile, taper};
 
 /// The animals: their coat material, the land and air animals over the plant tiles, and the sea
 /// animals beside the boats. Added after the plants and the ships, whose tiles and boats they

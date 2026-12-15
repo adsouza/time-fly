@@ -1,0 +1,169 @@
+//! The track build end to end on a synthetic region: edges in the tile format go through
+//! `Build::collect`, `advance` lays their strips (`Build::strip`), and the railway systems run in
+//! a headless app.
+use super::*;
+use crate::terrain::tests::scene::{self as test_scene, scene_app};
+
+const LAT: f64 = 38.5;
+const LON: f64 = -98.5;
+
+/// Rolling ground: a 30 m swell every 2.5 km east to west, rising 10 m per km to the north.
+fn hills(x: f64, z: f64) -> f32 {
+    (200. + 30. * (x / 400.).sin() - 0.01 * z) as f32
+}
+
+fn region(year: i32, height: impl Fn(f64, f64) -> f32) -> Arc<RegionGrid> {
+    test_scene::region(LAT, LON, year, height)
+}
+
+/// One edge in the tile format, from `a` to `b` (lat, lon), dated `start..end` (or modern with
+/// a survey word when `start` is 0), relative to `cell`.
+fn edge(cell: Cell, a: [f64; 2], b: [f64; 2], start: u16, word: u16) -> [u8; 12] {
+    edge_in(cell, a, b, start, word, 1e-5)
+}
+
+/// [`edge`] with coordinates in `unit` degrees (streetcar tiles use 5e-6).
+fn edge_in(cell: Cell, a: [f64; 2], b: [f64; 2], start: u16, word: u16, unit: f64) -> [u8; 12] {
+    let off = |v: f64, base: f64| (((v - base) / unit).round() as i16).to_le_bytes();
+    let mut e = [0u8; 12];
+    e[0..2].copy_from_slice(&off(a[1], cell.lon));
+    e[2..4].copy_from_slice(&off(a[0], cell.lat));
+    e[4..6].copy_from_slice(&off(b[1], cell.lon));
+    e[6..8].copy_from_slice(&off(b[0], cell.lat));
+    e[8..10].copy_from_slice(&start.to_le_bytes());
+    e[10..12].copy_from_slice(&word.to_le_bytes());
+    e
+}
+
+/// The cell holding the region's centre.
+fn centre_cell() -> Cell {
+    nearby(LAT, LON, 0.)
+        .into_iter()
+        .find(|c| {
+            (LAT - c.lat).abs() < 0.1 && (LON - c.lon).abs() < 0.1 && c.lat <= LAT && c.lon <= LON
+        })
+        .unwrap()
+}
+
+/// Runs `advance` to the end, returning how many frames it took.
+fn finish(build: &mut Build, scene: &TerrainScene, center: DVec2) -> usize {
+    (1..=10_000)
+        .find(|_| advance(build, scene, center))
+        .unwrap()
+}
+
+/// Points, indices, structure vertices, piers, and the sum of the track points (rounded).
+fn fingerprint(mut build: Build) -> (usize, usize, usize, usize, i64) {
+    let sum: f64 = build
+        .points
+        .iter()
+        .map(|p| f64::from(p[0]) + 3. * f64::from(p[1]) + 7. * f64::from(p[2]))
+        .sum();
+    let structure = std::mem::take(&mut build.structures)
+        .mesh()
+        .map_or(0, |m| m.count_vertices());
+    (
+        build.points.len(),
+        build.indices.len(),
+        structure,
+        build.piers.len(),
+        (sum * 10.).round() as i64,
+    )
+}
+
+fn build_of(
+    year: i32,
+    height: impl Fn(f64, f64) -> f32,
+    edges: &[([u8; 12], u8)],
+    tram: bool,
+) -> Build {
+    let grid = region(year, height);
+    let app = scene_app(&grid);
+    let scene = app.world().resource::<TerrainScene>();
+    let cell = centre_cell();
+    let data: Vec<u8> = edges.iter().flat_map(|(e, _)| *e).collect();
+    let classes: Vec<u8> = edges.iter().map(|(_, c)| *c).collect();
+    let mut build = Build::default();
+    if tram {
+        build.collect::<true>(
+            scene,
+            DVec2::ZERO,
+            CalendarYear(year),
+            cell,
+            &data,
+            &classes,
+        );
+    } else {
+        build.collect::<false>(
+            scene,
+            DVec2::ZERO,
+            CalendarYear(year),
+            cell,
+            &data,
+            &classes,
+        );
+    }
+    finish(&mut build, scene, DVec2::ZERO);
+    build
+}
+
+/// A line across the region's centre, west to east, 6 km long.
+fn across(cell: Cell, start: u16, word: u16) -> [u8; 12] {
+    edge(cell, [LAT, LON - 0.035], [LAT, LON + 0.035], start, word)
+}
+
+#[test]
+fn a_dated_line_over_rolling_ground_is_laid_as_one_strip() {
+    let cell = centre_cell();
+    let build = build_of(
+        1929,
+        hills,
+        &[(across(cell, 1900, 2000), traffic::LIGHT_RAIL)],
+        false,
+    );
+    let (points, indices, structure, piers, sum) = fingerprint(build);
+    eprintln!("dated: {:?}", (points, indices, structure, piers, sum));
+    assert!(points > 100 && points % 2 == 0, "{points}");
+    assert_eq!(indices, (points - 2) * 3);
+}
+
+#[test]
+fn a_line_outside_its_dates_is_not_laid() {
+    let cell = centre_cell();
+    let build = build_of(1929, hills, &[(across(cell, 1950, 2000), 0)], false);
+    assert!(build.points.is_empty());
+}
+
+#[test]
+fn surveyed_modern_decks_raise_the_track_on_spans() {
+    let cell = centre_cell();
+    for (style, name) in [
+        (2u16, "steel"),
+        (3, "brick"),
+        (4, "concrete"),
+        (5, "earth"),
+        (6, "monorail"),
+    ] {
+        // Rises of 8 m at both ends (16 half metres).
+        let word = style << 12 | 16 << 6 | 16;
+        let build = build_of(
+            PRESENT_YEAR_CE,
+            |_, _| 100.,
+            &[(across(cell, 0, word), 0)],
+            false,
+        );
+        let print = fingerprint(build);
+        eprintln!("{name}: {print:?}");
+        assert!(print.0 > 0, "{name}");
+    }
+}
+
+#[test]
+fn streetcar_tracks_are_laid_in_the_street() {
+    let cell = centre_cell();
+    let short = edge_in(cell, [LAT, LON - 0.01], [LAT, LON + 0.01], 1900, 2000, 5e-6);
+    let build = build_of(1929, |_, _| 100., &[(short, traffic::LIGHT_RAIL)], true);
+    let print = fingerprint(build);
+    eprintln!("tram: {print:?}");
+    assert!(print.0 > 0);
+}

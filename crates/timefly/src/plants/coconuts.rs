@@ -3,7 +3,6 @@
 use super::PlantTiles;
 use super::material::{SWAY_AMPLITUDE, sway_offset};
 use super::meshes::trees::coconut_socket;
-use crate::geometry::{Builder, oval};
 use crate::render_origin::{RenderOrigin, RenderOriginSystems};
 use crate::scene::{PlantTileSystems, PlantView};
 use crate::scene::{TERRAIN_LAYER, shade_floor_emissive};
@@ -21,6 +20,7 @@ use timefly_core::{
         place::{Plant, beach_sand},
     },
 };
+use timefly_landmarks::geometry::{Builder, oval};
 
 const RANGE: f64 = 38.;
 const RADIUS: f64 = 0.143;

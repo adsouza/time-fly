@@ -208,87 +208,31 @@ fn update(
     let Some(fly) = fly.spot() else {
         return;
     };
-    let sections = wall.sections();
+    let view = View {
+        place: place.0,
+        scene: scene.as_deref(),
+        eye: fly.pos_m,
+        sections: wall.sections(),
+        origin: origin.to_render(bevy::math::DVec3::ZERO),
+        globe: cameras.iter().find_map(|(camera, pose)| {
+            Some((
+                GlobeView::from_camera(camera, pose)?,
+                camera.target_scaling_factor()?,
+            ))
+        }),
+    };
     for (mut batch, mut mesh, material, mut transform, mut visibility) in &mut batches {
-        let Some(place) = place.0.filter(|p| {
-            batch.landmarks || YearsBp(p.era_years) > YearsBp::of_year(LAST_YEAR_EXCLUSIVE)
-        }) else {
+        let Some(draw) = batch.plan(&view) else {
             visibility.set_if_neq(Visibility::Hidden);
             continue;
         };
-        let age = YearsBp(place.era_years);
-        let grid = match place.world {
-            ShotWorld::Globe => None,
-            ShotWorld::Region => {
-                let Some(scene) = scene.as_deref().filter(|s| s.grid.spec.snapshot == age) else {
-                    visibility.set_if_neq(Visibility::Hidden);
-                    continue;
-                };
-                Some(scene)
-            }
-        };
-        let grid_key = grid.map(|s| Arc::downgrade(&s.grid)).unwrap_or_default();
-        let changed = batch.age != Some(age)
-            || !batch.grid.ptr_eq(&grid_key)
-            || (batch.landmarks && batch.wall_loaded != sections.is_some());
-
-        let (mut style, translation, points) = if let Some(scene) = grid {
-            let style = if batch.landmarks {
-                landmarks::region_style(fly.pos_m.y as f32)
-            } else {
-                let foot = flight_surface_m(&scene.grid, &scene.settings, fly.pos_m.x, fly.pos_m.z);
-                region_style(fly.pos_m.y - foot, fly.pos_m.y as f32)
-            };
-            let points = changed.then(|| {
-                if batch.landmarks {
-                    landmarks::regional(&scene.grid, sections)
-                } else {
-                    regional_centres(age, &scene.grid)
-                        .into_iter()
-                        .map(MarkerDot::single)
-                        .collect()
-                }
-            });
-            (style, origin.to_render(bevy::math::DVec3::ZERO), points)
-        } else {
-            let Some((view, pixel_scale)) = cameras.iter().find_map(|(camera, pose)| {
-                Some((
-                    GlobeView::from_camera(camera, pose)?,
-                    camera.target_scaling_factor()?,
-                ))
-            }) else {
-                visibility.set_if_neq(Visibility::Hidden);
-                continue;
-            };
-            if changed {
-                batch.globe = if batch.landmarks {
-                    landmarks::globe(age, sections)
-                } else {
-                    GlobeDots::at(age)
-                };
-            }
-            let scale = if batch.landmarks {
-                -landmarks::diameter_px(place.altitude_m)
-            } else {
-                pixel_scale
-            };
-            (
-                Vec4::new(scale, 0.9, EARTH_RADIUS_KM as f32, 0.),
-                Vec3::ZERO,
-                batch.globe.select(view),
-            )
-        };
+        let mut style = draw.style;
         style.y *= 1. - cloud.0;
-        if let Some(points) = points {
+        if let Some(points) = draw.points {
             batch.has_sites = !points.is_empty();
             if batch.has_sites {
                 mesh.0 = meshes.add(marker_mesh(&points));
             }
-        }
-        if changed {
-            batch.age = Some(age);
-            batch.grid = grid_key;
-            batch.wall_loaded = sections.is_some();
         }
         if !batch.has_sites || style.y <= 1. / 255. {
             visibility.set_if_neq(Visibility::Hidden);
@@ -299,8 +243,116 @@ fn update(
         {
             m.style = style;
         }
-        transform.set_if_neq(Transform::from_translation(translation));
+        transform.set_if_neq(Transform::from_translation(draw.translation));
         visibility.set_if_neq(Visibility::Visible);
+    }
+}
+
+/// What the marker batches are drawn for this frame: the place, the region, the fly, the
+/// wall, the region's render origin and the globe camera's view and pixel scale.
+struct View<'a> {
+    place: Option<crate::application::position::Place>,
+    scene: Option<&'a TerrainScene>,
+    eye: bevy::math::DVec3,
+    sections: Option<&'a timefly_core::landmarks::lines::Sections>,
+    origin: Vec3,
+    globe: Option<(GlobeView, f32)>,
+}
+
+/// How a batch draws this frame: its material style, translation and new dots, if they
+/// changed.
+struct BatchDraw {
+    style: Vec4,
+    translation: Vec3,
+    points: Option<Vec<MarkerDot>>,
+}
+
+impl MarkerBatch {
+    /// How this batch draws in `view`, if it shows at all: settlements only before 1820, and
+    /// in a region only once its terrain is the place's age.
+    fn plan(&mut self, view: &View) -> Option<BatchDraw> {
+        let place = view.place.filter(|p| {
+            self.landmarks || YearsBp(p.era_years) > YearsBp::of_year(LAST_YEAR_EXCLUSIVE)
+        })?;
+        let age = YearsBp(place.era_years);
+        let grid = match place.world {
+            ShotWorld::Globe => None,
+            ShotWorld::Region => Some(view.scene.filter(|s| s.grid.spec.snapshot == age)?),
+        };
+        let grid_key = grid.map(|s| Arc::downgrade(&s.grid)).unwrap_or_default();
+        let changed = self.age != Some(age)
+            || !self.grid.ptr_eq(&grid_key)
+            || (self.landmarks && self.wall_loaded != view.sections.is_some());
+        let draw = match grid {
+            Some(scene) => self.in_region(scene, age, changed, view),
+            None => self.on_globe(age, place.altitude_m, changed, view)?,
+        };
+        if changed {
+            self.age = Some(age);
+            self.grid = grid_key;
+            self.wall_loaded = view.sections.is_some();
+        }
+        Some(draw)
+    }
+
+    /// Stars over the region's terrain, fading as the fly descends towards the buildings.
+    fn in_region(
+        &self,
+        scene: &TerrainScene,
+        age: YearsBp,
+        changed: bool,
+        view: &View,
+    ) -> BatchDraw {
+        let eye = view.eye;
+        let style = if self.landmarks {
+            landmarks::region_style(eye.y as f32)
+        } else {
+            let foot = flight_surface_m(&scene.grid, &scene.settings, eye.x, eye.z);
+            region_style(eye.y - foot, eye.y as f32)
+        };
+        let points = changed.then(|| {
+            if self.landmarks {
+                landmarks::regional(&scene.grid, view.sections)
+            } else {
+                regional_centres(age, &scene.grid)
+                    .into_iter()
+                    .map(MarkerDot::single)
+                    .collect()
+            }
+        });
+        BatchDraw {
+            style,
+            translation: view.origin,
+            points,
+        }
+    }
+
+    /// Dots on the globe, spaced apart in the globe camera's view, if there is one.
+    fn on_globe(
+        &mut self,
+        age: YearsBp,
+        altitude_m: f64,
+        changed: bool,
+        view: &View,
+    ) -> Option<BatchDraw> {
+        let (globe, pixel_scale) = view.globe?;
+        if changed {
+            self.globe = if self.landmarks {
+                landmarks::globe(age, view.sections)
+            } else {
+                GlobeDots::at(age)
+            };
+        }
+        let scale = if self.landmarks {
+            -landmarks::diameter_px(altitude_m)
+        } else {
+            pixel_scale
+        };
+        Some(BatchDraw {
+            style: Vec4::new(scale, 0.9, EARTH_RADIUS_KM as f32, 0.),
+            translation: Vec3::ZERO,
+            points: self.globe.select(globe),
+        })
     }
 }
 
@@ -309,6 +361,95 @@ mod tests {
     use super::*;
     use timefly_core::geo::latlon_to_geo;
     use timefly_core::region::grid::{Field, RegionSpec};
+
+    /// The batches over Kraków in 1795: settlements shown in the region and on the globe,
+    /// hidden after 1820.
+    #[test]
+    fn update_draws_the_batches_for_the_place_and_its_age() {
+        use crate::application::position::Place;
+        use crate::fly_camera::FlyState;
+        use crate::terrain::tests::scene::{region, scene_app};
+        use bevy::camera::{ComputedCameraValues, RenderTargetInfo};
+        let grid = region(50.06, 19.94, 1795, |_, _| 50.);
+        let mut app = scene_app(&grid);
+        let place = Place {
+            world: ShotWorld::Region,
+            lat_deg: 50.06,
+            lon_deg: 19.94,
+            altitude_m: 60_000.,
+            heading_deg: 0.,
+            look_pitch_deg: 0.,
+            era_years: grid.spec.snapshot.0,
+        };
+        app.init_asset::<MarkerMaterial>()
+            .init_resource::<RenderOrigin>()
+            .init_resource::<CloudDensity>()
+            .init_resource::<FlyState>()
+            .insert_resource(FlyPlace(Some(place)))
+            .add_systems(Update, update);
+        // The app has already started: spawn the batches directly.
+        bevy::ecs::system::RunSystemOnce::run_system_once(app.world_mut(), spawn).unwrap();
+        app.world_mut().resource_mut::<FlyState>().pos_m.y = 60_000.;
+        let shown = |app: &mut App| {
+            let mut shown: Vec<_> = app
+                .world_mut()
+                .query::<(&MarkerBatch, &Visibility)>()
+                .iter(app.world())
+                .filter(|(_, v)| **v == Visibility::Visible)
+                .map(|(b, _)| b.landmarks)
+                .collect();
+            shown.sort_unstable();
+            shown
+        };
+        app.update();
+        assert!(shown(&mut app).contains(&false), "Kraków in the region");
+        // On the globe, seen from 8,000 km over Kraków.
+        let eye = geo_to_render(latlon_to_geo(50.06, 19.94)).0.as_vec3()
+            * (EARTH_RADIUS_KM as f32 + 8_000.);
+        app.world_mut().spawn((
+            GlobeCamera,
+            Camera {
+                computed: ComputedCameraValues {
+                    clip_from_view: bevy::camera::CameraProjection::get_clip_from_view(
+                        &PerspectiveProjection {
+                            fov: 0.9,
+                            aspect_ratio: 1.6,
+                            near: 1.,
+                            ..default()
+                        },
+                    ),
+                    target_info: Some(RenderTargetInfo {
+                        physical_size: UVec2::new(1280, 800),
+                        scale_factor: 1.,
+                    }),
+                    ..default()
+                },
+                ..default()
+            },
+            Transform::from_translation(eye).looking_at(Vec3::ZERO, Vec3::Y),
+        ));
+        app.insert_resource(FlyPlace(Some(Place {
+            world: ShotWorld::Globe,
+            altitude_m: 8_000_000.,
+            ..place
+        })));
+        app.update();
+        assert!(
+            shown(&mut app).contains(&false),
+            "settlement dots on the globe"
+        );
+        app.insert_resource(FlyPlace(Some(Place {
+            world: ShotWorld::Globe,
+            altitude_m: 8_000_000.,
+            era_years: YearsBp::of_year(1900).0,
+            ..place
+        })));
+        app.update();
+        assert!(
+            !shown(&mut app).contains(&false),
+            "no settlements after 1820"
+        );
+    }
 
     #[test]
     fn descent_slightly_enlarges_the_dots_while_fading_them() {

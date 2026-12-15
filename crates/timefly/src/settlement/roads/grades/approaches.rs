@@ -23,137 +23,194 @@ pub(super) struct Landing {
 // bend. Its ends need not coincide with either end of the travelled deck.
 // Rail-only spans use railways::crossing_track. Aqueducts have no road
 // until the separate Pitot carriageway at Pont du Gard.
-fn landings(p: &Placed, mut emit: impl FnMut(Landing)) {
-    let phase = p.stage.params.phase();
-    if phase == Some("gap") {
-        return;
+
+/// One road end: its local point `[x, z]`, outward direction `[dx, dz]` and width.
+type Lane = ([f64; 2], [f64; 2], f64);
+
+/// Two ends across a deck from `a` (outward west) to `b` (outward east).
+const fn span(a: [f64; 2], b: [f64; 2], width: f64) -> [Lane; 2] {
+    [(a, [-1., 0.], width), (b, [1., 0.], width)]
+}
+
+/// Two ends `half` either side of the centre along the axis.
+const fn pair(half: f64, width: f64) -> [Lane; 2] {
+    span([-half, 0.], [half, 0.], width)
+}
+
+/// Each crossing's road ends, by landmark id.
+const LANES: &[(&str, &[Lane])] = &[
+    ("brooklyn-bridge", &pair(854.65, 14.)),
+    ("williamsburg-bridge", &pair(1113.0, 15.)),
+    ("manhattan-bridge", &pair(1044.5, 16.)),
+    ("queensboro-bridge", &pair(1131.5, 14.)),
+    ("triborough-bridge", &pair(824.0, 16.)),
+    ("golden-gate-bridge", &pair(1356.5, 18.)),
+    ("tower-bridge", &pair(160.15, 9.)),
+    ("sydney-harbour-bridge", &pair(574.5, 21.)),
+    ("millau-viaduct", &pair(1230.0, 16.)),
+    ("ponte-vecchio", &pair(50.5, 6.)),
+    (
+        "newyorkcity-george-washington-bridge",
+        &span([-725.0, 0.0], [1050.0, 0.0], 21.),
+    ),
+    ("newyorkcity-verrazzanonarrows-bridge", &pair(1615.0, 22.)),
+    // The other end continues through the modelled Yerba Buena tunnel.
+    (
+        "sanfrancisco-san-franciscooakland-bay-bridge",
+        &[([-1925., 0.], [-1., 0.], 20.)],
+    ),
+    ("london-millennium-bridge", &pair(162.5, 4.)),
+    ("philadelphia-frankford-avenue-bridge", &pair(23.5, 7.)),
+    ("vancouver-capilano-suspension-bridge", &pair(68.5, 1.5)),
+    ("paris-pont-alexandre-iii", &pair(80.0, 18.)),
+    ("paris-pont-diena", &pair(77.0, 18.)),
+    ("paris-pont-de-bir-hakeim", &pair(118.5, 10.)),
+    ("paris-pont-des-arts", &pair(77.0, 6.)),
+    ("paris-pont-neuf", &pair(119.0, 13.)),
+    // Follow the quay where no crossing street survives in the survey.
+    (
+        "amsterdam-magere-brug",
+        &[([-40., 0.], [-0.25, -1.], 4.), ([40., 0.], [0.25, -1.], 4.)],
+    ),
+    (
+        "amsterdam-torensluis",
+        &[
+            ([-20.5, 0.], [-0.25, -1.], 6.),
+            ([20.5, 0.], [0.25, -1.], 6.),
+        ],
+    ),
+    ("copenhagen-circle-bridge", &pair(20.5, 3.)),
+    ("singapore-anderson-bridge", &pair(35.0, 8.)),
+    ("singapore-esplanade-bridge", &pair(142.0, 18.)),
+    ("singapore-helix-bridge", &pair(140.0, 4.)),
+    ("rome-ponte-santangelo", &pair(67.5, 6.)),
+    ("detroit-ambassador-bridge", &pair(1040.0, 14.)),
+    (
+        "austin-ann-w-richards-congress-avenue-bridge",
+        &pair(145.0, 16.),
+    ),
+    ("crossing-stari-most", &pair(23.0, 3.)),
+    (
+        "crossing-golden",
+        &[
+            ([-58., 19.2], [-1., 2.48], 3.),
+            // Turn back across the ridge terrace to the same park path.
+            ([58., 19.2], [-1., 0.18], 3.),
+        ],
+    ),
+    ("crossing-kintai", &pair(95.0, 4.)),
+    ("crossing-dom-luis", &pair(197.0, 8.)),
+    ("crossing-khaju", &pair(69.0, 5.)),
+    ("crossing-puente-nuevo", &pair(33.0, 7.)),
+    ("crossing-chengyang", &pair(32.0, 3.)),
+    ("crossing-victoria-falls", &pair(99.0, 7.)),
+    ("crossing-gateshead", &pair(63.0, 4.)),
+    ("crossing-jk", &pair(600.0, 16.)),
+    ("crossing-vizcaya", &pair(80.0, 6.)),
+    ("crossing-rialto", &span([-40.0, 0.0], [34.0, 0.0], 5.)),
+    ("crossing-charles", &pair(256., 8.)),
+    (
+        "crossing-qeswachaka",
+        &[
+            // Follow the two ledges along the gorge, away from the river bends.
+            ([-14., 0.], [-0.2, 1.], 1.2),
+            ([14., 0.], [0.2, -1.], 1.2),
+        ],
+    ),
+    ("crossing-akashi", &span([-2380.0, 0.0], [2900.0, 0.0], 20.)),
+    ("crossing-bixby", &pair(109.0, 8.)),
+    ("crossing-chain", &pair(187.0, 12.)),
+    ("crossing-henderson", &pair(137.0, 4.)),
+    ("crossing-howrah", &pair(352.0, 15.)),
+    ("crossing-erasmus", &pair(401.0, 16.)),
+    ("crossing-nongriat", &pair(11.0, 1.4)),
+    ("crossing-dragon", &pair(333.0, 17.)),
+    ("crossing-clifton", &pair(206.0, 7.)),
+    ("crossing-huajiang", &pair(1445.0, 18.)),
+    ("crossing-sea-cliff", &pair(224.0, 8.)),
+    ("crossing-old-london", &pair(140.0, 8.)),
+    (
+        "mont-saint-michel-causeway",
+        &[
+            // At the mount the road meets the gate. Only continue inland.
+            ([959., 0.], [1., 0.], 7.),
+        ],
+    ),
+    (
+        "pont-du-gard",
+        &[
+            ([-101., -5.9], [-0.18, -1.], 5.),
+            ([67., -5.9], [0.18, -1.], 5.),
+        ],
+    ),
+    (
+        "sandiego-san-diegocoronado-bridge",
+        &[
+            ([-1110., -368.], [-73., -216.], 13.),
+            ([1181., -196.], [125., -44.], 13.),
+        ],
+    ),
+    (
+        "crossing-octavio-frias",
+        &[
+            ([-370., 237.], [-1., 0.95], 10.),
+            ([-370., -7.], [-1., 0.29], 10.),
+            ([370., 237.], [1., 0.95], 10.),
+            ([370., -7.], [1., 0.29], 10.),
+        ],
+    ),
+    (
+        "crossing-sheikh-zayed",
+        &[
+            ([-421., -12.], [-1., 0.], 12.),
+            ([421., -12.], [1., 0.], 12.),
+            ([-421., 12.], [-1., 0.], 12.),
+            ([421., 12.], [1., 0.], 12.),
+        ],
+    ),
+    (
+        "crossing-oresund",
+        &[
+            ([-3540., -313.29], [-1., -0.177], 17.),
+            ([4270., -401.12], [1., -0.188], 17.),
+        ],
+    ),
+    (
+        "crossing-maputo",
+        &[
+            ([-1536., 6.], [-1., 0.25], 17.),
+            ([1426., -425.], [0.28, -1.], 17.),
+        ],
+    ),
+    (
+        "crossing-avignon",
+        &[([-451., 0.], [-1., 0.], 4.), ([451., 0.], [1., 0.], 4.)],
+    ),
+];
+
+/// The road ends of crossing `id` in `phase`, when its deck is complete unless `begun`.
+fn lanes(id: &str, phase: Option<&str>, begun: bool) -> &'static [Lane] {
+    let Some(&(_, lanes)) = LANES.iter().find(|(name, _)| *name == id) else {
+        return &[];
+    };
+    match (id, phase) {
+        (_, Some("gap")) => &[],
+        ("sydney-harbour-bridge", _) if begun => &[],
+        ("pont-du-gard", phase) if phase != Some("road") => &[],
+        // The remnant keeps only its second end.
+        ("crossing-avignon", Some("remnant")) => &lanes[1..],
+        _ => lanes,
     }
-    let mut lane = |[x, z]: [f64; 2], [dx, dz]: [f64; 2], width| {
+}
+
+fn landings(p: &Placed, mut emit: impl FnMut(Landing)) {
+    let begun = p.stage.state == State::Begun;
+    for &([x, z], [dx, dz], width) in lanes(p.entry.id.as_str(), p.stage.params.phase(), begun) {
         emit(Landing {
             point: p.point(x, z),
             outward: (p.axis * dx + p.axis.perp() * dz).normalize(),
             width,
         });
-    };
-    let mut ends = |a, b, width| {
-        lane(a, [-1., 0.], width);
-        lane(b, [1., 0.], width);
-    };
-    let mut pair = |half: f64, width| ends([-half, 0.], [half, 0.], width);
-    match p.entry.id.as_str() {
-        "brooklyn-bridge" => pair(854.65, 14.),
-        "williamsburg-bridge" => pair(1113.0, 15.),
-        "manhattan-bridge" => pair(1044.5, 16.),
-        "queensboro-bridge" => pair(1131.5, 14.),
-        "triborough-bridge" => pair(824.0, 16.),
-        "golden-gate-bridge" => pair(1356.5, 18.),
-        "tower-bridge" => pair(160.15, 9.),
-        "sydney-harbour-bridge" if p.stage.state != State::Begun => pair(574.5, 21.),
-        "millau-viaduct" => pair(1230.0, 16.),
-        "ponte-vecchio" => pair(50.5, 6.),
-        "newyorkcity-george-washington-bridge" => ends([-725.0, 0.0], [1050.0, 0.0], 21.),
-        "newyorkcity-verrazzanonarrows-bridge" => pair(1615.0, 22.),
-        // The other end continues through the modelled Yerba Buena tunnel.
-        "sanfrancisco-san-franciscooakland-bay-bridge" => lane([-1925., 0.], [-1., 0.], 20.),
-        "london-millennium-bridge" => pair(162.5, 4.),
-        "philadelphia-frankford-avenue-bridge" => pair(23.5, 7.),
-        "vancouver-capilano-suspension-bridge" => pair(68.5, 1.5),
-        "paris-pont-alexandre-iii" => pair(80.0, 18.),
-        "paris-pont-diena" => pair(77.0, 18.),
-        "paris-pont-de-bir-hakeim" => pair(118.5, 10.),
-        "paris-pont-des-arts" => pair(77.0, 6.),
-        "paris-pont-neuf" => pair(119.0, 13.),
-        "amsterdam-magere-brug" | "amsterdam-torensluis" => {
-            // Follow the quay where no crossing street survives in the survey.
-            let (half, width) = if p.entry.id == "amsterdam-magere-brug" {
-                (40., 4.)
-            } else {
-                (20.5, 6.)
-            };
-            for s in [-1., 1.] {
-                lane([s * half, 0.], [s * 0.25, -1.], width);
-            }
-        }
-        "copenhagen-circle-bridge" => pair(20.5, 3.),
-        "singapore-anderson-bridge" => pair(35.0, 8.),
-        "singapore-esplanade-bridge" => pair(142.0, 18.),
-        "singapore-helix-bridge" => pair(140.0, 4.),
-        "rome-ponte-santangelo" => pair(67.5, 6.),
-        "detroit-ambassador-bridge" => pair(1040.0, 14.),
-        "austin-ann-w-richards-congress-avenue-bridge" => pair(145.0, 16.),
-        "crossing-stari-most" => pair(23.0, 3.),
-        "crossing-golden" => {
-            lane([-58., 19.2], [-1., 2.48], 3.);
-            // Turn back across the ridge terrace to the same park path.
-            lane([58., 19.2], [-1., 0.18], 3.);
-        }
-        "crossing-kintai" => pair(95.0, 4.),
-        "crossing-dom-luis" => pair(197.0, 8.),
-        "crossing-khaju" => pair(69.0, 5.),
-        "crossing-puente-nuevo" => pair(33.0, 7.),
-        "crossing-chengyang" => pair(32.0, 3.),
-        "crossing-victoria-falls" => pair(99.0, 7.),
-        "crossing-gateshead" => pair(63.0, 4.),
-        "crossing-jk" => pair(600.0, 16.),
-        "crossing-vizcaya" => pair(80.0, 6.),
-        "crossing-rialto" => ends([-40.0, 0.0], [34.0, 0.0], 5.),
-        "crossing-charles" => pair(256., 8.),
-        "crossing-qeswachaka" => {
-            // Follow the two ledges along the gorge, away from the river bends.
-            for sign in [-1., 1.] {
-                lane([14. * sign, 0.], [0.2 * sign, -sign], 1.2);
-            }
-        }
-        "crossing-akashi" => ends([-2380.0, 0.0], [2900.0, 0.0], 20.),
-        "crossing-bixby" => pair(109.0, 8.),
-        "crossing-chain" => pair(187.0, 12.),
-        "crossing-henderson" => pair(137.0, 4.),
-        "crossing-howrah" => pair(352.0, 15.),
-        "crossing-erasmus" => pair(401.0, 16.),
-        "crossing-nongriat" => pair(11.0, 1.4),
-        "crossing-dragon" => pair(333.0, 17.),
-        "crossing-clifton" => pair(206.0, 7.),
-        "crossing-huajiang" => pair(1445.0, 18.),
-        "crossing-sea-cliff" => pair(224.0, 8.),
-        "crossing-old-london" => pair(140.0, 8.),
-        "mont-saint-michel-causeway" => {
-            // At the mount the road meets the gate. Only continue inland.
-            lane([959., 0.], [1., 0.], 7.);
-        }
-        "pont-du-gard" if phase == Some("road") => {
-            lane([-101., -5.9], [-0.18, -1.], 5.);
-            lane([67., -5.9], [0.18, -1.], 5.);
-        }
-        "sandiego-san-diegocoronado-bridge" => {
-            lane([-1110., -368.], [-73., -216.], 13.);
-            lane([1181., -196.], [125., -44.], 13.);
-        }
-        "crossing-octavio-frias" => {
-            for s in [-1., 1.] {
-                lane([370. * s, 237.], [s, 0.95], 10.);
-                lane([370. * s, -7.], [s, 0.29], 10.);
-            }
-        }
-        "crossing-sheikh-zayed" => {
-            for z in [-12., 12.] {
-                ends([-421., z], [421., z], 12.);
-            }
-        }
-        "crossing-oresund" => {
-            lane([-3540., -313.29], [-1., -0.177], 17.);
-            lane([4270., -401.12], [1., -0.188], 17.);
-        }
-        "crossing-maputo" => {
-            lane([-1536., 6.], [-1., 0.25], 17.);
-            lane([1426., -425.], [0.28, -1.], 17.);
-        }
-        "crossing-avignon" => {
-            if phase != Some("remnant") {
-                lane([-451., 0.], [-1., 0.], 4.);
-            }
-            lane([451., 0.], [1., 0.], 4.);
-        }
-        _ => {}
     }
 }
 
@@ -456,6 +513,22 @@ mod tests {
         let mut ends = vec![];
         landings(&bridge, |l| ends.push(l));
         (bridge, ends)
+    }
+
+    #[test]
+    fn every_listed_crossing_is_a_shipped_landmark_with_whole_ends() {
+        let table = landmarks::table::shipped();
+        for &(id, lanes) in LANES {
+            assert!(table.entries.iter().any(|e| e.id == id), "{id}");
+            assert!(!lanes.is_empty(), "{id}");
+            for &(_, [dx, dz], width) in lanes {
+                assert!(dx.hypot(dz) > 0.1 && width > 1., "{id}");
+            }
+        }
+        assert!(lanes("forth-bridge", None, false).is_empty());
+        assert!(lanes("brooklyn-bridge", Some("gap"), false).is_empty());
+        assert_eq!(lanes("sydney-harbour-bridge", None, true).len(), 0);
+        assert_eq!(lanes("sydney-harbour-bridge", None, false).len(), 2);
     }
 
     #[test]

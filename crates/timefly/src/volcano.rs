@@ -291,92 +291,152 @@ fn sync(
     (mut meshes, mut materials): (ResMut<Assets<Mesh>>, ResMut<Assets<StandardMaterial>>),
     (sun, mut transforms, time): (Query<&DirectionalLight>, Query<&mut Transform>, Res<Time>),
 ) {
-    let fly = fly.spot();
-    if scene
-        .as_ref()
-        .is_none_or(|s| !effects.grid.ptr_eq(&Arc::downgrade(&s.grid)))
-    {
-        clear(&mut effects, &mut commands);
-        let Some(scene) = scene.as_ref() else {
-            return;
-        };
-        effects.grid = Arc::downgrade(&scene.grid);
-        let wind = wind_axis(&scene.grid.spec.frame()).0.as_vec2();
-        effects.geysers = geyser::in_region(scene, wind, &mut commands);
-        effects.vents = spawn_vents(scene, wind, &mut commands, &mut meshes, &mut materials);
-    }
     let Some(scene) = scene else {
+        clear(&mut effects, &mut commands);
         return;
     };
-    let camera = transforms
-        .get(scene.camera)
-        .map_or(Quat::IDENTITY, |t| t.rotation);
-    for geyser in &mut effects.geysers {
-        geyser.update(
-            fly.as_ref().map(|f| f.pos_m),
-            camera,
-            time.delta_secs(),
+    if !effects.grid.ptr_eq(&Arc::downgrade(&scene.grid)) {
+        respawn(
+            &mut effects,
+            &scene,
             &mut commands,
             &mut meshes,
             &mut materials,
         );
     }
-    let dusk = sun.get(scene.sun).is_ok_and(|s| s.illuminance < 3000.);
-    let eye = fly.as_ref().map_or(DVec3::ZERO, |f| f.pos_m);
-    let now = time.elapsed_secs();
+    let frame = VentFrame {
+        eye: fly.spot().map(|f| f.pos_m),
+        camera: transforms
+            .get(scene.camera)
+            .map_or(Quat::IDENTITY, |t| t.rotation),
+        dusk: sun.get(scene.sun).is_ok_and(|s| s.illuminance < 3000.),
+        now: time.elapsed_secs(),
+        dt: time.delta_secs(),
+        elapsed_s: time.elapsed_secs_f64(),
+    };
+    for geyser in &mut effects.geysers {
+        geyser.update(
+            frame.eye,
+            frame.camera,
+            frame.dt,
+            &mut commands,
+            &mut meshes,
+            &mut materials,
+        );
+    }
     for v in &mut effects.vents {
-        if let Some((period, offset)) = v.belch
-            && belches(now, time.delta_secs(), period, offset)
+        v.belch(&frame, &mut commands);
+        v.erupt(&frame, &mut commands, &mut meshes, &mut materials);
+        v.churn(&frame, &mut transforms);
+        v.show(&frame, &mut commands, &mut materials);
+    }
+}
+
+/// Replaces the effects with those of `scene`'s region.
+fn respawn(
+    effects: &mut Effects,
+    scene: &TerrainScene,
+    commands: &mut Commands,
+    meshes: &mut Assets<Mesh>,
+    materials: &mut Assets<StandardMaterial>,
+) {
+    clear(effects, commands);
+    effects.grid = Arc::downgrade(&scene.grid);
+    let wind = wind_axis(&scene.grid.spec.frame()).0.as_vec2();
+    effects.geysers = geyser::in_region(scene, wind, commands);
+    effects.vents = spawn_vents(scene, wind, commands, meshes, materials);
+}
+
+/// What every vent's update reads this frame: the fly, the camera's turn, dusk and the clock.
+struct VentFrame {
+    eye: Option<DVec3>,
+    camera: Quat,
+    dusk: bool,
+    now: f32,
+    dt: f32,
+    elapsed_s: f64,
+}
+
+impl Effect {
+    /// A restless volcano's belch, when one falls in this frame.
+    fn belch(&self, frame: &VentFrame, commands: &mut Commands) {
+        if let Some((period, offset)) = self.belch
+            && belches(frame.now, frame.dt, period, offset)
         {
             crate::audio::play_at(
-                &mut commands,
+                commands,
                 crate::audio::SoundAt {
                     voice: crate::audio::Voice::of(crate::audio::Cue::VolcanoBlast),
-                    at_m: v.point + DVec3::Y * 150.,
+                    at_m: self.point + DVec3::Y * 150.,
                 },
             );
         }
-        if let Some(fountain) = &mut v.fountain {
-            let before = fountain.spray.elapsed_s;
-            let burst = &fountain.burst;
-            fountain.spray.update(
-                fly.as_ref().map(|f| f.pos_m),
-                time.delta_secs(),
-                &mut commands,
-                &mut meshes,
-                &mut materials,
-                |t, fade| burst.mesh(t, camera, fade),
+    }
+
+    /// The lava fountain's next burst, near the fly.
+    fn erupt(
+        &mut self,
+        frame: &VentFrame,
+        commands: &mut Commands,
+        meshes: &mut Assets<Mesh>,
+        materials: &mut Assets<StandardMaterial>,
+    ) {
+        let Some(fountain) = &mut self.fountain else {
+            return;
+        };
+        let before = fountain.spray.elapsed_s;
+        let burst = &fountain.burst;
+        fountain.spray.update(
+            frame.eye,
+            frame.dt,
+            commands,
+            meshes,
+            materials,
+            |t, fade| burst.mesh(t, frame.camera, fade),
+        );
+        // Each fountain burst goes off with a boom; a lake's low splashes don't.
+        if !fountain.burst.splashes() && fountain.spray.passed(before, 0.) {
+            crate::audio::play_at(
+                commands,
+                crate::audio::SoundAt {
+                    voice: crate::audio::Voice::pitched(crate::audio::Cue::VolcanoBlast, 1.2)
+                        .at(-4.),
+                    at_m: self.point,
+                },
             );
-            // Each fountain burst goes off with a boom; a lake's low splashes don't.
-            if !fountain.burst.splashes() && fountain.spray.passed(before, 0.) {
-                crate::audio::play_at(
-                    &mut commands,
-                    crate::audio::SoundAt {
-                        voice: crate::audio::Voice::pitched(crate::audio::Cue::VolcanoBlast, 1.2)
-                            .at(-4.),
-                        at_m: v.point,
-                    },
-                );
-            }
         }
-        if v.churn != 0.
-            && let Ok(mut transform) = transforms.get_mut(v.entity)
+    }
+
+    /// Turns a lava lake's crust.
+    fn churn(&self, frame: &VentFrame, transforms: &mut Query<&mut Transform>) {
+        if self.churn != 0.
+            && let Ok(mut transform) = transforms.get_mut(self.entity)
         {
-            let turn = (f64::from(v.churn) * time.elapsed_secs_f64()) % std::f64::consts::TAU;
+            let turn = (f64::from(self.churn) * frame.elapsed_s) % std::f64::consts::TAU;
             transform.rotation = Quat::from_rotation_y(turn as f32);
         }
-        let distance = eye.xz().distance(v.point.xz());
-        let shown = Shown::at(distance, v.night_only, dusk);
-        let local_m = v.point - DVec3::Y * curvature_drop_m(distance);
+    }
+
+    /// Places the vent and its light below the horizon's drop and fades them with distance.
+    fn show(
+        &self,
+        frame: &VentFrame,
+        commands: &mut Commands,
+        materials: &mut Assets<StandardMaterial>,
+    ) {
+        let eye = frame.eye.unwrap_or(DVec3::ZERO);
+        let distance = eye.xz().distance(self.point.xz());
+        let shown = Shown::at(distance, self.night_only, frame.dusk);
+        let local_m = self.point - DVec3::Y * curvature_drop_m(distance);
         commands
-            .entity(v.entity)
+            .entity(self.entity)
             .insert((ScatterAnchor { local_m }, visibility(shown.vent)));
-        if let Some(mut m) = materials.get_mut(&v.material)
+        if let Some(mut m) = materials.get_mut(&self.material)
             && m.base_color.alpha() != shown.alpha
         {
             m.base_color.set_alpha(shown.alpha);
         }
-        if let Some(light) = v.light {
+        if let Some(light) = self.light {
             commands.entity(light).insert((
                 ScatterAnchor {
                     local_m: local_m + DVec3::Y * 10.,
@@ -647,6 +707,60 @@ fn volcano_fumaroles_stay_low_and_plumes_are_capped_nearest_first() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The anchored entities (vents, glows, sprays and geyser pools) in `app`.
+    fn anchored(app: &mut App) -> usize {
+        app.world_mut()
+            .query_filtered::<(), With<ScatterAnchor>>()
+            .iter(app.world())
+            .count()
+    }
+
+    /// The bursts of fountain drops being drawn in `app`.
+    fn sprays(app: &mut App) -> usize {
+        app.world_mut()
+            .query_filtered::<(), With<bevy::camera::visibility::NoFrustumCulling>>()
+            .iter(app.world())
+            .count()
+    }
+
+    #[test]
+    fn sync_draws_each_regions_vents_and_bursts_near_the_fly() {
+        use crate::fly_camera::FlyState;
+        use crate::terrain::tests::scene::{enter, region, scene_app};
+        use bevy::time::TimeUpdateStrategy;
+        let nyiragongo = region(-1.52, 29.25, 2026, |_, _| 3000.);
+        let mut app = scene_app(&nyiragongo);
+        app.init_resource::<FlyState>()
+            .insert_resource(TimeUpdateStrategy::ManualDuration(
+                std::time::Duration::from_millis(250),
+            ))
+            .add_systems(Update, sync);
+        app.update();
+        // The lake and its glow.
+        let lake = anchored(&mut app);
+        assert!(lake >= 2, "{lake}");
+        let stromboli = region(38.789, 15.213, 2026, |_, _| 900.);
+        enter(&mut app, &stromboli);
+        app.update();
+        let vents = activity(stromboli.spec);
+        let crater = vents.iter().find(|v| v.id == "stromboli").unwrap();
+        assert_eq!(anchored(&mut app), drawn(&vents).len(), "the lake is gone");
+        assert_eq!(sprays(&mut app), 0, "no fly nearby");
+        app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(crater.x, 1300., crater.z);
+        let mut bursts = 0;
+        for _ in 0..240 {
+            app.update();
+            bursts = bursts.max(sprays(&mut app));
+        }
+        assert_eq!(bursts, 1, "one fountain over the crater");
+        app.world_mut()
+            .remove_resource::<crate::region::ActiveRegion>();
+        for _ in 0..4 {
+            app.update();
+        }
+        assert_eq!(anchored(&mut app), 0);
+    }
 
     #[test]
     fn plumes_rumble_and_belch_on_a_steady_rhythm_of_their_own() {

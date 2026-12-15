@@ -1,5 +1,4 @@
 //! Small details on the lower sandy foreshore, visible only within eight metres.
-use crate::geometry::{Builder, oval, taper};
 use crate::render_origin::{RenderOrigin, RenderOriginSystems};
 use crate::scene::PlantView;
 use crate::scene::{TERRAIN_LAYER, shade_floor_emissive};
@@ -15,6 +14,7 @@ use timefly_core::{
     vegetation::place::beach_sand,
     worldgen::generate::RegionGrid,
 };
+use timefly_landmarks::geometry::{Builder, oval, taper};
 
 pub(super) fn install(app: &mut App) {
     app.add_systems(Startup, setup).add_systems(

@@ -15,6 +15,7 @@ use bevy::{
 use serde::Deserialize;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
+use timefly_core::region::frame::FrameBasis;
 use timefly_core::settlement::Tier;
 use timefly_core::settlement::city::survey::{
     MAPPED_CELL_M, MAPPED_SUPPORT_M, MappedBlocks, SurveyGround, nearby_frames, nearby_road_frames,
@@ -26,13 +27,15 @@ use timefly_core::terrain::{blended_water, drawn_ground_m};
 use super::industry::PIER_SHORE;
 use super::meshes::SurveyWalls;
 use super::tiles::{SettlementSource, SettlementTileKey};
-use crate::geometry::Builder;
 use crate::scene::RoadDecks;
 use crate::scene::SHORE_HEIGHT_M;
 use crate::scene::SITE_REACH_M;
 use timefly_core::flight::obstacles::{Obstacle, SlabBottom};
+use timefly_landmarks::geometry::Builder;
 
 mod modern;
+#[cfg(test)]
+mod step_tests;
 
 type Rings = Vec<Vec<[i32; 2]>>;
 #[derive(Deserialize)]
@@ -552,390 +555,574 @@ impl Inputs {
         placed: &mut Vec<super::tiles::PlacedBuilding>,
     ) {
         let Some((layer, frame)) = self.frames.last() else {
-            // Resolve the sparse reconstructions last. Both OHM and dated
-            // OSM take priority, including when no other road frame loaded.
-            if !self.approaches.is_empty() {
-                let prior = survey.ground.clone();
-                for road in self.approaches.drain(..) {
-                    road.project(source, key, survey, &mut self.roads, false, Some(&prior));
-                }
-            }
-            self.roads.step(source, key, survey);
+            self.finish_roads(source, key, survey);
             return;
         };
+        let (layer, frame) = (*layer, frame.clone());
         if matches!(layer, Layer::OsmBuildings | Layer::OsmRoads) && self.prior.is_none() {
             self.prior = Some(survey.ground.clone());
         }
-        if layer.is_road() {
-            let year = source.grid.spec.snapshot.calendar_year();
-            let rows = frame.road_rows();
-            let end = (self.next + 64).min(rows.len());
-            for road in &rows[self.next..end] {
-                if active(road.start, road.end, year) {
-                    road.project(
-                        source,
-                        key,
-                        survey,
-                        &mut self.roads,
-                        *layer == Layer::HistoricalRoads && year >= 2026.,
-                        self.prior.as_deref(),
-                    );
-                }
-            }
-            self.next = end;
-            if end == rows.len() {
-                self.frames.pop();
-                self.next = 0;
-            }
-            return;
+        let done = if layer.is_road() {
+            self.step_roads(source, key, survey, layer, &frame)
+        } else {
+            let batch = Batch::new(source, key, layer);
+            self.step_buildings(&batch, &frame, survey, placed)
+        };
+        if done {
+            // Road frames never hold pier levels.
+            self.pier_levels.clear();
+            self.frames.pop();
+            self.next = 0;
         }
+    }
+
+    /// Resolve the sparse reconstructions last. Both OHM and dated
+    /// OSM take priority, including when no other road frame loaded.
+    fn finish_roads(
+        &mut self,
+        source: &SettlementSource,
+        key: SettlementTileKey,
+        survey: &mut Survey,
+    ) {
+        if !self.approaches.is_empty() {
+            let prior = survey.ground.clone();
+            for road in self.approaches.drain(..) {
+                road.project(source, key, survey, &mut self.roads, false, Some(&prior));
+            }
+        }
+        self.roads.step(source, key, survey);
+    }
+
+    /// Project the next batch of a road frame: whether the frame is done.
+    fn step_roads(
+        &mut self,
+        source: &SettlementSource,
+        key: SettlementTileKey,
+        survey: &mut Survey,
+        layer: Layer,
+        frame: &Frame,
+    ) -> bool {
+        let year = source.grid.spec.snapshot.calendar_year();
+        let present = layer == Layer::HistoricalRoads && year >= 2026.;
+        let rows = frame.road_rows();
+        let end = (self.next + 64).min(rows.len());
+        for road in rows[self.next..end]
+            .iter()
+            .filter(|r| active(r.start, r.end, year))
+        {
+            let prior = self.prior.as_deref();
+            road.project(source, key, survey, &mut self.roads, present, prior);
+        }
+        self.next = end;
+        end == rows.len()
+    }
+
+    /// Project the next batch of a building frame: whether the frame is done.
+    fn step_buildings(
+        &mut self,
+        batch: &Batch,
+        frame: &Frame,
+        survey: &mut Survey,
+        placed: &mut Vec<super::tiles::PlacedBuilding>,
+    ) -> bool {
         let rows = frame.rows();
         let end = (self.next + 64).min(rows.len());
+        for row in rows[self.next..end]
+            .iter()
+            .filter(|r| active(r.start, r.end, batch.year))
+        {
+            self.project_row(batch, row, survey, placed);
+        }
+        self.next = end;
+        end == rows.len()
+    }
+
+    fn project_row(
+        &mut self,
+        batch: &Batch,
+        row: &Row,
+        survey: &mut Survey,
+        placed: &mut Vec<super::tiles::PlacedBuilding>,
+    ) {
+        if row.style_only {
+            self.styles.insert(row.id, (row.form, row.inactive));
+            return;
+        }
+        if curated_building(batch.layer, row.id)
+            .is_some_and(|id| batch.source.works.landmarks().any(|p| p.entry.id == id))
+        {
+            return;
+        }
+        let Some(site) = batch.site(row, self.style_of(row)) else {
+            return;
+        };
+        for p in 0..row.polygons.len().max(1) {
+            if let Some(outline) = batch.outline(row, &site, p) {
+                self.place(batch, row, &site, outline, survey, placed);
+            }
+        }
+    }
+
+    /// The form and disuse of `row`, from a style-only entry for plain outlines and towers.
+    fn style_of(&self, row: &Row) -> (u8, u8) {
+        let own = (row.form, row.inactive);
+        if matches!(row.form, 0 | 4) {
+            self.styles.get(&row.id).copied().unwrap_or(own)
+        } else {
+            own
+        }
+    }
+
+    fn place(
+        &mut self,
+        batch: &Batch,
+        row: &Row,
+        site: &Site,
+        outline: Outline,
+        survey: &mut Survey,
+        placed: &mut Vec<super::tiles::PlacedBuilding>,
+    ) {
+        if self.hidden(batch, row, &outline) {
+            return;
+        }
+        // Surveyed land behind a pier can be narrower than a terrain texel.
+        // Its low surface excludes boats but leaves dry buildings in place.
+        // Only full building outlines covered by measured decks are in
+        // this layer. Other buildings still pass the ordinary water test.
+        if batch.layer == Layer::ModernPiers && row.form != PIER_SHORE {
+            self.place_pier(batch, row, site, outline, survey);
+            return;
+        }
+        let form = site.form;
+        if matches!(form, 7 | 8 | 13..=15)
+            || (batch.layer == Layer::ModernPiers && form == PIER_SHORE)
+        {
+            let Outline {
+                rings,
+                triangles,
+                flat,
+                ..
+            } = &outline;
+            let (inactive, area) = (site.inactive != 0, !site.point);
+            super::industry::project(
+                batch.source,
+                batch.key,
+                survey,
+                form,
+                inactive,
+                area,
+                row.group,
+                rings,
+                flat,
+                triangles,
+            );
+            return;
+        }
+        if form >= 9 && outline.on_landmark(batch.source) {
+            return;
+        }
+        for t in &outline.triangles {
+            survey.reserve_building(t.map(|i| outline.flat[i]), site.point);
+        }
+        // A site can extend beyond its owner's tile. Every relevant job needs these
+        // real outlines; only their mesh is exclusive to the anchor's owning tile.
+        if !site.point
+            && let Some(outer) = outline.rings.first()
+        {
+            Arc::make_mut(&mut survey.blocks).insert_outline(outer);
+        }
+        if !site.owns {
+            return;
+        }
+        if site.factory_point {
+            placed.push(batch.factory(row, site, &outline.flat));
+        } else {
+            let solid = batch.solid(row, site, outline, survey);
+            push_solid(survey, site.anchor, solid);
+        }
+    }
+
+    /// Whether a street landing or an earlier source already claims this outline.
+    fn hidden(&self, batch: &Batch, row: &Row, outline: &Outline) -> bool {
+        let Outline {
+            triangles,
+            flat,
+            min,
+            max,
+            ..
+        } = outline;
+        if matches!(batch.layer, Layer::Buildings | Layer::OsmBuildings)
+            && row.min_height == 0.
+            && self.roads.covers_landing(*min, *max, flat, triangles)
+        {
+            return true;
+        }
+        // Test interior samples, avoiding mere contact at shared walls.
+        batch.layer == Layer::OsmBuildings
+            && (outline.on_landmark(batch.source)
+                || self.prior.as_ref().is_some_and(|g| {
+                    !g.is_empty() && outline.centroids().any(|p| g.near(p.x, p.y, 0.01))
+                }))
+    }
+
+    fn place_pier(
+        &mut self,
+        batch: &Batch,
+        row: &Row,
+        site: &Site,
+        outline: Outline,
+        survey: &mut Survey,
+    ) {
+        let deck = row.form == 15;
+        let level = if deck {
+            let samples = outline.flat.iter().copied().chain(outline.centroids());
+            let water = samples.map(|p| blended_water(&batch.source.grid, p.x, p.y));
+            // No resolved water here. Leave dry lots and streets intact.
+            let Some(level) = pier_level(water) else {
+                return;
+            };
+            self.pier_levels.insert(row.id, level);
+            level
+        } else if let Some(&level) = self.pier_levels.get(&row.group) {
+            level
+        } else {
+            return;
+        };
+        for t in &outline.triangles {
+            let face = t.map(|i| outline.flat[i]);
+            Arc::make_mut(&mut survey.ground).insert(face);
+            if deck {
+                Arc::make_mut(&mut survey.decks).insert(face);
+            }
+        }
+        if site.owns {
+            let solid = Solid::pier(outline.rings, outline.triangles, deck, row.height, level);
+            push_solid(survey, site.anchor, solid);
+        }
+    }
+}
+
+fn push_solid(survey: &mut Survey, anchor: DVec2, solid: Solid) {
+    let cell = (anchor / CHUNK_M).floor().as_ivec2();
+    Arc::make_mut(&mut survey.chunks)
+        .entry((cell.x, cell.y))
+        .or_default()
+        .buildings
+        .push(solid);
+}
+
+/// One batch of a building frame: its tile, date and the kit its rows are drawn with.
+struct Batch<'a> {
+    source: &'a SettlementSource,
+    key: SettlementTileKey,
+    layer: Layer,
+    lo: DVec2,
+    hi: DVec2,
+    basis: FrameBasis,
+    age: YearsBp,
+    year: f64,
+    style: timefly_core::settlement::Style,
+    kit: timefly_core::settlement::KitId,
+    family: &'a super::kits::KitFamily,
+}
+
+/// Where a row stands: its anchor, solid form and half extents as a point.
+struct Site {
+    anchor: DVec2,
+    point: bool,
+    form: u8,
+    inactive: u8,
+    factory_point: bool,
+    w: f64,
+    l: f64,
+    owns: bool,
+}
+
+/// One polygon of a row (or a point's square) in tile coordinates.
+struct Outline {
+    rings: Vec<Vec<DVec2>>,
+    triangles: Vec<[usize; 3]>,
+    flat: Vec<DVec2>,
+    min: DVec2,
+    max: DVec2,
+}
+
+impl Outline {
+    fn centroids(&self) -> impl Iterator<Item = DVec2> + '_ {
+        self.triangles
+            .iter()
+            .map(|t| (self.flat[t[0]] + self.flat[t[1]] + self.flat[t[2]]) / 3.)
+    }
+
+    fn on_landmark(&self, source: &SettlementSource) -> bool {
+        source.works.overlaps_landmark(
+            (self.min + self.max) * 0.5,
+            DVec2::X,
+            (self.max - self.min) * 0.5,
+        )
+    }
+}
+
+impl<'a> Batch<'a> {
+    fn new(source: &'a SettlementSource, key: SettlementTileKey, layer: Layer) -> Self {
         let rect = key.rect();
         let lo = DVec2::from(rect.min_m);
-        let hi = lo + rect.size_m;
-        let frame = source.grid.spec.frame().basis();
+        let basis = source.grid.spec.frame().basis();
         let age = source.grid.spec.snapshot;
-        let year = age.calendar_year();
-        let centre_geo =
-            render_to_geo(frame.local_to_dir(lo.x + rect.size_m / 2., lo.y + rect.size_m / 2.));
+        let centre = lo + rect.size_m / 2.;
+        let centre_geo = render_to_geo(basis.local_to_dir(centre.x, centre.y));
         let style = style_at(centre_geo, age, Tier::Village);
         let kit = source
             .kits
             .kits
             .for_family(family_at(centre_geo, age, Tier::Village, style));
-        let family = source.kits.family(kit);
-        for row in rows[self.next..end]
-            .iter()
-            .filter(|r| active(r.start, r.end, year))
-        {
-            if row.style_only {
-                self.styles.insert(row.id, (row.form, row.inactive));
-                continue;
-            }
-            if curated_building(*layer, row.id)
-                .is_some_and(|id| source.works.landmarks().any(|p| p.entry.id == id))
-            {
-                continue;
-            }
-            let (form, inactive) = if matches!(row.form, 0 | 4) {
-                self.styles
-                    .get(&row.id)
-                    .copied()
-                    .unwrap_or((row.form, row.inactive))
-            } else {
-                (row.form, row.inactive)
-            };
-            let project = |delta: [i32; 2]| {
-                let geo = latlon_to_geo(
-                    (f64::from(row.lat) + f64::from(delta[1])) * 1e-7,
-                    (f64::from(row.lon) + f64::from(delta[0])) * 1e-7,
-                );
-                frame
-                    .dir_to_local(geo_to_render(geo))
-                    .map(|(x, z)| DVec2::new(x, z))
-            };
-            let Some(anchor) = project([0, 0]) else {
-                continue;
-            };
-            let point = row.polygons.is_empty();
-            let half = match form {
-                3 => 1.5,
-                4 => 3.,
-                5 => 6.,
-                6 => 10.,
-                _ => 4.,
-            };
-            let factory_point = point
-                && form == 12
-                && year >= super::industry::FACTORY_FROM_CE
-                && inactive == 0
-                && row.min_height == 0.;
-            let w = if row.width > 0. {
-                row.width / 2.
-            } else if factory_point {
-                10.
-            } else {
-                half
-            };
-            let l = if row.length > 0. {
-                row.length / 2.
-            } else if factory_point {
-                6.
-            } else {
-                half
-            };
-            // One quantization unit is at most 1.12 cm at the equator.
-            let reach = if point {
-                w.hypot(l)
-            } else {
-                row.polygons
-                    .iter()
-                    .flatten()
-                    .flatten()
-                    .map(|p| (f64::from(p[0]).abs() + f64::from(p[1]).abs()) * 0.0113)
-                    .fold(0., f64::max)
-            };
-            if key.distance_m(anchor) > SURVEY_REACH_M + reach {
-                continue;
-            }
-            let owns = anchor.cmpge(lo).all() && anchor.cmplt(hi).all();
-            // Curated models already occupy their landmark footprint.
-            if source
+        Batch {
+            source,
+            key,
+            layer,
+            lo,
+            hi: lo + rect.size_m,
+            basis,
+            age,
+            year: age.calendar_year(),
+            style,
+            kit,
+            family: source.kits.family(kit),
+        }
+    }
+
+    /// `row`'s location offset by `delta` quantization units, in the region frame.
+    fn project(&self, row: &Row, delta: [i32; 2]) -> Option<DVec2> {
+        let geo = latlon_to_geo(
+            (f64::from(row.lat) + f64::from(delta[1])) * 1e-7,
+            (f64::from(row.lon) + f64::from(delta[0])) * 1e-7,
+        );
+        self.basis
+            .dir_to_local(geo_to_render(geo))
+            .map(|(x, z)| DVec2::new(x, z))
+    }
+
+    /// Where `row` stands, unless it is out of this tile's reach or on a landmark.
+    fn site(&self, row: &Row, (form, inactive): (u8, u8)) -> Option<Site> {
+        let anchor = self.project(row, [0, 0])?;
+        let point = row.polygons.is_empty();
+        let factory_point = point
+            && form == 12
+            && self.year >= super::industry::FACTORY_FROM_CE
+            && inactive == 0
+            && row.min_height == 0.;
+        let (w, l) = point_half_extents(row, form, factory_point);
+        let reach = if point {
+            w.hypot(l)
+        } else {
+            polygon_reach(row)
+        };
+        // Curated models already occupy their landmark footprint.
+        if self.key.distance_m(anchor) > SURVEY_REACH_M + reach
+            || self
+                .source
                 .works
                 .overlaps_landmark(anchor, DVec2::X, DVec2::splat(0.1))
-            {
-                continue;
-            }
-            for p in 0..row.polygons.len().max(1) {
-                let (rings, triangles) = if point {
-                    (
-                        vec![vec![
-                            anchor + DVec2::new(-w, -l),
-                            anchor + DVec2::new(w, -l),
-                            anchor + DVec2::new(w, l),
-                            anchor + DVec2::new(-w, l),
-                        ]],
-                        vec![[0, 1, 2], [0, 2, 3]],
-                    )
-                } else {
-                    let rings: Option<Vec<Vec<_>>> = row.polygons[p]
-                        .iter()
-                        .map(|r| r.iter().map(|&v| project(v)).collect())
-                        .collect();
-                    let Some(rings) = rings else { continue };
-                    (rings, row.caps[p].clone())
-                };
-                let flat: Vec<_> = rings.iter().flatten().copied().collect();
-                let min = flat
-                    .iter()
-                    .copied()
-                    .fold(DVec2::splat(f64::INFINITY), DVec2::min);
-                let max = flat
-                    .iter()
-                    .copied()
-                    .fold(DVec2::splat(f64::NEG_INFINITY), DVec2::max);
-                if min.cmpgt(hi + SURVEY_REACH_M).any() || max.cmplt(lo - SURVEY_REACH_M).any() {
-                    continue;
-                }
-                if matches!(layer, Layer::Buildings | Layer::OsmBuildings)
-                    && row.min_height == 0.
-                    && self.roads.covers_landing(min, max, &flat, &triangles)
-                {
-                    continue;
-                }
-                if *layer == Layer::OsmBuildings {
-                    let centre = (min + max) * 0.5;
-                    // Test interior samples, avoiding mere contact at shared walls.
-                    if source
-                        .works
-                        .overlaps_landmark(centre, DVec2::X, (max - min) * 0.5)
-                        || self.prior.as_ref().is_some_and(|g| {
-                            !g.is_empty()
-                                && triangles.iter().any(|t| {
-                                    let p = (flat[t[0]] + flat[t[1]] + flat[t[2]]) / 3.;
-                                    g.near(p.x, p.y, 0.01)
-                                })
-                        })
-                    {
-                        continue;
-                    }
-                }
-                // Surveyed land behind a pier can be narrower than a terrain texel.
-                // Its low surface excludes boats but leaves dry buildings in place.
-                // Only full building outlines covered by measured decks are in
-                // this layer. Other buildings still pass the ordinary water test.
-                if *layer == Layer::ModernPiers && row.form != PIER_SHORE {
-                    let deck = row.form == 15;
-                    let level = if deck {
-                        let samples = flat.iter().copied().chain(
-                            triangles
-                                .iter()
-                                .map(|t| (flat[t[0]] + flat[t[1]] + flat[t[2]]) / 3.),
-                        );
-                        let Some(level) =
-                            pier_level(samples.map(|p| blended_water(&source.grid, p.x, p.y)))
-                        else {
-                            // No resolved water here. Leave dry lots and streets intact.
-                            continue;
-                        };
-                        self.pier_levels.insert(row.id, level);
-                        level
-                    } else if let Some(&level) = self.pier_levels.get(&row.group) {
-                        level
-                    } else {
-                        continue;
-                    };
-                    for t in &triangles {
-                        let face = t.map(|i| flat[i]);
-                        Arc::make_mut(&mut survey.ground).insert(face);
-                        if deck {
-                            Arc::make_mut(&mut survey.decks).insert(face);
-                        }
-                    }
-                    if owns {
-                        let solid = Solid::pier(rings, triangles, deck, row.height, level);
-                        let cell = (anchor / CHUNK_M).floor().as_ivec2();
-                        Arc::make_mut(&mut survey.chunks)
-                            .entry((cell.x, cell.y))
-                            .or_default()
-                            .buildings
-                            .push(solid);
-                    }
-                    continue;
-                }
-                if matches!(form, 7 | 8 | 13..=15)
-                    || (*layer == Layer::ModernPiers && form == PIER_SHORE)
-                {
-                    super::industry::project(
-                        source,
-                        key,
-                        survey,
-                        form,
-                        inactive != 0,
-                        !point,
-                        row.group,
-                        &rings,
-                        &flat,
-                        &triangles,
-                    );
-                    continue;
-                }
-                if form >= 9
-                    && source.works.overlaps_landmark(
-                        (min + max) * 0.5,
-                        DVec2::X,
-                        (max - min) * 0.5,
-                    )
-                {
-                    continue;
-                }
-                for t in &triangles {
-                    survey.reserve_building(t.map(|i| flat[i]), point);
-                }
-                // A site can extend beyond its owner's tile. Every relevant job needs these
-                // real outlines; only their mesh is exclusive to the anchor's owning tile.
-                if !point && let Some(outer) = rings.first() {
-                    Arc::make_mut(&mut survey.blocks).insert_outline(outer);
-                }
-                if !owns {
-                    continue;
-                }
-                if factory_point {
-                    use timefly_core::settlement::{
-                        Building, OrientedRect, architecture::Design, layout::MATERIAL_BAKED_BRICK,
-                    };
-                    let form = Design::Factory.form();
-                    let seed = (row.id ^ (row.id >> 32)) as u32;
-                    let climate = timefly_core::settlement::climate_at(
-                        &source.grid,
-                        age,
-                        anchor.x,
-                        anchor.y,
-                        seed,
-                    );
-                    let ground_m = flat
-                        .iter()
-                        .chain(std::iter::once(&anchor))
-                        .map(|p| drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0))
-                        .fold(f32::INFINITY, f32::min)
-                        - super::tiles::BUILDING_EMBED_M;
-                    placed.push(super::tiles::PlacedBuilding {
-                        building: Building {
-                            form,
-                            material: MATERIAL_BAKED_BRICK,
-                            footprint: OrientedRect {
-                                centre: anchor.to_array(),
-                                half: [w, l],
-                                yaw: 0.,
-                            },
-                            height_m: if row.height > 0. { row.height } else { 12. },
-                        },
-                        ground_m,
-                        seed,
-                        kit,
-                        mesh: family.mesh(form, climate),
-                        platform_base_m: None,
-                        stone_platform: false,
-                        temperate: climate == timefly_core::settlement::Climate::Temperate,
-                        band: super::tiles::Band::Any,
-                    });
-                    continue;
-                }
-                let material = if matches!(form, 3..=6) {
-                    family.material(timefly_core::settlement::layout::MATERIAL_MONUMENT)
-                } else {
-                    &family.materials[(row.id as usize / 4) % family.materials.len()]
-                };
-                let top = row.top(form);
-                let roof_shape = match (row.roof_shape, point, form) {
-                    (0, _, 9..=12 | 16) => 2,
-                    (0, true, 3..=4) => 4,
-                    (0, true, 5) => 2,
-                    (0, _, 0)
-                        if matches!(
-                            style,
-                            timefly_core::settlement::Style::Medieval
-                                | timefly_core::settlement::Style::Colonial
-                        ) =>
-                    {
-                        2
-                    }
-                    (shape, _, _) => shape,
-                };
-                let roof_rise = if row.roof_height > 0. {
-                    row.roof_height
-                } else {
-                    (top - row.min_height) * 0.25
-                };
-                let centre = (min + max) * 0.5;
-                let sample = |p: DVec2| drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
-                let base = sample(centre);
-                let foundation_m = if row.min_height > 0. {
-                    base + row.min_height
-                } else {
-                    flat.iter().map(|&p| sample(p)).fold(base, f32::min) - 0.35
-                };
-                let roof = tinted(material.roof.palette(), material.roof_tint);
-                if !point {
-                    survey.painted_blocks.insert_outline(&rings[0]);
-                    let raster = Arc::make_mut(&mut survey.roofs);
-                    for triangle in &triangles {
-                        raster.triangle(triangle.map(|i| flat[i]), roof, false);
-                    }
-                }
-                let cell = (anchor / CHUNK_M).floor().as_ivec2();
-                Arc::make_mut(&mut survey.chunks)
-                    .entry((cell.x, cell.y))
-                    .or_default()
-                    .buildings
-                    .push(Solid {
-                        rings,
-                        triangles,
-                        base: row.min_height,
-                        top,
-                        ground_m: base,
-                        foundation_m,
-                        form,
-                        point,
-                        roof_shape,
-                        roof_rise: roof_rise.min((top - row.min_height) * 0.9),
-                        facade: survey_facade(row, form, age, top, material.wall),
-                        wall: match (form, inactive, year >= 1800.) {
-                            (9..=12 | 16, 1, _) => [122, 119, 110],
-                            (12, _, true) => [156, 98, 77],
-                            _ => tinted(material.wall.palette(), material.wall_tint),
-                        },
-                        roof,
-                    });
+        {
+            return None;
+        }
+        Some(Site {
+            anchor,
+            point,
+            form,
+            inactive,
+            factory_point,
+            w,
+            l,
+            owns: anchor.cmpge(self.lo).all() && anchor.cmplt(self.hi).all(),
+        })
+    }
+
+    /// Polygon `p` of `row`, or a point's square, unless it lies beyond the tile's reach.
+    fn outline(&self, row: &Row, site: &Site, p: usize) -> Option<Outline> {
+        let (rings, triangles) = if site.point {
+            let (a, w, l) = (site.anchor, site.w, site.l);
+            (
+                vec![vec![
+                    a + DVec2::new(-w, -l),
+                    a + DVec2::new(w, -l),
+                    a + DVec2::new(w, l),
+                    a + DVec2::new(-w, l),
+                ]],
+                vec![[0, 1, 2], [0, 2, 3]],
+            )
+        } else {
+            let rings: Option<Vec<Vec<_>>> = row.polygons[p]
+                .iter()
+                .map(|r| r.iter().map(|&v| self.project(row, v)).collect())
+                .collect();
+            (rings?, row.caps[p].clone())
+        };
+        let flat: Vec<_> = rings.iter().flatten().copied().collect();
+        let min = flat
+            .iter()
+            .copied()
+            .fold(DVec2::splat(f64::INFINITY), DVec2::min);
+        let max = flat
+            .iter()
+            .copied()
+            .fold(DVec2::splat(f64::NEG_INFINITY), DVec2::max);
+        if min.cmpgt(self.hi + SURVEY_REACH_M).any() || max.cmplt(self.lo - SURVEY_REACH_M).any() {
+            return None;
+        }
+        Some(Outline {
+            rings,
+            triangles,
+            flat,
+            min,
+            max,
+        })
+    }
+
+    /// A works building drawn from the kit for a point mapped as a factory.
+    fn factory(&self, row: &Row, site: &Site, flat: &[DVec2]) -> super::tiles::PlacedBuilding {
+        use timefly_core::settlement::{
+            Building, OrientedRect, architecture::Design, layout::MATERIAL_BAKED_BRICK,
+        };
+        let (source, anchor) = (self.source, site.anchor);
+        let form = Design::Factory.form();
+        let seed = (row.id ^ (row.id >> 32)) as u32;
+        let climate =
+            timefly_core::settlement::climate_at(&source.grid, self.age, anchor.x, anchor.y, seed);
+        let ground_m = flat
+            .iter()
+            .chain(std::iter::once(&anchor))
+            .map(|p| drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0))
+            .fold(f32::INFINITY, f32::min)
+            - super::tiles::BUILDING_EMBED_M;
+        super::tiles::PlacedBuilding {
+            building: Building {
+                form,
+                material: MATERIAL_BAKED_BRICK,
+                footprint: OrientedRect {
+                    centre: anchor.to_array(),
+                    half: [site.w, site.l],
+                    yaw: 0.,
+                },
+                height_m: if row.height > 0. { row.height } else { 12. },
+            },
+            ground_m,
+            seed,
+            kit: self.kit,
+            mesh: self.family.mesh(form, climate),
+            platform_base_m: None,
+            stone_platform: false,
+            temperate: climate == timefly_core::settlement::Climate::Temperate,
+            band: super::tiles::Band::Any,
+        }
+    }
+
+    /// The mapped solid for an owned outline, painting its roof into the survey.
+    fn solid(&self, row: &Row, site: &Site, outline: Outline, survey: &mut Survey) -> Solid {
+        let Outline {
+            rings,
+            triangles,
+            flat,
+            min,
+            max,
+        } = outline;
+        let (form, point) = (site.form, site.point);
+        let family = self.family;
+        let material = if matches!(form, 3..=6) {
+            family.material(timefly_core::settlement::layout::MATERIAL_MONUMENT)
+        } else {
+            &family.materials[(row.id as usize / 4) % family.materials.len()]
+        };
+        let top = row.top(form);
+        let roof_rise = if row.roof_height > 0. {
+            row.roof_height
+        } else {
+            (top - row.min_height) * 0.25
+        };
+        let sample =
+            |p: DVec2| drawn_ground_m(&self.source.grid, &self.source.settings, p.x, p.y, 0);
+        let base = sample((min + max) * 0.5);
+        let foundation_m = if row.min_height > 0. {
+            base + row.min_height
+        } else {
+            flat.iter().map(|&p| sample(p)).fold(base, f32::min) - 0.35
+        };
+        let roof = tinted(material.roof.palette(), material.roof_tint);
+        if !point {
+            survey.painted_blocks.insert_outline(&rings[0]);
+            let raster = Arc::make_mut(&mut survey.roofs);
+            for triangle in &triangles {
+                raster.triangle(triangle.map(|i| flat[i]), roof, false);
             }
         }
-        self.next = end;
-        if self.next == rows.len() {
-            self.pier_levels.clear();
-            self.frames.pop();
-            self.next = 0;
+        Solid {
+            rings,
+            triangles,
+            base: row.min_height,
+            top,
+            ground_m: base,
+            foundation_m,
+            form,
+            point,
+            roof_shape: roof_shape(row.roof_shape, point, form, self.style),
+            roof_rise: roof_rise.min((top - row.min_height) * 0.9),
+            facade: survey_facade(row, form, self.age, top, material.wall),
+            wall: wall_colour(form, site.inactive, self.year, material),
+            roof,
         }
+    }
+}
+
+/// Half the width and length of a point's square: measured, a factory's, or by form.
+fn point_half_extents(row: &Row, form: u8, factory_point: bool) -> (f64, f64) {
+    let half = match form {
+        3 => 1.5,
+        4 => 3.,
+        5 => 6.,
+        6 => 10.,
+        _ => 4.,
+    };
+    let side = |measured: f64, factory: f64| {
+        if measured > 0. {
+            measured / 2.
+        } else if factory_point {
+            factory
+        } else {
+            half
+        }
+    };
+    (side(row.width, 10.), side(row.length, 6.))
+}
+
+/// How far `row`'s polygons reach from its anchor, in metres (over-estimated).
+fn polygon_reach(row: &Row) -> f64 {
+    // One quantization unit is at most 1.12 cm at the equator.
+    row.polygons
+        .iter()
+        .flatten()
+        .flatten()
+        .map(|p| (f64::from(p[0]).abs() + f64::from(p[1]).abs()) * 0.0113)
+        .fold(0., f64::max)
+}
+
+/// The roof drawn for a mapped `shape` (0 when unmapped) of `form`.
+fn roof_shape(shape: u8, point: bool, form: u8, style: timefly_core::settlement::Style) -> u8 {
+    use timefly_core::settlement::Style;
+    match (shape, point, form) {
+        (0, _, 9..=12 | 16) => 2,
+        (0, true, 3..=4) => 4,
+        (0, true, 5) => 2,
+        (0, _, 0) if matches!(style, Style::Medieval | Style::Colonial) => 2,
+        (shape, _, _) => shape,
+    }
+}
+
+/// Wall colour: grey for disused works, brick for industrial-age factories, else the kit's.
+fn wall_colour(form: u8, inactive: u8, year: f64, material: &super::kits::KitMaterial) -> [u8; 3] {
+    match (form, inactive, year >= 1800.) {
+        (9..=12 | 16, 1, _) => [122, 119, 110],
+        (12, _, true) => [156, 98, 77],
+        _ => tinted(material.wall.palette(), material.wall_tint),
     }
 }
 

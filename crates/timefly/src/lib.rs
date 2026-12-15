@@ -26,7 +26,6 @@ pub mod diagnostics;
 mod downloads;
 pub mod flight_input;
 pub mod fly_camera;
-pub mod geometry;
 pub mod globe;
 pub mod globe_flight;
 pub mod gpu;
