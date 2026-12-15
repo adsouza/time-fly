@@ -12,7 +12,7 @@ use timefly_core::{
 const REACH: f64 = 280.;
 
 #[derive(Clone, Copy)]
-pub(super) struct Landing {
+pub struct Landing {
     point: DVec2,
     outward: DVec2,
     width: f64,
@@ -442,7 +442,7 @@ impl Network {
     // A mapped building can start outside a landmark but extend back
     // over the end of its deck (the Brooklyn terminal in 1883). Check
     // the actual triangles so that courtyards remain open.
-    pub(in crate::settlement) fn covers_landing(
+    pub fn covers_landing(
         &self,
         min: DVec2,
         max: DVec2,
@@ -461,11 +461,7 @@ impl Network {
         })
     }
 
-    pub(in crate::settlement) fn collect_landings(
-        &mut self,
-        source: &SettlementSource,
-        key: SettlementTileKey,
-    ) {
+    pub fn collect_landings(&mut self, source: &SettlementSource, key: SettlementTileKey) {
         for site in source.works.landmarks() {
             landings(site, |end| {
                 if key.distance_m(end.point) <= REACH + end.width {
@@ -475,7 +471,7 @@ impl Network {
         }
     }
 
-    pub(super) fn draw_landings(
+    pub fn draw_landings(
         &mut self,
         source: &SettlementSource,
         key: SettlementTileKey,
@@ -490,7 +486,7 @@ impl Network {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::settlement::tiles::mapped_neighbour_tests::flat_source_at;
+    use crate::test_support::flat_source_at;
     use timefly_core::{
         deep_time::YearsBp,
         geo::{geo_to_render, latlon_to_geo},

@@ -1,4 +1,4 @@
-"""Find clashes with the same ground-level street strips as settlement/roads.rs."""
+"""Find clashes with the same ground-level street strips as timefly_settlement/src/roads.rs."""
 
 from functools import cache
 import json

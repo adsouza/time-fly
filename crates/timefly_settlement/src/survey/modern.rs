@@ -1,12 +1,13 @@
 //! Compact present-day Overture wings. The compressed frame and its 18-byte
 //! records are shared by every tile whose generated buildings could reach it.
 use super::{Frame, Inputs, SURVEY_REACH_M, SettlementTileKey};
-use bevy::{log::error, math::DVec2};
+use bevy_math::DVec2;
 use std::io;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::settlement::city::skyline;
 use timefly_core::settlement::{Building, OrientedRect};
+use tracing::error;
 
 // TMB2: centre (1e-7 degrees), half axes (dm), clockwise bearing from
 // geographic north (tenths of a degree) along the first axis, top and base
@@ -15,7 +16,7 @@ const ROW_BYTES: usize = 18;
 const PART: u16 = 1 << 15;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(super) struct Wing {
+pub struct Wing {
     lon: i32,
     lat: i32,
     length: u16,
@@ -104,11 +105,11 @@ fn building(row: &Wing, basis: &FrameBasis, key: SettlementTileKey) -> Option<Bu
 }
 
 impl Inputs {
-    pub(in crate::settlement) fn has_modern(&self) -> bool {
+    pub fn has_modern(&self) -> bool {
         !self.modern.is_empty()
     }
 
-    pub(in crate::settlement) fn step_modern(
+    pub fn step_modern(
         &mut self,
         basis: &FrameBasis,
         key: SettlementTileKey,
@@ -148,7 +149,7 @@ impl Inputs {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::settlement::survey::Pack;
+    use crate::survey::Pack;
     use timefly_core::region::frame::RegionFrame;
     use timefly_core::settlement::city::survey::{frame_covers, nearby_modern_building_packs};
     use timefly_core::settlement::layout::{FORM_HOUSE, FORM_STEPPED};
@@ -164,7 +165,7 @@ mod tests {
     };
 
     impl Inputs {
-        pub(in crate::settlement) fn with_modern_test_rows(rows: &[(Option<u16>, u16)]) -> Self {
+        pub fn with_modern_test_rows(rows: &[(Option<u16>, u16)]) -> Self {
             Self {
                 modern: vec![std::sync::Arc::new(Frame {
                     bounds: None,
@@ -273,8 +274,8 @@ mod tests {
 
     #[test]
     fn shipped_toronto_frames_are_spatially_indexed_and_present_only() {
-        let assets =
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/modern-buildings");
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../timefly/assets/modern-buildings");
         let at = |year| nearby_modern_building_packs(43.64, -79.39, 0.005, year);
         assert!(at(2025.99).is_empty() && at(2027.).is_empty());
         let mut nearby = 0;

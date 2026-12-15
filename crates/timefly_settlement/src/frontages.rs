@@ -1,7 +1,7 @@
 //! Put generated lots and block masses on the active mapped street frontage before
 //! water fitting. Source buildings, designed city plans and grade-separated roads retain
 //! their own geometry.
-use bevy::math::DVec2;
+use bevy_math::DVec2;
 use std::collections::HashMap;
 use std::f64::consts::{FRAC_PI_2, FRAC_PI_4};
 use timefly_core::region::frame::FrameBasis;
@@ -21,7 +21,7 @@ struct Street {
 }
 
 #[derive(Debug, Clone, Default)]
-pub(super) struct StreetFrontages {
+pub struct StreetFrontages {
     streets: Vec<Street>,
     cells: HashMap<(i32, i32), Vec<usize>>,
 }
@@ -44,7 +44,7 @@ impl StreetFrontages {
     }
 
     /// Surface streets in the district, once per segment even across index cells.
-    pub(super) fn nearby(
+    pub fn nearby(
         &self,
         centre: DVec2,
         radius: f64,
@@ -65,7 +65,7 @@ impl StreetFrontages {
     /// A narrow, low measured house may take the rowhouse finish if a
     /// street identifies its front. Only permute axes and reverse direction,
     /// preserving all four measured lot corners and the reported height.
-    pub(super) fn brownstone(
+    pub fn brownstone(
         &self,
         mut lot: OrientedRect,
         height: f32,
@@ -210,7 +210,7 @@ fn transformed(rect: OrientedRect, old: &OrientedRect, new: &OrientedRect) -> Or
 /// A city block and its near-detail houses get the same rigid transform. A block
 /// spanning an intersection can be left out while eligible individual lots still fit.
 #[derive(Clone)]
-pub(super) struct StreetFit {
+pub struct StreetFit {
     pub site: Site,
     pub layout: Layout,
     carry: SiteCarry,
@@ -256,7 +256,7 @@ impl StreetFit {
     }
     pub fn step(
         &mut self,
-        survey: &super::survey::Survey,
+        survey: &crate::survey::Survey,
         basis: &FrameBasis,
         budget: usize,
     ) -> bool {
@@ -272,7 +272,7 @@ impl StreetFit {
                 self.houses[i - self.masses.len()]
             };
             if !mass
-                && (super::tiles::city_landmark(&b)
+                && (crate::tiles::city_landmark(&b)
                     || matches!(b.form, FORM_MOUND | FORM_PALISADE | FORM_SPHERE))
             {
                 self.layout.buildings.push(b);

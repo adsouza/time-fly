@@ -9,14 +9,14 @@ const RAMP: u8 = 16;
 const TWO_WAY: u8 = 32;
 
 #[derive(Clone)]
-pub(super) struct Profile {
+pub struct Profile {
     flags: u8,
     // Fifths of a metre above the local surface, one per original vertex.
     heights: [u8; 32],
     cuts: [i8; 2],
 }
 
-pub(super) fn read_profiles(mut bytes: &[u8], roads: &mut [Road]) -> std::io::Result<()> {
+pub fn read_profiles(mut bytes: &[u8], roads: &mut [Road]) -> std::io::Result<()> {
     let bad = std::io::ErrorKind::InvalidData;
     while !bytes.is_empty() {
         let [index, flags, rest @ ..] = bytes else {
@@ -58,28 +58,28 @@ pub(super) fn read_profiles(mut bytes: &[u8], roads: &mut [Road]) -> std::io::Re
 }
 
 #[derive(Clone, Debug)]
-pub(in crate::settlement) struct Span {
-    pub(in crate::settlement) corners: [Vec3; 4],
-    lanes: u8,
-    colour: [u8; 3],
-    two_way: bool,
-    station: f32,
-    length: f32,
-    deck: bool,
-    column: Option<Column>,
+pub struct Span {
+    pub corners: [Vec3; 4],
+    pub(crate) lanes: u8,
+    pub(crate) colour: [u8; 3],
+    pub(crate) two_way: bool,
+    pub(crate) station: f32,
+    pub(crate) length: f32,
+    pub(crate) deck: bool,
+    pub(crate) column: Option<Column>,
 }
 
 // The shaft extends to the bed, but the level used to reject columns
 // crossing a lower road is measured above the surface (including water).
 #[derive(Clone, Copy, Debug)]
-pub(in crate::settlement) struct Column {
+pub struct Column {
     pub top: Vec3,
     pub floor: f32,
     pub lift: f32,
 }
 
 // Intersect the two offset edges at a bend. Limit the mitre at hairpins.
-pub(super) fn join(axis: DVec2, neighbour: Option<DVec2>, cut: i8) -> DVec2 {
+pub fn join(axis: DVec2, neighbour: Option<DVec2>, cut: i8) -> DVec2 {
     let Some(other) = neighbour else {
         return axis.perp() + axis * (f64::from(cut) / 64.);
     };
@@ -160,7 +160,7 @@ impl Profile {
         }
     }
 
-    pub(super) fn project(
+    pub fn project(
         &self,
         source: &SettlementSource,
         key: SettlementTileKey,
@@ -268,7 +268,7 @@ fn motorway_end(id: &str, x: f64, z: f64, lift: f64) -> Option<(f64, f64)> {
 // Keep the baked profile as a lower bound. Connected ordinary bridges can
 // raise a junction after this segment's frame has already been read.
 #[derive(Clone)]
-pub(super) struct Segment {
+pub struct Segment {
     pub start: DVec2,
     pub end: DVec2,
     pub lifts: [f64; 2],
@@ -281,7 +281,7 @@ pub(super) struct Segment {
 }
 
 impl Segment {
-    pub(super) fn draw(
+    pub fn draw(
         self,
         source: &SettlementSource,
         key: SettlementTileKey,
@@ -403,7 +403,7 @@ impl Segment {
 }
 
 // All road frames and mapped footprints must have arrived before testing columns.
-pub(in crate::settlement) fn check_columns(survey: &mut Survey) {
+pub fn check_columns(survey: &mut Survey) {
     let levels = std::mem::take(&mut survey.freeway_levels);
     if levels.is_empty() {
         return;
@@ -430,11 +430,7 @@ pub(in crate::settlement) fn check_columns(survey: &mut Survey) {
 }
 
 impl Span {
-    pub(in crate::settlement) fn ordinary(
-        corners: [Vec3; 4],
-        colour: [u8; 3],
-        column: Option<Column>,
-    ) -> Self {
+    pub fn ordinary(corners: [Vec3; 4], colour: [u8; 3], column: Option<Column>) -> Self {
         Self {
             corners,
             colour,
@@ -483,7 +479,7 @@ impl Span {
         }
     }
 
-    pub(in crate::settlement) fn draw(
+    pub fn draw(
         &self,
         origin: DVec2,
         meshes: &mut HashMap<[u8; 3], Builder>,
@@ -647,7 +643,7 @@ mod tests {
 
     #[test]
     fn rail_clearance_reaches_both_renderers_and_leaves_historical_roads_alone() {
-        use crate::settlement::tiles::mapped_neighbour_tests::flat_source_at;
+        use crate::test_support::flat_source_at;
         use timefly_core::deep_time::YearsBp;
         // The long, raised segment northwest of Grandview Cut crosses both
         // tracks about three quarters of the way along its length.
@@ -689,7 +685,7 @@ mod tests {
 
     #[test]
     fn a_profiled_ramp_meets_an_ordinary_bridge_in_either_frame_order() {
-        use crate::settlement::tiles::mapped_neighbour_tests::flat_source_at;
+        use crate::test_support::flat_source_at;
         // On the Chongqing ramp the baked MR2 grade ends at zero,
         // on the first vertex of an ordinary bridge in a separate frame.
         let source = flat_source_at(0., 0., 30.);
@@ -727,50 +723,6 @@ mod tests {
             assert!((ramp_tip.corners[1].y - 36.63).abs() < 0.01);
             assert!(ramp_tip.corners[1].distance(bridge_start.corners[0]) < 0.01);
         }
-    }
-
-    #[test]
-    fn freeway_checks_the_rotated_cap_and_the_grade_at_the_crossing() {
-        let span = Span {
-            corners: [
-                Vec3::new(-5., 13., -8.),
-                Vec3::new(5., 13., -8.),
-                Vec3::new(5., 13., 8.),
-                Vec3::new(-5., 13., 8.),
-            ],
-            station: 0.,
-            length: 10.,
-            lanes: 4,
-            colour: [70, 74, 78],
-            two_way: false,
-            deck: true,
-            column: Some(Column {
-                top: Vec3::Y * 13.,
-                floor: 0.,
-                lift: 12.8,
-            }),
-        };
-        let mut obstacles = Vec::new();
-        let support = span
-            .draw(
-                DVec2::ZERO,
-                &mut HashMap::new(),
-                &mut Builder::default(),
-                &mut obstacles,
-            )
-            .unwrap();
-        assert!(obstacles.iter().all(|o| matches!(o, Obstacle::Slab { .. })));
-        let blocked = |a, b| {
-            let mut rails = crate::railways::RailBeds::default();
-            rails.add(a, b);
-            support.blocked(&rails)
-        };
-        // The cap runs along Z. The shaft alone misses this elevated line.
-        assert!(blocked(Vec3::new(-15., 8., 6.), Vec3::new(15., 8., 6.)));
-        assert!(!blocked(Vec3::new(6., 8., -15.), Vec3::new(6., 8., 15.)));
-        assert!(!blocked(Vec3::new(-15., 0., 6.), Vec3::new(15., 0., 6.)));
-        assert!(!blocked(Vec3::new(-20., 8., 0.), Vec3::new(20., 28., 0.)));
-        assert!(blocked(Vec3::new(20., 16., 0.), Vec3::new(-20., 0., 0.)));
     }
 
     #[test]

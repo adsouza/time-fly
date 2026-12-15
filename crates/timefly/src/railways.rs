@@ -6,10 +6,9 @@ mod bridge;
 #[cfg(test)]
 mod build_tests;
 mod cable;
-mod clearance;
 mod historical;
 use crate::application::flight::FlyEye;
-pub(crate) use clearance::Clearance;
+pub(crate) use timefly_core::works::Clearance;
 mod mountain;
 mod piers;
 mod streetcars;

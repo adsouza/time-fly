@@ -91,7 +91,7 @@ jobs:
             gh api --paginate "repos/$GH_REPO/pulls/$PR/files?per_page=100" --jq '.[].filename' \
               >"$RUNNER_TEMP/files.txt"
             echo "$(wc -l <"$RUNNER_TEMP/files.txt") changed files"
-            if grep -qE '^(\.github/actions/(modern|historical)-surveys/|data/(osm/history/|modern/|historical/)|crates/timefly/src/(downloads|settlement/(survey|roads)|asset_retry.rs)|crates/timefly_core/src/settlement/city/survey|data/(buildings|roads|industry|landmarks/ohm)/|packaging/(check_survey_bundles.py|modern_road_codec.py|fetch_osm_history.py|fetch_modern.py|fetch_historical.py|survey_packs.py|linux/stage-slim.sh))' "$RUNNER_TEMP/files.txt"; then
+            if grep -qE '^(\.github/actions/(modern|historical)-surveys/|data/(osm/history/|modern/|historical/)|crates/timefly/src/(downloads|settlement/(survey|roads)|asset_retry.rs)|crates/timefly_settlement/src/(survey|roads)|crates/timefly_core/src/settlement/city/survey|data/(buildings|roads|industry|landmarks/ohm)/|packaging/(check_survey_bundles.py|modern_road_codec.py|fetch_osm_history.py|fetch_modern.py|fetch_historical.py|survey_packs.py|linux/stage-slim.sh))' "$RUNNER_TEMP/files.txt"; then
               surveys=true
             fi
             if ! grep -vE '^docs/|\.md$' "$RUNNER_TEMP/files.txt"; then
@@ -366,13 +366,13 @@ jobs:
         run: |
           set -o pipefail
           run_survey_test() {
-            cargo test --locked --profile ci-test -p timefly --lib -- --ignored --exact "$1" | tee "$RUNNER_TEMP/survey-result"
+            cargo test --locked --profile ci-test -p "$1" --lib -- --ignored --exact "$2" | tee "$RUNNER_TEMP/survey-result"
             grep -Fq 'test result: ok. 1 passed; 0 failed;' "$RUNNER_TEMP/survey-result"
           }
-          run_survey_test downloads::tests::buildings_then_offline
+          run_survey_test timefly downloads::tests::buildings_then_offline
           python3 packaging/fetch_osm_history.py crates/timefly/assets
           python3 packaging/check_survey_bundles.py crates/timefly/assets
-          run_survey_test settlement::survey::tests::dated_osm_adds_a_chapel_and_a_road_only_during_their_intervals
+          run_survey_test timefly_settlement survey::tests::dated_osm_adds_a_chapel_and_a_road_only_during_their_intervals
 
       - name: Save incremental build state
         if: matrix.save && github.ref == 'refs/heads/main' && steps.incremental.outputs.cache-hit != 'true'

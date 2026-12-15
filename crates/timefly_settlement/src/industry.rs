@@ -1,5 +1,5 @@
 //! Dated yards, excavations and piers follow the terrain within each streamed tile.
-use bevy::{math::DVec2, prelude::*};
+use crate::prelude::*;
 use std::{collections::HashMap, sync::Arc};
 use timefly_core::maritime::harbours::{Shore, WaterAt, drawn_water_depth, mapped_shore};
 use timefly_core::settlement::Building;
@@ -11,17 +11,17 @@ use timefly_core::settlement::layout::{
 use timefly_core::terrain::swash::{SWASH_MAX_AMPLITUDE_M, swash_crest_m};
 use timefly_core::terrain::{blended_surface_m, blended_water, drawn_ground_m};
 
-use super::survey::{CHUNK_M, Survey};
-use super::tiles::{Band, SettlementSource, SettlementTileKey};
-use crate::scene::SHORE_HEIGHT_M;
-use crate::scene::SITE_REACH_M;
+use crate::reach::SHORE_HEIGHT_M;
+use crate::reach::SITE_REACH_M;
+use crate::survey::{CHUNK_M, Survey};
+use crate::tiles::{Band, SettlementSource, SettlementTileKey};
 use timefly_landmarks::geometry::Builder;
 
 /// A sawtooth hall and stack stand for an industrial-era works. Older uses keep their dated forms.
-pub(super) const FACTORY_FROM_CE: f64 = 1800.;
+pub const FACTORY_FROM_CE: f64 = 1800.;
 
 /// Mapped land at pier entrances that can be lost to the coarse terrain mesh.
-pub(super) const PIER_SHORE: u8 = 18;
+pub const PIER_SHORE: u8 = 18;
 
 // Allow for water.wesl's distance-dependent depth bias in aerial views.
 // Surveyed land ends a step below the deck at the last wet triangle.
@@ -50,7 +50,7 @@ fn shore_face(
 }
 
 #[derive(Default, Clone, Debug)]
-pub(super) struct FactoryZones {
+pub struct FactoryZones {
     pub area: Arc<SurveyGround>,
     boundary: Arc<SurveyGround>,
 }
@@ -65,7 +65,7 @@ impl FactoryZones {
         if !urban
             || matches!(band, Band::CityHouse | Band::Detached)
             || !matches!(b.form, FORM_HOUSE | FORM_COURTYARD_HOUSE | FORM_SHELTER)
-            || super::tiles::city_landmark(&b)
+            || crate::tiles::city_landmark(&b)
             || self.boundary.overlaps(&b.footprint)
         {
             return None;
@@ -93,7 +93,7 @@ impl FactoryZones {
 }
 
 #[derive(Clone, Debug)]
-pub(super) struct Surface {
+pub struct Surface {
     face: [Vec3; 3],
     // Surveyed banks use the region terrain material.
     colour: Option<[u8; 3]>,
@@ -165,7 +165,7 @@ fn edge_shore(ring: &[DVec2], water: WaterAt) -> Option<Shore> {
 }
 
 #[allow(clippy::too_many_arguments)]
-pub(super) fn project(
+pub fn project(
     source: &SettlementSource,
     key: SettlementTileKey,
     survey: &mut Survey,
@@ -192,7 +192,7 @@ pub(super) fn project(
         && s.at_m.cmpge(lo).all()
         && s.at_m.cmplt(hi).all()
     {
-        debug!(group, ?s, "surveyed pier at dated shore");
+        tracing::debug!(group, ?s, "surveyed pier at dated shore");
     }
     if let Some(s) = shore
         && s.at_m.cmpge(lo).all()
@@ -221,7 +221,7 @@ pub(super) fn project(
         let boundary = Arc::make_mut(&mut survey.factory_zones.boundary);
         for ring in rings {
             for (&a, &b) in ring.iter().zip(ring.iter().cycle().skip(1)) {
-                if let Some((a, b)) = super::roads::clip(a, b, lo - SITE_REACH_M, hi + SITE_REACH_M)
+                if let Some((a, b)) = crate::roads::clip(a, b, lo - SITE_REACH_M, hi + SITE_REACH_M)
                 {
                     boundary.insert([a, b, b]);
                 }

@@ -2,7 +2,8 @@
 use std::hash::{DefaultHasher, Hash, Hasher};
 
 use super::*;
-use crate::settlement::tiles::{PlacedBuilding, mapped_neighbour_tests::flat_source_at};
+use crate::test_support::flat_source_at;
+use crate::tiles::PlacedBuilding;
 
 // Beside the Space Needle, whose curated model displaces mapped outlines.
 const LAT: f64 = 47.6205;
@@ -70,7 +71,7 @@ fn key_of(source: &SettlementSource) -> SettlementTileKey {
     let anchor = row(0, 0., 0.);
     let geo = latlon_to_geo(f64::from(anchor.lat) * 1e-7, f64::from(anchor.lon) * 1e-7);
     let (x, z) = basis.dir_to_local(geo_to_render(geo)).unwrap();
-    let tile = crate::scene::SETTLEMENT_TILE_M;
+    let tile = crate::reach::SETTLEMENT_TILE_M;
     SettlementTileKey {
         ix: (x / tile).floor() as i64,
         iz: (z / tile).floor() as i64,

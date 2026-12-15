@@ -5791,9 +5791,13 @@ dependencies = [
  "bevy_math",
  "bevy_mesh",
  "bevy_transform",
+ "ruzstd",
+ "serde",
  "serde_json",
  "timefly_core",
+ "timefly_landmarks",
  "timefly_texgen",
+ "tracing",
 ]
 
 [[package]]

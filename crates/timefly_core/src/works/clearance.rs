@@ -2,13 +2,13 @@
 //! describes a minimum height at a fraction of an *unclipped* survey edge.
 //! The same grade continues through both endpoint nodes and into adjacent
 //! frames. No dependency on which network streamed in first.
-use super::DVec2;
+use bevy_math::DVec2;
 
 const ROAD: &[u8] = include_bytes!("../../../../data/roads/modern/road-clearance.bin");
 const RAIL: &[u8] = include_bytes!("../../../../data/roads/modern/rail-clearance.bin");
 
 #[derive(Clone, Copy, Debug, Default)]
-pub(crate) struct Clearance {
+pub struct Clearance {
     records: &'static [[u8; 20]],
     start: f64,
     span: f64,
@@ -16,7 +16,7 @@ pub(crate) struct Clearance {
 }
 
 impl Clearance {
-    pub(super) const EMPTY: Self = Self {
+    pub const EMPTY: Self = Self {
         records: &[],
         start: 0.,
         span: 1.,
@@ -39,7 +39,7 @@ impl Clearance {
         }
     }
 
-    pub(crate) fn rail(points: [[f64; 2]; 2], length: f64) -> Self {
+    pub fn rail(points: [[f64; 2]; 2], length: f64) -> Self {
         let key = points.map(|[lat, lon]| {
             [
                 (lon * 1e5).round() as i32 * 100,
@@ -49,11 +49,11 @@ impl Clearance {
         Self::lookup(RAIL, key, length * 0.05)
     }
 
-    pub(crate) fn road(points: [[i32; 2]; 2], length: f64) -> Self {
+    pub fn road(points: [[i32; 2]; 2], length: f64) -> Self {
         Self::lookup(ROAD, points, length * 0.08)
     }
 
-    pub(crate) fn clip(self, lo: f64, hi: f64) -> Self {
+    pub fn clip(self, lo: f64, hi: f64) -> Self {
         Self {
             start: self.start + self.span * lo,
             span: self.span * (hi - lo),
@@ -61,7 +61,7 @@ impl Clearance {
         }
     }
 
-    pub(crate) fn on_segment(self, [a, b]: [DVec2; 2], [p, q]: [DVec2; 2]) -> Self {
+    pub fn on_segment(self, [a, b]: [DVec2; 2], [p, q]: [DVec2; 2]) -> Self {
         if self.is_empty() {
             return self;
         }
@@ -69,11 +69,11 @@ impl Clearance {
         self.clip((p - a).dot(axis), (q - a).dot(axis))
     }
 
-    pub(crate) fn is_empty(self) -> bool {
+    pub fn is_empty(self) -> bool {
         self.records.is_empty()
     }
 
-    pub(crate) fn at(self, t: f64) -> f64 {
+    pub fn at(self, t: f64) -> f64 {
         let u = self.start + self.span * t;
         self.records.iter().fold(0_f64, |height, r| {
             let station = f64::from(u16::from_le_bytes([r[16], r[17]])) / 65535.;
@@ -86,7 +86,6 @@ impl Clearance {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::railways::urban::{Style, Survey};
 
     #[test]
     fn shipped_constraints_are_sorted_and_searchable_on_both_networks() {
@@ -129,17 +128,5 @@ mod tests {
         assert!((clipped.at(0.5) - road.at(0.75)).abs() < 1e-6);
         assert!(road.at(0.) < road.at(0.75) && road.at(1.) < road.at(0.75));
         assert!(road.at(0.75) - road.at(0.) <= 0.08 * 69. * 0.75 + 1e-6);
-    }
-
-    #[test]
-    fn burnaby_carries_the_train_above_the_freeway_after_tile_clipping() {
-        let points = [[49.26245, -123.02642], [49.26245, -123.02461]];
-        let rail = Clearance::rail(points, 131.);
-        let deck = Survey::adjust(Survey::decode(0, 0x4410, 6), rail).unwrap();
-        assert!(deck.at(0.59) > 6.4 + 7.);
-        let part = deck.clip(0.8, 0.4);
-        assert!((part.at(0.525) - deck.at(0.59)).abs() < 1e-4);
-        assert_eq!(Survey::adjust(None, rail).unwrap().style, Style::Concrete);
-        assert!(Survey::adjust(None, Clearance::EMPTY).is_none());
     }
 }

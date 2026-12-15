@@ -1,12 +1,39 @@
-//! The settlements' building kits, apart from the ECS: the form meshes ([`meshes`]), the kit
-//! families and their materials ([`kits`]), the finishes a building's walls and roof take
-//! ([`finishes`]) and the kit textures' texels ([`textures`]).
+//! The settlements apart from the ECS. The building kits: the form meshes ([`meshes`]), the
+//! kit families and their materials ([`kits`]), the finishes a building's walls and roof take
+//! ([`finishes`]) and the kit textures' texels ([`textures`]). The layout of a settlement tile:
+//! its placement a step at a time ([`tiles`]), the surveyed buildings and roads it reads
+//! ([`survey`], [`roads`]), the street frontages, suburban infill and factories it fits
+//! ([`frontages`], [`suburbs`], [`industry`]), its playgrounds ([`playgrounds`]) and the
+//! mapped roofs it paints ([`mapped_roofs`]); and how far all of it reaches ([`reach`]).
 //!
-//! Pure builders over the core's settlement layouts: no systems, resources or entities. The
-//! shell's `settlement` module places, streams and draws what these build, and packs the
-//! textures into GPU arrays.
+//! Pure builders and decisions over the core's settlement layouts: no systems, resources or
+//! entities. The shell's `settlement` module streams the tiles, loads the survey packs and
+//! draws what these build.
 
 pub mod finishes;
+pub mod frontages;
+pub mod industry;
 pub mod kits;
+pub mod mapped_roofs;
 pub mod meshes;
+pub mod playgrounds;
+pub mod reach;
+pub mod roads;
+pub mod suburbs;
+pub mod survey;
+#[cfg(any(test, feature = "test-support"))]
+pub mod test_support;
 pub mod textures;
+pub mod tiles;
+
+/// What the layout modules took from Bevy's prelude: its maths and transforms, and `default()`.
+mod prelude {
+    pub use bevy_math::DVec2;
+    pub use bevy_math::prelude::*;
+    pub use bevy_transform::prelude::*;
+
+    /// `T::default()`, as Bevy's prelude has it.
+    pub fn default<T: Default>() -> T {
+        T::default()
+    }
+}

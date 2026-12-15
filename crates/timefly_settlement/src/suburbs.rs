@@ -2,7 +2,7 @@
 //! its front door direction. Only beyond the survey do we infer a street plan.
 use std::{f64::consts::FRAC_PI_2, sync::LazyLock};
 
-use bevy::math::DVec2;
+use bevy_math::DVec2;
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::region::noise::hash3;
@@ -16,7 +16,7 @@ use timefly_core::settlement::layout::{
 use timefly_core::settlement::sites::seed_unit_at;
 use timefly_core::settlement::{Building, Layout, OrientedRect, Path, Site, SiteCarry, SiteOrigin};
 
-use super::{
+use crate::{
     roads::{surveyed, tile_position},
     survey::Survey,
 };
@@ -25,7 +25,7 @@ use super::{
 const PARK_TRIES: u64 = 24;
 const PARK_STREAM: u32 = 40;
 
-pub(super) fn district(site: &Site) -> Option<District> {
+pub fn district(site: &Site) -> Option<District> {
     match site.origin {
         SiteOrigin::Fabric(d) if d.lanes == Surface::Garden => Some(d),
         _ => None,
@@ -36,7 +36,7 @@ pub(super) fn district(site: &Site) -> Option<District> {
 // See packaging/bake_suburban_streets.py. Never use downtown streets to
 // extrapolate a grid past a differently aligned fringe.
 static FRINGE: LazyLock<Vec<[u16; 5]>> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("../../../../data/roads/modern/fringe.json")).unwrap()
+    serde_json::from_str(include_str!("../../../data/roads/modern/fringe.json")).unwrap()
 });
 
 #[derive(Clone, Copy)]
@@ -289,7 +289,7 @@ impl Lots {
 /// Keep street fitting incremental, like the other tile jobs on the browser's
 /// main thread. Reserve inferred lanes only after placing the measured lots.
 #[derive(Clone)]
-pub(super) struct Infill {
+pub struct Infill {
     pub site: Site,
     lots: Lots,
     tile: DVec2,
