@@ -521,3 +521,26 @@ fn overlapping_regions_agree_on_watered_fields() {
     }
     assert!(farmed > 20, "{farmed} of {checked} farmed");
 }
+
+/// Nobody farms or grazes a mangrove forest: the share of the texel under mangroves comes out
+/// of its cropland and pasture, and the built-up ground and the unknowns stay as they were.
+#[test]
+fn mangroves_take_their_share_of_the_fields() {
+    let lu = LandUseSample {
+        density_per_km2: Some(40.0),
+        cropland: Some(0.4),
+        pasture: Some(0.2),
+        built: Some(0.05),
+        inhabited: Some(true),
+    };
+    let under = under_mangroves(&lu, 0.75);
+    assert!((under.cropland.unwrap() - 0.1).abs() < 1e-6);
+    assert!((under.pasture.unwrap() - 0.05).abs() < 1e-6);
+    assert_eq!(under.built, Some(0.05));
+    assert_eq!(under_mangroves(&lu, 0.0), lu);
+    let unknown = LandUseSample {
+        cropland: None,
+        ..lu
+    };
+    assert_eq!(under_mangroves(&unknown, 1.0).cropland, None);
+}

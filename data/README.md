@@ -61,6 +61,7 @@ bundle check without `--remote-osm`.
 | Present-day coastline | Natural Earth 1:10m land 5.1.1 | Public domain | `timefly_bake.coastmask` |
 | Harbour and strait shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Harbour shores](#harbour-shores) | ODbL 1.0, separate database (`hydrology/harbours.bin`) | [Harbour bake](../packaging/bake_harbours.py) |
 | Small-island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Island shores](#island-shores) | ODbL 1.0, separate database (`hydrology/islands.bin`) | [Island bake](../packaging/bake_islands.py) |
+| Mangrove forests (region vegetation, Holocene) | [ESA WorldCover](https://esa-worldcover.org) 2021 (v200) 10 m mangrove class (Zanaga et al. 2022, doi:10.5281/zenodo.7254221) via [Overture Maps](https://overturemaps.org) base theme `type=land_cover`, release 2026-11-18.0; see [Mangrove forests](#mangrove-forests) | CC BY 4.0 (`vegetation/mangroves.bin`) | [Mangrove bake](../packaging/bake_mangroves.py), fetched by the web build |
 | Lake island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0, cut at the lake's level with [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA); Toronto's dates cited per piece; see [Lake shores](#lake-shores) | ODbL 1.0, separate database (`hydrology/lake_shores.bin`, `hydrology/lake_shores.json`) | [Lake shore bake](../packaging/bake_lake_shores.py) |
 | Made land (old harbour shores, Zuiderzee polders, Amsterdam's IJ and lakes, New Orleans' lakefront and canals) | Street lines, boundaries and water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) transportation, divisions and base themes, release 2026-11-18.0, dated from the sources each piece names; see [Made land](#made-land) | ODbL 1.0, separate database (`hydrology/made_land.json`) | [Made land trace](../packaging/trace_made_land.py), [polders](../packaging/trace_polders.py), [islands](../packaging/trace_islands.py), [canals](../packaging/trace_canals.py), [districts](../packaging/trace_districts.py), [Amsterdam](../packaging/trace_amsterdam.py), [New Orleans](../packaging/trace_new_orleans.py) |
 | Gorges cut at dams (Black Canyon at the Hoover Dam; the reservoir table's canyon dams) | Water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; Copernicus GLO-30 and GLO-90 DEMs; Bureau of Reclamation river levels; Global Dam Watch v1.0; see [Gorges at dams](#gorges-at-dams) | ODbL 1.0, separate database (`hydrology/gorges.json`); GLO-30/GLO-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the EU and ESA; Global Dam Watch CC BY 4.0 | Hand-run survey (Black Canyon), [dam gorges](../packaging/bake_dam_gorges.py) |
@@ -678,6 +679,30 @@ The bake reads only the Parquet row groups whose bounding boxes meet each box (a
 box over HTTPS, kept in CACHE_DIR if given), then rasterises about 45 minutes more.
 The 7,142,893-byte output (98 tiles) had SHA-256
 `70988c50862ebfc0d2f9c34599fea927d13ab4d8f93dba2a4ffc5ce4557311be` (2026-12-15). The shore is today's at every stop, as Natural Earth's coastline is.
+
+## Mangrove forests
+
+The [mangrove map](vegetation/mangroves.bin) is the mangrove class of ESA WorldCover 2021 (v200, 10 m,
+CC BY 4.0: © ESA WorldCover project, contains modified Copernicus Sentinel data processed by the
+ESA WorldCover consortium), as [Overture Maps](https://overturemaps.org) traces it into polygons
+in its base theme's land cover (release 2026-11-18.0, `type=land_cover`, subtype `mangrove`).
+OpenStreetMap could not serve: the Indus delta's mangroves are mapped there as plain wetland,
+and mangroves elsewhere as wood, wetland or nothing. The bake
+(`uv run --script packaging/bake_mangroves.py data/vegetation/mangroves.bin CACHE_DIR`) reads
+only the row groups between 40°S and 33°N whose `subtype` column holds a mangrove (670 of
+them, 5.6 GB of geometry, 100,806 polygons), rasterises them on 1° tiles at 3.75″ and keeps
+each 15″ cell's share under mangroves in 15 steps: 1,420 tiles, 1,529,103 cells with some
+mangrove, about 210,000 km² (Global Mangrove Watch puts the world's mangroves at about
+148,000 km²; WorldCover's class runs a little wide at forest edges). Output 1,129,411 bytes,
+sha256 d75499162fb61c3ba77677da91f321412e75b6cba970f1eeac733dbe9deccb6f, baked 2026-12-15.
+
+The region generator gives each Holocene texel within 3 m below and 12 m above the sea the
+map's share at its present-day position (faded out over its top 6 m), in the ecology field's
+byte 1 beside the continent (`timefly_core::vegetation::mangroves`). The terrain paints a
+closed dark canopy on tidal mud there, plant placement stands mangrove trees on stilt roots
+(450 per hectare, 3.5–12 m) with nothing below them, and the land use leaves those shares
+unfarmed. The map is today's: mangroves cleared for shrimp ponds and rice in recent decades
+are not drawn back for earlier stops.
 
 ## Lake shores
 

@@ -40,6 +40,8 @@
 //!   comes from the region's
 //!   own rivers, so overlapping regions agree where the water within a window of a texel lies
 //!   inside both (as the ecology bytes do).
+//! - **Nobody farms the mangroves.** Where the ecology field holds mangroves, the cropland and
+//!   pasture shrink by their share ([`under_mangroves`]).
 
 use std::collections::HashMap;
 
@@ -50,7 +52,9 @@ use crate::geo::render_to_geo;
 use crate::landuse::{LandUseSample, LandUseSteps, values};
 use crate::region::biome::{BiomeClass, dryness};
 use crate::region::frame::FrameBasis;
-use crate::region::grid::{LANDUSE_NONE, RegionSpec, encode_landuse_share, local_of};
+use crate::region::grid::{
+    ECOLOGY_CONTINENT, LANDUSE_NONE, RegionSpec, ecology_mangrove, encode_landuse_share, local_of,
+};
 use crate::settlement::params::SITE_CELL_M;
 use crate::settlement::sites::{STREAM_KEEP, keep_bound, site_salt};
 use crate::spatial::{TileRect, lattice_cells_seeded, seed_unit};
@@ -279,6 +283,19 @@ pub fn watered(lu: &LandUseSample, w: WaterAt) -> LandUseSample {
     let gain = (1.0 - a) + w.pull * w.spread;
     LandUseSample {
         cropland: Some((crop * gain.min(WATER_MAX_GAIN)).min(1.0)),
+        ..*lu
+    }
+}
+
+/// A texel's land use where `mangrove` (0..1) of its ground is mangrove forest: its cropland
+/// and pasture shrink by that share. The mangrove map is today's forest, standing where nobody
+/// farms or grazes, and HYDE's 0.25° cells spread a delta's fields over its mangrove islands too
+/// (the Indus delta's creeks were painted with fields).
+pub fn under_mangroves(lu: &LandUseSample, mangrove: f32) -> LandUseSample {
+    let keep = 1.0 - mangrove.clamp(0.0, 1.0);
+    LandUseSample {
+        cropland: lu.cropland.map(|c| c * keep),
+        pasture: lu.pasture.map(|p| p * keep),
         ..*lu
     }
 }
@@ -513,7 +530,12 @@ impl LandUsePass {
                 {
                     lu = watered(&lu, water.at(row, col));
                 }
-                field.landuse[(row * res + col) as usize] = encode_landuse(&lu);
+                let i = (row * res + col) as usize;
+                let mangrove = ecology_mangrove(field.ecology[i][ECOLOGY_CONTINENT]);
+                if mangrove > 0.0 {
+                    lu = under_mangroves(&lu, mangrove);
+                }
+                field.landuse[i] = encode_landuse(&lu);
             }
             if gather {
                 self.gather

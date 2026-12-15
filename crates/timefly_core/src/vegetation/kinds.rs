@@ -41,6 +41,9 @@ pub enum PlantKind {
     Eucalyptus,
     VineTree,
     Bulrush,
+    /// The tidal forest's trees on their stilt roots: only where the mangrove map holds them
+    /// ([`mangroves`](super::mangroves)).
+    Mangrove,
 }
 
 /// Mesh variants per kind (the shell's `PLANT_VARIANTS`): a plant draws variant
@@ -89,7 +92,7 @@ impl SizeClass {
 
 impl PlantKind {
     /// Every kind, in discriminant order (`ALL[i] as usize == i`).
-    pub const ALL: [PlantKind; 25] = [
+    pub const ALL: [PlantKind; 26] = [
         PlantKind::BroadleafTree,
         PlantKind::ConiferTree,
         PlantKind::Palm,
@@ -115,6 +118,7 @@ impl PlantKind {
         PlantKind::Eucalyptus,
         PlantKind::VineTree,
         PlantKind::Bulrush,
+        PlantKind::Mangrove,
     ];
 
     /// The kind a stored byte holds (`None` past the last).
@@ -127,7 +131,9 @@ impl PlantKind {
         use PlantKind::*;
         match self {
             Acacia | Baobab | Eucalyptus | VineTree | BroadleafTree | ConiferTree | Palm
-            | TreeFern | Ginkgo | GiantClubmoss | GiantHorsetail | Prototaxites => SizeClass::Tree,
+            | TreeFern | Ginkgo | GiantClubmoss | GiantHorsetail | Prototaxites | Mangrove => {
+                SizeClass::Tree
+            }
             Cycad | SeedFern | Fern | Shrub | Cactus | Succulent => SizeClass::Shrub,
             GrassTuft | Bulrush | Mushroom | Moss | EarlyStalk | MicrobialMat => SizeClass::Ground,
             Boulder => SizeClass::Boulder,
@@ -151,6 +157,7 @@ impl PlantKind {
 /// - Palms only when `age` < 80 Ma; *Prototaxites* only for 370–420 Ma, whichever era that is.
 /// - Cacti only in the Americas, succulents only in Africa and Eurasia (Modern only).
 /// - Grass only in the Modern era; mushrooms only in the Flowering-plant and Modern eras.
+/// - Mangroves only in the Modern era, where today's mangrove map holds them.
 /// - Microbial mats grow only on wet shores; Task 9's placement applies that rule.
 /// - **Refinement:** moss in every era with land plants. The design lists it only for the Early
 ///   plants and Modern eras, but mosses have covered damp ground since the Ordovician, and
@@ -188,6 +195,8 @@ pub fn kind_allowed(
         Palm => matches!(era, E::FloweringPlants | E::Modern) && ma < params::PALM_MAX_MA,
         Mushroom => matches!(era, E::FloweringPlants | E::Modern),
         GrassTuft | Bulrush => era == E::Modern,
+        // The map is today's, read only in the Holocene.
+        Mangrove => era == E::Modern,
         Cactus => era == E::Modern && continent == Continent::Americas,
         Succulent => {
             era == E::Modern && matches!(continent, Continent::Africa | Continent::Eurasia)
@@ -224,6 +233,7 @@ mod tests {
             GiantClubmoss,
             GiantHorsetail,
             Prototaxites,
+            Mangrove,
         ];
         let shrub = [Cycad, SeedFern, Fern, Shrub, Cactus, Succulent];
         let ground = [GrassTuft, Bulrush, Mushroom, Moss, EarlyStalk, MicrobialMat];

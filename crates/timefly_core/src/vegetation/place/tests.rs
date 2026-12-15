@@ -1161,3 +1161,68 @@ fn nothing_grows_on_or_under_rock() {
     }
     assert!(rocks_seen > 0, "no rock on the slope");
 }
+
+/// A hot desert's tidal flat under the mangrove map grows a closed forest of mangroves and
+/// nothing below them; the same flat without mangroves grows the desert's few plants, and in an
+/// older era none of the forest.
+#[test]
+fn mangrove_cover_grows_a_mangrove_forest() {
+    let with_cover = |level: u8, age: YearsBp| {
+        let mut g = grid_with(
+            dir(24.0, 67.5),
+            age,
+            BiomeClass::HotDesert,
+            Continent::Eurasia,
+            0,
+            |_, _| 1.0,
+        );
+        for f in [&mut g.inner, &mut g.apron] {
+            for e in f.ecology_mut().iter_mut() {
+                e[ECOLOGY_CONTINENT] =
+                    crate::region::grid::encode_continent_mangrove(Continent::Eurasia as u8, level);
+            }
+        }
+        g
+    };
+    let tile = TileRect {
+        min_m: [-96.0, -96.0],
+        size_m: 192.0,
+    };
+    let forest = with_cover(15, YearsBp(0.0));
+    let field = field_of(&forest);
+    let trees = place_tile(&field, SizeClass::Tree, tile);
+    let per_ha = trees.len() as f64 / (192.0 * 192.0 / 1e4);
+    assert!(per_ha > 200.0, "{per_ha} trees/ha");
+    assert!(trees.iter().all(|p| p.kind == PlantKind::Mangrove));
+    assert!(
+        trees.iter().all(
+            |p| (3.5..=12.0).contains(&p.height_m) && p.biome == BiomeClass::TropicalRainforest
+        )
+    );
+    for class in [SizeClass::Shrub, SizeClass::Ground] {
+        assert!(place_tile(&field, class, tile).is_empty(), "{class:?}");
+    }
+    // Half cover: about half the forest's trees, the rest the desert's.
+    let half = with_cover(8, YearsBp(0.0));
+    let n = place_tile(&field_of(&half), SizeClass::Tree, tile)
+        .iter()
+        .filter(|p| p.kind == PlantKind::Mangrove)
+        .count();
+    assert!(
+        (n as f64) > 0.35 * trees.len() as f64 && (n as f64) < 0.7 * trees.len() as f64,
+        "{n} of {}",
+        trees.len()
+    );
+    let bare = with_cover(0, YearsBp(0.0));
+    assert!(
+        place_tile(&field_of(&bare), SizeClass::Tree, tile)
+            .iter()
+            .all(|p| p.kind != PlantKind::Mangrove)
+    );
+    let old = with_cover(15, YearsBp::from_myr(50.0));
+    assert!(
+        place_tile(&field_of(&old), SizeClass::Tree, tile)
+            .iter()
+            .all(|p| p.kind != PlantKind::Mangrove)
+    );
+}
