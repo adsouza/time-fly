@@ -27,6 +27,11 @@ pub const MANGROVE_MAX_AGE_Y: f64 = 11_700.0;
 /// the sea's level (a creek bank the drawn water may cover) to the highest spring tides with
 /// the coarse relief's error, fading out over the top metres.
 pub const MANGROVE_HEIGHT_M: (f64, f64, f64) = (-3.0, 6.0, 12.0);
+/// The map's cover at which a stand starts and at which it closes ([`stand`]). A 15″ cell
+/// averages forest with the creeks, flats and salt pans between its stands, so a half-covered
+/// cell is closed forest cut by channels, not a thin wood; `terrain.wesl`'s MANGROVE_STAND
+/// paints by the same curve.
+pub const MANGROVE_STAND: (f32, f32) = (0.1, 0.5);
 
 fn bytes() -> &'static [u8] {
     crate::packed::packed_bytes!("vegetation/mangroves.bin")
@@ -139,6 +144,14 @@ pub fn texel_level(age: YearsBp, lat: f64, lon: f64, h_m: f64) -> u8 {
     (cover(lat, lon) * fade * f64::from(LEVELS)).round() as u8
 }
 
+/// How closed the forest stands (0..1) where the map's cover is `share`: none below
+/// [`MANGROVE_STAND`]'s first value, closed from its second, smooth between.
+pub fn stand(share: f32) -> f32 {
+    let (open, closed) = MANGROVE_STAND;
+    let t = ((share - open) / (closed - open)).clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -165,6 +178,17 @@ mod tests {
         ] {
             assert_eq!(cover(lat, lon), 0.0, "{place}");
         }
+    }
+
+    /// Partial cover stands as closed forest; a trace of it grows none.
+    #[test]
+    fn half_covered_ground_stands_closed() {
+        assert_eq!(stand(0.0), 0.0);
+        assert_eq!(stand(MANGROVE_STAND.0), 0.0);
+        assert_eq!(stand(MANGROVE_STAND.1), 1.0);
+        assert_eq!(stand(1.0), 1.0);
+        assert!(stand(0.3) > 0.4 && stand(0.3) < 0.6, "{}", stand(0.3));
+        assert!(stand(0.2) < stand(0.25));
     }
 
     #[test]
