@@ -587,8 +587,7 @@ impl Site<'_> {
                     }
                     // Carry the approach off the abrupt edge of the channel
                     // fit. The western abutment is gone in the remnant stage.
-                    if self.p.stage.params.get("phase").and_then(|v| v.as_str()) != Some("remnant")
-                    {
+                    if self.p.stage.params.phase() != Some("remnant") {
                         self.bank([-505., -445.], [-12., 12.], 13.9, 100.);
                     }
                     self.bank([445., 505.], [-12., 12.], 13.9, 100.);

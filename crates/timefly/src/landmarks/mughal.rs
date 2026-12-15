@@ -19,12 +19,11 @@
 //!   cypress rows.
 
 use bevy::prelude::*;
-use serde::Deserialize;
-use serde_json::{Map, Value};
 
 use super::models::{GROUND_TOP_M, Lod, Model};
 use super::parts::{face, lathe, prism};
 use crate::geometry::Builder;
+use timefly_core::landmarks::params::mughal::{Block, Complex, Stone};
 
 /// Makrana marble, the domes a shade paler.
 const MARBLE: [u8; 3] = [232, 228, 218];
@@ -58,16 +57,13 @@ const WALL_PIECE_M: f32 = 20.0;
 /// The most parts of each kind a complex may list.
 const MAX_PARTS: usize = 400;
 
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-enum Stone {
-    Marble,
-    Sandstone,
-    /// Lime plaster over the stone (Agra Fort's audience hall, the barracks).
-    Plaster,
+/// How a stone is drawn.
+trait Look {
+    fn colour(self) -> [u8; 3];
+    fn recess(self) -> [u8; 3];
 }
 
-impl Stone {
+impl Look for Stone {
     fn colour(self) -> [u8; 3] {
         match self {
             Stone::Marble => MARBLE,
@@ -84,149 +80,52 @@ impl Stone {
     }
 }
 
-/// A raised rectangle `[x0, z0, x1, z1]` with its top (m) and stone.
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Platform {
-    rect_m: [f32; 4],
-    top_m: f32,
-    stone: Stone,
-}
-
-/// A dome on its drum: its centre relative to the block's, the drum's radius and top, the
-/// bulb's widest radius and its top, and the finial's top (m above the ground).
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Dome {
-    at_m: [f32; 2],
-    drum_m: [f32; 2],
-    bulb_m: [f32; 2],
-    finial_m: f32,
-}
-
-/// A kiosk: its centre relative to the block's, radius, base and top (m).
-type Chhatri = [f32; 5];
-
-/// A building's mass.
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Block {
-    at_m: [f32; 2],
-    size_m: [f32; 2],
-    #[serde(default)]
-    base_m: f32,
-    top_m: f32,
-    stone: Stone,
-    /// The corners cut back this far (m) along each side.
-    #[serde(default)]
-    chamfer_m: f32,
-    /// The faces with a pishtaq: "+x", "-x", "+z" or "-z".
-    #[serde(default)]
-    arches: Vec<String>,
-    /// The pishtaq's width and top (m).
-    #[serde(default)]
-    pishtaq_m: Option<[f32; 2]>,
-    #[serde(default)]
-    domes: Vec<Dome>,
-    /// Corner turrets' radius and top (m), each crowned by a kiosk.
-    #[serde(default)]
-    turrets_m: Option<[f32; 2]>,
-    #[serde(default)]
-    chhatris_m: Vec<Chhatri>,
-    /// The block turned about its centre (degrees from `+x` toward `+z`).
-    #[serde(default)]
-    yaw_deg: f32,
-}
-
-/// A rampart along a polyline with its own top and thickness (m).
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Rampart {
-    line_m: Vec<[f32; 2]>,
-    top_m: f32,
-    thick_m: f32,
-}
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Complex {
-    #[serde(default)]
-    platforms: Vec<Platform>,
-    #[serde(default)]
-    blocks: Vec<Block>,
-    /// `[x, z, base, top, radius]`.
-    #[serde(default)]
-    minarets_m: Vec<[f32; 5]>,
-    #[serde(default)]
-    walls_m: Vec<Vec<[f32; 2]>>,
-    /// The walls' top and thickness (m).
-    #[serde(default)]
-    wall_m: Option<[f32; 2]>,
-    /// `[x, z, radius, top]`.
-    #[serde(default)]
-    towers_m: Vec<[f32; 4]>,
-    #[serde(default)]
-    ramparts: Vec<Rampart>,
-    /// Rectangles `[x0, z0, x1, z1]`.
-    #[serde(default)]
-    walks_m: Vec<[f32; 4]>,
-    #[serde(default)]
-    water_m: Vec<[f32; 4]>,
-    #[serde(default)]
-    lawns_m: Vec<[f32; 4]>,
-    /// Rows `[x0, z0, x1, z1, spacing, height]`.
-    #[serde(default)]
-    cypresses_m: Vec<[f32; 6]>,
-}
-
 fn rect_ok(r: &[f32; 4]) -> bool {
     r.iter().all(|v| v.is_finite()) && r[2] > r[0] && r[3] > r[1]
 }
 
-impl Complex {
-    fn from_params(params: &Map<String, Value>) -> Option<Complex> {
-        let c: Complex = serde_json::from_value(Value::Object(params.clone())).ok()?;
-        let face_ok = |f: &String| matches!(f.as_str(), "+x" | "-x" | "+z" | "-z");
-        let block_ok = |b: &Block| {
-            let half = b.size_m[0].min(b.size_m[1]) / 2.0;
-            b.size_m.iter().all(|s| *s > 0.0)
-                && b.top_m > b.base_m
-                && (0.0..half).contains(&b.chamfer_m)
-                && b.arches.iter().all(face_ok)
-                && (b.arches.is_empty() || b.pishtaq_m.is_some())
-                && b.pishtaq_m.is_none_or(|[w, top]| {
-                    w > 0.0 && w < b.size_m[0].max(b.size_m[1]) && top > b.base_m
-                })
-                && b.domes.iter().all(|d| {
-                    d.drum_m[0] > 0.0
-                        && d.bulb_m[0] >= d.drum_m[0]
-                        && d.drum_m[1] >= b.top_m
-                        && d.bulb_m[1] > d.drum_m[1]
-                        && d.finial_m >= d.bulb_m[1]
-                })
-                && b.turrets_m.is_none_or(|[r, top]| r > 0.0 && top > b.top_m)
-                && b.chhatris_m.iter().all(|c| c[2] > 0.0 && c[4] > c[3])
-                && b.yaw_deg.is_finite()
-        };
-        let ok = c.platforms.len() + c.blocks.len() + c.minarets_m.len() <= MAX_PARTS
-            && c.platforms
-                .iter()
-                .all(|p| rect_ok(&p.rect_m) && p.top_m > 0.0)
-            && c.blocks.iter().all(block_ok)
-            && c.minarets_m.iter().all(|m| m[3] > m[2] && m[4] > 0.0)
-            && c.walls_m.iter().all(|w| w.len() >= 2)
-            && (c.walls_m.is_empty() || c.wall_m.is_some_and(|[t, d]| t > 0.0 && d > 0.0))
-            && c.towers_m.iter().all(|t| t[2] > 0.0 && t[3] > 0.0)
-            && c.ramparts
-                .iter()
-                .all(|r| r.line_m.len() >= 2 && r.top_m > 0.0 && r.thick_m > 0.0)
-            && [&c.walks_m, &c.water_m, &c.lawns_m]
-                .iter()
-                .all(|rs| rs.iter().all(rect_ok))
-            && c.cypresses_m.iter().all(|r| r[4] > 1.0 && r[5] > 0.0)
-            && !(c.platforms.is_empty() && c.blocks.is_empty());
-        ok.then_some(c)
-    }
+/// Whether the parsed parameters are well formed (sizes and orders the types cannot say).
+fn valid(c: &Complex) -> bool {
+    let face_ok = |f: &String| matches!(f.as_str(), "+x" | "-x" | "+z" | "-z");
+    let block_ok = |b: &Block| {
+        let half = b.size_m[0].min(b.size_m[1]) / 2.0;
+        b.size_m.iter().all(|s| *s > 0.0)
+            && b.top_m > b.base_m
+            && (0.0..half).contains(&b.chamfer_m)
+            && b.arches.iter().all(face_ok)
+            && (b.arches.is_empty() || b.pishtaq_m.is_some())
+            && b.pishtaq_m.is_none_or(|[w, top]| {
+                w > 0.0 && w < b.size_m[0].max(b.size_m[1]) && top > b.base_m
+            })
+            && b.domes.iter().all(|d| {
+                d.drum_m[0] > 0.0
+                    && d.bulb_m[0] >= d.drum_m[0]
+                    && d.drum_m[1] >= b.top_m
+                    && d.bulb_m[1] > d.drum_m[1]
+                    && d.finial_m >= d.bulb_m[1]
+            })
+            && b.turrets_m.is_none_or(|[r, top]| r > 0.0 && top > b.top_m)
+            && b.chhatris_m.iter().all(|c| c[2] > 0.0 && c[4] > c[3])
+            && b.yaw_deg.is_finite()
+    };
+
+    c.platforms.len() + c.blocks.len() + c.minarets_m.len() <= MAX_PARTS
+        && c.platforms
+            .iter()
+            .all(|p| rect_ok(&p.rect_m) && p.top_m > 0.0)
+        && c.blocks.iter().all(block_ok)
+        && c.minarets_m.iter().all(|m| m[3] > m[2] && m[4] > 0.0)
+        && c.walls_m.iter().all(|w| w.len() >= 2)
+        && (c.walls_m.is_empty() || c.wall_m.is_some_and(|[t, d]| t > 0.0 && d > 0.0))
+        && c.towers_m.iter().all(|t| t[2] > 0.0 && t[3] > 0.0)
+        && c.ramparts
+            .iter()
+            .all(|r| r.line_m.len() >= 2 && r.top_m > 0.0 && r.thick_m > 0.0)
+        && [&c.walks_m, &c.water_m, &c.lawns_m]
+            .iter()
+            .all(|rs| rs.iter().all(rect_ok))
+        && c.cypresses_m.iter().all(|r| r[4] > 1.0 && r[5] > 0.0)
+        && !(c.platforms.is_empty() && c.blocks.is_empty())
 }
 
 /// Sides of a round part at each tier.
@@ -745,8 +644,10 @@ fn garden(m: &mut Model, c: &Complex, lod: Lod) {
 }
 
 /// A Mughal complex from its parts.
-pub fn mughal(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let c = Complex::from_params(params)?;
+pub fn mughal(c: &Complex, lod: Lod) -> Option<Model> {
+    if !valid(c) {
+        return None;
+    }
     let mut m = Model::default();
     for p in &c.platforms {
         let [x0, z0, x1, z1] = p.rect_m;
@@ -760,7 +661,7 @@ pub fn mughal(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
             Vec3::new(x1 - x0, p.top_m + FOOTING_M, z1 - z0),
         );
     }
-    garden(&mut m, &c, lod);
+    garden(&mut m, c, lod);
     for b in &c.blocks {
         if b.yaw_deg == 0.0 {
             block(&mut m, b, lod);
@@ -773,7 +674,7 @@ pub fn mughal(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     for k in &c.minarets_m {
         minaret(&mut m, *k, lod);
     }
-    walls(&mut m, &c, lod);
+    walls(&mut m, c, lod);
     Some(m)
 }
 

@@ -104,8 +104,8 @@ pub use crate::region::surveyed_ground::{EMBED_M, seat_m};
 use bevy::camera::visibility::RenderLayers;
 use bevy::math::DVec3;
 use bevy::prelude::*;
-use serde_json::{Map, Value};
 use timefly_core::flight::obstacles::Obstacle;
+use timefly_core::landmarks::params::Params;
 use timefly_core::landmarks::{self, GroundKind, Placed};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::{LodSettings, curvature_drop_m, drawn_ground_m};
@@ -147,10 +147,9 @@ struct Shown {
     size_m: f64,
     /// The base height (m), seated on the drawn ground.
     base_m: f64,
-    /// The params the shell adds to the stage's for a landmark on fixed ground: the drawn
-    /// ground's height above the base at its footprint's two ends, and the ground grid where
-    /// the stage asks for one ([`injected`]).
-    extra: Map<String, Value>,
+    /// What the model is told of the drawn ground under a landmark on fixed ground
+    /// ([`seat_of`]).
+    seat: Seat,
     drawn: Option<(Lod, Entity)>,
     /// The colliders of its full model, in model space.
     colliders: Arc<Vec<models::Collider>>,
@@ -181,7 +180,7 @@ pub fn seat(grid: &RegionGrid, settings: &LodSettings, p: &Placed) -> (f64, Opti
         GroundKind::Pad => {
             // The lowest corner of a sloping valley can be well below its
             // pools. Use the datum that the terrain was built around.
-            if p.stage.model == "terraced_water"
+            if matches!(p.stage.params, Params::TerracedWater(_))
                 && let Some(base) = grid.ground_features().iter().find(|g| {
                     g.centre == p.centre.as_vec2().to_array()
                         && matches!(
@@ -249,46 +248,78 @@ pub fn material([r, g, b]: [u8; 3]) -> StandardMaterial {
     }
 }
 
-fn model_of(p: &Placed, lod: Lod, extra: &Map<String, Value>) -> Option<Model> {
+fn model_of(p: &Placed, lod: Lod, seat: &Seat) -> Option<Model> {
     // Moving meshes are installed separately so the supports stay attached to the bank.
-    if p.stage.model == london_eye::MODEL {
+    if matches!(p.stage.params, Params::LondonEye(_)) {
         return Some(london_eye::frame(lod));
     }
-    if extra.is_empty() {
-        return models::build(&p.stage.model, &p.stage.params, lod);
+    models::build(&p.stage.params, seat, lod)
+}
+
+/// What the shell tells a landmark's model of the drawn ground it stands on, beside the
+/// stage's own params: for a landmark on fixed ground, the street ends and, where the stage
+/// gives a `ground_step_m`, the ground over its whole footprint. Empty on a pad.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Seat {
+    /// The drawn ground's height above the base at the footprint's two ends (m, [`seat`]).
+    pub approach_end_m: Option<[f32; 2]>,
+    /// The drawn ground over the footprint.
+    pub ground: Option<GroundGrid>,
+}
+
+/// The drawn ground over a fixed landmark's footprint, as heights above its base (less
+/// [`EMBED_M`]) on a lattice from the footprint's `(-x, -z)` corner (`origin_m`, model space),
+/// row by row along `z`. A field of monuments (Bagan's temples) seats each on its own ground.
+#[derive(Clone, Debug, PartialEq, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GroundGrid {
+    pub origin_m: [f32; 2],
+    pub step_m: f32,
+    pub cols: usize,
+    pub rows: usize,
+    pub heights_m: Vec<f32>,
+}
+
+impl GroundGrid {
+    /// The drawn ground (m over the base) at `(x, z)`, bilinear, clamped to the grid.
+    pub fn at(&self, x: f32, z: f32) -> f32 {
+        if self.cols < 2 || self.rows < 2 || self.heights_m.len() < self.cols * self.rows {
+            return 0.0;
+        }
+        let fx = ((x - self.origin_m[0]) / self.step_m).clamp(0.0, (self.cols - 1) as f32 - 1e-4);
+        let fz = ((z - self.origin_m[1]) / self.step_m).clamp(0.0, (self.rows - 1) as f32 - 1e-4);
+        let (i, j) = (fx as usize, fz as usize);
+        let (u, v) = (fx - i as f32, fz - j as f32);
+        let h = |a: usize, b: usize| self.heights_m[(j + b) * self.cols + i + a];
+        (h(0, 0) * (1.0 - u) + h(1, 0) * u) * (1.0 - v) + (h(0, 1) * (1.0 - u) + h(1, 1) * u) * v
     }
-    let mut params = p.stage.params.clone();
-    params.extend(extra.iter().map(|(k, v)| (k.clone(), v.clone())));
-    models::build(&p.stage.model, &params, lod)
 }
 
 /// The finest lattice (m) a stage's `ground_step_m` may ask for.
 const MIN_GROUND_STEP_M: f64 = 10.0;
 
-/// The params the shell adds for a landmark on fixed ground seated at `base_m`: its street ends
-/// (`approach_end_m`, [`seat`]) and, where the stage gives a `ground_step_m`, the drawn ground
-/// over its whole footprint as `ground_grid_m`: `{origin_m, step_m, cols, rows, heights_m}`,
-/// the heights above the base (less [`EMBED_M`]) on a lattice from the footprint's `(-x, -z)`
-/// corner (`origin_m`, model space), row by row along `z`. A field of monuments (Bagan's
-/// temples) seats each on its own ground.
-pub fn injected(
+/// The seat the shell gives the model of a landmark seated at `base_m` with street ends `ends`
+/// ([`seat`]): on fixed ground the ends and, where the stage gives a `ground_step_m`, the drawn
+/// ground over its whole footprint ([`GroundGrid`]).
+pub fn seat_of(
     grid: &RegionGrid,
     settings: &LodSettings,
     p: &Placed,
     base_m: f64,
     ends: Option<[f32; 2]>,
-) -> Map<String, Value> {
-    let mut out = Map::new();
-    let Some([a, b]) = ends else {
-        return out;
+) -> Seat {
+    let Some(ends) = ends else {
+        return Seat::default();
     };
-    out.insert("approach_end_m".into(), serde_json::json!([a, b]));
+    let mut out = Seat {
+        approach_end_m: Some(ends),
+        ground: None,
+    };
     let Some(step) = p
         .stage
         .params
-        .get("ground_step_m")
-        .and_then(Value::as_f64)
-        .map(|s| s.max(MIN_GROUND_STEP_M))
+        .ground_step_m()
+        .map(|s| f64::from(s).max(MIN_GROUND_STEP_M))
     else {
         return out;
     };
@@ -301,19 +332,16 @@ pub fn injected(
         for i in 0..cols {
             let q = p.point(-p.half.x + i as f64 * step, -p.half.y + j as f64 * step);
             let ground = f64::from(drawn_ground_m(grid, settings, q.x, q.y, 0));
-            heights.push(((ground - base_m - EMBED_M) * 100.0).round() / 100.0);
+            heights.push((((ground - base_m - EMBED_M) * 100.0).round() / 100.0) as f32);
         }
     }
-    out.insert(
-        "ground_grid_m".into(),
-        serde_json::json!({
-            "origin_m": [-p.half.x, -p.half.y],
-            "step_m": step,
-            "cols": cols,
-            "rows": rows,
-            "heights_m": heights,
-        }),
-    );
+    out.ground = Some(GroundGrid {
+        origin_m: [-p.half.x as f32, -p.half.y as f32],
+        step_m: step as f32,
+        cols,
+        rows,
+        heights_m: heights,
+    });
     out
 }
 
@@ -359,15 +387,15 @@ fn sync(
             s.grid = Arc::downgrade(&v.grid);
             for placed in landmarks::for_region(&v.grid.spec) {
                 let (base_m, ends) = seat(&v.grid, &v.settings, &placed);
-                let extra = injected(&v.grid, &v.settings, &placed, base_m, ends);
-                let Some(full) = model_of(&placed, Lod::Full, &extra) else {
-                    warn!(id = %placed.entry.id, model = %placed.stage.model, "no generator for this landmark's model");
+                let seat = seat_of(&v.grid, &v.settings, &placed, base_m, ends);
+                let Some(full) = model_of(&placed, Lod::Full, &seat) else {
+                    warn!(id = %placed.entry.id, model = %placed.stage.model(), "no generator for this landmark's model");
                     continue;
                 };
                 s.shown.push(Shown {
                     size_m: 2.0 * placed.half.max_element(),
                     base_m,
-                    extra,
+                    seat,
                     colliders: Arc::new(full.colliders),
                     placed,
                     drawn: None,
@@ -390,15 +418,15 @@ fn sync(
             }
             if let Some(lod) = want {
                 let parts = s.meshes.entry((i, lod)).or_insert_with(|| {
-                    model_of(p, lod, &shown.extra)
+                    model_of(p, lod, &shown.seat)
                         .map(|m| {
                             let mut parts = m.meshes();
-                            if p.stage.model == "semuc_champey" {
-                                semuc::blend_water(&mut parts);
-                            } else if p.stage.model == "terraced_water"
-                                && let Some(site) = models::text(&p.stage.params, "site")
-                            {
-                                terraces::blend_water(site, &mut parts);
+                            match &p.stage.params {
+                                Params::SemucChampey(_) => semuc::blend_water(&mut parts),
+                                Params::TerracedWater(t) => {
+                                    terraces::blend_water(&t.site, &mut parts)
+                                }
+                                _ => {}
                             }
                             parts
                         })
@@ -417,12 +445,12 @@ fn sync(
                     .id();
                 if lod == Lod::Full
                     && let Some(surface) =
-                        landscapes::PaddySurface::at_site(p, &shown.extra, shown.base_m)
+                        landscapes::PaddySurface::at_site(p, &shown.seat, shown.base_m)
                 {
                     commands.entity(e).insert(surface);
                 }
                 spawn_meshes(&mut commands, e, parts, &mut s.materials, &mut materials);
-                if p.stage.model == london_eye::MODEL {
+                if matches!(p.stage.params, Params::LondonEye(_)) {
                     let moving = s
                         .eye_parts
                         .entry(lod)
@@ -473,7 +501,7 @@ fn sync(
             obstacles_out
                 .0
                 .extend(obstacles(p, shown.base_m, &shown.colliders));
-            if p.stage.model == london_eye::MODEL {
+            if matches!(p.stage.params, Params::LondonEye(_)) {
                 let pods = london_eye::pod_colliders(london_eye::phase(time.elapsed_secs_f64()));
                 obstacles_out.0.extend(obstacles(p, shown.base_m, &pods));
             }
@@ -487,6 +515,7 @@ mod tests {
     use timefly_core::deep_time::YearsBp;
     use timefly_core::flight::obstacles::Obstacle;
     use timefly_core::geo::{geo_to_render, latlon_to_geo};
+    use timefly_core::landmarks::params::monuments::Casing;
     use timefly_core::region::grid::RegionSpec;
 
     fn giza(year: i32) -> Vec<Placed> {
@@ -542,7 +571,7 @@ mod tests {
             .into_iter()
             .find(|p| p.entry.id == "giza-khufu")
             .unwrap();
-        let m = model_of(&khufu, Lod::Full, &Map::new()).unwrap();
+        let m = model_of(&khufu, Lod::Full, &Seat::default()).unwrap();
         let boxes = obstacles(&khufu, 60.0, &m.colliders);
         let lowest = boxes
             .iter()
@@ -567,10 +596,13 @@ mod tests {
             giza(year)
                 .into_iter()
                 .find(|p| p.entry.id == "giza-khufu")
-                .map(|p| p.stage.params["casing"].as_str().unwrap().to_owned())
+                .map(|p| match &p.stage.params {
+                    Params::Pyramid(p) => p.casing,
+                    other => panic!("{other:?}"),
+                })
         };
-        assert_eq!(casing(1026).as_deref(), Some("smooth"));
-        assert_eq!(casing(1526).as_deref(), Some("stripped"));
+        assert_eq!(casing(1026), Some(Casing::Smooth));
+        assert_eq!(casing(1526), Some(Casing::Stripped));
         assert_eq!(casing(-3000), None);
     }
 }

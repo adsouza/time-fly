@@ -11,10 +11,11 @@
 //! are.
 
 use bevy::prelude::*;
-use serde_json::{Map, Value};
+use timefly_core::landmarks::params::bridges::{CantileverBridge, CantileverPaint};
 
-use super::bridges::{list, pair, ribbon, samples};
-use super::models::{Lod, Model, num, text};
+use super::Seat;
+use super::bridges::{ribbon, samples};
+use super::models::{Lod, Model};
 use super::parts::{block, wire};
 
 /// The piers' and anchorages' granite.
@@ -42,10 +43,9 @@ const SEGMENT_M: f32 = 10.0;
 const COLLIDER_M: f32 = 40.0;
 
 /// What paints the steel.
-fn paint(params: &Map<String, Value>) -> Option<[u8; 3]> {
-    match text(params, "paint") {
-        None | Some("grey") => Some(super::arches::BRIDGE_GREY),
-        _ => None,
+fn paint(paint: CantileverPaint) -> [u8; 3] {
+    match paint {
+        CantileverPaint::Grey => super::arches::BRIDGE_GREY,
     }
 }
 
@@ -82,24 +82,22 @@ pub(super) struct Cantilever {
 }
 
 impl Cantilever {
-    pub(super) fn from_params(params: &Map<String, Value>) -> Option<Cantilever> {
-        let spans = list(params, "spans_m")?;
-        let pier = pair(params, "pier_m")?;
+    pub(super) fn from_params(params: &CantileverBridge, seat: &Seat) -> Option<Cantilever> {
         let c = Cantilever {
-            paint: paint(params)?,
-            spans,
-            approaches: pair(params, "approaches_m")?,
-            ends: pair(params, "approach_end_m").unwrap_or([8.0, 8.0]),
-            bottom: num(params, "bottom_m")?,
-            upper: num(params, "upper_deck_m")?,
-            peak: num(params, "peak_m")?,
-            low: num(params, "low_m")?,
-            finial: num(params, "finial_m")?,
-            trusses: pair(params, "trusses_z")?,
-            deck_w: num(params, "deck_width_m")?,
-            pier: Vec2::from(pier),
-            anchorage: num(params, "anchorage_m")?,
-            panel: num(params, "panel_m")?,
+            paint: paint(params.paint),
+            spans: params.spans_m.clone(),
+            approaches: params.approaches_m,
+            ends: seat.approach_end_m.unwrap_or([8.0, 8.0]),
+            bottom: params.bottom_m,
+            upper: params.upper_deck_m,
+            peak: params.peak_m,
+            low: params.low_m,
+            finial: params.finial_m,
+            trusses: params.trusses_z,
+            deck_w: params.deck_width_m,
+            pier: Vec2::from(params.pier_m),
+            anchorage: params.anchorage_m,
+            panel: params.panel_m,
             shift: 0.0,
         };
         let [z0, z1] = c.trusses;
@@ -241,8 +239,8 @@ impl Cantilever {
 /// (the upper deck over the lower), `peak_m` and `low_m` (the top chord over a pier and where
 /// two arms meet), `finial_m` (the towers' finials), `trusses_z`, `deck_width_m`, `pier_m`
 /// `[along, across]`, `anchorage_m` (along) and `panel_m`; `paint` is `grey`.
-pub fn cantilever_bridge(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let c = Cantilever::from_params(params)?;
+pub fn cantilever_bridge(params: &CantileverBridge, seat: &Seat, lod: Lod) -> Option<Model> {
+    let c = Cantilever::from_params(params, seat)?;
     let mut m = Model::default();
     trusses(&mut m, &c, lod);
     masonry(&mut m, &c);

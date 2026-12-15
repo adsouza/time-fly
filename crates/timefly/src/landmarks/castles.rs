@@ -1,10 +1,10 @@
 //! Rock-hewn churches, fortified halls and their courts. All dimensions are metres.
 //! Each court, keep, tower or curtain has its own ground seat on sloping sites.
-use super::models::{Lod, Model, num, text};
+use super::models::{Lod, Model};
 use super::parts::{battered, face, lathe, solid};
 use bevy::prelude::*;
-use serde_json::{Map, Value};
 use std::f32::consts::TAU;
+use timefly_core::landmarks::params::sites::FortifiedHall;
 
 pub(super) type Colour = [u8; 3];
 pub(super) const STONE: Colour = [154, 144, 123];
@@ -808,11 +808,11 @@ fn nasrid(m: &mut Model, lod: Lod, kind: &str, size: Vec2, h: f32, phase: &str) 
         }
     }
 }
-pub fn build(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let kind = text(params, "piece")?;
-    let phase = text(params, "phase").unwrap_or("built");
-    let size = Vec2::new(num(params, "length_m")?, num(params, "width_m")?);
-    let h = num(params, "height_m")?;
+pub fn build(st: &FortifiedHall, lod: Lod) -> Option<Model> {
+    let kind = st.piece.as_str();
+    let phase = st.phase.as_deref().unwrap_or("built");
+    let size = Vec2::new(st.length_m, st.width_m);
+    let h = st.height_m;
     let mut m = Model::default();
     match kind {
         "church" | "cross" => {
@@ -857,7 +857,7 @@ pub fn build(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
                 windows(&mut m, Vec2::ZERO, size * 0.90, base + 0.6, 0.83, 5);
             }
         }
-        "keep" => keep(&mut m, lod, size, h, num(params, "tiers")? as usize),
+        "keep" => keep(&mut m, lod, size, h, st.tiers? as usize),
         "charles" | "palace" | "rampart" | "turret" => nasrid(&mut m, lod, kind, size, h, phase),
         _ => return None,
     };

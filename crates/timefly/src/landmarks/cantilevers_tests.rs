@@ -1,5 +1,13 @@
 use super::*;
 use crate::landmarks::models::Collider;
+use crate::landmarks::models::ShippedJson;
+use serde_json::{Map, Value};
+
+/// [`super::cantilever_bridge`] from JSON params, `None` where they don't parse.
+fn cantilever_bridge(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, seat) = crate::landmarks::models::from_json(p)?;
+    super::cantilever_bridge(&t, &seat, lod)
+}
 
 fn entry() -> &'static timefly_core::landmarks::table::Entry {
     timefly_core::landmarks::table::shipped()
@@ -10,7 +18,7 @@ fn entry() -> &'static timefly_core::landmarks::table::Entry {
 }
 
 fn params() -> Map<String, Value> {
-    entry().stages[0].params.clone()
+    entry().stages[0].json()
 }
 
 fn model(lod: Lod) -> Model {
@@ -47,7 +55,9 @@ fn the_model_centres_on_its_whole_length_and_fits_its_footprint() {
     assert!(f64::from(hi.x - lo.x) <= entry().footprint.rect[0] + 0.5);
     assert!(f64::from(hi.z - lo.z) <= entry().footprint.rect[1] + 0.5);
     // The towers' finials are the highest points.
-    let c = Cantilever::from_params(&params()).unwrap();
+    let c = crate::landmarks::models::from_json(&params())
+        .and_then(|(t, seat)| Cantilever::from_params(&t, &seat))
+        .unwrap();
     let top = model(Lod::Full)
         .triangles()
         .flatten()
@@ -57,7 +67,9 @@ fn the_model_centres_on_its_whole_length_and_fits_its_footprint() {
 
 #[test]
 fn the_trusses_are_deep_over_the_piers_and_shallow_between() {
-    let c = Cantilever::from_params(&params()).unwrap();
+    let c = crate::landmarks::models::from_json(&params())
+        .and_then(|(t, seat)| Cantilever::from_params(&t, &seat))
+        .unwrap();
     let piers = c.piers_x();
     assert_eq!(piers.len(), 4);
     for p in &piers {
@@ -74,7 +86,9 @@ fn the_trusses_are_deep_over_the_piers_and_shallow_between() {
 
 #[test]
 fn the_decks_run_open_between_the_trusses_and_the_fly_bounces_off_the_rest() {
-    let c = Cantilever::from_params(&params()).unwrap();
+    let c = crate::landmarks::models::from_json(&params())
+        .and_then(|(t, seat)| Cantilever::from_params(&t, &seat))
+        .unwrap();
     let m = model(Lod::Full);
     let piers = c.piers_x();
     // Mid-span over the west channel: open air over the upper deck between the trusses.
@@ -99,7 +113,9 @@ fn the_decks_run_open_between_the_trusses_and_the_fly_bounces_off_the_rest() {
 
 #[test]
 fn the_approaches_come_down_to_the_streets() {
-    let c = Cantilever::from_params(&params()).unwrap();
+    let c = crate::landmarks::models::from_json(&params())
+        .and_then(|(t, seat)| Cantilever::from_params(&t, &seat))
+        .unwrap();
     let [e0, e1] = c.ends_x();
     assert!((c.approach_road(e0) - c.ends[0]).abs() < 1e-3);
     assert!((c.approach_road(e1) - c.ends[1]).abs() < 1e-3);

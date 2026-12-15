@@ -1,11 +1,12 @@
 //! Solid masonry with intentionally open bays: Petra's two-storey cliff facade,
 //! Ur's processional stairs and the aqueduct tiers across the Gardon.
+use super::Seat;
 use super::castles::{Colour, GOLD, PALE, block, round, segment, taper};
-use super::models::{GROUND_TOP_M, Lod, Model, jitter, num, text};
+use super::models::{GROUND_TOP_M, Lod, Model, jitter};
 use super::parts::face;
 use bevy::prelude::*;
-use serde_json::{Map, Value};
 use std::f32::consts::{PI, TAU};
+use timefly_core::landmarks::params::sites::RiverMonument;
 
 /// Extrude a convex section in the vertical x/y plane from back to front.
 pub(super) fn section(m: &mut Model, c: Colour, xy: &[Vec2], z0: f32, z1: f32) {
@@ -616,14 +617,10 @@ fn ur(m: &mut Model, lod: Lod, phase: &str) {
         }
     }
 }
-fn red_wall(m: &mut Model, p: &Map<String, Value>, lod: Lod) -> Option<()> {
+fn red_wall(m: &mut Model, seat: &Seat, lod: Lod) -> Option<()> {
     let runs: Vec<Vec<[f32; 2]>> =
         serde_json::from_str(include_str!("../../assets/landmarks/red-fort-walls.json")).ok()?;
-    let grid: Option<super::pagan::GroundGrid> = p
-        .get("ground_grid_m")
-        .map(|v| serde_json::from_value(v.clone()))
-        .transpose()
-        .ok()?;
+    let grid = seat.ground.as_ref();
     for run in runs {
         for line in run.windows(2) {
             let a = Vec2::from_array(line[0]);
@@ -633,7 +630,7 @@ fn red_wall(m: &mut Model, p: &Map<String, Value>, lod: Lod) -> Option<()> {
                 let start = a.lerp(b, i as f32 / count as f32);
                 let end = a.lerp(b, (i + 1) as f32 / count as f32);
                 let centre = (start + end) * 0.5;
-                let base = grid.as_ref().map_or(0., |g| g.at(centre.x, centre.y));
+                let base = grid.map_or(0., |g| g.at(centre.x, centre.y));
                 let h = if centre.y > 160. { 16. } else { 22. };
                 segment(m, [170, 84, 57], start, end, base - 0.15, base + h, 5.5);
                 if lod == Lod::Full {
@@ -655,13 +652,13 @@ fn red_wall(m: &mut Model, p: &Map<String, Value>, lod: Lod) -> Option<()> {
     }
     Some(())
 }
-pub fn build(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+pub fn build(p: &RiverMonument, seat: &Seat, lod: Lod) -> Option<Model> {
     let mut m = Model::default();
-    let phase = text(p, "phase")?;
-    match text(p, "site")? {
-        "red-wall" => red_wall(&mut m, p, lod)?,
+    let phase = p.phase.as_str();
+    match p.site.as_str() {
+        "red-wall" => red_wall(&mut m, seat, lod)?,
         "pont" => aqueduct(&mut m, lod, phase),
-        "shwedagon" => shwedagon(&mut m, lod, num(p, "height_m")?, phase),
+        "shwedagon" => shwedagon(&mut m, lod, p.height_m?, phase),
         "treasury" => treasury(&mut m, lod, phase),
         "ur" => ur(&mut m, lod, phase),
         _ => return None,

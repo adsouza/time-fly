@@ -1,8 +1,16 @@
+use crate::landmarks::Seat;
 use serde_json::json;
 use timefly_core::landmarks::table::{GroundKind, shipped};
 
 use super::*;
 use crate::landmarks::models::build;
+use serde_json::{Map, Value};
+
+/// [`super::rock_citadel`] from JSON params, `None` where they don't parse.
+fn rock_citadel(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, _) = crate::landmarks::models::from_json(p)?;
+    super::rock_citadel(&t, lod)
+}
 
 fn stage(flags: Value) -> Map<String, Value> {
     let mut p = json!({"site": "sigiriya", "seed": 35});
@@ -125,7 +133,7 @@ fn the_shipped_entry_builds_every_stage() {
     for s in &e.stages {
         for lod in [Lod::Full, Lod::Mid, Lod::Far] {
             assert!(
-                build(&s.model, &s.params, lod).is_some(),
+                build(&s.params, &Seat::default(), lod).is_some(),
                 "{} {lod:?}",
                 s.from
             );

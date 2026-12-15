@@ -29,12 +29,13 @@
 //! Teotihuacán's grey-brown volcanic stone or the Maya's pale limestone.
 
 use bevy::prelude::*;
-use serde::Deserialize;
-use serde_json::{Map, Value};
 
 use super::models::{GROUND_TOP_M, Lod, Model};
 use super::parts::{face, lathe, prism};
 use crate::geometry::Builder;
+use timefly_core::landmarks::params::mesoamerica::{
+    Columns, Face, Finish, Palette, Pyramid, Site, Tower, Wall,
+};
 
 /// The red-painted lime plaster of the built city, and its paler plastered floors and tops.
 const PLASTER: [u8; 3] = [164, 74, 60];
@@ -76,40 +77,13 @@ const HEAD_M: [f32; 3] = [1.0, 0.9, 1.1];
 /// The most parts of each kind a site may list.
 const MAX_PARTS: usize = 200;
 
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-enum Finish {
-    Plaster,
-    Ruin,
-    Overgrown,
-    Stone,
-}
-
-/// Which stone the site is built of.
-#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-enum Palette {
-    #[default]
-    Teotihuacan,
-    Maya,
-    Adobe,
-}
-
-/// The side of a rectangle a stair climbs: `+x`, `-x`, `+z` or `-z`.
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
-enum Face {
-    #[serde(rename = "+x")]
-    PlusX,
-    #[serde(rename = "-x")]
-    MinusX,
-    #[serde(rename = "+z")]
-    PlusZ,
-    #[serde(rename = "-z")]
-    MinusZ,
-}
-
-impl Face {
+/// Where a face points.
+trait Out {
     /// The outward direction in `(x, z)`.
+    fn out(self) -> Vec2;
+}
+
+impl Out for Face {
     fn out(self) -> Vec2 {
         match self {
             Face::PlusX => Vec2::X,
@@ -118,116 +92,6 @@ impl Face {
             Face::MinusZ => Vec2::NEG_Y,
         }
     }
-}
-
-/// A stair up `face`, `width_m` wide, centred on the face (or `offset_m` along it), from body
-/// `first` (counted from 0 at the foot) up to body `bodies` (the summit when unset): a stair
-/// that starts above a platform built against the body's foot.
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Stair {
-    face: Face,
-    width_m: f32,
-    #[serde(default)]
-    offset_m: f32,
-    #[serde(default)]
-    first: usize,
-    #[serde(default)]
-    bodies: Option<usize>,
-}
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Pyramid {
-    /// The first body's foot `[x0, z0, x1, z1]`.
-    rect_m: [f32; 4],
-    /// The height (m) its foot stands at: 0 on the ground, or the top of the part it stands on.
-    #[serde(default)]
-    base_m: f32,
-    bodies: Vec<[f32; 4]>,
-    #[serde(default)]
-    stairs: Vec<Stair>,
-    /// A temple on the summit, `[height, inset]` (m): drawn only as built.
-    #[serde(default)]
-    temple_m: Option<[f32; 2]>,
-    /// The spacing (m) of the heads projecting from its tableros, where it has them.
-    #[serde(default)]
-    heads_m: Option<f32>,
-    /// Its turn (degrees, from `+x` toward `+z`) about its foot's centre.
-    #[serde(default)]
-    yaw_deg: f32,
-    /// Its own finish, where it differs from the site's.
-    #[serde(default)]
-    finish: Option<Finish>,
-    /// Whether its summit temple outlasted the city (stone vaults, not thatch): drawn overgrown
-    /// and restored too.
-    #[serde(default)]
-    temple_survives: bool,
-}
-
-/// Square columns on a grid over `rect_m`, `spacing_m` apart, `height_m` tall, standing on
-/// `base_m`; roofed as built.
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Columns {
-    rect_m: [f32; 4],
-    spacing_m: f32,
-    height_m: f32,
-    #[serde(default)]
-    base_m: f32,
-    #[serde(default)]
-    yaw_deg: f32,
-    /// Its own finish, where it differs from the site's.
-    #[serde(default)]
-    finish: Option<Finish>,
-}
-
-/// A round tower at `centre_m`, `radius_m` across, from `base_m` up `height_m`; domed as built.
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Tower {
-    centre_m: [f32; 2],
-    radius_m: f32,
-    #[serde(default)]
-    base_m: f32,
-    height_m: f32,
-    /// Its own finish, where it differs from the site's.
-    #[serde(default)]
-    finish: Option<Finish>,
-}
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Floor {
-    rect_m: [f32; 4],
-}
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Wall {
-    from_m: [f32; 2],
-    to_m: [f32; 2],
-    thick_m: f32,
-    bottom_m: f32,
-    top_m: f32,
-}
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Site {
-    finish: Finish,
-    #[serde(default)]
-    palette: Palette,
-    #[serde(default)]
-    pyramids: Vec<Pyramid>,
-    #[serde(default)]
-    columns: Vec<Columns>,
-    #[serde(default)]
-    towers: Vec<Tower>,
-    #[serde(default)]
-    floors: Vec<Floor>,
-    #[serde(default)]
-    walls: Vec<Wall>,
 }
 
 fn rect_ok(r: &[f32; 4]) -> bool {
@@ -248,7 +112,15 @@ struct Course {
     y_top: f32,
 }
 
-impl Pyramid {
+/// Whether a part's sizes and orders are well formed.
+trait Check {
+    fn ok(&self) -> bool;
+    fn courses(&self, finish: Finish) -> Vec<Course>;
+    #[cfg(test)]
+    fn summit(&self, finish: Finish) -> f32;
+}
+
+impl Check for Pyramid {
     fn ok(&self) -> bool {
         rect_ok(&self.rect_m)
             && self.base_m.is_finite()
@@ -308,38 +180,35 @@ impl Pyramid {
     }
 }
 
-impl Site {
-    fn from_params(params: &Map<String, Value>) -> Option<Site> {
-        let s: Site = serde_json::from_value(Value::Object(params.clone())).ok()?;
-        let ok = s.pyramids.len() <= MAX_PARTS
-            && s.floors.len() <= MAX_PARTS
-            && s.walls.len() <= MAX_PARTS
-            && s.columns.len() <= MAX_PARTS
-            && s.towers.len() <= MAX_PARTS
-            && !(s.pyramids.is_empty() && s.floors.is_empty() && s.walls.is_empty())
-            && s.columns.iter().all(|c| {
-                rect_ok(&c.rect_m)
-                    && c.spacing_m >= 2.0 * COLUMN_M
-                    && c.height_m > 0.0
-                    && c.base_m >= 0.0
-                    && c.yaw_deg.is_finite()
-            })
-            && s.towers.iter().all(|t| {
-                t.centre_m.iter().all(|v| v.is_finite())
-                    && t.radius_m > 0.5
-                    && t.height_m > 0.0
-                    && t.base_m >= 0.0
-            })
-            && s.pyramids.iter().all(Pyramid::ok)
-            && s.floors.iter().all(|f| rect_ok(&f.rect_m))
-            && s.walls.iter().all(|w| {
-                w.from_m.iter().chain(&w.to_m).all(|v| v.is_finite())
-                    && Vec2::from(w.from_m).distance(Vec2::from(w.to_m)) > 0.1
-                    && w.thick_m > 0.0
-                    && w.top_m > w.bottom_m
-            });
-        ok.then_some(s)
-    }
+/// Whether the parsed parameters are well formed (sizes and orders the types cannot say).
+fn valid(s: &Site) -> bool {
+    s.pyramids.len() <= MAX_PARTS
+        && s.floors.len() <= MAX_PARTS
+        && s.walls.len() <= MAX_PARTS
+        && s.columns.len() <= MAX_PARTS
+        && s.towers.len() <= MAX_PARTS
+        && !(s.pyramids.is_empty() && s.floors.is_empty() && s.walls.is_empty())
+        && s.columns.iter().all(|c| {
+            rect_ok(&c.rect_m)
+                && c.spacing_m >= 2.0 * COLUMN_M
+                && c.height_m > 0.0
+                && c.base_m >= 0.0
+                && c.yaw_deg.is_finite()
+        })
+        && s.towers.iter().all(|t| {
+            t.centre_m.iter().all(|v| v.is_finite())
+                && t.radius_m > 0.5
+                && t.height_m > 0.0
+                && t.base_m >= 0.0
+        })
+        && s.pyramids.iter().all(Pyramid::ok)
+        && s.floors.iter().all(|f| rect_ok(&f.rect_m))
+        && s.walls.iter().all(|w| {
+            w.from_m.iter().chain(&w.to_m).all(|v| v.is_finite())
+                && Vec2::from(w.from_m).distance(Vec2::from(w.to_m)) > 0.1
+                && w.thick_m > 0.0
+                && w.top_m > w.bottom_m
+        })
 }
 
 fn corners([x0, z0, x1, z1]: [f32; 4], y: f32) -> [Vec3; 4] {
@@ -603,8 +472,10 @@ fn wall(m: &mut Model, w: &Wall, colour: [u8; 3]) {
 
 /// The highest point (m) a site's stage reaches, as drawn.
 #[cfg(test)]
-fn summit(params: &Map<String, Value>) -> Option<f32> {
-    let s = Site::from_params(params)?;
+fn summit(s: &Site) -> Option<f32> {
+    if !valid(s) {
+        return None;
+    }
     let ruin = s.finish == Finish::Ruin;
     let walls = s.walls.iter().map(|w| {
         if ruin {
@@ -723,8 +594,10 @@ fn tower(m: &mut Model, t: &Tower, finish: Finish, palette: Palette) {
     collide_rect(m, [c.x - r, c.y - r, c.x + r, c.y + r], t.base_m, shaft);
 }
 
-pub fn talud_tablero(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let s = Site::from_params(params)?;
+pub fn talud_tablero(s: &Site, lod: Lod) -> Option<Model> {
+    if !valid(s) {
+        return None;
+    }
     let mut m = Model::default();
     let (_, top, _) = colours(s.finish, s.palette);
     if !matches!(s.finish, Finish::Ruin | Finish::Overgrown) {

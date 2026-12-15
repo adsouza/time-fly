@@ -38,7 +38,7 @@ fn each_strip_stands_from_its_year() {
     assert_eq!(
         standing_at(afsluitdijk, YearsBp::of_year(1932))
             .unwrap()
-            .model,
+            .model(),
         "causeway"
     );
     assert!(at("roosevelt-island", 1526) && at("roosevelt-island", 2026));
@@ -70,7 +70,7 @@ fn a_ranked_entry_is_no_generic_one_and_narrow_land_never_captions() {
     let ranked = r#"{"version": 1, "entries": [{"id": "x", "rank": 3, "group": "x", "name": "X",
         "category": "bridge", "anchor": [0, 0], "yaw_deg": 0, "footprint": {"rect": [10, 10]},
         "ground": {"kind": "fixed", "shoulder_m": 0, "height_m": 0}, "tier": 2,
-        "kind": "schematic", "stages": [{"from": 1900, "state": "built", "model": "m",
+        "kind": "schematic", "stages": [{"from": 1900, "state": "built", "model": "petronas",
         "params": {}, "caption": "c", "sources": ["s"]}]}]}"#;
     assert!(table::Table::parse_generic(ranked).is_err());
     let generic = ranked.replace("\"rank\": 3", "\"rank\": 0");

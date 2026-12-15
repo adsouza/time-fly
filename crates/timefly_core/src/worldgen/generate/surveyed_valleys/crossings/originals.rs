@@ -3,6 +3,7 @@
 //! Keep city edits within the quays. In particular, do not replace the
 //! historical harbour masks with present-day elevation surveys.
 use super::{GroundFeature, Placed, Site};
+use crate::landmarks::params::Params;
 
 pub(super) fn fitted(p: &Placed) -> bool {
     p.entry.category == "bridges"
@@ -59,18 +60,12 @@ impl Site<'_> {
             "mont-saint-michel-causeway" => {
                 // The straight causeway met the mount farther south than
                 // the replacement jetty. Seat each end of the active course.
-                if let Some(course) = self
-                    .p
-                    .stage
-                    .params
-                    .get("course_m")
-                    .and_then(|v| v.as_array())
-                    && let [first, .., last] = course.as_slice()
+                if let Params::Causeway(c) = &self.p.stage.params
+                    && let [first, .., last] = c.course_m.as_slice()
                 {
                     for (point, width, blend) in [(first, 10., 18.), (last, 20., 50.)] {
-                        if let Ok([x, z, h]) = serde_json::from_value::<[f64; 3]>(point.clone()) {
-                            self.landing(x, z, h, width, blend);
-                        }
+                        let [x, z, h] = point.map(f64::from);
+                        self.landing(x, z, h, width, blend);
                     }
                 }
             }
@@ -83,8 +78,8 @@ impl Site<'_> {
             "hell-gate-bridge" => self.course(&[[0., -160.], [0., 160.]], 109.),
             "ponte-vecchio" => {
                 // The earlier timber deck sits 40 cm below the stone street.
-                let timber = self.p.stage.params.get("timber").and_then(|v| v.as_bool());
-                let quay = if timber == Some(true) { 7.7 } else { 8.1 };
+                let timber = matches!(&self.p.stage.params, Params::PonteVecchio(p) if p.timber);
+                let quay = if timber { 7.7 } else { 8.1 };
                 self.bank([-58., -48.], [-12., 12.], quay, 8.);
                 self.bank([48., 123.], [-12., 12.], quay, 8.);
                 // The northern street reaches the mapped network beyond
@@ -99,8 +94,7 @@ impl Site<'_> {
                 self.bank([38., 80.], [-12., 16.], 21.7, 12.);
                 // Pads are evaluated after the Gardon gorge cuts. A bank
                 // alone is cut back to the river terrace under the west piers.
-                let road =
-                    self.p.stage.params.get("phase").and_then(|v| v.as_str()) == Some("road");
+                let road = self.p.stage.params.phase() == Some("road");
                 let mut seat = |at, half, level, shoulder| {
                     self.records.push(GroundFeature::pad(
                         self.point(at),

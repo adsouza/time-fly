@@ -1,4 +1,12 @@
 use super::*;
+use crate::landmarks::models::ShippedJson;
+use serde_json::{Map, Value};
+
+/// [`super::mughal`] from JSON params, `None` where they don't parse.
+fn mughal(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, _) = crate::landmarks::models::from_json(p)?;
+    super::mughal(&t, lod)
+}
 
 fn entry() -> &'static timefly_core::landmarks::table::Entry {
     timefly_core::landmarks::table::shipped()
@@ -9,7 +17,7 @@ fn entry() -> &'static timefly_core::landmarks::table::Entry {
 }
 
 fn params() -> Map<String, Value> {
-    entry().stages[0].params.clone()
+    entry().stages[0].json()
 }
 
 fn top(m: &Model) -> f32 {
@@ -36,7 +44,8 @@ fn the_tomb_rises_to_its_finial_over_the_plinth() {
         "{}",
         top(&m)
     );
-    let tomb = Complex::from_params(&params()).unwrap().blocks[0].at_m;
+    let (complex, _): (Complex, _) = crate::landmarks::models::from_json(&params()).unwrap();
+    let tomb = complex.blocks[0].at_m;
     // The fly bounces off the dome and the plinth, not the garden's air.
     assert!(hits(&m, Vec3::new(tomb[0], 50.0, tomb[1])));
     assert!(hits(&m, Vec3::new(tomb[0] + 50.0, 3.0, tomb[1] + 50.0)));
@@ -143,7 +152,7 @@ fn agra_fort_builds_inside_its_walls_at_every_stage() {
     let [l, w] = e.footprint.rect;
     let mut last = 0;
     for s in &e.stages {
-        let m = mughal(&s.params, Lod::Full).expect("builds");
+        let m = mughal(&s.json(), Lod::Full).expect("builds");
         for p in m.triangles().flatten() {
             assert!(
                 f64::from(p.x.abs()) <= l / 2.0 && f64::from(p.z.abs()) <= w / 2.0,
@@ -158,8 +167,8 @@ fn agra_fort_builds_inside_its_walls_at_every_stage() {
         // The inner rampart stands seventy feet.
         assert!(hits(&m, Vec3::new(0.0, 21.0, 0.0)) || top(&m) >= 21.4);
     }
-    let first = mughal(&e.stages[0].params, Lod::Full).unwrap();
-    let last = mughal(&e.stages.last().unwrap().params, Lod::Full).unwrap();
+    let first = mughal(&e.stages[0].json(), Lod::Full).unwrap();
+    let last = mughal(&e.stages.last().unwrap().json(), Lod::Full).unwrap();
     assert_eq!(vertices(&first, PLASTER), 0);
     assert!(vertices(&last, PLASTER) > 0 && vertices(&last, MARBLE) > 0);
 }

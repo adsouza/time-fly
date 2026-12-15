@@ -1,4 +1,5 @@
 use super::models::{Lod, Model, build};
+use crate::landmarks::Seat;
 use bevy::prelude::Vec3;
 use timefly_core::landmarks::table::{Entry, shipped};
 
@@ -18,7 +19,7 @@ fn at(id: &str, year: i32) -> Model {
         .rev()
         .find(|s| s.from.chronology() <= year)
         .unwrap();
-    build(&stage.model, &stage.params, Lod::Full).unwrap()
+    build(&stage.params, &Seat::default(), Lod::Full).unwrap()
 }
 
 fn hits(m: &Model, p: Vec3) -> bool {
@@ -32,7 +33,7 @@ fn every_task_28_stage_fits_its_reservation_and_builds_at_all_distances() {
     for e in sites() {
         for s in &e.stages {
             for lod in [Lod::Full, Lod::Mid, Lod::Far] {
-                let m = build(&s.model, &s.params, lod).expect(&e.id);
+                let m = build(&s.params, &Seat::default(), lod).expect(&e.id);
                 assert!(!m.colliders.is_empty());
                 let mut triangles = 0;
                 for tri in m.triangles() {

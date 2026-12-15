@@ -1,5 +1,13 @@
 use super::*;
 use crate::landmarks::models::Collider;
+use crate::landmarks::models::ShippedJson;
+use serde_json::{Map, Value};
+
+/// [`super::suspension_bridge`] from JSON params, `None` where they don't parse.
+fn suspension_bridge(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, seat) = crate::landmarks::models::from_json(p)?;
+    super::suspension_bridge(&t, &seat, lod)
+}
 
 fn brooklyn() -> Map<String, Value> {
     timefly_core::landmarks::table::shipped()
@@ -8,12 +16,13 @@ fn brooklyn() -> Map<String, Value> {
         .find(|e| e.id == "brooklyn-bridge")
         .expect("the Brooklyn Bridge entry")
         .stages[0]
-        .params
-        .clone()
+        .json()
 }
 
 fn bridge() -> Bridge {
-    Bridge::from_params(&brooklyn()).expect("the shipped parameters make a bridge")
+    crate::landmarks::models::from_json(&brooklyn())
+        .and_then(|(t, seat)| Bridge::from_params(&t, &seat))
+        .expect("the shipped parameters make a bridge")
 }
 
 fn inside(c: &Collider, p: Vec3) -> bool {
@@ -77,7 +86,9 @@ fn the_road_clears_the_water_and_meets_the_streets() {
     // The shell's street heights take over from the table's.
     let mut p = brooklyn();
     p.insert("approach_end_m".into(), serde_json::json!([3.0, 21.0]));
-    let moved = Bridge::from_params(&p).unwrap();
+    let moved = crate::landmarks::models::from_json(&p)
+        .and_then(|(t, seat)| Bridge::from_params(&t, &seat))
+        .unwrap();
     assert!((moved.road(e0) - 3.0).abs() < 1e-3 && (moved.road(e1) - 21.0).abs() < 1e-3);
     // The road never jumps.
     let mut x = e0;
@@ -159,7 +170,11 @@ fn the_road_runs_through_the_arches_and_the_fly_bounces_off_the_rest() {
 fn bad_parameters_build_nothing() {
     let mut p = brooklyn();
     p.insert("arch_m".into(), serde_json::json!([30.0, 35.7]));
-    assert!(Bridge::from_params(&p).is_none());
+    assert!(
+        crate::landmarks::models::from_json(&p)
+            .and_then(|(t, seat)| Bridge::from_params(&t, &seat))
+            .is_none()
+    );
     let mut p = brooklyn();
     p.remove("main_span_m");
     assert!(suspension_bridge(&p, Lod::Full).is_none());
@@ -173,14 +188,15 @@ fn golden_gate() -> Map<String, Value> {
         .find(|e| e.id == "golden-gate-bridge")
         .expect("the Golden Gate Bridge entry")
         .stages[0]
-        .params
-        .clone()
+        .json()
 }
 
 #[test]
 fn a_steel_bridge_stands_on_painted_legs_and_struts() {
     let p = golden_gate();
-    let br = Bridge::from_params(&p).unwrap();
+    let br = crate::landmarks::models::from_json(&p)
+        .and_then(|(t, seat)| Bridge::from_params(&t, &seat))
+        .unwrap();
     for lod in [Lod::Full, Lod::Mid, Lod::Far] {
         let m = suspension_bridge(&p, lod).unwrap();
         let colours: Vec<[u8; 3]> = m.meshes().into_iter().map(|(c, _)| c).collect();
@@ -227,7 +243,9 @@ fn a_steel_bridge_stands_on_painted_legs_and_struts() {
 
 #[test]
 fn a_steel_bridge_hangs_its_cables_over_the_road_and_its_truss_under_it() {
-    let br = Bridge::from_params(&golden_gate()).unwrap();
+    let br = crate::landmarks::models::from_json(&golden_gate())
+        .and_then(|(t, seat)| Bridge::from_params(&t, &seat))
+        .unwrap();
     let [t0, t1] = br.towers_x();
     for x in samples(t0, t1, 5.0) {
         let gap = br.cable(x).unwrap() - br.road(x);
@@ -248,9 +266,18 @@ fn a_steel_bridge_needs_its_legs_and_struts_in_reach() {
     ] {
         let mut p = golden_gate();
         p.insert(key.into(), value);
-        assert!(Bridge::from_params(&p).is_none(), "{key}");
+        assert!(
+            crate::landmarks::models::from_json(&p)
+                .and_then(|(t, seat)| Bridge::from_params(&t, &seat))
+                .is_none(),
+            "{key}"
+        );
     }
     let mut p = golden_gate();
     p.remove("leg_m");
-    assert!(Bridge::from_params(&p).is_none());
+    assert!(
+        crate::landmarks::models::from_json(&p)
+            .and_then(|(t, seat)| Bridge::from_params(&t, &seat))
+            .is_none()
+    );
 }

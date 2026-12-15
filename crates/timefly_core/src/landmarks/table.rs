@@ -3,6 +3,7 @@
 //! fails its test, never a player's session (spec §19, compiled-in tables).
 
 use crate::deep_time::CalendarYear;
+use crate::landmarks::params::Params;
 use serde::Deserialize;
 use std::collections::HashSet;
 use std::sync::LazyLock;
@@ -129,39 +130,69 @@ impl Footprint {
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
-#[serde(deny_unknown_fields)]
+#[serde(try_from = "RawStage")]
 pub struct Stage {
     /// The calendar year it starts (written as the chronology: negative BCE, no year zero).
-    #[serde(with = "crate::deep_time::chronology_year")]
     pub from: CalendarYear,
     pub state: State,
-    /// The shell's generator for this stage (plan B4).
-    pub model: String,
-    /// The generator's parameters, cited in `sources`.
-    pub params: serde_json::Map<String, serde_json::Value>,
+    /// The shell's generator for this stage and its parameters (plan B4), cited in `sources`.
+    pub params: Params,
     /// Surveyed cleared spots for this stage, replacing the footprint's clearing where the
     /// occupied ground changes (Bourtange's village after the fort was dismantled).
-    #[serde(default)]
     pub spots_m: Option<Vec<[f64; 3]>>,
-
     /// The caption's stage phrase (ruling L3), after the name.
     pub caption: String,
     /// The structure's highest point above its ground (m), given where it stands much taller
     /// than its footprint is wide: a tower captions from farther out (plan D7).
-    #[serde(default)]
     pub top_m: Option<f64>,
     pub sources: Vec<String>,
 }
 
+/// A stage as the table writes it: the model's name and its parameters side by side.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawStage {
+    #[serde(with = "crate::deep_time::chronology_year")]
+    from: CalendarYear,
+    state: State,
+    model: String,
+    params: serde_json::Map<String, serde_json::Value>,
+    #[serde(default)]
+    spots_m: Option<Vec<[f64; 3]>>,
+    caption: String,
+    #[serde(default)]
+    top_m: Option<f64>,
+    sources: Vec<String>,
+}
+
+impl TryFrom<RawStage> for Stage {
+    type Error = String;
+
+    fn try_from(raw: RawStage) -> Result<Stage, String> {
+        Ok(Stage {
+            from: raw.from,
+            state: raw.state,
+            params: Params::parse(&raw.model, raw.params)?,
+            spots_m: raw.spots_m,
+            caption: raw.caption,
+            top_m: raw.top_m,
+            sources: raw.sources,
+        })
+    }
+}
+
 impl Stage {
+    /// The model's name, as the table writes it.
+    pub fn model(&self) -> &'static str {
+        self.params.model()
+    }
+
     /// Half-length, half-width and surveyed depth of an open-pit stage, in metres.
     pub fn pit_m(&self) -> Option<[f64; 3]> {
-        let p = self.params.get("pit_m")?.as_array()?;
-        Some([
-            p.first()?.as_f64()?,
-            p.get(1)?.as_f64()?,
-            p.get(2)?.as_f64()?,
-        ])
+        match &self.params {
+            Params::OpenPit(p) => Some(p.pit_m.map(f64::from)),
+            _ => None,
+        }
     }
 }
 
@@ -403,8 +434,8 @@ impl Table {
                 if s.sources.iter().all(|src| src.trim().is_empty()) {
                     return bad("a stage cites no source");
                 }
-                if s.model.is_empty() || s.caption.is_empty() {
-                    return bad("a stage needs a model and a caption");
+                if s.caption.is_empty() {
+                    return bad("a stage needs a caption");
                 }
                 if s.top_m.is_some_and(|t| !(t > 0.0 && t.is_finite())) {
                     return bad("a stage's top must be positive");

@@ -20,9 +20,9 @@
 //! on short trunks. Far off only the water and the woods' crowns remain.
 
 use bevy::prelude::*;
-use serde_json::{Map, Value};
+use timefly_core::landmarks::params::modern::{Outline, Park};
 
-use super::models::{Lod, Model, jitter, num};
+use super::models::{Lod, Model, jitter};
 use super::parts::prism;
 use crate::geometry::Builder;
 
@@ -134,35 +134,13 @@ fn unit(seed: u32, k: u32) -> f32 {
     (h >> 8) as f32 / 16_777_216.0
 }
 
-/// A ring of `[x, z]` points.
-fn ring(v: &Value) -> Option<Vec<Vec2>> {
-    let ring: Vec<Vec2> = v
-        .as_array()?
+/// The outlines of at least three points: each one's ring and whether it has a rim.
+fn outlines(outlines: &[Outline]) -> Vec<(Vec<Vec2>, bool)> {
+    outlines
         .iter()
-        .map(|p| {
-            Some(Vec2::new(
-                p.get(0)?.as_f64()? as f32,
-                p.get(1)?.as_f64()? as f32,
-            ))
-        })
-        .collect::<Option<_>>()?;
-    (ring.len() >= 3).then_some(ring)
-}
-
-/// The outlines under `key`: each one's ring and whether it has a rim.
-fn outlines(params: &Map<String, Value>, key: &str) -> Vec<(Vec<Vec2>, bool)> {
-    params
-        .get(key)
-        .and_then(Value::as_array)
-        .map(|a| {
-            a.iter()
-                .filter_map(|o| {
-                    let rim = o.get("rim").and_then(Value::as_bool).unwrap_or(false);
-                    Some((ring(o.get("ring")?)?, rim))
-                })
-                .collect()
-        })
-        .unwrap_or_default()
+        .filter(|o| o.ring.len() >= 3)
+        .map(|o| (o.ring.iter().copied().map(Vec2::from).collect(), o.rim))
+        .collect()
 }
 
 /// Whether `p` lies inside `ring`.
@@ -220,37 +198,15 @@ fn rim(b: &mut Builder, ring: &[Vec2], outer: &[Vec2]) {
     band(b, ring, top, WATER_Y);
 }
 
-fn rows<const N: usize>(params: &Map<String, Value>, key: &str) -> Vec<[f32; N]> {
-    params
-        .get(key)
-        .and_then(Value::as_array)
-        .map(|a| {
-            a.iter()
-                .filter_map(|r| {
-                    let v: Vec<f32> = r
-                        .as_array()?
-                        .iter()
-                        .filter_map(|x| x.as_f64().map(|x| x as f32))
-                        .collect();
-                    v.try_into().ok()
-                })
-                .collect()
-        })
-        .unwrap_or_default()
-}
-
 /// The park (module docs).
-pub fn park(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let h = params.get("half_m")?.as_array()?;
-    let half = Vec2::new(h.first()?.as_f64()? as f32, h.get(1)?.as_f64()? as f32);
-    let seed = num(params, "seed").unwrap_or(0.0) as u32;
-    let waters = rows::<6>(params, "waters");
-    let lawns = rows::<4>(params, "lawns");
-    let woods = rows::<5>(params, "woods");
+pub fn park(params: &Park, lod: Lod) -> Option<Model> {
+    let half = Vec2::from(params.half_m);
+    let seed = params.seed;
+    let (waters, lawns, woods) = (&params.waters, &params.lawns, &params.woods);
     let mut m = Model::default();
     // The water's outlines, for the trees to keep off.
     let mut wet: Vec<(Vec2, Vec2, f32)> = Vec::new();
-    for &[x, z, l, w, turn, square] in &waters {
+    for &[x, z, l, w, turn, square] in waters.iter() {
         let (centre, h, turn) = (Vec2::new(x, z), Vec2::new(l, w) / 2.0, turn.to_radians());
         let power = if square > 0.5 { 8.0 } else { 2.0 };
         let ring = outline(centre, h, turn, power);
@@ -262,16 +218,16 @@ pub fn park(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
         }
         wet.push((centre, h + WATER_CLEAR_M, turn));
     }
-    let shores = outlines(params, "water_outlines");
+    let shores = outlines(&params.water_outlines);
     for (ring, rimmed) in &shores {
         prism(m.part(WATER), ring, -SINK_M, WATER_Y, false);
         if *rimmed && lod != Lod::Far {
             rim(m.part(RIM), ring, &grown(ring, RIM_M[1]));
         }
     }
-    let meadows = outlines(params, "lawn_outlines");
+    let meadows = outlines(&params.lawn_outlines);
     if lod != Lod::Far {
-        for &[x, z, l, w] in &lawns {
+        for &[x, z, l, w] in lawns.iter() {
             let ring = outline(Vec2::new(x, z), Vec2::new(l, w) / 2.0, 0.0, 2.0);
             flat(m.part(MEADOW), &ring, MEADOW_Y);
             band(m.part(MEADOW), &ring, -SINK_M, MEADOW_Y);
@@ -315,7 +271,7 @@ pub fn park(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
         }) && meadows.iter().all(|(ring, _)| !within(ring, p))
     };
     if lod != Lod::Far {
-        let n = num(params, "scatter").unwrap_or(0.0) as u32;
+        let n = params.scatter;
         for k in (0..n).step_by(keep) {
             let key = 0x00ff_0000 | k;
             let p = Vec2::new(
@@ -328,7 +284,7 @@ pub fn park(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
         }
     }
     if lod != Lod::Far
-        && let Some(step) = num(params, "edge_trees_m")
+        && let Some(step) = params.edge_trees_m
     {
         let inset = CROWN_M + 2.0;
         let along = (2.0 * (half.x - inset) / step).floor() as i32;
@@ -364,7 +320,7 @@ pub fn park(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
         }
     }
     // The fly bounces off the woods' canopy, as a box over each wood.
-    for &[x, z, l, w, _] in &woods {
+    for &[x, z, l, w, _] in woods.iter() {
         let top = TRUNK_M + 1.6 * CROWN_M * (1.0 + CROWN_VARY);
         m.collide(Vec3::new(x, top / 2.0, z), Vec3::new(l, top, w));
     }
@@ -374,6 +330,12 @@ pub fn park(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    use serde_json::{Map, Value};
+
+    fn typed(params: Map<String, Value>) -> Park {
+        serde_json::from_value(Value::Object(params)).unwrap()
+    }
 
     fn params() -> Map<String, Value> {
         serde_json::json!({
@@ -392,7 +354,7 @@ mod tests {
 
     #[test]
     fn the_park_draws_water_lawns_and_trees_inside_its_edge() {
-        let m = park(&params(), Lod::Full).unwrap();
+        let m = park(&typed(params()), Lod::Full).unwrap();
         let tris: Vec<_> = m.triangles().collect();
         assert!(!tris.is_empty());
         for t in &tris {
@@ -449,7 +411,7 @@ mod tests {
             "lawn_outlines".into(),
             serde_json::json!([{ "name": "meadow", "ring": meadow }]),
         );
-        let m = park(&params, Lod::Full).unwrap();
+        let m = park(&typed(params), Lod::Full).unwrap();
         let colours: Vec<[u8; 3]> = m.meshes().into_iter().map(|(c, _)| c).collect();
         for c in [WATER, RIM, MEADOW] {
             assert!(colours.contains(&c), "{c:?}");
@@ -489,8 +451,11 @@ mod tests {
 
     #[test]
     fn far_off_only_water_and_some_woods_remain() {
-        let full = park(&params(), Lod::Full).unwrap().triangles().count();
-        let far = park(&params(), Lod::Far).unwrap();
+        let full = park(&typed(params()), Lod::Full)
+            .unwrap()
+            .triangles()
+            .count();
+        let far = park(&typed(params()), Lod::Far).unwrap();
         let colours: Vec<[u8; 3]> = far.meshes().into_iter().map(|(c, _)| c).collect();
         assert!(colours.contains(&WATER));
         assert!(!colours.contains(&MEADOW) && !colours.contains(&TRUNK));

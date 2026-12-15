@@ -1,9 +1,9 @@
 //! Schematic reconstructions on the Byrsa slope and at the seafront baths.
 //! The surrounding city blocks come from the dated population records.
-use super::models::{Lod, Model, text};
+use super::models::{Lod, Model};
 use super::parts::{block, lathe, slab};
 use bevy::prelude::*;
-use serde_json::{Map, Value};
+use timefly_core::landmarks::params::sites::SitePhase;
 
 const STONE: [u8; 3] = [185, 150, 108];
 const LIME: [u8; 3] = [223, 204, 165];
@@ -185,10 +185,10 @@ fn baths(m: &mut Model, lod: Lod, phase: &str) {
     }
 }
 
-pub(super) fn build(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
+pub(super) fn build(st: &SitePhase, lod: Lod) -> Option<Model> {
     let mut m = Model::default();
-    let phase = text(params, "phase")?;
-    match (text(params, "site")?, phase) {
+    let phase = st.phase.as_str();
+    match (st.site.as_str(), phase) {
         ("carthage-byrsa", "workshops") => workshops(&mut m, lod),
         ("carthage-byrsa", "intact" | "ruins") => byrsa(&mut m, lod, phase == "intact"),
         ("carthage-baths", "intact" | "partial" | "late" | "ruins") => baths(&mut m, lod, phase),
@@ -213,7 +213,12 @@ mod tests {
                 let Some(s) = standing_at(entry, YearsBp::of_year(year)) else {
                     return 0.;
                 };
-                let m = crate::landmarks::models::build(&s.model, &s.params, lod).unwrap();
+                let m = crate::landmarks::models::build(
+                    &s.params,
+                    &crate::landmarks::Seat::default(),
+                    lod,
+                )
+                .unwrap();
                 assert!(!m.colliders.is_empty());
                 m.triangles().flatten().map(|p| p.y).fold(0., f32::max)
             };

@@ -1,5 +1,13 @@
 use super::*;
 use crate::landmarks::models::Collider;
+use crate::landmarks::models::ShippedJson;
+use serde_json::{Map, Value};
+
+/// [`super::bascule_bridge`] from JSON params, `None` where they don't parse.
+fn bascule_bridge(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, seat) = crate::landmarks::models::from_json(p)?;
+    super::bascule_bridge(&t, &seat, lod)
+}
 
 /// The shipped Tower Bridge stage in `paint`.
 fn tower_bridge(paint: &str) -> Map<String, Value> {
@@ -14,8 +22,7 @@ fn tower_bridge(paint: &str) -> Map<String, Value> {
         .find(|e| e.id == "tower-bridge")
         .expect("the Tower Bridge entry")
         .stages[i]
-        .params
-        .clone();
+        .json();
     p.insert("approach_end_m".into(), serde_json::json!([6.0, 5.0]));
     p
 }
@@ -51,7 +58,9 @@ fn the_towers_rise_65_metres_and_the_model_centres_on_its_length() {
 #[test]
 fn the_road_runs_through_the_towers_and_the_fly_bounces_off_the_rest() {
     let p = tower_bridge("blue_white");
-    let br = Bascule::from_params(&p).unwrap();
+    let br = crate::landmarks::models::from_json(&p)
+        .and_then(|(t, seat)| Bascule::from_params(&t, &seat))
+        .unwrap();
     let m = bascule_bridge(&p, Lod::Full).unwrap();
     let hit = |q: Vec3| m.colliders.iter().any(|c| inside(c, q));
     let [t0, _] = br.towers_x();
@@ -70,7 +79,9 @@ fn the_road_runs_through_the_towers_and_the_fly_bounces_off_the_rest() {
 
 #[test]
 fn the_chains_hang_from_the_towers_to_the_shore_towers_over_the_road() {
-    let br = Bascule::from_params(&tower_bridge("chocolate")).unwrap();
+    let br = crate::landmarks::models::from_json(&tower_bridge("chocolate"))
+        .and_then(|(t, seat)| Bascule::from_params(&t, &seat))
+        .unwrap();
     let [t0, t1] = br.towers_x();
     let [s0, _] = br.shores_x();
     let from = s0 + br.shore.x / 2.0;
@@ -111,6 +122,11 @@ fn bad_parameters_build_nothing() {
     ] {
         let mut p = tower_bridge("blue_white");
         p.insert(key.into(), value);
-        assert!(Bascule::from_params(&p).is_none(), "{key}");
+        assert!(
+            crate::landmarks::models::from_json(&p)
+                .and_then(|(t, seat)| Bascule::from_params(&t, &seat))
+                .is_none(),
+            "{key}"
+        );
     }
 }

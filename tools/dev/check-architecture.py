@@ -71,7 +71,7 @@ OWNS = {
     "globe": "globe sampling: rotations, endpoints, the visible surface",
     "region": "the shared kernel of a region world: frame, grid, coarse field, tiles, noise, biome",
     "aviation": "dated landing areas and movement windows",
-    "landmarks": "large human-made features, their dated stages and footprints",
+    "landmarks": "large human-made features, their dated stages, footprints and typed model params",
     "works": "the ground built works take in a region: airport strips, landmarks and rail track",
     "culture": "the chronology, the regions it captions and the captions' wording",
     "flight": "altitudes, cloud density, the chase camera, fly speed, the landing mark, position and compass",
@@ -247,6 +247,17 @@ RAW_YEARS = re.compile(
     r"|\bf64::from\(\s*(?:[\w:]+::)*PRESENT_YEAR_CE\s*\)\s*-"
 )
 RAW_YEAR_FILES = ("deep_time.rs",)
+
+# A landmark stage's params are parsed once, by the core, into the typed
+# `timefly_core::landmarks::params::Params`; a stage that doesn't parse fails the table load. The
+# shell builds from the typed struct and never looks params up by name (review 3 §1.3). Survey
+# site files that are not stage params (`blocks.rs`) may read their own JSON.
+UNTYPED_PARAMS = re.compile(
+    r"\.params\s*(?:\[|\.\s*get\()"
+    r"|\bMap<\s*String\s*,\s*(?:serde_json::)?Value\s*>"
+)
+UNTYPED_PARAM_DIRS = ("landmarks/", "railways", "settlement/", "region/")
+UNTYPED_PARAM_FILES = ("landmarks/blocks.rs",)
 
 # Presentation modules import each other freely, but not both ways: a pair that imports each
 # other is one module split in two, or shares a piece that belongs in a module of its own (review
@@ -589,6 +600,14 @@ def violations(core_root=CORE, app_root=APP, flow_root=FLOW, check_shell_modules
                     if crate == app_root and RAW_AGES.fullmatch(raw.group()):
                         continue
                     yield f"{relative}: `{raw.group()}` should be a CalendarYear (YearsBp::year)"
+            if (
+                crate == app_root
+                and not path.stem.endswith("_tests")
+                and relative.as_posix().startswith(UNTYPED_PARAM_DIRS)
+                and relative.as_posix() not in UNTYPED_PARAM_FILES
+            ):
+                for raw in UNTYPED_PARAMS.finditer(source):
+                    yield f"{relative}: `{raw.group()}` reads landmark params untyped; build from the core's Params"
             if crate == app_root:
                 for state, allowed in WRITERS.items():
                     if relative.as_posix() in allowed:
@@ -782,6 +801,12 @@ def check_negative_examples():
             "fn now(s: YearsBp) -> i32 { s.calendar_year().floor() as i32 } "
             "use crate::{terrain::Scene, bench::region::RegionBench};"
         )
+        (app / "src/landmarks").mkdir()
+        (app / "src/landmarks/towers.rs").write_text(
+            "fn tower(p: &Map<String, Value>) { let h = s.params[\"height_m\"]; s.params.get(\"x\"); } "
+            "#[cfg(test)] mod tests { fn t(p: &Map<String, Value>) {} }"
+        )
+        (app / "src/landmarks/blocks.rs").write_text("fn site(b: &Map<String, Value>) {}")
         (app / "src/airports.rs").write_text("use crate::art::Palette;")
         (app / "src/art.rs").write_text("fn hangar() -> crate::airports::Hangar { todo!() }")
         (app / "src/braces.rs").write_text(
@@ -846,6 +871,9 @@ def check_negative_examples():
             "railways.rs: `calendar_year().floor() as i32` should be a CalendarYear (YearsBp::year)",
             "railways.rs cannot import bench; a bench drives the game, the game never reads it",
             "presentation modules airports and art import each other; move what they share into its own module",
+            "landmarks/towers.rs: `Map<String, Value>` reads landmark params untyped; build from the core's Params",
+            "landmarks/towers.rs: `.params[` reads landmark params untyped; build from the core's Params",
+            "landmarks/towers.rs: `.params.get(` reads landmark params untyped; build from the core's Params",
         }
         actual = set(violations(core, app, flow_root=None, check_shell_modules=False))
         if actual != expected:

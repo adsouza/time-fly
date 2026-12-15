@@ -1,5 +1,19 @@
 use super::*;
+use crate::landmarks::models::ShippedJson;
+use serde_json::{Map, Value};
 use timefly_core::landmarks::table::{Entry, GroundKind, shipped};
+
+/// [`super::gravity_dam`] from JSON params, `None` where they don't parse.
+fn gravity_dam(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, _) = crate::landmarks::models::from_json(p)?;
+    super::gravity_dam(&t, lod)
+}
+
+/// [`super::ship_lift`] from JSON params, `None` where they don't parse.
+fn ship_lift(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, _) = crate::landmarks::models::from_json(p)?;
+    super::ship_lift(&t, lod)
+}
 
 fn entry(id: &str) -> &'static Entry {
     shipped()
@@ -32,8 +46,12 @@ fn inside(m: &Model, e: &Entry) -> bool {
 #[test]
 fn the_dam_closes_the_valley_to_its_crest_inside_its_footprint() {
     let e = entry("three-gorges-dam");
-    let params = &e.stages[0].params;
-    let d = Dam::from_params(params).unwrap();
+    let params = &e.stages[0].json();
+    let d = Dam::from_params(crate::landmarks::models::typed!(
+        e.stages[0].params,
+        GravityDam
+    ))
+    .unwrap();
     for lod in [Lod::Full, Lod::Mid, Lod::Far] {
         let m = gravity_dam(params, lod).unwrap();
         assert!(inside(&m, e), "{lod:?}");
@@ -63,7 +81,7 @@ fn the_dam_closes_the_valley_to_its_crest_inside_its_footprint() {
 
 #[test]
 fn closer_tiers_draw_the_gates_outlets_and_penstocks() {
-    let params = &entry("three-gorges-dam").stages[0].params;
+    let params = &entry("three-gorges-dam").stages[0].json();
     let n = |lod| gravity_dam(params, lod).unwrap().triangles().count();
     let (full, mid, far) = (n(Lod::Full), n(Lod::Mid), n(Lod::Far));
     assert!(full > mid && mid > far, "{full} {mid} {far}");
@@ -80,11 +98,11 @@ fn the_ship_lift_stands_to_its_towers_by_the_dam() {
     assert!(e.ground.shoulder_m > 0.0);
     let s = &e.stages[0];
     for lod in [Lod::Full, Lod::Far] {
-        let m = ship_lift(&s.params, lod).unwrap();
+        let m = ship_lift(&s.json(), lod).unwrap();
         assert!(inside(&m, e));
         assert!((top(&m) - s.top_m.unwrap() as f32).abs() < 0.01);
     }
-    let m = ship_lift(&s.params, Lod::Mid).unwrap();
+    let m = ship_lift(&s.json(), Lod::Mid).unwrap();
     // The chamber hangs in the slot; over it the slot is open up to the machine hall.
     assert!(hits(&m, Vec3::new(0.0, 5.0, 0.0)));
     assert!(!hits(&m, Vec3::new(0.0, 60.0, 0.0)));
@@ -95,18 +113,19 @@ fn the_ship_lift_stands_to_its_towers_by_the_dam() {
 fn the_locks_climb_to_the_reservoir_in_five_steps() {
     let e = entry("three-gorges-ship-locks");
     let s = &e.stages[0];
-    let levels = s.params["levels_m"].as_array().unwrap();
+    let flight = crate::landmarks::models::typed!(s.params, LockFlight);
+    let levels = &flight.levels_m;
     assert_eq!(levels.len(), 6);
-    let top = e.ground.height_m.unwrap() + levels[5].as_f64().unwrap();
+    let top = e.ground.height_m.unwrap() + f64::from(levels[5]);
     // The upper pound at the reservoir's drawn level (157.5 m), the lower at the river's.
     assert!((top - 157.5).abs() < 0.1, "{top}");
-    let m = super::super::locks::lock_flight(&s.params, Lod::Mid).unwrap();
+    let m = super::super::locks::lock_flight(flight, Lod::Mid).unwrap();
     assert!(inside(&m, e));
 }
 
 #[test]
 fn bad_parameters_make_nothing() {
-    let good = &entry("three-gorges-dam").stages[0].params;
+    let good = entry("three-gorges-dam").stages[0].json();
     let bad = |edit: &dyn Fn(&mut Value)| {
         let mut v = Value::Object(good.clone());
         edit(&mut v);
@@ -117,7 +136,7 @@ fn bad_parameters_make_nothing() {
     assert!(bad(&|v| v["sections"][3]["bays"] = 200.into()));
     assert!(bad(&|v| v["sections"][1]["to_m"] = (-2000.0).into()));
     assert!(bad(&|v| v["sections"][0]["kind"] = "arch".into()));
-    let lift = &entry("three-gorges-ship-lift").stages[0].params;
+    let lift = entry("three-gorges-ship-lift").stages[0].json();
     let mut v = Value::Object(lift.clone());
     v["chamber_at_m"] = 500.0.into();
     assert!(ship_lift(v.as_object().unwrap(), Lod::Full).is_none());

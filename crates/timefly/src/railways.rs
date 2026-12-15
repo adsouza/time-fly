@@ -780,20 +780,22 @@ fn sync(
                 carries_tracks(p) && p.centre.distance(eye) < RADIUS + p.half.length() + 400.
             })
             .map(|site| {
-                use crate::landmarks::{arches, bridges, seat};
+                use crate::landmarks::{Seat, arches, bridges, seat};
+                use timefly_core::landmarks::params::Params;
                 let mut span = RailCrossing { site, road: None };
-                if matches!(
-                    span.site.stage.model.as_str(),
-                    "suspension_bridge" | "arch_bridge"
-                ) {
-                    let (_, ends) = seat(&scene.grid, &scene.settings, &span.site);
-                    let mut params = span.site.stage.params.clone();
-                    params.insert("approach_end_m".into(), serde_json::json!(ends));
-                    span.road = match span.site.stage.model.as_str() {
-                        "arch_bridge" => arches::rail_profile(&params).map(|f| Box::new(f) as _),
-                        _ => bridges::rail_profile(&params).map(|f| Box::new(f) as _),
-                    };
-                }
+                let on_bridge = || Seat {
+                    approach_end_m: seat(&scene.grid, &scene.settings, &span.site).1,
+                    ground: None,
+                };
+                span.road = match &span.site.stage.params {
+                    Params::ArchBridge(a) => {
+                        arches::rail_profile(a, &on_bridge()).map(|f| Box::new(f) as _)
+                    }
+                    Params::SuspensionBridge(b) => {
+                        bridges::rail_profile(b, &on_bridge()).map(|f| Box::new(f) as _)
+                    }
+                    _ => None,
+                };
                 span
             })
             .collect();
@@ -1365,6 +1367,7 @@ mod tests {
 #[test]
 fn original_rail_spans_follow_the_model_and_leave_adjacent_tracks_alone() {
     use crate::landmarks::{arches, bridges};
+    use timefly_core::landmarks::params::Params;
     use timefly_core::landmarks::{standing_at, table::shipped};
     for (id, mid, half) in [
         ("williamsburg-bridge", 53., 1113.),
@@ -1373,12 +1376,14 @@ fn original_rail_spans_follow_the_model_and_leave_adjacent_tracks_alone() {
     ] {
         let entry = shipped().entries.iter().find(|p| p.id == id).unwrap();
         let stage = standing_at(entry, timefly_core::deep_time::YearsBp::of_year(2026)).unwrap();
-        let mut params = stage.params.clone();
-        params.insert("approach_end_m".into(), serde_json::json!([4., 7.]));
-        let profile: Box<dyn Fn(f32) -> f32> = if id == "hell-gate-bridge" {
-            Box::new(arches::rail_profile(&params).unwrap())
-        } else {
-            Box::new(bridges::rail_profile(&params).unwrap())
+        let seat = crate::landmarks::Seat {
+            approach_end_m: Some([4., 7.]),
+            ground: None,
+        };
+        let profile: Box<dyn Fn(f32) -> f32> = match &stage.params {
+            Params::ArchBridge(a) => Box::new(arches::rail_profile(a, &seat).unwrap()),
+            Params::SuspensionBridge(b) => Box::new(bridges::rail_profile(b, &seat).unwrap()),
+            other => panic!("{id}: {}", other.model()),
         };
         assert!((profile(0.) - mid).abs() < 0.01, "{id}");
         assert!((profile(-half) - 4.).abs() < 0.01);

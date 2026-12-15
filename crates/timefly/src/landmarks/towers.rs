@@ -9,9 +9,9 @@
 //! from the pad.
 
 use bevy::prelude::*;
-use serde_json::{Map, Value};
+use timefly_core::landmarks::params::modern::{Cladding, SetbackTower};
 
-use super::models::{Lod, Model, num, text};
+use super::models::{Lod, Model};
 use super::parts::{block, face};
 use crate::geometry::{Builder, taper};
 
@@ -67,20 +67,10 @@ struct Tier {
     hip: f32,
 }
 
-fn tiers(params: &Map<String, Value>) -> Option<Vec<Tier>> {
-    let Some(list) = params.get("tiers") else {
-        return Some(Vec::new());
-    };
-    let list = list.as_array()?;
+fn tiers(list: &[Vec<f32>]) -> Option<Vec<Tier>> {
     let out: Option<Vec<Tier>> = list
         .iter()
-        .map(|t| {
-            let v: Option<Vec<f32>> = t
-                .as_array()?
-                .iter()
-                .map(|n| n.as_f64().map(|n| n as f32))
-                .collect();
-            let v = v?;
+        .map(|v| {
             if !(v.len() == 6 || v.len() == 7) {
                 return None;
             }
@@ -95,28 +85,12 @@ fn tiers(params: &Map<String, Value>) -> Option<Vec<Tier>> {
     out
 }
 
-/// The list of fixed-length number rows under `key` (none when it is absent), each passing
-/// `ok`.
+/// The rows, where each passes `ok`.
 fn rows<const N: usize>(
-    params: &Map<String, Value>,
-    key: &str,
+    list: &[[f32; N]],
     ok: impl Fn(&[f32; N]) -> bool,
 ) -> Option<Vec<[f32; N]>> {
-    let Some(list) = params.get(key) else {
-        return Some(Vec::new());
-    };
-    list.as_array()?
-        .iter()
-        .map(|s| {
-            let v: Option<Vec<f32>> = s
-                .as_array()?
-                .iter()
-                .map(|n| n.as_f64().map(|n| n as f32))
-                .collect();
-            let row: [f32; N] = v?.try_into().ok()?;
-            ok(&row).then_some(row)
-        })
-        .collect()
+    list.iter().all(ok).then(|| list.to_vec())
 }
 
 /// A building in setbacks, or a site of several: `tiers` (each `[x0, x1, z0, z1, y0, y1]`
@@ -128,31 +102,29 @@ fn rows<const N: usize>(
 /// deg1]`, a square of `side0` turned `deg0` toward `+z` at `y0` to one of `side1` turned
 /// `deg1` at `y1`: a prism when the turns match, an antiprism when they differ by 45°); and
 /// `pools` (each `[x, z, side, void]`, a memorial pool and the square void at its centre).
-pub fn setback_tower(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let tiers = tiers(params)?;
-    let spires = rows::<6>(params, "spires", |s| {
-        s[3] > s[2] && s[4] > 0.0 && s[5] >= 0.0
-    })?;
-    let twists = rows::<8>(params, "twists", |t| {
+pub fn setback_tower(params: &SetbackTower, lod: Lod) -> Option<Model> {
+    let tiers = tiers(&params.tiers)?;
+    let spires = rows(&params.spires, |s| s[3] > s[2] && s[4] > 0.0 && s[5] >= 0.0)?;
+    let twists = rows(&params.twists, |t| {
         t[3] > t[2] && t[4] > 0.0 && t[5] > 0.0 && {
             let turn = (t[7] - t[6]).abs();
             turn < 1e-3 || (turn - 45.0).abs() < 1.0
         }
     })?;
-    let pools = rows::<4>(params, "pools", |p| {
+    let pools = rows(&params.pools, |p| {
         p[2] > 2.0 * POOL_RIM_M.0 + p[3] && p[3] > 0.0
     })?;
-    let facade = match text(params, "facade") {
-        Some("limestone") => LIMESTONE,
-        Some("red_brick") => RED_BRICK,
-        Some("aluminium") => ALUMINIUM,
-        Some("rubble") => RUBBLE,
-        Some("hoarding") => HOARDING,
+    let facade = match params.facade {
+        Some(Cladding::Limestone) => LIMESTONE,
+        Some(Cladding::RedBrick) => RED_BRICK,
+        Some(Cladding::Aluminium) => ALUMINIUM,
+        Some(Cladding::Rubble) => RUBBLE,
+        Some(Cladding::Hoarding) => HOARDING,
         None if tiers.is_empty() => ALUMINIUM,
-        _ => return None,
+        None => return None,
     };
-    let bay = num(params, "bay_m");
-    let floor = num(params, "floor_m");
+    let bay = params.bay_m;
+    let floor = params.floor_m;
     if bay.is_some_and(|b| b <= 0.0) || floor.is_some_and(|f| f <= 0.0) {
         return None;
     }

@@ -1,12 +1,13 @@
 //! Ottoman, Sikh, Sudano-Sahelian, Inca and Javanese sanctuaries and the Qin burial mound.
+use super::GroundGrid;
+use super::Seat;
 use super::castles::{Colour, GOLD, PALE, WHITE, block, round, segment, taper};
-use super::models::{GROUND_TOP_M, Lod, Model, jitter, text};
-use super::pagan::GroundGrid;
+use super::models::{GROUND_TOP_M, Lod, Model, jitter};
 use super::parts::{face, prism};
 use bevy::prelude::*;
 use serde::Deserialize;
-use serde_json::{Map, Value};
 use std::f32::consts::{FRAC_PI_2, TAU};
+use timefly_core::landmarks::params::sites::GroundedSitePhase;
 
 const LEAD: Colour = [104, 119, 130];
 const ADOBE: Colour = [177, 126, 86];
@@ -832,10 +833,10 @@ fn prambanan(m: &mut Model, phase: &str, lod: Lod) -> Option<()> {
     Some(())
 }
 
-pub fn build(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
+pub fn build(st: &GroundedSitePhase, seat: &Seat, lod: Lod) -> Option<Model> {
     let mut m = Model::default();
-    let phase = text(params, "phase")?;
-    match text(params, "site")? {
+    let phase = st.phase.as_str();
+    match st.site.as_str() {
         "sultan-ahmed-mosque" => blue_mosque(&mut m, phase, lod),
         "qin-mausoleum" => qin(&mut m, phase, lod),
         "harmandir-sahib" => {
@@ -845,16 +846,7 @@ pub fn build(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
             m.extend_turned(plan, Vec2::ZERO, -33f32.to_radians());
         }
         "great-mosque-djenne" => djenne(&mut m, phase, lod),
-        "sacsayhuaman" => inca_walls(
-            &mut m,
-            phase,
-            lod,
-            params
-                .get("ground_grid_m")
-                .map(|v| serde_json::from_value(v.clone()))
-                .transpose()
-                .ok()?,
-        )?,
+        "sacsayhuaman" => inca_walls(&mut m, phase, lod, seat.ground.clone())?,
         "prambanan" => prambanan(&mut m, phase, lod)?,
         _ => return None,
     }
@@ -869,7 +861,8 @@ mod tests {
 
     fn model(site: &str, phase: &str) -> Model {
         build(
-            json!({"site":site,"phase":phase}).as_object().unwrap(),
+            &serde_json::from_value(json!({"site":site,"phase":phase})).unwrap(),
+            &crate::landmarks::Seat::default(),
             Lod::Full,
         )
         .unwrap()

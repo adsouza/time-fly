@@ -1,4 +1,17 @@
 use super::*;
+use crate::landmarks::params::modern::{Stadium, StadiumState};
+use crate::landmarks::params::sites::WorldSite;
+
+fn stadium(stage: &Stage) -> &Stadium {
+    match &stage.params {
+        Params::Stadium(p) => p,
+        _ => panic!("a stadium stage"),
+    }
+}
+
+fn state(stage: &Stage) -> StadiumState {
+    stadium(stage).state
+}
 use crate::deep_time::YearsBp;
 use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::landmarks::{self as lm, Kind as ShapeKind};
@@ -120,7 +133,7 @@ fn a_modern_stadium_stands_from_its_opening_until_it_is_pulled_down() {
     assert_eq!(old.style, Style::Bowl);
     assert!(placed(&old, 1900).is_none());
     let p = placed(&old, 1929).expect("standing in 1929");
-    assert_eq!(style_of(p.stage), Some("bowl"));
+    assert_eq!(style_of(p.stage), Some(Style::Bowl));
     assert!(placed(&old, 1991).is_some());
     assert!(placed(&old, 2026).is_none());
 }
@@ -131,16 +144,16 @@ fn an_amphitheatre_falls_to_ruin_unless_it_stands_whole() {
     let trier = row("roman-amphitheatre-of-trier");
     assert!(placed(&trier, -100).is_none());
     let p = placed(&trier, 200).expect("in use");
-    assert_eq!(p.stage.params["state"], "standing");
+    assert_eq!(state(p.stage), StadiumState::Standing);
     let p = placed(&trier, 1526).expect("in ruin");
-    assert_eq!(p.stage.params["state"], "ruined");
+    assert_eq!(state(p.stage), StadiumState::Ruined);
     assert_eq!(p.stage.state, State::Ruined);
     // Nîmes stands nearly whole and in use to this day.
     let nimes = row("amphitheatre-of-nimes");
     assert!(nimes.disused.is_none());
     assert_eq!(
-        placed(&nimes, 2026).expect("Nîmes").stage.params["state"],
-        "standing"
+        state(placed(&nimes, 2026).expect("Nîmes").stage),
+        StadiumState::Standing
     );
     // Florence's was built over in the Middle Ages: nothing drawn now.
     assert!(placed(&row("roman-amphitheatre-of-florence"), 1776).is_none());
@@ -200,9 +213,9 @@ fn a_refit_keeps_the_ground_and_replaces_the_original_stands() {
     let old = placed(&r, 1929).unwrap();
     let new = placed(&r, 1991).unwrap();
     assert_eq!(old.entry.id, new.entry.id);
-    assert_eq!(old.stage.params["original"], true);
+    assert!(stadium(old.stage).original);
     assert_eq!(new.stage.from, 1937);
-    assert!(!new.stage.params.contains_key("original"));
+    assert!(!stadium(new.stage).original);
 }
 
 #[test]
@@ -210,7 +223,10 @@ fn city_sites_respect_adjacent_venues_and_demolition_dates() {
     let venue = entry(&row("john-f-kennedy-stadium"));
     let mut site = venue.clone();
     site.stages.truncate(1);
-    site.stages[0].model = "world_site".into();
+    site.stages[0].params = Params::WorldSite(WorldSite {
+        site: "john-f-kennedy-stadium".into(),
+        phase: None,
+    });
     site.stages[0].from = CalendarYear(1991);
     assert!(shares_site(&venue, &site));
     site.stages[0].from = CalendarYear(1992);

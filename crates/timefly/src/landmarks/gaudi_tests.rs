@@ -1,4 +1,12 @@
 use super::*;
+use crate::landmarks::models::ShippedJson;
+use serde_json::{Map, Value};
+
+/// [`super::sagrada_familia`] from JSON params, `None` where they don't parse.
+fn sagrada_familia(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, _) = crate::landmarks::models::from_json(p)?;
+    super::sagrada_familia(&t, lod)
+}
 
 fn entry() -> &'static timefly_core::landmarks::table::Entry {
     timefly_core::landmarks::table::shipped()
@@ -14,8 +22,7 @@ fn params(from: i32) -> Map<String, Value> {
         .iter()
         .find(|s| s.from == from)
         .expect("that stage")
-        .params
-        .clone()
+        .json()
 }
 
 fn top(m: &Model) -> f32 {
@@ -35,7 +42,7 @@ fn hits(m: &Model, p: Vec3) -> bool {
 fn every_stage_builds_to_its_listed_top() {
     for s in &entry().stages {
         for lod in [Lod::Full, Lod::Mid, Lod::Far] {
-            let m = sagrada_familia(&s.params, lod).unwrap_or_else(|| panic!("{}", s.from));
+            let m = sagrada_familia(&s.json(), lod).unwrap_or_else(|| panic!("{}", s.from));
             let t = top(&m);
             let listed = s.top_m.unwrap() as f32;
             assert!(
@@ -88,7 +95,7 @@ fn the_stops_see_the_church_rise() {
 fn everything_stands_within_the_footprint() {
     let [l, w] = entry().footprint.rect;
     for s in &entry().stages {
-        let m = sagrada_familia(&s.params, Lod::Full).unwrap();
+        let m = sagrada_familia(&s.json(), Lod::Full).unwrap();
         for p in m.triangles().flatten() {
             assert!(
                 p.x.abs() <= l as f32 / 2.0 && p.z.abs() <= w as f32 / 2.0,

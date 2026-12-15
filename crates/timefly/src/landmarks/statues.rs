@@ -7,9 +7,9 @@
 //! her right, `+y` up from the water (the entry's fixed ground height).
 
 use bevy::prelude::*;
-use serde_json::{Map, Value};
+use timefly_core::landmarks::params::monuments::{Copper, Flame, Liberty};
 
-use super::models::{Lod, Model, num, text};
+use super::models::{Lod, Model};
 use super::parts::{block, prism};
 use crate::geometry::{Builder, taper};
 
@@ -71,20 +71,8 @@ fn loft(b: &mut Builder, sections: &[(f32, Vec2, Vec2)], around: usize, folds: (
     }
 }
 
-fn outline(params: &Map<String, Value>, key: &str) -> Option<Vec<Vec2>> {
-    let pts: Option<Vec<Vec2>> = params
-        .get(key)?
-        .as_array()?
-        .iter()
-        .map(|p| {
-            let p = p.as_array()?;
-            Some(Vec2::new(
-                p.first()?.as_f64()? as f32,
-                p.get(1)?.as_f64()? as f32,
-            ))
-        })
-        .collect();
-    pts.filter(|p| p.len() >= 3)
+fn outline(points: &[[f32; 2]]) -> Option<Vec<Vec2>> {
+    (points.len() >= 3).then(|| points.iter().copied().map(Vec2::from).collect())
 }
 
 /// The Statue of Liberty: `island_m` (the island's outline, `[along, across]` metres) and
@@ -92,31 +80,22 @@ fn outline(params: &Map<String, Value>, key: &str) -> Option<Vec<Vec2>> {
 /// `[base, top]` (square sides) rising to `pedestal_base_m` above the island; `pedestal_m`
 /// `[base, top, height]`; `statue_m` (base to torch tip); `copper` (`new` or `verdigris`);
 /// `flame` (`copper` or `gilt`).
-pub fn liberty(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let island = outline(params, "island_m")?;
-    let ground = num(params, "island_height_m")?;
-    let fort = outline(params, "fort_m")?;
-    let fort_h = num(params, "fort_height_m")?;
-    let foundation = params.get("foundation_m")?.as_array()?;
-    let (f0, f1) = (
-        foundation.first()?.as_f64()? as f32,
-        foundation.get(1)?.as_f64()? as f32,
-    );
-    let pedestal_base = ground + num(params, "pedestal_base_m")?;
-    let pedestal = params.get("pedestal_m")?.as_array()?;
-    let (p0, p1, ph) = (
-        pedestal.first()?.as_f64()? as f32,
-        pedestal.get(1)?.as_f64()? as f32,
-        pedestal.get(2)?.as_f64()? as f32,
-    );
-    let height = num(params, "statue_m")?;
-    let copper = match text(params, "copper").unwrap_or("verdigris") {
-        "new" => COPPER,
-        _ => VERDIGRIS,
+pub fn liberty(params: &Liberty, lod: Lod) -> Option<Model> {
+    let island = outline(&params.island_m)?;
+    let ground = params.island_height_m;
+    let fort = outline(&params.fort_m)?;
+    let fort_h = params.fort_height_m;
+    let [f0, f1] = params.foundation_m;
+    let pedestal_base = ground + params.pedestal_base_m;
+    let [p0, p1, ph] = params.pedestal_m;
+    let height = params.statue_m;
+    let copper = match params.copper {
+        Copper::New => COPPER,
+        Copper::Verdigris => VERDIGRIS,
     };
-    let flame = match text(params, "flame").unwrap_or("copper") {
-        "gilt" => GILT,
-        _ => copper,
+    let flame = match params.flame {
+        Flame::Gilt => GILT,
+        Flame::Copper => copper,
     };
     if !(ground > 0.0 && fort_h > 0.0 && f0 >= f1 && p0 >= p1 && ph > 0.0 && height > 0.0)
         || pedestal_base <= ground + fort_h

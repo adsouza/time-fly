@@ -1,11 +1,11 @@
 //! Schematic Ancestral Pueblo great houses and Poverty Point's earthworks.
 //! The dimensions and archaeological stages are described in the landmark catalog.
 use std::f32::consts::PI;
+use timefly_core::landmarks::params::sites::{PovertyPoint, Pueblo};
 
 use bevy::prelude::*;
-use serde_json::{Map, Value};
 
-use super::models::{Lod, Model, text};
+use super::models::{Lod, Model};
 use super::parts::{block, face, lathe, slab};
 
 const SANDSTONE: [u8; 3] = [173, 138, 99];
@@ -44,15 +44,12 @@ fn kiva(m: &mut Model, x: f32, z: f32, radius: f32, ruined: bool) {
 
 /// The arc of Chaco's great house faces a straight southern wing. Cliff Palace sits in a
 /// sandstone alcove with kivas along its apron and taller rooms against its back wall.
-pub(super) fn pueblo(params: &Map<String, Value>, _lod: Lod) -> Option<Model> {
-    let ruined = params.get("ruined")?.as_bool()?;
+pub(super) fn pueblo(params: &Pueblo, _lod: Lod) -> Option<Model> {
+    let ruined = params.ruined;
     let mut m = Model::default();
-    match text(params, "site")? {
+    match params.site.as_str() {
         "pueblo-bonito" => {
-            let early = params
-                .get("early")
-                .and_then(Value::as_bool)
-                .unwrap_or(false);
+            let early = params.early;
             for column in -10_i32..=10 {
                 if early && column.abs() > 5 {
                     continue;
@@ -137,8 +134,8 @@ pub(super) fn pueblo(params: &Map<String, Value>, _lod: Lod) -> Option<Model> {
 }
 
 /// Six ridges open toward Bayou Maçon, with radial passages and Mound A to their west.
-pub(super) fn poverty_point(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let mound = params.get("mound_a")?.as_bool()?;
+pub(super) fn poverty_point(params: &PovertyPoint, lod: Lod) -> Option<Model> {
+    let mound = params.mound_a;
     let mut m = Model::default();
     let segments = if lod == Lod::Far { 3 } else { 9 };
     for ring in 0..6 {

@@ -19,12 +19,11 @@
 //! - **Stairs:** steep flights up the terraces.
 
 use bevy::prelude::*;
-use serde::Deserialize;
-use serde_json::{Map, Value};
 
 use super::models::{GROUND_TOP_M, Lod, Model};
 use super::parts::{face, lathe, prism};
 use crate::geometry::Builder;
+use timefly_core::landmarks::params::khmer::{Gallery, Moat, Stuff, Temple, Terrace, Tower};
 
 /// Weathered grey sandstone, its roofs and tiers darker with lichen.
 const SANDSTONE: [u8; 3] = [140, 132, 114];
@@ -48,16 +47,12 @@ const WALL_PIECE_M: f32 = 40.0;
 /// The most parts of each kind a temple may list.
 const MAX_PARTS: usize = 400;
 
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-enum Stuff {
-    Sandstone,
-    Laterite,
-    Earth,
-    Water,
+/// How a material is drawn.
+trait Look {
+    fn colour(self) -> [u8; 3];
 }
 
-impl Stuff {
+impl Look for Stuff {
     fn colour(self) -> [u8; 3] {
         match self {
             Stuff::Sandstone => SANDSTONE,
@@ -68,97 +63,6 @@ impl Stuff {
     }
 }
 
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Moat {
-    outer_m: [f32; 4],
-    inner_m: [f32; 4],
-    /// The width (m) of the laterite steps along each bank.
-    kerb_m: f32,
-}
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Slab {
-    rect_m: [f32; 4],
-    top_m: f32,
-    stuff: Stuff,
-}
-
-/// A ring of galleries round `rect_m`, `width_m` deep, from `base_m` under a roof whose eaves
-/// and ridge are given; gate pavilions `[length, depth, top]` at each side's middle and corner
-/// pavilions `[size, top]`.
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Gallery {
-    rect_m: [f32; 4],
-    width_m: f32,
-    base_m: f32,
-    eaves_m: f32,
-    top_m: f32,
-    #[serde(default)]
-    gates_m: Option<[f32; 3]>,
-    #[serde(default)]
-    corners_m: Option<[f32; 2]>,
-}
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Hall {
-    rect_m: [f32; 4],
-    #[serde(default)]
-    base_m: f32,
-    eaves_m: f32,
-    top_m: f32,
-}
-
-/// A stepped platform: `tiers` steps from `base_m` to `top_m`, each inset `inset_m`.
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Terrace {
-    rect_m: [f32; 4],
-    base_m: f32,
-    top_m: f32,
-    tiers: u32,
-    inset_m: f32,
-}
-
-/// A lotus-bud tower: its centre, base, tiers `[top, half-width]` climbing from the base, and
-/// its tip's height.
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Tower {
-    at_m: [f32; 2],
-    base_m: f32,
-    tiers_m: Vec<[f32; 2]>,
-    tip_m: f32,
-}
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Temple {
-    #[serde(default)]
-    moat: Option<Moat>,
-    #[serde(default)]
-    slabs: Vec<Slab>,
-    #[serde(default)]
-    walls_m: Vec<Vec<[f32; 2]>>,
-    /// The walls' top and thickness (m).
-    #[serde(default)]
-    wall_m: Option<[f32; 2]>,
-    #[serde(default)]
-    galleries: Vec<Gallery>,
-    #[serde(default)]
-    halls: Vec<Hall>,
-    #[serde(default)]
-    terraces: Vec<Terrace>,
-    #[serde(default)]
-    towers: Vec<Tower>,
-    /// Flights `[x_top, z_top, x_foot, z_foot, width, y_foot, y_top]`.
-    #[serde(default)]
-    stairs_m: Vec<[f32; 7]>,
-}
-
 fn rect_ok(r: &[f32; 4]) -> bool {
     r.iter().all(|v| v.is_finite()) && r[2] > r[0] && r[3] > r[1]
 }
@@ -167,60 +71,58 @@ fn inside(a: &[f32; 4], b: &[f32; 4]) -> bool {
     a[0] > b[0] && a[1] > b[1] && a[2] < b[2] && a[3] < b[3]
 }
 
-impl Temple {
-    fn from_params(params: &Map<String, Value>) -> Option<Temple> {
-        let t: Temple = serde_json::from_value(Value::Object(params.clone())).ok()?;
-        let count = t.slabs.len()
-            + t.galleries.len()
-            + t.halls.len()
-            + t.terraces.len()
-            + t.towers.len()
-            + t.stairs_m.len();
-        let ok = count <= MAX_PARTS
-            && t.moat.as_ref().is_none_or(|m| {
-                rect_ok(&m.outer_m)
-                    && rect_ok(&m.inner_m)
-                    && inside(&m.inner_m, &m.outer_m)
-                    && m.kerb_m > 0.0
-            })
-            && t.slabs.iter().all(|s| rect_ok(&s.rect_m) && s.top_m > 0.0)
-            && t.walls_m.iter().all(|w| w.len() >= 2)
-            && (t.walls_m.is_empty() || t.wall_m.is_some_and(|[h, d]| h > 0.0 && d > 0.0))
-            && t.galleries.iter().all(|g| {
-                let r = g.rect_m;
-                rect_ok(&r)
-                    && g.width_m > 0.0
-                    && 2.0 * g.width_m < (r[2] - r[0]).min(r[3] - r[1])
-                    && g.eaves_m > g.base_m
-                    && g.top_m >= g.eaves_m
-                    && g.gates_m
-                        .is_none_or(|[l, d, top]| l > 0.0 && d > 0.0 && top > g.base_m)
-                    && g.corners_m.is_none_or(|[s, top]| s > 0.0 && top > g.base_m)
-            })
-            && t.halls
-                .iter()
-                .all(|h| rect_ok(&h.rect_m) && h.eaves_m > h.base_m && h.top_m >= h.eaves_m)
-            && t.terraces.iter().all(|r| {
-                let half = (r.rect_m[2] - r.rect_m[0]).min(r.rect_m[3] - r.rect_m[1]) / 2.0;
-                rect_ok(&r.rect_m)
-                    && r.top_m > r.base_m
-                    && (1..=12).contains(&r.tiers)
-                    && r.inset_m >= 0.0
-                    && r.inset_m * r.tiers as f32 <= half
-            })
-            && t.towers.iter().all(|w| {
-                let mut y = w.base_m;
-                !w.tiers_m.is_empty()
-                    && w.tiers_m.iter().all(|&[top, half]| {
-                        let up = top > y && half > 0.0;
-                        y = top;
-                        up
-                    })
-                    && w.tip_m > y
-            })
-            && t.stairs_m.iter().all(|s| s[4] > 0.0 && s[6] > s[5]);
-        ok.then_some(t)
-    }
+/// Whether the parsed parameters are well formed (sizes and orders the types cannot say).
+fn valid(t: &Temple) -> bool {
+    let count = t.slabs.len()
+        + t.galleries.len()
+        + t.halls.len()
+        + t.terraces.len()
+        + t.towers.len()
+        + t.stairs_m.len();
+
+    count <= MAX_PARTS
+        && t.moat.as_ref().is_none_or(|m| {
+            rect_ok(&m.outer_m)
+                && rect_ok(&m.inner_m)
+                && inside(&m.inner_m, &m.outer_m)
+                && m.kerb_m > 0.0
+        })
+        && t.slabs.iter().all(|s| rect_ok(&s.rect_m) && s.top_m > 0.0)
+        && t.walls_m.iter().all(|w| w.len() >= 2)
+        && (t.walls_m.is_empty() || t.wall_m.is_some_and(|[h, d]| h > 0.0 && d > 0.0))
+        && t.galleries.iter().all(|g| {
+            let r = g.rect_m;
+            rect_ok(&r)
+                && g.width_m > 0.0
+                && 2.0 * g.width_m < (r[2] - r[0]).min(r[3] - r[1])
+                && g.eaves_m > g.base_m
+                && g.top_m >= g.eaves_m
+                && g.gates_m
+                    .is_none_or(|[l, d, top]| l > 0.0 && d > 0.0 && top > g.base_m)
+                && g.corners_m.is_none_or(|[s, top]| s > 0.0 && top > g.base_m)
+        })
+        && t.halls
+            .iter()
+            .all(|h| rect_ok(&h.rect_m) && h.eaves_m > h.base_m && h.top_m >= h.eaves_m)
+        && t.terraces.iter().all(|r| {
+            let half = (r.rect_m[2] - r.rect_m[0]).min(r.rect_m[3] - r.rect_m[1]) / 2.0;
+            rect_ok(&r.rect_m)
+                && r.top_m > r.base_m
+                && (1..=12).contains(&r.tiers)
+                && r.inset_m >= 0.0
+                && r.inset_m * r.tiers as f32 <= half
+        })
+        && t.towers.iter().all(|w| {
+            let mut y = w.base_m;
+            !w.tiers_m.is_empty()
+                && w.tiers_m.iter().all(|&[top, half]| {
+                    let up = top > y && half > 0.0;
+                    y = top;
+                    up
+                })
+                && w.tip_m > y
+        })
+        && t.stairs_m.iter().all(|s| s[4] > 0.0 && s[6] > s[5])
 }
 
 fn rect_outline([x0, z0, x1, z1]: [f32; 4]) -> [Vec2; 4] {
@@ -616,8 +518,10 @@ fn moat(m: &mut Model, w: &Moat) {
 }
 
 /// A Khmer temple from its parts.
-pub fn khmer_temple(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let t = Temple::from_params(params)?;
+pub fn khmer_temple(t: &Temple, lod: Lod) -> Option<Model> {
+    if !valid(t) {
+        return None;
+    }
     let mut m = Model::default();
     if let Some(w) = &t.moat {
         moat(&mut m, w);
@@ -628,7 +532,7 @@ pub fn khmer_temple(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
             collide_rect(&mut m, s.rect_m, 0.0, s.top_m);
         }
     }
-    walls(&mut m, &t, lod);
+    walls(&mut m, t, lod);
     for r in &t.terraces {
         terrace(&mut m, r);
     }

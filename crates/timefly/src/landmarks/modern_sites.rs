@@ -647,9 +647,13 @@ mod tests {
             (1568, 0.),
             (1776, 57.012),
         ] {
-            let got = stage("nara-daibutsu", y).unwrap().params["hall_width_m"]
-                .as_f64()
-                .unwrap();
+            let got = f64::from(
+                crate::landmarks::models::typed!(
+                    stage("nara-daibutsu", y).unwrap().params,
+                    Daibutsu
+                )
+                .hall_width_m,
+            );
             assert!((got - w).abs() < 0.01, "{y}: {got}");
         }
         assert!(stage("ponte-vecchio", 1334).is_none());

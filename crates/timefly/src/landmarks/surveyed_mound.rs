@@ -1,10 +1,10 @@
 //! The survey supplies the same cells to the turf mesh and the flight floor.
 use super::kofun::mound;
 use super::models::{Lod, Model};
-use serde_json::{Map, Value};
+use timefly_core::landmarks::params::sites::SiteYear;
 use timefly_core::landmarks::surveyed_mound::SILBURY;
-pub(super) fn build(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    if p.get("site")?.as_str()? != "silbury" {
+pub(super) fn build(p: &SiteYear, lod: Lod) -> Option<Model> {
+    if p.site != "silbury" {
         return None;
     }
     let mut m = Model::default();
@@ -22,8 +22,8 @@ mod tests {
     use timefly_core::landmarks::surveyed_mound::surface;
     #[test]
     fn surveyed_silbury_floor_matches_every_drawn_slope_in_both_halves_of_each_cell() {
-        let p = serde_json::json!({"site":"silbury"});
-        let m = build(p.as_object().unwrap(), Lod::Full).unwrap();
+        let p = serde_json::json!({"site": "silbury", "year": 2000});
+        let m = build(&serde_json::from_value(p).unwrap(), Lod::Full).unwrap();
         assert!(m.colliders.is_empty());
         let mut count = 0;
         for tri in m.triangles() {

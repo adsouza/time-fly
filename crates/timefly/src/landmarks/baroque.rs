@@ -24,12 +24,12 @@
 
 use bevy::prelude::*;
 use serde::Deserialize;
-use serde_json::{Map, Value};
 use timefly_core::deep_time::CalendarYear;
 
 use super::models::{GROUND_TOP_M, Lod, Model, jitter};
 use super::parts::{block, face, triangulate};
 use crate::geometry::Builder;
+use timefly_core::landmarks::params::sites::{FormalGarden, Trees};
 
 /// The surveyed sites, by name.
 const SITES: &[(&str, &str)] = &[(
@@ -81,19 +81,13 @@ const BAY_M: f32 = 5.0;
 /// A stair's tread rise (m): a step every this much height.
 const STEP_RISE_M: f32 = 0.5;
 
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-enum Trees {
-    /// Just planted: the 1670s, after 1775 and after 1999.
-    Young,
-    /// Half grown.
-    Medium,
-    /// Full grown.
-    Mature,
+/// How big trees of an age are drawn.
+trait Size {
+    /// The crown's radius, the crown's height over the ground, and the groves' spacing (m).
+    fn size(self) -> (f32, f32, f32);
 }
 
-impl Trees {
-    /// The crown's radius, the crown's height over the ground, and the groves' spacing (m).
+impl Size for Trees {
     fn size(self) -> (f32, f32, f32) {
         match self {
             Trees::Young => (2.2, 4.5, 6.0),
@@ -101,17 +95,6 @@ impl Trees {
             Trees::Mature => (5.5, 16.0, 10.0),
         }
     }
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Stage {
-    site: String,
-    pad: String,
-    year: CalendarYear,
-    trees: Trees,
-    #[serde(default)]
-    seed: u32,
 }
 
 /// When a piece stands: from `from` until `until` (exclusive).
@@ -736,8 +719,7 @@ fn along(line: &[Vec2], spacing: f32) -> Vec<Vec2> {
 }
 
 /// One terrace of a formal garden at one stage.
-pub fn formal_garden(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let st: Stage = serde_json::from_value(Value::Object(params.clone())).ok()?;
+pub fn formal_garden(st: &FormalGarden, lod: Lod) -> Option<Model> {
     let site = Site::named(&st.site)?;
     let pad = site.pads.iter().find(|p| p.name == st.pad)?;
     let year = st.year;

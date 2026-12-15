@@ -1,9 +1,9 @@
 //! Göbekli Tepe's main excavation. Model +x is north, +z east. Enclosures B,
 //! C and D form the early cluster. A is smaller and elongated to its south.
-use super::models::{Lod, Model, jitter, text};
+use super::models::{Lod, Model, jitter};
 use super::parts::{face, solid};
 use bevy::prelude::*;
-use serde_json::{Map, Value};
+use timefly_core::landmarks::params::sites::Phase;
 
 const STONE: [u8; 3] = [199, 183, 154];
 const SOIL: [u8; 3] = [144, 123, 89];
@@ -135,8 +135,8 @@ fn covering(m: &mut Model, shelter: bool, lod: Lod) {
     }
 }
 
-pub fn enclosures(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let phase = text(params, "phase")?;
+pub fn enclosures(st: &Phase, lod: Lod) -> Option<Model> {
+    let phase = st.phase.as_str();
     let mut m = Model::default();
     if phase == "buried" {
         covering(&mut m, false, lod);

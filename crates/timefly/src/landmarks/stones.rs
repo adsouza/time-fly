@@ -9,9 +9,9 @@
 //! 51–60 clockwise round the horseshoe with lintels 152, 154, 156, 158 and 160.
 
 use bevy::prelude::*;
-use serde_json::{Map, Value};
+use timefly_core::landmarks::params::monuments::{StoneCircle, Stones as CoreStones};
 
-use super::models::{Collider, Lod, Model, jitter, num, text};
+use super::models::{Collider, Lod, Model, jitter};
 use crate::geometry::Builder;
 
 /// The sarsens' grey, lichen-flecked.
@@ -97,24 +97,14 @@ enum Stones {
 
 /// The Stonehenge generator: `bank_height_m`, `stones` (`none`, `complete` or `ruined`) and
 /// `fallen` (the numbers of stones down beyond the ruin's own, as after 1797 and 1900).
-pub fn stone_circle(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let bank = num(params, "bank_height_m")?;
-    let stones = match text(params, "stones")? {
-        "none" => Stones::None,
-        "complete" => Stones::Complete,
-        "ruined" => Stones::Ruined,
-        _ => return None,
+pub fn stone_circle(params: &StoneCircle, lod: Lod) -> Option<Model> {
+    let bank = params.bank_height_m;
+    let stones = match params.stones {
+        CoreStones::None => Stones::None,
+        CoreStones::Complete => Stones::Complete,
+        CoreStones::Ruined => Stones::Ruined,
     };
-    let fallen: Vec<u32> = params
-        .get("fallen")
-        .and_then(Value::as_array)
-        .map(|a| {
-            a.iter()
-                .filter_map(Value::as_u64)
-                .map(|n| n as u32)
-                .collect()
-        })
-        .unwrap_or_default();
+    let fallen = &params.fallen;
     let mut m = Model::default();
     earthwork(&mut m, bank, lod);
     if stones == Stones::None {
@@ -129,7 +119,7 @@ pub fn stone_circle(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     for pass in [Pass::Standing, Pass::Lying] {
         // Place the individually surveyed stones before choosing seats for schematic falls.
         outliers(&mut m, pass, stones);
-        sarsen_circle(&mut m, pass, stones, &up, &fallen, lod);
+        sarsen_circle(&mut m, pass, stones, &up, fallen, lod);
         trilithons(&mut m, pass, stones, &up, lod);
         if lod != Lod::Far {
             bluestones(&mut m, pass, stones, lod);
@@ -636,12 +626,13 @@ fn outliers(m: &mut Model, pass: Pass, stones: Stones) {
 mod tests {
     use super::*;
 
-    fn params(stones: &str, fallen: &[u32]) -> Map<String, Value> {
-        let mut p = Map::new();
-        p.insert("bank_height_m".into(), 0.6.into());
-        p.insert("stones".into(), stones.into());
-        p.insert("fallen".into(), fallen.to_vec().into());
-        p
+    fn params(stones: &str, fallen: &[u32]) -> StoneCircle {
+        serde_json::from_value(serde_json::json!({
+            "bank_height_m": 0.6,
+            "stones": stones,
+            "fallen": fallen,
+        }))
+        .unwrap()
     }
 
     /// How many standing stones' colliders reach above `y` metres.

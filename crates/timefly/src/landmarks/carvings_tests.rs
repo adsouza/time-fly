@@ -1,5 +1,19 @@
 use super::*;
 use crate::landmarks::models::Collider;
+use crate::landmarks::models::ShippedJson;
+use serde_json::{Map, Value};
+
+/// [`super::cliff_niches`] from JSON params, `None` where they don't parse.
+fn cliff_niches(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, _) = crate::landmarks::models::from_json(p)?;
+    super::cliff_niches(&t, lod)
+}
+
+/// [`super::summit_heads`] from JSON params, `None` where they don't parse.
+fn summit_heads(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, _) = crate::landmarks::models::from_json(p)?;
+    super::summit_heads(&t, lod)
+}
 
 /// The shipped stage of `id` from `year`.
 fn stage(id: &str, year: i32) -> Map<String, Value> {
@@ -12,8 +26,7 @@ fn stage(id: &str, year: i32) -> Map<String, Value> {
         .iter()
         .find(|s| s.from == year)
         .unwrap_or_else(|| panic!("{id} {year}"))
-        .params
-        .clone()
+        .json()
 }
 
 fn inside(c: &Collider, p: Vec3) -> bool {
@@ -40,7 +53,9 @@ fn within_footprint(id: &str, m: &Model) {
 #[test]
 fn the_buddhas_stand_in_their_niches_until_2001_and_the_niches_stay_open() {
     let p = stage("bamiyan-buddhas", 618);
-    let cliff = Cliff::from_params(&p).unwrap();
+    let cliff = crate::landmarks::models::from_json(&p)
+        .and_then(|(t, _)| Cliff::from_params(&t))
+        .unwrap();
     assert_eq!(cliff.niches.len(), 2);
     let f = cliff.facing;
     let m = cliff_niches(&p, Lod::Full).unwrap();
@@ -74,7 +89,9 @@ fn the_buddhas_stand_in_their_niches_until_2001_and_the_niches_stay_open() {
 #[test]
 fn before_the_western_buddha_its_niche_is_solid_cliff() {
     let p = stage("bamiyan-buddhas", 570);
-    let cliff = Cliff::from_params(&p).unwrap();
+    let cliff = crate::landmarks::models::from_json(&p)
+        .and_then(|(t, _)| Cliff::from_params(&t))
+        .unwrap();
     let m = cliff_niches(&p, Lod::Mid).unwrap();
     let west = &cliff.niches[0];
     assert_eq!(west.figure, Figure::Uncut);
@@ -99,7 +116,9 @@ fn before_the_western_buddha_its_niche_is_solid_cliff() {
 #[test]
 fn rushmore_s_heads_grow_from_rough_masses_to_shaded_faces() {
     let finished = stage("mount-rushmore", 1941);
-    let crag = Crag::from_params(&finished).unwrap();
+    let crag = crate::landmarks::models::from_json(&finished)
+        .and_then(|(t, _)| Crag::from_params(&t))
+        .unwrap();
     assert_eq!(crag.heads.len(), 4);
     let ms = &crag.massif;
     let f = crag.facing;
@@ -190,7 +209,9 @@ fn bad_parameters_build_nothing() {
 #[test]
 fn rushmore_s_mountain_is_knobs_of_granite_cut_into_an_escarpment() {
     let p = stage("mount-rushmore", 1941);
-    let crag = Crag::from_params(&p).unwrap();
+    let crag = crate::landmarks::models::from_json(&p)
+        .and_then(|(t, _)| Crag::from_params(&t))
+        .unwrap();
     let ms = &crag.massif;
     let f = crag.facing;
     let m = summit_heads(&p, Lod::Mid).unwrap();
@@ -294,7 +315,9 @@ fn rushmore_s_cleared_ground_lies_under_its_granite() {
     assert!(l < e.footprint.rect[0] / 2.0 && w < e.footprint.rect[1] / 2.0);
     let (hl, hw) = ((l / 2.0) as f32, (w / 2.0) as f32);
     for s in &e.stages {
-        let crag = Crag::from_params(&s.params).unwrap();
+        let crag = crate::landmarks::models::from_json(&s.json())
+            .and_then(|(t, _)| Crag::from_params(&t))
+            .unwrap();
         let ms = &crag.massif;
         for i in 0..=20 {
             let t = -1.0 + i as f32 / 10.0;

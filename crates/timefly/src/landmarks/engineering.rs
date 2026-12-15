@@ -1,10 +1,11 @@
 //! Large open excavations, radio reflectors and civic structures, in metres on the site's axes.
 use std::f32::consts::{PI, TAU};
+use timefly_core::landmarks::params::modern::{Etoile, OpenPit, PitRock, Reflector};
+use timefly_core::landmarks::params::sites::{MallFeature, ReclaimedShores, SiteYear};
 
 use bevy::prelude::*;
-use serde_json::{Map, Value};
 
-use super::models::{Lod, Model, num, text};
+use super::models::{Lod, Model};
 use super::parts::{battered, face, lathe, slab, solid, wire};
 use timefly_core::region::ground_feature::pit_level;
 
@@ -12,8 +13,6 @@ const METAL: [u8; 3] = [184, 194, 199];
 const STEEL: [u8; 3] = [96, 106, 112];
 const MARBLE: [u8; 3] = [225, 218, 197];
 const TRIM: [u8; 3] = [195, 187, 169];
-
-type Params = Map<String, Value>;
 
 fn ring_point(r: f32, y: f32, a: f32) -> Vec3 {
     Vec3::new(r * a.cos(), y, r * a.sin())
@@ -48,12 +47,10 @@ fn cuboid(
 
 /// The concave reflector, support towers and receiver suspension. Arecibo's failed
 /// suspension tore a swath of aluminium panels out as the platform fell in 2020.
-pub fn reflector(p: &Params, lod: Lod) -> Option<Model> {
-    let r = num(p, "radius_m")?;
-    let sag = num(p, "sag_m")?;
-    let cabin = num(p, "focus_m")?;
-    let towers = num(p, "towers")? as usize;
-    let broken = p.get("collapsed").and_then(Value::as_bool) == Some(true);
+pub fn reflector(p: &Reflector, lod: Lod) -> Option<Model> {
+    let (r, sag, cabin) = (p.radius_m, p.sag_m, p.focus_m);
+    let towers = p.towers as usize;
+    let broken = p.collapsed;
     let mut m = Model::default();
     let sectors = resolution(lod, 72, 48, 24);
     let rings = resolution(lod, 16, 10, 6);
@@ -126,15 +123,15 @@ pub fn reflector(p: &Params, lod: Lod) -> Option<Model> {
         }
     }
     let cabin_r = if towers == 3 { 14. } else { 5. };
-    let feet: Vec<[f32; 2]> = match p.get("tower_sites_m") {
-        Some(v) => serde_json::from_value(v.clone()).ok()?,
-        None => (0..towers)
+    let feet: Vec<[f32; 2]> = match p.tower_sites_m.as_slice() {
+        [] => (0..towers)
             .map(|j| {
                 ring_point(r * 1.07, 0., TAU * j as f32 / towers as f32 + 0.27)
                     .xz()
                     .to_array()
             })
             .collect(),
+        sites => sites.to_vec(),
     };
     if feet.len() != towers {
         return None;
@@ -179,7 +176,7 @@ pub fn reflector(p: &Params, lod: Lod) -> Option<Model> {
         Vec3::new(0., y + 1., 0.),
         Vec3::new(cabin_r * 1.5, 8., cabin_r * 1.5),
     );
-    if p.get("gregorian").and_then(Value::as_bool) == Some(true) && !broken {
+    if p.gregorian && !broken {
         lathe(
             m.part(METAL),
             Vec2::new(6., 0.),
@@ -192,14 +189,12 @@ pub fn reflector(p: &Params, lod: Lod) -> Option<Model> {
 }
 
 /// The exposed rock follows the same bench function as the terrain and fly collision.
-pub fn open_pit(p: &Params, lod: Lod) -> Option<Model> {
-    let dims = p.get("pit_m")?.as_array()?;
-    let val = |i: usize| dims.get(i)?.as_f64().map(|v| v as f32);
-    let (a, b, depth) = (val(0)?, val(1)?, val(2)?);
+pub fn open_pit(p: &OpenPit, lod: Lod) -> Option<Model> {
+    let [a, b, depth] = p.pit_m;
     let count = (depth / 15.).round().max(1.) as usize;
     let n = resolution(lod, 96, 64, 40);
-    let copper = text(p, "rock") == Some("copper");
-    let coal = text(p, "rock") == Some("lignite");
+    let copper = p.rock == Some(PitRock::Copper);
+    let coal = p.rock == Some(PitRock::Lignite);
     let mut m = Model::default();
     let at = |u: f32, j: usize| {
         let t = TAU * j as f32 / n as f32;
@@ -238,12 +233,9 @@ pub fn open_pit(p: &Params, lod: Lod) -> Option<Model> {
     }
     // At Garzweiler, broad working platforms extend from the deep benches to the
     // traced stripping front. Survey rays give the outer edge in elliptical coordinates.
-    let survey = p.get("work_radii").and_then(Value::as_array);
+    let survey = p.work_radii.as_deref();
     if let Some(rays) = survey
-        && (rays.len() < 3
-            || rays
-                .iter()
-                .any(|r| !r.as_f64().is_some_and(|v| v.is_finite() && v >= 0.96)))
+        && (rays.len() < 3 || rays.iter().any(|v| !(v.is_finite() && *v >= 0.96)))
     {
         return None;
     }
@@ -254,7 +246,7 @@ pub fn open_pit(p: &Params, lod: Lod) -> Option<Model> {
             let k = (j % n) * rays.len();
             let i = k / n;
             let t = (k % n) as f32 / n as f32;
-            let radial = |i: usize| rays[i % rays.len()].as_f64().unwrap_or(1.) as f32;
+            let radial = |i: usize| rays[i % rays.len()];
             u = radial(i) * (1. - t) + radial(i + 1) * t;
         }
         at(u, j)
@@ -287,7 +279,7 @@ pub fn open_pit(p: &Params, lod: Lod) -> Option<Model> {
         );
         face(underside, &[low(u), low(v), Vec3::Y * base_y], Vec3::NEG_Y);
     }
-    if p.get("excavator").and_then(Value::as_bool) == Some(true) {
+    if p.excavator {
         // A crawler-mounted bucket-wheel excavator at the foot of the working face.
         let y = 1.3 - depth;
         cuboid(&mut m, STEEL, -6., 0., y, y + 5., 34., 24.);
@@ -403,10 +395,10 @@ fn lincoln_chamber(m: &mut Model) {
     m.collide(Vec3::new(0., 10.4, -4.1), Vec3::new(4.5, 5.8, 4.2));
 }
 
-pub fn mall(p: &Params, lod: Lod) -> Option<Model> {
+pub fn mall(p: &MallFeature, lod: Lod) -> Option<Model> {
     let mut m = Model::default();
-    let year = num(p, "year")? as i32;
-    match text(p, "feature")? {
+    let year = p.year;
+    match p.feature.as_str() {
         "capitol" => {
             let wings = if year < 1826 {
                 vec![42.]
@@ -596,8 +588,8 @@ pub fn terminal(lod: Lod) -> Option<Model> {
     Some(m)
 }
 
-pub fn etoile(p: &Params, lod: Lod) -> Option<Model> {
-    let avenues = p.get("avenues").and_then(Value::as_bool) == Some(true);
+pub fn etoile(p: &Etoile, lod: Lod) -> Option<Model> {
+    let avenues = p.avenues;
     let mut m = Model::default();
     // Site x along the monument's width. The Champs-Élysées runs through the taller arch.
     if avenues {
@@ -675,7 +667,7 @@ pub fn etoile(p: &Params, lod: Lod) -> Option<Model> {
     cuboid(&mut m, TRIM, 0., 0., 40., 42., 45.5, 22.6);
     cuboid(&mut m, MARBLE, 0., 0., 42., 48.5, 43., 20.5);
     cuboid(&mut m, TRIM, 0., 0., 48.5, 49.5, 44.5, 22.);
-    if p.get("tomb").and_then(Value::as_bool) == Some(true) {
+    if p.tomb {
         cuboid(&mut m, [93, 87, 78], 0., 0., 0.7, 1.1, 3., 2.);
     }
     Some(m)
@@ -709,8 +701,8 @@ fn collide_platform(m: &mut Model, rings: &[&[Vec2]], y: f32, spacing: f32) {
 
 /// Closed, surveyed islands. Only scanline intervals within the actual shore carry collision,
 /// preserving channels and open water inside the archipelago's rectangular reservation.
-pub fn shores(p: &Params, _lod: Lod) -> Option<Model> {
-    let site = text(p, "site")?;
+pub fn shores(p: &ReclaimedShores, _lod: Lod) -> Option<Model> {
+    let site = p.site.as_str();
     let data = match site {
         "the-world" => include_str!("../../../../data/landmarks/sites/the-world.json"),
         "kansai" => include_str!("../../../../data/landmarks/sites/kansai.json"),
@@ -718,7 +710,7 @@ pub fn shores(p: &Params, _lod: Lod) -> Option<Model> {
     };
     let polys: Vec<Vec<[f32; 2]>> = serde_json::from_str(data).ok()?;
     let mut m = Model::default();
-    let count = num(p, "count").map_or(polys.len(), |n| n as usize);
+    let count = p.count.map_or(polys.len(), |n| n as usize);
     for pts in polys.into_iter().take(count) {
         let ring: Vec<Vec2> = pts.into_iter().map(Vec2::from).collect();
         let y = 2.0;
@@ -734,9 +726,9 @@ pub fn shores(p: &Params, _lod: Lod) -> Option<Model> {
 }
 
 /// Westminster's four clock faces and steep iron roof cap the surveyed riverside wings.
-pub fn westminster(p: &Params, lod: Lod) -> Option<Model> {
+pub fn westminster(p: &SiteYear, lod: Lod) -> Option<Model> {
     let mut m = super::domes::surveyed_parts(p, lod)?;
-    if num(p, "year")? < 1859. {
+    if p.year < 1859 {
         return Some(m);
     }
     let (x, z) = (141.3, 3.2);
@@ -796,7 +788,8 @@ mod tests {
             for e in sites {
                 for s in e.stages.iter().filter(|stage| stage.state.has_footprint()) {
                     for lod in [Lod::Full, Lod::Mid, Lod::Far] {
-                        let model = build(&s.model, &s.params, lod).expect(&e.id);
+                        let model =
+                            build(&s.params, &crate::landmarks::Seat::default(), lod).expect(&e.id);
                         assert!(!model.colliders.is_empty(), "{} {}", e.id, s.from);
                         let mut triangles = 0;
                         for tri in model.triangles() {
@@ -849,7 +842,7 @@ mod tests {
         let check = |id: &str, year: i32, v: Vec3| {
             let entry = shipped().entries.iter().find(|e| e.id == id).unwrap();
             let s = entry.stages.iter().rev().find(|s| s.from <= year).unwrap();
-            let m = build(&s.model, &s.params, Lod::Full).unwrap();
+            let m = build(&s.params, &crate::landmarks::Seat::default(), Lod::Full).unwrap();
             m.colliders
                 .iter()
                 .any(|c| ((v - c.centre).abs() - c.half).max_element() <= 0.)

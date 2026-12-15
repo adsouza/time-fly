@@ -1,14 +1,14 @@
 //! Megaride, Hradčany and Pariser Platz. The castle footprints follow mapped outlines.
 //! Churches on the Prague ridge sit on the ground at their own centres.
+use super::Seat;
 use super::models::{Lod, Model};
-use super::pagan::GroundGrid;
 use super::parts::{face, lathe, prism, solid};
 use crate::geometry::oval;
 use bevy::prelude::*;
 use serde::Deserialize;
-use serde_json::{Map, Value};
 use std::sync::LazyLock;
 use timefly_core::deep_time::CalendarYear;
+use timefly_core::landmarks::params::sites::GroundedSiteYear;
 
 type Colour = [u8; 3];
 const TUFF: Colour = [165, 142, 105];
@@ -556,23 +556,20 @@ fn berlin(m: &mut Model, year: CalendarYear, n: usize) {
         }
     }
 }
-pub(super) fn build(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let year = CalendarYear(i32::try_from(p.get("year")?.as_i64()?).ok()?);
+pub(super) fn build(p: &GroundedSiteYear, seat: &Seat, lod: Lod) -> Option<Model> {
+    let year = p.year;
     let n = match lod {
         Lod::Full => 24,
         Lod::Mid => 16,
         Lod::Far => 8,
     };
     let mut m = Model::default();
-    match p.get("site")?.as_str()? {
+    match p.site.as_str() {
         "naples" => naples(&mut m, year, lod),
         "berlin" => berlin(&mut m, year, n),
         "prague" => {
-            let g: Option<GroundGrid> = p
-                .get("ground_grid_m")
-                .and_then(|v| serde_json::from_value(v.clone()).ok());
             prague(&mut m, year, n, |v| {
-                g.as_ref().map_or(0., |g| g.at(v.x, v.y))
+                seat.ground.as_ref().map_or(0., |g| g.at(v.x, v.y))
             });
         }
         _ => return None,
@@ -586,7 +583,12 @@ mod tests {
     use super::*;
     fn model(site: &str, year: i32) -> Model {
         let p = serde_json::json!({"site":site,"year":year});
-        build(p.as_object().unwrap(), Lod::Mid).unwrap()
+        build(
+            &serde_json::from_value(p).unwrap(),
+            &crate::landmarks::Seat::default(),
+            Lod::Mid,
+        )
+        .unwrap()
     }
     fn blocked(m: &Model, p: Vec3) -> bool {
         m.colliders

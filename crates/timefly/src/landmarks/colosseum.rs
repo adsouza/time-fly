@@ -22,12 +22,11 @@
 //!   the arena from 1750 to 1874.
 
 use bevy::prelude::*;
-use serde::Deserialize;
-use serde_json::{Map, Value};
 
 use super::models::{GROUND_TOP_M, Lod, Model, jitter};
 use super::parts::{block, face, prism, wire};
 use crate::geometry::Builder;
+use timefly_core::landmarks::params::colosseum::{Amphitheatre, Arena, Seats, Style};
 
 /// Travertine as built, and weathered.
 const TRAVERTINE: [u8; 3] = [212, 198, 168];
@@ -62,78 +61,16 @@ const PIT_THICK_M: f32 = 0.9;
 /// The most bays an amphitheatre may have.
 const MAX_BAYS: usize = 160;
 
-#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-enum Seats {
-    #[default]
-    Marble,
-    Stripped,
-}
+/// Whether the parsed parameters are well formed (sizes and orders the types cannot say).
+fn valid(a: &Amphitheatre) -> bool {
+    let ok = |v: f32| v.is_finite() && v > 0.0;
+    let [ox, oz] = a.outer_m;
+    let (Some(first), Some(last)) = (a.cavea_m.first(), a.cavea_m.last()) else {
+        return false;
+    };
+    let arena_d = first[0];
 
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-enum Arena {
-    Sand,
-    Earth,
-    Hypogeum,
-}
-
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-enum Style {
-    /// Stern's 1807 spur: one brick slope from the wall's top to the ground.
-    Sloped,
-    /// Valadier's 1827 buttress: the arcade rebuilt in brick, a storey lower each bay.
-    Stepped,
-}
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Buttress {
-    /// The bay (a share of `bays`) where the standing wall ends, and how many bays the
-    /// buttress runs on from it: forwards round the oval if positive, back if negative.
-    at_bay: f32,
-    bays: f32,
-    style: Style,
-}
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Amphitheatre {
-    outer_m: [f32; 2],
-    bays: usize,
-    /// The arcaded storeys' heights, then the attic's (m).
-    storeys_m: Vec<f32>,
-    wall_m: f32,
-    cavea_m: Vec<[f32; 2]>,
-    #[serde(default)]
-    rings_m: Vec<[f32; 2]>,
-    /// The bays `[from, to]` (going forwards, wrapping) where the outer wall still stands.
-    #[serde(default)]
-    standing: Option<[f32; 2]>,
-    #[serde(default)]
-    ruin_tops_m: Vec<f32>,
-    #[serde(default)]
-    seats: Seats,
-    arena: Arena,
-    /// The rebuilt floor's reach along the arena `[from, to]` (m of `x`).
-    #[serde(default)]
-    floor_x_m: Option<[f32; 2]>,
-    #[serde(default)]
-    buttresses: Vec<Buttress>,
-    #[serde(default)]
-    stations: bool,
-    #[serde(default)]
-    masts: bool,
-}
-
-impl Amphitheatre {
-    fn from_params(params: &Map<String, Value>) -> Option<Self> {
-        let a: Self = serde_json::from_value(Value::Object(params.clone())).ok()?;
-        let ok = |v: f32| v.is_finite() && v > 0.0;
-        let [ox, oz] = a.outer_m;
-        let arena_d = a.cavea_m.first()?[0];
-        let sane = ok(ox)
+    ok(ox)
             && ok(oz)
             && (8..=MAX_BAYS).contains(&a.bays)
             && a.storeys_m.len() >= 2
@@ -144,7 +81,7 @@ impl Amphitheatre {
             // Out from the arena, never back in; the arena keeps some width.
             && a.cavea_m.windows(2).all(|w| w[1][0] <= w[0][0])
             && arena_d < oz.min(ox) - 5.0
-            && a.cavea_m.last()?[0] >= a.wall_m
+            && last[0] >= a.wall_m
             && a.rings_m.iter().all(|&[d, t]| ok(d) && ok(t) && d + t < arena_d)
             && a.ruin_tops_m.iter().all(|&h| h.is_finite() && h >= 0.0)
             && a.standing.is_none_or(|[s, e]| {
@@ -153,10 +90,17 @@ impl Amphitheatre {
             && a.buttresses.iter().all(|b| {
                 b.at_bay.is_finite() && b.bays.is_finite() && b.bays.abs() <= 6.0
             })
-            && a.floor_x_m.is_none_or(|[x0, x1]| x0 < x1);
-        sane.then_some(a)
-    }
+            && a.floor_x_m.is_none_or(|[x0, x1]| x0 < x1)
+}
 
+/// What the drawing reads off an amphitheatre's parameters.
+trait Measures {
+    fn height(&self) -> f32;
+    fn arena_d(&self) -> f32;
+    fn stands(&self, f: f32) -> bool;
+}
+
+impl Measures for Amphitheatre {
     fn height(&self) -> f32 {
         self.storeys_m.iter().sum()
     }
@@ -1177,24 +1121,26 @@ fn height_at(p: &[[f32; 2]], d: f32) -> f32 {
 }
 
 /// The amphitheatre for `params` (module docs), or `None` if they don't describe one.
-pub fn colosseum(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let a = Amphitheatre::from_params(params)?;
+pub fn colosseum(a: &Amphitheatre, lod: Lod) -> Option<Model> {
+    if !valid(a) {
+        return None;
+    }
     let o = Oval::new(Vec2::from(a.outer_m));
     let mut m = Model::default();
     let standing = runs(a.bays, |f| a.stands(f));
     for [f0, f1] in &standing {
-        outer_wall(&mut m, &a, &o, *f0, *f1, lod);
+        outer_wall(&mut m, a, &o, *f0, *f1, lod);
     }
-    cavea(&mut m, &a, &o, lod);
+    cavea(&mut m, a, &o, lod);
     if a.standing.is_some() {
-        inner_rings(&mut m, &a, &o, lod);
+        inner_rings(&mut m, a, &o, lod);
     }
     if a.seats == Seats::Marble && lod != Lod::Far {
-        portico(&mut m, &a, &o, lod);
+        portico(&mut m, a, &o, lod);
     }
-    buttresses(&mut m, &a, &o, lod);
-    arena(&mut m, &a, &o, lod);
-    colliders(&mut m, &a, &o);
+    buttresses(&mut m, a, &o, lod);
+    arena(&mut m, a, &o, lod);
+    colliders(&mut m, a, &o);
     Some(m)
 }
 

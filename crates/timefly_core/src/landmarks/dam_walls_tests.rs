@@ -80,19 +80,22 @@ fn a_wall_draws_as_the_dam_model_on_its_riverbed() {
     assert_eq!(e.ground.height_m, Some(r.crest_m - r.height_m));
     assert_eq!(e.stages.len(), 1);
     assert_eq!(e.stages[0].from, r.built);
-    assert_eq!(e.stages[0].model, "dam");
+    assert_eq!(e.stages[0].model(), "dam");
     assert_eq!(e.footprint.rect[0], r.length_m);
     let c = rows.iter().find(|r| r.style == Style::Concrete).unwrap();
     let e = entry(c, &sources);
-    let p = &e.stages[0].params;
-    assert_eq!(p["style"], "masonry");
-    assert_eq!(p["finish"], "concrete");
-    let s: Vec<f64> = p["sluices"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|v| v.as_f64().unwrap())
-        .collect();
+    let crate::landmarks::params::Params::Dam(p) = &e.stages[0].params else {
+        panic!("a dam");
+    };
+    assert_eq!(
+        p.style,
+        crate::landmarks::params::bridges::DamStyle::Masonry
+    );
+    assert_eq!(
+        p.finish,
+        crate::landmarks::params::bridges::DamFinish::Concrete
+    );
+    let s: Vec<f64> = p.sluices.unwrap().iter().map(|&v| f64::from(v)).collect();
     assert!(s[2] + s[3] < c.height_m, "{s:?}");
 }
 

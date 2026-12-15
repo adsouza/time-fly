@@ -1,11 +1,12 @@
 use super::models::{Lod, Model, build};
+use crate::landmarks::Seat;
 use bevy::prelude::*;
 use timefly_core::landmarks::table::shipped;
 
 fn model(id: &str, year: i32, lod: Lod) -> Model {
     let e = shipped().entries.iter().find(|e| e.id == id).unwrap();
     let s = e.stages.iter().rev().find(|s| s.from <= year).unwrap();
-    build(&s.model, &s.params, lod).unwrap()
+    build(&s.params, &Seat::default(), lod).unwrap()
 }
 fn hit(m: &Model, p: Vec3) -> bool {
     m.colliders
@@ -41,7 +42,7 @@ fn the_fortified_halls_fit_their_reservations() {
     {
         for s in &e.stages {
             for lod in [Lod::Full, Lod::Mid, Lod::Far] {
-                let m = build(&s.model, &s.params, lod).unwrap();
+                let m = build(&s.params, &Seat::default(), lod).unwrap();
                 assert!(!m.colliders.is_empty());
                 for p in m.triangles().flatten() {
                     assert!(

@@ -10,12 +10,13 @@
 //! A stadium that a named landmark already stands on or beside (the Colosseum,
 //! for example) is left to the landmark ([`covered_by`]), so that ground never holds both.
 
+use super::params::Params;
+use super::params::modern::{Stadium, StadiumState};
 use super::table::{
     self, Entry, Footprint, Ground, GroundKind, Kind, Precinct, PrecinctGround, Stage, State,
 };
 use crate::deep_time::CalendarYear;
 use serde::Deserialize;
-use serde_json::{Map, Value, json};
 use std::sync::LazyLock;
 
 /// The rank every generic stadium carries: below the catalog's ranked entries.
@@ -175,39 +176,44 @@ pub fn parse(text: &str) -> Result<Vec<Row>, StadiumsError> {
 /// The landmark entry a row draws as: built, then (ancient) in ruin, then gone (a `destroyed`
 /// stage, which [`super::for_region`] leaves out for generic stadiums).
 pub fn entry(r: &Row) -> Entry {
-    let params = |state: &str| {
-        let mut p = Map::new();
-        p.insert("venue".into(), json!(r.id));
-        p.insert("style".into(), json!(r.style.name()));
-        p.insert("state".into(), json!(state));
-        p.insert("length_m".into(), json!(r.rect[0]));
-        p.insert("width_m".into(), json!(r.rect[1]));
-        p.insert("seed".into(), json!(seed_of(&r.id)));
-        if let Some(c) = r.capacity {
-            p.insert("capacity".into(), json!(c));
-        }
-        p
+    let params = |state: StadiumState| Stadium {
+        venue: r.id.clone(),
+        style: r.style,
+        state,
+        length_m: r.rect[0] as f32,
+        width_m: r.rect[1] as f32,
+        seed: seed_of(&r.id),
+        capacity: r.capacity,
+        original: false,
+        height_m: None,
+        outline_power: None,
     };
-    let stage = |from: CalendarYear, state: State, label: &str, caption: &str| Stage {
+    let stage = |from: CalendarYear, state: State, label: StadiumState, caption: &str| Stage {
         from,
         state,
-        model: "stadium".into(),
-        params: params(label),
+        params: Params::Stadium(params(label)),
         spots_m: None,
         caption: caption.into(),
         top_m: None,
         sources: r.sources.clone(),
     };
-    let mut stages = vec![stage(r.built, State::Built, "standing", "in use")];
+    let mut stages = vec![stage(
+        r.built,
+        State::Built,
+        StadiumState::Standing,
+        "in use",
+    )];
     if let Some(y) = r.refit {
-        stages[0].params.insert("original".into(), json!(true));
-        stages.push(stage(y, State::Built, "standing", "remodelled"));
+        if let Params::Stadium(p) = &mut stages[0].params {
+            p.original = true;
+        }
+        stages.push(stage(y, State::Built, StadiumState::Standing, "remodelled"));
     }
     if let Some(y) = r.disused {
-        stages.push(stage(y, State::Ruined, "ruined", "in ruin"));
+        stages.push(stage(y, State::Ruined, StadiumState::Ruined, "in ruin"));
     }
     if let Some(y) = r.gone {
-        stages.push(stage(y, State::Destroyed, "gone", "gone"));
+        stages.push(stage(y, State::Destroyed, StadiumState::Gone, "gone"));
     }
     let precinct = (!r.style.ancient()).then(|| Precinct {
         anchor: r.anchor,
@@ -291,7 +297,7 @@ pub fn covered_by(e: &Entry, named: &table::Table) -> bool {
         }
         let d = distance_m(e.anchor, n.anchor);
         d < reach(e) + reach(n) + LANDMARK_CLEARANCE_M
-            && (n.stages.first().is_none_or(|s| s.model != "world_site") || shares_site(e, n))
+            && (n.stages.first().is_none_or(|s| s.model() != "world_site") || shares_site(e, n))
     })
 }
 
@@ -332,9 +338,12 @@ pub fn is_generic(entry: &Entry) -> bool {
     entry.rank == GENERIC_RANK && entry.group == GROUP
 }
 
-/// The params of a stage as the model reads them (for tests and tools).
-pub fn style_of(stage: &Stage) -> Option<&str> {
-    stage.params.get("style").and_then(Value::as_str)
+/// A stadium stage's style (for tests and tools).
+pub fn style_of(stage: &Stage) -> Option<Style> {
+    match &stage.params {
+        Params::Stadium(p) => Some(p.style),
+        _ => None,
+    }
 }
 
 #[cfg(test)]
