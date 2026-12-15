@@ -16,6 +16,105 @@ const ONION_PROFILE: [(f32, f32); 4] = [(1., 0.), (1.22, 0.3), (0.72, 0.7), (0.,
 const SOFFIT_IN: [f32; 2] = [0.76, 0.7];
 const SOFFIT_RISE: f32 = 0.4;
 
+/// A solid of an open form, for the fly's colliders ([`open_solids`]): a box in the unit
+/// footprint, `half` about `centre` across x and z, between heights `y` (shares of the height),
+/// turned `turn` (radians, as the mesh's `Quat::from_rotation_y`) about its centre.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Solid {
+    pub centre: [f32; 2],
+    pub half: [f32; 2],
+    pub y: [f32; 2],
+    pub turn: f32,
+}
+
+impl Solid {
+    const fn new(centre: [f32; 2], half: [f32; 2], y: [f32; 2]) -> Self {
+        Self {
+            centre,
+            half,
+            y,
+            turn: 0.,
+        }
+    }
+    /// Its size as [`Builder::block`] takes it.
+    fn size(&self) -> [f32; 3] {
+        [2. * self.half[0], self.y[1] - self.y[0], 2. * self.half[1]]
+    }
+}
+
+/// The stockyard's rails' heights (their undersides), and their depth: two rails on corner
+/// posts, the gap between them wide enough for the fly.
+const PEN_RAILS: [f32; 2] = [0.45, 0.85];
+const PEN_RAIL_H: f32 = 0.08;
+/// The rails' and posts' line in from the footprint's edge, the rails' thickness and the posts'.
+const PEN_SIDE: f32 = 0.48;
+const PEN_RAIL: f32 = 0.008;
+const PEN_POST: f32 = 0.02;
+
+/// The stockyard's post-and-rail fence: its rails, then its corner posts.
+fn pen() -> impl Iterator<Item = Solid> {
+    let rails = PEN_RAILS.into_iter().flat_map(|y| {
+        let y = [y, y + PEN_RAIL_H];
+        [-PEN_SIDE, PEN_SIDE].into_iter().flat_map(move |side| {
+            [
+                Solid::new([0., side], [0.5, PEN_RAIL / 2.], y),
+                Solid::new([side, 0.], [PEN_RAIL / 2., PEN_SIDE - 0.01], y),
+            ]
+        })
+    });
+    let posts = [(-1., -1.), (-1., 1.), (1., -1.), (1., 1.)]
+        .map(|(x, z)| Solid::new([x * PEN_SIDE, z * PEN_SIDE], [PEN_POST / 2.; 2], [0., 1.]));
+    rails.chain(posts)
+}
+
+/// The segments of an arena's or a theatre's ring of seating, `n` of twelve round the centre.
+const RING_SEGMENT: Solid = Solid::new([0., 0.367], [0.1025, 0.11], [0., 1.]);
+
+/// The solids of a form the fly can pass into or through between its parts (a fence's rails,
+/// the floor of a raised granary, a temple's colonnade, an arena's bowl), which one box over
+/// its footprint would close: `None` for every other form. Together they hold everything the
+/// form draws.
+pub fn open_solids(design: Design) -> Option<Vec<Solid>> {
+    use Design::*;
+    Some(match design {
+        Stockyard => pen().collect(),
+        Granary => {
+            let mut s: Vec<_> = [(-1., -1.), (-1., 1.), (1., -1.), (1., 1.)]
+                .map(|(x, z)| Solid::new([x * 0.32, z * 0.32], [0.06; 2], [0., 0.28]))
+                .into();
+            s.push(Solid::new([0.; 2], [0.43; 2], [0.26, 0.71]));
+            s.push(Solid::new([0.; 2], [0.5; 2], [0.69, 1.]));
+            s
+        }
+        GreekTemple | Basilica => {
+            let mut s = vec![
+                Solid::new([0.; 2], [0.5; 2], [0., 0.1]),
+                Solid::new([0.; 2], [0.275, 0.315], [0., 0.73]),
+            ];
+            for x in [-0.4, -0.13, 0.13, 0.4] {
+                for z in [-0.41, 0.41] {
+                    s.push(Solid::new([x, z], [0.05; 2], [0.09, 0.73]));
+                }
+            }
+            // The entablature and the roof on it.
+            s.push(Solid::new([0.; 2], [0.5; 2], [0.7, 1.]));
+            s
+        }
+        Arena | Theatre => (0..if design == Arena { 12 } else { 7 })
+            .map(|i| {
+                let turn = std::f32::consts::TAU * i as f32 / 12.;
+                let r = RING_SEGMENT.centre[1];
+                Solid {
+                    centre: [r * turn.sin(), r * turn.cos()],
+                    turn,
+                    ..RING_SEGMENT
+                }
+            })
+            .collect(),
+        _ => return None,
+    })
+}
+
 impl Builder {
     fn block(&mut self, p: [f32; 3], size: [f32; 3], part: Part) {
         let [x, y, z] = p;
@@ -251,20 +350,8 @@ pub fn mesh(design: Design) -> Mesh {
             // An open post-and-rail fence: two rails on corner posts. Solid board walls read from
             // inside the pen as a long dark striped wall (the owner's Gulf of Fonseca shot, 1929,
             // 2026-12-08). Twelve blocks keep it within MAX_FORM_TRIANGLES.
-            const RAILS: [f32; 2] = [0.45, 0.85];
-            const RAIL_H: f32 = 0.08;
-            for y in RAILS {
-                for z in [-0.48, 0.48] {
-                    b.block([0., y, z], [1., RAIL_H, 0.008], Wall);
-                }
-                for x in [-0.48, 0.48] {
-                    b.block([x, y, 0.], [0.008, RAIL_H, 0.94], Wall);
-                }
-            }
-            for x in [-0.48, 0.48] {
-                for z in [-0.48, 0.48] {
-                    b.block([x, 0., z], [0.02, 1., 0.02], Wall);
-                }
+            for s in pen() {
+                b.block([s.centre[0], s.y[0], s.centre[1]], s.size(), Wall);
             }
         }
         Pagoda => b.tiers(5, 0.105, 0.22),
@@ -462,7 +549,8 @@ pub fn mesh(design: Design) -> Mesh {
             for i in 0..n {
                 let angle = std::f32::consts::TAU * i as f32 / 12.;
                 let mut segment = Builder::default();
-                segment.block([0., 0., 0.367], [0.205, 1., 0.22], Wall);
+                let s = RING_SEGMENT;
+                segment.block([s.centre[0], s.y[0], s.centre[1]], s.size(), Wall);
                 let rotation = super::Quat::from_rotation_y(angle);
                 for p in segment.positions.iter_mut().chain(&mut segment.normals) {
                     *p = (rotation * Vec3::from(*p)).to_array();

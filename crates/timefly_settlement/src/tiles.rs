@@ -276,14 +276,19 @@ impl PlacedBuilding {
         let aqueduct = self.mesh == crate::meshes::regional_index(Design::Aqueduct);
         // A hall whose roof overhangs its walls: the walls below its eaves, the roof above
         // ([`crate::meshes::eaves`]). Every other form fills its footprint up to its top.
+        // A form open between its parts (a fence's rails, a raised granary, a colonnade, an
+        // arena): a box per part ([`crate::meshes::open_solids`]) instead.
+        let open = crate::meshes::open_solids(self.mesh);
         let eaves = crate::meshes::eaves(self.mesh).filter(|_| {
-            !(stilts || aqueduct || brownstone || passage.is_some())
+            !(stilts || aqueduct || brownstone || passage.is_some() || open.is_some())
                 && courtyard_share(self.mesh).is_none()
                 && ![Design::Stockyard, Design::Factory]
                     .into_iter()
                     .any(|d| self.mesh == crate::meshes::regional_index(d))
         });
-        let parts = if stilts {
+        let parts = if open.is_some() {
+            [None; 4]
+        } else if stilts {
             use crate::meshes::{STILT_POST, STILT_POST_INSET};
             let side = f64::from(STILT_POST);
             let k = 1. - 2. * f64::from(STILT_POST_INSET) - side;
@@ -323,19 +328,6 @@ impl PlacedBuilding {
         } else {
             [Some(([0.0, 0.0], f.half)), None, None, None]
         };
-        // The stockyard is open at the gate and throughout its interior.
-        let pen = Design::from_form(self.building.form) == Some(Design::Stockyard);
-        let parts = if pen {
-            [
-                Some(([0., -0.96 * hz], [hx, 0.04 * hz])),
-                Some(([0., 0.96 * hz], [hx, 0.04 * hz])),
-                Some(([0.96 * hx, 0.], [0.04 * hx, 0.94 * hz])),
-                Some(([-0.96 * hx, -0.6 * hz], [0.04 * hx, 0.34 * hz])),
-            ]
-        } else {
-            parts
-        };
-        let gate = pen.then_some(([-0.96 * hx, 0.6 * hz], [0.04 * hx, 0.34 * hz]));
         let factory = self.building.form == Design::Factory.form();
         let roof = if stilts {
             h * crate::meshes::STILT_FLOOR
@@ -351,8 +343,12 @@ impl PlacedBuilding {
         let building = parts
             .into_iter()
             .flatten()
-            .chain(gate)
             .map(move |rect| part(rect, roof));
+        let ground = self.ground_m;
+        let solids = open
+            .into_iter()
+            .flatten()
+            .map(move |s| solid_box(s, &f, ground, h));
         let stack = factory.then(|| part(([0.68 * hx, -0.70 * hz], [0.12 * hx, 0.12 * hz]), h));
         let platform = self.platform_base_m.map(|base| {
             let half_h = (self.ground_m - base) / 2.0;
@@ -425,12 +421,49 @@ impl PlacedBuilding {
                 })
             });
         building
+            .chain(solids)
             .chain(shoulders)
             .chain(stoop)
             .chain(stack)
             .chain(lintel)
             .chain(canopy)
             .chain(platform)
+    }
+}
+
+/// The collider of an open form's solid `s` ([`crate::meshes::open_solids`]) on footprint `f`,
+/// standing on `ground_m` and `height_m` tall. The mesh is scaled to the footprint and then
+/// turned with it, so a solid turned within the form is a parallelogram on an oblong
+/// footprint: the box holds it, along the solid's scaled long axis.
+fn solid_box(
+    s: &crate::meshes::Solid,
+    f: &timefly_core::settlement::OrientedRect,
+    ground_m: f32,
+    height_m: f32,
+) -> Obstacle {
+    let scale = DVec2::new(2. * f.half[0], 2. * f.half[1]);
+    let (st, ct) = f64::from(s.turn).sin_cos();
+    // The solid's own axes in the footprint's frame, scaled with it, out to its faces.
+    let a = DVec2::new(ct, -st) * scale * f64::from(s.half[0]);
+    let b = DVec2::new(st, ct) * scale * f64::from(s.half[1]);
+    let along = a.normalize();
+    let across = along.perp();
+    let half = [
+        a.length() + b.dot(along).abs(),
+        b.dot(across).abs() + a.dot(across).abs(),
+    ];
+    let at = DVec2::from(s.centre.map(f64::from)) * scale;
+    let (sy, cy) = f.yaw.sin_cos();
+    let [bottom, top] = s.y.map(|y| ground_m + height_m * y);
+    Obstacle::OrientedBox {
+        centre_m: DVec3::new(
+            f.centre[0] + cy * at.x + sy * at.y,
+            f64::from((bottom + top) / 2.),
+            f.centre[1] - sy * at.x + cy * at.y,
+        ),
+        half_m: Vec3::new(half[0] as f32, (top - bottom) / 2., half[1] as f32),
+        // The local x axis (cos, −sin) along `a`.
+        yaw: (f.yaw + (-along.y).atan2(along.x)) as f32,
     }
 }
 
@@ -1485,6 +1518,108 @@ mod mapped_neighbour_tests {
     use super::*;
     use crate::test_support::{flat_source_at, road_obstacles};
     use std::collections::HashMap;
+
+    /// The fly passes between a fence's rails, under a raised granary, between a temple's
+    /// columns and into an arena's bowl, and still hits the rails, posts, columns and seating.
+    /// Each form stands on an oblong, turned footprint, as placed.
+    #[test]
+    fn open_forms_let_the_fly_between_their_parts() {
+        use timefly_core::settlement::architecture::Design;
+        use timefly_core::settlement::{Building, KitId, MaterialId, OrientedRect};
+        // (form, footprint half, height, open points, solid points), points in the unit form.
+        type Points = &'static [[f32; 3]];
+        let cases: [(Design, [f64; 2], f32, Points, Points); 5] = [
+            (
+                Design::Stockyard,
+                [7., 6.],
+                1.6,
+                // Between the rails on each side, under the lower rail, inside the pen.
+                &[
+                    [0., 0.69, 0.48],
+                    [0., 0.69, -0.48],
+                    [0.48, 0.69, 0.],
+                    [-0.48, 0.69, 0.2],
+                    [0.3, 0.2, 0.48],
+                    [0., 0.5, 0.],
+                ],
+                // The rails and a post.
+                &[
+                    [0., 0.49, 0.48],
+                    [0.2, 0.89, -0.48],
+                    [-0.48, 0.49, -0.3],
+                    [0.48, 0.3, 0.48],
+                ],
+            ),
+            (
+                Design::Granary,
+                [3., 2.5],
+                4.,
+                &[[0., 0.13, 0.], [0.32, 0.13, 0.]],
+                &[[0.32, 0.1, 0.32], [0., 0.5, 0.], [0.47, 0.85, 0.47]],
+            ),
+            (
+                Design::GreekTemple,
+                [15., 10.],
+                14.,
+                // Between two columns, and in the colonnade beside the hall.
+                &[[0.265, 0.4, 0.41], [0.4, 0.4, 0.], [-0.4, 0.4, 0.2]],
+                &[
+                    [0.4, 0.4, 0.41],
+                    [0., 0.4, 0.],
+                    [0.45, 0.85, 0.45],
+                    [0.45, 0.05, 0.],
+                ],
+            ),
+            (
+                Design::Arena,
+                [40., 32.],
+                26.,
+                &[[0., 0.5, 0.], [0.15, 0.9, -0.1]],
+                &[[0., 0.5, 0.367], [0.18, 0.5, -0.32], [-0.367, 0.9, 0.]],
+            ),
+            (
+                Design::Theatre,
+                [30., 24.],
+                18.,
+                // Its open side.
+                &[[0., 0.5, 0.], [-0.367, 0.5, 0.]],
+                &[[0.367, 0.5, 0.], [0., 0.5, -0.367]],
+            ),
+        ];
+        for (design, half, height_m, open, solid) in cases {
+            let b = PlacedBuilding {
+                building: Building {
+                    footprint: OrientedRect {
+                        centre: [7., 9.],
+                        half,
+                        yaw: 0.77,
+                    },
+                    height_m,
+                    form: design.form(),
+                    material: MaterialId(3),
+                },
+                ground_m: 50.,
+                seed: 1,
+                kit: KitId(0),
+                mesh: crate::meshes::regional_index(design),
+                platform_base_m: None,
+                stone_platform: false,
+                temperate: true,
+                band: Band::Any,
+            };
+            let world = crate::meshes::building_transform(&b.building, b.ground_m);
+            let blocked = |[x, y, z]: [f32; 3], radius| {
+                let p = world.transform_point(Vec3::new(x, y, z)).as_dvec3();
+                b.obstacles().any(|o| o.holds(p, radius))
+            };
+            for &p in open {
+                assert!(!blocked(p, 0.1), "{design:?} closed at {p:?}");
+            }
+            for &p in solid {
+                assert!(blocked(p, 0.), "{design:?} open at {p:?}");
+            }
+        }
+    }
 
     fn dry_source(lat: f64, lon: f64) -> SettlementSource {
         flat_source_at(lat, lon, 30.)
