@@ -146,6 +146,21 @@ jobs:
       - name: Architecture boundaries
         run: python3 tools/dev/check-architecture.py
 
+      # CRAP ratchet, PR half (tools/dev/crap.py; the nightly crap.yml adds coverage): no new
+      # function over complexity 30, and no function in tools/dev/crap-baseline.csv more complex
+      # than listed there.
+      - name: rust-code-analysis-cli (cached)
+        uses: actions/cache@v6
+        id: rca
+        with:
+          path: ~/.cargo/bin/rust-code-analysis-cli
+          key: rust-code-analysis-cli-0.0.25-${{ runner.os }}
+      - if: steps.rca.outputs.cache-hit != 'true'
+        working-directory: ${{ runner.temp }}
+        run: cargo install --locked rust-code-analysis-cli --version 0.0.25
+      - name: Complexity ratchet
+        run: python3 tools/dev/crap.py complexity
+
       - uses: Swatinem/rust-cache@v2
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
