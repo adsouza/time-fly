@@ -1120,6 +1120,14 @@ courses lie on other points and mostly carry no name. So a detour's end may lie 
 today's course rather than on a point of it: each table fits it its own way, the course running to
 its point nearest the end (of the detour's name, or else of an unnamed course). The regions draw
 a river along the era's courses, past ones included (`hydrology::course_lines::course_lines_at`).
+The Brahmaputra's old course (owner, 2026-12-15, R50) ran 1500–1800 CE east of the Madhupur
+Tract, from today's river north of Bahadurabad past Jamalpur, Mymensingh and Toke to the Meghna
+at Bhairab Bazar, a detour to its own mouth that leaves the Jamuna dry; the curated table has no
+Meghna, so a whole course of it (today's, as mapped) carries the water from Bhairab Bazar to its
+estuary at the stops before 1776. The Tista ran south from Jalpaiguri down the Karatoya to the
+Atrai about 1770–1787 (the 1776 stop), its lower course to Chilmari dry. Their waypoints sample
+the beds as mapped today (OpenStreetMap via Overture, as above), one about every 2 km, joined
+straight.
 The ridged steps (`ridged_steps.bin`) are baked from today's courses only.
 
 ## Culture regions: Natural Earth

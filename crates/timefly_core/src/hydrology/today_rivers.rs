@@ -1760,7 +1760,17 @@ mod tests {
         let names: Vec<&str> = past.iter().map(|p| p.river.name.as_str()).collect();
         assert_eq!(
             names,
-            ["Ravi", "Indus", "Hakra", "Chautang", "Euphrates", "Huang"]
+            [
+                "Ravi",
+                "Indus",
+                "Hakra",
+                "Chautang",
+                "Euphrates",
+                "Huang",
+                "Brahmaputra",
+                "Meghna",
+                "Tista"
+            ]
         );
         for hybrid in [false, true] {
             let today = if hybrid {
@@ -1825,7 +1835,8 @@ mod tests {
         for age in [0.0, 100.0, 169.0] {
             assert_eq!(courses(YearsBp(age)), shipped_today_rivers());
         }
-        // In 1776 the Yellow River still ran to the Yellow Sea: the hybrid's one course of it
+        // In 1776 the Yellow River still ran to the Yellow Sea, the Brahmaputra east of the
+        // Madhupur Tract and the Tista south from Jalpaiguri: the hybrid's one course of each
         // turns there, the rest is today's.
         let modern = courses(YearsBp(250.0));
         assert_eq!(modern.len(), shipped_today_rivers().len());
@@ -1834,7 +1845,7 @@ mod tests {
             .zip(shipped_today_rivers())
             .filter(|(a, b)| a != b)
             .count();
-        assert_eq!(changed, 1);
+        assert_eq!(changed, 3);
         assert_eq!(modern, era_courses(YearsBp(250.0)));
         let baseline = historical_rivers();
         assert_eq!(courses(bce_to_bp(1000.0)), baseline);
@@ -1975,6 +1986,84 @@ mod tests {
             .collect();
         assert!(near(&now, bohai_mouth, 5.0), "1857 has today's course");
         assert!(!near(&now, (34.2, 120.31), 1.0));
+    }
+
+    /// Before about 1800 the Brahmaputra ran east of the Madhupur Tract, past Jamalpur,
+    /// Mymensingh and Toke to the Meghna at Bhairab Bazar (which the curated table lacks, so a
+    /// course of the Meghna joins it there), and the Jamuna below its offtake was dry; in 1776 the Tista ran south from Jalpaiguri down the Karatoya, its lower course to
+    /// Chilmari dry. Both tables (1526, 1776); 1857 has today's courses.
+    #[test]
+    fn the_brahmaputra_ran_east_of_the_madhupur_tract() {
+        let near =
+            |pts: &[(f64, f64)], at: (f64, f64), km: f64| pts.iter().any(|&p| patch_km(at, p) < km);
+        let all = |courses: &[TodayRiver]| -> Vec<(f64, f64)> {
+            courses.iter().flat_map(|r| r.points.clone()).collect()
+        };
+        let dibrugarh = (27.48, 94.91);
+        let jamuna = (24.55, 89.768);
+        let lower_tista = (25.674, 89.538);
+        for year in [1526.0, 1776.0] {
+            let courses = era_courses(bce_to_bp(1.0 - year));
+            let old: Vec<&TodayRiver> = courses
+                .iter()
+                .filter(|r| r.name == "Brahmaputra" && r.points.last() == Some(&(24.027, 90.981)))
+                .collect();
+            assert_eq!(old.len(), 1, "{year}: one course reaches Bhairab Bazar");
+            let pts = &old[0].points;
+            assert!(near(pts, dibrugarh, 6.0), "{year}: it runs from upstream");
+            for (town, at) in [
+                ("Jamalpur", (24.925, 89.95)),
+                ("Mymensingh", (24.75, 90.40)),
+                ("Toke", (24.26, 90.65)),
+            ] {
+                assert!(near(pts, at, 2.0), "{year}: {town}");
+            }
+            assert!(
+                !near(&all(&courses), jamuna, 1.0),
+                "{year}: the Jamuna is dry"
+            );
+            // The curated table has no Meghna to carry it on from Bhairab Bazar; the hybrid has.
+            let meghna: Vec<&TodayRiver> = courses.iter().filter(|r| r.name == "Meghna").collect();
+            assert_eq!(
+                meghna.len(),
+                usize::from(year == 1526.0),
+                "{year}: the Meghna"
+            );
+            if let Some(meghna) = meghna.first() {
+                assert_eq!(meghna.points.first(), pts.last());
+                assert!(near(&meghna.points, (23.23, 90.63), 2.0), "past Chandpur");
+            }
+            let tista: Vec<&TodayRiver> = courses
+                .iter()
+                .filter(|r| r.points.last() == Some(&(26.235, 88.685)))
+                .collect();
+            assert_eq!(
+                tista.len(),
+                usize::from(year == 1776.0),
+                "{year}: the Tista south"
+            );
+            if let Some(tista) = tista.first() {
+                assert!(
+                    near(&tista.points, (27.18, 88.53), 3.0),
+                    "it runs from Sikkim"
+                );
+                assert!(
+                    near(&tista.points, (26.35, 88.737), 1.0),
+                    "down the Karatoya"
+                );
+            }
+            assert_eq!(
+                near(&all(&courses), lower_tista, 2.0),
+                year == 1526.0,
+                "{year}: the Tista to Chilmari"
+            );
+        }
+        let now = all(&era_courses(YearsBp(169.0)));
+        assert!(near(&now, jamuna, 0.1), "1857 has the Jamuna");
+        assert!(
+            near(&now, lower_tista, 2.0),
+            "1857 has the Tista to Chilmari"
+        );
     }
 
     /// A detour may leave one piece of a course and rejoin a later one: the piece it leaves ends
