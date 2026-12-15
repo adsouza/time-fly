@@ -12,6 +12,7 @@
 mod africa;
 pub mod attribution;
 pub mod captions;
+mod dated;
 pub mod entries;
 pub mod epochs;
 mod homelands;
