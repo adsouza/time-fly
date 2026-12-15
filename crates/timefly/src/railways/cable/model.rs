@@ -1,7 +1,7 @@
 //! Original cable railway vehicles. +X follows the car, the rail head is y=0.
 use super::Kind;
-use crate::geometry::{Builder, coloured_mesh, taper};
 use bevy::prelude::*;
+use timefly_landmarks::geometry::{Builder, coloured_mesh, taper};
 
 fn block(b: &mut Builder, center: [f32; 3], size: [f32; 3]) {
     b.cuboid(center.into(), size.into(), Quat::IDENTITY);

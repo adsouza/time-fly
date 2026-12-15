@@ -1,8 +1,8 @@
 //! African scops owl. The face, bill and ear tufts swivel together above the ruff.
 use super::{Part, PerchedAnimal};
-use crate::geometry::{Builder, oval, shaded_mesh_in, taper};
 use bevy::prelude::*;
 use timefly_core::vegetation::{kinds::PlantKind, place::Plant};
+use timefly_landmarks::geometry::{Builder, oval, shaded_mesh_in, taper};
 
 pub(super) const HEAD: Vec3 = Vec3::new(0.008, 0.163, 0.);
 

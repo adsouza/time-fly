@@ -22,7 +22,11 @@ Time Fly has four parts.
    saved flight returns to the world, and what navigation does each frame (`navigate::step_nav`).
    The game and headless replay share the decisions. It depends on `timefly_core` and
    `bevy_math` only, so its decisions build and test without Bevy.
-4. **`timefly`** (Rust, Bevy 0.20) is the game: the imperative shell that loads the assets, runs
+4. **`timefly_landmarks`** (Rust) generates each landmark stage's model, coloured meshes and
+   colliders in three levels of detail, from the core's typed params, and seats it on the drawn
+   ground. It uses Bevy's math, mesh and colour crates but no ECS (`tools/dev/check-architecture.py`
+   holds it to that), so its models build and test without the game; the shell spawns them.
+5. **`timefly`** (Rust, Bevy 0.20) is the game: the imperative shell that loads the assets, runs
    the core's functions from Bevy systems, renders with WESL shaders, and handles input, UI and
    diagnostics. It builds natively and for the web (WebGPU on `wasm32-unknown-unknown`).
 
@@ -40,6 +44,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
                                                   │ calls
                                                   ▼
                                          timefly_core + timefly_flow (pure logic)
+                                         timefly_landmarks (landmark models)
 ```
 
 ## Repository layout
@@ -48,6 +53,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 |---|---|
 | `crates/timefly_core/` | The functional core library. |
 | `crates/timefly_flow/` | Pure application decisions and a JSON replay example. |
+| `crates/timefly_landmarks/` | The landmark models and the drawn-ground seat; no ECS. |
 | `crates/timefly/` | The game binary and library: Bevy plugins, shaders (`assets/shaders/*.wesl`), examples and integration tests. |
 | `crates/timefly/assets/data/` | Baked data (git-ignored; produced by the bake tool). |
 | `crates/timefly/assets/landuse/` | HYDE 3.3 land-use steps, baked on the owner's machine and committed (HYDE's host blocks automated downloads, ruling R21). |
@@ -155,7 +161,7 @@ table is generated from the checker's lists (`--write-context-table`).
 |---|---|
 | State and use cases | `application`, `clock`, `flight_input`, `fly_camera`, `globe_flight`, `region`, `render_origin`, `time` |
 | Adapters | `asset_retry`, `data`, `downloads`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `window_memory`, `work` |
-| Presentation | `aerialways`, `airports`, `art`, `audio`, `boulders`, `cloud`, `clusters`, `creature`, `geometry`, `globe`, `idle_views`, `landmarks`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `terrain`, `textures`, `ui`, `volcano`, `voxel`, `warmup`, `water`, `wildlife` |
+| Presentation | `aerialways`, `airports`, `art`, `audio`, `boulders`, `cloud`, `clusters`, `creature`, `globe`, `idle_views`, `landmarks`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `terrain`, `textures`, `ui`, `volcano`, `voxel`, `warmup`, `water`, `wildlife` |
 | Support & tools | `args`, `bench`, `build_features`, `check_data`, `diagnostics`, `gpu`, `hydro_check`, `ridged_bake`, `tables`, `task_pools`, `world_consistency` |
 <!-- /layers -->
 
@@ -716,8 +722,8 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
 - **Works on the ground** (terrain patch buffer): landmark pads, verges and clearings are cut
   into the terrain as clearing slots, and ground paint (Nazca's lines, field verges) as mark
   strokes, both read by the terrain shader.
-- **Landmarks** (`landmarks/`): each landmark stage's model is generated in code
-  (`landmarks::models`, from the core's typed params plus the `Seat` the shell measures:
+- **Landmarks** (`landmarks/`): each landmark stage's model is generated in code by the
+  `timefly_landmarks` crate (`models`, re-exported as `landmarks::models`, from the core's typed params plus the `Seat` the shell measures:
   street ends and the ground grid) in three levels of detail, seated on the drawn ground, lowered by the
   Earth's curvature as seen from the fly, with boxes the fly bounces off.
 - **Airfields** (`airports.rs`): dated strips graded into the ground by the works pass, with

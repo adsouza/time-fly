@@ -4,7 +4,7 @@ mod mesh;
 
 use super::tiles::PlantAssets;
 use super::{PlantSurface, PlantTiles};
-use crate::landmarks::landscapes::PaddySurface;
+use crate::landmarks::PaddySurface;
 use crate::render_origin::RenderOriginSystems;
 use crate::scatter::ScatterAnchor;
 use crate::scene::TERRAIN_LAYER;

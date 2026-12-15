@@ -5728,6 +5728,7 @@ dependencies = [
  "thiserror 2.0.21",
  "timefly_core",
  "timefly_flow",
+ "timefly_landmarks",
  "tracing",
  "tracing-appender",
  "ttf-parser",
@@ -5759,6 +5760,19 @@ name = "timefly_flow"
 version = "0.1.0"
 dependencies = [
  "bevy_math",
+ "serde",
+ "serde_json",
+ "timefly_core",
+]
+
+[[package]]
+name = "timefly_landmarks"
+version = "0.1.0"
+dependencies = [
+ "bevy_asset",
+ "bevy_color",
+ "bevy_math",
+ "bevy_mesh",
  "serde",
  "serde_json",
  "timefly_core",

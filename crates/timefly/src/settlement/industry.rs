@@ -17,9 +17,9 @@ use timefly_core::{
 
 use super::survey::{CHUNK_M, Survey};
 use super::tiles::{Band, SettlementSource, SettlementTileKey};
-use crate::geometry::Builder;
 use crate::scene::SHORE_HEIGHT_M;
 use crate::scene::SITE_REACH_M;
+use timefly_landmarks::geometry::Builder;
 
 /// A sawtooth hall and stack stand for an industrial-era works. Older uses keep their dated forms.
 pub(super) const FACTORY_FROM_CE: f64 = 1800.;

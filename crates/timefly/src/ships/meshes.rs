@@ -9,10 +9,10 @@
 //! yard may reach a little past the sides, as the real ones did), and the hull reaches the
 //! draft below the water. Faces are flat-shaded, every triangle its own vertices.
 
-use crate::geometry::Builder;
 use bevy::mesh::Indices;
 use bevy::prelude::*;
 use timefly_core::maritime::Hull;
+use timefly_landmarks::geometry::Builder;
 
 use super::kits::{DeckDetail, Ends, HullForm, Rig, VesselKit};
 

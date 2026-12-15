@@ -1,9 +1,9 @@
 //! Tree mammals, with a fixed grip on the fork and a separate head mesh.
 use super::{Part, PerchedAnimal, Spot, Style};
-use crate::geometry::{Builder, oval, shaded_mesh_in, taper};
 use PerchedAnimal::*;
 use bevy::prelude::*;
 use timefly_core::vegetation::{kinds::PlantKind, place::Plant};
+use timefly_landmarks::geometry::{Builder, oval, shaded_mesh_in, taper};
 
 pub(super) const SPECIES: [PerchedAnimal; 4] =
     [CommonMarmoset, Koala, RingTailedLemur, ThreeToedSloth];

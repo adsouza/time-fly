@@ -1,0 +1,508 @@
+use super::*;
+use crate::Seat;
+use crate::models;
+use timefly_core::deep_time::YearsBp;
+use timefly_core::landmarks::{standing_at, table::shipped};
+
+fn at(id: &str, year: i32) -> Model {
+    let e = shipped().entries.iter().find(|e| e.id == id).unwrap();
+    let stage = standing_at(e, YearsBp::of_year(year)).unwrap();
+    models::build(&stage.params, &Seat::default(), Lod::Full).unwrap()
+}
+fn occupied(m: &Model, x: f32, y: f32, z: f32) -> bool {
+    m.colliders
+        .iter()
+        .any(|b| (Vec3::new(x, y, z) - b.centre).abs().cmple(b.half).all())
+}
+#[test]
+fn architecture_stages_fit_their_sites() {
+    let mut tested = std::collections::BTreeSet::new();
+    for e in &shipped().entries {
+        if e.stages[0].model() != "world_site" {
+            continue;
+        }
+        tested.insert(e.rank);
+        assert!(standing_at(e, (e.stages[0].from - 1).age()).is_none());
+        let [l, w] = e.footprint.rect.map(|v| v as f32);
+        for stage in &e.stages {
+            if !stage.state.has_footprint() {
+                continue;
+            }
+            assert_eq!(stage.params.site(), Some(e.id.as_str()));
+            let mut previous = 65000;
+            for lod in [Lod::Full, Lod::Mid, Lod::Far] {
+                let model = models::build(&stage.params, &Seat::default(), lod).unwrap();
+                let mut count = 0;
+                let mut top = 0_f32;
+                for triangle in model.triangles() {
+                    count += 1;
+                    for p in triangle {
+                        assert!(
+                            p.is_finite() && p.x.abs() <= l / 2. && p.z.abs() <= w / 2.,
+                            "{} {lod:?} {p}",
+                            e.id
+                        );
+                        top = top.max(p.y);
+                    }
+                }
+                if let Some(height) = stage.top_m {
+                    assert!(
+                        (top - height as f32).abs() < 1.5,
+                        "{} {top} vs {height}",
+                        e.id
+                    );
+                }
+                assert!(
+                    count > 0 && count <= previous,
+                    "{} {lod:?} {count} vs {previous}",
+                    e.id
+                );
+                assert!(
+                    !model.colliders.is_empty()
+                        && model.colliders.iter().all(|b| b.centre.is_finite()
+                            && b.half.is_finite()
+                            && b.half.min_element() > 0.),
+                    "{}",
+                    e.id
+                );
+                previous = count;
+            }
+        }
+    }
+    assert_eq!(tested.len(), 780);
+}
+#[test]
+fn goryokaku_office_leaves_and_returns() {
+    for (year, present) in [(1866, true), (1929, false), (1991, false), (2026, true)] {
+        assert_eq!(occupied(&at("goryokaku", year), 0., 5., 0.), present);
+    }
+}
+#[test]
+fn openings_are_flyable() {
+    let m = at("cctv-headquarters", 2026);
+    assert!(!occupied(&m, 0., 118., 47.));
+    assert!(occupied(&m, 0., 198., 47.));
+    let m = at("las-lajas", 2026);
+    assert!(!occupied(&m, 0., 24., 0.));
+    assert!(occupied(&m, 0., 43., 0.));
+}
+
+#[test]
+fn later_palaces_and_island_buildings_follow_the_first_walls() {
+    for (id, before, after, x, y, z) in [
+        ("mehrangarh", 1526, 1929, 0., 52., 0.),
+        ("suomenlinna", 1776, 1929, 522., 10., 7.),
+        ("elmina", 1526, 1776, 0., 10., 0.),
+    ] {
+        assert!(!occupied(&at(id, before), x, y, z), "{id}");
+        assert!(occupied(&at(id, after), x, y, z), "{id}");
+    }
+}
+
+#[test]
+fn bellver_retains_its_open_court_and_detached_tower() {
+    let m = at("bellver", 1526);
+    assert!(!occupied(&m, -17., 8., 0.));
+    assert!(occupied(&m, 42., 25., 0.));
+    assert!(!occupied(&m, 24., 5., 0.));
+}
+
+#[test]
+fn late_spires_change_the_skyline() {
+    for (id, year, x, y, z) in [
+        ("saint-mary-sydney", 2000, -50., 60., 15.),
+        ("cologne-cathedral", 1880, -58., 120., 18.),
+    ] {
+        assert!(!occupied(&at(id, year - 1), x, y, z));
+        assert!(occupied(&at(id, year), x, y, z));
+    }
+}
+
+#[test]
+fn shukhov_keeps_the_radio_tower_hollow() {
+    let m = at("shukhov", 1929);
+    for h in [8., 27., 65., 86.] {
+        assert!(!occupied(&m, 0., h, 0.));
+    }
+    assert!(occupied(&m, 0., 151., 0.));
+}
+
+#[test]
+fn montjuic_gains_the_broadcast_mast() {
+    assert!(!occupied(&at("montjuic-tower", 1991), 10., 120., 0.));
+    assert!(occupied(&at("montjuic-tower", 1992), 10., 120., 0.));
+}
+
+#[test]
+fn niteroi_gallery_floats_above_the_pool() {
+    let m = at("mac-niteroi", 2026);
+    assert!(occupied(&m, 7., 3., 0.));
+    assert!(!occupied(&m, 20., 3., 0.));
+    assert!(occupied(&m, 20., 13., 0.));
+}
+
+#[test]
+fn masp_clears_the_square_and_hamburg_keeps_the_warehouse() {
+    let m = at("masp", 1991);
+    assert!(!occupied(&m, 0., 4., 0.));
+    assert!(occupied(&m, 0., 12., 0.));
+    for year in [1991, 2026] {
+        let m = at("elbphilharmonie", year);
+        assert!(occupied(&m, 0., 30., 0.));
+        assert_eq!(occupied(&m, 0., 41., 0.), year == 2026);
+    }
+}
+#[test]
+fn samarra_loses_its_roof_and_liege_keeps_the_tracks_open() {
+    assert!(occupied(&at("samarra", 1026), 62., 8., 0.));
+    assert!(!occupied(&at("samarra", 1526), 62., 8., 0.));
+    let station = at("liege-guillemins", 2026);
+    assert!(!occupied(&station, 0., 6., 0.));
+    assert!(occupied(&station, 0., 40., 0.));
+}
+#[test]
+fn park_phases_keep_their_surviving_structures() {
+    for year in [1991, 2026] {
+        let deck = at("high-line", year);
+        assert!(occupied(&deck, 0., 7., 0.));
+        assert_eq!(occupied(&deck, 0., 8.9, 0.), year == 2026);
+        assert!(!occupied(&deck, 6., 3., 0.));
+    }
+    for year in [1929, 1952, 1991] {
+        assert_eq!(occupied(&at("kinkaku-ji", year), 0., 9., -3.), year != 1952);
+    }
+}
+#[test]
+fn kanazawa_gains_its_gate_but_keeps_the_passage() {
+    for year in [1991, 2026] {
+        let m = at("kanazawa", year);
+        assert_eq!(occupied(&m, 0., 13.75, 50.), year == 2026);
+        assert!(!occupied(&m, 0., 6., 50.));
+    }
+}
+#[test]
+fn bulguksa_keeps_the_pagodas_after_the_fire() {
+    for year in [1526, 1600, 1776] {
+        let m = at("bulguksa", year);
+        assert!(occupied(&m, 8., 11., 6.));
+        assert_eq!(occupied(&m, 22., 11., -23.), year != 1600);
+    }
+}
+#[test]
+fn philae_changes_islands() {
+    for (year, expected) in [
+        (1929, vec!["philae-original"]),
+        (1978, vec![]),
+        (1991, vec!["philae"]),
+    ] {
+        let sites: Vec<_> = shipped()
+            .entries
+            .iter()
+            .filter(|e| e.group == "philae" && standing_at(e, YearsBp::of_year(year)).is_some())
+            .map(|e| e.id.as_str())
+            .collect();
+        assert_eq!(sites, expected);
+    }
+}
+#[test]
+fn cordoba_gains_a_crossing_above_the_prayer_hall() {
+    for (year, crossing) in [(1026, false), (1776, true)] {
+        let m = at("cordoba", year);
+        assert_eq!(occupied(&m, 0., 25., -27.), crossing);
+        assert!(occupied(&m, 48., 11., -27.));
+    }
+}
+#[test]
+fn tokyo_station_recovers_the_two_end_domes() {
+    for year in [1929, 1991, 2026] {
+        let station = at("tokyo-station", year);
+        for x in [-118., 118.] {
+            assert_eq!(occupied(&station, x, 30., 0.), year != 1991);
+        }
+    }
+}
+#[test]
+fn registan_fills_three_sides_and_leaves_the_portals_open() {
+    for year in [1526, 1636, 1776, 1991] {
+        let m = at("registan", year);
+        assert!(occupied(&m, -41., 26., 25.));
+        assert_eq!(occupied(&m, 41., 26., 25.), year >= 1636);
+        assert_eq!(occupied(&m, 0., 20., -13.), year >= 1660);
+        assert_eq!(occupied(&m, -32., 26., -39.), year >= 1972);
+        for x in [-41., 0., 41.] {
+            assert!(!occupied(&m, x, 7., 25.));
+        }
+        assert!(!occupied(&m, 0., 7., -13.));
+    }
+}
+
+#[test]
+fn ta_prohm_restores_the_hall_without_removing_the_trees() {
+    for year in [1200, 1929, 2026] {
+        let m = at("ta-prohm", year);
+        assert_eq!(occupied(&m, -34., 17., 54.), year != 1200);
+        assert_eq!(occupied(&m, 40., 6.7, 15.), year != 1929);
+        assert!(!occupied(&m, -56., 3., 0.));
+    }
+}
+
+#[test]
+fn bayon_terraces_and_konark_tower_have_distinct_profiles() {
+    let bayon = at("bayon", 1526);
+    assert!(occupied(&bayon, 0., 41., 0.));
+    assert!(!occupied(&bayon, 0., 41., 26.));
+    for year in [1526, 1837, 1929] {
+        let m = at("konark", year);
+        assert_eq!(occupied(&m, -34., 54., 0.), year == 1526);
+        assert_eq!(occupied(&m, -45., 23., 0.), year != 1929);
+        assert!(occupied(&m, 0., 30., 0.));
+    }
+}
+
+#[test]
+fn campus_roofs_change_after_fire_and_earthquake() {
+    for (year, dome) in [(1866, true), (1895, false), (1898, true)] {
+        let m = at("virginia-lawn", year);
+        assert_eq!(occupied(&m, 0., 21., -110.), dome);
+        assert!(!occupied(&m, 0., 5., 0.));
+    }
+    for (year, roof, tower) in [
+        (1891, false, false),
+        (1903, true, true),
+        (1906, false, false),
+        (1913, true, false),
+    ] {
+        let m = at("stanford-quad", year);
+        assert_eq!(occupied(&m, 0., 23., -62.), roof);
+        assert_eq!(occupied(&m, 0., 38., -62.), tower);
+        assert!(!occupied(&m, 0., 3., 72.));
+    }
+}
+#[test]
+fn sydney_completes_the_quad_without_sealing_the_gate() {
+    for year in [1862, 1966] {
+        let m = at("sydney-quad", year);
+        assert!(!occupied(&m, 0., 5., 41.));
+        assert!(occupied(&m, 0., 20., 41.));
+        assert_eq!(occupied(&m, 0., 9., -43.), year == 1966);
+    }
+}
+
+#[test]
+fn kings_court_and_glasgow_spire_arrive_in_stages() {
+    for year in [1515, 1732, 1828] {
+        let m = at("kings-cambridge", year);
+        assert!(occupied(&m, 0., 20., -40.));
+        assert_eq!(occupied(&m, -42., 10., 7.5), year >= 1732);
+        assert_eq!(occupied(&m, 41., 10., 7.5), year >= 1828);
+        assert!(!occupied(&m, 41., 3., 7.5));
+    }
+    for year in [1870, 1888] {
+        let m = at("glasgow-gilmorehill", year);
+        assert_eq!(occupied(&m, 0., 45., 46.), year == 1888);
+        assert!(!occupied(&m, 44., 10., 0.));
+    }
+}
+
+#[test]
+fn park_landmarks_have_open_centres_and_separate_supports() {
+    let epcot = at("epcot-sphere", 1982);
+    assert!(!occupied(&epcot, 0., 2., 0.));
+    assert!(occupied(&epcot, 0., 29., 0.));
+    let roof = at("ferrari-world", 2010);
+    assert!(!occupied(&roof, 0., 8., 0.));
+    assert!(occupied(&roof, 48., 4., 0.));
+    let entrance = at("efteling-entrance", 1996);
+    assert!(!occupied(&entrance, 0., 4., 0.));
+    assert!(occupied(&entrance, 39., 4., 0.));
+    let coaster = at("islands-coaster", 1999);
+    assert!(!occupied(&coaster, 10., 16., 13.));
+    assert!(occupied(&coaster, 10., 30., 11.));
+}
+
+#[test]
+fn bmo_stadium_leaves_the_pitch_open_between_the_canopies() {
+    let m = at("losangeles-bmo-stadium", 2018);
+    assert!(!occupied(&m, 0., 30., 0.));
+    assert!(occupied(&m, 63., 30., 0.));
+}
+
+#[test]
+fn museum_pavilion_opens_after_the_memorial_pools() {
+    let e = shipped()
+        .entries
+        .iter()
+        .find(|e| e.id == "newyorkcity-9-11-memorial-museum")
+        .unwrap();
+    assert!(standing_at(e, YearsBp::of_year(2013)).is_none());
+    let m = at(&e.id, 2014);
+    assert!(occupied(&m, 0., 7., 0.));
+    assert!(!occupied(&m, 0., 21., 0.));
+}
+
+#[test]
+fn bay_area_courtyard_and_shipping_channels_stay_open() {
+    let park = at("sanfrancisco-apple-park", 2017);
+    assert!(occupied(&park, 207., 8., 0.));
+    assert!(!occupied(&park, 0., 8., 0.));
+    let bridge = at("sanfrancisco-san-franciscooakland-bay-bridge", 1936);
+    for x in [1478., 1550., 1602., 1652.] {
+        assert!(occupied(&bridge, x, 62., -2.));
+        assert!(!occupied(&bridge, x, 66., -2.));
+        assert!(occupied(&bridge, x, 75., -2.));
+    }
+    for x in [-775., 775.] {
+        assert!(occupied(&bridge, x, 61., 0.));
+        assert!(!occupied(&bridge, x, 40., 0.));
+    }
+}
+
+#[test]
+fn pentagon_has_five_rings_and_an_open_court() {
+    let m = at("washingtondc-the-pentagon", 1943);
+    assert!(!occupied(&m, 0., 10., 0.));
+    for i in 0..5 {
+        assert!(occupied(&m, 104. + 35. * i as f32, 15., 0.));
+    }
+}
+
+#[test]
+fn berlin_memorial_has_an_individual_collider_per_stele() {
+    let m = at("berlin-memorial-to-the-murdered-jews-of-europe", 2005);
+    assert_eq!(m.colliders.len(), 2711);
+}
+
+#[test]
+fn span_losses_leave_the_towers_and_clear_the_channel() {
+    for (id, loss, restored, deck, tower) in [
+        ("crossing-stari-most", 1993, 2004, 21., [19., 20., 5.]),
+        ("crossing-vizcaya", 1937, 1941, 45.5, [80., 13.5, 0.]),
+    ] {
+        let gap = at(id, loss);
+        assert!(occupied(&gap, tower[0], tower[1], tower[2]));
+        assert!(!occupied(&gap, 0., deck, 0.));
+        for year in [loss - 1, restored] {
+            let bridge = at(id, year);
+            assert!(occupied(&bridge, 0., deck, 0.));
+            assert!(!occupied(&bridge, 0., 15., 0.));
+        }
+    }
+}
+
+#[test]
+fn porto_gains_its_lower_deck_and_keeps_both_passages() {
+    assert!(!occupied(&at("crossing-dom-luis", 1886), 0., 10., 0.));
+    let both = at("crossing-dom-luis", 1888);
+    for y in [10., 59.] {
+        assert!(occupied(&both, 0., y, 0.));
+    }
+    for y in [5., 30.] {
+        assert!(!occupied(&both, 0., y, 0.));
+    }
+}
+
+#[test]
+fn bridge_channels_and_intermediate_decks_have_room_for_flight() {
+    for (id, deck, clear) in [
+        ("crossing-bixby", 80., 50.),
+        ("crossing-akashi", 78., 42.),
+        ("crossing-huajiang", 624., 480.),
+        ("crossing-oresund", 66., 40.),
+        ("crossing-howrah", 11., 6.),
+        ("crossing-nongriat", 7.6, 5.6),
+    ] {
+        let m = at(id, 2026);
+        assert!(occupied(&m, 0., deck, 0.), "{id}");
+        assert!(!occupied(&m, 0., clear, 0.), "{id}");
+    }
+}
+
+#[test]
+fn london_loses_the_houses_then_the_crossing() {
+    let id = "crossing-old-london";
+    assert!(occupied(&at(id, 1600), -136., 12., 4.));
+    let street = at(id, 1761);
+    assert!(!occupied(&street, -136., 12., 4.));
+    assert!(occupied(&street, 0., 8.5, 0.));
+    assert!(!occupied(&street, 0., 4., 0.));
+    let e = shipped().entries.iter().find(|e| e.id == id).unwrap();
+    assert!(standing_at(e, YearsBp::of_year(1832)).is_none());
+}
+
+#[test]
+fn avignon_keeps_only_the_four_bays_next_to_the_chapel() {
+    let full = at("crossing-avignon", 1400);
+    let remnant = at("crossing-avignon", 2026);
+    for i in 0..22 {
+        let x = (i as f32 - 10.5) * 41.;
+        assert!(occupied(&full, x, 13.5, 0.));
+        assert_eq!(occupied(&remnant, x, 13.5, 0.), i >= 18);
+    }
+    assert!(occupied(&remnant, 369., 16., 5.));
+}
+
+#[test]
+fn coronado_follows_the_bay_bend_and_descends_to_both_shores() {
+    let m = at("sandiego-san-diegocoronado-bridge", 2026);
+    let hit = |p: Vec3| {
+        m.colliders.iter().any(|c| {
+            let local = Quat::from_rotation_y(-c.yaw) * (p - c.centre);
+            local.abs().cmple(c.half).all()
+        })
+    };
+    for v in [
+        Vec3::new(-1110., 6., -368.),
+        Vec3::new(-502., 54., 361.),
+        Vec3::new(-3., 60., 216.),
+        Vec3::new(1181., 11., -196.),
+    ] {
+        assert!(hit(v), "{v}");
+    }
+    assert!(hit(Vec3::new(146., 30., 165.))); // midspan pier
+    assert!(!hit(Vec3::new(109., 30., 178.))); // adjacent bay
+    assert!(!hit(Vec3::new(0., 58., 0.)));
+}
+
+#[test]
+fn circle_bridge_keeps_the_canal_open_between_the_piles() {
+    let m = at("copenhagen-circle-bridge", 2026);
+    for x in [-8., 8.] {
+        assert!(occupied(&m, x, 1., -1.));
+    }
+    assert!(!occupied(&m, 0., 1., 0.));
+    assert!(occupied(&m, 0., 2.5, 1.));
+}
+
+#[test]
+fn millennium_footbridge_descends_to_the_south_bank() {
+    let m = at("london-millennium-bridge", 2026);
+    assert!(occupied(&m, -162., 9.5, 0.));
+    assert!(!occupied(&m, -162., 11.5, 0.));
+    assert!(occupied(&m, -136., 11.5, 0.));
+    assert!(occupied(&m, 162., 11.5, 0.));
+}
+
+#[test]
+fn suspension_approaches_have_supported_road_ends() {
+    for (id, ends) in [
+        (
+            "newyorkcity-verrazzanonarrows-bridge",
+            [(-1615., 32.), (1615., 19.)],
+        ),
+        (
+            "sanfrancisco-san-franciscooakland-bay-bridge",
+            [(-1925., 26.), (1550., 63.)],
+        ),
+        (
+            "newyorkcity-george-washington-bridge",
+            [(-725., 67.), (1050., 40.)],
+        ),
+        ("detroit-ambassador-bridge", [(-1040., 9.), (1040., 9.)]),
+    ] {
+        let m = at(id, 2026);
+        for (x, y) in ends {
+            assert!(occupied(&m, x, y - 1., 0.), "{id} at {x}");
+        }
+        assert!(!occupied(&m, 140., 20., 0.), "{id}");
+    }
+}

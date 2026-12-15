@@ -4,9 +4,9 @@ mod metros;
 mod trams;
 mod urban;
 
-use crate::geometry::{Builder, coloured_mesh, oval, profile, taper};
 use bevy::prelude::*;
 use std::f32::consts::PI;
+use timefly_landmarks::geometry::{Builder, coloured_mesh, oval, profile, taper};
 
 use Car::*;
 pub(super) use timefly_core::transport::stock::Car;

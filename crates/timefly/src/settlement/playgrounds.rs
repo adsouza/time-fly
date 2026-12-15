@@ -29,9 +29,9 @@ use timefly_core::settlement::playgrounds::{Era, Playground};
 use timefly_core::settlement::sites::seed_unit_at;
 
 use super::tiles::SettlementTiles;
-use crate::geometry::Builder;
 use crate::scene::PlantView;
 use crate::scene::TERRAIN_LAYER;
+use timefly_landmarks::geometry::Builder;
 
 /// A playground's parts are built within this distance (m) of the camera, and dropped past
 /// [`KEEP_M`]; they fade out over [`FADE_M`] before it.

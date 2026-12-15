@@ -1,8 +1,8 @@
 //! Large hawks and eagles, including the white-headed North American bird.
 use super::{Part, PerchedAnimal};
-use crate::geometry::{Builder, oval, profile, shaded_mesh_in, taper};
 use bevy::prelude::*;
 use timefly_core::vegetation::{kinds::PlantKind, place::Plant};
+use timefly_landmarks::geometry::{Builder, oval, profile, shaded_mesh_in, taper};
 pub(super) const HEAD: Vec3 = Vec3::new(0.076, 0.61, 0.);
 const GOLD: [u8; 3] = [242, 166, 36];
 const DARK: [u8; 3] = [31, 24, 22];

@@ -2189,8 +2189,8 @@ pub(super) mod mapped_neighbour_tests {
     #[test]
     fn surveyed_banks_keep_their_grade_and_use_the_ground_paint() {
         use super::super::industry::{self, PIER_SHORE};
-        use crate::geometry::Builder;
         use crate::scene::SHORE_HEIGHT_M;
+        use timefly_landmarks::geometry::Builder;
 
         let key = SettlementTileKey { ix: 0, iz: 0 };
         let origin = DVec2::new(400., 0.);
@@ -2253,12 +2253,12 @@ pub(super) mod mapped_neighbour_tests {
                 if let Some(support) = span.draw(
                     origin,
                     &mut meshes,
-                    &mut crate::geometry::Builder::default(),
+                    &mut timefly_landmarks::geometry::Builder::default(),
                     &mut obstacles,
                 ) {
                     support.draw(
                         origin,
-                        &mut crate::geometry::Builder::default(),
+                        &mut timefly_landmarks::geometry::Builder::default(),
                         &mut obstacles,
                     );
                 }
@@ -2369,7 +2369,7 @@ pub(super) mod mapped_neighbour_tests {
             span.draw(
                 DVec2::ZERO,
                 &mut meshes,
-                &mut crate::geometry::Builder::default(),
+                &mut timefly_landmarks::geometry::Builder::default(),
                 &mut Vec::new(),
             );
         }

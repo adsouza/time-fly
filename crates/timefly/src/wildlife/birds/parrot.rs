@@ -1,8 +1,8 @@
 //! Rainforest parrots. Folded wing colours and tail length distinguish the three silhouettes.
 use super::{Part, PerchedAnimal};
-use crate::geometry::{Builder, oval, profile, shaded_mesh_in, taper};
 use bevy::prelude::*;
 use timefly_core::vegetation::{kinds::PlantKind, place::Plant};
+use timefly_landmarks::geometry::{Builder, oval, profile, shaded_mesh_in, taper};
 
 pub(super) const HEAD: Vec3 = Vec3::new(0.065, 0.365, 0.);
 

@@ -4,8 +4,8 @@ use super::{
     Car::{self, *},
     Model, Paint, block,
 };
-use crate::geometry::profile;
 use bevy::prelude::*;
+use timefly_landmarks::geometry::profile;
 
 impl Paint {
     pub(super) fn tram(mut self, car: Car, engine: Car) -> Mesh {
