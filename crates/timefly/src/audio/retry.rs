@@ -111,7 +111,7 @@ mod tests {
 
     use std::path::{Path, PathBuf};
     use std::sync::Mutex;
-    use std::time::Duration;
+    use std::time::{Duration, Instant};
 
     use bevy::asset::io::{
         AssetReader, AssetReaderError, AssetSourceBuilder, AssetSourceId, PathStream, Reader,
@@ -178,8 +178,8 @@ mod tests {
         );
     }
 
-    /// A bed whose first two fetches get 503s loads on the second retry (2 s and 8 s later); a
-    /// missing file is given up at once.
+    /// A bed whose first two fetches get 503s loads on the second retry (2 s and 8 s later), and
+    /// is asked for no more; a missing file is given up at once.
     #[test]
     fn a_sound_that_got_a_503_loads_on_a_retry() {
         let mut app = App::new();
@@ -202,8 +202,14 @@ mod tests {
         let wind: Handle<AudioSource> = server.load("sounds/ambient/wind.ogg");
         let missing: Handle<AudioSource> = server.load("sounds/ambient/nowhere.ogg");
         app.insert_resource(Wanted(vec![wind.clone(), missing.clone()]));
-        // 60 updates of 0.25 s: 15 s on the game's clock, past both retries.
-        for _ in 0..60 {
+        // Each update is 0.25 s on the game's clock, so both retries are asked for by about the
+        // 40th. The loop is bounded by the wall instead of by a count of updates: decoding the
+        // wind once it arrives takes wall time, not game time, and in the unoptimized test
+        // build on a loaded runner it outlasted the 20 updates a 60-update loop had left
+        // (linux-package, 2026-12-15). Updates after the second retry ask for nothing more, as
+        // the host answers from then on.
+        let deadline = Instant::now() + Duration::from_secs(60);
+        while Instant::now() < deadline {
             app.update();
             std::thread::sleep(Duration::from_millis(20));
             if app
