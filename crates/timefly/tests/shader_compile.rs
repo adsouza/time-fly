@@ -159,7 +159,12 @@ fn load_bevy_shaders() -> Vec<(AssetId<Shader>, Shader)> {
                 exit_condition: ExitCondition::DontExit,
                 ..default()
             }),
-    );
+    )
+    // The UI material pipeline loads `ui_vertex_output`, which the time glass imports, only
+    // once a UI material is registered.
+    .add_plugins(bevy::ui_render::UiMaterialPlugin::<
+        timefly::ui::notices::TimeGlassMaterial,
+    >::default());
     app.finish();
     app.cleanup();
     let files = app_shader_files();

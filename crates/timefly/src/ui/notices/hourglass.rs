@@ -1,4 +1,4 @@
-//! A fixed hourglass for dives. The upper sand maps the Southern Hemisphere and feeds
+//! A fixed hourglass for dives (time steps have their own, `time_glass`). The upper sand maps the Southern Hemisphere and feeds
 //! the Northern Hemisphere below. Both use the game's present-day coastline mask.
 
 use bevy::prelude::*;
@@ -22,10 +22,10 @@ fn frame_rect(frame: u32) -> Rect {
     Rect::from_corners(origin.as_vec2(), (origin + TILE_PX).as_vec2())
 }
 
-pub(super) fn node(images: Option<ResMut<Assets<Image>>>) -> impl Bundle {
-    let sprite = images.map_or_else(ImageNode::default, |mut images| {
+pub(super) fn node(images: Option<&mut Assets<Image>>) -> impl Bundle {
+    let sprite = images.map_or_else(ImageNode::default, |images| {
         ImageNode::new(notice_image(
-            &mut images,
+            images,
             include_bytes!("../../../images/hourglass.png"),
         ))
     });
@@ -56,8 +56,9 @@ pub(super) fn animate(
     mut column: Single<&mut Node, (With<DiveColumn>, Without<Hourglass>)>,
 ) {
     let shown = notices.age.is_some() && notices.motion == ReconstructionMotion::Dive;
-    // Give a dive's caption and glass room to centre together above the flight controls.
-    let bounds = if shown {
+    // Give the caption and either glass (a dive's, or a time step's) room to centre together
+    // above the flight controls.
+    let bounds = if shown || super::time_glass::step_shown(&notices).is_some() {
         (px(0), percent(12))
     } else {
         (percent(40), Val::Auto)
