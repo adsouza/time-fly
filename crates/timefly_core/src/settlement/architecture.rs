@@ -101,17 +101,327 @@ impl Design {
     }
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 struct Tradition {
     civic: Design,
     companion: Option<Design>,
     house: Option<Design>,
 }
 
+/// Where and when a regional tradition stands, and what it builds. The first rule that holds
+/// for a site wins ([`TRADITIONS`]).
+struct Rule {
+    /// The culture regions (any one; none: anywhere).
+    regions: &'static [&'static str],
+    /// The years it covers, inclusive (astronomical).
+    years: (i32, i32),
+    /// A latitude-longitude box (south, north, west, east; inclusive) it keeps to, if any.
+    patch: Option<[f64; 4]>,
+    pick: Pick,
+}
+
+enum Pick {
+    /// A civic building with its companion, and the house, if any.
+    Pair(Design, Design, Option<Design>),
+    /// A civic building alone, and the house, if any.
+    Single(Design, Option<Design>),
+    /// A rule of its own: `None` when it does not hold, so the next rule is tried.
+    By(fn(&Place) -> Option<Tradition>),
+}
+
+const EVER: i32 = i32::MAX;
+
+const fn rule(regions: &'static [&'static str], years: (i32, i32), pick: Pick) -> Rule {
+    Rule {
+        regions,
+        years,
+        patch: None,
+        pick,
+    }
+}
+
+const fn within(
+    regions: &'static [&'static str],
+    years: (i32, i32),
+    patch: [f64; 4],
+    pick: Pick,
+) -> Rule {
+    Rule {
+        regions,
+        years,
+        patch: Some(patch),
+        pick,
+    }
+}
+
 // These are deliberately bounded art directions, not political borders. Intersect the
 // small subregions with the game's culture polygons. Dates use astronomical years.
+use Design::*;
+use Pick::{By, Pair, Single};
+const TRADITIONS: &[Rule] = &[
+    rule(
+        &["korea"],
+        (650, EVER),
+        Pair(StonePagoda, PalaceGate, Some(Hanok)),
+    ),
+    rule(&["japan-and-korea"], (600, EVER), By(japan)),
+    rule(&["china"], (-200, EVER), By(china)),
+    rule(&["india"], (-250, EVER), By(india)),
+    within(
+        &["southeast-asia"],
+        (850, 1431),
+        [10., 16., 102., 106.8],
+        Single(Khmer, None),
+    ),
+    within(
+        &["southeast-asia"],
+        (1050, 1300),
+        [18., 23., 93., 97.],
+        Single(Bagan, None),
+    ),
+    within(
+        &["southeast-asia"],
+        (1350, EVER),
+        [-8.9, -8., 114.45, 115.8],
+        Pair(Meru, SplitGate, None),
+    ),
+    within(
+        &["southeast-asia"],
+        (780, 950),
+        [-8.5, -6., 108., 112.],
+        Single(Borobudur, None),
+    ),
+    rule(&["egypt"], (-2650, -1650), By(pyramid)),
+    rule(&["egypt"], (-1550, -30), Pair(Pylon, Obelisk, None)),
+    rule(
+        &["central-mexico"],
+        (1325, 1521),
+        Pair(Aztec, BallCourt, None),
+    ),
+    within(
+        &["mesoamerica"],
+        (250, 1500),
+        [13., 22., -93., -87.],
+        Pair(Maya, BallCourt, None),
+    ),
+    within(
+        &["andes"],
+        (1430, 1533),
+        [-22., -3., -80., -66.],
+        Single(Terrace, Some(Kancha)),
+    ),
+    rule(&["aegean"], (-600, -145), Pair(GreekTemple, Theatre, None)),
+    rule(&["italy"], (-100, 476), By(rome)),
+    rule(&["persia"], (1100, EVER), By(persia)),
+    rule(&[], (540, 1070), By(byzantine)),
+    rule(&[], (1453, EVER), By(ottoman)),
+    within(
+        &["sahel", "western-sahel"],
+        (1250, EVER),
+        [11., 18., -13., 15.],
+        Single(Banco, Some(SahelHouse)),
+    ),
+    within(&["frangistan"], (800, 1350), [55., 68., 4., 24.], By(norse)),
+    within(
+        &["frangistan"],
+        (1000, 1500),
+        [44., 55., -6., 19.],
+        By(medieval_europe),
+    ),
+    rule(&["southwest-us"], (900, 1500), Single(Pueblo, Some(Pueblo))),
+    rule(&["mississippi"], (900, 1500), Single(Mound, None)),
+    within(
+        &["north-america"],
+        (1100, 1600),
+        [39., 49., -81., -73.],
+        Single(WoodlandHouse, Some(WoodlandHouse)),
+    ),
+    within(
+        &["north-america"],
+        (1100, 1600),
+        [39., 48., -103., -95.],
+        Single(EarthLodge, Some(EarthLodge)),
+    ),
+    rule(&["ethiopian-highlands"], (100, 350), Single(Stele, None)),
+    within(
+        &["ethiopian-highlands"],
+        (1150, 1450),
+        [11., 13., 38., 40.],
+        Single(RockChurch, None),
+    ),
+    rule(
+        &["ethiopian-highlands"],
+        (1500, EVER),
+        Single(RoundChurch, None),
+    ),
+    within(
+        &["southern-africa"],
+        (1100, 1450),
+        [-21.5, -18., 29., 33.],
+        Pair(Enclosure, ConicalTower, None),
+    ),
+];
+
+/// A site as the rules read it.
+struct Place<'a> {
+    site: &'a Site,
+    year: crate::deep_time::CalendarYear,
+    lat: f64,
+    lon: f64,
+    geo: crate::geo::GeoDir,
+    regions: &'static Regions,
+}
+
+impl Place<'_> {
+    fn within(&self, id: &str) -> bool {
+        self.regions
+            .id(id)
+            .is_some_and(|r| self.regions.contains(r, self.geo))
+    }
+
+    fn patch(&self, [south, north, west, east]: [f64; 4]) -> bool {
+        (south..=north).contains(&self.lat) && (west..=east).contains(&self.lon)
+    }
+
+    /// One of `options`, by the site's seed.
+    fn choice(&self, options: &[Design]) -> Design {
+        options[self.site.seed as usize % options.len()]
+    }
+}
+
+impl Rule {
+    fn applies(&self, at: &Place) -> Option<Tradition> {
+        let holds = (self.years.0..=self.years.1).contains(&at.year)
+            && (self.regions.is_empty() || self.regions.iter().any(|id| at.within(id)))
+            && self.patch.is_none_or(|p| at.patch(p));
+        if !holds {
+            return None;
+        }
+        match self.pick {
+            Pair(civic, companion, house) => pair(civic, companion, house),
+            Single(civic, house) => single(civic, house),
+            By(rule) => rule(at),
+        }
+    }
+}
+
+fn pair(civic: Design, companion: Design, house: Option<Design>) -> Option<Tradition> {
+    Some(Tradition {
+        civic,
+        companion: Some(companion),
+        house,
+    })
+}
+
+fn single(civic: Design, house: Option<Design>) -> Option<Tradition> {
+    Some(Tradition {
+        civic,
+        companion: None,
+        house,
+    })
+}
+
+/// Japan (not Korea, south of 41.5° N): a castle town now and then from the Sengoku on, shrines
+/// from 900, temples otherwise.
+fn japan(at: &Place) -> Option<Tradition> {
+    if at.within("korea") || at.lat >= 41.5 {
+        return None;
+    }
+    let site = at.site;
+    match site.seed % 5 {
+        0 if at.year >= 1570 && site.tier >= Tier::MarketTown && site.buildings >= 200 => {
+            pair(CastleKeep, Gatehouse, Some(Minka))
+        }
+        1 | 2 if at.year >= 900 => pair(Shrine, Torii, Some(Minka)),
+        _ => pair(Pagoda, TempleHall, Some(Minka)),
+    }
+}
+
+fn china(at: &Place) -> Option<Tradition> {
+    let civic = if at.year >= 300 && at.site.seed.is_multiple_of(3) {
+        Pavilion
+    } else {
+        Palace
+    };
+    pair(civic, Gatehouse, Some(ChineseHouse))
+}
+
+fn india(at: &Place) -> Option<Tradition> {
+    let (year, lat) = (at.year, at.lat);
+    if year >= 1550 && lat > 23. && at.lon < 89. && at.site.seed.is_multiple_of(3) {
+        single(Mughal, None)
+    } else if (lat < 14. || at.site.style == Style::TempleTown) && year >= 1100 {
+        // The vimana first: a temple town's sanctum, then the gateway at its court's gate
+        // (Vijayanagara's too: Hampi's Virupaksha gopura stands some 50 m).
+        pair(Vimana, Gopuram, None)
+    } else if lat < 16. && year >= 600 {
+        // The Dravidian temple of the Pallavas, Chalukyas and Cholas: a square shrine under
+        // a pyramid of storeys and a domed cap (Mamallapuram's Shore Temple, about 700;
+        // Thanjavur, 1010), before the gateways outgrew it.
+        single(Vimana, None)
+    } else if year >= 650 {
+        single(Shikhara, None)
+    } else {
+        single(Stupa, None)
+    }
+}
+
+/// The Old and Middle Kingdoms' pyramids, north of 28° N.
+fn pyramid(at: &Place) -> Option<Tradition> {
+    (at.lat > 28.).then_some(())?;
+    single(Pyramid, None)
+}
+
+fn rome(at: &Place) -> Option<Tradition> {
+    let civic = if at.year >= 125 {
+        at.choice(&[Basilica, Arena, Pantheon])
+    } else {
+        Basilica
+    };
+    pair(civic, Aqueduct, None)
+}
+
+/// Iran's iwans, with wind towers in the hot south.
+fn persia(at: &Place) -> Option<Tradition> {
+    single(Iwan, (at.lat < 34.).then_some(WindTower))
+}
+
+/// Anatolia, or the Aegean east of 25° E.
+fn anatolian(at: &Place) -> bool {
+    at.within("anatolia") || (at.within("aegean") && at.lon > 25.)
+}
+
+fn byzantine(at: &Place) -> Option<Tradition> {
+    anatolian(at).then_some(())?;
+    single(Byzantine, None)
+}
+
+/// The Ottomans from Constantinople's fall, west of 36° E.
+fn ottoman(at: &Place) -> Option<Tradition> {
+    (anatolian(at) && at.lon < 36.).then_some(())?;
+    single(Ottoman, None)
+}
+
+/// Scandinavia: longhouses, then stave churches and turf houses from 1100.
+fn norse(at: &Place) -> Option<Tradition> {
+    if at.year >= 1100 {
+        single(Stave, Some(Turf))
+    } else {
+        single(Longhouse, Some(Longhouse))
+    }
+}
+
+/// Romanesque, then Gothic churches and castles from 1150, among timber-framed houses.
+fn medieval_europe(at: &Place) -> Option<Tradition> {
+    let civic = if at.year < 1150 {
+        Romanesque
+    } else {
+        at.choice(&[Gothic, Castle])
+    };
+    single(civic, Some(TimberFrame))
+}
+
 fn tradition(site: &Site, age: YearsBp) -> Option<Tradition> {
-    use Design::*;
     if site.tier == Tier::Camp
         || site.city
         || matches!(site.style, Style::Modern | Style::Metro | Style::Colonial)
@@ -119,176 +429,17 @@ fn tradition(site: &Site, age: YearsBp) -> Option<Tradition> {
     {
         return None;
     }
-    let year = age.year();
     let geo = render_to_geo(site.centre);
     let (lat, lon) = geo_to_latlon(geo);
-    let regions = Regions::shipped();
-    let within = |id| regions.id(id).is_some_and(|r| regions.contains(r, geo));
-    let patch = |south: f64, north: f64, west: f64, east: f64| {
-        (south..=north).contains(&lat) && (west..=east).contains(&lon)
+    let at = Place {
+        site,
+        year: age.year(),
+        lat,
+        lon,
+        geo,
+        regions: Regions::shipped(),
     };
-    let choice = |options: &[Design]| options[site.seed as usize % options.len()];
-    let pair = |civic, companion, house| {
-        Some(Tradition {
-            civic,
-            companion: Some(companion),
-            house,
-        })
-    };
-    let single = |civic, house| {
-        Some(Tradition {
-            civic,
-            companion: None,
-            house,
-        })
-    };
-    if within("korea") && year >= 650 {
-        return pair(StonePagoda, PalaceGate, Some(Hanok));
-    }
-    if within("japan-and-korea") && !within("korea") && year >= 600 && lat < 41.5 {
-        return match site.seed % 5 {
-            0 if year >= 1570 && site.tier >= Tier::MarketTown && site.buildings >= 200 => {
-                pair(CastleKeep, Gatehouse, Some(Minka))
-            }
-            1 | 2 if year >= 900 => pair(Shrine, Torii, Some(Minka)),
-            _ => pair(Pagoda, TempleHall, Some(Minka)),
-        };
-    }
-    if within("china") && year >= -200 {
-        return pair(
-            if year >= 300 && site.seed.is_multiple_of(3) {
-                Pavilion
-            } else {
-                Palace
-            },
-            Gatehouse,
-            Some(ChineseHouse),
-        );
-    }
-    if within("india") && year >= -250 {
-        return if year >= 1550 && lat > 23. && lon < 89. && site.seed.is_multiple_of(3) {
-            single(Mughal, None)
-        } else if (lat < 14. || site.style == Style::TempleTown) && year >= 1100 {
-            // The vimana first: a temple town's sanctum, then the gateway at its court's gate
-            // (Vijayanagara's too: Hampi's Virupaksha gopura stands some 50 m).
-            pair(Vimana, Gopuram, None)
-        } else if lat < 16. && year >= 600 {
-            // The Dravidian temple of the Pallavas, Chalukyas and Cholas: a square shrine under
-            // a pyramid of storeys and a domed cap (Mamallapuram's Shore Temple, about 700;
-            // Thanjavur, 1010), before the gateways outgrew it.
-            single(Vimana, None)
-        } else if year >= 650 {
-            single(Shikhara, None)
-        } else {
-            single(Stupa, None)
-        };
-    }
-    if within("southeast-asia") {
-        if patch(10., 16., 102., 106.8) && (850..=1431).contains(&year) {
-            return single(Khmer, None);
-        }
-        if patch(18., 23., 93., 97.) && (1050..=1300).contains(&year) {
-            return single(Bagan, None);
-        }
-        if patch(-8.9, -8., 114.45, 115.8) && year >= 1350 {
-            return pair(Meru, SplitGate, None);
-        }
-        if patch(-8.5, -6., 108., 112.) && (780..=950).contains(&year) {
-            return single(Borobudur, None);
-        }
-    }
-    if within("egypt") {
-        if (-2650..=-1650).contains(&year) && lat > 28. {
-            return single(Pyramid, None);
-        }
-        if (-1550..=-30).contains(&year) {
-            return pair(Pylon, Obelisk, None);
-        }
-    }
-    if within("central-mexico") && (1325..=1521).contains(&year) {
-        return pair(Aztec, BallCourt, None);
-    }
-    if within("mesoamerica") && patch(13., 22., -93., -87.) && (250..=1500).contains(&year) {
-        return pair(Maya, BallCourt, None);
-    }
-    if within("andes") && patch(-22., -3., -80., -66.) && (1430..=1533).contains(&year) {
-        return single(Terrace, Some(Kancha));
-    }
-    if within("aegean") && (-600..=-145).contains(&year) {
-        return pair(GreekTemple, Theatre, None);
-    }
-    if within("italy") && (-100..=476).contains(&year) {
-        return pair(
-            if year >= 125 {
-                choice(&[Basilica, Arena, Pantheon])
-            } else {
-                Basilica
-            },
-            Aqueduct,
-            None,
-        );
-    }
-    if within("persia") && year >= 1100 {
-        return single(Iwan, if lat < 34. { Some(WindTower) } else { None });
-    }
-    if within("anatolia") || (within("aegean") && lon > 25.) {
-        if (540..=1070).contains(&year) {
-            return single(Byzantine, None);
-        }
-        if year >= 1453 && lon < 36. {
-            return single(Ottoman, None);
-        }
-    }
-    if (within("sahel") || within("western-sahel")) && patch(11., 18., -13., 15.) && year >= 1250 {
-        return single(Banco, Some(SahelHouse));
-    }
-    if within("frangistan") {
-        if patch(55., 68., 4., 24.) && (800..=1350).contains(&year) {
-            return single(
-                if year >= 1100 { Stave } else { Longhouse },
-                Some(if year < 1100 { Longhouse } else { Turf }),
-            );
-        }
-        if (1000..=1500).contains(&year) && patch(44., 55., -6., 19.) {
-            return single(
-                if year < 1150 {
-                    Romanesque
-                } else {
-                    choice(&[Gothic, Castle])
-                },
-                Some(TimberFrame),
-            );
-        }
-    }
-    if within("southwest-us") && (900..=1500).contains(&year) {
-        return single(Pueblo, Some(Pueblo));
-    }
-    if within("mississippi") && (900..=1500).contains(&year) {
-        return single(Mound, None);
-    }
-    if within("north-america") && (1100..=1600).contains(&year) {
-        if patch(39., 49., -81., -73.) {
-            return single(WoodlandHouse, Some(WoodlandHouse));
-        }
-        if patch(39., 48., -103., -95.) {
-            return single(EarthLodge, Some(EarthLodge));
-        }
-    }
-    if within("ethiopian-highlands") {
-        if (100..=350).contains(&year) {
-            return single(Stele, None);
-        }
-        if (1150..=1450).contains(&year) && patch(11., 13., 38., 40.) {
-            return single(RockChurch, None);
-        }
-        if year >= 1500 {
-            return single(RoundChurch, None);
-        }
-    }
-    if patch(-21.5, -18., 29., 33.) && (1100..=1450).contains(&year) && within("southern-africa") {
-        return pair(Enclosure, ConicalTower, None);
-    }
-    None
+    TRADITIONS.iter().find_map(|r| r.applies(&at))
 }
 
 /// Work within the existing water, vegetation and collision budgets.
@@ -433,4 +584,33 @@ pub fn brownstone_share(lat: f64, lon: f64, year: f64) -> f64 {
         }
     }
     share
+}
+
+#[cfg(test)]
+mod tradition_tests {
+    use super::*;
+
+    /// The table names regions by id: each must be a shipped region, and each rule's years and
+    /// box must be the right way round, or the rule could never hold.
+    #[test]
+    fn every_rule_can_hold() {
+        let regions = Regions::shipped();
+        for (n, rule) in TRADITIONS.iter().enumerate() {
+            for id in rule.regions {
+                assert!(regions.id(id).is_some(), "rule {n}: no region {id}");
+            }
+            assert!(
+                rule.years.0 <= rule.years.1,
+                "rule {n}: years {:?}",
+                rule.years
+            );
+            if let Some([south, north, west, east]) = rule.patch {
+                assert!(
+                    south < north && west < east,
+                    "rule {n}: box {:?}",
+                    rule.patch
+                );
+            }
+        }
+    }
 }

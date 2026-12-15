@@ -2,7 +2,9 @@
 //! the lookup, with smaller historical regions inside them. See the political
 //! README for the conventions, including the limits of the Zululand sample.
 
+use super::dated::{At, NO, Row, Says::By, Says::Text, always, below, first, since};
 use super::territories::{Area, date};
+use Area::*;
 
 fn mthatha(lon: f64, lat: f64) -> bool {
     (28.4..=29.1).contains(&lon) && (-31.9..=-31.25).contains(&lat)
@@ -91,70 +93,237 @@ impl NatalRegion {
     }
 }
 
+fn zululand(lon: f64, lat: f64) -> bool {
+    natal(lon, lat) == NatalRegion::Zululand
+}
+
+fn kwadukuza(lon: f64, lat: f64) -> bool {
+    natal(lon, lat) == NatalRegion::KwaDukuza
+}
+
+fn port_natal(lon: f64, lat: f64) -> bool {
+    natal(lon, lat) == NatalRegion::PortNatal
+}
+
+/// The chronology places three distinct sites on the same nine-country polygon. Keep their
+/// arrivals in the archaeological areas instead.
+fn limpopo(at: At) -> Option<&'static str> {
+    Some(match at.y {
+        ..1000. => "Schroda · Shashe–Limpopo confluence",
+        1020.0..1220.0 => "K2 · Shashe–Limpopo confluence",
+        1220.0.. => "Mapungubwe · Limpopo Valley",
+        _ => "Farming communities · Limpopo Valley",
+    })
+}
+
+/// The peoples of southern and western Africa's areas (read in order).
+const CULTURES: &[Row] = &[
+    since(&[SouthAfrica, Botswana, Zimbabwe], 900., By(limpopo))
+        .until(1300.)
+        .lon(28.95, 29.75)
+        .lat(-22.55, -21.85),
+    since(&[Botswana], 700., Text("Toutswe · Eastern Botswana"))
+        .until(1300.)
+        .lon(26.45, 28.25)
+        .lat(-23.4, -21.6),
+    since(&[KwaZuluNatal], 1816., Text("amaZulu · Zululand")).place(zululand),
+    since(&[KwaZuluNatal], 1825., Text("amaZulu · KwaDukuza")).place(kwadukuza),
+    since(
+        &[KwaZuluNatal],
+        1824.,
+        Text("amaZulu and other communities · eThekwini"),
+    )
+    .place(port_natal),
+    since(
+        &[KwaZuluNatal],
+        date(1994, 4, 27),
+        Text("amaZulu and other communities · KwaZulu-Natal"),
+    ),
+    since(
+        &[KwaZuluNatal],
+        1500.,
+        Text("Nguni-speaking communities · Southeast Africa"),
+    ),
+    since(
+        &[Gauteng],
+        1500.,
+        Text("Sotho-Tswana communities · Highveld"),
+    ),
+    since(&[EasternCape], 1700., Text("abaThembu · Mthatha region")).place(mthatha),
+    since(
+        &[EasternCape],
+        1500.,
+        Text("Xhosa-speaking communities · Eastern Cape"),
+    )
+    .lon(26., NO),
+    since(
+        &[WesternCape],
+        1000.,
+        Text("Khoekhoe communities · Cape Peninsula and surrounds"),
+    )
+    .lon(-NO, below(19.5))
+    .lat(-NO, below(-33.)),
+    since(&[Lesotho], 1822., Text("Basotho · Lesotho")),
+    since(
+        &[Lesotho],
+        1500.,
+        Text("Sotho-speaking communities · Maloti Mountains"),
+    ),
+    since(&[Eswatini], 1800., Text("emaSwati · Eswatini")),
+    since(
+        &[Zimbabwe],
+        1050.,
+        Text("Great Zimbabwe · Ancestral Shona communities"),
+    )
+    .until(1500.)
+    .place(great_zimbabwe),
+    since(
+        &[Zimbabwe],
+        1500.,
+        Text("Shona communities · Great Zimbabwe"),
+    )
+    .place(great_zimbabwe),
+    since(
+        &[Zimbabwe],
+        1760.,
+        Text("Shona communities · Northern Zimbabwe"),
+    )
+    .lat(-18.8, NO)
+    .lon(29.5, NO),
+    since(
+        &[Zimbabwe],
+        1840.,
+        Text("Ndebele communities · Matabeleland"),
+    )
+    .lat(-NO, below(-18.8))
+    .lon(-NO, 29.3),
+    since(&[Asante], 1901., Text("Asante · Kumasi region")),
+    since(&[Asante], 1500., Text("Akan communities · Forest region")).until(1701.),
+    since(
+        &[Kinshasa],
+        1600.,
+        Text("Teke and Humbu communities · Pool Malebo"),
+    ),
+];
+
+fn natal_line(at: At) -> Option<&'static str> {
+    natal(at.lon, at.lat).political(at.y, at.local)
+}
+
+fn cape_colony(at: At) -> Option<&'static str> {
+    Some(match at.y {
+        ..1795. => "Cape Colony · Dutch East India Company",
+        1795.0..1803.0 => "Cape Colony · British occupation",
+        1803.0..1806.0 => "Cape Colony · Batavian Republic",
+        _ => "Cape Colony · British colonial rule",
+    })
+}
+
+const SOUTH_AFRICA: &[Area] = &[SouthAfrica, Gauteng, WesternCape, EasternCape];
+
+/// The states and rule over southern, eastern and western Africa's areas (read in order).
+const LINES: &[Row] = &[
+    since(
+        &[KwaZuluNatal],
+        date(1977, 2, 1),
+        Text("KwaZulu · South Africa · apartheid homeland"),
+    )
+    .until(date(1994, 4, 27))
+    .lon(31.3, 31.55)
+    .lat(-28.4, -28.2)
+    .local(),
+    always(&[KwaZuluNatal], By(natal_line)),
+    since(
+        &[EasternCape],
+        date(1976, 10, 26),
+        Text("Transkei · South Africa · apartheid homeland"),
+    )
+    .until(date(1994, 4, 27))
+    .place(mthatha),
+    since(&[Gauteng], 1995., Text("Gauteng · South Africa")).local(),
+    since(
+        &[WesternCape],
+        date(1994, 4, 27),
+        Text("Western Cape · South Africa"),
+    )
+    .local(),
+    since(
+        &[EasternCape],
+        date(1994, 4, 27),
+        Text("Eastern Cape · South Africa"),
+    )
+    .local(),
+    since(SOUTH_AFRICA, date(1961, 5, 31), Text("South Africa")),
+    since(
+        SOUTH_AFRICA,
+        date(1910, 5, 31),
+        Text("Union of South Africa"),
+    ),
+    since(&[WesternCape], date(1652, 4, 6), By(cape_colony))
+        .lon(-NO, below(19.5))
+        .lat(-NO, below(-33.)),
+    since(&[EasternCape], 1885., Text("Thembuland · Cape Colony")).place(mthatha),
+    since(&[EasternCape], 1700., Text("Thembuland")).place(mthatha),
+    since(&[Lesotho], date(1966, 10, 4), Text("Lesotho")),
+    since(&[Lesotho], 1868., Text("Basutoland · British rule")),
+    since(&[Lesotho], 1822., Text("Basotho Kingdom")),
+    since(&[Eswatini], date(2018, 4, 19), Text("Eswatini")),
+    since(&[Eswatini], date(1968, 9, 6), Text("Swaziland")),
+    since(&[Zimbabwe], date(1980, 4, 18), Text("Zimbabwe")),
+    since(
+        &[Zimbabwe],
+        date(1965, 11, 11),
+        Text("Rhodesia · unrecognised government"),
+    )
+    .until(date(1979, 6, 1)),
+    since(
+        &[Zimbabwe],
+        date(1979, 6, 1),
+        Text("Zimbabwe Rhodesia · unrecognised government"),
+    )
+    .until(date(1979, 12, 12)),
+    since(
+        &[Zimbabwe],
+        1923.,
+        Text("Southern Rhodesia · British colonial rule"),
+    ),
+    since(
+        &[Zimbabwe],
+        1890.,
+        Text("British South Africa Company administration"),
+    )
+    .place(great_zimbabwe),
+    since(&[Zimbabwe], 1100., Text("Kingdom of Zimbabwe"))
+        .until(1450.)
+        .place(great_zimbabwe),
+    since(&[Botswana], date(1966, 9, 30), Text("Botswana")),
+    since(&[Mozambique], date(1975, 6, 25), Text("Mozambique")),
+    since(&[Malawi], date(1964, 7, 6), Text("Malawi")),
+    since(&[Zambia], date(1964, 10, 24), Text("Zambia")),
+    since(&[Namibia], date(1990, 3, 21), Text("Namibia")),
+    since(&[Asante], 1701., Text("Asante Kingdom")).until(1896.),
+    since(&[Asante], 1896., Text("Asante · British occupation")).until(1902.),
+    since(&[Asante], 1902., Text("Ashanti Colony · British rule")).until(date(1957, 3, 6)),
+    since(&[Kampala], 1300., Text("Kingdom of Buganda")).until(1894.),
+    since(&[Kampala], 1894., Text("Buganda · Uganda Protectorate")).until(date(1962, 10, 9)),
+    since(&[Mombasa], 1300., Text("Mombasa · Swahili city-state")).until(1593.),
+    since(&[Mombasa], 1593., Text("Mombasa · Portuguese rule")).until(1699.),
+    since(&[Mombasa], 1699., Text("Mombasa · Omani rule")).until(1746.),
+    since(&[Mombasa], 1746., Text("Mombasa · Mazrui dynasty")).until(1837.),
+    since(&[Mombasa], 1837., Text("Mombasa · Omani rule")).until(1856.),
+    since(&[Mombasa], 1856., Text("Mombasa · Sultanate of Zanzibar")).until(1888.),
+];
+
 impl Area {
     pub(super) fn african_culture(self, lon: f64, lat: f64, y: f64) -> Option<&'static str> {
-        use Area::*;
-        // The chronology places three distinct sites on the same nine-country
-        // polygon. Keep their arrivals in the archaeological areas instead.
-        if matches!(self, SouthAfrica | Botswana | Zimbabwe)
-            && (28.95..=29.75).contains(&lon)
-            && (-22.55..=-21.85).contains(&lat)
-            && (900.0..1300.0).contains(&y)
-        {
-            return Some(match y {
-                ..1000. => "Schroda · Shashe–Limpopo confluence",
-                1020.0..1220.0 => "K2 · Shashe–Limpopo confluence",
-                1220.0.. => "Mapungubwe · Limpopo Valley",
-                _ => "Farming communities · Limpopo Valley",
-            });
-        }
-        Some(match self {
-            Botswana
-                if (700.0..1300.0).contains(&y)
-                    && (26.45..=28.25).contains(&lon)
-                    && (-23.4..=-21.6).contains(&lat) =>
-            {
-                "Toutswe · Eastern Botswana"
-            }
-            KwaZuluNatal if y >= 1816. && natal(lon, lat) == NatalRegion::Zululand => {
-                "amaZulu · Zululand"
-            }
-            KwaZuluNatal if y >= 1825. && natal(lon, lat) == NatalRegion::KwaDukuza => {
-                "amaZulu · KwaDukuza"
-            }
-            KwaZuluNatal if y >= 1824. && natal(lon, lat) == NatalRegion::PortNatal => {
-                "amaZulu and other communities · eThekwini"
-            }
-            KwaZuluNatal if y >= date(1994, 4, 27) => {
-                "amaZulu and other communities · KwaZulu-Natal"
-            }
-            KwaZuluNatal if y >= 1500. => "Nguni-speaking communities · Southeast Africa",
-            Gauteng if y >= 1500. => "Sotho-Tswana communities · Highveld",
-            EasternCape if y >= 1700. && mthatha(lon, lat) => "abaThembu · Mthatha region",
-            EasternCape if y >= 1500. && lon >= 26. => "Xhosa-speaking communities · Eastern Cape",
-            WesternCape if y >= 1000. && lon < 19.5 && lat < -33. => {
-                "Khoekhoe communities · Cape Peninsula and surrounds"
-            }
-            Lesotho if y >= 1822. => "Basotho · Lesotho",
-            Lesotho if y >= 1500. => "Sotho-speaking communities · Maloti Mountains",
-            Eswatini if y >= 1800. => "emaSwati · Eswatini",
-            Zimbabwe if (1050.0..1500.0).contains(&y) && great_zimbabwe(lon, lat) => {
-                "Great Zimbabwe · Ancestral Shona communities"
-            }
-            Zimbabwe if y >= 1500. && great_zimbabwe(lon, lat) => {
-                "Shona communities · Great Zimbabwe"
-            }
-            Zimbabwe if y >= 1760. && lat >= -18.8 && lon >= 29.5 => {
-                "Shona communities · Northern Zimbabwe"
-            }
-            Zimbabwe if y >= 1840. && lat < -18.8 && lon <= 29.3 => {
-                "Ndebele communities · Matabeleland"
-            }
-            Asante if y >= 1901. => "Asante · Kumasi region",
-            Asante if (1500.0..1701.0).contains(&y) => "Akan communities · Forest region",
-            Kinshasa if y >= 1600. => "Teke and Humbu communities · Pool Malebo",
-            _ => return None,
-        })
+        let at = At {
+            area: self,
+            lon,
+            lat,
+            y,
+            local: false,
+        };
+        first(CULTURES, at).flatten()
     }
 
     pub(super) fn african_line(
@@ -164,80 +333,17 @@ impl Area {
         y: f64,
         local: bool,
     ) -> Option<&'static str> {
-        use Area::*;
-        Some(match self {
-            KwaZuluNatal
-                if local
-                    && (date(1977, 2, 1)..date(1994, 4, 27)).contains(&y)
-                    && (31.3..=31.55).contains(&lon)
-                    && (-28.4..=-28.2).contains(&lat) =>
-            {
-                "KwaZulu · South Africa · apartheid homeland"
-            }
-            KwaZuluNatal => return natal(lon, lat).political(y, local),
-            EasternCape
-                if mthatha(lon, lat) && (date(1976, 10, 26)..date(1994, 4, 27)).contains(&y) =>
-            {
-                "Transkei · South Africa · apartheid homeland"
-            }
-            Gauteng if local && y >= 1995. => "Gauteng · South Africa",
-            WesternCape if local && y >= date(1994, 4, 27) => "Western Cape · South Africa",
-            EasternCape if local && y >= date(1994, 4, 27) => "Eastern Cape · South Africa",
-            SouthAfrica | Gauteng | WesternCape | EasternCape if y >= date(1961, 5, 31) => {
-                "South Africa"
-            }
-            SouthAfrica | Gauteng | WesternCape | EasternCape if y >= date(1910, 5, 31) => {
-                "Union of South Africa"
-            }
-            WesternCape if lon < 19.5 && lat < -33. && y >= date(1652, 4, 6) => match y {
-                ..1795. => "Cape Colony · Dutch East India Company",
-                1795.0..1803.0 => "Cape Colony · British occupation",
-                1803.0..1806.0 => "Cape Colony · Batavian Republic",
-                _ => "Cape Colony · British colonial rule",
-            },
-            EasternCape if mthatha(lon, lat) && y >= 1700. => {
-                if y >= 1885. {
-                    "Thembuland · Cape Colony"
-                } else {
-                    "Thembuland"
-                }
-            }
-            Lesotho if y >= date(1966, 10, 4) => "Lesotho",
-            Lesotho if y >= 1868. => "Basutoland · British rule",
-            Lesotho if y >= 1822. => "Basotho Kingdom",
-            Eswatini if y >= date(2018, 4, 19) => "Eswatini",
-            Eswatini if y >= date(1968, 9, 6) => "Swaziland",
-            Zimbabwe if y >= date(1980, 4, 18) => "Zimbabwe",
-            Zimbabwe if (date(1965, 11, 11)..date(1979, 6, 1)).contains(&y) => {
-                "Rhodesia · unrecognised government"
-            }
-            Zimbabwe if (date(1979, 6, 1)..date(1979, 12, 12)).contains(&y) => {
-                "Zimbabwe Rhodesia · unrecognised government"
-            }
-            Zimbabwe if y >= 1923. => "Southern Rhodesia · British colonial rule",
-            Zimbabwe if y >= 1890. && great_zimbabwe(lon, lat) => {
-                "British South Africa Company administration"
-            }
-            Zimbabwe if (1100.0..1450.0).contains(&y) && great_zimbabwe(lon, lat) => {
-                "Kingdom of Zimbabwe"
-            }
-            Botswana if y >= date(1966, 9, 30) => "Botswana",
-            Mozambique if y >= date(1975, 6, 25) => "Mozambique",
-            Malawi if y >= date(1964, 7, 6) => "Malawi",
-            Zambia if y >= date(1964, 10, 24) => "Zambia",
-            Namibia if y >= date(1990, 3, 21) => "Namibia",
-            Asante if (1701.0..1896.0).contains(&y) => "Asante Kingdom",
-            Asante if (1896.0..1902.0).contains(&y) => "Asante · British occupation",
-            Asante if (1902.0..date(1957, 3, 6)).contains(&y) => "Ashanti Colony · British rule",
-            Kampala if (1300.0..1894.0).contains(&y) => "Kingdom of Buganda",
-            Kampala if (1894.0..date(1962, 10, 9)).contains(&y) => "Buganda · Uganda Protectorate",
-            Mombasa if (1300.0..1593.0).contains(&y) => "Mombasa · Swahili city-state",
-            Mombasa if (1593.0..1699.0).contains(&y) => "Mombasa · Portuguese rule",
-            Mombasa if (1699.0..1746.0).contains(&y) => "Mombasa · Omani rule",
-            Mombasa if (1746.0..1837.0).contains(&y) => "Mombasa · Mazrui dynasty",
-            Mombasa if (1837.0..1856.0).contains(&y) => "Mombasa · Omani rule",
-            Mombasa if (1856.0..1888.0).contains(&y) => "Mombasa · Sultanate of Zanzibar",
-            _ => return None,
-        })
+        let at = At {
+            area: self,
+            lon,
+            lat,
+            y,
+            local,
+        };
+        first(LINES, at).flatten()
     }
 }
+
+#[cfg(test)]
+pub(super) const ROWS: [(&str, &[Row]); 2] =
+    [("african cultures", CULTURES), ("african lines", LINES)];
