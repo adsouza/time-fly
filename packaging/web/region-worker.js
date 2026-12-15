@@ -4,12 +4,17 @@
 // from the game is read while a region is in flight. Anything that goes wrong is posted as
 // `{ error }`, and the game then makes its regions itself.
 
-import init, { busy, receive, run } from './timefly_worker.js';
+// The page starts this script with its build's tag (`?v=<commit>`, index.html); the engine's
+// files are asked for with the same tag, so a cached file from another deploy is never mixed in.
+const tag = new URL(self.location.href).search;
 
 // Milliseconds of work between turns of the event loop.
 const SLICE_MS = 30;
 
-const ready = init();
+const ready = import(`./timefly_worker.js${tag}`).then(async (engine) => {
+  await engine.default({ module_or_path: new URL(`./timefly_worker_bg.wasm${tag}`, self.location.href) });
+  return engine;
+});
 const turn = new MessageChannel();
 let resume = null;
 turn.port1.onmessage = () => {
@@ -37,8 +42,9 @@ async function pump() {
   if (pumping) return;
   pumping = true;
   try {
-    while (busy()) {
-      send(run(SLICE_MS));
+    const engine = await ready;
+    while (engine.busy()) {
+      send(engine.run(SLICE_MS));
       await nextTurn();
     }
   } catch (error) {
@@ -50,8 +56,8 @@ async function pump() {
 
 self.onmessage = async (event) => {
   try {
-    await ready;
-    send(receive(new Uint8Array(event.data)));
+    const engine = await ready;
+    send(engine.receive(new Uint8Array(event.data)));
   } catch (error) {
     fail(error);
     return;
