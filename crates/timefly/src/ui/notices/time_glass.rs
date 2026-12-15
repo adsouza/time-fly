@@ -3,8 +3,10 @@
 //! flow upward. Each globe is painted live (`time_glass.wesl`) from its era's frame in the
 //! globe's timeline, so a jump into deep time reshapes the continents as they pass through.
 //!
-//! Each globe holds still with Hainan facing the viewer (owner's ask, 2026-12-15): at its
-//! present-day place for recent eras, carried with its crust into deep time ([`facing`]).
+//! Each step starts with Hainan facing the viewer (owner's ask, 2026-12-15): at its present-day
+//! place for recent eras, carried with its crust back to 65 Ma and held at that place for older
+//! eras, so 250 Ma still shows Pangaea ([`facing`], [`FOLLOW_CRUST_MAX_MYR`]). Then the globes
+//! turn slowly west to east ([`SPIN_RAD_PER_S`]).
 //!
 //! A step has no known length, so the glass drains on a curve: 90 % of the world has passed when
 //! the last step's hold would have ended ([`drained`]), and the rest only creeps on.
@@ -31,6 +33,9 @@ use crate::region::navigate::carry_crust_position;
 
 /// The place each globe turns toward the viewer: Hainan (19.2° N, 109.7° E).
 pub const FACING_LAT_LON: (f64, f64) = (19.2, 109.7);
+/// The oldest age the facing point follows Hainan's crust to (owner's ask, 2026-12-15): older
+/// steps face where it lay then, so 250 Ma still shows Pangaea.
+pub const FOLLOW_CRUST_MAX_MYR: f64 = 65.0;
 
 const SHADER: Handle<Shader> = uuid_handle!("3c5d8f61-2a7e-4b19-9e0d-6f41c2b7a953");
 
@@ -47,9 +52,12 @@ const FIRST_EXPECTED_S: f64 = if cfg!(target_arch = "wasm32") {
 const EXPECTED_RANGE_S: (f64, f64) = (2.0, 40.0);
 /// The glass fades in over this (s).
 const FADE_IN_S: f64 = 0.3;
+/// How fast the globes turn west to east from their facing point (rad/s): a full turn in about
+/// 42 s, so Hainan stays in view through a step of a few seconds (owner's ask, 2026-12-15).
+pub const SPIN_RAD_PER_S: f64 = 0.15;
 
 /// What the shader draws. `flow`: (share of the world in the lower bulb, +1 flowing down or −1
-/// up, 0, opacity). `anomaly`: the sea-level anomaly (m) taken from the (older, newer) frame's
+/// up, how far the globes have turned east of their facing point (rad), opacity). `anomaly`: the sea-level anomaly (m) taken from the (older, newer) frame's
 /// elevation, as the globe takes it. `facing`: the (latitude, longitude) in radians each globe
 /// turns toward the viewer, (older, newer), in its era's frame.
 #[derive(ShaderType, Clone, Copy, Debug, Default, PartialEq)]
@@ -213,11 +221,13 @@ pub fn lat_lon(d: RenderDir) -> Vec2 {
 }
 
 /// Where [`FACING_LAT_LON`] lies in `age`'s frame (lat, lon in rad): carried with its crust
-/// from the present, or left at its present-day place where no plate carries it.
+/// from the present back to [`FOLLOW_CRUST_MAX_MYR`] and held there for older ages, or left at
+/// its present-day place where no plate carries it.
 pub fn facing(timeline: &Timeline, crust: &CrustModel, age: YearsBp) -> Vec2 {
     let (lat, lon) = FACING_LAT_LON;
     let today = geo_to_render(latlon_to_geo(lat, lon));
-    let era = carry_crust_position(timeline, crust, today, YearsBp(0.0), age, |_| None);
+    let carried_to = YearsBp(age.0.min(YearsBp::from_myr(FOLLOW_CRUST_MAX_MYR).0));
+    let era = carry_crust_position(timeline, crust, today, YearsBp(0.0), carried_to, |_| None);
     lat_lon(era.unwrap_or(today))
 }
 
@@ -276,7 +286,7 @@ pub(super) fn animate(
     let flow = Vec4::new(
         lower_share(from, to, drained(elapsed, run.expected_s)),
         down,
-        0.0,
+        (elapsed * SPIN_RAD_PER_S).rem_euclid(std::f64::consts::TAU) as f32,
         (elapsed / FADE_IN_S).min(1.0) as f32,
     );
     if state.params.flow != flow {
@@ -433,8 +443,14 @@ mod tests {
                 (Display::Flex, Some((old, new)), Display::None)
             );
             assert_eq!(first.y, down);
+            // Each step starts with its facing point at the centre, then the globes turn.
+            assert_eq!(first.z, 0.0);
             app.update();
             let second = state(&mut app).2;
+            assert!(
+                (second.z - 0.5 * SPIN_RAD_PER_S as f32).abs() < 1e-6,
+                "{second}"
+            );
             // The world moves toward the bulb it is bound for, and the glass fades in.
             assert_eq!((second.x - first.x).signum(), down);
             assert!(second.w > first.w);
