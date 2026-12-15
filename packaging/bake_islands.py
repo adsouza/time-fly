@@ -22,13 +22,20 @@ passes and Kvarken's river mouths are land in OSM's coastline land but water in 
 they stay water. A river the coast mask fills in stays land, for the game's rivers to draw; no
 estuary is pushed further inland than either survey draws it.
 
+A box with `wetland_land` counts OSM's wetland areas as land too. In the Indus delta OSM's
+coastline runs along the landward edge of the tidal mangroves, and the mangrove islands between
+the creeks are mapped outside it as natural=wetland: as water they flooded the delta tens of
+kilometres inland, and as land they leave the creeks between them open.
+
     uv run --script packaging/bake_islands.py data/hydrology/islands.json data/hydrology/islands.bin [CACHE_DIR]
 
-Water narrower than MIN_WATER_M (a mangrove creek) is left out, and land narrower than
-MIN_LAND_M (or the box's `min_land_m`): the region's texels are about 293 m apart, and an islet a
-third of that across would land on a texel only here and there, a speck of land the size of a
-texel. Islands from there up are kept at their true size; nothing is widened, so the water
-between islets in a maze stays open.
+Water narrower than MIN_WATER_M (or the box's `min_water_m`: a mangrove creek) is left out, and
+land narrower than MIN_LAND_M (or the box's `min_land_m`): the region's texels are about 293 m
+apart, and an islet a third of that across would land on a texel only here and there, a speck
+of land the size of a texel. A creek a texel or less wide breaks into a string of pools on the
+region's grid, so the Indus delta leaves out creeks narrower than 250 m. Islands from there
+up are kept at their true size; nothing is widened, so the water between islets in a maze stays
+open.
 
 A box wider or taller than MAX_TILE_DEG is baked as overlapping tiles `<id>-1`, `<id>-2`, ...
 (row by row from the south-west), each reaching TILE_OVERLAP_DEG into the next, so the bake's
@@ -127,9 +134,9 @@ class CoastMask:
 
 
 @traced
-def open_narrow(land, dx, dy, land_m):
-    """Leave out water narrower than MIN_WATER_M, then land narrower than `land_m`."""
-    land = ndimage.binary_closing(land, structure=_disk(MIN_WATER_M, dx, dy), border_value=0)
+def open_narrow(land, dx, dy, land_m, water_m=MIN_WATER_M):
+    """Leave out water narrower than `water_m`, then land narrower than `land_m`."""
+    land = ndimage.binary_closing(land, structure=_disk(water_m, dx, dy), border_value=0)
     return ndimage.binary_opening(land, structure=_disk(land_m, dx, dy))
 
 
@@ -173,8 +180,13 @@ def box_land(box, release, cell, cache=None):
     e0, n0 = w0 + (nx - 1) * r, s0 + (ny - 1) * r
     land_rows = land_rows_for(box["id"], release, w0, s0, e0, n0, cache)
     water_rows = land_rows_for(box["id"], release, w0, s0, e0, n0, cache, kind="water")
+    wetland = box.get("wetland_land", False)
     land = shapely.unary_union(
-        polygons(land_rows, lambda q: q["subtype"] == "land" and q["class"] in LAND_CLASSES)
+        polygons(
+            land_rows,
+            lambda q: (q["subtype"] == "land" and q["class"] in LAND_CLASSES)
+            or (wetland and q["subtype"] == "wetland"),
+        )
     )
     areas = shapely.unary_union(polygons(water_rows, lambda q: (q["subtype"], q["class"]) in WATER))
     return land, areas
@@ -213,7 +225,9 @@ def bake_box(box, cell, all_land, coast=None):
     lat = math.radians((s + n) / 2)
     dy = r * math.pi / 180 * EARTH_RADIUS_M
     dx = dy * math.cos(lat)
-    dry = open_narrow(dry, dx, dy, box.get("min_land_m", MIN_LAND_M))
+    dry = open_narrow(
+        dry, dx, dy, box.get("min_land_m", MIN_LAND_M), box.get("min_water_m", MIN_WATER_M)
+    )
     to_water = ndimage.distance_transform_edt(dry, sampling=(dy, dx))
     to_land = ndimage.distance_transform_edt(~dry, sampling=(dy, dx))
     half = 0.5 * min(dx, dy)

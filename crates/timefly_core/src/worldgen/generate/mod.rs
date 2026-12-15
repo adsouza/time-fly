@@ -837,7 +837,8 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
                 let (field, anomaly) = (self.field, self.spec.sea_level_anomaly_m);
                 let year_ce = self.spec.snapshot.calendar_year();
                 builder.end_in_harbours(|d| {
-                    crate::hydrology::coastmask::harbour_water(d, year_ce)
+                    (crate::hydrology::coastmask::harbour_water(d, year_ce)
+                        || crate::hydrology::coastmask::delta_water(d, year_ce))
                         && field.coast_shift_m(d, anomaly).is_none_or(|shift| {
                             shift <= crate::hydrology::coastmask::SURVEYED_WATER_DEPTH_M
                         })
