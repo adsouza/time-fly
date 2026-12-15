@@ -5,24 +5,14 @@
 
 use bevy::prelude::*;
 
-/// A settlement tile's side (m).
-pub const SETTLEMENT_TILE_M: f64 = 4_000.0;
-
-/// A site's buildings and paths stay within this far (m) of its centre: a plant tile waits for
-/// every settlement tile within this of it.
-pub const SITE_REACH_M: f64 = 2_000.0;
-
-/// Buildings draw as blocks out to this distance (m; plan constants).
-pub const BUILDING_BLOCK_RANGE_M: f32 = 12_000.0;
+pub use timefly_settlement::reach::{BUILDING_BLOCK_RANGE_M, SETTLEMENT_TILE_M, SITE_REACH_M};
 
 /// The system that draws the surveyed roads' meshes. The road columns and the rail piers
 /// order themselves after it.
 #[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
 pub(crate) struct RoadMeshSystems;
 
-/// Surveyed land ends this far (m) below a deck at the last wet triangle, allowing for
-/// water.wesl's distance-dependent depth bias in aerial views.
-pub(crate) const SHORE_HEIGHT_M: f32 = 2.;
+pub(crate) use timefly_settlement::reach::SHORE_HEIGHT_M;
 
 /// The road ribbons actually shown by one survey chunk, in region metres
 /// before curvature. The chunk entity owns their lifetime, including unloads.

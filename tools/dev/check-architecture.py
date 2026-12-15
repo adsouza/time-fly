@@ -23,11 +23,14 @@ LANDMARK_DEPS = ("timefly_core", "bevy_math", "bevy_mesh", "bevy_asset", "bevy_c
 # The shell's `wildlife` module spawns, animates and sounds them; the crate never touches the ECS.
 WILDLIFE = ROOT / "timefly_wildlife"
 WILDLIFE_DEPS = ("timefly_core", "timefly_landmarks", "bevy_math", "bevy_mesh", "bevy_color", "bevy_transform")
-# The settlements' building kits: form meshes, kit materials and finishes, kit texture texels.
-# The shell's `settlement` module places, streams and draws them; the crate never touches the ECS.
+# The settlements apart from the ECS: the building kits (form meshes, kit materials and
+# finishes, kit texture texels) and a tile's layout (placement, survey packs, roads, frontages,
+# suburbs, industry, playgrounds). The shell's `settlement` module streams, loads and draws them;
+# the crate never touches the ECS.
 SETTLEMENT = ROOT / "timefly_settlement"
 SETTLEMENT_DEPS = (
-    "timefly_core", "timefly_texgen", "bevy_math", "bevy_mesh", "bevy_asset", "bevy_transform", "serde_json",
+    "timefly_core", "timefly_texgen", "timefly_landmarks", "bevy_math", "bevy_mesh", "bevy_asset",
+    "bevy_transform", "serde", "serde_json", "tracing", "ruzstd",
 )
 # Procedural texture texels shared by the shell and the feature crates: plain numbers, no Bevy.
 TEXGEN_DEPS = ()

@@ -117,6 +117,9 @@ mod tests {
             let [a, b, c] = tri.map(Vec2::from);
             assert!((b - a).perp_dot(c - a).abs() > 0.01);
         }
-        assert_eq!(CHUNK_M % f64::from(REPEAT_M), 0.);
+        assert_eq!(
+            timefly_settlement::survey::CHUNK_M % f64::from(REPEAT_M),
+            0.
+        );
     }
 }

@@ -516,4 +516,16 @@ mod tests {
         assert_eq!(deck.clip(0.25, 0.75).rise, [2., 6.]);
         assert_eq!(deck.clip(0.75, 0.25).rise, [6., 2.]);
     }
+
+    #[test]
+    fn burnaby_carries_the_train_above_the_freeway_after_tile_clipping() {
+        let points = [[49.26245, -123.02642], [49.26245, -123.02461]];
+        let rail = super::super::Clearance::rail(points, 131.);
+        let deck = Survey::adjust(Survey::decode(0, 0x4410, 6), rail).unwrap();
+        assert!(deck.at(0.59) > 6.4 + 7.);
+        let part = deck.clip(0.8, 0.4);
+        assert!((part.at(0.525) - deck.at(0.59)).abs() < 1e-4);
+        assert_eq!(Survey::adjust(None, rail).unwrap().style, Style::Concrete);
+        assert!(Survey::adjust(None, super::super::Clearance::EMPTY).is_none());
+    }
 }

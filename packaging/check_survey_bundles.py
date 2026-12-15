@@ -7,7 +7,7 @@ from pathlib import Path
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 # Roads and modern buildings index whole bundles. The OHM building and industry
-# indexes list individual frames (FRAMES_PER_PACK in crates/timefly/src/settlement/survey.rs).
+# indexes list individual frames (FRAMES_PER_PACK in crates/timefly_settlement/src/survey.rs).
 FRAMES_PER_PACK = 32
 BOUNDS = struct.Struct("<4i2d")
 ZSTD_MAGIC = b"\x28\xb5\x2f\xfd"

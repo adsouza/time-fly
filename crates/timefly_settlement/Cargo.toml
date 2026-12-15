@@ -3,20 +3,32 @@ name = "timefly_settlement"
 version = "0.1.0"
 edition = "2024"
 
-# The settlements' building kits: the form meshes, the kits' materials and finishes, and the kit
-# textures' texels. Pure builders from the core's settlement layouts; no ECS. The shell's
-# `settlement` module places, streams and draws them. Bevy's math, mesh, asset and transform
-# crates only (already in the tree under `bevy`).
+# The settlements apart from the ECS: the building kits (form meshes, kit materials and
+# finishes, kit texture texels) and the layout of a settlement tile (placement, survey packs,
+# roads, frontages, suburbs, industry, playgrounds, mapped roofs). Pure builders from the core's
+# settlement layouts; no ECS. The shell's `settlement` module streams, loads and draws them.
+# Bevy's math, mesh, asset and transform crates only (already in the tree under `bevy`).
 [dependencies]
 timefly_core = { path = "../timefly_core" }
 timefly_texgen = { path = "../timefly_texgen" }
+# Survey buildings and playgrounds build with the landmarks' geometry.
+timefly_landmarks = { path = "../timefly_landmarks" }
 bevy_math = "0.20"
 bevy_mesh = "0.20"
 # `RenderAssetUsages` for `Mesh::new`.
 bevy_asset = "0.20"
 # `Transform` for a building's placement and posing its parts.
 bevy_transform = { version = "0.20", default-features = false }
+serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# A bad survey frame is logged and skipped.
+tracing = "0.1"
+# Survey packs are zstd frames.
+ruzstd = "0.9"
+
+[features]
+# The layout's test fixtures (`test_support`), for the shell's tests.
+test-support = []
 
 [dev-dependencies]
 # A test converts the kits' linear tints back to sRGB.

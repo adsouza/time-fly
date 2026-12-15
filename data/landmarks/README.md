@@ -258,7 +258,7 @@ the tidal channel stays marked for rock placement without grading the banks.
 These sites have no landmark mesh, collision or reservation while absent.
 
 Road and path connections use the deck ends in
-`timefly/src/settlement/roads/grades/approaches.rs`. Keep these in sync
+`timefly_settlement/src/roads/grades/approaches.rs`. Keep these in sync
 with curved decks, separate carriageways and dated changes of use. Each
 approach looks for a ground street on the active map. In periods with
 sparse coverage, short conjectural access lanes follow the bank. They

@@ -17,7 +17,9 @@ use crate::region::grid::{RegionGrid, RegionSpec};
 use bevy_math::DVec2;
 use std::collections::HashMap;
 
+mod clearance;
 pub mod gorges;
+pub use clearance::Clearance;
 mod rails;
 pub use rails::{
     BIN as RAIL_BIN, CROWN_SHARE, MAX_HALF_WIDTH as RAIL_MAX_HALF_WIDTH, RailClearance,

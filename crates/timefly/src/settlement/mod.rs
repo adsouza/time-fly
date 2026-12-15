@@ -16,10 +16,9 @@
 //! R8), so there is no merged far mesh. [`SettlementPlugin`] is all of it;
 //! [`add_headless_settlement_systems`] the same without the renderer, for tests.
 
-pub use timefly_settlement::finishes;
-mod industry;
 use crate::scene::RoadMeshSystems;
 use crate::scene::{PlantTileSystems, PlantViewSystems};
+pub use timefly_settlement::finishes;
 mod kites;
 pub use timefly_settlement::kits;
 mod livestock;
@@ -27,17 +26,17 @@ mod mapped_roofs;
 pub mod playgrounds;
 /// Every farm animal in each coat and pose (the `animal_sheet` example).
 pub use livestock::sheet as livestock_sheet;
-mod frontages;
 mod markers;
 pub mod material;
 pub use timefly_settlement::meshes;
 pub mod pools;
 mod roads;
-mod suburbs;
 mod survey;
 pub mod textures;
 pub mod tiles;
 
+#[cfg(test)]
+mod layout_tests;
 #[cfg(test)]
 mod tests;
 
@@ -50,16 +49,9 @@ use crate::render_origin::RenderOriginSystems;
 pub use pools::{SettlementAssets, SettlementBuilding, SettlementTileEntity};
 pub use tiles::{SettlementSettings, SettlementTileSystems, SettlementTiles, SettlementsReady};
 
-/// Buildings draw their full form within this distance (m; plan constants).
-pub const BUILDING_FULL_RANGE_M: f32 = 600.0;
-/// The full and block tiers crossfade over this band (m), centred on the full range.
-pub const TIER_BAND_M: f32 = 40.0;
-/// A city district's houses give way to its street blocks' boxes here (m; city fabric, the
-/// middle band): the houses draw inside it, the boxes beyond, out to the block range. At 1.5 km
-/// London's 1776 houses alone (about 2,800 a km²) filled the 20,000-building cap.
-pub const CITY_NEAR_RANGE_M: f32 = 1_000.0;
-/// The houses and the block boxes crossfade over this band (m), centred on the near range.
-pub const CITY_BAND_M: f32 = 100.0;
+pub use timefly_settlement::reach::{
+    BUILDING_FULL_RANGE_M, CITY_BAND_M, CITY_NEAR_RANGE_M, TIER_BAND_M,
+};
 
 /// Settlements: the material, the assets and the streaming.
 pub struct SettlementPlugin;

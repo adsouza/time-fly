@@ -3,10 +3,10 @@
 use super::*;
 mod approaches;
 mod gaps;
-use bevy::math::I64Vec2;
+use bevy_math::I64Vec2;
 use std::collections::VecDeque;
 
-pub(super) const GRADE: f64 = 0.08;
+pub const GRADE: f64 = 0.08;
 // Even the largest possible MR2 lift (255 fifths of a metre) runs out
 // inside the halo. Neighbours solve the same heights at a tile boundary.
 const HALO: f64 = 51. / GRADE + 2.;
@@ -14,7 +14,7 @@ const ROAD_LIFT: f64 = 6.4;
 const PATH_LIFT: f64 = 4.2;
 
 #[derive(Clone, Default)]
-pub(in crate::settlement) struct Network {
+pub struct Network {
     nodes: HashMap<I64Vec2, Node>,
     queue: VecDeque<I64Vec2>,
     checked_gaps: bool,
@@ -45,7 +45,7 @@ fn node(p: DVec2) -> I64Vec2 {
 }
 
 impl Network {
-    pub(super) fn seed(&mut self, p: DVec2, lift: f64) {
+    pub fn seed(&mut self, p: DVec2, lift: f64) {
         if lift <= 0. {
             return;
         }
@@ -69,14 +69,14 @@ impl Network {
         }
     }
 
-    pub(super) fn profile(&mut self, segment: freeway::Segment) {
+    pub fn profile(&mut self, segment: freeway::Segment) {
         self.connect(segment.start, segment.end, segment.lifts);
         self.seed(segment.start, segment.clearance.at(0.));
         self.seed(segment.end, segment.clearance.at(1.));
         self.profiles.push(segment);
     }
 
-    pub(super) fn add(
+    pub fn add(
         &mut self,
         [a, b]: [DVec2; 2],
         road: &Road,
@@ -111,7 +111,7 @@ impl Network {
         });
     }
 
-    pub(in crate::settlement) fn pending(&self) -> bool {
+    pub fn pending(&self) -> bool {
         !self.landings.is_empty()
             || !self.edges.is_empty()
             || !self.profiles.is_empty()
@@ -119,12 +119,7 @@ impl Network {
     }
 
     // Keep both the graph walk and tessellation incremental on the browser.
-    pub(in crate::settlement) fn step(
-        &mut self,
-        source: &SettlementSource,
-        key: SettlementTileKey,
-        survey: &mut Survey,
-    ) {
+    pub fn step(&mut self, source: &SettlementSource, key: SettlementTileKey, survey: &mut Survey) {
         if !self.checked_gaps {
             self.checked_gaps = true;
             if !self.queue.is_empty() {
@@ -346,7 +341,7 @@ impl Edge {
 
 #[test]
 fn valley_trails_follow_the_slopes_without_subdividing_distant_roads() {
-    use crate::settlement::tiles::mapped_neighbour_tests::flat_source_at;
+    use crate::test_support::flat_source_at;
     let source = flat_source_at(-13.75035, -74.13197, 4000.);
     let strips = |ix| {
         let key = SettlementTileKey { ix, iz: 0 };

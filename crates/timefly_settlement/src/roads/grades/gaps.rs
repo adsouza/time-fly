@@ -6,7 +6,7 @@ use timefly_core::{settlement::OrientedRect, terrain::drawn::drawn_wet};
 const MAX_GAP: f64 = 8.;
 
 impl Network {
-    pub(super) fn close_gaps(&mut self, source: &SettlementSource, survey: &mut Survey) {
+    pub fn close_gaps(&mut self, source: &SettlementSource, survey: &mut Survey) {
         let loose = |p| {
             self.nodes
                 .get(&node(p))
@@ -103,7 +103,7 @@ impl Network {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::settlement::tiles::mapped_neighbour_tests::flat_source_at;
+    use crate::test_support::flat_source_at;
 
     fn graph() -> Network {
         let mut net = Network::default();

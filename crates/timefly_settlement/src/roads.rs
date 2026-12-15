@@ -1,0 +1,663 @@
+//! Dated road centrelines share the settlement stream and its ground reservations.
+use std::{collections::HashMap, sync::Arc};
+use timefly_core::deep_time::CalendarYear;
+use timefly_core::landmarks::params::Params;
+
+use crate::prelude::*;
+use serde::Deserialize;
+use timefly_core::{
+    geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo},
+    terrain::{blended_height_m, blended_surface_m, drawn_ground_m},
+};
+
+use crate::reach::SITE_REACH_M;
+use crate::survey::{CHUNK_M, Survey};
+use crate::tiles::{SettlementSource, SettlementTileKey};
+use timefly_core::works::Clearance;
+use timefly_landmarks::geometry::Builder;
+
+pub mod columns;
+mod grades;
+pub mod historical;
+pub use grades::Network;
+pub mod freeway;
+
+#[derive(Deserialize)]
+pub struct Road {
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub id: u64,
+    pub start: f64,
+    pub end: f64,
+    width: f64,
+    surface: u8,
+    crossing: u8,
+    conjectural: u8,
+    path: u8,
+    points: Vec<[i32; 2]>,
+    #[serde(skip)]
+    freeway: Option<Box<freeway::Profile>>,
+}
+
+/// Historical frames contain dated JSON rows. MR1 is the compact, Present-only
+/// road payload inside the same independently compressed TRD1 frame.
+pub fn decode(bytes: &[u8]) -> std::io::Result<Vec<Road>> {
+    let (body, extra) = if let Some(body) = bytes.strip_prefix(b"MR1") {
+        (body, &[][..])
+    } else if let Some([lo, hi, tail @ ..]) = bytes.strip_prefix(b"MR2") {
+        let size = u16::from_le_bytes([*lo, *hi]);
+        if size == 0 {
+            return Err(std::io::ErrorKind::InvalidData.into());
+        }
+        let (extra, body) = tail
+            .split_at_checked(usize::from(size))
+            .ok_or(std::io::ErrorKind::InvalidData)?;
+        (body, extra)
+    } else {
+        return Ok(serde_json::from_slice(bytes)?);
+    };
+    let bad = || std::io::Error::new(std::io::ErrorKind::InvalidData, "invalid modern road frame");
+    let (&n, data) = body.split_first().ok_or_else(bad)?;
+    if !(1..=128).contains(&n) {
+        return Err(bad());
+    }
+    let n = usize::from(n);
+    let (headers, points) = data.split_at_checked(21 * n).ok_or_else(bad)?;
+    if !points.len().is_multiple_of(8) || points.len() > 8 * 32 * n {
+        return Err(bad());
+    }
+    // Byte planes group the same byte of each record. Read the two
+    // tables directly without allocating a second buffer.
+    let count = points.len() / 8;
+    let (mut lon, mut lat) = (0_i32, 0_i32);
+    let mut cursor = 0;
+    let mut roads = Vec::with_capacity(n);
+    for i in 0..n {
+        let field = |k: usize| headers[k * n + i];
+        let id = u64::from_le_bytes(std::array::from_fn(field));
+        let width = f64::from_le_bytes(std::array::from_fn(|k| field(8 + k)));
+        let length = usize::from(field(20));
+        if !(2..=32).contains(&length) || cursor + length > count || !(width > 0. && width <= 100.)
+        {
+            return Err(bad());
+        }
+        let mut line = Vec::with_capacity(length);
+        for j in cursor..cursor + length {
+            let delta = |offset: usize| {
+                i32::from_le_bytes(std::array::from_fn(|k| points[(offset + k) * count + j]))
+            };
+            lon = lon.checked_add(delta(0)).ok_or_else(bad)?;
+            lat = lat.checked_add(delta(4)).ok_or_else(bad)?;
+            line.push([lon, lat]);
+        }
+        cursor += length;
+        roads.push(Road {
+            id,
+            start: 2026.,
+            end: 2027.,
+            width,
+            surface: field(16),
+            crossing: field(17),
+            conjectural: field(18),
+            path: field(19),
+            points: line,
+            freeway: None,
+        });
+    }
+    if cursor != count {
+        return Err(bad());
+    }
+    freeway::read_profiles(extra, &mut roads)?;
+    Ok(roads)
+}
+
+#[derive(Clone, Debug)]
+pub struct Strip {
+    pub corners: [Vec3; 4],
+    colour: [u8; 3],
+}
+
+/// Short conjectural access roads, already split at the survey boundary and
+/// water-fitted. They never feed the measured street index or displace a roof.
+pub fn access_lane(
+    source: &SettlementSource,
+    survey: &mut Survey,
+    skyline: &timefly_core::settlement::city::survey::SurveyGround<f32>,
+    a: DVec2,
+    b: DVec2,
+    width: f64,
+) {
+    let Some(axis) = (b - a).try_normalize() else {
+        return;
+    };
+    let mid = (a + b) * 0.5;
+    let side = axis.perp() * width * 0.5;
+    let road = timefly_core::settlement::OrientedRect {
+        centre: mid.to_array(),
+        yaw: (-axis.y).atan2(axis.x),
+        half: [a.distance(b) * 0.5, width * 0.5],
+    };
+    if survey.ground.overlaps(&road)
+        || survey.generated_only.overlaps(&road)
+        || survey.blocks.overlaps(&road)
+        || skyline.overlaps(&road)
+        || [a, b, mid].into_iter().any(|p| {
+            source.works.reserved(p.x, p.y)
+                || source.works.in_precinct(p.x, p.y)
+                || source
+                    .grid
+                    .surveyed_land()
+                    .at(p.x, p.y)
+                    .is_some_and(|c| c != timefly_core::region::land_cover::Cover::Urban)
+        })
+    {
+        return;
+    }
+    let corners = [a + side, b + side, b - side, a - side].map(|p| {
+        let h = drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
+        Vec3::new(p.x as f32, h + 0.18, p.y as f32)
+    });
+    let cell = (mid / CHUNK_M).floor().as_ivec2();
+    Arc::make_mut(&mut survey.chunks)
+        .entry((cell.x, cell.y))
+        .or_default()
+        .roads
+        .push(Strip {
+            corners,
+            colour: [127, 121, 111],
+        });
+}
+
+impl Strip {
+    pub fn draw(&self, origin: DVec2, meshes: &mut HashMap<[u8; 3], Builder>) {
+        let p = self
+            .corners
+            .map(|v| v - Vec3::new(origin.x as f32, 0., origin.y as f32));
+        meshes
+            .entry(self.colour)
+            .or_default()
+            .add(&p, &[[0, 1, 2], [0, 2, 3]]);
+    }
+}
+
+/// Clip the centreline before tessellation. Half-open ownership keeps a road on a tile
+/// boundary in exactly one mesh; an adjacent tile can still reserve its travelled width.
+pub fn clip(a: DVec2, b: DVec2, lo: DVec2, hi: DVec2) -> Option<(DVec2, DVec2)> {
+    let d = b - a;
+    let (mut start, mut end) = (0_f64, 1_f64);
+    for i in 0..2 {
+        if d[i].abs() < 1e-9 {
+            if a[i] < lo[i] || a[i] >= hi[i] {
+                return None;
+            }
+        } else {
+            let p = (lo[i] - a[i]) / d[i];
+            let q = (hi[i] - a[i]) / d[i];
+            start = start.max(p.min(q));
+            end = end.min(p.max(q));
+        }
+    }
+    (start < end).then(|| (a + start * d, a + end * d))
+}
+
+// Coordinates in the level-14 source tile grid. Split historical lines at the survey edge
+// before selecting contemporary geometry, including streets entering and leaving a tile.
+pub fn tile_position(lat: f64, lon: f64) -> DVec2 {
+    DVec2::new(
+        (lon + 180.) / 360. * 16384.,
+        (1. - lat.to_radians().tan().asinh() / std::f64::consts::PI) * 8192.,
+    )
+}
+pub fn surveyed(p: DVec2) -> bool {
+    static TILES: &[u8] = include_bytes!("../../../data/roads/modern/coverage.bin");
+    let key = (p.x.floor() as u32) << 16 | p.y.floor() as u32;
+    TILES
+        .as_chunks::<4>()
+        .0
+        .binary_search_by_key(&key, |b| u32::from_le_bytes(*b))
+        .is_ok()
+}
+fn outside_modern(a: DVec2, b: DVec2, geo: &impl Fn(DVec2) -> DVec2) -> Vec<(DVec2, DVec2)> {
+    let start = geo(a);
+    let end = geo(b);
+    if start.floor() == end.floor() {
+        return if surveyed(start) {
+            vec![]
+        } else {
+            vec![(a, b)]
+        };
+    }
+    let d = end - start;
+    let mut ts = vec![0., 1.];
+    for i in 0..2 {
+        // A dateline crossing is outside all surveyed metro windows.
+        if d[i].abs() > 8192. {
+            return vec![(a, b)];
+        }
+        for k in start[i].min(end[i]).floor() as i32 + 1..=start[i].max(end[i]).floor() as i32 {
+            let t = (f64::from(k) - start[i]) / d[i];
+            if t > 0. && t < 1. {
+                ts.push(t);
+            }
+        }
+    }
+    ts.sort_unstable_by(f64::total_cmp);
+    ts.windows(2)
+        .filter(|t| t[0] < t[1] && !surveyed(start + d * ((t[0] + t[1]) * 0.5)))
+        .map(|t| (a.lerp(b, t[0]), a.lerp(b, t[1])))
+        .collect()
+}
+impl Road {
+    fn reserve(&self, survey: &mut Survey, a: DVec2, b: DVec2, side: DVec2, year: f64) {
+        // A path can lead inside a building or pass under an overhang. Estimated
+        // path and bridge widths should still keep generated lots and trees clear.
+        let ground = Arc::make_mut(if year >= 2026. && (self.path != 0 || self.crossing == 1) {
+            &mut survey.generated_only
+        } else {
+            &mut survey.ground
+        });
+        ground.insert([a + side, b - side, a - side]);
+        ground.insert([a + side, b + side, b - side]);
+    }
+
+    pub fn project(
+        &self,
+        source: &SettlementSource,
+        key: SettlementTileKey,
+        survey: &mut Survey,
+        network: &mut Network,
+        mask_modern: bool,
+        prior: Option<&timefly_core::settlement::city::survey::SurveyGround>,
+    ) {
+        if self.crossing == 2 || self.width <= 0. {
+            return;
+        }
+        let basis = source.grid.spec.frame().basis();
+        let local = |p: [i32; 2]| {
+            let dir = geo_to_render(latlon_to_geo(
+                f64::from(p[1]) * 1e-7,
+                f64::from(p[0]) * 1e-7,
+            ));
+            basis.dir_to_local(dir).map(|(x, z)| DVec2::new(x, z))
+        };
+        if let Some(profile) = &self.freeway {
+            profile.project(source, key, survey, network, self, local);
+            return;
+        }
+        let rect = key.rect();
+        let lo = DVec2::from(rect.min_m);
+        let hi = lo + rect.size_m;
+        let colour = match (self.surface, self.path, self.conjectural) {
+            (_, _, 1) => [153, 136, 105],
+            (1, _, _) => [91, 91, 89],
+            (2, _, _) => [147, 140, 128],
+            (3, _, _) => [156, 147, 129],
+            (4, _, _) | (_, 1, _) => [159, 134, 104],
+            _ if source.grid.spec.snapshot.calendar_year() < 1850. => [157, 136, 111],
+            _ => [120, 116, 111],
+        };
+        let present = source.grid.spec.snapshot.year() == CalendarYear::PRESENT;
+        let mut prev = None;
+        for (idx, &point) in self.points.iter().enumerate() {
+            let next = local(point);
+            if let (Some(start), Some(end)) = (prev, next)
+                && let Some((a, b)) = clip(start, end, lo - SITE_REACH_M, hi + SITE_REACH_M)
+                && let Some(axis) = (b - a).try_normalize()
+            {
+                let segments = if mask_modern {
+                    outside_modern(a, b, &|p| {
+                        let (lat, lon) = geo_to_latlon(render_to_geo(basis.local_to_dir(p.x, p.y)));
+                        tile_position(lat, lon)
+                    })
+                } else {
+                    vec![(a, b)]
+                };
+                for (a, b) in segments {
+                    // A crossing is not a duplicate. Require the prior survey to
+                    // cover the centreline along the segment, in either direction.
+                    if prior.is_some_and(|ground| {
+                        !ground.is_empty()
+                            && [0.1, 0.5, 0.9].into_iter().all(|t| {
+                                let p = a.lerp(b, t);
+                                ground.near(p.x, p.y, 0.01)
+                            })
+                    }) {
+                        continue;
+                    }
+                    let side = axis.perp() * (self.width * 0.5);
+                    // Both road bakers classify pedestrian streets as streets (path == 0);
+                    // footways, tracks and steps are paths. Bridges and tunnels do not
+                    // control the frontage of a building on the ground below.
+                    if self.path == 0 && self.crossing == 0 {
+                        Arc::make_mut(&mut survey.streets).insert(self.id, a, b, self.width * 0.5);
+                    }
+                    self.reserve(
+                        survey,
+                        a,
+                        b,
+                        side,
+                        source.grid.spec.snapshot.calendar_year(),
+                    );
+                    // A hidden generic deck must not also raise the streets at
+                    // either abutment. Keep its placement reservation above.
+                    if self.crossing == 1 && replaced_deck(source, a, b, axis) {
+                        continue;
+                    }
+                    let clearance = if present && self.crossing != 3 {
+                        Clearance::road([self.points[idx - 1], point], start.distance(end))
+                            .on_segment([start, end], [a, b])
+                    } else {
+                        Clearance::default()
+                    };
+                    network.add([a, b], self, colour, lo, hi, clearance);
+                }
+            }
+            prev = next;
+        }
+    }
+}
+
+// Short footway links between the two sides of these decks are mapped
+// across the road. Drawing them at the default path lift hangs a detached
+// walkway just above the water. Test the full edge before tile clipping
+// so a longer crossing street is never mistaken for a link.
+fn deck_walk(source: &SettlementSource, a: DVec2, b: DVec2) -> bool {
+    source.works.landmarks().any(|p| {
+        if !p.contains(a, 0.) || !p.contains(b, 0.) {
+            return false;
+        }
+        let x = ((a + b) * 0.5 - p.centre).dot(p.axis);
+        match p.entry.id.as_str() {
+            "sydney-harbour-bridge" => x.abs() <= 280.,
+            "tower-bridge" => x.abs() <= 60.,
+            "williamsburg-bridge" => x.abs() <= 650.,
+            "newyorkcity-george-washington-bridge" => x.abs() <= 560.,
+            "paris-pont-neuf" => !(-50.0..=0.0).contains(&x),
+            _ => false,
+        }
+    })
+}
+
+// Only discard whole survey edges. Chords that continue past the model
+// still need their visible portion and its elevation outside the footprint.
+fn replaced_deck(source: &SettlementSource, a: DVec2, b: DVec2, axis: DVec2) -> bool {
+    source
+        .works
+        .landmarks()
+        .any(|p| replaces_edge(p, a, b, axis))
+}
+
+fn replaces_edge(p: &timefly_core::landmarks::Placed, a: DVec2, b: DVec2, axis: DVec2) -> bool {
+    // The mapped deck follows a tighter coastal bend at the ends.
+    let (margin, alignment) = match p.entry.id.as_str() {
+        "crossing-sea-cliff" => (40., 0.6),
+        "crossing-bixby" => (14., 0.8),
+        "crossing-golden" => (2., 0.3),
+        _ => return p.contains(a, 2.) && p.contains(b, 2.) && follows_deck(p, (a + b) * 0.5, axis),
+    };
+    p.axis.dot(axis).abs() > alignment && p.contains(a, margin) && p.contains(b, margin)
+}
+
+// Do not hang a second low deck through a purpose-built bridge. Other roads
+// crossing its footprint still pass underneath it.
+fn landmark_span(source: &SettlementSource, mid: DVec2, axis: DVec2) -> bool {
+    source.works.landmarks().any(|p| follows_deck(p, mid, axis))
+}
+
+fn follows_deck(p: &timefly_core::landmarks::Placed, mid: DVec2, axis: DVec2) -> bool {
+    if !p.contains(mid, 0.) {
+        return false;
+    }
+    // The asymmetric footprint extends beyond the island tunnel.
+    // Retain the mapped eastern viaduct from the exit onward.
+    if p.entry.id == "sanfrancisco-san-franciscooakland-bay-bridge"
+        && (mid - p.centre).dot(p.axis) > 1652.
+    {
+        return false;
+    }
+    // Compare against the local tangent on curved decks. A single
+    // bearing would miss the Coronado bend and erase crossing roads.
+    if matches!(
+        p.entry.id.as_str(),
+        "sandiego-san-diegocoronado-bridge" | "mont-saint-michel-causeway" | "crossing-maputo"
+    ) {
+        let here = mid - p.centre;
+        let local = DVec2::new(here.dot(p.axis), here.dot(p.axis.perp()));
+        let aligned = |a: DVec2, b: DVec2, width: f64| {
+            let d = b - a;
+            let t = (local - a).dot(d) / d.length_squared();
+            local.distance(a + d * t.clamp(0., 1.)) < width
+                && axis.dot(p.axis * d.x + p.axis.perp() * d.y).abs() > 0.8 * d.length()
+        };
+        if p.entry.id != "mont-saint-michel-causeway" {
+            let tolerance = if p.entry.id == "crossing-maputo" {
+                54.
+            } else {
+                19.
+            };
+            return p.cleared_spots().is_some_and(|spots| {
+                spots.array_windows().any(|&[[x, z, _], [u, v, _]]| {
+                    aligned(DVec2::new(x, z), DVec2::new(u, v), tolerance)
+                })
+            });
+        }
+        let Params::Causeway(causeway) = &p.stage.params else {
+            return false;
+        };
+        let point = |[x, z, _]: [f32; 3]| DVec2::new(f64::from(x), f64::from(z));
+        return causeway
+            .course_m
+            .array_windows()
+            .any(|&[start, end]| aligned(point(start), point(end), 9.));
+    }
+    p.axis.dot(axis).abs() > 0.8
+        && (matches!(
+            p.stage.params,
+            Params::ArchBridge(_)
+                | Params::SuspensionBridge(_)
+                | Params::CantileverBridge(_)
+                | Params::BasculeBridge(_)
+                | Params::MillauViaduct(_)
+                | Params::PonteVecchio(_)
+        ) || (matches!(p.stage.params, Params::WorldSite(_))
+            && matches!(p.entry.category.as_str(), "bridges" | "bridge"))
+            || p.entry.id == "pont-du-gard")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn transverse_walks_belong_to_the_deck_but_crossing_routes_do_not() {
+        let source = crate::test_support::flat_source_at(-33.852411, 151.210597, 0.);
+        let p = source
+            .works
+            .landmarks()
+            .find(|p| p.entry.id == "sydney-harbour-bridge")
+            .unwrap();
+        for x in [-230., 21., 274.] {
+            assert!(deck_walk(&source, p.point(x, 13.), p.point(x, -17.)));
+            assert!(!deck_walk(&source, p.point(x, 13.), p.point(x, -30.)));
+        }
+        assert!(!deck_walk(&source, p.point(450., 13.), p.point(450., -17.)));
+    }
+
+    #[test]
+    fn elevated_roads_yield_only_to_the_custom_crossing_corridor() {
+        use crate::test_support::flat_source_at;
+        for (id, lat, lon) in [
+            ("paris-pont-des-arts", 48.85833, 2.3375),
+            ("amsterdam-torensluis", 52.37462, 4.88944),
+            ("pont-du-gard", 43.94725, 4.5353),
+        ] {
+            let source = flat_source_at(lat, lon, 0.);
+            let p = source.works.landmarks().find(|p| p.entry.id == id).unwrap();
+            assert!(landmark_span(&source, p.centre, p.axis), "{id}");
+            assert!(!landmark_span(&source, p.centre, p.axis.perp()), "{id}");
+        }
+        let source = flat_source_at(37.7988154, -122.3771645, 0.);
+        let p = source
+            .works
+            .landmarks()
+            .find(|p| p.entry.id == "sanfrancisco-san-franciscooakland-bay-bridge")
+            .unwrap();
+        assert!(landmark_span(&source, p.point(1500., -2.), p.axis));
+        assert!(!landmark_span(&source, p.point(1660., -2.), p.axis));
+        let source = flat_source_at(-25.97306, 32.5576, 0.);
+        let p = source
+            .works
+            .landmarks()
+            .find(|p| p.entry.id == "crossing-maputo")
+            .unwrap();
+        let bend = p.point(1400., -315.);
+        assert!(landmark_span(&source, bend, p.axis.perp()));
+        assert!(!landmark_span(&source, bend, p.axis));
+        let source = flat_source_at(32.692, -117.154, 0.);
+        let p = source
+            .works
+            .landmarks()
+            .find(|p| p.entry.id == "sandiego-san-diegocoronado-bridge")
+            .unwrap();
+        assert!(landmark_span(
+            &source,
+            p.point(-1037., -152.),
+            p.axis.perp()
+        ));
+        assert!(!landmark_span(&source, p.point(-1037., -152.), p.axis));
+        assert!(!landmark_span(&source, p.centre, p.axis));
+        let source = flat_source_at(48.626, -1.511, 0.);
+        let p = source
+            .works
+            .landmarks()
+            .find(|p| p.entry.id == "mont-saint-michel-causeway")
+            .unwrap();
+        assert!(landmark_span(&source, p.point(-405., -305.), p.axis));
+        assert!(!landmark_span(&source, p.point(-405., 0.), p.axis));
+    }
+
+    #[test]
+    fn custom_world_bridges_suppress_parallel_decks_only() {
+        let source = crate::test_support::flat_source_at(51.909, 4.487, 0.);
+        let p = source
+            .works
+            .landmarks()
+            .find(|p| p.entry.id == "crossing-erasmus")
+            .unwrap();
+        // The surveyed Rotterdam lanes curve up to 54 m off the model
+        // axis. A surviving lane used to block the exit under the deck.
+        for (x, z) in [(-230., 54.), (-99., 33.), (298., -16.)] {
+            let lane = p.point(x, z);
+            assert!(landmark_span(&source, lane, p.axis));
+            assert!(!landmark_span(&source, lane, p.axis.perp()));
+        }
+        assert!(landmark_span(&source, p.centre, p.axis));
+        assert!(!landmark_span(&source, p.centre, p.axis.perp()));
+    }
+
+    #[test]
+    fn gateshead_clears_the_outer_bow_of_the_mapped_footway() {
+        let source = crate::test_support::flat_source_at(54.9696651, -1.5997484, 0.);
+        let p = source
+            .works
+            .landmarks()
+            .find(|p| p.entry.id == "crossing-gateshead")
+            .unwrap();
+        // A surviving piece of the generic walk blocked the downstream exit.
+        let exit = p.point(0., 38.);
+        assert!(landmark_span(&source, exit, p.axis));
+        assert!(!landmark_span(&source, exit, p.axis.perp()));
+    }
+
+    #[test]
+    fn modern_road_deltas_cross_rows_and_reset_each_frame() {
+        let mut bytes = b"MR1\x02".to_vec();
+        let header = |id: u64, width: f64, path| {
+            [
+                id.to_le_bytes().as_slice(),
+                &width.to_le_bytes(),
+                &[1, 0, 0, path, 2],
+            ]
+            .concat()
+        };
+        let a = header(42, 6., 0);
+        let b = header(100_000_000_000, 1.6, 1);
+        for (&x, y) in a.iter().zip(b) {
+            bytes.extend([x, y]);
+        }
+        let points = [[100_i32, -500_i32], [1, 2], [-200, 7], [4, -1]];
+        for axis in 0..2 {
+            for k in 0..4 {
+                bytes.extend(points.iter().map(|p| p[axis].to_le_bytes()[k]));
+            }
+        }
+        let rows = decode(&bytes).unwrap();
+        assert_eq!(rows[0].points, [[100, -500], [101, -498]]);
+        assert_eq!(rows[1].points, [[-99, -491], [-95, -492]]);
+        assert_eq!(rows[1].id, 100_000_000_000);
+        assert_eq!(rows[1].width, 1.6);
+        assert_eq!(rows[1].path, 1);
+        assert_eq!(decode(&bytes).unwrap()[0].points, rows[0].points);
+        for n in 0..bytes.len() {
+            assert!(decode(&bytes[..n]).is_err());
+        }
+        bytes.extend([0; 8]);
+        assert!(decode(&bytes).is_err());
+    }
+
+    #[test]
+    fn survey_includes_songdo_and_all_new_skyline_district_centres() {
+        let districts: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../data/buildings/modern/districts.json"
+        ))
+        .unwrap();
+        for district in districts.as_array().unwrap() {
+            let lat = district["center"][0].as_f64().unwrap();
+            let lon = district["center"][1].as_f64().unwrap();
+            assert!(surveyed(tile_position(lat, lon)), "{}", district["name"]);
+        }
+        assert!(surveyed(tile_position(37.392, 126.642)));
+    }
+
+    #[test]
+    fn paths_and_bridges_leave_present_day_mapped_roofs_in_place() {
+        let reserve = |path, crossing, year| {
+            let mut survey = Survey::default();
+            let road = Road {
+                id: 1,
+                start: 1900.,
+                end: 2027.,
+                width: 2.,
+                surface: 1,
+                crossing,
+                conjectural: 0,
+                path,
+                points: vec![],
+                freeway: None,
+            };
+            road.reserve(&mut survey, DVec2::ZERO, DVec2::X * 10., DVec2::Y, year);
+            assert!(survey.reservations().any(|ground| ground.near(5., 0., 0.1)));
+            survey.ground.near(5., 0., 0.1)
+        };
+        assert!(!reserve(1, 0, 2026.));
+        assert!(!reserve(0, 1, 2026.));
+        assert!(reserve(0, 0, 2026.));
+        assert!(reserve(1, 0, 1991.));
+    }
+
+    #[test]
+    fn a_way_crossing_the_tile_edge_has_two_contiguous_halves() {
+        let (a, b) = (DVec2::new(-2., 5.), DVec2::new(22., 5.));
+        let l = clip(a, b, DVec2::ZERO, DVec2::splat(10.)).unwrap();
+        let r = clip(a, b, DVec2::new(10., 0.), DVec2::new(20., 10.)).unwrap();
+        assert!(l.1.distance(r.0) < 1e-8);
+        assert!(
+            clip(
+                DVec2::splat(10.),
+                DVec2::new(10., 0.),
+                DVec2::ZERO,
+                DVec2::splat(10.)
+            )
+            .is_none()
+        );
+    }
+}

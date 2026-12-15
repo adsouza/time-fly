@@ -5,16 +5,12 @@ use std::{collections::HashMap, sync::LazyLock};
 
 static ROUTES: LazyLock<HashMap<String, Vec<Road>>> = LazyLock::new(|| {
     serde_json::from_str(include_str!(
-        "../../../../../data/landmarks/sites/bridge_routes/roads.json"
+        "../../../../data/landmarks/sites/bridge_routes/roads.json"
     ))
     .expect("dated bridge approaches")
 });
 
-pub(in crate::settlement) fn routes(
-    source: &SettlementSource,
-    key: SettlementTileKey,
-    year: f64,
-) -> Vec<&'static Road> {
+pub fn routes(source: &SettlementSource, key: SettlementTileKey, year: f64) -> Vec<&'static Road> {
     if year >= f64::from(timefly_core::deep_time::PRESENT_YEAR_CE) {
         return Vec::new();
     }
@@ -35,7 +31,7 @@ mod tests {
 
     #[test]
     fn the_victoria_falls_road_follows_the_widening_and_hands_off_at_present() {
-        use crate::settlement::tiles::mapped_neighbour_tests::flat_source_at;
+        use crate::test_support::flat_source_at;
         let mut source = flat_source_at(-17.928294, 25.8571538, 760.);
         let key = SettlementTileKey { ix: 0, iz: 0 };
         let nearby = |year| routes(&source, key, year).len();

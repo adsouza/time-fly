@@ -31,10 +31,13 @@ Time Fly has seven parts.
    what they feed at. Like the landmarks it uses Bevy's math, mesh and colour crates but no ECS;
    the shell's `wildlife` module spawns, animates and sounds them, and gives it the plant meshes'
    leaf cards (`Land::leaves`).
-6. **`timefly_settlement`** (Rust) builds the settlements' buildings from the core's layouts:
-   the form meshes, the kit families with their materials and finishes, and the kit textures'
-   texels. It has no ECS either; the shell's `settlement` module places, streams and draws the
-   buildings and packs the textures into GPU arrays. The texels come from **`timefly_texgen`**,
+6. **`timefly_settlement`** (Rust) builds the settlements' buildings from the core's layouts
+   (the form meshes, the kit families with their materials and finishes, the kit textures'
+   texels) and lays out a settlement tile a step at a time (`tiles::TileJob`): its sites, the
+   surveyed buildings and roads it reads from the survey packs, street frontages, suburban
+   infill, factories, playgrounds and mapped roofs. It has no ECS either; the shell's
+   `settlement` module streams the tiles, loads the survey packs as assets, and draws the
+   buildings and roads, packing the textures into GPU arrays. The texels come from **`timefly_texgen`**,
    plain procedural texture helpers (periodic noise, cells, mips, the natural ground textures)
    with no dependencies, which the shell's ground and plant textures share.
 7. **`timefly`** (Rust, Bevy 0.20) is the game: the imperative shell that loads the assets, runs
@@ -57,7 +60,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
                                          timefly_core + timefly_flow (pure logic)
                                          timefly_landmarks (landmark models)
                                          timefly_wildlife (animal models and survey)
-                                         timefly_settlement (building kits) + timefly_texgen
+                                         timefly_settlement (building kits, tile layout) + timefly_texgen
 ```
 
 ## Repository layout
@@ -68,7 +71,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 | `crates/timefly_flow/` | Pure application decisions and a JSON replay example. |
 | `crates/timefly_landmarks/` | The landmark models and the drawn-ground seat; no ECS. |
 | `crates/timefly_wildlife/` | The animal models, rosters and the shrub-tile survey; no ECS. |
-| `crates/timefly_settlement/` | The settlements' form meshes, kits, finishes and kit texture texels; no ECS. |
+| `crates/timefly_settlement/` | The settlements' building kits and tile layout (placement, survey, roads, frontages); no ECS. |
 | `crates/timefly_texgen/` | Procedural texture texels (noise, cells, mips, natural ground textures); no dependencies. |
 | `crates/timefly/` | The game binary and library: Bevy plugins, shaders (`assets/shaders/*.wesl`), examples and integration tests. |
 | `crates/timefly/assets/data/` | Baked data (git-ignored; produced by the bake tool). |

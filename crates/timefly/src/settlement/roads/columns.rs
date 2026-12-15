@@ -3,56 +3,7 @@
 //! child per chunk so its concrete and collision boxes change together.
 use super::*;
 use crate::railways::RailBeds;
-use timefly_core::flight::obstacles::Obstacle;
-
-pub(in crate::settlement) struct Support {
-    // Centre and half extents of the shaft and the wider cap, in region metres.
-    parts: [(Vec3, Vec3); 2],
-    yaw: f32,
-}
-
-impl Support {
-    pub(super) fn new(top: Vec3, floor: f32, width: f32, depth: f32, yaw: f32) -> Self {
-        let h = (top.y - floor).max(2.);
-        let scale = (width / 6.).clamp(0.4, 1.);
-        Self {
-            parts: [
-                (
-                    top - Vec3::Y * (h * 0.5 + depth * 0.8),
-                    Vec3::new(2.1 * scale, h, 1.7 * scale) * 0.5,
-                ),
-                (
-                    top - Vec3::Y * (depth + 0.39 * scale),
-                    Vec3::new(width * 0.76, scale, 1.9 * scale) * 0.5,
-                ),
-            ],
-            yaw,
-        }
-    }
-
-    pub(super) fn blocked(&self, rails: &RailBeds) -> bool {
-        self.parts
-            .iter()
-            .any(|&(center, half)| rails.overlaps_box(center, half, self.yaw))
-    }
-
-    pub(in crate::settlement) fn draw(
-        &self,
-        origin: DVec2,
-        mesh: &mut Builder,
-        obstacles: &mut Vec<Obstacle>,
-    ) {
-        let offset = Vec3::new(origin.x as f32, 0., origin.y as f32);
-        for (center, half) in self.parts {
-            mesh.cuboid(center - offset, half * 2., Quat::from_rotation_y(self.yaw));
-            obstacles.push(Obstacle::OrientedBox {
-                centre_m: center.as_dvec3(),
-                half_m: half,
-                yaw: self.yaw,
-            });
-        }
-    }
-}
+use timefly_settlement::roads::columns::Support;
 
 #[derive(Component)]
 pub(in crate::settlement) struct Columns {
@@ -97,7 +48,9 @@ pub(in crate::settlement) fn refresh(
         }
         visible.clear();
         for (index, support) in columns.supports.iter().enumerate() {
-            if !tracks.is_some_and(|(_, beds)| support.blocked(beds)) {
+            if !tracks
+                .is_some_and(|(_, beds)| support.blocked(|c, h, yaw| beds.overlaps_box(c, h, yaw)))
+            {
                 visible.push(index);
             }
         }
