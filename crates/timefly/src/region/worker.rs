@@ -278,12 +278,20 @@ impl Link {
                 Ok(FromWorker::Failed { id, error }) => {
                     self.finished.insert(id, Err(error));
                 }
-                Ok(FromWorker::Memory { bytes }) => {
+                Ok(FromWorker::Memory {
+                    bytes,
+                    live,
+                    peak,
+                    after,
+                }) => {
                     info!(
                         mib = bytes >> 20,
+                        live_mib = live >> 20,
+                        peak_mib = peak >> 20,
+                        after,
                         grids = self.keys.len(),
                         eras = self.eras.len(),
-                        "region worker memory grew"
+                        "region worker memory"
                     );
                     self.memory = self.memory.max(bytes);
                 }

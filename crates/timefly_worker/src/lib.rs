@@ -102,6 +102,10 @@ pub struct Engine {
     running: Option<Running>,
     /// Tables sent one per message ahead of the setup, which publishes them.
     tables: Option<TableBatch>,
+    /// What it did last, for memory reports.
+    last: &'static str,
+    /// How many passes and regions it has finished.
+    finished: u64,
 }
 
 fn setup(s: Setup, sent: Option<TableBatch>) -> Result<(Arc<Timeline>, Arc<CrustModel>), String> {
@@ -141,6 +145,15 @@ impl Engine {
                     FromWorker::SetupFailed(format!("unreadable message: {e}")).to_bytes(),
                 ];
             }
+        };
+        self.last = match &message {
+            ToWorker::Table { .. } => "table",
+            ToWorker::Setup(_) => "setup",
+            ToWorker::Grids { .. } => "grids",
+            ToWorker::KeepEras(_) => "keep eras",
+            ToWorker::Pass(_) => "pass queued",
+            ToWorker::Generate(_) => "region queued",
+            ToWorker::Cancel { .. } => "cancel",
         };
         match message {
             ToWorker::Table { path, bytes } => {
@@ -252,9 +265,17 @@ impl Engine {
                     None => break,
                 },
             };
+            self.last = if running.id.is_some() {
+                "region"
+            } else {
+                "pass"
+            };
             let t = clock();
             let poll = running.future.as_mut().poll(&mut cx);
             running.ms += clock() - t;
+            if poll.is_ready() {
+                self.finished += 1;
+            }
             match poll {
                 Poll::Pending => self.running = Some(running),
                 Poll::Ready(Outcome::Pass(age, result)) => {
@@ -311,6 +332,16 @@ impl Engine {
     /// How many grids it holds.
     pub fn grids(&self) -> usize {
         self.inputs.grids.len()
+    }
+
+    /// What it did last ("setup", "grids", "pass", "region", …), for memory reports.
+    pub fn last(&self) -> &'static str {
+        self.last
+    }
+
+    /// How many passes and regions it has finished.
+    pub fn finished(&self) -> u64 {
+        self.finished
     }
 }
 

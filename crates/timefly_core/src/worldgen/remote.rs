@@ -136,9 +136,14 @@ pub enum FromWorker {
         id: u32,
         error: String,
     },
-    /// The worker's wasm memory, in bytes, sent when it grows (for reports).
+    /// The worker's memory, sent when its wasm memory grows or it finishes a pass or region
+    /// (for reports): `bytes` of wasm memory, `live` bytes allocated now, the `peak` allocated
+    /// since the last report, and what it did `after` which it reports.
     Memory {
         bytes: u64,
+        live: u64,
+        peak: u64,
+        after: String,
     },
 }
 
@@ -720,9 +725,17 @@ impl FromWorker {
                 w.u32(*id);
                 w.str(error);
             }
-            FromWorker::Memory { bytes } => {
+            FromWorker::Memory {
+                bytes,
+                live,
+                peak,
+                after,
+            } => {
                 header(&mut w, MEMORY);
                 w.u64(*bytes);
+                w.u64(*live);
+                w.u64(*peak);
+                w.str(after);
             }
         }
         w.0
@@ -771,7 +784,12 @@ impl FromWorker {
                 id: r.u32()?,
                 error: r.string()?,
             },
-            MEMORY => FromWorker::Memory { bytes: r.u64()? },
+            MEMORY => FromWorker::Memory {
+                bytes: r.u64()?,
+                live: r.u64()?,
+                peak: r.u64()?,
+                after: r.string()?,
+            },
             _ => return Err(GridDecodeError::Invalid("message tag")),
         };
         finish(r, message)
@@ -1083,7 +1101,12 @@ mod tests {
                 id: 2,
                 error: "grid 3 was never sent".into(),
             },
-            FromWorker::Memory { bytes: 512 << 20 },
+            FromWorker::Memory {
+                bytes: 512 << 20,
+                live: 300 << 20,
+                peak: 400 << 20,
+                after: "region".into(),
+            },
         ] {
             let back = FromWorker::from_bytes(&m.to_bytes()).unwrap();
             assert_eq!(format!("{back:?}"), format!("{m:?}"));
