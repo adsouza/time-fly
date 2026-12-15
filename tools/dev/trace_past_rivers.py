@@ -12,7 +12,8 @@ meanders: an offset across it of MEANDER_M times a fixed sum of sines (MEANDER_W
 from the river's name), faded to nothing within MEANDER_FADE_M of each waypoint so the course
 still passes its towns and the detours still meet today's course. Then it is simplified to
 SIMPLIFY_DEG and rounded to 0.001 degrees. A ``"detour"`` starts and ends on points of today's
-course of its name (rivers_today.json), and the game splices it into that course.
+course of its name (rivers_today.json), on one piece of it or on two, and the game splices it
+into that course.
 
 Run from the repository root, with the raw ETOPO file fetched:
 
@@ -190,10 +191,13 @@ def main(table_path, etopo_path):
         pts = rdp(pts, SIMPLIFY_DEG)
         pts[0], pts[-1] = ways[0], ways[-1]
         if river.get("detour"):
-            ends = [list(ways[0]), list(ways[-1])]
-            assert any(
-                all(e in r["points"] for e in ends) for r in today if r["name"] == river["name"]
-            ), f"{river['name']}: the detour's ends are not on today's course"
+            # Both ends on today's course of its name: on one piece, or on two pieces of it
+            # (the game follows the pieces between them).
+            pieces = [r["points"] for r in today if r["name"] == river["name"]]
+            for e in [list(ways[0]), list(ways[-1])]:
+                assert any(e in pts for pts in pieces), (
+                    f"{river['name']}: the detour's end {e} is not on today's course"
+                )
         out = []
         for p in pts:
             q = [round(p[0], 3), round(p[1], 3)]

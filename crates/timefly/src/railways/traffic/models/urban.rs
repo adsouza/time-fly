@@ -1,7 +1,7 @@
 //! Rail contact is y=0 for both wheelsets and overhead hangers.
 use super::{
     Car::{self, *},
-    Paint, block,
+    Model, Paint, block,
 };
 use bevy::prelude::*;
 

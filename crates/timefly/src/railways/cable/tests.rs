@@ -1,5 +1,6 @@
 use super::*;
 use timefly_core::region::frame::RegionFrame;
+use timefly_core::transport::cable::Line;
 
 fn line(id: u32) -> Line {
     lines().find(|l| l.id == id).unwrap()
@@ -50,9 +51,9 @@ fn every_baked_line_has_visible_rails_and_a_moving_car() {
     let mut seen = HashSet::new();
     for l in lines() {
         assert!(seen.insert(l.id));
-        assert!(l.active(CalendarYear::PRESENT));
+        assert!(l.runs(CalendarYear::PRESENT));
         if l.opened == 0 {
-            assert!(!l.active(CalendarYear(PRESENT_YEAR_CE - 1)));
+            assert!(!l.runs(CalendarYear(PRESENT_YEAR_CE - 1)));
         }
         let car = fit(&l);
         assert!(
@@ -96,7 +97,7 @@ fn dated_cable_lines_open_and_turn_at_their_terminals() {
         (1378977865, 1892),
     ] {
         let l = line(id);
-        assert!(!l.active(CalendarYear(year - 1)) && l.active(CalendarYear(year)));
+        assert!(!l.runs(CalendarYear(year - 1)) && l.runs(CalendarYear(year)));
         let car = fit(&l);
         assert!(car.mesh().count_vertices() > 100);
         let leg = car.travel + DWELL;

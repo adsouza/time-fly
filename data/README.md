@@ -1100,8 +1100,13 @@ ends held) and given meanders (550 m across, a fixed sum of sines of 3.6, 6.1 an
 wavelength with phases from the river's name, faded out within 2.5 km of each waypoint), then
 simplified to 0.0007° and rounded to 0.001°:
 `uv run --project tools/bake python tools/dev/trace_past_rivers.py data/hydrology/rivers_past.json data/raw/etopo/ETOPO_2022_v1_60s_N90W180_surface.nc`.
-A pass whose age falls in a course's span burns it as it burns today's courses: a detour in place
-of the stretch of today's course between its ends, a whole course after today's. The regions draw
+Sumer's Euphrates (owner, 2026-12-15, R48) runs from today's course above Sippar past Kish,
+Nippur, Shuruppak, Uruk and Ur, 3500–1720 BCE. A pass whose age falls in a course's span burns it
+as it burns today's courses: a detour in place of the stretch of today's course between its ends,
+a whole course after today's. The table breaks a river into pieces at its junctions, and a
+detour's ends may lie on two of them (the Euphrates' first and third): the piece it leaves ends
+along it, the piece it rejoins starts at its last point, and the pieces between run dry, as do
+today's courses it names in `"dries"` (channels cut later, such as the Shatt al Hillah). The regions draw
 a river along the era's courses, past ones included (`hydrology::course_lines::course_lines_at`).
 The ridged steps (`ridged_steps.bin`) are baked from today's courses only.
 

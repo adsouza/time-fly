@@ -706,7 +706,7 @@ impl Placement {
             && (source
                 .rails
                 .as_ref()
-                .is_some_and(|rails| rails.overlaps_building(f))
+                .is_some_and(|rails| rails.overlaps_footprint(f.centre, f.half, f.yaw))
                 || skyline.overlaps(f)
                 || survey.blocks.overlaps(f)
                 || survey.generated_only.overlaps(f)))
@@ -1140,7 +1140,7 @@ impl TileJob {
                 || source
                     .rails
                     .as_ref()
-                    .is_some_and(|rails| rails.overlaps_building(&core))
+                    .is_some_and(|rails| rails.overlaps_footprint(core.centre, core.half, core.yaw))
                 || source.works.reserved(x, z)
                 || source
                     .works

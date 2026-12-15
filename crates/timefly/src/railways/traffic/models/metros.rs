@@ -2,7 +2,7 @@
 //! cab is turned by the dispatcher, so all gangways meet at the couplers.
 use super::{
     Car::{self, *},
-    Paint, block, taper,
+    Model, Paint, block, taper,
 };
 use bevy::prelude::*;
 
