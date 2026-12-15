@@ -1,11 +1,8 @@
 //! Small details on the lower sandy foreshore, visible only within eight metres.
-use super::PlantView;
 use crate::geometry::{Builder, oval, taper};
-use crate::{
-    render_origin::{RenderOrigin, RenderOriginSystems},
-    ships::shade_floor_emissive,
-    terrain::TERRAIN_LAYER,
-};
+use crate::render_origin::{RenderOrigin, RenderOriginSystems};
+use crate::scene::PlantView;
+use crate::scene::{TERRAIN_LAYER, shade_floor_emissive};
 use bevy::{
     camera::visibility::{RenderLayers, VisibilityRange},
     math::DVec3,

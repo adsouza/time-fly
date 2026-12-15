@@ -196,33 +196,33 @@ STATE_LAYER = ("application", "time", "clock", "fly_camera", "globe_flight", "fl
 ADAPTERS = ("asset_retry", "data", "downloads", "grid_load", "hydro", "landuse", "resume", "settings",
             "storage", "window_memory", "work")
 PRESENTATION = ("aerialways", "airports", "art", "audio", "boulders", "cloud", "clusters", "creature", "geometry",
-                "globe", "idle_views", "landmarks", "plants", "railways", "scatter", "settlement", "ships", "sky", "terrain",
-                "textures", "ui", "volcano", "voxel", "water", "wildlife")
+                "globe", "idle_views", "landmarks", "plants", "railways", "scatter", "scene", "settlement", "ships", "sky", "terrain",
+                "textures", "ui", "volcano", "voxel", "warmup", "water", "wildlife")
 SHELL_SUPPORT = ("args", "bench", "build_features", "check_data", "diagnostics", "gpu", "hydro_check",
                  "ridged_bake", "tables", "task_pools", "world_consistency")
 SHELL_LAYERS = set(STATE_LAYER) | set(ADAPTERS) | set(PRESENTATION) | set(SHELL_SUPPORT)
 ADAPTER_SEAMS = {
     # Resume checks `GlobeRenderStatus` so it only autosaves once the globe is interactive.
-    "resume.rs": {"globe"},
+    "resume.rs": {"scene"},
 }
 LAYER_SEAMS = {
     # The place shown is the scene's region, which differs from the active one during a replace.
     "application/position.rs": {"terrain"},
     # A bug shot's repro restores the globe and terrain cameras it captured.
-    "application/snapshot.rs": {"globe", "terrain"},
+    "application/snapshot.rs": {"globe", "scene", "terrain"},
     # Input yields to the pointer over UI, and picks its target on the drawn globe and terrain.
     "flight_input/mod.rs": {"ui"},
-    "flight_input/target.rs": {"globe", "terrain"},
+    "flight_input/target.rs": {"scene", "terrain"},
     # The flies collide with what is drawn: the terrain surface, the plants' trunks, the
     # creature's body, and the globe's drawn height.
     "fly_camera/chase.rs": {"terrain"},
-    "fly_camera/mod.rs": {"creature", "plants", "terrain"},
-    "globe_flight.rs": {"creature", "globe", "terrain"},
+    "fly_camera/mod.rs": {"creature", "scene", "terrain"},
+    "globe_flight.rs": {"creature", "globe", "scene", "terrain"},
     # The launch flags pick a place on the loaded globe.
-    "region/launch.rs": {"globe"},
+    "region/launch.rs": {"scene"},
     # Navigation holds the swap until the terrain scene and plant tiles are ready, and drives the
     # cloud it fades through.
-    "region/navigate/mod.rs": {"cloud", "plants", "terrain"},
+    "region/navigate/mod.rs": {"cloud", "plants", "scene", "terrain"},
 }
 
 # The shell speaks the ubiquitous language: a game age is a `YearsBp`, and dates go through
@@ -276,34 +276,9 @@ UNTYPED_PARAM_FILES = ("landmarks/blocks.rs",)
 
 # Presentation modules import each other freely, but not both ways: a pair that imports each
 # other is one module split in two, or shares a piece that belongs in a module of its own (review
-# 3 §2.1). These pairs still do, each to be untangled; the list only shrinks, and a pair that no
-# longer imports both ways must leave it.
-PRESENTATION_CYCLES = {
-    ("audio", "ui"),
-    ("boulders", "plants"),
-    ("boulders", "terrain"),
-    ("cloud", "globe"),
-    ("cloud", "terrain"),
-    ("creature", "globe"),
-    ("creature", "terrain"),
-    ("globe", "terrain"),
-    ("globe", "ui"),
-    ("plants", "railways"),
-    ("plants", "settlement"),
-    ("plants", "ships"),
-    ("plants", "terrain"),
-    ("plants", "voxel"),
-    ("plants", "wildlife"),
-    ("railways", "settlement"),
-    ("railways", "terrain"),
-    ("scatter", "terrain"),
-    ("settlement", "ships"),
-    ("settlement", "wildlife"),
-    ("ships", "wildlife"),
-    ("sky", "terrain"),
-    ("terrain", "volcano"),
-    ("terrain", "water"),
-}
+# 3 §2.1). What the features share lives in `scene` (review 3 F5), which imports no other
+# presentation module, so it can never close a cycle.
+SHARED_PRESENTATION = "scene"
 
 # The benches drive the game from outside: production code never reads them (review 3 §2.1).
 BENCH_IMPORTERS = ("bench/", "lib.rs", "main.rs", "args.rs")
@@ -699,13 +674,13 @@ def violations(core_root=CORE, app_root=APP, flow_root=FLOW, check_shell_modules
         for b in shell_imports.get(a, ())
         if a < b and b in PRESENTATION and a in shell_imports.get(b, ())
     }
-    for a, b in sorted(cycles - PRESENTATION_CYCLES):
-        yield f"presentation modules {a} and {b} import each other; move what they share into its own module"
+    for a, b in sorted(cycles):
+        yield f"presentation modules {a} and {b} import each other; move what they share into {SHARED_PRESENTATION}"
+    for target in sorted(shell_imports.get(SHARED_PRESENTATION, set()) & set(PRESENTATION)):
+        yield f"{SHARED_PRESENTATION} imports {target}; the shared module imports no feature (move the piece into it)"
     if check_shell_modules:
         for key in sorted(fat_slimmed):
             yield f"FAT_SYSTEMS lists {key}, which is no longer fat; remove it"
-        for a, b in sorted(PRESENTATION_CYCLES - cycles):
-            yield f"PRESENTATION_CYCLES lists {a} and {b}, which no longer import each other; remove the pair"
         for seams in (LAYER_SEAMS, ADAPTER_SEAMS):
             for file, targets in seams.items():
                 for target in sorted(targets):
@@ -896,6 +871,7 @@ def check_negative_examples():
         )
         (app / "src/airports.rs").write_text("use crate::art::Palette;")
         (app / "src/art.rs").write_text("fn hangar() -> crate::airports::Hangar { todo!() }")
+        (app / "src/scene.rs").write_text("use crate::ships::Hull;")
         (app / "src/braces.rs").write_text(
             "#[cfg(test)] mod tests { fn t() { let open = \"{\"; let c = '{'; /* { */ } } "
             "fn go(next: ResMut<NextState< crate::region::RegionState >>) {}"
@@ -957,7 +933,8 @@ def check_negative_examples():
             "railways.rs: `year: i32` should be a CalendarYear (YearsBp::year)",
             "railways.rs: `calendar_year().floor() as i32` should be a CalendarYear (YearsBp::year)",
             "railways.rs cannot import bench; a bench drives the game, the game never reads it",
-            "presentation modules airports and art import each other; move what they share into its own module",
+            "presentation modules airports and art import each other; move what they share into scene",
+            "scene imports ships; the shared module imports no feature (move the piece into it)",
             "landmarks/towers.rs: `Map<String, Value>` reads landmark params untyped; build from the core's Params",
             "landmarks/towers.rs: `.params[` reads landmark params untyped; build from the core's Params",
             "landmarks/towers.rs: `.params.get(` reads landmark params untyped; build from the core's Params",

@@ -36,7 +36,6 @@ pub mod material;
 mod noise_quality;
 pub mod render_scale;
 pub mod view;
-pub mod warmup;
 
 use std::sync::Arc;
 
@@ -57,6 +56,7 @@ use tracing::instrument;
 
 use crate::region::ActiveRegion;
 use crate::render_origin::{RenderOrigin, add_render_origin};
+use crate::scene::{RegionCamera, TERRAIN_LAYER, full_sun_illumination};
 use clearings::{TerrainClearings, clearing_slots};
 use coarse_paint::{COARSE_PAINT_NOISE, gradient_cache};
 use material::{
@@ -68,11 +68,8 @@ use material::{
 pub use noise_quality::{NoiseQuality, NoiseTally, WEB_NOISE_SIMPLIFY_BELOW_FPS};
 pub use render_scale::{RenderScale, ScaleTally};
 use render_scale::{add_render_scale, measure_frame_load, update_quality_ladder};
-use view::{RegionCamera, apply_view_ranges, fly_view_ranges, spawn_region_view, sync_region_view};
+use view::{apply_view_ranges, fly_view_ranges, spawn_region_view, sync_region_view};
 
-/// The render layer of the terrain, the region camera and the region's sun (the globe uses
-/// layers 0–3).
-pub const TERRAIN_LAYER: usize = 4;
 /// The most patches drawn at once: the patch buffer's slots and the pool's ceiling. Above
 /// [`select_patches_into`]' worst case for any camera over the region from half a metre above the
 /// ground up (`the_patch_budget_holds_over_a_sweep`; M4 Task 2's twenty levels of 16 quads,
@@ -125,13 +122,13 @@ impl Default for TerrainOptions {
 /// region's frame (planet position) and prevailing wind for the dunes, and whether the dunes are
 /// drawn at all.
 pub fn look_for(grid: &RegionGrid, options: TerrainOptions) -> TerrainLook {
-    let (era, biome) = crate::sky::region_look(grid);
-    let (zenith, _, _) = crate::sky::sky_tint(era, biome);
+    let (era, biome) = crate::scene::region_look(grid);
+    let (zenith, _, _) = crate::scene::sky_tint(era, biome);
     let z = zenith.to_linear();
     let mut look = terrain_look(
         Vec3::new(z.red, z.green, z.blue),
-        view::full_sun_illumination(),
-        crate::sky::centre_lat_deg(grid),
+        full_sun_illumination(),
+        crate::scene::centre_lat_deg(grid),
         grid.spec.sea_level_anomaly_m as f32,
         &grid.spec.frame(),
         options.dunes,
@@ -601,7 +598,7 @@ fn scene_action(region: Option<&Arc<RegionGrid>>, scene: Option<&Arc<RegionGrid>
 }
 
 /// The region's textures, by field.
-struct FieldImages {
+pub(crate) struct FieldImages {
     inner_height: Handle<Image>,
     apron_height: Handle<Image>,
     inner_surface: Handle<Image>,
@@ -609,8 +606,8 @@ struct FieldImages {
     inner_ecology: Handle<Image>,
     apron_ecology: Handle<Image>,
     landuse: Handle<Image>,
-    inner_water: Handle<Image>,
-    apron_water: Handle<Image>,
+    pub(crate) inner_water: Handle<Image>,
+    pub(crate) apron_water: Handle<Image>,
 }
 
 /// The bytes of a region's field textures: what one upload copies to the GPU (each texture once
@@ -635,7 +632,7 @@ pub fn field_texture_bytes(grid: &RegionGrid) -> usize {
 }
 
 #[instrument(level = "debug", skip_all, fields(inner = grid.inner.res(), apron = grid.apron.res()))]
-fn upload_fields(grid: &RegionGrid, images: &mut Assets<Image>) -> FieldImages {
+pub(crate) fn upload_fields(grid: &RegionGrid, images: &mut Assets<Image>) -> FieldImages {
     let [inner_water, apron_water] = upload_water(grid, images);
     let [
         inner_height,
@@ -793,7 +790,7 @@ fn build_scene(
         &fields,
         &palette,
         &buffer,
-        buffers.add(crate::railways::empty_cuts()),
+        buffers.add(material::no_rail_cuts()),
         volcanic_features.clone(),
         look_for(grid, options),
     ));
@@ -836,7 +833,7 @@ fn build_scene(
 /// The patch buffer: the header, up to [`MAX_TERRAIN_PATCHES`] instances, then the settlement
 /// clearings' section ([`clearings`], empty until the settlements set it) and the ground marks'
 /// ([`marks`], empty until the patches are first written for the region).
-fn patch_buffer(params: &TerrainParams, instances: &[PatchInstance]) -> ShaderBuffer {
+pub(crate) fn patch_buffer(params: &TerrainParams, instances: &[PatchInstance]) -> ShaderBuffer {
     let mut bytes = terrain_buffer_bytes(params, instances, MAX_TERRAIN_PATCHES);
     bytes.extend_from_slice(bytemuck::cast_slice(&clearing_slots(&[], [0.0; 2])));
     bytes.extend_from_slice(bytemuck::cast_slice(&marks::mark_slots(&[])));
@@ -860,7 +857,7 @@ pub(crate) fn volcanic_buffer(
 
 /// The terrain's material over a region's textures (shared with the pipeline warm-up, so its
 /// pipeline keys match).
-fn terrain_material(
+pub(crate) fn terrain_material(
     fields: &FieldImages,
     palette: &Handle<Image>,
     buffer: &Handle<ShaderBuffer>,

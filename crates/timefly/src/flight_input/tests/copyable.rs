@@ -8,7 +8,7 @@ use bevy::picking::backend::HitData;
 use bevy::picking::hover::{HoverMap, update_is_hovered};
 use bevy::picking::pointer::PointerId;
 
-use crate::globe::GlobeRenderStatus;
+use crate::scene::GlobeRenderStatus;
 use crate::ui::copyable::CopyableMessage;
 use crate::ui::status::{StatusText, StatusUiPlugin};
 

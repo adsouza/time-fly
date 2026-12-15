@@ -1,7 +1,7 @@
 //! Rooftop kites. The tile owns the lines and paper sails, so streaming and
 //! render-origin changes move them with the buildings they belong to.
 use super::tiles::TileLayout;
-use crate::terrain::TERRAIN_LAYER;
+use crate::scene::TERRAIN_LAYER;
 use bevy::{
     asset::RenderAssetUsages,
     camera::visibility::{RenderLayers, VisibilityRange},

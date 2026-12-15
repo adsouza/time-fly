@@ -103,7 +103,7 @@ impl Body {
 }
 
 #[derive(Default, Resource)]
-pub(super) struct Mobile(pub Vec<Obstacle>);
+pub(crate) struct Mobile(pub Vec<Obstacle>);
 
 /// A car transform is relative to the track anchor with an identity parent.
 /// It is ready in Update, before global transform propagation.
@@ -117,7 +117,7 @@ type PosedBody<'a> = (
     Option<(&'a TrackOrigin, &'a Transform, &'a Visibility)>,
 );
 
-pub(super) fn collect(
+pub(crate) fn collect(
     time: Option<Res<Time<Virtual>>>,
     mut last_delta: Local<f32>,
     fly: Option<Res<FlyState>>,
@@ -155,6 +155,36 @@ pub(super) fn collect(
             body.previous = None;
         }
     }
+}
+
+/// Keep the lower left and right limbs separate, and split the rest along
+/// the animal's long axis. In particular a stretched neck or a trailing tail
+/// should not block the whole space underneath it. Tiny details use one box.
+pub(crate) fn animal_body(mesh: &Mesh) -> Body {
+    let (lo, hi) = mesh
+        .attribute(Mesh::ATTRIBUTE_POSITION)
+        .unwrap()
+        .as_float3()
+        .unwrap()
+        .iter()
+        .fold((Vec3::MAX, Vec3::MIN), |(a, b), &p| {
+            (a.min(p.into()), b.max(p.into()))
+        });
+    let span = hi - lo;
+    if span.max_element() < 0.4 {
+        return Body::grouped::<1>(mesh, |_| 0);
+    }
+    Body::from_triangles::<14>(mesh, |[a, b, c]| {
+        let p = (a + b + c) / 3.;
+        let x = ((p.x - lo.x) / span.x.max(0.001)).clamp(0., 0.999);
+        // A hip-to-knee triangle can have its centre above the belly.
+        // Classify by the lowest vertex so the knee never expands a torso box.
+        if a.y.min(b.y).min(c.y) < lo.y + span.y * 0.38 {
+            (x * 4.) as usize * 2 + usize::from(p.z > (lo.z + hi.z) * 0.5)
+        } else {
+            8 + (x * 6.) as usize
+        }
+    })
 }
 
 #[cfg(test)]

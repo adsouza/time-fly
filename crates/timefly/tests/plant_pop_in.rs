@@ -28,14 +28,14 @@ use timefly::bench::region::path::low_agl_m;
 use timefly::bench::region::{LOW_FLIGHT_REGIONS, LowPath, SCRIPT_SECS, Segment};
 use timefly::data::{GlobeDataPlugin, GlobeLoadState};
 use timefly::fly_camera::flight_surface_m;
-use timefly::plants::thinning::{NO_CAP_M, class_end_m, plant_fade, thin_look, thin_start_m};
+use timefly::plants::thinning::{class_end_m, plant_fade, thin_look, thin_start_m};
 use timefly::plants::tiles::{PlantTiles, TileKey, web_plant_budget};
-use timefly::plants::{
-    PlantMaterial, PlantSettings, PlantTier, PlantView, add_headless_plant_systems,
-};
+use timefly::plants::{PlantMaterial, PlantSettings, add_headless_plant_systems};
 use timefly::region::launch::launch_request;
 use timefly::region::{ActiveRegion, GenMode, RegionPlugin, RegionState};
 use timefly::scatter::ScatterMaterial;
+use timefly::scene::NO_CAP_M;
+use timefly::scene::{PlantTier, PlantView};
 use timefly_core::terrain::LodSettings;
 use timefly_core::vegetation::kinds::SizeClass;
 
@@ -252,8 +252,7 @@ fn low_path_plant_pop_in() {
                     // Inside the solid part of one of its LOD ranges (3D) a frame earlier, not
                     // in a dithered LOD band.
                     let d3_then = at.distance(prev_camera) as f32;
-                    let margin =
-                        0.2 * timefly::plants::tier::full_mesh_range_m(class).unwrap_or(end);
+                    let margin = 0.2 * timefly::scene::full_mesh_range_m(class).unwrap_or(end);
                     let solid = tile.pools.iter().any(|p| {
                         let [lo, hi] = p.lod_m;
                         let lo = if lo > 0.0 { lo + margin } else { 0.0 };

@@ -4,7 +4,7 @@ mod models;
 mod route;
 
 use super::{FlyState, RegionGrid, ScatterAnchor, TERRAIN_LAYER, TerrainScene};
-use crate::plants::obstacles::mobile::TrackOrigin;
+use crate::scene::obstacles::mobile::TrackOrigin;
 use bevy::{camera::visibility::RenderLayers, math::DVec3, prelude::*};
 use models::{
     Car::{self, *},
@@ -520,7 +520,7 @@ mod tests {
                     for &car in &run.cars {
                         assert!(
                             world
-                                .get::<crate::plants::obstacles::mobile::Body>(car)
+                                .get::<crate::scene::obstacles::mobile::Body>(car)
                                 .is_some()
                         );
                         assert_eq!(world.get::<TrackOrigin>(car).unwrap().0, view.origin.xz());

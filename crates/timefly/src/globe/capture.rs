@@ -27,16 +27,14 @@ use timefly_core::region::coarse::frames_needed;
 use timefly_core::region::tiles::TileSet;
 
 use super::clip::{CLIP_ACTIVE_KM, CLIP_MAX_TILES, CLIP_TILE_RADIUS_M, GlobeClip, clip_focus};
-use super::{
-    EARTH_RADIUS_KM, GlobeCamera, GlobeDebugView, GlobeExaggeration, GlobePlugin,
-    GlobeRenderStatus, GlobeScene,
-};
+use super::{EARTH_RADIUS_KM, GlobeDebugView, GlobeExaggeration, GlobePlugin, GlobeScene};
 use crate::data::{GlobeData, GlobeDataPlugin};
 use crate::hydro::climate::{CLIMATE_MANIFEST_PATH, ClimateManifest, climate_table};
 use crate::hydro::job::{HydroInputs, run_parallel};
 use crate::hydro::{HydroCache, HydroStatus};
 use crate::region::globe_tiles::GlobeTileWants;
 use crate::region::tiles::{OVERVIEW_PATH, TILE_MANIFEST_PATH, TileCache, TileManifest, tile_path};
+use crate::scene::{GlobeCamera, GlobeRenderStatus};
 use crate::time::{GlobeTime, GlobeTimeWriter, TimeChangeCause, TimePlugin, nearest_stop};
 use timefly_core::region::clip::Clipmap;
 

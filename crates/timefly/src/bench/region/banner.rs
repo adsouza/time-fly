@@ -166,7 +166,7 @@ mod tests {
 
     #[test]
     fn the_headline_is_bold_and_the_detail_line_is_the_ui_font() {
-        use crate::ui::fonts::FontRole;
+        use crate::scene::fonts::FontRole;
         let mut app = App::new();
         app.add_systems(Startup, spawn_banner);
         app.update();

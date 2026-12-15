@@ -9,7 +9,7 @@
 //!   ([`ScatterAnchor`]) and lowered by the Earth's curvature as seen from the fly, as airfields
 //!   are, with a child per colour of its model ([`Model::meshes`]); the children are swapped as
 //!   the tier changes. Each colour's material carries the shade floor
-//!   ([`crate::ships::shade_floor_emissive`]), so faces turned from the sun are not black.
+//!   ([`crate::scene::shade_floor_emissive`]), so faces turned from the sun are not black.
 //!
 //! A landmark on a pad is seated on the lowest drawn ground under its footprint's centre,
 //! corners and edge midpoints, sunk [`EMBED_M`], so no corner floats; the analytic pad (plan
@@ -112,15 +112,13 @@ use timefly_core::terrain::{LodSettings, curvature_drop_m, drawn_ground_m};
 
 use crate::application::flight::FlyState;
 use crate::scatter::ScatterAnchor;
-use crate::terrain::{TERRAIN_LAYER, TerrainScene, TerrainSceneSystems};
+use crate::scene::TERRAIN_LAYER;
+use crate::scene::obstacles::LandmarkObstacles;
+use crate::terrain::{TerrainScene, TerrainSceneSystems};
 use models::{Lod, Model};
 
 /// Colliders are handed to the fly within this distance (m) of a footprint.
 pub const COLLIDER_RANGE_M: f64 = 400.0;
-
-/// The landmarks' boxes near the fly, merged into its obstacles each frame.
-#[derive(Resource, Default)]
-pub struct LandmarkObstacles(pub Vec<Obstacle>);
 
 /// Draws the region's landmarks.
 pub struct LandmarksPlugin;
@@ -241,7 +239,7 @@ pub fn material([r, g, b]: [u8; 3]) -> StandardMaterial {
     let colour = Color::srgb_u8(r, g, b);
     StandardMaterial {
         base_color: colour,
-        emissive: crate::ships::shade_floor_emissive(colour),
+        emissive: crate::scene::shade_floor_emissive(colour),
         perceptual_roughness: 0.92,
         reflectance: 0.2,
         ..default()

@@ -20,7 +20,7 @@ use bevy::shader::ShaderRef;
 
 use super::kits::{KitFamily, MAX_KIT_MATERIALS};
 use super::textures::{KIT_TEXTURE_M, Surface};
-use crate::terrain::view::full_sun_illumination;
+use crate::scene::full_sun_illumination;
 
 /// `settlement.wesl`: the settlement's vertex and fragment shaders.
 pub const SETTLEMENT_SHADER: Handle<Shader> = uuid_handle!("6b1f3a52-8d4e-4c7a-9f20-5e8c1d7b2a64");
@@ -157,7 +157,7 @@ pub fn settlement_material(
 
 /// The least light a wall shows (exposure applied): the boulders' and plants' floor.
 fn shade_floor() -> f32 {
-    crate::boulders::BOULDER_SHADE_FLOOR * full_sun_illumination()
+    crate::scene::BOULDER_SHADE_FLOOR * full_sun_illumination()
 }
 
 /// Registers the shader and the material.

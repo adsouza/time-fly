@@ -13,12 +13,11 @@ use timefly_core::{
     region::tiles::TileSet,
 };
 
-use super::{EARTH_RADIUS_KM, GlobeCamera, GlobeExaggeration, RECENT_LAYER};
-use crate::{
-    application::position::{FlyPlace, ShotWorld},
-    region::tiles::TileCache,
-    ui::fonts::map_font,
-};
+use super::{EARTH_RADIUS_KM, GlobeExaggeration, RECENT_LAYER};
+use crate::application::position::{FlyPlace, ShotWorld};
+use crate::region::tiles::TileCache;
+use crate::scene::GlobeCamera;
+use crate::scene::fonts::map_font;
 
 static CELLS: LazyLock<Vec<(u16, f64, f64)>> = LazyLock::new(|| {
     serde_json::from_str(include_str!(

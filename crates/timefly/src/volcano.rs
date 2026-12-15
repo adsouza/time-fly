@@ -1,13 +1,11 @@
 //! Dated activity follows the region grid, including swaps between stops.
 mod geyser;
 mod lava;
-pub(crate) use geyser::GeyserClearings;
 
-use crate::{
-    fly_camera::{FlyState, FlySystems},
-    scatter::ScatterAnchor,
-    terrain::{TERRAIN_LAYER, TerrainScene, TerrainSceneSystems},
-};
+use crate::fly_camera::{FlyState, FlySystems};
+use crate::scatter::ScatterAnchor;
+use crate::scene::TERRAIN_LAYER;
+use crate::terrain::{TerrainScene, TerrainSceneSystems};
 use bevy::{
     asset::RenderAssetUsages, camera::visibility::RenderLayers, light::NotShadowCaster,
     math::DVec3, mesh::PrimitiveTopology, prelude::*,

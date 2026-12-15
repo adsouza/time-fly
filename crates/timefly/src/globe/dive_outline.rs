@@ -25,10 +25,11 @@ use timefly_core::region::REGION_SIZE_M;
 use timefly_core::region::frame::RegionFrame;
 
 use crate::cloud::{CloudDensity, CloudSystems};
-use crate::creature::FLY_LAYER;
-use crate::globe::{EARTH_RADIUS_KM, GlobeCamera};
+use crate::globe::EARTH_RADIUS_KM;
 use crate::globe_flight::GlobeFlightState;
 use crate::region::navigate::{NavPhase, Navigation, World};
+use crate::scene::FLY_LAYER;
+use crate::scene::GlobeCamera;
 
 /// The outline's colour: bright red, before the cloud's fade.
 pub const OUTLINE_COLOR: Srgba = Srgba::new(1.0, 0.08, 0.08, 1.0);

@@ -1,11 +1,80 @@
-//! The plant tiers and the per-class draw ranges (plan Global Constraints; moved out of
-//! [`tiles`](super::tiles), M4 Task 10): how far each size class draws in each tier, its cap,
-//! its full-mesh range, and the dithered range each of its LODs draws over.
+//! The plant tiers and the per-class draw ranges (plan Global Constraints; moved out of the
+//! plant tiles, M4 Task 10, and into the scene, review 3 F5): how far each size class draws in
+//! each tier, its cap, its full-mesh range, and the dithered range each of its LODs draws over.
+//! The terrain's canopy floor, the boulders and the scatter pools read them too.
 
+use bevy::camera::visibility::VisibilityRange;
 use timefly_core::vegetation::kinds::SizeClass;
 
-use crate::plants::meshes::PlantLod;
-use crate::scatter::ScatterRange;
+/// A plant's level of detail: the full mesh near the fly, the low one (cards) further out,
+/// and for trees the middle one between them: the full tree thinned (a third of its leaf
+/// cards, larger; square bark), so its outline holds where the cards would change it.
+/// (`Mid` is last so `Full` and `Low` keep their indices, which the boulders' meshes use.)
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
+pub enum PlantLod {
+    Full,
+    Low,
+    Mid,
+}
+
+/// How far from the camera a pool's slots draw: their [`VisibilityRange`].
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub enum ScatterRange {
+    /// From the camera out to this distance (m), cut off there: no dithered pipeline.
+    Abrupt(f32),
+    /// From `start_m` to `end_m` (m), fading in and out by Bevy's dither over `margin_m`
+    /// centred on each, so two LODs whose end and start meet share one crossfade band. A start
+    /// of 0 draws from the camera, with no fade in. A dithered range compiles the pipeline with
+    /// `VISIBILITY_RANGE_DITHER`, which the material's shader must apply (`plants.wesl`,
+    /// `scatter.wesl`).
+    Dithered {
+        start_m: f32,
+        end_m: f32,
+        margin_m: f32,
+    },
+}
+
+impl ScatterRange {
+    /// Bevy's range: for `Dithered`, margins `start_m ± margin_m / 2` and `end_m ± margin_m /
+    /// 2`. A start band may not reach behind the camera (start 0, or at least half the margin:
+    /// cut at 0 it would no longer be the band the nearer LOD's end shares) or into the end
+    /// band.
+    pub fn visibility_range(self) -> VisibilityRange {
+        match self {
+            ScatterRange::Abrupt(end_m) => VisibilityRange::abrupt(0.0, end_m),
+            ScatterRange::Dithered {
+                start_m,
+                end_m,
+                margin_m,
+            } => {
+                assert!(
+                    margin_m > 0.0 && start_m < end_m,
+                    "a dithered range needs a margin and a start before its end: {self:?}"
+                );
+                let half = 0.5 * margin_m;
+                assert!(
+                    start_m <= 0.0 || (start_m - half >= 0.0 && start_m + half <= end_m - half),
+                    "a dithered range's start band must lie between the camera and its end band: \
+                     {self:?}"
+                );
+                let start = if start_m <= 0.0 {
+                    0.0..0.0
+                } else {
+                    start_m - half..start_m + half
+                };
+                let range = VisibilityRange {
+                    start_margin: start,
+                    end_margin: end_m - half..end_m + half,
+                    use_aabb: false,
+                };
+                // An end so far out that the margin rounds away would make it abrupt, and the
+                // pipeline would lose the dither its shader expects.
+                assert!(!range.is_abrupt(), "{self:?} rounds to an abrupt range");
+                range
+            }
+        }
+    }
+}
 
 /// The plant tier, chosen at build time: the web draws fewer and nearer plants (design §8 A4).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]

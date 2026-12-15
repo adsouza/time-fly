@@ -9,14 +9,15 @@ use bevy::asset::AssetPlugin;
 use bevy::math::Vec4;
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
-use timefly::plants::meshes::PlantLod;
-use timefly::plants::thinning::{NO_CAP_M, class_end_m, plant_fade};
-use timefly::plants::tiles::{PlantAssets, PlantTiles, PlantView, PoolKey, TileKey, needed_tiles};
-use timefly::plants::{
-    PlantMaterial, PlantSettings, PlantSurface, PlantTier, add_headless_plant_systems,
-};
+use timefly::plants::thinning::{class_end_m, plant_fade};
+use timefly::plants::tiles::{PlantAssets, PlantTiles, PoolKey, TileKey, needed_tiles};
+use timefly::plants::{PlantMaterial, PlantSettings, PlantSurface, add_headless_plant_systems};
 use timefly::region::GenMode;
 use timefly::scatter::{ScatterMaterial, ScatterSet};
+use timefly::scene::NO_CAP_M;
+use timefly::scene::PlantLod;
+use timefly::scene::PlantTier;
+use timefly::scene::PlantView;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
 use timefly_core::region::biome::{BiomeClass, VegetationEra};
@@ -348,7 +349,7 @@ fn the_cap_fades_the_farthest_instances() {
 /// distance).
 fn drawn_trees_unheld(app: &mut App, camera: DVec3, thin: Vec4) -> usize {
     use std::collections::{HashMap, HashSet};
-    use timefly::plants::plant_tag;
+    use timefly::scene::plant_tag;
     let mut sets: HashMap<Entity, HashSet<u32>> = HashMap::new();
     let world = app.world_mut();
     let mut q = world.query::<(Entity, &ScatterSet)>();
@@ -515,7 +516,7 @@ fn the_boulder_cap_fades_the_farthest() {
 #[test]
 fn an_unplaced_tile_gives_no_obstacles() {
     use timefly::fly_camera::{FlyState, Obstacle};
-    use timefly::plants::obstacles::{NearObstacles, OBSTACLE_REACH_M, plant_obstacle};
+    use timefly::scene::obstacles::{NearObstacles, OBSTACLE_REACH_M, plant_obstacle};
     let mut app = plant_app(PlantSettings::default());
     let grid = rainforest();
     let v = view(&grid, 0.0, 0.0, 3.0, DVec2::new(0.0, -1.0));

@@ -3,7 +3,7 @@
 mod landmarks;
 mod spacing;
 
-use crate::globe::GlobeCamera;
+use crate::scene::GlobeCamera;
 use spacing::{GlobeDots, GlobeView};
 use std::sync::{Arc, Weak};
 
@@ -21,9 +21,9 @@ use timefly_core::terrain::blended_surface_m;
 
 use crate::application::position::{FlyPlace, ShotWorld};
 use crate::cloud::CloudDensity;
-use crate::creature::FLY_LAYER;
 use crate::fly_camera::{FlyState, flight_surface_m};
 use crate::render_origin::RenderOrigin;
+use crate::scene::FLY_LAYER;
 use crate::terrain::TerrainScene;
 use crate::terrain::view::view_ranges;
 

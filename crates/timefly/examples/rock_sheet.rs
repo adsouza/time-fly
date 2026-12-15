@@ -38,11 +38,11 @@ use bevy::render::view::screenshot::{Screenshot, ScreenshotCaptured};
 use bevy::window::ExitCondition;
 use bevy::winit::WinitPlugin;
 use timefly::scatter::{ScatterMaterial, ScatterPlugin, ScatterWater, scatter_material};
-use timefly::terrain::material::palette_image;
-use timefly::terrain::view::{
-    REGION_AMBIENT, REGION_EV100, REGION_SKY, REGION_SUN_COLOR, REGION_SUN_DIRECTION,
-    REGION_SUN_LUX,
+use timefly::scene::{
+    REGION_AMBIENT, REGION_EV100, REGION_SUN_COLOR, REGION_SUN_DIRECTION, REGION_SUN_LUX,
 };
+use timefly::terrain::material::palette_image;
+use timefly::terrain::view::REGION_SKY;
 use timefly::voxel::{rock_look, rock_mesh, rock_tag, rock_transform, sea_rock_look};
 use timefly_core::region::biome::{self, BiomeClass, VegetationEra};
 use timefly_core::voxel::{RockFeature, RockKind};

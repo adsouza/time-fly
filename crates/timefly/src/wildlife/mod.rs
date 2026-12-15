@@ -20,17 +20,17 @@ mod llama;
 mod mangroves;
 pub(crate) mod marks;
 mod modern;
-pub(crate) mod peck;
 pub(crate) mod sightings;
 mod snakes;
 mod survey;
-pub(crate) mod tail;
 mod voices;
 use crate::geometry::{Builder, oval, profile, taper};
-use crate::plants::obstacles::mobile::Body;
-use crate::plants::{PlantTiles, PlantView, tiles::PlantTileSystems};
+use crate::plants::PlantTiles;
 use crate::render_origin::{RenderOrigin, RenderOriginSystems};
-use crate::terrain::TERRAIN_LAYER;
+use crate::scene::TERRAIN_LAYER;
+use crate::scene::obstacles::mobile::{Body, animal_body};
+use crate::scene::tail;
+use crate::scene::{PlantTileSystems, PlantView};
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::light::NotShadowCaster;
 use bevy::math::{DVec2, DVec3};
@@ -43,6 +43,19 @@ use timefly_core::vegetation::{
     kinds::SizeClass,
     place::{class_tile_m, near_drawn_water},
 };
+
+/// The animals: their coat material, the land and air animals over the plant tiles, and the sea
+/// animals beside the boats. Added after the plants and the ships, whose tiles and boats they
+/// follow (their systems order by those plugins' sets).
+pub struct WildlifePlugin;
+
+impl Plugin for WildlifePlugin {
+    fn build(&self, app: &mut App) {
+        coat::register(app);
+        install(app);
+        aquatic::install(app);
+    }
+}
 
 pub(super) fn install(app: &mut App) {
     birds::install(app);
@@ -113,35 +126,6 @@ pub(super) struct Pose {
 struct Models {
     parts: Vec<Vec<Part>>,
     land_marks: Vec<marks::Look>,
-}
-/// Keep the lower left and right limbs separate, and split the rest along
-/// the animal's long axis. In particular a stretched neck or a trailing tail
-/// should not block the whole space underneath it. Tiny details use one box.
-pub(crate) fn animal_body(mesh: &Mesh) -> Body {
-    let (lo, hi) = mesh
-        .attribute(Mesh::ATTRIBUTE_POSITION)
-        .unwrap()
-        .as_float3()
-        .unwrap()
-        .iter()
-        .fold((Vec3::MAX, Vec3::MIN), |(a, b), &p| {
-            (a.min(p.into()), b.max(p.into()))
-        });
-    let span = hi - lo;
-    if span.max_element() < 0.4 {
-        return Body::grouped::<1>(mesh, |_| 0);
-    }
-    Body::from_triangles::<14>(mesh, |[a, b, c]| {
-        let p = (a + b + c) / 3.;
-        let x = ((p.x - lo.x) / span.x.max(0.001)).clamp(0., 0.999);
-        // A hip-to-knee triangle can have its centre above the belly.
-        // Classify by the lowest vertex so the knee never expands a torso box.
-        if a.y.min(b.y).min(c.y) < lo.y + span.y * 0.38 {
-            (x * 4.) as usize * 2 + usize::from(p.z > (lo.z + hi.z) * 0.5)
-        } else {
-            8 + (x * 6.) as usize
-        }
-    })
 }
 
 struct Part {
@@ -952,7 +936,7 @@ fn trunks(
         .filter(|t| (t.local_m.xz() - centre).abs().max_element() <= half)
         .map(|t| {
             let radius = if t.kind == PlantKind::Baobab {
-                crate::plants::obstacles::trunk_shares(t.kind, plant_variant(t.seed))
+                crate::scene::obstacles::trunk_shares(t.kind, plant_variant(t.seed))
                     .unwrap()
                     .0
                     * 1.27
@@ -1367,7 +1351,7 @@ mod tests {
             .chain([(bones(), Motion::Still)])
         {
             assert!(mesh.count_vertices() > 0);
-            assert!(crate::ships::shade_floor_emissive(colour).red > 0.);
+            assert!(crate::scene::shade_floor_emissive(colour).red > 0.);
         }
     }
 

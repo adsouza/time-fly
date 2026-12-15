@@ -1,9 +1,12 @@
 //! Close-up fruit plants in clearings and fields. A ground tile owns at
 //! most one, using the seed and footing of a short ground-cover plant.
 mod pumpkin;
-use super::{PlantTiles, PlantView, tiles::PlantTileSystems};
+use super::PlantTiles;
 use crate::geometry::{Builder, coloured_mesh, oval, taper};
-use crate::{render_origin::RenderOriginSystems, scatter::ScatterAnchor, terrain::TERRAIN_LAYER};
+use crate::render_origin::RenderOriginSystems;
+use crate::scatter::ScatterAnchor;
+use crate::scene::TERRAIN_LAYER;
+use crate::scene::{PlantTileSystems, PlantView};
 use bevy::{
     camera::visibility::{RenderLayers, VisibilityRange},
     math::{DVec2, DVec3},
@@ -288,9 +291,11 @@ fn attach(
                 .all(|other| {
                     let radius = if other.kind.class() == SizeClass::Tree {
                         use timefly_core::vegetation::kinds::plant_variant;
-                        let trunk =
-                            super::obstacles::trunk_shares(other.kind, plant_variant(other.seed))
-                                .map_or(0.04, |r| r.0);
+                        let trunk = crate::scene::obstacles::trunk_shares(
+                            other.kind,
+                            plant_variant(other.seed),
+                        )
+                        .map_or(0.04, |r| r.0);
                         trunk * other.height_m
                     } else {
                         0.23 * other.height_m

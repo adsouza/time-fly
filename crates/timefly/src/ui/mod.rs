@@ -1,7 +1,7 @@
 //! The game's UI: the time slider and the key strip above it, the loading/failure status, the
 //! credits overlay, the altitude and frame-rate readouts, the position readout and compass rose,
 //! the measured speed lines, the regional minimap ([`minimap`], `?`), the chronology's captions ([`caption`]),
-//! bug shots, and the copyable messages of [`copyable`], set in the embedded fonts of [`fonts`].
+//! bug shots, and the copyable messages of [`copyable`], set in the embedded fonts of [`crate::scene::fonts`].
 //!
 //! Each plugin keeps its decisions in pure functions (unit-tested directly); the systems only
 //! gather input, call them and apply the result.
@@ -12,7 +12,7 @@ pub mod caption;
 pub mod copyable;
 pub mod credits;
 pub mod crosshair;
-pub mod fonts;
+
 pub mod fps;
 pub mod key_strip;
 pub mod measured_speed;
@@ -32,7 +32,7 @@ use bevy::prelude::*;
 
 pub use caption::CaptionUiPlugin;
 pub use credits::CreditsPlugin;
-pub use fonts::{FontRole, UiFontsPlugin};
+
 pub use fps::FpsOverlayPlugin;
 pub use slider::SliderUiPlugin;
 pub use status::StatusUiPlugin;
@@ -87,7 +87,7 @@ impl Plugin for GameUiPlugins {
             app.add_plugins(copyable::CopyableUiPlugin);
         }
         app.add_plugins((
-            UiFontsPlugin,
+            crate::scene::fonts::UiFontsPlugin,
             SliderUiPlugin,
             StatusUiPlugin,
             CreditsPlugin,
@@ -120,6 +120,9 @@ pub(crate) fn track_pointer_over_ui(
     }
 }
 
+#[cfg(test)]
+#[path = "tests/fonts.rs"]
+mod fonts_tests;
 #[cfg(test)]
 mod tests {
     use super::*;

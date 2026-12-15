@@ -9,9 +9,8 @@ use timefly_core::terrain::{curvature_drop_m, morph_vertex, select_patches};
 use timefly_core::worldgen::generate::{Field, RegionSpec};
 
 use super::*;
-use crate::globe::GlobeCamera;
+use crate::scene::{GlobeCamera, TerrainSun};
 use material::patch_instances;
-use view::TerrainSun;
 
 /// Heights that vary on every axis: a tilted plane plus ripples, about −500 to 2,500 m.
 fn field(res: u32, size_m: f64) -> Field {
@@ -1460,7 +1459,7 @@ fn sky_and_water_follow_the_scene() {
         // The region camera carries the era's fog and the sky-coloured ambient light.
         let camera = world.entity(scene.camera);
         assert!(camera.contains::<DistanceFog>());
-        let (zenith, _, fog) = crate::sky::sky_tint(sky.era, sky.biome);
+        let (zenith, _, fog) = crate::scene::sky_tint(sky.era, sky.biome);
         assert_eq!(camera.get::<DistanceFog>().unwrap().color, fog);
         assert_eq!(camera.get::<AmbientLight>().unwrap().color, zenith);
         // The terrain's look carries the same zenith as its shadow hue.
@@ -1506,7 +1505,7 @@ fn sky_and_water_follow_the_scene() {
             .get::<DistanceFog>()
             .unwrap()
             .color;
-        assert_eq!(fog, crate::sky::sky_tint(sky.era, sky.biome).2);
+        assert_eq!(fog, crate::scene::sky_tint(sky.era, sky.biome).2);
         let look = world
             .resource::<Assets<TerrainMaterial>>()
             .get(&scene.material)

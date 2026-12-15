@@ -56,11 +56,11 @@ use timefly_core::worldgen::generate::RegionGrid;
 use super::frontages::StreetFit;
 use super::kits::{KitTable, shipped_kits};
 use super::meshes::{carthage_court, courtyard_share, height_scale};
-use super::{
-    BUILDING_BLOCK_RANGE_M, BUILDING_FULL_RANGE_M, CITY_BAND_M, CITY_NEAR_RANGE_M, TIER_BAND_M,
-};
-use crate::plants::PlantView;
+use super::{BUILDING_FULL_RANGE_M, CITY_BAND_M, CITY_NEAR_RANGE_M, TIER_BAND_M};
 use crate::region::RegionSnapshotChanged;
+use crate::scene::BUILDING_BLOCK_RANGE_M;
+use crate::scene::PlantView;
+use crate::scene::{SETTLEMENT_TILE_M, SITE_REACH_M};
 use crate::terrain::clearings::{CLEARING_BUCKET_M, TerrainClearings};
 
 /// How far (m) from a region's centre its mapped playgrounds are read.
@@ -73,11 +73,6 @@ pub const MAPPED_PLAYGROUND_CORE: f64 = 0.6;
 /// of the tile to the south, 150–190 m past its edge).
 pub const MAPPED_PLAYGROUND_KEEP_OFF_M: f64 = SITE_REACH_M;
 
-/// A settlement tile's side (m).
-pub const SETTLEMENT_TILE_M: f64 = 4_000.0;
-/// A site's buildings and paths stay within this far (m) of its centre: a plant tile waits for
-/// every settlement tile within this of it.
-pub const SITE_REACH_M: f64 = 2_000.0;
 /// A building's base sits this far (m) below the lowest drawn ground under it.
 pub const BUILDING_EMBED_M: f32 = 0.3;
 /// At most this many tiles are being placed at once (natively).
@@ -1318,7 +1313,7 @@ pub struct ShownTile {
     pub layout: Arc<TileLayout>,
     /// Its reservation field (its sites' footprints and paths).
     pub field: Arc<SettlementField>,
-    /// Its buildings' colliders, one chunk of [`crate::plants::obstacles::BoxObstacles`].
+    /// Its buildings' colliders, one chunk of [`crate::scene::obstacles::BoxObstacles`].
     pub obstacles: Arc<[timefly_core::flight::obstacles::Obstacle]>,
     pub entity: Entity,
     /// Each building's full and block entities, in the layout's order: only while drawn in that
@@ -2193,8 +2188,9 @@ pub(super) mod mapped_neighbour_tests {
 
     #[test]
     fn surveyed_banks_keep_their_grade_and_use_the_ground_paint() {
-        use super::super::industry::{self, PIER_SHORE, SHORE_HEIGHT_M};
+        use super::super::industry::{self, PIER_SHORE};
         use crate::geometry::Builder;
+        use crate::scene::SHORE_HEIGHT_M;
 
         let key = SettlementTileKey { ix: 0, iz: 0 };
         let origin = DVec2::new(400., 0.);

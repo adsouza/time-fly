@@ -1,5 +1,5 @@
 use super::*;
-use crate::plants::PlantView;
+use crate::scene::PlantView;
 use crate::wildlife::{drinking, model_index};
 use std::sync::Arc;
 use timefly_core::deep_time::YearsBp;

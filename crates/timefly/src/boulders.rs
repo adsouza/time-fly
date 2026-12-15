@@ -73,11 +73,13 @@ use timefly_core::worldgen::generate::water::Boulder;
 
 use crate::scatter::{
     SCATTER_MODE_FIELD, SCATTER_MODE_FOAM, SCATTER_MODE_SOLID, ScatterAnchor, ScatterInstance,
-    ScatterKind, ScatterLook, ScatterMaterial, ScatterPool, ScatterRange, ScatterSet, ScatterWater,
+    ScatterKind, ScatterLook, ScatterMaterial, ScatterPool, ScatterSet, ScatterWater,
     scatter_material,
 };
+use crate::scene::BOULDER_SHADE_FLOOR;
+use crate::scene::ScatterRange;
+use crate::scene::full_sun_illumination;
 use crate::terrain::material::{PaletteKind, palette_image};
-use crate::terrain::view::full_sun_illumination;
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
 use crate::water::{WATER_DEPTH_PULL, WATER_F0, WATER_PULL_M, WHITE_WATER, scene_water};
 use bevy::render::storage::ShaderBuffer;
@@ -104,9 +106,6 @@ pub const BOULDER_WET_BAND: f32 = 0.2;
 /// full-detail ground whatever LOD draws them (the module docs give the tolerance at range).
 /// No river has rapids this high on today's Earth.
 pub const BOULDER_MAX_ELEVATION_M: f32 = 7_500.0;
-/// The least light a boulder's face shows, as a share of full sun: the terrain light ramp's
-/// shade band, so a face turned from the sun reads as the terrain's shade, never black.
-pub const BOULDER_SHADE_FLOOR: f32 = 0.16;
 /// Foam collars are drawn out to this distance from the camera (m); farther, a collar is a
 /// pixel or two and the water's own white water stands for it.
 pub const FOAM_COLLAR_VISIBLE_M: f32 = 3_000.0;
@@ -367,7 +366,7 @@ pub fn boulder_instances(grid: &RegionGrid) -> Arc<[ScatterInstance]> {
 /// The boulders' look in `grid`'s region: the palette's rock for the region's look (era and
 /// biome), the jitters and the wetness, the water's depth pull, and the terrain's shade floor.
 pub fn boulder_look(grid: &RegionGrid) -> ScatterLook {
-    let (era, biome) = crate::sky::region_look(grid);
+    let (era, biome) = crate::scene::region_look(grid);
     ScatterLook {
         texel: UVec4::new(
             biome as u32 * 3 + PaletteKind::Rock as u32,
@@ -400,7 +399,7 @@ pub const FIELD_FADE_SHARE: f32 = 0.25;
 ///
 /// [`boulder_lod_radius_m`]: timefly_core::vegetation::place::boulders::boulder_lod_radius_m
 pub fn field_boulder_look(cap_m: f32) -> ScatterLook {
-    use crate::plants::thinning::CAP_BAND_SHARE;
+    use crate::scene::CAP_BAND_SHARE;
     use timefly_core::vegetation::place::boulders::boulder_lod_radius_m;
     let lattice = LodSettings::region();
     let start = |lod: u32| lattice.morph_range_m(lod)[0];
@@ -423,11 +422,7 @@ pub fn field_boulder_look(cap_m: f32) -> ScatterLook {
 /// The field boulders' material over `palette`, binding `water` (its terrain buffer gives the
 /// fade the camera and the ground under it).
 pub fn field_boulder_material(palette: &Handle<Image>, water: &ScatterWater) -> ScatterMaterial {
-    scatter_material(
-        palette,
-        field_boulder_look(crate::plants::thinning::NO_CAP_M),
-        water,
-    )
+    scatter_material(palette, field_boulder_look(crate::scene::NO_CAP_M), water)
 }
 
 /// How much of a field boulder of radius `radius_m` with its origin at `origin` shows, for the
@@ -962,9 +957,9 @@ mod tests {
     use timefly_core::worldgen::generate::{Field, RegionSpec};
 
     use super::*;
-    use crate::globe::GlobeCamera;
     use crate::region::ActiveRegion;
     use crate::scatter::{ScatterSlot, add_scatter_systems};
+    use crate::scene::GlobeCamera;
     use crate::terrain::material::{TerrainMaterial, palette_texel_index};
     use crate::terrain::{TerrainSettings, add_terrain_systems};
     use bevy::camera::visibility::VisibilityRange;
@@ -1996,7 +1991,7 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
     fn the_boulder_look_is_the_regions_rock() {
         let grid = plane_grid(0.0, Vec::new());
         let look = boulder_look(&grid);
-        let (era, biome) = crate::sky::region_look(&grid);
+        let (era, biome) = crate::scene::region_look(&grid);
         let index = look.texel.y as usize * crate::terrain::material::PALETTE_SIZE.x as usize
             + look.texel.x as usize;
         assert_eq!(index, palette_texel_index(era, biome, PaletteKind::Rock));
@@ -2237,7 +2232,7 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
         assert_eq!(SCATTER_MODE_FIELD, 2);
         // The plants' tag layout, as the shader decodes it.
         use timefly_core::region::biome::{BiomeClass, VegetationEra};
-        let tag = crate::plants::plant_tag(BiomeClass::Alpine, VegetationEra::Modern, 0xABC_DEF1);
+        let tag = crate::scene::plant_tag(BiomeClass::Alpine, VegetationEra::Modern, 0xABC_DEF1);
         assert_eq!(tag >> 27, BiomeClass::Alpine as u32);
         assert_eq!((tag >> 24) & 7, VegetationEra::Modern as u32);
         assert_eq!(tag & 0xFF_FFFF, 0xBC_DEF1);
@@ -2249,7 +2244,7 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
     /// with distance; the cap fades it along the ground inside the cap distance.
     #[test]
     fn the_field_fade_follows_the_seating_reach() {
-        use crate::plants::thinning::NO_CAP_M;
+        use crate::scene::NO_CAP_M;
         use timefly_core::vegetation::place::boulders::boulder_reach_m;
         let look = field_boulder_look(NO_CAP_M);
         let lattice = LodSettings::region();

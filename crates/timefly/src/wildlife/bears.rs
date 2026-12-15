@@ -67,7 +67,7 @@ pub(super) fn site(
         ) && (t.local_m.xz() - centre).abs().max_element() < half - 10.
     }) {
         let Some((radius, clear)) =
-            crate::plants::obstacles::trunk_shares(tree.kind, plant_variant(tree.seed))
+            crate::scene::obstacles::trunk_shares(tree.kind, plant_variant(tree.seed))
         else {
             continue;
         };

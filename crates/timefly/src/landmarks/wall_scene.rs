@@ -30,10 +30,12 @@ use timefly_core::terrain::{LodSettings, curvature_drop_m, drawn_ground_m};
 
 use super::models::{FULL_RANGE_M, Lod, MID_RANGE_M, Model};
 use super::walls::piece_model;
-use super::{COLLIDER_RANGE_M, LandmarkObstacles, material};
+use super::{COLLIDER_RANGE_M, material};
 use crate::application::flight::FlyState;
 use crate::scatter::ScatterAnchor;
-use crate::terrain::{TERRAIN_LAYER, TerrainScene};
+use crate::scene::TERRAIN_LAYER;
+use crate::scene::obstacles::LandmarkObstacles;
+use crate::terrain::TerrainScene;
 
 /// The side (m) of the square cells the far wall merges into.
 pub const CELL_M: f64 = 2_000.0;

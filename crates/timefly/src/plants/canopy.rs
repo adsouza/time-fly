@@ -23,15 +23,15 @@ use timefly_core::vegetation::lattice::TileRect;
 use timefly_core::vegetation::place::{Plant, PlantField, TilePlacer};
 use timefly_core::worldgen::generate::RegionGrid;
 
-use super::material::{PlantPart, plant_tag, plant_vertex_colour};
-use super::tiles::{
-    PlantAssets, PlantSettings, PlantTier, PlantTileSystems, PlantTiles, PlantView,
-};
+use super::material::{PlantPart, plant_vertex_colour};
+use super::tiles::{PlantAssets, PlantSettings, PlantTiles};
 use crate::diagnostics::gpu_time::GpuFrameMeasured;
 use crate::render_origin::RenderOriginSystems;
 use crate::scatter::ScatterAnchor;
+use crate::scene::TERRAIN_LAYER;
+use crate::scene::plant_tag;
+use crate::scene::{PlantTier, PlantTileSystems, PlantView};
 use crate::settlement::SettlementTiles;
-use crate::terrain::TERRAIN_LAYER;
 use crate::terrain::render_scale::FrameBudget;
 use timefly_core::settlement::SettlementField;
 

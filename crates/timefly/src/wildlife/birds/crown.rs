@@ -1,11 +1,9 @@
 //! The supporting fork shared by birds and tree mammals.
 use super::{Part, Perch, PerchedAnimal, Seat};
 use crate::geometry::{Builder, profile, shaded_mesh_in, taper};
-use crate::plants::{
-    PlantSurface,
-    meshes::PlantLod,
-    tiles::{PlantAssets, PoolKey},
-};
+use crate::plants::PlantSurface;
+use crate::plants::tiles::{PlantAssets, PoolKey};
+use crate::scene::PlantLod;
 use bevy::{mesh::VertexAttributeValues, prelude::*};
 use timefly_core::vegetation::{kinds::plant_variant, place::Plant};
 

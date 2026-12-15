@@ -22,12 +22,12 @@ use timefly_core::deep_time::{StopCatalog, YearsBp};
 use timefly_core::geo::latlon_to_geo;
 
 use super::TEXT_COLOR;
-use super::fonts::FontRole;
 use super::notices::{DescendingCaption, ReconstructLine};
 use super::position::{FlyPlace, ShotWorld};
 use crate::clock::{LoadClock, add_load_clock};
 use crate::region::navigate::NavigationNotices;
 use crate::region::{RegionEntered, RegionLeft};
+use crate::scene::fonts::FontRole;
 
 /// The caption's font size (px): a little under the dive line's 24.
 pub const CAPTION_FONT_PX: f32 = 22.0;
@@ -236,7 +236,7 @@ fn update_caption(
     if let (Ok((mut t, mut color, mut font, mut back)), Some(line)) = (text.single_mut(), line) {
         if geographic != (back.0 != Color::NONE) {
             *font = if geographic {
-                super::fonts::map_font(16.)
+                crate::scene::fonts::map_font(16.)
             } else {
                 FontRole::Narrative.text_font(CAPTION_FONT_PX)
             };

@@ -28,10 +28,13 @@ use timefly_core::{
     terrain::{blended_water, drawn_ground_m},
 };
 
-use super::industry::{PIER_SHORE, SHORE_HEIGHT_M};
+use super::industry::PIER_SHORE;
 use super::meshes::SurveyWalls;
-use super::tiles::{SITE_REACH_M, SettlementSource, SettlementTileKey};
+use super::tiles::{SettlementSource, SettlementTileKey};
 use crate::geometry::Builder;
+use crate::scene::RoadDecks;
+use crate::scene::SHORE_HEIGHT_M;
+use crate::scene::SITE_REACH_M;
 use timefly_core::flight::obstacles::{Obstacle, SlabBottom};
 
 mod modern;
@@ -1297,34 +1300,13 @@ pub(super) struct Drawn {
 #[derive(Component)]
 pub(super) struct SurveyChunk;
 
-/// The road ribbons actually shown by one survey chunk, in region metres
-/// before curvature. The chunk entity owns their lifetime, including unloads.
-#[derive(Component)]
-pub(crate) struct RoadDecks {
-    pub bounds: Rect,
-    pub faces: Vec<[Vec3; 4]>,
-}
-
-impl RoadDecks {
-    pub fn new(faces: Vec<[Vec3; 4]>) -> Option<Self> {
-        let first = faces.first()?[0].xz();
-        let bounds = faces
-            .iter()
-            .flatten()
-            .fold(Rect::from_corners(first, first), |r, p| {
-                r.union_point(p.xz())
-            });
-        Some(Self { bounds, faces })
-    }
-}
-
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn draw(
     mut commands: Commands,
     mut transforms: Query<&mut Transform, With<SurveyChunk>>,
     terrain: Option<Res<crate::terrain::TerrainScene>>,
     tiles: Res<super::SettlementTiles>,
-    view: Option<Res<crate::plants::PlantView>>,
+    view: Option<Res<crate::scene::PlantView>>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut images: ResMut<Assets<Image>>,
@@ -1417,7 +1399,7 @@ pub(super) fn draw(
         if !obstacles.is_empty() {
             commands
                 .entity(chunk)
-                .insert(crate::plants::obstacles::SurveyObstacles::new(obstacles));
+                .insert(crate::scene::obstacles::SurveyObstacles::new(obstacles));
         }
         if !shore.is_empty()
             && let Some(scene) = terrain.as_deref()
@@ -1426,7 +1408,7 @@ pub(super) fn draw(
                 Mesh3d(meshes.add(shore.mesh())),
                 MeshMaterial3d(scene.material.clone()),
                 bevy::mesh::MeshTag::new(crate::terrain::SURVEY_SHORE_TAG),
-                bevy::camera::visibility::RenderLayers::layer(crate::terrain::TERRAIN_LAYER),
+                bevy::camera::visibility::RenderLayers::layer(crate::scene::TERRAIN_LAYER),
                 // The land overlay must not cast its raised inland edge onto the terrain.
                 bevy::light::NotShadowCaster,
                 ChildOf(chunk),
@@ -1437,7 +1419,7 @@ pub(super) fn draw(
             commands.spawn((
                 Mesh3d(meshes.add(mesh)),
                 MeshMaterial3d(assets.material(kit).clone()),
-                bevy::camera::visibility::RenderLayers::layer(crate::terrain::TERRAIN_LAYER),
+                bevy::camera::visibility::RenderLayers::layer(crate::scene::TERRAIN_LAYER),
                 ChildOf(chunk),
             ));
         }
@@ -1449,7 +1431,7 @@ pub(super) fn draw(
             commands.spawn((
                 Mesh3d(meshes.add(builder.mesh())),
                 MeshMaterial3d(material.clone()),
-                bevy::camera::visibility::RenderLayers::layer(crate::terrain::TERRAIN_LAYER),
+                bevy::camera::visibility::RenderLayers::layer(crate::scene::TERRAIN_LAYER),
                 ChildOf(chunk),
             ));
         }
@@ -1460,7 +1442,7 @@ pub(super) fn draw(
             commands.spawn((
                 Mesh3d(meshes.add(super::roads::concrete::mesh(&concrete))),
                 MeshMaterial3d(material.clone()),
-                bevy::camera::visibility::RenderLayers::layer(crate::terrain::TERRAIN_LAYER),
+                bevy::camera::visibility::RenderLayers::layer(crate::scene::TERRAIN_LAYER),
                 ChildOf(chunk),
             ));
             if !supports.is_empty() {

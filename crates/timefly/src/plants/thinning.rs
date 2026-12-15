@@ -30,19 +30,16 @@ use timefly_core::vegetation::kinds::SizeClass;
 use timefly_core::vegetation::params::{RIPARIAN_GAIN, shrub_per_ha, tree_per_ha};
 
 use crate::plants::material::pcg;
-use crate::plants::meshes::PlantLod;
-use crate::plants::tiles::{PlantTier, full_mesh_range_m, plant_range};
-use crate::scatter::ScatterRange;
+use crate::scene::CAP_BAND_SHARE;
+use crate::scene::PlantLod;
+use crate::scene::ScatterRange;
+use crate::scene::{PlantTier, full_mesh_range_m, plant_range};
 
 /// Mixed into an instance's seed before the thinning's hash, so `u` is not the colour's, the
 /// sway's or the shape's bits. A `plants.wesl` constant.
 pub const THIN_SALT: u32 = 0x7A1C_3E95;
 /// An instance fades out over its threshold distance `× (1 ± THIN_BAND)`.
 pub const THIN_BAND: f32 = 0.12;
-/// The cap's fade band, a share of the cap distance (inside it).
-pub const CAP_BAND_SHARE: f32 = 0.1;
-/// The cap distance when the cap does not bind (m).
-pub const NO_CAP_M: f32 = 1.0e9;
 /// The thinning start is sized so the class's densest table draws at most this share of the
 /// cap at its range.
 pub const THIN_CAP_SHARE: f64 = 0.9;
@@ -186,6 +183,7 @@ pub fn far_look(tier: PlantTier, class: SizeClass) -> Vec4 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::scene::NO_CAP_M;
 
     const PLANTS_WESL: &str = include_str!("../../assets/shaders/plants.wesl");
 

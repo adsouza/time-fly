@@ -15,9 +15,10 @@ use bevy::camera::visibility::RenderLayers;
 use bevy::prelude::*;
 use timefly_core::flight::landing::{draped_ring, mark_radius_m};
 
-use super::{TERRAIN_LAYER, TerrainScene};
+use super::TerrainScene;
 use crate::fly_camera::{FlySystems, LandingSpot, flight_surface_m};
 use crate::render_origin::RenderOrigin;
+use crate::scene::TERRAIN_LAYER;
 
 /// The ring's colour: red, before [`mark_alpha`]'s faintness.
 pub const RING_COLOR: Srgba = Srgba::new(1.0, 0.1, 0.1, 1.0);
@@ -136,9 +137,9 @@ mod tests {
     use crate::region::ActiveRegion;
     use crate::region::navigate::NavPhase;
     use crate::region::navigate::Navigation;
+    use crate::scene::RegionCamera;
     use crate::terrain::add_terrain_systems;
     use crate::terrain::material::TerrainMaterial;
-    use crate::terrain::view::RegionCamera;
 
     const STEP: std::time::Duration = std::time::Duration::from_micros(16_667);
     const GROUND_M: f32 = 100.0;

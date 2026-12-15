@@ -56,11 +56,10 @@ use crate::fly_camera::{
     ChaseGlide, FlyFlourish, FlyTurn, KeyInput, LOOK_RADIANS_PER_PX, MAX_STEP_S, TURN_DEG_PER_S,
     fly_speed,
 };
-use crate::globe::{
-    EARTH_RADIUS_KM, GlobeCamera, GlobeCameraSync, GlobeExaggeration, GlobeExaggerationSync,
-};
+use crate::globe::{EARTH_RADIUS_KM, GlobeCameraSync, GlobeExaggeration, GlobeExaggerationSync};
 use crate::region::RegionState;
 use crate::region::navigate::{NavPhase, Navigation};
+use crate::scene::GlobeCamera;
 use crate::terrain::RegionViewSystems;
 
 /// Trackpad pixels per scroll line.

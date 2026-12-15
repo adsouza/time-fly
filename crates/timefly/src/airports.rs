@@ -1,10 +1,9 @@
 //! Local airfields. Meshes use +X along the runway, +Z towards the apron.
-use crate::{
-    fly_camera::FlyState,
-    geometry::{Builder, coloured_mesh, oval, profile},
-    scatter::ScatterAnchor,
-    terrain::{TERRAIN_LAYER, TerrainScene, TerrainSceneSystems},
-};
+use crate::fly_camera::FlyState;
+use crate::geometry::{Builder, coloured_mesh, oval, profile};
+use crate::scatter::ScatterAnchor;
+use crate::scene::TERRAIN_LAYER;
+use crate::terrain::{TerrainScene, TerrainSceneSystems};
 use bevy::{camera::visibility::RenderLayers, math::DVec3, prelude::*};
 use std::{
     collections::HashMap,

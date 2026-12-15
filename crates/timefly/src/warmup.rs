@@ -69,19 +69,24 @@ use timefly_core::region::{APRON_SIZE_M, REGION_SIZE_M};
 use timefly_core::terrain::{LodSettings, select_patches};
 use timefly_core::worldgen::generate::{Field, RegionGrid, RegionSpec};
 
-use super::material::{TerrainMaterial, TerrainParams, palette_image, patch_instances};
-use super::view::{REGION_SKY, region_camera_parts, region_sun, region_sun_parts};
-use super::{TerrainOptions, grid_mesh, look_for, patch_buffer, terrain_material, upload_fields};
 use crate::boulders::{
     boulder_look, boulder_meshes, boulder_meshes_fine, field_boulder_material,
     foam_collar_material, foam_collar_mesh,
 };
 use crate::cloud::{CloudMaterial, CloudParams};
 use crate::creature::{DragonflyMaterial, body_material, dragonfly_mesh, wing_material};
-use crate::globe::{GlobeRenderStatus, RenderProbe};
+use crate::globe::RenderProbe;
 use crate::plants::material::{PlantMaterial, PlantSurface, plant_card_mesh, plant_material};
-use crate::scatter::{ScatterMaterial, ScatterRange, scatter_material};
-use crate::sky::{SkyMaterial, distance_fog, region_look, sky_params};
+use crate::scatter::{ScatterMaterial, scatter_material};
+use crate::scene::GlobeRenderStatus;
+use crate::scene::ScatterRange;
+use crate::scene::region_look;
+use crate::sky::{SkyMaterial, distance_fog, sky_params};
+use crate::terrain::material::{TerrainMaterial, TerrainParams, palette_image, patch_instances};
+use crate::terrain::view::{REGION_SKY, region_camera_parts, region_sun, region_sun_parts};
+use crate::terrain::{
+    TerrainOptions, grid_mesh, look_for, patch_buffer, terrain_material, upload_fields,
+};
 use crate::water::{WaterMaterial, water_look, water_material};
 use tracing::instrument;
 
@@ -319,12 +324,12 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
     // Every mesh of the region has positions only, as triangle lists: one quad stands in.
     let mesh = meshes.add(grid_mesh(1));
     let layer = RenderLayers::layer(WARMUP_LAYER);
-    let volcanic_features = super::volcanic_buffer(&grid, buffers);
+    let volcanic_features = crate::terrain::volcanic_buffer(&grid, buffers);
     let terrain = terrain_m.add(terrain_material(
         &fields,
         &palette,
         &buffer,
-        buffers.add(crate::railways::empty_cuts()),
+        buffers.add(crate::terrain::material::no_rail_cuts()),
         volcanic_features.clone(),
         // A uniform value doesn't change a pipeline, so the default options warm every one.
         look_for(&grid, TerrainOptions::default()),
@@ -504,7 +509,7 @@ mod tests {
     use crate::cloud::CloudMaterial;
     use crate::creature::{ATTRIBUTE_WING, DragonflyMaterial};
     use crate::plants::PlantMaterial;
-    use crate::terrain::view::RegionCamera;
+    use crate::scene::RegionCamera;
     use bevy::mesh::PrimitiveTopology;
 
     #[test]

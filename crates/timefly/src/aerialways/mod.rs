@@ -3,11 +3,10 @@
 mod model;
 mod path;
 
-use crate::{
-    fly_camera::FlyState,
-    scatter::ScatterAnchor,
-    terrain::{TERRAIN_LAYER, TerrainScene, TerrainSceneSystems},
-};
+use crate::fly_camera::FlyState;
+use crate::scatter::ScatterAnchor;
+use crate::scene::TERRAIN_LAYER;
+use crate::terrain::{TerrainScene, TerrainSceneSystems};
 use bevy::{
     camera::visibility::RenderLayers,
     math::{DVec2, DVec3},

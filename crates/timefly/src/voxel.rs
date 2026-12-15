@@ -56,17 +56,18 @@ use crate::boulders::{
     BOULDER_WET_BAND, BOULDER_WET_DARKEN, FIELD_FADE_SHARE, boulder_look, field_boulder_look,
     scene_scatter_water,
 };
-use crate::plants::material::plant_tag;
-use crate::plants::tiles::{PlantTileSystems, PlantView};
 use crate::region::{GenMode, RegionSnapshotChanged};
 use crate::render_origin::RenderOriginSystems;
 use crate::scatter::{
     SCATTER_MODE_SOLID, ScatterAnchor, ScatterInstance, ScatterLook, ScatterMaterial, ScatterWater,
     scatter_material,
 };
+use crate::scene::TERRAIN_LAYER;
+use crate::scene::plant_tag;
+use crate::scene::{PlantTileSystems, PlantView};
 use crate::settlement::tiles::SettlementTiles;
 use crate::terrain::material::{PaletteKind, palette_image};
-use crate::terrain::{TERRAIN_LAYER, TerrainScene, TerrainSceneSystems};
+use crate::terrain::{TerrainScene, TerrainSceneSystems};
 
 /// Rock tiles are squares this wide (m).
 pub const ROCK_TILE_M: f64 = 128.0;

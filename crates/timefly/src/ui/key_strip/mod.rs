@@ -32,12 +32,12 @@ use bevy::window::CursorMoved;
 pub use self::hints::{Chip, Hint, InputKind, KeySet, World, hints};
 use super::bug_shot::ShotPending;
 use super::credits::CreditsOpen;
-use super::fonts::FontRole;
 use super::position::{FlyPlace, ShotWorld};
 use super::slider::{IDLE_OPACITY, SliderRoot};
 use super::throttle::{Direction, chevron};
 use super::{FullScreenOverlay, GUTTER_PX, TEXT_COLOR};
 use crate::flight_input::{ControlScheme, MouseGrab};
+use crate::scene::fonts::FontRole;
 
 /// Seconds after a touch in which mouse events are a tap's emulated ones, not a mouse.
 pub const EMULATED_MOUSE_GUARD_S: f64 = 0.5;

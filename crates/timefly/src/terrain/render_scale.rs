@@ -36,8 +36,9 @@ use bevy::window::{Monitor, OnMonitor, PresentMode, PrimaryWindow, WindowRef};
 use timefly_core::render_scale::{FrameLoad, RenderScaleController, ScaleChange, ScaleInput};
 
 use super::noise_quality::{NoiseQuality, Switch};
-use super::view::{REGION_CAMERA_ORDER, RegionCamera};
+use super::view::REGION_CAMERA_ORDER;
 use crate::diagnostics::gpu_time::{GpuFrameMeasured, GpuFrameTime};
+use crate::scene::RegionCamera;
 
 /// The stretch camera's layer: nothing is on it (it draws only the UI).
 pub const STRETCH_LAYER: usize = 8;

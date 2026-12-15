@@ -32,11 +32,11 @@ use bevy::render::renderer::RenderDevice;
 use bevy::render::view::screenshot::{Screenshot, ScreenshotCaptured};
 use bevy::window::ExitCondition;
 use bevy::winit::WinitPlugin;
-use timefly::settlement::livestock_sheet;
-use timefly::terrain::view::{
-    REGION_AMBIENT, REGION_EV100, REGION_SKY, REGION_SUN_COLOR, REGION_SUN_DIRECTION,
-    REGION_SUN_LUX,
+use timefly::scene::{
+    REGION_AMBIENT, REGION_EV100, REGION_SUN_COLOR, REGION_SUN_DIRECTION, REGION_SUN_LUX,
 };
+use timefly::settlement::livestock_sheet;
+use timefly::terrain::view::REGION_SKY;
 use timefly::{CoatMaterial, animal_sheet_models, register_coat_material};
 
 /// A model's material: a wild animal's coat, or the stockyards' vertex-coloured hide.
@@ -148,7 +148,7 @@ fn main() -> Result<(), String> {
         .resource_mut::<Assets<StandardMaterial>>()
         .add(StandardMaterial {
             perceptual_roughness: 0.9,
-            emissive: timefly::ships::shade_floor_emissive(Color::srgb(0.45, 0.4, 0.35)),
+            emissive: timefly::scene::shade_floor_emissive(Color::srgb(0.45, 0.4, 0.35)),
             ..default()
         });
     let mut labels = Vec::new();
