@@ -3,9 +3,9 @@
 use super::*;
 use modern::Animal::*;
 use timefly_core::{terrain::blended_water, vegetation::place::Plant};
-pub(super) const LIONESS: usize = bamboo::GROVE + 1;
-pub(super) struct Habitat<'a> {
-    pub view: &'a PlantView,
+pub const LIONESS: usize = bamboo::GROVE + 1;
+pub struct Habitat<'a> {
+    pub view: &'a Land<'a>,
     pub centre: DVec2,
     pub forest: &'a [Plant],
     pub trees: &'a [(DVec2, f64)],
@@ -28,17 +28,17 @@ fn group(kind: usize) -> Option<(usize, usize, f64)> {
         _ => return None,
     })
 }
-pub(super) fn mix(mut n: u32) -> u32 {
+pub fn mix(mut n: u32) -> u32 {
     n = (n ^ (n >> 16)).wrapping_mul(0x7feb352d);
     n = (n ^ (n >> 15)).wrapping_mul(0x846ca68b);
     n ^ (n >> 16)
 }
 impl Habitat<'_> {
     fn ground(&self, p: DVec2) -> f64 {
-        drawn_ground_m(&self.view.grid, &self.view.settings, p.x, p.y, 0) as f64
+        drawn_ground_m(self.view.grid, self.view.settings, p.x, p.y, 0) as f64
     }
     fn dry(&self, p: DVec2, h: f64) -> bool {
-        let w = blended_water(&self.view.grid, p.x, p.y);
+        let w = blended_water(self.view.grid, p.x, p.y);
         (w.ribbon_m < 0. || h > f64::from(w.level_m)) && !(self.cleared)(p.x, p.y)
     }
     pub fn members(
@@ -95,7 +95,7 @@ impl Habitat<'_> {
                 continue;
             }
             let h = self.ground(p);
-            if !self.dry(p, h) || (!polar && near_drawn_water(&self.view.grid, p.x, p.y)) {
+            if !self.dry(p, h) || (!polar && near_drawn_water(self.view.grid, p.x, p.y)) {
                 continue;
             }
             let heading = yaw + ((id >> 8) % 1000) as f32 * 0.0024 - 1.2;
@@ -170,12 +170,23 @@ impl Habitat<'_> {
     }
 }
 
+/// The `i`th herd member's heading on the ground: the first keeps `yaw`, the rest turn up to
+/// about 20° either way.
+pub fn heading(yaw: f32, i: usize) -> DVec3 {
+    let turn = if i == 0 {
+        0.0
+    } else {
+        ((i * 37) % 7) as f32 * 0.12 - 0.36
+    };
+    (Quat::from_rotation_y(yaw + turn) * Vec3::X).as_dvec3()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use drinking::tests::bank;
+    use crate::test_support::bank;
     use timefly_core::region::grid::SURFACE_SHORE;
-    fn fixture(v: &PlantView) -> Habitat<'_> {
+    fn fixture<'a>(v: &'a Land<'a>) -> Habitat<'a> {
         Habitat {
             view: v,
             centre: DVec2::ZERO,
@@ -191,7 +202,8 @@ mod tests {
         for f in [&mut g.inner, &mut g.apron] {
             f.water_level_m_mut().fill(50.);
         }
-        let h = fixture(&v);
+        let land = v.land();
+        let h = fixture(&land);
         let at = DVec3::Y * 120.;
         for kind in [Zebra, Elephant, Giraffe, Roo, Penguin, Walrus, Lion, Llama]
             .map(|s| modern::BASE + s as usize)
@@ -239,18 +251,18 @@ mod tests {
             }
         }
         let mut v = bank(0., 0.002, false);
-        assert!(mangroves::sites(&fixture(&v), 42).is_empty());
+        assert!(mangroves::sites(&fixture(&v.land()), 42).is_empty());
         let g = std::sync::Arc::get_mut(&mut v.grid).unwrap();
         for f in [&mut g.inner, &mut g.apron] {
             for s in f.surface_mut() {
                 s[3] = SURFACE_SHORE;
             }
         }
-        assert!(!mangroves::sites(&fixture(&v), 42).is_empty());
+        assert!(!mangroves::sites(&fixture(&v.land()), 42).is_empty());
         let g = std::sync::Arc::get_mut(&mut v.grid).unwrap();
         for f in [&mut g.inner, &mut g.apron] {
             f.water_level_m_mut().fill(5.);
         }
-        assert!(mangroves::sites(&fixture(&v), 42).is_empty());
+        assert!(mangroves::sites(&fixture(&v.land()), 42).is_empty());
     }
 }

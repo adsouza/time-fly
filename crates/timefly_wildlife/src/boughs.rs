@@ -8,7 +8,7 @@ use timefly_core::vegetation::{
 };
 
 /// The draped leopard's model, after the clawing grizzly.
-pub(super) const DRAPED: usize = bears::CLAWING + 1;
+pub const DRAPED: usize = bears::CLAWING + 1;
 
 /// The lowest and highest a bough may leave its trunk (m above the trunk's foot).
 const BOUGH_M: [f32; 2] = [2.6, 4.2];
@@ -22,15 +22,15 @@ const THICKEST_M: f32 = 0.38;
 /// shrub tile around `centre`: an acacia, broadleaf or vine tree whose trunk is bare from the
 /// ground to above the bough's height, the leopard lying out from the trunk with nothing else
 /// within reach of its body.
-pub(super) fn site(
-    view: &PlantView,
+pub fn site(
+    view: &Land<'_>,
     forest: &[Plant],
     centre: DVec2,
     trees: &[(DVec2, f64)],
     seed: u32,
 ) -> Option<(DVec3, f32)> {
     let half = class_tile_m(SizeClass::Shrub) * 0.5;
-    let ground = |p: DVec2| f64::from(drawn_ground_m(&view.grid, &view.settings, p.x, p.y, 0));
+    let ground = |p: DVec2| f64::from(drawn_ground_m(view.grid, view.settings, p.x, p.y, 0));
     for tree in forest.iter().filter(|t| {
         matches!(
             t.kind,
@@ -38,7 +38,7 @@ pub(super) fn site(
         ) && (t.local_m.xz() - centre).abs().max_element() < half - 6.
     }) {
         let Some((radius, bare)) =
-            crate::scene::obstacles::trunk_shares(tree.kind, plant_variant(tree.seed))
+            timefly_core::vegetation::kinds::trunk_shares(tree.kind, plant_variant(tree.seed))
         else {
             continue;
         };
@@ -56,7 +56,7 @@ pub(super) fn site(
             let out = DVec2::from_angle(angle);
             let at = trunk + out * f64::from(modern::BOUGH_TRUNK_M);
             if (at - centre).abs().max_element() > half - 4.
-                || near_drawn_water(&view.grid, at.x, at.y)
+                || near_drawn_water(view.grid, at.x, at.y)
                 || trees.iter().any(|&(c, r)| {
                     c.distance(trunk) > 0.01
                         && [0.0, 1.2]

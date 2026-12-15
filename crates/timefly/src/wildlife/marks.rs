@@ -282,16 +282,7 @@ pub fn strokes(
     (out, opacity(look, d))
 }
 
-/// The `i`th herd member's heading on the ground: the first keeps `yaw`, the rest turn up to
-/// about 20° either way.
-pub fn heading(yaw: f32, i: usize) -> DVec3 {
-    let turn = if i == 0 {
-        0.0
-    } else {
-        ((i * 37) % 7) as f32 * 0.12 - 0.36
-    };
-    (Quat::from_rotation_y(yaw + turn) * Vec3::X).as_dvec3()
-}
+pub use timefly_wildlife::herds::heading;
 
 /// Where a mark's shadow falls from it, `px` metres to a pixel, with the sun toward `sun`: along
 /// the ground away from the sun (straight south when it is overhead).

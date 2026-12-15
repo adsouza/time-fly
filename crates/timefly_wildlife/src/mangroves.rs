@@ -5,9 +5,9 @@ use timefly_core::{
     terrain::{blended_height_m, blended_water},
     vegetation::place::tidal_margin,
 };
-pub(super) const INDEX: usize = herds::LIONESS + 1;
+pub const INDEX: usize = herds::LIONESS + 1;
 
-pub(super) fn model() -> Model {
+pub fn model() -> Model {
     let (mut bark, mut shade, mut leaves, mut shoots) = (
         Builder::default(),
         Builder::default(),
@@ -64,7 +64,7 @@ pub(super) fn model() -> Model {
     .collect()
 }
 
-pub(super) fn sites(h: &herds::Habitat<'_>, seed: u32) -> Vec<(DVec3, f32, f32)> {
+pub fn sites(h: &herds::Habitat<'_>, seed: u32) -> Vec<(DVec3, f32, f32)> {
     let g = &h.view.grid;
     let c = h.centre;
     let mut out = Vec::new();
@@ -105,7 +105,7 @@ pub(super) fn sites(h: &herds::Habitat<'_>, seed: u32) -> Vec<(DVec3, f32, f32)>
         {
             continue;
         }
-        let y = drawn_ground_m(g, &h.view.settings, p.x, p.y, 0);
+        let y = drawn_ground_m(g, h.view.settings, p.x, p.y, 0);
         if !(-0.52..=0.32).contains(&y) {
             continue;
         }

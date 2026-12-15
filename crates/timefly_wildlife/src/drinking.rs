@@ -4,11 +4,11 @@ use super::*;
 use modern::Animal::{self, Elephant, Zebra};
 use timefly_core::terrain::{WaterSample, blended_water};
 
-pub(super) const TRUNK: Vec3 = Vec3::new(2.068, 2.36, 0.);
-pub(super) const NECK: Vec3 = Vec3::new(0.576, 1.1, 0.);
-pub(super) const BASE: usize = modern::BASE + modern::ALL.len();
+pub const TRUNK: Vec3 = Vec3::new(2.068, 2.36, 0.);
+pub const NECK: Vec3 = Vec3::new(0.576, 1.1, 0.);
+pub const BASE: usize = modern::BASE + modern::ALL.len();
 
-pub(super) struct Site {
+pub struct Site {
     pub at: DVec3,
     pub yaw: f32,
     pub angle: f32,
@@ -61,16 +61,16 @@ fn freshwater(w: WaterSample) -> bool {
     wet(w) && w.level_m > 0.5
 }
 
-pub(super) fn find(
-    view: &PlantView,
+pub fn find(
+    view: &Land<'_>,
     animal: Animal,
     centre: DVec2,
     trees: &[(DVec2, f64)],
     cleared: impl Fn(f64, f64) -> bool,
 ) -> Option<Site> {
     let drinker = Drinker::new(animal);
-    let water = |p: DVec2| blended_water(&view.grid, p.x, p.y);
-    let ground = |p: DVec2| drawn_ground_m(&view.grid, &view.settings, p.x, p.y, 0);
+    let water = |p: DVec2| blended_water(view.grid, p.x, p.y);
+    let ground = |p: DVec2| drawn_ground_m(view.grid, view.settings, p.x, p.y, 0);
     let [length, width, radius] = drinker.stance;
     let dry = |p: DVec2| {
         let w = water(p);
@@ -155,54 +155,16 @@ pub(super) fn find(
 }
 
 #[cfg(test)]
-pub(super) mod tests {
+mod tests {
     use super::*;
-    use timefly_core::{
-        deep_time::YearsBp,
-        geo::{geo_to_render, latlon_to_geo},
-        region::{APRON_SIZE_M, REGION_SIZE_M, grid::encode_river},
-        terrain::LodSettings,
-        worldgen::generate::{Field, RegionGrid, RegionSpec},
-    };
-    pub(in crate::wildlife) fn bank(level: f32, slope: f32, river: bool) -> PlantView {
-        let field = |size: f64| {
-            let mut f = Field::dry(257, size, vec![level; 257 * 257], vec![[0; 4]; 257 * 257]);
-            for col in 0..257 {
-                let x = f.local_of(0, col).0 as f32;
-                for row in 0..257 {
-                    let i = (row * 257 + col) as usize;
-                    f.elevation_m_mut()[i] = level - x * slope;
-                    f.water_level_m_mut()[i] = level;
-                    if river {
-                        f.river_mut()[i] = encode_river(10. - (x - 10.).abs(), 0., 1., x - 10.);
-                    }
-                }
-            }
-            f
-        };
-        let spec = RegionSpec {
-            inner_res: 257,
-            apron_res: 257,
-            ..RegionSpec::new(geo_to_render(latlon_to_geo(-19., 25.)), YearsBp(0.), 1)
-        };
-        PlantView {
-            grid: std::sync::Arc::new(RegionGrid {
-                spec,
-                inner: field(REGION_SIZE_M),
-                apron: field(APRON_SIZE_M),
-                boulders: Vec::new(),
-            }),
-            settings: LodSettings::region(),
-            camera_local_m: DVec3::ZERO,
-            heading: DVec2::Y,
-        }
-    }
+    use crate::test_support::bank;
     #[test]
     fn drinking_reaches_water_from_dry_feet() {
         for river in [false, true] {
             let v = bank(120., 0.025, river);
             for animal in [Elephant, Zebra] {
-                let site = find(&v, animal, DVec2::ZERO, &[], |_, _| false).expect("gentle bank");
+                let site =
+                    find(&v.land(), animal, DVec2::ZERO, &[], |_, _| false).expect("gentle bank");
                 let d = Drinker::new(animal);
                 let tip =
                     d.pivot + Quat::from_rotation_z(site.angle) * (Vec3::X * d.reach - d.pivot);
@@ -211,7 +173,7 @@ pub(super) mod tests {
                 assert!(freshwater(w));
                 assert!((world.y - f64::from(w.level_m)).abs() < 0.02);
                 assert!(site.at.x + d.stance[0] + d.stance[2] < 0.);
-                assert!(find(&v, animal, DVec2::ZERO, &[], |_, _| true).is_none());
+                assert!(find(&v.land(), animal, DVec2::ZERO, &[], |_, _| true).is_none());
             }
         }
     }
@@ -222,7 +184,7 @@ pub(super) mod tests {
             bank(100., 0.4, false),
             bank(100., 0., false),
         ] {
-            assert!(find(&v, Elephant, DVec2::ZERO, &[], |_, _| false).is_none());
+            assert!(find(&v.land(), Elephant, DVec2::ZERO, &[], |_, _| false).is_none());
         }
     }
 }

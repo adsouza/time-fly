@@ -743,6 +743,14 @@ pub fn near_drawn_water(grid: &RegionGrid, x: f64, z: f64) -> bool {
 
 pub mod boulders;
 
+/// The sand-sea mask's noise scale (m): sand seas are tens of km across, the rest of the desert
+/// is stony plain.
+pub const SAND_SEA_SCALE_M: f32 = 40_000.0;
+/// The true slopes (rise over run) over which the sand sea fades out: the desert there is stony
+/// plain, so the dunes' tilt never rides on a hillside's. Mirrored as `DUNE_SLOPE` in
+/// `terrain.wesl`.
+pub const DUNE_SLOPE: [f32; 2] = [0.03, 0.07];
+
 /// Broad biome, moisture and ground checks for desert wildlife. The renderer
 /// further restricts this to the sand-sea pattern painted by terrain.wesl.
 pub fn desert_floor(grid: &RegionGrid, x: f64, z: f64) -> bool {

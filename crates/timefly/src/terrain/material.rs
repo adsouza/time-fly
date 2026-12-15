@@ -59,6 +59,7 @@ use timefly_core::region::frame::{EARTH_RADIUS_M, RegionFrame};
 use timefly_core::region::wind::wind_axis;
 use timefly_core::terrain::river_floor::river_floor_levels;
 use timefly_core::terrain::{BLEND_APRON_TEXELS, LodSettings, Patch};
+pub use timefly_core::vegetation::place::{DUNE_SLOPE, SAND_SEA_SCALE_M};
 use timefly_core::worldgen::generate::{Field, RegionGrid};
 
 use super::view::ViewRanges;
@@ -115,9 +116,6 @@ pub const DUNE_PERIOD_S: f32 = 3600.0;
 /// cycles six times as often (one spacing per 600 s against 3,600 s). Divides
 /// [`crate::art::TIME_WRAP_S`].
 pub const DUNE_SMALL_PERIOD_S: f32 = 600.0;
-/// The sand-sea mask's noise scale (m): sand seas are tens of km across, the rest of the desert
-/// is stony plain.
-pub const SAND_SEA_SCALE_M: f32 = 40_000.0;
 /// The rock strata's mean band thickness (m); the shader mixes bands of 10-60 m around it.
 pub const BAND_SCALE_M: f32 = 35.0;
 /// The amplitude (m) of the km-scale noise that warps the strata, so layers dip and fold.
@@ -130,10 +128,6 @@ pub const BAND_MIN_SLOPE: f32 = 0.06;
 /// The slope at which that ramp reaches full weight. Mirrored as `BAND_FULL_SLOPE` in
 /// `terrain.wesl`.
 pub const BAND_FULL_SLOPE: f32 = 0.2;
-/// The true slopes (rise over run) over which the sand sea fades out: the desert there is stony
-/// plain, so the dunes' tilt never rides on a hillside's. Mirrored as `DUNE_SLOPE` in
-/// `terrain.wesl`.
-pub const DUNE_SLOPE: [f32; 2] = [0.03, 0.07];
 /// How far the dunes may turn a face away from the sun: this share of the way from facing straight
 /// up to the terminator, counting the terrain's own shading tilt ([`bound_dune_tilt`]). At 0.25 a
 /// slip face keeps about three quarters of level ground's sunlight. Mirrored as `DUNE_AWAY_LIMIT`

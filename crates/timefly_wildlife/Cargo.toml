@@ -1,0 +1,25 @@
+[package]
+name = "timefly_wildlife"
+version = "0.1.0"
+edition = "2024"
+
+# The animal models and where they stand: pure builders from the core's fauna to coloured meshes
+# with their motions, and the survey that decides what a shrub tile shows. No ECS: the shell's
+# `wildlife` module spawns, animates and sounds them. Bevy's math, mesh and colour crates only
+# (already in the tree under `bevy`).
+[features]
+# The flat river-bank region the tests stand animals on, for the shell's wildlife tests too.
+test-support = []
+
+[dependencies]
+timefly_core = { path = "../timefly_core" }
+timefly_landmarks = { path = "../timefly_landmarks" }
+bevy_math = "0.20"
+bevy_mesh = "0.20"
+bevy_color = "0.20"
+# `Transform` for posing a model's parts (`Mesh::transformed_by`).
+bevy_transform = { version = "0.20", default-features = false }
+
+[dev-dependencies]
+# Supply fixtures only for tests, as in the shell.
+timefly_core = { path = "../timefly_core", features = ["test-tables"] }

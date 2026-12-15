@@ -1,7 +1,7 @@
 //! Understorey clumps and a sitting giant panda. The held shoot stays in
 //! the paws when the animal stops chewing to look around.
 use super::*;
-pub(super) const GROVE: usize = drinking::BASE + 2;
+pub const GROVE: usize = drinking::BASE + 2;
 fn leaf(b: &mut Builder, p: Vec3, d: Vec3) {
     let side = Vec3::Y.cross(d).normalize_or_zero() * d.length() * 0.105;
     let mid = p + d * 0.42 + Vec3::Y * d.length() * 0.16;
@@ -10,7 +10,7 @@ fn leaf(b: &mut Builder, p: Vec3, d: Vec3) {
         &[[0, 1, 2], [0, 2, 3], [0, 2, 1], [0, 3, 2]],
     );
 }
-pub(super) fn grove() -> Model {
+pub fn grove() -> Model {
     let (mut stems, mut joints, mut leaves, mut tips) = (
         Builder::default(),
         Builder::default(),
@@ -59,7 +59,7 @@ pub(super) fn grove() -> Model {
     .map(|(b, c)| (painted(b, c), Motion::Still))
     .collect()
 }
-pub(super) fn panda() -> Model {
+pub fn panda() -> Model {
     let (mut white, mut black, mut face, mut patches, mut jaw, mut shoot, mut eyes) = (
         Builder::default(),
         Builder::default(),

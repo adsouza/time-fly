@@ -10,7 +10,7 @@ Module docs (`//!`) in the code cite those specs by section, for example "M3 des
 
 ## The big picture
 
-Time Fly has four parts.
+Time Fly has six parts.
 
 1. **The bake tool** (`tools/bake`, Python) downloads pinned scientific datasets and converts them
    into compact binary assets under `crates/timefly/assets/data/`.
@@ -26,7 +26,12 @@ Time Fly has four parts.
    colliders in three levels of detail, from the core's typed params, and seats it on the drawn
    ground. It uses Bevy's math, mesh and colour crates but no ECS (`tools/dev/check-architecture.py`
    holds it to that), so its models build and test without the game; the shell spawns them.
-5. **`timefly`** (Rust, Bevy 0.20) is the game: the imperative shell that loads the assets, runs
+5. **`timefly_wildlife`** (Rust) builds the animal models with their motions and decides what a
+   shrub tile shows (`survey::decide`): which animals, where they stand on the drawn ground and
+   what they feed at. Like the landmarks it uses Bevy's math, mesh and colour crates but no ECS;
+   the shell's `wildlife` module spawns, animates and sounds them, and gives it the plant meshes'
+   leaf cards (`Land::leaves`).
+6. **`timefly`** (Rust, Bevy 0.20) is the game: the imperative shell that loads the assets, runs
    the core's functions from Bevy systems, renders with WESL shaders, and handles input, UI and
    diagnostics. It builds natively and for the web (WebGPU on `wasm32-unknown-unknown`).
 
@@ -45,6 +50,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
                                                   ▼
                                          timefly_core + timefly_flow (pure logic)
                                          timefly_landmarks (landmark models)
+                                         timefly_wildlife (animal models and survey)
 ```
 
 ## Repository layout
@@ -54,6 +60,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 | `crates/timefly_core/` | The functional core library. |
 | `crates/timefly_flow/` | Pure application decisions and a JSON replay example. |
 | `crates/timefly_landmarks/` | The landmark models and the drawn-ground seat; no ECS. |
+| `crates/timefly_wildlife/` | The animal models, rosters and the shrub-tile survey; no ECS. |
 | `crates/timefly/` | The game binary and library: Bevy plugins, shaders (`assets/shaders/*.wesl`), examples and integration tests. |
 | `crates/timefly/assets/data/` | Baked data (git-ignored; produced by the bake tool). |
 | `crates/timefly/assets/landuse/` | HYDE 3.3 land-use steps, baked on the owner's machine and committed (HYDE's host blocks automated downloads, ruling R21). |
@@ -203,7 +210,7 @@ the fly is through `application::flight::FlyEye` (a `FlySpot`), never `FlyState`
 refuses `FlyState` in a presentation module outside its tests.
 
 A system gathers what it needs from the ECS, hands it to a decide fn that tests reach without an
-`App` (`wildlife::survey::decide`, `flight_input::decide_intent`, `pools::Tier::slot`,
+`App` (`timefly_wildlife::survey::decide`, `flight_input::decide_intent`, `pools::Tier::slot`,
 `railways::advance`, `crops::plan_rows`), and applies what comes back. The checker counts each
 system's own branches and refuses more than `FAT_SYSTEM_BRANCHES` (40); `FAT_SYSTEMS` lists the
 scripted bench drivers, and only shrinks. Dated cutoffs the shell reads have one name in the core

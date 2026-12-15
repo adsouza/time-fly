@@ -5729,6 +5729,7 @@ dependencies = [
  "timefly_core",
  "timefly_flow",
  "timefly_landmarks",
+ "timefly_wildlife",
  "timefly_worker",
  "tracing",
  "tracing-appender",
@@ -5777,6 +5778,18 @@ dependencies = [
  "serde",
  "serde_json",
  "timefly_core",
+]
+
+[[package]]
+name = "timefly_wildlife"
+version = "0.1.0"
+dependencies = [
+ "bevy_color",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_transform",
+ "timefly_core",
+ "timefly_landmarks",
 ]
 
 [[package]]

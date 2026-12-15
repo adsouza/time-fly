@@ -3,16 +3,16 @@
 use super::coat::{Coat, Pattern, Skin};
 use super::*;
 use Animal::*;
-use bevy::math::Affine3A;
+use bevy_math::Affine3A;
 use timefly_core::fauna::colonies::shore_ground;
-pub(super) use timefly_core::fauna::modern::{ALL, Animal, coastal};
-pub(super) const BASE: usize = cenozoic::BASE + cenozoic::ALL.len();
-pub(super) fn shore(v: &PlantView, centre: DVec2, seed: u32) -> Option<(usize, DVec3, f32)> {
+pub use timefly_core::fauna::modern::{ALL, Animal, coastal};
+pub const BASE: usize = cenozoic::BASE + cenozoic::ALL.len();
+pub fn shore(v: &Land<'_>, centre: DVec2, seed: u32) -> Option<(usize, DVec3, f32)> {
     use timefly_core::geo::{geo_to_latlon, render_to_geo};
     let (x, z) = (centre.x, centre.y);
     let (lat, lon) = geo_to_latlon(render_to_geo(v.grid.spec.frame().local_to_dir(x, z)));
     let s = coastal(v.grid.spec.snapshot, lat, lon, seed)?;
-    let h = shore_ground(&v.grid, &v.settings, x, z, shore_top_m(s))?;
+    let h = shore_ground(v.grid, v.settings, x, z, shore_top_m(s))?;
     Some((
         BASE + s as usize,
         DVec3::new(x, h as f64, z),
@@ -23,11 +23,11 @@ pub(super) fn shore(v: &PlantView, centre: DVec2, seed: u32) -> Option<(usize, D
 /// How high above the sea a shore animal may stand (m). Most of Antarctica's coast is the
 /// flat top of an ice shelf or ice cliff 20 to 50 m above the water, where penguins gather at
 /// the edge; walruses and polar bears keep to low shores and beaches.
-pub(super) fn shore_top_m(s: Animal) -> f32 {
+pub fn shore_top_m(s: Animal) -> f32 {
     if s == Penguin { 60. } else { 12. }
 }
 
-pub(super) fn footprint(s: Animal) -> (f32, f32, f32, f64) {
+pub fn footprint(s: Animal) -> (f32, f32, f32, f64) {
     match s {
         GiantAnteater => (-1.38, 1.08, 0.26, 0.065),
         Armadillo => (-0.58, 0.55, 0.21, 0.04),
@@ -62,7 +62,7 @@ fn model_parts(layers: impl IntoIterator<Item = (Builder, [u8; 3])>) -> Model {
         .map(|(b, c)| (painted(b, c), Motion::Breathe))
         .collect()
 }
-pub(super) fn model(s: Animal) -> Model {
+pub fn model(s: Animal) -> Model {
     if s == GiantAnteater {
         // Carry the shag across the grey back, pale forelegs and dark plume.
         skinned_all(bare_model(s), skin(s))
@@ -72,7 +72,7 @@ pub(super) fn model(s: Animal) -> Model {
 }
 
 /// The skin under a species' coat colour.
-pub(super) fn skin(s: Animal) -> coat::Skin {
+pub fn skin(s: Animal) -> coat::Skin {
     use coat::Skin::*;
     match s {
         // Feathers. The kangaroo takes the cenozoic one's fur.
@@ -243,7 +243,7 @@ fn walrus() -> Model {
 /// The side of an ape's feeding arm: its upper arm turns at the shoulder, its forearm (with
 /// the hand and the leaves in it) follows at the elbow.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(super) enum Arm {
+pub enum Arm {
     Upper,
     Fore,
 }
@@ -261,15 +261,15 @@ fn smooth(e0: f32, e1: f32, x: f32) -> f32 {
     t * t * (3. - 2. * t)
 }
 /// Where an ape is in its feeding round, 0 to 1.
-pub(super) fn feed_cycle(clock: f32, phase: f32) -> f32 {
+pub fn feed_cycle(clock: f32, phase: f32) -> f32 {
     ((clock + phase * 2.3) / FEED_PERIOD_S).fract()
 }
 /// How far the arm has lifted toward the mouth, 0 (on the ground) to 1 (at the mouth).
-pub(super) fn feed_reach(cycle: f32) -> f32 {
+pub fn feed_reach(cycle: f32) -> f32 {
     smooth(0., 0.14, cycle) * (1. - smooth(0.26, 0.4, cycle))
 }
 /// How hard the jaw chews: from just before the hand leaves the mouth until late in the round.
-pub(super) fn feed_chew(cycle: f32) -> f32 {
+pub fn feed_chew(cycle: f32) -> f32 {
     smooth(0.18, 0.24, cycle) * (1. - smooth(0.8, 0.9, cycle))
 }
 
@@ -293,7 +293,7 @@ fn arm_at_mouth() -> (Quat, Quat) {
 
 /// The part's turn and the model-space shift that goes with it (p -> turn * p + shift) with
 /// the arm `reach` of the way to the mouth.
-pub(super) fn feed_pose(arm: Arm, reach: f32) -> (Quat, V) {
+pub fn feed_pose(arm: Arm, reach: f32) -> (Quat, V) {
     let (shoulder, elbow) = arm_at_mouth();
     let upper = Quat::IDENTITY.slerp(shoulder, reach);
     match arm {
@@ -450,7 +450,7 @@ fn jaws(parts: &mut Model, hinge: V, size: f32, coat: [u8; 3], angle: f32) {
     }
 }
 
-pub(super) fn lioness() -> Model {
+pub fn lioness() -> Model {
     quadruped(Lion, false)
 }
 
@@ -458,7 +458,7 @@ pub(super) fn lioness() -> Model {
 /// grizzlies rear up on their hind legs (clawing at a tree's bark where there is one,
 /// [`bears`]), the rest stand.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum Stance {
+pub enum Stance {
     Standing,
     Lying,
     Rearing {
@@ -478,12 +478,12 @@ fn stance(s: Animal) -> Stance {
 }
 
 /// A leopard draped along a bough, the bough with it ([`boughs`]).
-pub(super) fn draped_leopard() -> Model {
+pub fn draped_leopard() -> Model {
     quadruped_in(Leopard, true, Stance::Draped)
 }
 
 /// A bear reared up against a tree, clawing at its bark ([`bears`]).
-pub(super) fn clawing_bear(s: Animal) -> Model {
+pub fn clawing_bear(s: Animal) -> Model {
     quadruped_in(s, true, Stance::Rearing { clawing: true })
 }
 
@@ -1058,7 +1058,7 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
 /// How far down its stroke a clawing paw is (0 to 1) at `clock` (s) for the bear with
 /// `phase`, `offset` setting one paw's strokes against the other's: each stroke pulls down the
 /// bark over most of its time and lifts back quickly, in bouts of a few seconds with pauses.
-pub(super) fn rake(clock: f32, phase: f32, offset: f32) -> f32 {
+pub fn rake(clock: f32, phase: f32, offset: f32) -> f32 {
     let bout = rake_bout(clock, phase);
     let stroke = rake_strokes(clock, phase, offset).rem_euclid(1.);
     let down = if stroke < 0.7 {
@@ -1081,7 +1081,7 @@ fn rake_strokes(clock: f32, phase: f32, offset: f32) -> f32 {
 
 /// Whether a paw's stroke began between `before` and `clock` (s) during a bout, so the bark
 /// sounds as the claws bite.
-pub(super) fn rake_began(before: f32, clock: f32, phase: f32, offset: f32) -> bool {
+pub fn rake_began(before: f32, clock: f32, phase: f32, offset: f32) -> bool {
     rake_bout(clock, phase) > 0.5
         && rake_strokes(before, phase, offset).floor() < rake_strokes(clock, phase, offset).floor()
 }
@@ -1112,7 +1112,7 @@ fn bear_arms(l: f32, h: f32, r: f32, w: f32, clawing: bool) -> [[V; 3]; 2] {
 
 /// How far in front of a clawing bear's origin (model metres, along +X) its paws meet the
 /// bark: the trunk's surface stands there.
-pub(super) fn claw_reach(s: Animal) -> f32 {
+pub fn claw_reach(s: Animal) -> f32 {
     let Some([l, h, r, w, leg]) = bear_shape(s) else {
         return 0.;
     };
@@ -1430,14 +1430,14 @@ fn draped_legs(body: &mut Builder, [l, h, r, w, leg]: [f32; 5]) {
 
 /// How far to the side of a draped leopard's bough its tail hangs (m): clear of the bough's
 /// radius and its own.
-pub(super) const DRAPED_TAIL_Z: f32 = 0.19;
+pub const DRAPED_TAIL_Z: f32 = 0.19;
 
 /// Bark brown, near the plants' bark (`PLANT_BARK_LINEAR` in sRGB).
 const BARK: [u8; 3] = [93, 79, 66];
 
 /// Where a draped leopard's bough enters its trunk: the trunk's axis stands this far behind
 /// the leopard's origin (m, along −X), and the bough reaches a little past it.
-pub(super) const BOUGH_TRUNK_M: f32 = 1.45;
+pub const BOUGH_TRUNK_M: f32 = 1.45;
 
 /// The bough a draped leopard lies along: from inside the trunk out past its head, thinning
 /// and rising a little, with a twig off its far end. Its top passes just under the origin.
@@ -1460,7 +1460,7 @@ fn bough() -> Builder {
 }
 
 // Use the same planted legs, painted stripes and proportions as the grazing zebra.
-pub(super) fn drinking_zebra(pivot: V) -> Model {
+pub fn drinking_zebra(pivot: V) -> Model {
     let (mut body, mut hooves, mut hide, mut ink) = (
         Builder::default(),
         Builder::default(),
@@ -1518,7 +1518,7 @@ pub(super) fn drinking_zebra(pivot: V) -> Model {
     parts
 }
 
-pub(super) fn drinking_trunk(pivot: V) -> Painted {
+pub fn drinking_trunk(pivot: V) -> Painted {
     let mut trunk = Builder::default();
     cenozoic::curve(
         &mut trunk,
@@ -1545,14 +1545,15 @@ fn bite(s: Animal) -> Option<(f32, f32)> {
 
 /// Face into a real leaf card from the outside of its crown. The mouth
 /// stays at its anatomical height even on a slope.
-fn approaches(
+pub fn approaches(
+    leaves: Leaves,
     tree: &timefly_core::vegetation::place::Plant,
     s: Animal,
 ) -> impl Iterator<Item = (DVec3, f32)> {
     use timefly_core::vegetation::kinds::plant_variant;
     let (reach, height) = bite(s).unwrap();
     let rotation = Quat::from_rotation_y(tree.yaw);
-    crate::plants::meshes::browse_leaves(tree.kind, plant_variant(tree.seed))
+    leaves(tree.kind, plant_variant(tree.seed))
         .iter()
         .filter_map(move |leaf| {
             let offset = rotation * *leaf * tree.height_m;
@@ -1567,9 +1568,9 @@ fn approaches(
         })
 }
 
-pub(super) fn browse(
+pub fn browse(
     s: Animal,
-    view: &PlantView,
+    view: &Land<'_>,
     forest: &[timefly_core::vegetation::place::Plant],
     centre: DVec2,
     trees: &[(DVec2, f64)],
@@ -1577,14 +1578,14 @@ pub(super) fn browse(
 ) -> Option<(DVec3, f32)> {
     use timefly_core::vegetation::kinds::PlantKind;
     let half = class_tile_m(SizeClass::Shrub) * 0.5;
-    let ground = |p: DVec2| f64::from(drawn_ground_m(&view.grid, &view.settings, p.x, p.y, 0));
+    let ground = |p: DVec2| f64::from(drawn_ground_m(view.grid, view.settings, p.x, p.y, 0));
     for tree in forest.iter().filter(|t| {
         matches!(
             t.kind,
             PlantKind::BroadleafTree | PlantKind::Acacia | PlantKind::VineTree
         ) && (t.local_m.xz() - centre).abs().max_element() < half
     }) {
-        for (mut at, yaw) in approaches(tree, s) {
+        for (mut at, yaw) in approaches(view.leaves, tree, s) {
             let pos = at.xz();
             if (pos - centre).abs().max_element() > half - 8. {
                 continue;
@@ -1596,7 +1597,7 @@ pub(super) fn browse(
             let axis = (Quat::from_rotation_y(yaw) * V::X).as_dvec3().xz();
             if clearance(pos, axis, BASE + s as usize, trees) < 1.6
                 || cleared(pos.x, pos.y)
-                || near_drawn_water(&view.grid, pos.x, pos.y)
+                || near_drawn_water(view.grid, pos.x, pos.y)
             {
                 continue;
             }
@@ -1616,11 +1617,11 @@ pub(super) fn browse(
 /// The range rules take a [`YearsBp`](timefly_core::deep_time::YearsBp); the shell's tests
 /// give ages in years.
 #[cfg(test)]
-pub(super) mod years {
+pub mod years {
     use super::Animal;
     use timefly_core::deep_time::YearsBp;
     use timefly_core::{region::biome::BiomeClass, vegetation::continent::Continent};
-    pub(in crate::wildlife) fn choose(
+    pub fn choose(
         age: f64,
         c: Continent,
         lat: f64,
@@ -1631,7 +1632,7 @@ pub(super) mod years {
     ) -> Option<Animal> {
         timefly_core::fauna::modern::choose(YearsBp(age), c, lat, lon, b, elevation, seed)
     }
-    pub(in crate::wildlife) fn coastal(age: f64, lat: f64, lon: f64, seed: u32) -> Option<Animal> {
+    pub fn coastal(age: f64, lat: f64, lon: f64, seed: u32) -> Option<Animal> {
         super::coastal(YearsBp(age), lat, lon, seed)
     }
 }
@@ -1690,60 +1691,6 @@ mod tests {
     }
     use timefly_core::region::biome::BiomeClass::*;
     use timefly_core::vegetation::continent::Continent::*;
-    #[test]
-    fn giraffe_muzzle_meets_rotated_canopy() {
-        use timefly_core::{
-            region::biome::VegetationEra,
-            vegetation::{
-                kinds::{PlantKind, plant_variant},
-                place::Plant,
-            },
-        };
-        for kind in [PlantKind::Acacia, PlantKind::BroadleafTree] {
-            for seed in [0, 4096, 8192] {
-                let mut tree = Plant {
-                    kind,
-                    seed,
-                    local_m: DVec3::new(32., 1., -12.),
-                    yaw: 1.23,
-                    height_m: 6.,
-                    biome: MonsoonSavanna,
-                    era: VegetationEra::Modern,
-                };
-                // Different crowns carry their first leaves at different heights.
-                // Sweep the savanna tree range and check every reachable height.
-                let mut reachable = 0;
-                for decimetres in 40..=140 {
-                    tree.height_m = decimetres as f32 / 10.;
-                    let Some((at, yaw)) = approaches(&tree, Giraffe)
-                        .find(|(p, _)| (p.y - tree.local_m.y).abs() < 0.18)
-                    else {
-                        continue;
-                    };
-                    reachable += 1;
-                    let mouth =
-                        at + (Quat::from_rotation_y(yaw) * V::new(2.30, 4.74, 0.)).as_dvec3();
-                    assert!(
-                        crate::plants::meshes::browse_leaves(tree.kind, plant_variant(seed))
-                            .iter()
-                            .any(|leaf| (tree.local_m
-                                + (Quat::from_rotation_y(tree.yaw) * *leaf * tree.height_m)
-                                    .as_dvec3())
-                            .distance(mouth)
-                                < 0.001)
-                    );
-                }
-                assert!(
-                    reachable >= 5,
-                    "variant {seed} has {reachable} reachable heights"
-                );
-                for h in [2., 25.] {
-                    tree.height_m = h;
-                    assert!(approaches(&tree, Giraffe).next().is_none());
-                }
-            }
-        }
-    }
     #[test]
     fn modern_ranges_and_models() {
         let mut seen = [false; ALL.len()];

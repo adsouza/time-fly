@@ -12,6 +12,7 @@ use bevy::pbr::{ExtendedMaterial, MaterialExtension, MaterialPlugin};
 use bevy::prelude::*;
 use bevy::render::render_resource::{AsBindGroup, ShaderType};
 use bevy::shader::ShaderRef;
+pub use timefly_wildlife::coat::*;
 
 /// `coat.wesl`.
 pub const COAT_SHADER: Handle<Shader> = uuid_handle!("a3c9d4e2-5b71-4f08-8e26-1d7c0b9f4a53");
@@ -19,128 +20,10 @@ pub const COAT_SHADER: Handle<Shader> = uuid_handle!("a3c9d4e2-5b71-4f08-8e26-1d
 /// A wildlife part's material.
 pub type CoatMaterial = ExtendedMaterial<StandardMaterial, CoatExtension>;
 
-/// The markings painted over a part's colour.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub enum Pattern {
-    #[default]
-    Plain,
-    /// Black stripes across the body, rings round the legs.
-    Zebra,
-    /// Narrower, broken stripes over a white belly.
-    Tiger,
-    /// Rosettes on the body, solid spots on the legs.
-    Leopard,
-    /// Brown patches parted by pale lines, fading down the legs.
-    Giraffe,
-}
-
-impl Pattern {
-    /// The shader's code for it (`coat.wesl`'s `mark.w`).
-    fn code(self) -> f32 {
-        match self {
-            Pattern::Plain => 0.,
-            Pattern::Zebra => 1.,
-            Pattern::Tiger => 2.,
-            Pattern::Leopard => 3.,
-            Pattern::Giraffe => 4.,
-        }
-    }
-    /// The markings' colour (sRGB).
-    fn mark(self) -> [u8; 3] {
-        match self {
-            Pattern::Giraffe => [128, 66, 30],
-            _ => [32, 26, 24],
-        }
-    }
-    /// Stripes per metre, or cells per metre for spots and patches.
-    fn frequency(self) -> f32 {
-        match self {
-            Pattern::Plain => 0.,
-            Pattern::Zebra => 6.,
-            Pattern::Tiger => 5.4,
-            Pattern::Leopard => 10.,
-            Pattern::Giraffe => 3.4,
-        }
-    }
-    /// The belly's colour (sRGB) and how far it replaces the coat there, `None` for a coat
-    /// lightened toward cream.
-    fn belly(self) -> Option<([u8; 3], f32)> {
-        match self {
-            Pattern::Tiger => Some(([240, 233, 214], 0.9)),
-            Pattern::Leopard => Some(([236, 222, 190], 0.75)),
-            Pattern::Giraffe => Some(([226, 204, 160], 0.55)),
-            _ => None,
-        }
-    }
-}
-
-/// The skin a part's colour and markings lie on.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum Skin {
-    /// Plain colour: eyes, horns, hooves, feathers, shells, plants.
-    #[default]
-    Smooth,
-    /// Short fur: fine streaks running back along the body and down the legs.
-    Fur,
-    /// Long, shaggy fur in wavy locks (bears, apes, llamas, mammoths, bison).
-    Shag,
-    /// Rounded scales parted by dark seams, larger along the back.
-    Scales,
-    /// Thick hide: mottled blotches and fine wrinkles (elephants, rhinos, tapirs, walruses).
-    Hide,
-}
-
-impl Skin {
-    /// The shader's code for it (`coat.wesl`'s `skin.x`).
-    fn code(self) -> f32 {
-        match self {
-            Skin::Smooth => 0.,
-            Skin::Fur => 1.,
-            Skin::Shag => 2.,
-            Skin::Scales => 3.,
-            Skin::Hide => 4.,
-        }
-    }
-    /// How strongly its grain lightens and darkens the colour.
-    fn strength(self) -> f32 {
-        match self {
-            Skin::Smooth => 0.,
-            Skin::Fur => 0.24,
-            Skin::Shag => 0.34,
-            Skin::Scales => 0.32,
-            Skin::Hide => 0.24,
-        }
-    }
-}
-
-/// A part's coat: its pattern, the height (model metres) below which the legs start, where
-/// stripes turn to rings, rosettes to spots and giraffe patches fade, and its skin.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct Coat {
-    pub pattern: Pattern,
-    pub belly_m: f32,
-    pub skin: Skin,
-}
-
-impl Coat {
-    pub fn new(pattern: Pattern, belly_m: f32) -> Self {
-        Coat {
-            pattern,
-            belly_m,
-            skin: Skin::Smooth,
-        }
-    }
-    pub fn with_skin(self, skin: Skin) -> Self {
-        Coat { skin, ..self }
-    }
-}
-
 /// How strongly the gradients show: the belly's lightening and the back's and feet's
 /// darkening. Kept soft so the colours the species were tuned with still read.
 const BELLY_LIGHTEN: f32 = 0.45;
 const BELLY_STRENGTH: f32 = 0.55;
-/// Below this luminance a part (eyes, noses, hooves) keeps its colour: no pale belly.
-pub(super) const DARK_PART: f32 = 0.06;
 
 /// `coat.wesl`'s `CoatLook`.
 #[derive(Clone, Copy, Debug, Default, ShaderType, Reflect)]

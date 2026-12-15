@@ -3,15 +3,15 @@
 use super::*;
 use timefly_core::fauna::ancient::Ancient;
 
-pub(super) const LYSTRO: usize = Ancient::Lystrosaurus as usize;
-pub(super) const PROTERO: usize = Ancient::Proterosuchus as usize;
-pub(super) const PROCOLOPHONID: usize = Ancient::Procolophonid as usize;
-pub(super) const ARTHRO: usize = Ancient::Arthropleura as usize;
-pub(super) const MEGANEURA: usize = Ancient::Meganeura as usize;
-pub(super) const SAIL: usize = Ancient::Sail as usize;
+pub const LYSTRO: usize = Ancient::Lystrosaurus as usize;
+pub const PROTERO: usize = Ancient::Proterosuchus as usize;
+pub const PROCOLOPHONID: usize = Ancient::Procolophonid as usize;
+pub const ARTHRO: usize = Ancient::Arthropleura as usize;
+pub const MEGANEURA: usize = Ancient::Meganeura as usize;
+pub const SAIL: usize = Ancient::Sail as usize;
 
 // Tail, nose, half-width and acceptable difference in ground height.
-pub(super) fn footprint(kind: usize) -> (f32, f32, f32, f64) {
+pub fn footprint(kind: usize) -> (f32, f32, f32, f64) {
     match kind {
         LYSTRO => (-0.85, 1.04, 0.52, 0.05),
         PROTERO => (-1.85, 1.39, 0.54, 0.045),
@@ -275,7 +275,7 @@ fn meganeura() -> Model {
     ]
 }
 
-pub(super) fn models() -> [Model; 6] {
+pub fn models() -> [Model; 6] {
     use coat::Skin::{Hide, Scales};
     [
         // Lystrosaurus, a stem mammal, had bare, leathery skin.

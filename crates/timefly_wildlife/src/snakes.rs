@@ -29,7 +29,7 @@ fn ring(i: usize) -> [V; SIDES] {
     })
 }
 
-pub(super) fn model(boa: bool) -> Model {
+pub fn model(boa: bool) -> Model {
     let [
         mut base,
         mut patches,

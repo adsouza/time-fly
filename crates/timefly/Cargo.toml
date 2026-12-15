@@ -77,6 +77,7 @@ bevy = { version = "0.20", default-features = false, features = [
 ] }
 timefly_core = { path = "../timefly_core" }
 timefly_landmarks = { path = "../timefly_landmarks" }
+timefly_wildlife = { path = "../timefly_wildlife" }
 # Sound (sound plan 2026-12-13): Kira through Bevy, Ogg Vorbis only. Its own mixing replaces
 # Bevy's audio feature (left off above), and it plays on the web's single thread through cpal's
 # Web Audio backend.
@@ -162,6 +163,7 @@ web-sys = { version = "0.3", features = [
 [dev-dependencies]
 # Supply fixtures only for tests and examples, including integration tests.
 timefly_core = { path = "../timefly_core", features = ["test-tables"] }
+timefly_wildlife = { path = "../timefly_wildlife", features = ["test-support"] }
 # The region worker's engine, run in-process to check its regions equal the game's.
 timefly_worker = { path = "../timefly_worker" }
 # Reads the UI fonts' cmaps in the glyph-coverage test (`ui::fonts`; already in the tree via

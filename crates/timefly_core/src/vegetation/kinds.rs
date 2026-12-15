@@ -59,6 +59,35 @@ pub fn plant_variant(seed: u32) -> usize {
     ((seed & 0xFF_FFFF) >> 12) as usize % PLANT_VARIANTS
 }
 
+/// A trunk's `(radius, height)` as shares of its plant's height, for `kind`'s mesh `variant`,
+/// or `None` for a kind with no collider. From the mesh builders' layouts
+/// (the shell's `plants::meshes::trees` and `understorey`): the trunk's radius a little above its flare
+/// (broadleaf 0.045 at the base tapering to 0.025, conifer 0.032, ...), up to where the crown or
+/// the fronds begin (above that is foliage).
+pub fn trunk_shares(kind: PlantKind, variant: usize) -> Option<(f32, f32)> {
+    use PlantKind::*;
+    let v = variant.min(2);
+    Some(match kind {
+        Acacia => (0.036, 0.39),
+        Baobab => ([0.132, 0.16, 0.122][v], 0.56),
+        Eucalyptus => (0.026, 0.63),
+        // The trunk above the stilt roots, to the fork.
+        Mangrove => (0.032, [0.42, 0.38, 0.46][v]),
+        BroadleafTree | VineTree => (0.04, [0.42, 0.38, 0.42][v]),
+        ConiferTree => (0.026, 0.9),
+        Palm => [(0.03, 0.6), (0.034, 0.84), (0.05, 0.6)][v],
+        TreeFern => (0.04, [0.72, 0.66, 0.55][v]),
+        Ginkgo => (0.032, [0.92, 0.62, 0.7][v]),
+        GiantClubmoss => (0.042, [0.9, 0.74, 0.78][v]),
+        GiantHorsetail => ([0.03, 0.03, 0.035][v], 0.95),
+        Prototaxites => ([0.1, 0.09, 0.11][v], 0.95),
+        Cycad => [(0.09, 0.26), (0.07, 0.48), (0.08, 0.1)][v],
+        // A saguaro's column, a barrel, an organ pipe's clump of columns.
+        Cactus => [(0.075, 0.9), (0.33, 0.75), (0.12, 1.0)][v],
+        _ => return None,
+    })
+}
+
 /// The four size classes: each has its own lattice, tile size, ranges and caps (plan Global
 /// Constraints).
 #[repr(u8)]

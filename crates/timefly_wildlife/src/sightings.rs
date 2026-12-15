@@ -1,0 +1,154 @@
+//! Rare land animals picked ahead of the camera so they can be marked from the air and are
+//! there when the camera lands: what a cell of the sightings lattice holds ([`scan`]). The
+//! shell's `wildlife::sightings` keeps the cells round the camera.
+
+use crate::*;
+use timefly_core::fauna::colonies::colony_ground;
+use timefly_core::fauna::modern::Animal;
+use timefly_core::fauna::sightings::{CELL_M, Sight, land_at, sought};
+use timefly_core::fauna::survey_shores;
+use timefly_core::geo::{geo_to_latlon, render_to_geo};
+use timefly_core::terrain::blended_water;
+use timefly_core::vegetation::lattice::seed_unit;
+
+/// A rare animal waiting at a spot: which, where (region-local m, on the ground) and its heading.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Sighting {
+    pub sight: Sight,
+    pub at: DVec3,
+    pub yaw: f32,
+}
+
+/// Points tried per side of a cell for the animal's ground.
+pub const PROBES: u32 = 5;
+/// Shore turtles nest this close above the water (m); bears and walruses haul out higher.
+pub const TURTLE_TOP_M: f32 = 4.0;
+
+/// The cell's rare animal, if its roll asks for one and the ground has a place for it.
+pub fn scan(v: &Land<'_>, cell: IVec2) -> Option<Sighting> {
+    let roll = herds::mix(
+        0x5167_4a3b
+            ^ (cell.x as u32).wrapping_mul(0x9e37_79b9)
+            ^ (cell.y as u32).wrapping_mul(0x85eb_ca6b),
+    );
+    let corner = cell.as_dvec2() * CELL_M;
+    let mid = corner + DVec2::splat(CELL_M / 2.0);
+    let (lat, lon) = geo_to_latlon(render_to_geo(
+        v.grid.spec.frame().local_to_dir(mid.x, mid.y),
+    ));
+    let yaw = (roll % 628) as f32 * 0.01;
+    let Some(sight) = sought(v.grid.spec.snapshot, lat, lon, roll) else {
+        // Sample one shrub tile well inside the cell, leaving space around its centre
+        // to avoid trunks when the forest streams in. Keep the shore and dune rolls intact.
+        let tile = class_tile_m(SizeClass::Shrub);
+        let jitter = DVec2::new(seed_unit(roll, 0), seed_unit(roll, 1)) - 0.5;
+        let p = (((mid + jitter * (CELL_M - 2. * tile)) / tile).floor() + 0.5) * tile;
+        if survey_shores(v.grid.spec.snapshot)
+            && seed_unit(roll, 9) < 0.25
+            && let Some(s) = island(&herds::Habitat {
+                view: v,
+                centre: p,
+                forest: &[],
+                trees: &[],
+                cleared: &|_, _| false,
+            })
+        {
+            return Some(s);
+        }
+        let creature = land_at(v.grid, p.x, p.y, herds::mix(roll))?;
+        return place(v, Sight::Land(creature), p, yaw);
+    };
+    let step = CELL_M / f64::from(PROBES);
+    (0..PROBES * PROBES).find_map(|k| {
+        let jitter = herds::mix(roll.wrapping_add(k));
+        let p = corner
+            + DVec2::new(
+                (f64::from(k % PROBES) + 0.2 + (jitter % 600) as f64 * 0.001) * step,
+                (f64::from(k / PROBES) + 0.2 + ((jitter >> 12) % 600) as f64 * 0.001) * step,
+            );
+        place(v, sight, p, yaw)
+    })
+}
+
+/// Reuse the island survey's dates, altitude bands and coastal ground checks, including
+/// marine iguanas right at the water's edge. The seed stays fixed when trunks stream in.
+pub fn island(h: &herds::Habitat) -> Option<Sighting> {
+    let seed = herds::mix(h.centre.x as i32 as u32 ^ (h.centre.y as i32 as u32).rotate_left(16));
+    let (animal, at, yaw) = fauna::special(h, seed)?;
+    if animal == Animal::Turtle {
+        return None; // Nesting turtles already have their own shore survey.
+    }
+    Some(Sighting {
+        sight: Sight::Land(Creature::Living(animal)),
+        at,
+        yaw,
+    })
+}
+
+/// Where at `p` the animal of `sight` stands, if the ground there suits it.
+pub fn place(v: &Land<'_>, sight: Sight, p: DVec2, yaw: f32) -> Option<Sighting> {
+    let g = &v.grid;
+    let (at, yaw) = match sight {
+        Sight::Land(creature) => {
+            let ground = |q: DVec2| f64::from(drawn_ground_m(g, v.settings, q.x, q.y, 0));
+            let h = ground(p);
+            let kind = model_index(creature);
+            let (rear, front, width, tolerance) = stance_bounds(kind);
+            let scale = f64::from(animal_scale(kind));
+            let axis = herds::heading(yaw, 0).xz();
+            if near_drawn_water(g, p.x, p.y)
+                || [rear, front].into_iter().any(|x| {
+                    [-width, width].into_iter().any(|z| {
+                        let foot = p + (axis * f64::from(x) + axis.perp() * f64::from(z)) * scale;
+                        (ground(foot) - h).abs() > tolerance
+                    })
+                })
+            {
+                return None;
+            }
+            (DVec3::new(p.x, h, p.y), yaw)
+        }
+        Sight::Shore(animal) => {
+            let top = if animal == Animal::Turtle {
+                TURTLE_TOP_M
+            } else {
+                modern::shore_top_m(animal)
+            };
+            // The sloping shore a colony accepts: steep Arctic coasts leave few level spots.
+            let h = colony_ground(g, v.settings, p.x, p.y, top)?;
+            let at = DVec3::new(p.x, f64::from(h), p.y);
+            // Turtles face the sea they came out of.
+            let yaw = if animal == Animal::Turtle {
+                sea_heading(g, p).unwrap_or(yaw)
+            } else {
+                yaw
+            };
+            (at, yaw)
+        }
+        Sight::Caravan(_) => {
+            if !desert::dunes(g, p) {
+                return None;
+            }
+            let h = drawn_ground_m(g, v.settings, p.x, p.y, 0);
+            (DVec3::new(p.x, f64::from(h), p.y), yaw)
+        }
+        Sight::Scorpion => {
+            if !desert::dunes(g, p) {
+                return None;
+            }
+            let (at, _, _) = desert::scorpion_pose(v, p, yaw)?;
+            (at, yaw)
+        }
+    };
+    Some(Sighting { sight, at, yaw })
+}
+
+/// The heading (as the turtle survey turns it) toward the open sea nearest `p`, if any.
+pub fn sea_heading(g: &RegionGrid, p: DVec2) -> Option<f32> {
+    (0..8).find_map(|i| {
+        let dir = DVec2::from_angle(f64::from(i) * std::f64::consts::FRAC_PI_4);
+        let q = p + dir * 160.0;
+        let w = blended_water(g, q.x, q.y);
+        (w.level_m.abs() < 0.01 && w.thickness_m > 0.1).then(|| (-dir.y).atan2(dir.x) as f32)
+    })
+}

@@ -1,50 +1,7 @@
 //! One encounter clock per animal. All angles are local to its +X facing.
 use super::*;
 use crate::audio::{SoundAt, Voice};
-
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) enum Style {
-    Bird,
-    Raptor,
-    Parrot,
-    Owl,
-    Arboreal,
-    Sloth,
-    Snake,
-    Grazer,
-    Giant,
-    Hunter,
-    Bear,
-    Ape,
-    Sleeper,
-    Elephant,
-    Giraffe,
-    Drinking,
-}
-impl Style {
-    // Notice radius, response rate, yaw limit, downward and upward pitch.
-    fn limits(self) -> [f32; 5] {
-        use Style::*;
-        match self {
-            Snake => [4.5, 5.8, 0.94, 0.24, 0.58],
-            Bird => [3.5, 12., 1.36, 0.68, 0.73],
-            Arboreal => [8., 8., 1.4, 0.88, 0.75],
-            Sloth => [8., 2.8, 1.88, 0.92, 0.8],
-            Owl => [9., 9., 2.36, 1., 0.85],
-            Parrot => [9., 10., 1.45, 0.94, 0.82],
-            Raptor => [18., 7., 1.48, 1.12, 0.78],
-            Grazer => [7., 4.2, 0.87, 0.42, 0.52],
-            Giant => [10., 2.6, 0.62, 0.31, 0.46],
-            Hunter => [9., 6., 1.04, 0.46, 0.61],
-            Bear => [8., 3.7, 0.86, 0.43, 0.56],
-            Ape => [6., 5., 0.94, 0.42, 0.58],
-            Sleeper => [5., 2.9, 0.75, 0., 0.68],
-            Elephant => [10., 2.4, 0.63, 0.06, 0.36],
-            Giraffe => [10., 3.3, 1.12, 0.92, 0.38],
-            Drinking => [7., 3.7, 0.76, 0., 0.45],
-        }
-    }
-}
+pub(crate) use timefly_wildlife::Style;
 
 #[derive(Default, Clone, Copy)]
 pub(crate) struct Response {
