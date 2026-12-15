@@ -39,9 +39,9 @@ use timefly_core::worldgen::generate::RegionGrid;
 
 use super::{BoatPose, ShipAssets, Ships, ShownRoute, dropped, inside, spawn_hull};
 use crate::render_origin::RenderOrigin;
+use crate::scene::RegionCamera;
 use crate::settlement::SettlementTiles;
 use crate::settlement::tiles::SettlementTileKey;
-use crate::terrain::view::RegionCamera;
 
 /// A harbour moors the vessel of a route drawn within this far (m) of its shore.
 pub const MOOR_REACH_M: f64 = 25_000.0;
@@ -140,7 +140,7 @@ fn first_fit(
     vessels: &[usize],
     count: u32,
     mapped: bool,
-    decks: &[&timefly_core::settlement::survey::SurveyGround],
+    decks: &[&timefly_core::settlement::city::survey::SurveyGround],
 ) -> Option<(usize, Vec<Berth>)> {
     let all = shipped_vessels();
     vessels.iter().find_map(|&v| {

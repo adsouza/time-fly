@@ -275,12 +275,11 @@ use timefly::fly_camera::{
     CAMERA_CEILING_M, FLY_CLEARANCE_M, FlyBumped, FlyState, FlySystems, MAX_PITCH_DEG,
     MIN_PITCH_DEG, Obstacle, START_PITCH_DEG,
 };
-use timefly::globe::{GlobeCamera, GlobeRenderStatus, GlobeScene};
+use timefly::globe::GlobeScene;
 use timefly::globe_flight::{GlobeFlightState, GlobeLook};
 use timefly::hydro::HydroSettings;
-use timefly::plants::obstacles::{NearObstacles, NearTreeTops};
 use timefly::plants::tiles::web_plant_budget;
-use timefly::plants::{PlantSettings, PlantTier, PlantTiles};
+use timefly::plants::{PlantSettings, PlantTiles};
 use timefly::region::GenMode;
 use timefly::region::launch::launch_request;
 use timefly::region::navigate::{LEAVE_KEY, World};
@@ -290,8 +289,11 @@ use timefly::region::{
     RegionState,
 };
 use timefly::render_origin::RenderOrigin;
+use timefly::scene::PlantTier;
+use timefly::scene::RegionCamera;
+use timefly::scene::obstacles::{NearObstacles, NearTreeTops};
+use timefly::scene::{GlobeCamera, GlobeRenderStatus};
 use timefly::settlement::SettlementTiles;
-use timefly::terrain::view::RegionCamera;
 use timefly::terrain::{
     NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainPatch, TerrainScene, TerrainSettings,
     WIREFRAME_KEY, ground_under_m,
@@ -2130,7 +2132,7 @@ fn record_gpu_frames(mut tour: ResMut<Tour>, mut frames: MessageReader<GpuFrameM
 fn report_block_slots(
     tour: Res<Tour>,
     tiles: Res<SettlementTiles>,
-    view: Option<Res<timefly::plants::PlantView>>,
+    view: Option<Res<timefly::scene::PlantView>>,
     visibility: Query<&Visibility>,
     mut reported: Local<bool>,
 ) {
@@ -2155,7 +2157,7 @@ fn report_block_slots(
             }
             let height = placed.building.height_m;
             let band = usize::from(height > timefly::settlement::pools::CAP_HEIGHT_M)
-                + usize::from(height >= timefly_core::settlement::skyline::TOWER_M);
+                + usize::from(height >= timefly_core::settlement::city::skyline::TOWER_M);
             if slot
                 .and_then(|entity| visibility.get(entity).ok())
                 .is_some_and(|v| *v != Visibility::Hidden)

@@ -112,12 +112,22 @@ These come from the design spec (§19 and §20) and are followed throughout:
   `DiagnosticsAppExt` unless `QUIET_MESSAGES` names it, every `AssetLoader::load` is
   instrumented, and file writes, file reads and downloads outside `storage`, diagnostics and
   the headless tools sit in an instrumented function (`FILE_WRITERS`, `FILE_READERS`).
+  The region job and the terrain report through their own events (`region::job_events`:
+  `RegionDataFallback`, `RegionJobProgress`, `RegionGenerationMetrics`; `terrain::events`),
+  so the checker refuses a hand-written `info!`, `warn!` or `error!` there (`EVENT_LOGGED`);
+  `debug!` traces stay.
 
 ## Ownership and dependency checks
 
 - In the core, `spatial` owns deterministic lattice sampling and `deep_time` owns calendar
   conversion. Vegetation and settlements use the same spatial rules. Maritime owns shore
   geometry and hulls. Settlement decides how many berths a settlement supports.
+- City fabric lives in `settlement::city`: footprints, fabric districts, walls, skylines, GHSL
+  outlines, playgrounds, surveyed ground and the Harappan plan. Every site can be a city
+  district, so the city stays inside `settlement` rather than becoming a context of its own,
+  but the rest of the core reaches it only through the names `city/mod.rs` re-exports
+  (`claims`, `encloses`, `sites_in`, `layout` and a few types). The checker refuses a path
+  into a city module from outside it (`CITY_DOOR`). The city reads the site model freely.
 - `ranges` owns the hand-kept lat/lon boxes with dates that the tables in
   `data/ecology` are made of. The tables say where and when an animal, crop or herd lived;
   the code that reads them decides how often it turns up and where it stands.
@@ -151,7 +161,7 @@ table is generated from the checker's lists (`--write-context-table`).
 |---|---|
 | State and use cases | `application`, `clock`, `flight_input`, `fly_camera`, `globe_flight`, `region`, `render_origin`, `time` |
 | Adapters | `asset_retry`, `data`, `downloads`, `grid_load`, `hydro`, `landuse`, `resume`, `settings`, `storage`, `window_memory`, `work` |
-| Presentation | `aerialways`, `airports`, `art`, `audio`, `boulders`, `cloud`, `clusters`, `creature`, `geometry`, `globe`, `idle_views`, `landmarks`, `plants`, `railways`, `scatter`, `settlement`, `ships`, `sky`, `terrain`, `textures`, `ui`, `volcano`, `voxel`, `water`, `wildlife` |
+| Presentation | `aerialways`, `airports`, `art`, `audio`, `boulders`, `cloud`, `clusters`, `creature`, `geometry`, `globe`, `idle_views`, `landmarks`, `plants`, `railways`, `scatter`, `scene`, `settlement`, `ships`, `sky`, `terrain`, `textures`, `ui`, `volcano`, `voxel`, `warmup`, `water`, `wildlife` |
 | Support & tools | `args`, `bench`, `build_features`, `check_data`, `diagnostics`, `gpu`, `hydro_check`, `ridged_bake`, `tables`, `task_pools`, `world_consistency` |
 <!-- /layers -->
 
@@ -162,9 +172,14 @@ to the pointer over UI, and `resume` checks `GlobeRenderStatus` before autosavin
 shrink: the checker fails on a seam that is no longer used. Every top-level Rust module in
 `timefly/src` must be classified into one of these layers.
 
-Presentation modules may import each other, but not both ways. `PRESENTATION_CYCLES` lists the
-pairs that still do; a new pair fails the check, and a pair that is untangled must leave the
-list. The benches drive the game from outside, so only `bench/` and the app's wiring (`lib.rs`,
+Presentation modules may import each other, but not both ways: a pair that does fails the
+check. What several features share lives in `scene`, which imports no other presentation
+module: the render layers, the region and globe cameras and suns, the region's light and air
+(`sky_tint`, `region_look`), `GlobeRenderStatus`, the shade floor, the shared noise shader and
+fonts, the plants' view, tier ranges and mesh tag, the obstacle types the fly collides with
+(`scene::obstacles`, with the moving `Body` and the animals' tail and peck motions), the
+settlement tile grid and road decks, and the geyser clearings. The shader warm-up, which builds
+every feature's pipeline, is a module of its own (`warmup`) that nothing imports. The benches drive the game from outside, so only `bench/` and the app's wiring (`lib.rs`,
 `main.rs`, `args.rs`) may import `bench`.
 
 A calendar year is a `deep_time::CalendarYear` everywhere outside the UI and the launch flags:
@@ -177,7 +192,9 @@ Shared state has one writer each, listed in the checker's `WRITERS`. A second wr
 through its owner's writer `SystemParam` (`GlobeTimeWriter`, `FlyPlacer`, `ThrottleControl`) or a
 command message (`TimeSelectionRequested`: the slider picks a time, navigation decides whether it
 queues or applies). The HUD reads read models (`FlyPlace`, `FlyMotion`, `MeasuredSpeeds`,
-`NavigationNotices`), never the flight or navigation state.
+`NavigationNotices`), never the flight or navigation state. The rest of presentation reads where
+the fly is through `application::flight::FlyEye` (a `FlySpot`), never `FlyState`; the checker
+refuses `FlyState` in a presentation module outside its tests.
 
 A system gathers what it needs from the ECS, hands it to a decide fn that tests reach without an
 `App` (`wildlife::survey::decide`, `flight_input::decide_intent`, `pools::Tier::slot`,
@@ -428,16 +445,17 @@ argv and the query string into one `LaunchArgs`.
 | `RegionPlugin`, `HydroPlugin`, `LandUsePlugin` | `region`, `hydro`, `landuse` | Region generation jobs, the per-era continental water pass, and the land-use steps a region's age reads. |
 | `TerrainCdlodPlugin` | `terrain` | Draws the active region's terrain with CDLOD patches. |
 | `SkyPlugin`, `WaterPlugin` | `sky`, `water` | The region's sky dome and fog, and its sea, lakes and rivers. |
-| `ScatterPlugin`, `BoulderPlugin`, `PlantPlugin` | `scatter`, `boulders`, `plants` | Instanced rocks and plants around the fly; the plant plugin also hosts land wildlife. |
+| `ScatterPlugin`, `BoulderPlugin`, `PlantPlugin` | `scatter`, `boulders`, `plants` | Instanced rocks and plants around the fly, and the obstacles the fly collides with near it. |
 | `SettlementPlugin` | `settlement` | Settlement tiles streamed around the camera, drawn with each culture's kit. |
 | `AerialwaysPlugin` | `aerialways` | Fits nearby passenger cables to the terrain and animates trams and gondolas. |
 | `RailwayPlugin` | `railways` | Streams dated track, reserves space for railways, builds bridges and viaducts and animates nearby trains. |
 | `ShipsPlugin` | `ships` | Vessel routes for the shown era, boats sailing on the region's drawn water, and boats moored at harbours. Marine wildlife shares its pool. |
+| `WildlifePlugin` | `wildlife` | Land, air and sea animals over the plant tiles and beside the boats, and their coat material. |
 | `AirportsPlugin` | `airports` | Local airfields: strips, aprons and buildings, and aircraft flying the field's schedule. |
 | `LandmarksPlugin` | `landmarks` | The landmarks reaching the region, in their stage, in three tiers by distance, with colliders. |
 | `VolcanoPlugin` | `volcano` | Dated volcanic activity (eruption plumes, fumarole steam, lava lakes, sulfur glow) that follows the region grid across stop changes. |
 | `VoxelRockPlugin` | `voxel` | Streams rock tiles near the camera and meshes each feature off the main thread. |
-| `RegionWarmupPlugin` | `terrain::warmup` | Compiles the region pipelines while the globe loads, so the first dive doesn't stall. |
+| `RegionWarmupPlugin` | `warmup` | Compiles the region pipelines while the globe loads, so the first dive doesn't stall. |
 | `GlobeFlightPlugin`, `FlyCameraPlugin` | `globe_flight`, `fly_camera` | The dragonfly's flight and chase camera over the globe and in a region. |
 | `RegionNavigationPlugin` | `region::navigate` | Diving, climbing, hopping and snapshot changes between the two worlds. |
 | `CreaturePlugin` | `creature` | The dragonfly's mesh and animation. |
@@ -699,7 +717,7 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   Fields gather round village sites with field tracks out to them; the crop and livestock in
   them come from `landuse::crops`; livestock stand in farm stockyards owned by the pen's
   building (`settlement::livestock`). Cattle, zebu, buffalo and horses swish their tails, and
-  chickens peck at the ground in bouts, each bird out of step (`wildlife::peck`), their neck
+  chickens peck at the ground in bouts, each bird out of step (`scene::peck`), their neck
   and head drawn apart from the body and turned only while in view.
 - **Works on the ground** (terrain patch buffer): landmark pads, verges and clearings are cut
   into the terrain as clearing slots, and ground paint (Nazca's lines, field verges) as mark
@@ -746,7 +764,7 @@ back while a transition line or the cloud shows), loading and failure status, cr
 compass readouts, the regional minimap (`?`: the land and water of the 7 × 7 regions round the
 current one, read from the region's apron and turned heading-up), frame-rate and polygon
 counters, and bug shots (`F12` or the camera button saves a screenshot plus a JSON pose that
-`--from-shot` can restore). Its fonts (`ui::fonts`) are subset
+`--from-shot` can restore). Its fonts (`scene::fonts`) are subset
 OFL fonts embedded in the binary with `include_bytes!`, the same bytes natively and on the web,
 and a test checks every string the UI draws against each font's glyphs.
 

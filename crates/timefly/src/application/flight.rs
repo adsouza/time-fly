@@ -4,6 +4,7 @@
 //! through [`FlyPlacer`](super::placement::FlyPlacer), and the HUD reads the projections in
 //! [`position`](super::position).
 
+use bevy::ecs::system::SystemParam;
 use bevy::math::DVec3;
 use bevy::prelude::*;
 use timefly_core::flight::globe::GlobeFlight;
@@ -33,6 +34,29 @@ pub struct FlyState {
     /// away) or the fly has slid clear of it (`fly_camera::heads_into`: a throttle held into it pushes
     /// forever); until then a contact with it only slides or rests.
     pub pushing: Option<(Obstacle, Vec3)>,
+}
+
+/// Where the region's fly is, for what draws around it: the one part of [`FlyState`] that
+/// presentation reads (review 3, F9). Local metres in the region's frame, as `FlyState::pos_m`.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct FlySpot {
+    pub pos_m: DVec3,
+}
+
+/// The read side of [`FlyState`] for presentation: the fly's [`FlySpot`], or `None` with no
+/// flight state. Features read the fly through this, never the write model itself (the
+/// architecture check refuses `FlyState` in a presentation module), so the bounce, push and
+/// view angles stay the flight's own.
+#[derive(SystemParam)]
+pub struct FlyEye<'w> {
+    fly: Option<Res<'w, FlyState>>,
+}
+
+impl FlyEye<'_> {
+    /// Where the fly is now.
+    pub fn spot(&self) -> Option<FlySpot> {
+        self.fly.as_deref().map(|f| FlySpot { pos_m: f.pos_m })
+    }
 }
 
 /// The fly over the globe, as a resource.

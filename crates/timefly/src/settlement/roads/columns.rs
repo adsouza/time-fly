@@ -122,8 +122,8 @@ pub(in crate::settlement) fn refresh(
                 .spawn((
                     Mesh3d(meshes.add(concrete::mesh(&mesh))),
                     MeshMaterial3d(columns.concrete.clone()),
-                    bevy::camera::visibility::RenderLayers::layer(crate::terrain::TERRAIN_LAYER),
-                    crate::plants::obstacles::SurveyObstacles::new(obstacles),
+                    bevy::camera::visibility::RenderLayers::layer(crate::scene::TERRAIN_LAYER),
+                    crate::scene::obstacles::SurveyObstacles::new(obstacles),
                     ChildOf(chunk),
                 ))
                 .id(),

@@ -15,7 +15,7 @@ pub(super) use timefly_core::transport::stock::Car;
 pub(super) trait Model: Copy {
     /// Keep running gear and narrow roof equipment separate from the cabin.
     /// Each articulated section has its own mesh and follows its own pose.
-    fn body(self, mesh: &Mesh) -> crate::plants::obstacles::mobile::Body;
+    fn body(self, mesh: &Mesh) -> crate::scene::obstacles::mobile::Body;
     /// Length including the space between buffers (m).
     fn length(self) -> f32;
     /// Driver radius and axle centres. The crank pins describe the same
@@ -27,13 +27,13 @@ pub(super) trait Model: Copy {
 }
 
 impl Model for Car {
-    fn body(self, mesh: &Mesh) -> crate::plants::obstacles::mobile::Body {
+    fn body(self, mesh: &Mesh) -> crate::scene::obstacles::mobile::Body {
         let tram = matches!(
             self,
             Lisbon | StCharles | Canal | Trolley | Pcc | Toronto | Tram | Joint | Centre
         );
         let roof = if tram { 3.35 } else { 4.2 };
-        crate::plants::obstacles::mobile::Body::grouped::<9>(mesh, |p| {
+        crate::scene::obstacles::mobile::Body::grouped::<9>(mesh, |p| {
             let level = if p.y < 0.7 {
                 0
             } else if p.y < roof {

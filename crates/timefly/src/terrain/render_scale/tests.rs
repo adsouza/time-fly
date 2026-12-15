@@ -176,7 +176,8 @@ fn a_pinned_rung_is_skipped_and_the_other_still_adapts() {
 #[test]
 fn leaving_the_region_resets_the_ladder_but_not_its_pins() {
     let mut app = App::new();
-    app.add_systems(Update, update_quality_ladder);
+    app.add_message::<crate::terrain::TerrainQualityChanged>()
+        .add_systems(Update, update_quality_ladder);
     for (mode, pin, want) in [
         (NoiseMode::Full, None, (0.0, 1.0)),
         (NoiseMode::Simple, Some(0.6), (1.0, 0.6)),

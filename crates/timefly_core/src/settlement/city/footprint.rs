@@ -3,8 +3,8 @@
 //! region's land use as built over.
 //!
 //! - **Atlas maps.** At the 1929 stop, surveyed cities use their historical extent and
-//!   block statistics ([`super::atlas`]). Local surveys keep priority on shared ground.
-//! - **Area from people.** A city covers its people ([`super::recorded`]) at its style's density
+//!   block statistics ([`crate::settlement::atlas`]). Local surveys keep priority on shared ground.
+//! - **Area from people.** A city covers its people ([`crate::settlement::recorded`]) at its style's density
 //!   ([`density_per_ha`]): about 200 people a hectare in a medieval European town, 150 in a
 //!   Chinese walled capital with its gardens and open ground, 250 in an Islamic town, 120 in an
 //!   industrial city. Tuned on the known walled areas: Beijing's Ming walls held about 62 km² and a
@@ -16,7 +16,7 @@
 //!   water); steep ground costs more, and water costs [`WATER_FACTOR`] a cell and is never built
 //!   (the main streets cross a river on bridges, so the city takes both banks). A slow noise
 //!   ([`EDGE_NOISE`]) makes the edge ragged. It stops once it holds the city's area.
-//! - **Documented sites** ([`super::documented`]) standing at the age keep their own layout: a
+//! - **Documented sites** ([`crate::settlement::documented`]) standing at the age keep their own layout: a
 //!   recorded city at one of them ([`DOCUMENTED_SAME_M`]) lays no footprint.
 //! - **Planned capitals** of the walled-ward style ([`Style::Wards`]) take a rectangle square to
 //!   the compass instead, [`WARDS_ASPECT`] times wider east to west than north to south, its dry
@@ -38,11 +38,6 @@ use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 use std::sync::Arc;
 
-use super::params::city_fabric_min_people;
-use super::recorded::{RecordedCity, cities_near};
-use super::sites::seed_unit_at;
-use super::styles::style_at;
-use super::{Style, Tier};
 use crate::deep_time::YearsBp;
 use crate::geo::{RenderDir, geo_to_render, latlon_to_geo, render_to_geo};
 use crate::region::frame::{FrameBasis, RegionFrame};
@@ -50,6 +45,11 @@ use crate::region::grid::{
     LANDUSE_BUILT, LANDUSE_CLEARING, LANDUSE_CROPLAND, LANDUSE_PASTURE, LANDUSE_UNKNOWN,
     RegionGrid, decode_landuse_share, encode_landuse_share,
 };
+use crate::settlement::params::city_fabric_min_people;
+use crate::settlement::recorded::{RecordedCity, cities_near};
+use crate::settlement::sites::seed_unit_at;
+use crate::settlement::styles::style_at;
+use crate::settlement::{Style, Tier};
 use crate::terrain::{blended_height_m, blended_surface_m};
 
 /// A footprint cell's side (m): a hectare.
@@ -476,7 +476,7 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
     let inner_half = grid.inner.size_m / 2.0;
     let reach = inner_half * std::f64::consts::SQRT_2 + OUTSIDE_REACH_M;
     let modern = super::ghsl::epoch_for(age.calendar_year());
-    let atlas = super::atlas::surveys(age.calendar_year());
+    let atlas = crate::settlement::atlas::surveys(age.calendar_year());
     let mut existing: Vec<_> = if let Some(epoch) = modern {
         epoch
             .cities
@@ -503,7 +503,7 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
     };
     let year = age.calendar_year();
     let mut mapped = Vec::new();
-    for dated in super::documented::mapped_settlements() {
+    for dated in crate::settlement::documented::mapped_settlements() {
         if year < dated.start || year >= dated.end {
             continue;
         }
@@ -514,7 +514,8 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
         if modern.is_none() {
             existing.retain(|other| {
                 !(other.name.eq_ignore_ascii_case(&fp.name)
-                    && super::sites::angle_m(other.frame.center, fp.frame.center) < 5000.0)
+                    && crate::settlement::sites::angle_m(other.frame.center, fp.frame.center)
+                        < 5000.0)
             });
         }
         let area = city.cells.iter().filter(|&&v| v > 0).count() as f64 * city.cell_m.powi(2);
@@ -678,7 +679,10 @@ fn mapped_footprint(
         people_per_ha: density_per_ha(style),
         style,
         frame,
-        seed: ohm_id.map_or_else(|| seed_of(&c.name, c.at[0], c.at[1]), super::ohm::seed),
+        seed: ohm_id.map_or_else(
+            || seed_of(&c.name, c.at[0], c.at[1]),
+            crate::settlement::ohm::seed,
+        ),
         cell_m: c.cell_m,
         half: c.half,
         cells,
@@ -720,7 +724,7 @@ fn uncovered(placed: &[CityFootprint], mut fp: CityFootprint) -> Option<CityFoot
     let nearby: Vec<_> = placed
         .iter()
         .filter(|other| {
-            super::sites::angle_m(other.frame.center, fp.frame.center)
+            crate::settlement::sites::angle_m(other.frame.center, fp.frame.center)
                 <= radius(other) + radius(&fp)
         })
         .collect();
@@ -758,7 +762,7 @@ fn historical_core(
     type DatedCore = (String, std::ops::Range<f64>, SphericalPolygon);
     static CORES: std::sync::LazyLock<Vec<DatedCore>> = std::sync::LazyLock::new(|| {
         let cores: Vec<Core> = serde_json::from_str(include_str!(
-            "../../../../data/culture/cities/historical_cores.json"
+            "../../../../../data/culture/cities/historical_cores.json"
         ))
         .expect("historical city cores");
         cores
@@ -905,11 +909,13 @@ pub const DOCUMENTED_SAME_M: f64 = 3_000.0;
 /// estimate, so the city keeps its documented layout and lays no footprint (Mohenjo-daro).
 fn documented_holds(city: &RecordedCity, age: YearsBp) -> bool {
     let here = geo_to_render(city.centre).0.normalize();
-    super::documented::curated_sites().iter().any(|s| {
-        s.occupied(age)
-            && super::sites::angle_m(here, geo_to_render(s.centre).0.normalize())
-                < s.radius_m() + DOCUMENTED_SAME_M
-    })
+    crate::settlement::documented::curated_sites()
+        .iter()
+        .any(|s| {
+            s.occupied(age)
+                && crate::settlement::sites::angle_m(here, geo_to_render(s.centre).0.normalize())
+                    < s.radius_m() + DOCUMENTED_SAME_M
+        })
 }
 
 /// Lattice sites keep this far (m) off a city's built cells: the city draws its own houses.
@@ -975,7 +981,10 @@ pub fn region_footprints(grid: &RegionGrid) -> Arc<Vec<CityFootprint>> {
     if let Some(fps) = found {
         return fps;
     }
-    let fps = Arc::new(footprints(grid, super::recorded::shipped_cities()));
+    let fps = Arc::new(footprints(
+        grid,
+        crate::settlement::recorded::shipped_cities(),
+    ));
     keep(key, fps.clone());
     fps
 }
@@ -1380,14 +1389,14 @@ mod tests {
         let at = |lat, lon| geo_to_render(latlon_to_geo(lat, lon));
         let park = at(40.7812, -73.9665);
         let now = grid(2026);
-        let fps = footprints(&now, super::super::recorded::shipped_cities());
+        let fps = footprints(&now, crate::settlement::recorded::shipped_cities());
         assert!(encloses(&now, &fps, park), "Central Park now");
         assert!(
             !encloses(&now, &fps, at(41.30, -74.40)),
             "the Hudson Highlands' farms"
         );
         let then = grid(1929);
-        let fps = footprints(&then, super::super::recorded::shipped_cities());
+        let fps = footprints(&then, crate::settlement::recorded::shipped_cities());
         assert!(!encloses(&then, &fps, park), "Central Park in 1929");
     }
 
@@ -1424,7 +1433,7 @@ mod tests {
         let at = |lat, lon| geo_to_render(latlon_to_geo(lat, lon));
         for (year, gap) in [(1991, at(24.9065, 67.1608)), (2026, at(24.895, 67.18))] {
             let g = grid(year);
-            let fps = footprints(&g, super::super::recorded::shipped_cities());
+            let fps = footprints(&g, crate::settlement::recorded::shipped_cities());
             let karachi = fps.iter().find(|f| f.name == "Karachi").expect("Karachi");
             assert!(karachi.is_metro(), "{year}");
             assert!(!covers(&fps, gap, 0.0), "{year}: the gap is unbuilt");
@@ -1472,7 +1481,7 @@ mod tests {
         let city = |year: i32, lat: f64, lon: f64, name: &str| {
             footprints(
                 &grid(year, lat, lon),
-                super::super::recorded::shipped_cities(),
+                crate::settlement::recorded::shipped_cities(),
             )
             .into_iter()
             .find(|f| f.name == name)
@@ -1556,7 +1565,7 @@ mod tests {
                 .unwrap_or_else(|| panic!("unknown {ch} at {c},{r}"))
         };
         let mut now = grid(2026);
-        let fps = footprints(&now, super::super::recorded::shipped_cities());
+        let fps = footprints(&now, crate::settlement::recorded::shipped_cities());
         paint_landuse(&mut now, &fps);
         let park = texel(&now, 40.7812, -73.9665);
         assert!(
@@ -1584,7 +1593,7 @@ mod tests {
             "Midtown's thinly built texels: {thin:?}"
         );
         let mut then = grid(1929);
-        let fps = footprints(&then, super::super::recorded::shipped_cities());
+        let fps = footprints(&then, crate::settlement::recorded::shipped_cities());
         paint_landuse(&mut then, &fps);
         let park = texel(&then, 40.7812, -73.9665);
         assert!(share(&then, park, LANDUSE_BUILT) >= 0.46, "HYDE's in 1929");
@@ -1611,7 +1620,7 @@ mod tests {
             ("Surabaya", -7.2302, 112.7429),
             ("Munich", 48.13674, 11.57676),
         ] {
-            let city = super::super::recorded::shipped_cities()
+            let city = crate::settlement::recorded::shipped_cities()
                 .iter()
                 .find(|c| c.name == name && c.years.contains(&1526.0))
                 .unwrap();
@@ -1766,7 +1775,8 @@ mod tests {
 
     #[test]
     fn atlas_replaces_each_grown_city_only_at_the_interwar_stop() {
-        use crate::settlement::{atlas, fabric, recorded};
+        use crate::settlement::city::fabric;
+        use crate::settlement::{atlas, recorded};
         for year in [1776., 1928., 1930., 1991., 2026.] {
             assert!(atlas::surveys(year).is_empty());
         }
@@ -1824,7 +1834,7 @@ mod tests {
             (200, Some(Style::Castrum)),
         ] {
             let grid = dry_region(36.853056, 10.323056, YearsBp::of_year(year));
-            let fps = footprints(&grid, super::super::recorded::shipped_cities());
+            let fps = footprints(&grid, crate::settlement::recorded::shipped_cities());
             let mut city = fps.iter().filter(|f| f.name == "Carthage");
             let first = city.next();
             assert_eq!(first.map(|f| f.style), plan, "{year}");
@@ -1844,7 +1854,7 @@ mod tests {
     fn cordoba_in_1026_is_a_medina_round_its_mosque() {
         use crate::geo::geo_to_latlon;
         let grid = dry_region(37.885, -4.78, YearsBp(1000.0));
-        let fps = footprints(&grid, super::super::recorded::shipped_cities());
+        let fps = footprints(&grid, crate::settlement::recorded::shipped_cities());
         let cordoba = fps
             .iter()
             .find(|f| f.name == "Cordoba")

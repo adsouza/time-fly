@@ -108,19 +108,6 @@ impl SphereGeometry {
     }
 }
 
-/// A full-screen triangle in clip space, for the bridge composite.
-pub fn fullscreen_triangle() -> Mesh {
-    Mesh::new(
-        PrimitiveTopology::TriangleList,
-        RenderAssetUsages::RENDER_WORLD,
-    )
-    .with_inserted_attribute(
-        Mesh::ATTRIBUTE_POSITION,
-        vec![[-1.0f32, -1.0, 0.0], [3.0, -1.0, 0.0], [-1.0, 3.0, 0.0]],
-    )
-    .with_inserted_indices(Indices::U32(vec![0, 1, 2]))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

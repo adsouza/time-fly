@@ -20,10 +20,10 @@
 //! Like every layout it reads no ground: the water fit leaves out a wet park, and the shell
 //! keeps a park off mapped buildings, works and railways before it stands anything in it.
 
-use super::Style;
 use super::fabric::{STREET_OVER, Surface};
-use super::layout::OrientedRect;
-use super::sites::seed_unit_at;
+use crate::settlement::Style;
+use crate::settlement::layout::OrientedRect;
+use crate::settlement::sites::seed_unit_at;
 
 /// The first year a city has public playgrounds.
 pub const PLAYGROUNDS_FROM_CE: f64 = 1890.0;

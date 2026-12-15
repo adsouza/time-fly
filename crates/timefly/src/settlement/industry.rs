@@ -1,25 +1,21 @@
 //! Dated yards, excavations and piers follow the terrain within each streamed tile.
 use bevy::{math::DVec2, prelude::*};
 use std::{collections::HashMap, sync::Arc};
-use timefly_core::{
-    maritime::harbours::{Shore, WaterAt, drawn_water_depth, mapped_shore},
-    settlement::{
-        Building,
-        architecture::Design,
-        layout::{FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, MATERIAL_BAKED_BRICK},
-        survey::SurveyGround,
-    },
-    terrain::{
-        blended_surface_m, blended_water, drawn_ground_m,
-        swash::{SWASH_MAX_AMPLITUDE_M, swash_crest_m},
-    },
+use timefly_core::maritime::harbours::{Shore, WaterAt, drawn_water_depth, mapped_shore};
+use timefly_core::settlement::Building;
+use timefly_core::settlement::architecture::Design;
+use timefly_core::settlement::city::survey::SurveyGround;
+use timefly_core::settlement::layout::{
+    FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, MATERIAL_BAKED_BRICK,
 };
+use timefly_core::terrain::swash::{SWASH_MAX_AMPLITUDE_M, swash_crest_m};
+use timefly_core::terrain::{blended_surface_m, blended_water, drawn_ground_m};
 
-use super::{
-    survey::{CHUNK_M, Survey},
-    tiles::{Band, SITE_REACH_M, SettlementSource, SettlementTileKey},
-};
+use super::survey::{CHUNK_M, Survey};
+use super::tiles::{Band, SettlementSource, SettlementTileKey};
 use crate::geometry::Builder;
+use crate::scene::SHORE_HEIGHT_M;
+use crate::scene::SITE_REACH_M;
 
 /// A sawtooth hall and stack stand for an industrial-era works. Older uses keep their dated forms.
 pub(super) const FACTORY_FROM_CE: f64 = 1800.;
@@ -29,7 +25,6 @@ pub(super) const PIER_SHORE: u8 = 18;
 
 // Allow for water.wesl's distance-dependent depth bias in aerial views.
 // Surveyed land ends a step below the deck at the last wet triangle.
-pub(crate) const SHORE_HEIGHT_M: f32 = 2.;
 
 #[derive(Debug, PartialEq, Eq)]
 enum ShoreFace {

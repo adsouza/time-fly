@@ -17,7 +17,7 @@
 //! | [`MAX_CLEARINGS`] | the rects: `cells = [cos yaw, sin yaw, lane width, strip width]` as `f32` bits (a plain clearing: lane 0, and `cells.w` 1 where its edge wanders, a landmark's, 2 along a wall's verge, 3 a city district's paved ground with its street code in `cells.z`, 4 a ringed temple city's rings, centred on its temple, 5 a bazaar street from its gateway to its end), `morph = [centre x, centre z, half x, half z]` |
 //!
 //! The window is [`CLEARING_BUCKETS`]² buckets of [`CLEARING_BUCKET_M`] round the camera,
-//! wider than the settlements' block range ([`crate::settlement::BUILDING_BLOCK_RANGE_M`]), so
+//! wider than the settlements' block range ([`crate::scene::BUILDING_BLOCK_RANGE_M`]), so
 //! the paint reads at most a bucket's few rects a pixel, and none outside the window.
 //!
 //! [`CLEARING_MARGIN_M`]: timefly_core::settlement::params::CLEARING_MARGIN_M
@@ -466,7 +466,7 @@ mod tests {
             ("CLEARING_REF_SLOTS", CLEARING_REF_SLOTS),
             (
                 "STREET_OVER",
-                timefly_core::settlement::fabric::STREET_OVER as usize,
+                timefly_core::settlement::city::fabric::STREET_OVER as usize,
             ),
         ] {
             let line = format!("const {name}: u32 = {v}u;");
@@ -480,16 +480,16 @@ mod tests {
             assert!(src.contains(&line), "terrain.wesl lacks `{line}`");
         }
         // Every street surface has its own look (a playground's two grounds the last).
-        let last = timefly_core::settlement::fabric::Surface::Rubber as u32;
+        let last = timefly_core::settlement::city::fabric::Surface::Rubber as u32;
         assert!(
             src.contains(&format!("case {}u, {last}u: {{", last - 1)),
             "terrain.wesl lacks surface {last}"
         );
         assert!(src.contains(&format!(
             "const PLAY_TONE_SHIFT: u32 = {}u;",
-            timefly_core::settlement::playgrounds::TONE_SHIFT
+            timefly_core::settlement::city::playgrounds::TONE_SHIFT
         )));
-        assert_eq!(timefly_core::settlement::playgrounds::TONES, 3);
+        assert_eq!(timefly_core::settlement::city::playgrounds::TONES, 3);
         // Gradient noise stays within about ±1, so the wobbled edge stays within the allowance.
         const { assert!(CLEARING_WOBBLE_M * 1.5 <= CLEARING_EDGE_M) };
         // A building stands CLEARING_MARGIN_M inside its clearing's edge: wholly on cleared ground.
@@ -838,7 +838,7 @@ mod tests {
     /// camera whatever the camera's place within its bucket.
     #[test]
     fn the_window_covers_the_block_range() {
-        let range = f64::from(crate::settlement::BUILDING_BLOCK_RANGE_M);
+        let range = f64::from(crate::scene::BUILDING_BLOCK_RANGE_M);
         for c in [
             [0.0, 0.0],
             [999.0, -999.0],

@@ -1613,7 +1613,7 @@ fn region_grid_with_water(
 #[test]
 #[ignore = "needs the real bake and tiles under assets/"]
 fn ancient_towns_build_at_their_archaeological_sites() {
-    use timefly_core::settlement::{fabric, footprint};
+    use timefly_core::settlement::city::{fabric, footprint};
     for (name, lat, lon, year) in [
         ("Maidanetske", 48.8072, 30.6849, -3749),
         ("Bibracte", 46.923, 4.039, -49),
@@ -1675,8 +1675,9 @@ fn ancient_towns_build_at_their_archaeological_sites() {
 fn jericho_moves_between_the_tell_wadi_qelt_and_the_modern_oasis() {
     use timefly_core::culture::{Chronology, Regions};
     use timefly_core::landuse::{Arrival, LandUseSteps, sample};
+    use timefly_core::settlement::city::footprint;
     use timefly_core::settlement::{
-        Kits, SiteInputs, SiteOrigin, SiteTile, first_farming, footprint, shipped_sites, sites_in,
+        Kits, SiteInputs, SiteOrigin, SiteTile, first_farming, shipped_sites, sites_in,
     };
     for (ka, lat, lon) in [
         (10., 31.871, 35.4441),
@@ -1734,7 +1735,7 @@ fn jericho_moves_between_the_tell_wadi_qelt_and_the_modern_oasis() {
 #[test]
 #[ignore = "needs the real bake and tiles under assets/"]
 fn metro_chronology_places_districts_at_the_occupied_site() {
-    use timefly_core::settlement::{fabric, footprint};
+    use timefly_core::settlement::city::{fabric, footprint};
 
     for (name, lat, lon, year, expected) in [
         ("Brasilia", -15.77972, -47.92972, 1929, false),
@@ -3607,6 +3608,534 @@ fn the_brahmaputra_ran_past_mymensingh() {
                     q > 300.0,
                     year == 1776.0,
                     "{year}: the Atrai carries {q} m3/s"
+                );
+            }
+        }
+    }
+    assert!(failed.is_empty(), "no river within reach of {failed:?}");
+}
+
+/// Sites on the Nile's old Pelusiac (to 25 CE) and Canopic (to 900 CE) branches, with the reach
+/// (km) within which a region centred on each draws river water while its branch runs.
+const OLD_NILE_SITES: [(&str, (f64, f64), f64, f64); 4] = [
+    ("Bubastis", (30.573, 31.51), 3.0, -24.0),
+    ("Avaris", (30.787, 31.821), 3.0, -24.0),
+    ("Pelusium", (31.042, 32.545), 3.0, -24.0),
+    ("Naukratis", (30.901, 30.593), 3.0, -899.0),
+];
+
+/// Places printed alongside (no reach asserted): today's Damietta and Rosetta branches, which
+/// keep the rest of the water.
+const OLD_NILE_PROBES: [(&str, (f64, f64)); 2] = [
+    ("Mansoura (Damietta)", (31.04, 31.38)),
+    ("Desouk (Rosetta)", (31.13, 30.645)),
+];
+
+/// The Nile's Pelusiac and Canopic branches (asked for 2026-12-15 with the other shifted
+/// rivers): at the 2975, 630 and 230 BCE stops and at 850 CE each of [`OLD_NILE_SITES`] whose
+/// branch still runs (its last year, BCE) has drawn river water within its reach, and the pass's
+/// river by Bubastis and by Naukratis carries its branch's share (over 300 m³/s) only while the
+/// branch runs. Prints each place's distance and the discharge of the pass's nearest river node.
+#[test]
+#[ignore = "needs the real bake, tiles and climate under assets/"]
+fn the_niles_old_branches_ran_past_bubastis_and_naukratis() {
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::settlement::bce_age;
+    use timefly_core::worldgen::generate::RegionPrep;
+    use timefly_core::worldgen::generate::river_tile_margin_m;
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let climate = baked_region_climate(0.0);
+    let mut failed = Vec::new();
+    let places: Vec<_> = OLD_NILE_SITES
+        .iter()
+        .copied()
+        .chain(
+            OLD_NILE_PROBES
+                .iter()
+                .map(|&(n, at)| (n, at, f64::INFINITY, f64::NEG_INFINITY)),
+        )
+        .collect();
+    for bce in [2975.0, 630.0, 230.0, -849.0] {
+        let age = bce_age(bce);
+        let h = past_pass(age.0 / 1000.0, true);
+        let myr = age.0 / 1e6;
+        let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+        for i in frames_needed(&b.timeline, myr) {
+            grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+        }
+        for &(name, (lat, lon), reach_km, until) in &places {
+            let runs = bce > until;
+            let centre = geo_to_render(latlon_to_geo(lat, lon));
+            let frame = RegionFrame { center: centre };
+            let empty = TileSet::new();
+            let probe = snapshot_field(&b.timeline, &b.crust, &empty, false, myr, |i| {
+                grids[i].as_ref().unwrap()
+            })
+            .unwrap();
+            let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
+            let tiles = probe_tiles().load(&needed);
+            let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, myr, |i| {
+                grids[i].as_ref().unwrap()
+            })
+            .unwrap();
+            let spec = RegionSpec {
+                seed: 0x7F1E_0007,
+                sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, myr),
+                ..RegionSpec::new(centre, age, 0)
+            };
+            let grid = RegionPrep::new(spec, &field, Some(&h), Some(&climate))
+                .finish()
+                .finish();
+            let d_m = nearest_river_water_m(&grid.inner);
+            let q = h
+                .rivers
+                .nodes()
+                .iter()
+                .map(|n| {
+                    (
+                        h.lattice.dir(n.node).0.angle_between(centre.0),
+                        n.discharge_m3s,
+                    )
+                })
+                .min_by(|a, b| a.0.total_cmp(&b.0))
+                .map(|(a, q)| (a * 6_371.0, q));
+            println!(
+                "{bce} BCE {name}: drawn water {:.1} km, nearest river node {q:?} (km, m3/s)",
+                d_m / 1000.0
+            );
+            if runs && d_m > reach_km * 1000.0 {
+                failed.push(format!("{name} {bce} BCE"));
+            }
+            let (km, q) = q.unwrap_or((f64::INFINITY, 0.0));
+            if matches!(name, "Bubastis" | "Naukratis") {
+                assert_eq!(
+                    km < 10.0 && q > 300.0,
+                    runs,
+                    "{bce} BCE: by {name} a river node {km:.1} km off carries {q} m3/s"
+                );
+            }
+        }
+    }
+    assert!(failed.is_empty(), "no river within reach of {failed:?}");
+}
+
+/// Places by the Tigris's third-millennium Gharraf branch (3000-2000 BCE), with the reach (km)
+/// within which a region centred on each draws river water while it runs. The course passes
+/// Girsu, Lagash and Nina 3-4 km off their mounds.
+const GHARRAF_SITES: [(&str, (f64, f64), f64, f64); 4] = [
+    ("Qalat Sukkar", (31.86, 46.08), 3.0, 2000.0),
+    ("Girsu", (31.56, 46.1747), 6.0, 2000.0),
+    ("Lagash", (31.4182, 46.411), 6.0, 2000.0),
+    ("Nina", (31.35, 46.45), 6.0, 2000.0),
+];
+
+/// Places printed alongside (no reach asserted): today's Tigris below Kut, which keeps the rest
+/// of the water, and Umma, whose own channel is not drawn.
+const GHARRAF_PROBES: [(&str, (f64, f64)); 2] = [
+    ("Amara (Tigris)", (31.84, 47.15)),
+    ("Umma", (31.667, 45.886)),
+];
+
+/// The Tigris's Gharraf branch (asked for 2026-12-15 with the other shifted rivers): at the 2975,
+/// 2610 and 2260 BCE stops each of [`GHARRAF_SITES`] has drawn river water within its reach, and
+/// the pass's river by Qalat Sukkar carries the branch's share (over 100 m³/s) while today's
+/// Tigris by Amara keeps the rest (over 100 m³/s); at 1930 BCE the branch is gone. Prints each
+/// place's distance and the discharge of the pass's nearest river node.
+#[test]
+#[ignore = "needs the real bake, tiles and climate under assets/"]
+fn the_tigris_ran_past_girsu_and_lagash() {
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::settlement::bce_age;
+    use timefly_core::worldgen::generate::RegionPrep;
+    use timefly_core::worldgen::generate::river_tile_margin_m;
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let climate = baked_region_climate(0.0);
+    let mut failed = Vec::new();
+    let places: Vec<_> = GHARRAF_SITES
+        .iter()
+        .copied()
+        .chain(
+            GHARRAF_PROBES
+                .iter()
+                .map(|&(n, at)| (n, at, f64::INFINITY, f64::NEG_INFINITY)),
+        )
+        .collect();
+    for bce in [2975.0, 2610.0, 2260.0, 1930.0] {
+        let age = bce_age(bce);
+        let h = past_pass(age.0 / 1000.0, true);
+        let myr = age.0 / 1e6;
+        let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+        for i in frames_needed(&b.timeline, myr) {
+            grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+        }
+        for &(name, (lat, lon), reach_km, until) in &places {
+            let runs = bce > until;
+            let centre = geo_to_render(latlon_to_geo(lat, lon));
+            let frame = RegionFrame { center: centre };
+            let empty = TileSet::new();
+            let probe = snapshot_field(&b.timeline, &b.crust, &empty, false, myr, |i| {
+                grids[i].as_ref().unwrap()
+            })
+            .unwrap();
+            let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
+            let tiles = probe_tiles().load(&needed);
+            let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, myr, |i| {
+                grids[i].as_ref().unwrap()
+            })
+            .unwrap();
+            let spec = RegionSpec {
+                seed: 0x7F1E_0008,
+                sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, myr),
+                ..RegionSpec::new(centre, age, 0)
+            };
+            let grid = RegionPrep::new(spec, &field, Some(&h), Some(&climate))
+                .finish()
+                .finish();
+            let d_m = nearest_river_water_m(&grid.inner);
+            let q = h
+                .rivers
+                .nodes()
+                .iter()
+                .map(|n| {
+                    (
+                        h.lattice.dir(n.node).0.angle_between(centre.0),
+                        n.discharge_m3s,
+                    )
+                })
+                .min_by(|a, b| a.0.total_cmp(&b.0))
+                .map(|(a, q)| (a * 6_371.0, q));
+            println!(
+                "{bce} BCE {name}: drawn water {:.1} km, nearest river node {q:?} (km, m3/s)",
+                d_m / 1000.0
+            );
+            if runs && d_m > reach_km * 1000.0 {
+                failed.push(format!("{name} {bce} BCE"));
+            }
+            let (km, q) = q.unwrap_or((f64::INFINITY, 0.0));
+            if name == "Amara (Tigris)" {
+                assert!(
+                    q > 100.0,
+                    "{bce} BCE: today's Tigris by Amara keeps {q} m3/s"
+                );
+            }
+            if name == "Qalat Sukkar" {
+                assert_eq!(
+                    km < 10.0 && q > 100.0,
+                    runs,
+                    "{bce} BCE: by {name} a river node {km:.1} km off carries {q} m3/s"
+                );
+            }
+        }
+    }
+    assert!(failed.is_empty(), "no river within reach of {failed:?}");
+}
+
+/// Towns by the Yellow River's northern course of 602 BCE-11 CE, with the reach (km) within
+/// which a region centred on each draws river water while it runs. The course is drawn through
+/// the towns its sources name, about 10 km apart in places, so Guantao's reach is wider.
+const NORTHERN_YELLOW_RIVER_TOWNS: [(&str, (f64, f64), f64); 4] = [
+    ("Guantao", (36.544, 115.281), 6.0),
+    ("Gaotang", (36.857, 116.222), 3.0),
+    ("Dezhou", (37.436, 116.353), 3.0),
+    ("Huanghua", (38.367, 117.333), 4.0),
+];
+
+/// Places printed alongside (no reach asserted): today's river by Kaifeng and Jinan, dry while
+/// the northern course runs.
+const NORTHERN_YELLOW_RIVER_PROBES: [(&str, (f64, f64)); 2] =
+    [("Kaifeng", (34.898, 114.303)), ("Jinan", (36.74, 116.859))];
+
+/// The Yellow River's northern course (asked for 2026-12-15 with the other shifted rivers): at
+/// the 420 and 230 BCE stops each of [`NORTHERN_YELLOW_RIVER_TOWNS`] has drawn river water within
+/// its reach, and the pass's river by Dezhou carries the Yellow River (over 300 m³/s); at 630
+/// BCE, before the shift, it does not. Prints each place's distance and the discharge of the
+/// pass's nearest river node.
+#[test]
+#[ignore = "needs the real bake, tiles and climate under assets/"]
+fn the_yellow_river_ran_north_past_dezhou() {
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::settlement::bce_age;
+    use timefly_core::worldgen::generate::RegionPrep;
+    use timefly_core::worldgen::generate::river_tile_margin_m;
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let climate = baked_region_climate(0.0);
+    let mut failed = Vec::new();
+    let places: Vec<_> = NORTHERN_YELLOW_RIVER_TOWNS
+        .iter()
+        .copied()
+        .chain(
+            NORTHERN_YELLOW_RIVER_PROBES
+                .iter()
+                .map(|&(n, at)| (n, at, f64::INFINITY)),
+        )
+        .collect();
+    for bce in [630.0, 420.0, 230.0] {
+        let runs = bce <= 602.0;
+        let age = bce_age(bce);
+        let h = past_pass(age.0 / 1000.0, true);
+        let myr = age.0 / 1e6;
+        let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+        for i in frames_needed(&b.timeline, myr) {
+            grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+        }
+        for &(name, (lat, lon), reach_km) in &places {
+            let centre = geo_to_render(latlon_to_geo(lat, lon));
+            let frame = RegionFrame { center: centre };
+            let empty = TileSet::new();
+            let probe = snapshot_field(&b.timeline, &b.crust, &empty, false, myr, |i| {
+                grids[i].as_ref().unwrap()
+            })
+            .unwrap();
+            let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
+            let tiles = probe_tiles().load(&needed);
+            let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, myr, |i| {
+                grids[i].as_ref().unwrap()
+            })
+            .unwrap();
+            let spec = RegionSpec {
+                seed: 0x7F1E_0009,
+                sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, myr),
+                ..RegionSpec::new(centre, age, 0)
+            };
+            let grid = RegionPrep::new(spec, &field, Some(&h), Some(&climate))
+                .finish()
+                .finish();
+            let d_m = nearest_river_water_m(&grid.inner);
+            let q = h
+                .rivers
+                .nodes()
+                .iter()
+                .map(|n| {
+                    (
+                        h.lattice.dir(n.node).0.angle_between(centre.0),
+                        n.discharge_m3s,
+                    )
+                })
+                .min_by(|a, b| a.0.total_cmp(&b.0))
+                .map(|(a, q)| (a * 6_371.0, q));
+            println!(
+                "{bce} BCE {name}: drawn water {:.1} km, nearest river node {q:?} (km, m3/s)",
+                d_m / 1000.0
+            );
+            if runs && d_m > reach_km * 1000.0 {
+                failed.push(format!("{name} {bce} BCE"));
+            }
+            if name == "Dezhou" {
+                let (km, q) = q.unwrap_or((f64::INFINITY, 0.0));
+                assert_eq!(
+                    km < 10.0 && q > 300.0,
+                    runs,
+                    "{bce} BCE: by {name} a river node {km:.1} km off carries {q} m3/s"
+                );
+            }
+        }
+    }
+    assert!(failed.is_empty(), "no river within reach of {failed:?}");
+}
+
+/// Towns by the Indus's Nasarpur course of 1500-1758 CE, with the reach (km) within which a
+/// region centred on each draws river water while it runs.
+const NASARPUR_COURSE_TOWNS: [(&str, (f64, f64), f64); 2] = [
+    ("Nasarpur", (25.52, 68.62), 3.0),
+    ("Tando Muhammad Khan", (25.12, 68.54), 3.0),
+];
+
+/// Places printed alongside (no reach asserted): Hyderabad, whose river by Kotri is dry while
+/// the Nasarpur course runs, and Thatta, downstream of both.
+const NASARPUR_COURSE_PROBES: [(&str, (f64, f64)); 2] =
+    [("Hyderabad", (25.39, 68.37)), ("Thatta", (24.747, 67.924))];
+
+/// The Indus's Nasarpur course (asked for 2026-12-15 with the other shifted rivers): at the 1526
+/// stop each of [`NASARPUR_COURSE_TOWNS`] has drawn river water within its reach, and the pass's
+/// river by Nasarpur carries the Indus (over 300 m³/s); at 1776, after the shift west of
+/// Hyderabad, it does not. Prints each place's distance and the discharge of the pass's nearest
+/// river node.
+#[test]
+#[ignore = "needs the real bake, tiles and climate under assets/"]
+fn the_indus_ran_past_nasarpur() {
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::settlement::bce_age;
+    use timefly_core::worldgen::generate::RegionPrep;
+    use timefly_core::worldgen::generate::river_tile_margin_m;
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let climate = baked_region_climate(0.0);
+    let mut failed = Vec::new();
+    let places: Vec<_> = NASARPUR_COURSE_TOWNS
+        .iter()
+        .copied()
+        .chain(
+            NASARPUR_COURSE_PROBES
+                .iter()
+                .map(|&(n, at)| (n, at, f64::INFINITY)),
+        )
+        .collect();
+    for year in [1526.0, 1776.0] {
+        let runs = year < 1758.0;
+        let age = bce_age(1.0 - year);
+        let h = past_pass(age.0 / 1000.0, true);
+        let myr = age.0 / 1e6;
+        let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+        for i in frames_needed(&b.timeline, myr) {
+            grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+        }
+        for &(name, (lat, lon), reach_km) in &places {
+            let centre = geo_to_render(latlon_to_geo(lat, lon));
+            let frame = RegionFrame { center: centre };
+            let empty = TileSet::new();
+            let probe = snapshot_field(&b.timeline, &b.crust, &empty, false, myr, |i| {
+                grids[i].as_ref().unwrap()
+            })
+            .unwrap();
+            let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
+            let tiles = probe_tiles().load(&needed);
+            let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, myr, |i| {
+                grids[i].as_ref().unwrap()
+            })
+            .unwrap();
+            let spec = RegionSpec {
+                seed: 0x7F1E_000A,
+                sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, myr),
+                ..RegionSpec::new(centre, age, 0)
+            };
+            let grid = RegionPrep::new(spec, &field, Some(&h), Some(&climate))
+                .finish()
+                .finish();
+            let d_m = nearest_river_water_m(&grid.inner);
+            let q = h
+                .rivers
+                .nodes()
+                .iter()
+                .map(|n| {
+                    (
+                        h.lattice.dir(n.node).0.angle_between(centre.0),
+                        n.discharge_m3s,
+                    )
+                })
+                .min_by(|a, b| a.0.total_cmp(&b.0))
+                .map(|(a, q)| (a * 6_371.0, q));
+            println!(
+                "{year} {name}: drawn water {:.1} km, nearest river node {q:?} (km, m3/s)",
+                d_m / 1000.0
+            );
+            if runs && d_m > reach_km * 1000.0 {
+                failed.push(format!("{name} {year}"));
+            }
+            if name == "Nasarpur" {
+                let (km, q) = q.unwrap_or((f64::INFINITY, 0.0));
+                assert_eq!(
+                    km < 10.0 && q > 300.0,
+                    runs,
+                    "{year}: by {name} a river node {km:.1} km off carries {q} m3/s"
+                );
+            }
+        }
+    }
+    assert!(failed.is_empty(), "no river within reach of {failed:?}");
+}
+
+/// Stops at which the Mississippi ran down an older delta course, each with towns on that course
+/// (lat, lon) and the reach (km) within which a region centred on each draws river water: the
+/// Teche course at 2260 BCE, the St. Bernard course at 630 BCE and the Lafourche course at 750 CE.
+/// Yscloskey's reach is wider: the St. Bernard course ends in the marsh by Lake Borgne, where the
+/// pass's river spreads into open water about 5 km from the town.
+const MISSISSIPPI_LOBE_TOWNS: [(f64, &str, (f64, f64), f64); 6] = [
+    (2260.0, "New Iberia", (30.004, -91.819), 3.0),
+    (2260.0, "Franklin", (29.793, -91.501), 4.0),
+    (630.0, "Violet", (29.896, -89.898), 3.0),
+    (630.0, "Yscloskey", (29.842, -89.688), 6.0),
+    (-749.0, "Thibodaux", (29.796, -90.823), 3.0),
+    (-749.0, "Golden Meadow", (29.379, -90.26), 3.0),
+];
+
+/// The Mississippi's older delta courses (asked for 2026-12-15 with the other shifted rivers):
+/// at each stop of [`MISSISSIPPI_LOBE_TOWNS`] its towns have drawn river water within their reach
+/// and the pass's river by the first carries the Mississippi (over 3,000 m³/s). Today's river by
+/// Baton Rouge (dry at 2260 BCE) and New Orleans (dry at 750 CE) is printed alongside. Prints each
+/// place's distance and the discharge of the pass's nearest river node.
+#[test]
+#[ignore = "needs the real bake, tiles and climate under assets/"]
+fn the_mississippi_ran_down_its_older_courses() {
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::settlement::bce_age;
+    use timefly_core::worldgen::generate::RegionPrep;
+    use timefly_core::worldgen::generate::river_tile_margin_m;
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let climate = baked_region_climate(0.0);
+    let mut failed = Vec::new();
+    let probes = [
+        (2260.0, "Baton Rouge", (30.449, -91.187), f64::INFINITY),
+        (-749.0, "New Orleans", (29.957, -90.063), f64::INFINITY),
+    ];
+    for bce in [2260.0, 630.0, -749.0] {
+        let age = bce_age(bce);
+        let when = if bce > 0.0 {
+            format!("{bce} BCE")
+        } else {
+            format!("{} CE", 1.0 - bce)
+        };
+        let h = past_pass(age.0 / 1000.0, true);
+        let myr = age.0 / 1e6;
+        let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+        for i in frames_needed(&b.timeline, myr) {
+            grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+        }
+        let places: Vec<_> = MISSISSIPPI_LOBE_TOWNS
+            .iter()
+            .chain(probes.iter())
+            .filter(|t| t.0 == bce)
+            .collect();
+        for (k, &&(_, name, (lat, lon), reach_km)) in places.iter().enumerate() {
+            let centre = geo_to_render(latlon_to_geo(lat, lon));
+            let frame = RegionFrame { center: centre };
+            let empty = TileSet::new();
+            let probe = snapshot_field(&b.timeline, &b.crust, &empty, false, myr, |i| {
+                grids[i].as_ref().unwrap()
+            })
+            .unwrap();
+            let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
+            let tiles = probe_tiles().load(&needed);
+            let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, myr, |i| {
+                grids[i].as_ref().unwrap()
+            })
+            .unwrap();
+            let spec = RegionSpec {
+                seed: 0x7F1E_000B,
+                sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, myr),
+                ..RegionSpec::new(centre, age, 0)
+            };
+            let grid = RegionPrep::new(spec, &field, Some(&h), Some(&climate))
+                .finish()
+                .finish();
+            let d_m = nearest_river_water_m(&grid.inner);
+            let q = h
+                .rivers
+                .nodes()
+                .iter()
+                .map(|n| {
+                    (
+                        h.lattice.dir(n.node).0.angle_between(centre.0),
+                        n.discharge_m3s,
+                    )
+                })
+                .min_by(|a, b| a.0.total_cmp(&b.0))
+                .map(|(a, q)| (a * 6_371.0, q));
+            println!(
+                "{when} {name}: drawn water {:.1} km, nearest river node {q:?} (km, m3/s)",
+                d_m / 1000.0
+            );
+            if d_m > reach_km * 1000.0 {
+                failed.push(format!("{name} {when}"));
+            }
+            if k == 0 {
+                let (km, q) = q.unwrap_or((f64::INFINITY, 0.0));
+                assert!(
+                    km < 10.0 && q > 3000.0,
+                    "{when}: by {name} a river node {km:.1} km off carries {q} m3/s"
                 );
             }
         }

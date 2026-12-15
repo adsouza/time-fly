@@ -6,18 +6,17 @@ mod bridge;
 mod cable;
 mod clearance;
 mod historical;
+use crate::application::flight::FlyEye;
 pub(crate) use clearance::Clearance;
 mod mountain;
 mod piers;
 mod streetcars;
 mod traffic;
 mod urban;
+use crate::scatter::ScatterAnchor;
+use crate::scene::TERRAIN_LAYER;
 use crate::terrain::material::TerrainMaterial;
-use crate::{
-    fly_camera::FlyState,
-    scatter::ScatterAnchor,
-    terrain::{TERRAIN_LAYER, TerrainScene, TerrainSceneSystems},
-};
+use crate::terrain::{TerrainScene, TerrainSceneSystems};
 use bevy::render::storage::ShaderBuffer;
 use bevy::{
     asset::{AssetLoader, LoadContext, RenderAssetUsages, io::Reader},
@@ -42,10 +41,6 @@ use timefly_core::{
 };
 pub(crate) use urban::Beds as RailBeds;
 
-pub(crate) fn empty_cuts() -> ShaderBuffer {
-    mountain::Cuts::default().buffer(DVec2::ZERO)
-}
-
 const INDEX: &[u8; 2592] = include_bytes!("../assets/railways/index.bin");
 use timefly_core::transport::{MAX_TILE_BYTES, TILE_HEADER as HEADER};
 const ZSTD_MAGIC: [u8; 4] = [0x28, 0xb5, 0x2f, 0xfd];
@@ -66,9 +61,9 @@ fn railhead_rise(distance: f64) -> f32 {
 const RESERVE_RADIUS: f64 = 9000.;
 // Modern buildings cache whole 4 km tiles within 12 km. Cover the far
 // corner, a site's reach and the 400 m between rebuilds.
-const BUILDING_RADIUS: f64 = crate::settlement::BUILDING_BLOCK_RANGE_M as f64
-    + crate::settlement::tiles::SETTLEMENT_TILE_M * std::f64::consts::SQRT_2
-    + crate::settlement::tiles::SITE_REACH_M
+const BUILDING_RADIUS: f64 = crate::scene::BUILDING_BLOCK_RANGE_M as f64
+    + crate::scene::SETTLEMENT_TILE_M * std::f64::consts::SQRT_2
+    + crate::scene::SITE_REACH_M
     + 400.;
 pub(crate) use timefly_core::works::{RAIL_MAX_HALF_WIDTH as MAX_HALF_WIDTH, RailClearance};
 
@@ -104,7 +99,7 @@ impl Plugin for RailwayPlugin {
             .add_systems(
                 PostUpdate,
                 piers::refresh
-                    .after(crate::settlement::RoadMeshSystems)
+                    .after(crate::scene::RoadMeshSystems)
                     .before(crate::render_origin::RenderOriginSystems),
             )
             .add_systems(
@@ -117,7 +112,7 @@ impl Plugin for RailwayPlugin {
                 )
                     .chain()
                     .after(TerrainSceneSystems)
-                    .before(crate::plants::obstacles::ObstacleSystems),
+                    .before(crate::scene::obstacles::ObstacleSystems),
             );
     }
 }
@@ -625,7 +620,7 @@ impl Build {
                                 b: here,
                                 side: across,
                                 style: urban::Style::Concrete,
-                                rise: [crate::settlement::SHORE_HEIGHT_M; 2],
+                                rise: [crate::scene::SHORE_HEIGHT_M; 2],
                                 pier,
                             });
                         } else {
@@ -714,7 +709,7 @@ fn sync(
     clock: Res<crate::clock::LoadClock>,
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
-    fly: Option<Res<FlyState>>,
+    fly: FlyEye,
     server: Res<AssetServer>,
     tiles: Res<Assets<Tile>>,
     mut meshes: ResMut<Assets<Mesh>>,
@@ -725,6 +720,7 @@ fn sync(
     mut terrain: ResMut<Assets<TerrainMaterial>>,
     mut buffers: ResMut<Assets<ShaderBuffer>>,
 ) {
+    let fly = fly.spot();
     let st = &mut *state;
     let current = scene
         .as_ref()
@@ -736,7 +732,7 @@ fn sync(
         if st.material.is_some()
             && let Some(mut mat) = scene.as_ref().and_then(|s| terrain.get_mut(&s.material))
         {
-            mat.extension.rail_cuts = buffers.add(empty_cuts());
+            mat.extension.rail_cuts = buffers.add(crate::terrain::material::no_rail_cuts());
         }
         *st = Tracks::default();
         if reservations.grid.strong_count() > 0 {
@@ -1027,7 +1023,7 @@ fn spawn_tracks(
                 MeshMaterial3d(material.clone()),
                 RenderLayers::layer(TERRAIN_LAYER),
                 body.clone(),
-                crate::plants::obstacles::mobile::TrackOrigin(st.center),
+                crate::scene::obstacles::mobile::TrackOrigin(st.center),
                 car,
                 // The cable's hum and the grip's clatter ride with the car.
                 crate::audio::SoundLoop {

@@ -62,8 +62,8 @@ use crate::fly_camera::{
     EDGE_M, FlyBumped, FlyState, Obstacle, START_PITCH_DEG, fly_speed, pitch_for_look_deg,
     sweep_fly,
 };
-use crate::plants::obstacles::TreeTop;
 use crate::region::CAMERA_START_ALTITUDE_M;
+use crate::scene::obstacles::TreeTop;
 
 /// Seconds of each [`Segment`].
 pub const SEGMENT_SECS: f32 = 15.0;

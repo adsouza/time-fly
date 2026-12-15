@@ -13,7 +13,7 @@ built. The 1990 footprints take the 1990 population; the 2020 footprints, which 
 draws at the Present stop, take the 2025 population.
 
 The game divides these people by the footprint's area for its density
-(`timefly_core::settlement::footprint`), in place of its style's: Karachi's built cells hold
+(`timefly_core::settlement::city::footprint`), in place of its style's: Karachi's built cells hold
 about 450 people a hectare, Houston's about 30, so Karachi's blocks fill with houses and
 Houston's suburbs keep their gardens.
 

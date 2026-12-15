@@ -2,7 +2,7 @@
 //! recorded city whose style walled its towns, traced from the city's own footprint.
 //!
 //! - **Which cities** ([`wall_rule`]): a city keeps a wall while its style at the region's age
-//!   ([`super::style_at`]) walled its towns, within that style's years: the Chinese capitals'
+//!   ([`crate::settlement::style_at`]) walled its towns, within that style's years: the Chinese capitals'
 //!   wards ([`Style::Wards`]) in brick-faced earth 12 m high ([`Build::Rampart`]) until the
 //!   walls came down in the 1950s; the
 //!   medieval European town in stone from 1000 until about 1800, when most came down for
@@ -39,13 +39,13 @@
 
 use std::sync::Arc;
 
-use super::Style;
 use super::footprint::{CityFootprint, footprint_of, region_footprints, region_key, wet_at};
-use super::recorded::{RecordedCity, shipped_cities};
 use crate::deep_time::{CalendarYear, YearsBp};
 use crate::geo::{geo_to_latlon, geo_to_render, render_to_geo};
 use crate::landmarks::lines::{Build, Era, Section, Sections};
 use crate::region::grid::RegionGrid;
+use crate::settlement::Style;
+use crate::settlement::recorded::{RecordedCity, shipped_cities};
 use bevy_math::DVec2;
 
 /// A wall encloses the city as it stood this many years before the region's age.
@@ -338,10 +338,14 @@ pub type Traced = (Vec<TracedWall>, Vec<(usize, Section)>);
 pub fn traced() -> &'static Traced {
     static DATA: std::sync::OnceLock<Traced> = std::sync::OnceLock::new();
     DATA.get_or_init(|| {
-        let walls = traced_from_json(include_str!("../../../../data/culture/cities/walls.json"))
-            .expect("the shipped wall table");
-        let lines = Sections::parse(include_bytes!("../../../../data/culture/cities/walls.tfl"))
-            .expect("the baked walls");
+        let walls = traced_from_json(include_str!(
+            "../../../../../data/culture/cities/walls.json"
+        ))
+        .expect("the shipped wall table");
+        let lines = Sections::parse(include_bytes!(
+            "../../../../../data/culture/cities/walls.tfl"
+        ))
+        .expect("the baked walls");
         let sections = lines
             .sections()
             .iter()

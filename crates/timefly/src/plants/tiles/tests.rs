@@ -1,4 +1,6 @@
 use std::collections::{HashMap, HashSet};
+
+use crate::scene::{PLANT_FADE_SHARE, full_mesh_range_m};
 use timefly_core::terrain::blended_height_m;
 
 use bevy::asset::AssetPlugin;
@@ -14,11 +16,13 @@ use timefly_core::vegetation::place::place_tile;
 use timefly_core::worldgen::generate::{Field, RegionSpec};
 
 use super::*;
-use crate::globe::GlobeCamera;
-use crate::plants::material::{add_plant_material_systems, plant_tag_parts};
+use crate::plants::material::add_plant_material_systems;
 use crate::region::ActiveRegion;
 use crate::render_origin::RENDER_ORIGIN_STEP_M;
 use crate::scatter::{ScatterMaterial, ScatterSlot, add_scatter_systems};
+use crate::scene::GlobeCamera;
+use crate::scene::plant_tag_parts;
+use crate::scene::{PlantTileSystems, PlantView, canopy_floor_range};
 use crate::terrain::add_terrain_systems;
 use crate::terrain::material::TerrainMaterial;
 use timefly_core::vegetation::kinds::PlantKind;

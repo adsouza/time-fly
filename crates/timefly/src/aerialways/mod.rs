@@ -3,11 +3,10 @@
 mod model;
 mod path;
 
-use crate::{
-    fly_camera::FlyState,
-    scatter::ScatterAnchor,
-    terrain::{TERRAIN_LAYER, TerrainScene, TerrainSceneSystems},
-};
+use crate::application::flight::FlyEye;
+use crate::scatter::ScatterAnchor;
+use crate::scene::TERRAIN_LAYER;
+use crate::terrain::{TerrainScene, TerrainSceneSystems};
 use bevy::{
     camera::visibility::RenderLayers,
     math::{DVec2, DVec3},
@@ -46,11 +45,12 @@ struct Network {
 fn sync(
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
-    fly: Option<Res<FlyState>>,
+    fly: FlyEye,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut network: Local<Network>,
 ) {
+    let fly = fly.spot();
     let state = &mut *network;
     let current = scene
         .zip(fly)

@@ -28,9 +28,9 @@ use timefly_core::region::biome::BiomeClass;
 use timefly_core::region::grid::{Field, RegionGrid, decode_landuse_share};
 
 use super::{Ambience, mix};
-use crate::plants::PlantView;
 use crate::region::ActiveRegion;
-use crate::terrain::view::RegionCamera;
+use crate::scene::PlantView;
+use crate::scene::RegionCamera;
 
 /// A long loop of a place's sound.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]

@@ -332,7 +332,7 @@ fn a_long_hold_names_the_age() {
 /// 13e restored it; the built-in ASCII font had needed three full stops, ruling R13b-2).
 #[test]
 fn the_line_ends_in_an_ellipsis_the_narrative_font_can_draw() {
-    use crate::ui::fonts::FontRole;
+    use crate::scene::fonts::FontRole;
     let face = ttf_parser::Face::parse(FontRole::Narrative.bytes(), 0).unwrap();
     for age in [0.0, 1.0, 21_000.0, 100e6, 540e6] {
         let line = reconstruct_text(YearsBp(age));
@@ -349,7 +349,7 @@ fn the_line_ends_in_an_ellipsis_the_narrative_font_can_draw() {
 /// the reconstruction's.
 #[test]
 fn a_hop_line_names_the_land_ahead_not_an_age() {
-    use crate::ui::fonts::FontRole;
+    use crate::scene::fonts::FontRole;
     let face = ttf_parser::Face::parse(FontRole::Narrative.bytes(), 0).unwrap();
     let line = hop_text();
     assert!(line.ends_with('\u{2026}'), "{line}");
@@ -372,7 +372,7 @@ fn a_hop_line_names_the_land_ahead_not_an_age() {
 
 #[test]
 fn the_captions_are_narrative_and_the_fallback_notice_is_the_ui_font() {
-    use crate::ui::fonts::{FontRole, font_of};
+    use crate::scene::fonts::{FontRole, font_of};
     let mut app = nav_app(false);
     app.update();
     let narrative = FontSource::Handle(FontRole::Narrative.handle());
@@ -2118,6 +2118,7 @@ fn nav_app(region_plugin: bool) -> App {
             .add_domain_event::<crate::region::RegionPreloadCancelRequested>()
             .add_domain_event::<crate::region::RegionSwapRequested>()
             .add_domain_event::<crate::region::RegionPreloadFailed>()
+            .add_domain_event::<crate::region::RegionJobProgress>()
             .init_resource::<crate::region::PendingRegion>()
             .init_resource::<crate::region::ShownBiomes>()
             .add_systems(
@@ -2701,7 +2702,7 @@ fn the_camera_clears_the_terrain_shown_through_a_snapshot_change() {
             .add_systems(Last, check_clearance);
         crate::terrain::add_terrain_systems(&mut app);
         app.world_mut().spawn((
-            crate::globe::GlobeCamera,
+            crate::scene::GlobeCamera,
             Camera::default(),
             IsDefaultUiCamera,
         ));
@@ -2832,7 +2833,7 @@ fn a_snapshot_change_replaces_the_fields_under_the_opaque_cloud() {
             .add_systems(Last, record_fields);
         crate::terrain::add_terrain_systems(&mut app);
         app.world_mut().spawn((
-            crate::globe::GlobeCamera,
+            crate::scene::GlobeCamera,
             Camera::default(),
             IsDefaultUiCamera,
         ));
@@ -2889,7 +2890,7 @@ fn record_drawn(
         &Camera,
         &Transform,
         Option<&Projection>,
-        Has<crate::terrain::view::RegionCamera>,
+        Has<crate::scene::RegionCamera>,
     )>,
     mut frames: ResMut<DrawnFrames>,
 ) {
@@ -2940,7 +2941,7 @@ fn worlds_app() -> App {
         .add_systems(Last, record_drawn);
     crate::terrain::add_terrain_systems(&mut app);
     app.world_mut().spawn((
-        crate::globe::GlobeCamera,
+        crate::scene::GlobeCamera,
         Camera::default(),
         Projection::Perspective(PerspectiveProjection {
             aspect_ratio: 16.0 / 9.0,
@@ -3333,9 +3334,9 @@ fn boreal() -> Arc<RegionGrid> {
 #[test]
 fn placement_after_a_change_is_clear_of_obstacles() {
     use crate::fly_camera::FLY_RADIUS_M;
-    use crate::plants::tiles::PlantView;
     use crate::plants::{PlantMaterial, PlantSettings, add_headless_plant_systems};
     use crate::scatter::ScatterMaterial;
+    use crate::scene::PlantView;
     use timefly_core::terrain::LodSettings;
     let grid = boreal();
     let mut app = App::new();

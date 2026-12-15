@@ -1134,6 +1134,37 @@ estuary at the stops before 1776. The Tista ran south from Jalpaiguri down the K
 Atrai about 1770–1787 (the 1776 stop), its lower course to Chilmari dry. Their waypoints sample
 the beds as mapped today (OpenStreetMap via Overture, as above), one about every 2 km, joined
 straight.
+The Nile's Pelusiac branch (owner, 2026-12-15, R51) ran about 3000 BCE–25 CE from today's Damietta
+branch past Bubastis and Avaris to the sea at Pelusium, and its Canopic branch about 3000 BCE–900
+CE from today's Rosetta branch past Naukratis and Schedia to the sea by Canopus. Each is a whole
+course with a `"share"` (0.5): a distributary of its era, whose first point is a point of today's
+branch. Where it leaves that branch the water pass forks (`hydrology::today_rivers::era_offtakes`,
+added to the surveyed forks in `hydrology::delta`), so today's branches keep the other half; no
+source gives the split. Their waypoints are the sites, joined over the low ground.
+The Tigris's third-millennium branch along today's Shatt al-Gharraf (owner, 2026-12-15, R52), 3000–2000
+BCE, is such a distributary too: from today's Tigris at Kut past Girsu, Lagash and Nina to the
+Euphrates through the Hammar marshes, taking half the water at Kut. Its waypoints sample the
+Gharraf as mapped today (OpenStreetMap via Overture, as above), one about every 5 km. Where an
+offtake lies by a piece's start, the piece above it gives the river's way in: the fork holds the
+node above the head to it, so the burnt branch beside it cannot draw the river past the fork.
+The Yellow River's northern course (owner, 2026-12-15, R53), 602 BCE–11 CE, is a second `Huang`
+detour to its own mouth: from today's river below Guangwu (Xingyang) past Hua, Daming, Guantao,
+Gaotang and Dezhou to the Bohai east of Huanghua. No map of its bed is published as coordinates,
+so its waypoints are the towns its sources name (Ge Jianxiong after Tan Qixiang; Wikipedia;
+Zhang Xinbin 2021), placed from Overture Maps divisions (OpenStreetMap, ODbL), joined straight.
+The Indus's Nasarpur course (owner, 2026-12-15, R54), 1500–1758 CE, is a third `Indus` detour:
+from today's river below Hala past the north side of Nasarpur to the delta's apex by Tando
+Muhammad Khan, and back west to today's river at Jherruck (Syvitski et al. 2014 after Holmes
+1968; Wilhelmy 1968). Its waypoints are those places, joined over the low ground.
+The Mississippi's older delta courses (owner, 2026-12-15, R55) are three `Mississippi` detours,
+each to its own mouth, from today's river at the Red's mouth (Old River) or below it, after
+Hijma et al. 2017: the Teche course, 3675–1476 BCE, down the western valley past Port Barre and
+Breaux Bridge and along Bayou Teche past Franklin to Atchafalaya Bay (Fisk 1952; its waypoints below
+Breaux Bridge sample Bayou Teche as mapped today, OpenStreetMap via Overture, about every 5 km);
+the St. Bernard course, 1475 BCE–325 CE, from today's river below New Orleans along Bayou La
+Loutre past Violet into Lake Borgne (Louisiana Geological Survey, Heinrich 2005); and the
+Lafourche course, 326–1000 CE, down Bayou Lafourche past Thibodaux and Golden Meadow to the
+Gulf (its waypoints are today's Bayou Lafourche, joined straight).
 The ridged steps (`ridged_steps.bin`) are baked from today's courses only.
 
 ## Culture regions: Natural Earth

@@ -54,9 +54,7 @@ use super::{BlocksCamera, PANEL_COLOR, TEXT_COLOR};
 use crate::clock::LoadClock;
 use crate::diagnostics::session::UtcTime;
 #[cfg(test)]
-use crate::fly_camera::{FlyChase, FlyState, FlySystems};
-#[cfg(test)]
-use crate::globe::{GlobeCamera, GlobeRenderStatus};
+use crate::fly_camera::{FlyChase, FlySystems};
 #[cfg(test)]
 use crate::globe_flight::{GlobeFlightState, GlobeFlightSystems, GlobeLook};
 #[cfg(test)]
@@ -65,6 +63,8 @@ use crate::region::navigate::{NavPhase, Navigation};
 use crate::region::{ActiveRegion, RegionRequested, RegionState};
 #[cfg(test)]
 use crate::render_origin::RenderOrigin;
+#[cfg(test)]
+use crate::scene::{GlobeCamera, GlobeRenderStatus};
 #[cfg(test)]
 use crate::time::GlobeTime;
 
@@ -121,15 +121,6 @@ pub struct ShotTarget(pub Option<Handle<Image>>);
 /// Asks for a bug shot this frame (the HUD's button; `F12` does the same).
 #[derive(Message, Copy, Clone, Debug, Default, PartialEq, Eq)]
 pub struct ShotRequested;
-
-/// The last bug shot taken: the sidecar, and where the PNG goes (for tours and tests).
-#[derive(Resource, Clone, Debug, Default, PartialEq)]
-pub struct LastShot {
-    pub pose: Option<ShotPose>,
-    pub png: Option<PathBuf>,
-    /// Whether the PNG has been written.
-    pub saved: bool,
-}
 
 /// The toast's text and when it was shown (real seconds).
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
@@ -486,6 +477,7 @@ mod web {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::fly_camera::FlyState;
     use proptest::prelude::*;
 
     fn circular_gap(a: f64, b: f64) -> f64 {

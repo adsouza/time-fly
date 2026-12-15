@@ -310,8 +310,9 @@ mod tests {
         assert!(lines.between(dir(10.0, 20.01), dir(10.02, 20.01)).is_none());
     }
 
-    /// At Harappa's age the lines follow the era's courses: the old Ravi's bed by Harappa and
-    /// the Hakra; today's lines and the present day's have neither.
+    /// At Harappa's age the lines follow the era's courses: the old Ravi's bed by Harappa, the
+    /// Hakra, the Nile's Pelusiac and Canopic branches, the Tigris's Gharraf branch and the
+    /// Mississippi's Teche course; today's lines and the present day's have none of them.
     #[test]
     fn the_eras_lines_follow_its_past_courses() {
         use crate::hydrology::today_rivers::past_rivers_at;
@@ -323,7 +324,7 @@ mod tests {
             shipped_course_lines()
         ));
         let mut past: Vec<_> = past_rivers_at(age).collect();
-        assert_eq!(past.len(), 5);
+        assert_eq!(past.len(), 9);
         for p in past.drain(..) {
             let pts = &p.river.points;
             let (a, b) = (pts[2], pts[pts.len() - 3]);

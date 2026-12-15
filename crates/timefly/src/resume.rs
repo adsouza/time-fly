@@ -35,9 +35,9 @@ use crate::application::position::{FlyPlace, Place, ShotWorld};
 use crate::application::snapshot::{ShotPose, ShotRestore, ShotSources, parse_shot};
 use crate::args::LaunchArgs;
 use crate::diagnostics::session::UtcTime;
-use crate::globe::GlobeRenderStatus;
 use crate::region::RegionState;
 use crate::region::navigate::{NavPhase, Navigation};
+use crate::scene::GlobeRenderStatus;
 
 /// The saved flight's file inside the state folder (native).
 pub const RESUME_FILE: &str = "resume.json";

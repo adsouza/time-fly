@@ -80,6 +80,7 @@
 
 mod chase;
 mod landing;
+mod path;
 mod step;
 
 use bevy::math::{DQuat, DVec3};
@@ -113,10 +114,10 @@ use crate::creature::{FlyPose, HOVER_EASE_S, bank_step, hover_offset, pitch_step
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 pub use crate::flight_input::{CLIMB_RANGE, CRUISE_RANGE, FlightAxes as KeyInput, clamp_axes};
 use crate::flight_input::{FlightIntent, ThrottleControl, ThrottleLimits, add_flight_input};
-use crate::plants::obstacles::NearObstacles;
 use crate::region::navigate::{NavPhase, Navigation, NavigationSystems};
 use crate::region::{ActiveRegion, CAMERA_START_ALTITUDE_M};
 use crate::render_origin::{RenderOrigin, add_render_origin};
+use crate::scene::obstacles::NearObstacles;
 use crate::terrain::view::REGION_FOV_DEG;
 use crate::terrain::{RegionViewSystems, TerrainScene, TerrainSceneSystems};
 
@@ -299,7 +300,7 @@ fn step_fly(
     intent: Res<FlightIntent>,
     mut fly: ResMut<FlyState>,
     near: Option<Res<NearObstacles>>,
-    path: crate::plants::obstacles::FlightPath,
+    path: path::FlightPath,
     mut bumps: MessageWriter<FlyBumped>,
     mut throttles: ThrottleControl,
     mut limits: ResMut<ThrottleLimits>,

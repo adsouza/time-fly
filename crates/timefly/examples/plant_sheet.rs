@@ -37,15 +37,15 @@ use bevy::window::ExitCondition;
 use bevy::winit::WinitPlugin;
 use timefly::boulders::{boulder_meshes, boulder_meshes_fine};
 use timefly::plants::material::plant_vertex_colour;
-use timefly::plants::meshes::{
-    PLANT_VARIANTS, PlantLod, PlantVariantMeshes, plant_lods, plant_meshes,
+use timefly::plants::meshes::{PLANT_VARIANTS, PlantVariantMeshes, plant_lods, plant_meshes};
+use timefly::plants::{PlantMaterialPlugin, PlantPart, PlantSurface, plant_material};
+use timefly::scene::PlantLod;
+use timefly::scene::plant_tag;
+use timefly::scene::{
+    REGION_AMBIENT, REGION_EV100, REGION_SUN_COLOR, REGION_SUN_DIRECTION, REGION_SUN_LUX,
 };
-use timefly::plants::{PlantMaterialPlugin, PlantPart, PlantSurface, plant_material, plant_tag};
 use timefly::terrain::material::palette_image;
-use timefly::terrain::view::{
-    REGION_AMBIENT, REGION_EV100, REGION_SKY, REGION_SUN_COLOR, REGION_SUN_DIRECTION,
-    REGION_SUN_LUX,
-};
+use timefly::terrain::view::REGION_SKY;
 use timefly_core::region::biome::{self, BiomeClass, VegetationEra};
 use timefly_core::vegetation::kinds::PlantKind;
 

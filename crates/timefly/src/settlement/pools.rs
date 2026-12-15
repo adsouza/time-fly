@@ -42,11 +42,12 @@ use super::tiles::{
     Band, PLATFORM_MARGIN_M, PlacedBuilding, SettlementSettings, SettlementTileKey,
     SettlementTiles, ShownTile, TileLayout, tier_ranges,
 };
-use super::{BUILDING_BLOCK_RANGE_M, BUILDING_FULL_RANGE_M, CITY_BAND_M, TIER_BAND_M};
-use crate::plants::PlantView;
-use crate::plants::obstacles::BoxObstacles;
+use super::{BUILDING_FULL_RANGE_M, CITY_BAND_M, TIER_BAND_M};
 use crate::scatter::ScatterAnchor;
-use crate::terrain::TERRAIN_LAYER;
+use crate::scene::BUILDING_BLOCK_RANGE_M;
+use crate::scene::PlantView;
+use crate::scene::TERRAIN_LAYER;
+use crate::scene::obstacles::BoxObstacles;
 use timefly_core::settlement::architecture::Design;
 
 /// Tiles installed per frame at most (each spawns its buildings' entities).

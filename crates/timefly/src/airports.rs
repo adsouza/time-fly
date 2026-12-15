@@ -1,10 +1,9 @@
 //! Local airfields. Meshes use +X along the runway, +Z towards the apron.
-use crate::{
-    fly_camera::FlyState,
-    geometry::{Builder, coloured_mesh, oval, profile},
-    scatter::ScatterAnchor,
-    terrain::{TERRAIN_LAYER, TerrainScene, TerrainSceneSystems},
-};
+use crate::application::flight::FlyEye;
+use crate::geometry::{Builder, coloured_mesh, oval, profile};
+use crate::scatter::ScatterAnchor;
+use crate::scene::TERRAIN_LAYER;
+use crate::terrain::{TerrainScene, TerrainSceneSystems};
 use bevy::{camera::visibility::RenderLayers, math::DVec3, prelude::*};
 use std::{
     collections::HashMap,
@@ -736,13 +735,14 @@ fn stands(airport: &Airport, r: &Strip) -> Vec<Flight> {
 
 fn sync(
     mut commands: Commands,
-    (scene, fly): (Option<Res<TerrainScene>>, Option<Res<FlyState>>),
+    (scene, fly): (Option<Res<TerrainScene>>, FlyEye),
     time: Res<Time<Virtual>>,
     (mut meshes, mut materials): (ResMut<Assets<Mesh>>, ResMut<Assets<StandardMaterial>>),
     mut state: Local<Scene>,
     mut obstacles: ResMut<AirportObstacles>,
     mut props: Query<&mut Transform, With<Propeller>>,
 ) {
+    let fly = fly.spot();
     for mut t in &mut props {
         t.rotation = Quat::from_rotation_x((time.elapsed_secs_f64() * 42.) as f32);
     }

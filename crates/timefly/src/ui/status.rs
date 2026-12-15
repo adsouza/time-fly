@@ -17,7 +17,7 @@ use bevy::ui::UiSystems;
 use super::copyable::{CopyableUiPlugin, copy_button, copyable_text, set_copyable_text};
 use super::{BlocksCamera, FullScreenOverlay, PANEL_COLOR, TEXT_COLOR};
 use crate::data::{GlobeData, GlobeFrameLoadProgress};
-use crate::globe::GlobeRenderStatus;
+use crate::scene::GlobeRenderStatus;
 
 pub const LOADING_TEXT: &str = "Loading Earth's history...";
 pub(crate) const BUILDING_PLATES_TEXT: &str = "Building plate meshes...";

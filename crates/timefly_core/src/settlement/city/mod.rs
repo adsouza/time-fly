@@ -1,0 +1,73 @@
+//! City fabric: the footprints of recorded cities through time and the districts drawn on them
+//! ([`footprint`], [`fabric`]), their walls ([`walls`]), modern skylines ([`skyline`],
+//! [`perimeter`]), GHSL outlines ([`ghsl`]), playgrounds ([`playgrounds`],
+//! [`mapped_playgrounds`]), surveyed ground ([`survey`]) and the Harappan city plan
+//! ([`harappan`]).
+//!
+//! The rest of `settlement` (sites, villages, kits, farms) reaches the city only through the
+//! names re-exported here (review 3 F8); the architecture check refuses a path into a city
+//! module from outside it. The city reads the settlement's site model freely.
+
+pub mod fabric;
+pub mod footprint;
+pub mod ghsl;
+pub mod harappan;
+pub mod mapped_playgrounds;
+pub mod perimeter;
+pub mod playgrounds;
+pub mod skyline;
+pub mod survey;
+pub mod walls;
+
+use crate::region::frame::FrameBasis;
+use crate::region::grid::RegionGrid;
+use crate::spatial::TileRect;
+use crate::{deep_time::YearsBp, geo::RenderDir};
+
+use super::layout::Layout;
+use super::{Site, SiteInputs, SiteOrigin, Tier};
+
+pub use fabric::District as FabricDistrict;
+pub(in crate::settlement) use fabric::layout_with_brownstones;
+pub use fabric::{BlockSurvey, SiteBazaar, Surface, grain, site_bazaars, temples_held};
+pub use footprint::{CELL_M, CITY_CLEARANCE_M, density_per_ha, lay};
+pub use ghsl::{ModernCity, prepare_epoch};
+pub use playgrounds::Playground;
+pub use skyline::District as SkylineDistrict;
+pub use skyline::{clearing, green_code, green_ground, street_code};
+pub use survey::{SurveyGround, frame_covers};
+
+/// Whether a city draws its own ground at `dir` at `age`: a chosen skyline, or a recorded city's
+/// footprint with [`CITY_CLEARANCE_M`] round it.
+pub fn claims(grid: &RegionGrid, dir: RenderDir, age: YearsBp) -> bool {
+    skyline::claims(dir, age)
+        || footprint::covers(&footprint::region_footprints(grid), dir, CITY_CLEARANCE_M)
+}
+
+/// Whether `dir` lies inside a recorded city's modern outline ([`footprint::encloses`]).
+pub fn encloses(grid: &RegionGrid, dir: RenderDir) -> bool {
+    footprint::encloses(grid, &footprint::region_footprints(grid), dir)
+}
+
+/// The city sites in `tile`: the districts of chosen skylines, then of recorded cities' fabric.
+pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<Site> {
+    let mut sites = skyline::sites_in(inputs.kits, basis, tile, inputs.age());
+    sites.extend(fabric::sites_in(inputs, basis, tile));
+    sites
+}
+
+/// The layout of a city's site: a skyline or fabric district, or a chosen Harappan city of
+/// [`harappan::CITY_MIN_BUILDINGS`] or more (never a camp). `None` for every other site.
+pub fn layout(site: &Site) -> Option<Layout> {
+    match site.origin {
+        SiteOrigin::Skyline(d) => Some(skyline::layout(d, site.centre)),
+        SiteOrigin::Fabric(d) => Some(fabric::layout(d, site)),
+        _ if site.tier != Tier::Camp
+            && site.city
+            && site.buildings >= harappan::CITY_MIN_BUILDINGS =>
+        {
+            Some(harappan::city(site, site.buildings as usize))
+        }
+        _ => None,
+    }
+}

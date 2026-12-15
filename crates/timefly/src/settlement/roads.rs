@@ -10,12 +10,11 @@ use timefly_core::{
     terrain::{blended_height_m, blended_surface_m, drawn_ground_m},
 };
 
-use super::{
-    survey::{CHUNK_M, Survey},
-    tiles::{SITE_REACH_M, SettlementSource, SettlementTileKey},
-};
+use super::survey::{CHUNK_M, Survey};
+use super::tiles::{SettlementSource, SettlementTileKey};
 use crate::geometry::Builder;
 use crate::railways::Clearance;
+use crate::scene::SITE_REACH_M;
 
 pub(super) mod columns;
 pub(super) mod concrete;
@@ -123,7 +122,7 @@ pub(super) struct Strip {
 pub(super) fn access_lane(
     source: &SettlementSource,
     survey: &mut Survey,
-    skyline: &timefly_core::settlement::survey::SurveyGround<f32>,
+    skyline: &timefly_core::settlement::city::survey::SurveyGround<f32>,
     a: DVec2,
     b: DVec2,
     width: f64,
@@ -268,7 +267,7 @@ impl Road {
         survey: &mut Survey,
         network: &mut Network,
         mask_modern: bool,
-        prior: Option<&timefly_core::settlement::survey::SurveyGround>,
+        prior: Option<&timefly_core::settlement::city::survey::SurveyGround>,
     ) {
         if self.crossing == 2 || self.width <= 0. {
             return;

@@ -1,4 +1,4 @@
-//! The playgrounds' equipment ([`timefly_core::settlement::playgrounds`]): the core lays each
+//! The playgrounds' equipment ([`timefly_core::settlement::city::playgrounds`]): the core lays each
 //! park, the paint its lawn and play area, and this stands the swings, slides, climbing frames,
 //! seesaws and the rest on the play area, by its era:
 //!
@@ -24,14 +24,14 @@ use std::collections::{HashMap, HashSet};
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::math::DVec2;
 use bevy::prelude::*;
+use timefly_core::settlement::city::playgrounds::{Era, Playground};
 use timefly_core::settlement::layout::OrientedRect;
-use timefly_core::settlement::playgrounds::{Era, Playground};
 use timefly_core::settlement::sites::seed_unit_at;
 
 use super::tiles::SettlementTiles;
 use crate::geometry::Builder;
-use crate::plants::PlantView;
-use crate::terrain::TERRAIN_LAYER;
+use crate::scene::PlantView;
+use crate::scene::TERRAIN_LAYER;
 
 /// A playground's parts are built within this distance (m) of the camera, and dropped past
 /// [`KEEP_M`]; they fade out over [`FADE_M`] before it.

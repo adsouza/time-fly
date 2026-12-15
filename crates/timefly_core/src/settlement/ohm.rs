@@ -1,6 +1,6 @@
 //! Worldwide settlement points and dated, mapped extents from OpenHistoricalMap.
+use super::city::ModernCity;
 use super::documented::DocumentedSite;
-use super::ghsl::ModernCity;
 use crate::deep_time::YearsBp;
 use crate::geo::latlon_to_geo;
 use std::io::Read;

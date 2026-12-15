@@ -16,9 +16,9 @@ use std::time::Duration;
 use super::cues::{Cue, Voice};
 use super::mix;
 use super::{Ambience, Effects};
-use crate::plants::PlantView;
 use crate::render_origin::RenderOrigin;
-use crate::terrain::view::RegionCamera;
+use crate::scene::PlantView;
+use crate::scene::RegionCamera;
 
 /// Play `voice` once from `at_m` (region-local metres). Anyone may send it; it is heard only
 /// in a region, within the voice's reach, and only in a launch that makes sound.

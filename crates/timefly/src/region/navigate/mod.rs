@@ -85,7 +85,7 @@ use crate::globe_flight::{
     GlobeChase, GlobeFlightState, GlobeFlightSystems, GlobeLook, globe_input,
 };
 use crate::plants::PlantTiles;
-use crate::plants::obstacles::NearObstacles;
+use crate::scene::obstacles::NearObstacles;
 use crate::terrain::{TerrainScene, TerrainSceneSystems, TerrainSettings};
 use crate::time::{GlobeTimeWriter, TimeChangeCause};
 use timefly_core::flight::obstacles::clear_height_m;
@@ -159,7 +159,7 @@ pub fn add_placement_clearance(app: &mut App) {
         .add_systems(
             Update,
             clear_placement
-                .after(crate::plants::obstacles::ObstacleSystems)
+                .after(crate::scene::obstacles::ObstacleSystems)
                 .before(FlySystems::Step),
         );
 }

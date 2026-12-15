@@ -236,7 +236,7 @@ fn house(p: Plot, size: f64, height_m: f32) -> (Building, Path) {
 }
 
 /// The recorded cities whose car streets ring their great temple, and the temple's point
-/// (latitude, longitude): [`super::fabric`] lays their districts' houses in rings round it, not
+/// (latitude, longitude): [`super::city::fabric`] lays their districts' houses in rings round it, not
 /// in blocks round the city's recorded point. Madurai's Meenakshi (the Chithirai, Avani Moola and
 /// Masi streets), Thanjavur's Brihadeeswarar, Kanchipuram's Ekambareswarar and Kumbakonam's Adi
 /// Kumbeswarar. Vijayanagar (Hampi) is not ringed: its temples open onto long straight car
@@ -436,7 +436,7 @@ pub const COLONNADE_HEIGHT_M: f32 = 5.5;
 pub const BAZAAR_CLEAR_M: f64 = 3.0;
 pub const BAZAAR_COURT_M: f64 = 45.0;
 
-/// The bit (in [`super::fabric::District::bazaars`]) of each of `city`'s bazaar streets laid
+/// The bit (in [`super::city::fabric::District::bazaars`]) of each of `city`'s bazaar streets laid
 /// out by calendar `year`.
 pub fn city_bazaars(city: &str, year: f64) -> u8 {
     BAZAAR_STREETS

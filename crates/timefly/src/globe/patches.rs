@@ -33,7 +33,8 @@ use timefly_core::globe::lod::{
 };
 use timefly_core::globe::plate_lod::{PlatePatch, PlatesAt, select_plate_patches};
 
-use super::{DEEP_LAYER, EARTH_RADIUS_KM, GlobeCamera, GlobeScene, RECENT_LAYER};
+use super::{DEEP_LAYER, EARTH_RADIUS_KM, GlobeScene, RECENT_LAYER};
+use crate::scene::GlobeCamera;
 
 /// Pool entities and buffer slots: the core's worst case over a cube corner at the 400 km
 /// dive is under 500 (`patch_counts_stay_small`).

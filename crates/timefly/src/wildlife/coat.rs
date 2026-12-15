@@ -151,7 +151,7 @@ pub struct CoatLook {
     pub under: Vec4,
     /// x: the model's height in metres (0: no gradients, for groves); y: where the legs start;
     /// z: the pattern's frequency per metre; w: the shade floor the emissive keeps
-    /// ([`crate::ships::shade_floor_emissive`]), so painted markings stay dark in shade.
+    /// ([`crate::scene::shade_floor_emissive`]), so painted markings stay dark in shade.
     pub shape: Vec4,
     /// x: the skin ([`Skin::code`]); y: how strongly its grain shows; z, w: unused.
     pub skin: Vec4,
@@ -184,11 +184,11 @@ pub fn material(colour: Color, coat: Coat, height_m: f32) -> CoatMaterial {
         }
     };
     let mark = linear(coat.pattern.mark());
-    let floor = crate::ships::shade_floor_emissive(Color::WHITE).red;
+    let floor = crate::scene::shade_floor_emissive(Color::WHITE).red;
     CoatMaterial {
         base: StandardMaterial {
             base_color: colour,
-            emissive: crate::ships::shade_floor_emissive(colour),
+            emissive: crate::scene::shade_floor_emissive(colour),
             perceptual_roughness: 0.9,
             ..default()
         },

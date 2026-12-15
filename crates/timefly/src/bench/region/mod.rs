@@ -70,11 +70,9 @@ use crate::data::GlobeData;
 use crate::diagnostics::SessionInfo;
 use crate::diagnostics::gpu_time::{GpuBenchmarkScope, GpuFrameMeasured, GpuFrameTime};
 use crate::fly_camera::{FlySystems, flight_surface_m};
-use crate::globe::GlobeRenderStatus;
 use crate::globe_flight::GlobeFlightSystems;
 use crate::hydro::HydroPassFinished;
-use crate::plants::obstacles::{NearObstacles, NearTreeTops};
-use crate::plants::{PlantMaterial, PlantSettings, PlantTier, PlantTiles, PlantsChanged};
+use crate::plants::{PlantMaterial, PlantSettings, PlantTiles, PlantsChanged};
 use crate::region::launch::launch_request;
 use crate::region::navigate::{HoldWaterRefresh, NavPhase, Navigation, NavigationSystems};
 use crate::region::{
@@ -82,7 +80,10 @@ use crate::region::{
     RegionSystems,
 };
 use crate::scatter::{ScatterMaterial, ScatterPoolStats};
-use crate::terrain::view::RegionCamera;
+use crate::scene::GlobeRenderStatus;
+use crate::scene::PlantTier;
+use crate::scene::RegionCamera;
+use crate::scene::obstacles::{NearObstacles, NearTreeTops};
 use crate::terrain::{NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainOptions};
 use crate::time::{GlobeTime, GlobeTimeWriter, TimeChangeCause, TimeChanged};
 use crate::voxel::RockStats;

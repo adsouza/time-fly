@@ -300,7 +300,7 @@ pub fn regional_layout(site: &Site, age: YearsBp) -> Layout {
         let (lat, lon) = geo_to_latlon(render_to_geo(site.centre));
         let share = brownstone_share(lat, lon, age.calendar_year());
         if share > 0. {
-            return super::fabric::layout_with_brownstones(d, site, share);
+            return super::city::layout_with_brownstones(d, site, share);
         }
     }
     let mut out = layout(site);
@@ -326,15 +326,15 @@ pub fn regional_layout(site: &Site, age: YearsBp) -> Layout {
                 | Design::RoundChurch
         );
     // A district of a city ringed round its great temple raises no temple of its own: the
-    // district that holds the great temple raises it ([`super::fabric::rings`]).
+    // district that holds the great temple raises it ([`super::city::fabric::rings`]).
     let ringed_elsewhere = matches!(
         site.origin,
         super::SiteOrigin::Fabric(d) if d.temple.is_some() && !d.holds_temple()
     );
     // A district of a city whose temples open onto bazaar streets raises a temple for each one
-    // standing on its ground, and none where none does ([`super::fabric::bazaars`]).
+    // standing on its ground, and none where none does ([`super::city::fabric::bazaars`]).
     let temples = match site.origin {
-        super::SiteOrigin::Fabric(d) if d.bazaars != 0 => super::fabric::temples_held(d, site),
+        super::SiteOrigin::Fabric(d) if d.bazaars != 0 => super::city::temples_held(d, site),
         _ => 1,
     };
     let town = (site.tier >= Tier::MarketTown || sanctuary) && !ringed_elsewhere && temples > 0;

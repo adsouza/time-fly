@@ -3,9 +3,9 @@
 //! [`herded`]: no pen is laid out where none were herded yet.
 use super::tiles::PlacedBuilding;
 use crate::geometry::{Builder, oval, profile, shaded_mesh, shaded_mesh_in, taper};
-use crate::plants::obstacles::mobile::Body;
-use crate::terrain::TERRAIN_LAYER;
-use crate::wildlife::animal_body;
+use crate::scene::TERRAIN_LAYER;
+use crate::scene::obstacles::mobile::Body;
+use crate::scene::obstacles::mobile::animal_body;
 use bevy::{
     camera::visibility::{RenderLayers, VisibilityRange},
     light::NotShadowCaster,
@@ -47,7 +47,7 @@ struct Heads {
     rig: Rig,
 }
 
-/// Whether `kind` pecks at the ground now and then ([`crate::wildlife::peck`]) instead of
+/// Whether `kind` pecks at the ground now and then ([`crate::scene::peck`]) instead of
 /// standing or grazing still: the chickens, which otherwise stood frozen in their yards (the
 /// owner's ask, 2026-12-14).
 fn pecks(kind: Livestock) -> bool {
@@ -101,7 +101,7 @@ pub(super) fn peck_heads(
         if !seen.get() {
             continue;
         }
-        let down = crate::wildlife::peck::peck(clock, peck.phase);
+        let down = crate::scene::peck::peck(clock, peck.phase);
         let pose = if peck.head {
             peck.rig.head(down)
         } else {
@@ -124,7 +124,7 @@ impl AnimalMesh {
 }
 
 /// A farm animal's tail, swishing about its root now and then
-/// ([`crate::wildlife::tail::swish`]) by the animal's own `phase`.
+/// ([`crate::scene::tail::swish`]) by the animal's own `phase`.
 #[derive(Component)]
 pub(super) struct Swish {
     root: Vec3,
@@ -136,7 +136,7 @@ pub(super) fn swish_tails(
     time: Res<Time>,
     mut tails: Query<(&Swish, &mut Transform, &ViewVisibility)>,
 ) {
-    use crate::wildlife::tail;
+    use crate::scene::tail;
     let clock = time.elapsed_secs();
     for (swish, mut transform, seen) in &mut tails {
         if !seen.get() {
@@ -206,7 +206,7 @@ pub(super) fn load(
         // The colours, gradients included, ride in the vertices.
         hide: materials.add(StandardMaterial {
             perceptual_roughness: 0.9,
-            emissive: crate::ships::shade_floor_emissive(Color::srgb(0.45, 0.4, 0.35)),
+            emissive: crate::scene::shade_floor_emissive(Color::srgb(0.45, 0.4, 0.35)),
             ..default()
         }),
     });

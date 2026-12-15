@@ -51,8 +51,8 @@ use crate::data::GlobeData;
 use crate::diagnostics::gpu_time::GpuFrameTime;
 use crate::diagnostics::session::FAILED_RESULT_EXIT_CODE;
 use crate::diagnostics::{FirstInteractiveFrame, SessionInfo};
-use crate::globe::GlobeRenderStatus;
 use crate::hydro::HydroPassFinished;
+use crate::scene::GlobeRenderStatus;
 use crate::terrain::NoiseQuality;
 use crate::time::{GlobeTimeWriter, TimeChangeCause};
 

@@ -315,7 +315,7 @@ pub fn people(epoch: u16, name: &str, at: [f64; 2]) -> Option<f64> {
     static PEOPLE: OnceLock<std::collections::HashMap<Key, f64>> = OnceLock::new();
     let table = PEOPLE.get_or_init(|| {
         let table: Table = serde_json::from_str(include_str!(
-            "../../../../data/culture/cities/ghsl_people.json"
+            "../../../../../data/culture/cities/ghsl_people.json"
         ))
         .expect("the shipped footprints' people");
         table
@@ -407,7 +407,11 @@ mod tests {
                 );
                 assert!(cells.iter().any(|v| *v > 0), "{} built", c.name);
                 assert_eq!(c.built_cells(), cells.iter().filter(|v| **v > 0).count());
-                assert!(c.cell_m >= super::super::footprint::CELL_M, "{}", c.name);
+                assert!(
+                    c.cell_m >= crate::settlement::city::footprint::CELL_M,
+                    "{}",
+                    c.name
+                );
             }
         }
     }
@@ -440,8 +444,8 @@ mod tests {
 
     #[test]
     fn modern_paris_is_larger_than_the_1929_atlas_footprint() {
-        use super::super::footprint::footprints;
-        use super::super::recorded::shipped_cities;
+        use crate::settlement::city::footprint::footprints;
+        use crate::settlement::recorded::shipped_cities;
         let area = |year| {
             let grid = flat_grid(48.857, 2.35, year);
             footprints(&grid, shipped_cities())
@@ -460,8 +464,8 @@ mod tests {
 
     #[test]
     fn san_jose_and_dubai_draw_as_city_though_no_recorded_city_is_there() {
-        use super::super::footprint::footprints;
-        use super::super::recorded::shipped_cities;
+        use crate::settlement::city::footprint::footprints;
+        use crate::settlement::recorded::shipped_cities;
         // Built-up hectares within 10 km of the point.
         let built_near = |lat: f64, lon: f64, year| {
             let grid = flat_grid(lat, lon, year);

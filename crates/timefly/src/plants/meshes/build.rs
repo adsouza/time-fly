@@ -7,8 +7,9 @@ use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
 use timefly_core::vegetation::kinds::PlantKind;
 
-use super::{PlantLod, PlantVariantMeshes};
+use super::PlantVariantMeshes;
 use crate::plants::material::{PlantPart, pcg, plant_part_of, plant_vertex_colour};
+use crate::scene::PlantLod;
 
 /// A seeded random source: PCG over a counter, so a kind's variant is the same every run.
 pub(super) struct Rng(u32);

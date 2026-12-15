@@ -1,13 +1,12 @@
 //! Dated activity follows the region grid, including swaps between stops.
 mod geyser;
 mod lava;
-pub(crate) use geyser::GeyserClearings;
 
-use crate::{
-    fly_camera::{FlyState, FlySystems},
-    scatter::ScatterAnchor,
-    terrain::{TERRAIN_LAYER, TerrainScene, TerrainSceneSystems},
-};
+use crate::application::flight::FlyEye;
+use crate::fly_camera::FlySystems;
+use crate::scatter::ScatterAnchor;
+use crate::scene::TERRAIN_LAYER;
+use crate::terrain::{TerrainScene, TerrainSceneSystems};
 use bevy::{
     asset::RenderAssetUsages, camera::visibility::RenderLayers, light::NotShadowCaster,
     math::DVec3, mesh::PrimitiveTopology, prelude::*,
@@ -287,11 +286,12 @@ fn lava_surface(radius: f32) -> Mesh {
 fn sync(
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
-    fly: Option<Res<FlyState>>,
+    fly: FlyEye,
     mut effects: Local<Effects>,
     (mut meshes, mut materials): (ResMut<Assets<Mesh>>, ResMut<Assets<StandardMaterial>>),
     (sun, mut transforms, time): (Query<&DirectionalLight>, Query<&mut Transform>, Res<Time>),
 ) {
+    let fly = fly.spot();
     if scene
         .as_ref()
         .is_none_or(|s| !effects.grid.ptr_eq(&Arc::downgrade(&s.grid)))

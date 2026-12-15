@@ -429,7 +429,7 @@ pub async fn run_region(
         }
     }
     let city_footprints_year =
-        crate::settlement::ghsl::prepare_epoch(grid.spec.snapshot.calendar_year(), checkpoint)
+        crate::settlement::city::prepare_epoch(grid.spec.snapshot.calendar_year(), checkpoint)
             .await;
     crate::worldgen::generate::finalize_grid_sliced(
         &mut grid,

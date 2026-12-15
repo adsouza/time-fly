@@ -76,23 +76,24 @@ use crate::boulders::{
     boulder_meshes, boulder_meshes_fine, field_boulder_material, scene_scatter_water,
 };
 use crate::diagnostics::aspects::DiagnosticsAppExt;
-use crate::plants::material::{PlantMaterial, PlantSurface, plant_material, plant_tag};
-use crate::plants::meshes::{PLANT_VARIANTS, PlantLod, plant_lods, plant_meshes};
-use crate::plants::thinning::{
-    NO_CAP_M, class_end_m, drawn_reach_m, far_look, thin_look, thin_start_m,
-};
-pub use crate::plants::tier::{
-    PLANT_FADE_SHARE, PlantTier, canopy_floor_range, full_mesh_range_m, plant_range,
-};
+use crate::plants::material::{PlantMaterial, PlantSurface, plant_material};
+use crate::plants::meshes::{PLANT_VARIANTS, plant_lods, plant_meshes};
+use crate::plants::thinning::{class_end_m, drawn_reach_m, far_look, thin_look, thin_start_m};
 use crate::region::{GenMode, RegionSnapshotChanged};
 use crate::render_origin::{RenderOrigin, RenderOriginSystems};
 use crate::scatter::{
-    ScatterAnchor, ScatterInstance, ScatterKind, ScatterMaterial, ScatterPool, ScatterRange,
-    ScatterSet, ScatterWater, update_scatter_pools,
+    ScatterAnchor, ScatterInstance, ScatterKind, ScatterMaterial, ScatterPool, ScatterSet,
+    ScatterWater, update_scatter_pools,
 };
+use crate::scene::NO_CAP_M;
+use crate::scene::PlantLod;
+use crate::scene::RegionCamera;
+use crate::scene::ScatterRange;
+use crate::scene::plant_tag;
+use crate::scene::{PlantTier, plant_range};
+use crate::scene::{PlantTileSystems, PlantView};
 use crate::settlement::SettlementTiles;
 use crate::terrain::material::palette_image;
-use crate::terrain::view::RegionCamera;
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
 
 /// The web's plant placement budget per frame (ms; plan R8).
@@ -152,17 +153,6 @@ impl Default for PlantSettings {
 /// [`WEB_PLANT_BUDGET_MS`] as a duration.
 pub fn web_plant_budget() -> Duration {
     Duration::from_secs_f64(WEB_PLANT_BUDGET_MS / 1000.0)
-}
-
-/// What the plants are placed for: the region grid and its LOD lattice, and the camera
-/// (region-local metres, and its heading along the ground, a unit `(x, z)`). Written from the
-/// terrain scene and the region camera each frame (`sync_plant_view`); no view, no plants.
-#[derive(Resource, Clone, Debug)]
-pub struct PlantView {
-    pub grid: Arc<RegionGrid>,
-    pub settings: LodSettings,
-    pub camera_local_m: DVec3,
-    pub heading: DVec2,
 }
 
 /// Domain event: the plant tiles settled after a change, showing `tiles` tiles and drawing
@@ -705,7 +695,7 @@ impl PlacedPool {
 /// The streamed plant tiles (module docs).
 #[derive(Resource)]
 pub struct PlantTiles {
-    pub(super) geysers: crate::volcano::GeyserClearings,
+    pub(super) geysers: crate::scene::GeyserClearings,
     pub(super) rail_clearance: Option<Arc<crate::railways::RailClearance>>,
     pub(super) grid: Option<Arc<RegionGrid>>,
     tiles: HashMap<TileKey, PlacedTile>,
@@ -855,7 +845,7 @@ impl PlantTiles {
                 );
             }
             self.clear(commands);
-            self.geysers = crate::volcano::GeyserClearings::new(grid.spec);
+            self.geysers = crate::scene::GeyserClearings::new(grid.spec);
             self.grid = Some(grid.clone());
         }
         true
@@ -957,11 +947,6 @@ pub fn add_plant_tile_systems(app: &mut App) {
                 .before(update_scatter_pools::<ScatterMaterial>),
         );
 }
-
-/// The tile streaming's set (in `PostUpdate`, before the anchors are placed and the plant pools
-/// step): [`sync_plant_view`] runs before it.
-#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub struct PlantTileSystems;
 
 /// The field boulders' material binds the scene's terrain buffer and water once its water is
 /// ready, the dry stand-in otherwise ([`scene_scatter_water`], the rapids' boulders' rule): the

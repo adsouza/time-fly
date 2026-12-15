@@ -3,12 +3,11 @@
 use super::marks;
 use crate::geometry::{Builder, profile};
 use crate::hydro::{HydroCache, HydroStatus};
-use crate::plants::PlantView;
 use crate::render_origin::RenderOrigin;
-use crate::ships::{
-    ShipAssets, ShipSystems, Ships, dropped, load_ship_assets, shade_floor_emissive, wake_placement,
-};
-use crate::terrain::TERRAIN_LAYER;
+use crate::scene::PlantView;
+use crate::scene::TERRAIN_LAYER;
+use crate::scene::shade_floor_emissive;
+use crate::ships::{ShipAssets, ShipSystems, Ships, dropped, load_ship_assets, wake_placement};
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::color::Mix;
 use bevy::light::NotShadowCaster;
@@ -595,7 +594,7 @@ fn setup(
         let [front, rear] = body_parts(animal);
         for (part, model) in [(Part::Body(animal), front), (Part::Tail(animal), rear)] {
             let mesh = countershaded(&model, colour, belly(animal));
-            let body = super::animal_body(&mesh);
+            let body = crate::scene::obstacles::mobile::animal_body(&mesh);
             spawn(part, meshes.add(mesh), material.clone(), Some(body));
         }
     }
@@ -771,6 +770,7 @@ mod tests {
             .init_asset::<Mesh>()
             .init_asset::<StandardMaterial>()
             .add_plugins(crate::ships::ShipsPlugin);
+        install(&mut app);
         app.update();
         let world = app.world_mut();
         let mut q = world.query_filtered::<&Visibility, With<Slot>>();

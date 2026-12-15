@@ -45,6 +45,7 @@ pub mod resume;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod ridged_bake;
 pub mod scatter;
+pub mod scene;
 pub mod settings;
 pub mod settlement;
 pub mod ships;
@@ -59,6 +60,7 @@ pub mod time;
 pub mod ui;
 mod volcano;
 pub mod voxel;
+pub mod warmup;
 pub mod water;
 mod wildlife;
 /// Every land animal model with its coat material (the `animal_sheet` example).
@@ -357,8 +359,9 @@ pub fn app(
             voxel::VoxelRockPlugin,
             settlement::SettlementPlugin,
             ships::ShipsPlugin,
+            wildlife::WildlifePlugin,
         ),
-        terrain::warmup::RegionWarmupPlugin,
+        warmup::RegionWarmupPlugin,
         GlobeFlightPlugin,
         RegionNavigationPlugin,
         FlyCameraPlugin,

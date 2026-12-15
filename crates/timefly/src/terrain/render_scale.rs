@@ -35,9 +35,11 @@ use bevy::ui::UiSystems;
 use bevy::window::{Monitor, OnMonitor, PresentMode, PrimaryWindow, WindowRef};
 use timefly_core::render_scale::{FrameLoad, RenderScaleController, ScaleChange, ScaleInput};
 
+use super::events::TerrainQualityChanged;
 use super::noise_quality::{NoiseQuality, Switch};
-use super::view::{REGION_CAMERA_ORDER, RegionCamera};
+use super::view::REGION_CAMERA_ORDER;
 use crate::diagnostics::gpu_time::{GpuFrameMeasured, GpuFrameTime};
+use crate::scene::RegionCamera;
 
 /// The stretch camera's layer: nothing is on it (it draws only the UI).
 pub const STRETCH_LAYER: usize = 8;
@@ -303,6 +305,7 @@ pub(crate) fn update_quality_ladder(
     ladder: Option<Res<LadderLoad>>,
     budget: Option<Res<FrameBudget>>,
     cameras: Query<&Camera, With<RegionCamera>>,
+    mut changes: MessageWriter<TerrainQualityChanged>,
 ) {
     if !cameras.iter().any(|camera| camera.is_active) {
         noise.reset();
@@ -317,30 +320,14 @@ pub(crate) fn update_quality_ladder(
     let budget_ms = budget.as_deref().copied().unwrap_or_default().ms;
     let step = ladder_step(&mut noise, &mut scale, ladder.dt_s, ladder.load, budget_ms);
     if let Some(switch) = step.noise {
-        info!(
-            on = switch.reduced,
-            load_ms = switch.load_ms,
+        changes.write(TerrainQualityChanged::Noise {
+            reduced: switch.reduced,
+            load_ms: switch.load_ms,
             budget_ms,
-            "terrain noise simplification {} at {:.1} ms (budget {:.1} ms)",
-            if switch.reduced { "on" } else { "off" },
-            switch.load_ms,
-            budget_ms
-        );
+        });
     }
     if let Some(change) = step.scale {
-        info!(
-            from = change.from,
-            to = change.to,
-            load_ms = change.load_ms,
-            probe = change.probe,
-            budget_ms,
-            "render scale {:.2} -> {:.2} at {:.1} ms (budget {:.1} ms){}",
-            change.from,
-            change.to,
-            change.load_ms,
-            budget_ms,
-            if change.probe { ", probing" } else { "" }
-        );
+        changes.write(TerrainQualityChanged::Scale { change, budget_ms });
     }
 }
 

@@ -9,10 +9,11 @@ use std::f32::consts::{FRAC_PI_2, PI, TAU};
 use bevy::prelude::*;
 use timefly_core::vegetation::kinds::PlantKind;
 
+use super::PlantVariantMeshes;
 use super::build::{Normals, PlantBuilder, Rng, Tube, arc, frond, heading, pinnate};
 use super::low;
-use super::{PlantLod, PlantVariantMeshes};
 use crate::plants::material::PlantPart;
+use crate::scene::PlantLod;
 
 /// Bark's sway on a tree: none at the base, rising with the square of the height (a trunk
 /// bends near its top), `top` at the top.

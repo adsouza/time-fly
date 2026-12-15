@@ -17,8 +17,8 @@ use crate::application::snapshot::{
 };
 use crate::diagnostics::DiagnosticsContext;
 use crate::fly_camera::{FlyChase, FlyState};
-use crate::globe::GlobeCamera;
 use crate::globe_flight::{GlobeFlightPlugin, GlobeFlightState, GlobeLook};
+use crate::scene::GlobeCamera;
 use crate::time::GlobeTime;
 
 const STEP: Duration = Duration::from_micros(16_667);

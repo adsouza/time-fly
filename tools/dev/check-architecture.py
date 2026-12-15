@@ -95,8 +95,8 @@ MEMOS = {
     "region/coarse/modern.rs": "SupportCache: support nodes, pure functions of their index",
     "settlement/styles.rs": "style per site cell, capped at 4,096",
     "settlement/coverage.rs": "kit family per site cell, capped at 4,096",
-    "settlement/footprint.rs": "city footprints per region (frame, age, seed, ground digest), the last 4",
-    "settlement/walls.rs": "city walls per region (the footprints' key), the last 4",
+    "settlement/city/footprint.rs": "city footprints per region (frame, age, seed, ground digest), the last 4",
+    "settlement/city/walls.rs": "city walls per region (the footprints' key), the last 4",
     "worldgen/generate/fine.rs": "the era's fine heights, kept in its EraMemo",
 }
 IMPURE = re.compile(r"\b(?:Mutex|RwLock|RefCell|Cell<|thread_local!|Box::leak|static\s+mut|Atomic[A-Z]\w*)")
@@ -196,33 +196,35 @@ STATE_LAYER = ("application", "time", "clock", "fly_camera", "globe_flight", "fl
 ADAPTERS = ("asset_retry", "data", "downloads", "grid_load", "hydro", "landuse", "resume", "settings",
             "storage", "window_memory", "work")
 PRESENTATION = ("aerialways", "airports", "art", "audio", "boulders", "cloud", "clusters", "creature", "geometry",
-                "globe", "idle_views", "landmarks", "plants", "railways", "scatter", "settlement", "ships", "sky", "terrain",
-                "textures", "ui", "volcano", "voxel", "water", "wildlife")
+                "globe", "idle_views", "landmarks", "plants", "railways", "scatter", "scene", "settlement", "ships", "sky", "terrain",
+                "textures", "ui", "volcano", "voxel", "warmup", "water", "wildlife")
 SHELL_SUPPORT = ("args", "bench", "build_features", "check_data", "diagnostics", "gpu", "hydro_check",
                  "ridged_bake", "tables", "task_pools", "world_consistency")
 SHELL_LAYERS = set(STATE_LAYER) | set(ADAPTERS) | set(PRESENTATION) | set(SHELL_SUPPORT)
 ADAPTER_SEAMS = {
     # Resume checks `GlobeRenderStatus` so it only autosaves once the globe is interactive.
-    "resume.rs": {"globe"},
+    "resume.rs": {"scene"},
 }
 LAYER_SEAMS = {
     # The place shown is the scene's region, which differs from the active one during a replace.
     "application/position.rs": {"terrain"},
     # A bug shot's repro restores the globe and terrain cameras it captured.
-    "application/snapshot.rs": {"globe", "terrain"},
+    "application/snapshot.rs": {"globe", "scene", "terrain"},
     # Input yields to the pointer over UI, and picks its target on the drawn globe and terrain.
     "flight_input/mod.rs": {"ui"},
-    "flight_input/target.rs": {"globe", "terrain"},
+    "flight_input/target.rs": {"scene", "terrain"},
     # The flies collide with what is drawn: the terrain surface, the plants' trunks, the
     # creature's body, and the globe's drawn height.
     "fly_camera/chase.rs": {"terrain"},
-    "fly_camera/mod.rs": {"creature", "plants", "terrain"},
-    "globe_flight.rs": {"creature", "globe", "terrain"},
+    "fly_camera/mod.rs": {"creature", "scene", "terrain"},
+    # The fly's step also collides with the survey chunks, buildings and landmarks along its path.
+    "fly_camera/path.rs": {"scene"},
+    "globe_flight.rs": {"creature", "globe", "scene", "terrain"},
     # The launch flags pick a place on the loaded globe.
-    "region/launch.rs": {"globe"},
+    "region/launch.rs": {"scene"},
     # Navigation holds the swap until the terrain scene and plant tiles are ready, and drives the
     # cloud it fades through.
-    "region/navigate/mod.rs": {"cloud", "plants", "terrain"},
+    "region/navigate/mod.rs": {"cloud", "plants", "scene", "terrain"},
 }
 
 # The shell speaks the ubiquitous language: a game age is a `YearsBp`, and dates go through
@@ -274,36 +276,34 @@ UNTYPED_PARAMS = re.compile(
 UNTYPED_PARAM_DIRS = ("landmarks/", "railways", "settlement/", "region/")
 UNTYPED_PARAM_FILES = ("landmarks/blocks.rs",)
 
+# Presentation reads where the fly is through `application::flight::FlyEye`, the read side of the
+# flight's write model `FlyState`, never `FlyState` itself (review 3, F9).
+FLY_WRITE_MODEL = re.compile(r"\bFlyState\b")
+
+# City fabric is a part of `settlement` with a door (review 3 F8): the rest of the core reaches
+# it only through the names `settlement::city` re-exports, never a path into one of its modules.
+# The city reads the settlement's site model freely; the shell, a different crate, is not held.
+CITY = "settlement/city/"
+CITY_DOOR = re.compile(r"\b(?:super|settlement)::city::(\w+)::")
+
+# The region job and the terrain report through domain events, each logged by the logger
+# registered with it (spec §20, review 3 F9): no hand-written `info!`, `warn!` or `error!` in
+# them outside their event files. `debug!` and `trace!` stay, as traces.
+EVENT_LOGGED = ("region/job.rs", "terrain/")
+EVENT_LOGGERS = {
+    "region/job_events.rs",
+    "terrain/events.rs",
+    # `TerrainParams::new` warns of a grid whose texels are not whole cells: a constructor, not
+    # a system, so it has nothing to send an event through.
+    "terrain/material.rs",
+}
+LOUD_LOG = re.compile(r"\b(?:(?:tracing|log|bevy::log)::)?(?:info|warn|error)!")
+
 # Presentation modules import each other freely, but not both ways: a pair that imports each
 # other is one module split in two, or shares a piece that belongs in a module of its own (review
-# 3 §2.1). These pairs still do, each to be untangled; the list only shrinks, and a pair that no
-# longer imports both ways must leave it.
-PRESENTATION_CYCLES = {
-    ("audio", "ui"),
-    ("boulders", "plants"),
-    ("boulders", "terrain"),
-    ("cloud", "globe"),
-    ("cloud", "terrain"),
-    ("creature", "globe"),
-    ("creature", "terrain"),
-    ("globe", "terrain"),
-    ("globe", "ui"),
-    ("plants", "railways"),
-    ("plants", "settlement"),
-    ("plants", "ships"),
-    ("plants", "terrain"),
-    ("plants", "voxel"),
-    ("plants", "wildlife"),
-    ("railways", "settlement"),
-    ("railways", "terrain"),
-    ("scatter", "terrain"),
-    ("settlement", "ships"),
-    ("settlement", "wildlife"),
-    ("ships", "wildlife"),
-    ("sky", "terrain"),
-    ("terrain", "volcano"),
-    ("terrain", "water"),
-}
+# 3 §2.1). What the features share lives in `scene` (review 3 F5), which imports no other
+# presentation module, so it can never close a cycle.
+SHARED_PRESENTATION = "scene"
 
 # The benches drive the game from outside: production code never reads them (review 3 §2.1).
 BENCH_IMPORTERS = ("bench/", "lib.rs", "main.rs", "args.rs")
@@ -687,6 +687,22 @@ def violations(core_root=CORE, app_root=APP, flow_root=FLOW, check_shell_modules
             ):
                 for raw in UNTYPED_PARAMS.finditer(source):
                     yield f"{relative}: `{raw.group()}` reads landmark params untyped; build from the core's Params"
+            if crate == core_root and not relative.as_posix().startswith(CITY):
+                city_modules = {
+                    p.stem if p.is_file() else p.name for p in (core_root / "src" / CITY).iterdir()
+                } - {"mod"} if (core_root / "src" / CITY).is_dir() else set()
+                for found in sorted({m for m in CITY_DOOR.findall(source) if m in city_modules}):
+                    yield f"{relative} reaches into city::{found}; use the names settlement::city re-exports"
+            if (
+                crate == app_root
+                and relative.as_posix().startswith(EVENT_LOGGED)
+                and relative.as_posix() not in EVENT_LOGGERS
+            ):
+                for found in sorted(set(LOUD_LOG.findall(source))):
+                    yield f"{relative} logs by hand ({found}); send a domain event with its own logger"
+            if crate == app_root and module in PRESENTATION and not path.stem.endswith("_tests"):
+                if FLY_WRITE_MODEL.search(source):
+                    yield f"{relative} reads FlyState; read the fly through application::flight::FlyEye"
             if crate == app_root:
                 for state, allowed in WRITERS.items():
                     if relative.as_posix() in allowed:
@@ -699,13 +715,13 @@ def violations(core_root=CORE, app_root=APP, flow_root=FLOW, check_shell_modules
         for b in shell_imports.get(a, ())
         if a < b and b in PRESENTATION and a in shell_imports.get(b, ())
     }
-    for a, b in sorted(cycles - PRESENTATION_CYCLES):
-        yield f"presentation modules {a} and {b} import each other; move what they share into its own module"
+    for a, b in sorted(cycles):
+        yield f"presentation modules {a} and {b} import each other; move what they share into {SHARED_PRESENTATION}"
+    for target in sorted(shell_imports.get(SHARED_PRESENTATION, set()) & set(PRESENTATION)):
+        yield f"{SHARED_PRESENTATION} imports {target}; the shared module imports no feature (move the piece into it)"
     if check_shell_modules:
         for key in sorted(fat_slimmed):
             yield f"FAT_SYSTEMS lists {key}, which is no longer fat; remove it"
-        for a, b in sorted(PRESENTATION_CYCLES - cycles):
-            yield f"PRESENTATION_CYCLES lists {a} and {b}, which no longer import each other; remove the pair"
         for seams in (LAYER_SEAMS, ADAPTER_SEAMS):
             for file, targets in seams.items():
                 for target in sorted(targets):
@@ -896,6 +912,23 @@ def check_negative_examples():
         )
         (app / "src/airports.rs").write_text("use crate::art::Palette;")
         (app / "src/art.rs").write_text("fn hangar() -> crate::airports::Hangar { todo!() }")
+        (app / "src/scene.rs").write_text("use crate::ships::Hull;")
+        (core / "src/settlement/city").mkdir(parents=True)
+        (core / "src/settlement/city/mod.rs").write_text("pub mod fabric; pub use fabric::grain;")
+        (core / "src/settlement/city/fabric.rs").write_text("use super::super::sites::Site;")
+        (core / "src/settlement/sites.rs").write_text(
+            "fn s() { super::city::grain(); super::city::fabric::layout(); } "
+            "#[cfg(test)] mod tests { use crate::settlement::city::fabric::layout; }"
+        )
+        (app / "src/terrain").mkdir()
+        (app / "src/terrain/patches.rs").write_text(
+            "fn plan() { debug!(\"traced\"); bevy::log::warn!(\"loud\"); } "
+            "#[cfg(test)] mod tests { fn t() { info!(\"test\"); } }"
+        )
+        (app / "src/terrain/events.rs").write_text("fn log(e: &E) { info!(\"logged\"); }")
+        (app / "src/sky.rs").write_text(
+            "fn glow(fly: Res<FlyState>) {} #[cfg(test)] mod tests { fn t(f: FlyState) {} }"
+        )
         (app / "src/braces.rs").write_text(
             "#[cfg(test)] mod tests { fn t() { let open = \"{\"; let c = '{'; /* { */ } } "
             "fn go(next: ResMut<NextState< crate::region::RegionState >>) {}"
@@ -957,7 +990,11 @@ def check_negative_examples():
             "railways.rs: `year: i32` should be a CalendarYear (YearsBp::year)",
             "railways.rs: `calendar_year().floor() as i32` should be a CalendarYear (YearsBp::year)",
             "railways.rs cannot import bench; a bench drives the game, the game never reads it",
-            "presentation modules airports and art import each other; move what they share into its own module",
+            "presentation modules airports and art import each other; move what they share into scene",
+            "scene imports ships; the shared module imports no feature (move the piece into it)",
+            "sky.rs reads FlyState; read the fly through application::flight::FlyEye",
+            "terrain/patches.rs logs by hand (bevy::log::warn!); send a domain event with its own logger",
+            "settlement/sites.rs reaches into city::fabric; use the names settlement::city re-exports",
             "landmarks/towers.rs: `Map<String, Value>` reads landmark params untyped; build from the core's Params",
             "landmarks/towers.rs: `.params[` reads landmark params untyped; build from the core's Params",
             "landmarks/towers.rs: `.params.get(` reads landmark params untyped; build from the core's Params",

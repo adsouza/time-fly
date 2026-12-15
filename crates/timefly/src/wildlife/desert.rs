@@ -296,11 +296,11 @@ fn setup(
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
     for (i, Painted(mesh, color, _)) in scorpion().into_iter().enumerate() {
-        let body = super::animal_body(&mesh);
+        let body = crate::scene::obstacles::mobile::animal_body(&mesh);
         let m = meshes.add(mesh);
         let paint = materials.add(StandardMaterial {
             base_color: color,
-            emissive: crate::ships::shade_floor_emissive(color),
+            emissive: crate::scene::shade_floor_emissive(color),
             ..default()
         });
         for slot in 0..SLOTS {

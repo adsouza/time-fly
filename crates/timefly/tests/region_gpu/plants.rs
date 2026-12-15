@@ -214,7 +214,7 @@ pub(super) fn run_compute(src: String, queries: &[[f32; 4]], outputs: usize) -> 
 fn wesl_field_fade_matches_rust() {
     use bevy::math::Vec4;
     use timefly::boulders::{field_boulder_look, field_fade};
-    use timefly::plants::thinning::NO_CAP_M;
+    use timefly::scene::NO_CAP_M;
     for cap in [NO_CAP_M, 180.0] {
         let look = field_boulder_look(cap);
         let v = |a: Vec4| format!("vec4<f32>({:?}, {:?}, {:?}, {:?})", a.x, a.y, a.z, a.w);

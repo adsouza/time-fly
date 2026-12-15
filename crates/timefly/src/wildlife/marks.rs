@@ -13,8 +13,8 @@
 //! colony from a herd from a lone animal.
 
 use super::*;
+use crate::scene::{REGION_SUN_DIRECTION, TerrainSun};
 use crate::ships::{SHIP_FADE_M, SHIP_RANGE_M, Ship, Ships, boat_pose, kits};
-use crate::terrain::view::{REGION_SUN_DIRECTION, TerrainSun};
 use std::sync::Arc;
 use timefly_core::maritime::{Water, shipped_vessels};
 use timefly_core::worldgen::generate::RegionGrid;

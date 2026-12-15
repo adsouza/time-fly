@@ -314,14 +314,10 @@ pub fn decide_cell(
     {
         return d;
     }
-    // A chosen skyline draws its own ground.
-    if super::skyline::claims(cell.dir, inputs.age()) {
-        return d;
-    }
-    // A recorded city draws its own houses over its footprint.
-    let cities = super::footprint::region_footprints(inputs.grid);
-    if super::footprint::covers(&cities, cell.dir, super::footprint::CITY_CLEARANCE_M)
-        || super::footprint::encloses(inputs.grid, &cities, cell.dir)
+    // A chosen skyline draws its own ground, and a recorded city its own houses over its
+    // footprint.
+    if super::city::claims(inputs.grid, cell.dir, inputs.age())
+        || super::city::encloses(inputs.grid, cell.dir)
     {
         return d;
     }
@@ -569,13 +565,7 @@ fn documented_near(
             let placed = place_documented(inputs, basis, s);
             if s.gazetteer() {
                 let centre = placed.unwrap_or_else(|| geo_to_render(s.centre));
-                if super::skyline::claims(centre, age)
-                    || super::footprint::covers(
-                        &super::footprint::region_footprints(inputs.grid),
-                        centre,
-                        super::footprint::CITY_CLEARANCE_M,
-                    )
-                {
+                if super::city::claims(inputs.grid, centre, age) {
                     return None;
                 }
             }
@@ -644,13 +634,7 @@ impl SiteScan {
                 let (x, z) = basis.dir_to_local(c)?;
                 tile.contains(x, z).then(|| documented_site(inputs, i, c))
             })
-            .chain(super::skyline::sites_in(
-                inputs.kits,
-                &basis,
-                tile,
-                inputs.age(),
-            ))
-            .chain(super::fabric::sites_in(inputs, &basis, tile))
+            .chain(super::city::sites_in(inputs, &basis, tile))
             .collect();
         let placed: Vec<(DVec3, f64)> = documented
             .iter()
@@ -923,7 +907,7 @@ pub struct WaterFit {
     fields: std::vec::IntoIter<super::FieldPatch>,
     kept_fields: Vec<super::FieldPatch>,
     masses: Vec<Building>,
-    playgrounds: Vec<super::playgrounds::Playground>,
+    playgrounds: Vec<super::city::Playground>,
 }
 
 impl WaterFit {

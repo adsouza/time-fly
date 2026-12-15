@@ -9,12 +9,12 @@ use timefly_core::globe::EARTH_RADIUS_KM;
 use timefly_core::terrain::LodSettings;
 
 use crate::fly_camera::{EDGE_M, FlyState, LOOK_RADIANS_PER_PX, flight_surface_m, fly_speed};
-use crate::globe::GlobeCamera;
 use crate::globe_flight::GlobeFlightState;
 use crate::region::ActiveRegion;
 use crate::render_origin::RenderOrigin;
+use crate::scene::GlobeCamera;
+use crate::scene::RegionCamera;
 use crate::terrain::render_scale::window_to_view;
-use crate::terrain::view::RegionCamera;
 
 use super::{CRUISE_RANGE, FlightIntent, FlightView};
 

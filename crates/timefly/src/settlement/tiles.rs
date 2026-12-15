@@ -42,25 +42,26 @@ use timefly_core::geo::render_to_geo;
 use timefly_core::landuse::{Arrival, LandUseSteps, sample};
 
 use crate::landuse::LandUse;
+use timefly_core::settlement::city::playgrounds::Playground;
+use timefly_core::settlement::city::survey::SurveyGround;
+use timefly_core::settlement::city::{footprint, harappan, skyline};
 use timefly_core::settlement::layout::{FORM_HOUSE, FORM_MOUND, FORM_SPHERE, MATERIAL_MONUMENT};
-use timefly_core::settlement::playgrounds::Playground;
 use timefly_core::settlement::{
     Building, Climate, DocumentedSite, Layout, SettlementField, Site, SiteCarry, SiteInputs,
     SiteOrigin, SiteScan, SiteTile, Style, WaterFit, add_landing, architecture::regional_layout,
     climate_at, first_farming, shipped_sites,
 };
-use timefly_core::settlement::{city, footprint, skyline, survey::SurveyGround};
 use timefly_core::terrain::{LodSettings, drawn_ground_m};
 use timefly_core::worldgen::generate::RegionGrid;
 
 use super::frontages::StreetFit;
 use super::kits::{KitTable, shipped_kits};
 use super::meshes::{carthage_court, courtyard_share, height_scale};
-use super::{
-    BUILDING_BLOCK_RANGE_M, BUILDING_FULL_RANGE_M, CITY_BAND_M, CITY_NEAR_RANGE_M, TIER_BAND_M,
-};
-use crate::plants::PlantView;
+use super::{BUILDING_FULL_RANGE_M, CITY_BAND_M, CITY_NEAR_RANGE_M, TIER_BAND_M};
 use crate::region::RegionSnapshotChanged;
+use crate::scene::BUILDING_BLOCK_RANGE_M;
+use crate::scene::PlantView;
+use crate::scene::{SETTLEMENT_TILE_M, SITE_REACH_M};
 use crate::terrain::clearings::{CLEARING_BUCKET_M, TerrainClearings};
 
 /// How far (m) from a region's centre its mapped playgrounds are read.
@@ -73,11 +74,6 @@ pub const MAPPED_PLAYGROUND_CORE: f64 = 0.6;
 /// of the tile to the south, 150–190 m past its edge).
 pub const MAPPED_PLAYGROUND_KEEP_OFF_M: f64 = SITE_REACH_M;
 
-/// A settlement tile's side (m).
-pub const SETTLEMENT_TILE_M: f64 = 4_000.0;
-/// A site's buildings and paths stay within this far (m) of its centre: a plant tile waits for
-/// every settlement tile within this of it.
-pub const SITE_REACH_M: f64 = 2_000.0;
 /// A building's base sits this far (m) below the lowest drawn ground under it.
 pub const BUILDING_EMBED_M: f32 = 0.3;
 /// At most this many tiles are being placed at once (natively).
@@ -194,7 +190,7 @@ impl Band {
 }
 
 /// Whether a city district's building is one of its landmarks (a parish church, a ringed
-/// city's temple and gateway: [`timefly_core::settlement::fabric`]), which no block box stands
+/// city's temple and gateway: [`timefly_core::settlement::city::fabric`]), which no block box stands
 /// in for, rather than a house.
 pub fn city_landmark(b: &Building) -> bool {
     b.material == MATERIAL_MONUMENT
@@ -424,7 +420,7 @@ pub struct TileLayout {
 }
 
 impl TileLayout {
-    pub(crate) fn pier_decks(&self) -> &timefly_core::settlement::survey::SurveyGround {
+    pub(crate) fn pier_decks(&self) -> &timefly_core::settlement::city::survey::SurveyGround {
         &self.survey.decks
     }
     pub(crate) fn industrial_ports(&self) -> &[(u64, timefly_core::maritime::harbours::Shore)] {
@@ -451,7 +447,7 @@ pub struct SettlementSource {
     mapped_skyline: Arc<RwLock<SkylineFootprints>>,
     pub first_farming: Option<timefly_core::deep_time::YearsBp>,
     pub landuse: LandUseSteps,
-    /// The region's mapped playgrounds ([`timefly_core::settlement::mapped_playgrounds`]), read
+    /// The region's mapped playgrounds ([`timefly_core::settlement::city::mapped_playgrounds`]), read
     /// when a tile first streams present-day buildings.
     mapped_playgrounds: std::sync::OnceLock<Vec<Playground>>,
 }
@@ -467,7 +463,7 @@ impl SettlementSource {
     ) -> SettlementSource {
         let centre = render_to_geo(grid.spec.center);
         // The region's city walls keep houses off their courses as the Great Wall does.
-        let city_walls = timefly_core::settlement::walls::region_walls(&grid);
+        let city_walls = timefly_core::settlement::city::walls::region_walls(&grid);
         let walls: Vec<&timefly_core::landmarks::lines::Sections> =
             walls.into_iter().chain([&*city_walls]).collect();
         // Painted canals (Amsterdam's) and every other canal keep houses and plants off
@@ -498,8 +494,8 @@ impl SettlementSource {
     /// The region's mapped playgrounds (region-local).
     fn mapped_playgrounds(&self) -> &[Playground] {
         self.mapped_playgrounds.get_or_init(|| {
-            timefly_core::settlement::mapped_playgrounds::region_playgrounds(
-                timefly_core::settlement::mapped_playgrounds::shipped(),
+            timefly_core::settlement::city::mapped_playgrounds::region_playgrounds(
+                timefly_core::settlement::city::mapped_playgrounds::shipped(),
                 &self.grid.spec.frame().basis(),
                 MAPPED_PLAYGROUND_REACH_M,
             )
@@ -811,8 +807,8 @@ impl Placement {
         // A street block's box carries its houses' grain in its seed.
         let seed = match band {
             Band::CityBlock => {
-                let g = timefly_core::settlement::fabric::grain(self.style);
-                let packed = g.fill == timefly_core::settlement::fabric::Fill::Packed;
+                let g = timefly_core::settlement::city::fabric::grain(self.style);
+                let packed = g.fill == timefly_core::settlement::city::fabric::Fill::Packed;
                 super::material::city_block_seed(building_seed(&b), g.house_m, packed)
             }
             _ => building_seed(&b),
@@ -1007,7 +1003,7 @@ impl TileJob {
                 let city = matches!(site.origin, SiteOrigin::Fabric(_));
                 let detached = super::suburbs::district(site).is_some();
                 let mapped = matches!(site.origin, SiteOrigin::Skyline(d)
-                    if timefly_core::settlement::skyline::has_mapped_footprints(d));
+                    if timefly_core::settlement::city::skyline::has_mapped_footprints(d));
                 let skyline = source.mapped_skyline.read().unwrap();
                 let count = structures + if detached { laid.paths.len() } else { 0 };
                 let end = (seat.next + BUILDINGS_PER_STEP).min(count);
@@ -1272,7 +1268,7 @@ fn stand_on_mounds(site_buildings: &mut [PlacedBuilding]) {
     for placed in site_buildings.iter_mut() {
         if let Some(&(_, top)) = mounds
             .iter()
-            .find(|(m, _)| city::stands_on(m, &placed.building))
+            .find(|(m, _)| harappan::stands_on(m, &placed.building))
         {
             placed.ground_m = top;
             placed.platform_base_m = None;
@@ -1318,7 +1314,7 @@ pub struct ShownTile {
     pub layout: Arc<TileLayout>,
     /// Its reservation field (its sites' footprints and paths).
     pub field: Arc<SettlementField>,
-    /// Its buildings' colliders, one chunk of [`crate::plants::obstacles::BoxObstacles`].
+    /// Its buildings' colliders, one chunk of [`crate::scene::obstacles::BoxObstacles`].
     pub obstacles: Arc<[timefly_core::flight::obstacles::Obstacle]>,
     pub entity: Entity,
     /// Each building's full and block entities, in the layout's order: only while drawn in that
@@ -1720,7 +1716,7 @@ pub(super) fn paint_clearings(
     // A skyline's open ground (Central Park) is grass, not the land use's fields, which no
     // building hides there.
     rects.extend(tiles.source.iter().flat_map(|s| {
-        timefly_core::settlement::skyline::open_ground(
+        timefly_core::settlement::city::skyline::open_ground(
             &s.grid.spec.frame().basis(),
             s.grid.spec.snapshot,
         )
@@ -2193,8 +2189,9 @@ pub(super) mod mapped_neighbour_tests {
 
     #[test]
     fn surveyed_banks_keep_their_grade_and_use_the_ground_paint() {
-        use super::super::industry::{self, PIER_SHORE, SHORE_HEIGHT_M};
+        use super::super::industry::{self, PIER_SHORE};
         use crate::geometry::Builder;
+        use crate::scene::SHORE_HEIGHT_M;
 
         let key = SettlementTileKey { ix: 0, iz: 0 };
         let origin = DVec2::new(400., 0.);

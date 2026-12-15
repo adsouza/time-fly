@@ -2,12 +2,13 @@
 //! coordinates, so tile boundaries neither restart nor double up the rows.
 mod mesh;
 
-use super::{
-    PlantSurface, PlantTiles, PlantView,
-    tiles::{PlantAssets, PlantTileSystems},
-};
+use super::tiles::PlantAssets;
+use super::{PlantSurface, PlantTiles};
 use crate::landmarks::landscapes::PaddySurface;
-use crate::{render_origin::RenderOriginSystems, scatter::ScatterAnchor, terrain::TERRAIN_LAYER};
+use crate::render_origin::RenderOriginSystems;
+use crate::scatter::ScatterAnchor;
+use crate::scene::TERRAIN_LAYER;
+use crate::scene::{PlantTileSystems, PlantView};
 use bevy::{
     camera::visibility::{RenderLayers, VisibilityRange},
     math::{DVec2, DVec3},

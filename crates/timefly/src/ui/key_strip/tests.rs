@@ -16,9 +16,9 @@ use bevy::window::{CursorMoved, ExitCondition, PrimaryWindow, WindowEvent, Windo
 
 use super::*;
 use crate::flight_input::{FlightInputPlugin, FlightIntent};
+use crate::scene::fonts::UiFontsPlugin;
 use crate::ui::bug_shot::{ShotPending, ShotToast, ToastText, ToastUiPlugin};
 use crate::ui::credits::CreditsOpen;
-use crate::ui::fonts::UiFontsPlugin;
 use crate::ui::position::{FlyPlace, Place, ShotWorld};
 use crate::ui::slider::{SliderRoot, SliderUiPlugin, TimeSlider};
 use crate::ui::{FullScreenOverlay, GUTTER_PX, PointerOverUi, track_pointer_over_ui};

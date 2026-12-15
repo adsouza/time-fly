@@ -30,10 +30,12 @@ use timefly_core::terrain::{LodSettings, curvature_drop_m, drawn_ground_m};
 
 use super::models::{FULL_RANGE_M, Lod, MID_RANGE_M, Model};
 use super::walls::piece_model;
-use super::{COLLIDER_RANGE_M, LandmarkObstacles, material};
-use crate::application::flight::FlyState;
+use super::{COLLIDER_RANGE_M, material};
+use crate::application::flight::FlyEye;
 use crate::scatter::ScatterAnchor;
-use crate::terrain::{TERRAIN_LAYER, TerrainScene};
+use crate::scene::TERRAIN_LAYER;
+use crate::scene::obstacles::LandmarkObstacles;
+use crate::terrain::TerrainScene;
 
 /// The side (m) of the square cells the far wall merges into.
 pub const CELL_M: f64 = 2_000.0;
@@ -257,12 +259,13 @@ fn upload(model: &Model, meshes: &mut Assets<Mesh>) -> ColourMeshes {
 pub(super) fn sync(
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
-    fly: Option<Res<FlyState>>,
+    fly: FlyEye,
     (mut meshes, mut materials): (ResMut<Assets<Mesh>>, ResMut<Assets<StandardMaterial>>),
     mut state: Local<WallScene>,
     mut obstacles_out: ResMut<LandmarkObstacles>,
     wall: WallData,
 ) {
+    let fly = fly.spot();
     let s = &mut *state;
     // The region's pieces are cut once the wall has loaded.
     let Some(sections) = wall.sections() else {
@@ -274,7 +277,7 @@ pub(super) fn sync(
         if let Some(v) = scene.as_ref() {
             s.grid = Arc::downgrade(&v.grid);
             // The Great Wall, then the region's city walls (`settlement::walls`).
-            let city_walls = timefly_core::settlement::walls::region_walls(&v.grid);
+            let city_walls = timefly_core::settlement::city::walls::region_walls(&v.grid);
             for (i, piece) in lines::for_region(sections, &v.grid.spec)
                 .into_iter()
                 .chain(lines::for_region(&city_walls, &v.grid.spec))

@@ -50,11 +50,11 @@ use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use bevy::render::{Render, RenderApp, RenderPlugin, RenderSystems};
 use bevy::window::ExitCondition;
 use bevy::winit::WinitPlugin;
-use timefly::terrain::TERRAIN_LAYER;
-use timefly::terrain::view::{
-    REGION_AMBIENT, REGION_EV100, REGION_SKY, REGION_SUN_COLOR, REGION_SUN_DIRECTION,
-    REGION_SUN_LUX, region_cascades, view_ranges,
+use timefly::scene::TERRAIN_LAYER;
+use timefly::scene::{
+    REGION_AMBIENT, REGION_EV100, REGION_SUN_COLOR, REGION_SUN_DIRECTION, REGION_SUN_LUX,
 };
+use timefly::terrain::view::{REGION_SKY, region_cascades, view_ranges};
 
 /// Buildings in the town scenes: 50 ha at 30 a hectare.
 const TOWN_BUILDINGS: usize = 1_500;

@@ -13,25 +13,23 @@ use bevy::{
     prelude::*,
 };
 use serde::Deserialize;
-use timefly_core::{
-    deep_time::YearsBp,
-    geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo},
-    settlement::{
-        Tier,
-        coverage::family_at,
-        styles::style_at,
-        survey::{
-            MAPPED_CELL_M, MAPPED_SUPPORT_M, MappedBlocks, SurveyGround, nearby_frames,
-            nearby_road_frames,
-        },
-    },
-    terrain::{blended_water, drawn_ground_m},
+use timefly_core::deep_time::YearsBp;
+use timefly_core::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
+use timefly_core::settlement::Tier;
+use timefly_core::settlement::city::survey::{
+    MAPPED_CELL_M, MAPPED_SUPPORT_M, MappedBlocks, SurveyGround, nearby_frames, nearby_road_frames,
 };
+use timefly_core::settlement::coverage::family_at;
+use timefly_core::settlement::styles::style_at;
+use timefly_core::terrain::{blended_water, drawn_ground_m};
 
-use super::industry::{PIER_SHORE, SHORE_HEIGHT_M};
+use super::industry::PIER_SHORE;
 use super::meshes::SurveyWalls;
-use super::tiles::{SITE_REACH_M, SettlementSource, SettlementTileKey};
+use super::tiles::{SettlementSource, SettlementTileKey};
 use crate::geometry::Builder;
+use crate::scene::RoadDecks;
+use crate::scene::SHORE_HEIGHT_M;
+use crate::scene::SITE_REACH_M;
 use timefly_core::flight::obstacles::{Obstacle, SlabBottom};
 
 mod modern;
@@ -282,7 +280,8 @@ fn needed(source: &SettlementSource, key: SettlementTileKey) -> Vec<(Layer, usiz
     let (lat, lon, dy, year) = neighbourhood(source, key);
     // Inputs are consumed from the back. Resolve OHM first, then dated
     // OSM buildings and roads against the occupied ground at this date.
-    let (buildings, roads) = timefly_core::settlement::survey::nearby_osm_packs(lat, lon, dy, year);
+    let (buildings, roads) =
+        timefly_core::settlement::city::survey::nearby_osm_packs(lat, lon, dy, year);
     let mut frames: Vec<_> = roads
         .into_iter()
         .map(|id| (Layer::OsmRoads, id * FRAMES_PER_PACK))
@@ -303,24 +302,24 @@ fn needed(source: &SettlementSource, key: SettlementTileKey) -> Vec<(Layer, usiz
             .map(|id| (Layer::HistoricalRoads, id * FRAMES_PER_PACK)),
     );
     frames.extend(
-        timefly_core::settlement::survey::nearby_modern_road_frames(lat, lon, dy, year)
+        timefly_core::settlement::city::survey::nearby_modern_road_frames(lat, lon, dy, year)
             .into_iter()
             .map(|id| (Layer::ModernRoads, id * FRAMES_PER_PACK)),
     );
     frames.extend(
-        timefly_core::settlement::survey::nearby_industry_frames(lat, lon, dy, year)
+        timefly_core::settlement::city::survey::nearby_industry_frames(lat, lon, dy, year)
             .into_iter()
             .map(|id| (Layer::Industry, id)),
     );
     // Inputs::step consumes frames from the back. Project the surveyed
     // shoreline before roads sample their grade.
     frames.extend(
-        timefly_core::settlement::survey::nearby_pier_frames(lat, lon, dy, year)
+        timefly_core::settlement::city::survey::nearby_pier_frames(lat, lon, dy, year)
             .into_iter()
             .map(|id| (Layer::ModernPiers, id)),
     );
     frames.extend(
-        timefly_core::settlement::survey::nearby_modern_building_packs(lat, lon, dy, year)
+        timefly_core::settlement::city::survey::nearby_modern_building_packs(lat, lon, dy, year)
             .into_iter()
             .map(|id| (Layer::ModernBuildings, id * FRAMES_PER_PACK)),
     );
@@ -407,7 +406,9 @@ impl SurveyPacks<'_, '_> {
                 {
                     for frame in &pack.0 {
                         if frame.bounds.is_some_and(|b| {
-                            timefly_core::settlement::survey::frame_covers(&b, lat, lon, dy, year)
+                            timefly_core::settlement::city::survey::frame_covers(
+                                &b, lat, lon, dy, year,
+                            )
                         }) {
                             if layer == Layer::ModernBuildings {
                                 inputs.modern.push(frame.clone());
@@ -461,7 +462,7 @@ pub(super) struct Survey {
     pub ports: Arc<Vec<(u64, timefly_core::maritime::harbours::Shore)>>,
     pub chunks: Arc<HashMap<(i32, i32), Chunk>>,
     pub roofs: Arc<super::mapped_roofs::RoofPages>,
-    painted_blocks: timefly_core::settlement::survey::MappedCoverage,
+    painted_blocks: timefly_core::settlement::city::survey::MappedCoverage,
 }
 
 impl Survey {
@@ -969,11 +970,11 @@ fn survey_facade(
     top: f32,
     wall: super::textures::Surface,
 ) -> Option<(u32, u16)> {
-    use timefly_core::settlement::{
-        layout::{MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK},
-        skyline::TOWER_M,
-        styles::METRO_FROM,
+    use timefly_core::settlement::city::skyline::TOWER_M;
+    use timefly_core::settlement::layout::{
+        MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK,
     };
+    use timefly_core::settlement::styles::METRO_FROM;
     if age.0 > METRO_FROM || form != 0 || row.polygons.is_empty() || row.start < 1800. {
         return None;
     }
@@ -1297,34 +1298,13 @@ pub(super) struct Drawn {
 #[derive(Component)]
 pub(super) struct SurveyChunk;
 
-/// The road ribbons actually shown by one survey chunk, in region metres
-/// before curvature. The chunk entity owns their lifetime, including unloads.
-#[derive(Component)]
-pub(crate) struct RoadDecks {
-    pub bounds: Rect,
-    pub faces: Vec<[Vec3; 4]>,
-}
-
-impl RoadDecks {
-    pub fn new(faces: Vec<[Vec3; 4]>) -> Option<Self> {
-        let first = faces.first()?[0].xz();
-        let bounds = faces
-            .iter()
-            .flatten()
-            .fold(Rect::from_corners(first, first), |r, p| {
-                r.union_point(p.xz())
-            });
-        Some(Self { bounds, faces })
-    }
-}
-
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn draw(
     mut commands: Commands,
     mut transforms: Query<&mut Transform, With<SurveyChunk>>,
     terrain: Option<Res<crate::terrain::TerrainScene>>,
     tiles: Res<super::SettlementTiles>,
-    view: Option<Res<crate::plants::PlantView>>,
+    view: Option<Res<crate::scene::PlantView>>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut images: ResMut<Assets<Image>>,
@@ -1417,7 +1397,7 @@ pub(super) fn draw(
         if !obstacles.is_empty() {
             commands
                 .entity(chunk)
-                .insert(crate::plants::obstacles::SurveyObstacles::new(obstacles));
+                .insert(crate::scene::obstacles::SurveyObstacles::new(obstacles));
         }
         if !shore.is_empty()
             && let Some(scene) = terrain.as_deref()
@@ -1426,7 +1406,7 @@ pub(super) fn draw(
                 Mesh3d(meshes.add(shore.mesh())),
                 MeshMaterial3d(scene.material.clone()),
                 bevy::mesh::MeshTag::new(crate::terrain::SURVEY_SHORE_TAG),
-                bevy::camera::visibility::RenderLayers::layer(crate::terrain::TERRAIN_LAYER),
+                bevy::camera::visibility::RenderLayers::layer(crate::scene::TERRAIN_LAYER),
                 // The land overlay must not cast its raised inland edge onto the terrain.
                 bevy::light::NotShadowCaster,
                 ChildOf(chunk),
@@ -1437,7 +1417,7 @@ pub(super) fn draw(
             commands.spawn((
                 Mesh3d(meshes.add(mesh)),
                 MeshMaterial3d(assets.material(kit).clone()),
-                bevy::camera::visibility::RenderLayers::layer(crate::terrain::TERRAIN_LAYER),
+                bevy::camera::visibility::RenderLayers::layer(crate::scene::TERRAIN_LAYER),
                 ChildOf(chunk),
             ));
         }
@@ -1449,7 +1429,7 @@ pub(super) fn draw(
             commands.spawn((
                 Mesh3d(meshes.add(builder.mesh())),
                 MeshMaterial3d(material.clone()),
-                bevy::camera::visibility::RenderLayers::layer(crate::terrain::TERRAIN_LAYER),
+                bevy::camera::visibility::RenderLayers::layer(crate::scene::TERRAIN_LAYER),
                 ChildOf(chunk),
             ));
         }
@@ -1460,7 +1440,7 @@ pub(super) fn draw(
             commands.spawn((
                 Mesh3d(meshes.add(super::roads::concrete::mesh(&concrete))),
                 MeshMaterial3d(material.clone()),
-                bevy::camera::visibility::RenderLayers::layer(crate::terrain::TERRAIN_LAYER),
+                bevy::camera::visibility::RenderLayers::layer(crate::scene::TERRAIN_LAYER),
                 ChildOf(chunk),
             ));
             if !supports.is_empty() {
@@ -1681,7 +1661,7 @@ mod tests {
     #[test]
     #[ignore = "requires the pinned OSM packs from packaging/fetch_osm_history.py"]
     fn dated_osm_adds_a_chapel_and_a_road_only_during_their_intervals() {
-        use timefly_core::settlement::survey::nearby_osm_packs;
+        use timefly_core::settlement::city::survey::nearby_osm_packs;
         let at = |year| nearby_osm_packs(43.732, 7.421, 0.005, year);
         assert_eq!(at(2026.), (vec![], vec![]));
         let (buildings, roads) = at(1991.);
@@ -1789,7 +1769,7 @@ mod tests {
 
     #[test]
     fn modern_pier_pilots_remain_present_day_only() {
-        use timefly_core::settlement::survey::nearby_pier_frames;
+        use timefly_core::settlement::city::survey::nearby_pier_frames;
         let path =
             std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/modern-piers/0.ohb");
         let pack = Pack::parse(&std::fs::read(path).unwrap()).unwrap();
@@ -1820,7 +1800,7 @@ mod tests {
 
     #[test]
     fn waterfront_index_finds_lake_and_ocean_decks_across_multiple_packs() {
-        use timefly_core::settlement::survey::nearby_pier_frames;
+        use timefly_core::settlement::city::survey::nearby_pier_frames;
         let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/modern-piers");
         let mut packs = std::collections::HashSet::new();
         for (lat, lon) in [
@@ -1885,7 +1865,7 @@ mod tests {
 
     #[test]
     fn industrial_features_close_at_the_mapped_date() {
-        use timefly_core::settlement::survey::nearby_industry_frames;
+        use timefly_core::settlement::city::survey::nearby_industry_frames;
         let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/ohm-industry");
         for (lat, lon, id, end, form) in [
             (54.606584, -2.104774, 805035957, 1917., 7),
@@ -1923,7 +1903,7 @@ mod tests {
     fn los_angeles_survey_keeps_ordinary_and_second_level_bridges_flyable() {
         use super::super::tiles::mapped_neighbour_tests::flat_source_at;
         use crate::fly_camera::{FlyState, Obstacle, sweep_fly};
-        use timefly_core::settlement::survey::nearby_modern_road_frames;
+        use timefly_core::settlement::city::survey::nearby_modern_road_frames;
 
         // Use the shipped centre lines and MR2 levels. A flat test field
         // isolates deck height from changes in the terrain generation.
@@ -2001,7 +1981,7 @@ mod tests {
 
     #[test]
     fn songdo_streets_load_only_at_present() {
-        use timefly_core::settlement::survey::nearby_modern_road_frames;
+        use timefly_core::settlement::city::survey::nearby_modern_road_frames;
         let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/modern-roads");
         let at = |year| nearby_modern_road_frames(37.392, 126.642, 0.01, year);
         assert!(at(1991.).is_empty());
@@ -2009,7 +1989,7 @@ mod tests {
         for id in at(2026.) {
             let bytes = std::fs::read(assets.join(format!("{id}.rds"))).unwrap();
             for frame in Pack::parse(&bytes).unwrap().0 {
-                if timefly_core::settlement::survey::frame_covers(
+                if timefly_core::settlement::city::survey::frame_covers(
                     &frame.bounds.unwrap(),
                     37.392,
                     126.642,
@@ -2046,7 +2026,7 @@ mod tests {
                     let pack = Pack::parse(&bytes).unwrap();
                     pack.0.iter().any(|f| {
                         f.bounds.is_some_and(|b| {
-                            timefly_core::settlement::survey::frame_covers(
+                            timefly_core::settlement::city::survey::frame_covers(
                                 &b, lat, lon, 0.002, year,
                             )
                         }) && f

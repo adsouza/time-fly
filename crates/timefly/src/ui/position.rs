@@ -33,13 +33,13 @@ use timefly_core::flight::position::{
 use timefly_core::worldgen::generate::RegionSpec;
 
 use super::altitude::{HudColumn, spawn_altitude};
-use super::fonts::FontRole;
 use super::throttle::{ThrottleKind, spawn_throttle_line};
 use super::{HUD_READOUT_COLOR, TEXT_COLOR, hud_readout_node};
 pub use crate::application::position::*;
+use crate::scene::fonts::FontRole;
 
 #[cfg(test)]
-use crate::fly_camera::{FlyState, chase_look_pitch_deg};
+use crate::fly_camera::chase_look_pitch_deg;
 
 #[cfg(test)]
 use crate::globe_flight::{GlobeFlightState, GlobeLook};
@@ -148,7 +148,7 @@ pub(super) fn spawn_position(mut commands: Commands, column: Single<Entity, With
             PositionText,
             Visibility::Hidden,
             Text::default(),
-            super::fonts::map_font(14.),
+            crate::scene::fonts::map_font(14.),
             TextColor(TEXT_COLOR),
             Pickable::IGNORE,
             Node {
@@ -324,6 +324,7 @@ fn set_text(text: &mut Mut<Text>, value: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::fly_camera::FlyState;
     use bevy::time::TimeUpdateStrategy;
     use timefly_core::geo::{geo_to_render, latlon_to_geo};
 
@@ -421,7 +422,7 @@ mod tests {
 
     #[test]
     fn the_marks_are_bold_and_the_readouts_use_the_ui_font() {
-        use crate::ui::fonts::{FontRole, font_of};
+        use crate::scene::fonts::{FontRole, font_of};
         let mut app = hud_app();
         for letter in ["N", "E", "S", "W"] {
             assert_eq!(
@@ -438,7 +439,7 @@ mod tests {
             .collect();
         assert_eq!(fonts.len(), 2);
         assert!(fonts.contains(&FontSource::Handle(FontRole::Ui.handle())));
-        assert!(fonts.contains(&super::super::fonts::map_font(14.).font));
+        assert!(fonts.contains(&crate::scene::fonts::map_font(14.).font));
     }
 
     #[test]

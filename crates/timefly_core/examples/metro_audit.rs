@@ -6,7 +6,8 @@ use timefly_core::deep_time::StopCatalog;
 use timefly_core::geo::{EARTH_RADIUS_KM, GeoDir, geo_to_render, latlon_to_geo};
 use timefly_core::landmarks;
 use timefly_core::region::frame::RegionFrame;
-use timefly_core::settlement::{documented, footprint, ghsl, recorded, walls};
+use timefly_core::settlement::city::{footprint, ghsl, walls};
+use timefly_core::settlement::{documented, recorded};
 
 #[derive(Deserialize)]
 struct Metro {

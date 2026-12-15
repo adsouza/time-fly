@@ -38,8 +38,8 @@ use timefly_core::vegetation::continent::Continent;
 use timefly_core::worldgen::generate::{Field, RegionGrid, RegionSpec};
 
 use crate::landuse::LandUse;
-use crate::plants::PlantView;
 use crate::region::RegionSnapshotChanged;
+use crate::scene::PlantView;
 use crate::settlement::material::SettlementMaterial;
 use crate::settlement::tiles::{SettlementSource, place_settlement_tile};
 use crate::settlement::{

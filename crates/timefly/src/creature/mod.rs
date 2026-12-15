@@ -42,16 +42,14 @@ use bevy::render::render_resource::{
 use bevy::shader::ShaderRef;
 
 use crate::fly_camera::FlySystems;
-use crate::globe::{GlobeCamera, GlobeRenderStatus};
 use crate::globe_flight::GlobeFlightSystems;
-use crate::terrain::view::RegionCamera;
+use crate::scene::FLY_LAYER;
+use crate::scene::RegionCamera;
+use crate::scene::{GlobeCamera, GlobeRenderStatus};
 pub use mesh::{
     ATTRIBUTE_WING, BODY_UV, WING_HINGE_Y, dragonfly_body_mesh, dragonfly_mesh,
     dragonfly_wings_mesh,
 };
-
-/// The render layer the dragonfly draws on; the region and globe cameras both see it.
-pub const FLY_LAYER: usize = 6;
 
 /// `dragonfly.wesl`: the wing flap.
 pub const DRAGONFLY_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e41");

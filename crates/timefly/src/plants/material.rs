@@ -27,7 +27,7 @@
 //!   pass's depth test unshaded, and the plants' main pass shades at depth `Equal`, only the
 //!   nearest layer ([`specialize_plant_pipeline`]). A camera without a depth prepass applies the coverage mask
 //!   in its main pass.
-//! - **LOD crossfade**: a pool with a dithered [`crate::scatter::ScatterRange`] compiles with
+//! - **LOD crossfade**: a pool with a dithered [`crate::scene::ScatterRange`] compiles with
 //!   Bevy's `VISIBILITY_RANGE_DITHER`, and the shader applies Bevy's own dither
 //!   (`visibility_range_dither`), as `StandardMaterial`'s fragment does.
 //! - **Grounding**: bark, rock and grass darken toward their base ([`base_shade`]).
@@ -47,10 +47,9 @@ use bevy::render::render_resource::{
 };
 use bevy::shader::ShaderDefVal;
 use bevy::shader::ShaderRef;
-use timefly_core::region::biome::{BiomeClass, VegetationEra};
 
 use crate::scatter::add_scatter_pool_systems;
-use crate::terrain::view::full_sun_illumination;
+use crate::scene::full_sun_illumination;
 
 /// `plants.wesl`: the plants' vertex and fragment shaders.
 pub const PLANT_SHADER: Handle<Shader> = uuid_handle!("f83b5589-c4cb-44c8-94bf-744313ee1ef2");
@@ -109,7 +108,7 @@ pub const PLANT_SAMPLES: u32 = 4;
 pub const PLANT_HUE_JITTER_RAD: f32 = 0.12;
 pub const PLANT_VALUE_JITTER: f32 = 0.12;
 /// The least light a plant shows, as a share of full sun (the boulders' floor).
-pub const PLANT_SHADE_FLOOR: f32 = crate::boulders::BOULDER_SHADE_FLOOR;
+pub const PLANT_SHADE_FLOOR: f32 = crate::scene::BOULDER_SHADE_FLOOR;
 /// Bark's colour (linear): one dark grey-brown in every biome and era. A `plants.wesl`
 /// constant.
 pub const PLANT_BARK_LINEAR: [f32; 3] = [0.11, 0.08, 0.055];
@@ -181,19 +180,6 @@ pub fn plant_part_of(colour: [f32; 4]) -> Option<PlantPart> {
     PlantPart::ALL
         .into_iter()
         .find(|p| f32::from(*p as u8) == code)
-}
-
-/// A plant instance's [`MeshTag`](bevy::mesh::MeshTag): `biome << 27 | era << 24 | seed &
-/// 0xFF_FFFF` (biome 4 bits, era 3 bits).
-pub fn plant_tag(biome: BiomeClass, era: VegetationEra, seed: u32) -> u32 {
-    (biome as u32) << 27 | (era as u32) << 24 | seed & 0xFF_FFFF
-}
-
-/// A tag's biome, era and seed (`None` for a biome or era code past the last).
-pub fn plant_tag_parts(tag: u32) -> Option<(BiomeClass, VegetationEra, u32)> {
-    let biome = *BiomeClass::ALL.get((tag >> 27) as usize)?;
-    let era = *VegetationEra::ALL.get(((tag >> 24) & 7) as usize)?;
-    Some((biome, era, tag & 0xFF_FFFF))
 }
 
 /// PCG's output permutation, as `plants.wesl`'s `pcg`.
@@ -381,7 +367,7 @@ pub fn plant_look() -> PlantLook {
             PLANT_VALUE_JITTER,
             0.0,
         ),
-        thin: crate::plants::thinning::thin_look(0.0, crate::plants::thinning::NO_CAP_M),
+        thin: crate::plants::thinning::thin_look(0.0, crate::scene::NO_CAP_M),
         far: Vec4::new(0.0, 1.0, 0.0, 0.0),
         view: Vec4::new(0.0, 0.0, 0.0, -1.0),
     }
@@ -500,7 +486,7 @@ pub enum PlantSurface {
 }
 
 /// A plant material over `palette` for `surface` (shared with the pipeline warm-up,
-/// `crate::terrain::warmup`, so its pipeline keys match). The region camera uses a depth prepass.
+/// `crate::warmup`, so its pipeline keys match). The region camera uses a depth prepass.
 /// Other cameras draw the coverage in their main pass.
 pub fn plant_material(palette: &Handle<Image>, surface: PlantSurface) -> PlantMaterial {
     let mut base = StandardMaterial {
@@ -621,6 +607,8 @@ fn update_plant_view(
 mod tests {
     use super::*;
     use crate::art::{TIME_WRAP_S, assert_divides_wrap, wesl_struct_fields};
+    use crate::scene::{plant_tag, plant_tag_parts};
+    use timefly_core::region::biome::{BiomeClass, VegetationEra};
 
     const PLANTS_WESL: &str = include_str!("../../assets/shaders/plants.wesl");
 
