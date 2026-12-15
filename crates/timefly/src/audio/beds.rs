@@ -8,6 +8,10 @@
 //! - **Sensing** ([`survey`]): the region's coarse inner field (a texel every ~290 m) within
 //!   [`SURVEY_RADIUS_M`] of the fly, a few times a second: the nearest shore, river and lake
 //!   shore, the shares of sea, ice, built land and each biome, and the nearest rapids boulder.
+//!   Built land counts only where its settlement tile has started to draw its buildings
+//!   (`SettlementTiles::drawing`): the land use is read at once, but on the web a town's houses
+//!   are placed a millisecond a frame, and its chatter seconds before them was confusing (Tony,
+//!   2026-12-15).
 //! - **Mixing** ([`levels`]): pure rules from the survey, the height above ground, the speed
 //!   and the age to a level (dB) per bed. Life fades fast with height (8.4 dB per doubling
 //!   above [`GROUND_EAR_M`]), towns and water carry further, and wind grows with height.
@@ -15,7 +19,11 @@
 //!   its level, panned toward its water; beds that fall silent fade out. On the globe all fade,
 //!   and so do they while the player has them off (`N`, `SoundSettings::ambient`). The placed
 //!   loops on the same channel (trains, ships, volcanoes, colonies) play on.
-use std::{collections::HashMap, sync::Arc, time::Duration};
+use std::{
+    collections::{HashMap, HashSet},
+    sync::Arc,
+    time::Duration,
+};
 
 use bevy::math::{DVec2, DVec3, Vec2, Vec3};
 use bevy::prelude::*;
@@ -31,6 +39,8 @@ use super::{Ambience, mix};
 use crate::region::ActiveRegion;
 use crate::scene::PlantView;
 use crate::scene::RegionCamera;
+use crate::settlement::SettlementTiles;
+use crate::settlement::tiles::{SettlementTileKey, needed_settlement_tiles};
 
 /// A long loop of a place's sound.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -183,8 +193,16 @@ pub struct BedLevel {
 }
 
 /// Reads the field around `at_m` (local metres; y the height above sea level). `boulders` are
-/// the rapids' boulders in local (x, z) metres.
-pub fn survey(field: &Field, at_m: DVec3, ground_m: f32, boulders: &[DVec2]) -> Surroundings {
+/// the rapids' boulders in local (x, z) metres. `drawn` says whether the buildings at a local
+/// (x, z) have started to draw: built land elsewhere counts as unbuilt, so a town is heard only
+/// once it is seen.
+pub fn survey(
+    field: &Field,
+    at_m: DVec3,
+    ground_m: f32,
+    boulders: &[DVec2],
+    drawn: impl Fn(DVec2) -> bool,
+) -> Surroundings {
     let mut s = Surroundings {
         agl_m: (at_m.y as f32 - ground_m).max(0.0),
         ..default()
@@ -264,7 +282,10 @@ pub fn survey(field: &Field, at_m: DVec3, ground_m: f32, boulders: &[DVec2]) -> 
             }
             ice += f32::from(surface[i][2]) / 255.0;
             if k == Kind::Land {
-                built += decode_landuse_share(landuse[i][2]).unwrap_or(0.0);
+                let share = decode_landuse_share(landuse[i][2]).unwrap_or(0.0);
+                if share > 0.0 && drawn(at_m.xz() + offset) {
+                    built += share;
+                }
                 if let Some(b) = BiomeClass::from_u8(surface[i][0]) {
                     biomes[b as usize] += 1;
                 }
@@ -525,6 +546,7 @@ pub(super) fn sense(
     view: Option<Res<PlantView>>,
     region: Option<Res<ActiveRegion>>,
     sound: Option<Res<mix::SoundSettings>>,
+    settlements: Option<Res<SettlementTiles>>,
     time: Res<Time<Real>>,
     mut sensing: Local<Sensing>,
     mut mix: ResMut<BedMix>,
@@ -570,7 +592,21 @@ pub(super) fn sense(
     }
     let boulders = sensing.boulders.as_ref().map_or(&[][..], |(_, b)| b);
     let ground = timefly_core::terrain::blended_height_m(grid, at.x, at.z);
-    let mut s = survey(&grid.inner, at, ground, boulders);
+    // The settlement tiles round the fly whose buildings draw; without settlements at all
+    // (headless tests) built land counts everywhere.
+    let drawing: Option<HashSet<SettlementTileKey>> = settlements.map(|tiles| {
+        needed_settlement_tiles(at.xz(), SHARE_RADIUS_M)
+            .into_iter()
+            .map(|(key, _)| key)
+            .filter(|key| tiles.drawing(grid, *key))
+            .collect()
+    });
+    let drawn = |p: DVec2| {
+        drawing
+            .as_ref()
+            .is_none_or(|keys| keys.contains(&SettlementTileKey::containing(p)))
+    };
+    let mut s = survey(&grid.inner, at, ground, boulders, drawn);
     s.speed_mps = sensing.speed_mps;
     let age = grid.spec.snapshot;
     s.age.0 = age.0;
@@ -783,6 +819,37 @@ mod tests {
         assert!(beds[1..].windows(2).all(|w| w[0].db >= w[1].db));
     }
 
+    /// A town's land use is read before its houses are placed (a millisecond a frame on the
+    /// web): its murmur waits for the buildings there to draw, and grows as they spread.
+    #[test]
+    fn a_town_is_heard_only_where_its_buildings_draw() {
+        let res = 41u32;
+        let size = 40.0 * 100.0; // a texel every 100 m, from -2 km to +2 km
+        let n = (res * res) as usize;
+        let mut field = Field::dry(res, size, vec![10.0; n], vec![[0; 4]; n]);
+        let all_built = timefly_core::region::grid::encode_landuse_share(Some(1.0));
+        for cell in field.landuse_mut() {
+            cell[2] = all_built;
+        }
+        let at = DVec3::new(0.0, 30.0, 0.0);
+        let town = |drawn: &dyn Fn(DVec2) -> bool| {
+            let s = survey(&field, at, 10.0, &[], drawn);
+            (s.built, db_of(&levels(&s, true), Bed::CityModern))
+        };
+        let (none, quiet) = town(&|_| false);
+        assert_eq!(none, 0.0);
+        assert!(quiet.is_none(), "no murmur before a house is drawn");
+        // Only the east half drawn so far.
+        let (half, some) = town(&|p| p.x >= 0.0);
+        assert!((0.4..0.6).contains(&half), "{half}");
+        let (all, full) = town(&|_| true);
+        assert!((all - 1.0).abs() < 1e-3, "{all}");
+        assert!(
+            some.unwrap() < full.unwrap() - 4.0,
+            "the murmur grows as the town draws"
+        );
+    }
+
     /// A small field: land in the west half, sea in the east, a lake and a river on the land.
     #[test]
     fn the_survey_reads_shore_river_lake_and_shares() {
@@ -811,7 +878,7 @@ mod tests {
         levels[lake] = 15.0;
         // The fly at the land's middle (col 15, row 20), 30 m up.
         let at = DVec3::new(-2000.0 + 1500.0, 40.0, 0.0);
-        let s = survey(&field, at, 10.0, &[DVec2::new(-500.0, 300.0)]);
+        let s = survey(&field, at, 10.0, &[DVec2::new(-500.0, 300.0)], |_| true);
         assert!((s.agl_m - 30.0).abs() < 1e-3);
         let shore = s.shore.unwrap();
         assert!((shore.distance_m - 600.0).abs() < 1.0, "{shore:?}");

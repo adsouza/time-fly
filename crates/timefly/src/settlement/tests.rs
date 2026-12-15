@@ -323,6 +323,31 @@ fn tiles_fill_nearest_first_and_report_once() {
     assert_eq!(app.world().resource::<Ready>().0.len(), 1);
 }
 
+/// The town's ambient murmur waits for this (`crate::audio::beds`): a tile draws once it is shown
+/// and has spawned a building, and only for the grid it was placed from.
+#[test]
+fn a_tile_draws_once_its_buildings_spawn() {
+    let grid = plain();
+    let here = SettlementTileKey::containing(DVec2::ZERO);
+    let mut app = app(unbounded());
+    look_from(&mut app, &grid, 0.0, 0.0);
+    assert!(
+        !app.world()
+            .resource::<SettlementTiles>()
+            .drawing(&grid, here)
+    );
+    settle(&mut app, 60);
+    app.update();
+    let tiles = app.world().resource::<SettlementTiles>();
+    let shown = tiles.shown().find(|(k, _)| **k == here).map(|(_, t)| t);
+    assert!(shown.is_some_and(|t| !t.layout.buildings.is_empty()));
+    assert!(tiles.drawing(&grid, here));
+    // Another grid's (the next region's, or the next era's) town is not drawn yet.
+    assert!(!tiles.drawing(&plain(), here));
+    // Far beyond the tiles placed.
+    assert!(!tiles.drawing(&grid, SettlementTileKey { ix: 50, iz: 50 }));
+}
+
 /// How many buildings of the shown tiles are within the full tier's reach and the block tier's,
 /// seen from `camera`.
 fn drawn_in_tiers(app: &App, camera: DVec3) -> (usize, usize) {
