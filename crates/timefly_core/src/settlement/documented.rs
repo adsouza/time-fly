@@ -299,7 +299,7 @@ pub fn historical_marker_sites(age: YearsBp) -> impl Iterator<Item = (GeoDir, u3
     let footprints = mapped_settlements()
         .iter()
         .filter(move |fp| fp.start <= year && year < fp.end)
-        .map(|fp| (latlon_to_geo(fp.city.at[0], fp.city.at[1]), 0));
+        .map(|fp| (latlon_to_geo(fp.at[0], fp.at[1]), 0));
     let cities = super::recorded::shipped_cities()
         .iter()
         .filter_map(move |city| {
