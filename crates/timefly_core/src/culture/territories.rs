@@ -541,7 +541,11 @@ mod tests {
                 "Palakkad District · Kerala · India",
                 "India",
             ),
-            ((118.535, 32.047), "浦口区 · Jiangsu · China", "China"),
+            (
+                (118.535, 32.047),
+                "Pukou District · Jiangsu · China",
+                "China",
+            ),
         ] {
             assert_eq!(at(point, 2026., true), expected, "{point:?}");
             assert_eq!(at(point, 2026., false), country, "{point:?}");
