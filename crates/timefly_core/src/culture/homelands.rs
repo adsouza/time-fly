@@ -12,6 +12,9 @@ struct Community<'a> {
     #[serde(default)]
     land_only: bool,
     caption: &'a str,
+    /// The people's lands as the political line names them from high up.
+    #[serde(default)]
+    land: Option<&'a str>,
     #[serde(deserialize_with = "super::regional::outline")]
     outline: Ring,
 }
@@ -22,6 +25,19 @@ static COMMUNITIES: LazyLock<Vec<Community>> = LazyLock::new(|| {
     ))
     .expect("community captions")
 });
+
+fn here(lon: f64, lat: f64, year: f64) -> impl Iterator<Item = &'static Community<'static>> {
+    COMMUNITIES.iter().filter(move |community| {
+        year >= f64::from(community.from)
+            && within(std::slice::from_ref(&community.outline), lon, lat)
+            && (!community.land_only || crate::hydrology::coastmask::land_at(lat, lon))
+    })
+}
+
+/// The first local community's lands, for the political line seen from high up.
+pub(super) fn land(lon: f64, lat: f64, year: f64) -> Option<&'static str> {
+    here(lon, lat, year).find_map(|community| community.land)
+}
 
 // An area may support several communities. Keep each matching caption in
 // reading order. In Aotearoa the wider Māori arrival gives context to
@@ -53,14 +69,7 @@ pub(super) fn communities(
             "Māori · Aotearoa"
         });
     }
-    for community in COMMUNITIES.iter() {
-        if year >= f64::from(community.from)
-            && within(std::slice::from_ref(&community.outline), lon, lat)
-            && (!community.land_only || crate::hydrology::coastmask::land_at(lat, lon))
-        {
-            lines.push(community.caption);
-        }
-    }
+    lines.extend(here(lon, lat, year).map(|community| community.caption));
     if lines.is_empty() && year >= 1788. && in_region("australia") {
         lines.push("Aboriginal and Torres Strait Islander peoples · Australia");
     }

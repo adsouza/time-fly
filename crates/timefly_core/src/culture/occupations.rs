@@ -283,7 +283,7 @@ impl Area {
         } else if waikato && (date(1863, 7, 12)..1865.).contains(&y) {
             "Waikato · Kīngitanga · British invasion"
         } else if y < date(1907, 9, 26) {
-            "Aotearoa · Māori authority · Colony of New Zealand"
+            "Aotearoa · Māori authority · British occupation"
         } else {
             return None;
         })

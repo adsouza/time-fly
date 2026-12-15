@@ -281,12 +281,14 @@ def bake(directory):
             # Join across narrow river channels at riverfront settlements.
             shape = shape.buffer(0.009, quad_segs=2)
         # Small coastal slack at villages on generalized shorelines.
-        if key in ("Makah", "HaidaGwaii", "Kurils", "Nunavut"):
+        if key in ("Makah", "HaidaGwaii", "Kurils", "Nunavut", "Rekohu"):
             slack = {
                 "Makah": 0.003,
                 "HaidaGwaii": 0.006,
                 "Kurils": 0.015,
                 "Nunavut": 0.022,
+                # Waitangi, the islands' main township, sits on Petre Bay.
+                "Rekohu": 0.02,
             }
             shape = shape.buffer(slack[key], quad_segs=2)
         if key == "NorthernCyprus":
