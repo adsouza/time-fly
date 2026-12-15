@@ -24,6 +24,9 @@ use super::frames::{CpuGrid, FrameCache, FrameLoads, take_grid};
 use super::generate::{self, BudgetedRun, GenInputs};
 #[cfg(not(target_arch = "wasm32"))]
 use super::generate::{GenError, PrepTimes};
+use super::job_events::{
+    RegionDataFallback, RegionGenerationMetrics, RegionJobProgress, TilesReady,
+};
 use super::tiles::{OVERVIEW_PATH, TILE_MANIFEST_PATH, TileCache, TileManifest, tile_path};
 #[cfg(target_arch = "wasm32")]
 use super::web_budget;
@@ -42,7 +45,7 @@ use crate::clock::LoadClock;
 #[cfg(test)]
 use crate::clock::{LOAD_CLOCK_MAX_DELTA_S, advance_load_clock};
 use crate::data::{GlobeData, describe_load_error};
-use crate::grid_load::{GridLoad, LOAD_TIMEOUT_S, load_checked, load_timed_out, load_timeout_s};
+use crate::grid_load::{GridLoad, load_checked, load_timed_out, load_timeout_s};
 use crate::hydro::climate::{ClimateGate, ClimateWait};
 use crate::hydro::{HydroGate, HydroSettings, HydroWait};
 use crate::landuse::{LandUseGate, LandUseWait};
@@ -400,7 +403,7 @@ pub(super) fn swap_region(
         return;
     }
     let Some(region) = pending.region.take() else {
-        warn!("a region swap was requested with no neighbour ready; ignored");
+        commands.write_message(RegionJobProgress::SwapIgnored);
         return;
     };
     entered.write(RegionEntered {
@@ -545,16 +548,15 @@ pub(super) fn start_region_request(
         match adopt_approach(job.as_deref(), &pending, &spec) {
             Some(Adopt::Job) => {
                 let mut job = job.expect("adopting a job needs one");
-                info!(
-                    stage = job.describe(),
-                    "the dive adopts its approach, still generating"
-                );
+                commands.write_message(RegionJobProgress::ApproachAdopted {
+                    stage: Some(job.describe()),
+                });
                 adopt_job(&mut job, id, &mut commands);
                 next.set_if_different(RegionState::Generating);
                 return;
             }
             Some(Adopt::Ready) => {
-                info!("the dive adopts its approach, ready");
+                commands.write_message(RegionJobProgress::ApproachAdopted { stage: None });
                 if let Some(provenance) = pending.provenance.clone() {
                     commands.write_message(RegionOutcome {
                         id,
@@ -608,6 +610,7 @@ pub(super) fn poll_tile_manifest(
     mut manifests: ResMut<Assets<TileManifest>>,
     globe: Option<Res<GlobeData>>,
     clock: Res<LoadClock>,
+    mut fallbacks: MessageWriter<RegionDataFallback>,
 ) {
     index.start_due_retry(clock.elapsed_s);
     if matches!(index.manifest, ManifestState::Idle) && globe.is_some() {
@@ -646,21 +649,14 @@ pub(super) fn poll_tile_manifest(
                 }),
                 clock.elapsed_s,
             );
-            let error = describe_load_error(TILE_MANIFEST_PATH, &e);
-            warn!(
-                path = TILE_MANIFEST_PATH,
-                error = error.trim_end(),
-                "tile manifest unavailable; regions use globe-resolution data"
-            );
+            fallbacks.write(RegionDataFallback::ManifestUnavailable {
+                error: describe_load_error(TILE_MANIFEST_PATH, &e),
+            });
             ManifestState::Failed
         }
         _ if load_timed_out(*started_s, clock.elapsed_s, None) => {
             index.manifest_retry.record(true, clock.elapsed_s);
-            warn!(
-                path = TILE_MANIFEST_PATH,
-                timeout_s = LOAD_TIMEOUT_S,
-                "tile manifest load timed out; regions use globe-resolution data"
-            );
+            fallbacks.write(RegionDataFallback::ManifestTimedOut);
             ManifestState::Failed
         }
         _ => return,
@@ -680,6 +676,7 @@ pub(super) fn poll_overview(
     mut grids: ResMut<Assets<CpuGrid>>,
     mut cache: ResMut<TileCache>,
     clock: Res<LoadClock>,
+    mut fallbacks: MessageWriter<RegionDataFallback>,
 ) {
     let now_s = clock.elapsed_s;
     let next = match &index.overview {
@@ -693,9 +690,7 @@ pub(super) fn poll_overview(
                     now_s,
                 )),
                 None => {
-                    warn!(
-                        "the tile manifest lists no overview; region aprons use the globe frames"
-                    );
+                    fallbacks.write(RegionDataFallback::NoOverview);
                     OverviewState::Failed
                 }
             },
@@ -708,7 +703,9 @@ pub(super) fn poll_overview(
                 Ok(()) => OverviewState::Ready,
                 Err(error) => {
                     index.overview_retry.record(false, now_s);
-                    warn!(path=OVERVIEW_PATH,%error,"invalid terrain overview; region aprons use the globe frames");
+                    fallbacks.write(RegionDataFallback::InvalidOverview {
+                        error: error.to_string(),
+                    });
                     OverviewState::Failed
                 }
             },
@@ -772,6 +769,7 @@ fn queue_tiles(
     tiles: &[(u8, u8)],
     now_s: f64,
     fallbacks: &mut TileFallbacks,
+    commands: &mut Commands,
 ) -> Vec<PendingTile> {
     let mut pending = Vec::new();
     let Some(manifest) = index.manifest() else {
@@ -798,11 +796,7 @@ fn queue_tiles(
             }),
             None => {
                 fallbacks.insert((row, col), TileFallback::Unlisted);
-                warn!(
-                    tile = path,
-                    "terrain tile is not in the tile manifest; this region falls back to \
-                 globe-resolution data"
-                );
+                commands.write_message(RegionDataFallback::TileUnlisted { tile: path });
             }
         }
     }
@@ -881,7 +875,15 @@ pub(super) fn advance_frames(
         };
     let probe = probe_started.elapsed();
     let mut tile_fallbacks = TileFallbacks::new();
-    let pending = queue_tiles(&server, &index, &cache, &needed, now_s, &mut tile_fallbacks);
+    let pending = queue_tiles(
+        &server,
+        &index,
+        &cache,
+        &needed,
+        now_s,
+        &mut tile_fallbacks,
+        &mut commands,
+    );
     job.stage = Stage::Tiles {
         frames,
         needed,
@@ -1026,9 +1028,14 @@ pub(super) fn advance_tiles(
                 });
             }
             TileStep::Take { timed_out } => {
-                if let Err(error) = receive_tile(tile, state, timed_out, &mut grids, &mut cache, needed) {
+                if let Err(error) =
+                    receive_tile(tile, state, timed_out, &mut grids, &mut cache, needed)
+                {
                     tile_fallbacks.insert(tile.key, error.fallback());
-                    warn!(tile = tile.path, error = %error, "terrain tile unavailable; this region falls back to globe-resolution data");
+                    commands.write_message(RegionDataFallback::TileUnavailable {
+                        tile: tile.path.clone(),
+                        error: error.to_string(),
+                    });
                 } else {
                     *fetched += 1;
                     *bytes += tile.bytes;
@@ -1106,32 +1113,43 @@ pub(super) fn advance_tiles(
                     let new: Vec<(u8, u8)> =
                         extra.into_iter().filter(|t| !needed.contains(t)).collect();
                     if !new.is_empty() {
-                        info!(tiles = new.len(), "tiles under nearby lakes");
+                        commands
+                            .write_message(RegionJobProgress::LakeTilesQueued { tiles: new.len() });
                         needed.extend(new.iter().copied());
-                        *pending =
-                            queue_tiles(&server, &index, &cache, &new, now_s, tile_fallbacks);
+                        *pending = queue_tiles(
+                            &server,
+                            &index,
+                            &cache,
+                            &new,
+                            now_s,
+                            tile_fallbacks,
+                            &mut commands,
+                        );
                         if !pending.is_empty() {
                             return;
                         }
                     }
                 }
-                Err(e) => warn!(error = %e, "the lakes' tiles could not be listed"),
+                Err(e) => {
+                    commands.write_message(RegionDataFallback::LakeTilesUnlisted {
+                        error: e.to_string(),
+                    });
+                }
             }
         }
     }
     let tiles = cache.tile_set(needed);
     let missing = tiles.missing(needed);
     let fallback = !missing.is_empty();
-    info!(
-        needed = needed.len(),
-        fetched = *fetched,
-        bytes = *bytes,
-        missing = missing.len(),
-        overview = tiles.has_overview(),
-        cached = cache.len(),
-        probe_ms = format!("{:.1}", probe.as_secs_f64() * 1e3),
-        "region tiles ready"
-    );
+    commands.write_message(RegionJobProgress::TilesReady(TilesReady {
+        needed: needed.len(),
+        fetched: *fetched,
+        bytes: *bytes,
+        missing: missing.len(),
+        overview: tiles.has_overview(),
+        cached: cache.len(),
+        probe_ms: probe.as_secs_f64() * 1e3,
+    }));
     let inputs = GenInputs {
         spec,
         timeline: globe.timeline.clone(),
@@ -1447,13 +1465,22 @@ pub(super) fn poll_generation(
             Finish::Show(_) => RegionResult::Shown(provenance.clone()),
         },
     });
-    info!(request_id = id.0, ?purpose, millis, grid_bytes = prep_ms.grid_bytes,
-        cache_hits = provenance.terrain_tiles.len().saturating_sub(*tiles_fetched as usize),
-        fetched = *tiles_fetched, missing = provenance.missing_tiles.len(), fallback = *fallback,
-        slice_overruns = prep_ms.slice_overruns, ecology_ms = prep_ms.ecology_ms,
-        land_use_ms = prep_ms.land_use_ms, prep_ms = prep_ms.total_ms(),
-        climate = ?provenance.climate, land_use = ?provenance.land_use, hydro = ?provenance.hydrology,
-        "region generation metrics");
+    commands.write_message(RegionGenerationMetrics {
+        id,
+        purpose,
+        millis,
+        cache_hits: provenance
+            .terrain_tiles
+            .len()
+            .saturating_sub(*tiles_fetched as usize),
+        fetched: *tiles_fetched,
+        missing: provenance.missing_tiles.len(),
+        fallback: *fallback,
+        prep: prep_ms,
+        climate: provenance.climate.clone(),
+        land_use: provenance.land_use.clone(),
+        hydro: provenance.hydrology.clone(),
+    });
     generated.write(RegionGenerated {
         spec,
         millis,
@@ -1491,6 +1518,7 @@ pub(super) fn poll_generation(
 
 #[cfg(test)]
 mod tests {
+    use crate::grid_load::LOAD_TIMEOUT_S;
     use bevy::math::DVec3;
     use proptest::prelude::*;
     use timefly_core::surface::{FrameMeta, FrameSource};

@@ -68,7 +68,7 @@ use timefly_core::region::REGION_SIZE_M;
 use timefly_core::terrain::{blended_water, curvature_drop_m};
 use timefly_core::worldgen::generate::{RegionGrid, RegionSpec};
 
-use crate::fly_camera::FlyState;
+use crate::application::flight::FlyEye;
 use crate::hydro::{HydroCache, HydroStatus};
 use crate::landuse::LandUse;
 use crate::region::RegionSnapshotChanged;
@@ -1078,7 +1078,7 @@ pub fn pose_ships(
     time: Res<Time<Virtual>>,
     ships: Res<Ships>,
     origin: Option<Res<RenderOrigin>>,
-    fly: Option<Res<FlyState>>,
+    fly: FlyEye,
     mut boats: BoatQuery,
     mut sails: Query<&mut Transform, With<ShipSail>>,
     mut strokes: StrokeQuery,
@@ -1087,6 +1087,7 @@ pub fn pose_ships(
     cameras: Query<&GlobalTransform, With<RegionCamera>>,
     moored: Query<&harbour::Moored>,
 ) {
+    let fly = fly.spot();
     let Some(grid) = ships.grid.as_ref() else {
         return;
     };
@@ -1130,7 +1131,7 @@ pub fn pose_ships(
                 .with_scale(Vec3::splat(scale * size));
             *wake_visibility = Visibility::Inherited;
         }
-        if let (Some(fly), Some(heights)) = (fly.as_deref(), &kit_heights()[shown.vessel]) {
+        if let (Some(fly), Some(heights)) = (fly.as_ref(), &kit_heights()[shown.vessel]) {
             for o in pose.obstacles(v, heights) {
                 if o.ground_distance_m(fly.pos_m.xz()) <= OBSTACLE_REACH_M {
                     obstacles.push(o);
@@ -1138,7 +1139,7 @@ pub fn pose_ships(
             }
         }
     }
-    if let Some(fly) = fly.as_deref() {
+    if let Some(fly) = fly.as_ref() {
         for m in &moored {
             let Some(heights) = &kit_heights()[m.vessel] else {
                 continue;

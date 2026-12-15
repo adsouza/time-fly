@@ -41,6 +41,7 @@ pub mod frames;
 pub mod generate;
 pub mod globe_tiles;
 mod job;
+mod job_events;
 pub mod launch;
 pub mod navigate;
 pub(crate) mod surveyed_ground;
@@ -67,6 +68,7 @@ use job::{
     advance_climate, advance_frames, advance_tiles, cancel_preload, leave_region, poll_generation,
     poll_overview, poll_tile_manifest, start_region_request, swap_region,
 };
+pub use job_events::{RegionDataFallback, RegionGenerationMetrics, RegionJobProgress, TilesReady};
 use tiles::{TileCache, TileManifest, TileManifestLoader};
 
 /// The web's generation budget per frame (design spec §6.1).
@@ -548,6 +550,9 @@ impl Plugin for RegionPlugin {
             .add_domain_event::<RegionSwapRequested>()
             .add_structured_domain_event(RegionPreloadFailed::log)
             .add_structured_domain_event(RegionGenerationFailed::log)
+            .add_structured_domain_event(RegionDataFallback::log)
+            .add_structured_domain_event(RegionJobProgress::log)
+            .add_structured_domain_event(RegionGenerationMetrics::log)
             .add_systems(
                 Update,
                 (

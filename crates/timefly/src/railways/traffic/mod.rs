@@ -3,7 +3,8 @@
 mod models;
 mod route;
 
-use super::{FlyState, RegionGrid, ScatterAnchor, TERRAIN_LAYER, TerrainScene};
+use super::{RegionGrid, ScatterAnchor, TERRAIN_LAYER, TerrainScene};
+use crate::application::flight::FlyEye;
 use crate::scene::obstacles::mobile::TrackOrigin;
 use bevy::{camera::visibility::RenderLayers, math::DVec3, prelude::*};
 use models::{
@@ -183,13 +184,14 @@ struct View<'a> {
 pub(super) fn drive<const TRAM: bool>(
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
-    fly: Option<Res<FlyState>>,
+    fly: FlyEye,
     tracks: Query<(Entity, &ScatterAnchor, &Networks<TRAM>)>,
     time: Res<Time<Virtual>>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut dispatcher: Local<Dispatcher>,
 ) {
+    let fly = fly.spot();
     let state = &mut *dispatcher;
     let (Some(scene), Some(fly), Ok((parent, anchor, networks))) = (scene, fly, tracks.single())
     else {

@@ -54,7 +54,7 @@ use super::{BlocksCamera, PANEL_COLOR, TEXT_COLOR};
 use crate::clock::LoadClock;
 use crate::diagnostics::session::UtcTime;
 #[cfg(test)]
-use crate::fly_camera::{FlyChase, FlyState, FlySystems};
+use crate::fly_camera::{FlyChase, FlySystems};
 #[cfg(test)]
 use crate::globe_flight::{GlobeFlightState, GlobeFlightSystems, GlobeLook};
 #[cfg(test)]
@@ -477,6 +477,7 @@ mod web {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::fly_camera::FlyState;
     use proptest::prelude::*;
 
     fn circular_gap(a: f64, b: f64) -> f64 {

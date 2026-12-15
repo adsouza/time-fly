@@ -6,13 +6,13 @@ mod bridge;
 mod cable;
 mod clearance;
 mod historical;
+use crate::application::flight::FlyEye;
 pub(crate) use clearance::Clearance;
 mod mountain;
 mod piers;
 mod streetcars;
 mod traffic;
 mod urban;
-use crate::fly_camera::FlyState;
 use crate::scatter::ScatterAnchor;
 use crate::scene::TERRAIN_LAYER;
 use crate::terrain::material::TerrainMaterial;
@@ -709,7 +709,7 @@ fn sync(
     clock: Res<crate::clock::LoadClock>,
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
-    fly: Option<Res<FlyState>>,
+    fly: FlyEye,
     server: Res<AssetServer>,
     tiles: Res<Assets<Tile>>,
     mut meshes: ResMut<Assets<Mesh>>,
@@ -720,6 +720,7 @@ fn sync(
     mut terrain: ResMut<Assets<TerrainMaterial>>,
     mut buffers: ResMut<Assets<ShaderBuffer>>,
 ) {
+    let fly = fly.spot();
     let st = &mut *state;
     let current = scene
         .as_ref()

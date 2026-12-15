@@ -23,7 +23,9 @@ use timefly_core::flight::altitudes::REGION_CLOUD_BASE_M;
 use timefly_core::terrain::blended_surface_m;
 use timefly_core::worldgen::generate::RegionGrid;
 
+use super::events::RegionViewSwitched;
 use super::{TerrainScene, TerrainSettings};
+use crate::application::flight::FlyEye;
 use crate::region::CAMERA_START_ALTITUDE_M;
 use crate::scene::CLOUD_LAYER;
 use crate::scene::FLY_LAYER;
@@ -124,7 +126,7 @@ pub fn view_ranges(height_m: f32) -> ViewRanges {
 }
 
 /// The ranges for the fly's current height (M2's without a fly).
-pub fn fly_view_ranges(fly: Option<&crate::fly_camera::FlyState>) -> ViewRanges {
+pub fn fly_view_ranges(fly: Option<&crate::application::flight::FlySpot>) -> ViewRanges {
     view_ranges(fly.map_or(0.0, |f| f.pos_m.y as f32))
 }
 
@@ -144,12 +146,13 @@ pub fn region_cascades(ranges: &ViewRanges) -> CascadeShadowConfig {
 /// ([`view_ranges`]), touching each only when it changes. The fog's start and scale ride in
 /// the terrain's buffer (`update_patches`).
 pub(super) fn apply_view_ranges(
-    fly: Option<Res<crate::fly_camera::FlyState>>,
+    fly: FlyEye,
     mut cameras: Query<&mut Projection, With<RegionCamera>>,
     mut suns: Query<&mut CascadeShadowConfig, With<TerrainSun>>,
     mut cached: Local<Option<(f32, CascadeShadowConfig)>>,
 ) {
-    let ranges = fly_view_ranges(fly.as_deref());
+    let fly = fly.spot();
+    let ranges = fly_view_ranges(fly.as_ref());
     for mut projection in &mut cameras {
         let stale = matches!(&*projection, Projection::Perspective(p) if p.far != ranges.far_m);
         if stale && let Projection::Perspective(p) = &mut *projection {
@@ -329,7 +332,9 @@ pub(super) fn sync_region_view(
         switch(entity, &mut camera, has_ui, !wanted, !wanted);
     }
     if changed {
-        info!(region_view = wanted, "view switched");
+        commands.write_message(RegionViewSwitched {
+            region_view: wanted,
+        });
     }
 }
 

@@ -1,7 +1,7 @@
 //! Static sea ice and icebergs in flight: the floes `timefly_core::maritime::sea_ice` decides,
 //! drawn as scatter instances round the fly.
 use super::*;
-use crate::fly_camera::FlyState;
+use crate::application::flight::FlyEye;
 use crate::scene::BOULDER_SHADE_FLOOR;
 use bevy::math::DVec2;
 use timefly_core::maritime::sea_ice::{self, Floe, LIMIT, STEP, hash, region_has_ice, rise_m};
@@ -90,10 +90,11 @@ pub(crate) fn field(g: &RegionGrid, cell: IVec2, rise: f64) -> Arc<[ScatterInsta
 pub(super) fn sync(
     scene: Option<Res<TerrainScene>>,
     globe: Option<Res<crate::data::GlobeData>>,
-    fly: Option<Res<FlyState>>,
+    fly: FlyEye,
     mut sets: Query<&mut ScatterSet, With<Ice>>,
     mut last: Local<Option<(Arc<RegionGrid>, IVec2)>>,
 ) {
+    let fly = fly.spot();
     let Ok(mut set) = sets.single_mut() else {
         return;
     };

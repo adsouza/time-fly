@@ -2,7 +2,8 @@
 //! uses the last animated pose from PostUpdate. Camera culling must not
 //! make things behind the fly disappear from physics.
 use super::{OBSTACLE_REACH_M, Obstacle};
-use crate::{fly_camera::FlyState, render_origin::RenderOrigin};
+use crate::application::flight::FlyEye;
+use crate::render_origin::RenderOrigin;
 use bevy::{
     math::{DVec3, Mat3A},
     prelude::*,
@@ -120,11 +121,12 @@ type PosedBody<'a> = (
 pub(crate) fn collect(
     time: Option<Res<Time<Virtual>>>,
     mut last_delta: Local<f32>,
-    fly: Option<Res<FlyState>>,
+    fly: FlyEye,
     origin: Option<Res<RenderOrigin>>,
     mut bodies: Query<PosedBody>,
     mut out: ResMut<Mobile>,
 ) {
+    let fly = fly.spot();
     out.0.clear();
     let render = origin.as_deref().copied().unwrap_or_default();
     let current_s = time.as_ref().map_or(0., |t| t.delta_secs());
@@ -190,6 +192,7 @@ pub(crate) fn animal_body(mesh: &Mesh) -> Body {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::fly_camera::FlyState;
     use crate::plants::obstacles::add_obstacle_systems;
     use bevy::math::DVec2;
 

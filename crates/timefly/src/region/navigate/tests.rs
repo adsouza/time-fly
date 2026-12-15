@@ -2118,6 +2118,7 @@ fn nav_app(region_plugin: bool) -> App {
             .add_domain_event::<crate::region::RegionPreloadCancelRequested>()
             .add_domain_event::<crate::region::RegionSwapRequested>()
             .add_domain_event::<crate::region::RegionPreloadFailed>()
+            .add_domain_event::<crate::region::RegionJobProgress>()
             .init_resource::<crate::region::PendingRegion>()
             .init_resource::<crate::region::ShownBiomes>()
             .add_systems(

@@ -110,7 +110,7 @@ use timefly_core::landmarks::{self, GroundKind, Placed};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::{LodSettings, curvature_drop_m, drawn_ground_m};
 
-use crate::application::flight::FlyState;
+use crate::application::flight::FlyEye;
 use crate::scatter::ScatterAnchor;
 use crate::scene::TERRAIN_LAYER;
 use crate::scene::obstacles::LandmarkObstacles;
@@ -367,12 +367,13 @@ fn spawn_meshes(
 fn sync(
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
-    fly: Option<Res<FlyState>>,
+    fly: FlyEye,
     (mut meshes, mut materials): (ResMut<Assets<Mesh>>, ResMut<Assets<StandardMaterial>>),
     mut state: Local<Scene>,
     mut obstacles_out: ResMut<LandmarkObstacles>,
     time: Res<Time<Virtual>>,
 ) {
+    let fly = fly.spot();
     let s = &mut *state;
     let current = scene.as_ref().map(|v| Arc::downgrade(&v.grid));
     if current.as_ref().is_none_or(|g| !s.grid.ptr_eq(g)) {
