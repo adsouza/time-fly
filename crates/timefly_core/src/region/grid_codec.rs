@@ -93,7 +93,7 @@ impl Writer {
             self.0.extend_from_slice(q);
         }
     }
-    fn u16s<const N: usize>(&mut self, v: &[[u16; N]]) {
+    pub(crate) fn u16s<const N: usize>(&mut self, v: &[[u16; N]]) {
         self.len(v.len());
         self.0.reserve(v.len() * 2 * N);
         for q in v {
@@ -102,14 +102,14 @@ impl Writer {
             }
         }
     }
-    fn u32s(&mut self, v: &[u32]) {
+    pub(crate) fn u32s(&mut self, v: &[u32]) {
         self.len(v.len());
         self.0.reserve(v.len() * 4);
         for x in v {
             self.0.extend_from_slice(&x.to_le_bytes());
         }
     }
-    fn u64s(&mut self, v: &[u64]) {
+    pub(crate) fn u64s(&mut self, v: &[u64]) {
         self.len(v.len());
         self.0.reserve(v.len() * 8);
         for x in v {
@@ -188,7 +188,7 @@ impl<'a> Reader<'a> {
         let n = self.len(4)?;
         Ok(self.take(n * 4)?.as_chunks::<4>().0.to_vec())
     }
-    fn u16s<const N: usize>(&mut self) -> Result<Vec<[u16; N]>, GridDecodeError> {
+    pub(crate) fn u16s<const N: usize>(&mut self) -> Result<Vec<[u16; N]>, GridDecodeError> {
         let n = self.len(2 * N)?;
         Ok(self
             .take(n * 2 * N)?
@@ -196,7 +196,7 @@ impl<'a> Reader<'a> {
             .map(|c| std::array::from_fn(|i| u16::from_le_bytes([c[2 * i], c[2 * i + 1]])))
             .collect())
     }
-    fn u32s(&mut self) -> Result<Vec<u32>, GridDecodeError> {
+    pub(crate) fn u32s(&mut self) -> Result<Vec<u32>, GridDecodeError> {
         let n = self.len(4)?;
         Ok(self
             .take(n * 4)?
@@ -206,7 +206,7 @@ impl<'a> Reader<'a> {
             .map(|c| u32::from_le_bytes(*c))
             .collect())
     }
-    fn u64s(&mut self) -> Result<Vec<u64>, GridDecodeError> {
+    pub(crate) fn u64s(&mut self) -> Result<Vec<u64>, GridDecodeError> {
         let n = self.len(8)?;
         Ok(self
             .take(n * 8)?

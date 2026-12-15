@@ -469,6 +469,21 @@ enum Run {
         cancel: CancelOnDrop,
     },
     Sliced(HydroRun),
+    /// The web's region worker runs it at full speed and sends the era back; the page runs no
+    /// pass of its own (2026-12-15: its time-boxed copy took 6–9 s of slices and 130–180 MB of
+    /// peak memory, alongside the worker's own).
+    Remote(RemoteRun),
+}
+
+/// A pass the region worker runs for the page ([`crate::region::worker::start_pass`]).
+struct RemoteRun {
+    age: YearsBp,
+}
+
+impl Drop for RemoteRun {
+    fn drop(&mut self) {
+        crate::region::worker::forget_era(self.age);
+    }
 }
 
 /// Native pass tasks running now and the most that ever ran at once.
@@ -736,7 +751,7 @@ pub(super) fn poll_replaced(mut tasks: ResMut<HydroTasks>) {
             }
             Some(Err(PassError::Field(_) | PassError::MissingFrame(_))) => false,
         },
-        Run::Sliced(_) => false,
+        Run::Sliced(_) | Run::Remote(_) => false,
     });
     tasks.cancelled += cancelled;
     tasks.completed_after_replace += completed;
@@ -907,14 +922,38 @@ pub(super) fn advance_hydro_job(
     };
     *kept = Some(Arc::new(inputs.clone()));
     let run = if cfg!(target_arch = "wasm32") {
-        Run::Sliced(HydroRun::new(
-            inputs,
-            Duration::from_secs_f64(WEB_HYDRO_BUDGET_MS / 1000.0),
-        ))
+        if crate::region::worker::start_pass(&inputs) {
+            Run::Remote(RemoteRun { age })
+        } else {
+            Run::Sliced(HydroRun::new(
+                inputs,
+                Duration::from_secs_f64(WEB_HYDRO_BUDGET_MS / 1000.0),
+            ))
+        }
     } else {
         start_task(inputs, &tasks)
     };
     *stage = Stage::Running(run);
+}
+
+/// A pass the region worker ran, as the page's own runs report theirs: its compute is the
+/// worker's (`ms`), with no slices on the page.
+fn remote_output(era: Arc<EraHydrology>, ms: f64, inputs: Option<&HydroInputs>) -> PassOutput {
+    let cpu = Duration::from_secs_f64(ms.max(0.0) / 1e3);
+    PassOutput {
+        // The page decoded its own copy, so it holds the only reference.
+        hydrology: Arc::try_unwrap(era).unwrap_or_else(|era| (*era).clone()),
+        cpu,
+        sampling: Duration::ZERO,
+        longest_sample_step: None,
+        slices: 0,
+        longest_slice: Duration::ZERO,
+        longest_step: Duration::ZERO,
+        longest_step_stage: "in the worker".to_owned(),
+        peak_bytes: 0,
+        units: 0,
+        beyer: inputs.is_some_and(|i| i.climate.is_some()),
+    }
 }
 
 /// The native run: a task on the async compute pool.
@@ -954,12 +993,41 @@ pub(super) fn poll_hydro_run(
 ) {
     let Some(mut job) = job else { return };
     let age = job.age;
-    let Stage::Running(run) = &mut job.stage else {
+    let HydroJob { stage, inputs, .. } = &mut *job;
+    let Stage::Running(run) = stage else {
         return;
+    };
+    let mut platform = if cfg!(target_arch = "wasm32") {
+        "web"
+    } else {
+        "native"
     };
     let result = match run {
         #[cfg(not(target_arch = "wasm32"))]
         Run::Task { task, .. } => bevy::tasks::futures::check_ready(task),
+        Run::Remote(remote) => match crate::region::worker::take_era(remote.age) {
+            None => return,
+            Some(Ok((era, ms))) => {
+                platform = "web worker";
+                Some(Ok(remote_output(era, ms, inputs.as_deref())))
+            }
+            Some(Err(why)) => {
+                // The page runs it after all, from the start.
+                warn!(
+                    age_years = age.0,
+                    error = %why,
+                    "the region worker could not run the era's pass; the page runs it"
+                );
+                let Some(inputs) = inputs.as_deref() else {
+                    return;
+                };
+                *run = Run::Sliced(HydroRun::new(
+                    inputs.clone(),
+                    Duration::from_secs_f64(WEB_HYDRO_BUDGET_MS / 1000.0),
+                ));
+                return;
+            }
+        },
         Run::Sliced(run) => {
             let large = large_budget.is_some_and(|b| b.0);
             let budget = gen_budget(run.base_budget(), large, false);
@@ -999,11 +1067,6 @@ pub(super) fn poll_hydro_run(
     let wall = job.started.elapsed();
     let ms = |d: Duration| u32::try_from(d.as_millis()).unwrap_or(u32::MAX);
     let h = &out.hydrology;
-    let platform = if cfg!(target_arch = "wasm32") {
-        "web"
-    } else {
-        "native"
-    };
     let event = HydroPassFinished {
         age,
         wall_ms: ms(wall),

@@ -657,6 +657,89 @@ impl GraphBuild {
     }
 }
 
+/// Bytes for [`super::codec`]: every list whole, in field order.
+impl RiverGraph {
+    pub(crate) fn write(&self, w: &mut crate::region::grid_codec::Writer) {
+        w.len(self.nodes.len());
+        for n in &self.nodes {
+            w.u32(n.node);
+            let (tag, a, b) = match n.down {
+                Down::River(i) => (0, i, 0),
+                Down::Ocean(v) => (1, v, 0),
+                Down::Lake(l, v) => (2, u32::from(l), v),
+                Down::Ice(v) => (3, v, 0),
+                Down::Sink(v) => (4, v, 0),
+            };
+            w.u8(tag);
+            w.u32(a);
+            w.u32(b);
+            w.f32(n.area_km2);
+            w.f32(n.discharge_m3s);
+            w.f32(n.bed_m);
+        }
+        w.u32s(&self.upstream_start);
+        w.u32s(&self.upstream);
+        w.f32s(&self.down_bed);
+        w.u32s(&self.bucket_start);
+        w.u32s(&self.bucket_items);
+        w.len(self.bucket_caps.len());
+        for cap in &self.bucket_caps {
+            for x in cap {
+                w.f64(*x);
+            }
+        }
+    }
+
+    pub(crate) fn read(
+        r: &mut crate::region::grid_codec::Reader,
+    ) -> Result<RiverGraph, crate::region::grid_codec::GridDecodeError> {
+        use crate::region::grid_codec::GridDecodeError;
+        let n = r.len(25)?;
+        let mut nodes = Vec::with_capacity(n);
+        for _ in 0..n {
+            let node = r.u32()?;
+            let (tag, a, b) = (r.u8()?, r.u32()?, r.u32()?);
+            let down = match tag {
+                0 => Down::River(a),
+                1 => Down::Ocean(a),
+                2 => Down::Lake(
+                    u16::try_from(a).map_err(|_| GridDecodeError::Invalid("river lake"))?,
+                    b,
+                ),
+                3 => Down::Ice(a),
+                4 => Down::Sink(a),
+                _ => return Err(GridDecodeError::Invalid("river down")),
+            };
+            nodes.push(RiverNode {
+                node,
+                down,
+                area_km2: r.f32()?,
+                discharge_m3s: r.f32()?,
+                bed_m: r.f32()?,
+            });
+        }
+        let upstream_start = r.u32s()?;
+        let upstream = r.u32s()?;
+        let down_bed = r.f32s()?;
+        let bucket_start = r.u32s()?;
+        let bucket_items = r.u32s()?;
+        let caps = r.len(32)?;
+        let mut bucket_caps = Vec::with_capacity(caps);
+        for _ in 0..caps {
+            bucket_caps.push([r.f64()?, r.f64()?, r.f64()?, r.f64()?]);
+        }
+        Ok(RiverGraph {
+            nodes,
+            upstream_start,
+            upstream,
+            down_bed,
+            bucket_start,
+            bucket_items,
+            bucket_caps,
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

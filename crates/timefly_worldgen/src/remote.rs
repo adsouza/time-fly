@@ -15,8 +15,8 @@ use crate::run::{GenInputs, PrepTimes, RegionRun};
 use timefly_core::deep_time::YearsBp;
 use timefly_core::formats::{DType, Grid, GridKind};
 use timefly_core::geodynamics::CrustModel;
-use timefly_core::hydrology::LatticeSizes;
 use timefly_core::hydrology::climate::{ClimateTable, RegionClimate};
+use timefly_core::hydrology::{EraHydrology, LatticeSizes};
 use timefly_core::landuse::LandUseSteps;
 use timefly_core::region::biome::Climate;
 use timefly_core::region::grid::{RegionGrid, RegionSpec};
@@ -55,6 +55,9 @@ pub struct PassRequest {
     pub climate: Option<([GridKey; 2], f64)>,
     pub climate_today: Option<GridKey>,
     pub table: ClimateTable,
+    /// Whether the game wants the era back ([`FromWorker::PassDone`]'s `era`): it runs no pass
+    /// of its own then.
+    pub send_back: bool,
 }
 
 /// A region's climate ([`RegionClimate`]) by key.
@@ -123,6 +126,8 @@ pub enum FromWorker {
         error: Option<String>,
         /// The pass's compute in the worker.
         ms: f64,
+        /// The era itself, when the game asked for it ([`PassRequest::send_back`]).
+        era: Option<Arc<EraHydrology>>,
     },
     Done {
         id: u32,
@@ -481,6 +486,7 @@ impl ToWorker {
                 }
                 write_key(&mut w, p.climate_today);
                 write_table(&mut w, &p.table);
+                w.u8(u8::from(p.send_back));
             }
             ToWorker::KeepEras(ages) => {
                 header(&mut w, KEEP_ERAS);
@@ -598,6 +604,7 @@ impl ToWorker {
                 };
                 let climate_today = read_key(r)?;
                 let table = read_table(r)?;
+                let send_back = flag(r)?;
                 ToWorker::Pass(PassRequest {
                     age,
                     sizes,
@@ -606,6 +613,7 @@ impl ToWorker {
                     climate,
                     climate_today,
                     table,
+                    send_back,
                 })
             }
             KEEP_ERAS => {
@@ -696,11 +704,24 @@ impl FromWorker {
                 header(&mut w, SETUP_FAILED);
                 w.str(e);
             }
-            FromWorker::PassDone { age, error, ms } => {
+            FromWorker::PassDone {
+                age,
+                error,
+                ms,
+                era,
+            } => {
                 header(&mut w, PASS_DONE);
                 w.f64(age.0);
                 write_opt_str(&mut w, error.as_deref());
                 w.f64(*ms);
+                // Written in place, like a region: tens of MB.
+                match era {
+                    Some(era) => {
+                        w.u8(1);
+                        era.write(&mut w);
+                    }
+                    None => w.u8(0),
+                }
             }
             FromWorker::Done { id, run, ms } => {
                 // Written in place: a region is tens of MB, and a copy of it would raise the
@@ -751,6 +772,11 @@ impl FromWorker {
                 age: YearsBp(r.f64()?),
                 error: read_opt_str(r)?,
                 ms: r.f64()?,
+                era: match r.u8()? {
+                    0 => None,
+                    1 => Some(Arc::new(EraHydrology::read(r)?)),
+                    _ => return Err(GridDecodeError::Invalid("option tag")),
+                },
             },
             DONE => {
                 let id = r.u32()?;
@@ -991,6 +1017,7 @@ mod tests {
                 climate: Some(([5, 6], 0.25)),
                 climate_today: Some(7),
                 table: table(),
+                send_back: true,
             }),
             ToWorker::KeepEras(vec![YearsBp(0.0), YearsBp(21_000.0)]),
             ToWorker::Generate(GenerateRequest {
@@ -1096,6 +1123,7 @@ mod tests {
                 age: YearsBp(0.0),
                 error: None,
                 ms: 3.0,
+                era: None,
             },
             FromWorker::Failed {
                 id: 2,

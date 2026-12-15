@@ -77,7 +77,8 @@ enum Task {
 }
 
 enum Outcome {
-    Pass(YearsBp, Result<Arc<EraHydrology>, String>),
+    /// The era, whether the game wants it back, and the pass's result.
+    Pass(YearsBp, bool, Result<Arc<EraHydrology>, String>),
     Region(u32, Result<Box<timefly_worldgen::run::RegionRun>, String>),
 }
 
@@ -194,12 +195,13 @@ impl Engine {
     fn start(&mut self, task: Task) -> Result<Running, Vec<u8>> {
         match task {
             Task::Pass(p) => {
-                let age = p.age;
+                let (age, send_back) = (p.age, p.send_back);
                 let inputs = self.inputs.pass(&p).map_err(|e| {
                     FromWorker::PassDone {
                         age,
                         error: Some(e.to_string()),
                         ms: 0.0,
+                        era: None,
                     }
                     .to_bytes()
                 })?;
@@ -207,7 +209,8 @@ impl Engine {
                     id: None,
                     future: Box::pin(async move {
                         let result = run_pass(Arc::new(inputs), &mut Yield).await;
-                        Outcome::Pass(age, result.map(Arc::new).map_err(|e| e.to_string()))
+                        let result = result.map(Arc::new).map_err(|e| e.to_string());
+                        Outcome::Pass(age, send_back, result)
                     }),
                     ms: 0.0,
                 })
@@ -273,23 +276,24 @@ impl Engine {
             }
             match poll {
                 Poll::Pending => self.running = Some(running),
-                Poll::Ready(Outcome::Pass(age, result)) => {
-                    let error = match result {
+                Poll::Ready(Outcome::Pass(age, send_back, result)) => {
+                    let (error, era) = match result {
                         Ok(hydro) => {
                             self.eras.retain(|(a, _)| a.0 != age.0);
-                            self.eras.push((age, hydro));
+                            self.eras.push((age, hydro.clone()));
                             if self.eras.len() > MAX_ERAS {
                                 self.eras.remove(0);
                             }
-                            None
+                            (None, send_back.then_some(hydro))
                         }
-                        Err(e) => Some(e),
+                        Err(e) => (Some(e), None),
                     };
                     replies.push(
                         FromWorker::PassDone {
                             age,
                             error,
                             ms: running.ms,
+                            era,
                         }
                         .to_bytes(),
                     );
