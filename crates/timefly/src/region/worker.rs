@@ -341,12 +341,29 @@ impl Link {
             .fold(seq.saturating_sub(WORKER_KEEP_SUBMISSIONS - 1), u64::min)
     }
 
-    /// Posts `put`'s grids and the drops due at submission `seq`.
+    /// Posts the drops due at submission `seq`, then `put`'s grids one per message: the worker
+    /// frees what it no longer needs before the new grids arrive, and neither side holds a
+    /// message with all of them at once (wasm memory never shrinks).
     fn send_grids(&mut self, seq: u64, put: Vec<(GridKey, Arc<Grid>)>) {
         let keep_from = self.keep_from(seq);
         let drop = self.keys.sweep(keep_from);
-        if !put.is_empty() || !drop.is_empty() {
-            self.port.post(ToWorker::Grids { put, drop }.to_bytes());
+        if !drop.is_empty() {
+            self.port.post(
+                ToWorker::Grids {
+                    put: Vec::new(),
+                    drop,
+                }
+                .to_bytes(),
+            );
+        }
+        for grid in put {
+            self.port.post(
+                ToWorker::Grids {
+                    put: vec![grid],
+                    drop: Vec::new(),
+                }
+                .to_bytes(),
+            );
         }
     }
 

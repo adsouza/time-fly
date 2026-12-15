@@ -698,11 +698,11 @@ impl FromWorker {
                 w.f64(*ms);
             }
             FromWorker::Done { id, run, ms } => {
-                let grid = run.grid.to_bytes();
-                w.0.reserve(grid.len() + 256);
+                // Written in place: a region is tens of MB, and a copy of it would raise the
+                // worker's memory, which never shrinks.
                 header(&mut w, DONE);
                 w.u32(*id);
-                w.bytes(&grid);
+                run.grid.write_sized(&mut w);
                 run.times.write(&mut w);
                 write_opt_str(&mut w, run.boulder_warning.as_deref());
                 match run.city_footprints_year {
@@ -741,7 +741,8 @@ impl FromWorker {
             },
             DONE => {
                 let id = r.u32()?;
-                let grid = RegionGrid::from_bytes(&r.bytes()?)?;
+                let n = r.len(1)?;
+                let grid = RegionGrid::from_bytes(r.take(n)?)?;
                 let times = PrepTimes::read(r)?;
                 let boulder_warning = read_opt_str(r)?;
                 let city_footprints_year = match r.u8()? {
