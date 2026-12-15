@@ -1901,7 +1901,8 @@ mod tests {
                 "Tista",
                 "Pelusiac",
                 "Canopic",
-                "Gharraf"
+                "Gharraf",
+                "Huang"
             ]
         );
         for hybrid in [false, true] {
@@ -2123,6 +2124,63 @@ mod tests {
             .collect();
         assert!(near(&now, bohai_mouth, 5.0), "1857 has today's course");
         assert!(!near(&now, (34.2, 120.31), 1.0));
+    }
+
+    /// From 602 BCE to 11 CE the Yellow River left today's course below Guangwu for the Bohai
+    /// north of Shandong, past Hua, Daming, Guantao, Gaotang and Dezhou to the sea east of
+    /// Huanghua: at 420 and 230 BCE its course runs on unbroken from Sanmenxia, and today's
+    /// lower river past Kaifeng and Jinan is gone; at 630 BCE and 26 CE neither holds.
+    #[test]
+    fn the_yellow_river_ran_north_to_huanghua() {
+        let near =
+            |pts: &[(f64, f64)], at: (f64, f64), km: f64| pts.iter().any(|&p| patch_km(at, p) < km);
+        let mouth = (38.38, 117.62);
+        let reaching = |courses: &[TodayRiver]| -> Vec<TodayRiver> {
+            courses
+                .iter()
+                .filter(|r| r.points.last() == Some(&mouth))
+                .cloned()
+                .collect()
+        };
+        for bce in [420.0, 230.0] {
+            let courses = era_courses(bce_to_bp(bce));
+            let river = reaching(&courses);
+            assert_eq!(river.len(), 1, "{bce} BCE: one course reaches Huanghua");
+            let pts = &river[0].points;
+            assert!(
+                near(pts, (34.637, 110.27), 1.0),
+                "{bce} BCE: it runs from Sanmenxia"
+            );
+            for (town, at, km) in [
+                ("Hua", (35.577, 114.518), 5.0),
+                ("Daming", (36.282, 115.141), 7.0),
+                ("Guantao", (36.544, 115.281), 5.0),
+                ("Gaotang", (36.857, 116.222), 3.0),
+                ("Dezhou", (37.436, 116.353), 3.0),
+                ("Dongguang", (37.882, 116.543), 5.0),
+            ] {
+                assert!(near(pts, at, km), "{bce} BCE: {town}");
+            }
+            let all: Vec<(f64, f64)> = courses.iter().flat_map(|r| r.points.clone()).collect();
+            for (place, at) in [("Kaifeng", (34.898, 114.303)), ("Jinan", (36.74, 116.859))] {
+                assert!(
+                    !near(&all, at, 3.0),
+                    "{bce} BCE: today's river by {place} is dry"
+                );
+            }
+        }
+        for bce in [630.0, -25.0] {
+            let courses = era_courses(bce_to_bp(bce));
+            assert!(
+                reaching(&courses).is_empty(),
+                "{bce}: no course to Huanghua"
+            );
+            let all: Vec<(f64, f64)> = courses.iter().flat_map(|r| r.points.clone()).collect();
+            assert!(
+                near(&all, (36.74, 116.859), 3.0),
+                "{bce}: today's river by Jinan"
+            );
+        }
     }
 
     /// Before about 1800 the Brahmaputra ran east of the Madhupur Tract, past Jamalpur,
