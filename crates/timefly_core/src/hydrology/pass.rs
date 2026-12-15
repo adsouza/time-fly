@@ -736,7 +736,7 @@ impl HydroPrep {
                             let present = is_present_day(self.age);
                             acc.deltas = super::delta::Deltas::surveyed(
                                 &lattice,
-                                present,
+                                self.age,
                                 &routed,
                                 |v| !bit(&self.ice, v) && acc.mapped_at(v).is_none(),
                                 |v| self.beds.get(v).is_some(),

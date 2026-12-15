@@ -4,7 +4,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 
+use super::pass::is_present_day;
+use super::today_rivers::era_offtakes;
 use super::{CubeLattice, HydroGraph, NO_BASIN, Routed, receiver_of};
+use crate::deep_time::YearsBp;
 use crate::geo::{geo_to_render, latlon_to_geo};
 
 #[derive(Clone, Debug)]
@@ -115,10 +118,27 @@ fn surveys() -> &'static [Survey] {
     })
 }
 
+/// The offtakes of the past distributaries running at `age` ([`era_offtakes`]), as surveys: the
+/// distributary's share of the head's water to its own next node, the rest to the left course's.
+/// The fork skips whichever of the two the head already drains to.
+fn era_surveys(lattice: &CubeLattice, age: YearsBp) -> Vec<Survey> {
+    era_offtakes(lattice, age)
+        .into_iter()
+        .map(|o| Survey {
+            head: o.head,
+            present_only: false,
+            past_only: true,
+            arms: vec![(o.share, vec![o.arm]), (1.0 - o.share, vec![o.parent])],
+        })
+        .collect()
+}
+
 impl Deltas {
+    /// The forks at `age`: the surveyed ones that apply ([`Survey::applies`]), then the offtakes
+    /// of the era's past distributaries ([`era_surveys`]).
     pub fn surveyed(
         lattice: &CubeLattice,
-        present: bool,
+        age: YearsBp,
         routed: &Routed,
         available: impl Fn(u32) -> bool,
         burnt: impl Fn(u32) -> bool,
@@ -127,7 +147,9 @@ impl Deltas {
         if lattice.n != super::params::HYDRO_RECENT_N {
             return result;
         }
-        for survey in surveys() {
+        let present = is_present_day(age);
+        let era = era_surveys(lattice, age);
+        for survey in surveys().iter().chain(&era) {
             let h = survey.head;
             if !survey.applies(present)
                 || !available(h)
