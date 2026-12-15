@@ -1073,6 +1073,74 @@ mod tests {
     }
 
     #[test]
+    fn canada_is_occupied_and_treaties_date_it() {
+        let montreal = (-73.57, 45.5);
+        let toronto = (-79.38, 43.65);
+        let calgary = (-114.07, 51.05);
+        let vancouver = (-123.12, 49.28);
+        let iqaluit = (-68.52, 63.75);
+        let st_johns = (-52.71, 47.56);
+        for (point, year, expected) in [
+            (montreal, 1700., "New France · French occupation"),
+            (toronto, 1700., "New France · French claim"),
+            (toronto, 1776., "Province of Quebec · British claim"),
+            (
+                toronto,
+                1800.,
+                "Province of Upper Canada · British occupation",
+            ),
+            (calgary, 1857., "Rupert's Land · British claim"),
+            (
+                calgary,
+                1880.,
+                "North-West Territories · Canadian occupation",
+            ),
+            (
+                (-111.38, 56.73),
+                1880.,
+                "North-West Territories · Canadian claim",
+            ),
+            (vancouver, 1857., "Columbia District · British claim"),
+            (vancouver, 2026., "Vancouver · Canadian occupation"),
+            (iqaluit, 1991., "Northwest Territories · Canadian claim"),
+            (iqaluit, 2026., "Nunavut · Canadian occupation"),
+            (st_johns, 1650., "Newfoundland Colony · English occupation"),
+            (
+                st_johns,
+                1929.,
+                "Dominion of Newfoundland · British occupation",
+            ),
+            (
+                st_johns,
+                2026.,
+                "Newfoundland and Labrador · Canadian occupation",
+            ),
+            // The joint occupation with the United States keeps its own line.
+            (
+                vancouver,
+                1830.,
+                "Oregon Country · Columbia District · United States",
+            ),
+        ] {
+            assert_eq!(at(point, year, true), expected, "{point:?} {year}");
+        }
+        // From high up the nations' lands lead; "unceded" where no treaty was signed.
+        for (point, expected) in [
+            (
+                vancouver,
+                "Musqueam, Squamish and Tsleil-Waututh lands · unceded",
+            ),
+            (montreal, "Kanien’kehá:ka lands · unceded"),
+            (calgary, "Niitsitapi, Tsuut’ina and Stoney Nakoda lands"),
+            ((-104.62, 50.45), "Nêhiyaw, Saulteaux and Nakota lands"),
+            ((-132.15, 54.01), "Haida Gwaii · unceded"),
+            (iqaluit, "Inuit Nunangat"),
+        ] {
+            assert_eq!(at(point, 2026., false), expected, "{point:?}");
+        }
+    }
+
+    #[test]
     fn zululand_and_port_natal_have_distinct_timelines() {
         let ulundi = (31.42, -28.3);
         let durban = (31.02, -29.86);

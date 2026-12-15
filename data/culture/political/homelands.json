@@ -318,5 +318,205 @@
   {
     "from": 1950, "land_only": true, "caption": "Iñupiat · North Slope",
     "outline": [[-167,68.7],[-142,68.7],[-142,71.6],[-167,71.6]]
+  },
+  {
+    "from": 1785, "caption": "Musqueam, Squamish and Tsleil-Waututh · Vancouver", "land": "Musqueam, Squamish and Tsleil-Waututh lands",
+    "outline": [[-123.3,49],[-122.75,49],[-122.75,49.45],[-123.3,49.45]]
+  },
+  {
+    "from": 1785, "caption": "Lekwungen (Songhees and Esquimalt) · Victoria", "land": "Lekwungen lands",
+    "outline": [[-123.55,48.38],[-123.25,48.38],[-123.25,48.55],[-123.55,48.55]]
+  },
+  {
+    "from": 1785, "caption": "Snuneymuxw · Nanaimo", "land": "Snuneymuxw lands",
+    "outline": [[-124.05,49.08],[-123.85,49.08],[-123.85,49.25],[-124.05,49.25]]
+  },
+  {
+    "from": 1785, "caption": "Secwépemc (Shuswap) · Kamloops", "land": "Secwépemc lands",
+    "outline": [[-120.8,50.4],[-119.8,50.4],[-119.8,51],[-120.8,51]]
+  },
+  {
+    "from": 1785, "caption": "Lheidli T’enneh · Prince George", "land": "Lheidli T’enneh lands",
+    "outline": [[-123,53.75],[-122.5,53.75],[-122.5,54.1],[-123,54.1]]
+  },
+  {
+    "from": 1785, "caption": "Stó:lō · Fraser Valley", "land": "Stó:lō lands",
+    "outline": [[-122.75,49],[-121.4,49],[-121.4,49.4],[-122.75,49.4]]
+  },
+  {
+    "from": 1785, "caption": "Syilx (Okanagan) · Okanagan Valley", "land": "Syilx lands",
+    "outline": [[-119.9,49],[-119.2,49],[-119.2,50.4],[-119.9,50.4]]
+  },
+  {
+    "from": 1785, "caption": "Nuu-chah-nulth · West coast of Vancouver Island", "land": "Nuu-chah-nulth lands",
+    "outline": [[-127.2,48.6],[-125,48.6],[-125,50.1],[-127.2,50.1]]
+  },
+  {
+    "from": 1785, "caption": "Kwakwaka’wakw · ’Yalis (Alert Bay)", "land": "Kwakwaka’wakw lands",
+    "outline": [[-127.8,50.3],[-126,50.3],[-126,51],[-127.8,51]]
+  },
+  {
+    "from": 1785, "caption": "Ktunaxa · Kootenays", "land": "Ktunaxa lands",
+    "outline": [[-116.5,49],[-115,49],[-115,50.5],[-116.5,50.5]]
+  },
+  {
+    "from": 1785, "caption": "Ts’msyen (Tsimshian) · Prince Rupert", "land": "Ts’msyen lands",
+    "outline": [[-130.6,54],[-129.8,54],[-129.8,54.6],[-130.6,54.6]]
+  },
+  {
+    "from": 1785, "caption": "Nisga’a · Nass Valley", "land": "Nisga’a lands",
+    "outline": [[-129.8,54.9],[-128.6,54.9],[-128.6,55.6],[-129.8,55.6]]
+  },
+  {
+    "from": 1785, "caption": "Wet’suwet’en · Smithers", "land": "Wet’suwet’en lands",
+    "outline": [[-127.6,54.4],[-126.4,54.4],[-126.4,55.1],[-127.6,55.1]]
+  },
+  {
+    "from": 1785, "caption": "Tsilhqot’in · Chilcotin Plateau", "land": "Tsilhqot’in lands",
+    "outline": [[-124.5,51.5],[-122.8,51.5],[-122.8,52.4],[-124.5,52.4]]
+  },
+  {
+    "from": 1785, "caption": "Nlaka’pamux · Fraser Canyon", "land": "Nlaka’pamux lands",
+    "outline": [[-121.8,49.8],[-121,49.8],[-121,50.7],[-121.8,50.7]]
+  },
+  {
+    "from": 1785, "caption": "Dane-zaa · Peace River", "land": "Dane-zaa lands",
+    "outline": [[-121.5,55.8],[-120,55.8],[-120,56.6],[-121.5,56.6]]
+  },
+  {
+    "from": 1785, "caption": "Niitsitapi (Blackfoot), Tsuut’ina and Stoney Nakoda · Mohkínstsis (Calgary)", "land": "Niitsitapi, Tsuut’ina and Stoney Nakoda lands",
+    "outline": [[-114.4,50.85],[-113.8,50.85],[-113.8,51.25],[-114.4,51.25]]
+  },
+  {
+    "from": 1785, "caption": "Niitsitapi (Blackfoot) · Southern Alberta", "land": "Niitsitapi lands",
+    "outline": [[-114,49],[-110,49],[-110,50.8],[-114,50.8]]
+  },
+  {
+    "from": 1785, "caption": "Nêhiyawak (Cree) · amiskwacîwâskahikan (Edmonton)", "land": "Nêhiyaw lands",
+    "outline": [[-113.8,53.35],[-113.2,53.35],[-113.2,53.75],[-113.8,53.75]]
+  },
+  {
+    "from": 1785, "caption": "Nêhiyawak (Cree), Dene and Métis · Fort McMurray", "land": "Nêhiyaw, Dene and Métis lands",
+    "outline": [[-111.7,56.5],[-111.1,56.5],[-111.1,57],[-111.7,57]]
+  },
+  {
+    "from": 1785, "caption": "Nêhiyawak (Cree) · Saskatoon", "land": "Nêhiyaw lands",
+    "outline": [[-106.9,51.95],[-106.4,51.95],[-106.4,52.3],[-106.9,52.3]]
+  },
+  {
+    "from": 1785, "caption": "Nêhiyawak (Cree), Saulteaux and Nakota · Oskana (Regina)", "land": "Nêhiyaw, Saulteaux and Nakota lands",
+    "outline": [[-104.9,50.3],[-104.4,50.3],[-104.4,50.6],[-104.9,50.6]]
+  },
+  {
+    "from": 1872, "caption": "Métis · Batoche", "land": "Métis lands",
+    "outline": [[-106.3,52.6],[-105.9,52.6],[-105.9,52.9],[-106.3,52.9]]
+  },
+  {
+    "from": 1815, "caption": "Anishinaabe, Nêhiyawak (Cree) and Métis · Red River (Winnipeg)", "land": "Anishinaabe, Nêhiyaw and Métis lands",
+    "outline": [[-97.5,49.7],[-96.8,49.7],[-96.8,50.2],[-97.5,50.2]]
+  },
+  {
+    "from": 1785, "caption": "Sayisi Dene and Nêhiyawak (Cree) · Churchill", "land": "Sayisi Dene and Nêhiyaw lands",
+    "outline": [[-94.5,58.5],[-93.9,58.5],[-93.9,58.9],[-94.5,58.9]]
+  },
+  {
+    "from": 1785, "caption": "Anishinaabe · Lake of the Woods (Kenora)", "land": "Anishinaabe lands",
+    "outline": [[-95.2,49.3],[-93.8,49.3],[-93.8,50],[-95.2,50]]
+  },
+  {
+    "from": 1785, "caption": "Anishinaabe · Fort William (Thunder Bay)", "land": "Anishinaabe lands",
+    "outline": [[-89.6,48.2],[-89,48.2],[-89,48.6],[-89.6,48.6]]
+  },
+  {
+    "from": 1785, "caption": "Anishinaabe · Sudbury", "land": "Anishinaabe lands",
+    "outline": [[-81.3,46.3],[-80.7,46.3],[-80.7,46.7],[-81.3,46.7]]
+  },
+  {
+    "from": 1785, "caption": "Mushkegowuk (Moose Cree) · Moose Factory", "land": "Mushkegowuk lands",
+    "outline": [[-81,51],[-80.3,51],[-80.3,51.5],[-81,51.5]]
+  },
+  {
+    "from": 1785, "caption": "Mississaugas of the Credit · Tkaronto (Toronto)", "land": "Mississauga lands",
+    "outline": [[-79.7,43.55],[-79.1,43.55],[-79.1,43.9],[-79.7,43.9]]
+  },
+  {
+    "from": 1785, "caption": "Anishinaabe and Haudenosaunee · Katarokwi (Kingston)", "land": "Anishinaabe and Haudenosaunee lands",
+    "outline": [[-76.7,44.1],[-76.3,44.1],[-76.3,44.4],[-76.7,44.4]]
+  },
+  {
+    "from": 1785, "caption": "Algonquin Anishinaabe · Ottawa", "land": "Algonquin Anishinaabe lands",
+    "outline": [[-76,45.2],[-75.4,45.2],[-75.4,45.6],[-76,45.6]]
+  },
+  {
+    "from": 1785, "caption": "Kanien’kehá:ka (Mohawk) · Tiohtià:ke (Montreal)", "land": "Kanien’kehá:ka lands",
+    "outline": [[-74,45.35],[-73.4,45.35],[-73.4,45.75],[-74,45.75]]
+  },
+  {
+    "from": 1785, "caption": "Wendat · Wendake (Quebec City)", "land": "Wendat lands",
+    "outline": [[-71.5,46.7],[-71,46.7],[-71,47],[-71.5,47]]
+  },
+  {
+    "from": 1785, "caption": "Atikamekw · Nitaskinan", "land": "Nitaskinan",
+    "outline": [[-75,46.8],[-72.6,46.8],[-72.6,48.2],[-75,48.2]]
+  },
+  {
+    "from": 1785, "caption": "Innu · Nitassinan", "land": "Nitassinan",
+    "outline": [[-72.6,48],[-57.1,48],[-57.1,52],[-72.6,52]]
+  },
+  {
+    "from": 1785, "caption": "Innu · Nitassinan", "land": "Nitassinan",
+    "outline": [[-67,52],[-58,52],[-58,54.6],[-67,54.6]]
+  },
+  {
+    "from": 1785, "caption": "Eeyou (James Bay Cree) · Eeyou Istchee", "land": "Eeyou Istchee",
+    "outline": [[-79.5,49],[-72,49],[-72,55],[-79.5,55]]
+  },
+  {
+    "from": 1785, "caption": "W8banaki (Abenaki) · Ndakinna", "land": "Ndakinna",
+    "outline": [[-72.9,45],[-70.5,45],[-70.5,46.2],[-72.9,46.2]]
+  },
+  {
+    "from": 1785, "caption": "Mi’kmaq · Kjipuktuk (Halifax)", "land": "Mi’kma’ki",
+    "outline": [[-63.8,44.55],[-63.4,44.55],[-63.4,44.8],[-63.8,44.8]]
+  },
+  {
+    "from": 1785, "caption": "Mi’kmaq · Unama’ki (Cape Breton)", "land": "Mi’kma’ki",
+    "outline": [[-61.6,45.5],[-59.6,45.5],[-59.6,47.1],[-61.6,47.1]]
+  },
+  {
+    "from": 1785, "caption": "Mi’kmaq · Epekwitk (Prince Edward Island)", "land": "Mi’kma’ki",
+    "outline": [[-64.5,45.9],[-61.9,45.9],[-61.9,47.1],[-64.5,47.1]]
+  },
+  {
+    "from": 1785, "caption": "Mi’kmaq · Mi’kma’ki (Nova Scotia)", "land": "Mi’kma’ki",
+    "outline": [[-66.4,43.3],[-61,43.3],[-61,45.95],[-66.4,45.95]]
+  },
+  {
+    "from": 1785, "caption": "Wolastoqiyik (Maliseet) · Wolastoq (Saint John River)", "land": "Wolastokuk",
+    "outline": [[-68,45.2],[-65.8,45.2],[-65.8,47.5],[-68,47.5]]
+  },
+  {
+    "from": 1785, "caption": "Mi’kmaq · Ktaqmkuk (Newfoundland)", "land": "Ktaqmkuk",
+    "outline": [[-59.5,46.5],[-52.5,46.5],[-52.5,51.7],[-59.5,51.7]]
+  },
+  {
+    "from": 1300, "caption": "Yellowknives Dene and Tlicho · Yellowknife", "land": "Dene lands",
+    "outline": [[-114.7,62.3],[-114.1,62.3],[-114.1,62.7],[-114.7,62.7]]
+  },
+  {
+    "from": 1300, "caption": "Kwanlin Dün and Ta’an Kwäch’än · Whitehorse", "land": "Kwanlin Dün and Ta’an Kwäch’än lands",
+    "outline": [[-135.4,60.55],[-134.8,60.55],[-134.8,60.95],[-135.4,60.95]]
+  },
+  {
+    "from": 1785, "caption": "Tr’ondëk Hwëch’in · Dawson", "land": "Tr’ondëk Hwëch’in lands",
+    "outline": [[-139.7,63.9],[-139.1,63.9],[-139.1,64.2],[-139.7,64.2]]
+  },
+  {
+    "from": 1785, "caption": "Gwich’in · Inuvik", "land": "Gwich’in lands",
+    "outline": [[-134.2,68.1],[-133.3,68.1],[-133.3,68.5],[-134.2,68.5]]
+  },
+  {
+    "from": 1300, "caption": "Dene · Denendeh", "land": "Denendeh",
+    "outline": [[-125,60],[-110,60],[-110,68],[-125,68]]
   }
 ]

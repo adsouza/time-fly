@@ -1236,6 +1236,69 @@ fn nations_name_the_country_of_australias_cities() {
 }
 
 #[test]
+fn nations_name_canadas_cities_after_the_chronology() {
+    for (place, year, expected) in [
+        (
+            (49.28, -123.12),
+            1857.,
+            "Musqueam, Squamish and Tsleil-Waututh · Vancouver",
+        ),
+        (
+            (51.05, -114.07),
+            1929.,
+            "Niitsitapi (Blackfoot), Tsuut’ina and Stoney Nakoda · Mohkínstsis (Calgary)",
+        ),
+        (
+            (53.55, -113.49),
+            2026.,
+            "Nêhiyawak (Cree) · amiskwacîwâskahikan (Edmonton)",
+        ),
+        (
+            (49.9, -97.14),
+            1857.,
+            "Anishinaabe, Nêhiyawak (Cree) and Métis · Red River (Winnipeg)",
+        ),
+        (
+            (43.65, -79.38),
+            1929.,
+            "Mississaugas of the Credit · Tkaronto (Toronto)",
+        ),
+        ((45.42, -75.7), 2026., "Algonquin Anishinaabe · Ottawa"),
+        (
+            (45.5, -73.57),
+            1857.,
+            "Kanien’kehá:ka (Mohawk) · Tiohtià:ke (Montreal)",
+        ),
+        ((46.81, -71.21), 1929., "Wendat · Wendake (Quebec City)"),
+        ((44.65, -63.57), 2026., "Mi’kmaq · Kjipuktuk (Halifax)"),
+        // The Arctic region no longer reaches the Dene and the Yukon's nations.
+        (
+            (62.45, -114.37),
+            1526.,
+            "Yellowknives Dene and Tlicho · Yellowknife",
+        ),
+        (
+            (60.72, -135.05),
+            1526.,
+            "Kwanlin Dün and Ta’an Kwäch’än · Whitehorse",
+        ),
+    ] {
+        let lines = Fly::new(place, ce(year), true).texts_over(24.);
+        assert!(
+            lines.iter().any(|line| line == expected),
+            "{place:?} {year}: {lines:?}"
+        );
+    }
+    for place in [(62.45, -114.37), (60.72, -135.05)] {
+        let lines = Fly::new(place, ce(1526.), true).texts_over(24.);
+        assert!(
+            !lines.iter().any(|line| line.starts_with("Thule")),
+            "{lines:?}"
+        );
+    }
+}
+
+#[test]
 fn iwi_name_the_cities_of_aotearoa() {
     for (place, year, expected) in [
         ((-41.29, 174.78), 2026., "Te Āti Awa · Te Whanganui-a-Tara"),

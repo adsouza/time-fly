@@ -253,6 +253,7 @@ The [cultural selector](../../../crates/timefly_core/src/culture/homelands.rs) k
 | --- | --- |
 | Pacific Northwest | From 1785 the [Haida Nation](https://www.haidanation.ca/wp-content/uploads/2024/04/GG-Haida-Title-Lands-Agreement-April-6-2024.pdf#page=1) continues on Haida Gwaii and the [Makah](https://makah.com/wp-content/uploads/2018/05/District-Courts-Findings-of-Fact-and-Conclusions-of-Law-and-Memorandum-Order.pdf#page=64) around Cape Flattery and Neah Bay. |
 | Haudenosaunee | Selected [ancestral homelands](https://www.oneidaindiannation.com/wp-content/uploads/2023/02/Historical-Timeline-2023.pdf#page=2) carry local names in New York. The table distinguishes [Akwesasne](https://www.akwesasne.ca/about-us/our-community/) on both sides of the modern border, [Six Nations of the Grand River from 1784](https://www.ontario.ca/page/six-nations-grand-river) and the Tuscarora community near Niagara. The general New York fallback stays south of Lake Ontario. |
+| Canada | From 1785, after the chronology ends, about fifty nations name the cities and regions, from the Musqueam, Squamish and Tsleil-Waututh at Vancouver to the Mi’kmaq at Kjipuktuk (Halifax); the Red River line starts in 1815 and Batoche in 1872. The Yellowknives Dene, the Kwanlin Dün and Ta’an Kwäch’än and Denendeh start in 1300, as the Arctic outline now stops at the tree line. The list is under [Canada](#canada). |
 | Arctic | From 1950 the game continues **Inuit · Nunaat**. In Canada the [four regions of Inuit Nunangat](https://itk.ca/wp-content/uploads/2026/06/Inuit-Nunangat_Poverty_Reduction-Strategy-FINAL.pdf#page=7) distinguish Iqaluit, Kuujjuaq, Nain and Inuvik. These are regional names in the cultural line. Political dates remain separate. Northern Alaska has an [Iñupiat](https://www.nps.gov/locations/alaska/native-heritage-inup.htm) example. |
 | Sápmi | A continuous [Sámi caption](https://www.saamicouncil.net/en/euu) crosses parts of Norway, Sweden, [Finland](https://matkailu.samediggi.fi/en/sanasto/sami-homeland/) and Russia. It starts at the 1000 CE regional benchmark. |
 | Ainu lands | [Ainu history](https://ainu-upopoy.jp/cn/wp-content/uploads/sites/4/2020/08/Map.pdf#page=1) extends across Ezo, [renamed Hokkaidō in 1869](https://www.pref.hokkaido.lg.jp/sm/mnj/d/faq/faq02.html), the Kurils and southern Sakhalin. The political line distinguishes the interior from the [Matsumae settlements](https://www.kantei.go.jp/jp/singi/ainusuishin/pdf/final_report.pdf#page=13) before direct shogunal intervention. The northern Kurils use “Ainu heritage” from 1884, and southern Sakhalin and the remaining Kurils from 1945, reflecting [forced relocations](https://grammar.aynu.org/grammar/ainu-people-homeland-history). |
@@ -345,6 +346,65 @@ The [cultural selector](../../../crates/timefly_core/src/culture/homelands.rs) k
 | Miriwoong · Kununurra | Miriwoong Country |
 
 - **Occupation.** The [settler-state rule](../../../crates/timefly_core/src/culture/settler.rs) names British and Australian rule as Siberia's lines name Russian rule. Close up the survey's colony or state stays, without "Colony of", and the occupier takes the country's slot: **New South Wales · British occupation**, and from Federation on 1 January 1901 **Australian occupation**. Before the colonists held an area the line reads **British claim** or **Australian claim** instead. Each area's start is its first lasting settlement or station: Warrane (Sydney Cove) 26 January 1788 for Sydney, the Hawkesbury, the Hunter and the Illawarra; Risdon Cove 1803 for lutruwita; Bathurst 1815; Moreton Bay 1824; the Limestone Plains and the Monaro 1824; the Swan River 1829; Portland and Melbourne 1835; the squatting act of 1836 for the rest of New South Wales; Holdfast Bay 28 December 1836; the Pilbara's first leases 1863; Townsville 1864; Palmerston (Darwin) 1869; the Alice Springs telegraph station 1872; Cooktown and the Palmer 1873 for Cape York and the Torres Strait; Derby 1883 for the Kimberley; Coolgardie 1892 for the Goldfields; Arnhem Land's stations 1935; and Ernabella 1937 for the Western Desert. These are rounded, box-wide dates; the frontier moved station by station. Papua, which the survey shows under Queensland in the 1880s, keeps its own line. From high up the line names the nation's Country, or **First Nations Country** where no area applies, with **never ceded**, from the [Uluru Statement from the Heart](https://ulurustatement.org/the-statement/view-the-statement/): sovereignty "has never been ceded or extinguished".
+
+### Canada
+
+- **Nations.** Each area carries **<nation> · <place>**, in the nation's own spelling with the outside name in brackets once, as Siberia's do (Nêhiyawak (Cree), Niitsitapi (Blackfoot), Kanien’kehá:ka (Mohawk)). The fonts lack the Salish and Dene letters ə, θ, ʷ, ḵ, x̱, ʔ, ɬ, ı̨ and ǫ, so those nations appear under the English spellings they also use (Musqueam, Tlicho). Boxes are places to name a people, not boundaries: they cannot show treaty areas, overlapping territories or shared lands. The spellings follow the nations' own governments and the cities' land acknowledgements.
+
+| Caption | From | From high up |
+| --- | --- | --- |
+| Musqueam, Squamish and Tsleil-Waututh · Vancouver | 1785 | Musqueam, Squamish and Tsleil-Waututh lands |
+| Lekwungen (Songhees and Esquimalt) · Victoria | 1785 | Lekwungen lands |
+| Snuneymuxw · Nanaimo | 1785 | Snuneymuxw lands |
+| Secwépemc (Shuswap) · Kamloops | 1785 | Secwépemc lands |
+| Lheidli T’enneh · Prince George | 1785 | Lheidli T’enneh lands |
+| Stó:lō · Fraser Valley | 1785 | Stó:lō lands |
+| Syilx (Okanagan) · Okanagan Valley | 1785 | Syilx lands |
+| Nuu-chah-nulth · West coast of Vancouver Island | 1785 | Nuu-chah-nulth lands |
+| Kwakwaka’wakw · ’Yalis (Alert Bay) | 1785 | Kwakwaka’wakw lands |
+| Ktunaxa · Kootenays | 1785 | Ktunaxa lands |
+| Ts’msyen (Tsimshian) · Prince Rupert | 1785 | Ts’msyen lands |
+| Nisga’a · Nass Valley | 1785 | Nisga’a lands |
+| Wet’suwet’en · Smithers | 1785 | Wet’suwet’en lands |
+| Tsilhqot’in · Chilcotin Plateau | 1785 | Tsilhqot’in lands |
+| Nlaka’pamux · Fraser Canyon | 1785 | Nlaka’pamux lands |
+| Dane-zaa · Peace River | 1785 | Dane-zaa lands |
+| Niitsitapi (Blackfoot), Tsuut’ina and Stoney Nakoda · Mohkínstsis (Calgary) | 1785 | Niitsitapi, Tsuut’ina and Stoney Nakoda lands |
+| Niitsitapi (Blackfoot) · Southern Alberta | 1785 | Niitsitapi lands |
+| Nêhiyawak (Cree) · amiskwacîwâskahikan (Edmonton) | 1785 | Nêhiyaw lands |
+| Nêhiyawak (Cree), Dene and Métis · Fort McMurray | 1785 | Nêhiyaw, Dene and Métis lands |
+| Nêhiyawak (Cree) · Saskatoon | 1785 | Nêhiyaw lands |
+| Nêhiyawak (Cree), Saulteaux and Nakota · Oskana (Regina) | 1785 | Nêhiyaw, Saulteaux and Nakota lands |
+| Métis · Batoche | 1872 | Métis lands |
+| Anishinaabe, Nêhiyawak (Cree) and Métis · Red River (Winnipeg) | 1815 | Anishinaabe, Nêhiyaw and Métis lands |
+| Sayisi Dene and Nêhiyawak (Cree) · Churchill | 1785 | Sayisi Dene and Nêhiyaw lands |
+| Anishinaabe · Lake of the Woods (Kenora) | 1785 | Anishinaabe lands |
+| Anishinaabe · Fort William (Thunder Bay) | 1785 | Anishinaabe lands |
+| Anishinaabe · Sudbury | 1785 | Anishinaabe lands |
+| Mushkegowuk (Moose Cree) · Moose Factory | 1785 | Mushkegowuk lands |
+| Mississaugas of the Credit · Tkaronto (Toronto) | 1785 | Mississauga lands |
+| Anishinaabe and Haudenosaunee · Katarokwi (Kingston) | 1785 | Anishinaabe and Haudenosaunee lands |
+| Algonquin Anishinaabe · Ottawa | 1785 | Algonquin Anishinaabe lands |
+| Kanien’kehá:ka (Mohawk) · Tiohtià:ke (Montreal) | 1785 | Kanien’kehá:ka lands |
+| Wendat · Wendake (Quebec City) | 1785 | Wendat lands |
+| Atikamekw · Nitaskinan | 1785 | Nitaskinan |
+| Innu · Nitassinan | 1785 | Nitassinan |
+| Innu · Nitassinan | 1785 | Nitassinan |
+| Eeyou (James Bay Cree) · Eeyou Istchee | 1785 | Eeyou Istchee |
+| W8banaki (Abenaki) · Ndakinna | 1785 | Ndakinna |
+| Mi’kmaq · Kjipuktuk (Halifax) | 1785 | Mi’kma’ki |
+| Mi’kmaq · Unama’ki (Cape Breton) | 1785 | Mi’kma’ki |
+| Mi’kmaq · Epekwitk (Prince Edward Island) | 1785 | Mi’kma’ki |
+| Mi’kmaq · Mi’kma’ki (Nova Scotia) | 1785 | Mi’kma’ki |
+| Wolastoqiyik (Maliseet) · Wolastoq (Saint John River) | 1785 | Wolastokuk |
+| Mi’kmaq · Ktaqmkuk (Newfoundland) | 1785 | Ktaqmkuk |
+| Yellowknives Dene and Tlicho · Yellowknife | 1300 | Dene lands |
+| Kwanlin Dün and Ta’an Kwäch’än · Whitehorse | 1300 | Kwanlin Dün and Ta’an Kwäch’än lands |
+| Tr’ondëk Hwëch’in · Dawson | 1785 | Tr’ondëk Hwëch’in lands |
+| Gwich’in · Inuvik | 1785 | Gwich’in lands |
+| Dene · Denendeh | 1300 | Denendeh |
+
+- **Occupation.** The [settler-state rule](../../../crates/timefly_core/src/culture/settler/canada.rs) names French, English, British and Canadian rule as Siberia's lines name Russian rule. Close up the survey's colony, province or territory stays and the occupier takes the country's slot: **New France · French occupation** until 1763, **English** before the Acts of Union in 1707 (Newfoundland), then **British**, and **Canadian occupation** wherever the survey shows the Dominion (from 1867, Rupert's Land from 1870, British Columbia from 1871, Newfoundland from 1949). Before a treaty or agreement reached an area, or where none was signed before its first lasting settlement or post, the line reads **claim**: Rupert's Land and the North-West stay a claim until Treaties 1–11 (1871–1921), Nunavut until the Nunavut Agreement (1993), Nunavik and Eeyou Istchee until the James Bay and Northern Québec Agreement (1975), the Inuvialuit lands until 1984 and Nunatsiavut until 2005. Unceded areas date from settlement: Port-Royal 1605 in Mi'kma'ki, Cupids 1610 in Ktaqmkuk, Québec 1608, Ville-Marie 1642, the Ottawa valley 1800, the British Columbia gold-rush colony 1858 (the Douglas Treaties 1850 around Victoria), the Klondike 1898. Southern Ontario dates from the Crawford purchases of 1783 and the Robinson Treaties' lakeshores from 1850. These are box-wide, rounded dates; the [CIRNAC historic treaty map](https://open.canada.ca/data/dataset/f281b150-0645-48e4-9c30-01f55f93f78e) gives the treaty areas they approximate. From high up the line names the nation's lands, or **First Nations lands** or **Inuit Nunangat** where no area applies, and adds **unceded** where no treaty ceded the land: British Columbia, Haida Gwaii, the Ottawa valley, Québec's St Lawrence, Nitassinan and Mi'kma'ki, where the Peace and Friendship Treaties ceded none. The joint British–US occupation of the Oregon Country keeps its own line.
 
 ### African regions
 

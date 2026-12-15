@@ -743,6 +743,15 @@ kingdom's from 1747 and Balkh fell to Kabul in 1849–50.
 |---|---|---|
 | `andes-republic-of-peru-ce1824` | 1950 CE | The Andes' towns are the game's modern towns from 1950. |
 
+## The Arctic outline (2026-12-15)
+
+The Arctic outline took in all of the Yukon and the Northwest Territories north of 60° N, so the
+Paleo-Inuit, Dorset, Thule and Inuit captions named Yellowknife and Whitehorse, Dene and Yukon
+First Nations land in the boreal forest. The outline now keeps Nunavut whole but only the
+Northwest Territories' coast and islands north of 68.6° N (the Inuvialuit, past the Gwich'in at
+Inuvik) and the Yukon's North Slope north of 69° N, near the tree line (Friesen & Mason 2016).
+The Dene and Yukon nations' own names come from the political homelands table instead.
+
 ## Indigenous settlement and caption geography
 
 The outlines approximate settlement heartlands. The northern and central Andean coast, highlands and altiplano follow the regional chronology in Quilter (2014), *The Ancient Central Andes*. For Mesoamerica see Evans (2013), *Ancient Mexico and Central America*. The Four Corners and Gila drainage follow Cordell & McBrinn (2012), the Northwest Coast follows Ames & Maschner (1999), and the eastern Dorset distribution follows McGhee (1996). Saladoid horticultural villages spread through the Antilles during the first millennium BCE (Rouse 1992).
