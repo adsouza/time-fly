@@ -204,6 +204,10 @@ impl Today {
                         }
                         self.water_nodes.sort_unstable();
                         self.water_nodes.dedup();
+                        // The walk's discharge only chose the outlets: [`Today::finish`] puts
+                        // the overlay's in its place. Freed now, it leaves the pass's peak (the
+                        // web's region worker keeps the high-water mark of its memory).
+                        acc.q = Vec::new();
                         self.indeg = vec![0; len as usize];
                         self.i = 0;
                         self.phase = Phase::Indegree;
