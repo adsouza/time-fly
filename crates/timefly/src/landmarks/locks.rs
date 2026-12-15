@@ -10,9 +10,9 @@
 //! surveyed height). The model is centred on its whole length.
 
 use bevy::prelude::*;
-use serde_json::{Map, Value};
+use timefly_core::landmarks::params::bridges::{Gates as CoreGates, LockFlight};
 
-use super::models::{Lod, Model, num, text};
+use super::models::{Lod, Model};
 use super::parts::{block, face};
 
 /// The locks' concrete, weathered.
@@ -75,45 +75,25 @@ struct Flight {
     basins: Option<(f32, f32, u32)>,
 }
 
-fn floats(params: &Map<String, Value>, key: &str) -> Option<Vec<f32>> {
-    params
-        .get(key)?
-        .as_array()?
-        .iter()
-        .map(|v| v.as_f64().map(|x| x as f32))
-        .collect()
-}
-
-fn fixed<const N: usize>(params: &Map<String, Value>, key: &str) -> Option<[f32; N]> {
-    floats(params, key)?.try_into().ok()
-}
-
 impl Flight {
-    fn from_params(params: &Map<String, Value>) -> Option<Flight> {
-        let lanes = params.get("lanes").and_then(Value::as_u64)? as u32;
-        let [cl, cw] = fixed(params, "chamber_m")?;
-        let gates = match text(params, "gates")? {
-            "mitre" => Gates::Mitre,
-            "rolling" => Gates::Rolling,
-            _ => return None,
+    fn from_params(params: &LockFlight) -> Option<Flight> {
+        let lanes = params.lanes;
+        let [cl, cw] = params.chamber_m;
+        let gates = match params.gates {
+            CoreGates::Mitre => Gates::Mitre,
+            CoreGates::Rolling => Gates::Rolling,
         };
-        let basins = match params.get("basins_m") {
-            None => None,
-            Some(_) => {
-                let [z0, w, count] = fixed(params, "basins_m")?;
-                Some((z0, w, count as u32))
-            }
-        };
+        let basins = params.basins_m.map(|[z0, w, count]| (z0, w, count as u32));
         let f = Flight {
             lanes,
             chamber: Vec2::new(cl, cw),
-            levels: floats(params, "levels_m")?,
-            gate_len: num(params, "gate_m")?,
-            centre_wall: num(params, "centre_wall_m").unwrap_or(0.0),
-            side_wall: num(params, "side_wall_m")?,
-            depth: num(params, "depth_m")?,
-            freeboard: num(params, "freeboard_m")?,
-            approach: fixed(params, "approach_m").unwrap_or([0.0, 0.0]),
+            levels: params.levels_m.clone(),
+            gate_len: params.gate_m,
+            centre_wall: params.centre_wall_m,
+            side_wall: params.side_wall_m,
+            depth: params.depth_m,
+            freeboard: params.freeboard_m,
+            approach: params.approach_m,
             gates,
             basins,
         };
@@ -205,7 +185,7 @@ impl Flight {
 }
 
 /// A lock flight from its parameters ([module docs](self)).
-pub fn lock_flight(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
+pub fn lock_flight(params: &LockFlight, lod: Lod) -> Option<Model> {
     let f = Flight::from_params(params)?;
     let mut m = Model::default();
     let n = f.steps();

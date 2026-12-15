@@ -1,9 +1,9 @@
 //! The Parthenon's Doric peristyle. Columns survive independently of their
 //! architraves, so the blast and later anastylosis open and close real gaps.
-use super::models::{GROUND_TOP_M, Lod, Model, jitter, text};
+use super::models::{GROUND_TOP_M, Lod, Model, jitter};
 use super::parts::{face, lathe, slab, solid};
 use bevy::prelude::*;
-use serde_json::{Map, Value};
+use timefly_core::landmarks::params::sites::Phase;
 
 const MARBLE: [u8; 3] = [218, 205, 178];
 const WEATHERED: [u8; 3] = [196, 180, 153];
@@ -117,8 +117,8 @@ fn gable(m: &mut Model, x: f32, length: f32, width: f32, base: f32, rise: f32, c
     }
 }
 
-pub fn temple(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let phase = text(params, "phase")?;
+pub fn temple(st: &Phase, lod: Lod) -> Option<Model> {
+    let phase = st.phase.as_str();
     let roofed = matches!(phase, "temple" | "church" | "mosque");
     let restored = matches!(phase, "balanos" | "modern");
     if !roofed && !restored && !matches!(phase, "blast" | "little_mosque" | "cleared") {

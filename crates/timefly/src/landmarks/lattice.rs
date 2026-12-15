@@ -15,9 +15,9 @@
 //! thicken so the lattice still reads; far off each leg is a solid tapered post.
 
 use bevy::prelude::*;
-use serde_json::{Map, Value};
+use timefly_core::landmarks::params::modern::{LatticePaint, LatticeTower};
 
-use super::models::{Lod, Model, num, text};
+use super::models::{Lod, Model};
 use super::parts::{block, face, wire};
 
 /// The timber of the 1887 staging towers.
@@ -34,18 +34,18 @@ const ANTENNA_RED: [u8; 3] = [184, 60, 48];
 /// (1899), yellow-brown (1907–1947), reddish-brown (1954–1961), "Eiffel Tower brown" in three
 /// tones darkening to the base (from 1968), and the golden yellow-brown of the campaign before
 /// the 2024 Olympics.
-fn paint(name: &str) -> Option<([u8; 3], [u8; 3], usize)> {
-    Some(match name {
-        "aviation_orange" => ([219, 91, 47], [229, 227, 214], 1),
-        "venetian_red" => ([138, 56, 40], [138, 56, 40], 1),
-        "ochre_brown" => ([142, 96, 56], [142, 96, 56], 1),
-        "graded_yellow" => ([178, 118, 46], [224, 198, 122], 5),
-        "yellow_brown" => ([152, 114, 66], [152, 114, 66], 1),
-        "red_brown" => ([122, 70, 50], [122, 70, 50], 1),
-        "eiffel_brown" => ([88, 72, 58], [124, 104, 84], 3),
-        "golden_brown" => ([150, 112, 62], [176, 138, 82], 3),
-        _ => return None,
-    })
+fn paint(paint: LatticePaint) -> ([u8; 3], [u8; 3], usize) {
+    use LatticePaint as P;
+    match paint {
+        P::AviationOrange => ([219, 91, 47], [229, 227, 214], 1),
+        P::VenetianRed => ([138, 56, 40], [138, 56, 40], 1),
+        P::OchreBrown => ([142, 96, 56], [142, 96, 56], 1),
+        P::GradedYellow => ([178, 118, 46], [224, 198, 122], 5),
+        P::YellowBrown => ([152, 114, 66], [152, 114, 66], 1),
+        P::RedBrown => ([122, 70, 50], [122, 70, 50], 1),
+        P::EiffelBrown => ([88, 72, 58], [124, 104, 84], 3),
+        P::GoldenBrown => ([150, 112, 62], [176, 138, 82], 3),
+    }
 }
 
 /// Panels this many times as tall as the leg is wide, close up; double that further off.
@@ -65,16 +65,8 @@ const COLLIDER_BAND_M: f32 = 14.0;
 /// A height table: `(y, value)` pairs rising in `y`.
 type Profile = Vec<(f32, f32)>;
 
-fn profile(params: &Map<String, Value>, key: &str) -> Option<Profile> {
-    let rows: Profile = params
-        .get(key)?
-        .as_array()?
-        .iter()
-        .map(|r| match r.as_array()?.as_slice() {
-            [y, v] => Some((y.as_f64()? as f32, v.as_f64()? as f32)),
-            _ => None,
-        })
-        .collect::<Option<_>>()?;
+fn profile(table: &[[f32; 2]]) -> Option<Profile> {
+    let rows: Profile = table.iter().map(|&[y, v]| (y, v)).collect();
     let rising = rows.windows(2).all(|w| w[1].0 > w[0].0);
     (rows.len() >= 2 && rising && rows.iter().all(|(y, v)| y.is_finite() && v.is_finite()))
         .then_some(rows)
@@ -85,25 +77,6 @@ fn at(p: &Profile, y: f32) -> f32 {
     let ((y0, v0), (y1, v1)) = (p[i - 1], p[i]);
     let t = ((y - y0) / (y1 - y0)).clamp(0.0, 1.0);
     v0 + (v1 - v0) * t
-}
-
-fn rows<const N: usize>(params: &Map<String, Value>, key: &str) -> Option<Vec<[f32; N]>> {
-    match params.get(key) {
-        None => Some(Vec::new()),
-        Some(v) => v
-            .as_array()?
-            .iter()
-            .map(|r| {
-                let r = r.as_array()?;
-                (r.len() == N).then_some(())?;
-                let mut out = [0.0; N];
-                for (o, x) in out.iter_mut().zip(r) {
-                    *o = x.as_f64()? as f32;
-                }
-                Some(out)
-            })
-            .collect(),
-    }
 }
 
 struct Tower {
@@ -126,25 +99,20 @@ struct Tower {
 }
 
 impl Tower {
-    fn from_params(params: &Map<String, Value>) -> Option<Tower> {
-        let outer = profile(params, "outer_m")?;
-        let leg = profile(params, "leg_m")?;
-        let top = num(params, "top_m")?;
+    fn from_params(params: &LatticeTower) -> Option<Tower> {
+        let outer = profile(&params.outer_m)?;
+        let leg = profile(&params.leg_m)?;
+        let top = params.top_m;
         let t = Tower {
-            braced_from: num(params, "braced_from_m")?,
-            floors: rows::<4>(params, "floors_m")?,
-            arch: rows::<2>(params, "arch_m")?.first().copied(),
-            masts: rows::<3>(params, "masts_m")?,
-            cabin: rows::<3>(params, "cabin_m")?.first().copied(),
-            built: params
-                .get("built_m")
-                .map_or(Some(f32::INFINITY), |v| v.as_f64().map(|x| x as f32))?,
-            staging: params.get("staging").map_or(Some(false), Value::as_bool)?,
-            paint: paint(text(params, "paint")?)?,
-            aviation_bands: params
-                .get("aviation_bands")
-                .and_then(Value::as_u64)
-                .and_then(|n| u8::try_from(n).ok()),
+            braced_from: params.braced_from_m,
+            floors: params.floors_m.clone(),
+            arch: params.arch_m.first().copied(),
+            masts: params.masts_m.clone(),
+            cabin: params.cabin_m.first().copied(),
+            built: params.built_m.unwrap_or(f32::INFINITY),
+            staging: params.staging,
+            paint: paint(params.paint),
+            aviation_bands: params.aviation_bands,
             outer,
             leg,
             top,
@@ -252,7 +220,7 @@ const QUADRANTS: [(f32, f32); 4] = [(1.0, 1.0), (-1.0, 1.0), (-1.0, -1.0), (1.0,
 /// lantern's roof), `masts_m` (`[y0, y1, radius]` each: flagpole and antennas), `cabin_m`
 /// (`[[floor, height, half]]`), `paint` (see [`paint`]); while building, `built_m` (how high
 /// it stands) and `staging` (the timber towers under the legs).
-pub fn lattice_tower(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
+pub fn lattice_tower(params: &LatticeTower, lod: Lod) -> Option<Model> {
     let t = Tower::from_params(params)?;
     let mut m = Model::default();
     match lod {

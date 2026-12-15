@@ -1,14 +1,14 @@
 //! Surveyed Sultanahmet street blocks and the earlier Ottoman precinct. Coordinates
 //! are east/south metres around the Blue Mosque; roof profiles without tags are schematic.
+use super::Seat;
 use super::castles::{Colour, GOLD, PALE, block, round, taper};
 use super::historic_sanctuaries::dome;
-use super::models::{Lod, Model, text};
-use super::pagan::GroundGrid;
+use super::models::{Lod, Model};
 use super::parts::{face, paved_surface};
 use bevy::prelude::*;
 use serde::Deserialize;
-use serde_json::{Map, Value};
 use std::sync::LazyLock;
+use timefly_core::landmarks::params::sites::GroundedSitePhase;
 
 #[derive(Deserialize)]
 struct Plan {
@@ -42,20 +42,15 @@ const ROOFS: [Colour; 6] = [
     [153, 100, 66],
 ];
 
-pub fn build(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
+pub fn build(st: &GroundedSitePhase, seat: &Seat, lod: Lod) -> Option<Model> {
     static PLAN: LazyLock<Plan> = LazyLock::new(|| {
         serde_json::from_str(include_str!(
             "../../assets/landmarks/sultanahmet-footprints.json"
         ))
         .expect("surveyed Sultanahmet plans parse")
     });
-    let modern = text(params, "phase")? == "survey";
-    let grid: Option<GroundGrid> = params
-        .get("ground_grid_m")
-        .map(|v| serde_json::from_value(v.clone()))
-        .transpose()
-        .ok()?;
-    let at = |x: f32, z: f32| grid.as_ref().map_or(0., |g| g.at(x, z));
+    let modern = st.phase == "survey";
+    let at = |x: f32, z: f32| seat.ground.as_ref().map_or(0., |g| g.at(x, z));
     let mut m = Model::default();
     for (material, historic, t) in &PLAN.surfaces {
         if !modern && !historic {
@@ -198,9 +193,11 @@ mod tests {
         ))
         .unwrap();
         for (phase, modern) in [("survey", true), ("complex", false)] {
-            let mut params = Map::new();
-            params.insert("phase".to_owned(), Value::from(phase));
-            let model = build(&params, Lod::Far).unwrap();
+            let params = serde_json::from_value(
+                serde_json::json!({"site": "sultanahmet-precinct", "phase": phase}),
+            )
+            .unwrap();
+            let model = build(&params, &crate::landmarks::Seat::default(), Lod::Far).unwrap();
             let drawn = model
                 .meshes()
                 .into_iter()

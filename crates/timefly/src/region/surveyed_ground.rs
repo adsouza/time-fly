@@ -1,6 +1,7 @@
 //! Ground contact shared by landmark structures and the flight floor.
 use bevy::math::DVec2;
 use std::{cell::RefCell, sync::LazyLock};
+use timefly_core::landmarks::params::Params;
 use timefly_core::landmarks::{self, Placed, surveyed_mound::surface};
 use timefly_core::region::grid::{RegionGrid, RegionSpec};
 use timefly_core::terrain::{LodSettings, drawn_ground_m};
@@ -87,8 +88,9 @@ pub fn floor(grid: &RegionGrid, settings: &LodSettings, point: DVec2) -> Option<
                 landmarks::for_region_in(landmarks::table::shipped(), &grid.spec)
                     .into_iter()
                     .filter(|p| {
-                        p.stage.model == "surveyed_mound"
-                            || (p.stage.model == "channel_terminal" && p.stage.from >= 1991)
+                        matches!(p.stage.params, Params::SurveyedMound(_))
+                            || (matches!(p.stage.params, Params::ChannelTerminal(_))
+                                && p.stage.from >= 1991)
                     })
                     .collect::<Vec<_>>()
             } else {
@@ -100,10 +102,8 @@ pub fn floor(grid: &RegionGrid, settings: &LodSettings, point: DVec2) -> Option<
             let d = point - p.centre;
             let x = d.dot(p.axis) as f32;
             let z = d.dot(p.axis.perp()) as f32;
-            if p.stage.model == "channel_terminal" {
-                let portal = timefly_core::landmarks::surveyed_mound::portal(
-                    p.stage.params.get("site")?.as_str()?,
-                )?;
+            if let Params::ChannelTerminal(terminal) = &p.stage.params {
+                let portal = timefly_core::landmarks::surveyed_mound::portal(&terminal.site)?;
                 let relief = portal.rise(bevy::math::Vec2::new(x, z))?;
                 let ground = drawn_ground_m(grid, settings, point.x, point.y, 0);
                 return Some(f64::from(ground + relief));

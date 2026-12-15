@@ -8,10 +8,10 @@
 //! ramps to the drawn ground the shell reports (`approach_end_m`).
 
 use bevy::prelude::*;
-use serde_json::{Map, Value};
+use timefly_core::landmarks::params::bridges::{Causeway as CausewayParams, Facing, Road};
 
-use super::bridges::pair;
-use super::models::{Lod, Model, num, text};
+use super::Seat;
+use super::models::{Lod, Model};
 use super::parts::{face, wire};
 
 /// The embankment's stone facing, or a dike's grassed slopes, and the roads on it.
@@ -47,45 +47,26 @@ struct Causeway {
 }
 
 impl Causeway {
-    fn from_params(params: &Map<String, Value>) -> Option<Causeway> {
+    fn from_params(params: &CausewayParams, seat: &Seat) -> Option<Causeway> {
         let mut course: Vec<Vec3> = params
-            .get("course_m")?
-            .as_array()?
+            .course_m
             .iter()
-            .map(|p| match p.as_array()?.as_slice() {
-                [x, z, y] => Some(Vec3::new(
-                    x.as_f64()? as f32,
-                    y.as_f64()? as f32,
-                    z.as_f64()? as f32,
-                )),
-                _ => None,
-            })
-            .collect::<Option<_>>()?;
-        let jetty = match params.get("jetty") {
-            None => None,
-            Some(_) => {
-                let [a, b] = pair(params, "jetty")?;
-                Some((a as usize, b as usize))
-            }
+            .map(|&[x, z, y]| Vec3::new(x, y, z))
+            .collect();
+        let jetty = params.jetty.map(|[a, b]| (a as usize, b as usize));
+        let road = match params.road {
+            Road::Gravel => GRAVEL,
+            Road::Asphalt => ASPHALT,
         };
-        let road = match text(params, "road")? {
-            "gravel" => GRAVEL,
-            "asphalt" => ASPHALT,
-            _ => return None,
+        let facing = match params.facing {
+            Facing::Stone => FACING,
+            Facing::Grass => GRASSED,
         };
-        let facing = match params.get("facing") {
-            None => FACING,
-            Some(v) => match v.as_str()? {
-                "stone" => FACING,
-                "grass" => GRASSED,
-                _ => return None,
-            },
-        };
-        let width = num(params, "width_m")?;
+        let width = params.width_m;
         // Both roads finish with a long straight embankment. Split it at
         // the foot of the ramp so raising the mainland end leaves the ford,
         // jetty and the far end of the 1879 road at their surveyed heights.
-        if let Some([_, end]) = pair(params, "approach_end_m")
+        if let Some([_, end]) = seat.approach_end_m
             && let &[.., a, b] = course.as_slice()
             && end > b.y
         {
@@ -122,8 +103,8 @@ impl Causeway {
 /// `road` (`gravel` or `asphalt`), `facing` (its sides: `stone`, the default, or a dike's
 /// `grass`), and `jetty` (`[first, last]`, the course's points between
 /// which it stands on piles); the shell adds `approach_end_m`.
-pub fn causeway(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let c = Causeway::from_params(params)?;
+pub fn causeway(params: &CausewayParams, seat: &Seat, lod: Lod) -> Option<Model> {
+    let c = Causeway::from_params(params, seat)?;
     let mut m = Model::default();
     let half = c.width / 2.0;
     for i in 0..c.course.len() - 1 {

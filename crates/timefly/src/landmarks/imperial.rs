@@ -20,11 +20,11 @@
 
 use bevy::prelude::*;
 use serde::Deserialize;
-use serde_json::{Map, Value};
 
 use super::models::{GROUND_TOP_M, Lod, Model, jitter};
 use super::parts::{face, prism};
 use crate::geometry::Builder;
+use timefly_core::landmarks::params::sites::PalaceHalls;
 
 /// The surveyed sites, by name.
 const SITES: &[(&str, &str)] = &[(
@@ -63,14 +63,6 @@ const HIP_GABLE_INSET: f32 = 0.22;
 /// At range, halls smaller than this (m²) and courtyard walls go.
 const FAR_HALL_M2: f32 = 900.0;
 const MID_HALL_M2: f32 = 60.0;
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Stage {
-    site: String,
-    #[serde(default)]
-    seed: u32,
-}
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -300,8 +292,7 @@ fn crown(b: &mut Builder, c: Vec3, r: f32) {
 }
 
 /// The Forbidden City from its surveyed site.
-pub fn palace_halls(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let st: Stage = serde_json::from_value(Value::Object(params.clone())).ok()?;
+pub fn palace_halls(st: &PalaceHalls, lod: Lod) -> Option<Model> {
     let site = Site::named(&st.site)?;
     let mut m = Model::default();
     for w in &site.moat {

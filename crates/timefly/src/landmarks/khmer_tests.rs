@@ -1,4 +1,12 @@
 use super::*;
+use crate::landmarks::models::ShippedJson;
+use serde_json::{Map, Value};
+
+/// [`super::khmer_temple`] from JSON params, `None` where they don't parse.
+fn khmer_temple(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, _) = crate::landmarks::models::from_json(p)?;
+    super::khmer_temple(&t, lod)
+}
 
 fn entry() -> &'static timefly_core::landmarks::table::Entry {
     timefly_core::landmarks::table::shipped()
@@ -9,7 +17,7 @@ fn entry() -> &'static timefly_core::landmarks::table::Entry {
 }
 
 fn params() -> Map<String, Value> {
-    entry().stages[0].params.clone()
+    entry().stages[0].json()
 }
 
 fn hits(m: &Model, p: Vec3) -> bool {
@@ -30,7 +38,7 @@ fn the_central_tower_rises_over_the_quincunx() {
         (top - entry().stages[0].top_m.unwrap() as f32).abs() < 0.01,
         "{top}"
     );
-    let t = Temple::from_params(&params()).unwrap();
+    let (t, _): (Temple, _) = crate::landmarks::models::from_json(&params()).unwrap();
     let centre = Vec2::from(t.towers[0].at_m);
     // The corner towers stand lower, a quarter of the way round.
     for w in &t.towers[1..5] {
@@ -42,7 +50,7 @@ fn the_central_tower_rises_over_the_quincunx() {
 
 #[test]
 fn the_moat_rings_the_island_and_the_causeway_crosses_it() {
-    let t = Temple::from_params(&params()).unwrap();
+    let (t, _): (Temple, _) = crate::landmarks::models::from_json(&params()).unwrap();
     let w = t.moat.as_ref().unwrap();
     let width = |a: f32, b: f32| (a - b).abs();
     // About 190 m of water on every side.

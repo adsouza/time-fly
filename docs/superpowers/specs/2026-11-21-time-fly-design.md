@@ -418,7 +418,7 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 | `region` | the shared kernel of a region world: frame, grid, coarse field, tiles, noise, biome | shared, formats, geodynamics, globe, surface |
 | `aviation` | dated landing areas and movement windows | shared, region |
 | `hydrology` | the continental water pass: routing, rivers, lakes | shared, formats, region, surface |
-| `landmarks` | large human-made features, their dated stages and footprints | shared, region |
+| `landmarks` | large human-made features, their dated stages, footprints and typed model params | shared, region |
 | `transport` | dated railways, streetcars, cable railways and ropeways: when each runs, its rolling stock | shared, region, sha256 |
 | `culture` | the chronology, the regions it captions and the captions' wording | shared, globe, hydrology, landmarks, region |
 | `terrain` | region terrain geometry, detail relief and the drawn ground | shared, hydrology, region |

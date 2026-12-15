@@ -21,11 +21,11 @@
 
 use bevy::prelude::*;
 use serde::Deserialize;
-use serde_json::{Map, Value};
 
 use super::models::{Lod, Model, jitter};
 use super::parts::{face, prism, triangulate};
 use crate::geometry::Builder;
+use timefly_core::landmarks::params::sites::IncaTerraces;
 
 /// The surveyed sites, by name.
 const SITES: &[(&str, &str)] = &[(
@@ -68,23 +68,6 @@ const FLARE_DROP_M: f32 = 100.0;
 const FLARE_ROWS: [f32; 5] = [0.1, 0.3, 0.5, 0.7, 0.9];
 /// The ground's colliders are blocks this many cells on a side.
 const COLLIDER_CELLS: usize = 5;
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Stage {
-    site: String,
-    #[serde(default)]
-    roofs: bool,
-    #[serde(default)]
-    overgrown: bool,
-    #[serde(default)]
-    seed: u32,
-    /// The drawn ground's height at the footprint's two ends, which the shell adds to every
-    /// fixed landmark's params. The site carries its own ground and flare, so it goes unused,
-    /// but refusing it would leave the site undrawn in the game.
-    #[serde(default, rename = "approach_end_m")]
-    _approach_end_m: Option<[f32; 2]>,
-}
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -530,8 +513,7 @@ fn colliders(m: &mut Model, g: &Ground) {
 }
 
 /// An Inca site from its surveyed ground, walls and houses.
-pub fn terraces(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let stage: Stage = serde_json::from_value(Value::Object(params.clone())).ok()?;
+pub fn terraces(stage: &IncaTerraces, lod: Lod) -> Option<Model> {
     let site = Site::named(&stage.site)?;
     let stride = match lod {
         Lod::Full => 1,

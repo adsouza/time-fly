@@ -1,0 +1,312 @@
+//! Modern landmarks drawn from their own measurements: towers in setbacks, lattice towers,
+//! shell roofs, parks, stadiums, a radio telescope, open pits and the landmarks whose stages
+//! differ by a few switches.
+use crate::landmarks::stadiums;
+use serde::Deserialize;
+
+fn yes() -> bool {
+    true
+}
+
+/// A building in setbacks, or a site of several (`setback_tower`).
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct SetbackTower {
+    /// Each `[x0, x1, z0, z1, y0, y1]`, and a hipped roof's height as a seventh.
+    #[serde(default)]
+    pub tiers: Vec<Vec<f32>>,
+    #[serde(default)]
+    pub facade: Option<Cladding>,
+    /// The window bays' spacing; none, no windows.
+    #[serde(default)]
+    pub bay_m: Option<f32>,
+    /// The floors' height, for punched windows.
+    #[serde(default)]
+    pub floor_m: Option<f32>,
+    /// Each `[x, z, y0, y1, r0, r1]`.
+    #[serde(default)]
+    pub spires: Vec<[f32; 6]>,
+    /// Glass towers, each `[x, z, y0, y1, side0, side1, deg0, deg1]`.
+    #[serde(default)]
+    pub twists: Vec<[f32; 8]>,
+    /// Memorial pools, each `[x, z, side, void]`.
+    #[serde(default)]
+    pub pools: Vec<[f32; 4]>,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Cladding {
+    Limestone,
+    RedBrick,
+    Aluminium,
+    Rubble,
+    Hoarding,
+}
+
+/// A wrought-iron lattice tower (the Eiffel Tower, Tokyo Tower, Blackpool's).
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct LatticeTower {
+    /// The outline's half-width by height, `[y, half]` rising.
+    pub outer_m: Vec<[f32; 2]>,
+    /// The legs' depth by height, `[y, depth]` rising.
+    pub leg_m: Vec<[f32; 2]>,
+    pub braced_from_m: f32,
+    /// Each floor `[height, half-width, depth, frieze]`.
+    pub floors_m: Vec<[f32; 4]>,
+    /// The arches under the first floor `[spring, crown]` (none or one).
+    #[serde(default)]
+    pub arch_m: Vec<[f32; 2]>,
+    pub top_m: f32,
+    /// What rises over the top, each `[base, top, radius]`.
+    #[serde(default)]
+    pub masts_m: Vec<[f32; 3]>,
+    /// The third floor's cabin `[floor, height, half-width]` (none or one).
+    #[serde(default)]
+    pub cabin_m: Vec<[f32; 3]>,
+    /// How high it stands while being built.
+    #[serde(default)]
+    pub built_m: Option<f32>,
+    #[serde(default)]
+    pub staging: bool,
+    pub paint: LatticePaint,
+    #[serde(default)]
+    pub aviation_bands: Option<u8>,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum LatticePaint {
+    AviationOrange,
+    VenetianRed,
+    OchreBrown,
+    GradedYellow,
+    YellowBrown,
+    RedBrown,
+    EiffelBrown,
+    GoldenBrown,
+}
+
+/// The Sydney Opera House and the fort and tram depot before it (`shell_house`).
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct ShellHouse {
+    #[serde(default)]
+    pub site: ShellSite,
+    pub podium_m: Vec<[f32; 2]>,
+    /// Bennelong Point's outline.
+    #[serde(default)]
+    pub point_m: Option<Vec<[f32; 2]>>,
+    pub podium_height_m: f32,
+    pub sphere_radius_m: f32,
+    pub halls: Vec<ShellHall>,
+    pub shells: Vec<Shell>,
+    /// The fort or depot `[x, z]` and its `[length, width]`.
+    #[serde(default)]
+    pub old_at_m: Option<[f32; 2]>,
+    #[serde(default)]
+    pub old_size_m: Option<[f32; 2]>,
+    /// The shares of the podium and of the roofs built (0 to 1).
+    #[serde(default)]
+    pub podium_built: Option<f32>,
+    #[serde(default)]
+    pub shells_built: Option<f32>,
+    #[serde(default = "yes")]
+    pub glass: bool,
+}
+
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum ShellSite {
+    #[default]
+    House,
+    Fort,
+    Depot,
+}
+
+/// A hall's axis.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct ShellHall {
+    pub at_m: [f32; 2],
+    pub yaw_deg: f32,
+}
+
+/// One pair of shell halves over a hall.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Shell {
+    pub hall: u32,
+    pub ridge_m: [f32; 2],
+    pub heights_m: [f32; 2],
+    pub pedestal_m: [f32; 2],
+    #[serde(default)]
+    pub mouth: Mouth,
+}
+
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Mouth {
+    #[default]
+    Glass,
+    Louvre,
+}
+
+/// A city park (Central Park, Hyde Park).
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Park {
+    pub half_m: [f32; 2],
+    #[serde(default)]
+    pub seed: u32,
+    /// Trees along the edge every so many metres.
+    #[serde(default)]
+    pub edge_trees_m: Option<f32>,
+    /// Trees scattered over the lawns.
+    #[serde(default)]
+    pub scatter: u32,
+    #[serde(default)]
+    pub waters: Vec<[f32; 6]>,
+    #[serde(default)]
+    pub lawns: Vec<[f32; 4]>,
+    #[serde(default)]
+    pub woods: Vec<[f32; 5]>,
+    #[serde(default)]
+    pub water_outlines: Vec<Outline>,
+    #[serde(default)]
+    pub lawn_outlines: Vec<Outline>,
+}
+
+/// A surveyed outline in a park.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Outline {
+    #[serde(default)]
+    pub name: Option<String>,
+    pub ring: Vec<[f32; 2]>,
+    /// A stone rim round a pond.
+    #[serde(default)]
+    pub rim: bool,
+}
+
+/// A stadium, from the stadium table ([`stadiums::entry`]) or a landmark stage.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Stadium {
+    /// The venue's id, for its surveyed plan.
+    #[serde(default)]
+    pub venue: String,
+    pub style: stadiums::Style,
+    pub state: StadiumState,
+    pub length_m: f32,
+    pub width_m: f32,
+    #[serde(default)]
+    pub seed: u32,
+    #[serde(default)]
+    pub capacity: Option<u32>,
+    /// The ground as first built, before a remodelling.
+    #[serde(default)]
+    pub original: bool,
+    /// A surveyed dome's overall height.
+    #[serde(default)]
+    pub height_m: Option<f32>,
+    /// The superellipse power that fits a dome's outline to the mapped area.
+    #[serde(default)]
+    pub outline_power: Option<f32>,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum StadiumState {
+    Standing,
+    Ruined,
+    /// Pulled down (the stage the region leaves out).
+    Gone,
+}
+
+/// A radio telescope's dish hung in a karst sinkhole (Arecibo).
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Reflector {
+    pub radius_m: f32,
+    pub sag_m: f32,
+    pub focus_m: f32,
+    pub towers: u32,
+    #[serde(default)]
+    pub collapsed: bool,
+    #[serde(default)]
+    pub gregorian: bool,
+    /// The karst sinkhole the core grades the ground into: `[radius, rim, natural floor, dug
+    /// floor]` (m).
+    #[serde(default)]
+    pub karst_basin_m: Option<[f32; 4]>,
+    pub tower_sites_m: Vec<[f32; 2]>,
+}
+
+/// An open-pit mine.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct OpenPit {
+    /// Half-length, half-width and surveyed depth.
+    pub pit_m: [f32; 3],
+    #[serde(default)]
+    pub rock: Option<PitRock>,
+    #[serde(default)]
+    pub excavator: bool,
+    /// Surveyed radii of the worked benches.
+    #[serde(default)]
+    pub work_radii: Option<Vec<f32>>,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum PitRock {
+    Copper,
+    Lignite,
+}
+
+/// The Place de l'Étoile.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Etoile {
+    pub avenues: bool,
+    pub tomb: bool,
+}
+
+/// The Chrysler Building, rising or completed.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Chrysler {
+    pub completed: bool,
+}
+
+/// A great Buddha in its hall (Nara, Kamakura).
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Daibutsu {
+    pub hall_width_m: f32,
+    #[serde(default)]
+    pub nara: bool,
+    #[serde(default)]
+    pub damaged: bool,
+}
+
+/// The Ponte Vecchio.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct PonteVecchio {
+    #[serde(default)]
+    pub timber: bool,
+    #[serde(default)]
+    pub corridor: bool,
+}
+
+/// The Guggenheim in New York.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct GuggenheimNy {
+    pub annex_m: f32,
+    #[serde(default)]
+    pub lobby: bool,
+}

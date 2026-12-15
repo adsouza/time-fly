@@ -1,4 +1,12 @@
 use super::*;
+use crate::landmarks::models::ShippedJson;
+use serde_json::{Map, Value};
+
+/// [`super::lattice_tower`] from JSON params, `None` where they don't parse.
+fn lattice_tower(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, _) = crate::landmarks::models::from_json(p)?;
+    super::lattice_tower(&t, lod)
+}
 
 fn entry() -> &'static timefly_core::landmarks::table::Entry {
     timefly_core::landmarks::table::shipped()
@@ -14,8 +22,7 @@ fn stage(year: i32) -> Map<String, Value> {
         .iter()
         .find(|s| s.from == year)
         .expect("a stage from that year")
-        .params
-        .clone()
+        .json()
 }
 
 fn model(year: i32, lod: Lod) -> Model {
@@ -105,18 +112,22 @@ fn the_paint_follows_the_campaigns_and_grades_where_it_was_graded() {
             .map(|(c, _)| c)
             .collect()
     };
-    let paint_of = |name| paint(name).unwrap();
+    let paint_of = |name: &str| paint(serde_json::from_value(Value::from(name)).unwrap());
     // Uniform paints: one tower colour.
     assert!(colours(1889).contains(&paint_of("venetian_red").0));
     assert!(colours(1907).contains(&paint_of("yellow_brown").0));
     // The 1899 yellows step paler up the tower; 1968's brown darkens to the base.
-    let t = Tower::from_params(&stage(1899)).unwrap();
+    let t = crate::landmarks::models::from_json(&stage(1899))
+        .and_then(|(t, _)| Tower::from_params(&t))
+        .unwrap();
     let (low, high) = (t.colour(10.0), t.colour(290.0));
     assert!(
         high.iter().map(|&c| u32::from(c)).sum::<u32>()
             > low.iter().map(|&c| u32::from(c)).sum::<u32>()
     );
-    let t = Tower::from_params(&stage(1968)).unwrap();
+    let t = crate::landmarks::models::from_json(&stage(1968))
+        .and_then(|(t, _)| Tower::from_params(&t))
+        .unwrap();
     assert_ne!(t.colour(10.0), t.colour(150.0));
     assert_ne!(t.colour(150.0), t.colour(290.0));
 }

@@ -1,6 +1,14 @@
 use timefly_core::landmarks::table::shipped;
 
 use super::*;
+use crate::landmarks::models::ShippedJson;
+use serde_json::{Map, Value};
+
+/// [`super::surveyed_parts`] from JSON params, `None` where they don't parse.
+fn surveyed_parts(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, _) = crate::landmarks::models::from_json(p)?;
+    super::surveyed_parts(&t, lod)
+}
 
 fn stage(from: i32) -> Map<String, Value> {
     shipped()
@@ -12,8 +20,7 @@ fn stage(from: i32) -> Map<String, Value> {
         .iter()
         .find(|s| s.from == from)
         .expect("that stage")
-        .params
-        .clone()
+        .json()
 }
 
 fn top(m: &Model) -> f32 {
@@ -42,7 +49,7 @@ fn every_stage_builds_inside_its_footprint() {
     let [l, w] = e.footprint.rect;
     for s in &e.stages {
         for lod in [Lod::Full, Lod::Mid, Lod::Far] {
-            let m = surveyed_parts(&s.params, lod).unwrap_or_else(|| panic!("{}", s.from));
+            let m = surveyed_parts(&s.json(), lod).unwrap_or_else(|| panic!("{}", s.from));
             assert!(
                 m.triangles()
                     .flatten()
@@ -122,8 +129,7 @@ fn st_pauls(from: i32) -> Map<String, Value> {
         .iter()
         .find(|s| s.from == from)
         .expect("that stage")
-        .params
-        .clone()
+        .json()
 }
 
 #[test]
@@ -136,7 +142,7 @@ fn st_pauls_builds_inside_its_footprint() {
     let [l, w] = e.footprint.rect;
     for s in &e.stages {
         for lod in [Lod::Full, Lod::Mid, Lod::Far] {
-            let m = surveyed_parts(&s.params, lod).unwrap_or_else(|| panic!("{}", s.from));
+            let m = surveyed_parts(&s.json(), lod).unwrap_or_else(|| panic!("{}", s.from));
             assert!(
                 m.triangles()
                     .flatten()

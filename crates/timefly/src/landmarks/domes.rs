@@ -19,10 +19,10 @@
 
 use bevy::prelude::*;
 use serde::Deserialize;
-use serde_json::{Map, Value};
 use timefly_core::deep_time::CalendarYear;
+use timefly_core::landmarks::params::sites::SiteYear;
 
-use super::models::{Lod, Model, num, text};
+use super::models::{Lod, Model};
 use super::parts::{face, lathe, prism};
 
 /// The surveyed sites, by name.
@@ -230,9 +230,9 @@ fn gable(m: &mut Model, q: &[Vec2], eaves: f32, top: f32, colour: [u8; 3]) {
 }
 
 /// Params: `site`, `year` (the stage's own: which parts stand and the walls' colour).
-pub fn surveyed_parts(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let site = Site::named(text(params, "site")?)?;
-    let year = CalendarYear(num(params, "year")? as i32);
+pub fn surveyed_parts(st: &SiteYear, lod: Lod) -> Option<Model> {
+    let site = Site::named(&st.site)?;
+    let year = st.year;
     let walls = site
         .walls
         .iter()

@@ -1,4 +1,12 @@
 use super::*;
+use crate::landmarks::models::ShippedJson;
+use serde_json::{Map, Value};
+
+/// [`super::abbey_mount`] from JSON params, `None` where they don't parse.
+fn abbey_mount(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, _) = crate::landmarks::models::from_json(p)?;
+    super::abbey_mount(&t, lod)
+}
 
 fn entry() -> &'static timefly_core::landmarks::table::Entry {
     timefly_core::landmarks::table::shipped()
@@ -14,8 +22,7 @@ fn stage(year: i32) -> Map<String, Value> {
         .iter()
         .find(|s| s.from.chronology() == year)
         .expect("a stage from that year")
-        .params
-        .clone()
+        .json()
 }
 
 fn model(year: i32, lod: Lod) -> Model {
@@ -37,7 +44,9 @@ fn hits(m: &Model, p: Vec3) -> bool {
 
 #[test]
 fn the_rock_rises_from_its_shore_to_the_summit_and_the_spire_to_170_m() {
-    let mt = Mount::from_params(&stage(1897)).unwrap();
+    let mt = crate::landmarks::models::from_json(&stage(1897))
+        .and_then(|(t, _)| Mount::from_params(&t))
+        .unwrap();
     assert_eq!(mt.ground(mt.rock.summit), 79.0);
     // Its foot at nearly every shore point (a cove's shore lies under the flank beyond it).
     let feet = mt
@@ -63,7 +72,9 @@ fn the_rock_rises_from_its_shore_to_the_summit_and_the_spire_to_170_m() {
 
 #[test]
 fn the_abbey_stands_on_the_summit_and_the_village_down_the_south_east_slope() {
-    let mt = Mount::from_params(&stage(1897)).unwrap();
+    let mt = crate::landmarks::models::from_json(&stage(1897))
+        .and_then(|(t, _)| Mount::from_params(&t))
+        .unwrap();
     // The houses stand lower than the abbey church's floor, mostly east of the summit.
     let east = mt.houses.iter().filter(|h| h[1] > mt.rock.summit.y).count();
     assert!(
@@ -93,7 +104,8 @@ fn the_stages_follow_the_abbey_s_history() {
     assert!(stage(1421).get("walls_m").is_some());
     // The nave loses its west bays in 1780.
     let nave = |year| {
-        Mount::from_params(&stage(year))
+        crate::landmarks::models::from_json(&stage(year))
+            .and_then(|(t, _)| Mount::from_params(&t))
             .unwrap()
             .blocks
             .iter()

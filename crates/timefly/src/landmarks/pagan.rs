@@ -4,7 +4,7 @@
 //! Model space as [`super::models`]: `+x` along the entry's yaw (north), `+z` across it, `+y`
 //! up from the entry's fixed height. The plain is drawn by the terrain, and each monument
 //! stands on its own ground: the shell passes the drawn ground over the footprint
-//! (`ground_grid_m`, [`super::injected`]) and each monument is seated on the lowest of its
+//! ([`super::Seat::ground`]) and each monument is seated on the lowest of its
 //! middle and corners, on a plinth reaching down a little further. Each monument is a row
 //! `[x, z, kind, side, height, finish, yaw_deg]` of its cell in the site file:
 //!
@@ -24,11 +24,12 @@ use std::collections::HashMap;
 
 use bevy::prelude::*;
 use serde::Deserialize;
-use serde_json::{Map, Value};
 
+use super::Seat;
 use super::models::{Lod, Model, jitter};
 use super::parts::lathe;
 use crate::geometry::Builder;
+use timefly_core::landmarks::params::sites::TempleField;
 
 /// The surveyed sites, by name.
 const SITES: &[(&str, &str)] = &[(
@@ -48,51 +49,6 @@ const PLINTH_M: f32 = 1.5;
 const LESSER_M: f32 = 30.0;
 /// Of a ruined monument's spire, the share of its height that still stands.
 const RUIN_KEEP: f32 = 0.72;
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Stage {
-    site: String,
-    cell: String,
-    #[serde(default)]
-    seed: u32,
-    #[serde(default)]
-    ruin_share: f32,
-    /// Asks the shell for the ground grid.
-    #[serde(default, rename = "ground_step_m")]
-    _ground_step_m: Option<f32>,
-    /// The drawn ground at the footprint's ends, which the shell adds to every fixed
-    /// landmark's params: unused, each monument reads the ground grid.
-    #[serde(default, rename = "approach_end_m")]
-    _approach_end_m: Option<[f32; 2]>,
-    #[serde(default)]
-    ground_grid_m: Option<GroundGrid>,
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-pub(super) struct GroundGrid {
-    origin_m: [f32; 2],
-    step_m: f32,
-    cols: usize,
-    rows: usize,
-    heights_m: Vec<f32>,
-}
-
-impl GroundGrid {
-    /// The drawn ground (m over the base) at `(x, z)`, bilinear, clamped to the grid.
-    pub(super) fn at(&self, x: f32, z: f32) -> f32 {
-        if self.cols < 2 || self.rows < 2 || self.heights_m.len() < self.cols * self.rows {
-            return 0.0;
-        }
-        let fx = ((x - self.origin_m[0]) / self.step_m).clamp(0.0, (self.cols - 1) as f32 - 1e-4);
-        let fz = ((z - self.origin_m[1]) / self.step_m).clamp(0.0, (self.rows - 1) as f32 - 1e-4);
-        let (i, j) = (fx as usize, fz as usize);
-        let (u, v) = (fx - i as f32, fz - j as f32);
-        let h = |a: usize, b: usize| self.heights_m[(j + b) * self.cols + i + a];
-        (h(0, 0) * (1.0 - u) + h(1, 0) * u) * (1.0 - v) + (h(0, 1) * (1.0 - u) + h(1, 1) * u) * v
-    }
-}
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -301,11 +257,10 @@ fn temple(m: &mut Model, c: Vec2, side: f32, y: f32, top: f32, look: &Look, lod:
 }
 
 /// One cell of Bagan's monuments.
-pub fn temple_field(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let st: Stage = serde_json::from_value(Value::Object(params.clone())).ok()?;
+pub fn temple_field(st: &TempleField, seat: &Seat, lod: Lod) -> Option<Model> {
     let site = Site::named(&st.site)?;
     let rows = site.cells.get(&st.cell)?;
-    let ground = |x: f32, z: f32| st.ground_grid_m.as_ref().map_or(0.0, |g| g.at(x, z));
+    let ground = |x: f32, z: f32| seat.ground.as_ref().map_or(0.0, |g| g.at(x, z));
     let mut m = Model::default();
     for (k, row) in rows.iter().enumerate() {
         let side = row.side;

@@ -23,12 +23,11 @@
 //!   `built_m`, cut flat, without its pinnacle.
 
 use bevy::prelude::*;
-use serde::Deserialize;
-use serde_json::{Map, Value};
 
 use super::models::{Lod, Model, jitter};
 use super::parts::{block, face, lathe, prism};
 use crate::geometry::Builder;
+use timefly_core::landmarks::params::gaudi::{Apse, Body, Church, Facade, Kind, Stone, Tower};
 
 /// The Nativity's Montjuïc sandstone, darkened by a century of the city's air; the Passion's
 /// paler stone; the nave's and the central towers' new stone.
@@ -52,15 +51,12 @@ const APSE_PINNACLE_M: [f32; 2] = [1.6, 12.0];
 /// The central nave's half width (m): the outer aisles stand lower either side of it.
 const NAVE_HALF_M: f32 = 7.5;
 
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-enum Stone {
-    Nativity,
-    Passion,
-    New,
+/// How a material is drawn.
+trait Look {
+    fn colour(self) -> [u8; 3];
 }
 
-impl Stone {
+impl Look for Stone {
     fn colour(self) -> [u8; 3] {
         match self {
             Stone::Nativity => NATIVITY,
@@ -70,132 +66,43 @@ impl Stone {
     }
 }
 
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-enum Kind {
-    Apostle,
-    Evangelist,
-    Mary,
-    Jesus,
-}
+/// Whether the parsed parameters are well formed (sizes and orders the types cannot say).
+fn valid(c: &Church) -> bool {
+    let ok = |v: f32| v.is_finite() && v > 0.0;
+    let body_ok = |b: &Body| {
+        b.x_m[0] < b.x_m[1]
+            && b.x_m.iter().all(|v| v.is_finite())
+            && ok(b.half_m)
+            && ok(b.wall_m)
+            && b.clerestory_m
+                .is_none_or(|[c, r]| ok(c) && c >= b.wall_m && r >= c)
+    };
 
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Apse {
-    /// The half disc's centre on the axis, and its radius (m).
-    centre_x_m: f32,
-    radius_m: f32,
-    wall_m: f32,
-    chapels: usize,
-    /// The vault's roof over the apse (m), once built.
-    #[serde(default)]
-    roof_m: Option<f32>,
-    stone: Stone,
-}
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Body {
-    /// Its extent along the axis, and its half width across it (m).
-    x_m: [f32; 2],
-    half_m: f32,
-    /// How far its middle lies off the axis it runs across (m): the transept's along the nave.
-    #[serde(default)]
-    centre_m: f32,
-    /// The outer aisles' walls (m).
-    wall_m: f32,
-    /// The central nave's clerestory and its roof's ridge (m), once vaulted.
-    #[serde(default)]
-    clerestory_m: Option<[f32; 2]>,
-    /// Only the outer walls stand, to `wall_m`.
-    #[serde(default)]
-    open: bool,
-}
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Facade {
-    /// The porch's outer face across the axis (m; negative for the Nativity side), its span
-    /// along the axis and its depth inward.
-    z_m: f32,
-    x_m: [f32; 2],
-    depth_m: f32,
-    /// The porch's height and the gable's peak over its middle (m).
-    porch_m: f32,
-    gable_m: f32,
-    stone: Stone,
-}
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Tower {
-    at_m: [f32; 2],
-    kind: Kind,
-    radius_m: f32,
-    top_m: f32,
-    /// Still rising: how high it stands (m), cut flat, without its pinnacle.
-    #[serde(default)]
-    built_m: Option<f32>,
-    stone: Stone,
-}
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Church {
-    #[serde(default)]
-    apse: Option<Apse>,
-    #[serde(default)]
-    nave: Option<Body>,
-    #[serde(default)]
-    transept: Option<Body>,
-    /// The crossing's stepped mass, `[top, half]` from its foot up (m).
-    #[serde(default)]
-    crossing_m: Vec<[f32; 2]>,
-    #[serde(default)]
-    facades: Vec<Facade>,
-    #[serde(default)]
-    towers: Vec<Tower>,
-}
-
-impl Church {
-    fn from_params(params: &Map<String, Value>) -> Option<Self> {
-        let c: Self = serde_json::from_value(Value::Object(params.clone())).ok()?;
-        let ok = |v: f32| v.is_finite() && v > 0.0;
-        let body_ok = |b: &Body| {
-            b.x_m[0] < b.x_m[1]
-                && b.x_m.iter().all(|v| v.is_finite())
-                && ok(b.half_m)
-                && ok(b.wall_m)
-                && b.clerestory_m
-                    .is_none_or(|[c, r]| ok(c) && c >= b.wall_m && r >= c)
-        };
-        let sane = c.apse.as_ref().is_none_or(|a| {
-            a.centre_x_m.is_finite()
-                && ok(a.radius_m)
-                && ok(a.wall_m)
-                && (1..=16).contains(&a.chapels)
-                && a.roof_m.is_none_or(|r| r >= a.wall_m)
-        }) && c.nave.as_ref().is_none_or(body_ok)
-            && c.transept.as_ref().is_none_or(body_ok)
-            && c.crossing_m
-                .windows(2)
-                .all(|w| w[1][0] > w[0][0] && w[1][1] <= w[0][1])
-            && c.crossing_m.iter().all(|&[y, h]| ok(y) && ok(h))
-            && c.facades.iter().all(|f| {
-                f.z_m.is_finite()
-                    && f.x_m[0] < f.x_m[1]
-                    && ok(f.depth_m)
-                    && ok(f.porch_m)
-                    && f.gable_m >= f.porch_m
-            })
-            && c.towers.iter().all(|t| {
-                t.at_m.iter().all(|v| v.is_finite())
-                    && ok(t.radius_m)
-                    && ok(t.top_m)
-                    && t.built_m.is_none_or(|b| ok(b) && b < t.top_m)
-            });
-        sane.then_some(c)
-    }
+    c.apse.as_ref().is_none_or(|a| {
+        a.centre_x_m.is_finite()
+            && ok(a.radius_m)
+            && ok(a.wall_m)
+            && (1..=16).contains(&a.chapels)
+            && a.roof_m.is_none_or(|r| r >= a.wall_m)
+    }) && c.nave.as_ref().is_none_or(body_ok)
+        && c.transept.as_ref().is_none_or(body_ok)
+        && c.crossing_m
+            .windows(2)
+            .all(|w| w[1][0] > w[0][0] && w[1][1] <= w[0][1])
+        && c.crossing_m.iter().all(|&[y, h]| ok(y) && ok(h))
+        && c.facades.iter().all(|f| {
+            f.z_m.is_finite()
+                && f.x_m[0] < f.x_m[1]
+                && ok(f.depth_m)
+                && ok(f.porch_m)
+                && f.gable_m >= f.porch_m
+        })
+        && c.towers.iter().all(|t| {
+            t.at_m.iter().all(|v| v.is_finite())
+                && ok(t.radius_m)
+                && ok(t.top_m)
+                && t.built_m.is_none_or(|b| ok(b) && b < t.top_m)
+        })
 }
 
 /// The ring of `n` sides used for a lathe at each level of detail.
@@ -617,8 +524,10 @@ fn facade(m: &mut Model, f: &Facade, lod: Lod) {
 }
 
 /// The Sagrada Família at one stage (see the module docs).
-pub fn sagrada_familia(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let c = Church::from_params(params)?;
+pub fn sagrada_familia(c: &Church, lod: Lod) -> Option<Model> {
+    if !valid(c) {
+        return None;
+    }
     let mut m = Model::default();
     if let Some(a) = &c.apse {
         apse(&mut m, a, lod);

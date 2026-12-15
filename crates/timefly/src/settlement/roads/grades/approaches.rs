@@ -24,7 +24,7 @@ pub(super) struct Landing {
 // Rail-only spans use railways::crossing_track. Aqueducts have no road
 // until the separate Pitot carriageway at Pont du Gard.
 fn landings(p: &Placed, mut emit: impl FnMut(Landing)) {
-    let phase = p.stage.params.get("phase").and_then(|v| v.as_str());
+    let phase = p.stage.params.phase();
     if phase == Some("gap") {
         return;
     }

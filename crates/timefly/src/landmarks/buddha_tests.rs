@@ -1,6 +1,14 @@
 use timefly_core::landmarks::table::shipped;
 
 use super::*;
+use crate::landmarks::models::ShippedJson;
+use serde_json::{Map, Value};
+
+/// [`super::cliff_buddha`] from JSON params, `None` where they don't parse.
+fn cliff_buddha(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, _) = crate::landmarks::models::from_json(p)?;
+    super::cliff_buddha(&t, lod)
+}
 
 fn entry() -> &'static timefly_core::landmarks::table::Entry {
     shipped()
@@ -16,8 +24,7 @@ fn stage(from: i32) -> Map<String, Value> {
         .iter()
         .find(|s| s.from == from)
         .expect("that stage")
-        .params
-        .clone()
+        .json()
 }
 
 fn colours(m: &Model) -> Vec<[u8; 3]> {
@@ -39,7 +46,7 @@ fn every_stage_builds_inside_its_footprint() {
     let [l, w] = entry().footprint.rect;
     for s in &entry().stages {
         for lod in [Lod::Full, Lod::Mid, Lod::Far] {
-            let m = cliff_buddha(&s.params, lod).unwrap_or_else(|| panic!("{}", s.from));
+            let m = cliff_buddha(&s.json(), lod).unwrap_or_else(|| panic!("{}", s.from));
             assert!(
                 m.triangles()
                     .flatten()

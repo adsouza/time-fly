@@ -12,9 +12,10 @@
 //! the middle of the two ends, not of the main span.
 
 use bevy::prelude::*;
-use serde_json::{Map, Value};
+use timefly_core::landmarks::params::bridges::{SuspensionBridge, SuspensionPaint, TowerStyle};
 
-use super::models::{Lod, Model, num, text};
+use super::Seat;
+use super::models::{Lod, Model};
 use super::parts::{block, face, slab, wire};
 use crate::geometry::Builder;
 
@@ -137,85 +138,67 @@ struct Bridge {
     shift: f32,
 }
 
-pub(super) fn pair(params: &Map<String, Value>, key: &str) -> Option<[f32; 2]> {
-    let a = params.get(key)?.as_array()?;
-    match a.as_slice() {
-        [x, y] => Some([x.as_f64()? as f32, y.as_f64()? as f32]),
-        _ => None,
-    }
-}
-
-pub(super) fn list(params: &Map<String, Value>, key: &str) -> Option<Vec<f32>> {
-    params
-        .get(key)?
-        .as_array()?
-        .iter()
-        .map(|v| v.as_f64().map(|x| x as f32))
-        .collect()
-}
-
 // Track samples use the very same camber, model shift and approach grades
-// as the mesh. Parse the injected parameters just once per railway build.
-pub(crate) fn rail_profile(params: &Map<String, Value>) -> Option<impl Fn(f32) -> f32 + use<>> {
-    let bridge = Bridge::from_params(params)?;
+// as the mesh. Build the bridge just once per railway build.
+pub(crate) fn rail_profile(
+    params: &SuspensionBridge,
+    seat: &Seat,
+) -> Option<impl Fn(f32) -> f32 + use<>> {
+    let bridge = Bridge::from_params(params, seat)?;
     Some(move |x| bridge.road(x - bridge.shift))
 }
 
 impl Bridge {
-    fn from_params(params: &Map<String, Value>) -> Option<Bridge> {
-        let main = num(params, "main_span_m")?;
-        let sides = pair(params, "side_spans_m")?;
-        let approaches = pair(params, "approaches_m")?;
-        let style = match text(params, "style").unwrap_or("masonry") {
-            "masonry" => Style::Masonry,
-            "steel" => Style::Steel,
-            _ => return None,
+    fn from_params(params: &SuspensionBridge, seat: &Seat) -> Option<Bridge> {
+        let main = params.main_span_m;
+        let sides = params.side_spans_m;
+        let approaches = params.approaches_m;
+        let style = match params.style {
+            TowerStyle::Masonry => Style::Masonry,
+            TowerStyle::Steel => Style::Steel,
         };
-        let paint = match text(params, "paint") {
-            None | Some("tan") if style == Style::Masonry => STEEL,
-            Some("tan") => STEEL,
-            Some("international_orange") => INTERNATIONAL_ORANGE,
-            Some("grey") => super::arches::BRIDGE_GREY,
-            _ => return None,
+        let paint = match params.paint {
+            None if style == Style::Masonry => STEEL,
+            Some(SuspensionPaint::Tan) => STEEL,
+            Some(SuspensionPaint::InternationalOrange) => INTERNATIONAL_ORANGE,
+            Some(SuspensionPaint::Grey) => super::arches::BRIDGE_GREY,
+            None => return None,
         };
-        let [tl, tw] = pair(params, "tower_m")?;
+        let [tl, tw] = params.tower_m;
         let [aw, ah] = match style {
-            Style::Masonry => pair(params, "arch_m")?,
+            Style::Masonry => params.arch_m?,
             Style::Steel => [1.0, 1.0],
         };
         let (leg, struts) = match style {
             Style::Masonry => (0.0, Vec::new()),
-            Style::Steel => (num(params, "leg_m")?, list(params, "struts_m")?),
+            Style::Steel => (params.leg_m?, params.struts_m.clone()?),
         };
-        let anchorage = list(params, "anchorage_m")?;
-        let &[al, ac, aht] = anchorage.as_slice() else {
-            return None;
-        };
+        let [al, ac, aht] = params.anchorage_m;
         let mut b = Bridge {
             style,
             paint,
             leg,
             struts,
-            suspender_step: num(params, "suspender_step_m").unwrap_or(SUSPENDER_STEP_M),
-            viaduct_piers: match params.get("viaduct_piers_m") {
-                None => None,
-                Some(_) => Some(list(params, "viaduct_piers_m")?),
-            },
+            suspender_step: params.suspender_step_m.unwrap_or(SUSPENDER_STEP_M),
+            viaduct_piers: params.viaduct_piers_m.clone(),
             main,
             sides,
             approaches,
-            ends: pair(params, "approach_end_m").unwrap_or([8.0, 8.0]),
-            tower_h: num(params, "tower_height_m")?,
+            ends: seat
+                .approach_end_m
+                .or(params.approach_end_m)
+                .unwrap_or([8.0, 8.0]),
+            tower_h: params.tower_height_m,
             tower: Vec2::new(tl, tw),
             arch: Vec2::new(aw, ah),
-            clearance: num(params, "clearance_m")?,
-            deck_w: num(params, "deck_width_m")?,
-            truss: num(params, "truss_m").unwrap_or(6.0),
-            sag: num(params, "cable_sag_m")?,
+            clearance: params.clearance_m,
+            deck_w: params.deck_width_m,
+            truss: params.truss_m.unwrap_or(6.0),
+            sag: params.cable_sag_m,
             anchorage: Vec3::new(al, ac, aht),
-            cables: list(params, "cables_m")?,
-            stay_reach: num(params, "stay_reach_m").unwrap_or(0.0),
-            stays: num(params, "stays_per_side").unwrap_or(0.0) as u32,
+            cables: params.cables_m.clone(),
+            stay_reach: params.stay_reach_m,
+            stays: params.stays_per_side,
             shift: 0.0,
         };
         let valid = [
@@ -446,8 +429,8 @@ pub(super) fn ribbon(
 /// `leg_m` (each leg's width across) and `struts_m` (the portal struts' heights) in place of
 /// `arch_m`, `paint` (`international_orange`, `tan` or `grey`) and optionally `viaduct_piers_m` (where
 /// the approach viaducts' piers stand, metres from mid-span; evenly spaced without it).
-pub fn suspension_bridge(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let br = Bridge::from_params(params)?;
+pub fn suspension_bridge(params: &SuspensionBridge, seat: &Seat, lod: Lod) -> Option<Model> {
+    let br = Bridge::from_params(params, seat)?;
     let mut m = Model::default();
     towers(&mut m, &br, lod);
     anchorages_and_approaches(&mut m, &br, lod);

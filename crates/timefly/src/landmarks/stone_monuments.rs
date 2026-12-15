@@ -1,13 +1,14 @@
 //! Monument geometry for the Roman arcade, domed sanctuaries, French cathedral and prehistoric sites.
+use super::GroundGrid;
+use super::Seat;
 use super::castles::{Colour, GOLD, PALE, WHITE, block, round, segment, taper};
 use super::historic_sanctuaries::{dome, sides};
-use super::models::{Lod, Model, jitter, num, text};
-use super::pagan::GroundGrid;
+use super::models::{Lod, Model, jitter};
 use super::parts::{face, slab};
 use super::river_temples::section;
 use bevy::prelude::*;
-use serde_json::{Map, Value};
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
+use timefly_core::landmarks::params::sites::StoneMonument;
 
 const LEAD: Colour = [104, 114, 125];
 const BRICK: Colour = [162, 122, 97];
@@ -552,7 +553,7 @@ fn rock_square(m: &mut Model, phase: &str, lod: Lod) {
 
 fn menhirs(
     m: &mut Model,
-    params: &Map<String, Value>,
+    params: &StoneMonument,
     lod: Lod,
     grid: Option<&GroundGrid>,
 ) -> Option<()> {
@@ -562,7 +563,7 @@ fn menhirs(
         serde_json::from_str(include_str!("../../assets/landmarks/carnac-menhirs.json"))
             .expect("mapped Carnac fields parse")
     });
-    let points = FIELDS.get(text(params, "field")?)?;
+    let points = FIELDS.get(params.field.as_deref()?)?;
     let (west, east) = (points.first()?[0], points.last()?[0]);
     for (i, &[x, z]) in points.iter().enumerate() {
         let p = Vec2::new(x, z);
@@ -810,16 +811,16 @@ fn arcade(m: &mut Model, x: f32, bay: f32, lower: f32, top: f32, depth: f32, lod
 
 fn segovia(
     m: &mut Model,
-    params: &Map<String, Value>,
+    params: &StoneMonument,
     lod: Lod,
     grid: Option<&GroundGrid>,
 ) -> Option<()> {
-    let len = num(params, "length")?;
-    let bays = num(params, "bays")? as usize;
-    let left = num(params, "start_height")?;
-    let right = num(params, "end_height")?;
+    let len = params.length?;
+    let bays = params.bays? as usize;
+    let left = params.start_height?;
+    let right = params.end_height?;
     let bay = len / bays as f32;
-    let double = num(params, "orders")? == 2.;
+    let double = params.orders? == 2;
     for i in 0..bays {
         let t = (i as f32 + 0.5) / bays as f32;
         let x = (t - 0.5) * len;
@@ -859,7 +860,7 @@ fn segovia(
                 Vec2::new(bay, 0.36),
             );
         }
-        if i == 0 && text(params, "phase") == Some("statue") {
+        if i == 0 && params.phase == "statue" {
             let p = Vec2::new(x - bay * 0.48, 1.8);
             block(m, WINDOW, p, deck - 3.8, deck - 0.8, Vec2::new(1.25, 0.24));
             round(
@@ -874,24 +875,20 @@ fn segovia(
     Some(())
 }
 
-pub fn build(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let site = text(params, "site")?;
-    let phase = text(params, "phase")?;
-    let grid: Option<GroundGrid> = params
-        .get("ground_grid_m")
-        .map(|v| serde_json::from_value(v.clone()))
-        .transpose()
-        .ok()?;
+pub fn build(params: &StoneMonument, seat: &Seat, lod: Lod) -> Option<Model> {
+    let site = params.site.as_str();
+    let phase = params.phase.as_str();
+    let grid = seat.ground.as_ref();
     let mut m = Model::default();
     match site {
         "pantheon-rome" => pantheon(&mut m, phase, lod),
         "notre-dame-paris" => notre_dame(&mut m, phase, lod),
         "dome-of-the-rock" => rock(&mut m, phase, lod),
         "rock-square" => rock_square(&mut m, phase, lod),
-        "carnac" => menhirs(&mut m, params, lod, grid.as_ref())?,
+        "carnac" => menhirs(&mut m, params, lod, grid)?,
         "newgrange" => newgrange(&mut m, phase, lod),
-        "newgrange-grounds" => newgrange_grounds(&mut m, grid.as_ref()),
-        "segovia" => segovia(&mut m, params, lod, grid.as_ref())?,
+        "newgrange-grounds" => newgrange_grounds(&mut m, grid),
+        "segovia" => segovia(&mut m, params, lod, grid)?,
         _ => return None,
     }
     m.batch_flat_parts();

@@ -30,6 +30,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, RwLock};
 use std::time::Duration;
 use timefly_core::deep_time::CalendarYear;
+use timefly_core::landmarks::params::Params;
 
 use bevy::math::{DVec2, DVec3};
 use bevy::platform::time::Instant;
@@ -475,7 +476,7 @@ impl SettlementSource {
             .with_canals(crate::region::canals::courses(), &grid.spec);
         let terrace_slopes = works
             .landmarks()
-            .filter(|p| p.stage.model == "terraced_water")
+            .filter(|p| matches!(p.stage.params, Params::TerracedWater(_)))
             .map(|p| (p.centre, p.half.length() + 150.))
             .collect();
         SettlementSource {
@@ -1760,8 +1761,8 @@ pub(super) fn landmark_clearings(
     // These meshes cover their own clearings. A surrounding rectangular
     // patch of grass would expose the footprint's corners beyond the rim.
     if matches!(
-        l.stage.model.as_str(),
-        "reflector" | "open_pit" | "terraced_water"
+        l.stage.params,
+        Params::Reflector(_) | Params::OpenPit(_) | Params::TerracedWater(_)
     ) {
         return Vec::new();
     }

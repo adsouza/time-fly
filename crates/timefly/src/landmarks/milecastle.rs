@@ -3,8 +3,8 @@
 use super::models::{Lod, Model};
 use super::parts::{face, slab};
 use bevy::prelude::*;
-use serde_json::{Map, Value};
 use timefly_core::landmarks::lines::CASTLE_NICK;
+use timefly_core::landmarks::params::sites::Year;
 
 const STONE: [[u8; 3]; 6] = [
     [105, 102, 88],
@@ -148,8 +148,8 @@ fn roof(m: &mut Model, centre: Vec2, length: f32, width: f32, eaves: f32, angle:
     m.extend_turned(gable, centre, angle);
 }
 
-pub(super) fn build(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let year = params.get("year")?.as_i64()?;
+pub(super) fn build(st: &Year, lod: Lod) -> Option<Model> {
+    let year = st.year;
     let p: Vec<_> = CASTLE_NICK
         .outline
         .iter()
@@ -314,7 +314,7 @@ mod tests {
             (1987, false),
         ] {
             let p = serde_json::json!({"year":year});
-            let m = build(p.as_object().unwrap(), Lod::Full).unwrap();
+            let m = build(&serde_json::from_value(p).unwrap(), Lod::Full).unwrap();
             let hits = |y| {
                 m.colliders.iter().any(|c| {
                     ((Vec3::new(gate.x, y, gate.y) - c.centre).abs() - c.half).max_element() <= 0.

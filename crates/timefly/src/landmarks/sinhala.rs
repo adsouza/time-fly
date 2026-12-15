@@ -26,11 +26,11 @@
 
 use bevy::prelude::*;
 use serde::Deserialize;
-use serde_json::{Map, Value};
 
 use super::models::{Lod, Model, jitter};
 use super::parts::{face, prism, triangulate, wire};
 use crate::geometry::{Builder, oval};
+use timefly_core::landmarks::params::sites::RockCitadel;
 
 /// The surveyed sites, by name.
 const SITES: &[(&str, &str)] = &[(
@@ -96,24 +96,6 @@ const TRUNK_M: f32 = 6.0;
 /// out from the face they hang.
 const FLIGHTS: usize = 9;
 const STAIR_OUT_M: f32 = 2.0;
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Stage {
-    site: String,
-    #[serde(default)]
-    lion: bool,
-    #[serde(default)]
-    paws: bool,
-    #[serde(default)]
-    roofs: bool,
-    #[serde(default)]
-    overgrown: bool,
-    #[serde(default)]
-    stairs: bool,
-    #[serde(default)]
-    seed: u32,
-}
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -342,7 +324,7 @@ fn crown(b: &mut Builder, c: Vec3, r: f32) {
     );
 }
 
-fn rock(m: &mut Model, site: &Site, st: &Stage, lod: Lod) {
+fn rock(m: &mut Model, site: &Site, st: &RockCitadel, lod: Lod) {
     let r = &site.rock;
     let step = match lod {
         Lod::Full => 1,
@@ -402,7 +384,7 @@ fn rock(m: &mut Model, site: &Site, st: &Stage, lod: Lod) {
     }
 }
 
-fn lion(m: &mut Model, l: &Lion, st: &Stage, lod: Lod) {
+fn lion(m: &mut Model, l: &Lion, st: &RockCitadel, lod: Lod) {
     let y = l.terrace_m;
     if st.paws || st.lion {
         let b = m.part(if st.lion { PLASTER } else { BRICK });
@@ -435,7 +417,7 @@ fn lion(m: &mut Model, l: &Lion, st: &Stage, lod: Lod) {
     }
 }
 
-fn gallery(m: &mut Model, site: &Site, st: &Stage) {
+fn gallery(m: &mut Model, site: &Site, st: &RockCitadel) {
     let g = &site.gallery_m;
     let floor = m.part(if st.overgrown { SCRUB } else { PAVING });
     let at = |x: f32, z: f32, y: f32| Vec3::new(x, y, z);
@@ -514,7 +496,7 @@ fn hip(b: &mut Builder, [x0, z0, x1, z1]: [f32; 4], y: f32, rise: f32) {
     hexa(b, lo, hi);
 }
 
-fn summit(m: &mut Model, s: &Summit, st: &Stage, lod: Lod) {
+fn summit(m: &mut Model, s: &Summit, st: &RockCitadel, lod: Lod) {
     let top = s.top_m;
     prism(
         m.part(if st.overgrown { SCRUB } else { PAVING }),
@@ -566,7 +548,7 @@ fn summit(m: &mut Model, s: &Summit, st: &Stage, lod: Lod) {
     }
 }
 
-fn precinct(m: &mut Model, site: &Site, st: &Stage, lod: Lod) {
+fn precinct(m: &mut Model, site: &Site, st: &RockCitadel, lod: Lod) {
     for w in &site.waters {
         let pts: Vec<Vec2> = w.outline_m.iter().map(|p| v2(*p)).collect();
         let silted = w.kerb && st.overgrown;
@@ -626,7 +608,7 @@ fn precinct(m: &mut Model, site: &Site, st: &Stage, lod: Lod) {
     }
 }
 
-fn trees(m: &mut Model, site: &Site, st: &Stage, lod: Lod) {
+fn trees(m: &mut Model, site: &Site, st: &RockCitadel, lod: Lod) {
     if lod == Lod::Far {
         return;
     }
@@ -693,21 +675,20 @@ fn stairs(m: &mut Model, site: &Site) {
 }
 
 /// Sigiriya from its surveyed site.
-pub fn rock_citadel(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let st: Stage = serde_json::from_value(Value::Object(params.clone())).ok()?;
+pub fn rock_citadel(st: &RockCitadel, lod: Lod) -> Option<Model> {
     let site = Site::named(&st.site)?;
     let mut m = Model::default();
-    rock(&mut m, &site, &st, lod);
-    summit(&mut m, &site.summit, &st, lod);
-    lion(&mut m, &site.lion, &st, lod);
+    rock(&mut m, &site, st, lod);
+    summit(&mut m, &site.summit, st, lod);
+    lion(&mut m, &site.lion, st, lod);
     if lod != Lod::Far {
-        gallery(&mut m, &site, &st);
+        gallery(&mut m, &site, st);
     }
     if st.stairs && lod != Lod::Far {
         stairs(&mut m, &site);
     }
-    precinct(&mut m, &site, &st, lod);
-    trees(&mut m, &site, &st, lod);
+    precinct(&mut m, &site, st, lod);
+    trees(&mut m, &site, st, lod);
     Some(m)
 }
 

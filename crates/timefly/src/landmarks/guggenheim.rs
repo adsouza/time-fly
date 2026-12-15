@@ -486,7 +486,7 @@ mod tests {
             (2026, true, true, true),
         ] {
             let s = standing_at(e, YearsBp::of_year(year)).unwrap();
-            let m = build(&s.model, &s.params, Lod::Full).unwrap();
+            let m = build(&s.params, &crate::landmarks::Seat::default(), Lod::Full).unwrap();
             assert!(hits(&m, at(ROTUNDA, 25.)));
             assert!(hits(&m, Vec3::new(5., 5., -11.)));
             assert_eq!(hits(&m, Vec3::new(5., 2., -11.)), lobby);
@@ -500,7 +500,7 @@ mod tests {
         let e = entry("guggenheim-abu-dhabi");
         assert!(standing_at(e, YearsBp::of_year(2025)).is_none());
         let s = standing_at(e, YearsBp(0.)).unwrap();
-        let m = build(&s.model, &s.params, Lod::Full).unwrap();
+        let m = build(&s.params, &crate::landmarks::Seat::default(), Lod::Full).unwrap();
         assert!(hits(&m, Vec3::new(-94., 2., 62.)));
         assert!(!hits(&m, Vec3::new(-94., 2., -62.)));
         assert!(!hits(&m, Vec3::new(-91., 23., 62.)));
@@ -517,7 +517,7 @@ mod tests {
             for s in &e.stages {
                 let mut previous = 40_000;
                 for lod in [Lod::Full, Lod::Mid, Lod::Far] {
-                    let m = build(&s.model, &s.params, lod).unwrap();
+                    let m = build(&s.params, &crate::landmarks::Seat::default(), lod).unwrap();
                     let mut count = 0;
                     let mut top = 0_f32;
                     for tri in m.triangles() {

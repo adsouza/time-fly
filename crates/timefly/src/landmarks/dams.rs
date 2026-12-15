@@ -14,10 +14,9 @@
 //! raise flat-roofed buildings from the riverbed (its powerhouse's wings).
 
 use bevy::prelude::*;
-use serde_json::{Map, Value};
+use timefly_core::landmarks::params::bridges::{Dam as DamParams, DamFinish, DamStyle};
 
-use super::bridges::{list, pair};
-use super::models::{Lod, Model, num, text};
+use super::models::{Lod, Model};
 use super::parts::{face, lathe, prism};
 use crate::geometry::Builder;
 
@@ -74,79 +73,43 @@ struct Dam {
 }
 
 impl Dam {
-    fn from_params(params: &Map<String, Value>) -> Option<Dam> {
-        let crest: Vec<Vec2> = params
-            .get("crest_m")?
-            .as_array()?
-            .iter()
-            .map(|p| match p.as_array()?.as_slice() {
-                [x, z] => Some(Vec2::new(x.as_f64()? as f32, z.as_f64()? as f32)),
-                _ => None,
-            })
-            .collect::<Option<_>>()?;
-        let height = num(params, "height_m")?;
-        let width = num(params, "crest_width_m")?;
-        let footing = num(params, "footing_m").unwrap_or(0.0);
-        let style = match text(params, "style")? {
-            "embankment" => {
-                let [up, down] = pair(params, "slopes")?;
+    fn from_params(params: &DamParams) -> Option<Dam> {
+        let crest: Vec<Vec2> = params.crest_m.iter().copied().map(Vec2::from).collect();
+        let height = params.height_m;
+        let width = params.crest_width_m;
+        let footing = params.footing_m;
+        let style = match params.style {
+            DamStyle::Embankment => {
+                let [up, down] = params.slopes?;
                 Style::Embankment { up, down }
             }
-            "masonry" => Style::Masonry {
-                base: num(params, "base_width_m")?,
-                sluices: list(params, "sluices")?.try_into().ok()?,
+            DamStyle::Masonry => Style::Masonry {
+                base: params.base_width_m?,
+                sluices: params.sluices?,
             },
-            _ => return None,
         };
-        let stone = match params.get("finish").map(|v| v.as_str()) {
-            None => ASHLAR,
-            Some(Some("granite")) => ASHLAR,
-            Some(Some("concrete")) => CONCRETE,
-            _ => return None,
+        let stone = match params.finish {
+            DamFinish::Granite => ASHLAR,
+            DamFinish::Concrete => CONCRETE,
         };
-        let towers: Vec<[f32; 5]> = match params.get("towers_m") {
-            None => Vec::new(),
-            Some(v) => v
-                .as_array()?
-                .iter()
-                .map(|t| {
-                    let t: Vec<f32> = t
-                        .as_array()?
-                        .iter()
-                        .map(|x| x.as_f64().map(|x| x as f32))
-                        .collect::<Option<_>>()?;
-                    let t: [f32; 5] = t.try_into().ok()?;
-                    (t.iter().all(|v| v.is_finite()) && t[2] > 0.0 && t[4] > t[3]).then_some(t)
-                })
-                .collect::<Option<_>>()?,
-        };
-        let halls: Vec<(Vec<Vec2>, f32)> = match params.get("halls") {
-            None => Vec::new(),
-            Some(v) => v
-                .as_array()?
-                .iter()
-                .map(|h| {
-                    let h = h.as_object()?;
-                    let outline: Vec<Vec2> = h
-                        .get("outline_m")?
-                        .as_array()?
-                        .iter()
-                        .map(|p| match p.as_array()?.as_slice() {
-                            [x, z] => Some(Vec2::new(x.as_f64()? as f32, z.as_f64()? as f32)),
-                            _ => None,
-                        })
-                        .collect::<Option<_>>()?;
-                    let top = num(h, "top_m")?;
-                    (outline.len() >= 3 && outline.iter().all(|p| p.is_finite()) && top > 0.0)
-                        .then_some((outline, top))
-                })
-                .collect::<Option<_>>()?,
-        };
-        let gate_chainage = if params.contains_key("gate_chainage_m") {
-            Some(pair(params, "gate_chainage_m")?)
-        } else {
-            None
-        };
+        let towers = params.towers_m.clone();
+        if !towers
+            .iter()
+            .all(|t| t.iter().all(|v| v.is_finite()) && t[2] > 0.0 && t[4] > t[3])
+        {
+            return None;
+        }
+        let halls: Vec<(Vec<Vec2>, f32)> = params
+            .halls
+            .iter()
+            .map(|h| {
+                let outline: Vec<Vec2> = h.outline_m.iter().copied().map(Vec2::from).collect();
+                let top = h.top_m;
+                (outline.len() >= 3 && outline.iter().all(|p| p.is_finite()) && top > 0.0)
+                    .then_some((outline, top))
+            })
+            .collect::<Option<_>>()?;
+        let gate_chainage = params.gate_chainage_m;
         let ok = crest.len() >= 2
             && crest.iter().all(|p| p.is_finite())
             && crest.windows(2).all(|w| (w[1] - w[0]).length() > 1.0)
@@ -251,7 +214,7 @@ fn strip(
 /// `crest_width_m`, and `style`: `embankment` with `slopes` (`[upstream, downstream]` run per
 /// rise) or `masonry` with `base_width_m` and `sluices` (`[count, width, height, sill]`);
 /// `footing_m` (default 0) carries the faces plumb below the riverbed.
-pub fn dam(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
+pub fn dam(params: &DamParams, lod: Lod) -> Option<Model> {
     let d = Dam::from_params(params)?;
     let frames = d.frames();
     let (h, half) = (d.height, d.width / 2.0);

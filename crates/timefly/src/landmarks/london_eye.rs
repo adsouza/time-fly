@@ -8,7 +8,6 @@ use bevy::prelude::*;
 
 use super::models::{Collider, Lod, Model};
 
-pub(super) const MODEL: &str = "london-eye";
 const PODS: usize = 32;
 const RIM: f32 = 60.0;
 const POD_ORBIT: f32 = 62.5;

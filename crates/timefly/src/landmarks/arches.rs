@@ -16,10 +16,11 @@
 //! hung.
 
 use bevy::prelude::*;
-use serde_json::{Map, Value};
+use timefly_core::landmarks::params::bridges::{Approaches, ArchBridge, ArchPaint, Lane};
 
-use super::bridges::{list, pair, ribbon, samples};
-use super::models::{Lod, Model, num, text};
+use super::Seat;
+use super::bridges::{ribbon, samples};
+use super::models::{Lod, Model};
 use super::parts::{block, face, slab, wire};
 use crate::geometry::Builder;
 
@@ -76,25 +77,6 @@ const GAUGE_M: f32 = 1.435;
 const RAIL_W_M: f32 = 0.25;
 const TRACK_OFFSET_M: f32 = 2.0;
 
-/// What an outer lane (outside the trusses) carries.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Lane {
-    Rail,
-    Tram,
-    Road,
-}
-
-impl Lane {
-    fn parse(s: &str) -> Option<Lane> {
-        match s {
-            "rail" => Some(Lane::Rail),
-            "tram" => Some(Lane::Tram),
-            "road" => Some(Lane::Road),
-            _ => None,
-        }
-    }
-}
-
 /// One arch bridge's dimensions (m, from the arch's centre) and its stage.
 #[derive(Clone, Debug)]
 struct Arch {
@@ -142,81 +124,49 @@ struct Arch {
     shift: f32,
 }
 
-fn share(params: &Map<String, Value>, key: &str) -> Option<f32> {
-    match params.get(key) {
-        None => Some(1.0),
-        Some(v) => {
-            let s = v.as_f64()? as f32;
-            (0.0..=1.0).contains(&s).then_some(s)
-        }
-    }
-}
-
-fn yes(params: &Map<String, Value>, key: &str) -> Option<bool> {
-    match params.get(key) {
-        None => Some(true),
-        Some(v) => v.as_bool(),
-    }
-}
-
 // Track samples use the very same camber, model shift and approach grades
-// as the mesh. Parse the injected parameters just once per railway build.
-pub(crate) fn rail_profile(params: &Map<String, Value>) -> Option<impl Fn(f32) -> f32 + use<>> {
-    let bridge = Arch::from_params(params)?;
+// as the mesh. Build the bridge just once per railway build.
+pub(crate) fn rail_profile(
+    params: &ArchBridge,
+    seat: &Seat,
+) -> Option<impl Fn(f32) -> f32 + use<>> {
+    let bridge = Arch::from_params(params, seat)?;
     Some(move |x| bridge.road_at(x - bridge.shift))
 }
 
 impl Arch {
-    fn from_params(params: &Map<String, Value>) -> Option<Arch> {
-        let arch = list(params, "arch_m")?;
-        let &[bearing, bottom_crown, top_crown, end_depth] = arch.as_slice() else {
-            return None;
-        };
-        let pylon = list(params, "pylon_m")?;
-        let &[pl, pw, ph] = pylon.as_slice() else {
-            return None;
-        };
-        let spans = pair(params, "approach_spans")?;
-        let outer = match params.get("outer_lanes") {
-            None => [Lane::Rail, Lane::Road],
-            Some(v) => {
-                let a = v.as_array()?;
-                let [l, r] = a.as_slice() else { return None };
-                [Lane::parse(l.as_str()?)?, Lane::parse(r.as_str()?)?]
-            }
-        };
+    fn from_params(params: &ArchBridge, seat: &Seat) -> Option<Arch> {
+        let [bearing, bottom_crown, top_crown, end_depth] = params.arch_m;
+        let [pl, pw, ph] = params.pylon_m;
+        let spans = params.approach_spans;
+        let share = |s: f32| (0.0..=1.0).contains(&s).then_some(s);
         let a = Arch {
-            paint: match text(params, "paint") {
-                None | Some("grey") => BRIDGE_GREY,
-                Some("hell_gate_red") => HELL_GATE_RED,
-                _ => return None,
+            paint: match params.paint {
+                ArchPaint::Grey => BRIDGE_GREY,
+                ArchPaint::HellGateRed => HELL_GATE_RED,
             },
-            half: num(params, "span_m")? / 2.0,
+            half: params.span_m / 2.0,
             bearing,
             bottom_crown,
             top_crown,
             end_depth,
-            trusses: pair(params, "trusses_z")?,
-            panels: num(params, "panels")? as usize,
-            chord: Vec2::from(pair(params, "chord_m")?),
-            deck_w: num(params, "deck_width_m")?,
-            road: num(params, "road_m")?,
-            deck_depth: num(params, "deck_depth_m")?,
-            pylon_x: num(params, "pylon_x_m")?,
+            trusses: params.trusses_z,
+            panels: params.panels as usize,
+            chord: Vec2::from(params.chord_m),
+            deck_w: params.deck_width_m,
+            road: params.road_m,
+            deck_depth: params.deck_depth_m,
+            pylon_x: params.pylon_x_m,
             pylon: Vec3::new(pl, pw, ph),
-            pylon_z: num(params, "pylon_z_m")?,
-            ends: pair(params, "ends_m")?,
-            street: pair(params, "approach_end_m").unwrap_or([35.0, 45.0]),
+            pylon_z: params.pylon_z_m,
+            ends: params.ends_m,
+            street: seat.approach_end_m.unwrap_or([35.0, 45.0]),
             spans: [spans[0] as usize, spans[1] as usize],
-            outer,
-            built: share(params, "arch_built")?,
-            deck: yes(params, "deck")?,
-            approach_decks: match text(params, "approaches") {
-                None | Some("decks") => true,
-                Some("piers") => false,
-                _ => return None,
-            },
-            pylon_share: share(params, "pylons_built")?,
+            outer: params.outer_lanes,
+            built: share(params.arch_built)?,
+            deck: params.deck,
+            approach_decks: params.approaches == Approaches::Decks,
+            pylon_share: share(params.pylons_built)?,
             shift: 0.0,
         };
         let hw = a.deck_w / 2.0;
@@ -252,7 +202,7 @@ impl Arch {
             && pw > 2.0 * OPENING_WALL_M + 2.0
             && a.road + a.opening_top() + CORNICE_M + TOP_TIER_M < ph
             && a.ends.iter().all(|e| *e > a.pylon_x + pl / 2.0 + PIER_M)
-            && spans.iter().all(|s| (1.0..=20.0).contains(s));
+            && spans.iter().all(|s| (1..=20).contains(s));
         if !valid {
             return None;
         }
@@ -384,8 +334,8 @@ fn chord_piece(b: &mut Builder, p0: Vec2, p1: Vec2, z: f32, size: Vec2) {
 /// each half-arch built out), `deck` (false while the deck is not hung), `approaches`
 /// (`decks`, or `piers` before the spans are laid) and `pylons_built` (the share of the
 /// pylons' height over the road). `paint` is `grey` (the default) or `hell_gate_red`.
-pub fn arch_bridge(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let a = Arch::from_params(params)?;
+pub fn arch_bridge(params: &ArchBridge, seat: &Seat, lod: Lod) -> Option<Model> {
+    let a = Arch::from_params(params, seat)?;
     let mut m = Model::default();
     arch(&mut m, &a, lod);
     pylons(&mut m, &a, lod);

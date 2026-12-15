@@ -75,7 +75,7 @@ fn excavation_records(spec: &RegionSpec) -> Vec<GroundFeature> {
             .filter(|e| {
                 e.stages
                     .iter()
-                    .any(|s| s.model == "open_pit" || s.params.contains_key("karst_basin_m"))
+                    .any(|s| s.model() == "open_pit" || karst_basin(s).is_some())
             })
             .collect()
     });
@@ -93,10 +93,8 @@ fn excavation_records(spec: &RegionSpec) -> Vec<GroundFeature> {
             continue;
         }
         let current = crate::landmarks::standing_at(e, spec.snapshot);
-        if let Some(basin) = e.stages.first().and_then(|s| s.params.get("karst_basin_m")) {
-            if let Some(record) = reflector_basin(c, basin, current.is_some()) {
-                records.push(record);
-            }
+        if let Some(basin) = e.stages.first().and_then(karst_basin) {
+            records.push(reflector_basin(c, basin, current.is_some()));
             continue;
         }
         let Some(n) = local(lat + 0.001) else {
@@ -151,11 +149,19 @@ fn excavation_records(spec: &RegionSpec) -> Vec<GroundFeature> {
 /// A natural karst depression, with the extra excavation for the reflector only after
 /// construction. [Rim radius, lowest saddle, natural floor, excavated floor], in metres.
 /// The existing smooth, circular crater profile carries both the drawn and sampled ground.
-fn reflector_basin(c: DVec2, basin: &serde_json::Value, built: bool) -> Option<GroundFeature> {
-    let values = basin.as_array()?;
-    let at = |i: usize| values.get(i)?.as_f64().map(|v| v as f32);
-    let (radius, rim, floor) = (at(0)?, at(1)?, at(if built { 3 } else { 2 })?);
-    Some(GroundFeature {
+/// A radio telescope's karst sinkhole `[radius, rim, natural floor, built floor]`, where the
+/// stage has one.
+fn karst_basin(stage: &crate::landmarks::table::Stage) -> Option<[f32; 4]> {
+    match &stage.params {
+        crate::landmarks::params::Params::Reflector(p) => p.karst_basin_m,
+        _ => None,
+    }
+}
+
+fn reflector_basin(c: DVec2, basin: [f32; 4], built: bool) -> GroundFeature {
+    let [radius, rim, natural, dug] = basin;
+    let floor = if built { dug } else { natural };
+    GroundFeature {
         centre: [c.x as f32, c.y as f32],
         half_span_m: radius,
         elevation_m: rim,
@@ -164,7 +170,7 @@ fn reflector_basin(c: DVec2, basin: &serde_json::Value, built: bool) -> Option<G
             slope: 0.,
             extent_m: radius + 240.,
         },
-    })
+    }
 }
 
 /// The landmarks' relief ([`crate::landmarks::table::Relief`]) as knob records
@@ -341,7 +347,7 @@ pub fn analytic_pads(f: &Field, works: &Works, wet: Wet) -> Vec<GroundFeature> {
             height,
             pad.shoulder_for(f, f64::from(height)) as f32,
         );
-        if landmark.stage.model == "terraced_water" {
+        if landmark.stage.model() == "terraced_water" {
             terraces::grade(&mut records, landmark, base, f, wet);
         } else {
             records.push(base);
@@ -630,9 +636,10 @@ mod excavation_tests {
             };
             assert!((at(1929).height(0., 0., 500.) - natural_floor).abs() < 0.2);
             let basin = at(2026);
-            let p = &entry.stages[0].params;
-            let r = p["radius_m"].as_f64().unwrap() as f32;
-            let sag = p["sag_m"].as_f64().unwrap() as f32;
+            let crate::landmarks::params::Params::Reflector(p) = &entry.stages[0].params else {
+                panic!("Arecibo is a reflector");
+            };
+            let (r, sag) = (p.radius_m, p.sag_m);
             let sphere = (r * r + sag * sag) / (2. * sag);
             let vertex = entry.ground.height_m.unwrap() as f32 + 1.;
             for i in 0..=100 {

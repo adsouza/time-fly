@@ -17,9 +17,9 @@ mod plans;
 mod roofs;
 
 use bevy::prelude::*;
-use serde_json::{Map, Value};
+use timefly_core::landmarks::params::modern::{Stadium as StadiumParams, StadiumState};
 
-use super::models::{GROUND_TOP_M, Lod, Model, jitter, num, text};
+use super::models::{GROUND_TOP_M, Lod, Model, jitter};
 use crate::geometry::Builder;
 
 /// Travertine, the amphitheatres' and circuses' facing stone.
@@ -211,16 +211,16 @@ fn segments(lod: Lod) -> usize {
 /// The stage uses `venue` for its plan, plus `style`, `length_m`, `width_m`, `state` (`standing` or `ruined`), and
 /// `seed` for its seat colour and its ruin's breaks. Surveyed domes can specify their overall
 /// `height_m` and fit the outline to the mapped area with the superellipse's `outline_power`.
-pub fn stadium(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let style = Style::of(text(params, "style")?)?;
-    let length = num(params, "length_m")?;
-    let width = num(params, "width_m")?;
-    let ruined = text(params, "state") == Some("ruined");
-    let seed = params.get("seed").and_then(Value::as_u64).unwrap_or(0) as u32;
-    let venue = text(params, "venue").unwrap_or_default();
+pub fn stadium(params: &StadiumParams, lod: Lod) -> Option<Model> {
+    let style = Style::of(params.style.name())?;
+    let length = params.length_m;
+    let width = params.width_m;
+    let ruined = params.state == StadiumState::Ruined;
+    let seed = params.seed;
+    let venue = params.venue.as_str();
     let half = Vec2::new(length, width) / 2.0;
     if !style.roman() && !ruined {
-        if params.get("original").and_then(Value::as_bool) == Some(true) {
+        if params.original {
             // Original grounds do not carry the present-day roof furniture.
             return Some(modern::build(
                 "",
@@ -247,12 +247,8 @@ pub fn stadium(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     }
     let mut dome_top = shape.height + 3.0 + 0.14 * width;
     if style == Style::Dome {
-        shape.power = num(params, "outline_power")
-            .unwrap_or(shape.power)
-            .clamp(2.0, 4.0);
-        dome_top = num(params, "height_m")
-            .unwrap_or(dome_top)
-            .max(shape.height + 3.0);
+        shape.power = params.outline_power.unwrap_or(shape.power).clamp(2.0, 4.0);
+        dome_top = params.height_m.unwrap_or(dome_top).max(shape.height + 3.0);
     }
     let mut m = Model::default();
     let band = match style {
@@ -1001,11 +997,11 @@ mod tests {
     use super::*;
     use serde_json::json;
 
-    fn params(style: &str, l: f64, w: f64, state: &str) -> Map<String, Value> {
-        json!({"style": style, "length_m": l, "width_m": w, "state": state, "seed": 7})
-            .as_object()
-            .unwrap()
-            .clone()
+    fn params(style: &str, l: f64, w: f64, state: &str) -> StadiumParams {
+        serde_json::from_value(
+            json!({"style": style, "length_m": l, "width_m": w, "state": state, "seed": 7}),
+        )
+        .unwrap()
     }
 
     #[test]
@@ -1022,7 +1018,12 @@ mod tests {
         assert!(standing_at(site, YearsBp::of_year(1988)).is_none());
         let stage = standing_at(site, YearsBp::of_year(1989)).unwrap();
         for lod in [Lod::Full, Lod::Mid, Lod::Far] {
-            let m = crate::landmarks::models::build(&stage.model, &stage.params, lod).unwrap();
+            let m = crate::landmarks::models::build(
+                &stage.params,
+                &crate::landmarks::Seat::default(),
+                lod,
+            )
+            .unwrap();
             let [length, width] = site.footprint.rect;
             for p in m.triangles().flatten() {
                 assert!(
@@ -1105,11 +1106,17 @@ mod tests {
     }
 
     #[test]
-    fn unknown_styles_and_missing_sizes_draw_nothing() {
-        assert!(stadium(&params("velodrome", 200.0, 100.0, "standing"), Lod::Full).is_none());
-        let mut p = params("bowl", 200.0, 160.0, "standing");
-        p.remove("width_m");
-        assert!(stadium(&p, Lod::Full).is_none());
+    fn unknown_styles_and_missing_sizes_do_not_parse() {
+        let parses = |v: serde_json::Value| serde_json::from_value::<StadiumParams>(v).is_ok();
+        assert!(!parses(json!({
+            "style": "velodrome", "length_m": 200.0, "width_m": 100.0, "state": "standing"
+        })));
+        assert!(!parses(
+            json!({"style": "bowl", "length_m": 200.0, "state": "standing"})
+        ));
+        assert!(parses(json!({
+            "style": "bowl", "length_m": 200.0, "width_m": 160.0, "state": "standing"
+        })));
     }
 
     #[test]
@@ -1119,15 +1126,24 @@ mod tests {
         for row in rows {
             let id = &row.id;
             let entry = stadiums::entry(&row);
-            assert_eq!(entry.stages[0].params["venue"], id.as_str());
+            assert_eq!(
+                crate::landmarks::models::typed!(entry.stages[0].params, Stadium).venue,
+                *id
+            );
             assert_eq!(plans::original(id).is_some(), row.refit.is_some(), "{id}");
             assert_eq!(plans::ancient(id).is_some(), row.style.ancient(), "{id}");
             assert_ne!(plans::modern(id).is_some(), row.style.ancient(), "{id}");
-            for stage in entry.stages.iter().filter(|s| s.params["state"] != "gone") {
+            for stage in entry.stages.iter().filter(|s| {
+                crate::landmarks::models::typed!(s.params, Stadium).state != StadiumState::Gone
+            }) {
                 let mut previous = usize::MAX;
                 for lod in [Lod::Full, Lod::Mid, Lod::Far] {
-                    let m =
-                        crate::landmarks::models::build(&stage.model, &stage.params, lod).unwrap();
+                    let m = crate::landmarks::models::build(
+                        &stage.params,
+                        &crate::landmarks::Seat::default(),
+                        lod,
+                    )
+                    .unwrap();
                     assert!(!m.colliders.is_empty(), "{id}");
                     assert!(
                         m.colliders.iter().all(|c| c.centre.is_finite()
@@ -1171,7 +1187,11 @@ mod tests {
         ] {
             let entry = stadiums::entry(rows.iter().find(|r| r.id == id).unwrap());
             for lod in [Lod::Full, Lod::Mid, Lod::Far] {
-                let model = stadium(&entry.stages.last().unwrap().params, lod).unwrap();
+                let model = stadium(
+                    crate::landmarks::models::typed!(entry.stages.last().unwrap().params, Stadium),
+                    lod,
+                )
+                .unwrap();
                 let blocked = model
                     .colliders
                     .iter()

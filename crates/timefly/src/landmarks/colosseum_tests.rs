@@ -1,4 +1,12 @@
 use super::*;
+use crate::landmarks::models::ShippedJson;
+use serde_json::{Map, Value};
+
+/// [`super::colosseum`] from JSON params, `None` where they don't parse.
+fn colosseum(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, _) = crate::landmarks::models::from_json(p)?;
+    super::colosseum(&t, lod)
+}
 
 fn entry() -> &'static timefly_core::landmarks::table::Entry {
     timefly_core::landmarks::table::shipped()
@@ -14,8 +22,7 @@ fn params(from: i32) -> Map<String, Value> {
         .iter()
         .find(|s| s.from == from)
         .expect("that stage")
-        .params
-        .clone()
+        .json()
 }
 
 fn top(m: &Model) -> f32 {

@@ -3,8 +3,8 @@ use super::models::{Lod, Model};
 use super::parts::{lathe, prism};
 use bevy::prelude::*;
 use serde::Deserialize;
-use serde_json::{Map, Value};
 use std::{collections::BTreeMap, sync::LazyLock};
+use timefly_core::landmarks::params::sites::PudongBuilding;
 
 #[derive(Deserialize)]
 struct Building {
@@ -46,8 +46,8 @@ fn floor_collision(model: &mut Model, ring: &[Vec2], height: f32) {
     }
 }
 
-pub(super) fn build(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let b = BUILDINGS.get(p.get("building")?.as_str()?)?;
+pub(super) fn build(p: &PudongBuilding, lod: Lod) -> Option<Model> {
+    let b = BUILDINGS.get(p.building.as_str())?;
     let ring: Vec<_> = b.ring.iter().copied().map(Vec2::from_array).collect();
     let mut m = Model::default();
     prism(m.part(b.cladding), &ring, 0., b.wall_m, false);

@@ -1,6 +1,14 @@
 use serde_json::json;
 
 use super::*;
+use crate::landmarks::Seat;
+use serde_json::{Map, Value};
+
+/// [`super::footprint_blocks`] from JSON params, `None` where they don't parse.
+fn footprint_blocks(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, _) = crate::landmarks::models::from_json(p)?;
+    super::footprint_blocks(&t, lod)
+}
 
 fn params(v: Value) -> Map<String, Value> {
     v.as_object().expect("an object").clone()
@@ -20,7 +28,7 @@ fn entry() -> &'static timefly_core::landmarks::table::Entry {
 
 #[test]
 fn the_rikers_site_holds_its_jails_inside_the_footprint() {
-    let all = buildings(&rikers()).expect("the site parses");
+    let all = buildings("rikers-island").expect("the site parses");
     assert!(all.len() > 100, "{} buildings", all.len());
     let [l, w] = entry().footprint.rect;
     let half = Vec2::new(l as f32, w as f32) / 2.0;
@@ -39,7 +47,7 @@ fn the_rikers_site_holds_its_jails_inside_the_footprint() {
 
 #[test]
 fn each_building_stands_from_below_the_ground_to_its_roof_and_bounces_the_fly() {
-    let all = buildings(&rikers()).unwrap();
+    let all = buildings("rikers-island").unwrap();
     let m = footprint_blocks(&rikers(), Lod::Full).expect("the model");
     assert_eq!(m.colliders.len(), all.len());
     let (lo, hi) = m
@@ -75,7 +83,7 @@ fn an_unknown_site_or_a_negative_sink_draws_nothing() {
 #[test]
 fn roosevelt_island_is_level_grass_behind_its_sea_walls() {
     let p = params(json!({"site": "roosevelt-island", "sink_m": 1.5}));
-    let all = buildings(&p).expect("the site parses");
+    let all = buildings(p["site"].as_str().unwrap()).expect("the site parses");
     assert_eq!(all.len(), 1);
     // About 3.2 km by 240 m (580,000 m²).
     let a = area(&all[0].outline);
@@ -93,10 +101,12 @@ fn every_strip_of_narrow_land_builds_with_its_street_ends() {
     use timefly_core::landmarks::narrow_land;
     for e in &narrow_land::shipped().entries {
         for s in &e.stages {
-            let mut params = s.params.clone();
-            params.insert("approach_end_m".into(), json!([0.5, 12.0]));
+            let seat = Seat {
+                approach_end_m: Some([0.5, 12.0]),
+                ground: None,
+            };
             for lod in [Lod::Full, Lod::Mid, Lod::Far] {
-                let m = crate::landmarks::models::build(&s.model, &params, lod);
+                let m = crate::landmarks::models::build(&s.params, &seat, lod);
                 let m = m.unwrap_or_else(|| panic!("{} {} {lod:?}", e.id, s.from));
                 assert!(m.triangles().count() > 0 && !m.colliders.is_empty());
             }

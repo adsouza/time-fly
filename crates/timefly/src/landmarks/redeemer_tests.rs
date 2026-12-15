@@ -1,6 +1,14 @@
 use timefly_core::landmarks::table::shipped;
 
 use super::*;
+use crate::landmarks::models::ShippedJson;
+use serde_json::{Map, Value};
+
+/// [`super::summit_statue`] from JSON params, `None` where they don't parse.
+fn summit_statue(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, _) = crate::landmarks::models::from_json(p)?;
+    super::summit_statue(&t, lod)
+}
 
 fn params(from: i32) -> Map<String, Value> {
     shipped()
@@ -12,8 +20,7 @@ fn params(from: i32) -> Map<String, Value> {
         .iter()
         .find(|s| s.from == from)
         .expect("that stage")
-        .params
-        .clone()
+        .json()
 }
 
 fn top(m: &Model) -> f32 {
@@ -39,7 +46,7 @@ fn every_stage_builds_inside_its_footprint() {
     let [l, w] = e.footprint.rect;
     for s in &e.stages {
         for lod in [Lod::Full, Lod::Mid, Lod::Far] {
-            let m = summit_statue(&s.params, lod).unwrap_or_else(|| panic!("{} builds", s.from));
+            let m = summit_statue(&s.json(), lod).unwrap_or_else(|| panic!("{} builds", s.from));
             assert!(
                 m.triangles()
                     .flatten()

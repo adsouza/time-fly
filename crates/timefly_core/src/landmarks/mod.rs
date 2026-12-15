@@ -10,6 +10,7 @@ pub mod hills;
 pub mod lines;
 pub mod marks;
 pub mod narrow_land;
+pub mod params;
 pub mod stadiums;
 pub mod surveyed_mound;
 pub mod table;
@@ -137,17 +138,14 @@ impl Placed {
             let uv = local / DVec2::new(a + margin, b + margin);
             // Garzweiler's outer stripping front is surveyed as radii on the same ellipse.
             let mut edge = 1.0;
-            if let Some(rays) = self
-                .stage
-                .params
-                .get("work_radii")
-                .and_then(|v| v.as_array())
+            if let params::Params::OpenPit(pit) = &self.stage.params
+                && let Some(rays) = &pit.work_radii
                 && !rays.is_empty()
             {
                 let t = uv.y.atan2(uv.x).rem_euclid(std::f64::consts::TAU) / std::f64::consts::TAU
                     * rays.len() as f64;
                 let i = t.floor() as usize;
-                let at = |i: usize| rays[i % rays.len()].as_f64().unwrap_or(1.);
+                let at = |i: usize| f64::from(rays[i % rays.len()]);
                 edge = at(i) + (at(i + 1) - at(i)) * t.fract();
             }
             return uv.length_squared() <= edge * edge;

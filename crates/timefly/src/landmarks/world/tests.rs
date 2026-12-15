@@ -1,4 +1,5 @@
 use super::*;
+use crate::landmarks::Seat;
 use crate::landmarks::models;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::landmarks::{standing_at, table::shipped};
@@ -6,7 +7,7 @@ use timefly_core::landmarks::{standing_at, table::shipped};
 fn at(id: &str, year: i32) -> Model {
     let e = shipped().entries.iter().find(|e| e.id == id).unwrap();
     let stage = standing_at(e, YearsBp::of_year(year)).unwrap();
-    models::build(&stage.model, &stage.params, Lod::Full).unwrap()
+    models::build(&stage.params, &Seat::default(), Lod::Full).unwrap()
 }
 fn occupied(m: &Model, x: f32, y: f32, z: f32) -> bool {
     m.colliders
@@ -17,7 +18,7 @@ fn occupied(m: &Model, x: f32, y: f32, z: f32) -> bool {
 fn architecture_stages_fit_their_sites() {
     let mut tested = std::collections::BTreeSet::new();
     for e in &shipped().entries {
-        if e.stages[0].model != "world_site" {
+        if e.stages[0].model() != "world_site" {
             continue;
         }
         tested.insert(e.rank);
@@ -27,10 +28,10 @@ fn architecture_stages_fit_their_sites() {
             if !stage.state.has_footprint() {
                 continue;
             }
-            assert_eq!(stage.params["site"], e.id);
+            assert_eq!(stage.params.site(), Some(e.id.as_str()));
             let mut previous = 65000;
             for lod in [Lod::Full, Lod::Mid, Lod::Far] {
-                let model = models::build(&stage.model, &stage.params, lod).unwrap();
+                let model = models::build(&stage.params, &Seat::default(), lod).unwrap();
                 let mut count = 0;
                 let mut top = 0_f32;
                 for triangle in model.triangles() {

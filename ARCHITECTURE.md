@@ -360,7 +360,9 @@ tables and answers that depend only on the place and the age.
 - **Landmarks** (`timefly_core::landmarks`, `data/landmarks/`): the M6 catalog of large
   human-made features, each with dated stages (built, altered, in ruins). The context decides
   which landmarks reach a region, in what stage and where their footprints lie; captions read
-  "Name · stage".
+  "Name · stage". Each stage's model params are parsed at table load into a typed
+  `landmarks::params::Params` (one struct per model, years as `CalendarYear`); a stage that
+  doesn't parse fails the load instead of drawing nothing.
 - **The works index** (`timefly_core::works`): every built footprint in a region (airport strips,
   landmarks, wall courses, canals) in one bucketed index, so plants, boulders, crops, houses and
   rock ask one place whether a point is taken. `works::grade` is the one pass that bakes works
@@ -695,7 +697,8 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   into the terrain as clearing slots, and ground paint (Nazca's lines, field verges) as mark
   strokes, both read by the terrain shader.
 - **Landmarks** (`landmarks/`): each landmark stage's model is generated in code
-  (`landmarks::models`) in three levels of detail, seated on the drawn ground, lowered by the
+  (`landmarks::models`, from the core's typed params plus the `Seat` the shell measures:
+  street ends and the ground grid) in three levels of detail, seated on the drawn ground, lowered by the
   Earth's curvature as seen from the fly, with boxes the fly bounces off.
 - **Airfields** (`airports.rs`): dated strips graded into the ground by the works pass, with
   aircraft of the era's real types taking off and landing on the field's schedule.

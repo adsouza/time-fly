@@ -1,4 +1,12 @@
 use super::*;
+use crate::landmarks::models::ShippedJson;
+use serde_json::{Map, Value};
+
+/// [`super::dam`] from JSON params, `None` where they don't parse.
+fn dam(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, _) = crate::landmarks::models::from_json(p)?;
+    super::dam(&t, lod)
+}
 
 fn entry(id: &str) -> &'static timefly_core::landmarks::table::Entry {
     timefly_core::landmarks::table::shipped()
@@ -14,8 +22,7 @@ fn stage(id: &str, year: i32) -> Map<String, Value> {
         .iter()
         .find(|s| s.from == year)
         .expect("a stage from that year")
-        .params
-        .clone()
+        .json()
 }
 
 fn hits(m: &Model, p: Vec3) -> bool {
@@ -35,7 +42,9 @@ fn bounds(m: &Model) -> (Vec3, Vec3) {
 fn the_high_dam_stands_196_m_over_the_sea_inside_its_footprint() {
     let e = entry("aswan-high-dam");
     let base = e.ground.height_m.expect("a fixed height");
-    let d = Dam::from_params(&stage("aswan-high-dam", 1970)).unwrap();
+    let d = crate::landmarks::models::from_json(&stage("aswan-high-dam", 1970))
+        .and_then(|(t, _)| Dam::from_params(&t))
+        .unwrap();
     assert!((base + f64::from(d.height) - 196.0).abs() < 0.5);
     // Its crest bows upstream (+z) of the line between its ends.
     let ends = (d.crest[0].y + d.crest.last().unwrap().y) / 2.0;
@@ -61,7 +70,12 @@ fn the_high_dam_stands_196_m_over_the_sea_inside_its_footprint() {
 fn the_low_dam_rises_with_its_raisings_and_shows_its_sluices_close_up() {
     let heights: Vec<f32> = [1902, 1912, 1933]
         .iter()
-        .map(|&y| Dam::from_params(&stage("aswan-low-dam", y)).unwrap().height)
+        .map(|&y| {
+            crate::landmarks::models::from_json(&stage("aswan-low-dam", y))
+                .and_then(|(t, _)| Dam::from_params(&t))
+                .unwrap()
+                .height
+        })
         .collect();
     assert_eq!(heights, [22.0, 27.0, 36.0]);
     // On a pad at the drawn ground, its faces carried 30 m down to close the drawn river.
@@ -82,7 +96,9 @@ fn the_low_dam_rises_with_its_raisings_and_shows_its_sluices_close_up() {
     );
     // The upstream face is plumb: nothing reaches past half the crest's width toward +z.
     let (lo, hi) = bounds(&full);
-    let d = Dam::from_params(&p).unwrap();
+    let d = crate::landmarks::models::from_json(&p)
+        .and_then(|(t, _)| Dam::from_params(&t))
+        .unwrap();
     let crest_z = d.crest[0].y;
     assert!(hi.z <= crest_z + d.width / 2.0 + 0.01, "{hi}");
     assert!(lo.z < crest_z - 20.0, "{lo}");
@@ -94,7 +110,9 @@ fn every_face_points_out_of_the_body() {
     // Far detail: no parapets, whose inner faces face the road.
     for (id, year) in [("aswan-high-dam", 1970), ("aswan-low-dam", 1933)] {
         let p = stage(id, year);
-        let d = Dam::from_params(&p).unwrap();
+        let d = crate::landmarks::models::from_json(&p)
+            .and_then(|(t, _)| Dam::from_params(&t))
+            .unwrap();
         let m = dam(&p, Lod::Far).unwrap();
         for [a, b, c] in m.triangles() {
             let n = (b - a).cross(c - a);
@@ -154,7 +172,9 @@ fn the_hoover_dam_is_a_concrete_arch_with_its_towers_upstream_and_its_powerhouse
     let e = entry("hoover-dam");
     let base = e.ground.height_m.expect("a fixed height");
     let p = stage("hoover-dam", 1935);
-    let d = Dam::from_params(&p).unwrap();
+    let d = crate::landmarks::models::from_json(&p)
+        .and_then(|(t, _)| Dam::from_params(&t))
+        .unwrap();
     // The crest at 1,232 ft (375.5 m), 379 m long, bowed upstream (+z) of its ends' chord.
     assert!((base + f64::from(d.height) - 375.5).abs() < 0.1);
     assert!((d.length() - 379.0).abs() < 3.0, "{}", d.length());
@@ -187,11 +207,19 @@ fn the_hoover_dam_is_a_concrete_arch_with_its_towers_upstream_and_its_powerhouse
 fn an_unknown_finish_or_a_bad_tower_is_refused() {
     let mut p = stage("hoover-dam", 1935);
     p.insert("finish".into(), Value::from("marble"));
-    assert!(Dam::from_params(&p).is_none());
+    assert!(
+        crate::landmarks::models::from_json(&p)
+            .and_then(|(t, _)| Dam::from_params(&t))
+            .is_none()
+    );
     let mut p = stage("hoover-dam", 1935);
     p.insert(
         "towers_m".into(),
         serde_json::json!([[0.0, 50.0, 7.0, 100.0, 90.0]]),
     );
-    assert!(Dam::from_params(&p).is_none());
+    assert!(
+        crate::landmarks::models::from_json(&p)
+            .and_then(|(t, _)| Dam::from_params(&t))
+            .is_none()
+    );
 }

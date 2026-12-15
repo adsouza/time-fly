@@ -6,9 +6,10 @@
 //! Colours are per part, generated, with no image files (O16); each colour draws as its own mesh
 //! and material ([`Model::meshes`]).
 
+use super::Seat;
 use bevy::prelude::*;
-use serde_json::{Map, Value};
-use timefly_core::deep_time::CalendarYear;
+use timefly_core::landmarks::params::Params;
+use timefly_core::landmarks::params::monuments::{Casing, Pyramid, Sphinx, SphinxSand};
 
 use crate::geometry::Builder;
 
@@ -218,18 +219,6 @@ fn cap(b: &mut Builder, y: f32, s: Vec2, up: bool) {
     }
 }
 
-pub(super) fn num(params: &Map<String, Value>, key: &str) -> Option<f32> {
-    params.get(key).and_then(Value::as_f64).map(|v| v as f32)
-}
-
-pub(super) fn text<'a>(params: &'a Map<String, Value>, key: &str) -> Option<&'a str> {
-    params.get(key).and_then(Value::as_str)
-}
-
-fn flag(params: &Map<String, Value>, key: &str) -> bool {
-    params.get(key).and_then(Value::as_bool).unwrap_or(false)
-}
-
 /// A colour jittered by up to ±`amount` per channel, from `seed`.
 pub(super) fn jitter([r, g, b]: [u8; 3], seed: u32, amount: i32) -> [u8; 3] {
     let h = seed.wrapping_mul(0x9E37_79B9).rotate_left(13) ^ 0x85EB_CA6B;
@@ -253,120 +242,130 @@ const SPHINX_HEAD: [u8; 3] = [190, 172, 136];
 /// The paws and the lower body's casing blocks, restored in later stone.
 const SPHINX_PAWS: [u8; 3] = [148, 124, 92];
 
-/// The generator for `model`, or `None` for a model this build doesn't know.
-pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    match model {
-        "pyramid" => pyramid(params, lod),
-        "channel_terminal" => super::channel_terminals::build(params, lod),
-        "european_monument" => super::european_castles::build(params, lod),
-        "surveyed_mound" => super::surveyed_mound::build(params, lod),
-        "pudong_waterfront" => super::pudong_waterfront::build(params, lod),
-        "terraced_water" => compact(super::terraces::build(text(params, "site")?, lod)?),
-        "semuc_champey" => compact(super::semuc::pools(lod)),
-        "carthage" => compact(super::carthage::build(params, lod)?),
-        "cultural_site" => super::cultural_sites::build(params, lod),
-        "sphinx" => sphinx(params, lod),
-        "stone_circle" => super::stones::stone_circle(params, lod),
-        "stadium" => super::stadium::stadium(params, lod),
-        "arch_bridge" => super::arches::arch_bridge(params, lod),
-        "suspension_bridge" => super::bridges::suspension_bridge(params, lod),
-        "cantilever_bridge" => super::cantilevers::cantilever_bridge(params, lod),
-        "bascule_bridge" => super::bascules::bascule_bridge(params, lod),
-        "cliff_niches" => super::carvings::cliff_niches(params, lod),
-        "moai_row" => super::moai::moai_row(params, lod),
-        "summit_heads" => super::carvings::summit_heads(params, lod),
-        "rock_temple" => super::temples::rock_temple(params, lod),
-        "lock_flight" => super::locks::lock_flight(params, lod),
-        "liberty" => super::statues::liberty(params, lod),
-        "setback_tower" => super::towers::setback_tower(params, lod),
-        "footprint_blocks" => super::blocks::footprint_blocks(params, lod),
-        "shell_house" => super::shells::shell_house(params, lod),
-        "park" => super::park::park(params, lod),
-        super::london_eye::MODEL => Some(super::london_eye::build(lod)),
-        "lattice_tower" => super::lattice::lattice_tower(params, lod),
-        "abbey_mount" => super::abbey::abbey_mount(params, lod),
-        "causeway" => super::causeways::causeway(params, lod),
-        "dam" => super::dams::dam(params, lod),
-        "mughal" => super::mughal::mughal(params, lod),
-        "khmer_temple" => super::khmer::khmer_temple(params, lod),
-        "colosseum" => super::colosseum::colosseum(params, lod),
-        "st_peters" => super::basilica::st_peters(params, lod),
-        "terraces" => super::inca::terraces(params, lod),
-        "sagrada_familia" => super::gaudi::sagrada_familia(params, lod),
-        "pueblo_great_house" => super::earthworks::pueblo(params, lod),
-        "poverty_point" => super::earthworks::poverty_point(params, lod),
-        "talud_tablero" => super::mesoamerica::talud_tablero(params, lod),
-        "gravity_dam" => super::gorges::gravity_dam(params, lod),
-        "ship_lift" => super::gorges::ship_lift(params, lod),
-        "rock_citadel" => super::sinhala::rock_citadel(params, lod),
-        "palace_halls" => super::imperial::palace_halls(params, lod),
-        "temple_field" => super::pagan::temple_field(params, lod),
-        "river_monument" => super::river_temples::build(params, lod),
-        "fortified_halls" => super::castles::build(params, lod),
-        "stepped_earthwork" => super::ancient_monuments::build(params, lod),
-        "nubian_cemetery" => super::nubian::cemetery(params, lod),
-        "roman_milecastle" => super::milecastle::build(params, lod),
-        "sultanahmet_precinct" => super::sultanahmet::build(params, lod),
-        "stone_monument" => super::stone_monuments::build(params, lod),
-        "historic_sanctuary" => super::historic_sanctuaries::build(params, lod),
-        "historic_precinct" => super::precincts::precinct(params, lod),
-        "surveyed_landscape" => super::landscapes::landscape(params, lod),
-        "potala_palace" => super::tibetan::palace(params, lod),
-        "pillar_enclosures" => super::enclosures::enclosures(params, lod),
-        "doric_temple" => super::doric::temple(params, lod),
-        "forth_bridge" => super::modern_spans::forth(lod),
-        "millau_viaduct" => super::modern_spans::millau(lod),
-        "unity_statue" => super::modern_spans::unity(lod),
-        "lujiazui-tower" => super::lujiazui::tower(params, lod),
-        "westminster" => super::engineering::westminster(params, lod),
-        "chrysler" => compact(super::city_towers::chrysler(lod, flag(params, "completed"))),
-        "petronas" => compact(super::city_towers::petronas(lod)),
-        "cn_tower" => compact(super::city_towers::cn(lod)),
-        "taipei_101" => compact(super::city_towers::taipei(lod)),
-        "tokyo_skytree" => compact(super::city_towers::skytree(lod)),
-        "daibutsu" => compact(super::modern_sites::daibutsu(
-            flag(params, "nara"),
-            num(params, "hall_width_m")?,
-            flag(params, "damaged"),
+/// The generator for a stage's model, given its typed parameters and where the shell seats it
+/// (`seat`: the street ends and drawn ground some models fit to), or `None` where the
+/// parameters don't describe a drawable landmark.
+pub fn build(params: &Params, seat: &Seat, lod: Lod) -> Option<Model> {
+    use Params as P;
+    match params {
+        P::Pyramid(p) => pyramid(p, lod),
+        P::ChannelTerminal(p) => super::channel_terminals::build(p, seat, lod),
+        P::EuropeanMonument(p) => super::european_castles::build(p, seat, lod),
+        P::SurveyedMound(p) => super::surveyed_mound::build(p, lod),
+        P::PudongWaterfront(p) => super::pudong_waterfront::build(p, lod),
+        P::TerracedWater(p) => compact(super::terraces::build(&p.site, lod)?),
+        P::SemucChampey(_) => compact(super::semuc::pools(lod)),
+        P::Carthage(p) => compact(super::carthage::build(p, lod)?),
+        P::CulturalSite(p) => super::cultural_sites::build(p, lod),
+        P::Sphinx(p) => sphinx(p, lod),
+        P::StoneCircle(p) => super::stones::stone_circle(p, lod),
+        P::Stadium(p) => super::stadium::stadium(p, lod),
+        P::ArchBridge(p) => super::arches::arch_bridge(p, seat, lod),
+        P::SuspensionBridge(p) => super::bridges::suspension_bridge(p, seat, lod),
+        P::CantileverBridge(p) => super::cantilevers::cantilever_bridge(p, seat, lod),
+        P::BasculeBridge(p) => super::bascules::bascule_bridge(p, seat, lod),
+        P::CliffNiches(p) => super::carvings::cliff_niches(p, lod),
+        P::MoaiRow(p) => super::moai::moai_row(p, lod),
+        P::SummitHeads(p) => super::carvings::summit_heads(p, lod),
+        P::RockTemple(p) => super::temples::rock_temple(p, lod),
+        P::LockFlight(p) => super::locks::lock_flight(p, lod),
+        P::Liberty(p) => super::statues::liberty(p, lod),
+        P::SetbackTower(p) => super::towers::setback_tower(p, lod),
+        P::FootprintBlocks(p) => super::blocks::footprint_blocks(p, lod),
+        P::ShellHouse(p) => super::shells::shell_house(p, lod),
+        P::Park(p) => super::park::park(p, lod),
+        P::LondonEye(_) => Some(super::london_eye::build(lod)),
+        P::LatticeTower(p) => super::lattice::lattice_tower(p, lod),
+        P::AbbeyMount(p) => super::abbey::abbey_mount(p, lod),
+        P::Causeway(p) => super::causeways::causeway(p, seat, lod),
+        P::Dam(p) => super::dams::dam(p, lod),
+        P::Mughal(p) => super::mughal::mughal(p, lod),
+        P::KhmerTemple(p) => super::khmer::khmer_temple(p, lod),
+        P::Colosseum(p) => super::colosseum::colosseum(p, lod),
+        P::StPeters(p) => super::basilica::st_peters(p, lod),
+        P::Terraces(p) => super::inca::terraces(p, lod),
+        P::SagradaFamilia(p) => super::gaudi::sagrada_familia(p, lod),
+        P::PuebloGreatHouse(p) => super::earthworks::pueblo(p, lod),
+        P::PovertyPoint(p) => super::earthworks::poverty_point(p, lod),
+        P::TaludTablero(p) => super::mesoamerica::talud_tablero(p, lod),
+        P::GravityDam(p) => super::gorges::gravity_dam(p, lod),
+        P::ShipLift(p) => super::gorges::ship_lift(p, lod),
+        P::RockCitadel(p) => super::sinhala::rock_citadel(p, lod),
+        P::PalaceHalls(p) => super::imperial::palace_halls(p, lod),
+        P::TempleField(p) => super::pagan::temple_field(p, seat, lod),
+        P::RiverMonument(p) => super::river_temples::build(p, seat, lod),
+        P::FortifiedHalls(p) => super::castles::build(p, lod),
+        P::SteppedEarthwork(p) => super::ancient_monuments::build(p, seat, lod),
+        P::NubianCemetery(p) => super::nubian::cemetery(p, lod),
+        P::RomanMilecastle(p) => super::milecastle::build(p, lod),
+        P::SultanahmetPrecinct(p) => super::sultanahmet::build(p, seat, lod),
+        P::StoneMonument(p) => super::stone_monuments::build(p, seat, lod),
+        P::HistoricSanctuary(p) => super::historic_sanctuaries::build(p, seat, lod),
+        P::HistoricPrecinct(p) => super::precincts::precinct(p, lod),
+        P::SurveyedLandscape(p) => super::landscapes::landscape(p, seat, lod),
+        P::PotalaPalace(p) => super::tibetan::palace(p, lod),
+        P::PillarEnclosures(p) => super::enclosures::enclosures(p, lod),
+        P::DoricTemple(p) => super::doric::temple(p, lod),
+        P::ForthBridge(_) => super::modern_spans::forth(lod),
+        P::MillauViaduct(_) => super::modern_spans::millau(lod),
+        P::UnityStatue(_) => super::modern_spans::unity(lod),
+        P::LujiazuiTower(p) => super::lujiazui::tower(p, lod),
+        P::Westminster(p) => super::engineering::westminster(p, lod),
+        P::Chrysler(p) => compact(super::city_towers::chrysler(lod, p.completed)),
+        P::Petronas(_) => compact(super::city_towers::petronas(lod)),
+        P::CnTower(_) => compact(super::city_towers::cn(lod)),
+        P::Taipei101(_) => compact(super::city_towers::taipei(lod)),
+        P::TokyoSkytree(_) => compact(super::city_towers::skytree(lod)),
+        P::Daibutsu(p) => compact(super::modern_sites::daibutsu(
+            p.nara,
+            p.hall_width_m,
+            p.damaged,
             lod,
         )),
-        "ponte_vecchio" => compact(super::modern_sites::ponte(
-            flag(params, "timber"),
-            flag(params, "corridor"),
-            lod,
-        )),
-        "neuschwanstein" => compact(super::modern_sites::castle(
-            CalendarYear(params.get("year")?.as_i64()? as i32),
-            lod,
-        )),
-        "marina_bay_sands" => compact(super::modern_sites::sands(lod)),
-        "guggenheim_ny" => compact(super::guggenheim::manhattan(
-            lod,
-            num(params, "annex_m")?,
-            flag(params, "lobby"),
-        )),
-        "guggenheim_abu_dhabi" => compact(super::guggenheim::abu_dhabi(lod)),
-        "reflector" => super::engineering::reflector(params, lod),
-        "open_pit" => super::engineering::open_pit(params, lod),
-        "national_mall" => super::engineering::mall(params, lod),
-        "reclaimed_shores" => super::engineering::shores(params, lod),
-        "kansai_terminal" => super::engineering::terminal(lod),
-        "etoile" => super::engineering::etoile(params, lod),
-        "monks_mound" => super::kofun::monks_mound(params, lod),
-        "kofun" => super::kofun::kofun(params, lod),
-        "formal_garden" => super::baroque::formal_garden(params, lod),
-        "cliff_buddha" => super::buddha::cliff_buddha(params, lod),
-        "summit_statue" => super::redeemer::summit_statue(params, lod),
-        "surveyed_parts" => super::domes::surveyed_parts(params, lod),
-        "world_site" => compact(super::world::build(
-            text(params, "site")?,
-            text(params, "phase"),
-            super::bridges::pair(params, "approach_end_m"),
+        P::PonteVecchio(p) => compact(super::modern_sites::ponte(p.timber, p.corridor, lod)),
+        P::Neuschwanstein(p) => compact(super::modern_sites::castle(p.year, lod)),
+        P::MarinaBaySands(_) => compact(super::modern_sites::sands(lod)),
+        P::GuggenheimNy(p) => compact(super::guggenheim::manhattan(lod, p.annex_m, p.lobby)),
+        P::GuggenheimAbuDhabi(_) => compact(super::guggenheim::abu_dhabi(lod)),
+        P::Reflector(p) => super::engineering::reflector(p, lod),
+        P::OpenPit(p) => super::engineering::open_pit(p, lod),
+        P::NationalMall(p) => super::engineering::mall(p, lod),
+        P::ReclaimedShores(p) => super::engineering::shores(p, lod),
+        P::KansaiTerminal(_) => super::engineering::terminal(lod),
+        P::Etoile(p) => super::engineering::etoile(p, lod),
+        P::MonksMound(p) => super::kofun::monks_mound(p, lod),
+        P::Kofun(p) => super::kofun::kofun(p, lod),
+        P::FormalGarden(p) => super::baroque::formal_garden(p, lod),
+        P::CliffBuddha(p) => super::buddha::cliff_buddha(p, lod),
+        P::SummitStatue(p) => super::redeemer::summit_statue(p, lod),
+        P::SurveyedParts(p) => super::domes::surveyed_parts(p, lod),
+        P::WorldSite(p) => compact(super::world::build(
+            &p.site,
+            p.phase.as_deref(),
+            seat.approach_end_m,
             lod,
         )?),
-        _ => None,
     }
 }
+
+#[cfg(test)]
+#[path = "models_json_tests.rs"]
+mod json;
+#[cfg(test)]
+pub(crate) use json::{ShippedJson, from_json, parse};
+
+/// `params` as its variant `$v`, for tests: panics, naming the model, where it is another.
+#[cfg(test)]
+macro_rules! typed {
+    ($params:expr, $v:ident) => {
+        match &$params {
+            timefly_core::landmarks::params::Params::$v(p) => p,
+            other => panic!("expected {}, got {}", stringify!($v), other.model()),
+        }
+    };
+}
+#[cfg(test)]
+pub(crate) use typed;
 
 /// Combine the repeated material colours of a compound into a single mesh per colour.
 fn compact(mut model: Model) -> Option<Model> {
@@ -377,40 +376,33 @@ fn compact(mut model: Model) -> Option<Model> {
 /// A square pyramid (Giza): `base_m`, `height_m` (as it stands at this stage), `casing` one of
 /// `smooth`, `stripped` (stepped core), `cap` (casing left near the apex, Khafre) or
 /// `granite_base` (Menkaure's granite lower courses); `gash` cuts the north face (Menkaure, 1196).
-fn pyramid(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let base = num(params, "base_m")?;
-    let height = num(params, "height_m")?;
-    let casing = text(params, "casing").unwrap_or("smooth");
+fn pyramid(p: &Pyramid, lod: Lod) -> Option<Model> {
+    let (base, height, casing) = (p.base_m, p.height_m, p.casing);
+    let gash = p.gash.is_some();
     let mut m = Model::default();
     let half = base / 2.0;
-    if casing == "steps" {
-        step_pyramid(
-            &mut m,
-            half,
-            height,
-            num(params, "steps").unwrap_or(4.0),
-            lod,
-        );
+    if casing == Casing::Steps {
+        step_pyramid(&mut m, half, height, p.steps.map_or(4.0, |n| n as f32), lod);
         pyramid_colliders(&mut m, |y| half * (1.0 - y / height), height);
         return Some(m);
     }
     // The faces keep the built slope (Khufu about 51.8°), so a lowered top leaves a platform.
     let slope = match casing {
-        "smooth" | "granite_base" if !flag(params, "gash") => half / height,
+        Casing::Smooth | Casing::GraniteBase if !gash => half / height,
         _ => half / (height * 1.06),
     };
     let size_at = |y: f32| (half - y * slope).max(0.0);
-    let granite_top = if casing == "granite_base" {
+    let granite_top = if casing == Casing::GraniteBase {
         0.17 * height
     } else {
         0.0
     };
-    let cap_from = if casing == "cap" {
+    let cap_from = if casing == Casing::Cap {
         0.78 * height
     } else {
         height
     };
-    let stepped = matches!(casing, "stripped" | "cap") || flag(params, "gash");
+    let stepped = matches!(casing, Casing::Stripped | Casing::Cap) || gash;
     let top = size_at(height);
     if lod == Lod::Far || !stepped {
         // Smooth faces: granite below, then the casing to the apex or the platform.
@@ -452,13 +444,13 @@ fn pyramid(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
             };
             let b = m.part(colour);
             ring(b, y, next, s, s);
-            if next < cap_from - 1e-3 || casing != "cap" {
+            if next < cap_from - 1e-3 || casing != Casing::Cap {
                 ring(b, next, next, s, s_next.min(s));
             }
             y = next;
             i += 1;
         }
-        if casing == "cap" {
+        if casing == Casing::Cap {
             let b = m.part(CASING);
             ring(
                 b,
@@ -478,7 +470,7 @@ fn pyramid(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
                 true,
             );
         }
-        if flag(params, "gash") {
+        if gash {
             // Al-Aziz Uthman's 1196 cut: a vertical scar down the north (-x) face.
             let b = m.part([168, 140, 100]);
             let depth = 6.0;
@@ -549,10 +541,8 @@ fn pyramid_colliders(m: &mut Model, half_at: impl Fn(f32) -> f32, height: f32) {
 /// crouching lion `length_m` long (head towards `+x`), `height_m` to the top of the head,
 /// `width_m` across the haunches; `sand` one of `clear`, `front` (paws dug out), `shoulders`;
 /// `nose` whether it still has one; `roman_stair` the stair before the paws.
-fn sphinx(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let length = num(params, "length_m")?;
-    let height = num(params, "height_m")?;
-    let width = num(params, "width_m")?;
+fn sphinx(p: &Sphinx, lod: Lod) -> Option<Model> {
+    let (length, height, width) = (p.length_m, p.height_m, p.width_m);
     let mut m = Model::default();
     let x0 = -length / 2.0;
     let at = |t: f32| x0 + t * length;
@@ -687,14 +677,14 @@ fn sphinx(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
             Vec3::new(0.012 * length, 0.2 * height, 0.2 * width),
             Quat::IDENTITY,
         );
-        if flag(params, "nose") {
+        if p.nose {
             b.cuboid(
                 Vec3::new(face_x + 0.012 * length, 0.76 * height, 0.0),
                 Vec3::new(0.015 * length, 0.06 * height, 0.05 * width),
                 Quat::IDENTITY,
             );
         }
-        if flag(params, "roman_stair") {
+        if p.roman_stair {
             let s = m.part([186, 160, 120]);
             for k in 0..6 {
                 s.cuboid(
@@ -712,10 +702,10 @@ fn sphinx(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     let body_h = 0.5 * height;
     // Sand banked against it: to the shoulders over the whole body, or the rear only once the
     // front was dug out.
-    match text(params, "sand").unwrap_or("clear") {
-        "shoulders" => sand(&mut m, x0 - 8.0, length / 2.0 + 8.0, 0.75 * height, width),
-        "front" => sand(&mut m, x0 - 8.0, x0 + 0.62 * length, 0.75 * height, width),
-        _ => {}
+    match p.sand {
+        SphinxSand::Shoulders => sand(&mut m, x0 - 8.0, length / 2.0 + 8.0, 0.75 * height, width),
+        SphinxSand::Front => sand(&mut m, x0 - 8.0, x0 + 0.62 * length, 0.75 * height, width),
+        SphinxSand::Clear => {}
     }
     m.collide(
         Vec3::new(x0 + 0.4 * length, 0.4 * body_h, 0.0),
@@ -773,12 +763,12 @@ mod tests {
             let drawn = e.stages.iter().filter(|s| s.state.has_footprint());
             for s in drawn {
                 for lod in [Lod::Full, Lod::Mid, Lod::Far] {
-                    let m = build(&s.model, &s.params, lod)
-                        .unwrap_or_else(|| panic!("{} {} {lod:?}", e.id, s.model));
+                    let m = build(&s.params, &Seat::default(), lod)
+                        .unwrap_or_else(|| panic!("{} {} {lod:?}", e.id, s.model()));
                     assert!(m.triangles().all(|t| t.iter().all(|p| p.is_finite())));
                     assert!(volume(&m) > 0.0, "{} {} {lod:?}", e.id, s.from);
                     // A surveyed turf mesh supplies its own triangle-interpolated flight floor.
-                    if s.model != "surveyed_mound" {
+                    if s.model() != "surveyed_mound" {
                         assert!(!m.colliders.is_empty(), "{} {} {lod:?}", e.id, s.from);
                     }
                     let meshes = m.meshes();
@@ -795,9 +785,8 @@ mod tests {
 
     #[test]
     fn every_fixed_stage_builds_with_its_street_ends() {
-        // On fixed ground the shell adds `approach_end_m` (the drawn ground's height at the
-        // footprint's two ends) to the stage's params before it builds, so a generator that
-        // refuses unknown params draws nothing in the game though it builds in the tests above.
+        // On fixed ground the shell seats the model with the drawn ground's height at the
+        // footprint's two ends (`Seat::approach_end_m`): every model still builds with them.
         let mut refused = Vec::new();
         for e in &shipped().entries {
             if e.ground.kind != timefly_core::landmarks::GroundKind::Fixed {
@@ -807,10 +796,12 @@ mod tests {
                 if !s.state.has_footprint() {
                     continue;
                 }
-                let mut params = s.params.clone();
-                params.insert("approach_end_m".into(), serde_json::json!([0.5, 12.0]));
-                if build(&s.model, &params, Lod::Full).is_none() {
-                    refused.push(format!("{} {} {}", e.id, s.model, s.from));
+                let seat = Seat {
+                    approach_end_m: Some([0.5, 12.0]),
+                    ground: None,
+                };
+                if build(&s.params, &seat, Lod::Full).is_none() {
+                    refused.push(format!("{} {} {}", e.id, s.model(), s.from));
                 }
             }
         }
@@ -832,10 +823,10 @@ mod tests {
                     continue;
                 }
                 // The outer turf of a surveyed mound blends continuously into its seat.
-                if s.model == "surveyed_mound" {
+                if s.model() == "surveyed_mound" {
                     continue;
                 }
-                let Some(m) = build(&s.model, &s.params, Lod::Mid) else {
+                let Some(m) = build(&s.params, &Seat::default(), Lod::Mid) else {
                     continue;
                 };
                 let area: f32 = m
@@ -858,12 +849,11 @@ mod tests {
 
     #[test]
     fn a_step_pyramid_climbs_in_its_platforms() {
-        let mut p = Map::new();
-        p.insert("base_m".into(), 31.24.into());
-        p.insert("height_m".into(), 21.2.into());
-        p.insert("casing".into(), "steps".into());
-        p.insert("steps".into(), 4.into());
-        let m = build("pyramid", &p, Lod::Full).unwrap();
+        let p = parse(
+            "pyramid",
+            serde_json::json!({"base_m": 31.24, "height_m": 21.2, "casing": "steps", "steps": 4}),
+        );
+        let m = build(&p, &Seat::default(), Lod::Full).unwrap();
         // Horizontal faces at the ground, the three ledges and the top.
         let mut ledges: Vec<i32> = m
             .triangles()
@@ -885,11 +875,11 @@ mod tests {
 
     #[test]
     fn a_smooth_pyramid_has_the_volume_of_a_pyramid() {
-        let mut p = Map::new();
-        p.insert("base_m".into(), 230.3.into());
-        p.insert("height_m".into(), 146.6.into());
-        p.insert("casing".into(), "smooth".into());
-        let m = build("pyramid", &p, Lod::Full).unwrap();
+        let p = parse(
+            "pyramid",
+            serde_json::json!({"base_m": 230.3, "height_m": 146.6, "casing": "smooth"}),
+        );
+        let m = build(&p, &Seat::default(), Lod::Full).unwrap();
         let expected = 230.3f32 * 230.3 * 146.6 / 3.0;
         assert!((volume(&m) / expected - 1.0).abs() < 1e-3, "{}", volume(&m));
     }
@@ -902,15 +892,15 @@ mod tests {
             .find(|e| e.id == "giza-khufu")
             .unwrap();
         let [smooth, stripped] = [0, 1].map(|i| &khufu.stages[i]);
-        let a = build(&smooth.model, &smooth.params, Lod::Full).unwrap();
-        let b = build(&stripped.model, &stripped.params, Lod::Full).unwrap();
+        let a = build(&smooth.params, &Seat::default(), Lod::Full).unwrap();
+        let b = build(&stripped.params, &Seat::default(), Lod::Full).unwrap();
         assert!(volume(&b) < volume(&a));
         let top = |m: &Model| m.triangles().flatten().map(|p| p.y).fold(0.0, f32::max);
         assert!((top(&a) - 146.6).abs() < 0.01);
         assert!((top(&b) - 138.5).abs() < 0.01);
         // About one riser a metre, four quads each.
         assert!(b.triangles().count() > 4 * 2 * 130);
-        let far = build(&stripped.model, &stripped.params, Lod::Far).unwrap();
+        let far = build(&stripped.params, &Seat::default(), Lod::Far).unwrap();
         assert!(far.triangles().count() < 20);
     }
 
@@ -923,20 +913,20 @@ mod tests {
             .unwrap();
         let tris = |i: usize| {
             let s = &sphinx.stages[i];
-            build(&s.model, &s.params, Lod::Full)
+            build(&s.params, &Seat::default(), Lod::Full)
                 .unwrap()
                 .triangles()
                 .count()
         };
-        let by_sand = |sand: &str| {
+        let by_sand = |sand: SphinxSand| {
             sphinx
                 .stages
                 .iter()
-                .position(|s| s.params.get("sand").and_then(Value::as_str) == Some(sand))
+                .position(|s| matches!(&s.params, Params::Sphinx(p) if p.sand == sand))
                 .unwrap()
         };
         // Sand adds a drift; the clear stage has none.
-        assert!(tris(by_sand("shoulders")) > tris(by_sand("clear")));
+        assert!(tris(by_sand(SphinxSand::Shoulders)) > tris(by_sand(SphinxSand::Clear)));
     }
 
     #[test]
@@ -946,10 +936,5 @@ mod tests {
         assert_eq!(lod_at(20_000.0, 230.0), Some(Lod::Far));
         assert_eq!(lod_at(40_000.0, 230.0), None);
         assert_eq!(lod_at(5_000.0, 20.0), None);
-    }
-
-    #[test]
-    fn unknown_models_build_nothing() {
-        assert!(build("no-such-model", &Map::new(), Lod::Full).is_none());
     }
 }

@@ -16,8 +16,9 @@
 
 use bevy::prelude::*;
 use serde_json::{Map, Value};
+use timefly_core::landmarks::params::sites::FootprintBlocks;
 
-use super::models::{Lod, Model, num, text};
+use super::models::{Lod, Model};
 use super::parts::prism;
 
 /// Pale poured concrete, a little weathered.
@@ -67,9 +68,16 @@ fn area(p: &[Vec2]) -> f32 {
         / 2.0
 }
 
-/// The buildings of the site `params` names.
-fn buildings(params: &Map<String, Value>) -> Option<Vec<Building>> {
-    let name = text(params, "site")?;
+fn num(b: &Map<String, Value>, key: &str) -> Option<f32> {
+    b.get(key).and_then(Value::as_f64).map(|v| v as f32)
+}
+
+fn text<'a>(b: &'a Map<String, Value>, key: &str) -> Option<&'a str> {
+    b.get(key).and_then(Value::as_str)
+}
+
+/// The buildings of the site `name`.
+fn buildings(name: &str) -> Option<Vec<Building>> {
     let (_, json) = SITES.iter().find(|(n, _)| *n == name)?;
     let site: Map<String, Value> = serde_json::from_str(json).ok()?;
     site.get("buildings")?
@@ -109,9 +117,9 @@ fn buildings(params: &Map<String, Value>) -> Option<Vec<Building>> {
 }
 
 /// Surveyed outlines raised to their roofs: see the module.
-pub fn footprint_blocks(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let all = buildings(params)?;
-    let sink = num(params, "sink_m").unwrap_or(0.0);
+pub fn footprint_blocks(params: &FootprintBlocks, lod: Lod) -> Option<Model> {
+    let all = buildings(&params.site)?;
+    let sink = params.sink_m;
     if all.is_empty() || sink < 0.0 {
         return None;
     }

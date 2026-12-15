@@ -1,6 +1,7 @@
 //! Dated road centrelines share the settlement stream and its ground reservations.
 use std::{collections::HashMap, sync::Arc};
 use timefly_core::deep_time::CalendarYear;
+use timefly_core::landmarks::params::Params;
 
 use bevy::{math::DVec2, prelude::*};
 use serde::Deserialize;
@@ -441,23 +442,27 @@ fn follows_deck(p: &timefly_core::landmarks::Placed, mid: DVec2, axis: DVec2) ->
                 })
             });
         }
-        let Some(course) = p.stage.params["course_m"].as_array() else {
+        let Params::Causeway(causeway) = &p.stage.params else {
             return false;
         };
-        let point = |v: &serde_json::Value| Some(DVec2::new(v[0].as_f64()?, v[1].as_f64()?));
-        return course.array_windows().any(|[start, end]| {
-            let (Some(a), Some(b)) = (point(start), point(end)) else {
-                return false;
-            };
-            aligned(a, b, 9.)
-        });
+        let point = |[x, z, _]: [f32; 3]| DVec2::new(f64::from(x), f64::from(z));
+        return causeway
+            .course_m
+            .array_windows()
+            .any(|&[start, end]| aligned(point(start), point(end), 9.));
     }
     p.axis.dot(axis).abs() > 0.8
-        && (p.stage.model.ends_with("_bridge")
-            || (p.stage.model == "world_site"
-                && matches!(p.entry.category.as_str(), "bridges" | "bridge"))
-            || p.entry.id == "pont-du-gard"
-            || matches!(p.stage.model.as_str(), "millau_viaduct" | "ponte_vecchio"))
+        && (matches!(
+            p.stage.params,
+            Params::ArchBridge(_)
+                | Params::SuspensionBridge(_)
+                | Params::CantileverBridge(_)
+                | Params::BasculeBridge(_)
+                | Params::MillauViaduct(_)
+                | Params::PonteVecchio(_)
+        ) || (matches!(p.stage.params, Params::WorldSite(_))
+            && matches!(p.entry.category.as_str(), "bridges" | "bridge"))
+            || p.entry.id == "pont-du-gard")
 }
 
 #[cfg(test)]

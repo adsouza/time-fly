@@ -1,10 +1,10 @@
 //! Steep sandstone funerary pyramids with offering chapels on their east faces.
 //! The northern cemetery's mapped bases are distributed with the ODbL assets.
-use super::models::{Lod, Model, jitter, text};
+use super::models::{Lod, Model, jitter};
 use super::parts::{battered, solid};
 use bevy::prelude::*;
 use serde::Deserialize;
-use serde_json::{Map, Value};
+use timefly_core::landmarks::params::sites::NubianCemetery;
 
 /// Local north, east, base width, surviving height fraction, and the bearing
 /// of the near-north base edge. Schematic southern and western rows omit the bearing.
@@ -12,14 +12,19 @@ use serde_json::{Map, Value};
 struct Tomb(f32, f32, f32, f32, #[serde(default)] f32);
 const SANDSTONE: [u8; 3] = [174, 115, 69];
 
-pub fn cemetery(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let phase = text(params, "phase")?;
-    let group = text(params, "cemetery")?;
+pub fn cemetery(st: &NubianCemetery, lod: Lod) -> Option<Model> {
+    let phase = st.phase.as_str();
+    let group = st.cemetery.as_str();
     let tombs: Vec<Tomb> = match group {
         "north" => {
             serde_json::from_str(include_str!("../../assets/landmarks/meroe-north.json")).ok()?
         }
-        "south" | "west" => serde_json::from_value(params.get("tombs_m")?.clone()).ok()?,
+        "south" | "west" => st
+            .tombs_m
+            .as_ref()?
+            .iter()
+            .map(|&[a, b, c, d]| Tomb(a, b, c, d, 0.0))
+            .collect(),
         _ => return None,
     };
     let mut m = Model::default();

@@ -1,4 +1,12 @@
 use super::*;
+use crate::landmarks::models::ShippedJson;
+use serde_json::{Map, Value};
+
+/// [`super::setback_tower`] from JSON params, `None` where they don't parse.
+fn setback_tower(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, _) = crate::landmarks::models::from_json(p)?;
+    super::setback_tower(&t, lod)
+}
 
 fn stage(i: usize) -> Map<String, Value> {
     timefly_core::landmarks::table::shipped()
@@ -7,8 +15,7 @@ fn stage(i: usize) -> Map<String, Value> {
         .find(|e| e.id == "empire-state-building")
         .expect("the Empire State Building entry")
         .stages[i]
-        .params
-        .clone()
+        .json()
 }
 
 fn top(m: &Model) -> f32 {
@@ -144,8 +151,7 @@ fn wtc(i: usize) -> Map<String, Value> {
         .find(|e| e.id == "world-trade-center")
         .expect("the World Trade Center entry")
         .stages[i]
-        .params
-        .clone()
+        .json()
 }
 
 #[test]
@@ -166,7 +172,7 @@ fn one_world_trade_center_twists_into_eight_outward_triangles() {
     let axis = Vec2::new(93.8, -57.2);
     let glass: Vec<[Vec3; 3]> = {
         let mut only = Model::default();
-        let t = rows::<8>(&p, "twists", |_| true).unwrap();
+        let t: Vec<[f32; 8]> = serde_json::from_value(p["twists"].clone()).unwrap();
         twist(only.part(GLASS), &t[1]);
         only.triangles().collect()
     };

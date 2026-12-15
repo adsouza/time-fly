@@ -19,9 +19,9 @@
 
 use bevy::prelude::*;
 use serde::Deserialize;
-use serde_json::{Map, Value};
+use timefly_core::landmarks::params::sites::{StatueState, SummitStatue};
 
-use super::models::{Lod, Model, jitter, text};
+use super::models::{Lod, Model, jitter};
 use super::parts::{block, face, lathe, wire};
 use crate::geometry::{Builder, oval, taper};
 
@@ -316,19 +316,15 @@ fn figure(m: &mut Model, y: f32, statue: Statue, lod: Lod) {
 
 /// Params: `site`, `statue` (`none`, `rising` or `built`), `station` (bool), `seed`. The
 /// shell's `approach_end_m` for fixed ground is accepted and unused.
-pub fn summit_statue(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let site = Site::named(text(params, "site")?)?;
-    let statue = match text(params, "statue").unwrap_or("none") {
-        "none" => Statue::None,
-        "rising" => Statue::Rising,
-        "built" => Statue::Built,
-        _ => return None,
+pub fn summit_statue(st: &SummitStatue, lod: Lod) -> Option<Model> {
+    let site = Site::named(&st.site)?;
+    let statue = match st.statue {
+        StatueState::None => Statue::None,
+        StatueState::Rising => Statue::Rising,
+        StatueState::Built => Statue::Built,
     };
-    let station_on = match params.get("station") {
-        None => false,
-        Some(v) => v.as_bool()?,
-    };
-    let seed = params.get("seed").and_then(Value::as_u64).unwrap_or(0) as u32;
+    let station_on = st.station;
+    let seed = st.seed;
     let step = match lod {
         Lod::Full => 1,
         Lod::Mid => 2,

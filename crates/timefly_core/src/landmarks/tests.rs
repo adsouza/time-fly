@@ -1,6 +1,8 @@
 use super::*;
 use crate::deep_time::{CalendarYear, StopCatalog, YearsBp};
 use crate::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
+use crate::landmarks::params::Params;
+use crate::landmarks::params::monuments::{Casing, SphinxSand};
 
 fn entry(id: &str) -> &'static Entry {
     table::shipped()
@@ -16,10 +18,6 @@ fn spec(lat: f64, lon: f64, year: i32) -> RegionSpec {
         YearsBp::of_year(year),
         7,
     )
-}
-
-fn param<'a>(s: &'a Stage, key: &str) -> &'a serde_json::Value {
-    s.params.get(key).unwrap_or_else(|| panic!("{key}"))
 }
 
 #[test]
@@ -174,15 +172,18 @@ fn years_have_no_zero() {
 fn stage_follows_the_stops() {
     let khufu = entry("giza-khufu");
     let casing = |year: i32| {
-        stage_at(khufu, YearsBp::of_year(year)).map(|s| param(s, "casing").as_str().unwrap())
+        stage_at(khufu, YearsBp::of_year(year)).map(|s| match &s.params {
+            Params::Pyramid(p) => p.casing,
+            _ => panic!("Khufu is a pyramid"),
+        })
     };
     // Absent before it was built; smooth at 26 CE and 1026; stripped from 1526 on.
     assert_eq!(stage_at(khufu, YearsBp(5000.0)), None);
-    assert_eq!(casing(-2560 + 1), Some("smooth"));
-    assert_eq!(casing(26), Some("smooth"));
-    assert_eq!(casing(1026), Some("smooth"));
+    assert_eq!(casing(-2560 + 1), Some(Casing::Smooth));
+    assert_eq!(casing(26), Some(Casing::Smooth));
+    assert_eq!(casing(1026), Some(Casing::Smooth));
     for year in [1526, 1776, 1857, 1929, 1991, 2026] {
-        assert_eq!(casing(year), Some("stripped"), "{year}");
+        assert_eq!(casing(year), Some(Casing::Stripped), "{year}");
     }
     // 2560 BCE is 4,585 years before 2026 CE: built at that age, absent a year earlier.
     assert!(stage_at(khufu, crate::deep_time::bce_age(2560.0)).is_some());
@@ -215,28 +216,22 @@ fn the_petersburg_spire_follows_fire_and_reconstruction() {
 #[test]
 fn the_sphinx_sand_follows_the_record() {
     let sphinx = entry("giza-sphinx");
-    let at = |year: i32| {
-        let s = stage_at(sphinx, YearsBp::of_year(year)).unwrap();
-        (
-            param(s, "sand").as_str().unwrap(),
-            param(s, "nose").as_bool().unwrap(),
-        )
+    let at = |year: i32| match &stage_at(sphinx, YearsBp::of_year(year)).unwrap().params {
+        Params::Sphinx(p) => (p.sand, p.nose),
+        _ => panic!("the Sphinx"),
     };
-    assert_eq!(at(26), ("shoulders", true));
-    assert_eq!(at(1026), ("shoulders", true));
-    assert_eq!(at(1526), ("shoulders", false));
+    assert_eq!(at(26), (SphinxSand::Shoulders, true));
+    assert_eq!(at(1026), (SphinxSand::Shoulders, true));
+    assert_eq!(at(1526), (SphinxSand::Shoulders, false));
     // Norden (1737) and Denon (1798) drew it buried to the shoulders.
-    assert_eq!(at(1776), ("shoulders", false));
+    assert_eq!(at(1776), (SphinxSand::Shoulders, false));
     // Baraize cleared it in 1925–1926; his 1931–1932 work removed the Roman stair.
-    assert_eq!(at(1929), ("clear", false));
-    assert_eq!(
-        stage_at(sphinx, YearsBp::of_year(1929))
-            .unwrap()
-            .params
-            .get("roman_stair"),
-        Some(&serde_json::Value::Bool(true))
-    );
-    assert_eq!(at(2026), ("clear", false));
+    assert_eq!(at(1929), (SphinxSand::Clear, false));
+    assert!(matches!(
+        &stage_at(sphinx, YearsBp::of_year(1929)).unwrap().params,
+        Params::Sphinx(p) if p.roman_stair
+    ));
+    assert_eq!(at(2026), (SphinxSand::Clear, false));
 }
 
 #[test]

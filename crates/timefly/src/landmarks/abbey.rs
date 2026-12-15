@@ -15,9 +15,9 @@
 //! ground they stand on.
 
 use bevy::prelude::*;
-use serde_json::{Map, Value};
+use timefly_core::landmarks::params::monuments::{AbbeyBlock, AbbeyMount, AbbeyRoof};
 
-use super::models::{Lod, Model, jitter, num, text};
+use super::models::{Lod, Model, jitter};
 use super::parts::{block, face, prism};
 
 /// The granite of the rock's bare faces.
@@ -122,73 +122,34 @@ struct Mount {
     seed: u32,
 }
 
-fn points(v: &Value) -> Option<Vec<Vec2>> {
-    v.as_array()?
-        .iter()
-        .map(|p| match p.as_array()?.as_slice() {
-            [x, z] => Some(Vec2::new(x.as_f64()? as f32, z.as_f64()? as f32)),
-            _ => None,
-        })
-        .collect()
+fn points(v: &[[f32; 2]]) -> Vec<Vec2> {
+    v.iter().copied().map(Vec2::from).collect()
 }
 
-fn lines(params: &Map<String, Value>, key: &str) -> Option<Vec<Vec<Vec2>>> {
-    match params.get(key) {
-        None => Some(Vec::new()),
-        Some(v) => v.as_array()?.iter().map(points).collect(),
-    }
+fn lines(v: &[Vec<[f32; 2]>]) -> Vec<Vec<Vec2>> {
+    v.iter().map(|l| points(l)).collect()
 }
 
-fn rows<const N: usize>(params: &Map<String, Value>, key: &str) -> Option<Vec<[f32; N]>> {
-    match params.get(key) {
-        None => Some(Vec::new()),
-        Some(v) => v
-            .as_array()?
-            .iter()
-            .map(|r| {
-                let r = r.as_array()?;
-                (r.len() == N).then_some(())?;
-                let mut out = [0.0; N];
-                for (o, x) in out.iter_mut().zip(r) {
-                    *o = x.as_f64()? as f32;
-                }
-                Some(out)
-            })
-            .collect(),
-    }
-}
-
-fn blocks(params: &Map<String, Value>) -> Option<Vec<Block>> {
-    let Some(v) = params.get("blocks") else {
-        return Some(Vec::new());
-    };
-    v.as_array()?
+fn blocks(blocks: &[AbbeyBlock]) -> Option<Vec<Block>> {
+    blocks
         .iter()
         .map(|b| {
-            let b = b.as_object()?;
-            let pair = |k: &str| -> Option<Vec2> {
-                match b.get(k)?.as_array()?.as_slice() {
-                    [x, y] => Some(Vec2::new(x.as_f64()? as f32, y.as_f64()? as f32)),
-                    _ => None,
-                }
-            };
-            let roof = match text(b, "roof")? {
-                "gable" => Roof::Gable,
-                "hip" => Roof::Hip,
-                "flat" => Roof::Flat,
-                "pyramid" => Roof::Pyramid,
-                "spire" => Roof::Spire,
-                "statue" => Roof::Statue,
-                _ => return None,
+            let roof = match b.roof {
+                AbbeyRoof::Gable => Roof::Gable,
+                AbbeyRoof::Hip => Roof::Hip,
+                AbbeyRoof::Flat => Roof::Flat,
+                AbbeyRoof::Pyramid => Roof::Pyramid,
+                AbbeyRoof::Spire => Roof::Spire,
+                AbbeyRoof::Statue => Roof::Statue,
             };
             let block = Block {
-                at: pair("at_m")?,
-                size: pair("size_m")?,
-                yaw: num(b, "yaw_deg").unwrap_or(0.0),
-                eaves: num(b, "eaves_m")?,
-                top: num(b, "top_m")?,
+                at: Vec2::from(b.at_m),
+                size: Vec2::from(b.size_m),
+                yaw: b.yaw_deg,
+                eaves: b.eaves_m,
+                top: b.top_m,
                 roof,
-                buttresses: num(b, "buttresses").unwrap_or(0.0) as usize,
+                buttresses: b.buttresses as usize,
             };
             let ok = block.size.min_element() > 0.0
                 && block.at.is_finite()
@@ -219,26 +180,24 @@ fn inside(poly: &[Vec2], p: Vec2) -> bool {
 }
 
 impl Mount {
-    fn from_params(params: &Map<String, Value>) -> Option<Mount> {
-        let island = points(params.get("island_m")?)?;
-        let rock = match params.get("rock_m")?.as_array()?.as_slice() {
-            [x, z, top, plateau, power, foot] => Rock {
-                summit: Vec2::new(x.as_f64()? as f32, z.as_f64()? as f32),
-                top: top.as_f64()? as f32,
-                plateau: plateau.as_f64()? as f32,
-                power: power.as_f64()? as f32,
-                foot: foot.as_f64()? as f32,
-            },
-            _ => return None,
+    fn from_params(params: &AbbeyMount) -> Option<Mount> {
+        let island = points(&params.island_m);
+        let [x, z, top, plateau, power, foot] = params.rock_m;
+        let rock = Rock {
+            summit: Vec2::new(x, z),
+            top,
+            plateau,
+            power,
+            foot,
         };
         let m = Mount {
-            woods: lines(params, "woods_m")?,
-            walls: lines(params, "walls_m")?,
-            wall_top: num(params, "wall_top_m").unwrap_or(0.0),
-            towers: rows::<3>(params, "towers_m")?,
-            houses: rows::<6>(params, "houses_m")?,
-            blocks: blocks(params)?,
-            seed: num(params, "seed").unwrap_or(0.0) as u32,
+            woods: lines(&params.woods_m),
+            walls: lines(&params.walls_m),
+            wall_top: params.wall_top_m,
+            towers: params.towers_m.clone(),
+            houses: params.houses_m.clone(),
+            blocks: blocks(&params.blocks)?,
+            seed: params.seed,
             island,
             rock,
         };
@@ -326,7 +285,7 @@ impl Mount {
 /// `towers_m` (`[x, z, radius]`), `houses_m` (`[x, z, length, width, yaw, storeys]`) and
 /// `blocks` (the abbey: `at_m`, `size_m`, `yaw_deg`, `eaves_m`, `top_m`, `roof` one of
 /// `gable`, `hip`, `flat`, `pyramid`, `spire` or `statue`, and `buttresses`).
-pub fn abbey_mount(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
+pub fn abbey_mount(params: &AbbeyMount, lod: Lod) -> Option<Model> {
     let mt = Mount::from_params(params)?;
     let mut m = Model::default();
     rock(&mut m, &mt, lod);

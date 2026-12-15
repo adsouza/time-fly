@@ -1,5 +1,13 @@
 use super::*;
 use crate::landmarks::models::Collider;
+use crate::landmarks::models::ShippedJson;
+use serde_json::{Map, Value};
+
+/// [`super::moai_row`] from JSON params, `None` where they don't parse.
+fn moai_row(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, _) = crate::landmarks::models::from_json(p)?;
+    super::moai_row(&t, lod)
+}
 
 /// The shipped stage of `id` from `year`.
 fn stage(id: &str, year: i32) -> Map<String, Value> {
@@ -12,8 +20,7 @@ fn stage(id: &str, year: i32) -> Map<String, Value> {
         .iter()
         .find(|s| s.from == year)
         .unwrap_or_else(|| panic!("{id} {year}"))
-        .params
-        .clone()
+        .json()
 }
 
 fn inside(c: &Collider, p: Vec3) -> bool {
@@ -29,7 +36,9 @@ fn bounds(m: &Model) -> (Vec3, Vec3) {
 #[test]
 fn standing_figures_rise_their_height_over_the_ahu_with_their_backs_to_the_sea() {
     let p = stage("ahu-tongariki", 1996);
-    let row = Row::from_params(&p).unwrap();
+    let row = crate::landmarks::models::from_json(&p)
+        .and_then(|(t, _)| Row::from_params(&t))
+        .unwrap();
     assert_eq!(row.heights.len(), 15);
     let m = moai_row(&p, Lod::Full).unwrap();
     let (lo, hi) = bounds(&m);
@@ -70,7 +79,9 @@ fn standing_figures_rise_their_height_over_the_ahu_with_their_backs_to_the_sea()
 fn toppled_figures_lie_face_down_in_front_of_the_ahu() {
     for (id, year) in [("ahu-tongariki", 1800), ("ahu-akivi", 1800)] {
         let p = stage(id, year);
-        let row = Row::from_params(&p).unwrap();
+        let row = crate::landmarks::models::from_json(&p)
+            .and_then(|(t, _)| Row::from_params(&t))
+            .unwrap();
         let m = moai_row(&p, Lod::Mid).unwrap();
         let (lo, hi) = bounds(&m);
         let tallest = row.heights.iter().copied().fold(0.0, f32::max);
@@ -86,7 +97,9 @@ fn toppled_figures_lie_face_down_in_front_of_the_ahu() {
 #[test]
 fn the_tsunami_carried_tongariki_s_figures_inland_and_turned_them() {
     let p = stage("ahu-tongariki", 1960);
-    let row = Row::from_params(&p).unwrap();
+    let row = crate::landmarks::models::from_json(&p)
+        .and_then(|(t, _)| Row::from_params(&t))
+        .unwrap();
     assert_eq!(row.pose, Pose::Scattered);
     let lying = stage("ahu-tongariki", 1800);
     let reach = |m: &Model| {
