@@ -40,6 +40,16 @@
 //!   comes from the region's
 //!   own rivers, so overlapping regions agree where the water within a window of a texel lies
 //!   inside both (as the ecology bytes do).
+//! - **Fields stand on dry ground.** HYDE's shares are of a cell's *land*, so a texel under
+//!   drawn water (a lake, the sea, a river whose ribbon covers its centre) holds no cropland or
+//!   pasture, and sends none to the flats by its water. Nor does ground no farmer could reach
+//!   or keep: an *islet*, a patch of land with water all round (4-connected, not reaching the
+//!   field's edge) of under [`ISLET_MAX_M2`], and a lake's *beach*, ground beside a lake standing
+//!   less than [`LAKE_SHORE_FLAT_M`] over its level, which the swash and the lake's rise and fall
+//!   wash over. Both found by the ecology pass ([`Islets`], [`FarmWater`]'s bare texels). The
+//!   owner's bug shot (Qinghai Lake, 2026-12-15) showed fields on shoals a metre out of the water,
+//!   drawn as islands of farmland, where the pull above had drawn the shore's fields onto the
+//!   flattest ground by the lake (and the lake's own texels held a third of HYDE's cropland).
 //! - **Nobody farms the mangroves.** Where the ecology field holds mangroves, the cropland and
 //!   pasture shrink by their share ([`under_mangroves`]).
 //! - **Forests stand where the satellites saw them.** At a stop with a forest map (1991 and
@@ -56,6 +66,7 @@ use std::collections::HashMap;
 
 use super::Field;
 use super::detail::smoothstep;
+use super::ecology::under_drawn_water;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::geo_to_latlon;
 use timefly_core::geo::render_to_geo;
@@ -93,6 +104,95 @@ pub const WATER_BOX_M: f64 = 8_000.0;
 pub const WATER_MEAN_SOFT: f32 = 0.02;
 /// The most the pull raises a texel's cropland.
 const WATER_MAX_GAIN: f32 = 8.0;
+/// Land with water all round smaller than this (m²) holds no fields (module docs): about twelve
+/// texels of an inner field, far smaller than the farmed islands of Lake Titicaca (Taquile,
+/// 5.7 km²).
+pub const ISLET_MAX_M2: f64 = 1.0e6;
+/// Ground beside a lake standing less than this (m) over the lake's level is its beach and holds
+/// no fields (module docs).
+pub const LAKE_SHORE_FLAT_M: f32 = 1.0;
+
+/// The 4-connected patches of land in a field, found a row at a time (a union-find over the
+/// texels, union by size), so the ecology pass can tell an islet from the mainland without a
+/// pass of its own. Each patch knows its size and whether it reaches the field's edge (land
+/// beyond the edge may join it, so such a patch is never an islet).
+#[derive(Clone, Debug, Default)]
+pub struct Islets {
+    res: u32,
+    /// Each land texel's parent (itself at a patch's root); [`Islets::WATER`] off the land.
+    parent: Vec<u32>,
+    /// At a root: the patch's texels.
+    size: Vec<u32>,
+    /// At a root: whether the patch reaches the field's edge.
+    edge: Vec<bool>,
+}
+
+impl Islets {
+    const WATER: u32 = u32::MAX;
+
+    /// No rows yet over a field `res` texels across.
+    pub fn new(res: u32) -> Islets {
+        let n = (res as usize) * (res as usize);
+        Islets {
+            res,
+            parent: vec![Self::WATER; n],
+            size: vec![0; n],
+            edge: vec![false; n],
+        }
+    }
+
+    /// Adds row `row` (rows in order from 0), `land(col)` telling whether each texel is land.
+    pub fn add_row(&mut self, row: u32, land: impl Fn(u32) -> bool) {
+        let n = self.res;
+        for col in 0..n {
+            if !land(col) {
+                continue;
+            }
+            let i = (row * n + col) as usize;
+            self.parent[i] = i as u32;
+            self.size[i] = 1;
+            self.edge[i] = row == 0 || col == 0 || row + 1 == n || col + 1 == n;
+            if col > 0 && self.parent[i - 1] != Self::WATER {
+                self.union(i, i - 1);
+            }
+            if row > 0 && self.parent[i - n as usize] != Self::WATER {
+                self.union(i, i - n as usize);
+            }
+        }
+    }
+
+    fn find(&mut self, mut i: usize) -> usize {
+        while self.parent[i] as usize != i {
+            let up = self.parent[i] as usize;
+            self.parent[i] = self.parent[up];
+            i = up;
+        }
+        i
+    }
+
+    fn union(&mut self, a: usize, b: usize) {
+        let (mut a, mut b) = (self.find(a), self.find(b));
+        if a == b {
+            return;
+        }
+        if self.size[a] < self.size[b] {
+            std::mem::swap(&mut a, &mut b);
+        }
+        self.parent[b] = a as u32;
+        self.size[a] += self.size[b];
+        self.edge[a] |= self.edge[b];
+    }
+
+    /// Whether texel `i` (once every row is added) is land on a patch of fewer than
+    /// `max_texels` texels with water all round.
+    pub fn islet(&mut self, i: usize, max_texels: f64) -> bool {
+        if self.parent.get(i).is_none_or(|&p| p == Self::WATER) {
+            return false;
+        }
+        let root = self.find(i);
+        !self.edge[root] && f64::from(self.size[root]) < max_texels
+    }
+}
 
 /// How strongly each texel of a field draws a dry land's fields to its water (module docs), and
 /// the pull summed over blocks of [`WATER_BLOCK_M`]. The ecology pass writes it
@@ -111,6 +211,8 @@ pub struct FarmWater {
     pull: Vec<u8>,
     /// Each texel's dryness, 0..=255.
     dry: Vec<u8>,
+    /// Whether each texel is bare land: an islet or a lake's beach (module docs).
+    bare: Vec<bool>,
     /// Each block's pull and dryness summed.
     sums: Vec<u32>,
     dry_sums: Vec<u32>,
@@ -128,6 +230,7 @@ impl FarmWater {
             spacing_m,
             pull: vec![0; (res * res) as usize],
             dry: vec![0; (res * res) as usize],
+            bare: vec![false; (res * res) as usize],
             sums: vec![0; (blocks * blocks) as usize],
             dry_sums: vec![0; (blocks * blocks) as usize],
         }
@@ -151,13 +254,15 @@ impl FarmWater {
         (dry.clamp(0.0, 1.0) * 255.0).round() as u8
     }
 
-    /// Writes row `row`'s pulls and dryness (once each row).
-    pub fn set_row(&mut self, row: u32, pulls: &[u8], dry: &[u8]) {
+    /// Writes row `row`'s pulls, dryness and bare texels (once each row).
+    pub fn set_row(&mut self, row: u32, pulls: &[u8], dry: &[u8], bare: &[bool]) {
         let n = self.res as usize;
         debug_assert_eq!(pulls.len(), n);
         debug_assert_eq!(dry.len(), n);
+        debug_assert_eq!(bare.len(), n);
         self.pull[row as usize * n..(row as usize + 1) * n].copy_from_slice(pulls);
         self.dry[row as usize * n..(row as usize + 1) * n].copy_from_slice(dry);
+        self.bare[row as usize * n..(row as usize + 1) * n].copy_from_slice(bare);
         let base = (row / self.block * self.blocks) as usize;
         for c in 0..n {
             let j = base + c / self.block as usize;
@@ -282,6 +387,16 @@ impl Watered {
             spread: lerp(&self.spread),
             dry: f32::from(w.dry[i]) / 255.0,
         }
+    }
+}
+
+/// `lu` with no fields: no cropland or pasture where they are known (module docs, fields stand
+/// on dry ground). The built-up share and the unknowns stay as they were.
+pub fn unfarmed(lu: &LandUseSample) -> LandUseSample {
+    LandUseSample {
+        cropland: lu.cropland.map(|_| 0.0),
+        pasture: lu.pasture.map(|_| 0.0),
+        ..*lu
     }
 }
 
@@ -516,6 +631,8 @@ pub struct LandUsePass {
     gather: Gather,
     /// The pull toward the field's water, when the ecology pass gave it.
     water: Option<Watered>,
+    /// The bare texels (islets and lake beaches) the ecology pass found; empty without it.
+    bare: Vec<bool>,
     /// The forest map's open ground per HYDE cell, at a stop with a map.
     forest: Option<OpenMeans>,
 }
@@ -530,14 +647,20 @@ impl LandUsePass {
             ready: steps.ready(spec.snapshot),
             gather: Gather::default(),
             water: None,
+            bare: Vec::new(),
             forest: forests::map_for(spec.snapshot).map(OpenMeans::new),
         }
     }
 
     /// [`new`](Self::new), with the fields of dry land drawn to the water `water` (the ecology
     /// pass's over the same field) holds.
-    pub fn with_water(spec: &RegionSpec, steps: &LandUseSteps, water: FarmWater) -> LandUsePass {
+    pub fn with_water(
+        spec: &RegionSpec,
+        steps: &LandUseSteps,
+        mut water: FarmWater,
+    ) -> LandUsePass {
         let mut pass = LandUsePass::new(spec, steps);
+        pass.bare = std::mem::take(&mut water.bare);
         if pass.ready && water.res >= 1 && !water.pull.is_empty() {
             pass.water = Some(Watered::new(water));
         }
@@ -590,6 +713,9 @@ impl LandUsePass {
                     {
                         cleared = Some(encode_landuse_share(Some(open as f32)));
                     }
+                }
+                if under_drawn_water(field, i) || self.bare.get(i).is_some_and(|&b| b) {
+                    lu = unfarmed(&lu);
                 }
                 field.landuse_mut()[i] = encode_landuse(&lu);
                 let clearing = &mut field.landuse_mut()[i][LANDUSE_CLEARING];

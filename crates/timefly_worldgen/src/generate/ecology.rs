@@ -49,7 +49,7 @@
 
 use super::Field;
 use super::detail::smoothstep;
-use super::landuse::FarmWater;
+use super::landuse::{FarmWater, ISLET_MAX_M2, Islets, LAKE_SHORE_FLAT_M};
 use timefly_core::region::biome::{
     BiomeClass, VegetationEra, dryness, era_vegetation, rock_exposure,
 };
@@ -113,6 +113,9 @@ pub struct EcologyPass {
     /// How strongly each texel draws a dry land's fields to its water, written with the bytes
     /// for the land-use pass ([`FarmWater`]).
     farm: FarmWater,
+    /// The field's patches of land, a row at a time in the forward sweep, for the islets the
+    /// land-use pass leaves unfarmed.
+    islets: Islets,
 }
 
 impl EcologyPass {
@@ -140,6 +143,7 @@ impl EcologyPass {
             } else {
                 FarmWater::default()
             },
+            islets: Islets::new(res),
         }
     }
 
@@ -181,6 +185,7 @@ impl EcologyPass {
                         self.reach = Vec::new();
                         self.band = Vec::new();
                         self.level = Vec::new();
+                        self.islets = Islets::default();
                     } else {
                         self.row += 1;
                     }
@@ -284,6 +289,9 @@ impl EcologyPass {
                 }
             }
         }
+        self.islets.add_row(r as u32, |c| {
+            water_kind(field, r * n + c as usize) == WaterKind::Land
+        });
         for c in 0..n {
             let i = r * n + c;
             if r > 0 {
@@ -374,10 +382,24 @@ impl EcologyPass {
         let h = |row: usize, col: usize| f64::from(field.elevation_m()[row * n + col]);
         let mut out = Vec::with_capacity(n);
         let (mut pulls, mut dry) = (Vec::with_capacity(n), Vec::with_capacity(n));
+        let mut bare = Vec::with_capacity(n);
+        let islet_texels = ISLET_MAX_M2 / (spacing * spacing);
         for c in 0..n {
             let i = r * n + c;
-            pulls.push(self.farm_pull(field, i));
-            dry.push(FarmWater::dry_byte(field.surface()[i]));
+            let land = water_kind(field, i) == WaterKind::Land;
+            let bare_here = land && (self.islets.islet(i, islet_texels) || lake_beach(field, r, c));
+            pulls.push(if bare_here {
+                0
+            } else {
+                self.farm_pull(field, i)
+            });
+            // Drawn water holds none of HYDE's share of the land, so it sends none to the flats.
+            dry.push(if land {
+                FarmWater::dry_byte(field.surface()[i])
+            } else {
+                0
+            });
+            bare.push(bare_here);
             // Central differences, one-sided at the field's edge.
             let (c0, c1) = (c.saturating_sub(1), (c + 1).min(n - 1));
             let (r0, r1) = (r.saturating_sub(1), (r + 1).min(n - 1));
@@ -396,7 +418,7 @@ impl EcologyPass {
             ));
         }
         field.ecology_mut()[r * n..(r + 1) * n].copy_from_slice(&out);
-        self.farm.set_row(r as u32, &pulls, &dry);
+        self.farm.set_row(r as u32, &pulls, &dry, &bare);
     }
 
     /// Texel `i`'s pull toward its river or lake ([`FarmWater::pull_byte`]): 0 under drawn
@@ -469,6 +491,37 @@ enum WaterKind {
     Sea,
     /// Any other drawn water: a lake, or a river whose ribbon covers the texel's centre.
     Drawn,
+}
+
+/// Whether texel `i` lies under drawn water: a lake, the sea, or a river whose ribbon covers its
+/// centre (the land-use pass's fields stand on dry ground only).
+pub(crate) fn under_drawn_water(field: &Field, i: usize) -> bool {
+    water_kind(field, i) != WaterKind::Land
+}
+
+/// Whether land texel `(r, c)` is a lake's beach: beside (4-connected) a lake's drawn water, not
+/// the sea's or a river's, and standing less than [`LAKE_SHORE_FLAT_M`] over its level.
+fn lake_beach(field: &Field, r: usize, c: usize) -> bool {
+    let n = field.res() as usize;
+    let h = field.elevation_m()[r * n + c];
+    let mut beside = [None; 4];
+    if r > 0 {
+        beside[0] = Some((r - 1) * n + c);
+    }
+    if r + 1 < n {
+        beside[1] = Some((r + 1) * n + c);
+    }
+    if c > 0 {
+        beside[2] = Some(r * n + c - 1);
+    }
+    if c + 1 < n {
+        beside[3] = Some(r * n + c + 1);
+    }
+    beside.into_iter().flatten().any(|j| {
+        !field.is_river(j)
+            && water_kind(field, j) == WaterKind::Drawn
+            && h - field.water_level_m()[j] < LAKE_SHORE_FLAT_M
+    })
 }
 
 fn water_kind(field: &Field, i: usize) -> WaterKind {

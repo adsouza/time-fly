@@ -646,3 +646,186 @@ fn a_forest_biome_is_cleared_to_the_map() {
     let plain = passed(&old, &steps, res);
     assert_eq!(f.landuse(), plain.landuse());
 }
+
+use timefly_core::region::grid::LANDUSE_PASTURE;
+
+/// A desert field `res` texels 300 m apart over `height(row, col)` (m), with a lake standing at
+/// 100 m over every texel below it, as the generator writes one: the lake's level over its
+/// water, and the ground's own level 5 m under it elsewhere.
+fn desert_lake(res: u32, height: impl Fn(u32, u32) -> f32) -> Field {
+    let n = (res * res) as usize;
+    let mut f = Field::dry(
+        res,
+        300.0 * f64::from(res - 1),
+        vec![0.0; n],
+        vec![
+            [
+                BiomeClass::HotDesert as u8,
+                VegetationEra::Modern as u8,
+                0,
+                0
+            ];
+            n
+        ],
+    );
+    for r in 0..res {
+        for c in 0..res {
+            let i = (r * res + c) as usize;
+            let h = height(r, c);
+            f.elevation_m_mut()[i] = h;
+            f.water_level_m_mut()[i] = if h < 100.0 { 100.0 } else { h - 5.0 };
+        }
+    }
+    f
+}
+
+/// Texel `i`'s cropland and pasture bytes.
+fn farmed(f: &Field, i: usize) -> (u8, u8) {
+    let t = f.landuse()[i];
+    (t[LANDUSE_CROPLAND], t[LANDUSE_PASTURE])
+}
+
+/// The owner's Qinghai Lake shot (2026-12-15): fields drawn on shoals a metre out of the lake.
+/// No texel under the lake holds fields, nor a two-texel shoal, nor a spit or shore a few
+/// decimetres over the lake; an island of 2.25 km² and the shore above the beach keep theirs.
+#[test]
+fn a_lakes_water_shoals_and_beach_hold_no_fields() {
+    let res = 41u32;
+    // The lake fills the west half; the ground rises 0.5 m a texel east of column 20.
+    let height = |r: u32, c: u32| -> f32 {
+        let (r, c) = (r as i32, c as i32);
+        // A shoal of two texels, 1.4 m out of the water (as at 37.10°N 100.37°E).
+        if (r, c) == (10, 10) || (r, c) == (11, 10) {
+            return 101.4;
+        }
+        // An island of 5 × 5 texels, 5 m high.
+        if (25..30).contains(&r) && (5..10).contains(&c) {
+            return 105.0;
+        }
+        // A spit 0.4 m high, one texel wide, out from the shore along row 20.
+        if r == 20 && (14..20).contains(&c) {
+            return 100.4;
+        }
+        if c < 20 {
+            95.0
+        } else {
+            100.3 + 0.5 * (c - 20) as f32
+        }
+    };
+    let spec = spec_at(0.3, 38.0, 1500.0);
+    for with_ecology in [true, false] {
+        let mut f = desert_lake(res, height);
+        if with_ecology {
+            ecology_and_landuse_pass(&mut f, &spec, thin_steps());
+        } else {
+            landuse_pass(&mut f, &spec, thin_steps());
+        }
+        let at = |r: u32, c: u32| farmed(&f, (r * res + c) as usize);
+        for r in 0..res {
+            for c in 0..res {
+                if height(r, c) < 100.0 {
+                    assert_eq!(at(r, c), (0, 0), "lake ({r}, {c})");
+                }
+            }
+        }
+        // The shore well above the beach, and the island, are farmed either way.
+        assert!(at(20, 30).0 > 0, "{:?}", at(20, 30));
+        assert!(at(27, 7).0 > 0, "{:?}", at(27, 7));
+        if with_ecology {
+            assert_eq!(at(10, 10), (0, 0), "shoal");
+            assert_eq!(at(11, 10), (0, 0), "shoal");
+            for c in 14..20 {
+                assert_eq!(at(20, c), (0, 0), "spit at column {c}");
+            }
+            // The beach (0.3 m over the lake) is bare; the texel behind it keeps its fields.
+            assert_eq!(at(5, 20), (0, 0), "beach");
+            assert!(at(5, 21).0 > 0, "{:?}", at(5, 21));
+        }
+    }
+}
+
+/// Whether each texel is on a 4-connected patch of land of fewer than `max` texels that does
+/// not reach the field's edge, by flood fill (the test's own reckoning of an islet).
+fn islet_texels(land: &[bool], res: usize, max: usize) -> Vec<bool> {
+    let mut seen = vec![false; land.len()];
+    let mut out = vec![false; land.len()];
+    for start in 0..land.len() {
+        if !land[start] || seen[start] {
+            continue;
+        }
+        let (mut patch, mut todo, mut edge) = (vec![], vec![start], false);
+        seen[start] = true;
+        while let Some(i) = todo.pop() {
+            patch.push(i);
+            let (r, c) = (i / res, i % res);
+            edge |= r == 0 || c == 0 || r + 1 == res || c + 1 == res;
+            let mut next = vec![];
+            if r > 0 {
+                next.push(i - res);
+            }
+            if r + 1 < res {
+                next.push(i + res);
+            }
+            if c > 0 {
+                next.push(i - 1);
+            }
+            if c + 1 < res {
+                next.push(i + 1);
+            }
+            for j in next {
+                if land[j] && !seen[j] {
+                    seen[j] = true;
+                    todo.push(j);
+                }
+            }
+        }
+        if !edge && patch.len() < max {
+            for i in patch {
+                out[i] = true;
+            }
+        }
+    }
+    out
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(48))]
+
+    /// Fields never sit on water: over any desert lake shore and its islands, no texel under
+    /// drawn water and no islet holds cropland or pasture, in strips of any size; and the land
+    /// is farmed somewhere.
+    #[test]
+    fn fields_never_sit_on_water(
+        bumps in proptest::collection::vec((0u32..33, 0u32..33, -6.0f32..6.0, 1.0f32..5.0), 1..12),
+        rows in 1u32..40,
+    ) {
+        let res = 33u32;
+        let height = |r: u32, c: u32| -> f32 {
+            let mut h = 96.0 + 0.4 * c as f32;
+            for &(br, bc, lift, radius) in &bumps {
+                let d2 = (r as f32 - br as f32).powi(2) + (c as f32 - bc as f32).powi(2);
+                h += lift * (-d2 / (radius * radius)).exp();
+            }
+            h
+        };
+        let spec = spec_at(0.3, 38.0, 1500.0);
+        let mut f = desert_lake(res, height);
+        let mut eco = crate::generate::ecology::EcologyPass::new(&f);
+        while !eco.step(&mut f, rows) {}
+        let mut pass = LandUsePass::with_water(&spec, thin_steps(), eco.take_farm_water());
+        while !pass.step(&mut f, thin_steps(), rows) {}
+        let n = res as usize;
+        let land: Vec<bool> = (0..n * n).map(|i| f.elevation_m()[i] >= 100.0).collect();
+        let islets = islet_texels(&land, n, (ISLET_MAX_M2 / (300.0 * 300.0)).ceil() as usize);
+        let mut farmed_land = 0;
+        for i in 0..n * n {
+            let (crop, pasture) = farmed(&f, i);
+            if !land[i] || islets[i] {
+                prop_assert_eq!((crop, pasture), (0, 0), "texel {} (islet {})", i, islets[i]);
+            } else if crop > 0 {
+                farmed_land += 1;
+            }
+        }
+        prop_assert!(farmed_land > 0);
+    }
+}

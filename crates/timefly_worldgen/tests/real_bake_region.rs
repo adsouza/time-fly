@@ -5577,3 +5577,96 @@ fn new_orleans_draws_its_lakes_and_keeps_the_mississippi() {
     }
     assert!(failed.is_empty(), "{failed:#?}");
 }
+
+/// The owner's Qinghai Lake shot (2026-12-15, 37.10°N 100.37°E, Present): fields were drawn on
+/// shoals a metre out of the lake beside the fly, and the lake's own texels held HYDE's cropland.
+/// The region as the game builds it today: no texel under drawn water holds cropland or pasture,
+/// nor the shoals, and the shore is still farmed.
+#[test]
+#[ignore = "reads the real bake"]
+fn qinghai_lakes_water_and_shoals_hold_no_fields() {
+    use timefly_core::landuse::LandUseSteps;
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_worldgen::generate::landuse::ecology_and_landuse_pass;
+    use timefly_worldgen::generate::{RegionPrep, lakefit::lake_fit_tiles, river_tile_margin_m};
+    // The shot's region centre.
+    let centre = RenderDir(bevy_math::DVec3::new(
+        0.7860397629500645,
+        0.5981460174071912,
+        -0.1560859792592622,
+    ));
+    let h = past_pass(0.0, true);
+    let climate = baked_region_climate(0.0);
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+    for i in frames_needed(&b.timeline, 0.0) {
+        grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+    }
+    let frame = RegionFrame { center: centre };
+    let empty = TileSet::new();
+    let probe = snapshot_field(&b.timeline, &b.crust, &empty, false, 0.0, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    let mut needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
+    needed.extend(lake_fit_tiles(&probe, &h, &frame));
+    needed.sort_unstable();
+    needed.dedup();
+    let tiles = probe_tiles().load(&needed);
+    let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, 0.0, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    let spec = RegionSpec {
+        seed: 2132672514,
+        sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, 0.0),
+        ..RegionSpec::new(centre, YearsBp(0.0), 0)
+    };
+    let mut grid = RegionPrep::new(spec, &field, Some(&h), Some(&climate))
+        .finish()
+        .finish();
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../timefly/assets/landuse");
+    let manifest: serde_json::Value =
+        serde_json::from_slice(&fs::read(dir.join("manifest.json")).unwrap()).unwrap();
+    let entries = manifest["steps"].as_array().unwrap();
+    let ages: Vec<YearsBp> = entries
+        .iter()
+        .map(|s| YearsBp(s["age_years"].as_f64().unwrap()))
+        .collect();
+    let mut steps = LandUseSteps::new(&ages, manifest["density_scale"].as_f64().unwrap() as f32);
+    for (e, a) in entries.iter().zip(&ages) {
+        let bytes = fs::read(dir.join(e["file"].as_str().unwrap())).unwrap();
+        steps.insert(*a, Arc::new(read_tfgrid(&bytes).unwrap()));
+    }
+    let f = &mut grid.inner;
+    ecology_and_landuse_pass(f, &spec, &steps);
+    let n = f.res() as usize;
+    let farmed = |i: usize| {
+        let t = f.landuse()[i];
+        (t[0] > 0 && t[0] < 255) || (t[1] > 0 && t[1] < 255)
+    };
+    let (mut lake, mut shore) = (0, 0);
+    for i in 0..n * n {
+        let under = f.water_level_m()[i] > f.elevation_m()[i]
+            && (!f.is_river(i)
+                || timefly_worldgen::generate::water::decode_river(f.sampled_river(i))[0] > 0.0);
+        if under {
+            lake += 1;
+            assert!(!farmed(i), "texel {i} under water: {:?}", f.landuse()[i]);
+        } else if farmed(i) {
+            shore += 1;
+        }
+    }
+    // The shoals ahead of the fly (local −76.2 km, −41.1 km), 0.4–1.4 m out of the lake.
+    for (r, c) in [(371, 253), (372, 253), (370, 252), (369, 251), (369, 252)] {
+        let i = r * n + c;
+        assert!(
+            f.water_level_m()[i] <= f.elevation_m()[i],
+            "({r}, {c}) is land"
+        );
+        assert!(!farmed(i), "shoal ({r}, {c}): {:?}", f.landuse()[i]);
+    }
+    println!("{lake} texels under water, {shore} farmed on land");
+    assert!(lake > 10_000 && shore > 100_000, "{lake} {shore}");
+}
