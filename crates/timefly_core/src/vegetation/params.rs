@@ -44,6 +44,12 @@ pub fn tree_per_ha(biome: BiomeClass) -> f32 {
     }
 }
 
+/// Mangrove trees per hectare where the map's cover is full, before the ground rules: a closed
+/// tidal forest, as dense as a rainforest's canopy trees.
+pub const MANGROVE_TREE_PER_HA: f32 = 450.0;
+/// Mangroves stand in drawn water up to this deep (m): a creek bank at the tide the region draws.
+pub const MANGROVE_WATER_M: f32 = 1.2;
+
 /// Shrubs (ferns, cycads, cacti, succulents included) per hectare before the ground rules, per
 /// biome, scaled by the era's share. Maquis and the fern-filled rainforest understoreys are
 /// densest; a desert holds a shrub every 400 m² or so.

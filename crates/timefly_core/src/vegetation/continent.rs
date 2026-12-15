@@ -13,7 +13,7 @@
 use crate::geo::{RenderDir, geo_to_latlon, render_to_geo};
 use crate::region::coarse::LatticeKey;
 
-/// A continent, as the ecology field's byte 1 stores it (`Continent as u8`).
+/// A continent, as the ecology field's byte 1 stores it (`Continent as u8`, in its low nibble).
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, serde::Deserialize)]
 pub enum Continent {
@@ -39,6 +39,12 @@ impl Continent {
     /// The continent an ecology byte 1 holds (`None` past the last).
     pub fn from_u8(code: u8) -> Option<Continent> {
         Continent::ALL.get(usize::from(code)).copied()
+    }
+
+    /// The continent an ecology byte 1 holds in its low nibble (the high one is the mangrove
+    /// level, [`ecology_mangrove`](crate::region::grid::ecology_mangrove)).
+    pub fn of_ecology(byte: u8) -> Option<Continent> {
+        Continent::from_u8(crate::region::grid::ecology_continent(byte))
     }
 }
 
@@ -81,7 +87,7 @@ pub fn continent_of_key(key: &LatticeKey) -> Continent {
 /// Plate-aware continent at the same texel used to place the anchor plant.
 pub fn at_plant(grid: &crate::region::grid::RegionGrid, p: &super::place::Plant) -> Continent {
     let (field, i) = crate::spatial::pick_texel(grid, p.local_m.x, p.local_m.z, p.seed);
-    Continent::from_u8(field.ecology()[i][crate::region::grid::ECOLOGY_CONTINENT])
+    Continent::of_ecology(field.ecology()[i][crate::region::grid::ECOLOGY_CONTINENT])
         .unwrap_or(Continent::Unknown)
 }
 

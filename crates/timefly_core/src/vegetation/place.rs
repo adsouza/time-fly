@@ -67,7 +67,9 @@ use crate::region::biome::{
     BiomeClass, VegetationEra, effective_biome, snowline_with_raise_m, vegetation_era,
 };
 use crate::region::frame::FrameBasis;
-use crate::region::grid::{ECOLOGY_CONTINENT, ECOLOGY_RIPARIAN, ECOLOGY_WATER_FADE};
+use crate::region::grid::{
+    ECOLOGY_CONTINENT, ECOLOGY_RIPARIAN, ECOLOGY_WATER_FADE, ecology_mangrove,
+};
 use crate::region::grid::{Field, RegionGrid, SURFACE_SHORE, decode_snowline_raise};
 use crate::region::grid::{LANDUSE_BUILT, LANDUSE_CLEARING, LANDUSE_CROPLAND, LANDUSE_PASTURE};
 use crate::terrain::swash::swash_crest_m;
@@ -79,8 +81,8 @@ use crate::vegetation::continent::Continent;
 use crate::vegetation::kinds::plant_variant;
 use crate::vegetation::kinds::{PlantKind, SizeClass};
 use crate::vegetation::lattice::{LatticeCell, TileRect, lattice_cells, seed_unit};
-use crate::vegetation::mix::{ground_factor, oasis_trees, plant_mix, variant_height_m};
-use crate::vegetation::params::{OASIS_RIPARIAN, RIPARIAN_GAIN};
+use crate::vegetation::mix::{MANGROVES, ground_factor, oasis_trees, plant_mix, variant_height_m};
+use crate::vegetation::params::{MANGROVE_WATER_M, OASIS_RIPARIAN, RIPARIAN_GAIN};
 use crate::voxel::RockFeature;
 use crate::voxel::place::{RockField, features_near};
 
@@ -97,6 +99,7 @@ pub const STREAM_KIND: u32 = 3;
 pub const STREAM_HEIGHT: u32 = 4;
 pub const STREAM_YAW: u32 = 5;
 const STREAM_BULRUSH: u32 = 6;
+const STREAM_MANGROVE: u32 = 7;
 /// Which field (inner or apron) the categories come from, by the blend weight...
 pub use crate::spatial::{STREAM_FIELD, STREAM_TAP};
 use crate::spatial::{blended_byte, pick_texel};
@@ -354,7 +357,7 @@ pub(crate) fn survey_habitat(
     }
     let (field, i) = pick_texel(grid, x, z, seed);
     let biome = BiomeClass::from_u8(field.surface()[i][0])?;
-    let continent = Continent::from_u8(field.ecology()[i][ECOLOGY_CONTINENT])?;
+    let continent = Continent::of_ecology(field.ecology()[i][ECOLOGY_CONTINENT])?;
     let era = vegetation_era(grid.spec.snapshot);
     let snowy = blended_byte(grid, x, z, |f, i| f.surface()[i][2]) > super::params::MAX_ICE;
     Some((habitat_biome(grid, x, z, dir, era, biome), continent, snowy))
@@ -437,9 +440,24 @@ pub(crate) fn decide_cell(
     };
     let biome = habitat_biome(grid, x, z, cell.dir, era, biome);
     let continent =
-        Continent::from_u8(f.ecology()[i][ECOLOGY_CONTINENT]).unwrap_or(Continent::Unknown);
+        Continent::of_ecology(f.ecology()[i][ECOLOGY_CONTINENT]).unwrap_or(Continent::Unknown);
     (d.biome, d.continent) = (biome, continent);
-    let mix = plant_mix(era, biome, continent, field.age, class);
+    // A share of the cells as the texel's mangrove cover (the texel picked as the categories
+    // are, so the share blends between texels as they do) is mangrove forest: mangroves alone
+    // in the tree class, nothing below them on the mud.
+    let mangrove = era == VegetationEra::Modern
+        && seed_unit(seed, STREAM_MANGROVE)
+            < f64::from(ecology_mangrove(f.ecology()[i][ECOLOGY_CONTINENT]));
+    if mangrove && class != SizeClass::Tree {
+        return d;
+    }
+    // The forest's leaves are the rainforest canopy's dark green, which the terrain paints under
+    // them (`terrain.wesl`'s MANGROVE_BIOME); the biome adds no riparian gain.
+    let (biome, mix) = if mangrove {
+        (BiomeClass::TropicalRainforest, MANGROVES)
+    } else {
+        (biome, plant_mix(era, biome, continent, field.age, class))
+    };
     if mix.per_ha <= 0.0 {
         return d;
     }
@@ -497,7 +515,7 @@ pub(crate) fn decide_cell(
     }
     // The kind, by its share (an oasis's own trees where they differ, ruling R9-2).
     let entries = match oasis_trees(era, biome, continent) {
-        Some(oasis) if class == SizeClass::Tree && riparian >= OASIS_RIPARIAN => oasis,
+        Some(oasis) if class == SizeClass::Tree && !mangrove && riparian >= OASIS_RIPARIAN => oasis,
         _ => mix.entries,
     };
     let pick = seed_unit(seed, STREAM_KIND) as f32;
@@ -511,9 +529,10 @@ pub(crate) fn decide_cell(
         .or(entries.last())
         .expect("a mix that grows has entries");
     d.kind = Some(entry.kind);
-    // Water.
+    // Water. Mangroves stand in the shallows on their stilt roots.
     let water = blended_water(grid, x, z);
-    if water.ribbon_m >= 0.0 && water.level_m > height + DRAWN_WATER_M {
+    let wet_m = if mangrove { MANGROVE_WATER_M } else { 0.0 } + DRAWN_WATER_M;
+    if water.ribbon_m >= 0.0 && water.level_m > height + wet_m {
         d.in_water = true;
         return d;
     }
@@ -535,7 +554,7 @@ pub(crate) fn decide_cell(
         };
     let shore_plant = matches!(entry.kind, PlantKind::MicrobialMat | PlantKind::EarlyStalk);
     // Standing water only: beside a river the blend of its texels' levels is no shore's.
-    if !shore_plant && !bulrush && standing && swash_crest_m(grid, x, z) > 0.0 {
+    if !shore_plant && !bulrush && !mangrove && standing && swash_crest_m(grid, x, z) > 0.0 {
         d.in_swash = true;
         return d;
     }
@@ -547,7 +566,7 @@ pub(crate) fn decide_cell(
     };
     d.kind = Some(kind);
     let height_m = lo + (hi - lo) * seed_unit(seed, STREAM_HEIGHT) as f32;
-    if class == SizeClass::Tree {
+    if class == SizeClass::Tree && !mangrove {
         let clearance_m = 2.0 + 0.5 * height_m;
         let near = water.ribbon_m < RIBBON_NONE_M as f32
             && water.ribbon_m >= -clearance_m

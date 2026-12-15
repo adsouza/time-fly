@@ -7,6 +7,7 @@
 //!   overlapping regions grow the same plants (ruling R2).
 //! - [`params`]: the constants.
 //! - [`continent`]: the continent a point's crust belongs to (Task 3, for the ecology field).
+//! - [`mangroves`]: where mangrove forests stand today (the ecology field's mangrove level).
 //!
 //! - [`place`]: the plants of a tile, as a pure function of the region grid (Task 9).
 //!
@@ -15,6 +16,7 @@
 pub mod continent;
 pub mod cultivated;
 pub mod kinds;
+pub mod mangroves;
 pub use crate::spatial as lattice;
 pub mod mix;
 pub mod params;

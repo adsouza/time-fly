@@ -344,7 +344,7 @@ pub(crate) fn decide_boulder(
     let biome = effective_biome(era, biome);
     d.biome = biome;
     d.continent =
-        Continent::from_u8(f.ecology()[i][ECOLOGY_CONTINENT]).unwrap_or(Continent::Unknown);
+        Continent::of_ecology(f.ecology()[i][ECOLOGY_CONTINENT]).unwrap_or(Continent::Unknown);
     let expected = expected_at(field, x, z, area);
     d.p = alone * expected;
     let size = if member && expected > 0.0 {

@@ -14,7 +14,7 @@ pub(super) fn eligible(p: &Plant) -> bool {
         && p.seed.is_multiple_of(83)
         && matches!(
             p.kind,
-            BroadleafTree | VineTree | ConiferTree | Acacia | Baobab | Eucalyptus
+            BroadleafTree | VineTree | ConiferTree | Acacia | Baobab | Eucalyptus | Mangrove
         )
 }
 
