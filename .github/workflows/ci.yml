@@ -272,8 +272,8 @@ jobs:
   #          limits; consistent_world_farmland alone took 122 s on a 4-vCPU machine (2026-12-11).
   #          On a runner of their own they no longer share its cores with the other 1,460 tests.
   #   lib:   the rest of the timefly lib (plants' fade test, about 66 s, is its longest) and the
-  #          landmark and animal models' (timefly_landmarks, timefly_wildlife), which were part
-  #          of it until they moved out.
+  #          feature crates' (timefly_landmarks, timefly_wildlife, timefly_settlement,
+  #          timefly_texgen), which were part of it until they moved out.
   #   core:  timefly_core's, timefly_flow's and timefly_worker's unit tests and test files. A new workspace
   #          package's tests need adding here or in `check`.
   # Each cache group keeps its own incremental state (ci-test-<group>-incremental-<sha>, a
@@ -294,7 +294,7 @@ jobs:
             group: lib
             save: true
           - shard: lib
-            packages: -p timefly -p timefly_landmarks -p timefly_wildlife --lib
+            packages: -p timefly -p timefly_landmarks -p timefly_wildlife -p timefly_settlement -p timefly_texgen --lib
             filter: "--skip world_consistency::"
             group: lib
             save: false

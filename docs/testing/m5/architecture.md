@@ -44,7 +44,7 @@ existing forms. The underlying site may be absent or a plot may be lost to water
 The first two buildings use the layout's existing order, including civic plots
 where present. No new sites, road networks or extra buildings are introduced.
 
-The [mesh components](../../../crates/timefly/src/settlement/meshes/regional.rs)
+The [mesh components](../../../crates/timefly_settlement/src/meshes/regional.rs)
 use closed solids and the existing 160-triangle limit. Colour and surface
 variation use the shared texture arrays. The distant tier retains its boxes.
 Rock-cut, cliff and terrace forms model the superstructure only. They do not

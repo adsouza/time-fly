@@ -78,6 +78,8 @@ bevy = { version = "0.20", default-features = false, features = [
 timefly_core = { path = "../timefly_core" }
 timefly_landmarks = { path = "../timefly_landmarks" }
 timefly_wildlife = { path = "../timefly_wildlife" }
+timefly_texgen = { path = "../timefly_texgen" }
+timefly_settlement = { path = "../timefly_settlement" }
 # Sound (sound plan 2026-12-13): Kira through Bevy, Ogg Vorbis only. Its own mixing replaces
 # Bevy's audio feature (left off above), and it plays on the web's single thread through cpal's
 # Web Audio backend.

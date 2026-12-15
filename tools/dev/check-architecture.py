@@ -23,6 +23,14 @@ LANDMARK_DEPS = ("timefly_core", "bevy_math", "bevy_mesh", "bevy_asset", "bevy_c
 # The shell's `wildlife` module spawns, animates and sounds them; the crate never touches the ECS.
 WILDLIFE = ROOT / "timefly_wildlife"
 WILDLIFE_DEPS = ("timefly_core", "timefly_landmarks", "bevy_math", "bevy_mesh", "bevy_color", "bevy_transform")
+# The settlements' building kits: form meshes, kit materials and finishes, kit texture texels.
+# The shell's `settlement` module places, streams and draws them; the crate never touches the ECS.
+SETTLEMENT = ROOT / "timefly_settlement"
+SETTLEMENT_DEPS = (
+    "timefly_core", "timefly_texgen", "bevy_math", "bevy_mesh", "bevy_asset", "bevy_transform", "serde_json",
+)
+# Procedural texture texels shared by the shell and the feature crates: plain numbers, no Bevy.
+TEXGEN_DEPS = ()
 ECS = re.compile(
     r"\b(?:Commands|Res|ResMut|Query|Local|Single|Assets)\s*<|\bCommands\b"
     r"|#\[derive\([^)]*\b(?:Component|Resource)\b"
@@ -588,7 +596,7 @@ def writes(source, state):
 
 def violations(
     core_root=CORE, app_root=APP, flow_root=FLOW, check_shell_modules=True, landmarks_root=LANDMARKS,
-    wildlife_root=WILDLIFE,
+    wildlife_root=WILDLIFE, settlement_root=SETTLEMENT,
 ):
     metadata = json.loads(subprocess.check_output(
         ["cargo", "metadata", "--locked", "--no-deps", "--format-version", "1"],
@@ -608,6 +616,11 @@ def violations(
     for dep in animals["dependencies"]:
         if dep["kind"] != "dev" and dep["name"] not in WILDLIFE_DEPS:
             yield f"animal models cannot depend on {dep['name']}"
+    for crate, allowed in (("timefly_settlement", SETTLEMENT_DEPS), ("timefly_texgen", TEXGEN_DEPS)):
+        package = next(p for p in metadata["packages"] if p["name"] == crate)
+        for dep in package["dependencies"]:
+            if dep["kind"] != "dev" and dep["name"] not in allowed:
+                yield f"{crate} cannot depend on {dep['name']}"
     core = next(p for p in metadata["packages"] if p["name"] == "timefly_core")
     for dep in core["dependencies"]:
         if dep["kind"] == "dev":
@@ -638,7 +651,8 @@ def violations(
     fat_slimmed = set()
     landmark_roots = [landmarks_root] if landmarks_root and (landmarks_root / "src").exists() else []
     wildlife_roots = [wildlife_root] if wildlife_root and (wildlife_root / "src").exists() else []
-    for crate in (*pure_roots, app_root, *landmark_roots, *wildlife_roots):
+    settlement_roots = [settlement_root] if settlement_root and (settlement_root / "src").exists() else []
+    for crate in (*pure_roots, app_root, *landmark_roots, *wildlife_roots, *settlement_roots):
         for path in sorted((crate / "src").rglob("*.rs")):
             relative = path.relative_to(crate / "src")
             if "tests" in relative.parts or path.stem == "tests":
@@ -697,7 +711,10 @@ def violations(
             if crate in wildlife_roots and not path.stem.endswith("_tests"):
                 for found in sorted(set(ECS.findall(source))):
                     yield f"timefly_wildlife/{relative} uses the ECS ({found.strip()}); spawn in the shell's wildlife"
-            if crate in (app_root, *landmark_roots, *wildlife_roots) and not relative.as_posix().startswith(
+            if crate in settlement_roots and not path.stem.endswith("_tests"):
+                for found in sorted(set(ECS.findall(source))):
+                    yield f"timefly_settlement/{relative} uses the ECS ({found.strip()}); spawn in the shell's settlement"
+            if crate in (app_root, *landmark_roots, *wildlife_roots, *settlement_roots) and not relative.as_posix().startswith(
                 RAW_AGE_FILES
             ):
                 for raw in RAW_AGES.finditer(source):
@@ -895,7 +912,8 @@ def check_negative_examples():
     with TemporaryDirectory() as temp:
         core, app, lm = Path(temp) / "core", Path(temp) / "app", Path(temp) / "landmarks"
         wl = Path(temp) / "wildlife"
-        for root in (core, app, lm, wl):
+        st = Path(temp) / "settlement"
+        for root in (core, app, lm, wl, st):
             (root / "src").mkdir(parents=True)
         (core / "src/hydrology.rs").write_text("use crate::settlement::Tier;")
         (core / "src/flight.rs").write_text("use crate::worldgen::generate::RegionPrep;")
@@ -963,6 +981,8 @@ def check_negative_examples():
             "#[cfg(test)] mod tests { fn t(q: Query<&A>) {} }"
         )
         (wl / "src/herd_tests.rs").write_text("fn t(mut commands: Commands) {}")
+        (st / "src/kit.rs").write_text("fn place(mut commands: Commands, kits: Res<Kits>) {}")
+        (st / "src/kit_tests.rs").write_text("fn t(q: Query<&Transform>) {}")
         (app / "src/fat.rs").write_text(
             "fn sync(mut commands: Commands, q: Query<&A>) { "
             + "if a && b { x?; } " * 15
@@ -1066,10 +1086,13 @@ def check_negative_examples():
             "timefly_landmarks/eye.rs uses the ECS (Assets<); spawn in the shell's landmarks",
             "ages.rs: `age: f64` should be a YearsBp (or calendar_year)",
             "timefly_wildlife/herd.rs uses the ECS (Query<); spawn in the shell's wildlife",
+            "timefly_settlement/kit.rs uses the ECS (Commands); spawn in the shell's settlement",
+            "timefly_settlement/kit.rs uses the ECS (Res<); spawn in the shell's settlement",
             "fat.rs: system sync has 45 branches; gather, decide in a tested fn, apply (at most 40)",
         }
         actual = set(violations(
-            core, app, flow_root=None, check_shell_modules=False, landmarks_root=lm, wildlife_root=wl
+            core, app, flow_root=None, check_shell_modules=False, landmarks_root=lm, wildlife_root=wl,
+            settlement_root=st,
         ))
         if actual != expected:
             sys.exit(f"Architecture check fixture mismatch: {actual ^ expected}")

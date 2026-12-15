@@ -37,7 +37,7 @@ impl Builder {
         let hi = ring(top, end);
         self.skin(lo, hi, part);
     }
-    pub(super) fn skin<const N: usize>(&mut self, mut lo: [Vec3; N], hi: [Vec3; N], part: Part) {
+    pub fn skin<const N: usize>(&mut self, mut lo: [Vec3; N], hi: [Vec3; N], part: Part) {
         for i in 0..N {
             let j = (i + 1) % N;
             self.polygon(&[lo[i], lo[j], hi[j], hi[i]], part, false);
@@ -167,7 +167,7 @@ impl Builder {
     }
 }
 
-pub(super) fn mesh(design: Design) -> Mesh {
+pub fn mesh(design: Design) -> Mesh {
     use Design::*;
     let mut b = Builder::default();
     match design {
