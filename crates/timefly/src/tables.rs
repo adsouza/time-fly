@@ -1,6 +1,8 @@
 //! The game's external data tables (`data/fetched_tables.txt`, [`timefly_core::packed`]): fetched
 //! from `assets/tables/` before the game starts, checked against the size and hash this build
-//! was made with, and handed to the core. Desktop startup uses `native`.
+//! was made with, and handed to the core. Desktop startup uses `native`. Both paths fail with a
+//! [`TablesError`], and both are instrumented (spec §20): the browser's [`load_tables`], and
+//! `native::prepare` with each table's read.
 //!
 //! Browser behavior:
 //!
@@ -67,6 +69,14 @@ impl TablesError {
     }
 }
 
+impl std::fmt::Display for TablesError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.detail())
+    }
+}
+
+impl std::error::Error for TablesError {}
+
 /// What one try at a table gave.
 #[derive(Debug)]
 pub enum TableTry {
@@ -77,6 +87,7 @@ pub enum TableTry {
 /// Loads every table through `fetch` (a table's path and whether to bypass the browser's
 /// cache, to its bytes or an error), publishing the verified set together. Tries each table up to
 /// [`TABLE_TRIES`] times; a stale table is fetched again past the cache.
+#[tracing::instrument(level = "info", skip_all, err)]
 pub async fn load_tables<F, Fut>(mut fetch: F) -> Result<&'static InstalledTables, TablesError>
 where
     F: FnMut(&'static str, bool) -> Fut,
