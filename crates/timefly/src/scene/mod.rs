@@ -118,6 +118,12 @@ pub enum GlobeRenderStatus {
 /// shade band, so a face turned from the sun reads as the terrain's shade, never black.
 pub const BOULDER_SHADE_FLOOR: f32 = 0.16;
 
+/// A larch's soft summer needles (linear): a fresh yellow-green, well lighter than the dark
+/// blue-green of the evergreen taiga's canopy. The plants' leaves
+/// (`plants::material::PLANT_LARCH_LINEAR`) and the terrain's paint of a larch forest
+/// (`terrain::material::LARCH_LINEAR`) both take it, so a larch forest's paint matches its trees.
+pub const LARCH_NEEDLES_LINEAR: [f32; 3] = [0.125, 0.23, 0.055];
+
 /// The light a boat's face shows with no sun on it: its colour times the shade floor that the
 /// boulders, plants and settlements keep (exposure applied, so the emissive's alpha is 0 and
 /// Bevy doesn't scale it by the exposure again). Without it the hull's and cabin's faces turned

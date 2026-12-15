@@ -114,6 +114,14 @@ pub const PLANT_SHADE_FLOOR: f32 = crate::scene::BOULDER_SHADE_FLOOR;
 pub const PLANT_BARK_LINEAR: [f32; 3] = [0.11, 0.08, 0.055];
 /// A mushroom cap's colour (linear): a warm cream. A `plants.wesl` constant.
 pub const PLANT_CAP_LINEAR: [f32; 3] = [0.62, 0.5, 0.36];
+/// A larch's soft summer needles (linear, [`crate::scene::LARCH_NEEDLES_LINEAR`]). A
+/// `plants.wesl` constant.
+pub const PLANT_LARCH_LINEAR: [f32; 3] = crate::scene::LARCH_NEEDLES_LINEAR;
+/// A leaf vertex's colour alpha (`plants.wesl` reads it as `round`, which only bark's own
+/// uses): [`LEAF_CANOPY`] takes the biome's canopy colour, [`LEAF_LARCH`] (below one half)
+/// [`PLANT_LARCH_LINEAR`].
+pub const LEAF_CANOPY: f32 = 1.0;
+pub const LEAF_LARCH: f32 = 0.0;
 
 /// The Earth's radius (m) for the curvature drop, as the terrain's and the scatter's.
 const EARTH_RADIUS_M: f32 = (crate::globe::EARTH_RADIUS_KM * 1000.0) as f32;
@@ -846,13 +854,20 @@ mod tests {
                 );
             }
         }
-        for (name, c) in [("BARK", PLANT_BARK_LINEAR), ("CAP", PLANT_CAP_LINEAR)] {
+        for (name, c) in [
+            ("BARK", PLANT_BARK_LINEAR),
+            ("CAP", PLANT_CAP_LINEAR),
+            ("LARCH", PLANT_LARCH_LINEAR),
+        ] {
             let line = format!(
                 "const {name}_LINEAR: vec3<f32> = vec3<f32>({:?}, {:?}, {:?});",
                 c[0], c[1], c[2]
             );
             assert!(PLANTS_WESL.contains(&line), "{line}");
         }
+        // A leaf whose alpha codes the larch's needles takes their colour, near and far.
+        const { assert!(LEAF_LARCH < 0.5 && LEAF_CANOPY > 0.5) };
+        assert!(PLANTS_WESL.contains("let larch = in.part == PART_LEAF && in.round < 0.5;"));
         // The shade floor applies after the lighting, to the jittered and darkened colour.
         assert!(
             PLANTS_WESL

@@ -1301,10 +1301,43 @@ fn the_forest_map_sets_the_trees_kind_and_a_dry_biomes_forest() {
     );
     assert_eq!(conifer_share(&wood), 1.0);
 
-    // A tundra the map shows as larch: conifers where the climate grows none.
+    // A tundra the map shows as larch: larches where the climate grows no trees, at the
+    // conifers' heights; and a taiga half larch, half evergreen, grows both about evenly.
     let taiga = trees(&with_forest(BiomeClass::Tundra, [255, 255, 255, flags]));
     assert!(taiga.len() > 50, "{}", taiga.len());
-    assert!(taiga.iter().all(|p| p.kind == PlantKind::ConiferTree));
+    assert!(taiga.iter().all(|p| p.kind == PlantKind::Larch));
+    let boreal = |forest| trees(&with_forest(BiomeClass::Boreal, forest));
+    let evergreen = boreal([255, 255, 0, flags]);
+    let half_larch = boreal([255, 255, 128, flags]);
+    assert!(evergreen.iter().all(|p| p.kind == PlantKind::ConiferTree));
+    let larches = half_larch
+        .iter()
+        .filter(|p| p.kind == PlantKind::Larch)
+        .count() as f64
+        / half_larch.len().max(1) as f64;
+    assert!((0.35..0.65).contains(&larches), "{larches}");
+    assert!(
+        half_larch
+            .iter()
+            .all(|p| matches!(p.kind, PlantKind::Larch | PlantKind::ConiferTree))
+    );
+    let heights = |trees: &[Plant], kind| {
+        let mut h: Vec<f32> = trees
+            .iter()
+            .filter(|p| p.kind == kind)
+            .map(|p| p.height_m)
+            .collect();
+        h.sort_by(f32::total_cmp);
+        (h[0], h[h.len() - 1])
+    };
+    let (larch, spruce) = (
+        heights(&half_larch, PlantKind::Larch),
+        heights(&half_larch, PlantKind::ConiferTree),
+    );
+    assert!(
+        larch.0 >= spruce.0 - 2.0 && larch.1 <= spruce.1 + 2.0,
+        "{larch:?} {spruce:?}"
+    );
 
     // Before the Modern era the map is not read.
     let old = YearsBp::from_myr(50.0);

@@ -1,4 +1,5 @@
-//! Silhouettes for open woodlands, mangroves on their stilt roots and climbers on wet forest trees.
+//! Silhouettes for open woodlands, mangroves on their stilt roots, larches' open cones and
+//! climbers on wet forest trees.
 use super::*;
 
 pub(in crate::plants::meshes) fn woodland(
@@ -230,5 +231,95 @@ pub(in crate::plants::meshes) fn mangrove(v: usize, lod: PlantLod) -> PlantVaria
             );
         }
     }
+    b.finish()
+}
+
+/// A larch (the light taiga's *Larix gmelinii* and *sibirica*): a tall, straight trunk to the
+/// top, and up its upper two thirds short, level boughs in whorls, rising a little at their
+/// tips and shortening toward the top, each tufted with soft needles: a narrow, open cone you
+/// see the trunk and the sky through, in the needles' pale green
+/// ([`PlantBuilder::larch_needles`]), not an evergreen's dense dark skirts.
+pub(in crate::plants::meshes) fn larch(v: usize, lod: PlantLod) -> PlantVariantMeshes {
+    let mut rng = Rng::new(PlantKind::Larch, v);
+    let turn = rng.range(0., TAU);
+    // The lowest bough, the crown's widest reach (at that bough), the whorls.
+    let (low, reach, whorls) = [(0.36, 0.17, 9), (0.3, 0.2, 10), (0.46, 0.14, 8)][v];
+    let lean = heading(rng.range(0., TAU)) * 0.012;
+    let top = Vec3::Y + lean;
+    let r = 0.024;
+    // The crown's half width at height y: widest at its foot, to a point at the top.
+    let width = |y: f32| reach * ((1.0 - y) / (1.0 - low)).clamp(0.0, 1.0).powf(0.85);
+    if lod == PlantLod::Low {
+        let mut b = PlantBuilder::new(Normals::OutOfAxis).larch_needles();
+        low::trunk(&mut b, top * low, r * 1.1, r * 0.6, bark_sway(0.35));
+        // Two crossed cards in the crown's outline, from its foot to the top: as wide as the
+        // boughs' tufts reach.
+        let span = |y: f32| width(y) * 1.1 + 0.07 * width(y) / reach;
+        let mid = low + 0.3 * (1.0 - low);
+        for k in 0..2 {
+            let right = heading(turn + FRAC_PI_2 * k as f32);
+            low::upright(
+                &mut b,
+                PlantPart::Leaf,
+                false,
+                right,
+                &[(low - 0.04, span(low) * 0.95), (mid, span(mid)), (1.0, 0.0)],
+                |y| 0.08 + 0.4 * y,
+            );
+        }
+        return b.finish();
+    }
+    let mut b = PlantBuilder::detailed(lod).larch_needles();
+    b.tube(
+        PlantPart::Bark,
+        &Tube::along(
+            trunk_spine(top, 0.0, Vec3::X, 4),
+            trunk_radii(r, 0.004, 0.3, 4),
+            6,
+            bark_sway(0.35),
+        ),
+        |_, _| 1.,
+    );
+    let needle_sway = |p: Vec3| 0.1 + 0.4 * p.y;
+    for k in 0..whorls {
+        let t = k as f32 / whorls as f32;
+        let y = low + (0.95 - low) * t + rng.range(-0.012, 0.012);
+        let at = Vec3::Y * y + lean * y;
+        // Three boughs a whorl, turned from the whorl below.
+        for j in 0..3 {
+            let out = heading(turn + k as f32 * 1.1 + j as f32 * TAU / 3. + rng.range(-0.4, 0.4));
+            let length = width(y) * rng.range(0.8, 1.15) + 0.02;
+            let tip = at + out * length + Vec3::Y * (length * rng.range(0.1, 0.35));
+            b.tube(
+                PlantPart::Bark,
+                &Tube::along(vec![at, tip], vec![0.006, 0.0015], 3, bark_sway(0.4)),
+                |_, _| 1.,
+            );
+            // Tufts of needles along the bough's outer part, hanging a little below it.
+            let tufts = if length > 0.08 { 3 } else { 2 };
+            for i in 0..tufts {
+                let s = 0.35 + 0.65 * (i as f32 + rng.range(0.4, 1.)) / tufts as f32;
+                let centre = at.lerp(tip, s.min(1.)) - Vec3::Y * rng.range(0.005, 0.02);
+                let size = 0.026 + 0.2 * length;
+                b.leaf_card(
+                    centre,
+                    out + Vec3::Y * rng.range(0.6, 1.5),
+                    rng.range(0., PI),
+                    Vec2::new(size, size * 0.75),
+                    (out + Vec3::Y * 0.7).normalize(),
+                    needle_sway(centre),
+                );
+            }
+        }
+    }
+    // The leader's tuft.
+    b.leaf_card(
+        top - Vec3::Y * 0.03,
+        heading(turn) + Vec3::Y * 0.3,
+        0.,
+        Vec2::new(0.025, 0.045),
+        Vec3::Y,
+        needle_sway(top),
+    );
     b.finish()
 }

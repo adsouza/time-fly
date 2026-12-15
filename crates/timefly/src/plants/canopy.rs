@@ -23,7 +23,7 @@ use timefly_core::vegetation::lattice::TileRect;
 use timefly_core::vegetation::place::{Plant, PlantField, TilePlacer};
 use timefly_core::worldgen::generate::RegionGrid;
 
-use super::material::{PlantPart, plant_vertex_colour};
+use super::material::{LEAF_LARCH, PlantPart, plant_vertex_colour};
 use super::tiles::{PlantAssets, PlantSettings, PlantTiles};
 use crate::diagnostics::gpu_time::GpuFrameMeasured;
 use crate::render_origin::RenderOriginSystems;
@@ -103,6 +103,7 @@ fn rect((x, z): Key) -> TileRect {
 struct Crowns {
     positions: Vec<[f32; 3]>,
     normals: Vec<[f32; 3]>,
+    colours: Vec<[f32; 4]>,
     indices: Vec<u32>,
 }
 
@@ -112,15 +113,23 @@ impl Crowns {
         // the half-height allowance that placement uses at river banks.
         let (radius, shoulder, bottom) = match plant.kind {
             PlantKind::ConiferTree | PlantKind::GiantClubmoss => (0.27, 0.45, 0.26),
+            // A larch's open cone, narrower and starting higher.
+            PlantKind::Larch => (0.2, 0.5, 0.34),
             PlantKind::Palm | PlantKind::TreeFern | PlantKind::GiantHorsetail => (0.36, 0.88, 0.64),
             _ => (0.48, 0.73, 0.36),
         };
         let base = (plant.local_m - anchor).as_vec3();
         let h = plant.height_m;
         let first = self.positions.len() as u32;
+        // A larch's crown in its needles' colour, as its near meshes.
+        let mut colour = plant_vertex_colour(PlantPart::Leaf, 0.0, false);
+        if plant.kind == PlantKind::Larch {
+            colour[3] = LEAF_LARCH;
+        }
         let mut vertex = |offset: Vec3, normal: Vec3| {
             self.positions.push((base + offset * h).to_array());
             self.normals.push(normal.to_array());
+            self.colours.push(colour);
         };
         vertex(Vec3::Y, Vec3::Y);
         vertex(Vec3::Y * bottom, Vec3::NEG_Y);
@@ -146,10 +155,7 @@ impl Crowns {
         .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, self.positions)
         .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, self.normals)
         .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, vec![[0.0f32; 2]; n])
-        .with_inserted_attribute(
-            Mesh::ATTRIBUTE_COLOR,
-            vec![plant_vertex_colour(PlantPart::Leaf, 0.0, false); n],
-        )
+        .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, self.colours)
         .with_inserted_indices(Indices::U32(self.indices))
     }
 }

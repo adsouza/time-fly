@@ -172,7 +172,7 @@ pub const MAPPED_TREE_PER_HA: f32 = 250.0;
 /// The needleleaved kinds among the trees: the rest have broad leaves (palms, acacias and
 /// eucalypts included).
 pub fn needleleaved(kind: PlantKind) -> bool {
-    kind == PlantKind::ConiferTree
+    matches!(kind, PlantKind::ConiferTree | PlantKind::Larch)
 }
 
 /// The tree a cell draws from `entries` with `pick` (uniform in 0..1), the forest map's
