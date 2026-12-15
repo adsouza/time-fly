@@ -1902,7 +1902,8 @@ mod tests {
                 "Pelusiac",
                 "Canopic",
                 "Gharraf",
-                "Huang"
+                "Huang",
+                "Indus"
             ]
         );
         for hybrid in [false, true] {
@@ -2124,6 +2125,43 @@ mod tests {
             .collect();
         assert!(near(&now, bohai_mouth, 5.0), "1857 has today's course");
         assert!(!near(&now, (34.2, 120.31), 1.0));
+    }
+
+    /// Until 1758 the Indus left today's course below Hala for the Nasarpur course, east of
+    /// Hyderabad, past Nasarpur to the delta's apex by Tando Muhammad Khan and back west to
+    /// today's at Jherruck: at 1526 its course runs on unbroken past both towns and today's river
+    /// by Kotri is dry; at 1776 today's course is back.
+    #[test]
+    fn the_indus_ran_past_nasarpur() {
+        let near =
+            |pts: &[(f64, f64)], at: (f64, f64), km: f64| pts.iter().any(|&p| patch_km(at, p) < km);
+        let kotri = (25.395, 68.31);
+        let courses = era_courses(bce_to_bp(-1525.0));
+        let indus: Vec<&TodayRiver> = courses
+            .iter()
+            .filter(|r| r.name == "Indus" && r.points.first() == Some(&(34.086, 72.707)))
+            .collect();
+        assert_eq!(indus.len(), 1, "one course runs from Attock");
+        let pts = &indus[0].points;
+        for (town, at) in [
+            ("Nasarpur", (25.52, 68.62)),
+            ("Tando Muhammad Khan", (25.12, 68.54)),
+            ("Thatta", (24.747, 67.924)),
+        ] {
+            assert!(near(pts, at, 9.0), "1526: {town}");
+        }
+        assert!(near(pts, (25.52, 68.62), 3.0), "1526: by Nasarpur");
+        let all: Vec<(f64, f64)> = courses.iter().flat_map(|r| r.points.clone()).collect();
+        assert!(
+            !near(&all, kotri, 3.0),
+            "1526: today's river by Kotri is dry"
+        );
+        let later: Vec<(f64, f64)> = era_courses(bce_to_bp(-1775.0))
+            .iter()
+            .flat_map(|r| r.points.clone())
+            .collect();
+        assert!(near(&later, kotri, 3.0), "1776: today's river by Kotri");
+        assert!(!near(&later, (25.52, 68.62), 3.0), "1776: none by Nasarpur");
     }
 
     /// From 602 BCE to 11 CE the Yellow River left today's course below Guangwu for the Bohai

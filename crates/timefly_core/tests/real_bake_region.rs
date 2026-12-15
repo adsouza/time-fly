@@ -3935,6 +3935,107 @@ fn the_yellow_river_ran_north_past_dezhou() {
     assert!(failed.is_empty(), "no river within reach of {failed:?}");
 }
 
+/// Towns by the Indus's Nasarpur course of 1500-1758 CE, with the reach (km) within which a
+/// region centred on each draws river water while it runs.
+const NASARPUR_COURSE_TOWNS: [(&str, (f64, f64), f64); 2] = [
+    ("Nasarpur", (25.52, 68.62), 3.0),
+    ("Tando Muhammad Khan", (25.12, 68.54), 3.0),
+];
+
+/// Places printed alongside (no reach asserted): Hyderabad, whose river by Kotri is dry while
+/// the Nasarpur course runs, and Thatta, downstream of both.
+const NASARPUR_COURSE_PROBES: [(&str, (f64, f64)); 2] =
+    [("Hyderabad", (25.39, 68.37)), ("Thatta", (24.747, 67.924))];
+
+/// The Indus's Nasarpur course (asked for 2026-12-15 with the other shifted rivers): at the 1526
+/// stop each of [`NASARPUR_COURSE_TOWNS`] has drawn river water within its reach, and the pass's
+/// river by Nasarpur carries the Indus (over 300 m³/s); at 1776, after the shift west of
+/// Hyderabad, it does not. Prints each place's distance and the discharge of the pass's nearest
+/// river node.
+#[test]
+#[ignore = "needs the real bake, tiles and climate under assets/"]
+fn the_indus_ran_past_nasarpur() {
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::settlement::bce_age;
+    use timefly_core::worldgen::generate::RegionPrep;
+    use timefly_core::worldgen::generate::river_tile_margin_m;
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let climate = baked_region_climate(0.0);
+    let mut failed = Vec::new();
+    let places: Vec<_> = NASARPUR_COURSE_TOWNS
+        .iter()
+        .copied()
+        .chain(
+            NASARPUR_COURSE_PROBES
+                .iter()
+                .map(|&(n, at)| (n, at, f64::INFINITY)),
+        )
+        .collect();
+    for year in [1526.0, 1776.0] {
+        let runs = year < 1758.0;
+        let age = bce_age(1.0 - year);
+        let h = past_pass(age.0 / 1000.0, true);
+        let myr = age.0 / 1e6;
+        let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+        for i in frames_needed(&b.timeline, myr) {
+            grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+        }
+        for &(name, (lat, lon), reach_km) in &places {
+            let centre = geo_to_render(latlon_to_geo(lat, lon));
+            let frame = RegionFrame { center: centre };
+            let empty = TileSet::new();
+            let probe = snapshot_field(&b.timeline, &b.crust, &empty, false, myr, |i| {
+                grids[i].as_ref().unwrap()
+            })
+            .unwrap();
+            let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
+            let tiles = probe_tiles().load(&needed);
+            let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, myr, |i| {
+                grids[i].as_ref().unwrap()
+            })
+            .unwrap();
+            let spec = RegionSpec {
+                seed: 0x7F1E_000A,
+                sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, myr),
+                ..RegionSpec::new(centre, age, 0)
+            };
+            let grid = RegionPrep::new(spec, &field, Some(&h), Some(&climate))
+                .finish()
+                .finish();
+            let d_m = nearest_river_water_m(&grid.inner);
+            let q = h
+                .rivers
+                .nodes()
+                .iter()
+                .map(|n| {
+                    (
+                        h.lattice.dir(n.node).0.angle_between(centre.0),
+                        n.discharge_m3s,
+                    )
+                })
+                .min_by(|a, b| a.0.total_cmp(&b.0))
+                .map(|(a, q)| (a * 6_371.0, q));
+            println!(
+                "{year} {name}: drawn water {:.1} km, nearest river node {q:?} (km, m3/s)",
+                d_m / 1000.0
+            );
+            if runs && d_m > reach_km * 1000.0 {
+                failed.push(format!("{name} {year}"));
+            }
+            if name == "Nasarpur" {
+                let (km, q) = q.unwrap_or((f64::INFINITY, 0.0));
+                assert_eq!(
+                    km < 10.0 && q > 300.0,
+                    runs,
+                    "{year}: by {name} a river node {km:.1} km off carries {q} m3/s"
+                );
+            }
+        }
+    }
+    assert!(failed.is_empty(), "no river within reach of {failed:?}");
+}
+
 /// Regions at 100 years ago whose rivers reach the sea over flats the hydro lattice reads as
 /// land: `(name, region centre)`. The owner's Indus delta bug shot (2026-12-04, centre from its
 /// sidecar), the Fens beside the Wash (same evening) and the Ganges–Brahmaputra delta.
