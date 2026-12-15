@@ -1,4 +1,5 @@
-//! A fixed hourglass for dives (time steps have their own, `time_glass`). The upper sand maps the Southern Hemisphere and feeds
+//! A fixed hourglass for dives, and for a resumed flight waiting in the cloud for its region
+//! (time steps have their own, `time_glass`). The upper sand maps the Southern Hemisphere and feeds
 //! the Northern Hemisphere below. Both use the game's present-day coastline mask.
 
 use bevy::prelude::*;
@@ -55,7 +56,8 @@ pub(super) fn animate(
     mut hourglass: Single<(&mut Node, &mut ImageNode), With<Hourglass>>,
     mut column: Single<&mut Node, (With<DiveColumn>, Without<Hourglass>)>,
 ) {
-    let shown = notices.age.is_some() && notices.motion == ReconstructionMotion::Dive;
+    let shown = (notices.age.is_some() && notices.motion == ReconstructionMotion::Dive)
+        || notices.resume_held;
     // Give the caption and either glass (a dive's, or a time step's) room to centre together
     // above the flight controls.
     let bounds = if shown || super::time_glass::step_shown(&notices).is_some() {
