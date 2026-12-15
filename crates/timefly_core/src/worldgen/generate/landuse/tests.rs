@@ -304,3 +304,220 @@ fn gathered_fields_agree_across_regions_and_strips() {
     while !pass.step(&mut f, thin_steps(), 7) {}
     assert_eq!(f.landuse(), whole.landuse());
 }
+
+// ---------------------------------------------------------------------------------------------
+// Dry lands farm their rivers (the owner, 2026-12-14).
+
+use crate::region::biome::{BiomeClass, VegetationEra};
+use crate::region::grid::encode_river;
+
+/// A dry texel's cropland: raised by its water, lowered away from it; a wet one's, or one with
+/// no water in its window, left as HYDE has it.
+#[test]
+fn dry_cropland_moves_to_the_water() {
+    let lu = LandUseSample {
+        density_per_km2: Some(20.0),
+        cropland: Some(0.05),
+        pasture: Some(0.1),
+        built: Some(0.0),
+        inhabited: Some(true),
+    };
+    let at = |pull, mean: f32, dry: f32| WaterAt {
+        pull,
+        mean,
+        spread: dry / (mean + WATER_MEAN_SOFT),
+        dry,
+    };
+    let crop = |pull, mean, dry| watered(&lu, at(pull, mean, dry)).cropland.unwrap();
+    // Wet, or no water near: unchanged.
+    assert_eq!(crop(1.0, 0.3, 0.0), 0.05);
+    assert_eq!(crop(0.0, 0.0, 1.0), 0.05);
+    // Desert by a river whose band fills a third of the window: about three times as much on
+    // the bank (with the soft share left in place), little on the sand.
+    let by = crop(1.0, 0.3, 1.0);
+    let off = crop(0.0, 0.3, 1.0);
+    assert!(by > 0.15 && by < 0.17, "{by}");
+    assert!(off < 0.005, "{off}");
+    // Unknown and zero cropland stay so; the pasture is not moved.
+    let none = LandUseSample {
+        cropland: None,
+        ..lu
+    };
+    assert_eq!(watered(&none, at(1.0, 0.3, 1.0)), none);
+    assert_eq!(watered(&lu, at(1.0, 0.3, 1.0)).pasture, Some(0.1));
+}
+
+/// A desert field `spacing_m` apart, `res` texels across, its ground rising 1 m a km from a
+/// 60 m river that winds north–south near column `river_col`.
+fn desert_river(res: u32, spacing_m: f64, river_col: f64) -> Field {
+    let n = (res * res) as usize;
+    let mut f = Field::dry(
+        res,
+        spacing_m * f64::from(res - 1),
+        vec![0.0; n],
+        vec![
+            [
+                BiomeClass::HotDesert as u8,
+                VegetationEra::Modern as u8,
+                0,
+                0
+            ];
+            n
+        ],
+    );
+    let hw = 30.0;
+    for r in 0..res {
+        let centre = river_col + 6.0 * (f64::from(r) / 17.0).sin();
+        for c in 0..res {
+            let i = (r * res + c) as usize;
+            let offset = (f64::from(c) - centre) * spacing_m;
+            f.elevation_m[i] = 200.0 + (offset.abs() / 1000.0) as f32;
+            f.water_level_m[i] = f.elevation_m[i] - 5.0;
+            if offset.abs() <= hw + 2.0 * spacing_m {
+                // The river's surface, drawn only inside its ribbon.
+                let ribbon = hw - offset.abs();
+                f.river[i] = encode_river(ribbon as f32, 0.4, 0.0, offset as f32);
+                f.water_level_m[i] = 200.5;
+            }
+        }
+    }
+    f
+}
+
+/// The pull's mean over the field, and the share of the land use it keeps: moving the fields
+/// keeps HYDE's cropland over the window (no floor adds any), with caps aside.
+#[test]
+fn moving_fields_keeps_the_share_over_the_window() {
+    let mut f = desert_river(161, 300.0, 80.0);
+    let mut eco = crate::worldgen::generate::ecology::EcologyPass::new(&f);
+    while !eco.step(&mut f, u32::MAX) {}
+    let water = Watered::new(eco.take_farm_water());
+    let lu = LandUseSample {
+        density_per_km2: Some(20.0),
+        cropland: Some(0.05),
+        pasture: Some(0.1),
+        built: Some(0.0),
+        inhabited: Some(true),
+    };
+    // Over the middle rows' full width (48 km, the river's whole window inside).
+    let (mut sum, mut count, mut bank, mut sand) = (0.0, 0, 0.0f32, 1.0f32);
+    for r in 60..100 {
+        for c in 0..161 {
+            let w = water.at(r, c);
+            let crop = watered(&lu, w).cropland.unwrap();
+            sum += f64::from(crop);
+            count += 1;
+            if w.pull > 0.9 {
+                bank = bank.max(crop);
+            }
+            if (52..57).contains(&c) {
+                sand = sand.min(crop);
+            }
+        }
+    }
+    let mean = sum / f64::from(count);
+    assert!((mean - 0.05).abs() < 0.0075, "mean {mean}");
+    assert!(bank > 0.2, "bank {bank}");
+    assert!(sand < 0.01, "sand {sand}");
+}
+
+/// The pass over a desert river: fields gather on the river's flats, the sand far off keeps
+/// HYDE's thin share (no water in its window), and the strip size doesn't matter.
+#[test]
+fn a_desert_rivers_fields_cling_to_its_flats() {
+    let spec = spec_at(0.3, 38.0, 1500.0);
+    let (res, spacing) = (161u32, 500.0);
+    let mut whole = desert_river(res, spacing, 40.0);
+    ecology_and_landuse_pass(&mut whole, &spec, thin_steps());
+    // Strips.
+    let mut f = desert_river(res, spacing, 40.0);
+    let mut eco = crate::worldgen::generate::ecology::EcologyPass::new(&f);
+    while !eco.step(&mut f, 9) {}
+    let mut pass = LandUsePass::with_water(&spec, thin_steps(), eco.take_farm_water());
+    while !pass.step(&mut f, thin_steps(), 7) {}
+    assert_eq!(f.landuse(), whole.landuse());
+    // Without water, for the village gather alone.
+    let mut dry = desert_river(res, spacing, 40.0);
+    landuse_pass(&mut dry, &spec, thin_steps());
+    // The mean cropland byte between `lo` and `hi` metres from the river's centre line.
+    let band = |f: &Field, lo: f64, hi: f64| {
+        let (mut s, mut n) = (0.0, 0);
+        for r in 20..140 {
+            let centre = 40.0 + 6.0 * (f64::from(r) / 17.0).sin();
+            for c in 0..res {
+                let d = (f64::from(c) - centre).abs() * spacing;
+                if d >= lo && d < hi {
+                    s += f64::from(f.landuse()[(r * res + c) as usize][LANDUSE_CROPLAND]);
+                    n += 1;
+                }
+            }
+        }
+        s / f64::from(n)
+    };
+    let (near, near_dry) = (band(&whole, 0.0, 1_000.0), band(&dry, 0.0, 1_000.0));
+    let (mid, mid_dry) = (band(&whole, 5_000.0, 9_000.0), band(&dry, 5_000.0, 9_000.0));
+    let (far, far_dry) = (
+        band(&whole, 40_000.0, 60_000.0),
+        band(&dry, 40_000.0, 60_000.0),
+    );
+    println!("near {near} ({near_dry}), mid {mid} ({mid_dry}), far {far} ({far_dry})");
+    assert!(near > 2.5 * near_dry, "near {near} against {near_dry}");
+    assert!(mid < 0.3 * mid_dry, "mid {mid} against {mid_dry}");
+    assert!(
+        (far - far_dry).abs() <= 0.05 * far_dry,
+        "far {far} against {far_dry}"
+    );
+}
+
+/// Two regions over the same desert river read the same fields where everything within two
+/// tents of a texel (32 km) lies inside both.
+#[test]
+fn overlapping_regions_agree_on_watered_fields() {
+    let (res, spacing) = (241u32, 500.0);
+    let big_res = 321u32;
+    let big = desert_river(big_res, spacing, 160.0);
+    let centre = spec_at(0.3, 38.0, 1500.0);
+    let window = |col0: u32| {
+        let n = (res * res) as usize;
+        let mut f = Field::dry(
+            res,
+            spacing * f64::from(res - 1),
+            vec![0.0; n],
+            vec![[0; 4]; n],
+        );
+        for r in 0..res {
+            for c in 0..res {
+                let (i, j) = (
+                    (r * res + c) as usize,
+                    ((40 + r) * big_res + col0 + c) as usize,
+                );
+                f.elevation_m[i] = big.elevation_m[j];
+                f.surface[i] = big.surface[j];
+                f.water_level_m[i] = big.water_level_m[j];
+                f.river[i] = big.river[j];
+            }
+        }
+        // The window's centre, in the big field's frame.
+        let (x, z) = big.local_of(40 + res / 2, col0 + res / 2);
+        let spec = RegionSpec::new(centre.frame().local_to_dir(x, z), centre.snapshot, 1);
+        ecology_and_landuse_pass(&mut f, &spec, thin_steps());
+        f
+    };
+    let (a, b) = (window(0), window(80));
+    let (mut checked, mut farmed) = (0, 0);
+    for r in 100..140u32 {
+        for c in 150..171u32 {
+            let ta = a.landuse()[(r * res + c) as usize];
+            let tb = b.landuse()[(r * res + c - 80) as usize];
+            checked += 1;
+            if ta[LANDUSE_CROPLAND] > 40 {
+                farmed += 1;
+            }
+            assert!(
+                ta[LANDUSE_CROPLAND].abs_diff(tb[LANDUSE_CROPLAND]) <= 2,
+                "({r}, {c}): {ta:?} against {tb:?}"
+            );
+        }
+    }
+    assert!(farmed > 20, "{farmed} of {checked} farmed");
+}

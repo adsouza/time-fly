@@ -60,7 +60,7 @@ pub const WEB_LANDUSE_ROWS: u32 = 8;
 /// Ecology supplies the natural field before the optional historical overlay.
 enum PostPass {
     Ecology(Box<EcologyPass>),
-    LandUse(LandUsePass),
+    LandUse(Box<LandUsePass>),
     Done,
 }
 
@@ -79,8 +79,13 @@ impl PostPass {
         match self {
             Self::Ecology(pass) => {
                 if pass.step(field, WEB_ECOLOGY_ROWS) {
+                    let water = pass.take_farm_water();
                     *self = inputs.landuse.as_deref().map_or(Self::Done, |steps| {
-                        Self::LandUse(LandUsePass::new(&inputs.spec, steps))
+                        Self::LandUse(Box::new(LandUsePass::with_water(
+                            &inputs.spec,
+                            steps,
+                            water,
+                        )))
                     });
                 }
                 times.ecology_ms += started.elapsed().as_secs_f64() * 1000.0;
