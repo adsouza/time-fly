@@ -44,7 +44,6 @@ mod job;
 mod job_events;
 pub mod launch;
 pub mod navigate;
-pub(crate) mod surveyed_ground;
 pub mod tiles;
 
 use std::sync::Arc;

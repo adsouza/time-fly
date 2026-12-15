@@ -2,7 +2,6 @@
 //! stream, hide and unload with it. Which animals a farm keeps follows
 //! [`herded`]: no pen is laid out where none were herded yet.
 use super::tiles::PlacedBuilding;
-use crate::geometry::{Builder, oval, profile, shaded_mesh, shaded_mesh_in, taper};
 use crate::scene::TERRAIN_LAYER;
 use crate::scene::obstacles::mobile::Body;
 use crate::scene::obstacles::mobile::animal_body;
@@ -19,6 +18,7 @@ use timefly_core::{
     },
     worldgen::generate::RegionGrid,
 };
+use timefly_landmarks::geometry::{Builder, oval, profile, shaded_mesh, shaded_mesh_in, taper};
 
 /// Coats per species, mixed by each animal's seed.
 const COATS: usize = 3;

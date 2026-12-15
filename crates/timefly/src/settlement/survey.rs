@@ -26,11 +26,11 @@ use timefly_core::terrain::{blended_water, drawn_ground_m};
 use super::industry::PIER_SHORE;
 use super::meshes::SurveyWalls;
 use super::tiles::{SettlementSource, SettlementTileKey};
-use crate::geometry::Builder;
 use crate::scene::RoadDecks;
 use crate::scene::SHORE_HEIGHT_M;
 use crate::scene::SITE_REACH_M;
 use timefly_core::flight::obstacles::{Obstacle, SlabBottom};
+use timefly_landmarks::geometry::Builder;
 
 mod modern;
 

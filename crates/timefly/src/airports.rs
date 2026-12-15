@@ -1,6 +1,5 @@
 //! Local airfields. Meshes use +X along the runway, +Z towards the apron.
 use crate::application::flight::FlyEye;
-use crate::geometry::{Builder, coloured_mesh, oval, profile};
 use crate::scatter::ScatterAnchor;
 use crate::scene::TERRAIN_LAYER;
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
@@ -18,6 +17,7 @@ use timefly_core::{
     region::grid::RegionGrid,
     terrain::curvature_drop_m,
 };
+use timefly_landmarks::geometry::{Builder, coloured_mesh, oval, profile};
 
 #[derive(Resource, Default)]
 pub(crate) struct AirportObstacles(pub Vec<Obstacle>);

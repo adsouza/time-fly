@@ -4,9 +4,9 @@ use super::{
     Crop::{self, *},
     LENGTH,
 };
-use crate::geometry::Builder;
 use crate::plants::{PlantPart, material::plant_vertex_colour};
 use bevy::prelude::*;
+use timefly_landmarks::geometry::Builder;
 
 fn stem(b: &mut Builder, a: Vec3, end: Vec3, w: f32) {
     for d in [Vec3::X * w, Vec3::Z * w] {

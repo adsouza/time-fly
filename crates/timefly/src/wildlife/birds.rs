@@ -7,7 +7,6 @@ mod parrot;
 mod raptor;
 
 use super::attention::{Response, Style};
-use crate::geometry::{Builder, oval, taper};
 use crate::plants::PlantTiles;
 use crate::plants::material::{SWAY_AMPLITUDE, sway_offset};
 use crate::plants::meshes::perch_ring;
@@ -27,6 +26,7 @@ use timefly_core::{
     region::grid::RegionGrid,
     vegetation::{continent::at_plant, kinds::plant_variant, place::Plant},
 };
+use timefly_landmarks::geometry::{Builder, oval, taper};
 
 const SONGBIRDS: usize = 16;
 const RAPTORS: usize = 4;

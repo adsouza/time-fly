@@ -1,0 +1,432 @@
+//! Site-specific architecture. Plans use [x, z, length, width] in metres and
+//! absolute elevations above the site datum. The catalog selects the visible phase.
+use super::castles::{self, Colour, PALE, RED, STONE, TILE, WHITE};
+use super::models::{Lod, Model};
+use super::parts::{face, prism, prism_colliders, wire};
+use crate::prelude::*;
+use std::f32::consts::{PI, TAU};
+mod angkor;
+mod architecture;
+mod campuses;
+mod churches;
+mod city;
+mod colleges;
+mod crossings;
+mod forts;
+mod konark;
+mod mosques;
+mod parks;
+mod registan;
+mod stations;
+mod temples;
+#[cfg(test)]
+mod tests;
+mod theme_parks;
+mod towers;
+
+const GLASS: Colour = [61, 109, 129];
+const METAL: Colour = [172, 186, 192];
+const DARK: Colour = [49, 53, 55];
+const GRASS: Colour = [114, 146, 76];
+const WATER: Colour = [52, 117, 131];
+const BRICK: Colour = [165, 89, 57];
+
+struct Site<'a> {
+    m: Model,
+    lod: Lod,
+    phase: Option<&'a str>,
+}
+pub(super) fn build(
+    id: &str,
+    phase: Option<&str>,
+    ends: Option<[f32; 2]>,
+    lod: Lod,
+) -> Option<Model> {
+    let mut s = Site {
+        m: Model::default(),
+        lod,
+        phase,
+    };
+    match id {
+        "goryokaku" => forts::goryokaku(&mut s),
+        "citadelle-laferriere" => forts::citadelle_laferriere(&mut s),
+        "hallgrimskirkja" => churches::hallgrimskirkja(&mut s),
+        "las-lajas" => churches::las_lajas(&mut s),
+        "sutro-tower" => towers::sutro_tower(&mut s),
+        "canton-tower" => towers::canton_tower(&mut s),
+        "cctv-headquarters" => architecture::cctv_headquarters(&mut s),
+        "tjibaou-centre" => architecture::tjibaou_centre(&mut s),
+        "fort-jesus" => forts::fort_jesus(&mut s),
+        "mehrangarh" => forts::mehrangarh(&mut s),
+        "krak-des-chevaliers" => forts::krak_des_chevaliers(&mut s),
+        "suomenlinna" => forts::suomenlinna(&mut s),
+        "malbork" => forts::malbork(&mut s),
+        "elmina" => forts::elmina(&mut s),
+        "san-felipe-barajas" => forts::san_felipe_barajas(&mut s),
+        "fort-denison" => forts::fort_denison(&mut s),
+        "fort-santiago" => forts::fort_santiago(&mut s),
+        "san-marcos" => forts::san_marcos(&mut s),
+        "bellver" => forts::bellver(&mut s),
+        "fasil-ghebbi" => forts::fasil_ghebbi(&mut s),
+        "el-morro" => forts::el_morro(&mut s),
+        "santa-teresa" => forts::santa_teresa(&mut s),
+        "kizhi" => churches::kizhi(&mut s),
+        "florence-duomo" => churches::florence_duomo(&mut s),
+        "yamoussoukro" => churches::yamoussoukro(&mut s),
+        "cologne-cathedral" => churches::cologne_cathedral(&mut s),
+        "maringa-cathedral" => churches::maringa_cathedral(&mut s),
+        "saint-joseph-oratory" => churches::saint_joseph_oratory(&mut s),
+        "paoay-church" => churches::paoay_church(&mut s),
+        "good-shepherd-tekapo" => churches::good_shepherd_tekapo(&mut s),
+        "saint-mary-tokyo" => churches::saint_mary_tokyo(&mut s),
+        "saint-mary-sydney" => churches::saint_mary_sydney(&mut s),
+        "saint-mary-sf" => churches::saint_mary_sf(&mut s),
+        "ronchamp" => churches::ronchamp(&mut s),
+        "georgetown-cathedral" => churches::georgetown_cathedral(&mut s),
+        "voto-nacional" => churches::voto_nacional(&mut s),
+        "shukhov" => towers::shukhov(&mut s),
+        "berlin-fernsehturm" => towers::berlin_fernsehturm(&mut s),
+        "zizkov" => towers::zizkov(&mut s),
+        "milad" => towers::milad(&mut s),
+        "tashkent-tv" => towers::tashkent_tv(&mut s),
+        "lotus-tower" => towers::lotus_tower(&mut s),
+        "hillbrow" => towers::hillbrow(&mut s),
+        "cairo-tower" => towers::cairo_tower(&mut s),
+        "auckland-sky-tower" => towers::auckland_sky_tower(&mut s),
+        "telstra-tower" => towers::telstra_tower(&mut s),
+        "torre-entel" => towers::torre_entel(&mut s),
+        "montjuic-tower" => towers::montjuic_tower(&mut s),
+        "n-seoul" => towers::n_seoul(&mut s),
+        "riga-tv" => towers::riga_tv(&mut s),
+        "mac-niteroi" => architecture::mac_niteroi(&mut s),
+        "guggenheim-bilbao" => architecture::guggenheim_bilbao(&mut s),
+        "zeitz-mocaa" => architecture::zeitz_mocaa(&mut s),
+        "habitat-67" => architecture::habitat_67(&mut s),
+        "fallingwater" => architecture::fallingwater(&mut s),
+        "heydar-aliyev-centre" => architecture::heydar_aliyev_centre(&mut s),
+        "louvre-abu-dhabi" => architecture::louvre_abu_dhabi(&mut s),
+        "qatar-national-museum" => architecture::qatar_national_museum(&mut s),
+        "twa-flight-center" => architecture::twa_flight_center(&mut s),
+        "casa-mila" => architecture::casa_mila(&mut s),
+        "masp" => architecture::masp(&mut s),
+        "dhaka-parliament" => architecture::dhaka_parliament(&mut s),
+        "bibliotheca-alexandrina" => architecture::bibliotheca_alexandrina(&mut s),
+        "elbphilharmonie" => architecture::elbphilharmonie(&mut s),
+        "gardens-by-the-bay" => parks::gardens_by_the_bay(&mut s),
+        "park-guell" => parks::park_guell(&mut s),
+        "mumbai-terminus" => stations::mumbai_terminus(&mut s),
+        "liege-guillemins" => stations::liege_guillemins(&mut s),
+        "samarra" => mosques::samarra(&mut s),
+        "hassan-ii" => mosques::hassan_ii(&mut s),
+        "kailasa-ellora" => temples::kailasa_ellora(&mut s),
+        "wat-arun" => temples::wat_arun(&mut s),
+        "high-line" => parks::high_line(&mut s),
+        "ibirapuera" => parks::ibirapuera(&mut s),
+        "grand-central" => stations::grand_central(&mut s),
+        "antwerpen-centraal" => stations::antwerpen_centraal(&mut s),
+        "sheikh-zayed" => mosques::sheikh_zayed(&mut s),
+        "faisal" => mosques::faisal(&mut s),
+        "meenakshi" => temples::meenakshi(&mut s),
+        "kinkaku-ji" => temples::kinkaku_ji(&mut s),
+        "chapultepec" => parks::chapultepec(&mut s),
+        "kirstenbosch" => parks::kirstenbosch(&mut s),
+        "kanazawa" => stations::kanazawa(&mut s),
+        "st-pancras" => stations::st_pancras(&mut s),
+        "shah-isfahan" => mosques::shah_isfahan(&mut s),
+        "xian-mosque" => mosques::xian_mosque(&mut s),
+        "kiyomizu" => temples::kiyomizu(&mut s),
+        "qufu" => temples::qufu(&mut s),
+        "al-azhar" => parks::al_azhar(&mut s),
+        "kenrokuen" => parks::kenrokuen(&mut s),
+        "helsinki" => stations::helsinki(&mut s),
+        "flinders-street" => stations::flinders_street(&mut s),
+        "omar-ali" => mosques::omar_ali(&mut s),
+        "istiqlal" => mosques::istiqlal(&mut s),
+        "hanging-temple" => temples::hanging_temple(&mut s),
+        "bulguksa" => temples::bulguksa(&mut s),
+        "butchart" => parks::butchart(&mut s),
+        "summer-palace" => parks::summer_palace(&mut s),
+        "dunedin" => stations::dunedin(&mut s),
+        "luz" => stations::luz(&mut s),
+        "ibn-tulun" => mosques::ibn_tulun(&mut s),
+        "touba" => mosques::touba(&mut s),
+        "ulun-danu" => temples::ulun_danu(&mut s),
+        "lotus-temple" => temples::lotus_temple(&mut s),
+        "la-villette" => parks::la_villette(&mut s),
+        "keukenhof" => parks::keukenhof(&mut s),
+        "retiro-mitre" => stations::retiro_mitre(&mut s),
+        "haydarpasa" => stations::haydarpasa(&mut s),
+        "selimiye" => mosques::selimiye(&mut s),
+        "umayyad" => mosques::umayyad(&mut s),
+        "philae" | "philae-original" => temples::philae(&mut s),
+        "hatshepsut" => temples::hatshepsut(&mut s),
+        "sydney-garden" => parks::sydney_garden(&mut s),
+        "majorelle" => parks::majorelle(&mut s),
+        "marrakesh" => stations::marrakesh(&mut s),
+        "la-union" => stations::la_union(&mut s),
+        "cordoba" => mosques::cordoba(&mut s),
+        "jama-masjid" => mosques::jama_masjid(&mut s),
+        "bacchus" => temples::bacchus(&mut s),
+        "inscriptions" => temples::inscriptions(&mut s),
+        "cosmic-speculation" => parks::cosmic_speculation(&mut s),
+        "parque-amor" => parks::parque_amor(&mut s),
+        "tokyo-station" => stations::tokyo_station(&mut s),
+        "kuala-lumpur" => stations::kuala_lumpur(&mut s),
+        "west-sumatra" => mosques::west_sumatra(&mut s),
+        "bobo-dioulasso" => mosques::bobo_dioulasso(&mut s),
+        "paro-taktsang" => temples::paro_taktsang(&mut s),
+        "concordia" => temples::concordia(&mut s),
+        "registan" => registan::registan(&mut s),
+        "ta-prohm" => angkor::ta_prohm(&mut s),
+        "bayon" => angkor::bayon(&mut s),
+        "konark" => konark::konark(&mut s),
+        "oxford-radcliffe" => campuses::oxford_radcliffe(&mut s),
+        "virginia-lawn" => campuses::virginia_lawn(&mut s),
+        "unam-library" => campuses::unam_library(&mut s),
+        "boya-pagoda" => campuses::boya_pagoda(&mut s),
+        "cape-town-hall" => campuses::cape_town_hall(&mut s),
+        "coimbra-palace" => campuses::coimbra_palace(&mut s),
+        "sydney-quad" => campuses::sydney_quad(&mut s),
+        "stanford-quad" => campuses::stanford_quad(&mut s),
+        "kings-cambridge" => colleges::kings_cambridge(&mut s),
+        "princeton-college" => colleges::princeton_college(&mut s),
+        "moscow-university" => colleges::moscow_university(&mut s),
+        "caracas-aula" => colleges::caracas_aula(&mut s),
+        "mumbai-fort" => colleges::mumbai_fort(&mut s),
+        "otago-clocktower" => colleges::otago_clocktower(&mut s),
+        "curzon-hall" => colleges::curzon_hall(&mut s),
+        "glasgow-gilmorehill" => colleges::glasgow_gilmorehill(&mut s),
+        "disneyland-matterhorn" => theme_parks::disneyland_matterhorn(&mut s),
+        "epcot-sphere" => theme_parks::epcot_sphere(&mut s),
+        "islands-coaster" => theme_parks::islands_coaster(&mut s),
+        "disneysea-volcano" => theme_parks::disneysea_volcano(&mut s),
+        "efteling-entrance" => theme_parks::efteling_entrance(&mut s),
+        "tivoli-flyer" => theme_parks::tivoli_flyer(&mut s),
+        "ferrari-world" => theme_parks::ferrari_world(&mut s),
+        "lotte-adventure" => theme_parks::lotte_adventure(&mut s),
+        id if id.starts_with("crossing-") => crossings::build(&mut s, id, ends)?,
+        _ => city::build(&mut s, id)?,
+    }
+    Some(s.m)
+}
+
+fn point(p: Vec2, y: f32) -> Vec3 {
+    Vec3::new(p.x, y, p.y)
+}
+fn radial(i: usize, n: usize) -> Vec2 {
+    Vec2::from_angle(TAU * i as f32 / n as f32)
+}
+
+impl Site<'_> {
+    fn full(&self) -> bool {
+        self.lod == Lod::Full
+    }
+    fn near(&self) -> bool {
+        self.lod != Lod::Far
+    }
+    fn steps(&self, full: usize, mid: usize, far: usize) -> usize {
+        match self.lod {
+            Lod::Full => full,
+            Lod::Mid => mid,
+            Lod::Far => far,
+        }
+    }
+    fn block(&mut self, c: Colour, [x, z, l, w]: [f32; 4], lo: f32, hi: f32) {
+        castles::block(&mut self.m, c, Vec2::new(x, z), lo, hi, Vec2::new(l, w));
+    }
+    fn taper(&mut self, c: Colour, [x, z, l, w]: [f32; 4], lo: f32, hi: f32, cap: [f32; 2]) {
+        castles::taper(
+            &mut self.m,
+            c,
+            Vec2::new(x, z),
+            lo,
+            hi,
+            Vec2::new(l, w),
+            cap.into(),
+        );
+    }
+    fn turn(&mut self, c: Colour, p: [f32; 2], profile: &[(f32, f32)]) {
+        let n = self.steps(32, 16, 8);
+        castles::round(&mut self.m, c, p.into(), profile, n)
+    }
+    fn polygon(&mut self, c: Colour, outline: &[Vec2], lo: f32, hi: f32) {
+        prism(self.m.part(c), outline, lo, hi, true);
+        prism_colliders(&mut self.m, outline, lo, hi);
+    }
+    fn rod(&mut self, c: Colour, a: Vec3, b: Vec3, r: f32) {
+        if self.full() && r >= 0.5 {
+            self.m.part(c).prism(a, b, r)
+        } else {
+            wire(self.m.part(c), a, b, r)
+        }
+    }
+    // Keep space between supports flyable. Subdivide on the second longest
+    // axis so a vertical mast costs one collider even at several hundred metres.
+    fn beam(&mut self, c: Colour, a: Vec3, b: Vec3, r: f32) {
+        self.rod(c, a, b, r);
+        let mut span = (b - a).abs().to_array();
+        span.sort_by(f32::total_cmp);
+        let n = (span[1] / (2. * r).max(2.)).ceil().clamp(1., 32.) as usize;
+        let step = (b - a) / n as f32;
+        for i in 0..n {
+            self.m.collide(
+                a + step * (i as f32 + 0.5),
+                step.abs() + Vec3::splat(2. * r),
+            );
+        }
+    }
+    // Four-corner floor plates can shift as well as taper. Interpolate the
+    // collision bounds in horizontal slices along the lean of the building.
+    fn loft(&mut self, c: Colour, base: Vec3, roof: Vec3, size: Vec2) {
+        let ring = |p: Vec3| {
+            [(-1., -1.), (1., -1.), (1., 1.), (-1., 1.)]
+                .map(|(x, z)| p + Vec3::new(x * size.x, 0., z * size.y) * 0.5)
+        };
+        let a = ring(base);
+        let b = ring(roof);
+        let part = self.m.part(c);
+        face(part, &a, Vec3::NEG_Y);
+        face(part, &b, Vec3::Y);
+        for i in 0..4 {
+            let j = (i + 1) % 4;
+            face(part, &[a[i], a[j], b[j], b[i]], a[i] + a[j] - 2. * base);
+        }
+        let n = ((roof - base).xz().length() / 3.).ceil().max(1.);
+        for i in 0..n as usize {
+            self.m.collide(
+                base.lerp(roof, (i as f32 + 0.5) / n),
+                Vec3::new(size.x, (roof.y - base.y) / n, size.y),
+            );
+        }
+    }
+}
+
+impl Site<'_> {
+    // Annular gallery or wall with a hollow centre, including the inner faces.
+    fn ring(&mut self, c: Colour, centre: Vec2, radii: [f32; 2], lo: f32, hi: f32) {
+        let n = self.steps(48, 24, 12);
+        let [inner, outer] = radii;
+        for i in 0..n {
+            let a = radial(i, n);
+            let b = radial(i + 1, n);
+            let wedge = [a * inner, a * outer, b * outer, b * inner].map(|p| centre + p);
+            prism(self.m.part(c), &wedge, lo, hi, true);
+            let mid = centre + (a + b) * (inner + outer) * 0.25;
+            let span = (a - b).abs() * outer + (a + b).abs() * (outer - inner) * 0.5;
+            self.m.collide(
+                point(mid, (lo + hi) * 0.5),
+                Vec3::new(span.x, hi - lo, span.y),
+            );
+        }
+    }
+}
+
+impl Site<'_> {
+    // A gridded, double-sided shell. Local boxes follow each patch so that
+    // projecting roofs and the spaces beneath them remain distinct.
+    fn shell(&mut self, c: Colour, rows: usize, cols: usize, at: impl Fn(f32, f32) -> Vec3) {
+        let part = self.m.part(c);
+        let mut bounds = Vec::new();
+        for i in 0..rows {
+            for j in 0..cols {
+                let p = |u: usize, v: usize| {
+                    at((i + u) as f32 / rows as f32, (j + v) as f32 / cols as f32)
+                };
+                let a = p(0, 0);
+                let b = p(0, 1);
+                let d = p(1, 0);
+                let e = p(1, 1);
+                for tri in [[a, b, e], [a, e, d]] {
+                    if (tri[1] - tri[0]).cross(tri[2] - tri[0]).length_squared() > 1e-10 {
+                        part.add(&tri, &[[0, 1, 2], [2, 1, 0]]);
+                    }
+                }
+                let lo = a.min(b).min(e).min(d);
+                let hi = a.max(b).max(e).max(d);
+                bounds.push(((lo + hi) * 0.5, (hi - lo).max(Vec3::splat(0.2))));
+            }
+        }
+        for (centre, size) in bounds {
+            self.m.collide(centre, size);
+        }
+    }
+}
+impl Site<'_> {
+    // Small repeated solids (eaves, foliage, balusters) need fewer sides
+    // than the large domes built with turn.
+    fn roundel(&mut self, c: Colour, p: [f32; 2], profile: &[(f32, f32)]) {
+        let n = self.steps(12, 8, 5);
+        castles::round(&mut self.m, c, p.into(), profile, n);
+    }
+    fn dome_on(&mut self, c: Colour, p: [f32; 2], y: f32, r: f32, rise: f32) {
+        self.turn(
+            c,
+            p,
+            &[
+                (r, y),
+                (r * 0.94, y + rise * 0.38),
+                (r * 0.71, y + rise * 0.72),
+                (r * 0.38, y + rise * 0.93),
+                (0., y + rise),
+            ],
+        );
+    }
+    fn stairs(&mut self, [x, z, l, w]: [f32; 4], lo: f32, hi: f32) {
+        // A ground-level flight needs a first tread above the embedded pad at every LOD.
+        let mut n = self.steps(16, 8, 4) as f32;
+        if lo == 0. {
+            n = n.min((hi / super::models::GROUND_TOP_M).floor().max(1.));
+        }
+        for i in 0..n as usize {
+            let t = (i as f32 + 0.5) / n;
+            self.block(
+                PALE,
+                [x, z + w * (0.5 - t), l, w / n],
+                lo,
+                lo + (hi - lo) * (t + 0.5 / n),
+            );
+        }
+    }
+    fn colonnade(
+        &mut self,
+        c: Colour,
+        [x, z, span]: [f32; 3],
+        base: f32,
+        top: f32,
+        bays: usize,
+        width: f32,
+    ) {
+        for j in 0..=bays {
+            let u = x + span * (j as f32 / bays as f32 - 0.5);
+            self.block(c, [u, z, width, width], base, top);
+            if self.full() {
+                self.block(
+                    c,
+                    [u, z, width * 1.45, width * 1.45],
+                    top - width * 0.6,
+                    top + 0.1,
+                );
+            }
+        }
+    }
+}
+impl Site<'_> {
+    fn pavilion(&mut self, [x, z, l, w]: [f32; 4], y: f32, h: f32, tile: Colour) {
+        self.block(RED, [x, z, l * 0.9, w * 0.85], y, y + h);
+        self.block(DARK, [x, z, l * 0.92, w * 0.86], y + h * 0.3, y + h * 0.81);
+        self.colonnade(RED, [x, z + w * 0.44, l * 0.91], y, y + h, 6, 0.75);
+        self.taper(tile, [x, z, l, w], y + h, y + h * 1.62, [l * 0.67, 0.65]);
+        // A shallow sweep beyond the hipped roof curls up at all four corners.
+        let n = self.steps(12, 8, 4);
+        for sign in [-1., 1.] {
+            self.shell(tile, n, 2, |u, v| {
+                let t = 2. * u - 1.;
+                Vec3::new(
+                    x + l * t * (0.46 + 0.09 * v),
+                    y + h * (1.08 - 0.1 * v + 0.17 * t.powi(6) * v),
+                    z + sign * w * (0.43 + 0.14 * v),
+                )
+            });
+        }
+    }
+}
