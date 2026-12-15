@@ -35,7 +35,7 @@ use self::minecraft::{MinecraftKeys, limit_cruise};
 use self::target::{Destination, TargetWorld};
 pub(crate) use self::throttle_rules::ThrottleLimits;
 use self::throttle_rules::{apply_limits, controls_handed_over};
-use self::touch::Gestures;
+use self::touch::{Gestures, TouchIntent};
 
 /// The writer of [`Throttles`] for everything but the keys (which this module steps itself):
 /// navigation stops them for a placement and caps them through a crossing, and the region fly
@@ -269,6 +269,50 @@ struct InputState {
     minecraft: MinecraftKeys,
 }
 
+/// One frame's reading of the input devices and the game's state, for [`decide_intent`].
+struct Frame<'k> {
+    view: FlightView,
+    phase: NavPhase,
+    /// The game took the controls or the world changed since last frame.
+    handed_over: bool,
+    minecraft: bool,
+    grabbed: bool,
+    /// A modal (the credits) covers the world.
+    modal: bool,
+    over_ui: bool,
+    /// A mouse button went down that is not part of a double-click (or the right-click).
+    mouse_pressed: bool,
+    mouse_look: Vec2,
+    raw_scroll_lines: f64,
+    lost_focus: bool,
+    window_focused: bool,
+    /// The window's shorter side (px).
+    short_side: f32,
+    touch: TouchIntent,
+    /// Where a double-click (or the Minecraft right-click) asks to fly.
+    double_click: Option<Vec2>,
+    dt_s: f64,
+    now_s: f64,
+    /// The keys, or none while a copyable message holds the focus.
+    keys: &'k ButtonInput<KeyCode>,
+    /// The focus just left a copyable message with a combo still held.
+    focus_left_text: bool,
+    mac: bool,
+}
+
+/// What a frame's input asks for, before any flight to a place is picked.
+#[derive(Debug, PartialEq)]
+struct Asked {
+    throttles: Throttles,
+    held: FlightAxes,
+    travel_s: Vec3,
+    look_delta: Vec2,
+    scroll_lines: f64,
+    leave: bool,
+    /// Where to pick a flight to a place, if anywhere.
+    pick_at: Option<Vec2>,
+}
+
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn gather_intent(
     mut devices: Devices,
@@ -284,10 +328,59 @@ fn gather_intent(
     (scheme, grab): (Option<Res<ControlScheme>>, Option<Res<MouseGrab>>),
     mut output: ResMut<FlightIntent>,
 ) {
+    let no_keys = ButtonInput::<KeyCode>::default();
+    let frame = read_frame(
+        &mut devices,
+        &ui,
+        nav.as_ref().map_or(NavPhase::Globe, |n| n.phase),
+        region_state.as_deref(),
+        (&time, &real),
+        &mut state,
+        (scheme.as_deref(), grab.as_deref()),
+        &no_keys,
+    );
+    let mut asked = decide_intent(&mut state, &frame, *throttles, *limits);
+    if let Some(position) = asked.pick_at {
+        state.destination = target_world.pick(frame.view, position);
+        if state.destination.is_some() {
+            // The destination flight takes the controls. No key is held (it would have
+            // interrupted), so the keys stepped nothing this frame: stopping after their step
+            // is stopping before it.
+            asked.throttles.stop();
+        }
+    }
+    let (next, mut intent) = finish_intent(asked, &frame, state.destination.is_some(), *limits);
+    if *throttles != next {
+        *throttles = next;
+    }
+    if let Some(destination) = state.destination
+        && !target_world.steer(frame.view, destination, &mut intent)
+    {
+        state.destination = None;
+    }
+    *output = intent;
+}
+
+/// Reads the devices for one frame: the button, motion, scroll, focus and touch events, and
+/// the gestures and clicks they complete. Resets the held state when the view changes or the
+/// window loses the focus.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the gather step of a Bevy system"
+)]
+fn read_frame<'k>(
+    devices: &'k mut Devices,
+    ui: &TouchUi,
+    phase: NavPhase,
+    region_state: Option<&State<RegionState>>,
+    (time, real): (&Time, &Time<Real>),
+    state: &mut InputState,
+    (scheme, grab): (Option<&ControlScheme>, Option<&MouseGrab>),
+    no_keys: &'k ButtonInput<KeyCode>,
+) -> Frame<'k> {
     let minecraft = scheme.is_some_and(|s| *s == ControlScheme::Minecraft);
     let grabbed = minecraft && grab.is_some_and(|g| g.grabbed);
-    let phase = nav.as_ref().map_or(NavPhase::Globe, |n| n.phase);
-    let view = flight_view(region_state.as_deref(), phase);
+    let view = flight_view(region_state, phase);
     let handed_over = state
         .last
         .replace((view, phase))
@@ -389,61 +482,91 @@ fn gather_intent(
     } else {
         mouse_look
     };
-
-    let dt_s = time.delta_secs_f64().min(f64::from(MAX_STEP_S));
     // Without a keyboard the throttles still fly as set.
-    let no_keys = ButtonInput::<KeyCode>::default();
     let in_text = devices.message_focus.shown_message_has_focus();
     let keys = if in_text {
-        &no_keys
+        no_keys
     } else {
-        devices.keys.as_deref().unwrap_or(&no_keys)
+        devices.keys.as_deref().unwrap_or(no_keys)
     };
     // The focus just left the text with a combo still held (`Shift+↑` extending a selection,
     // then `Esc` or a click away): that press was the text's, so it does not step the throttle.
     let focus_left_text = std::mem::replace(&mut state.keys_were_in_text, in_text) && !in_text;
+    Frame {
+        view,
+        phase,
+        handed_over,
+        minecraft,
+        grabbed,
+        modal,
+        over_ui,
+        mouse_pressed,
+        mouse_look,
+        raw_scroll_lines,
+        lost_focus,
+        window_focused: window.is_none_or(|(_, w)| w.focused),
+        short_side: window.map_or(1.0, |(_, w)| w.width().min(w.height()).max(1.0)),
+        touch,
+        double_click,
+        dt_s: time.delta_secs_f64().min(f64::from(MAX_STEP_S)),
+        now_s: real.elapsed_secs_f64(),
+        keys,
+        focus_left_text,
+        mac: platform_is_mac(),
+    }
+}
+
+/// What the frame's input asks for: the throttles stepped by the keys and limited, the held
+/// axes, touch travel, look, coasting scroll and whether to leave, and where to pick a flight
+/// to a place. Clears a flight to a place that any input interrupts.
+fn decide_intent(
+    state: &mut InputState,
+    f: &Frame,
+    throttles: Throttles,
+    limits: ThrottleLimits,
+) -> Asked {
+    let (view, phase, keys, dt_s) = (f.view, f.phase, f.keys, f.dt_s);
     // The game took the controls or the world changed: reset held combos before the keys
     // step, so a combo held through it steps again only once pressed anew.
-    let mut before = *throttles;
-    if handed_over && view == FlightView::Region && matches!(phase, NavPhase::Hopping { .. }) {
+    let mut before = throttles;
+    if f.handed_over && view == FlightView::Region && matches!(phase, NavPhase::Hopping { .. }) {
         before.cross_clouds();
-    } else if handed_over {
+    } else if f.handed_over {
         before.stop();
     }
-    if focus_left_text {
-        before.spend_held_combos(keys, platform_is_mac());
+    if f.focus_left_text {
+        before.spend_held_combos(keys, f.mac);
     }
-    let (mut next, mut held, keys_active) = if minecraft {
+    let (mut next, held, keys_active) = if f.minecraft {
         // The throttles stay as navigation left them (stopped): the held keys move the fly.
-        let (axes, activity) = state.minecraft.step(keys, real.elapsed_secs_f64());
+        let (axes, activity) = state.minecraft.step(keys, f.now_s);
         (before, axes, activity)
     } else {
-        throttle_step(before, keys, dt_s, platform_is_mac())
+        throttle_step(before, keys, dt_s, f.mac)
     };
     if view == FlightView::Uncontrolled {
         // The game holds the controls: whatever the keys stepped is dropped, and a combo held
         // now waits for a fresh press once the controls are back.
         next.stop();
     }
-    apply_limits(&mut next, *limits);
+    apply_limits(&mut next, limits);
     let leave = keys.just_pressed(LEAVE_KEY);
-    let short_side = window.map_or(1.0, |(_, w)| w.width().min(w.height()).max(1.0));
     // One screen width of panning is 1.5 seconds of cruise. A doubling of finger spacing
     // is about half a second of forward travel, regardless of the initial spacing.
-    let pan = touch.pan * (1.5 / short_side);
-    let travel_s = Vec3::new(pan.x, -pan.y, -touch.pinch * 0.75);
+    let pan = f.touch.pan * (1.5 / f.short_side);
+    let travel_s = Vec3::new(pan.x, -pan.y, -f.touch.pinch * 0.75);
     // `↑` / `↓` tilt the view as a vertical drag would (dragging down looks further down).
     let key_look_px =
         -held.pitch * KEY_PITCH_DEG_PER_S.to_radians() * dt_s as f32 / LOOK_RADIANS_PER_PX;
-    let look_delta = mouse_look + touch.look + Vec2::new(0.0, key_look_px);
+    let look_delta = f.mouse_look + f.touch.look + Vec2::new(0.0, key_look_px);
     let scroll_lines = if view != FlightView::Uncontrolled
-        && !over_ui
-        && !lost_focus
-        && window.is_none_or(|(_, w)| w.focused)
+        && !f.over_ui
+        && !f.lost_focus
+        && f.window_focused
         && !keys_active.climb_combo_held
         && travel_s.y == 0.0
     {
-        step_scroll(&mut state.coast_scroll_lines, raw_scroll_lines, dt_s)
+        step_scroll(&mut state.coast_scroll_lines, f.raw_scroll_lines, dt_s)
     } else {
         state.coast_scroll_lines = 0.0;
         0.0
@@ -453,36 +576,50 @@ fn gather_intent(
         (phase == NavPhase::Globe || phase.is_flying()) && view != FlightView::Uncontrolled;
     // A grabbed mouse looks as it moves: that steers no flight to a place (the flight turns
     // the fly; the mouse still tilts the view), any key or click does.
-    let interrupted = modal
-        || mouse_pressed
-        || touch.look != Vec2::ZERO
+    let interrupted = f.modal
+        || f.mouse_pressed
+        || f.touch.look != Vec2::ZERO
         || travel_s != Vec3::ZERO
         || keys_active.any_held
-        || (mouse_look != Vec2::ZERO && !grabbed)
-        || raw_scroll_lines != 0.0
+        || (f.mouse_look != Vec2::ZERO && !f.grabbed)
+        || f.raw_scroll_lines != 0.0
         || scroll_lines != 0.0
         || leave;
-    if !can_target || interrupted || touch.started {
+    if !can_target || interrupted || f.touch.started {
         state.destination = None;
     }
-    if can_target
-        && !interrupted
-        && let Some(position) = touch.double_tap.or(double_click)
-    {
-        state.destination = target_world.pick(view, position);
-        if state.destination.is_some() {
-            // The destination flight takes the controls. No key is held (it would have
-            // interrupted), so the keys stepped nothing this frame: stopping after their step
-            // is stopping before it.
-            next.stop();
-        }
+    Asked {
+        throttles: next,
+        held,
+        travel_s,
+        look_delta,
+        scroll_lines,
+        leave,
+        pick_at: (can_target && !interrupted)
+            .then(|| f.touch.double_tap.or(f.double_click))
+            .flatten(),
     }
-    if *throttles != next {
-        *throttles = next;
-    }
-    if minecraft {
+}
+
+/// The throttles to keep and the frame's flight intent, once any flight to a place is known.
+fn finish_intent(
+    asked: Asked,
+    f: &Frame,
+    to_place: bool,
+    limits: ThrottleLimits,
+) -> (Throttles, FlightIntent) {
+    let Asked {
+        throttles: next,
+        mut held,
+        travel_s,
+        look_delta,
+        scroll_lines,
+        leave,
+        ..
+    } = asked;
+    if f.minecraft {
         // The held keys, within the cruise's cap; nothing while the game holds the controls.
-        if view == FlightView::Uncontrolled || state.destination.is_some() {
+        if f.view == FlightView::Uncontrolled || to_place {
             held.move_local.y = 0.0;
             held.move_local.z = 0.0;
         }
@@ -492,21 +629,17 @@ fn gather_intent(
         held.move_local.y = next.climb();
         held.move_local.z = -next.cruise();
     }
-
-    let (movement, dt_s) = combine_movement(held, travel_s, dt_s);
-    let mut intent = FlightIntent {
-        movement,
-        dt_s,
-        look_delta,
-        scroll_lines,
-        leave,
-    };
-    if let Some(destination) = state.destination
-        && !target_world.steer(view, destination, &mut intent)
-    {
-        state.destination = None;
-    }
-    *output = intent;
+    let (movement, dt_s) = combine_movement(held, travel_s, f.dt_s);
+    (
+        next,
+        FlightIntent {
+            movement,
+            dt_s,
+            look_delta,
+            scroll_lines,
+            leave,
+        },
+    )
 }
 
 /// Apply half the wheel motion right away and release the rest with an exponential decay.

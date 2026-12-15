@@ -314,7 +314,7 @@ Large human-made features stand in natural worlds at the stops where they stood:
 - Ambient soundscapes by biome and era (wind, water, insects, birds, city murmur), mixed according to altitude and the creature's surroundings.
 - Fauna sounds respect the era: no birds before ~150 Ma, no city sounds before cities. Sound is the only way animals and people are present (§2).
 - A gentle score is optional *(builder)*.
-- **Sound effects throughout** *(owner, 2026-12-13, sound plan D1–D7)*: animals call when they notice the fly, machines (trains, trams, ropeways, aircraft, ships) sound as they pass, geysers and volcanoes erupt audibly, and the fly's bumps tock, click or knock. Recordings for animals, machines, geysers and places; sounds made in code for wind, water, rumble, bumps and the UI. CC0 or public domain, CC BY only where nothing CC0 fits (credited); never NC, ND, SA or terms that forbid sharing the raw files. No wing hum for the fly, no music for now, light UI touches (dive whoosh, a tick at each slider stop, a shutter on F12). Extinct animals make closed-mouth booms, hisses and honks, not film roars. Sound is on at 70% to start; `M` mutes and `-`/`=` step the volume, remembered. Sound files load when needed (fetched on the web, never in the wasm), about 15 MB in all.
+- **Sound effects throughout** *(owner, 2026-12-13, sound plan D1–D7)*: animals call when they notice the fly, machines (trains, trams, ropeways, aircraft, ships) sound as they pass, geysers and volcanoes erupt audibly, and the fly's bumps tock, click or knock. Recordings for animals, machines, geysers and places; sounds made in code for wind, water, rumble, bumps and the UI. CC0 or public domain, CC BY only where nothing CC0 fits (credited); never NC, ND, SA or terms that forbid sharing the raw files. No wing hum for the fly, no music for now, light UI touches (dive whoosh, a tick at each slider stop, a shutter on F12). Extinct animals make closed-mouth booms, hisses and honks, not film roars. Sound is on at 70% to start; `M` mutes and `-`/`=` step the volume, remembered. `N` turns just the ambient beds off and on, remembered too, with `--ambient=on|off` for one launch *(owner, 2026-12-15)*. Sound files load when needed (fetched on the web, never in the wasm), about 15 MB in all.
 
 ## 14. Suggested build order
 
@@ -418,7 +418,7 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 | `region` | the shared kernel of a region world: frame, grid, coarse field, tiles, noise, biome | shared, formats, geodynamics, globe, surface |
 | `aviation` | dated landing areas and movement windows | shared, region |
 | `hydrology` | the continental water pass: routing, rivers, lakes | shared, formats, region, surface |
-| `landmarks` | large human-made features, their dated stages and footprints | shared, region |
+| `landmarks` | large human-made features, their dated stages, footprints and typed model params | shared, region |
 | `transport` | dated railways, streetcars, cable railways and ropeways: when each runs, its rolling stock | shared, region, sha256 |
 | `culture` | the chronology, the regions it captions and the captions' wording | shared, globe, hydrology, landmarks, region |
 | `terrain` | region terrain geometry, detail relief and the drawn ground | shared, hydrology, region |

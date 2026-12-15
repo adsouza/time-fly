@@ -12,6 +12,9 @@ pub struct SoundSettings {
     /// 0 to [`VOLUME_STEPS`].
     pub volume: u8,
     pub muted: bool,
+    /// Whether the ambient beds (wind, water, the land's life, towns: `super::beds`) play. The
+    /// other sounds play either way.
+    pub ambient: bool,
 }
 
 impl Default for SoundSettings {
@@ -19,6 +22,7 @@ impl Default for SoundSettings {
         Self {
             volume: 7,
             muted: false,
+            ambient: true,
         }
     }
 }
@@ -32,6 +36,8 @@ pub enum SoundKey {
     Louder,
     /// `-`: one step quieter.
     Quieter,
+    /// `N` (for noise): the ambient beds off, or on again.
+    ToggleAmbient,
 }
 
 impl SoundSettings {
@@ -46,9 +52,14 @@ impl SoundSettings {
             SoundKey::Louder => Self {
                 volume: (self.volume + 1).min(VOLUME_STEPS),
                 muted: false,
+                ..self
             },
             SoundKey::Quieter => Self {
                 volume: self.volume.saturating_sub(1),
+                ..self
+            },
+            SoundKey::ToggleAmbient => Self {
+                ambient: !self.ambient,
                 ..self
             },
         }
@@ -71,6 +82,30 @@ impl SoundSettings {
             format!("Sound {}%", u32::from(self.volume) * 10)
         }
     }
+
+    /// What the HUD shows after `N`: "Ambient sound off" or "Ambient sound on".
+    pub fn ambient_label(self) -> &'static str {
+        if self.ambient {
+            "Ambient sound on"
+        } else {
+            "Ambient sound off"
+        }
+    }
+
+    /// What the HUD shows for a change from `before`: the ambient beds' state when only they
+    /// changed, else the level.
+    pub fn change_label(self, before: Option<Self>) -> String {
+        match before {
+            Some(b)
+                if b.ambient != self.ambient
+                    && b.volume == self.volume
+                    && b.muted == self.muted =>
+            {
+                self.ambient_label().into()
+            }
+            _ => self.label(),
+        }
+    }
 }
 
 /// The settings file's level, held to the volume steps.
@@ -79,6 +114,7 @@ impl From<crate::settings::SoundLevel> for SoundSettings {
         Self {
             volume: level.volume.min(VOLUME_STEPS),
             muted: level.muted,
+            ambient: level.ambient,
         }
     }
 }
@@ -88,6 +124,7 @@ impl From<SoundSettings> for crate::settings::SoundLevel {
         Self {
             volume: s.volume,
             muted: s.muted,
+            ambient: s.ambient,
         }
     }
 }
@@ -153,17 +190,45 @@ mod tests {
         let full = SoundSettings {
             volume: VOLUME_STEPS,
             muted: false,
+            ambient: true,
         };
         assert_eq!(full.after(SoundKey::Louder), full);
         let none = SoundSettings {
             volume: 0,
             muted: false,
+            ambient: true,
         };
         assert_eq!(none.after(SoundKey::Quieter), none);
         // Louder unmutes; quieter keeps the mute.
         let muted = s.after(SoundKey::ToggleMute);
         assert!(!muted.after(SoundKey::Louder).muted);
         assert!(muted.after(SoundKey::Quieter).muted);
+        // N turns the ambient beds off and on, and touches nothing else.
+        let quiet = s.after(SoundKey::ToggleAmbient);
+        assert_eq!(
+            quiet,
+            SoundSettings {
+                ambient: false,
+                ..s
+            }
+        );
+        assert_eq!(quiet.after(SoundKey::ToggleAmbient), s);
+        // The level keys keep the beds as they are.
+        for key in [SoundKey::ToggleMute, SoundKey::Louder, SoundKey::Quieter] {
+            assert!(!quiet.after(key).ambient, "{key:?}");
+        }
+    }
+
+    #[test]
+    fn the_hud_names_what_changed() {
+        let s = SoundSettings::default();
+        let quiet = s.after(SoundKey::ToggleAmbient);
+        assert_eq!(quiet.change_label(Some(s)), "Ambient sound off");
+        assert_eq!(s.change_label(Some(quiet)), "Ambient sound on");
+        assert_eq!(s.after(SoundKey::Louder).change_label(Some(s)), "Sound 80%");
+        // A key at a limit changes nothing: the level shows.
+        assert_eq!(s.change_label(Some(s)), "Sound 70%");
+        assert_eq!(quiet.change_label(None), "Sound 70%");
     }
 
     #[test]
@@ -171,6 +236,7 @@ mod tests {
         let at = |volume| SoundSettings {
             volume,
             muted: false,
+            ambient: true,
         };
         assert_eq!(at(0).gain_db(), SILENCE_DB);
         assert_eq!(at(10).gain_db(), 0.0);
@@ -180,6 +246,7 @@ mod tests {
         let muted = SoundSettings {
             volume: 10,
             muted: true,
+            ambient: true,
         };
         assert_eq!(muted.gain_db(), SILENCE_DB);
         assert_eq!(muted.label(), "Sound off");
@@ -192,6 +259,7 @@ mod tests {
         let s = SoundSettings {
             volume: 3,
             muted: true,
+            ambient: true,
         };
         assert_eq!(SoundSettings::from(SoundLevel::from(s)), s);
         assert_eq!(
@@ -201,8 +269,10 @@ mod tests {
         let loud = SoundLevel {
             volume: 99,
             muted: false,
+            ambient: false,
         };
         assert_eq!(SoundSettings::from(loud).volume, VOLUME_STEPS);
+        assert!(!SoundSettings::from(loud).ambient);
     }
 
     #[test]

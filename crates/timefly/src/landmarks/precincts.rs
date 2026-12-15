@@ -1,11 +1,11 @@
 //! Dated, dimensioned parts for compounds with a mixture of building forms.
 //! Each site describes its layout once. A stage selects the parts that stood
 //! in its year. All dimensions are metres in the landmark's own frame.
-use super::models::{Lod, Model, text};
+use super::models::{Lod, Model};
 use super::parts::{battered, face, lathe, slab, solid};
 use bevy::prelude::*;
 use serde::Deserialize;
-use serde_json::{Map, Value};
+use timefly_core::landmarks::params::sites::SiteYear;
 
 use std::{collections::HashMap, sync::LazyLock};
 
@@ -203,9 +203,9 @@ fn draw(part: &Part, lod: Lod) -> Model {
     m
 }
 
-pub fn precinct(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let name = text(params, "site")?;
-    let year = params.get("year")?.as_i64()? as i32;
+pub fn precinct(st: &SiteYear, lod: Lod) -> Option<Model> {
+    let name = st.site.as_str();
+    let year = st.year;
     let parts = SITES.get(name)?;
     let mut m = Model::default();
     let detail = match lod {
@@ -234,7 +234,7 @@ mod tests {
 
     fn site(id: &str, year: i32) -> Model {
         let params = serde_json::json!({"site":id,"year":year});
-        precinct(params.as_object().unwrap(), Lod::Full).unwrap()
+        precinct(&serde_json::from_value(params).unwrap(), Lod::Full).unwrap()
     }
     fn hits(m: &Model, point: Vec3) -> bool {
         m.colliders.iter().any(|c| {
@@ -258,7 +258,12 @@ mod tests {
         {
             for stage in entry.stages.iter().filter(|s| s.state.has_footprint()) {
                 for lod in [Lod::Full, Lod::Mid, Lod::Far] {
-                    let m = super::super::models::build(&stage.model, &stage.params, lod).unwrap();
+                    let m = super::super::models::build(
+                        &stage.params,
+                        &crate::landmarks::Seat::default(),
+                        lod,
+                    )
+                    .unwrap();
                     assert!(
                         m.triangles().flatten().all(|p| p.is_finite()
                             && f64::from(p.x.abs()) <= entry.footprint.rect[0] / 2.

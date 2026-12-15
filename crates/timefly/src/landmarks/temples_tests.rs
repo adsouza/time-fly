@@ -1,5 +1,13 @@
 use super::*;
 use crate::landmarks::models::Collider;
+use crate::landmarks::models::ShippedJson;
+use serde_json::{Map, Value};
+
+/// [`super::rock_temple`] from JSON params, `None` where they don't parse.
+fn rock_temple(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, _) = crate::landmarks::models::from_json(p)?;
+    super::rock_temple(&t, lod)
+}
 
 fn stage(id: &str, year: i32) -> Map<String, Value> {
     timefly_core::landmarks::table::shipped()
@@ -11,8 +19,7 @@ fn stage(id: &str, year: i32) -> Map<String, Value> {
         .iter()
         .find(|s| s.from.chronology() == year)
         .unwrap_or_else(|| panic!("{id} {year}"))
-        .params
-        .clone()
+        .json()
 }
 
 fn inside(c: &Collider, p: Vec3) -> bool {
@@ -22,7 +29,9 @@ fn inside(c: &Collider, p: Vec3) -> bool {
 #[test]
 fn the_great_temple_s_colossi_sit_twenty_metres_tall_before_a_33_metre_facade() {
     let p = stage("abu-simbel", 1968);
-    let site = Site::from_params(&p).unwrap();
+    let site = crate::landmarks::models::from_json(&p)
+        .and_then(|(t, _)| Site::from_params(&t))
+        .unwrap();
     assert_eq!(site.great.height, 33.0);
     assert_eq!(site.colossus_h, 20.0);
     let m = rock_temple(&p, Lod::Full).unwrap();
@@ -57,7 +66,8 @@ fn the_great_temple_s_colossi_sit_twenty_metres_tall_before_a_33_metre_facade() 
 #[test]
 fn sand_buries_the_facade_by_its_stage_and_is_gone_once_cleared() {
     let depth = |year: i32| {
-        Site::from_params(&stage("abu-simbel-original", year))
+        crate::landmarks::models::from_json(&stage("abu-simbel-original", year))
+            .and_then(|(t, _)| Site::from_params(&t))
             .unwrap()
             .sand
     };
@@ -66,7 +76,9 @@ fn sand_buries_the_facade_by_its_stage_and_is_gone_once_cleared() {
     assert!(depth(1700) > 25.0, "only the top frieze shows");
     assert_eq!(depth(1910), 0.0);
     let m = rock_temple(&stage("abu-simbel-original", 1700), Lod::Mid).unwrap();
-    let site = Site::from_params(&stage("abu-simbel-original", 1700)).unwrap();
+    let site = crate::landmarks::models::from_json(&stage("abu-simbel-original", 1700))
+        .and_then(|(t, _)| Site::from_params(&t))
+        .unwrap();
     let hit = |q: Vec3| m.colliders.iter().any(|c| inside(c, q));
     // The fly lands on the drift in front of the colossi's faces.
     assert!(hit(Vec3::new(

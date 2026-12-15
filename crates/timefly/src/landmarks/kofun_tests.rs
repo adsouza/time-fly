@@ -1,8 +1,16 @@
+use crate::landmarks::Seat;
 use serde_json::json;
 use timefly_core::landmarks::table::shipped;
 
 use super::*;
 use crate::landmarks::models::build;
+use serde_json::{Map, Value};
+
+/// [`super::kofun`] from JSON params, `None` where they don't parse.
+fn kofun(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, _) = crate::landmarks::models::from_json(p)?;
+    super::kofun(&t, lod)
+}
 
 fn stage(finish: &str, third: bool) -> Map<String, Value> {
     json!({"site": "daisen-kofun", "seed": 37, "finish": finish, "third_moat": third})
@@ -99,7 +107,7 @@ fn the_shipped_entry_builds_inside_its_footprint() {
         .expect("Daisen Kofun");
     let [l, w] = e.footprint.rect;
     for s in &e.stages {
-        let m = build(&s.model, &s.params, Lod::Full).expect("builds");
+        let m = build(&s.params, &Seat::default(), Lod::Full).expect("builds");
         for v in m.triangles().flat_map(|t| t.into_iter()) {
             assert!(
                 f64::from(v.x.abs()) <= l / 2.0 && f64::from(v.z.abs()) <= w / 2.0,

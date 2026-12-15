@@ -1,14 +1,14 @@
 //! The two Channel Tunnel terminals. Mapped surface lines stop at their tunnel mouths;
 //! loading platforms, ramps and sheds gain their railway fit-out after the 1991 works.
+use super::Seat;
 use super::models::{Lod, Model};
-use super::pagan::GroundGrid;
 use super::parts::{face, prism};
 use crate::geometry::Builder;
 use bevy::prelude::*;
 use serde::Deserialize;
-use serde_json::{Map, Value};
 use std::sync::LazyLock;
 use timefly_core::deep_time::CalendarYear;
+use timefly_core::landmarks::params::sites::GroundedSiteYear;
 
 #[derive(Deserialize)]
 struct Hall {
@@ -185,14 +185,11 @@ fn hillside(m: &mut Model, name: &str, ground: &impl Fn(Vec2) -> f32) {
     }
     m.part([99, 116, 73]).append_shifted(&turf, Vec3::ZERO);
 }
-pub(super) fn build(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let name = p.get("site")?.as_str()?;
+pub(super) fn build(p: &GroundedSiteYear, seat: &Seat, lod: Lod) -> Option<Model> {
+    let name = p.site.as_str();
     let site = terminal(name)?;
-    let year = p.get("year")?.as_i64()?;
-    let grid: Option<GroundGrid> = p
-        .get("ground_grid_m")
-        .and_then(|v| serde_json::from_value(v.clone()).ok());
-    let ground = |v: Vec2| grid.as_ref().map_or(0., |g| g.at(v.x, v.y)) + 0.55;
+    let year = p.year;
+    let ground = |v: Vec2| seat.ground.as_ref().map_or(0., |g| g.at(v.x, v.y)) + 0.55;
     let mut m = Model::default();
     let mut beds = Builder::default();
     let mut rails = Builder::default();
@@ -356,10 +353,14 @@ mod tests {
         for site in ["folkestone", "coquelles"] {
             let count = |year| {
                 let p = serde_json::json!({"site":site,"year":year});
-                build(p.as_object().unwrap(), Lod::Full)
-                    .unwrap()
-                    .triangles()
-                    .count()
+                build(
+                    &serde_json::from_value(p).unwrap(),
+                    &crate::landmarks::Seat::default(),
+                    Lod::Full,
+                )
+                .unwrap()
+                .triangles()
+                .count()
             };
             assert!(count(1994) > count(1991));
             assert!(count(1991) > count(1988));

@@ -1,4 +1,12 @@
 use super::*;
+use crate::landmarks::models::ShippedJson;
+use serde_json::{Map, Value};
+
+/// [`super::liberty`] from JSON params, `None` where they don't parse.
+fn liberty(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, _) = crate::landmarks::models::from_json(p)?;
+    super::liberty(&t, lod)
+}
 
 fn stage(i: usize) -> Map<String, Value> {
     timefly_core::landmarks::table::shipped()
@@ -7,8 +15,7 @@ fn stage(i: usize) -> Map<String, Value> {
         .find(|e| e.id == "statue-of-liberty")
         .expect("the Statue of Liberty entry")
         .stages[i]
-        .params
-        .clone()
+        .json()
 }
 
 fn bounds(m: &Model) -> (Vec3, Vec3) {
@@ -25,7 +32,7 @@ fn the_torch_stands_93_metres_over_the_island() {
     for lod in [Lod::Full, Lod::Mid, Lod::Far] {
         let m = liberty(&p, lod).unwrap();
         let (lo, hi) = bounds(&m);
-        let ground = num(&p, "island_height_m").unwrap();
+        let ground = p["island_height_m"].as_f64().unwrap() as f32;
         assert!(((hi.y - ground) - 92.93).abs() < 0.5, "{lod:?}: {}", hi.y);
         // The sea wall reaches into the water.
         assert!(lo.y <= -WALL_FOOT_M + 1e-3);

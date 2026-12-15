@@ -179,6 +179,14 @@ command message (`TimeSelectionRequested`: the slider picks a time, navigation d
 queues or applies). The HUD reads read models (`FlyPlace`, `FlyMotion`, `MeasuredSpeeds`,
 `NavigationNotices`), never the flight or navigation state.
 
+A system gathers what it needs from the ECS, hands it to a decide fn that tests reach without an
+`App` (`wildlife::survey::decide`, `flight_input::decide_intent`, `pools::Tier::slot`,
+`railways::advance`, `crops::plan_rows`), and applies what comes back. The checker counts each
+system's own branches and refuses more than `FAT_SYSTEM_BRANCHES` (40); `FAT_SYSTEMS` lists the
+scripted bench drivers, and only shrinks. Dated cutoffs the shell reads have one name in the core
+(`deep_time::LAST_GLACIAL_MAXIMUM` for the recent stops, `fauna::is_cenozoic` and
+`fauna::anchors_encounter` for which animals can appear).
+
 Run `python3 tools/dev/check-architecture.py` to reproduce the CI boundary check. It
 checks core dependencies, grouped imports, simple aliases, Bevy resource writers and the
 diagnostics aspect (above). Navigation draws nothing: it publishes `NavigationNotices`, and
@@ -360,7 +368,9 @@ tables and answers that depend only on the place and the age.
 - **Landmarks** (`timefly_core::landmarks`, `data/landmarks/`): the M6 catalog of large
   human-made features, each with dated stages (built, altered, in ruins). The context decides
   which landmarks reach a region, in what stage and where their footprints lie; captions read
-  "Name · stage".
+  "Name · stage". Each stage's model params are parsed at table load into a typed
+  `landmarks::params::Params` (one struct per model, years as `CalendarYear`); a stage that
+  doesn't parse fails the load instead of drawing nothing.
 - **The works index** (`timefly_core::works`): every built footprint in a region (airport strips,
   landmarks, wall courses, canals) in one bucketed index, so plants, boulders, crops, houses and
   rock ask one place whether a point is taken. `works::grade` is the one pass that bakes works
@@ -695,7 +705,8 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   into the terrain as clearing slots, and ground paint (Nazca's lines, field verges) as mark
   strokes, both read by the terrain shader.
 - **Landmarks** (`landmarks/`): each landmark stage's model is generated in code
-  (`landmarks::models`) in three levels of detail, seated on the drawn ground, lowered by the
+  (`landmarks::models`, from the core's typed params plus the `Seat` the shell measures:
+  street ends and the ground grid) in three levels of detail, seated on the drawn ground, lowered by the
   Earth's curvature as seen from the fly, with boxes the fly bounces off.
 - **Airfields** (`airports.rs`): dated strips graded into the ground by the works pass, with
   aircraft of the era's real types taking off and landing on the field's schedule.
@@ -748,8 +759,9 @@ shows a "didn't close normally" notice on the next launch after a crash. Nothing
 `audio` plays the game's sounds through Kira (`bevy_kira_audio`; Bevy's own audio feature
 stays off) on two channels, effects and ambience, each on a track whose volume control is the
 player's volume, so a sound keeps its own level beneath it. `M` mutes, `-` and `=` step the
-volume, and the level is remembered as `"sound"` in the player's settings file
-(`settings`). Short struck sounds are synthesised in code (`audio::synth`);
+volume, `N` turns the ambient beds off and on (the placed loops and effects play on), and all
+of it is remembered as `"sound"` in the player's settings file (`settings`); `--ambient=on|off`
+overrides the beds for one launch. Short struck sounds are synthesised in code (`audio::synth`);
 recorded sounds are Ogg Vorbis files in `assets/sounds/`, loaded when needed and listed with
 source and licence in `data/sounds/manifest.json`, which a test holds to the files and the
 credits. Benches, headless tools and capture tours never open the audio device

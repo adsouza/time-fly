@@ -20,7 +20,6 @@
 
 use bevy::prelude::*;
 use serde::Deserialize;
-use serde_json::{Map, Value};
 
 use super::models::{GROUND_TOP_M, Lod, Model, jitter};
 use super::parts::prism;
@@ -51,25 +50,7 @@ const TREE_SPACING_M: f32 = 11.0;
 const CROWN_M: f32 = 5.5;
 const TREE_M: f32 = 14.0;
 
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-enum Finish {
-    Stone,
-    Grass,
-    Forest,
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Stage {
-    site: String,
-    finish: Finish,
-    #[serde(default)]
-    third_moat: bool,
-    #[serde(default)]
-    seed: u32,
-}
-
+use timefly_core::landmarks::params::sites::{Kofun, KofunFinish, Phase};
 use timefly_core::landmarks::surveyed_mound::Grid;
 
 #[derive(Deserialize)]
@@ -148,7 +129,7 @@ pub(super) fn mound(m: &mut Model, g: &Grid, slope: [u8; 3], level: [u8; 3], eve
 }
 
 /// The planted forest's crowns over the mound, on a jittered lattice.
-fn forest(m: &mut Model, g: &Grid, st: &Stage, lod: Lod) {
+fn forest(m: &mut Model, g: &Grid, st: &Kofun, lod: Lod) {
     let (spacing, grow) = match lod {
         Lod::Full => (TREE_SPACING_M, 1.0),
         Lod::Mid => (TREE_SPACING_M * 2.0, 1.6),
@@ -242,8 +223,7 @@ fn colliders(m: &mut Model, g: &Grid, block: usize, min_height: f32) {
 }
 
 /// Daisen Kofun at one stage.
-pub fn kofun(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let st: Stage = serde_json::from_value(Value::Object(params.clone())).ok()?;
+pub fn kofun(st: &Kofun, lod: Lod) -> Option<Model> {
     let site = Site::named(&st.site)?;
     let g = &site.grid;
     let mut m = Model::default();
@@ -253,13 +233,13 @@ pub fn kofun(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
         Lod::Far => 4,
     };
     let (slope, level) = match st.finish {
-        Finish::Stone => (STONE, EARTH),
-        Finish::Grass => (GRASS, SCRUB),
-        Finish::Forest => (FOREST_FLOOR, FOREST_FLOOR),
+        KofunFinish::Stone => (STONE, EARTH),
+        KofunFinish::Grass => (GRASS, SCRUB),
+        KofunFinish::Forest => (FOREST_FLOOR, FOREST_FLOOR),
     };
     mound(&mut m, g, slope, level, every);
-    if st.finish == Finish::Forest {
-        forest(&mut m, g, &st, lod);
+    if st.finish == KofunFinish::Forest {
+        forest(&mut m, g, st, lod);
     }
     // The water, under the mound where the first moat surrounds it.
     let water = m.part(WATER);
@@ -275,9 +255,9 @@ pub fn kofun(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
 
 /// Cahokia's four terraces, sampled from USGS 3DEP. The smaller first platform
 /// is schematic. The summit building disappears when the town is abandoned.
-pub fn monks_mound(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
+pub fn monks_mound(params: &Phase, lod: Lod) -> Option<Model> {
     use super::parts::{slab, solid};
-    let phase = super::models::text(params, "phase")?;
+    let phase = params.phase.as_str();
     let mut grid: Grid = serde_json::from_str(include_str!(
         "../../../../data/landmarks/sites/monks-mound.json"
     ))

@@ -193,96 +193,26 @@ fn attach(
             Some(None) => continue,
         };
         commands.entity(tile.entity).insert(Checked);
-        let (lat, lon) = geo_to_latlon(render_to_geo(
-            g.spec.frame().local_to_dir(centre.x, centre.y),
-        ));
         let terrace = paddies
             .iter()
             .find(|s| s.near(centre, rect.size_m as f32 * 0.5));
-        let survey = g.surveyed_land();
-        let tile_min = DVec2::from_array(rect.min_m);
-        let mapped_crops =
-            survey.crop_fields(tile_min.as_vec2(), (tile_min + rect.size_m).as_vec2());
-        let mut plant = |p: DVec2,
-                         axis: DVec2,
-                         angle: f32,
-                         key,
-                         ripe: bool,
-                         source: FieldSource| {
-            if source == FieldSource::Regional
-                && !grounds.is_empty()
-                && g.surveyed_land().at(p.x, p.y).is_none()
-                && crate::terrain::clearings::parcel_meets_landmark(
-                    p.as_vec2().to_array(),
-                    &grounds,
-                )
-            {
-                return;
-            }
-            let Some(crop) = choose(YearsBp(age), lat, lon, unit_hash(key, 0xa7cc91)) else {
-                return;
-            };
-            let foot = |q: DVec2| {
-                let (x, z) = (q.x, q.y);
-                match source {
-                    FieldSource::Regional
-                        if !mapped_crops.is_empty() && survey.crop_field_at(x, z).is_some() =>
-                    {
-                        return None;
-                    }
-                    FieldSource::Settlement if survey.at(x, z).is_some() => return None,
-                    _ => {}
-                }
-                let rice_y = terrace.and_then(|s| s.height(q));
-                if source == FieldSource::Terrace {
-                    return rice_y;
-                }
-                if rice_y.is_some()
-                    || (source != FieldSource::Surveyed
-                        && settlements
-                            .as_ref()
-                            .is_some_and(|s| s.mapped_block_excludes_farming(g, q)))
-                {
-                    return None;
-                }
-                if field
-                    .as_ref()
-                    .is_some_and(|f| f.cleared(x, z) || f.reserved(x, z))
-                    || (source == FieldSource::Regional
-                        && (field.as_ref().is_some_and(|f| f.cultivated(x, z))
-                            || !cropland(g, x, z)))
-                {
-                    return None;
-                }
-                if source == FieldSource::Surveyed && !cropland(g, x, z) {
-                    return None;
-                }
-                let y = ground(q);
-                let w = blended_water(g, x, z);
-                if w.ribbon_m >= 0. && (w.level_m >= y || swash_crest_m(g, x, z) > 0.)
-                    || !rail.allows(DVec3::new(x, y.into(), z), 2.2)
-                {
-                    return None;
-                }
-                Some(y)
-            };
-            let r = axis * (LENGTH as f64 * 0.5);
-            let Some(y) = foot(p) else { return };
-            let (Some(a), Some(b)) = (foot(p - r), foot(p + r)) else {
-                return;
-            };
-            let slope = (b - a) / LENGTH;
-            if slope.abs() > 0.23 || ((a + b) * 0.5 - y).abs() > 0.045 {
-                return;
-            }
-            let rotation = Quat::from_rotation_y(-angle) * Quat::from_rotation_z(slope.atan());
+        let tile_crops = TileCrops {
+            view: &v,
+            rect,
+            centre,
+            age: YearsBp(age),
+            grounds: &grounds,
+            field: field.as_deref(),
+            terrace,
+            settlements: settlements.as_deref(),
+            rail,
+        };
+        for row in plan_rows(&tile_crops) {
             commands.spawn((
                 ChildOf(tile.entity),
-                CropRow(crop),
-                ScatterAnchor {
-                    local_m: DVec3::new(p.x, f64::from(y) - 0.035, p.y),
-                },
-                Mesh3d(models.0[crop as usize][ripe as usize].clone()),
+                CropRow(row.crop),
+                ScatterAnchor { local_m: row.at },
+                Mesh3d(models.0[row.crop as usize][row.ripe as usize].clone()),
                 MeshMaterial3d(
                     art.material(SizeClass::Ground, PlantSurface::Foliage)
                         .clone(),
@@ -290,7 +220,7 @@ fn attach(
                 MeshTag::new(WIND),
                 // Ground scale, like the scatter: thousands of rows near the fly.
                 bevy::light::NotShadowCaster,
-                Transform::from_rotation(rotation).with_scale(Vec3::new(slope.hypot(1.), 1., 1.)),
+                Transform::from_rotation(row.rotation).with_scale(Vec3::new(row.stretch, 1., 1.)),
                 RenderLayers::layer(TERRAIN_LAYER),
                 VisibilityRange {
                     start_margin: 0.0..0.0,
@@ -298,53 +228,198 @@ fn attach(
                     use_aabb: false,
                 },
             ));
-        };
-        rows(rect, |p, a, y, k, r| {
-            plant(p, a, y, k, r, FieldSource::Regional)
-        });
-        for &field in &mapped_crops {
-            if !field.planted() {
-                continue;
-            }
-            let angle = f32::from(field.axis_deg).to_radians();
-            let axis = Vec2::from_angle(angle).as_dvec2();
-            let key = [field.rank as i32, i32::from(field.tint)];
-            runs(rect, DVec2::ZERO, axis, |p, _, _| {
-                let side = axis.perp() * f64::from(SPACING) * 0.5;
-                let half = axis * f64::from(LENGTH) * 0.5;
-                if survey.fits_crop_row(field, p, half, side) {
-                    plant(p, axis, angle, key, field.ripe(), FieldSource::Surveyed);
-                }
-            });
-        }
-        if let Some(s) = terrace {
-            // Continuous rows share an origin across streamed tiles and stop at each bund.
-            let axis = s.axis;
-            runs(rect, s.origin, axis, |p, u, v| {
-                let key = [(u / 24.).floor() as i32, (v / 12.).floor() as i32];
-                plant(
-                    p,
-                    axis,
-                    axis.y.atan2(axis.x) as f32,
-                    key,
-                    unit_hash(key, WIND) > 0.55,
-                    FieldSource::Terrace,
-                );
-            });
-        }
-        if let Some(f) = &field {
-            for farm in f.farms() {
-                farm_rows(rect, farm, |p, a, y, k, r| {
-                    plant(p, a, y, k, r, FieldSource::Settlement)
-                });
-            }
         }
     }
+}
+
+/// The slope a row takes with its ends on the ground at `a` and `b` and its middle at `y`
+/// (m), or `None` where the ground is too steep (over 0.23) or too uneven along it (the middle
+/// more than 4.5 cm off the ends' line) for a straight row to lie on.
+fn row_slope(a: f32, y: f32, b: f32) -> Option<f32> {
+    let slope = (b - a) / LENGTH;
+    (slope.abs() <= 0.23 && ((a + b) * 0.5 - y).abs() <= 0.045).then_some(slope)
+}
+
+/// What a ground tile's crop rows are planted from.
+struct TileCrops<'a> {
+    view: &'a PlantView,
+    rect: TileRect,
+    centre: DVec2,
+    age: YearsBp,
+    /// Landmark grounds near the tile, which regional parcels keep off.
+    grounds: &'a [timefly_core::settlement::OrientedRect],
+    /// The settlement field over the tile, if any.
+    field: Option<&'a timefly_core::settlement::SettlementField>,
+    /// A rice terrace over the tile, if any.
+    terrace: Option<&'a PaddySurface>,
+    settlements: Option<&'a crate::settlement::SettlementTiles>,
+    rail: &'a crate::railways::RailClearance,
+}
+
+/// One crop row: its crop, ripeness, anchor on the ground, tilt and heading, and its stretch
+/// along a slope.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Row {
+    crop: Crop,
+    ripe: bool,
+    at: DVec3,
+    rotation: Quat,
+    stretch: f32,
+}
+
+/// The rows a ground tile grows: the regional parcels, the surveyed fields, a rice terrace's
+/// continuous rows and the settlement's farms, each on dry, level enough cropland clear of
+/// water, clearings, mapped blocks and rail.
+fn plan_rows(t: &TileCrops) -> Vec<Row> {
+    let v = t.view;
+    let g = &v.grid;
+    let (rect, grounds, terrace, rail) = (t.rect, t.grounds, t.terrace, t.rail);
+    let field = t.field;
+    let settlements = t.settlements;
+    let age = t.age.0;
+    let centre = t.centre;
+    let ground = |p: DVec2| drawn_ground_m(g, &v.settings, p.x, p.y, 0);
+    let mut out = Vec::new();
+    let (lat, lon) = geo_to_latlon(render_to_geo(
+        g.spec.frame().local_to_dir(centre.x, centre.y),
+    ));
+    let survey = g.surveyed_land();
+    let tile_min = DVec2::from_array(rect.min_m);
+    let mapped_crops = survey.crop_fields(tile_min.as_vec2(), (tile_min + rect.size_m).as_vec2());
+    let mut plant = |p: DVec2, axis: DVec2, angle: f32, key, ripe: bool, source: FieldSource| {
+        if source == FieldSource::Regional
+            && !grounds.is_empty()
+            && g.surveyed_land().at(p.x, p.y).is_none()
+            && crate::terrain::clearings::parcel_meets_landmark(p.as_vec2().to_array(), grounds)
+        {
+            return;
+        }
+        let Some(crop) = choose(YearsBp(age), lat, lon, unit_hash(key, 0xa7cc91)) else {
+            return;
+        };
+        let foot = |q: DVec2| {
+            let (x, z) = (q.x, q.y);
+            match source {
+                FieldSource::Regional
+                    if !mapped_crops.is_empty() && survey.crop_field_at(x, z).is_some() =>
+                {
+                    return None;
+                }
+                FieldSource::Settlement if survey.at(x, z).is_some() => return None,
+                _ => {}
+            }
+            let rice_y = terrace.and_then(|s| s.height(q));
+            if source == FieldSource::Terrace {
+                return rice_y;
+            }
+            if rice_y.is_some()
+                || (source != FieldSource::Surveyed
+                    && settlements
+                        .as_ref()
+                        .is_some_and(|s| s.mapped_block_excludes_farming(g, q)))
+            {
+                return None;
+            }
+            if field
+                .as_ref()
+                .is_some_and(|f| f.cleared(x, z) || f.reserved(x, z))
+                || (source == FieldSource::Regional
+                    && (field.as_ref().is_some_and(|f| f.cultivated(x, z)) || !cropland(g, x, z)))
+            {
+                return None;
+            }
+            if source == FieldSource::Surveyed && !cropland(g, x, z) {
+                return None;
+            }
+            let y = ground(q);
+            let w = blended_water(g, x, z);
+            if w.ribbon_m >= 0. && (w.level_m >= y || swash_crest_m(g, x, z) > 0.)
+                || !rail.allows(DVec3::new(x, y.into(), z), 2.2)
+            {
+                return None;
+            }
+            Some(y)
+        };
+        let r = axis * (LENGTH as f64 * 0.5);
+        let Some(y) = foot(p) else { return };
+        let (Some(a), Some(b)) = (foot(p - r), foot(p + r)) else {
+            return;
+        };
+        let Some(slope) = row_slope(a, y, b) else {
+            return;
+        };
+        let rotation = Quat::from_rotation_y(-angle) * Quat::from_rotation_z(slope.atan());
+        out.push(Row {
+            crop,
+            ripe,
+            at: DVec3::new(p.x, f64::from(y) - 0.035, p.y),
+            rotation,
+            stretch: slope.hypot(1.),
+        });
+    };
+    rows(rect, |p, a, y, k, r| {
+        plant(p, a, y, k, r, FieldSource::Regional)
+    });
+    for &field in &mapped_crops {
+        if !field.planted() {
+            continue;
+        }
+        let angle = f32::from(field.axis_deg).to_radians();
+        let axis = Vec2::from_angle(angle).as_dvec2();
+        let key = [field.rank as i32, i32::from(field.tint)];
+        runs(rect, DVec2::ZERO, axis, |p, _, _| {
+            let side = axis.perp() * f64::from(SPACING) * 0.5;
+            let half = axis * f64::from(LENGTH) * 0.5;
+            if survey.fits_crop_row(field, p, half, side) {
+                plant(p, axis, angle, key, field.ripe(), FieldSource::Surveyed);
+            }
+        });
+    }
+    if let Some(s) = terrace {
+        // Continuous rows share an origin across streamed tiles and stop at each bund.
+        let axis = s.axis;
+        runs(rect, s.origin, axis, |p, u, v| {
+            let key = [(u / 24.).floor() as i32, (v / 12.).floor() as i32];
+            plant(
+                p,
+                axis,
+                axis.y.atan2(axis.x) as f32,
+                key,
+                unit_hash(key, WIND) > 0.55,
+                FieldSource::Terrace,
+            );
+        });
+    }
+    if let Some(f) = &field {
+        for farm in f.farms() {
+            farm_rows(rect, farm, |p, a, y, k, r| {
+                plant(p, a, y, k, r, FieldSource::Settlement)
+            });
+        }
+    }
+
+    out
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rows_lie_only_on_even_ground_of_moderate_slope() {
+        assert_eq!(row_slope(10., 10., 10.), Some(0.));
+        let rise = 0.2 * LENGTH;
+        assert!(
+            row_slope(10., 10. + rise / 2., 10. + rise).is_some_and(|s| (s - 0.2).abs() < 1e-5)
+        );
+        // Too steep, or a bump or dip along the row.
+        assert_eq!(
+            row_slope(10., 10. + 0.15 * LENGTH, 10. + 0.3 * LENGTH),
+            None
+        );
+        assert_eq!(row_slope(10., 10.05, 10.), None);
+        assert_eq!(row_slope(10., 9.95, 10.), None);
+    }
     #[test]
     fn farm_rows_follow_the_lane_and_skip_bare_strips() {
         let farm = FieldPatch {

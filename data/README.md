@@ -646,14 +646,18 @@ Exumas, the Abacos, the Belize cays, Bocas del Toro, Guna Yala, Los Roques, the 
 Gulf Islands, the Broughton Archipelago, Chiloé, the Outer Hebrides, the Wadden islands from
 Texel to Fanø, the Stockholm, Turku–Åland and Kvarken archipelagos, Helgeland, Lofoten and
 Vesterålen, the Croatian islands, the Cyclades, the Bijagós, Lamu, the Maldives, the
-Sundarbans, Phang Nga Bay, Hạ Long Bay, Zhoushan, the Seto Inland Sea, the El Nido and
+Sundarbans, the Indus delta from Korangi Creek to Sir Creek, Phang Nga Bay, Hạ Long Bay, Zhoushan, the Seto Inland Sea, the El Nido and
 Calamian islands, Kepulauan Seribu, Raja Ampat, Palau, the Torres Strait, the Whitsundays and
 the Yasawa and Mamanuca islands.
 
 Water is everything outside that land (a lake on an island stays land, as in Natural Earth),
 and OSM's river, canal and bay areas where the coast mask holds water too: OSM's coastline
 crosses a river at its mouth, so the Ems below Emden and the Mississippi's passes lie inside its
-land, and they stay water as the coast mask draws them. Water narrower than 60 m and land
+land, and they stay water as the coast mask draws them. In the Indus delta (a box's
+`wetland_land`) OSM's wetland areas are land too: its coastline follows the landward edge of the
+tidal mangroves and maps the mangrove islands outside it as wetland, which as water flooded the
+delta tens of kilometres inland. Water narrower than 60 m (a box's `min_water_m`: 250 m in the
+Indus delta, whose thinner creeks broke into strings of pools on a region's grid) and land
 narrower than 100 m (a box's `min_land_m`) are left out; nothing is widened, so the water
 between the islets of a maze stays open. Each box stores the signed distance to that shore
 (positive on land, in 8 m steps, clamped to ±1,016 m) on a grid 4 arcseconds apart (a box's
@@ -662,7 +666,9 @@ larger than 1.5° a side is stored as overlapping tiles (`<id>-1`, `<id>-2`, …
 into each other. The game takes it in place of the coast mask inside the box, blended across
 the box's outer 1.5 km (where boxes overlap, the one a point lies deepest inside; a harbour box
 over an island box blends into the island shore). Unlike a harbour box, an island box floods no
-higher ground and ends no rivers. Run from the repository root:
+higher ground and ends no rivers, except a box with a `river_mouth_m`: the Indus delta's, where
+OSM draws the river's last 30 km as tidal channel and a river drawn into it ends where its
+course runs that far (m) into the box's water, as in a harbour box. Run from the repository root:
 
 ```sh
 uv run --script packaging/bake_islands.py data/hydrology/islands.json data/hydrology/islands.bin [CACHE_DIR]
@@ -670,8 +676,8 @@ uv run --script packaging/bake_islands.py data/hydrology/islands.json data/hydro
 
 The bake reads only the Parquet row groups whose bounding boxes meet each box (about a minute a
 box over HTTPS, kept in CACHE_DIR if given), then rasterises about 45 minutes more.
-The 6,908,914-byte output (94 tiles) had SHA-256
-`43ac8f2d4f907ed525eb2d909c21d7fc8e9124d57e606195c4c4b0147ceb62f8` (2026-12-11). The shore is today's at every stop, as Natural Earth's coastline is.
+The 7,142,893-byte output (98 tiles) had SHA-256
+`70988c50862ebfc0d2f9c34599fea927d13ab4d8f93dba2a4ffc5ce4557311be` (2026-12-15). The shore is today's at every stop, as Natural Earth's coastline is.
 
 ## Lake shores
 
@@ -1106,7 +1112,19 @@ as it burns today's courses: a detour in place of the stretch of today's course 
 a whole course after today's. The table breaks a river into pieces at its junctions, and a
 detour's ends may lie on two of them (the Euphrates' first and third): the piece it leaves ends
 along it, the piece it rejoins starts at its last point, and the pieces between run dry, as do
-today's courses it names in `"dries"` (channels cut later, such as the Shatt al Hillah). The regions draw
+today's courses it names in `"dries"` (channels cut later, such as the Shatt al Hillah). The Yellow River's
+course to the Yellow Sea (owner, 2026-12-15, R49) ran 1495–1855 CE (a CE year is a negative
+`"bce"`): from today's river at the 1855 breach at Lankao past Xuzhou, Suqian and Huai'an to the
+shore by Binhai. It is a detour to its own `"mouth"`: it rejoins nothing, and today's course below
+where it leaves (the lower river to the Bohai) runs dry. Its bed is a levee ridge, so the
+least-cost trace would leave it; it is `"straight"`, its waypoints joined in straight lines, one
+about every 5 km along the abandoned bed as mapped today ([OpenStreetMap
+contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org)
+base water, release 2026-11-18.0, ODbL 1.0; a sample of the line, not the map's geometry). Its
+span reaches the 1776 stop, whose eras burn the modern hybrid table (`rivers_hybrid.json`), whose
+courses lie on other points and mostly carry no name. So a detour's end may lie within 6 km of
+today's course rather than on a point of it: each table fits it its own way, the course running to
+its point nearest the end (of the detour's name, or else of an unnamed course). The regions draw
 a river along the era's courses, past ones included (`hydrology::course_lines::course_lines_at`).
 The ridged steps (`ridged_steps.bin`) are baked from today's courses only.
 

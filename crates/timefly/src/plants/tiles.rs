@@ -787,6 +787,80 @@ impl Default for PlantTiles {
 }
 
 impl PlantTiles {
+    /// Installs the placements whose tasks have finished, timing them when measured.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn install_finished(
+        &mut self,
+        commands: &mut Commands,
+        assets: &PlantAssets,
+        settings: &PlantSettings,
+        camera: DVec3,
+    ) {
+        let mut finished: Vec<(TileKey, Vec<Plant>)> = Vec::new();
+        let tiles_ms = &mut self.tile_ms;
+        self.placing.retain(|&key, placing| match placing {
+            Placing::Task(task) => match bevy::tasks::futures::check_ready(task) {
+                Some((plants, ms)) => {
+                    if let Some(times) = tiles_ms {
+                        times[key.class as usize].push(ms);
+                    }
+                    finished.push((key, plants));
+                    false
+                }
+                None => true,
+            },
+            Placing::Steps(..) => true,
+        });
+        for (key, plants) in finished {
+            self.install(commands, assets, settings, key, plants, camera);
+        }
+    }
+
+    /// Whether every shown tile's pools have settled (`pool_settled` of each pool's entity).
+    fn pools_settled(&self, pool_settled: impl Fn(Entity) -> bool) -> bool {
+        self.tiles
+            .values()
+            .filter(|t| t.shown)
+            .all(|t| t.pools.iter().all(|p| pool_settled(p.entity)))
+    }
+
+    /// Follows the region: drops the tiles when the snapshot changes or a new grid arrives,
+    /// and waits (false) while the changed snapshot's grid is not yet the view's (the message
+    /// may come before the scene swaps its grid, and nothing of the old era is placed again).
+    fn follow(
+        &mut self,
+        grid: &Arc<RegionGrid>,
+        changed_to: Option<timefly_core::worldgen::generate::RegionSpec>,
+        commands: &mut Commands,
+    ) -> bool {
+        if let Some(spec) = changed_to
+            && self.grid.as_ref().is_none_or(|g| g.spec != spec)
+        {
+            info!(
+                tiles = self.tiles.len(),
+                "plant tiles cleared: a snapshot change"
+            );
+            self.clear(commands);
+            self.awaiting = (grid.spec != spec).then_some(spec);
+        }
+        if self.awaiting.is_some_and(|spec| grid.spec != spec) {
+            return false;
+        }
+        self.awaiting = None;
+        if !self.grid.as_ref().is_some_and(|g| Arc::ptr_eq(g, grid)) {
+            if self.grid.is_some() {
+                info!(
+                    tiles = self.tiles.len(),
+                    "plant tiles cleared: a new region grid"
+                );
+            }
+            self.clear(commands);
+            self.geysers = crate::volcano::GeyserClearings::new(grid.spec);
+            self.grid = Some(grid.clone());
+        }
+        true
+    }
+
     /// The placed tiles, in no order.
     pub fn placed(&self) -> impl Iterator<Item = &PlacedTile> {
         self.tiles.values()
@@ -948,6 +1022,42 @@ pub fn sync_plant_view(
     }
 }
 
+/// Every streamed class's tiles the camera needs, in one priority order (the soonest reached
+/// first, ties by distance), and how many each class needs.
+fn needed_by_class(
+    view: &PlantView,
+    settings: &PlantSettings,
+    lead: DVec2,
+) -> (Vec<NeededTile>, [usize; 4]) {
+    let mut needed: Vec<NeededTile> = Vec::new();
+    let mut per_class = [0usize; 4];
+    for class in STREAMED_CLASSES {
+        let range = f64::from(settings.tier.range_m(class));
+        let n = needed_on_terrain(
+            &view.grid,
+            class,
+            range,
+            view.camera_local_m,
+            view.heading,
+            lead,
+        );
+        per_class[class as usize] = n.len();
+        needed.extend(n);
+    }
+    needed.sort_by(|a, b| {
+        a.priority_m
+            .total_cmp(&b.priority_m)
+            .then(a.distance_m.total_cmp(&b.distance_m))
+    });
+    (needed, per_class)
+}
+
+/// Whether a needed tile's nearest point lies within its class's cap distance: tiles at or
+/// beyond it are not placed (ruling R9-1).
+fn within_cap(t: &NeededTile, cap_m: &[f32; 4]) -> bool {
+    t.near_m < f64::from(cap_m[t.key.class as usize])
+}
+
 /// Lists, places, shows and evicts the plant tiles (module docs).
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn stream_plant_tiles(
@@ -977,36 +1087,8 @@ fn stream_plant_tiles(
         return;
     };
     let Some(assets) = assets else { return };
-    // A snapshot change: until the scene shows the new grid, nothing of the old era is placed
-    // again (the message may come before the scene swaps its grid).
-    if let Some(spec) = changed_to
-        && tiles.grid.as_ref().is_none_or(|g| g.spec != spec)
-    {
-        info!(
-            tiles = tiles.tiles.len(),
-            "plant tiles cleared: a snapshot change"
-        );
-        tiles.clear(&mut commands);
-        tiles.awaiting = (view.grid.spec != spec).then_some(spec);
-    }
-    if tiles.awaiting.is_some_and(|spec| view.grid.spec != spec) {
+    if !tiles.follow(&view.grid, changed_to, &mut commands) {
         return;
-    }
-    tiles.awaiting = None;
-    let same = tiles
-        .grid
-        .as_ref()
-        .is_some_and(|g| Arc::ptr_eq(g, &view.grid));
-    if !same {
-        if tiles.grid.is_some() {
-            info!(
-                tiles = tiles.tiles.len(),
-                "plant tiles cleared: a new region grid"
-            );
-        }
-        tiles.clear(&mut commands);
-        tiles.geysers = crate::volcano::GeyserClearings::new(view.grid.spec);
-        tiles.grid = Some(view.grid.clone());
     }
     if let Some(rails) = rails {
         tiles.rail_clearance = rails.for_grid(&view.grid);
@@ -1022,19 +1104,7 @@ fn stream_plant_tiles(
     // Real time: the virtual clock clamps a long frame and stops while paused, but the camera
     // moves in real time.
     let lead = tiles.velocity * PLACEMENT_LEAD_S;
-    let mut needed: Vec<NeededTile> = Vec::new();
-    let mut needed_per_class = [0usize; 4];
-    for class in STREAMED_CLASSES {
-        let range = f64::from(settings.tier.range_m(class));
-        let n = needed_on_terrain(&view.grid, class, range, camera, view.heading, lead);
-        needed_per_class[class as usize] = n.len();
-        needed.extend(n);
-    }
-    needed.sort_by(|a, b| {
-        a.priority_m
-            .total_cmp(&b.priority_m)
-            .then(a.distance_m.total_cmp(&b.distance_m))
-    });
+    let (needed, needed_per_class) = needed_by_class(&view, &settings, lead);
     let frame = tiles.frame;
     for t in &needed {
         if let Some(p) = tiles.tiles.get_mut(&t.key) {
@@ -1049,24 +1119,7 @@ fn stream_plant_tiles(
     let worked_cells = match settings.mode {
         #[cfg(not(target_arch = "wasm32"))]
         GenMode::Parallel => {
-            let mut finished: Vec<(TileKey, Vec<Plant>)> = Vec::new();
-            let tiles_ms = &mut tiles.tile_ms;
-            tiles.placing.retain(|&key, placing| match placing {
-                Placing::Task(task) => match bevy::tasks::futures::check_ready(task) {
-                    Some((plants, ms)) => {
-                        if let Some(times) = tiles_ms {
-                            times[key.class as usize].push(ms);
-                        }
-                        finished.push((key, plants));
-                        false
-                    }
-                    None => true,
-                },
-                Placing::Steps(..) => true,
-            });
-            for (key, plants) in finished {
-                tiles.install(&mut commands, &assets, &settings, key, plants, camera);
-            }
+            tiles.install_finished(&mut commands, &assets, &settings, camera);
             0
         }
         #[cfg(target_arch = "wasm32")]
@@ -1109,7 +1162,7 @@ fn stream_plant_tiles(
         camera,
     );
     let cap_m = tiles.cap_m;
-    let within = |t: &NeededTile| t.near_m < f64::from(cap_m[t.key.class as usize]);
+    let within = |t: &NeededTile| within_cap(t, &cap_m);
     let wanted: HashMap<TileKey, NeededTile> = needed
         .iter()
         .filter(|t| within(t))
@@ -1202,11 +1255,9 @@ fn stream_plant_tiles(
     // Settled: nothing placing, every wanted tile placed, every shown pool settled.
     let settled = tiles.placing.is_empty()
         && wanted.keys().all(|k| tiles.tiles.contains_key(k))
-        && tiles.tiles.values().filter(|t| t.shown).all(|t| {
-            t.pools.iter().all(|p| {
-                pools.get(p.entity).is_ok_and(|p| p.settled())
-                    || boulder_pools.get(p.entity).is_ok_and(|p| p.settled())
-            })
+        && tiles.pools_settled(|e| {
+            pools.get(e).is_ok_and(|p| p.settled())
+                || boulder_pools.get(e).is_ok_and(|p| p.settled())
         });
     tiles.settled = settled;
     if settled && tiles.dirty {

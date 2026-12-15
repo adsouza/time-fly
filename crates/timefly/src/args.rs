@@ -4,7 +4,7 @@
 //! `--hydro-check[=OUT_DIR]` (hidden), `--scrub-bench`, `--region-bench`, `--low-flight-bench`,
 //! `--journey-bench`, `--globe-bench`, `--offscreen`,
 //! `--keep-going`, `--night`, `--no-dunes`, `--worker=0|1` (web), `--new-flight`, `--noise=full|simple`, `--render-scale=S`, `--target-fps N`,
-//! `--controls=classic|minecraft`,
+//! `--controls=classic|minecraft`, `--ambient=on|off`,
 //! `--window WxH`, `--async-threads N`,
 //! `--region LAT,LON,AGE_YEARS` and `--from-shot <json>`. A value
 //! may follow its flag as `--flag=value` or as the next argument; a next argument that starts
@@ -75,6 +75,11 @@ pub struct LaunchArgs {
     /// ([`ControlScheme`]); absent, the player's settings choose (`crate::settings`), else the
     /// classic throttle keys. A bad or missing value goes to `unknown`.
     pub controls: Option<ControlScheme>,
+    /// `--ambient=on|off` (web: `?ambient=off`): whether the ambient sound beds (wind, water,
+    /// the land's life, towns) play this launch; absent, the player's settings choose
+    /// (`"sound": {"ambient": …}`), else on. Not saved: `N` in play changes the remembered
+    /// setting. A bad or missing value goes to `unknown`.
+    pub ambient: Option<bool>,
     /// `--target-fps N`: the frame rate the benchmarks check their frames against.
     pub target_fps: Option<u32>,
     /// `--window WxH`: the window's size in logical pixels (native only): on a 2× display a
@@ -199,6 +204,7 @@ const NEW_FLIGHT_FLAG: &str = "--new-flight";
 const MAP_LANGUAGE_FLAG: &str = "--map-language";
 const NOISE_FLAG: &str = "--noise";
 const CONTROLS_FLAG: &str = "--controls";
+const AMBIENT_FLAG: &str = "--ambient";
 const RENDER_SCALE_FLAG: &str = "--render-scale";
 const TARGET_FPS_FLAG: &str = "--target-fps";
 const WINDOW_FLAG: &str = "--window";
@@ -241,6 +247,15 @@ pub fn parse_window_size(text: &str) -> Option<(u32, u32)> {
     let (w, h) = text.split_once(['x', 'X'])?;
     let (w, h) = (w.parse::<u32>().ok()?, h.parse::<u32>().ok()?);
     (w > 0 && h > 0).then_some((w, h))
+}
+
+/// `on` or `off`.
+fn parse_on_off(text: &str) -> Option<bool> {
+    match text {
+        "on" => Some(true),
+        "off" => Some(false),
+        _ => None,
+    }
 }
 
 /// A frame rate from 1 to 1000.
@@ -377,6 +392,7 @@ pub fn parse_launch_args<I: IntoIterator<Item = String>>(args: I) -> LaunchArgs 
             PROBE_FLAG,
             NOISE_FLAG,
             CONTROLS_FLAG,
+            AMBIENT_FLAG,
             MAP_LANGUAGE_FLAG,
             RENDER_SCALE_FLAG,
             TARGET_FPS_FLAG,
@@ -405,6 +421,7 @@ pub fn parse_launch_args<I: IntoIterator<Item = String>>(args: I) -> LaunchArgs 
                 .then(|| parsed.map_language = Some(v.to_owned())),
                 NOISE_FLAG => NoiseMode::parse(v).map(|m| parsed.noise = m),
                 CONTROLS_FLAG => ControlScheme::parse(v).map(|c| parsed.controls = Some(c)),
+                AMBIENT_FLAG => parse_on_off(v).map(|on| parsed.ambient = Some(on)),
                 RENDER_SCALE_FLAG => {
                     RenderScaleArg::parse(v).map(|s| parsed.render_scale = Some(s))
                 }
@@ -539,6 +556,28 @@ mod tests {
                 Some(ControlScheme::Minecraft),
                 "{q}"
             );
+        }
+    }
+
+    #[test]
+    fn the_ambient_flag_turns_the_beds_on_or_off_on_native_and_web() {
+        assert_eq!(parse_launch_args(args(&[])).ambient, None);
+        for list in [&["--ambient=off"][..], &["--ambient", "off"]] {
+            assert_eq!(
+                parse_launch_args(args(list)).ambient,
+                Some(false),
+                "{list:?}"
+            );
+        }
+        assert_eq!(
+            parse_launch_args(args(&["--ambient=on"])).ambient,
+            Some(true)
+        );
+        assert_eq!(parse_query_args("?ambient=off").ambient, Some(false));
+        for list in [&["--ambient"][..], &["--ambient=quiet"], &["--ambient="]] {
+            let parsed = parse_launch_args(args(list));
+            assert_eq!(parsed.ambient, None, "{list:?}");
+            assert_eq!(parsed.unknown.len(), 1, "{list:?}");
         }
     }
 

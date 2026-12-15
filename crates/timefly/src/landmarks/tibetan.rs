@@ -1,9 +1,9 @@
 //! The stepped wings on Marpo Ri. Each wing starts inside the ridge, with its
 //! roof at its own level. Yaw follows the long front, +x east and +z downhill.
-use super::models::{Lod, Model, text};
+use super::models::{Lod, Model};
 use super::parts::{battered, solid};
 use bevy::prelude::*;
-use serde_json::{Map, Value};
+use timefly_core::landmarks::params::sites::Phase;
 
 const WHITE: [u8; 3] = [225, 213, 192];
 const RED: [u8; 3] = [153, 66, 47];
@@ -39,8 +39,8 @@ fn wing(m: &mut Model, centre: Vec2, plan: Vec2, roof: f32, colour: [u8; 3], lod
     }
 }
 
-pub fn palace(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let red = match text(params, "phase")? {
+pub fn palace(st: &Phase, lod: Lod) -> Option<Model> {
+    let red = match st.phase.as_str() {
         "white" => false,
         "red" => true,
         _ => return None,

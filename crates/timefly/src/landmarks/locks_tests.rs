@@ -1,5 +1,13 @@
 use super::*;
 use crate::landmarks::models::Collider;
+use crate::landmarks::models::ShippedJson;
+use serde_json::{Map, Value};
+
+/// [`super::lock_flight`] from JSON params, `None` where they don't parse.
+fn lock_flight(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, _) = crate::landmarks::models::from_json(p)?;
+    super::lock_flight(&t, lod)
+}
 
 /// The shipped stage of lock entry `id`.
 fn shipped(id: &str) -> (&'static timefly_core::landmarks::Entry, Map<String, Value>) {
@@ -8,7 +16,7 @@ fn shipped(id: &str) -> (&'static timefly_core::landmarks::Entry, Map<String, Va
         .iter()
         .find(|e| e.id == id)
         .unwrap_or_else(|| panic!("{id}"));
-    (entry, entry.stages[0].params.clone())
+    (entry, entry.stages[0].json())
 }
 
 const LOCKS: [&str; 5] = [
@@ -27,7 +35,9 @@ fn inside(c: &Collider, p: Vec3) -> bool {
 fn every_flight_fits_its_footprint_and_centres_on_its_length() {
     for id in LOCKS {
         let (entry, p) = shipped(id);
-        let f = Flight::from_params(&p).unwrap();
+        let f = crate::landmarks::models::from_json(&p)
+            .and_then(|(t, _)| Flight::from_params(&t))
+            .unwrap();
         let [l, w] = entry.footprint.rect;
         assert!(
             f64::from(f.length()) <= l + 0.5,
@@ -58,7 +68,9 @@ fn every_flight_fits_its_footprint_and_centres_on_its_length() {
 #[test]
 fn the_walls_step_up_with_their_chambers_and_the_water_lies_between_them() {
     let (_, p) = shipped("panama-gatun-locks");
-    let f = Flight::from_params(&p).unwrap();
+    let f = crate::landmarks::models::from_json(&p)
+        .and_then(|(t, _)| Flight::from_params(&t))
+        .unwrap();
     assert_eq!(f.steps(), 3);
     // The flight lifts the lower pound (the sea) to Gatun Lake's 26 m.
     assert!((f.levels[3] - f.levels[0] - 26.0).abs() < 0.05);
@@ -109,7 +121,9 @@ fn the_walls_step_up_with_their_chambers_and_the_water_lies_between_them() {
 fn closed_gates_bar_each_lane_at_every_head() {
     for id in ["panama-miraflores-locks", "panama-cocoli-locks"] {
         let (_, p) = shipped(id);
-        let f = Flight::from_params(&p).unwrap();
+        let f = crate::landmarks::models::from_json(&p)
+            .and_then(|(t, _)| Flight::from_params(&t))
+            .unwrap();
         let m = lock_flight(&p, Lod::Mid).unwrap();
         let hit = |q: Vec3| m.colliders.iter().any(|c| inside(c, q));
         for g in 0..=f.steps() {
@@ -128,7 +142,9 @@ fn closed_gates_bar_each_lane_at_every_head() {
 #[test]
 fn the_new_locks_keep_their_basins_beside_each_chamber_stepping_down() {
     let (_, p) = shipped("panama-agua-clara-locks");
-    let f = Flight::from_params(&p).unwrap();
+    let f = crate::landmarks::models::from_json(&p)
+        .and_then(|(t, _)| Flight::from_params(&t))
+        .unwrap();
     let (first, w, count) = f.basins.unwrap();
     assert_eq!(count, 3);
     assert!(first >= f.walls_z().last().unwrap().1);

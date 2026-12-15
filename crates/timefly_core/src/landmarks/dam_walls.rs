@@ -13,11 +13,12 @@
 //! wall that a named landmark covers (the Aswan High Dam, and later Three Gorges, Kariba and Grand
 //! Coulee) is left to the landmark ([`super::stadiums::covered_by`]).
 
+use super::params::Params;
+use super::params::bridges::{Dam, DamFinish, DamStyle};
 use super::stadiums::covered_by;
 use super::table::{self, Entry, Footprint, Ground, GroundKind, Kind, Stage, State};
 use crate::deep_time::CalendarYear;
 use serde::Deserialize;
-use serde_json::{Map, json};
 use std::sync::LazyLock;
 
 /// The rank every wall carries: below the catalog's 1..=131.
@@ -124,16 +125,25 @@ pub fn parse(text: &str) -> Result<(Vec<Row>, Vec<String>), WallsError> {
 /// The landmark entry a row draws as: the `dam` model standing on its riverbed from the year
 /// its reservoir fills.
 pub fn entry(r: &Row, sources: &[String]) -> Entry {
-    let half = r.length_m / 2.0;
-    let mut p = Map::new();
-    p.insert("crest_m".into(), json!([[-half, 0.0], [half, 0.0]]));
-    p.insert("height_m".into(), json!(r.height_m));
-    p.insert("footing_m".into(), json!(FOOTING_M));
+    let half = (r.length_m / 2.0) as f32;
+    let mut p = Dam {
+        crest_m: vec![[-half, 0.0], [half, 0.0]],
+        height_m: r.height_m as f32,
+        crest_width_m: 0.0,
+        footing_m: FOOTING_M as f32,
+        style: DamStyle::Embankment,
+        slopes: None,
+        base_width_m: None,
+        sluices: None,
+        finish: DamFinish::Granite,
+        towers_m: Vec::new(),
+        halls: Vec::new(),
+        gate_chainage_m: None,
+    };
     let width = match r.style {
         Style::Embankment => {
-            p.insert("style".into(), json!("embankment"));
-            p.insert("crest_width_m".into(), json!(EMBANKMENT_CREST_M));
-            p.insert("slopes".into(), json!(EMBANKMENT_SLOPES));
+            p.crest_width_m = EMBANKMENT_CREST_M as f32;
+            p.slopes = Some(EMBANKMENT_SLOPES.map(|s| s as f32));
             EMBANKMENT_CREST_M + r.height_m * (EMBANKMENT_SLOPES[0] + EMBANKMENT_SLOPES[1])
         }
         Style::Concrete => {
@@ -143,11 +153,11 @@ pub fn entry(r: &Row, sources: &[String]) -> Entry {
             let count = (r.length_m / 80.0).round().clamp(4.0, 16.0);
             let gate = (0.12 * r.height_m).max(2.0);
             let sill = r.height_m - gate - (0.08 * r.height_m).max(1.0);
-            p.insert("style".into(), json!("masonry"));
-            p.insert("finish".into(), json!("concrete"));
-            p.insert("crest_width_m".into(), json!(CONCRETE_CREST_M));
-            p.insert("base_width_m".into(), json!(base));
-            p.insert("sluices".into(), json!([count, 12.0, gate, sill]));
+            p.style = DamStyle::Masonry;
+            p.finish = DamFinish::Concrete;
+            p.crest_width_m = CONCRETE_CREST_M as f32;
+            p.base_width_m = Some(base as f32);
+            p.sluices = Some([count, 12.0, gate, sill].map(|v| v as f32));
             base
         }
     };
@@ -178,8 +188,7 @@ pub fn entry(r: &Row, sources: &[String]) -> Entry {
         stages: vec![Stage {
             from: r.built,
             state: State::Built,
-            model: "dam".into(),
-            params: p,
+            params: Params::Dam(p),
             spots_m: None,
             caption: "built".into(),
             top_m: None,

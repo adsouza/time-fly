@@ -9,9 +9,10 @@
 //! The model is centred on its whole length.
 
 use bevy::prelude::*;
-use serde_json::{Map, Value};
+use timefly_core::landmarks::params::bridges::{BasculeBridge, BasculePaint};
 
-use super::models::{Lod, Model, num, text};
+use super::Seat;
+use super::models::{Lod, Model};
 use super::parts::{block, face, wire};
 use crate::geometry::taper;
 
@@ -73,49 +74,35 @@ struct Bascule {
     shift: f32,
 }
 
-fn floats(params: &Map<String, Value>, key: &str) -> Option<Vec<f32>> {
-    params
-        .get(key)?
-        .as_array()?
-        .iter()
-        .map(|v| v.as_f64().map(|x| x as f32))
-        .collect()
-}
-
-fn fixed<const N: usize>(params: &Map<String, Value>, key: &str) -> Option<[f32; N]> {
-    floats(params, key)?.try_into().ok()
-}
-
 impl Bascule {
-    fn from_params(params: &Map<String, Value>) -> Option<Bascule> {
-        let [pa, pc] = fixed(params, "pier_m")?;
-        let [ta, tc] = fixed(params, "tower_m")?;
-        let [aw, ah] = fixed(params, "arch_m")?;
-        let [wy, wd, ww] = fixed(params, "walkway_m")?;
-        let [sa, sc, sh] = fixed(params, "shore_tower_m")?;
-        let (paint, trim) = match text(params, "paint")? {
-            "chocolate" => (CHOCOLATE, CHOCOLATE),
-            "battleship_grey" => (BATTLESHIP_GREY, BATTLESHIP_GREY),
-            "blue_white" => (BLUE, WHITE),
-            _ => return None,
+    fn from_params(params: &BasculeBridge, seat: &Seat) -> Option<Bascule> {
+        let [pa, pc] = params.pier_m;
+        let [ta, tc] = params.tower_m;
+        let [aw, ah] = params.arch_m;
+        let [wy, wd, ww] = params.walkway_m;
+        let [sa, sc, sh] = params.shore_tower_m;
+        let (paint, trim) = match params.paint {
+            BasculePaint::Chocolate => (CHOCOLATE, CHOCOLATE),
+            BasculePaint::BattleshipGrey => (BATTLESHIP_GREY, BATTLESHIP_GREY),
+            BasculePaint::BlueWhite => (BLUE, WHITE),
         };
         let mut b = Bascule {
-            span: num(params, "span_m")?,
+            span: params.span_m,
             pier: Vec2::new(pa, pc),
             tower: Vec2::new(ta, tc),
-            tower_h: num(params, "tower_height_m")?,
-            roof: num(params, "roof_m")?,
+            tower_h: params.tower_height_m,
+            roof: params.roof_m,
             arch: Vec2::new(aw, ah),
-            road: num(params, "road_m")?,
-            deck_w: num(params, "deck_width_m")?,
+            road: params.road_m,
+            deck_w: params.deck_width_m,
             walkway: Vec3::new(wy, wd, ww),
-            walkways_z: floats(params, "walkways_z")?,
-            side: num(params, "side_spans_m")?,
-            chains_z: floats(params, "chains_z")?,
-            chain_top: num(params, "chain_top_m")?,
+            walkways_z: params.walkways_z.clone(),
+            side: params.side_spans_m,
+            chains_z: params.chains_z.clone(),
+            chain_top: params.chain_top_m,
             shore: Vec3::new(sa, sc, sh),
-            approaches: fixed(params, "approaches_m").unwrap_or([0.0, 0.0]),
-            ends: fixed(params, "approach_end_m").unwrap_or([PIER_TOP_M, PIER_TOP_M]),
+            approaches: params.approaches_m,
+            ends: seat.approach_end_m.unwrap_or([PIER_TOP_M, PIER_TOP_M]),
             paint,
             trim,
             shift: 0.0,
@@ -220,8 +207,8 @@ impl Bascule {
 /// `shore_tower_m` `[along, across, height]`, `approaches_m` (beyond the shore towers),
 /// `approach_end_m` (the streets' heights; the shell sets them from the drawn ground) and
 /// `paint` (`chocolate`, `battleship_grey` or `blue_white`).
-pub fn bascule_bridge(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let br = Bascule::from_params(params)?;
+pub fn bascule_bridge(params: &BasculeBridge, seat: &Seat, lod: Lod) -> Option<Model> {
+    let br = Bascule::from_params(params, seat)?;
     let mut m = Model::default();
     towers(&mut m, &br, lod);
     deck(&mut m, &br);

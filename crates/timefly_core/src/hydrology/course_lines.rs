@@ -195,17 +195,19 @@ pub fn shipped_course_lines() -> &'static CourseLines {
     LINES.get_or_init(|| CourseLines::new(shipped_today_rivers()))
 }
 
-/// The lines of the courses burnt at `age` ([module docs](self)): the hybrid through 250 years BP, the curated baseline where no past
-/// course runs, else built once per set of running past courses.
+/// The lines of the courses burnt at `age` ([module docs](self)): the hybrid's through 250
+/// years BP and the curated baseline's before, each where no past course runs; else built once
+/// per table and set of running past courses.
 pub fn course_lines_at(age: YearsBp) -> &'static CourseLines {
-    if super::today_rivers::uses_hybrid(age) {
+    let hybrid = super::today_rivers::uses_hybrid(age);
+    let running = running_at(age);
+    if hybrid && running.is_empty() {
         return shipped_course_lines();
     }
-    let running = running_at(age);
     let eras = era_lines();
-    let (_, lines) = eras
+    let (_, _, lines) = eras
         .iter()
-        .find(|(k, _)| *k == running)
+        .find(|(h, k, _)| *h == hybrid && *k == running)
         .expect("every set of running past courses has its slot");
     lines.get_or_init(|| CourseLines::new(&era_courses(age)))
 }
@@ -220,32 +222,34 @@ fn running_at(age: YearsBp) -> Vec<usize> {
         .collect()
 }
 
-/// One slot per distinct set of running past courses, each built on first use. The sets are
-/// fixed by the shipped spans (a handful), so the table is bounded and needs no lock: a pure
-/// memo over compiled-in data, like [`shipped_course_lines`].
-fn era_lines() -> &'static [(Vec<usize>, OnceLock<CourseLines>)] {
-    static ERAS: OnceLock<Vec<(Vec<usize>, OnceLock<CourseLines>)>> = OnceLock::new();
+/// One slot per table (the hybrid's or not) and distinct set of running past courses, each
+/// built on first use. The sets are fixed by the shipped spans (a handful), so the table is
+/// bounded and needs no lock: a pure memo over compiled-in data, like [`shipped_course_lines`].
+fn era_lines() -> &'static [(bool, Vec<usize>, OnceLock<CourseLines>)] {
+    type Slot = (bool, Vec<usize>, OnceLock<CourseLines>);
+    static ERAS: OnceLock<Vec<Slot>> = OnceLock::new();
     ERAS.get_or_init(|| {
+        let hybrid_ends = super::today_rivers::HYBRID_UNTIL_BP;
         let mut edges: Vec<f64> = shipped_past_rivers()
             .iter()
             .flat_map(|p| [p.span.0.0, p.span.1.0])
+            .chain([hybrid_ends])
             .collect();
         edges.sort_by(f64::total_cmp);
-        // Each span's ends, the gaps between them and both sides: every set an age can see.
+        // Each span's ends, the gaps between them and both sides, and the hybrid's last year
+        // and just past it: every set an age can see, with its table.
         let mut probes = edges.clone();
         probes.extend(edges.windows(2).map(|w| 0.5 * (w[0] + w[1])));
         if let (Some(&lo), Some(&hi)) = (edges.first(), edges.last()) {
-            probes.extend([lo - 1.0, hi + 1.0]);
+            probes.extend([lo - 1.0, hi + 1.0, hybrid_ends + 1e-6]);
         }
-        let mut eras: Vec<(Vec<usize>, OnceLock<CourseLines>)> = Vec::new();
+        let mut eras: Vec<Slot> = Vec::new();
         for age in probes {
-            let set = running_at(YearsBp(age));
-            if !eras.iter().any(|(k, _)| *k == set) {
-                eras.push((set, OnceLock::new()));
+            let age = YearsBp(age);
+            let key = (super::today_rivers::uses_hybrid(age), running_at(age));
+            if !eras.iter().any(|(h, k, _)| (*h, k) == (key.0, &key.1)) {
+                eras.push((key.0, key.1, OnceLock::new()));
             }
-        }
-        if !eras.iter().any(|(k, _)| k.is_empty()) {
-            eras.push((Vec::new(), OnceLock::new()));
         }
         eras
     })
@@ -334,6 +338,22 @@ mod tests {
                 p.river.name
             );
         }
+    }
+
+    /// In 1776 the modern hybrid's lines follow the Yellow River's course to the Yellow Sea
+    /// past Xuzhou; from 1857 they are today's.
+    #[test]
+    fn the_hybrids_lines_follow_its_past_courses() {
+        let lines = course_lines_at(YearsBp(250.0));
+        assert!(!std::ptr::eq(lines, shipped_course_lines()));
+        assert!(std::ptr::eq(
+            course_lines_at(YearsBp(169.0)),
+            shipped_course_lines()
+        ));
+        // Two points of the bed, above and below Xuzhou.
+        let (a, b) = (dir(34.361, 116.964), dir(34.2, 117.316));
+        assert!(lines.between(a, b).is_some());
+        assert!(shipped_course_lines().between(a, b).is_none());
     }
 
     #[test]

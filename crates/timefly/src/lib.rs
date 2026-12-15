@@ -370,7 +370,9 @@ pub fn app(
     app.add_plugins(ShotRestorePlugin);
     // Plain play makes sound; the benches, headless tools and capture tours stay silent.
     if audio::plays_sound(&args, bench.is_some()) {
-        app.add_plugins(audio::SoundPlugin);
+        app.add_plugins(audio::SoundPlugin {
+            ambient: args.ambient,
+        });
     }
     #[cfg(not(target_arch = "wasm32"))]
     app.add_systems(Startup, task_pools::log_sizes(pool_sizes));

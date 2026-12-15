@@ -275,7 +275,12 @@ mod tests {
     #[test]
     fn semuc_champey_keeps_seven_descending_turquoise_pools() {
         for lod in [Lod::Full, Lod::Mid, Lod::Far] {
-            let m = super::super::models::build("semuc_champey", &Default::default(), lod).unwrap();
+            let m = super::super::models::build(
+                &super::super::models::parse("semuc_champey", serde_json::json!({})),
+                &crate::landmarks::Seat::default(),
+                lod,
+            )
+            .unwrap();
             let mut colours = m.meshes();
             FEED.assert_connected(&colours, &WATER, SECTIONS[0][3], true);
             SPILL.assert_connected(&colours, &WATER, SECTIONS[6][3], false);

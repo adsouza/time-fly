@@ -19,8 +19,9 @@
 //!   upstream along `+x` to the dam (`upper_head_m`: `[length, top]`).
 
 use bevy::prelude::*;
-use serde::Deserialize;
-use serde_json::{Map, Value};
+use timefly_core::landmarks::params::bridges::{
+    DamSection as Section, GravityDam, SectionKind as Kind, ShipLift,
+};
 
 use super::models::{Lod, Model};
 use super::parts::{block, slab};
@@ -55,57 +56,19 @@ const INTAKE_M: f32 = 45.0;
 /// The most sections a dam may list.
 const MAX_SECTIONS: usize = 40;
 
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-enum Kind {
-    Solid,
-    Spillway,
-    Powerhouse,
-}
+/// A gravity dam as its stage gives it, once checked ([`Dam::from_params`]).
+struct Dam(GravityDam);
 
-/// A stretch of the dam along `x` from `from_m` to `to_m`: for a spillway, its `bays`; for a
-/// powerhouse, its `units`.
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Section {
-    from_m: f32,
-    to_m: f32,
-    kind: Kind,
-    #[serde(default)]
-    bays: u32,
-    #[serde(default)]
-    units: u32,
-}
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Dam {
-    height_m: f32,
-    crest_width_m: f32,
-    base_width_m: f32,
-    #[serde(default)]
-    footing_m: f32,
-    /// Where (m) the upstream face stands across the footprint, which is centred on the dam
-    /// and its powerhouses rather than on the face.
-    #[serde(default)]
-    face_z_m: f32,
-    /// The spillway's crest over the riverbed (m).
-    #[serde(default)]
-    spill_m: Option<f32>,
-    /// A powerhouse hall's `[depth, height]` (m) from the dam's toe.
-    #[serde(default)]
-    powerhouse_m: Option<[f32; 2]>,
-    sections: Vec<Section>,
-    /// The drawn ground's height at the footprint's two ends, which the shell adds to every
-    /// fixed landmark's params. The dam stands on its own footing, so it goes unused, but
-    /// refusing it would leave the dam undrawn in the game.
-    #[serde(default, rename = "approach_end_m")]
-    _approach_end_m: Option<[f32; 2]>,
+impl std::ops::Deref for Dam {
+    type Target = GravityDam;
+    fn deref(&self) -> &GravityDam {
+        &self.0
+    }
 }
 
 impl Dam {
-    fn from_params(params: &Map<String, Value>) -> Option<Dam> {
-        let d: Dam = serde_json::from_value(Value::Object(params.clone())).ok()?;
+    fn from_params(params: &GravityDam) -> Option<Dam> {
+        let d = Dam(params.clone());
         let has = |k| d.sections.iter().any(|s| s.kind == k);
         let ok = d.height_m > CREST_PLUMB_M
             && d.crest_width_m > 0.0
@@ -279,7 +242,7 @@ fn powerhouse(m: &mut Model, d: &Dam, s: &Section, lod: Lod) {
 }
 
 /// A gravity dam: see the module's notes.
-pub fn gravity_dam(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
+pub fn gravity_dam(params: &GravityDam, lod: Lod) -> Option<Model> {
     let d = Dam::from_params(params)?;
     let mut m = Model::default();
     let h = d.height_m;
@@ -322,22 +285,8 @@ pub fn gravity_dam(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     Some(m)
 }
 
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Lift {
-    towers_m: [f32; 3],
-    chamber_m: [f32; 3],
-    chamber_at_m: f32,
-    #[serde(default)]
-    upper_head_m: Option<[f32; 2]>,
-    /// Added by the shell on fixed ground, as for the dam; unused here.
-    #[serde(default, rename = "approach_end_m")]
-    _approach_end_m: Option<[f32; 2]>,
-}
-
 /// A ship lift: see the module's notes.
-pub fn ship_lift(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let l: Lift = serde_json::from_value(Value::Object(params.clone())).ok()?;
+pub fn ship_lift(l: &ShipLift, lod: Lod) -> Option<Model> {
     let [len, wide, high] = l.towers_m;
     let [cl, cw, cd] = l.chamber_m;
     let ok = [len, wide, high, cl, cw, cd]

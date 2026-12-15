@@ -198,6 +198,31 @@ pub struct RockTiles {
 }
 
 impl RockTiles {
+    /// Follows the region: drops the tiles when the snapshot changes or a new grid arrives,
+    /// and waits (false) while the changed snapshot's grid is not yet the view's.
+    fn follow(
+        &mut self,
+        grid: &Arc<RegionGrid>,
+        changed_to: Option<RegionSpec>,
+        commands: &mut Commands,
+    ) -> bool {
+        if let Some(spec) = changed_to
+            && self.grid.as_ref().is_none_or(|g| g.spec != spec)
+        {
+            self.clear(commands);
+            self.awaiting = (grid.spec != spec).then_some(spec);
+        }
+        if self.awaiting.is_some_and(|spec| grid.spec != spec) {
+            return false;
+        }
+        self.awaiting = None;
+        if !self.grid.as_ref().is_some_and(|g| Arc::ptr_eq(g, grid)) {
+            self.clear(commands);
+            self.grid = Some(grid.clone());
+        }
+        true
+    }
+
     fn clear(&mut self, commands: &mut Commands) {
         for (_, t) in self.shown.drain() {
             commands.entity(t.entity).despawn();
@@ -447,6 +472,53 @@ fn sync_rock_materials(
     }
 }
 
+/// Spawns a placed tile: its anchor and one mesh per feature, wet or dry rock.
+fn spawn_tile(
+    commands: &mut Commands,
+    meshes: &mut Assets<Mesh>,
+    rock: &RockMaterials,
+    key: (i64, i64),
+    built: Vec<BuiltFeature>,
+    frame: u64,
+) -> ShownTile {
+    let rect = rock_tile_rect(key.0, key.1);
+    let anchor = DVec3::new(rect.min_m[0], 0.0, rect.min_m[1]);
+    let triangles = built.iter().map(|b| b.mesh.indices.len() / 3).sum();
+    let entity = commands
+        .spawn((
+            Name::new("Rock tile"),
+            ScatterAnchor { local_m: anchor },
+            Transform::default(),
+            Visibility::default(),
+        ))
+        .id();
+    for b in built.iter().filter(|b| !b.mesh.indices.is_empty()) {
+        let (wet, tag) = rock_tag(&b.feature);
+        let material = if wet { &rock.wet } else { &rock.dry };
+        commands.spawn((
+            Name::new("Rock feature"),
+            Mesh3d(meshes.add(rock_mesh(&b.feature, &b.mesh))),
+            MeshMaterial3d(material.clone()),
+            MeshTag::new(tag),
+            rock_transform(&b.feature, anchor),
+            NotShadowCaster,
+            RenderLayers::layer(TERRAIN_LAYER),
+            ChildOf(entity),
+        ));
+    }
+    ShownTile {
+        entity,
+        features: built.into_iter().map(|b| b.feature).collect(),
+        triangles,
+        last_needed: frame,
+    }
+}
+
+/// The needed tiles, nearest first, that are neither shown nor being placed.
+fn unplaced(needed: &[(i64, i64)], known: impl Fn(&(i64, i64)) -> bool) -> Vec<(i64, i64)> {
+    needed.iter().copied().filter(|k| !known(k)).collect()
+}
+
 /// Streams the rock tiles round the camera (module docs).
 #[allow(clippy::too_many_arguments)]
 pub fn stream_rock_tiles(
@@ -474,13 +546,7 @@ pub fn stream_rock_tiles(
         return;
     };
     let Some(rock) = rock else { return };
-    if let Some(spec) = changed_to
-        && tiles.grid.as_ref().is_none_or(|g| g.spec != spec)
-    {
-        tiles.clear(&mut commands);
-        tiles.awaiting = (view.grid.spec != spec).then_some(spec);
-    }
-    if tiles.awaiting.is_some_and(|spec| view.grid.spec != spec) {
+    if !tiles.follow(&view.grid, changed_to, &mut commands) {
         publish(
             tiles,
             &mut stats,
@@ -488,15 +554,6 @@ pub fn stream_rock_tiles(
             before != tiles.shown.len(),
         );
         return;
-    }
-    tiles.awaiting = None;
-    if !tiles
-        .grid
-        .as_ref()
-        .is_some_and(|g| Arc::ptr_eq(g, &view.grid))
-    {
-        tiles.clear(&mut commands);
-        tiles.grid = Some(view.grid.clone());
     }
     tiles.frame += 1;
     let frame = tiles.frame;
@@ -536,43 +593,11 @@ pub fn stream_rock_tiles(
         if !keep.contains(&key) {
             continue;
         }
-        let rect = rock_tile_rect(key.0, key.1);
-        let anchor = DVec3::new(rect.min_m[0], 0.0, rect.min_m[1]);
-        let triangles = built.iter().map(|b| b.mesh.indices.len() / 3).sum();
         if stats.measure {
             stats.mesh_ms.extend(built.iter().map(|b| b.ms));
         }
-        let entity = commands
-            .spawn((
-                Name::new("Rock tile"),
-                ScatterAnchor { local_m: anchor },
-                Transform::default(),
-                Visibility::default(),
-            ))
-            .id();
-        for b in built.iter().filter(|b| !b.mesh.indices.is_empty()) {
-            let (wet, tag) = rock_tag(&b.feature);
-            let material = if wet { &rock.wet } else { &rock.dry };
-            commands.spawn((
-                Name::new("Rock feature"),
-                Mesh3d(meshes.add(rock_mesh(&b.feature, &b.mesh))),
-                MeshMaterial3d(material.clone()),
-                MeshTag::new(tag),
-                rock_transform(&b.feature, anchor),
-                NotShadowCaster,
-                RenderLayers::layer(TERRAIN_LAYER),
-                ChildOf(entity),
-            ));
-        }
-        tiles.shown.insert(
-            key,
-            ShownTile {
-                entity,
-                features: built.into_iter().map(|b| b.feature).collect(),
-                triangles,
-                last_needed: frame,
-            },
-        );
+        let tile = spawn_tile(&mut commands, &mut meshes, &rock, key, built, frame);
+        tiles.shown.insert(key, tile);
         changed = true;
     }
     // Tiles out of reach go; placements no longer needed are dropped (a task with it).
@@ -587,10 +612,9 @@ pub fn stream_rock_tiles(
     changed |= tiles.shown.len() != shown_before;
     tiles.placing.retain(|key, _| needed.contains(key));
     // New placements, nearest first.
-    for &key in &needed {
-        if tiles.shown.contains_key(&key) || tiles.placing.contains_key(&key) {
-            continue;
-        }
+    for key in unplaced(&needed, |k| {
+        tiles.shown.contains_key(k) || tiles.placing.contains_key(k)
+    }) {
         let in_flight = matches!(settings.mode, GenMode::Parallel)
             && cfg!(not(target_arch = "wasm32"))
             && tiles.placing.len() >= MAX_ROCK_TILES_IN_FLIGHT;

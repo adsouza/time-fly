@@ -1,5 +1,29 @@
 use super::*;
+use crate::landmarks::models::ShippedJson;
+use serde_json::{Map, Value};
 use timefly_core::landmarks::table::{Entry, shipped};
+
+/// [`super::talud_tablero`] from JSON params, `None` where they don't parse.
+fn talud_tablero(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, _) = crate::landmarks::models::from_json(p)?;
+    super::talud_tablero(&t, lod)
+}
+
+/// The stage's parsed site, as the table loaded it.
+fn site(p: &timefly_core::landmarks::params::Params) -> &Site {
+    crate::landmarks::models::typed!(*p, TaludTablero)
+}
+
+/// The site from JSON params, `None` where they don't parse or fail its checks.
+fn site_of(p: &Map<String, Value>) -> Option<Site> {
+    let (s, _) = crate::landmarks::models::from_json(p)?;
+    valid(&s).then_some(s)
+}
+
+/// [`summit`] of JSON params.
+fn summit_of(p: &Map<String, Value>) -> Option<f32> {
+    summit(&site_of(p)?)
+}
 
 fn teotihuacan() -> Vec<&'static Entry> {
     let v: Vec<_> = shipped()
@@ -25,8 +49,7 @@ fn params(id: &str, from: i32) -> Map<String, Value> {
         .iter()
         .find(|s| s.from == from)
         .expect("that stage")
-        .params
-        .clone()
+        .json()
 }
 
 fn top(m: &Model) -> f32 {
@@ -48,7 +71,7 @@ fn every_stage_builds_inside_its_footprint() {
         let [l, w] = e.footprint.rect;
         for s in &e.stages {
             for lod in [Lod::Full, Lod::Mid, Lod::Far] {
-                let m = talud_tablero(&s.params, lod)
+                let m = talud_tablero(&s.json(), lod)
                     .unwrap_or_else(|| panic!("{} {} builds", e.id, s.from));
                 assert!(
                     m.triangles().flatten().all(|p| f64::from(p.x.abs()) <= l / 2.0
@@ -57,7 +80,7 @@ fn every_stage_builds_inside_its_footprint() {
                     e.id,
                     s.from
                 );
-                assert!((top(&m) - summit(&s.params).unwrap()).abs() < 0.01);
+                assert!((top(&m) - summit(site(&s.params)).unwrap()).abs() < 0.01);
             }
         }
     }
@@ -65,9 +88,9 @@ fn every_stage_builds_inside_its_footprint() {
 
 #[test]
 fn the_sun_stands_to_its_surveyed_tiers_and_slumps_as_a_ruin() {
-    let built = summit(&params("teotihuacan-sun", 200)).unwrap();
-    let ruin = summit(&params("teotihuacan-sun", 550)).unwrap();
-    let rebuilt = summit(&params("teotihuacan-sun", 1905)).unwrap();
+    let built = summit_of(&params("teotihuacan-sun", 200)).unwrap();
+    let ruin = summit_of(&params("teotihuacan-sun", 550)).unwrap();
+    let rebuilt = summit_of(&params("teotihuacan-sun", 1905)).unwrap();
     // About 75 m with its temple; 65 m as rebuilt (the 3D survey's top tier); lower, rounded
     // and bare of its stair and temple in between.
     assert!((built - 75.0).abs() < 0.01, "{built}");
@@ -87,7 +110,7 @@ fn the_sun_stands_to_its_surveyed_tiers_and_slumps_as_a_ruin() {
 
 #[test]
 fn the_feathered_serpent_wears_its_heads_close_up_and_the_adosada_from_350() {
-    let site = |from| Site::from_params(&params("teotihuacan-ciudadela", from)).unwrap();
+    let site = |from| site_of(&params("teotihuacan-ciudadela", from)).unwrap();
     let fs = |s: &Site| s.pyramids.iter().filter(|p| p.heads_m.is_some()).count();
     assert_eq!(fs(&site(200)), 1);
     // The Adosada joins the pyramids in front of it.
@@ -109,7 +132,7 @@ fn the_avenue_steps_down_its_cross_walls() {
         .into_iter()
         .filter(|e| e.id.starts_with("teotihuacan-avenue-") && e.id != "teotihuacan-avenue-south")
     {
-        let s = Site::from_params(&e.stages[0].params).unwrap();
+        let s = site(&e.stages[0].params);
         assert_eq!(s.walls.len(), 1, "{}", e.id);
         let w = &s.walls[0];
         // Across the avenue at the section's downhill (southern) end, reaching below it.
@@ -164,7 +187,7 @@ fn every_chichen_stage_builds_inside_its_footprint() {
         let [l, w] = e.footprint.rect;
         for s in &e.stages {
             for lod in [Lod::Full, Lod::Mid, Lod::Far] {
-                let m = talud_tablero(&s.params, lod)
+                let m = talud_tablero(&s.json(), lod)
                     .unwrap_or_else(|| panic!("{} {} builds", e.id, s.from));
                 assert!(
                     m.triangles().flatten().all(|p| f64::from(p.x.abs()) <= l / 2.0
@@ -174,12 +197,12 @@ fn every_chichen_stage_builds_inside_its_footprint() {
                     s.from
                 );
                 assert!(
-                    (top(&m) - summit(&s.params).unwrap()).abs() < 0.01,
+                    (top(&m) - summit(site(&s.params)).unwrap()).abs() < 0.01,
                     "{} {} {lod:?}: {} vs {}",
                     e.id,
                     s.from,
                     top(&m),
-                    summit(&s.params).unwrap()
+                    summit(site(&s.params)).unwrap()
                 );
                 assert!(m.triangles().count() < 60_000, "{} {}", e.id, s.from);
             }
@@ -192,10 +215,10 @@ fn el_castillo_stands_to_its_surveyed_thirty_metres_in_every_stage() {
     // Nine bodies of 2.66 m to 23.94 m and the temple to 30 m, the survey's tiers; its stone
     // temple outlasted the forest.
     for s in &entry("chichen-itza").stages {
-        let top = summit(&s.params).unwrap();
+        let top = summit(site(&s.params)).unwrap();
         assert!((top - 30.0).abs() < 0.01, "{}: {top}", s.from);
     }
-    let site = Site::from_params(&params("chichen-itza", 1936)).unwrap();
+    let site = site_of(&params("chichen-itza", 1936)).unwrap();
     let castillo = site
         .pyramids
         .iter()
@@ -221,14 +244,14 @@ fn the_warriors_are_rebuilt_first_and_the_rest_by_the_thirties() {
 
 #[test]
 fn colonnades_fall_to_stubs_and_the_caracol_loses_its_dome() {
-    let plain = Site::from_params(&params("chichen-itza", 1000)).unwrap();
+    let plain = site_of(&params("chichen-itza", 1000)).unwrap();
     let c = &plain.columns[0];
     let mut built = Model::default();
     colonnade(&mut built, c, Finish::Plaster, Palette::Maya);
     let mut fallen = Model::default();
     colonnade(&mut fallen, c, Finish::Overgrown, Palette::Maya);
     assert!(top(&fallen) < top(&built) - 2.0);
-    let south = Site::from_params(&params("chichen-itza-south", 900)).unwrap();
+    let south = site_of(&params("chichen-itza-south", 900)).unwrap();
     let t = &south.towers[0];
     let mut domed = Model::default();
     tower(&mut domed, t, Finish::Plaster, Palette::Maya);
@@ -240,7 +263,7 @@ fn colonnades_fall_to_stubs_and_the_caracol_loses_its_dome() {
 
 #[test]
 fn the_osario_comes_with_998_and_the_carnegie_digs_before_the_akab_dzib() {
-    let site = |from| Site::from_params(&params("chichen-itza-south", from)).unwrap();
+    let site = |from| site_of(&params("chichen-itza-south", from)).unwrap();
     assert_eq!(site(998).pyramids.len(), site(900).pyramids.len() + 4);
     let own = |s: &Site| s.pyramids.iter().filter(|p| p.finish.is_some()).count();
     assert_eq!(own(&site(1100)), 0);

@@ -16,10 +16,11 @@
 //! shells to a share of the roof's height, then the glass.
 
 use bevy::prelude::*;
-use serde_json::{Map, Value};
+use timefly_core::landmarks::params::modern::{
+    Mouth as CoreMouth, ShellHouse as ShellParams, ShellSite,
+};
 
-use super::bridges::pair;
-use super::models::{Lod, Model, num, text};
+use super::models::{Lod, Model};
 use super::parts::{block, face, prism};
 use crate::geometry::Builder;
 
@@ -148,70 +149,47 @@ struct ShellHouse {
     glass: bool,
 }
 
-fn share(params: &Map<String, Value>, key: &str) -> Option<f32> {
-    match params.get(key) {
-        None => Some(1.0),
-        Some(v) => {
-            let s = v.as_f64()? as f32;
-            (0.0..=1.0).contains(&s).then_some(s)
-        }
-    }
+/// A share of the whole (1 where the stage gives none), if it lies in `0..=1`.
+fn share(s: Option<f32>) -> Option<f32> {
+    let s = s.unwrap_or(1.0);
+    (0.0..=1.0).contains(&s).then_some(s)
 }
 
-fn points(v: &Value) -> Option<Vec<Vec2>> {
-    v.as_array()?
-        .iter()
-        .map(|p| {
-            let p = p.as_array()?;
-            match p.as_slice() {
-                [x, z] => Some(Vec2::new(x.as_f64()? as f32, z.as_f64()? as f32)),
-                _ => None,
-            }
-        })
-        .collect()
+fn points(v: &[[f32; 2]]) -> Vec<Vec2> {
+    v.iter().copied().map(Vec2::from).collect()
 }
 
 impl ShellHouse {
-    fn from_params(params: &Map<String, Value>) -> Option<ShellHouse> {
-        let site = match text(params, "site") {
-            None | Some("house") => Site::House,
-            Some("fort") => Site::Fort,
-            Some("depot") => Site::Depot,
-            _ => return None,
+    fn from_params(params: &ShellParams) -> Option<ShellHouse> {
+        let site = match params.site {
+            ShellSite::House => Site::House,
+            ShellSite::Fort => Site::Fort,
+            ShellSite::Depot => Site::Depot,
         };
-        let podium = points(params.get("podium_m")?)?;
-        let point = match params.get("point_m") {
-            None => None,
-            Some(p) => Some(points(p)?),
-        };
-        let podium_h = num(params, "podium_height_m")?;
-        let radius = num(params, "sphere_radius_m")?;
+        let podium = points(&params.podium_m);
+        let point = params.point_m.as_deref().map(points);
+        let podium_h = params.podium_height_m;
+        let radius = params.sphere_radius_m;
         let halls: Vec<Hall> = params
-            .get("halls")?
-            .as_array()?
+            .halls
             .iter()
-            .map(|h| {
-                let h = h.as_object()?;
-                Some(Hall {
-                    at: Vec2::from(pair(h, "at_m")?),
-                    yaw: num(h, "yaw_deg")?.to_radians(),
-                })
+            .map(|h| Hall {
+                at: Vec2::from(h.at_m),
+                yaw: h.yaw_deg.to_radians(),
             })
-            .collect::<Option<_>>()?;
+            .collect();
         let mut halves = Vec::new();
-        for s in params.get("shells")?.as_array()? {
-            let s = s.as_object()?;
-            let hall = *halls.get(num(s, "hall")? as usize)?;
-            let [s0, s1] = pair(s, "ridge_m")?;
-            let [h0, h1] = pair(s, "heights_m")?;
-            let [ps, pt] = pair(s, "pedestal_m")?;
+        for s in &params.shells {
+            let hall = *halls.get(s.hall as usize)?;
+            let [s0, s1] = s.ridge_m;
+            let [h0, h1] = s.heights_m;
+            let [ps, pt] = s.pedestal_m;
             if !(s0 < s1 && h0 > podium_h && h1 > podium_h && pt > 0.0) {
                 return None;
             }
-            let mouth = match text(s, "mouth") {
-                None | Some("glass") => Mouth::Glass,
-                Some("louvre") => Mouth::Louvre,
-                _ => return None,
+            let mouth = match s.mouth {
+                CoreMouth::Glass => Mouth::Glass,
+                CoreMouth::Louvre => Mouth::Louvre,
             };
             for side in [-1.0f32, 1.0] {
                 let corners = [
@@ -230,8 +208,8 @@ impl ShellHouse {
             }
         }
         let old = (
-            Vec2::from(pair(params, "old_at_m").unwrap_or([0.0, 0.0])),
-            Vec2::from(pair(params, "old_size_m").unwrap_or([60.0, 60.0])),
+            Vec2::from(params.old_at_m.unwrap_or([0.0, 0.0])),
+            Vec2::from(params.old_size_m.unwrap_or([60.0, 60.0])),
         );
         let house = ShellHouse {
             site,
@@ -240,9 +218,9 @@ impl ShellHouse {
             podium_h,
             halves,
             old,
-            podium_built: share(params, "podium_built")?,
-            shells_built: share(params, "shells_built")?,
-            glass: params.get("glass").map_or(Some(true), Value::as_bool)?,
+            podium_built: share(params.podium_built)?,
+            shells_built: share(params.shells_built)?,
+            glass: params.glass,
         };
         let valid = house.podium.len() >= 3
             && house.podium.iter().all(|p| p.is_finite())
@@ -284,7 +262,7 @@ impl ShellHouse {
 /// `glass` (false before the walls are hung). For what stood before: `site` (`fort` or
 /// `depot`), with `old_at_m` and `old_size_m`. `point_m`, if given, outlines the land the
 /// house stands on, drawn out of the water at every stage.
-pub fn shell_house(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
+pub fn shell_house(params: &ShellParams, lod: Lod) -> Option<Model> {
     let h = ShellHouse::from_params(params)?;
     let mut m = Model::default();
     match h.site {

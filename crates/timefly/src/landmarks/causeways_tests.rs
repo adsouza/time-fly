@@ -1,4 +1,12 @@
 use super::*;
+use crate::landmarks::models::ShippedJson;
+use serde_json::{Map, Value};
+
+/// [`super::causeway`] from JSON params, `None` where they don't parse.
+fn causeway(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, seat) = crate::landmarks::models::from_json(p)?;
+    super::causeway(&t, &seat, lod)
+}
 
 fn entry() -> &'static timefly_core::landmarks::table::Entry {
     timefly_core::landmarks::table::shipped()
@@ -14,8 +22,7 @@ fn stage(year: i32) -> Map<String, Value> {
         .iter()
         .find(|s| s.from == year)
         .expect("a stage from that year")
-        .params
-        .clone()
+        .json()
 }
 
 fn hits(m: &Model, p: Vec3) -> bool {
@@ -29,9 +36,13 @@ fn the_causeway_runs_from_the_mount_to_the_mainland_and_ramps_to_its_ground() {
     let [l, _] = entry().footprint.rect;
     for year in [1879, 2014] {
         let mut p = stage(year);
-        let original = Causeway::from_params(&p).unwrap();
+        let original = crate::landmarks::models::from_json(&p)
+            .and_then(|(t, seat)| Causeway::from_params(&t, &seat))
+            .unwrap();
         p.insert("approach_end_m".into(), serde_json::json!([0.5, 7.0]));
-        let c = Causeway::from_params(&p).unwrap();
+        let c = crate::landmarks::models::from_json(&p)
+            .and_then(|(t, seat)| Causeway::from_params(&t, &seat))
+            .unwrap();
         let (first, last) = (c.course[0], *c.course.last().unwrap());
         assert!(f64::from(first.x) <= -l / 2.0 + 20.0 && f64::from(last.x) >= l / 2.0 - 5.0);
         // Ends on the footprint's centre line, where the shell samples the drawn ground.
@@ -50,7 +61,9 @@ fn the_causeway_runs_from_the_mount_to_the_mainland_and_ramps_to_its_ground() {
 
 #[test]
 fn the_2014_road_crosses_on_a_bridge_of_piles_east_of_the_old_line() {
-    let c = Causeway::from_params(&stage(2014)).unwrap();
+    let c = crate::landmarks::models::from_json(&stage(2014))
+        .and_then(|(t, seat)| Causeway::from_params(&t, &seat))
+        .unwrap();
     let (a, b) = c.jetty.unwrap();
     let length: f32 = c.course[a..=b]
         .windows(2)

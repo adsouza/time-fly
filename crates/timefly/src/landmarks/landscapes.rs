@@ -2,14 +2,13 @@
 //! phase and level of detail. Concave shores and ramparts retain their open waterways.
 use bevy::{math::DVec2, prelude::*};
 use serde::Deserialize;
-use serde_json::{Map, Value};
 use std::{collections::HashMap, sync::LazyLock};
-use timefly_core::deep_time::CalendarYear;
 
-use super::models::{Collider, Lod, Model, text};
-use super::pagan::GroundGrid;
+use super::models::{Collider, Lod, Model};
 use super::parts::prism;
+use super::{GroundGrid, Seat};
 use crate::geometry::Builder;
+use timefly_core::landmarks::params::sites::Landscape;
 
 #[derive(Deserialize)]
 struct Layer {
@@ -72,14 +71,12 @@ pub(super) fn solid_spans(outline: &[Vec2], floor: f32, top: f32, out: &mut Vec<
     }
 }
 
-pub(super) fn landscape(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let name = text(params, "site")?;
+pub(super) fn landscape(st: &Landscape, seat: &Seat, lod: Lod) -> Option<Model> {
+    let name = st.site.as_str();
     let layers = SITES.get(name)?;
-    let terrain: Option<GroundGrid> = params
-        .get("ground_grid_m")
-        .and_then(|v| serde_json::from_value(v.clone()).ok());
+    let terrain = seat.ground.as_ref();
     let shift = |x: f32, z: f32| {
-        terrain.as_ref().map_or(0., |grid| {
+        terrain.map_or(0., |grid| {
             let reference = if name == "batad" {
                 BATAD_GROUND.at(x, z)
             } else {
@@ -88,7 +85,7 @@ pub(super) fn landscape(params: &Map<String, Value>, lod: Lod) -> Option<Model> 
             grid.at(x, z) - reference
         })
     };
-    let year = CalendarYear(params.get("phase")?.as_i64()? as i32);
+    let year = st.phase;
     let detail = match lod {
         Lod::Far => 0,
         Lod::Mid => 1,
@@ -141,13 +138,13 @@ impl PaddySurface {
 
     pub(super) fn at_site(
         placed: &timefly_core::landmarks::Placed,
-        params: &Map<String, Value>,
+        seat: &Seat,
         base: f64,
     ) -> Option<Self> {
         if placed.entry.id != "banaue" {
             return None;
         }
-        let grid: GroundGrid = serde_json::from_value(params.get("ground_grid_m")?.clone()).ok()?;
+        let grid = seat.ground.as_ref()?;
         let mut result = Self {
             origin: placed.centre,
             axis: placed.axis,
@@ -270,7 +267,12 @@ mod tests {
             for &phase in years {
                 let p = json!({"site":site,"phase":phase});
                 for lod in [Lod::Far, Lod::Mid, Lod::Full] {
-                    let model = landscape(p.as_object().unwrap(), lod).expect(site);
+                    let model = landscape(
+                        &serde_json::from_value(p.clone()).unwrap(),
+                        &Seat::default(),
+                        lod,
+                    )
+                    .expect(site);
                     assert!(!model.colliders.is_empty(), "{site} {phase}");
                     assert!(
                         model
@@ -299,7 +301,12 @@ mod tests {
         ] {
             let p = json!({"site":site,"phase":phase});
             for lod in [Lod::Far, Lod::Mid, Lod::Full] {
-                let m = landscape(p.as_object().unwrap(), lod).unwrap();
+                let m = landscape(
+                    &serde_json::from_value(p.clone()).unwrap(),
+                    &Seat::default(),
+                    lod,
+                )
+                .unwrap();
                 assert!(!m.colliders.is_empty(), "{site} {lod:?}");
                 assert!(
                     m.colliders

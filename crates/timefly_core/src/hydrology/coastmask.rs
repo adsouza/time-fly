@@ -473,8 +473,10 @@ pub(crate) mod harbours {
 /// shore, positive on land, on its own grid; islands narrower than about 100 m are left out.
 ///
 /// Unlike a harbour box, an island box only redraws the shore: it floods no higher ground
-/// ([`channel_ground_m`]), ends no rivers and joins no water across a texel's corner
-/// ([`harbour_bridge`]), which would cut a chain of keys running aslant at every step.
+/// ([`channel_ground_m`]) and joins no water across a texel's corner ([`harbour_bridge`]),
+/// which would cut a chain of keys running aslant at every step. It ends no rivers either,
+/// unless it gives a `river_mouth_m` ([`delta_water`]): a delta whose channels OpenStreetMap
+/// draws as tidal water.
 pub(crate) mod islands {
     use super::harbours::{Harbour, parse_boxes};
     use std::sync::OnceLock;
@@ -548,6 +550,47 @@ pub(crate) mod islands {
             .filter(|h| h.holds(lat, lon))
             .filter_map(|h| h.at(lat, lon))
             .max_by(|a, b| a.1.total_cmp(&b.1))
+    }
+
+    /// The island boxes (`data/hydrology/islands.json`, baked into `islands.bin` by
+    /// `packaging/bake_islands.py`): the game reads each box's `river_mouth_m`.
+    const ISLANDS_JSON: &str = include_str!("../../../../data/hydrology/islands.json");
+
+    /// The boxes whose water ends the rivers drawn into it: each box's bounds and its
+    /// `river_mouth_m`, for the boxes that give one.
+    fn river_mouths() -> &'static [([f64; 4], f64)] {
+        #[derive(serde::Deserialize)]
+        struct Config {
+            boxes: Vec<Row>,
+        }
+        #[derive(serde::Deserialize)]
+        struct Row {
+            bbox: [f64; 4],
+            #[serde(default)]
+            river_mouth_m: f64,
+        }
+        static MOUTHS: OnceLock<Vec<([f64; 4], f64)>> = OnceLock::new();
+        MOUTHS.get_or_init(|| {
+            let config: Config =
+                serde_json::from_str(ISLANDS_JSON).expect("the island boxes parse");
+            config
+                .boxes
+                .into_iter()
+                .filter(|b| b.river_mouth_m > 0.0)
+                .map(|b| (b.bbox, b.river_mouth_m))
+                .collect()
+        })
+    }
+
+    /// How far (m) into an island box's water a river drawn through it must run to end there,
+    /// at a point inside the bounds of a box that gives one (a delta's: the Indus's): `None`
+    /// elsewhere, where island boxes end no rivers.
+    pub(crate) fn river_mouth_m(lat: f64, lon: f64) -> Option<f64> {
+        let lon = (lon + 180.0).rem_euclid(360.0) - 180.0;
+        river_mouths()
+            .iter()
+            .find(|([w, s, e, n], _)| lat >= *s && lat <= *n && lon >= *w && lon <= *e)
+            .map(|&(_, m)| m)
     }
 
     /// [`shore_m`] by testing every box: what the index must agree with.
@@ -640,6 +683,26 @@ pub(crate) fn harbour_water(dir: RenderDir, year_ce: f64) -> bool {
     harbours::shore_m(lat, lon).is_some_and(|(fine, weight)| {
         weight > 0.5 && unmade(fine, lat, lon, year_ce) < -harbours::river_mouth_m(lat, lon)
     })
+}
+
+/// Whether a delta's island box (one with a [`islands::river_mouth_m`]) holds water at `dir`,
+/// with the box's weight past a half, at least that depth from its shore, where no harbour box
+/// holds the point: where a region's rivers end too (the river builder's `end_in_harbours`), in
+/// `year_ce`.
+///
+/// OpenStreetMap draws the Indus's last 30 km as tidal water between the mangrove islands, a
+/// channel a kilometre wide that bends where it bends; the pass's course, from lattice nodes
+/// 10 km apart, ran on beside it and across its bends as a second river over the land (the
+/// owner's bug shots at the Indus mouth, 2026-12-15).
+pub(crate) fn delta_water(dir: RenderDir, year_ce: f64) -> bool {
+    let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+    let Some(mouth_m) = islands::river_mouth_m(lat, lon) else {
+        return false;
+    };
+    harbours::shore_m(lat, lon).is_none()
+        && islands::shore_m(lat, lon).is_some_and(|(fine, weight)| {
+            weight > 0.5 && unmade(fine, lat, lon, year_ce) < -mouth_m
+        })
 }
 
 /// Whether a harbour box's land texel at `dir` joins harbour water that would otherwise meet
@@ -2124,6 +2187,50 @@ mod harbour_tests {
             })
             .collect();
         assert!(short.is_empty(), "too few islands: {short:?}");
+    }
+
+    /// The Indus delta draws OpenStreetMap's creeks and mangrove islands, not the coast mask's
+    /// slots one arcminute tall (the owner's bug shots at the Indus mouth, 2026-12-15): the
+    /// mangrove islands, mapped outside OSM's coastline as wetland, stand as land, the main
+    /// channel is tidal water that ends the Indus drawn into it, and island boxes without a
+    /// river mouth end no rivers.
+    #[test]
+    fn the_indus_delta_draws_its_creeks_and_ends_the_indus_in_its_channel() {
+        let dir = |lat: f64, lon: f64| geo_to_render(latlon_to_geo(lat, lon));
+        for (name, lat, lon) in [
+            ("Keti Bandar", 24.144, 67.451),
+            ("Thatta", 24.747, 67.924),
+            (
+                "the Indus delta's mangrove islands west of the mouth",
+                24.03,
+                67.40,
+            ),
+        ] {
+            assert!(
+                land_at(lat, lon),
+                "{name} ({lat}, {lon}) reads as water: {}",
+                land_metres(lat, lon, TODAY_CE)
+            );
+        }
+        for (name, lat, lon) in [
+            ("the Indus's mouth", 24.012, 67.458),
+            ("the Indus's tidal channel", 24.075, 67.58),
+            ("Sir Creek's mouth", 23.65, 68.2),
+        ] {
+            assert!(
+                !land_at(lat, lon),
+                "{name} ({lat}, {lon}) reads as land: {}",
+                land_metres(lat, lon, TODAY_CE)
+            );
+        }
+        assert!(delta_water(dir(24.075, 67.58), TODAY_CE));
+        // The coast mask filled the channel in: its sea reached the river only through slots
+        // a row of the mask tall, with straight shores and square corners.
+        assert!(land_units(24.075, 67.58) > 0.0);
+        // Dry land, and other island boxes' water, end no rivers.
+        assert!(!delta_water(dir(24.3, 67.7), TODAY_CE));
+        assert!(!delta_water(dir(22.0, 89.0), TODAY_CE));
+        assert_eq!(islands::river_mouth_m(25.0, -81.5), None);
     }
 
     /// Named islands across the boxes stand as land, and estuaries the coast mask draws inside

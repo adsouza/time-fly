@@ -1,4 +1,12 @@
 use super::*;
+use crate::landmarks::models::ShippedJson;
+use serde_json::{Map, Value};
+
+/// [`super::st_peters`] from JSON params, `None` where they don't parse.
+fn st_peters(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, _) = crate::landmarks::models::from_json(p)?;
+    super::st_peters(&t, lod)
+}
 
 fn entry() -> &'static timefly_core::landmarks::table::Entry {
     timefly_core::landmarks::table::shipped()
@@ -14,8 +22,7 @@ fn params(from: i32) -> Map<String, Value> {
         .iter()
         .find(|s| s.from == from)
         .expect("that stage")
-        .params
-        .clone()
+        .json()
 }
 
 fn top(m: &Model) -> f32 {
@@ -70,7 +77,7 @@ fn each_stage_draws_its_own_buildings() {
 fn everything_stands_within_the_footprint() {
     let [l, w] = entry().footprint.rect;
     for s in &entry().stages {
-        let m = st_peters(&s.params, Lod::Full).unwrap();
+        let m = st_peters(&s.json(), Lod::Full).unwrap();
         for p in m.triangles().flatten() {
             assert!(
                 p.x.abs() <= l as f32 / 2.0 && p.z.abs() <= w as f32 / 2.0,

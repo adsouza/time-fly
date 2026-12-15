@@ -85,15 +85,9 @@ pub(super) fn radial(t: f32, power: f32) -> Vec2 {
     d / (d.x.abs().powf(power) + d.y.abs().powf(power)).powf(power.recip())
 }
 
-pub(super) fn build(
-    id: &str,
-    plan: Plan,
-    half: Vec2,
-    params: &Map<String, Value>,
-    lod: Lod,
-) -> Model {
+pub(super) fn build(id: &str, plan: Plan, half: Vec2, params: &StadiumParams, lod: Lod) -> Model {
     let Plan(field, roof, exponent, heights, seats, face) = plan;
-    let power = num(params, "outline_power").unwrap_or(exponent);
+    let power = params.outline_power.unwrap_or(exponent);
     let (inner, inner_power) = match field {
         Field::Track => (Vec2::new(93., 47.), 2.55),
         Field::Cricket => (Vec2::new(88., 76.), 2.0),
@@ -199,7 +193,7 @@ pub(super) fn build(
     if field == Field::Baseball && !matches!(roof, Roof::Dome | Roof::Vault) {
         fields::outfield(&mut m, id, &bays, lod);
     }
-    roofs::draw(&mut m, id, roof, &bays, half, num(params, "height_m"), lod);
+    roofs::draw(&mut m, id, roof, &bays, half, params.height_m, lod);
     m.batch_flat_parts();
     m
 }

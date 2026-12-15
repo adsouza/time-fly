@@ -1,5 +1,13 @@
 use super::*;
 use crate::landmarks::models::Collider;
+use crate::landmarks::models::ShippedJson;
+use serde_json::{Map, Value};
+
+/// [`super::arch_bridge`] from JSON params, `None` where they don't parse.
+fn arch_bridge(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, seat) = crate::landmarks::models::from_json(p)?;
+    super::arch_bridge(&t, &seat, lod)
+}
 
 fn entry() -> &'static timefly_core::landmarks::table::Entry {
     timefly_core::landmarks::table::shipped()
@@ -16,8 +24,7 @@ fn stage(year: i32) -> Map<String, Value> {
         .iter()
         .find(|s| s.from == year)
         .expect("a stage from that year")
-        .params
-        .clone()
+        .json()
 }
 
 fn model(year: i32, lod: Lod) -> Model {
@@ -54,7 +61,9 @@ fn the_model_centres_on_its_whole_length_and_fits_its_footprint() {
     assert!(f64::from(hi.x - lo.x) <= entry().footprint.rect[0] + 0.5);
     assert!(f64::from(hi.z - lo.z) <= entry().footprint.rect[1] + 0.5);
     // The arch's summit is its top chord's crown.
-    let a = Arch::from_params(&stage(1932)).unwrap();
+    let a = crate::landmarks::models::from_json(&stage(1932))
+        .and_then(|(t, seat)| Arch::from_params(&t, &seat))
+        .unwrap();
     assert!(
         (hi.y - (a.top_crown + a.chord.y / 2.0)).abs() < 0.6,
         "{}",
@@ -64,7 +73,9 @@ fn the_model_centres_on_its_whole_length_and_fits_its_footprint() {
 
 #[test]
 fn the_road_runs_under_the_crown_and_the_arch_hangs_the_deck() {
-    let a = Arch::from_params(&stage(1932)).unwrap();
+    let a = crate::landmarks::models::from_json(&stage(1932))
+        .and_then(|(t, seat)| Arch::from_params(&t, &seat))
+        .unwrap();
     let m = model(1932, Lod::Full);
     let crown = a.shift;
     // Open air from just over the road to under the bottom chord, between the trusses.
@@ -94,7 +105,9 @@ fn the_road_runs_under_the_crown_and_the_arch_hangs_the_deck() {
 
 #[test]
 fn the_pylons_stand_behind_the_bearings_and_let_the_outer_lanes_through() {
-    let a = Arch::from_params(&stage(1932)).unwrap();
+    let a = crate::landmarks::models::from_json(&stage(1932))
+        .and_then(|(t, seat)| Arch::from_params(&t, &seat))
+        .unwrap();
     let m = model(1932, Lod::Full);
     let x = a.pylon_x + a.shift;
     let top = Vec3::new(x, a.pylon.z - 1.0, a.pylon_z);
@@ -111,7 +124,9 @@ fn the_pylons_stand_behind_the_bearings_and_let_the_outer_lanes_through() {
 
 #[test]
 fn the_stages_build_the_bridge_in_order() {
-    let a = Arch::from_params(&stage(1932)).unwrap();
+    let a = crate::landmarks::models::from_json(&stage(1932))
+        .and_then(|(t, seat)| Arch::from_params(&t, &seat))
+        .unwrap();
     let crown = a.shift;
     let high = |year| {
         any_in(

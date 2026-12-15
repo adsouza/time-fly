@@ -1,8 +1,10 @@
+use crate::landmarks::Seat;
 use serde_json::json;
 use timefly_core::landmarks::table::{GroundKind, shipped};
 
 use super::*;
 use crate::landmarks::models::build;
+use serde_json::{Map, Value};
 
 fn stage(cell: &str, extra: Value) -> Map<String, Value> {
     let mut p = json!({"site": "bagan", "cell": cell, "seed": 33, "ground_step_m": 40.0})
@@ -13,6 +15,12 @@ fn stage(cell: &str, extra: Value) -> Map<String, Value> {
         p.extend(e);
     }
     p
+}
+
+/// [`super::temple_field`] from JSON params, `None` where they don't parse.
+fn temple_field(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, seat) = crate::landmarks::models::from_json(p)?;
+    super::temple_field(&t, &seat, lod)
 }
 
 fn top(m: &Model) -> f32 {
@@ -125,9 +133,9 @@ fn the_shipped_cells_build_on_fixed_ground_with_cleared_spots() {
         let spots = e.footprint.spots_m.as_ref().expect("cleared spots");
         let [l, w] = e.footprint.rect;
         for s in &e.stages {
-            let cell = s.params["cell"].as_str().unwrap();
-            assert_eq!(spots.len(), site.cells[cell].len(), "{}", e.id);
-            let m = build(&s.model, &s.params, Lod::Full).expect("builds");
+            let cell = &crate::landmarks::models::typed!(s.params, TempleField).cell;
+            assert_eq!(spots.len(), site.cells[cell.as_str()].len(), "{}", e.id);
+            let m = build(&s.params, &Seat::default(), Lod::Full).expect("builds");
             // Every monument lies within the footprint.
             for v in m.triangles().flat_map(|t| t.into_iter()) {
                 assert!(

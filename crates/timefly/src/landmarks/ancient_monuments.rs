@@ -1,13 +1,13 @@
 //! Dated stepped monuments, drystone walls and earth figures. An outline includes
 //! its openings and the distance from each vertex to its edge, for a rounded bank.
+use super::Seat;
 use super::castles::{GOLD, PALE, STONE, block, round, segment, taper};
-use super::models::{Lod, Model, jitter, num, text};
-use super::pagan::GroundGrid;
+use super::models::{Lod, Model, jitter};
 use super::parts::face;
 use bevy::prelude::*;
 use serde::Deserialize;
-use serde_json::{Map, Value};
 use std::f32::consts::TAU;
+use timefly_core::landmarks::params::sites::SteppedEarthwork;
 
 #[derive(Deserialize)]
 struct Surface {
@@ -20,19 +20,14 @@ struct Outline {
     near: Surface,
     far: Surface,
 }
-fn mapped(m: &mut Model, params: &Map<String, Value>, site: &str, h: f32, lod: Lod) -> Option<()> {
+fn mapped(m: &mut Model, seat: &Seat, site: &str, h: f32, lod: Lod) -> Option<()> {
     let data = match site {
         "serpent" => include_str!("../../assets/landmarks/serpent-outline.json"),
         "zimbabwe" => include_str!("../../assets/landmarks/zimbabwe-outline.json"),
         _ => return None,
     };
     let shape: Outline = serde_json::from_str(data).ok()?;
-    let grid: Option<GroundGrid> = params
-        .get("ground_grid_m")
-        .map(|v| serde_json::from_value(v.clone()))
-        .transpose()
-        .ok()?;
-    let base = |x: f32, z: f32| grid.as_ref().map_or(0., |g| g.at(x, z));
+    let base = |x: f32, z: f32| seat.ground.as_ref().map_or(0., |g| g.at(x, z));
     let relief = |x: f32, z: f32, inset: f32| match site {
         "serpent" => 0.32 + h * (1. - (-inset * 0.68).exp()),
         // The largest standing portions of the circuit are on the southeast.
@@ -567,16 +562,15 @@ fn tikal_plaza(m: &mut Model, lod: Lod, phase: &str) {
         }
     }
 }
-pub fn build(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let site = text(params, "site")?;
-    let phase = text(params, "phase")?;
+pub fn build(params: &SteppedEarthwork, seat: &Seat, lod: Lod) -> Option<Model> {
+    let site = params.site.as_str();
+    let phase = params.phase.as_str();
     let mut m = Model::default();
     match site {
         "tikal-plaza" => tikal_plaza(&mut m, lod, phase),
         "tikal" => {
-            m = super::mesoamerica::talud_tablero(params.get("masonry")?.as_object()?, lod)?;
-            let [base, top, length, width]: [f32; 4] =
-                serde_json::from_value(params.get("roof_m")?.clone()).ok()?;
+            m = super::mesoamerica::talud_tablero(params.masonry.as_ref()?, lod)?;
+            let [base, top, length, width] = params.roof_m?;
             let p = Vec2::new(-2., 0.);
             let d = Vec2::new(length, width);
             let stone = if phase == "plaster" {
@@ -619,7 +613,7 @@ pub fn build(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
         "saqqara" => enclosure(&mut m, lod, phase == "ruin"),
         "cholula" => cholula(&mut m, lod, phase),
         "serpent" | "zimbabwe" => {
-            mapped(&mut m, params, site, num(params, "height_m")?, lod)?;
+            mapped(&mut m, seat, site, params.height_m?, lod)?;
             if site == "zimbabwe" {
                 zimbabwe(&mut m, lod, phase);
             }

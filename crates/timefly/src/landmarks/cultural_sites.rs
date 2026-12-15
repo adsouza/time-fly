@@ -4,9 +4,9 @@ use super::models::{Lod, Model};
 use super::parts::{battered, face, lathe, prism, solid};
 use crate::geometry::{oval, taper};
 use bevy::prelude::*;
-use serde_json::{Map, Value};
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
 use timefly_core::deep_time::CalendarYear;
+use timefly_core::landmarks::params::sites::SiteYear;
 
 type Colour = [u8; 3];
 const STONE: Colour = [208, 192, 160];
@@ -16,15 +16,15 @@ const METAL: Colour = [173, 183, 184];
 const GLASS: Colour = [89, 132, 150];
 const BRONZE: Colour = [173, 123, 57];
 
-pub(super) fn build(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let year = CalendarYear(i32::try_from(p.get("year")?.as_i64()?).ok()?);
+pub(super) fn build(p: &SiteYear, lod: Lod) -> Option<Model> {
+    let year = p.year;
     let mut m = Model::default();
     let n = match lod {
         Lod::Full => 32,
         Lod::Mid => 16,
         Lod::Far => 8,
     };
-    match p.get("site")?.as_str()? {
+    match p.site.as_str() {
         "pearl" => pearl(&mut m, year, n),
         "chambord" => chambord(&mut m, year, n),
         "arch" => gateway_arch(&mut m, year, n),
@@ -557,7 +557,7 @@ mod tests {
     use timefly_core::landmarks::table;
     fn model(site: &str, year: i32, lod: Lod) -> Model {
         let p = serde_json::json!({"site":site,"year":year});
-        build(p.as_object().unwrap(), lod).unwrap()
+        build(&serde_json::from_value(p).unwrap(), lod).unwrap()
     }
     fn top(m: &Model) -> f32 {
         m.triangles()
@@ -645,8 +645,12 @@ mod tests {
         {
             for stage in &e.stages {
                 for lod in [Lod::Full, Lod::Mid, Lod::Far] {
-                    let m = super::super::models::build(&stage.model, &stage.params, lod)
-                        .unwrap_or_else(|| panic!("{} {} {lod:?}", e.id, stage.model));
+                    let m = super::super::models::build(
+                        &stage.params,
+                        &crate::landmarks::Seat::default(),
+                        lod,
+                    )
+                    .unwrap_or_else(|| panic!("{} {} {lod:?}", e.id, stage.model()));
                     assert!(!m.colliders.is_empty(), "{}", e.id);
                     assert!(top(&m) > 0.);
                     assert!(m.triangles().flatten().all(Vec3::is_finite), "{}", e.id);

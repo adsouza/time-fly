@@ -9,9 +9,9 @@
 //! right, `+y` up from the pad.
 
 use bevy::prelude::*;
-use serde_json::{Map, Value};
+use timefly_core::landmarks::params::monuments::{Facing, MoaiRow, Pose as CorePose};
 
-use super::models::{Lod, Model, num, text};
+use super::models::{Lod, Model};
 use super::parts::{block, face};
 use crate::geometry::taper;
 
@@ -55,39 +55,19 @@ struct Row {
 }
 
 impl Row {
-    fn from_params(params: &Map<String, Value>) -> Option<Row> {
-        let floats = |key: &str| -> Option<Vec<f32>> {
-            params
-                .get(key)?
-                .as_array()?
-                .iter()
-                .map(|v| v.as_f64().map(|x| x as f32))
-                .collect()
+    fn from_params(params: &MoaiRow) -> Option<Row> {
+        let ahu = params.ahu_m;
+        let heights = params.moai_m.clone();
+        let wings = params.wings_m.map_or(Vec2::ZERO, Vec2::from);
+        let pukao: Vec<usize> = params.pukao.iter().map(|&i| i as usize).collect();
+        let pose = match params.pose {
+            CorePose::Standing => Pose::Standing,
+            CorePose::Toppled => Pose::Toppled,
+            CorePose::Scattered => Pose::Scattered,
         };
-        let ahu: [f32; 3] = floats("ahu_m")?.try_into().ok()?;
-        let heights = floats("moai_m")?;
-        let wings = match params.get("wings_m") {
-            None => Vec2::ZERO,
-            Some(_) => Vec2::from(<[f32; 2]>::try_from(floats("wings_m")?).ok()?),
-        };
-        let pukao: Vec<usize> = match params.get("pukao") {
-            None => Vec::new(),
-            Some(v) => v
-                .as_array()?
-                .iter()
-                .map(|i| i.as_u64().map(|i| i as usize))
-                .collect::<Option<_>>()?,
-        };
-        let pose = match text(params, "pose")? {
-            "standing" => Pose::Standing,
-            "toppled" => Pose::Toppled,
-            "scattered" => Pose::Scattered,
-            _ => return None,
-        };
-        let facing = match text(params, "face")? {
-            "right" => 1.0,
-            "left" => -1.0,
-            _ => return None,
+        let facing = match params.face {
+            Facing::Right => 1.0,
+            Facing::Left => -1.0,
         };
         let row = Row {
             ahu: Vec3::from(ahu),
@@ -109,8 +89,7 @@ impl Row {
                 .iter()
                 .all(|h| h.is_finite() && *h > 0.5 && *h < 25.0)
             && row.pukao.iter().all(|&i| i < n)
-            && row.ahu.x >= 2.0 * END_MARGIN_M
-            && num(params, "seed").is_none_or(f32::is_finite);
+            && row.ahu.x >= 2.0 * END_MARGIN_M;
         valid.then_some(row)
     }
 
@@ -211,9 +190,9 @@ fn wobble(seed: u32, k: u32) -> f32 {
 }
 
 /// Moai on their ahu from the parameters ([module docs](self)).
-pub fn moai_row(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
+pub fn moai_row(params: &MoaiRow, lod: Lod) -> Option<Model> {
     let row = Row::from_params(params)?;
-    let seed = num(params, "seed").unwrap_or(0.0) as u32;
+    let seed = params.seed;
     let mut m = Model::default();
     let Vec3 { x: l, y: ah, z: w } = row.ahu;
     // The ahu: a long platform of dressed basalt, set a little into its pad.

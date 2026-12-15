@@ -1,11 +1,11 @@
 //! Three neighbouring Shanghai skyscrapers. Profiles use metres in the landmark frame.
 use super::castles::{block, round, taper};
-use super::models::{Lod, Model, text};
+use super::models::{Lod, Model};
 use super::parts::{face, prism, prism_colliders, triangulate, wire};
 use bevy::prelude::*;
 use serde::Deserialize;
-use serde_json::{Map, Value};
 use std::sync::LazyLock;
+use timefly_core::landmarks::params::sites::SitePhase;
 
 type Colour = [u8; 3];
 const GLASS: Colour = [98, 139, 156];
@@ -335,9 +335,9 @@ fn jin_mao(m: &mut Model, lod: Lod) {
     );
 }
 
-pub(super) fn tower(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let site = text(params, "site")?;
-    let stage = text(params, "phase")?;
+pub(super) fn tower(st: &SitePhase, lod: Lod) -> Option<Model> {
+    let site = st.site.as_str();
+    let stage = st.phase.as_str();
     let mut m = Model::default();
     match (site, stage) {
         ("shanghai", "foundation") => foundation(&mut m, 82., false),
@@ -376,7 +376,11 @@ mod tests {
             assert!(standing_at(entry, YearsBp::of_year(1991)).is_none());
             let stage = standing_at(entry, YearsBp::of_year(year)).unwrap();
             for lod in [Lod::Full, Lod::Mid, Lod::Far] {
-                let m = tower(&stage.params, lod).unwrap();
+                let m = tower(
+                    crate::landmarks::models::typed!(stage.params, LujiazuiTower),
+                    lod,
+                )
+                .unwrap();
                 let height = m.triangles().flatten().map(|p| p.y).fold(0., f32::max);
                 assert!((height - top).abs() < 1.0, "{id}: {height}");
                 assert!(m.triangles().flatten().all(|p| p.is_finite()

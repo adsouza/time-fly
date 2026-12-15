@@ -733,7 +733,7 @@ mod tests {
         for e in table
             .entries
             .iter()
-            .filter(|e| e.stages[0].model == "terraced_water")
+            .filter(|e| e.stages[0].model() == "terraced_water")
         {
             let [lat, lon] = e.anchor;
             let spec = RegionSpec::new(
@@ -775,8 +775,12 @@ mod tests {
             }
             // Compare the actual rendered vertices, including the widest edges
             // and the lowest basin, with the CPU copy of the terrain shader.
-            let model =
-                super::super::models::build(&p.stage.model, &p.stage.params, Lod::Full).unwrap();
+            let model = super::super::models::build(
+                &p.stage.params,
+                &crate::landmarks::Seat::default(),
+                Lod::Full,
+            )
+            .unwrap();
             for (tint, mesh) in model.meshes() {
                 if !run.water.contains(&tint)
                     && tint != vent(run.water[0])
@@ -802,7 +806,7 @@ mod tests {
         for e in shipped()
             .entries
             .iter()
-            .filter(|e| e.stages[0].model == "terraced_water")
+            .filter(|e| e.stages[0].model() == "terraced_water")
         {
             count += 1;
             let past = standing_at(e, YearsBp::of_year(1885)).unwrap();
@@ -824,7 +828,12 @@ mod tests {
             let mut last = 0;
             let mut floors = None;
             for lod in [Lod::Far, Lod::Mid, Lod::Full] {
-                let m = super::super::models::build(&past.model, &past.params, lod).unwrap();
+                let m = super::super::models::build(
+                    &past.params,
+                    &crate::landmarks::Seat::default(),
+                    lod,
+                )
+                .unwrap();
                 assert_eq!(
                     m.colliders.len(),
                     (run.rows.len() - 1) * 4 * 5

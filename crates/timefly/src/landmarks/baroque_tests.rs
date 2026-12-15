@@ -2,7 +2,15 @@ use serde_json::json;
 use timefly_core::landmarks::table::shipped;
 
 use super::*;
+use crate::landmarks::Seat;
 use crate::landmarks::models::build;
+use serde_json::{Map, Value};
+
+/// [`super::formal_garden`] from JSON params, `None` where they don't parse.
+fn formal_garden(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, _) = crate::landmarks::models::from_json(p)?;
+    super::formal_garden(&t, lod)
+}
 
 fn stage(pad: &str, year: i32, trees: &str) -> Map<String, Value> {
     json!({"site": "versailles", "pad": pad, "year": year, "trees": trees, "seed": 39})
@@ -59,9 +67,9 @@ fn every_entry_stage_builds_at_every_detail() {
     let mut seen = 0;
     for e in shipped().entries.iter().filter(|e| e.group == "versailles") {
         for s in &e.stages {
-            assert_eq!(s.model, "formal_garden", "{}", e.id);
+            assert_eq!(s.model(), "formal_garden", "{}", e.id);
             for lod in [Lod::Full, Lod::Mid, Lod::Far] {
-                let m = build("formal_garden", &s.params, lod)
+                let m = build(&s.params, &Seat::default(), lod)
                     .unwrap_or_else(|| panic!("{} {} {lod:?}", e.id, s.from));
                 assert!(!m.meshes().is_empty(), "{} {}", e.id, s.from);
             }
@@ -73,7 +81,7 @@ fn every_entry_stage_builds_at_every_detail() {
 
 #[test]
 fn the_palace_grows_from_louis_xiii_s_chateau() {
-    let at = |year| build("formal_garden", &stage("palace", year, "young"), Lod::Mid).unwrap();
+    let at = |year| formal_garden(&stage("palace", year, "young"), Lod::Mid).unwrap();
     // Brick and slate only in 1634; the garden front's stone from 1668; the chapel's roof
     // rises over everything from 1710.
     let first = at(1634);
@@ -94,7 +102,7 @@ fn the_palace_grows_from_louis_xiii_s_chateau() {
 
 #[test]
 fn the_canal_holds_water_only_once_dug() {
-    let at = |year| build("formal_garden", &stage("canal", year, "mature"), Lod::Mid).unwrap();
+    let at = |year| formal_garden(&stage("canal", year, "mature"), Lod::Mid).unwrap();
     assert_eq!(vertices(&at(1670), WATER), 0);
     assert!(vertices(&at(1680), WATER) > 0);
     // The water lies over its rim, both over the floor.
@@ -104,7 +112,7 @@ fn the_canal_holds_water_only_once_dug() {
 
 #[test]
 fn replanted_groves_stand_lower_than_grown_ones() {
-    let at = |trees| build("formal_garden", &stage("groves", 1776, trees), Lod::Full).unwrap();
+    let at = |trees| formal_garden(&stage("groves", 1776, trees), Lod::Full).unwrap();
     let crowns = |m: &Model| {
         (0..3)
             .map(|k| top_of(m, jitter(CROWN, 39 + k, 10)))
@@ -124,7 +132,7 @@ fn surfaces_clear_the_seat_and_stack_in_order() {
 
 #[test]
 fn the_terrace_walls_reach_down_to_the_terrace_below() {
-    let m = build("formal_garden", &stage("palace", 1776, "young"), Lod::Mid).unwrap();
+    let m = formal_garden(&stage("palace", 1776, "young"), Lod::Mid).unwrap();
     let low = m
         .triangles()
         .flatten()

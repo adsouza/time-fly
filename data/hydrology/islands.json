@@ -1,5 +1,5 @@
 {
-  "comment": "Small-island coasts the coast mask loses (Natural Earth merges the islets, and its rows 1.85 km apart miss keys a few hundred metres wide): each box gets a signed distance to OpenStreetMap's shore, baked into islands.bin by packaging/bake_islands.py. bbox is [west, south, east, north]; cell_arcsec is the grid (the file's unless a box gives its own); min_land_m leaves out land narrower than that (m) in place of the bake's 100 m. A box larger than 1.5 degrees a side is baked as overlapping tiles <id>-1, <id>-2, ....",
+  "comment": "Small-island coasts the coast mask loses (Natural Earth merges the islets, and its rows 1.85 km apart miss keys a few hundred metres wide): each box gets a signed distance to OpenStreetMap's shore, baked into islands.bin by packaging/bake_islands.py. bbox is [west, south, east, north]; cell_arcsec is the grid (the file's unless a box gives its own); min_land_m leaves out land narrower than that (m) in place of the bake's 100 m; wetland_land counts OSM's wetland areas as land (mangrove islands mapped outside the coastline); min_water_m leaves out water narrower than that (m) in place of the bake's 60 m. river_mouth_m: a river drawn into the box ends where its course runs this far (m) into the box's water (a delta's tidal channels, which OSM draws to within tens of metres); island boxes end no rivers otherwise. A box larger than 1.5 degrees a side is baked as overlapping tiles <id>-1, <id>-2, ....",
   "release": "2026-11-18.0",
   "cell_arcsec": 4,
   "boxes": [
@@ -197,6 +197,14 @@
       "id": "sundarbans",
       "name": "The Sundarbans",
       "bbox": [88.0, 21.5, 90.0, 22.6]
+    },
+    {
+      "id": "indus-delta",
+      "name": "The Indus delta's creeks and mangrove islands, from Korangi Creek to Sir Creek",
+      "bbox": [67.12, 23.3, 68.9, 24.95],
+      "wetland_land": true,
+      "min_water_m": 250,
+      "river_mouth_m": 150
     }
   ]
 }

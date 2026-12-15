@@ -17,12 +17,13 @@
 //!   roof, the straight wings back to the façade, the paving, the obelisk and the fountains.
 
 use bevy::prelude::*;
-use serde::Deserialize;
-use serde_json::{Map, Value};
 
 use super::models::{GROUND_TOP_M, Lod, Model, jitter};
 use super::parts::{block, face, lathe, prism};
 use crate::geometry::Builder;
+use timefly_core::landmarks::params::basilica::{
+    Basilica, Body, Colonnade, Dome, Facade, Old, Piers,
+};
 
 /// Travertine, its shade and the lead of the roofs and the dome.
 const TRAVERTINE: [u8; 3] = [214, 204, 180];
@@ -44,189 +45,78 @@ const FOOTING_M: f32 = 1.0;
 /// Most points in an outline and most items in a list.
 const MAX_ITEMS: usize = 200;
 
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Old {
-    /// The nave and aisles `[x0, x1]`, their half-widths `[nave, with aisles]`, the nave's
-    /// wall and ridge and the aisles' roof at the nave and at the outer wall (m).
-    nave_m: [f32; 2],
-    width_m: [f32; 2],
-    nave_h_m: [f32; 2],
-    aisle_h_m: [f32; 2],
-    /// The transept `[x0, x1, half-width, wall, ridge]`.
-    transept_m: Option<[f32; 5]>,
-    /// The apse `[x, radius, height]`, round its west end at `x`.
-    apse_m: Option<[f32; 3]>,
-    /// The atrium `[x0, x1, half-width, portico depth, height]`.
-    atrium_m: Option<[f32; 5]>,
-    /// The bell tower `[x, z, side, top, spire]`.
-    tower_m: Option<[f32; 5]>,
-}
+/// Whether the parsed parameters are well formed (sizes and orders the types cannot say).
+fn valid(b: &Basilica) -> bool {
+    let fin = |v: &[f32]| v.iter().all(|x| x.is_finite());
+    let pos = |v: &[f32]| v.iter().all(|x| x.is_finite() && *x > 0.0);
 
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Piers {
-    centre_m: [f32; 2],
-    /// From the crossing's centre to each pier's centre (along both axes), the piers' side, the
-    /// arches' springing and top.
-    offset_m: f32,
-    side_m: f32,
-    spring_m: f32,
-    top_m: f32,
-    /// The new choir's walls `[x0, x1, half-width, height]` (x0 the far end).
-    choir_m: Option<[f32; 4]>,
-}
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Body {
-    outline_m: Vec<[f32; 2]>,
-    top_m: f32,
-    /// The nave's roof `[x0, x1, half-width, ridge]`.
-    nave_m: [f32; 4],
-}
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Facade {
-    /// Its face's `x`, its half-width, depth and top, and its statues' height.
-    x_m: f32,
-    half_m: f32,
-    depth_m: f32,
-    top_m: f32,
-    statues_m: f32,
-}
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Dome {
-    at_m: [f32; 2],
-    /// The drum `[radius, base, top]`.
-    drum_m: [f32; 3],
-    /// The shell's profile `[radius, height]` from the drum's top to the lantern's foot.
-    shell_m: Vec<[f32; 2]>,
-    /// The lantern `[radius, top]`, and the cross's top.
-    lantern_m: [f32; 2],
-    cross_m: f32,
-}
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Colonnade {
-    /// Each arm's centre; the arms bow away from the axis.
-    centres_m: Vec<[f32; 2]>,
-    radii_m: [f32; 2],
-    sweep_deg: f32,
-    top_m: f32,
-    statues_m: f32,
-    /// The straight wings `[x0, z0, x1, z1, width]` along their inner edge.
-    wings_m: Vec<[f32; 5]>,
-}
-
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Basilica {
-    #[serde(default)]
-    old: Option<Old>,
-    #[serde(default)]
-    rotundas_m: Vec<[f32; 5]>,
-    #[serde(default)]
-    piers: Option<Piers>,
-    #[serde(default)]
-    body: Option<Body>,
-    #[serde(default)]
-    facade: Option<Facade>,
-    #[serde(default)]
-    dome: Option<Dome>,
-    /// Lesser domes `[x, z, radius, base, top]`.
-    #[serde(default)]
-    minor_domes_m: Vec<[f32; 5]>,
-    #[serde(default)]
-    colonnade: Option<Colonnade>,
-    /// The paving's ellipse `[x, z, half-length, half-width]`.
-    #[serde(default)]
-    paving_m: Option<[f32; 4]>,
-    /// The obelisk `[x, z, pedestal, shaft]`.
-    obelisk_m: [f32; 4],
-    /// Fountains `[x, z, radius]`.
-    #[serde(default)]
-    fountains_m: Vec<[f32; 3]>,
-}
-
-impl Basilica {
-    fn from_params(params: &Map<String, Value>) -> Option<Self> {
-        let b: Self = serde_json::from_value(Value::Object(params.clone())).ok()?;
-        let fin = |v: &[f32]| v.iter().all(|x| x.is_finite());
-        let pos = |v: &[f32]| v.iter().all(|x| x.is_finite() && *x > 0.0);
-        let sane = b.old.as_ref().is_none_or(|o| {
-            fin(&o.nave_m)
-                && o.nave_m[0] < o.nave_m[1]
-                && pos(&o.width_m)
-                && o.width_m[0] < o.width_m[1]
-                && pos(&o.nave_h_m)
-                && pos(&o.aisle_h_m)
-                && o.transept_m
-                    .is_none_or(|t| fin(&t) && t[0] < t[1] && pos(&t[2..]))
-                && o.apse_m.is_none_or(|a| fin(&a) && pos(&a[1..]))
-                && o.atrium_m
-                    .is_none_or(|a| fin(&a) && a[0] < a[1] && pos(&a[2..]))
-                && o.tower_m.is_none_or(|t| fin(&t) && pos(&t[2..]))
-        }) && b.rotundas_m.len() <= MAX_ITEMS
-            && b.rotundas_m
-                .iter()
-                .all(|r| fin(r) && pos(&r[2..]) && r[3] < r[4])
-            && b.piers.as_ref().is_none_or(|p| {
-                fin(&p.centre_m)
-                    && pos(&[p.offset_m, p.side_m, p.spring_m, p.top_m])
-                    && p.spring_m < p.top_m
-                    && p.side_m < 2.0 * p.offset_m
-                    && p.choir_m.is_none_or(|c| fin(&c) && pos(&c[2..]))
-            })
-            && b.body.as_ref().is_none_or(|y| {
-                (3..=MAX_ITEMS).contains(&y.outline_m.len())
-                    && y.outline_m.iter().all(|p| fin(p))
-                    && y.top_m > 0.0
-                    && fin(&y.nave_m)
-                    && y.nave_m[0] < y.nave_m[1]
-                    && y.nave_m[3] > y.top_m
-            })
-            && b.facade.as_ref().is_none_or(|f| {
-                f.x_m.is_finite() && pos(&[f.half_m, f.depth_m, f.top_m]) && f.statues_m >= 0.0
-            })
-            && b.dome.as_ref().is_none_or(|d| {
-                fin(&d.at_m)
-                    && pos(&d.drum_m)
-                    && d.drum_m[1] < d.drum_m[2]
-                    && d.shell_m.len() >= 2
-                    && d.shell_m.len() <= MAX_ITEMS
-                    && d.shell_m.iter().all(|p| pos(p))
-                    && d.shell_m.windows(2).all(|w| w[1][1] > w[0][1])
-                    && d.shell_m[0][1] >= d.drum_m[2]
-                    && pos(&d.lantern_m)
-                    && d.lantern_m[1] > d.shell_m.last().map_or(0.0, |p| p[1])
-                    && d.cross_m > d.lantern_m[1]
-            })
-            && b.minor_domes_m.len() <= MAX_ITEMS
-            && b.minor_domes_m
-                .iter()
-                .all(|m| fin(m) && pos(&m[2..]) && m[3] < m[4])
-            && b.colonnade.as_ref().is_none_or(|c| {
-                c.centres_m.len() <= 4
-                    && c.centres_m.iter().all(|p| fin(p))
-                    && pos(&c.radii_m)
-                    && c.radii_m[0] < c.radii_m[1]
-                    && c.sweep_deg > 0.0
-                    && c.sweep_deg < 90.0
-                    && c.top_m > 3.0
-                    && c.statues_m >= 0.0
-                    && c.wings_m.iter().all(|w| fin(w) && w[4] > 0.0)
-            })
-            && b.paving_m.is_none_or(|p| fin(&p) && pos(&p[2..]))
-            && fin(&b.obelisk_m)
-            && pos(&b.obelisk_m[2..])
-            && b.fountains_m.iter().all(|f| fin(f) && f[2] > 0.0);
-        sane.then_some(b)
-    }
+    b.old.as_ref().is_none_or(|o| {
+        fin(&o.nave_m)
+            && o.nave_m[0] < o.nave_m[1]
+            && pos(&o.width_m)
+            && o.width_m[0] < o.width_m[1]
+            && pos(&o.nave_h_m)
+            && pos(&o.aisle_h_m)
+            && o.transept_m
+                .is_none_or(|t| fin(&t) && t[0] < t[1] && pos(&t[2..]))
+            && o.apse_m.is_none_or(|a| fin(&a) && pos(&a[1..]))
+            && o.atrium_m
+                .is_none_or(|a| fin(&a) && a[0] < a[1] && pos(&a[2..]))
+            && o.tower_m.is_none_or(|t| fin(&t) && pos(&t[2..]))
+    }) && b.rotundas_m.len() <= MAX_ITEMS
+        && b.rotundas_m
+            .iter()
+            .all(|r| fin(r) && pos(&r[2..]) && r[3] < r[4])
+        && b.piers.as_ref().is_none_or(|p| {
+            fin(&p.centre_m)
+                && pos(&[p.offset_m, p.side_m, p.spring_m, p.top_m])
+                && p.spring_m < p.top_m
+                && p.side_m < 2.0 * p.offset_m
+                && p.choir_m.is_none_or(|c| fin(&c) && pos(&c[2..]))
+        })
+        && b.body.as_ref().is_none_or(|y| {
+            (3..=MAX_ITEMS).contains(&y.outline_m.len())
+                && y.outline_m.iter().all(|p| fin(p))
+                && y.top_m > 0.0
+                && fin(&y.nave_m)
+                && y.nave_m[0] < y.nave_m[1]
+                && y.nave_m[3] > y.top_m
+        })
+        && b.facade.as_ref().is_none_or(|f| {
+            f.x_m.is_finite() && pos(&[f.half_m, f.depth_m, f.top_m]) && f.statues_m >= 0.0
+        })
+        && b.dome.as_ref().is_none_or(|d| {
+            fin(&d.at_m)
+                && pos(&d.drum_m)
+                && d.drum_m[1] < d.drum_m[2]
+                && d.shell_m.len() >= 2
+                && d.shell_m.len() <= MAX_ITEMS
+                && d.shell_m.iter().all(|p| pos(p))
+                && d.shell_m.windows(2).all(|w| w[1][1] > w[0][1])
+                && d.shell_m[0][1] >= d.drum_m[2]
+                && pos(&d.lantern_m)
+                && d.lantern_m[1] > d.shell_m.last().map_or(0.0, |p| p[1])
+                && d.cross_m > d.lantern_m[1]
+        })
+        && b.minor_domes_m.len() <= MAX_ITEMS
+        && b.minor_domes_m
+            .iter()
+            .all(|m| fin(m) && pos(&m[2..]) && m[3] < m[4])
+        && b.colonnade.as_ref().is_none_or(|c| {
+            c.centres_m.len() <= 4
+                && c.centres_m.iter().all(|p| fin(p))
+                && pos(&c.radii_m)
+                && c.radii_m[0] < c.radii_m[1]
+                && c.sweep_deg > 0.0
+                && c.sweep_deg < 90.0
+                && c.top_m > 3.0
+                && c.statues_m >= 0.0
+                && c.wings_m.iter().all(|w| fin(w) && w[4] > 0.0)
+        })
+        && b.paving_m.is_none_or(|p| fin(&p) && pos(&p[2..]))
+        && fin(&b.obelisk_m)
+        && pos(&b.obelisk_m[2..])
+        && b.fountains_m.iter().all(|f| fin(f) && f[2] > 0.0)
 }
 
 fn v3(p: Vec2, y: f32) -> Vec3 {
@@ -1190,8 +1080,10 @@ fn fountains(m: &mut Model, list: &[[f32; 3]], lod: Lod) {
 }
 
 /// St. Peter's for `params` (module docs), or `None` if they don't describe it.
-pub fn st_peters(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let b = Basilica::from_params(params)?;
+pub fn st_peters(b: &Basilica, lod: Lod) -> Option<Model> {
+    if !valid(b) {
+        return None;
+    }
     let mut m = Model::default();
     if let Some(p) = &b.paving_m {
         paving(&mut m, *p, Vec2::new(b.obelisk_m[0], b.obelisk_m[1]), lod);

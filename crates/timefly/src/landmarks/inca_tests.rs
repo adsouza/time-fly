@@ -1,7 +1,13 @@
 use serde_json::json;
 
 use super::*;
-use crate::landmarks::models::build;
+use serde_json::{Map, Value};
+
+/// [`super::terraces`] from JSON params, `None` where they don't parse.
+fn terraces(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, _) = crate::landmarks::models::from_json(p)?;
+    super::terraces(&t, lod)
+}
 
 /// The signed volume (m³) the model's triangles close round.
 fn volume(m: &Model) -> f32 {
@@ -91,7 +97,7 @@ fn every_stage_builds_closed_within_budget() {
     for (roofs, overgrown) in [(true, false), (false, true), (false, false)] {
         let p = stage(roofs, overgrown);
         for (lod, most) in [(Lod::Full, 150_000), (Lod::Mid, 50_000), (Lod::Far, 15_000)] {
-            let m = build("terraces", &p, lod).unwrap();
+            let m = terraces(&p, lod).unwrap();
             let n = m.triangles().count();
             assert!(n < most, "{roofs} {overgrown} {lod:?}: {n} triangles");
             assert!(volume(&m) > 0.0);

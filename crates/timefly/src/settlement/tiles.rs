@@ -30,6 +30,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, RwLock};
 use std::time::Duration;
 use timefly_core::deep_time::CalendarYear;
+use timefly_core::landmarks::params::Params;
 
 use bevy::math::{DVec2, DVec3};
 use bevy::platform::time::Instant;
@@ -475,7 +476,7 @@ impl SettlementSource {
             .with_canals(crate::region::canals::courses(), &grid.spec);
         let terrace_slopes = works
             .landmarks()
-            .filter(|p| p.stage.model == "terraced_water")
+            .filter(|p| matches!(p.stage.params, Params::TerracedWater(_)))
             .map(|p| (p.centre, p.half.length() + 150.))
             .collect();
         SettlementSource {
@@ -1353,6 +1354,83 @@ pub struct SettlementTiles {
 }
 
 impl SettlementTiles {
+    /// Follows the region: drops the tiles when the snapshot changes or a new grid arrives
+    /// (reading the new grid's land-use steps and the Great Wall's course into a fresh source),
+    /// and waits (false) while the changed snapshot's grid is not yet the view's.
+    fn follow(
+        &mut self,
+        view: &PlantView,
+        changed_to: Option<timefly_core::worldgen::generate::RegionSpec>,
+        landuse: Option<&LandUse>,
+        wall: &crate::landmarks::wall_scene::WallData,
+        commands: &mut Commands,
+    ) -> bool {
+        if let Some(spec) = changed_to
+            && self.grid.as_ref().is_none_or(|g| g.spec != spec)
+        {
+            info!(
+                tiles = self.shown.len(),
+                "settlement tiles cleared: a snapshot change"
+            );
+            self.clear(commands);
+            self.awaiting = (view.grid.spec != spec).then_some(spec);
+        }
+        if self.awaiting.is_some_and(|spec| view.grid.spec != spec) {
+            return false;
+        }
+        self.awaiting = None;
+        if !self
+            .grid
+            .as_ref()
+            .is_some_and(|g| Arc::ptr_eq(g, &view.grid))
+        {
+            if self.grid.is_some() {
+                info!(
+                    tiles = self.shown.len(),
+                    "settlement tiles cleared: a new region grid"
+                );
+            }
+            self.clear(commands);
+            self.grid = Some(view.grid.clone());
+            // The region waited for the steps its age reads, so they are loaded now unless they
+            // failed (then the settlements, like the region, read no HYDE).
+            let age = view.grid.spec.snapshot;
+            let steps = landuse.map_or_else(Default::default, |l| l.steps_for(age));
+            // The Great Wall keeps houses off its course once it has loaded (it loads at start).
+            let wall_sections = wall.sections();
+            self.source = Some(SettlementSource::of(
+                view.grid.clone(),
+                view.settings,
+                steps,
+                wall_sections,
+            ));
+        }
+        true
+    }
+
+    /// Despawns the shown tiles not in `keep` and drops their placements.
+    fn evict(
+        &mut self,
+        keep: &std::collections::HashSet<SettlementTileKey>,
+        commands: &mut Commands,
+    ) {
+        let evicted: Vec<SettlementTileKey> = self
+            .shown
+            .keys()
+            .filter(|k| !keep.contains(k))
+            .copied()
+            .collect();
+        for k in evicted {
+            if let Some(t) = self.shown.remove(&k) {
+                self.forget_fields_reading(k);
+                commands.entity(t.entity).despawn();
+                self.dirty = true;
+            }
+        }
+        self.placing.retain(|k, _| keep.contains(k));
+        self.ready.retain(|(_, k, _)| keep.contains(k));
+    }
+
     /// Whether a result of `generation` belongs to the current one.
     pub fn accepts(&self, generation: u64) -> bool {
         generation == self.generation
@@ -1760,8 +1838,8 @@ pub(super) fn landmark_clearings(
     // These meshes cover their own clearings. A surrounding rectangular
     // patch of grass would expose the footprint's corners beyond the rim.
     if matches!(
-        l.stage.model.as_str(),
-        "reflector" | "open_pit" | "terraced_water"
+        l.stage.params,
+        Params::Reflector(_) | Params::OpenPit(_) | Params::TerracedWater(_)
     ) {
         return Vec::new();
     }
@@ -1826,55 +1904,20 @@ pub(super) fn stream_settlement_tiles(
         }
         return;
     };
-    if let Some(spec) = changed_to
-        && tiles.grid.as_ref().is_none_or(|g| g.spec != spec)
-    {
-        info!(
-            tiles = tiles.shown.len(),
-            "settlement tiles cleared: a snapshot change"
-        );
-        tiles.clear(&mut commands);
-        tiles.awaiting = (view.grid.spec != spec).then_some(spec);
-    }
-    if tiles.awaiting.is_some_and(|spec| view.grid.spec != spec) {
+    if !tiles.follow(&view, changed_to, landuse.as_deref(), &wall, &mut commands) {
         return;
-    }
-    tiles.awaiting = None;
-    if !tiles
-        .grid
-        .as_ref()
-        .is_some_and(|g| Arc::ptr_eq(g, &view.grid))
-    {
-        if tiles.grid.is_some() {
-            info!(
-                tiles = tiles.shown.len(),
-                "settlement tiles cleared: a new region grid"
-            );
-        }
-        tiles.clear(&mut commands);
-        tiles.grid = Some(view.grid.clone());
-        // The region waited for the steps its age reads, so they are loaded now unless they
-        // failed (then the settlements, like the region, read no HYDE).
-        let age = view.grid.spec.snapshot;
-        let steps = landuse.map_or_else(Default::default, |l| l.steps_for(age));
-        // The Great Wall keeps houses off its course once it has loaded (it loads at start).
-        let wall_sections = wall.sections();
-        tiles.source = Some(SettlementSource::of(
-            view.grid.clone(),
-            view.settings,
-            steps,
-            wall_sections,
-        ));
     }
     let Some(mut source) = tiles.source.clone() else {
         return;
     };
     if let Some(rails) = rails
-        && (view.grid.spec.snapshot.year() == CalendarYear::PRESENT
-            || source
+        && waits_for_rails(
+            view.grid.spec.snapshot.year(),
+            source
                 .works
                 .landmarks()
-                .any(crate::railways::carries_tracks))
+                .any(crate::railways::carries_tracks),
+        )
     {
         // Wait for the same tile resolution as the tree stream so new
         // procedural houses cannot be cached across a surveyed right of way.
@@ -1888,24 +1931,9 @@ pub(super) fn stream_settlement_tiles(
     // Evict what is no longer needed (and its placement).
     let keep: std::collections::HashSet<SettlementTileKey> = needed.iter().map(|n| n.0).collect();
     packs.retain(tiles.generation, &keep);
-    let evicted: Vec<SettlementTileKey> = tiles
-        .shown
-        .keys()
-        .filter(|k| !keep.contains(k))
-        .copied()
-        .collect();
-    for k in evicted {
-        if let Some(t) = tiles.shown.remove(&k) {
-            tiles.forget_fields_reading(k);
-            commands.entity(t.entity).despawn();
-            tiles.dirty = true;
-        }
-    }
-    tiles.placing.retain(|k, _| keep.contains(k));
-    tiles.ready.retain(|(_, k, _)| keep.contains(k));
+    tiles.evict(&keep, &mut commands);
 
     // Finished tasks.
-    let generation = tiles.generation;
     let mut finished = Vec::new();
     for (k, task) in tiles.placing.iter_mut() {
         if let Some(result) = block_on(poll_once(task)) {
@@ -1918,85 +1946,9 @@ pub(super) fn stream_settlement_tiles(
     }
 
     // Start or step placements, nearest first.
-    let pending = |tiles: &SettlementTiles, k: &SettlementTileKey| {
-        !tiles.shown.contains_key(k)
-            && !tiles.placing.contains_key(k)
-            && !tiles.ready.iter().any(|(_, r, _)| r == k)
-    };
     match settings.budgeted {
-        Some(budget) => {
-            // Steps of the nearest pending tile's job while the budget lasts, stopping before a
-            // further step as long as the longest of late would overrun it.
-            let start = Instant::now();
-            let window = crate::work::FrameWindow::new(start, budget);
-            let mut longest = tiles.longest_step.mul_f64(STEP_ESTIMATE_DECAY);
-            if tiles
-                .job
-                .as_ref()
-                .is_some_and(|(g, j)| *g != generation || !keep.contains(&j.key()))
-            {
-                tiles.job = None;
-            }
-            let mut stepped = false;
-            'tiles: for (k, _) in &needed {
-                let current = tiles.job.as_ref().is_some_and(|(_, j)| j.key() == *k);
-                if !current && (tiles.job.is_some() || !pending(tiles, k)) {
-                    continue;
-                }
-                loop {
-                    let spent = start.elapsed();
-                    // The frame's first step always runs (unless the budget is nothing).
-                    let reserve = if stepped {
-                        longest.mul_f64(STEP_HEADROOM)
-                    } else {
-                        Duration::ZERO
-                    };
-                    if !window.permits(spent, reserve) {
-                        break 'tiles;
-                    }
-                    if tiles.job.is_none() {
-                        let Some(inputs) = packs.for_tile(&source, *k) else {
-                            continue 'tiles;
-                        };
-                        let mut job = TileJob::new(&source, *k);
-                        job.inputs = inputs;
-                        tiles.job = Some((generation, job));
-                    }
-                    stepped = true;
-                    let (_, job) = tiles.job.as_mut().expect("pending tile has a job");
-                    let done = job.step(&source);
-                    longest = longest.max(start.elapsed() - spent);
-                    if done {
-                        let (_, job) = tiles.job.take().expect("the job just stepped");
-                        tiles.ready.push((generation, *k, job.finish()));
-                        continue 'tiles;
-                    }
-                }
-            }
-            tiles.frame_placing = start.elapsed();
-            tiles.longest_step = longest;
-        }
-        None => {
-            for (k, _) in &needed {
-                if tiles.placing.len() >= MAX_SETTLEMENT_TILES_IN_FLIGHT {
-                    break;
-                }
-                if pending(tiles, k) {
-                    let Some(inputs) = packs.for_tile(&source, *k) else {
-                        continue;
-                    };
-                    let source = source.clone();
-                    let key = *k;
-                    let task = AsyncComputeTaskPool::get().spawn(async move {
-                        let mut job = TileJob::new(&source, key);
-                        job.inputs = inputs;
-                        while !job.step(&source) {}
-                        (generation, job.finish())
-                    });
-                    tiles.placing.insert(key, task);
-                }
-            }
-        }
+        Some(budget) => step_budgeted(tiles, &mut packs, &source, &needed, &keep, budget),
+        None => start_tasks(tiles, &mut packs, &source, &needed),
     }
 
     // Report once every needed tile is placed after a change.
@@ -2019,6 +1971,113 @@ pub(super) fn stream_settlement_tiles(
             tiles: tiles.shown.len() as u32,
             buildings: buildings as u32,
         });
+    }
+}
+
+/// Whether the settlements wait for the rail reservations before placing: at the present (its
+/// surveyed rights of way) and wherever a landmark carries tracks, so procedural houses are
+/// never cached across a right of way.
+fn waits_for_rails(year: CalendarYear, landmark_carries_tracks: bool) -> bool {
+    year == CalendarYear::PRESENT || landmark_carries_tracks
+}
+
+/// A tile no step or task has started on, and not yet shown.
+fn pending(tiles: &SettlementTiles, k: &SettlementTileKey) -> bool {
+    !tiles.shown.contains_key(k)
+        && !tiles.placing.contains_key(k)
+        && !tiles.ready.iter().any(|(_, r, _)| r == k)
+}
+
+/// Steps the nearest pending tile's job while `budget` lasts, stopping before a further step
+/// as long as the longest of late would overrun it.
+fn step_budgeted(
+    tiles: &mut SettlementTiles,
+    packs: &mut super::survey::SurveyPacks,
+    source: &SettlementSource,
+    needed: &[(SettlementTileKey, f64)],
+    keep: &std::collections::HashSet<SettlementTileKey>,
+    budget: Duration,
+) {
+    let generation = tiles.generation;
+    // Steps of the nearest pending tile's job while the budget lasts, stopping before a
+    // further step as long as the longest of late would overrun it.
+    let start = Instant::now();
+    let window = crate::work::FrameWindow::new(start, budget);
+    let mut longest = tiles.longest_step.mul_f64(STEP_ESTIMATE_DECAY);
+    if tiles
+        .job
+        .as_ref()
+        .is_some_and(|(g, j)| *g != generation || !keep.contains(&j.key()))
+    {
+        tiles.job = None;
+    }
+    let mut stepped = false;
+    'tiles: for (k, _) in needed {
+        let current = tiles.job.as_ref().is_some_and(|(_, j)| j.key() == *k);
+        if !current && (tiles.job.is_some() || !pending(tiles, k)) {
+            continue;
+        }
+        loop {
+            let spent = start.elapsed();
+            // The frame's first step always runs (unless the budget is nothing).
+            let reserve = if stepped {
+                longest.mul_f64(STEP_HEADROOM)
+            } else {
+                Duration::ZERO
+            };
+            if !window.permits(spent, reserve) {
+                break 'tiles;
+            }
+            if tiles.job.is_none() {
+                let Some(inputs) = packs.for_tile(source, *k) else {
+                    continue 'tiles;
+                };
+                let mut job = TileJob::new(source, *k);
+                job.inputs = inputs;
+                tiles.job = Some((generation, job));
+            }
+            stepped = true;
+            let (_, job) = tiles.job.as_mut().expect("pending tile has a job");
+            let done = job.step(source);
+            longest = longest.max(start.elapsed() - spent);
+            if done {
+                let (_, job) = tiles.job.take().expect("the job just stepped");
+                tiles.ready.push((generation, *k, job.finish()));
+                continue 'tiles;
+            }
+        }
+    }
+    tiles.frame_placing = start.elapsed();
+    tiles.longest_step = longest;
+}
+
+/// Starts a placement task for each pending needed tile, nearest first, up to
+/// [`MAX_SETTLEMENT_TILES_IN_FLIGHT`].
+fn start_tasks(
+    tiles: &mut SettlementTiles,
+    packs: &mut super::survey::SurveyPacks,
+    source: &SettlementSource,
+    needed: &[(SettlementTileKey, f64)],
+) {
+    let generation = tiles.generation;
+    for (k, _) in needed {
+        if tiles.placing.len() >= MAX_SETTLEMENT_TILES_IN_FLIGHT {
+            break;
+        }
+        if pending(tiles, k) {
+            let Some(inputs) = packs.for_tile(source, *k) else {
+                continue;
+            };
+            let source = source.clone();
+            let key = *k;
+            let task = AsyncComputeTaskPool::get().spawn(async move {
+                let mut job = TileJob::new(&source, key);
+                job.inputs = inputs;
+                while !job.step(&source) {}
+                (generation, job.finish())
+            });
+            tiles.placing.insert(key, task);
+        }
     }
 }
 
@@ -2570,5 +2629,17 @@ pub(super) mod mapped_neighbour_tests {
                 .iter()
                 .any(|s| s.origin == site.origin)
         );
+    }
+}
+
+#[cfg(test)]
+mod stream_tests {
+    use super::*;
+
+    #[test]
+    fn houses_wait_for_rail_reservations_only_where_rails_cross_them() {
+        assert!(waits_for_rails(CalendarYear::PRESENT, false));
+        assert!(waits_for_rails(CalendarYear(1929), true));
+        assert!(!waits_for_rails(CalendarYear(1929), false));
     }
 }

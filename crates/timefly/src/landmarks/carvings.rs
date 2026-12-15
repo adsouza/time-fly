@@ -16,9 +16,11 @@
 //! is the face's foot.
 
 use bevy::prelude::*;
-use serde_json::{Map, Value};
+use timefly_core::landmarks::params::monuments::{
+    CliffNiches, Facing, Figure as CoreFigure, Robe, SummitHeads,
+};
 
-use super::models::{Lod, Model, num, text};
+use super::models::{Lod, Model};
 use super::parts::{block, face};
 use crate::geometry::Builder;
 
@@ -55,45 +57,17 @@ const COLLIDER_STEP_M: f32 = 30.0;
 /// The mountain's colliders are cells this wide (m).
 const MOUNTAIN_CELL_M: f32 = 32.0;
 
-fn floats(params: &Map<String, Value>, key: &str) -> Option<Vec<f32>> {
-    params
-        .get(key)?
-        .as_array()?
-        .iter()
-        .map(|v| v.as_f64().map(|x| x as f32))
-        .collect()
+/// The rows, where every value in them is finite.
+fn finite<const N: usize>(rows: &[[f32; N]]) -> Option<&[[f32; N]]> {
+    rows.iter()
+        .all(|r| r.iter().all(|v| v.is_finite()))
+        .then_some(rows)
 }
 
-fn rows(params: &Map<String, Value>, key: &str, width: usize) -> Option<Vec<Vec<f32>>> {
-    params
-        .get(key)?
-        .as_array()?
-        .iter()
-        .map(|row| {
-            let row: Option<Vec<f32>> = row
-                .as_array()?
-                .iter()
-                .map(|v| v.as_f64().map(|x| x as f32))
-                .collect();
-            row.filter(|r| r.len() == width && r.iter().all(|v| v.is_finite()))
-        })
-        .collect()
-}
-
-fn texts<'a>(params: &'a Map<String, Value>, key: &str) -> Option<Vec<&'a str>> {
-    params
-        .get(key)?
-        .as_array()?
-        .iter()
-        .map(Value::as_str)
-        .collect()
-}
-
-fn facing(params: &Map<String, Value>) -> Option<f32> {
-    match text(params, "face")? {
-        "right" => Some(1.0),
-        "left" => Some(-1.0),
-        _ => None,
+fn facing(face: Facing) -> f32 {
+    match face {
+        Facing::Right => 1.0,
+        Facing::Left => -1.0,
     }
 }
 
@@ -277,18 +251,17 @@ struct Cliff {
 }
 
 impl Cliff {
-    fn from_params(params: &Map<String, Value>) -> Option<Cliff> {
-        let size: [f32; 3] = floats(params, "cliff_m")?.try_into().ok()?;
+    fn from_params(params: &CliffNiches) -> Option<Cliff> {
         let mass = Mass {
-            size: Vec3::from(size),
-            skirt: num(params, "skirt_m").unwrap_or(0.0),
+            size: Vec3::from(params.cliff_m),
+            skirt: params.skirt_m,
         };
-        let shapes = rows(params, "niches_m", 4)?;
-        let heights = floats(params, "figures_m")?;
-        let figures = texts(params, "figures")?;
-        let robes = match params.get("robes") {
-            None => vec!["stone"; shapes.len()],
-            Some(_) => texts(params, "robes")?,
+        let shapes = finite(&params.niches_m)?;
+        let heights = &params.figures_m;
+        let figures = &params.figures;
+        let robes = match &params.robes {
+            None => vec![Robe::Stone; shapes.len()],
+            Some(robes) => robes.clone(),
         };
         if heights.len() != shapes.len()
             || figures.len() != shapes.len()
@@ -300,7 +273,7 @@ impl Cliff {
         }
         let niches: Option<Vec<Niche>> = shapes
             .iter()
-            .zip(&heights)
+            .zip(heights)
             .zip(figures.iter().zip(&robes))
             .map(|((s, &h), (&fig, &robe))| {
                 Some(Niche {
@@ -309,19 +282,17 @@ impl Cliff {
                     height: s[2],
                     depth: s[3],
                     figure: match fig {
-                        "uncut" => Figure::Uncut,
-                        "faced" => Figure::Faced,
-                        "faceless" => Figure::Faceless,
-                        "gone" => Figure::Gone,
-                        _ => return None,
+                        CoreFigure::Uncut => Figure::Uncut,
+                        CoreFigure::Faced => Figure::Faced,
+                        CoreFigure::Faceless => Figure::Faceless,
+                        CoreFigure::Gone => Figure::Gone,
                     },
                     figure_h: h,
                     robe: match robe {
-                        "carmine" => CARMINE,
-                        "lapis" => LAPIS,
-                        "worn" => WORN,
-                        "stone" => CONGLOMERATE,
-                        _ => return None,
+                        Robe::Carmine => CARMINE,
+                        Robe::Lapis => LAPIS,
+                        Robe::Worn => WORN,
+                        Robe::Stone => CONGLOMERATE,
                     },
                 })
             })
@@ -329,14 +300,10 @@ impl Cliff {
         let cliff = Cliff {
             mass,
             niches: niches?,
-            caves: params
-                .get("caves")
-                .map_or(Some(0), Value::as_u64)?
-                .try_into()
-                .ok()?,
-            seed: num(params, "seed").unwrap_or(0.0) as u32,
-            rubble: num(params, "rubble_m").unwrap_or(0.0),
-            facing: facing(params)?,
+            caves: params.caves,
+            seed: params.seed,
+            rubble: params.rubble_m,
+            facing: facing(params.face),
         };
         let half = cliff.mass.size.x / 2.0 * (1.0 - END_RAMP);
         let mut spans: Vec<(f32, f32)> = Vec::new();
@@ -361,8 +328,7 @@ impl Cliff {
             && apart
             && cliff.caves <= 600
             && cliff.rubble.is_finite()
-            && cliff.rubble >= 0.0
-            && num(params, "seed").is_none_or(f32::is_finite);
+            && cliff.rubble >= 0.0;
         valid.then_some(cliff)
     }
 
@@ -375,7 +341,7 @@ impl Cliff {
 }
 
 /// Figures in a cliff's niches from the parameters ([module docs](self)).
-pub fn cliff_niches(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
+pub fn cliff_niches(params: &CliffNiches, lod: Lod) -> Option<Model> {
     let cliff = Cliff::from_params(params)?;
     let f = cliff.facing;
     let to = move |p: Vec3| Vec3::new(p.x, p.y, p.z * f);
@@ -852,10 +818,10 @@ struct Crag {
 }
 
 impl Crag {
-    fn from_params(params: &Map<String, Value>) -> Option<Crag> {
-        let [half, back, front]: [f32; 3] = floats(params, "massif_m")?.try_into().ok()?;
-        let [face_half, tilt]: [f32; 2] = floats(params, "face_m")?.try_into().ok()?;
-        let knobs: Vec<Knob> = rows(params, "knobs_m", 6)?
+    fn from_params(params: &SummitHeads) -> Option<Crag> {
+        let [half, back, front] = params.massif_m;
+        let [face_half, tilt] = params.face_m;
+        let knobs: Vec<Knob> = finite(&params.knobs_m)?
             .iter()
             .map(|k| Knob {
                 x: k[0],
@@ -866,8 +832,7 @@ impl Crag {
                 spread: k[5],
             })
             .collect();
-        let [hx, hz, hax, haz, htop, hspread]: [f32; 6] =
-            floats(params, "hill_m")?.try_into().ok()?;
+        let [hx, hz, hax, haz, htop, hspread] = params.hill_m;
         let hill = Knob {
             x: hx,
             z: hz,
@@ -876,22 +841,15 @@ impl Crag {
             top: htop,
             spread: hspread,
         };
-        let shapes = rows(params, "heads_m", 5)?;
-        let carved = floats(params, "carved")?;
-        let beards: Vec<usize> = match params.get("beard") {
-            None => Vec::new(),
-            Some(v) => v
-                .as_array()?
-                .iter()
-                .map(|i| i.as_u64().map(|i| i as usize))
-                .collect::<Option<_>>()?,
-        };
+        let shapes = finite(&params.heads_m)?;
+        let carved = &params.carved;
+        let beards: Vec<usize> = params.beard.iter().map(|&i| i as usize).collect();
         if carved.len() != shapes.len() || shapes.is_empty() || shapes.len() > 6 {
             return None;
         }
         let heads: Vec<Head> = shapes
             .iter()
-            .zip(&carved)
+            .zip(carved)
             .enumerate()
             .map(|(i, (s, &c))| Head {
                 x: s[0],
@@ -911,15 +869,15 @@ impl Crag {
             half,
             back,
             front,
-            skirt: num(params, "skirt_m").unwrap_or(0.0),
+            skirt: params.skirt_m,
             knobs,
             hill,
             face_half,
             tilt: tilt.to_radians(),
             recesses: heads.iter().map(|h| (h.x, h.half(), h.recess)).collect(),
-            talus: num(params, "talus_m").unwrap_or(0.0),
+            talus: params.talus_m,
             talus_half,
-            seed: num(params, "seed").unwrap_or(0.0) as u32,
+            seed: params.seed,
         };
         let m = &massif;
         let valid = m.valid()
@@ -943,7 +901,7 @@ impl Crag {
         valid.then_some(Crag {
             massif,
             heads,
-            facing: facing(params)?,
+            facing: facing(params.face),
         })
     }
 }
@@ -974,7 +932,7 @@ fn spaced(lo: f32, hi: f32, step: f32, fine: (f32, f32, f32)) -> Vec<f32> {
 }
 
 /// Heads carved from a mountain from the parameters ([module docs](self)).
-pub fn summit_heads(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
+pub fn summit_heads(params: &SummitHeads, lod: Lod) -> Option<Model> {
     let crag = Crag::from_params(params)?;
     let f = crag.facing;
     let to = move |p: Vec3| Vec3::new(p.x, p.y, p.z * f);

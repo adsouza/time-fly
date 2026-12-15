@@ -1,4 +1,12 @@
 use super::*;
+use crate::landmarks::models::ShippedJson;
+use serde_json::{Map, Value};
+
+/// [`super::shell_house`] from JSON params, `None` where they don't parse.
+fn shell_house(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let (t, _) = crate::landmarks::models::from_json(p)?;
+    super::shell_house(&t, lod)
+}
 
 fn entry() -> &'static timefly_core::landmarks::table::Entry {
     timefly_core::landmarks::table::shipped()
@@ -14,8 +22,7 @@ fn stage(year: i32) -> Map<String, Value> {
         .iter()
         .find(|s| s.from == year)
         .expect("a stage from that year")
-        .params
-        .clone()
+        .json()
 }
 
 fn model(year: i32, lod: Lod) -> Model {
@@ -45,7 +52,9 @@ fn closer_tiers_carry_more_detail() {
 
 #[test]
 fn the_shells_rise_from_the_podium_to_67_m_within_the_footprint() {
-    let h = ShellHouse::from_params(&stage(1973)).unwrap();
+    let h = crate::landmarks::models::from_json(&stage(1973))
+        .and_then(|(t, _)| ShellHouse::from_params(&t))
+        .unwrap();
     assert_eq!(h.halves.len(), 20);
     let m = model(1973, Lod::Full);
     let (lo, hi) = bounds(&m);
@@ -95,7 +104,7 @@ fn the_stages_show_the_fort_the_depot_and_the_building_going_up() {
     assert!(n(1973) > n(1967));
     // The fort's keep stops the fly where it stood.
     let p = stage(1821);
-    let at = pair(&p, "old_at_m").unwrap();
+    let at: [f32; 2] = serde_json::from_value(p["old_at_m"].clone()).unwrap();
     assert!(hits(&model(1821, Lod::Mid), Vec3::new(at[0], 10.0, at[1])));
 }
 

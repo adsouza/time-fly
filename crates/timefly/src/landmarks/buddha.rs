@@ -28,9 +28,9 @@
 
 use bevy::prelude::*;
 use serde::Deserialize;
-use serde_json::{Map, Value};
+use timefly_core::landmarks::params::sites::CliffBuddha;
 
-use super::models::{Lod, Model, num, text};
+use super::models::{Lod, Model};
 use super::parts::{block, face, lathe};
 use crate::geometry::Builder;
 
@@ -537,17 +537,13 @@ fn pavilion(m: &mut Model, s: &Site) {
 
 /// Params: `site`, `carved` (the share of the figure cut, from the head down, 0.25–1),
 /// `pavilion`, `weathered`.
-pub fn cliff_buddha(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let site = Site::named(text(params, "site")?)?;
-    let carved = num(params, "carved")?;
+pub fn cliff_buddha(st: &CliffBuddha, lod: Lod) -> Option<Model> {
+    let site = Site::named(&st.site)?;
+    let carved = st.carved;
     if !(MIN_CARVED..=1.0).contains(&carved) {
         return None;
     }
-    let flag = |key: &str| match params.get(key) {
-        None => Some(false),
-        Some(v) => v.as_bool(),
-    };
-    let (roofed, weathered) = (flag("pavilion")?, flag("weathered")?);
+    let (roofed, weathered) = (st.pavilion, st.weathered);
     let cut = site.foot_m + site.figure_m * (1.0 - carved);
     let mut m = Model::default();
     hill(&mut m, &site, cut);

@@ -11,9 +11,9 @@
 //! `z = 0` is the cliff's foot.
 
 use bevy::prelude::*;
-use serde_json::{Map, Value};
+use timefly_core::landmarks::params::monuments::{Facing, RockTemple};
 
-use super::models::{Lod, Model, num, text};
+use super::models::{Lod, Model};
 use super::parts::{block, face};
 use crate::geometry::{Builder, taper};
 
@@ -68,41 +68,29 @@ struct Site {
     facing: f32,
 }
 
-fn floats(params: &Map<String, Value>, key: &str) -> Option<Vec<f32>> {
-    params
-        .get(key)?
-        .as_array()?
-        .iter()
-        .map(|v| v.as_f64().map(|x| x as f32))
-        .collect()
-}
-
-fn temple(params: &Map<String, Value>, key: &str) -> Option<Temple> {
-    let [x, width, height] = floats(params, key)?.try_into().ok()?;
+fn temple([x, width, height]: [f32; 3]) -> Option<Temple> {
     (width > 0.0 && height > 0.0 && x.is_finite()).then_some(Temple { x, width, height })
 }
 
 impl Site {
-    fn from_params(params: &Map<String, Value>) -> Option<Site> {
-        let [hl, hd, hh] = floats(params, "hill_m")?.try_into().ok()?;
+    fn from_params(params: &RockTemple) -> Option<Site> {
+        let [hl, hd, hh] = params.hill_m;
         let site = Site {
             hill: Vec3::new(hl, hh, hd),
-            great: temple(params, "great_m")?,
-            colossus_h: num(params, "colossus_m")?,
-            broken: params
-                .get("broken")
-                .map(|v| v.as_u64().map(|i| i as usize))
-                .unwrap_or(Some(usize::MAX))
-                .filter(|&i| i < 4 || i == usize::MAX)
-                .map(|i| (i < 4).then_some(i))?,
-            small: temple(params, "small_m")?,
-            small_out: num(params, "small_out_m").unwrap_or(0.0),
-            figures: params.get("figures").and_then(Value::as_u64)? as u32,
-            sand: num(params, "sand_m").unwrap_or(0.0),
-            facing: match text(params, "face")? {
-                "left" => -1.0,
-                "right" => 1.0,
-                _ => return None,
+            great: temple(params.great_m)?,
+            colossus_h: params.colossus_m,
+            broken: match params.broken {
+                None => None,
+                Some(i) if i < 4 => Some(i as usize),
+                Some(_) => return None,
+            },
+            small: temple(params.small_m)?,
+            small_out: params.small_out_m,
+            figures: params.figures,
+            sand: params.sand_m,
+            facing: match params.face {
+                Facing::Left => -1.0,
+                Facing::Right => 1.0,
             },
         };
         let inside = |t: &Temple| t.x.abs() + t.width / 2.0 <= hl / 2.0 * (1.0 - HILL_RAMP);
@@ -160,7 +148,7 @@ impl Site {
 }
 
 /// A rock-cut temple site from its parameters ([module docs](self)).
-pub fn rock_temple(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
+pub fn rock_temple(params: &RockTemple, lod: Lod) -> Option<Model> {
     let site = Site::from_params(params)?;
     let f = site.facing;
     // Model space from site space: `z` positive in front of the cliff, the way the façades face.

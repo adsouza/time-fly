@@ -2388,7 +2388,7 @@ impl<'a> RiverBuilder<'a> {
     /// The refined rivers. Debug builds check that [`step`](Self::step) returned `true`.
     /// Ends every river at its first sub-point in a harbour's tidal water (`water`: inside a
     /// harbour box, OpenStreetMap's shore holds water there this era; the coast mask's
-    /// `harbour_water`), and draws nothing of the rivers downstream of it. That
+    /// `harbour_water`, and a delta's island box's `delta_water`), and draws nothing of the rivers downstream of it. That
     /// water is the river's own estuary, drawn by the survey to within tens of metres; the
     /// pass's course runs on beside it, from lattice nodes 10 km apart, and drew a second
     /// Thames through London, 120 m off Tower Bridge and 2 km off Westminster (2026-12-09).

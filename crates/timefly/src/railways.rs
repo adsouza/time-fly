@@ -747,7 +747,6 @@ fn sync(
         return;
     };
     let eye = fly.pos_m.xz();
-    let moved = st.grid.strong_count() == 0 || eye.distance(st.center) > 400.;
     let resolved = |st: &mut Tracks| {
         st.tiles
             .values_mut()
@@ -755,78 +754,11 @@ fn sync(
             .sum::<usize>()
     };
     let loaded = resolved(st);
-    if moved || loaded != st.loaded {
+    let first = st.grid.strong_count() == 0;
+    if rebuild_due(first, eye, st.center, loaded, st.loaded) {
         st.grid = std::sync::Arc::downgrade(&scene.grid);
         st.center = eye;
-        let (lat, lon) = geo_to_latlon(render_to_geo(
-            scene.grid.spec.frame().local_to_dir(eye.x, eye.y),
-        ));
-        let year = scene.grid.spec.snapshot.year();
-        let cells = nearby(
-            lat,
-            lon,
-            if year == PRESENT_YEAR_CE {
-                BUILDING_RADIUS
-            } else {
-                RESERVE_RADIUS
-            },
-        );
-        st.tiles.retain(|id, _| cells.iter().any(|c| c.tile == *id));
-        let mut build = Build::default();
-        use timefly_core::landmarks;
-        build.crossings = landmarks::for_region_in(landmarks::table::shipped(), &scene.grid.spec)
-            .into_iter()
-            .filter(|p| {
-                carries_tracks(p) && p.centre.distance(eye) < RADIUS + p.half.length() + 400.
-            })
-            .map(|site| {
-                use crate::landmarks::{arches, bridges, seat};
-                let mut span = RailCrossing { site, road: None };
-                if matches!(
-                    span.site.stage.model.as_str(),
-                    "suspension_bridge" | "arch_bridge"
-                ) {
-                    let (_, ends) = seat(&scene.grid, &scene.settings, &span.site);
-                    let mut params = span.site.stage.params.clone();
-                    params.insert("approach_end_m".into(), serde_json::json!(ends));
-                    span.road = match span.site.stage.model.as_str() {
-                        "arch_bridge" => arches::rail_profile(&params).map(|f| Box::new(f) as _),
-                        _ => bridges::rail_profile(&params).map(|f| Box::new(f) as _),
-                    };
-                }
-                span
-            })
-            .collect();
-        build.clearance.airfields = timefly_core::aviation::strips(&scene.grid.spec)
-            .into_iter()
-            .filter(|r| r.distance(eye) < RESERVE_RADIUS + 500.)
-            .collect();
-        st.trams.retain(&cells);
-        cable::collect(&mut build, scene, eye, year);
-        for cell in cells {
-            historical::collect(&mut build, scene, eye, year, cell);
-            if year >= timefly_core::transport::FIRST_STREETCARS
-                && let Some((data, classes)) = st.trams.get(&cell)
-            {
-                build.collect::<true>(scene, eye, year, cell, data, classes);
-            }
-            if INDEX[cell.tile] == 0 {
-                continue;
-            }
-            let handle = st.tiles.entry(cell.tile).or_insert_with(|| {
-                crate::asset_retry::SceneryLoad::new(
-                    server.load(format!("railways/{}.rail", cell.tile)),
-                    clock.elapsed_s,
-                )
-            });
-            if let Some(tile) = handle.get(&tiles) {
-                let start = tile.offset(cell.slot);
-                let end = tile.offset(cell.slot + 1);
-                let data = &tile.0[HEADER + start..HEADER + end];
-                let classes = tile.1.get(start / 12..end / 12).unwrap_or_default();
-                build.collect::<false>(scene, eye, year, cell, data, classes);
-            }
-        }
+        let mut build = collect(st, scene, eye, &server, &tiles, clock.elapsed_s);
         st.loaded = resolved(st);
         reservations.grid = st.grid.clone();
         reservations.ready =
@@ -836,11 +768,132 @@ fn sync(
     let Some(build) = st.pending.as_mut() else {
         return;
     };
-    // Bound terrain sampling per frame, including single-threaded web builds.
+    if !advance(build, scene, st.center) {
+        return;
+    }
+    let mut finished = st.pending.take().unwrap();
+    if let Some(id) = st.entity.take() {
+        commands.entity(id).despawn();
+    }
+    if let Some(mut material) = terrain.get_mut(&scene.material) {
+        material.extension.rail_cuts =
+            buffers.add(std::mem::take(&mut finished.cuts).buffer(st.center));
+    }
+    if finished.points.is_empty() && finished.cars.is_empty() {
+        return;
+    }
+    st.entity = Some(spawn_tracks(
+        &mut commands,
+        st,
+        finished,
+        (&mut meshes, &mut images, &mut materials),
+    ));
+}
+
+/// Whether the tracks round the fly are collected again: on entering a region, once the fly
+/// has moved 400 m from where they were collected, or when a tile has loaded (or failed)
+/// since.
+fn rebuild_due(first: bool, eye: DVec2, center: DVec2, loaded: usize, was_loaded: usize) -> bool {
+    first || eye.distance(center) > 400. || loaded != was_loaded
+}
+
+/// The tile cells round `lat`, `lon` whose tracks are drawn in `year`: the present's
+/// building radius, or the wider reservation radius of a dated stop.
+fn cells_for(lat: f64, lon: f64, year: CalendarYear) -> Vec<Cell> {
+    nearby(
+        lat,
+        lon,
+        if year == PRESENT_YEAR_CE {
+            BUILDING_RADIUS
+        } else {
+            RESERVE_RADIUS
+        },
+    )
+}
+
+/// Gathers what the tracks round `eye` are built from: the rail tiles (asking for any not yet
+/// loaded), cached streetcar networks, cable and dated lines, landmark bridges that carry
+/// tracks and airfield strips to keep clear of.
+fn collect(
+    st: &mut Tracks,
+    scene: &TerrainScene,
+    eye: DVec2,
+    server: &AssetServer,
+    tiles: &Assets<Tile>,
+    now_s: f64,
+) -> Build {
+    let (lat, lon) = geo_to_latlon(render_to_geo(
+        scene.grid.spec.frame().local_to_dir(eye.x, eye.y),
+    ));
+    let year = scene.grid.spec.snapshot.year();
+    let cells = cells_for(lat, lon, year);
+    st.tiles.retain(|id, _| cells.iter().any(|c| c.tile == *id));
+    let mut build = Build::default();
+    use timefly_core::landmarks;
+    build.crossings = landmarks::for_region_in(landmarks::table::shipped(), &scene.grid.spec)
+        .into_iter()
+        .filter(|p| carries_tracks(p) && p.centre.distance(eye) < RADIUS + p.half.length() + 400.)
+        .map(|site| {
+            use crate::landmarks::{Seat, arches, bridges, seat};
+            use timefly_core::landmarks::params::Params;
+            let mut span = RailCrossing { site, road: None };
+            let on_bridge = || Seat {
+                approach_end_m: seat(&scene.grid, &scene.settings, &span.site).1,
+                ground: None,
+            };
+            span.road = match &span.site.stage.params {
+                Params::ArchBridge(a) => {
+                    arches::rail_profile(a, &on_bridge()).map(|f| Box::new(f) as _)
+                }
+                Params::SuspensionBridge(b) => {
+                    bridges::rail_profile(b, &on_bridge()).map(|f| Box::new(f) as _)
+                }
+                _ => None,
+            };
+            span
+        })
+        .collect();
+    build.clearance.airfields = timefly_core::aviation::strips(&scene.grid.spec)
+        .into_iter()
+        .filter(|r| r.distance(eye) < RESERVE_RADIUS + 500.)
+        .collect();
+    st.trams.retain(&cells);
+    cable::collect(&mut build, scene, eye, year);
+    for cell in cells {
+        historical::collect(&mut build, scene, eye, year, cell);
+        if year >= timefly_core::transport::FIRST_STREETCARS
+            && let Some((data, classes)) = st.trams.get(&cell)
+        {
+            build.collect::<true>(scene, eye, year, cell, data, classes);
+        }
+        if INDEX[cell.tile] == 0 {
+            continue;
+        }
+        let handle = st.tiles.entry(cell.tile).or_insert_with(|| {
+            crate::asset_retry::SceneryLoad::new(
+                server.load(format!("railways/{}.rail", cell.tile)),
+                now_s,
+            )
+        });
+        if let Some(tile) = handle.get(tiles) {
+            let start = tile.offset(cell.slot);
+            let end = tile.offset(cell.slot + 1);
+            let data = &tile.0[HEADER + start..HEADER + end];
+            let classes = tile.1.get(start / 12..end / 12).unwrap_or_default();
+            build.collect::<false>(scene, eye, year, cell, data, classes);
+        }
+    }
+    build
+}
+
+/// One frame's share of the track build: sample the edges' ground profiles, lay their strips,
+/// then place the urban spans' piers, each within a per-frame budget (single-threaded web
+/// builds too). Whether the build is finished.
+fn advance(build: &mut Build, scene: &TerrainScene, center: DVec2) -> bool {
     if !build.edges.is_empty() {
         let mut sampled = 0;
         while let Some((a, b, survey, class)) = build.edges.pop() {
-            let mut profile = bridge::Profile::sample(&scene.grid, st.center, a, b, survey);
+            let mut profile = bridge::Profile::sample(&scene.grid, center, a, b, survey);
             // Elevated trams occur in both exports. Keep the surveyed deck,
             // but let the streetcar dispatcher own the overlapping service.
             profile.class = if class == traffic::LIGHT_RAIL
@@ -856,7 +909,7 @@ fn sync(
             sampled += profile.panels() + 1;
             build.profiles.push(profile);
             if sampled >= 8192 && !build.edges.is_empty() {
-                return;
+                return false;
             }
         }
         bridge::connect(&mut build.profiles);
@@ -875,9 +928,9 @@ fn sync(
     }
     let limit = build.points.len() + 2048;
     while let Some(profile) = build.profiles.pop() {
-        build.strip(scene, st.center, profile);
+        build.strip(scene, center, profile);
         if build.points.len() >= limit {
-            return;
+            return false;
         }
     }
     // Decide pier placement only after every crossing track has a final
@@ -885,23 +938,24 @@ fn sync(
     for _ in 0..1024 {
         let Some(span) = build.spans.pop() else { break };
         if let Some(support) = build.structures.urban_span(span, &build.beds) {
-            piers::group(&mut build.piers, st.center, support);
+            piers::group(&mut build.piers, center, support);
         }
     }
-    if !build.spans.is_empty() {
-        return;
-    }
-    let mut finished = st.pending.take().unwrap();
-    if let Some(id) = st.entity.take() {
-        commands.entity(id).despawn();
-    }
-    if let Some(mut material) = terrain.get_mut(&scene.material) {
-        material.extension.rail_cuts =
-            buffers.add(std::mem::take(&mut finished.cuts).buffer(st.center));
-    }
-    if finished.points.is_empty() && finished.cars.is_empty() {
-        return;
-    }
+    build.spans.is_empty()
+}
+
+/// Spawns a finished build: the track mesh with its beds, routes and streetcar networks, the
+/// bridge structures and piers, and the cable cars. Returns the track entity.
+fn spawn_tracks(
+    commands: &mut Commands,
+    st: &mut Tracks,
+    mut finished: Build,
+    (meshes, images, materials): (
+        &mut Assets<Mesh>,
+        &mut Assets<Image>,
+        &mut Assets<StandardMaterial>,
+    ),
+) -> Entity {
     let mat = st.material.get_or_insert_with(|| {
         materials.add(StandardMaterial {
             base_color_texture: Some(images.add(track_texture())),
@@ -984,7 +1038,7 @@ fn sync(
             ));
         }
     }
-    st.entity = Some(track.id());
+    track.id()
 }
 
 fn track_uv(monorail: bool, tram: bool, side: usize, distance: f64) -> [f32; 2] {
@@ -1107,6 +1161,24 @@ fn surveyed_railways_follow_custom_decks() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn tracks_are_collected_again_on_entry_on_moving_and_on_each_load() {
+        let at = DVec2::new(100., 0.);
+        assert!(rebuild_due(true, at, at, 3, 3));
+        assert!(!rebuild_due(false, at, DVec2::ZERO, 3, 3));
+        assert!(rebuild_due(false, DVec2::new(401., 0.), DVec2::ZERO, 3, 3));
+        assert!(rebuild_due(false, at, DVec2::ZERO, 4, 3));
+    }
+
+    #[test]
+    fn the_present_reaches_out_to_its_modern_building_tiles() {
+        // Present-day buildings cache whole tiles out to 12 km, so their reservations reach
+        // further than a dated stop's canopy ring.
+        let present = cells_for(51.5, -0.12, CalendarYear(PRESENT_YEAR_CE)).len();
+        let dated = cells_for(51.5, -0.12, CalendarYear(1929)).len();
+        assert!(present > dated && dated > 0, "{present} {dated}");
+    }
 
     #[test]
     fn road_columns_check_every_rendered_strip_even_without_service() {
@@ -1365,6 +1437,7 @@ mod tests {
 #[test]
 fn original_rail_spans_follow_the_model_and_leave_adjacent_tracks_alone() {
     use crate::landmarks::{arches, bridges};
+    use timefly_core::landmarks::params::Params;
     use timefly_core::landmarks::{standing_at, table::shipped};
     for (id, mid, half) in [
         ("williamsburg-bridge", 53., 1113.),
@@ -1373,12 +1446,14 @@ fn original_rail_spans_follow_the_model_and_leave_adjacent_tracks_alone() {
     ] {
         let entry = shipped().entries.iter().find(|p| p.id == id).unwrap();
         let stage = standing_at(entry, timefly_core::deep_time::YearsBp::of_year(2026)).unwrap();
-        let mut params = stage.params.clone();
-        params.insert("approach_end_m".into(), serde_json::json!([4., 7.]));
-        let profile: Box<dyn Fn(f32) -> f32> = if id == "hell-gate-bridge" {
-            Box::new(arches::rail_profile(&params).unwrap())
-        } else {
-            Box::new(bridges::rail_profile(&params).unwrap())
+        let seat = crate::landmarks::Seat {
+            approach_end_m: Some([4., 7.]),
+            ground: None,
+        };
+        let profile: Box<dyn Fn(f32) -> f32> = match &stage.params {
+            Params::ArchBridge(a) => Box::new(arches::rail_profile(a, &seat).unwrap()),
+            Params::SuspensionBridge(b) => Box::new(bridges::rail_profile(b, &seat).unwrap()),
+            other => panic!("{id}: {}", other.model()),
         };
         assert!((profile(0.) - mid).abs() < 0.01, "{id}");
         assert!((profile(-half) - 4.).abs() < 0.01);
