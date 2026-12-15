@@ -97,43 +97,82 @@ pub(super) fn communities(
     lines
 }
 
+use super::dated::{At, Row, Says::Text, first, since};
+use Area::*;
+
+/// The peoples of an area, when no caption of the chronology names them (read in order).
+const REGIONAL: &[Row] = &[
+    since(&[HaidaGwaii], 1785., Text("Haida Nation · Haida Gwaii")),
+    since(&[Makah], 1785., Text("Makah · Cape Flattery and Neah Bay")),
+    since(&[Hawaii], 1795., Text("Kānaka Maoli · Hawaiʻi")),
+    since(&[Araucania], 1100., Text("Mapuche · Araucanía")),
+    since(&[Nunaat], 1950., Text("Inuit · Nunaat")),
+    since(&[Nunavut], 1950., Text("Inuit · Nunavut · Inuit Nunangat")),
+    since(
+        &[Inuvialuit],
+        1950.,
+        Text("Inuvialuit · Inuvialuit Settlement Region · Inuit Nunangat"),
+    ),
+    since(&[Nunavik], 1950., Text("Inuit · Nunavik · Inuit Nunangat")),
+    since(
+        &[Nunatsiavut],
+        1950.,
+        Text("Inuit · Nunatsiavut · Inuit Nunangat"),
+    ),
+    since(&[Sapmi], 1000., Text("Sámi · Sápmi")),
+    since(&[Hokkaido], 1869., Text("Ainu · Hokkaidō")),
+    since(&[Hokkaido], 1300., Text("Ainu · Ezo")),
+    since(&[Kurils], 1945., Text("Ainu heritage · Kuril Islands")),
+    since(&[Kurils], 1884., Text("Ainu heritage · Kuril Islands")).lat(47., super::dated::NO),
+    since(&[Kurils], 1500., Text("Ainu · Kuril Islands")),
+    since(
+        &[SouthSakhalin],
+        1945.,
+        Text("Ainu heritage · Southern Sakhalin"),
+    ),
+    since(&[SouthSakhalin], 1500., Text("Ainu · Southern Sakhalin")),
+    since(
+        &[Ryukyu],
+        1429.,
+        Text("Ryūkyūan peoples · Okinawa and the southern islands"),
+    ),
+    since(&[Amami], 1429., Text("Ryūkyūan peoples · Amami Islands")),
+    since(&[Korea], 1897., Text("Korean people · Korean Peninsula")),
+    since(
+        &[TimorLeste],
+        1859.,
+        Text("Timorese communities · Timor-Leste"),
+    ),
+    since(
+        &[SaharaWest, SaharaEast],
+        1800.,
+        Text("Sahrawi people · Western Sahara"),
+    ),
+    since(&[Golan, Separation], 1946., Text("Golan Heights · Syria")),
+    since(
+        &[NorthernCyprus, CyprusBuffer],
+        1960.,
+        Text("Cypriot communities · Cyprus"),
+    ),
+    since(&[Abkhazia], 1991., Text("Abkhazia · Caucasus")),
+    since(&[SouthOssetia], 1991., Text("South Ossetia · Caucasus")),
+    since(&[Estonia], 1918., Text("Estonia · Baltic states")),
+    since(&[Latvia], 1918., Text("Latvia · Baltic states")),
+    since(&[Lithuania], 1918., Text("Lithuania · Baltic states")),
+];
+
 impl Area {
     pub(super) fn regional_culture(self, lat: f64, year: f64) -> Option<&'static str> {
-        use Area::*;
-        Some(match self {
-            HaidaGwaii if year >= 1785. => "Haida Nation · Haida Gwaii",
-            Makah if year >= 1785. => "Makah · Cape Flattery and Neah Bay",
-            Hawaii if year >= 1795. => "Kānaka Maoli · Hawaiʻi",
-            Araucania if year >= 1100. => "Mapuche · Araucanía",
-            Nunaat if year >= 1950. => "Inuit · Nunaat",
-            Nunavut if year >= 1950. => "Inuit · Nunavut · Inuit Nunangat",
-            Inuvialuit if year >= 1950. => {
-                "Inuvialuit · Inuvialuit Settlement Region · Inuit Nunangat"
-            }
-            Nunavik if year >= 1950. => "Inuit · Nunavik · Inuit Nunangat",
-            Nunatsiavut if year >= 1950. => "Inuit · Nunatsiavut · Inuit Nunangat",
-            Sapmi if year >= 1000. => "Sámi · Sápmi",
-            Hokkaido if year >= 1869. => "Ainu · Hokkaidō",
-            Hokkaido if year >= 1300. => "Ainu · Ezo",
-            Kurils if year >= 1945. || (lat >= 47. && year >= 1884.) => {
-                "Ainu heritage · Kuril Islands"
-            }
-            Kurils if year >= 1500. => "Ainu · Kuril Islands",
-            SouthSakhalin if year >= 1945. => "Ainu heritage · Southern Sakhalin",
-            SouthSakhalin if year >= 1500. => "Ainu · Southern Sakhalin",
-            Ryukyu if year >= 1429. => "Ryūkyūan peoples · Okinawa and the southern islands",
-            Amami if year >= 1429. => "Ryūkyūan peoples · Amami Islands",
-            Korea if year >= 1897. => "Korean people · Korean Peninsula",
-            TimorLeste if year >= 1859. => "Timorese communities · Timor-Leste",
-            SaharaWest | SaharaEast if year >= 1800. => "Sahrawi people · Western Sahara",
-            Golan | Separation if year >= 1946. => "Golan Heights · Syria",
-            NorthernCyprus | CyprusBuffer if year >= 1960. => "Cypriot communities · Cyprus",
-            Abkhazia if year >= 1991. => "Abkhazia · Caucasus",
-            SouthOssetia if year >= 1991. => "South Ossetia · Caucasus",
-            Estonia if year >= 1918. => "Estonia · Baltic states",
-            Latvia if year >= 1918. => "Latvia · Baltic states",
-            Lithuania if year >= 1918. => "Lithuania · Baltic states",
-            _ => return None,
-        })
+        let at = At {
+            area: self,
+            lon: 0.,
+            lat,
+            y: year,
+            local: false,
+        };
+        first(REGIONAL, at).flatten()
     }
 }
+
+#[cfg(test)]
+pub(super) const REGIONAL_ROWS: &[Row] = REGIONAL;

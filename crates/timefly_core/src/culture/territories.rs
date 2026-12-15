@@ -120,11 +120,11 @@ pub(super) fn area(lon: f64, lat: f64) -> Option<Area> {
         .find_map(|&(key, polygon)| polygon.contains(lon, lat).then_some(key))
 }
 
-pub(super) fn date(year: u16, month: usize, day: u16) -> f64 {
+pub(super) const fn date(year: u16, month: usize, day: u16) -> f64 {
     let leap = year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400));
-    let first = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334][month - 1];
-    let offset = first + day - 1 + u16::from(leap && month > 2);
-    f64::from(year) + f64::from(offset) / if leap { 366. } else { 365. }
+    let first: u16 = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334][month - 1];
+    let offset = first + day - 1 + (leap && month > 2) as u16;
+    year as f64 + offset as f64 / if leap { 366. } else { 365. }
 }
 
 #[derive(Deserialize)]
