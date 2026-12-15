@@ -217,7 +217,14 @@ fn name<'a>(names: &'a Names, lang: &str) -> Option<&'a str> {
         };
         tag = parent;
     }
-    names.get("").filter(|n| !n.is_empty()).map(String::as_str)
+    let local = names.get("").filter(|n| !n.is_empty())?;
+    // An English map never shows a name in another script.
+    Some(
+        english(lang)
+            .then(|| super::english_names::english(local))
+            .flatten()
+            .unwrap_or(local),
+    )
 }
 
 /// The survey's records of the Russian state itself, which the occupation
@@ -1466,6 +1473,33 @@ mod tests {
                 .at(12.37, 51.34, -1e6, "en", true)
                 .jurisdictions
                 .is_empty()
+        );
+    }
+
+    #[test]
+    fn every_globe_city_label_is_english() {
+        let map = GlobeBorders::decode(&map_pack("globe.opg")).unwrap();
+        let foreign: Vec<_> = map
+            .cities
+            .iter()
+            .filter_map(|city| city.label("en"))
+            .filter(|label| !crate::culture::english_names::latin_letters(label))
+            .collect();
+        assert!(
+            foreign.is_empty(),
+            "add these to data/culture/political/english-names.json: {foreign:?}"
+        );
+        let chengdu = map.cities.iter().find(|c| {
+            (c.lon - 104.06).abs() < 0.01 && (c.lat - 30.66).abs() < 0.01 && c.end > 2026.
+        });
+        assert_eq!(
+            chengdu.and_then(|c| c.label("en")).as_deref(),
+            Some("Chengdu")
+        );
+        assert!(
+            map.cities
+                .iter()
+                .any(|c| c.label("zh").as_deref() == Some("成都市"))
         );
     }
 
