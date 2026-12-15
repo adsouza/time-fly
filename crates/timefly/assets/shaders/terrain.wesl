@@ -164,9 +164,23 @@ const MANGROVE_MUD: vec3<f32> = vec3<f32>(0.075, 0.068, 0.052);
 // tables'), and toward the broadleaf green (RIPARIAN_BIOME's) as it falls below it,
 // FOREST_KIND_TINT of the way; deciduous trees lighten it by up to DECIDUOUS_LIGHT (their summer
 // leaves, a larch's soft needles).
+//
+// Where the map holds its stop's tree cover (1991 and Present), a biome whose own canopy is
+// thinner than the map's closed share (cover over FOREST_CLOSED_COVER, `forests::CLOSED_COVER`)
+// takes the map's: a savanna's woodland, Rondônia's forest in a dry-season climate. The canopy
+// it gains is the map's kind of forest's green: TropicalRainforest's for evergreen broadleaf,
+// the broadleaf green for deciduous, the conifers' for needles. Forest biomes (canopy cover past
+// FOREST_RAISE_COVER) keep theirs, which the land use's clearing thins to the map instead.
+// Mirrored by `crate::terrain::material::mapped_canopy`.
 const CONIFER_BIOME: u32 = 8u;
 const FOREST_KIND_TINT: f32 = 0.8;
 const DECIDUOUS_LIGHT: f32 = 0.12;
+const FOREST_CLOSED_COVER: f32 = 0.6;
+const FOREST_RAISE_COVER = vec2<f32>(0.75, 0.85);
+// Ground the land use cleared but did not farm (its clearing past its farmed and built shares:
+// the forest map's open ground in a forest biome, the old clearing under HYDE's floor) is
+// meadow where the land grows wood, as a settlement's clearing is, not bare forest floor.
+const MEADOW_GREEN: f32 = 0.6;
 const OWN_NEEDLE: array<f32, 12> = array<f32, 12>(
     0.0, 0.0, 0.0, 0.6, 0.3, 0.4, 0.15, 0.75, 0.85, 0.0, 0.0, 1.0
 );
@@ -749,13 +763,16 @@ fn landuse_at(params: TerrainParams, xz: vec2<f32>) -> vec4<f32> {
     return mix(field_landuse(params.inner, 0, xz), outer, s);
 }
 
-// One forest texel's packed kind (`material::forest_kind_byte`), in the four-to-a-texel
-// columns after the volcanic bytes; `ij` in its field's texels, `outer` the apron.
-fn forest_byte(params: TerrainParams, ij: vec2<i32>, outer: bool) -> u32 {
+// One forest texel's packed kind and cover (`material::forest_kind_byte`,
+// `material::forest_cover_byte`), two texels to an RGBA texel in the columns after the volcanic
+// bytes; `ij` in its field's texels, `outer` the apron.
+fn forest_bytes(params: TerrainParams, ij: vec2<i32>, outer: bool) -> vec2<u32> {
     let shares = i32(params.inner.z + params.apron.z);
     let column = ij.x + select(0, i32(params.inner.z), outer);
-    let at = vec2<i32>(shares + (shares + 3) / 4 + column / 4, ij.y);
-    return u32(round(textureLoad(landuse, at, 0)[column % 4] * 255.0));
+    let at = vec2<i32>(shares + (shares + 3) / 4 + column / 2, ij.y);
+    let t = textureLoad(landuse, at, 0);
+    let pair = select(t.xy, t.zw, column % 2 == 1);
+    return vec2<u32>(round(pair * 255.0));
 }
 
 // A packed kind, weighted by whether the map knows it: (needleleaved share × known, deciduous
@@ -767,24 +784,52 @@ fn forest_kind(byte: u32) -> vec3<f32> {
     return vec3<f32>(f32(byte >> 4u) / 15.0, f32((byte & 15u) - 1u) / 14.0, 1.0);
 }
 
-// The forest kind of one field at xz, bilinear over its four surrounding texels like
+// A packed cover, weighted by whether the map holds the stop's cover: (cover × known, known).
+fn forest_cover(byte: u32) -> vec2<f32> {
+    if byte == 0u {
+        return vec2<f32>(0.0);
+    }
+    return vec2<f32>(f32(byte - 1u) / 254.0, 1.0);
+}
+
+// The forest map at a point: its kind (forest_kind's weighting) and its cover (forest_cover's).
+struct ForestAt {
+    kind: vec3<f32>,
+    cover: vec2<f32>,
+}
+
+fn forest_texel(params: TerrainParams, ij: vec2<i32>, outer: bool) -> ForestAt {
+    let b = forest_bytes(params, ij, outer);
+    var f: ForestAt;
+    f.kind = forest_kind(b.x);
+    f.cover = forest_cover(b.y);
+    return f;
+}
+
+fn mix_forest(a: ForestAt, b: ForestAt, t: f32) -> ForestAt {
+    var f: ForestAt;
+    f.kind = mix(a.kind, b.kind, t);
+    f.cover = mix(a.cover, b.cover, t);
+    return f;
+}
+
+// The forest map of one field at xz, bilinear over its four surrounding texels like
 // field_landuse.
-fn field_forest(params: TerrainParams, field: vec4<f32>, outer: bool, xz: vec2<f32>) -> vec3<f32> {
+fn field_forest(params: TerrainParams, field: vec4<f32>, outer: bool, xz: vec2<f32>) -> ForestAt {
     let last = field.z - 1.0;
     let uv = clamp((xz + vec2<f32>(field.x * 0.5)) / field.y, vec2<f32>(0.0), vec2<f32>(last));
     let c0 = min(floor(uv), vec2<f32>(last - 1.0));
     let f = uv - c0;
     let i = vec2<i32>(c0);
-    let a = forest_kind(forest_byte(params, i, outer));
-    let b = forest_kind(forest_byte(params, i + vec2<i32>(1, 0), outer));
-    let c = forest_kind(forest_byte(params, i + vec2<i32>(0, 1), outer));
-    let d = forest_kind(forest_byte(params, i + vec2<i32>(1, 1), outer));
-    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+    let a = forest_texel(params, i, outer);
+    let b = forest_texel(params, i + vec2<i32>(1, 0), outer);
+    let c = forest_texel(params, i + vec2<i32>(0, 1), outer);
+    let d = forest_texel(params, i + vec2<i32>(1, 1), outer);
+    return mix_forest(mix_forest(a, b, f.x), mix_forest(c, d, f.x), f.y);
 }
 
-// The forest kind at xz (forest_kind's weighting), blended between the fields as landuse_at
-// blends.
-fn forest_at(params: TerrainParams, xz: vec2<f32>) -> vec3<f32> {
+// The forest map at xz, blended between the fields as landuse_at blends.
+fn forest_at(params: TerrainParams, xz: vec2<f32>) -> ForestAt {
     let a = max(abs(xz.x), abs(xz.y));
     let s = smoothstep(params.inner.w, params.apron.w, a);
     if s <= 0.0 {
@@ -794,7 +839,32 @@ fn forest_at(params: TerrainParams, xz: vec2<f32>) -> vec3<f32> {
     if s >= 1.0 {
         return outer;
     }
-    return mix(field_forest(params, params.inner, false, xz), outer, s);
+    return mix_forest(field_forest(params, params.inner, false, xz), outer, s);
+}
+
+// The canopy cover and colour where the map's closed forest passes the biome's own canopy (the
+// constants' docs): `surf.flags.x` raised toward the map's closed share, and the canopy it gains
+// in the map's kind of forest's green. Mirrored by `crate::terrain::material::mapped_canopy`.
+fn mapped_canopy(surf: Surface, forest: ForestAt) -> vec4<f32> {
+    let own = surf.flags.x;
+    if forest.cover.y <= 0.0 {
+        return vec4<f32>(surf.canopy, own);
+    }
+    let closed = clamp(forest.cover.x / forest.cover.y / FOREST_CLOSED_COVER, 0.0, 1.0);
+    let open_biome = 1.0 - smoothstep(FOREST_RAISE_COVER.x, FOREST_RAISE_COVER.y, own);
+    let gain = max(closed - own, 0.0) * forest.cover.y * open_biome;
+    if gain <= 0.0 {
+        return vec4<f32>(surf.canopy, own);
+    }
+    var needle = 0.0;
+    var deciduous = 0.0;
+    if forest.kind.z > 0.0 {
+        needle = forest.kind.x / forest.kind.z;
+        deciduous = forest.kind.y / forest.kind.z;
+    }
+    let green = mix(mix(surf.mangrove, surf.lush, deciduous), surf.conifer, needle);
+    let cover = own + gain;
+    return vec4<f32>(mix(surf.canopy, green, gain / cover), cover);
 }
 
 // The canopy colour the forest map's kind turns `surf`'s toward (the constants' docs), from
@@ -1957,7 +2027,12 @@ fn paint(
     surf.canopy = mix(surf.canopy, surf.lush, lush);
     // The forest map's kind of trees, read unwarped like the riparian green (the map is finer
     // than the climate classes): conifer or broadleaf green, lighter where deciduous.
-    surf.canopy = forest_canopy(surf, forest_at(params, xz));
+    let forest = forest_at(params, xz);
+    surf.canopy = forest_canopy(surf, forest.kind);
+    // Where the map's forest is closer than the biome's own canopy, its forest.
+    let map_canopy = mapped_canopy(surf, forest);
+    surf.canopy = map_canopy.rgb;
+    surf.flags.x = map_canopy.w;
     // Mangrove forest on the tidal mud, read unwarped like the riparian green: the map is finer
     // than the climate classes the warp breaks up.
     let mangrove = smoothstep(MANGROVE_STAND.x, MANGROVE_STAND.y, tints.y);
@@ -2139,6 +2214,15 @@ fn paint(
         field_weight = farm.weight * farmable * field_margin * (1.0 - settled);
         field_tilled = farm.tilled;
         c = mix(c, farm.colour, field_weight);
+    }
+    // Meadow on the wild parcels the clearing bared beyond the fields (MEADOW_GREEN's docs), where
+    // the land grows wood: grass, as a settlement's clearing is.
+    let farmed_share = lu.x + lu.y + lu.z;
+    let wild_cleared = clamp((lu.w - farmed_share) / max(1.0 - farmed_share, 0.05), 0.0, 1.0);
+    if wild_cleared > 0.0 {
+        let grassy = smoothstep(CLEARING_GRASS_COVER.x, CLEARING_GRASS_COVER.y, surf.flags.x);
+        let meadow = wild_cleared * grassy * farmable * (1.0 - field_weight) * (1.0 - settled);
+        c = mix(c, mix(surf.ground, PASTURE, MEADOW_GREEN), meadow * FIELD_STRENGTH);
     }
     c *= 1.0 + grain * (0.16 * reduction + 0.78 * stands + 0.22 * field_weight);
     // The clearing is the village's own ground: grass, as pasture is, where the land grows

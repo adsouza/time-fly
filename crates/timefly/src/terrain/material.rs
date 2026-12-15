@@ -888,15 +888,15 @@ pub fn ecology_image(field: &Field) -> Image {
 /// as one `Rgba8Unorm` texture, so the terrain binds one texture for them: the inner field in
 /// columns `0..inner.res`, the apron beside it from column `inner.res`, each from row 0 (rows the
 /// smaller field leaves are zero). After them come both fields' volcanic bytes, four to a texel,
-/// and then both fields' forest kinds ([`forest_kind_byte`], `terrain.wesl`'s `forest_at`),
-/// packed the same way. One binding keeps the material within WebGPU's sampled textures per
-/// stage.
+/// and then both fields' forest kinds and covers ([`forest_kind_byte`], [`forest_cover_byte`],
+/// `terrain.wesl`'s `forest_at`), two texels to an RGBA texel. One binding keeps the material
+/// within WebGPU's sampled textures per stage.
 pub fn landuse_image(grid: &RegionGrid) -> Image {
     let (inner, apron) = (&grid.inner, &grid.apron);
     // Pack four volcanic surface bytes per RGBA texel after the two land-use fields.
     let shares = inner.res() + apron.res();
     let forest0 = shares + shares.div_ceil(4);
-    let width = forest0 + shares.div_ceil(4);
+    let width = forest0 + shares.div_ceil(2);
     let height = inner.res().max(apron.res());
     let mut bytes = vec![0u8; (width * height * 4) as usize];
     for (field, x0) in [(inner, 0), (apron, inner.res())] {
@@ -911,12 +911,13 @@ pub fn landuse_image(grid: &RegionGrid) -> Image {
             {
                 *target = value.0;
             }
-            let start = (row * width as usize + forest0 as usize) * 4 + x0 as usize;
-            for (target, texel) in bytes[start..start + res]
+            let start = (row * width as usize + forest0 as usize) * 4 + 2 * x0 as usize;
+            let (pairs, _) = bytes[start..start + 2 * res].as_chunks_mut::<2>();
+            for (target, texel) in pairs
                 .iter_mut()
                 .zip(&field.forest()[row * res..(row + 1) * res])
             {
-                *target = forest_kind_byte(*texel);
+                target.copy_from_slice(&[forest_kind_byte(*texel), forest_cover_byte(*texel)]);
             }
         }
     }
@@ -1164,6 +1165,53 @@ pub fn forest_kind_byte(texel: [u8; 4]) -> u8 {
     }
     let steps = |byte: u8, n: f32| (f32::from(byte) / 255.0 * n).round() as u8;
     steps(texel[FOREST_TEXEL_NEEDLE], 15.0) << 4 | (steps(texel[FOREST_TEXEL_DECIDUOUS], 14.0) + 1)
+}
+
+/// A forest texel's tree cover as the terrain reads it (`terrain.wesl`'s `forest_cover`): 0
+/// where the texel holds no stop's map ([`FOREST_COVER`] unset), else the cover in 254 steps,
+/// plus 1.
+///
+/// [`FOREST_COVER`]: timefly_core::vegetation::forests::FOREST_COVER
+pub fn forest_cover_byte(texel: [u8; 4]) -> u8 {
+    use timefly_core::vegetation::forests::{FOREST_COVER, FOREST_TEXEL_COVER, FOREST_TEXEL_FLAGS};
+    if texel[FOREST_TEXEL_FLAGS] & FOREST_COVER == 0 {
+        return 0;
+    }
+    (f32::from(texel[FOREST_TEXEL_COVER]) / 255.0 * 254.0).round() as u8 + 1
+}
+
+/// `terrain.wesl`'s `mapped_canopy`: the canopy colour and cover where the forest map's closed
+/// share passes the biome's own canopy cover `own` (the shader's FOREST_CLOSED_COVER docs).
+/// `kind` and `cover` are `forest_at`'s (weighted by how far each is known); `mangrove`, `lush`
+/// and `conifer` the evergreen broadleaf, deciduous broadleaf and conifer greens.
+pub fn mapped_canopy(
+    canopy: Vec3,
+    own: f32,
+    [mangrove, lush, conifer]: [Vec3; 3],
+    kind: Vec3,
+    cover: Vec2,
+) -> (Vec3, f32) {
+    use timefly_core::vegetation::forests::CLOSED_COVER;
+    const FOREST_RAISE_COVER: [f32; 2] = [0.75, 0.85];
+    if cover.y <= 0.0 {
+        return (canopy, own);
+    }
+    let closed = (cover.x / cover.y / CLOSED_COVER as f32).clamp(0.0, 1.0);
+    let t = ((own - FOREST_RAISE_COVER[0]) / (FOREST_RAISE_COVER[1] - FOREST_RAISE_COVER[0]))
+        .clamp(0.0, 1.0);
+    let open_biome = 1.0 - t * t * (3.0 - 2.0 * t);
+    let gain = (closed - own).max(0.0) * cover.y * open_biome;
+    if gain <= 0.0 {
+        return (canopy, own);
+    }
+    let (needle, deciduous) = if kind.z > 0.0 {
+        (kind.x / kind.z, kind.y / kind.z)
+    } else {
+        (0.0, 0.0)
+    };
+    let green = mangrove.lerp(lush, deciduous).lerp(conifer, needle);
+    let total = own + gain;
+    (canopy.lerp(green, gain / total), total)
 }
 
 /// The needleleaved share of `biome`'s own Modern trees (its tree table, Eurasia's): the share

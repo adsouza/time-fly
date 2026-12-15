@@ -631,10 +631,12 @@ pub fn field_texture_bytes(grid: &RegionGrid) -> usize {
     let texels = |f: &timefly_core::worldgen::generate::Field| (f.res() as usize).pow(2);
     let per_texel = 4 + 4 + 4 + material::WATER_TEXEL_BYTES; // height, surface, ecology, water
     // The land use: both fields side by side, as tall as the larger, then their volcanic bytes
-    // and their forest kinds, four to a texel (`material::landuse_image`).
+    // four to a texel, and their forest kinds and covers, two to a texel
+    // (`material::landuse_image`).
     let shares = (grid.inner.res() + grid.apron.res()) as usize;
-    let landuse =
-        (shares + 2 * shares.div_ceil(4)) * grid.inner.res().max(grid.apron.res()) as usize * 4;
+    let landuse = (shares + shares.div_ceil(4) + shares.div_ceil(2))
+        * grid.inner.res().max(grid.apron.res()) as usize
+        * 4;
     // The heights' river-floor mips (`material::height_image`): (res >> j)² texels for j ≥ 1.
     let floors = |f: &timefly_core::worldgen::generate::Field| {
         (1..=f.res().max(1).ilog2())

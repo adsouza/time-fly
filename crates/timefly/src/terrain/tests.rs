@@ -759,7 +759,7 @@ fn the_water_texture_rebuilds_blended_water() {
 /// 1,025² + 513² texels, 35.1 MiB, of which the water is 20.0 MiB and the ecology (M4 Task 3)
 /// 5.0 MiB (M3: 10.0 MiB in all), plus the heights' river-floor mips: 436,906 texels, 1.7 MiB,
 /// and the land use (M5 Task 9), both fields side by side: 1,538 share columns plus 385 packed
-/// deposit columns plus 385 packed forest-kind columns.
+/// deposit columns plus 769 packed forest columns (kind and cover, two texels to one).
 #[test]
 fn the_field_textures_cost_28_bytes_a_texel() {
     use timefly_core::region::{APRON_RES, REGION_RES};
@@ -787,11 +787,11 @@ fn the_field_textures_cost_28_bytes_a_texel() {
         (33 * 33 + 17 * 17) * 28
             + (341 + 85) * 4
             + 341 * material::WATER_TEXEL_BYTES
-            + (33 + 17 + 13 + 13) * 33 * 4
+            + (33 + 17 + 13 + 25) * 33 * 4
     );
     assert_eq!(
-        ((REGION_RES + APRON_RES + 2 * 385) * REGION_RES * 4) as usize,
-        9_462_800
+        ((REGION_RES + APRON_RES + 385 + 769) * REGION_RES * 4) as usize,
+        11_037_200
     );
     let texels = (REGION_RES as usize).pow(2) + (APRON_RES as usize).pow(2);
     assert_eq!(texels, 1_313_794);
@@ -943,7 +943,7 @@ fn the_landuse_texture_packs_both_fields_and_binds() {
                 *e = [(i % 251) as u8, k as u8, (i % 7) as u8, lift as u8];
             }
             for (i, e) in f.forest_mut().iter_mut().enumerate() {
-                *e = [lift as u8, (i % 13) as u8, k as u8, 2];
+                *e = [lift as u8, (i % 13) as u8, k as u8, 2 | (i % 2) as u8];
             }
         }
         g
@@ -960,7 +960,7 @@ fn the_landuse_texture_packs_both_fields_and_binds() {
         let (ri, ra) = (grid.inner.res(), grid.apron.res());
         let shares = ri + ra;
         let forest0 = shares + shares.div_ceil(4);
-        let width = forest0 + shares.div_ceil(4);
+        let width = forest0 + shares.div_ceil(2);
         assert_eq!((image.width(), image.height()), (width, ri.max(ra)));
         let data = image.data.as_deref().unwrap();
         let texel = |x: u32, y: u32| {
@@ -977,9 +977,14 @@ fn the_landuse_texture_packs_both_fields_and_binds() {
                     texel(shares + byte / 4, y)[(byte % 4) as usize],
                     field.volcanic()[i].0
                 );
+                let pair = (2 * (byte % 2)) as usize;
+                let forest = texel(forest0 + byte / 2, y);
                 assert_eq!(
-                    texel(forest0 + byte / 4, y)[(byte % 4) as usize],
-                    material::forest_kind_byte(field.forest()[i])
+                    [forest[pair], forest[pair + 1]],
+                    [
+                        material::forest_kind_byte(field.forest()[i]),
+                        material::forest_cover_byte(field.forest()[i])
+                    ]
                 );
             }
         }
@@ -2120,4 +2125,52 @@ fn the_forest_kind_tints_the_canopy() {
     // Half known (a forest's edge on open ground): half the tint.
     let half = tint(0.15, Vec3::new(0.5, 0.0, 0.5));
     assert!((half - canopy.lerp(conifer, 0.4)).length() < 1e-6, "{half}");
+}
+
+/// Where the forest map holds a closed forest in a biome whose own canopy is thinner, the
+/// canopy closes to the map's share in its kind of forest's green; a forest biome keeps its
+/// own, as does a texel without the stop's map. The shader's constants follow the core's.
+#[test]
+fn the_mapped_forest_closes_an_open_biomes_canopy() {
+    use material::{forest_cover_byte, mapped_canopy};
+    use timefly_core::vegetation::forests::CLOSED_COVER;
+    let src = include_str!("../../assets/shaders/terrain.wesl");
+    assert!(src.contains(&format!(
+        "const FOREST_CLOSED_COVER: f32 = {:?};",
+        CLOSED_COVER as f32
+    )));
+    assert!(src.contains("const FOREST_RAISE_COVER = vec2<f32>(0.75, 0.85);"));
+    assert!(src.contains("let map_canopy = mapped_canopy(surf, forest);"));
+    let savanna = Vec3::new(0.4, 0.35, 0.15);
+    let greens = [
+        Vec3::new(0.02, 0.1, 0.03),
+        Vec3::new(0.1, 0.25, 0.05),
+        Vec3::new(0.03, 0.08, 0.05),
+    ];
+    let evergreen = Vec3::new(0.0, 0.0, 1.0);
+    let map = |own: f32, kind: Vec3, cover: Vec2| mapped_canopy(savanna, own, greens, kind, cover);
+    // No stop's map: the biome's own.
+    assert_eq!(map(0.45, evergreen, Vec2::ZERO), (savanna, 0.45));
+    // A closed rainforest in a savanna: full cover, mostly the rainforest's green.
+    let (colour, cover) = map(0.45, evergreen, Vec2::new(0.9, 1.0));
+    assert!((cover - 1.0).abs() < 1e-6, "{cover}");
+    assert!(
+        (colour - savanna.lerp(greens[0], 0.55)).length() < 1e-6,
+        "{colour}"
+    );
+    // Half the closed share: half-way there, no more than the map holds.
+    let (_, half) = map(0.0, evergreen, Vec2::new(0.3, 1.0));
+    assert!((half - 0.5).abs() < 1e-6, "{half}");
+    // A map thinner than the biome's canopy changes nothing, nor does a forest biome's.
+    assert_eq!(map(0.45, evergreen, Vec2::new(0.1, 1.0)), (savanna, 0.45));
+    assert_eq!(map(0.85, evergreen, Vec2::new(0.9, 1.0)), (savanna, 0.85));
+    // Needles take the conifers' green, deciduous broadleaf the broadleaf green.
+    let (pines, _) = map(0.0, Vec3::new(1.0, 0.0, 1.0), Vec2::new(0.9, 1.0));
+    assert!((pines - greens[2]).length() < 1e-6, "{pines}");
+    let (oaks, _) = map(0.0, Vec3::new(0.0, 1.0, 1.0), Vec2::new(0.9, 1.0));
+    assert!((oaks - greens[1]).length() < 1e-6, "{oaks}");
+    // The packed cover: 0 without the stop's map, else the cover in 254 steps plus 1.
+    assert_eq!(forest_cover_byte([255, 0, 0, 2]), 0);
+    assert_eq!(forest_cover_byte([0, 0, 0, 1]), 1);
+    assert_eq!(forest_cover_byte([255, 0, 0, 3]), 255);
 }
