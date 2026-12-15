@@ -587,7 +587,13 @@ mod web {
         pub fn start() -> Result<WebPort, String> {
             let options = web_sys::WorkerOptions::new();
             options.set_type(web_sys::WorkerType::Module);
-            let worker = web_sys::Worker::new_with_options(WORKER_URL, &options)
+            // The page's build tag (`?v=<commit>`, index.html), so the worker loads this
+            // deploy's engine files and no cached ones from another.
+            let tag = js_sys::Reflect::get(&js_sys::global(), &"timeFlyBuildTag".into())
+                .ok()
+                .and_then(|t| t.as_string())
+                .unwrap_or_default();
+            let worker = web_sys::Worker::new_with_options(&format!("{WORKER_URL}{tag}"), &options)
                 .map_err(|e| format!("{e:?}"))?;
             let inbox: Rc<RefCell<Vec<Incoming>>> = Rc::default();
             let messages = inbox.clone();

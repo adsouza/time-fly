@@ -10,7 +10,7 @@ use crate::application::snapshot::{
 };
 use crate::diagnostics::session::UtcTime;
 use crate::scene::GlobeRenderStatus;
-use crate::ui::notices::DescendingCaptionText;
+use crate::ui::notices::{DescendingCaptionText, ReconstructLine, ReconstructLineText};
 
 /// The saved fly: low over the region, off its centre.
 fn saved_fly() -> FlyState {
@@ -108,9 +108,12 @@ fn resume_app(after: u32) -> App {
     app
 }
 
-/// Each frame: the phase, the globe's altitude, the drawn cloud, the region's fly, and the
-/// caption's text if it shows.
-fn run(app: &mut App, frames: usize) -> Vec<(NavPhase, f64, f32, FlyState, Option<String>)> {
+/// One frame: the phase, the globe's altitude, the drawn cloud, the region's fly, the caption's
+/// text if it shows (at the bottom, or centred as the line), and whether the hourglass shows.
+type Seen = (NavPhase, f64, f32, FlyState, Option<String>, bool);
+
+/// Each frame's [`Seen`].
+fn run(app: &mut App, frames: usize) -> Vec<Seen> {
     let mut seen = Vec::new();
     for _ in 0..frames {
         app.update();
@@ -121,14 +124,31 @@ fn run(app: &mut App, frames: usize) -> Vec<(NavPhase, f64, f32, FlyState, Optio
             .unwrap()
             .display
             == Display::Flex;
-        let caption = shown.then(|| {
+        let line = world
+            .query_filtered::<&Node, With<ReconstructLine>>()
+            .single(world)
+            .unwrap()
+            .display
+            == Display::Flex;
+        let caption = if shown {
+            Some(
+                world
+                    .query_filtered::<&Text, With<DescendingCaptionText>>()
+                    .single(world)
+                    .unwrap()
+                    .0
+                    .clone(),
+            )
+        } else if line {
             world
-                .query_filtered::<&Text, With<DescendingCaptionText>>()
-                .single(world)
-                .unwrap()
-                .0
-                .clone()
-        });
+                .query::<(&ReconstructLineText, &Text)>()
+                .iter(world)
+                .find(|(part, _)| matches!(part, ReconstructLineText::Lead))
+                .map(|(_, text)| text.0.clone())
+        } else {
+            None
+        };
+        let hourglass = world.resource::<NavigationNotices>().resume_held;
         let drawn = world.resource::<DrawnFrames>().0.last().unwrap();
         seen.push((
             drawn.phase,
@@ -136,6 +156,7 @@ fn run(app: &mut App, frames: usize) -> Vec<(NavPhase, f64, f32, FlyState, Optio
             drawn.density,
             drawn.fly,
             caption,
+            hourglass,
         ));
         if world.resource::<ShotRestore>().placed() {
             break;
@@ -144,7 +165,7 @@ fn run(app: &mut App, frames: usize) -> Vec<(NavPhase, f64, f32, FlyState, Optio
     seen
 }
 
-fn swap_frame(seen: &[(NavPhase, f64, f32, FlyState, Option<String>)]) -> usize {
+fn swap_frame(seen: &[Seen]) -> usize {
     seen.iter()
         .position(|(p, ..)| {
             matches!(
@@ -158,7 +179,7 @@ fn swap_frame(seen: &[(NavPhase, f64, f32, FlyState, Option<String>)]) -> usize 
         .unwrap_or_else(|| panic!("never swapped: {:?}", seen.last()))
 }
 
-fn assert_resumed(app: &App, seen: &[(NavPhase, f64, f32, FlyState, Option<String>)]) {
+fn assert_resumed(app: &App, seen: &[Seen]) {
     assert!(
         app.world().resource::<ShotRestore>().placed(),
         "{:?}",
@@ -221,6 +242,15 @@ fn a_resume_descends_to_the_saved_place_and_waits_in_the_cloud() {
         .filter(|s| s.1 == DIVE_ALTITUDE_KM && s.2 == 1.0)
         .count();
     assert!(held > 20, "{held}");
+    // There the caption is the centred line, over the hourglass; above the cloud, no hourglass.
+    for s in &seen[..swap] {
+        assert!(
+            !s.5 || (s.2 > 0.99 && s.4.as_deref() == Some(RESUME_CAPTION_TEXT)),
+            "{s:?}"
+        );
+        assert!(s.5 || s.1 > DIVE_ALTITUDE_KM || s.2 < 1.0, "{s:?}");
+    }
+    assert!(seen[..swap].iter().filter(|s| s.5).count() > 20);
 }
 
 /// A region ready early: the rest of the descent takes about a second, then it swaps.

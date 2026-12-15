@@ -179,6 +179,12 @@ jobs:
         run: |
           echo "baked climate from cache: ${{ steps.climate-cache.outputs.cache-hit == 'true' }}"
           cp packaging/web/index.html packaging/web/region-worker.js .github/social-preview.jpg _site/
+          # Tag every engine file with this build, so no cache pairs one deploy's loader with
+          # another's wasm (index.html, region-worker.js, and the loaders' snippet imports).
+          build="${GITHUB_SHA::12}"
+          sed -i "s/__TIMEFLY_BUILD__/${build}/g" _site/index.html
+          grep -q "const build = \"${build}\"" _site/index.html
+          sed -i -E "s#(from ['\"]\./snippets/[^'\"?]+)(['\"])#\1?v=${build}\2#g" _site/timefly.js _site/timefly_worker.js
           cp packaging/linux/io.github.adsouza.TimeFly.svg _site/favicon.svg
           # Stream map geometry from the pinned data repository. Keep credits and audits here.
           rsync -a --exclude=/osm-buildings/ --exclude=/osm-roads/ \

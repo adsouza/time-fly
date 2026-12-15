@@ -303,8 +303,14 @@ fn show_node(node: &mut Mut<Node>, shown: bool) {
 }
 
 fn present_notices(notices: Res<NavigationNotices>, mut ui: NavUi) {
-    if let Some(age) = notices.age {
-        let (lead, date) = line_phrases(age, notices.motion);
+    // A resumed flight waiting in the cloud: its caption moves to the centred line, over the
+    // hourglass.
+    let line = if notices.resume_held {
+        Some((RESUME_CAPTION_TEXT, String::new()))
+    } else {
+        notices.age.map(|age| line_phrases(age, notices.motion))
+    };
+    if let Some((lead, date)) = line {
         for (part, mut text) in &mut ui.reconstruct_text {
             let phrase = match part {
                 ReconstructLineText::Lead => lead,
@@ -316,7 +322,7 @@ fn present_notices(notices: Res<NavigationNotices>, mut ui: NavUi) {
         }
     }
     for mut node in &mut ui.reconstruct {
-        show_node(&mut node, notices.age.is_some());
+        show_node(&mut node, notices.age.is_some() || notices.resume_held);
     }
     let caption = if notices.resuming {
         RESUME_CAPTION_TEXT
@@ -329,7 +335,7 @@ fn present_notices(notices: Res<NavigationNotices>, mut ui: NavUi) {
         }
     }
     for mut node in &mut ui.caption {
-        show_node(&mut node, notices.caption);
+        show_node(&mut node, notices.caption && !notices.resume_held);
     }
     for mut node in &mut ui.notice {
         show_node(&mut node, notices.notice);

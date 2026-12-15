@@ -51,9 +51,18 @@ impl FailurePolicy {
 }
 
 pub(crate) fn transport_failure(source: &bevy::asset::AssetLoadError) -> FailurePolicy {
-    use bevy::asset::{AssetLoadError, io::AssetReaderError};
     match source {
-        AssetLoadError::AssetReaderError(AssetReaderError::Io(e)) => {
+        bevy::asset::AssetLoadError::AssetReaderError(e) => reader_failure(e),
+        _ => FailurePolicy::new("frame_asset", false),
+    }
+}
+
+/// A file read's failure: a dropped connection or a server's passing trouble (an HTTP timeout,
+/// rate limit or 5xx) may go away; a missing or unreadable file won't.
+pub(crate) fn reader_failure(source: &bevy::asset::io::AssetReaderError) -> FailurePolicy {
+    use bevy::asset::io::AssetReaderError;
+    match source {
+        AssetReaderError::Io(e) => {
             use std::io::ErrorKind::*;
             FailurePolicy::new(
                 "frame_io",
@@ -63,13 +72,10 @@ pub(crate) fn transport_failure(source: &bevy::asset::AssetLoadError) -> Failure
                 ),
             )
         }
-        AssetLoadError::AssetReaderError(AssetReaderError::HttpError(code)) => {
+        AssetReaderError::HttpError(code) => {
             FailurePolicy::new("frame_http", matches!(code, 408 | 429 | 500..=599))
         }
-        AssetLoadError::AssetReaderError(AssetReaderError::NotFound(_)) => {
-            FailurePolicy::new("frame_not_found", false)
-        }
-        _ => FailurePolicy::new("frame_asset", false),
+        AssetReaderError::NotFound(_) => FailurePolicy::new("frame_not_found", false),
     }
 }
 

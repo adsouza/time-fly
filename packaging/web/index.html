@@ -87,7 +87,13 @@
     const overlay = document.getElementById("startup");
     const status = document.getElementById("startup-status");
     const progress = overlay.querySelector("progress");
-    const wasmUrl = new URL("./timefly_bg.wasm", import.meta.url).href;
+    // The Pages workflow writes the build's commit here. Every engine file is asked for with
+    // it, so a cached loader from one deploy is never paired with another deploy's wasm (their
+    // imports differ, and the engine won't link). Unset (a local page), files go untagged.
+    const build = "__TIMEFLY_BUILD__";
+    const tag = build.startsWith("__") ? "" : `?v=${build}`;
+    globalThis.timeFlyBuildTag = tag;
+    const wasmUrl = new URL(`./timefly_bg.wasm${tag}`, import.meta.url).href;
     const wasmStage = "WebAssembly download and startup";
     let stage;
     let startedAt;
@@ -166,7 +172,7 @@
     if (navigation?.responseEnd) logTimeFlyStartup("HTML response", navigation.responseEnd);
     advance("JavaScript bindings", "Loading game code…");
     try {
-      const { default: init } = await import("./timefly.js");
+      const { default: init } = await import(`./timefly.js${tag}`);
       advance(wasmStage, "Downloading the game engine…");
       if (globalThis.PerformanceObserver?.supportedEntryTypes?.includes("resource")) {
         resourceObserver = new PerformanceObserver(list => {
@@ -174,7 +180,7 @@
         });
         resourceObserver.observe({ type: "resource" });
       }
-      await init();
+      await init({ module_or_path: wasmUrl });
       // A previously cached build may lack the HTML-to-Bevy handoff.
       if (stage === wasmStage) globalThis.timeFlyStartup.stop();
     } catch (error) {

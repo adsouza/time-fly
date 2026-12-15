@@ -190,6 +190,12 @@ pub struct ResumeDescent {
     pub fly: FlyState,
 }
 
+/// Whether a resumed flight (`resuming`) waits in the opaque cloud (`density`) for its region
+/// with its caption up (`caption`): the caption then shows centred, over the dive's hourglass.
+pub fn resume_held(caption: bool, resuming: bool, density: f32) -> bool {
+    caption && resuming && density >= 1.0 - 1e-3
+}
+
 /// Whether a region entry (`Some(fallback)`, this frame's or one held from before) swaps in
 /// now, `(entry to act on, entry still held)`: at once without a resumed descent, and during
 /// one only once the frame before drew the cloud opaque (`shown_density`), so the region never
@@ -989,6 +995,7 @@ fn navigate(
         motion,
         clouded: nav.density > 0.0,
         resuming: resume_caption.is_some(),
+        resume_held: resume_held(show_caption, resume_caption.is_some(), nav.density),
     });
 }
 
@@ -1020,6 +1027,9 @@ pub struct NavigationNotices {
     pub clouded: bool,
     /// A resumed flight descends to its saved place: the caption names it.
     pub resuming: bool,
+    /// A resumed flight has descended into the opaque cloud and waits there for its region:
+    /// its line shows centred, with the dive's hourglass.
+    pub resume_held: bool,
 }
 
 /// Where the globe's fly, holding this frame's controls, reaches the dive and in how many
