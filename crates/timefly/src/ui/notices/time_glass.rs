@@ -1,0 +1,439 @@
+//! The time step's hourglass: the older world in the upper bulb, the newer below. A step
+//! forward squeezes the upper globe through the neck into the lower bulb; a step back runs the
+//! flow upward. Each globe is painted live (`time_glass.wesl`) from its era's frame in the
+//! globe's timeline, so a jump into deep time reshapes the continents as they pass through.
+//!
+//! A step has no known length, so the glass drains on a curve: 90 % of the world has passed when
+//! the last step's hold would have ended ([`drained`]), and the rest only creeps on.
+
+use std::f64::consts::LN_10;
+
+use bevy::asset::{RenderAssetUsages, uuid_handle};
+use bevy::image::ImageSampler;
+use bevy::prelude::*;
+use bevy::render::RenderApp;
+use bevy::render::render_resource::{
+    AsBindGroup, Extent3d, ShaderType, TextureDimension, TextureFormat, TextureViewDescriptor,
+    TextureViewDimension,
+};
+use bevy::shader::ShaderRef;
+use timefly_core::deep_time::YearsBp;
+use timefly_core::surface::timeline::{FrameSelection, Timeline};
+
+use super::{NavigationNotices, ReconstructionMotion, show_node};
+use crate::data::GlobeData;
+
+const SHADER: Handle<Shader> = uuid_handle!("3c5d8f61-2a7e-4b19-9e0d-6f41c2b7a953");
+
+/// The glass's side (logical px), as the dive hourglass's.
+const SIDE_PX: f32 = 240.0;
+/// The hold a first step is expected to take (s), before any step has been timed: the web's
+/// Indus steps took ~14.7 s (2026-12-14 bench), native ones a few seconds.
+const FIRST_EXPECTED_S: f64 = if cfg!(target_arch = "wasm32") {
+    15.0
+} else {
+    6.0
+};
+/// The range a timed step may set the next one's expectation to (s).
+const EXPECTED_RANGE_S: (f64, f64) = (2.0, 40.0);
+/// The glass fades in over this (s).
+const FADE_IN_S: f64 = 0.3;
+
+/// What the shader draws. `flow`: (share of the world in the lower bulb, +1 flowing down or −1
+/// up, spin phase in rad, opacity). `anomaly`: the sea-level anomaly (m) taken from the
+/// (older, newer) frame's elevation, as the globe takes it.
+#[derive(ShaderType, Clone, Copy, Debug, Default, PartialEq)]
+pub struct TimeGlassParams {
+    pub flow: Vec4,
+    pub anomaly: Vec4,
+}
+
+/// The glass's material: the params and each bulb's era frame (a cube of elevation, ICE-6G_C
+/// frames with their ice fraction in blue).
+#[derive(Asset, TypePath, AsBindGroup, Clone, Debug)]
+pub struct TimeGlassMaterial {
+    #[uniform(0)]
+    pub params: TimeGlassParams,
+    #[texture(1, dimension = "cube")]
+    #[sampler(2)]
+    pub older: Handle<Image>,
+    #[texture(3, dimension = "cube")]
+    #[sampler(4)]
+    pub newer: Handle<Image>,
+}
+
+impl UiMaterial for TimeGlassMaterial {
+    fn fragment_shader() -> ShaderRef {
+        SHADER.into()
+    }
+}
+
+/// The glass node, with what it shows this frame.
+#[derive(Component, Default, Debug)]
+pub(super) struct TimeGlass {
+    pub params: TimeGlassParams,
+    /// The (older, newer) ages in the bulbs while a step shows.
+    pub eras: Option<(YearsBp, YearsBp)>,
+}
+
+/// The glass's shader and material, where there is a renderer (the time-glass sheet example
+/// adds it alone).
+pub struct TimeGlassMaterialPlugin;
+
+impl Plugin for TimeGlassMaterialPlugin {
+    fn build(&self, app: &mut App) {
+        if app.get_sub_app(RenderApp).is_none() {
+            return;
+        }
+        let shader = Shader::from_wesl(
+            include_str!("../../../assets/shaders/time_glass.wesl"),
+            "embedded://timefly/time_glass.wesl",
+        );
+        let _ = app
+            .world_mut()
+            .resource_mut::<Assets<Shader>>()
+            .insert(SHADER.id(), shader);
+        app.add_plugins(UiMaterialPlugin::<TimeGlassMaterial>::default());
+    }
+}
+
+/// A one-texel cube of sea level: the bulbs' frames until the globe's data is in.
+pub fn placeholder_cube() -> Image {
+    let mut image = Image::new_fill(
+        Extent3d {
+            width: 1,
+            height: 1,
+            depth_or_array_layers: 6,
+        },
+        TextureDimension::D2,
+        &[0, 0, 0, 255],
+        TextureFormat::Rgba8Unorm,
+        RenderAssetUsages::RENDER_WORLD,
+    );
+    image.texture_view_descriptor = Some(TextureViewDescriptor {
+        dimension: Some(TextureViewDimension::Cube),
+        ..default()
+    });
+    image.sampler = ImageSampler::linear();
+    image
+}
+
+/// The glass's node: hidden until a step shows it. It draws only where the material's assets
+/// exist (headless tests have none).
+pub(super) fn spawn(
+    column: &mut ChildSpawnerCommands,
+    images: Option<&mut Assets<Image>>,
+    materials: Option<&mut Assets<TimeGlassMaterial>>,
+) {
+    let mut glass = column.spawn((
+        Name::new("Time-step hourglass"),
+        TimeGlass::default(),
+        Node {
+            display: Display::None,
+            width: px(SIDE_PX),
+            height: px(SIDE_PX),
+            max_width: Val::VMin(48.0),
+            max_height: Val::VMin(48.0),
+            ..default()
+        },
+        Pickable::IGNORE,
+    ));
+    if let (Some(images), Some(materials)) = (images, materials) {
+        let cube = images.add(placeholder_cube());
+        glass.insert(MaterialNode(materials.add(TimeGlassMaterial {
+            params: TimeGlassParams::default(),
+            older: cube.clone(),
+            newer: cube,
+        })));
+    }
+}
+
+/// The (from, to) ages of a time step whose hold shows: the glass shows only for these.
+pub(super) fn step_shown(notices: &NavigationNotices) -> Option<(YearsBp, YearsBp)> {
+    match (notices.age, notices.motion) {
+        (Some(to), ReconstructionMotion::TimeTravelFrom(from)) if from != to => Some((from, to)),
+        _ => None,
+    }
+}
+
+/// The share of the world through the neck `elapsed_s` into a step expected to hold for
+/// `expected_s`: 90 % at the expected time, approaching but never reaching all of it.
+pub fn drained(elapsed_s: f64, expected_s: f64) -> f32 {
+    (1.0 - (-LN_10 * elapsed_s.max(0.0) / expected_s).exp()) as f32
+}
+
+/// The share of the world in the lower (newer) bulb: a step forward (to a smaller age) fills
+/// it; a step back empties it into the upper bulb.
+pub fn lower_share(from: YearsBp, to: YearsBp, drained: f32) -> f32 {
+    if to.0 < from.0 {
+        drained
+    } else {
+        1.0 - drained
+    }
+}
+
+/// The frame a bulb shows for `age`, with the sea-level anomaly to take from its elevation: the
+/// heavier endpoint of the globe's own selection, so the bulb shows the era the globe shows.
+pub fn era_frame(timeline: &Timeline, age: YearsBp) -> (usize, f32) {
+    let deep = |d: timefly_core::surface::timeline::DeepBracket| {
+        if d.frames.older_weight > 0.5 {
+            (d.frames.older, d.sea_level_anomaly_m[1] as f32)
+        } else {
+            (d.frames.younger, d.sea_level_anomaly_m[0] as f32)
+        }
+    };
+    match timeline.select_frames(age.myr()) {
+        FrameSelection::Recent(b) if b.older_weight > 0.5 => (b.older, 0.0),
+        FrameSelection::Recent(b) => (b.younger, 0.0),
+        FrameSelection::Deep(d) => deep(d),
+        FrameSelection::Bridge {
+            recent,
+            deep_weight,
+            ..
+        } if deep_weight <= 0.5 => (recent, 0.0),
+        FrameSelection::Bridge { deep: d, .. } => deep(d),
+    }
+}
+
+/// The step being shown: when it started, and how long the last one held.
+pub(super) struct GlassRun {
+    started_s: Option<f64>,
+    expected_s: f64,
+}
+
+impl Default for GlassRun {
+    fn default() -> Self {
+        Self {
+            started_s: None,
+            expected_s: FIRST_EXPECTED_S,
+        }
+    }
+}
+
+pub(super) fn animate(
+    notices: Res<NavigationNotices>,
+    time: Res<Time<Real>>,
+    mut run: Local<GlassRun>,
+    mut glass: Single<(&mut Node, &mut TimeGlass)>,
+) {
+    let (node, state) = &mut *glass;
+    let step = step_shown(&notices);
+    show_node(node, step.is_some());
+    let now = time.elapsed_secs_f64();
+    let Some((from, to)) = step else {
+        if let Some(started) = run.started_s.take() {
+            run.expected_s = (now - started).clamp(EXPECTED_RANGE_S.0, EXPECTED_RANGE_S.1);
+        }
+        if state.eras.is_some() {
+            state.eras = None;
+        }
+        return;
+    };
+    let elapsed = now - *run.started_s.get_or_insert(now);
+    let eras = Some((YearsBp(from.0.max(to.0)), YearsBp(from.0.min(to.0))));
+    if state.eras != eras {
+        state.eras = eras;
+    }
+    let down = if to.0 < from.0 { 1.0 } else { -1.0 };
+    let flow = Vec4::new(
+        lower_share(from, to, drained(elapsed, run.expected_s)),
+        down,
+        0.0,
+        (elapsed / FADE_IN_S).min(1.0) as f32,
+    );
+    if state.params.flow != flow {
+        state.params.flow = flow;
+    }
+}
+
+/// Hands the glass's params and its eras' frames to its material.
+pub(super) fn bind_eras(
+    glass: Query<(&TimeGlass, &MaterialNode<TimeGlassMaterial>), Changed<TimeGlass>>,
+    globe: Option<Res<GlobeData>>,
+    mut materials: ResMut<Assets<TimeGlassMaterial>>,
+    mut bound: Local<Option<(YearsBp, YearsBp)>>,
+) {
+    let Ok((state, node)) = glass.single() else {
+        return;
+    };
+    let Some(mut material) = materials.get_mut(&node.0) else {
+        return;
+    };
+    let mut params = state.params;
+    if let (Some(globe), Some((older, newer))) = (globe.as_deref(), state.eras) {
+        let (older_frame, older_anomaly) = era_frame(&globe.timeline, older);
+        let (newer_frame, newer_anomaly) = era_frame(&globe.timeline, newer);
+        params.anomaly = Vec4::new(older_anomaly, newer_anomaly, 0.0, 0.0);
+        if *bound != state.eras {
+            *bound = state.eras;
+            material.older = globe.frame_image(older_frame).clone();
+            material.newer = globe.frame_image(newer_frame).clone();
+        }
+    }
+    material.params = params;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ui::notices::NavNoticeUiPlugin;
+    use crate::ui::notices::hourglass::Hourglass;
+    use bevy::time::TimeUpdateStrategy;
+    use std::time::Duration;
+    use timefly_core::surface::timeline::{FrameMeta, FrameSource};
+
+    #[test]
+    fn the_glass_drains_to_ninety_percent_by_the_expected_time_and_never_empties() {
+        assert_eq!(drained(0.0, 6.0), 0.0);
+        assert!((drained(6.0, 6.0) - 0.9).abs() < 1e-6);
+        assert!((drained(3.0, 6.0) - (1.0 - 0.1f32.sqrt())).abs() < 1e-6);
+        assert!(drained(60.0, 6.0) <= 1.0);
+        assert!(drained(7.0, 6.0) > drained(6.0, 6.0));
+    }
+
+    #[test]
+    fn forward_fills_the_lower_bulb_and_back_fills_the_upper() {
+        let (old, new) = (YearsBp(21_000.), YearsBp(0.));
+        assert_eq!(lower_share(old, new, 0.0), 0.0);
+        assert_eq!(lower_share(old, new, 0.9), 0.9);
+        assert_eq!(lower_share(new, old, 0.0), 1.0);
+        assert!((lower_share(new, old, 0.9) - 0.1).abs() < 1e-6);
+    }
+
+    fn timeline() -> Timeline {
+        let ice = |age_myr, slot| FrameMeta {
+            age_myr,
+            source: FrameSource::Ice6g,
+            image_slot: slot,
+        };
+        let deep = |age_myr, slot, rotation| FrameMeta {
+            age_myr,
+            source: FrameSource::PaleoDem {
+                source_rotation_age_myr: rotation,
+            },
+            image_slot: slot,
+        };
+        // Present and 21 ka ICE-6G_C, then the bridge at 1 Ma and PaleoDEMs at 5 and 66 Ma.
+        Timeline::new(
+            vec![
+                ice(0.0, 0),
+                ice(0.021, 1),
+                deep(1.0, 2, 0.0),
+                deep(5.0, 3, 5.0),
+                deep(66.0, 4, 66.0),
+            ],
+            vec![(0.0, 0.0), (0.021, -120.0), (1.0, -40.0)],
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn each_bulb_shows_the_frame_the_globe_leans_on() {
+        let t = timeline();
+        assert_eq!(era_frame(&t, YearsBp(0.)), (0, 0.0));
+        assert_eq!(era_frame(&t, YearsBp(21_000.)), (1, 0.0));
+        assert_eq!(era_frame(&t, YearsBp(5_000.)), (0, 0.0));
+        assert_eq!(era_frame(&t, YearsBp::from_myr(66.0)), (4, 0.0));
+        assert_eq!(era_frame(&t, YearsBp::from_myr(60.0)), (4, 0.0));
+        assert_eq!(era_frame(&t, YearsBp::from_myr(10.0)), (3, 0.0));
+        // Near the bridge frame, its sea-level anomaly comes along.
+        let (frame, anomaly) = era_frame(&t, YearsBp::from_myr(1.2));
+        assert_eq!(frame, 2);
+        assert_eq!(anomaly, t.sea_level_anomaly_m(1.2) as f32);
+    }
+
+    #[test]
+    fn the_glass_shows_for_a_time_step_only_and_drains_its_way() {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, NavNoticeUiPlugin))
+            .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+                500,
+            )));
+        app.update();
+        let state = |app: &mut App| {
+            let world = app.world_mut();
+            let (display, eras, flow) = world
+                .query::<(&Node, &TimeGlass)>()
+                .single(world)
+                .map(|(node, glass)| (node.display, glass.eras, glass.params.flow))
+                .unwrap();
+            let dive = world
+                .query_filtered::<&Node, With<Hourglass>>()
+                .single(world)
+                .unwrap()
+                .display;
+            (display, eras, flow, dive)
+        };
+        let (old, new) = (YearsBp(21_000.), YearsBp(0.));
+        for (from, to, down) in [(old, new, 1.0), (new, old, -1.0)] {
+            app.insert_resource(NavigationNotices {
+                motion: ReconstructionMotion::TimeTravelFrom(from),
+                age: Some(to),
+                ..default()
+            });
+            app.update();
+            let (display, eras, first, dive) = state(&mut app);
+            assert_eq!(
+                (display, eras, dive),
+                (Display::Flex, Some((old, new)), Display::None)
+            );
+            assert_eq!(first.y, down);
+            app.update();
+            let second = state(&mut app).2;
+            // The world moves toward the bulb it is bound for, and the glass fades in.
+            assert_eq!((second.x - first.x).signum(), down);
+            assert!(second.w > first.w);
+            app.insert_resource(NavigationNotices::default());
+            app.update();
+            assert_eq!(state(&mut app).0, Display::None);
+        }
+        // A dive keeps its own hourglass; a snapshot change at the same age shows neither.
+        for motion in [
+            ReconstructionMotion::Dive,
+            ReconstructionMotion::TimeTravelFrom(old),
+        ] {
+            app.insert_resource(NavigationNotices {
+                motion,
+                age: Some(old),
+                ..default()
+            });
+            app.update();
+            assert_eq!(state(&mut app).0, Display::None);
+        }
+    }
+
+    #[test]
+    fn a_timed_step_sets_how_fast_the_next_one_drains() {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, NavNoticeUiPlugin))
+            .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs(1)));
+        app.update();
+        let step = NavigationNotices {
+            motion: ReconstructionMotion::TimeTravelFrom(YearsBp(21_000.)),
+            age: Some(YearsBp(0.)),
+            ..default()
+        };
+        let share = |app: &mut App| {
+            let world = app.world_mut();
+            world
+                .query::<&TimeGlass>()
+                .single(world)
+                .unwrap()
+                .params
+                .flow
+                .x
+        };
+        // A step shown for four 1 s frames holds 4 s (from its first frame to the one that hides
+        // it); the next one's share after its first second follows that.
+        app.insert_resource(NavigationNotices { ..step });
+        for _ in 0..4 {
+            app.update();
+        }
+        app.insert_resource(NavigationNotices::default());
+        app.update();
+        app.insert_resource(NavigationNotices { ..step });
+        app.update();
+        app.update();
+        assert!((share(&mut app) - drained(1.0, 4.0)).abs() < 1e-6);
+    }
+}

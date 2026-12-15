@@ -16,6 +16,12 @@ use crate::region::navigate::{
 
 mod clock;
 mod hourglass;
+mod time_glass;
+
+pub use time_glass::{
+    TimeGlassMaterial, TimeGlassMaterialPlugin, TimeGlassParams, drained, era_frame, lower_share,
+    placeholder_cube,
+};
 
 /// Spawns the overlay nodes and keeps them in step with [`NavigationNotices`].
 pub struct NavNoticeUiPlugin;
@@ -26,8 +32,20 @@ impl Plugin for NavNoticeUiPlugin {
             .add_systems(Startup, spawn_notices)
             .add_systems(
                 Update,
-                (present_notices, clock::animate, hourglass::animate).after(NavigationSystems),
+                (
+                    present_notices,
+                    clock::animate,
+                    hourglass::animate,
+                    time_glass::animate,
+                )
+                    .after(NavigationSystems),
             );
+        if !app.is_plugin_added::<TimeGlassMaterialPlugin>() {
+            app.add_plugins(TimeGlassMaterialPlugin);
+        }
+        if app.get_sub_app(bevy::render::RenderApp).is_some() {
+            app.add_systems(Update, time_glass::bind_eras.after(time_glass::animate));
+        }
     }
 }
 
@@ -127,7 +145,11 @@ fn cloud_backing(images: Option<&mut Assets<Image>>) -> impl Bundle {
     )
 }
 
-fn spawn_notices(mut commands: Commands, mut images: Option<ResMut<Assets<Image>>>) {
+fn spawn_notices(
+    mut commands: Commands,
+    mut images: Option<ResMut<Assets<Image>>>,
+    mut glass_materials: Option<ResMut<Assets<TimeGlassMaterial>>>,
+) {
     commands
         .spawn((
             Name::new("Descending caption"),
@@ -208,7 +230,12 @@ fn spawn_notices(mut commands: Commands, mut images: Option<ResMut<Assets<Image>
                                 ));
                             }
                         });
-                    column.spawn(hourglass::node(images));
+                    column.spawn(hourglass::node(images.as_deref_mut()));
+                    time_glass::spawn(
+                        column,
+                        images.as_deref_mut(),
+                        glass_materials.as_deref_mut(),
+                    );
                 });
         });
     // Short and out of the way: near the top, smaller and fainter than the caption.
