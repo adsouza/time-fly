@@ -126,10 +126,7 @@ struct Arch {
 
 // Track samples use the very same camber, model shift and approach grades
 // as the mesh. Build the bridge just once per railway build.
-pub(crate) fn rail_profile(
-    params: &ArchBridge,
-    seat: &Seat,
-) -> Option<impl Fn(f32) -> f32 + use<>> {
+pub fn rail_profile(params: &ArchBridge, seat: &Seat) -> Option<impl Fn(f32) -> f32 + use<>> {
     let bridge = Arch::from_params(params, seat)?;
     Some(move |x| bridge.road_at(x - bridge.shift))
 }

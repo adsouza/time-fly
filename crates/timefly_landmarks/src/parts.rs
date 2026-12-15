@@ -45,7 +45,7 @@ pub(super) fn block(b: &mut Builder, lo: Vec3, hi: Vec3) {
 }
 
 /// A thin three-sided wire from `a` to `c` (open ends): a cable, a stay or a suspender.
-pub(crate) fn wire(b: &mut Builder, a: Vec3, c: Vec3, r: f32) {
+pub fn wire(b: &mut Builder, a: Vec3, c: Vec3, r: f32) {
     let axis = (c - a).normalize_or(Vec3::Y);
     let side = if axis.y.abs() < 0.9 { Vec3::Y } else { Vec3::X };
     let u = axis.cross(side).normalize();

@@ -92,7 +92,7 @@ outline) stands from 1998, when the airport closed: until then the airport grade
 landmark in group `stadiums`. These venues keep the usual grading and ground reservation
 and never caption. The shell receives the stable ID as `venue` on every stage.
 
-The [model plans](../../crates/timefly/src/landmarks/stadium/plans.rs) give each venue its
+The [model plans](../../crates/timefly_landmarks/src/stadium/plans.rs) give each venue its
 own section. Modern plans specify the field, roof, outline exponent, heights of the four
 stands in metres (+X, +Z, −X, −Z), seating and facade. Ancient plans give wall height,
 bay count and arena proportions. Use the catalog footprint for scale and bearing. Treat
@@ -177,7 +177,7 @@ At St Louis the surveyed Mississippi replaces the Natural Earth line through dow
 
 ## World architecture
 
-The [site models](../../crates/timefly/src/landmarks/world) starting at rank 146 use
+The [site models](../../crates/timefly_landmarks/src/world) starting at rank 146 use
 `world_site` and a stable `site` key. The optional `phase` selects an earlier form.
 Sources in each stage identify the site, its history and references for the design.
 These are schematic exterior reconstructions. Coordinates are approximate site centres.
@@ -348,7 +348,7 @@ basins. Local palettes shade each pool from the centre to the rim. The
 dimensions, depths, colours and drops are illustrative. Modelled water is
 static and does not change the regional river network.
 
-All seven sites use [short watercourses](../../crates/timefly/src/landmarks/watercourse.rs)
+All seven sites use [short watercourses](../../crates/timefly_landmarks/src/watercourse.rs)
 at the top and bottom. Each channel joins an opening in the end pool at
 its water level. These are local interpretations of the flow. Their outer
 ends, including the bays at Rotomahana, stop within the landmark footprint.
@@ -364,7 +364,7 @@ are artistic interpretations.
 The [local valley profiles](../../crates/timefly_core/src/works/grade/terraces.rs)
 supply the relief missing at regional grid resolution. Overlapping hills
 and rounded channels shape the terrain under the banks, paths and trees.
-The terrain and [pool models](../../crates/timefly/src/landmarks/terraces.rs)
+The terrain and [pool models](../../crates/timefly_landmarks/src/terraces.rs)
 share a height reference. The profiles are illustrative. When moving a
 pool, check the ground clearance and vegetation footprint at its new position.
 

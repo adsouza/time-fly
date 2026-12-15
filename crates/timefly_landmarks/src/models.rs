@@ -86,7 +86,7 @@ impl Model {
     }
 
     /// Take in `other`'s parts and colliders.
-    pub(super) fn extend(&mut self, other: Model) {
+    pub fn extend(&mut self, other: Model) {
         self.parts.extend(other.parts);
         self.colliders.extend(other.colliders);
     }

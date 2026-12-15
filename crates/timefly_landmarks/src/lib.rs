@@ -106,12 +106,6 @@ mod prelude {
     pub use bevy_color::prelude::*;
     pub use bevy_math::prelude::*;
     pub use bevy_mesh::Mesh;
-
-    /// `T::default()`, as Bevy's prelude spells it in struct literals.
-    #[inline]
-    pub fn default<T: Default>() -> T {
-        T::default()
-    }
 }
 
 /// How far in from each end of a fixed landmark's footprint (m) the street is sampled.

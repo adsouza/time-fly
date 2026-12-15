@@ -140,10 +140,7 @@ struct Bridge {
 
 // Track samples use the very same camber, model shift and approach grades
 // as the mesh. Build the bridge just once per railway build.
-pub(crate) fn rail_profile(
-    params: &SuspensionBridge,
-    seat: &Seat,
-) -> Option<impl Fn(f32) -> f32 + use<>> {
+pub fn rail_profile(params: &SuspensionBridge, seat: &Seat) -> Option<impl Fn(f32) -> f32 + use<>> {
     let bridge = Bridge::from_params(params, seat)?;
     Some(move |x| bridge.road(x - bridge.shift))
 }

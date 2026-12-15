@@ -16,7 +16,7 @@ pub struct Builder {
 
 impl Builder {
     /// Adds `points` and triangles indexing them (from 0).
-    pub(crate) fn add(&mut self, points: &[Vec3], triangles: &[[usize; 3]]) {
+    pub fn add(&mut self, points: &[Vec3], triangles: &[[usize; 3]]) {
         let base = self.positions.len();
         self.positions.extend_from_slice(points);
         self.triangles
@@ -88,7 +88,7 @@ impl Builder {
     }
 
     /// A quad strip grid of `rows × cols` cells over `at(s, t)` for `s, t` in `[0, 1]`.
-    pub(crate) fn sheet(&mut self, rows: usize, cols: usize, at: impl Fn(f32, f32) -> Vec3) {
+    pub fn sheet(&mut self, rows: usize, cols: usize, at: impl Fn(f32, f32) -> Vec3) {
         let mut p = Vec::new();
         for r in 0..=rows {
             for c in 0..=cols {
@@ -249,7 +249,7 @@ fn flat_mesh(positions: &[Vec3], triangles: &[[usize; 3]]) -> Mesh {
 
 // Sweep elliptical sections along +X. Each section gives x, height,
 // vertical radius and half-width.
-pub(crate) fn profile(b: &mut Builder, sections: &[[f32; 4]], z: f32) {
+pub fn profile(b: &mut Builder, sections: &[[f32; 4]], z: f32) {
     let ring = |[x, y, h, w]: [f32; 4]| {
         std::array::from_fn::<_, 10, _>(|i| {
             let (s, c) = (std::f32::consts::TAU * i as f32 / 10.).sin_cos();
@@ -274,7 +274,7 @@ pub(crate) fn profile(b: &mut Builder, sections: &[[f32; 4]], z: f32) {
 }
 
 /// A faceted ellipsoid.
-pub(crate) fn oval(b: &mut Builder, centre: Vec3, radii: Vec3) {
+pub fn oval(b: &mut Builder, centre: Vec3, radii: Vec3) {
     let rings = std::array::from_fn::<_, 7, _>(|i| {
         let (s, c) = ((i as f32 - 3.) * 0.5).sin_cos();
         [centre.x + s * radii.x, centre.y, c * radii.y, c * radii.z]
@@ -283,7 +283,7 @@ pub(crate) fn oval(b: &mut Builder, centre: Vec3, radii: Vec3) {
 }
 
 /// A closed taper with a radius at each endpoint.
-pub(crate) fn taper(b: &mut Builder, a: Vec3, end: Vec3, r: f32, tip: f32) {
+pub fn taper(b: &mut Builder, a: Vec3, end: Vec3, r: f32, tip: f32) {
     let axis = (end - a).normalize();
     let u = axis.any_orthonormal_vector();
     let v = axis.cross(u);
@@ -303,7 +303,7 @@ pub(crate) fn taper(b: &mut Builder, a: Vec3, end: Vec3, r: f32, tip: f32) {
 /// Small animals in one draw: the layers smooth shaded, their colours in the vertices with soft
 /// gradients baked in (darker toward the feet and along the back, a paler belly on any layer
 /// that isn't near-black), over a model `height` tall standing on y = 0.
-pub(crate) fn shaded_mesh(layers: &[(Builder, [u8; 3])]) -> Mesh {
+pub fn shaded_mesh(layers: &[(Builder, [u8; 3])]) -> Mesh {
     let height = layers
         .iter()
         .flat_map(|(b, _)| b.positions.iter().map(|p| p.y))
@@ -313,7 +313,7 @@ pub(crate) fn shaded_mesh(layers: &[(Builder, [u8; 3])]) -> Mesh {
 
 /// [`shaded_mesh`] for a piece of a model `height` tall (a tail drawn on its own), so its
 /// gradients match the rest of the animal's.
-pub(crate) fn shaded_mesh_in(layers: &[(Builder, [u8; 3])], height: f32) -> Mesh {
+pub fn shaded_mesh_in(layers: &[(Builder, [u8; 3])], height: f32) -> Mesh {
     let height = height.max(1e-3);
     let smooth = |e0: f32, e1: f32, x: f32| {
         let t = ((x - e0) / (e1 - e0)).clamp(0., 1.);
@@ -357,7 +357,7 @@ pub(crate) fn shaded_mesh_in(layers: &[(Builder, [u8; 3])], height: f32) -> Mesh
 }
 
 /// Bake small multi-colour details into one draw using vertex colours.
-pub(crate) fn coloured_mesh<const N: usize>(parts: [(Builder, [u8; 3]); N]) -> Mesh {
+pub fn coloured_mesh<const N: usize>(parts: [(Builder, [u8; 3]); N]) -> Mesh {
     let mut layers = parts.into_iter().map(|(b, [r, g, blue])| {
         let mut m = b.mesh();
         let value = Color::srgb_u8(r, g, blue).to_linear().to_f32_array();

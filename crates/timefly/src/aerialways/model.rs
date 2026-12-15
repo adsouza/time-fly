@@ -1,9 +1,7 @@
 use super::Line;
-use crate::{
-    geometry::{Builder, coloured_mesh},
-    landmarks::parts::wire,
-};
+use crate::landmarks::parts::wire;
 use bevy::{math::DVec2, prelude::*};
+use timefly_landmarks::geometry::{Builder, coloured_mesh};
 
 const STEEL: [u8; 3] = [117, 131, 139];
 const DARK: [u8; 3] = [44, 51, 57];
