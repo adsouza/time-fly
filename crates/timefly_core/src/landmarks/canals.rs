@@ -36,6 +36,7 @@ use crate::region::REGION_SIZE_M;
 use crate::region::grid::{Field, RegionGrid, RegionSpec, decode_river, encode_river};
 use bevy_math::DVec2;
 use serde::Deserialize;
+use std::collections::HashMap;
 use std::sync::OnceLock;
 
 /// The baked courses' magic: "Time Fly canals", version 1.
@@ -455,21 +456,22 @@ pub(crate) fn grade_channels(f: &mut Field, pieces: &[Piece], speed: f64, update
     // What each texel held before any canal: a river's water or a lake is never written; a
     // texel beside a river (outside its width) goes to the canal only where the canal's course
     // is nearer than the river's centreline, so each texel describes its nearer channel.
-    let held: Vec<Option<f64>> = (0..n * n)
-        .map(|i| {
-            if f.is_river(i) {
-                match f.river().get(i).map(|&r| decode_river(r)) {
-                    Some([ribbon, _, _, offset]) if ribbon < 0.0 => Some(f64::from(offset.abs())),
-                    _ => Some(-1.0),
-                }
-            } else if f.water_level_m()[i] > f.elevation_m()[i] {
-                Some(-1.0)
-            } else {
-                None
+    // Read where a course passes, not kept for the whole field: a region's field has a million
+    // texels and a course touches a few thousand, so per-texel scratch for the field cost
+    // ~64 MB a region (2026-12-15, the web worker's peak).
+    let held = |i: usize| -> Option<f64> {
+        if f.is_river(i) {
+            match f.river().get(i).map(|&r| decode_river(r)) {
+                Some([ribbon, _, _, offset]) if ribbon < 0.0 => Some(f64::from(offset.abs())),
+                _ => Some(-1.0),
             }
-        })
-        .collect();
-    let mut claims: Vec<Option<Claim>> = vec![None; n * n];
+        } else if f.water_level_m()[i] > f.elevation_m()[i] {
+            Some(-1.0)
+        } else {
+            None
+        }
+    };
+    let mut claims: HashMap<usize, Claim> = HashMap::new();
     for piece in pieces
         .iter()
         .filter(|p| p.look.state == State::Water && !p.look.painted)
@@ -520,7 +522,7 @@ pub(crate) fn grade_channels(f: &mut Field, pieces: &[Piece], speed: f64, update
                     return None;
                 }
                 let i = r as usize * n + c as usize;
-                held[i]
+                held(i)
                     .is_some_and(|river| river < 0.0)
                     .then(|| f64::from(f.water_level_m()[i]))
             })
@@ -548,7 +550,8 @@ pub(crate) fn grade_channels(f: &mut Field, pieces: &[Piece], speed: f64, update
             for r in span(lo.y, hi.y) {
                 for c in span(lo.x, hi.x) {
                     let i = r * n + c;
-                    if held[i].is_some_and(|river| river < 0.0) {
+                    let held = held(i);
+                    if held.is_some_and(|river| river < 0.0) {
                         continue;
                     }
                     let (x, z) = f.local_of(r as u32, c as u32);
@@ -556,30 +559,31 @@ pub(crate) fn grade_channels(f: &mut Field, pieces: &[Piece], speed: f64, update
                     let t = ((p - a).dot(d) / len2).clamp(0.0, 1.0);
                     let foot = a + d * t;
                     let dist = p.distance(foot);
-                    if dist > reach || held[i].is_some_and(|river| river <= dist) {
+                    if dist > reach || held.is_some_and(|river| river <= dist) {
                         continue;
                     }
                     // Left of the course, looking along it (`-z` is north): `perp` of `d`
                     // negated, as `+x` east and `+z` south turn the plane over.
                     let left = -d.perp().dot(p - a).signum();
                     let offset = if dist < 1e-9 { 0.0 } else { left * dist };
-                    if claims[i].is_none_or(|c| dist < c.offset.abs()) {
-                        claims[i] = Some(Claim {
-                            offset,
-                            half,
-                            level: pound,
-                            along: d / len2.sqrt(),
-                            raise: piece.look.embanked && dist <= half + 0.5 * step,
-                        });
+                    if claims.get(&i).is_none_or(|c| dist < c.offset.abs()) {
+                        claims.insert(
+                            i,
+                            Claim {
+                                offset,
+                                half,
+                                level: pound,
+                                along: d / len2.sqrt(),
+                                raise: piece.look.embanked && dist <= half + 0.5 * step,
+                            },
+                        );
                     }
                 }
             }
         }
     }
-    for (i, claim) in claims.into_iter().enumerate() {
-        let Some(c) = claim else {
-            continue;
-        };
+    // Each texel's write reads and writes only that texel, so any order makes the same field.
+    for (i, c) in claims {
         // Water never stands over land lying far under it (a valley beside the course, within
         // the claim's reach): that would float, and its surface would cast a shadow over the
         // land beside it. An embanked channel raises its ground instead.
