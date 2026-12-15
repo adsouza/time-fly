@@ -1,7 +1,7 @@
 // The time step's hourglass (ui::notices::time_glass): the older world in the upper bulb, the
 // newer below. A step forward squeezes the upper globe through the neck into a heap below that
 // grows into the newer globe; a step back runs the same flow upward. Each globe is the era's own
-// frame from the globe's timeline (PaleoDEM or ICE-6G_C cube), held still with Hainan facing the viewer.
+// frame from the globe's timeline (PaleoDEM or ICE-6G_C cube), spinning west to east.
 //
 // Everything is drawn from signed distances in the node's own square (y down, height 1), so the
 // glass stays sharp at any UI scale. The squeeze is a sphere mapped through a teardrop: below
@@ -34,10 +34,9 @@ const BULB_R: f32 = 0.185;
 const NECK_R: f32 = 0.02;
 const GLOBE_R: f32 = 0.165;
 const WALL: f32 = 0.012;
-// The point the globes face, Hainan (19.2° N, 109.6° E): the north pole's tilt toward the viewer
-// is its latitude, the turn about the pole its longitude east (rad).
-const TILT: f32 = 0.335;
-const FACING_LON: f32 = 1.913;
+// Spin (rad/s) and the axial tilt toward the viewer (rad).
+const SPIN: f32 = 0.35;
+const TILT: f32 = 0.41;
 
 fn srgb(r: f32, g: f32, b: f32) -> vec3<f32> {
     let c = vec3<f32>(r, g, b) / 255.0;
@@ -85,8 +84,8 @@ fn era_albedo(older: bool, d: vec3<f32>) -> vec3<f32> {
 fn globe_rgb(q: vec2<f32>, older: bool, spin: f32) -> vec3<f32> {
     let r2 = min(dot(q, q), 1.0);
     let n = vec3<f32>(q.x, -q.y, sqrt(1.0 - r2));
-    // Tip the north pole toward the viewer by TILT, then turn about it by `spin`: the disc's
-    // centre then looks at latitude TILT, longitude `spin` east.
+    // Tip the north pole toward the viewer (the disc's centre looks at 23.5° N, where most land
+    // and the ice ages' northern sheets are), then turn about it.
     let y = n.y * cos(TILT) + n.z * sin(TILT);
     let z = n.z * cos(TILT) - n.y * sin(TILT);
     let d = vec3<f32>(n.x * cos(spin) + z * sin(spin), y, z * cos(spin) - n.x * sin(spin));
@@ -139,7 +138,7 @@ fn fragment(in: UiVertexOutput) -> @location(0) vec4<f32> {
     let cover = 1.0 / px;
     let fill = clamp(glass.flow.x, 0.0, 1.0);
     let flowing = fill > 0.0 && fill < 1.0;
-    let spin = glass.flow.z + FACING_LON;
+    let spin = glass.flow.z - SPIN * globals.time;
     let g = glass_sd(p);
     let inner = g + WALL;
     var out = vec4<f32>(0.0);
