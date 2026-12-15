@@ -150,11 +150,19 @@ web-sys = { version = "0.3", features = [
     "RequestInit",
     "RequestCache",
     "Response",
+    # The region worker (`region::worker`): a module worker and its messages.
+    "Worker",
+    "WorkerOptions",
+    "WorkerType",
+    "MessageEvent",
+    "ErrorEvent",
 ] }
 
 [dev-dependencies]
 # Supply fixtures only for tests and examples, including integration tests.
 timefly_core = { path = "../timefly_core", features = ["test-tables"] }
+# The region worker's engine, run in-process to check its regions equal the game's.
+timefly_worker = { path = "../timefly_worker" }
 # Reads the UI fonts' cmaps in the glyph-coverage test (`ui::fonts`; already in the tree via
 # bevy's text stack).
 ttf-parser = "0.25"

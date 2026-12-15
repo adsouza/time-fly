@@ -262,6 +262,16 @@ pub struct GlobeManifest {
     /// The asset path of each image, in the same order.
     pub frame_paths: Vec<AssetPath<'static>>,
     pub attribution: Vec<String>,
+    /// The plate files' bytes, kept for the web's region worker ([`PlateFiles`]).
+    pub plate_files: PlateFiles,
+}
+
+/// The `.tfplates` and `.tfrot` files the globe's plates were read from: the web's region
+/// worker builds its own [`CrustModel`] from them (`region::worker`), and drops this once sent.
+#[derive(Resource, Clone, Debug, Default)]
+pub struct PlateFiles {
+    pub footprints: Arc<Vec<u8>>,
+    pub rotations: Arc<Vec<u8>>,
 }
 
 #[derive(Default, TypePath)]
@@ -355,8 +365,8 @@ async fn load_manifest(
     };
     let (frames, files) = frames_and_files(&manifest.frames)?;
 
-    let (path, bytes) = read_sibling(load_context, &manifest.footprints).await?;
-    let footprints = read_tfplates(&bytes).map_err(|error| GlobeDataError::Format {
+    let (path, footprint_bytes) = read_sibling(load_context, &manifest.footprints).await?;
+    let footprints = read_tfplates(&footprint_bytes).map_err(|error| GlobeDataError::Format {
         path: path.clone(),
         error,
     })?;
@@ -367,8 +377,9 @@ async fn load_manifest(
             got: footprints.cube_size,
         });
     }
-    let (path, bytes) = read_sibling(load_context, &manifest.rotations).await?;
-    let rotations = read_tfrot(&bytes).map_err(|error| GlobeDataError::Format { path, error })?;
+    let (path, rotation_bytes) = read_sibling(load_context, &manifest.rotations).await?;
+    let rotations =
+        read_tfrot(&rotation_bytes).map_err(|error| GlobeDataError::Format { path, error })?;
     let crust = CrustModel::new(rotations, footprints).map_err(GlobeDataError::Crust)?;
 
     let timeline =
@@ -394,6 +405,10 @@ async fn load_manifest(
         images,
         frame_paths,
         attribution: manifest.attribution,
+        plate_files: PlateFiles {
+            footprints: Arc::new(footprint_bytes),
+            rotations: Arc::new(rotation_bytes),
+        },
     })
 }
 
@@ -707,6 +722,8 @@ fn poll_globe_load(
                 revision = %manifest.revision.summary(),
                 "globe data loaded"
             );
+            #[cfg(target_arch = "wasm32")]
+            commands.insert_resource(manifest.plate_files.clone());
             commands.insert_resource(GlobeData {
                 revision: manifest.revision,
                 cube_size: manifest.cube_size,

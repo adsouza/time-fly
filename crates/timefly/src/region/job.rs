@@ -160,6 +160,9 @@ enum Running {
         _cancel: crate::work::CancelOnDrop,
     },
     Budgeted(BudgetedRun),
+    /// In the web's region worker ([`super::worker`]); back to `Budgeted` if it can't.
+    #[cfg(target_arch = "wasm32")]
+    Worker(super::worker::WorkerRun),
 }
 
 /// A region's lattice fill running ahead of its run ([`generate::fill_until_cancelled`]), from
@@ -1193,6 +1196,7 @@ pub(super) fn advance_climate(
     mut grids: ResMut<Assets<CpuGrid>>,
     mut gate: ClimateGate,
     mut landuse_gate: LandUseGate,
+    #[cfg(target_arch = "wasm32")] hydro_cache: Option<Res<crate::hydro::HydroCache>>,
 ) {
     let Some(mut job) = job else { return };
     let spec = job.spec;
@@ -1337,7 +1341,17 @@ pub(super) fn advance_climate(
             }
         }
         #[cfg(target_arch = "wasm32")]
-        GenMode::Parallel => Running::Budgeted(BudgetedRun::new(inputs, web_budget(), probe)),
+        GenMode::Parallel => {
+            // The era's pass inputs, for the worker to run its own pass on.
+            let pass = inputs.hydro.as_ref().and_then(|h| {
+                let (kept, pass) = hydro_cache.as_deref()?.with_inputs(h.age)?;
+                Arc::ptr_eq(&kept, h).then_some(pass)
+            });
+            match super::worker::submit(inputs, pass.as_deref(), probe) {
+                Ok(run) => Running::Worker(run),
+                Err(inputs) => Running::Budgeted(BudgetedRun::new(*inputs, web_budget(), probe)),
+            }
+        }
         GenMode::Budgeted { budget } => Running::Budgeted(BudgetedRun::new(inputs, budget, probe)),
     };
     job.stage = Stage::Running {
@@ -1401,6 +1415,15 @@ pub(super) fn poll_generation(
             run.poll_slice()
                 .map(|r| r.map(|grid| (grid, run.prep_times())))
         }
+        #[cfg(target_arch = "wasm32")]
+        Running::Worker(remote) => match remote.poll() {
+            super::worker::WorkerPoll::Pending => None,
+            super::worker::WorkerPoll::Done(done) => Some(Ok(*done)),
+            super::worker::WorkerPoll::Fallback(inputs, probe) => {
+                *run = Running::Budgeted(BudgetedRun::new(*inputs, web_budget(), probe));
+                None
+            }
+        },
     };
     let Some(result) = result else { return };
     let (grid, prep_ms) = match result {

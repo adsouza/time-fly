@@ -163,6 +163,16 @@ impl TileSet {
         self.tiles.keys().copied()
     }
 
+    /// The loaded tiles, shared, in no particular order.
+    pub fn shared_tiles(&self) -> impl Iterator<Item = ((u8, u8), &Arc<Grid>)> + '_ {
+        self.tiles.iter().map(|(k, g)| (*k, g))
+    }
+
+    /// The overview, shared.
+    pub fn shared_overview(&self) -> Option<&Arc<Grid>> {
+        self.overview.as_ref()
+    }
+
     pub fn len(&self) -> usize {
         self.tiles.len()
     }

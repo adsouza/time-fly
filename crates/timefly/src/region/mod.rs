@@ -45,6 +45,7 @@ pub mod launch;
 pub mod navigate;
 pub(crate) mod surveyed_ground;
 pub mod tiles;
+pub mod worker;
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -568,6 +569,8 @@ impl Plugin for RegionPlugin {
             )
             .configure_sets(Update, RegionSwapSystems.after(RegionSystems))
             .add_systems(Update, swap_region.in_set(RegionSwapSystems));
+        #[cfg(target_arch = "wasm32")]
+        app.add_systems(Update, worker::start_worker.before(RegionSystems));
         crate::clock::add_load_clock(app);
         launch::add_launch_systems(app);
     }

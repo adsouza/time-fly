@@ -15,28 +15,6 @@ use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll, Waker};
 use std::time::Duration;
 
-use bevy::platform::time::Instant;
-use bevy::prelude::*;
-#[cfg(not(target_arch = "wasm32"))]
-use bevy::tasks::Task;
-use timefly_core::deep_time::YearsBp;
-use timefly_core::formats::Grid;
-use timefly_core::geodynamics::CrustModel;
-use timefly_core::hydrology::climate::{
-    BeyerClimate, ClimateSource, ClimateTable, RegionClimate, ZonalClimate,
-};
-use timefly_core::hydrology::globe_paint::GlobeBiomes;
-use timefly_core::hydrology::params::CLIMATE_MAX_KA;
-use timefly_core::hydrology::{
-    CubeLattice, EraHydrology, HydroGraph, HydroPrep, LatticeSizes, NodeSource, SnapshotSource,
-    SourceMode, hydro_lattice_for,
-};
-use timefly_core::region::coarse::{
-    FieldError, SnapshotField, frames_needed, snapshot_field, snapshot_sea_level_anomaly_m,
-};
-use timefly_core::region::tiles::TileSet;
-use timefly_core::surface::Timeline;
-
 use super::climate::{ClimateFile, ClimateGridCache, ClimateIndex, GridFetch, climate_table};
 use super::{
     Admit, HydroCache, HydroFailure, HydroPassFailed, HydroPassFinished, HydroPurpose,
@@ -50,6 +28,17 @@ use crate::region::{LargeGenBudget, TileIndex, gen_budget};
 #[cfg(not(target_arch = "wasm32"))]
 use crate::work::CancelOnDrop;
 use crate::work::{SharedBudget, Slice};
+use bevy::platform::time::Instant;
+use bevy::prelude::*;
+#[cfg(not(target_arch = "wasm32"))]
+use bevy::tasks::Task;
+use timefly_core::deep_time::YearsBp;
+use timefly_core::formats::Grid;
+use timefly_core::hydrology::climate::{ClimateSource, ClimateTable};
+use timefly_core::hydrology::{
+    EraHydrology, HydroGraph, HydroPrep, NodeSource, SnapshotSource, SourceMode, hydro_lattice_for,
+};
+pub use timefly_core::worldgen::pass::{HydroInputs, PassError};
 
 /// Nodes per parallel sampling block on native.
 pub const SAMPLE_BLOCK_NODES: u32 = 4096;
@@ -72,104 +61,6 @@ pub const SLICED_MIN_UNITS: u32 = 64;
 /// a stage change in the step the longest steps on real data read 1.1–1.3 ms (0 ka and 21 ka,
 /// release; the run's total time is unchanged).
 pub const SLICED_MAX_UNITS: u32 = 1 << 13;
-
-/// Everything a pass needs, owned.
-#[derive(Clone)]
-pub struct HydroInputs {
-    pub age: YearsBp,
-    pub sizes: LatticeSizes,
-    pub timeline: Arc<Timeline>,
-    pub crust: Arc<CrustModel>,
-    /// The session's overview (no tiles), when it loaded.
-    pub tiles: TileSet,
-    /// Timeline frame `i`'s CPU grid at index `i`, for every frame [`frames_needed`] lists.
-    pub frames: Vec<Option<Arc<Grid>>>,
-    /// The Beyer et al. 2020 grids around the age (`[younger, older]`) and the older one's
-    /// weight; `None` for the zonal rule.
-    pub climate: Option<([Arc<Grid>; 2], f64)>,
-    /// Beyer's 0 ka grid, for a past pass on today's terrain to anchor its closed basins to
-    /// today's lake map; used only with `climate`.
-    pub climate_today: Option<Arc<Grid>>,
-    pub table: ClimateTable,
-}
-
-impl std::fmt::Debug for HydroInputs {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("HydroInputs")
-            .field("age", &self.age)
-            .field("climate", &self.climate.is_some())
-            .finish_non_exhaustive()
-    }
-}
-
-impl HydroInputs {
-    fn field(&self) -> Result<SnapshotField<'_>, PassError> {
-        let age_myr = self.age.myr();
-        for i in frames_needed(&self.timeline, age_myr) {
-            if self.frames.get(i).is_none_or(Option::is_none) {
-                return Err(PassError::MissingFrame(i));
-            }
-        }
-        snapshot_field(
-            &self.timeline,
-            &self.crust,
-            &self.tiles,
-            false,
-            age_myr,
-            |i| self.frames[i].as_deref().expect("checked above"),
-        )
-        .map_err(PassError::Field)
-    }
-
-    fn lattice(&self) -> (CubeLattice, SourceMode) {
-        hydro_lattice_for(&self.timeline, self.age.myr(), self.sizes)
-    }
-
-    fn zonal(&self) -> ZonalClimate<'_> {
-        ZonalClimate {
-            table: &self.table,
-            sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&self.timeline, self.age.myr()),
-        }
-    }
-
-    /// The era's biomes on an `n`-per-face cube for the globe's paint near the dive
-    /// ([`GlobeBiomes`]), from these inputs and their pass `hydro`: the field and climate the
-    /// era's regions read (the climate only up to [`CLIMATE_MAX_KA`], as region jobs take it).
-    /// `None` when the field cannot be built.
-    pub fn globe_biomes(&self, hydro: &EraHydrology, n: u32) -> Option<GlobeBiomes> {
-        let field = self.field().ok()?;
-        let ka = self.age.0 / 1000.0;
-        let climate = match (&self.climate, &self.climate_today) {
-            (Some((bracket, weight)), Some(today)) if ka > 0.0 && ka <= CLIMATE_MAX_KA => {
-                Some(RegionClimate {
-                    today: today.clone(),
-                    bracket: bracket.clone(),
-                    older_weight: *weight,
-                })
-            }
-            _ => None,
-        };
-        let anomaly = snapshot_sea_level_anomaly_m(&self.timeline, self.age.myr());
-        Some(GlobeBiomes::build(
-            n,
-            &field,
-            hydro,
-            climate.as_ref(),
-            self.age,
-            anomaly,
-        ))
-    }
-
-    fn beyer(&self) -> Option<BeyerClimate<'_>> {
-        self.climate.as_ref().map(|(g, w)| {
-            let beyer = BeyerClimate::new([&g[0], &g[1]], *w, self.zonal());
-            match &self.climate_today {
-                Some(today) => beyer.with_today(today),
-                None => beyer,
-            }
-        })
-    }
-}
 
 /// A finished pass and what it cost.
 #[derive(Debug)]
@@ -203,19 +94,6 @@ fn node_blocks(len: u32, block: u32) -> Vec<Range<u32>> {
     (0..len.div_ceil(block))
         .map(|b| b * block..((b + 1) * block).min(len))
         .collect()
-}
-
-/// Why a hydrology run ended without a result.
-#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
-pub enum PassError {
-    /// Its cancel flag was set: it stopped at the next sample block or step, having sampled
-    /// `nodes_sampled` nodes and done `units` units of the pass after sampling.
-    #[error("cancelled")]
-    Cancelled { nodes_sampled: u64, units: u64 },
-    #[error("timeline frame {0} is not loaded")]
-    MissingFrame(usize),
-    #[error("{0}")]
-    Field(#[source] FieldError),
 }
 
 /// The longest step so far and the stage (or stages) it ran in.
@@ -1174,12 +1052,18 @@ pub(super) fn poll_hydro_run(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use std::path::PathBuf;
 
     use bevy::asset::AssetMetaCheck;
     use bevy::state::app::StatesPlugin;
     use timefly_core::formats::read_tfgrid;
+    use timefly_core::geodynamics::CrustModel;
+    use timefly_core::hydrology::climate::ZonalClimate;
+    use timefly_core::hydrology::{CubeLattice, LatticeSizes};
+    use timefly_core::region::coarse::{FieldError, frames_needed};
+    use timefly_core::region::tiles::TileSet;
+    use timefly_core::surface::Timeline;
 
     use super::*;
     use crate::data::{GlobeDataPlugin, GlobeLoadState};
@@ -1223,7 +1107,7 @@ mod tests {
     }
 
     /// The tiny bake's inputs for `years`, read straight from the files, with Beyer's climate.
-    fn tiny_inputs(years: f64, sizes: LatticeSizes) -> HydroInputs {
+    pub(crate) fn tiny_inputs(years: f64, sizes: LatticeSizes) -> HydroInputs {
         let (timeline, crust) = tiny_globe();
         let manifest: serde_json::Value = serde_json::from_slice(
             &std::fs::read(tiny_root().join("data/globe/manifest.json")).unwrap(),

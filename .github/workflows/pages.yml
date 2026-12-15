@@ -131,6 +131,10 @@ jobs:
       - name: Build the WebGPU app
         run: cargo build --locked --profile web-release --target wasm32-unknown-unknown -p timefly
 
+      # The region worker (packaging/web/region-worker.js): generation off the page's main thread.
+      - name: Build the region worker
+        run: cargo build --locked --profile web-release --target wasm32-unknown-unknown -p timefly_worker
+
       - name: Generate browser bindings
         run: |
           version=$(cargo tree --locked --target wasm32-unknown-unknown -p wasm-bindgen --depth 0 --prefix none | awk '{print substr($2, 2)}')
@@ -143,6 +147,8 @@ jobs:
           tar -xzf "gh-release/$cli.tar.gz"
           "$cli/wasm-bindgen" --target web --no-typescript --out-dir "$GITHUB_WORKSPACE/_site" \
             "$GITHUB_WORKSPACE/target/wasm32-unknown-unknown/web-release/timefly.wasm"
+          "$cli/wasm-bindgen" --target web --no-typescript --out-dir "$GITHUB_WORKSPACE/_site" \
+            "$GITHUB_WORKSPACE/target/wasm32-unknown-unknown/web-release/timefly_worker.wasm"
 
       - name: Fetch raw data (pinned, verified)
         if: steps.bake-cache.outputs.cache-hit != 'true' || steps.tiles-cache.outputs.cache-hit != 'true'
@@ -172,7 +178,7 @@ jobs:
       - name: Assemble the site with the production globe, tiles and climate
         run: |
           echo "baked climate from cache: ${{ steps.climate-cache.outputs.cache-hit == 'true' }}"
-          cp packaging/web/index.html .github/social-preview.jpg _site/
+          cp packaging/web/index.html packaging/web/region-worker.js .github/social-preview.jpg _site/
           cp packaging/linux/io.github.adsouza.TimeFly.svg _site/favicon.svg
           # Stream map geometry from the pinned data repository. Keep credits and audits here.
           rsync -a --exclude=/osm-buildings/ --exclude=/osm-roads/ \

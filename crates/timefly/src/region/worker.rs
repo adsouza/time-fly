@@ -1,0 +1,922 @@
+//! Region generation in the web's region worker (`timefly_worker`, owner choice 2026-12-15:
+//! desktop browsers first). On the web a region made on the page's main thread got 3–12 ms a
+//! frame, so a neighbour took 10–15 s to be ready for 3–5 s of work; the worker makes it on a
+//! thread of its own at full speed.
+//!
+//! The game keeps one [`Link`] to the worker. A region job hands it its [`GenInputs`]
+//! ([`submit`]); the link sends each input grid once under a key ([`GridKeys`]), the era's pass
+//! inputs once per era (the worker runs its own pass: an [`EraHydrology`] has no byte form) and
+//! then the region by keys. The job polls its [`WorkerRun`]; a region the worker could not make
+//! (a broken worker, a failed pass, a missing grid) falls back to the main thread's time-boxed
+//! run with the same inputs. Natively no link is ever made: native runs are already parallel.
+//!
+//! `?worker=0` keeps generation on the main thread; `?worker=1` uses the worker on phones and
+//! tablets too.
+//!
+//! [`EraHydrology`]: timefly_core::hydrology::EraHydrology
+
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::sync::{Arc, Weak};
+use std::time::Duration;
+
+use bevy::prelude::*;
+use timefly_core::deep_time::YearsBp;
+use timefly_core::formats::Grid;
+use timefly_core::region::grid::RegionGrid;
+use timefly_core::worldgen::pass::HydroInputs;
+use timefly_core::worldgen::remote::{
+    ClimateKeys, FromWorker, GenerateRequest, GridKey, LandUseKeys, PassRequest, ToWorker,
+};
+use timefly_core::worldgen::run::{GenInputs, PrepTimes, RegionRun};
+
+/// Units per prep step in the worker: its checkpoints only need to come round often enough to
+/// cancel, so 16 times the main thread's step ([`super::generate::WEB_PREP_STEP`]).
+pub const WORKER_PREP_STEP: u32 = 4096;
+
+/// The most eras' passes the game keeps in the worker ([`timefly_worker::MAX_ERAS`]).
+pub const WORKER_ERAS: usize = 2;
+
+/// Whether this launch makes its regions in the worker: `Auto` on desktop browsers only.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum WorkerChoice {
+    #[default]
+    Auto,
+    /// `?worker=1`
+    On,
+    /// `?worker=0`
+    Off,
+}
+
+impl WorkerChoice {
+    pub fn from_flag(flag: Option<bool>) -> WorkerChoice {
+        match flag {
+            None => WorkerChoice::Auto,
+            Some(true) => WorkerChoice::On,
+            Some(false) => WorkerChoice::Off,
+        }
+    }
+
+    /// Whether to start the worker on a device that is (`mobile`) or isn't a phone or tablet.
+    pub fn uses_worker(self, mobile: bool) -> bool {
+        match self {
+            WorkerChoice::Auto => !mobile,
+            WorkerChoice::On => true,
+            WorkerChoice::Off => false,
+        }
+    }
+}
+
+/// Whether a browser's user agent and touch points read as a phone or tablet (an iPad reports a
+/// Mac's user agent, with touch).
+pub fn is_mobile(user_agent: &str, max_touch_points: i32) -> bool {
+    let ua = user_agent.to_ascii_lowercase();
+    ["iphone", "ipad", "ipod", "android", "mobile"]
+        .iter()
+        .any(|m| ua.contains(m))
+        || (ua.contains("macintosh") && max_touch_points > 1)
+}
+
+/// Keys for the grids sent to the worker. A key keeps a [`Weak`] to its grid, so the grid's
+/// allocation (and so its address) is never reused while the key lives: the same address is the
+/// same grid. A key whose grid the game has dropped is swept and the worker drops it too.
+#[derive(Default)]
+pub struct GridKeys {
+    next: GridKey,
+    live: Vec<(Weak<Grid>, GridKey)>,
+}
+
+impl GridKeys {
+    /// `grid`'s key, new keys' grids added to `put`.
+    pub fn key(&mut self, grid: &Arc<Grid>, put: &mut Vec<(GridKey, Arc<Grid>)>) -> GridKey {
+        if let Some(&(_, k)) = self
+            .live
+            .iter()
+            .find(|(w, _)| std::ptr::eq(w.as_ptr(), Arc::as_ptr(grid)))
+        {
+            return k;
+        }
+        let k = self.next;
+        self.next = self.next.wrapping_add(1);
+        self.live.push((Arc::downgrade(grid), k));
+        put.push((k, grid.clone()));
+        k
+    }
+
+    fn maybe(
+        &mut self,
+        grid: Option<&Arc<Grid>>,
+        put: &mut Vec<(GridKey, Arc<Grid>)>,
+    ) -> Option<GridKey> {
+        grid.map(|g| self.key(g, put))
+    }
+
+    fn list(
+        &mut self,
+        grids: &[Option<Arc<Grid>>],
+        put: &mut Vec<(GridKey, Arc<Grid>)>,
+    ) -> Vec<Option<GridKey>> {
+        grids.iter().map(|g| self.maybe(g.as_ref(), put)).collect()
+    }
+
+    /// The keys whose grids the game no longer holds, forgotten.
+    pub fn sweep(&mut self) -> Vec<GridKey> {
+        let mut dropped = Vec::new();
+        self.live.retain(|(w, k)| {
+            let alive = w.strong_count() > 0;
+            if !alive {
+                dropped.push(*k);
+            }
+            alive
+        });
+        dropped
+    }
+
+    pub fn len(&self) -> usize {
+        self.live.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.live.is_empty()
+    }
+}
+
+/// One message from the worker, or word that it broke.
+#[derive(Debug)]
+pub enum Incoming {
+    Message(Vec<u8>),
+    Broken(String),
+}
+
+/// How messages reach the worker and come back: the browser's `Worker` on the web, the engine
+/// itself in tests.
+pub trait Port {
+    fn post(&mut self, bytes: Vec<u8>);
+    /// Everything that has come back since the last call.
+    fn take(&mut self) -> Vec<Incoming>;
+}
+
+/// A region the worker made, and its compute there.
+#[derive(Debug)]
+pub struct Made {
+    pub run: RegionRun,
+    pub worker_ms: f64,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+enum Health {
+    Starting,
+    Ready,
+    Broken(String),
+}
+
+/// The game's side of the worker.
+pub struct Link {
+    port: Box<dyn Port>,
+    keys: GridKeys,
+    health: Health,
+    next_id: u32,
+    /// Eras whose passes were sent, oldest first.
+    eras: Vec<YearsBp>,
+    finished: HashMap<u32, Result<Made, String>>,
+    made: u32,
+    fell_back: u32,
+}
+
+impl Link {
+    /// A link that has sent `setup` ([`timefly_core::worldgen::remote::setup_bytes`]).
+    pub fn new(mut port: Box<dyn Port>, setup: Vec<u8>) -> Link {
+        port.post(setup);
+        Link {
+            port,
+            keys: GridKeys::default(),
+            health: Health::Starting,
+            next_id: 1,
+            eras: Vec::new(),
+            finished: HashMap::new(),
+            made: 0,
+            fell_back: 0,
+        }
+    }
+
+    fn broken(&self) -> Option<&str> {
+        match &self.health {
+            Health::Broken(why) => Some(why),
+            _ => None,
+        }
+    }
+
+    fn pump(&mut self) {
+        for incoming in self.port.take() {
+            let bytes = match incoming {
+                Incoming::Message(bytes) => bytes,
+                Incoming::Broken(why) => {
+                    warn!(error = %why, "region worker broke: regions go back to the main thread");
+                    self.health = Health::Broken(why);
+                    continue;
+                }
+            };
+            match FromWorker::from_bytes(&bytes) {
+                Ok(FromWorker::Ready) => {
+                    info!("region worker ready");
+                    if self.health == Health::Starting {
+                        self.health = Health::Ready;
+                    }
+                }
+                Ok(FromWorker::SetupFailed(why)) => {
+                    warn!(error = %why, "region worker setup failed");
+                    self.health = Health::Broken(why);
+                }
+                Ok(FromWorker::PassDone { age, error, ms }) => match error {
+                    None => info!(
+                        age_years = age.0,
+                        worker_ms = format!("{ms:.0}"),
+                        "region worker ran the era's pass"
+                    ),
+                    Some(e) => warn!(age_years = age.0, error = %e, "region worker pass failed"),
+                },
+                Ok(FromWorker::Done { id, run, ms }) => {
+                    self.finished.insert(
+                        id,
+                        Ok(Made {
+                            run: *run,
+                            worker_ms: ms,
+                        }),
+                    );
+                }
+                Ok(FromWorker::Failed { id, error }) => {
+                    self.finished.insert(id, Err(error));
+                }
+                Err(e) => {
+                    self.health = Health::Broken(format!("unreadable reply: {e}"));
+                }
+            }
+        }
+    }
+
+    fn pass_request(
+        &mut self,
+        p: &HydroInputs,
+        put: &mut Vec<(GridKey, Arc<Grid>)>,
+    ) -> PassRequest {
+        let climate = p
+            .climate
+            .as_ref()
+            .map(|(g, w)| ([self.keys.key(&g[0], put), self.keys.key(&g[1], put)], *w));
+        PassRequest {
+            age: p.age,
+            sizes: p.sizes,
+            overview: self.keys.maybe(p.tiles.shared_overview(), put),
+            frames: self.keys.list(&p.frames, put),
+            climate,
+            climate_today: self.keys.maybe(p.climate_today.as_ref(), put),
+            table: p.table.clone(),
+        }
+    }
+
+    /// Sends a region; its id, or `None` when the worker can't take it (broken, or the era's
+    /// pass inputs are not `pass`).
+    pub fn submit(&mut self, inputs: &GenInputs, pass: Option<&HydroInputs>) -> Option<u32> {
+        self.pump();
+        if self.broken().is_some() {
+            return None;
+        }
+        let mut put = Vec::new();
+        let mut pass_request = None;
+        let era = match &inputs.hydro {
+            Some(h) => {
+                let p = pass.filter(|p| p.age.0 == h.age.0)?;
+                if !self.eras.iter().any(|a| a.0 == p.age.0) {
+                    pass_request = Some(self.pass_request(p, &mut put));
+                }
+                Some(h.age)
+            }
+            None => None,
+        };
+        let id = self.next_id;
+        self.next_id = self.next_id.wrapping_add(1).max(1);
+        let tiles = inputs
+            .tiles
+            .shared_tiles()
+            .map(|(rc, g)| (rc, self.keys.key(g, &mut put)))
+            .collect();
+        let climate = inputs.climate.as_ref().map(|c| ClimateKeys {
+            today: self.keys.key(&c.today, &mut put),
+            bracket: [
+                self.keys.key(&c.bracket[0], &mut put),
+                self.keys.key(&c.bracket[1], &mut put),
+            ],
+            older_weight: c.older_weight,
+        });
+        let landuse = inputs.landuse.as_ref().map(|l| LandUseKeys {
+            ages: l.ages().to_vec(),
+            grids: self.keys.list(l.shared_grids(), &mut put),
+            density_scale: l.density_scale(),
+        });
+        let request = GenerateRequest {
+            id,
+            spec: inputs.spec,
+            prep_step: WORKER_PREP_STEP,
+            tiles,
+            overview: self.keys.maybe(inputs.tiles.shared_overview(), &mut put),
+            frames: self.keys.list(&inputs.frames, &mut put),
+            fallback: inputs.fallback,
+            era,
+            climate,
+            landuse,
+        };
+        let drop = self.keys.sweep();
+        if !put.is_empty() || !drop.is_empty() {
+            self.port.post(ToWorker::Grids { put, drop }.to_bytes());
+        }
+        if let Some(p) = pass_request {
+            self.eras.push(p.age);
+            if self.eras.len() > WORKER_ERAS {
+                self.eras.remove(0);
+            }
+            self.port
+                .post(ToWorker::KeepEras(self.eras.clone()).to_bytes());
+            self.port.post(ToWorker::Pass(p).to_bytes());
+        }
+        self.port.post(ToWorker::Generate(request).to_bytes());
+        Some(id)
+    }
+
+    /// Region `id`'s outcome, once it is in: an error when the worker could not make it.
+    pub fn poll(&mut self, id: u32) -> Option<Result<Made, String>> {
+        self.pump();
+        if let Some(done) = self.finished.remove(&id) {
+            match &done {
+                Ok(_) => self.made += 1,
+                Err(_) => self.fell_back += 1,
+            }
+            return Some(done);
+        }
+        let why = self.broken()?.to_owned();
+        self.fell_back += 1;
+        Some(Err(why))
+    }
+
+    /// Region `id` is no longer wanted.
+    pub fn cancel(&mut self, id: u32) {
+        self.finished.remove(&id);
+        if self.broken().is_none() {
+            self.port.post(ToWorker::Cancel { id }.to_bytes());
+        }
+    }
+
+    /// How many grids the worker holds for the game.
+    pub fn grids(&self) -> usize {
+        self.keys.len()
+    }
+
+    /// For reports: whether it works and how many regions it made and gave back.
+    pub fn describe(&self) -> String {
+        let state = match &self.health {
+            Health::Starting => "starting".to_owned(),
+            Health::Ready => "ready".to_owned(),
+            Health::Broken(why) => format!("broken ({why})"),
+        };
+        format!(
+            "worker, {state}; {} regions made there, {} back on the main thread",
+            self.made, self.fell_back
+        )
+    }
+}
+
+thread_local! {
+    /// The game's link to its worker. The web runs every system on the one thread; natively no
+    /// link is made outside tests.
+    static LINK: RefCell<Option<Link>> = const { RefCell::new(None) };
+    /// Why there is no link, for reports.
+    static WHY_NOT: RefCell<&'static str> = const { RefCell::new("no worker") };
+}
+
+/// Makes `link` the game's link to its worker.
+pub fn install(link: Link) {
+    LINK.with_borrow_mut(|l| *l = Some(link));
+}
+
+/// Drops the link (tests).
+pub fn uninstall() {
+    LINK.with_borrow_mut(|l| *l = None);
+}
+
+/// Notes why no worker runs, for [`describe`].
+pub fn set_why_not(why: &'static str) {
+    WHY_NOT.with_borrow_mut(|w| *w = why);
+}
+
+/// Where regions are made this launch, for bench reports.
+pub fn describe() -> String {
+    if cfg!(not(target_arch = "wasm32")) {
+        return "native tasks".to_owned();
+    }
+    LINK.with_borrow(|l| match l {
+        Some(link) => link.describe(),
+        None => format!("main thread ({})", WHY_NOT.with_borrow(|w| *w)),
+    })
+}
+
+/// The browser's `Worker` running `region-worker.js`.
+#[cfg(target_arch = "wasm32")]
+mod web {
+    use std::cell::RefCell;
+    use std::rc::Rc;
+
+    use wasm_bindgen::JsCast;
+    use wasm_bindgen::closure::Closure;
+
+    use super::{Incoming, Port};
+
+    /// The worker script, beside the page.
+    pub const WORKER_URL: &str = "region-worker.js";
+
+    pub struct WebPort {
+        worker: web_sys::Worker,
+        inbox: Rc<RefCell<Vec<Incoming>>>,
+        _on_message: Closure<dyn FnMut(web_sys::MessageEvent)>,
+        _on_error: Closure<dyn FnMut(web_sys::ErrorEvent)>,
+    }
+
+    impl WebPort {
+        pub fn start() -> Result<WebPort, String> {
+            let options = web_sys::WorkerOptions::new();
+            options.set_type(web_sys::WorkerType::Module);
+            let worker = web_sys::Worker::new_with_options(WORKER_URL, &options)
+                .map_err(|e| format!("{e:?}"))?;
+            let inbox: Rc<RefCell<Vec<Incoming>>> = Rc::default();
+            let messages = inbox.clone();
+            let on_message = Closure::<dyn FnMut(_)>::new(move |event: web_sys::MessageEvent| {
+                let data = event.data();
+                let incoming = match data.dyn_ref::<js_sys::ArrayBuffer>() {
+                    Some(buffer) => Incoming::Message(js_sys::Uint8Array::new(buffer).to_vec()),
+                    None => Incoming::Broken(
+                        js_sys::Reflect::get(&data, &"error".into())
+                            .ok()
+                            .and_then(|e| e.as_string())
+                            .unwrap_or_else(|| "the worker sent something unexpected".into()),
+                    ),
+                };
+                messages.borrow_mut().push(incoming);
+            });
+            let errors = inbox.clone();
+            let on_error = Closure::<dyn FnMut(_)>::new(move |event: web_sys::ErrorEvent| {
+                let message = event.message();
+                errors
+                    .borrow_mut()
+                    .push(Incoming::Broken(if message.is_empty() {
+                        "the worker failed to start".into()
+                    } else {
+                        message
+                    }));
+            });
+            worker.set_onmessage(Some(on_message.as_ref().unchecked_ref()));
+            worker.set_onerror(Some(on_error.as_ref().unchecked_ref()));
+            Ok(WebPort {
+                worker,
+                inbox,
+                _on_message: on_message,
+                _on_error: on_error,
+            })
+        }
+    }
+
+    impl Port for WebPort {
+        fn post(&mut self, bytes: Vec<u8>) {
+            let buffer = js_sys::Uint8Array::from(bytes.as_slice()).buffer();
+            drop(bytes);
+            let transfer = js_sys::Array::of1(&buffer);
+            if let Err(e) = self.worker.post_message_with_transfer(&buffer, &transfer) {
+                self.inbox
+                    .borrow_mut()
+                    .push(Incoming::Broken(format!("could not post: {e:?}")));
+            }
+        }
+
+        fn take(&mut self) -> Vec<Incoming> {
+            std::mem::take(&mut *self.inbox.borrow_mut())
+        }
+    }
+}
+
+/// Starts the worker once the globe and the tables are in, if this launch uses one: sends it the
+/// timeline, the plates and the tables.
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn start_worker(
+    mut commands: Commands,
+    choice: Option<Res<WorkerChoice>>,
+    globe: Option<Res<crate::data::GlobeData>>,
+    plates: Option<Res<crate::data::PlateFiles>>,
+    mut done: Local<bool>,
+) {
+    if *done {
+        return;
+    }
+    let (Some(globe), Some(plates)) = (globe, plates) else {
+        return;
+    };
+    let Some(tables) = timefly_core::packed::installed_tables() else {
+        return;
+    };
+    *done = true;
+    commands.remove_resource::<crate::data::PlateFiles>();
+    let navigator = web_sys::window().map(|w| w.navigator());
+    let mobile = navigator
+        .as_ref()
+        .is_some_and(|n| is_mobile(&n.user_agent().unwrap_or_default(), n.max_touch_points()));
+    let choice = choice.as_deref().copied().unwrap_or_default();
+    if !choice.uses_worker(mobile) {
+        set_why_not(if choice == WorkerChoice::Off {
+            "worker off: ?worker=0"
+        } else {
+            "phone or tablet: ?worker=1 to use the worker"
+        });
+        info!(?choice, mobile, "regions are made on the main thread");
+        return;
+    }
+    let port = match web::WebPort::start() {
+        Ok(port) => port,
+        Err(e) => {
+            set_why_not("the worker could not start");
+            warn!(error = %e, "region worker could not start");
+            return;
+        }
+    };
+    let setup = timefly_core::worldgen::remote::setup_bytes(
+        globe.timeline.frames(),
+        globe.timeline.sea_level_knots(),
+        &plates.footprints,
+        &plates.rotations,
+        timefly_core::packed::fetched_tables()
+            .iter()
+            .filter_map(|t| tables.get(t.path).map(|b| (t.path, b))),
+    );
+    info!(setup_bytes = setup.len(), "region worker starting");
+    install(Link::new(Box::new(port), setup));
+}
+
+/// A region running in the worker. Dropping it before it finishes cancels it there.
+pub struct WorkerRun {
+    id: u32,
+    /// The inputs, kept to run on the main thread if the worker can't; `None` once finished.
+    inputs: Option<GenInputs>,
+    probe: Duration,
+    started: bevy::platform::time::Instant,
+}
+
+/// What a poll of a [`WorkerRun`] gives.
+pub enum WorkerPoll {
+    Pending,
+    Done(Box<(RegionGrid, PrepTimes)>),
+    /// The worker could not make it: run these inputs on the main thread (with the tile probe's
+    /// time, as [`super::generate::BudgetedRun::new`] takes it).
+    Fallback(Box<GenInputs>, Duration),
+}
+
+/// Sends a region to the worker, if there is one that can take it; `pass` is the era's pass
+/// inputs, needed when `inputs` has a pass.
+pub fn submit(
+    inputs: GenInputs,
+    pass: Option<&HydroInputs>,
+    probe: Duration,
+) -> Result<WorkerRun, Box<GenInputs>> {
+    let id = LINK.with_borrow_mut(|l| l.as_mut().and_then(|l| l.submit(&inputs, pass)));
+    match id {
+        Some(id) => Ok(WorkerRun {
+            id,
+            inputs: Some(inputs),
+            probe,
+            started: bevy::platform::time::Instant::now(),
+        }),
+        None => Err(Box::new(inputs)),
+    }
+}
+
+impl WorkerRun {
+    pub fn poll(&mut self) -> WorkerPoll {
+        let Some(outcome) = LINK.with_borrow_mut(|l| match l.as_mut() {
+            Some(l) => l.poll(self.id),
+            None => Some(Err("the link is gone".to_owned())),
+        }) else {
+            return WorkerPoll::Pending;
+        };
+        let inputs = self.inputs.take().expect("polled after it finished");
+        match outcome {
+            Ok(made) => {
+                let decoded_ms = self.started.elapsed().as_secs_f64() * 1e3;
+                super::generate::warn_dropped_boulders(made.run.boulder_warning);
+                if let Some(year) = made.run.city_footprints_year {
+                    debug!(year, "city footprints decoded");
+                }
+                info!(
+                    worker_ms = format!("{:.0}", made.worker_ms),
+                    wall_ms = format!("{decoded_ms:.0}"),
+                    prep_ms = format!("{:.0}", made.run.prep_ms),
+                    "region generated in the worker"
+                );
+                WorkerPoll::Done(Box::new((made.run.grid, made.run.times)))
+            }
+            Err(why) => {
+                warn!(error = %why, "region worker gave a region back: making it on the main thread");
+                WorkerPoll::Fallback(Box::new(inputs), self.probe)
+            }
+        }
+    }
+}
+
+impl Drop for WorkerRun {
+    fn drop(&mut self) {
+        if self.inputs.is_some() {
+            let id = self.id;
+            LINK.with_borrow_mut(|l| {
+                if let Some(l) = l.as_mut() {
+                    l.cancel(id);
+                }
+            });
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::cell::RefCell;
+    use timefly_core::formats::{DType, GridKind};
+
+    fn grid() -> Arc<Grid> {
+        Arc::new(Grid {
+            kind: GridKind::LatLon,
+            dtype: DType::U8,
+            channels: 1,
+            width: 2,
+            height: 2,
+            data: vec![1, 2, 3, 4],
+        })
+    }
+
+    #[test]
+    fn a_grid_is_sent_once_and_dropped_with_the_game() {
+        let mut keys = GridKeys::default();
+        let (a, b) = (grid(), grid());
+        let mut put = Vec::new();
+        let ka = keys.key(&a, &mut put);
+        assert_eq!(keys.key(&a, &mut put), ka);
+        let kb = keys.key(&b, &mut put);
+        assert_ne!(ka, kb, "equal contents, another grid");
+        assert_eq!(put.len(), 2);
+        assert!(keys.sweep().is_empty());
+        // The message took the grids it sent and is gone.
+        drop(put);
+        drop(a);
+        assert_eq!(keys.sweep(), vec![ka]);
+        assert_eq!(keys.len(), 1);
+        let mut put = Vec::new();
+        assert_eq!(keys.key(&b, &mut put), kb);
+        assert!(put.is_empty());
+    }
+
+    /// The worker's engine in-process: each message is taken and everything queued is run at
+    /// once.
+    struct EnginePort(std::rc::Rc<RefCell<(timefly_worker::Engine, Vec<Vec<u8>>)>>);
+
+    impl Port for EnginePort {
+        fn post(&mut self, bytes: Vec<u8>) {
+            let mut s = self.0.borrow_mut();
+            let (engine, out) = &mut *s;
+            let replies = engine.receive(&bytes);
+            out.extend(replies);
+            let replies = engine.run_all();
+            out.extend(replies);
+        }
+        fn take(&mut self) -> Vec<Incoming> {
+            std::mem::take(&mut self.0.borrow_mut().1)
+                .into_iter()
+                .map(Incoming::Message)
+                .collect()
+        }
+    }
+
+    fn tiny_setup(pass: &HydroInputs) -> Vec<u8> {
+        let root =
+            std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/assets/data/globe");
+        let footprints = std::fs::read(root.join("plates.tfplates")).unwrap();
+        let rotations = std::fs::read(root.join("rotations.tfrot")).unwrap();
+        timefly_core::worldgen::remote::setup_bytes(
+            pass.timeline.frames(),
+            pass.timeline.sea_level_knots(),
+            &footprints,
+            &rotations,
+            std::iter::empty(),
+        )
+    }
+
+    #[test]
+    fn the_worker_makes_the_regions_the_main_thread_would() {
+        use timefly_core::geo::{geo_to_render, latlon_to_geo};
+        use timefly_core::hydrology::LatticeSizes;
+        use timefly_core::region::grid::RegionSpec;
+        use timefly_core::worldgen::pass::run_pass;
+        use timefly_core::worldgen::run::{WEB_PREP_STEP, run_region};
+
+        let pass = crate::hydro::job::tests::tiny_inputs(
+            0.0,
+            LatticeSizes {
+                recent_n: 16,
+                deep_n: 8,
+            },
+        );
+        let hydro =
+            Arc::new(bevy::tasks::block_on(run_pass(Arc::new(pass.clone()), &mut ())).unwrap());
+        let region = |lat: f64, lon: f64| GenInputs {
+            spec: RegionSpec {
+                center: geo_to_render(latlon_to_geo(lat, lon)),
+                snapshot: YearsBp(0.0),
+                seed: 11,
+                inner_res: 33,
+                apron_res: 17,
+                sea_level_anomaly_m: 0.0,
+            },
+            timeline: pass.timeline.clone(),
+            crust: pass.crust.clone(),
+            tiles: pass.tiles.clone(),
+            frames: pass.frames.clone(),
+            fallback: true,
+            hydro: Some(hydro.clone()),
+            climate: None,
+            landuse: None,
+        };
+        let state = std::rc::Rc::new(RefCell::new((timefly_worker::Engine::new(), Vec::new())));
+        let mut link = Link::new(Box::new(EnginePort(state.clone())), tiny_setup(&pass));
+        for (lat, lon) in [(45.0, 7.0), (45.2, 7.4)] {
+            let inputs = region(lat, lon);
+            let expected =
+                bevy::tasks::block_on(run_region(inputs.clone(), WEB_PREP_STEP, &mut (), || 0.0))
+                    .unwrap();
+            let id = link
+                .submit(&inputs, Some(&pass))
+                .expect("the worker takes it");
+            let made = link.poll(id).expect("finished in-process").unwrap();
+            assert_eq!(made.run.grid.to_bytes(), expected.grid.to_bytes());
+            assert_eq!(made.run.times.grid_bytes, expected.times.grid_bytes);
+        }
+        // The era's pass and its grids went once, for both regions.
+        {
+            let engine = &state.borrow().0;
+            assert_eq!(engine.eras(), vec![YearsBp(0.0)]);
+            assert_eq!(engine.grids(), link.grids());
+        }
+        assert!(
+            link.describe().contains("2 regions made there, 0 back"),
+            "{}",
+            link.describe()
+        );
+
+        // A region without its era's pass inputs stays with the game.
+        assert!(link.submit(&region(45.0, 7.0), None).is_none());
+    }
+
+    /// Writes the messages of [`the_worker_makes_the_regions_the_main_thread_would`]'s first
+    /// region, with the real tables, to `TF_WORKER_DUMP` (`00-setup.bin`, …), and the region's
+    /// bytes as made here (`expected.bin`), so the wasm build can be checked against them.
+    #[test]
+    #[ignore = "writes files for a wasm check"]
+    fn dump_messages_for_the_wasm_worker() {
+        use timefly_core::geo::{geo_to_render, latlon_to_geo};
+        use timefly_core::hydrology::LatticeSizes;
+        use timefly_core::region::grid::RegionSpec;
+        use timefly_core::worldgen::pass::run_pass;
+        use timefly_core::worldgen::run::{WEB_PREP_STEP, run_region};
+
+        struct Recorder(std::rc::Rc<RefCell<Vec<Vec<u8>>>>);
+        impl Port for Recorder {
+            fn post(&mut self, bytes: Vec<u8>) {
+                self.0.borrow_mut().push(bytes);
+            }
+            fn take(&mut self) -> Vec<Incoming> {
+                Vec::new()
+            }
+        }
+        let dir = std::path::PathBuf::from(std::env::var("TF_WORKER_DUMP").unwrap());
+        let pass = crate::hydro::job::tests::tiny_inputs(
+            0.0,
+            LatticeSizes {
+                recent_n: 16,
+                deep_n: 8,
+            },
+        );
+        let hydro =
+            Arc::new(bevy::tasks::block_on(run_pass(Arc::new(pass.clone()), &mut ())).unwrap());
+        let inputs = GenInputs {
+            spec: RegionSpec {
+                center: geo_to_render(latlon_to_geo(45.0, 7.0)),
+                snapshot: YearsBp(0.0),
+                seed: 11,
+                inner_res: 33,
+                apron_res: 17,
+                sea_level_anomaly_m: 0.0,
+            },
+            timeline: pass.timeline.clone(),
+            crust: pass.crust.clone(),
+            tiles: pass.tiles.clone(),
+            frames: pass.frames.clone(),
+            fallback: true,
+            hydro: Some(hydro),
+            climate: None,
+            landuse: None,
+        };
+        let expected =
+            bevy::tasks::block_on(run_region(inputs.clone(), WEB_PREP_STEP, &mut (), || 0.0))
+                .unwrap();
+        let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+        let globe = root.join("tests/assets/data/globe");
+        let tables: Vec<(&str, Vec<u8>)> = timefly_core::packed::fetched_tables()
+            .iter()
+            .map(|t| {
+                (
+                    t.path,
+                    std::fs::read(root.join("../../data").join(t.path)).unwrap(),
+                )
+            })
+            .collect();
+        let setup = timefly_core::worldgen::remote::setup_bytes(
+            pass.timeline.frames(),
+            pass.timeline.sea_level_knots(),
+            &std::fs::read(globe.join("plates.tfplates")).unwrap(),
+            &std::fs::read(globe.join("rotations.tfrot")).unwrap(),
+            tables.iter().map(|(p, b)| (*p, b.as_slice())),
+        );
+        let sent = std::rc::Rc::new(RefCell::new(Vec::new()));
+        let mut link = Link::new(Box::new(Recorder(sent.clone())), setup);
+        link.submit(&inputs, Some(&pass)).unwrap();
+        std::fs::create_dir_all(&dir).unwrap();
+        for (i, bytes) in sent.borrow().iter().enumerate() {
+            std::fs::write(dir.join(format!("{i:02}.bin")), bytes).unwrap();
+        }
+        std::fs::write(dir.join("expected.bin"), expected.grid.to_bytes()).unwrap();
+    }
+
+    #[test]
+    fn a_broken_worker_gives_its_regions_back() {
+        struct Dead;
+        impl Port for Dead {
+            fn post(&mut self, _: Vec<u8>) {}
+            fn take(&mut self) -> Vec<Incoming> {
+                vec![Incoming::Broken("RuntimeError: unreachable".into())]
+            }
+        }
+        let pass = crate::hydro::job::tests::tiny_inputs(
+            0.0,
+            timefly_core::hydrology::LatticeSizes {
+                recent_n: 16,
+                deep_n: 8,
+            },
+        );
+        install(Link::new(Box::new(Dead), Vec::new()));
+        let inputs = GenInputs {
+            spec: timefly_core::region::grid::RegionSpec {
+                center: timefly_core::geo::geo_to_render(timefly_core::geo::latlon_to_geo(
+                    45.0, 7.0,
+                )),
+                snapshot: YearsBp(0.0),
+                seed: 1,
+                inner_res: 33,
+                apron_res: 17,
+                sea_level_anomaly_m: 0.0,
+            },
+            timeline: pass.timeline.clone(),
+            crust: pass.crust.clone(),
+            tiles: pass.tiles.clone(),
+            frames: pass.frames.clone(),
+            fallback: true,
+            hydro: None,
+            climate: None,
+            landuse: None,
+        };
+        // Broken before the region goes: it never leaves the game.
+        assert!(submit(inputs, None, Duration::ZERO).is_err());
+        assert!(describe().contains("native tasks") || describe().contains("broken"));
+        uninstall();
+    }
+
+    #[test]
+    fn phones_and_tablets_stay_on_the_main_thread_unless_asked() {
+        let iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15";
+        let ipad = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari";
+        let mac = ipad;
+        let android = "Mozilla/5.0 (Linux; Android 15; Pixel 9) Chrome/131 Mobile Safari";
+        assert!(is_mobile(iphone, 5));
+        assert!(is_mobile(ipad, 5));
+        assert!(!is_mobile(mac, 0));
+        assert!(is_mobile(android, 5));
+        assert!(!is_mobile(
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131",
+            0
+        ));
+        assert!(WorkerChoice::Auto.uses_worker(false));
+        assert!(!WorkerChoice::Auto.uses_worker(true));
+        assert!(WorkerChoice::On.uses_worker(true));
+        assert!(!WorkerChoice::Off.uses_worker(false));
+        assert_eq!(WorkerChoice::from_flag(Some(false)), WorkerChoice::Off);
+    }
+}

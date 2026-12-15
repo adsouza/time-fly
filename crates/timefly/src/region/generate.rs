@@ -43,7 +43,7 @@ pub(crate) fn clock_ms() -> f64 {
 }
 
 /// Warns once when the region had more boulders than the cap (core does not log).
-fn warn_dropped_boulders(warning: Option<String>) {
+pub(crate) fn warn_dropped_boulders(warning: Option<String>) {
     if let Some(msg) = warning {
         warn!("{msg}");
     }

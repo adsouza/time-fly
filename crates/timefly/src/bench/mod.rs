@@ -745,6 +745,11 @@ pub(crate) fn header_lines_titled(
         None => out.push("adapter: unknown".to_string()),
     }
     out.push(format!("os: {}", memory::os_description()));
+    // Where regions are made: the web's region worker, or the main thread and why.
+    out.push(format!(
+        "region generation: {}",
+        crate::region::worker::describe()
+    ));
     out
 }
 
