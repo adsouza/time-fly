@@ -39,6 +39,8 @@ struct Survey {
     present_only: bool,
     past_only: bool,
     arms: Vec<(f32, Vec<u32>)>,
+    /// A node that must drain into the head where the fork applies (`Offtake::above`).
+    above: Option<u32>,
 }
 
 impl Survey {
@@ -112,6 +114,7 @@ fn surveys() -> &'static [Survey] {
                     arms,
                     past_only: f["past_only"].as_bool().unwrap_or(false),
                     present_only: f["present_only"].as_bool().unwrap_or(false),
+                    above: None,
                 }
             })
             .collect()
@@ -129,6 +132,7 @@ fn era_surveys(lattice: &CubeLattice, age: YearsBp) -> Vec<Survey> {
             present_only: false,
             past_only: true,
             arms: vec![(o.share, vec![o.arm]), (1.0 - o.share, vec![o.parent])],
+            above: o.above,
         })
         .collect()
 }
@@ -205,6 +209,38 @@ impl Deltas {
                     });
                 }
             }
+            // An era's offtake also holds the river above it to its head, unless the head
+            // already drains back to that node.
+            let Some(u) = survey.above.filter(|u| {
+                result.forks.contains_key(&h) && result.connectors.iter().all(|c| c.0 != *u)
+            }) else {
+                continue;
+            };
+            let mut pending: Vec<u32> = result.forks[&h].iter().map(|a| a.to).collect();
+            pending.push(primary);
+            let mut visited = BTreeSet::new();
+            let mut loops = false;
+            while let Some(v) = pending.pop() {
+                if v == u {
+                    loops = true;
+                    break;
+                }
+                if routed.ocean[v as usize] || !visited.insert(v) {
+                    continue;
+                }
+                let connector = result
+                    .connectors
+                    .iter()
+                    .find(|(from, _)| *from == v)
+                    .map(|p| p.1);
+                pending.extend(connector.or_else(|| receiver_of(lattice, routed, v)));
+                if let Some(arms) = result.forks.get(&v) {
+                    pending.extend(arms.iter().map(|arm| arm.to));
+                }
+            }
+            if !loops {
+                result.connectors.push((u, h));
+            }
         }
         result
     }
@@ -227,7 +263,10 @@ impl Deltas {
             return;
         }
         let mut needed = BTreeSet::new();
+        // Each arm's chain, and each connector's (one holding the river above an era's offtake
+        // to its head may point a node at one the original order places later).
         let mut stack: Vec<_> = self.forks.values().flatten().map(|arm| arm.to).collect();
+        stack.extend(self.connectors.iter().map(|c| c.0));
         while let Some(v) = stack.pop() {
             if routed.ocean[v as usize] || !needed.insert(v) {
                 continue;
