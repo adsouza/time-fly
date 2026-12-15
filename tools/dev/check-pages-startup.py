@@ -15,12 +15,16 @@ from threading import Thread
 from playwright.async_api import TimeoutError as PlaywrightTimeoutError
 from playwright.async_api import async_playwright, expect
 
+# The game's bindings, with or without the deploy's build tag (`timefly.js?v=<commit>`). A glob
+# must match the whole URL, query included, so a plain `**/timefly.js` misses a tagged request.
+BINDINGS = re.compile(r"/timefly\.js(?:\?|$)")
+
 
 async def check_graphics_progress(browser, url):
     page = await browser.new_page(reduced_motion="no-preference")
     # Hold startup open so even a fast GPU leaves time to observe the bar.
     await page.route(
-        "**/timefly.js",
+        BINDINGS,
         lambda route: route.fulfill(
             content_type="text/javascript",
             body="export default () => new Promise(() => {})",
@@ -130,7 +134,7 @@ async def check(url, software):
             await route.continue_()
 
         await page.route("**/data/globe/frames/*.tfgrid", hold_frame, times=1)
-        await page.route("**/timefly.js", hold_bindings)
+        await page.route(BINDINGS, hold_bindings)
         await page.route("**/data/globe/manifest.json", hold_manifest)
         await page.goto(url, wait_until="commit")
         preview = page.locator("#startup img")
@@ -204,7 +208,7 @@ async def check(url, software):
         await check_error(probe, "Time Fly diagnostics probe")
         await probe.close()
 
-        await page.route("**/timefly.js", lambda route: route.abort())
+        await page.route(BINDINGS, lambda route: route.abort())
         await page.reload(wait_until="domcontentloaded")
         await expect(preview).to_be_visible()
         await expect(page.get_by_role("status")).to_contain_text(
