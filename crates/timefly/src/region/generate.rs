@@ -20,12 +20,12 @@ use std::time::Duration;
 use bevy::platform::time::Instant;
 #[cfg(not(target_arch = "wasm32"))]
 use timefly_core::region::coarse::CoarseField;
+use timefly_core::region::grid::RegionGrid;
 #[cfg(not(target_arch = "wasm32"))]
 use timefly_core::region::tiles::TileSet;
-use timefly_core::worldgen::generate::RegionGrid;
 #[cfg(not(target_arch = "wasm32"))]
-use timefly_core::worldgen::generate::{FieldKind, FieldRows, PrepStage, RegionPrep};
-pub use timefly_core::worldgen::run::{
+use timefly_worldgen::generate::{FieldKind, FieldRows, PrepStage, RegionPrep};
+pub use timefly_worldgen::run::{
     GenError, GenInputs, PostPass, PrepTimes, WEB_ECOLOGY_ROWS, WEB_LANDUSE_ROWS, WEB_PREP_STEP,
     boulder_cap_warning, lake_tiles_needed, row_blocks, tile_margin_m, tiles_needed,
 };
@@ -54,7 +54,7 @@ pub(crate) fn warn_dropped_boulders(warning: Option<String>) {
 /// blocks, each task reading the one shared (`Sync`) generator. Blocks come back in spawn
 /// order, which is the order [`RegionGenerator::assemble`] needs.
 ///
-/// [`RegionGenerator::assemble`]: timefly_core::worldgen::generate::RegionGenerator::assemble
+/// [`RegionGenerator::assemble`]: timefly_worldgen::generate::RegionGenerator::assemble
 #[cfg(not(target_arch = "wasm32"))]
 #[instrument(level = "debug", skip_all, fields(snapshot_myr = inputs.spec.snapshot.myr(), fallback = inputs.fallback), err)]
 pub fn generate_parallel(inputs: &GenInputs) -> Result<RegionGrid, GenError> {
@@ -102,7 +102,7 @@ fn fill_in_parallel<F: CoarseField + Sync>(
 /// runs. `fallback` is the inputs' own, since it shapes the field.
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) struct EarlyFill {
-    pub(super) lattices: timefly_core::worldgen::generate::FilledLattices,
+    pub(super) lattices: timefly_worldgen::generate::FilledLattices,
     tiles: TileSet,
     pub(super) fallback: bool,
     pub(super) took: Duration,
@@ -181,9 +181,7 @@ pub(super) fn generate_until_cancelled(
     }
     let owned = prep.finish();
     let prep_ms = started.elapsed().as_secs_f64() * 1e3;
-    warn_dropped_boulders(timefly_core::worldgen::run::dropped_boulders_warning(
-        &owned,
-    ));
+    warn_dropped_boulders(timefly_worldgen::run::dropped_boulders_warning(&owned));
     trace_generation("prep done: lattice and coast field", || {
         owned.working_bytes()
     });
@@ -223,10 +221,7 @@ pub(super) fn generate_until_cancelled(
             }
         }
     }
-    timefly_core::worldgen::generate::finalize_grid(
-        &mut grid,
-        Some(crate::region::canals::courses()),
-    );
+    timefly_worldgen::generate::finalize_grid(&mut grid, Some(crate::region::canals::courses()));
     times.grid_bytes = grid.bytes();
     trace_generation("assembled: grid", || grid.bytes());
     drop(owned);
@@ -253,8 +248,8 @@ async fn run_budgeted(
     let started = Instant::now();
     let mut slice = Slice::new(budget);
     slice.longest = earlier;
-    let run = timefly_core::worldgen::run::run_region(inputs, WEB_PREP_STEP, &mut slice, clock_ms)
-        .await?;
+    let run =
+        timefly_worldgen::run::run_region(inputs, WEB_PREP_STEP, &mut slice, clock_ms).await?;
     warn_dropped_boulders(run.boulder_warning);
     if let Some(year) = run.city_footprints_year {
         info!(year, "city footprints decoded");

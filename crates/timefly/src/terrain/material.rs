@@ -56,11 +56,11 @@ use timefly_core::region::biome::{
     BiomeClass, VegetationEra, palette, rock_exposure, sand_sea_weight,
 };
 use timefly_core::region::frame::{EARTH_RADIUS_M, RegionFrame};
+use timefly_core::region::grid::{Field, RegionGrid};
 use timefly_core::region::wind::wind_axis;
 use timefly_core::terrain::river_floor::river_floor_levels;
 use timefly_core::terrain::{BLEND_APRON_TEXELS, LodSettings, Patch};
 pub use timefly_core::vegetation::place::{DUNE_SLOPE, SAND_SEA_SCALE_M};
-use timefly_core::worldgen::generate::{Field, RegionGrid};
 
 use super::view::ViewRanges;
 
@@ -1698,7 +1698,7 @@ mod tests {
     fn grid(inner_res: u32, apron_res: u32) -> RegionGrid {
         use timefly_core::deep_time::YearsBp;
         use timefly_core::geo::{geo_to_render, latlon_to_geo};
-        use timefly_core::worldgen::generate::RegionSpec;
+        use timefly_core::region::grid::RegionSpec;
         let center = geo_to_render(latlon_to_geo(46.5, 10.0));
         RegionGrid {
             spec: RegionSpec {

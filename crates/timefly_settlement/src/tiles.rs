@@ -38,6 +38,7 @@ use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::geo::render_to_geo;
 use timefly_core::landuse::{Arrival, LandUseSteps, sample};
 
+use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::city::playgrounds::Playground;
 use timefly_core::settlement::city::survey::SurveyGround;
 use timefly_core::settlement::city::{footprint, harappan, skyline};
@@ -48,7 +49,6 @@ use timefly_core::settlement::{
     first_farming, shipped_sites,
 };
 use timefly_core::terrain::{LodSettings, drawn_ground_m};
-use timefly_core::worldgen::generate::RegionGrid;
 
 use crate::frontages::StreetFit;
 use crate::kits::{KitTable, shipped_kits};

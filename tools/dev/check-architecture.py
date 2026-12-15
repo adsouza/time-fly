@@ -34,14 +34,25 @@ SETTLEMENT_DEPS = (
 )
 # Procedural texture texels shared by the shell and the feature crates: plain numbers, no Bevy.
 TEXGEN_DEPS = ()
+# Region generation: the one place that puts the core's contexts together into a region's grid.
+# Pure, like the core (no state but its memos, no logs); it reads the core and nothing reads it
+# but the shell and the worker.
+WORLDGEN = ROOT / "timefly_worldgen"
+WORLDGEN_DEPS = (
+    "timefly_core", "bevy_math", "ruzstd", "futures-lite", "half", "tracing", "serde", "serde_json",
+)
+# Files in the worldgen crate allowed a deterministic memo, as MEMOS for the core.
+WORLDGEN_MEMOS = {
+    "generate/fine.rs": "the era's fine heights, kept in its EraMemo",
+}
 ECS = re.compile(
     r"\b(?:Commands|Res|ResMut|Query|Local|Single|Assets)\s*<|\bCommands\b"
     r"|#\[derive\([^)]*\b(?:Component|Resource)\b"
 )
 # Allowed production edges between the core's top-level modules. Every module is listed, and
 # the rules must stay acyclic. `region` is the shared kernel of a region world (frame, grid,
-# coarse field, tiles, noise, biome); only `worldgen`, region generation, may put the feature
-# contexts together, and nothing imports `worldgen`.
+# coarse field, tiles, noise, biome); only region generation, the `timefly_worldgen` crate
+# (WORLDGEN), may put the feature contexts together, and nothing in the core imports it.
 SHARED = {"geo", "cube", "deep_time", "packed"}
 CONTEXTS = {
     "geo": set(),
@@ -74,8 +85,6 @@ CONTEXTS = {
     "vegetation": SHARED | {"hydrology", "landuse", "ranges", "region", "settlement", "spatial", "terrain",
                             "voxel"},
     "voxel": SHARED | {"hydrology", "region", "settlement", "spatial", "terrain"},
-    "worldgen": SHARED | {"formats", "geodynamics", "globe", "hydrology", "landmarks", "landuse", "region",
-                          "settlement", "spatial", "surface", "terrain", "vegetation", "work", "works"},
 }
 # What each core context owns, for the bounded-context table in spec §19. The table between the
 # spec's `contexts` markers is generated from this and CONTEXTS (`--context-table` prints it,
@@ -109,7 +118,6 @@ OWNS = {
     "settlement": "where people lived at an age and what they built",
     "vegetation": "what grows where and when, cultivated plants included",
     "voxel": "the voxel tier's rock features: where they stand, their shapes and meshes",
-    "worldgen": "region generation, the one place that puts the contexts together",
 }
 # Core files allowed a deterministic memo (interior mutability over pure results, ARCHITECTURE.md
 # "Deterministic memos"). Anything else in the core holds no locks, cells or leaked statics.
@@ -120,7 +128,6 @@ MEMOS = {
     "settlement/coverage.rs": "kit family per site cell, capped at 4,096",
     "settlement/city/footprint.rs": "city footprints per region (frame, age, seed, ground digest), the last 4",
     "settlement/city/walls.rs": "city walls per region (the footprints' key), the last 4",
-    "worldgen/generate/fine.rs": "the era's fine heights, kept in its EraMemo",
 }
 IMPURE = re.compile(r"\b(?:Mutex|RwLock|RefCell|Cell<|thread_local!|Box::leak|static\s+mut|Atomic[A-Z]\w*)")
 # Spec §20: the functional core carries `#[instrument]` only on coarse entry points and never
@@ -599,7 +606,7 @@ def writes(source, state):
 
 def violations(
     core_root=CORE, app_root=APP, flow_root=FLOW, check_shell_modules=True, landmarks_root=LANDMARKS,
-    wildlife_root=WILDLIFE, settlement_root=SETTLEMENT,
+    wildlife_root=WILDLIFE, settlement_root=SETTLEMENT, worldgen_root=WORLDGEN,
 ):
     metadata = json.loads(subprocess.check_output(
         ["cargo", "metadata", "--locked", "--no-deps", "--format-version", "1"],
@@ -619,7 +626,10 @@ def violations(
     for dep in animals["dependencies"]:
         if dep["kind"] != "dev" and dep["name"] not in WILDLIFE_DEPS:
             yield f"animal models cannot depend on {dep['name']}"
-    for crate, allowed in (("timefly_settlement", SETTLEMENT_DEPS), ("timefly_texgen", TEXGEN_DEPS)):
+    for crate, allowed in (
+        ("timefly_settlement", SETTLEMENT_DEPS), ("timefly_texgen", TEXGEN_DEPS),
+        ("timefly_worldgen", WORLDGEN_DEPS),
+    ):
         package = next(p for p in metadata["packages"] if p["name"] == crate)
         for dep in package["dependencies"]:
             if dep["kind"] != "dev" and dep["name"] not in allowed:
@@ -629,7 +639,7 @@ def violations(
         if dep["kind"] == "dev":
             continue
         package = dep["name"]
-        if package in ("timefly", "timefly_flow", "bevy") or (
+        if package in ("timefly", "timefly_flow", "timefly_worldgen", "bevy") or (
             package.startswith("bevy_") and package != "bevy_math"
         ):
             yield f"core cannot depend on {package}"
@@ -637,7 +647,8 @@ def violations(
         tuple(TopologicalSorter(CONTEXTS).static_order())
     except CycleError as error:
         yield f"cyclic context rules: {error.args[1]}"
-    modules = {p.stem if p.is_file() else p.name for p in (core_root / "src").iterdir()} - {"lib"}
+    # `testkit` is the core's test fixtures (feature test-tables), not a context.
+    modules = {p.stem if p.is_file() else p.name for p in (core_root / "src").iterdir()} - {"lib", "testkit"}
     for module in sorted(modules - CONTEXTS.keys()):
         yield f"core module {module} needs a CONTEXTS entry"
     if check_shell_modules and (app_root / "src").exists():
@@ -649,6 +660,8 @@ def violations(
         for module in sorted(shell_modules - SHELL_LAYERS):
             yield f"shell module {module} needs a layer entry (STATE_LAYER/ADAPTERS/PRESENTATION/SHELL_SUPPORT)"
     pure_roots = [core_root] + ([flow_root] if flow_root and (flow_root / "src").exists() else [])
+    if worldgen_root and (worldgen_root / "src").exists():
+        pure_roots.append(worldgen_root)
     shell_imports = {}
     seams_used = set()
     fat_slimmed = set()
@@ -658,7 +671,7 @@ def violations(
     for crate in (*pure_roots, app_root, *landmark_roots, *wildlife_roots, *settlement_roots):
         for path in sorted((crate / "src").rglob("*.rs")):
             relative = path.relative_to(crate / "src")
-            if "tests" in relative.parts or path.stem == "tests":
+            if "tests" in relative.parts or path.stem in ("tests", "testkit", "fixtures"):
                 continue
             module = relative.parts[0].removesuffix(".rs")
             source = normalized(production(path))
@@ -666,7 +679,8 @@ def violations(
             if crate == core_root and module in CONTEXTS:
                 denied = sorted(CONTEXTS.keys() - CONTEXTS[module] - {module})
             if crate in pure_roots:
-                if crate != core_root or relative.as_posix() not in MEMOS:
+                memos = MEMOS if crate == core_root else WORLDGEN_MEMOS if crate == worldgen_root else {}
+                if relative.as_posix() not in memos:
                     for found in sorted(set(IMPURE.findall(source))):
                         yield f"{relative} holds mutable state ({found}); pure core code keeps none"
                 for found in sorted(set(CORE_LOG.findall(source))):
@@ -916,18 +930,23 @@ def check_negative_examples():
         core, app, lm = Path(temp) / "core", Path(temp) / "app", Path(temp) / "landmarks"
         wl = Path(temp) / "wildlife"
         st = Path(temp) / "settlement"
-        for root in (core, app, lm, wl, st):
+        wg = Path(temp) / "worldgen"
+        for root in (core, app, lm, wl, st, wg):
             (root / "src").mkdir(parents=True)
         (core / "src/hydrology.rs").write_text("use crate::settlement::Tier;")
-        (core / "src/flight.rs").write_text("use crate::worldgen::generate::RegionPrep;")
+        (core / "src/flight.rs").write_text("use crate::settlement::sites::SiteOrigin;")
         (app / "src/application.rs").write_text("use crate::ui::position;")
+        (wg / "src/generate").mkdir()
+        (wg / "src/generate/fine.rs").write_text("static FINE: Mutex<u8> = Mutex::new(0);")
+        (wg / "src/fine.rs").write_text("thread_local! { static F: RefCell<u8> = RefCell::new(0); }")
+        (wg / "src/lib.rs").write_text("fn run() { info!(\"generated\"); }")
         (app / "src/other.rs").write_text(
             "fn step(time: ResMut<GlobeTime>) { world.resource_mut::<FlyState>(); }"
         )
         (core / "src/culture.rs").write_text(
-            "use crate::{geo::GeoDir, worldgen::{volcano, generate::RegionPrep}, settlement::Tier};"
+            "use crate::{geo::GeoDir, vegetation::{kinds, place::PlantField}, settlement::Tier};"
         )
-        (core / "src/spatial.rs").write_text("use crate::worldgen as wg; use wg::generate;")
+        (core / "src/spatial.rs").write_text("use crate::vegetation as wg; use wg::place;")
         (core / "src/aviation.rs").write_text(
             "static CACHE: Mutex<Vec<u8>> = Mutex::new(Vec::new()); "
             "fn bad() { tracing::warn!(\"nope\"); } "
@@ -1038,8 +1057,8 @@ def check_negative_examples():
         )
         expected = {
             "culture.rs cannot import settlement",
-            "culture.rs cannot import worldgen",
-            "spatial.rs cannot import worldgen",
+            "culture.rs cannot import vegetation",
+            "spatial.rs cannot import vegetation",
             "aviation.rs holds mutable state (Mutex); pure core code keeps none",
             "aviation.rs logs in pure core (tracing::warn!); return data to the shell instead",
             "scope.rs must use the application writer for GlobeFlightState",
@@ -1048,7 +1067,10 @@ def check_negative_examples():
             "direct.rs must use the application writer for FlyPlacements",
             "braces.rs must use the application writer for NextState<RegionState>",
             "hydrology.rs cannot import settlement",
-            "flight.rs cannot import worldgen",
+            "flight.rs cannot import settlement",
+            "fine.rs holds mutable state (RefCell); pure core code keeps none",
+            "fine.rs holds mutable state (thread_local!); pure core code keeps none",
+            "lib.rs logs in pure core (info!); return data to the shell instead",
             "application.rs cannot import ui",
             "other.rs must use the application writer for GlobeTime",
             "other.rs must use the application writer for FlyState",
@@ -1095,7 +1117,7 @@ def check_negative_examples():
         }
         actual = set(violations(
             core, app, flow_root=None, check_shell_modules=False, landmarks_root=lm, wildlife_root=wl,
-            settlement_root=st,
+            settlement_root=st, worldgen_root=wg,
         ))
         if actual != expected:
             sys.exit(f"Architecture check fixture mismatch: {actual ^ expected}")

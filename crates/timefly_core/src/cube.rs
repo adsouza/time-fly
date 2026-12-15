@@ -96,7 +96,7 @@ pub fn bilinear_taps(dir: RenderDir, n: u32) -> [((CubeFace, u32, u32), f64); 4]
 /// The texel holding the centre of texel `(col, row)` of `face`'s grid when that index lies
 /// past the face's edge: the centre extended onto the face's plane, then projected. This is the
 /// seam rule shared by [`bilinear_taps`] and the water pass's lattice neighbours.
-pub(crate) fn texel_beyond(face: CubeFace, col: i64, row: i64, n: u32) -> (CubeFace, u32, u32) {
+pub fn texel_beyond(face: CubeFace, col: i64, row: i64, n: u32) -> (CubeFace, u32, u32) {
     let nf = f64::from(n);
     let point = face_point(
         face,
@@ -107,7 +107,7 @@ pub(crate) fn texel_beyond(face: CubeFace, col: i64, row: i64, n: u32) -> (CubeF
 }
 
 /// The face and face coordinates `(sc, tc)` of a direction, under the shared tie rule.
-pub(crate) fn face_coords(dir: RenderDir) -> (CubeFace, f64, f64) {
+pub fn face_coords(dir: RenderDir) -> (CubeFace, f64, f64) {
     let DVec3 { x, y, z } = dir.0;
     let (ax, ay, az) = (x.abs(), y.abs(), z.abs());
     if ax >= ay && ax >= az {

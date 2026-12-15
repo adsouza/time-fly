@@ -127,9 +127,9 @@ mod tests {
     use timefly_core::flight::landing::{ASSUMED_DESCENT, MARK_MAX_ALPHA};
     use timefly_core::geo::{geo_to_render, latlon_to_geo};
     use timefly_core::region::frame::RegionFrame;
+    use timefly_core::region::grid::{Field, RegionGrid, RegionSpec};
     use timefly_core::region::{APRON_SIZE_M, REGION_SIZE_M};
     use timefly_core::terrain::LodSettings;
-    use timefly_core::worldgen::generate::{Field, RegionGrid, RegionSpec};
 
     use super::*;
     use crate::flight_input::{FlightAxes, FlightInputSystems, FlightIntent, Throttles};

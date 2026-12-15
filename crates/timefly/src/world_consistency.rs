@@ -31,11 +31,11 @@ use timefly_core::maritime::routes::Route;
 use timefly_core::maritime::shipped_vessels;
 use timefly_core::region::biome::{BiomeClass, vegetation_era};
 use timefly_core::region::grid::encode_river;
+use timefly_core::region::grid::{Field, RegionGrid, RegionSpec};
 use timefly_core::region::{APRON_SIZE_M, REGION_SIZE_M};
 use timefly_core::settlement::{Tier, bce_age};
 use timefly_core::terrain::LodSettings;
 use timefly_core::vegetation::continent::Continent;
-use timefly_core::worldgen::generate::{Field, RegionGrid, RegionSpec};
 
 use crate::landuse::LandUse;
 use crate::region::RegionSnapshotChanged;

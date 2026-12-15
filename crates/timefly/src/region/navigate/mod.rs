@@ -1338,7 +1338,7 @@ fn fly_floor_m(region: Option<&ActiveRegion>, x: f64, z: f64, ground_m: f32) -> 
 /// with its detail relief, or the water), so a height kept or returned to (a snapshot change's,
 /// a hop's) means the same over relief as the fly's own floor does, and a hop's return can
 /// arrive at a height its floor allows.
-fn surface_m(grid: &timefly_core::worldgen::generate::RegionGrid, x: f64, z: f64) -> f32 {
+fn surface_m(grid: &timefly_core::region::grid::RegionGrid, x: f64, z: f64) -> f32 {
     flight_surface_m(grid, &timefly_core::terrain::LodSettings::region(), x, z) as f32
 }
 

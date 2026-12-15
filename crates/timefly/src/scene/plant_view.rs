@@ -6,8 +6,8 @@ use std::sync::Arc;
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use timefly_core::region::biome::{BiomeClass, VegetationEra};
+use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::LodSettings;
-use timefly_core::worldgen::generate::RegionGrid;
 
 /// What the plants are placed for: the region grid and its LOD lattice, and the camera
 /// (region-local metres, and its heading along the ground, a unit `(x, z)`). Written from the

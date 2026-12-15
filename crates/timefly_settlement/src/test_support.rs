@@ -6,8 +6,8 @@ use std::sync::Arc;
 
 use bevy_math::DVec2;
 use timefly_core::flight::obstacles::Obstacle;
+use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::LodSettings;
-use timefly_core::worldgen::generate::RegionGrid;
 use timefly_core::{
     deep_time::YearsBp,
     geo::{geo_to_render, latlon_to_geo},

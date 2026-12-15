@@ -1,5 +1,6 @@
 //! Pin the external data tables for every target. The shell loads them before play
-//! and the core checks the entire set against these sizes and SHA-256 digests.
+//! and the core checks the entire set against these sizes and SHA-256 digests. Also embeds the
+//! skyline plans. (The generation digest is `timefly_worldgen`'s build script.)
 
 #[path = "src/sha256.rs"]
 #[allow(dead_code)]
@@ -7,29 +8,6 @@ mod sha256;
 
 use std::fmt::Write as _;
 use std::path::Path;
-
-// Hash names and contents in canonical order. Directory watches include additions and deletions.
-// A conservative revision is appropriate here: a false mismatch only releases a saved camera.
-fn fingerprint(path: &Path, entries: &mut Vec<u8>) {
-    if path.is_dir() {
-        let mut children: Vec<_> = path
-            .read_dir()
-            .unwrap()
-            .map(|e| e.unwrap().path())
-            .collect();
-        children.sort();
-        for child in children {
-            fingerprint(&child, entries);
-        }
-    } else if path.extension().is_some_and(|ext| ext != "md") {
-        for component in path.components() {
-            entries.extend(component.as_os_str().to_str().unwrap().as_bytes());
-            entries.push(b'/');
-        }
-        entries.push(0);
-        entries.extend(sha256::sha256(&std::fs::read(path).unwrap()));
-    }
-}
 
 /// Embed exactly the plans, era snapshots and footprint surveys in the skyline manifest.
 fn skyline_assets(data: &Path, out: &Path) {
@@ -56,29 +34,8 @@ fn skyline_assets(data: &Path, out: &Path) {
 }
 
 fn main() {
-    let mut inputs = Vec::new();
-    for path in [
-        "src",
-        "../timefly/src/region/generate.rs",
-        "../timefly/src/hydro/job.rs",
-        "../../data/culture",
-        "../../data/terrain",
-        "../../data/hydrology",
-        "../../data/volcanoes",
-        "../../data/landmarks",
-        "../../data/aviation",
-        "../../data/landuse",
-        "../../data/ecology",
-        "../timefly/assets/landmarks",
-        "../../Cargo.lock",
-    ] {
-        println!("cargo::rerun-if-changed={path}");
-        fingerprint(Path::new(path), &mut inputs);
-    }
-    println!(
-        "cargo::rustc-env=TIMEFLY_GENERATION_DIGEST={}",
-        sha256::sha256_hex(&inputs)
-    );
+    // The skyline plans embedded below.
+    println!("cargo::rerun-if-changed=../../data/culture");
     let data = Path::new(&std::env::var_os("CARGO_MANIFEST_DIR").expect("crate directory"))
         .join("../../data");
     let list = data.join("fetched_tables.txt");

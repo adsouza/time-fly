@@ -43,7 +43,7 @@ use timefly_core::flight::globe::{GLOBE_MIN_ALTITUDE_KM, GlobeFlight};
 #[cfg(test)]
 use timefly_core::geo::RenderDir;
 #[cfg(test)]
-use timefly_core::worldgen::generate::RegionSpec;
+use timefly_core::region::grid::RegionSpec;
 
 use super::key_strip::{KeyStrip, STRIP_GAP_PX};
 #[cfg(test)]
@@ -954,8 +954,8 @@ mod tests {
         use bevy::input::mouse::{AccumulatedMouseMotion, AccumulatedMouseScroll};
         use bevy::time::TimeUpdateStrategy;
         use timefly_core::flight::globe::{GlobeInput, globe_fly_step};
+        use timefly_core::region::grid::{Field, RegionGrid};
         use timefly_core::region::{APRON_SIZE_M, REGION_SIZE_M};
-        use timefly_core::worldgen::generate::{Field, RegionGrid};
 
         use super::*;
         use crate::diagnostics::DiagnosticsContext;

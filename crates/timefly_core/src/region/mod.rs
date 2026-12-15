@@ -5,7 +5,7 @@
 //! and the dated volcanic landforms.
 //!
 //! Feature contexts (hydrology, terrain, land use, vegetation, settlements, maritime) read these
-//! types; only region generation ([`crate::worldgen`]) puts them together. Nothing here imports
+//! types; only region generation (the `timefly_worldgen` crate) puts them together. Nothing here imports
 //! a feature context, so the dependency rules stay acyclic (`tools/dev/check-architecture.py`).
 
 pub mod biome;

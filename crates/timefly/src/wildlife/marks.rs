@@ -17,7 +17,7 @@ use crate::scene::{REGION_SUN_DIRECTION, TerrainSun};
 use crate::ships::{SHIP_FADE_M, SHIP_RANGE_M, Ship, Ships, boat_pose, kits};
 use std::sync::Arc;
 use timefly_core::maritime::{Water, shipped_vessels};
-use timefly_core::worldgen::generate::RegionGrid;
+use timefly_core::region::grid::RegionGrid;
 
 /// An animal's size on the ground, as its blob ends: half its length and half its width (m). A
 /// body longer than it is wide is a dash.

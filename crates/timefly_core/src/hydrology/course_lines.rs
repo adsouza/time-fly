@@ -3,7 +3,7 @@
 //! **Why.** A river node on one of today's burnt courses relaxes to its *anchor*, the nearest
 //! point on its course ([`super::EraHydrology::anchor`]). Between two such nodes, 10 km apart,
 //! the region drew the river across a corridor around the great circle between the anchors
-//! ([`crate::worldgen::generate::rivers`]). A meandering valley strays further than that from
+//! (`timefly_worldgen::generate::rivers`). A meandering valley strays further than that from
 //! the chord, so the river left it and ran over the hills beside it: the Ohio below Portsmouth
 //! (38.67 N, 83.56 W) stood 80 m over its own level once the pass seated it on the valley floor
 //! ([`super::course_floor`]).

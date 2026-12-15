@@ -13,11 +13,11 @@ use crate::region::frame::RegionFrame;
 use crate::region::grid::{Field, RegionSpec};
 use crate::region::{APRON_SIZE_M, REGION_SIZE_M};
 use crate::terrain::LodSettings;
+use crate::testkit::dir;
 use crate::vegetation::continent::Continent;
 use crate::vegetation::kinds::SizeClass;
 use crate::vegetation::lattice::lattice_cells_salted;
 use crate::vegetation::place::{Plant, PlantField, class_tile_m, place_tile};
-use crate::worldgen::testkit::dir;
 
 /// The Indus plain near Mohenjo-daro, 2260 BCE.
 fn centre() -> RenderDir {

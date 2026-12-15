@@ -230,7 +230,7 @@ fn rural_chance(lu: &LandUseSample, farms: bool, area_km2: f64) -> f64 {
 /// The most a lattice cell of `area_km2` with land use `lu` can keep a site with, read from the
 /// land use alone, before its ground: either its usual settlement, near water or not, or an
 /// agricultural hamlet. The land-use pass gathers the painted fields round the cells that pass
-/// it ([`crate::worldgen::generate::landuse`]), so the fields and the villages agree.
+/// it (`timefly_worldgen::generate::landuse`), so the fields and the villages agree.
 pub fn keep_bound(lu: &LandUseSample, farms: bool, area_km2: f64) -> f64 {
     let density = density_per_km2(lu, farms);
     let chance = |tier: Tier| tier_chance(density, area_km2, tier);

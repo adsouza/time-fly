@@ -3,7 +3,7 @@
 mod basin;
 mod features;
 mod landscape;
-pub(crate) use landscape::mark_landscapes;
+pub use landscape::mark_landscapes;
 mod relief;
 use super::frame::{EARTH_RADIUS_M, RegionFrame};
 use super::grid::RegionSpec;
@@ -626,7 +626,7 @@ pub enum Deposit {
 pub struct VolcanicSurface(pub u8);
 
 impl Deposit {
-    pub(crate) fn pack(self, years: f64, wet: bool, buried: bool) -> VolcanicSurface {
+    pub fn pack(self, years: f64, wet: bool, buried: bool) -> VolcanicSurface {
         let recovery = if wet { years * 2. } else { years };
         let stage = if recovery < 50. {
             0
@@ -660,7 +660,7 @@ impl VolcanicSurface {
     }
 }
 
-pub(crate) struct Stamp {
+pub struct Stamp {
     pub height: f64,
     pub sea: Option<bool>,
     pub lake: Option<f64>,
@@ -673,7 +673,7 @@ pub(crate) struct Stamp {
 /// Use the vent's own tangent plane, never the region's grid or centre.
 /// Retain normal drainage at the foot. Inside the rim and upper slopes the
 /// selected state owns the bed and water, even with no continental pass.
-pub(crate) fn stamp(
+pub fn stamp(
     dir: RenderDir,
     age: YearsBp,
     shift_at: impl Fn(RenderDir) -> f64,
@@ -926,7 +926,7 @@ impl State {
 
 use super::ground_feature::{GroundFeature, GroundShape};
 
-pub(crate) fn ground_features(
+pub fn ground_features(
     spec: RegionSpec,
     floor: impl Fn(RenderDir) -> Option<f64>,
 ) -> Vec<GroundFeature> {
@@ -1060,12 +1060,49 @@ pub(crate) fn ground_features(
     out
 }
 
+/// Catalogued vents for the generator's volcano tests in the worldgen crate.
+#[cfg(any(test, feature = "test-tables"))]
+pub mod fixtures {
+    use super::*;
+
+    /// The frame of the catalogued vent with GVP number `gvp`.
+    pub fn vent_frame(gvp: u32) -> RegionFrame {
+        VENTS
+            .iter()
+            .find(|v| v.site.gvp == Some(gvp))
+            .unwrap()
+            .frame
+    }
+
+    /// The frame of the catalogued site `id`, and in its metres each chained vent and the point
+    /// a chain radius east of it.
+    pub fn site_vents(id: &str) -> (RegionFrame, Vec<[f64; 2]>) {
+        let v = VENTS.iter().find(|v| v.site.id == id).unwrap();
+        let points = v
+            .site
+            .vent_chains
+            .iter()
+            .flat_map(|chain| {
+                chain
+                    .vents()
+                    .flat_map(move |[x, z]| [[x, z], [x + chain.radius_m, z]])
+            })
+            .collect();
+        (v.frame, points)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::terrain::{LodSettings, blended_surface_m, drawn_ground_m, nearby_height_bound_m};
-    use crate::worldgen::generate::{FieldKind, RegionGenerator, RegionGrid, Texel};
-    use crate::worldgen::testkit::FnField;
+
+    fn spec(center: RenderDir, age: f64) -> RegionSpec {
+        RegionSpec {
+            inner_res: 33,
+            apron_res: 17,
+            ..RegionSpec::new(center, YearsBp(age), 7)
+        }
+    }
 
     fn vent(id: u32) -> &'static Vent {
         VENTS.iter().find(|v| v.site.gvp == Some(id)).unwrap()
@@ -1298,97 +1335,6 @@ mod tests {
         }
     }
 
-    fn terrain() -> FnField<impl Fn(RenderDir) -> f64 + Sync> {
-        FnField {
-            f: |_| 1700.,
-            spacing_m: 18000.,
-            koppen: None,
-        }
-    }
-
-    fn spec(center: RenderDir, age: f64) -> RegionSpec {
-        RegionSpec {
-            inner_res: 33,
-            apron_res: 17,
-            ..RegionSpec::new(center, YearsBp(age), 7)
-        }
-    }
-
-    #[test]
-    fn volcano_summit_detail_does_not_lift_ocean() {
-        let ocean = FnField {
-            f: |_| -200.,
-            spacing_m: 18000.,
-            koppen: None,
-        };
-        let g = RegionGenerator::new(spec(vent(283030).frame.center, 0.), &ocean, None).finish();
-        assert_eq!(g.ground_features(), &[]);
-        assert!(blended_surface_m(&g, 0., 0.) <= 0.);
-    }
-
-    #[test]
-    fn volcano_overlaps_agree_and_the_lake_disappears() {
-        let v = vent(322160);
-        let field = terrain();
-        let at = |offset, age| -> Texel {
-            RegionGenerator::new(spec(v.frame.local_to_dir(offset, 0.), age), &field, None)
-                .sample_texel_in(FieldKind::Inner, v.frame.center)
-        };
-        let lake = at(0., 0.);
-        assert_eq!(lake, at(60000., 0.));
-        assert_eq!((lake.h, lake.water_level_m), (1289., 1883.));
-        let cone = at(0., 8000.);
-        assert_eq!(cone.h, 3700.);
-        assert!(cone.water_level_m < cone.h);
-    }
-
-    #[test]
-    fn volcano_ten_sites_agree_across_shifted_regions() {
-        let field = terrain();
-        for id in [
-            "batur",
-            "rinjani",
-            "paektu",
-            "bandai",
-            "laki",
-            "deception-island",
-            "rangitoto",
-            "eldfell",
-            "kelimutu",
-            "novarupta-katmai",
-        ] {
-            let v = VENTS.iter().find(|v| v.site.id == id).unwrap();
-            for age in [0., 250.] {
-                let a = RegionGenerator::new(
-                    spec(v.frame.local_to_dir(-25000., 0.), age),
-                    &field,
-                    None,
-                );
-                let b =
-                    RegionGenerator::new(spec(v.frame.local_to_dir(25000., 0.), age), &field, None);
-                let compare = |x, z| {
-                    let dir = v.frame.local_to_dir(x, z);
-                    let left = a.sample_texel_in(FieldKind::Inner, dir);
-                    let right = b.sample_texel_in(FieldKind::Inner, dir);
-                    assert_eq!(left, right, "{id} age {age} at {x},{z}");
-                    assert_eq!(left.h.to_bits(), right.h.to_bits());
-                    assert_eq!(left.water_level_m.to_bits(), right.water_level_m.to_bits());
-                };
-                for i in -40..=40 {
-                    let d = f64::from(i) * 125.;
-                    compare(d, 0.);
-                    compare(0., d);
-                }
-                for chain in &v.site.vent_chains {
-                    for [x, z] in chain.vents() {
-                        compare(x, z);
-                        compare(x + chain.radius_m, z);
-                    }
-                }
-            }
-        }
-    }
-
     // Fold every analytic record over the bed, as the shader and the CPU
     // ground reader do.
     fn analytic(craters: &[GroundFeature], x: f64, z: f64, bed: f32) -> f32 {
@@ -1546,56 +1492,6 @@ mod tests {
         }
     }
 
-    fn grid(id: u32, age: f64) -> RegionGrid {
-        RegionGenerator::new(spec(vent(id).frame.center, age), &terrain(), None).finish()
-    }
-
-    #[test]
-    fn volcano_flight_reaches_floor_between_texels_and_skims_lake() {
-        let settings = LodSettings::region();
-        for (id, rim, radius, depth) in [(283030, 3776., 250., 250.), (341060, 2809., 200., 100.)] {
-            let g = grid(id, 0.);
-            let ground = |x| drawn_ground_m(&g, &settings, x, 0., 0);
-            assert!((ground(radius) - rim).abs() < 3.);
-            assert!((ground(0.) - (rim - depth)).abs() < 3.);
-            assert!((blended_surface_m(&g, 0., 0.) - (rim - depth)).abs() < 1.);
-            assert!(nearby_height_bound_m(&g, radius, 0., 10.) >= rim);
-        }
-        assert_eq!(grid(341060, 100.).ground_features(), &[]);
-        assert_eq!(blended_surface_m(&grid(322160, 0.), 0., 0.), 1883.);
-    }
-
-    #[test]
-    fn volcano_coast_changes_are_dated_and_use_ocean_water() {
-        for (id, age, land) in [
-            (372010, 0., true),
-            (372010, 100., false),
-            (262000, 0., true),
-            (262000, 97., false),
-            (262000, 35., true),
-            (262000, 500., true),
-            (243040, 0., false),
-            (243040, 8., true),
-            (243040, 100., false),
-            (212040, 0., true),
-            (212040, 2500., false),
-            (212040, 4000., true),
-        ] {
-            let center = vent(id).frame.center;
-            let ocean = FnField {
-                f: |_| -130.,
-                spacing_m: 18000.,
-                koppen: None,
-            };
-            let texel = RegionGenerator::new(spec(center, age), &ocean, None)
-                .sample_texel_in(FieldKind::Inner, center);
-            assert_eq!(texel.h > 0., land, "{id} at {age}");
-            assert_eq!(texel.water_level_m, 0.);
-        }
-        assert_eq!(sample(282080, 100., 4550., 1050.).sea, Some(false));
-        assert_eq!(sample(282080, 500., 4550., 1050.).sea, Some(true));
-    }
-
     #[test]
     fn volcano_calderas_keep_their_islands_and_dated_lakes() {
         let taal = sample(273070, 0., 0., 0.);
@@ -1612,20 +1508,6 @@ mod tests {
         assert!(sample(264040, 100., 0., 0.).height < 1800.);
         assert!(sample(332010, 0., 0., 0.).height < sample(332010, 100., 0., 0.).height);
         assert!(sample(263310, 0., 350., 0.).height > sample(263310, 0., 0., 0.).height);
-    }
-
-    #[test]
-    fn volcano_both_nearby_summits_draw() {
-        let a = vent(352050).frame.center;
-        let b = vent(352071).frame.center;
-        let frame = RegionFrame {
-            center: RenderDir((a.0 + b.0).normalize()),
-        };
-        let g = RegionGenerator::new(spec(frame.center, 0.), &terrain(), None).finish();
-        for (center, bed) in [(a, 5661.), (b, 6226.)] {
-            let (x, z) = frame.dir_to_local(center).unwrap();
-            assert!((drawn_ground_m(&g, &LodSettings::region(), x, z, 0) - bed).abs() < 3.);
-        }
     }
 
     #[test]
@@ -1734,27 +1616,6 @@ mod tests {
         assert!(profile(v, plymouth, YearsBp(35.), |_| 0., 20.).is_none());
         // Land just past the edifice, outside the town, keeps the DEM.
         assert!(profile(v, v.frame.local_to_dir(4000., 0.), YearsBp(0.), |_| 0., 20.).is_none());
-    }
-
-    #[test]
-    fn volcano_overlapping_shields_are_continuous_and_region_independent() {
-        let a = vent(332020).frame;
-        let b = vent(332030).frame;
-        let (x, z) = a.dir_to_local(b.center).unwrap();
-        let at = |t| a.local_to_dir(x * t, z * t);
-        let field = terrain();
-        let left = RegionGenerator::new(spec(a.center, 0.), &field, None);
-        let right = RegionGenerator::new(spec(b.center, 0.), &field, None);
-        let mut last: Option<f32> = None;
-        for i in 0..=1000 {
-            let dir = at(i as f64 / 1000.);
-            let h = left.sample_point(dir).0;
-            assert_eq!(h, right.sample_point(dir).0);
-            if let Some(prev) = last {
-                assert!((h - prev).abs() < 45., "{i} {h} {prev}");
-            }
-            last = Some(h);
-        }
     }
 }
 

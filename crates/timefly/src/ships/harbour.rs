@@ -32,10 +32,10 @@ use timefly_core::maritime::harbours::{
 use timefly_core::maritime::motion::{slot_seed, sway};
 use timefly_core::maritime::{Water, shipped_vessels};
 use timefly_core::region::frame::{FrameBasis, RegionFrame};
+use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::berths_for;
 use timefly_core::settlement::{Landing, Site};
 use timefly_core::terrain::blended_water;
-use timefly_core::worldgen::generate::RegionGrid;
 
 use super::{BoatPose, ShipAssets, Ships, ShownRoute, dropped, inside, spawn_hull};
 use crate::render_origin::RenderOrigin;

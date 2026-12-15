@@ -18,9 +18,9 @@ use std::sync::{Arc, Weak};
 use timefly_core::maritime::wildlife::{
     Animal, CAP, Encounter, Pose, RANGE, SIGHT_REACH_M, nearby, sighted,
 };
+use timefly_core::region::grid::RegionGrid;
 use timefly_core::spatial::TileRect;
 use timefly_core::terrain::blended_water;
-use timefly_core::worldgen::generate::RegionGrid;
 use timefly_landmarks::geometry::{Builder, profile};
 
 pub(crate) fn install(app: &mut App) {

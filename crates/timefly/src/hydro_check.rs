@@ -75,7 +75,7 @@ use timefly_core::region::coarse::{
 };
 use timefly_core::region::frame::EARTH_RADIUS_M;
 use timefly_core::region::tiles::{TileSet, tile_of};
-use timefly_core::worldgen::generate::rivers::relaxed_centreline;
+use timefly_worldgen::generate::rivers::relaxed_centreline;
 
 use crate::args::HydroCheck;
 use crate::check_data::{CHECK_TIMEOUT, data_check_app, settle};

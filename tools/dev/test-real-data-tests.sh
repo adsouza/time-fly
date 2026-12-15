@@ -35,8 +35,8 @@ expect_fail new "an unlisted real-data test"
 # A listed test renamed: `cargo test --exact` would run nothing for it.
 copy renamed
 sed -i.bak 's/^fn everest_tile_keeps_its_peak_in_f16/fn everest_renamed/' \
-  "$tmp/renamed/crates/timefly_core/tests/real_bake_region.rs"
-grep -q '^fn everest_renamed' "$tmp/renamed/crates/timefly_core/tests/real_bake_region.rs"
+  "$tmp/renamed/crates/timefly_worldgen/tests/real_bake_region.rs"
+grep -q '^fn everest_renamed' "$tmp/renamed/crates/timefly_worldgen/tests/real_bake_region.rs"
 expect_fail renamed "a listed test renamed"
 
 # A listed test no longer ignored (it would then run in the main test job without the bake).

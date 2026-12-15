@@ -18,9 +18,9 @@ use std::{
     sync::{Arc, Weak},
 };
 use timefly_core::{
+    region::grid::RegionGrid,
     terrain::{blended_surface_m, drawn_ground_m},
     transport::aerial::{self, Line, lines},
-    worldgen::generate::RegionGrid,
 };
 
 pub struct AerialwaysPlugin;

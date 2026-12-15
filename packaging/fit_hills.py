@@ -35,7 +35,7 @@ most of its height. For each hill of HILLS below this:
 5. A summit the survey shaves (radar on steep rock, the smoothing) by more than 15 m keeps one
    150 m knob at its cited height where the survey peaks.
 
-    cargo test --release -p timefly_core --test real_bake_region hill_base_dump -- --ignored
+    cargo test --release -p timefly_worldgen --test real_bake_region hill_base_dump -- --ignored
         (with TIMEFLY_REAL_DATA and HILL_DUMP_OUT=BASE_DIR)
     uv run --script packaging/fit_hills.py data/landmarks/hills.json [CACHE_DIR [BASE_DIR]]
 

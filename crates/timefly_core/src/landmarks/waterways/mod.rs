@@ -46,13 +46,13 @@ struct Row(
 
 #[derive(Default)]
 pub struct Waterways {
-    pub(crate) canals: Vec<canals::Piece>,
-    pub(crate) rivers: Vec<canals::Piece>,
+    pub canals: Vec<canals::Piece>,
+    pub rivers: Vec<canals::Piece>,
     barriers: Vec<canals::Piece>,
     denied: Vec<canals::Piece>,
     closed_areas: Vec<ClosedArea>,
-    pub(crate) displaced: Vec<canals::Piece>,
-    pub(crate) pools: Vec<Pool>,
+    pub displaced: Vec<canals::Piece>,
+    pub pools: Vec<Pool>,
 }
 struct ClosedArea {
     lo: DVec2,
@@ -60,10 +60,10 @@ struct ClosedArea {
     rings: Vec<Vec<DVec2>>,
 }
 
-pub(crate) struct Pool {
-    pub(crate) rings: Vec<Vec<DVec2>>,
-    pub(crate) level: Option<f32>,
-    pub(crate) reservoir: bool,
+pub struct Pool {
+    pub rings: Vec<Vec<DVec2>>,
+    pub level: Option<f32>,
+    pub reservoir: bool,
 }
 
 const LIMIT: f64 = REGION_SIZE_M / 2.0 + 2000.;

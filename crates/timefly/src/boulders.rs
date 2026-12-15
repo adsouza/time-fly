@@ -67,9 +67,9 @@ use bevy::platform::time::Instant;
 use bevy::prelude::*;
 use timefly_core::geo::RenderDir;
 use timefly_core::region::frame::FrameBasis;
+use timefly_core::region::grid::Boulder;
+use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::{LodSettings, blended_height_m, blended_surface_m, drawn_ground_m};
-use timefly_core::worldgen::generate::RegionGrid;
-use timefly_core::worldgen::generate::water::Boulder;
 
 use crate::scatter::{
     SCATTER_MODE_FIELD, SCATTER_MODE_FOAM, SCATTER_MODE_SOLID, ScatterAnchor, ScatterInstance,
@@ -953,8 +953,8 @@ mod tests {
     use timefly_core::deep_time::YearsBp;
     use timefly_core::geo::{geo_to_render, latlon_to_geo};
     use timefly_core::region::frame::RegionFrame;
+    use timefly_core::region::grid::{Field, RegionSpec};
     use timefly_core::region::{APRON_SIZE_M, REGION_SIZE_M};
-    use timefly_core::worldgen::generate::{Field, RegionSpec};
 
     use super::*;
     use crate::region::ActiveRegion;

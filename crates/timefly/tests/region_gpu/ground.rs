@@ -716,8 +716,7 @@ pub(super) fn gorge_grid() -> (RegionGrid, Vec<(usize, usize)>) {
         let i = r * n + c;
         grid.inner.elevation_m_mut()[i] -= 900.0;
         grid.inner.water_level_m_mut()[i] = grid.inner.elevation_m()[i] + 10.0;
-        grid.inner.river_mut()[i] =
-            timefly_core::worldgen::generate::water::encode_river(5.0, 1.0, 0.0, 0.0);
+        grid.inner.river_mut()[i] = timefly_core::region::grid::encode_river(5.0, 1.0, 0.0, 0.0);
     }
     (grid, river)
 }
@@ -1169,7 +1168,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
 #[ignore = "needs a GPU adapter; run with --ignored"]
 fn wesl_snowline_matches_rust() {
     use timefly_core::region::biome::snowline_with_raise_m;
-    use timefly_core::worldgen::generate::{SURFACE_SHORE, decode_snowline_raise};
+    use timefly_core::region::grid::{SURFACE_SHORE, decode_snowline_raise};
     let lats = [
         -90.0f32, -63.0, -46.5, -20.0, 0.0, 10.0, 20.0, 20.5, 30.0, 46.5, 60.0, 63.0, 80.0, 85.0,
         90.0,

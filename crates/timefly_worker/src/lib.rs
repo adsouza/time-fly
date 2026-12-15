@@ -1,7 +1,7 @@
 //! The web's region worker. The page's main thread gives the game's frames to drawing and
 //! flight, so on the web a region generated there took 10–15 s in 3 ms slices. This worker runs
 //! the same generation ([`run_region`]) and the era's pass ([`run_pass`]) on a thread of its
-//! own, from the inputs the game sends ([`timefly_core::worldgen::remote`]).
+//! own, from the inputs the game sends ([`timefly_worldgen::remote`]).
 //!
 //! [`Engine`] is the worker without the browser: it takes messages ([`Engine::receive`]) and
 //! works through its queue in slices ([`Engine::run_for`]), so a cancel can arrive between
@@ -20,11 +20,9 @@ use timefly_core::hydrology::EraHydrology;
 use timefly_core::packed::TableBatch;
 use timefly_core::surface::Timeline;
 use timefly_core::work::Checkpoint;
-use timefly_core::worldgen::pass::run_pass;
-use timefly_core::worldgen::remote::{
-    FromWorker, GenerateRequest, Inputs, PassRequest, Setup, ToWorker,
-};
-use timefly_core::worldgen::run::run_region;
+use timefly_worldgen::pass::run_pass;
+use timefly_worldgen::remote::{FromWorker, GenerateRequest, Inputs, PassRequest, Setup, ToWorker};
+use timefly_worldgen::run::run_region;
 
 #[cfg(target_arch = "wasm32")]
 mod web;
@@ -80,10 +78,7 @@ enum Task {
 
 enum Outcome {
     Pass(YearsBp, Result<Arc<EraHydrology>, String>),
-    Region(
-        u32,
-        Result<Box<timefly_core::worldgen::run::RegionRun>, String>,
-    ),
+    Region(u32, Result<Box<timefly_worldgen::run::RegionRun>, String>),
 }
 
 struct Running {
@@ -448,7 +443,7 @@ mod tests {
     #[test]
     fn a_table_the_build_does_not_pin_fails_the_setup() {
         let mut engine = Engine::new();
-        let replies = engine.receive(&timefly_core::worldgen::remote::table_bytes(
+        let replies = engine.receive(&timefly_worldgen::remote::table_bytes(
             "no/such.json",
             b"{}",
         ));

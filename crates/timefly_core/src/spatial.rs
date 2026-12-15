@@ -239,12 +239,7 @@ pub(crate) fn pick_texel(grid: &RegionGrid, x: f64, z: f64, seed: u32) -> (&Fiel
 
 /// A byte of every texel (`byte(field, index)`, over 255) read bilinearly in each field and
 /// blended between them as [`crate::terrain::blended_height_m`] blends heights.
-pub(crate) fn blended_byte(
-    grid: &RegionGrid,
-    x: f64,
-    z: f64,
-    byte: impl Fn(&Field, usize) -> u8,
-) -> f32 {
+pub fn blended_byte(grid: &RegionGrid, x: f64, z: f64, byte: impl Fn(&Field, usize) -> u8) -> f32 {
     let read = |f: &Field| {
         let ([i00, i10, i01, i11], fu, fv) = taps(f, x, z);
         let at = |i: usize| f32::from(byte(f, i)) / 255.0;

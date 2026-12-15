@@ -36,13 +36,13 @@ use bevy_transform::components::Transform;
 pub use grazers::{BONES, BROWSER, HORNED, PLATED, SLEEPER};
 pub use style::Style;
 use timefly_core::fauna::Creature;
+use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::{LodSettings, drawn_ground_m};
 use timefly_core::vegetation::kinds::PlantKind;
 use timefly_core::vegetation::{
     kinds::SizeClass,
     place::{class_tile_m, near_drawn_water},
 };
-use timefly_core::worldgen::generate::RegionGrid;
 use timefly_landmarks::geometry::{Builder, oval, profile, taper};
 
 /// Rest positions of a plant mesh's full-detail leaf cards (mesh units), for `kind`'s mesh

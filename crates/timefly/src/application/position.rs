@@ -15,7 +15,7 @@ use timefly_core::flight::globe::GlobeFlight;
 use timefly_core::flight::position::{compass_bearing_deg, region_bearing_deg};
 use timefly_core::geo::{EARTH_RADIUS_KM, RenderDir, geo_to_latlon, render_to_geo};
 use timefly_core::region::frame::RegionFrame;
-use timefly_core::worldgen::generate::RegionSpec;
+use timefly_core::region::grid::RegionSpec;
 /// The fly's altitude above sea level, in the active world's units.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub enum Altitude {

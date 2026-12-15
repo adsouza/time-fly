@@ -42,10 +42,10 @@ use timefly_core::formats::{Grid, read_tfgrid};
 use timefly_core::geo::{RenderDir, geo_to_render, latlon_to_geo};
 use timefly_core::hydrology::{EraHydrology, LatticeSizes};
 use timefly_core::region::biome::BiomeClass;
+use timefly_core::region::grid::{RegionGrid, RegionSpec};
 use timefly_core::region::tiles::{TILE_MARGIN_M, TILE_SAMPLES, TileSet};
 use timefly_core::sha256::sha256_hex;
-use timefly_core::worldgen::generate::river_tile_margin_m;
-use timefly_core::worldgen::generate::{RegionGrid, RegionSpec};
+use timefly_worldgen::generate::river_tile_margin_m;
 
 /// How long a test waits in wall time for anything (a region, a pass, a load) before calling it
 /// a hang. This binary's tests run four at a time on CI's 4 vCPUs at `ci-test`'s unoptimized
@@ -1646,7 +1646,7 @@ fn budgeted_run_is_time_boxed() {
 /// the era's rivers and lakes generates bit for bit the same grid under the web's budget.
 #[test]
 fn a_region_with_rivers_generates_the_same_on_the_web_budget() {
-    use timefly_core::worldgen::generate::RIVER_NONE;
+    use timefly_core::region::grid::RIVER_NONE;
     let mut app = hydro_app(&tiny_root(), None, |_| {});
     update_until(&mut app, "the 0 ka pass", |app| {
         !hydro_seen(app).finished().is_empty()
@@ -1664,7 +1664,7 @@ fn a_region_with_rivers_generates_the_same_on_the_web_budget() {
     let inputs = inputs_with(&app, spec, Some(hydro));
     let expected = generate_parallel(&inputs).unwrap();
     // Not vacuous: the region has rivers (and the refinement carved them).
-    let rivers = |f: &timefly_core::worldgen::generate::Field| {
+    let rivers = |f: &timefly_core::region::grid::Field| {
         f.river().iter().filter(|&&r| r != RIVER_NONE).count()
     };
     let (inner, apron) = (rivers(&expected.inner), rivers(&expected.apron));
@@ -2758,8 +2758,8 @@ fn grid_diff(a: &RegionGrid, b: &RegionGrid) -> String {
         }
     }
     let field = |name: &str,
-                 f: &timefly_core::worldgen::generate::Field,
-                 g: &timefly_core::worldgen::generate::Field| {
+                 f: &timefly_core::region::grid::Field,
+                 g: &timefly_core::region::grid::Field| {
         format!(
             "{name}: elevation {}, surface {}, ecology {}, landuse {}, water {}, river {}",
             count(f.elevation_m(), g.elevation_m()),
@@ -3681,7 +3681,7 @@ fn regions_at_the_cultural_stops_take_their_pass_and_agree() {
     use timefly_core::region::coarse::{snapshot_field, snapshot_sea_level_anomaly_m};
     use timefly_core::region::frame::RegionFrame;
     use timefly_core::region::grid::{RIVER_NONE, SURFACE_RAISE_STEPS, SURFACE_SHORE};
-    use timefly_core::worldgen::generate::{FieldKind, RegionGenerator, Texel};
+    use timefly_worldgen::generate::{FieldKind, RegionGenerator, Texel};
 
     // The last field is a volcano (latitude, longitude) the overlap must carry (M5 Task 22,
     // spec §15: volcanic terrain in the overlap checks). The dive is 50 km west of it, so the

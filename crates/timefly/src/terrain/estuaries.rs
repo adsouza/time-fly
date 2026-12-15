@@ -5,7 +5,7 @@ use std::{collections::BTreeMap, sync::OnceLock};
 use timefly_core::{
     geo::{geo_to_render, latlon_to_geo},
     region::frame::RegionFrame,
-    worldgen::generate::{Field, RIVER_NONE, RegionSpec},
+    region::grid::{Field, RIVER_NONE, RegionSpec},
 };
 
 type Channels = BTreeMap<u32, (f64, Vec<Vec<[f64; 2]>>)>;

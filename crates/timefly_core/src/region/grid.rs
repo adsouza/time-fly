@@ -259,8 +259,8 @@ pub struct Field {
     /// `[riparian, continent, roughness, water fade]` ([`ecology`]): the continent from texel
     /// time, the rest from the ecology post-pass (zero until it runs).
     pub(crate) ecology: Vec<[u8; 4]>,
-    /// `[cropland, pasture, built, clearing]` (M5 Task 9; [`encode_landuse`](crate::worldgen::generate::landuse::encode_landuse)): [`LANDUSE_NONE`]
-    /// until a [`LandUsePass`](crate::worldgen::generate::landuse::LandUsePass) writes what is
+    /// `[cropland, pasture, built, clearing]` (M5 Task 9; `timefly_worldgen::generate::landuse::encode_landuse`): [`LANDUSE_NONE`]
+    /// until a `timefly_worldgen::generate::landuse::LandUsePass` writes what is
     /// known.
     pub(crate) landuse: Vec<[u8; 4]>,
     /// `[tree cover, needleleaved share, deciduous share, flags]` from the forest maps
@@ -328,6 +328,52 @@ impl Field {
     pub fn strata_mut(&mut self) -> &mut Vec<super::strata::StrataZone> {
         &mut self.strata
     }
+    /// An empty field of `res × res` texels, `size_m` across, for a generator to fill with
+    /// [`Field::append_rows`]: room for its rows, land use unset, `ground_features` recorded.
+    pub fn for_rows(
+        res: u32,
+        size_m: f64,
+        ground_features: Vec<super::ground_feature::GroundFeature>,
+    ) -> Field {
+        let total = res as usize * res as usize;
+        Field {
+            ground_features,
+            strata: Vec::new(),
+            res,
+            size_m,
+            elevation_m: Vec::with_capacity(total),
+            volcanic: Vec::with_capacity(total),
+            surface: Vec::with_capacity(total),
+            ecology: Vec::with_capacity(total),
+            landuse: vec![LANDUSE_NONE; total],
+            forest: Vec::with_capacity(total),
+            water_level_m: Vec::with_capacity(total),
+            river: Vec::with_capacity(total),
+            river_mask: Vec::new(),
+            river_starts: Vec::new(),
+            river_geometry: Vec::new(),
+            surveyed_land: Default::default(),
+        }
+    }
+    /// Appends rows a generator built (texel time), unchecked: the caller validates the whole
+    /// field's shape once its rows are in.
+    pub fn append_rows(&mut self, rows: FieldRows) {
+        self.elevation_m.extend(rows.elevation_m);
+        self.surface.extend(rows.surface);
+        self.volcanic.extend(rows.volcanic);
+        self.ecology.extend(rows.ecology);
+        self.water_level_m.extend(rows.water_level_m);
+        self.river.extend(rows.river);
+        self.forest.extend(rows.forest);
+    }
+    /// The region's ground features, for the generator's passes that record them.
+    pub fn ground_features_mut(&mut self) -> &mut Vec<super::ground_feature::GroundFeature> {
+        &mut self.ground_features
+    }
+    /// The surveyed land cover projected onto the field.
+    pub fn set_surveyed_land(&mut self, survey: crate::region::land_cover::Survey) {
+        self.surveyed_land = survey;
+    }
     pub fn elevation_m(&self) -> &[f32] {
         &self.elevation_m
     }
@@ -376,7 +422,7 @@ impl Field {
 
     // Dense terrain layers always contain res² texels. After upload only the dense
     // river layer is released. Its mask then indexes packed geometry through prefix counts.
-    pub(crate) fn validate_shape(&self) -> Result<(), &'static str> {
+    pub fn validate_shape(&self) -> Result<(), &'static str> {
         let n = (self.res as usize)
             .checked_mul(self.res as usize)
             .ok_or("field size overflow")?;
@@ -519,7 +565,7 @@ impl Field {
     }
 }
 
-pub(crate) fn local_of(res: u32, size_m: f64, row: u32, col: u32) -> (f64, f64) {
+pub fn local_of(res: u32, size_m: f64, row: u32, col: u32) -> (f64, f64) {
     let step = size_m / f64::from(res - 1);
     (
         -size_m / 2.0 + f64::from(col) * step,
@@ -601,7 +647,7 @@ pub enum FieldKind {
 }
 
 impl FieldKind {
-    pub(crate) fn index(self) -> usize {
+    pub fn index(self) -> usize {
         match self {
             FieldKind::Inner => 0,
             FieldKind::Apron => 1,
@@ -633,5 +679,44 @@ impl FieldRows {
             + self.water_level_m.capacity() * 4
             + self.river.capacity() * 8
             + self.forest.capacity() * 4
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[should_panic(expected = "invalid dry field")]
+    fn dry_field_rejects_misaligned_surface() {
+        Field::dry(2, 100.0, vec![0.0; 4], vec![[0; 4]; 3]);
+    }
+
+    #[test]
+    fn river_compaction_preserves_samples_and_rejects_invalid_indices() {
+        let mut f = Field::dry(9, 80.0, vec![4.0; 81], vec![[0; 4]; 81]);
+        let texel = encode_river(3.0, 1.0, 0.0, -2.0);
+        for i in [0, 63, 64, 80] {
+            f.river[i] = texel;
+            f.water_level_m[i] = 5.0;
+        }
+        let before = f.clone();
+        f.free_rivers();
+        f.free_rivers();
+        for i in 0..81 {
+            assert_eq!(before.is_river(i), f.is_river(i));
+            let r = before.sampled_river(i);
+            let g = f.sampled_river(i);
+            assert_eq!([r[0], r[3]], [g[0], g[3]]);
+            assert_eq!(f.water_level_m()[i], before.water_level_m()[i]);
+        }
+        f.river_starts[1] += 1;
+        assert!(f.validate_shape().is_err());
+        f.river_starts[1] -= 1;
+        f.river_mask[1] |= 1 << 17; // Past the last texel.
+        f.river_geometry.push([texel[0], texel[3]]);
+        assert!(f.validate_shape().is_err());
+        f.river_mask[1] &= !(1 << 17);
+        assert!(f.validate_shape().is_err());
     }
 }

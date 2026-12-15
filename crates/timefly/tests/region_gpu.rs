@@ -67,12 +67,12 @@ use timefly::render_origin::RenderOrigin;
 use timefly::terrain::material::{TerrainParams, patch_instances, terrain_buffer_bytes};
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
+use timefly_core::region::grid::{Field, RegionGrid, RegionSpec};
 use timefly_core::region::{APRON_RES, APRON_SIZE_M, REGION_RES, REGION_SIZE_M};
 use timefly_core::terrain::{
     LodSettings, Patch, blended_height_m, curvature_drop_m, morph_factor, morph_vertex,
     select_patches, surface_normal,
 };
-use timefly_core::worldgen::generate::{Field, RegionGrid, RegionSpec};
 use wgpu::util::DeviceExt;
 
 /// SplitMix64: a small deterministic generator, so the test needs no extra crate.

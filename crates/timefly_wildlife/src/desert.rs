@@ -1,8 +1,8 @@
 //! Desert encounters use the terrain's planet-space sand pattern. Bare dunes
 //! have no shrub candidates, so both animals sample the ground directly.
 use super::*;
+use timefly_core::region::grid::RegionGrid;
 use timefly_core::vegetation::place::{DUNE_SLOPE, SAND_SEA_SCALE_M};
-use timefly_core::worldgen::generate::RegionGrid;
 use timefly_core::{
     geo::{geo_to_latlon, render_to_geo},
     region::{frame::EARTH_RADIUS_M, noise::gradient_noise3},

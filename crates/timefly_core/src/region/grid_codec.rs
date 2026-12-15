@@ -45,28 +45,28 @@ impl std::fmt::Display for GridDecodeError {
 impl std::error::Error for GridDecodeError {}
 
 /// Little-endian writing.
-pub(crate) struct Writer(pub(crate) Vec<u8>);
+pub struct Writer(pub Vec<u8>);
 
 impl Writer {
-    pub(crate) fn u8(&mut self, v: u8) {
+    pub fn u8(&mut self, v: u8) {
         self.0.push(v);
     }
-    pub(crate) fn u32(&mut self, v: u32) {
+    pub fn u32(&mut self, v: u32) {
         self.0.extend_from_slice(&v.to_le_bytes());
     }
-    pub(crate) fn f32(&mut self, v: f32) {
+    pub fn f32(&mut self, v: f32) {
         self.0.extend_from_slice(&v.to_le_bytes());
     }
-    pub(crate) fn u64(&mut self, v: u64) {
+    pub fn u64(&mut self, v: u64) {
         self.0.extend_from_slice(&v.to_le_bytes());
     }
-    pub(crate) fn f64(&mut self, v: f64) {
+    pub fn f64(&mut self, v: f64) {
         self.0.extend_from_slice(&v.to_le_bytes());
     }
-    pub(crate) fn len(&mut self, n: usize) {
+    pub fn len(&mut self, n: usize) {
         self.u32(u32::try_from(n).expect("a region list fits in u32"));
     }
-    pub(crate) fn str(&mut self, s: &str) {
+    pub fn str(&mut self, s: &str) {
         self.len(s.len());
         self.0.extend_from_slice(s.as_bytes());
     }
@@ -82,7 +82,7 @@ impl Writer {
             self.0.extend_from_slice(&x.to_le_bytes());
         }
     }
-    pub(crate) fn bytes(&mut self, v: &[u8]) {
+    pub fn bytes(&mut self, v: &[u8]) {
         self.len(v.len());
         self.0.extend_from_slice(v);
     }
@@ -119,16 +119,16 @@ impl Writer {
 }
 
 /// Little-endian reading, refusing to run past the end.
-pub(crate) struct Reader<'a> {
+pub struct Reader<'a> {
     bytes: &'a [u8],
     at: usize,
 }
 
 impl<'a> Reader<'a> {
-    pub(crate) fn new(bytes: &'a [u8]) -> Self {
+    pub fn new(bytes: &'a [u8]) -> Self {
         Self { bytes, at: 0 }
     }
-    pub(crate) fn take(&mut self, n: usize) -> Result<&'a [u8], GridDecodeError> {
+    pub fn take(&mut self, n: usize) -> Result<&'a [u8], GridDecodeError> {
         let end = self.at.checked_add(n).ok_or(GridDecodeError::Truncated)?;
         let s = self
             .bytes
@@ -140,30 +140,30 @@ impl<'a> Reader<'a> {
     fn array<const N: usize>(&mut self) -> Result<[u8; N], GridDecodeError> {
         Ok(self.take(N)?.try_into().expect("took N bytes"))
     }
-    pub(crate) fn u8(&mut self) -> Result<u8, GridDecodeError> {
+    pub fn u8(&mut self) -> Result<u8, GridDecodeError> {
         Ok(self.take(1)?[0])
     }
-    pub(crate) fn u32(&mut self) -> Result<u32, GridDecodeError> {
+    pub fn u32(&mut self) -> Result<u32, GridDecodeError> {
         Ok(u32::from_le_bytes(self.array()?))
     }
-    pub(crate) fn f32(&mut self) -> Result<f32, GridDecodeError> {
+    pub fn f32(&mut self) -> Result<f32, GridDecodeError> {
         Ok(f32::from_le_bytes(self.array()?))
     }
-    pub(crate) fn u64(&mut self) -> Result<u64, GridDecodeError> {
+    pub fn u64(&mut self) -> Result<u64, GridDecodeError> {
         Ok(u64::from_le_bytes(self.array()?))
     }
-    pub(crate) fn f64(&mut self) -> Result<f64, GridDecodeError> {
+    pub fn f64(&mut self) -> Result<f64, GridDecodeError> {
         Ok(f64::from_le_bytes(self.array()?))
     }
     /// A list's length, checked against what is left at `each` bytes an entry.
-    pub(crate) fn len(&mut self, each: usize) -> Result<usize, GridDecodeError> {
+    pub fn len(&mut self, each: usize) -> Result<usize, GridDecodeError> {
         let n = self.u32()? as usize;
         if n.saturating_mul(each) > self.bytes.len() - self.at {
             return Err(GridDecodeError::Truncated);
         }
         Ok(n)
     }
-    pub(crate) fn string(&mut self) -> Result<String, GridDecodeError> {
+    pub fn string(&mut self) -> Result<String, GridDecodeError> {
         let n = self.len(1)?;
         String::from_utf8(self.take(n)?.to_vec()).map_err(|_| GridDecodeError::Invalid("text"))
     }
@@ -180,7 +180,7 @@ impl<'a> Reader<'a> {
             .map(|c| f32::from_le_bytes(*c))
             .collect())
     }
-    pub(crate) fn bytes(&mut self) -> Result<Vec<u8>, GridDecodeError> {
+    pub fn bytes(&mut self) -> Result<Vec<u8>, GridDecodeError> {
         let n = self.len(1)?;
         Ok(self.take(n)?.to_vec())
     }
@@ -216,12 +216,12 @@ impl<'a> Reader<'a> {
             .map(|c| u64::from_le_bytes(*c))
             .collect())
     }
-    pub(crate) fn rest(&self) -> usize {
+    pub fn rest(&self) -> usize {
         self.bytes.len() - self.at
     }
 }
 
-pub(crate) fn write_spec(w: &mut Writer, s: &RegionSpec) {
+pub fn write_spec(w: &mut Writer, s: &RegionSpec) {
     w.dvec3(s.center.0);
     w.f64(s.snapshot.0);
     w.u32(s.seed);
@@ -230,7 +230,7 @@ pub(crate) fn write_spec(w: &mut Writer, s: &RegionSpec) {
     w.f64(s.sea_level_anomaly_m);
 }
 
-pub(crate) fn read_spec(r: &mut Reader) -> Result<RegionSpec, GridDecodeError> {
+pub fn read_spec(r: &mut Reader) -> Result<RegionSpec, GridDecodeError> {
     Ok(RegionSpec {
         center: RenderDir(r.dvec3()?),
         snapshot: YearsBp(r.f64()?),
@@ -503,7 +503,7 @@ impl RegionGrid {
     }
 
     /// Appends [`to_bytes`](Self::to_bytes)'s bytes, length first, without a copy of its own.
-    pub(crate) fn write_sized(&self, w: &mut Writer) {
+    pub fn write_sized(&self, w: &mut Writer) {
         w.0.reserve(self.bytes() + 4096);
         let at = w.0.len();
         w.u32(0);
@@ -549,12 +549,13 @@ impl RegionGrid {
     }
 }
 
-#[cfg(test)]
-pub(crate) mod tests {
+#[cfg(any(test, feature = "test-tables"))]
+pub mod fixtures {
+    //! Grids with every field set, for byte round trips here and in the worldgen crate.
     use super::*;
     use crate::geo::{geo_to_render, latlon_to_geo};
 
-    fn field(res: u32, size_m: f64, seed: u32) -> Field {
+    pub fn field(res: u32, size_m: f64, seed: u32) -> Field {
         let n = (res * res) as usize;
         let f = |i: usize| ((i as u32).wrapping_mul(2_654_435_761) ^ seed) as f32 * 1e-6;
         let mut field = Field::dry(
@@ -605,7 +606,8 @@ pub(crate) mod tests {
         field
     }
 
-    pub(crate) fn grid() -> RegionGrid {
+    /// A Fuji grid with every field set, for byte round trips.
+    pub fn grid() -> RegionGrid {
         let spec = RegionSpec {
             sea_level_anomaly_m: -42.5,
             ..RegionSpec::new(
@@ -633,6 +635,12 @@ pub(crate) mod tests {
             }],
         }
     }
+}
+
+#[cfg(test)]
+pub(crate) mod tests {
+    use super::fixtures::grid;
+    use super::*;
 
     #[test]
     fn a_region_reads_back_as_written() {

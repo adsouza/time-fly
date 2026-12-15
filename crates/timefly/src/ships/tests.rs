@@ -14,10 +14,10 @@ use timefly_core::maritime::drawn::{DrawnWater, drawn_water_at};
 use timefly_core::maritime::routes::Route;
 use timefly_core::maritime::shipped_vessels;
 use timefly_core::region::grid::encode_river;
+use timefly_core::region::grid::{Field, RegionGrid, RegionSpec};
 use timefly_core::region::{APRON_SIZE_M, REGION_SIZE_M};
 use timefly_core::settlement::bce_age;
 use timefly_core::terrain::LodSettings;
-use timefly_core::worldgen::generate::{Field, RegionGrid, RegionSpec};
 
 use super::*;
 use crate::fly_camera::FlyState;

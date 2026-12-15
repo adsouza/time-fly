@@ -9,7 +9,7 @@
 //! the tie rules and the float formats are part of the contract, not implementation details.
 
 pub mod climate;
-pub(crate) mod coastmask;
+pub mod coastmask;
 pub mod compare;
 pub mod course_floor;
 pub mod course_lines;
@@ -133,7 +133,7 @@ pub struct EraHydrology {
 }
 
 /// Memo space that the era's consumers fill as they go: region generation keeps its fine
-/// heights and lake fits here ([`fine`](crate::worldgen::generate::fine)), so the era's regions
+/// heights and lake fits here (`timefly_worldgen::generate::fine`), so the era's regions
 /// share them. Like [`InletCache`], it is a deterministic memo: a clone starts empty, every memo
 /// equals every other, and it holds nothing a region could not compute. Hydrology does not know
 /// what is kept, so generation can keep it without hydrology importing generation. This and
@@ -207,12 +207,12 @@ impl EraHydrology {
         &self.memo
     }
 
-    pub(crate) fn has_coast_distances(&self) -> bool {
+    pub fn has_coast_distances(&self) -> bool {
         !self.coast.is_empty()
     }
 
     /// The same continental climate input for every region at this direction.
-    pub(crate) fn coast_km(&self, dir: RenderDir) -> f32 {
+    pub fn coast_km(&self, dir: RenderDir) -> f32 {
         let steps: f64 = self
             .lattice
             .taps(dir)
@@ -224,7 +224,7 @@ impl EraHydrology {
 
     /// Whether an ocean node lies within [`SURVEYED_SEA_REACH_M`](params::SURVEYED_SEA_REACH_M)
     /// of `node`, counted in lattice steps (any of the eight neighbours).
-    pub(crate) fn ocean_within_inlet_reach(&self, node: u32) -> bool {
+    pub fn ocean_within_inlet_reach(&self, node: u32) -> bool {
         use std::sync::atomic::Ordering::Relaxed;
         let bits = self.inlets.bits.get_or_init(|| {
             (0..(self.lattice.len() as usize * 2).div_ceil(64))
@@ -310,7 +310,7 @@ impl EraHydrology {
 
     /// [`lake_tap`](Self::lake_tap) with each lake at `level(lake)` instead of its planned
     /// level, and no lake where that is `None` (a region's lakes after the fine check,
-    /// [`lakefit`](crate::worldgen::generate::lakefit)).
+    /// `timefly_worldgen::generate::lakefit`).
     pub fn lake_tap_at_levels(
         &self,
         dir: RenderDir,
@@ -347,12 +347,8 @@ impl EraHydrology {
 
     /// A result holding only `rivers` and `lakes`: no ocean bits, no lake footprints. For the
     /// refinement's fixtures.
-    #[cfg(test)]
-    pub(crate) fn with_rivers(
-        lattice: CubeLattice,
-        lakes: Vec<Lake>,
-        rivers: RiverGraph,
-    ) -> EraHydrology {
+    #[cfg(any(test, feature = "test-tables"))]
+    pub fn with_rivers(lattice: CubeLattice, lakes: Vec<Lake>, rivers: RiverGraph) -> EraHydrology {
         EraHydrology {
             age: YearsBp(0.0),
             lattice,
@@ -372,8 +368,8 @@ impl EraHydrology {
     }
 
     /// This result with `anchors` (`(node, anchor)`, any order). For the refinement's fixtures.
-    #[cfg(test)]
-    pub(crate) fn with_anchors(mut self, anchors: &[(u32, bevy_math::DVec3)]) -> EraHydrology {
+    #[cfg(any(test, feature = "test-tables"))]
+    pub fn with_anchors(mut self, anchors: &[(u32, bevy_math::DVec3)]) -> EraHydrology {
         let mut a: Vec<(u32, [f64; 3])> = anchors.iter().map(|&(v, d)| (v, d.to_array())).collect();
         a.sort_by_key(|x| x.0);
         self.anchors = a;
@@ -382,8 +378,8 @@ impl EraHydrology {
 
     /// This result with lake footprints `nodes` (`(node, lake)`), shore steps 1 on nodes with a
     /// neighbour off their lake and 2 inside. For the generator's fixtures.
-    #[cfg(test)]
-    pub(crate) fn with_lake_nodes(mut self, nodes: &[(u32, u16)]) -> EraHydrology {
+    #[cfg(any(test, feature = "test-tables"))]
+    pub fn with_lake_nodes(mut self, nodes: &[(u32, u16)]) -> EraHydrology {
         let mut nodes = nodes.to_vec();
         nodes.sort_unstable();
         nodes.dedup_by_key(|n| n.0);

@@ -84,8 +84,8 @@ impl RiverGraph {
     /// a river node; `info(v)` is its `(discharge, drainage area, elevation)`. `lakes` gives the
     /// lake levels for [`RiverGraph::down_bed_m`]. The same as stepping a [`GraphBuild`] to the
     /// end. (The pass steps a [`GraphBuild`] itself; tests build at once.)
-    #[cfg(test)]
-    pub(crate) fn build(
+    #[cfg(any(test, feature = "test-tables"))]
+    pub fn build(
         lattice: &CubeLattice,
         river_nodes: Vec<u32>,
         down_of: impl Fn(u32) -> Down,
@@ -660,7 +660,7 @@ impl GraphBuild {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::worldgen::testkit::{RiverChain, river_hydro};
+    use crate::testkit::{RiverChain, river_hydro};
 
     const N: u32 = 819;
     const LAT: CubeLattice = CubeLattice { n: N };

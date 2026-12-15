@@ -441,7 +441,7 @@ impl CoarseField for DeepField<'_> {
 mod tests {
     use super::*;
     use crate::surface::FrameSelection;
-    use crate::worldgen::testkit::*;
+    use crate::testkit::*;
 
     /// The deep field at `age` on the rift, with PaleoDEM frames from `paleo` and constant tiles.
     fn deep_at<'a>(
@@ -591,10 +591,13 @@ mod tests {
         });
         let mut tiles = TileSet::new();
         tiles
-            .set_overview(crate::region::tiles::tests::overview_from(2, |lat, lon| {
-                let e = 600.0 * (lat * 0.11).sin() * (lon * 0.07).cos() + 150.0;
-                (e as f32, 26)
-            }))
+            .set_overview(crate::region::tiles::fixtures::overview_from(
+                2,
+                |lat, lon| {
+                    let e = 600.0 * (lat * 0.11).sin() * (lon * 0.07).cos() + 150.0;
+                    (e as f32, 26)
+                },
+            ))
             .unwrap();
         (crust, fr, tiles)
     }

@@ -2,7 +2,7 @@
 //! sand rules are in [`timefly_wildlife::desert`].
 use super::*;
 use std::sync::{Arc, Weak};
-use timefly_core::worldgen::generate::RegionGrid;
+use timefly_core::region::grid::RegionGrid;
 pub(crate) use timefly_wildlife::desert::*;
 
 /// How near the camera a marked scorpion is put on the sand (m); it draws within 8 m.

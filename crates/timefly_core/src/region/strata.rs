@@ -269,8 +269,8 @@ impl StrataZone {
 }
 
 /// Two zones with every field set, for byte round trips.
-#[cfg(test)]
-pub(crate) fn test_zones() -> Vec<StrataZone> {
+#[cfg(any(test, feature = "test-tables"))]
+pub fn test_zones() -> Vec<StrataZone> {
     let unit = |rock: &str, t: f32| StrataUnit {
         rock: rock.to_owned(),
         thickness_m: t,

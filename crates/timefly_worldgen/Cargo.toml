@@ -1,0 +1,22 @@
+[package]
+name = "timefly_worldgen"
+version = "0.1.0"
+edition = "2024"
+
+# Region generation (spec §8.3): the one place that puts the core's contexts together into a
+# region's grid. Pure, like the core; nothing in the core imports it.
+[dependencies]
+timefly_core = { path = "../timefly_core" }
+bevy_math = "0.20"
+ruzstd = "0.9"
+futures-lite = "2"
+half = "2"
+# For `#[instrument]` on coarse entry points only (spec §20); no log statements in bodies.
+tracing = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+# The core's fixtures and test kit, as in its own tests.
+timefly_core = { path = "../timefly_core", features = ["test-tables"] }
+proptest = "1.12"

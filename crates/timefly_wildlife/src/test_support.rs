@@ -7,10 +7,10 @@ use std::sync::Arc;
 use timefly_core::{
     deep_time::YearsBp,
     geo::{geo_to_render, latlon_to_geo},
+    region::grid::{Field, RegionGrid, RegionSpec},
     region::{APRON_SIZE_M, REGION_SIZE_M, grid::encode_river},
     terrain::LodSettings,
     vegetation::kinds::PlantKind,
-    worldgen::generate::{Field, RegionGrid, RegionSpec},
 };
 
 /// A region grid and its LOD lattice, owned: [`Bank::land`] borrows them as a [`Land`].

@@ -4,7 +4,7 @@ use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::{Cell, RefCell};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use timefly_core::worldgen::remote::FromWorker;
+use timefly_worldgen::remote::FromWorker;
 
 use wasm_bindgen::prelude::wasm_bindgen;
 

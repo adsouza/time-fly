@@ -2386,7 +2386,7 @@ mod tests {
     #[test]
     fn the_report_names_the_regions_sources() {
         let g = |apron_uses_overview, historical_biomes| RegionGenerated {
-            spec: timefly_core::worldgen::generate::RegionSpec {
+            spec: timefly_core::region::grid::RegionSpec {
                 center: timefly_core::geo::RenderDir(bevy::math::DVec3::Z),
                 snapshot: timefly_core::deep_time::YearsBp(21.0e3),
                 seed: 1,
@@ -2707,7 +2707,7 @@ mod tests {
     #[test]
     fn generation_excludes_the_pass_wait() {
         use timefly_core::geo::{geo_to_render, latlon_to_geo};
-        use timefly_core::worldgen::generate::RegionSpec;
+        use timefly_core::region::grid::RegionSpec;
         // The region job already takes the wait out of `millis` (Task 4): the Red Sea's first
         // entry in a release session read `millis: 517, hydro_wait_ms: 1000`, so subtracting
         // the wait again reported 0 ms.

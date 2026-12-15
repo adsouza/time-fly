@@ -20,8 +20,8 @@ use bevy::light::cluster::ClusterConfig;
 use bevy::light::{CascadeShadowConfig, CascadeShadowConfigBuilder};
 use bevy::prelude::*;
 use timefly_core::flight::altitudes::REGION_CLOUD_BASE_M;
+use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::blended_surface_m;
-use timefly_core::worldgen::generate::RegionGrid;
 
 use super::events::RegionViewSwitched;
 use super::{TerrainScene, TerrainSettings};

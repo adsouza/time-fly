@@ -50,9 +50,9 @@ use bevy::prelude::*;
 use bevy::render::render_resource::BufferUsages;
 use bevy::render::storage::ShaderBuffer;
 use timefly_core::globe::EARTH_RADIUS_KM;
+use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::detail::DETAIL_MAX_AMPLITUDE_M;
 use timefly_core::terrain::{LodSettings, PATCH_QUADS, Patch, drawn_ground_m, select_patches_into};
-use timefly_core::worldgen::generate::RegionGrid;
 use tracing::instrument;
 
 use crate::application::flight::FlyEye;
@@ -628,7 +628,7 @@ pub(crate) struct FieldImages {
 /// The bytes of a region's field textures: what one upload copies to the GPU (each texture once
 /// more through the queue's staging), and the GPU textures it allocates.
 pub fn field_texture_bytes(grid: &RegionGrid) -> usize {
-    let texels = |f: &timefly_core::worldgen::generate::Field| (f.res() as usize).pow(2);
+    let texels = |f: &timefly_core::region::grid::Field| (f.res() as usize).pow(2);
     let per_texel = 4 + 4 + 4 + material::WATER_TEXEL_BYTES; // height, surface, ecology, water
     // The land use: both fields side by side, as tall as the larger, then their volcanic bytes
     // four to a texel, and their forest kinds and covers, two to a texel
@@ -638,7 +638,7 @@ pub fn field_texture_bytes(grid: &RegionGrid) -> usize {
         * grid.inner.res().max(grid.apron.res()) as usize
         * 4;
     // The heights' river-floor mips (`material::height_image`): (res >> j)² texels for j ≥ 1.
-    let floors = |f: &timefly_core::worldgen::generate::Field| {
+    let floors = |f: &timefly_core::region::grid::Field| {
         (1..=f.res().max(1).ilog2())
             .map(|j| ((f.res() >> j) as usize).pow(2))
             .sum::<usize>()

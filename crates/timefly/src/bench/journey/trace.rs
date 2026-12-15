@@ -129,7 +129,7 @@ fn phase_name(phase: &NavPhase) -> &'static str {
 }
 
 /// A grid's identity in the trace: the low bits of its address.
-fn grid_id(grid: &Arc<timefly_core::worldgen::generate::RegionGrid>) -> String {
+fn grid_id(grid: &Arc<timefly_core::region::grid::RegionGrid>) -> String {
     format!("{:x}", (Arc::as_ptr(grid) as usize) & 0xff_ffff)
 }
 

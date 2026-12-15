@@ -3300,7 +3300,7 @@ fn start_shot(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use timefly_core::worldgen::generate::{Field, RegionGrid, RegionSpec};
+    use timefly_core::region::grid::{Field, RegionGrid, RegionSpec};
 
     fn timing_app(agl_m: f32, ground: f32) -> App {
         let request = launch_request(&parse_region("0,0,0").unwrap());

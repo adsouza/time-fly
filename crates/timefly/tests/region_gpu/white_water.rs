@@ -250,7 +250,7 @@ fn evaluate(src: String, queries: &[[f32; 4]]) -> Vec<[f32; 4]> {
 fn wesl_shallows_match_rust() {
     use timefly::water::{FLOW_PERIOD_S, flow_phase_weights, octave_weight, water_sheen};
     use timefly_core::terrain::swash::{swash_amplitude_m, swash_reach_factor};
-    use timefly_core::worldgen::generate::rivers::rapid_from_speed;
+    use timefly_worldgen::generate::rivers::rapid_from_speed;
 
     const WAVES: &str = include_str!("../../assets/shaders/waves.wesl");
     let mut src = format!(

@@ -230,7 +230,7 @@ fn cover(id: &str, age: YearsBp, x: f64, z: f64, height: f64, rim: f64) -> Cover
     }
 }
 
-pub(crate) fn mark_landscapes(grid: &mut RegionGrid) {
+pub fn mark_landscapes(grid: &mut RegionGrid) {
     let age = grid.spec.snapshot;
     let region = grid.spec.frame().basis();
     let field = &mut grid.inner;

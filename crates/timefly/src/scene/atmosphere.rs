@@ -5,7 +5,7 @@
 use bevy::prelude::*;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::region::biome::{BiomeClass, VegetationEra, vegetation_era};
-use timefly_core::worldgen::generate::RegionGrid;
+use timefly_core::region::grid::RegionGrid;
 
 type Srgb = [u8; 3];
 

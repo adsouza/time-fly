@@ -65,8 +65,8 @@ use timefly_core::maritime::motion::{slot_seed, sway, travel};
 use timefly_core::maritime::routes::{Route, RouteError, river_route};
 use timefly_core::maritime::{Vessel, Water, shipped_vessels, traffic_factor};
 use timefly_core::region::REGION_SIZE_M;
+use timefly_core::region::grid::{RegionGrid, RegionSpec};
 use timefly_core::terrain::{blended_water, curvature_drop_m};
-use timefly_core::worldgen::generate::{RegionGrid, RegionSpec};
 
 use crate::application::flight::FlyEye;
 use crate::hydro::{HydroCache, HydroStatus};

@@ -36,9 +36,9 @@ use bevy::prelude::*;
 use bevy::tasks::{AsyncComputeTaskPool, Task, block_on, poll_once};
 
 use crate::landuse::LandUse;
+use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::city::footprint;
 use timefly_core::settlement::{SettlementField, SiteOrigin};
-use timefly_core::worldgen::generate::RegionGrid;
 
 use super::{BUILDING_FULL_RANGE_M, CITY_BAND_M, TIER_BAND_M};
 use crate::region::RegionSnapshotChanged;
@@ -110,7 +110,7 @@ pub struct SettlementTiles {
     pub frame_placing: Duration,
     /// The longest time-boxed step of late, decaying by [`STEP_ESTIMATE_DECAY`] a frame.
     longest_step: Duration,
-    awaiting: Option<timefly_core::worldgen::generate::RegionSpec>,
+    awaiting: Option<timefly_core::region::grid::RegionSpec>,
     source: Option<SettlementSource>,
     /// [`SettlementTiles::field_for`]'s fields by the settlement tiles they read and whether
     /// they carry the works ([`FieldKey`]), until one of those tiles changes.
@@ -127,7 +127,7 @@ impl SettlementTiles {
     fn follow(
         &mut self,
         view: &PlantView,
-        changed_to: Option<timefly_core::worldgen::generate::RegionSpec>,
+        changed_to: Option<timefly_core::region::grid::RegionSpec>,
         landuse: Option<&LandUse>,
         wall: &crate::landmarks::wall_scene::WallData,
         commands: &mut Commands,

@@ -64,13 +64,13 @@ use bevy::platform::time::Instant;
 use bevy::prelude::*;
 #[cfg(not(target_arch = "wasm32"))]
 use bevy::tasks::Task;
+use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::SettlementField;
 use timefly_core::terrain::{LodSettings, nearby_height_bound_m};
 use timefly_core::vegetation::kinds::{PlantKind, SizeClass};
 use timefly_core::vegetation::lattice::TileRect;
 use timefly_core::vegetation::place::boulders::boulder_reach_m;
 use timefly_core::vegetation::place::{Plant, PlantField, TilePlacer, class_tile_m};
-use timefly_core::worldgen::generate::RegionGrid;
 
 use crate::boulders::{
     boulder_meshes, boulder_meshes_fine, field_boulder_material, scene_scatter_water,
@@ -717,7 +717,7 @@ pub struct PlantTiles {
     last_camera: Option<DVec3>,
     velocity: DVec2,
     /// After a snapshot change, the spec of the grid placement waits for.
-    awaiting: Option<timefly_core::worldgen::generate::RegionSpec>,
+    awaiting: Option<timefly_core::region::grid::RegionSpec>,
     dirty: bool,
     settled: bool,
     place_ms: f64,
@@ -820,7 +820,7 @@ impl PlantTiles {
     fn follow(
         &mut self,
         grid: &Arc<RegionGrid>,
-        changed_to: Option<timefly_core::worldgen::generate::RegionSpec>,
+        changed_to: Option<timefly_core::region::grid::RegionSpec>,
         commands: &mut Commands,
     ) -> bool {
         if let Some(spec) = changed_to

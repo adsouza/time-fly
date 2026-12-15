@@ -12,11 +12,11 @@ use bevy::{
 };
 use timefly_core::{
     geo::{geo_to_latlon, render_to_geo},
+    region::grid::RegionGrid,
     settlement::{
         architecture::Design,
         farms::{Livestock, herded},
     },
-    worldgen::generate::RegionGrid,
 };
 use timefly_landmarks::geometry::{Builder, oval, profile, shaded_mesh, shaded_mesh_in, taper};
 
