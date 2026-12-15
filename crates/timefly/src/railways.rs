@@ -3,6 +3,8 @@
 //! tiles wrap that same byte stream in a single Zstandard frame.
 mod approaches;
 mod bridge;
+#[cfg(test)]
+mod build_tests;
 mod cable;
 mod clearance;
 mod historical;
@@ -33,6 +35,7 @@ use std::{
     sync::{Arc, Weak},
 };
 use timefly_core::deep_time::CalendarYear;
+use timefly_core::region::frame::FrameBasis;
 use timefly_core::{
     deep_time::{PRESENT_YEAR_CE, YearsBp},
     geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo},
@@ -336,6 +339,39 @@ fn crossing_track(id: &str, x: f64, z: f64, direction: f64) -> Option<(f64, f32)
     ((z - offset).abs() < tolerance).then_some((offset, height))
 }
 
+/// A decoded tile edge, relative to the eye: from `a` along `unit` for `length` metres.
+struct Edge {
+    a: DVec2,
+    b: DVec2,
+    unit: DVec2,
+    length: f64,
+    survey: Option<urban::Survey>,
+    class: u8,
+}
+
+impl Edge {
+    fn at(&self, along: f64) -> DVec2 {
+        self.a + self.unit * along
+    }
+
+    /// How far the edge passes from the eye (the origin).
+    fn distance_from_eye(&self) -> f64 {
+        self.at((-self.a.dot(self.unit)).clamp(0., self.length))
+            .length()
+    }
+
+    /// The stretch of the edge within `range` of the eye, in metres along it.
+    fn within(&self, range: f64) -> Option<(f64, f64)> {
+        let along = -self.a.dot(self.unit);
+        let half = (range * range - self.at(along).length_squared()).sqrt();
+        if !half.is_finite() {
+            return None;
+        }
+        let (lo, hi) = ((along - half).max(0.), (along + half).min(self.length));
+        (hi > lo).then_some((lo, hi))
+    }
+}
+
 impl Build {
     fn collect<const TRAM: bool>(
         &mut self,
@@ -347,331 +383,341 @@ impl Build {
         classes: &[u8],
     ) {
         let basis = scene.grid.spec.frame().basis();
-        for (index, edge) in data.as_chunks::<12>().0.iter().enumerate() {
-            let word = |i: usize| u16::from_le_bytes([edge[i], edge[i + 1]]);
-            if !active(word(8), word(10), year) {
-                continue;
-            }
+        for (index, raw) in data.as_chunks::<12>().0.iter().enumerate() {
             let class = classes.get(index).copied().unwrap_or(0);
-            let class = if TRAM {
-                class | streetcars::NETWORK
-            } else {
-                class
-            };
-            let coord = |i| f64::from(word(i) as i16) * if TRAM { 5e-6 } else { 1e-5 };
-            let geo = |i| [cell.lat + coord(i + 2), cell.lon + coord(i)];
-            if !TRAM && crate::landmarks::channel_terminals::replaces_track(geo(0), geo(4), year) {
-                continue;
-            }
-            let point = |i| {
-                let [lat, lon] = geo(i);
-                let dir = geo_to_render(latlon_to_geo(lat, lon));
-                basis
-                    .dir_to_local(dir)
-                    .map(|(x, z)| DVec2::new(x, z) - center)
-            };
-            let (Some(a), Some(b)) = (point(0), point(4)) else {
+            let Some(edge) = self.decode::<TRAM>(&basis, center, year, cell, raw, class) else {
                 continue;
             };
-            let [a, b] = if TRAM {
-                [a, b]
-            } else {
-                approaches::join(&self.crossings, center, a, b, year == PRESENT_YEAR_CE)
-            };
-            let delta = b - a;
-            let length = delta.length();
-            if length < 0.1 {
-                continue;
-            }
-            let unit = delta / length;
-            let along = -a.dot(unit);
-            let nearest = a + unit * along;
-            let survey = if TRAM {
-                Some(urban::Survey::GROUND)
-            } else {
-                let original = urban::Survey::decode(word(8), word(10), class);
-                if year == PRESENT_YEAR_CE {
-                    urban::Survey::adjust(original, Clearance::rail([geo(0), geo(4)], length))
-                } else {
-                    original
-                }
-            };
-            let radius = if survey.is_some() {
+            let radius = if edge.survey.is_some() {
                 BUILDING_RADIUS
             } else {
                 RESERVE_RADIUS
             };
-            if (a + unit * along.clamp(0., length)).length_squared() <= radius * radius {
+            if edge.distance_from_eye() <= radius {
                 approaches::reserve_track(
                     &mut self.clearance,
                     &self.crossings,
-                    a + center,
-                    b + center,
+                    edge.a + center,
+                    edge.b + center,
                     year,
                     TRAM,
-                    survey.is_some(),
+                    edge.survey.is_some(),
                 );
             }
             let range = if TRAM { TRAM_RADIUS } else { RADIUS };
-            let half = (range * range - nearest.length_squared()).sqrt();
-            if !half.is_finite() {
-                continue;
-            }
-            let lo = (along - half).max(0.);
-            let hi = (along + half).min(length);
-            if hi > lo {
-                // Surface tracks stop at the airfield boundary. Check long
-                // spans in pieces so rail tunnels never paint over a runway.
-                let mut emit = |x: f64, y: f64| {
-                    if TRAM {
-                        let point = |p: DVec2| Vec3::new(p.x as f32, 0., p.y as f32);
-                        self.tram_tracks
-                            .add(point(a + unit * x), point(a + unit * y));
-                    }
-                    self.edges.push((
-                        a + unit * x,
-                        a + unit * y,
-                        survey.map(|s| s.clip(x / length, y / length)),
-                        class,
-                    ));
-                };
-                if self.clearance.airfields.is_empty() {
-                    emit(lo, hi);
-                    continue;
-                }
-                let mut start = None;
-                let parts = ((hi - lo) / 40.).ceil() as usize;
-                for i in 0..parts {
-                    let x = lo + (hi - lo) * i as f64 / parts as f64;
-                    let y = lo + (hi - lo) * (i + 1) as f64 / parts as f64;
-                    if self
-                        .clearance
-                        .airfields
-                        .iter()
-                        .any(|r| r.reserve(center + a + unit * ((x + y) * 0.5)))
-                    {
-                        if let Some(begin) = start.take() {
-                            emit(begin, x);
-                        }
-                    } else {
-                        start.get_or_insert(x);
-                    }
-                }
-                if let Some(begin) = start {
-                    emit(begin, hi);
-                }
+            if let Some((lo, hi)) = edge.within(range) {
+                self.emit_clear::<TRAM>(center, &edge, lo, hi);
             }
         }
     }
 
-    fn strip(&mut self, scene: &TerrainScene, center: DVec2, profile: bridge::Profile) {
-        let tram = profile.class & streetcars::NETWORK != 0;
-        let (a, b) = (profile.a, profile.b);
-        let delta = b - a;
-        let length = delta.length();
-        let side = (delta / length).perp();
-        let base = self.points.len() as u32;
-        let monorail = profile
+    /// One 12-byte tile edge in the region's frame (relative to `center`), if it runs in
+    /// `year` and is long enough to draw: its ends fitted to landmark crossings and, for the
+    /// present, its survey opened up over crossings below it.
+    fn decode<const TRAM: bool>(
+        &self,
+        basis: &FrameBasis,
+        center: DVec2,
+        year: CalendarYear,
+        cell: Cell,
+        raw: &[u8; 12],
+        class: u8,
+    ) -> Option<Edge> {
+        let word = |i: usize| u16::from_le_bytes([raw[i], raw[i + 1]]);
+        if !active(word(8), word(10), year) {
+            return None;
+        }
+        let class = if TRAM {
+            class | streetcars::NETWORK
+        } else {
+            class
+        };
+        let coord = |i| f64::from(word(i) as i16) * if TRAM { 5e-6 } else { 1e-5 };
+        let geo = |i| [cell.lat + coord(i + 2), cell.lon + coord(i)];
+        if !TRAM && crate::landmarks::channel_terminals::replaces_track(geo(0), geo(4), year) {
+            return None;
+        }
+        let point = |i| {
+            let [lat, lon] = geo(i);
+            let dir = geo_to_render(latlon_to_geo(lat, lon));
+            basis
+                .dir_to_local(dir)
+                .map(|(x, z)| DVec2::new(x, z) - center)
+        };
+        let (a, b) = (point(0)?, point(4)?);
+        let [a, b] = if TRAM {
+            [a, b]
+        } else {
+            approaches::join(&self.crossings, center, a, b, year == PRESENT_YEAR_CE)
+        };
+        let length = (b - a).length();
+        if length < 0.1 {
+            return None;
+        }
+        let survey = if TRAM {
+            Some(urban::Survey::GROUND)
+        } else {
+            let original = urban::Survey::decode(word(8), word(10), class);
+            if year == PRESENT_YEAR_CE {
+                urban::Survey::adjust(original, Clearance::rail([geo(0), geo(4)], length))
+            } else {
+                original
+            }
+        };
+        Some(Edge {
+            a,
+            b,
+            unit: (b - a) / length,
+            length,
+            survey,
+            class,
+        })
+    }
+
+    /// Queues the part `lo..hi` (metres along `edge`) for a strip. Surface tracks stop at the
+    /// airfield boundary: long spans are checked in 40 m pieces so rail tunnels never paint over
+    /// a runway.
+    fn emit_clear<const TRAM: bool>(&mut self, center: DVec2, edge: &Edge, lo: f64, hi: f64) {
+        if self.clearance.airfields.is_empty() {
+            self.emit::<TRAM>(edge, lo, hi);
+            return;
+        }
+        let mut start = None;
+        let parts = ((hi - lo) / 40.).ceil() as usize;
+        for i in 0..parts {
+            let x = lo + (hi - lo) * i as f64 / parts as f64;
+            let y = lo + (hi - lo) * (i + 1) as f64 / parts as f64;
+            let middle = center + edge.at((x + y) * 0.5);
+            if self.clearance.airfields.iter().any(|r| r.reserve(middle)) {
+                if let Some(begin) = start.take() {
+                    self.emit::<TRAM>(edge, begin, x);
+                }
+            } else {
+                start.get_or_insert(x);
+            }
+        }
+        if let Some(begin) = start {
+            self.emit::<TRAM>(edge, begin, hi);
+        }
+    }
+
+    /// Queues `x..y` (metres along `edge`) for a strip, and as streetcar track.
+    fn emit<const TRAM: bool>(&mut self, edge: &Edge, x: f64, y: f64) {
+        let (a, b) = (edge.at(x), edge.at(y));
+        if TRAM {
+            let point = |p: DVec2| Vec3::new(p.x as f32, 0., p.y as f32);
+            self.tram_tracks.add(point(a), point(b));
+        }
+        let survey = edge
             .survey
-            .is_some_and(|v| matches!(v.style, urban::Style::Monorail | urban::Style::Suspended));
+            .map(|s| s.clip(x / edge.length, y / edge.length));
+        self.edges.push((a, b, survey, edge.class));
+    }
+
+    fn strip(&mut self, scene: &TerrainScene, center: DVec2, profile: bridge::Profile) {
+        let year = scene.grid.spec.snapshot.year();
+        let tram = profile.class & streetcars::NETWORK != 0;
         // A long chord can pass several bridges in the East River.
         // Test the individual station against all nearby spans.
-        let year = scene.grid.spec.snapshot.year();
-        let mut candidates = self
-            .crossings
-            .iter()
-            .filter(|p| p.nearby(a + center, b + center, year, tram))
-            .peekable();
-        let panels = if candidates.peek().is_some() || (tram && !self.decks.is_empty()) {
-            profile.panels()
-        } else {
-            profile.render_panels()
+        let candidates: Vec<usize> = (0..self.crossings.len())
+            .filter(|&i| {
+                self.crossings[i].nearby(profile.a + center, profile.b + center, year, tram)
+            })
+            .collect();
+        let fine = !candidates.is_empty() || (tram && !self.decks.is_empty());
+        let plan = StripPlan::new(&profile, year, fine);
+        let base = self.points.len() as u32;
+        let mut walk = Walk {
+            contacts: Vec::with_capacity(plan.panels + 1),
+            ..Walk::default()
         };
-        let step = length / panels as f64;
-        let mut last: Option<(Vec3, bool, f32)> = None;
-        let mut shared_before = false;
-        let mut fitted_before = false;
-        let mut previous_rails = None;
-        let mut contacts = Vec::with_capacity(panels + 1);
-        let mut supported = false;
-        let mut wet_before = false;
         let mut s = 0.;
-        let mut station = 0;
+        let mut index = 0;
         loop {
-            let mut p = a + delta * (s / length);
-            let fitted = candidates
-                .clone()
-                .find_map(|crossing| crossing.fit(p + center, delta / length, year, tram))
-                .and_then(|(point, height)| {
-                    p = point - center;
-                    height
-                });
-            let dist = p.length();
-            let lod = ((dist / scene.settings.range_m(0)).log2().ceil() as u32).min(9);
-            let deck = profile.deck(s);
-            let shift = if panels > 1 || profile.panels() == 1 {
-                profile.grade[station]
-            } else {
-                0.
+            let near = Near {
+                scene,
+                center,
+                crossings: &self.crossings,
+                candidates: &candidates,
+                decks: &self.decks,
             };
-            let mapped = profile.survey.filter(|v| v.style != urban::Style::Ground);
-            let rise = mapped.map_or(0., |v| v.at(s / length));
-            let width = if monorail {
-                0.44
-            } else if tram {
-                1.2
-            } else if profile.survey.is_some() || deck.is_some() || shift != 0. {
-                2.
-            } else {
-                (2. + dist / 1800.).min(MAX_HALF_WIDTH)
-            };
-            let surface = if tram { STREET_RAIL_LIFT } else { BALLAST_LIFT };
-            let lift = (surface + dist * DISTANCE_LIFT - curvature_drop_m(dist)) as f32;
-            let mut heights = [-1., 1.].map(|sign| {
-                let q = p + side * sign * width + center;
-                drawn_ground_m(&scene.grid, &scene.settings, q.x, q.y, lod)
-            });
-            let terrain = (heights[0] + heights[1]) * 0.5;
-            if rise > 0. {
-                heights = [terrain + rise; 2];
-            }
-            if shift != 0. && deck.is_none() {
-                let bed = profile.ground[station] + shift;
-                let blend = (shift.abs() / 1.5).min(1.);
-                heights = heights.map(|h| h + (bed - h) * blend);
-            }
-            let elevated = deck.is_some_and(|h| h > heights[0].min(heights[1]) + 0.15);
-            if let Some(h) = deck.filter(|_| elevated) {
-                heights = [h.max(heights[0]).max(heights[1]); 2];
-            }
-            // A surveyed tram viaduct already has a bed and supports. Lay the
-            // street rails on it, following the actual ramp and water clearance.
-            let shared = if tram && fitted.is_none() {
-                self.decks.height(p, delta / length)
-            } else {
-                fitted
-            };
-            if let Some(h) = shared {
-                heights = [h + 0.04 - lift; 2];
-            }
-            for (k, h) in heights.into_iter().enumerate() {
-                let q = p + side * (2. * k as f64 - 1.) * width;
-                self.points.push([q.x as f32, h + lift, q.y as f32]);
-                self.uv.push(track_uv(monorail, tram, k, s));
-            }
-            let i = self.points.len() as u32 - 2;
-            if i > base {
-                self.indices.extend([i - 2, i - 1, i, i, i - 1, i + 1]);
-            }
-            // At level crossings the steel continues through the paving,
-            // while the sleepers and gravel stay underneath it.
-            let [left, right] = [i, i + 1].map(|idx| Vec3::from(self.points[idx as usize]));
-            let steel = if !tram && mapped.is_none() && deck.is_none() && shared.is_none() {
-                railhead_rise(dist)
-            } else {
-                0.
-            };
-            let section = bridge::RailSection { left, right, steel };
-            if let Some(from) = previous_rails {
+            let st = station(&plan, &profile, &near, s, index);
+            let section = self.lay(&plan, &st, s, base);
+            if let Some(from) = walk.previous_rails {
                 self.structures.railheads(from, section);
             }
-            previous_rails = Some(section);
-            contacts.push(section.contact());
-            if station <= panels && s >= step * station as f64 {
-                let here = Vec3::new(
-                    p.x as f32,
-                    (heights[0] + heights[1]) * 0.5 + lift,
-                    p.y as f32,
-                );
-                let delta = if shift == 0. || deck.is_some() {
-                    0.
-                } else {
-                    here.y - lift - terrain
-                };
-                if let Some((prev, raised, prior)) = last {
-                    if matches!(profile.class, 0 | traffic::LIGHT_RAIL)
-                        && mapped.is_some()
-                        && !monorail
-                        && dist < TRAM_RADIUS + 20.
-                    {
-                        self.decks.add(prev, here);
-                    }
-                    let wet = profile.wet(station - 1) || profile.wet(station);
-                    let across = Vec3::new(side.x as f32, 0., side.y as f32);
-                    let custom = fitted.is_some() || fitted_before;
-                    let span = raised || elevated || mapped.is_some() || custom;
-                    if let Some(v) =
-                        mapped.filter(|v| !custom && (!wet || v.style != urban::Style::Earth))
-                    {
-                        self.spans.push(urban::Span {
-                            a: prev,
-                            b: here,
-                            side: across,
-                            style: v.style,
-                            rise: [v.at((station - 1) as f64 / panels as f64), rise],
-                            pier: station % 3 == 1,
-                        });
-                    } else if span && shared.is_none() && !shared_before {
-                        let end = station == panels || !elevated || (wet && !profile.wet(station));
-                        let pier = !supported || station % 5 == 1 || wet != wet_before;
-                        if tram {
-                            self.spans.push(urban::Span {
-                                a: prev,
-                                b: here,
-                                side: across,
-                                style: urban::Style::Concrete,
-                                rise: [crate::scene::SHORE_HEIGHT_M; 2],
-                                pier,
-                            });
-                        } else {
-                            self.structures.span(prev, here, across, wet, pier, end);
-                        }
-                    }
-                    if !span && prior.min(delta) < -0.05 {
-                        self.structures.cutting(
-                            &mut self.cuts,
-                            prev,
-                            here,
-                            across,
-                            [-prior, -delta],
-                        );
-                    } else if !span && prior.max(delta) > 0.05 {
-                        self.structures.viaduct(
-                            prev,
-                            here,
-                            across,
-                            [prior, delta],
-                            station == 1 || prior <= 0.05 || station % 4 == 1,
-                            station == panels || delta <= 0.05,
-                        );
-                    }
-                    supported = span;
-                    wet_before = wet;
-                }
-                shared_before = shared.is_some();
-                fitted_before = fitted.is_some();
-                last = Some((here, elevated, delta));
-                station += 1;
+            walk.previous_rails = Some(section);
+            walk.contacts.push(section.contact());
+            if index <= plan.panels && s >= plan.step * index as f64 {
+                self.close_panel(&plan, &profile, &st, index, &mut walk);
+                index += 1;
             }
-            if station > panels {
+            if index > plan.panels {
                 break;
             }
-            let next = step * station as f64;
-            s = if panels > 1
-                || profile.panels() == 1
-                || deck.is_some()
-                || profile.deck(next).is_some()
-            {
-                next
-            } else {
-                (s + (dist * 0.021).clamp(2., 70.)).min(next)
-            };
+            s = next_station_s(&plan, &profile, &st, s, index);
         }
         self.finish_strip(
-            contacts,
+            walk.contacts,
             profile.class,
             profile.survey.unwrap_or(urban::Survey::GROUND).style,
         );
+    }
+
+    /// Lays a station's two rail points, and the quad back to the strip's previous station,
+    /// returning the rails' section for the railheads and the traffic contact.
+    fn lay(&mut self, plan: &StripPlan, st: &Station, s: f64, base: u32) -> bridge::RailSection {
+        for (k, h) in st.heights.into_iter().enumerate() {
+            let q = st.p + plan.side * (2. * k as f64 - 1.) * st.width;
+            self.points.push([q.x as f32, h + st.lift, q.y as f32]);
+            self.uv.push(track_uv(plan.monorail, plan.tram, k, s));
+        }
+        let i = self.points.len() as u32 - 2;
+        if i > base {
+            self.indices.extend([i - 2, i - 1, i, i, i - 1, i + 1]);
+        }
+        // At level crossings the steel continues through the paving,
+        // while the sleepers and gravel stay underneath it.
+        let [left, right] = [i, i + 1].map(|idx| Vec3::from(self.points[idx as usize]));
+        let ground_level =
+            !plan.tram && plan.mapped.is_none() && st.deck.is_none() && st.shared.is_none();
+        let steel = if ground_level {
+            railhead_rise(st.dist)
+        } else {
+            0.
+        };
+        bridge::RailSection { left, right, steel }
+    }
+
+    /// Closes the panel ending at station `index` (the strip's first station only starts one).
+    fn close_panel(
+        &mut self,
+        plan: &StripPlan,
+        profile: &bridge::Profile,
+        st: &Station,
+        index: usize,
+        walk: &mut Walk,
+    ) {
+        let here = Vec3::new(
+            st.p.x as f32,
+            (st.heights[0] + st.heights[1]) * 0.5 + st.lift,
+            st.p.y as f32,
+        );
+        // How far a graded bed sits above (or below) the ground here.
+        let delta = if st.shift == 0. || st.deck.is_some() {
+            0.
+        } else {
+            here.y - st.lift - st.terrain
+        };
+        if let Some((prev, raised, prior)) = walk.last {
+            let panel = Panel {
+                prev,
+                here,
+                across: Vec3::new(plan.side.x as f32, 0., plan.side.y as f32),
+                wet: profile.wet(index - 1) || profile.wet(index),
+                index,
+                raised,
+                prior,
+                delta,
+            };
+            self.support(plan, profile, st, &panel, walk);
+        }
+        walk.shared_before = st.shared.is_some();
+        walk.fitted_before = st.fitted.is_some();
+        walk.last = Some((here, st.elevated, delta));
+    }
+
+    /// What carries the track over a panel: a surveyed deck's span, a bridge span, or (for a
+    /// panel on the ground) a cutting or low viaduct where the graded bed leaves the ground.
+    fn support(
+        &mut self,
+        plan: &StripPlan,
+        profile: &bridge::Profile,
+        st: &Station,
+        panel: &Panel,
+        walk: &mut Walk,
+    ) {
+        if matches!(profile.class, 0 | traffic::LIGHT_RAIL)
+            && plan.mapped.is_some()
+            && !plan.monorail
+            && st.dist < TRAM_RADIUS + 20.
+        {
+            self.decks.add(panel.prev, panel.here);
+        }
+        let custom = st.fitted.is_some() || walk.fitted_before;
+        let span = panel.raised || st.elevated || plan.mapped.is_some() || custom;
+        let surveyed = plan
+            .mapped
+            .filter(|v| !custom && (!panel.wet || v.style != urban::Style::Earth));
+        if let Some(v) = surveyed {
+            self.spans.push(urban::Span {
+                a: panel.prev,
+                b: panel.here,
+                side: panel.across,
+                style: v.style,
+                rise: [v.at((panel.index - 1) as f64 / plan.panels as f64), st.rise],
+                pier: panel.index % 3 == 1,
+            });
+        } else if span && st.shared.is_none() && !walk.shared_before {
+            self.bridge_span(plan, profile, st, panel, walk);
+        }
+        if !span {
+            self.earthwork(plan, panel);
+        }
+        walk.supported = span;
+        walk.wet_before = panel.wet;
+    }
+
+    /// A raised panel's own span: concrete under an elevated streetcar, else a bridge span with
+    /// a pier where support begins, every fifth panel and at each shore.
+    fn bridge_span(
+        &mut self,
+        plan: &StripPlan,
+        profile: &bridge::Profile,
+        st: &Station,
+        panel: &Panel,
+        walk: &Walk,
+    ) {
+        let end =
+            panel.index == plan.panels || !st.elevated || (panel.wet && !profile.wet(panel.index));
+        let pier = !walk.supported || panel.index % 5 == 1 || panel.wet != walk.wet_before;
+        if plan.tram {
+            self.spans.push(urban::Span {
+                a: panel.prev,
+                b: panel.here,
+                side: panel.across,
+                style: urban::Style::Concrete,
+                rise: [crate::scene::SHORE_HEIGHT_M; 2],
+                pier,
+            });
+        } else {
+            self.structures
+                .span(panel.prev, panel.here, panel.across, panel.wet, pier, end);
+        }
+    }
+
+    /// A cutting where the graded bed dips under the ground, or a low viaduct where it rises
+    /// over it.
+    fn earthwork(&mut self, plan: &StripPlan, panel: &Panel) {
+        let (prior, delta) = (panel.prior, panel.delta);
+        if prior.min(delta) < -0.05 {
+            self.structures.cutting(
+                &mut self.cuts,
+                panel.prev,
+                panel.here,
+                panel.across,
+                [-prior, -delta],
+            );
+        } else if prior.max(delta) > 0.05 {
+            self.structures.viaduct(
+                panel.prev,
+                panel.here,
+                panel.across,
+                [prior, delta],
+                panel.index == 1 || prior <= 0.05 || panel.index % 4 == 1,
+                panel.index == plan.panels || delta <= 0.05,
+            );
+        }
     }
 
     fn finish_strip(&mut self, points: Vec<Vec3>, class: u8, style: urban::Style) {
@@ -704,6 +750,238 @@ impl Build {
     }
 }
 
+/// What stays the same along one strip: its ends and direction, its kind of track, any
+/// surveyed raised deck, and how many panels it is laid in.
+struct StripPlan {
+    a: DVec2,
+    delta: DVec2,
+    length: f64,
+    side: DVec2,
+    tram: bool,
+    monorail: bool,
+    /// The survey's deck, unless it lies on the ground.
+    mapped: Option<urban::Survey>,
+    panels: usize,
+    step: f64,
+    year: CalendarYear,
+}
+
+impl StripPlan {
+    /// `fine`: lay every sampled panel (near a landmark crossing, or a streetcar beside surveyed
+    /// decks) rather than the coarser render panels.
+    fn new(profile: &bridge::Profile, year: CalendarYear, fine: bool) -> Self {
+        let delta = profile.b - profile.a;
+        let length = delta.length();
+        let panels = if fine {
+            profile.panels()
+        } else {
+            profile.render_panels()
+        };
+        StripPlan {
+            a: profile.a,
+            delta,
+            length,
+            side: (delta / length).perp(),
+            tram: profile.class & streetcars::NETWORK != 0,
+            monorail: profile.survey.is_some_and(|v| {
+                matches!(v.style, urban::Style::Monorail | urban::Style::Suspended)
+            }),
+            mapped: profile.survey.filter(|v| v.style != urban::Style::Ground),
+            panels,
+            step: length / panels as f64,
+            year,
+        }
+    }
+}
+
+/// What a station's heights depend on besides the profile: the scene, and the landmark
+/// crossings and surveyed decks the track may be fitted to.
+struct Near<'a> {
+    scene: &'a TerrainScene,
+    center: DVec2,
+    crossings: &'a [RailCrossing],
+    /// Indices into `crossings` of those near this strip.
+    candidates: &'a [usize],
+    decks: &'a streetcars::Decks,
+}
+
+/// One station of a strip: where the track runs, how wide, and its two rails' heights (before
+/// `lift`).
+struct Station {
+    p: DVec2,
+    dist: f64,
+    width: f64,
+    deck: Option<f32>,
+    /// The graded bed's offset from the ground (0 where the strip isn't graded).
+    shift: f32,
+    /// A surveyed deck's rise above the ground.
+    rise: f32,
+    /// The deck height of a landmark crossing the station was fitted to.
+    fitted: Option<f32>,
+    /// The deck the rails sit on: `fitted`, or a surveyed streetcar deck.
+    shared: Option<f32>,
+    heights: [f32; 2],
+    terrain: f32,
+    elevated: bool,
+    lift: f32,
+}
+
+/// What a strip carries from one station to the next.
+#[derive(Default)]
+struct Walk {
+    /// The previous panel end: its centre point, whether it was elevated, and its bed offset.
+    last: Option<(Vec3, bool, f32)>,
+    shared_before: bool,
+    fitted_before: bool,
+    previous_rails: Option<bridge::RailSection>,
+    contacts: Vec<Vec3>,
+    supported: bool,
+    wet_before: bool,
+}
+
+/// One panel between two stations.
+struct Panel {
+    prev: Vec3,
+    here: Vec3,
+    across: Vec3,
+    wet: bool,
+    index: usize,
+    /// Whether the panel's start was elevated.
+    raised: bool,
+    /// The bed offsets at its start and end.
+    prior: f32,
+    delta: f32,
+}
+
+/// The station `s` metres along the strip (station `index` of its panels).
+fn station(
+    plan: &StripPlan,
+    profile: &bridge::Profile,
+    near: &Near,
+    s: f64,
+    index: usize,
+) -> Station {
+    let unit = plan.delta / plan.length;
+    let mut p = plan.a + plan.delta * (s / plan.length);
+    let fitted = near
+        .candidates
+        .iter()
+        .find_map(|&i| near.crossings[i].fit(p + near.center, unit, plan.year, plan.tram))
+        .and_then(|(point, height)| {
+            p = point - near.center;
+            height
+        });
+    let dist = p.length();
+    let lod = ((dist / near.scene.settings.range_m(0)).log2().ceil() as u32).min(9);
+    let deck = profile.deck(s);
+    let graded = plan.panels > 1 || profile.panels() == 1;
+    let shift = if graded { profile.grade[index] } else { 0. };
+    let rise = plan.mapped.map_or(0., |v| v.at(s / plan.length));
+    let width = half_width(
+        plan,
+        profile.survey.is_some() || deck.is_some() || shift != 0.,
+        dist,
+    );
+    let surface = if plan.tram {
+        STREET_RAIL_LIFT
+    } else {
+        BALLAST_LIFT
+    };
+    let lift = (surface + dist * DISTANCE_LIFT - curvature_drop_m(dist)) as f32;
+    let ground = [-1., 1.].map(|sign| {
+        let q = p + plan.side * sign * width + near.center;
+        drawn_ground_m(&near.scene.grid, &near.scene.settings, q.x, q.y, lod)
+    });
+    let terrain = (ground[0] + ground[1]) * 0.5;
+    let (mut heights, elevated) = settle_heights(ground, terrain, rise, shift, deck, || {
+        profile.ground[index] + shift
+    });
+    // A surveyed tram viaduct already has a bed and supports. Lay the
+    // street rails on it, following the actual ramp and water clearance.
+    let shared = if plan.tram && fitted.is_none() {
+        near.decks.height(p, unit)
+    } else {
+        fitted
+    };
+    if let Some(h) = shared {
+        heights = [h + 0.04 - lift; 2];
+    }
+    Station {
+        p,
+        dist,
+        width,
+        deck,
+        shift,
+        rise,
+        fitted,
+        shared,
+        heights,
+        terrain,
+        elevated,
+        lift,
+    }
+}
+
+/// The half width of the track bed: narrow for a monorail beam or street rails, standard where
+/// the track is surveyed, decked or graded (`fixed`), else widening with distance so far
+/// tracks stay visible.
+fn half_width(plan: &StripPlan, fixed: bool, dist: f64) -> f64 {
+    if plan.monorail {
+        0.44
+    } else if plan.tram {
+        1.2
+    } else if fixed {
+        2.
+    } else {
+        (2. + dist / 1800.).min(MAX_HALF_WIDTH)
+    }
+}
+
+/// The two rails' heights at a station from the ground under each (`heights`, `terrain` their
+/// mean): raised by a surveyed deck's `rise`, blended toward the graded `bed` by its `shift`,
+/// and lifted onto a bridge `deck` that stands clear of the ground. Whether the track is
+/// elevated on that deck.
+fn settle_heights(
+    mut heights: [f32; 2],
+    terrain: f32,
+    rise: f32,
+    shift: f32,
+    deck: Option<f32>,
+    bed: impl FnOnce() -> f32,
+) -> ([f32; 2], bool) {
+    if rise > 0. {
+        heights = [terrain + rise; 2];
+    }
+    if shift != 0. && deck.is_none() {
+        let bed = bed();
+        let blend = (shift.abs() / 1.5).min(1.);
+        heights = heights.map(|h| h + (bed - h) * blend);
+    }
+    let elevated = deck.is_some_and(|h| h > heights[0].min(heights[1]) + 0.15);
+    if let Some(h) = deck.filter(|_| elevated) {
+        heights = [h.max(heights[0]).max(heights[1]); 2];
+    }
+    (heights, elevated)
+}
+
+/// How far along the strip its next station falls: the next panel end where panels are laid
+/// one by one (graded, single-panel or decked), else closer in near the eye, 2 to 70 m apart.
+fn next_station_s(
+    plan: &StripPlan,
+    profile: &bridge::Profile,
+    st: &Station,
+    s: f64,
+    index: usize,
+) -> f64 {
+    let next = plan.step * index as f64;
+    let stepped = plan.panels > 1 || profile.panels() == 1;
+    if stepped || st.deck.is_some() || profile.deck(next).is_some() {
+        next
+    } else {
+        (s + (st.dist * 0.021).clamp(2., 70.)).min(next)
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 fn sync(
     clock: Res<crate::clock::LoadClock>,
@@ -725,41 +1003,31 @@ fn sync(
     let current = scene
         .as_ref()
         .filter(|s| s.grid.spec.snapshot <= YearsBp::of_year(1500));
-    if current.is_none_or(|s| !st.grid.ptr_eq(&std::sync::Arc::downgrade(&s.grid))) {
-        if let Some(id) = st.entity.take() {
-            commands.entity(id).despawn();
-        }
-        if st.material.is_some()
-            && let Some(mut mat) = scene.as_ref().and_then(|s| terrain.get_mut(&s.material))
-        {
-            mat.extension.rail_cuts = buffers.add(crate::terrain::material::no_rail_cuts());
-        }
-        *st = Tracks::default();
-        if reservations.grid.strong_count() > 0 {
-            *reservations = RailReservations::default();
-        }
+    if current.is_none_or(|s| !st.grid.ptr_eq(&Arc::downgrade(&s.grid))) {
+        clear_tracks(
+            st,
+            &mut commands,
+            scene.as_deref(),
+            &mut terrain,
+            &mut buffers,
+            &mut reservations,
+        );
     }
     let (Some(scene), Some(fly)) = (current, fly) else {
         return;
     };
     let eye = fly.pos_m.xz();
-    let resolved = |st: &mut Tracks| {
-        st.tiles
-            .values_mut()
-            .map(|load| usize::from(load.settled(&server, &tiles, clock.elapsed_s)))
-            .sum::<usize>()
-    };
-    let loaded = resolved(st);
+    let loaded = settled_tiles(st, &server, &tiles, clock.elapsed_s);
     let first = st.grid.strong_count() == 0;
     if rebuild_due(first, eye, st.center, loaded, st.loaded) {
-        st.grid = std::sync::Arc::downgrade(&scene.grid);
-        st.center = eye;
-        let mut build = collect(st, scene, eye, &server, &tiles, clock.elapsed_s);
-        st.loaded = resolved(st);
-        reservations.grid = st.grid.clone();
-        reservations.ready =
-            (st.loaded == st.tiles.len()).then(|| Arc::new(std::mem::take(&mut build.clearance)));
-        st.pending = Some(build);
+        start_build(
+            st,
+            scene,
+            eye,
+            (&server, &tiles),
+            clock.elapsed_s,
+            &mut reservations,
+        );
     }
     let Some(build) = st.pending.as_mut() else {
         return;
@@ -767,7 +1035,85 @@ fn sync(
     if !advance(build, scene, st.center) {
         return;
     }
-    let mut finished = st.pending.take().unwrap();
+    let finished = st
+        .pending
+        .take()
+        .expect("a pending build was just advanced");
+    show_build(
+        st,
+        finished,
+        &mut commands,
+        scene,
+        (&mut terrain, &mut buffers),
+        (&mut meshes, &mut images, &mut materials),
+    );
+}
+
+/// Leaves the tracks of a region that is gone (or no longer has railways): despawns them,
+/// clears their cuts from the terrain and forgets the rail reservations.
+fn clear_tracks(
+    st: &mut Tracks,
+    commands: &mut Commands,
+    scene: Option<&TerrainScene>,
+    terrain: &mut Assets<TerrainMaterial>,
+    buffers: &mut Assets<ShaderBuffer>,
+    reservations: &mut RailReservations,
+) {
+    if let Some(id) = st.entity.take() {
+        commands.entity(id).despawn();
+    }
+    if st.material.is_some()
+        && let Some(mut mat) = scene.and_then(|s| terrain.get_mut(&s.material))
+    {
+        mat.extension.rail_cuts = buffers.add(crate::terrain::material::no_rail_cuts());
+    }
+    *st = Tracks::default();
+    if reservations.grid.strong_count() > 0 {
+        *reservations = RailReservations::default();
+    }
+}
+
+/// How many of the requested rail tiles have loaded or failed.
+fn settled_tiles(st: &mut Tracks, server: &AssetServer, tiles: &Assets<Tile>, now_s: f64) -> usize {
+    st.tiles
+        .values_mut()
+        .map(|load| usize::from(load.settled(server, tiles, now_s)))
+        .sum()
+}
+
+/// Starts building the tracks round `eye`, and publishes their clearance for the settlements
+/// once every tile they need has settled.
+fn start_build(
+    st: &mut Tracks,
+    scene: &TerrainScene,
+    eye: DVec2,
+    (server, tiles): (&AssetServer, &Assets<Tile>),
+    now_s: f64,
+    reservations: &mut RailReservations,
+) {
+    st.grid = Arc::downgrade(&scene.grid);
+    st.center = eye;
+    let mut build = collect(st, scene, eye, server, tiles, now_s);
+    st.loaded = settled_tiles(st, server, tiles, now_s);
+    reservations.grid = st.grid.clone();
+    reservations.ready =
+        (st.loaded == st.tiles.len()).then(|| Arc::new(std::mem::take(&mut build.clearance)));
+    st.pending = Some(build);
+}
+
+/// Replaces the drawn tracks with a finished build, and its cuttings in the terrain.
+fn show_build(
+    st: &mut Tracks,
+    mut finished: Build,
+    commands: &mut Commands,
+    scene: &TerrainScene,
+    (terrain, buffers): (&mut Assets<TerrainMaterial>, &mut Assets<ShaderBuffer>),
+    assets: (
+        &mut Assets<Mesh>,
+        &mut Assets<Image>,
+        &mut Assets<StandardMaterial>,
+    ),
+) {
     if let Some(id) = st.entity.take() {
         commands.entity(id).despawn();
     }
@@ -778,12 +1124,7 @@ fn sync(
     if finished.points.is_empty() && finished.cars.is_empty() {
         return;
     }
-    st.entity = Some(spawn_tracks(
-        &mut commands,
-        st,
-        finished,
-        (&mut meshes, &mut images, &mut materials),
-    ));
+    st.entity = Some(spawn_tracks(commands, st, finished, assets));
 }
 
 /// Whether the tracks round the fly are collected again: on entering a region, once the fly
@@ -1157,6 +1498,50 @@ fn surveyed_railways_follow_custom_decks() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The rail tiles are not in the checkout, so the build holds the bridges' crossings only.
+    #[test]
+    fn sync_builds_round_the_fly_and_forgets_a_region_that_is_gone() {
+        use crate::fly_camera::FlyState;
+        use crate::terrain::tests::scene::{region, scene_app};
+        // Beside the Williamsburg Bridge, which carried trains in 1929.
+        let grid = region(40.7134, -73.9722, 1929, |_, _| 5.);
+        let mut app = scene_app(&grid);
+        crate::clock::add_load_clock(&mut app);
+        app.init_resource::<RailReservations>()
+            .init_asset::<Tile>()
+            .init_asset_loader::<Loader>()
+            .add_systems(Update, sync);
+        app.update();
+        assert!(
+            app.world()
+                .resource::<RailReservations>()
+                .grid
+                .strong_count()
+                == 0,
+            "no fly"
+        );
+        app.init_resource::<FlyState>();
+        app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(0., 300., 0.);
+        let ready = (0..400).any(|_| {
+            app.update();
+            std::thread::sleep(std::time::Duration::from_millis(5));
+            app.world().resource::<RailReservations>().ready.is_some()
+        });
+        assert!(
+            ready,
+            "the missing tiles settle and the clearance is published"
+        );
+        let ready = app.world().resource::<RailReservations>();
+        assert!(ready.grid.strong_count() > 0);
+        app.world_mut()
+            .remove_resource::<crate::region::ActiveRegion>();
+        for _ in 0..4 {
+            app.update();
+        }
+        let gone = app.world().resource::<RailReservations>();
+        assert!(gone.ready.is_none() && gone.grid.strong_count() == 0);
+    }
 
     #[test]
     fn tracks_are_collected_again_on_entry_on_moving_and_on_each_load() {
