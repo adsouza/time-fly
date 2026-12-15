@@ -1299,6 +1299,61 @@ fn nations_name_canadas_cities_after_the_chronology() {
 }
 
 #[test]
+fn nations_name_us_cities_after_the_chronology() {
+    for (place, year, expected) in [
+        ((40.71, -74.0), 1857., "Lenape · Lenapehoking (Manhattan)"),
+        ((42.36, -71.06), 2026., "Massachusett · Shawmut (Boston)"),
+        (
+            (41.88, -87.63),
+            1929.,
+            "Bodéwadmi (Potawatomi), Odawa and Ojibwe · Chicago",
+        ),
+        (
+            (44.98, -93.27),
+            2026.,
+            "Dakhóta Oyáte · Bdote (Minneapolis and Saint Paul)",
+        ),
+        (
+            (43.03, -102.55),
+            1929.,
+            "Oglala Lakota Nation · Pine Ridge Reservation",
+        ),
+        (
+            (44.08, -103.23),
+            1857.,
+            "Lakota Oyáte · He Sápa (Black Hills)",
+        ),
+        ((36.15, -95.99), 1929., "Muscogee (Creek) Nation · Tulsa"),
+        ((34.05, -118.24), 1857., "Tongva · Tovaangar (Los Angeles)"),
+        ((47.61, -122.33), 2026., "Duwamish and Suquamish · Seattle"),
+        ((13.47, 144.75), 2026., "CHamoru · Guåhan"),
+        // Diné lands, not the Pueblos', at Window Rock from about 1500.
+        ((35.67, -109.05), 1776., "Diné (Navajo) · Dinétah"),
+        ((35.67, -109.05), 2026., "Diné (Navajo) · Diné Bikéyah"),
+        // The Arctic region no longer reaches Cook Inlet or the Tanana.
+        ((61.22, -149.9), 1929., "Dena’ina · Cook Inlet (Anchorage)"),
+        (
+            (64.84, -147.72),
+            1857.,
+            "Lower Tanana Dene · Troth Yeddha’ (Fairbanks)",
+        ),
+    ] {
+        let lines = Fly::new(place, ce(year), true).texts_over(24.);
+        assert!(
+            lines.iter().any(|line| line == expected),
+            "{place:?} {year}: {lines:?}"
+        );
+    }
+    for place in [(61.22, -149.9), (64.84, -147.72)] {
+        let lines = Fly::new(place, ce(1929.), true).texts_over(24.);
+        assert!(
+            !lines.iter().any(|line| line.starts_with("Inuit")),
+            "{lines:?}"
+        );
+    }
+}
+
+#[test]
 fn iwi_name_the_cities_of_aotearoa() {
     for (place, year, expected) in [
         ((-41.29, 174.78), 2026., "Te Āti Awa · Te Whanganui-a-Tara"),
