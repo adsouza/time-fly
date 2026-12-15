@@ -2047,3 +2047,17 @@ fn present_day_cities_paint_their_roofscape_in_the_metro_palette() {
         "London 1776"
     );
 }
+
+/// The terrain closes its mangrove paint by the same curve the plants stand by
+/// (`timefly_core::vegetation::mangroves::stand`), so the painted forest and its trees agree.
+#[test]
+fn mangrove_paint_closes_where_the_trees_do() {
+    use timefly_core::vegetation::mangroves::MANGROVE_STAND;
+    let src = include_str!("../../assets/shaders/terrain.wesl");
+    let (open, closed) = MANGROVE_STAND;
+    let line = format!("const MANGROVE_STAND: vec2<f32> = vec2<f32>({open:?}, {closed:?});");
+    assert!(src.contains(&line), "{line}");
+    assert!(
+        src.contains("let mangrove = smoothstep(MANGROVE_STAND.x, MANGROVE_STAND.y, tints.y);")
+    );
+}

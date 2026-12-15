@@ -154,6 +154,8 @@ const RIPARIAN_DESERT_GONE: f32 = 0.4;
 // stands on tidal mud instead of the biome's ground, sand or beach.
 const MANGROVE_BIOME: u32 = 0u;
 const MANGROVE_COVER: f32 = 0.95;
+// The map's cover at which a stand starts and closes (`mangroves::MANGROVE_STAND`).
+const MANGROVE_STAND: vec2<f32> = vec2<f32>(0.1, 0.5);
 const MANGROVE_MUD: vec3<f32> = vec3<f32>(0.075, 0.068, 0.052);
 
 // Land use (M5 Task 9). Parcels are PARCEL_M (long by short side, m) scaled independently on each axis per
@@ -1869,7 +1871,7 @@ fn paint(
     surf.canopy = mix(surf.canopy, surf.lush, lush);
     // Mangrove forest on the tidal mud, read unwarped like the riparian green: the map is finer
     // than the climate classes the warp breaks up.
-    let mangrove = tints.y;
+    let mangrove = smoothstep(MANGROVE_STAND.x, MANGROVE_STAND.y, tints.y);
     surf.ground = mix(surf.ground, MANGROVE_MUD, mangrove);
     surf.canopy = mix(surf.canopy, surf.mangrove, mangrove);
     surf.flags.x = mix(surf.flags.x, MANGROVE_COVER, mangrove);

@@ -81,6 +81,7 @@ use crate::vegetation::continent::Continent;
 use crate::vegetation::kinds::plant_variant;
 use crate::vegetation::kinds::{PlantKind, SizeClass};
 use crate::vegetation::lattice::{LatticeCell, TileRect, lattice_cells, seed_unit};
+use crate::vegetation::mangroves;
 use crate::vegetation::mix::{MANGROVES, ground_factor, oasis_trees, plant_mix, variant_height_m};
 use crate::vegetation::params::{MANGROVE_WATER_M, OASIS_RIPARIAN, RIPARIAN_GAIN};
 use crate::voxel::RockFeature;
@@ -442,12 +443,14 @@ pub(crate) fn decide_cell(
     let continent =
         Continent::of_ecology(f.ecology()[i][ECOLOGY_CONTINENT]).unwrap_or(Continent::Unknown);
     (d.biome, d.continent) = (biome, continent);
-    // A share of the cells as the texel's mangrove cover (the texel picked as the categories
-    // are, so the share blends between texels as they do) is mangrove forest: mangroves alone
-    // in the tree class, nothing below them on the mud.
+    // A share of the cells as the stand the texel's mangrove cover makes (the texel picked as
+    // the categories are, so the share blends between texels as they do) is mangrove forest:
+    // mangroves alone in the tree class, nothing below them on the mud.
     let mangrove = era == VegetationEra::Modern
         && seed_unit(seed, STREAM_MANGROVE)
-            < f64::from(ecology_mangrove(f.ecology()[i][ECOLOGY_CONTINENT]));
+            < f64::from(mangroves::stand(ecology_mangrove(
+                f.ecology()[i][ECOLOGY_CONTINENT],
+            )));
     if mangrove && class != SizeClass::Tree {
         return d;
     }
