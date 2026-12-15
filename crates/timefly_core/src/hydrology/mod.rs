@@ -10,6 +10,7 @@
 
 pub mod climate;
 pub mod coastmask;
+mod codec;
 pub mod compare;
 pub mod course_floor;
 pub mod course_lines;
