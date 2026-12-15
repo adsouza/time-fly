@@ -214,10 +214,17 @@ fn texels_on_land_carry_the_forest_map() {
         glacial.sample_texel_in(FieldKind::Inner, centre).forest,
         FOREST_NONE
     );
+    // Both stops carry the stand's height (`vegetation::tree_heights`).
+    let height = forests::texel_height_m(t.forest).expect("the Black Forest's trees");
+    assert!((10.0..50.0).contains(&height), "{height}");
     // The grid keeps them in its forest field.
     let grid = now.finish();
     let i = (64 * 129 + 64) as usize;
-    assert_eq!(grid.inner.forest()[i][3], FOREST_COVER | FOREST_KIND);
+    assert_eq!(
+        forests::of_texel(grid.inner.forest()[i]).1,
+        FOREST_COVER | FOREST_KIND
+    );
+    assert!(forests::texel_height_m(grid.inner.forest()[i]).is_some());
     assert_eq!(grid.inner.forest().len(), grid.inner.elevation_m().len());
     assert_eq!(grid.apron.forest().len(), grid.apron.elevation_m().len());
 }

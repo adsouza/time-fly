@@ -613,6 +613,9 @@ Forest cover and tree types at 1991 and Present: (c) ESA Climate Change
 Initiative - Land Cover led by UCLouvain (2017). ESA CCI Land Cover plant
 functional type maps v2.0.81, 1992 and 2020 (Harper et al. 2023), via the
 CEDA Archive: https://catalogue.ceda.ac.uk/uuid/313854aedcb04a5eb56f711401a87396
+Tree heights: Global canopy height map (c) Meta and World Resources
+Institute, CC BY 4.0 (Tolan et al. 2024, https://doi.org/10.1016/j.rse.2023.113888),
+via AWS open data: https://registry.opendata.aws/dataforgood-fb-forests/
 Mangrove forests: ESA WorldCover 2021 v200 (c) ESA WorldCover project,
 contains modified Copernicus Sentinel data (2021) processed by the ESA
 WorldCover consortium, CC BY 4.0 (https://doi.org/10.5281/zenodo.7254221),

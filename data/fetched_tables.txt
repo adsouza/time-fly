@@ -12,6 +12,7 @@ hydrology/course_floors.bin
 terrain/fine_relief.bin
 vegetation/mangroves.bin
 vegetation/forests.bin
+vegetation/tree_heights.bin
 aviation/fields.json
 culture/sites/pleiades.json
 culture/sites/ohm.json.zst

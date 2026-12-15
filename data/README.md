@@ -63,6 +63,7 @@ bundle check without `--remote-osm`.
 | Small-island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Island shores](#island-shores) | ODbL 1.0, separate database (`hydrology/islands.bin`) | [Island bake](../packaging/bake_islands.py) |
 | Mangrove forests (region vegetation, Holocene) | [ESA WorldCover](https://esa-worldcover.org) 2021 (v200) 10 m mangrove class (Zanaga et al. 2022, doi:10.5281/zenodo.7254221) via [Overture Maps](https://overturemaps.org) base theme `type=land_cover`, release 2026-11-18.0; see [Mangrove forests](#mangrove-forests) | CC BY 4.0 (`vegetation/mangroves.bin`) | [Mangrove bake](../packaging/bake_mangroves.py), fetched by the web build |
 | Forests and their kind of trees (region vegetation, 1991 and Present; kinds through the Holocene) | ESA Climate Change Initiative Land Cover plant functional type maps v2.0.81, 1992 and 2020 (300 m; Harper et al. 2023, doi:10.5285/26a0f46c95ee4c29b5c650b129aab788) from the [CEDA Archive](https://catalogue.ceda.ac.uk/uuid/313854aedcb04a5eb56f711401a87396); see [Forests](#forests) | Free for educational and scientific use with the credit "© ESA Climate Change Initiative - Land Cover led by UCLouvain (2017)" (`vegetation/forests.bin`) | [Forest bake](../packaging/bake_forests.py), fetched by the web build |
+| Tree heights (region vegetation, Holocene) | Meta and World Resources Institute global 1 m canopy height map (Tolan et al. 2024, doi:10.1016/j.rse.2023.113888; imagery mostly 2018–2020), 10° aggregate tiles' `p95` layer from [AWS open data](https://registry.opendata.aws/dataforgood-fb-forests/); see [Tree heights](#tree-heights) | CC BY 4.0, © Meta and World Resources Institute (`vegetation/tree_heights.bin`) | [Tree height bake](../packaging/bake_tree_heights.py), fetched by the web build |
 | Lake island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0, cut at the lake's level with [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA); Toronto's dates cited per piece; see [Lake shores](#lake-shores) | ODbL 1.0, separate database (`hydrology/lake_shores.bin`, `hydrology/lake_shores.json`) | [Lake shore bake](../packaging/bake_lake_shores.py) |
 | Made land (old harbour shores, Zuiderzee polders, Amsterdam's IJ and lakes, New Orleans' lakefront and canals) | Street lines, boundaries and water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) transportation, divisions and base themes, release 2026-11-18.0, dated from the sources each piece names; see [Made land](#made-land) | ODbL 1.0, separate database (`hydrology/made_land.json`) | [Made land trace](../packaging/trace_made_land.py), [polders](../packaging/trace_polders.py), [islands](../packaging/trace_islands.py), [canals](../packaging/trace_canals.py), [districts](../packaging/trace_districts.py), [Amsterdam](../packaging/trace_amsterdam.py), [New Orleans](../packaging/trace_new_orleans.py) |
 | Gorges cut at dams (Black Canyon at the Hoover Dam; the reservoir table's canyon dams) | Water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; Copernicus GLO-30 and GLO-90 DEMs; Bureau of Reclamation river levels; Global Dam Watch v1.0; see [Gorges at dams](#gorges-at-dams) | ODbL 1.0, separate database (`hydrology/gorges.json`); GLO-30/GLO-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the EU and ESA; Global Dam Watch CC BY 4.0 | Hand-run survey (Black Canyon), [dam gorges](../packaging/bake_dam_gorges.py) |
@@ -740,6 +741,37 @@ forest field (`timefly_core::vegetation::forests`):
   terrain turns the canopy toward the conifers' or the broadleaf green as that share passes or
   falls short of the biome's own. Older stops keep the climate and HYDE for how much forest
   stands; a kind of forest follows its climate and soil more than its clearing.
+
+## Tree heights
+
+The [tree height map](vegetation/tree_heights.bin) is Meta and the World Resources Institute's
+global canopy height map (Tolan et al. 2024, Remote Sensing of Environment 300, 113888,
+doi:10.1016/j.rse.2023.113888; CC BY 4.0, © Meta and World Resources Institute), a 1 m map of
+tree heights estimated from Maxar imagery (mostly 2018–2020) by a model trained on airborne and
+GEDI lidar. Its 10° aggregate tiles on AWS open data
+(`s3://dataforgood-fb-data/forests/v1/alsgedi_global_v6_float_epsg4326_v3_10deg/`, 365 tiles of
+40,000 × 40,000 pixels, about 28 m) give each pixel statistics of the 1 m heights inside it;
+the bake reads the `p95` layer, each pixel's 95th percentile height, which sees the crowns rather
+than the gaps between them (the `avg` layer puts the central Amazon's stands near 21 m, the
+`p95` layer near 24–27 m).
+
+The bake (`uv run --script packaging/bake_tree_heights.py --reduce CELLS_DIR`, then `--pack
+CELLS_DIR data/vegetation/tree_heights.bin`) reads 8 of each 60″ cell's 67 rows of pixels across
+its middle, over HTTP ranges (the 189 GB of tiles never land on disk), and finds per cell the
+90th percentile height of the sampled pixels 3 m or taller, the height of the stand's taller
+trees (none where fewer than 20 sampled pixels hold trees). The table keeps one byte per 120″
+cell (3.7 km; heights change slowly, and 60″ cells would take four times the bytes): the mean of
+its 60″ cells with trees in whole metres, 0 where none has. Tiles of 1° hold 30 × 30 cells, zstd
+level 19; tiles with no tree are left out. Output 4,973,697 bytes in 16,519 tiles, sha256
+c6c76244c168be1a18d036f3ea08dfe37cd85b69b870f4d2bdd3501bb48817e6, baked 2026-12-15.
+
+The region generator reads the map at every Holocene texel into the forest field's flags byte
+(its trees' height in whole metres above the flags, up to 63 m;
+`timefly_core::vegetation::forests::texel_height_m`). A stand's height follows its climate and
+soil more than its clearing, so every Holocene stop reads the one map, as the forests' kinds do.
+Where a texel carries a height, plant placement draws a Modern tree's height from 0.6 to 1.05
+times the map's stand height at the tree's own place (so overlapping regions grow the same
+tree), whatever its kind's own range.
 
 ## Lake shores
 
