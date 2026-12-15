@@ -81,6 +81,28 @@ fn texels_carry_cover_at_map_stops_and_kind_through_the_holocene() {
     assert_eq!(of_texel(texel(age(1776), 48.3, 1.8)).1, 0);
 }
 
+/// A texel carries its trees' height above the flags at every Holocene stop, whatever the
+/// flags; the flags read back without it.
+#[test]
+fn texels_carry_the_trees_height_through_the_holocene() {
+    use crate::vegetation::tree_heights;
+    let (lat, lon) = (48.2, 8.2);
+    let want = tree_heights::at(lat, lon)
+        .expect("the Black Forest's trees")
+        .round();
+    for stop in [PRESENT, age(1776), YearsBp(9_000.0)] {
+        let t = texel(stop, lat, lon);
+        assert_eq!(texel_height_m(t), Some(want), "{stop:?}");
+        assert_eq!(of_texel(t).1 & !FOREST_FLAG_BITS, 0);
+    }
+    assert_eq!(texel_height_m(texel(YearsBp(20_000.0), lat, lon)), None);
+    // Tall stands clamp to what the byte holds.
+    let tall = [0, 0, 0, FOREST_COVER | (u8::MAX << FOREST_HEIGHT_SHIFT)];
+    assert_eq!(texel_height_m(tall), Some(FOREST_HEIGHT_MAX_M));
+    assert_eq!(of_texel(tall).1, FOREST_COVER);
+    const { assert!(FOREST_HEIGHT_MAX_M >= 60.0) };
+}
+
 /// The open share falls to none at a closed forest, and a cell's mean lies between its
 /// texels' shares.
 #[test]

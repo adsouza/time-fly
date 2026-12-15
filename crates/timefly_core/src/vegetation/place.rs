@@ -24,7 +24,8 @@
 //! 3. **The kind** by its share, from another seed stream (in the Americas' hot deserts, where
 //!    the riparian byte reaches `OASIS_RIPARIAN`, the oasis trees: fan palms; ruling R9-2), and
 //!    its height uniformly in the kind's range from a third (a barrel cactus's own range,
-//!    [`variant_height_m`], by the variant the plant draws); the yaw from a fourth.
+//!    [`variant_height_m`], by the variant the plant draws; a Modern tree where the tree height
+//!    map knows its stand, round the stand's height, [`stand_heights`]); the yaw from a fourth.
 //! 4. **Water.** A point in drawn water (`blended_surface_m > blended_height_m + 0.05`) grows
 //!    nothing, nor does a point the swash washes over at the top of its waves
 //!    ([`swash_crest_m`] above 0), but for the shore plants below. Trees leave half their height plus two metres clear of the river bank.
@@ -88,6 +89,7 @@ use crate::vegetation::mix::{
     plant_mix, variant_height_m,
 };
 use crate::vegetation::params::{MANGROVE_WATER_M, OASIS_RIPARIAN, RIPARIAN_GAIN};
+use crate::vegetation::tree_heights;
 use crate::voxel::RockFeature;
 use crate::voxel::place::{RockField, features_near};
 
@@ -105,6 +107,10 @@ pub const STREAM_HEIGHT: u32 = 4;
 pub const STREAM_YAW: u32 = 5;
 const STREAM_BULRUSH: u32 = 6;
 const STREAM_MANGROVE: u32 = 7;
+/// Where the tree height map knows a stand's height (its taller trees'), its trees stand this
+/// share of it, from the understorey's younger trees to a few emergents above it
+/// ([`stand_heights`]).
+pub const STAND_HEIGHT_SHARES: [f32; 2] = [0.6, 1.05];
 /// Which field (inner or apron) the categories come from, by the blend weight...
 pub use crate::spatial::{STREAM_FIELD, STREAM_TAP};
 use crate::spatial::{blended_byte, pick_texel};
@@ -410,6 +416,33 @@ fn mapped_forest(
     Some(forests::of_texel(texel)).filter(|&(_, flags)| flags != 0)
 }
 
+/// The height range (m) a plant of `class` in `era` at `dir` draws from: where its texel carries
+/// the tree height map's stand ([`forests::texel_height_m`]), a tree in the Modern era takes
+/// [`STAND_HEIGHT_SHARES`] of the map's stand height at the plant's own place (not the texel's,
+/// so overlapping regions grow the same tree), whatever its kind's own `range`; otherwise
+/// `range`.
+fn stand_heights(
+    range: [f32; 2],
+    texel: [u8; 4],
+    dir: crate::geo::RenderDir,
+    class: SizeClass,
+    era: VegetationEra,
+) -> [f32; 2] {
+    if class != SizeClass::Tree
+        || era != VegetationEra::Modern
+        || forests::texel_height_m(texel).is_none()
+    {
+        return range;
+    }
+    let (lat, lon) = crate::geo::geo_to_latlon(crate::geo::render_to_geo(dir));
+    match tree_heights::at(lat, lon) {
+        Some(stand) => {
+            STAND_HEIGHT_SHARES.map(|share| share * stand.min(forests::FOREST_HEIGHT_MAX_M))
+        }
+        None => range,
+    }
+}
+
 /// The trees of `mix` where the forest map holds a forest: a biome whose climate grows few
 /// trees grows as many as the map's cover asks (a forest biome's open ground is thinned by the
 /// land use's clearing instead).
@@ -628,7 +661,11 @@ pub(crate) fn decide_cell(
         d.near_water = Some(true);
         (PlantKind::Bulrush, [1.2, 2.2])
     } else {
-        (entry.kind, variant_height_m(entry, plant_variant(seed)))
+        let range = variant_height_m(entry, plant_variant(seed));
+        (
+            entry.kind,
+            stand_heights(range, f.forest()[i], cell.dir, class, era),
+        )
     };
     d.kind = Some(kind);
     let height_m = lo + (hi - lo) * seed_unit(seed, STREAM_HEIGHT) as f32;
