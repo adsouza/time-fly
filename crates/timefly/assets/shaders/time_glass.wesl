@@ -84,9 +84,10 @@ fn era_albedo(older: bool, d: vec3<f32>) -> vec3<f32> {
 fn globe_rgb(q: vec2<f32>, older: bool, spin: f32) -> vec3<f32> {
     let r2 = min(dot(q, q), 1.0);
     let n = vec3<f32>(q.x, -q.y, sqrt(1.0 - r2));
-    // Tip the north pole toward the viewer, then turn about it.
-    let y = n.y * cos(TILT) - n.z * sin(TILT);
-    let z = n.y * sin(TILT) + n.z * cos(TILT);
+    // Tip the north pole toward the viewer (the disc's centre looks at 23.5° N, where most land
+    // and the ice ages' northern sheets are), then turn about it.
+    let y = n.y * cos(TILT) + n.z * sin(TILT);
+    let z = n.z * cos(TILT) - n.y * sin(TILT);
     let d = vec3<f32>(n.x * cos(spin) + z * sin(spin), y, z * cos(spin) - n.x * sin(spin));
     let light = normalize(vec3<f32>(-0.45, 0.55, 0.7));
     let lit = 0.3 + 0.7 * max(dot(n, light), 0.0);
