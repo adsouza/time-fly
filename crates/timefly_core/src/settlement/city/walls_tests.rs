@@ -2,7 +2,7 @@ use super::*;
 use crate::geo::latlon_to_geo;
 use crate::region::grid::{Field, RegionSpec};
 use crate::region::{APRON_SIZE_M, REGION_SIZE_M};
-use crate::settlement::footprint::CELL_M;
+use crate::settlement::city::footprint::CELL_M;
 
 /// A dry, flat region at `[lat, lon]` in calendar `year`.
 fn flat_grid(lat: f64, lon: f64, year: i32) -> RegionGrid {
@@ -325,8 +325,10 @@ fn print_walls() {
 fn every_traced_section_belongs_to_a_wall_in_the_table() {
     let (walls, sections) = traced();
     assert_eq!(walls.len(), 39);
-    let all = Sections::parse(include_bytes!("../../../../data/culture/cities/walls.tfl"))
-        .expect("baked walls");
+    let all = Sections::parse(include_bytes!(
+        "../../../../../data/culture/cities/walls.tfl"
+    ))
+    .expect("baked walls");
     assert_eq!(sections.len(), all.sections().len());
     for (i, w) in walls.iter().enumerate() {
         assert!(

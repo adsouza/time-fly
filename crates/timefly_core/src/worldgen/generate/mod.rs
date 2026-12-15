@@ -2026,7 +2026,7 @@ pub async fn finalize_grid_sliced(
         crate::landmarks::canals::grade(grid, courses);
     }
     checkpoint.checkpoint().await;
-    crate::settlement::footprint::lay(grid, crate::settlement::recorded::shipped_cities());
+    crate::settlement::city::lay(grid, crate::settlement::recorded::shipped_cities());
     crate::works::clear_airport_grounds(grid);
     checkpoint.checkpoint().await;
     crate::region::strata::lay(grid);

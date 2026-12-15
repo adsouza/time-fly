@@ -10,7 +10,7 @@ Overture Maps buildings theme (OpenStreetMap's buildings, with Microsoft's and U
 heights where OSM has none) inside the plan's division (Manhattan: New York County, its
 largest piece, so Liberty and Ellis Islands stay out), and sums them on the plan's grid of
 `cell_m` squares: how much of each square buildings cover, and the footprint-weighted median,
-90th-percentile and highest height. The game (`timefly_core::settlement::skyline`) lays its
+90th-percentile and highest height. The game (`timefly_core::settlement::city::skyline`) lays its
 own generic blocks and towers on the street grid and reads their heights from these cells, so
 towers stand where Manhattan's do and lower blocks between.
 
@@ -448,7 +448,7 @@ def bake(plan, cache):
 
 def _plan_lines(plan, key, pitch_key, lo, hi):
     """A plan's line positions (m) along `key` within [lo, hi], past either end of its list
-    more at `pitch_key` (as timefly_core::settlement::skyline)."""
+    more at `pitch_key` (as timefly_core::settlement::city::skyline)."""
     lines = list(plan[key])
     pitch = plan[pitch_key]
     while lines[0] > lo:

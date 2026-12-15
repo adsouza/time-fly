@@ -1,5 +1,6 @@
 use proptest::prelude::*;
 
+use super::city::{fabric, footprint, harappan, walls};
 use super::layout::{FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, FORM_STEPPED};
 use super::sites::{
     Ground, Refusal, decide_cell, ground_at, lattice_tier, place_documented, seed_unit_at,
@@ -973,11 +974,11 @@ fn cities_are_laid_out_on_the_harappan_plan() {
         .collect();
     assert_eq!(mounds.len(), 1);
     let mound = mounds[0];
-    assert!((mound.height_m - city::MOUND_HEIGHT_M).abs() < 1e-6);
+    assert!((mound.height_m - harappan::MOUND_HEIGHT_M).abs() < 1e-6);
     let on: Vec<_> = l
         .buildings
         .iter()
-        .filter(|b| city::stands_on(mound, b))
+        .filter(|b| harappan::stands_on(mound, b))
         .collect();
     // The four halls and houses along the citadel's street, all inside its edge.
     assert!(on.len() >= 10, "{}", on.len());
@@ -985,8 +986,8 @@ fn cities_are_laid_out_on_the_harappan_plan() {
         for [x, z] in b.footprint.corners() {
             let [u, v] = mound.footprint.to_local(x, z);
             assert!(
-                u.abs() <= mound.footprint.half[0] - city::MOUND_EDGE_M + 1e-6
-                    && v.abs() <= mound.footprint.half[1] - city::MOUND_EDGE_M + 1e-6,
+                u.abs() <= mound.footprint.half[0] - harappan::MOUND_EDGE_M + 1e-6
+                    && v.abs() <= mound.footprint.half[1] - harappan::MOUND_EDGE_M + 1e-6,
                 "{b:?}"
             );
         }
@@ -995,7 +996,7 @@ fn cities_are_laid_out_on_the_harappan_plan() {
     let town: Vec<_> = l
         .buildings
         .iter()
-        .filter(|b| b.form != layout::FORM_MOUND && !city::stands_on(mound, b))
+        .filter(|b| b.form != layout::FORM_MOUND && !harappan::stands_on(mound, b))
         .collect();
     let mean_x = town.iter().map(|b| b.footprint.centre[0]).sum::<f64>() / town.len() as f64;
     assert!(mound.footprint.centre[0] < mean_x - 200.0);
@@ -1070,7 +1071,7 @@ fn a_citys_footprints_and_paths_hold_together() {
             }
         }
         for b in &l.buildings {
-            if b.form != layout::FORM_MOUND && !city::stands_on(&mound, b) {
+            if b.form != layout::FORM_MOUND && !harappan::stands_on(&mound, b) {
                 assert!(!overlap(&mound.footprint, &b.footprint, 1e-6), "{b:?}");
             }
         }
@@ -4508,14 +4509,14 @@ fn a_chola_town_rings_its_temple_with_car_streets() {
 #[test]
 fn a_bazaar_citys_districts_raise_their_own_temples_alone() {
     use super::architecture::{Design, regional_layout};
-    use super::fabric::{DISTRICT_CELLS, District, Surface, temples_held};
+    use super::city::fabric::{DISTRICT_CELLS, District, Surface, temples_held};
     use super::layout::MATERIAL_MONUMENT;
     let district = District {
         mask: (1 << (DISTRICT_CELLS * DISTRICT_CELLS)) - 1,
         core: 200,
-        cell_m: super::footprint::CELL_M as f32,
+        cell_m: super::city::footprint::CELL_M as f32,
         turn: 0.0,
-        per_ha: super::footprint::density_per_ha(Style::TempleTown) as f32,
+        per_ha: super::city::footprint::density_per_ha(Style::TempleTown) as f32,
         main: Surface::Earth,
         lanes: Surface::Earth,
         temple: None,
@@ -4566,13 +4567,13 @@ fn a_bazaar_citys_districts_raise_their_own_temples_alone() {
 #[test]
 fn a_ringed_citys_temple_district_alone_raises_the_vimana_and_gopuram() {
     use super::architecture::{Design, regional_layout};
-    use super::fabric::{DISTRICT_CELLS, District, Surface};
+    use super::city::fabric::{DISTRICT_CELLS, District, Surface};
     let district = |temple: [f32; 2]| District {
         mask: (1 << (DISTRICT_CELLS * DISTRICT_CELLS)) - 1,
         core: 200,
-        cell_m: super::footprint::CELL_M as f32,
+        cell_m: super::city::footprint::CELL_M as f32,
         turn: 0.0,
-        per_ha: super::footprint::density_per_ha(Style::TempleTown) as f32,
+        per_ha: super::city::footprint::density_per_ha(Style::TempleTown) as f32,
         main: Surface::Earth,
         lanes: Surface::Earth,
         temple: Some(temple),
@@ -4824,11 +4825,11 @@ fn ohm_mapped_expansion_changes_the_same_ground_across_regions() {
             |_| 60.,
             YearsBp::of_year(year),
         );
-        super::footprint::footprints(&grid, &[])
+        super::city::footprint::footprints(&grid, &[])
             .into_iter()
             .filter(|fp| {
                 fp.name == "Kazimierz"
-                    && super::footprint::covers(std::slice::from_ref(fp), added, 0.)
+                    && super::city::footprint::covers(std::slice::from_ref(fp), added, 0.)
             })
             .count()
     };

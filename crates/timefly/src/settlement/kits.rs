@@ -714,7 +714,7 @@ mod tests {
     /// under dark roofs; its towers and flats are the metro's.
     #[test]
     fn dense_cities_build_pale_flat_roofed_walk_ups() {
-        use timefly_core::settlement::fabric::DENSE_FAMILY;
+        use timefly_core::settlement::city::fabric::DENSE_FAMILY;
         use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_STEPPED};
         let t = shipped_kits();
         let dense = t.family(t.kits.for_family(DENSE_FAMILY));

@@ -30,7 +30,7 @@
 //!   across the plaza ([`SPHERE_DIAMETER_M`]); Tairona towns are rows of round houses along the
 //!   slope (the shell sets each on its own stone terrace). A landmark takes the place of one house, only in a town of at
 //!   least `LANDMARK_MIN_BUILDINGS` buildings.
-//! - **Chosen cities** ([`super::city`]): a citadel mound to the west with the great
+//! - **Chosen cities** ([`super::city::harappan`]): a citadel mound to the west with the great
 //!   buildings on it, and a lower town of superblocks split by uneven lanes into houses of
 //!   every size, wall to wall (the Harappan cities, the only ones in the table so far).
 //! - **Camps:** shelters round a hearth, in a ring, a crescent or a loose cluster by the seed,
@@ -56,7 +56,7 @@ pub const FORM_SHELTER: FormId = FormId(2);
 /// pyramid or a platform mound.
 pub const FORM_STEPPED: FormId = FormId(3);
 /// A raised mound of mud brick behind a battered baked-brick revetment, flat on top: a
-/// Harappan city's citadel ([`super::city`]), the buildings on it seated on its top.
+/// Harappan city's citadel ([`super::city::harappan`]), the buildings on it seated on its top.
 pub const FORM_MOUND: FormId = FormId(4);
 /// A stone sphere resting on the ground, as wide as it is tall: the Diquís spheres
 /// ([`Style::Spheres`]).
@@ -141,11 +141,11 @@ pub struct Layout {
     pub fields: Vec<FieldPatch>,
     /// Where its boats moor, for a village or town at water ([`super::sites::add_landing`]).
     pub landing: Option<Landing>,
-    /// A city district's middle band ([`super::fabric`]): one box per street block over its
+    /// A city district's middle band ([`super::city::fabric`]): one box per street block over its
     /// houses, drawn in their place where they are too far to draw one by one.
     pub masses: Vec<Building>,
-    /// Its playgrounds' parks ([`super::playgrounds`]): a city district's, or a suburb's.
-    pub playgrounds: Vec<super::playgrounds::Playground>,
+    /// Its playgrounds' parks ([`super::city::playgrounds`]): a city district's, or a suburb's.
+    pub playgrounds: Vec<super::city::Playground>,
 }
 
 /// A settlement's landing (site-local): the shore point where water a boat can lie in begins,
@@ -769,17 +769,11 @@ fn landmarks(g: &Grid, tier: Tier, n: usize, pitch: [f64; 2]) -> (Vec<Landmark>,
 
 /// The layout of `site` (module docs).
 pub fn layout(site: &Site) -> Layout {
-    if let super::SiteOrigin::Skyline(d) = site.origin {
-        return super::skyline::layout(d, site.centre);
-    }
-    if let super::SiteOrigin::Fabric(d) = site.origin {
-        return super::fabric::layout(d, site);
+    if let Some(layout) = super::city::layout(site) {
+        return layout;
     }
     if site.tier == Tier::Camp {
         return camp(site);
-    }
-    if site.city && site.buildings >= super::city::CITY_MIN_BUILDINGS {
-        return super::city::city(site, site.buildings as usize);
     }
     if matches!(site.style, Style::Ring | Style::Spheres) {
         return ring(site);

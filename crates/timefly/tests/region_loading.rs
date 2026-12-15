@@ -4456,7 +4456,7 @@ fn playground_spots() {
             );
         }
         let best = spots.iter().min_by(|a, b| {
-            let off = |p: &&timefly_core::settlement::playgrounds::Playground| {
+            let off = |p: &&timefly_core::settlement::city::playgrounds::Playground| {
                 (p.park.centre[0].hypot(p.park.centre[1]) - PLAY_SHOT_M).abs()
             };
             off(a).total_cmp(&off(b))

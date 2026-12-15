@@ -1,4 +1,4 @@
-//! A chosen city's plan (documented sites of [`CITY_HA`](super::params::CITY_HA) or more; every
+//! A chosen city's plan (documented sites of [`CITY_HA`](crate::settlement::params::CITY_HA) or more; every
 //! one in the shipped table is Harappan): the plan of Mohenjo-daro and Harappa, scaled to the
 //! site's building count (Marshall 1931; Mackay 1938; Jansen 1993; Kenoyer 1998).
 //!
@@ -20,12 +20,12 @@
 //!
 //! Like every layout it reads no ground and is a pure function of the site.
 
-use super::Site;
-use super::layout::{
+use crate::settlement::Site;
+use crate::settlement::layout::{
     Building, FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_MOUND, FieldPatch, Layout,
     MATERIAL_BAKED_BRICK, OrientedRect, Path,
 };
-use super::sites::seed_unit_at;
+use crate::settlement::sites::seed_unit_at;
 use std::f64::consts::{FRAC_PI_2, PI};
 
 /// The fewest buildings a city's plan needs; a smaller "city" takes the town grid.
@@ -676,7 +676,7 @@ pub fn city(site: &Site, n: usize) -> Layout {
         .map(|[x, z]| x.hypot(z))
         .fold(0.0, f64::max);
     let fields = if site.farming {
-        super::layout::fields(site, extent + 40.0)
+        crate::settlement::layout::fields(site, extent + 40.0)
     } else {
         Vec::<FieldPatch>::new()
     };
