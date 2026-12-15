@@ -217,6 +217,8 @@ LAYER_SEAMS = {
     # creature's body, and the globe's drawn height.
     "fly_camera/chase.rs": {"terrain"},
     "fly_camera/mod.rs": {"creature", "scene", "terrain"},
+    # The fly's step also collides with the survey chunks, buildings and landmarks along its path.
+    "fly_camera/path.rs": {"scene"},
     "globe_flight.rs": {"creature", "globe", "scene", "terrain"},
     # The launch flags pick a place on the loaded globe.
     "region/launch.rs": {"scene"},
@@ -273,6 +275,23 @@ UNTYPED_PARAMS = re.compile(
 )
 UNTYPED_PARAM_DIRS = ("landmarks/", "railways", "settlement/", "region/")
 UNTYPED_PARAM_FILES = ("landmarks/blocks.rs",)
+
+# Presentation reads where the fly is through `application::flight::FlyEye`, the read side of the
+# flight's write model `FlyState`, never `FlyState` itself (review 3, F9).
+FLY_WRITE_MODEL = re.compile(r"\bFlyState\b")
+
+# The region job and the terrain report through domain events, each logged by the logger
+# registered with it (spec §20, review 3 F9): no hand-written `info!`, `warn!` or `error!` in
+# them outside their event files. `debug!` and `trace!` stay, as traces.
+EVENT_LOGGED = ("region/job.rs", "terrain/")
+EVENT_LOGGERS = {
+    "region/job_events.rs",
+    "terrain/events.rs",
+    # `TerrainParams::new` warns of a grid whose texels are not whole cells: a constructor, not
+    # a system, so it has nothing to send an event through.
+    "terrain/material.rs",
+}
+LOUD_LOG = re.compile(r"\b(?:(?:tracing|log|bevy::log)::)?(?:info|warn|error)!")
 
 # Presentation modules import each other freely, but not both ways: a pair that imports each
 # other is one module split in two, or shares a piece that belongs in a module of its own (review
@@ -662,6 +681,16 @@ def violations(core_root=CORE, app_root=APP, flow_root=FLOW, check_shell_modules
             ):
                 for raw in UNTYPED_PARAMS.finditer(source):
                     yield f"{relative}: `{raw.group()}` reads landmark params untyped; build from the core's Params"
+            if (
+                crate == app_root
+                and relative.as_posix().startswith(EVENT_LOGGED)
+                and relative.as_posix() not in EVENT_LOGGERS
+            ):
+                for found in sorted(set(LOUD_LOG.findall(source))):
+                    yield f"{relative} logs by hand ({found}); send a domain event with its own logger"
+            if crate == app_root and module in PRESENTATION and not path.stem.endswith("_tests"):
+                if FLY_WRITE_MODEL.search(source):
+                    yield f"{relative} reads FlyState; read the fly through application::flight::FlyEye"
             if crate == app_root:
                 for state, allowed in WRITERS.items():
                     if relative.as_posix() in allowed:
@@ -872,6 +901,15 @@ def check_negative_examples():
         (app / "src/airports.rs").write_text("use crate::art::Palette;")
         (app / "src/art.rs").write_text("fn hangar() -> crate::airports::Hangar { todo!() }")
         (app / "src/scene.rs").write_text("use crate::ships::Hull;")
+        (app / "src/terrain").mkdir()
+        (app / "src/terrain/patches.rs").write_text(
+            "fn plan() { debug!(\"traced\"); bevy::log::warn!(\"loud\"); } "
+            "#[cfg(test)] mod tests { fn t() { info!(\"test\"); } }"
+        )
+        (app / "src/terrain/events.rs").write_text("fn log(e: &E) { info!(\"logged\"); }")
+        (app / "src/sky.rs").write_text(
+            "fn glow(fly: Res<FlyState>) {} #[cfg(test)] mod tests { fn t(f: FlyState) {} }"
+        )
         (app / "src/braces.rs").write_text(
             "#[cfg(test)] mod tests { fn t() { let open = \"{\"; let c = '{'; /* { */ } } "
             "fn go(next: ResMut<NextState< crate::region::RegionState >>) {}"
@@ -935,6 +973,8 @@ def check_negative_examples():
             "railways.rs cannot import bench; a bench drives the game, the game never reads it",
             "presentation modules airports and art import each other; move what they share into scene",
             "scene imports ships; the shared module imports no feature (move the piece into it)",
+            "sky.rs reads FlyState; read the fly through application::flight::FlyEye",
+            "terrain/patches.rs logs by hand (bevy::log::warn!); send a domain event with its own logger",
             "landmarks/towers.rs: `Map<String, Value>` reads landmark params untyped; build from the core's Params",
             "landmarks/towers.rs: `.params[` reads landmark params untyped; build from the core's Params",
             "landmarks/towers.rs: `.params.get(` reads landmark params untyped; build from the core's Params",

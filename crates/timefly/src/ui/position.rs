@@ -39,7 +39,7 @@ pub use crate::application::position::*;
 use crate::scene::fonts::FontRole;
 
 #[cfg(test)]
-use crate::fly_camera::{FlyState, chase_look_pitch_deg};
+use crate::fly_camera::chase_look_pitch_deg;
 
 #[cfg(test)]
 use crate::globe_flight::{GlobeFlightState, GlobeLook};
@@ -324,6 +324,7 @@ fn set_text(text: &mut Mut<Text>, value: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::fly_camera::FlyState;
     use bevy::time::TimeUpdateStrategy;
     use timefly_core::geo::{geo_to_render, latlon_to_geo};
 

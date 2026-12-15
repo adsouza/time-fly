@@ -29,8 +29,6 @@
 //! 45 m of the fly, far more than a step reaches.
 
 pub(crate) mod mobile;
-mod path;
-pub(crate) use path::FlightPath;
 
 use std::sync::Arc;
 
@@ -84,9 +82,12 @@ pub struct BoxObstacles(pub Arc<Vec<Arc<[Obstacle]>>>);
 #[derive(Component)]
 pub(crate) struct SurveyObstacles {
     pub(crate) obstacles: Vec<Obstacle>,
-    lo: DVec2,
-    hi: DVec2,
-    top_m: f64,
+    /// The chunk's bounds along the ground, padded by [`OBSTACLE_REACH_M`] and each
+    /// obstacle's extent (region-local `(x, z)`).
+    pub(crate) lo: DVec2,
+    pub(crate) hi: DVec2,
+    /// The highest top among its obstacles (m).
+    pub(crate) top_m: f64,
 }
 
 impl SurveyObstacles {

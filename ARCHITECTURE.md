@@ -112,6 +112,10 @@ These come from the design spec (§19 and §20) and are followed throughout:
   `DiagnosticsAppExt` unless `QUIET_MESSAGES` names it, every `AssetLoader::load` is
   instrumented, and file writes, file reads and downloads outside `storage`, diagnostics and
   the headless tools sit in an instrumented function (`FILE_WRITERS`, `FILE_READERS`).
+  The region job and the terrain report through their own events (`region::job_events`:
+  `RegionDataFallback`, `RegionJobProgress`, `RegionGenerationMetrics`; `terrain::events`),
+  so the checker refuses a hand-written `info!`, `warn!` or `error!` there (`EVENT_LOGGED`);
+  `debug!` traces stay.
 
 ## Ownership and dependency checks
 
@@ -182,7 +186,9 @@ Shared state has one writer each, listed in the checker's `WRITERS`. A second wr
 through its owner's writer `SystemParam` (`GlobeTimeWriter`, `FlyPlacer`, `ThrottleControl`) or a
 command message (`TimeSelectionRequested`: the slider picks a time, navigation decides whether it
 queues or applies). The HUD reads read models (`FlyPlace`, `FlyMotion`, `MeasuredSpeeds`,
-`NavigationNotices`), never the flight or navigation state.
+`NavigationNotices`), never the flight or navigation state. The rest of presentation reads where
+the fly is through `application::flight::FlyEye` (a `FlySpot`), never `FlyState`; the checker
+refuses `FlyState` in a presentation module outside its tests.
 
 A system gathers what it needs from the ECS, hands it to a decide fn that tests reach without an
 `App` (`wildlife::survey::decide`, `flight_input::decide_intent`, `pools::Tier::slot`,

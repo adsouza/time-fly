@@ -19,9 +19,10 @@ use timefly_core::region::grid::RegionGrid;
 use timefly_core::settlement::documented::historical_centres;
 use timefly_core::terrain::blended_surface_m;
 
+use crate::application::flight::FlyEye;
 use crate::application::position::{FlyPlace, ShotWorld};
 use crate::cloud::CloudDensity;
-use crate::fly_camera::{FlyState, flight_surface_m};
+use crate::fly_camera::flight_surface_m;
 use crate::render_origin::RenderOrigin;
 use crate::scene::FLY_LAYER;
 use crate::terrain::TerrainScene;
@@ -189,7 +190,7 @@ type GlobeCameraFilter = (With<GlobeCamera>, Without<MarkerBatch>);
 fn update(
     place: Res<FlyPlace>,
     scene: Option<Res<TerrainScene>>,
-    fly: Res<FlyState>,
+    fly: FlyEye,
     origin: Res<RenderOrigin>,
     cloud: Res<CloudDensity>,
     cameras: Query<(&Camera, &Transform), GlobeCameraFilter>,
@@ -204,6 +205,9 @@ fn update(
         &mut Visibility,
     )>,
 ) {
+    let Some(fly) = fly.spot() else {
+        return;
+    };
     let sections = wall.sections();
     for (mut batch, mut mesh, material, mut transform, mut visibility) in &mut batches {
         let Some(place) = place.0.filter(|p| {

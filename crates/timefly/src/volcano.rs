@@ -2,7 +2,8 @@
 mod geyser;
 mod lava;
 
-use crate::fly_camera::{FlyState, FlySystems};
+use crate::application::flight::FlyEye;
+use crate::fly_camera::FlySystems;
 use crate::scatter::ScatterAnchor;
 use crate::scene::TERRAIN_LAYER;
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
@@ -285,11 +286,12 @@ fn lava_surface(radius: f32) -> Mesh {
 fn sync(
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
-    fly: Option<Res<FlyState>>,
+    fly: FlyEye,
     mut effects: Local<Effects>,
     (mut meshes, mut materials): (ResMut<Assets<Mesh>>, ResMut<Assets<StandardMaterial>>),
     (sun, mut transforms, time): (Query<&DirectionalLight>, Query<&mut Transform>, Res<Time>),
 ) {
+    let fly = fly.spot();
     if scene
         .as_ref()
         .is_none_or(|s| !effects.grid.ptr_eq(&Arc::downgrade(&s.grid)))

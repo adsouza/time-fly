@@ -80,6 +80,7 @@
 
 mod chase;
 mod landing;
+mod path;
 mod step;
 
 use bevy::math::{DQuat, DVec3};
@@ -299,7 +300,7 @@ fn step_fly(
     intent: Res<FlightIntent>,
     mut fly: ResMut<FlyState>,
     near: Option<Res<NearObstacles>>,
-    path: crate::scene::obstacles::FlightPath,
+    path: path::FlightPath,
     mut bumps: MessageWriter<FlyBumped>,
     mut throttles: ThrottleControl,
     mut limits: ResMut<ThrottleLimits>,

@@ -12,8 +12,9 @@ use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::vegetation::kinds::SizeClass;
 use timefly_core::vegetation::place::class_tile_m;
 
+use crate::application::flight::FlyEye;
 use crate::boulders::RegionBoulders;
-use crate::fly_camera::{FlyState, FlySystems};
+use crate::fly_camera::FlySystems;
 use crate::plants::tiles::{PlacedTile, PlantTiles};
 use crate::scatter::ScatterInstance;
 use crate::scene::obstacles::{
@@ -157,7 +158,7 @@ type OtherObstacles<'w> = (
 /// Rebuilds [`NearObstacles`] when the fly has moved [`OBSTACLE_REBUILD_M`] or the tiles near it
 /// changed (module docs); empties it with no fly or no tiles.
 fn update_near_obstacles(
-    fly: Option<Res<FlyState>>,
+    fly: FlyEye,
     tiles: Option<Res<PlantTiles>>,
     rocks: Option<Res<RegionBoulders>>,
     roads: Query<(Entity, &SurveyObstacles)>,
@@ -165,6 +166,7 @@ fn update_near_obstacles(
     mut build: ResMut<ObstacleBuild>,
     (mut near, mut tops): (ResMut<NearObstacles>, ResMut<NearTreeTops>),
 ) {
+    let fly = fly.spot();
     let (Some(fly), Some(tiles)) = (fly, tiles) else {
         if !near.0.is_empty() {
             near.0.clear();

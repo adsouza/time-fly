@@ -31,7 +31,7 @@ use timefly_core::terrain::{LodSettings, curvature_drop_m, drawn_ground_m};
 use super::models::{FULL_RANGE_M, Lod, MID_RANGE_M, Model};
 use super::walls::piece_model;
 use super::{COLLIDER_RANGE_M, material};
-use crate::application::flight::FlyState;
+use crate::application::flight::FlyEye;
 use crate::scatter::ScatterAnchor;
 use crate::scene::TERRAIN_LAYER;
 use crate::scene::obstacles::LandmarkObstacles;
@@ -259,12 +259,13 @@ fn upload(model: &Model, meshes: &mut Assets<Mesh>) -> ColourMeshes {
 pub(super) fn sync(
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
-    fly: Option<Res<FlyState>>,
+    fly: FlyEye,
     (mut meshes, mut materials): (ResMut<Assets<Mesh>>, ResMut<Assets<StandardMaterial>>),
     mut state: Local<WallScene>,
     mut obstacles_out: ResMut<LandmarkObstacles>,
     wall: WallData,
 ) {
+    let fly = fly.spot();
     let s = &mut *state;
     // The region's pieces are cut once the wall has loaded.
     let Some(sections) = wall.sections() else {

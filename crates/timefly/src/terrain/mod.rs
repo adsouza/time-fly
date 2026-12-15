@@ -30,6 +30,7 @@
 pub mod clearings;
 mod coarse_paint;
 mod estuaries;
+pub mod events;
 pub mod landing_mark;
 pub mod marks;
 pub mod material;
@@ -54,11 +55,17 @@ use timefly_core::terrain::{LodSettings, PATCH_QUADS, Patch, drawn_ground_m, sel
 use timefly_core::worldgen::generate::RegionGrid;
 use tracing::instrument;
 
+use crate::application::flight::FlyEye;
+use crate::diagnostics::aspects::DiagnosticsAppExt;
 use crate::region::ActiveRegion;
 use crate::render_origin::{RenderOrigin, add_render_origin};
 use crate::scene::{RegionCamera, TERRAIN_LAYER, full_sun_illumination};
 use clearings::{TerrainClearings, clearing_slots};
 use coarse_paint::{COARSE_PAINT_NOISE, gradient_cache};
+pub use events::{
+    RegionViewSwitched, TerrainPatchOverflow, TerrainQualityChanged, TerrainSceneChanged,
+    TerrainWireframeToggled,
+};
 use material::{
     PATCH_INSTANCE_BYTES, PatchInstance, TERRAIN_PARAMS_BYTES, TerrainExtension, TerrainLook,
     TerrainMaterial, TerrainParams, add_terrain_shaders, ecology_image, height_image,
@@ -519,7 +526,7 @@ impl Plugin for TerrainCdlodPlugin {
         crate::textures::add_natural_textures(app);
         let started = bevy::platform::time::Instant::now();
         let cache = gradient_cache();
-        info!(
+        debug!(
             ms = started.elapsed().as_secs_f64() * 1000.0,
             bytes = cache.cast_slice::<u8>().map_or(0, <[u8]>::len),
             "coarse terrain paint cache built"
@@ -544,6 +551,11 @@ pub(crate) fn add_terrain_systems(app: &mut App) {
     app.init_resource::<TerrainSettings>()
         .init_resource::<NoiseQuality>()
         .init_resource::<TerrainClearings>()
+        .add_structured_domain_event(TerrainSceneChanged::log)
+        .add_structured_domain_event(TerrainPatchOverflow::log)
+        .add_structured_domain_event(TerrainQualityChanged::log)
+        .add_domain_event::<TerrainWireframeToggled>()
+        .add_domain_event::<RegionViewSwitched>()
         .add_systems(
             Update,
             (
@@ -571,10 +583,13 @@ pub(crate) fn add_terrain_systems(app: &mut App) {
 fn toggle_wireframe(
     keys: Option<Res<ButtonInput<KeyCode>>>,
     mut settings: ResMut<TerrainSettings>,
+    mut toggled: MessageWriter<TerrainWireframeToggled>,
 ) {
     if keys.is_some_and(|k| k.just_pressed(WIREFRAME_KEY)) {
         settings.wireframe = !settings.wireframe;
-        info!(wireframe = settings.wireframe, "terrain wireframe toggled");
+        toggled.write(TerrainWireframeToggled {
+            wireframe: settings.wireframe,
+        });
     }
 }
 
@@ -723,8 +738,10 @@ fn sync_terrain_scene(
 ) {
     let options = options.map_or_else(TerrainOptions::default, |o| *o);
     // A staged replace's next step comes first, whatever this frame brings.
-    if let Some(scene) = scene.as_mut().filter(|s| s.fields_pending()) {
-        advance_replace(scene, &mut images, &mut buffers, &mut materials, options);
+    if let Some(scene) = scene.as_mut().filter(|s| s.fields_pending())
+        && advance_replace(scene, &mut images, &mut buffers, &mut materials, options)
+    {
+        commands.write_message(TerrainSceneChanged::FieldsReplaced);
     }
     let action = match scene_action(
         region.as_ref().map(|r| &r.grid),
@@ -759,7 +776,9 @@ fn sync_terrain_scene(
             );
         }
         (SceneAction::Teardown, _, Some(scene)) => {
-            info!(patches = scene.pool.len(), "terrain scene removed");
+            commands.write_message(TerrainSceneChanged::Removed {
+                patches: scene.pool.len(),
+            });
             for &e in scene.pool.iter().chain([&scene.camera, &scene.sun]) {
                 commands.entity(e).despawn();
             }
@@ -796,11 +815,10 @@ fn build_scene(
     ));
     let (camera, sun) = spawn_region_view(commands, grid);
     let height_range_m = height_range_m(grid);
-    info!(
-        lowest_m = height_range_m[0],
-        highest_m = height_range_m[1],
-        "terrain scene built"
-    );
+    commands.write_message(TerrainSceneChanged::Built {
+        lowest_m: height_range_m[0],
+        highest_m: height_range_m[1],
+    });
     TerrainScene {
         grid: grid.clone(),
         settings,
@@ -925,14 +943,14 @@ fn begin_replace(
 }
 
 /// The next step of a staged replace, if one is under way: the water, a frame to drain its
-/// staging, then the heights.
+/// staging, then the heights. True once the heights are in (the replace is done).
 fn advance_replace(
     scene: &mut TerrainScene,
     images: &mut Assets<Image>,
     buffers: &mut Assets<ShaderBuffer>,
     materials: &mut Assets<TerrainMaterial>,
     options: TerrainOptions,
-) {
+) -> bool {
     match std::mem::replace(&mut scene.staged, Staged::Done) {
         Staged::Done => {}
         Staged::Water(water) => {
@@ -944,8 +962,12 @@ fn advance_replace(
             debug!("terrain water replaced; the heights follow in two frames");
         }
         Staged::Drain => scene.staged = Staged::Heights,
-        Staged::Heights => finish_replace(scene, images, materials, options),
+        Staged::Heights => {
+            finish_replace(scene, images, materials, options);
+            return true;
+        }
     }
+    false
 }
 
 /// Takes `handle` and removes its image now, rather than once every handle has gone (a frame
@@ -1006,7 +1028,6 @@ fn finish_replace(
     scene.landuse = landuse;
     scene.params = TerrainParams::new(&grid, &scene.settings);
     scene.height_range_m = height_range_m(&grid);
-    info!("terrain fields replaced");
 }
 
 /// Gathers the region camera, plans the frame's patches, then writes the buffer and updates the
@@ -1016,7 +1037,7 @@ fn update_patches(
     mut commands: Commands,
     scene: Option<ResMut<TerrainScene>>,
     settings: Res<TerrainSettings>,
-    fly: Option<Res<crate::fly_camera::FlyState>>,
+    fly: FlyEye,
     origin: Res<RenderOrigin>,
     cameras: Query<&Transform, With<RegionCamera>>,
     mut buffers: ResMut<Assets<ShaderBuffer>>,
@@ -1024,6 +1045,7 @@ fn update_patches(
     noise_quality: Res<NoiseQuality>,
     clearings: Option<Res<TerrainClearings>>,
 ) {
+    let fly = fly.spot();
     let Some(mut scene) = scene else {
         return;
     };
@@ -1053,7 +1075,7 @@ fn update_patches(
         .with_camera(camera)
         .with_ground(ground_m as f32)
         .with_wireframe(settings.wireframe)
-        .with_fog(&fly_view_ranges(fly.as_deref()))
+        .with_fog(&fly_view_ranges(fly.as_ref()))
         .with_noise_reduction(noise_quality.reduction());
     let header_changed = cached.header != Some(params);
     let visibility_changed = cached.visible != Some(settings.visible);
@@ -1081,11 +1103,10 @@ fn update_patches(
     let plan = &cached.plan;
     if plan.dropped > 0 && !scene.overflow_reported {
         scene.overflow_reported = true;
-        warn!(
-            dropped = plan.dropped,
-            max = MAX_TERRAIN_PATCHES,
-            "more terrain patches selected than the pool holds; the farthest are not drawn"
-        );
+        commands.write_message(TerrainPatchOverflow {
+            dropped: plan.dropped,
+            max: MAX_TERRAIN_PATCHES,
+        });
     }
     if (header_changed || slots_changed || clearings_changed || marks_changed)
         && let Some(mut buffer) = buffers.get_mut(&scene.buffer)
