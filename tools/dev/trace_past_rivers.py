@@ -1,7 +1,9 @@
 """Trace the past river courses of data/hydrology/rivers_past.json over ETOPO 2022.
 
 Each course is the least-cost path over ETOPO 2022 60 arc-second cells through its cited
-waypoints, in order. A step costs its length times (1 + 2 * h), where h is the cell's height
+waypoints, in order; a ``"straight"`` course instead joins its waypoints in straight lines, for
+a bed whose low ground is not its course (the Yellow River's abandoned bed is a levee ridge, its
+waypoints a few km apart along the bed as mapped today). A step costs its length times (1 + 2 * h), where h is the cell's height
 (m) above the lowest cell within RELIEF_CELLS of it, so the path keeps to the low ground of a
 dry bed or a flood channel without following the regional slope.
 
@@ -11,9 +13,10 @@ resampled every STEP_M, smoothed with a Gaussian of SMOOTH_M (its two ends held)
 meanders: an offset across it of MEANDER_M times a fixed sum of sines (MEANDER_WAVES, phases
 from the river's name), faded to nothing within MEANDER_FADE_M of each waypoint so the course
 still passes its towns and the detours still meet today's course. Then it is simplified to
-SIMPLIFY_DEG and rounded to 0.001 degrees. A ``"detour"`` starts and ends on points of today's
-course of its name (rivers_today.json), on one piece of it or on two, and the game splices it
-into that course.
+SIMPLIFY_DEG and rounded to 0.001 degrees. A ``"detour"`` starts and ends on today's course of
+its name (rivers_today.json), on one piece of it or on two, on a point of it or within
+DETOUR_END_KM, and the game splices it into that course; a detour to its own ``"mouth"`` only
+starts there.
 
 Run from the repository root, with the raw ETOPO file fetched:
 
@@ -43,6 +46,15 @@ MEANDER_M = 550.0
 MEANDER_WAVES = [(3_600.0, 1.0), (6_100.0, 0.7), (11_300.0, 0.5)]
 MEANDER_FADE_M = 2_500.0
 M_PER_DEG = 111_195.0
+# As the game's DETOUR_END_KM (hydrology/today_rivers.rs): how far a detour's end may lie from
+# today's course where no point of it is the end itself.
+DETOUR_END_KM = 6.0
+
+
+def km(a, b):
+    """The distance (km) between (lat, lon) points `a` and `b`, as the game measures it."""
+    dx = (b[1] - a[1]) * math.cos(math.radians(a[0]))
+    return 111.2 * math.hypot(dx, b[0] - a[0])
 
 
 def smoothstep(e0, e1, x):
@@ -184,19 +196,23 @@ def main(table_path, etopo_path):
 
         pts = [ways[0]]
         for a, b in zip(ways, ways[1:]):
-            path = least_cost(cost, lat, lon, cell(a), cell(b))
-            pts += [(float(lat[i]), float(lon[j])) for i, j in path[1:-1]]
+            if not river.get("straight"):
+                path = least_cost(cost, lat, lon, cell(a), cell(b))
+                pts += [(float(lat[i]), float(lon[j])) for i, j in path[1:-1]]
             pts.append(b)
         pts = meander(pts, ways, river["name"])
         pts = rdp(pts, SIMPLIFY_DEG)
         pts[0], pts[-1] = ways[0], ways[-1]
         if river.get("detour"):
-            # Both ends on today's course of its name: on one piece, or on two pieces of it
-            # (the game follows the pieces between them).
+            # Each end (only the first for a detour to its own "mouth") on today's course of its
+            # name, or within DETOUR_END_KM of it: on one piece, or on two pieces of it (the
+            # game follows the pieces between them).
             pieces = [r["points"] for r in today if r["name"] == river["name"]]
-            for e in [list(ways[0]), list(ways[-1])]:
-                assert any(e in pts for pts in pieces), (
-                    f"{river['name']}: the detour's end {e} is not on today's course"
+            ends = [ways[0]] if river.get("mouth") else [ways[0], ways[-1]]
+            for e in ends:
+                near = min(km(e, q) for pts in pieces for q in pts)
+                assert near <= DETOUR_END_KM, (
+                    f"{river['name']}: the detour's end {e} is {near:.1f} km from today's course"
                 )
         out = []
         for p in pts:

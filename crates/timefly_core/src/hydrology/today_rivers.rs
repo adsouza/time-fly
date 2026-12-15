@@ -35,10 +35,13 @@ pub fn today_rivers_json() -> &'static str {
     crate::packed::packed_text!("hydrology/rivers_hybrid.json")
 }
 
+/// The last age (years BP) whose eras burn the modern hybrid table ([`uses_hybrid`]).
+pub(super) const HYBRID_UNTIL_BP: f64 = 250.0;
+
 /// Reuse surveyed geography through 250 years BP. Modern engineered
 /// diversions and reservoir rules keep their own present-day gate.
 pub(super) fn uses_hybrid(age: YearsBp) -> bool {
-    age.0 <= 250.0
+    age.0 <= HYBRID_UNTIL_BP
 }
 
 fn historical_json() -> &'static str {
@@ -218,19 +221,19 @@ pub const PAST_RIVERS_JSON: &str = include_str!("../../../../data/hydrology/rive
 /// [`detour`](Self::detour) in place of the stretch of today's course it bypasses.
 #[derive(Clone, Debug, PartialEq)]
 pub struct PastRiver {
-    /// The course; a detour's first and last points are points of today's course.
+    /// The course; a detour's first and last points lie on today's course ([`DetourPlan`]).
     pub river: TodayRiver,
     /// Its span, in years before the present: the oldest age first.
     pub span: (YearsBp, YearsBp),
-    /// Whether it is a detour of today's course of the same name: during its span that course
-    /// runs from its first point along this one's points to its last point. The two ends may lie
-    /// on different pieces of today's course (the table breaks a river at its junctions): see
-    /// [`pieces`](Self::pieces).
+    /// Whether it is a detour of today's course: during its span that course runs from where
+    /// this one's first point lies along this one's points, to where its last point lies (or to
+    /// the sea: [`mouth`](Self::mouth)). Each table of today's courses the span reaches fits it
+    /// its own way ([`resolve`](Self::resolve)).
     pub detour: bool,
-    /// Where a detour's ends lie on different pieces of today's course, those pieces
-    /// ([`resolve_pieces`](Self::resolve_pieces)): the piece holding the first point ends along
-    /// the detour, the piece holding the last starts there, and the pieces between run dry.
-    pub pieces: Option<DetourPieces>,
+    /// Whether a detour runs to its own mouth: it rejoins nothing, and today's course below
+    /// where it leaves runs dry (`"mouth"`, false when absent), as the Yellow River's lower
+    /// course to the Bohai did while the river ran to the Yellow Sea.
+    pub mouth: bool,
     /// Today's courses of other names that run dry during a detour's span: channels of the
     /// course it bypasses that the river cut later (`"dries"`, none when absent).
     pub dries: Vec<String>,
@@ -243,20 +246,68 @@ fn piece_key(r: &TodayRiver) -> Option<PieceKey> {
     Some([*r.points.first()?, *r.points.last()?])
 }
 
-/// The pieces of today's course that a detour between two of them changes.
+/// How a detour fits one table of today's courses ([`PastRiver::resolve`]).
 #[derive(Clone, Debug, PartialEq)]
-pub struct DetourPieces {
-    /// The piece the detour leaves (it holds the detour's first point).
-    pub leaves: PieceKey,
-    /// The pieces between, left out whole.
+pub struct DetourPlan {
+    /// The piece the detour leaves, and its point the course runs to before the detour.
+    pub leaves: (PieceKey, usize),
+    /// The pieces downstream of it that the detour bypasses, left out whole.
     pub bypassed: Vec<PieceKey>,
-    /// The piece the detour rejoins (it holds the detour's last point).
-    pub rejoins: PieceKey,
+    /// The piece the detour rejoins (the leaving piece itself where one piece holds both ends),
+    /// and its point the course runs on from; none for a detour to its own mouth.
+    pub rejoins: Option<(PieceKey, usize)>,
 }
 
 /// How near (degrees) one piece of today's course ends to the start of the next, for a detour to
 /// follow the river from piece to piece: the Euphrates' pieces meet within 0.004° (400 m).
 const PIECE_JOIN_DEG: f64 = 0.01;
+
+/// How far (km) a detour's end may lie from today's course where no point of that course is the
+/// end itself: the modern hybrid table draws the rivers on other points than the curated one,
+/// and Natural Earth's Yellow River passes 4.3 km from the 1855 breach at Tongwaxiang.
+const DETOUR_END_KM: f64 = 6.0;
+
+/// The distance (km) between two (lat, lon) points, on a flat patch at the first's latitude.
+fn patch_km(a: (f64, f64), b: (f64, f64)) -> f64 {
+    let dx = (b.1 - a.1) * a.0.to_radians().cos();
+    111.2 * (dx * dx + (b.0 - a.0) * (b.0 - a.0)).sqrt()
+}
+
+/// Where `at` lies on today's courses in `table`: a course named `name` holding it among the
+/// points `allowed` lets through (by index and count), else that course's nearest point within
+/// [`DETOUR_END_KM`], else the nearest point of an unnamed course (the hybrid's HydroRIVERS
+/// courses carry no names) within that.
+fn detour_end<'a>(
+    table: &'a [TodayRiver],
+    name: &str,
+    at: (f64, f64),
+    allowed: impl Fn(usize, usize) -> bool,
+) -> Option<(&'a TodayRiver, usize)> {
+    let named = || table.iter().filter(|r| r.name == name);
+    if let Some(hit) = named().find_map(|r| {
+        r.points
+            .iter()
+            .enumerate()
+            .position(|(k, p)| *p == at && allowed(k, r.points.len()))
+            .map(|k| (r, k))
+    }) {
+        return Some(hit);
+    }
+    let nearest = |courses: &mut dyn Iterator<Item = &'a TodayRiver>| {
+        courses
+            .flat_map(|r| {
+                r.points
+                    .iter()
+                    .enumerate()
+                    .filter(|&(k, _)| allowed(k, r.points.len()))
+                    .map(move |(k, &p)| (patch_km(at, p), r, k))
+            })
+            .filter(|e| e.0 <= DETOUR_END_KM)
+            .min_by(|a, b| a.0.total_cmp(&b.0))
+            .map(|(_, r, k)| (r, k))
+    };
+    nearest(&mut named()).or_else(|| nearest(&mut table.iter().filter(|r| r.name.is_empty())))
+}
 
 impl PastRiver {
     /// Whether it ran at `age`.
@@ -264,113 +315,118 @@ impl PastRiver {
         (self.span.1.0..=self.span.0.0).contains(&age.0)
     }
 
-    /// Sets [`pieces`](Self::pieces) from `table` (today's courses as the era burns them): none
-    /// where one piece of the detour's name holds both its ends in order; else, from the piece
-    /// holding its first point, the river's next piece is the one of its name that starts within
-    /// [`PIECE_JOIN_DEG`] of where the last ended, until the piece holding its last point. Errors
-    /// when no piece holds the first point or the pieces do not chain to the last.
-    pub fn resolve_pieces(&mut self, table: &[TodayRiver]) -> Result<(), String> {
-        self.pieces = None;
+    /// How this detour fits `table` (today's courses as an era burns them; none for a whole
+    /// course): the piece holding its first point ([`detour_end`]: of its name, or else the
+    /// nearest unnamed course) runs to that point and on along the detour. Where one piece
+    /// holds its last point further down, the detour rejoins it there; else the river's next
+    /// piece is the one of the leaving piece's name that starts within [`PIECE_JOIN_DEG`] of
+    /// where the last ended, until the piece holding its last point; the pieces between are
+    /// bypassed. A detour to its [`mouth`](Self::mouth) rejoins nothing and bypasses every piece
+    /// downstream of the one it leaves. Errors where its ends lie on no piece or the pieces do
+    /// not chain to the last.
+    pub fn resolve(&self, table: &[TodayRiver]) -> Result<Option<DetourPlan>, String> {
         let pts = &self.river.points;
-        let (Some(first), Some(last)) = (pts.first(), pts.last()) else {
-            return Ok(());
+        let (Some(&first), Some(&last)) = (pts.first(), pts.last()) else {
+            return Ok(None);
         };
         if !self.detour {
-            return Ok(());
+            return Ok(None);
         }
         let name = &self.river.name;
-        let pieces: Vec<&TodayRiver> = table.iter().filter(|r| &r.name == name).collect();
-        let holds_both = |r: &TodayRiver| {
-            r.points
-                .iter()
-                .position(|p| p == first)
-                .is_some_and(|k| r.points[k..].contains(last))
-        };
-        if pieces.iter().any(|r| holds_both(r)) {
-            return Ok(());
-        }
-        let leaves = *pieces
-            .iter()
-            .find(|r| r.points[..r.points.len() - 1].contains(first))
+        let (leaves, from) = detour_end(table, name, first, |k, n| k + 1 < n)
             .ok_or(format!("detour {name}: no piece holds its first point"))?;
+        let key = |r: &TodayRiver| piece_key(r).expect("a course has points");
+        let rejoin = if self.mouth {
+            None
+        } else {
+            let to = detour_end(table, name, last, |k, _| k > 0)
+                .ok_or(format!("detour {name}: no piece holds its last point"))?;
+            if std::ptr::eq(to.0, leaves) && to.1 > from {
+                return Ok(Some(DetourPlan {
+                    leaves: (key(leaves), from),
+                    bypassed: Vec::new(),
+                    rejoins: Some((key(leaves), to.1)),
+                }));
+            }
+            Some(to)
+        };
+        let pieces: Vec<&TodayRiver> = table
+            .iter()
+            .filter(|r| !leaves.name.is_empty() && r.name == leaves.name)
+            .collect();
         let mut at = leaves;
         let mut bypassed = Vec::new();
-        for _ in 0..pieces.len() {
+        for _ in 0..=pieces.len() {
             let end = *at.points.last().expect("a course has points");
-            let next = *pieces
-                .iter()
-                .find(|r| {
-                    let s = r.points[0];
-                    !std::ptr::eq(**r, at)
-                        && (s.0 - end.0).abs() <= PIECE_JOIN_DEG
-                        && (s.1 - end.1).abs() <= PIECE_JOIN_DEG
-                })
-                .ok_or(format!("detour {name}: no piece follows {end:?}"))?;
-            if next.points[1..].contains(last) {
-                self.pieces = Some(DetourPieces {
-                    leaves: piece_key(leaves).expect("points"),
-                    bypassed,
-                    rejoins: piece_key(next).expect("points"),
-                });
-                return Ok(());
+            let next = pieces.iter().find(|r| {
+                let s = r.points[0];
+                !std::ptr::eq(**r, at)
+                    && (s.0 - end.0).abs() <= PIECE_JOIN_DEG
+                    && (s.1 - end.1).abs() <= PIECE_JOIN_DEG
+            });
+            match (next, rejoin) {
+                (Some(next), Some((to, k))) if std::ptr::eq(*next, to) => {
+                    return Ok(Some(DetourPlan {
+                        leaves: (key(leaves), from),
+                        bypassed,
+                        rejoins: Some((key(to), k)),
+                    }));
+                }
+                (Some(next), _) => {
+                    bypassed.push(key(next));
+                    at = next;
+                }
+                (None, None) => {
+                    return Ok(Some(DetourPlan {
+                        leaves: (key(leaves), from),
+                        bypassed,
+                        rejoins: None,
+                    }));
+                }
+                (None, Some(_)) => return Err(format!("detour {name}: no piece follows {end:?}")),
             }
-            bypassed.extend(piece_key(next));
-            at = next;
         }
         Err(format!(
             "detour {name}: the pieces never reach its last point"
         ))
     }
 
-    /// `course` as it runs during this detour, if `course` is a piece of the today's course it
-    /// detours (its name): with the detour in place of the stretch between the detour's ends where
-    /// it holds both in order; and where the ends lie on different pieces
-    /// ([`pieces`](Self::pieces)), the piece it leaves ending along the detour, the piece it
-    /// rejoins starting at the detour's last point, and a bypassed piece with no points. A course
+    /// `course` as it runs during this detour, fitted to its table by `plan`: the piece it
+    /// leaves runs to its leaving point, then along the detour (and on below the rejoining
+    /// point where the same piece rejoins); the piece it rejoins starts at the detour's last
+    /// point, then runs on from its rejoining point; a bypassed piece has no points. A course
     /// it [`dries`](Self::dries) has no points either. Other courses give `None`.
-    pub fn detoured(&self, course: &TodayRiver) -> Option<TodayRiver> {
-        let pts = &self.river.points;
-        if self.detour && self.dries.contains(&course.name) {
-            return Some(TodayRiver {
-                points: Vec::new(),
-                ..course.clone()
-            });
-        }
-        if !self.detour || course.name != self.river.name {
-            return None;
-        }
-        let (first, last) = (pts.first()?, pts.last()?);
+    pub fn detoured(&self, plan: &DetourPlan, course: &TodayRiver) -> Option<TodayRiver> {
         let with = |points: Vec<(f64, f64)>| {
             Some(TodayRiver {
                 points,
                 ..course.clone()
             })
         };
-        if let Some(pieces) = &self.pieces {
-            let key = piece_key(course)?;
-            if key == pieces.leaves {
-                let from = course.points.iter().position(|p| p == first)?;
-                return with(course.points[..from].iter().chain(pts).copied().collect());
-            }
-            if key == pieces.rejoins {
-                let to = course.points.iter().position(|p| p == last)?;
-                return with(course.points[to..].to_vec());
-            }
-            if pieces.bypassed.contains(&key) {
-                return with(Vec::new());
-            }
-            return None;
+        if self.dries.contains(&course.name) {
+            return with(Vec::new());
         }
-        let from = course.points.iter().position(|p| p == first)?;
-        let to = from + course.points[from..].iter().position(|p| p == last)?;
-        with(
-            course.points[..from]
-                .iter()
-                .chain(pts)
-                .chain(&course.points[to + 1..])
-                .copied()
-                .collect(),
-        )
+        let key = piece_key(course)?;
+        // Each stretch after the first, without a point repeating the one before it.
+        let join = |out: &mut Vec<(f64, f64)>, more: &[(f64, f64)]| {
+            let skip = usize::from(more.first().is_some_and(|p| out.last() == Some(p)));
+            out.extend_from_slice(&more[skip..]);
+        };
+        let pts = &self.river.points;
+        if key == plan.leaves.0 {
+            let mut out = course.points[..=plan.leaves.1].to_vec();
+            join(&mut out, pts);
+            if let Some((_, to)) = plan.rejoins.filter(|r| r.0 == key) {
+                join(&mut out, &course.points[to..]);
+            }
+            return with(out);
+        }
+        if let Some((_, to)) = plan.rejoins.filter(|r| r.0 == key) {
+            let mut out = pts.last().into_iter().copied().collect();
+            join(&mut out, &course.points[to..]);
+            return with(out);
+        }
+        plan.bypassed.contains(&key).then(|| with(Vec::new()))?
     }
 }
 
@@ -380,10 +436,11 @@ fn bce_to_bp(bce: f64) -> YearsBp {
 }
 
 /// Parses `{ "comment", "rivers": [{ "name", "scalerank", "bce": [from, to], "detour": bool,
-/// "dries": [name, …], "points": [[lat, lon], …], … }] }`: each course as in today's table, with
-/// the calendar years (BCE, `from` the older) it ran, whether it is a detour of today's course of
-/// its name (`"detour"`, false when absent), and for a detour the names of today's courses that
-/// run dry meanwhile (`"dries"`, none when absent).
+/// "mouth": bool, "dries": [name, …], "points": [[lat, lon], …], … }] }`: each course as in
+/// today's table, with the calendar years (BCE, `from` the older; a CE year is negative) it
+/// ran, whether it is a detour of today's course (`"detour"`, false when absent), and for a
+/// detour whether it runs to its own mouth (`"mouth"`, false when absent) and the names of
+/// today's courses that run dry meanwhile (`"dries"`, none when absent).
 pub fn parse_past_rivers(json: &str) -> Result<Vec<PastRiver>, String> {
     let v: Value = serde_json::from_str(json).map_err(|e| e.to_string())?;
     let rivers = v["rivers"].as_array().ok_or("no \"rivers\" array")?;
@@ -399,11 +456,12 @@ pub fn parse_past_rivers(json: &str) -> Result<Vec<PastRiver>, String> {
                 Some(&[Some(from), Some(to)]) if from > to => (bce_to_bp(from), bce_to_bp(to)),
                 _ => return Err(format!("past river {k}: \"bce\" needs [older, younger]")),
             };
-            let detour = match &r["detour"] {
-                Value::Null => false,
-                Value::Bool(b) => *b,
-                _ => return Err(format!("past river {k}: \"detour\" is not a bool")),
+            let flag = |key: &str| match &r[key] {
+                Value::Null => Ok(false),
+                Value::Bool(b) => Ok(*b),
+                _ => Err(format!("past river {k}: \"{key}\" is not a bool")),
             };
+            let (detour, mouth) = (flag("detour")?, flag("mouth")?);
             let dries = match &r["dries"] {
                 Value::Null => Vec::new(),
                 Value::Array(a) => a
@@ -413,14 +471,16 @@ pub fn parse_past_rivers(json: &str) -> Result<Vec<PastRiver>, String> {
                     .ok_or(format!("past river {k}: \"dries\" holds a non-name"))?,
                 _ => return Err(format!("past river {k}: \"dries\" is not a list")),
             };
-            if !detour && !dries.is_empty() {
-                return Err(format!("past river {k}: only a detour dries other courses"));
+            if !detour && (mouth || !dries.is_empty()) {
+                return Err(format!(
+                    "past river {k}: only a detour runs to a mouth or dries other courses"
+                ));
             }
             Ok(PastRiver {
                 river,
                 span,
                 detour,
-                pieces: None,
+                mouth,
                 dries,
             })
         })
@@ -430,13 +490,36 @@ pub fn parse_past_rivers(json: &str) -> Result<Vec<PastRiver>, String> {
 /// The shipped past courses, parsed once. Its tests guarantee it parses.
 pub fn shipped_past_rivers() -> &'static [PastRiver] {
     static RIVERS: OnceLock<Vec<PastRiver>> = OnceLock::new();
-    RIVERS.get_or_init(|| {
-        let mut past = parse_past_rivers(PAST_RIVERS_JSON).expect("the past rivers parse");
-        for p in &mut past {
-            p.resolve_pieces(historical_rivers())
-                .expect("the past detours fit today's courses");
-        }
-        past
+    RIVERS.get_or_init(|| parse_past_rivers(PAST_RIVERS_JSON).expect("the past rivers parse"))
+}
+
+/// How each shipped past course fits the table an era of the hybrid (`hybrid`) or of the
+/// curated baseline burns, in [`shipped_past_rivers`]' order: none for a whole course or one
+/// whose span never reaches that table's ages. Resolved once per table (the hybrid's only once
+/// a past course runs in its years); its tests guarantee every detour fits.
+fn shipped_plans(hybrid: bool) -> &'static [Option<DetourPlan>] {
+    static PLANS: [OnceLock<Vec<Option<DetourPlan>>>; 2] = [OnceLock::new(), OnceLock::new()];
+    PLANS[usize::from(hybrid)].get_or_init(|| {
+        shipped_past_rivers()
+            .iter()
+            .map(|p| {
+                let reaches = if hybrid {
+                    uses_hybrid(p.span.1)
+                } else {
+                    !uses_hybrid(p.span.0)
+                };
+                if !reaches {
+                    return None;
+                }
+                let table = if hybrid {
+                    shipped_today_rivers()
+                } else {
+                    historical_rivers()
+                };
+                p.resolve(table)
+                    .expect("the past detours fit today's courses")
+            })
+            .collect()
     })
 }
 
@@ -445,24 +528,47 @@ pub fn past_rivers_at(age: YearsBp) -> impl Iterator<Item = &'static PastRiver> 
     shipped_past_rivers().iter().filter(move |p| p.runs_at(age))
 }
 
+/// The detours that ran at `age`, each with how it fits the table the era burns.
+pub fn era_detours(age: YearsBp) -> Vec<(&'static PastRiver, &'static DetourPlan)> {
+    if !shipped_past_rivers()
+        .iter()
+        .any(|p| p.detour && p.runs_at(age))
+    {
+        return Vec::new();
+    }
+    shipped_past_rivers()
+        .iter()
+        .zip(shipped_plans(uses_hybrid(age)))
+        .filter(|(p, _)| p.detour && p.runs_at(age))
+        .map(|(p, plan)| (p, plan.as_ref().expect("a running detour has its plan")))
+        .collect()
+}
+
+/// `course` as the era's detours (`detours`, from [`era_detours`]) run it.
+fn era_course(detours: &[(&PastRiver, &DetourPlan)], course: TodayRiver) -> TodayRiver {
+    detours
+        .iter()
+        .find_map(|(d, plan)| d.detoured(plan, &course))
+        .unwrap_or(course)
+}
+
 /// The shipped courses as the pass burns them at `age` ([`TodayBurn`]): today's in table order,
 /// each with the era's detour of it, then the era's whole past courses.
 pub fn era_courses(age: YearsBp) -> Vec<TodayRiver> {
-    let (detours, past): (Vec<&PastRiver>, Vec<_>) = past_rivers_at(age).partition(|p| p.detour);
+    let detours = era_detours(age);
     (if uses_hybrid(age) {
         shipped_today_rivers()
     } else {
         historical_rivers()
     })
     .iter()
-    .map(|r| {
-        detours
-            .iter()
-            .find_map(|d| d.detoured(r))
-            .unwrap_or_else(|| r.clone())
-    })
+    .map(|r| era_course(&detours, r.clone()))
     .filter(|r| !r.points.is_empty())
-    .chain(past.iter().map(|p| p.river.clone()))
+    .chain(
+        past_rivers_at(age)
+            .filter(|p| !p.detour)
+            .map(|p| p.river.clone()),
+    )
     .collect()
 }
 
@@ -1297,8 +1403,8 @@ pub(crate) struct TodayBurn {
     /// The past courses the era burns after today's ([`past_rivers_at`]), and the next of them.
     past: Vec<&'static TodayRiver>,
     next_past: usize,
-    /// The era's detours of today's courses.
-    detours: Vec<&'static PastRiver>,
+    /// The era's detours of today's courses ([`era_detours`]).
+    detours: Vec<(&'static PastRiver, &'static DetourPlan)>,
     reader: TodayRiverReader<'static>,
     /// The next of [`TodayTable::Given`]'s courses.
     next: usize,
@@ -1381,13 +1487,14 @@ const LEVEL_UNITS: u32 = 2;
 impl TodayBurn {
     /// The burn at `age`, with the level table's lakes by map id ([`table_surfaces`]).
     pub(crate) fn new(table: Vec<(u16, f32)>, age: YearsBp) -> Self {
-        let (detours, past): (Vec<&'static PastRiver>, Vec<_>) =
-            past_rivers_at(age).partition(|p| p.detour);
         Self {
             table,
             age,
-            detours,
-            past: past.iter().map(|p| &p.river).collect(),
+            detours: era_detours(age),
+            past: past_rivers_at(age)
+                .filter(|p| !p.detour)
+                .map(|p| &p.river)
+                .collect(),
             next_past: 0,
             reader: TodayRiverReader::new(if uses_hybrid(age) {
                 today_rivers_json()
@@ -1417,11 +1524,7 @@ impl TodayBurn {
                 .expect("the shipped rivers parse (their tests say so)")
             {
                 Some(r) => {
-                    let r = self
-                        .detours
-                        .iter()
-                        .find_map(|d| d.detoured(&r))
-                        .unwrap_or(r);
+                    let r = era_course(&self.detours, r);
                     if !r.points.is_empty() {
                         return Some(r);
                     }
@@ -1649,37 +1752,45 @@ mod tests {
         assert_eq!(reader.next_river(), Ok(None));
     }
 
-    /// The shipped past courses parse; each detour fits exactly one of today's courses of its
-    /// name, and the Hakra and the Chautang join the Ghaggar's course, so the burn chains them.
+    /// The shipped past courses parse; each detour fits each table its span reaches, and the
+    /// Hakra and the Chautang join the Ghaggar's course, so the burn chains them.
     #[test]
     fn the_past_courses_fit_todays() {
         let past = shipped_past_rivers();
         let names: Vec<&str> = past.iter().map(|p| p.river.name.as_str()).collect();
-        assert_eq!(names, ["Ravi", "Indus", "Hakra", "Chautang", "Euphrates"]);
-        // The past spans are older than the hybrid's 250 years, so the curated table is theirs.
-        let today = historical_rivers();
-        for p in past {
-            assert!(
-                p.span.0.0 > p.span.1.0 && p.span.1.0 > 250.0,
-                "{}",
-                p.river.name
-            );
-            let fits = today.iter().filter_map(|r| p.detoured(r)).count();
-            let pieces = p.pieces.as_ref().map_or(1, |k| 2 + k.bypassed.len());
-            let dried = today.iter().filter(|r| p.dries.contains(&r.name)).count();
-            assert_eq!(
-                dried,
-                p.dries.len(),
-                "{}: each dried course is in the table",
-                p.river.name
-            );
-            assert_eq!(
-                fits,
-                if p.detour { pieces + dried } else { 0 },
-                "{}",
-                p.river.name
-            );
+        assert_eq!(
+            names,
+            ["Ravi", "Indus", "Hakra", "Chautang", "Euphrates", "Huang"]
+        );
+        for hybrid in [false, true] {
+            let today = if hybrid {
+                shipped_today_rivers()
+            } else {
+                historical_rivers()
+            };
+            for (p, plan) in past.iter().zip(shipped_plans(hybrid)) {
+                let name = &p.river.name;
+                assert!(p.span.0.0 > p.span.1.0, "{name}");
+                let reaches = if hybrid {
+                    uses_hybrid(p.span.1)
+                } else {
+                    !uses_hybrid(p.span.0)
+                };
+                assert_eq!(plan.is_some(), p.detour && reaches, "{name}");
+                let Some(plan) = plan else { continue };
+                let fits = today.iter().filter_map(|r| p.detoured(plan, r)).count();
+                let rejoins_another = plan.rejoins.is_some_and(|r| r.0 != plan.leaves.0);
+                let pieces = 1 + plan.bypassed.len() + usize::from(rejoins_another);
+                let dried = today.iter().filter(|r| p.dries.contains(&r.name)).count();
+                assert_eq!(
+                    dried,
+                    p.dries.len(),
+                    "{name}: each dried course is in the table"
+                );
+                assert_eq!(fits, pieces + dried, "{name} (hybrid {hybrid})");
+            }
         }
+        let today = historical_rivers();
         let ghaggar = &today
             .iter()
             .find(|r| r.name == "Ghaggar-Hakra")
@@ -1690,7 +1801,8 @@ mod tests {
         assert!(ghaggar.contains(course("Chautang").points.last().unwrap()));
         // A detour keeps the course's ends and replaces only the stretch between its own.
         let ravi = today.iter().find(|r| r.name == "Ravi").unwrap();
-        let detoured = past[0].detoured(ravi).unwrap();
+        let plan = shipped_plans(false)[0].as_ref().unwrap();
+        let detoured = past[0].detoured(plan, ravi).unwrap();
         assert_eq!(detoured.points.first(), ravi.points.first());
         assert_eq!(detoured.points.last(), ravi.points.last());
         // The old bed passes Harappa (30.629 N, 72.864 E) a little north of the town.
@@ -1710,12 +1822,27 @@ mod tests {
             let mut burn = TodayBurn::new(Vec::new(), age);
             std::iter::from_fn(move || burn.next_shipped()).collect::<Vec<_>>()
         };
-        for age in [0.0, 100.0, 250.0] {
+        for age in [0.0, 100.0, 169.0] {
             assert_eq!(courses(YearsBp(age)), shipped_today_rivers());
         }
-        assert_eq!(courses(YearsBp(251.0)), historical_rivers());
+        // In 1776 the Yellow River still ran to the Yellow Sea: the hybrid's one course of it
+        // turns there, the rest is today's.
+        let modern = courses(YearsBp(250.0));
+        assert_eq!(modern.len(), shipped_today_rivers().len());
+        let changed = modern
+            .iter()
+            .zip(shipped_today_rivers())
+            .filter(|(a, b)| a != b)
+            .count();
+        assert_eq!(changed, 1);
+        assert_eq!(modern, era_courses(YearsBp(250.0)));
         let baseline = historical_rivers();
         assert_eq!(courses(bce_to_bp(1000.0)), baseline);
+        assert_eq!(
+            courses(bce_to_bp(-1385.0)),
+            baseline,
+            "1386 CE, before the span"
+        );
         let hash = crate::hydrology::ridged::table_hash(historical_json());
         assert_eq!(
             crate::hydrology::ridged::historical_ridged_steps().table_hash,
@@ -1803,6 +1930,53 @@ mod tests {
         );
     }
 
+    /// From 1495 to 1855 CE the Yellow River left today's course at Tongwaxiang (Lankao) for
+    /// the Yellow Sea, past Xuzhou, Suqian and Huai'an: at 1526 (the curated table) and 1776
+    /// (the modern hybrid) its course runs on unbroken from the Loess Plateau to the shore by
+    /// Binhai, and today's lower river to the Bohai is gone; from 1857 today's is back.
+    #[test]
+    fn the_yellow_river_ran_to_the_yellow_sea() {
+        let near =
+            |pts: &[(f64, f64)], at: (f64, f64), km: f64| pts.iter().any(|&p| patch_km(at, p) < km);
+        let lanzhou = (36.06, 103.83);
+        let bohai_mouth = (37.77, 119.17);
+        for (year, hybrid) in [(1526.0, false), (1776.0, true)] {
+            let courses = era_courses(bce_to_bp(1.0 - year));
+            let river: Vec<&TodayRiver> = courses
+                .iter()
+                .filter(|r| r.points.last() == Some(&(34.2, 120.31)))
+                .collect();
+            assert_eq!(river.len(), 1, "{year}: one course reaches the old mouth");
+            let pts = &river[0].points;
+            if hybrid {
+                assert!(
+                    near(pts, lanzhou, 5.0),
+                    "the hybrid's course runs from upstream"
+                );
+            }
+            for (town, at, km) in [
+                ("Lankao", (34.913, 114.776), 5.0),
+                ("Xuzhou", (34.262, 117.185), 3.0),
+                ("Suqian", (33.963, 118.278), 3.0),
+                ("Qingkou", (33.577, 118.941), 1.0),
+                ("Binhai", (34.018, 119.714), 1.0),
+            ] {
+                assert!(near(pts, at, km), "{year}: {town}");
+            }
+            let all: Vec<(f64, f64)> = courses.iter().flat_map(|r| r.points.clone()).collect();
+            assert!(
+                !near(&all, bohai_mouth, 5.0),
+                "{year}: today's lower river is dry"
+            );
+        }
+        let now: Vec<(f64, f64)> = era_courses(YearsBp(169.0))
+            .iter()
+            .flat_map(|r| r.points.clone())
+            .collect();
+        assert!(near(&now, bohai_mouth, 5.0), "1857 has today's course");
+        assert!(!near(&now, (34.2, 120.31), 1.0));
+    }
+
     /// A detour may leave one piece of a course and rejoin a later one: the piece it leaves ends
     /// along it, the piece it rejoins starts at its last point, the pieces between run dry, and
     /// so do the courses it names in "dries".
@@ -1823,14 +1997,13 @@ mod tests {
         let json = r#"{"rivers": [{"name": "r", "scalerank": 3, "bce": [2000, 1000],
             "detour": true, "dries": ["side"],
             "points": [[0, 1], [1, 2], [1, 3], [0, 5]]}]}"#;
-        let mut p = parse_past_rivers(json).unwrap().remove(0);
+        let p = parse_past_rivers(json).unwrap().remove(0);
         assert_eq!(p.dries, ["side"]);
-        p.resolve_pieces(&table).unwrap();
-        let pieces = p.pieces.clone().unwrap();
-        assert_eq!(pieces.bypassed, [[(0.0, 2.0), (0.0, 3.0)]]);
+        let plan = p.resolve(&table).unwrap().unwrap();
+        assert_eq!(plan.bypassed, [[(0.0, 2.0), (0.0, 3.0)]]);
         let got: Vec<Option<Vec<(f64, f64)>>> = table
             .iter()
-            .map(|r| p.detoured(r).map(|r| r.points))
+            .map(|r| p.detoured(&plan, r).map(|r| r.points))
             .collect();
         assert_eq!(
             got,
@@ -1848,21 +2021,107 @@ mod tests {
                 Some(vec![]),
             ]
         );
-        // On one piece, the detour splices as before, and resolves to no pieces.
+        // On one piece, the detour splices as before, bypassing nothing.
         let one = r#"{"rivers": [{"name": "r", "scalerank": 3, "bce": [2000, 1000],
             "detour": true, "points": [[0, 4], [1, 4.5], [0, 6]]}]}"#;
-        let mut q = parse_past_rivers(one).unwrap().remove(0);
-        q.resolve_pieces(&table).unwrap();
-        assert_eq!(q.pieces, None);
+        let q = parse_past_rivers(one).unwrap().remove(0);
+        let plan = q.resolve(&table).unwrap().unwrap();
+        assert!(plan.bypassed.is_empty());
+        assert_eq!(plan.rejoins.unwrap().0, plan.leaves.0);
         assert_eq!(
-            q.detoured(&table[2]).unwrap().points,
+            q.detoured(&plan, &table[2]).unwrap().points,
             [(0.0, 3.004), (0.0, 4.0), (1.0, 4.5), (0.0, 6.0)]
         );
+        assert_eq!(q.detoured(&plan, &table[1]), None);
         // Pieces that do not chain to the last point are an error.
         let lost = r#"{"rivers": [{"name": "r", "scalerank": 3, "bce": [2000, 1000],
             "detour": true, "points": [[0, 1], [5.5, 5.5], [6, 6]]}]}"#;
-        let mut l = parse_past_rivers(lost).unwrap().remove(0);
-        assert!(l.resolve_pieces(&table).is_err());
+        let l = parse_past_rivers(lost).unwrap().remove(0);
+        assert!(l.resolve(&table).is_err());
+    }
+
+    /// A detour to its own mouth leaves today's course and rejoins nothing: the pieces below
+    /// run dry. Where no point of today's course is the detour's end (the hybrid's courses lie on
+    /// other points), the course runs to its point nearest the end, if within
+    /// [`DETOUR_END_KM`], and an unnamed course stands in where no course of the name is near.
+    #[test]
+    fn a_detour_can_run_to_its_own_mouth_from_near_a_course() {
+        let river = |name: &str, pts: &[(f64, f64)]| TodayRiver {
+            name: name.into(),
+            scalerank: 3,
+            points: pts.to_vec(),
+        };
+        let named = vec![
+            river("r", &[(0.0, 0.0), (0.0, 1.0), (0.0, 2.0)]),
+            river("r", &[(0.0, 2.0), (0.0, 3.0)]),
+            river("r", &[(0.0, 3.0), (0.0, 4.0)]),
+            river("s", &[(0.0, 2.0), (1.0, 2.0)]),
+        ];
+        let json = r#"{"rivers": [{"name": "r", "scalerank": 3, "bce": [2000, 1000],
+            "detour": true, "mouth": true, "points": [[0.02, 1], [-1, 1.5], [-2, 2]]}]}"#;
+        let p = parse_past_rivers(json).unwrap().remove(0);
+        assert!(p.mouth);
+        let plan = p.resolve(&named).unwrap().unwrap();
+        assert_eq!(plan.leaves, ([(0.0, 0.0), (0.0, 2.0)], 1));
+        assert_eq!(plan.rejoins, None);
+        let got: Vec<Option<Vec<(f64, f64)>>> = named
+            .iter()
+            .map(|r| p.detoured(&plan, r).map(|r| r.points))
+            .collect();
+        assert_eq!(
+            got,
+            [
+                Some(vec![
+                    (0.0, 0.0),
+                    (0.0, 1.0),
+                    (0.02, 1.0),
+                    (-1.0, 1.5),
+                    (-2.0, 2.0)
+                ]),
+                Some(vec![]),
+                Some(vec![]),
+                None,
+            ]
+        );
+        // An unnamed course (the hybrid's) is cut at its point nearest the detour's start.
+        let unnamed = vec![
+            river("", &[(0.0, 0.0), (0.01, 0.99), (0.0, 2.0), (0.0, 4.0)]),
+            river("", &[(1.0, 1.0), (0.03, 1.0)]),
+        ];
+        let plan = p.resolve(&unnamed).unwrap().unwrap();
+        assert_eq!(plan.leaves.1, 1);
+        assert_eq!(
+            p.detoured(&plan, &unnamed[0]).unwrap().points,
+            [
+                (0.0, 0.0),
+                (0.01, 0.99),
+                (0.02, 1.0),
+                (-1.0, 1.5),
+                (-2.0, 2.0)
+            ]
+        );
+        assert_eq!(p.detoured(&plan, &unnamed[1]), None);
+        // Past the reach, nothing holds the start.
+        let far = vec![river("", &[(0.0, 0.0), (0.1, 1.0), (0.0, 2.0)])];
+        assert!(p.resolve(&far).is_err());
+        // A rejoining end near a later point of the same course splices in between.
+        let back = r#"{"rivers": [{"name": "r", "scalerank": 3, "bce": [2000, 1000],
+            "detour": true, "points": [[0.02, 1], [1, 1.5], [0.01, 2.0]]}]}"#;
+        let b = parse_past_rivers(back).unwrap().remove(0);
+        let plan = b.resolve(&unnamed).unwrap().unwrap();
+        assert_eq!(plan.rejoins, Some((plan.leaves.0, 2)));
+        assert_eq!(
+            b.detoured(&plan, &unnamed[0]).unwrap().points,
+            [
+                (0.0, 0.0),
+                (0.01, 0.99),
+                (0.02, 1.0),
+                (1.0, 1.5),
+                (0.01, 2.0),
+                (0.0, 2.0),
+                (0.0, 4.0)
+            ]
+        );
     }
 
     #[test]
@@ -1878,6 +2137,13 @@ mod tests {
         assert!(parse_past_rivers(&table(r#", "bce": [2000]"#)).is_err());
         assert!(parse_past_rivers(&table(r#", "bce": [2000, 1000], "detour": 1"#)).is_err());
         assert!(parse_past_rivers(&table(r#", "bce": [2000, 1000], "dries": ["b"]"#)).is_err());
+        assert!(parse_past_rivers(&table(r#", "bce": [2000, 1000], "mouth": true"#)).is_err());
+        assert!(
+            parse_past_rivers(&table(
+                r#", "bce": [2000, 1000], "detour": true, "mouth": 1"#
+            ))
+            .is_err()
+        );
         assert!(
             parse_past_rivers(&table(
                 r#", "bce": [2000, 1000], "detour": true, "dries": "b""#
