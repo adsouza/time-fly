@@ -47,13 +47,11 @@ pub(crate) fn empty_cuts() -> ShaderBuffer {
 }
 
 const INDEX: &[u8; 2592] = include_bytes!("../assets/railways/index.bin");
-const HEADER: usize = 2501 * 4;
+use timefly_core::transport::{MAX_TILE_BYTES, TILE_HEADER as HEADER};
 const ZSTD_MAGIC: [u8; 4] = [0x28, 0xb5, 0x2f, 0xfd];
 // Largest raw tile in the pinned bake is 3,678,272 bytes.
-const MAX_TILE_BYTES: u64 = 4 * 1024 * 1024;
 const RADIUS: f64 = 6000.;
 const TRAM_RADIUS: f64 = 2200.;
-const MAX_HALF_WIDTH: f64 = 5.;
 const BALLAST_LIFT: f64 = 0.12;
 const STREET_RAIL_LIFT: f64 = 0.32;
 const DISTANCE_LIFT: f64 = 0.0004;
@@ -72,90 +70,7 @@ const BUILDING_RADIUS: f64 = crate::settlement::BUILDING_BLOCK_RANGE_M as f64
     + crate::settlement::tiles::SETTLEMENT_TILE_M * std::f64::consts::SQRT_2
     + crate::settlement::tiles::SITE_REACH_M
     + 400.;
-pub(crate) const CROWN_SHARE: f64 = 0.75;
-const BIN: f64 = 128.;
-
-#[derive(Default)]
-pub(crate) struct RailClearance {
-    airfields: Vec<timefly_core::aviation::Strip>,
-    bins: HashMap<(i32, i32), Vec<RailSegment>>,
-    has_survey: bool,
-}
-
-struct RailSegment {
-    a: DVec2,
-    b: DVec2,
-    surveyed: bool,
-}
-
-impl RailClearance {
-    fn bins_for(lo: DVec2, hi: DVec2) -> impl Iterator<Item = (i32, i32)> {
-        let lo = (lo / BIN).floor().as_ivec2();
-        let hi = (hi / BIN).floor().as_ivec2();
-        (lo.y..=hi.y).flat_map(move |z| (lo.x..=hi.x).map(move |x| (x, z)))
-    }
-
-    fn add(&mut self, a: DVec2, b: DVec2, surveyed: bool) {
-        self.has_survey |= surveyed;
-        // Short spans keep a diagonal line from filling a square of bins.
-        let n = (a.distance(b) / BIN).ceil().max(1.) as usize;
-        let mut from = a;
-        for i in 1..=n {
-            let to = a.lerp(b, i as f64 / n as f64);
-            for key in Self::bins_for(from.min(to), from.max(to)) {
-                self.bins.entry(key).or_default().push(RailSegment {
-                    a: from,
-                    b: to,
-                    surveyed,
-                });
-            }
-            from = to;
-        }
-    }
-
-    pub(crate) fn overlaps_building(&self, f: &timefly_core::settlement::OrientedRect) -> bool {
-        if !self.has_survey {
-            return false;
-        }
-        let centre = DVec2::from(f.centre);
-        let half = DVec2::from(f.half);
-        let radius = (half + 3.).length();
-        let axis = DVec2::new(f.yaw.cos(), -f.yaw.sin());
-        Self::bins_for(centre - radius, centre + radius).any(|key| {
-            self.bins.get(&key).is_some_and(|edges| {
-                edges.iter().any(|edge| {
-                    edge.surveyed
-                        && timefly_core::works::segment_meets_rect(
-                            edge.a,
-                            edge.b,
-                            (centre, axis, half),
-                            3.,
-                        )
-                })
-            })
-        })
-    }
-
-    pub(crate) fn allows(&self, position: DVec3, height: f32) -> bool {
-        if self.airfields.iter().any(|r| r.reserve(position.xz())) {
-            return false;
-        }
-        if self.bins.is_empty() {
-            return true;
-        }
-        let p = position.xz();
-        let radius = MAX_HALF_WIDTH + CROWN_SHARE * f64::from(height);
-        !Self::bins_for(p - radius, p + radius).any(|key| {
-            self.bins.get(&key).is_some_and(|edges| {
-                edges.iter().any(|&RailSegment { a, b, .. }| {
-                    let d = b - a;
-                    let t = ((p - a).dot(d) / d.length_squared()).clamp(0., 1.);
-                    p.distance_squared(a + t * d) <= radius * radius
-                })
-            })
-        })
-    }
-}
+pub(crate) use timefly_core::works::{RAIL_MAX_HALF_WIDTH as MAX_HALF_WIDTH, RailClearance};
 
 // Published in Update before both tree streams in PostUpdate. Missing tiles
 // must resolve before trees can be cached for the lifetime of a region.
@@ -310,13 +225,7 @@ fn nearby(lat: f64, lon: f64, radius: f64) -> Vec<Cell> {
     result
 }
 
-fn active(start: u16, end: u16, year: CalendarYear) -> bool {
-    if year == PRESENT_YEAR_CE {
-        start == 0
-    } else {
-        start != 0 && i32::from(start) <= year && year < i32::from(end)
-    }
-}
+use timefly_core::transport::runs as active;
 
 #[derive(Default)]
 struct Tracks {
@@ -498,7 +407,8 @@ impl Build {
                 RESERVE_RADIUS
             };
             if (a + unit * along.clamp(0., length)).length_squared() <= radius * radius {
-                self.clearance.reserve_track(
+                approaches::reserve_track(
+                    &mut self.clearance,
                     &self.crossings,
                     a + center,
                     b + center,
@@ -895,7 +805,7 @@ fn sync(
         cable::collect(&mut build, scene, eye, year);
         for cell in cells {
             historical::collect(&mut build, scene, eye, year, cell);
-            if year >= 1885
+            if year >= timefly_core::transport::FIRST_STREETCARS
                 && let Some((data, classes)) = st.trams.get(&cell)
             {
                 build.collect::<true>(scene, eye, year, cell, data, classes);
@@ -1222,38 +1132,6 @@ mod tests {
             assert!(!column(30.));
             assert!(!column(-10.));
         }
-    }
-
-    #[test]
-    fn railway_clearance_covers_endpoints_crowns_and_cross_bin_diagonals() {
-        let mut field = RailClearance::default();
-        let at = |x, z| DVec3::new(x, 100., z);
-        assert!(field.allows(at(0., 0.), 20.));
-        field.add(DVec2::splat(-512.), DVec2::splat(128.), true);
-        let mut block = timefly_core::settlement::OrientedRect {
-            centre: [0., 0.],
-            half: [20., 5.],
-            yaw: 0.3,
-        };
-        assert!(field.overlaps_building(&block));
-        block.centre = [40., 0.];
-        assert!(!field.overlaps_building(&block));
-        assert!(!field.allows(at(-256., -256.), 10.));
-        assert!(!field.allows(at(128., 148.), 20.));
-        assert!(field.allows(at(128., 148.1), 20.));
-        assert!(!field.allows(at(0., 20.), 20.));
-        assert!(field.allows(at(0., 20.), 5.));
-    }
-
-    #[test]
-    fn dates_are_half_open_and_undated_lines_are_modern_only() {
-        assert!(!active(1880, 1962, CalendarYear(1879)));
-        assert!(active(1880, 1962, CalendarYear(1880)));
-        assert!(active(1880, 1962, CalendarYear(1961)));
-        assert!(!active(1880, 1962, CalendarYear(1962)));
-        assert!(!active(0, 0, CalendarYear(1900)));
-        assert!(active(0, 0, CalendarYear::PRESENT));
-        assert!(!active(1880, 9999, CalendarYear::PRESENT));
     }
 
     #[test]

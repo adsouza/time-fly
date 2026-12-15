@@ -2,7 +2,7 @@
 //! low-floor sections. The articulation bellows belong to the suspended cars.
 use super::{
     Car::{self, *},
-    Paint, block,
+    Model, Paint, block,
 };
 use crate::geometry::profile;
 use bevy::prelude::*;
