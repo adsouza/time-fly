@@ -3,11 +3,10 @@
 use std::collections::HashMap;
 
 use bevy::{asset::RenderAssetUsages, math::DVec2, prelude::*, render::storage::ShaderBuffer};
-use timefly_core::{
-    region::{grid::RegionGrid, land_cover::Cover},
-    settlement::survey::MAPPED_CELL_M,
-    vegetation::lattice::TileRect,
-};
+use timefly_core::region::grid::RegionGrid;
+use timefly_core::region::land_cover::Cover;
+use timefly_core::settlement::city::survey::MAPPED_CELL_M;
+use timefly_core::vegetation::lattice::TileRect;
 
 use super::{SettlementTiles, tiles::SettlementTileKey};
 use crate::terrain::{

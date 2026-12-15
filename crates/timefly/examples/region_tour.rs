@@ -2157,7 +2157,7 @@ fn report_block_slots(
             }
             let height = placed.building.height_m;
             let band = usize::from(height > timefly::settlement::pools::CAP_HEIGHT_M)
-                + usize::from(height >= timefly_core::settlement::skyline::TOWER_M);
+                + usize::from(height >= timefly_core::settlement::city::skyline::TOWER_M);
             if slot
                 .and_then(|entity| visibility.get(entity).ok())
                 .is_some_and(|v| *v != Visibility::Hidden)

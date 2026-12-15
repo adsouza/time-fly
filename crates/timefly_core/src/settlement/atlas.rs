@@ -1,7 +1,8 @@
 //! Urban extents from the Atlas of Urban Expansion. Only the 1929 stop uses these
 //! observations. A period describes when the ground was built up, not the age of a house.
 
-use super::{fabric::BlockSurvey, ghsl::ModernCity};
+use super::city::BlockSurvey;
+use super::city::ModernCity;
 use std::sync::LazyLock;
 
 pub(super) struct Survey {

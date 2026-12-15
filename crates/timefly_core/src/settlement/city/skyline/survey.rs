@@ -62,7 +62,7 @@ fn surveys() -> &'static [Survey] {
     static DATA: OnceLock<Vec<Survey>> = OnceLock::new();
     DATA.get_or_init(|| {
         let manifest: serde_json::Value =
-            serde_json::from_str(include_str!("../../../../../data/culture/skylines.json"))
+            serde_json::from_str(include_str!("../../../../../../data/culture/skylines.json"))
                 .unwrap();
         manifest["surveys"]
             .as_array()
@@ -222,7 +222,12 @@ mod tests {
             size_m: 1600.,
         };
         let mut heights = Vec::new();
-        for site in super::super::sites_in(&Kits::single(), &basis, tile, YearsBp::of_year(year)) {
+        for site in crate::settlement::city::skyline::sites_in(
+            &Kits::single(),
+            &basis,
+            tile,
+            YearsBp::of_year(year),
+        ) {
             let SiteOrigin::Skyline(d) = site.origin else {
                 unreachable!()
             };
@@ -230,7 +235,7 @@ mod tests {
                 center: site.centre,
             }
             .basis();
-            for b in super::super::layout(d, site.centre).buildings {
+            for b in crate::settlement::city::skyline::layout(d, site.centre).buildings {
                 let [x, z] = b.footprint.centre;
                 let (x, z) = basis.dir_to_local(local.local_to_dir(x, z)).unwrap();
                 if x.hypot(z) <= radius {

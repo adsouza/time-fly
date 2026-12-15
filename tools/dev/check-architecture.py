@@ -103,8 +103,8 @@ MEMOS = {
     "region/coarse/modern.rs": "SupportCache: support nodes, pure functions of their index",
     "settlement/styles.rs": "style per site cell, capped at 4,096",
     "settlement/coverage.rs": "kit family per site cell, capped at 4,096",
-    "settlement/footprint.rs": "city footprints per region (frame, age, seed, ground digest), the last 4",
-    "settlement/walls.rs": "city walls per region (the footprints' key), the last 4",
+    "settlement/city/footprint.rs": "city footprints per region (frame, age, seed, ground digest), the last 4",
+    "settlement/city/walls.rs": "city walls per region (the footprints' key), the last 4",
     "worldgen/generate/fine.rs": "the era's fine heights, kept in its EraMemo",
 }
 IMPURE = re.compile(r"\b(?:Mutex|RwLock|RefCell|Cell<|thread_local!|Box::leak|static\s+mut|Atomic[A-Z]\w*)")
@@ -289,6 +289,12 @@ UNTYPED_PARAM_LANDMARK_FILES = ("blocks.rs",)
 # Presentation reads where the fly is through `application::flight::FlyEye`, the read side of the
 # flight's write model `FlyState`, never `FlyState` itself (review 3, F9).
 FLY_WRITE_MODEL = re.compile(r"\bFlyState\b")
+
+# City fabric is a part of `settlement` with a door (review 3 F8): the rest of the core reaches
+# it only through the names `settlement::city` re-exports, never a path into one of its modules.
+# The city reads the settlement's site model freely; the shell, a different crate, is not held.
+CITY = "settlement/city/"
+CITY_DOOR = re.compile(r"\b(?:super|settlement)::city::(\w+)::")
 
 # The region job and the terrain report through domain events, each logged by the logger
 # registered with it (spec §20, review 3 F9): no hand-written `info!`, `warn!` or `error!` in
@@ -705,6 +711,12 @@ def violations(core_root=CORE, app_root=APP, flow_root=FLOW, check_shell_modules
             ):
                 for raw in UNTYPED_PARAMS.finditer(source):
                     yield f"{relative}: `{raw.group()}` reads landmark params untyped; build from the core's Params"
+            if crate == core_root and not relative.as_posix().startswith(CITY):
+                city_modules = {
+                    p.stem if p.is_file() else p.name for p in (core_root / "src" / CITY).iterdir()
+                } - {"mod"} if (core_root / "src" / CITY).is_dir() else set()
+                for found in sorted({m for m in CITY_DOOR.findall(source) if m in city_modules}):
+                    yield f"{relative} reaches into city::{found}; use the names settlement::city re-exports"
             if (
                 crate == app_root
                 and relative.as_posix().startswith(EVENT_LOGGED)
@@ -937,6 +949,13 @@ def check_negative_examples():
         (app / "src/airports.rs").write_text("use crate::art::Palette;")
         (app / "src/art.rs").write_text("fn hangar() -> crate::airports::Hangar { todo!() }")
         (app / "src/scene.rs").write_text("use crate::ships::Hull;")
+        (core / "src/settlement/city").mkdir(parents=True)
+        (core / "src/settlement/city/mod.rs").write_text("pub mod fabric; pub use fabric::grain;")
+        (core / "src/settlement/city/fabric.rs").write_text("use super::super::sites::Site;")
+        (core / "src/settlement/sites.rs").write_text(
+            "fn s() { super::city::grain(); super::city::fabric::layout(); } "
+            "#[cfg(test)] mod tests { use crate::settlement::city::fabric::layout; }"
+        )
         (app / "src/terrain").mkdir()
         (app / "src/terrain/patches.rs").write_text(
             "fn plan() { debug!(\"traced\"); bevy::log::warn!(\"loud\"); } "
@@ -1011,6 +1030,7 @@ def check_negative_examples():
             "scene imports ships; the shared module imports no feature (move the piece into it)",
             "sky.rs reads FlyState; read the fly through application::flight::FlyEye",
             "terrain/patches.rs logs by hand (bevy::log::warn!); send a domain event with its own logger",
+            "settlement/sites.rs reaches into city::fabric; use the names settlement::city re-exports",
             "landmarks/towers.rs: `Map<String, Value>` reads landmark params untyped; build from the core's Params",
             "landmarks/towers.rs: `.params[` reads landmark params untyped; build from the core's Params",
             "landmarks/towers.rs: `.params.get(` reads landmark params untyped; build from the core's Params",

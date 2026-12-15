@@ -1041,7 +1041,7 @@ fn a_buildings_colliders_cover_whatever_its_mesh_roofs_over() {
 #[test]
 fn a_citys_citadel_buildings_stand_on_its_mound() {
     use super::tiles::{BUILDING_EMBED_M, SettlementSource, place_settlement_tile};
-    use timefly_core::settlement::city::{MOUND_HEIGHT_M, stands_on};
+    use timefly_core::settlement::city::harappan::{MOUND_HEIGHT_M, stands_on};
     use timefly_core::settlement::layout::FORM_MOUND;
 
     let source = SettlementSource::of(plain(), LodSettings::region(), Default::default(), None);

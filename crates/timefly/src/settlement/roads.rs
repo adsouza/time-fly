@@ -122,7 +122,7 @@ pub(super) struct Strip {
 pub(super) fn access_lane(
     source: &SettlementSource,
     survey: &mut Survey,
-    skyline: &timefly_core::settlement::survey::SurveyGround<f32>,
+    skyline: &timefly_core::settlement::city::survey::SurveyGround<f32>,
     a: DVec2,
     b: DVec2,
     width: f64,
@@ -267,7 +267,7 @@ impl Road {
         survey: &mut Survey,
         network: &mut Network,
         mask_modern: bool,
-        prior: Option<&timefly_core::settlement::survey::SurveyGround>,
+        prior: Option<&timefly_core::settlement::city::survey::SurveyGround>,
     ) {
         if self.crossing == 2 || self.width <= 0. {
             return;

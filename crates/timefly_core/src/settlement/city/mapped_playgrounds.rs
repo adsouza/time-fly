@@ -13,10 +13,10 @@
 use std::io::Read;
 use std::sync::OnceLock;
 
-use super::layout::OrientedRect;
 use super::playgrounds::{Era, Playground};
 use crate::geo::{RenderDir, geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
 use crate::region::frame::FrameBasis;
+use crate::settlement::layout::OrientedRect;
 
 const MAGIC: &[u8; 4] = b"TPG1";
 const ROW_BYTES: usize = 14;

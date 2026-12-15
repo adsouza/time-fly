@@ -2,7 +2,7 @@
 //! survive the bake because no triangle spans the empty space between them.
 use std::collections::HashMap;
 
-use super::layout::OrientedRect;
+use crate::settlement::layout::OrientedRect;
 use bevy_math::DVec2;
 
 /// Each geographic frame's longitude/latitude bounds in ten-millionths of a degree and

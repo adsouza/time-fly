@@ -56,7 +56,7 @@ struct Segment {
 /// Settlements in a region: footprints and paths, region-local, bucketed.
 #[derive(Clone, Debug, Default)]
 pub struct SettlementField {
-    surveys: Vec<std::sync::Arc<super::survey::SurveyGround>>,
+    surveys: Vec<std::sync::Arc<super::city::SurveyGround>>,
     surveyed_land: crate::region::land_cover::Survey,
     farms: Vec<super::FieldPatch>,
     farm_buckets: HashMap<(i64, i64), Vec<usize>>,
@@ -76,10 +76,10 @@ pub struct SettlementField {
     clearing_buckets: HashMap<(i64, i64), Vec<u32>>,
     /// The region's built works, reserved like footprints.
     works: Option<std::sync::Arc<crate::works::Works>>,
-    /// Each city district's square and its streets' code ([`super::fabric::Surface::code`]),
+    /// Each city district's square and its streets' code ([`super::city::Surface::code`]),
     /// which the terrain paint lays under its houses.
     paved: Vec<(OrientedRect, u32)>,
-    /// Each ringed temple city's rings ([`super::fabric::rings`]): a square centred on its great
+    /// Each ringed temple city's rings ([`super::city::fabric::rings`]): a square centred on its great
     /// temple, turned to the city's axes, out over its districts, where the terrain paint lays
     /// its roofscape in the rings' streets and blocks.
     rings: Vec<OrientedRect>,
@@ -149,20 +149,17 @@ impl SiteCarry {
 
 impl SettlementField {
     /// Add documented footprints that reach the vegetation tile.
-    pub fn with_surveys(
-        mut self,
-        surveys: Vec<std::sync::Arc<super::survey::SurveyGround>>,
-    ) -> Self {
+    pub fn with_surveys(mut self, surveys: Vec<std::sync::Arc<super::city::SurveyGround>>) -> Self {
         self.surveys = surveys;
         self
     }
 
     /// With region-local playgrounds that belong to no site (the mapped ones,
-    /// [`super::mapped_playgrounds`]): their parks painted and their play areas kept clear of
+    /// [`super::city::mapped_playgrounds`]): their parks painted and their play areas kept clear of
     /// trees, as a site's are.
     pub fn with_playgrounds<'a>(
         mut self,
-        playgrounds: impl IntoIterator<Item = &'a super::playgrounds::Playground>,
+        playgrounds: impl IntoIterator<Item = &'a super::city::Playground>,
     ) -> Self {
         for p in playgrounds {
             self.paved.push((p.park, p.code()));
@@ -198,14 +195,14 @@ impl SettlementField {
                 && let Some(centre) = to_region([0.0, 0.0])
             {
                 let half = d.side_m() / 2.0;
-                let main_m = super::fabric::grain(site.style).main_m;
+                let main_m = super::city::grain(site.style).main_m;
                 f.paved.push((
                     OrientedRect {
                         centre: [centre.0, centre.1],
                         half: [half, half],
                         yaw: f64::from(d.turn) + turn,
                     },
-                    super::fabric::Surface::code(d.main, d.lanes, main_m),
+                    super::city::Surface::code(d.main, d.lanes, main_m),
                 ));
                 if let Some(t) = d.temple {
                     let [tu, tv] = t.map(f64::from);
@@ -219,7 +216,7 @@ impl SettlementField {
                     }
                 }
                 if d.bazaars != 0 {
-                    for b in super::fabric::site_bazaars(d, site) {
+                    for b in super::city::site_bazaars(d, site) {
                         let r = bazaar_rect(&b);
                         if let Some(at) = to_region(r.centre) {
                             add_ring(
@@ -244,11 +241,11 @@ impl SettlementField {
                 });
             }
             // A city's districts clear no green round their houses: the roofscape and its
-            // streets run on under them ([`super::fabric`]). A skyline district clears its
+            // streets run on under them ([`super::city::fabric`]). A skyline district clears its
             // own ground out to its edges, turned with its grid.
             let bounds = match site.origin {
                 super::SiteOrigin::Fabric(_) => None,
-                super::SiteOrigin::Skyline(d) => super::skyline::clearing(d, site.centre),
+                super::SiteOrigin::Skyline(d) => super::city::clearing(d, site.centre),
                 _ => built_bounds(layout, CLEARING_MARGIN_M),
             };
             if let Some(bounds) = bounds
@@ -265,25 +262,25 @@ impl SettlementField {
                 // drew as an olive slab, renders 2026-12-10).
                 let skyline = matches!(site.origin, super::SiteOrigin::Skyline(_));
                 if skyline {
-                    f.paved.push((rect, super::skyline::street_code()));
+                    f.paved.push((rect, super::city::street_code()));
                 }
                 // Its green streets and squares, over its asphalt.
                 if let super::SiteOrigin::Skyline(d) = site.origin {
-                    for g in super::skyline::green_ground(d, site.centre) {
+                    for g in super::city::green_ground(d, site.centre) {
                         if let Some(centre) = to_region(g.centre) {
                             let rect = OrientedRect {
                                 centre: [centre.0, centre.1],
                                 yaw: g.yaw + turn,
                                 ..g
                             };
-                            f.paved.push((rect, super::skyline::green_code()));
+                            f.paved.push((rect, super::city::green_code()));
                         }
                     }
                 }
                 f.add_clearing(rect, !skyline);
             }
             // Its playgrounds' parks: the lawn and the play area painted over the district,
-            // trees kept off the play area ([`super::playgrounds`]).
+            // trees kept off the play area ([`super::city::playgrounds`]).
             for p in &layout.playgrounds {
                 if let Some(at) = to_region(p.park.centre) {
                     let p = p.moved([at.0, at.1], turn);
@@ -579,7 +576,7 @@ pub fn add_ring(rings: &mut Vec<OrientedRect>, ring: OrientedRect) {
 /// axis along the street, its half width out over the street, its colonnades and the clear
 /// ground beside them, so the paint finds the street's open width as
 /// `2 (half z − colonnade depth − clear)` and the gateway at `x = −half x`.
-pub fn bazaar_rect(b: &super::fabric::SiteBazaar) -> OrientedRect {
+pub fn bazaar_rect(b: &super::city::SiteBazaar) -> OrientedRect {
     use super::temple_town::{BAZAAR_CLEAR_M, COLONNADE_M};
     OrientedRect {
         centre: b.at(b.length_m / 2.0, 0.0),

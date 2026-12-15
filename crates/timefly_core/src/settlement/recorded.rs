@@ -420,7 +420,9 @@ mod tests {
 
     #[test]
     fn carthage_changes_plan_and_leaves_a_break_after_the_siege() {
-        use crate::settlement::{Style, documented::shipped_sites, footprint::eligible_record};
+        use crate::settlement::Style;
+        use crate::settlement::city::footprint::eligible_record;
+        use crate::settlement::documented::shipped_sites;
         let city = |year: i32| {
             let age = YearsBp::of_year(year);
             let mut records = shipped_cities()

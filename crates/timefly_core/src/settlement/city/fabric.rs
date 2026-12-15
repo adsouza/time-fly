@@ -33,17 +33,17 @@
 //! [`super::footprint::CITY_CLEARANCE_M`] off the footprint.
 
 use super::footprint::{CELL_M, CityFootprint, region_footprints};
-use super::layout::{
+use crate::geo::{RenderDir, geo_to_render, latlon_to_geo, render_to_geo};
+use crate::region::frame::{FrameBasis, RegionFrame};
+use crate::region::noise::hash3;
+use crate::settlement::layout::{
     Building, FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, FORM_STEPPED, FormId, Layout,
     MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MaterialId, OrientedRect,
     house_height,
 };
-use super::sites::seed_unit_at;
-use super::temple_town;
-use super::{Setting, Site, SiteInputs, SiteOrigin, Style, Tier};
-use crate::geo::{RenderDir, geo_to_render, latlon_to_geo, render_to_geo};
-use crate::region::frame::{FrameBasis, RegionFrame};
-use crate::region::noise::hash3;
+use crate::settlement::sites::seed_unit_at;
+use crate::settlement::temple_town;
+use crate::settlement::{Setting, Site, SiteInputs, SiteOrigin, Style, Tier};
 use crate::spatial::TileRect;
 
 /// The densest city (people a hectare of its built cells, GHS-POP 2025) whose outskirts are
@@ -526,7 +526,7 @@ fn port_district(
     type DatedPort = (String, [f64; 2], std::ops::Range<f64>);
     static PORTS: std::sync::LazyLock<Vec<DatedPort>> = std::sync::LazyLock::new(|| {
         let table: Table =
-            serde_json::from_str(include_str!("../../../../data/culture/ports.json"))
+            serde_json::from_str(include_str!("../../../../../data/culture/ports.json"))
                 .expect("port catalogue");
         table
             .ports
@@ -617,11 +617,15 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
                     .flatten(),
                 ..district
             };
-            let family =
-                match super::coverage::family_at(render_to_geo(centre), age, Tier::Town, style) {
-                    "metro" | "modern" if district.dense(style) => DENSE_FAMILY,
-                    family => family,
-                };
+            let family = match crate::settlement::coverage::family_at(
+                render_to_geo(centre),
+                age,
+                Tier::Town,
+                style,
+            ) {
+                "metro" | "modern" if district.dense(style) => DENSE_FAMILY,
+                family => family,
+            };
             out.push(Site {
                 origin: SiteOrigin::Fabric(district),
                 tier: Tier::Town,
@@ -674,7 +678,7 @@ pub fn districts(fp: &CityFootprint) -> Vec<([i32; 2], District)> {
                 District {
                     mask,
                     core,
-                    atlas: fp.atlas[usize::from(core < super::atlas::MIDPOINT)],
+                    atlas: fp.atlas[usize::from(core < crate::settlement::atlas::MIDPOINT)],
                     cell_m: fp.cell_m as f32,
                     turn: 0.0,
                     per_ha: fp.people_per_ha as f32,
@@ -739,7 +743,11 @@ pub fn layout(d: District, site: &Site) -> Layout {
     layout_with_brownstones(d, site, 0.)
 }
 
-pub(super) fn layout_with_brownstones(d: District, site: &Site, share: f64) -> Layout {
+pub(in crate::settlement) fn layout_with_brownstones(
+    d: District,
+    site: &Site,
+    share: f64,
+) -> Layout {
     if let Some(t) = d.temple {
         return rings(d, site, t);
     }
@@ -944,7 +952,7 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
                             yaw: turn + yaw + flip,
                         },
                         height_m: 11.5 + 1.5 * unit(STREAM_HEIGHT, k) as f32,
-                        form: super::architecture::Design::Brownstone.form(),
+                        form: crate::settlement::architecture::Design::Brownstone.form(),
                         material: MATERIAL_BAKED_BRICK,
                     });
                     block_of.push(Some(this_block));
@@ -1061,7 +1069,8 @@ impl SiteBazaar {
         {
             return true;
         }
-        super::field::segment_distance(self.sanctum, self.gate, p) < temple_town::BAZAAR_COURT_M
+        crate::settlement::field::segment_distance(self.sanctum, self.gate, p)
+            < temple_town::BAZAAR_COURT_M
     }
 }
 
@@ -1104,7 +1113,7 @@ fn on_ground(d: District, p: [f64; 2]) -> bool {
 }
 
 /// How many of its bazaar streets' temples stand on district `d`'s ground: it raises a vimana
-/// and a gopuram for each ([`super::architecture::regional_layout`]).
+/// and a gopuram for each ([`crate::settlement::architecture::regional_layout`]).
 pub fn temples_held(d: District, site: &Site) -> usize {
     site_bazaars(d, site)
         .iter()
@@ -1114,7 +1123,7 @@ pub fn temples_held(d: District, site: &Site) -> usize {
 
 /// A district of a city whose temples open onto bazaar streets ([`temple_town::BAZAAR_STREETS`]):
 /// the shrine and gateway of each temple on its ground first, in pairs, so
-/// [`super::architecture::regional_layout`] makes them a vimana and a gopuram; then the
+/// [`crate::settlement::architecture::regional_layout`] makes them a vimana and a gopuram; then the
 /// colonnaded pavilions on its ground facing each other across each street; then its blocks'
 /// houses, those on a street, under or beside its colonnades or in a temple's court left out.
 pub fn bazaars(
@@ -1182,7 +1191,7 @@ pub fn bazaars(
 
 /// The layout of a district of a city whose car streets ring its great temple, `temple` east and
 /// south of the district's centre ([`temple_town`]): the temple and its east gateway where it
-/// stands in the district, first, so [`super::architecture::regional_layout`] makes them its
+/// stands in the district, first, so [`crate::settlement::architecture::regional_layout`] makes them its
 /// vimana and gopuram; then the rings' blocks of row houses back to back between the car
 /// streets, each house kept by the district whose ground holds its centre, so the city's
 /// districts share the rings without a gap or a house twice.

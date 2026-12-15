@@ -199,7 +199,8 @@ fn frontage(b: &mut Builder, style: Openings, floors: usize, sign: f32) {
 mod tests {
     use super::*;
     use bevy::mesh::VertexAttributeValues;
-    use timefly_core::settlement::{OrientedRect, skyline::mapped_building};
+    use timefly_core::settlement::OrientedRect;
+    use timefly_core::settlement::city::skyline::mapped_building;
 
     fn wing(width: f64, depth: f64, height: f32) -> Building {
         mapped_building(

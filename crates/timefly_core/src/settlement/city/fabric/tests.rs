@@ -1,6 +1,7 @@
 use super::*;
 use crate::geo::{geo_to_render, latlon_to_geo};
-use crate::settlement::{KitId, footprint::density_per_ha};
+use crate::settlement::KitId;
+use crate::settlement::city::footprint::density_per_ha;
 
 /// A city footprint at London's point, `side` × `side` cells, built where `built` says.
 fn footprint(style: Style, side: u32, built: impl Fn(u32, u32) -> u8) -> CityFootprint {
@@ -613,8 +614,8 @@ fn the_ringed_cities_are_recorded_and_their_temples_near_them() {
 /// houses leave them.
 #[test]
 fn a_ringed_citys_field_squares_its_rings_on_its_temple() {
-    use super::super::field::{SettlementField, SiteCarry};
     use super::temple_town::city_ring_blocks;
+    use crate::settlement::field::{SettlementField, SiteCarry};
     let fp = footprint(Style::TempleTown, 30, |_, _| 200);
     let temple = [130.0, -220.0];
     // A region centred off the city, so its frame turns against the city's.
@@ -851,8 +852,8 @@ fn vijayanagars_bazaar_streets_are_recorded_and_dated() {
 /// gateway at the rect's start.
 #[test]
 fn vijayanagars_field_holds_a_rect_for_each_bazaar_street() {
-    use super::super::field::{SettlementField, SiteCarry};
     use super::temple_town::{BAZAAR_CLEAR_M, BAZAAR_STREETS, COLONNADE_M, colonnades};
+    use crate::settlement::field::{SettlementField, SiteCarry};
     let city = vijayanagar();
     let basis = RegionFrame {
         center: geo_to_render(latlon_to_geo(15.30, 76.50)),
@@ -1025,7 +1026,7 @@ fn atlas_block_area_and_grid_share_affect_the_generated_streets() {
 /// on built ground, mostly with its full lawn; one without has none.
 #[test]
 fn a_districts_playground_park_keeps_its_houses_off() {
-    use crate::settlement::playgrounds::{Era, PARK_CLEAR_M, overlaps};
+    use crate::settlement::city::playgrounds::{Era, PARK_CLEAR_M, overlaps};
     let mut parks = 0;
     let mut tried = 0;
     for style in [
@@ -1082,7 +1083,7 @@ fn a_districts_playground_park_keeps_its_houses_off() {
 /// era, and none before.
 #[test]
 fn districts_host_playgrounds_by_their_year() {
-    use crate::settlement::playgrounds::{Era, hosts};
+    use crate::settlement::city::playgrounds::{Era, hosts};
     let fp = footprint(Style::Modern, 40, |_, _| 200);
     let n = districts(&fp).len();
     let hosted = |year: f64| {
