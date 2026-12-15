@@ -1,0 +1,234 @@
+//! A resumed flight into a region (the owner, 2026-12-14): the view descends over the globe to
+//! the saved place while the region loads, the caption names it, and the region swaps in only
+//! under the opaque cloud, with the fly already at its saved place.
+
+use super::*;
+
+use crate::application::position::region_place;
+use crate::application::snapshot::{
+    CameraShot, ShotInputs, ShotRestore, ShotRestorePlugin, WindowShot, shot_pose,
+};
+use crate::diagnostics::session::UtcTime;
+use crate::globe::GlobeRenderStatus;
+use crate::ui::notices::DescendingCaptionText;
+
+/// The saved fly: low over the region, off its centre.
+fn saved_fly() -> FlyState {
+    FlyState {
+        pos_m: DVec3::new(20_000.0, 3_000.0, -40_000.0),
+        yaw: 0.7,
+        pitch: -0.2,
+        ..default()
+    }
+}
+
+fn saved_spec() -> RegionSpec {
+    grid(RenderDir(ON_PLATE), YearsBp(0.0), 500.0).spec
+}
+
+/// A flight saved in the region at `saved_spec`.
+fn saved_pose() -> crate::application::snapshot::ShotPose {
+    let spec = saved_spec();
+    let fly = saved_fly();
+    let globe = GlobeFlight::start(20.0, 60.0);
+    shot_pose(ShotInputs {
+        place: region_place(&fly, &spec),
+        globe,
+        look_offset_deg: 0.0,
+        region: Some((&spec, fly)),
+        camera: CameraShot::of(&Transform::from_xyz(0.0, 3_100.0, 0.0)),
+        utc: UtcTime::from_unix_millis(1_795_703_405_123),
+        build: "test",
+        session_id: "test",
+        window: WindowShot {
+            width: 1280,
+            height: 720,
+            scale_factor: 1.0,
+        },
+        noise: None,
+        render_scale: None,
+    })
+}
+
+/// The region job's stand-in for the restore's request: `after` updates later it inserts the
+/// region, enters `InRegion` and sends `RegionEntered` and the request's outcome.
+#[derive(Resource)]
+struct ResumeJob {
+    after: u32,
+    pending: Option<(RegionRequested, usize)>,
+}
+
+fn resume_job(
+    mut job: ResMut<ResumeJob>,
+    mut requests: MessageReader<RegionRequested>,
+    mut commands: Commands,
+    mut entered: MessageWriter<RegionEntered>,
+    mut next: ResMut<NextState<RegionState>>,
+) {
+    if let Some((&r, id)) = requests.read_with_id().last() {
+        job.pending = Some((r, id.id));
+        next.set(RegionState::Generating);
+    }
+    let Some((r, id)) = job.pending else { return };
+    if job.after > 0 {
+        job.after -= 1;
+        return;
+    }
+    let g = grid(r.era_dir, r.snapshot, 500.0);
+    commands.insert_resource(ActiveRegion {
+        grid: g.clone(),
+        frame: g.spec.frame(),
+    });
+    entered.write(RegionEntered {
+        spec: g.spec,
+        fallback: false,
+    });
+    commands.write_message(crate::region::shown_fixture(id, g.spec));
+    next.set(RegionState::InRegion);
+    job.pending = None;
+}
+
+/// A launch that resumes the saved flight, its region `after` updates (0.1 s each) coming.
+fn resume_app(after: u32) -> App {
+    let mut app = worlds_app();
+    // The dive's stand-in never finishes; the resume's job answers the request.
+    app.insert_resource(FakeJob {
+        after: u32::MAX,
+        ground_m: 500.0,
+        pending: None,
+    })
+    .insert_resource(ResumeJob {
+        after,
+        pending: None,
+    })
+    .add_systems(Update, resume_job.in_set(crate::region::RegionSystems))
+    .add_plugins(ShotRestorePlugin)
+    .insert_resource(GlobeRenderStatus::Interactive { first_frame: 1 })
+    .insert_resource(ShotRestore::resume(saved_pose()));
+    app
+}
+
+/// Each frame: the phase, the globe's altitude, the drawn cloud, the region's fly, and the
+/// caption's text if it shows.
+fn run(app: &mut App, frames: usize) -> Vec<(NavPhase, f64, f32, FlyState, Option<String>)> {
+    let mut seen = Vec::new();
+    for _ in 0..frames {
+        app.update();
+        let world = app.world_mut();
+        let shown = world
+            .query_filtered::<&Node, With<DescendingCaption>>()
+            .single(world)
+            .unwrap()
+            .display
+            == Display::Flex;
+        let caption = shown.then(|| {
+            world
+                .query_filtered::<&Text, With<DescendingCaptionText>>()
+                .single(world)
+                .unwrap()
+                .0
+                .clone()
+        });
+        let drawn = world.resource::<DrawnFrames>().0.last().unwrap();
+        seen.push((
+            drawn.phase,
+            drawn.flight.altitude_km,
+            drawn.density,
+            drawn.fly,
+            caption,
+        ));
+        if world.resource::<ShotRestore>().placed() {
+            break;
+        }
+    }
+    seen
+}
+
+fn swap_frame(seen: &[(NavPhase, f64, f32, FlyState, Option<String>)]) -> usize {
+    seen.iter()
+        .position(|(p, ..)| {
+            matches!(
+                p,
+                NavPhase::Emerging {
+                    world: World::Region,
+                    ..
+                }
+            )
+        })
+        .unwrap_or_else(|| panic!("never swapped: {:?}", seen.last()))
+}
+
+fn assert_resumed(app: &App, seen: &[(NavPhase, f64, f32, FlyState, Option<String>)]) {
+    assert!(
+        app.world().resource::<ShotRestore>().placed(),
+        "{:?}",
+        seen.last()
+    );
+    assert!(app.world().get_resource::<ResumeDescent>().is_none());
+    assert!(
+        seen.iter()
+            .all(|(p, ..)| !matches!(p, NavPhase::Diving { .. })),
+        "a dive started under the resume"
+    );
+    let swap = swap_frame(seen);
+    // Down all the way to the swap, from the opening altitude to the opaque cloud.
+    let globe: Vec<f64> = seen[..swap].iter().map(|s| s.1).collect();
+    assert!(globe.windows(2).all(|w| w[1] <= w[0] + 1e-9), "{globe:?}");
+    assert!(globe[0] > 5_000.0, "{globe:?}");
+    assert_eq!(*globe.last().unwrap(), DIVE_ALTITUDE_KM);
+    // The region appears under the opaque cloud, after a frame drawn opaque, with the fly where
+    // it was saved.
+    assert_eq!(seen[swap].2, 1.0, "{:?}", seen[swap]);
+    assert_eq!(seen[swap - 1].2, 1.0, "{:?}", seen[swap - 1]);
+    assert_eq!(seen[swap].3, saved_fly());
+    // Over the saved place at the end of the descent.
+    let to = app.world().resource::<GlobeFlightState>().0;
+    let (dir, _) = fly_on_globe(
+        &saved_spec().frame(),
+        saved_fly().pos_m.x,
+        saved_fly().pos_m.z,
+        saved_fly().yaw,
+    );
+    assert!(to.dir.angle_between(dir.0) < 1e-6);
+}
+
+/// A region slower than the descent: the descent ends in the cloud and waits there, the caption
+/// naming the place, until the region is in.
+#[test]
+fn a_resume_descends_to_the_saved_place_and_waits_in_the_cloud() {
+    let mut app = resume_app(80);
+    let seen = run(&mut app, 200);
+    assert_resumed(&app, &seen);
+    let swap = swap_frame(&seen);
+    assert!(swap > 70, "swapped at {swap}");
+    // The caption names the place from a second into the descent (which starts once the globe
+    // is up and the region asked for), until the swap; never the plain "Descending...".
+    let captions: Vec<_> = seen[..swap].iter().map(|s| s.4.as_deref()).collect();
+    assert!(captions[..9].iter().all(Option::is_none), "{captions:?}");
+    assert!(
+        captions.iter().flatten().all(|c| *c == RESUME_CAPTION_TEXT),
+        "{captions:?}"
+    );
+    assert!(
+        captions[15..]
+            .iter()
+            .all(|c| *c == Some(RESUME_CAPTION_TEXT)),
+        "{captions:?}"
+    );
+    // Held at the bottom of the descent, in the opaque cloud, for the last seconds.
+    let held = seen[..swap]
+        .iter()
+        .filter(|s| s.1 == DIVE_ALTITUDE_KM && s.2 == 1.0)
+        .count();
+    assert!(held > 20, "{held}");
+}
+
+/// A region ready early: the rest of the descent takes about a second, then it swaps.
+#[test]
+fn a_resume_whose_region_is_ready_early_finishes_the_descent_quickly() {
+    let mut app = resume_app(3);
+    let seen = run(&mut app, 200);
+    assert_resumed(&app, &seen);
+    let swap = swap_frame(&seen);
+    assert!(swap < 20, "swapped at {swap}");
+}

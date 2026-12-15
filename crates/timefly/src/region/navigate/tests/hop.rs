@@ -1121,11 +1121,11 @@ fn only_a_hops_hold_counts_toward_the_caption() {
     assert_eq!(NavPhase::Flying.hop_hold_s(), None);
 }
 
-/// Spec §6 "Holding", in the shell: a hold longer than `CAPTION_DELAY_S` at full cover shows
-/// "Descending..." (a web hold can last up to 40 s at full white-out), which a neighbour job,
-/// never entering `RegionState::Generating`, did not (the final review). The swap hides it.
+/// Spec §6 "Holding", in the shell: a hop held at full cover never shows "Descending..." (a
+/// hop descends nowhere; the owner, 2026-12-14). Its own line takes the caption's place from
+/// `CAPTION_DELAY_S` ([`a_hop_hold_shows_the_line_too`]).
 #[test]
-fn a_long_hop_hold_shows_the_caption() {
+fn a_long_hop_hold_shows_no_descending_caption() {
     // 1 km short of the edge, so the hold starts within a second; the neighbour is ready 4 s
     // (40 updates) after it is asked for.
     let (mut app, _) = hop_app(40, false, EDGE_M - 1_000.0);
@@ -1148,30 +1148,13 @@ fn a_long_hop_hold_shows_the_caption() {
         held.iter().any(|&(h, _)| h > 2.0),
         "the hold never lasted: {seen:?}"
     );
-    for &(h, s) in &held {
-        // Exactly at the delay it may go either way (the frame's step lands there).
-        // The reconstruction line takes over from `RECONSTRUCT_DELAY_S` (Task 13b; its timer
-        // starts a frame before the hop's own clock, hence the margin).
-        let h = f64::from(h);
-        let near = |d: f64, tol: f64| (h - d).abs() <= tol;
-        if !near(CAPTION_DELAY_S, 1e-3) && !near(RECONSTRUCT_DELAY_S, 0.15) {
-            assert_eq!(
-                s,
-                h > CAPTION_DELAY_S && h < RECONSTRUCT_DELAY_S,
-                "held {h} s: {seen:?}"
-            );
-        }
-    }
-    // Hidden again once the hop has swapped.
-    assert!(
-        seen.iter().filter(|(_, sw, _)| *sw).all(|(_, _, s)| !s),
-        "{seen:?}"
-    );
+    assert!(seen.iter().all(|&(_, _, s)| !s), "{seen:?}");
     assert_eq!(phase(&app), NavPhase::Flying);
 }
 
-/// Task 13b: a hop that holds for its neighbour shows the reconstruction line from 1.5 s into
-/// the hold, naming the snapshot (the present: "today"), and not once the hop has swapped.
+/// Task 13b: a hop that holds for its neighbour shows the centred line from 1 s into the hold
+/// (where "Descending..." would be), and not once the hop has swapped. The date holds through a hop, so the line is the
+/// hop's own ("Charting the land ahead…"), never "Reconstructing the world as it was…".
 #[test]
 fn a_hop_hold_shows_the_line_too() {
     let (mut app, _) = hop_app(40, false, EDGE_M - 1_000.0);
@@ -1179,21 +1162,27 @@ fn a_hop_hold_shows_the_line_too() {
     for _ in 0..200 {
         app.update();
         let p = phase(&app);
+        let notices = app.world().resource::<NavigationNotices>();
+        if notices.age.is_some() {
+            assert_eq!(notices.motion, ReconstructionMotion::Hop);
+        }
         seen.push((p.hop_hold_s(), swapped(&p), shown_line(&mut app)));
         if p == NavPhase::Flying && seen.iter().any(|(_, sw, _)| *sw) {
             break;
         }
     }
-    let want = reconstruct_text(YearsBp(0.0));
+    let want = hop_text();
+    assert_eq!(want, "Charting the land ahead\u{2026}");
+    assert!(!want.contains("Reconstructing"), "{want}");
     let held: Vec<_> = seen
         .iter()
         .filter_map(|(h, _, l)| Some(((*h)?, l)))
         .collect();
     assert!(held.iter().any(|&(h, _)| h > 2.0), "{seen:?}");
     for (h, l) in held {
-        // The line's timer starts on the hold's first frame, the hop's own clock a frame later.
-        if (f64::from(h) - RECONSTRUCT_DELAY_S).abs() > 0.15 {
-            let expected = (f64::from(h) > RECONSTRUCT_DELAY_S).then_some(&want);
+        // Exactly at the delay it may go either way (the frame's step lands there).
+        if (f64::from(h) - CAPTION_DELAY_S).abs() > 1e-3 {
+            let expected = (f64::from(h) > CAPTION_DELAY_S).then_some(&want);
             assert_eq!(l.as_ref(), expected, "held {h} s");
         }
     }
