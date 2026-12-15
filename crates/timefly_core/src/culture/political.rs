@@ -751,7 +751,13 @@ impl CaptionTile {
         }
         LocationCaption {
             place,
-            jurisdictions,
+            jurisdictions: super::settler::with_status(
+                jurisdictions,
+                territory,
+                (lon, lat, year),
+                local,
+                english(lang),
+            ),
         }
     }
 }

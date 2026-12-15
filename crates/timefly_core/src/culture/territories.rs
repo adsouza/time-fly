@@ -998,7 +998,7 @@ mod tests {
             (
                 christchurch,
                 date(1841, 5, 3),
-                "Aotearoa · Māori authority · Colony of New Zealand",
+                "Aotearoa · Māori authority · British occupation",
             ),
             (waikato, 1860., "Waikato · Kīngitanga · British claim"),
             (
@@ -1006,9 +1006,23 @@ mod tests {
                 date(1863, 7, 12),
                 "Waikato · Kīngitanga · British invasion",
             ),
-            (christchurch, 1929., "Dominion of New Zealand"),
+            (christchurch, 1929., "New Zealand occupation"),
+            ((-176.56, -43.95), 2026., "New Zealand occupation"),
         ] {
             assert_eq!(at(point, year, true), expected, "{point:?} {year}");
+        }
+        // From high up the iwi's rohe leads, with the Treaty beside it.
+        for (point, expected) in [
+            (christchurch, "Ngāi Tahu rohe · Te Tiriti o Waitangi"),
+            ((174.78, -41.29), "Te Āti Awa rohe · Te Tiriti o Waitangi"),
+            (
+                (176.91, -39.49),
+                "Ngāti Kahungunu rohe · Te Tiriti o Waitangi",
+            ),
+            ((172.0, -42.5), "Aotearoa · Te Tiriti o Waitangi"),
+            ((-176.56, -43.95), "Rēkohu · Te Tiriti o Waitangi"),
+        ] {
+            assert_eq!(at(point, 2026., false), expected, "{point:?}");
         }
     }
 

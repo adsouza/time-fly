@@ -22,6 +22,7 @@ mod palestine;
 pub mod political;
 mod regional;
 pub mod regions;
+mod settler;
 mod territories;
 
 #[cfg(test)]

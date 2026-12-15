@@ -1190,3 +1190,48 @@ fn peoples_russia_took_stay_named_after_the_tsars() {
         );
     }
 }
+
+#[test]
+fn iwi_name_the_cities_of_aotearoa() {
+    for (place, year, expected) in [
+        ((-41.29, 174.78), 2026., "Te Āti Awa · Te Whanganui-a-Tara"),
+        ((-41.13, 174.84), 1857., "Ngāti Toa Rangatira · Porirua"),
+        (
+            (-41.27, 173.28),
+            1929.,
+            "Ngāti Toa, Te Āti Awa and allied iwi · Whakatū",
+        ),
+        ((-45.87, 170.5), 2026., "Ngāi Tahu · Ōtākou"),
+        ((-46.41, 168.35), 1857., "Ngāi Tahu · Murihiku"),
+        ((-39.49, 176.91), 1776., "Ngāti Kahungunu · Heretaunga"),
+        (
+            (-37.69, 176.17),
+            1991.,
+            "Ngāi Te Rangi, Ngāti Ranginui and Ngāti Pūkenga · Tauranga Moana",
+        ),
+        ((-38.69, 176.07), 1776., "Ngāti Tūwharetoa · Taupō"),
+        ((-38.6, 177.0), 1929., "Ngāi Tūhoe · Te Urewera"),
+        ((-39.06, 174.08), 1857., "Te Āti Awa · Ngāmotu"),
+        ((-37.89, 178.32), 2026., "Ngāti Porou · Te Tairāwhiti"),
+        (
+            (-38.66, 178.02),
+            1776.,
+            "Rongowhakaata, Te Aitanga-a-Māhaki and Ngāi Tāmanuhiri · Tūranganui-a-Kiwa",
+        ),
+        ((-37.14, 175.54), 1857., "Marutūahu · Hauraki"),
+        // Waitangi, Rēkohu's township, lies on the islands' generalized shore.
+        ((-43.95, -176.56), 1776., "Moriori · Rēkohu"),
+    ] {
+        let lines = Fly::new(place, ce(year), true).texts_over(24.);
+        assert!(
+            lines.iter().any(|line| line == expected),
+            "{place:?} {year}: {lines:?}"
+        );
+    }
+    // The migrations of the 1820s reached Te Whanganui-a-Tara after the 1776 stop.
+    let lines = Fly::new((-41.29, 174.78), ce(1776.), true).texts_over(24.);
+    assert!(
+        !lines.iter().any(|line| line.starts_with("Te Āti Awa")),
+        "{lines:?}"
+    );
+}
