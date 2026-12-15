@@ -83,11 +83,7 @@ fn the_validator_refuses_bad_rows() {
             "\"rect\": [200, 240]",
             "rect must be [length, width] with 20 <= width <= length <= 700 m",
         ),
-        (
-            "\"built\": 1930",
-            "\"built\": 0",
-            "built out of range or year zero",
-        ),
+        ("\"built\": 1930", "\"built\": 2100", "built out of range"),
         ("\"sources\": [\"s\"]", "\"sources\": [\" \"]", "no source"),
         (
             "\"id\": \"x\"",
@@ -102,6 +98,11 @@ fn the_validator_refuses_bad_rows() {
             Err(StadiumsError::Row(_, w)) => assert_eq!(w, why),
             other => panic!("{to}: {other:?}"),
         }
+    }
+    // A year zero never reaches the validator: the chronology field refuses it.
+    match parse(&good.replace("\"built\": 1930", "\"built\": 0")) {
+        Err(StadiumsError::Malformed(w)) => assert!(w.contains("there is no year zero"), "{w}"),
+        other => panic!("year zero: {other:?}"),
     }
     let one = &good[good.find("{\"id\"").unwrap()..good.rfind("]}").unwrap()];
     let twice = good.replace(one, &format!("{one}, {one}"));
@@ -210,9 +211,9 @@ fn city_sites_respect_adjacent_venues_and_demolition_dates() {
     let mut site = venue.clone();
     site.stages.truncate(1);
     site.stages[0].model = "world_site".into();
-    site.stages[0].from = 1991;
+    site.stages[0].from = CalendarYear(1991);
     assert!(shares_site(&venue, &site));
-    site.stages[0].from = 1992;
+    site.stages[0].from = CalendarYear(1992);
     assert!(!shares_site(&venue, &site));
 
     let stadium = entry(&row("hard-rock-stadium"));

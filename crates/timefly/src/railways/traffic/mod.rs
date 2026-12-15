@@ -15,6 +15,7 @@ use std::{
     io::Read,
     sync::{Arc, LazyLock, Weak},
 };
+use timefly_core::deep_time::CalendarYear;
 
 // The bake keys each frame by the raw tile digest. Never apply service
 // classifications to a different revision of the track geometry.
@@ -72,13 +73,13 @@ fn metro((lat, lon): (f64, f64)) -> &'static [Car] {
 
 // Representative services, not a timetable.
 fn service<const TRAM: bool>(
-    year: i32,
+    year: CalendarYear,
     class: u8,
     freight: bool,
     location: (f64, f64),
 ) -> (Car, f32, &'static [Car]) {
     if TRAM {
-        return match (year, class) {
+        return match (year.get(), class) {
             (_, 8) => (Lisbon, 5., &[Lisbon]),
             (_, 10) => (StCharles, 6., &[StCharles]),
             (_, 11) => (Canal, 6., &[Canal]),
@@ -88,7 +89,7 @@ fn service<const TRAM: bool>(
             _ => (Tram, 9., &[Tram, Joint, Centre, Joint, Tram]),
         };
     }
-    match (year, class) {
+    match (year.get(), class) {
         (_, SUBWAY) => {
             let stock = metro(location);
             (stock[0], 19., stock)
@@ -256,7 +257,7 @@ struct View<'a> {
     parent: Entity,
     origin: DVec3,
     eye: Vec3,
-    year: i32,
+    year: CalendarYear,
     frame: timefly_core::region::frame::RegionFrame,
     time: &'a Time<Virtual>,
 }
@@ -283,7 +284,7 @@ pub(super) fn drive<const TRAM: bool>(
         *state = default();
         return;
     };
-    let year = scene.grid.spec.snapshot.calendar_year().floor() as i32;
+    let year = scene.grid.spec.snapshot.year();
     if year < 1825 {
         return;
     }
@@ -511,7 +512,7 @@ mod tests {
             ((49.25682, -123.06916), SkyTrainCab),
             ((49.17262, -123.13651), SkyTrainCab),
         ] {
-            let (engine, _, stock) = service::<false>(2026, SUBWAY, false, location);
+            let (engine, _, stock) = service::<false>(CalendarYear(2026), SUBWAY, false, location);
             assert_eq!(engine, expected);
             assert_eq!(stock, &[engine, stock[1], stock[1], engine]);
             assert_ne!(engine, stock[1]);
@@ -533,10 +534,13 @@ mod tests {
                 assert!(vertices.iter().any(|v| v[1].abs() < 0.001));
             }
             assert_eq!(
-                service::<false>(2026, LIGHT_RAIL, false, location).0,
+                service::<false>(CalendarYear(2026), LIGHT_RAIL, false, location).0,
                 LightCab
             );
-            assert_eq!(service::<true>(2026, 7, false, location).0, Toronto);
+            assert_eq!(
+                service::<true>(CalendarYear(2026), 7, false, location).0,
+                Toronto
+            );
         }
     }
 
@@ -573,7 +577,7 @@ mod tests {
             parent: world.spawn_empty().id(),
             origin: DVec3::ZERO,
             eye: Vec3::Y * 5.,
-            year: 2026,
+            year: CalendarYear(2026),
             frame: timefly_core::region::frame::RegionFrame {
                 center: geo_to_render(latlon_to_geo(41.88, -87.63)),
             },
@@ -673,7 +677,8 @@ mod tests {
             (2026, STRADDLE, true, MonoCab),
             (2026, SUSPENDED, false, HangingCab),
         ] {
-            let (engine, speed, stock) = service::<false>(year, class, freight, (0., 0.));
+            let (engine, speed, stock) =
+                service::<false>(CalendarYear(year), class, freight, (0., 0.));
             assert_eq!(engine, expected);
             assert_eq!(stock[0], expected);
             assert_eq!(engine.funnel().is_some(), year < 1955);
@@ -697,7 +702,7 @@ mod tests {
             (2026, 10, StCharles),
             (2026, 11, Canal),
         ] {
-            let (engine, speed, stock) = service::<true>(year, class, true, (0., 0.));
+            let (engine, speed, stock) = service::<true>(CalendarYear(year), class, true, (0., 0.));
             assert_eq!(engine, expected);
             assert_eq!(stock[0], engine);
             assert!((5.0..=9.0).contains(&speed));
@@ -717,7 +722,7 @@ mod tests {
             let a = Vec3::Y * 8.;
             graph.add(class, vec![a, a + Vec3::X * 500.]);
             let route = graph.route(a + Vec3::X * 200., None).unwrap();
-            let (_, cruise, stock) = service::<false>(2026, class, true, (0., 0.));
+            let (_, cruise, stock) = service::<false>(CalendarYear(2026), class, true, (0., 0.));
             let mut run = Run {
                 root: Entity::PLACEHOLDER,
                 route,

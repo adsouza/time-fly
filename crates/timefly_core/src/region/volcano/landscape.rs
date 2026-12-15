@@ -326,10 +326,7 @@ mod tests {
                 vec![vent.site.states[0].rim_m as f32; 1089],
                 vec![[0; 4]; 1089],
             );
-            for (age, active) in [
-                (YearsBp::of_year(record.from + 4), true),
-                (YearsBp(30_000.), false),
-            ] {
+            for (age, active) in [((record.from + 4).age(), true), (YearsBp(30_000.), false)] {
                 let mut grid = RegionGrid {
                     spec: RegionSpec::new(center, age, 7),
                     inner: field.clone(),

@@ -105,7 +105,7 @@ impl Decks {
 mod tests {
     use super::*;
     use crate::railways::{active, nearby};
-    use timefly_core::deep_time::PRESENT_YEAR_CE;
+    use timefly_core::deep_time::CalendarYear;
 
     #[test]
     fn trams_follow_reversed_ramps_but_not_crossings_or_parallel_lines() {
@@ -132,7 +132,7 @@ mod tests {
                 active(
                     u16::from_le_bytes([e[8], e[9]]),
                     u16::from_le_bytes([e[10], e[11]]),
-                    1920,
+                    CalendarYear(1920),
                 )
             });
         }
@@ -159,7 +159,7 @@ mod tests {
                 };
                 for (e, &code) in edges.as_chunks::<12>().0.iter().zip(classes) {
                     let read = |i: usize| u16::from_le_bytes([e[i], e[i + 1]]);
-                    if !active(read(8), read(10), PRESENT_YEAR_CE) {
+                    if !active(read(8), read(10), CalendarYear::PRESENT) {
                         continue;
                     }
                     let xy = |i| {

@@ -7,6 +7,7 @@
 //! is keyed by world seed, site, stop, service day and sequence, so camera
 //! motion and frame rate never change it.
 use super::{Airport, Fleet, Model, Strip, Tier, Wake};
+use crate::deep_time::CalendarYear;
 use bevy_math::{DVec2, DVec3};
 use std::{collections::BTreeMap, f64::consts::PI};
 
@@ -191,7 +192,7 @@ struct Landing {
 impl Airport {
     pub(super) fn new(
         key: &'static str,
-        year: i32,
+        year: CalendarYear,
         daily: f64,
         tier: Tier,
         fleet: Fleet,

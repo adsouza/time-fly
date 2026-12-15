@@ -48,7 +48,7 @@ impl Site {
 }
 
 fn sites(age: YearsBp, wall: Option<&lines::Sections>) -> Vec<Site> {
-    if age.calendar_year() < table::astronomical(table::OLDEST_YEAR) {
+    if age.year() < table::OLDEST_YEAR {
         return Vec::new();
     }
     let mut sites: Vec<_> = table::shipped()
@@ -69,7 +69,7 @@ fn sites(age: YearsBp, wall: Option<&lines::Sections>) -> Vec<Site> {
 
     // Ranked geoglyphs are painted on the ground. Aim at an actual figure
     // rather than at the empty space between widely separated figures.
-    let year = age.calendar_year().round() as i32;
+    let year = age.year();
     for site in &marks::table().sites {
         if site.rank == 0 || !site.stands(year) {
             continue;

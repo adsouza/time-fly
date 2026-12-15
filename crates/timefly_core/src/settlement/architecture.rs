@@ -3,7 +3,7 @@
 use super::layout::*;
 use super::{Site, Style, Tier};
 use crate::culture::Regions;
-use crate::deep_time::{PRESENT_YEAR_CE, YearsBp};
+use crate::deep_time::YearsBp;
 use crate::geo::{geo_to_latlon, render_to_geo};
 
 macro_rules! designs {
@@ -119,7 +119,7 @@ fn tradition(site: &Site, age: YearsBp) -> Option<Tradition> {
     {
         return None;
     }
-    let year = (f64::from(PRESENT_YEAR_CE) - age.0).floor() as i32;
+    let year = age.year();
     let geo = render_to_geo(site.centre);
     let (lat, lon) = geo_to_latlon(geo);
     let regions = Regions::shipped();

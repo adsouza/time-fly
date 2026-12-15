@@ -6,6 +6,7 @@ use crate::geometry::{oval, taper};
 use bevy::prelude::*;
 use serde_json::{Map, Value};
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
+use timefly_core::deep_time::CalendarYear;
 
 type Colour = [u8; 3];
 const STONE: Colour = [208, 192, 160];
@@ -16,7 +17,7 @@ const GLASS: Colour = [89, 132, 150];
 const BRONZE: Colour = [173, 123, 57];
 
 pub(super) fn build(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let year = i32::try_from(p.get("year")?.as_i64()?).ok()?;
+    let year = CalendarYear(i32::try_from(p.get("year")?.as_i64()?).ok()?);
     let mut m = Model::default();
     let n = match lod {
         Lod::Full => 32,
@@ -75,7 +76,7 @@ fn radial(angle: f32, r: f32, h: f32) -> Vec3 {
     Vec3::new(r * angle.cos(), h, r * angle.sin())
 }
 
-fn pearl(m: &mut Model, year: i32, n: usize) {
+fn pearl(m: &mut Model, year: CalendarYear, n: usize) {
     // Relative to the catalog’s first outer foot (22° true). The three inclined
     // braces alternate with the vertical shafts around the central mast.
     // OSM ways 524195839, 524195845, 524195878 and 520990194–520990196.
@@ -144,7 +145,7 @@ fn pearl(m: &mut Model, year: i32, n: usize) {
     );
 }
 
-fn chambord(m: &mut Model, year: i32, n: usize) {
+fn chambord(m: &mut Model, year: CalendarYear, n: usize) {
     let high = year >= 1539;
     let h = if high { 24. } else { 6. };
     solid(m, STONE, Vec3::new(0., h / 2., 0.), Vec3::new(53., h, 53.));
@@ -226,7 +227,7 @@ fn chambord(m: &mut Model, year: i32, n: usize) {
     }
 }
 
-fn gateway_arch(m: &mut Model, year: i32, n: usize) {
+fn gateway_arch(m: &mut Model, year: CalendarYear, n: usize) {
     // The NPS weighted catenary through the section centroids, in metres.
     // Scale the base and crown by the perpendicular half-width of each triangular section.
     let k = 3.0022_f32;
@@ -448,7 +449,7 @@ static ISLAND: std::sync::LazyLock<HotelIsland> = std::sync::LazyLock::new(|| {
     ))
     .expect("mapped hotel island")
 });
-fn burj(m: &mut Model, year: i32, n: usize) {
+fn burj(m: &mut Model, year: CalendarYear, n: usize) {
     let coast = if year >= 2016 {
         &ISLAND.terrace
     } else {

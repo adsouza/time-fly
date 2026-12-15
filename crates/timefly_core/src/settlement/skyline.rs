@@ -56,7 +56,7 @@ use super::layout::{
 use super::perimeter;
 use super::sites::seed_unit_at;
 use super::{Kits, Setting, Site, SiteOrigin, Style, Tier};
-use crate::deep_time::YearsBp;
+use crate::deep_time::{CalendarYear, YearsBp};
 use crate::geo::{RenderDir, geo_to_render, latlon_to_geo};
 use crate::region::frame::{FrameBasis, RegionFrame};
 use crate::region::noise::hash3;
@@ -128,8 +128,15 @@ const MIN_PIECE_M2: f64 = 300.0;
 /// One of a plan's districts, the site that draws its blocks.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
 pub enum District {
-    Grid { plan: u16, ij: [i32; 2] },
-    Survey { plan: u16, ij: [i32; 2], year: i32 },
+    Grid {
+        plan: u16,
+        ij: [i32; 2],
+    },
+    Survey {
+        plan: u16,
+        ij: [i32; 2],
+        year: CalendarYear,
+    },
 }
 
 /// A cell's buildings: the share of it under buildings and its median, 90th-percentile and
@@ -796,7 +803,7 @@ pub fn skyline_from_json(plan: &serde_json::Value, baked: &str) -> Result<Skylin
     let mut s = parsed(plan, baked, &id)?;
     s.districts = match &s.mapped {
         Some(mapped) => {
-            s.from = YearsBp(s.from.0.min(YearsBp::of_year(mapped.year).0));
+            s.from = YearsBp(s.from.0.min(mapped.year.age().0));
             mapped.groups.keys().copied().collect()
         }
         None => s.lot_districts(),

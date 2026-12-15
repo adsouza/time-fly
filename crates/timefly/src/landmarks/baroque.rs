@@ -25,6 +25,7 @@
 use bevy::prelude::*;
 use serde::Deserialize;
 use serde_json::{Map, Value};
+use timefly_core::deep_time::CalendarYear;
 
 use super::models::{GROUND_TOP_M, Lod, Model, jitter};
 use super::parts::{block, face, triangulate};
@@ -107,7 +108,7 @@ impl Trees {
 struct Stage {
     site: String,
     pad: String,
-    year: i32,
+    year: CalendarYear,
     trees: Trees,
     #[serde(default)]
     seed: u32,
@@ -131,7 +132,7 @@ fn never() -> i32 {
 }
 
 impl Dated {
-    fn stands(&self, year: i32) -> bool {
+    fn stands(&self, year: CalendarYear) -> bool {
         (self.from..self.until).contains(&year)
     }
 }

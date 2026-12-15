@@ -14,7 +14,7 @@
 //!
 //! The shell paints them (`terrain.wesl`'s `ground_marks`).
 
-use crate::deep_time::YearsBp;
+use crate::deep_time::{CalendarYear, YearsBp};
 use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::region::REGION_SIZE_M;
 use crate::region::grid::RegionSpec;
@@ -74,11 +74,12 @@ pub struct Site {
     pub id: String,
     pub name: String,
     pub rank: u32,
-    /// The year (negative BCE) from which the marks show...
-    pub from: i32,
+    /// The year from which the marks show (written negative BCE, no year zero)...
+    #[serde(with = "crate::deep_time::chronology_year")]
+    pub from: CalendarYear,
     /// ...and the year from which they no longer do (a trail that became a road), if any.
-    #[serde(default)]
-    pub until: Option<i32>,
+    #[serde(default, with = "crate::deep_time::chronology_year::option")]
+    pub until: Option<CalendarYear>,
     /// The stage half of the caption ("drawn from about 400 BCE").
     pub caption: String,
     pub sources: Vec<String>,
@@ -91,8 +92,8 @@ pub struct Site {
 }
 
 impl Site {
-    /// Whether its marks show in `year` (negative BCE).
-    pub fn stands(&self, year: i32) -> bool {
+    /// Whether its marks show in `year`.
+    pub fn stands(&self, year: CalendarYear) -> bool {
         year >= self.from && self.until.is_none_or(|u| year < u)
     }
 }
@@ -254,7 +255,7 @@ const EDGE_MARGIN_M: f64 = 2_000.0;
 
 /// The marks of every site standing at the region's age, within the region (and a margin).
 pub fn for_region(spec: &RegionSpec) -> Vec<Mark> {
-    let year = spec.snapshot.calendar_year().round() as i32;
+    let year = spec.snapshot.year();
     let basis = spec.frame().basis();
     let limit = REGION_SIZE_M / 2.0 + EDGE_MARGIN_M;
     let local = |[lat, lon]: [f64; 2]| {
@@ -327,7 +328,7 @@ pub const OPEN_MARGIN_M: f64 = 40.0;
 /// [`OPEN_MARGIN_M`], as region-frame rectangles (the cleared fields, kilometres long, keep the
 /// land round them).
 pub fn open_areas(spec: &RegionSpec) -> Vec<super::Area> {
-    let year = spec.snapshot.calendar_year().round() as i32;
+    let year = spec.snapshot.year();
     let basis = spec.frame().basis();
     let limit = REGION_SIZE_M / 2.0 + EDGE_MARGIN_M;
     let mut out = Vec::new();
@@ -392,7 +393,7 @@ pub const CAPTION_RADIUS_M: f64 = 800.0;
 /// The nearest site standing at `age` with a mark within `radius_m` of `[lat, lon]`: the site,
 /// its caption ("Name · stage", ruling L3) and the distance (m).
 pub fn near(at: [f64; 2], age: YearsBp, radius_m: f64) -> Option<(&'static Site, String, f64)> {
-    let year = age.calendar_year().round() as i32;
+    let year = age.year();
     let k = at[0].to_radians().cos();
     let m = 111_195.0;
     let to = |q: [f64; 2]| DVec2::new((q[1] - at[1]) * k * m, (q[0] - at[0]) * m);

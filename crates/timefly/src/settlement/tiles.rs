@@ -29,6 +29,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, RwLock};
 use std::time::Duration;
+use timefly_core::deep_time::CalendarYear;
 
 use bevy::math::{DVec2, DVec3};
 use bevy::platform::time::Instant;
@@ -1869,8 +1870,7 @@ pub(super) fn stream_settlement_tiles(
         return;
     };
     if let Some(rails) = rails
-        && (view.grid.spec.snapshot.calendar_year().floor() as i32
-            == timefly_core::deep_time::PRESENT_YEAR_CE
+        && (view.grid.spec.snapshot.year() == CalendarYear::PRESENT
             || source
                 .works
                 .landmarks()

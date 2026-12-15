@@ -33,6 +33,7 @@ use std::{
     io,
     sync::{Arc, Weak},
 };
+use timefly_core::deep_time::CalendarYear;
 use timefly_core::{
     deep_time::{PRESENT_YEAR_CE, YearsBp},
     geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo},
@@ -309,7 +310,7 @@ fn nearby(lat: f64, lon: f64, radius: f64) -> Vec<Cell> {
     result
 }
 
-fn active(start: u16, end: u16, year: i32) -> bool {
+fn active(start: u16, end: u16, year: CalendarYear) -> bool {
     if year == PRESENT_YEAR_CE {
         start == 0
     } else {
@@ -436,7 +437,7 @@ impl Build {
         &mut self,
         scene: &TerrainScene,
         center: DVec2,
-        year: i32,
+        year: CalendarYear,
         cell: Cell,
         data: &[u8],
         classes: &[u8],
@@ -570,7 +571,7 @@ impl Build {
             .is_some_and(|v| matches!(v.style, urban::Style::Monorail | urban::Style::Suspended));
         // A long chord can pass several bridges in the East River.
         // Test the individual station against all nearby spans.
-        let year = scene.grid.spec.snapshot.calendar_year().floor() as i32;
+        let year = scene.grid.spec.snapshot.year();
         let mut candidates = self
             .crossings
             .iter()
@@ -850,7 +851,7 @@ fn sync(
         let (lat, lon) = geo_to_latlon(render_to_geo(
             scene.grid.spec.frame().local_to_dir(eye.x, eye.y),
         ));
-        let year = scene.grid.spec.snapshot.calendar_year().floor() as i32;
+        let year = scene.grid.spec.snapshot.year();
         let cells = nearby(
             lat,
             lon,
@@ -1246,13 +1247,13 @@ mod tests {
 
     #[test]
     fn dates_are_half_open_and_undated_lines_are_modern_only() {
-        assert!(!active(1880, 1962, 1879));
-        assert!(active(1880, 1962, 1880));
-        assert!(active(1880, 1962, 1961));
-        assert!(!active(1880, 1962, 1962));
-        assert!(!active(0, 0, 1900));
-        assert!(active(0, 0, PRESENT_YEAR_CE));
-        assert!(!active(1880, 9999, PRESENT_YEAR_CE));
+        assert!(!active(1880, 1962, CalendarYear(1879)));
+        assert!(active(1880, 1962, CalendarYear(1880)));
+        assert!(active(1880, 1962, CalendarYear(1961)));
+        assert!(!active(1880, 1962, CalendarYear(1962)));
+        assert!(!active(0, 0, CalendarYear(1900)));
+        assert!(active(0, 0, CalendarYear::PRESENT));
+        assert!(!active(1880, 9999, CalendarYear::PRESENT));
     }
 
     #[test]
@@ -1474,8 +1475,8 @@ mod tests {
                     }
                     let start = u16::from_le_bytes([edge[8], edge[9]]);
                     let end = u16::from_le_bytes([edge[10], edge[11]]);
-                    found[0] |= active(start, end, PRESENT_YEAR_CE);
-                    found[1] |= active(start, end, 1950);
+                    found[0] |= active(start, end, CalendarYear::PRESENT);
+                    found[1] |= active(start, end, CalendarYear(1950));
                 }
             }
             assert_eq!(found, [true, true], "{lat},{lon}");

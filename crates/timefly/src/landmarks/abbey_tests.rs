@@ -12,7 +12,7 @@ fn stage(year: i32) -> Map<String, Value> {
     entry()
         .stages
         .iter()
-        .find(|s| s.from == year)
+        .find(|s| s.from.chronology() == year)
         .expect("a stage from that year")
         .params
         .clone()

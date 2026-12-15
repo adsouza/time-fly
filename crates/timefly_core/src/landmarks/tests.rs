@@ -1,5 +1,5 @@
 use super::*;
-use crate::deep_time::{StopCatalog, YearsBp};
+use crate::deep_time::{CalendarYear, StopCatalog, YearsBp};
 use crate::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
 
 fn entry(id: &str) -> &'static Entry {
@@ -70,7 +70,6 @@ fn the_validator_refuses_bad_tables() {
     let good = include_str!("../../../../data/landmarks/landmarks.json");
     let cases = [
         ("\"rank\": 1,", "\"rank\": 999,", "rank outside the catalog"),
-        ("\"from\": -2560", "\"from\": 0", "there is no year zero"),
         (
             "\"from\": -2560",
             "\"from\": -12000",
@@ -120,6 +119,11 @@ fn the_validator_refuses_bad_tables() {
             other => panic!("{from} -> {to}: {other:?}"),
         }
     }
+    // A year zero never reaches the validator: the chronology field refuses it.
+    match Table::parse(&good.replacen("\"from\": -2560", "\"from\": 0", 1)) {
+        Err(TableError::Malformed(w)) => assert!(w.contains("there is no year zero"), "{w}"),
+        other => panic!("year zero: {other:?}"),
+    }
     let mut fixture: serde_json::Value = serde_json::from_str(good).unwrap();
     let entries = fixture["entries"].as_array_mut().unwrap();
     let bagan = entries.iter_mut().find(|e| e["group"] == "bagan").unwrap();
@@ -160,9 +164,10 @@ fn the_validator_refuses_bad_tables() {
 
 #[test]
 fn years_have_no_zero() {
-    assert_eq!(table::astronomical(-1), 0.0);
-    assert_eq!(table::astronomical(-2560), -2559.0);
-    assert_eq!(table::astronomical(1356), 1356.0);
+    let year = |y| CalendarYear::from_chronology(y).unwrap().get();
+    assert_eq!(year(-1), 0);
+    assert_eq!(year(-2560), -2559);
+    assert_eq!(year(1356), 1356);
 }
 
 #[test]
@@ -190,9 +195,9 @@ fn hare_island_dates_its_masonry_fort_and_internal_buildings() {
     let stage = |year| stage_at(fortress, YearsBp::of_year(year)).map(|stage| stage.from);
     assert_eq!(stage(1526), None);
     assert_eq!(stage(1739), None);
-    assert_eq!(stage(1740), Some(1740));
-    assert_eq!(stage(1746), Some(1746));
-    assert_eq!(stage(1776), Some(1749));
+    assert_eq!(stage(1740), Some(CalendarYear(1740)));
+    assert_eq!(stage(1746), Some(CalendarYear(1746)));
+    assert_eq!(stage(1776), Some(CalendarYear(1749)));
 }
 
 #[test]
@@ -549,7 +554,7 @@ fn task_28_stages_at_shipped_stops() {
         let entry = entry(id);
         years
             .iter()
-            .map(|&bp| stage_at(entry, YearsBp(f64::from(bp))).map(|s| s.from))
+            .map(|&bp| stage_at(entry, YearsBp(f64::from(bp))).map(|s| s.from.chronology()))
             .collect::<Vec<_>>()
     };
     assert_eq!(
@@ -587,15 +592,15 @@ fn task_29_resolves_the_extinct_city_and_the_changing_mosque_plot() {
     let shows =
         |id: &str, year: i32| standing_at(entry(id), YearsBp::of_year(year)).map(|s| s.from);
     assert_eq!(shows("baghdad", 640), None);
-    assert_eq!(shows("baghdad", 850), Some(766));
-    assert_eq!(shows("baghdad", 1026), Some(941));
+    assert_eq!(shows("baghdad", 850), Some(CalendarYear(766)));
+    assert_eq!(shows("baghdad", 1026), Some(CalendarYear(941)));
     assert_eq!(shows("baghdad", 1526), None);
     assert_eq!(shows("burj-khalifa", 1991), None);
-    assert_eq!(shows("burj-khalifa", 2026), Some(2010));
-    assert_eq!(shows("kaaba-early", 640), Some(605));
+    assert_eq!(shows("burj-khalifa", 2026), Some(CalendarYear(2010)));
+    assert_eq!(shows("kaaba-early", 640), Some(CalendarYear(605)));
     assert_eq!(shows("mecca", 640), None);
     assert_eq!(shows("kaaba-early", 850), None);
-    assert_eq!(shows("mecca", 850), Some(785));
+    assert_eq!(shows("mecca", 850), Some(CalendarYear(785)));
 }
 
 #[test]
@@ -611,7 +616,10 @@ fn american_landmarks_follow_the_flight_dates() {
         let site = entry(id);
         assert!(stage_at(site, YearsBp::of_year(earlier)).is_none(), "{id}");
         assert_eq!(
-            stage_at(site, YearsBp::of_year(later)).unwrap().from,
+            stage_at(site, YearsBp::of_year(later))
+                .unwrap()
+                .from
+                .chronology(),
             stage,
             "{id}"
         );
@@ -623,11 +631,11 @@ fn the_castles_and_imperial_halls_change_at_their_construction_dates() {
     let from = |id, year| standing_at(entry(id), YearsBp::of_year(year)).map(|s| s.from);
     assert_eq!(from("lalibela-giyorgis", 1026), None);
     assert_eq!(from("st-basil", 1526), None);
-    assert_eq!(from("temple-of-heaven", 1526), Some(1420));
-    assert_eq!(from("temple-of-heaven", 1776), Some(1751));
+    assert_eq!(from("temple-of-heaven", 1526), Some(CalendarYear(1420)));
+    assert_eq!(from("temple-of-heaven", 1776), Some(CalendarYear(1751)));
     assert_eq!(from("alhambra-charles-v", 1526), None);
-    assert_eq!(from("himeji", 1526), Some(1346));
-    assert_eq!(from("himeji", 1929), Some(1609));
+    assert_eq!(from("himeji", 1526), Some(CalendarYear(1346)));
+    assert_eq!(from("himeji", 1929), Some(CalendarYear(1609)));
 }
 
 #[test]
@@ -640,7 +648,7 @@ fn every_p3_rank_has_a_present_day_landmark_or_terrain_mark() {
     let terrain_marks = super::marks::table()
         .sites
         .iter()
-        .filter(|site| site.stands(crate::deep_time::PRESENT_YEAR_CE))
+        .filter(|site| site.stands(CalendarYear(crate::deep_time::PRESENT_YEAR_CE)))
         .map(|site| site.rank);
     let present: std::collections::BTreeSet<_> = structures.chain(terrain_marks).collect();
     let missing: Vec<_> = (96..=134).filter(|rank| !present.contains(rank)).collect();

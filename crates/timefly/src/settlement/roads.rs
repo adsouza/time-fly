@@ -1,5 +1,6 @@
 //! Dated road centrelines share the settlement stream and its ground reservations.
 use std::{collections::HashMap, sync::Arc};
+use timefly_core::deep_time::CalendarYear;
 
 use bevy::{math::DVec2, prelude::*};
 use serde::Deserialize;
@@ -295,8 +296,7 @@ impl Road {
             _ if source.grid.spec.snapshot.calendar_year() < 1850. => [157, 136, 111],
             _ => [120, 116, 111],
         };
-        let present = source.grid.spec.snapshot.calendar_year().floor() as i32
-            == timefly_core::deep_time::PRESENT_YEAR_CE;
+        let present = source.grid.spec.snapshot.year() == CalendarYear::PRESENT;
         let mut prev = None;
         for (idx, &point) in self.points.iter().enumerate() {
             let next = local(point);

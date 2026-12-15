@@ -503,12 +503,13 @@ mod tests {
 
     #[test]
     fn walls_reserve_their_course() {
+        use crate::deep_time::CalendarYear;
         use crate::landmarks::lines::{Build, Era, Section};
         // A Ming stretch east through Badaling: no house or plant on it or within the reserve.
         let walls = Sections::new(vec![Section {
             era: Era::Ming,
             build: Build::Masonry,
-            built: 1474,
+            built: CalendarYear(1474),
             points: (0..=40)
                 .map(|i| [40.35417, 115.99 + 0.001 * f64::from(i)])
                 .collect(),

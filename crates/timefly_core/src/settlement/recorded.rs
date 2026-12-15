@@ -19,7 +19,7 @@
 //! - Where the record is silent the city is not a recorded city: the lattice draws whatever
 //!   HYDE's density puts there.
 
-use crate::deep_time::YearsBp;
+use crate::deep_time::{CalendarYear, YearsBp};
 use crate::geo::{EARTH_RADIUS_KM, GeoDir, latlon_to_geo};
 
 /// Records at most this many years apart are joined.
@@ -38,8 +38,8 @@ pub const LIVING_FROM_YEAR: f64 = 1900.0;
 #[derive(Clone, Debug, PartialEq, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Occupation {
-    pub from: i32,
-    pub until: Option<i32>,
+    pub from: CalendarYear,
+    pub until: Option<CalendarYear>,
     pub style: Option<super::Style>,
     pub wall: Option<String>,
     /// A surveyed urban extent can justify a density different from the regional norm.
@@ -58,7 +58,7 @@ pub struct Occupation {
 #[derive(Clone, Debug, PartialEq, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SecondaryCentre {
-    pub from: i32,
+    pub from: CalendarYear,
     pub at: [f64; 2],
 }
 
@@ -74,7 +74,7 @@ struct FormerName {
 #[serde(deny_unknown_fields)]
 struct EarlierCentre {
     at: [f64; 2],
-    until: i32,
+    until: CalendarYear,
 }
 
 /// One recorded city.

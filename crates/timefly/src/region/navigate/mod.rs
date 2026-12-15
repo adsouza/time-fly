@@ -674,10 +674,16 @@ struct NavWriters<'w> {
     cloud: ResMut<'w, CloudDensity>,
 }
 
+/// While present, a recovered water fit does not rebuild the region at its own date: a
+/// scripted run (the region bench) measures one terrain build for its whole path. The run
+/// inserts it and removes it once it has its summary.
+#[derive(Resource, Default)]
+pub struct HoldWaterRefresh;
+
 /// What navigation reads of the region and the globe.
 #[derive(SystemParam)]
 struct NavWorld<'w> {
-    bench: Option<Res<'w, crate::bench::region::RegionBench>>,
+    hold_water_refresh: Option<Res<'w, HoldWaterRefresh>>,
     hydro: Option<Res<'w, crate::hydro::HydroCache>>,
     hydro_settings: Option<Res<'w, crate::hydro::HydroSettings>>,
     provenance: Option<Res<'w, super::RegionProvenance>>,
@@ -814,7 +820,7 @@ fn navigate(
             world.globe.as_deref(),
             world.frames.as_deref(),
             // A scripted benchmark measures one terrain build for its entire path.
-            water_recovered && world.bench.as_deref().is_none_or(|b| b.summary().is_some()),
+            water_recovered && world.hold_water_refresh.is_none(),
         ),
         globe_altitude_km: flight.altitude_km,
         globe_dir: RenderDir(flight.dir),

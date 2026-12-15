@@ -105,7 +105,7 @@ fn venices_grand_canal_runs_at_sea_level() {
     assert_eq!(canal.id, "venice-canals");
     assert_eq!(reach.level_m, Some(0.0));
     assert!(reach.painted);
-    let look = look_at(reach, 1526).expect("standing in 1526");
+    let look = look_at(reach, CalendarYear(1526)).expect("standing in 1526");
     assert_eq!(look.state, State::Water);
     assert_eq!(look.width_m, 60.0);
 }
@@ -126,7 +126,9 @@ fn venices_rii_stand_by_their_dates() {
             .iter()
             .all(|r| (4.0..200.0).contains(&r.width_m))
     );
-    let state = |id: &str, year: i32| look_at(t.reach(id).expect(id).1, year).map(|l| l.state);
+    let state = |id: &str, year: i32| {
+        look_at(t.reach(id).expect(id).1, CalendarYear(year)).map(|l| l.state)
+    };
     let water = Some(State::Water);
     // A reach not yet dug or gone looks like nothing.
     let gone = None;
@@ -164,7 +166,9 @@ fn the_rideau_canal_opens_in_1832() {
     let (canal, _) = t.reach("rideau-rideau-canal-2").expect("the Ottawa cut");
     assert_eq!(canal.id, "rideau-canal");
     assert!(canal.reaches.iter().all(|r| r.painted));
-    let state = |id: &str, year: i32| look_at(t.reach(id).expect(id).1, year).map(|l| l.state);
+    let state = |id: &str, year: i32| {
+        look_at(t.reach(id).expect(id).1, CalendarYear(year)).map(|l| l.state)
+    };
     let water = Some(State::Water);
     for r in &canal.reaches {
         if r.name == "Rideau Canal" {
@@ -185,24 +189,41 @@ fn the_rideau_canal_opens_in_1832() {
 fn reaches_stand_wear_and_go_by_their_stages() {
     let reach = |id| table().reach(id).unwrap().1;
     // The Hangou, 486 BCE, narrow then; nothing before.
-    assert!(look_at(reach("li"), -500).is_none());
-    let l = look_at(reach("li"), 26).unwrap();
+    assert!(look_at(reach("li"), CalendarYear::from_chronology(-500).unwrap()).is_none());
+    let l = look_at(reach("li"), CalendarYear(26)).unwrap();
     assert_eq!((l.state, l.width_m), (State::Water, 20.0));
     // The summit: cut by the Yellow River in 1855, dry by 1901, navigable again later.
     assert_eq!(
-        look_at(reach("lu-summit"), 1776).unwrap().state,
+        look_at(reach("lu-summit"), CalendarYear(1776))
+            .unwrap()
+            .state,
         State::Water
     );
-    assert_eq!(look_at(reach("lu-summit"), 1929).unwrap().state, State::Dry);
     assert_eq!(
-        look_at(reach("lu-summit"), 2026).unwrap().state,
+        look_at(reach("lu-summit"), CalendarYear(1929))
+            .unwrap()
+            .state,
+        State::Dry
+    );
+    assert_eq!(
+        look_at(reach("lu-summit"), CalendarYear(2026))
+            .unwrap()
+            .state,
         State::Water
     );
     // The Sui's Tongji Canal: water in 1026, gone by 1526.
-    assert_eq!(look_at(reach("tongji"), 1026).unwrap().state, State::Water);
-    assert!(look_at(reach("tongji"), 1526).is_none());
+    assert_eq!(
+        look_at(reach("tongji"), CalendarYear(1026)).unwrap().state,
+        State::Water
+    );
+    assert!(look_at(reach("tongji"), CalendarYear(1526)).is_none());
     // Today's width once no stage gives one.
-    assert_eq!(look_at(reach("jiangnan"), 2026).unwrap().width_m, 70.0);
+    assert_eq!(
+        look_at(reach("jiangnan"), CalendarYear(2026))
+            .unwrap()
+            .width_m,
+        70.0
+    );
 }
 
 #[test]
@@ -222,7 +243,7 @@ fn the_table_refuses_bad_entries() {
     let unsourced = ok.replace(r#""sources":["s"]"#, r#""sources":[]"#);
     assert_eq!(
         Table::parse(&unsourced),
-        Err(TableError::NoSources("a".into(), 100))
+        Err(TableError::NoSources("a".into(), CalendarYear(100)))
     );
     let wide = ok.replace(r#""width_m":30"#, r#""width_m":3000"#);
     assert_eq!(Table::parse(&wide), Err(TableError::BadSize("a".into())));
@@ -446,7 +467,9 @@ fn amsterdams_canals_stand_by_the_citys_expansions() {
     assert_eq!(canal.id, "amsterdam-canals");
     assert!(canal.reaches.len() > 60, "{}", canal.reaches.len());
     assert!(canal.reaches.iter().all(|r| r.painted));
-    let state = |id: &str, year: i32| look_at(t.reach(id).expect(id).1, year).map(|l| l.state);
+    let state = |id: &str, year: i32| {
+        look_at(t.reach(id).expect(id).1, CalendarYear(year)).map(|l| l.state)
+    };
     let water = Some(State::Water);
     // 1526: the medieval town's burgwallen and moat, the Oudeschans; no ring yet.
     for id in [
@@ -480,8 +503,10 @@ fn amsterdams_canals_stand_by_the_citys_expansions() {
     }
     // The ring's north-western sector from 1613, its south-eastern from 1662.
     let first = |id: &str| t.reach(id).unwrap().1.stages[0].from;
-    let years: std::collections::BTreeSet<i32> =
-        ring("Keizersgracht").iter().map(|id| first(id)).collect();
+    let years: std::collections::BTreeSet<i32> = ring("Keizersgracht")
+        .iter()
+        .map(|id| first(id).get())
+        .collect();
     assert_eq!(years.into_iter().collect::<Vec<_>>(), vec![1613, 1662]);
     // Filled in the 19th century: open in 1776, gone by 1929; the Rokin's north end in 1936.
     for id in [

@@ -17,7 +17,7 @@
 //! - Trench (the Jin border trenches): kept until the Jin fell in 1234, then a ruin.
 //! - A restored stretch shows standing from its restoration year.
 
-use crate::deep_time::YearsBp;
+use crate::deep_time::{CalendarYear, YearsBp};
 use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::landmarks::Area;
 use crate::region::REGION_SIZE_M;
@@ -60,10 +60,10 @@ impl Era {
         Era::ALL.get(usize::from(v)).copied()
     }
 
-    /// The calendar year (CE, negative BCE) a section of this era goes up when the data gives no
-    /// date of its own: the start of the era's main wall building.
-    pub fn built_year(self) -> i32 {
-        match self {
+    /// The calendar year a section of this era goes up when the data gives no date of its own:
+    /// the start of the era's main wall building.
+    pub fn built_year(self) -> CalendarYear {
+        let year = match self {
             Era::WarringStates => -300,
             Era::Qin => -214,
             Era::Han => -110,
@@ -75,7 +75,8 @@ impl Era {
             // A city wall always carries its own year.
             Era::City => 1000,
             Era::Roman => 122,
-        }
+        };
+        CalendarYear::from_chronology(year).expect("no era starts in year zero")
     }
 
     /// The era's name in a caption.
@@ -134,7 +135,7 @@ pub struct Section {
     pub era: Era,
     pub build: Build,
     /// The calendar year it went up.
-    pub built: i32,
+    pub built: CalendarYear,
     /// Its course, `[lat, lon]` degrees.
     pub points: Vec<[f64; 2]>,
     /// A point `[lat, lon]` the wall encloses (a city wall's town), its parapet facing away
@@ -161,7 +162,7 @@ pub struct Restoration {
     pub name: &'static str,
     pub at: [f64; 2],
     pub radius_m: f64,
-    pub year: i32,
+    pub year: CalendarYear,
     /// The caption's phrase for it.
     pub caption: &'static str,
     pub source: &'static str,
@@ -173,7 +174,7 @@ pub const RESTORATIONS: &[Restoration] = &[
         name: "Badaling",
         at: [40.35417, 116.00694],
         radius_m: 2_000.0,
-        year: 1957,
+        year: CalendarYear(1957),
         caption: "Badaling, restored 1952–1957",
         source: "https://en.wikipedia.org/wiki/Badaling (built 1504, first section opened to \
                  tourism in 1957); https://www.travelchinaguide.com/china_great_wall/history/after-1911/ \
@@ -183,7 +184,7 @@ pub const RESTORATIONS: &[Restoration] = &[
         name: "Mutianyu",
         at: [40.43802, 116.5619],
         radius_m: 2_250.0,
-        year: 1986,
+        year: CalendarYear(1986),
         caption: "Mutianyu, restored 1983–1986",
         source: "https://en.wikipedia.org/wiki/Mutianyu (rebuilt 1569; restoration approved \
                  1983, opened to tourists 1986)",
@@ -192,7 +193,7 @@ pub const RESTORATIONS: &[Restoration] = &[
         name: "Jinshanling",
         at: [40.67639, 117.24444],
         radius_m: 1_500.0,
-        year: 1985,
+        year: CalendarYear(1985),
         caption: "Jinshanling, restored from 1984",
         source: "https://en.wikipedia.org/wiki/Jinshanling (built from 1570, initial section \
                  restored); https://www.travelchinaguide.com/china_great_wall/history/after-1911/ \
@@ -201,13 +202,15 @@ pub const RESTORATIONS: &[Restoration] = &[
 ];
 
 /// The year a [`Build`] of a section built in `built` turns worn, and a ruin.
-fn decay_years(build: Build, built: i32) -> (i32, i32) {
-    match build {
+fn decay_years(build: Build, built: CalendarYear) -> (CalendarYear, CalendarYear) {
+    let built = built.get();
+    let (worn, ruin) = match build {
         Build::Masonry | Build::Rampart => (1700.max(built + 150), 1900.max(built + 300)),
         Build::RomanCurtain | Build::RomanBuried => (410, 1066),
         Build::Earth => (built + 150, built + 600),
         Build::Trench => (1234.max(built), 1234.max(built)),
-    }
+    };
+    (CalendarYear(worn), CalendarYear(ruin))
 }
 
 /// What a section shows at a calendar year: its condition, whether its hollow towers stand
@@ -253,11 +256,11 @@ pub fn caption_text(look: &Look) -> String {
 }
 
 /// The year the Ming hollow towers went up on the masonry wall (Qi Jiguang, 1569–1583).
-pub const HOLLOW_TOWERS_YEAR: i32 = 1569;
+pub const HOLLOW_TOWERS_YEAR: CalendarYear = CalendarYear(1569);
 
 /// The look of `section` at calendar `year` at the point `at` (`[lat, lon]`) on it, or `None`
 /// before it was built.
-pub fn look_at(section: &Section, year: i32, at: [f64; 2]) -> Option<Look> {
+pub fn look_at(section: &Section, year: CalendarYear, at: [f64; 2]) -> Option<Look> {
     if year < section.built {
         return None;
     }
@@ -303,11 +306,7 @@ pub fn look_at(section: &Section, year: i32, at: [f64; 2]) -> Option<Look> {
             (Era::Jin, Build::Trench) => "Jin border trench, dug 1123–1198".to_owned(),
             (Era::Ming, _) if year >= 1644 => "Ming wall, unkept since 1644".to_owned(),
             (Era::Ming, _) => format!("Ming wall, built from {}", section.built),
-            (era, _) => format!(
-                "{} wall, built around {}",
-                era.name(),
-                year_text(section.built)
-            ),
+            (era, _) => format!("{} wall, built around {}", era.name(), section.built),
         }
     };
     Some(Look {
@@ -316,14 +315,6 @@ pub fn look_at(section: &Section, year: i32, at: [f64; 2]) -> Option<Look> {
         towers,
         caption,
     })
-}
-
-fn year_text(year: i32) -> String {
-    if year < 0 {
-        format!("{} BCE", -year)
-    } else {
-        format!("{year}")
-    }
 }
 
 /// Metres along the surface between two `[lat, lon]` points.
@@ -418,6 +409,8 @@ pub enum ParseError {
     Era(u8),
     Build(u8),
     Short(usize),
+    /// A section dated to year zero, which the chronology doesn't have.
+    YearZero,
 }
 
 /// The baked file's magic: "Time Fly lines", version 1.
@@ -481,7 +474,7 @@ impl Sections {
                     } else {
                         Build::RomanBuried
                     },
-                    built: 128,
+                    built: CalendarYear(128),
                     // At Castle Nick the catalog model supplies its own north curtain
                     // and gate. Meet its eastern and western corners without crossing the yard.
                     points: match mile {
@@ -546,7 +539,8 @@ impl Sections {
             let era = Era::from_u8(era).ok_or(ParseError::Era(era))?;
             let build = r.u8()?;
             let build = Build::from_u8(build).ok_or(ParseError::Build(build))?;
-            let built = i32::from(r.i16()?);
+            let built =
+                CalendarYear::from_chronology(i32::from(r.i16()?)).ok_or(ParseError::YearZero)?;
             let n = r.u32()? as usize;
             if n < 2 {
                 return Err(ParseError::Short(out.len()));
@@ -585,7 +579,7 @@ impl Sections {
                 Build::RomanCurtain => 4,
                 Build::RomanBuried => 5,
             });
-            out.extend((s.built.clamp(-32768, 32767) as i16).to_le_bytes());
+            out.extend((s.built.chronology().clamp(-32768, 32767) as i16).to_le_bytes());
             out.extend((s.points.len() as u32).to_le_bytes());
             for [lat, lon] in &s.points {
                 out.extend(((lat * 1e6).round() as i32).to_le_bytes());
@@ -735,7 +729,7 @@ fn straight(run: &[DVec2]) -> bool {
 /// each section (deterministic). A section is cut where it leaves the region (plus a margin)
 /// and wherever its look changes (a restored stretch).
 pub fn for_region(sections: &Sections, spec: &RegionSpec) -> Vec<Piece> {
-    let year = spec.snapshot.calendar_year().round() as i32;
+    let year = spec.snapshot.year();
     let basis = spec.frame().basis();
     let limit = REGION_SIZE_M / 2.0 + EDGE_MARGIN_M;
     let mut out = Vec::new();
@@ -858,7 +852,7 @@ pub fn for_region(sections: &Sections, spec: &RegionSpec) -> Vec<Piece> {
 /// The nearest wall of `sections` within `radius_m` of `[lat, lon]` at `age`: its look there and the
 /// distance (m), for the caption (ruling L3).
 pub fn near(sections: &Sections, at: [f64; 2], age: YearsBp, radius_m: f64) -> Option<(Look, f64)> {
-    let year = age.calendar_year().round() as i32;
+    let year = age.year();
     let mut best: Option<(Look, f64)> = None;
     for (_, s) in sections.around(at, radius_m / 111_195.0) {
         for w in s.points.windows(2) {

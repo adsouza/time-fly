@@ -29,7 +29,7 @@ use super::straits::{Strait, shipped_straits, strait_levels};
 use super::today_rivers::TodayRiver;
 use super::today_rivers::{BurntNodes, TodayBurn, TodayTable, table_surfaces};
 use super::{CubeLattice, EraHydrology, HydroGraph, NO_BASIN, Routed, Routing, receiver_of};
-use crate::deep_time::{PRESENT_YEAR_CE, YearsBp};
+use crate::deep_time::{CalendarYear, YearsBp};
 use crate::geo::{RenderDir, geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
 use crate::region::coarse::{CoarseField, SnapshotField, snapshot_sea_level_anomaly_m};
 use crate::region::tiles::TileSet;
@@ -90,7 +90,7 @@ pub trait NodeSource: Sync {
     /// year, [`i32::MAX`] where that is unknown (taken to postdate every past era). The terrain
     /// holds its flat surface and the gorge its dam closes (water-fit Task 8). `None` where
     /// neither holds one, and everywhere unless [`NodeSource::data_lakes`] holds.
-    fn reservoir_year(&self, _dir: RenderDir) -> Option<i32> {
+    fn reservoir_year(&self, _dir: RenderDir) -> Option<CalendarYear> {
         None
     }
 }
@@ -184,7 +184,7 @@ impl<'a> SnapshotSource<'a> {
             tiles,
             mode,
             anomaly_m: snapshot_sea_level_anomaly_m(timeline, age_myr),
-            year_ce: f64::from(PRESENT_YEAR_CE) - age_myr * 1e6,
+            year_ce: YearsBp::from_myr(age_myr).calendar_year(),
         }
     }
 
@@ -284,7 +284,7 @@ impl NodeSource for SnapshotSource<'_> {
         let (id, level, reservoir) = match map
             .lake_at(lat, lon)
             .filter(|_| replaced.is_none())
-            .filter(|&id| canal_lake_year(id).is_none_or(|y| f64::from(y) <= self.year_ce))
+            .filter(|&id| canal_lake_year(id).is_none_or(|y| y.as_f64() <= self.year_ce))
         {
             Some(id) => (id, map.level(id), false),
             None => {
@@ -301,7 +301,7 @@ impl NodeSource for SnapshotSource<'_> {
     }
 
     /// A listed reservoir's fill year, else the shipped reservoir map's dam year.
-    fn reservoir_year(&self, dir: RenderDir) -> Option<i32> {
+    fn reservoir_year(&self, dir: RenderDir) -> Option<CalendarYear> {
         if !self.data_lakes() {
             return None;
         }
@@ -318,7 +318,7 @@ impl NodeSource for SnapshotSource<'_> {
         }
         let map = shipped_reservoir_map();
         map.reservoir_at(lat, lon)
-            .map(|id| map.year(id).unwrap_or(i32::MAX))
+            .map(|id| map.year(id).unwrap_or(CalendarYear(i32::MAX)))
     }
 }
 
@@ -347,7 +347,7 @@ pub struct NodeBlock {
     pub mapped: Vec<(u32, MappedLake)>,
     /// The block's nodes on today's reservoirs, ascending, with each reservoir's fill year;
     /// empty without data lakes ([`NodeSource::reservoir_year`]).
-    pub reservoirs: Vec<(u32, i32)>,
+    pub reservoirs: Vec<(u32, CalendarYear)>,
 }
 
 /// A chamfer distance from the ocean, resumable.
@@ -472,7 +472,7 @@ pub struct HydroPrep {
     mapped: Vec<(u32, MappedLake)>,
     /// The nodes on today's reservoirs, ascending, with data lakes only
     /// ([`NodeSource::reservoir_year`]); those yet to fill in the era go to the accumulation.
-    reservoirs: Vec<(u32, i32)>,
+    reservoirs: Vec<(u32, CalendarYear)>,
     /// The seaways burnt into the elevation with data lakes ([`super::straits`]).
     straits: Vec<Strait>,
     /// Today's river courses, burnt with data lakes ([`super::today_rivers`]).
@@ -1066,10 +1066,10 @@ impl HydroPrep {
         if self.present() {
             return Vec::new();
         }
-        let year_ce = f64::from(PRESENT_YEAR_CE) - self.age.0;
+        let year_ce = self.age.calendar_year();
         reservoirs
             .into_iter()
-            .filter(|&(_, year)| f64::from(year) > year_ce)
+            .filter(|&(_, year)| year.as_f64() > year_ce)
             .map(|(v, _)| v)
             .collect()
     }
@@ -4750,7 +4750,7 @@ mod tests {
         let nasser_id = reservoir_lake_id(1);
         assert!(usize::from(nasser_id) > shipped_lake_map().lakes());
         for (year, filled) in [(2026, true), (1991, true), (1970, true), (1929, false)] {
-            let age = f64::from(PRESENT_YEAR_CE - year) * 1e-6;
+            let age = YearsBp::of_year(year).myr();
             let (_, mode) = hydro_lattice_for(&s, age, LatticeSizes::default());
             let field = snapshot_field(&s, &crust, &tiles, false, age, |i| &fr[i]).unwrap();
             let source = SnapshotSource::new(&field, &tiles, &s, age, mode);

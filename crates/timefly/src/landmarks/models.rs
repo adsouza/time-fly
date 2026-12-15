@@ -8,6 +8,7 @@
 
 use bevy::prelude::*;
 use serde_json::{Map, Value};
+use timefly_core::deep_time::CalendarYear;
 
 use crate::geometry::Builder;
 
@@ -335,7 +336,7 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
             lod,
         )),
         "neuschwanstein" => compact(super::modern_sites::castle(
-            params.get("year")?.as_i64()? as i32,
+            CalendarYear(params.get("year")?.as_i64()? as i32),
             lod,
         )),
         "marina_bay_sands" => compact(super::modern_sites::sands(lod)),

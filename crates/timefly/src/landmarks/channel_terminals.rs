@@ -8,6 +8,7 @@ use bevy::prelude::*;
 use serde::Deserialize;
 use serde_json::{Map, Value};
 use std::sync::LazyLock;
+use timefly_core::deep_time::CalendarYear;
 
 #[derive(Deserialize)]
 struct Hall {
@@ -57,7 +58,7 @@ fn xyz(p: Vec2, y: f32) -> Vec3 {
 
 /// Avoid painting a coarse, generalised rail tile across the surveyed railway fan.
 /// Both direction and distance must match; adjoining non-terminal main lines survive.
-pub(crate) fn replaces_track(a: [f64; 2], b: [f64; 2], year: i32) -> bool {
+pub(crate) fn replaces_track(a: [f64; 2], b: [f64; 2], year: CalendarYear) -> bool {
     if year < 1988 {
         return false;
     }
@@ -374,7 +375,7 @@ mod tests {
             let portal = timefly_core::landmarks::surveyed_mound::portal(site).unwrap();
             assert!(portal.rise(portal.local(8., 0.)).is_none());
             assert!(portal.rise(portal.local(8., 40.)).unwrap() > 8.);
-            assert!(replaces_track(a, b, 2026), "{site}");
+            assert!(replaces_track(a, b, CalendarYear(2026)), "{site}");
         }
     }
 
@@ -389,8 +390,16 @@ mod tests {
                 1.129 + f64::from(p.x) / (111_195. * 51.094_f64.to_radians().cos()),
             ]
         };
-        assert!(replaces_track(geo(line[0]), geo(line[1]), 2026));
-        assert!(!replaces_track(a, b, 1929));
-        assert!(!replaces_track([51.08, 1.10], [51.08, 1.11], 2026));
+        assert!(replaces_track(
+            geo(line[0]),
+            geo(line[1]),
+            CalendarYear(2026)
+        ));
+        assert!(!replaces_track(a, b, CalendarYear(1929)));
+        assert!(!replaces_track(
+            [51.08, 1.10],
+            [51.08, 1.11],
+            CalendarYear(2026)
+        ));
     }
 }

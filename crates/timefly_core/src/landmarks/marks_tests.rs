@@ -140,7 +140,11 @@ fn the_wickquasgeck_trail_runs_down_manhattan_until_the_dutch_road() {
         .iter()
         .find(|s| s.id == "wickquasgeck-trail")
         .expect("the hand-written marks load beside Nazca's");
-    assert!(trail.stands(1526) && !trail.stands(1624) && !trail.stands(1776));
+    assert!(
+        trail.stands(CalendarYear(1526))
+            && !trail.stands(CalendarYear(1624))
+            && !trail.stands(CalendarYear(1776))
+    );
     let s = spec(BOWERY[0], BOWERY[1], 1526);
     let marks = for_region(&s);
     assert!(marks.len() > 10, "{} strokes", marks.len());
@@ -177,7 +181,7 @@ fn bolton_s_paths_branch_off_the_trail_to_the_villages() {
         .iter()
         .find(|s| s.id == "lenape-paths")
         .expect("the Lenape paths load beside the trail");
-    assert!(paths.stands(1526) && !paths.stands(1776));
+    assert!(paths.stands(CalendarYear(1526)) && !paths.stands(CalendarYear(1776)));
     // Each branch on Manhattan starts on the Wickquasgeck Trail, and Sapohanikan's ends at the
     // village.
     let trail = table()

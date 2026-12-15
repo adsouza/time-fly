@@ -3,6 +3,7 @@
 mod model;
 use super::{bridge::Structure, *};
 use std::collections::HashSet;
+use timefly_core::deep_time::CalendarYear;
 use timefly_core::region::frame::FrameBasis;
 
 const DATA: &[u8] = include_bytes!("../../../../../data/railways/cable.bin");
@@ -59,12 +60,12 @@ fn project(basis: &FrameBasis, p: &[u8; 9]) -> Option<DVec2> {
 }
 
 impl Line {
-    fn active(&self, year: i32) -> bool {
+    fn active(&self, year: CalendarYear) -> bool {
         year == PRESENT_YEAR_CE || (self.opened != 0 && year >= i32::from(self.opened))
     }
 }
 
-pub(super) fn collect(build: &mut Build, scene: &TerrainScene, center: DVec2, year: i32) {
+pub(super) fn collect(build: &mut Build, scene: &TerrainScene, center: DVec2, year: CalendarYear) {
     let basis = scene.grid.spec.frame().basis();
     let mut drawn = HashSet::new();
     for line in lines().filter(|l| l.active(year)) {

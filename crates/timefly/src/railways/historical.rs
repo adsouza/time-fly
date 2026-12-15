@@ -2,6 +2,7 @@
 //! The source ledger is in data/landmarks/sites/bridge_routes/README.md.
 use super::{Build, Cell, DVec2, PRESENT_YEAR_CE, TerrainScene};
 use std::sync::LazyLock;
+use timefly_core::deep_time::CalendarYear;
 
 #[derive(serde::Deserialize)]
 struct Route {
@@ -21,7 +22,7 @@ static ROUTES: LazyLock<Vec<Route>> = LazyLock::new(|| {
 });
 
 impl Route {
-    fn active(&self, key: usize, year: i32) -> bool {
+    fn active(&self, key: usize, year: CalendarYear) -> bool {
         self.cell == key && super::active(self.start, self.end, year)
     }
 
@@ -40,7 +41,13 @@ impl Route {
     }
 }
 
-pub(super) fn collect(build: &mut Build, scene: &TerrainScene, eye: DVec2, year: i32, cell: Cell) {
+pub(super) fn collect(
+    build: &mut Build,
+    scene: &TerrainScene,
+    eye: DVec2,
+    year: CalendarYear,
+    cell: Cell,
+) {
     if year == PRESENT_YEAR_CE || build.crossings.is_empty() {
         return;
     }
@@ -73,13 +80,13 @@ mod tests {
                 .map(|r| r.tram)
                 .collect::<Vec<_>>()
         };
-        assert!(modes(1907).is_empty());
-        assert_eq!(modes(1908), [true]);
-        assert_eq!(modes(1958), [true]);
-        assert!(modes(1959).is_empty());
-        assert!(modes(2004).is_empty());
-        assert_eq!(modes(2005), [false]);
-        assert!(modes(2026).is_empty());
+        assert!(modes(CalendarYear(1907)).is_empty());
+        assert_eq!(modes(CalendarYear(1908)), [true]);
+        assert_eq!(modes(CalendarYear(1958)), [true]);
+        assert!(modes(CalendarYear(1959)).is_empty());
+        assert!(modes(CalendarYear(2004)).is_empty());
+        assert_eq!(modes(CalendarYear(2005)), [false]);
+        assert!(modes(CalendarYear(2026)).is_empty());
     }
 
     #[test]
@@ -96,10 +103,10 @@ mod tests {
                 site.id
             );
             assert!(r.start > 0 && r.start < r.end && i32::from(r.end) <= PRESENT_YEAR_CE);
-            assert!(!r.active(r.cell + 1, i32::from(r.start)));
-            assert!(!r.active(r.cell, i32::from(r.start) - 1));
-            assert!(r.active(r.cell, i32::from(r.start)));
-            assert!(!r.active(r.cell, i32::from(r.end)));
+            assert!(!r.active(r.cell + 1, CalendarYear(i32::from(r.start))));
+            assert!(!r.active(r.cell, CalendarYear(i32::from(r.start) - 1)));
+            assert!(r.active(r.cell, CalendarYear(i32::from(r.start))));
+            assert!(!r.active(r.cell, CalendarYear(i32::from(r.end))));
             assert!(!r.edges.is_empty());
             assert!(r.edges.iter().all(|e| e[..2] != e[2..]));
             let data = r.records();
