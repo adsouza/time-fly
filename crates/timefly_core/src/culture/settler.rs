@@ -3,6 +3,9 @@
 //! with the peoples' own words. Scope, dates and sources in
 //! data/culture/political/README.md.
 
+mod australia;
+mod canada;
+
 use super::territories::{Area, date};
 
 struct Status {
@@ -12,9 +15,39 @@ struct Status {
     states: &'static [&'static str],
     /// The peoples' lands where no local community names them.
     lands: &'static str,
-    /// The peoples' own words for the land's status.
+    /// The peoples' own words for the land's status, if any.
     words: &'static str,
 }
+
+/// A settler state the survey names by its colonies, provinces and states.
+struct Settler {
+    /// The survey's names that place a point in the state ("Colony of " dropped).
+    names: &'static [&'static str],
+    /// Names that place it elsewhere, such as a neighbour's.
+    foreign: &'static [&'static str],
+    /// The survey's names for the state itself, which the occupier replaces.
+    states: &'static [&'static str],
+    /// Who holds the land, by a name in the line; the first match wins.
+    occupiers: &'static [(&'static str, &'static str)],
+    /// The occupier where no name says.
+    occupier: &'static str,
+    /// Where the colonists held the land rather than only claiming it, first
+    /// box first; the last row covers the rest.
+    frontier: &'static [Hold],
+    /// The peoples' lands where neither a community nor the row names them.
+    lands: &'static str,
+}
+
+/// An area of the frontier: west, south, east, north in degrees; the year
+/// the occupation began; the peoples' words for its status; and the peoples'
+/// lands where no community names them. Empty strings fall back to the state's.
+type Hold = ([f64; 4], f64, &'static str, &'static str);
+
+/// Names of empires above the state, which the occupier also replaces.
+const EMPIRES: &[&str] = &["British Empire", "English Empire", "French Colonial Empire"];
+
+/// The Acts of Union made England's colonies British.
+const UNION: f64 = date(1707, 5, 1);
 
 /// The survey's colonies keep their own names, without the prefix.
 const COLONY: &str = "Colony of ";
@@ -46,115 +79,58 @@ fn aotearoa(area: Option<Area>, year: f64) -> Option<Status> {
     })
 }
 
-/// The survey's names for the Australian colonies, states and territories.
-const AUSTRALIAN: &[&str] = &[
-    "New South Wales",
-    "Van Diemen's Land",
-    "Tasmania",
-    "Swan River Colony",
-    "Western Australia",
-    "South Australia",
-    "Victoria",
-    "Queensland",
-    "North Australia",
-    "Central Australia",
-    "Northern Territory",
-    "Federal Capital Territory",
-    "Australian Capital Territory",
-    "Australia",
-];
-
-const AUSTRALIA: &[&str] = &["Australia", "British Empire"];
-
-/// The Commonwealth of Australia (Federation).
-const FEDERATION: f64 = date(1901, 1, 1);
-
-/// Where the colonies held the land rather than only claiming it: the first
-/// lasting settlement or station in each area, first box first. Boxes are
-/// west, south, east, north in degrees.
-const FRONTIER: &[([f64; 4], f64)] = &[
-    // lutruwita: Risdon Cove.
-    ([143.5, -44.0, 149.0, -39.5], date(1803, 9, 12)),
-    // Arnhem Land: the reserve's first stations after the Caledon Bay killings.
-    ([132.5, -15.0, 137.5, -11.0], 1935.),
-    // The Western Desert: Ernabella mission.
-    ([123.0, -27.0, 133.0, -20.0], 1937.),
-    // Central Australia: the Alice Springs telegraph station.
-    ([129.0, -27.0, 138.0, -20.0], 1872.),
-    // The Top End: Palmerston (Darwin).
-    ([129.0, -17.0, 138.0, -10.5], date(1869, 2, 5)),
-    // The Kimberley: Derby.
-    ([121.0, -19.0, 129.0, -13.5], 1883.),
-    // Cape York and the Torres Strait: Cooktown and the Palmer gold rush.
-    ([138.0, -16.0, 146.0, -9.0], 1873.),
-    // North Queensland: Townsville.
-    ([138.0, -23.0, 154.0, -16.0], 1864.),
-    // South-east Queensland: the Moreton Bay penal settlement.
-    ([138.0, -29.0, 154.0, -23.0], date(1824, 9, 14)),
-    // The Goldfields and the Nullarbor: Coolgardie.
-    ([121.0, -35.0, 129.0, -27.0], 1892.),
-    // The South-west: the Swan River Colony.
-    ([113.0, -35.5, 121.0, -30.0], date(1829, 6, 18)),
-    // The Pilbara and Gascoyne: the first pastoral leases.
-    ([113.0, -30.0, 129.0, -19.0], 1863.),
-    // South Australia: Holdfast Bay.
-    ([129.0, -38.5, 141.0, -27.0], date(1836, 12, 28)),
-    // Sydney, the Hawkesbury, the Hunter and the Illawarra: the first
-    // settlements from Warrane (Sydney Cove).
-    ([150.0, -34.8, 152.5, -32.0], date(1788, 1, 26)),
-    // The Bathurst plains: Bathurst.
-    ([148.5, -34.5, 150.0, -32.5], 1815.),
-    // The Limestone Plains and the Monaro: the first stations.
-    ([148.5, -36.5, 150.5, -34.5], 1824.),
-    // Victoria and the Murray: Portland and Melbourne.
-    ([140.9, -39.5, 150.0, -36.0], 1835.),
-];
-
-/// Elsewhere in New South Wales: the squatters' runs beyond the limits of
-/// location, from Governor Bourke's 1836 squatting act.
-const SQUATTERS: f64 = 1836.;
-
-fn held_from(lon: f64, lat: f64) -> f64 {
-    FRONTIER
-        .iter()
-        .find(|([w, s, e, n], _)| (*w..=*e).contains(&lon) && (*s..=*n).contains(&lat))
-        .map_or(SQUATTERS, |&(_, start)| start)
+fn name(label: &str) -> &str {
+    label.strip_prefix(COLONY).unwrap_or(label)
 }
 
-/// Every label names an Australian colony, state or territory.
-fn australian(labels: &[String]) -> bool {
-    let name = |label: &String| label.strip_prefix(COLONY).unwrap_or(label).to_owned();
-    labels
-        .iter()
-        .any(|label| AUSTRALIAN.contains(&name(label).as_str()))
-        && labels
-            .iter()
-            .all(|label| AUSTRALIAN.contains(&name(label).as_str()) || label == "British Empire")
+/// The line names one of the state's parts and nothing foreign.
+fn names_part_of(settler: &Settler, labels: &[String]) -> bool {
+    let names = || labels.iter().map(|label| name(label));
+    names().any(|n| settler.names.contains(&n)) && !names().any(|n| settler.foreign.contains(&n))
 }
 
-fn australia(labels: &[String], (lon, lat, year): (f64, f64, f64)) -> Option<Status> {
-    let occupier = if year < FEDERATION {
-        "British"
+fn hold(frontier: &'static [Hold], lon: f64, lat: f64) -> &'static Hold {
+    let inside = |([w, s, e, n], ..): &&Hold| (*w..=*e).contains(&lon) && (*s..=*n).contains(&lat);
+    frontier
+        .iter()
+        .find(inside)
+        .unwrap_or(&frontier[frontier.len() - 1])
+}
+
+fn or<'a>(value: &'a str, default: &'a str) -> &'a str {
+    if value.is_empty() { default } else { value }
+}
+
+fn settled(
+    settler: &Settler,
+    labels: &[String],
+    (lon, lat, year): (f64, f64, f64),
+) -> Option<Status> {
+    let &(_, from, words, lands) = hold(settler.frontier, lon, lat);
+    let who = settler
+        .occupiers
+        .iter()
+        .find(|(n, _)| labels.iter().any(|label| name(label) == *n))
+        .map_or(settler.occupier, |(_, who)| who);
+    // England's colonies before the Acts of Union.
+    let who = if who == "British" && year < UNION {
+        "English"
     } else {
-        "Australian"
+        who
     };
-    let hold = if year < held_from(lon, lat) {
-        "claim"
-    } else {
-        "occupation"
-    };
-    australian(labels).then(|| Status {
-        occupier: format!("{occupier} {hold}"),
-        states: AUSTRALIA,
-        lands: "First Nations Country",
-        // The Uluru Statement from the Heart: sovereignty "has never been
-        // ceded or extinguished".
-        words: "never ceded",
+    let held = if year < from { "claim" } else { "occupation" };
+    names_part_of(settler, labels).then(|| Status {
+        occupier: format!("{who} {held}"),
+        states: settler.states,
+        lands: or(lands, settler.lands),
+        words,
     })
 }
 
 fn status(area: Option<Area>, labels: &[String], place: (f64, f64, f64)) -> Option<Status> {
-    aotearoa(area, place.2).or_else(|| australia(labels, place))
+    aotearoa(area, place.2)
+        .or_else(|| settled(&australia::AUSTRALIA, labels, place))
+        .or_else(|| settled(&canada::CANADA, labels, place))
 }
 
 /// A line that already says who holds the land, such as a claim or an invasion.
@@ -182,19 +158,23 @@ pub(super) fn with_status(
     };
     if !local {
         let lands = super::homelands::land(lon, lat, year).unwrap_or(status.lands);
-        return vec![lands.to_owned(), status.words.to_owned()];
+        let words = (!status.words.is_empty()).then_some(status.words);
+        return [lands]
+            .into_iter()
+            .chain(words)
+            .map(str::to_owned)
+            .collect();
     }
     if says_who_holds(&labels) {
         return labels;
     }
+    let replaced = |label: &String| {
+        status.states.contains(&label.as_str()) || EMPIRES.contains(&label.as_str())
+    };
     let mut labels: Vec<String> = labels
-        .into_iter()
-        .map(|label| {
-            label
-                .strip_prefix(COLONY)
-                .map_or(label.clone(), str::to_owned)
-        })
-        .filter(|label| !status.states.contains(&label.as_str()))
+        .iter()
+        .map(|label| name(label).to_owned())
+        .filter(|label| !replaced(label))
         .collect();
     labels.push(status.occupier);
     labels
