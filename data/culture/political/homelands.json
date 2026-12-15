@@ -1,23 +1,215 @@
 [
   {
-    "from": 1788, "caption": "Gadigal · Sydney Cove",
+    "from": 1788, "caption": "Gadigal · Sydney Cove", "land": "Gadigal Country",
     "outline": [[151.16,-33.9],[151.26,-33.9],[151.27,-33.865],[151.21,-33.852],[151.16,-33.86]]
   },
   {
-    "from": 1800, "caption": "Wurundjeri Woi-wurrung · Birrarung",
+    "from": 1800, "caption": "Wurundjeri Woi-wurrung · Birrarung", "land": "Wurundjeri Country",
     "outline": [[144.88,-37.83],[145.02,-37.84],[145.1,-37.76],[144.94,-37.7]]
   },
   {
-    "from": 1800, "caption": "Bunurong · Port Phillip",
+    "from": 1800, "caption": "Bunurong · Port Phillip", "land": "Bunurong Country",
     "outline": [[144.94,-37.83],[145.05,-38.07],[145.28,-38.07],[145.1,-37.82]]
   },
   {
-    "from": 1788, "caption": "Kaurareg · Inner Torres Strait Islands",
+    "from": 1788, "caption": "Kaurareg · Inner Torres Strait Islands", "land": "Kaurareg Country",
     "outline": [[142.09,-10.67],[142.33,-10.66],[142.33,-10.5],[142.1,-10.49]]
   },
   {
-    "from": 1788, "caption": "Meriam · Mer · Torres Strait",
+    "from": 1788, "caption": "Meriam · Mer · Torres Strait", "land": "Meriam Country",
     "outline": [[144.015,-9.965],[144.09,-9.965],[144.09,-9.89],[144.015,-9.89]]
+  },
+  {
+    "from": 1788, "caption": "Dharug · Cumberland Plain", "land": "Dharug Country",
+    "outline": [[150.6,-34.1],[151.15,-34.1],[151.15,-33.55],[150.6,-33.55]]
+  },
+  {
+    "from": 1788, "caption": "Ngunnawal · Canberra", "land": "Ngunnawal Country",
+    "outline": [[148.95,-35.5],[149.3,-35.5],[149.3,-35.1],[148.95,-35.1]]
+  },
+  {
+    "from": 1788, "caption": "Awabakal · Mulubinba", "land": "Awabakal Country",
+    "outline": [[151.55,-33.05],[151.85,-33.05],[151.85,-32.8],[151.55,-32.8]]
+  },
+  {
+    "from": 1788, "caption": "Dharawal · Illawarra", "land": "Dharawal Country",
+    "outline": [[150.75,-34.6],[151.0,-34.6],[151.0,-34.2],[150.75,-34.2]]
+  },
+  {
+    "from": 1788, "caption": "Wiradjuri · Central New South Wales", "land": "Wiradjuri Country",
+    "outline": [[145.5,-35.8],[149.6,-35.8],[149.6,-31.8],[145.5,-31.8]]
+  },
+  {
+    "from": 1788, "caption": "Bundjalung · Northern Rivers", "land": "Bundjalung Country",
+    "outline": [[152.6,-29.4],[153.65,-29.4],[153.65,-28.17],[152.6,-28.17]]
+  },
+  {
+    "from": 1788, "caption": "Gamilaraay · North-west plains", "land": "Gamilaraay Country",
+    "outline": [[148.3,-31.5],[151.0,-31.5],[151.0,-28.6],[148.3,-28.6]]
+  },
+  {
+    "from": 1788, "caption": "Barkandji · Darling River", "land": "Barkandji Country",
+    "outline": [[141.0,-34.0],[145.0,-34.0],[145.0,-29.0],[141.0,-29.0]]
+  },
+  {
+    "from": 1788, "caption": "Yuin · South Coast", "land": "Yuin Country",
+    "outline": [[149.6,-37.5],[150.6,-37.5],[150.6,-35.3],[149.6,-35.3]]
+  },
+  {
+    "from": 1788, "caption": "Wadawurrung · Geelong and Ballarat", "land": "Wadawurrung Country",
+    "outline": [[143.5,-38.35],[144.45,-38.35],[144.45,-37.3],[143.5,-37.3]]
+  },
+  {
+    "from": 1788, "caption": "Gunditjmara · Budj Bim", "land": "Gunditjmara Country",
+    "outline": [[141.0,-38.4],[142.6,-38.4],[142.6,-37.5],[141.0,-37.5]]
+  },
+  {
+    "from": 1788, "caption": "Yorta Yorta · Dhungala (Murray River)", "land": "Yorta Yorta Country",
+    "outline": [[144.6,-36.6],[146.0,-36.6],[146.0,-35.7],[144.6,-35.7]]
+  },
+  {
+    "from": 1788, "caption": "Dja Dja Wurrung · Bendigo", "land": "Dja Dja Wurrung Country",
+    "outline": [[143.6,-37.2],[144.6,-37.2],[144.6,-36.5],[143.6,-36.5]]
+  },
+  {
+    "from": 1788, "caption": "Gunaikurnai · Gippsland", "land": "Gunaikurnai Country",
+    "outline": [[146.2,-38.8],[148.3,-38.8],[148.3,-37.3],[146.2,-37.3]]
+  },
+  {
+    "from": 1788, "caption": "muwinina · nipaluna (Hobart)", "land": "muwinina Country",
+    "outline": [[147.1,-43.0],[147.5,-43.0],[147.5,-42.7],[147.1,-42.7]]
+  },
+  {
+    "from": 1788, "caption": "palawa · lutruwita", "land": "palawa Country",
+    "outline": [[144.5,-43.7],[148.5,-43.7],[148.5,-39.5],[144.5,-39.5]]
+  },
+  {
+    "from": 1788, "caption": "Turrbal and Jagera · Meanjin (Brisbane)", "land": "Turrbal and Jagera Country",
+    "outline": [[152.8,-27.65],[153.2,-27.65],[153.2,-27.3],[152.8,-27.3]]
+  },
+  {
+    "from": 1788, "caption": "Yugambeh · Gold Coast", "land": "Yugambeh Country",
+    "outline": [[153.0,-28.17],[153.6,-28.17],[153.6,-27.75],[153.0,-27.75]]
+  },
+  {
+    "from": 1788, "caption": "Kabi Kabi · Sunshine Coast", "land": "Kabi Kabi Country",
+    "outline": [[152.7,-27.0],[153.2,-27.0],[153.2,-26.2],[152.7,-26.2]]
+  },
+  {
+    "from": 1788, "caption": "Yidinji · Gimuy (Cairns)", "land": "Yidinji Country",
+    "outline": [[145.6,-17.1],[145.85,-17.1],[145.85,-16.8],[145.6,-16.8]]
+  },
+  {
+    "from": 1788, "caption": "Wulgurukaba and Bindal · Townsville", "land": "Wulgurukaba and Bindal Country",
+    "outline": [[146.6,-19.45],[147.1,-19.45],[147.1,-19.1],[146.6,-19.1]]
+  },
+  {
+    "from": 1788, "caption": "Kuku Yalanji · Daintree", "land": "Kuku Yalanji Country",
+    "outline": [[145.1,-16.6],[145.5,-16.6],[145.5,-15.75],[145.1,-15.75]]
+  },
+  {
+    "from": 1788, "caption": "Guugu Yimithirr · Cooktown", "land": "Guugu Yimithirr Country",
+    "outline": [[144.9,-15.7],[145.4,-15.7],[145.4,-15.2],[144.9,-15.2]]
+  },
+  {
+    "from": 1788, "caption": "Wik peoples · Western Cape York", "land": "Wik Country",
+    "outline": [[141.4,-14.2],[142.4,-14.2],[142.4,-12.8],[141.4,-12.8]]
+  },
+  {
+    "from": 1788, "caption": "Kalkadoon · Mount Isa", "land": "Kalkadoon Country",
+    "outline": [[139.2,-21.2],[140.2,-21.2],[140.2,-20.2],[139.2,-20.2]]
+  },
+  {
+    "from": 1788, "caption": "Darumbal · Rockhampton", "land": "Darumbal Country",
+    "outline": [[150.2,-23.6],[150.8,-23.6],[150.8,-23.1],[150.2,-23.1]]
+  },
+  {
+    "from": 1788, "caption": "Larrakia · Gulumoerrgin (Darwin)", "land": "Larrakia Country",
+    "outline": [[130.75,-12.6],[131.1,-12.6],[131.1,-12.3],[130.75,-12.3]]
+  },
+  {
+    "from": 1788, "caption": "Tiwi · Tiwi Islands", "land": "Tiwi Country",
+    "outline": [[129.9,-11.95],[131.6,-11.95],[131.6,-11.1],[129.9,-11.1]]
+  },
+  {
+    "from": 1788, "caption": "Bininj · Kakadu", "land": "Bininj Country",
+    "outline": [[132.2,-13.6],[133.0,-13.6],[133.0,-12.2],[132.2,-12.2]]
+  },
+  {
+    "from": 1788, "caption": "Jawoyn · Katherine", "land": "Jawoyn Country",
+    "outline": [[132.0,-14.8],[132.6,-14.8],[132.6,-14.2],[132.0,-14.2]]
+  },
+  {
+    "from": 1788, "caption": "Yolngu · North-east Arnhem Land", "land": "Yolngu Country",
+    "outline": [[135.2,-13.5],[137.1,-13.5],[137.1,-11.8],[135.2,-11.8]]
+  },
+  {
+    "from": 1788, "caption": "Warlpiri · Tanami", "land": "Warlpiri Country",
+    "outline": [[130.0,-22.5],[132.5,-22.5],[132.5,-19.5],[130.0,-19.5]]
+  },
+  {
+    "from": 1788, "caption": "Arrernte · Mparntwe (Alice Springs)", "land": "Arrernte Country",
+    "outline": [[133.6,-24.0],[134.2,-24.0],[134.2,-23.5],[133.6,-23.5]]
+  },
+  {
+    "from": 1788, "caption": "Anangu · Uluru", "land": "Anangu Country",
+    "outline": [[130.6,-25.6],[131.4,-25.6],[131.4,-25.1],[130.6,-25.1]]
+  },
+  {
+    "from": 1788, "caption": "Anangu Pitjantjatjara Yankunytjatjara · APY Lands", "land": "Anangu Country",
+    "outline": [[129.0,-28.0],[134.0,-28.0],[134.0,-26.0],[129.0,-26.0]]
+  },
+  {
+    "from": 1788, "caption": "Kaurna · Tarntanya (Adelaide)", "land": "Kaurna Country",
+    "outline": [[138.4,-35.3],[138.8,-35.3],[138.8,-34.6],[138.4,-34.6]]
+  },
+  {
+    "from": 1788, "caption": "Ngarrindjeri · Lower Murray and the Coorong", "land": "Ngarrindjeri Country",
+    "outline": [[138.8,-36.3],[139.9,-36.3],[139.9,-35.2],[138.8,-35.2]]
+  },
+  {
+    "from": 1788, "caption": "Adnyamathanha · Flinders Ranges", "land": "Adnyamathanha Country",
+    "outline": [[138.0,-32.0],[139.5,-32.0],[139.5,-30.0],[138.0,-30.0]]
+  },
+  {
+    "from": 1788, "caption": "Narungga · Yorke Peninsula", "land": "Narungga Country",
+    "outline": [[137.0,-35.3],[138.0,-35.3],[138.0,-33.8],[137.0,-33.8]]
+  },
+  {
+    "from": 1788, "caption": "Barngarla · Eyre Peninsula", "land": "Barngarla Country",
+    "outline": [[135.0,-35.0],[137.6,-35.0],[137.6,-32.5],[135.0,-32.5]]
+  },
+  {
+    "from": 1788, "caption": "Whadjuk Noongar · Boorloo (Perth)", "land": "Whadjuk Noongar Country",
+    "outline": [[115.6,-32.3],[116.2,-32.3],[116.2,-31.6],[115.6,-31.6]]
+  },
+  {
+    "from": 1788, "caption": "Noongar · South-west", "land": "Noongar Country",
+    "outline": [[114.9,-35.2],[119.0,-35.2],[119.0,-30.0],[114.9,-30.0]]
+  },
+  {
+    "from": 1788, "caption": "Yamatji · Geraldton", "land": "Yamatji Country",
+    "outline": [[114.4,-29.2],[115.2,-29.2],[115.2,-28.4],[114.4,-28.4]]
+  },
+  {
+    "from": 1788, "caption": "Ngarluma · Roebourne", "land": "Ngarluma Country",
+    "outline": [[116.6,-21.0],[117.4,-21.0],[117.4,-20.5],[116.6,-20.5]]
+  },
+  {
+    "from": 1788, "caption": "Martu · Western Desert", "land": "Martu Country",
+    "outline": [[120.5,-24.5],[125.0,-24.5],[125.0,-20.5],[120.5,-20.5]]
+  },
+  {
+    "from": 1788, "caption": "Yawuru · Rubibi (Broome)", "land": "Yawuru Country",
+    "outline": [[122.1,-18.2],[122.5,-18.2],[122.5,-17.8],[122.1,-17.8]]
+  },
+  {
+    "from": 1788, "caption": "Bunuba · Fitzroy Crossing", "land": "Bunuba Country",
+    "outline": [[125.3,-18.4],[126.0,-18.4],[126.0,-17.9],[125.3,-17.9]]
+  },
+  {
+    "from": 1788, "caption": "Miriwoong · Kununurra", "land": "Miriwoong Country",
+    "outline": [[128.4,-16.0],[129.0,-16.0],[129.0,-15.5],[128.4,-15.5]]
   },
   {
     "from": 1650, "caption": "Ngāpuhi · Bay of Islands", "land": "Ngāpuhi rohe",

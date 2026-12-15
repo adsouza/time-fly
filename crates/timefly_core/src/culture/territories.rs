@@ -1027,6 +1027,52 @@ mod tests {
     }
 
     #[test]
+    fn australia_is_occupied_country_never_ceded() {
+        let sydney = (151.21, -33.87);
+        let melbourne = (144.96, -37.81);
+        let uluru = (131.04, -25.34);
+        for (point, year, expected) in [
+            (sydney, 1800., "New South Wales · British occupation"),
+            (melbourne, 1830., "New South Wales · British claim"),
+            (melbourne, 1857., "Victoria · British occupation"),
+            (
+                (115.86, -31.95),
+                1830.,
+                "Swan River Colony · British occupation",
+            ),
+            (
+                (147.33, -42.88),
+                1830.,
+                "Van Diemen's Land · British occupation",
+            ),
+            ((133.88, -23.7), 1857., "New South Wales · British claim"),
+            (
+                (133.88, -23.7),
+                1880.,
+                "South Australia · British occupation",
+            ),
+            (uluru, 1929., "Central Australia · Australian claim"),
+            (uluru, 1991., "Northern Territory · Australian occupation"),
+            (sydney, 2026., "New South Wales · Australian occupation"),
+            ((145.94, -30.09), 1830., "New South Wales · British claim"),
+        ] {
+            assert_eq!(at(point, year, true), expected, "{point:?} {year}");
+        }
+        // From high up the nation's Country leads, in the Uluru Statement's words.
+        for (point, expected) in [
+            (sydney, "Gadigal Country · never ceded"),
+            (melbourne, "Wurundjeri Country · never ceded"),
+            (uluru, "Anangu Country · never ceded"),
+            ((142.22, -10.58), "Kaurareg Country · never ceded"),
+            ((121.47, -30.75), "First Nations Country · never ceded"),
+        ] {
+            assert_eq!(at(point, 2026., false), expected, "{point:?}");
+        }
+        // Papua was never Australian country, though Queensland once held it.
+        assert!(!at((147.18, -9.44), 1890., true).contains("occupation"));
+    }
+
+    #[test]
     fn zululand_and_port_natal_have_distinct_timelines() {
         let ulundi = (31.42, -28.3);
         let durban = (31.02, -29.86);
