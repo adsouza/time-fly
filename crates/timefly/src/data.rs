@@ -29,6 +29,7 @@ use timefly_core::geodynamics::{CrustModel, CrustModelError};
 use timefly_core::surface::{FrameMeta, FrameSource, Timeline, TimelineError};
 use tracing::instrument;
 
+use crate::asset_retry::AssetRetry;
 use crate::diagnostics::DiagnosticsContext;
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 
@@ -92,6 +93,29 @@ pub enum GlobeLoadError {
     Invalid(#[source] Arc<GlobeDataError>),
 }
 
+impl GlobeLoadError {
+    /// Whether loading again may succeed: a dropped connection or a server's passing trouble
+    /// (an HTTP 503 from the host, say) rather than a missing or broken file.
+    pub fn retryable(&self) -> bool {
+        match self {
+            GlobeLoadError::Asset { source, .. } => {
+                crate::asset_retry::retryable_manifest_error::<GlobeDataError>(source, |e| {
+                    matches!(
+                        e,
+                        GlobeDataError::Io(_)
+                            | GlobeDataError::Read {
+                                retryable: true,
+                                ..
+                            }
+                    )
+                })
+            }
+            GlobeLoadError::Image | GlobeLoadError::MissingManifest => true,
+            GlobeLoadError::Invalid(_) => false,
+        }
+    }
+}
+
 /// Everything that can go wrong loading the globe data.
 #[derive(thiserror::Error, Debug)]
 pub enum GlobeDataError {
@@ -106,6 +130,8 @@ pub enum GlobeDataError {
     Read {
         path: String,
         error: String,
+        /// Whether reading again may succeed ([`crate::asset_retry::reader_failure`]).
+        retryable: bool,
     },
     Format {
         path: String,
@@ -142,7 +168,9 @@ impl fmt::Display for GlobeDataError {
             GlobeDataError::MissingSourceRotationAge { frame } => {
                 write!(f, "paleodem frame {frame} has no source_rotation_age_myr")
             }
-            GlobeDataError::Read { path, error } => write!(f, "could not read {path}: {error}"),
+            GlobeDataError::Read { path, error, .. } => {
+                write!(f, "could not read {path}: {error}")
+            }
             GlobeDataError::Format { path, error } => write!(f, "{path}: {error}"),
             GlobeDataError::Crust(e) => write!(f, "{e}"),
             GlobeDataError::Timeline(e) => write!(f, "invalid timeline: {e}"),
@@ -343,6 +371,13 @@ async fn read_sibling(
         .map_err(|e| GlobeDataError::Read {
             path: path.to_string(),
             error: describe_read_error(&e),
+            retryable: match &e {
+                ReadAssetBytesError::AssetReaderError(e) => {
+                    crate::asset_retry::reader_failure(e).retryable
+                }
+                ReadAssetBytesError::Io { .. } => true,
+                _ => false,
+            },
         })?;
     Ok((path.to_string(), bytes))
 }
@@ -577,11 +612,14 @@ pub fn load_progress(own: &LoadState, deps: &RecursiveDependencyLoadState) -> Lo
     }
 }
 
-/// The manifest being loaded.
+/// The manifest being loaded: `None` between a failed try and the next
+/// ([`crate::asset_retry::RETRY_DELAYS_S`]), so the failed load's assets are freed and the next
+/// try reads every file again.
 #[derive(Resource)]
 struct GlobeLoad {
-    manifest: Handle<GlobeManifest>,
+    manifest: Option<Handle<GlobeManifest>>,
     started_at: Instant,
+    retry: AssetRetry,
 }
 
 /// Progress through the manifest's unique globe frame files, once the manifest is loaded.
@@ -632,7 +670,8 @@ fn start_globe_load(
 ) {
     commands.insert_resource(GlobeLoad {
         started_at: Instant::now(),
-        manifest: server.load(path.0.clone()),
+        manifest: Some(server.load(path.0.clone())),
+        retry: AssetRetry::default(),
     });
     if let Some(mut context) = context {
         context.load_state = Some("Loading".into());
@@ -644,8 +683,9 @@ fn start_globe_load(
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn poll_globe_load(
     mut commands: Commands,
-    load: Option<Res<GlobeLoad>>,
+    load: Option<ResMut<GlobeLoad>>,
     path: Res<GlobeManifestPath>,
+    time: Res<Time<Real>>,
     server: Res<AssetServer>,
     mut manifests: ResMut<Assets<GlobeManifest>>,
     images: Res<Assets<Image>>,
@@ -653,13 +693,21 @@ fn poll_globe_load(
     mut next: ResMut<NextState<GlobeLoadState>>,
     context: Option<ResMut<DiagnosticsContext>>,
 ) {
-    let Some(load) = load else { return };
-    let Some((own, _, deps)) = server.get_load_states(&load.manifest) else {
+    let Some(mut load) = load else { return };
+    let now_s = time.elapsed_secs_f64();
+    let Some(handle) = load.manifest.clone() else {
+        if load.retry.due(now_s) {
+            load.retry.retry_at_s = None;
+            load.manifest = Some(server.load(path.0.clone()));
+        }
+        return;
+    };
+    let Some((own, _, deps)) = server.get_load_states(&handle) else {
         return;
     };
     let outcome = match load_progress(&own, &deps) {
         LoadProgress::Waiting => {
-            if let Some(manifest) = manifests.get(&load.manifest) {
+            if let Some(manifest) = manifests.get(&handle) {
                 progress.set_if_neq(GlobeFrameLoadProgress {
                     loaded: manifest
                         .images
@@ -676,7 +724,7 @@ fn poll_globe_load(
             source,
         }),
         LoadProgress::ImageFailed => Err(manifests
-            .get(&load.manifest)
+            .get(&handle)
             .and_then(|manifest| {
                 manifest
                     .images
@@ -693,7 +741,7 @@ fn poll_globe_load(
                     })
             })
             .unwrap_or(GlobeLoadError::Image)),
-        LoadProgress::Loaded => match manifests.get(&load.manifest) {
+        LoadProgress::Loaded => match manifests.get(&handle) {
             None => Err(GlobeLoadError::MissingManifest),
             Some(manifest) => {
                 let infos: Vec<Option<ImageInfo>> = manifest
@@ -707,11 +755,27 @@ fn poll_globe_load(
         },
     };
 
+    // A passing failure (the host's 503, a dropped connection): drop this try, so its assets
+    // are freed, and load everything again shortly; the last try's failure stands.
+    if let Err(error) = &outcome
+        && error.retryable()
+    {
+        load.retry.record(true, now_s);
+        if let Some(at) = load.retry.retry_at_s {
+            warn!(
+                startup_stage = "globe data loading",
+                elapsed_ms = load.started_at.elapsed().as_millis(),
+                %error,
+                retry_in_s = format!("{:.0}", at - now_s),
+                "globe data failed to load; trying again"
+            );
+            load.manifest = None;
+            return;
+        }
+    }
     let state = match outcome {
         Ok(()) => {
-            let manifest = manifests
-                .remove(&load.manifest)
-                .expect("checked present above");
+            let manifest = manifests.remove(&handle).expect("checked present above");
             info!(
                 startup_stage = "globe data loading",
                 elapsed_ms = load.started_at.elapsed().as_millis(),
