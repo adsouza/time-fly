@@ -1202,17 +1202,27 @@ fn mangrove_cover_grows_a_mangrove_forest() {
     for class in [SizeClass::Shrub, SizeClass::Ground] {
         assert!(place_tile(&field, class, tile).is_empty(), "{class:?}");
     }
-    // Half cover: about half the forest's trees, the rest the desert's.
-    let half = with_cover(8, YearsBp(0.0));
-    let n = place_tile(&field_of(&half), SizeClass::Tree, tile)
+    let mangroves = |level: u8| {
+        place_tile(
+            &field_of(&with_cover(level, YearsBp(0.0))),
+            SizeClass::Tree,
+            tile,
+        )
         .iter()
         .filter(|p| p.kind == PlantKind::Mangrove)
-        .count();
+        .count() as f64
+    };
+    // Half cover is a closed forest cut by creeks: every cell a mangrove's.
+    assert_eq!(mangroves(8), trees.len() as f64);
+    // A quarter's cover (level 4, `mangroves::stand` ≈ 0.43): about half the forest's trees.
+    let n = mangroves(4);
     assert!(
-        (n as f64) > 0.35 * trees.len() as f64 && (n as f64) < 0.7 * trees.len() as f64,
+        n > 0.3 * trees.len() as f64 && n < 0.6 * trees.len() as f64,
         "{n} of {}",
         trees.len()
     );
+    // A trace of cover grows none.
+    assert_eq!(mangroves(1), 0.0);
     let bare = with_cover(0, YearsBp(0.0));
     assert!(
         place_tile(&field_of(&bare), SizeClass::Tree, tile)
