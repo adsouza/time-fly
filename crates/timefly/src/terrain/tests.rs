@@ -1,3 +1,6 @@
+//! (`scene` builds a headless app with a terrain scene for other modules' tests.)
+pub(crate) mod scene;
+
 use std::collections::BTreeSet;
 
 use bevy::asset::AssetPlugin;

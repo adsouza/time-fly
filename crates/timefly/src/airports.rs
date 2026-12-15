@@ -4,7 +4,11 @@ use crate::geometry::{Builder, coloured_mesh, oval, profile};
 use crate::scatter::ScatterAnchor;
 use crate::scene::TERRAIN_LAYER;
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
-use bevy::{camera::visibility::RenderLayers, math::DVec3, prelude::*};
+use bevy::{
+    camera::visibility::RenderLayers,
+    math::{DVec2, DVec3},
+    prelude::*,
+};
 use std::{
     collections::HashMap,
     sync::{Arc, Weak},
@@ -752,207 +756,342 @@ fn sync(
         .as_ref()
         .is_none_or(|v| !s.grid.ptr_eq(&Arc::downgrade(&v.grid)))
     {
-        for id in s
-            .ground
-            .drain()
-            .map(|(_, e)| e)
-            .chain(s.planes.drain().map(|(_, e)| e))
-        {
-            commands.entity(id).despawn();
-        }
-        s.airports.clear();
-        s.schedules.clear();
-        s.grid = Weak::new();
-        if let Some(v) = scene.as_ref() {
-            s.grid = Arc::downgrade(&v.grid);
-            s.airports = aviation::airports(&v.grid.spec);
-        }
+        s.enter(scene.as_deref(), &mut commands);
     }
     let Some(fly) = fly else { return };
-    let eye = fly.pos_m.xz();
     let now = time.elapsed_secs_f64();
     let today = (now / DAY).floor() as i64;
     s.schedules
         .retain(|&(_, day), _| (today - 1..=today + 1).contains(&day));
-    let mat = s.material.get_or_insert_with(|| {
-        materials.add(StandardMaterial {
-            cull_mode: None,
-            perceptual_roughness: 0.78,
-            ..default()
+    let material = s
+        .material
+        .get_or_insert_with(|| {
+            materials.add(StandardMaterial {
+                cull_mode: None,
+                perceptual_roughness: 0.78,
+                ..default()
+            })
         })
-    });
+        .clone();
+    let mut out = Out {
+        commands: &mut commands,
+        meshes: &mut meshes,
+        material,
+        obstacles: &mut obstacles.0,
+        eye: fly.pos_m.xz(),
+    };
     let mut old = std::mem::take(&mut s.planes);
-    for (ai, airport) in s.airports.iter().enumerate() {
+    let airports = std::mem::take(&mut s.airports);
+    for (ai, airport) in airports.iter().enumerate() {
         let near = airport
             .strips
             .iter()
-            .map(|r| r.distance(eye))
+            .map(|r| r.distance(out.eye))
             .fold(f64::INFINITY, f64::min);
         for (i, r) in airport.strips.iter().enumerate() {
-            let dist = r.distance(eye);
-            if dist > 14000. || !r.inside() {
-                if let Some(e) = s.ground.remove(&(ai, i)) {
-                    commands.entity(e).despawn();
-                }
-            } else if r.surface != 2 {
-                let e = *s.ground.entry((ai, i)).or_insert_with(|| {
-                    commands
-                        .spawn((
-                            Mesh3d(meshes.add(pavement(r))),
-                            MeshMaterial3d(mat.clone()),
-                            RenderLayers::layer(TERRAIN_LAYER),
-                            Transform::from_rotation(Quat::from_rotation_y(
-                                -r.dir.y.atan2(r.dir.x) as f32,
-                            )),
-                        ))
-                        .id()
-                });
-                if r.primary && dist < 2100. {
-                    let (len, height, z) = buildings(r);
-                    let mut block = |x: f32, z: f32, length: f32, height: f32, width: f32| {
-                        let p = r.point(f64::from(x), f64::from(z));
-                        if p.distance(eye) < 200. {
-                            obstacles.0.push(Obstacle::OrientedBox {
-                                centre_m: DVec3::new(p.x, r.height + f64::from(height) / 2., p.y),
-                                half_m: Vec3::new(length, height, width) * 0.5,
-                                yaw: -r.dir.y.atan2(r.dir.x) as f32,
-                            });
-                        }
-                    };
-                    if r.key == "EGLL" {
-                        for (x, z, w, d) in aviation::heathrow_blocks(r.year) {
-                            block(x, z, w, 22., d);
-                        }
-                    }
-                    for j in -1..=1 {
-                        block(
-                            r.length as f32 * 0.5 + j as f32 * len * 0.72,
-                            z,
-                            len * 0.6,
-                            height,
-                            28.,
-                        );
-                    }
-                    if r.year >= 1950 {
-                        block(r.length as f32 * 0.5 + len * 1.12, z, 9., 36., 9.);
-                    }
-                }
-                let center = r.point(r.length * 0.5, 0.);
-                let slope = (center - eye).dot(r.dir) / timefly_core::region::frame::EARTH_RADIUS_M;
-                let cross =
-                    (center - eye).dot(r.dir.perp()) / timefly_core::region::frame::EARTH_RADIUS_M;
-                let height = r.height + 0.09 - curvature_drop_m(center.distance(eye))
-                    + r.length * 0.5 * slope;
-                commands.entity(e).insert((
-                    ScatterAnchor {
-                        local_m: DVec3::new(r.a.x, height, r.a.y),
-                    },
-                    Transform::from_rotation(
-                        Quat::from_rotation_y(-r.dir.y.atan2(r.dir.x) as f32)
-                            * Quat::from_rotation_z(-slope as f32)
-                            * Quat::from_rotation_x(cross as f32),
-                    ),
-                ));
+            s.pave((ai, i), r, &mut out);
+        }
+        if near <= 24000. {
+            s.fly(ai, airport, (today, now), &mut out, &mut old);
+        }
+    }
+    s.airports = airports;
+    for e in old.into_values() {
+        out.commands.entity(e).despawn();
+    }
+}
+
+/// What the airports' sync writes this frame, and the fly's place (m, region-local).
+struct Out<'a, 'w, 's> {
+    commands: &'a mut Commands<'w, 's>,
+    meshes: &'a mut Assets<Mesh>,
+    material: Handle<StandardMaterial>,
+    obstacles: &'a mut Vec<Obstacle>,
+    eye: DVec2,
+}
+
+/// Whether a flight is on the move: stands use the lowest slots.
+fn moving(slot: i64) -> bool {
+    slot > i64::MIN + 100
+}
+
+impl Scene {
+    /// Forgets the drawn airfields and takes the airports of `scene`'s region, if any.
+    fn enter(&mut self, scene: Option<&TerrainScene>, commands: &mut Commands) {
+        for id in self
+            .ground
+            .drain()
+            .map(|(_, e)| e)
+            .chain(self.planes.drain().map(|(_, e)| e))
+        {
+            commands.entity(id).despawn();
+        }
+        self.airports.clear();
+        self.schedules.clear();
+        self.grid = Weak::new();
+        if let Some(v) = scene {
+            self.grid = Arc::downgrade(&v.grid);
+            self.airports = aviation::airports(&v.grid.spec);
+        }
+    }
+
+    /// Draws strip `key` within 14 km and inside the region, with its buildings' obstacles
+    /// near the fly; drops it otherwise.
+    fn pave(&mut self, key: (usize, usize), r: &Strip, out: &mut Out) {
+        let dist = r.distance(out.eye);
+        if dist > 14000. || !r.inside() {
+            if let Some(e) = self.ground.remove(&key) {
+                out.commands.entity(e).despawn();
             }
+            return;
         }
-        if near > 24000. {
-            continue;
+        if r.surface == 2 {
+            return;
         }
+        let e = *self.ground.entry(key).or_insert_with(|| {
+            out.commands
+                .spawn((
+                    Mesh3d(out.meshes.add(pavement(r))),
+                    MeshMaterial3d(out.material.clone()),
+                    RenderLayers::layer(TERRAIN_LAYER),
+                    Transform::from_rotation(Quat::from_rotation_y(-r.dir.y.atan2(r.dir.x) as f32)),
+                ))
+                .id()
+        });
+        if r.primary && dist < 2100. {
+            building_obstacles(r, out.eye, out.obstacles);
+        }
+        out.commands.entity(e).insert(strip_pose(r, out.eye));
+    }
+
+    /// Schedules airport `ai` round `today` and draws its flights and parked planes near the
+    /// fly at `now` (s).
+    fn fly(
+        &mut self,
+        ai: usize,
+        airport: &Airport,
+        (today, now): (i64, f64),
+        out: &mut Out,
+        old: &mut HashMap<(usize, i64), Entity>,
+    ) {
         for day in today - 1..=today + 1 {
-            s.schedules
+            self.schedules
                 .entry((ai, day))
                 .or_insert_with(|| airport.schedule(day));
         }
         let days: Vec<&DaySchedule> = (today - 1..=today + 1)
-            .filter_map(|day| s.schedules.get(&(ai, day)))
+            .filter_map(|day| self.schedules.get(&(ai, day)))
             .collect();
         let parked = airport
             .strips
             .iter()
-            .filter(|r| r.distance(eye) < 12500.)
+            .filter(|r| r.distance(out.eye) < 12500.)
             .flat_map(|r| stands(airport, r));
-        for f in airport.flights(&days, now).into_iter().chain(parked) {
-            let d = f.position.xz().distance(eye);
-            if d > 11000. {
-                continue;
-            }
-            let frame = f.model.airframe();
-            if d < 100. {
-                let (length, span) = (frame.length, frame.span);
-                let h = axis_height(&frame) as f64;
-                let centre_m = f.position + DVec3::Y * h;
-                for half_m in [
-                    Vec3::new(
-                        length as f32 * 0.48,
-                        frame.diameter as f32 * 0.55,
-                        frame.diameter as f32 * 0.55,
-                    ),
-                    Vec3::new(length as f32 * 0.09, 0.45, span as f32 * 0.5),
-                ] {
-                    obstacles.0.push(Obstacle::OrientedBox {
-                        centre_m,
-                        half_m,
-                        yaw: f.yaw as f32,
-                    });
-                }
-            }
-            let key = (ai, f.slot);
-            let mesh = s
-                .fleet
-                .entry((f.model, f.gear > 0.5))
-                .or_insert_with(|| meshes.add(aircraft(f.model, f.gear > 0.5)));
-            let id = old.remove(&key).unwrap_or_else(|| {
-                let mut plane = commands.spawn((
-                    MeshMaterial3d(mat.clone()),
-                    RenderLayers::layer(TERRAIN_LAYER),
-                ));
-                let hubs = propellers(&frame);
-                if f.slot > i64::MIN + 100 && !hubs.is_empty() {
-                    let rotor = s.rotor.get_or_insert_with(|| meshes.add(propeller()));
-                    let scale = frame.prop as f32 / 2.25;
-                    plane.with_children(|parent| {
-                        for hub in hubs {
-                            parent.spawn((
-                                Propeller,
-                                Mesh3d(rotor.clone()),
-                                MeshMaterial3d(mat.clone()),
-                                RenderLayers::layer(TERRAIN_LAYER),
-                                Transform::from_translation(hub).with_scale(Vec3::splat(scale)),
-                            ));
-                        }
-                    });
-                }
-                plane.id()
-            });
-            let rot = Quat::from_rotation_y(f.yaw as f32)
-                * Quat::from_rotation_z(f.pitch as f32)
-                * Quat::from_rotation_x(f.bank as f32);
-            commands.entity(id).insert((
-                Mesh3d(mesh.clone()),
-                ScatterAnchor {
-                    local_m: f.position + DVec3::Y * (0.12 - curvature_drop_m(d)),
-                },
-                Transform::from_rotation(rot),
-            ));
-            // Planes on the move (not parked at a stand) sound their engines: full in the air,
-            // quieter taxiing with the gear down.
-            if f.slot > i64::MIN + 100 {
-                commands.entity(id).insert(crate::audio::SoundLoop {
-                    voice: engine_voice(&frame, f.gear),
-                    at_m: f.position,
-                });
-            }
-            s.planes.insert(key, id);
+        let flights: Vec<Flight> = airport
+            .flights(&days, now)
+            .into_iter()
+            .chain(parked)
+            .collect();
+        for f in flights {
+            self.show_plane(ai, &f, out, old);
         }
     }
-    for e in old.into_values() {
-        commands.entity(e).despawn();
+
+    /// Draws flight `f` within 11 km of the fly, reusing its entity from `old`.
+    fn show_plane(
+        &mut self,
+        ai: usize,
+        f: &Flight,
+        out: &mut Out,
+        old: &mut HashMap<(usize, i64), Entity>,
+    ) {
+        let d = f.position.xz().distance(out.eye);
+        if d > 11000. {
+            return;
+        }
+        let frame = f.model.airframe();
+        if d < 100. {
+            plane_obstacles(f, &frame, out.obstacles);
+        }
+        let key = (ai, f.slot);
+        let mesh = self
+            .fleet
+            .entry((f.model, f.gear > 0.5))
+            .or_insert_with(|| out.meshes.add(aircraft(f.model, f.gear > 0.5)))
+            .clone();
+        let id = match old.remove(&key) {
+            Some(id) => id,
+            None => self.spawn_plane(f, &frame, out),
+        };
+        let rot = Quat::from_rotation_y(f.yaw as f32)
+            * Quat::from_rotation_z(f.pitch as f32)
+            * Quat::from_rotation_x(f.bank as f32);
+        out.commands.entity(id).insert((
+            Mesh3d(mesh),
+            ScatterAnchor {
+                local_m: f.position + DVec3::Y * (0.12 - curvature_drop_m(d)),
+            },
+            Transform::from_rotation(rot),
+        ));
+        // Planes on the move (not parked at a stand) sound their engines: full in the air,
+        // quieter taxiing with the gear down.
+        if moving(f.slot) {
+            out.commands.entity(id).insert(crate::audio::SoundLoop {
+                voice: engine_voice(&frame, f.gear),
+                at_m: f.position,
+            });
+        }
+        self.planes.insert(key, id);
+    }
+
+    /// A new plane, with turning propellers when it flies on them.
+    fn spawn_plane(&mut self, f: &Flight, frame: &Airframe, out: &mut Out) -> Entity {
+        let material = out.material.clone();
+        let mut plane = out.commands.spawn((
+            MeshMaterial3d(material.clone()),
+            RenderLayers::layer(TERRAIN_LAYER),
+        ));
+        let hubs = propellers(frame);
+        if moving(f.slot) && !hubs.is_empty() {
+            let rotor = self
+                .rotor
+                .get_or_insert_with(|| out.meshes.add(propeller()))
+                .clone();
+            let scale = frame.prop as f32 / 2.25;
+            plane.with_children(|parent| {
+                for hub in hubs {
+                    parent.spawn((
+                        Propeller,
+                        Mesh3d(rotor.clone()),
+                        MeshMaterial3d(material.clone()),
+                        RenderLayers::layer(TERRAIN_LAYER),
+                        Transform::from_translation(hub).with_scale(Vec3::splat(scale)),
+                    ));
+                }
+            });
+        }
+        plane.id()
+    }
+}
+
+/// The terminal blocks (and Heathrow's) the fly can hit within 200 m of `eye`.
+fn building_obstacles(r: &Strip, eye: DVec2, obstacles: &mut Vec<Obstacle>) {
+    let (len, height, z) = buildings(r);
+    let mut block = |x: f32, z: f32, length: f32, height: f32, width: f32| {
+        let p = r.point(f64::from(x), f64::from(z));
+        if p.distance(eye) < 200. {
+            obstacles.push(Obstacle::OrientedBox {
+                centre_m: DVec3::new(p.x, r.height + f64::from(height) / 2., p.y),
+                half_m: Vec3::new(length, height, width) * 0.5,
+                yaw: -r.dir.y.atan2(r.dir.x) as f32,
+            });
+        }
+    };
+    if r.key == "EGLL" {
+        for (x, z, w, d) in aviation::heathrow_blocks(r.year) {
+            block(x, z, w, 22., d);
+        }
+    }
+    for j in -1..=1 {
+        block(
+            r.length as f32 * 0.5 + j as f32 * len * 0.72,
+            z,
+            len * 0.6,
+            height,
+            28.,
+        );
+    }
+    if r.year >= 1950 {
+        block(r.length as f32 * 0.5 + len * 1.12, z, 9., 36., 9.);
+    }
+}
+
+/// A strip's anchor and pose: tilted with the curve of the Earth seen from `eye`.
+fn strip_pose(r: &Strip, eye: DVec2) -> (ScatterAnchor, Transform) {
+    let center = r.point(r.length * 0.5, 0.);
+    let slope = (center - eye).dot(r.dir) / timefly_core::region::frame::EARTH_RADIUS_M;
+    let cross = (center - eye).dot(r.dir.perp()) / timefly_core::region::frame::EARTH_RADIUS_M;
+    let height = r.height + 0.09 - curvature_drop_m(center.distance(eye)) + r.length * 0.5 * slope;
+    (
+        ScatterAnchor {
+            local_m: DVec3::new(r.a.x, height, r.a.y),
+        },
+        Transform::from_rotation(
+            Quat::from_rotation_y(-r.dir.y.atan2(r.dir.x) as f32)
+                * Quat::from_rotation_z(-slope as f32)
+                * Quat::from_rotation_x(cross as f32),
+        ),
+    )
+}
+
+/// A plane's fuselage and wing boxes, for a fly within 100 m.
+fn plane_obstacles(f: &Flight, frame: &Airframe, obstacles: &mut Vec<Obstacle>) {
+    let (length, span) = (frame.length, frame.span);
+    let h = axis_height(frame) as f64;
+    let centre_m = f.position + DVec3::Y * h;
+    for half_m in [
+        Vec3::new(
+            length as f32 * 0.48,
+            frame.diameter as f32 * 0.55,
+            frame.diameter as f32 * 0.55,
+        ),
+        Vec3::new(length as f32 * 0.09, 0.45, span as f32 * 0.5),
+    ] {
+        obstacles.push(Obstacle::OrientedBox {
+            centre_m,
+            half_m,
+            yaw: f.yaw as f32,
+        });
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Over Heathrow's terminals: the strips, the planes about and the terminal blocks to hit.
+    #[test]
+    fn sync_draws_the_field_round_the_fly_and_drops_it_on_leaving() {
+        use crate::fly_camera::FlyState;
+        use crate::terrain::tests::scene::{region, scene_app};
+        let grid = region(51.47, -0.4543, 2026, |_, _| 25.);
+        let mut app = scene_app(&grid);
+        app.init_resource::<AirportObstacles>()
+            .add_systems(Update, sync);
+        app.update();
+        let airports = aviation::airports(&grid.spec);
+        let strip = airports
+            .iter()
+            .flat_map(|a| &a.strips)
+            .find(|r| r.key == "EGLL" && r.primary)
+            .unwrap();
+        let p = strip.point(strip.length * 0.5, f64::from(buildings(strip).2));
+        app.init_resource::<FlyState>();
+        app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(p.x, 60., p.y);
+        for _ in 0..3 {
+            app.update();
+        }
+        let drawn = |app: &mut App| {
+            app.world_mut()
+                .query_filtered::<(), (With<MeshMaterial3d<StandardMaterial>>, With<ScatterAnchor>)>()
+                .iter(app.world())
+                .count()
+        };
+        let strips = airports
+            .iter()
+            .flat_map(|a| &a.strips)
+            .filter(|r| r.inside() && r.surface != 2 && r.distance(p) <= 14000.)
+            .count();
+        let shown = drawn(&mut app);
+        assert!(shown > strips, "{shown} drawn, {strips} strips: planes too");
+        assert!(!app.world().resource::<AirportObstacles>().0.is_empty());
+        app.world_mut()
+            .remove_resource::<crate::region::ActiveRegion>();
+        for _ in 0..3 {
+            app.update();
+        }
+        assert_eq!(drawn(&mut app), 0);
+    }
     #[test]
     fn built_meshes_are_finite() {
         for m in Model::ALL {
