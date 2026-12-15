@@ -3334,6 +3334,90 @@ fn harappan_towns_stand_by_their_rivers() {
     assert!(failed.is_empty(), "no river within reach of {failed:?}");
 }
 
+/// Sumer's cities on the Euphrates, with their centres (lat, lon) and the farthest the drawn
+/// water may lie from each (km): all stood on its course of 3500-1720 BCE
+/// (`data/hydrology/rivers_past.json`).
+const SUMERIAN_RIVER_TOWNS: [(&str, (f64, f64), f64); 5] = [
+    ("Kish", (32.5408, 44.5993), 3.0),
+    ("Nippur", (32.1272, 45.23), 3.5),
+    ("Shuruppak", (31.7775, 45.5097), 3.0),
+    ("Uruk", (31.3216, 45.6383), 3.5),
+    ("Ur", (30.9625, 46.1031), 3.0),
+];
+
+/// Sumer's cities by the Euphrates (the owner, 2026-12-15: "Why does the game not have an
+/// accurate course for the river near Uruk in 2610 BCE?"; today's Euphrates passes 11 km south
+/// of Uruk). In 2610 BCE, with the game's pass, each of [`SUMERIAN_RIVER_TOWNS`] has drawn river
+/// water within its reach, and the pass's river by Uruk carries the Euphrates (over 100 m³/s).
+/// Prints each town's distance and the discharge of the pass's nearest river node.
+#[test]
+#[ignore = "needs the real bake, tiles and climate under assets/"]
+fn sumerian_towns_stand_by_the_euphrates() {
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::settlement::bce_age;
+    use timefly_core::worldgen::generate::RegionPrep;
+    use timefly_core::worldgen::generate::river_tile_margin_m;
+    let age = bce_age(2610.0);
+    let h = past_pass(age.0 / 1000.0, true);
+    let climate = baked_region_climate(5.0);
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let myr = age.0 / 1e6;
+    let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+    for i in frames_needed(&b.timeline, myr) {
+        grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+    }
+    let mut failed = Vec::new();
+    for (name, (lat, lon), reach_km) in SUMERIAN_RIVER_TOWNS {
+        let centre = geo_to_render(latlon_to_geo(lat, lon));
+        let frame = RegionFrame { center: centre };
+        let empty = TileSet::new();
+        let probe = snapshot_field(&b.timeline, &b.crust, &empty, false, myr, |i| {
+            grids[i].as_ref().unwrap()
+        })
+        .unwrap();
+        let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
+        let tiles = probe_tiles().load(&needed);
+        let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, myr, |i| {
+            grids[i].as_ref().unwrap()
+        })
+        .unwrap();
+        let spec = RegionSpec {
+            seed: 0x7F1E_0004,
+            sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, myr),
+            ..RegionSpec::new(centre, age, 0)
+        };
+        let grid = RegionPrep::new(spec, &field, Some(&h), Some(&climate))
+            .finish()
+            .finish();
+        let d_m = nearest_river_water_m(&grid.inner);
+        let q = h
+            .rivers
+            .nodes()
+            .iter()
+            .map(|n| {
+                (
+                    h.lattice.dir(n.node).0.angle_between(centre.0),
+                    n.discharge_m3s,
+                )
+            })
+            .min_by(|a, b| a.0.total_cmp(&b.0))
+            .map(|(a, q)| (a * 6_371.0, q));
+        println!(
+            "{name}: drawn water {:.1} km, nearest river node {q:?} (km, m3/s)",
+            d_m / 1000.0
+        );
+        if d_m > reach_km * 1000.0 {
+            failed.push(name);
+        }
+        if name == "Uruk" {
+            let q = q.map_or(0.0, |(_, q)| q);
+            assert!(q > 100.0, "the Euphrates by Uruk carries {q} m3/s");
+        }
+    }
+    assert!(failed.is_empty(), "no river within reach of {failed:?}");
+}
+
 /// Regions at 100 years ago whose rivers reach the sea over flats the hydro lattice reads as
 /// land: `(name, region centre)`. The owner's Indus delta bug shot (2026-12-04, centre from its
 /// sidecar), the Fens beside the Wash (same evening) and the Ganges–Brahmaputra delta.
