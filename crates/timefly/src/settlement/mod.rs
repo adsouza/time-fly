@@ -16,12 +16,12 @@
 //! R8), so there is no merged far mesh. [`SettlementPlugin`] is all of it;
 //! [`add_headless_settlement_systems`] the same without the renderer, for tests.
 
-mod finishes;
+pub use timefly_settlement::finishes;
 mod industry;
 use crate::scene::RoadMeshSystems;
 use crate::scene::{PlantTileSystems, PlantViewSystems};
 mod kites;
-pub mod kits;
+pub use timefly_settlement::kits;
 mod livestock;
 mod mapped_roofs;
 pub mod playgrounds;
@@ -30,7 +30,7 @@ pub use livestock::sheet as livestock_sheet;
 mod frontages;
 mod markers;
 pub mod material;
-pub mod meshes;
+pub use timefly_settlement::meshes;
 pub mod pools;
 mod roads;
 mod suburbs;

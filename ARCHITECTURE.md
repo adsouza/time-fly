@@ -10,7 +10,7 @@ Module docs (`//!`) in the code cite those specs by section, for example "M3 des
 
 ## The big picture
 
-Time Fly has six parts.
+Time Fly has seven parts.
 
 1. **The bake tool** (`tools/bake`, Python) downloads pinned scientific datasets and converts them
    into compact binary assets under `crates/timefly/assets/data/`.
@@ -31,7 +31,13 @@ Time Fly has six parts.
    what they feed at. Like the landmarks it uses Bevy's math, mesh and colour crates but no ECS;
    the shell's `wildlife` module spawns, animates and sounds them, and gives it the plant meshes'
    leaf cards (`Land::leaves`).
-6. **`timefly`** (Rust, Bevy 0.20) is the game: the imperative shell that loads the assets, runs
+6. **`timefly_settlement`** (Rust) builds the settlements' buildings from the core's layouts:
+   the form meshes, the kit families with their materials and finishes, and the kit textures'
+   texels. It has no ECS either; the shell's `settlement` module places, streams and draws the
+   buildings and packs the textures into GPU arrays. The texels come from **`timefly_texgen`**,
+   plain procedural texture helpers (periodic noise, cells, mips, the natural ground textures)
+   with no dependencies, which the shell's ground and plant textures share.
+7. **`timefly`** (Rust, Bevy 0.20) is the game: the imperative shell that loads the assets, runs
    the core's functions from Bevy systems, renders with WESL shaders, and handles input, UI and
    diagnostics. It builds natively and for the web (WebGPU on `wasm32-unknown-unknown`).
 
@@ -51,6 +57,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
                                          timefly_core + timefly_flow (pure logic)
                                          timefly_landmarks (landmark models)
                                          timefly_wildlife (animal models and survey)
+                                         timefly_settlement (building kits) + timefly_texgen
 ```
 
 ## Repository layout
@@ -61,6 +68,8 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 | `crates/timefly_flow/` | Pure application decisions and a JSON replay example. |
 | `crates/timefly_landmarks/` | The landmark models and the drawn-ground seat; no ECS. |
 | `crates/timefly_wildlife/` | The animal models, rosters and the shrub-tile survey; no ECS. |
+| `crates/timefly_settlement/` | The settlements' form meshes, kits, finishes and kit texture texels; no ECS. |
+| `crates/timefly_texgen/` | Procedural texture texels (noise, cells, mips, natural ground textures); no dependencies. |
 | `crates/timefly/` | The game binary and library: Bevy plugins, shaders (`assets/shaders/*.wesl`), examples and integration tests. |
 | `crates/timefly/assets/data/` | Baked data (git-ignored; produced by the bake tool). |
 | `crates/timefly/assets/landuse/` | HYDE 3.3 land-use steps, baked on the owner's machine and committed (HYDE's host blocks automated downloads, ruling R21). |

@@ -5,7 +5,7 @@ use super::textures::Surface;
 use timefly_core::settlement::architecture::Design;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum Finish {
+pub enum Finish {
     Cedar,
     Vermilion,
     WhiteTile,

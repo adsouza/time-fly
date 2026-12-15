@@ -11,8 +11,8 @@ use timefly_core::settlement::layout::{
 };
 use timefly_core::settlement::{Climate, FormId, KitId, Kits, MaterialId};
 
-use crate::settlement::meshes::{FORMS, form_index, mesh_index};
-use crate::settlement::textures::Surface;
+use crate::meshes::{FORMS, form_index, mesh_index};
+use crate::textures::Surface;
 
 /// The layout's materials (`timefly_core::settlement::layout`), by their `kits.json` names.
 pub const MATERIAL_NAMES: [(MaterialId, &str); 3] = [
@@ -78,7 +78,7 @@ pub struct KitFamily {
     pub materials: Vec<KitMaterial>,
     /// Its forms' names (`courtyard_house`, `house`, `shelter`, `stepped`, `mound`).
     pub forms: Vec<String>,
-    /// The mesh ([`crate::settlement::meshes::MESHES`] index) each layout form is drawn with,
+    /// The mesh ([`crate::meshes::MESHES`] index) each layout form is drawn with,
     /// by form ([`FORMS`] order) and [`Climate`]: the form's own unless `meshes` names another.
     pub meshes: [[u16; 3]; FORMS.len()],
     pub references: Vec<String>,
@@ -275,7 +275,7 @@ pub fn kits_from_json(text: &str) -> Result<KitTable, String> {
 pub fn shipped_kits() -> &'static KitTable {
     static TABLE: std::sync::OnceLock<KitTable> = std::sync::OnceLock::new();
     TABLE.get_or_init(|| {
-        kits_from_json(include_str!("../../../../data/culture/kits.json"))
+        kits_from_json(include_str!("../../../data/culture/kits.json"))
             .expect("the shipped kit table")
     })
 }
@@ -329,9 +329,7 @@ mod tests {
         let t = shipped_kits();
         let camps = t.family(t.kits.for_family("camps"));
         assert_eq!(camps.id, "camps");
-        let mesh = |form, climate| {
-            crate::settlement::meshes::MESHES[usize::from(camps.mesh(form, climate))]
-        };
+        let mesh = |form, climate| crate::meshes::MESHES[usize::from(camps.mesh(form, climate))];
         use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER, FORM_STEPPED};
         assert_eq!(mesh(FORM_SHELTER, Climate::Cold), "hide_tent");
         assert_eq!(mesh(FORM_SHELTER, Climate::Temperate), "pit_house");
@@ -411,8 +409,7 @@ mod tests {
         );
         // Houses under a gable of tile; courtyard houses keep their flat terrace.
         use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_HOUSE};
-        let mesh =
-            |form| crate::settlement::meshes::MESHES[usize::from(med.mesh(form, Climate::Warm))];
+        let mesh = |form| crate::meshes::MESHES[usize::from(med.mesh(form, Climate::Warm))];
         assert_eq!(mesh(FORM_HOUSE), "gabled_house");
         assert_eq!(mesh(FORM_COURTYARD_HOUSE), "courtyard_house");
         for cited in ["Broodbank", "Olynthus", "Pompeii"] {
@@ -438,8 +435,7 @@ mod tests {
         // Cottages and the Linear Pottery longhouses under the same steep gable.
         use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER};
         for form in [FORM_HOUSE, FORM_SHELTER] {
-            let m =
-                crate::settlement::meshes::MESHES[usize::from(eu.mesh(form, Climate::Temperate))];
+            let m = crate::meshes::MESHES[usize::from(eu.mesh(form, Climate::Temperate))];
             assert_eq!(m, "thatched_house");
         }
         for cited in ["Bickle", "Grenville", "Brunskill"] {
@@ -471,9 +467,7 @@ mod tests {
         );
         // Halls under tile; the first farmers' half-sunken houses.
         use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER};
-        let mesh = |form| {
-            crate::settlement::meshes::MESHES[usize::from(cn.mesh(form, Climate::Temperate))]
-        };
+        let mesh = |form| crate::meshes::MESHES[usize::from(cn.mesh(form, Climate::Temperate))];
         assert_eq!(mesh(FORM_HOUSE), "gabled_house");
         assert_eq!(mesh(FORM_SHELTER), "pit_house");
         for cited in ["Liu", "Steinhardt", "Knapp"] {
@@ -493,8 +487,7 @@ mod tests {
             (Surface::MudPlaster, Surface::Thatch)
         );
         use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER};
-        let mesh =
-            |form| crate::settlement::meshes::MESHES[usize::from(af.mesh(form, Climate::Warm))];
+        let mesh = |form| crate::meshes::MESHES[usize::from(af.mesh(form, Climate::Warm))];
         assert_eq!(mesh(FORM_HOUSE), "round_house");
         // The ring villages' shelters too (Mapungubwe's homesteads round the byre).
         assert_eq!(mesh(FORM_SHELTER), "round_house");
@@ -520,8 +513,7 @@ mod tests {
             (Surface::MudPlaster, Surface::Thatch)
         );
         use timefly_core::settlement::layout::{FORM_HOUSE, FORM_STEPPED};
-        let mesh =
-            |form| crate::settlement::meshes::MESHES[usize::from(am.mesh(form, Climate::Warm))];
+        let mesh = |form| crate::meshes::MESHES[usize::from(am.mesh(form, Climate::Warm))];
         assert_eq!(mesh(FORM_HOUSE), "thatched_house");
         assert_eq!(mesh(FORM_STEPPED), "stepped");
         for cited in ["Evans", "Moseley", "Teotihuacan"] {
@@ -536,7 +528,7 @@ mod tests {
         assert_ne!(id, t.kits.default);
         let na = t.family(id);
         use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER};
-        let mesh = |form, c| crate::settlement::meshes::MESHES[usize::from(na.mesh(form, c))];
+        let mesh = |form, c| crate::meshes::MESHES[usize::from(na.mesh(form, c))];
         // Longhouses in the eastern woods, pueblos on the Colorado Plateau's steppe (cold) and
         // in the Sonoran desert (warm).
         assert_eq!(mesh(FORM_HOUSE, Climate::Cold), "house");
@@ -563,7 +555,7 @@ mod tests {
         );
         use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER};
         for form in [FORM_HOUSE, FORM_SHELTER] {
-            let m = crate::settlement::meshes::MESHES[usize::from(st.mesh(form, Climate::Cold))];
+            let m = crate::meshes::MESHES[usize::from(st.mesh(form, Climate::Cold))];
             assert_eq!(m, "yurt");
         }
         for cited in ["Anthony", "Andrews"] {
@@ -584,7 +576,7 @@ mod tests {
         );
         use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER};
         for form in [FORM_HOUSE, FORM_SHELTER] {
-            let m = crate::settlement::meshes::MESHES[usize::from(sa.mesh(form, Climate::Warm))];
+            let m = crate::meshes::MESHES[usize::from(sa.mesh(form, Climate::Warm))];
             assert_eq!(m, "stilt_house");
         }
         for cited in ["Higham", "Waterson"] {
@@ -599,8 +591,7 @@ mod tests {
         assert_ne!(id, t.kits.default);
         let pa = t.family(id);
         use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER};
-        let mesh =
-            |form| crate::settlement::meshes::MESHES[usize::from(pa.mesh(form, Climate::Warm))];
+        let mesh = |form| crate::meshes::MESHES[usize::from(pa.mesh(form, Climate::Warm))];
         assert_eq!(mesh(FORM_HOUSE), "thatched_house");
         assert_eq!(mesh(FORM_SHELTER), "stilt_house");
         assert!(pa.references.iter().any(|r| r.contains("Kirch")));
@@ -613,8 +604,7 @@ mod tests {
         assert_ne!(id, t.kits.default);
         let ar = t.family(id);
         use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER};
-        let mesh =
-            |form| crate::settlement::meshes::MESHES[usize::from(ar.mesh(form, Climate::Cold))];
+        let mesh = |form| crate::meshes::MESHES[usize::from(ar.mesh(form, Climate::Cold))];
         assert_eq!(mesh(FORM_HOUSE), "pit_house");
         assert_eq!(mesh(FORM_COURTYARD_HOUSE), "pit_house");
         assert_eq!(mesh(FORM_SHELTER), "hide_tent");
@@ -636,8 +626,7 @@ mod tests {
         assert_ne!(id, t.kits.default);
         let ch = t.family(id);
         use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER, FORM_SPHERE};
-        let mesh =
-            |form| crate::settlement::meshes::MESHES[usize::from(ch.mesh(form, Climate::Warm))];
+        let mesh = |form| crate::meshes::MESHES[usize::from(ch.mesh(form, Climate::Warm))];
         assert_eq!(mesh(FORM_HOUSE), "round_house");
         assert_eq!(mesh(FORM_SHELTER), "round_house");
         assert_eq!(mesh(FORM_SPHERE), "sphere");
@@ -681,9 +670,7 @@ mod tests {
             (Surface::BakedBrick, Surface::RoofTile)
         );
         use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_HOUSE};
-        let mesh = |form| {
-            crate::settlement::meshes::MESHES[usize::from(mo.mesh(form, Climate::Temperate))]
-        };
+        let mesh = |form| crate::meshes::MESHES[usize::from(mo.mesh(form, Climate::Temperate))];
         assert_eq!(mesh(FORM_HOUSE), "porch_house");
         assert_eq!(mesh(FORM_COURTYARD_HOUSE), "courtyard_house");
     }
@@ -696,9 +683,7 @@ mod tests {
         let t = shipped_kits();
         let mo = t.family(t.kits.for_family("metro"));
         assert_eq!(mo.id, "metro");
-        let mesh = |form| {
-            crate::settlement::meshes::MESHES[usize::from(mo.mesh(form, Climate::Temperate))]
-        };
+        let mesh = |form| crate::meshes::MESHES[usize::from(mo.mesh(form, Climate::Temperate))];
         assert_eq!(mesh(FORM_STEPPED), "tower");
         assert_eq!(mesh(FORM_COURTYARD_HOUSE), "flats");
         assert_eq!(mesh(FORM_HOUSE), "porch_house");
@@ -720,8 +705,7 @@ mod tests {
         let dense = t.family(t.kits.for_family(DENSE_FAMILY));
         assert_eq!(dense.id, DENSE_FAMILY);
         let metro = t.family(t.kits.for_family("metro"));
-        let mesh =
-            |form| crate::settlement::meshes::MESHES[usize::from(dense.mesh(form, Climate::Warm))];
+        let mesh = |form| crate::meshes::MESHES[usize::from(dense.mesh(form, Climate::Warm))];
         assert_eq!(mesh(FORM_HOUSE), "house");
         assert_eq!(mesh(FORM_COURTYARD_HOUSE), "flats");
         assert_eq!(mesh(FORM_STEPPED), "tower");
@@ -747,12 +731,9 @@ mod tests {
         assert_eq!(metro.material(MATERIAL_BAKED_BRICK).facade, Facade::Windows);
         assert_eq!(metro.material(MATERIAL_MUD_BRICK).facade, Facade::Windows);
         assert_eq!(metro.material(MATERIAL_REED).facade, Facade::House);
-        let look = super::super::material::SettlementLook::of(metro, 0.1);
-        assert_eq!(look.means[2 * usize::from(MATERIAL_MONUMENT.0)].w, 2.0);
-        assert_eq!(look.means[2 * usize::from(MATERIAL_BAKED_BRICK.0)].w, 1.0);
         let indus = t.family(t.kits.for_family("indus"));
         assert!(indus.materials.iter().all(|m| m.facade == Facade::Plain));
-        let bad = include_str!("../../../../data/culture/kits.json").replacen(
+        let bad = include_str!("../../../data/culture/kits.json").replacen(
             "\"facade\": \"glazed\"",
             "\"facade\": \"mirrored\"",
             1,
@@ -769,7 +750,7 @@ mod tests {
         let t = shipped_kits();
         let mesh = |family: &str, form, climate| {
             let f = t.family(t.kits.for_family(family));
-            crate::settlement::meshes::MESHES[usize::from(f.mesh(form, climate))]
+            crate::meshes::MESHES[usize::from(f.mesh(form, climate))]
         };
         for c in Climate::ALL {
             assert_eq!(mesh("eastern-woodlands", FORM_SHELTER, c), "bark_longhouse");
@@ -825,13 +806,13 @@ mod tests {
         );
         // The iron reads grey, not the tile's terracotta: the tint multiplies the palette in
         // linear light, as the shader does (a tint checked on the sRGB bytes drew it brown).
-        let grey = crate::settlement::material::mean_linear(Surface::RoofTile, iron.roof_tint);
-        let srgb = |c: f32| 255.0 * bevy::color::Color::linear_rgb(c, c, c).to_srgba().red;
+        let grey = crate::textures::mean_linear(Surface::RoofTile, iron.roof_tint);
+        let srgb = |c: f32| 255.0 * bevy_color::Color::linear_rgb(c, c, c).to_srgba().red;
         let rgb = [srgb(grey.x), srgb(grey.y), srgb(grey.z)];
         assert!(rgb.iter().all(|&c| (c - rgb[0]).abs() < 12.0), "{rgb:?}");
         assert!((80.0..140.0).contains(&rgb[1]), "{rgb:?}");
         for c in Climate::ALL {
-            let mesh = |form| crate::settlement::meshes::MESHES[usize::from(sa.mesh(form, c))];
+            let mesh = |form| crate::meshes::MESHES[usize::from(sa.mesh(form, c))];
             assert_eq!(mesh(FORM_SHELTER), "gabled_house");
             assert_eq!(mesh(FORM_HOUSE), "house");
         }
@@ -887,7 +868,7 @@ mod tests {
             (Surface::Whitewash, Surface::Whitewash)
         );
         for c in Climate::ALL {
-            let mesh = |form| crate::settlement::meshes::MESHES[usize::from(sv.mesh(form, c))];
+            let mesh = |form| crate::meshes::MESHES[usize::from(sv.mesh(form, c))];
             assert_eq!(mesh(FORM_SHELTER), "thatched_house");
             assert_eq!(mesh(FORM_HOUSE), "house");
         }
@@ -921,7 +902,7 @@ mod tests {
 
     #[test]
     fn bad_tables_are_refused() {
-        let good = include_str!("../../../../data/culture/kits.json");
+        let good = include_str!("../../../data/culture/kits.json");
         assert!(kits_from_json(good).is_ok());
         for (from, to) in [
             ("\"default\": \"indus\"", "\"default\": \"nowhere\""),

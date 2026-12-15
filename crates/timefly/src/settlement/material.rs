@@ -19,7 +19,7 @@ use bevy::render::render_resource::{AsBindGroup, ShaderType};
 use bevy::shader::ShaderRef;
 
 use super::kits::{KitFamily, MAX_KIT_MATERIALS};
-use super::textures::{KIT_TEXTURE_M, Surface};
+use super::textures::KIT_TEXTURE_M;
 use crate::scene::full_sun_illumination;
 
 /// `settlement.wesl`: the settlement's vertex and fragment shaders.
@@ -58,24 +58,7 @@ pub struct SettlementLook {
     pub cap: Vec4,
 }
 
-fn srgb_to_linear(c: u8) -> f32 {
-    let s = f32::from(c) / 255.0;
-    if s <= 0.04045 {
-        s / 12.92
-    } else {
-        ((s + 0.055) / 1.055).powf(2.4)
-    }
-}
-
-/// The linear mean colour of `surface` tinted by `tint`.
-pub fn mean_linear(surface: Surface, tint: [f32; 3]) -> Vec3 {
-    let p = surface.palette();
-    Vec3::new(
-        srgb_to_linear(p[0]) * tint[0],
-        srgb_to_linear(p[1]) * tint[1],
-        srgb_to_linear(p[2]) * tint[2],
-    )
-}
+pub use super::textures::mean_linear;
 
 impl SettlementLook {
     /// The look of `family`: its materials' layers, tints and means, in id order.
@@ -181,6 +164,18 @@ impl Plugin for SettlementMaterialPlugin {
 mod tests {
     use super::*;
     use crate::settlement::kits::shipped_kits;
+
+    /// The present-day kit's facades reach the block tier: glass on the towers, windows on
+    /// the brick blocks (the kit's own test checks the table).
+    #[test]
+    fn the_present_day_look_carries_its_facades() {
+        use timefly_core::settlement::layout::{MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT};
+        let t = shipped_kits();
+        let metro = t.family(t.kits.for_family("metro"));
+        let look = SettlementLook::of(metro, 0.1);
+        assert_eq!(look.means[2 * usize::from(MATERIAL_MONUMENT.0)].w, 2.0);
+        assert_eq!(look.means[2 * usize::from(MATERIAL_BAKED_BRICK.0)].w, 1.0);
+    }
 
     #[test]
     fn the_tag_packs_material_and_seed() {

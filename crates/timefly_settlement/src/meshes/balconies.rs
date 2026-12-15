@@ -11,7 +11,7 @@ const STYLES: [Openings; 2] = [Openings::Recessed, Openings::Projecting];
 
 /// The first two meshes are the distant boxes. Then each storey count
 /// has a pair for a solid wing and a pair with an open courtyard.
-pub(crate) fn variants() -> impl Iterator<Item = Mesh> {
+pub fn variants() -> impl Iterator<Item = Mesh> {
     STYLES
         .into_iter()
         .map(|style| build(style, 0, false))
@@ -24,7 +24,7 @@ pub(crate) fn variants() -> impl Iterator<Item = Mesh> {
         }))
 }
 
-pub(crate) fn variant(mesh: u16, b: &Building, distant: bool) -> Option<usize> {
+pub fn variant(mesh: u16, b: &Building, distant: bool) -> Option<usize> {
     let court = MESHES.get(usize::from(mesh)) == Some(&"flats");
     if !court && mesh != LOW_RISE_MESH {
         return None;
@@ -198,7 +198,7 @@ fn frontage(b: &mut Builder, style: Openings, floors: usize, sign: f32) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use bevy::mesh::VertexAttributeValues;
+    use bevy_mesh::VertexAttributeValues;
     use timefly_core::settlement::OrientedRect;
     use timefly_core::settlement::city::skyline::mapped_building;
 

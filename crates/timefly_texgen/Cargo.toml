@@ -1,0 +1,9 @@
+[package]
+name = "timefly_texgen"
+version = "0.1.0"
+edition = "2024"
+
+# Textures generated in code: the shared generator (periodic noise, cells, normals, mips) and the
+# natural surfaces' detail. Pure functions to texel bytes, with no dependencies; the shell turns
+# the layers into GPU images.
+[dependencies]

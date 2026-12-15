@@ -34,12 +34,12 @@
 //! - **Palisade** ([`FORM_PALISADE`]): a stretch of upright posts, [`PALISADE_POSTS`] to the
 //!   stretch, each sharpened to a point: a stockade's wall. The wall part all over.
 
-pub(super) mod balconies;
+pub mod balconies;
 mod brownstone;
 mod regional;
 
 /// Lower faces of the two sloping stones forming each arch, in mesh coordinates.
-pub(super) fn arch_soffits() -> impl Iterator<Item = [Vec3; 4]> {
+pub fn arch_soffits() -> impl Iterator<Item = [Vec3; 4]> {
     [-0.29, 0., 0.29].into_iter().flat_map(|x| {
         [(-0.083, 0.001, 0.51, 0.69), (-0.001, 0.083, 0.69, 0.51)].map(|(a, b, y, z)| {
             [
@@ -52,11 +52,12 @@ pub(super) fn arch_soffits() -> impl Iterator<Item = [Vec3; 4]> {
     })
 }
 
-use bevy::asset::RenderAssetUsages;
-use bevy::math::{Vec2, Vec3};
-use bevy::mesh::{Indices, Mesh, PrimitiveTopology};
-use bevy::prelude::{Quat, Transform};
-pub(super) use brownstone::{FRONT, STOOP, brownstone};
+use bevy_asset::RenderAssetUsages;
+use bevy_math::Quat;
+use bevy_math::{Vec2, Vec3};
+use bevy_mesh::{Indices, Mesh, PrimitiveTopology};
+use bevy_transform::components::Transform;
+pub use brownstone::{FRONT, STOOP, brownstone};
 use timefly_core::settlement::architecture::Design;
 use timefly_core::settlement::layout::{
     FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_MOUND, FORM_PALISADE, FORM_SHELTER, FORM_SPHERE,
@@ -148,7 +149,7 @@ const BASE_MESHES: [&str; 23] = [
 ];
 
 /// A solid measured wing with windows on every storey. The source footprint defines its yard.
-pub(super) const LOW_RISE_MESH: u16 = (BASE_MESHES.len() + Design::ALL.len()) as u16;
+pub const LOW_RISE_MESH: u16 = (BASE_MESHES.len() + Design::ALL.len()) as u16;
 
 const SMALL_COURT: u16 = LOW_RISE_MESH + 1;
 const LIME_TERRACE: u16 = LOW_RISE_MESH + 2;
@@ -216,7 +217,7 @@ pub const MAX_FORM_TRIANGLES: usize = 160;
 /// The courtyard's side, as a share of the house's.
 pub const COURTYARD_SHARE: f32 = 0.4;
 /// Ridge height as a fraction of the factory chimney height.
-pub(super) const FACTORY_ROOF: f32 = 0.75;
+pub const FACTORY_ROOF: f32 = 0.75;
 /// The parapet's height (share of the house's height) and thickness (share of its side).
 const PARAPET_HEIGHT: f32 = 0.12;
 const PARAPET_THICK: f32 = 0.06;
@@ -233,7 +234,7 @@ const THATCH_EAVES: f32 = 0.45;
 const ROUND_WALL: f32 = 0.82;
 const ROUND_EAVES: f32 = 0.42;
 /// Keep the eaves above a usable doorway even on the uphill side of the footprint.
-pub(super) fn round_house_height(layout_height: f32, uphill_m: f32) -> f32 {
+pub fn round_house_height(layout_height: f32, uphill_m: f32) -> f32 {
     layout_height.max((1.65 + uphill_m.max(0.0)) / ROUND_EAVES)
 }
 
@@ -242,7 +243,7 @@ pub(super) fn round_house_height(layout_height: f32, uphill_m: f32) -> f32 {
 const YURT_EAVES: f32 = 0.55;
 /// A stilt house's floor and eaves (shares of its height), and its posts' side and inset
 /// (shares of the footprint's side): a floor a man's height up on four corner posts.
-pub(super) const STILT_FLOOR: f32 = 0.3;
+pub const STILT_FLOOR: f32 = 0.3;
 /// A stilt house is drawn this many times its layout's height, so that its floor stands a man's
 /// height up under a steep roof: at a village house's 2.5–4 m it read as a low slab on short
 /// posts (the Mac's Ban Chiang render, 2026-12-04).
@@ -257,7 +258,7 @@ pub fn height_scale(mesh: u16) -> f32 {
     }
 }
 /// Share of each side left open. The mesh and the four collision wings use the same value.
-pub(super) fn courtyard_share(mesh: u16) -> Option<f32> {
+pub fn courtyard_share(mesh: u16) -> Option<f32> {
     match MESHES[usize::from(mesh)] {
         "courtyard_house" | "flats" => Some(COURTYARD_SHARE),
         "small_court" => Some(SMALL_SHARE),
@@ -266,7 +267,7 @@ pub(super) fn courtyard_share(mesh: u16) -> Option<f32> {
     }
 }
 
-pub(super) fn carthage_court(whitewashed: bool, narrow: bool) -> u16 {
+pub fn carthage_court(whitewashed: bool, narrow: bool) -> u16 {
     if whitewashed {
         LIME_TERRACE
     } else if narrow {
@@ -276,8 +277,8 @@ pub(super) fn carthage_court(whitewashed: bool, narrow: bool) -> u16 {
     }
 }
 const STILT_EAVES: f32 = 0.6;
-pub(super) const STILT_POST: f32 = 0.08;
-pub(super) const STILT_POST_INSET: f32 = ROOF_OVERHANG;
+pub const STILT_POST: f32 = 0.08;
+pub const STILT_POST_INSET: f32 = ROOF_OVERHANG;
 /// A stepped platform's tiers, and how far each steps in from the one below on every side
 /// (share of the footprint's side).
 pub const STEPS: usize = 4;
@@ -1557,7 +1558,7 @@ pub fn form_meshes() -> Vec<Mesh> {
 /// The negative height in COLOR.g distinguishes these from instanced forms.
 /// COLOR.r/b/a store the seed, metro material index and half width.
 #[derive(Default)]
-pub(super) struct SurveyWalls(Builder);
+pub struct SurveyWalls(Builder);
 
 impl SurveyWalls {
     pub fn push(&mut self, corners: [Vec3; 4], base: f32, seed: u32, material: u16) {
@@ -1654,11 +1655,11 @@ pub fn platform_mesh() -> Mesh {
 mod tests {
     use std::collections::HashMap;
 
-    use bevy::mesh::VertexAttributeValues;
+    use bevy_mesh::VertexAttributeValues;
 
     use super::*;
 
-    fn attribute3(mesh: &Mesh, a: bevy::mesh::MeshVertexAttribute) -> Vec<Vec3> {
+    fn attribute3(mesh: &Mesh, a: bevy_mesh::MeshVertexAttribute) -> Vec<Vec3> {
         match mesh.attribute(a) {
             Some(VertexAttributeValues::Float32x3(v)) => v.iter().map(|p| Vec3::from(*p)).collect(),
             _ => panic!("no attribute"),

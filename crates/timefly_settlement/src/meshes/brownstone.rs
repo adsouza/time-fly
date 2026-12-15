@@ -3,10 +3,10 @@
 //! NYC LPC Rowhouse Manual, Italianate and neo-Grec rowhouses.
 use super::{Builder, Mesh, Openings, Part, Vec3};
 
-pub(in crate::settlement) const FRONT: f32 = 0.28;
-pub(in crate::settlement) const STOOP: f32 = 0.16;
+pub const FRONT: f32 = 0.28;
+pub const STOOP: f32 = 0.16;
 
-pub(in crate::settlement) fn brownstone(distant: bool) -> Mesh {
+pub fn brownstone(distant: bool) -> Mesh {
     use Openings::*;
     use Part::*;
     let mut b = Builder::default();

@@ -5729,6 +5729,8 @@ dependencies = [
  "timefly_core",
  "timefly_flow",
  "timefly_landmarks",
+ "timefly_settlement",
+ "timefly_texgen",
  "timefly_wildlife",
  "timefly_worker",
  "tracing",
@@ -5779,6 +5781,24 @@ dependencies = [
  "serde_json",
  "timefly_core",
 ]
+
+[[package]]
+name = "timefly_settlement"
+version = "0.1.0"
+dependencies = [
+ "bevy_asset",
+ "bevy_color",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_transform",
+ "serde_json",
+ "timefly_core",
+ "timefly_texgen",
+]
+
+[[package]]
+name = "timefly_texgen"
+version = "0.1.0"
 
 [[package]]
 name = "timefly_wildlife"
