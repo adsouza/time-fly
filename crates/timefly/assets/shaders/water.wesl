@@ -24,6 +24,11 @@
 // highlights downstream at two scales for low and high views. Lakes and the sea (ribbon at
 // least RIBBON_NONE_M) keep the swell, the swash and the shore's foam below.
 //
+// A river's tidal mouth, drawn as standing sea (the Indus below Thatta, the Amazon's arms),
+// carries a tide along its channel (`WaterSample.tide`): there the water flows downstream as a
+// river's does, at TIDE_FLOW_MPS, with no swell, swash or shore foam, so its banks don't lap
+// like a beach (Tony's Indus bug shot, 2026-12-15); its silt plume tints it as before.
+//
 // White water in rapids (Task 11c), only where `rapid` > 0:
 // - Standing waves: a normal-only pattern that holds still while the foam runs through it, its
 //   crests across the flow at the hydraulic wavelength 2π v² / g (`standing_waves`), its slope
@@ -185,7 +190,21 @@ fn water_at(params: TerrainParams, xz: vec2<f32>) -> WaterSample {
     }
     let ground = gorge_ground(xz, w.level - w.thickness);
     let running = g.z != 0.0 || g.w != 0.0;
-    return WaterSample(g.y, g.y - ground, select(RIBBON_NONE_M, GORGE_RIBBON_M, running), g.zw, 0.0);
+    return WaterSample(g.y, g.y - ground, select(RIBBON_NONE_M, GORGE_RIBBON_M, running), g.zw, vec2<f32>(0.0));
+}
+
+// `TIDE_FLOW_MPS` in water.rs: a river mouth's tidal channel flows downstream at this speed.
+const TIDE_FLOW_MPS: f32 = 0.6;
+
+// `tide_current` in water.rs: how much of a river's flowing look a tide gives: all of it where
+// its current's share is at least half, none where the current doesn't reach.
+fn tide_current(tide: vec2<f32>) -> f32 {
+    return smoothstep(0.0, 0.5, min(length(tide), 1.0));
+}
+
+// `tide_plume` in water.rs: the silt plume's weight in a tide (`estuaries::tide_value`).
+fn tide_plume(tide: vec2<f32>) -> f32 {
+    return clamp(length(tide) - 1.0, 0.0, 1.0);
 }
 
 // The ground under the water at xz: the level less the thickness, which is the blended height
@@ -253,7 +272,8 @@ const SWASH_LIFT_LAND_M: f32 = 25.0;
 // floor of uphill `gradient`, `slope` (its length) and the swash `amplitude` there, at time `t`
 // (`swash_level_m`): eased in from SWASH_DEPTH_M to half that, so the water's thickness has no
 // seam there, only where the shore lies within SWASH_PROBE_M along the slope
-// (`swash_reach_factor`), and none on a running river (`river_w`). The vertex stage raises the
+// (`swash_reach_factor`), and none on running water (`river_w`: a river, or a tidal mouth's
+// current). The vertex stage raises the
 // surface by it and the fragment stage reads the water's thickness with it, so the swash is
 // drawn where it is and the depth test against the ground (and every plant on it) is true.
 fn swash_level_at(
@@ -325,13 +345,15 @@ fn vertex(in: Vertex) -> WaterVertexOutput {
             let w = look.waves[i];
             sum += swell_spacing_weight(spacing, w.z, look.swell.w) * sin(wave_phase(w, local, globals.time));
         }
-        swell = look.swell.x * height_fade * smoothstep(look.bands.z, look.bands.w, depth) * sum;
+        swell = look.swell.x * height_fade * smoothstep(look.bands.z, look.bands.w, depth) * sum
+            * (1.0 - tide_current(w.tide));
     }
     if w.ribbon >= RIBBON_NONE_M && w.thickness > -SWASH_LIFT_LAND_M && w.thickness < look.swash.z {
         let gradient = floor_gradient(params, local);
         let slope = length(gradient);
         swash = swash_level_at(
-            params, local, w.thickness, gradient, slope, swash_amplitude_m(slope), 0.0, globals.time
+            params, local, w.thickness, gradient, slope, swash_amplitude_m(slope), tide_current(w.tide),
+            globals.time
         );
     }
     // The surface stands at the swash's level, so the ground and the plants on it hide the water
@@ -543,6 +565,10 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     // How much of the river look applies: all of it on a river, none on standing water, ramped
     // across the cell where a river meets a lake (`RIVER_SPEED_MPS`).
     let river_w = select(0.0, smoothstep(RIVER_SPEED_MPS.x, RIVER_SPEED_MPS.y, length(w.flow)), river);
+    // Standing water in a river's tidal mouth flows too: `flowing` of the water runs, by `flow`.
+    let tide_w = select(tide_current(w.tide), 0.0, river);
+    let flowing = max(river_w, tide_w);
+    let flow = select(w.tide / max(length(w.tide), 1e-6) * TIDE_FLOW_MPS, w.flow, river);
     let t = globals.time;
 
     // Swash: in the shallows the level rises and falls by the reach times the floor's slope,
@@ -553,12 +579,12 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     var floor_slope_m = 0.0;
     var amplitude = 0.0;
     var level = 0.0;
-    if river_w < 1.0 && depth < max(look.swash.z, look.deep.w) {
+    if flowing < 1.0 && depth < max(look.swash.z, look.deep.w) {
         let gradient = floor_gradient(params, xz);
         floor_slope_m = length(gradient);
         amplitude = swash_amplitude_m(floor_slope_m);
         if depth < look.swash.z {
-            level = swash_level_at(params, xz, depth, gradient, floor_slope_m, amplitude, river_w, t);
+            level = swash_level_at(params, xz, depth, gradient, floor_slope_m, amplitude, flowing, t);
         }
     }
     // The water's thickness over the floor; land wherever the floor is above the water level.
@@ -572,7 +598,7 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     // faded where a wave shrinks below a couple of pixels.
     let rel = render_xz - params.camera.xz;
     var lake_tilt = vec2<f32>(0.0);
-    if river_w < 1.0 {
+    if flowing < 1.0 {
         let w30 = octave_weight(footprint, 30.0);
         let w200 = octave_weight(footprint, 200.0);
         let ripple = vec2<f32>(
@@ -594,24 +620,24 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
                 wave_slope += a * cos(wave_phase(w, xz, t)) * w.xy;
             }
         }
-        lake_tilt = (ripple - wave_slope * calm) * (1.0 - river_w);
+        lake_tilt = (ripple - wave_slope * calm) * (1.0 - flowing);
     }
 
-    // Rivers: ripples and white water carried downstream by the flow (region +x, +z), sampled
-    // at xz - flow × phase × period for each of the two phases, faster in rapids. The phase is
-    // jittered over 400 m so the restarts don't sweep the river in step.
+    // Rivers and tidal mouths: ripples and white water carried downstream by the flow (region
+    // +x, +z), sampled at xz - flow × phase × period for each of the two phases, faster in
+    // rapids. The phase is jittered over 400 m so the restarts don't sweep the river in step.
     var flow_tilt = vec2<f32>(0.0);
     var current = 0.0;
     var white = 0.0;
-    if river {
-        let speed = length(w.flow);
+    if flowing > 0.0 {
+        let speed = length(flow);
         let rapid = rapid_from_speed(speed);
         let jitter = brush(xz, 400.0, 0.0, 139u);
-        current = current_highlights(xz, w.flow, speed, footprint, t, jitter) * river_w * (1.0 - 0.65 * rapid);
+        current = current_highlights(xz, flow, speed, footprint, t, jitter) * flowing * (1.0 - 0.65 * rapid);
         let weights = flow_phase_weights(t, jitter);
         let p = fract(t / look.flow.x + jitter);
         let q = fract(p + 0.5);
-        let reach = w.flow * look.flow.x * (1.0 + look.flow.w * rapid);
+        let reach = flow * look.flow.x * (1.0 + look.flow.w * rapid);
         let x0 = xz - reach * p;
         let x1 = xz - reach * q;
         let s = look.flow.y;
@@ -626,12 +652,12 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
             brush(x1, s, 0.0, 163u) * ws + 0.6 * brush(x1, 4.0 * s, 0.0, 167u) * wl,
         );
         flow_tilt = (weights.x * r0 + weights.y * r1) * RIVER_RIPPLE_SLOPE
-            * (1.0 + RAPID_NORMAL_GAIN * rapid) * river_w;
+            * (1.0 + RAPID_NORMAL_GAIN * rapid) * flowing;
         if rapid > 0.0 {
             let lambda = TAU * speed * speed / GRAVITY_MPS2;
             let ww = octave_weight(footprint, lambda);
             if ww > 0.0 {
-                let dir = w.flow / speed;
+                let dir = flow / speed;
                 // Standing waves stay at xz. The normal tilts by minus the height's slope.
                 let crests = crest_patch(xz);
                 let waves = standing_waves(xz, dir, lambda, crest_warp(xz));
@@ -657,7 +683,7 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     // where its texture can't be resolved; and a thin line riding the swash's moving edge, where
     // the water is thinnest (`swash_line_depth_m`: a couple of metres or pixels wide).
     var shore_foam = 0.0;
-    if river_w < 1.0 {
+    if flowing < 1.0 {
         let band_depth = clamp(look.swash.w * floor_slope_m, FOAM_MIN_DEPTH_M, look.deep.w);
         let line_width = max(SWASH_LINE_WIDTH_M, SWASH_LINE_PIXELS * footprint);
         let line_thickness = max(line_width * floor_slope_m, SWASH_LINE_MIN_DEPTH_M);
@@ -670,7 +696,7 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
             shore_foam = max(
                 smoothstep(0.45, 0.6, band * (0.8 + n)),
                 smoothstep(0.5, 0.75, line * (0.9 + n)),
-            ) * w25 * (1.0 - river_w);
+            ) * w25 * (1.0 - flowing);
         }
     }
     let foam = max(shore_foam, white);
@@ -694,7 +720,7 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
 
     var pbr_input = pbr_input_from_standard_material(mesh, is_front);
     // A silt plume over tidal water retains the sea's waves and foam.
-    let plume = 0.72 * w.estuary * (1.0 - river_w);
+    let plume = 0.72 * tide_plume(w.tide) * (1.0 - river_w);
     var tidal = mix(water_tint(water), look.river_silty.rgb, plume);
     for (var k = 0u; k < 8u; k += 2u) {
         let basin = look.basins[k];

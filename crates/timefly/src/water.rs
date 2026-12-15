@@ -323,6 +323,27 @@ pub fn river_silt(speed_mps: f32) -> f32 {
     1.0 - t * t * (3.0 - 2.0 * t)
 }
 
+/// The speed (m/s) a river's tidal mouth flows downstream where its tide's current reaches
+/// fully. Its ripples and highlights then run as a slow river's do, and its silt plume keeps
+/// it brown. A `water.wesl` constant.
+pub const TIDE_FLOW_MPS: f32 = 0.6;
+
+/// How much of a river's flowing look the tide `tide` (a texel's word 3 on standing sea, from
+/// `terrain::estuaries`) gives: the current's share (its length up to 1) eased in over its
+/// first half, so a tidal channel flows to its banks and fades out beyond them. There the
+/// swell, the swash and the shore's foam give way (a river's banks don't lap like a beach).
+/// Mirrored in `water.wesl`.
+pub fn tide_current(tide: Vec2) -> f32 {
+    let t = (tide.length().min(1.0) / 0.5).clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
+/// The silt plume's weight in the tide `tide`: its length past 1 (0 to 1). Mirrored in
+/// `water.wesl`.
+pub fn tide_plume(tide: Vec2) -> f32 {
+    (tide.length() - 1.0).clamp(0.0, 1.0)
+}
+
 /// The least share of the sky the water reflects (water-fit Task 6). From above the Fresnel
 /// reflection is about [`WATER_F0`], so shallow water and a slow river's opaque silt
 /// ([`RIVER_SILTY`]) showed their own colour alone and read as bare ground. A `water.wesl`
@@ -1316,7 +1337,7 @@ mod tests {
         // The shader reads the rapid from the flow's speed.
         assert!(has_code(
             WATER_WESL,
-            "let speed = length(w.flow);\n        let rapid = rapid_from_speed(speed);"
+            "let speed = length(flow);\n        let rapid = rapid_from_speed(speed);"
         ));
     }
 
@@ -1383,9 +1404,54 @@ mod tests {
             assert_eq!(wesl_const_f32(WATER_WESL, name), rust, "{name}");
         }
         for line in [
-            "    let plume = 0.72 * w.estuary * (1.0 - river_w);",
+            "    let plume = 0.72 * tide_plume(w.tide) * (1.0 - river_w);",
             "    let sheen = water_sheen(water, plume + river_w * river_silt(length(w.flow)));\n    let reflection = max(mix(fresnel, 1.0, current), sheen);",
             "    let silt = river_silt(speed_mps);",
+        ] {
+            assert!(has_code(WATER_WESL, line), "water.wesl lacks {line:?}");
+        }
+    }
+
+    /// A river's tidal mouth flows as a river does and does not lap: where the tide's current
+    /// reaches, the swash, the swell, the lake ripple and the shore's foam all give way to the
+    /// river's flowing ripples, carried downstream along the tide at TIDE_FLOW_MPS. Its plume
+    /// still tints it. The current and plume split as `terrain::estuaries` packs them.
+    #[test]
+    fn tidal_mouths_flow_instead_of_lapping() {
+        assert_eq!(wesl_const_f32(WATER_WESL, "TIDE_FLOW_MPS"), TIDE_FLOW_MPS);
+        // Slow enough that it never breaks white, fast enough to read as moving.
+        assert_eq!(
+            timefly_worldgen::generate::rivers::rapid_from_speed(TIDE_FLOW_MPS),
+            0.0
+        );
+        const { assert!(TIDE_FLOW_MPS >= 0.3) };
+        let east = Vec2::X;
+        assert_eq!(tide_current(Vec2::ZERO), 0.0);
+        assert_eq!(tide_current(east * 0.5), 1.0);
+        assert_eq!(tide_current(east * 2.0), 1.0);
+        assert_eq!(tide_plume(east), 0.0);
+        assert_eq!(tide_plume(east * 1.5), 0.5);
+        assert_eq!(tide_plume(east * 2.0), 1.0);
+        for k in 0..=40 {
+            let v = east * (k as f32 * 0.05);
+            assert!((0.0..=1.0).contains(&tide_current(v)) && (0.0..=1.0).contains(&tide_plume(v)));
+        }
+        for line in [
+            "fn tide_current(tide: vec2<f32>) -> f32 {\n    return smoothstep(0.0, 0.5, min(length(tide), 1.0));\n}",
+            "fn tide_plume(tide: vec2<f32>) -> f32 {\n    return clamp(length(tide) - 1.0, 0.0, 1.0);\n}",
+            "let tide_w = select(tide_current(w.tide), 0.0, river);\n    let flowing = max(river_w, tide_w);",
+            "let flow = select(w.tide / max(length(w.tide), 1e-6) * TIDE_FLOW_MPS, w.flow, river);",
+            // The swash and the shore's foam give way to running water.
+            "level = swash_level_at(params, xz, depth, gradient, floor_slope_m, amplitude, flowing, t);",
+            "* (1.0 - river_w);",
+            ") * w25 * (1.0 - flowing);",
+            "lake_tilt = (ripple - wave_slope * calm) * (1.0 - flowing);",
+            // The flow map runs on the tide.
+            "if flowing > 0.0 {\n        let speed = length(flow);",
+            "let reach = flow * look.flow.x * (1.0 + look.flow.w * rapid);",
+            // The vertex stage neither swells nor swashes a tidal channel.
+            "* (1.0 - tide_current(w.tide));",
+            "swash_amplitude_m(slope), tide_current(w.tide),",
         ] {
             assert!(has_code(WATER_WESL, line), "water.wesl lacks {line:?}");
         }
@@ -1441,7 +1507,7 @@ mod tests {
         // streaks ride the flow map's x0 and x1.
         let fragment = compact(WATER_WESL);
         let block = fragment
-            .split_once("ifriver{")
+            .split_once("ifflowing>0.0{")
             .unwrap()
             .1
             .split_once("ifrapid>0.0{")

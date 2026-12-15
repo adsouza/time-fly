@@ -948,7 +948,10 @@ struct WaterSample {
     // The river's flow (m/s), (east, -north) in each texel's own frame, read as region (+x, +z)
     // (`water_image`).
     flow: vec2<f32>,
-    estuary: f32,
+    // A river mouth's tide on standing sea (`estuaries::tint`): along its channel, downstream;
+    // its length up to 1 is the current's share, past 1 the silt plume's (`tide_current`,
+    // `tide_plume` in water.wesl). None on rivers, lakes and the open sea.
+    tide: vec2<f32>,
 }
 
 // One field's water before the fields are mixed: (level, thickness, half-width, offset) and the
@@ -956,7 +959,7 @@ struct WaterSample {
 struct FieldWater {
     a: vec4<f32>,
     flow: vec2<f32>,
-    estuary: f32,
+    tide: vec2<f32>,
     // The share of the taps that are a canal's (`canal_tap`).
     canal: f32,
 }
@@ -1011,10 +1014,11 @@ fn water_texel(w: vec4<u32>, any_river: bool) -> vec4<f32> {
     return vec4<f32>(bitcast<f32>(w.x), bitcast<f32>(w.y), river.x + abs(river.y), river.y);
 }
 
-// Decode the unused flow slot on standing water separately, before interpolation.
-fn flow_and_estuary(w: vec4<u32>) -> vec3<f32> {
+// A texel's (flow, tide): standing water has no flow, so its flow slot carries the tide;
+// decoded apart before interpolation.
+fn flow_and_tide(w: vec4<u32>) -> vec4<f32> {
     let q = unpack2x16float(w.w);
-    return select(vec3<f32>(q, 0.0), vec3<f32>(0.0, 0.0, q.x), w.z == RIVER_NONE_WORD);
+    return select(vec4<f32>(q, 0.0, 0.0), vec4<f32>(0.0, 0.0, q), w.z == RIVER_NONE_WORD);
 }
 
 // One field's water at xz, read as `field_height` reads heights, with `blended_water`'s
@@ -1041,10 +1045,10 @@ fn field_water(tex: texture_2d<u32>, field: vec4<f32>, xz: vec2<f32>) -> FieldWa
     let top = a00 + (a10 - a00) * f.x;
     let bottom = a01 + (a11 - a01) * f.x;
     var a = top + (bottom - top) * f.y;
-    let q00 = flow_and_estuary(w00);
-    let q10 = flow_and_estuary(w10);
-    let q01 = flow_and_estuary(w01);
-    let q11 = flow_and_estuary(w11);
+    let q00 = flow_and_tide(w00);
+    let q10 = flow_and_tide(w10);
+    let q01 = flow_and_tide(w01);
+    let q11 = flow_and_tide(w11);
     let flow_top = q00 + (q10 - q00) * f.x;
     let flow_bottom = q01 + (q11 - q01) * f.x;
     let flow = flow_top + (flow_bottom - flow_top) * f.y;
@@ -1089,7 +1093,7 @@ fn field_water(tex: texture_2d<u32>, field: vec4<f32>, xz: vec2<f32>) -> FieldWa
     }
     let c_top = canal_tap(w00) + (canal_tap(w10) - canal_tap(w00)) * f.x;
     let c_bottom = canal_tap(w01) + (canal_tap(w11) - canal_tap(w01)) * f.x;
-    return FieldWater(a, flow.xy, flow.z, c_top + (c_bottom - c_top) * f.y);
+    return FieldWater(a, flow.xy, flow.zw, c_top + (c_bottom - c_top) * f.y);
 }
 
 // `blended_water`: each field's water, mixed quantity by quantity with `blended_height`'s
@@ -1115,11 +1119,11 @@ fn blended_water(
         w = FieldWater(
             wi.a + (wa.a - wi.a) * s,
             wi.flow + (wa.flow - wi.flow) * s,
-            mix(wi.estuary, wa.estuary, s),
+            mix(wi.tide, wa.tide, s),
             mix(wi.canal, wa.canal, s),
         );
     }
-    return WaterSample(w.a.x, w.a.y, w.a.z - abs(w.a.w), w.flow, w.estuary);
+    return WaterSample(w.a.x, w.a.y, w.a.z - abs(w.a.w), w.flow, w.tide);
 }
 
 // One texel of the field that dominates at xz: the inner field's inside the blend's end, the

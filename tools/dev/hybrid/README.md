@@ -22,7 +22,8 @@ The offline estuaries.json.br maps terminal IDs to longitude/latitude lines.
 Distribute with estuaries-attribution.txt. Run `python3 tools/dev/hybrid/estuaries.py` from the checkout root to
 regenerate the game's separate ODbL asset `data/hydrology/estuaries.json`
 from the same approved IDs, adding discharge for visual width. The regional
-water shader blends sediment into standing sea at 0 years BP. Width is a
+water shader blends sediment into standing sea at 0 years BP, and the same lines carry a
+tidal current downstream across each channel, so its banks flow rather than lap. Width is a
 visual approximation, with a one-texel minimum per field. The lines never
 alter the drainage graph, terrain, water levels or physical flow. The review accepted 18 African, 24 South American and 74
 Eurasian channels using mapped water and channel continuity. See the
