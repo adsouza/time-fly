@@ -1903,7 +1903,10 @@ mod tests {
                 "Canopic",
                 "Gharraf",
                 "Huang",
-                "Indus"
+                "Indus",
+                "Mississippi",
+                "Mississippi",
+                "Mississippi"
             ]
         );
         for hybrid in [false, true] {
@@ -2000,7 +2003,7 @@ mod tests {
         let harappan = courses(bce_to_bp(2260.0));
         // Sumer's Euphrates bypasses today's middle piece and dries three western channels; the
         // Nile's Pelusiac and Canopic branches run beside today's two, and the Tigris's Gharraf
-        // branch beside today's Tigris.
+        // branch beside today's Tigris; the Mississippi runs down Bayou Teche.
         assert_eq!(harappan.len(), baseline.len() + 5 - 4);
         let tail: Vec<&str> = harappan[harappan.len() - 5..]
             .iter()
@@ -2024,6 +2027,7 @@ mod tests {
                 "Euphrates",
                 "Hindiyah Channel",
                 "Indus",
+                "Mississippi",
                 "Ravi",
                 "Shatt al Hillah"
             ]
@@ -2125,6 +2129,92 @@ mod tests {
             .collect();
         assert!(near(&now, bohai_mouth, 5.0), "1857 has today's course");
         assert!(!near(&now, (34.2, 120.31), 1.0));
+    }
+
+    /// The Mississippi's earlier delta courses: down Bayou Teche to Atchafalaya Bay (about
+    /// 5700-3500 years ago), down Bayou La Loutre to Lake Borgne (the St. Bernard course, to about
+    /// 1700 years ago) and down Bayou Lafourche to Port Fourchon (326-1000 CE). At a stop in each
+    /// span one course runs to that mouth past its towns and today's river below where it leaves
+    /// is dry; at 1026 CE today's course is back.
+    #[test]
+    fn the_mississippi_ran_down_its_older_courses() {
+        let near =
+            |pts: &[(f64, f64)], at: (f64, f64), km: f64| pts.iter().any(|&p| patch_km(at, p) < km);
+        let baton_rouge = (30.445, -91.192);
+        let new_orleans = (29.949, -90.14);
+        let belle_chasse = (29.786, -90.024);
+        let spans = [
+            (
+                2260.0,
+                (29.53, -91.28),
+                vec![
+                    ("Port Barre", (30.56, -91.954)),
+                    ("New Iberia", (30.004, -91.819)),
+                    ("Franklin", (29.793, -91.501)),
+                ],
+                vec![baton_rouge, new_orleans],
+            ),
+            (
+                630.0,
+                (29.9, -89.66),
+                vec![
+                    ("Violet", (29.896, -89.898)),
+                    ("Yscloskey", (29.842, -89.688)),
+                ],
+                vec![belle_chasse],
+            ),
+            (
+                -749.0,
+                (29.119, -90.162),
+                vec![
+                    ("Thibodaux", (29.796, -90.823)),
+                    ("Golden Meadow", (29.379, -90.26)),
+                ],
+                vec![new_orleans],
+            ),
+        ];
+        for (bce, mouth, towns, dry) in &spans {
+            let courses = era_courses(bce_to_bp(*bce));
+            let river: Vec<&TodayRiver> = courses
+                .iter()
+                .filter(|r| r.name == "Mississippi" && r.points.last() == Some(mouth))
+                .collect();
+            assert_eq!(river.len(), 1, "{bce}: one course to {mouth:?}");
+            let pts = &river[0].points;
+            assert!(
+                near(pts, (31.293, -91.529), 1.0),
+                "{bce}: it runs from upstream"
+            );
+            for (town, at) in towns {
+                assert!(near(pts, *at, 3.0), "{bce}: {town}");
+            }
+            let all: Vec<(f64, f64)> = courses
+                .iter()
+                .filter(|r| r.name == "Mississippi")
+                .flat_map(|r| r.points.clone())
+                .collect();
+            for at in dry {
+                assert!(
+                    !near(&all, *at, 2.0),
+                    "{bce}: today's river by {at:?} is dry"
+                );
+            }
+        }
+        let courses = era_courses(bce_to_bp(-1025.0));
+        let all: Vec<(f64, f64)> = courses.iter().flat_map(|r| r.points.clone()).collect();
+        assert!(
+            near(&all, new_orleans, 1.0),
+            "1026 CE: today's river by New Orleans"
+        );
+        assert!(near(&all, belle_chasse, 1.0), "1026 CE: and below it");
+        for (_, mouth, _, _) in &spans {
+            assert!(
+                !courses
+                    .iter()
+                    .any(|r| r.name == "Mississippi" && r.points.last() == Some(mouth)),
+                "1026 CE: no course to {mouth:?}"
+            );
+        }
     }
 
     /// Until 1758 the Indus left today's course below Hala for the Nasarpur course, east of

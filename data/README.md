@@ -1156,6 +1156,15 @@ The Indus's Nasarpur course (owner, 2026-12-15, R54), 1500–1758 CE, is a third
 from today's river below Hala past the north side of Nasarpur to the delta's apex by Tando
 Muhammad Khan, and back west to today's river at Jherruck (Syvitski et al. 2014 after Holmes
 1968; Wilhelmy 1968). Its waypoints are those places, joined over the low ground.
+The Mississippi's older delta courses (owner, 2026-12-15, R55) are three `Mississippi` detours,
+each to its own mouth, from today's river at the Red's mouth (Old River) or below it, after
+Hijma et al. 2017: the Teche course, 3675–1476 BCE, down the western valley past Port Barre and
+Breaux Bridge and along Bayou Teche past Franklin to Atchafalaya Bay (Fisk 1952; its waypoints below
+Breaux Bridge sample Bayou Teche as mapped today, OpenStreetMap via Overture, about every 5 km);
+the St. Bernard course, 1475 BCE–325 CE, from today's river below New Orleans along Bayou La
+Loutre past Violet into Lake Borgne (Louisiana Geological Survey, Heinrich 2005); and the
+Lafourche course, 326–1000 CE, down Bayou Lafourche past Thibodaux and Golden Meadow to the
+Gulf (its waypoints are today's Bayou Lafourche, joined straight).
 The ridged steps (`ridged_steps.bin`) are baked from today's courses only.
 
 ## Culture regions: Natural Earth

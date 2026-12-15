@@ -4036,6 +4036,112 @@ fn the_indus_ran_past_nasarpur() {
     assert!(failed.is_empty(), "no river within reach of {failed:?}");
 }
 
+/// Stops at which the Mississippi ran down an older delta course, each with towns on that course
+/// (lat, lon) and the reach (km) within which a region centred on each draws river water: the
+/// Teche course at 2260 BCE, the St. Bernard course at 630 BCE and the Lafourche course at 750 CE.
+/// Yscloskey's reach is wider: the St. Bernard course ends in the marsh by Lake Borgne, where the
+/// pass's river spreads into open water about 5 km from the town.
+const MISSISSIPPI_LOBE_TOWNS: [(f64, &str, (f64, f64), f64); 6] = [
+    (2260.0, "New Iberia", (30.004, -91.819), 3.0),
+    (2260.0, "Franklin", (29.793, -91.501), 4.0),
+    (630.0, "Violet", (29.896, -89.898), 3.0),
+    (630.0, "Yscloskey", (29.842, -89.688), 6.0),
+    (-749.0, "Thibodaux", (29.796, -90.823), 3.0),
+    (-749.0, "Golden Meadow", (29.379, -90.26), 3.0),
+];
+
+/// The Mississippi's older delta courses (asked for 2026-12-15 with the other shifted rivers):
+/// at each stop of [`MISSISSIPPI_LOBE_TOWNS`] its towns have drawn river water within their reach
+/// and the pass's river by the first carries the Mississippi (over 3,000 m³/s). Today's river by
+/// Baton Rouge (dry at 2260 BCE) and New Orleans (dry at 750 CE) is printed alongside. Prints each
+/// place's distance and the discharge of the pass's nearest river node.
+#[test]
+#[ignore = "needs the real bake, tiles and climate under assets/"]
+fn the_mississippi_ran_down_its_older_courses() {
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::settlement::bce_age;
+    use timefly_core::worldgen::generate::RegionPrep;
+    use timefly_core::worldgen::generate::river_tile_margin_m;
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let climate = baked_region_climate(0.0);
+    let mut failed = Vec::new();
+    let probes = [
+        (2260.0, "Baton Rouge", (30.449, -91.187), f64::INFINITY),
+        (-749.0, "New Orleans", (29.957, -90.063), f64::INFINITY),
+    ];
+    for bce in [2260.0, 630.0, -749.0] {
+        let age = bce_age(bce);
+        let when = if bce > 0.0 {
+            format!("{bce} BCE")
+        } else {
+            format!("{} CE", 1.0 - bce)
+        };
+        let h = past_pass(age.0 / 1000.0, true);
+        let myr = age.0 / 1e6;
+        let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+        for i in frames_needed(&b.timeline, myr) {
+            grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+        }
+        let places: Vec<_> = MISSISSIPPI_LOBE_TOWNS
+            .iter()
+            .chain(probes.iter())
+            .filter(|t| t.0 == bce)
+            .collect();
+        for (k, &&(_, name, (lat, lon), reach_km)) in places.iter().enumerate() {
+            let centre = geo_to_render(latlon_to_geo(lat, lon));
+            let frame = RegionFrame { center: centre };
+            let empty = TileSet::new();
+            let probe = snapshot_field(&b.timeline, &b.crust, &empty, false, myr, |i| {
+                grids[i].as_ref().unwrap()
+            })
+            .unwrap();
+            let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
+            let tiles = probe_tiles().load(&needed);
+            let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, myr, |i| {
+                grids[i].as_ref().unwrap()
+            })
+            .unwrap();
+            let spec = RegionSpec {
+                seed: 0x7F1E_000B,
+                sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, myr),
+                ..RegionSpec::new(centre, age, 0)
+            };
+            let grid = RegionPrep::new(spec, &field, Some(&h), Some(&climate))
+                .finish()
+                .finish();
+            let d_m = nearest_river_water_m(&grid.inner);
+            let q = h
+                .rivers
+                .nodes()
+                .iter()
+                .map(|n| {
+                    (
+                        h.lattice.dir(n.node).0.angle_between(centre.0),
+                        n.discharge_m3s,
+                    )
+                })
+                .min_by(|a, b| a.0.total_cmp(&b.0))
+                .map(|(a, q)| (a * 6_371.0, q));
+            println!(
+                "{when} {name}: drawn water {:.1} km, nearest river node {q:?} (km, m3/s)",
+                d_m / 1000.0
+            );
+            if d_m > reach_km * 1000.0 {
+                failed.push(format!("{name} {when}"));
+            }
+            if k == 0 {
+                let (km, q) = q.unwrap_or((f64::INFINITY, 0.0));
+                assert!(
+                    km < 10.0 && q > 3000.0,
+                    "{when}: by {name} a river node {km:.1} km off carries {q} m3/s"
+                );
+            }
+        }
+    }
+    assert!(failed.is_empty(), "no river within reach of {failed:?}");
+}
+
 /// Regions at 100 years ago whose rivers reach the sea over flats the hydro lattice reads as
 /// land: `(name, region centre)`. The owner's Indus delta bug shot (2026-12-04, centre from its
 /// sidecar), the Fens beside the Wash (same evening) and the Ganges–Brahmaputra delta.
