@@ -1147,6 +1147,11 @@ Euphrates through the Hammar marshes, taking half the water at Kut. Its waypoint
 Gharraf as mapped today (OpenStreetMap via Overture, as above), one about every 5 km. Where an
 offtake lies by a piece's start, the piece above it gives the river's way in: the fork holds the
 node above the head to it, so the burnt branch beside it cannot draw the river past the fork.
+The Yellow River's northern course (owner, 2026-12-15, R53), 602 BCE–11 CE, is a second `Huang`
+detour to its own mouth: from today's river below Guangwu (Xingyang) past Hua, Daming, Guantao,
+Gaotang and Dezhou to the Bohai east of Huanghua. No map of its bed is published as coordinates,
+so its waypoints are the towns its sources name (Ge Jianxiong after Tan Qixiang; Wikipedia;
+Zhang Xinbin 2021), placed from Overture Maps divisions (OpenStreetMap, ODbL), joined straight.
 The ridged steps (`ridged_steps.bin`) are baked from today's courses only.
 
 ## Culture regions: Natural Earth

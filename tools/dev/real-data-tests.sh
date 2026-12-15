@@ -34,6 +34,7 @@ RUN=(
   "timefly_core real_bake_region the_brahmaputra_ran_past_mymensingh"
   "timefly_core real_bake_region the_niles_old_branches_ran_past_bubastis_and_naukratis"
   "timefly_core real_bake_region the_tigris_ran_past_girsu_and_lagash"
+  "timefly_core real_bake_region the_yellow_river_ran_north_past_dezhou"
   "timefly_core real_bake_region ancient_towns_build_at_their_archaeological_sites"
   "timefly_core real_bake_region saadiyat_joins_the_guggenheim_terrace"
   "timefly_core real_bake_region sermermiut_stands_on_the_north_shore_in_1776"
