@@ -1,0 +1,98 @@
+[
+  {
+    "outline": [[45.9,54.8],[47.4,54.6],[48.4,55.0],[48.4,56.0],[47.6,56.2],[46.4,56.1],[45.8,55.6]],
+    "periods": [[1500,"Chuvash · Volga right bank"]],
+    "frontier": 1551,
+    "land": "Chuvash lands"
+  },
+  {
+    "outline": [[45.6,56.2],[47.5,56.2],[48.6,56.3],[49.9,56.7],[50.0,57.3],[48.5,57.4],[46.6,57.1],[45.6,56.7]],
+    "periods": [[1500,"Mari · Volga left bank"]],
+    "frontier": 1552,
+    "land": "Mari lands"
+  },
+  {
+    "outline": [[51.2,56.4],[52.5,56.0],[54.3,56.3],[54.4,57.5],[53.6,58.4],[52.3,58.6],[51.2,57.6]],
+    "periods": [[1500,"Udmurt · Kama and Vyatka"]],
+    "frontier": 1552,
+    "land": "Udmurt lands"
+  },
+  {
+    "outline": [[47.3,54.3],[48.5,54.6],[50.5,54.4],[52.5,54.5],[53.6,55.2],[52.5,56.0],[51.0,56.6],[49.5,56.5],[48.4,56.2],[47.6,55.6]],
+    "periods": [[900,"Volga Bulgars · Middle Volga"],[1438,"Kazan Tatars · Middle Volga"]],
+    "frontier": 1552,
+    "land": "Tatar lands"
+  },
+  {
+    "outline": [[42.2,53.6],[44.0,53.6],[46.0,53.8],[46.7,54.3],[46.2,55.0],[44.5,55.1],[43.0,54.9],[42.2,54.4]],
+    "periods": [[1500,"Erzya and Moksha (Mordvins) · Sura and Moksha rivers"]],
+    "frontier": 1552,
+    "land": "Erzya and Moksha lands"
+  },
+  {
+    "outline": [[53.5,51.5],[56.0,51.0],[58.5,51.5],[59.5,53.5],[59.0,56.0],[57.5,56.6],[55.0,56.5],[53.7,55.3],[53.2,53.5]],
+    "periods": [[1500,"Bashqort (Bashkirs) · Southern Urals"]],
+    "frontier": 1557,
+    "land": "Bashqort lands"
+  },
+  {
+    "outline": [[45.5,45.8],[47.0,45.6],[48.5,45.7],[49.0,46.6],[48.0,47.8],[46.8,48.6],[45.6,48.2],[45.9,47.0]],
+    "periods": [[1460,"Astrakhan Tatars and Nogais · Lower Volga"]],
+    "frontier": 1556,
+    "land": "Astrakhan Tatar and Nogai lands"
+  },
+  {
+    "outline": [[41.6,45.8],[43.5,45.2],[45.5,45.0],[47.2,44.8],[47.2,45.6],[45.5,45.8],[45.9,47.0],[45.6,48.2],[44.0,48.0],[42.2,47.6],[41.6,46.6]],
+    "periods": [[1500,"Nogais · Caspian steppe"],[1630,"Kalmyks · Caspian steppe"]],
+    "frontier": 1771,
+    "land": "Kalmyk lands"
+  },
+  {
+    "outline": [[46.0,59.5],[50.0,59.2],[54.0,59.5],[57.0,61.0],[60.0,62.5],[60.0,65.4],[53.0,65.6],[48.0,64.5],[46.0,62.0]],
+    "periods": [[1500,"Komi · Vychegda and Pechora"]],
+    "frontier": 1495,
+    "land": "Komi lands"
+  },
+  {
+    "outline": [[53.5,57.3],[57.5,57.3],[59.0,58.5],[58.5,60.8],[57.0,61.0],[54.0,59.5],[53.6,58.6]],
+    "periods": [[1500,"Komi-Permyak · Upper Kama"]],
+    "frontier": 1495,
+    "land": "Komi-Permyak lands"
+  },
+  {
+    "outline": [[43.5,48.6],[45.6,48.2],[46.8,48.6],[48.0,47.8],[50.5,49.5],[51.5,51.5],[50.5,53.0],[49.0,53.9],[47.0,53.9],[44.0,53.6],[43.5,51.0]],
+    "periods": [[1500,"Nogais · Volga steppe"],[1765,"Nogais, Kalmyks and Volga Tatars · Volga steppe"]],
+    "frontier": 1586,
+    "land": "Nogai lands"
+  },
+  {
+    "outline": [[36.8,45.0],[38.5,45.3],[40.5,45.2],[41.6,44.6],[42.3,43.8],[42.4,43.2],[41.0,43.3],[40.0,43.4],[38.0,44.2],[37.2,44.6]],
+    "periods": [[1500,"Adyghe (Circassians) · Northwest Caucasus"]],
+    "frontier": 1864,
+    "land": "Adyghe lands"
+  },
+  {
+    "outline": [[43.6,42.75],[44.9,42.7],[44.95,43.25],[44.2,43.3],[43.7,43.1]],
+    "periods": [[1500,"Iron and Digor (Ossetians) · Central Caucasus"]],
+    "frontier": 1774,
+    "land": "Ossetian lands"
+  },
+  {
+    "outline": [[42.4,43.2],[43.7,43.1],[44.2,43.3],[44.95,43.25],[44.9,44.0],[43.2,44.1],[42.3,43.8]],
+    "periods": [[1500,"Adyghe (Kabardians) and Balkars · Kabarda"]],
+    "frontier": 1864,
+    "land": "Kabardian and Balkar lands"
+  },
+  {
+    "outline": [[44.9,42.8],[45.8,42.5],[46.6,42.9],[46.7,43.6],[46.0,44.0],[44.95,43.8],[44.95,43.3]],
+    "periods": [[1500,"Nokhchi (Chechens) and Ghalghai (Ingush) · North Caucasus"]],
+    "frontier": 1859,
+    "land": "Nokhchi and Ghalghai lands"
+  },
+  {
+    "outline": [[46.6,42.9],[45.7,42.3],[46.4,41.8],[47.8,41.2],[48.6,41.8],[47.8,43.0],[47.6,44.5],[46.9,44.6],[46.7,43.6]],
+    "periods": [[1500,"Avars, Dargins, Kumyks, Lezgins and Laks · Dagestan"]],
+    "frontier": 1813,
+    "land": "Dagestani peoples' lands"
+  }
+]

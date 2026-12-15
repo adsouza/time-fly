@@ -142,6 +142,34 @@ const LINES: &[Row] = &[
     )
     .until(date(1948, 8, 15))
     .lat(-NO, below(38.)),
+    // Ainu, Nivkh and Uilta lands taken by the Soviet Union in August and
+    // September 1945; Japan still claims the southern Kurils.
+    since(
+        &[Kurils],
+        date(1991, 12, 26),
+        Text("Kuril Islands · Russian occupation"),
+    ),
+    since(
+        &[Kurils],
+        date(1945, 8, 18),
+        Text("Kuril Islands · Soviet occupation"),
+    )
+    .lat(46.5, NO),
+    since(
+        &[Kurils],
+        date(1945, 9, 5),
+        Text("Kuril Islands · Soviet occupation"),
+    ),
+    since(
+        &[SouthSakhalin],
+        date(1991, 12, 26),
+        Text("Southern Sakhalin · Russian occupation"),
+    ),
+    since(
+        &[SouthSakhalin],
+        date(1945, 8, 25),
+        Text("Southern Sakhalin · Soviet occupation"),
+    ),
     since(&[TimorLeste], date(2002, 5, 20), Text("Timor-Leste")),
     since(
         &[TimorLeste],

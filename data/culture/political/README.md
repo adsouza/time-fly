@@ -88,15 +88,38 @@ uv run --with osmium==4.4.0 --with shapely==2.2.0 --with numpy==2.5.5 --with zst
 
 Boundary geometry, historical names and original metadata are courtesy of OpenHistoricalMap contributors. Feature tags and associated credits retain the source-specific licences and attributions. Time Fly filters dates, assembles and simplifies polygons and chooses interior label points. [OpenHistoricalMap attribution and copyright](https://www.openhistoricalmap.org/copyright)
 
-## Siberia, North America and Nunaat
+## Siberia, the Volga, the Caucasus, North America and Nunaat
 
-[The regional selector](../../../crates/timefly_core/src/culture/regional.rs) reads two small caption tables. Each outline uses longitude then latitude. Chukotka continues east beyond 180°. At overlaps the first outline wins. Periods run in chronological order, with the last applicable caption taking precedence. Years such as 1500 select a historical period for the game. They do not date the arrival, founding or disappearance of a people. A short local caption takes the place of the broader civilization and its queued history. Events, technologies, named places and monuments retain their own selectors.
+[The regional selector](../../../crates/timefly_core/src/culture/regional.rs) reads three small caption tables. Each outline uses longitude then latitude. Chukotka continues east beyond 180°. At overlaps the first outline wins. Periods run in chronological order, with the last applicable caption taking precedence. Years such as 1500 select a historical period for the game. They do not date the arrival, founding or disappearance of a people. A short local caption takes the place of the broader civilization and its queued history. Events, technologies, named places and monuments retain their own selectors.
 
 These are approximate locations for storytelling. A single label cannot represent everyone living in a river basin. The changes affect caption text only. The settlement simulation, original OHM evidence, disputed claims and globe borders keep their own data.
 
+### Lands taken by Russia
+
+Russia conquered the Volga khanates in 1552–56, Sibir from 1582, the rest of Siberia and the Far East in the 1600s to 1800s, and the North Caucasus by 1864. Where the tables below place a people, the game names them in their own words and calls the rule that followed an occupation. The peoples' line runs on to the present, as Inuit · Nunaat and Sámi · Sápmi do, so the Soviet Union no longer stands in for it at 1929. The political line keeps the survey's dated division (governorate, ASSR, oblast or republic) and puts the occupation in the country's slot. From high up it names the peoples' lands instead. Moscow's own lands keep the survey's country.
+
+| Period | Political line |
+| --- | --- |
+| From the takeover to 29 December 1922 (Tsardom, Empire, Civil War) | Russian occupation |
+| From the [Union treaty of 30 December 1922](https://en.wikipedia.org/wiki/Treaty_on_the_Creation_of_the_Union_of_Soviet_Socialist_Republics) to 25 December 1991 | Soviet occupation, as in the Baltic states |
+| From 26 December 1991, when the survey's Russia record starts | Russian occupation |
+
+| Sample | Peoples' line | Political line, close | Political line, high |
+| --- | --- | --- | --- |
+| Yakutsk, 1857 | Sakha · Lena and Vilyuy | Yakutsk Oblast · Russian occupation | Sakha lands · Russian occupation |
+| Yakutsk, 1929 | Sakha · Lena and Vilyuy | Yakut ASSR · Soviet occupation | Sakha lands · Soviet occupation |
+| Yakutsk, 2026 | Sakha · Lena and Vilyuy | Republic of Sakha · Russian occupation | Sakha lands · Russian occupation |
+| Kazan, 1776 | Kazan Tatars · Middle Volga | Kazan Governorate · Russian occupation | Tatar lands · Russian occupation |
+| Grozny, 2026 | Nokhchi (Chechens) and Ghalghai (Ingush) · North Caucasus | Chechen Republic · Russian occupation | Nokhchi and Ghalghai lands · Russian occupation |
+| Kunashir, 2026 | Ainu heritage · Kuril Islands | Kuril Islands · Russian occupation | Kuril Islands · Russian occupation |
+
+Names follow what each people calls itself. Where English writers long used an outside name, the caption adds it in brackets once: Luoravetlan (Chukchi), Nymylan and Chavchu (Koryak), Odul (Yukaghir) and Nani (Ulchi), from the [Red Book of the Peoples of the Russian Empire](https://arhiiv.eki.ee/books/redbook/reference.html) pages on the [Chukchi](https://arhiiv.eki.ee/books/redbook/chukchis.shtml), [Koryaks](https://arhiiv.eki.ee/books/redbook/koryaks.shtml), [Yukaghirs](https://arhiiv.eki.ee/books/redbook/yukaghirs.shtml) and [Ulchis](https://arhiiv.eki.ee/books/redbook/ulchis.shtml). Buryaad and Tyva replace the Russian-derived Buryat and Tuvan. Sakha, Evenki ([formerly called Tungus](https://arhiiv.eki.ee/books/redbook/evenks.shtml)), Even, Nenets, Khanty, Mansi, Ket, Selkup, Nivkh, Nanai, Udege and Itelmen were already the peoples' own names. Khakas stays: the people [adopted it from 1930](https://arhiiv.eki.ee/books/redbook/khakass.shtml). Further west, Bashqort, Erzya and Moksha, Nokhchi, Ghalghai, Adyghe and Iron and Digor are the peoples' own names for those the Russian sources call Bashkirs, Mordvins, Chechens, Ingush, Circassians and Ossetians. The [Minority Rights Group directory](https://minorityrights.org/country/russia/) covers the [Sakha](https://www.refworld.org/reference/countryrep/mrgi/2018/en/64904), [Tatars](https://www.refworld.org/docid/49749cb62d.html), [Chuvash](https://minorityrights.org/communities/chuvash/), [Mari](https://minorityrights.org/communities/mari/), [Bashkirs](https://www.refworld.org/reference/countryrep/mrgi/2018/64867) and [Kalmyks](https://www.refworld.org/reference/countryrep/mrgi/2018/en/64935).
+
+Survey towns inside these lands that carry only a Russian name read in Latin letters on the English map, after the BGN/PCGN romanization (Красноярск → Krasnoyarsk). Other map languages keep the survey's name. Russian-founded towns keep their own names.
+
 ### Siberia and the Far East
 
-[The Siberian table](siberia.json) groups locations around river basins, coasts and islands. Sources include James Forsyth’s [A History of the Peoples of Siberia](https://assets.cambridge.org/97805214/77710/excerpt/9780521477710_excerpt.pdf), the [Red Book of the Peoples of the Russian Empire](https://arhiiv.eki.ee/books/redbook/reference.html), including the [Shor account](https://arhiiv.eki.ee/books/redbook/shors.shtml), and the [Russian Far East reference guide](https://urbansustainability.seas.umich.edu/app/uploads/sites/2/2026/12/usrg-2004_Newell_rfe-reference-guide-book.pdf#page=182). The table follows the region through the imperial period. The main chronology resumes in 1917.
+[The Siberian table](siberia.json) groups locations around river basins, coasts and islands. Sources include James Forsyth’s [A History of the Peoples of Siberia](https://assets.cambridge.org/97805214/77710/excerpt/9780521477710_excerpt.pdf), the [Red Book of the Peoples of the Russian Empire](https://arhiiv.eki.ee/books/redbook/reference.html), including the [Shor account](https://arhiiv.eki.ee/books/redbook/shors.shtml), and the [Russian Far East reference guide](https://urbansustainability.seas.umich.edu/app/uploads/sites/2/2026/12/usrg-2004_Newell_rfe-reference-guide-book.pdf#page=182). The table follows the region to the present. A district's `land` names the peoples' lands for the high political line. The Nenets tundra west of the Urals, around the Pechora, joins the table with [Pustozersk, founded in 1499](https://en.wikipedia.org/wiki/Pustozersk). The Arin, assimilated by the 1700s, give way to Khakas communities on the middle Yenisei from 1800.
 
 Earlier stops draw on the [Ust-Ishim finds](https://archaeology.nsc.ru/en/publications/jr-aeae-en/11-39-4/annot-16/), [medieval southern Siberia](https://www.cambridge.org/core/journals/antiquity/article/abs/sayanoaltaic-centre-of-early-medieval-cultures/8735084F1641BBB98717115667DF85EF), the [Kurykan discussion](https://archaeology.nsc.ru/wp-content/uploads/2024/01/yanvar-fevral-2024.pdf#page=3), [Bering Strait archaeology](https://www.cambridge.org/core/elements/archaeology-of-arctic-foodways/D53677C2BB8BA2A59A6B7A3DD331A1C7) and [Sakhalin chronology](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/98296B9F9EF035FE8E59363825F9E5E4/S0033822200039655a.pdf/chronology_of_prehistoric_cultural_complexes_of_sakhalin_island_russian_far_east.pdf).
 
@@ -104,11 +127,30 @@ The political line uses a separate timeline. A numeric frontier year is an appro
 
 | Area | Game convention |
 | --- | --- |
-| Tobol and Irtysh core | [Khanate of Sibir](https://kipcaktarihi.com/en/bilgi/khanate-of-sibir) from 1495, Russian conquest from 1582, Tsardom from 1598 |
-| Tom, middle Yenisei, Lena, Baikal and Kamchatka | Regional benchmarks include 1604, 1628, 1632, 1661 and [1697](https://tile.loc.gov/storage-services/master/gdc/gdcebookspublic/20/21/38/88/92/2021388892/2021388892.pdf#page=96). The imperial name begins in 1721 only where a foothold already exists. |
-| Chukotka | [Negotiations in 1778](https://cyberleninka.ru/article/n/russko-chukotskie-peregovory-1778-goda-i-prinyatie-chukchey-v-poddanstvo-rossii.pdf) mark a claim. The label leaves actual control open. |
+| Tobol and Irtysh core | [Khanate of Sibir](https://kipcaktarihi.com/en/bilgi/khanate-of-sibir) from 1495, Russian conquest from 1582, occupation from 1598 |
+| Tom, middle Yenisei, Lena, Baikal and Kamchatka | Regional benchmarks include 1604, 1628, 1632, 1661 and [1697](https://tile.loc.gov/storage-services/master/gdc/gdcebookspublic/20/21/38/88/92/2021388892/2021388892.pdf#page=96). The occupation begins only where a foothold already exists. |
+| Chukotka | [Negotiations in 1778](https://cyberleninka.ru/article/n/russko-chukotskie-peregovory-1778-goda-i-prinyatie-chukchey-v-poddanstvo-rossii.pdf) mark a Russian claim. The label leaves actual control open until Soviet rule from 1922. |
+| Tuva | Uryankhay Krai, a Russian protectorate, from 1914. The Tuvan People's Republic keeps its survey record from 14 August 1921 until [annexation on 11 October 1944](https://en.wikipedia.org/wiki/Tuvan_People%27s_Republic). |
 | Transbaikalia, north bank of the Amur and Primorye | Use [Nerchinsk, Aigun and Peking](https://nsarchive2.gwu.edu/NSAEBB/NSAEBB49/sino.sov.1.pdf#page=6) in 1689, 1858 and 1860 respectively. Preserve Qing labels before the relevant transition. |
-| Sakhalin | Use the [1875 exchange](https://history.state.gov/historicaldocuments/frus1945Malta/d263) and defer to Japanese records south of 50° N from the [Treaty of Portsmouth](https://history.state.gov/historicaldocuments/frus1905/d915). |
+| Sakhalin and the Kurils | Use the [1875 exchange](https://history.state.gov/historicaldocuments/frus1945Malta/d263) and defer to Japanese records south of 50° N from the [Treaty of Portsmouth](https://history.state.gov/historicaldocuments/frus1905/d915). Japan's 1920–25 hold on northern Sakhalin keeps the survey's line. Southern Sakhalin reads as occupied from 25 August 1945 and the Kurils from 18 August (north of 46.5° N) and [5 September 1945](https://en.wikipedia.org/wiki/Kuril_Islands_dispute). |
+
+### The Volga, the Urals and the North Caucasus
+
+[The Volga, Ural and Caucasus table](volga-ural.json) works like the Siberian one and follows it at overlaps. Before each takeover the survey's khanates stay in the political line.
+
+| Area | Peoples' line | Occupation from |
+| --- | --- | --- |
+| Middle Volga | Volga Bulgars from 900, Kazan Tatars from 1438 | [Fall of Kazan](https://en.wikipedia.org/wiki/Siege_of_Kazan), 1552 |
+| Volga right and left banks, Kama and Vyatka, Sura and Moksha | Chuvash, Mari, Udmurt, Erzya and Moksha (Mordvins) | 1551–52, with the Kazan conquest |
+| Lower Volga | Astrakhan Tatars and Nogais | [Astrakhan](https://en.wikipedia.org/wiki/Russian_conquest_of_the_Astrakhan_Khanate), 1556 |
+| Southern Urals | Bashqort (Bashkirs) | 1557, when the Bashkir tribes accepted the tsar |
+| Volga steppe (Samara, Saratov) | Nogais, then Nogais, Kalmyks and Volga Tatars from 1765 | Samara's fort, 1586 |
+| Caspian steppe | Nogais, then Kalmyks from 1630 | End of the Kalmyk Khanate, 1771 |
+| Vychegda, Pechora and upper Kama | Komi, Komi-Permyak | From the table's first year, 1495 (Great Perm fell in 1472) |
+| Dagestan | Avars, Dargins, Kumyks, Lezgins and Laks | [Treaty of Gulistan](https://en.wikipedia.org/wiki/Treaty_of_Gulistan), 1813 |
+| Ossetia | Iron and Digor (Ossetians) | 1774 |
+| Chechnya and Ingushetia | Nokhchi (Chechens) and Ghalghai (Ingush) | End of the [Caucasian War](https://en.wikipedia.org/wiki/Caucasian_War) in the east, 1859 |
+| Northwest Caucasus and Kabarda | Adyghe (Circassians), Adyghe (Kabardians) and Balkars | [1864](https://en.wikipedia.org/wiki/Circassian_genocide), where the survey's Circassia record ends |
 
 ### North America
 
@@ -139,7 +181,7 @@ India, China, Russia and the United States use three display levels. The country
 
 The survey retains its own administrative levels. The game reads the active country record (OHM level 2) for India from 26 January 1950 and the People’s Republic of China from 1 October 1949. It keeps the state or province (OHM level 4, or level 3 where applicable) alongside a more local record (OHM level 5 or higher). Among overlapping local records the most recent start wins, so the older South Malabar name does not displace Palakkad. Disputed records remain visible. A name on the place line appears only once. Gaps in the survey can leave a level empty.
 
-The survey’s modern Russia record starts on 26 December 1991. The game shows the federal subject (usually OHM level 4) and skips the larger federal district grouping. Where an autonomous okrug sits inside an oblast in the survey, the okrug takes the regional slot. For example, Salekhard shows Yamalo-Nenets Autonomous Okrug instead of Tyumen Oblast. The most specific local division wins, so Tverskoy District takes precedence over Moscow’s Central Administrative Okrug. The English map supplies translations for Moscow districts that have only Russian names in the survey.
+The survey’s modern Russia record starts on 26 December 1991. The game shows the federal subject (usually OHM level 4) and skips the larger federal district grouping. In the [lands taken by Russia](#lands-taken-by-russia) the occupation takes the country's slot. Where an autonomous okrug sits inside an oblast in the survey, the okrug takes the regional slot. For example, Salekhard shows Yamalo-Nenets Autonomous Okrug instead of Tyumen Oblast. The most specific local division wins, so Tverskoy District takes precedence over Moscow’s Central Administrative Okrug. The English map supplies translations for Moscow districts that have only Russian names in the survey.
 
 The United States uses the same three levels at every stop from 1783, when the survey's country record is named United States. The state, territory or district (OHM level 4) comes second and the county, parish, borough or consolidated city-county (OHM level 6) third. Cities (level 8) stay on the place line. The survey also groups the country with its overseas territories as a level 1 “United States Empire”, which the caption skips. A state keeps its slot beside a city of the same name, and a city-county named like the city on the place line is shown once. The survey records Washington, D.C. twice, so the federal district appears once. Hawaiʻi keeps its own territory and state wording, with the survey's county added in front.
 

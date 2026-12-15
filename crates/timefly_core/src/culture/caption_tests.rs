@@ -813,13 +813,13 @@ fn regional_arrivals_keep_local_histories_separate_from_colonial_rule() {
     for (place, year, expected) in [
         ((58.15, 68.52), 1526., "Siberian Tatars · Tobol and Irtysh"),
         ((61.25, 73.4), 1526., "Khanty · Ob basin"),
-        ((52.29, 104.3), 1526., "Buryats · Lake Baikal"),
+        ((52.29, 104.3), 1526., "Buryaad · Lake Baikal"),
         ((62.03, 129.73), 1776., "Sakha · Lena and Vilyuy"),
-        ((64.73, 177.51), 1776., "Chukchi · Chukotka"),
+        ((64.73, 177.51), 1776., "Luoravetlan (Chukchi) · Chukotka"),
         (
             (66.16, -169.81),
             1526.,
-            "Siberian Yupik and Chukchi · Bering Strait",
+            "Siberian Yupik and Luoravetlan (Chukchi) · Bering Strait",
         ),
         ((53.04, 158.65), 1526., "Itelmen · Kamchatka"),
         (
@@ -1131,5 +1131,62 @@ fn african_communities_have_local_arrivals_across_periods() {
                 "{lines:?}"
             );
         }
+    }
+}
+
+#[test]
+fn peoples_russia_took_stay_named_after_the_tsars() {
+    for (place, year, expected) in [
+        ((62.03, 129.73), 1929., "Sakha · Lena and Vilyuy"),
+        ((62.03, 129.73), 2026., "Sakha · Lena and Vilyuy"),
+        ((61.0, 69.0), 1991., "Khanty · Ob basin"),
+        ((66.53, 66.6), 2026., "Nenets · Yamal and the Gulf of Ob"),
+        (
+            (67.64, 53.0),
+            1776.,
+            "Nenets · Pechora and the Bolshezemelskaya tundra",
+        ),
+        ((51.72, 94.45), 2026., "Tyva · Upper Yenisei"),
+        ((56.01, 92.85), 1929., "Khakas communities · Middle Yenisei"),
+        ((67.45, 153.7), 1857., "Odul (Yukaghir) · Kolyma basin"),
+        (
+            (59.08, 159.95),
+            1991.,
+            "Nymylan and Chavchu (Koryak) · Northern Kamchatka",
+        ),
+        ((64.73, 177.51), 2026., "Luoravetlan (Chukchi) · Chukotka"),
+        (
+            (53.14, 140.73),
+            1929.,
+            "Nivkh and Nani (Ulchi) · Lower Amur",
+        ),
+        ((54.98, 49.05), 1026., "Volga Bulgars · Middle Volga"),
+        ((55.79, 49.12), 1526., "Kazan Tatars · Middle Volga"),
+        ((55.79, 49.12), 2026., "Kazan Tatars · Middle Volga"),
+        (
+            (54.74, 55.97),
+            1776.,
+            "Bashqort (Bashkirs) · Southern Urals",
+        ),
+        ((46.31, 44.26), 1776., "Kalmyks · Caspian steppe"),
+        (
+            (43.32, 45.69),
+            2026.,
+            "Nokhchi (Chechens) and Ghalghai (Ingush) · North Caucasus",
+        ),
+    ] {
+        let lines = Fly::new(place, ce(year), true).texts_over(24.);
+        assert_eq!(
+            lines.first().map(String::as_str),
+            Some(expected),
+            "{place:?} {year} {lines:?}"
+        );
+        // The occupier belongs on the political line, not the peoples' one.
+        assert!(
+            !lines
+                .iter()
+                .any(|s| s.starts_with("Soviet Union") || s.starts_with("Russian Empire")),
+            "{place:?} {year} {lines:?}"
+        );
     }
 }
