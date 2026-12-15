@@ -1106,7 +1106,19 @@ as it burns today's courses: a detour in place of the stretch of today's course 
 a whole course after today's. The table breaks a river into pieces at its junctions, and a
 detour's ends may lie on two of them (the Euphrates' first and third): the piece it leaves ends
 along it, the piece it rejoins starts at its last point, and the pieces between run dry, as do
-today's courses it names in `"dries"` (channels cut later, such as the Shatt al Hillah). The regions draw
+today's courses it names in `"dries"` (channels cut later, such as the Shatt al Hillah). The Yellow River's
+course to the Yellow Sea (owner, 2026-12-15, R49) ran 1495–1855 CE (a CE year is a negative
+`"bce"`): from today's river at the 1855 breach at Lankao past Xuzhou, Suqian and Huai'an to the
+shore by Binhai. It is a detour to its own `"mouth"`: it rejoins nothing, and today's course below
+where it leaves (the lower river to the Bohai) runs dry. Its bed is a levee ridge, so the
+least-cost trace would leave it; it is `"straight"`, its waypoints joined in straight lines, one
+about every 5 km along the abandoned bed as mapped today ([OpenStreetMap
+contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org)
+base water, release 2026-11-18.0, ODbL 1.0; a sample of the line, not the map's geometry). Its
+span reaches the 1776 stop, whose eras burn the modern hybrid table (`rivers_hybrid.json`), whose
+courses lie on other points and mostly carry no name. So a detour's end may lie within 6 km of
+today's course rather than on a point of it: each table fits it its own way, the course running to
+its point nearest the end (of the detour's name, or else of an unnamed course). The regions draw
 a river along the era's courses, past ones included (`hydrology::course_lines::course_lines_at`).
 The ridged steps (`ridged_steps.bin`) are baked from today's courses only.
 
