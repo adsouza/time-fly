@@ -18,7 +18,7 @@
 //!
 //! [`RIVER_MIN_DISCHARGE_M3S`]: super::params::RIVER_MIN_DISCHARGE_M3S
 
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::{BTreeMap, HashMap, VecDeque};
 
 use bevy_math::DVec3;
 
@@ -212,9 +212,13 @@ pub(crate) struct GraphBuild {
     /// path (m), the flat's own longest path (m))`.
     flat_bed: Vec<f32>,
     run_up: Vec<f64>,
-    flat_end: Vec<(f32, f64, f64, f64)>,
-    /// Per node, while grading: the graded line through it `(slope, path to its foot (m))`.
-    line: Vec<(f64, f64)>,
+    /// The flat's grade by node, the foot's bed apart from the three paths: a tuple of both
+    /// pads to 32 bytes a node, the pair to 28.
+    flat_end_bed: Vec<f32>,
+    flat_end: Vec<(f64, f64, f64)>,
+    /// While grading, the graded line `(slope, path to its foot (m))` through the nodes that
+    /// have one: a few percent of them (50k of 1.5M at 0 ka), so a map, not 16 bytes a node.
+    line: HashMap<u32, (f64, f64)>,
     down_bed: Vec<f32>,
     bucket_start: Vec<u32>,
     bucket_items: Vec<u32>,
@@ -253,8 +257,9 @@ impl GraphBuild {
             order: Vec::new(),
             flat_bed: Vec::new(),
             run_up: Vec::new(),
+            flat_end_bed: Vec::new(),
             flat_end: Vec::new(),
-            line: Vec::new(),
+            line: HashMap::new(),
             down_bed: Vec::new(),
             bucket_start: Vec::new(),
             bucket_items: Vec::new(),
@@ -453,8 +458,9 @@ impl GraphBuild {
                 }
                 BuildPhase::FlatRuns => {
                     if k == self.order.len() {
-                        self.flat_end = vec![(0.0, 0.0, 0.0, 0.0); r];
-                        self.line = vec![(0.0, 0.0); r];
+                        self.flat_end_bed = vec![0.0; r];
+                        self.flat_end = vec![(0.0, 0.0, 0.0); r];
+                        self.line = HashMap::new();
                         self.phase = BuildPhase::Grade;
                         self.next = 0;
                         continue;
@@ -511,27 +517,29 @@ impl GraphBuild {
                                 }
                                 (foot.0, foot.1, top + foot.1, top + step)
                             } else {
-                                let (below, to_end, longest, flat) = self.flat_end[t];
-                                (below, to_end + step, longest, flat)
+                                let (to_end, longest, flat) = self.flat_end[t];
+                                (self.flat_end_bed[t], to_end + step, longest, flat)
                             }
                         }
                         _ => (bed, 0.0, 0.0, 0.0),
                     };
-                    self.flat_end[v] = end;
                     let (below, to_end, longest, flat) = end;
+                    self.flat_end_bed[v] = below;
+                    self.flat_end[v] = (to_end, longest, flat);
                     if flat > FINE_FLOOR_WINDOW_M && below < bed {
                         let slope = f64::from(bed - below) / longest;
                         let graded = f64::from(below) + slope * to_end;
                         self.nodes[v].bed_m = (graded as f32).min(bed);
-                        self.line[v] = (slope, to_end);
+                        self.line.insert(v as u32, (slope, to_end));
                     }
                 }
                 BuildPhase::Remin => {
                     if k == self.order.len() {
                         self.order = Vec::new();
                         self.flat_bed = Vec::new();
+                        self.flat_end_bed = Vec::new();
                         self.flat_end = Vec::new();
-                        self.line = Vec::new();
+                        self.line = HashMap::new();
                         self.down_bed = Vec::with_capacity(r);
                         self.phase = BuildPhase::DownBed;
                         self.next = 0;
@@ -540,7 +548,7 @@ impl GraphBuild {
                     let v = self.order[k] as usize;
                     let bed = self.nodes[v].bed_m;
                     // A graded flat's line runs on down its drop to the foot.
-                    let (slope, to_end) = self.line[v];
+                    let (slope, to_end) = self.line.get(&(v as u32)).copied().unwrap_or((0.0, 0.0));
                     if let Down::River(t) = self.nodes[v].down
                         && slope > 0.0
                     {
@@ -551,7 +559,7 @@ impl GraphBuild {
                             let on_line = f64::from(bed) - slope * step;
                             if (on_line as f32) < self.nodes[t].bed_m {
                                 self.nodes[t].bed_m = on_line as f32;
-                                self.line[t] = (slope, rest);
+                                self.line.insert(t as u32, (slope, rest));
                             }
                         }
                     }
