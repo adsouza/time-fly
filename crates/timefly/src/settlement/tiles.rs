@@ -208,6 +208,17 @@ impl SettlementTiles {
         self.settled
     }
 
+    /// Whether tile `key`'s buildings have started to draw for `grid`: it is shown, placed from
+    /// `grid`, and has spawned a building (or has none to wait for). On the web a town's tiles
+    /// are placed a millisecond a frame, so its land-use colour shows seconds before its houses;
+    /// the town's ambient murmur waits for this (`crate::audio::beds`).
+    pub fn drawing(&self, grid: &Arc<RegionGrid>, key: SettlementTileKey) -> bool {
+        self.grid.as_ref().is_some_and(|g| Arc::ptr_eq(g, grid))
+            && self.shown.get(&key).is_some_and(|t| {
+                t.layout.buildings.is_empty() || t.full.iter().chain(&t.block).any(Option::is_some)
+            })
+    }
+
     /// The region grid the tiles are placed from.
     pub fn grid(&self) -> Option<&Arc<RegionGrid>> {
         self.grid.as_ref()

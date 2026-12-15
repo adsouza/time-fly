@@ -82,6 +82,15 @@ pub struct SettlementTileKey {
 }
 
 impl SettlementTileKey {
+    /// The tile whose square holds `at` (region-local `(x, z)` metres).
+    pub fn containing(at: DVec2) -> Self {
+        let k = (at / SETTLEMENT_TILE_M).floor();
+        SettlementTileKey {
+            ix: k.x as i64,
+            iz: k.y as i64,
+        }
+    }
+
     /// Its square, in region-local metres.
     pub fn rect(&self) -> SiteTile {
         SiteTile {
@@ -2021,5 +2030,24 @@ mod stream_tests {
         assert!(waits_for_rails(CalendarYear::PRESENT, false));
         assert!(waits_for_rails(CalendarYear(1929), true));
         assert!(!waits_for_rails(CalendarYear(1929), false));
+    }
+
+    #[test]
+    fn a_point_lies_in_the_tile_whose_square_holds_it() {
+        for at in [
+            DVec2::new(0.0, 0.0),
+            DVec2::new(3_999.0, 10.0),
+            DVec2::new(-1.0, -4_000.0),
+            DVec2::new(-8_000.5, 12_345.0),
+        ] {
+            let key = SettlementTileKey::containing(at);
+            assert_eq!(key.distance_m(at), 0.0, "{at} in {key:?}");
+            let min = DVec2::from(key.rect().min_m);
+            assert!(at.x < min.x + SETTLEMENT_TILE_M && at.y < min.y + SETTLEMENT_TILE_M);
+        }
+        assert_eq!(
+            SettlementTileKey::containing(DVec2::new(-1.0, 4_000.0)),
+            SettlementTileKey { ix: -1, iz: 1 }
+        );
     }
 }
