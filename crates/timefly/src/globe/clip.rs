@@ -17,10 +17,11 @@ use timefly_core::region::tiles::{TILE_COLS, TILE_ROWS};
 use super::material::{
     GlobeParams, PlateMaterial, RecentGlobeMaterial, clip_image, tile_weight_image,
 };
-use super::{EARTH_RADIUS_KM, GlobeCamera, GlobeScene, etopo_endpoints};
+use super::{EARTH_RADIUS_KM, GlobeScene, etopo_endpoints};
 use crate::data::GlobeData;
 use crate::region::globe_tiles::GlobeTileWants;
 use crate::region::tiles::TileCache;
+use crate::scene::GlobeCamera;
 
 /// Below this altitude (km) the clipmap runs: a 2′ node (3.7 km) spans two pixels from about
 /// here on a 1440-pixel-tall view.

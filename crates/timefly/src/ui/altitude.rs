@@ -147,7 +147,7 @@ mod tests {
         // The fly's altitude wins over a camera's: an active region camera far from the fly is
         // not what the overlay reads.
         app.world_mut().spawn((
-            crate::terrain::view::RegionCamera,
+            crate::scene::RegionCamera,
             Camera::default(),
             Transform::from_xyz(0.0, 99_999.0, 0.0),
         ));
@@ -164,7 +164,7 @@ mod tests {
 
     #[test]
     fn the_altitude_uses_the_ui_font() {
-        use crate::ui::fonts::FontRole;
+        use crate::scene::fonts::FontRole;
         let (app, entity) = overlay_app();
         assert_eq!(
             app.world().get::<TextFont>(entity).unwrap().font,
@@ -178,7 +178,7 @@ mod tests {
         // altitude (no globe flight) leaves the readout hidden.
         let (mut app, entity) = overlay_app();
         app.world_mut().spawn((
-            crate::globe::GlobeCamera,
+            crate::scene::GlobeCamera,
             Camera::default(),
             Transform::from_xyz(0.0, 0.0, 8_000.0),
         ));

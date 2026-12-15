@@ -92,7 +92,7 @@ impl Profile {
         // A mapped waterfront street may be wet on the coarse water grid.
         // Stay at the quay height used by settlement roads, with a short ramp.
         let clearance = if self.class & streetcars::NETWORK != 0 {
-            crate::settlement::SHORE_HEIGHT_M
+            crate::scene::SHORE_HEIGHT_M
         } else {
             CLEARANCE
         };

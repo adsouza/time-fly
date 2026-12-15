@@ -1,7 +1,7 @@
 //! Long steps can travel beyond the cache before its next rebuild. Query
 //! loaded structures along the intended path and include them in trace replay.
 use super::*;
-use crate::fly_camera::{FLY_RADIUS_M, FlyInput, MAX_STEP_S, bounce_share, fly_wish};
+use crate::fly_camera::{FLY_RADIUS_M, FlyInput, FlyState, MAX_STEP_S, bounce_share, fly_wish};
 use bevy::ecs::system::SystemParam;
 use std::borrow::Cow;
 
@@ -9,7 +9,7 @@ use std::borrow::Cow;
 pub(crate) struct FlightPath<'w, 's> {
     chunks: Query<'w, 's, &'static SurveyObstacles>,
     buildings: Option<Res<'w, BoxObstacles>>,
-    landmarks: Option<Res<'w, crate::landmarks::LandmarkObstacles>>,
+    landmarks: Option<Res<'w, crate::scene::obstacles::LandmarkObstacles>>,
 }
 
 impl FlightPath<'_, '_> {

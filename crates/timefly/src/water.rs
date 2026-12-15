@@ -80,10 +80,9 @@ pub use timefly_core::terrain::swash::{
 };
 use timefly_core::worldgen::generate::RegionGrid;
 
-use crate::sky::{region_look, sky_tint};
-use crate::terrain::{
-    TERRAIN_LAYER, TerrainPatch, TerrainPatchSystems, TerrainScene, TerrainSceneSystems,
-};
+use crate::scene::TERRAIN_LAYER;
+use crate::scene::{region_look, sky_tint};
+use crate::terrain::{TerrainPatch, TerrainPatchSystems, TerrainScene, TerrainSceneSystems};
 
 /// `water.wesl`: the sea's vertex and fragment shaders.
 pub const WATER_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e31");
@@ -621,7 +620,7 @@ impl MaterialExtension for WaterExtension {
 }
 
 /// The water's material over the terrain's patch buffer and the fields' water textures (shared
-/// with the pipeline warm-up, `crate::terrain::warmup`, so its pipeline keys match).
+/// with the pipeline warm-up, `crate::warmup`, so its pipeline keys match).
 pub fn water_material(
     patches: &Handle<ShaderBuffer>,
     volcanic_features: &Handle<ShaderBuffer>,

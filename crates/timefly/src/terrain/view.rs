@@ -23,11 +23,16 @@ use timefly_core::flight::altitudes::REGION_CLOUD_BASE_M;
 use timefly_core::terrain::blended_surface_m;
 use timefly_core::worldgen::generate::RegionGrid;
 
-use super::{TERRAIN_LAYER, TerrainScene, TerrainSettings};
-use crate::cloud::CLOUD_LAYER;
-use crate::creature::FLY_LAYER;
-use crate::globe::GlobeCamera;
+use super::{TerrainScene, TerrainSettings};
 use crate::region::CAMERA_START_ALTITUDE_M;
+use crate::scene::CLOUD_LAYER;
+use crate::scene::FLY_LAYER;
+use crate::scene::GlobeCamera;
+use crate::scene::TERRAIN_LAYER;
+use crate::scene::{
+    REGION_AMBIENT, REGION_EV100, REGION_SUN_COLOR, REGION_SUN_DIRECTION, REGION_SUN_LUX,
+    RegionCamera, TerrainSun,
+};
 
 /// The debug camera's downward pitch.
 pub const DEBUG_PITCH_DEG: f32 = 20.0;
@@ -168,48 +173,10 @@ pub(super) fn apply_view_ranges(
     }
 }
 
-/// Direction toward the region's sun: west-south-west, about 26° up, so relief reads across a
-/// north-facing view *(call)*.
-pub const REGION_SUN_DIRECTION: Vec3 = Vec3::new(-0.72, 0.42, 0.52);
-/// The sun's illuminance (lux).
-pub const REGION_SUN_LUX: f32 = 7_000.0;
-/// The sun's colour: a warm, art-directed afternoon light (spec §9).
-pub const REGION_SUN_COLOR: Color = Color::srgb(1.0, 0.93, 0.80);
-/// The region camera's exposure (EV100): Bevy's default, pinned so the terrain's light ramp
-/// knows what a sunlit surface measures.
-pub const REGION_EV100: f32 = Exposure::EV100_BLENDER;
-/// The region camera's ambient light (cd/m²): enough to read shadowed slopes. Its colour is
-/// the sky's zenith (the sky plugin sets it per era and biome).
-pub const REGION_AMBIENT: f32 = 200.0;
 /// Clear colour behind the terrain; the sky dome covers it.
 pub const REGION_SKY: Color = Color::srgb(0.55, 0.68, 0.82);
 /// Camera order: above the globe camera's, though only one of them is active at a time.
 pub const REGION_CAMERA_ORDER: isize = 1;
-
-/// What a surface facing the region's sun receives after exposure (the diffuse term's
-/// `illuminance × exposure / π`): the unit the terrain's light ramp measures in.
-pub fn full_sun_illumination() -> f32 {
-    REGION_SUN_LUX
-        * Exposure {
-            ev100: REGION_EV100,
-        }
-        .exposure()
-        / core::f32::consts::PI
-}
-
-/// The camera that views a region. Spawned with the terrain scene, inactive until the view
-/// switches to it.
-///
-/// Its `Projection` has two writers, each owning one plane: the chase camera
-/// (`fly_camera::chase`) sets the near plane from the eye's distance to the fly, and
-/// `apply_view_ranges` sets the far plane from the fly's height. Nothing else writes it.
-#[derive(Component, Copy, Clone, Debug, Default)]
-pub struct RegionCamera;
-
-/// The region's directional light (shadow-casting, on [`TERRAIN_LAYER`]). The globe's own sun
-/// is a different entity, with `crate::globe::GlobeSun`.
-#[derive(Component, Copy, Clone, Debug, Default)]
-pub struct TerrainSun;
 
 /// The debug camera over a grid: [`CAMERA_START_ALTITUDE_M`] above the drawn surface (the ground
 /// or the water) at the centre, looking north (−z), pitched down [`DEBUG_PITCH_DEG`].
@@ -231,8 +198,8 @@ pub(super) fn region_camera() -> Camera {
 
 /// Everything on the region camera but its `Camera`, marker and layers: what decides its
 /// render pipelines' keys (with the window it draws to), so the pipeline warm-up
-/// (`super::warmup`) builds its camera from the same parts.
-pub(super) fn region_camera_parts(grid: &RegionGrid) -> impl Bundle {
+/// (`crate::warmup`) builds its camera from the same parts.
+pub(crate) fn region_camera_parts(grid: &RegionGrid) -> impl Bundle {
     (
         Camera3d::default(),
         // The plants' depth prepass (M4 Task 13c): only plants draw in it, so the canopy's depth
@@ -263,7 +230,7 @@ pub(super) fn region_camera_parts(grid: &RegionGrid) -> impl Bundle {
 }
 
 /// The region's directional light.
-pub(super) fn region_sun() -> DirectionalLight {
+pub(crate) fn region_sun() -> DirectionalLight {
     DirectionalLight {
         illuminance: REGION_SUN_LUX,
         color: REGION_SUN_COLOR,
@@ -273,7 +240,7 @@ pub(super) fn region_sun() -> DirectionalLight {
 }
 
 /// The region's sun without its marker and layers (shared with the pipeline warm-up).
-pub(super) fn region_sun_parts() -> impl Bundle {
+pub(crate) fn region_sun_parts() -> impl Bundle {
     (
         region_sun(),
         region_cascades(&view_ranges(0.0)),

@@ -824,7 +824,7 @@ pub fn tile_weight_image(weights: &[u8]) -> Image {
 
 /// Adds the embedded globe shaders to the shader assets.
 pub fn add_globe_shaders(shaders: &mut Assets<Shader>) {
-    crate::terrain::material::add_noise_shader(shaders);
+    crate::scene::add_noise_shader(shaders);
     let globe = Shader::from_wesl(
         include_str!("../../assets/shaders/globe.wesl"),
         "embedded://timefly/globe.wesl",

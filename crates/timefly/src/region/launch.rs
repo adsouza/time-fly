@@ -10,7 +10,7 @@ use timefly_core::geo::{geo_to_render, latlon_to_geo};
 
 use super::{RegionRequested, RequestPurpose};
 use crate::args::RegionArg;
-use crate::globe::GlobeRenderStatus;
+use crate::scene::GlobeRenderStatus;
 use crate::time::{GlobeTimeWriter, TimeChangeCause, TimeChanged};
 
 /// The launch region, inserted by `crate::app` when `--region` was given.

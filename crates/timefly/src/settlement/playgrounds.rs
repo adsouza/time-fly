@@ -30,8 +30,8 @@ use timefly_core::settlement::sites::seed_unit_at;
 
 use super::tiles::SettlementTiles;
 use crate::geometry::Builder;
-use crate::plants::PlantView;
-use crate::terrain::TERRAIN_LAYER;
+use crate::scene::PlantView;
+use crate::scene::TERRAIN_LAYER;
 
 /// A playground's parts are built within this distance (m) of the camera, and dropped past
 /// [`KEEP_M`]; they fade out over [`FADE_M`] before it.

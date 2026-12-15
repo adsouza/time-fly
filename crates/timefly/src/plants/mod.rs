@@ -28,16 +28,16 @@ pub mod material;
 pub mod meshes;
 pub mod obstacles;
 pub mod thinning;
-pub mod tier;
+
 pub mod tiles;
 
 use bevy::prelude::*;
 
 pub use material::{
     PlantExtension, PlantLook, PlantMaterial, PlantMaterialPlugin, PlantPart, PlantSurface,
-    plant_material, plant_tag, plant_tag_parts,
+    plant_material,
 };
-pub use tiles::{PlantSettings, PlantTier, PlantTiles, PlantView, PlantsChanged};
+pub use tiles::{PlantSettings, PlantTiles, PlantsChanged};
 
 /// The plants: their material, meshes and tile streaming, following the terrain scene and its
 /// camera.
@@ -52,13 +52,13 @@ impl Plugin for PlantPlugin {
         fruit::install(app);
         crops::install(app);
         beach::install(app);
-        crate::wildlife::coat::register(app);
-        crate::wildlife::install(app);
         tiles::add_plant_tile_systems(app);
         obstacles::add_obstacle_systems(app);
         app.add_systems(
             PostUpdate,
-            tiles::sync_plant_view.before(tiles::PlantTileSystems),
+            tiles::sync_plant_view
+                .in_set(crate::scene::PlantViewSystems)
+                .before(crate::scene::PlantTileSystems),
         );
     }
 }

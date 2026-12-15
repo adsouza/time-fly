@@ -41,7 +41,7 @@ pub use mix::{SoundKey, SoundSettings};
 pub use place::{Carried, SoundAt, SoundLoop, play_at};
 
 use crate::fly_camera::{BumpSurface, FlyBumped};
-use crate::terrain::view::RegionCamera;
+use crate::scene::RegionCamera;
 
 /// One-shot effects: bumps, calls, passing machines.
 #[derive(Resource)]

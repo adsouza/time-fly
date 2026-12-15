@@ -1675,9 +1675,10 @@ mod chase {
     use super::super::*;
     use crate::application::position::{Altitude, FlyAltitude};
     use crate::creature::FlyPose;
+    use crate::scene::RegionCamera;
     use crate::terrain::add_terrain_systems;
     use crate::terrain::material::TerrainMaterial;
-    use crate::terrain::view::{REGION_FOV_DEG, RegionCamera};
+    use crate::terrain::view::REGION_FOV_DEG;
     use timefly_core::terrain::{blended_height_m, blended_surface_m, blended_water};
 
     const STEP: std::time::Duration = std::time::Duration::from_micros(16_667);
@@ -2446,7 +2447,7 @@ mod chase {
         {
             let mut app = app(&grid, skimming());
             let trunk = super::trunk(offset, -f64::from(cruise), 0.2);
-            app.insert_resource(crate::plants::obstacles::NearObstacles(vec![trunk]));
+            app.insert_resource(crate::scene::obstacles::NearObstacles(vec![trunk]));
             flying(&mut app, cruise, 0.5);
             let mut hit = false;
             for _ in 0..120 {
@@ -2541,7 +2542,7 @@ mod chase {
                 ..skimming()
             };
             let mut app = app(&grid, start);
-            app.insert_resource(crate::plants::obstacles::NearObstacles(vec![o]));
+            app.insert_resource(crate::scene::obstacles::NearObstacles(vec![o]));
             flying(&mut app, 0.0, -1.0);
             for _ in 0..600 {
                 app.update();
@@ -2793,7 +2794,7 @@ mod chase {
         let eye_z = camera(&mut app).translation.z as f64;
         let behind = trunk_at(1.5, eye_z + 0.3, 0.15);
         let between = trunk_at(4.0, eye_z * 0.5, 0.15);
-        app.insert_resource(crate::plants::obstacles::NearObstacles(vec![
+        app.insert_resource(crate::scene::obstacles::NearObstacles(vec![
             behind, between,
         ]));
         let want = chase_distance_m(2.0);
@@ -2869,7 +2870,7 @@ mod chase {
         let grid = grid(|_, _| 0.0);
         let mut app = app(&grid, skimming());
         app.init_resource::<Seen>().add_systems(Last, record);
-        app.insert_resource(crate::plants::obstacles::NearObstacles(vec![obstacle]));
+        app.insert_resource(crate::scene::obstacles::NearObstacles(vec![obstacle]));
         flying(&mut app, 1.0, 0.0);
         for _ in 0..150 {
             app.update();
@@ -2929,7 +2930,7 @@ mod chase {
             yaw: 0.0,
         };
         assert!(sweep_share(fly, free, CHASE_ARM_RADIUS_M, &[wall]) < 1.0);
-        app.insert_resource(crate::plants::obstacles::NearObstacles(vec![wall]));
+        app.insert_resource(crate::scene::obstacles::NearObstacles(vec![wall]));
         for _ in 0..30 {
             app.world_mut().insert_resource(state);
             app.update();

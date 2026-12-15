@@ -36,6 +36,7 @@ mod build;
 mod ground;
 mod low;
 pub(super) mod trees;
+use crate::scene::PlantLod;
 pub(crate) use trees::{browse_leaves, perch_ring};
 mod understorey;
 
@@ -45,17 +46,6 @@ use timefly_core::vegetation::kinds::{PlantKind, SizeClass};
 /// Variants per kind: an instance draws `plant_meshes(..)[instance.shape(PLANT_VARIANTS)]`,
 /// the variant core's placement knows as `plant_variant(seed)` (a barrel cactus's height).
 pub const PLANT_VARIANTS: usize = timefly_core::vegetation::kinds::PLANT_VARIANTS;
-
-/// A plant's level of detail: the full mesh near the fly, the low one (cards) further out,
-/// and for trees the middle one between them: the full tree thinned (a third of its leaf
-/// cards, larger; square bark), so its outline holds where the cards would change it.
-/// (`Mid` is last so `Full` and `Low` keep their indices, which the boulders' meshes use.)
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
-pub enum PlantLod {
-    Full,
-    Low,
-    Mid,
-}
 
 /// One variant of a kind at one LOD, split by material: `opaque` for
 /// [`PlantSurface::Solid`](crate::plants::PlantSurface::Solid) (bark, caps, rock), `foliage`

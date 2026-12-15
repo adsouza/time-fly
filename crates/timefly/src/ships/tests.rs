@@ -21,9 +21,9 @@ use timefly_core::worldgen::generate::{Field, RegionGrid, RegionSpec};
 
 use super::*;
 use crate::fly_camera::FlyState;
-use crate::plants::PlantView;
-use crate::plants::obstacles::MovingObstacles;
 use crate::region::RegionSnapshotChanged;
+use crate::scene::PlantView;
+use crate::scene::obstacles::MovingObstacles;
 
 fn indus() -> usize {
     shipped_vessels()

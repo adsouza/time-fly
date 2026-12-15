@@ -1,0 +1,155 @@
+//! What the presentation features share (architecture review 3, F5): the render layers, the
+//! cameras and suns, the region's light and air, the globe's readiness, the shade floor, the
+//! shared noise shader and fonts, the plants' view, ranges and tag, the obstacles the fly
+//! collides with, the settlement tile grid, and the geyser clearings.
+//!
+//! A feature (terrain, plants, settlements, ships, wildlife, the cloud, the globe…) imports
+//! what it shares from here rather than from another feature, so no two features import each
+//! other. Nothing here imports a feature; the architecture check fails on either.
+
+mod atmosphere;
+pub mod fonts;
+mod geyser;
+pub mod obstacles;
+pub(crate) mod peck;
+mod plant_ranges;
+mod plant_view;
+pub(crate) mod tail;
+mod towns;
+
+pub use atmosphere::*;
+pub(crate) use geyser::GeyserClearings;
+pub use plant_ranges::*;
+pub use plant_view::*;
+pub use towns::*;
+
+use bevy::asset::{RenderAssetUsages, uuid_handle};
+use bevy::camera::Exposure;
+use bevy::mesh::{Indices, PrimitiveTopology};
+use bevy::prelude::*;
+
+/// The render layer of the terrain, the region camera and the region's sun (the globe uses
+/// layers 0–3).
+pub const TERRAIN_LAYER: usize = 4;
+
+/// The render layer the dragonfly draws on; the region and globe cameras both see it.
+pub const FLY_LAYER: usize = 6;
+
+/// The render layer the cloud draws on; the region and globe cameras both see it.
+pub const CLOUD_LAYER: usize = 7;
+
+/// Direction toward the region's sun: west-south-west, about 26° up, so relief reads across a
+/// north-facing view *(call)*.
+pub const REGION_SUN_DIRECTION: Vec3 = Vec3::new(-0.72, 0.42, 0.52);
+
+/// The sun's illuminance (lux).
+pub const REGION_SUN_LUX: f32 = 7_000.0;
+
+/// The sun's colour: a warm, art-directed afternoon light (spec §9).
+pub const REGION_SUN_COLOR: Color = Color::srgb(1.0, 0.93, 0.80);
+
+/// The region camera's exposure (EV100): Bevy's default, pinned so the terrain's light ramp
+/// knows what a sunlit surface measures.
+pub const REGION_EV100: f32 = Exposure::EV100_BLENDER;
+
+/// The region camera's ambient light (cd/m²): enough to read shadowed slopes. Its colour is
+/// the sky's zenith (the sky plugin sets it per era and biome).
+pub const REGION_AMBIENT: f32 = 200.0;
+
+/// What a surface facing the region's sun receives after exposure (the diffuse term's
+/// `illuminance × exposure / π`): the unit the terrain's light ramp measures in.
+pub fn full_sun_illumination() -> f32 {
+    REGION_SUN_LUX
+        * Exposure {
+            ev100: REGION_EV100,
+        }
+        .exposure()
+        / core::f32::consts::PI
+}
+
+/// The camera that views a region. Spawned with the terrain scene, inactive until the view
+/// switches to it.
+///
+/// Its `Projection` has two writers, each owning one plane: the chase camera
+/// (`fly_camera::chase`) sets the near plane from the eye's distance to the fly, and
+/// `apply_view_ranges` sets the far plane from the fly's height. Nothing else writes it.
+#[derive(Component, Copy, Clone, Debug, Default)]
+pub struct RegionCamera;
+
+/// The region's directional light (shadow-casting, on [`TERRAIN_LAYER`]). The globe's own sun
+/// is a different entity, with [`GlobeSun`].
+#[derive(Component, Copy, Clone, Debug, Default)]
+pub struct TerrainSun;
+
+/// Direction toward the globe's sun in the render frame.
+pub const SUN_DIRECTION: Vec3 = Vec3::new(0.55, 0.32, 0.77);
+
+/// Marks the camera that shows the globe. Globe flight (`crate::globe_flight`) drives it.
+///
+/// Its `Projection` has one owner: `globe_flight::fit_globe_projection` sets the field of view
+/// and the far plane. `crate::globe::GlobeCameraSync` only copies it to the bridge cameras.
+#[derive(Component)]
+pub struct GlobeCamera;
+
+/// Marks the globe's sun. The region has its own ([`TerrainSun`]), which
+/// must not steer the globe materials' sun direction.
+#[derive(Component)]
+pub struct GlobeSun;
+
+/// How far the globe is from being interactive, for the loading UI (Task 10) and diagnostics.
+#[derive(Resource, Clone, Debug, PartialEq, Default)]
+pub enum GlobeRenderStatus {
+    /// The globe data is loading or its plate geometry is being built.
+    #[default]
+    LoadingData,
+    /// The plate geometry is ready and the scene is being assembled.
+    SettingUpScene,
+    /// The scene is staged while the loading UI draws the graphics message.
+    WaitingForGraphics,
+    /// The scene is ready; GPU assets and pipelines are being prepared.
+    PreparingGpu,
+    /// The first interactive globe frame has been drawn (at this frame count).
+    Interactive { first_frame: u32 },
+    /// Loading or rendering failed; the message is for the user.
+    Failed(String),
+}
+
+/// The least light a boulder's face shows, as a share of full sun: the terrain light ramp's
+/// shade band, so a face turned from the sun reads as the terrain's shade, never black.
+pub const BOULDER_SHADE_FLOOR: f32 = 0.16;
+
+/// The light a boat's face shows with no sun on it: its colour times the shade floor that the
+/// boulders, plants and settlements keep (exposure applied, so the emissive's alpha is 0 and
+/// Bevy doesn't scale it by the exposure again). Without it the hull's and cabin's faces turned
+/// from the sun drew near-black (the boat renders of 2026-12-04).
+pub fn shade_floor_emissive(colour: Color) -> LinearRgba {
+    let floor = BOULDER_SHADE_FLOOR * full_sun_illumination();
+    let c = colour.to_linear();
+    LinearRgba::new(c.red * floor, c.green * floor, c.blue * floor, 0.0)
+}
+
+/// `noise.wesl`: the shared lattice noise (Task 2), imported as `package::noise`.
+pub const NOISE_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e14");
+
+/// Adds the shared noise module (`noise.wesl`), which the terrain, the sea and the cloud import.
+/// Idempotent: each plugin that imports it calls this, so plugin order does not matter.
+pub fn add_noise_shader(shaders: &mut Assets<Shader>) {
+    let noise = Shader::from_wesl(
+        include_str!("../../assets/shaders/noise.wesl"),
+        "embedded://timefly/noise.wesl",
+    );
+    let _ = shaders.insert(NOISE_SHADER.id(), noise);
+}
+
+/// A full-screen triangle in clip space, for the bridge composite.
+pub fn fullscreen_triangle() -> Mesh {
+    Mesh::new(
+        PrimitiveTopology::TriangleList,
+        RenderAssetUsages::RENDER_WORLD,
+    )
+    .with_inserted_attribute(
+        Mesh::ATTRIBUTE_POSITION,
+        vec![[-1.0f32, -1.0, 0.0], [3.0, -1.0, 0.0], [-1.0, 3.0, 0.0]],
+    )
+    .with_inserted_indices(Indices::U32(vec![0, 1, 2]))
+}

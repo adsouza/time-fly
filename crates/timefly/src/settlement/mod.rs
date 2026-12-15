@@ -18,7 +18,8 @@
 
 mod finishes;
 mod industry;
-pub(crate) use industry::SHORE_HEIGHT_M;
+use crate::scene::RoadMeshSystems;
+use crate::scene::{PlantTileSystems, PlantViewSystems};
 mod kites;
 pub mod kits;
 mod livestock;
@@ -34,7 +35,6 @@ pub mod pools;
 mod roads;
 mod suburbs;
 mod survey;
-pub(crate) use survey::RoadDecks;
 pub mod textures;
 pub mod tiles;
 
@@ -44,20 +44,14 @@ mod tests;
 use bevy::prelude::*;
 
 use crate::diagnostics::aspects::DiagnosticsAppExt;
-use crate::plants::tiles::{PlantTileSystems, sync_plant_view};
 use crate::region::RegionSnapshotChanged;
 use crate::render_origin::RenderOriginSystems;
-
-#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
-pub(crate) struct RoadMeshSystems;
 
 pub use pools::{SettlementAssets, SettlementBuilding, SettlementTileEntity};
 pub use tiles::{SettlementSettings, SettlementTileSystems, SettlementTiles, SettlementsReady};
 
 /// Buildings draw their full form within this distance (m; plan constants).
 pub const BUILDING_FULL_RANGE_M: f32 = 600.0;
-/// Buildings draw as blocks out to this distance (m; plan constants).
-pub const BUILDING_BLOCK_RANGE_M: f32 = 12_000.0;
 /// The full and block tiers crossfade over this band (m), centred on the full range.
 pub const TIER_BAND_M: f32 = 40.0;
 /// A city district's houses give way to its street blocks' boxes here (m; city fabric, the
@@ -131,7 +125,7 @@ fn start_warming_settlement_tables() {
 }
 
 /// Everything but the renderer (headless tests): the app needs `Assets<Mesh>`, `Assets<Image>`
-/// and `Assets<SettlementMaterial>`, and a [`crate::plants::PlantView`] the test writes.
+/// and `Assets<SettlementMaterial>`, and a [`crate::scene::PlantView`] the test writes.
 pub fn add_headless_settlement_systems(app: &mut App) {
     add_settlement_systems(app);
 }
@@ -142,13 +136,13 @@ fn add_settlement_systems(app: &mut App) {
         .init_resource::<SettlementSettings>()
         .init_resource::<SettlementTiles>()
         .init_resource::<pools::CapState>()
-        .init_resource::<crate::plants::obstacles::BoxObstacles>()
+        .init_resource::<crate::scene::obstacles::BoxObstacles>()
         .add_domain_event::<SettlementsReady>()
         .add_systems(Startup, pools::load_settlement_assets)
         .configure_sets(
             PostUpdate,
             SettlementTileSystems
-                .after(sync_plant_view)
+                .after(PlantViewSystems)
                 .before(PlantTileSystems)
                 .before(RenderOriginSystems),
         )

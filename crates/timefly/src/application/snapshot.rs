@@ -8,13 +8,14 @@ use crate::clock::{LoadClock, add_load_clock};
 use crate::diagnostics::SessionInfo;
 use crate::diagnostics::session::UtcTime;
 use crate::fly_camera::{FlyChase, FlyState, FlySystems, apply_fly};
-use crate::globe::{GlobeCamera, GlobeCameraSync, GlobeRenderStatus};
+use crate::globe::GlobeCameraSync;
 use crate::globe_flight::{
     GlobeChase, GlobeFlightState, GlobeFlightSystems, GlobeLook, apply_globe_flight,
 };
 use crate::region::navigate::{NavPhase, Navigation, NavigationSystems, ResumeDescent};
 use crate::region::{ActiveRegion, RegionRequested, RegionState, RegionSystems, RequestPurpose};
 use crate::render_origin::RenderOrigin;
+use crate::scene::{GlobeCamera, GlobeRenderStatus};
 use crate::terrain::NoiseQuality;
 use crate::terrain::TerrainScene;
 use crate::terrain::render_scale::RenderScale;
@@ -30,7 +31,7 @@ mod validation;
 pub use validation::{PoseError, plausible};
 mod wire;
 use crate::region::{RegionOutcome, RegionResult};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use timefly_core::deep_time::YearsBp;
 use timefly_core::flight::chase::globe_chase_pose;
 use timefly_core::flight::globe::{GLOBE_MIN_ALTITUDE_KM, GlobeFlight};
@@ -45,6 +46,16 @@ use timefly_core::worldgen::generate::RegionSpec;
 use timefly_flow::{Observation, PendingRestore, RequestId, RestoreAction, restore_step};
 pub use timefly_flow::{RESTORE_GIVE_UP_S, RestoreStage};
 pub use wire::*;
+
+/// The last bug shot taken: the sidecar, and where the PNG goes (for tours, tests and the shutter sound). The bug-shot
+/// button writes it (`crate::ui::bug_shot`).
+#[derive(Resource, Clone, Debug, Default, PartialEq)]
+pub struct LastShot {
+    pub pose: Option<ShotPose>,
+    pub png: Option<PathBuf>,
+    /// Whether the PNG has been written.
+    pub saved: bool,
+}
 
 /// The key that saves a bug shot.
 pub const SHOT_KEY: KeyCode = KeyCode::F12;

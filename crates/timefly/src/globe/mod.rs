@@ -44,25 +44,27 @@ use timefly_core::surface::{FrameSelection, Timeline};
 use tracing::instrument;
 
 use crate::clock::{LoadClock, add_load_clock};
-use crate::cloud::CLOUD_LAYER;
-use crate::creature::FLY_LAYER;
 use crate::data::{GlobeData, GlobeLoadError, GlobeLoadState};
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 use crate::diagnostics::{DiagnosticsContext, FirstInteractiveFrame};
 use crate::globe_flight::{GlobeFlightState, GlobeLook};
 use crate::region::tiles::TileCache;
+use crate::scene::CLOUD_LAYER;
+use crate::scene::FLY_LAYER;
+use crate::scene::fullscreen_triangle;
 use crate::time::GlobeTime;
 use material::{
     AtmosphereMaterial, CompositeMaterial, GlobeParams, OceanMaterial, PlateMaterial,
     RecentGlobeMaterial, add_globe_shaders, clip_image, list_flags, overview_image,
     overview_placeholder, plate_gpu_data, seam_image, tile_weight_image,
 };
-use mesh::{cube_sphere, fullscreen_triangle};
+use mesh::cube_sphere;
 use timefly_core::globe::plate_lod::{
     EraCandidates, EraIndex, FootprintTable, IntervalList, PlateCoverage, footprint_lists,
     seam_weights,
 };
 
+use crate::scene::{GlobeCamera, GlobeRenderStatus, GlobeSun, SUN_DIRECTION};
 pub use timefly_core::globe::{EARTH_RADIUS_KM, ELEVATION_EXAGGERATION};
 
 /// Render layer of the fixed recent globe.
@@ -74,8 +76,6 @@ pub const COMPOSITE_LAYER: usize = 3;
 /// Render layer of the atmosphere (the default layer, seen by every globe camera mode).
 pub const ATMOSPHERE_LAYER: usize = 0;
 
-/// Direction toward the globe's sun in the render frame.
-pub const SUN_DIRECTION: Vec3 = Vec3::new(0.55, 0.32, 0.77);
 /// Space behind the globe.
 pub const SPACE_COLOR: Color = Color::srgb(0.035, 0.04, 0.07);
 /// Fallback distance for bridge cameras before syncing to the globe camera.
@@ -187,24 +187,6 @@ pub fn selection_change(
         mode: next.mode,
         frames,
     })
-}
-
-/// How far the globe is from being interactive, for the loading UI (Task 10) and diagnostics.
-#[derive(Resource, Clone, Debug, PartialEq, Default)]
-pub enum GlobeRenderStatus {
-    /// The globe data is loading or its plate geometry is being built.
-    #[default]
-    LoadingData,
-    /// The plate geometry is ready and the scene is being assembled.
-    SettingUpScene,
-    /// The scene is staged while the loading UI draws the graphics message.
-    WaitingForGraphics,
-    /// The scene is ready; GPU assets and pipelines are being prepared.
-    PreparingGpu,
-    /// The first interactive globe frame has been drawn (at this frame count).
-    Interactive { first_frame: u32 },
-    /// Loading or rendering failed; the message is for the user.
-    Failed(String),
 }
 
 /// What the render world reports about pipeline preparation.
@@ -343,13 +325,6 @@ impl GlobeFeatures {
     }
 }
 
-/// Marks the camera that shows the globe. Globe flight (`crate::globe_flight`) drives it.
-///
-/// Its `Projection` has one owner: `globe_flight::fit_globe_projection` sets the field of view
-/// and the far plane. [`GlobeCameraSync`] only copies it to the bridge cameras.
-#[derive(Component)]
-pub struct GlobeCamera;
-
 /// The relief exaggeration the globe draws with (`GlobeParams.shape.y`): written each frame
 /// by globe flight from the fly's altitude (`globe_exaggeration`), applied to the surfaces in
 /// [`GlobeExaggerationSync`]. The CPU's own uses of `ELEVATION_EXAGGERATION` (ranking, the
@@ -367,11 +342,6 @@ impl Default for GlobeExaggeration {
 /// view for the age is applied (which rebuilds them). Whatever writes it runs before.
 #[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
 pub struct GlobeExaggerationSync;
-
-/// Marks the globe's sun. The region has its own (`crate::terrain::view::TerrainSun`), which
-/// must not steer the globe materials' sun direction.
-#[derive(Component)]
-pub struct GlobeSun;
 
 /// The system that copies the globe camera's `Transform` and projection to the bridge cameras.
 /// Anything that moves the globe camera runs before it, so the bridge views never lag a frame.

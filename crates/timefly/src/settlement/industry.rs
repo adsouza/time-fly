@@ -15,11 +15,11 @@ use timefly_core::{
     },
 };
 
-use super::{
-    survey::{CHUNK_M, Survey},
-    tiles::{Band, SITE_REACH_M, SettlementSource, SettlementTileKey},
-};
+use super::survey::{CHUNK_M, Survey};
+use super::tiles::{Band, SettlementSource, SettlementTileKey};
 use crate::geometry::Builder;
+use crate::scene::SHORE_HEIGHT_M;
+use crate::scene::SITE_REACH_M;
 
 /// A sawtooth hall and stack stand for an industrial-era works. Older uses keep their dated forms.
 pub(super) const FACTORY_FROM_CE: f64 = 1800.;
@@ -29,7 +29,6 @@ pub(super) const PIER_SHORE: u8 = 18;
 
 // Allow for water.wesl's distance-dependent depth bias in aerial views.
 // Surveyed land ends a step below the deck at the last wet triangle.
-pub(crate) const SHORE_HEIGHT_M: f32 = 2.;
 
 #[derive(Debug, PartialEq, Eq)]
 enum ShoreFace {

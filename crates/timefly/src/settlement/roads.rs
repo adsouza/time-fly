@@ -10,12 +10,11 @@ use timefly_core::{
     terrain::{blended_height_m, blended_surface_m, drawn_ground_m},
 };
 
-use super::{
-    survey::{CHUNK_M, Survey},
-    tiles::{SITE_REACH_M, SettlementSource, SettlementTileKey},
-};
+use super::survey::{CHUNK_M, Survey};
+use super::tiles::{SettlementSource, SettlementTileKey};
 use crate::geometry::Builder;
 use crate::railways::Clearance;
+use crate::scene::SITE_REACH_M;
 
 pub(super) mod columns;
 pub(super) mod concrete;

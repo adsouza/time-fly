@@ -16,14 +16,14 @@
 //!   motion ([`carry_motion`]) and a slow wind on real time, so the layers parallax and keep
 //!   streaming while a transition holds. Lit from the active world's sun with the painterly ramp
 //!   (lit where a wisp thins toward the sun, lavender-blue shade) and tinted by the era's sky
-//!   ([`crate::sky::sky_tint`]). The colour is display colour in both worlds: the globe camera
+//!   ([`crate::scene::sky_tint`]). The colour is display colour in both worlds: the globe camera
 //!   does not tone map and the region's tone-maps in each material, so the cloud does neither and
 //!   looks the same in each.
 //! - **Tilt-shift** ([`tilt_shift`], design §6): between densities 0.05 and 0.95 the top and
 //!   bottom bands of the cloud lose their fine octaves and soften.
 //! - **Warm pipelines.** It draws (at density 0, invisibly) while the globe prepares its GPU
 //!   assets behind the loading screen, and the region warm-up draws one too
-//!   (`crate::terrain::warmup`), so the first transition never waits for a pipeline in either
+//!   (`crate::warmup`), so the first transition never waits for a pipeline in either
 //!   camera.
 
 mod render;
@@ -44,14 +44,13 @@ use timefly_core::flight::chase::fly_scale;
 use timefly_core::region::biome::{BiomeClass, vegetation_era};
 
 use crate::creature::FlyPose;
-use crate::globe::{GlobeCamera, GlobeRenderStatus, GlobeSun, SUN_DIRECTION};
 use crate::render_origin::RenderOrigin;
-use crate::sky::{RegionSky, sky_tint};
-use crate::terrain::view::{REGION_SUN_COLOR, REGION_SUN_DIRECTION, RegionCamera, TerrainSun};
+use crate::scene::CLOUD_LAYER;
+use crate::scene::sky_tint;
+use crate::scene::{GlobeCamera, GlobeRenderStatus, GlobeSun, SUN_DIRECTION};
+use crate::scene::{REGION_SUN_COLOR, REGION_SUN_DIRECTION, RegionCamera, TerrainSun};
+use crate::sky::RegionSky;
 use crate::time::GlobeTime;
-
-/// The render layer the cloud draws on; the region and globe cameras both see it.
-pub const CLOUD_LAYER: usize = 7;
 
 /// `cloud.wesl`.
 pub const CLOUD_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e51");
@@ -201,7 +200,7 @@ impl Plugin for CloudPlugin {
     fn build(&self, app: &mut App) {
         let mut shaders = app.world_mut().resource_mut::<Assets<Shader>>();
         // The cloud imports the shared noise; whichever plugin builds first registers it.
-        crate::terrain::material::add_noise_shader(&mut shaders);
+        crate::scene::add_noise_shader(&mut shaders);
         let cloud = Shader::from_wesl(
             include_str!("../assets/shaders/cloud.wesl"),
             "embedded://timefly/cloud.wesl",
@@ -250,7 +249,7 @@ fn spawn_cloud(
         .spawn((
             Name::new("Cloud"),
             Cloud,
-            Mesh3d(meshes.add(crate::globe::mesh::fullscreen_triangle())),
+            Mesh3d(meshes.add(crate::scene::fullscreen_triangle())),
             MeshMaterial3d(material.clone()),
             Transform::IDENTITY,
             Visibility::Hidden,
@@ -513,8 +512,9 @@ mod tests {
     use timefly_core::flight::chase::fly_scale;
 
     use super::*;
-    use crate::globe::GlobeCamera;
-    use crate::terrain::view::{REGION_FOV_DEG, RegionCamera};
+    use crate::scene::GlobeCamera;
+    use crate::scene::RegionCamera;
+    use crate::terrain::view::REGION_FOV_DEG;
 
     /// The density a test asks for, raised each frame from `Update` like a transition would.
     #[derive(Resource, Default)]

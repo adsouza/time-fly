@@ -279,8 +279,8 @@ impl Car {
 
 /// Short sections follow the grade of the funicular without filling the
 /// space under its uphill end with a single upright box.
-pub(super) fn body(mesh: &Mesh) -> crate::plants::obstacles::mobile::Body {
-    crate::plants::obstacles::mobile::Body::grouped::<9>(mesh, |p| {
+pub(super) fn body(mesh: &Mesh) -> crate::scene::obstacles::mobile::Body {
+    crate::scene::obstacles::mobile::Body::grouped::<9>(mesh, |p| {
         let level = if p.y < 0.7 {
             0
         } else if p.y < 2.6 {

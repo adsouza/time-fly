@@ -43,7 +43,7 @@
 use std::sync::Arc;
 
 use bevy::asset::uuid_handle;
-use bevy::camera::visibility::{RenderLayers, VisibilityRange};
+use bevy::camera::visibility::RenderLayers;
 use bevy::light::NotShadowCaster;
 use bevy::mesh::MeshTag;
 use bevy::pbr::{ExtendedMaterial, MaterialExtension, MaterialPlugin};
@@ -54,7 +54,8 @@ use bevy::shader::ShaderRef;
 use bevy::transform::TransformSystems;
 
 use crate::render_origin::{RenderOrigin, RenderOriginSystems, add_render_origin};
-use crate::terrain::TERRAIN_LAYER;
+use crate::scene::ScatterRange;
+use crate::scene::TERRAIN_LAYER;
 
 /// `scatter.wesl`: the scatter's vertex and fragment shaders.
 pub const SCATTER_SHADER: Handle<Shader> = uuid_handle!("3c0b5d8e-21f4-4a7e-b0c6-9e5d71a42f18");
@@ -170,65 +171,6 @@ pub struct ScatterAnchor {
 #[derive(Component, Copy, Clone, Debug, PartialEq, Eq)]
 pub struct ScatterSlot {
     pub slot: u32,
-}
-
-/// How far from the camera a pool's slots draw: their [`VisibilityRange`].
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub enum ScatterRange {
-    /// From the camera out to this distance (m), cut off there: no dithered pipeline.
-    Abrupt(f32),
-    /// From `start_m` to `end_m` (m), fading in and out by Bevy's dither over `margin_m`
-    /// centred on each, so two LODs whose end and start meet share one crossfade band. A start
-    /// of 0 draws from the camera, with no fade in. A dithered range compiles the pipeline with
-    /// `VISIBILITY_RANGE_DITHER`, which the material's shader must apply (`plants.wesl`,
-    /// `scatter.wesl`).
-    Dithered {
-        start_m: f32,
-        end_m: f32,
-        margin_m: f32,
-    },
-}
-
-impl ScatterRange {
-    /// Bevy's range: for `Dithered`, margins `start_m ± margin_m / 2` and `end_m ± margin_m /
-    /// 2`. A start band may not reach behind the camera (start 0, or at least half the margin:
-    /// cut at 0 it would no longer be the band the nearer LOD's end shares) or into the end
-    /// band.
-    pub fn visibility_range(self) -> VisibilityRange {
-        match self {
-            ScatterRange::Abrupt(end_m) => VisibilityRange::abrupt(0.0, end_m),
-            ScatterRange::Dithered {
-                start_m,
-                end_m,
-                margin_m,
-            } => {
-                assert!(
-                    margin_m > 0.0 && start_m < end_m,
-                    "a dithered range needs a margin and a start before its end: {self:?}"
-                );
-                let half = 0.5 * margin_m;
-                assert!(
-                    start_m <= 0.0 || (start_m - half >= 0.0 && start_m + half <= end_m - half),
-                    "a dithered range's start band must lie between the camera and its end band: \
-                     {self:?}"
-                );
-                let start = if start_m <= 0.0 {
-                    0.0..0.0
-                } else {
-                    start_m - half..start_m + half
-                };
-                let range = VisibilityRange {
-                    start_margin: start,
-                    end_margin: end_m - half..end_m + half,
-                    use_aabb: false,
-                };
-                // An end so far out that the margin rounds away would make it abrupt, and the
-                // pipeline would lose the dither its shader expects.
-                assert!(!range.is_abrupt(), "{self:?} rounds to an abrupt range");
-                range
-            }
-        }
-    }
 }
 
 /// One kind's slot entities, its meshes and material, and how far it has got toward its set.
@@ -575,7 +517,7 @@ impl MaterialExtension for ScatterExtension {
 }
 
 /// A scatter material over `palette` with `look`, binding `water` (shared with the pipeline
-/// warm-up, `crate::terrain::warmup`, so its pipeline keys match).
+/// warm-up, `crate::warmup`, so its pipeline keys match).
 pub fn scatter_material(
     palette: &Handle<Image>,
     look: ScatterLook,
@@ -770,6 +712,7 @@ pub fn update_scatter_pools<M: Material>(
 #[cfg(test)]
 mod tests {
     use bevy::asset::AssetPlugin;
+    use bevy::camera::visibility::VisibilityRange;
 
     use super::*;
 

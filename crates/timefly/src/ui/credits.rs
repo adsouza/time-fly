@@ -5,8 +5,8 @@ use bevy::prelude::*;
 use bevy::ui_widgets::ScrollArea;
 
 use super::copyable::EscapeTakenByText;
-use super::fonts::FontRole;
 use super::{BlocksCamera, GUTTER_PX, TEXT_COLOR};
+use crate::scene::fonts::FontRole;
 
 /// The credits text, compiled in so it can never go missing.
 pub const CREDITS_TEXT: &str = include_str!("../../assets/credits.txt");
@@ -133,7 +133,7 @@ mod tests {
 
     #[test]
     fn the_heading_is_narrative_and_the_body_is_the_ui_font() {
-        use crate::ui::fonts::{FontRole, font_of};
+        use crate::scene::fonts::{FontRole, font_of};
         let mut app = app();
         assert_eq!(
             font_of(&mut app, CREDITS_TITLE),
@@ -220,7 +220,7 @@ mod tests {
         ] {
             assert!(CREDITS_TEXT.contains(needle), "credits.txt lacks {needle}");
         }
-        // Plain ASCII keeps the file simple to edit; the glyph-coverage test in `ui::fonts` is
+        // Plain ASCII keeps the file simple to edit; the glyph-coverage test in `ui/tests/fonts.rs` is
         // what checks the fonts can draw it.
         assert!(CREDITS_TEXT.is_ascii(), "credits.txt must be plain ASCII");
     }

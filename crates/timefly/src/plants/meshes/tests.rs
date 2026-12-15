@@ -6,6 +6,7 @@ use timefly_core::vegetation::kinds::{PlantKind, SizeClass};
 
 use super::*;
 use crate::plants::material::{PLANT_VERTEX_ATTRIBUTES, PlantPart, plant_part_of};
+use crate::scene::PlantLod;
 
 /// One part of a variant as plain vertex data.
 struct Part {
@@ -422,7 +423,7 @@ fn core_and_pools_agree_on_the_variant() {
             translation: Vec3::ZERO,
             scale: 1.0,
             yaw: 0.0,
-            tag: crate::plants::plant_tag(
+            tag: crate::scene::plant_tag(
                 timefly_core::region::biome::BiomeClass::HotDesert,
                 timefly_core::region::biome::VegetationEra::Modern,
                 seed,

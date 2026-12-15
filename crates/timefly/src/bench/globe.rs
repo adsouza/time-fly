@@ -45,8 +45,9 @@ use crate::bench::banner::{DetailQuery, MainQuery, spawn_bench_banner, write_ban
 use crate::diagnostics::SessionInfo;
 use crate::diagnostics::gpu_time::{GpuBenchmarkScope, GpuFrameMeasured, GpuFrameTime};
 use crate::globe::patches::{GlobePatches, PlatePatches};
-use crate::globe::{GlobeDebugView, GlobeFeatures, GlobeRenderStatus, GlobeScene};
+use crate::globe::{GlobeDebugView, GlobeFeatures, GlobeScene};
 use crate::globe_flight::{GlobeFlightSystems, GlobeLook};
+use crate::scene::GlobeRenderStatus;
 use crate::time::{GlobeTime, GlobeTimeWriter, TimeChangeCause, TimeChanged, nearest_stop};
 
 /// A place the bench holds over.

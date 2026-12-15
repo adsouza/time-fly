@@ -1,7 +1,7 @@
 //! Roads stream in after rail reservations. Keep supports in small meshes so
 //! only neighbours of a changed road chunk need another clearance check.
 use super::{bridge::Structure, urban::Support, *};
-use crate::settlement::RoadDecks;
+use crate::scene::RoadDecks;
 use bevy::camera::primitives::Aabb;
 
 #[derive(Component)]

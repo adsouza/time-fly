@@ -339,6 +339,13 @@ mod tests {
         }
     }
     #[test]
+    fn no_cuts_is_the_terrains_empty_buffer() {
+        let ours = Cuts::default().buffer(DVec2::ZERO);
+        let terrain = crate::terrain::material::no_rail_cuts();
+        assert_eq!(format!("{:?}", ours.data), format!("{:?}", terrain.data));
+    }
+
+    #[test]
     fn bed_follows_connected_track_in_both_directions() {
         for peak in [40., -40.] {
             let mut path = [edge(-500., 0., peak), edge(500., 0., peak)];

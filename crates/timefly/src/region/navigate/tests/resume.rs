@@ -9,7 +9,7 @@ use crate::application::snapshot::{
     CameraShot, ShotInputs, ShotRestore, ShotRestorePlugin, WindowShot, shot_pose,
 };
 use crate::diagnostics::session::UtcTime;
-use crate::globe::GlobeRenderStatus;
+use crate::scene::GlobeRenderStatus;
 use crate::ui::notices::DescendingCaptionText;
 
 /// The saved fly: low over the region, off its centre.

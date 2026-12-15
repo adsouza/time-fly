@@ -17,7 +17,7 @@
 //! | [`MAX_CLEARINGS`] | the rects: `cells = [cos yaw, sin yaw, lane width, strip width]` as `f32` bits (a plain clearing: lane 0, and `cells.w` 1 where its edge wanders, a landmark's, 2 along a wall's verge, 3 a city district's paved ground with its street code in `cells.z`, 4 a ringed temple city's rings, centred on its temple, 5 a bazaar street from its gateway to its end), `morph = [centre x, centre z, half x, half z]` |
 //!
 //! The window is [`CLEARING_BUCKETS`]² buckets of [`CLEARING_BUCKET_M`] round the camera,
-//! wider than the settlements' block range ([`crate::settlement::BUILDING_BLOCK_RANGE_M`]), so
+//! wider than the settlements' block range ([`crate::scene::BUILDING_BLOCK_RANGE_M`]), so
 //! the paint reads at most a bucket's few rects a pixel, and none outside the window.
 //!
 //! [`CLEARING_MARGIN_M`]: timefly_core::settlement::params::CLEARING_MARGIN_M
@@ -838,7 +838,7 @@ mod tests {
     /// camera whatever the camera's place within its bucket.
     #[test]
     fn the_window_covers_the_block_range() {
-        let range = f64::from(crate::settlement::BUILDING_BLOCK_RANGE_M);
+        let range = f64::from(crate::scene::BUILDING_BLOCK_RANGE_M);
         for c in [
             [0.0, 0.0],
             [999.0, -999.0],

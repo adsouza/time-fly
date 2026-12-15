@@ -5,7 +5,7 @@
 
 use bevy::prelude::*;
 
-use crate::ui::fonts::FontRole;
+use crate::scene::fonts::FontRole;
 
 /// The banner's root node.
 #[derive(Component)]

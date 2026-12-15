@@ -20,11 +20,12 @@ use timefly_core::region::biome::{BiomeClass, VegetationEra, palette};
 
 use super::material::{OceanMaterial, PlateMaterial, RecentGlobeMaterial};
 use super::water::water_strength;
-use super::{EARTH_RADIUS_KM, GlobeCamera, GlobeScene, GlobeSun, SUN_DIRECTION};
+use super::{EARTH_RADIUS_KM, GlobeScene};
 use crate::globe_flight::GlobeFlightState;
 use crate::hydro::HydroCache;
+use crate::scene::REGION_SUN_DIRECTION;
+use crate::scene::{GlobeCamera, GlobeSun, SUN_DIRECTION};
 use crate::terrain::material::canopy_cover;
-use crate::terrain::view::REGION_SUN_DIRECTION;
 use crate::time::{GlobeTime, nearest_stop};
 
 /// Texels per face side of the paint cube: about 39 km natively, finer than the 1° climate

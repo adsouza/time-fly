@@ -22,9 +22,10 @@ use super::material::SettlementMaterial;
 use super::pools::CapState;
 use super::tiles::{Band, SettlementTileKey, TileLayout, needed_settlement_tiles, tier_ranges};
 use super::*;
-use crate::plants::PlantView;
-use crate::plants::obstacles::BoxObstacles;
-use crate::terrain::TERRAIN_LAYER;
+use crate::scene::BUILDING_BLOCK_RANGE_M;
+use crate::scene::PlantView;
+use crate::scene::TERRAIN_LAYER;
+use crate::scene::obstacles::BoxObstacles;
 
 /// Mohenjo-daro, at the centre of the test region.
 fn mohenjo_daro() -> RenderDir {
@@ -162,10 +163,9 @@ fn surveyed_roads_follow_curvature_after_the_camera_flies_in() {
 #[test]
 fn flyover_obstacles_arrive_and_leave_with_the_drawn_chunk() {
     use crate::fly_camera::FlyState;
-    use crate::plants::{
-        PlantTiles,
-        obstacles::{self, NearObstacles, SurveyObstacles},
-    };
+    use crate::plants::PlantTiles;
+    use crate::plants::obstacles;
+    use crate::scene::obstacles::{NearObstacles, SurveyObstacles};
     let mut app = app(unbounded());
     app.init_asset::<StandardMaterial>()
         .init_resource::<PlantTiles>()

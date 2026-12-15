@@ -22,10 +22,10 @@ use timefly::bench::region::{
 };
 use timefly::bench::{bench_exit, record_summary};
 use timefly::data::{GlobeDataPlugin, GlobeLoadState};
-use timefly::globe::GlobeRenderStatus;
 use timefly::hydro::{HydroPlugin, HydroSettings};
 use timefly::region::navigate::RegionNavigationPlugin;
 use timefly::region::{GenMode, RegionPlugin, RegionSettings};
+use timefly::scene::GlobeRenderStatus;
 use timefly::terrain::{NoiseQuality, TerrainOptions};
 use timefly::time::TimePlugin;
 use timefly_core::hydrology::LatticeSizes;
@@ -546,9 +546,9 @@ fn a_failed_globe_ends_the_region_bench() {
 /// The low-flight bench's app: [`bench_app`] with the plants' and the rock's headless systems,
 /// their view at the fly as the terrain scene's camera would put it (M4 Task 13).
 fn low_bench_app(config: RegionBenchConfig) -> App {
-    use timefly::plants::tiles::PlantTileSystems;
     use timefly::plants::{PlantMaterial, add_headless_plant_systems};
     use timefly::scatter::ScatterMaterial;
+    use timefly::scene::PlantTileSystems;
     let mut app = bench_app(config);
     app.init_asset::<Mesh>()
         .init_asset::<PlantMaterial>()
@@ -619,7 +619,7 @@ fn plant_view_at_the_fly(
     region: Option<Res<timefly::region::ActiveRegion>>,
     fly: Option<Res<timefly::fly_camera::FlyState>>,
 ) {
-    use timefly::plants::PlantView;
+    use timefly::scene::PlantView;
     use timefly_core::terrain::LodSettings;
     match (region, fly) {
         (Some(region), Some(fly)) => commands.insert_resource(PlantView {
@@ -938,12 +938,14 @@ fn bench_coast_runs_follow_real_coasts() {
 #[ignore = "needs the real bake and tiles"]
 fn plant_tiles_after_a_hops_fast_drop() {
     use bevy::math::{DVec2, DVec3};
-    use timefly::plants::tiles::{PlantTiles, PlantView, web_plant_budget};
-    use timefly::plants::{PlantMaterial, PlantSettings, PlantTier, add_headless_plant_systems};
+    use timefly::plants::tiles::{PlantTiles, web_plant_budget};
+    use timefly::plants::{PlantMaterial, PlantSettings, add_headless_plant_systems};
     use timefly::region::launch::launch_request;
     use timefly::region::navigate::return_step_m;
     use timefly::region::{ActiveRegion, RegionState};
     use timefly::scatter::ScatterMaterial;
+    use timefly::scene::PlantTier;
+    use timefly::scene::PlantView;
     use timefly_core::terrain::LodSettings;
     use timefly_core::vegetation::kinds::SizeClass;
 

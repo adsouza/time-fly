@@ -14,8 +14,9 @@ use bevy::render::mesh::{RenderMesh, RenderMeshBufferInfo};
 use bevy::render::render_asset::RenderAssets;
 use bevy::render::{Extract, ExtractSchedule, Render, RenderApp, RenderSystems};
 
-use crate::globe::{BridgeCamera, GlobeCamera, GlobeRenderStatus};
-use crate::terrain::view::RegionCamera;
+use crate::globe::BridgeCamera;
+use crate::scene::RegionCamera;
+use crate::scene::{GlobeCamera, GlobeRenderStatus};
 
 use super::fps::FPS_REFRESH_S;
 

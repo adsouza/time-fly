@@ -8,17 +8,13 @@ mod raptor;
 
 use super::attention::{Response, Style};
 use crate::geometry::{Builder, oval, taper};
-use crate::plants::{
-    PlantTiles, PlantView,
-    material::{SWAY_AMPLITUDE, sway_offset},
-    meshes::perch_ring,
-    tiles::{PlantAssets, PlantTileSystems},
-};
-use crate::{
-    render_origin::{RenderOrigin, RenderOriginSystems},
-    ships::shade_floor_emissive,
-    terrain::TERRAIN_LAYER,
-};
+use crate::plants::PlantTiles;
+use crate::plants::material::{SWAY_AMPLITUDE, sway_offset};
+use crate::plants::meshes::perch_ring;
+use crate::plants::tiles::PlantAssets;
+use crate::render_origin::{RenderOrigin, RenderOriginSystems};
+use crate::scene::{PlantTileSystems, PlantView};
+use crate::scene::{TERRAIN_LAYER, shade_floor_emissive};
 use bevy::{
     camera::visibility::{RenderLayers, VisibilityRange},
     math::DVec3,
@@ -254,7 +250,7 @@ fn setup(
                      slots: std::ops::Range<usize>,
                      fade: std::ops::Range<f32>| {
         let body = (!matches!(part, Part::Branch | Part::Nest | Part::Fork))
-            .then(|| super::animal_body(&mesh));
+            .then(|| crate::scene::obstacles::mobile::animal_body(&mesh));
         let mesh = meshes.add(mesh);
         let paint = materials.add(StandardMaterial {
             base_color: colour,

@@ -2,6 +2,7 @@
 //! drawn as scatter instances round the fly.
 use super::*;
 use crate::fly_camera::FlyState;
+use crate::scene::BOULDER_SHADE_FLOOR;
 use bevy::math::DVec2;
 use timefly_core::maritime::sea_ice::{self, Floe, LIMIT, STEP, hash, region_has_ice, rise_m};
 

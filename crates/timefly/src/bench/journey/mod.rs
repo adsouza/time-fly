@@ -113,11 +113,11 @@ use crate::diagnostics::SessionInfo;
 use crate::diagnostics::gpu_time::{GpuBenchmarkScope, GpuFrameMeasured, GpuFrameTime};
 use crate::flight_input::{CLIMB_RANGE, FlightAxes, FlightInputSystems, FlightIntent};
 use crate::fly_camera::{FlyState, MAX_SPEED_MPS};
-use crate::globe::GlobeRenderStatus;
 use crate::globe_flight::GlobeFlightState;
 use crate::hydro::HydroPassFinished;
 use crate::region::navigate::{NavPhase, Navigation, NavigationSystems, World};
 use crate::region::{ActiveRegion, RegionGenerated, RegionState, RegionSystems};
+use crate::scene::GlobeRenderStatus;
 use crate::terrain::{NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainOptions};
 use crate::time::{GlobeTime, GlobeTimeWriter, TimeChangeCause, TimeChanged, key_step};
 

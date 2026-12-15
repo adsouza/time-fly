@@ -19,7 +19,7 @@ use bevy::image::{CompressedImageFormats, ImageSampler, ImageType};
 use bevy::prelude::*;
 
 use super::status::StatusOverlay;
-use crate::globe::GlobeRenderStatus;
+use crate::scene::GlobeRenderStatus;
 
 /// The splash JPEG.
 pub const SPLASH_JPG: &[u8] = include_bytes!("../../images/splash.jpg");

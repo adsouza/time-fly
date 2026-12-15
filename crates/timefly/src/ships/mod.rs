@@ -71,12 +71,13 @@ use timefly_core::worldgen::generate::{RegionGrid, RegionSpec};
 use crate::fly_camera::FlyState;
 use crate::hydro::{HydroCache, HydroStatus};
 use crate::landuse::LandUse;
-use crate::plants::PlantView;
-use crate::plants::obstacles::{MovingObstacles, OBSTACLE_REACH_M};
 use crate::region::RegionSnapshotChanged;
 use crate::render_origin::RenderOrigin;
-use crate::terrain::TERRAIN_LAYER;
-use crate::terrain::view::RegionCamera;
+use crate::scene::PlantView;
+use crate::scene::RegionCamera;
+use crate::scene::TERRAIN_LAYER;
+use crate::scene::obstacles::{MovingObstacles, OBSTACLE_REACH_M};
+use crate::scene::shade_floor_emissive;
 use crate::water::water_pull_m;
 
 /// Whether `v` sails at `age`: its era holds the age and its type has a kit ([`kits::kit`]).
@@ -107,17 +108,6 @@ pub const WAKE_LIFT_M: f32 = 0.04;
 /// The share of the light on the sail that passes through the cloth (Bevy's diffuse
 /// transmission): its shaded face shows the sun through it.
 pub const SAIL_TRANSMISSION: f32 = 0.4;
-
-/// The light a boat's face shows with no sun on it: its colour times the shade floor that the
-/// boulders, plants and settlements keep (exposure applied, so the emissive's alpha is 0 and
-/// Bevy doesn't scale it by the exposure again). Without it the hull's and cabin's faces turned
-/// from the sun drew near-black (the boat renders of 2026-12-04).
-pub fn shade_floor_emissive(colour: Color) -> LinearRgba {
-    let floor =
-        crate::boulders::BOULDER_SHADE_FLOOR * crate::terrain::view::full_sun_illumination();
-    let c = colour.to_linear();
-    LinearRgba::new(c.red * floor, c.green * floor, c.blue * floor, 0.0)
-}
 
 /// A render-space point `at` dropped by the Earth's curvature for its horizontal distance from
 /// a camera at `camera`, as the terrain, the water and the settlements drop in their shaders.
@@ -396,7 +386,6 @@ pub struct ShipsPlugin;
 impl Plugin for ShipsPlugin {
     fn build(&self, app: &mut App) {
         add_headless_ship_systems(app);
-        crate::wildlife::aquatic::install(app);
     }
 }
 

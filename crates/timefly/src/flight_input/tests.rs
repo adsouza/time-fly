@@ -5,8 +5,8 @@ use bevy::time::TimeUpdateStrategy;
 use bevy::window::WindowResolution;
 
 use crate::diagnostics::DiagnosticsContext;
-use crate::globe::GlobeCamera;
 use crate::globe_flight::{GlobeFlightPlugin, GlobeFlightState, GlobeLook};
+use crate::scene::GlobeCamera;
 
 use super::*;
 use TouchPhase::{Canceled, Ended, Moved, Started};

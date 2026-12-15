@@ -63,7 +63,8 @@ use timefly_core::worldgen::generate::{Field, RegionGrid};
 
 use super::view::ViewRanges;
 
-use super::view::REGION_SUN_DIRECTION;
+use crate::scene::REGION_SUN_DIRECTION;
+use crate::scene::add_noise_shader;
 
 /// `terrain.wesl`: the main-pass vertex and fragment shaders.
 pub const TERRAIN_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e11");
@@ -73,8 +74,6 @@ pub const TERRAIN_PREPASS_SHADER: Handle<Shader> =
 /// `terrain_cdlod.wesl`: the shared CDLOD vertex math (imported by the two above).
 pub const TERRAIN_CDLOD_SHADER: Handle<Shader> =
     uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e13");
-/// `noise.wesl`: the shared lattice noise (Task 2), imported as `package::noise`.
-pub const NOISE_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e14");
 /// `snowline.wesl`: the snowline (`snowline_m`), imported as `package::snowline`.
 pub const SNOWLINE_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e15");
 
@@ -193,7 +192,7 @@ pub struct TerrainLook {
     /// Passed here rather than read from Bevy's light list, whose order is not guaranteed.
     pub sun: Vec4,
     /// `x`: how far from the camera the canopy floor darkens (m) and `y`: the band it fades out
-    /// over ([`canopy_floor_range`](crate::plants::tiles::canopy_floor_range): the shrubs' range
+    /// over ([`canopy_floor_range`](crate::scene::canopy_floor_range): the shrubs' range
     /// and crossfade band in this build's tier, ruling R5-6); `z`: the era has forests; `w`: the
     /// city roofscape takes the present-day palette ([`super::metro_roofscape`]).
     pub plants: Vec4,
@@ -266,7 +265,7 @@ pub fn terrain_look(
         }),
         plants: {
             let (range, band) =
-                crate::plants::tiles::canopy_floor_range(crate::plants::PlantTier::current());
+                crate::scene::canopy_floor_range(crate::scene::PlantTier::current());
             Vec4::new(range, band, 0.0, 0.0)
         },
     }
@@ -408,7 +407,7 @@ pub fn feature_rows(grid: &timefly_core::region::grid::RegionGrid) -> Vec<[f32; 
         rows.extend_from_slice(survey);
     }
     // The trailer indexes the streamed roof atlas and the geothermal surveys.
-    let basins = crate::volcano::GeyserClearings::new(grid.spec).append(&mut rows);
+    let basins = crate::scene::GeyserClearings::new(grid.spec).append(&mut rows);
     rows.push([0., basins, 0., 0.]);
     rows
 }
@@ -1213,14 +1212,10 @@ impl MaterialExtension for TerrainExtension {
     }
 }
 
-/// Adds the shared noise module (`noise.wesl`), which the terrain, the sea and the cloud import.
-/// Idempotent: each plugin that imports it calls this, so plugin order does not matter.
-pub fn add_noise_shader(shaders: &mut Assets<Shader>) {
-    let noise = Shader::from_wesl(
-        include_str!("../../assets/shaders/noise.wesl"),
-        "embedded://timefly/noise.wesl",
-    );
-    let _ = shaders.insert(NOISE_SHADER.id(), noise);
+/// The rail-cut buffer of a region with no cuts: the header row alone, zero bins (the layout the
+/// railways write when a region has cuts, `railways::mountain::Cuts::buffer`).
+pub fn no_rail_cuts() -> ShaderBuffer {
+    ShaderBuffer::new(vec![[0f32; 4]], RenderAssetUsages::RENDER_WORLD)
 }
 
 /// Adds the embedded terrain shaders to the shader assets, so the terrain renders from any

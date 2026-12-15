@@ -23,11 +23,11 @@ use bevy::ui_widgets::{
 use timefly_core::deep_time::{YearsBp, format_years_bp, slider_to_years, years_to_slider};
 
 use super::credits::CreditsOpen;
-use super::fonts::FontRole;
 use super::{BlocksCamera, GUTTER_PX, PANEL_COLOR, TEXT_COLOR};
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 use crate::region::RegionState;
 use crate::region::navigate::{TimeSelectionRequested, TimeSelectionSystems, slider_snaps};
+use crate::scene::fonts::FontRole;
 use crate::time::{GlobeTime, TimeChangeCause, nearest_stop};
 
 /// Opacity of the idle UI.
@@ -621,7 +621,7 @@ mod tests {
 
     #[test]
     fn the_era_title_is_narrative_and_the_captions_are_the_ui_font() {
-        use crate::ui::fonts::{FontRole, font_of};
+        use crate::scene::fonts::{FontRole, font_of};
         let mut app = app();
         let world = app.world_mut();
         let title: Vec<FontSource> = world

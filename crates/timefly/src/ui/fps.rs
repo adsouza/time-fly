@@ -11,11 +11,11 @@ use bevy::window::PrimaryWindow;
 use crate::terrain::NoiseQuality;
 use crate::terrain::render_scale::{RenderScale, ScaledView};
 
-use super::fonts::FontRole;
 use super::polygons::{PolygonCount, add_polygon_count};
 use super::{
     CORNER_BUTTON_PX, CORNER_GAP_PX, GUTTER_PX, HUD_READOUT_COLOR, TEXT_COLOR, hud_readout_node,
 };
+use crate::scene::fonts::FontRole;
 
 /// Seconds of real time each shown rate averages over (and how often it changes).
 pub const FPS_REFRESH_S: f32 = 0.5;
@@ -293,7 +293,7 @@ mod tests {
 
     #[test]
     fn every_readout_row_uses_the_readout_font() {
-        use crate::ui::fonts::FontRole;
+        use crate::scene::fonts::FontRole;
         let mut app = App::new();
         app.add_plugins((MinimalPlugins, FpsOverlayPlugin));
         app.update();
