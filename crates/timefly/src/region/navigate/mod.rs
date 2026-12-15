@@ -184,16 +184,35 @@ pub struct ResumeDescent {
     pub to: GlobeFlight,
     /// 0 to 1 ([`timefly_core::flight::resume::descent_progress`]).
     pub progress: f64,
+    /// The progress where the descent holds, just above the cloud, until the region is in
+    /// ([`timefly_core::flight::resume::hold_progress`]).
+    pub hold: f64,
+    /// The progress when the region came in: the rest of the descent goes from there.
+    pub loaded_at: Option<f64>,
     /// Real seconds since the descent began (the caption waits [`CAPTION_DELAY_S`]).
     pub elapsed_s: f64,
     /// The region's fly as saved: where the swap puts it.
     pub fly: FlyState,
 }
 
-/// Whether a resumed flight (`resuming`) waits in the opaque cloud (`density`) for its region
-/// with its caption up (`caption`): the caption then shows centred, over the dive's hourglass.
-pub fn resume_held(caption: bool, resuming: bool, density: f32) -> bool {
-    caption && resuming && density >= 1.0 - 1e-3
+impl ResumeDescent {
+    /// Whether the descent has outlasted its pace and its region is still not in
+    /// ([`timefly_core::flight::resume::descent_overdue`]).
+    pub fn overdue(&self) -> bool {
+        self.loaded_at.is_none()
+            && timefly_core::flight::resume::descent_overdue(
+                self.elapsed_s,
+                timefly_core::flight::resume::resume_descent_s(),
+            )
+    }
+}
+
+/// Whether a resumed flight (`resuming`) has outlasted its descent's pace (`overdue`,
+/// [`timefly_core::flight::resume::descent_overdue`]) and still waits for its region, with its
+/// caption up (`caption`): the caption then shows centred, over the dive's hourglass, while the
+/// descent eases on above the cloud.
+pub fn resume_held(caption: bool, resuming: bool, overdue: bool) -> bool {
+    caption && resuming && overdue
 }
 
 /// Whether a region entry (`Some(fallback)`, this frame's or one held from before) swaps in
@@ -995,7 +1014,11 @@ fn navigate(
         motion,
         clouded: nav.density > 0.0,
         resuming: resume_caption.is_some(),
-        resume_held: resume_held(show_caption, resume_caption.is_some(), nav.density),
+        resume_held: resume_held(
+            show_caption,
+            resume_caption.is_some(),
+            world.resume.as_deref().is_some_and(ResumeDescent::overdue),
+        ),
     });
 }
 
@@ -1027,8 +1050,8 @@ pub struct NavigationNotices {
     pub clouded: bool,
     /// A resumed flight descends to its saved place: the caption names it.
     pub resuming: bool,
-    /// A resumed flight has descended into the opaque cloud and waits there for its region:
-    /// its line shows centred, with the dive's hourglass.
+    /// A resumed flight has outlasted its descent's pace and still waits for its region (the
+    /// descent eases on above the cloud): its line shows centred, with the dive's hourglass.
     pub resume_held: bool,
 }
 

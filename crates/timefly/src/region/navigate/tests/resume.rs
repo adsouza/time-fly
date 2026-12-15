@@ -213,15 +213,16 @@ fn assert_resumed(app: &App, seen: &[Seen]) {
     assert!(to.dir.angle_between(dir.0) < 1e-6);
 }
 
-/// A region slower than the descent: the descent ends in the cloud and waits there, the caption
-/// naming the place, until the region is in.
+/// A region slower than the descent's pace (the owner, 2026-12-15: a descent that ended and
+/// then waited in the cloud felt like waiting twice): the descent eases on above the cloud, the
+/// caption naming the place, and goes down through the cloud only once the region is in.
 #[test]
-fn a_resume_descends_to_the_saved_place_and_waits_in_the_cloud() {
+fn a_late_region_keeps_the_descent_going_above_the_cloud_until_it_is_in() {
     let mut app = resume_app(80);
     let seen = run(&mut app, 200);
     assert_resumed(&app, &seen);
     let swap = swap_frame(&seen);
-    assert!(swap > 70, "swapped at {swap}");
+    assert!(swap > 80, "swapped at {swap}");
     // The caption names the place from a second into the descent (which starts once the globe
     // is up and the region asked for), until the swap; never the plain "Descending...".
     let captions: Vec<_> = seen[..swap].iter().map(|s| s.4.as_deref()).collect();
@@ -236,21 +237,31 @@ fn a_resume_descends_to_the_saved_place_and_waits_in_the_cloud() {
             .all(|c| *c == Some(RESUME_CAPTION_TEXT)),
         "{captions:?}"
     );
-    // Held at the bottom of the descent, in the opaque cloud, for the last seconds.
+    // Until the region is in, the view stays clear of the cloud and keeps going down.
+    let waiting = &seen[..80];
+    assert!(waiting.iter().all(|s| s.2 == 0.0), "{waiting:?}");
+    assert!(
+        waiting.windows(2).all(|w| w[1].1 < w[0].1),
+        "{:?}",
+        waiting.iter().map(|s| s.1).collect::<Vec<_>>()
+    );
+    // Close above the cloud by then.
+    assert!(waiting[79].1 < 1.5 * CLOUD_TOP_KM, "{:?}", waiting[79]);
+    // Then down through the cloud within about a second, never waiting at its bottom.
+    assert!(swap <= 80 + 14, "swapped at {swap}");
     let held = seen[..swap]
         .iter()
         .filter(|s| s.1 == DIVE_ALTITUDE_KM && s.2 == 1.0)
         .count();
-    assert!(held > 20, "{held}");
-    // There the caption is the centred line, over the hourglass; above the cloud, no hourglass.
-    for s in &seen[..swap] {
-        assert!(
-            !s.5 || (s.2 > 0.99 && s.4.as_deref() == Some(RESUME_CAPTION_TEXT)),
-            "{s:?}"
-        );
-        assert!(s.5 || s.1 > DIVE_ALTITUDE_KM || s.2 < 1.0, "{s:?}");
+    assert!(held <= 3, "{held}");
+    // Once the descent outlasts its pace, the caption is the centred line over the hourglass,
+    // while the globe is still in view; not before.
+    let pace = (timefly_core::flight::resume::RESUME_DESCENT_S_NATIVE * 10.0) as usize;
+    for (k, s) in seen[..swap].iter().enumerate() {
+        assert!(!s.5 || k + 2 >= pace, "{k}: {s:?}");
+        assert!(!s.5 || s.4.as_deref() == Some(RESUME_CAPTION_TEXT), "{s:?}");
     }
-    assert!(seen[..swap].iter().filter(|s| s.5).count() > 20);
+    assert!(seen[..80].iter().filter(|s| s.5).count() > 15);
 }
 
 /// A region ready early: the rest of the descent takes about a second, then it swaps.
