@@ -9,6 +9,12 @@ const DOME_SIDES: usize = 12;
 const DOME_LATITUDES: [f32; 4] = [0., 32., 62., 84.];
 /// An onion dome's rings: (radius as a share of its neck's, height as a share of its rise).
 const ONION_PROFILE: [(f32, f32); 4] = [(1., 0.), (1.22, 0.3), (0.72, 0.7), (0., 1.)];
+/// An eaves' soffit: where it meets the walls (its inner edge, a share of the eaves' width
+/// across x and z; within a hall's 0.8 by 0.74 and a castle keep's storeys' 0.77), and how far
+/// up the roof's first slope it rises there (a share of that slope's height, under the roof's
+/// top surface at that edge).
+const SOFFIT_IN: [f32; 2] = [0.76, 0.7];
+const SOFFIT_RISE: f32 = 0.4;
 
 impl Builder {
     fn block(&mut self, p: [f32; 3], size: [f32; 3], part: Part) {
@@ -102,9 +108,31 @@ impl Builder {
             self.polygon(&ring(rings[R - 1]), part, false);
         }
     }
+    /// A hipped roof on eaves `w` wide at `y`, its slope bending at a third of the way up to a
+    /// ridge `ridge` long at `top`. Its underside is a soffit ([`SOFFIT_IN`], [`SOFFIT_RISE`]) of
+    /// the wall's finish rising from the eaves' edge to within the walls, as rafters do, not a
+    /// flat sheet of tiles over the whole footprint: from the ground that read as a dark
+    /// ceiling over the street (the owner's Chengdu shot, 2026-12-15).
     fn eaves(&mut self, w: f32, y: f32, top: f32, ridge: f32) {
         let bend = y + (top - y) * 0.32;
-        self.hip([w, w], [w * 0.59, w * 0.48], y, bend, Roof);
+        let ring = |[a, d]: [f32; 2], h| {
+            [[a, d], [a, -d], [-a, -d], [-a, d]].map(|[x, z]| Vec3::new(x / 2., h, z / 2.))
+        };
+        let lo = ring([w, w], y);
+        let hi = ring([w * 0.59, w * 0.48], bend);
+        let inner = ring(
+            [w * SOFFIT_IN[0], w * SOFFIT_IN[1]],
+            y + (bend - y) * SOFFIT_RISE,
+        );
+        for i in 0..4 {
+            let j = (i + 1) % 4;
+            self.polygon(&[lo[i], lo[j], hi[j], hi[i]], Roof, false);
+            self.polygon(&[lo[i], inner[i], inner[j], lo[j]], Wall, false);
+        }
+        self.polygon(&hi, Roof, false);
+        let mut ceiling = inner;
+        ceiling.reverse();
+        self.polygon(&ceiling, Wall, false);
         self.hip(
             [w * 0.61, w * 0.50],
             [ridge, 0.045],

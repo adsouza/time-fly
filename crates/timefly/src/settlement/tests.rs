@@ -1072,6 +1072,93 @@ fn a_citys_citadel_buildings_stand_on_its_mound() {
     assert!(on >= 10, "{on}");
 }
 
+/// A hall's roof overhangs its walls (the eaves), and the fly flies in under the eaves up to the
+/// walls: its colliders are the walls up to the eaves' underside and the roof above it, not one
+/// box over the whole footprint (the owner's Chengdu shot, 2026-12-15: the fly stopped in the
+/// air short of a house's wall).
+#[test]
+fn the_fly_reaches_a_halls_walls_under_its_eaves() {
+    use super::meshes::{eaves, regional_index};
+    use super::tiles::PlacedBuilding;
+    use timefly_core::settlement::{
+        Building, KitId, MaterialId, OrientedRect, architecture::Design,
+    };
+    let mut halls = 0;
+    for &design in Design::ALL {
+        let mesh = regional_index(design);
+        let b = PlacedBuilding {
+            building: Building {
+                footprint: OrientedRect {
+                    centre: [7., 9.],
+                    half: [9., 6.],
+                    yaw: 0.77,
+                },
+                height_m: 8.,
+                form: design.form(),
+                material: MaterialId(3),
+            },
+            ground_m: 50.,
+            seed: 1,
+            kit: KitId(0),
+            mesh,
+            platform_base_m: None,
+            stone_platform: false,
+            temperate: true,
+            band: Band::Any,
+        };
+        let world = super::meshes::building_transform(&b.building, b.ground_m);
+        let blocked = |x, y, z| {
+            b.obstacles()
+                .any(|o| o.holds(world.transform_point(Vec3::new(x, y, z)).as_dvec3(), 0.))
+        };
+        let gated = matches!(
+            design,
+            Design::Torii
+                | Design::SplitGate
+                | Design::PalaceGate
+                | Design::Gatehouse
+                | Design::Pylon
+                | Design::BallCourt
+                | Design::Stockyard
+                | Design::Aqueduct
+                | Design::Factory
+        );
+        let Some(e) = eaves(mesh).filter(|_| !gated) else {
+            continue;
+        };
+        halls += 1;
+        let [wx, wz] = e.walls_half;
+        let low = e.underside / 2.;
+        // Within the walls and in the roof: solid.
+        assert!(blocked(0., low, 0.), "{design:?} {e:?}");
+        assert!(blocked(0., (e.underside + 1.) / 2., 0.), "{design:?} {e:?}");
+        assert!(blocked(0.49, e.underside + 0.01, 0.49), "{design:?} {e:?}");
+        // Under the eaves beside the walls, wherever they stand in: open.
+        if wx < 0.48 {
+            assert!(!blocked((wx + 0.5) / 2., low, 0.), "{design:?} {e:?}");
+        }
+        if wz < 0.48 {
+            assert!(!blocked(0., low, (wz + 0.5) / 2.), "{design:?} {e:?}");
+        }
+    }
+    // The Chinese house, the Japanese and Korean houses, the halls and the pagodas.
+    for design in [
+        Design::ChineseHouse,
+        Design::Minka,
+        Design::Hanok,
+        Design::Palace,
+        Design::TempleHall,
+        Design::Pagoda,
+    ] {
+        let e = eaves(regional_index(design)).unwrap_or_else(|| panic!("{design:?}"));
+        assert!(
+            e.walls_half[0] <= 0.41 && e.walls_half[1] <= 0.41,
+            "{design:?} {e:?}"
+        );
+    }
+    assert!(halls >= 6, "{halls}");
+}
+
 #[test]
 fn regional_gates_leave_a_flight_path() {
     use super::tiles::PlacedBuilding;

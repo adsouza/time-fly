@@ -257,6 +257,73 @@ pub fn height_scale(mesh: u16) -> f32 {
         1.0
     }
 }
+/// Where a regional form's roof overhangs its walls ([`eaves`]): the walls' half extents at
+/// the ground (shares of the unit footprint, at most ½ on each axis), and the lowest point of
+/// anything beyond them (a share of the height): the eaves' underside.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Eaves {
+    pub walls_half: [f32; 2],
+    pub underside: f32,
+}
+
+/// The eaves of mesh `mesh` (an index in [`MESHES`]), read off the regional form's mesh itself
+/// so its colliders follow what is drawn: `None` for the other forms, and where the walls reach
+/// the footprint's edges or something stands beyond them on the ground.
+pub fn eaves(mesh: u16) -> Option<Eaves> {
+    static EAVES: std::sync::OnceLock<Vec<Option<Eaves>>> = std::sync::OnceLock::new();
+    let regional = BASE_MESHES.len()..usize::from(LOW_RISE_MESH);
+    EAVES
+        .get_or_init(|| {
+            Design::ALL
+                .iter()
+                .map(|&design| eaves_of(&regional::mesh(design)))
+                .collect()
+        })
+        .get(usize::from(mesh).checked_sub(regional.start)?)
+        .copied()
+        .flatten()
+}
+
+/// [`eaves`] of one unit form.
+fn eaves_of(mesh: &Mesh) -> Option<Eaves> {
+    use bevy_mesh::VertexAttributeValues::{Float32x3, Float32x4};
+    let (Some(Float32x3(positions)), Some(Float32x4(colours))) = (
+        mesh.attribute(Mesh::ATTRIBUTE_POSITION),
+        mesh.attribute(Mesh::ATTRIBUTE_COLOR),
+    ) else {
+        return None;
+    };
+    // A wall's foot: within a hair of the ground.
+    let foot = positions
+        .iter()
+        .zip(colours)
+        .filter(|(p, c)| p[1] < 1e-3 && (c[0] * 255.0).round() as u8 == Part::Wall as u8);
+    let walls_half = foot.fold(None, |half: Option<[f32; 2]>, (p, _)| {
+        let [x, z] = half.unwrap_or([0.0; 2]);
+        Some([x.max(p[0].abs()), z.max(p[2].abs())])
+    })?;
+    if walls_half.iter().all(|&h| h > 0.5 - EAVES_MIN_OVERHANG) {
+        return None;
+    }
+    let beyond =
+        |p: &&[f32; 3]| p[0].abs() > walls_half[0] + 1e-4 || p[2].abs() > walls_half[1] + 1e-4;
+    let underside = positions
+        .iter()
+        .filter(beyond)
+        .map(|p| p[1])
+        .fold(f32::INFINITY, f32::min);
+    (underside.is_finite() && underside > EAVES_MIN_CLEARANCE).then_some(Eaves {
+        walls_half,
+        underside,
+    })
+}
+
+/// The least overhang (a share of the footprint's side, on one axis at least) and clearance
+/// under it (a share of the height) that [`eaves`] counts: less is the thickness of a wall's
+/// render or a step, not room for the fly.
+const EAVES_MIN_OVERHANG: f32 = 0.02;
+const EAVES_MIN_CLEARANCE: f32 = 0.1;
+
 /// Share of each side left open. The mesh and the four collision wings use the same value.
 pub fn courtyard_share(mesh: u16) -> Option<f32> {
     match MESHES[usize::from(mesh)] {

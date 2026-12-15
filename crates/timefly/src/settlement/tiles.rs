@@ -242,6 +242,9 @@ impl PlacedBuilding {
     }
 
     /// Its colliders: a box over its footprint from its base to its top, and its platform's.
+    /// A hall whose roof overhangs its walls ([`super::meshes::eaves`]) has two instead: its
+    /// walls up to the eaves' underside and its roof over the whole footprint above that, so
+    /// the fly reaches the walls under the eaves.
     /// A mesh with a courtyard ([`courtyard_share`]) has four, one per wing of rooms, so its
     /// courtyard stays open to the sky as drawn. That goes by the mesh, not the layout's form:
     /// a kit may draw the courtyard house's role as a hut, which is roofed over its middle.
@@ -278,6 +281,15 @@ impl PlacedBuilding {
         let brownstone = self.building.form == Design::Brownstone.form();
         let stilts = super::meshes::MESHES[usize::from(self.mesh)] == "stilt_house";
         let aqueduct = self.mesh == super::meshes::regional_index(Design::Aqueduct);
+        // A hall whose roof overhangs its walls: the walls below its eaves, the roof above
+        // ([`super::meshes::eaves`]). Every other form fills its footprint up to its top.
+        let eaves = super::meshes::eaves(self.mesh).filter(|_| {
+            !(stilts || aqueduct || brownstone || passage.is_some())
+                && courtyard_share(self.mesh).is_none()
+                && ![Design::Stockyard, Design::Factory]
+                    .into_iter()
+                    .any(|d| self.mesh == super::meshes::regional_index(d))
+        });
         let parts = if stilts {
             use super::meshes::{STILT_POST, STILT_POST_INSET};
             let side = f64::from(STILT_POST);
@@ -308,6 +320,13 @@ impl PlacedBuilding {
                 Some(([hx * mid, 0.0], [hx * wing, hz * k])),
                 Some(([-hx * mid, 0.0], [hx * wing, hz * k])),
             ]
+        } else if let Some(e) = eaves {
+            // The walls alone up to the eaves' underside: the fly reaches them under the eaves.
+            let half = [
+                hx * 2.0 * f64::from(e.walls_half[0]),
+                hz * 2.0 * f64::from(e.walls_half[1]),
+            ];
+            [Some(([0.0, 0.0], half)), None, None, None]
         } else {
             [Some(([0.0, 0.0], f.half)), None, None, None]
         };
@@ -331,6 +350,8 @@ impl PlacedBuilding {
             h * 0.78
         } else if factory {
             h * super::meshes::FACTORY_ROOF
+        } else if let Some(e) = eaves {
+            h * e.underside
         } else {
             h
         };
@@ -360,6 +381,19 @@ impl PlacedBuilding {
         } else {
             passage.filter(|p| p.3 < 1.).map(|p| (p.3, 1.))
         };
+        // The roof over the whole footprint, from the eaves' underside up.
+        let canopy = eaves.map(|e| {
+            let half = h * (1. - e.underside) / 2.;
+            Obstacle::OrientedBox {
+                centre_m: DVec3::new(
+                    f.centre[0],
+                    f64::from(self.ground_m + h - half),
+                    f.centre[1],
+                ),
+                half_m: Vec3::new(hx as f32, half, hz as f32),
+                yaw: f.yaw as f32,
+            }
+        });
         let lintel = overhead.map(|(bottom, depth)| {
             let half = h * (1. - bottom) / 2.;
             Obstacle::OrientedBox {
@@ -402,6 +436,7 @@ impl PlacedBuilding {
             .chain(stoop)
             .chain(stack)
             .chain(lintel)
+            .chain(canopy)
             .chain(platform)
     }
 }
