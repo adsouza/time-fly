@@ -3,7 +3,7 @@
 //! an area; where none was signed the peoples' lands are unceded.
 
 use super::super::territories::date;
-use super::{Hold, Settler};
+use super::{Hold, Settler, Start, boxed};
 
 const UNCEDED: &str = "unceded";
 
@@ -82,6 +82,10 @@ const FRONTIER: &[Hold] = &[
     ([-180.0, -90.0, 180.0, 90.0], 1871., "", ""),
 ];
 
+fn start(lon: f64, lat: f64) -> Start {
+    boxed(FRONTIER, lon, lat)
+}
+
 pub(super) const CANADA: Settler = Settler {
     names: &[
         "Canada",
@@ -151,6 +155,6 @@ pub(super) const CANADA: Settler = Settler {
         ("Canada", "Canadian"),
     ],
     occupier: "British",
-    frontier: FRONTIER,
+    start,
     lands: "First Nations lands",
 };

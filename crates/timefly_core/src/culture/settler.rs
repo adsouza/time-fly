@@ -5,6 +5,7 @@
 
 mod australia;
 mod canada;
+mod us;
 
 use super::territories::{Area, date};
 
@@ -21,7 +22,8 @@ struct Status {
 
 /// A settler state the survey names by its colonies, provinces and states.
 struct Settler {
-    /// The survey's names that place a point in the state ("Colony of " dropped).
+    /// The survey's names that place a point in the state, with or without
+    /// "Colony of ".
     names: &'static [&'static str],
     /// Names that place it elsewhere, such as a neighbour's.
     foreign: &'static [&'static str],
@@ -31,9 +33,8 @@ struct Settler {
     occupiers: &'static [(&'static str, &'static str)],
     /// The occupier where no name says.
     occupier: &'static str,
-    /// Where the colonists held the land rather than only claiming it, first
-    /// box first; the last row covers the rest.
-    frontier: &'static [Hold],
+    /// When the occupation began at a point, with the peoples' words and lands.
+    start: fn(f64, f64) -> Start,
     /// The peoples' lands where neither a community nor the row names them.
     lands: &'static str,
 }
@@ -42,6 +43,9 @@ struct Settler {
 /// the occupation began; the peoples' words for its status; and the peoples'
 /// lands where no community names them. Empty strings fall back to the state's.
 type Hold = ([f64; 4], f64, &'static str, &'static str);
+
+/// A Hold's year, words and lands.
+type Start = (f64, &'static str, &'static str);
 
 /// Names of empires above the state, which the occupier also replaces.
 const EMPIRES: &[&str] = &["British Empire", "English Empire", "French Colonial Empire"];
@@ -85,16 +89,25 @@ fn name(label: &str) -> &str {
 
 /// The line names one of the state's parts and nothing foreign.
 fn names_part_of(settler: &Settler, labels: &[String]) -> bool {
-    let names = || labels.iter().map(|label| name(label));
+    let names = || {
+        labels
+            .iter()
+            .flat_map(|label| [label.as_str(), name(label)])
+    };
     names().any(|n| settler.names.contains(&n)) && !names().any(|n| settler.foreign.contains(&n))
 }
 
-fn hold(frontier: &'static [Hold], lon: f64, lat: f64) -> &'static Hold {
+/// The first box holding the point.
+fn find(frontier: &'static [Hold], lon: f64, lat: f64) -> Option<&'static Hold> {
     let inside = |([w, s, e, n], ..): &&Hold| (*w..=*e).contains(&lon) && (*s..=*n).contains(&lat);
-    frontier
-        .iter()
-        .find(inside)
-        .unwrap_or(&frontier[frontier.len() - 1])
+    frontier.iter().find(inside)
+}
+
+/// The first box holding the point, or the last row, which covers the rest.
+fn boxed(frontier: &'static [Hold], lon: f64, lat: f64) -> Start {
+    let &(_, from, words, lands) =
+        find(frontier, lon, lat).unwrap_or(&frontier[frontier.len() - 1]);
+    (from, words, lands)
 }
 
 fn or<'a>(value: &'a str, default: &'a str) -> &'a str {
@@ -106,7 +119,7 @@ fn settled(
     labels: &[String],
     (lon, lat, year): (f64, f64, f64),
 ) -> Option<Status> {
-    let &(_, from, words, lands) = hold(settler.frontier, lon, lat);
+    let (from, words, lands) = (settler.start)(lon, lat);
     let who = settler
         .occupiers
         .iter()
@@ -130,6 +143,7 @@ fn settled(
 fn status(area: Option<Area>, labels: &[String], place: (f64, f64, f64)) -> Option<Status> {
     aotearoa(area, place.2)
         .or_else(|| settled(&australia::AUSTRALIA, labels, place))
+        .or_else(|| us::status(labels, place))
         .or_else(|| settled(&canada::CANADA, labels, place))
 }
 

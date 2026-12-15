@@ -1,7 +1,7 @@
 //! Australia: the colonies, then the Commonwealth from Federation.
 
 use super::super::territories::date;
-use super::{Hold, Settler};
+use super::{Hold, Settler, Start, boxed};
 
 /// The Uluru Statement from the Heart: sovereignty "has never been ceded or
 /// extinguished".
@@ -50,6 +50,10 @@ const FRONTIER: &[Hold] = &[
     ([-180.0, -90.0, 180.0, 90.0], 1836., NEVER, ""),
 ];
 
+fn start(lon: f64, lat: f64) -> Start {
+    boxed(FRONTIER, lon, lat)
+}
+
 pub(super) const AUSTRALIA: Settler = Settler {
     names: &[
         "New South Wales",
@@ -78,6 +82,6 @@ pub(super) const AUSTRALIA: Settler = Settler {
     // The Commonwealth of Australia from Federation, 1 January 1901.
     occupiers: &[("Australia", "Australian")],
     occupier: "British",
-    frontier: FRONTIER,
+    start,
     lands: "First Nations Country",
 };

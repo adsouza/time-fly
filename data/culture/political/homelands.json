@@ -518,5 +518,377 @@
   {
     "from": 1300, "caption": "Dene · Denendeh", "land": "Denendeh",
     "outline": [[-125,60],[-110,60],[-110,68],[-125,68]]
+  },
+  {
+    "from": 1785, "caption": "Lenape, Shawnee and Haudenosaunee · Three Rivers (Pittsburgh)", "land": "Lenape, Shawnee and Haudenosaunee lands",
+    "outline": [[-80.2,40.3],[-79.8,40.3],[-79.8,40.6],[-80.2,40.6]]
+  },
+  {
+    "from": 1785, "caption": "Cusabo peoples (Kiawah and Etiwan) · Charleston", "land": "Cusabo lands",
+    "outline": [[-80.2,32.6],[-79.7,32.6],[-79.7,33],[-80.2,33]]
+  },
+  {
+    "from": 1785, "caption": "Washoe and Numu (Northern Paiute) · Reno", "land": "Washoe and Numu lands",
+    "outline": [[-120,39.35],[-119.6,39.35],[-119.6,39.7],[-120,39.7]]
+  },
+  {
+    "from": 1785, "caption": "Lenape · Lenapehoking (Manhattan)", "land": "Lenapehoking",
+    "outline": [[-74.3,40.45],[-73.7,40.45],[-73.7,40.95],[-74.3,40.95]]
+  },
+  {
+    "from": 1785, "caption": "Lenape · Lenapehoking (Philadelphia)", "land": "Lenapehoking",
+    "outline": [[-75.4,39.8],[-74.9,39.8],[-74.9,40.15],[-75.4,40.15]]
+  },
+  {
+    "from": 1785, "caption": "Massachusett · Shawmut (Boston)", "land": "Massachusett lands",
+    "outline": [[-71.3,42.2],[-70.9,42.2],[-70.9,42.5],[-71.3,42.5]]
+  },
+  {
+    "from": 1785, "caption": "Wampanoag · Patuxet (Plymouth) and Cape Cod", "land": "Wampanoag lands",
+    "outline": [[-70.9,41.2],[-69.9,41.2],[-69.9,42.05],[-70.9,42.05]]
+  },
+  {
+    "from": 1785, "caption": "Narragansett · Providence", "land": "Narragansett lands",
+    "outline": [[-71.6,41.4],[-71.2,41.4],[-71.2,41.95],[-71.6,41.95]]
+  },
+  {
+    "from": 1785, "caption": "Mohegan and Mashantucket Pequot · Southeastern Connecticut", "land": "Mohegan and Pequot lands",
+    "outline": [[-72.4,41.3],[-71.8,41.3],[-71.8,41.6],[-72.4,41.6]]
+  },
+  {
+    "from": 1785, "caption": "Piscataway · Washington, DC", "land": "Piscataway lands",
+    "outline": [[-77.2,38.75],[-76.85,38.75],[-76.85,39.05],[-77.2,39.05]]
+  },
+  {
+    "from": 1785, "caption": "Powhatan · Tsenacommacah (Richmond and the Tidewater)", "land": "Tsenacommacah",
+    "outline": [[-77.6,36.7],[-75.9,36.7],[-75.9,37.8],[-77.6,37.8]]
+  },
+  {
+    "from": 1785, "caption": "Lumbee · Robeson County", "land": "Lumbee lands",
+    "outline": [[-79.4,34.4],[-78.8,34.4],[-78.8,34.9],[-79.4,34.9]]
+  },
+  {
+    "from": 1785, "caption": "Cherokee (Tsalagi) · Qualla Boundary", "land": "Cherokee lands",
+    "outline": [[-83.5,35.35],[-83.1,35.35],[-83.1,35.6],[-83.5,35.6]]
+  },
+  {
+    "from": 1785, "caption": "Muscogee (Creek) · Atlanta", "land": "Muscogee lands",
+    "outline": [[-84.7,33.5],[-84.1,33.5],[-84.1,34.05],[-84.7,34.05]]
+  },
+  {
+    "from": 1785, "caption": "Seminole and Miccosukee · Everglades (Miami)", "land": "Seminole and Miccosukee lands",
+    "outline": [[-81,25.2],[-80.1,25.2],[-80.1,26.5],[-81,26.5]]
+  },
+  {
+    "from": 1785, "caption": "Chickasaw · Memphis", "land": "Chickasaw lands",
+    "outline": [[-90.2,34.9],[-89.7,34.9],[-89.7,35.3],[-90.2,35.3]]
+  },
+  {
+    "from": 1785, "caption": "Choctaw · Jackson", "land": "Choctaw lands",
+    "outline": [[-90.4,32.1],[-90,32.1],[-90,32.5],[-90.4,32.5]]
+  },
+  {
+    "from": 1785, "caption": "Choctaw, Chitimacha and Houma · Bulbancha (New Orleans)", "land": "Choctaw, Chitimacha and Houma lands",
+    "outline": [[-90.3,29.8],[-89.8,29.8],[-89.8,30.1],[-90.3,30.1]]
+  },
+  {
+    "from": 1785, "caption": "Bodéwadmi (Potawatomi), Odawa and Ojibwe · Chicago", "land": "Council of Three Fires lands",
+    "outline": [[-88,41.6],[-87.5,41.6],[-87.5,42.1],[-88,42.1]]
+  },
+  {
+    "from": 1785, "caption": "Anishinaabe · Waawiyaataanong (Detroit)", "land": "Anishinaabe lands",
+    "outline": [[-83.4,42.2],[-82.9,42.2],[-82.9,42.5],[-83.4,42.5]]
+  },
+  {
+    "from": 1785, "caption": "Shawnee, Wyandot and Lenape · Columbus", "land": "Shawnee, Wyandot and Lenape lands",
+    "outline": [[-83.2,39.8],[-82.8,39.8],[-82.8,40.15],[-83.2,40.15]]
+  },
+  {
+    "from": 1785, "caption": "Myaamia (Miami) · Kiihkayonki (Fort Wayne)", "land": "Myaamionki",
+    "outline": [[-85.3,40.9],[-84.9,40.9],[-84.9,41.2],[-85.3,41.2]]
+  },
+  {
+    "from": 1785, "caption": "Osage (Wazhazhe) · St. Louis", "land": "Osage lands",
+    "outline": [[-90.5,38.4],[-90.1,38.4],[-90.1,38.8],[-90.5,38.8]]
+  },
+  {
+    "from": 1785, "caption": "Dakhóta Oyáte · Bdote (Minneapolis and Saint Paul)", "land": "Mni Sota Makoce",
+    "outline": [[-93.5,44.75],[-92.9,44.75],[-92.9,45.15],[-93.5,45.15]]
+  },
+  {
+    "from": 1785, "caption": "Ojibwe · Onigamiising (Duluth)", "land": "Ojibwe lands",
+    "outline": [[-92.3,46.6],[-91.9,46.6],[-91.9,46.9],[-92.3,46.9]]
+  },
+  {
+    "from": 1785, "caption": "Ho-Chunk · Teejop (Madison)", "land": "Ho-Chunk lands",
+    "outline": [[-89.6,42.95],[-89.2,42.95],[-89.2,43.2],[-89.6,43.2]]
+  },
+  {
+    "from": 1785, "caption": "Bodéwadmi (Potawatomi), Menominee and Ho-Chunk · Milwaukee", "land": "Potawatomi, Menominee and Ho-Chunk lands",
+    "outline": [[-88.1,42.85],[-87.8,42.85],[-87.8,43.2],[-88.1,43.2]]
+  },
+  {
+    "from": 1785, "caption": "Meskwaki and Ioway · Des Moines", "land": "Meskwaki and Ioway lands",
+    "outline": [[-93.8,41.45],[-93.45,41.45],[-93.45,41.75],[-93.8,41.75]]
+  },
+  {
+    "from": 1889, "caption": "Oglala Lakota Nation · Pine Ridge Reservation", "land": "Oglala Lakota lands",
+    "outline": [[-103,43],[-101.8,43],[-101.8,43.5],[-103,43.5]]
+  },
+  {
+    "from": 1889, "caption": "Sicangu Lakota (Rosebud Sioux) · Rosebud Reservation", "land": "Sicangu Lakota lands",
+    "outline": [[-101.2,43],[-99.3,43],[-99.3,43.5],[-101.2,43.5]]
+  },
+  {
+    "from": 1889, "caption": "Hunkpapa and Sihasapa Lakota · Standing Rock Reservation", "land": "Lakota lands",
+    "outline": [[-101.5,45.6],[-100.3,45.6],[-100.3,46.5],[-101.5,46.5]]
+  },
+  {
+    "from": 1889, "caption": "Mnicoujou, Itazipco, Oohenumpa and Sihasapa Lakota · Cheyenne River Reservation", "land": "Lakota lands",
+    "outline": [[-102,44.4],[-100.6,44.4],[-100.6,45.5],[-102,45.5]]
+  },
+  {
+    "from": 1785, "caption": "Lakota Oyáte · He Sápa (Black Hills)", "land": "He Sápa",
+    "outline": [[-104.1,43.4],[-103,43.4],[-103,44.7],[-104.1,44.7]]
+  },
+  {
+    "from": 1785, "caption": "Lakota Oyáte · Plains west of the Missouri", "land": "Lakota lands",
+    "outline": [[-103,42.9],[-100.3,42.9],[-100.3,46],[-103,46]]
+  },
+  {
+    "from": 1888, "caption": "Niitsitapi (Blackfeet) · Blackfeet Reservation", "land": "Niitsitapi lands",
+    "outline": [[-113.8,48.3],[-112.2,48.3],[-112.2,49],[-113.8,49]]
+  },
+  {
+    "from": 1868, "caption": "Apsáalooke (Crow) · Crow Reservation", "land": "Apsáalooke lands",
+    "outline": [[-108.6,44.9],[-107,44.9],[-107,45.6],[-108.6,45.6]]
+  },
+  {
+    "from": 1785, "caption": "Apsáalooke (Crow) · Billings", "land": "Apsáalooke lands",
+    "outline": [[-108.8,45.6],[-108.3,45.6],[-108.3,46],[-108.8,46]]
+  },
+  {
+    "from": 1884, "caption": "Tsitsistas and Suhtai (Northern Cheyenne) · Northern Cheyenne Reservation", "land": "Cheyenne lands",
+    "outline": [[-107,45.3],[-106.2,45.3],[-106.2,45.6],[-107,45.6]]
+  },
+  {
+    "from": 1868, "caption": "Eastern Shoshone and Northern Arapaho · Wind River Reservation", "land": "Shoshone and Arapaho lands",
+    "outline": [[-109.5,42.7],[-108,42.7],[-108,43.6],[-109.5,43.6]]
+  },
+  {
+    "from": 1785, "caption": "Hinono’ei (Arapaho) and Tsitsistas (Cheyenne) · Denver", "land": "Arapaho and Cheyenne lands",
+    "outline": [[-105.2,39.5],[-104.7,39.5],[-104.7,39.95],[-105.2,39.95]]
+  },
+  {
+    "from": 1785, "caption": "Pawnee · Loup and Platte rivers", "land": "Pawnee lands",
+    "outline": [[-99,40.6],[-97,40.6],[-97,41.6],[-99,41.6]]
+  },
+  {
+    "from": 1785, "caption": "Kaw (Kanza), Osage and Missouria · Kansas City", "land": "Kaw, Osage and Missouria lands",
+    "outline": [[-94.8,38.9],[-94.3,38.9],[-94.3,39.3],[-94.8,39.3]]
+  },
+  {
+    "from": 1785, "caption": "Wichita · Wichita", "land": "Wichita lands",
+    "outline": [[-97.6,37.5],[-97.1,37.5],[-97.1,37.9],[-97.6,37.9]]
+  },
+  {
+    "from": 1836, "caption": "Muscogee (Creek) Nation · Tulsa", "land": "Muscogee lands",
+    "outline": [[-96.2,35.9],[-95.7,35.9],[-95.7,36.3],[-96.2,36.3]]
+  },
+  {
+    "from": 1839, "caption": "Cherokee Nation · Tahlequah", "land": "Cherokee lands",
+    "outline": [[-95.2,35.75],[-94.8,35.75],[-94.8,36.05],[-95.2,36.05]]
+  },
+  {
+    "from": 1837, "caption": "Chickasaw Nation · Ada", "land": "Chickasaw lands",
+    "outline": [[-96.85,34.6],[-96.5,34.6],[-96.5,34.9],[-96.85,34.9]]
+  },
+  {
+    "from": 1831, "caption": "Choctaw Nation · Durant", "land": "Choctaw lands",
+    "outline": [[-96.6,33.8],[-96.2,33.8],[-96.2,34.1],[-96.6,34.1]]
+  },
+  {
+    "from": 1856, "caption": "Seminole Nation · Wewoka", "land": "Seminole lands",
+    "outline": [[-96.6,35.05],[-96.4,35.05],[-96.4,35.3],[-96.6,35.3]]
+  },
+  {
+    "from": 1872, "caption": "Osage Nation · Pawhuska", "land": "Osage lands",
+    "outline": [[-96.6,36.5],[-96.2,36.5],[-96.2,36.8],[-96.6,36.8]]
+  },
+  {
+    "from": 1785, "caption": "Wichita and Comanche · Oklahoma City", "land": "Wichita and Comanche lands",
+    "outline": [[-97.75,35.3],[-97.3,35.3],[-97.3,35.65],[-97.75,35.65]]
+  },
+  {
+    "from": 1785, "caption": "Comanche · Comanchería (Llano Estacado)", "land": "Comanchería",
+    "outline": [[-104,32],[-100,32],[-100,36.5],[-104,36.5]]
+  },
+  {
+    "from": 1785, "caption": "Coahuiltecan peoples · Yanaguana (San Antonio)", "land": "Coahuiltecan lands",
+    "outline": [[-98.7,29.3],[-98.3,29.3],[-98.3,29.6],[-98.7,29.6]]
+  },
+  {
+    "from": 1785, "caption": "Caddo and Wichita · Dallas", "land": "Caddo and Wichita lands",
+    "outline": [[-97,32.6],[-96.6,32.6],[-96.6,33],[-97,33]]
+  },
+  {
+    "from": 1785, "caption": "Atakapa-Ishak and Karankawa · Houston", "land": "Atakapa-Ishak and Karankawa lands",
+    "outline": [[-95.6,29.5],[-95.1,29.5],[-95.1,30],[-95.6,30]]
+  },
+  {
+    "from": 1785, "caption": "Tonkawa · Austin", "land": "Tonkawa lands",
+    "outline": [[-97.9,30.1],[-97.6,30.1],[-97.6,30.45],[-97.9,30.45]]
+  },
+  {
+    "from": 1785, "caption": "Hopi · Hopitutskwa (Hopi Mesas)", "land": "Hopitutskwa",
+    "outline": [[-110.9,35.6],[-110.1,35.6],[-110.1,36.1],[-110.9,36.1]]
+  },
+  {
+    "from": 1785, "caption": "A:shiwi (Zuni) · Zuni Pueblo", "land": "A:shiwi lands",
+    "outline": [[-109.1,34.9],[-108.5,34.9],[-108.5,35.2],[-109.1,35.2]]
+  },
+  {
+    "from": 1785, "caption": "Diné (Navajo) · Diné Bikéyah", "land": "Diné Bikéyah",
+    "outline": [[-112,36.2],[-110.05,36.2],[-110.05,35.2],[-107.5,35.2],[-107.5,37],[-112,37]]
+  },
+  {
+    "from": 1785, "caption": "Tewa Pueblos · Ogha Po’oge (Santa Fe)", "land": "Tewa lands",
+    "outline": [[-106.1,35.55],[-105.8,35.55],[-105.8,35.8],[-106.1,35.8]]
+  },
+  {
+    "from": 1785, "caption": "Tiwa Pueblos (Sandia and Isleta) · Albuquerque", "land": "Tiwa lands",
+    "outline": [[-106.8,34.9],[-106.4,34.9],[-106.4,35.25],[-106.8,35.25]]
+  },
+  {
+    "from": 1785, "caption": "Tohono O’odham · Tucson", "land": "Tohono O’odham lands",
+    "outline": [[-111.2,32],[-110.7,32],[-110.7,32.4],[-111.2,32.4]]
+  },
+  {
+    "from": 1785, "caption": "Akimel O’odham and Piipaash · Phoenix", "land": "Akimel O’odham and Piipaash lands",
+    "outline": [[-112.4,33.2],[-111.6,33.2],[-111.6,33.7],[-112.4,33.7]]
+  },
+  {
+    "from": 1785, "caption": "Ndé (Western Apache) · San Carlos and Fort Apache", "land": "Ndé lands",
+    "outline": [[-111,33],[-109.5,33],[-109.5,34.3],[-111,34.3]]
+  },
+  {
+    "from": 1785, "caption": "Núuchi-u (Ute) · Southern Ute and Ute Mountain", "land": "Núuchi-u lands",
+    "outline": [[-109,37],[-107,37],[-107,37.4],[-109,37.4]]
+  },
+  {
+    "from": 1785, "caption": "Nuwuvi (Southern Paiute) · Las Vegas", "land": "Nuwuvi lands",
+    "outline": [[-115.4,35.9],[-114.9,35.9],[-114.9,36.4],[-115.4,36.4]]
+  },
+  {
+    "from": 1785, "caption": "Shoshone, Goshute and Ute · Salt Lake Valley", "land": "Shoshone, Goshute and Ute lands",
+    "outline": [[-112.2,40.5],[-111.7,40.5],[-111.7,40.95],[-112.2,40.95]]
+  },
+  {
+    "from": 1785, "caption": "Washoe · Da ow aga (Lake Tahoe)", "land": "Washoe lands",
+    "outline": [[-120.2,38.8],[-119.85,38.8],[-119.85,39.3],[-120.2,39.3]]
+  },
+  {
+    "from": 1785, "caption": "Newe (Western Shoshone) · Newe Sogobia", "land": "Newe Sogobia",
+    "outline": [[-118,38.5],[-114,38.5],[-114,42],[-118,42]]
+  },
+  {
+    "from": 1785, "caption": "Tongva · Tovaangar (Los Angeles)", "land": "Tovaangar",
+    "outline": [[-118.7,33.7],[-117.7,33.7],[-117.7,34.3],[-118.7,34.3]]
+  },
+  {
+    "from": 1785, "caption": "Ohlone (Ramaytush) · Yelamu (San Francisco)", "land": "Ohlone lands",
+    "outline": [[-122.55,37.6],[-122.3,37.6],[-122.3,37.85],[-122.55,37.85]]
+  },
+  {
+    "from": 1785, "caption": "Ohlone · East Bay and San José", "land": "Ohlone lands",
+    "outline": [[-122.35,37.2],[-121.7,37.2],[-121.7,37.9],[-122.35,37.9]]
+  },
+  {
+    "from": 1785, "caption": "Kumeyaay · San Diego", "land": "Kumeyaay lands",
+    "outline": [[-117.4,32.5],[-116,32.5],[-116,33.1],[-117.4,33.1]]
+  },
+  {
+    "from": 1785, "caption": "Nisenan and Miwok · Sacramento", "land": "Nisenan and Miwok lands",
+    "outline": [[-121.65,38.4],[-121.2,38.4],[-121.2,38.8],[-121.65,38.8]]
+  },
+  {
+    "from": 1785, "caption": "Chumash · Santa Barbara", "land": "Chumash lands",
+    "outline": [[-120.6,34.3],[-119.4,34.3],[-119.4,34.6],[-120.6,34.6]]
+  },
+  {
+    "from": 1785, "caption": "Yurok, Karuk and Hupa · Klamath River", "land": "Yurok, Karuk and Hupa lands",
+    "outline": [[-124.2,40.9],[-123.3,40.9],[-123.3,41.8],[-124.2,41.8]]
+  },
+  {
+    "from": 1785, "caption": "Cahuilla · Sec-he (Palm Springs)", "land": "Cahuilla lands",
+    "outline": [[-116.7,33.6],[-116.2,33.6],[-116.2,34],[-116.7,34]]
+  },
+  {
+    "from": 1785, "caption": "Duwamish and Suquamish · Seattle", "land": "Duwamish and Suquamish lands",
+    "outline": [[-122.5,47.45],[-122.2,47.45],[-122.2,47.75],[-122.5,47.75]]
+  },
+  {
+    "from": 1785, "caption": "Puyallup · Tacoma", "land": "Puyallup lands",
+    "outline": [[-122.6,47.1],[-122.3,47.1],[-122.3,47.35],[-122.6,47.35]]
+  },
+  {
+    "from": 1785, "caption": "Multnomah, Clackamas and Chinook · Portland", "land": "Chinookan lands",
+    "outline": [[-122.85,45.4],[-122.45,45.4],[-122.45,45.65],[-122.85,45.65]]
+  },
+  {
+    "from": 1785, "caption": "Nimíipuu (Nez Perce) · Wallowa and Clearwater", "land": "Nimíipuu lands",
+    "outline": [[-117.5,45],[-115.5,45],[-115.5,46.6],[-117.5,46.6]]
+  },
+  {
+    "from": 1785, "caption": "Cayuse, Umatilla and Walla Walla · Pendleton", "land": "Cayuse, Umatilla and Walla Walla lands",
+    "outline": [[-119,45.5],[-118.5,45.5],[-118.5,45.85],[-119,45.85]]
+  },
+  {
+    "from": 1785, "caption": "Yakama · Yakima Valley", "land": "Yakama lands",
+    "outline": [[-121,46.2],[-120,46.2],[-120,46.8],[-121,46.8]]
+  },
+  {
+    "from": 1785, "caption": "Spokane · Spokane Falls", "land": "Spokane lands",
+    "outline": [[-117.6,47.5],[-117.2,47.5],[-117.2,47.8],[-117.6,47.8]]
+  },
+  {
+    "from": 1868, "caption": "Shoshone-Bannock · Fort Hall", "land": "Shoshone-Bannock lands",
+    "outline": [[-112.8,42.8],[-112,42.8],[-112,43.3],[-112.8,43.3]]
+  },
+  {
+    "from": 1785, "caption": "Dena’ina · Cook Inlet (Anchorage)", "land": "Dena’ina Ełnena",
+    "outline": [[-150.3,60.9],[-149.4,60.9],[-149.4,61.5],[-150.3,61.5]]
+  },
+  {
+    "from": 1785, "caption": "Lower Tanana Dene · Troth Yeddha’ (Fairbanks)", "land": "Dene lands",
+    "outline": [[-148.2,64.6],[-147.3,64.6],[-147.3,65],[-148.2,65]]
+  },
+  {
+    "from": 1785, "caption": "Lingít (Tlingit) · Juneau", "land": "Lingít Aaní",
+    "outline": [[-134.8,58.2],[-134.2,58.2],[-134.2,58.5],[-134.8,58.5]]
+  },
+  {
+    "from": 1785, "caption": "Lingít (Tlingit) · Sheet’ká (Sitka)", "land": "Lingít Aaní",
+    "outline": [[-135.5,56.9],[-135.2,56.9],[-135.2,57.2],[-135.5,57.2]]
+  },
+  {
+    "from": 1785, "caption": "Yup’ik · Yukon–Kuskokwim Delta", "land": "Yup’ik lands",
+    "outline": [[-166,59.5],[-160,59.5],[-160,63.5],[-166,63.5]]
+  },
+  {
+    "from": 1785, "caption": "Unangan (Aleut) · Aleutian Islands", "land": "Unangan lands",
+    "outline": [[-180,51],[-162,51],[-162,55.5],[-180,55.5]]
+  },
+  {
+    "from": 1785, "caption": "CHamoru · Guåhan", "land": "Guåhan",
+    "outline": [[144.55,13.2],[145.05,13.2],[145.05,13.7],[144.55,13.7]]
+  },
+  {
+    "from": 1785, "caption": "CHamoru and Refaluwasch · Northern Mariana Islands", "land": "CHamoru and Refaluwasch lands",
+    "outline": [[145,14],[146.1,14],[146.1,20.6],[145,20.6]]
+  },
+  {
+    "from": 1785, "caption": "Sāmoa · Tutuila and Manuʻa", "land": "Sāmoa",
+    "outline": [[-171.2,-14.6],[-168,-14.6],[-168,-11],[-171.2,-11]]
   }
 ]

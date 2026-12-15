@@ -499,7 +499,6 @@ mod tests {
     #[test]
     fn modern_states_and_provinces_precede_the_country() {
         for (point, division, country) in [
-            ((-87.63, 41.88), "Cook County · Illinois", "United States"),
             ((72.88, 19.076), "Maharashtra", "India"),
             ((75.86, 22.72), "Madhya Pradesh", "India"),
             ((78.49, 17.38), "Telangana", "India"),
@@ -516,6 +515,14 @@ mod tests {
             );
             assert_eq!(at(point, 2026., false), country, "{point:?}");
         }
+        // In the United States the occupation takes the country's slot, and
+        // from high up the nations' lands lead.
+        let chicago = (-87.63, 41.88);
+        assert_eq!(
+            at(chicago, 2026., true),
+            "Cook County · Illinois · US occupation"
+        );
+        assert_eq!(at(chicago, 2026., false), "Council of Three Fires lands");
         assert_eq!(province(113.26, 23.13, 2026., "zh-Hans"), Some("广东省"));
         assert_eq!(province(113.26, 23.13, 2026., "zh-Hant"), Some("廣東省"));
         assert_eq!(province(106.55, 29.56, 1991., "en"), Some("Sichuan"));
@@ -945,13 +952,13 @@ mod tests {
                 "Hawaiʻi · Provisional Government",
             ),
             (honolulu, 1896., "Republic of Hawaiʻi"),
-            (honolulu, 1899., "Hawaiʻi · US annexation"),
+            (honolulu, 1899., "Hawaiʻi · US occupation"),
             (
                 honolulu,
                 1929.,
-                "Honolulu County · Territory of Hawaiʻi · United States",
+                "Honolulu County · Territory of Hawaiʻi · US occupation",
             ),
-            (honolulu, 2026., "Honolulu County · Hawaiʻi · United States"),
+            (honolulu, 2026., "Honolulu County · Hawaiʻi · US occupation"),
             ((-72.59, -38.74), 1776., "Mapuche territory · Spanish claim"),
             ((-72.59, -38.74), 1870., "Araucanía · Chilean occupation"),
         ] {
@@ -1138,6 +1145,89 @@ mod tests {
         ] {
             assert_eq!(at(point, 2026., false), expected, "{point:?}");
         }
+    }
+
+    #[test]
+    fn the_us_is_occupied_and_cessions_date_it() {
+        let nyc = (-74.0, 40.71);
+        let philadelphia = (-75.16, 39.95);
+        let rapid_city = (-103.23, 44.08);
+        let pine_ridge = (-102.55, 43.03);
+        let los_angeles = (-118.24, 34.05);
+        let honolulu = (-157.86, 21.31);
+        let hagatna = (144.75, 13.47);
+        let san_juan = (-66.1, 18.47);
+        for (point, year, expected) in [
+            (nyc, 1650., "New Netherland · Dutch occupation"),
+            (
+                nyc,
+                1700.,
+                "New York County · New York · English occupation",
+            ),
+            (
+                nyc,
+                1776.,
+                "New York County · Province of New York · British occupation",
+            ),
+            (nyc, 2026., "New York County · New York · US occupation"),
+            (
+                philadelphia,
+                1640.,
+                "Virginia · New Netherland · New Sweden · Swedish occupation",
+            ),
+            // Royce's cession 563 (the Black Hills agreement) dates the occupation.
+            (
+                rapid_city,
+                1876.,
+                "Lawrence County · Dakota Territory · US claim",
+            ),
+            (
+                rapid_city,
+                2026.,
+                "Pennington County · South Dakota · US occupation",
+            ),
+            (pine_ridge, 1857., "Nebraska Territory · US claim"),
+            (
+                pine_ridge,
+                2026.,
+                "Oglala Lakota County · South Dakota · US occupation",
+            ),
+            (
+                los_angeles,
+                2026.,
+                "Los Angeles County · California · US occupation",
+            ),
+            (honolulu, 1896., "Republic of Hawaiʻi"),
+            (honolulu, 2026., "Honolulu County · Hawaiʻi · US occupation"),
+            (hagatna, 1929., "Guam · US occupation"),
+            (hagatna, 2026., "Guam · US non-self-governing territory"),
+            (san_juan, 2026., "Puerto Rico · United States"),
+            // The joint occupation with Britain keeps its own line.
+            (
+                (-122.33, 47.61),
+                1830.,
+                "Oregon Country · Columbia District · United States",
+            ),
+        ] {
+            assert_eq!(at(point, year, true), expected, "{point:?} {year}");
+        }
+        // From high up the nations' lands lead, with "never ceded" where no
+        // ratified treaty took the land.
+        for (point, expected) in [
+            (nyc, "Lenapehoking"),
+            (rapid_city, "He Sápa · taken 1877"),
+            (pine_ridge, "Oglala Lakota lands"),
+            (los_angeles, "Tovaangar · never ceded"),
+            ((-122.42, 37.77), "Ohlone lands · never ceded"),
+            ((-96.8, 32.78), "Caddo and Wichita lands · never ceded"),
+            ((-109.05, 35.67), "Diné Bikéyah"),
+            (honolulu, "Hawaiʻi"),
+            (hagatna, "Guåhan"),
+        ] {
+            assert_eq!(at(point, 2026., false), expected, "{point:?}");
+        }
+        // Georgia in the Caucasus is not a US state.
+        assert_eq!(at((44.79, 41.72), 2026., true), "Georgia");
     }
 
     #[test]

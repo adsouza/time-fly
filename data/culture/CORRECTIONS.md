@@ -752,6 +752,15 @@ Northwest Territories' coast and islands north of 68.6° N (the Inuvialuit, past
 Inuvik) and the Yukon's North Slope north of 69° N, near the tree line (Friesen & Mason 2016).
 The Dene and Yukon nations' own names come from the political homelands table instead.
 
+In Alaska the outline took in everything north of 60° N, so Anchorage (Dena'ina, Cook Inlet) and
+Fairbanks (Lower Tanana Dene) read as Inuit. It now keeps Alaska's west coast west of 157° W (the
+Yup'ik and Iñupiat) and the North Slope north of 67.5° N, past the Gwich'in and Tanana Dene.
+
+The Colorado Plateau's Pueblo caption also covered Window Rock and the Diné country. The Diné
+arrived in the Southwest by about 1500 (Navajo Nation; Towner 2003, *Defending the Dinétah*), so
+the North American peoples table names **Diné (Navajo) · Dinétah** there from 1500, leaving the
+Hopi mesas and the Rio Grande pueblos to the Pueblo caption.
+
 ## Indigenous settlement and caption geography
 
 The outlines approximate settlement heartlands. The northern and central Andean coast, highlands and altiplano follow the regional chronology in Quilter (2014), *The Ancient Central Andes*. For Mesoamerica see Evans (2013), *Ancient Mexico and Central America*. The Four Corners and Gila drainage follow Cordell & McBrinn (2012), the Northwest Coast follows Ames & Maschner (1999), and the eastern Dorset distribution follows McGhee (1996). Saladoid horticultural villages spread through the Antilles during the first millennium BCE (Rouse 1992).

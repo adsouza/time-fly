@@ -254,6 +254,7 @@ The [cultural selector](../../../crates/timefly_core/src/culture/homelands.rs) k
 | Pacific Northwest | From 1785 the [Haida Nation](https://www.haidanation.ca/wp-content/uploads/2024/04/GG-Haida-Title-Lands-Agreement-April-6-2024.pdf#page=1) continues on Haida Gwaii and the [Makah](https://makah.com/wp-content/uploads/2018/05/District-Courts-Findings-of-Fact-and-Conclusions-of-Law-and-Memorandum-Order.pdf#page=64) around Cape Flattery and Neah Bay. |
 | Haudenosaunee | Selected [ancestral homelands](https://www.oneidaindiannation.com/wp-content/uploads/2023/02/Historical-Timeline-2023.pdf#page=2) carry local names in New York. The table distinguishes [Akwesasne](https://www.akwesasne.ca/about-us/our-community/) on both sides of the modern border, [Six Nations of the Grand River from 1784](https://www.ontario.ca/page/six-nations-grand-river) and the Tuscarora community near Niagara. The general New York fallback stays south of Lake Ontario. |
 | Canada | From 1785, after the chronology ends, about fifty nations name the cities and regions, from the Musqueam, Squamish and Tsleil-Waututh at Vancouver to the Mi’kmaq at Kjipuktuk (Halifax); the Red River line starts in 1815 and Batoche in 1872. The Yellowknives Dene, the Kwanlin Dün and Ta’an Kwäch’än and Denendeh start in 1300, as the Arctic outline now stops at the tree line. The list is under [Canada](#canada). |
+| United States | From 1785, after the chronology ends, about ninety nations and reservations name the cities and regions, from the Lenape at Lenapehoking (Manhattan) to the Tongva at Tovaangar (Los Angeles), the Dena’ina at Anchorage and the CHamoru on Guåhan; reservations start when they were set apart and the Indian Territory nations at their removal. The Diné line at Window Rock starts in 1500. The list is under [United States](#united-states). |
 | Arctic | From 1950 the game continues **Inuit · Nunaat**. In Canada the [four regions of Inuit Nunangat](https://itk.ca/wp-content/uploads/2026/06/Inuit-Nunangat_Poverty_Reduction-Strategy-FINAL.pdf#page=7) distinguish Iqaluit, Kuujjuaq, Nain and Inuvik. These are regional names in the cultural line. Political dates remain separate. Northern Alaska has an [Iñupiat](https://www.nps.gov/locations/alaska/native-heritage-inup.htm) example. |
 | Sápmi | A continuous [Sámi caption](https://www.saamicouncil.net/en/euu) crosses parts of Norway, Sweden, [Finland](https://matkailu.samediggi.fi/en/sanasto/sami-homeland/) and Russia. It starts at the 1000 CE regional benchmark. |
 | Ainu lands | [Ainu history](https://ainu-upopoy.jp/cn/wp-content/uploads/sites/4/2020/08/Map.pdf#page=1) extends across Ezo, [renamed Hokkaidō in 1869](https://www.pref.hokkaido.lg.jp/sm/mnj/d/faq/faq02.html), the Kurils and southern Sakhalin. The political line distinguishes the interior from the [Matsumae settlements](https://www.kantei.go.jp/jp/singi/ainusuishin/pdf/final_report.pdf#page=13) before direct shogunal intervention. The northern Kurils use “Ainu heritage” from 1884, and southern Sakhalin and the remaining Kurils from 1945, reflecting [forced relocations](https://grammar.aynu.org/grammar/ainu-people-homeland-history). |
@@ -405,6 +406,109 @@ The [cultural selector](../../../crates/timefly_core/src/culture/homelands.rs) k
 | Dene · Denendeh | 1300 | Denendeh |
 
 - **Occupation.** The [settler-state rule](../../../crates/timefly_core/src/culture/settler/canada.rs) names French, English, British and Canadian rule as Siberia's lines name Russian rule. Close up the survey's colony, province or territory stays and the occupier takes the country's slot: **New France · French occupation** until 1763, **English** before the Acts of Union in 1707 (Newfoundland), then **British**, and **Canadian occupation** wherever the survey shows the Dominion (from 1867, Rupert's Land from 1870, British Columbia from 1871, Newfoundland from 1949). Before a treaty or agreement reached an area, or where none was signed before its first lasting settlement or post, the line reads **claim**: Rupert's Land and the North-West stay a claim until Treaties 1–11 (1871–1921), Nunavut until the Nunavut Agreement (1993), Nunavik and Eeyou Istchee until the James Bay and Northern Québec Agreement (1975), the Inuvialuit lands until 1984 and Nunatsiavut until 2005. Unceded areas date from settlement: Port-Royal 1605 in Mi'kma'ki, Cupids 1610 in Ktaqmkuk, Québec 1608, Ville-Marie 1642, the Ottawa valley 1800, the British Columbia gold-rush colony 1858 (the Douglas Treaties 1850 around Victoria), the Klondike 1898. Southern Ontario dates from the Crawford purchases of 1783 and the Robinson Treaties' lakeshores from 1850. These are box-wide, rounded dates; the [CIRNAC historic treaty map](https://open.canada.ca/data/dataset/f281b150-0645-48e4-9c30-01f55f93f78e) gives the treaty areas they approximate. From high up the line names the nation's lands, or **First Nations lands** or **Inuit Nunangat** where no area applies, and adds **unceded** where no treaty ceded the land: British Columbia, Haida Gwaii, the Ottawa valley, Québec's St Lawrence, Nitassinan and Mi'kma'ki, where the Peace and Friendship Treaties ceded none. The joint British–US occupation of the Oregon Country keeps its own line.
+
+### United States
+
+- **Nations.** Each area carries **<nation> · <place>**, in the nation's own spelling with the outside name in brackets once (Dakhóta Oyáte, Apsáalooke (Crow), Diné (Navajo), Lingít (Tlingit)). As for Canada, nations whose names need letters the fonts lack (ə, ʷ, ʉ, ŋ, ȟ) appear under the English names they also use: Duwamish, Comanche, Sicangu Lakota. Reservations are named from the year they were set apart (Pine Ridge, Rosebud, Standing Rock and Cheyenne River from the 1889 division of the Great Sioux Reservation, Wind River and Crow from 1868); the Muscogee, Cherokee, Chickasaw, Choctaw and Seminole nations of Indian Territory from their removal. Boxes are places to name a people, not boundaries. Spellings follow the nations' own governments and the cities' land acknowledgements; Window Rock is Diné, not Pueblo, from 1500 ([Navajo Nation](https://www.navajo-nsn.gov/History)), and the Arctic outline no longer reaches Cook Inlet or the Tanana, so Anchorage is Dena’ina and Fairbanks Lower Tanana Dene.
+
+| Caption | From | From high up |
+| --- | --- | --- |
+| Lenape, Shawnee and Haudenosaunee · Three Rivers (Pittsburgh) | 1785 | Lenape, Shawnee and Haudenosaunee lands |
+| Cusabo peoples (Kiawah and Etiwan) · Charleston | 1785 | Cusabo lands |
+| Washoe and Numu (Northern Paiute) · Reno | 1785 | Washoe and Numu lands |
+| Lenape · Lenapehoking (Manhattan) | 1785 | Lenapehoking |
+| Lenape · Lenapehoking (Philadelphia) | 1785 | Lenapehoking |
+| Massachusett · Shawmut (Boston) | 1785 | Massachusett lands |
+| Wampanoag · Patuxet (Plymouth) and Cape Cod | 1785 | Wampanoag lands |
+| Narragansett · Providence | 1785 | Narragansett lands |
+| Mohegan and Mashantucket Pequot · Southeastern Connecticut | 1785 | Mohegan and Pequot lands |
+| Piscataway · Washington, DC | 1785 | Piscataway lands |
+| Powhatan · Tsenacommacah (Richmond and the Tidewater) | 1785 | Tsenacommacah |
+| Lumbee · Robeson County | 1785 | Lumbee lands |
+| Cherokee (Tsalagi) · Qualla Boundary | 1785 | Cherokee lands |
+| Muscogee (Creek) · Atlanta | 1785 | Muscogee lands |
+| Seminole and Miccosukee · Everglades (Miami) | 1785 | Seminole and Miccosukee lands |
+| Chickasaw · Memphis | 1785 | Chickasaw lands |
+| Choctaw · Jackson | 1785 | Choctaw lands |
+| Choctaw, Chitimacha and Houma · Bulbancha (New Orleans) | 1785 | Choctaw, Chitimacha and Houma lands |
+| Bodéwadmi (Potawatomi), Odawa and Ojibwe · Chicago | 1785 | Council of Three Fires lands |
+| Anishinaabe · Waawiyaataanong (Detroit) | 1785 | Anishinaabe lands |
+| Shawnee, Wyandot and Lenape · Columbus | 1785 | Shawnee, Wyandot and Lenape lands |
+| Myaamia (Miami) · Kiihkayonki (Fort Wayne) | 1785 | Myaamionki |
+| Osage (Wazhazhe) · St. Louis | 1785 | Osage lands |
+| Dakhóta Oyáte · Bdote (Minneapolis and Saint Paul) | 1785 | Mni Sota Makoce |
+| Ojibwe · Onigamiising (Duluth) | 1785 | Ojibwe lands |
+| Ho-Chunk · Teejop (Madison) | 1785 | Ho-Chunk lands |
+| Bodéwadmi (Potawatomi), Menominee and Ho-Chunk · Milwaukee | 1785 | Potawatomi, Menominee and Ho-Chunk lands |
+| Meskwaki and Ioway · Des Moines | 1785 | Meskwaki and Ioway lands |
+| Oglala Lakota Nation · Pine Ridge Reservation | 1889 | Oglala Lakota lands |
+| Sicangu Lakota (Rosebud Sioux) · Rosebud Reservation | 1889 | Sicangu Lakota lands |
+| Hunkpapa and Sihasapa Lakota · Standing Rock Reservation | 1889 | Lakota lands |
+| Mnicoujou, Itazipco, Oohenumpa and Sihasapa Lakota · Cheyenne River Reservation | 1889 | Lakota lands |
+| Lakota Oyáte · He Sápa (Black Hills) | 1785 | He Sápa |
+| Lakota Oyáte · Plains west of the Missouri | 1785 | Lakota lands |
+| Niitsitapi (Blackfeet) · Blackfeet Reservation | 1888 | Niitsitapi lands |
+| Apsáalooke (Crow) · Crow Reservation | 1868 | Apsáalooke lands |
+| Apsáalooke (Crow) · Billings | 1785 | Apsáalooke lands |
+| Tsitsistas and Suhtai (Northern Cheyenne) · Northern Cheyenne Reservation | 1884 | Cheyenne lands |
+| Eastern Shoshone and Northern Arapaho · Wind River Reservation | 1868 | Shoshone and Arapaho lands |
+| Hinono’ei (Arapaho) and Tsitsistas (Cheyenne) · Denver | 1785 | Arapaho and Cheyenne lands |
+| Pawnee · Loup and Platte rivers | 1785 | Pawnee lands |
+| Kaw (Kanza), Osage and Missouria · Kansas City | 1785 | Kaw, Osage and Missouria lands |
+| Wichita · Wichita | 1785 | Wichita lands |
+| Muscogee (Creek) Nation · Tulsa | 1836 | Muscogee lands |
+| Cherokee Nation · Tahlequah | 1839 | Cherokee lands |
+| Chickasaw Nation · Ada | 1837 | Chickasaw lands |
+| Choctaw Nation · Durant | 1831 | Choctaw lands |
+| Seminole Nation · Wewoka | 1856 | Seminole lands |
+| Osage Nation · Pawhuska | 1872 | Osage lands |
+| Wichita and Comanche · Oklahoma City | 1785 | Wichita and Comanche lands |
+| Comanche · Comanchería (Llano Estacado) | 1785 | Comanchería |
+| Coahuiltecan peoples · Yanaguana (San Antonio) | 1785 | Coahuiltecan lands |
+| Caddo and Wichita · Dallas | 1785 | Caddo and Wichita lands |
+| Atakapa-Ishak and Karankawa · Houston | 1785 | Atakapa-Ishak and Karankawa lands |
+| Tonkawa · Austin | 1785 | Tonkawa lands |
+| Hopi · Hopitutskwa (Hopi Mesas) | 1785 | Hopitutskwa |
+| A:shiwi (Zuni) · Zuni Pueblo | 1785 | A:shiwi lands |
+| Diné (Navajo) · Diné Bikéyah | 1785 | Diné Bikéyah |
+| Tewa Pueblos · Ogha Po’oge (Santa Fe) | 1785 | Tewa lands |
+| Tiwa Pueblos (Sandia and Isleta) · Albuquerque | 1785 | Tiwa lands |
+| Tohono O’odham · Tucson | 1785 | Tohono O’odham lands |
+| Akimel O’odham and Piipaash · Phoenix | 1785 | Akimel O’odham and Piipaash lands |
+| Ndé (Western Apache) · San Carlos and Fort Apache | 1785 | Ndé lands |
+| Núuchi-u (Ute) · Southern Ute and Ute Mountain | 1785 | Núuchi-u lands |
+| Nuwuvi (Southern Paiute) · Las Vegas | 1785 | Nuwuvi lands |
+| Shoshone, Goshute and Ute · Salt Lake Valley | 1785 | Shoshone, Goshute and Ute lands |
+| Washoe · Da ow aga (Lake Tahoe) | 1785 | Washoe lands |
+| Newe (Western Shoshone) · Newe Sogobia | 1785 | Newe Sogobia |
+| Tongva · Tovaangar (Los Angeles) | 1785 | Tovaangar |
+| Ohlone (Ramaytush) · Yelamu (San Francisco) | 1785 | Ohlone lands |
+| Ohlone · East Bay and San José | 1785 | Ohlone lands |
+| Kumeyaay · San Diego | 1785 | Kumeyaay lands |
+| Nisenan and Miwok · Sacramento | 1785 | Nisenan and Miwok lands |
+| Chumash · Santa Barbara | 1785 | Chumash lands |
+| Yurok, Karuk and Hupa · Klamath River | 1785 | Yurok, Karuk and Hupa lands |
+| Cahuilla · Sec-he (Palm Springs) | 1785 | Cahuilla lands |
+| Duwamish and Suquamish · Seattle | 1785 | Duwamish and Suquamish lands |
+| Puyallup · Tacoma | 1785 | Puyallup lands |
+| Multnomah, Clackamas and Chinook · Portland | 1785 | Chinookan lands |
+| Nimíipuu (Nez Perce) · Wallowa and Clearwater | 1785 | Nimíipuu lands |
+| Cayuse, Umatilla and Walla Walla · Pendleton | 1785 | Cayuse, Umatilla and Walla Walla lands |
+| Yakama · Yakima Valley | 1785 | Yakama lands |
+| Spokane · Spokane Falls | 1785 | Spokane lands |
+| Shoshone-Bannock · Fort Hall | 1868 | Shoshone-Bannock lands |
+| Dena’ina · Cook Inlet (Anchorage) | 1785 | Dena’ina Ełnena |
+| Lower Tanana Dene · Troth Yeddha’ (Fairbanks) | 1785 | Dene lands |
+| Lingít (Tlingit) · Juneau | 1785 | Lingít Aaní |
+| Lingít (Tlingit) · Sheet’ká (Sitka) | 1785 | Lingít Aaní |
+| Yup’ik · Yukon–Kuskokwim Delta | 1785 | Yup’ik lands |
+| Unangan (Aleut) · Aleutian Islands | 1785 | Unangan lands |
+| CHamoru · Guåhan | 1785 | Guåhan |
+| CHamoru and Refaluwasch · Northern Mariana Islands | 1785 | CHamoru and Refaluwasch lands |
+| Sāmoa · Tutuila and Manuʻa | 1785 | Sāmoa |
+
+- **Occupation.** The [settler-state rule](../../../crates/timefly_core/src/culture/settler/us.rs) names Dutch, Swedish, English, British, French and US rule as Siberia's lines name Russian rule. Close up the survey's colony, state or territory stays and the occupier takes the country's slot: **New Netherland · Dutch occupation**, **New Sweden · Swedish occupation**, **English occupation** in the colonies before the Acts of Union in 1707, then **British**, **French** in Louisiana and the Illinois Country, and **US occupation** wherever the survey shows the United States. A ratified land cession dates when the occupation reached each area: before it the line reads **claim** (Rapid City is *Dakota Territory · US claim* until the Black Hills agreement). The dates are the earliest cession in each quarter-degree cell of [Royce's 1899 cession maps](https://catalog.data.gov/dataset/tribal-lands-ceded-to-the-united-states-feature-layer) as the US Forest Service digitised them (CC0), in [us-cessions.json](us-cessions.json). The colonies' own lands are held from the survey's first line naming them. Where no ratified treaty took the land the line dates from the colonists' arrival instead: California from the Monterey landing (7 July 1846; the Senate never ratified the eighteen treaties of 1851–52), Texas from annexation (29 December 1845), southern Florida from Spain's handover (1821), New Orleans from its founding (1718), Alaska from the Alaska Native Claims Settlement Act (18 December 1971). Santa Fe (1846), Tucson (1856) and the Black Hills keep the earlier of their cession and the colonists' arrival. **Hawaiʻi** reads **US occupation** from annexation on 12 August 1898; Congress's [1993 Apology Resolution](https://www.congress.gov/bill/103rd-congress/senate-joint-resolution/19/text) calls the 1893 overthrow illegal, and the Provisional Government and Republic keep their own lines. Guam, American Samoa and the US Virgin Islands read **US non-self-governing territory** from the [UN list](https://www.un.org/dppa/decolonization/en/nsgt) of 1946; Puerto Rico keeps the survey's wording. From high up the line names the nation's lands, or **Native nations’ lands** where no area applies, and adds **never ceded** where no ratified treaty took the land (California, Texas, southern Florida) and **taken 1877** for the Black Hills, which the Supreme Court found were taken without consent (*United States v. Sioux Nation of Indians*, 1980). The joint British–US occupation of the Oregon Country keeps its own line.
+- **Approximate dates.** The survey's "(approximate date)" note on a record stays in the source tags and no longer reaches the caption (*Kou*, not *Kou (approximate date)*).
 
 ### African regions
 

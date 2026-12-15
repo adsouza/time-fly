@@ -82,7 +82,9 @@ struct PlaceName {
     #[serde(deserialize_with = "calendar_date")]
     end: f64,
     names: Names,
-    approximate: bool,
+    /// The record's date precision, which captions leave out.
+    #[serde(rename = "approximate")]
+    _approximate: bool,
     source_id: String,
 }
 
@@ -368,12 +370,13 @@ fn insert_regional_line(
     );
 }
 
-fn labelled(s: &str, approximate: bool, disputed: bool) -> String {
-    match (approximate, disputed) {
-        (true, true) => format!("{s} (disputed, approximate date)"),
-        (false, true) => format!("{s} (disputed)"),
-        (true, false) => format!("{s} (approximate date)"),
-        _ => s.to_owned(),
+/// The survey's approximate dates stay in the source tags: a caption names
+/// the place, not the record's precision.
+fn labelled(s: &str, disputed: bool) -> String {
+    if disputed {
+        format!("{s} (disputed)")
+    } else {
+        s.to_owned()
     }
 }
 
@@ -671,7 +674,7 @@ impl CaptionTile {
                     || okrug == Some(r.source_id.as_str())
                     || district == Some(r.source_id.as_str())
             })
-            .map(|(r, (n, approximate))| {
+            .map(|(r, (n, _))| {
                 let n = if russia && english(lang) && !r.disputed && !r.names.contains_key("en") {
                     moscow_district(&r.source_id).unwrap_or(n)
                 } else {
@@ -681,13 +684,9 @@ impl CaptionTile {
                     r.disputed,
                     std::cmp::Reverse(r.level),
                     if r.claimants.is_empty() {
-                        labelled(n, approximate, r.disputed)
+                        labelled(n, r.disputed)
                     } else {
-                        format!(
-                            "{} (claimed by {})",
-                            labelled(n, approximate, false),
-                            r.claimants
-                        )
+                        format!("{} (claimed by {})", labelled(n, false), r.claimants)
                     },
                 )
             })
@@ -712,7 +711,7 @@ impl CaptionTile {
             .min_by(|(a, _), (b, _)| a.total_cmp(b))
             .and_then(|(_, p)| {
                 let n = place_name(name(&p.names, lang)?, in_siberia, lang);
-                Some(labelled(&n, p.approximate, false))
+                Some(labelled(&n, false))
             });
         // Hawaiʻi keeps its own state and country wording. Add the
         // survey's county in front, as for the other states.
@@ -728,7 +727,7 @@ impl CaptionTile {
                     .max_by(|a, b| a.start.total_cmp(&b.start))
             })
             .and_then(|r| r.name_at(year, lang))
-            .map(|(n, approximate)| labelled(n, approximate, false));
+            .map(|(n, _)| labelled(n, false));
         let mut jurisdictions = replacement.unwrap_or_default();
         if let Some(county) = replaced_county
             && place.as_ref() != Some(&county)
@@ -742,9 +741,7 @@ impl CaptionTile {
             // A US state keeps its slot beside a city of the same name
             // (New York). A consolidated city-county named like the city
             // on the place line is shown once, dated or not.
-            let echoes_place = place.as_ref().is_some_and(|p| {
-                *p == label || (us && label.strip_suffix(" (approximate date)") == Some(p.as_str()))
-            });
+            let echoes_place = place.as_ref().is_some_and(|p| *p == label);
             if (!echoes_place || (us && level == 4)) && !jurisdictions.contains(&label) {
                 jurisdictions.push(label);
             }
@@ -783,12 +780,14 @@ pub struct MapCity {
     pub city: bool,
     pub population: u64,
     names: Names,
-    approximate: bool,
+    /// The record's date precision, which labels leave out.
+    #[serde(rename = "approximate")]
+    _approximate: bool,
 }
 
 impl MapCity {
     pub fn label(&self, lang: &str) -> Option<String> {
-        Some(labelled(name(&self.names, lang)?, self.approximate, false))
+        Some(labelled(name(&self.names, lang)?, false))
     }
 }
 
@@ -1071,9 +1070,19 @@ mod tests {
         for (lon, lat, year, expected) in [
             (-79.38, 43.65, 1775., "Province of Quebec · British claim"),
             (-51.72, 64.18, 1775., "Nunaat · Denmark–Norway"),
-            (-70.757, 43.077, 1775., "New Hampshire Colony"),
-            (-75.566, 39.663, 1775., "Lower Counties on the Delaware"),
-            (-75.15, 39.95, 1775., "Colony of Pennsylvania"),
+            (
+                -70.757,
+                43.077,
+                1775.,
+                "New Hampshire Colony · British occupation",
+            ),
+            (
+                -75.566,
+                39.663,
+                1775.,
+                "Lower Counties on the Delaware · British occupation",
+            ),
+            (-75.15, 39.95, 1775., "Pennsylvania · British occupation"),
             (-90.07, 29.954, 1775., "Spanish Louisiana"),
             (
                 -71.06,
@@ -1093,84 +1102,95 @@ mod tests {
             jurisdictions(-71.06, 42.36, 1776. + 185. / 366., false)
                 .contains("United States (disputed)")
         );
-        assert_eq!(
-            jurisdictions(-71.06, 42.36, 1783. + 245. / 365., false),
-            "United States"
-        );
+        // After the Treaty of Paris the occupation takes the country's slot.
+        assert!(jurisdictions(-71.06, 42.36, 1783. + 245. / 365., true).ends_with("US occupation"));
     }
 
     #[test]
-    fn us_captions_read_county_state_and_country_at_every_stop() {
+    fn us_captions_read_county_state_and_occupation_at_every_stop() {
         for (lon, lat, year, local, expected) in [
             (
                 -83.0,
                 40.0,
                 1857.,
                 true,
-                "Franklin County · Ohio · United States",
+                "Franklin County · Ohio · US occupation",
             ),
             (
                 -83.0,
                 40.0,
                 1929.,
                 true,
-                "Franklin County · Ohio · United States",
+                "Franklin County · Ohio · US occupation",
             ),
             (
                 -83.0,
                 40.0,
                 2026.,
                 true,
-                "Franklin County · Ohio · United States",
+                "Franklin County · Ohio · US occupation",
             ),
-            (-83.0, 40.0, 1929., false, "United States"),
-            (-83.0, 40.0, 2026., false, "United States"),
+            (
+                -83.0,
+                40.0,
+                1929.,
+                false,
+                "Shawnee, Wyandot and Lenape lands",
+            ),
+            (
+                -83.0,
+                40.0,
+                2026.,
+                false,
+                "Shawnee, Wyandot and Lenape lands",
+            ),
             (
                 -90.2,
                 38.63,
                 1857.,
                 true,
-                "St. Louis County · Missouri · United States",
+                "St. Louis County · Missouri · US occupation",
             ),
             // The city-county shares the place line's name.
-            (-90.2, 38.63, 1929., true, "Missouri · United States"),
-            (-122.42, 37.77, 1857., true, "California · United States"),
-            (-122.42, 37.77, 1991., true, "California · United States"),
+            (-90.2, 38.63, 1929., true, "Missouri · US occupation"),
+            (-122.42, 37.77, 1857., true, "California · US occupation"),
+            (-122.42, 37.77, 1991., true, "California · US occupation"),
             (
                 -73.99,
                 40.73,
                 1991.,
                 true,
-                "New York County · New York · United States",
+                "New York County · New York · US occupation",
             ),
             (
                 -73.95,
                 40.65,
                 1857.,
                 true,
-                "Kings County · New York · United States",
+                "Kings County · New York · US occupation",
             ),
             (
                 -104.99,
                 39.74,
                 1857.,
                 true,
-                "Arapahoe County · Kansas Territory · United States",
+                "Arapahoe County · Kansas Territory · US claim",
             ),
             (
                 -77.04,
                 38.9,
                 2026.,
                 true,
-                "District of Columbia · United States",
+                "District of Columbia · US occupation",
             ),
             (
                 -149.9,
                 61.22,
                 1929.,
                 true,
-                "Third Judicial District · Alaska Territory · United States",
+                "Third Judicial District · Alaska Territory · US claim",
             ),
+            // Puerto Rico keeps the survey's wording.
             (-66.1, 18.45, 1929., true, "Puerto Rico · United States"),
             (-66.1, 18.45, 2026., false, "United States"),
             (
@@ -1178,15 +1198,15 @@ mod tests {
                 21.31,
                 1929.,
                 true,
-                "Honolulu County · Territory of Hawaiʻi · United States",
+                "Honolulu County · Territory of Hawaiʻi · US occupation",
             ),
-            (-157.86, 21.31, 1929., false, "United States"),
+            (-157.86, 21.31, 1929., false, "Hawaiʻi"),
             (
                 -157.86,
                 21.31,
                 2026.,
                 true,
-                "Honolulu County · Hawaiʻi · United States",
+                "Honolulu County · Hawaiʻi · US occupation",
             ),
         ] {
             assert_eq!(
@@ -1258,12 +1278,8 @@ mod tests {
         let tile = CaptionTile::decode(&map_pack(&format!("{x}-{y}.opm"))).unwrap();
         let place = |year| tile.at(lon, lat, year, "en", true).place;
         for year in [1776., 1808.9] {
-            // OHM dates the hamlet "1100~".
-            assert_eq!(
-                place(year).as_deref(),
-                Some("Kou (approximate date)"),
-                "{year}"
-            );
+            // OHM dates the hamlet "1100~"; the caption leaves that out.
+            assert_eq!(place(year).as_deref(), Some("Kou"), "{year}");
         }
         for year in [1809., 1857., 1929., 1991., 2026.] {
             assert_eq!(place(year).as_deref(), Some("Honolulu"), "{year}");
