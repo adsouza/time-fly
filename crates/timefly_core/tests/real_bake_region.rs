@@ -3505,6 +3505,115 @@ fn the_yellow_river_ran_past_xuzhou_to_the_yellow_sea() {
     assert!(failed.is_empty(), "no river within reach of {failed:?}");
 }
 
+/// Towns on the Brahmaputra's old course east of the Madhupur Tract, with the reach (km) within
+/// which a region centred on each draws river water at the 1526 and 1776 stops.
+const OLD_BRAHMAPUTRA_TOWNS: [(&str, (f64, f64), f64); 3] = [
+    ("Jamalpur", (24.925, 89.95), 3.0),
+    ("Mymensingh", (24.75, 90.40), 3.0),
+    ("Bhairab Bazar", (24.05, 90.98), 3.0),
+];
+
+/// Places printed alongside (no reach asserted): the Jamuna, dry in the span, the Meghna below
+/// Bhairab, and the Atrai and the Karatoya, which carry the Tista in 1776.
+const OLD_BRAHMAPUTRA_PROBES: [(&str, (f64, f64)); 4] = [
+    ("Sirajganj (Jamuna)", (24.45, 89.70)),
+    ("Narsingdi (Meghna)", (23.92, 90.72)),
+    ("Atrai", (24.62, 88.97)),
+    ("Debiganj (Karatoya)", (26.12, 88.76)),
+];
+
+/// The Brahmaputra's old course (asked for 2026-12-15 with the other shifted rivers): at the
+/// 1526 stop (the curated table) and the 1776 stop (the modern hybrid) each of
+/// [`OLD_BRAHMAPUTRA_TOWNS`] has drawn river water within its reach, and the pass's river by
+/// Mymensingh carries the Brahmaputra (over 2,000 m³/s; about 13,000 with the Meghna's 18,000 at
+/// Bhairab), and the Atrai carries the Tista (over 300 m³/s) in 1776 only. Prints each place's
+/// distance and the discharge of the pass's nearest river node.
+#[test]
+#[ignore = "needs the real bake, tiles and climate under assets/"]
+fn the_brahmaputra_ran_past_mymensingh() {
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::settlement::bce_age;
+    use timefly_core::worldgen::generate::RegionPrep;
+    use timefly_core::worldgen::generate::river_tile_margin_m;
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let climate = baked_region_climate(0.0);
+    let mut failed = Vec::new();
+    let places = OLD_BRAHMAPUTRA_TOWNS.iter().copied().chain(
+        OLD_BRAHMAPUTRA_PROBES
+            .iter()
+            .map(|&(n, at)| (n, at, f64::INFINITY)),
+    );
+    let places: Vec<_> = places.collect();
+    for year in [1526.0, 1776.0] {
+        let age = bce_age(1.0 - year);
+        let h = past_pass(age.0 / 1000.0, true);
+        let myr = age.0 / 1e6;
+        let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+        for i in frames_needed(&b.timeline, myr) {
+            grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+        }
+        for &(name, (lat, lon), reach_km) in &places {
+            let centre = geo_to_render(latlon_to_geo(lat, lon));
+            let frame = RegionFrame { center: centre };
+            let empty = TileSet::new();
+            let probe = snapshot_field(&b.timeline, &b.crust, &empty, false, myr, |i| {
+                grids[i].as_ref().unwrap()
+            })
+            .unwrap();
+            let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
+            let tiles = probe_tiles().load(&needed);
+            let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, myr, |i| {
+                grids[i].as_ref().unwrap()
+            })
+            .unwrap();
+            let spec = RegionSpec {
+                seed: 0x7F1E_0006,
+                sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, myr),
+                ..RegionSpec::new(centre, age, 0)
+            };
+            let grid = RegionPrep::new(spec, &field, Some(&h), Some(&climate))
+                .finish()
+                .finish();
+            let d_m = nearest_river_water_m(&grid.inner);
+            let q = h
+                .rivers
+                .nodes()
+                .iter()
+                .map(|n| {
+                    (
+                        h.lattice.dir(n.node).0.angle_between(centre.0),
+                        n.discharge_m3s,
+                    )
+                })
+                .min_by(|a, b| a.0.total_cmp(&b.0))
+                .map(|(a, q)| (a * 6_371.0, q));
+            println!(
+                "{year} {name}: drawn water {:.1} km, nearest river node {q:?} (km, m3/s)",
+                d_m / 1000.0
+            );
+            if d_m > reach_km * 1000.0 {
+                failed.push(format!("{name} {year}"));
+            }
+            let q = q.map_or(0.0, |(_, q)| q);
+            if name == "Mymensingh" {
+                assert!(
+                    q > 2_000.0,
+                    "{year}: the Brahmaputra by Mymensingh carries {q} m3/s"
+                );
+            }
+            if name == "Atrai" {
+                assert_eq!(
+                    q > 300.0,
+                    year == 1776.0,
+                    "{year}: the Atrai carries {q} m3/s"
+                );
+            }
+        }
+    }
+    assert!(failed.is_empty(), "no river within reach of {failed:?}");
+}
+
 /// Regions at 100 years ago whose rivers reach the sea over flats the hydro lattice reads as
 /// land: `(name, region centre)`. The owner's Indus delta bug shot (2026-12-04, centre from its
 /// sidecar), the Fens beside the Wash (same evening) and the Ganges–Brahmaputra delta.
