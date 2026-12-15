@@ -374,6 +374,134 @@ struct LabelSelection {
     anchors: Vec<(Vec3, String)>,
 }
 
+impl LabelSelection {
+    /// Whether to choose again: the map or the viewport changed, or the selection is stale.
+    fn due(&mut self, epoch: Option<(usize, bool, bool, u32)>, size: Vec2, now: f64) -> bool {
+        if self.epoch == epoch && size == self.size && now < self.next {
+            return false;
+        }
+        self.epoch = epoch;
+        self.size = size;
+        self.next = now + 0.16;
+        true
+    }
+
+    fn reset(&mut self) {
+        self.epoch = None;
+        self.anchors.clear();
+    }
+}
+
+/// The globe view labels are placed in: its camera, viewport size (logical pixels) and the
+/// fly's altitude.
+struct LabelView<'a> {
+    camera: &'a Camera,
+    pose: &'a GlobalTransform,
+    size: Vec2,
+    altitude_m: f64,
+}
+
+impl LabelView<'_> {
+    /// Where `world` shows in the viewport, if it is on the eye's side of the globe by more
+    /// than 100 m (`strict`) or at least 100 m.
+    fn project(&self, world: Vec3, strict: bool) -> Option<Vec2> {
+        let facing = world.normalize().dot(self.pose.translation() - world);
+        if facing < 100. || strict && facing == 100. {
+            return None;
+        }
+        self.camera.world_to_viewport(self.pose, world).ok()
+    }
+}
+
+/// The view while the fly is over the present globe with an active globe camera.
+fn label_view<'a>(
+    place: &FlyPlace,
+    cameras: &'a Query<(&Camera, &GlobalTransform), With<GlobeCamera>>,
+) -> Option<LabelView<'a>> {
+    let p = place
+        .0
+        .filter(|p| p.world == ShotWorld::Globe && !p.in_a_past_frame())?;
+    let (camera, pose) = cameras.single().ok().filter(|(c, _)| c.is_active)?;
+    Some(LabelView {
+        camera,
+        pose,
+        size: camera.logical_viewport_size()?,
+        altitude_m: p.altitude_m,
+    })
+}
+
+/// Whether a label at `pos` sits clear of the HUD: off the side margins, the top bar and the
+/// bottom panel.
+fn in_label_frame(pos: Vec2, size: Vec2) -> bool {
+    pos.x > size.x * 0.08 && pos.x < size.x * 0.85 && pos.y > 65. && pos.y < size.y - 105.
+}
+
+/// The drawn cities in the label frame, best first: cities before towns, then the most
+/// populous, then the nearest the centre (by index on ties), with where they show.
+fn ranked_cities(
+    cities: &[(usize, Vec3)],
+    survey: &GlobeBorders,
+    size: Vec2,
+    project: impl Fn(Vec3) -> Option<Vec2>,
+) -> Vec<(usize, Vec2, Vec3)> {
+    let mut ranked: Vec<_> = cities
+        .iter()
+        .filter_map(|&(i, world)| {
+            // Exclude the far hemisphere and the limb, where labels bunch together.
+            let pos = project(world).filter(|&pos| in_label_frame(pos, size))?;
+            Some((i, pos, world))
+        })
+        .collect();
+    let key = |&(i, pos, _): &(usize, Vec2, Vec3)| {
+        let city = &survey.cities[i];
+        (
+            city.city,
+            city.population,
+            (pos - size * 0.5).length_squared(),
+            i,
+        )
+    };
+    ranked.sort_by(|a, b| {
+        let (a, b) = (key(a), key(b));
+        b.0.cmp(&a.0)
+            .then(b.1.cmp(&a.1))
+            .then(a.2.total_cmp(&b.2))
+            .then(a.3.cmp(&b.3))
+    });
+    ranked
+}
+
+/// Up to `limit` names from `ranked`, each once, none running off the right edge or
+/// crowding a name already chosen.
+fn pick_labels(
+    ranked: Vec<(usize, Vec2, Vec3)>,
+    survey: &GlobeBorders,
+    language: &str,
+    size: Vec2,
+    limit: usize,
+) -> Vec<(Vec3, String)> {
+    let mut chosen: Vec<(Vec2, f32)> = Vec::new();
+    let mut anchors: Vec<(Vec3, String)> = Vec::new();
+    for (i, pos, world) in ranked {
+        let Some(name) = survey.cities[i].label(language) else {
+            continue;
+        };
+        let width = name.chars().count() as f32 * 9. + 12.;
+        let crowded = chosen.iter().any(|(q, w)| {
+            (q.y - pos.y).abs() < 30. && pos.x < q.x + w + 12. && q.x < pos.x + width + 12.
+        });
+        if crowded || pos.x + width > size.x - 8. || anchors.iter().any(|(_, s)| s == &name) {
+            continue;
+        }
+        chosen.push((pos, width));
+        anchors.push((world, name));
+        if chosen.len() == limit {
+            break;
+        }
+    }
+    anchors
+}
+
 #[expect(
     clippy::too_many_arguments,
     reason = "project the dated map labels into the active viewport"
@@ -388,94 +516,37 @@ fn position_labels(
     clock: Res<Time<Real>>,
     mut selection: Local<LabelSelection>,
 ) {
-    let mut view = None;
-    if let Some(p) = place
-        .0
-        .filter(|p| p.world == ShotWorld::Globe && !p.in_a_past_frame())
-        && let Some(survey) = map.globe.as_ref().and_then(|h| surveys.get(h))
-        && let Ok((camera, pose)) = cameras.single()
-        && camera.is_active
-        && let Some(size) = camera.logical_viewport_size()
-    {
-        view = Some((camera, pose));
-        let now = clock.elapsed_secs_f64();
-        if selection.epoch != drawn.key || size != selection.size || now >= selection.next {
-            selection.epoch = drawn.key;
-            selection.size = size;
-            selection.next = now + 0.16;
-            selection.anchors.clear();
-            let mut chosen: Vec<(Vec2, f32)> = Vec::new();
-            let eye = pose.translation();
-            let mut candidates = Vec::new();
-            for &(i, world) in &drawn.cities {
-                // Exclude the far hemisphere and the limb, where labels bunch together.
-                if world.normalize().dot(eye - world) < 100. {
-                    continue;
-                }
-                if let Ok(pos) = camera.world_to_viewport(pose, world)
-                    && pos.x > size.x * 0.08
-                    && pos.x < size.x * 0.85
-                    && pos.y > 65.
-                    && pos.y < size.y - 105.
-                {
-                    let city = &survey.0.cities[i];
-                    candidates.push((
-                        i,
-                        pos,
-                        city.city,
-                        city.population,
-                        (pos - size * 0.5).length_squared(),
-                        world,
-                    ));
-                }
-            }
-            candidates.sort_by(|a, b| {
-                b.2.cmp(&a.2)
-                    .then(b.3.cmp(&a.3))
-                    .then(a.4.total_cmp(&b.4))
-                    .then(a.0.cmp(&b.0))
-            });
-            for (i, pos, _, _, _, world) in candidates {
-                let Some(name) = survey.0.cities[i].label(&map.language) else {
-                    continue;
-                };
-                let width = name.chars().count() as f32 * 9. + 12.;
-                if pos.x + width > size.x - 8.
-                    || selection.anchors.iter().any(|(_, s)| s == &name)
-                    || chosen.iter().any(|(q, w)| {
-                        (q.y - pos.y).abs() < 30.
-                            && pos.x < q.x + w + 12.
-                            && q.x < pos.x + width + 12.
-                    })
-                {
-                    continue;
-                }
-                chosen.push((pos, width));
-                selection.anchors.push((world, name));
-                if chosen.len() == if p.altitude_m < 2_500_000. { LABELS } else { 3 } {
-                    break;
-                }
-            }
+    let survey = map.globe.as_ref().and_then(|h| surveys.get(h));
+    let view = label_view(&place, &cameras).filter(|_| survey.is_some());
+    if let (Some(view), Some(survey)) = (&view, survey) {
+        if selection.due(drawn.key, view.size, clock.elapsed_secs_f64()) {
+            let project = |w| view.project(w, false);
+            let ranked = ranked_cities(&drawn.cities, &survey.0, view.size, project);
+            let limit = if view.altitude_m < 2_500_000. {
+                LABELS
+            } else {
+                3
+            };
+            selection.anchors = pick_labels(ranked, &survey.0, &map.language, view.size, limit);
         }
     } else {
-        selection.epoch = None;
-        selection.anchors.clear();
+        selection.reset();
     }
     for (label, mut text, mut node, mut vis) in &mut labels {
-        if let Some((world, name)) = selection.anchors.get(label.0)
-            && let Some((camera, pose)) = view
-            && world.normalize().dot(pose.translation() - *world) > 100.
-            && let Ok(pos) = camera.world_to_viewport(pose, *world)
-        {
-            if text.0 != *name {
-                text.0.clone_from(name);
-            }
-            node.left = px(pos.x);
-            node.top = px(pos.y);
-            vis.set_if_neq(Visibility::Visible);
-        } else {
+        let shown = selection.anchors.get(label.0).and_then(|(world, name)| {
+            let pos = view.as_ref()?.project(*world, true)?;
+            Some((pos, name))
+        });
+        let Some((pos, name)) = shown else {
             vis.set_if_neq(Visibility::Hidden);
+            continue;
+        };
+        if text.0 != *name {
+            text.0.clone_from(name);
         }
+        node.left = px(pos.x);
+        node.top = px(pos.y);
+        vis.set_if_neq(Visibility::Visible);
     }
 }
 
@@ -543,5 +614,100 @@ mod tests {
         assert!(view.lines.is_none());
         assert!(app.world().get_entity(enabled).is_err());
         assert_eq!(view.cities, cities);
+    }
+
+    /// Labels over Leipzig from 1,400 km: a globe camera without a window, given its viewport.
+    #[test]
+    fn labels_name_the_biggest_cities_in_view_without_crowding() {
+        use bevy::camera::{ComputedCameraValues, RenderTargetInfo};
+        let mut app = App::new();
+        let mut surveys = Assets::<Borders>::default();
+        let atlas = surveys.add(Borders(
+            GlobeBorders::decode(
+                &std::fs::read(
+                    std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                        .join("assets/ohm-political/globe.opg"),
+                )
+                .expect("fetch historical packs with packaging/fetch_historical.py"),
+            )
+            .unwrap(),
+        ));
+        let place = Place {
+            world: ShotWorld::Globe,
+            lat_deg: 51.34,
+            lon_deg: 12.37,
+            altitude_m: 1_400_000.,
+            heading_deg: 0.,
+            look_pitch_deg: 0.,
+            era_years: 36.,
+        };
+        app.insert_resource(surveys)
+            .init_resource::<Assets<GizmoAsset>>()
+            .init_resource::<DrawnMap>()
+            .init_resource::<Time<Real>>()
+            .insert_resource(PoliticalMap {
+                globe: Some(atlas),
+                language: "en".into(),
+                ..default()
+            })
+            .insert_resource(FlyPlace(Some(place)))
+            .add_systems(Update, (build_lines, position_labels).chain());
+        app.update();
+        let cities = app.world().resource::<DrawnMap>().cities.clone();
+        assert!(!cities.is_empty());
+        let radius = cities[0].1.length();
+        let over = geo_to_render(latlon_to_geo(51.34, 12.37)).0.as_vec3();
+        let eye = over * radius * (1. + 1_400. / EARTH_RADIUS_KM as f32);
+        let size = UVec2::new(1280, 800);
+        app.world_mut().spawn((
+            GlobeCamera,
+            Camera {
+                computed: ComputedCameraValues {
+                    clip_from_view: bevy::camera::CameraProjection::get_clip_from_view(
+                        &PerspectiveProjection {
+                            fov: 0.9,
+                            aspect_ratio: 1.6,
+                            near: 0.1,
+                            ..default()
+                        },
+                    ),
+                    target_info: Some(RenderTargetInfo {
+                        physical_size: size,
+                        scale_factor: 1.,
+                    }),
+                    ..default()
+                },
+                ..default()
+            },
+            GlobalTransform::from(Transform::from_translation(eye).looking_at(Vec3::ZERO, Vec3::Y)),
+        ));
+        for i in 0..LABELS {
+            app.world_mut().spawn((
+                MapLabel(i),
+                Text::default(),
+                Node::default(),
+                Visibility::Hidden,
+            ));
+        }
+        app.update();
+        let shown = |app: &mut App| {
+            app.world_mut()
+                .query::<(&Text, &Node, &Visibility)>()
+                .iter(app.world())
+                .filter(|(_, _, v)| **v == Visibility::Visible)
+                .map(|(t, n, _)| (t.0.clone(), n.left, n.top))
+                .collect::<Vec<_>>()
+        };
+        let labels = shown(&mut app);
+        assert!(!labels.is_empty() && labels.len() <= LABELS, "{labels:?}");
+        let names: std::collections::HashSet<_> = labels.iter().map(|l| &l.0).collect();
+        assert_eq!(names.len(), labels.len(), "each name once");
+        // Off the globe, every label hides.
+        app.insert_resource(FlyPlace(Some(Place {
+            world: ShotWorld::Region,
+            ..place
+        })));
+        app.update();
+        assert!(shown(&mut app).is_empty());
     }
 }
