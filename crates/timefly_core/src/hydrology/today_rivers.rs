@@ -599,6 +599,10 @@ pub(crate) struct Offtake {
     pub parent: u32,
     /// The share of the water at the head it takes.
     pub share: f32,
+    /// The left course's node above the head, if any: the burnt distributary beside it must not
+    /// draw the river past the head (at Kut the Tigris's node above the town would drain
+    /// straight into the Gharraf, bypassing the fork).
+    pub above: Option<u32>,
 }
 
 /// How many of the left course's points below the offtake to find its next node in: a few
@@ -610,12 +614,16 @@ const OFFTAKE_PARENT_POINTS: usize = 64;
 const OFFTAKE_LEAD_POINTS: usize = 8;
 
 /// Where the distributaries running at `age` ([`PastRiver::share`]) leave the course of today's
-/// table the era burns that holds their first point (not as its last), on `lattice`: the head is
-/// the distributary's last node on that course (from its first point) before its first node off
-/// it, the arm; the left course runs on from the head to its own next node. One whose first point
-/// lies on no such course, or that never leaves it, is left out (its tests guarantee the shipped
-/// ones fit): at Kafr el-Zayat the Canopic and the meandering Rosetta share a node below
-/// the Canopic's first point.
+/// table the era burns that holds their first point (not as its last), on `lattice`. The left
+/// course's nodes there are its burnt nodes from a few points above the offtake to a few below,
+/// where the offtake is near a piece's start, the nodes of the piece of its name above it first
+/// (the pieces burn apart). The head is the distributary's last node on those before its first
+/// node off them, the arm; the left course runs on from the head to its next node not on the
+/// distributary, and comes in from its last such node above the head. One whose first point lies
+/// on no such course, or that never leaves it, is left out (its tests guarantee the shipped ones
+/// fit). At Kafr el-Zayat the Canopic and the meandering Rosetta share a node below the Canopic's
+/// first point; at Kut the Tigris's first piece ends on the Gharraf's second node, where the
+/// river forks.
 pub(crate) fn era_offtakes(lattice: &CubeLattice, age: YearsBp) -> Vec<Offtake> {
     let shared: Vec<&PastRiver> = past_rivers_at(age).filter(|p| p.share.is_some()).collect();
     if shared.is_empty() {
@@ -625,6 +633,26 @@ pub(crate) fn era_offtakes(lattice: &CubeLattice, age: YearsBp) -> Vec<Offtake> 
         shipped_today_rivers()
     } else {
         historical_rivers()
+    };
+    let nodes = |course: &TodayRiver, points: &[(f64, f64)]| {
+        let course = TodayRiver {
+            points: points.to_vec(),
+            ..course.clone()
+        };
+        today_river_nodes(lattice, &course)
+    };
+    // The piece of `piece`'s name that ends where it starts.
+    let piece_above = |piece: &TodayRiver| {
+        let start = *piece.points.first()?;
+        table.iter().find(|r| {
+            !piece.name.is_empty()
+                && r.name == piece.name
+                && !std::ptr::eq(*r, piece)
+                && r.points.last().is_some_and(|e| {
+                    (e.0 - start.0).abs() <= PIECE_JOIN_DEG
+                        && (e.1 - start.1).abs() <= PIECE_JOIN_DEG
+                })
+        })
     };
     shared
         .into_iter()
@@ -637,27 +665,38 @@ pub(crate) fn era_offtakes(lattice: &CubeLattice, age: YearsBp) -> Vec<Offtake> 
                     .position(|q| *q == first)
                     .map(|k| (r, k))
             })?;
-            let near = |points: &[(f64, f64)]| {
-                let course = TodayRiver {
-                    points: points.to_vec(),
-                    ..parent.clone()
-                };
-                today_river_nodes(lattice, &course)
-            };
             let own = today_river_nodes(lattice, &p.river);
             let end = (k + OFFTAKE_PARENT_POINTS).min(parent.points.len());
-            let left = near(&parent.points[k.saturating_sub(OFFTAKE_LEAD_POINTS)..end]);
+            let mut left = Vec::new();
+            if let (true, Some(up)) = (k < OFFTAKE_LEAD_POINTS, piece_above(parent)) {
+                let n = up.points.len();
+                left = nodes(up, &up.points[n.saturating_sub(OFFTAKE_LEAD_POINTS)..]);
+            }
+            for v in nodes(
+                parent,
+                &parent.points[k.saturating_sub(OFFTAKE_LEAD_POINTS)..end],
+            ) {
+                if left.last() != Some(&v) {
+                    left.push(v);
+                }
+            }
             // It leaves at its last node on the left course before its first off it.
             let off = own.iter().position(|v| !left.contains(v))?;
             let head = own[off.checked_sub(1)?];
             let at = left.iter().position(|&v| v == head)?;
-            let (arm, parent) = (own[off], *left.get(at + 1)?);
-            (arm != parent).then_some(Offtake {
-                head,
-                arm,
-                parent,
-                share: p.share?,
-            })
+            let arm = own[off];
+            let next = *left[at + 1..].iter().find(|v| !own.contains(v))?;
+            let above = left[..at].iter().rev().find(|v| !own.contains(v)).copied();
+            lattice
+                .neighbours(head)
+                .contains(&Some(next))
+                .then_some(Offtake {
+                    head,
+                    arm,
+                    parent: next,
+                    share: p.share?,
+                    above: above.filter(|u| lattice.neighbours(head).contains(&Some(*u))),
+                })
         })
         .collect()
 }
@@ -1861,7 +1900,8 @@ mod tests {
                 "Meghna",
                 "Tista",
                 "Pelusiac",
-                "Canopic"
+                "Canopic",
+                "Gharraf"
             ]
         );
         for hybrid in [false, true] {
@@ -1957,13 +1997,17 @@ mod tests {
         );
         let harappan = courses(bce_to_bp(2260.0));
         // Sumer's Euphrates bypasses today's middle piece and dries three western channels; the
-        // Nile's Pelusiac and Canopic branches run beside today's two.
-        assert_eq!(harappan.len(), baseline.len() + 4 - 4);
-        let tail: Vec<&str> = harappan[harappan.len() - 4..]
+        // Nile's Pelusiac and Canopic branches run beside today's two, and the Tigris's Gharraf
+        // branch beside today's Tigris.
+        assert_eq!(harappan.len(), baseline.len() + 5 - 4);
+        let tail: Vec<&str> = harappan[harappan.len() - 5..]
             .iter()
             .map(|r| r.name.as_str())
             .collect();
-        assert_eq!(tail, ["Hakra", "Chautang", "Pelusiac", "Canopic"]);
+        assert_eq!(
+            tail,
+            ["Hakra", "Chautang", "Pelusiac", "Canopic", "Gharraf"]
+        );
         let mut changed: Vec<&str> = baseline
             .iter()
             .filter(|b| !harappan.contains(b))
@@ -2198,12 +2242,15 @@ mod tests {
                     "{bce} BCE: {branch} still runs"
                 );
             }
-            let offtakes = era_offtakes(&lattice, bce_to_bp(bce));
-            assert_eq!(offtakes.len(), 2, "{bce} BCE");
             let burnt: Vec<u32> = ["Damietta Branch", "Rosetta Branch"]
                 .iter()
                 .flat_map(|name| today_river_nodes(&lattice, &course(name, bce).unwrap()))
                 .collect();
+            let offtakes: Vec<Offtake> = era_offtakes(&lattice, bce_to_bp(bce))
+                .into_iter()
+                .filter(|o| burnt.contains(&o.head))
+                .collect();
+            assert_eq!(offtakes.len(), 2, "{bce} BCE");
             for o in offtakes {
                 assert_eq!(o.share, 0.5);
                 assert!(
@@ -2222,7 +2269,71 @@ mod tests {
         assert!(course("Pelusiac", -849.0).is_none());
         assert!(course("Canopic", -849.0).is_some());
         assert_eq!(era_offtakes(&lattice, bce_to_bp(-849.0)).len(), 1);
+        assert_eq!(
+            era_offtakes(&lattice, bce_to_bp(2975.0)).len(),
+            3,
+            "with the Gharraf"
+        );
         assert!(era_offtakes(&lattice, bce_to_bp(-1025.0)).is_empty());
+    }
+
+    /// In the third millennium BCE (3000-2000) a branch of the Tigris ran along today's Shatt
+    /// al-Gharraf: from Kut past Girsu, Lagash and Nina to the Euphrates, taking half the water
+    /// at Kut while today's Tigris to Qurna still ran. By 1930 BCE it is gone.
+    #[test]
+    fn the_tigris_ran_past_girsu_and_lagash() {
+        let near =
+            |pts: &[(f64, f64)], at: (f64, f64), km: f64| pts.iter().any(|&p| patch_km(at, p) < km);
+        let lattice = CubeLattice {
+            n: super::super::params::HYDRO_RECENT_N,
+        };
+        let course = |name: &str, bce: f64| {
+            era_courses(bce_to_bp(bce))
+                .into_iter()
+                .filter(|r| r.name == name)
+                .collect::<Vec<_>>()
+        };
+        for bce in [2975.0, 2610.0, 2260.0] {
+            let gharraf = course("Gharraf", bce);
+            assert_eq!(gharraf.len(), 1, "{bce} BCE");
+            let pts = &gharraf[0].points;
+            for (site, at, km) in [
+                ("Kut", (32.511, 45.807), 0.1),
+                ("Qalat Sukkar", (31.86, 46.08), 2.0),
+                ("Girsu", (31.56, 46.1747), 4.0),
+                ("Lagash", (31.4182, 46.411), 4.0),
+                ("Nina", (31.35, 46.45), 4.5),
+            ] {
+                assert!(near(pts, at, km), "{bce} BCE: {site}");
+            }
+            let tigris = course("Tigris", bce);
+            let all =
+                |rs: &[TodayRiver]| rs.iter().flat_map(|r| r.points.clone()).collect::<Vec<_>>();
+            assert!(
+                all(&tigris).contains(&(31.019, 47.434)),
+                "{bce} BCE: today's Tigris still runs to Qurna"
+            );
+            let euphrates = all(&course("Euphrates", bce));
+            assert!(
+                euphrates.contains(pts.last().unwrap()),
+                "{bce} BCE: it joins the Euphrates"
+            );
+            let tigris_nodes: Vec<u32> = tigris
+                .iter()
+                .flat_map(|r| today_river_nodes(&lattice, r))
+                .collect();
+            let at_kut: Vec<Offtake> = era_offtakes(&lattice, bce_to_bp(bce))
+                .into_iter()
+                .filter(|o| tigris_nodes.contains(&o.head))
+                .collect();
+            assert_eq!(at_kut.len(), 1, "{bce} BCE");
+            assert!(tigris_nodes.contains(&at_kut[0].parent), "{at_kut:?}");
+            // The Tigris's first piece ends at Kut: its node above holds the river to the fork.
+            let above = at_kut[0].above.expect("a node above Kut");
+            assert!(tigris_nodes.contains(&above), "{at_kut:?}");
+            assert!(lattice.neighbours(at_kut[0].head).contains(&Some(above)));
+        }
+        assert!(course("Gharraf", 1930.0).is_empty());
     }
 
     /// A detour may leave one piece of a course and rejoin a later one: the piece it leaves ends

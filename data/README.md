@@ -1141,6 +1141,12 @@ course with a `"share"` (0.5): a distributary of its era, whose first point is a
 branch. Where it leaves that branch the water pass forks (`hydrology::today_rivers::era_offtakes`,
 added to the surveyed forks in `hydrology::delta`), so today's branches keep the other half; no
 source gives the split. Their waypoints are the sites, joined over the low ground.
+The Tigris's third-millennium branch along today's Shatt al-Gharraf (owner, 2026-12-15, R52), 3000–2000
+BCE, is such a distributary too: from today's Tigris at Kut past Girsu, Lagash and Nina to the
+Euphrates through the Hammar marshes, taking half the water at Kut. Its waypoints sample the
+Gharraf as mapped today (OpenStreetMap via Overture, as above), one about every 5 km. Where an
+offtake lies by a piece's start, the piece above it gives the river's way in: the fork holds the
+node above the head to it, so the burnt branch beside it cannot draw the river past the fork.
 The ridged steps (`ridged_steps.bin`) are baked from today's courses only.
 
 ## Culture regions: Natural Earth
