@@ -12,7 +12,9 @@
 //!   and the age to a level (dB) per bed. Life fades fast with height (8.4 dB per doubling
 //!   above [`GROUND_EAR_M`]), towns and water carry further, and wind grows with height.
 //! - **Playing** ([`run_beds`]): each audible bed loops on the ambience channel and glides to
-//!   its level, panned toward its water; beds that fall silent fade out. On the globe all fade.
+//!   its level, panned toward its water; beds that fall silent fade out. On the globe all fade,
+//!   and so do they while the player has them off (`N`, `SoundSettings::ambient`). The placed
+//!   loops on the same channel (trains, ships, volcanoes, colonies) play on.
 use std::{collections::HashMap, sync::Arc, time::Duration};
 
 use bevy::math::{DVec2, DVec3, Vec2, Vec3};
@@ -508,11 +510,13 @@ pub(super) struct Sensing {
 pub(super) fn sense(
     view: Option<Res<PlantView>>,
     region: Option<Res<ActiveRegion>>,
+    sound: Option<Res<mix::SoundSettings>>,
     time: Res<Time<Real>>,
     mut sensing: Local<Sensing>,
     mut mix: ResMut<BedMix>,
 ) {
-    let Some(view) = view else {
+    // Off (or on the globe): nothing to survey, and every bed fades out.
+    let Some(view) = view.filter(|_| sound.is_none_or(|s| s.ambient)) else {
         sensing.last = None;
         mix.0.clear();
         return;

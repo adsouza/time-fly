@@ -1,9 +1,11 @@
 //! Sound (design spec §13, sound plan 2026-12-13): the game's sounds play through Kira
 //! (`bevy_kira_audio`) on two channels, effects and ambience, at the player's volume.
 //!
-//! - **Settings.** `M` mutes and unmutes, `=` and `-` step the volume (ten steps, 70% to start).
-//!   The level is remembered between launches as `"sound"` in the player's settings file
-//!   (`crate::settings`), and `ui::sound_level` shows the new level for a moment.
+//! - **Settings.** `M` mutes and unmutes, `=` and `-` step the volume (ten steps, 70% to start),
+//!   and `N` (for noise) turns the ambient beds off and on while every other sound plays on.
+//!   They are remembered between launches as `"sound"` in the player's settings file
+//!   (`crate::settings`); `--ambient=on|off` overrides the beds' setting for one launch. The
+//!   HUD (`ui::sound_level`) shows the change for a moment.
 //! - **Sounds made in code** ([`synth`]) need no files: the fly's bumps (`FlyBumped`, the soft
 //!   tock of wood, the click of rock, the knock of a wall), louder the harder it hits, panned
 //!   toward the side it struck.
@@ -11,7 +13,7 @@
 //!   author and licence in `data/sounds/manifest.json` and credited in the Esc panel. On the web
 //!   they are fetched when first played, never compiled into the wasm.
 //! - **Ambient beds** ([`beds`]): wind, water, the land's life and towns, mixed from what is
-//!   around the fly.
+//!   around the fly; silent while the player has them off.
 //! - **The game's own moments** ([`gestures`], made in code): a gust and a dragonfly darting
 //!   off at launch, a rush of air on a dive or a climb, a tick as the time slider passes a
 //!   stop, a shutter for a bug shot.
@@ -56,7 +58,15 @@ pub fn plays_sound(args: &crate::args::LaunchArgs, bench: bool) -> bool {
 }
 
 /// Sound in the game. Add it only when the launch [`plays_sound`].
-pub struct SoundPlugin;
+#[derive(Default)]
+pub struct SoundPlugin {
+    /// `--ambient=on|off`: the ambient beds this launch, over the settings file's choice.
+    pub ambient: Option<bool>,
+}
+
+/// `--ambient=on|off`, for [`load_settings`].
+#[derive(Resource)]
+struct AmbientFlag(Option<bool>);
 
 impl Plugin for SoundPlugin {
     fn build(&self, app: &mut App) {
@@ -73,6 +83,7 @@ impl Plugin for SoundPlugin {
             .add_audio_channel_with_track::<Effects>(effects)
             .add_audio_channel_with_track::<Ambience>(ambience)
             .insert_resource(Buses(vec![effects_volume, ambience_volume]))
+            .insert_resource(AmbientFlag(self.ambient))
             .add_message::<SoundAt>()
             .add_message::<crate::region::navigate::NavPhaseChanged>()
             .add_message::<crate::time::TimeChanged>()
@@ -109,10 +120,18 @@ impl Plugin for SoundPlugin {
 }
 
 /// The sound settings start from the player's settings file (`crate::settings`), or the
-/// defaults without one.
-fn load_settings(settings: Option<Res<crate::settings::Settings>>, mut commands: Commands) {
+/// defaults without one; `--ambient` decides the beds for this launch.
+fn load_settings(
+    settings: Option<Res<crate::settings::Settings>>,
+    flag: Res<AmbientFlag>,
+    mut commands: Commands,
+) {
     let level = settings.map(|s| s.sound).unwrap_or_default();
-    commands.insert_resource(SoundSettings::from(level));
+    let mut sound = SoundSettings::from(level);
+    if let Some(ambient) = flag.0 {
+        sound.ambient = ambient;
+    }
+    commands.insert_resource(sound);
 }
 
 /// The sounds made in code, by strike and variant.
@@ -156,6 +175,17 @@ fn make_bank(mut sources: ResMut<Assets<AudioSource>>, mut commands: Commands) {
     commands.insert_resource(SynthBank { strikes });
 }
 
+/// The sound keys: `M`, `=` and `-` (or the keypad's `+` and `-`) for the level, `N` for the
+/// ambient beds.
+const KEYS: [(KeyCode, SoundKey); 6] = [
+    (KeyCode::KeyM, SoundKey::ToggleMute),
+    (KeyCode::Equal, SoundKey::Louder),
+    (KeyCode::NumpadAdd, SoundKey::Louder),
+    (KeyCode::Minus, SoundKey::Quieter),
+    (KeyCode::NumpadSubtract, SoundKey::Quieter),
+    (KeyCode::KeyN, SoundKey::ToggleAmbient),
+];
+
 fn sound_keys(
     keys: Option<Res<ButtonInput<KeyCode>>>,
     settings: Option<ResMut<SoundSettings>>,
@@ -165,34 +195,34 @@ fn sound_keys(
     let (Some(keys), Some(mut settings)) = (keys, settings) else {
         return;
     };
-    let pressed = [
-        (KeyCode::KeyM, SoundKey::ToggleMute),
-        (KeyCode::Equal, SoundKey::Louder),
-        (KeyCode::NumpadAdd, SoundKey::Louder),
-        (KeyCode::Minus, SoundKey::Quieter),
-        (KeyCode::NumpadSubtract, SoundKey::Quieter),
-    ]
-    .into_iter()
-    .filter(|(code, _)| keys.just_pressed(*code))
-    .fold(*settings, |s, (_, key)| s.after(key));
+    let pressed: Vec<SoundKey> = KEYS
+        .into_iter()
+        .filter(|(code, _)| keys.just_pressed(*code))
+        .map(|(_, key)| key)
+        .collect();
+    if pressed.is_empty() {
+        return;
+    }
     // A key press always counts as a change, so the HUD shows the level even at a limit.
-    if keys.any_just_pressed([
-        KeyCode::KeyM,
-        KeyCode::Equal,
-        KeyCode::NumpadAdd,
-        KeyCode::Minus,
-        KeyCode::NumpadSubtract,
-    ]) {
-        *settings = pressed;
-        // Remembered in the settings file. A lost setting is worth a warning, no more.
-        if let Some(mut file) = file {
-            file.sound = pressed.into();
-            if let Some(store) = store
-                && let Err(e) = store.save(&file)
-            {
-                warn!(settings = %store.describe(), error = %e, "sound: the level was not saved");
-            }
+    let now = pressed.iter().fold(*settings, |s, &key| s.after(key));
+    *settings = now;
+    // Remembered in the settings file: only what the keys changed, so a launch's
+    // `--ambient` is not saved by `M`. A lost setting is worth a warning, no more.
+    let Some(mut file) = file else {
+        return;
+    };
+    for key in pressed {
+        if key == SoundKey::ToggleAmbient {
+            file.sound.ambient = now.ambient;
+        } else {
+            file.sound.volume = now.volume;
+            file.sound.muted = now.muted;
         }
+    }
+    if let Some(store) = store
+        && let Err(e) = store.save(&file)
+    {
+        warn!(settings = %store.describe(), error = %e, "sound: the level was not saved");
     }
 }
 
@@ -279,7 +309,7 @@ mod tests {
         app.add_plugins((MinimalPlugins, AssetPlugin::default()))
             .init_resource::<ButtonInput<KeyCode>>()
             .add_message::<FlyBumped>()
-            .add_plugins(SoundPlugin)
+            .add_plugins(SoundPlugin::default())
             .insert_resource(crate::settings::Settings::default())
             .insert_resource(store.clone());
         app.update();
@@ -296,5 +326,48 @@ mod tests {
         assert!(app.world().resource::<SoundSettings>().muted);
         let saved = store.load().unwrap().unwrap();
         assert!(saved.sound.muted && saved.sound.volume == 7);
+        assert!(saved.sound.ambient);
+        // N turns the beds off and is remembered too.
+        tap(&mut app, KeyCode::KeyN);
+        assert!(!app.world().resource::<SoundSettings>().ambient);
+        let saved = store.load().unwrap().unwrap();
+        assert!(!saved.sound.ambient && saved.sound.muted);
+    }
+
+    fn tap(app: &mut App, key: KeyCode) {
+        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+        keys.release_all();
+        keys.clear();
+        keys.press(key);
+        app.update();
+    }
+
+    /// `--ambient=off` silences the beds for the launch without saving it; the file's other
+    /// settings still load, and `M` saves the level but not the flag's choice.
+    #[test]
+    fn the_flag_beats_the_file_for_one_launch() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = crate::settings::SettingsStore::File(dir.path().join("settings.json"));
+        let mut file = crate::settings::Settings::default();
+        file.sound.volume = 4;
+        store.save(&file).unwrap();
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+            .init_resource::<ButtonInput<KeyCode>>()
+            .add_message::<FlyBumped>()
+            .add_plugins(SoundPlugin {
+                ambient: Some(false),
+            })
+            .insert_resource(file)
+            .insert_resource(store.clone());
+        app.update();
+        let sound = *app.world().resource::<SoundSettings>();
+        assert!(!sound.ambient && sound.volume == 4);
+        tap(&mut app, KeyCode::KeyM);
+        let saved = store.load().unwrap().unwrap();
+        assert!(
+            saved.sound.muted && saved.sound.ambient,
+            "the flag is not saved"
+        );
     }
 }

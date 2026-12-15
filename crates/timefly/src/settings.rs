@@ -7,7 +7,8 @@
 //!   with the logs, so tests and CI never touch the player's file.
 //! - **What:** `"controls": "classic" | "minecraft"` (`crate::flight_input::ControlScheme`; a
 //!   launch flag wins over the file, `--controls=`) and `"sound": {"volume": 0–10, "muted":
-//!   bool}` (`crate::audio`, changed in play with `M`, `-` and `=`). Keys this build does not
+//!   bool, "ambient": bool}` (`crate::audio`, changed in play with `M`, `-`, `=` and `N`;
+//!   `--ambient=on|off` overrides `"ambient"` for one launch). Keys this build does not
 //!   know are kept as they are, so an older build saving the file never drops a newer one's
 //!   settings.
 //! - **First launch:** a play launch with no file writes one with the defaults, so the player
@@ -56,13 +57,16 @@ impl Default for Settings {
 }
 
 /// The player's volume and mute, as the settings keep them (`crate::audio::SoundSettings` plays
-/// them): on at 7 of 10 until changed (sound plan D6). A missing key takes its default.
+/// them): on at 7 of 10 until changed (sound plan D6), with the ambient beds (wind, water, the
+/// land's life, towns) on. A missing key takes its default.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
 #[serde(default)]
 pub struct SoundLevel {
     /// 0 (silent) to 10 (full).
     pub volume: u8,
     pub muted: bool,
+    /// Whether the ambient beds play (`N` in play); the other sounds play either way.
+    pub ambient: bool,
 }
 
 impl Default for SoundLevel {
@@ -70,6 +74,7 @@ impl Default for SoundLevel {
         SoundLevel {
             volume: 7,
             muted: false,
+            ambient: true,
         }
     }
 }
@@ -262,7 +267,7 @@ mod tests {
         assert_eq!(s.control_scheme(), Some(ControlScheme::Classic));
         assert_eq!(
             s.to_json(),
-            "{\n  \"controls\": \"classic\",\n  \"sound\": {\n    \"volume\": 7,\n    \"muted\": false\n  }\n}\n"
+            "{\n  \"controls\": \"classic\",\n  \"sound\": {\n    \"volume\": 7,\n    \"muted\": false,\n    \"ambient\": true\n  }\n}\n"
         );
         assert_eq!(Settings::parse(&s.to_json()).unwrap(), s);
     }
@@ -295,18 +300,20 @@ mod tests {
             s.sound,
             SoundLevel {
                 volume: 3,
-                muted: false
+                muted: false,
+                ambient: true
             },
             "a missing sound key takes its default"
         );
         s.set_control_scheme(ControlScheme::Classic);
         s.sound.muted = true;
+        s.sound.ambient = false;
         let saved: serde_json::Value = serde_json::from_str(&s.to_json()).unwrap();
         assert_eq!(
             saved,
             serde_json::json!({
                 "controls": "classic",
-                "sound": {"volume": 3, "muted": true},
+                "sound": {"volume": 3, "muted": true, "ambient": false},
                 "zoom": {"fov": 70}
             })
         );

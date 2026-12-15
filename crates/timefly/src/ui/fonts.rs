@@ -409,9 +409,20 @@ mod tests {
         // The sound level (`ui::sound_level`).
         for volume in 0..=crate::audio::mix::VOLUME_STEPS {
             for muted in [false, true] {
-                let settings = crate::audio::SoundSettings { volume, muted };
+                let settings = crate::audio::SoundSettings {
+                    volume,
+                    muted,
+                    ambient: true,
+                };
                 add(Ui, "sound level", settings.label());
             }
+        }
+        for ambient in [false, true] {
+            let settings = crate::audio::SoundSettings {
+                ambient,
+                ..Default::default()
+            };
+            add(Ui, "sound level", settings.ambient_label().to_string());
         }
 
         // region/navigate: the dive and reconstruction captions and the fallback notice.

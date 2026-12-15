@@ -26,6 +26,8 @@ When flying high over a region, look for small coloured dots and dashes. Descend
 - `B` shows or hides historical political borders on the globe. Borders start hidden.
 - `Backspace` climbs out of a region back to the globe.
 - `?` shows or hides a small heading-up map of the land and water for about 1,000 km around you (the region you are flying over and three more on every side), below the compass.
+- `M` mutes or unmutes all sound, and `-` / `=` turn the volume down and up.
+- `N` (for noise) turns the ambient sound of wind, water, wildlife and towns off or on; the other sounds keep playing.
 - `Esc` shows or hides the dataset credits.
 - `F12`, or the camera button, saves a screenshot with a record of where you are, for bug reports.
 
@@ -40,7 +42,7 @@ If you are used to Minecraft, launch with `--controls=minecraft` (on the web, ad
 - `Ctrl` or `E` while flying forward, or `W` (or `↑`) tapped twice and held on the second tap, sprints at twice the speed until you let go. In a browser on Windows or Linux, use `E`: `Ctrl`+`W` closes the tab there.
 - Click the globe or terrain to grab the mouse: it then turns the dragonfly and tilts the view as it moves, with a crosshair at the centre. `Esc` frees the mouse (press it again for the credits).
 - Right-click flies toward the spot under the crosshair (or under the cursor, with the mouse free). Any key or click takes over.
-- The scroll wheel still descends and climbs, dragging with the mouse free still looks around, and `[`, `]`, `B`, `Backspace`, `?` and `F12` work as above.
+- The scroll wheel still descends and climbs, dragging with the mouse free still looks around, and `[`, `]`, `B`, `Backspace`, `?`, `M`, `-`, `=`, `N` and `F12` work as above.
 - There is no flight to switch on or off: the dragonfly always flies.
 
 ## Settings file
@@ -51,7 +53,7 @@ The game keeps a few settings in a small JSON file that you can edit:
 - Windows: `%APPDATA%\Time Fly\settings.json`
 - Linux: `~/.config/time-fly/settings.json` (or under `$XDG_CONFIG_HOME`)
 
-The first launch writes it with the defaults. Set `"controls"` to `"minecraft"` to always fly with the Minecraft-style controls, or `"classic"` for the usual ones. A launch flag such as `--controls=classic` overrides the file for that launch. In the browser the settings are kept in the page's local storage instead, and adding `?controls=minecraft` (or `?controls=classic`) to the address is remembered for later visits.
+The first launch writes it with the defaults. Set `"controls"` to `"minecraft"` to always fly with the Minecraft-style controls, or `"classic"` for the usual ones. A launch flag such as `--controls=classic` overrides the file for that launch. Under `"sound"`, `"volume"` (0 to 10) and `"muted"` hold the level that `M`, `-` and `=` set, and `"ambient": false` keeps the ambient sound off, as `N` does; `--ambient=off` or `--ambient=on` (on the web, `?ambient=off`) overrides it for one launch. In the browser the settings are kept in the page's local storage instead, and adding `?controls=minecraft` (or `?controls=classic`) to the address is remembered for later visits.
 
 ## Touchscreen controls
 
