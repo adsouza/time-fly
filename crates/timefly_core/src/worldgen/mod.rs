@@ -6,6 +6,7 @@
 //! [`RegionGrid`](crate::region::grid::RegionGrid).
 
 pub mod generate;
+pub mod run;
 #[cfg(test)]
 pub(crate) mod testkit;
 

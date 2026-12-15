@@ -197,6 +197,109 @@ impl StrataZone {
     }
 }
 
+impl StrataZone {
+    /// The zone as bytes, for a region's [`to_bytes`](super::grid::RegionGrid::to_bytes).
+    pub(crate) fn write(&self, w: &mut super::grid_codec::Writer) {
+        w.str(&self.id);
+        for x in self.rect_m {
+            w.f32(x);
+        }
+        w.f32(self.feather_m);
+        w.f32(self.warp_m);
+        w.f32(self.depth_m);
+        w.f32(self.period_m);
+        for x in self.basement_rgb {
+            w.f32(x);
+        }
+        w.len(self.units.len());
+        for u in &self.units {
+            w.str(&u.rock);
+            w.f32(u.thickness_m);
+            w.f32(u.cliff);
+            w.f32(u.run);
+            for x in u.cliff_rgb.into_iter().chain(u.slope_rgb) {
+                w.f32(x);
+            }
+        }
+        w.f32(self.datum_origin_m[0]);
+        w.f32(self.datum_origin_m[1]);
+        w.f32(self.datum_cell_m);
+        w.u32(self.datum_cols);
+        w.u32(self.datum_rows);
+        w.f32s(&self.datum_m);
+    }
+
+    /// The zone [`write`](Self::write) wrote.
+    pub(crate) fn read(
+        r: &mut super::grid_codec::Reader,
+    ) -> Result<StrataZone, super::grid_codec::GridDecodeError> {
+        let id = r.string()?;
+        let rect_m = [r.f32()?, r.f32()?, r.f32()?, r.f32()?];
+        let (feather_m, warp_m, depth_m, period_m) = (r.f32()?, r.f32()?, r.f32()?, r.f32()?);
+        let basement_rgb = [r.f32()?, r.f32()?, r.f32()?];
+        let n = r.len(40)?;
+        let units = (0..n)
+            .map(|_| {
+                Ok(StrataUnit {
+                    rock: r.string()?,
+                    thickness_m: r.f32()?,
+                    cliff: r.f32()?,
+                    run: r.f32()?,
+                    cliff_rgb: [r.f32()?, r.f32()?, r.f32()?],
+                    slope_rgb: [r.f32()?, r.f32()?, r.f32()?],
+                })
+            })
+            .collect::<Result<_, super::grid_codec::GridDecodeError>>()?;
+        Ok(StrataZone {
+            id,
+            rect_m,
+            feather_m,
+            warp_m,
+            depth_m,
+            period_m,
+            basement_rgb,
+            units,
+            datum_origin_m: [r.f32()?, r.f32()?],
+            datum_cell_m: r.f32()?,
+            datum_cols: r.u32()?,
+            datum_rows: r.u32()?,
+            datum_m: r.f32s()?,
+        })
+    }
+}
+
+/// Two zones with every field set, for byte round trips.
+#[cfg(test)]
+pub(crate) fn test_zones() -> Vec<StrataZone> {
+    let unit = |rock: &str, t: f32| StrataUnit {
+        rock: rock.to_owned(),
+        thickness_m: t,
+        cliff: 0.4,
+        run: 0.2,
+        cliff_rgb: [0.1, 0.2, 0.3],
+        slope_rgb: [0.4, 0.5, 0.6],
+    };
+    let zone = |id: &str, units: Vec<StrataUnit>| StrataZone {
+        id: id.to_owned(),
+        rect_m: [-1.0, -2.0, 3.0, 4.0],
+        feather_m: 500.0,
+        warp_m: 20.0,
+        depth_m: 900.0,
+        period_m: 300.0,
+        basement_rgb: [0.7, 0.6, 0.5],
+        units,
+        datum_origin_m: [-8_000.0, -8_000.0],
+        datum_cell_m: 4_000.0,
+        datum_cols: 2,
+        datum_rows: 3,
+        datum_m: vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
+    };
+    vec![
+        zone("grand-canyon", vec![unit("kaibab", 90.0), unit("", 40.0)]),
+        zone("empty", Vec::new()),
+    ]
+}
+
 /// The zones of `tables` that reach `field` (the inner field of `spec`'s region), clipped to
 /// the field inside its blend into the apron, with their datum measured from its heights. None
 /// in eras older than [`FINE_RELIEF_MAX_YEARS`].

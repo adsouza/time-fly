@@ -3,16 +3,11 @@
 //! binary as the estuary lines are, so a region's water can be graded from the first region on
 //! ([`timefly_core::landmarks::canals::grade`]).
 
-use std::sync::OnceLock;
 use timefly_core::landmarks::canals::Courses;
 
-/// The shipped canal courses.
+/// The shipped canal courses ([`timefly_core::landmarks::canals::shipped_courses`]).
 pub fn courses() -> &'static Courses {
-    static COURSES: OnceLock<Courses> = OnceLock::new();
-    COURSES.get_or_init(|| {
-        Courses::parse(timefly_core::landmarks::canals::shipped_parts().1)
-            .expect("the shipped canal courses")
-    })
+    timefly_core::landmarks::canals::shipped_courses()
 }
 
 #[cfg(test)]

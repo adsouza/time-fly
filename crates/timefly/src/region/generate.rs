@@ -10,7 +10,6 @@
 use crate::work::YieldOnce;
 use crate::work::{SharedBudget, Slice};
 use std::future::Future;
-use std::ops::Range;
 use std::pin::Pin;
 #[cfg(not(target_arch = "wasm32"))]
 use std::sync::atomic::Ordering;
@@ -19,300 +18,35 @@ use std::task::{Context, Poll, Waker};
 use std::time::Duration;
 
 use bevy::platform::time::Instant;
-use timefly_core::formats::Grid;
-use timefly_core::geodynamics::CrustModel;
-use timefly_core::hydrology::climate::RegionClimate;
-#[cfg(doc)]
-use timefly_core::hydrology::params::CLIMATE_MAX_KA;
-use timefly_core::hydrology::params::MAX_BOULDERS;
-use timefly_core::hydrology::{EraHydrology, LatticeSizes, hydro_lattice_for};
-use timefly_core::landuse::LandUseSteps;
-use timefly_core::region::coarse::{
-    CoarseField, FieldError, SnapshotField, frames_needed, snapshot_field,
+#[cfg(not(target_arch = "wasm32"))]
+use timefly_core::region::coarse::CoarseField;
+#[cfg(not(target_arch = "wasm32"))]
+use timefly_core::region::tiles::TileSet;
+use timefly_core::worldgen::generate::RegionGrid;
+#[cfg(not(target_arch = "wasm32"))]
+use timefly_core::worldgen::generate::{FieldKind, FieldRows, PrepStage, RegionPrep};
+pub use timefly_core::worldgen::run::{
+    GenError, GenInputs, PostPass, PrepTimes, WEB_ECOLOGY_ROWS, WEB_LANDUSE_ROWS, WEB_PREP_STEP,
+    boulder_cap_warning, lake_tiles_needed, row_blocks, tile_margin_m, tiles_needed,
 };
-use timefly_core::region::tiles::{TILE_MARGIN_M, TileSet};
-use timefly_core::surface::Timeline;
-use timefly_core::worldgen::generate::ecology::EcologyPass;
-use timefly_core::worldgen::generate::landuse::LandUsePass;
-use timefly_core::worldgen::generate::river_tile_margin_m;
-use timefly_core::worldgen::generate::{
-    FieldKind, FieldRows, PrepStage, RegionGenerator, RegionGrid, RegionPrep, RegionSpec,
-};
-use tracing::{info, instrument, warn};
+#[cfg(not(target_arch = "wasm32"))]
+use tracing::instrument;
+use tracing::{info, warn};
 
 /// Rows per parallel task on native: small enough to balance the pool's threads.
 pub const NATIVE_BLOCK_ROWS: u32 = 16;
-/// Lattice units per [`RegionPrep::step`] in a time-boxed slice. The largest measured step is
-/// about 0.45 ms on an M4 (Task 4).
-pub const WEB_PREP_STEP: u32 = 256;
-/// Rows of the ecology post-pass per step in a time-boxed slice (M4 Task 3): a strip of the
-/// chamfer's sweeps or of the bytes, a few integer or float operations a texel, against a
-/// generated row's full texel sampling, so a strip costs no more than the one-row steps the
-/// rows already take.
-pub const WEB_ECOLOGY_ROWS: u32 = 16;
 
-/// Rows of the land-use pass per step in a time-boxed slice (M5 Task 9): each texel samples two
-/// steps' four channels bilinearly, a few dozen operations, so a strip of 8 rows costs about a
-/// generated row.
-pub const WEB_LANDUSE_ROWS: u32 = 8;
-
-/// Shared post-processing pipeline. Each transition consumes at most one strip.
-/// Ecology supplies the natural field before the optional historical overlay.
-enum PostPass {
-    Ecology(Box<EcologyPass>),
-    LandUse(Box<LandUsePass>),
-    Done,
+/// Milliseconds since a fixed origin, for the core run's stage times.
+pub(crate) fn clock_ms() -> f64 {
+    static ORIGIN: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
+    ORIGIN.get_or_init(Instant::now).elapsed().as_secs_f64() * 1e3
 }
 
-impl PostPass {
-    fn start(field: &timefly_core::worldgen::generate::Field) -> Self {
-        Self::Ecology(Box::new(EcologyPass::new(field)))
-    }
-
-    fn step(
-        &mut self,
-        field: &mut timefly_core::worldgen::generate::Field,
-        inputs: &GenInputs,
-        times: &mut PrepTimes,
-    ) -> bool {
-        let started = Instant::now();
-        match self {
-            Self::Ecology(pass) => {
-                if pass.step(field, WEB_ECOLOGY_ROWS) {
-                    let water = pass.take_farm_water();
-                    *self = inputs.landuse.as_deref().map_or(Self::Done, |steps| {
-                        Self::LandUse(Box::new(LandUsePass::with_water(
-                            &inputs.spec,
-                            steps,
-                            water,
-                        )))
-                    });
-                }
-                times.ecology_ms += started.elapsed().as_secs_f64() * 1000.0;
-            }
-            Self::LandUse(pass) => {
-                let steps = inputs
-                    .landuse
-                    .as_deref()
-                    .expect("land-use stage requires steps");
-                if pass.step(field, steps, WEB_LANDUSE_ROWS) {
-                    *self = Self::Done;
-                }
-                times.land_use_ms += started.elapsed().as_secs_f64() * 1000.0;
-            }
-            Self::Done => {}
-        }
-        matches!(self, Self::Done)
-    }
-}
-
-/// Why a region could not be generated.
-#[derive(thiserror::Error, Clone, Debug, PartialEq, Eq)]
-pub enum GenError {
-    /// Timeline frame `frame`, which the snapshot reads, is not loaded.
-    MissingFrame(usize),
-    Cancelled,
-    Field(#[source] FieldError),
-}
-
-impl std::fmt::Display for GenError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            GenError::MissingFrame(i) => write!(f, "timeline frame {i} is not loaded"),
-            GenError::Cancelled => f.write_str("region generation cancelled"),
-            GenError::Field(e) => write!(f, "{e}"),
-        }
-    }
-}
-
-/// Everything a run needs, owned.
-#[derive(Clone)]
-pub struct GenInputs {
-    pub spec: RegionSpec,
-    pub timeline: Arc<Timeline>,
-    pub crust: Arc<CrustModel>,
-    /// The cached tiles of the region's needed set, and the overview.
-    pub tiles: TileSet,
-    /// Timeline frame `i`'s CPU grid at index `i`, for every frame
-    /// [`frames_needed`] lists; other entries may be `None`.
-    pub frames: Vec<Option<Arc<Grid>>>,
-    /// Some needed tile is missing (`tiles.missing(&needed)` is not empty).
-    pub fallback: bool,
-    /// The era's continental pass ([`crate::hydro`]), or `None` when it is disabled or failed.
-    /// The generator refines its rivers and lakes on the region's terrain (`RegionPrep::new`'s
-    /// `hydro`); with `None` the region has M3's heights and only the sea for water.
-    pub hydro: Option<Arc<EraHydrology>>,
-    /// The climate grids the region's biome reads (M4 Task 4): `None` at the present, beyond
-    /// [`CLIMATE_MAX_KA`] or when the climate is unavailable, and then the biome is today's
-    /// Köppen or zonal one, as before.
-    pub climate: Option<RegionClimate>,
-    /// The land-use steps the region's age reads (M5 Task 8), loaded; `None` where nothing is
-    /// known (no data, a failed step, older than HYDE), and then the region stays natural.
-    pub landuse: Option<Arc<LandUseSteps>>,
-}
-
-/// How long a region's prep spent in each of its stages ([`PrepStage::ALL`]), summed over its
-/// steps: the time inside [`RegionPrep::step`] only, so a time-boxed run's yields between
-/// frames don't count. A step works in one stage only, so each step's time is that stage's.
-#[derive(Copy, Clone, Debug, Default, PartialEq)]
-pub struct PrepTimes {
-    ms: [f64; PrepStage::ALL.len()],
-    pub ecology_ms: f64,
-    pub land_use_ms: f64,
-    pub grid_bytes: usize,
-    pub slice_overruns: u32,
-}
-
-impl PrepTimes {
-    /// Runs one prep step of `budget` units, timing it; true once the prep is complete.
-    pub fn step<F: CoarseField>(&mut self, prep: &mut RegionPrep<'_, F>, budget: u32) -> bool {
-        let stage = prep.stage();
-        let started = Instant::now();
-        let done = prep.step(budget);
-        self.add(stage, started.elapsed());
-        done
-    }
-
-    /// Adds `spent` to `stage` (nothing for [`PrepStage::Done`]).
-    pub fn add(&mut self, stage: PrepStage, spent: Duration) {
-        if let Some(i) = stage.index() {
-            self.ms[i] += spent.as_secs_f64() * 1e3;
-        }
-    }
-
-    /// The milliseconds spent in `stage`.
-    pub fn ms(&self, stage: PrepStage) -> f64 {
-        stage.index().map_or(0.0, |i| self.ms[i])
-    }
-
-    /// The milliseconds spent in every stage.
-    pub fn total_ms(&self) -> f64 {
-        self.ms.iter().sum()
-    }
-}
-
-/// `plan 12, fill 340, lakes 0, ...` (whole milliseconds, every stage in order).
-impl std::fmt::Display for PrepTimes {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        for (k, stage) in PrepStage::ALL.into_iter().enumerate() {
-            if k > 0 {
-                f.write_str(", ")?;
-            }
-            write!(f, "{} {:.0}", stage.name(), self.ms(stage))?;
-        }
-        Ok(())
-    }
-}
-
-fn field<'a>(
-    spec: &RegionSpec,
-    timeline: &Timeline,
-    crust: &'a CrustModel,
-    tiles: &'a TileSet,
-    frames: &'a [Option<Arc<Grid>>],
-    fallback: bool,
-) -> Result<SnapshotField<'a>, GenError> {
-    let age_myr = spec.snapshot.myr();
-    for i in frames_needed(timeline, age_myr) {
-        if frames.get(i).is_none_or(Option::is_none) {
-            return Err(GenError::MissingFrame(i));
-        }
-    }
-    snapshot_field(timeline, crust, tiles, fallback, age_myr, |i| {
-        frames[i].as_deref().expect("checked above")
-    })
-    .map_err(GenError::Field)
-}
-
-/// The tiles the region's inner field reads, widened by `margin_m` beyond the inner square
-/// ([`tile_margin_m`]), from a probe field built without tiles (`tiles_needed` does not depend
-/// on the tiles loaded or on `fallback`).
-#[instrument(level = "debug", skip_all, fields(snapshot_myr = spec.snapshot.myr(), margin_m), err)]
-pub fn tiles_needed(
-    spec: &RegionSpec,
-    timeline: &Timeline,
-    crust: &CrustModel,
-    frames: &[Option<Arc<Grid>>],
-    margin_m: f64,
-) -> Result<Vec<(u8, u8)>, GenError> {
-    let empty = TileSet::new();
-    let probe = field(spec, timeline, crust, &empty, frames, false)?;
-    Ok(probe.tiles_needed_with_margin(&spec.frame(), margin_m))
-}
-
-/// The tiles under the lakes near the region that its lake check reads, whole (water-fit
-/// Task 3, [`lake_fit_tiles`](timefly_core::worldgen::generate::lakefit::lake_fit_tiles)), from a
-/// probe field built without tiles. Known only once the era's pass is in.
-pub fn lake_tiles_needed(
-    spec: &RegionSpec,
-    timeline: &Timeline,
-    crust: &CrustModel,
-    frames: &[Option<Arc<Grid>>],
-    hydro: &EraHydrology,
-) -> Result<Vec<(u8, u8)>, GenError> {
-    let empty = TileSet::new();
-    let probe = field(spec, timeline, crust, &empty, frames, false)?;
-    Ok(timefly_core::worldgen::generate::lakefit::lake_fit_tiles(
-        &probe,
-        hydro,
-        &spec.frame(),
-    ))
-}
-
-/// How far beyond the inner square a region reads its tiles: [`TILE_MARGIN_M`], or with the
-/// era's pass enabled ([`HydroSettings`](crate::hydro::HydroSettings), `hydro_sizes`), the reach
-/// of its rivers' refinement on the era's lattice ([`river_tile_margin_m`], about 116 km on the
-/// recent lattice), whichever is wider.
-pub fn tile_margin_m(timeline: &Timeline, age_myr: f64, hydro_sizes: Option<LatticeSizes>) -> f64 {
-    hydro_sizes.map_or(TILE_MARGIN_M, |sizes| {
-        let (lattice, _) = hydro_lattice_for(timeline, age_myr, sizes);
-        TILE_MARGIN_M.max(river_tile_margin_m(&lattice))
-    })
-}
-
-impl GenInputs {
-    fn field(&self) -> Result<SnapshotField<'_>, GenError> {
-        field(
-            &self.spec,
-            &self.timeline,
-            &self.crust,
-            &self.tiles,
-            &self.frames,
-            self.fallback,
-        )
-    }
-}
-
-/// Warns once when the region had more boulders than [`MAX_BOULDERS`] (core does not log).
-/// The cap is a guard (Task 11c fix round 1): the keep fraction keeps every bench region under
-/// it, and a region past it disagrees with its neighbours where they overlap.
-fn warn_dropped_boulders<F: CoarseField>(generator: &RegionGenerator<'_, F>) {
-    if let Some(msg) = boulder_cap_warning(generator.spec(), generator.boulders_dropped()) {
+/// Warns once when the region had more boulders than the cap (core does not log).
+fn warn_dropped_boulders(warning: Option<String>) {
+    if let Some(msg) = warning {
         warn!("{msg}");
     }
-}
-
-/// The boulder cap's warning for a region with `dropped` boulders past it, if any: the region
-/// (its centre and age) and the overflow.
-fn boulder_cap_warning(spec: &RegionSpec, dropped: u32) -> Option<String> {
-    (dropped > 0).then(|| {
-        let (lat, lon) =
-            timefly_core::geo::geo_to_latlon(timefly_core::geo::render_to_geo(spec.center));
-        format!(
-            "region {lat:.3},{lon:.3} at {} years has {dropped} boulders past the cap of \
-             {MAX_BOULDERS}; dropped them (its rapids overflow the keep fraction, so it disagrees \
-             with its neighbours there)",
-            spec.snapshot.0
-        )
-    })
-}
-
-/// Consecutive row ranges of at most `block` rows covering `0..rows`, in order.
-pub fn row_blocks(rows: u32, block: u32) -> Vec<Range<u32>> {
-    let block = block.max(1);
-    (0..rows.div_ceil(block))
-        .map(|b| b * block..((b + 1) * block).min(rows))
-        .collect()
 }
 
 /// Generates the region on the calling thread for the prep, then across the
@@ -441,13 +175,15 @@ pub(super) fn generate_until_cancelled(
             times.add(PrepStage::Fill, started.elapsed());
             continue;
         }
-        if times.step(&mut prep, WEB_PREP_STEP * 16) {
+        if times.step(&mut prep, WEB_PREP_STEP * 16, &clock_ms) {
             break;
         }
     }
     let owned = prep.finish();
     let prep_ms = started.elapsed().as_secs_f64() * 1e3;
-    warn_dropped_boulders(&owned);
+    warn_dropped_boulders(timefly_core::worldgen::run::dropped_boulders_warning(
+        &owned,
+    ));
     trace_generation("prep done: lattice and coast field", || {
         owned.working_bytes()
     });
@@ -482,7 +218,7 @@ pub(super) fn generate_until_cancelled(
             if cancel.load(Ordering::Relaxed) {
                 return Err(GenError::Cancelled);
             }
-            if pass.step(field, inputs, &mut times) {
+            if pass.step(field, inputs, &mut times, &clock_ms) {
                 break;
             }
         }
@@ -517,63 +253,14 @@ async fn run_budgeted(
     let started = Instant::now();
     let mut slice = Slice::new(budget);
     slice.longest = earlier;
-    let field = inputs.field()?;
-    slice.yield_if_spent().await;
-    let mut prep = RegionPrep::new(
-        inputs.spec,
-        &field,
-        inputs.hydro.as_deref(),
-        inputs.climate.as_ref(),
-    );
-    let mut stages = PrepTimes::default();
-    while !stages.step(&mut prep, WEB_PREP_STEP) {
-        slice.yield_if_spent().await;
+    let run = timefly_core::worldgen::run::run_region(inputs, WEB_PREP_STEP, &mut slice, clock_ms)
+        .await?;
+    warn_dropped_boulders(run.boulder_warning);
+    if let Some(year) = run.city_footprints_year {
+        info!(year, "city footprints decoded");
     }
-    *times
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner) = stages;
-    slice.yield_if_spent().await;
-    // Done stepping, so this does no lattice work; timed like everything else.
-    let generator = prep.finish();
-    warn_dropped_boulders(&generator);
-    slice.yield_if_spent().await;
-    let mut done: [Vec<FieldRows>; 2] = [Vec::new(), Vec::new()];
-    for (k, kind) in [FieldKind::Inner, FieldKind::Apron].into_iter().enumerate() {
-        for range in row_blocks(generator.rows_in(kind), 1) {
-            done[k].push(generator.rows(kind, range));
-            slice.yield_if_spent().await;
-        }
-    }
-    let [inner, apron] = done;
-    let mut grid = generator.join_rows(inner, apron);
-    slice.yield_if_spent().await;
-    for field in [&mut grid.inner, &mut grid.apron] {
-        let mut pass = PostPass::start(field);
-        while !pass.step(field, &inputs, &mut stages) {
-            slice.yield_if_spent().await;
-        }
-    }
-    let first_slice = slice.count;
-    if let Some(year) = timefly_core::settlement::ghsl::prepare_epoch(
-        grid.spec.snapshot.calendar_year(),
-        &mut slice,
-    )
-    .await
-    {
-        info!(
-            year,
-            slices = slice.count - first_slice + 1,
-            "city footprints decoded"
-        );
-    }
-    timefly_core::worldgen::generate::finalize_grid_sliced(
-        &mut grid,
-        Some(crate::region::canals::courses()),
-        &mut slice,
-    )
-    .await;
     slice.record();
-    stages.grid_bytes = grid.bytes();
+    let mut stages = run.times;
     stages.slice_overruns = slice.overruns;
     *times
         .lock()
@@ -586,7 +273,7 @@ async fn run_budgeted(
         stages_ms = %stages,
         "region generated in time-boxed slices"
     );
-    Ok(grid)
+    Ok(run.grid)
 }
 
 type RunFuture = Pin<Box<dyn Future<Output = Result<RegionGrid, GenError>> + Send>>;
@@ -670,18 +357,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn row_blocks_cover_in_order() {
-        assert_eq!(row_blocks(5, 2), vec![0..2, 2..4, 4..5]);
-        assert_eq!(row_blocks(4, 2), vec![0..2, 2..4]);
-        assert_eq!(row_blocks(3, 0), vec![0..1, 1..2, 2..3]);
-        assert!(row_blocks(0, 4).is_empty());
-        let blocks = row_blocks(1025, NATIVE_BLOCK_ROWS);
-        assert_eq!(blocks.first().unwrap().start, 0);
-        assert_eq!(blocks.last().unwrap().end, 1025);
-        assert!(blocks.windows(2).all(|w| w[0].end == w[1].start));
-    }
-
-    #[test]
     fn a_shared_budget_changes_between_slices() {
         let budget = SharedBudget::new(Duration::from_millis(6));
         let seen_by_run = budget.clone();
@@ -698,27 +373,5 @@ mod tests {
         let mut cx = Context::from_waker(Waker::noop());
         assert!(y.as_mut().poll(&mut cx).is_pending());
         assert!(y.as_mut().poll(&mut cx).is_ready());
-    }
-}
-
-#[cfg(test)]
-mod cap_tests {
-    use timefly_core::deep_time::YearsBp;
-    use timefly_core::geo::{geo_to_render, latlon_to_geo};
-
-    use super::*;
-
-    /// The boulder cap is a guard (Task 11c fix round 1): forced past it, the warning names the
-    /// region and the overflow; within it, nothing.
-    #[test]
-    fn the_boulder_cap_guard_warns_when_forced() {
-        let spec = RegionSpec::new(geo_to_render(latlon_to_geo(28.0, 86.9)), YearsBp(0.0), 1);
-        let msg = boulder_cap_warning(&spec, 8_580).expect("a warning past the cap");
-        assert!(msg.contains("28.000") && msg.contains("86.900"), "{msg}");
-        assert!(
-            msg.contains("8580") && msg.contains(&MAX_BOULDERS.to_string()),
-            "{msg}"
-        );
-        assert_eq!(boulder_cap_warning(&spec, 0), None);
     }
 }
