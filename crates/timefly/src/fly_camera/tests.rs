@@ -1486,7 +1486,7 @@ fn dragging_down_looks_further_down() {
 #[test]
 fn at_the_start_pitch_the_fly_sits_a_little_below_centre() {
     let s = FlyState::start(&RegionGrid {
-        spec: timefly_core::worldgen::generate::RegionSpec::new(
+        spec: timefly_core::region::grid::RegionSpec::new(
             timefly_core::geo::geo_to_render(timefly_core::geo::latlon_to_geo(46.5, 10.0)),
             timefly_core::deep_time::YearsBp(0.0),
             1,
@@ -1507,8 +1507,8 @@ fn at_the_start_pitch_the_fly_sits_a_little_below_centre() {
     assert!((below - 5.0).abs() < 1e-3, "{below}");
 }
 
-fn flat_field(size_m: f64) -> timefly_core::worldgen::generate::Field {
-    timefly_core::worldgen::generate::Field::dry(3, size_m, vec![0.0; 9], vec![[0, 0, 0, 0]; 9])
+fn flat_field(size_m: f64) -> timefly_core::region::grid::Field {
+    timefly_core::region::grid::Field::dry(3, size_m, vec![0.0; 9], vec![[0, 0, 0, 0]; 9])
 }
 
 #[test]
@@ -1669,8 +1669,8 @@ mod chase {
     use timefly_core::flight::chase::fly_scale;
     use timefly_core::geo::{geo_to_render, latlon_to_geo};
     use timefly_core::region::frame::RegionFrame;
+    use timefly_core::region::grid::{Field, RegionSpec};
     use timefly_core::region::{APRON_SIZE_M, REGION_SIZE_M};
-    use timefly_core::worldgen::generate::{Field, RegionSpec};
 
     use super::super::*;
     use crate::application::position::{Altitude, FlyAltitude};

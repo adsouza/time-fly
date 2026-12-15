@@ -23,9 +23,10 @@ pub mod sha256;
 pub mod spatial;
 pub mod surface;
 pub mod terrain;
+#[cfg(any(test, feature = "test-tables"))]
+pub mod testkit;
 pub mod transport;
 pub mod vegetation;
 pub mod voxel;
 pub mod work;
 pub mod works;
-pub mod worldgen;

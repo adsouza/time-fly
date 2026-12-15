@@ -17,11 +17,11 @@ use bevy::mesh::{Indices, MeshTag, PrimitiveTopology};
 use bevy::platform::time::Instant;
 use bevy::prelude::*;
 use timefly_core::region::biome::vegetation_era;
+use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::nearby_height_bound_m;
 use timefly_core::vegetation::kinds::PlantKind;
 use timefly_core::vegetation::lattice::TileRect;
 use timefly_core::vegetation::place::{Plant, PlantField, TilePlacer};
-use timefly_core::worldgen::generate::RegionGrid;
 
 use super::material::{PlantPart, plant_vertex_colour};
 use super::tiles::{PlantAssets, PlantSettings, PlantTiles};

@@ -7,9 +7,9 @@ use bevy::asset::AssetPlugin;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
 use timefly_core::region::frame::RegionFrame;
+use timefly_core::region::grid::{Field, RegionSpec};
 use timefly_core::region::{APRON_SIZE_M, REGION_SIZE_M};
 use timefly_core::terrain::{curvature_drop_m, morph_vertex, select_patches};
-use timefly_core::worldgen::generate::{Field, RegionSpec};
 
 use super::*;
 use crate::scene::{GlobeCamera, TerrainSun};
@@ -631,7 +631,7 @@ fn the_scene_takes_the_dune_switch_from_the_options() {
 /// A field with water on every texel: a level above the ground on even columns (a lake or a
 /// river), below it on odd ones (dry), and river texels whose four values differ everywhere.
 fn wet_field(res: u32, size_m: f64) -> Field {
-    use timefly_core::worldgen::generate::water::encode_river;
+    use timefly_core::region::grid::encode_river;
     let mut f = field(res, size_m);
     for i in 0..(res * res) as usize {
         let (row, col) = (i as u32 / res, i as u32 % res);
@@ -656,7 +656,7 @@ fn wet_field(res: u32, size_m: f64) -> Field {
 /// A water texel's words as WGSL reads them: `[W, W − h]` from `bitcast<f32>` and
 /// `[ribbon, offset, flow_x, flow_z]` from `unpack2x16float`.
 fn decode_water_texel(data: &[u8], index: usize) -> ([f32; 2], [f32; 4]) {
-    use timefly_core::worldgen::generate::water::decode_river;
+    use timefly_core::region::grid::decode_river;
     let at = index * material::WATER_TEXEL_BYTES;
     let word = |k: usize| u32::from_le_bytes(data[at + 4 * k..at + 4 * k + 4].try_into().unwrap());
     let half = |w: u32| [(w & 0xFFFF) as u16, (w >> 16) as u16];
@@ -671,7 +671,7 @@ fn decode_water_texel(data: &[u8], index: usize) -> ([f32; 2], [f32; 4]) {
 
 #[test]
 fn the_water_texture_holds_level_thickness_ribbon_and_flow() {
-    use timefly_core::worldgen::generate::water::decode_river;
+    use timefly_core::region::grid::decode_river;
     let f = wet_field(5, 1_000.0);
     let image = material::water_image(&f);
     assert_eq!(
@@ -1075,8 +1075,7 @@ fn the_active_grid_frees_its_rivers_once_uploaded() {
             .unwrap();
         let data = image.data.as_ref().unwrap();
         for i in [0, 17, 500, 1088] {
-            let [ribbon, east, north, offset] =
-                timefly_core::worldgen::generate::water::decode_river(river[i]);
+            let [ribbon, east, north, offset] = timefly_core::region::grid::decode_river(river[i]);
             let (_, [r, o, x, z]) = decode_water_texel(data, i);
             assert_eq!([r, o, x, z], [ribbon, offset, east, -north], "texel {i}");
         }

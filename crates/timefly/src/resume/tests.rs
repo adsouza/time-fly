@@ -7,7 +7,7 @@ use bevy::time::TimeUpdateStrategy;
 use timefly_core::deep_time::{MAX_YEARS_BP, YearsBp};
 use timefly_core::flight::globe::GlobeFlight;
 use timefly_core::geo::RenderDir;
-use timefly_core::worldgen::generate::RegionSpec;
+use timefly_core::region::grid::RegionSpec;
 
 use super::*;
 use crate::application::position::{globe_place, region_place};
@@ -455,8 +455,8 @@ mod apps {
 mod regions {
     use std::sync::Arc;
 
+    use timefly_core::region::grid::{Field, RegionGrid};
     use timefly_core::region::{APRON_SIZE_M, REGION_SIZE_M};
-    use timefly_core::worldgen::generate::{Field, RegionGrid};
 
     use super::*;
     use crate::region::{ActiveRegion, RegionRequested};

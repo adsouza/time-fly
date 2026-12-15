@@ -385,13 +385,14 @@ impl TileSet {
     }
 }
 
-#[cfg(test)]
-pub(crate) mod tests {
+#[cfg(any(test, feature = "test-tables"))]
+pub mod fixtures {
+    //! Synthetic tiles and overviews for tests here and in the worldgen crate.
     use super::*;
     use crate::formats::DType;
 
     /// A tile whose elevation and Köppen code are functions of the sample's (lat, lon).
-    pub(crate) fn tile_from(row: u8, col: u8, f: impl Fn(f64, f64) -> (f32, u8)) -> Grid {
+    pub fn tile_from(row: u8, col: u8, f: impl Fn(f64, f64) -> (f32, u8)) -> Grid {
         let lat_n = 90.0 - TILE_DEG * f64::from(row);
         let lon_w = -180.0 + TILE_DEG * f64::from(col);
         let n = TILE_SAMPLES;
@@ -415,6 +416,35 @@ pub(crate) mod tests {
             data,
         }
     }
+
+    /// A global overview at `per_deg` nodes per degree, from a function of (lat, lon).
+    pub fn overview_from(per_deg: u32, f: impl Fn(f64, f64) -> (f32, u8)) -> Grid {
+        let (h, w) = (180 * per_deg + 1, 360 * per_deg + 1);
+        let mut data = Vec::with_capacity((h * w * 4) as usize);
+        for i in 0..h {
+            for j in 0..w {
+                let lat = 90.0 - f64::from(i) / f64::from(per_deg);
+                let lon = -180.0 + f64::from(j) / f64::from(per_deg);
+                let (e, k) = f(lat, if j == w - 1 { -180.0 } else { lon });
+                data.extend_from_slice(&half::f16::from_f32(e).to_le_bytes());
+                data.extend_from_slice(&half::f16::from_f32(f32::from(k)).to_le_bytes());
+            }
+        }
+        Grid {
+            kind: GridKind::LatLon,
+            dtype: DType::F16,
+            channels: 2,
+            width: w,
+            height: h,
+            data,
+        }
+    }
+}
+
+#[cfg(test)]
+pub(crate) mod tests {
+    use super::fixtures::{overview_from, tile_from};
+    use super::*;
 
     fn frame_at(lat: f64, lon: f64) -> RegionFrame {
         RegionFrame {
@@ -546,29 +576,6 @@ pub(crate) mod tests {
         }
         assert!(worst <= 80, "{worst} tiles");
         assert_eq!(TileSet::needed_for(&frame_at(90.0, 0.0)).len(), 72);
-    }
-
-    /// A global overview at `per_deg` nodes per degree, from a function of (lat, lon).
-    pub(crate) fn overview_from(per_deg: u32, f: impl Fn(f64, f64) -> (f32, u8)) -> Grid {
-        let (h, w) = (180 * per_deg + 1, 360 * per_deg + 1);
-        let mut data = Vec::with_capacity((h * w * 4) as usize);
-        for i in 0..h {
-            for j in 0..w {
-                let lat = 90.0 - f64::from(i) / f64::from(per_deg);
-                let lon = -180.0 + f64::from(j) / f64::from(per_deg);
-                let (e, k) = f(lat, if j == w - 1 { -180.0 } else { lon });
-                data.extend_from_slice(&half::f16::from_f32(e).to_le_bytes());
-                data.extend_from_slice(&half::f16::from_f32(f32::from(k)).to_le_bytes());
-            }
-        }
-        Grid {
-            kind: GridKind::LatLon,
-            dtype: DType::F16,
-            channels: 2,
-            width: w,
-            height: h,
-            data,
-        }
     }
 
     #[test]

@@ -52,8 +52,8 @@
 use std::f32::consts::{PI, TAU};
 
 use bevy::prelude::*;
+use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::{blended_height_m, blended_surface_m};
-use timefly_core::worldgen::generate::RegionGrid;
 
 use bevy::math::{DVec2, DVec3};
 

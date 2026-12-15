@@ -31,8 +31,8 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
 #[ignore = "needs a GPU adapter; run with --ignored"]
 fn the_water_texture_decodes_on_the_gpu() {
     use timefly::terrain::material::water_image;
-    use timefly_core::worldgen::generate::RIVER_NONE;
-    use timefly_core::worldgen::generate::water::{decode_river, encode_river};
+    use timefly_core::region::grid::RIVER_NONE;
+    use timefly_worldgen::generate::water::{decode_river, encode_river};
     let res = 37;
     let mut field = rough_field(res, REGION_SIZE_M, 11);
     let mut rng = SplitMix(5);
@@ -222,7 +222,7 @@ fn water_texture(device: &wgpu::Device, queue: &wgpu::Queue, field: &Field) -> w
 /// equal values and only the blend's arithmetic is compared there; beyond `still_m` random
 /// again. (A field's rivers meander nowhere: only the sampler is under test.)
 fn wet_rough_field(res: u32, size_m: f64, seed: u64, calm_m: f64, still_m: f64) -> Field {
-    use timefly_core::worldgen::generate::water::encode_river;
+    use timefly_core::region::grid::encode_river;
     let mut field = rough_field(res, size_m, seed);
     let mut rng = SplitMix(seed ^ 0xAB);
     let (west, east) = (1_234.5, 2_734.5);
@@ -287,8 +287,8 @@ fn tap_indices(field: &Field, x: f64, z: f64) -> [usize; 4] {
 /// and if so the wet taps' share `d` of the bilinear weight (0 when none has weight), and
 /// whether some tap is dry (a shore cell).
 fn standing_share(field: &Field, x: f64, z: f64) -> Option<(f32, bool)> {
+    use timefly_core::region::grid::RIVER_NONE;
     use timefly_core::terrain::DRY_BELOW_M;
-    use timefly_core::worldgen::generate::water::RIVER_NONE;
     let taps = tap_indices(field, x, z);
     let river = |i: usize| field.river()[i][0] != RIVER_NONE[0] || field.river()[i][3] != 0;
     let wet = |i: usize| field.water_level_m()[i] - field.elevation_m()[i] > DRY_BELOW_M;
@@ -443,12 +443,11 @@ fn coarse_water_corners_draw_at_the_channel_level() {
     let n = f.res() as usize;
     f.elevation_m_mut().fill(1000.0);
     f.water_level_m_mut().fill(936.0);
-    f.river_mut()
-        .fill(timefly_core::worldgen::generate::water::RIVER_NONE);
+    f.river_mut().fill(timefly_core::region::grid::RIVER_NONE);
     let i = 513 * n + 513;
     f.elevation_m_mut()[i] = 90.0;
     f.water_level_m_mut()[i] = 100.0;
-    f.river_mut()[i] = timefly_core::worldgen::generate::water::encode_river(8.0, 1.0, 0.0, 0.0);
+    f.river_mut()[i] = timefly_core::region::grid::encode_river(8.0, 1.0, 0.0, 0.0);
     let spacing = f.spacing_m() as f32;
     // LOD 12 spans four texels. All four corners are dry rim at 1000 m.
     let points = [(0, 0), (0, 4), (4, 0), (4, 4), (12, 12)]
@@ -515,8 +514,8 @@ fn check_water_parity(
     weight_error: f32,
     origin: &RenderOrigin,
 ) -> WaterParity {
+    use timefly_core::region::grid::decode_river;
     use timefly_core::terrain::{CROSSING_REACH_TEXELS, blended_water};
-    use timefly_core::worldgen::generate::water::decode_river;
     let render: Vec<[f32; 4]> = points
         .iter()
         .map(|q| {

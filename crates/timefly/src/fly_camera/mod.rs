@@ -96,8 +96,8 @@ pub use landing::LandingSpot;
 pub use step::{
     FlyWish, bounce_share, fly_step, fly_step_reporting, fly_wish, heads_into, sweep_fly,
 };
+use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::LodSettings;
-use timefly_core::worldgen::generate::RegionGrid;
 
 use timefly_core::flight::altitudes::{
     CHASE_CLEARANCE_M, CHASE_ELEVATION_DEG, REGION_CLOUD_BAND_M, REGION_CLOUD_BASE_M,

@@ -38,8 +38,8 @@ use timefly_core::region::frame::FrameBasis;
 use timefly_core::{
     deep_time::{PRESENT_YEAR_CE, YearsBp},
     geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo},
+    region::grid::RegionGrid,
     terrain::{curvature_drop_m, drawn_ground_m},
-    worldgen::generate::RegionGrid,
 };
 pub(crate) use urban::Beds as RailBeds;
 

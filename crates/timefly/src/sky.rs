@@ -36,7 +36,7 @@ use bevy::render::render_resource::{
 };
 use bevy::shader::ShaderRef;
 use timefly_core::region::biome::{BiomeClass, VegetationEra};
-use timefly_core::worldgen::generate::RegionGrid;
+use timefly_core::region::grid::RegionGrid;
 use tracing::instrument;
 
 use crate::scene::{
@@ -397,7 +397,7 @@ mod tests {
     #[test]
     fn region_look_takes_the_commonest_land_biome() {
         use timefly_core::geo::{geo_to_render, latlon_to_geo};
-        use timefly_core::worldgen::generate::{Field, RegionSpec};
+        use timefly_core::region::grid::{Field, RegionSpec};
         let res = 9u32;
         let n = (res * res) as usize;
         // Sea on the west third (tundra codes there must not count), desert on most of the
@@ -447,7 +447,7 @@ mod tests {
 
     #[test]
     fn sky_actions_follow_the_scene() {
-        use timefly_core::worldgen::generate::{Field, RegionSpec};
+        use timefly_core::region::grid::{Field, RegionSpec};
         let field = Field::dry(2, 1.0, vec![0.0; 4], vec![[0; 4]; 4]);
         let grid = |seed| {
             Arc::new(RegionGrid {

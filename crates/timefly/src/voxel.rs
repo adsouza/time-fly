@@ -45,12 +45,12 @@ use bevy::render::storage::ShaderBuffer;
 use bevy::tasks::{AsyncComputeTaskPool, Task};
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::region::biome::{BiomeClass, VegetationEra};
+use timefly_core::region::grid::{RegionGrid, RegionSpec};
 use timefly_core::spatial::TileRect;
 use timefly_core::terrain::blended_height_m;
 use timefly_core::voxel::mesh::{Mesher, RockMesh};
 use timefly_core::voxel::place::RockField;
 use timefly_core::voxel::{ROCK_WINDOW_M, RockFeature, features_in};
-use timefly_core::worldgen::generate::{RegionGrid, RegionSpec};
 
 use crate::boulders::{
     BOULDER_WET_BAND, BOULDER_WET_DARKEN, FIELD_FADE_SHARE, boulder_look, field_boulder_look,

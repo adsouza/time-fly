@@ -5,8 +5,8 @@ use bevy::{asset::AssetPlugin, prelude::*, render::storage::ShaderBuffer};
 use timefly_core::{
     deep_time::YearsBp,
     geo::{geo_to_render, latlon_to_geo},
+    region::grid::{Field, RegionSpec},
     region::{APRON_SIZE_M, REGION_SIZE_M, frame::RegionFrame, grid::RegionGrid},
-    worldgen::generate::{Field, RegionSpec},
 };
 
 use crate::region::ActiveRegion;

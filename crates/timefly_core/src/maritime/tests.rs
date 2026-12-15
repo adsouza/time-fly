@@ -11,8 +11,8 @@ use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::hydrology::params::{DEPTH_COEFF, DEPTH_EXP, HYDRO_RECENT_N, WIDTH_COEFF, WIDTH_EXP};
 use crate::hydrology::{CubeLattice, Down, HydroGraph, RiverGraph};
 use crate::region::grid::encode_river;
+use crate::region::grid::{Field, RegionGrid, RegionSpec};
 use crate::region::{APRON_SIZE_M, REGION_SIZE_M};
-use crate::worldgen::generate::{Field, RegionGrid, RegionSpec};
 
 fn indus_boat() -> &'static Vessel {
     shipped_vessels()
@@ -221,7 +221,7 @@ fn river(lat: f64, lon: f64, len: usize, q: f32, end: fn(u32) -> Down) -> (River
             .into_iter()
             .flatten()
             .min_by(|a, b| {
-                let lat = |n: u32| crate::worldgen::testkit::latlon(l.dir(n)).0;
+                let lat = |n: u32| crate::testkit::latlon(l.dir(n)).0;
                 lat(*a).total_cmp(&lat(*b))
             })
             .unwrap();
@@ -322,7 +322,7 @@ fn a_reach_with_a_downstream_end_stops_there() {
 }
 
 fn latlon_of(node: u32) -> (f64, f64) {
-    crate::worldgen::testkit::latlon(lattice().dir(node))
+    crate::testkit::latlon(lattice().dir(node))
 }
 
 #[test]
@@ -404,7 +404,7 @@ fn a_route_measures_along_its_points() {
     );
     assert!(route.point_at(-5.0).distance(a.normalize()) < 1e-12);
     assert!(route.point_at(1e9).distance(b.normalize()) < 1e-12);
-    let mid = crate::worldgen::testkit::latlon(crate::geo::RenderDir(
+    let mid = crate::testkit::latlon(crate::geo::RenderDir(
         route.point_at(route.length_m() / 2.0),
     ));
     assert!((mid.0 - 26.5).abs() < 1e-3, "{mid:?}");

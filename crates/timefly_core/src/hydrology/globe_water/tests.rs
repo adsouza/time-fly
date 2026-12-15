@@ -2,7 +2,7 @@ use super::*;
 use crate::cube::CubeFace;
 use crate::geo::EARTH_RADIUS_KM;
 use crate::hydrology::{CubeLattice, Lake, LakeKind};
-use crate::worldgen::testkit::{RiverChain, lattice_walk, river_hydro};
+use crate::testkit::{RiverChain, lattice_walk, river_hydro};
 
 const LAT: CubeLattice = CubeLattice { n: 128 };
 const R_M: f64 = EARTH_RADIUS_KM * 1000.0;

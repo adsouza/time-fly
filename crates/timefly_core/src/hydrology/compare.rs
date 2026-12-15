@@ -482,7 +482,7 @@ fn walk_outlet(
 mod tests {
     use super::*;
     use crate::hydrology::{CubeLattice, HydroGraph, Lake, LakeKind};
-    use crate::worldgen::testkit::{RiverChain, lattice_walk, river_hydro};
+    use crate::testkit::{RiverChain, lattice_walk, river_hydro};
     use proptest::prelude::*;
 
     const KM_PER_DEG: f64 = EARTH_RADIUS_M * 1e-3 * std::f64::consts::PI / 180.0;

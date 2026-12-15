@@ -24,11 +24,11 @@ use bevy::prelude::*;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::formats::Grid;
 use timefly_core::region::grid::RegionGrid;
-use timefly_core::worldgen::pass::HydroInputs;
-use timefly_core::worldgen::remote::{
+use timefly_worldgen::pass::HydroInputs;
+use timefly_worldgen::remote::{
     ClimateKeys, FromWorker, GenerateRequest, GridKey, LandUseKeys, PassRequest, ToWorker,
 };
-use timefly_core::worldgen::run::{GenInputs, PrepTimes, RegionRun};
+use timefly_worldgen::run::{GenInputs, PrepTimes, RegionRun};
 
 /// Units per prep step in the worker: its checkpoints only need to come round often enough to
 /// cancel, so 16 times the main thread's step ([`super::generate::WEB_PREP_STEP`]).
@@ -207,7 +207,7 @@ pub struct Link {
 }
 
 impl Link {
-    /// A link that has sent `setup` ([`timefly_core::worldgen::remote::setup_bytes`]).
+    /// A link that has sent `setup` ([`timefly_worldgen::remote::setup_bytes`]).
     pub fn new(mut port: Box<dyn Port>, setup: Vec<u8>) -> Link {
         port.post(setup);
         Link {
@@ -698,10 +698,10 @@ pub(crate) fn start_worker(
     for t in timefly_core::packed::fetched_tables() {
         if let Some(bytes) = tables.get(t.path) {
             table_bytes += bytes.len();
-            port.post(timefly_core::worldgen::remote::table_bytes(t.path, bytes));
+            port.post(timefly_worldgen::remote::table_bytes(t.path, bytes));
         }
     }
-    let setup = timefly_core::worldgen::remote::setup_bytes(
+    let setup = timefly_worldgen::remote::setup_bytes(
         globe.timeline.frames(),
         globe.timeline.sea_level_knots(),
         &plates.footprints,
@@ -882,7 +882,7 @@ mod tests {
             std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/assets/data/globe");
         let footprints = std::fs::read(root.join("plates.tfplates")).unwrap();
         let rotations = std::fs::read(root.join("rotations.tfrot")).unwrap();
-        timefly_core::worldgen::remote::setup_bytes(
+        timefly_worldgen::remote::setup_bytes(
             pass.timeline.frames(),
             pass.timeline.sea_level_knots(),
             &footprints,
@@ -896,8 +896,8 @@ mod tests {
         use timefly_core::geo::{geo_to_render, latlon_to_geo};
         use timefly_core::hydrology::LatticeSizes;
         use timefly_core::region::grid::RegionSpec;
-        use timefly_core::worldgen::pass::run_pass;
-        use timefly_core::worldgen::run::{WEB_PREP_STEP, run_region};
+        use timefly_worldgen::pass::run_pass;
+        use timefly_worldgen::run::{WEB_PREP_STEP, run_region};
 
         let pass = crate::hydro::job::tests::tiny_inputs(
             0.0,
@@ -969,8 +969,8 @@ mod tests {
         use timefly_core::geo::{geo_to_render, latlon_to_geo};
         use timefly_core::hydrology::LatticeSizes;
         use timefly_core::region::grid::RegionSpec;
-        use timefly_core::worldgen::pass::run_pass;
-        use timefly_core::worldgen::run::{WEB_PREP_STEP, run_region};
+        use timefly_worldgen::pass::run_pass;
+        use timefly_worldgen::run::{WEB_PREP_STEP, run_region};
 
         struct Recorder(std::rc::Rc<RefCell<Vec<Vec<u8>>>>);
         impl Port for Recorder {
@@ -1023,7 +1023,7 @@ mod tests {
                 )
             })
             .collect();
-        let setup = timefly_core::worldgen::remote::setup_bytes(
+        let setup = timefly_worldgen::remote::setup_bytes(
             pass.timeline.frames(),
             pass.timeline.sea_level_knots(),
             &std::fs::read(globe.join("plates.tfplates")).unwrap(),

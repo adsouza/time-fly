@@ -289,7 +289,8 @@ jobs:
   #   lib:   the rest of the timefly lib (plants' fade test, about 66 s, is its longest) and the
   #          feature crates' (timefly_landmarks, timefly_wildlife, timefly_settlement,
   #          timefly_texgen), which were part of it until they moved out.
-  #   core:  timefly_core's, timefly_flow's and timefly_worker's unit tests and test files. A new workspace
+  #   core:  timefly_core's, timefly_worldgen's, timefly_flow's and timefly_worker's unit tests and
+  #          test files. A new workspace
   #          package's tests need adding here or in `check`.
   # Each cache group keeps its own incremental state (ci-test-<group>-incremental-<sha>, a
   # prefix `check`'s restore key doesn't match), saved from main by one shard.
@@ -314,7 +315,7 @@ jobs:
             group: lib
             save: false
           - shard: core
-            packages: -p timefly_core -p timefly_flow -p timefly_worker --lib --tests
+            packages: -p timefly_core -p timefly_worldgen -p timefly_flow -p timefly_worker --lib --tests
             filter: ""
             group: core
             save: true
@@ -685,7 +686,8 @@ jobs:
       - name: Rust toolchain (rust-toolchain.toml)
         run: rustup toolchain install && rustc --version
 
-      # The standalone core runner builds only timefly_core and its optimized dependencies.
+      # The standalone core runner builds only timefly_core, timefly_worldgen and their optimized
+      # dependencies.
       # Game and combined runners restore the workspace ci-test build from `check`.
       - uses: Swatinem/rust-cache@v2
         with:

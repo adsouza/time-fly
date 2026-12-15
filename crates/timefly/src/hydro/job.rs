@@ -38,7 +38,7 @@ use timefly_core::hydrology::climate::{ClimateSource, ClimateTable};
 use timefly_core::hydrology::{
     EraHydrology, HydroGraph, HydroPrep, NodeSource, SnapshotSource, SourceMode, hydro_lattice_for,
 };
-pub use timefly_core::worldgen::pass::{HydroInputs, PassError};
+pub use timefly_worldgen::pass::{HydroInputs, PassError};
 
 /// Nodes per parallel sampling block on native.
 pub const SAMPLE_BLOCK_NODES: u32 = 4096;

@@ -10,14 +10,18 @@ Module docs (`//!`) in the code cite those specs by section, for example "M3 des
 
 ## The big picture
 
-Time Fly has seven parts.
+Time Fly has eight parts.
 
 1. **The bake tool** (`tools/bake`, Python) downloads pinned scientific datasets and converts them
    into compact binary assets under `crates/timefly/assets/data/`.
 2. **`timefly_core`** (Rust) is the functional core: pure functions and validated values for deep
-   time, plate tectonics, the paleo-surface timeline, region generation, rivers and lakes,
+   time, plate tectonics, the paleo-surface timeline, the region kernel, rivers and lakes,
    vegetation, flight, and the people of the last 12,000 years: the chronology and its captions,
    land use, settlements and boats. It has no Bevy app or ECS, and no I/O, clocks or globals.
+   **`timefly_worldgen`** (Rust) is region generation: the one place that puts the core's
+   contexts together into a region's grid (terrain, rivers and lakes, ecology, land use, built
+   works), natively or time-sliced on the web, and the worker's wire format. It is pure like the
+   core, and nothing in the core imports it, so an edit to generation rebuilds none of the core.
 3. **`timefly_flow`** (Rust) decides which region request wins, how loading proceeds, how a
    saved flight returns to the world, and what navigation does each frame (`navigate::step_nav`).
    The game and headless replay share the decisions. It depends on `timefly_core` and
@@ -58,6 +62,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
                                                   │ calls
                                                   ▼
                                          timefly_core + timefly_flow (pure logic)
+                                         timefly_worldgen (region generation)
                                          timefly_landmarks (landmark models)
                                          timefly_wildlife (animal models and survey)
                                          timefly_settlement (building kits, tile layout) + timefly_texgen
@@ -68,6 +73,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 | Path | What it holds |
 |---|---|
 | `crates/timefly_core/` | The functional core library. |
+| `crates/timefly_worldgen/` | Region generation: the generator, its passes, the native and time-sliced runs and the worker's wire format; pure, like the core. |
 | `crates/timefly_flow/` | Pure application decisions and a JSON replay example. |
 | `crates/timefly_landmarks/` | The landmark models and the drawn-ground seat; no ECS. |
 | `crates/timefly_wildlife/` | The animal models, rosters and the shrub-tile survey; no ECS. |
@@ -278,14 +284,15 @@ of them. Culture owns captions and reads dated volcanic events. Geodynamics owns
 hydrology owns the continental water pass, land use owns historical interpolation, and
 vegetation owns placement. Settlement and maritime own sites and water traffic respectively.
 Flight consumes geographic and frame types. Fauna decides which land animal turns up where.
-Only `worldgen`, region generation, puts the contexts together, and nothing imports it. The
+Only region generation, the `timefly_worldgen` crate, puts the contexts together, and nothing in
+the core imports it. The
 source check cannot resolve arbitrary macros or aliases. The checker's `OWNS` gives each context
 a line, and the bounded-context table in spec §19 is generated from the two
 (`--write-context-table`); the check fails when the spec's copy drifts.
 
 `RegionPrep` steps the lattice and water stages. Both execution modes then join row blocks,
 run the same `PostPass` state machine for each field, and finish with
-`timefly_core::worldgen::generate::finalize_grid` (built-works grading, navigation canals and
+`timefly_worldgen::generate::finalize_grid` (built-works grading, navigation canals and
 recorded-city footprints). An ecology strip processes up to
 16 rows. Land use follows in strips of 8 rows when data is available. Native workers check
 cancellation between strips. The time-sliced runner checks its budget between strips.
@@ -610,7 +617,7 @@ A `RegionRequested` event runs one job at a time through these stages (`region/j
 4. **Climate and land use.** For ages up to 120 ka, read the era's climate grids for biomes.
    Wait for the land-use steps bracketing the age (`landuse::LandUseGate`); a step that fails to
    load leaves the region natural.
-5. **Generation.** Run `timefly_core::worldgen::generate`. Natively this runs on Bevy's async
+5. **Generation.** Run `timefly_worldgen::generate`. Natively this runs on Bevy's async
    compute pool. On the web it runs in time-boxed slices each frame, since there are no threads.
 
 The tile manifest, terrain overview and climate manifest load when the globe is ready. A
@@ -639,10 +646,10 @@ In the core, generation follows "coarse truth, amplified":
 
 - `region::coarse` samples the real data. That is ETOPO plus the ICE-6G change for recent eras,
   or the globe's own rendered surface for deep eras, so a region always agrees with the globe.
-- `worldgen::generate` adds detail noise only below the data's resolution, and clamps the coastline
+- `timefly_worldgen::generate` adds detail noise only below the data's resolution, and clamps the coastline
   so detail never raises land where the data says ocean.
-- `worldgen::generate::rivers` and `water` carve the era's rivers and lakes into the terrain.
-- `worldgen::generate::ecology` and `region::biome` produce the biome, palette and ecology fields.
+- `timefly_worldgen::generate::rivers` and `water` carve the era's rivers and lakes into the terrain.
+- `timefly_worldgen::generate::ecology` and `region::biome` produce the biome, palette and ecology fields.
 - `region::grid` holds what generation produces (`RegionGrid`, its fields and their byte
   layouts). Readers such as `terrain` and `vegetation` depend on the `region` kernel, not on the
   generator, so the generator can use `terrain`'s drawn-surface rules without a module cycle.

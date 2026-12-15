@@ -363,7 +363,7 @@ pub const RESERVOIR_LAKES_JSON: &str =
 /// ([`super::coastmask`]). A reservoir lake's nodes lie three arc-minutes apart and ETOPO smooths
 /// the bluffs on its shore below its surface: Lake Nasser covered the promontory under Abu
 /// Simbel's new site, and the temples stood a kilometre out in the lake (Aswan round 1).
-pub(crate) mod reservoir_shores {
+pub mod reservoir_shores {
     use std::sync::OnceLock;
 
     use super::RESERVOIR_LAKES_JSON;
@@ -374,7 +374,7 @@ pub(crate) mod reservoir_shores {
     const _: () = assert!(BYTES.len() <= 80 * 1024, "the shore boxes stay small");
     /// How far (m) a lake's drawn level may stand from its reservoir's table level for the
     /// reservoir's shore to hold: the era's terrain shift moves it a little.
-    pub(crate) const LEVEL_TOL_M: f32 = 5.0;
+    pub const LEVEL_TOL_M: f32 = 5.0;
 
     #[derive(serde::Deserialize)]
     struct Table {
@@ -395,7 +395,7 @@ pub(crate) mod reservoir_shores {
 
     /// One box: its reservoir's id (1-based, as [`super::ReservoirLakes::reservoir_at`]) and
     /// level, and its shore.
-    pub(crate) struct ShoreBox {
+    pub struct ShoreBox {
         pub reservoir: u16,
         pub level_m: f32,
         pub shore: Harbour,
@@ -438,13 +438,13 @@ pub(crate) mod reservoir_shores {
     }
 
     /// Whether any box holds the point: a cheap test before a search for the lake.
-    pub(crate) fn any_holds(lat: f64, lon: f64) -> bool {
+    pub fn any_holds(lat: f64, lon: f64) -> bool {
         let lon = (lon + 180.0).rem_euclid(360.0) - 180.0;
         all().iter().any(|b| b.shore.holds(lat, lon))
     }
 
     /// The reservoirs (id, level) whose boxes hold the point.
-    pub(crate) fn holding(lat: f64, lon: f64) -> impl Iterator<Item = (u16, f32)> {
+    pub fn holding(lat: f64, lon: f64) -> impl Iterator<Item = (u16, f32)> {
         let lon = (lon + 180.0).rem_euclid(360.0) - 180.0;
         all()
             .iter()
@@ -455,7 +455,7 @@ pub(crate) mod reservoir_shores {
     /// The distance (m, positive on land) to the surveyed shore of a reservoir whose level
     /// stands within [`LEVEL_TOL_M`] of `level_m`, at a point one of its boxes holds, with the
     /// box's weight: 0 on its edge, 1 from the harbours' blend inside it on.
-    pub(crate) fn shore_m(lat: f64, lon: f64, level_m: f32) -> Option<(f64, f64)> {
+    pub fn shore_m(lat: f64, lon: f64, level_m: f32) -> Option<(f64, f64)> {
         let lon = (lon + 180.0).rem_euclid(360.0) - 180.0;
         all().iter().find_map(|b| {
             ((b.level_m - level_m).abs() <= LEVEL_TOL_M && b.shore.holds(lat, lon))
@@ -637,7 +637,7 @@ pub const LAKE_SHORES_JSON: &str = include_str!("../../../../data/hydrology/lake
 /// land, so a piece there would let the sea in.
 ///
 /// [`LEVEL_TOL_M`]: reservoir_shores::LEVEL_TOL_M
-pub(crate) mod lake_shores {
+pub mod lake_shores {
     use std::sync::OnceLock;
 
     use super::{LAKE_SHORES_JSON, shipped_lake_map};
@@ -668,7 +668,7 @@ pub(crate) mod lake_shores {
 
     /// One box: its id, its lake (the lake map's id) and level, the made land on its shore, and
     /// its shore.
-    pub(crate) struct ShoreBox {
+    pub struct ShoreBox {
         #[cfg_attr(not(test), allow(dead_code))]
         pub id: String,
         pub lake: u16,
@@ -707,7 +707,7 @@ pub(crate) mod lake_shores {
     }
 
     /// The shipped boxes, decoded on first use.
-    pub(crate) fn all() -> &'static [ShoreBox] {
+    pub fn all() -> &'static [ShoreBox] {
         static ALL: OnceLock<Vec<ShoreBox>> = OnceLock::new();
         ALL.get_or_init(|| {
             parse(bytes(), LAKE_SHORES_JSON).expect("the shipped lake shores decode")
@@ -744,13 +744,13 @@ pub(crate) mod lake_shores {
     }
 
     /// Whether any box holds the point: a cheap test before a search for the lake.
-    pub(crate) fn any_holds(lat: f64, lon: f64) -> bool {
+    pub fn any_holds(lat: f64, lon: f64) -> bool {
         let lon = wrapped(lon);
         near(lat, lon) && all().iter().any(|b| b.shore.holds(lat, lon))
     }
 
     /// The boxes holding the point.
-    pub(crate) fn holding(lat: f64, lon: f64) -> impl Iterator<Item = &'static ShoreBox> {
+    pub fn holding(lat: f64, lon: f64) -> impl Iterator<Item = &'static ShoreBox> {
         let lon = wrapped(lon);
         let boxes = if near(lat, lon) { all() } else { &[] };
         boxes.iter().filter(move |b| b.shore.holds(lat, lon))
@@ -774,7 +774,7 @@ pub(crate) mod lake_shores {
     /// level stands within [`LEVEL_TOL_M`] of `level_m`, at a point one of its boxes holds, with
     /// the box's weight: 0 on its edge, 1 from the harbours' blend inside it on. Where boxes
     /// overlap, the one the point lies deepest inside.
-    pub(crate) fn shore_m(lat: f64, lon: f64, level_m: f32, year_ce: f64) -> Option<(f64, f64)> {
+    pub fn shore_m(lat: f64, lon: f64, level_m: f32, year_ce: f64) -> Option<(f64, f64)> {
         let lon = wrapped(lon);
         if !near(lat, lon) {
             return None;

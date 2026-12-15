@@ -42,7 +42,7 @@ use timefly_core::flight::resume::{
     descent_pose, descent_progress, descent_target, hold_progress, resume_descent_s,
 };
 use timefly_core::geo::RenderDir;
-use timefly_core::worldgen::generate::RegionSpec;
+use timefly_core::region::grid::RegionSpec;
 use timefly_flow::{Observation, PendingRestore, RequestId, RestoreAction, restore_step};
 pub use timefly_flow::{RESTORE_GIVE_UP_S, RestoreStage};
 pub use wire::*;

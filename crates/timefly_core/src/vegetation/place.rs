@@ -304,7 +304,7 @@ impl TilePlacer {
 
 /// What a cell's decision rests on, for the tests that explain a difference between regions.
 #[derive(Copy, Clone, Debug, PartialEq)]
-pub(crate) struct Decision {
+pub struct Decision {
     pub biome: BiomeClass,
     pub continent: Continent,
     /// The keep test's probability (`per_ha × area_ha × factor`; 0 where nothing grows; its
@@ -343,8 +343,8 @@ impl Decision {
 
 /// Decides one cell of a plant class (module docs; boulders need their rapids rocks,
 /// [`decide_cell`]).
-#[cfg(test)]
-pub(crate) fn decide(field: &PlantField, class: SizeClass, cell: &LatticeCell) -> Decision {
+#[cfg(any(test, feature = "test-tables"))]
+pub fn decide(field: &PlantField, class: SizeClass, cell: &LatticeCell) -> Decision {
     decide_cell(field, class, cell, &[], false)
 }
 
@@ -870,5 +870,7 @@ pub fn beach_sand(grid: &RegionGrid, x: f64, z: f64) -> bool {
     dx.hypot(dz) < 0.32
 }
 
+#[cfg(any(test, feature = "test-tables"))]
+pub mod fixtures;
 #[cfg(test)]
 mod tests;

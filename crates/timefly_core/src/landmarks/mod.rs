@@ -188,7 +188,7 @@ pub fn for_region_in(table: &'static Table, spec: &RegionSpec) -> Vec<Placed> {
 
 /// Project dated sites into the region. Terrain can also need the location
 /// of a lost span, without giving it a visible or collidable footprint.
-pub(crate) fn sites_in(
+pub fn sites_in(
     table: &'static Table,
     spec: &RegionSpec,
     select: fn(&Entry, YearsBp) -> Option<&Stage>,

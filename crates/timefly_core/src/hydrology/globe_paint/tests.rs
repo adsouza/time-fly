@@ -3,7 +3,7 @@ use crate::geo::RenderDir;
 use crate::hydrology::CubeLattice;
 use crate::region::biome::{BiomeClass, biome_from_koppen, zonal_biome};
 use crate::region::coarse::{CoarseSample, LatticeKey};
-use crate::worldgen::testkit::river_hydro;
+use crate::testkit::river_hydro;
 
 /// Land wherever x > -0.2 (era frame), sea elsewhere; the land north of the equator carries
 /// Köppen Af (1) and the land south of it none, so the zonal rule decides there.

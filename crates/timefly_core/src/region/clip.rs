@@ -568,7 +568,7 @@ impl Clipmap {
 mod tests {
     use super::*;
     use crate::formats::{DType, GridKind};
-    use crate::region::tiles::tests::tile_from;
+    use crate::region::tiles::fixtures::tile_from;
 
     /// A global overview (1° nodes) whose elevation is `f(lat, lon)`.
     fn overview_from(f: impl Fn(f64, f64) -> f32) -> Grid {

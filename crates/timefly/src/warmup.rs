@@ -65,9 +65,9 @@ use bevy::render::render_resource::TextureFormat;
 use bevy::render::storage::ShaderBuffer;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
+use timefly_core::region::grid::{Field, RegionGrid, RegionSpec};
 use timefly_core::region::{APRON_SIZE_M, REGION_SIZE_M};
 use timefly_core::terrain::{LodSettings, select_patches};
-use timefly_core::worldgen::generate::{Field, RegionGrid, RegionSpec};
 
 use crate::boulders::{
     boulder_look, boulder_meshes, boulder_meshes_fine, field_boulder_material,

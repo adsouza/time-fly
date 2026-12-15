@@ -49,7 +49,7 @@ impl Basin {
         ]
     }
 
-    pub(crate) fn heights(self) -> &'static [u8] {
+    pub fn heights(self) -> &'static [u8] {
         &self.bytes()[16..COVER_START]
     }
 
@@ -87,7 +87,7 @@ pub struct Site {
     pub delay_s: f32,
     pub south_slope: f32,
     /// Radius and height (m) of a sinter mound below the resolution of GLO-30.
-    pub(crate) mound: Option<(f32, f32)>,
+    pub mound: Option<(f32, f32)>,
 }
 
 const fn vent(

@@ -1,5 +1,5 @@
 // The permanent snowline, mirrored one-to-one by timefly_core::region::biome::snowline_with_raise_m
-// (and the surface byte's raise by timefly_core::worldgen::generate::decode_snowline_raise).
+// (and the surface byte's raise by timefly_worldgen::generate::decode_snowline_raise).
 // Plain WGSL with no imports, so terrain.wesl imports it as `package::snowline` and the GPU parity
 // test (tests/region_gpu.rs) compiles it on its own.
 //

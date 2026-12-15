@@ -457,7 +457,7 @@ pub fn snapshot_field<'a>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::worldgen::testkit::*;
+    use crate::testkit::*;
 
     #[test]
     fn only_aprons_with_a_present_day_contribution_use_the_overview() {

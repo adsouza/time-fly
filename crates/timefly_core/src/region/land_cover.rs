@@ -70,7 +70,7 @@ impl Survey {
         &self.0
     }
 
-    pub(crate) fn from_rows(rows: Vec<[f32; 4]>) -> Self {
+    pub fn from_rows(rows: Vec<[f32; 4]>) -> Self {
         Self(Arc::new(rows))
     }
     /// Same two-row boxes, triangle edges and source ranks as the terrain fragment shader.

@@ -10,9 +10,9 @@ use bevy::{
 };
 use std::sync::{Arc, Weak};
 use timefly_core::{
+    region::grid::RegionGrid,
     terrain::{blended_water, drawn_ground_m},
     vegetation::place::beach_sand,
-    worldgen::generate::RegionGrid,
 };
 use timefly_landmarks::geometry::{Builder, oval, taper};
 

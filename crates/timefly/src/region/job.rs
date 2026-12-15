@@ -14,10 +14,10 @@ use timefly_core::deep_time::YearsBp;
 use timefly_core::formats::Grid;
 use timefly_core::geo::RenderDir;
 use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
-use timefly_core::surface::Timeline;
 #[cfg(not(target_arch = "wasm32"))]
-use timefly_core::worldgen::generate::RegionGrid;
-use timefly_core::worldgen::generate::RegionSpec;
+use timefly_core::region::grid::RegionGrid;
+use timefly_core::region::grid::RegionSpec;
+use timefly_core::surface::Timeline;
 use tracing::instrument;
 
 use super::frames::{CpuGrid, FrameCache, FrameLoads, take_grid};
@@ -1299,7 +1299,7 @@ pub(super) fn advance_climate(
     let provenance = RegionProvenance {
         contract: super::GenerationContract {
             generator: super::GENERATOR_VERSION,
-            generation_digest: Some(timefly_core::worldgen::GENERATION_DIGEST.to_owned()),
+            generation_digest: Some(timefly_worldgen::GENERATION_DIGEST.to_owned()),
             hydrology_resolution: inputs.hydro.as_ref().map(|h| h.lattice.n),
             hydrology_missing: hydro_missing.clone(),
             historical_climate: historical_biomes,

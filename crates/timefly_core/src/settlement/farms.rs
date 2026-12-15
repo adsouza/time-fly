@@ -279,7 +279,7 @@ pub fn fit_farm(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
 
 /// How far a track runs out from the village into its fields (m), before the
 /// seeded spread and the hamlet scale: the painted fields gather within a
-/// kilometre or two ([`crate::worldgen::generate::landuse::GATHER_REACH_M`]).
+/// kilometre or two (`timefly_worldgen::generate::landuse::GATHER_REACH_M`).
 pub const TRACK_LENGTH_M: [f64; 2] = [900., 1600.];
 
 /// A field track's width (m): a cart or a herd's way, wider than a farm's own

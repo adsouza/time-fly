@@ -25,7 +25,7 @@ use super::params::{
 };
 use super::ridged::shipped_ridged_steps;
 use super::straits::{Strait, shipped_straits, strait_levels};
-#[cfg(test)]
+#[cfg(any(test, feature = "test-tables"))]
 use super::today_rivers::TodayRiver;
 use super::today_rivers::{BurntNodes, TodayBurn, TodayTable, table_surfaces};
 use super::{CubeLattice, EraHydrology, HydroGraph, NO_BASIN, Routed, Routing, receiver_of};
@@ -1125,8 +1125,8 @@ impl HydroPrep {
     }
 
     /// The pass with other lake level and strait tables (tests).
-    #[cfg(test)]
-    pub(crate) fn with_tables(
+    #[cfg(any(test, feature = "test-tables"))]
+    pub fn with_tables(
         lattice: CubeLattice,
         age: YearsBp,
         levels: &[LakeLevel],
@@ -1138,8 +1138,8 @@ impl HydroPrep {
     }
 
     /// This pass with other river courses in place of the shipped table (tests).
-    #[cfg(test)]
-    pub(crate) fn with_today_rivers(mut self, rivers: Vec<TodayRiver>) -> Self {
+    #[cfg(any(test, feature = "test-tables"))]
+    pub fn with_today_rivers(mut self, rivers: Vec<TodayRiver>) -> Self {
         self.today = TodayTable::Given(rivers);
         self
     }
@@ -1404,8 +1404,8 @@ mod tests {
     use crate::region::biome::BiomeClass;
     use crate::region::coarse::{CoarseField, snapshot_field, snapshot_sea_level_anomaly_m};
     use crate::region::frame::{EARTH_RADIUS_M, RegionFrame};
-    use crate::region::tiles::tests::overview_from;
-    use crate::worldgen::testkit::{dir, frames, ice_frame, latlon, rift, timeline};
+    use crate::region::tiles::fixtures::overview_from;
+    use crate::testkit::{dir, frames, ice_frame, latlon, rift, timeline};
     use bevy_math::DVec3;
     use std::sync::OnceLock;
 
@@ -3682,177 +3682,6 @@ mod tests {
         }
     }
 
-    /// Task 11b, fix round 2: a plateau cut by a canyon 2 km wide that the lattice cannot see.
-    /// The course runs in the canyon: from node `A`'s centre it bends out to run 15 km north
-    /// of its lattice row (0.45 spacings: past the relaxation's interior reach of 2/3 of the
-    /// corridor, as Hells Canyon lies 5–7 km off its nodes at n = 900), then back into node `B`
-    /// by the coast. The canyon floor falls 0.5 m a km toward `B`; the plateau stands 1,200 m
-    /// above it; the sea lies past `B`.
-    struct CanyonPlateau {
-        polyline: Vec<DVec3>,
-        a: DVec3,
-        row_normal: DVec3,
-        len_km: f64,
-        climate: Climate,
-    }
-
-    const CANYON_LATTICE: CubeLattice = CubeLattice { n: 300 };
-    const CANYON_ROW: u32 = 150;
-    const CANYON_COLS: (u32, u32) = (135, 165);
-
-    impl CanyonPlateau {
-        fn new() -> Self {
-            let l = CANYON_LATTICE;
-            let (c0, c1) = CANYON_COLS;
-            let at = |c: u32| l.dir(l.node(CubeFace::PosX, c, CANYON_ROW)).0;
-            let (a, b) = (at(c0), at(c1));
-            let row_normal = a.cross(b).normalize();
-            let off = |p: DVec3| (p + row_normal * (15.0 / 6371.0)).normalize();
-            let polyline = vec![a, off(at(c0 + 3)), off(at(c1 - 3)), b];
-            CanyonPlateau {
-                polyline,
-                a,
-                row_normal,
-                len_km: a.angle_between(b) * EARTH_RADIUS_M / 1000.0,
-                climate: shipped_table().biome(BiomeClass::TropicalRainforest),
-            }
-        }
-
-        fn course(&self) -> TodayRiver {
-            TodayRiver {
-                scalerank: 1,
-                name: "canyon".into(),
-                points: self
-                    .polyline
-                    .iter()
-                    .map(|&d| geo_to_latlon(render_to_geo(RenderDir(d))))
-                    .collect(),
-            }
-        }
-
-        /// Kilometres from `d` to the course's polyline.
-        fn km_to_course(&self, d: DVec3) -> f64 {
-            let d = d.normalize();
-            self.polyline
-                .windows(2)
-                .map(|w| {
-                    let (p, q) = (w[0], w[1]);
-                    let n = p.cross(q).normalize();
-                    let s = d.dot(n);
-                    let foot = d - n * s;
-                    let inside = p.cross(foot).dot(n) >= 0.0 && foot.cross(q).dot(n) >= 0.0;
-                    if inside {
-                        s.abs().asin()
-                    } else {
-                        d.angle_between(p).min(d.angle_between(q))
-                    }
-                })
-                .fold(f64::INFINITY, f64::min)
-                * EARTH_RADIUS_M
-                / 1000.0
-        }
-
-        fn elevation(&self, d: DVec3) -> f64 {
-            let d = d.normalize();
-            let t = self.row_normal.cross(self.a);
-            let along = d.dot(t).atan2(d.dot(self.a)) * EARTH_RADIUS_M / 1000.0;
-            let cross = d.dot(self.row_normal).asin() * EARTH_RADIUS_M / 1000.0;
-            if along > self.len_km + 3.0 || along < -100.0 || cross.abs() > 250.0 {
-                return -2000.0;
-            }
-            let floor = 600.0 - 0.5 * along;
-            let km = self.km_to_course(d);
-            floor + 1200.0 * (km - 1.0).clamp(0.0, 1.0)
-        }
-    }
-
-    impl NodeSource for CanyonPlateau {
-        fn node(&self, dir: RenderDir) -> NodeSample {
-            NodeSample {
-                elevation_m: self.elevation(dir.0) as f32,
-                ice: 0.0,
-            }
-        }
-
-        fn data_lakes(&self) -> bool {
-            true
-        }
-
-        fn present_shift_m(&self, _dir: RenderDir) -> Option<f32> {
-            Some(0.0)
-        }
-    }
-
-    impl ClimateSource for CanyonPlateau {
-        fn climate(&self, _dir: RenderDir, _elevation_m: f32, _coast_km: f32) -> Climate {
-            self.climate
-        }
-    }
-
-    #[test]
-    fn a_burnt_course_is_refined_in_its_own_canyon() {
-        use crate::region::REGION_SIZE_M;
-        use crate::worldgen::generate::rivers::RiverBuilder;
-        let canyon = CanyonPlateau::new();
-        let table = shipped_table();
-        let mut prep = HydroPrep::with_tables(CANYON_LATTICE, PRESENT, &[], &[])
-            .with_today_rivers(vec![canyon.course()]);
-        while !prep.step(&canyon, &canyon, &table, u32::MAX) {}
-        let h = prep.finish();
-        let l = CANYON_LATTICE;
-        let (c0, c1) = CANYON_COLS;
-        let course: Vec<u32> = (c0..=c1)
-            .map(|c| l.node(CubeFace::PosX, c, CANYON_ROW))
-            .collect();
-        // The lattice's nodes stand on the plateau, 15 km off the canyon.
-        let mid = course[course.len() / 2];
-        assert!((canyon.km_to_course(l.dir(mid).0) - 15.0).abs() < 1.0);
-        assert!(
-            canyon.elevation(l.dir(mid).0) > canyon.elevation(l.dir(course[0]).0) + 800.0,
-            "{} {} {}",
-            canyon.elevation(l.dir(mid).0),
-            canyon.elevation(l.dir(course[0]).0),
-            canyon.len_km
-        );
-        let to_sea: Vec<u32> = (c0..=c1 + 1)
-            .map(|c| l.node(CubeFace::PosX, c, CANYON_ROW))
-            .collect();
-        follows(&h, &to_sea).unwrap();
-        // The region at the course's middle.
-        let floor = |d: RenderDir| canyon.elevation(d.0);
-        let key = |d: RenderDir| (d.0 * EARTH_RADIUS_M, 11);
-        let mut b = RiverBuilder::new(
-            &h,
-            &RegionFrame { center: l.dir(mid) },
-            REGION_SIZE_M / 2.0,
-            crate::hydrology::params::SUBPOINT_M,
-            RIVER_MIN_DISCHARGE_M3S as f32,
-        );
-        while !b.step(&floor, &key, 997) {}
-        let rivers = b.finish();
-        let on_course = |river: u32| {
-            let n = &h.rivers.nodes()[river as usize];
-            let inner = &course[4..course.len() - 4];
-            inner.contains(&n.node) && inner.contains(&down_node(&h.rivers, n))
-        };
-        let mut checked = 0;
-        let (mut worst_km, mut worst_cut) = (0.0f64, 0.0f64);
-        for sp in rivers.subpoints().iter().filter(|sp| on_course(sp.river)) {
-            worst_km = worst_km.max(canyon.km_to_course(sp.dir));
-            worst_cut = worst_cut.max(canyon.elevation(sp.dir) - f64::from(sp.level_m));
-            checked += 1;
-        }
-        assert!(checked > 100, "{checked} sub-points on the course");
-        assert!(
-            worst_km <= 1.0,
-            "the river leaves its canyon by {worst_km:.1} km"
-        );
-        assert!(
-            worst_cut < 50.0,
-            "the river runs {worst_cut:.0} m below the ground"
-        );
-    }
-
     #[test]
     fn the_burn_steers_routing_only() {
         let valley = hump_valley();
@@ -4629,14 +4458,6 @@ mod tests {
         };
         assert_eq!(hydro_lattice_for(&s, 100.0, small).0, CubeLattice { n: 24 });
         assert_eq!(hydro_lattice_for(&s, 0.0, small).0, CubeLattice { n: 45 });
-        // The margin: at least the fine floor's window plus two lattice steps and the corridor.
-        let m = crate::worldgen::generate::river_tile_margin_m(&CubeLattice { n: 900 });
-        let spacing = CubeLattice { n: 900 }.mean_spacing_m();
-        let outside_window = m - crate::hydrology::params::FINE_FLOOR_WINDOW_M;
-        assert!(
-            outside_window > 2.4 * spacing && outside_window < 120_000.0,
-            "{m}"
-        );
     }
 
     #[test]

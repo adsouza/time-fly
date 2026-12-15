@@ -73,12 +73,12 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{AsBindGroup, ShaderType};
 use bevy::render::storage::ShaderBuffer;
 use bevy::shader::ShaderRef;
+use timefly_core::region::grid::RegionGrid;
 use timefly_core::region::wind::wind_axis;
 pub use timefly_core::terrain::swash::{
     SWASH_DEPTH_M, SWASH_MAX_AMPLITUDE_M, SWASH_PROBE_M, SWASH_REACH_M, swash_amplitude_m,
     swash_reach_factor,
 };
-use timefly_core::worldgen::generate::RegionGrid;
 
 use crate::scene::TERRAIN_LAYER;
 use crate::scene::{region_look, sky_tint};
@@ -1188,7 +1188,7 @@ mod tests {
     fn look_grid() -> RegionGrid {
         use timefly_core::deep_time::YearsBp;
         use timefly_core::geo::{geo_to_render, latlon_to_geo};
-        use timefly_core::worldgen::generate::{Field, RegionSpec};
+        use timefly_core::region::grid::{Field, RegionSpec};
         let field = |res: u32, size_m: f64| {
             Field::dry(
                 res,
@@ -1297,7 +1297,7 @@ mod tests {
     #[test]
     fn rapids_decode_from_speed() {
         use timefly_core::hydrology::params::{RAPID_SPEED_BASE_MS, RAPID_SPEED_GAIN_MS};
-        use timefly_core::worldgen::generate::rivers::rapid_from_speed;
+        use timefly_worldgen::generate::rivers::rapid_from_speed;
         assert_eq!(
             wesl_const_f32(WATER_WESL, "RAPID_SPEED_BASE_MPS"),
             RAPID_SPEED_BASE_MS as f32

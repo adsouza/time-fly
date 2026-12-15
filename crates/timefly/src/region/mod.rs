@@ -54,8 +54,8 @@ use bevy::prelude::*;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::RenderDir;
 use timefly_core::region::frame::RegionFrame;
+use timefly_core::region::grid::{RegionGrid, RegionSpec};
 use timefly_core::region::{APRON_RES, REGION_RES};
-use timefly_core::worldgen::generate::{RegionGrid, RegionSpec};
 
 pub use crate::clock::{LOAD_CLOCK_MAX_DELTA_S, LoadClock, advance_load_clock};
 use crate::diagnostics::aspects::DiagnosticsAppExt;

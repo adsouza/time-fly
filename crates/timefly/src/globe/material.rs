@@ -34,7 +34,7 @@ use timefly_core::globe::{
 };
 use timefly_core::region::clip::{CLIP_SIZE, NodeRect};
 use timefly_core::region::tiles::{TILE_COLS, TILE_ROWS};
-use timefly_core::worldgen::generate::detail_mirror::tracked_seed;
+use timefly_worldgen::generate::detail_mirror::tracked_seed;
 
 use crate::region::REGION_SEED;
 
@@ -1120,7 +1120,7 @@ mod tests {
 
     #[test]
     fn the_paint_warp_mirrors_the_region_class_warp() {
-        use timefly_core::worldgen::generate::detail_mirror::{CLASS_WARP, CLASS_WARP_SEED};
+        use timefly_worldgen::generate::detail_mirror::{CLASS_WARP, CLASS_WARP_SEED};
         assert_eq!(wesl_const("PAINT_WARP_SEED"), f64::from(CLASS_WARP_SEED));
         for (k, &(cell_m, amp_m)) in CLASS_WARP.iter().take(3).enumerate() {
             assert_eq!(wesl_const(&format!("PAINT_WARP_CELL_{k}")), cell_m);
@@ -1169,7 +1169,7 @@ mod tests {
     fn the_shader_detail_mirrors_the_region_detail() {
         use timefly_core::region::coarse::DEEP_SPACING_M;
         use timefly_core::region::frame::EARTH_RADIUS_M;
-        use timefly_core::worldgen::generate::detail_mirror as d;
+        use timefly_worldgen::generate::detail_mirror as d;
         let close = |name: &str, want: f64| {
             let got = wesl_const(name);
             assert!(

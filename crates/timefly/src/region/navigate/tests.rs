@@ -16,9 +16,9 @@ use timefly_core::geodynamics::{
     Candidate, FootprintEntry, PlateFootprints, PlateId, PlateIndex, RotationTable,
 };
 use timefly_core::region::frame::RegionFrame;
+use timefly_core::region::grid::{Field, RegionGrid, RegionSpec};
 use timefly_core::region::{APRON_SIZE_M, REGION_SIZE_M};
 use timefly_core::surface::{FrameMeta, FrameSource, Timeline};
-use timefly_core::worldgen::generate::{Field, RegionGrid, RegionSpec};
 
 use super::*;
 use crate::cloud::CloudDensity;

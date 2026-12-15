@@ -30,7 +30,7 @@ use timefly_core::flight::position::{
     rose_angle_deg, rose_offset, whole_degrees, write_heading_label, write_lat_lon,
 };
 #[cfg(test)]
-use timefly_core::worldgen::generate::RegionSpec;
+use timefly_core::region::grid::RegionSpec;
 
 use super::altitude::{HudColumn, spawn_altitude};
 use super::throttle::{ThrottleKind, spawn_throttle_line};

@@ -463,7 +463,7 @@ impl ScatterWater {
         use crate::terrain::material::{TerrainParams, terrain_buffer_bytes, water_image};
         use bevy::asset::RenderAssetUsages;
         use bevy::render::render_resource::BufferUsages;
-        use timefly_core::worldgen::generate::Field;
+        use timefly_core::region::grid::Field;
         let dry = Field::dry(2, 1.0, vec![0.0; 4], vec![[0; 4]; 4]);
         let mut buffer = ShaderBuffer::new(
             terrain_buffer_bytes(&TerrainParams::default(), &[], 1),

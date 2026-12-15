@@ -265,7 +265,7 @@ sparse coverage, short conjectural access lanes follow the bank. They
 reserve generated lots without creating surveyed streets or addresses.
 Rail-only crossings follow the track alignment separately.
 The model and the landing profiles in
-`timefly_core/src/worldgen/generate/surveyed_valleys/crossings.rs` use metres
+`timefly_worldgen/src/generate/surveyed_valleys/crossings.rs` use metres
 along and across the same axis. Update both when changing the span.
 
 Rebuild `sites/bridge-valleys.bin` with `uv run packaging/bake_bridge_valleys.py`

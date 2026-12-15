@@ -472,7 +472,7 @@ fn sample_field(field: &Field, x_m: f64, z_m: f64, at: impl Fn(usize) -> f32) ->
 
 /// [`sample_clamped`]'s four texel indices, `(r0, c0)`, `(r0, c0 + 1)`, `(r0 + 1, c0)` and
 /// `(r0 + 1, c0 + 1)`, and its weights `fu`, `fv`.
-pub(crate) fn taps(field: &Field, x_m: f64, z_m: f64) -> ([usize; 4], f32, f32) {
+pub fn taps(field: &Field, x_m: f64, z_m: f64) -> ([usize; 4], f32, f32) {
     let last = f64::from(field.res() - 1);
     let spacing = field.spacing_m();
     let u = ((x_m + field.size_m / 2.0) / spacing).clamp(0.0, last);

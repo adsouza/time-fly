@@ -511,40 +511,10 @@ pub fn climate_bracket(ages_ka: &[f64], age: YearsBp) -> Option<(usize, usize, f
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
-    use crate::formats::DType;
-    use crate::worldgen::testkit::dir;
-    use serde_json::Value;
 
-    const TABLE: &str = include_str!("../../../../data/hydrology/climate_table.json");
+    use crate::testkit::dir;
 
-    /// The shipped table, parsed the way the shell does.
-    pub(crate) fn shipped_table() -> ClimateTable {
-        let v: Value = serde_json::from_str(TABLE).unwrap();
-        let points = |key: &str| -> Vec<(f32, f32)> {
-            v[key]
-                .as_array()
-                .unwrap()
-                .iter()
-                .map(|p| (p[0].as_f64().unwrap() as f32, p[1].as_f64().unwrap() as f32))
-                .collect()
-        };
-        let biome_climate = BIOME_ORDER.map(|b| {
-            let row = &v["biome_climate"][format!("{b:?}")];
-            Climate {
-                precip_mm: row[0].as_f64().unwrap() as f32,
-                temp_c: row[1].as_f64().unwrap() as f32,
-            }
-        });
-        ClimateTable {
-            pet_mm: points("pet_mm"),
-            lake_evaporation_mm: points("lake_evaporation_mm"),
-            turc_pike_n: v["turc_pike_n"].as_f64().unwrap() as f32,
-            tropical_turc_pike_n: v["tropical_turc_pike_n"].as_f64().unwrap() as f32,
-            floodplain_width_channels: v["floodplain_width_channels"].as_f64().unwrap() as f32,
-            ice_melt_runoff_mm: v["ice_melt_runoff_mm"].as_f64().unwrap() as f32,
-            biome_climate,
-        }
-    }
+    pub(crate) use crate::testkit::{climate_grid, shipped_table};
 
     #[test]
     fn ice_runoff_tracks_temperature_and_respects_the_table_cap() {
@@ -656,26 +626,6 @@ pub(crate) mod tests {
         assert!(t.pet_at(f32::NAN).is_nan());
         assert_eq!(t.runoff_mm(c(500.0, f32::NAN)), 0.0);
         assert_eq!(t.net_evaporation_mm(c(500.0, f32::NAN)), 0.0);
-    }
-
-    /// A climate grid filled by `f(row, col) -> (temp, precip)`.
-    pub(crate) fn climate_grid(f: impl Fn(u32, u32) -> (f32, f32)) -> Grid {
-        let mut data = Vec::new();
-        for row in 0..CLIMATE_GRID_ROWS {
-            for col in 0..CLIMATE_GRID_COLS {
-                let (t, p) = f(row, col);
-                data.extend_from_slice(&half::f16::from_f32(t).to_le_bytes());
-                data.extend_from_slice(&half::f16::from_f32(p).to_le_bytes());
-            }
-        }
-        Grid {
-            kind: GridKind::LatLon,
-            dtype: DType::F16,
-            channels: 2,
-            width: CLIMATE_GRID_COLS,
-            height: CLIMATE_GRID_ROWS,
-            data,
-        }
     }
 
     #[test]

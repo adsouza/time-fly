@@ -13,7 +13,7 @@ use bevy::{
 use timefly_core::culture::kites;
 use timefly_core::{
     geo::{geo_to_latlon, render_to_geo},
-    worldgen::generate::RegionGrid,
+    region::grid::RegionGrid,
 };
 
 #[derive(Resource)]

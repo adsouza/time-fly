@@ -92,7 +92,7 @@ pub(crate) fn land_at(lat: f64, lon: f64) -> bool {
 }
 
 /// The year (CE) of today's shore: every piece of made land made.
-pub(crate) const TODAY_CE: f64 = crate::deep_time::PRESENT_YEAR_CE as f64;
+pub const TODAY_CE: f64 = crate::deep_time::PRESENT_YEAR_CE as f64;
 
 /// The survey's land function in metres, positive on land: the coast mask's east-west
 /// distance ([`land_units`]), and a harbour's distance to OpenStreetMap's shore where a harbour
@@ -145,7 +145,7 @@ fn land_m(dir: DVec3, year_ce: f64) -> f64 {
 /// 2026-12-09). Each box holds the signed distance (m) to the shore on a grid two arcseconds
 /// apart, positive on land; water narrower than 60 m (a creek) and land narrower than that (a
 /// pier) are left out.
-pub(crate) mod harbours {
+pub mod harbours {
     use super::*;
 
     /// The file's magic: "Time Fly harbours", version 1.
@@ -161,7 +161,7 @@ pub(crate) mod harbours {
     pub(crate) const BLEND_M: f64 = 1_500.0;
 
     /// One box's distances.
-    pub(crate) struct Harbour {
+    pub struct Harbour {
         id: String,
         west: f64,
         south: f64,
@@ -449,7 +449,7 @@ pub(crate) mod harbours {
     /// The lake map's cells lie three arc-minutes apart: at the present day they drew Lake
     /// Maurepas and Lake Salvador as square lumps twice their size, and in every past era the
     /// lakes were gone (New Orleans, 2026-12-11).
-    pub(crate) fn draws_lakes(lat: f64, lon: f64) -> bool {
+    pub fn draws_lakes(lat: f64, lon: f64) -> bool {
         setting(lat, lon).is_some_and(|b| b.draws_lakes)
             && shore_m(lat, lon).is_some_and(|(_, weight)| weight > 0.5)
     }
@@ -607,7 +607,7 @@ pub(crate) mod islands {
 
 /// The surveyed coastline near a point ([`surveyed_coast`]).
 #[derive(Copy, Clone, Debug, PartialEq)]
-pub(crate) struct SurveyedCoast {
+pub struct SurveyedCoast {
     /// About the distance (m) to the surveyed coastline: positive on land, negative in water.
     pub margin_m: f64,
     /// The unit tangent toward the surveyed water.
@@ -621,7 +621,7 @@ const MARGIN_STEP_M: f64 = 50.0;
 /// function divided by its gradient, so a distance to the line wherever the line is straight
 /// over a step, whichever way it runs (the function itself measures east-west, and between
 /// scanlines a coast running east-west reads a few times its distance). `None` farther off.
-pub(crate) fn surveyed_coast(dir: RenderDir, reach_m: f64, year_ce: f64) -> Option<SurveyedCoast> {
+pub fn surveyed_coast(dir: RenderDir, reach_m: f64, year_ce: f64) -> Option<SurveyedCoast> {
     let p = dir.0.normalize();
     let f = land_m(p, year_ce);
     // The function rises at most about five times faster than the distance (a coast running
@@ -649,7 +649,7 @@ pub(crate) fn surveyed_coast(dir: RenderDir, reach_m: f64, year_ce: f64) -> Opti
 }
 
 /// Whether the survey (Natural Earth's land) holds water at `dir` in `year_ce`.
-pub(crate) fn surveyed_water(dir: RenderDir, year_ce: f64) -> bool {
+pub fn surveyed_water(dir: RenderDir, year_ce: f64) -> bool {
     let (lat, lon) = geo_to_latlon(render_to_geo(dir));
     land_metres(lat, lon, year_ce) <= 0.0
 }
@@ -659,12 +659,12 @@ pub(crate) fn surveyed_water(dir: RenderDir, year_ce: f64) -> bool {
 /// averaged with its banks into a cell at about 0 m, though it is 10 to 20 m deep. Sea level
 /// must fall further than this before the survey's water becomes dry ground; a few metres of
 /// fall (New York's 3 m at 1.8 ka) no longer drains every estuary.
-pub(crate) const SURVEYED_WATER_DEPTH_M: f64 = 10.0;
+pub const SURVEYED_WATER_DEPTH_M: f64 = 10.0;
 
 /// The highest ground a region still floods where the survey holds water: a channel a cell or
 /// two wide reads up to about this beside its bluffs (the Hudson under the Palisades, 10 to
 /// 20 m). Higher ground is a hill the survey and the DEM disagree about, and stays dry.
-pub(crate) const SURVEYED_CHANNEL_GROUND_M: f64 = 25.0;
+pub const SURVEYED_CHANNEL_GROUND_M: f64 = 25.0;
 
 /// The highest ground a region floods where a harbour box's survey ([`harbours`]) holds water,
 /// in place of [`SURVEYED_CHANNEL_GROUND_M`]. Its water is OpenStreetMap's, traced to within
@@ -678,7 +678,7 @@ pub(crate) const HARBOUR_CHANNEL_GROUND_M: f64 = 80.0;
 /// a half (inside its edge band's middle), at least the box's river mouth depth from its shore
 /// ([`harbours::river_mouth_m`]): where a region's rivers end (the river builder's
 /// `end_in_harbours`), in `year_ce`.
-pub(crate) fn harbour_water(dir: RenderDir, year_ce: f64) -> bool {
+pub fn harbour_water(dir: RenderDir, year_ce: f64) -> bool {
     let (lat, lon) = geo_to_latlon(render_to_geo(dir));
     harbours::shore_m(lat, lon).is_some_and(|(fine, weight)| {
         weight > 0.5 && unmade(fine, lat, lon, year_ce) < -harbours::river_mouth_m(lat, lon)
@@ -694,7 +694,7 @@ pub(crate) fn harbour_water(dir: RenderDir, year_ce: f64) -> bool {
 /// channel a kilometre wide that bends where it bends; the pass's course, from lattice nodes
 /// 10 km apart, ran on beside it and across its bends as a second river over the land (the
 /// owner's bug shots at the Indus mouth, 2026-12-15).
-pub(crate) fn delta_water(dir: RenderDir, year_ce: f64) -> bool {
+pub fn delta_water(dir: RenderDir, year_ce: f64) -> bool {
     let (lat, lon) = geo_to_latlon(render_to_geo(dir));
     let Some(mouth_m) = islands::river_mouth_m(lat, lon) else {
         return false;
@@ -716,7 +716,7 @@ pub(crate) fn delta_water(dir: RenderDir, year_ce: f64) -> bool {
 /// on from the next row up (renders, 2026-12-09). Of the two dry texels beside such a corner,
 /// the one nearer the water (less [`land_metres`], both if equal) is water too. Both texels
 /// read the same four points, so they agree on which one it is.
-pub(crate) fn harbour_bridge(
+pub fn harbour_bridge(
     dir: RenderDir,
     year_ce: f64,
     neighbour: impl Fn(i32, i32) -> RenderDir,
@@ -745,7 +745,7 @@ pub(crate) fn harbour_bridge(
 /// The highest ground a region floods where the survey holds water at `dir`:
 /// [`SURVEYED_CHANNEL_GROUND_M`], rising to [`HARBOUR_CHANNEL_GROUND_M`] inside a harbour box
 /// (across its edge band, with its weight).
-pub(crate) fn channel_ground_m(dir: RenderDir) -> f64 {
+pub fn channel_ground_m(dir: RenderDir) -> f64 {
     let (lat, lon) = geo_to_latlon(render_to_geo(dir));
     let weight = harbours::shore_m(lat, lon).map_or(0.0, |(_, w)| w);
     SURVEYED_CHANNEL_GROUND_M + (HARBOUR_CHANNEL_GROUND_M - SURVEYED_CHANNEL_GROUND_M) * weight
@@ -762,7 +762,7 @@ pub(crate) const SURVEYED_LAND_RISE_M: f64 = 1.0;
 /// level has risen by more than [`SURVEYED_LAND_RISE_M`], and exposed shelves where it has
 /// fallen since the survey by more than [`SURVEYED_WATER_DEPTH_M`]. The survey's shore is the
 /// one of `year_ce` ([`surveyed_water`]).
-pub(crate) fn water(
+pub fn water(
     dir: RenderDir,
     year_ce: f64,
     below: bool,
@@ -772,11 +772,7 @@ pub(crate) fn water(
 }
 
 /// [`water`] where the survey holds water if `surveyed`.
-pub(crate) fn water_if(
-    surveyed: bool,
-    below: bool,
-    shift: impl FnOnce() -> Option<f64>,
-) -> Option<bool> {
+pub fn water_if(surveyed: bool, below: bool, shift: impl FnOnce() -> Option<f64>) -> Option<bool> {
     if surveyed == below {
         return None;
     }

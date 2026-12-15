@@ -444,7 +444,7 @@ pub fn grade_pieces(f: &mut Field, pieces: &[Piece]) {
 }
 
 /// Grade surface channels at their mapped width and characteristic flow speed.
-pub(crate) fn grade_channels(f: &mut Field, pieces: &[Piece], speed: f64, update_water_fade: bool) {
+pub fn grade_channels(f: &mut Field, pieces: &[Piece], speed: f64, update_water_fade: bool) {
     let step = f.spacing_m();
     if step > MAX_STEP_M || pieces.is_empty() {
         return;

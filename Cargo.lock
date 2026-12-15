@@ -5733,6 +5733,7 @@ dependencies = [
  "timefly_texgen",
  "timefly_wildlife",
  "timefly_worker",
+ "timefly_worldgen",
  "tracing",
  "tracing-appender",
  "ttf-parser",
@@ -5823,7 +5824,23 @@ dependencies = [
  "bevy_math",
  "js-sys",
  "timefly_core",
+ "timefly_worldgen",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "timefly_worldgen"
+version = "0.1.0"
+dependencies = [
+ "bevy_math",
+ "futures-lite",
+ "half",
+ "proptest",
+ "ruzstd",
+ "serde",
+ "serde_json",
+ "timefly_core",
+ "tracing",
 ]
 
 [[package]]

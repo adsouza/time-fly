@@ -222,7 +222,7 @@ const EARTH_RADIUS_M: f32 = 6371000.0;
 const DEEP_SPACING_M: f32 = 111000.0;
 // The 5' overview's node spacing (TileSet::overview_spacing_m of the baked 2161 x 4321 grid).
 const OVERVIEW_SPACING_M: f32 = 9266.244;
-// timefly_core::worldgen::generate::detail_mirror (Detail::detail_m).
+// timefly_worldgen::generate::detail_mirror (Detail::detail_m).
 const PLAINS_RELIEF: f32 = 0.004;
 const PLAINS_FULL_M: f32 = 500.0;
 const PLAINS_FLOOR: f32 = 0.1;
@@ -296,7 +296,7 @@ fn detail_m(p: vec3<f32>, seed: u32, spacing_m: f32, coarse_m: f32, slope: f32, 
     return (1.0 - mountain) * plains_amp * plains + mountain * MOUNTAIN_RELIEF * spacing_m * ridges;
 }
 
-// timefly_core::worldgen::generate::coastline_clamp.
+// timefly_worldgen::generate::coastline_clamp.
 fn coastline_clamp(h: f32, c: vec4<f32>) -> f32 {
     if all(c > vec4<f32>(0.0)) {
         return max(h, 1.0);
@@ -565,7 +565,7 @@ fn painted_land(d: vec3<f32>, elev_m: f32) -> vec3<f32> {
 // (globe::paint::PAINT_VARIED_ALPHA marks the rest a step lower).
 const PAINT_WHOLE: f32 = 0.998;
 
-// The region's class warp (timefly_core::worldgen::generate::detail_mirror::CLASS_WARP and
+// The region's class warp (timefly_worldgen::generate::detail_mirror::CLASS_WARP and
 // CLASS_WARP_SEED, its three coarsest octaves): cell size and amplitude (m) per octave. A
 // region reads its climate and zonal biomes through it, so the paint's lookup takes it too:
 // the biome edges wander as the region's do, not along the cube's texel rows (the staircase

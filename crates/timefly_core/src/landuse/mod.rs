@@ -234,7 +234,7 @@ pub fn sample(steps: &LandUseSteps, arrival: &Arrival, geo: GeoDir, age: YearsBp
 
 /// HYDE's values at `geo` and `age` alone, without presence (`inhabited` is `None`), raised to
 /// the [`recorded`] clearings, with no pasture past the [`frontier`]: what the region's
-/// land-use field holds ([`LandUsePass`](crate::worldgen::generate::landuse::LandUsePass)).
+/// land-use field holds (`timefly_worldgen::generate::landuse::LandUsePass`).
 pub fn values(steps: &LandUseSteps, geo: GeoDir, age: YearsBp) -> LandUseSample {
     let mut out = LandUseSample::default();
     let Some((y, o, w)) = steps.bracket(age) else {
@@ -260,4 +260,10 @@ pub fn values(steps: &LandUseSteps, geo: GeoDir, age: YearsBp) -> LandUseSample 
     recorded::apply(&mut out, recorded::shipped(), lat, lon, age.calendar_year());
     frontier::apply(&mut out, frontier::shipped(), lat, lon, age.calendar_year());
     out
+}
+
+/// The surveyed land-use polygons (OpenHistoricalMap archive: a frame index, then the frames),
+/// which region generation reads.
+pub fn surveyed_polygons_bytes() -> &'static [u8] {
+    crate::packed::packed_bytes!("landuse/ohm/polygons.bin")
 }
