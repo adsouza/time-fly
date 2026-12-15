@@ -140,9 +140,12 @@ const PART_CROP: u32 = 7u;
 const PALETTE_CANOPY: u32 = 1u;
 const PALETTE_ROCK: u32 = 2u;
 
-// `PLANT_BARK_LINEAR` and `PLANT_CAP_LINEAR` in plants/material.rs.
+// `PLANT_BARK_LINEAR`, `PLANT_CAP_LINEAR` and `PLANT_LARCH_LINEAR` in plants/material.rs.
 const BARK_LINEAR: vec3<f32> = vec3<f32>(0.11, 0.08, 0.055);
 const CAP_LINEAR: vec3<f32> = vec3<f32>(0.62, 0.5, 0.36);
+// `PLANT_LARCH_LINEAR`: a larch's soft needles, for leaves whose colour alpha (`round`) is
+// `LEAF_LARCH` (below one half) rather than `LEAF_CANOPY`.
+const LARCH_LINEAR: vec3<f32> = vec3<f32>(0.125, 0.23, 0.055);
 
 // `BASE_SHADE` and `BASE_SHADE_HEIGHT` in plants/material.rs.
 const BASE_SHADE: f32 = 0.6;
@@ -518,12 +521,15 @@ fn fragment(in: PlantVertexOutput, @builtin(front_facing) is_front: bool) -> Pla
     let grounded = in.part == PART_BARK || in.part == PART_ROCK || in.part == PART_GRASS
         || in.part == PART_MOSS;
     let shade = select(1.0, base_shade(in.height), grounded);
-    let base = part_colour(in.part, biome, era);
+    // A larch's needles keep their own colour, near and far (the paint lightens its forest).
+    let larch = in.part == PART_LEAF && in.round < 0.5;
+    let base = select(part_colour(in.part, biome, era), LARCH_LINEAR, larch);
     // Far away the plant takes the terrain's painted canopy look: the flat canopy colour, lit
     // as level ground (ruling R9-1), so thinning forest melts into the paint.
     let far = smoothstep(look.far.x, look.far.y, in.distance) * look.far.z;
     let near_albedo = max(turn_hue(base, hue), vec3<f32>(0.0)) * value * shade;
-    var albedo = mix(near_albedo, part_colour(PART_LEAF, biome, era), far);
+    let far_albedo = select(part_colour(PART_LEAF, biome, era), LARCH_LINEAR, larch);
+    var albedo = mix(near_albedo, far_albedo, far);
     if in.part == PART_CROP {
         albedo = vec3<f32>(in.uv, in.round) * base_shade(in.height);
     }

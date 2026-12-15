@@ -8,7 +8,9 @@ use bevy::prelude::*;
 use timefly_core::vegetation::kinds::PlantKind;
 
 use super::PlantVariantMeshes;
-use crate::plants::material::{PlantPart, pcg, plant_part_of, plant_vertex_colour};
+use crate::plants::material::{
+    LEAF_CANOPY, LEAF_LARCH, PlantPart, pcg, plant_part_of, plant_vertex_colour,
+};
 use crate::scene::PlantLod;
 
 /// A seeded random source: PCG over a counter, so a kind's variant is the same every run.
@@ -126,6 +128,8 @@ pub(super) struct PlantBuilder {
     thin: Option<Thin>,
     /// Leaf cards offered so far (the middle LOD keeps one in [`Thin::cards`]).
     cards: usize,
+    /// Its leaves' colour alpha ([`LEAF_CANOPY`] unless [`PlantBuilder::larch_needles`]).
+    leaf_tone: f32,
 }
 
 /// How the middle LOD thins the full mesh: it keeps one leaf card in `cards`, each `grow` times
@@ -170,6 +174,16 @@ impl PlantBuilder {
             normals,
             thin: None,
             cards: 0,
+            leaf_tone: LEAF_CANOPY,
+        }
+    }
+
+    /// The builder with its leaves coloured as a larch's soft needles ([`LEAF_LARCH`]) rather
+    /// than the biome's canopy.
+    pub fn larch_needles(self) -> PlantBuilder {
+        PlantBuilder {
+            leaf_tone: LEAF_LARCH,
+            ..self
         }
     }
 
@@ -192,7 +206,8 @@ impl PlantBuilder {
 
     /// One vertex: `p` (set on the ground if below it), normal `n` (also the facing its
     /// triangles take), `uv` (clamped to the card), sway weight `sway` (none on the ground:
-    /// what touches it is anchored), leaf card or not.
+    /// what touches it is anchored), leaf card or not; a leaf's colour alpha is the builder's
+    /// leaf tone.
     pub fn vertex(
         &mut self,
         part: PlantPart,
@@ -202,7 +217,20 @@ impl PlantBuilder {
         uv: Vec2,
         sway: f32,
     ) -> Vx {
-        self.vertex_with(part, card, p, n, uv.clamp(Vec2::ZERO, Vec2::ONE), sway, 1.0)
+        let tone = if part == PlantPart::Leaf {
+            self.leaf_tone
+        } else {
+            1.0
+        };
+        self.vertex_with(
+            part,
+            card,
+            p,
+            n,
+            uv.clamp(Vec2::ZERO, Vec2::ONE),
+            sway,
+            tone,
+        )
     }
 
     /// A bark vertex of a [`PlantBuilder::tube`]: `uv` its share of the way round (0 to 1) and

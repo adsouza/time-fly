@@ -162,8 +162,10 @@ const MANGROVE_MUD: vec3<f32> = vec3<f32>(0.075, 0.068, 0.052);
 // knows the kind, the canopy turns toward BiomeClass::Boreal's conifer green as the map's
 // needleleaved share passes the share the biome's own trees hold (OWN_NEEDLE, the Modern tree
 // tables'), and toward the broadleaf green (RIPARIAN_BIOME's) as it falls below it,
-// FOREST_KIND_TINT of the way; deciduous trees lighten it by up to DECIDUOUS_LIGHT (their summer
-// leaves, a larch's soft needles).
+// FOREST_KIND_TINT of the way; deciduous broadleaf trees lighten it by up to DECIDUOUS_LIGHT
+// (their summer leaves), and the larch share (deciduous needleleaved trees: the deciduous share
+// past the broadleaved, `forests::Forest::larch`) turns it to LARCH_LINEAR, their soft needles
+// (the plants' `PLANT_LARCH_LINEAR`).
 //
 // Where the map holds its stop's tree cover (1991 and Present), a biome whose own canopy is
 // thinner than the map's closed share (cover over FOREST_CLOSED_COVER, `forests::CLOSED_COVER`)
@@ -175,6 +177,7 @@ const MANGROVE_MUD: vec3<f32> = vec3<f32>(0.075, 0.068, 0.052);
 const CONIFER_BIOME: u32 = 8u;
 const FOREST_KIND_TINT: f32 = 0.8;
 const DECIDUOUS_LIGHT: f32 = 0.12;
+const LARCH_LINEAR: vec3<f32> = vec3<f32>(0.125, 0.23, 0.055);
 const FOREST_CLOSED_COVER: f32 = 0.6;
 const FOREST_RAISE_COVER = vec2<f32>(0.75, 0.85);
 // Ground the land use cleared but did not farm (its clearing past its farmed and built shares:
@@ -862,9 +865,16 @@ fn mapped_canopy(surf: Surface, forest: ForestAt) -> vec4<f32> {
         needle = forest.kind.x / forest.kind.z;
         deciduous = forest.kind.y / forest.kind.z;
     }
-    let green = mix(mix(surf.mangrove, surf.lush, deciduous), surf.conifer, needle);
+    let larch = larch_share(needle, deciduous);
+    let green = mix(mix(mix(surf.mangrove, surf.lush, deciduous), surf.conifer, needle), LARCH_LINEAR, larch);
     let cover = own + gain;
     return vec4<f32>(mix(surf.canopy, green, gain / cover), cover);
+}
+
+// The larch share of a forest of needleleaved share `needle` and deciduous share `deciduous`:
+// its deciduous trees counted broadleaved first (`forests::Forest::larch`).
+fn larch_share(needle: f32, deciduous: f32) -> f32 {
+    return clamp(deciduous - (1.0 - needle), 0.0, needle);
 }
 
 // The canopy colour the forest map's kind turns `surf`'s toward (the constants' docs), from
@@ -875,12 +885,14 @@ fn forest_canopy(surf: Surface, kind: vec3<f32>) -> vec3<f32> {
     }
     let needle = kind.x / kind.z;
     let deciduous = kind.y / kind.z;
+    let larch = larch_share(needle, deciduous);
     let own = surf.own_needle;
     let more = max(needle - own, 0.0) / max(1.0 - own, 1e-3);
     let fewer = max(own - needle, 0.0) / max(own, 1e-3);
     var canopy = mix(surf.canopy, surf.conifer, more);
     canopy = mix(canopy, surf.lush, fewer);
-    canopy *= 1.0 + DECIDUOUS_LIGHT * deciduous;
+    canopy *= 1.0 + DECIDUOUS_LIGHT * (deciduous - larch);
+    canopy = mix(canopy, LARCH_LINEAR, larch);
     return mix(surf.canopy, canopy, FOREST_KIND_TINT * kind.z);
 }
 

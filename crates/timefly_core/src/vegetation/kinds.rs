@@ -44,6 +44,10 @@ pub enum PlantKind {
     /// The tidal forest's trees on their stilt roots: only where the mangrove map holds them
     /// ([`mangroves`](super::mangroves)).
     Mangrove,
+    /// Larch: the deciduous conifer of Siberia's light taiga, a narrow open crown of soft
+    /// needles on a tall straight trunk; only where the forest map's kinds hold it
+    /// ([`forests`](super::forests)).
+    Larch,
 }
 
 /// Mesh variants per kind (the shell's `PLANT_VARIANTS`): a plant draws variant
@@ -73,6 +77,8 @@ pub fn trunk_shares(kind: PlantKind, variant: usize) -> Option<(f32, f32)> {
         Eucalyptus => (0.026, 0.63),
         // The trunk above the stilt roots, to the fork.
         Mangrove => (0.032, [0.42, 0.38, 0.46][v]),
+        // A straight trunk up through its open crown.
+        Larch => (0.024, 0.9),
         BroadleafTree | VineTree => (0.04, [0.42, 0.38, 0.42][v]),
         ConiferTree => (0.026, 0.9),
         Palm => [(0.03, 0.6), (0.034, 0.84), (0.05, 0.6)][v],
@@ -121,7 +127,7 @@ impl SizeClass {
 
 impl PlantKind {
     /// Every kind, in discriminant order (`ALL[i] as usize == i`).
-    pub const ALL: [PlantKind; 26] = [
+    pub const ALL: [PlantKind; 27] = [
         PlantKind::BroadleafTree,
         PlantKind::ConiferTree,
         PlantKind::Palm,
@@ -148,6 +154,7 @@ impl PlantKind {
         PlantKind::VineTree,
         PlantKind::Bulrush,
         PlantKind::Mangrove,
+        PlantKind::Larch,
     ];
 
     /// The kind a stored byte holds (`None` past the last).
@@ -160,9 +167,8 @@ impl PlantKind {
         use PlantKind::*;
         match self {
             Acacia | Baobab | Eucalyptus | VineTree | BroadleafTree | ConiferTree | Palm
-            | TreeFern | Ginkgo | GiantClubmoss | GiantHorsetail | Prototaxites | Mangrove => {
-                SizeClass::Tree
-            }
+            | TreeFern | Ginkgo | GiantClubmoss | GiantHorsetail | Prototaxites | Mangrove
+            | Larch => SizeClass::Tree,
             Cycad | SeedFern | Fern | Shrub | Cactus | Succulent => SizeClass::Shrub,
             GrassTuft | Bulrush | Mushroom | Moss | EarlyStalk | MicrobialMat => SizeClass::Ground,
             Boulder => SizeClass::Boulder,
@@ -186,7 +192,8 @@ impl PlantKind {
 /// - Palms only when `age` < 80 Ma; *Prototaxites* only for 370–420 Ma, whichever era that is.
 /// - Cacti only in the Americas, succulents only in Africa and Eurasia (Modern only).
 /// - Grass only in the Modern era; mushrooms only in the Flowering-plant and Modern eras.
-/// - Mangroves only in the Modern era, where today's mangrove map holds them.
+/// - Mangroves only in the Modern era, where today's mangrove map holds them; larches likewise,
+///   where the forest map's kinds hold them.
 /// - Microbial mats grow only on wet shores; Task 9's placement applies that rule.
 /// - **Refinement:** moss in every era with land plants. The design lists it only for the Early
 ///   plants and Modern eras, but mosses have covered damp ground since the Ordovician, and
@@ -225,7 +232,7 @@ pub fn kind_allowed(
         Mushroom => matches!(era, E::FloweringPlants | E::Modern),
         GrassTuft | Bulrush => era == E::Modern,
         // The map is today's, read only in the Holocene.
-        Mangrove => era == E::Modern,
+        Mangrove | Larch => era == E::Modern,
         Cactus => era == E::Modern && continent == Continent::Americas,
         Succulent => {
             era == E::Modern && matches!(continent, Continent::Africa | Continent::Eurasia)
@@ -263,6 +270,7 @@ mod tests {
             GiantHorsetail,
             Prototaxites,
             Mangrove,
+            Larch,
         ];
         let shrub = [Cycad, SeedFern, Fern, Shrub, Cactus, Succulent];
         let ground = [GrassTuft, Bulrush, Mushroom, Moss, EarlyStalk, MicrobialMat];

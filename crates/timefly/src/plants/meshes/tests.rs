@@ -5,7 +5,9 @@ use bevy::prelude::{Mesh, Vec3, Vec3Swizzles};
 use timefly_core::vegetation::kinds::{PlantKind, SizeClass};
 
 use super::*;
-use crate::plants::material::{PLANT_VERTEX_ATTRIBUTES, PlantPart, plant_part_of};
+use crate::plants::material::{
+    LEAF_CANOPY, LEAF_LARCH, PLANT_VERTEX_ATTRIBUTES, PlantPart, plant_part_of,
+};
 use crate::scene::PlantLod;
 
 /// One part of a variant as plain vertex data.
@@ -87,7 +89,7 @@ fn every_plant_mesh() -> Vec<(PlantKind, PlantLod, Vec<PlantVariantMeshes>)> {
     }
     assert_eq!(
         out.len(),
-        13 * 3 + 6 * 2 + 6,
+        14 * 3 + 6 * 2 + 6,
         "trees at three LODs, shrubs at two, ground at one"
     );
     out
@@ -182,7 +184,8 @@ fn parts_are_coded() {
                     // Leaf cards only in the foliage mesh, only leaves, their UVs spanning
                     // the card; every other UV inside it too, but bark's: the share of the way
                     // round its stem, and its length up it (mesh units), its alpha the stem's
-                    // circumference.
+                    // circumference. A leaf's alpha is its tone: a larch's needles, others the
+                    // canopy's.
                     if c[2] == 1.0 {
                         assert!(foliage && part == PlantPart::Leaf, "{kind:?} {lod:?} {i}");
                     }
@@ -196,7 +199,12 @@ fn parts_are_coded() {
                         assert!((0.0..=1.0).contains(&uv[0]), "{kind:?} {lod:?} {i}: {uv:?}");
                         assert!((0.0..=1.6).contains(&uv[1]), "{kind:?} {lod:?} {i}: {uv:?}");
                     } else {
-                        assert_eq!(c[3], 1.0);
+                        let tone = if part == PlantPart::Leaf && kind == PlantKind::Larch {
+                            LEAF_LARCH
+                        } else {
+                            LEAF_CANOPY
+                        };
+                        assert_eq!(c[3], tone, "{kind:?} {lod:?} {i}: {part:?}");
                         assert!(
                             uv.iter().all(|u| (0.0..=1.0).contains(u)),
                             "{kind:?} {lod:?} {i}: uv {uv:?}"
@@ -307,7 +315,7 @@ fn kinds_are_built_from_their_parts() {
         }
         let want: &[PlantPart] = match kind {
             Acacia | Baobab | Eucalyptus | VineTree | BroadleafTree | ConiferTree | Ginkgo
-            | GiantClubmoss | GiantHorsetail | Shrub | Mangrove => &[Bark, Leaf],
+            | GiantClubmoss | GiantHorsetail | Shrub | Mangrove | Larch => &[Bark, Leaf],
             Palm | TreeFern | Cycad | SeedFern => &[Bark, Frond],
             Fern => &[Frond],
             Bulrush => &[Grass, Bark],
@@ -330,6 +338,7 @@ fn kinds_are_built_from_their_parts() {
                 | Shrub
                 | GiantClubmoss
                 | Mangrove
+                | Larch
         );
         let variants = plant_meshes(kind, PlantLod::Full);
         assert_eq!(variants.len(), PLANT_VARIANTS, "{kind:?}");

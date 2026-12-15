@@ -429,14 +429,26 @@ fn thicken_to_map(
 }
 
 /// The entry a cell's `pick` (uniform in 0..1) draws from `entries`: by the forest map's
-/// needleleaved share where the map knows the forest's kind ([`pick_by_leaf`]), else by the
-/// entries' shares.
+/// needleleaved share where the map knows the forest's kind ([`pick_by_leaf`]), its larch share
+/// of the picks ([`forests::Forest::larch`]: the first of the conifer picks, below `needle`)
+/// growing larches at the conifers' heights; else by the entries' shares.
 fn pick_entry(entries: &[MixEntry], pick: f32, mapped: Option<(forests::Forest, u8)>) -> MixEntry {
-    let needle = mapped
+    let kind = mapped
         .filter(|&(_, flags)| flags & FOREST_KIND != 0)
-        .map(|(map, _)| map.needle as f32);
-    if needle.is_some() || entries.is_empty() {
-        return pick_by_leaf(entries, pick, needle);
+        .map(|(map, _)| map);
+    if let Some(map) = kind {
+        let entry = pick_by_leaf(entries, pick, Some(map.needle as f32));
+        return if entry.kind == PlantKind::ConiferTree && pick < map.larch() as f32 {
+            MixEntry {
+                kind: PlantKind::Larch,
+                ..entry
+            }
+        } else {
+            entry
+        };
+    }
+    if entries.is_empty() {
+        return pick_by_leaf(entries, pick, None);
     }
     let mut acc = 0.0;
     *entries

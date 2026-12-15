@@ -2113,8 +2113,31 @@ fn the_forest_kind_tints_the_canopy() {
     );
     let birch = tint(0.85, Vec3::new(0.0, 0.0, 1.0));
     assert!((birch - canopy.lerp(broad, 0.8)).length() < 1e-6, "{birch}");
+    // Larch: the needles' own pale green, most of the way; a birch wood a little lighter.
     let larch = tint(0.85, Vec3::new(1.0, 1.0, 1.0));
+    let needles = Vec3::from(material::LARCH_LINEAR);
+    assert!(
+        (larch - canopy.lerp(needles, 0.8)).length() < 1e-6,
+        "{larch}"
+    );
     assert!(larch.length() > tint(0.85, Vec3::new(1.0, 0.0, 1.0)).length());
+    let summer = tint(0.85, Vec3::new(0.0, 1.0, 1.0));
+    assert!(
+        (summer - canopy.lerp(broad * 1.12, 0.8)).length() < 1e-6,
+        "{summer}"
+    );
+    // Half larch, half evergreen: half way from the conifers' green to the needles'.
+    let half_larch = tint(0.85, Vec3::new(1.0, 0.5, 1.0));
+    let want = canopy.lerp(conifer.lerp(needles, 0.5), 0.8);
+    assert!((half_larch - want).length() < 1e-6, "{half_larch}");
+    assert_eq!(material::larch_share(0.5, 0.5), 0.0);
+    assert_eq!(material::larch_share(1.0, 0.25), 0.25);
+    let src = include_str!("../../assets/shaders/terrain.wesl");
+    let [r, g, b] = material::LARCH_LINEAR;
+    assert!(src.contains(&format!(
+        "const LARCH_LINEAR: vec3<f32> = vec3<f32>({r:?}, {g:?}, {b:?});"
+    )));
+    assert!(src.contains("return clamp(deciduous - (1.0 - needle), 0.0, needle);"));
     // The packed kind: unknown is 0; known needles and deciduous shares in nibbles.
     use material::forest_kind_byte;
     assert_eq!(forest_kind_byte([255, 255, 255, 1]), 0);

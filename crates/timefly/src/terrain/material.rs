@@ -1209,7 +1209,10 @@ pub fn mapped_canopy(
     } else {
         (0.0, 0.0)
     };
-    let green = mangrove.lerp(lush, deciduous).lerp(conifer, needle);
+    let green = mangrove
+        .lerp(lush, deciduous)
+        .lerp(conifer, needle)
+        .lerp(Vec3::from(LARCH_LINEAR), larch_share(needle, deciduous));
     let total = own + gain;
     (canopy.lerp(green, gain / total), total)
 }
@@ -1233,10 +1236,22 @@ pub fn own_needle(biome: BiomeClass) -> f32 {
         .fold(0.0, |sum, e| sum + e.share)
 }
 
+/// The larch's soft needles (linear, [`crate::scene::LARCH_NEEDLES_LINEAR`]), which the forest
+/// map's larch share paints the canopy, as the trees' own leaves. `terrain.wesl`'s
+/// `LARCH_LINEAR`.
+pub const LARCH_LINEAR: [f32; 3] = crate::scene::LARCH_NEEDLES_LINEAR;
+
+/// `terrain.wesl`'s `larch_share`: the larch share of a forest of needleleaved share `needle`
+/// and deciduous share `deciduous` ([`Forest::larch`](timefly_core::vegetation::forests::Forest::larch)).
+pub fn larch_share(needle: f32, deciduous: f32) -> f32 {
+    (deciduous - (1.0 - needle)).clamp(0.0, needle)
+}
+
 /// `terrain.wesl`'s `forest_canopy`: the canopy colour `canopy` turned toward `conifer` or
 /// `broadleaf` by the forest map's kind `kind` (`forest_at`: the needleleaved and deciduous
 /// shares, each times how far the kind is known, and that weight), against the biome's own
-/// needleleaved share `own`.
+/// needleleaved share `own`; deciduous broadleaf trees lighten it, and its larch share turns it
+/// to [`LARCH_LINEAR`].
 pub fn forest_canopy(canopy: Vec3, conifer: Vec3, broadleaf: Vec3, own: f32, kind: Vec3) -> Vec3 {
     const FOREST_KIND_TINT: f32 = 0.8;
     const DECIDUOUS_LIGHT: f32 = 0.12;
@@ -1244,10 +1259,12 @@ pub fn forest_canopy(canopy: Vec3, conifer: Vec3, broadleaf: Vec3, own: f32, kin
         return canopy;
     }
     let (needle, deciduous) = (kind.x / kind.z, kind.y / kind.z);
+    let larch = larch_share(needle, deciduous);
     let more = (needle - own).max(0.0) / (1.0 - own).max(1e-3);
     let fewer = (own - needle).max(0.0) / own.max(1e-3);
-    let tinted =
-        canopy.lerp(conifer, more).lerp(broadleaf, fewer) * (1.0 + DECIDUOUS_LIGHT * deciduous);
+    let tinted = (canopy.lerp(conifer, more).lerp(broadleaf, fewer)
+        * (1.0 + DECIDUOUS_LIGHT * (deciduous - larch)))
+        .lerp(Vec3::from(LARCH_LINEAR), larch);
     canopy.lerp(tinted, FOREST_KIND_TINT * kind.z)
 }
 
