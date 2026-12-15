@@ -4,71 +4,16 @@ mod model;
 use super::{bridge::Structure, *};
 use std::collections::HashSet;
 use timefly_core::deep_time::CalendarYear;
-use timefly_core::region::frame::FrameBasis;
+pub(super) use timefly_core::transport::cable::Kind;
+use timefly_core::transport::{cable::lines, local as project};
 
-const DATA: &[u8] = include_bytes!("../../../../../data/railways/cable.bin");
 const TUNNEL: u8 = 255;
 const DWELL: f64 = 10.;
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub(super) enum Kind {
-    Funicular,
-    California,
-    Mason,
-    Hyde,
-}
-
-struct Line {
-    id: u32,
-    opened: u16,
-    kind: Kind,
-    out: &'static [[u8; 9]],
-    back: &'static [[u8; 9]],
-}
-
-fn lines() -> impl Iterator<Item = Line> {
-    let mut data = DATA;
-    std::iter::from_fn(move || {
-        if data.is_empty() {
-            return None;
-        }
-        let (header, rest) = data.split_at(11);
-        let word = |i| u16::from_le_bytes([header[i], header[i + 1]]);
-        let (out, rest) = rest.split_at(9 * usize::from(word(7)));
-        let (back, rest) = rest.split_at(9 * usize::from(word(9)));
-        data = rest;
-        Some(Line {
-            id: u32::from_le_bytes(header[..4].try_into().unwrap()),
-            opened: word(4),
-            kind: match header[6] {
-                0 => Kind::Funicular,
-                1 => Kind::California,
-                2 => Kind::Mason,
-                3 => Kind::Hyde,
-                _ => unreachable!("unknown cable railway type"),
-            },
-            out: out.as_chunks::<9>().0,
-            back: back.as_chunks::<9>().0,
-        })
-    })
-}
-
-fn project(basis: &FrameBasis, p: &[u8; 9]) -> Option<DVec2> {
-    let degrees = |b: &[u8]| f64::from(i32::from_le_bytes(b.try_into().unwrap())) * 1e-7;
-    let dir = geo_to_render(latlon_to_geo(degrees(&p[..4]), degrees(&p[4..8])));
-    basis.dir_to_local(dir).map(|(x, z)| DVec2::new(x, z))
-}
-
-impl Line {
-    fn active(&self, year: CalendarYear) -> bool {
-        year == PRESENT_YEAR_CE || (self.opened != 0 && year >= i32::from(self.opened))
-    }
-}
 
 pub(super) fn collect(build: &mut Build, scene: &TerrainScene, center: DVec2, year: CalendarYear) {
     let basis = scene.grid.spec.frame().basis();
     let mut drawn = HashSet::new();
-    for line in lines().filter(|l| l.active(year)) {
+    for line in lines().filter(|l| l.runs(year)) {
         let Some(first) = project(&basis, &line.out[0]) else {
             continue;
         };

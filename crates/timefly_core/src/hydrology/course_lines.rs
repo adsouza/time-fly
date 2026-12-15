@@ -319,7 +319,7 @@ mod tests {
             shipped_course_lines()
         ));
         let mut past: Vec<_> = past_rivers_at(age).collect();
-        assert_eq!(past.len(), 4);
+        assert_eq!(past.len(), 5);
         for p in past.drain(..) {
             let pts = &p.river.points;
             let (a, b) = (pts[2], pts[pts.len() - 3]);

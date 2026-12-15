@@ -3,119 +3,36 @@
 mod models;
 mod route;
 
-use super::{FlyState, HEADER, RegionGrid, ScatterAnchor, TERRAIN_LAYER, TerrainScene};
+use super::{FlyState, RegionGrid, ScatterAnchor, TERRAIN_LAYER, TerrainScene};
 use crate::plants::obstacles::mobile::TrackOrigin;
 use bevy::{camera::visibility::RenderLayers, math::DVec3, prelude::*};
-use models::Car::{self, *};
+use models::{
+    Car::{self, *},
+    Model,
+};
 #[cfg(test)]
 pub(super) use route::Graph;
 use route::Route;
 use std::{
     collections::{BTreeMap, HashMap},
-    io::Read,
-    sync::{Arc, LazyLock, Weak},
+    sync::{Arc, Weak},
 };
 use timefly_core::deep_time::CalendarYear;
 
-// The bake keys each frame by the raw tile digest. Never apply service
-// classifications to a different revision of the track geometry.
-pub(super) fn classes(raw: &[u8]) -> Vec<u8> {
-    let hash = timefly_core::sha256::sha256(raw);
-    let mut data = include_bytes!("../../../../../data/railways/traffic.bin").as_slice();
-    while let Some((header, rest)) = data.split_at_checked(36) {
-        let n = u32::from_le_bytes(header[32..].try_into().unwrap()) as usize;
-        let Some((frame, tail)) = rest.split_at_checked(n) else {
-            break;
-        };
-        data = tail;
-        if header[..32] != hash {
-            continue;
-        }
-        let count = (raw.len() - HEADER) / 12;
-        let mut classes = Vec::with_capacity(count);
-        if let Ok(reader) = ruzstd::decoding::StreamingDecoder::new_with_max_window_size(
-            frame,
-            super::MAX_TILE_BYTES,
-        ) && reader.take(count as u64 + 1).read_to_end(&mut classes).ok() == Some(count)
-        {
-            return classes;
-        }
-        break;
-    }
-    Vec::new()
-}
+#[cfg(test)]
+use timefly_core::transport::stock::metro;
+pub(super) use timefly_core::transport::stock::{LIGHT_RAIL, STRADDLE, SUBWAY, SUSPENDED, classes};
 
-// Modern urban service bytes from bake_urban_rail.py.
-pub(super) const SUBWAY: u8 = 6;
-pub(super) const LIGHT_RAIL: u8 = 7;
-pub(super) const STRADDLE: u8 = 8;
-pub(super) const SUSPENDED: u8 = 9;
-
-// Use the same city boundaries as the survey bake, evaluated on the track.
-fn metro((lat, lon): (f64, f64)) -> &'static [Car] {
-    static BOXES: LazyLock<BTreeMap<String, [f64; 4]>> = LazyLock::new(|| {
-        serde_json::from_str(include_str!("../../../../../data/railways/boxes.json")).unwrap()
-    });
-    let inside = |city: &str| {
-        let [west, south, east, north] = BOXES[city];
-        (west..=east).contains(&lon) && (south..=north).contains(&lat)
-    };
-    if inside("Chicago") {
-        &[ChicagoCab, Chicago, Chicago, ChicagoCab]
-    } else if inside("NewYork") {
-        &[NewYorkCab, NewYork, NewYork, NewYorkCab]
-    } else if inside("Vancouver") {
-        &[SkyTrainCab, SkyTrain, SkyTrain, SkyTrainCab]
-    } else {
-        &[MetroCab, Metro, Metro, MetroCab]
-    }
-}
-
-// Representative services, not a timetable.
+/// The core's service for a line, as the dispatcher holds it: engine, cruising speed (m/s)
+/// and cars.
 fn service<const TRAM: bool>(
     year: CalendarYear,
     class: u8,
     freight: bool,
     location: (f64, f64),
 ) -> (Car, f32, &'static [Car]) {
-    if TRAM {
-        return match (year.get(), class) {
-            (_, 8) => (Lisbon, 5., &[Lisbon]),
-            (_, 10) => (StCharles, 6., &[StCharles]),
-            (_, 11) => (Canal, 6., &[Canal]),
-            (..=1939, _) => (Trolley, 5., &[Trolley]),
-            (_, 9) | (1940..=1989, _) | (..=2013, 7) => (Pcc, 7., &[Pcc]),
-            (_, 7) => (Toronto, 9., &[Toronto, Joint, Centre, Joint, Toronto]),
-            _ => (Tram, 9., &[Tram, Joint, Centre, Joint, Tram]),
-        };
-    }
-    match (year.get(), class) {
-        (_, SUBWAY) => {
-            let stock = metro(location);
-            (stock[0], 19., stock)
-        }
-        (_, LIGHT_RAIL) => (LightCab, 14., &[LightCab, LightCab]),
-        (_, STRADDLE) => (MonoCab, 16., &[MonoCab, Mono, MonoCab]),
-        (_, SUSPENDED) => (HangingCab, 12., &[HangingCab, Hanging, HangingCab]),
-        (..=1859, _) => (Pioneer, 8., &[Pioneer, Saloon, Saloon, Saloon]),
-        (1860..=1910, _) => (
-            American,
-            14.,
-            &[American, Tender, Saloon, Saloon, Saloon, Saloon],
-        ),
-        (1964.., 5) => (
-            Bullet,
-            if year < 1992 { 56. } else { 75. },
-            &[Bullet, Trailer, Trailer, Trailer, Bullet],
-        ),
-        (1981.., 2) => (Express, 72., &[Express, Trailer, Trailer, Trailer, Express]),
-        (..=1954, _) => (Pacific, 23., &[Pacific, Tender, Coach, Coach, Coach]),
-        (_, 3) | (_, 1) if freight || class == 3 => {
-            (Hood, 19., &[Hood, Boxcar, Tank, Tank, Boxcar, Boxcar, Tank])
-        }
-        (_, 4) => (Electric, 39., &[Electric, Coach, Coach, Coach, Coach]),
-        _ => (Diesel, 30., &[Diesel, Coach, Coach, Coach]),
-    }
+    let service = timefly_core::transport::stock::service(TRAM, year, class, freight, location);
+    (service.engine(), service.cruise_mps, service.consist)
 }
 
 /// What a train led by `engine` sounds like as it runs (a loop) and as it comes on (a whistle,
@@ -285,7 +202,7 @@ pub(super) fn drive<const TRAM: bool>(
         return;
     };
     let year = scene.grid.spec.snapshot.year();
-    if year < 1825 {
+    if year < timefly_core::transport::FIRST_TRAINS {
         return;
     }
     let grid = Arc::downgrade(&scene.grid);

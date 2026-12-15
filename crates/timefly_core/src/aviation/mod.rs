@@ -493,8 +493,40 @@ pub(crate) fn grade_strip(f: &mut Field, r: &Strip) {
         }
     }
 }
+/// Heathrow's terminals and satellites in `year`, as simplified footprints in its northern
+/// strip's frame: (x, z, length, width) in metres. Terminal 4 opened in 1986; Terminal 5 and
+/// its satellites in 2008.
+pub fn heathrow_blocks(year: CalendarYear) -> impl Iterator<Item = (f32, f32, f32, f32)> {
+    let central = [
+        (1960., 745., 115., 390.),
+        (2320., 670., 165., 320.),
+        (2630., 660., 70., 410.),
+    ];
+    let later = [
+        (560., 735., 150., 640.),
+        (865., 745., 60., 570.),
+        (1370., 745., 55., 460.),
+    ];
+    central
+        .into_iter()
+        // Terminal 4 opened in 1986; Terminal 5 and its satellites from 2008.
+        .chain(
+            [(2760., 1760., 285., 90.)]
+                .into_iter()
+                .filter(move |_| year >= 1986),
+        )
+        .chain(later.into_iter().filter(move |_| year >= 2008))
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn heathrow_gains_terminal_4_and_terminal_5() {
+        assert_eq!(heathrow_blocks(CalendarYear(1985)).count(), 3);
+        assert_eq!(heathrow_blocks(CalendarYear(1991)).count(), 4);
+        assert_eq!(heathrow_blocks(CalendarYear(2026)).count(), 7);
+    }
+
     use super::*;
     use crate::deep_time::YearsBp;
     use crate::region::grid::RegionGrid;

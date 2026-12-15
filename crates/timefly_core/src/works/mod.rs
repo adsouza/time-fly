@@ -18,6 +18,10 @@ use bevy_math::DVec2;
 use std::collections::HashMap;
 
 pub mod gorges;
+mod rails;
+pub use rails::{
+    BIN as RAIL_BIN, CROWN_SHARE, MAX_HALF_WIDTH as RAIL_MAX_HALF_WIDTH, RailClearance,
+};
 mod grade;
 pub use grade::{
     GRID_PAD_TEXELS, MAX_GRADED_STEP_M, Pad, Wet, analytic_pads, grade, grade_pad, grade_with,
