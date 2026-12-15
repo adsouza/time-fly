@@ -148,6 +148,13 @@ const RIPARIAN_TINT: f32 = 0.8;
 // green outright where the stony plain's gravel only tints it, so a bank on an erg read as bare
 // beside a green one on the plain (Ganweriwala's Hakra, the owner's playtest of 2026-12-04).
 const RIPARIAN_DESERT_GONE: f32 = 0.4;
+// Mangroves (the ecology field's byte 1, high nibble: `timefly_core::vegetation::mangroves`):
+// where the map holds them, the canopy takes BiomeClass::TropicalRainforest's dark green (the
+// colour of the mangrove trees' leaves, `place::decide_cell`), closes to MANGROVE_COVER, and
+// stands on tidal mud instead of the biome's ground, sand or beach.
+const MANGROVE_BIOME: u32 = 0u;
+const MANGROVE_COVER: f32 = 0.95;
+const MANGROVE_MUD: vec3<f32> = vec3<f32>(0.075, 0.068, 0.052);
 
 // Land use (M5 Task 9). Parcels are PARCEL_M (long by short side, m) scaled independently on each axis per
 // block, in blocks of PARCEL_BLOCK_M turned by a hashed angle, so fields meet at angles. The
@@ -444,6 +451,8 @@ struct Surface {
     exposure: f32,
     // The riparian green: TemperateBroadleaf's canopy in the texel's era.
     lush: vec3<f32>,
+    // The mangroves' green: TropicalRainforest's canopy in the texel's era.
+    mangrove: vec3<f32>,
 }
 
 fn palette_surface(code: vec4<f32>, biome: u32, era: u32) -> Surface {
@@ -463,6 +472,7 @@ fn palette_surface(code: vec4<f32>, biome: u32, era: u32) -> Surface {
     s.flags = vec4<f32>(canopy.a, code.z, shore, select(0.0, 1.0, era == 0u));
     s.snow_raise = snowline_raise_from_byte(byte3);
     s.lush = textureLoad(palette, vec2<i32>(i32(RIPARIAN_BIOME * 3u + 1u), i32(era)), 0).rgb;
+    s.mangrove = textureLoad(palette, vec2<i32>(i32(MANGROVE_BIOME * 3u + 1u), i32(era)), 0).rgb;
     return s;
 }
 
@@ -476,6 +486,7 @@ fn mix_surface(a: Surface, b: Surface, t: f32) -> Surface {
     s.sand = mix(a.sand, b.sand, t);
     s.exposure = mix(a.exposure, b.exposure, t);
     s.lush = mix(a.lush, b.lush, t);
+    s.mangrove = mix(a.mangrove, b.mangrove, t);
     return s;
 }
 
@@ -522,33 +533,41 @@ fn surface_at(params: TerrainParams, xz: vec2<f32>) -> Surface {
     return mix_surface(field_surface(inner_surface, params.inner, xz), outer, s);
 }
 
-// The riparian weight (ecology byte 0, 0..1) of one field at xz, bilinear over its four
+// One ecology texel's tints: the riparian weight (byte 0) and the mangrove share (byte 1's high
+// nibble, `region::grid::ecology_mangrove`), each 0..1.
+fn ecology_tints(texel: vec4<f32>) -> vec2<f32> {
+    let byte1 = u32(round(texel.y * 255.0));
+    return vec2<f32>(texel.x, f32(byte1 >> 4u) / 15.0);
+}
+
+// The riparian weight and the mangrove share of one field at xz, bilinear over its four
 // surrounding texels like field_surface.
-fn field_riparian(tex: texture_2d<f32>, field: vec4<f32>, xz: vec2<f32>) -> f32 {
+fn field_tints(tex: texture_2d<f32>, field: vec4<f32>, xz: vec2<f32>) -> vec2<f32> {
     let last = field.z - 1.0;
     let uv = clamp((xz + vec2<f32>(field.x * 0.5)) / field.y, vec2<f32>(0.0), vec2<f32>(last));
     let c0 = min(floor(uv), vec2<f32>(last - 1.0));
     let f = uv - c0;
     let i = vec2<i32>(c0);
-    let r00 = textureLoad(tex, i, 0).x;
-    let r10 = textureLoad(tex, i + vec2<i32>(1, 0), 0).x;
-    let r01 = textureLoad(tex, i + vec2<i32>(0, 1), 0).x;
-    let r11 = textureLoad(tex, i + vec2<i32>(1, 1), 0).x;
+    let r00 = ecology_tints(textureLoad(tex, i, 0));
+    let r10 = ecology_tints(textureLoad(tex, i + vec2<i32>(1, 0), 0));
+    let r01 = ecology_tints(textureLoad(tex, i + vec2<i32>(0, 1), 0));
+    let r11 = ecology_tints(textureLoad(tex, i + vec2<i32>(1, 1), 0));
     return mix(mix(r00, r10, f.x), mix(r01, r11, f.x), f.y);
 }
 
-// The riparian weight at xz, blended between the fields exactly as surface_at blends surfaces.
-fn riparian_at(params: TerrainParams, xz: vec2<f32>) -> f32 {
+// The riparian weight and the mangrove share at xz, blended between the fields exactly as
+// surface_at blends surfaces.
+fn tints_at(params: TerrainParams, xz: vec2<f32>) -> vec2<f32> {
     let a = max(abs(xz.x), abs(xz.y));
     let s = smoothstep(params.inner.w, params.apron.w, a);
     if s <= 0.0 {
-        return field_riparian(inner_ecology, params.inner, xz);
+        return field_tints(inner_ecology, params.inner, xz);
     }
-    let outer = field_riparian(apron_ecology, params.apron, xz);
+    let outer = field_tints(apron_ecology, params.apron, xz);
     if s >= 1.0 {
         return outer;
     }
-    return mix(field_riparian(inner_ecology, params.inner, xz), outer, s);
+    return mix(field_tints(inner_ecology, params.inner, xz), outer, s);
 }
 
 // Whether any of the four texels round xz in one field carries the shore flag (the sea's
@@ -678,7 +697,7 @@ fn landuse_texel(at: vec2<i32>) -> vec4<f32> {
 }
 
 // The land-use shares of one field at xz, bilinear over its four surrounding texels like
-// field_riparian; `column` is the field's first column in the shared texture.
+// field_tints; `column` is the field's first column in the shared texture.
 fn field_landuse(field: vec4<f32>, column: i32, xz: vec2<f32>) -> vec4<f32> {
     let last = field.z - 1.0;
     let uv = clamp((xz + vec2<f32>(field.x * 0.5)) / field.y, vec2<f32>(0.0), vec2<f32>(last));
@@ -693,7 +712,7 @@ fn field_landuse(field: vec4<f32>, column: i32, xz: vec2<f32>) -> vec4<f32> {
 }
 
 // The land-use shares `[cropland, pasture, built, clearing]` at xz, blended between the fields
-// exactly as riparian_at blends.
+// exactly as tints_at blends.
 fn landuse_at(params: TerrainParams, xz: vec2<f32>) -> vec4<f32> {
     let a = max(abs(xz.x), abs(xz.y));
     let s = smoothstep(params.inner.w, params.apron.w, a);
@@ -1843,10 +1862,18 @@ fn paint(
     // weight (the ecology field's distance to the river is the river's own). The overlays painted
     // after it (the strata and rock bands on dry slopes, the desert's sand and stony plain) give
     // way to it by the same weight, so the ribbon reads on a carved valley side as on the flat.
-    let riparian = riparian_at(params, xz);
+    let tints = tints_at(params, xz);
+    let riparian = tints.x;
     let lush = RIPARIAN_TINT * riparian;
     surf.ground = mix(surf.ground, surf.lush, lush);
     surf.canopy = mix(surf.canopy, surf.lush, lush);
+    // Mangrove forest on the tidal mud, read unwarped like the riparian green: the map is finer
+    // than the climate classes the warp breaks up.
+    let mangrove = tints.y;
+    surf.ground = mix(surf.ground, MANGROVE_MUD, mangrove);
+    surf.canopy = mix(surf.canopy, surf.mangrove, mangrove);
+    surf.flags.x = mix(surf.flags.x, MANGROVE_COVER, mangrove);
+    surf.sand *= 1.0 - mangrove;
     // Land use (M5 Task 9): the farmed parcels take the canopy, as they take the plants, and the
     // wild ones between keep the forest.
     let district = settlement_clearing(xz);
@@ -1954,7 +1981,8 @@ fn paint(
     // level in a coast's coarse cells, where the sea may stand (the generator's own sea test),
     // so a low plain inland gets none; it is read through the warp, so the height bounds keep
     // the sand at the coast.
-    let beach = shore * (1.0 - barren) * (1.0 - smoothstep(1.0, 9.0, height + 6.0 * n60));
+    let beach = shore * (1.0 - barren) * (1.0 - smoothstep(1.0, 9.0, height + 6.0 * n60))
+        * (1.0 - mangrove);
     c = mix(c, BEACH_SAND, beach * 0.6);
 
     // Microbial mats: a green-grey tint on Barren-era shores, in patches.

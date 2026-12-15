@@ -43,6 +43,29 @@ pub const ECOLOGY_RIPARIAN: usize = 0;
 pub const ECOLOGY_CONTINENT: usize = 1;
 pub const ECOLOGY_ROUGHNESS: usize = 2;
 pub const ECOLOGY_WATER_FADE: usize = 3;
+/// Ecology byte 1 holds two values: the continent (`Continent as u8`) in its low nibble and the
+/// mangrove level ([`crate::vegetation::mangroves`], 0..=15) in its high nibble. The terrain
+/// shader reads the mangroves from it (`terrain.wesl`'s `field_tints`).
+pub const ECOLOGY_CONTINENT_MASK: u8 = 0x0F;
+/// Where the mangrove level sits in ecology byte 1.
+pub const ECOLOGY_MANGROVE_SHIFT: u8 = 4;
+
+/// Ecology byte 1 of a texel with continent code `continent` and mangrove level `mangrove`
+/// (clamped to 15).
+pub fn encode_continent_mangrove(continent: u8, mangrove: u8) -> u8 {
+    debug_assert!(continent <= ECOLOGY_CONTINENT_MASK, "continent {continent}");
+    (continent & ECOLOGY_CONTINENT_MASK) | (mangrove.min(15) << ECOLOGY_MANGROVE_SHIFT)
+}
+
+/// The continent code ecology byte 1 holds.
+pub fn ecology_continent(byte: u8) -> u8 {
+    byte & ECOLOGY_CONTINENT_MASK
+}
+
+/// The share of the ground under mangroves (0..1) ecology byte 1 holds.
+pub fn ecology_mangrove(byte: u8) -> f32 {
+    f32::from(byte >> ECOLOGY_MANGROVE_SHIFT) / 15.0
+}
 
 /// The land-use bytes' positions in a texel (M5 Task 9): each share as `round(share × 254)`,
 /// [`LANDUSE_UNKNOWN`] where HYDE gives no value, the step isn't loaded or the age is older than

@@ -66,11 +66,12 @@ use crate::region::biome::{
     BiomeClass, VegetationEra, effective_biome, snowline_raise_m, snowline_with_raise_m,
     surface_biome, vegetation_era,
 };
-use crate::region::coarse::{CoarseField, KeyKind};
+use crate::region::coarse::{CoarseField, KeyKind, LatticeKey};
 use crate::region::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
 use crate::region::tiles::SourceLevel;
 use crate::region::{APRON_RES, APRON_SIZE_M, REGION_SIZE_M};
 use crate::vegetation::continent::{Continent, continent_of_key};
+use crate::vegetation::mangroves;
 
 mod detail;
 pub mod ecology;
@@ -90,7 +91,7 @@ pub use crate::region::grid::{
     RegionSpec, SURFACE_RAISE_STEPS, SURFACE_SHORE, decode_snowline_raise, encode_snowline_raise,
     foam_sites,
 };
-use crate::region::grid::{LANDUSE_NONE, local_of};
+use crate::region::grid::{LANDUSE_NONE, encode_continent_mangrove, local_of};
 pub use detail::coastline_clamp;
 pub use rivers::river_tile_margin_m;
 
@@ -199,9 +200,11 @@ pub struct Texel {
     pub volcanic: crate::region::volcano::VolcanicSurface,
     pub water_level_m: f32,
     pub river: [u16; 4],
-    /// The continent of its crust (ecology byte 1). The other ecology bytes come from the
-    /// post-pass, so they are no function of the point alone.
+    /// The continent of its crust (ecology byte 1's low nibble). The other ecology bytes come
+    /// from the post-pass, so they are no function of the point alone.
     pub continent: Continent,
+    /// Its mangrove level (ecology byte 1's high nibble, [`mangroves::texel_level`]).
+    pub mangrove: u8,
 }
 
 /// Per-field constants.
@@ -1132,7 +1135,12 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
                 out.elevation_m.push(t.h);
                 out.surface.push(t.surface);
                 out.volcanic.push(t.volcanic);
-                out.ecology.push([0, t.continent as u8, 0, 0]);
+                out.ecology.push([
+                    0,
+                    encode_continent_mangrove(t.continent as u8, t.mangrove),
+                    0,
+                    0,
+                ]);
                 out.water_level_m.push(t.water_level_m);
                 out.river.push(t.river);
             }
@@ -1261,13 +1269,21 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
 
     fn point(&self, kind: FieldKind, era_dir: RenderDir) -> Texel {
         let (carved, water) = self.sampler().texel(kind, era_dir);
+        let key = self.field.lattice_key(carved.dir, carved.coarse.kind);
         Texel {
             h: carved.h as f32,
             volcanic: carved.volcanic,
             surface: self.surface(carved.dir, carved.h, &carved.coarse, carved.sea),
             water_level_m: water.level_m,
             river: water.river,
-            continent: continent_of_key(&self.field.lattice_key(carved.dir, carved.coarse.kind)),
+            continent: continent_of_key(&key),
+            mangrove: match key {
+                LatticeKey::Geographic(present) => {
+                    let (lat, lon) = geo_to_latlon(render_to_geo(RenderDir(present)));
+                    mangroves::texel_level(self.spec.snapshot, lat, lon, carved.h)
+                }
+                _ => 0,
+            },
         }
     }
 

@@ -156,6 +156,14 @@ pub fn plant_mix(
     }
 }
 
+/// The tree mix of a mangrove forest (`vegetation::mangroves`): mangroves alone, at
+/// [`MANGROVE_TREE_PER_HA`](super::params::MANGROVE_TREE_PER_HA). No shrub or ground plant
+/// grows on its tidal mud.
+pub const MANGROVES: ClassMix = ClassMix {
+    per_ha: super::params::MANGROVE_TREE_PER_HA,
+    entries: tables::MANGROVES,
+};
+
 /// The Boulder class's density (per hectare) on ground of `roughness` (the ecology field's
 /// byte 2 over 255; clamped to 0..1): `40 × roughness²` (Task 10). [`plant_mix`] gives its
 /// ceiling, the density at roughness 1.
@@ -276,6 +284,10 @@ mod tables {
     }
 
     pub(super) const BOULDERS: &[MixEntry] = &[e(Boulder, 1.0, 0.3, 2.5)];
+
+    /// A mangrove forest (`super::MANGROVES`): low grey mangroves on an arid coast like the
+    /// Indus's grow 3–6 m, the Sundarbans' and the Niger's 10–20 m.
+    pub(super) const MANGROVES: &[MixEntry] = &[e(Mangrove, 1.0, 3.5, 12.0)];
 
     /// The Americas' open hot desert (ruling R9-2): palo verde and mesquite, as small
     /// broadleaf trees.

@@ -91,6 +91,7 @@ pub fn plant_meshes(kind: PlantKind, lod: PlantLod) -> Vec<PlantVariantMeshes> {
     let build: fn(usize, PlantLod) -> PlantVariantMeshes = match kind {
         BroadleafTree => trees::broadleaf,
         VineTree => trees::vine_tree,
+        Mangrove => trees::regional::mangrove,
         Acacia | Baobab | Eucalyptus => {
             return (0..PLANT_VARIANTS)
                 .map(|v| trees::regional::woodland(kind, v, lod))

@@ -154,6 +154,39 @@ fn fine_relief_joins_todays_ground_only() {
     assert!(relief.residual_m(36.1006, -112.095) < -200.0);
 }
 
+/// Texels on today's mangrove map take its level beside their continent in ecology byte 1, in
+/// the Holocene only: a low flat field at the Indus delta's south-east creeks, at Present and
+/// in the last glacial (its texels then stand over a sea 120 m lower in the real world, and the
+/// map is today's).
+#[test]
+fn texels_on_the_mangrove_map_carry_its_level() {
+    use crate::region::grid::{ecology_continent, ecology_mangrove};
+    let field = FnField {
+        f: |_: RenderDir| 1.0,
+        spacing_m: 1852.0,
+        koppen: Some(4),
+    };
+    let centre = dir(23.927, 67.573);
+    let forest = dir(23.927, 67.573);
+    let city = dir(24.86, 67.01);
+    let now = RegionGenerator::new(spec_at(centre, 0.0, 129, 33), &field, None);
+    let t = now.sample_texel_in(FieldKind::Inner, forest);
+    assert_eq!(t.mangrove, crate::vegetation::mangroves::LEVELS);
+    assert_eq!(t.continent, Continent::Eurasia);
+    assert_eq!(now.sample_texel_in(FieldKind::Inner, city).mangrove, 0);
+    let glacial = RegionGenerator::new(spec_at(centre, 0.02, 129, 33), &field, None);
+    assert_eq!(
+        glacial.sample_texel_in(FieldKind::Inner, forest).mangrove,
+        0
+    );
+    // The grid keeps both in byte 1.
+    let grid = now.finish();
+    let i = (64 * 129 + 64) as usize;
+    let byte = grid.inner.ecology[i][ecology::ECOLOGY_CONTINENT];
+    assert_eq!(ecology_continent(byte), Continent::Eurasia as u8);
+    assert!(ecology_mangrove(byte) > 0.9, "{byte:#x}");
+}
+
 #[test]
 fn determinism() {
     let field = FnField {
@@ -4808,7 +4841,9 @@ fn shared_continents<F: CoarseField>(
                     .continent;
                 let i = (row * res + col) as usize;
                 assert_eq!(
-                    grid.inner.ecology[i][ecology::ECOLOGY_CONTINENT],
+                    crate::region::grid::ecology_continent(
+                        grid.inner.ecology[i][ecology::ECOLOGY_CONTINENT]
+                    ),
                     want as u8,
                     "{label} texel ({row}, {col})"
                 );
