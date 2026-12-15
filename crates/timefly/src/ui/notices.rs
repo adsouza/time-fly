@@ -303,7 +303,7 @@ fn show_node(node: &mut Mut<Node>, shown: bool) {
 }
 
 fn present_notices(notices: Res<NavigationNotices>, mut ui: NavUi) {
-    // A resumed flight waiting in the cloud: its caption moves to the centred line, over the
+    // A resumed flight whose region is late: its caption moves to the centred line, over the
     // hourglass.
     let line = if notices.resume_held {
         Some((RESUME_CAPTION_TEXT, String::new()))

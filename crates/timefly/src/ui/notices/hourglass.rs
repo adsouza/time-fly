@@ -1,4 +1,4 @@
-//! A fixed hourglass for dives, and for a resumed flight waiting in the cloud for its region
+//! A fixed hourglass for dives, and for a resumed flight whose region is late
 //! (time steps have their own, `time_glass`). The upper sand maps the Southern Hemisphere and feeds
 //! the Northern Hemisphere below. Both use the game's present-day coastline mask.
 

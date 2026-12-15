@@ -39,7 +39,7 @@ use timefly_core::flight::position::{
     compact_latitude, compact_longitude, parse_coordinate, whole_degrees,
 };
 use timefly_core::flight::resume::{
-    RESUME_DESCENT_S_NATIVE, RESUME_DESCENT_S_WEB, descent_pose, descent_progress, descent_target,
+    descent_pose, descent_progress, descent_target, hold_progress, resume_descent_s,
 };
 use timefly_core::geo::RenderDir;
 use timefly_core::worldgen::generate::RegionSpec;
@@ -775,10 +775,13 @@ fn restore_shot(
                     fly.pos_m.z,
                     fly.yaw,
                 );
+                let (from, to) = (*worlds.placer.globe(), descent_target(dir.0, heading));
                 commands.insert_resource(ResumeDescent {
-                    from: *worlds.placer.globe(),
-                    to: descent_target(dir.0, heading),
+                    from,
+                    to,
                     progress: 0.0,
+                    hold: hold_progress(from, to),
+                    loaded_at: None,
                     elapsed_s: 0.0,
                     fly,
                 });
@@ -838,7 +841,8 @@ fn restore_shot(
 }
 
 /// Steps a resumed flight's descent to its saved place ([`ResumeDescent`]) while the view is
-/// the globe's: paced to the region's expected generation, and finished within
+/// the globe's: paced to the era's pass and the region, easing on above the cloud while the
+/// region is late, and through the cloud within
 /// [`RESUME_FINISH_S`](timefly_core::flight::resume::RESUME_FINISH_S) once the region is in.
 fn descend_to_saved_place(
     mut descent: ResMut<ResumeDescent>,
@@ -852,14 +856,18 @@ fn descend_to_saved_place(
     }
     // A loading hitch moves the view at most a tenth of a second's worth.
     let dt_s = real.delta_secs_f64().min(0.1);
-    let descent_s = if cfg!(target_arch = "wasm32") {
-        RESUME_DESCENT_S_WEB
-    } else {
-        RESUME_DESCENT_S_NATIVE
-    };
     let loaded = state.is_some_and(|s| *s.get() == RegionState::InRegion);
+    if loaded && descent.loaded_at.is_none() {
+        descent.loaded_at = Some(descent.progress);
+    }
     descent.elapsed_s += dt_s;
-    descent.progress = descent_progress(descent.progress, dt_s, descent_s, loaded);
+    descent.progress = descent_progress(
+        descent.progress,
+        dt_s,
+        resume_descent_s(),
+        descent.hold,
+        descent.loaded_at,
+    );
     *placer.globe_mut() = descent_pose(descent.from, descent.to, descent.progress);
 }
 
