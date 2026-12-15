@@ -22,7 +22,7 @@ use bevy::winit::WinitPlugin;
 use timefly::data::{GlobeData, GlobeDataPlugin};
 use timefly::time::TimePlugin;
 use timefly::ui::notices::{
-    TimeGlassMaterial, TimeGlassMaterialPlugin, TimeGlassParams, era_frame, lower_share,
+    TimeGlassMaterial, TimeGlassMaterialPlugin, TimeGlassParams, era_frame, era_params, lower_share,
 };
 use timefly_core::deep_time::YearsBp;
 
@@ -101,18 +101,22 @@ fn main() -> Result<(), String> {
                 .map(|&(from, to)| {
                     let older = YearsBp(from.max(to));
                     let newer = YearsBp(from.min(to));
-                    let (o, oa) = era_frame(&globe.timeline, older);
-                    let (n, na) = era_frame(&globe.timeline, newer);
+                    let (anomaly, facing) = era_params(globe, older, newer);
                     (
-                        globe.frame_image(o).clone(),
-                        globe.frame_image(n).clone(),
-                        Vec4::new(oa, na, 0.0, 0.0),
+                        globe
+                            .frame_image(era_frame(&globe.timeline, older).0)
+                            .clone(),
+                        globe
+                            .frame_image(era_frame(&globe.timeline, newer).0)
+                            .clone(),
+                        anomaly,
+                        facing,
                     )
                 })
                 .collect();
             if frames
                 .iter()
-                .all(|(o, n, _)| images.get(o).is_some() && images.get(n).is_some())
+                .all(|(o, n, _, _)| images.get(o).is_some() && images.get(n).is_some())
             {
                 break frames;
             }
@@ -125,7 +129,7 @@ fn main() -> Result<(), String> {
     let mut tiles = Vec::new();
     {
         let mut materials = app.world_mut().resource_mut::<Assets<TimeGlassMaterial>>();
-        for (&(from, to), (older, newer, anomaly)) in STEPS.iter().zip(&frames) {
+        for (&(from, to), (older, newer, anomaly, facing)) in STEPS.iter().zip(&frames) {
             let (from, to) = (YearsBp(from), YearsBp(to));
             let down = if to.0 < from.0 { 1.0 } else { -1.0 };
             for &stage in &STAGES {
@@ -133,6 +137,7 @@ fn main() -> Result<(), String> {
                     params: TimeGlassParams {
                         flow: Vec4::new(lower_share(from, to, stage), down, 0.0, 1.0),
                         anomaly: *anomaly,
+                        facing: *facing,
                     },
                     older: older.clone(),
                     newer: newer.clone(),

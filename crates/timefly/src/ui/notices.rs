@@ -19,8 +19,8 @@ mod hourglass;
 mod time_glass;
 
 pub use time_glass::{
-    TimeGlassMaterial, TimeGlassMaterialPlugin, TimeGlassParams, drained, era_frame, lower_share,
-    placeholder_cube,
+    FACING_LAT_LON, TimeGlassMaterial, TimeGlassMaterialPlugin, TimeGlassParams, drained,
+    era_frame, era_params, facing, lat_lon, lower_share, placeholder_cube,
 };
 
 /// Spawns the overlay nodes and keeps them in step with [`NavigationNotices`].

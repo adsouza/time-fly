@@ -1,7 +1,8 @@
 // The time step's hourglass (ui::notices::time_glass): the older world in the upper bulb, the
 // newer below. A step forward squeezes the upper globe through the neck into a heap below that
 // grows into the newer globe; a step back runs the same flow upward. Each globe is the era's own
-// frame from the globe's timeline (PaleoDEM or ICE-6G_C cube), spinning west to east.
+// frame from the globe's timeline (PaleoDEM or ICE-6G_C cube), held still with Hainan facing
+// the viewer wherever its crust lay in that era.
 //
 // Everything is drawn from signed distances in the node's own square (y down, height 1), so the
 // glass stays sharp at any UI scale. The squeeze is a sphere mapped through a teardrop: below
@@ -13,10 +14,12 @@ import bevy_render::globals::Globals;
 @group(0) @binding(1) var<uniform> globals: Globals;
 
 struct TimeGlassParams {
-    // (share of the world in the lower bulb, flow +1 down / -1 up, spin phase rad, opacity).
+    // (share of the world in the lower bulb, flow +1 down / -1 up, 0, opacity).
     flow: vec4<f32>,
     // Sea-level anomaly (m) subtracted from the (older, newer) frame's elevation, as the globe does.
     anomaly: vec4<f32>,
+    // The (lat, lon) in rad that faces the viewer: older in xy, newer in zw.
+    facing: vec4<f32>,
 }
 
 @group(1) @binding(0) var<uniform> glass: TimeGlassParams;
@@ -34,9 +37,6 @@ const BULB_R: f32 = 0.185;
 const NECK_R: f32 = 0.02;
 const GLOBE_R: f32 = 0.165;
 const WALL: f32 = 0.012;
-// Spin (rad/s) and the axial tilt toward the viewer (rad).
-const SPIN: f32 = 0.35;
-const TILT: f32 = 0.41;
 
 fn srgb(r: f32, g: f32, b: f32) -> vec3<f32> {
     let c = vec3<f32>(r, g, b) / 255.0;
@@ -80,15 +80,17 @@ fn era_albedo(older: bool, d: vec3<f32>) -> vec3<f32> {
     return mix(c, srgb(238.0, 244.0, 250.0), smoothstep(0.3, 0.7, s.b));
 }
 
-// A lit globe at unit-disc point `q` (x right, y down): the era's surface turned by `spin`.
-fn globe_rgb(q: vec2<f32>, older: bool, spin: f32) -> vec3<f32> {
+// A lit globe at unit-disc point `q` (x right, y down): the era's surface with `facing`
+// (lat, lon in rad) at the disc's centre, north up.
+fn globe_rgb(q: vec2<f32>, older: bool, facing: vec2<f32>) -> vec3<f32> {
     let r2 = min(dot(q, q), 1.0);
     let n = vec3<f32>(q.x, -q.y, sqrt(1.0 - r2));
-    // Tip the north pole toward the viewer (the disc's centre looks at 23.5° N, where most land
-    // and the ice ages' northern sheets are), then turn about it.
-    let y = n.y * cos(TILT) + n.z * sin(TILT);
-    let z = n.z * cos(TILT) - n.y * sin(TILT);
-    let d = vec3<f32>(n.x * cos(spin) + z * sin(spin), y, z * cos(spin) - n.x * sin(spin));
+    // Tip the facing latitude to the centre, then turn its longitude there.
+    let tilt = facing.x;
+    let y = n.y * cos(tilt) + n.z * sin(tilt);
+    let z = n.z * cos(tilt) - n.y * sin(tilt);
+    let lon = facing.y;
+    let d = vec3<f32>(n.x * cos(lon) + z * sin(lon), y, z * cos(lon) - n.x * sin(lon));
     let light = normalize(vec3<f32>(-0.45, 0.55, 0.7));
     let lit = 0.3 + 0.7 * max(dot(n, light), 0.0);
     let rim = clamp((r2 - 0.75) / 0.25, 0.0, 1.0);
@@ -138,7 +140,6 @@ fn fragment(in: UiVertexOutput) -> @location(0) vec4<f32> {
     let cover = 1.0 / px;
     let fill = clamp(glass.flow.x, 0.0, 1.0);
     let flowing = fill > 0.0 && fill < 1.0;
-    let spin = glass.flow.z - SPIN * globals.time;
     let g = glass_sd(p);
     let inner = g + WALL;
     var out = vec4<f32>(0.0);
@@ -161,7 +162,7 @@ fn fragment(in: UiVertexOutput) -> @location(0) vec4<f32> {
         let sd = max((length(q) - 1.0) * upper_r / narrow, inner);
         let a = clamp(0.5 - sd * cover, 0.0, 1.0);
         if a > 0.0 {
-            out = over(out, globe_rgb(clamp(q, vec2<f32>(-1.0), vec2<f32>(1.0)), true, spin), a);
+            out = over(out, globe_rgb(clamp(q, vec2<f32>(-1.0), vec2<f32>(1.0)), true, glass.facing.xy), a);
         }
     }
 
@@ -177,7 +178,7 @@ fn fragment(in: UiVertexOutput) -> @location(0) vec4<f32> {
         let sd = max((length(q) - 1.0) * min(radii.x, radii.y), inner);
         let a = clamp(0.5 - sd * cover, 0.0, 1.0);
         if a > 0.0 {
-            out = over(out, globe_rgb(q, false, spin), a);
+            out = over(out, globe_rgb(q, false, glass.facing.zw), a);
         }
     }
 

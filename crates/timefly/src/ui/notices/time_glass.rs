@@ -3,6 +3,9 @@
 //! flow upward. Each globe is painted live (`time_glass.wesl`) from its era's frame in the
 //! globe's timeline, so a jump into deep time reshapes the continents as they pass through.
 //!
+//! Each globe holds still with Hainan facing the viewer (owner's ask, 2026-12-15): at its
+//! present-day place for recent eras, carried with its crust into deep time ([`facing`]).
+//!
 //! A step has no known length, so the glass drains on a curve: 90 % of the world has passed when
 //! the last step's hold would have ended ([`drained`]), and the rest only creeps on.
 
@@ -18,10 +21,16 @@ use bevy::render::render_resource::{
 };
 use bevy::shader::ShaderRef;
 use timefly_core::deep_time::YearsBp;
+use timefly_core::geo::{RenderDir, geo_to_render, latlon_to_geo};
+use timefly_core::geodynamics::CrustModel;
 use timefly_core::surface::timeline::{FrameSelection, Timeline};
 
 use super::{NavigationNotices, ReconstructionMotion, show_node};
 use crate::data::GlobeData;
+use crate::region::navigate::carry_crust_position;
+
+/// The place each globe turns toward the viewer: Hainan (19.2° N, 109.7° E).
+pub const FACING_LAT_LON: (f64, f64) = (19.2, 109.7);
 
 const SHADER: Handle<Shader> = uuid_handle!("3c5d8f61-2a7e-4b19-9e0d-6f41c2b7a953");
 
@@ -40,12 +49,14 @@ const EXPECTED_RANGE_S: (f64, f64) = (2.0, 40.0);
 const FADE_IN_S: f64 = 0.3;
 
 /// What the shader draws. `flow`: (share of the world in the lower bulb, +1 flowing down or −1
-/// up, spin phase in rad, opacity). `anomaly`: the sea-level anomaly (m) taken from the
-/// (older, newer) frame's elevation, as the globe takes it.
+/// up, 0, opacity). `anomaly`: the sea-level anomaly (m) taken from the (older, newer) frame's
+/// elevation, as the globe takes it. `facing`: the (latitude, longitude) in radians each globe
+/// turns toward the viewer, (older, newer), in its era's frame.
 #[derive(ShaderType, Clone, Copy, Debug, Default, PartialEq)]
 pub struct TimeGlassParams {
     pub flow: Vec4,
     pub anomaly: Vec4,
+    pub facing: Vec4,
 }
 
 /// The glass's material: the params and each bulb's era frame (a cube of elevation, ICE-6G_C
@@ -195,6 +206,33 @@ pub fn era_frame(timeline: &Timeline, age: YearsBp) -> (usize, f32) {
     }
 }
 
+/// The latitude and longitude (rad) of render direction `d` (y north).
+pub fn lat_lon(d: RenderDir) -> Vec2 {
+    let d = d.0.normalize();
+    Vec2::new(d.y.clamp(-1.0, 1.0).asin() as f32, d.x.atan2(d.z) as f32)
+}
+
+/// Where [`FACING_LAT_LON`] lies in `age`'s frame (lat, lon in rad): carried with its crust
+/// from the present, or left at its present-day place where no plate carries it.
+pub fn facing(timeline: &Timeline, crust: &CrustModel, age: YearsBp) -> Vec2 {
+    let (lat, lon) = FACING_LAT_LON;
+    let today = geo_to_render(latlon_to_geo(lat, lon));
+    let era = carry_crust_position(timeline, crust, today, YearsBp(0.0), age, |_| None);
+    lat_lon(era.unwrap_or(today))
+}
+
+/// A step's bulbs' params beyond the flow: each era's sea-level anomaly and facing point.
+pub fn era_params(globe: &GlobeData, older: YearsBp, newer: YearsBp) -> (Vec4, Vec4) {
+    let (_, older_anomaly) = era_frame(&globe.timeline, older);
+    let (_, newer_anomaly) = era_frame(&globe.timeline, newer);
+    let older_facing = facing(&globe.timeline, &globe.crust, older);
+    let newer_facing = facing(&globe.timeline, &globe.crust, newer);
+    (
+        Vec4::new(older_anomaly, newer_anomaly, 0.0, 0.0),
+        older_facing.extend(newer_facing.x).extend(newer_facing.y),
+    )
+}
+
 /// The step being shown: when it started, and how long the last one held.
 pub(super) struct GlassRun {
     started_s: Option<f64>,
@@ -251,7 +289,7 @@ pub(super) fn bind_eras(
     glass: Query<(&TimeGlass, &MaterialNode<TimeGlassMaterial>), Changed<TimeGlass>>,
     globe: Option<Res<GlobeData>>,
     mut materials: ResMut<Assets<TimeGlassMaterial>>,
-    mut bound: Local<Option<(YearsBp, YearsBp)>>,
+    mut bound: Local<Option<(YearsBp, YearsBp, Vec4, Vec4)>>,
 ) {
     let Ok((state, node)) = glass.single() else {
         return;
@@ -261,14 +299,23 @@ pub(super) fn bind_eras(
     };
     let mut params = state.params;
     if let (Some(globe), Some((older, newer))) = (globe.as_deref(), state.eras) {
-        let (older_frame, older_anomaly) = era_frame(&globe.timeline, older);
-        let (newer_frame, newer_anomaly) = era_frame(&globe.timeline, newer);
-        params.anomaly = Vec4::new(older_anomaly, newer_anomaly, 0.0, 0.0);
-        if *bound != state.eras {
-            *bound = state.eras;
-            material.older = globe.frame_image(older_frame).clone();
-            material.newer = globe.frame_image(newer_frame).clone();
-        }
+        // The eras' frames and facing points, worked out once a step.
+        let (anomaly, facing) = match *bound {
+            Some((o, n, anomaly, facing)) if (o, n) == (older, newer) => (anomaly, facing),
+            _ => {
+                let (anomaly, facing) = era_params(globe, older, newer);
+                *bound = Some((older, newer, anomaly, facing));
+                material.older = globe
+                    .frame_image(era_frame(&globe.timeline, older).0)
+                    .clone();
+                material.newer = globe
+                    .frame_image(era_frame(&globe.timeline, newer).0)
+                    .clone();
+                (anomaly, facing)
+            }
+        };
+        params.anomaly = anomaly;
+        params.facing = facing;
     }
     material.params = params;
 }
@@ -289,6 +336,14 @@ mod tests {
         assert!((drained(3.0, 6.0) - (1.0 - 0.1f32.sqrt())).abs() < 1e-6);
         assert!(drained(60.0, 6.0) <= 1.0);
         assert!(drained(7.0, 6.0) > drained(6.0, 6.0));
+    }
+
+    #[test]
+    fn hainan_faces_the_viewer_at_its_present_place() {
+        let (lat, lon) = FACING_LAT_LON;
+        let at = lat_lon(geo_to_render(latlon_to_geo(lat, lon)));
+        assert!((at.x.to_degrees() - 19.2).abs() < 1e-4, "{at}");
+        assert!((at.y.to_degrees() - 109.7).abs() < 1e-4, "{at}");
     }
 
     #[test]
