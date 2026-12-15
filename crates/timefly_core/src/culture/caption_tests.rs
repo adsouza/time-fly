@@ -953,9 +953,11 @@ fn communities_continue_after_the_chronology_cutoffs() {
         (-37.81, 144.96, "Wurundjeri Woi-wurrung · Birrarung"),
         (-10.58, 142.22, "Kaurareg · Inner Torres Strait Islands"),
         (-9.92, 144.05, "Meriam · Mer · Torres Strait"),
+        (-25.3, 131.03, "Anangu · Uluru"),
+        // Kalgoorlie: no nation's area yet, so the shared line holds.
         (
-            -25.3,
-            131.03,
+            -30.75,
+            121.47,
             "Aboriginal and Torres Strait Islander peoples · Australia",
         ),
         (-38.14, 176.25, "Māori · Aotearoa"),
@@ -1189,6 +1191,48 @@ fn peoples_russia_took_stay_named_after_the_tsars() {
             "{place:?} {year} {lines:?}"
         );
     }
+}
+
+#[test]
+fn nations_name_the_country_of_australias_cities() {
+    for (place, year, expected) in [
+        (
+            (-27.47, 153.03),
+            1857.,
+            "Turrbal and Jagera · Meanjin (Brisbane)",
+        ),
+        ((-31.95, 115.86), 2026., "Whadjuk Noongar · Boorloo (Perth)"),
+        ((-34.93, 138.6), 1929., "Kaurna · Tarntanya (Adelaide)"),
+        ((-42.88, 147.33), 1857., "muwinina · nipaluna (Hobart)"),
+        ((-12.46, 130.84), 1991., "Larrakia · Gulumoerrgin (Darwin)"),
+        ((-35.28, 149.13), 2026., "Ngunnawal · Canberra"),
+        (
+            (-23.7, 133.88),
+            1929.,
+            "Arrernte · Mparntwe (Alice Springs)",
+        ),
+        ((-25.34, 131.04), 2026., "Anangu · Uluru"),
+        ((-16.92, 145.77), 1929., "Yidinji · Gimuy (Cairns)"),
+        ((-17.96, 122.24), 1991., "Yawuru · Rubibi (Broome)"),
+        ((-12.25, 136.89), 1857., "Yolngu · North-east Arnhem Land"),
+        (
+            (-38.15, 144.36),
+            1857.,
+            "Wadawurrung · Geelong and Ballarat",
+        ),
+    ] {
+        let lines = Fly::new(place, ce(year), true).texts_over(24.);
+        assert!(
+            lines.iter().any(|line| line == expected),
+            "{place:?} {year}: {lines:?}"
+        );
+    }
+    // The nations' areas begin at the 1788 cutoff, as Sydney Cove's does.
+    let lines = Fly::new((-27.47, 153.03), ce(1776.), true).texts_over(24.);
+    assert!(
+        !lines.iter().any(|line| line.starts_with("Turrbal")),
+        "{lines:?}"
+    );
 }
 
 #[test]

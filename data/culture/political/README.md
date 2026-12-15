@@ -256,7 +256,7 @@ The [cultural selector](../../../crates/timefly_core/src/culture/homelands.rs) k
 | Arctic | From 1950 the game continues **Inuit · Nunaat**. In Canada the [four regions of Inuit Nunangat](https://itk.ca/wp-content/uploads/2026/06/Inuit-Nunangat_Poverty_Reduction-Strategy-FINAL.pdf#page=7) distinguish Iqaluit, Kuujjuaq, Nain and Inuvik. These are regional names in the cultural line. Political dates remain separate. Northern Alaska has an [Iñupiat](https://www.nps.gov/locations/alaska/native-heritage-inup.htm) example. |
 | Sápmi | A continuous [Sámi caption](https://www.saamicouncil.net/en/euu) crosses parts of Norway, Sweden, [Finland](https://matkailu.samediggi.fi/en/sanasto/sami-homeland/) and Russia. It starts at the 1000 CE regional benchmark. |
 | Ainu lands | [Ainu history](https://ainu-upopoy.jp/cn/wp-content/uploads/sites/4/2020/08/Map.pdf#page=1) extends across Ezo, [renamed Hokkaidō in 1869](https://www.pref.hokkaido.lg.jp/sm/mnj/d/faq/faq02.html), the Kurils and southern Sakhalin. The political line distinguishes the interior from the [Matsumae settlements](https://www.kantei.go.jp/jp/singi/ainusuishin/pdf/final_report.pdf#page=13) before direct shogunal intervention. The northern Kurils use “Ainu heritage” from 1884, and southern Sakhalin and the remaining Kurils from 1945, reflecting [forced relocations](https://grammar.aynu.org/grammar/ainu-people-homeland-history). |
-| Australia | After the 1788 cutoff, [Aboriginal and Torres Strait Islander peoples](https://aiatsis.gov.au/explore/map-indigenous-australia) continue across Australia. Examples include Gadigal at Sydney Cove, [Wurundjeri Woi-wurrung and Bunurong](https://whatson.melbourne.vic.gov.au/static/pdf/bike-southbank-docklands.pdf#page=2) around Melbourne, [Kaurareg](https://www.tsra.gov.au/wp-content/tsra-archive/data/assets/pdf_file/0017/1772/torres20strait20land_sea_mgt20strategy20final20edit20060106.pdf#page=24) on the inner Torres Strait islands and [Meriam](https://www.tsra.gov.au/news/queensland-museum-signs-historic-custodianship-of-weswes-corals/) on Mer. |
+| Australia | After the 1788 cutoff, [Aboriginal and Torres Strait Islander peoples](https://aiatsis.gov.au/explore/map-indigenous-australia) continue across Australia. Examples include Gadigal at Sydney Cove, [Wurundjeri Woi-wurrung and Bunurong](https://whatson.melbourne.vic.gov.au/static/pdf/bike-southbank-docklands.pdf#page=2) around Melbourne, [Kaurareg](https://www.tsra.gov.au/wp-content/tsra-archive/data/assets/pdf_file/0017/1772/torres20strait20land_sea_mgt20strategy20final20edit20060106.pdf#page=24) on the inner Torres Strait islands and [Meriam](https://www.tsra.gov.au/news/queensland-museum-signs-historic-custodianship-of-weswes-corals/) on Mer. From 1788 about fifty nations name their Country around the cities and in each state; the list is under [Australia](#australia). |
 | Aotearoa | From the [1280 settlement benchmark](https://teara.govt.nz/en/history/page-1) the Māori caption uses Aotearoa. Local captions can follow it before and after 1840. [Ngāti Whātua Ōrākei](https://ngatiwhatuaorakei.com/media/zaall3nw/te-pou-o-ka-hu-po-kere-the-iwi-management-plan-for-nga-ti-wha-tua-o-rakei-2018.pdf#page=4) and [Ngāi Tūāhuriri](https://ngaitahu.iwi.nz/ngai-tahu/papatipu-runanga/ngai-tuahuriri/) are examples among [overlapping communities](https://teara.govt.nz/en/take-whenua-maori-land-tenure/page-1). Every city and main district has an iwi caption; the list and its sources are under [Aotearoa and Rēkohu](#aotearoa-and-rēkohu). |
 | Araucanía | The Mapuche caption continues through Spanish and Chilean claims, the [1862–83 occupation](https://www.memoriachilena.gob.cl/602/w3-article-96470.html) and into the [present](https://www.unesco.org/es/articles/ministerio-de-educacion-de-chile-distribuyo-27-mil-ejemplares-de-libro-en-mapuzungun-impulsado-por). The political correction uses today’s Araucanía outline. The wider cultural fallback uses the southern Chile region. |
 | Hawaiʻi | **Kānaka Maoli · Hawaiʻi** continues after 1795. The political sequence distinguishes [Kauaʻi until 1810](https://www2.hawaii.edu/~anu/pdf/Hawaii_Sovereignty_and_Survival_%28Sai%29.pdf#page=6), the Kingdom, [overthrow, provisional government, republic and annexation](https://www.archives.gov/milestone-documents/joint-resolution-for-annexing-the-hawaiian-islands), territory and statehood. The main islands display a single US country label. The narrative font includes the Hawaiian ʻokina. |
@@ -283,6 +283,68 @@ The [cultural selector](../../../crates/timefly_core/src/culture/homelands.rs) k
 | Marutūahu · Hauraki | 1750 | [Hauraki tribes](https://teara.govt.nz/en/hauraki-tribes/print) |
 
 - **Occupation.** The [settler-state rule](../../../crates/timefly_core/src/culture/settler.rs) names Crown rule as Siberia's lines name Russian rule. Close up, from the separate colony of 3 May 1841 the line reads **Aotearoa · Māori authority · British occupation**, and from the Dominion of 26 September 1907 **New Zealand occupation** replaces the survey's country name. Before 1841 the British claim, the Kīngitanga and the invasion of the Waikato keep their own lines. Rēkohu reads **British occupation** from 1842. From high up, from 21 May 1840 (1842 on Rēkohu), the line names the iwi's rohe, or Aotearoa or Rēkohu where no local caption applies, with **Te Tiriti o Waitangi**, the Māori text the rangatira signed. The [Waitangi Tribunal](https://www.waitangitribunal.govt.nz/en/news/report-on-stage-1-of-the-te-paparahi-o-te-raki-inquiry-released) found that the northern signatories did not cede sovereignty.
+
+### Australia
+
+- **Nations.** From the 1788 cutoff each nation's area carries **<nation> · <place>**, in the spellings the nations' own land councils, native title bodies and the capital cities' acknowledgements of Country use. Where the HUD font lacks a letter the name is written without it (Yolngu, Anangu). Boxes are rough places to name a people, not boundaries: they cannot show native title, overlapping Country or shared areas. Where no box applies, **Aboriginal and Torres Strait Islander peoples · Australia** still shows.
+
+| Caption | From high up |
+| --- | --- |
+| Gadigal · Sydney Cove | Gadigal Country |
+| Wurundjeri Woi-wurrung · Birrarung | Wurundjeri Country |
+| Bunurong · Port Phillip | Bunurong Country |
+| Kaurareg · Inner Torres Strait Islands | Kaurareg Country |
+| Meriam · Mer · Torres Strait | Meriam Country |
+| Dharug · Cumberland Plain | Dharug Country |
+| Ngunnawal · Canberra | Ngunnawal Country |
+| Awabakal · Mulubinba | Awabakal Country |
+| Dharawal · Illawarra | Dharawal Country |
+| Wiradjuri · Central New South Wales | Wiradjuri Country |
+| Bundjalung · Northern Rivers | Bundjalung Country |
+| Gamilaraay · North-west plains | Gamilaraay Country |
+| Barkandji · Darling River | Barkandji Country |
+| Yuin · South Coast | Yuin Country |
+| Wadawurrung · Geelong and Ballarat | Wadawurrung Country |
+| Gunditjmara · Budj Bim | Gunditjmara Country |
+| Yorta Yorta · Dhungala (Murray River) | Yorta Yorta Country |
+| Dja Dja Wurrung · Bendigo | Dja Dja Wurrung Country |
+| Gunaikurnai · Gippsland | Gunaikurnai Country |
+| muwinina · nipaluna (Hobart) | muwinina Country |
+| palawa · lutruwita | palawa Country |
+| Turrbal and Jagera · Meanjin (Brisbane) | Turrbal and Jagera Country |
+| Yugambeh · Gold Coast | Yugambeh Country |
+| Kabi Kabi · Sunshine Coast | Kabi Kabi Country |
+| Yidinji · Gimuy (Cairns) | Yidinji Country |
+| Wulgurukaba and Bindal · Townsville | Wulgurukaba and Bindal Country |
+| Kuku Yalanji · Daintree | Kuku Yalanji Country |
+| Guugu Yimithirr · Cooktown | Guugu Yimithirr Country |
+| Wik peoples · Western Cape York | Wik Country |
+| Kalkadoon · Mount Isa | Kalkadoon Country |
+| Darumbal · Rockhampton | Darumbal Country |
+| Larrakia · Gulumoerrgin (Darwin) | Larrakia Country |
+| Tiwi · Tiwi Islands | Tiwi Country |
+| Bininj · Kakadu | Bininj Country |
+| Jawoyn · Katherine | Jawoyn Country |
+| Yolngu · North-east Arnhem Land | Yolngu Country |
+| Warlpiri · Tanami | Warlpiri Country |
+| Arrernte · Mparntwe (Alice Springs) | Arrernte Country |
+| Anangu · Uluru | Anangu Country |
+| Anangu Pitjantjatjara Yankunytjatjara · APY Lands | Anangu Country |
+| Kaurna · Tarntanya (Adelaide) | Kaurna Country |
+| Ngarrindjeri · Lower Murray and the Coorong | Ngarrindjeri Country |
+| Adnyamathanha · Flinders Ranges | Adnyamathanha Country |
+| Narungga · Yorke Peninsula | Narungga Country |
+| Barngarla · Eyre Peninsula | Barngarla Country |
+| Whadjuk Noongar · Boorloo (Perth) | Whadjuk Noongar Country |
+| Noongar · South-west | Noongar Country |
+| Yamatji · Geraldton | Yamatji Country |
+| Ngarluma · Roebourne | Ngarluma Country |
+| Martu · Western Desert | Martu Country |
+| Yawuru · Rubibi (Broome) | Yawuru Country |
+| Bunuba · Fitzroy Crossing | Bunuba Country |
+| Miriwoong · Kununurra | Miriwoong Country |
+
+- **Occupation.** The [settler-state rule](../../../crates/timefly_core/src/culture/settler.rs) names British and Australian rule as Siberia's lines name Russian rule. Close up the survey's colony or state stays, without "Colony of", and the occupier takes the country's slot: **New South Wales · British occupation**, and from Federation on 1 January 1901 **Australian occupation**. Before the colonists held an area the line reads **British claim** or **Australian claim** instead. Each area's start is its first lasting settlement or station: Warrane (Sydney Cove) 26 January 1788 for Sydney, the Hawkesbury, the Hunter and the Illawarra; Risdon Cove 1803 for lutruwita; Bathurst 1815; Moreton Bay 1824; the Limestone Plains and the Monaro 1824; the Swan River 1829; Portland and Melbourne 1835; the squatting act of 1836 for the rest of New South Wales; Holdfast Bay 28 December 1836; the Pilbara's first leases 1863; Townsville 1864; Palmerston (Darwin) 1869; the Alice Springs telegraph station 1872; Cooktown and the Palmer 1873 for Cape York and the Torres Strait; Derby 1883 for the Kimberley; Coolgardie 1892 for the Goldfields; Arnhem Land's stations 1935; and Ernabella 1937 for the Western Desert. These are rounded, box-wide dates; the frontier moved station by station. Papua, which the survey shows under Queensland in the 1880s, keeps its own line. From high up the line names the nation's Country, or **First Nations Country** where no area applies, with **never ceded**, from the [Uluru Statement from the Heart](https://ulurustatement.org/the-statement/view-the-statement/): sovereignty "has never been ceded or extinguished".
 
 ### African regions
 
