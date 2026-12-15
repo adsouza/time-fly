@@ -751,8 +751,9 @@ shows a "didn't close normally" notice on the next launch after a crash. Nothing
 `audio` plays the game's sounds through Kira (`bevy_kira_audio`; Bevy's own audio feature
 stays off) on two channels, effects and ambience, each on a track whose volume control is the
 player's volume, so a sound keeps its own level beneath it. `M` mutes, `-` and `=` step the
-volume, and the level is remembered as `"sound"` in the player's settings file
-(`settings`). Short struck sounds are synthesised in code (`audio::synth`);
+volume, `N` turns the ambient beds off and on (the placed loops and effects play on), and all
+of it is remembered as `"sound"` in the player's settings file (`settings`); `--ambient=on|off`
+overrides the beds for one launch. Short struck sounds are synthesised in code (`audio::synth`);
 recorded sounds are Ogg Vorbis files in `assets/sounds/`, loaded when needed and listed with
 source and licence in `data/sounds/manifest.json`, which a test holds to the files and the
 credits. Benches, headless tools and capture tours never open the audio device
