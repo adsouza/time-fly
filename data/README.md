@@ -1152,6 +1152,10 @@ detour to its own mouth: from today's river below Guangwu (Xingyang) past Hua, D
 Gaotang and Dezhou to the Bohai east of Huanghua. No map of its bed is published as coordinates,
 so its waypoints are the towns its sources name (Ge Jianxiong after Tan Qixiang; Wikipedia;
 Zhang Xinbin 2021), placed from Overture Maps divisions (OpenStreetMap, ODbL), joined straight.
+The Indus's Nasarpur course (owner, 2026-12-15, R54), 1500–1758 CE, is a third `Indus` detour:
+from today's river below Hala past the north side of Nasarpur to the delta's apex by Tando
+Muhammad Khan, and back west to today's river at Jherruck (Syvitski et al. 2014 after Holmes
+1968; Wilhelmy 1968). Its waypoints are those places, joined over the low ground.
 The ridged steps (`ridged_steps.bin`) are baked from today's courses only.
 
 ## Culture regions: Natural Earth
