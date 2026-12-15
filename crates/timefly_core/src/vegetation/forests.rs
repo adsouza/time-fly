@@ -37,8 +37,15 @@ pub const SHARE_STEPS: u8 = 3;
 pub const FOREST_COVER: u8 = 1;
 /// The forest texel's flags byte: the texel carries the 1992 forest's kind of trees.
 pub const FOREST_KIND: u8 = 2;
+/// The flags byte's bits the flags take; the bits above hold the trees' height
+/// ([`texel_height_m`]).
+pub const FOREST_FLAG_BITS: u8 = FOREST_COVER | FOREST_KIND;
+/// The flags byte's trees' height ([`super::tree_heights`]): whole metres from this bit up, 0
+/// where unknown, up to [`FOREST_HEIGHT_MAX_M`].
+pub const FOREST_HEIGHT_SHIFT: u8 = 2;
+pub const FOREST_HEIGHT_MAX_M: f32 = (u8::MAX >> FOREST_HEIGHT_SHIFT) as f32;
 /// The forest texel's bytes: tree cover, needleleaved share, deciduous share (each 0..1 as
-/// `round(x × 255)`) and the flags.
+/// `round(x × 255)`) and the flags, with the trees' height above them.
 pub const FOREST_TEXEL_COVER: usize = 0;
 pub const FOREST_TEXEL_NEEDLE: usize = 1;
 pub const FOREST_TEXEL_DECIDUOUS: usize = 2;
@@ -305,7 +312,8 @@ pub fn map_for(age: YearsBp) -> Option<CalendarYear> {
 }
 
 /// A forest texel's bytes (module docs) at a Holocene region's texel at `age`, at a present-day
-/// latitude and longitude: [`FOREST_NONE`] before the Holocene ([`FOREST_MAX_AGE_Y`]).
+/// latitude and longitude, with the trees' height ([`super::tree_heights`]) above the flags:
+/// [`FOREST_NONE`] before the Holocene ([`FOREST_MAX_AGE_Y`]).
 pub fn texel(age: YearsBp, lat: f64, lon: f64) -> [u8; 4] {
     if age.0 > FOREST_MAX_AGE_Y {
         return FOREST_NONE;
@@ -330,11 +338,19 @@ pub fn texel(age: YearsBp, lat: f64, lon: f64) -> [u8; 4] {
             flags |= FOREST_KIND;
         }
     }
-    out[FOREST_TEXEL_FLAGS] = flags;
+    let height = super::tree_heights::at(lat, lon)
+        .map_or(0, |h| h.round().clamp(1.0, FOREST_HEIGHT_MAX_M) as u8);
+    out[FOREST_TEXEL_FLAGS] = flags | height << FOREST_HEIGHT_SHIFT;
     out
 }
 
-/// A forest texel's forest and flags: `(forest, flags)`.
+/// A forest texel's trees' height (m), where the height map knows it.
+pub fn texel_height_m(t: [u8; 4]) -> Option<f32> {
+    let height = t[FOREST_TEXEL_FLAGS] >> FOREST_HEIGHT_SHIFT;
+    (height > 0).then_some(f32::from(height))
+}
+
+/// A forest texel's forest and flags (without the height): `(forest, flags)`.
 pub fn of_texel(t: [u8; 4]) -> (Forest, u8) {
     let share = |b: u8| f64::from(b) / 255.0;
     (
@@ -343,7 +359,7 @@ pub fn of_texel(t: [u8; 4]) -> (Forest, u8) {
             needle: share(t[FOREST_TEXEL_NEEDLE]),
             deciduous: share(t[FOREST_TEXEL_DECIDUOUS]),
         },
-        t[FOREST_TEXEL_FLAGS],
+        t[FOREST_TEXEL_FLAGS] & FOREST_FLAG_BITS,
     )
 }
 

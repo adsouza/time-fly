@@ -10,6 +10,7 @@
 //! - [`mangroves`]: where mangrove forests stand today (the ecology field's mangrove level).
 //! - [`forests`]: where forests stood at 1991 and Present and the kind of their trees (the forest
 //!   field).
+//! - [`tree_heights`]: how tall the trees stand (in the forest field's flags byte).
 //!
 //! - [`place`]: the plants of a tile, as a pure function of the region grid (Task 9).
 //!
@@ -24,3 +25,4 @@ pub use crate::spatial as lattice;
 pub mod mix;
 pub mod params;
 pub mod place;
+pub mod tree_heights;

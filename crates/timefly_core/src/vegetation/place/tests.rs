@@ -718,6 +718,31 @@ fn the_forest_map_sets_the_trees_kind_and_a_dry_biomes_forest() {
         "{larch:?} {spruce:?}"
     );
 
+    // Where the texel carries a stand height, the trees take the height map's stand at their
+    // own place (not the texel's rounded byte, so neighbouring regions agree), whatever their
+    // kinds' ranges, and the count stays.
+    use crate::vegetation::forests::FOREST_HEIGHT_SHIFT;
+    use crate::vegetation::place::STAND_HEIGHT_SHARES;
+    use crate::vegetation::tree_heights;
+    let stand = tree_heights::at(48.2, 8.2).expect("the Black Forest has a stand height");
+    let [lo, hi] = STAND_HEIGHT_SHARES.map(|s| s * stand);
+    let sized = [8u8, 45].map(|byte| {
+        trees(&with_forest(
+            BiomeClass::TemperateBroadleaf,
+            [255, 255, 0, flags | byte << FOREST_HEIGHT_SHIFT],
+        ))
+    });
+    for tall in &sized {
+        assert_eq!(tall.len(), conifers.len());
+        // Within a 256 m tile the map's 3.7 km cells blend by a few percent at most.
+        assert!(
+            tall.iter()
+                .all(|p| (lo * 0.95..=hi * 1.05).contains(&p.height_m)),
+            "{stand}"
+        );
+    }
+    assert_eq!(sized[0], sized[1]);
+
     // Before the Modern era the map is not read.
     let old = YearsBp::from_myr(50.0);
     let mapped = trees(&at_age(BiomeClass::Steppe, [255, 255, 0, flags], old));
