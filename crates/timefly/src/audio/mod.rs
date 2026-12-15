@@ -11,9 +11,11 @@
 //!   toward the side it struck.
 //! - **Recorded sounds** are Ogg Vorbis files in `assets/sounds/`, each listed with its source,
 //!   author and licence in `data/sounds/manifest.json` and credited in the Esc panel. On the web
-//!   they are fetched when first played, never compiled into the wasm.
+//!   they are fetched when first played, never compiled into the wasm. A file that failed to
+//!   load for a passing reason (a 503 from the host) is asked for again ([`retry`]).
 //! - **Ambient beds** ([`beds`]): wind, water, the land's life and towns, mixed from what is
-//!   around the fly; silent while the player has them off.
+//!   around the fly; silent while the player has them off. They fade in over a few seconds
+//!   when the first one starts (`open_ambience`).
 //! - **The game's own moments** ([`gestures`], made in code): a gust and a dragonfly darting
 //!   off at launch, a rush of air on a dive or a climb, a tick as the time slider passes a
 //!   stop, a shutter for a bug shot.
@@ -27,6 +29,7 @@ pub mod gestures;
 pub mod manifest;
 pub mod mix;
 pub mod place;
+pub mod retry;
 pub mod synth;
 
 use bevy::prelude::*;
@@ -82,7 +85,11 @@ impl Plugin for SoundPlugin {
         app.add_plugins(bevy_kira_audio::AudioPlugin)
             .add_audio_channel_with_track::<Effects>(effects)
             .add_audio_channel_with_track::<Ambience>(ambience)
-            .insert_resource(Buses(vec![effects_volume, ambience_volume]))
+            .insert_resource(Buses {
+                effects: effects_volume,
+                ambience: ambience_volume,
+                ambience_open: false,
+            })
             .insert_resource(AmbientFlag(self.ambient))
             .add_message::<SoundAt>()
             .add_message::<crate::region::navigate::NavPhaseChanged>()
@@ -92,6 +99,7 @@ impl Plugin for SoundPlugin {
             .init_resource::<beds::BedBank>()
             .init_resource::<beds::BedMix>()
             .init_resource::<beds::Playing>()
+            .init_resource::<retry::SoundRetries>()
             .add_systems(
                 Startup,
                 (load_settings, make_bank, gestures::make_bank).chain(),
@@ -107,8 +115,10 @@ impl Plugin for SoundPlugin {
                     place::follow_carriers,
                     place::run_loops,
                     beds::preload,
+                    retry::retry_failed,
                     beds::sense,
                     beds::run_beds,
+                    open_ambience,
                     gestures::launch,
                     gestures::navigation,
                     gestures::slider_ticks,
@@ -226,15 +236,44 @@ fn sound_keys(
     }
 }
 
-/// The volume controls on the channels' tracks.
+/// How long the ambience takes to fade in when the first bed starts (s).
+pub const AMBIENCE_FADE_IN_S: f32 = 6.0;
+
+/// The volume controls on the channels' tracks. The ambience's stays silent until the first
+/// bed plays, then fades in (`open_ambience`).
 #[derive(Resource)]
-struct Buses(Vec<VolumeControlHandle>);
+struct Buses {
+    effects: VolumeControlHandle,
+    ambience: VolumeControlHandle,
+    ambience_open: bool,
+}
 
 fn apply_volume(settings: Res<SoundSettings>, mut buses: ResMut<Buses>) {
     let db = settings.gain_db();
-    for bus in &mut buses.0 {
-        bus.set_volume(Decibels(db), AudioTween::linear(Duration::from_millis(60)));
+    let tween = AudioTween::linear(Duration::from_millis(60));
+    buses.effects.set_volume(Decibels(db), tween);
+    if buses.ambience_open {
+        buses.ambience.set_volume(Decibels(db), tween);
     }
+}
+
+/// The ambience fades in over [`AMBIENCE_FADE_IN_S`] when the session's first bed starts
+/// (owner, 2026-12-15), rather than at the beds' own 1.5 s. Kira's fades run on the audio
+/// clock, so on the web, where the browser holds the sound until the first click or key, the
+/// fade plays once the sound starts.
+fn open_ambience(
+    playing: Res<beds::Playing>,
+    settings: Res<SoundSettings>,
+    mut buses: ResMut<Buses>,
+) {
+    if buses.ambience_open || !playing.any() {
+        return;
+    }
+    buses.ambience_open = true;
+    buses.ambience.set_volume(
+        Decibels(settings.gain_db()),
+        AudioTween::linear(Duration::from_secs_f32(AMBIENCE_FADE_IN_S)),
+    );
 }
 
 /// A bump's sound: its surface's strike, a variant that changes from bump to bump, as loud as
@@ -314,6 +353,10 @@ mod tests {
             .insert_resource(store.clone());
         app.update();
         assert!(app.world().get_resource::<SynthBank>().is_some());
+        assert!(
+            !app.world().resource::<Buses>().ambience_open,
+            "the ambience waits, silent, for the first bed"
+        );
         app.world_mut().write_message(FlyBumped {
             surface: BumpSurface::Rock,
             normal: Vec3::Z,
