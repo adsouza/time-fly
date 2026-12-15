@@ -5729,6 +5729,7 @@ dependencies = [
  "timefly_core",
  "timefly_flow",
  "timefly_landmarks",
+ "timefly_worker",
  "tracing",
  "tracing-appender",
  "ttf-parser",
@@ -5776,6 +5777,16 @@ dependencies = [
  "serde",
  "serde_json",
  "timefly_core",
+]
+
+[[package]]
+name = "timefly_worker"
+version = "0.1.0"
+dependencies = [
+ "bevy_math",
+ "js-sys",
+ "timefly_core",
+ "wasm-bindgen",
 ]
 
 [[package]]

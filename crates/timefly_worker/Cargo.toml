@@ -1,0 +1,21 @@
+[package]
+name = "timefly_worker"
+version = "0.1.0"
+edition = "2024"
+description = "The web's region worker: region generation off the page's main thread"
+
+# `cdylib` is the worker's wasm (built for wasm32 only, by the Pages workflow); `rlib` lets the
+# game's tests run the same engine natively.
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+timefly_core = { path = "../timefly_core" }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+js-sys = "0.3"
+
+[dev-dependencies]
+bevy_math = "0.20"
+timefly_core = { path = "../timefly_core", features = ["test-tables"] }
