@@ -49,6 +49,7 @@ RUN=(
   "timefly_worldgen real_bake_region gallipoli_beach_crosses_sea_level_between_texel_centres"
   "timefly_worldgen real_bake_region sibling_streams_do_not_run_side_by_side"
   "timefly_worldgen real_bake_region the_sea_of_galilee_drains_down_the_jordan"
+  "timefly_worldgen real_bake_region qinghai_lakes_water_and_shoals_hold_no_fields"
   "timefly_worldgen real_bake_region the_mississippi_reaches_the_gulf_past_new_orleans"
   "timefly_worldgen real_bake_region rivers_through_raised_survey_land_keep_their_water"
   "timefly_worldgen real_bake_region narrow_harbours_draw_their_water_and_the_thames_is_drawn_once"
