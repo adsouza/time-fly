@@ -29,8 +29,9 @@ use timefly_core::worldgen::run::run_region;
 #[cfg(target_arch = "wasm32")]
 mod web;
 
-/// The most eras' passes the worker keeps, whatever the game asks: each is tens of MB.
-pub const MAX_ERAS: usize = 2;
+/// The most eras' passes the worker keeps, whatever the game asks: each is tens of MB, and the
+/// game makes regions of one era at a time (a time step starts the next era's pass).
+pub const MAX_ERAS: usize = 1;
 
 /// Milliseconds on a clock that only goes forward, for the run's own timings.
 #[cfg(target_arch = "wasm32")]
@@ -99,13 +100,15 @@ pub struct Engine {
     eras: Vec<(YearsBp, Arc<EraHydrology>)>,
     queue: VecDeque<Task>,
     running: Option<Running>,
+    /// Tables sent one per message ahead of the setup, which publishes them.
+    tables: Option<TableBatch>,
 }
 
-fn setup(s: Setup) -> Result<(Arc<Timeline>, Arc<CrustModel>), String> {
-    // A setup without tables (the game's tests, whose core reads them from the repository)
-    // installs none.
-    if !s.tables.is_empty() {
-        let mut batch = TableBatch::default();
+fn setup(s: Setup, sent: Option<TableBatch>) -> Result<(Arc<Timeline>, Arc<CrustModel>), String> {
+    // A setup without tables, sent alone or in its own message (the game's tests, whose core
+    // reads them from the repository), installs none.
+    if sent.is_some() || !s.tables.is_empty() {
+        let mut batch = sent.unwrap_or_default();
         for (path, bytes) in s.tables {
             batch.insert(&path, bytes).map_err(|e| e.to_string())?;
         }
@@ -140,8 +143,14 @@ impl Engine {
             }
         };
         match message {
+            ToWorker::Table { path, bytes } => {
+                let batch = self.tables.get_or_insert_with(TableBatch::default);
+                if let Err(e) = batch.insert(&path, bytes) {
+                    return vec![FromWorker::SetupFailed(format!("{path}: {e}")).to_bytes()];
+                }
+            }
             ToWorker::Setup(s) => {
-                let reply = match setup(s) {
+                let reply = match setup(s, self.tables.take()) {
                     Ok(globe) => {
                         self.inputs.globe = Some(globe);
                         FromWorker::Ready
@@ -403,5 +412,21 @@ mod tests {
             FromWorker::SetupFailed(_)
         ));
         assert!(!engine.busy());
+    }
+
+    #[test]
+    fn a_table_the_build_does_not_pin_fails_the_setup() {
+        let mut engine = Engine::new();
+        let replies = engine.receive(&timefly_core::worldgen::remote::table_bytes(
+            "no/such.json",
+            b"{}",
+        ));
+        assert!(matches!(
+            FromWorker::from_bytes(&replies[0]).unwrap(),
+            FromWorker::SetupFailed(why) if why.contains("no/such.json")
+        ));
+        // The batch stays, missing that table, so the setup that follows fails too rather
+        // than starting without tables.
+        assert!(engine.tables.is_some());
     }
 }

@@ -105,6 +105,12 @@ pub enum ToWorker {
     Cancel {
         id: u32,
     },
+    /// One fetched table, sent before the [`ToWorker::Setup`] that installs them, so neither
+    /// side holds a second copy of all of them at once.
+    Table {
+        path: String,
+        bytes: Vec<u8>,
+    },
 }
 
 #[derive(Debug)]
@@ -375,6 +381,7 @@ const PASS: u8 = 2;
 const KEEP_ERAS: u8 = 3;
 const GENERATE: u8 = 4;
 const CANCEL: u8 = 5;
+const TABLE: u8 = 6;
 
 const READY: u8 = 0;
 const SETUP_FAILED: u8 = 1;
@@ -382,6 +389,15 @@ const PASS_DONE: u8 = 2;
 const DONE: u8 = 3;
 const FAILED: u8 = 4;
 const MEMORY: u8 = 5;
+
+/// A [`ToWorker::Table`] message from borrowed parts.
+pub fn table_bytes(path: &str, bytes: &[u8]) -> Vec<u8> {
+    let mut w = Writer(Vec::with_capacity(bytes.len() + path.len() + 32));
+    header(&mut w, TABLE);
+    w.str(path);
+    w.bytes(bytes);
+    w.0
+}
 
 /// A [`ToWorker::Setup`] message from borrowed parts, so the game's tables are copied once.
 pub fn setup_bytes<'a>(
@@ -516,6 +532,7 @@ impl ToWorker {
                 header(&mut w, CANCEL);
                 w.u32(*id);
             }
+            ToWorker::Table { path, bytes } => return table_bytes(path, bytes),
         }
         w.0
     }
@@ -646,6 +663,10 @@ impl ToWorker {
                 })
             }
             CANCEL => ToWorker::Cancel { id: r.u32()? },
+            TABLE => ToWorker::Table {
+                path: r.string()?,
+                bytes: r.bytes()?,
+            },
             _ => return Err(GridDecodeError::Invalid("message tag")),
         };
         finish(r, message)
@@ -974,6 +995,10 @@ mod tests {
                 }),
             }),
             ToWorker::Cancel { id: 12 },
+            ToWorker::Table {
+                path: "a/b.json".into(),
+                bytes: b"{}".to_vec(),
+            },
         ]
     }
 

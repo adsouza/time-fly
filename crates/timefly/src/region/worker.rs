@@ -35,7 +35,11 @@ use timefly_core::worldgen::run::{GenInputs, PrepTimes, RegionRun};
 pub const WORKER_PREP_STEP: u32 = 4096;
 
 /// The most eras' passes the game keeps in the worker ([`timefly_worker::MAX_ERAS`]).
-pub const WORKER_ERAS: usize = 2;
+pub const WORKER_ERAS: usize = 1;
+
+/// The worker holds the grids of the last this many submissions, plus those of any region or
+/// pass still in flight; older grids are dropped there and sent again when next used.
+pub const WORKER_KEEP_SUBMISSIONS: u64 = 2;
 
 /// Whether this launch makes its regions in the worker: `Auto` on desktop browsers only.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -83,22 +87,33 @@ pub fn is_mobile(user_agent: &str, max_touch_points: i32) -> bool {
 #[derive(Default)]
 pub struct GridKeys {
     next: GridKey,
-    live: Vec<(Weak<Grid>, GridKey)>,
+    /// Each live key: its grid, the key, and the last submission that used it.
+    live: Vec<(Weak<Grid>, GridKey, u64)>,
+    /// The current submission ([`GridKeys::begin`]).
+    now: u64,
 }
 
 impl GridKeys {
+    /// Starts a submission: keys used from here on are marked with it. Its number.
+    pub fn begin(&mut self) -> u64 {
+        self.now += 1;
+        self.now
+    }
+
     /// `grid`'s key, new keys' grids added to `put`.
     pub fn key(&mut self, grid: &Arc<Grid>, put: &mut Vec<(GridKey, Arc<Grid>)>) -> GridKey {
-        if let Some(&(_, k)) = self
+        let now = self.now;
+        if let Some((_, k, last)) = self
             .live
-            .iter()
-            .find(|(w, _)| std::ptr::eq(w.as_ptr(), Arc::as_ptr(grid)))
+            .iter_mut()
+            .find(|(w, _, _)| std::ptr::eq(w.as_ptr(), Arc::as_ptr(grid)))
         {
-            return k;
+            *last = now;
+            return *k;
         }
         let k = self.next;
         self.next = self.next.wrapping_add(1);
-        self.live.push((Arc::downgrade(grid), k));
+        self.live.push((Arc::downgrade(grid), k, now));
         put.push((k, grid.clone()));
         k
     }
@@ -119,15 +134,17 @@ impl GridKeys {
         grids.iter().map(|g| self.maybe(g.as_ref(), put)).collect()
     }
 
-    /// The keys whose grids the game no longer holds, forgotten.
-    pub fn sweep(&mut self) -> Vec<GridKey> {
+    /// Forgets the keys whose grids the game no longer holds, and those no submission from
+    /// `keep_from` on used (the worker need not hold them; a later use sends the grid again).
+    /// The forgotten keys.
+    pub fn sweep(&mut self, keep_from: u64) -> Vec<GridKey> {
         let mut dropped = Vec::new();
-        self.live.retain(|(w, k)| {
-            let alive = w.strong_count() > 0;
-            if !alive {
+        self.live.retain(|(w, k, last)| {
+            let keep = w.strong_count() > 0 && *last >= keep_from;
+            if !keep {
                 dropped.push(*k);
             }
-            alive
+            keep
         });
         dropped
     }
@@ -183,6 +200,10 @@ pub struct Link {
     fell_back: u32,
     /// The worker's wasm memory as it last reported it, in bytes.
     memory: u64,
+    /// The submission of each region in flight there, by id.
+    in_flight: HashMap<u32, u64>,
+    /// The submission of each era's pass in flight there.
+    passes: Vec<(YearsBp, u64)>,
 }
 
 impl Link {
@@ -199,6 +220,8 @@ impl Link {
             made: 0,
             fell_back: 0,
             memory: 0,
+            in_flight: HashMap::new(),
+            passes: Vec::new(),
         }
     }
 
@@ -230,14 +253,19 @@ impl Link {
                     warn!(error = %why, "region worker setup failed");
                     self.health = Health::Broken(why);
                 }
-                Ok(FromWorker::PassDone { age, error, ms }) => match error {
-                    None => info!(
-                        age_years = age.0,
-                        worker_ms = format!("{ms:.0}"),
-                        "region worker ran the era's pass"
-                    ),
-                    Some(e) => warn!(age_years = age.0, error = %e, "region worker pass failed"),
-                },
+                Ok(FromWorker::PassDone { age, error, ms }) => {
+                    self.passes.retain(|(a, _)| a.0 != age.0);
+                    match error {
+                        None => info!(
+                            age_years = age.0,
+                            worker_ms = format!("{ms:.0}"),
+                            "region worker ran the era's pass"
+                        ),
+                        Some(e) => {
+                            warn!(age_years = age.0, error = %e, "region worker pass failed");
+                        }
+                    }
+                }
                 Ok(FromWorker::Done { id, run, ms }) => {
                     self.finished.insert(
                         id,
@@ -251,7 +279,12 @@ impl Link {
                     self.finished.insert(id, Err(error));
                 }
                 Ok(FromWorker::Memory { bytes }) => {
-                    debug!(mib = bytes >> 20, "region worker memory");
+                    info!(
+                        mib = bytes >> 20,
+                        grids = self.keys.len(),
+                        eras = self.eras.len(),
+                        "region worker memory grew"
+                    );
                     self.memory = self.memory.max(bytes);
                 }
                 Err(e) => {
@@ -281,6 +314,54 @@ impl Link {
         }
     }
 
+    /// Starts the era's pass in the worker with `p` (the main thread's own inputs), unless it
+    /// has or is running it: the worker's copy then runs alongside the main thread's, and the
+    /// era's regions need not wait for a second pass.
+    pub fn prepass(&mut self, p: &HydroInputs) {
+        self.pump();
+        if self.broken().is_some() || self.eras.iter().any(|a| a.0 == p.age.0) {
+            return;
+        }
+        let seq = self.keys.begin();
+        let mut put = Vec::new();
+        let request = self.pass_request(p, &mut put);
+        self.send_pass(request, seq, put);
+        info!(
+            age_years = p.age.0,
+            "region worker started the era's pass alongside"
+        );
+    }
+
+    /// The oldest submission whose grids the worker must keep.
+    fn keep_from(&self, seq: u64) -> u64 {
+        self.in_flight
+            .values()
+            .chain(self.passes.iter().map(|(_, s)| s))
+            .copied()
+            .fold(seq.saturating_sub(WORKER_KEEP_SUBMISSIONS - 1), u64::min)
+    }
+
+    /// Posts `put`'s grids and the drops due at submission `seq`.
+    fn send_grids(&mut self, seq: u64, put: Vec<(GridKey, Arc<Grid>)>) {
+        let keep_from = self.keep_from(seq);
+        let drop = self.keys.sweep(keep_from);
+        if !put.is_empty() || !drop.is_empty() {
+            self.port.post(ToWorker::Grids { put, drop }.to_bytes());
+        }
+    }
+
+    fn send_pass(&mut self, p: PassRequest, seq: u64, put: Vec<(GridKey, Arc<Grid>)>) {
+        self.passes.push((p.age, seq));
+        self.send_grids(seq, put);
+        self.eras.push(p.age);
+        if self.eras.len() > WORKER_ERAS {
+            self.eras.remove(0);
+        }
+        self.port
+            .post(ToWorker::KeepEras(self.eras.clone()).to_bytes());
+        self.port.post(ToWorker::Pass(p).to_bytes());
+    }
+
     /// Sends a region; its id, or `None` when the worker can't take it (broken, or the era's
     /// pass inputs are not `pass`).
     pub fn submit(&mut self, inputs: &GenInputs, pass: Option<&HydroInputs>) -> Option<u32> {
@@ -288,6 +369,7 @@ impl Link {
         if self.broken().is_some() {
             return None;
         }
+        let seq = self.keys.begin();
         let mut put = Vec::new();
         let mut pass_request = None;
         let era = match &inputs.hydro {
@@ -332,18 +414,10 @@ impl Link {
             climate,
             landuse,
         };
-        let drop = self.keys.sweep();
-        if !put.is_empty() || !drop.is_empty() {
-            self.port.post(ToWorker::Grids { put, drop }.to_bytes());
-        }
-        if let Some(p) = pass_request {
-            self.eras.push(p.age);
-            if self.eras.len() > WORKER_ERAS {
-                self.eras.remove(0);
-            }
-            self.port
-                .post(ToWorker::KeepEras(self.eras.clone()).to_bytes());
-            self.port.post(ToWorker::Pass(p).to_bytes());
+        self.in_flight.insert(id, seq);
+        match pass_request {
+            Some(p) => self.send_pass(p, seq, put),
+            None => self.send_grids(seq, put),
         }
         self.port.post(ToWorker::Generate(request).to_bytes());
         Some(id)
@@ -353,6 +427,7 @@ impl Link {
     pub fn poll(&mut self, id: u32) -> Option<Result<Made, String>> {
         self.pump();
         if let Some(done) = self.finished.remove(&id) {
+            self.in_flight.remove(&id);
             match &done {
                 Ok(_) => self.made += 1,
                 Err(_) => self.fell_back += 1,
@@ -367,6 +442,7 @@ impl Link {
     /// Region `id` is no longer wanted.
     pub fn cancel(&mut self, id: u32) {
         self.finished.remove(&id);
+        self.in_flight.remove(&id);
         if self.broken().is_none() {
             self.port.post(ToWorker::Cancel { id }.to_bytes());
         }
@@ -431,10 +507,23 @@ pub fn tick() {
     });
 }
 
-/// Reads the worker's replies every frame.
+/// Starts the era's pass in the worker with the main thread's inputs, if there is a worker.
+pub fn prepass(p: &HydroInputs) {
+    LINK.with_borrow_mut(|l| {
+        if let Some(l) = l.as_mut() {
+            l.prepass(p);
+        }
+    });
+}
+
+/// Reads the worker's replies every frame, and starts the worker's copy of an era's pass as soon
+/// as the main thread starts its own.
 #[cfg(target_arch = "wasm32")]
-pub(crate) fn pump_worker() {
+pub(crate) fn pump_worker(hydro: Option<Res<crate::hydro::job::HydroJob>>) {
     tick();
+    if let Some(p) = hydro.as_deref().and_then(|j| j.running_inputs()) {
+        prepass(p);
+    }
 }
 
 /// Where regions are made this launch, for bench reports.
@@ -565,7 +654,7 @@ pub(crate) fn start_worker(
         info!(?choice, mobile, "regions are made on the main thread");
         return;
     }
-    let port = match web::WebPort::start() {
+    let mut port = match web::WebPort::start() {
         Ok(port) => port,
         Err(e) => {
             set_why_not("the worker could not start");
@@ -573,16 +662,26 @@ pub(crate) fn start_worker(
             return;
         }
     };
+    // Tables go one per message, so neither side holds a second copy of all of them at once.
+    let mut table_bytes = 0;
+    for t in timefly_core::packed::fetched_tables() {
+        if let Some(bytes) = tables.get(t.path) {
+            table_bytes += bytes.len();
+            port.post(timefly_core::worldgen::remote::table_bytes(t.path, bytes));
+        }
+    }
     let setup = timefly_core::worldgen::remote::setup_bytes(
         globe.timeline.frames(),
         globe.timeline.sea_level_knots(),
         &plates.footprints,
         &plates.rotations,
-        timefly_core::packed::fetched_tables()
-            .iter()
-            .filter_map(|t| tables.get(t.path).map(|b| (t.path, b))),
+        std::iter::empty(),
     );
-    info!(setup_bytes = setup.len(), "region worker starting");
+    info!(
+        table_bytes,
+        setup_bytes = setup.len(),
+        "region worker starting"
+    );
     install(Link::new(Box::new(port), setup));
 }
 
@@ -695,15 +794,35 @@ mod tests {
         let kb = keys.key(&b, &mut put);
         assert_ne!(ka, kb, "equal contents, another grid");
         assert_eq!(put.len(), 2);
-        assert!(keys.sweep().is_empty());
+        assert!(keys.sweep(0).is_empty());
         // The message took the grids it sent and is gone.
         drop(put);
         drop(a);
-        assert_eq!(keys.sweep(), vec![ka]);
+        assert_eq!(keys.sweep(0), vec![ka]);
         assert_eq!(keys.len(), 1);
         let mut put = Vec::new();
         assert_eq!(keys.key(&b, &mut put), kb);
         assert!(put.is_empty());
+    }
+
+    #[test]
+    fn grids_no_recent_submission_used_leave_the_worker_and_go_again() {
+        let mut keys = GridKeys::default();
+        let (a, b) = (grid(), grid());
+        let mut put = Vec::new();
+        let first = keys.begin();
+        let ka = keys.key(&a, &mut put);
+        let kb = keys.key(&b, &mut put);
+        let second = keys.begin();
+        assert_eq!(keys.key(&b, &mut put), kb);
+        assert!(keys.sweep(first).is_empty());
+        // Only `b` was used from the second submission on.
+        assert_eq!(keys.sweep(second), vec![ka]);
+        let mut put = Vec::new();
+        keys.begin();
+        let again = keys.key(&a, &mut put);
+        assert_ne!(again, ka, "sent again under a new key");
+        assert_eq!(put.len(), 1);
     }
 
     /// The worker's engine in-process: each message is taken and everything queued is run at
@@ -778,6 +897,10 @@ mod tests {
         };
         let state = std::rc::Rc::new(RefCell::new((timefly_worker::Engine::new(), Vec::new())));
         let mut link = Link::new(Box::new(EnginePort(state.clone())), tiny_setup(&pass));
+        // The era's pass starts there as soon as the game's does, once.
+        link.prepass(&pass);
+        link.prepass(&pass);
+        assert_eq!(state.borrow().0.eras(), vec![YearsBp(0.0)]);
         for (lat, lon) in [(45.0, 7.0), (45.2, 7.4)] {
             let inputs = region(lat, lon);
             let expected =
