@@ -14,14 +14,14 @@ pub mod modern;
 pub mod ranges;
 pub mod sightings;
 
-use crate::deep_time::YearsBp;
+use crate::deep_time::{LAST_GLACIAL_MAXIMUM, YearsBp};
 use crate::ranges::any;
 use crate::region::biome::BiomeClass;
 use crate::vegetation::continent::Continent;
 use modern::Animal;
 
 /// The animals of the recent stops (the last glacial on): bamboo, island and shore fauna.
-pub const RECENT_MAX_YEARS: f64 = 21_000.;
+pub const RECENT_MAX_YEARS: f64 = LAST_GLACIAL_MAXIMUM.0;
 /// Fossil and living mammals from here on; dinosaurs and the Palaeozoic before.
 pub const CENOZOIC_MAX_YEARS: f64 = 50e6;
 
@@ -32,6 +32,25 @@ pub fn has_land_fauna(age: YearsBp) -> bool {
     (0.0..=CENOZOIC_MAX_YEARS).contains(&years)
         || (66e6..=201e6).contains(&years)
         || matches!(years, 250e6 | 300e6)
+}
+
+/// Whether `age` is a Cenozoic stop (fossil and living mammals, 50 Ma on): settlements and
+/// their fields can stand there, so animals keep off cleared ground.
+pub fn is_cenozoic(age: YearsBp) -> bool {
+    age.0 <= CENOZOIC_MAX_YEARS
+}
+
+/// Whether a plant `height_m` tall can anchor an encounter at `age`. The Cenozoic and the
+/// Palaeozoic stops (250 Ma on) take any plant; the Mesozoic stops take only the cycads and
+/// tree ferns of browsing height (1.15–3.5 m), so dinosaurs stand among what they ate.
+pub fn anchors_encounter(age: YearsBp, height_m: f32) -> bool {
+    is_cenozoic(age) || age.0 >= 250e6 || (1.15..=3.5).contains(&height_m)
+}
+
+/// Whether, with no low plant in a tile, a living animal's encounter may anchor on a tree
+/// instead (and caravans and mangrove fauna appear): the recent stops only.
+pub fn anchors_on_trees(age: YearsBp) -> bool {
+    age.is_recent()
 }
 
 /// A land animal an encounter shows.
@@ -97,7 +116,7 @@ pub fn encounter(s: Site) -> Encounter {
 /// Whether bamboo understorey grows at `lat`, `lon` in `biome` at `age`.
 pub fn bamboo_habitat(age: YearsBp, lat: f64, lon: f64, biome: BiomeClass) -> bool {
     use BiomeClass::*;
-    (0.0..=RECENT_MAX_YEARS).contains(&age.0)
+    age.is_recent()
         && matches!(
             biome,
             TemperateBroadleaf | TemperateRainforest | TropicalRainforest
@@ -281,5 +300,23 @@ mod tests {
             modern::choose(YearsBp(0.), Africa, -24., 21., TropicalRainforest, 300., 0),
             Some(Animal::Leopard)
         );
+    }
+
+    #[test]
+    fn eligibility_splits_the_stops_at_the_named_cutoffs() {
+        use crate::deep_time::LAST_GLACIAL_MAXIMUM;
+        assert!(LAST_GLACIAL_MAXIMUM.is_recent() && !YearsBp(21_001.).is_recent());
+        assert!(anchors_on_trees(YearsBp(0.)) && !anchors_on_trees(YearsBp(100e3)));
+        assert!(is_cenozoic(YearsBp(50e6)) && !is_cenozoic(YearsBp(66e6)));
+        // Any plant anchors an encounter in the Cenozoic and the Palaeozoic; only browsing
+        // height in the Mesozoic.
+        for age in [0., 5e6, 250e6, 300e6] {
+            assert!(anchors_encounter(YearsBp(age), 0.4), "{age}");
+        }
+        for age in [66e6, 150e6, 201e6] {
+            assert!(!anchors_encounter(YearsBp(age), 0.4), "{age}");
+            assert!(anchors_encounter(YearsBp(age), 2.0), "{age}");
+            assert!(!anchors_encounter(YearsBp(age), 4.0), "{age}");
+        }
     }
 }

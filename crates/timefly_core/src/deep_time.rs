@@ -7,6 +7,11 @@ use std::sync::OnceLock;
 #[serde(transparent)]
 pub struct YearsBp(pub f64);
 
+/// The last glacial maximum, 21,000 years ago: the oldest recent stop. From here on the game
+/// draws today's geography (karst, coasts), living plants (fruit, crops, palms) and living
+/// animals; before it, fossil assemblages. The one name for the cutoff ([`YearsBp::is_recent`]).
+pub const LAST_GLACIAL_MAXIMUM: YearsBp = YearsBp(21_000.0);
+
 /// The game age of a year BCE (`n` BCE is `2026 + n − 1` years ago).
 pub fn bce_age(year_bce: f64) -> YearsBp {
     YearsBp(2026.0 + year_bce - 1.0)
@@ -56,6 +61,12 @@ impl YearsBp {
     /// Converts a conventional BP age (counted from 1950 CE) to years before the game's present.
     pub fn from_1950_bp(years: f64) -> YearsBp {
         YearsBp(years + (PRESENT_YEAR_CE - BP_REFERENCE_YEAR_CE) as f64)
+    }
+
+    /// Whether this age is at or after the last glacial maximum ([`LAST_GLACIAL_MAXIMUM`]):
+    /// the recent stops, drawn with today's geography, living plants and animals.
+    pub fn is_recent(self) -> bool {
+        (0.0..=LAST_GLACIAL_MAXIMUM.0).contains(&self.0)
     }
 
     /// This age as a conventional BP age (counted from 1950 CE), the inverse of

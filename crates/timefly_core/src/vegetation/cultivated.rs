@@ -74,7 +74,7 @@ pub fn tree_fruit(
     height: f64,
     seed: u32,
 ) -> Option<Fruit> {
-    if !(0. ..=21000.).contains(&age.0)
+    if !age.is_recent()
         || !(0.6..=1350.).contains(&height)
         || !matches!(
             biome,

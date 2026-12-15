@@ -499,6 +499,146 @@ pub(super) struct CapState {
     pub(super) block_cap: Option<f32>,
 }
 
+/// A building's distance (m) from the camera, at its footprint's centre on its ground.
+fn distance(b: &PlacedBuilding, camera: DVec3) -> f32 {
+    let c = b.building.footprint.centre;
+    DVec3::new(c[0], f64::from(b.ground_m), c[1]).distance(camera) as f32
+}
+
+/// The full tier's reach (m): its range and half its crossfade.
+const FULL_REACH_M: f32 = BUILDING_FULL_RANGE_M + TIER_BAND_M / 2.0;
+
+/// The block tier's reach for each band: from its start crossfade's near edge to its end.
+fn block_reach(band: Band) -> (f32, f32) {
+    let (start, end) = band.block_reach();
+    let edge = if start == BUILDING_FULL_RANGE_M {
+        TIER_BAND_M / 2.0
+    } else {
+        CITY_BAND_M / 2.0
+    };
+    let end = if end == BUILDING_BLOCK_RANGE_M {
+        end
+    } else {
+        end + CITY_BAND_M / 2.0
+    };
+    (start - edge, end)
+}
+
+/// The caps this frame: the full tier's rank limit for infill and for mapped buildings, and
+/// the block tier's (infinite while a cap does not bind).
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Caps {
+    full: [f32; 2],
+    block: f32,
+}
+
+impl Caps {
+    fn bind(self) -> bool {
+        self.block.is_finite() || self.full.into_iter().any(f32::is_finite)
+    }
+
+    /// The two tiers a building of `band` may be drawn in: the full tier within its reach,
+    /// the block tier within the band's; a tier that never draws the band has no reach.
+    fn tiers(self, band: Band) -> [Tier; 2] {
+        let (inner, outer) = block_reach(band);
+        let full_outer = if band.full() { FULL_REACH_M } else { 0.0 };
+        let source = usize::from(band == Band::Mapped);
+        [
+            Tier {
+                block: false,
+                inner: 0.0,
+                outer: full_outer,
+                cap: self.full[source],
+            },
+            Tier {
+                block: true,
+                inner,
+                outer,
+                cap: self.block,
+            },
+        ]
+    }
+}
+
+/// One tier's reach and cap for a building.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Tier {
+    block: bool,
+    inner: f32,
+    outer: f32,
+    cap: f32,
+}
+
+/// What a building's slot in a tier should hold.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Slot {
+    /// Within the reach and the cap: an entity, spawned if missing.
+    Wanted,
+    /// Within the cap and [`SLOT_KEEP_M`] of the reach: an entity there stays shown, but none
+    /// is spawned.
+    Shown,
+    /// Past the cap by less than [`SLOT_KEEP_M`]: an entity there is hidden.
+    Hidden,
+    /// Past the keep margins: an entity there is despawned.
+    Dropped,
+}
+
+impl Tier {
+    /// The building's rank in the tier: the full tier ranks by distance, the block tier by
+    /// apparent size.
+    fn rank(self, b: &PlacedBuilding, d: f32) -> f32 {
+        if self.block {
+            block_priority(b.band, d, b.building.height_m)
+        } else {
+            d
+        }
+    }
+
+    /// Wanted within the reach and the cap; kept up to [`SLOT_KEEP_M`] past either (hidden
+    /// past the cap); dropped beyond.
+    fn slot(self, d: f32, rank: f32) -> Slot {
+        let kept = d > self.inner - SLOT_KEEP_M
+            && d < self.outer + SLOT_KEEP_M
+            && rank < self.cap + SLOT_KEEP_M;
+        if !kept {
+            Slot::Dropped
+        } else if rank >= self.cap {
+            Slot::Hidden
+        } else if d > self.inner && d < self.outer {
+            Slot::Wanted
+        } else {
+            Slot::Shown
+        }
+    }
+}
+
+/// The caps of the buildings shown, ranked within each tier's reach of `camera`; `full_d` and
+/// `block_d` are scratch lists, left holding the ranks.
+fn measure_caps<'a>(
+    buildings: impl Iterator<Item = &'a PlacedBuilding>,
+    camera: DVec3,
+    full_d: &mut FullDistances,
+    block_d: &mut Vec<f32>,
+    settings: &SettlementSettings,
+) -> Caps {
+    full_d.clear();
+    block_d.clear();
+    for b in buildings {
+        let d = distance(b, camera);
+        if d < FULL_REACH_M && b.band.full() {
+            full_d.push(b.band, d);
+        }
+        let (inner, outer) = block_reach(b.band);
+        if d < outer && d > inner {
+            block_d.push(block_priority(b.band, d, b.building.height_m));
+        }
+    }
+    Caps {
+        full: full_d.limits(settings.full_cap),
+        block: cap_distance(block_d, settings.block_cap),
+    }
+}
+
 /// Spawns the entities of the buildings drawn in each tier (within its reach and its cap, the
 /// nearest first), despawns those past it by more than [`SLOT_KEEP_M`], and hides the ones
 /// between (module docs).
@@ -531,47 +671,18 @@ pub(super) fn apply_caps(
     }
     state.at = Some(camera);
     state.tiles = tiles.shown.len();
-    let far = |b: &PlacedBuilding| {
-        let c = b.building.footprint.centre;
-        DVec3::new(c[0], f64::from(b.ground_m), c[1]).distance(camera) as f32
-    };
-    let full_reach = BUILDING_FULL_RANGE_M + TIER_BAND_M / 2.0;
-    // The block tier's reach for each band: from its start crossfade's near edge to its end.
-    let block_reach = |band: Band| {
-        let (start, end) = band.block_reach();
-        let edge = if start == BUILDING_FULL_RANGE_M {
-            TIER_BAND_M / 2.0
-        } else {
-            CITY_BAND_M / 2.0
-        };
-        let end = if end == BUILDING_BLOCK_RANGE_M {
-            end
-        } else {
-            end + CITY_BAND_M / 2.0
-        };
-        (start - edge, end)
-    };
     // The scratch lists live in the state, so a frame reuses the last one's memory (M5 Task 22).
     let mut full_d = std::mem::take(&mut state.full_d);
     let mut block_d = std::mem::take(&mut state.block_d);
-    full_d.clear();
-    block_d.clear();
-    for t in tiles.shown.values() {
-        for b in &t.layout.buildings {
-            let d = far(b);
-            if d < full_reach && b.band.full() {
-                full_d.push(b.band, d);
-            }
-            let (inner, outer) = block_reach(b.band);
-            if d < outer && d > inner {
-                block_d.push(block_priority(b.band, d, b.building.height_m));
-            }
-        }
-    }
-    let full_cap = full_d.limits(settings.full_cap);
-    let block_cap = cap_distance(&mut block_d, settings.block_cap);
-    state.block_cap = block_cap.is_finite().then_some(block_cap);
-    if !state.warned && (block_cap.is_finite() || full_cap.into_iter().any(f32::is_finite)) {
+    let caps = measure_caps(
+        tiles.shown.values().flat_map(|t| &t.layout.buildings),
+        camera,
+        &mut full_d,
+        &mut block_d,
+        &settings,
+    );
+    state.block_cap = caps.block.is_finite().then_some(caps.block);
+    if !state.warned && caps.bind() {
         state.warned = true;
         state.warnings += 1;
         warn!(
@@ -582,50 +693,30 @@ pub(super) fn apply_caps(
             "settlement caps bind: blocks ranked by apparent size with a mapped preference"
         );
     }
-    // Each tier: shown within its reach and cap, kept (hidden past the cap) up to SLOT_KEEP_M
-    // further, despawned beyond. The block tier's inner edge is kept the same way; a tier that
-    // never draws the building has no reach.
-    let tiers = |band: Band| {
-        let (inner, outer) = block_reach(band);
-        let full_outer = if band.full() { full_reach } else { 0.0 };
-        let source = usize::from(band == Band::Mapped);
-        [
-            (false, 0.0f32, full_outer, full_cap[source]),
-            (true, inner, outer, block_cap),
-        ]
-    };
     // Bevy's change detection would see the entity bookkeeping as a change of the tiles.
     let tiles = tiles.bypass_change_detection();
     let mut spawns = std::mem::take(&mut state.spawns);
     spawns.clear();
     for (key, t) in tiles.shown.iter_mut() {
         for (k, b) in t.layout.buildings.iter().enumerate() {
-            let d = far(b);
-            for (block, inner, outer, cap) in tiers(b.band) {
-                let slot = if block {
+            let d = distance(b, camera);
+            for tier in caps.tiers(b.band) {
+                let slot = if tier.block {
                     &mut t.block[k]
                 } else {
                     &mut t.full[k]
                 };
-                // The full tier ranks by distance, the block tier by apparent size.
-                let rank = if block {
-                    block_priority(b.band, d, b.building.height_m)
-                } else {
-                    d
-                };
-                let wanted = d > inner && d < outer && rank < cap;
-                let kept =
-                    d > inner - SLOT_KEEP_M && d < outer + SLOT_KEEP_M && rank < cap + SLOT_KEEP_M;
-                match *slot {
-                    Some(entity) if !kept => {
+                let rank = tier.rank(b, d);
+                match (tier.slot(d, rank), *slot) {
+                    (Slot::Dropped, Some(entity)) => {
                         commands.entity(entity).despawn();
                         *slot = None;
                     }
-                    Some(entity) => {
-                        let want = if rank < cap {
-                            Visibility::Inherited
-                        } else {
+                    (wanted, Some(entity)) => {
+                        let want = if wanted == Slot::Hidden {
                             Visibility::Hidden
+                        } else {
+                            Visibility::Inherited
                         };
                         if let Ok(mut v) = visibility.get_mut(entity)
                             && *v != want
@@ -633,10 +724,14 @@ pub(super) fn apply_caps(
                             *v = want;
                         }
                     }
-                    None if wanted => {
-                        spawns.push((!block && b.band != Band::Mapped, rank, *key, k, block))
-                    }
-                    None => {}
+                    (Slot::Wanted, None) => spawns.push((
+                        !tier.block && b.band != Band::Mapped,
+                        rank,
+                        *key,
+                        k,
+                        tier.block,
+                    )),
+                    _ => {}
                 }
             }
         }
@@ -683,6 +778,42 @@ pub(super) fn apply_caps(
 #[cfg(test)]
 mod cap_tests {
     use super::*;
+
+    #[test]
+    fn a_slot_is_wanted_in_reach_kept_at_the_margins_and_dropped_beyond() {
+        let tier = Tier {
+            block: true,
+            inner: 400.,
+            outer: 2_000.,
+            cap: 900.,
+        };
+        assert_eq!(tier.slot(1_000., 100.), Slot::Wanted);
+        // Just outside the reach, within the keep margin: an entity stays, none is spawned.
+        assert_eq!(tier.slot(390., 100.), Slot::Shown);
+        assert_eq!(tier.slot(2_010., 100.), Slot::Shown);
+        // Past the cap but within its margin: hidden, wherever it is.
+        assert_eq!(tier.slot(1_000., 905.), Slot::Hidden);
+        // Past either margin: dropped.
+        assert_eq!(tier.slot(1_000., 900. + SLOT_KEEP_M + 1.), Slot::Dropped);
+        assert_eq!(tier.slot(400. - SLOT_KEEP_M - 1., 100.), Slot::Dropped);
+        assert_eq!(tier.slot(2_000. + SLOT_KEEP_M + 1., 100.), Slot::Dropped);
+    }
+
+    #[test]
+    fn bands_that_never_draw_full_meshes_have_no_full_reach() {
+        let caps = Caps {
+            full: [100., 200.],
+            block: f32::INFINITY,
+        };
+        let [full, block] = caps.tiers(Band::Mapped);
+        assert!(!full.block && block.block);
+        assert_eq!(full.cap, 200.);
+        for band in [Band::Any, Band::Mapped, Band::CityBlock] {
+            let [full, _] = caps.tiers(band);
+            assert_eq!(full.outer > 0.0, band.full());
+        }
+        assert!(caps.bind());
+    }
 
     #[test]
     fn full_meshes_admit_mapped_buildings_before_nearer_infill() {

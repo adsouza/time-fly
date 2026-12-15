@@ -248,6 +248,21 @@ RAW_YEARS = re.compile(
 )
 RAW_YEAR_FILES = ("deep_time.rs",)
 
+# A shell system gathers from the ECS, hands the data to a decide fn that unit tests reach
+# without an App, and applies what it returns (review 3 §2.2). A system whose own body has more
+# than FAT_SYSTEM_BRANCHES branches (`if`, `match` arms, loops, `&&`, `||`, `?`) has grown a
+# decide step back inside it. The benches are scripted drivers and may run long; the list only
+# shrinks, and a listed system that slims down must leave it.
+FAT_SYSTEM_BRANCHES = 40
+FAT_SYSTEMS = {
+    "bench/journey/mod.rs::measure_journey",
+    "bench/region/mod.rs::drive_region_bench",
+}
+SYSTEM_PARAM = re.compile(
+    r"\b(?:Commands|Res|ResMut|Query|Local|MessageReader|MessageWriter|Single)\s*<|\bCommands\b"
+)
+BRANCH = re.compile(r"\b(?:if|match|while|for|loop)\b|=>|&&|\|\||\?")
+
 # A landmark stage's params are parsed once, by the core, into the typed
 # `timefly_core::landmarks::params::Params`; a stage that doesn't parse fails the table load. The
 # shell builds from the typed struct and never looks params up by name (review 3 §1.3). Survey
@@ -436,6 +451,59 @@ def block_end(source, start):
     return None
 
 
+def code_only(source):
+    """`source` with comments removed and string and character literals emptied."""
+    out, i, n = [], 0, len(source)
+    while i < n:
+        char = source[i]
+        if source.startswith("//", i):
+            j = source.find("\n", i)
+            i = n if j < 0 else j
+            continue
+        if source.startswith("/*", i):
+            j = source.find("*/", i + 2)
+            i = n if j < 0 else j + 2
+            continue
+        raw = None
+        if char in "rb" and (i == 0 or not (source[i - 1].isalnum() or source[i - 1] == "_")):
+            raw = re.match(r'b?r(#*)"', source[i:i + 12])
+        if raw:
+            close = '"' + raw.group(1)
+            j = source.find(close, i + raw.end())
+            i = n if j < 0 else j + len(close)
+            out.append('""')
+            continue
+        if char == '"':
+            i += 1
+            while i < n and source[i] != '"':
+                i += 2 if source[i] == "\\" else 1
+            i += 1
+            out.append('""')
+            continue
+        if char == "'":
+            literal = re.match(r"'(?:\\[^']{1,8}|[^\\'])'", source[i:i + 12])
+            if literal:
+                i += literal.end()
+                out.append("' '")
+                continue
+        out.append(char)
+        i += 1
+    return "".join(out)
+
+
+def system_branches(source):
+    """(name, branches) of each fn in `source` that takes a Bevy system parameter."""
+    code = code_only(source)
+    for match in re.finditer(r"\bfn\s+(\w+)\s*(?:<[^{;]*?>)?\s*\(", code):
+        body = code.find("{", match.end())
+        semi = code.find(";", match.end())
+        if body < 0 or 0 <= semi < body or not SYSTEM_PARAM.search(code[match.end():body]):
+            continue
+        end = block_end(code, body + 1)
+        if end is not None:
+            yield match.group(1), len(BRANCH.findall(code[body:end]))
+
+
 def production(path):
     # Test modules may construct arbitrary fixtures, including cross-context examples.
     source = path.read_text()
@@ -542,6 +610,7 @@ def violations(core_root=CORE, app_root=APP, flow_root=FLOW, check_shell_modules
     pure_roots = [core_root] + ([flow_root] if flow_root and (flow_root / "src").exists() else [])
     shell_imports = {}
     seams_used = set()
+    fat_slimmed = set()
     for crate in (*pure_roots, app_root):
         for path in sorted((crate / "src").rglob("*.rs")):
             relative = path.relative_to(crate / "src")
@@ -600,6 +669,16 @@ def violations(core_root=CORE, app_root=APP, flow_root=FLOW, check_shell_modules
                     if crate == app_root and RAW_AGES.fullmatch(raw.group()):
                         continue
                     yield f"{relative}: `{raw.group()}` should be a CalendarYear (YearsBp::year)"
+            if crate == app_root and not path.stem.endswith("_tests"):
+                for name, branches in system_branches(source):
+                    key = f"{relative.as_posix()}::{name}"
+                    if branches > FAT_SYSTEM_BRANCHES and key not in FAT_SYSTEMS:
+                        yield (
+                            f"{relative}: system {name} has {branches} branches; gather, decide in "
+                            f"a tested fn, apply (at most {FAT_SYSTEM_BRANCHES})"
+                        )
+                    elif branches <= FAT_SYSTEM_BRANCHES and key in FAT_SYSTEMS:
+                        fat_slimmed.add(key)
             if (
                 crate == app_root
                 and not path.stem.endswith("_tests")
@@ -623,6 +702,8 @@ def violations(core_root=CORE, app_root=APP, flow_root=FLOW, check_shell_modules
     for a, b in sorted(cycles - PRESENTATION_CYCLES):
         yield f"presentation modules {a} and {b} import each other; move what they share into its own module"
     if check_shell_modules:
+        for key in sorted(fat_slimmed):
+            yield f"FAT_SYSTEMS lists {key}, which is no longer fat; remove it"
         for a, b in sorted(PRESENTATION_CYCLES - cycles):
             yield f"PRESENTATION_CYCLES lists {a} and {b}, which no longer import each other; remove the pair"
         for seams in (LAYER_SEAMS, ADAPTER_SEAMS):
@@ -807,6 +888,12 @@ def check_negative_examples():
             "#[cfg(test)] mod tests { fn t(p: &Map<String, Value>) {} }"
         )
         (app / "src/landmarks/blocks.rs").write_text("fn site(b: &Map<String, Value>) {}")
+        (app / "src/fat.rs").write_text(
+            "fn sync(mut commands: Commands, q: Query<&A>) { "
+            + "if a && b { x?; } " * 15
+            + "let s = \"if if if if\"; /* if if */ } "
+            "fn lean(q: Query<&A>) { if a { } }"
+        )
         (app / "src/airports.rs").write_text("use crate::art::Palette;")
         (app / "src/art.rs").write_text("fn hangar() -> crate::airports::Hangar { todo!() }")
         (app / "src/braces.rs").write_text(
@@ -874,6 +961,7 @@ def check_negative_examples():
             "landmarks/towers.rs: `Map<String, Value>` reads landmark params untyped; build from the core's Params",
             "landmarks/towers.rs: `.params[` reads landmark params untyped; build from the core's Params",
             "landmarks/towers.rs: `.params.get(` reads landmark params untyped; build from the core's Params",
+            "fat.rs: system sync has 45 branches; gather, decide in a tested fn, apply (at most 40)",
         }
         actual = set(violations(core, app, flow_root=None, check_shell_modules=False))
         if actual != expected:
