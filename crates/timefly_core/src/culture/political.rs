@@ -218,6 +218,156 @@ fn name<'a>(names: &'a Names, lang: &str) -> Option<&'a str> {
     names.get("").filter(|n| !n.is_empty()).map(String::as_str)
 }
 
+/// The survey's records of the Russian state itself, which the occupation
+/// line replaces in the lands Russia took (see regional.rs). Divisions such as oblasts and republics stay.
+fn russian_state(r: &Jurisdiction, year: f64) -> bool {
+    r.name_at(year, "en").is_some_and(|(name, _)| {
+        matches!(
+            name,
+            "Grand Principality of Moscow"
+                | "Tsardom of Russia"
+                | "Russian Empire"
+                | "Russian Republic"
+                | "Russian Soviet Federative Socialist Republic"
+                | "Soviet Union"
+                | "Russia"
+                | "Uryankhay Krai"
+        )
+    })
+}
+
+/// Russian Cyrillic in Latin letters, after the BGN/PCGN romanization, with
+/// the Bashkir, Tatar and Sakha letters some survey names use. Е and Ё are
+/// iotated at the start of a word and after a vowel or sign (see [`latin`]).
+const LATIN: [(char, &str); 43] = [
+    ('а', "a"),
+    ('б', "b"),
+    ('в', "v"),
+    ('г', "g"),
+    ('д', "d"),
+    ('е', "e"),
+    ('ё', "ë"),
+    ('ж', "zh"),
+    ('з', "z"),
+    ('и', "i"),
+    ('й', "y"),
+    ('к', "k"),
+    ('л', "l"),
+    ('м', "m"),
+    ('н', "n"),
+    ('о', "o"),
+    ('п', "p"),
+    ('р', "r"),
+    ('с', "s"),
+    ('т', "t"),
+    ('у', "u"),
+    ('ф', "f"),
+    ('х', "kh"),
+    ('ц', "ts"),
+    ('ч', "ch"),
+    ('ш', "sh"),
+    ('щ', "shch"),
+    ('ъ', ""),
+    ('ы', "y"),
+    ('ь', ""),
+    ('э', "e"),
+    ('ю', "yu"),
+    ('я', "ya"),
+    ('ә', "ä"),
+    ('ө', "ö"),
+    ('ү', "ü"),
+    ('ҡ', "q"),
+    ('қ', "q"),
+    ('ғ', "gh"),
+    ('ҙ', "dh"),
+    ('ҫ', "th"),
+    ('һ', "h"),
+    ('ң', "ng"),
+];
+
+/// Russian Cyrillic in Latin letters (Красноярск → Krasnoyarsk). Other text
+/// passes through unchanged.
+fn latin(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    let mut iotated = true;
+    for c in s.chars() {
+        let lower = c.to_lowercase().next().unwrap_or(c);
+        let roman = match LATIN.iter().find(|&&(k, _)| k == lower) {
+            Some(('е', _)) if iotated => "ye",
+            Some(('ё', _)) if iotated => "yo",
+            Some(&(_, roman)) => roman,
+            None => {
+                out.push(c);
+                iotated = !c.is_alphabetic() || "aeiouy".contains(lower);
+                continue;
+            }
+        };
+        let mut letters = roman.chars();
+        if c.is_uppercase() {
+            out.extend(letters.next().map(|first| first.to_ascii_uppercase()));
+        }
+        out.extend(letters);
+        iotated = "аеёиоуыэюяъь".contains(lower);
+    }
+    out
+}
+
+/// A survey place name as the map language shows it. Many towns in the lands
+/// Russia took carry only a Russian name; an English map spells them in Latin.
+fn place_name(name: &str, occupied: bool, lang: &str) -> String {
+    if occupied && english(lang) {
+        latin(name)
+    } else {
+        name.to_owned()
+    }
+}
+
+/// Whether the survey keeps a different, non-Russian administration here
+/// (Japan's on northern Sakhalin in 1920–25, Circassia until 1864).
+fn foreign_rule<'a>(records: impl IntoIterator<Item = &'a Jurisdiction>, year: f64) -> bool {
+    records
+        .into_iter()
+        .any(|r| !r.disputed && r.level == 2 && !russian_state(r, year))
+}
+
+/// Whether a survey record stays beside the occupation line. That line takes
+/// the Russian state's slot. Seen from high up it stands alone with the
+/// peoples' lands. A foreign administration keeps the survey's own line.
+fn beside_occupation(
+    r: &Jurisdiction,
+    occupied: bool,
+    foreign: bool,
+    local: bool,
+    year: f64,
+) -> bool {
+    r.disputed || !occupied || foreign || (local && !russian_state(r, year))
+}
+
+type Label = (bool, std::cmp::Reverse<u16>, String);
+
+/// Put a regional jurisdiction line after the undisputed labels. An occupation
+/// names the peoples' lands where no dated division orients the line.
+fn insert_regional_line(
+    labels: &mut Vec<Label>,
+    line: &str,
+    foreign: bool,
+    local: bool,
+    land: Option<&str>,
+) {
+    let occupation = line.ends_with("occupation") || line.ends_with("claim");
+    if occupation && foreign {
+        return;
+    }
+    let index = labels.partition_point(|(disputed, _, _)| !disputed);
+    let land = land.filter(|_| occupation && (!local || index == 0));
+    labels.splice(
+        index..index,
+        land.into_iter()
+            .chain(line.split(" · "))
+            .map(|name| (false, std::cmp::Reverse(2), name.to_owned())),
+    );
+}
+
 fn labelled(s: &str, approximate: bool, disputed: bool) -> String {
     match (approximate, disputed) {
         (true, true) => format!("{s} (disputed, approximate date)"),
@@ -508,8 +658,11 @@ impl CaptionTile {
         } else {
             None
         };
+        let occupied = regional_label.is_some();
+        let foreign = foreign_rule(named.iter().map(|(r, _)| *r), year);
         let mut labels: Vec<_> = named
             .into_iter()
+            .filter(|(r, _)| beside_occupation(r, occupied, foreign, local, year))
             .filter(|(r, _)| {
                 r.disputed
                     || r.level == 2
@@ -544,12 +697,8 @@ impl CaptionTile {
         }
         labels.sort();
         if let Some(line) = regional_label {
-            let index = labels.partition_point(|(disputed, _, _)| !disputed);
-            labels.splice(
-                index..index,
-                line.split(" · ")
-                    .map(|name| (false, std::cmp::Reverse(2), name.to_owned())),
-            );
+            let land = regional::land(lon, lat, year);
+            insert_regional_line(&mut labels, line, foreign, local, land);
         }
         let place = self
             .places
@@ -561,7 +710,10 @@ impl CaptionTile {
                 (km <= p.radius_km).then_some((km, p))
             })
             .min_by(|(a, _), (b, _)| a.total_cmp(b))
-            .and_then(|(_, p)| Some(labelled(name(&p.names, lang)?, p.approximate, false)));
+            .and_then(|(_, p)| {
+                let n = place_name(name(&p.names, lang)?, in_siberia, lang);
+                Some(labelled(&n, p.approximate, false))
+            });
         // Hawaiʻi keeps its own state and country wording. Add the
         // survey's county in front, as for the other states.
         let replaced_county = replacement
@@ -748,27 +900,111 @@ mod tests {
         for (lon, lat, year, expected) in [
             (68.52, 58.15, 1526., "Khanate of Sibir"),
             (68.52, 58.15, 1585., "Khanate of Sibir · Russian conquest"),
-            (68.52, 58.15, 1600., "Tsardom of Russia"),
+            (
+                68.52,
+                58.15,
+                1600.,
+                "Siberian Tatar lands · Russian occupation",
+            ),
             (84.95, 56.49, 1600., ""),
-            (84.95, 56.49, 1604., "Tsardom of Russia"),
+            (
+                84.95,
+                56.49,
+                1604.,
+                "Tom Tatar and Selkup lands · Russian occupation",
+            ),
             (129.73, 62.03, 1631., ""),
-            (129.73, 62.03, 1632., "Tsardom of Russia"),
+            (129.73, 62.03, 1632., "Sakha lands · Russian occupation"),
+            (129.73, 62.03, 1857., "Yakutsk Oblast · Russian occupation"),
+            (129.73, 62.03, 1929., "Yakut ASSR · Soviet occupation"),
+            (
+                129.73,
+                62.03,
+                1991.,
+                "Yakutskaya-Sakha SSR · Soviet occupation",
+            ),
             (104.3, 52.29, 1650., ""),
-            (104.3, 52.29, 1700., "Tsardom of Russia"),
-            (104.3, 52.29, 1776., "Russian Empire"),
-            (158.65, 53.04, 1700., "Tsardom of Russia"),
+            (104.3, 52.29, 1700., "Buryaad lands · Russian occupation"),
+            (104.3, 52.29, 1776., "Buryaad lands · Russian occupation"),
+            (158.65, 53.04, 1700., "Itelmen lands · Russian occupation"),
             (131.89, 43.12, 1776., "Qing"),
             (131.89, 43.12, 1860.85, "Qing"),
-            (131.89, 43.12, 1860.9, "Russian Empire"),
+            (131.89, 43.12, 1860.9, "Udege lands · Russian occupation"),
+            (131.89, 43.12, 2026., "Primorsky Krai · Russian occupation"),
             (177.51, 64.73, 1776., ""),
-            (-169.81, 66.16, 1800., "Russian Empire (claim)"),
-            (142.95, 53.59, 1880., "Russian Empire"),
-            (142.95, 53.59, 1910., "Russian Empire"),
+            (
+                -169.81,
+                66.16,
+                1800.,
+                "Yupik and Luoravetlan lands · Russian claim",
+            ),
+            (94.45, 51.72, 1929., "Tuvan People's Republic"),
+            (94.45, 51.72, 1991., "Tuvan SSR · Soviet occupation"),
+            (53., 67.64, 1526., "Nenets lands · Russian occupation"),
+            (
+                142.95,
+                53.59,
+                1880.,
+                "Nivkh and Uilta lands · Russian occupation",
+            ),
+            (
+                142.95,
+                53.59,
+                1910.,
+                "Nivkh and Uilta lands · Russian occupation",
+            ),
+            // Japan held northern Sakhalin from 1920 to 1925.
+            (
+                142.95,
+                53.59,
+                1922.,
+                "Far Eastern Republic · Empire of Japan",
+            ),
             (
                 142.74,
                 46.96,
                 1910.,
                 "Karafuto Prefecture · Empire of Japan",
+            ),
+            (
+                142.74,
+                46.96,
+                1991.,
+                "Southern Sakhalin · Soviet occupation",
+            ),
+            (145.86, 44.03, 2026., "Kuril Islands · Russian occupation"),
+            // The Volga, the Urals and the North Caucasus.
+            (49.12, 55.79, 1526., "Khanate of Qazan"),
+            (
+                49.12,
+                55.79,
+                1776.,
+                "Kazan Governorate · Russian occupation",
+            ),
+            (49.12, 55.79, 1929., "Tatar ASSR · Soviet occupation"),
+            (48.04, 46.35, 1526., "Khanate of Astrakhan"),
+            (48.04, 46.35, 2026., "Astrakhan Oblast · Russian occupation"),
+            (55.97, 54.74, 1929., "Bashkir ASSR · Soviet occupation"),
+            (
+                44.26,
+                46.31,
+                1776.,
+                "Astrakhan Governorate · Russian occupation",
+            ),
+            (50.84, 61.67, 1526., "Komi lands · Russian occupation"),
+            (43.6, 43.49, 1857., "Circassia"),
+            (
+                43.6,
+                43.49,
+                2026.,
+                "Kabardino-Balkarian Republic · Russian occupation",
+            ),
+            (45.69, 43.32, 1929., "Chechen AO · Soviet occupation"),
+            (
+                47.5,
+                42.98,
+                1857.,
+                "Dagestani peoples' lands · Russian occupation",
             ),
         ] {
             assert_eq!(
@@ -777,8 +1013,51 @@ mod tests {
                 "{lon} {lat} {year}"
             );
         }
+        // Seen from high up the peoples' lands lead.
+        assert_eq!(
+            jurisdictions(129.73, 62.03, 2026., false),
+            "Sakha lands · Russian occupation"
+        );
+        assert_eq!(
+            jurisdictions(129.73, 62.03, 1929., false),
+            "Sakha lands · Soviet occupation"
+        );
+        assert_eq!(
+            jurisdictions(49.12, 55.79, 2026., false),
+            "Tatar lands · Russian occupation"
+        );
+        // Moscow's own lands keep the survey's country.
+        assert!(!jurisdictions(37.617, 55.755, 1776., false).contains("occupation"));
         assert!(has_regional_history(129.73, 62.03, 1632.));
         assert!(!has_regional_history(129.73, 62.03, 1631.));
+    }
+
+    #[test]
+    fn siberian_towns_with_only_a_russian_name_read_in_latin_letters() {
+        for (cyrillic, roman) in [
+            ("Красноярск", "Krasnoyarsk"),
+            ("Владивосток", "Vladivostok"),
+            ("Новосибирск", "Novosibirsk"),
+            ("Ново-Николаевск", "Novo-Nikolayevsk"),
+            ("Якутск", "Yakutsk"),
+            ("Ербогачён", "Yerbogachën"),
+            ("Щучье", "Shchuchye"),
+            ("Имән-ҡала", "Imän-qala"),
+            ("Kyzyl", "Kyzyl"),
+        ] {
+            assert_eq!(latin(cyrillic), roman);
+        }
+        let (lon, lat) = (92.85, 56.01);
+        let (x, y) = cell(lon, lat);
+        let tile = CaptionTile::decode(&map_pack(&format!("{x}-{y}.opm"))).unwrap();
+        assert_eq!(
+            tile.at(lon, lat, 2026., "en", true).place.as_deref(),
+            Some("Krasnoyarsk")
+        );
+        assert_eq!(
+            tile.at(lon, lat, 2026., "ru", true).place.as_deref(),
+            Some("Красноярск")
+        );
     }
 
     #[test]

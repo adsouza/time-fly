@@ -576,17 +576,50 @@ mod tests {
         for (point, expected) in [
             ((37.617, 55.755), "Tverskoy District · Moscow · Russia"),
             ((37.45, 55.89), "Moscow Oblast · Russia"),
-            ((49.12, 55.79), "Republic of Tatarstan · Russia"),
-            ((129.73, 62.03), "Republic of Sakha · Russia"),
-            ((131.89, 43.12), "Primorsky Krai · Russia"),
-            ((132.93, 48.8), "Jewish Autonomous Oblast · Russia"),
-            ((-169.81, 66.16), "Chukotka Autonomous Okrug · Russia"),
-            ((53., 67.64), "Nenets Autonomous Okrug · Russia"),
-            ((66.6, 66.53), "Yamalo-Nenets Autonomous Okrug · Russia"),
-            ((69.02, 61.), "Khanty-Mansi Autonomous Okrug–Yugra · Russia"),
         ] {
             assert_eq!(at(point, 2026., true), expected, "{point:?}");
             assert_eq!(at(point, 2026., false), "Russia", "{point:?}");
+        }
+        // In the lands taken from 1551 on (the Volga and Urals, Siberia, the
+        // Far East and the North Caucasus) the federal subject stays and the
+        // occupation takes the country's slot. From high up the peoples' lands lead.
+        for (point, subject, lands) in [
+            ((49.12, 55.79), "Republic of Tatarstan", "Tatar lands"),
+            (
+                (45.69, 43.32),
+                "Chechen Republic",
+                "Nokhchi and Ghalghai lands",
+            ),
+            ((129.73, 62.03), "Republic of Sakha", "Sakha lands"),
+            ((131.89, 43.12), "Primorsky Krai", "Udege lands"),
+            ((132.93, 48.8), "Jewish Autonomous Oblast", "Nanai lands"),
+            (
+                (-169.81, 66.16),
+                "Chukotka Autonomous Okrug",
+                "Yupik and Luoravetlan lands",
+            ),
+            ((53., 67.64), "Nenets Autonomous Okrug", "Nenets lands"),
+            (
+                (66.6, 66.53),
+                "Yamalo-Nenets Autonomous Okrug",
+                "Nenets lands",
+            ),
+            (
+                (69.02, 61.),
+                "Khanty-Mansi Autonomous Okrug–Yugra",
+                "Khanty lands",
+            ),
+        ] {
+            assert_eq!(
+                at(point, 2026., true),
+                format!("{subject} · Russian occupation"),
+                "{point:?}"
+            );
+            assert_eq!(
+                at(point, 2026., false),
+                format!("{lands} · Russian occupation"),
+                "{point:?}"
+            );
         }
         let moscow = tile(37.617, 55.755);
         assert_eq!(
@@ -613,7 +646,11 @@ mod tests {
         );
         assert_eq!(
             at((69.02, 61.), 2002., true),
-            "Khanty-Mansi Autonomous Okrug · Russia"
+            "Khanty-Mansi Autonomous Okrug · Russian occupation"
+        );
+        assert_eq!(
+            at((69.02, 61.), 1991., true),
+            "Khanty-Mansi Autonomous Okrug · Soviet occupation"
         );
         assert_eq!(
             at((34.1, 44.95), 2026., true),

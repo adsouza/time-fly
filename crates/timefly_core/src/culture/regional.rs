@@ -1,8 +1,12 @@
 //! Local flight captions and the stages of Russian expansion. The outlines
 //! describe neighbourhoods of river basins, not borders of Indigenous nations.
+//! In the lands Russia took (the Volga and Urals, Siberia, the Far East and the
+//! North Caucasus) the peoples' captions run on to the present, and the political
+//! line reads as an occupation from each area's takeover.
 //! See data/culture/political/README.md for the date and source conventions.
 
 use super::political::{Ring, within};
+use super::territories::date;
 use serde::Deserialize;
 use std::sync::LazyLock;
 
@@ -31,6 +35,9 @@ struct District<'a> {
     #[serde(borrow)]
     periods: Vec<(u16, &'a str)>,
     frontier: Option<Frontier>,
+    /// The peoples' lands, for the political line seen from high up.
+    #[serde(default)]
+    land: Option<&'a str>,
 }
 
 // Reuse the same point-in-polygon convention as the survey tiles.
@@ -42,11 +49,20 @@ pub(super) fn outline<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Ring, D:
         .collect())
 }
 
+/// Siberia and the Far East, then the Volga, Ural and North Caucasus lands
+/// taken from 1551 to 1864.
 static SIBERIA: LazyLock<Vec<District>> = LazyLock::new(|| {
-    serde_json::from_str(include_str!(
+    let mut districts: Vec<District> = serde_json::from_str(include_str!(
         "../../../../data/culture/political/siberia.json"
     ))
-    .expect("Siberian caption districts")
+    .expect("Siberian caption districts");
+    districts.extend(
+        serde_json::from_str::<Vec<District>>(include_str!(
+            "../../../../data/culture/political/volga-ural.json"
+        ))
+        .expect("Volga and Ural caption districts"),
+    );
+    districts
 });
 static AMERICA: LazyLock<Vec<District>> = LazyLock::new(|| {
     serde_json::from_str(include_str!(
@@ -56,9 +72,9 @@ static AMERICA: LazyLock<Vec<District>> = LazyLock::new(|| {
 });
 
 fn district(lon: f64, lat: f64, year: f64) -> Option<&'static District<'static>> {
-    let (areas, x) = if (42.0..=77.0).contains(&lat)
-        && (60.0..=191.0).contains(&lon.rem_euclid(360.))
-        && (700.0..1917.0).contains(&year)
+    let (areas, x) = if (41.0..=77.0).contains(&lat)
+        && (36.5..=191.0).contains(&lon.rem_euclid(360.))
+        && year >= 700.
     {
         // Keep both shores of the Chukchi Peninsula together.
         (&*SIBERIA, lon.rem_euclid(360.))
@@ -85,8 +101,13 @@ pub(super) fn arrival(lon: f64, lat: f64, year: f64) -> Option<&'static str> {
     Some(text)
 }
 
+/// The peoples' lands around a Siberian place, as the political line names them.
+pub(super) fn land(lon: f64, lat: f64, year: f64) -> Option<&'static str> {
+    district(lon, lat, year)?.land
+}
+
 pub(super) fn frontier(lon: f64, lat: f64, year: f64) -> Option<Frontier> {
-    if !(1495.0..1917.0).contains(&year) {
+    if year < 1495. {
         return None;
     }
     let frontier = district(lon, lat, year)?.frontier?;
@@ -102,7 +123,9 @@ pub(super) fn frontier(lon: f64, lat: f64, year: f64) -> Option<Frontier> {
 
 impl Frontier {
     /// The early stages represent a regional foothold. A post did not confer
-    /// sovereignty over all the communities along a river.
+    /// sovereignty over all the communities along a river. From the foothold
+    /// on, the line reads as an occupation: Russian under the tsars and since
+    /// the Soviet Union's end, Soviet in between.
     pub(super) fn jurisdiction(self, year: f64) -> Option<&'static str> {
         use TreatyArea::*;
         let start = match self {
@@ -113,18 +136,29 @@ impl Frontier {
             }
             Self::Special(Sibir) => 1598.,
             Self::Special(Transbaikalia) => 1689.,
-            Self::Special(Tuva) => {
-                return (year >= 1914.).then_some("Uryankhay Krai · Russian protectorate");
+            Self::Special(Tuva) if year < 1914. => return None,
+            Self::Special(Tuva) if year < date(1921, 8, 14) => {
+                return Some("Uryankhay Krai · Russian protectorate");
             }
-            Self::Special(Chukotka) => return (year >= 1778.).then_some("Russian Empire (claim)"),
+            // The Tuvan People's Republic keeps its survey record until annexation.
+            Self::Special(Tuva) => date(1944, 10, 11),
+            Self::Special(Chukotka) if year < 1778. => return None,
+            Self::Special(Chukotka) if year < SOVIET => return Some("Russian claim"),
+            Self::Special(Chukotka) => SOVIET,
             Self::Special(Amur) => 1858. + 147. / 365.,
             Self::Special(Primorye) => 1860. + 318. / 366.,
             Self::Special(Sakhalin) => 1875.,
         };
         match year {
             y if y < start => None,
-            ..1721.0 => Some("Tsardom of Russia"),
-            _ => Some("Russian Empire"),
+            y if y < SOVIET => Some("Russian occupation"),
+            y if y < RUSSIA => Some("Soviet occupation"),
+            _ => Some("Russian occupation"),
         }
     }
 }
+
+/// The Soviet Union's founding treaty, and the day after its dissolution
+/// (the date the survey's modern Russia record starts).
+const SOVIET: f64 = date(1922, 12, 30);
+const RUSSIA: f64 = date(1991, 12, 26);
