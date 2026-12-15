@@ -219,6 +219,58 @@ fn read_key(r: &mut Reader) -> Result<Option<GridKey>, GridDecodeError> {
     }
 }
 
+fn flag(r: &mut Reader) -> Result<bool, GridDecodeError> {
+    match r.u8()? {
+        0 => Ok(false),
+        1 => Ok(true),
+        _ => Err(GridDecodeError::Invalid("option tag")),
+    }
+}
+
+/// A [`ToWorker::Pass`]'s request, after its tag.
+fn read_pass(r: &mut Reader) -> Result<PassRequest, GridDecodeError> {
+    let age = YearsBp(r.f64()?);
+    let sizes = LatticeSizes {
+        recent_n: r.u32()?,
+        deep_n: r.u32()?,
+    };
+    let overview = read_key(r)?;
+    let frames = read_keys(r)?;
+    let climate = if flag(r)? {
+        Some(([r.u32()?, r.u32()?], r.f64()?))
+    } else {
+        None
+    };
+    Ok(PassRequest {
+        age,
+        sizes,
+        overview,
+        frames,
+        climate,
+        climate_today: read_key(r)?,
+        table: read_table(r)?,
+        send_back: flag(r)?,
+    })
+}
+
+/// A [`FromWorker::PassDone`], after its tag.
+fn read_pass_done(r: &mut Reader) -> Result<FromWorker, GridDecodeError> {
+    let age = YearsBp(r.f64()?);
+    let error = read_opt_str(r)?;
+    let ms = r.f64()?;
+    let era = if flag(r)? {
+        Some(Arc::new(EraHydrology::read(r)?))
+    } else {
+        None
+    };
+    Ok(FromWorker::PassDone {
+        age,
+        error,
+        ms,
+        era,
+    })
+}
+
 fn write_keys(w: &mut Writer, keys: &[Option<GridKey>]) {
     w.len(keys.len());
     for &k in keys {
@@ -551,13 +603,6 @@ impl ToWorker {
     pub fn from_bytes(bytes: &[u8]) -> Result<ToWorker, GridDecodeError> {
         let (mut r, tag) = open(bytes)?;
         let r = &mut r;
-        let flag = |r: &mut Reader| -> Result<bool, GridDecodeError> {
-            match r.u8()? {
-                0 => Ok(false),
-                1 => Ok(true),
-                _ => Err(GridDecodeError::Invalid("option tag")),
-            }
-        };
         let message = match tag {
             SETUP => {
                 let n = r.len(13)?;
@@ -589,33 +634,7 @@ impl ToWorker {
                 let drop = (0..n).map(|_| r.u32()).collect::<Result<_, _>>()?;
                 ToWorker::Grids { put, drop }
             }
-            PASS => {
-                let age = YearsBp(r.f64()?);
-                let sizes = LatticeSizes {
-                    recent_n: r.u32()?,
-                    deep_n: r.u32()?,
-                };
-                let overview = read_key(r)?;
-                let frames = read_keys(r)?;
-                let climate = if flag(r)? {
-                    Some(([r.u32()?, r.u32()?], r.f64()?))
-                } else {
-                    None
-                };
-                let climate_today = read_key(r)?;
-                let table = read_table(r)?;
-                let send_back = flag(r)?;
-                ToWorker::Pass(PassRequest {
-                    age,
-                    sizes,
-                    overview,
-                    frames,
-                    climate,
-                    climate_today,
-                    table,
-                    send_back,
-                })
-            }
+            PASS => ToWorker::Pass(read_pass(r)?),
             KEEP_ERAS => {
                 let n = r.len(8)?;
                 ToWorker::KeepEras(
@@ -768,16 +787,7 @@ impl FromWorker {
         let message = match tag {
             READY => FromWorker::Ready,
             SETUP_FAILED => FromWorker::SetupFailed(r.string()?),
-            PASS_DONE => FromWorker::PassDone {
-                age: YearsBp(r.f64()?),
-                error: read_opt_str(r)?,
-                ms: r.f64()?,
-                era: match r.u8()? {
-                    0 => None,
-                    1 => Some(Arc::new(EraHydrology::read(r)?)),
-                    _ => return Err(GridDecodeError::Invalid("option tag")),
-                },
-            },
+            PASS_DONE => read_pass_done(r)?,
             DONE => {
                 let id = r.u32()?;
                 let n = r.len(1)?;

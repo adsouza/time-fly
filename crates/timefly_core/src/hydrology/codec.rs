@@ -98,76 +98,17 @@ impl EraHydrology {
         }
         let age = YearsBp(r.f64()?);
         let lattice = CubeLattice { n: r.u32()? };
-        let n = r.len(57)?;
-        let mut lakes = Vec::with_capacity(n);
-        for _ in 0..n {
-            lakes.push(Lake {
-                level_m: r.f32()?,
-                spill_m: r.f32()?,
-                kind: match r.u8()? {
-                    0 => LakeKind::Open,
-                    1 => LakeKind::Terminal,
-                    2 => LakeKind::Data,
-                    _ => return Err(GridDecodeError::Invalid("lake kind")),
-                },
-                inflow_m3s: r.f64()?,
-                evaporation_m3s: r.f64()?,
-                outflow_m3s: r.f64()?,
-                area_km2: r.f64()?,
-                exit: r.u32()?,
-                surplus_m3s: r.f64()?,
-            });
-        }
+        let lakes = read_list(r, 57, read_lake)?;
         let rivers = RiverGraph::read(r)?;
-        let data_lakes = match r.u8()? {
-            0 => false,
-            1 => true,
-            _ => return Err(GridDecodeError::Invalid("data lakes")),
-        };
-        let n = r.len(4)?;
-        let mut unplaced_lake_levels = Vec::with_capacity(n);
-        for _ in 0..n {
-            unplaced_lake_levels.push(r.string()?);
-        }
+        let data_lakes = read_flag(r, "data lakes")?;
+        let unplaced_lake_levels = read_list(r, 4, read_string)?;
         let n = r.len(2)?;
-        let coast = r
-            .take(n * 2)?
-            .as_chunks::<2>()
-            .0
-            .iter()
-            .map(|c| u16::from_le_bytes(*c))
-            .collect();
+        let coast = read_u16s(r.take(n * 2)?);
         let ocean = r.u64s()?;
-        let n = r.len(8)?;
-        let mut lake_nodes = Vec::with_capacity(n);
-        for _ in 0..n {
-            let node = r.u32()?;
-            let [lake, shore_steps] = r
-                .take(4)?
-                .as_chunks::<2>()
-                .0
-                .iter()
-                .map(|c| u16::from_le_bytes(*c))
-                .collect::<Vec<_>>()
-                .try_into()
-                .expect("two u16s");
-            lake_nodes.push(LakeNode {
-                node,
-                lake,
-                shore_steps,
-            });
-        }
-        let n = r.len(28)?;
-        let mut anchors = Vec::with_capacity(n);
-        for _ in 0..n {
-            anchors.push((r.u32()?, [r.f64()?, r.f64()?, r.f64()?]));
-        }
+        let lake_nodes = read_list(r, 8, read_lake_node)?;
+        let anchors = read_list(r, 28, read_anchor)?;
         let basin_routed = r.u32s()?;
-        let n = r.len(8)?;
-        let mut course_cycle_cuts = Vec::with_capacity(n);
-        for _ in 0..n {
-            course_cycle_cuts.push((r.u32()?, r.u32()?));
-        }
+        let course_cycle_cuts = read_list(r, 8, read_cut)?;
         Ok(EraHydrology {
             age,
             lattice,
@@ -185,4 +126,76 @@ impl EraHydrology {
             inlets: Default::default(),
         })
     }
+}
+
+/// A count, then that many items of at least `each` bytes, each read by `item`.
+fn read_list<T>(
+    r: &mut Reader,
+    each: usize,
+    item: fn(&mut Reader) -> Result<T, GridDecodeError>,
+) -> Result<Vec<T>, GridDecodeError> {
+    let n = r.len(each)?;
+    let mut out = Vec::with_capacity(n);
+    for _ in 0..n {
+        out.push(item(r)?);
+    }
+    Ok(out)
+}
+
+fn read_flag(r: &mut Reader, what: &'static str) -> Result<bool, GridDecodeError> {
+    match r.u8()? {
+        0 => Ok(false),
+        1 => Ok(true),
+        _ => Err(GridDecodeError::Invalid(what)),
+    }
+}
+
+fn read_u16s(bytes: &[u8]) -> Vec<u16> {
+    bytes
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|c| u16::from_le_bytes(*c))
+        .collect()
+}
+
+fn read_lake(r: &mut Reader) -> Result<Lake, GridDecodeError> {
+    Ok(Lake {
+        level_m: r.f32()?,
+        spill_m: r.f32()?,
+        kind: match r.u8()? {
+            0 => LakeKind::Open,
+            1 => LakeKind::Terminal,
+            2 => LakeKind::Data,
+            _ => return Err(GridDecodeError::Invalid("lake kind")),
+        },
+        inflow_m3s: r.f64()?,
+        evaporation_m3s: r.f64()?,
+        outflow_m3s: r.f64()?,
+        area_km2: r.f64()?,
+        exit: r.u32()?,
+        surplus_m3s: r.f64()?,
+    })
+}
+
+fn read_lake_node(r: &mut Reader) -> Result<LakeNode, GridDecodeError> {
+    let node = r.u32()?;
+    let [lake, shore_steps] = read_u16s(r.take(4)?).try_into().expect("two u16s");
+    Ok(LakeNode {
+        node,
+        lake,
+        shore_steps,
+    })
+}
+
+fn read_anchor(r: &mut Reader) -> Result<(u32, [f64; 3]), GridDecodeError> {
+    Ok((r.u32()?, [r.f64()?, r.f64()?, r.f64()?]))
+}
+
+fn read_cut(r: &mut Reader) -> Result<(u32, u32), GridDecodeError> {
+    Ok((r.u32()?, r.u32()?))
+}
+
+fn read_string(r: &mut Reader) -> Result<String, GridDecodeError> {
+    r.string()
 }
