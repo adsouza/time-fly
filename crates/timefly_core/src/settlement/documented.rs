@@ -86,7 +86,7 @@ impl DocumentedSite {
     }
 
     /// Whether it is a chosen city (M6, O11): laid out on the Harappan cities' plan
-    /// ([`super::city`]) until then.
+    /// ([`super::city::harappan`]) until then.
     pub fn city(&self) -> bool {
         !self.gazetteer() && self.layout_area_ha() >= CITY_HA
     }

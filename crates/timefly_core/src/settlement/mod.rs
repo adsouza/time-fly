@@ -34,25 +34,16 @@ pub mod city;
 pub mod contact;
 pub mod coverage;
 pub mod documented;
-pub mod fabric;
 pub mod farms;
 pub mod field;
-pub mod footprint;
-pub mod ghsl;
 pub mod layout;
-pub mod mapped_playgrounds;
 mod ohm;
 pub mod params;
-pub mod perimeter;
-pub mod playgrounds;
 pub mod recorded;
 pub mod sites;
-pub mod skyline;
 pub mod south_asia;
 pub mod styles;
-pub mod survey;
 pub mod temple_town;
-pub mod walls;
 
 #[cfg(test)]
 mod tests;
@@ -183,10 +174,10 @@ pub enum SiteOrigin {
     Lattice(LatticeCell),
     /// The index of a documented site in [`SiteInputs::documented`].
     Documented(usize),
-    /// A district of a chosen skyline ([`skyline`]).
-    Skyline(skyline::District),
-    /// A district of a recorded city's fabric ([`fabric`]).
-    Fabric(fabric::District),
+    /// A district of a chosen skyline ([`city::skyline`]).
+    Skyline(city::SkylineDistrict),
+    /// A district of a recorded city's fabric ([`city::fabric`]).
+    Fabric(city::FabricDistrict),
 }
 
 /// One settlement.

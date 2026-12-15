@@ -28,7 +28,7 @@ the same way.
 
 Output: the TFL1 layout `timefly_core::landmarks::lines::Sections::parse` reads, every section
 of era City (8) with the wall's build and its year built. The game matches sections to entries
-by their box (`timefly_core::settlement::walls`).
+by their box (`timefly_core::settlement::city::walls`).
 """
 
 import json

@@ -1613,7 +1613,7 @@ fn region_grid_with_water(
 #[test]
 #[ignore = "needs the real bake and tiles under assets/"]
 fn ancient_towns_build_at_their_archaeological_sites() {
-    use timefly_core::settlement::{fabric, footprint};
+    use timefly_core::settlement::city::{fabric, footprint};
     for (name, lat, lon, year) in [
         ("Maidanetske", 48.8072, 30.6849, -3749),
         ("Bibracte", 46.923, 4.039, -49),
@@ -1675,8 +1675,9 @@ fn ancient_towns_build_at_their_archaeological_sites() {
 fn jericho_moves_between_the_tell_wadi_qelt_and_the_modern_oasis() {
     use timefly_core::culture::{Chronology, Regions};
     use timefly_core::landuse::{Arrival, LandUseSteps, sample};
+    use timefly_core::settlement::city::footprint;
     use timefly_core::settlement::{
-        Kits, SiteInputs, SiteOrigin, SiteTile, first_farming, footprint, shipped_sites, sites_in,
+        Kits, SiteInputs, SiteOrigin, SiteTile, first_farming, shipped_sites, sites_in,
     };
     for (ka, lat, lon) in [
         (10., 31.871, 35.4441),
@@ -1734,7 +1735,7 @@ fn jericho_moves_between_the_tell_wadi_qelt_and_the_modern_oasis() {
 #[test]
 #[ignore = "needs the real bake and tiles under assets/"]
 fn metro_chronology_places_districts_at_the_occupied_site() {
-    use timefly_core::settlement::{fabric, footprint};
+    use timefly_core::settlement::city::{fabric, footprint};
 
     for (name, lat, lon, year, expected) in [
         ("Brasilia", -15.77972, -47.92972, 1929, false),

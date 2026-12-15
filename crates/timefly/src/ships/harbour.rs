@@ -140,7 +140,7 @@ fn first_fit(
     vessels: &[usize],
     count: u32,
     mapped: bool,
-    decks: &[&timefly_core::settlement::survey::SurveyGround],
+    decks: &[&timefly_core::settlement::city::survey::SurveyGround],
 ) -> Option<(usize, Vec<Berth>)> {
     let all = shipped_vessels();
     vessels.iter().find_map(|&v| {

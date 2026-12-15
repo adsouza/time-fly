@@ -49,17 +49,17 @@ use std::borrow::Cow;
 
 use std::sync::OnceLock;
 
-use super::layout::{
-    Building, FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, FORM_STEPPED, Layout,
-    MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MATERIAL_REED, OrientedRect,
-};
 use super::perimeter;
-use super::sites::seed_unit_at;
-use super::{Kits, Setting, Site, SiteOrigin, Style, Tier};
 use crate::deep_time::{CalendarYear, YearsBp};
 use crate::geo::{RenderDir, geo_to_render, latlon_to_geo};
 use crate::region::frame::{FrameBasis, RegionFrame};
 use crate::region::noise::hash3;
+use crate::settlement::layout::{
+    Building, FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, FORM_STEPPED, Layout,
+    MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MATERIAL_REED, OrientedRect,
+};
+use crate::settlement::sites::seed_unit_at;
+use crate::settlement::{Kits, Setting, Site, SiteOrigin, Style, Tier};
 use crate::spatial::TileRect;
 
 /// A lot this tall (m) or taller is a tower.
@@ -1164,7 +1164,7 @@ pub fn shipped() -> &'static [Skyline] {
     static DATA: OnceLock<Vec<Skyline>> = OnceLock::new();
     DATA.get_or_init(|| {
         let plans: serde_json::Value =
-            serde_json::from_str(include_str!("../../../../data/culture/skylines.json"))
+            serde_json::from_str(include_str!("../../../../../data/culture/skylines.json"))
                 .expect("the shipped skyline plans");
         plans["skylines"]
             .as_array()
@@ -2205,7 +2205,7 @@ mod tests {
             }
         }
         // The superblocks' green is over the district's asphalt, whichever is deeper.
-        use super::super::fabric::{STREET_OVER, Surface};
+        use crate::settlement::city::fabric::{STREET_OVER, Surface};
         assert_eq!(green_code() & 0xf, Surface::Greenway as u32);
         assert_ne!(green_code() & STREET_OVER, 0);
         assert_eq!(street_code() & STREET_OVER, 0);

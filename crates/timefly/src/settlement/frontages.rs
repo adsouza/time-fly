@@ -4,14 +4,10 @@
 use bevy::math::DVec2;
 use std::collections::HashMap;
 use std::f64::consts::{FRAC_PI_2, FRAC_PI_4};
-use timefly_core::{
-    region::frame::FrameBasis,
-    settlement::{
-        Building, Layout, Site, SiteCarry, SiteOrigin, Style,
-        layout::{FORM_MOUND, FORM_PALISADE, FORM_SPHERE, OrientedRect},
-        survey::{MappedBlocks, SurveyGround},
-    },
-};
+use timefly_core::region::frame::FrameBasis;
+use timefly_core::settlement::city::survey::{MappedBlocks, SurveyGround};
+use timefly_core::settlement::layout::{FORM_MOUND, FORM_PALISADE, FORM_SPHERE, OrientedRect};
+use timefly_core::settlement::{Building, Layout, Site, SiteCarry, SiteOrigin, Style};
 
 const CELL: f64 = 64.;
 const FRONT_YARD: f64 = 19.;

@@ -122,6 +122,12 @@ These come from the design spec (§19 and §20) and are followed throughout:
 - In the core, `spatial` owns deterministic lattice sampling and `deep_time` owns calendar
   conversion. Vegetation and settlements use the same spatial rules. Maritime owns shore
   geometry and hulls. Settlement decides how many berths a settlement supports.
+- City fabric lives in `settlement::city`: footprints, fabric districts, walls, skylines, GHSL
+  outlines, playgrounds, surveyed ground and the Harappan plan. Every site can be a city
+  district, so the city stays inside `settlement` rather than becoming a context of its own,
+  but the rest of the core reaches it only through the names `city/mod.rs` re-exports
+  (`claims`, `encloses`, `sites_in`, `layout` and a few types). The checker refuses a path
+  into a city module from outside it (`CITY_DOOR`). The city reads the site model freely.
 - `ranges` owns the hand-kept lat/lon boxes with dates that the tables in
   `data/ecology` are made of. The tables say where and when an animal, crop or herd lived;
   the code that reads them decides how often it turns up and where it stands.

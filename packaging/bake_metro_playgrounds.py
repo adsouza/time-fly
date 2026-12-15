@@ -8,7 +8,7 @@ Every OpenStreetMap `leisure=playground` area that Overture's base theme carries
 class `playground`, inside the windows whose present-day buildings the game streams (the
 metro approaches, districts, model, travel and natural surveys of `bake_metro_buildings.py`).
 The game stands a playground in each at the Present stop
-(`crates/timefly_core/src/settlement/mapped_playgrounds.rs`).
+(`crates/timefly_core/src/settlement/city/mapped_playgrounds.rs`).
 
 Each area becomes one rectangle: its minimum rotated rectangle, shrunk about its centre until
 at least `INSIDE` of it lies inside the area, so an L-shaped or ragged outline doesn't push the

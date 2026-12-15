@@ -86,7 +86,7 @@ pub async fn project(spec: &RegionSpec, size_m: f64, checkpoint: &mut impl Check
     let mut chunks = Vec::new();
     for &Frame(w, s, e, n, start, end, offset, len) in index {
         let bounds = [w, s, e, n].map(|v| f64::from(v) * 10.);
-        if !crate::settlement::survey::frame_covers(
+        if !crate::settlement::city::frame_covers(
             &[bounds[0], bounds[1], bounds[2], bounds[3], start, end],
             lat,
             lon,
@@ -115,7 +115,7 @@ pub async fn project(spec: &RegionSpec, size_m: f64, checkpoint: &mut impl Check
         2014.,
         2027.,
     ];
-    if crate::settlement::survey::frame_covers(&bounds, lat, lon, dy, year) {
+    if crate::settlement::city::frame_covers(&bounds, lat, lon, dy, year) {
         let parcels = serde_json::from_str(include_str!(
             "../../../../../data/landuse/newgrange-fields.json"
         ))

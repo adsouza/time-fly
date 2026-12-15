@@ -10,7 +10,7 @@ each independent city in `regional_centres.json`, and each modern metro anchor o
 San Jose, Dubai, Tokyo's far suburbs and the like, which the population tables miss), this
 reads the European Commission JRC's Global Human Settlement Layer built-up surface (GHS-BUILT-S
 R2023A, epoch `<year>`, WGS84 at 3 arcseconds, CC BY 4.0) within REACH_M of its point and
-reduces it to the footprint grid the game lays (`timefly_core::settlement::footprint`):
+reduces it to the footprint grid the game lays (`timefly_core::settlement::city::footprint`):
 
 1. Each 3″ pixel's built share (its built square metres over its area) is binned into
    FINE_M cells of the city's frame (east and south of its point, metres).
@@ -90,7 +90,7 @@ def tile_of(lat, lon):
 
 @traced
 def cell_m_for(hectares):
-    """`timefly_core::settlement::footprint::cell_m_for`."""
+    """`timefly_core::settlement::city::footprint::cell_m_for`."""
     return FINE_M * max(
         1, math.ceil(math.sqrt(hectares * (FINE_M * FINE_M / 1e4) / MAX_CELLS))
     )

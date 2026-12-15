@@ -284,7 +284,7 @@ pub const STEPS: usize = 4;
 const STEP_INSET: f32 = 0.09;
 /// How far a mound's top steps in from its foot on every side (share of the side): about 4 m
 /// and 8 m on Mohenjo-daro's 200 m by 400 m citadel, inside the edge its buildings keep
-/// (`timefly_core::settlement::city::MOUND_EDGE_M`).
+/// (`timefly_core::settlement::city::harappan::MOUND_EDGE_M`).
 pub const MOUND_BATTER: f32 = 0.02;
 
 /// A sphere's facets: sides round, and the latitudes (degrees) of its rings from the flat foot

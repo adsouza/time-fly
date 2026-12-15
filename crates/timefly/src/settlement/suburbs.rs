@@ -3,19 +3,18 @@
 use std::{f64::consts::FRAC_PI_2, sync::LazyLock};
 
 use bevy::math::DVec2;
-use timefly_core::{
-    geo::{geo_to_latlon, render_to_geo},
-    region::{frame::FrameBasis, noise::hash3},
-    settlement::{
-        Building, Layout, OrientedRect, Path, Site, SiteCarry, SiteOrigin,
-        architecture::{Design, brownstone_share},
-        fabric::{District, Surface},
-        layout::{FORM_HOUSE, MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK, MATERIAL_REED},
-        playgrounds::{self, Era, Playground},
-        sites::seed_unit_at,
-        survey::SurveyGround,
-    },
+use timefly_core::geo::{geo_to_latlon, render_to_geo};
+use timefly_core::region::frame::FrameBasis;
+use timefly_core::region::noise::hash3;
+use timefly_core::settlement::architecture::{Design, brownstone_share};
+use timefly_core::settlement::city::fabric::{District, Surface};
+use timefly_core::settlement::city::playgrounds::{self, Era, Playground};
+use timefly_core::settlement::city::survey::SurveyGround;
+use timefly_core::settlement::layout::{
+    FORM_HOUSE, MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK, MATERIAL_REED,
 };
+use timefly_core::settlement::sites::seed_unit_at;
+use timefly_core::settlement::{Building, Layout, OrientedRect, Path, Site, SiteCarry, SiteOrigin};
 
 use super::{
     roads::{surveyed, tile_position},
@@ -367,7 +366,7 @@ impl Infill {
     }
 
     /// The district's playground: a park square to its lanes, near its middle, clear of the
-    /// lanes, the mapped streets and the houses along them ([`timefly_core::settlement::playgrounds`]).
+    /// lanes, the mapped streets and the houses along them ([`timefly_core::settlement::city::playgrounds`]).
     /// Its ground is reserved before the lanes' houses, which keep off it.
     fn park(&mut self, era: Era, yaw: f64) {
         let Some((half, lawn_m)) = playgrounds::fit(era, [1e3, 1e3]) else {
