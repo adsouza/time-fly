@@ -1,0 +1,102 @@
+# Nightly CRAP scores (Change Risk Anti-Patterns: complexity² × (1 − coverage)³ + complexity) for
+# every non-test function, from a coverage run of the workspace's lib and integration tests.
+# Fails when a function not listed in tools/dev/crap-baseline.csv scores over 30, so new
+# untested or tangled code shows up the next morning. The PR-time half of the ratchet (no new
+# function over complexity 30, no listed one more complex than its baseline) runs in ci.yml's
+# lint job, since it needs no coverage. See tools/dev/crap.py.
+#
+# The run page lists the 30 worst; the full table is the `crap-scores` artifact (CSV). The run
+# takes about an hour: a ci-test build with coverage instrumentation, then the tests, which run
+# slower instrumented. Tests that miss a wall-clock settle limit under that load are re-run on
+# their own, so their coverage still counts; a test that fails again doesn't fail this job (ci.yml
+# is where tests gate), but is listed.
+name: crap
+
+on:
+  schedule:
+    - cron: "0 7 * * *" # 02:00 New York
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crap
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: "0"
+
+jobs:
+  crap:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/historical-surveys
+      - uses: ./.github/actions/modern-surveys
+
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
+
+      - name: Rust toolchain (rust-toolchain.toml) with llvm-tools
+        run: rustup toolchain install && rustup component add llvm-tools-preview && rustc --version
+
+      - uses: taiki-e/install-action@cargo-llvm-cov
+
+      - name: rust-code-analysis-cli (cached)
+        uses: actions/cache@v6
+        id: rca
+        with:
+          path: ~/.cargo/bin/rust-code-analysis-cli
+          key: rust-code-analysis-cli-0.0.25-${{ runner.os }}
+      - if: steps.rca.outputs.cache-hit != 'true'
+        working-directory: ${{ runner.temp }}
+        run: cargo install --locked rust-code-analysis-cli --version 0.0.25
+
+      - name: Tests with coverage
+        run: |
+          set -o pipefail
+          cargo llvm-cov --locked --profile ci-test --workspace --lib --tests --no-fail-fast --no-report \
+            2>&1 | tee "$RUNNER_TEMP/tests.log" || true
+
+      - name: Re-run failed tests alone
+        run: |
+          mapfile -t failed < <(sed -n 's/^---- \(.*\) stdout ----$/\1/p' "$RUNNER_TEMP/tests.log" | sort -u)
+          if (( ${#failed[@]} )); then
+            printf 'Re-running %s\n' "${failed[@]}"
+            cargo llvm-cov --locked --profile ci-test --workspace --lib --tests --no-fail-fast --no-report \
+              -- --exact "${failed[@]}" 2>&1 | tee "$RUNNER_TEMP/rerun.log" || true
+            {
+              echo "### Tests that failed in the coverage run"
+              printf -- '- `%s`\n' "${failed[@]}"
+              echo
+              echo "Still failing when re-run alone:"
+              sed -n 's/^---- \(.*\) stdout ----$/- `\1`/p' "$RUNNER_TEMP/rerun.log" | sort -u
+            } >>"$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Coverage report
+        run: cargo llvm-cov report --profile ci-test --lcov --output-path "$RUNNER_TEMP/lcov.info"
+
+      - name: CRAP scores against the baseline
+        run: |
+          python3 tools/dev/crap.py score --lcov "$RUNNER_TEMP/lcov.info" \
+            --csv "$RUNNER_TEMP/crap-scores.csv" --summary "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: crap-scores
+          path: |
+            ${{ runner.temp }}/crap-scores.csv
+            ${{ runner.temp }}/lcov.info
+          if-no-files-found: ignore
