@@ -5,11 +5,11 @@ use timefly_core::fauna::ancient::Ancient;
 /// The dinosaur stops' models, by index in [`super::Models`]: the long-necked
 /// browser (drawn at [`super::SAUROPOD_SCALE`]), a sleeping carnivore, a
 /// fossil skeleton and the two low grazers.
-pub(super) const BROWSER: usize = Ancient::Browser as usize;
-pub(super) const SLEEPER: usize = Ancient::Sleeper as usize;
-pub(super) const BONES: usize = Ancient::Bones as usize;
-pub(super) const HORNED: usize = Ancient::Horned as usize;
-pub(super) const PLATED: usize = Ancient::Plated as usize;
+pub const BROWSER: usize = Ancient::Browser as usize;
+pub const SLEEPER: usize = Ancient::Sleeper as usize;
+pub const BONES: usize = Ancient::Bones as usize;
+pub const HORNED: usize = Ancient::Horned as usize;
+pub const PLATED: usize = Ancient::Plated as usize;
 
 fn legs(body: &mut Builder, dark: &mut Builder, front_height: f32) {
     for side in [-1., 1.] {
@@ -33,7 +33,7 @@ fn legs(body: &mut Builder, dark: &mut Builder, front_height: f32) {
     }
 }
 
-pub(super) fn horned() -> Model {
+pub fn horned() -> Model {
     skinned_all(horned_bare(), coat::Skin::Scales)
 }
 fn horned_bare() -> Model {
@@ -158,7 +158,7 @@ fn plate(b: &mut Builder, base: Vec3, h: f32, side: f32) {
     );
 }
 
-pub(super) fn plated() -> Model {
+pub fn plated() -> Model {
     skinned_all(plated_bare(), coat::Skin::Scales)
 }
 fn plated_bare() -> Model {

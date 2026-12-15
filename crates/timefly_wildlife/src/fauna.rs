@@ -42,7 +42,7 @@ fn shell(b: &mut Builder, centre: V, r: V) {
         }
     }
 }
-pub(super) fn turtle(giant: bool) -> Model {
+pub fn turtle(giant: bool) -> Model {
     let (mut body, mut plates, mut feet, mut head, mut eyes, mut jaw) = (
         Builder::default(),
         Builder::default(),
@@ -136,7 +136,7 @@ pub(super) fn turtle(giant: bool) -> Model {
     ])
 }
 
-pub(super) fn iguana(marine: bool) -> Model {
+pub fn iguana(marine: bool) -> Model {
     let (mut body, mut crest, mut head, mut eyes) = (
         Builder::default(),
         Builder::default(),
@@ -224,7 +224,7 @@ pub(super) fn iguana(marine: bool) -> Model {
 
 /// The pale piping and black shoulder sash follow the same rings as the flanks.
 /// Angles run from the spine down to the belly on each side.
-pub(super) fn giant_anteater() -> Model {
+pub fn giant_anteater() -> Model {
     const GREY: [u8; 3] = [119, 111, 100];
     let v = V::new;
     let mut body = Builder::default();
@@ -388,7 +388,7 @@ pub(super) fn giant_anteater() -> Model {
     ])
 }
 
-pub(super) fn armadillo() -> Model {
+pub fn armadillo() -> Model {
     let (mut armour, mut ridges, mut head, mut eyes) = (
         Builder::default(),
         Builder::default(),
@@ -454,7 +454,7 @@ pub(super) fn armadillo() -> Model {
     ])
 }
 
-pub(super) fn ostrich() -> Model {
+pub fn ostrich() -> Model {
     let (mut feathers, mut white, mut legs, mut head, mut eyes, mut beak) = (
         Builder::default(),
         Builder::default(),
@@ -541,7 +541,7 @@ pub(super) fn ostrich() -> Model {
     ])
 }
 
-pub(super) fn dodo() -> Model {
+pub fn dodo() -> Model {
     let v = V::new;
     let [
         mut body,
@@ -646,7 +646,7 @@ pub(super) fn dodo() -> Model {
 
 use timefly_core::fauna::{dodo_range, galapagos, galapagos_animal, turtle_nesting};
 
-pub(super) fn special(h: &herds::Habitat<'_>, seed: u32) -> Option<(Animal, DVec3, f32)> {
+pub fn special(h: &herds::Habitat<'_>, seed: u32) -> Option<(Animal, DVec3, f32)> {
     let g = &h.view.grid;
     let c = h.centre;
     let id = herds::mix(seed ^ 0xc5a39a27);
@@ -659,7 +659,7 @@ pub(super) fn special(h: &herds::Habitat<'_>, seed: u32) -> Option<(Animal, DVec
     if !dodo && (!g.spec.snapshot.is_recent() || (!gal && !turtle_nesting(lat, lon))) {
         return None;
     }
-    let ground = |p: DVec2| drawn_ground_m(g, &h.view.settings, p.x, p.y, 0);
+    let ground = |p: DVec2| drawn_ground_m(g, h.view.settings, p.x, p.y, 0);
     let dry = |p: DVec2| {
         let w = blended_water(g, p.x, p.y);
         let y = ground(p);
@@ -746,18 +746,19 @@ pub(super) fn special(h: &herds::Habitat<'_>, seed: u32) -> Option<(Animal, DVec
 }
 
 #[cfg(test)]
-pub(super) fn sampled_animals() -> [Animal; 6] {
+pub fn sampled_animals() -> [Animal; 6] {
     use timefly_core::geo::{geo_to_render, latlon_to_geo};
     let encounter =
         |lat: f64, lon: f64, level: f32, slope: f32, x: f64, river: bool, expected: Animal| {
-            let mut view = drinking::tests::bank(level, slope, river);
+            let mut view = crate::test_support::bank(level, slope, river);
             let spec = &mut std::sync::Arc::get_mut(&mut view.grid).unwrap().spec;
             if expected == Dodo {
                 spec.snapshot = timefly_core::deep_time::YearsBp::of_year(1699);
             }
             spec.center = geo_to_render(latlon_to_geo(lat, lon));
+            let land = view.land();
             let habitat = herds::Habitat {
-                view: &view,
+                view: &land,
                 centre: DVec2::new(x, 0.),
                 forest: &[],
                 trees: &[],

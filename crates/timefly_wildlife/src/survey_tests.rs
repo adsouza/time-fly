@@ -1,6 +1,6 @@
 use super::*;
-use crate::scene::PlantView;
-use crate::wildlife::{drinking, model_index};
+use crate::test_support::Bank;
+use crate::{Land, model_index};
 use std::sync::Arc;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::fauna::{Creature, modern::Animal, sightings::Sight};
@@ -8,8 +8,8 @@ use timefly_core::region::biome::BiomeClass;
 use timefly_core::vegetation::kinds::PlantKind;
 
 /// Level dry ground at `age` (the bank fixture with its water drawn down).
-fn ground(age: YearsBp) -> PlantView {
-    let mut v = drinking::tests::bank(120., 0., false);
+fn ground(age: YearsBp) -> Bank {
+    let mut v = crate::test_support::bank(120., 0., false);
     let g = Arc::get_mut(&mut v.grid).unwrap();
     g.spec.snapshot = age;
     for f in [&mut g.inner, &mut g.apron] {
@@ -30,11 +30,11 @@ fn shrub(x: f64, z: f64, height_m: f32, seed: u32) -> Plant {
     }
 }
 
-fn survey<'a>(view: &'a PlantView, plants: &'a [Plant]) -> Survey<'a> {
+fn survey<'a>(view: &'a Land<'a>, plants: &'a [Plant]) -> Survey<'a> {
     Survey {
         habitat: herds::Habitat {
             view,
-            centre: bevy::math::DVec2::ZERO,
+            centre: bevy_math::DVec2::ZERO,
             forest: &[],
             trees: &[],
             cleared: &|_, _| false,
@@ -51,13 +51,15 @@ fn survey<'a>(view: &'a PlantView, plants: &'a [Plant]) -> Survey<'a> {
 
 #[test]
 fn a_tile_with_nothing_to_anchor_stays_empty() {
-    let v = ground(YearsBp(0.));
+    let bank = ground(YearsBp(0.));
+    let v = bank.land();
     assert!(decide(&survey(&v, &[])).is_empty());
 }
 
 #[test]
 fn a_marked_animal_waits_at_its_spot_and_fills_the_tile() {
-    let v = ground(YearsBp(0.));
+    let bank = ground(YearsBp(0.));
+    let v = bank.land();
     let plants = [shrub(5., 5., 1.0, 11), shrub(-6., 2., 1.5, 12)];
     let rhino = Creature::Living(Animal::Rhino);
     let at = DVec3::new(3., 120., 4.);
@@ -87,7 +89,8 @@ fn a_marked_animal_waits_at_its_spot_and_fills_the_tile() {
 
 #[test]
 fn a_colony_tile_always_has_its_penguins() {
-    let v = ground(YearsBp(0.));
+    let bank = ground(YearsBp(0.));
+    let v = bank.land();
     let spot = DVec3::new(-2., 120., 1.);
     let mut s = survey(&v, &[]);
     s.colony = Some(spot);
@@ -104,7 +107,8 @@ fn a_colony_tile_always_has_its_penguins() {
 #[test]
 fn mesozoic_encounters_skip_plants_below_browsing_height() {
     // Ground cover never anchors a dinosaur, and there is no tree to fall back on.
-    let v = ground(YearsBp(150e6));
+    let bank = ground(YearsBp(150e6));
+    let v = bank.land();
     let plants: Vec<_> = (0..20).map(|i| shrub(f64::from(i), 0., 0.5, i)).collect();
     assert!(decide(&survey(&v, &plants)).is_empty());
 }

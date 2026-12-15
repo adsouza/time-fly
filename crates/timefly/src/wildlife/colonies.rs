@@ -59,9 +59,6 @@ pub(super) fn update(
     }
 }
 
-/// Where a colony's groups stand around its spot (m east, m south), each with its companions.
-pub(super) const GROUPS: [(f64, f64); 4] = [(0., 0.), (9., 3.), (-7., 6.), (2., -9.)];
-
 #[cfg(test)]
 mod tests {
     use super::*;

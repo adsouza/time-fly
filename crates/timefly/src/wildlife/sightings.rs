@@ -8,23 +8,12 @@
 use super::*;
 use std::collections::HashMap;
 use std::sync::Arc;
-use timefly_core::fauna::colonies::colony_ground;
+use timefly_core::fauna::has_land_fauna;
 use timefly_core::fauna::modern::Animal;
-use timefly_core::fauna::sightings::{CELL_M, REACH_M, Sight, land_at, sought};
-use timefly_core::fauna::{has_land_fauna, survey_shores};
-use timefly_core::geo::{geo_to_latlon, render_to_geo};
+use timefly_core::fauna::sightings::{CELL_M, REACH_M, Sight};
 use timefly_core::region::REGION_SIZE_M;
 use timefly_core::region::grid::RegionGrid;
-use timefly_core::terrain::blended_water;
-use timefly_core::vegetation::lattice::seed_unit;
-
-/// A rare animal waiting at a spot: which, where (region-local m, on the ground) and its heading.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) struct Sighting {
-    pub sight: Sight,
-    pub at: DVec3,
-    pub yaw: f32,
-}
+pub(crate) use timefly_wildlife::sightings::*;
 
 /// The cells looked at so far in the current region, each with its rare animal, if any.
 #[derive(Resource, Default)]
@@ -147,10 +136,6 @@ const SCORPION: Srgba = Srgba::new(0.88, 0.62, 0.16, 0.95);
 
 /// How many new cells are looked at per frame, nearest first.
 const CELLS_PER_FRAME: usize = 24;
-/// Points tried per side of a cell for the animal's ground.
-const PROBES: u32 = 5;
-/// Shore turtles nest this close above the water (m); bears and walruses haul out higher.
-const TURTLE_TOP_M: f32 = 4.0;
 
 /// Looks at the nearest cells not yet seen, and forgets cells the camera has left behind.
 pub(super) fn update(view: Option<Res<PlantView>>, mut sightings: ResMut<Sightings>) {
@@ -186,144 +171,16 @@ pub(super) fn update(view: Option<Res<PlantView>>, mut sightings: ResMut<Sightin
         .collect();
     todo.sort_unstable_by(|a, b| a.0.total_cmp(&b.0));
     for &(_, cell) in todo.iter().take(CELLS_PER_FRAME) {
-        let found = scan(&view, cell);
+        let found = scan(&land(&view), cell);
         sightings.cells.insert(cell, found);
     }
-}
-
-/// The cell's rare animal, if its roll asks for one and the ground has a place for it.
-fn scan(v: &PlantView, cell: IVec2) -> Option<Sighting> {
-    let roll = herds::mix(
-        0x5167_4a3b
-            ^ (cell.x as u32).wrapping_mul(0x9e37_79b9)
-            ^ (cell.y as u32).wrapping_mul(0x85eb_ca6b),
-    );
-    let corner = cell.as_dvec2() * CELL_M;
-    let mid = corner + DVec2::splat(CELL_M / 2.0);
-    let (lat, lon) = geo_to_latlon(render_to_geo(
-        v.grid.spec.frame().local_to_dir(mid.x, mid.y),
-    ));
-    let yaw = (roll % 628) as f32 * 0.01;
-    let Some(sight) = sought(v.grid.spec.snapshot, lat, lon, roll) else {
-        // Sample one shrub tile well inside the cell, leaving space around its centre
-        // to avoid trunks when the forest streams in. Keep the shore and dune rolls intact.
-        let tile = class_tile_m(SizeClass::Shrub);
-        let jitter = DVec2::new(seed_unit(roll, 0), seed_unit(roll, 1)) - 0.5;
-        let p = (((mid + jitter * (CELL_M - 2. * tile)) / tile).floor() + 0.5) * tile;
-        if survey_shores(v.grid.spec.snapshot)
-            && seed_unit(roll, 9) < 0.25
-            && let Some(s) = island(&herds::Habitat {
-                view: v,
-                centre: p,
-                forest: &[],
-                trees: &[],
-                cleared: &|_, _| false,
-            })
-        {
-            return Some(s);
-        }
-        let creature = land_at(&v.grid, p.x, p.y, herds::mix(roll))?;
-        return place(v, Sight::Land(creature), p, yaw);
-    };
-    let step = CELL_M / f64::from(PROBES);
-    (0..PROBES * PROBES).find_map(|k| {
-        let jitter = herds::mix(roll.wrapping_add(k));
-        let p = corner
-            + DVec2::new(
-                (f64::from(k % PROBES) + 0.2 + (jitter % 600) as f64 * 0.001) * step,
-                (f64::from(k / PROBES) + 0.2 + ((jitter >> 12) % 600) as f64 * 0.001) * step,
-            );
-        place(v, sight, p, yaw)
-    })
-}
-
-/// Reuse the island survey's dates, altitude bands and coastal ground checks, including
-/// marine iguanas right at the water's edge. The seed stays fixed when trunks stream in.
-fn island(h: &herds::Habitat) -> Option<Sighting> {
-    let seed = herds::mix(h.centre.x as i32 as u32 ^ (h.centre.y as i32 as u32).rotate_left(16));
-    let (animal, at, yaw) = fauna::special(h, seed)?;
-    if animal == Animal::Turtle {
-        return None; // Nesting turtles already have their own shore survey.
-    }
-    Some(Sighting {
-        sight: Sight::Land(Creature::Living(animal)),
-        at,
-        yaw,
-    })
-}
-
-/// Where at `p` the animal of `sight` stands, if the ground there suits it.
-fn place(v: &PlantView, sight: Sight, p: DVec2, yaw: f32) -> Option<Sighting> {
-    let g = &v.grid;
-    let (at, yaw) = match sight {
-        Sight::Land(creature) => {
-            let ground = |q: DVec2| f64::from(drawn_ground_m(g, &v.settings, q.x, q.y, 0));
-            let h = ground(p);
-            let kind = model_index(creature);
-            let (rear, front, width, tolerance) = stance_bounds(kind);
-            let scale = f64::from(animal_scale(kind));
-            let axis = marks::heading(yaw, 0).xz();
-            if near_drawn_water(g, p.x, p.y)
-                || [rear, front].into_iter().any(|x| {
-                    [-width, width].into_iter().any(|z| {
-                        let foot = p + (axis * f64::from(x) + axis.perp() * f64::from(z)) * scale;
-                        (ground(foot) - h).abs() > tolerance
-                    })
-                })
-            {
-                return None;
-            }
-            (DVec3::new(p.x, h, p.y), yaw)
-        }
-        Sight::Shore(animal) => {
-            let top = if animal == Animal::Turtle {
-                TURTLE_TOP_M
-            } else {
-                modern::shore_top_m(animal)
-            };
-            // The sloping shore a colony accepts: steep Arctic coasts leave few level spots.
-            let h = colony_ground(g, &v.settings, p.x, p.y, top)?;
-            let at = DVec3::new(p.x, f64::from(h), p.y);
-            // Turtles face the sea they came out of.
-            let yaw = if animal == Animal::Turtle {
-                sea_heading(g, p).unwrap_or(yaw)
-            } else {
-                yaw
-            };
-            (at, yaw)
-        }
-        Sight::Caravan(_) => {
-            if !desert::dunes(g, p) {
-                return None;
-            }
-            let h = drawn_ground_m(g, &v.settings, p.x, p.y, 0);
-            (DVec3::new(p.x, f64::from(h), p.y), yaw)
-        }
-        Sight::Scorpion => {
-            if !desert::dunes(g, p) {
-                return None;
-            }
-            let (at, _, _) = desert::scorpion_pose(v, p, yaw)?;
-            (at, yaw)
-        }
-    };
-    Some(Sighting { sight, at, yaw })
-}
-
-/// The heading (as the turtle survey turns it) toward the open sea nearest `p`, if any.
-fn sea_heading(g: &RegionGrid, p: DVec2) -> Option<f32> {
-    (0..8).find_map(|i| {
-        let dir = DVec2::from_angle(f64::from(i) * std::f64::consts::FRAC_PI_4);
-        let q = p + dir * 160.0;
-        let w = blended_water(g, q.x, q.y);
-        (w.level_m.abs() < 0.01 && w.thickness_m > 0.1).then(|| (-dir.y).atan2(dir.x) as f32)
-    })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use timefly_core::deep_time::YearsBp;
+    use timefly_core::fauna::sightings::land_at;
     use timefly_core::fauna::{Camel, ancient::Ancient, cenozoic::Species};
     use timefly_core::geo::{geo_to_render, latlon_to_geo};
     use timefly_core::region::biome::BiomeClass;
@@ -345,7 +202,7 @@ mod tests {
     }
 
     fn plain(age: f64, continent: Continent, biome: BiomeClass) -> PlantView {
-        let mut v = drinking::tests::bank(120., 0., false);
+        let mut v = crate::wildlife::bank(120., 0., false);
         let g = Arc::get_mut(&mut v.grid).unwrap();
         g.spec.snapshot = YearsBp(age);
         if continent == Continent::Eurasia {
@@ -365,6 +222,8 @@ mod tests {
     }
 
     fn habitat(view: &PlantView, centre: DVec2) -> herds::Habitat<'_> {
+        // A test's habitat outlives the statement that makes it.
+        let view: &Land<'_> = Box::leak(Box::new(land(view)));
         herds::Habitat {
             view,
             centre,
@@ -512,7 +371,7 @@ mod tests {
         }
         let v = plain(0., Continent::Africa, BiomeClass::Steppe);
         let mut sights = Sightings::default();
-        let s = place(&v, Sight::Land(MODERN), DVec2::ZERO, 0.).unwrap();
+        let s = place(&land(&v), Sight::Land(MODERN), DVec2::ZERO, 0.).unwrap();
         sights.cells.insert(IVec2::ZERO, Some(s));
         let mut h = habitat(&v, DVec2::ZERO);
         h.trees = &[(DVec2::ZERO, 1.)];
@@ -522,14 +381,14 @@ mod tests {
         h.cleared = &|_, _| true;
         assert!(sights.in_tile(&h).is_none());
         assert!(sights.all().next().is_none());
-        let wet = drinking::tests::bank(0., 0.01, false);
-        assert!(place(&wet, s.sight, DVec2::ZERO, 0.).is_none());
+        let wet = crate::wildlife::bank(0., 0.01, false);
+        assert!(place(&land(&wet), s.sight, DVec2::ZERO, 0.).is_none());
     }
 
     #[test]
     fn island_sightings_follow_the_dodos_dates_and_the_iguanas_shore() {
         use Animal::*;
-        let mut v = drinking::tests::bank(0., 0.024, false);
+        let mut v = crate::wildlife::bank(0., 0.024, false);
         let found = |v: &PlantView, x: f64, animal: Animal| {
             (0..80).find_map(|i| {
                 let p = DVec2::new(x, f64::from(i) * 64. + 32.);
@@ -555,7 +414,7 @@ mod tests {
         let has_dodo = |v: &PlantView| {
             (-10..0).any(|i| {
                 (-10..10).any(|j| {
-                    scan(v, IVec2::new(i, j))
+                    scan(&land(v), IVec2::new(i, j))
                         .is_some_and(|s| s.sight == Sight::Land(Creature::Living(Dodo)))
                 })
             })
@@ -568,12 +427,12 @@ mod tests {
     #[test]
     fn arctic_shore_cells_mark_bears_and_walruses_by_the_sea() {
         // Snow-covered land rising west from a sea at x = 0, off Svalbard.
-        let mut v = drinking::tests::bank(0., 0.01, false);
+        let mut v = crate::wildlife::bank(0., 0.01, false);
         let grid = Arc::get_mut(&mut v.grid).unwrap();
         grid.spec.center = geo_to_render(latlon_to_geo(78.2, 15.6));
         cover_with_snow(grid);
         let found: Vec<_> = (-12..12)
-            .filter_map(|j| scan(&v, IVec2::new(-1, j)))
+            .filter_map(|j| scan(&land(&v), IVec2::new(-1, j)))
             .collect();
         assert!(found.len() >= 4, "{found:?}");
         assert!(found.iter().any(|s| s.sight == Sight::Shore(Animal::Polar)));
@@ -585,12 +444,12 @@ mod tests {
             assert!((-160.0..0.0).contains(&s.at.x), "{s:?}");
         }
         // Inland cells, far from the sea, have none.
-        assert!((-12..12).all(|j| scan(&v, IVec2::new(-4, j)).is_none()));
+        assert!((-12..12).all(|j| scan(&land(&v), IVec2::new(-4, j)).is_none()));
     }
 
     #[test]
     fn dune_cells_mark_caravans_and_scorpions_on_the_sand() {
-        let mut v = drinking::tests::bank(120., 0., false);
+        let mut v = crate::wildlife::bank(120., 0., false);
         let g = Arc::get_mut(&mut v.grid).unwrap();
         g.spec.center = geo_to_render(latlon_to_geo(24., 15.));
         for f in [&mut g.inner, &mut g.apron] {
@@ -601,7 +460,7 @@ mod tests {
         }
         let found: Vec<_> = (-60..60)
             .flat_map(|i| (-2..2).map(move |j| IVec2::new(i, j)))
-            .filter_map(|c| scan(&v, c))
+            .filter_map(|c| scan(&land(&v), c))
             .collect();
         let caravan = found
             .iter()
@@ -610,8 +469,9 @@ mod tests {
         assert!(found.iter().any(|s| s.sight == Sight::Scorpion));
         assert!(found.iter().all(|s| desert::dunes(&v.grid, s.at.xz())));
         // The survey's caravan stands where it was marked.
+        let ground = land(&v);
         let h = herds::Habitat {
-            view: &v,
+            view: &ground,
             centre: caravan.at.xz(),
             forest: &[],
             trees: &[],
@@ -636,7 +496,7 @@ mod tests {
 
     #[test]
     fn the_survey_takes_big_animals_and_the_dunes_keep_scorpions() {
-        let v = drinking::tests::bank(0., 0., false);
+        let v = crate::wildlife::bank(0., 0., false);
         let mut s = Sightings::default();
         s.cells.insert(
             IVec2::ZERO,

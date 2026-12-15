@@ -3,11 +3,11 @@
 use super::*;
 use Species::*;
 
-pub(super) use timefly_core::fauna::cenozoic::{ALL, Species};
-pub(super) const BASE: usize = early::SAIL + 1;
+pub use timefly_core::fauna::cenozoic::{ALL, Species};
+pub const BASE: usize = early::SAIL + 1;
 
 /// Tail, nose, half-width and acceptable difference in ground height.
-pub(super) fn footprint(s: Species) -> (f32, f32, f32, f64) {
+pub fn footprint(s: Species) -> (f32, f32, f32, f64) {
     match s {
         MammothBones => (-1.9, 4.25, 1.35, 0.08),
         HornedBones | BirdBones | CatBones => (-1.9, 2.3, 1.1, 0.075),
@@ -22,7 +22,7 @@ pub(super) fn footprint(s: Species) -> (f32, f32, f32, f64) {
 type Model = Vec<(Painted, Motion)>;
 const IVORY: [u8; 3] = [226, 210, 168];
 const DARK: [u8; 3] = [45, 34, 30];
-pub(super) fn curve(b: &mut Builder, points: &[Vec3], radius: f32, end: f32) {
+pub fn curve(b: &mut Builder, points: &[Vec3], radius: f32, end: f32) {
     let step = (end - radius) / (points.len() - 1) as f32;
     for (i, p) in points.windows(2).enumerate() {
         taper(
@@ -997,7 +997,7 @@ fn remains(s: Species) -> Model {
     vec![(painted(b, IVORY), Motion::Still)]
 }
 
-pub(super) fn model(s: Species) -> Model {
+pub fn model(s: Species) -> Model {
     let model = match s {
         MammothBones | HornedBones | BirdBones | CatBones => remains(s),
         Gastornis | TerrorBird | GroundSloth | Kangaroo => upright(s),

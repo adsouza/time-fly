@@ -7,13 +7,13 @@ use super::{
     animal_scale, bamboo, bears, boughs, cenozoic, clearance, desert, drinking, encounter, fauna,
     feeding_site, herds, mangroves, modern, near_drawn_water, sightings::Sighting,
 };
-use bevy::math::{DVec3, Quat, Vec3, Vec3Swizzles};
+use bevy_math::{DVec3, Quat, Vec3, Vec3Swizzles};
 use timefly_core::settlement::SettlementField;
 use timefly_core::terrain::drawn_ground_m;
 use timefly_core::vegetation::place::Plant;
 
 /// Everything [`decide`] reads about one shrub tile.
-pub(super) struct Survey<'a> {
+pub struct Survey<'a> {
     /// The tile's centre, its trunks, the forest over it and its cleared ground.
     pub habitat: herds::Habitat<'a>,
     /// Half the tile's side (m): every placement stays inside.
@@ -34,7 +34,7 @@ pub(super) struct Survey<'a> {
 
 /// One thing the survey places.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(super) enum Placement {
+pub enum Placement {
     /// A whole model: its index, ground position, heading, scale and seed.
     Whole {
         kind: usize,
@@ -92,7 +92,7 @@ impl Plan<'_, '_> {
 }
 
 /// Every animal and prop the survey places in the tile, in spawn order.
-pub(super) fn decide(s: &Survey) -> Vec<Placement> {
+pub fn decide(s: &Survey) -> Vec<Placement> {
     let mut plan = Plan { s, out: Vec::new() };
     survey(&mut plan);
     plan.out
@@ -178,8 +178,8 @@ fn shores(plan: &mut Plan) -> bool {
             } else {
                 let (x, z) = (spot.x + dx, spot.z + dz);
                 timefly_core::fauna::colonies::colony_ground(
-                    &h.view.grid,
-                    &h.view.settings,
+                    h.view.grid,
+                    h.view.settings,
                     x,
                     z,
                     top,
@@ -300,13 +300,13 @@ fn family(plan: &Plan, kind: usize, at: DVec3, yaw: f32, herd: &mut Vec<(DVec3, 
     let view = h.view;
     let rot = Quat::from_rotation_y(yaw);
     let axis = (rot * Vec3::X).as_dvec3().xz();
-    let ground = |x: f64, z: f64| f64::from(drawn_ground_m(&view.grid, &view.settings, x, z, 0));
+    let ground = |x: f64, z: f64| f64::from(drawn_ground_m(view.grid, view.settings, x, z, 0));
     for (z, size) in [(4., 0.58), (-5., 0.91)] {
         let mut pos = at + (rot * Vec3::new(-1.4, 0., z)).as_dvec3();
         pos.y = ground(pos.x, pos.z);
         if (pos.xz() - h.centre).abs().max_element() > s.half - 9.
             || clearance(pos.xz(), axis, kind, h.trees) < 1.6
-            || near_drawn_water(&view.grid, pos.x, pos.z)
+            || near_drawn_water(view.grid, pos.x, pos.z)
             || plan.cleared(pos.x, pos.z)
         {
             continue;
@@ -323,7 +323,7 @@ fn family(plan: &Plan, kind: usize, at: DVec3, yaw: f32, herd: &mut Vec<(DVec3, 
 }
 
 /// The tile seed of the encounters not anchored at a plant.
-pub(super) fn tile_seed(ix: i64, iz: i64) -> u32 {
+pub fn tile_seed(ix: i64, iz: i64) -> u32 {
     (ix as u32).wrapping_mul(0x9e3779b9) ^ (iz as u32).wrapping_mul(0x85ebca6b)
 }
 
