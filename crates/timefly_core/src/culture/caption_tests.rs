@@ -1397,3 +1397,12 @@ fn iwi_name_the_cities_of_aotearoa() {
         "{lines:?}"
     );
 }
+
+/// D5 breaks a tie between captions of the same age and polygon by kind, in this order.
+#[test]
+fn kind_rank_orders_ties_by_d5() {
+    use EntryKind::*;
+    let order = [Civilization, End, Admixture, Phase, Event, Technology];
+    let ranks: Vec<u8> = order.iter().map(|&k| captions::kind_rank(k)).collect();
+    assert_eq!(ranks, vec![0, 1, 2, 3, 4, 5]);
+}
