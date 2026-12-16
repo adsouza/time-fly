@@ -5393,3 +5393,104 @@ fn the_pacific_builds_villages_round_a_green_not_courtyard_blocks() {
     let stilts = count(&papuan, FORM_SHELTER, MATERIAL_REED);
     assert!((12..=28).contains(&stilts), "{stilts}");
 }
+
+#[test]
+fn the_caribbean_and_brazil_build_plazas_and_colonial_towns_not_courtyard_blocks() {
+    use super::architecture::regional_layout;
+    use super::caribbean::{FOREST_FAMILY, ISLAND_FAMILY, STONE_FAMILY, TIMBER_FAMILY};
+    use super::layout::{
+        MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MATERIAL_REED,
+    };
+    // Nassau lay in no region before: the Bahamas are boxes now.
+    let places = [
+        ("Havana", 23.13, -82.38),
+        ("Santo Domingo", 18.47, -69.89),
+        ("Port-au-Prince", 18.54, -72.34),
+        ("Kingston", 17.97, -76.79),
+        ("San Juan", 18.46, -66.11),
+        ("Bridgetown", 13.1, -59.62),
+        ("Fort-de-France", 14.6, -61.07),
+        ("Port of Spain", 10.65, -61.51),
+        ("Nassau", 25.05, -77.34),
+        ("Salvador", -12.97, -38.5),
+        ("Recife", -8.05, -34.88),
+        ("Rio", -22.91, -43.17),
+        ("Ouro Preto", -20.39, -43.5),
+        ("Manaus", -3.12, -60.02),
+        ("Belém", -1.46, -48.5),
+        ("Caracas", 10.49, -66.88),
+        ("Georgetown", 6.8, -58.16),
+        ("the upper Xingu", -11.0, -53.0),
+    ];
+    for (name, lat, lon) in places {
+        let here = latlon_to_geo(lat, lon);
+        for tier in [Tier::Village, Tier::Town] {
+            for year in [1026, 1526, 1776, 1857, 1929, 1991, 2026] {
+                let style = style_at(here, YearsBp::of_year(year), tier);
+                assert_ne!(style, Style::Grid, "{name} {tier:?} {year}");
+                let family = coverage::family_at(here, YearsBp::of_year(year), tier, style);
+                assert_ne!(family, "camps", "{name} {tier:?} {year}");
+            }
+        }
+    }
+    let at = |lat, lon, year, tier| {
+        let here = latlon_to_geo(lat, lon);
+        let age = YearsBp::of_year(year);
+        let style = style_at(here, age, tier);
+        (style, coverage::family_at(here, age, tier, style))
+    };
+    // The Taíno's villages round their batey; Havana colonial in stone, modern by 1929.
+    assert_eq!(
+        at(23.13, -82.38, 1026, Tier::Village),
+        (Style::Ring, ISLAND_FAMILY)
+    );
+    assert_eq!(
+        at(23.13, -82.38, 1776, Tier::Town),
+        (Style::Colonial, STONE_FAMILY)
+    );
+    assert_eq!(at(23.13, -82.38, 1929, Tier::Town).0, Style::Modern);
+    assert_eq!(at(23.13, -82.38, 2026, Tier::Town).0, Style::Metro);
+    // Kingston's and Bridgetown's towns in timber; Cuba's villages too.
+    assert_eq!(
+        at(17.97, -76.79, 1857, Tier::Town),
+        (Style::Colonial, TIMBER_FAMILY)
+    );
+    assert_eq!(
+        at(13.1, -59.62, 1776, Tier::Town),
+        (Style::Colonial, TIMBER_FAMILY)
+    );
+    assert_eq!(
+        at(22.4, -80.0, 1857, Tier::Village),
+        (Style::Colonial, TIMBER_FAMILY)
+    );
+    // Salvador colonial in stone from 1540; the Xingu's villages their own to the present.
+    assert_eq!(
+        at(-12.97, -38.5, 1776, Tier::Village),
+        (Style::Colonial, STONE_FAMILY)
+    );
+    assert_eq!(
+        at(-11.0, -53.0, 2026, Tier::Village),
+        (Style::Ring, FOREST_FAMILY)
+    );
+    assert_eq!(at(10.49, -66.88, 1857, Tier::Village).0, Style::Colonial);
+    // A Jamaican village: timber under shingles and thatch in 1857, iron and concrete by
+    // 2026; no courtyard blocks before the concrete.
+    let mut site = a_site(Tier::Village, 9, 60, false);
+    site.centre = geo_to_render(latlon_to_geo(18.2, -77.4));
+    site.style = Style::Colonial;
+    let count = |l: &Layout, form, material| {
+        l.buildings
+            .iter()
+            .filter(|b| b.form == form && b.material == material)
+            .count()
+    };
+    let at = |year| regional_layout(&site, YearsBp::of_year(year));
+    let l1857 = at(1857);
+    assert_eq!(count(&l1857, FORM_COURTYARD_HOUSE, MATERIAL_MONUMENT), 0);
+    assert_eq!(count(&l1857, FORM_SHELTER, MATERIAL_BAKED_BRICK), 0);
+    assert!(count(&l1857, FORM_SHELTER, MATERIAL_REED) > 20);
+    assert!(count(&l1857, FORM_SHELTER, MATERIAL_MUD_BRICK) > 10);
+    let l2026 = at(2026);
+    assert!(count(&l2026, FORM_SHELTER, MATERIAL_BAKED_BRICK) > 20);
+    assert!(count(&l2026, FORM_COURTYARD_HOUSE, MATERIAL_MONUMENT) > 10);
+}

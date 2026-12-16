@@ -1079,6 +1079,27 @@ mod tests {
         );
     }
 
+    /// The Caribbean's family: timber under shingles, thatched cottages, grey iron, concrete.
+    #[test]
+    fn the_caribbean_builds_timber_thatch_and_iron() {
+        use timefly_core::settlement::caribbean::TIMBER_FAMILY;
+        use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_SHELTER};
+        let t = shipped_kits();
+        let family = t.family(t.kits.for_family(TIMBER_FAMILY));
+        assert_eq!(family.id, TIMBER_FAMILY);
+        let mesh = |form| crate::meshes::MESHES[usize::from(family.mesh(form, Climate::Warm))];
+        assert_eq!(mesh(FORM_SHELTER), "gabled_house");
+        assert_eq!(mesh(FORM_COURTYARD_HOUSE), "house");
+        let iron = family.material(MATERIAL_BAKED_BRICK);
+        assert_eq!(iron.roof, Surface::RoofTile);
+        let grey = crate::textures::mean_linear(Surface::RoofTile, iron.roof_tint);
+        let srgb = |c: f32| 255.0 * bevy_color::Color::linear_rgb(c, c, c).to_srgba().red;
+        let rgb = [srgb(grey.x), srgb(grey.y), srgb(grey.z)];
+        assert!(rgb.iter().all(|&c| (c - rgb[0]).abs() < 12.0), "{rgb:?}");
+        assert_eq!(family.material(MATERIAL_REED).roof, Surface::Thatch);
+        assert_eq!(family.material(MATERIAL_MUD_BRICK).wall, Surface::Timber);
+    }
+
     /// The Pacific's village family (thatch, iron, a church) and its colonial towns' veranda
     /// houses under grey iron.
     #[test]

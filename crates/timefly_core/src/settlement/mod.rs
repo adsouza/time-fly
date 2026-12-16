@@ -31,6 +31,7 @@
 pub mod africa;
 pub mod architecture;
 mod atlas;
+pub mod caribbean;
 pub mod city;
 pub mod contact;
 pub mod coverage;
