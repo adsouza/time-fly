@@ -1528,8 +1528,9 @@ mod mapped_neighbour_tests {
     use crate::test_support::{flat_source_at, road_obstacles};
     use std::collections::HashMap;
 
-    /// The fly passes between a fence's rails, under a raised granary, between a temple's
-    /// columns and into an arena's bowl, and still hits the rails, posts, columns and seating.
+    /// The fly passes under a house's eaves to its walls, between a porch's posts, between a
+    /// fence's rails, under a raised granary, between a temple's columns and into an arena's
+    /// bowl, and still hits the walls, posts, rails, columns and seating.
     /// Each form stands on an oblong, turned footprint, as placed.
     #[test]
     fn open_forms_let_the_fly_between_their_parts() {
@@ -1537,9 +1538,46 @@ mod mapped_neighbour_tests {
         use timefly_core::settlement::{Building, KitId, MaterialId, OrientedRect};
         // (form, footprint half, height, open points, solid points), points in the unit form.
         type Points = &'static [[f32; 3]];
-        let cases: [(Design, [f64; 2], f32, Points, Points); 5] = [
+        let mesh = |name| crate::meshes::mesh_index(name).unwrap() as u16;
+        let cases: [(u16, [f64; 2], f32, Points, Points); 8] = [
+            // Houses whose roofs overhang their walls: under the eaves beside the walls.
             (
-                Design::Stockyard,
+                mesh("gabled_house"),
+                [4., 5.],
+                6.,
+                &[[0., 0.5, 0.47], [0.47, 0.5, 0.], [0., 0.5, -0.47]],
+                &[[0., 0.5, 0.43], [0.43, 0.2, 0.], [0.49, 0.72, 0.49]],
+            ),
+            (
+                mesh("thatched_house"),
+                [4., 5.],
+                5.,
+                &[[0., 0.2, 0.47], [-0.47, 0.2, 0.]],
+                &[[0., 0.2, 0.43], [0.49, 0.4, 0.49]],
+            ),
+            (
+                mesh("porch_house"),
+                [4., 5.],
+                6.,
+                // Between the posts, under the porch roof by the front wall, under the back
+                // eaves by the back wall.
+                &[
+                    [0., 0.4, 0.465],
+                    [-0.28, 0.4, 0.465],
+                    [0., 0.4, 0.3],
+                    [0.2, 0.6, 0.3],
+                    [0., 0.5, -0.47],
+                ],
+                // The house, a post, the deck and the roof over the porch.
+                &[
+                    [0., 0.4, 0.2],
+                    [0.4375, 0.4, 0.4562],
+                    [0., 0.02, 0.4],
+                    [0., 0.73, 0.49],
+                ],
+            ),
+            (
+                crate::meshes::regional_index(Design::Stockyard),
                 [7., 6.],
                 1.6,
                 // Between the rails on each side, under the lower rail, inside the pen.
@@ -1560,14 +1598,14 @@ mod mapped_neighbour_tests {
                 ],
             ),
             (
-                Design::Granary,
+                crate::meshes::regional_index(Design::Granary),
                 [3., 2.5],
                 4.,
                 &[[0., 0.13, 0.], [0.32, 0.13, 0.]],
                 &[[0.32, 0.1, 0.32], [0., 0.5, 0.], [0.47, 0.85, 0.47]],
             ),
             (
-                Design::GreekTemple,
+                crate::meshes::regional_index(Design::GreekTemple),
                 [15., 10.],
                 14.,
                 // Between two columns, and in the colonnade beside the hall.
@@ -1580,14 +1618,14 @@ mod mapped_neighbour_tests {
                 ],
             ),
             (
-                Design::Arena,
+                crate::meshes::regional_index(Design::Arena),
                 [40., 32.],
                 26.,
                 &[[0., 0.5, 0.], [0.15, 0.9, -0.1]],
                 &[[0., 0.5, 0.367], [0.18, 0.5, -0.32], [-0.367, 0.9, 0.]],
             ),
             (
-                Design::Theatre,
+                crate::meshes::regional_index(Design::Theatre),
                 [30., 24.],
                 18.,
                 // Its open side.
@@ -1595,7 +1633,8 @@ mod mapped_neighbour_tests {
                 &[[0.367, 0.5, 0.], [0., 0.5, -0.367]],
             ),
         ];
-        for (design, half, height_m, open, solid) in cases {
+        for (mesh, half, height_m, open, solid) in cases {
+            let design = crate::meshes::MESHES[usize::from(mesh)];
             let b = PlacedBuilding {
                 building: Building {
                     footprint: OrientedRect {
@@ -1604,13 +1643,13 @@ mod mapped_neighbour_tests {
                         yaw: 0.77,
                     },
                     height_m,
-                    form: design.form(),
+                    form: FORM_HOUSE,
                     material: MaterialId(3),
                 },
                 ground_m: 50.,
                 seed: 1,
                 kit: KitId(0),
-                mesh: crate::meshes::regional_index(design),
+                mesh,
                 platform_base_m: None,
                 stone_platform: false,
                 temperate: true,

@@ -28,7 +28,7 @@ pub struct Solid {
 }
 
 impl Solid {
-    const fn new(centre: [f32; 2], half: [f32; 2], y: [f32; 2]) -> Self {
+    pub(super) const fn new(centre: [f32; 2], half: [f32; 2], y: [f32; 2]) -> Self {
         Self {
             centre,
             half,
