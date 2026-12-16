@@ -133,7 +133,9 @@
 //!   q). It follows the valley that drains to the head, on the fine ground (the floor where
 //!   unknown) sampled on a grid of subpoint_m/2 cells laid along the way up (away from the
 //!   source's next sub-point), from HEADWATER_BACK_M below the head to L above it and
-//!   max(L/3, HEADWATER_SIDE_MIN_M) to either side: each cell drains to the neighbour a
+//!   max(L/3, HEADWATER_SIDE_MIN_M) to either side, its ground raised by
+//!   HEADWATER_ROUGH_M·fbm(key_at, HEADWATER_ROUGH_WAVELENGTH_M) so flats do not drain in
+//!   straight grid lines: each cell drains to the neighbour a
 //!   priority flood from the grid's rim first reaches it from (pits and flats drain too), and
 //!   counts the cells draining through it. The course starts at the cell within
 //!   HEADWATER_START_M of the head, not below it, that most drains through, and climbs to the
@@ -146,8 +148,10 @@
 //!   across itself by HEADWATER_BEND_M·fbm(key_at, HEADWATER_BEND_WAVELENGTH_M), eased in over
 //!   HEADWATER_BEND_EASE_M above the head, and its ground is read again at the new points.
 //!   Discharge falls by Hack's law, Q(ℓ) = q·((T − ℓ + c)/(T + c))^(1/0.6) for the traced
-//!   length T, c = min(CHANNEL_HEAD_M, T/20); level = max(the lowest ground − SPRING_DEPTH_M at or above the
-//!   point, the head's level); bed = level + LEVEL_BELOW_BED·d, no lower than the bed below.
+//!   length T, c = min(CHANNEL_HEAD_M, T/20); level = max(the least-squares fit to ground −
+//!   SPRING_DEPTH_M that never rises downstream (pool adjacent violators), the head's level)
+//!   (the running lowest ground carved trenches 5–27 m deep through every bump); bed = level +
+//!   LEVEL_BELOW_BED·d, no lower than the bed below.
 //!   Then, top first, it is cut below its lowest point within HEADWATER_CLEAR_M (plus the
 //!   river's half-width) of another river's sub-point or of its own past HEADWATER_OWN_SKIP,
 //!   then of the so-cut headwater of a larger source (more q, ties lower river index). It is a
@@ -205,6 +209,9 @@
 //!   flow = speed × the ends' tangents lerped along the sub-segment, projected at the texel
 //!   and normalised: continuous along a river, across the switch between sub-segments and
 //!   through nodes (the shader can flow-map it without tearing).
+//!   The carve uses its own width c = max(w, CHANNEL_MIN_TEXELS × texel ×
+//!   smoothstep(PAINTED_STREAM_W_M, w)) in place of w_eff below (a headwater's creek is
+//!   painted by the terrain shader, not carved).
 //!   cut(d) = level − depth·(1 − (2d / w_eff)²) in the channel (d ≤ w_eff / 2), else
 //!     bank = level + BANK_FREEBOARD_M + VALLEY_WALL_SLOPE·(d − w_eff / 2), blended to h by
 //!     smoothstep(V / 2, V, d); fade = 1 − that blend.
@@ -271,6 +278,12 @@ const HEADWATER_SIDE_MIN_M: f64 = 2_000.0;
 const HEADWATER_START_M: f64 = 750.0;
 /// A headwater climbs while the cell above drains at least this (m²): its channel head.
 const HEADWATER_CHANNEL_AREA_M2: f64 = 1.0e6;
+/// A headwater's grid ground is raised by up to this (m) of noise on this wavelength (m):
+/// enough to wind its course over flats, where the priority flood drains in straight grid
+/// lines (the Morocco valley render, 2026-12-16), too little to move it out of a valley.
+const HEADWATER_ROUGH_M: f64 = 3.0;
+const HEADWATER_ROUGH_WAVELENGTH_M: f64 = 1_500.0;
+const HEADWATER_ROUGH_SALT: u32 = 0x6C8E_9CF5;
 /// The priority flood lifts each filled cell this far (m) over the one it drains to.
 const HEADWATER_FILL_M: f64 = 1e-3;
 /// A headwater's bends: its traced legs' corners are cut twice (Chaikin), it is resampled at
@@ -280,6 +293,11 @@ const HEADWATER_FILL_M: f64 = 1e-3;
 const HEADWATER_BEND_M: f64 = 100.0;
 const HEADWATER_BEND_WAVELENGTH_M: f64 = 1_200.0;
 const HEADWATER_BEND_EASE_M: f64 = 1_000.0;
+/// Creeks narrower than the first width (m) are painted, not carved; the trough reaches its
+/// full CHANNEL_MIN_TEXELS by the second, a little under the narrowest river's (5·√20 ≈ 22 m).
+/// A two-texel trough (586 m) under a 2 m headwater flattened its valley floor and walls into a
+/// dark band many times wider than the water (the Morocco renders, 2026-12-16).
+const PAINTED_STREAM_W_M: (f64, f64) = (8.0, 20.0);
 /// A headwater stops short of other rivers by this (m) beyond their half-width.
 const HEADWATER_CLEAR_M: f64 = 1_000.0;
 /// A headwater stops short of its own river past this many of its first sub-points too.
@@ -335,6 +353,15 @@ fn width_m(q_m3s: f32) -> f64 {
 fn valley_half_width_m(w: f64, texel_m: f64) -> f64 {
     let w_eff = w.max(CHANNEL_MIN_TEXELS * texel_m);
     (VALLEY_HALF_WIDTH_PER_WIDTH * w).max(w_eff / 2.0 + VALLEY_TEXELS * texel_m)
+}
+
+/// The width a channel is carved into the texels (m): at least CHANNEL_MIN_TEXELS texels, so
+/// the bilinear ground dips under the water, for a river; for a headwater's creek narrower
+/// than [`PAINTED_STREAM_W_M`] the trough eases down to its own width, the ground is left as it
+/// is and the terrain paints the stream (module docs, Texel).
+fn channel_carve_width_m(w: f64, texel_m: f64) -> f64 {
+    let trough = smoothstep(PAINTED_STREAM_W_M.0, PAINTED_STREAM_W_M.1, w);
+    w.max(CHANNEL_MIN_TEXELS * texel_m * trough)
 }
 
 /// The relaxation corridor's half-width `C` on a lattice.
@@ -538,7 +565,8 @@ fn headwater_len_m(area_km2: f32) -> f64 {
 /// A headwater's course up the valley that drains to `head` (module docs, Headwaters), on a
 /// grid of `cell_m` squares laid along `up` (unit, tangent at `head`): from
 /// [`HEADWATER_BACK_M`] below the head to `max_m` plus that above it, and
-/// max(`max_m`/3, [`HEADWATER_SIDE_MIN_M`]) to either side. Each cell drains to the neighbour
+/// max(`max_m`/3, [`HEADWATER_SIDE_MIN_M`]) to either side, its ground raised by `rough` (so
+/// flats do not drain in straight grid lines). Each cell drains to the neighbour
 /// a priority flood from the grid's rim first reaches it from (so pits and flats drain too),
 /// and counts the cells draining through it. The course starts at the cell within
 /// [`HEADWATER_START_M`] of the head, not below it, that most drains through, then climbs to
@@ -552,6 +580,7 @@ fn trace_headwater(
     cell_m: f64,
     max_m: f64,
     ground: &mut impl FnMut(DVec3) -> f64,
+    rough: &impl Fn(DVec3) -> f64,
     stop: &impl Fn(DVec3) -> bool,
 ) -> Vec<DVec3> {
     let side = head.cross(up).normalize_or_zero();
@@ -565,7 +594,12 @@ fn trace_headwater(
         (head + (up * a + side * s) * (cell_m / EARTH_RADIUS_M)).normalize()
     };
     let n = rows * cols;
-    let height: Vec<f64> = (0..n).map(|k| clean(ground(at(k)))).collect();
+    let height: Vec<f64> = (0..n)
+        .map(|k| {
+            let p = at(k);
+            clean(ground(p)) + rough(p)
+        })
+        .collect();
     let neighbours = |k: usize| {
         let (r, c) = ((k / cols) as isize, (k % cols) as isize);
         (-1isize..=1)
@@ -739,8 +773,8 @@ fn bend_course(
 /// A headwater's sub-points, top first, from its `course` above `head` (each point with its
 /// ground, the first a step above the head) (module docs, Headwaters): discharge `q` at the
 /// head falling by Hack's law to the channel head ([`CHANNEL_HEAD_M`]) above the top; the level
-/// [`SPRING_DEPTH_M`] under the lowest ground at or above each point, never below the head's;
-/// the bed no lower than the head's.
+/// [`SPRING_DEPTH_M`] under the ground's least-squares fit that never rises downstream, never
+/// below the head's; the bed no lower than the head's.
 fn headwater_points(
     course: &[(DVec3, f64)],
     head: &SubPoint,
@@ -753,13 +787,12 @@ fn headwater_points(
     let h0 = f64::from(head.level_m);
     // A short headwater still narrows to a creek at its top.
     let channel_head = CHANNEL_HEAD_M.min(total / 20.0);
-    // Top first.
-    let mut levels = vec![0.0; n];
-    let mut low = f64::INFINITY;
-    for j in (0..n).rev() {
-        low = low.min(course[j].1 - SPRING_DEPTH_M);
-        levels[j] = low.max(h0);
-    }
+    // The ground's closest fit that never rises downstream: neither a trench through every bump
+    // nor a pit's floor held all the way down (pits and bumps of the fine ground split evenly).
+    let levels: Vec<f64> = rising_fit(course.iter().map(|c| c.1 - SPRING_DEPTH_M))
+        .into_iter()
+        .map(|l| l.max(h0))
+        .collect();
     let level = |j: isize| -> f64 {
         if j < 0 {
             h0
@@ -802,6 +835,28 @@ fn headwater_points(
         points[k].tangent = (t - p * p.dot(t)).normalize_or_zero();
     }
     points
+}
+
+/// The least-squares fit to `values` that never falls from one to the next (pool adjacent
+/// violators): runs that fall are replaced by their mean.
+fn rising_fit(values: impl Iterator<Item = f64>) -> Vec<f64> {
+    // (mean, count) per pooled run.
+    let mut runs: Vec<(f64, usize)> = Vec::new();
+    for v in values {
+        let (mut mean, mut count) = (v, 1usize);
+        while let Some(&(m, c)) = runs.last() {
+            if m <= mean {
+                break;
+            }
+            runs.pop();
+            mean = (m * c as f64 + mean * count as f64) / (c + count) as f64;
+            count += c;
+        }
+        runs.push((mean, count));
+    }
+    runs.into_iter()
+        .flat_map(|(m, c)| std::iter::repeat_n(m, c))
+        .collect()
 }
 
 fn t_of(k: u32, k_max: u32) -> f64 {
@@ -2706,7 +2761,19 @@ impl<'a> RiverBuilder<'a> {
         };
         let max_m = self.headwater_m(s);
         let spacing = 0.5 * self.subpoint_m;
-        let course = trace_headwater(head.dir, up, spacing, max_m, &mut ground, &stop);
+        let rough = |p: DVec3| {
+            let (pos, seed) = key_at(RenderDir(p));
+            HEADWATER_ROUGH_M
+                * f64::from(fbm(
+                    pos,
+                    HEADWATER_ROUGH_WAVELENGTH_M,
+                    2,
+                    2.0,
+                    0.5,
+                    seed ^ HEADWATER_ROUGH_SALT,
+                ))
+        };
+        let course = trace_headwater(head.dir, up, spacing, max_m, &mut ground, &rough, &stop);
         let bent: Vec<(DVec3, f64)> = bend_course(head.dir, &course, spacing, key_at)
             .into_iter()
             .map(|d| (d, ground(d)))
@@ -3363,7 +3430,7 @@ impl RegionRivers {
             if d > v {
                 continue;
             }
-            let w_eff = w.max(CHANNEL_MIN_TEXELS * texel_m);
+            let w_eff = channel_carve_width_m(w, texel_m);
             let (la, lb) = (f64::from(a.level_m), f64::from(b.level_m));
             let level = la + (lb - la) * u;
             let blend = smoothstep(v / 2.0, v, d);
@@ -3849,6 +3916,7 @@ mod tests {
             cell,
             HEADWATER_MAX_M,
             &mut ground,
+            &|_| 0.0,
             &|_| false,
         );
         let top = course.last().copied().expect("a headwater");
@@ -3869,9 +3937,17 @@ mod tests {
             cell,
             HEADWATER_MAX_M,
             &mut ground,
+            &|_| 0.0,
             &|d| along_m(d) < -3_200.0,
         );
         assert!((-3_500.0..-3_200.0).contains(&along_m(*course.last().unwrap())));
+    }
+
+    /// A headwater's level follows its ground's bumps and pits halfway, never rising downstream.
+    #[test]
+    fn a_headwater_level_splits_bumps_and_pits() {
+        let fit = rising_fit([1.0, 3.0, 2.0, 4.0, 0.0, 6.0].into_iter());
+        assert_eq!(fit, vec![1.0, 2.25, 2.25, 2.25, 2.25, 6.0]);
     }
 
     /// The largest distance of `points` from the great circle through `a` and `b` (m).
