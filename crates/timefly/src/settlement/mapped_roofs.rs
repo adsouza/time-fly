@@ -35,6 +35,17 @@ pub(super) struct SurveyAtlas {
     tiles: Vec<(SettlementTileKey, Entity)>,
 }
 
+/// Whether the atlas already paints the `shown` tiles: the same tiles in the same region, or
+/// none before any region.
+fn unchanged<T>(
+    atlas: &SurveyAtlas,
+    same_region: bool,
+    shown: &[((SettlementTileKey, Entity), T)],
+) -> bool {
+    (same_region || (shown.is_empty() && atlas.base.is_none()))
+        && shown.iter().map(|(id, _)| id).eq(atlas.tiles.iter())
+}
+
 pub(super) fn paint(
     scene: Option<Res<TerrainScene>>,
     tiles: Res<SettlementTiles>,
@@ -60,9 +71,7 @@ pub(super) fn paint(
         .base
         .as_ref()
         .is_some_and(|(id, _)| *id == scene.material.id());
-    if (same_region || (shown.is_empty() && atlas.base.is_none()))
-        && shown.iter().map(|(id, _)| id).eq(atlas.tiles.iter())
-    {
+    if unchanged(&atlas, same_region, &shown) {
         return;
     }
     let Some(mut material) = materials.get_mut(&scene.material) else {

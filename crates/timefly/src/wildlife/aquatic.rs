@@ -643,66 +643,92 @@ fn transform(
     };
     let yaw = Quat::from_rotation_y((-p.heading.y).atan2(p.heading.x) as f32);
     match part {
-        Part::Body(kind) | Part::Tail(kind) if kind == animal => {
-            let (point, k) = wake_placement(at(p.position, p.height), camera, 0.2);
-            let body = Transform::from_translation(point)
-                .with_rotation(yaw * Quat::from_rotation_z(p.pitch as f32))
-                .with_scale(Vec3::splat(if animal == Animal::Megalodon {
-                    4.2 * k
-                } else {
-                    k
-                }));
-            if matches!(part, Part::Body(_)) {
-                return Some(body);
-            }
-            // The tail turns about its joint, in the body's own frame.
-            let joint = Vec3::X * tail(animal).0;
-            let swing = Transform::from_translation(joint)
-                * Transform::from_rotation(tail_turn(animal, index, t))
-                * Transform::from_translation(-joint);
-            Some(body * swing)
-        }
-        Part::Foam if p.foam > 0.01 => {
-            let size = match animal {
-                Animal::Alligator | Animal::Crocodile => return None,
-                Animal::Whale | Animal::Basilosaurus | Animal::Megalodon => 0.5,
-                Animal::Shark => 0.23,
-                Animal::Dolphin | Animal::Boto | Animal::SouthAsianDolphin => 0.14,
-            } * p.foam as f32;
-            let (point, k) = wake_placement(at(p.position, 0.035), camera, size);
-            Some(
-                Transform::from_translation(point)
-                    .with_rotation(yaw)
-                    .with_scale(Vec3::splat(size * k)),
-            )
-        }
-        Part::Spray => {
-            let t = p.spray? as f32;
-            let whale = animal == Animal::Whale;
-            let length = if whale { 5.5 } else { 1.25 };
-            let offset = if whale {
-                3. - 2. * f64::from(t)
-            } else {
-                -6.5 * 0.45 * f64::from(t)
-            };
-            let base = if whale {
-                0.62 + 2.3 * f64::from(t * t)
-            } else {
-                0.
-            };
-            let (point, k) =
-                wake_placement(at(p.position + p.heading * offset, base), camera, 0.15);
-            let rise = (1. - (1. - t).powi(5)) * (1. - t * t);
-            if rise < 0.01 {
-                return None;
-            }
-            let width = length * rise * (0.3 + t);
-            Some(
-                Transform::from_translation(point)
-                    .with_scale(Vec3::new(width, length * rise, width) * k),
-            )
-        }
+        Part::Body(kind) | Part::Tail(kind) if kind == animal => Some(body_transform(
+            part,
+            animal,
+            &p,
+            (&at, camera, yaw),
+            (index, t),
+        )),
+        Part::Foam if p.foam > 0.01 => foam_transform(animal, &p, (&at, camera, yaw)),
+        Part::Spray => spray_transform(animal, &p, &at, camera),
         _ => None,
+    }
+}
+
+/// Where an animal's surface point at a horizontal position and a height above the water lands
+/// in render space, the camera and the heading's turn: what the parts place themselves by.
+type Placing<'a> = (&'a dyn Fn(DVec2, f64) -> Vec3, Vec3, Quat);
+
+/// The body, or the tail turned about its joint in the body's own frame.
+fn body_transform(
+    part: Part,
+    animal: Animal,
+    p: &Pose,
+    (at, camera, yaw): Placing,
+    (index, t): (usize, f64),
+) -> Transform {
+    let (point, k) = wake_placement(at(p.position, p.height), camera, 0.2);
+    let scale = if animal == Animal::Megalodon {
+        4.2 * k
+    } else {
+        k
+    };
+    let body = Transform::from_translation(point)
+        .with_rotation(yaw * Quat::from_rotation_z(p.pitch as f32))
+        .with_scale(Vec3::splat(scale));
+    if matches!(part, Part::Body(_)) {
+        return body;
+    }
+    let joint = Vec3::X * tail(animal).0;
+    let swing = Transform::from_translation(joint)
+        * Transform::from_rotation(tail_turn(animal, index, t))
+        * Transform::from_translation(-joint);
+    body * swing
+}
+
+/// The foam an animal breaking the surface stirs, by its size; none round a crocodilian.
+fn foam_transform(animal: Animal, p: &Pose, (at, camera, yaw): Placing) -> Option<Transform> {
+    let size = match animal {
+        Animal::Alligator | Animal::Crocodile => return None,
+        Animal::Whale | Animal::Basilosaurus | Animal::Megalodon => 0.5,
+        Animal::Shark => 0.23,
+        Animal::Dolphin | Animal::Boto | Animal::SouthAsianDolphin => 0.14,
+    } * p.foam as f32;
+    let (point, k) = wake_placement(at(p.position, 0.035), camera, size);
+    Some(
+        Transform::from_translation(point)
+            .with_rotation(yaw)
+            .with_scale(Vec3::splat(size * k)),
+    )
+}
+
+/// A breath or splash's plume as it rises and falls, if it shows.
+fn spray_transform(
+    animal: Animal,
+    p: &Pose,
+    at: &dyn Fn(DVec2, f64) -> Vec3,
+    camera: Vec3,
+) -> Option<Transform> {
+    let t = p.spray? as f32;
+    let (length, offset, base) = spray_shape(animal == Animal::Whale, t);
+    let (point, k) = wake_placement(at(p.position + p.heading * offset, base), camera, 0.15);
+    let rise = (1. - (1. - t).powi(5)) * (1. - t * t);
+    if rise < 0.01 {
+        return None;
+    }
+    let width = length * rise * (0.3 + t);
+    Some(Transform::from_translation(point).with_scale(Vec3::new(width, length * rise, width) * k))
+}
+
+/// A plume's length (m), how far ahead of the animal it stands (m) and how high its base rises
+/// (m) at time `t` (0..1) of its life: a whale's blow tall from its blowhole, another animal's
+/// splash low behind it.
+fn spray_shape(whale: bool, t: f32) -> (f32, f64, f64) {
+    if whale {
+        (5.5, 3. - 2. * f64::from(t), 0.62 + 2.3 * f64::from(t * t))
+    } else {
+        (1.25, -6.5 * 0.45 * f64::from(t), 0.)
     }
 }
 

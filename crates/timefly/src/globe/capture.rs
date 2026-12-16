@@ -75,22 +75,14 @@ impl GlobeCapture {
     /// The sRGB pixel at the projection of the surface point in world direction `dir`.
     pub fn pixel_at(&self, dir: Vec3) -> Option<[u8; 4]> {
         let world = dir.normalize() * EARTH_RADIUS_KM as f32;
-        let eye = self.camera_transform.translation();
-        if (eye - world).dot(world) <= 0.0 {
+        if !faces(self.camera_transform.translation(), world) {
             return None;
         }
         let p = self
             .camera
             .world_to_viewport(&self.camera_transform, world)
             .ok()?;
-        let size = self.image.texture_descriptor.size;
-        let (x, y) = (p.x.round() as u32, p.y.round() as u32);
-        if x >= size.width || y >= size.height {
-            return None;
-        }
-        let i = ((y * size.width + x) * 4) as usize;
-        let data = self.image.data.as_ref()?;
-        Some([data[i], data[i + 1], data[i + 2], data[i + 3]])
+        rgba_at(&self.image, p)
     }
 
     /// The direction the camera looks from (unit, world frame).
@@ -100,19 +92,7 @@ impl GlobeCapture {
 
     /// Water is blue-dominant; land palette colours are not.
     pub fn classify(&self, dir: Vec3) -> Pixel {
-        match self.pixel_at(dir) {
-            None => Pixel::Other,
-            Some([r, g, b, _]) => {
-                let (r, g, b) = (i32::from(r), i32::from(g), i32::from(b));
-                if r + g + b < 60 {
-                    Pixel::Other
-                } else if b > r + 10 && b + 10 >= g {
-                    Pixel::Water
-                } else {
-                    Pixel::Land
-                }
-            }
-        }
+        self.pixel_at(dir).map_or(Pixel::Other, classify_rgba)
     }
 
     pub fn save_png(&self, path: &std::path::Path) -> Result<(), String> {
@@ -125,6 +105,48 @@ impl GlobeCapture {
             .map_err(|e| e.to_string())
     }
 }
+
+/// Whether the surface point `world` faces the eye at `eye` (it is not on the far hemisphere).
+fn faces(eye: Vec3, world: Vec3) -> bool {
+    (eye - world).dot(world) > 0.0
+}
+
+/// The RGBA bytes of `image` at viewport point `p`; `None` off the image or without its data.
+fn rgba_at(image: &Image, p: Vec2) -> Option<[u8; 4]> {
+    let size = image.texture_descriptor.size;
+    let (x, y) = (p.x.round() as u32, p.y.round() as u32);
+    if x >= size.width || y >= size.height {
+        return None;
+    }
+    let i = ((y * size.width + x) * 4) as usize;
+    let data = image.data.as_ref()?;
+    Some([data[i], data[i + 1], data[i + 2], data[i + 3]])
+}
+
+/// What an sRGB pixel shows: dark is space, blue-dominant is water, the rest land.
+fn classify_rgba([r, g, b, _]: [u8; 4]) -> Pixel {
+    let (r, g, b) = (i32::from(r), i32::from(g), i32::from(b));
+    if r + g + b < 60 {
+        Pixel::Other
+    } else if b > r + 10 && b + 10 >= g {
+        Pixel::Water
+    } else {
+        Pixel::Land
+    }
+}
+
+/// A shot in progress: whether the camera and light are placed, the frames settled since the
+/// globe was ready, and the screenshot, once requested and captured.
+#[derive(Default)]
+struct Shot {
+    placed: bool,
+    settle: u32,
+    requested: bool,
+    captured: Arc<Mutex<Option<Image>>>,
+}
+
+/// The Beyer et al. 2020 grids around an age and the older one's weight.
+type ClimateBracket = ([Arc<Grid>; 2], f64);
 
 /// One headless globe app that can render several ages and views.
 pub struct CaptureSession {
@@ -142,45 +164,7 @@ impl CaptureSession {
         size: (u32, u32),
         verification_view: bool,
     ) -> Result<CaptureSession, String> {
-        let mut app = App::new();
-        app.add_plugins(
-            DefaultPlugins
-                .set(WindowPlugin {
-                    primary_window: None,
-                    exit_condition: ExitCondition::DontExit,
-                    ..default()
-                })
-                .set(RenderPlugin {
-                    synchronous_pipeline_compilation: true,
-                    ..default()
-                })
-                .set(AssetPlugin {
-                    file_path: asset_root.to_string_lossy().into_owned(),
-                    meta_check: AssetMetaCheck::Never,
-                    ..default()
-                })
-                .disable::<WinitPlugin>()
-                .disable::<bevy::log::LogPlugin>(),
-        )
-        .add_plugins((
-            crate::clusters::NoClusteringPlugin,
-            TimePlugin,
-            GlobeDataPlugin::default(),
-            GlobePlugin,
-        ))
-        .insert_resource(GlobeDebugView(verification_view))
-        // Each shot places its own light.
-        .insert_resource(super::paint::SunFollowsDive(false));
-        // The globe's continuous detail reads the 5′ overview, which the region loader keeps in
-        // the game; read it straight from the bake when there is one.
-        if let Some(tiles) = overview_cache(asset_root) {
-            app.insert_resource(tiles);
-        }
-        while app.plugins_state() == PluginsState::Adding {
-            bevy::tasks::tick_global_task_pools_on_main_thread();
-        }
-        app.finish();
-        app.cleanup();
+        let mut app = headless_app(asset_root, verification_view);
         let (width, height) = size;
         let mut target =
             Image::new_target_texture(width, height, TextureFormat::Rgba8UnormSrgb, None);
@@ -192,26 +176,30 @@ impl CaptureSession {
             interactive: false,
             asset_root: asset_root.to_path_buf(),
         };
-        // Spawn the camera, then aim it at the target.
+        session.aim_camera(verification_view)?;
+        Ok(session)
+    }
+
+    /// Spawns the camera, then aims it at the target.
+    fn aim_camera(&mut self, verification_view: bool) -> Result<(), String> {
         let deadline = Instant::now() + TIMEOUT;
         loop {
-            session.step();
-            let world = session.app.world_mut();
+            self.step();
+            let world = self.app.world_mut();
             let mut q = world.query_filtered::<Entity, With<GlobeCamera>>();
             if let Some(camera) = q.iter(world).next() {
                 world
                     .entity_mut(camera)
-                    .insert(RenderTarget::Image(session.target.clone().into()));
+                    .insert(RenderTarget::Image(self.target.clone().into()));
                 if verification_view {
                     world.entity_mut(camera).insert(Msaa::Off);
                 }
-                break;
+                return Ok(());
             }
             if Instant::now() > deadline {
                 return Err("no globe camera".into());
             }
         }
-        Ok(session)
     }
 
     fn step(&mut self) {
@@ -223,7 +211,54 @@ impl CaptureSession {
             });
         }
     }
+}
 
+/// The headless globe app for `asset_root`, its plugins built; `verification_view` switches the
+/// globe to its plate-index view.
+fn headless_app(asset_root: &std::path::Path, verification_view: bool) -> App {
+    let mut app = App::new();
+    app.add_plugins(
+        DefaultPlugins
+            .set(WindowPlugin {
+                primary_window: None,
+                exit_condition: ExitCondition::DontExit,
+                ..default()
+            })
+            .set(RenderPlugin {
+                synchronous_pipeline_compilation: true,
+                ..default()
+            })
+            .set(AssetPlugin {
+                file_path: asset_root.to_string_lossy().into_owned(),
+                meta_check: AssetMetaCheck::Never,
+                ..default()
+            })
+            .disable::<WinitPlugin>()
+            .disable::<bevy::log::LogPlugin>(),
+    )
+    .add_plugins((
+        crate::clusters::NoClusteringPlugin,
+        TimePlugin,
+        GlobeDataPlugin::default(),
+        GlobePlugin,
+    ))
+    .insert_resource(GlobeDebugView(verification_view))
+    // Each shot places its own light.
+    .insert_resource(super::paint::SunFollowsDive(false));
+    // The globe's continuous detail reads the 5′ overview, which the region loader keeps in
+    // the game; read it straight from the bake when there is one.
+    if let Some(tiles) = overview_cache(asset_root) {
+        app.insert_resource(tiles);
+    }
+    while app.plugins_state() == PluginsState::Adding {
+        bevy::tasks::tick_global_task_pools_on_main_thread();
+    }
+    app.finish();
+    app.cleanup();
+    app
+}
+
+impl CaptureSession {
     /// Runs the continental water pass for the stop nearest `age` and hands it to the globe,
     /// which then draws that era's rivers and lakes. The game runs the pass on a task once the
     /// slider settles; capture has no hydrology plugin, so it runs here, on this thread, from
@@ -231,47 +266,13 @@ impl CaptureSession {
     #[tracing::instrument(level = "debug", skip(self), err)]
     pub fn load_water(&mut self, age: YearsBp) -> Result<(), String> {
         let stop = nearest_stop(age);
-        let deadline = Instant::now() + TIMEOUT;
-        while !self.app.world().contains_resource::<GlobeData>() {
-            if Instant::now() > deadline {
-                return Err("timed out waiting for the globe data".into());
-            }
-            self.step();
-        }
+        self.wait_for_globe_data()?;
         let root = self.asset_root.clone();
-        let read = |path: &std::path::Path| -> Result<Arc<Grid>, String> {
-            let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
-            read_tfgrid(&bytes)
-                .map(Arc::new)
-                .map_err(|e| format!("{}: {e}", path.display()))
-        };
         let world = self.app.world_mut();
         let data = world.resource::<GlobeData>();
         let (timeline, crust) = (data.timeline.clone(), data.crust.clone());
-        let mut frames: Vec<Option<Arc<Grid>>> = vec![None; timeline.frames().len()];
-        for i in frames_needed(&timeline, stop.myr()) {
-            frames[i] = Some(read(&root.join(data.frame_path(i).path()))?);
-        }
-        let manifest_path = root.join(CLIMATE_MANIFEST_PATH);
-        let climate = ClimateManifest::parse(
-            &std::fs::read(&manifest_path)
-                .map_err(|e| format!("{}: {e}", manifest_path.display()))?,
-        )
-        .map_err(|e| format!("{}: {e}", manifest_path.display()))?;
-        let beyer = match climate.bracket(stop) {
-            Some(([young, old], w)) => Some((
-                [
-                    read(&root.join(young.path()))?,
-                    read(&root.join(old.path()))?,
-                ],
-                w,
-            )),
-            None => None,
-        };
-        let climate_today = climate
-            .today()
-            .map(|t| read(&root.join(t.path())))
-            .transpose()?;
+        let frames = read_frames(&root, data, stop)?;
+        let (beyer, climate_today) = read_climate(&root, stop)?;
         let tiles = world
             .get_resource_mut::<TileCache>()
             .map_or_else(TileSet::new, |mut cache| cache.tile_set(&[]));
@@ -291,6 +292,18 @@ impl CaptureSession {
         world
             .get_resource_or_insert_with(HydroCache::default)
             .insert(Arc::new(pass.hydrology));
+        Ok(())
+    }
+
+    /// Steps the app until the globe data has loaded.
+    fn wait_for_globe_data(&mut self) -> Result<(), String> {
+        let deadline = Instant::now() + TIMEOUT;
+        while !self.app.world().contains_resource::<GlobeData>() {
+            if Instant::now() > deadline {
+                return Err("timed out waiting for the globe data".into());
+            }
+            self.step();
+        }
         Ok(())
     }
 
@@ -314,97 +327,207 @@ impl CaptureSession {
         eye: Vec3,
         target: Vec3,
     ) -> Result<GlobeCapture, String> {
-        let look = eye.normalize();
-        // Straight down keeps the world up; an oblique view keeps the local vertical up.
-        let up = if target == Vec3::ZERO { Vec3::Y } else { look };
         let deadline = Instant::now() + TIMEOUT;
-        let mut placed = false;
-        let mut settle = 0u32;
-        let captured: Arc<Mutex<Option<Image>>> = Arc::default();
-        let mut requested = false;
+        let mut shot = Shot::default();
         loop {
             if Instant::now() > deadline {
                 return Err("timed out waiting for the globe".into());
             }
-            let world = self.app.world_mut();
-            if world.resource::<GlobeTime>().years() != age {
-                world
-                    .run_system_cached_with(
-                        |In(age): In<YearsBp>, mut time: GlobeTimeWriter| {
-                            time.set(age, TimeChangeCause::Capture)
-                        },
-                        age,
-                    )
-                    .map_err(|e| format!("setting capture age: {e}"))?;
-            }
-            if !placed {
-                // Relief as globe flight draws it from the eye's altitude.
-                let altitude_km = f64::from(eye.length()) - EARTH_RADIUS_KM;
-                world.insert_resource(GlobeExaggeration(globe_exaggeration(altitude_km) as f32));
-                let mut q = world.query_filtered::<&mut Transform, With<GlobeCamera>>();
-                for mut t in q.iter_mut(world) {
-                    *t = Transform::from_translation(eye).looking_at(target, up);
-                }
-                // Light the face the camera looks at, from the upper left.
-                let sun = (Quat::from_rotation_y(-0.6) * Quat::from_rotation_x(-0.35)) * look;
-                let mut lights = world.query_filtered::<&mut Transform, With<DirectionalLight>>();
-                for mut t in lights.iter_mut(world) {
-                    *t = Transform::from_translation(sun).looking_at(Vec3::ZERO, Vec3::Y);
-                }
-                placed = lights.iter(world).next().is_some();
-                if placed {
-                    preload_clip_tiles(world, &self.asset_root, eye, target);
-                }
-            }
-            self.step();
-            let world = self.app.world_mut();
-            match world.resource::<GlobeRenderStatus>().clone() {
-                GlobeRenderStatus::Failed(message) => return Err(message),
-                GlobeRenderStatus::Interactive { .. } => self.interactive = true,
-                _ => {}
-            }
-            // The tile clipmap fills and fades in over several frames (a session without tiles,
-            // as the plate fixtures, has none to wait for).
-            let clip_ready = world.get_resource::<TileCache>().is_none_or(|cache| {
-                world
-                    .resource::<GlobeClip>()
-                    .ready(&world.resource::<GlobeTileWants>().0, cache)
-            });
-            // A session given the era's water draws it before the shot.
-            let water_ready = world.get_resource::<HydroCache>().is_none_or(|cache| {
-                let stop = nearest_stop(age);
-                !matches!(cache.status(stop), HydroStatus::Ready(_))
-                    || world
-                        .get_resource::<GlobeScene>()
-                        .is_some_and(|scene| scene.water.stop == Some(stop))
-            });
-            if self.interactive && placed && clip_ready && water_ready {
-                settle += 1;
-            }
-            if !requested && settle >= SETTLE_FRAMES {
-                let slot = captured.clone();
-                world.spawn(Screenshot::image(self.target.clone())).observe(
-                    move |shot: On<ScreenshotCaptured>| {
-                        if let Ok(mut slot) = slot.lock() {
-                            *slot = Some(shot.image.clone());
-                        }
-                    },
-                );
-                requested = true;
-            }
-            let image = captured.lock().ok().and_then(|mut s| s.take());
-            if let Some(image) = image {
-                let mut q =
-                    world.query_filtered::<(&Camera, &GlobalTransform), With<GlobeCamera>>();
-                let (camera, transform) = q.iter(world).next().ok_or("no globe camera")?;
-                return Ok(GlobeCapture {
-                    image,
-                    camera: camera.clone(),
-                    camera_transform: *transform,
-                });
+            if let Some(capture) = self.frame(age, eye, target, &mut shot)? {
+                return Ok(capture);
             }
         }
     }
+
+    /// One frame of [`Self::shoot_view`]: the capture once it is taken.
+    fn frame(
+        &mut self,
+        age: YearsBp,
+        eye: Vec3,
+        target: Vec3,
+        shot: &mut Shot,
+    ) -> Result<Option<GlobeCapture>, String> {
+        self.set_age(age)?;
+        if !shot.placed {
+            shot.placed = self.place_camera(eye, target);
+        }
+        self.step();
+        self.read_status()?;
+        if self.ready(age, shot.placed) {
+            shot.settle += 1;
+        }
+        self.request_or_take(shot)
+    }
+
+    /// Sets the globe's age to `age`, unless it is there already.
+    fn set_age(&mut self, age: YearsBp) -> Result<(), String> {
+        let world = self.app.world_mut();
+        if world.resource::<GlobeTime>().years() != age {
+            world
+                .run_system_cached_with(
+                    |In(age): In<YearsBp>, mut time: GlobeTimeWriter| {
+                        time.set(age, TimeChangeCause::Capture)
+                    },
+                    age,
+                )
+                .map_err(|e| format!("setting capture age: {e}"))?;
+        }
+        Ok(())
+    }
+
+    /// Places the camera at `eye` looking at `target`, and the sun; whether the light was there
+    /// to place (then the clipmap's tiles are read in too).
+    fn place_camera(&mut self, eye: Vec3, target: Vec3) -> bool {
+        let look = eye.normalize();
+        // Straight down keeps the world up; an oblique view keeps the local vertical up.
+        let up = if target == Vec3::ZERO { Vec3::Y } else { look };
+        let world = self.app.world_mut();
+        // Relief as globe flight draws it from the eye's altitude.
+        let altitude_km = f64::from(eye.length()) - EARTH_RADIUS_KM;
+        world.insert_resource(GlobeExaggeration(globe_exaggeration(altitude_km) as f32));
+        let mut q = world.query_filtered::<&mut Transform, With<GlobeCamera>>();
+        for mut t in q.iter_mut(world) {
+            *t = Transform::from_translation(eye).looking_at(target, up);
+        }
+        // Light the face the camera looks at, from the upper left.
+        let sun = (Quat::from_rotation_y(-0.6) * Quat::from_rotation_x(-0.35)) * look;
+        let mut lights = world.query_filtered::<&mut Transform, With<DirectionalLight>>();
+        for mut t in lights.iter_mut(world) {
+            *t = Transform::from_translation(sun).looking_at(Vec3::ZERO, Vec3::Y);
+        }
+        let placed = lights.iter(world).next().is_some();
+        if placed {
+            preload_clip_tiles(world, &self.asset_root, eye, target);
+        }
+        placed
+    }
+
+    /// Fails on a failed render; notes when the globe turns interactive.
+    fn read_status(&mut self) -> Result<(), String> {
+        match self.app.world().resource::<GlobeRenderStatus>().clone() {
+            GlobeRenderStatus::Failed(message) => return Err(message),
+            GlobeRenderStatus::Interactive { .. } => self.interactive = true,
+            _ => {}
+        }
+        Ok(())
+    }
+
+    /// Whether the globe is ready for a shot at `age`: interactive, the camera `placed`, the
+    /// clipmap filled and the era's water drawn.
+    fn ready(&self, age: YearsBp, placed: bool) -> bool {
+        let world = self.app.world();
+        self.interactive && placed && clip_ready(world) && water_ready(world, age)
+    }
+
+    /// Requests the screenshot once the shot has settled; the capture once it has arrived.
+    fn request_or_take(&mut self, shot: &mut Shot) -> Result<Option<GlobeCapture>, String> {
+        let world = self.app.world_mut();
+        if !shot.requested && shot.settle >= SETTLE_FRAMES {
+            request_screenshot(world, &self.target, &shot.captured);
+            shot.requested = true;
+        }
+        let Some(image) = shot.captured.lock().ok().and_then(|mut s| s.take()) else {
+            return Ok(None);
+        };
+        let mut q = world.query_filtered::<(&Camera, &GlobalTransform), With<GlobeCamera>>();
+        let (camera, transform) = q.iter(world).next().ok_or("no globe camera")?;
+        Ok(Some(GlobeCapture {
+            image,
+            camera: camera.clone(),
+            camera_transform: *transform,
+        }))
+    }
+}
+
+/// Whether the tile clipmap has filled and faded in, which takes several frames (a session
+/// without tiles, as the plate fixtures, has none to wait for).
+fn clip_ready(world: &World) -> bool {
+    world.get_resource::<TileCache>().is_none_or(|cache| {
+        world
+            .resource::<GlobeClip>()
+            .ready(&world.resource::<GlobeTileWants>().0, cache)
+    })
+}
+
+/// Whether the era's water is drawn, for a session given it (it draws it before the shot).
+fn water_ready(world: &World, age: YearsBp) -> bool {
+    world.get_resource::<HydroCache>().is_none_or(|cache| {
+        let stop = nearest_stop(age);
+        !matches!(cache.status(stop), HydroStatus::Ready(_))
+            || world
+                .get_resource::<GlobeScene>()
+                .is_some_and(|scene| scene.water.stop == Some(stop))
+    })
+}
+
+/// Spawns a screenshot of `target` that fills `slot` when it is captured.
+fn request_screenshot(world: &mut World, target: &Handle<Image>, slot: &Arc<Mutex<Option<Image>>>) {
+    let slot = slot.clone();
+    world
+        .spawn(Screenshot::image(target.clone()))
+        .observe(move |shot: On<ScreenshotCaptured>| {
+            if let Ok(mut slot) = slot.lock() {
+                *slot = Some(shot.image.clone());
+            }
+        });
+}
+
+/// The grid in the `.tfgrid` file at `path`.
+fn read_grid(path: &std::path::Path) -> Result<Arc<Grid>, String> {
+    let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    read_tfgrid(&bytes)
+        .map(Arc::new)
+        .map_err(|e| format!("{}: {e}", path.display()))
+}
+
+/// Timeline frame `i`'s grid at index `i`, for every frame the pass at `stop` needs.
+fn read_frames(
+    root: &std::path::Path,
+    data: &GlobeData,
+    stop: YearsBp,
+) -> Result<Vec<Option<Arc<Grid>>>, String> {
+    let mut frames: Vec<Option<Arc<Grid>>> = vec![None; data.timeline.frames().len()];
+    for i in frames_needed(&data.timeline, stop.myr()) {
+        frames[i] = Some(read_grid(&root.join(data.frame_path(i).path()))?);
+    }
+    Ok(frames)
+}
+
+/// The climate grids around `stop` with the older one's weight (`None` outside the manifest),
+/// and the 0 ka grid.
+fn read_climate(
+    root: &std::path::Path,
+    stop: YearsBp,
+) -> Result<(Option<ClimateBracket>, Option<Arc<Grid>>), String> {
+    let climate = read_climate_manifest(root)?;
+    let beyer = read_bracket(root, &climate, stop)?;
+    let today = climate
+        .today()
+        .map(|t| read_grid(&root.join(t.path())))
+        .transpose()?;
+    Ok((beyer, today))
+}
+
+/// The climate manifest under `root`.
+fn read_climate_manifest(root: &std::path::Path) -> Result<ClimateManifest, String> {
+    let manifest_path = root.join(CLIMATE_MANIFEST_PATH);
+    let bytes =
+        std::fs::read(&manifest_path).map_err(|e| format!("{}: {e}", manifest_path.display()))?;
+    ClimateManifest::parse(&bytes).map_err(|e| format!("{}: {e}", manifest_path.display()))
+}
+
+/// The climate grids around `stop` and the older one's weight; `None` outside the manifest.
+fn read_bracket(
+    root: &std::path::Path,
+    climate: &ClimateManifest,
+    stop: YearsBp,
+) -> Result<Option<ClimateBracket>, String> {
+    let Some(([young, old], w)) = climate.bracket(stop) else {
+        return Ok(None);
+    };
+    let young = read_grid(&root.join(young.path()))?;
+    let old = read_grid(&root.join(old.path()))?;
+    Ok(Some(([young, old], w)))
 }
 
 /// Reads the tiles the globe's clipmap will want for a shot from `eye` toward `target` into the
@@ -422,16 +545,28 @@ fn preload_clip_tiles(world: &mut World, asset_root: &std::path::Path, eye: Vec3
     let keys = Clipmap::new().tiles_wanted(lat, lon, CLIP_TILE_RADIUS_M, CLIP_MAX_TILES);
     let mut cache = world.resource_mut::<TileCache>();
     for &key in &keys {
-        if cache.contains(key) {
-            continue;
-        }
-        let path = asset_root.join(manifest.payload_path(&tile_path(key.0, key.1)));
-        let grid = std::fs::read(&path)
-            .ok()
-            .and_then(|bytes| read_tfgrid(&bytes).ok());
-        if let Some(grid) = grid {
-            let _ = cache.insert(key, Arc::new(grid), &keys);
-        }
+        preload_tile(&mut cache, asset_root, &manifest, key, &keys);
+    }
+}
+
+/// Reads tile `key` into `cache` unless it is there already (`keys` are the shot's tiles, which
+/// the cache keeps).
+fn preload_tile(
+    cache: &mut TileCache,
+    asset_root: &std::path::Path,
+    manifest: &TileManifest,
+    key: (u8, u8),
+    keys: &[(u8, u8)],
+) {
+    if cache.contains(key) {
+        return;
+    }
+    let path = asset_root.join(manifest.payload_path(&tile_path(key.0, key.1)));
+    let grid = std::fs::read(&path)
+        .ok()
+        .and_then(|bytes| read_tfgrid(&bytes).ok());
+    if let Some(grid) = grid {
+        let _ = cache.insert(key, Arc::new(grid), keys);
     }
 }
 
@@ -494,6 +629,20 @@ impl ParityStats {
         self.compared_dirs
             .extend(other.compared_dirs.iter().copied());
     }
+
+    /// Counts a compared direction `d` where the CPU says `centre` and the GPU drew `gpu`.
+    fn tally(&mut self, d: Vec3, centre: Option<u32>, gpu: Option<u32>) {
+        self.compared += 1;
+        self.compared_dirs.push(d);
+        if centre.is_some() == gpu.is_some() {
+            self.mask_agree += 1;
+        }
+        if centre == gpu {
+            self.plate_agree += 1;
+        } else {
+            self.mismatches.push((d, centre, gpu));
+        }
+    }
 }
 
 /// Compares a verification-view capture with the CPU reference over `dirs`. `cpu(dir)` returns
@@ -551,49 +700,72 @@ fn compare_with(
     capture: &GlobeCapture,
     dirs: impl IntoIterator<Item = Vec3>,
     gpu: impl Fn(&GlobeCapture, Vec3) -> Option<Option<u32>>,
+    cpu: impl FnMut(Vec3) -> Option<u32>,
+    tolerance_rad: f32,
+    max_view_angle_rad: f32,
+) -> ParityStats {
+    compare_dirs(
+        capture.view_dir(),
+        dirs,
+        |d| gpu(capture, d),
+        cpu,
+        tolerance_rad,
+        max_view_angle_rad,
+    )
+}
+
+/// [`compare_with`] for a camera looking from `view` (unit): `gpu(dir)` is what the capture
+/// drew there, `None` where it can't be read.
+fn compare_dirs(
+    view: Vec3,
+    dirs: impl IntoIterator<Item = Vec3>,
+    gpu: impl Fn(Vec3) -> Option<Option<u32>>,
     mut cpu: impl FnMut(Vec3) -> Option<u32>,
     tolerance_rad: f32,
     max_view_angle_rad: f32,
 ) -> ParityStats {
-    let view = capture.camera_transform.translation().normalize();
     let mut stats = ParityStats::default();
     for d in dirs {
         let d = d.normalize();
         if d.angle_between(view) > max_view_angle_rad {
             continue;
         }
-        let Some(gpu) = gpu(capture, d) else {
+        let Some(gpu) = gpu(d) else {
             stats.unreadable += 1;
             continue;
         };
         let centre = cpu(d);
-        let up = if d.y.abs() > 0.9 { Vec3::X } else { Vec3::Y };
-        let t1 = up.cross(d).normalize();
-        let t2 = d.cross(t1);
-        // Anywhere within the tolerance, not only on its rim: a thin feature (a sliver of gap
-        // land) can pass between the rim's probes and still lie under the GPU's sampling.
-        let boundary = (1..=3).any(|ring| {
-            let r = tolerance_rad * ring as f32 / 3.0;
-            (0..8).any(|i| {
-                let a = (i as f32 + 0.5 * (ring % 2) as f32) * std::f32::consts::TAU / 8.0;
-                let q = (d + (t1 * a.cos() + t2 * a.sin()) * r).normalize();
-                cpu(q) != centre
-            })
-        });
-        if boundary {
+        if near_boundary(d, tolerance_rad, centre, &mut cpu) {
             stats.near_boundary += 1;
             continue;
         }
-        stats.compared += 1;
-        stats.compared_dirs.push(d);
-        if centre.is_some() == gpu.is_some() {
-            stats.mask_agree += 1;
-        }
-        if centre == gpu {
-            stats.plate_agree += 1;
-        } else {
-            stats.mismatches.push((d, centre, gpu));
-        }
+        stats.tally(d, centre, gpu);
     }
     stats
 }
+
+/// Whether the CPU answer anywhere within `tolerance_rad` of `d` differs from `centre`, not only
+/// on its rim: a thin feature (a sliver of gap land) can pass between the rim's probes and still
+/// lie under the GPU's sampling.
+fn near_boundary(
+    d: Vec3,
+    tolerance_rad: f32,
+    centre: Option<u32>,
+    cpu: &mut impl FnMut(Vec3) -> Option<u32>,
+) -> bool {
+    let up = if d.y.abs() > 0.9 { Vec3::X } else { Vec3::Y };
+    let t1 = up.cross(d).normalize();
+    let t2 = d.cross(t1);
+    (1..=3).any(|ring| {
+        let r = tolerance_rad * ring as f32 / 3.0;
+        (0..8).any(|i| {
+            let a = (i as f32 + 0.5 * (ring % 2) as f32) * std::f32::consts::TAU / 8.0;
+            let q = (d + (t1 * a.cos() + t2 * a.sin()) * r).normalize();
+            cpu(q) != centre
+        })
+    })
+}
+
+#[cfg(test)]
+#[path = "capture_tests.rs"]
+mod tests;

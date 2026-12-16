@@ -3972,3 +3972,32 @@ fn a_wheel_climb_during_hop_return_keeps_the_players_height() {
     );
     assert!(app.world().resource::<FlyState>().pos_m.y > 2000.0);
 }
+
+#[test]
+fn measured_velocity_ignores_still_frames_and_placements() {
+    let at = Vec2::new(10.0, 0.0);
+    assert_eq!(measured_velocity(None, at, 0.5), Vec2::ZERO);
+    assert_eq!(measured_velocity(Some(Vec2::ZERO), at, 0.0), Vec2::ZERO);
+    assert_eq!(
+        measured_velocity(Some(Vec2::ZERO), at, 0.5),
+        Vec2::new(20.0, 0.0)
+    );
+    let jump = Vec2::new(PLACEMENT_MPS, 0.0);
+    assert_eq!(measured_velocity(Some(Vec2::ZERO), jump, 0.5), Vec2::ZERO);
+}
+
+#[test]
+fn generation_is_timed_from_its_first_frame() {
+    assert_eq!(
+        generating_since(RegionState::Generating, None, 3.0),
+        Some(3.0)
+    );
+    assert_eq!(
+        generating_since(RegionState::Generating, Some(1.0), 3.0),
+        Some(1.0)
+    );
+    assert_eq!(
+        generating_since(RegionState::InRegion, Some(1.0), 3.0),
+        None
+    );
+}

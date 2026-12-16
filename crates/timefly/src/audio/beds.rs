@@ -616,8 +616,35 @@ pub(super) fn run_beds(
         .map_or(Vec3::X, |(_, t)| t.right().as_vec3());
     let fade = AudioTween::linear(Duration::from_millis(1500));
     let glide = AudioTween::linear(Duration::from_millis(600));
+    stop_unmixed(&mut playing, &mix.0, &mut instances, fade);
+    for level in &mix.0 {
+        // Wide sources: panned only part way.
+        let pan = level
+            .toward
+            .map_or(0.0, |t| 0.6 * mix::pan(Vec3::new(t.x, 0.0, t.y), right));
+        if let Some(handle) = playing.0.get(&level.bed).cloned() {
+            follow(&mut playing, &mut instances, level, (handle, pan, glide));
+            continue;
+        }
+        let Some(file) = bank.0.get(&level.bed) else {
+            continue;
+        };
+        if let Some(data) = sources.get(file) {
+            let handle = start(&ambience, file, data, level, (pan, fade));
+            playing.0.insert(level.bed, handle);
+        }
+    }
+}
+
+/// Fades out the beds playing that the mix no longer holds.
+fn stop_unmixed(
+    playing: &mut Playing,
+    mix: &[BedLevel],
+    instances: &mut Assets<AudioInstance>,
+    fade: AudioTween,
+) {
     playing.0.retain(|bed, handle| {
-        if mix.0.iter().any(|b| b.bed == *bed) {
+        if mix.iter().any(|b| b.bed == *bed) {
             return true;
         }
         if let Some(mut instance) = instances.get_mut(handle.id()) {
@@ -625,45 +652,48 @@ pub(super) fn run_beds(
         }
         false
     });
-    for level in &mix.0 {
-        // Wide sources: panned only part way.
-        let pan = level
-            .toward
-            .map_or(0.0, |t| 0.6 * mix::pan(Vec3::new(t.x, 0.0, t.y), right));
-        if let Some(handle) = playing.0.get(&level.bed) {
-            match instances.get_mut(handle.id()) {
-                Some(instance) if instance.state() == PlaybackState::Stopped => {
-                    playing.0.remove(&level.bed);
-                }
-                Some(mut instance) => {
-                    instance.set_decibels(level.db, glide);
-                    instance.set_panning(pan, glide);
-                    instance.set_playback_rate(f64::from(level.rate), glide);
-                }
-                None => {}
-            }
-            continue;
+}
+
+/// Glides a playing bed to its `level` and `pan`; forgets it once it has stopped.
+fn follow(
+    playing: &mut Playing,
+    instances: &mut Assets<AudioInstance>,
+    level: &BedLevel,
+    (handle, pan, glide): (Handle<AudioInstance>, f32, AudioTween),
+) {
+    match instances.get_mut(handle.id()) {
+        Some(instance) if instance.state() == PlaybackState::Stopped => {
+            playing.0.remove(&level.bed);
         }
-        let Some(file) = bank.0.get(&level.bed) else {
-            continue;
-        };
-        let Some(data) = sources.get(file) else {
-            continue;
-        };
-        // Start somewhere along the loop, so a bed coming back doesn't repeat its opening.
-        let length_s = data.sound.duration().as_secs_f64();
-        let start = (level.bed as usize * 37 % 100) as f64 / 100.0 * length_s;
-        let handle = ambience
-            .play(file.clone())
-            .looped()
-            .start_from(start)
-            .with_volume(level.db)
-            .with_panning(pan)
-            .with_playback_rate(f64::from(level.rate))
-            .fade_in(fade)
-            .handle();
-        playing.0.insert(level.bed, handle);
+        Some(mut instance) => {
+            instance.set_decibels(level.db, glide);
+            instance.set_panning(pan, glide);
+            instance.set_playback_rate(f64::from(level.rate), glide);
+        }
+        None => {}
     }
+}
+
+/// Starts a bed's loop, fading in, somewhere along it, so a bed coming back doesn't repeat its
+/// opening.
+fn start(
+    ambience: &AudioChannel<Ambience>,
+    file: &Handle<AudioSource>,
+    data: &AudioSource,
+    level: &BedLevel,
+    (pan, fade): (f32, AudioTween),
+) -> Handle<AudioInstance> {
+    let length_s = data.sound.duration().as_secs_f64();
+    let start = (level.bed as usize * 37 % 100) as f64 / 100.0 * length_s;
+    ambience
+        .play(file.clone())
+        .looped()
+        .start_from(start)
+        .with_volume(level.db)
+        .with_panning(pan)
+        .with_playback_rate(f64::from(level.rate))
+        .fade_in(fade)
+        .handle()
 }
 
 #[cfg(test)]

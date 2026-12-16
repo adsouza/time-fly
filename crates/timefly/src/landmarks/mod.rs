@@ -342,3 +342,94 @@ fn sync(
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::fly_camera::FlyState;
+    use crate::terrain::tests::scene::{region, scene_app};
+
+    /// A headless app in a flat region round `id`'s anchor, with the landmark systems; the
+    /// landmark as placed there.
+    fn app_round(id: &str, lat: f64, lon: f64, ground_m: f32) -> (App, Placed) {
+        let grid = region(lat, lon, 2026, move |_, _| ground_m);
+        let mut app = scene_app(&grid);
+        app.init_asset::<glass::GlassMaterial>()
+            .init_resource::<LandmarkObstacles>()
+            .add_systems(Update, (sync, animate_eye).chain());
+        let placed = landmarks::for_region(&grid.spec)
+            .into_iter()
+            .find(|p| p.entry.id == id)
+            .expect("the landmark stands in its own region");
+        (app, placed)
+    }
+
+    fn named(app: &mut App, name: &str) -> Vec<Entity> {
+        app.world_mut()
+            .query::<(Entity, &Name)>()
+            .iter(app.world())
+            .filter(|(_, n)| n.as_str() == name)
+            .map(|(e, _)| e)
+            .collect()
+    }
+
+    fn fly_to(app: &mut App, x: f64, y: f64, z: f64) {
+        app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(x, y, z);
+        app.update();
+    }
+
+    #[test]
+    fn sync_draws_the_london_eye_by_distance_with_its_pods_and_colliders() {
+        let (mut app, eye) = app_round("london-eye", 51.503342, -0.119676, 5.0);
+        app.update();
+        // No fly, nothing drawn.
+        assert!(named(&mut app, "landmark london-eye").is_empty());
+        app.init_resource::<FlyState>();
+        let (x, z) = (eye.centre.x, eye.centre.y);
+        fly_to(&mut app, x, 60.0, z + 150.0);
+        let near = named(&mut app, "landmark london-eye");
+        assert_eq!(near.len(), 1);
+        let parts = app
+            .world_mut()
+            .query::<&EyePart>()
+            .iter(app.world())
+            .count();
+        assert!(parts > 0, "the wheel's moving parts are drawn");
+        // The rim, the pods and their glass hand the fly colliders.
+        assert!(!app.world().resource::<LandmarkObstacles>().0.is_empty());
+        let anchor = app.world().get::<ScatterAnchor>(near[0]).unwrap().local_m;
+        assert!((anchor.x - x).abs() < 1e-6 && (anchor.z - z).abs() < 1e-6);
+        // From 3 km the wheel is drawn coarser, as a new entity.
+        fly_to(&mut app, x + 3_000.0, 400.0, z);
+        let far = named(&mut app, "landmark london-eye");
+        assert_eq!(far.len(), 1);
+        assert_ne!(far, near);
+        assert!(app.world().get_entity(near[0]).is_err());
+        // Leaving the region takes every landmark down.
+        app.world_mut()
+            .remove_resource::<crate::region::ActiveRegion>();
+        for _ in 0..3 {
+            app.update();
+        }
+        assert!(named(&mut app, "landmark london-eye").is_empty());
+    }
+
+    #[test]
+    fn sync_draws_semuc_champeys_pools_in_their_water_colours() {
+        let (mut app, pools) = app_round("semuc-champey", 15.53347, -89.95926, 300.0);
+        app.init_resource::<FlyState>();
+        fly_to(&mut app, pools.centre.x, 400.0, pools.centre.y);
+        let drawn = named(&mut app, "landmark semuc-champey");
+        assert_eq!(drawn.len(), 1);
+        let meshes = app
+            .world_mut()
+            .query::<(&ChildOf, &Mesh3d)>()
+            .iter(app.world())
+            .filter(|(c, _)| c.parent() == drawn[0])
+            .count();
+        assert!(
+            meshes > 1,
+            "the pools' water bands are drawn ({meshes} meshes)"
+        );
+    }
+}

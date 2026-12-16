@@ -169,47 +169,55 @@ pub fn bake_ridged_steps(root: &Path) -> Result<RidgedBakeReport, String> {
     })
 }
 
+/// Writes the bake's steps to `out` and its course floors beside them, each within
+/// [`MAX_BYTES`]; the summary line.
+fn write_report(
+    report: &RidgedBakeReport,
+    out: &std::path::Path,
+    started: std::time::Instant,
+) -> Result<String, String> {
+    let bytes = report.steps.to_bytes();
+    if bytes.len() > MAX_BYTES {
+        return Err(format!(
+            "{} steps make {} bytes, over the {MAX_BYTES}-byte limit",
+            report.steps.steps.len(),
+            bytes.len()
+        ));
+    }
+    fs::write(out, &bytes).map_err(|e| format!("{}: {e}", out.display()))?;
+    let floors = report.floors.to_bytes();
+    if floors.len() > MAX_BYTES {
+        return Err(format!(
+            "{} course floors make {} bytes, over the {MAX_BYTES}-byte limit",
+            report.floors.floors.len(),
+            floors.len()
+        ));
+    }
+    let floors_out = out.with_file_name("course_floors.bin");
+    fs::write(&floors_out, &floors).map_err(|e| format!("{}: {e}", floors_out.display()))?;
+    Ok(format!(
+        "ridged steps: {} steps into {} course nodes at n = {}, threshold {} m, table hash \
+         {:016x}; {} tiles read; {} bytes to {}; {} course floors, {} bytes to {}; in {:.1} s",
+        report.steps.steps.len(),
+        report.course_nodes,
+        report.steps.n,
+        report.steps.ridge_m,
+        report.steps.table_hash,
+        report.tiles_read,
+        bytes.len(),
+        out.display(),
+        report.floors.floors.len(),
+        floors.len(),
+        floors_out.display(),
+        started.elapsed().as_secs_f64()
+    ))
+}
+
 pub fn run_ridged_bake(session: Session, bake: &RidgedBake) -> AppExit {
     let root = bevy::asset::io::file::FileAssetReader::get_base_path().join("assets");
     let out = PathBuf::from(bake.out.as_deref().unwrap_or(DEFAULT_OUT));
     let started = std::time::Instant::now();
-    let result = bake_ridged_steps(&root).and_then(|report| {
-        let bytes = report.steps.to_bytes();
-        if bytes.len() > MAX_BYTES {
-            return Err(format!(
-                "{} steps make {} bytes, over the {MAX_BYTES}-byte limit",
-                report.steps.steps.len(),
-                bytes.len()
-            ));
-        }
-        fs::write(&out, &bytes).map_err(|e| format!("{}: {e}", out.display()))?;
-        let floors = report.floors.to_bytes();
-        if floors.len() > MAX_BYTES {
-            return Err(format!(
-                "{} course floors make {} bytes, over the {MAX_BYTES}-byte limit",
-                report.floors.floors.len(),
-                floors.len()
-            ));
-        }
-        let floors_out = out.with_file_name("course_floors.bin");
-        fs::write(&floors_out, &floors).map_err(|e| format!("{}: {e}", floors_out.display()))?;
-        Ok(format!(
-            "ridged steps: {} steps into {} course nodes at n = {}, threshold {} m, table hash \
-             {:016x}; {} tiles read; {} bytes to {}; {} course floors, {} bytes to {}; in {:.1} s",
-            report.steps.steps.len(),
-            report.course_nodes,
-            report.steps.n,
-            report.steps.ridge_m,
-            report.steps.table_hash,
-            report.tiles_read,
-            bytes.len(),
-            out.display(),
-            report.floors.floors.len(),
-            floors.len(),
-            floors_out.display(),
-            started.elapsed().as_secs_f64()
-        ))
-    });
+    let result = bake_ridged_steps(&root).and_then(|report| write_report(&report, &out, started));
     let exit = match result {
         Ok(line) => {
             info!("{line}");

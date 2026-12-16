@@ -31,7 +31,7 @@ use timefly_core::globe::lod::{
     GLOBE_MAX_RELIEF_KM, GlobeLod, GlobePatch, face_swaps_axes, key_dir, lattice_key,
     patch_bounds_km, select_globe_patches,
 };
-use timefly_core::globe::plate_lod::{PlatePatch, PlatesAt, select_plate_patches};
+use timefly_core::globe::plate_lod::{PlateCoverage, PlatePatch, PlatesAt, select_plate_patches};
 
 use super::{DEEP_LAYER, EARTH_RADIUS_KM, GlobeScene, RECENT_LAYER};
 use crate::scene::GlobeCamera;
@@ -338,30 +338,55 @@ pub(super) fn update_plate_patches(
     state.key = Some(key);
     let frustum: Frustum = projection.compute_frustum(&GlobalTransform::from(*camera));
     let lod = GlobeLod::standard();
-    let mut selected = Vec::new();
-    if let Some(view) = &inputs.view {
-        select_plate_patches(
-            key.0,
-            &PlatesAt {
-                order: &view.order,
-                current: &view.current,
-                age: &view.age,
-            },
-            &scene.plate_coverage,
-            &lod,
-            true,
-            &mut selected,
-        );
-        selected.retain(|p| {
-            view.current
-                .get(p.plate.0 as usize)
-                .copied()
-                .flatten()
-                .is_some_and(|q| frustum.intersects_sphere(&plate_patch_sphere(p, q, &lod), false))
-        });
+    let mut selected = inputs.view.as_ref().map_or_else(Vec::new, |view| {
+        visible_plate_patches(view, &scene.plate_coverage, &frustum, &lod, key.0)
+    });
+    cap_plate_patches(&mut selected, &mut state.overflow_reported);
+    if selected == state.selected {
+        return;
     }
-    if selected.len() > MAX_PLATE_PATCHES && !state.overflow_reported {
-        state.overflow_reported = true;
+    state.selected = selected;
+    write_plate_buffer(&mut buffers, &scene.plate_patches, &state.selected, &lod);
+    show_plate_slots(&state.pool, &mut slots, state.selected.len());
+    let used = state.selected.len();
+    grow_plate_pool(&mut commands, &mut state.pool, &scene, used);
+}
+
+/// The plates' patches the camera sees: inside the horizon and the view frustum.
+fn visible_plate_patches(
+    view: &PlateView,
+    coverage: &PlateCoverage,
+    frustum: &Frustum,
+    lod: &GlobeLod,
+    camera_km: DVec3,
+) -> Vec<PlatePatch> {
+    let mut selected = Vec::new();
+    select_plate_patches(
+        camera_km,
+        &PlatesAt {
+            order: &view.order,
+            current: &view.current,
+            age: &view.age,
+        },
+        coverage,
+        lod,
+        true,
+        &mut selected,
+    );
+    selected.retain(|p| {
+        view.current
+            .get(p.plate.0 as usize)
+            .copied()
+            .flatten()
+            .is_some_and(|q| frustum.intersects_sphere(&plate_patch_sphere(p, q, lod), false))
+    });
+    selected
+}
+
+/// Keeps the patches the pool holds, warning once when there are more.
+fn cap_plate_patches(selected: &mut Vec<PlatePatch>, overflow_reported: &mut bool) {
+    if selected.len() > MAX_PLATE_PATCHES && !*overflow_reported {
+        *overflow_reported = true;
         warn!(
             selected = selected.len(),
             max = MAX_PLATE_PATCHES,
@@ -369,42 +394,60 @@ pub(super) fn update_plate_patches(
         );
     }
     selected.truncate(MAX_PLATE_PATCHES);
-    if selected == state.selected {
-        return;
-    }
-    state.selected = selected;
-    let instances: Vec<GlobePatchInstance> = state
-        .selected
+}
+
+/// Writes the selected patches into the plate buffer, in draw order.
+fn write_plate_buffer(
+    buffers: &mut Assets<ShaderBuffer>,
+    handle: &Handle<ShaderBuffer>,
+    selected: &[PlatePatch],
+    lod: &GlobeLod,
+) {
+    let instances: Vec<GlobePatchInstance> = selected
         .iter()
-        .map(|p| plate_patch_instance(p, &lod))
+        .map(|p| plate_patch_instance(p, lod))
         .collect();
-    if let Some(mut buffer) = buffers.get_mut(&scene.plate_patches)
+    if let Some(mut buffer) = buffers.get_mut(handle)
         && let Some(data) = buffer.cast_slice_mut::<u8>()
     {
         data.copy_from_slice(&patch_buffer_bytes(&instances, MAX_PLATE_PATCHES));
     }
-    // Slots past the selection are empty; hidden, they don't run the patch's vertices at all.
-    // Ties between plates are settled in the shader, not by the draw order.
-    let used = state.selected.len();
-    let shown = |slot: usize| {
-        if slot < used {
-            Visibility::Inherited
-        } else {
-            Visibility::Hidden
-        }
-    };
-    for (slot, &entity) in state.pool.iter().enumerate() {
+}
+
+/// Slots past the selection are empty; hidden, they don't run the patch's vertices at all.
+/// Ties between plates are settled in the shader, not by the draw order.
+fn slot_visibility(slot: usize, used: usize) -> Visibility {
+    if slot < used {
+        Visibility::Inherited
+    } else {
+        Visibility::Hidden
+    }
+}
+
+fn show_plate_slots(
+    pool: &[Entity],
+    slots: &mut Query<&mut Visibility, With<GlobePatchSlot>>,
+    used: usize,
+) {
+    for (slot, &entity) in pool.iter().enumerate() {
         if let Ok(mut visibility) = slots.get_mut(entity) {
-            visibility.set_if_neq(shown(slot));
+            visibility.set_if_neq(slot_visibility(slot, used));
         }
     }
-    let want = state
-        .selected
-        .len()
+}
+
+/// Grows the plate patch pool in whole chunks to hold `used` patches.
+fn grow_plate_pool(
+    commands: &mut Commands,
+    pool: &mut Vec<Entity>,
+    scene: &GlobeScene,
+    used: usize,
+) {
+    let want = used
         .div_ceil(POOL_CHUNK)
         .saturating_mul(POOL_CHUNK)
         .min(MAX_PLATE_PATCHES);
-    for slot in state.pool.len()..want {
+    for slot in pool.len()..want {
         let entity = commands
             .spawn((
                 Name::new("Plate patch"),
@@ -413,12 +456,12 @@ pub(super) fn update_plate_patches(
                 MeshMaterial3d(scene.plate.clone()),
                 MeshTag::new(slot as u32),
                 Transform::IDENTITY,
-                shown(slot),
+                slot_visibility(slot, used),
                 NoFrustumCulling,
                 RenderLayers::layer(DEEP_LAYER),
             ))
             .id();
-        state.pool.push(entity);
+        pool.push(entity);
     }
 }
 
@@ -427,6 +470,34 @@ mod tests {
     use super::*;
     use timefly_core::cube::CubeFace;
     use timefly_core::globe::lod::GLOBE_PATCH_QUADS;
+
+    #[test]
+    fn slots_past_the_selection_are_hidden() {
+        assert_eq!(slot_visibility(0, 2), Visibility::Inherited);
+        assert_eq!(slot_visibility(1, 2), Visibility::Inherited);
+        assert_eq!(slot_visibility(2, 2), Visibility::Hidden);
+        assert_eq!(slot_visibility(0, 0), Visibility::Hidden);
+    }
+
+    #[test]
+    fn plate_patches_past_the_pool_are_dropped_with_one_warning() {
+        let one = PlatePatch {
+            plate: PlateIndex(1),
+            patch: GlobePatch {
+                face: CubeFace::PosX,
+                lod: 0,
+                origin: [0, 0],
+            },
+        };
+        let mut selected = vec![one; MAX_PLATE_PATCHES + 3];
+        let mut reported = false;
+        cap_plate_patches(&mut selected, &mut reported);
+        assert_eq!(selected.len(), MAX_PLATE_PATCHES);
+        assert!(reported);
+        let mut few = vec![one; 2];
+        cap_plate_patches(&mut few, &mut reported);
+        assert_eq!(few.len(), 2);
+    }
 
     #[test]
     fn a_plate_patch_sphere_holds_the_patch_lifted_and_rotated() {

@@ -677,9 +677,8 @@ impl Build {
         panel: &Panel,
         walk: &Walk,
     ) {
-        let end =
-            panel.index == plan.panels || !st.elevated || (panel.wet && !profile.wet(panel.index));
-        let pier = !walk.supported || panel.index % 5 == 1 || panel.wet != walk.wet_before;
+        let end = span_ends(plan, profile, st, panel);
+        let pier = pier_under(panel, walk);
         if plan.tram {
             self.spans.push(urban::Span {
                 a: panel.prev,
@@ -1492,6 +1491,18 @@ fn surveyed_railways_follow_custom_decks() {
     );
     assert!(crossing_track("crossing-landwasser", 34., 9., 0.1).is_none());
     assert!(crossing_track("crossing-oresund", 0., 300., 1.).is_none());
+}
+
+/// Whether a bridge's run ends at `panel`: at the strip's last panel, off an elevated station,
+/// or where a wet panel's water is not the profile's.
+fn span_ends(plan: &StripPlan, profile: &bridge::Profile, st: &Station, panel: &Panel) -> bool {
+    panel.index == plan.panels || !st.elevated || (panel.wet && !profile.wet(panel.index))
+}
+
+/// Whether a pier stands under `panel`: where support begins, every fifth panel and at each
+/// shore.
+fn pier_under(panel: &Panel, walk: &Walk) -> bool {
+    !walk.supported || panel.index % 5 == 1 || panel.wet != walk.wet_before
 }
 
 #[cfg(test)]

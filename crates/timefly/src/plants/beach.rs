@@ -130,6 +130,9 @@ struct Patch {
     cell: IVec2,
     items: [Vec<(DVec3, Quat, f32)>; 3],
 }
+/// One detail on the sand: where it lies, how it is turned, and its size.
+type Item = (DVec3, Quat, f32);
+
 impl Patch {
     fn refresh(&mut self, v: &PlantView) {
         let cell = (v.camera_local_m.xz() / 3.).floor().as_ivec2();
@@ -138,64 +141,82 @@ impl Patch {
         }
         self.grid = Arc::downgrade(&v.grid);
         self.cell = cell;
-        for list in &mut self.items {
-            list.clear();
-        }
         let age = v.grid.spec.snapshot.0;
-        if age > 500e6 {
-            return;
-        }
-        // Three whole cells beyond the camera cell cover the entire fade radius.
-        for dz in -3..=3 {
-            for dx in -3..=3 {
-                let c = cell + IVec2::new(dx, dz);
-                let mut seed =
-                    (c.x as u32).wrapping_mul(0x9e3779b9) ^ (c.y as u32).wrapping_mul(0x85ebca6b);
-                let mut random = || {
-                    seed = seed.wrapping_add(0x9e3779b9);
-                    let mut n = seed;
-                    n = (n ^ (n >> 16)).wrapping_mul(0x7feb352d);
-                    n = (n ^ (n >> 15)).wrapping_mul(0x846ca68b);
-                    f64::from(n ^ (n >> 16)) / 4294967296.
-                };
-                let x = (f64::from(c.x) + random()) * 3.;
-                let z = (f64::from(c.y) + random()) * 3.;
-                if !beach_sand(&v.grid, x, z) {
-                    continue;
-                }
-                let ground = |x, z| drawn_ground_m(&v.grid, &v.settings, x, z, 0);
-                let h = ground(x, z);
-                if h <= blended_water(&v.grid, x, z).level_m.max(0.) {
-                    continue;
-                }
-                let normal = Vec3::new(
-                    ground(x - 0.1, z) - ground(x + 0.1, z),
-                    0.2,
-                    ground(x, z - 0.1) - ground(x, z + 0.1),
-                )
-                .normalize();
-                if normal.y < 0.97 {
-                    continue;
-                }
-                let roll = random();
-                let kind = if roll < 0.14 && age <= 150e6 {
-                    2
-                } else if roll < 0.46 {
-                    1
-                } else {
-                    0
-                };
-                let rot = Quat::from_rotation_arc(Vec3::Y, normal)
-                    * Quat::from_rotation_y(random() as f32 * std::f32::consts::TAU);
-                self.items[kind].push((
-                    DVec3::new(x, h as f64, z),
-                    rot,
-                    0.65 + random() as f32 * 0.55,
-                ));
+        self.items = if age > 500e6 {
+            Default::default()
+        } else {
+            items_round(v, cell, age)
+        };
+    }
+}
+
+/// The details of the cells round `cell`: three whole cells beyond it cover the entire fade
+/// radius.
+fn items_round(v: &PlantView, cell: IVec2, age: f64) -> [Vec<Item>; 3] {
+    let mut items: [Vec<Item>; 3] = Default::default();
+    for dz in -3..=3 {
+        for dx in -3..=3 {
+            if let Some((kind, item)) = item_in(v, cell + IVec2::new(dx, dz), age) {
+                items[kind].push(item);
             }
         }
     }
+    items
 }
+
+/// The detail in cell `c` (its kind and placing), if one lies on dry, level beach sand there.
+fn item_in(v: &PlantView, c: IVec2, age: f64) -> Option<(usize, Item)> {
+    let mut random = cell_random(c);
+    let x = (f64::from(c.x) + random()) * 3.;
+    let z = (f64::from(c.y) + random()) * 3.;
+    if !beach_sand(&v.grid, x, z) {
+        return None;
+    }
+    let ground = |x, z| drawn_ground_m(&v.grid, &v.settings, x, z, 0);
+    let h = ground(x, z);
+    if h <= blended_water(&v.grid, x, z).level_m.max(0.) {
+        return None;
+    }
+    let normal = Vec3::new(
+        ground(x - 0.1, z) - ground(x + 0.1, z),
+        0.2,
+        ground(x, z - 0.1) - ground(x, z + 0.1),
+    )
+    .normalize();
+    if normal.y < 0.97 {
+        return None;
+    }
+    let kind = kind_of(random(), age);
+    let rot = Quat::from_rotation_arc(Vec3::Y, normal)
+        * Quat::from_rotation_y(random() as f32 * std::f32::consts::TAU);
+    let size = 0.65 + random() as f32 * 0.55;
+    Some((kind, (DVec3::new(x, h as f64, z), rot, size)))
+}
+
+/// Cell `c`'s stream of uniform numbers in 0..1.
+fn cell_random(c: IVec2) -> impl FnMut() -> f64 {
+    let mut seed = (c.x as u32).wrapping_mul(0x9e3779b9) ^ (c.y as u32).wrapping_mul(0x85ebca6b);
+    move || {
+        seed = seed.wrapping_add(0x9e3779b9);
+        let mut n = seed;
+        n = (n ^ (n >> 16)).wrapping_mul(0x7feb352d);
+        n = (n ^ (n >> 15)).wrapping_mul(0x846ca68b);
+        f64::from(n ^ (n >> 16)) / 4294967296.
+    }
+}
+
+/// The detail a `roll` (0..1) gives: a crab (2) from the Cretaceous on, else a pale or a pink
+/// shell (0, 1).
+fn kind_of(roll: f64, age: f64) -> usize {
+    if roll < 0.14 && age <= 150e6 {
+        2
+    } else if roll < 0.46 {
+        1
+    } else {
+        0
+    }
+}
+
 fn draw(
     view: Option<Res<PlantView>>,
     origin: Res<RenderOrigin>,
@@ -220,5 +241,52 @@ fn draw(
         } else {
             vis.set_if_neq(Visibility::Hidden);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn setup_spawns_49_hidden_pieces_of_each_kind() {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+            .init_asset::<Mesh>()
+            .init_asset::<StandardMaterial>()
+            .add_systems(Startup, setup);
+        app.update();
+        let mut counts = [0; 3];
+        for (piece, vis) in app
+            .world_mut()
+            .query::<(&Piece, &Visibility)>()
+            .iter(app.world())
+        {
+            counts[piece.kind] += 1;
+            assert_eq!(*vis, Visibility::Hidden);
+        }
+        // Two shells and a crab; the crab's eyes are a second piece of its kind.
+        assert_eq!(counts, [49, 49, 98]);
+    }
+
+    #[test]
+    fn crabs_scuttle_only_from_the_cretaceous_on() {
+        assert_eq!(kind_of(0.1, 100e6), 2);
+        assert_eq!(kind_of(0.1, 200e6), 1);
+        assert_eq!(kind_of(0.3, 100e6), 1);
+        assert_eq!(kind_of(0.5, 100e6), 0);
+    }
+
+    #[test]
+    fn a_cells_stream_is_uniform_and_its_own() {
+        let mut a = cell_random(IVec2::new(3, -7));
+        let draws: Vec<f64> = (0..2000).map(|_| a()).collect();
+        assert!(draws.iter().all(|r| (0.0..1.0).contains(r)));
+        let mean = draws.iter().sum::<f64>() / draws.len() as f64;
+        assert!((mean - 0.5).abs() < 0.03, "{mean}");
+        let mut again = cell_random(IVec2::new(3, -7));
+        assert_eq!(again(), draws[0]);
+        let mut other = cell_random(IVec2::new(4, -7));
+        assert_ne!(other(), draws[0]);
     }
 }

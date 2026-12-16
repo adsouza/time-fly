@@ -15,7 +15,7 @@ use timefly_core::deep_time::{StopCatalog, YearsBp, years_to_slider};
 use timefly_core::hydrology::globe_water::{GlobeWater, NO_LAKE_M};
 
 use super::GlobeScene;
-use super::material::{OceanMaterial, PlateMaterial, RecentGlobeMaterial};
+use super::material::{GlobeParamsMaterial, OceanMaterial, PlateMaterial, RecentGlobeMaterial};
 use crate::hydro::{HydroCache, HydroStatus};
 use crate::time::{GlobeTime, nearest_stop};
 
@@ -172,56 +172,72 @@ pub(super) fn sync_water(
         && let Some(cache) = cache
         && let HydroStatus::Ready(hydro) = cache.status(stop)
     {
-        let water = GlobeWater::build(&hydro);
-        let slots = [
-            (
-                &scene.water.lakes,
-                lake_image(&water.lake_levels, water.lake_n),
-            ),
-            (&scene.water.river_index, index_image(&water.index)),
-            (
-                &scene.water.river_points,
-                points_image(&water.point_texels()),
-            ),
-        ];
-        for (handle, image) in slots {
-            if let Some(mut slot) = images.get_mut(handle) {
-                *slot = image;
-            }
+        upload_water(&mut scene, &mut images, stop, &hydro);
+    }
+    let strength = shown_strength(scene.water.stop, stop, features.water, age);
+    let water = (strength, scene.water.bucket_n, scene.water.run_base);
+    set_water(&mut plates_m, &scene.plate, water);
+    set_water(&mut recents_m, &scene.recent, water);
+    set_water(&mut oceans_m, &scene.ocean, water);
+}
+
+/// Writes a stop's lakes and rivers into the globe's water images.
+fn upload_water(
+    scene: &mut GlobeScene,
+    images: &mut Assets<Image>,
+    stop: YearsBp,
+    hydro: &timefly_core::hydrology::EraHydrology,
+) {
+    let water = GlobeWater::build(hydro);
+    let slots = [
+        (
+            &scene.water.lakes,
+            lake_image(&water.lake_levels, water.lake_n),
+        ),
+        (&scene.water.river_index, index_image(&water.index)),
+        (
+            &scene.water.river_points,
+            points_image(&water.point_texels()),
+        ),
+    ];
+    for (handle, image) in slots {
+        if let Some(mut slot) = images.get_mut(handle) {
+            *slot = image;
         }
-        info!(
-            stop_years = stop.0,
-            points = water.points.len(),
-            runs = water.runs.len(),
-            bytes = water.bytes(),
-            "globe draws the era's rivers and lakes"
-        );
-        scene.water.stop = Some(stop);
-        scene.water.bucket_n = water.bucket_n;
-        scene.water.run_base = water.run_base();
     }
-    let strength = match scene.water.stop {
-        Some(s) if s == stop && features.water => water_strength(age, stop),
+    info!(
+        stop_years = stop.0,
+        points = water.points.len(),
+        runs = water.runs.len(),
+        bytes = water.bytes(),
+        "globe draws the era's rivers and lakes"
+    );
+    scene.water.stop = Some(stop);
+    scene.water.bucket_n = water.bucket_n;
+    scene.water.run_base = water.run_base();
+}
+
+/// How strongly the globe draws water: only the uploaded stop's, while water is on.
+fn shown_strength(uploaded: Option<YearsBp>, stop: YearsBp, on: bool, age: YearsBp) -> f32 {
+    match uploaded {
+        Some(s) if s == stop && on => water_strength(age, stop),
         _ => 0.0,
-    };
-    let (bucket_n, run_base) = (scene.water.bucket_n, scene.water.run_base);
-    if let Some(m) = plates_m.get(&scene.plate)
-        && m.params.water != m.params.with_water(strength, bucket_n, run_base).water
-        && let Some(mut m) = plates_m.get_mut(&scene.plate)
-    {
-        m.params = m.params.with_water(strength, bucket_n, run_base);
     }
-    if let Some(m) = recents_m.get(&scene.recent)
-        && m.params.water != m.params.with_water(strength, bucket_n, run_base).water
-        && let Some(mut m) = recents_m.get_mut(&scene.recent)
+}
+
+/// Sets a material's water parameters, writing it only when they differ (a write re-uploads
+/// the material).
+fn set_water<M: GlobeParamsMaterial>(
+    materials: &mut Assets<M>,
+    handle: &Handle<M>,
+    (strength, bucket_n, run_base): (f32, u32, u32),
+) {
+    if let Some(m) = materials.get(handle)
+        && m.params().water != m.params().with_water(strength, bucket_n, run_base).water
+        && let Some(mut m) = materials.get_mut(handle)
     {
-        m.params = m.params.with_water(strength, bucket_n, run_base);
-    }
-    if let Some(m) = oceans_m.get(&scene.ocean)
-        && m.params.water != m.params.with_water(strength, bucket_n, run_base).water
-        && let Some(mut m) = oceans_m.get_mut(&scene.ocean)
-    {
-        m.params = m.params.with_water(strength, bucket_n, run_base);
+        let params = m.params_mut();
+        *params = params.with_water(strength, bucket_n, run_base);
     }
 }
 
@@ -241,6 +257,18 @@ mod tests {
                 assert!(water_strength(mid, stop) < 1e-3, "{stop:?} → {older:?}");
             }
         }
+    }
+
+    #[test]
+    fn only_the_uploaded_stop_draws_water_while_water_is_on() {
+        let stop = YearsBp(0.0);
+        assert_eq!(shown_strength(Some(stop), stop, true, stop), 1.0);
+        assert_eq!(shown_strength(Some(stop), stop, false, stop), 0.0);
+        assert_eq!(shown_strength(None, stop, true, stop), 0.0);
+        assert_eq!(
+            shown_strength(Some(YearsBp(21_000.0)), stop, true, stop),
+            0.0
+        );
     }
 
     fn slider_midpoint(a: YearsBp, b: YearsBp) -> YearsBp {
