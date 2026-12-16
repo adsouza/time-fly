@@ -30,7 +30,7 @@ WILDLIFE_DEPS = ("timefly_core", "timefly_landmarks", "bevy_math", "bevy_mesh", 
 SETTLEMENT = ROOT / "timefly_settlement"
 SETTLEMENT_DEPS = (
     "timefly_core", "timefly_texgen", "timefly_landmarks", "bevy_math", "bevy_mesh", "bevy_asset",
-    "bevy_transform", "serde", "serde_json", "tracing", "ruzstd",
+    "bevy_transform", "serde", "serde_json", "ruzstd",
 )
 # Procedural texture texels shared by the shell and the feature crates: plain numbers, no Bevy.
 TEXGEN_DEPS = ()

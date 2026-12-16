@@ -18,7 +18,6 @@ use timefly_core::settlement::city::survey::{
 use timefly_core::settlement::coverage::family_at;
 use timefly_core::settlement::styles::style_at;
 use timefly_core::terrain::{blended_water, drawn_ground_m};
-use tracing::error;
 
 use crate::industry::PIER_SHORE;
 use crate::meshes::SurveyWalls;
@@ -90,27 +89,50 @@ impl Row {
 }
 
 pub const FRAMES_PER_PACK: usize = 32;
+type CachedRows<T> = std::sync::OnceLock<io::Result<Vec<T>>>;
+
+#[derive(Clone, Debug)]
+pub struct FrameFailure {
+    pub pack: Arc<str>,
+    pub index: usize,
+    pub reason: String,
+}
+
 pub struct Frame {
     pub bounds: Option<[f64; 6]>,
-    roads: std::sync::OnceLock<Vec<crate::roads::Road>>,
-    modern: std::sync::OnceLock<Vec<modern::Wing>>,
+    pack: Arc<str>,
+    index: usize,
+    roads: CachedRows<crate::roads::Road>,
+    modern: CachedRows<modern::Wing>,
     compressed: Vec<u8>,
-    decoded: std::sync::OnceLock<Vec<Row>>,
+    decoded: CachedRows<Row>,
 }
 
 impl Frame {
-    fn rows(&self) -> &[Row] {
-        self.decoded.get_or_init(|| self.decode())
+    fn failure(&self, error: &io::Error) -> FrameFailure {
+        FrameFailure {
+            pack: self.pack.clone(),
+            index: self.index,
+            reason: error.to_string(),
+        }
     }
-    pub fn road_rows(&self) -> &[crate::roads::Road] {
-        self.roads.get_or_init(|| {
-            self.inflate()
-                .and_then(|bytes| crate::roads::decode(&bytes))
-                .unwrap_or_else(|error| {
-                    error!(%error, "invalid road frame");
-                    Vec::new()
-                })
-        })
+
+    fn rows(&self) -> Result<&[Row], &io::Error> {
+        self.decoded
+            .get_or_init(|| {
+                let rows = serde_json::from_slice::<Vec<Row>>(&self.inflate()?)?;
+                for row in &rows {
+                    row.validate()?;
+                }
+                Ok(rows)
+            })
+            .as_deref()
+    }
+
+    pub fn road_rows(&self) -> Result<&[crate::roads::Road], &io::Error> {
+        self.roads
+            .get_or_init(|| crate::roads::decode(&self.inflate()?))
+            .as_deref()
     }
     fn inflate(&self) -> io::Result<Vec<u8>> {
         let mut bytes = Vec::new();
@@ -119,14 +141,29 @@ impl Frame {
             .read_to_end(&mut bytes)?;
         Ok(bytes)
     }
-    fn decode<T: serde::de::DeserializeOwned>(&self) -> Vec<T> {
-        let result = self
-            .inflate()
-            .and_then(|bytes| Ok(serde_json::from_slice(&bytes)?));
-        result.unwrap_or_else(|error| {
-            error!(%error, "invalid survey frame");
-            Vec::new()
-        })
+}
+
+impl Row {
+    fn validate(&self) -> io::Result<()> {
+        let invalid = |why| {
+            io::Error::new(
+                io::ErrorKind::InvalidData,
+                format!("building {}: {why}", self.id),
+            )
+        };
+        if self.polygons.len() != self.caps.len() {
+            return Err(invalid("polygon and cap counts differ"));
+        }
+        for (rings, caps) in self.polygons.iter().zip(&self.caps) {
+            if rings.is_empty() || rings.iter().any(|r| r.len() < 3) {
+                return Err(invalid("incomplete ring"));
+            }
+            let vertices = rings.iter().map(Vec::len).sum::<usize>();
+            if caps.iter().flatten().any(|&i| i >= vertices) {
+                return Err(invalid("triangle outside polygon"));
+            }
+        }
+        Ok(())
     }
 }
 
@@ -135,6 +172,11 @@ pub struct Pack(pub Vec<Arc<Frame>>);
 
 impl Pack {
     pub fn parse(bytes: &[u8]) -> io::Result<Self> {
+        Self::parse_named(bytes, "in-memory survey")
+    }
+
+    pub fn parse_named(bytes: &[u8], name: &str) -> io::Result<Self> {
+        let pack: Arc<str> = name.into();
         let bad = || io::Error::new(io::ErrorKind::InvalidData, "invalid OHM pack directory");
         let bounded = bytes.starts_with(b"TRD1") || bytes.starts_with(b"TMB2");
         let mut data = if bounded { &bytes[4..] } else { bytes };
@@ -168,6 +210,8 @@ impl Pack {
                 (None, frame)
             };
             frames.push(Arc::new(Frame {
+                pack: pack.clone(),
+                index: frames.len(),
                 bounds,
                 compressed: frame.to_vec(),
                 decoded: default(),
@@ -305,6 +349,7 @@ pub fn needed(source: &SettlementSource, key: SettlementTileKey) -> Vec<(Layer, 
 
 #[derive(Clone, Default)]
 pub struct Inputs {
+    pub failures: Vec<FrameFailure>,
     pub roads: crate::roads::Network,
     pub approaches: Vec<&'static crate::roads::Road>,
     pub frames: Vec<(Layer, Arc<Frame>)>,
@@ -469,7 +514,10 @@ impl Inputs {
     ) -> bool {
         let year = source.grid.spec.snapshot.calendar_year();
         let present = layer == Layer::HistoricalRoads && year >= 2026.;
-        let rows = frame.road_rows();
+        let rows = frame.road_rows().unwrap_or_else(|error| {
+            self.failures.push(frame.failure(error));
+            &[]
+        });
         let end = (self.next + 64).min(rows.len());
         for road in rows[self.next..end]
             .iter()
@@ -490,7 +538,10 @@ impl Inputs {
         survey: &mut Survey,
         placed: &mut Vec<crate::tiles::PlacedBuilding>,
     ) -> bool {
-        let rows = frame.rows();
+        let rows = frame.rows().unwrap_or_else(|error| {
+            self.failures.push(frame.failure(error));
+            &[]
+        });
         let end = (self.next + 64).min(rows.len());
         for row in rows[self.next..end]
             .iter()
@@ -1552,7 +1603,7 @@ mod tests {
         assert!(buildings.into_iter().any(|id| {
             let pack = load(format!("osm-buildings/{id}.ohb"));
             pack.0.iter().any(|frame| {
-                frame.rows().iter().any(|row| {
+                frame.rows().unwrap().iter().any(|row| {
                     row.id == (1 << 48) + 196_838_577
                         && !row.polygons.is_empty()
                         && !active(row.start, row.end, 1638.)
@@ -1563,7 +1614,7 @@ mod tests {
         assert!(roads.into_iter().any(|id| {
             let pack = load(format!("osm-roads/{id}.rds"));
             pack.0.iter().any(|frame| {
-                frame.road_rows().iter().any(|row| {
+                frame.road_rows().unwrap().iter().any(|row| {
                     row.id == (1 << 48) + 372_365_257
                         && !active(row.start, row.end, 1929.)
                         && active(row.start, row.end, 1991.)
@@ -1588,6 +1639,7 @@ mod tests {
                 let pack = Pack::parse(&bytes).unwrap();
                 if let Some(row) = pack.0[i % FRAMES_PER_PACK]
                     .rows()
+                    .unwrap()
                     .iter()
                     .find(|row| row.id == id)
                 {
@@ -1667,7 +1719,7 @@ mod tests {
             for year in [1900., 2025., 2027.] {
                 assert!(nearby_pier_frames(lat, lon, 0.001, year).is_empty());
             }
-            let rows = pack.0[i].rows();
+            let rows = pack.0[i].rows().unwrap();
             let shores = rows.iter().filter(|r| r.form == PIER_SHORE).count();
             assert!(shores > 0);
             assert_eq!(rows.len(), decks + buildings + shores);
@@ -1702,7 +1754,7 @@ mod tests {
                 packs.insert(id);
                 let bytes = std::fs::read(assets.join(format!("{id}.ohb"))).unwrap();
                 let pack = Pack::parse(&bytes).unwrap();
-                let rows = pack.0[i % FRAMES_PER_PACK].rows();
+                let rows = pack.0[i % FRAMES_PER_PACK].rows().unwrap();
                 assert!(rows.iter().any(|r| r.form == 15));
                 for building in rows.iter().filter(|r| r.form == 0) {
                     let deck = &rows[building.group as usize];
@@ -1753,6 +1805,7 @@ mod tests {
                         .unwrap();
                         pack.0[i % FRAMES_PER_PACK]
                             .rows()
+                            .unwrap()
                             .iter()
                             .filter(|r| {
                                 r.id == id
@@ -1788,7 +1841,7 @@ mod tests {
                     0.01,
                     2026.,
                 ) {
-                    let rows = frame.road_rows();
+                    let rows = frame.road_rows().unwrap();
                     assert!(!rows.is_empty());
                     assert!(rows.iter().all(|r| (r.start, r.end) == (2026., 2027.)));
                     count += rows.len();
@@ -1823,6 +1876,7 @@ mod tests {
                             )
                         }) && f
                             .road_rows()
+                            .unwrap()
                             .iter()
                             .any(|r| r.id == id && active(r.start, r.end, year))
                     })

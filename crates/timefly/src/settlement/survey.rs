@@ -33,11 +33,11 @@ impl AssetLoader for Loader {
         &self,
         reader: &mut dyn Reader,
         _: &(),
-        _: &mut LoadContext<'_>,
+        context: &mut LoadContext<'_>,
     ) -> io::Result<Pack> {
         let mut bytes = Vec::new();
         reader.read_to_end(&mut bytes).await?;
-        timefly_settlement::survey::Pack::parse(&bytes).map(Pack)
+        timefly_settlement::survey::Pack::parse_named(&bytes, &context.path().to_string()).map(Pack)
     }
     fn extensions(&self) -> &[&str] {
         &["ohb", "rds"]
