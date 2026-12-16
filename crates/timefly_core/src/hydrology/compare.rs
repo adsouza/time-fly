@@ -101,67 +101,80 @@ fn array<'a>(v: &'a Value, what: &str) -> Result<&'a Vec<Value>, String> {
 /// [{"lonlat": [lon, lat], "area_km2": f, "basin_precip_mm": f}]}` (`lakes` optional).
 pub fn parse_reference(json: &str) -> Result<Reference, String> {
     let v: Value = serde_json::from_str(json).map_err(|e| e.to_string())?;
-    let b = array(&v["box"], "box")?;
+    let bbox = parse_box(&v["box"])?;
+    let links = array(&v["links"], "links")?
+        .iter()
+        .enumerate()
+        .map(|(k, link)| parse_link(link, &format!("link {k}")))
+        .collect::<Result<_, _>>()?;
+    let lakes = if v["lakes"].is_null() {
+        Vec::new()
+    } else {
+        array(&v["lakes"], "lakes")?
+            .iter()
+            .enumerate()
+            .map(|(k, lake)| parse_lake(lake, &format!("lake {k}")))
+            .collect::<Result<_, _>>()?
+    };
+    Ok(Reference { bbox, links, lakes })
+}
+
+/// `[lat_n, lon_w, lat_s, lon_e]`, north-west to south-east.
+fn parse_box(v: &Value) -> Result<(f64, f64, f64, f64), String> {
+    let b = array(v, "box")?;
     if b.len() != 4 {
         return Err("box: needs [lat_n, lon_w, lat_s, lon_e]".into());
     }
-    let bbox = (
-        number(&b[0], "box")?,
-        number(&b[1], "box")?,
-        number(&b[2], "box")?,
-        number(&b[3], "box")?,
-    );
+    let n = b
+        .iter()
+        .map(|x| number(x, "box"))
+        .collect::<Result<Vec<_>, _>>()?;
+    let bbox = (n[0], n[1], n[2], n[3]);
     if !(bbox.2 < bbox.0 && bbox.1 < bbox.3) {
         return Err(format!("box {bbox:?}: not north-west to south-east"));
     }
-    let mut links = Vec::new();
-    for (k, link) in array(&v["links"], "links")?.iter().enumerate() {
-        let what = format!("link {k}");
-        let lonlat = array(&link["lonlat"], &what)?;
-        let area = array(&link["area_km2"], &what)?;
-        let elevation = array(&link["elevation_m"], &what)?;
-        if lonlat.len() < 2 || area.len() != lonlat.len() || elevation.len() != lonlat.len() {
-            return Err(format!(
-                "{what}: needs two points and one area and elevation per point"
-            ));
-        }
-        let points = (0..lonlat.len())
-            .map(|i| {
-                let p = array(&lonlat[i], &what)?;
-                let (lon, lat) = (
-                    number(p.first().unwrap_or(&Value::Null), &what)?,
-                    number(p.get(1).unwrap_or(&Value::Null), &what)?,
-                );
-                Ok(RefPoint::new(
-                    lat,
-                    lon,
-                    number(&area[i], &what)?,
-                    number(&elevation[i], &what)?,
-                ))
-            })
-            .collect::<Result<Vec<_>, String>>()?;
-        links.push(RefLink {
-            points,
-            discharge_m3s: number(&link["discharge_m3s"], &what)?,
-        });
+    Ok(bbox)
+}
+
+fn parse_link(link: &Value, what: &str) -> Result<RefLink, String> {
+    let lonlat = array(&link["lonlat"], what)?;
+    let area = array(&link["area_km2"], what)?;
+    let elevation = array(&link["elevation_m"], what)?;
+    if lonlat.len() < 2 || area.len() != lonlat.len() || elevation.len() != lonlat.len() {
+        return Err(format!(
+            "{what}: needs two points and one area and elevation per point"
+        ));
     }
-    let mut lakes = Vec::new();
-    if !v["lakes"].is_null() {
-        for (k, lake) in array(&v["lakes"], "lakes")?.iter().enumerate() {
-            let what = format!("lake {k}");
-            let p = array(&lake["lonlat"], &what)?;
-            if p.len() != 2 {
-                return Err(format!("{what}: lonlat needs [lon, lat]"));
-            }
-            lakes.push(RefLake {
-                lon_deg: number(&p[0], &what)?,
-                lat_deg: number(&p[1], &what)?,
-                area_km2: number(&lake["area_km2"], &what)?,
-                basin_precip_mm: number(&lake["basin_precip_mm"], &what)?,
-            });
-        }
+    let points = (0..lonlat.len())
+        .map(|i| {
+            let p = array(&lonlat[i], what)?;
+            let lon = number(p.first().unwrap_or(&Value::Null), what)?;
+            let lat = number(p.get(1).unwrap_or(&Value::Null), what)?;
+            Ok(RefPoint::new(
+                lat,
+                lon,
+                number(&area[i], what)?,
+                number(&elevation[i], what)?,
+            ))
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    Ok(RefLink {
+        points,
+        discharge_m3s: number(&link["discharge_m3s"], what)?,
+    })
+}
+
+fn parse_lake(lake: &Value, what: &str) -> Result<RefLake, String> {
+    let p = array(&lake["lonlat"], what)?;
+    if p.len() != 2 {
+        return Err(format!("{what}: lonlat needs [lon, lat]"));
     }
-    Ok(Reference { bbox, links, lakes })
+    Ok(RefLake {
+        lon_deg: number(&p[0], what)?,
+        lat_deg: number(&p[1], what)?,
+        area_km2: number(&lake["area_km2"], what)?,
+        basin_precip_mm: number(&lake["basin_precip_mm"], what)?,
+    })
 }
 
 /// How well the game follows a reference ([`centreline_agreement`]).

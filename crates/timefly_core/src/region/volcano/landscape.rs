@@ -60,173 +60,254 @@ fn lobe(x: f64, z: f64, east: f64, south: f64, width: f64) -> bool {
 /// Offsets in km, elevation in metres. Long-lived summit and climatic bands
 /// follow the dated edifice. Shorter-lived scars have their own start dates.
 fn cover(id: &str, age: YearsBp, x: f64, z: f64, height: f64, rim: f64) -> Cover {
-    use Cover::*;
-    let year = age.calendar_year();
+    let rule: fn(&Spot) -> Cover = match id {
+        "sakurajima" => sakurajima,
+        "merapi" => merapi,
+        "kilauea" => kilauea,
+        "popocatepetl" => popocatepetl,
+        "etna" => etna,
+        "stromboli" => stromboli,
+        "nyiragongo" => nyiragongo,
+        "erta-ale" => erta_ale,
+        "erebus" => erebus,
+        "yasur" => yasur,
+        "santa-maria" => santa_maria,
+        "fuego-acatenango" => fuego_acatenango,
+        "masaya" => masaya,
+        "ambrym" if age.0 <= 1900. => ambrym,
+        _ => return Cover::Natural,
+    };
     // Break up the margins in site coordinates, stable as the fly changes regions.
     let edge = (4.1 * x + 2.6 * z).sin() * (3.7 * z - 1.3 * x).cos();
-    let r = x.hypot(z) * (1. + 0.085 * edge);
-    let h = height + 38. * edge;
-    let fan = |east, south, width: f64| lobe(x, z, east, south, width * (1. + 0.12 * edge));
-    match id {
-        "sakurajima" => {
-            // The 1914 east and west flows have had a century to revegetate.
-            if r < 0.58 || (year >= 1955. && fan(1.6, 1.6, 0.52)) {
-                Ash
-            } else if (1914. ..1944.).contains(&year) && (fan(4.5, 1., 0.73) || fan(-4., 2., 0.6)) {
-                Basalt
-            } else if h > 650. || (year >= 1946. && fan(4., 1.9, 0.7)) {
-                Open
-            } else {
-                Natural
-            }
-        }
-        "merapi" => {
-            if r < 1.22
-                || (year >= 2010. && fan(1.55, 7., 0.57))
-                || (year >= 2021. && fan(-3., 4.3, 0.44))
-            {
-                Ash
-            } else if r < 1.88 {
-                Open
-            } else {
-                Natural
-            }
-        }
-        "kilauea" => {
-            // Pu'u 'O'o is well outside the summit terrain stamp. Its scar
-            // survives the end of fountaining in 2018.
-            let (u, v) = (x - 19.09, z - 3.78);
-            if year >= 1983. && (u.hypot(v) < 1.2 || lobe(u, v, 4., 8., 2.1)) {
-                Basalt
-            } else if year < 1500. {
-                if r < rim * 0.72 { Basalt } else { Natural }
-            } else if (x + 0.09).hypot((z - 0.38) * 0.81) < rim + 0.22
-                || (year >= 2018. && (x - 0.42).hypot(z - 1.45) < 1.16)
-            {
-                Basalt
-            } else if fan(-5.2, 6.2, 2.15) {
-                Ash
-            } else if fan(-6., 7., 3.9) || (x < 0. && r < 2.55) {
-                Open
-            } else {
-                Natural
-            }
-        }
-        "popocatepetl" => {
-            if h >= 4500. {
-                Ash
-            } else if h >= 3990. {
-                Open
-            } else {
-                Natural
-            }
-        }
-        "etna" => {
-            if age.0 <= 9300. && fan(8.4, 1.7, 2.1) {
-                Basalt
-            } else if h > 2800. {
-                Ash
-            } else if h > 2040. {
-                Open
-            } else {
-                Natural
-            }
-        }
-        "stromboli" => {
-            if age.0 <= 5000. && fan(-1.62, -1.37, 0.5) {
-                Basalt
-            } else if h > 700. || (h > 405. && fan(1.65, 0.58, 0.52)) {
-                Ash
-            } else if r < 1.85 {
-                Open
-            } else {
-                Natural
-            }
-        }
-        "nyiragongo" => {
-            if r < 0.88
-                || (year >= 2002. && fan(0.3, 8.1, 0.42))
-                || (year >= 2021. && fan(2.1, 7.75, 0.43))
-            {
-                Basalt
-            } else if h > 3040. {
-                Open
-            } else {
-                Natural
-            }
-        }
-        "erta-ale" => {
-            if r < 1.6 || (year >= 2017. && fan(5.4, 4.2, 1.12)) {
-                Basalt
-            } else if r < 6.8 {
-                Ash
-            } else {
-                Open
-            }
-        }
-        "erebus" => {
-            if r < 0.62 {
-                Basalt
-            } else if r < 1.38 || fan(-2.1, 1.8, 0.6) {
-                Ash
-            } else {
-                Snow
-            }
-        }
-        "yasur" => {
-            if r < 0.7 || (age.0 <= 800. && fan(-2., -1.04, 0.82)) {
-                Ash
-            } else if r < 0.98 || (age.0 <= 800. && x < -0.4 && z < 0.3) {
-                Open
-            } else {
-                Natural
-            }
-        }
-        "santa-maria" => {
-            // Santa María stayed wooded away from the southwest collapse.
-            if year >= 1922. && (x + 1.77).hypot(z - 1.75) < 0.79 {
-                Basalt
-            } else if year >= 1902. && (x + 1.4).hypot(z - 1.47) < 1.21
-                || year >= 1922. && lobe(x + 1.7, z - 1.9, -0.8, 3.5, 0.55)
-            {
-                Ash
-            } else {
-                Natural
-            }
-        }
-        "fuego-acatenango" => {
-            if r < 1.04 || (year >= 2018. && fan(3.9, 5.6, 0.46)) {
-                Ash
-            } else if h > 3440. || r < 1.48 {
-                Open
-            } else {
-                Natural
-            }
-        }
-        "masaya" => {
-            if (x - 0.04).hypot(z * 1.84) < 1.28 {
-                Ash
-            } else if (year >= 1852. && fan(-4., 1.33, 1.32)) || r < 1.48 {
-                Open
-            } else {
-                Natural
-            }
-        }
-        "ambrym" if age.0 <= 1900. => {
-            if (x + 1.94).hypot(z) < 0.78
-                || (x - 1.35).hypot(z + 0.65) < 0.71
-                || (year >= 2018. && fan(4.7, 1.66, 0.61))
-            {
-                Basalt
-            } else if r < 4.42 {
-                Ash
-            } else if r < 5.6 {
-                Open
-            } else {
-                Natural
-            }
-        }
-        _ => Natural,
+    rule(&Spot {
+        x,
+        z,
+        r: x.hypot(z) * (1. + 0.085 * edge),
+        h: height + 38. * edge,
+        year: age.calendar_year(),
+        age,
+        rim,
+        edge,
+    })
+}
+
+/// A spot on an edifice, as [`cover`]'s rules read it: offsets in km, the margin-broken radius
+/// `r` and height `h` (m), the date, and the crater rim.
+#[derive(Clone, Copy)]
+struct Spot {
+    x: f64,
+    z: f64,
+    r: f64,
+    h: f64,
+    year: f64,
+    age: YearsBp,
+    rim: f64,
+    /// The margin noise.
+    edge: f64,
+}
+
+impl Spot {
+    /// In a deposit lobe running towards (east, south), its edge broken up.
+    fn fan(&self, east: f64, south: f64, width: f64) -> bool {
+        lobe(self.x, self.z, east, south, width * (1. + 0.12 * self.edge))
+    }
+}
+
+use Cover::*;
+
+fn sakurajima(s: &Spot) -> Cover {
+    let Spot { r, h, year, .. } = *s;
+    let fan = |east, south, width| s.fan(east, south, width);
+    // The 1914 east and west flows have had a century to revegetate.
+    if r < 0.58 || (year >= 1955. && fan(1.6, 1.6, 0.52)) {
+        Ash
+    } else if (1914. ..1944.).contains(&year) && (fan(4.5, 1., 0.73) || fan(-4., 2., 0.6)) {
+        Basalt
+    } else if h > 650. || (year >= 1946. && fan(4., 1.9, 0.7)) {
+        Open
+    } else {
+        Natural
+    }
+}
+
+fn merapi(s: &Spot) -> Cover {
+    let Spot { r, year, .. } = *s;
+    let fan = |east, south, width| s.fan(east, south, width);
+    if r < 1.22 || (year >= 2010. && fan(1.55, 7., 0.57)) || (year >= 2021. && fan(-3., 4.3, 0.44))
+    {
+        Ash
+    } else if r < 1.88 {
+        Open
+    } else {
+        Natural
+    }
+}
+
+fn kilauea(s: &Spot) -> Cover {
+    let Spot {
+        x, z, r, year, rim, ..
+    } = *s;
+    let fan = |east, south, width| s.fan(east, south, width);
+    // Pu'u 'O'o is well outside the summit terrain stamp. Its scar
+    // survives the end of fountaining in 2018.
+    let (u, v) = (x - 19.09, z - 3.78);
+    if year >= 1983. && (u.hypot(v) < 1.2 || lobe(u, v, 4., 8., 2.1)) {
+        Basalt
+    } else if year < 1500. {
+        if r < rim * 0.72 { Basalt } else { Natural }
+    } else if (x + 0.09).hypot((z - 0.38) * 0.81) < rim + 0.22
+        || (year >= 2018. && (x - 0.42).hypot(z - 1.45) < 1.16)
+    {
+        Basalt
+    } else if fan(-5.2, 6.2, 2.15) {
+        Ash
+    } else if fan(-6., 7., 3.9) || (x < 0. && r < 2.55) {
+        Open
+    } else {
+        Natural
+    }
+}
+
+fn popocatepetl(s: &Spot) -> Cover {
+    let Spot { h, .. } = *s;
+    if h >= 4500. {
+        Ash
+    } else if h >= 3990. {
+        Open
+    } else {
+        Natural
+    }
+}
+
+fn etna(s: &Spot) -> Cover {
+    let Spot { h, age, .. } = *s;
+    let fan = |east, south, width| s.fan(east, south, width);
+    if age.0 <= 9300. && fan(8.4, 1.7, 2.1) {
+        Basalt
+    } else if h > 2800. {
+        Ash
+    } else if h > 2040. {
+        Open
+    } else {
+        Natural
+    }
+}
+
+fn stromboli(s: &Spot) -> Cover {
+    let Spot { r, h, age, .. } = *s;
+    let fan = |east, south, width| s.fan(east, south, width);
+    if age.0 <= 5000. && fan(-1.62, -1.37, 0.5) {
+        Basalt
+    } else if h > 700. || (h > 405. && fan(1.65, 0.58, 0.52)) {
+        Ash
+    } else if r < 1.85 {
+        Open
+    } else {
+        Natural
+    }
+}
+
+fn nyiragongo(s: &Spot) -> Cover {
+    let Spot { r, h, year, .. } = *s;
+    let fan = |east, south, width| s.fan(east, south, width);
+    if r < 0.88 || (year >= 2002. && fan(0.3, 8.1, 0.42)) || (year >= 2021. && fan(2.1, 7.75, 0.43))
+    {
+        Basalt
+    } else if h > 3040. {
+        Open
+    } else {
+        Natural
+    }
+}
+
+fn erta_ale(s: &Spot) -> Cover {
+    let Spot { r, year, .. } = *s;
+    let fan = |east, south, width| s.fan(east, south, width);
+    if r < 1.6 || (year >= 2017. && fan(5.4, 4.2, 1.12)) {
+        Basalt
+    } else if r < 6.8 {
+        Ash
+    } else {
+        Open
+    }
+}
+
+fn erebus(s: &Spot) -> Cover {
+    let Spot { r, .. } = *s;
+    let fan = |east, south, width| s.fan(east, south, width);
+    if r < 0.62 {
+        Basalt
+    } else if r < 1.38 || fan(-2.1, 1.8, 0.6) {
+        Ash
+    } else {
+        Snow
+    }
+}
+
+fn yasur(s: &Spot) -> Cover {
+    let Spot { x, z, r, age, .. } = *s;
+    let fan = |east, south, width| s.fan(east, south, width);
+    if r < 0.7 || (age.0 <= 800. && fan(-2., -1.04, 0.82)) {
+        Ash
+    } else if r < 0.98 || (age.0 <= 800. && x < -0.4 && z < 0.3) {
+        Open
+    } else {
+        Natural
+    }
+}
+
+fn santa_maria(s: &Spot) -> Cover {
+    let Spot { x, z, year, .. } = *s;
+    // Santa María stayed wooded away from the southwest collapse.
+    if year >= 1922. && (x + 1.77).hypot(z - 1.75) < 0.79 {
+        Basalt
+    } else if year >= 1902. && (x + 1.4).hypot(z - 1.47) < 1.21
+        || year >= 1922. && lobe(x + 1.7, z - 1.9, -0.8, 3.5, 0.55)
+    {
+        Ash
+    } else {
+        Natural
+    }
+}
+
+fn fuego_acatenango(s: &Spot) -> Cover {
+    let Spot { r, h, year, .. } = *s;
+    let fan = |east, south, width| s.fan(east, south, width);
+    if r < 1.04 || (year >= 2018. && fan(3.9, 5.6, 0.46)) {
+        Ash
+    } else if h > 3440. || r < 1.48 {
+        Open
+    } else {
+        Natural
+    }
+}
+
+fn masaya(s: &Spot) -> Cover {
+    let Spot { x, z, r, year, .. } = *s;
+    let fan = |east, south, width| s.fan(east, south, width);
+    if (x - 0.04).hypot(z * 1.84) < 1.28 {
+        Ash
+    } else if (year >= 1852. && fan(-4., 1.33, 1.32)) || r < 1.48 {
+        Open
+    } else {
+        Natural
+    }
+}
+
+fn ambrym(s: &Spot) -> Cover {
+    let Spot { x, z, r, year, .. } = *s;
+    let fan = |east, south, width| s.fan(east, south, width);
+    if (x + 1.94).hypot(z) < 0.78
+        || (x - 1.35).hypot(z + 0.65) < 0.71
+        || (year >= 2018. && fan(4.7, 1.66, 0.61))
+    {
+        Basalt
+    } else if r < 4.42 {
+        Ash
+    } else if r < 5.6 {
+        Open
+    } else {
+        Natural
     }
 }
 
