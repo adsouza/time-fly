@@ -24,39 +24,31 @@ const SECTOR: f64 = std::f64::consts::TAU / OUTLINE_SECTORS as f64;
 impl Outline {
     /// The outline round `buildings` (region-local) from `centre`, every footprint and `margin`
     /// (m) round it inside: each footprint counts as the disc round its corners, widened by the
-    /// margin, and reaches every sector whose middle lies within a sector's turn of the disc's
-    /// own, so the straight reading between two sectors' radii never cuts it. `None` without
-    /// buildings.
+    /// margin. The radii are the smallest (least squares) that hold, along every bearing, the
+    /// farthest any disc reaches within a few degrees of it, so the straight reading between
+    /// two sectors' radii never cuts a disc; a lone house off the centre then clears a narrow
+    /// lens round it, not the whole of its neighbouring sectors. `None` without buildings.
     pub fn around<'a>(
         centre: [f64; 2],
         buildings: impl IntoIterator<Item = &'a Building>,
         margin: f64,
     ) -> Option<Outline> {
-        let mut radii = [0.0f64; OUTLINE_SECTORS];
+        let mut need = [0.0f64; BEARINGS];
         let mut any = false;
         for b in buildings {
             any = true;
             let f = &b.footprint;
             let rho = f.half[0].hypot(f.half[1]) + margin;
-            let (dx, dz) = (f.centre[0] - centre[0], f.centre[1] - centre[1]);
-            let d = dx.hypot(dz);
-            let far = d + rho;
-            if d <= rho {
-                // Over the centre: the disc reaches every way.
-                radii.iter_mut().for_each(|r| *r = r.max(far));
-                continue;
-            }
-            let reach = SECTOR + (rho / d).asin();
-            let at = dz.atan2(dx);
-            for (i, r) in radii.iter_mut().enumerate() {
-                if turn_between(i as f64 * SECTOR, at) <= reach {
-                    *r = r.max(far);
-                }
-            }
+            disc_reach(
+                &mut need,
+                f.centre[0] - centre[0],
+                f.centre[1] - centre[1],
+                rho,
+            );
         }
         any.then(|| Outline {
             centre,
-            radii: radii.map(|r| r as f32),
+            radii: fit(&need).map(|r| (r + FIT_SLACK_M) as f32),
         })
     }
 
@@ -98,6 +90,89 @@ impl Outline {
     pub fn reach_m(&self) -> f64 {
         f64::from(self.radii.iter().copied().fold(0.0, f32::max))
     }
+}
+
+/// Bearings sampled within each sector when fitting the radii.
+const SAMPLES: usize = 12;
+
+/// Bearings sampled round the outline.
+const BEARINGS: usize = OUTLINE_SECTORS * SAMPLES;
+
+/// One sample's turn (radians).
+const STEP: f64 = SECTOR / SAMPLES as f64;
+
+/// Rounds of the fit's projections; it settles to well under a metre long before.
+const FIT_ROUNDS: usize = 200;
+
+/// Added to every fitted radius (m), so its rounding to `f32` never cuts a house.
+const FIT_SLACK_M: f64 = 1e-3;
+
+/// Raises `need` (m, per sampled bearing) to the farthest the disc of radius `rho` round
+/// `(dx, dz)` reaches along any bearing within a step of each: the disc's far edge along the
+/// bearing nearest its own, and none where the disc doesn't reach.
+fn disc_reach(need: &mut [f64; BEARINGS], dx: f64, dz: f64, rho: f64) {
+    let d = dx.hypot(dz);
+    let at = dz.atan2(dx);
+    let half = if d <= rho {
+        std::f64::consts::PI
+    } else {
+        (rho / d).asin() + STEP
+    };
+    let first = ((at - half) / STEP).floor() as i64;
+    let last = ((at + half) / STEP).ceil() as i64;
+    for j in first..=last.min(first + BEARINGS as i64 - 1) {
+        let turn = (turn_between(j as f64 * STEP, at) - STEP).max(0.0);
+        let across = d * turn.sin();
+        if across >= rho || (d > rho && turn >= std::f64::consts::FRAC_PI_2) {
+            continue;
+        }
+        let far = d * turn.cos() + (rho * rho - across * across).sqrt();
+        let slot = &mut need[j.rem_euclid(BEARINGS as i64) as usize];
+        *slot = slot.max(far);
+    }
+}
+
+/// The sector radii (m) of least squares whose straight reading holds every sampled `need`:
+/// Hildreth's projections on the dual, then one pass raising whatever the rounds left short
+/// (raising radii never breaks a need already held, so the pass ends feasible).
+fn fit(need: &[f64; BEARINGS]) -> [f64; OUTLINE_SECTORS] {
+    // Sample j lies between sectors j / SAMPLES and the next, a share f of the way.
+    let ends = |j: usize| {
+        let i = j / SAMPLES;
+        let f = (j % SAMPLES) as f64 / SAMPLES as f64;
+        (i, (i + 1) % OUTLINE_SECTORS, 1.0 - f, f)
+    };
+    let mut radii = [0.0f64; OUTLINE_SECTORS];
+    let mut duals = [0.0f64; BEARINGS];
+    for _ in 0..FIT_ROUNDS {
+        let mut moved = 0.0f64;
+        for (j, dual) in duals.iter_mut().enumerate() {
+            if need[j] <= 0.0 && *dual == 0.0 {
+                continue;
+            }
+            let (a, b, wa, wb) = ends(j);
+            let short = need[j] - (wa * radii[a] + wb * radii[b]);
+            let next = (*dual + short / (wa * wa + wb * wb)).max(0.0);
+            let step = next - *dual;
+            *dual = next;
+            radii[a] += step * wa;
+            radii[b] += step * wb;
+            moved = moved.max(step.abs());
+        }
+        if moved < 1e-4 {
+            break;
+        }
+    }
+    for (j, &q) in need.iter().enumerate() {
+        let (a, b, wa, wb) = ends(j);
+        let short = q - (wa * radii[a] + wb * radii[b]);
+        if short > 0.0 {
+            let norm = wa * wa + wb * wb;
+            radii[a] += short * wa / norm;
+            radii[b] += short * wb / norm;
+        }
+    }
+    radii.map(|r| r.max(0.0))
 }
 
 /// The turn (radians, 0..=π) between bearings `a` and `b`.
@@ -151,5 +226,9 @@ mod tests {
         assert!(outline.contains(60.0, 0.0, 0.0));
         assert!(!outline.contains(-30.0, 0.0, 0.0));
         assert!(!outline.contains(0.0, 50.0, 0.0));
+        // Beside the house, a little round from it, the lens has closed again: the old outline
+        // gave its two neighbouring sectors the house's whole reach, a wedge 60 degrees wide.
+        assert!(!outline.contains(56.4, 20.5, 0.0), "{:?}", outline.radii);
+        assert!(!outline.contains(56.4, -20.5, 0.0), "{:?}", outline.radii);
     }
 }

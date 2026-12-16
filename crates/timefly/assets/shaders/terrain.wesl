@@ -351,7 +351,7 @@ const FIELD_STRENGTH: f32 = 0.75;
 // fade's inner reach (m) and the edge's wobble (m, over CLEARING_WOBBLE_SCALE_M). Cleared ground
 // is grass as pasture is where the land's canopy cover passes CLEARING_GRASS_COVER (faded over
 // it) and as far as the clearing took trees or a field away (full at CLEARING_REMOVED_FULL),
-// else the land's own ground.
+// else the land's own ground; below that cover the clearing keeps the painted canopy too.
 const CLEARING_SLOT: u32 = 1344u;
 const CLEARING_BUCKET_SLOTS: u32 = 64u;
 const CLEARING_REF_SLOTS: u32 = 512u;
@@ -2233,7 +2233,11 @@ fn paint(
     // where it took the trees away.
     let cover_free = max(min(surf.flags.x * (1.0 + GALLERY_GAIN * gallery), 1.0), GALLERY_COVER * gallery)
         * mix(wild, farm.cover, field_margin);
-    let cover = cover_free * (1.0 - settled);
+    // The clearing takes the canopy away only where the land is wooded: on open grass or scrub
+    // its scattered trees' mottle stays, so the village's ground reads as the land round it
+    // rather than a smooth lawn (the Malagasy highlands, 2026-12-16).
+    let wooded = smoothstep(CLEARING_GRASS_COVER.x, CLEARING_GRASS_COVER.y, cover_free);
+    let cover = cover_free * (1.0 - settled * wooded);
     let ice = surf.flags.y;
     let shore = surf.flags.z;
     let barren = surf.flags.w;
