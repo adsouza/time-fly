@@ -517,10 +517,11 @@ mod tests {
     }
 
     fn at((lon, lat): (f64, f64), year: f64, local: bool) -> String {
-        tile(lon, lat)
+        let line = tile(lon, lat)
             .at(lon, lat, year, "en", local)
             .jurisdictions
-            .join(" · ")
+            .join(" · ");
+        crate::culture::since::undated(&line)
     }
 
     #[test]
@@ -558,8 +559,8 @@ mod tests {
             (lh, date(1951, 5, 22), "Tibet"),
             (lh, date(1951, 5, 23), "Tibet · Chinese occupation"),
             ((88.88, 29.27), 2026., "Tibet · Chinese occupation"),
-            (tw, 1929., "Taiwan · Japanese rule"),
-            (tw, date(1945, 10, 24), "Taiwan · Japanese rule"),
+            (tw, 1929., "Taiwan · Japanese occupation"),
+            (tw, date(1945, 10, 24), "Taiwan · Japanese occupation"),
             (tw, date(1945, 10, 25), "Taiwan"),
             (tw, 2026., "Taiwan"),
             ((118.32, 24.43), 2026., "Taiwan"),
@@ -655,13 +656,21 @@ mod tests {
         let delhi = (77.21, 28.61);
         let beijing = (116.4, 39.9);
         for (point, year, expected) in [
-            (delhi, 1929., "British Raj"),
+            (delhi, 1929., "British Raj · British occupation"),
             (delhi, date(1950, 1, 25), "Dominion of India"),
             (delhi, date(1950, 1, 26), "India"),
-            ((73.83, 15.49), 1951., "Portuguese India"),
+            (
+                (73.83, 15.49),
+                1951.,
+                "Portuguese India · Portuguese occupation",
+            ),
             (beijing, date(1949, 9, 30), "China"),
             (beijing, date(1949, 10, 1), "China"),
-            ((114.17, 22.304), 1991., "British Hong Kong"),
+            (
+                (114.17, 22.304),
+                1991.,
+                "British Hong Kong · British occupation",
+            ),
         ] {
             assert_eq!(at(point, year, false), expected, "{point:?} {year}");
         }
@@ -914,11 +923,7 @@ mod tests {
                 2026.,
                 "South Ossetia · Georgia · Russian occupation",
             ),
-            (
-                (-13.2, 27.15),
-                1968.,
-                "Western Sahara · Spanish colonial rule",
-            ),
+            ((-13.2, 27.15), 1968., "Western Sahara · Spanish occupation"),
             (
                 (-13.2, 27.15),
                 1978.,
@@ -1015,7 +1020,7 @@ mod tests {
         let honolulu = (-157.86, 21.31);
         for (point, year, expected) in [
             ((141.35, 43.06), 1776., "Ezo · Ainu homelands"),
-            (seoul, 1929., "Korea · Japanese colonial rule"),
+            (seoul, 1929., "Korea · Japanese occupation"),
             (seoul, date(1945, 8, 15), "Korea"),
             (seoul, 1946., "Korea · US military administration"),
             ((125.76, 39.01), 1946., "Korea · Soviet administration"),
@@ -1164,8 +1169,9 @@ mod tests {
         ] {
             assert_eq!(at(point, 2026., false), expected, "{point:?}");
         }
-        // Papua was never Australian country, though Queensland once held it.
-        assert!(!at((147.18, -9.44), 1890., true).contains("occupation"));
+        // Papua was never Australian country, though Queensland once held
+        // it: it reads as a British colony (colonies.rs).
+        assert!(at((147.18, -9.44), 1890., true).ends_with("British occupation"));
     }
 
     #[test]
@@ -1355,7 +1361,7 @@ mod tests {
         for (point, year, expected) in [
             ((31.29, -29.34), 1827., "Zulu Kingdom"),
             (durban, 1827., "Port Natal · trading settlement"),
-            (durban, 1878., "Natal · British colonial rule"),
+            (durban, 1878., "Natal · British occupation"),
             (ulundi, 1878., "Zulu Kingdom"),
             (
                 (30.65, -28.36),
@@ -1364,12 +1370,12 @@ mod tests {
             ),
             (ulundi, date(1879, 9, 2), "Zululand · British partition"),
             (ulundi, 1885., "Zululand · contested rule"),
+            (ulundi, date(1887, 5, 19), "Zululand · British occupation"),
             (
                 ulundi,
-                date(1887, 5, 19),
-                "Zululand · British colonial rule",
+                1929.,
+                "Natal · Union of South Africa · South African occupation",
             ),
-            (ulundi, 1929., "Natal · Union of South Africa"),
             (
                 ulundi,
                 date(1977, 2, 1),
@@ -1393,27 +1399,174 @@ mod tests {
                 "Transkei · South Africa · apartheid homeland",
             ),
             ((27.48, -29.31), 1840., "Basotho Kingdom"),
-            ((27.48, -29.31), 1929., "Basutoland · British rule"),
+            ((27.48, -29.31), 1929., "Basutoland · British occupation"),
             ((27.48, -29.31), 2026., "Lesotho"),
-            (
-                (18.42, -33.93),
-                1776.,
-                "Cape Colony · Dutch East India Company",
-            ),
+            ((18.42, -33.93), 1776., "Cape Colony · Dutch occupation"),
             ((30.93, -20.27), 1300., "Kingdom of Zimbabwe"),
             (
                 (30.93, -20.27),
                 1929.,
-                "Southern Rhodesia · British colonial rule",
+                "Southern Rhodesia · British occupation",
             ),
             ((30.93, -20.27), 2026., "Zimbabwe"),
             ((-1.62, 6.69), 1776., "Asante Kingdom"),
-            ((-1.62, 6.69), 1929., "Ashanti Colony · British rule"),
+            ((-1.62, 6.69), 1929., "Ashanti Colony · British occupation"),
             ((32.58, 0.32), 1776., "Kingdom of Buganda"),
-            ((32.58, 0.32), 1929., "Buganda · Uganda Protectorate"),
+            (
+                (32.58, 0.32),
+                1929.,
+                "Buganda · Uganda Protectorate · British occupation",
+            ),
             ((39.67, -4.05), 1776., "Mombasa · Mazrui dynasty"),
         ] {
             assert_eq!(at(point, year, true), expected, "{point:?} {year}");
+        }
+    }
+
+    /// The occupation names when it began, and who began it where the
+    /// occupier changed (Tony, 16 December 2026).
+    #[test]
+    fn occupations_name_the_year_they_began() {
+        let dated = |(lon, lat): (f64, f64), year: f64, local: bool| {
+            tile(lon, lat)
+                .at(lon, lat, year, "en", local)
+                .jurisdictions
+                .join(" · ")
+        };
+        for (point, year, local, expected) in [
+            (
+                (-17.45, 14.69),
+                1930.,
+                true,
+                "French West Africa · French occupation since 1880",
+            ),
+            (
+                (31.24, 30.04),
+                1900.,
+                true,
+                "Khedivate of Egypt · British occupation since 1882",
+            ),
+            (
+                (18.42, -33.92),
+                1950.,
+                true,
+                "Union of South Africa · South African occupation since 1910 (Dutch since 1652)",
+            ),
+            (
+                (31.05, -17.83),
+                1970.,
+                true,
+                "Rhodesia · Rhodesian occupation since 1965 (British since 1890)",
+            ),
+            (
+                (17.08, -22.56),
+                1950.,
+                true,
+                "South African occupation since 1915 (German since 1884)",
+            ),
+            (
+                (106.85, -6.21),
+                1930.,
+                true,
+                "Dutch East Indies · Dutch occupation since 1619",
+            ),
+            (
+                (121.56, 25.03),
+                1930.,
+                true,
+                "Taiwan · Japanese occupation since 1895 (Qing since 1683)",
+            ),
+            (
+                (120.98, 14.6),
+                1930.,
+                false,
+                "US Philippines · US occupation since 1898 (Spanish since 1565)",
+            ),
+            (
+                (-99.13, 19.43),
+                1776.,
+                false,
+                "Kingdom of Mexico · Spanish occupation since 1521",
+            ),
+            (
+                (114.17, 22.32),
+                1950.,
+                true,
+                "British Hong Kong · British occupation since 1860",
+            ),
+            (
+                (151.21, -33.87),
+                1950.,
+                true,
+                "New South Wales · Australian occupation since 1901 (British since 1788)",
+            ),
+            (
+                (129.73, 62.03),
+                1950.,
+                false,
+                "Sakha lands · Soviet occupation since 1922 (Russian since 1632)",
+            ),
+            (
+                (129.73, 62.03),
+                2026.,
+                true,
+                "Republic of Sakha · Russian occupation since 1632",
+            ),
+            (
+                (24.75, 59.44),
+                1970.,
+                true,
+                "Estonia · Soviet occupation since 1940",
+            ),
+            (
+                (35.234, 31.778),
+                2026.,
+                false,
+                "Palestine · Israeli occupation since 1967",
+            ),
+            // Empires' conquests, from Cliopatria's borders (BCE years too).
+            (
+                (35.234, 31.778),
+                26.,
+                true,
+                "Province of Judaea · Roman occupation since 6",
+            ),
+            (
+                (29.92, 31.2),
+                100.,
+                true,
+                "Province of Egypt · Roman occupation since 27 BCE (Achaemenid since 337 BCE)",
+            ),
+            (
+                (2.35, 48.86),
+                100.,
+                true,
+                "Gallia Lugdunensis · Roman occupation since 50 BCE",
+            ),
+            ((77.21, 28.61), 1600., true, "Mughal occupation since 1556"),
+            ((116.4, 39.9), 1700., true, "Qing occupation since 1645"),
+            (
+                (-78.47, -0.18),
+                1600.,
+                true,
+                "Viceroyalty of Peru · Spanish occupation since 1534 (Inca since 1475)",
+            ),
+            // Homelands: Rome, the Inca's Cusco.
+            (
+                (12.48, 41.89),
+                100.,
+                true,
+                "Regio I Latium and Campania · Roman Empire",
+            ),
+            ((-71.97, -13.53), 1500., true, "Inca Empire"),
+            // A kingdom the survey names before any colonial line stays free.
+            ((-1.62, 6.69), 1850., true, "Asante Kingdom"),
+        ] {
+            assert_eq!(
+                dated(point, year + 0.5, local),
+                expected,
+                "{point:?} {year}"
+            );
         }
     }
 }

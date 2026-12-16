@@ -73,7 +73,7 @@ crates/timefly_core/src/aviation/schedule.rs::Airport::schedule,34,34.98
 crates/timefly_core/src/culture/captions.rs::queue,46,46.0
 crates/timefly_core/src/culture/homelands.rs::communities,35,36.85
 crates/timefly_core/src/culture/palestine.rs::historical,22,52.98
-crates/timefly_core/src/culture/political.rs::CaptionTile::at,112,114.28
+crates/timefly_core/src/culture/political.rs::CaptionTile::undated,111,114.28
 crates/timefly_core/src/culture/political.rs::moscow_district,17,132.62
 crates/timefly_core/src/culture/territories.rs::Area::arrival,47,108.47
 crates/timefly_core/src/culture/territories.rs::Area::jurisdictions,35,35.59

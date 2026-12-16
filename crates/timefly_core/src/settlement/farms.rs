@@ -133,27 +133,8 @@ pub fn fit_farm(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
         return;
     }
     let year = PRESENT_YEAR_CE as f64 - inputs.age().0;
-    // The modern architecture rule applies only to towns. Nearby villages
-    // share that regional transition to mechanised farming.
-    let modern = year >= 1900.
-        && (matches!(site.style, Style::Modern | Style::Metro)
-            || matches!(
-                style_at(
-                    crate::geo::render_to_geo(site.centre),
-                    inputs.age(),
-                    Tier::Town,
-                ),
-                Style::Modern | Style::Metro
-            ));
-    let (length, width, strip, lane) = match site.style {
-        _ if modern => (380., 270., 135., 5.),
-        Style::Medieval => (310., 195., 13., 3.),
-        Style::Wards | Style::Tell | Style::Packed => (175., 160., 20., 2.),
-        Style::Ring | Style::Homesteads | Style::Spheres | Style::Terraces => (90., 76., 19., 1.4),
-        Style::Castrum | Style::Hippodamian | Style::Colonial => (240., 200., 50., 3.5),
-        _ if year < -1000. => (120., 96., 24., 1.5),
-        _ => (200., 160., 40., 2.5),
-    };
+    let modern = farms_modern(inputs, site, year);
+    let (length, width, strip, lane) = farm_size(site.style, modern, year);
     let grid = inputs.grid;
     let basis = grid.spec.frame().basis();
     let Some(carry) = SiteCarry::new(&basis, site) else {
@@ -162,16 +143,23 @@ pub fn fit_farm(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
     let scale = if site.tier == Tier::Hamlet { 0.7 } else { 1. };
     let length = length * (0.85 + 0.3 * sites::seed_unit_at(site.seed, 71, 0));
     let width = width * (0.85 + 0.3 * sites::seed_unit_at(site.seed, 71, 1));
-    let (length, width) = (length * scale, width * scale);
     // Rank the dry sectors left by WaterFit. Start at the outermost wall on
     // that side, keeping the yard, then the fields, beyond the village bounds.
     let Some((x, z)) = carry.point(&basis, [0.; 2]) else {
         return;
     };
-    let village_height = blended_height_m(grid, x, z);
+    let ground = FarmGround {
+        carry: &carry,
+        basis: &basis,
+        grid,
+        site,
+        length: length * scale,
+        width: width * scale,
+        village_height: blended_height_m(grid, x, z),
+    };
     let mut options = Vec::with_capacity(4);
     let mut tried = [false; 4];
-    'sector: for patch in candidates {
+    for patch in candidates {
         let [x, z] = patch.area.centre;
         let side = if x.abs() > z.abs() {
             if x > 0. { 0 } else { 2 }
@@ -180,71 +168,9 @@ pub fn fit_farm(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
         } else {
             3
         };
-        if tried[side] {
-            continue;
+        if !std::mem::replace(&mut tried[side], true) {
+            options.extend(ground.side(layout, side));
         }
-        tried[side] = true;
-        let yaw = -(side as f64) * std::f64::consts::FRAC_PI_2;
-        let (s, c) = yaw.sin_cos();
-        let along = |[x, z]: [f64; 2]| x * c - z * s;
-        let Some(edge) = layout
-            .buildings
-            .iter()
-            .flat_map(|b| b.footprint.corners())
-            .max_by(|a, b| along(*a).total_cmp(&along(*b)))
-        else {
-            continue;
-        };
-        let at = |u: f64, v: f64| [edge[0] + c * u + s * v, edge[1] - s * u + c * v];
-        let mut heights = [f32::MAX, f32::MIN];
-
-        let mut water = false;
-        for u in [0., 15., YARD_M, YARD_M + length * 0.5, YARD_M + length] {
-            for v in [-1., 0., 1.] {
-                let Some((x, z)) =
-                    carry.point(&basis, at(u, v * if u < YARD_M { 22. } else { width / 2. }))
-                else {
-                    continue 'sector;
-                };
-                let h = blended_height_m(grid, x, z);
-                if grid.volcanic_at(x, z).excluded()
-                    || h < 1.5
-                    || blended_surface_m(grid, x, z) > h + 0.05
-                    || blended_byte(grid, x, z, |f, i| f.surface()[i][2]) > 0.1
-                {
-                    continue 'sector;
-                }
-                heights = [heights[0].min(h), heights[1].max(h)];
-                if u > YARD_M && v != 0. {
-                    let (x, z) = (x + s * v * 90., z + c * v * 90.);
-                    let level = blended_surface_m(grid, x, z);
-                    water |= level > 0.01 && level > blended_height_m(grid, x, z) + 0.05;
-                }
-            }
-        }
-        let relief = heights[1] - heights[0];
-        if relief > length as f32 * 0.10 {
-            continue;
-        }
-        // Check the full route at the same spacing as the village paths.
-        let steps = ((YARD_M + length) / PATH_PROBE_M).ceil() as usize;
-        for k in 1..steps {
-            let Some((x, z)) =
-                carry.point(&basis, at((YARD_M + length) * k as f64 / steps as f64, 0.))
-            else {
-                continue 'sector;
-            };
-            if blended_surface_m(grid, x, z) > blended_height_m(grid, x, z) + 0.05 {
-                continue 'sector;
-            }
-        }
-        let alignment = site.setting.axis_yaw.map_or(0., |a| (a - yaw).cos().abs());
-        // Prefer the low, level valley floor. On flat plains use a seeded
-        // tie-break so every village does not grow eastwards.
-        let rise = ((heights[0] + heights[1]) * 0.5 - village_height).clamp(-10., 10.);
-        let tie = sites::seed_unit_at(site.seed, 72, side as u64) as f32;
-        let score = relief + 0.3 * rise + tie - if water { 6. } else { 0. } - alignment as f32 * 2.;
-        options.push((score, edge, yaw));
     }
     // The best side first; if its farmyard would stand in water, the next.
     options.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -254,26 +180,163 @@ pub fn fit_farm(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
         && !herded(lat, lon, inputs.age().0).is_empty();
     for (_, edge, yaw) in options {
         if let Some(buildings) = farmyard(&carry, &basis, grid, site, modern, pen, edge, yaw) {
-            let (s, c) = yaw.sin_cos();
-            let at = |u: f64, v: f64| [edge[0] + c * u + s * v, edge[1] - s * u + c * v];
-            layout.buildings.extend(buildings);
-            layout.paths.push(Path {
-                points: vec![edge, at(YARD_M + length, 0.)],
-                width_m: lane,
-            });
-            let farm = OrientedRect {
-                centre: at(YARD_M + length / 2., 0.),
-                half: [length / 2., width / 2.],
-                yaw,
-            };
-            layout.fields.push(FieldPatch {
-                area: farm,
-                lane_m: lane,
-                strip_m: strip,
-            });
-            tracks(&carry, &basis, grid, site, layout, &farm);
+            ground.lay(layout, buildings, (edge, yaw), (strip, lane));
             return;
         }
+    }
+}
+
+/// Whether the site's farms are mechanised. The modern architecture rule applies only to
+/// towns; nearby villages share that regional transition to mechanised farming.
+fn farms_modern(inputs: &SiteInputs, site: &Site, year: f64) -> bool {
+    let modern = |style| matches!(style, Style::Modern | Style::Metro);
+    year >= 1900.
+        && (modern(site.style)
+            || modern(style_at(
+                crate::geo::render_to_geo(site.centre),
+                inputs.age(),
+                Tier::Town,
+            )))
+}
+
+/// A farm's field length and width, its strips' width and its lane's (m), by the site's style.
+fn farm_size(style: Style, modern: bool, year: f64) -> (f64, f64, f64, f64) {
+    match style {
+        _ if modern => (380., 270., 135., 5.),
+        Style::Medieval => (310., 195., 13., 3.),
+        Style::Wards | Style::Tell | Style::Packed => (175., 160., 20., 2.),
+        Style::Ring | Style::Homesteads | Style::Spheres | Style::Terraces => (90., 76., 19., 1.4),
+        Style::Castrum | Style::Hippodamian | Style::Colonial => (240., 200., 50., 3.5),
+        _ if year < -1000. => (120., 96., 24., 1.5),
+        _ => (200., 160., 40., 2.5),
+    }
+}
+
+/// The ground round a site that a farm's yard and field are tried on.
+struct FarmGround<'a> {
+    carry: &'a SiteCarry,
+    basis: &'a crate::region::frame::FrameBasis,
+    grid: &'a crate::region::grid::RegionGrid,
+    site: &'a Site,
+    length: f64,
+    width: f64,
+    village_height: f32,
+}
+
+impl FarmGround<'_> {
+    /// The farm out from the village's `side` (0 east, then clockwise): its score (lowest
+    /// best), the outermost wall's corner it starts at and its yaw. `None` where the ground
+    /// there does not suit one.
+    fn side(&self, layout: &Layout, side: usize) -> Option<(f32, [f64; 2], f64)> {
+        let yaw = -(side as f64) * std::f64::consts::FRAC_PI_2;
+        let (s, c) = yaw.sin_cos();
+        let along = |[x, z]: [f64; 2]| x * c - z * s;
+        let edge = layout
+            .buildings
+            .iter()
+            .flat_map(|b| b.footprint.corners())
+            .max_by(|a, b| along(*a).total_cmp(&along(*b)))?;
+        let (heights, water) = self.survey(edge, yaw)?;
+        let relief = heights[1] - heights[0];
+        if relief > self.length as f32 * 0.10 || !self.route_is_dry(edge, yaw) {
+            return None;
+        }
+        let alignment = self
+            .site
+            .setting
+            .axis_yaw
+            .map_or(0., |a| (a - yaw).cos().abs());
+        // Prefer the low, level valley floor. On flat plains use a seeded
+        // tie-break so every village does not grow eastwards.
+        let rise = ((heights[0] + heights[1]) * 0.5 - self.village_height).clamp(-10., 10.);
+        let tie = sites::seed_unit_at(self.site.seed, 72, side as u64) as f32;
+        let score = relief + 0.3 * rise + tie - if water { 6. } else { 0. } - alignment as f32 * 2.;
+        Some((score, edge, yaw))
+    }
+
+    /// The point `u` out and `v` across from `edge` along `yaw`, in the site's frame.
+    fn at(edge: [f64; 2], yaw: f64, u: f64, v: f64) -> [f64; 2] {
+        let (s, c) = yaw.sin_cos();
+        [edge[0] + c * u + s * v, edge[1] - s * u + c * v]
+    }
+
+    /// The lowest and highest ground under the yard and field, and whether water lies beside
+    /// the field; `None` where any probe falls off the region, on volcanic ground, under
+    /// water or on ice.
+    fn survey(&self, edge: [f64; 2], yaw: f64) -> Option<([f32; 2], bool)> {
+        let grid = self.grid;
+        let (s, c) = yaw.sin_cos();
+        let mut heights = [f32::MAX, f32::MIN];
+        let mut water = false;
+        for u in [
+            0.,
+            15.,
+            YARD_M,
+            YARD_M + self.length * 0.5,
+            YARD_M + self.length,
+        ] {
+            for v in [-1., 0., 1.] {
+                let across = v * if u < YARD_M { 22. } else { self.width / 2. };
+                let (x, z) = self
+                    .carry
+                    .point(self.basis, Self::at(edge, yaw, u, across))?;
+                let h = blended_height_m(grid, x, z);
+                if grid.volcanic_at(x, z).excluded()
+                    || h < 1.5
+                    || blended_surface_m(grid, x, z) > h + 0.05
+                    || blended_byte(grid, x, z, |f, i| f.surface()[i][2]) > 0.1
+                {
+                    return None;
+                }
+                heights = [heights[0].min(h), heights[1].max(h)];
+                if u > YARD_M && v != 0. {
+                    let (x, z) = (x + s * v * 90., z + c * v * 90.);
+                    let level = blended_surface_m(grid, x, z);
+                    water |= level > 0.01 && level > blended_height_m(grid, x, z) + 0.05;
+                }
+            }
+        }
+        Some((heights, water))
+    }
+
+    /// Checks the full route at the same spacing as the village paths.
+    fn route_is_dry(&self, edge: [f64; 2], yaw: f64) -> bool {
+        let run = YARD_M + self.length;
+        let steps = (run / PATH_PROBE_M).ceil() as usize;
+        (1..steps).all(|k| {
+            let at = Self::at(edge, yaw, run * k as f64 / steps as f64, 0.);
+            self.carry.point(self.basis, at).is_some_and(|(x, z)| {
+                blended_surface_m(self.grid, x, z) <= blended_height_m(self.grid, x, z) + 0.05
+            })
+        })
+    }
+
+    /// Lays the farm out from `edge` along `yaw`: its yard's `buildings`, its lane, its field
+    /// and the village's tracks.
+    fn lay(
+        &self,
+        layout: &mut Layout,
+        buildings: Vec<Building>,
+        (edge, yaw): ([f64; 2], f64),
+        (strip, lane): (f64, f64),
+    ) {
+        let length = self.length;
+        layout.buildings.extend(buildings);
+        layout.paths.push(Path {
+            points: vec![edge, Self::at(edge, yaw, YARD_M + length, 0.)],
+            width_m: lane,
+        });
+        let farm = OrientedRect {
+            centre: Self::at(edge, yaw, YARD_M + length / 2., 0.),
+            half: [length / 2., self.width / 2.],
+            yaw,
+        };
+        layout.fields.push(FieldPatch {
+            area: farm,
+            lane_m: lane,
+            strip_m: strip,
+        });
+        tracks(self.carry, self.basis, self.grid, self.site, layout, &farm);
     }
 }
 

@@ -73,6 +73,37 @@ pub fn continent_of_present(lat_deg: f64, lon_deg: f64) -> Continent {
     }
 }
 
+/// The height (m) from which Africa's mountains south of the Sahara grow conifers: the
+/// Afromontane forests' African pencil cedar (*Juniperus procera*, Ethiopia to Malawi, about
+/// 1,500–3,000 m) and Mulanje cedar (*Widdringtonia*), with the yellowwoods (*Podocarpus*).
+pub const AFROMONTANE_CONIFER_FROM_M: f64 = 1_500.0;
+
+/// The southern edge (latitude) of North Africa's conifers: the Atlas cedar, Aleppo pine and
+/// junipers of the Maghreb lie north of it, the Sahara's few trees between.
+pub const SAHARA_CONIFER_EDGE_LAT: f64 = 20.0;
+
+/// Whether conifers (`PlantKind::ConiferTree`, the fir-and-pine look) grow wild at a present-day
+/// latitude and longitude (degrees), at `height_m` above the sea. No pine, fir or spruce is
+/// native south of the Sahara, nor any conifer of that look on Madagascar or the islands round
+/// it: the conifers there (pines and cypresses on Madagascar's highlands, pines in South Africa
+/// and Eswatini) were planted from the colonial era on. So:
+///
+/// 1. the western Indian Ocean's islands (Madagascar, the Comoros, the Mascarenes, the
+///    Seychelles: latitude in [−27, −3], longitude in [43, 64]) grow none;
+/// 2. Africa south of [`SAHARA_CONIFER_EDGE_LAT`] grows them only on its mountains, from
+///    [`AFROMONTANE_CONIFER_FROM_M`] up;
+/// 3. everywhere else, as the climate's tables say.
+pub fn conifers_native(lat_deg: f64, lon_deg: f64, height_m: f64) -> bool {
+    let (lat, lon) = (lat_deg, lon_deg);
+    if (-27.0..=-3.0).contains(&lat) && (43.0..=64.0).contains(&lon) {
+        false
+    } else if continent_of_present(lat, lon) == Continent::Africa && lat < SAHARA_CONIFER_EDGE_LAT {
+        height_m >= AFROMONTANE_CONIFER_FROM_M
+    } else {
+        true
+    }
+}
+
 /// The continent of a texel's crust, from its lattice key (module docs).
 pub fn continent_of_key(key: &LatticeKey) -> Continent {
     let present = match *key {
@@ -133,6 +164,33 @@ mod tests {
             (-36.5, 20.0, Eurasia),
         ] {
             assert_eq!(continent_of_present(lat, lon), want, "({lat}, {lon})");
+        }
+    }
+
+    /// Conifers grow wild in the north and on Africa's high mountains, not on Africa's lowlands
+    /// south of the Sahara nor on Madagascar (the 2026-12-16 bug shot, 21.1° S 46.6° E, 1,253 m)
+    /// at any height.
+    #[test]
+    fn conifers_grow_where_they_are_native() {
+        for (place, lat, lon, height, want) in [
+            ("the shot's grassland", -21.112, 46.609, 1_253.0, false),
+            ("Andringitra", -22.2, 46.9, 2_000.0, false),
+            ("the Comoros", -11.7, 43.3, 600.0, false),
+            ("Réunion", -21.1, 55.5, 1_600.0, false),
+            ("the Seychelles", -4.6, 55.5, 300.0, false),
+            ("the Kalahari", -23.0, 22.0, 1_000.0, false),
+            ("the Sahel", 14.0, 2.0, 250.0, false),
+            ("the Serengeti", -2.3, 34.8, 1_450.0, false),
+            ("Ethiopia's highlands", 9.0, 38.7, 2_400.0, true),
+            ("Mount Mulanje", -15.9, 35.6, 1_900.0, true),
+            ("the Atlas", 33.0, -5.0, 1_800.0, true),
+            ("the Tell's Aleppo pines", 35.5, 1.0, 600.0, true),
+            ("Yemen's junipers", 15.0, 44.0, 2_300.0, true),
+            ("the Alps", 46.5, 10.0, 1_200.0, true),
+            ("Tasmania", -42.0, 146.0, 300.0, true),
+            ("Somalia's coast", -0.4, 42.5, 10.0, false),
+        ] {
+            assert_eq!(conifers_native(lat, lon, height), want, "{place}");
         }
     }
 

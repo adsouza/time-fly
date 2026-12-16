@@ -564,67 +564,9 @@ pub(super) fn build(id: &str, lod: Lod) -> Option<Model> {
     let banks = bank_tints(id, &run);
     let mut m = Model::default();
     for i in 0..run.rows.len() - 1 {
-        let (x, _, _, h, cells) = run.rows[i];
-        let (end, _, _, next, _) = run.rows[i + 1];
-        let level = h + 0.12;
-        for j in 0..cells {
-            let (left, right) = (run.split(i, j), run.split(i, j + 1));
-            let phase = (i * 37 + j * 17) as f32;
-            let shallow = if id == "huanglong" {
-                0.25 + 2.3 * (phase * 1.31).cos()
-            } else {
-                0.5 + (phase * 1.31).cos()
-            };
-            let dry = id == "pamukkale" && (i + 3 * j) % 7 == 0;
-            let across = |v: f32| left + (right - left) * v;
-            // Concentric rounded contours with an off-centre deep shelf.
-            let surface = |u: f32, k: usize| {
-                if u == 0. || u == 1. {
-                    return run.lip_vertex(i, i + u as usize, j * width + k, width);
-                }
-                let v = k as f32 / width as f32;
-                let r = (2. * u - 1.).abs().max((2. * v - 1.).abs());
-                let a = (2. * u - 1.) * (1. - 0.22 * (2. * v - 1.).powi(2) * (1. - r));
-                let b = (2. * v - 1.) * (1. - 0.22 * (2. * u - 1.).powi(2) * (1. - r));
-                let t = (b + 1.) * 0.5 + 0.11 * (1. - r) * (phase + 2. * a).sin();
-                let p = run.edge(i, (a + 1.) * 0.5, across(t));
-                at(p, if r >= 0.999 { level } else { h })
-            };
-            for a in 0..length {
-                let u = a as f32 / length as f32;
-                let u1 = (a + 1) as f32 / length as f32;
-                for b in 0..width {
-                    let v = b as f32 / width as f32;
-                    let v1 = (b + 1) as f32 / width as f32;
-                    let dx = u + u1 - 1.;
-                    let dz = v + v1 - 1.;
-                    let radius = (dx.powi(4) + dz.powi(4)).sqrt().sqrt();
-                    let depth = (shallow + 6.2 * radius + 0.38 * (phase + dx * 4. + dz * 5.).sin())
-                        .clamp(0., 6.);
-                    let k = j * width + b;
-                    let open = (i == 0 && a == 0 && run.inlet.mouth(cells, width).contains(&k))
-                        || (next == 0.
-                            && a + 1 == length
-                            && run.outlet.mouth(cells, width).contains(&k));
-                    let tint = if open {
-                        run.water[3]
-                    } else if dry || radius > 0.9 {
-                        run.rim
-                    } else {
-                        run.water[depth as usize]
-                    };
-                    face(
-                        m.part(tint),
-                        &[
-                            surface(u, b),
-                            surface(u, b + 1),
-                            surface(u1, b + 1),
-                            surface(u1, b),
-                        ],
-                        Vec3::Y,
-                    );
-                }
-            }
+        let next = run.rows[i + 1].3;
+        for j in 0..run.rows[i].4 {
+            pool(&mut m, id, &run, [i, j], [length, width]);
         }
         run.spillway(&mut m, i, width);
         for side in [-1., 1.] {
@@ -643,72 +585,151 @@ pub(super) fn build(id: &str, lod: Lod) -> Option<Model> {
             for side in [-1., 1.] {
                 let a = run.bank_profile(i, u, side, canyon);
                 let b = run.bank_profile(i, v, side, canyon);
-                // Break up the two long edges of the gorge with low
-                // outcrops anchored in the exposed shelf.
                 if canyon && lod == Lod::Full {
-                    let phase = a[1].x * 3.7 + side * 5.3;
-                    if phase.sin() > 0.35 {
-                        let p = a[1].lerp(a[2], 0.5 + 0.4 * phase.cos());
-                        let r = 0.95 + 0.72 * (phase * 2.2).cos();
-                        super::parts::lathe(
-                            m.part(if phase.cos() > 0. {
-                                banks[2]
-                            } else {
-                                [181, 166, 135]
-                            }),
-                            p.xz(),
-                            &[
-                                (r, p.y - 1.6),
-                                (r * 0.86, p.y + 0.18),
-                                (r * 0.33, p.y + r * 0.7 + 0.1),
-                            ],
-                            5,
-                            phase,
-                        );
-                    }
+                    outcrop(&mut m, a, side, banks[2]);
                 }
                 for (j, &tint) in banks.iter().enumerate() {
                     face(m.part(tint), &[a[j], b[j], b[j + 1], a[j + 1]], Vec3::Y);
                 }
             }
         }
-        // Cap the exposed ends of the banks with a short scree slope.
-        for (row, u, out) in [(0, 0., Vec3::NEG_X), (run.rows.len() - 2, 1., Vec3::X)] {
-            if i != row {
-                continue;
-            }
-            for side in [-1., 1.] {
-                let profile = run.bank_profile(i, u, side, canyon);
-                let foot = |p: Vec3| p.with_y(-0.5) + out * 8.;
-                for pair in profile.windows(2) {
-                    let (a, b) = (pair[0], pair[1]);
-                    face(m.part(run.bank), &[a, b, foot(b), foot(a)], out);
-                }
-            }
+        scree(&mut m, &run, i, canyon);
+        collide_row(&mut m, &run, i, canyon);
+    }
+    Some(m)
+}
+
+/// Pool `j` of row `i`, its floor in `length` by `width` cells: concentric rounded contours
+/// with an off-centre deep shelf, tinted by depth, the rim where it is dry or at its edge and
+/// open water at the run's inlet and outlet.
+fn pool(m: &mut Model, id: &str, run: &Run, [i, j]: [usize; 2], [length, width]: [usize; 2]) {
+    let (_, _, _, h, cells) = run.rows[i];
+    let next = run.rows[i + 1].3;
+    let level = h + 0.12;
+    let (left, right) = (run.split(i, j), run.split(i, j + 1));
+    let phase = (i * 37 + j * 17) as f32;
+    let shallow = if id == "huanglong" {
+        0.25 + 2.3 * (phase * 1.31).cos()
+    } else {
+        0.5 + (phase * 1.31).cos()
+    };
+    let dry = id == "pamukkale" && (i + 3 * j) % 7 == 0;
+    let across = |v: f32| left + (right - left) * v;
+    let surface = |u: f32, k: usize| {
+        if u == 0. || u == 1. {
+            return run.lip_vertex(i, i + u as usize, j * width + k, width);
         }
-        // Sample collision strips independently of visual detail.
-        for k in 0..4 {
-            let u = (k as f32 + 0.5) / 4.;
-            for side in [-1., 1.] {
-                let bank = run.bank_profile(i, u, side, canyon);
-                for j in [0, 2] {
-                    let (a, b) = (bank[j], bank[j + 2]);
-                    let height = ((a.y + 2. * bank[j + 1].y + b.y) * 0.25).max(0.1);
-                    m.collide(
-                        Vec3::new(a.x, height * 0.5, (a.z + b.z) * 0.5),
-                        Vec3::new((end - x) * 0.25, height, (a.z - b.z).abs()),
-                    );
-                }
-            }
-            let lo = run.edge(i, u, -1.).y;
-            let hi = run.edge(i, u, 1.).y;
-            m.collide(
-                Vec3::new(x + (end - x) * u, level * 0.5, (lo + hi) * 0.5),
-                Vec3::new((end - x) * 0.25, level, hi - lo),
+        let v = k as f32 / width as f32;
+        let r = (2. * u - 1.).abs().max((2. * v - 1.).abs());
+        let a = (2. * u - 1.) * (1. - 0.22 * (2. * v - 1.).powi(2) * (1. - r));
+        let b = (2. * v - 1.) * (1. - 0.22 * (2. * u - 1.).powi(2) * (1. - r));
+        let t = (b + 1.) * 0.5 + 0.11 * (1. - r) * (phase + 2. * a).sin();
+        let p = run.edge(i, (a + 1.) * 0.5, across(t));
+        at(p, if r >= 0.999 { level } else { h })
+    };
+    for a in 0..length {
+        let u = a as f32 / length as f32;
+        let u1 = (a + 1) as f32 / length as f32;
+        for b in 0..width {
+            let v = b as f32 / width as f32;
+            let v1 = (b + 1) as f32 / width as f32;
+            let dx = u + u1 - 1.;
+            let dz = v + v1 - 1.;
+            let radius = (dx.powi(4) + dz.powi(4)).sqrt().sqrt();
+            let depth =
+                (shallow + 6.2 * radius + 0.38 * (phase + dx * 4. + dz * 5.).sin()).clamp(0., 6.);
+            let k = j * width + b;
+            let open = (i == 0 && a == 0 && run.inlet.mouth(cells, width).contains(&k))
+                || (next == 0. && a + 1 == length && run.outlet.mouth(cells, width).contains(&k));
+            let tint = if open {
+                run.water[3]
+            } else if dry || radius > 0.9 {
+                run.rim
+            } else {
+                run.water[depth as usize]
+            };
+            face(
+                m.part(tint),
+                &[
+                    surface(u, b),
+                    surface(u, b + 1),
+                    surface(u1, b + 1),
+                    surface(u1, b),
+                ],
+                Vec3::Y,
             );
         }
     }
-    Some(m)
+}
+
+/// A low outcrop anchored in the exposed shelf of bank profile `a`, breaking up the gorge's
+/// two long edges.
+fn outcrop(m: &mut Model, a: [Vec3; 5], side: f32, rock: Tint) {
+    let phase = a[1].x * 3.7 + side * 5.3;
+    if phase.sin() > 0.35 {
+        let p = a[1].lerp(a[2], 0.5 + 0.4 * phase.cos());
+        let r = 0.95 + 0.72 * (phase * 2.2).cos();
+        super::parts::lathe(
+            m.part(if phase.cos() > 0. {
+                rock
+            } else {
+                [181, 166, 135]
+            }),
+            p.xz(),
+            &[
+                (r, p.y - 1.6),
+                (r * 0.86, p.y + 0.18),
+                (r * 0.33, p.y + r * 0.7 + 0.1),
+            ],
+            5,
+            phase,
+        );
+    }
+}
+
+/// Caps the exposed ends of the banks with a short scree slope at the first and last rows.
+fn scree(m: &mut Model, run: &Run, i: usize, canyon: bool) {
+    for (row, u, out) in [(0, 0., Vec3::NEG_X), (run.rows.len() - 2, 1., Vec3::X)] {
+        if i != row {
+            continue;
+        }
+        for side in [-1., 1.] {
+            let profile = run.bank_profile(i, u, side, canyon);
+            let foot = |p: Vec3| p.with_y(-0.5) + out * 8.;
+            for pair in profile.windows(2) {
+                let (a, b) = (pair[0], pair[1]);
+                face(m.part(run.bank), &[a, b, foot(b), foot(a)], out);
+            }
+        }
+    }
+}
+
+/// Row `i`'s collision strips, sampled independently of visual detail: the banks either side
+/// and the pools between.
+fn collide_row(m: &mut Model, run: &Run, i: usize, canyon: bool) {
+    let (x, _, _, h, _) = run.rows[i];
+    let end = run.rows[i + 1].0;
+    let level = h + 0.12;
+    for k in 0..4 {
+        let u = (k as f32 + 0.5) / 4.;
+        for side in [-1., 1.] {
+            let bank = run.bank_profile(i, u, side, canyon);
+            for j in [0, 2] {
+                let (a, b) = (bank[j], bank[j + 2]);
+                let height = ((a.y + 2. * bank[j + 1].y + b.y) * 0.25).max(0.1);
+                m.collide(
+                    Vec3::new(a.x, height * 0.5, (a.z + b.z) * 0.5),
+                    Vec3::new((end - x) * 0.25, height, (a.z - b.z).abs()),
+                );
+            }
+        }
+        let lo = run.edge(i, u, -1.).y;
+        let hi = run.edge(i, u, 1.).y;
+        m.collide(
+            Vec3::new(x + (end - x) * u, level * 0.5, (lo + hi) * 0.5),
+            Vec3::new((end - x) * 0.25, level, hi - lo),
+        );
+    }
 }
 
 #[cfg(test)]

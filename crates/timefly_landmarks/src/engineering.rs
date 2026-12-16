@@ -1,5 +1,6 @@
 //! Large open excavations, radio reflectors and civic structures, in metres on the site's axes.
 use std::f32::consts::{PI, TAU};
+use timefly_core::deep_time::CalendarYear;
 use timefly_core::landmarks::params::modern::{Etoile, OpenPit, PitRock, Reflector};
 use timefly_core::landmarks::params::sites::{MallFeature, ReclaimedShores, SiteYear};
 
@@ -399,123 +400,9 @@ pub fn mall(p: &MallFeature, lod: Lod) -> Option<Model> {
     let mut m = Model::default();
     let year = p.year;
     match p.feature.as_str() {
-        "capitol" => {
-            let wings = if year < 1826 {
-                vec![42.]
-            } else if year < 1857 {
-                vec![-42., 42.]
-            } else {
-                vec![-87., -43., 43., 87.]
-            };
-            for x in wings {
-                cuboid(&mut m, MARBLE, x, 0., -1., 19., 48., 65.);
-                cuboid(&mut m, TRIM, x, 0., 19., 21., 50., 68.);
-                if lod != Lod::Far {
-                    for k in -3..=3 {
-                        for z in [-32.7, 32.7] {
-                            cuboid(&mut m, STEEL, x + k as f32 * 5.8, z, 6., 13., 2.1, 1.);
-                        }
-                    }
-                }
-            }
-            if year >= 1826 {
-                cuboid(&mut m, MARBLE, 0., 0., -1., 23., 48., 73.);
-                for z in [-39., 39.] {
-                    for i in 0..8 {
-                        let x = -19. + i as f32 * 5.4;
-                        lathe(
-                            m.part(MARBLE),
-                            Vec2::new(x, z),
-                            &[(1.3, 1.), (1., 21.)],
-                            10,
-                            0.,
-                        );
-                    }
-                    cuboid(&mut m, TRIM, 0., z, 20.5, 23.5, 44., 11.);
-                }
-                let h = if year >= 1863 { 88. } else { 48. };
-                let n = resolution(lod, 48, 32, 16);
-                let profile = [
-                    (17., 22.),
-                    (17., h * 0.51),
-                    (15.8, h * 0.52),
-                    (15.4, h * 0.60),
-                    (17., h * 0.62),
-                    (14.8, h * 0.69),
-                    (12., h * 0.76),
-                    (8., h * 0.82),
-                    (4., h * 0.86),
-                    (3.8, h * 0.91),
-                    (2., h * 0.93),
-                    (1.3, h * 0.99),
-                    (0., h),
-                ];
-                lathe(m.part(MARBLE), Vec2::ZERO, &profile, n, 0.);
-                m.collide(
-                    Vec3::new(0., (h + 22.) * 0.5, 0.),
-                    Vec3::new(18., h - 22., 18.),
-                );
-                if year >= 1863 && lod != Lod::Far {
-                    for j in 0..36 {
-                        let c = ring_point(16.1, 0., TAU * j as f32 / 36.);
-                        lathe(m.part(TRIM), c.xz(), &[(0.65, 35.), (0.58, 49.)], 6, 0.);
-                    }
-                }
-            }
-        }
-        "obelisk" => {
-            let h = if year < 1884 { 46. } else { 152. };
-            battered(
-                &mut m,
-                MARBLE,
-                Vec2::ZERO,
-                (-1., Vec2::splat(16.8)),
-                (h, Vec2::splat(if year < 1884 { 15.3 } else { 10.5 })),
-            );
-            if year >= 1884 {
-                battered(
-                    &mut m,
-                    TRIM,
-                    Vec2::ZERO,
-                    (h, Vec2::splat(10.5)),
-                    (169.3, Vec2::splat(0.25)),
-                );
-            }
-        }
-        "lincoln" => {
-            for i in 0..4 {
-                let k = i as f32;
-                cuboid(
-                    &mut m,
-                    TRIM,
-                    0.,
-                    0.,
-                    k - 1.,
-                    k + 1.,
-                    58. - 2. * k,
-                    38. - 2. * k,
-                );
-            }
-            lincoln_chamber(&mut m);
-            for i in 0..12 {
-                for j in 0..8 {
-                    if i != 0 && i != 11 && j != 0 && j != 7 {
-                        continue;
-                    }
-                    let c = Vec2::new(-24.2 + 4.4 * i as f32, -13.9 + 3.97 * j as f32);
-                    lathe(
-                        m.part(MARBLE),
-                        c,
-                        &[(1.22, 4.), (0.94, 19.5), (1.36, 20.3)],
-                        resolution(lod, 20, 12, 8),
-                        0.,
-                    );
-                    m.collide(Vec3::new(c.x, 12., c.y), Vec3::new(2., 16., 2.));
-                }
-            }
-            cuboid(&mut m, TRIM, 0., 0., 20., 24., 52., 31.);
-            cuboid(&mut m, MARBLE, 0., 0., 24., 27., 47., 26.);
-        }
+        "capitol" => capitol(&mut m, year, lod),
+        "obelisk" => obelisk(&mut m, year),
+        "lincoln" => lincoln(&mut m, lod),
         "pool" => {
             cuboid(&mut m, TRIM, 0., 0., -1., 0.7, 623., 54.);
             cuboid(&mut m, [84, 134, 159], 0., 0., 0.7, 1.1, 618., 50.);
@@ -538,6 +425,127 @@ pub fn mall(p: &MallFeature, lod: Lod) -> Option<Model> {
         _ => return None,
     }
     Some(m)
+}
+
+/// The Capitol in `year`: its wings as built, and from 1826 the centre and its dome (the cast
+/// iron dome from 1863).
+fn capitol(m: &mut Model, year: CalendarYear, lod: Lod) {
+    let wings = if year < 1826 {
+        vec![42.]
+    } else if year < 1857 {
+        vec![-42., 42.]
+    } else {
+        vec![-87., -43., 43., 87.]
+    };
+    for x in wings {
+        cuboid(m, MARBLE, x, 0., -1., 19., 48., 65.);
+        cuboid(m, TRIM, x, 0., 19., 21., 50., 68.);
+        if lod != Lod::Far {
+            for k in -3..=3 {
+                for z in [-32.7, 32.7] {
+                    cuboid(m, STEEL, x + k as f32 * 5.8, z, 6., 13., 2.1, 1.);
+                }
+            }
+        }
+    }
+    if year >= 1826 {
+        capitol_centre(m, year, lod);
+    }
+}
+
+/// The Capitol's centre: its porticoes and its dome, the first or (from 1863) the iron one.
+fn capitol_centre(m: &mut Model, year: CalendarYear, lod: Lod) {
+    cuboid(m, MARBLE, 0., 0., -1., 23., 48., 73.);
+    for z in [-39., 39.] {
+        for i in 0..8 {
+            let x = -19. + i as f32 * 5.4;
+            lathe(
+                m.part(MARBLE),
+                Vec2::new(x, z),
+                &[(1.3, 1.), (1., 21.)],
+                10,
+                0.,
+            );
+        }
+        cuboid(m, TRIM, 0., z, 20.5, 23.5, 44., 11.);
+    }
+    let h = if year >= 1863 { 88. } else { 48. };
+    let n = resolution(lod, 48, 32, 16);
+    let profile = [
+        (17., 22.),
+        (17., h * 0.51),
+        (15.8, h * 0.52),
+        (15.4, h * 0.60),
+        (17., h * 0.62),
+        (14.8, h * 0.69),
+        (12., h * 0.76),
+        (8., h * 0.82),
+        (4., h * 0.86),
+        (3.8, h * 0.91),
+        (2., h * 0.93),
+        (1.3, h * 0.99),
+        (0., h),
+    ];
+    lathe(m.part(MARBLE), Vec2::ZERO, &profile, n, 0.);
+    m.collide(
+        Vec3::new(0., (h + 22.) * 0.5, 0.),
+        Vec3::new(18., h - 22., 18.),
+    );
+    if year >= 1863 && lod != Lod::Far {
+        for j in 0..36 {
+            let c = ring_point(16.1, 0., TAU * j as f32 / 36.);
+            lathe(m.part(TRIM), c.xz(), &[(0.65, 35.), (0.58, 49.)], 6, 0.);
+        }
+    }
+}
+
+/// The Washington Monument in `year`: the stump left in 1854, or the finished shaft and its
+/// pyramidion (1884).
+fn obelisk(m: &mut Model, year: CalendarYear) {
+    let h = if year < 1884 { 46. } else { 152. };
+    battered(
+        m,
+        MARBLE,
+        Vec2::ZERO,
+        (-1., Vec2::splat(16.8)),
+        (h, Vec2::splat(if year < 1884 { 15.3 } else { 10.5 })),
+    );
+    if year >= 1884 {
+        battered(
+            m,
+            TRIM,
+            Vec2::ZERO,
+            (h, Vec2::splat(10.5)),
+            (169.3, Vec2::splat(0.25)),
+        );
+    }
+}
+
+/// The Lincoln Memorial: its stepped base, the chamber, the colonnade round it and the attic.
+fn lincoln(m: &mut Model, lod: Lod) {
+    for i in 0..4 {
+        let k = i as f32;
+        cuboid(m, TRIM, 0., 0., k - 1., k + 1., 58. - 2. * k, 38. - 2. * k);
+    }
+    lincoln_chamber(m);
+    for i in 0..12 {
+        for j in 0..8 {
+            if i != 0 && i != 11 && j != 0 && j != 7 {
+                continue;
+            }
+            let c = Vec2::new(-24.2 + 4.4 * i as f32, -13.9 + 3.97 * j as f32);
+            lathe(
+                m.part(MARBLE),
+                c,
+                &[(1.22, 4.), (0.94, 19.5), (1.36, 20.3)],
+                resolution(lod, 20, 12, 8),
+                0.,
+            );
+            m.collide(Vec3::new(c.x, 12., c.y), Vec3::new(2., 16., 2.));
+        }
+    }
+    cuboid(m, TRIM, 0., 0., 20., 24., 52., 31.);
+    cuboid(m, MARBLE, 0., 0., 24., 27., 47., 26.);
 }
 
 /// The long airside wing dips toward its ends. A curved stainless roof shelters the

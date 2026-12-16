@@ -234,6 +234,61 @@ mod tests {
         assert!(!touches(25.));
     }
 
+    /// Banaue's crop surface is Batad's planted paddy tops laid on the drawn ground: on Batad's
+    /// own surveyed ground each paddy stands its layer's height above the base. Other
+    /// landmarks, and a seat without drawn ground, have none.
+    #[test]
+    fn banaues_paddy_surface_lies_on_the_planted_terrace_tops() {
+        use timefly_core::landmarks::{Entry, Placed};
+        let find = |id: &str| -> &'static Entry {
+            timefly_core::landmarks::table::shipped()
+                .entries
+                .iter()
+                .find(|e| e.id == id)
+                .unwrap()
+        };
+        let placed = |e: &'static Entry| Placed {
+            entry: e,
+            stage: &e.stages[0],
+            centre: DVec2::new(50., 100.),
+            axis: DVec2::Y,
+            half: DVec2::splat(200.),
+            precinct: None,
+        };
+        let seat = Seat {
+            ground: Some(BATAD_GROUND.clone()),
+            ..Seat::default()
+        };
+        let banaue = placed(find("banaue"));
+        assert!(PaddySurface::at_site(&placed(find("giza-khufu")), &seat, 0.).is_none());
+        assert!(PaddySurface::at_site(&banaue, &Seat::default(), 0.).is_none());
+        let surface = PaddySurface::at_site(&banaue, &seat, 300.).unwrap();
+        let at =
+            |q: Vec2| surface.origin + surface.axis * q.x as f64 + surface.axis.perp() * q.y as f64;
+        let mut checked = 0;
+        for layer in SITES["batad"].iter().filter(|l| l.paddy) {
+            for ring in &layer.outlines {
+                let points: Vec<_> = ring.iter().copied().map(Vec2::from_array).collect();
+                let Some(t) = super::super::parts::triangulate(&points).into_iter().next() else {
+                    continue;
+                };
+                let inside = t.iter().map(|&i| points[i]).sum::<Vec2>() / 3.;
+                assert!(surface.near(at(inside), 1.));
+                let h = surface
+                    .height(at(inside))
+                    .expect("a paddy under its own triangle");
+                assert!(
+                    (h - (300. + layer.top)).abs() < 0.01,
+                    "{h} vs {}",
+                    layer.top
+                );
+                checked += 1;
+            }
+        }
+        assert!(checked > 20, "{checked}");
+        assert!(!surface.near(at(Vec2::splat(1.0e5)), 10.));
+    }
+
     #[test]
     fn a_crop_row_sits_on_the_same_graded_paddy_triangle_as_the_landmark() {
         let mut surface = PaddySurface {

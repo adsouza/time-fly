@@ -4,6 +4,8 @@
 use bevy::prelude::*;
 use timefly_core::flight::altitudes::GLOBE_MAX_ALTITUDE_KM;
 use timefly_core::flight::globe::{GLOBE_MIN_ALTITUDE_KM, globe_max_cruise_multiple};
+#[cfg(doc)]
+use timefly_core::flight::speed::held_climb_multiple;
 
 use super::{CRUISE_RANGE, FlightView, THROTTLE_STEP, Throttles};
 use crate::region::navigate::NavPhase;
@@ -21,6 +23,10 @@ pub(crate) struct ThrottleLimits {
     /// The largest cruise multiple that flies any faster here: [`CRUISE_RANGE`]'s top in a
     /// region; on the globe the largest whole throttle step under its speed cap.
     pub max_cruise: f32,
+    /// The fly's height above the surface (m) where the step ended: a region's above its drawn
+    /// surface, the globe's above sea level. The Minecraft keys' climb speeds up with it
+    /// ([`held_climb_multiple`]); 0 (1x) until a step writes it.
+    pub agl_m: f32,
 }
 
 impl Default for ThrottleLimits {
@@ -29,6 +35,7 @@ impl Default for ThrottleLimits {
             at_floor: false,
             at_ceiling: false,
             max_cruise: CRUISE_RANGE.1,
+            agl_m: 0.0,
         }
     }
 }
@@ -44,6 +51,7 @@ impl ThrottleLimits {
             at_floor: altitude_km <= GLOBE_MIN_ALTITUDE_KM,
             at_ceiling: altitude_km >= GLOBE_MAX_ALTITUDE_KM,
             max_cruise: (cap as f32).clamp(0.0, CRUISE_RANGE.1),
+            agl_m: (altitude_km * 1000.0) as f32,
         }
     }
 }

@@ -201,9 +201,28 @@ pub(super) fn build(id: &str, plan: Plan, half: Vec2, params: &StadiumParams, lo
 const GLASS: [u8; 3] = [62, 86, 106];
 
 fn facade(m: &mut Model, id: &str, face: Face, [a, b]: [Bay; 2], i: usize, lod: Lod) {
-    use Face::*;
     let out = at(a.rim + b.rim, 0.);
-    let wall = match face {
+    let wall = wall_colour(face, id);
+    if lod == Lod::Far {
+        quad(m.part(wall), strip(face, [a, b], 0., 1.), out);
+        return;
+    }
+    if face == Face::Quilted {
+        quilted(m, [a, b], wall, out, i, lod);
+        return;
+    }
+    banded(m, id, face, [a, b], wall, out, lod);
+    if face != Face::Earth
+        && (lod == Lod::Full || matches!(face, Face::Piers | Face::Nest | Face::Truss))
+    {
+        piers(m, id, face, [a, b]);
+    }
+}
+
+/// The façade's main colour.
+fn wall_colour(face: Face, id: &str) -> [u8; 3] {
+    use Face::*;
+    match face {
         Brick => [152, 78, 58],
         Glass => GLASS,
         Earth => GRASS[0],
@@ -214,85 +233,105 @@ fn facade(m: &mut Model, id: &str, face: Face, [a, b]: [Bay; 2], i: usize, lod: 
         Quilted if id == "timsah-arena" => [50, 139, 86],
         Quilted => ROOF,
         _ => CLADDING,
+    }
+}
+
+/// The point `u` of the way up `bay`'s façade, drawn in from the rim as the face leans.
+fn face_point(face: Face, bay: Bay, u: f32) -> Vec3 {
+    use Face::*;
+    let scale = match face {
+        Earth => 1.,
+        Quilted => 0.89 + 0.07 * (u * std::f32::consts::PI).sin() + 0.11 * u,
+        Nest | Louvers => 0.86 + 0.14 * u,
+        _ => 0.94 + 0.06 * u,
     };
-    let pt = |bay: Bay, u: f32| {
-        let scale = match face {
-            Earth => 1.,
-            Quilted => 0.89 + 0.07 * (u * std::f32::consts::PI).sin() + 0.11 * u,
-            Nest | Louvers => 0.86 + 0.14 * u,
-            _ => 0.94 + 0.06 * u,
+    at(bay.rim * scale, bay.height * u)
+}
+
+/// The band of the façade between bays `a` and `b` from `u` to `v` of the way up.
+fn strip(face: Face, [a, b]: [Bay; 2], u: f32, v: f32) -> [Vec3; 4] {
+    [
+        face_point(face, a, u),
+        face_point(face, b, u),
+        face_point(face, b, v),
+        face_point(face, a, v),
+    ]
+}
+
+/// A quilted façade: rows of shallow pyramids in two shades.
+fn quilted(m: &mut Model, bays: [Bay; 2], wall: [u8; 3], out: Vec3, i: usize, lod: Lod) {
+    let rows = if lod == Lod::Full { 6 } else { 3 };
+    for j in 0..rows {
+        let [p, q, r, s] = strip(
+            Face::Quilted,
+            bays,
+            j as f32 / rows as f32,
+            (j + 1) as f32 / rows as f32,
+        );
+        let centre = (p + q + r + s) * 0.25 + out.normalize() * 1.6;
+        let colour = if (i + j).is_multiple_of(2) {
+            wall
+        } else {
+            jitter(wall, 4, 19)
         };
-        at(bay.rim * scale, bay.height * u)
-    };
-    let strip = |u: f32, v: f32| [pt(a, u), pt(b, u), pt(b, v), pt(a, v)];
-    if lod == Lod::Far {
-        quad(m.part(wall), strip(0., 1.), out);
-        return;
-    }
-    if face == Quilted {
-        let rows = if lod == Lod::Full { 6 } else { 3 };
-        for j in 0..rows {
-            let [p, q, r, s] = strip(j as f32 / rows as f32, (j + 1) as f32 / rows as f32);
-            let centre = (p + q + r + s) * 0.25 + out.normalize() * 1.6;
-            let colour = if (i + j).is_multiple_of(2) {
-                wall
-            } else {
-                jitter(wall, 4, 19)
-            };
-            for (u, v) in [(p, q), (q, r), (r, s), (s, p)] {
-                let mut tri = [u, v, centre];
-                if (v - u).cross(centre - u).dot(out) < 0. {
-                    tri.swap(0, 1);
-                }
-                m.part(colour).add(&tri, &[[0, 1, 2]]);
+        for (u, v) in [(p, q), (q, r), (r, s), (s, p)] {
+            let mut tri = [u, v, centre];
+            if (v - u).cross(centre - u).dot(out) < 0. {
+                tri.swap(0, 1);
             }
+            m.part(colour).add(&tri, &[[0, 1, 2]]);
         }
-        return;
     }
+}
+
+/// A façade in levels, each a seam (a dark band, the glass's frame) under its wall.
+fn banded(m: &mut Model, id: &str, face: Face, bays: [Bay; 2], wall: [u8; 3], out: Vec3, lod: Lod) {
+    use Face::*;
     let levels = if face == Louvers && lod == Lod::Full {
         10
     } else {
         3
     };
+    let bayt = id == "al-bayt-stadium";
+    let seam = match face {
+        _ if bayt => VOID,
+        Earth => wall,
+        Glass => CLADDING,
+        _ => VOID,
+    };
+    let share = if face == Glass || face == Louvers {
+        0.17
+    } else {
+        0.36
+    };
     for j in 0..levels {
         let u = j as f32 / levels as f32;
         let v = (j + 1) as f32 / levels as f32;
-        let seam = if id == "al-bayt-stadium" {
-            VOID
-        } else if face == Earth {
-            wall
-        } else if face == Glass {
-            CLADDING
-        } else {
-            VOID
-        };
-        let split = u
-            + (v - u)
-                * if face == Glass || face == Louvers {
-                    0.17
-                } else {
-                    0.36
-                };
-        quad(m.part(seam), strip(u, split), out);
+        let split = u + (v - u) * share;
+        quad(m.part(seam), strip(face, bays, u, split), out);
         quad(
-            m.part(if id == "al-bayt-stadium" { ROOF } else { wall }),
-            strip(split, v),
+            m.part(if bayt { ROOF } else { wall }),
+            strip(face, bays, split, v),
             out,
         );
     }
-    if face != Earth && (lod == Lod::Full || matches!(face, Piers | Nest | Truss)) {
-        let radius = match face {
-            // SkyDome has 1.05 m between its wall and the surveyed pad on the long axis.
-            Piers if id == "toronto-skydome" => 1.0,
-            Piers => 1.55,
-            _ => 0.65,
-        };
-        m.part(CONCRETE).prism(pt(a, 0.), pt(a, 1.), radius);
-        if matches!(face, Truss | Nest) {
-            m.part(ROOF).prism(pt(a, 0.), pt(b, 1.), radius);
-            if face == Nest {
-                m.part(CLADDING).prism(pt(b, 0.), pt(a, 1.), 1.45);
-            }
+}
+
+/// The pier at bay `a`, with a truss or nest's diagonals to `b`.
+fn piers(m: &mut Model, id: &str, face: Face, [a, b]: [Bay; 2]) {
+    use Face::*;
+    let radius = match face {
+        // SkyDome has 1.05 m between its wall and the surveyed pad on the long axis.
+        Piers if id == "toronto-skydome" => 1.0,
+        Piers => 1.55,
+        _ => 0.65,
+    };
+    let pt = |bay, u| face_point(face, bay, u);
+    m.part(CONCRETE).prism(pt(a, 0.), pt(a, 1.), radius);
+    if matches!(face, Truss | Nest) {
+        m.part(ROOF).prism(pt(a, 0.), pt(b, 1.), radius);
+        if face == Nest {
+            m.part(CLADDING).prism(pt(b, 0.), pt(a, 1.), 1.45);
         }
     }
 }
