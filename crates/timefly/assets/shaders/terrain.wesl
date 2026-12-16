@@ -149,11 +149,16 @@ const RIPARIAN_TINT: f32 = 0.8;
 // beside a green one on the plain (Ganweriwala's Hakra, the owner's playtest of 2026-12-04).
 const RIPARIAN_DESERT_GONE: f32 = 0.4;
 // A river's gallery strip (`timefly_core::vegetation::params::GALLERY_REACH_M`): all gallery
-// within GALLERY_REACH_M.x (m) of the water's edge, none past GALLERY_REACH_M.y. No field is laid
-// on it and the clearing leaves its wood (as the plants keep their trees there), and it takes the
-// riparian green by GALLERY_TINT in every climate: willows and alders along a creek through
-// fields or steppe.
+// within GALLERY_REACH_M.x (m) of the water's edge, none past GALLERY_REACH_M.y, both farther by
+// GALLERY_REACH_PER_HALF_WIDTH times the river's half-width (at most GALLERY_HALF_WIDTH_CAP_M). No
+// field is laid on it and the clearing leaves its wood (as the plants keep their trees there), its
+// canopy thickens by 1 + GALLERY_GAIN times it (the plants' RIPARIAN_GAIN, which they take there in
+// every climate), and it takes the riparian green by GALLERY_TINT: willows and alders along a
+// creek through fields or steppe.
 const GALLERY_REACH_M = vec2<f32>(15.0, 35.0);
+const GALLERY_REACH_PER_HALF_WIDTH: f32 = 1.0;
+const GALLERY_HALF_WIDTH_CAP_M: f32 = 100.0;
+const GALLERY_GAIN: f32 = 2.0;
 const GALLERY_TINT: f32 = 0.6;
 // Mangroves (the ecology field's byte 1, high nibble: `timefly_core::vegetation::mangroves`):
 // where the map holds them, the canopy takes BiomeClass::TropicalRainforest's dark green (the
@@ -697,7 +702,8 @@ fn gallery_at(params: TerrainParams, xz: vec2<f32>) -> f32 {
     if ribbon >= WET_BANK_STANDING.x * TAP_RIBBON_NONE_M {
         return 0.0;
     }
-    return (1.0 - smoothstep(GALLERY_REACH_M.x, GALLERY_REACH_M.y, -ribbon)) * inner;
+    let out = GALLERY_REACH_PER_HALF_WIDTH * clamp(w.z, 0.0, GALLERY_HALF_WIDTH_CAP_M);
+    return (1.0 - smoothstep(GALLERY_REACH_M.x + out, GALLERY_REACH_M.y + out, -ribbon)) * inner;
 }
 
 // One land-use texel as shares (0..1), unknown (255) as none.
@@ -2146,7 +2152,8 @@ fn paint(
     // A settlement's clearing carries neither forest nor fields: its own open ground.
     let settled = land.x;
     let wild = 1.0 - clamp(lu.w, 0.0, 1.0) * (1.0 - gallery);
-    let cover = surf.flags.x * mix(wild, farm.cover, field_margin) * (1.0 - settled);
+    let cover = min(surf.flags.x * (1.0 + GALLERY_GAIN * gallery), 1.0)
+        * mix(wild, farm.cover, field_margin) * (1.0 - settled);
     let ice = surf.flags.y;
     let shore = surf.flags.z;
     let barren = surf.flags.w;

@@ -526,9 +526,10 @@ fn a_creek_keeps_a_gallery_of_trees_through_its_fields() {
             *r = encode_river(HALF_WIDTH_M - x.abs(), 0.0, 0.5, x);
         }
     }
+    // Both ends of the strip move out by the creek's half-width.
     let (near, far) = (
-        HALF_WIDTH_M + GALLERY_REACH_M[0],
-        HALF_WIDTH_M + GALLERY_REACH_M[1],
+        2.0 * HALF_WIDTH_M + GALLERY_REACH_M[0],
+        2.0 * HALF_WIDTH_M + GALLERY_REACH_M[1],
     );
     let (mut farmed_points, mut far_crops) = (0, 0);
     for i in 0..400 {
@@ -574,11 +575,75 @@ fn a_creek_keeps_a_gallery_of_trees_through_its_fields() {
     assert!(on_bank > 10, "{on_bank} bank trees in farmed parcels");
 }
 
+/// A grid of `biome` with no land use and a river of `half_width_m` along x = 0.
+fn grid_with_river(biome: BiomeClass, half_width_m: f32) -> RegionGrid {
+    use crate::region::grid::encode_river;
+    let mut g = grid_with(
+        dir(7.0, 14.6),
+        YearsBp(0.0),
+        biome,
+        Continent::Africa,
+        60,
+        |x, z| (0.001 * (x + z)) as f32,
+    );
+    for f in [&mut g.inner, &mut g.apron] {
+        let (res, size) = (f.res() as usize, f.size_m);
+        let step = size / (res - 1) as f64;
+        for (i, r) in f.river_mut().iter_mut().enumerate() {
+            let x = (-size / 2.0 + (i % res) as f64 * step) as f32;
+            *r = encode_river(half_width_m - x.abs(), 0.0, 0.5, x);
+        }
+    }
+    g
+}
+
+/// The gallery's trees: in an open woodland that is no dry biome (a Flowering-plants savanna,
+/// whose riparian byte grows nothing extra), the bank still grows about `1 + RIPARIAN_GAIN` times
+/// the trees of the land beyond; and a wide river's strip reaches farther out than a creek's.
+#[test]
+fn a_gallery_thickens_the_trees_in_every_climate_and_widens_with_the_river() {
+    use super::gallery_of;
+    use crate::vegetation::params::{GALLERY_REACH_M, GALLERY_REACH_PER_HALF_WIDTH};
+    let g = grid_with_river(BiomeClass::MonsoonSavanna, 3.0);
+    let f = field_of(&g);
+    let step = class_tile_m(SizeClass::Tree);
+    let trees: Vec<Plant> = (0..40)
+        .flat_map(|k| {
+            let rect = tile(-step / 2.0, step * f64::from(k), SizeClass::Tree);
+            place_tile(&f, SizeClass::Tree, rect)
+        })
+        .collect();
+    // The full strip (out to 6 + 15 m from the centreline, past the trees' own clearance of the
+    // water) against an equal width of land well beyond it.
+    let (bank, beyond) = trees.iter().fold((0, 0), |(b, o), p| {
+        let x = p.local_m.x.abs();
+        (
+            b + usize::from((8.0..21.0).contains(&x)),
+            o + usize::from((80.0..93.0).contains(&x)),
+        )
+    });
+    let ratio = bank as f64 / beyond.max(1) as f64;
+    println!("bank {bank}, beyond {beyond}");
+    assert!(beyond > 20 && ratio > 2.2, "bank {bank}, beyond {beyond}");
+    // A river 80 m wide: the strip is whole 40 + 15 + 40 m from its centreline.
+    let wide = grid_with_river(BiomeClass::MonsoonSavanna, 40.0);
+    let out = GALLERY_REACH_PER_HALF_WIDTH * 40.0;
+    for (x, want) in [
+        (f64::from(40.0 + GALLERY_REACH_M[0] + out) - 0.5, 1.0),
+        (f64::from(40.0 + GALLERY_REACH_M[1] + out) + 0.5, 0.0),
+    ] {
+        let got = gallery_of(&blended_water(&wide, x, 500.0));
+        assert!((got - want).abs() < 1e-3, "x {x}: {got}");
+    }
+}
+
 /// The terrain paint's gallery strip is the plants': the same reach, the same standing-water
 /// cut-off, and the fields and clearing give way to it as `clearing_factor` does.
 #[test]
 fn the_shader_paints_the_same_gallery() {
-    use crate::vegetation::params::GALLERY_REACH_M;
+    use crate::vegetation::params::{
+        GALLERY_HALF_WIDTH_CAP_M, GALLERY_REACH_M, GALLERY_REACH_PER_HALF_WIDTH, RIPARIAN_GAIN,
+    };
     let wesl = include_str!("../../../../timefly/assets/shaders/terrain.wesl");
     for line in [
         format!(
@@ -587,8 +652,16 @@ fn the_shader_paints_the_same_gallery() {
         ),
         "const WET_BANK_STANDING = vec2<f32>(0.3, 0.6);".to_string(),
         "if ribbon >= WET_BANK_STANDING.x * TAP_RIBBON_NONE_M {".to_string(),
-        "return (1.0 - smoothstep(GALLERY_REACH_M.x, GALLERY_REACH_M.y, -ribbon)) * inner;"
+        format!(
+            "const GALLERY_REACH_PER_HALF_WIDTH: f32 = {GALLERY_REACH_PER_HALF_WIDTH:.1};"
+        ),
+        format!("const GALLERY_HALF_WIDTH_CAP_M: f32 = {GALLERY_HALF_WIDTH_CAP_M:.1};"),
+        format!("const GALLERY_GAIN: f32 = {RIPARIAN_GAIN:.1};"),
+        "let out = GALLERY_REACH_PER_HALF_WIDTH * clamp(w.z, 0.0, GALLERY_HALF_WIDTH_CAP_M);"
             .to_string(),
+        "return (1.0 - smoothstep(GALLERY_REACH_M.x + out, GALLERY_REACH_M.y + out, -ribbon)) * inner;"
+            .to_string(),
+        "let cover = min(surf.flags.x * (1.0 + GALLERY_GAIN * gallery), 1.0)".to_string(),
         "let field_margin = sea_margin * (1.0 - gallery) * (1.0 - smoothstep(0.075, 0.16, slope));"
             .to_string(),
         "let wild = 1.0 - clamp(lu.w, 0.0, 1.0) * (1.0 - gallery);".to_string(),

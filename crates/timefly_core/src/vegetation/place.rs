@@ -21,8 +21,8 @@
 //!    blended between the fields as the heights are. Trees and shrubs then keep none in a
 //!    parcel the terrain paint farms and enough elsewhere to keep `1 − clearing` of themselves
 //!    overall ([`clearing_factor`]; nothing taken where the land use is unknown, M5 Task 9).
-//!    On a river's gallery strip ([`gallery_of`], read from the drawn ribbon) they count it as
-//!    riparian and the fields and most of the clearing leave them be.
+//!    On a river's gallery strip ([`gallery_of`], read from the drawn ribbon) they take the
+//!    riparian gain in every climate and the fields and most of the clearing leave them be.
 //! 3. **The kind** by its share, from another seed stream (in the Americas' hot deserts, where
 //!    the riparian byte reaches `OASIS_RIPARIAN`, the oasis trees: fan palms; ruling R9-2), and
 //!    its height uniformly in the kind's range from a third (a barrel cactus's own range,
@@ -91,7 +91,10 @@ use crate::vegetation::mix::{
     ClassMix, MANGROVES, MAPPED_TREE_PER_HA, MixEntry, ground_factor, oasis_trees, pick_by_leaf,
     plant_mix, variant_height_m,
 };
-use crate::vegetation::params::{GALLERY_REACH_M, MANGROVE_WATER_M, OASIS_RIPARIAN, RIPARIAN_GAIN};
+use crate::vegetation::params::{
+    GALLERY_HALF_WIDTH_CAP_M, GALLERY_REACH_M, GALLERY_REACH_PER_HALF_WIDTH, MANGROVE_WATER_M,
+    OASIS_RIPARIAN, RIPARIAN_GAIN,
+};
 use crate::vegetation::tree_heights;
 use crate::voxel::RockFeature;
 use crate::voxel::place::{RockField, features_near};
@@ -612,15 +615,22 @@ pub(crate) fn decide_cell(
         grid.spec.sea_level_anomaly_m,
         decode_snowline_raise(f.surface()[i][3]),
     );
-    let factor = ground_factor(
-        class,
-        slope,
-        ice,
-        f64::from(height),
-        snowline,
-        riparian.max(gallery),
-        biome,
-    );
+    let rule = |riparian| {
+        ground_factor(
+            class,
+            slope,
+            ice,
+            f64::from(height),
+            snowline,
+            riparian,
+            biome,
+        )
+    };
+    // The gallery's gain holds in every climate; a dry bank keeps the larger of the two.
+    let mut factor = rule(riparian);
+    if gallery > 0.0 {
+        factor = factor.max(rule(0.0) * (1.0 + RIPARIAN_GAIN * gallery));
+    }
     d.p = expected
         * f64::from(factor)
         * clearing_factor(class, grid, x, z, slope, gallery)
@@ -755,15 +765,22 @@ pub fn cropland(grid: &RegionGrid, x: f64, z: f64) -> bool {
 }
 
 /// How much of a river's gallery strip ([`GALLERY_REACH_M`]) a point with this drawn water lies
-/// in: 1 within `[0]` m of the river's edge (and in its channel), none from `[1]` m out, by the
-/// ribbon's distance to the edge; none by standing water (a ribbon of about
+/// in: 1 within `[0]` m of the river's edge (and in its channel), none from `[1]` m out, both
+/// farther by [`GALLERY_REACH_PER_HALF_WIDTH`] times the river's half-width (at most
+/// [`GALLERY_HALF_WIDTH_CAP_M`]), by the ribbon's distance to the edge; none by standing water (a ribbon of about
 /// [`RIBBON_NONE_M`]) or where no river is near (a dry tap's `−RIBBON_NONE_M`). Mirrored by
 /// `terrain.wesl`'s `gallery_at`.
 pub fn gallery_of(water: &WaterSample) -> f32 {
     if water.ribbon_m >= GALLERY_STANDING * RIBBON_NONE_M as f32 {
         return 0.0;
     }
-    1.0 - smoothstep_f32(GALLERY_REACH_M[0], GALLERY_REACH_M[1], -water.ribbon_m)
+    let out =
+        GALLERY_REACH_PER_HALF_WIDTH * water.half_width_m.clamp(0.0, GALLERY_HALF_WIDTH_CAP_M);
+    1.0 - smoothstep_f32(
+        GALLERY_REACH_M[0] + out,
+        GALLERY_REACH_M[1] + out,
+        -water.ribbon_m,
+    )
 }
 
 /// Ribbons over this share of [`RIBBON_NONE_M`] are standing water's, not a river's (the wet

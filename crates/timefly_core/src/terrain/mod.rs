@@ -145,6 +145,10 @@ pub struct WaterSample {
     /// Positive inside a river's channel: `w/2` minus the distance to its centreline. About
     /// [`RIBBON_NONE_M`](crate::hydrology::params::RIBBON_NONE_M) or more over standing water.
     pub ribbon_m: f32,
+    /// The river's half-width (m), as the ribbon is rebuilt from it: `ribbon_m + |offset|`
+    /// (where taps of two rivers meet, the interpolated ribbon itself). About
+    /// [`RIBBON_NONE_M`](crate::hydrology::params::RIBBON_NONE_M) over standing water.
+    pub half_width_m: f32,
     /// The river's flow (m/s), `[east, north]` in the texel's own frame.
     pub flow: [f32; 2],
 }
@@ -191,6 +195,7 @@ fn sample_water(grid: &RegionGrid, x_m: f64, z_m: f64, ground: f32) -> WaterSamp
         level_m,
         thickness_m: level_m - ground,
         ribbon_m: mix(1) - mix(2).abs(),
+        half_width_m: mix(1),
         flow: [mix(3), mix(4)],
     }
 }
@@ -210,6 +215,11 @@ fn gorge_water(grid: &RegionGrid, x_m: f64, z_m: f64, ground: f32) -> Option<Wat
         level_m,
         thickness_m: level_m - ground,
         ribbon_m: if running {
+            GORGE_RIBBON_M
+        } else {
+            RIBBON_NONE_M as f32
+        },
+        half_width_m: if running {
             GORGE_RIBBON_M
         } else {
             RIBBON_NONE_M as f32
@@ -316,6 +326,7 @@ pub fn water_from_taps(t: &[TapTexel; 4], fu: f32, fv: f32, spacing_m: f64) -> W
         level_m,
         thickness_m: level_m - bilerp(t.map(|x| x.h_m), fu, fv),
         ribbon_m: hw - offset.abs(),
+        half_width_m: hw,
         flow: [east, north],
     }
 }
