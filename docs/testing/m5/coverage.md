@@ -216,7 +216,7 @@ Task 17 builds them in this order, after the Indus family of Task 12:
 | Southeast Asia | 4000–1000 BCE | South and Southeast Asian timber on stilts | family | Neolithic houses on piles (Khok Phanom Di, Ban Chiang; Higham 2002). |
 | Southeast Asia | 1000 BCE–500 CE | South and Southeast Asian timber on stilts | family | Dong Son and Funan: timber houses on stilts. |
 | Southeast Asia | 500–1500 CE | South and Southeast Asian timber on stilts | family | Khmer, Srivijaya and Pagan: timber houses on stilts round brick and stone temples. |
-| Southeast Asia | 1500 CE–present | South and Southeast Asian timber on stilts | family | Villages of timber and bamboo on stilts; modern towns from 1950 where the style rules give them. |
+| Southeast Asia | 1500 CE–present | South and Southeast Asian timber on stilts | family | Villages of timber and bamboo on stilts, on the ground in Vietnam's lowlands and Java (`southeast_asia::family_for`); shophouse towns from 1850; modern towns from 1950, present-day from 1970. |
 | Japan | before farming | Pre-farming camps | family | Palaeolithic and early Jōmon foragers. |
 | Japan | 4000–1000 BCE | Pre-farming camps | family | Jōmon pit-house villages (Sannai-Maruyama; Habu 2004). |
 | Japan | 1000 BCE–500 CE | Pre-farming camps | family | Jōmon and Yayoi pit houses with raised granaries, in moated villages (Yoshinogari). |

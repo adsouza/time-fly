@@ -1633,6 +1633,171 @@
         "Linton, R. (1928). Culture areas in Madagascar. American Anthropologist 30, 363–390.",
         "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
       ]
+    },
+    {
+      "id": "southeast-asian-ground",
+      "name": "Southeast Asian houses on the ground",
+      "cultures": [],
+      "era_bce": [-1300, -1849],
+      "region": "Vietnam's lowland deltas and coast; Java, Madura, Bali and Lombok (settlement::southeast_asia)",
+      "climate": "monsoon tropics: wet-rice deltas and volcanic plains",
+      "materials": {
+        "baked_brick": {
+          "wall": "timber",
+          "roof": "roof_tile",
+          "wall_tint": [0.9, 0.82, 0.74],
+          "roof_tint": [1.02, 0.88, 0.78],
+          "note": "The better houses: a frame of teak or ironwood on stone or brick footings, plank or plaster walls, under clay tile (the Javanese joglo and limasan, the Kinh house of three bays)."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.0, 0.92, 0.8],
+          "roof_tint": [1.0, 0.98, 0.92],
+          "note": "Village houses of wattle and daub or woven bamboo on the ground, under thatch of rice straw or alang-alang grass, in fenced gardens of bananas and areca palms."
+        },
+        "reed": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [1.02, 0.96, 0.86],
+          "roof_tint": [0.96, 0.94, 0.88],
+          "note": "Field huts and granaries of bamboo under thatch."
+        }
+      },
+      "forms": {
+        "house": "A house of one storey on the ground under a steep hipped or gabled roof.",
+        "shelter": "A field hut or granary under thatch.",
+        "courtyard_house": "Not built; drawn as the plain house.",
+        "stepped": "A temple of brick or stone in tiers (Borobudur, Prambanan, the Cham towers), not drawn here."
+      },
+      "meshes": {
+        "house": "thatched_house",
+        "shelter": "thatched_house",
+        "courtyard_house": "thatched_house"
+      },
+      "streets": "Houses each in its fenced garden along lanes between the rice fields, round a village common, a temple or a communal house (the Vietnamese dinh).",
+      "not_yet_drawn": "The village bamboo hedges, the joglo's stepped roof, the dinh's upswept eaves, Bali's walled family compounds of pavilions.",
+      "references": [
+        "Waterson, R. (1990). The Living House: An Anthropology of Architecture in South-East Asia. Oxford University Press.",
+        "Reid, A. (1988). Southeast Asia in the Age of Commerce, 1450–1680. Vol. 1: The Lands below the Winds. Yale University Press.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
+    },
+    {
+      "id": "southeast-asian-town",
+      "name": "Southeast Asian shophouse towns on piles",
+      "cultures": [],
+      "era_bce": [-1850, -2025],
+      "region": "Burma, Siam, Laos, Cambodia, the Malay peninsula, Sumatra, Borneo, Sulawesi and the Philippines from 1850 (settlement::southeast_asia)",
+      "climate": "monsoon tropics: floods in the wet season, river banks and coasts",
+      "materials": {
+        "baked_brick": {
+          "wall": "whitewash",
+          "roof": "roof_tile",
+          "wall_tint": [1.04, 0.96, 0.8],
+          "roof_tint": [1.0, 0.86, 0.76],
+          "note": "Shophouses: two storeys of brick plastered and washed in ochre, cream or pale green, under clay tile, wall to wall along the street, the shop open below and the family above, a covered five-foot way in front (the Straits Settlements, Bangkok, Saigon, Batavia, Manila)."
+        },
+        "mud_brick": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [1.04, 1.0, 0.92],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Houses of woven bamboo, split palm or planks on hardwood posts, under steep thatch of nipa or sago palm or alang-alang grass, as before."
+        },
+        "reed": {
+          "wall": "timber",
+          "roof": "roof_tile",
+          "wall_tint": [0.92, 0.86, 0.8],
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "Plank houses on posts under corrugated iron, weathered grey (from 1900); the iron is drawn as the tile texture tinted dark grey, as South Asia's is."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [1.0, 0.96, 0.9],
+          "roof_tint": [0.86, 0.84, 0.82],
+          "note": "Concrete shops and houses under flat roofs."
+        }
+      },
+      "forms": {
+        "house": "A house raised on posts above the floods, walls of bamboo or planks, under a steep gable of thatch or iron.",
+        "shelter": "A shophouse of two storeys under a tiled gable, its front on the street (a hut on the ground under thatch when built of the village's materials).",
+        "courtyard_house": "Not built; drawn as the flat-roofed house.",
+        "stepped": "Not drawn."
+      },
+      "meshes": {
+        "house": "stilt_house",
+        "shelter": "gabled_house",
+        "courtyard_house": "house"
+      },
+      "streets": "Shophouses wall to wall along the streets of the town's centre, the market and the wharves; houses on piles beyond them in gardens along the river, the canals and the shore.",
+      "not_yet_drawn": "The five-foot way's arcade, the shop signs, the Chinese temples and clan houses, the floating houses of Bangkok's canals, the water villages.",
+      "references": [
+        "Knapp, R. G. (2010). Chinese Houses of Southeast Asia: The Eclectic Architecture of Sojourners and Settlers. Tuttle.",
+        "Waterson, R. (1990). The Living House: An Anthropology of Architecture in South-East Asia. Oxford University Press.",
+        "Reid, A. (1988). Southeast Asia in the Age of Commerce, 1450–1680. Vol. 1: The Lands below the Winds. Yale University Press.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press.",
+        "Mornement, A. & Holloway, S. (2007). Corrugated Iron: Building on the Frontier. Frances Lincoln."
+      ]
+    },
+    {
+      "id": "southeast-asian-town-ground",
+      "name": "Southeast Asian shophouse towns on the ground",
+      "cultures": [],
+      "era_bce": [-1850, -2025],
+      "region": "Vietnam's lowland deltas and coast; Java, Madura, Bali and Lombok from 1850 (settlement::southeast_asia)",
+      "climate": "monsoon tropics: wet-rice deltas and volcanic plains",
+      "materials": {
+        "baked_brick": {
+          "wall": "whitewash",
+          "roof": "roof_tile",
+          "wall_tint": [1.04, 0.96, 0.8],
+          "roof_tint": [1.0, 0.86, 0.76],
+          "note": "Shophouses: two storeys of brick plastered and washed in ochre, cream or pale green, under clay tile, wall to wall along the street, the shop open below and the family above, a covered five-foot way in front (the Straits Settlements, Bangkok, Saigon, Batavia, Manila)."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.0, 0.92, 0.8],
+          "roof_tint": [1.0, 0.98, 0.92],
+          "note": "Village houses of wattle and daub or woven bamboo on the ground, under thatch of rice straw or alang-alang grass, in fenced gardens of bananas and areca palms."
+        },
+        "reed": {
+          "wall": "mud_plaster",
+          "roof": "roof_tile",
+          "wall_tint": [1.0, 0.92, 0.8],
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "Houses of plaster or planks on the ground under corrugated iron, weathered grey (from 1900)."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [1.0, 0.96, 0.9],
+          "roof_tint": [0.86, 0.84, 0.82],
+          "note": "Concrete shops and houses under flat roofs."
+        }
+      },
+      "forms": {
+        "house": "A house of one storey on the ground under a steep roof of thatch, tile or iron.",
+        "shelter": "A shophouse of two storeys under a tiled gable, its front on the street (a hut on the ground under thatch when built of the village's materials).",
+        "courtyard_house": "Not built; drawn as the flat-roofed house.",
+        "stepped": "Not drawn."
+      },
+      "meshes": {
+        "house": "thatched_house",
+        "shelter": "gabled_house",
+        "courtyard_house": "house"
+      },
+      "streets": "Shophouses wall to wall along the streets of the town's centre and the market (Hanoi's thirty-six streets, Hoi An, Batavia's Glodok, Semarang); houses on the ground in fenced gardens beyond.",
+      "not_yet_drawn": "The tube houses' narrow fronts, the five-foot way's arcade, the Chinese temples and clan houses, the kampung's lanes.",
+      "references": [
+        "Knapp, R. G. (2010). Chinese Houses of Southeast Asia: The Eclectic Architecture of Sojourners and Settlers. Tuttle.",
+        "Waterson, R. (1990). The Living House: An Anthropology of Architecture in South-East Asia. Oxford University Press.",
+        "Reid, A. (1988). Southeast Asia in the Age of Commerce, 1450–1680. Vol. 1: The Lands below the Winds. Yale University Press.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press.",
+        "Mornement, A. & Holloway, S. (2007). Corrugated Iron: Building on the Frontier. Frances Lincoln."
+      ]
     }
   ]
 }

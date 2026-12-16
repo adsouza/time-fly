@@ -183,6 +183,18 @@ pub const KIT_FAMILIES: &[(&str, &str)] = &[
     ("malagasy-east", "Malagasy east coast palm on piles"),
     ("malagasy-west", "Malagasy west and south cob and planks"),
     (
+        "southeast-asian-ground",
+        "Southeast Asian houses on the ground",
+    ),
+    (
+        "southeast-asian-town",
+        "Southeast Asian shophouse towns on piles",
+    ),
+    (
+        "southeast-asian-town-ground",
+        "Southeast Asian shophouse towns on the ground",
+    ),
+    (
         "eastern-woodlands",
         "Eastern Woodlands bark longhouses and wigwams",
     ),
@@ -372,6 +384,7 @@ pub fn family_at(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'stati
     }
     let row = super::south_asia::family_for(row_family(geo, age), geo, age);
     let row = super::madagascar::family_for(row, geo, age);
+    let row = super::southeast_asia::family_for(row, geo, age);
     if let Some(native) = super::contact::native_family(geo, age, row) {
         return native;
     }
@@ -1187,7 +1200,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         "southeast-asia",
         Ce1500,
         "asian-stilts",
-        "Villages of timber and bamboo on stilts; modern towns from 1950 where the style rules give them."
+        "Villages of timber and bamboo on stilts, on the ground in Vietnam's lowlands and Java (`southeast_asia::family_for`); shophouse towns from 1850; modern towns from 1950, present-day from 1970."
     ),
     // Japan.
     fam!(
