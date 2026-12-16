@@ -192,7 +192,8 @@ fn the_globe_limits_follow_the_altitude() {
         ThrottleLimits {
             at_floor: true,
             at_ceiling: false,
-            max_cruise: CRUISE_RANGE.1
+            max_cruise: CRUISE_RANGE.1,
+            agl_m: 400_000.0,
         }
     );
     assert_eq!(ThrottleLimits::globe(2_000.0).max_cruise, 2.5);
@@ -202,7 +203,8 @@ fn the_globe_limits_follow_the_altitude() {
         ThrottleLimits {
             at_floor: false,
             at_ceiling: true,
-            max_cruise: 1.0
+            max_cruise: 1.0,
+            agl_m: (GLOBE_MAX_ALTITUDE_KM * 1000.0) as f32,
         }
     );
     let between = ThrottleLimits::globe(4_000.0);

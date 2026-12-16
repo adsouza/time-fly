@@ -89,3 +89,40 @@ fn the_game_holding_the_controls_stops_the_throttles() {
     assert_eq!((next.cruise(), next.climb()), (0.0, 0.0));
     assert_eq!(intent.movement.move_local, Vec3::ZERO);
 }
+
+/// Owner's ask (2026-12-16): the Minecraft keys' climb and descent speed up with the height the
+/// last step reported; the climb throttle's 1x does not, and the game holding the controls
+/// still stops them.
+#[test]
+fn the_minecraft_climb_follows_the_height_and_the_throttle_does_not() {
+    let held = |key: KeyCode, view: FlightView, agl_m: f32, minecraft: bool| {
+        let mut keys = ButtonInput::default();
+        keys.press(key);
+        let mut f = frame(&keys, view);
+        f.minecraft = minecraft;
+        let limits = ThrottleLimits { agl_m, ..default() };
+        let mut throttles = Throttles::default();
+        if !minecraft {
+            throttles.set(0.0, 1.0);
+        }
+        let asked = decide_intent(&mut InputState::default(), &f, throttles, limits);
+        finish_intent(asked, &f, false, limits)
+            .1
+            .movement
+            .move_local
+            .y
+    };
+    let region = FlightView::Region;
+    assert_eq!(held(KeyCode::Space, region, 50.0, true), 1.0);
+    assert_eq!(held(KeyCode::ShiftLeft, region, 50.0, true), -1.0);
+    assert_eq!(held(KeyCode::Space, region, 300_000.0, true), 4.0);
+    assert_eq!(held(KeyCode::ShiftLeft, region, 300_000.0, true), -4.0);
+    let mid = held(KeyCode::Space, region, 1_000.0, true);
+    assert!(mid > 1.0 && mid < 4.0, "{mid}");
+    assert_eq!(
+        held(KeyCode::Space, FlightView::Uncontrolled, 300_000.0, true),
+        0.0
+    );
+    // The throttles: a full climb throttle is 1x whatever the height.
+    assert_eq!(held(KeyCode::KeyQ, region, 300_000.0, false), 1.0);
+}

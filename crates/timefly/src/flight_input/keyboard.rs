@@ -8,12 +8,16 @@ use bevy::prelude::*;
 pub const CRUISE_RANGE: (f32, f32) = (-1.0, 4.0);
 /// The climb throttle's range: descend up to 4x (F1's fast descent), climb at 1x at most.
 pub const CLIMB_RANGE: (f32, f32) = (-4.0, 1.0);
+/// The climb axis's range ([`clamp_axes`]): the throttle's fastest descent both ways. The
+/// throttle still climbs at 1x at most; the Minecraft keys climb faster high up
+/// ([`timefly_core::flight::speed::held_climb_multiple`]).
+pub const CLIMB_AXIS_RANGE: (f32, f32) = (CLIMB_RANGE.0, -CLIMB_RANGE.0);
 
 /// Local movement and turning. The movement carries speed multiples, not directions alone.
 #[derive(Copy, Clone, Debug, Default, PartialEq)]
 pub struct FlightAxes {
     /// See [`crate::fly_camera::FlyInput::move_local`]: `x` strafe in [-1, 1], `y` the climb
-    /// multiple in [`CLIMB_RANGE`], `z` the negated cruise multiple (`-z` forward, so `z` is in
+    /// multiple in [`CLIMB_AXIS_RANGE`], `z` the negated cruise multiple (`-z` forward, so `z` is in
     /// `-CRUISE_RANGE.1..=-CRUISE_RANGE.0`).
     pub move_local: Vec3,
     /// See [`crate::fly_camera::FlyInput::turn`].
@@ -24,12 +28,12 @@ pub struct FlightAxes {
     pub pitch: f32,
 }
 
-/// `move_local` limited to the throttle ranges: `x` to ±1, `y` to [`CLIMB_RANGE`], `z` to the
-/// negated [`CRUISE_RANGE`].
+/// `move_local` limited to the axes' ranges: `x` to ±1, `y` to [`CLIMB_AXIS_RANGE`], `z` to
+/// the negated [`CRUISE_RANGE`].
 pub fn clamp_axes(move_local: Vec3) -> Vec3 {
     Vec3::new(
         move_local.x.clamp(-1.0, 1.0),
-        move_local.y.clamp(CLIMB_RANGE.0, CLIMB_RANGE.1),
+        move_local.y.clamp(CLIMB_AXIS_RANGE.0, CLIMB_AXIS_RANGE.1),
         move_local.z.clamp(-CRUISE_RANGE.1, -CRUISE_RANGE.0),
     )
 }
