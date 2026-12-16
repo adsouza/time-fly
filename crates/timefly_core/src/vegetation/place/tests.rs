@@ -717,6 +717,39 @@ fn a_savanna_stream_keeps_a_riverside_wood_of_its_own_trees() {
     assert!(near_head > 20, "{near_head} trees by the spring");
 }
 
+/// A creek too narrow for the carve is painted on ground left as it is, its water no higher than
+/// its bed (the fixture's level 0 under rising ground): no tuft, shrub or tree stands in its
+/// channel, nor within `CREEK_PLANT_MARGIN_M` of its edge (the 2026-12-16 Cameroon bug shot),
+/// while its banks keep their plants.
+#[test]
+fn no_plant_stands_in_a_painted_creek() {
+    use super::CREEK_PLANT_MARGIN_M;
+    let half_width = 1.5;
+    let g = grid_with_river(BiomeClass::MonsoonSavanna, half_width);
+    let f = field_of(&g);
+    let reach = f64::from(half_width + CREEK_PLANT_MARGIN_M);
+    for class in [SizeClass::Ground, SizeClass::Shrub, SizeClass::Tree] {
+        let step = class_tile_m(class);
+        let tiles = (640.0 / step).ceil() as i32;
+        let plants: Vec<Plant> = (0..tiles)
+            .flat_map(|k| {
+                [-step, 0.0].map(|x0| place_tile(&f, class, tile(x0, step * f64::from(k), class)))
+            })
+            .flatten()
+            .collect();
+        let inside = plants.iter().filter(|p| p.local_m.x.abs() < reach).count();
+        let banks = plants
+            .iter()
+            .filter(|p| (reach..reach + 4.0).contains(&p.local_m.x.abs()))
+            .count();
+        println!("{class:?}: {inside} in the creek, {banks} on its banks");
+        assert_eq!(inside, 0, "{class:?} in the creek");
+        if class == SizeClass::Ground {
+            assert!(banks > 20, "{banks} tufts on the banks");
+        }
+    }
+}
+
 /// The terrain paint's gallery strip is the plants': the same reach, the same standing-water
 /// cut-off, and the fields and clearing give way to it as `clearing_factor` does.
 #[test]

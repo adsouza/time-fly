@@ -654,7 +654,7 @@ pub(crate) fn decide_cell(
     // Water. Mangroves stand in the shallows on their stilt roots.
     let water = early_water.unwrap_or_else(|| blended_water(grid, x, z));
     let wet_m = if mangrove { MANGROVE_WATER_M } else { 0.0 } + DRAWN_WATER_M;
-    if water.ribbon_m >= 0.0 && water.level_m > height + wet_m {
+    if (water.ribbon_m >= 0.0 && water.level_m > height + wet_m) || in_creek(&water, mangrove) {
         d.in_water = true;
         return d;
     }
@@ -890,6 +890,22 @@ fn gallery_floor(class: SizeClass, per_ha: f32) -> f32 {
 /// Ribbons over this share of [`RIBBON_NONE_M`] are standing water's, not a river's (the wet
 /// bank's `WET_BANK_STANDING.x` in `terrain.wesl`).
 const GALLERY_STANDING: f32 = 0.3;
+
+/// How far beyond a river's edge (m) a plant's base keeps, so that a tuft's or a shrub's spread
+/// stays off the channel the terrain paints ([`in_creek`]).
+pub const CREEK_PLANT_MARGIN_M: f32 = 0.5;
+
+/// Whether a plant at `water` stands in a river's channel, or within [`CREEK_PLANT_MARGIN_M`] of
+/// its edge, whatever the water's level: a creek narrower than the carve's least width
+/// (`PAINTED_STREAM_W_M` in worldgen's rivers) is painted on ground left as it is (the terrain's
+/// `stream_line_at` stripe, across the ribbon), so its level need not stand over the ground, yet
+/// no plant grows in it (the 2026-12-16 Cameroon bug shot: grass and a succulent mid-creek).
+/// Mangroves stand in the shallows ([`MANGROVE_WATER_M`]) and keep the level test alone.
+fn in_creek(water: &WaterSample, mangrove: bool) -> bool {
+    !mangrove
+        && water.ribbon_m >= -CREEK_PLANT_MARGIN_M
+        && water.ribbon_m < GALLERY_STANDING * RIBBON_NONE_M as f32
+}
 
 /// What land use leaves of a class (M5 Task 9): ground plants and boulders keep their density
 /// (fields are the terrain paint's, ruling R17). Trees and shrubs keep none in a parcel the paint
