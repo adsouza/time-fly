@@ -73,6 +73,38 @@ impl Survey {
     pub fn from_rows(rows: Vec<[f32; 4]>) -> Self {
         Self(Arc::new(rows))
     }
+    /// Validate the flat bounding-box tree before CPU or shader traversal.
+    /// Every record occupies two rows. A box skips to the end of its subtree.
+    pub(crate) fn decode(rows: Vec<[f32; 4]>) -> Result<Self, &'static str> {
+        let (pairs, tail) = rows.as_chunks::<2>();
+        if !tail.is_empty() {
+            return Err("unpaired survey row");
+        }
+        let mut ends = Vec::new();
+        for (i, pair) in pairs.iter().enumerate() {
+            let start = i * 2;
+            while ends.last() == Some(&start) {
+                ends.pop();
+            }
+            if !pair.iter().flatten().all(|v| v.is_finite()) {
+                return Err("non-finite survey row");
+            }
+            let [_, _, code, skip] = pair[1];
+            if code == 0. {
+                let limit = ends.last().copied().unwrap_or(rows.len());
+                if skip < 2.
+                    || skip.fract() != 0.
+                    || !(skip as usize).is_multiple_of(2)
+                    || skip as usize > limit - start
+                {
+                    return Err("survey box escape distance");
+                }
+                ends.push(start + skip as usize);
+            }
+        }
+        Ok(Self::from_rows(rows))
+    }
+
     /// Same two-row boxes, triangle edges and source ranks as the terrain fragment shader.
     fn sample(&self, x: f64, z: f64) -> (u32, u32) {
         let p = vec2(x as f32, z as f32);
