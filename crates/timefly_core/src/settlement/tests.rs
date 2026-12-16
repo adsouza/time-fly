@@ -3945,6 +3945,108 @@ fn plants_keep_off_built_ground() {
     assert_eq!(count(&built(1.0)), vec![0; SizeClass::ALL.len()]);
 }
 
+/// A garden suburb on fully built ground keeps a few yard and street trees (about
+/// [`YARD_TREE_SHARE`] of its land's), each clear of the houses, but no shrub or wild grass;
+/// a district of terraces on the same ground keeps none, as the roofscape does.
+#[test]
+fn garden_suburbs_keep_a_few_yard_trees_and_no_wild_cover() {
+    use super::city::fabric::{DISTRICT_CELLS, District, Surface};
+    use super::field::YARD_TREE_CLEAR_M;
+    use crate::region::grid::{LANDUSE_BUILT, encode_landuse_share};
+    use crate::vegetation::place::YARD_TREE_SHARE;
+    let mut g = grid_at(centre(), BiomeClass::TemperateBroadleaf, 0, rolling);
+    let open = PlantField::new(&g, LodSettings::region());
+    let side = 500.0;
+    let tiles = |class: SizeClass| {
+        let s = class_tile_m(class);
+        let n = (side / s) as i32;
+        (0..n)
+            .flat_map(move |k| (0..n).map(move |j| (k, j)))
+            .map(move |(k, j)| SiteTile {
+                min_m: [
+                    -side / 2.0 + s * f64::from(k),
+                    -side / 2.0 + s * f64::from(j),
+                ],
+                size_m: s,
+            })
+    };
+    let wild: usize = tiles(SizeClass::Tree)
+        .map(|t| place_tile(&open, SizeClass::Tree, t).len())
+        .sum();
+    for texel in g.inner.landuse_mut().iter_mut() {
+        texel[LANDUSE_BUILT] = encode_landuse_share(Some(1.0));
+    }
+    let district = |lanes: Surface| District {
+        mask: (1 << (DISTRICT_CELLS * DISTRICT_CELLS)) - 1,
+        core: 60,
+        cell_m: 100.0,
+        turn: 0.0,
+        per_ha: 30.0,
+        main: lanes,
+        lanes,
+        temple: None,
+        bazaars: 0,
+        port: false,
+        carthage: false,
+        atlas: None,
+        play: None,
+    };
+    let basis = g.spec.frame().basis();
+    let count = |lanes: Surface| {
+        let mut site = a_site(Tier::Town, 7, 0, false);
+        site.style = Style::Metro;
+        site.origin = SiteOrigin::Fabric(district(lanes));
+        site.centre = g.spec.frame().local_to_dir(0.0, 0.0);
+        // A street of houses through the middle.
+        let layout = Layout {
+            buildings: (0..20)
+                .map(|i| super::layout::Building {
+                    footprint: super::layout::OrientedRect {
+                        centre: [-240.0 + 25.0 * f64::from(i), 0.0],
+                        half: [6.0, 5.0],
+                        yaw: 0.0,
+                    },
+                    form: FORM_HOUSE,
+                    material: super::layout::MATERIAL_BAKED_BRICK,
+                    height_m: 6.0,
+                })
+                .collect(),
+            ..Layout::default()
+        };
+        let field = SettlementField::new(&basis, &[(site, layout)]);
+        assert_eq!(field.garden(10.0, 120.0), lanes == Surface::Garden);
+        assert!(!field.garden(5_000.0, 5_000.0));
+        let with = PlantField {
+            settlements: Some(&field),
+            ..PlantField::new(&g, LodSettings::region())
+        };
+        let trees: Vec<Plant> = tiles(SizeClass::Tree)
+            .flat_map(|t| place_tile(&with, SizeClass::Tree, t))
+            .collect();
+        for p in &trees {
+            assert!(
+                !field.near_building(p.local_m.x, p.local_m.z, YARD_TREE_CLEAR_M),
+                "{p:?}"
+            );
+        }
+        let under: usize = [SizeClass::Shrub, SizeClass::Ground]
+            .into_iter()
+            .flat_map(|c| tiles(c).map(move |t| (c, t)))
+            .map(|(c, t)| place_tile(&with, c, t).len())
+            .sum();
+        (trees.len(), under)
+    };
+    assert!(wild > 50, "{wild}");
+    let (yard, under) = count(Surface::Garden);
+    assert_eq!(under, 0);
+    let share = yard as f64 / wild as f64;
+    assert!(
+        (0.5 * YARD_TREE_SHARE..1.5 * YARD_TREE_SHARE).contains(&share),
+        "{yard} of {wild} trees"
+    );
+    assert_eq!(count(Surface::Macadam), (0, 0));
+}
+
 #[test]
 fn early_london_has_one_occupied_centre_and_the_roman_wall_outlasts_the_city() {
     let city = (51.5133, -0.089);

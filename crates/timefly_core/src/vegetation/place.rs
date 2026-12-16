@@ -729,7 +729,7 @@ impl<'a> Stand<'a> {
         d.p = expected
             * f64::from(factor)
             * clearing_factor(class, grid, x, z, slope, gallery)
-            * town_factor(grid, x, z);
+            * self.town(x, z);
         (d.keep < d.p).then_some(Ground {
             height,
             slope,
@@ -737,6 +737,21 @@ impl<'a> Stand<'a> {
             gallery,
             early_water,
         })
+    }
+
+    /// What the town leaves of the class at `(x, z)`: [`town_factor`], but a garden suburb
+    /// keeps [`YARD_TREE_SHARE`] of its land's trees in its yards and along its streets,
+    /// clear of the houses ([`crate::settlement::field::YARD_TREE_CLEAR_M`]); no shrub or wild
+    /// grass grows on its lawns.
+    fn town(&self, x: f64, z: f64) -> f64 {
+        let town = town_factor(self.field.grid, x, z);
+        if self.class != SizeClass::Tree || town >= YARD_TREE_SHARE {
+            return town;
+        }
+        let yard = self.field.settlements.is_some_and(|s| {
+            s.garden(x, z) && !s.near_building(x, z, crate::settlement::field::YARD_TREE_CLEAR_M)
+        });
+        if yard { YARD_TREE_SHARE } else { town }
     }
 
     /// The snowline at the cell's palaeolatitude, raised by its texel's byte.
@@ -889,6 +904,11 @@ fn land_share(grid: &RegionGrid, x: f64, z: f64, channel: usize) -> f32 {
 /// so no tree or tuft of grass stands on a city's roofs (city fabric, the 1776 London renders)
 /// while thinly built suburbs keep theirs.
 pub const TOWN_PLANT_BUILT: (f32, f32) = (0.18, 0.35);
+
+/// The share of its land's trees a garden suburb keeps among its houses (`Stand::town`): a
+/// few yard and street trees on each block, about one to a lot in wooded country, not the
+/// wild wood the land would grow (Tony, 2026-12-16: suburbs read as too wild).
+pub const YARD_TREE_SHARE: f64 = 0.15;
 
 /// What a roofscape leaves of the plants at region-local `(x, z)`: 1 where the built share is
 /// at most [`TOWN_PLANT_BUILT`]`.0`, falling to 0 at its `.1`.

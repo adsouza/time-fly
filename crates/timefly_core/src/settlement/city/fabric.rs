@@ -50,6 +50,10 @@ use crate::spatial::TileRect;
 /// garden suburbs at the Present stop ([`District::suburban`]): New York (103) and the thinner
 /// Western metros (London 84, Houston 26), not Tokyo (109), Beijing (117) or Karachi (462).
 pub const SUBURB_MAX_PER_HA: f32 = 105.0;
+/// The year from which a thin Western city's outskirts are garden suburbs
+/// ([`District::suburban`]): the car suburbs of the post-war boom, so the 1991 stop has them as
+/// the Present does (Atlanta's Sandy Springs drew almost no houses at 1991, 2026-12-16).
+pub const GARDEN_SUBURBS_FROM_CE: f64 = 1950.0;
 /// The people a built hectare from which a present-day district is dense ([`District::dense`]):
 /// above every Western metro's GHS-POP density (New York 103, Paris 92, Tokyo 109, Beijing 117
 /// in 2020), below Delhi's (252) and Karachi's (236 in 1990).
@@ -242,7 +246,7 @@ impl District {
     }
 
     fn suburban(&self, style: Style, year: f64, distance: f64) -> bool {
-        (2026.0..2027.0).contains(&year)
+        (GARDEN_SUBURBS_FROM_CE..2027.0).contains(&year)
             && matches!(style, Style::Metro | Style::Modern | Style::Grid)
             && self.per_ha <= SUBURB_MAX_PER_HA.max(super::footprint::density_per_ha(style) as f32)
             && (self.core < 160 || distance > 1200.)

@@ -252,8 +252,10 @@ const STREET: vec3<f32> = vec3<f32>(0.31, 0.29, 0.25);
 const METRO_ROOF_GRAVEL: vec3<f32> = vec3<f32>(0.120, 0.090, 0.065);
 const METRO_ROOF_LIGHT: vec3<f32> = vec3<f32>(0.155, 0.119, 0.077);
 const METRO_ROOF_TAR: vec3<f32> = vec3<f32>(0.077, 0.067, 0.056);
-const METRO_STREET: vec3<f32> = vec3<f32>(0.143, 0.124, 0.098);
-const METRO_YARD: vec3<f32> = vec3<f32>(0.066, 0.071, 0.026);
+// The streets are grey asphalt and the yards mown lawn: a brown street and an olive yard read
+// as scrub between the houses of a garden suburb (Houston, Atlanta, London renders, 2026-12-16).
+const METRO_STREET: vec3<f32> = vec3<f32>(0.105, 0.102, 0.098);
+const METRO_YARD: vec3<f32> = vec3<f32>(0.11, 0.19, 0.055);
 // How far a street's colour shows over the roofs at full width.
 const TOWN_STREET_STRENGTH: f32 = 0.75;
 // The yards and gardens behind the houses, down the middle of a block.
@@ -343,6 +345,19 @@ const PLAY_RUBBER = array<vec3<f32>, 3>(
 );
 const PLAY_KERB: vec3<f32> = vec3<f32>(0.55, 0.54, 0.51);
 const PLAY_KERB_M: f32 = 0.35;
+// A garden suburb's lots (`fabric::Surface::Garden`, `garden_lots`): each lot's frontage and
+// depth (m); its driveway's width and length from the street (m); its mown lawn, a shade paler
+// in patches; the driveway's and patio's poured concrete; the asphalt of a car park; and the
+// share of lots paved over as car parks (shops, schools, churches). Where the land is too dry
+// for a lawn (`CLEARING_GRASS_COVER`), the yards are gravel and the land's own ground.
+const LOT_M: vec2<f32> = vec2<f32>(20.0, 34.0);
+const DRIVEWAY_M: vec2<f32> = vec2<f32>(3.6, 13.0);
+const LAWN: vec3<f32> = vec3<f32>(0.15, 0.27, 0.075);
+const LAWN_PALE: vec3<f32> = vec3<f32>(0.24, 0.36, 0.12);
+const CONCRETE: vec3<f32> = vec3<f32>(0.43, 0.42, 0.39);
+const ASPHALT: vec3<f32> = vec3<f32>(0.075, 0.075, 0.08);
+const YARD_GRAVEL: vec3<f32> = vec3<f32>(0.40, 0.36, 0.30);
+const PAVED_LOT_SHARE: f32 = 0.08;
 const PLAY_TONE_SHIFT: u32 = 17u;
 // How much of a farmed parcel's colour replaces the ground's (the rest keeps its brush).
 const FIELD_STRENGTH: f32 = 0.75;
@@ -1459,9 +1474,9 @@ fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, footprint: f32) -> vec3<
         case 4u: { colour = SURFACE_MACADAM; }
         case 5u: { colour = SURFACE_PLASTER; }
         case 6u: {
-            // A patchwork of yards under detached houses, without painted cross streets.
-            let bed = smoothstep(-0.45, 0.5, brush(xz, 38.0, 0x5ab1u));
-            colour = mix(METRO_STREET, SURFACE_PLANTING, 0.08 + 0.35 * bed);
+            // Garden lots under detached houses (`garden_lots`; the terrain fragment calls it
+            // itself with the land's dryness).
+            colour = garden_lots(xz, footprint, 1.0, LAWN);
         }
         case 7u: {
             // Beds of shrubs and grass in the paving, softened as the pixel outgrows them.
@@ -1504,6 +1519,39 @@ fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, footprint: f32) -> vec3<
         }
     }
     return colour;
+}
+
+// A garden suburb's ground at xz (city fabric, near band, `Surface::Garden`): lots of mown
+// lawn, each with a concrete driveway in from its street side and a patio behind the house,
+// now and then a whole lot paved as a car park. `grassy` (0..1, the land's canopy cover read
+// through CLEARING_GRASS_COVER) turns the lawns to gravel and the land's own `ground` where it
+// is too dry for one. Far out, the lots blend to their mean so they don't shimmer.
+fn garden_lots(xz: vec2<f32>, footprint: f32, grassy: f32, ground: vec3<f32>) -> vec3<f32> {
+    // The lots wander a little so their rows don't read as one ruled grid from above.
+    let p = xz + 6.0 * vec2<f32>(brush(xz, 140.0, 0x5ab2u), brush(xz, 140.0, 0x5ab3u));
+    let lot = vec2<i32>(floor(p / LOT_M));
+    let f = fract(p / LOT_M) * LOT_M;
+    let h = unit_hash(lot, 0x5ab4u);
+    let mown = smoothstep(-0.4, 0.6, brush(xz, 7.0, 0x5ab5u)) * octave_weight(footprint, 7.0);
+    let dry = mix(YARD_GRAVEL, ground, 0.5);
+    let yard = mix(dry, mix(LAWN, LAWN_PALE, 0.35 * mown + 0.25 * h), grassy);
+    // The driveway runs in from the lot's front (low y) on its left or right side.
+    let side = select(LOT_M.x - 0.5 * DRIVEWAY_M.x - 1.0, 0.5 * DRIVEWAY_M.x + 1.0, h < 0.5);
+    let drive = aa_line(abs(f.x - side), DRIVEWAY_M.x, footprint)
+        * (1.0 - smoothstep(DRIVEWAY_M.y - 0.5 * footprint, DRIVEWAY_M.y + 0.5 * footprint, f.y));
+    // A patio behind the house, on some lots.
+    let patio_at = vec2<f32>(0.5 * LOT_M.x, 0.72 * LOT_M.y);
+    let pd = abs(f - patio_at) - vec2<f32>(3.0, 2.0);
+    let patio = select(0.0, 1.0, max(pd.x, pd.y) < 0.0 && h > 0.35) * octave_weight(footprint, 4.0);
+    var colour = mix(yard, CONCRETE, max(drive, 0.8 * patio));
+    let paved = select(0.0, 1.0, unit_hash(lot, 0x5ab6u) < PAVED_LOT_SHARE);
+    colour = mix(colour, ASPHALT * (0.9 + 0.2 * h), paved);
+    let lots_seen = octave_weight(footprint, 0.5 * LOT_M.x);
+    let drive_share = DRIVEWAY_M.x * DRIVEWAY_M.y / (LOT_M.x * LOT_M.y);
+    let mean = mix(mix(yard, CONCRETE, drive_share + 0.03), ASPHALT, PAVED_LOT_SHARE);
+    colour = mix(mean, colour, lots_seen);
+    // Wear and dirt on the scale of a few metres.
+    return colour * (0.92 + 0.1 * brush(xz, 6.0, 0x57e7u));
 }
 
 // How much of a pixel `footprint` metres across, `dist` metres from the centre line of a line
@@ -2339,9 +2387,11 @@ fn paint(
     let detached = (district.street_code & 0xfu) == 6u;
     var district_ground = c;
     if near > 0.0 && lu.z > TOWN_BUILT.x - 0.12 && (mapped == 0u || detached) {
-        district_ground = city_ground(xz, district.street_code, district.paved_inside_m, footprint);
         if detached {
-            district_ground = mix(district_ground, c, 0.15 + 0.27 * surf.sand);
+            let grassy = smoothstep(CLEARING_GRASS_COVER.x, CLEARING_GRASS_COVER.y, surf.flags.x);
+            district_ground = garden_lots(xz, footprint, grassy * (1.0 - surf.sand), surf.ground);
+        } else {
+            district_ground = city_ground(xz, district.street_code, district.paved_inside_m, footprint);
         }
     }
     if mapped != 0u {

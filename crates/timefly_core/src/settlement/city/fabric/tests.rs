@@ -904,7 +904,7 @@ fn vijayanagars_field_holds_a_rect_for_each_bazaar_street() {
 }
 
 #[test]
-fn suburban_plans_are_present_only_and_preserve_dense_centres_and_special_plans() {
+fn suburban_plans_are_post_war_and_preserve_dense_centres_and_special_plans() {
     let dense = District {
         core: 255,
         ..full(Style::Metro)
@@ -915,9 +915,11 @@ fn suburban_plans_are_present_only_and_preserve_dense_centres_and_special_plans(
     for style in [Style::Lagoon, Style::TempleTown, Style::Medina] {
         assert!(!dense.suburban(style, 2026., 4000.));
     }
-    for year in [1900., 1990., 2025., 2027.] {
+    for year in [1900., 1929., 1949., 2027.] {
         assert!(!dense.suburban(Style::Metro, year, 4000.));
     }
+    // The 1991 stop's car suburbs, as the Present's.
+    assert!(dense.suburban(Style::Metro, 1991., 4000.));
     // Karachi's outskirts are as crowded as its centre (GHS-POP: 462 a hectare).
     let karachi = District {
         per_ha: 462.0,
