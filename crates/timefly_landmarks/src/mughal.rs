@@ -23,7 +23,7 @@ use crate::prelude::*;
 use super::models::{GROUND_TOP_M, Lod, Model};
 use super::parts::{face, lathe, prism};
 use crate::geometry::Builder;
-use timefly_core::landmarks::params::mughal::{Block, Complex, Stone};
+use timefly_core::landmarks::params::mughal::{Block, Complex, Dome, Stone};
 
 /// Makrana marble, the domes a shade paler.
 const MARBLE: [u8; 3] = [232, 228, 218];
@@ -86,29 +86,6 @@ fn rect_ok(r: &[f32; 4]) -> bool {
 
 /// Whether the parsed parameters are well formed (sizes and orders the types cannot say).
 fn valid(c: &Complex) -> bool {
-    let face_ok = |f: &String| matches!(f.as_str(), "+x" | "-x" | "+z" | "-z");
-    let block_ok = |b: &Block| {
-        let half = b.size_m[0].min(b.size_m[1]) / 2.0;
-        b.size_m.iter().all(|s| *s > 0.0)
-            && b.top_m > b.base_m
-            && (0.0..half).contains(&b.chamfer_m)
-            && b.arches.iter().all(face_ok)
-            && (b.arches.is_empty() || b.pishtaq_m.is_some())
-            && b.pishtaq_m.is_none_or(|[w, top]| {
-                w > 0.0 && w < b.size_m[0].max(b.size_m[1]) && top > b.base_m
-            })
-            && b.domes.iter().all(|d| {
-                d.drum_m[0] > 0.0
-                    && d.bulb_m[0] >= d.drum_m[0]
-                    && d.drum_m[1] >= b.top_m
-                    && d.bulb_m[1] > d.drum_m[1]
-                    && d.finial_m >= d.bulb_m[1]
-            })
-            && b.turrets_m.is_none_or(|[r, top]| r > 0.0 && top > b.top_m)
-            && b.chhatris_m.iter().all(|c| c[2] > 0.0 && c[4] > c[3])
-            && b.yaw_deg.is_finite()
-    };
-
     c.platforms.len() + c.blocks.len() + c.minarets_m.len() <= MAX_PARTS
         && c.platforms
             .iter()
@@ -126,6 +103,34 @@ fn valid(c: &Complex) -> bool {
             .all(|rs| rs.iter().all(rect_ok))
         && c.cypresses_m.iter().all(|r| r[4] > 1.0 && r[5] > 0.0)
         && !(c.platforms.is_empty() && c.blocks.is_empty())
+}
+
+fn face_ok(f: &str) -> bool {
+    matches!(f, "+x" | "-x" | "+z" | "-z")
+}
+
+fn block_ok(b: &Block) -> bool {
+    let half = b.size_m[0].min(b.size_m[1]) / 2.0;
+    b.size_m.iter().all(|s| *s > 0.0)
+        && b.top_m > b.base_m
+        && (0.0..half).contains(&b.chamfer_m)
+        && b.arches.iter().all(|f| face_ok(f))
+        && (b.arches.is_empty() || b.pishtaq_m.is_some())
+        && b.pishtaq_m
+            .is_none_or(|[w, top]| w > 0.0 && w < b.size_m[0].max(b.size_m[1]) && top > b.base_m)
+        && b.domes.iter().all(|d| dome_ok(d, b.top_m))
+        && b.turrets_m.is_none_or(|[r, top]| r > 0.0 && top > b.top_m)
+        && b.chhatris_m.iter().all(|c| c[2] > 0.0 && c[4] > c[3])
+        && b.yaw_deg.is_finite()
+}
+
+/// A dome on a block whose roof is at `roof_m`.
+fn dome_ok(d: &Dome, roof_m: f32) -> bool {
+    d.drum_m[0] > 0.0
+        && d.bulb_m[0] >= d.drum_m[0]
+        && d.drum_m[1] >= roof_m
+        && d.bulb_m[1] > d.drum_m[1]
+        && d.finial_m >= d.bulb_m[1]
 }
 
 /// Sides of a round part at each tier.

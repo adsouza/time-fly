@@ -422,19 +422,7 @@ fn heaven(m: &mut Model, lod: Lod, kind: &str, phase: &str) {
         let radius = r - i as f32 * if altar { 6. } else { 4. };
         round(m, WHITE, p, &[(radius, y), (radius, y + 1.8)], n);
         if lod == Lod::Full {
-            for j in 0..72 {
-                if !(2..=16).contains(&(j % 18)) {
-                    continue;
-                }
-                let a = TAU * j as f32 / 72.;
-                let q = Vec2::new(a.cos(), a.sin()) * (radius - 0.6);
-                block(m, PALE, q, y + 1.8, y + 2.86, Vec2::splat(0.42));
-                if j % 18 < 16 {
-                    let next = a + TAU / 72.;
-                    let end = Vec2::new(next.cos(), next.sin()) * (radius - 0.6);
-                    segment(m, WHITE, q, end, y + 2.2, y + 2.59, 0.28);
-                }
-            }
+            balustrade(m, radius, y);
         }
     }
     if altar || phase == "foundation" {
@@ -454,96 +442,9 @@ fn heaven(m: &mut Model, lod: Lod, kind: &str, phase: &str) {
         return;
     }
     let tiers = if vault { 1 } else { 3 };
-    let base = if vault { 1.8 } else { 5.4 };
-    let mut y = base;
+    let mut y = if vault { 1.8 } else { 5.4 };
     for i in 0..tiers {
-        let rad = if vault { 9. } else { 12.1 - i as f32 * 2.6 };
-        let wall = if i == 0 { 7.0 } else { 3.5 };
-        round(m, RED, p, &[(rad, y), (rad, y + wall)], n);
-        if lod == Lod::Full {
-            for j in 0..24 {
-                let a = TAU * j as f32 / 24.;
-                block(
-                    m,
-                    [176, 60, 41],
-                    Vec2::new(a.cos(), a.sin()) * rad,
-                    y,
-                    y + wall,
-                    Vec2::splat(0.48),
-                );
-            }
-        }
-        if lod != Lod::Far {
-            // Painted tie-beams and gilded edging under the blue eaves.
-            round(
-                m,
-                [54, 108, 104],
-                p,
-                &[(rad + 0.16, y + wall - 1.1), (rad + 0.16, y + wall - 0.4)],
-                n,
-            );
-            round(
-                m,
-                [204, 163, 78],
-                p,
-                &[(rad + 0.21, y + wall - 0.42), (rad + 0.21, y + wall - 0.24)],
-                n,
-            );
-            if i == 0 {
-                for bay in 0..24 {
-                    let a = TAU * (bay as f32 + 0.5) / 24.;
-                    let q = Vec2::new(a.cos(), a.sin()) * (rad + 0.04);
-                    let mut panel = Model::default();
-                    block(
-                        &mut panel,
-                        [80, 72, 64],
-                        q,
-                        y + 1.15,
-                        y + wall - 1.63,
-                        Vec2::new(0.16, 1.35),
-                    );
-                    for line in [-0.4, 0., 0.4] {
-                        block(
-                            &mut panel,
-                            [156, 94, 65],
-                            q + Vec2::new(0.105, line),
-                            y + 1.15,
-                            y + wall - 1.63,
-                            Vec2::new(0.04, 0.09),
-                        );
-                    }
-                    m.extend_turned(panel, q, a);
-                }
-            }
-        }
-        let roof = if vault {
-            9.5
-        } else if i == 2 {
-            7.5
-        } else {
-            5.
-        };
-        let colour = if phase == "tricolour" {
-            [[60, 118, 81], GOLD, BLUE][i]
-        } else {
-            BLUE
-        };
-        round(
-            m,
-            colour,
-            p,
-            &[
-                (rad + 2.4, y + wall),
-                (rad + 1., y + wall + 0.7),
-                (rad * 0.68, y + wall + roof * 0.47),
-                (
-                    if i + 1 == tiers { 0.35 } else { rad * 0.55 },
-                    y + wall + roof,
-                ),
-            ],
-            n,
-        );
-        y += wall + roof;
+        y = hall_tier(m, lod, n, [i, tiers], y, vault, phase);
     }
     round(
         m,
@@ -552,6 +453,130 @@ fn heaven(m: &mut Model, lod: Lod, kind: &str, phase: &str) {
         &[(0.78, y), (0.75, y + 0.6), (0.12, y + 1.7)],
         12,
     );
+}
+
+/// The marble balustrade round a terrace of `radius` whose floor is at `y`: posts and rails,
+/// broken at the four stairs.
+fn balustrade(m: &mut Model, radius: f32, y: f32) {
+    for j in 0..72 {
+        if !(2..=16).contains(&(j % 18)) {
+            continue;
+        }
+        let a = TAU * j as f32 / 72.;
+        let q = Vec2::new(a.cos(), a.sin()) * (radius - 0.6);
+        block(m, PALE, q, y + 1.8, y + 2.86, Vec2::splat(0.42));
+        if j % 18 < 16 {
+            let next = a + TAU / 72.;
+            let end = Vec2::new(next.cos(), next.sin()) * (radius - 0.6);
+            segment(m, WHITE, q, end, y + 2.2, y + 2.59, 0.28);
+        }
+    }
+}
+
+/// Tier `i` of `tiers` of the round hall from `y`: its red wall and columns, painted eaves
+/// (and the lattice panels round the lowest) and its conical roof. Returns the roof's top.
+fn hall_tier(
+    m: &mut Model,
+    lod: Lod,
+    n: usize,
+    [i, tiers]: [usize; 2],
+    y: f32,
+    vault: bool,
+    phase: &str,
+) -> f32 {
+    let p = Vec2::ZERO;
+    let rad = if vault { 9. } else { 12.1 - i as f32 * 2.6 };
+    let wall = if i == 0 { 7.0 } else { 3.5 };
+    round(m, RED, p, &[(rad, y), (rad, y + wall)], n);
+    if lod == Lod::Full {
+        for j in 0..24 {
+            let a = TAU * j as f32 / 24.;
+            block(
+                m,
+                [176, 60, 41],
+                Vec2::new(a.cos(), a.sin()) * rad,
+                y,
+                y + wall,
+                Vec2::splat(0.48),
+            );
+        }
+    }
+    if lod != Lod::Far {
+        // Painted tie-beams and gilded edging under the blue eaves.
+        round(
+            m,
+            [54, 108, 104],
+            p,
+            &[(rad + 0.16, y + wall - 1.1), (rad + 0.16, y + wall - 0.4)],
+            n,
+        );
+        round(
+            m,
+            [204, 163, 78],
+            p,
+            &[(rad + 0.21, y + wall - 0.42), (rad + 0.21, y + wall - 0.24)],
+            n,
+        );
+        if i == 0 {
+            lattice_panels(m, rad, y, wall);
+        }
+    }
+    let roof = if vault {
+        9.5
+    } else if i == 2 {
+        7.5
+    } else {
+        5.
+    };
+    let colour = if phase == "tricolour" {
+        [[60, 118, 81], GOLD, BLUE][i]
+    } else {
+        BLUE
+    };
+    round(
+        m,
+        colour,
+        p,
+        &[
+            (rad + 2.4, y + wall),
+            (rad + 1., y + wall + 0.7),
+            (rad * 0.68, y + wall + roof * 0.47),
+            (
+                if i + 1 == tiers { 0.35 } else { rad * 0.55 },
+                y + wall + roof,
+            ),
+        ],
+        n,
+    );
+    y + wall + roof
+}
+
+/// The lattice panels between the lowest tier's columns.
+fn lattice_panels(m: &mut Model, rad: f32, y: f32, wall: f32) {
+    for bay in 0..24 {
+        let a = TAU * (bay as f32 + 0.5) / 24.;
+        let q = Vec2::new(a.cos(), a.sin()) * (rad + 0.04);
+        let mut panel = Model::default();
+        block(
+            &mut panel,
+            [80, 72, 64],
+            q,
+            y + 1.15,
+            y + wall - 1.63,
+            Vec2::new(0.16, 1.35),
+        );
+        for line in [-0.4, 0., 0.4] {
+            block(
+                &mut panel,
+                [156, 94, 65],
+                q + Vec2::new(0.105, line),
+                y + 1.15,
+                y + wall - 1.63,
+                Vec2::new(0.04, 0.09),
+            );
+        }
+        m.extend_turned(panel, q, a);
+    }
 }
 fn keep(m: &mut Model, lod: Lod, size: Vec2, h: f32, tiers: usize) {
     let p = Vec2::ZERO;

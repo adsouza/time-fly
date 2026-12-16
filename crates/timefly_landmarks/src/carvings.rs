@@ -225,6 +225,46 @@ struct Niche {
 }
 
 impl Niche {
+    /// A niche from its parsed shape `[x, width, height, depth]`, figure height, figure and robe.
+    fn of(s: &[f32; 4], figure_h: f32, figure: CoreFigure, robe: Robe) -> Niche {
+        Niche {
+            x: s[0],
+            width: s[1],
+            height: s[2],
+            depth: s[3],
+            figure: match figure {
+                CoreFigure::Uncut => Figure::Uncut,
+                CoreFigure::Faced => Figure::Faced,
+                CoreFigure::Faceless => Figure::Faceless,
+                CoreFigure::Gone => Figure::Gone,
+            },
+            figure_h,
+            robe: match robe {
+                Robe::Carmine => CARMINE,
+                Robe::Lapis => LAPIS,
+                Robe::Worn => WORN,
+                Robe::Stone => CONGLOMERATE,
+            },
+        }
+    }
+
+    /// Whether the niche fits a cliff of `size` within `half` of its centre, its figure (if
+    /// carved with a face) standing inside it.
+    fn fits(&self, size: Vec3, half: f32) -> bool {
+        self.width > 2.0
+            && self.depth > 0.5
+            && self.depth < size.z / 2.0
+            && self.spring() > 0.0
+            && self.height < size.y - 2.0
+            && self.x.abs() + self.width / 2.0 <= half
+            && self.figure_h >= 0.0
+            && self.figure_h < self.height - 0.5
+            && (self.figure_h > 0.0
+                || self.figure != Figure::Faced && self.figure != Figure::Faceless)
+    }
+}
+
+impl Niche {
     /// Where the arch springs from its straight sides.
     fn spring(&self) -> f32 {
         self.height - 0.42 * self.width
@@ -275,27 +315,7 @@ impl Cliff {
             .iter()
             .zip(heights)
             .zip(figures.iter().zip(&robes))
-            .map(|((s, &h), (&fig, &robe))| {
-                Some(Niche {
-                    x: s[0],
-                    width: s[1],
-                    height: s[2],
-                    depth: s[3],
-                    figure: match fig {
-                        CoreFigure::Uncut => Figure::Uncut,
-                        CoreFigure::Faced => Figure::Faced,
-                        CoreFigure::Faceless => Figure::Faceless,
-                        CoreFigure::Gone => Figure::Gone,
-                    },
-                    figure_h: h,
-                    robe: match robe {
-                        Robe::Carmine => CARMINE,
-                        Robe::Lapis => LAPIS,
-                        Robe::Worn => WORN,
-                        Robe::Stone => CONGLOMERATE,
-                    },
-                })
-            })
+            .map(|((s, &h), (&fig, &robe))| Some(Niche::of(s, h, fig, robe)))
             .collect();
         let cliff = Cliff {
             mass,
@@ -308,16 +328,7 @@ impl Cliff {
         let half = cliff.mass.size.x / 2.0 * (1.0 - END_RAMP);
         let mut spans: Vec<(f32, f32)> = Vec::new();
         for n in &cliff.niches {
-            let ok = n.width > 2.0
-                && n.depth > 0.5
-                && n.depth < cliff.mass.size.z / 2.0
-                && n.spring() > 0.0
-                && n.height < cliff.mass.size.y - 2.0
-                && n.x.abs() + n.width / 2.0 <= half
-                && n.figure_h >= 0.0
-                && n.figure_h < n.height - 0.5
-                && (n.figure_h > 0.0 || n.figure != Figure::Faced && n.figure != Figure::Faceless);
-            if !ok {
+            if !n.fits(cliff.mass.size, half) {
                 return None;
             }
             spans.push((n.x - n.width / 2.0, n.x + n.width / 2.0));

@@ -108,52 +108,18 @@ fn rows<const N: usize>(
 pub fn setback_tower(params: &SetbackTower, lod: Lod) -> Option<Model> {
     let tiers = tiers(&params.tiers)?;
     let spires = rows(&params.spires, |s| s[3] > s[2] && s[4] > 0.0 && s[5] >= 0.0)?;
-    let twists = rows(&params.twists, |t| {
-        t[3] > t[2] && t[4] > 0.0 && t[5] > 0.0 && {
-            let turn = (t[7] - t[6]).abs();
-            turn < 1e-3 || (turn - 45.0).abs() < 1.0
-        }
-    })?;
+    let twists = rows(&params.twists, twist_ok)?;
     let pools = rows(&params.pools, |p| {
         p[2] > 2.0 * POOL_RIM_M.0 + p[3] && p[3] > 0.0
     })?;
-    let facade = match params.facade {
-        Some(Cladding::Limestone) => LIMESTONE,
-        Some(Cladding::RedBrick) => RED_BRICK,
-        Some(Cladding::Aluminium) => ALUMINIUM,
-        Some(Cladding::Rubble) => RUBBLE,
-        Some(Cladding::Hoarding) => HOARDING,
-        None if tiers.is_empty() => ALUMINIUM,
-        None => return None,
-    };
+    let facade = cladding_colour(params.facade, tiers.is_empty())?;
     let bay = params.bay_m;
     let floor = params.floor_m;
     if bay.is_some_and(|b| b <= 0.0) || floor.is_some_and(|f| f <= 0.0) {
         return None;
     }
     let mut m = Model::default();
-    if !tiers.is_empty() {
-        let b = m.part(facade);
-        for t in &tiers {
-            // No floor: each block stands on the one below or on the pad.
-            walls(b, t.lo, t.hi);
-            if t.hip == 0.0 {
-                block(b, Vec3::new(t.lo.x, t.hi.y - 0.01, t.lo.z), t.hi);
-            }
-        }
-    }
-    if tiers.iter().any(|t| t.hip > 0.0) {
-        let b = m.part(SLATE);
-        for t in tiers.iter().filter(|t| t.hip > 0.0) {
-            hip_roof(b, t);
-        }
-    }
-    if let (Lod::Full, Some(bay), false) = (lod, bay, tiers.is_empty()) {
-        let b = m.part(WINDOWS);
-        for t in &tiers {
-            windows(b, t, bay, floor);
-        }
-    }
+    draw_tiers(&mut m, &tiers, facade, lod, bay, floor);
     if !twists.is_empty() {
         let b = m.glass_part(GLASS);
         for t in &twists {
@@ -169,18 +135,77 @@ pub fn setback_tower(params: &SetbackTower, lod: Lod) -> Option<Model> {
     for p in &pools {
         pool(&mut m, p);
     }
-    for t in &tiers {
+    collide(&mut m, &tiers, &spires, &twists);
+    Some(m)
+}
+
+/// A twisting tower rises, has a positive section and turns by 0° or 45° from base to top.
+fn twist_ok(t: &[f32; 8]) -> bool {
+    let turn = (t[7] - t[6]).abs();
+    t[3] > t[2] && t[4] > 0.0 && t[5] > 0.0 && (turn < 1e-3 || (turn - 45.0).abs() < 1.0)
+}
+
+/// The blocks' colour; `None` where blocks have no cladding (aluminium when there are none).
+fn cladding_colour(cladding: Option<Cladding>, no_tiers: bool) -> Option<[u8; 3]> {
+    match cladding {
+        Some(Cladding::Limestone) => Some(LIMESTONE),
+        Some(Cladding::RedBrick) => Some(RED_BRICK),
+        Some(Cladding::Aluminium) => Some(ALUMINIUM),
+        Some(Cladding::Rubble) => Some(RUBBLE),
+        Some(Cladding::Hoarding) => Some(HOARDING),
+        None if no_tiers => Some(ALUMINIUM),
+        None => None,
+    }
+}
+
+/// The stacked blocks: their walls and flat tops, the hipped roofs and, at full detail with a
+/// bay, the windows.
+fn draw_tiers(
+    m: &mut Model,
+    tiers: &[Tier],
+    facade: [u8; 3],
+    lod: Lod,
+    bay: Option<f32>,
+    floor: Option<f32>,
+) {
+    if !tiers.is_empty() {
+        let b = m.part(facade);
+        for t in tiers {
+            // No floor: each block stands on the one below or on the pad.
+            walls(b, t.lo, t.hi);
+            if t.hip == 0.0 {
+                block(b, Vec3::new(t.lo.x, t.hi.y - 0.01, t.lo.z), t.hi);
+            }
+        }
+    }
+    if tiers.iter().any(|t| t.hip > 0.0) {
+        let b = m.part(SLATE);
+        for t in tiers.iter().filter(|t| t.hip > 0.0) {
+            hip_roof(b, t);
+        }
+    }
+    if let (Lod::Full, Some(bay), false) = (lod, bay, tiers.is_empty()) {
+        let b = m.part(WINDOWS);
+        for t in tiers {
+            windows(b, t, bay, floor);
+        }
+    }
+}
+
+/// The boxes the fly bounces off: each block to its roof's ridge, each spire, and four boxes up
+/// each twisting tower, each the square inside the section's narrowest width.
+fn collide(m: &mut Model, tiers: &[Tier], spires: &[[f32; 6]], twists: &[[f32; 8]]) {
+    for t in tiers {
         let top = Vec3::new(t.hi.x, t.hi.y + t.hip, t.hi.z);
         m.collide((t.lo + top) / 2.0, top - t.lo);
     }
-    for &[x, z, y0, y1, r0, _] in &spires {
+    for &[x, z, y0, y1, r0, _] in spires {
         m.collide(
             Vec3::new(x, (y0 + y1) / 2.0, z),
             Vec3::new(1.4 * r0, y1 - y0, 1.4 * r0),
         );
     }
-    for &[x, z, y0, y1, s0, s1, _, _] in &twists {
-        // Four boxes up the height, each the square inside the section's narrowest width.
+    for &[x, z, y0, y1, s0, s1, _, _] in twists {
         const STEPS: usize = 4;
         for k in 0..STEPS {
             let (a, c) = (k as f32 / STEPS as f32, (k + 1) as f32 / STEPS as f32);
@@ -191,7 +216,6 @@ pub fn setback_tower(params: &SetbackTower, lod: Lod) -> Option<Model> {
             );
         }
     }
-    Some(m)
 }
 
 /// The share of a twisted tower's side its colliders' squares take: inside the octagon its
