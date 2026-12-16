@@ -941,7 +941,8 @@ with `cargo test --locked -p timefly --lib -- --ignored --exact downloads::tests
   needed). Tint enforces rules `naga` skips (fragment-stage uniformity for derivatives, f32 literal
   range), and one shader it rejects leaves the web build black.
 - **GPU tests** (`region_gpu`, the globe fixture's render test) are `#[ignore]`d and need an
-  adapter.
+  adapter. CI selects the drawn ground, noise, water and globe reference comparisons on Mesa
+  Vulkan and checks that all seven comparisons ran and passed.
 - **Real-data tests** are `#[ignore]`d tests that read the full bake. `tools/dev/real-data-tests.sh`
   keeps the list of which ones CI runs, and CI's `real-data` job bakes (with caching) and runs them:
   the core suite in two shards balanced by the script's cost table, and the rivers' older courses

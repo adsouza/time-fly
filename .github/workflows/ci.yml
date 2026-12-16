@@ -1,6 +1,6 @@
 # Pull-request gate: formatting, clippy and the wasm32 build check (`lint`), the CPU tests (`check`
 # and `test`, on committed fixtures) and the real-data tests on the full bake (`real-data`), on
-# every PR against main and every push to main. No secrets. The check job selects the water GPU tests
+# every PR against main and every push to main. No secrets. The check job selects the numerical GPU tests
 # explicitly on Mesa software Vulkan.
 #
 # The jobs run in parallel on separate runners: `bench` runs the two headless bench test files,
@@ -260,16 +260,22 @@ jobs:
           tools/dev/run-test-binaries.sh --locked --profile ci-test --workspace "${args[@]}"
           cargo test --locked --profile ci-test --workspace --doc
 
-      - name: Water shader numerical parity (Mesa Vulkan)
+      - name: Region and globe shader numerical parity (Mesa Vulkan)
         env:
           XDG_RUNTIME_DIR: ${{ runner.temp }}
         run: |
           set -o pipefail
           cargo test --locked --profile ci-test --workspace --test region_gpu -- \
-            --ignored --exact --test-threads=1 water::wesl_water_matches_rust \
+            --ignored --exact --test-threads=1 ground::wesl_drawn_ground_matches_rust \
+            noise::wesl_noise_matches_golden noise::wesl_noise2_matches_golden \
+            water::wesl_water_matches_rust \
             white_water::wesl_white_water_matches_rust white_water::wesl_shallows_match_rust \
-            | tee "$RUNNER_TEMP/water-result"
-          grep -Fq 'test result: ok. 3 passed; 0 failed;' "$RUNNER_TEMP/water-result"
+            | tee "$RUNNER_TEMP/region-result"
+          grep -Fq 'test result: ok. 6 passed; 0 failed;' "$RUNNER_TEMP/region-result"
+          cargo test --locked --profile ci-test --workspace --test globe_fixture -- \
+            --ignored --exact --test-threads=1 shader_matches_the_cpu_reference_on_the_two_plate_fixture \
+            | tee "$RUNNER_TEMP/globe-result"
+          grep -Fq 'test result: ok. 1 passed; 0 failed;' "$RUNNER_TEMP/globe-result"
 
       # naga accepts shaders Chrome's compiler (Tint) rejects, and one rejected shader blanks the
       # web build (tools/shader-check/tint-check.mjs). Reuses the test step's shader_compile build.
