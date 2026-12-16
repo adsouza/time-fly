@@ -293,6 +293,10 @@ impl Link {
                     }
                 }
                 Ok(FromWorker::Done { id, run, ms }) => {
+                    // A result may already have been posted when its owner cancelled.
+                    if !self.in_flight.contains_key(&id) {
+                        continue;
+                    }
                     self.finished.insert(
                         id,
                         Ok(Made {
@@ -302,7 +306,9 @@ impl Link {
                     );
                 }
                 Ok(FromWorker::Failed { id, error }) => {
-                    self.finished.insert(id, Err(error));
+                    if self.in_flight.contains_key(&id) {
+                        self.finished.insert(id, Err(error));
+                    }
                 }
                 Ok(FromWorker::Memory {
                     bytes,
@@ -532,6 +538,7 @@ impl Link {
             return Some(done);
         }
         let why = self.broken()?.to_owned();
+        self.in_flight.remove(&id);
         self.fell_back += 1;
         Some(Err(why))
     }
@@ -1038,6 +1045,13 @@ mod tests {
             let made = link.poll(id).expect("finished in-process").unwrap();
             assert_eq!(made.run.grid.to_bytes(), expected.grid.to_bytes());
             assert_eq!(made.run.times.grid_bytes, expected.times.grid_bytes);
+        }
+        // EnginePort has queued the completed grid, but the page hasn't pumped it yet.
+        for _ in 0..2 {
+            let id = link.submit(&region(45.0, 7.0), Some(&pass)).unwrap();
+            link.cancel(id);
+            link.tick();
+            assert!(link.finished.is_empty() && link.in_flight.is_empty());
         }
         // The era's pass and its grids went once, for both regions.
         {
