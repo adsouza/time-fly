@@ -919,131 +919,28 @@ fn green_from_json(
 /// no districts yet.
 fn parsed(plan: &serde_json::Value, baked: &str, baked_id: &str) -> Result<Skyline, SkylineError> {
     let id = plan["id"].as_str().unwrap_or("?").to_string();
-    let bad = |what: &str| SkylineError(format!("{id}: {what}"));
-    let num = |v: &serde_json::Value, what: &str| v.as_f64().ok_or_else(|| bad(what));
-    let pair = |v: &serde_json::Value, what: &str| -> Result<[f64; 2], SkylineError> {
-        Ok([num(&v[0], what)?, num(&v[1], what)?])
-    };
+    let r = Reader { id: &id };
     let baked: serde_json::Value =
-        serde_json::from_str(baked).map_err(|e| bad(&format!("heights: {e}")))?;
+        serde_json::from_str(baked).map_err(|e| r.bad(&format!("heights: {e}")))?;
     if baked["id"].as_str() != Some(baked_id) {
-        return Err(bad("heights of another plan"));
+        return Err(r.bad("heights of another plan"));
     }
-    let [lat, lon] = pair(&plan["origin"], "origin")?;
-    let columns = baked["columns"].as_u64().ok_or_else(|| bad("columns"))? as usize;
-    let rows = baked["rows"].as_u64().ok_or_else(|| bad("rows"))? as usize;
-    let bytes = baked["cells"]
-        .as_str()
-        .and_then(b64)
-        .ok_or_else(|| bad("cells"))?;
-    if bytes.len() != columns * rows * 4 {
-        return Err(bad("cells of the wrong size"));
-    }
-    let yaw = num(&plan["yaw_deg"], "yaw")?.to_radians();
+    let [lat, lon] = r.pair(&plan["origin"], "origin")?;
+    let (columns, rows, cells) = r.cells(&baked)?;
+    let yaw = r.num(&plan["yaw_deg"], "yaw")?.to_radians();
     let skew = match plan.get("skew_deg") {
         None => 0.0,
-        Some(k) => num(k, "skew")?.to_radians(),
+        Some(k) => r.num(k, "skew")?.to_radians(),
     };
-    let list = |key: &str| -> Result<Vec<f64>, SkylineError> {
-        plan.get(key)
-            .map(|a| {
-                a.as_array()
-                    .ok_or_else(|| bad(key))?
-                    .iter()
-                    .map(|x| num(x, key))
-                    .collect::<Result<Vec<_>, _>>()
-            })
-            .transpose()
-            .map(Option::unwrap_or_default)
-    };
-    let streets_v_m = list("streets_v_m")?;
-    if streets_v_m.windows(2).any(|w| w[0] >= w[1]) {
-        return Err(bad("streets not in order south to north"));
-    }
+    let (streets_v_m, street_widths_m) = r.streets(plan)?;
     let streets_listed = !streets_v_m.is_empty();
-    let street_widths_m = list("street_widths_m")?;
-    if !street_widths_m.is_empty() && street_widths_m.len() != streets_v_m.len() {
-        return Err(bad("a width for every street"));
-    }
-    let avenue_widths_m = list("avenue_widths_m")?;
-    let perimeter = plan
-        .get("perimeter")
-        .map(|p| -> Result<Perimeter, SkylineError> {
-            let pair32 = |key: &str| -> Result<[f32; 2], SkylineError> {
-                let [a, b] = pair(&p[key], key)?;
-                Ok([a as f32, b as f32])
-            };
-            Ok(Perimeter {
-                chamfer_m: num(&p["chamfer_m"], "chamfer")?,
-                depth_m: num(&p["depth_m"], "depth")?,
-                lot_m: pair(&p["lot_m"], "lot")?,
-                yard_cover: num(&p["yard_cover"], "yard cover")? as f32,
-                yard_height_m: pair32("yard_height_m")?,
-                rendered: p["walls"].as_str() == Some("rendered"),
-            })
-        })
-        .transpose()?;
-    let cuts = plan["cuts"]
-        .as_array()
-        .map(|a| {
-            a.iter()
-                .map(|c| -> Result<Cut, SkylineError> {
-                    let line = c["line_m"]
-                        .as_array()
-                        .ok_or_else(|| bad("cut line"))?
-                        .iter()
-                        .map(|q| pair(q, "cut point"))
-                        .collect::<Result<Vec<_>, _>>()?;
-                    if line.len() < 2 {
-                        return Err(bad("a cut needs two points or more"));
-                    }
-                    Ok(Cut {
-                        name: c["name"].as_str().unwrap_or("?").to_string(),
-                        half_m: num(&c["width_m"], "cut width")? / 2.0,
-                        line,
-                    })
-                })
-                .collect::<Result<Vec<_>, _>>()
-        })
-        .transpose()?
-        .unwrap_or_default();
-    let avenues_u_m: Vec<f64> = plan["avenues_u_m"]
-        .as_array()
-        .ok_or_else(|| bad("avenues"))?
-        .iter()
-        .map(|a| num(a, "avenue"))
-        .collect::<Result<_, _>>()?;
-    if avenues_u_m.is_empty() || avenues_u_m.windows(2).any(|w| w[0] >= w[1]) {
-        return Err(bad("avenues not in order west to east"));
-    }
-    if !avenue_widths_m.is_empty() && avenue_widths_m.len() != avenues_u_m.len() {
-        return Err(bad("a width for every avenue"));
-    }
-    let open = plan["open"]
-        .as_array()
-        .map(|a| {
-            a.iter()
-                .map(|o| Ok([pair(&o["u_m"], "open u")?, pair(&o["v_m"], "open v")?]))
-                .collect::<Result<Vec<_>, SkylineError>>()
-        })
-        .transpose()?
-        .unwrap_or_default();
-    let from = YearsBp::of_year(num(&plan["from_year"], "from_year")? as i32);
-    let open_from = plan["open"]
-        .as_array()
-        .map(|a| {
-            a.iter()
-                .map(|o| match o.get("from_year") {
-                    None => Ok(from),
-                    Some(y) => y
-                        .as_i64()
-                        .map(|y| YearsBp::of_year(y as i32))
-                        .ok_or_else(|| bad("open from_year")),
-                })
-                .collect::<Result<Vec<_>, SkylineError>>()
-        })
-        .transpose()?
-        .unwrap_or_default();
+    let avenue_widths_m = r.list(plan, "avenue_widths_m")?;
+    let perimeter = plan.get("perimeter").map(|p| r.perimeter(p)).transpose()?;
+    let cuts = r.cuts(plan)?;
+    let avenues_u_m = r.avenues(plan, &avenue_widths_m)?;
+    let open = r.open(plan)?;
+    let from = YearsBp::of_year(r.num(&plan["from_year"], "from_year")? as i32);
+    let open_from = r.open_from(plan, from)?;
     let green = green_from_json(
         &plan["green"],
         &avenues_u_m,
@@ -1052,6 +949,7 @@ fn parsed(plan: &serde_json::Value, baked: &str, baked_id: &str) -> Result<Skyli
         &street_widths_m,
         perimeter.as_ref().map_or(0.0, |p| p.chamfer_m),
     )?;
+    let widths = r.widths(plan)?;
     let mut skyline = Skyline {
         name: plan["name"].as_str().unwrap_or(&id).to_string(),
         from,
@@ -1064,55 +962,29 @@ fn parsed(plan: &serde_json::Value, baked: &str, baked_id: &str) -> Result<Skyli
         yaw: yaw.sin_cos(),
         cross: (yaw + skew).sin_cos(),
         avenues_u_m,
-        avenue_width_m: num(&plan["avenue_width_m"], "avenue width")?,
+        avenue_width_m: widths.avenue_width_m,
         avenue_widths_m,
         streets_v_m,
         street_widths_m,
         perimeter,
         cuts,
         green,
-        avenue_pitch_out_m: num(&plan["avenue_pitch_out_m"], "avenue pitch")?,
-        street_pitch_m: num(&plan["street_pitch_m"], "street pitch")?,
-        street_width_m: num(&plan["street_width_m"], "street width")?,
-        wide_street_width_m: num(&plan["wide_street_width_m"], "wide street width")?,
-        street_at_origin: match plan.get("street_at_origin") {
-            None if streets_listed => 0,
-            None => return Err(bad("origin street")),
-            Some(n) => num(n, "origin street")? as i32,
-        },
-        wide_streets: plan["wide_streets"]
-            .as_array()
-            .map(|a| {
-                a.iter()
-                    .filter_map(|n| n.as_i64())
-                    .map(|n| n as i32)
-                    .collect()
-            })
-            .unwrap_or_default(),
-        district_m: pair(&plan["district_m"], "district")?,
-        district_origin_m: pair(&plan["district_origin_m"], "district origin")?,
+        avenue_pitch_out_m: widths.avenue_pitch_out_m,
+        street_pitch_m: widths.street_pitch_m,
+        street_width_m: widths.street_width_m,
+        wide_street_width_m: widths.wide_street_width_m,
+        street_at_origin: r.street_at_origin(plan, streets_listed)?,
+        wide_streets: wide_streets(plan),
+        district_m: r.pair(&plan["district_m"], "district")?,
+        district_origin_m: r.pair(&plan["district_origin_m"], "district origin")?,
         open,
         open_from,
-        clip: match plan.get("clip_m") {
-            None => Vec::new(),
-            Some(c) => {
-                let ring = c
-                    .as_array()
-                    .ok_or_else(|| bad("clip"))?
-                    .iter()
-                    .map(|p| pair(p, "clip point"))
-                    .collect::<Result<Vec<_>, _>>()?;
-                if ring.len() < 3 {
-                    return Err(bad("clip needs three points or more"));
-                }
-                ring
-            }
-        },
-        cell_m: num(&baked["cell_m"], "cell")?,
-        grid_origin_m: [num(&baked["u0_m"], "u0")?, num(&baked["v0_m"], "v0")?],
+        clip: r.clip(plan)?,
+        cell_m: r.num(&baked["cell_m"], "cell")?,
+        grid_origin_m: [r.num(&baked["u0_m"], "u0")?, r.num(&baked["v0_m"], "v0")?],
         columns,
         rows,
-        cells: bytes.as_chunks::<4>().0.to_vec(),
+        cells,
         mapped: None,
         districts: Vec::new(),
         salt: id
@@ -1124,6 +996,239 @@ fn parsed(plan: &serde_json::Value, baked: &str, baked_id: &str) -> Result<Skyli
         skyline.mapped = Some(mapped::Mapped::parse(data, &skyline)?);
     }
     Ok(skyline)
+}
+
+/// The plan's wide streets, by number.
+fn wide_streets(plan: &serde_json::Value) -> Vec<i32> {
+    plan["wide_streets"]
+        .as_array()
+        .map(|a| {
+            a.iter()
+                .filter_map(|n| n.as_i64())
+                .map(|n| n as i32)
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// A plan's street and avenue widths and pitches (m).
+struct PlanWidths {
+    avenue_width_m: f64,
+    avenue_pitch_out_m: f64,
+    street_pitch_m: f64,
+    street_width_m: f64,
+    wide_street_width_m: f64,
+}
+
+/// Reads a skyline plan's JSON, naming the plan in its errors.
+struct Reader<'a> {
+    id: &'a str,
+}
+
+impl Reader<'_> {
+    fn bad(&self, what: &str) -> SkylineError {
+        SkylineError(format!("{}: {what}", self.id))
+    }
+
+    fn num(&self, v: &serde_json::Value, what: &str) -> Result<f64, SkylineError> {
+        v.as_f64().ok_or_else(|| self.bad(what))
+    }
+
+    fn pair(&self, v: &serde_json::Value, what: &str) -> Result<[f64; 2], SkylineError> {
+        Ok([self.num(&v[0], what)?, self.num(&v[1], what)?])
+    }
+
+    /// The numbers listed under `key`, none when it is missing.
+    fn list(&self, plan: &serde_json::Value, key: &str) -> Result<Vec<f64>, SkylineError> {
+        plan.get(key)
+            .map(|a| {
+                a.as_array()
+                    .ok_or_else(|| self.bad(key))?
+                    .iter()
+                    .map(|x| self.num(x, key))
+                    .collect::<Result<Vec<_>, _>>()
+            })
+            .transpose()
+            .map(Option::unwrap_or_default)
+    }
+
+    /// The points listed in `v`, at least `min` of them (else `few`).
+    fn points(
+        &self,
+        v: &serde_json::Value,
+        what: &str,
+        point: &str,
+        min: usize,
+        few: &str,
+    ) -> Result<Vec<[f64; 2]>, SkylineError> {
+        let points = v
+            .as_array()
+            .ok_or_else(|| self.bad(what))?
+            .iter()
+            .map(|q| self.pair(q, point))
+            .collect::<Result<Vec<_>, _>>()?;
+        if points.len() < min {
+            return Err(self.bad(few));
+        }
+        Ok(points)
+    }
+
+    /// The baked heights' grid: columns, rows and cells.
+    fn cells(
+        &self,
+        baked: &serde_json::Value,
+    ) -> Result<(usize, usize, Vec<[u8; 4]>), SkylineError> {
+        let columns = baked["columns"]
+            .as_u64()
+            .ok_or_else(|| self.bad("columns"))? as usize;
+        let rows = baked["rows"].as_u64().ok_or_else(|| self.bad("rows"))? as usize;
+        let bytes = baked["cells"]
+            .as_str()
+            .and_then(b64)
+            .ok_or_else(|| self.bad("cells"))?;
+        if bytes.len() != columns * rows * 4 {
+            return Err(self.bad("cells of the wrong size"));
+        }
+        Ok((columns, rows, bytes.as_chunks::<4>().0.to_vec()))
+    }
+
+    /// The listed streets (south to north) and their widths.
+    fn streets(&self, plan: &serde_json::Value) -> Result<(Vec<f64>, Vec<f64>), SkylineError> {
+        let streets_v_m = self.list(plan, "streets_v_m")?;
+        if streets_v_m.windows(2).any(|w| w[0] >= w[1]) {
+            return Err(self.bad("streets not in order south to north"));
+        }
+        let street_widths_m = self.list(plan, "street_widths_m")?;
+        if !street_widths_m.is_empty() && street_widths_m.len() != streets_v_m.len() {
+            return Err(self.bad("a width for every street"));
+        }
+        Ok((streets_v_m, street_widths_m))
+    }
+
+    /// The avenues (west to east), checked against their listed widths.
+    fn avenues(
+        &self,
+        plan: &serde_json::Value,
+        avenue_widths_m: &[f64],
+    ) -> Result<Vec<f64>, SkylineError> {
+        let avenues_u_m: Vec<f64> = plan["avenues_u_m"]
+            .as_array()
+            .ok_or_else(|| self.bad("avenues"))?
+            .iter()
+            .map(|a| self.num(a, "avenue"))
+            .collect::<Result<_, _>>()?;
+        if avenues_u_m.is_empty() || avenues_u_m.windows(2).any(|w| w[0] >= w[1]) {
+            return Err(self.bad("avenues not in order west to east"));
+        }
+        if !avenue_widths_m.is_empty() && avenue_widths_m.len() != avenues_u_m.len() {
+            return Err(self.bad("a width for every avenue"));
+        }
+        Ok(avenues_u_m)
+    }
+
+    fn perimeter(&self, p: &serde_json::Value) -> Result<Perimeter, SkylineError> {
+        Ok(Perimeter {
+            chamfer_m: self.num(&p["chamfer_m"], "chamfer")?,
+            depth_m: self.num(&p["depth_m"], "depth")?,
+            lot_m: self.pair(&p["lot_m"], "lot")?,
+            yard_cover: self.num(&p["yard_cover"], "yard cover")? as f32,
+            yard_height_m: self
+                .pair(&p["yard_height_m"], "yard_height_m")?
+                .map(|h| h as f32),
+            rendered: p["walls"].as_str() == Some("rendered"),
+        })
+    }
+
+    fn cuts(&self, plan: &serde_json::Value) -> Result<Vec<Cut>, SkylineError> {
+        let Some(cuts) = plan["cuts"].as_array() else {
+            return Ok(Vec::new());
+        };
+        cuts.iter()
+            .map(|c| {
+                let line = self.points(
+                    &c["line_m"],
+                    "cut line",
+                    "cut point",
+                    2,
+                    "a cut needs two points or more",
+                )?;
+                Ok(Cut {
+                    name: c["name"].as_str().unwrap_or("?").to_string(),
+                    half_m: self.num(&c["width_m"], "cut width")? / 2.0,
+                    line,
+                })
+            })
+            .collect()
+    }
+
+    fn open(&self, plan: &serde_json::Value) -> Result<Vec<[[f64; 2]; 2]>, SkylineError> {
+        let Some(open) = plan["open"].as_array() else {
+            return Ok(Vec::new());
+        };
+        open.iter()
+            .map(|o| {
+                Ok([
+                    self.pair(&o["u_m"], "open u")?,
+                    self.pair(&o["v_m"], "open v")?,
+                ])
+            })
+            .collect()
+    }
+
+    /// Each open space's first year, the plan's own (`from`) unless it gives one.
+    fn open_from(
+        &self,
+        plan: &serde_json::Value,
+        from: YearsBp,
+    ) -> Result<Vec<YearsBp>, SkylineError> {
+        let Some(open) = plan["open"].as_array() else {
+            return Ok(Vec::new());
+        };
+        open.iter()
+            .map(|o| match o.get("from_year") {
+                None => Ok(from),
+                Some(y) => y
+                    .as_i64()
+                    .map(|y| YearsBp::of_year(y as i32))
+                    .ok_or_else(|| self.bad("open from_year")),
+            })
+            .collect()
+    }
+
+    fn widths(&self, plan: &serde_json::Value) -> Result<PlanWidths, SkylineError> {
+        Ok(PlanWidths {
+            avenue_width_m: self.num(&plan["avenue_width_m"], "avenue width")?,
+            avenue_pitch_out_m: self.num(&plan["avenue_pitch_out_m"], "avenue pitch")?,
+            street_pitch_m: self.num(&plan["street_pitch_m"], "street pitch")?,
+            street_width_m: self.num(&plan["street_width_m"], "street width")?,
+            wide_street_width_m: self.num(&plan["wide_street_width_m"], "wide street width")?,
+        })
+    }
+
+    fn street_at_origin(
+        &self,
+        plan: &serde_json::Value,
+        streets_listed: bool,
+    ) -> Result<i32, SkylineError> {
+        match plan.get("street_at_origin") {
+            None if streets_listed => Ok(0),
+            None => Err(self.bad("origin street")),
+            Some(n) => Ok(self.num(n, "origin street")? as i32),
+        }
+    }
+
+    fn clip(&self, plan: &serde_json::Value) -> Result<Vec<[f64; 2]>, SkylineError> {
+        match plan.get("clip_m") {
+            None => Ok(Vec::new()),
+            Some(c) => self.points(
+                c,
+                "clip",
+                "clip point",
+                3,
+                "clip needs three points or more",
+            ),
+        }
+    }
 }
 
 impl Skyline {
