@@ -598,10 +598,7 @@ pub(crate) fn decide_cell(
     };
     let ice = blended_byte(grid, x, z, |f, i| f.surface()[i][2]);
     let riparian = blended_byte(grid, x, z, |f, i| f.ecology()[i][ECOLOGY_RIPARIAN]);
-    // The water, read here for the woody classes: a river's gallery strip is theirs.
-    let woody = matches!(class, SizeClass::Tree | SizeClass::Shrub);
-    let early_water = woody.then(|| blended_water(grid, x, z));
-    let gallery = early_water.as_ref().map_or(0.0, gallery_of);
+    let (early_water, gallery) = woody_gallery(class, grid, x, z);
     let paleolat = cell
         .dir
         .0
@@ -626,11 +623,7 @@ pub(crate) fn decide_cell(
             biome,
         )
     };
-    // The gallery's gain holds in every climate; a dry bank keeps the larger of the two.
-    let mut factor = rule(riparian);
-    if gallery > 0.0 {
-        factor = factor.max(rule(0.0) * (1.0 + RIPARIAN_GAIN * gallery));
-    }
+    let factor = gallery_factor(rule, riparian, gallery);
     d.p = expected
         * f64::from(factor)
         * clearing_factor(class, grid, x, z, slope, gallery)
@@ -781,6 +774,33 @@ pub fn gallery_of(water: &WaterSample) -> f32 {
         GALLERY_REACH_M[1] + out,
         -water.ribbon_m,
     )
+}
+
+/// The water at a point for the woody classes, read early because a river's gallery strip is
+/// theirs, and how much of that strip the point lies in ([`gallery_of`]); none for other classes.
+fn woody_gallery(
+    class: SizeClass,
+    grid: &RegionGrid,
+    x: f64,
+    z: f64,
+) -> (Option<WaterSample>, f32) {
+    if !matches!(class, SizeClass::Tree | SizeClass::Shrub) {
+        return (None, 0.0);
+    }
+    let water = blended_water(grid, x, z);
+    let gallery = gallery_of(&water);
+    (Some(water), gallery)
+}
+
+/// A class's ground factor by `rule` at this riparian byte, raised on a gallery strip: the
+/// gallery's gain holds in every climate, and a dry bank keeps the larger of the two.
+fn gallery_factor(rule: impl Fn(f32) -> f32, riparian: f32, gallery: f32) -> f32 {
+    let factor = rule(riparian);
+    if gallery > 0.0 {
+        factor.max(rule(0.0) * (1.0 + RIPARIAN_GAIN * gallery))
+    } else {
+        factor
+    }
 }
 
 /// Ribbons over this share of [`RIBBON_NONE_M`] are standing water's, not a river's (the wet
