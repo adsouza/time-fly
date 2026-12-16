@@ -764,6 +764,18 @@ struct Placement {
 }
 
 impl Placement {
+    /// The seating of `site`'s layout in `climate`.
+    fn of_site(site: &Site, climate: Climate) -> Placement {
+        Placement {
+            kit: site.kit,
+            climate,
+            style: site.style,
+            platform_top_m: site.platform_top_m,
+            carthage: matches!(site.origin, SiteOrigin::Fabric(d) if d.carthage),
+            urban: site.tier >= timefly_core::settlement::Tier::MarketTown,
+        }
+    }
+
     fn seat(
         &self,
         source: &SettlementSource,
@@ -772,47 +784,12 @@ impl Placement {
         b: Building,
         band: Band,
     ) -> Option<PlacedBuilding> {
-        let family = source.kits.family(self.kit);
         let (b, band) = if band == Band::Mapped {
             (b, band)
         } else {
             survey.factory_zones.fit(b, band, self.urban)?
         };
-        let f = &b.footprint;
-        if (band != Band::Mapped
-            && (source
-                .rails
-                .as_ref()
-                .is_some_and(|rails| rails.overlaps_footprint(f.centre, f.half, f.yaw))
-                || skyline.overlaps(f)
-                || survey.blocks.overlaps(f)
-                || survey.generated_only.overlaps(f)))
-            || survey.ground.overlaps(f)
-            || std::iter::once(f.centre).chain(f.corners()).any(|[x, z]| {
-                source.works.reserved(x, z)
-                    || (band != Band::Mapped
-                        && source.grid.surveyed_land().at(x, z).is_some_and(|cover| {
-                            cover != timefly_core::region::land_cover::Cover::Urban
-                        }))
-                    || source.works.in_precinct(x, z)
-                    || (b.form == timefly_core::settlement::architecture::Design::Factory.form()
-                        && timefly_core::maritime::harbours::drawn_water_depth(
-                            &source.grid,
-                            DVec2::new(x, z),
-                        )
-                        .1 > 0.)
-            })
-            || source.works.overlaps_landmark(
-                DVec2::from(f.centre),
-                DVec2::new(f.yaw.cos(), -f.yaw.sin()),
-                DVec2::from(f.half),
-            )
-            || source.works.overlaps_canal(
-                DVec2::from(f.centre),
-                DVec2::new(f.yaw.cos(), -f.yaw.sin()),
-                DVec2::from(f.half),
-            )
-        {
+        if blocked(source, survey, skyline, &b, band) {
             return None;
         }
         let ground_at = |[x, z]: [f64; 2]| {
@@ -835,28 +812,14 @@ impl Placement {
         let grade = if band == Band::Mapped {
             survey
                 .shore
-                .roof_height(f)
+                .roof_height(&b.footprint)
                 .map_or(ground, |h| ground.max(h))
         } else {
             ground
         };
         let base = ground - BUILDING_EMBED_M;
         let terrace = self.style == Style::Terraces;
-        // Each measured wing is already solid. A kit's porch or courtyard house
-        // would cut a second courtyard or add a porch outside that footprint.
-        let mesh = if band == Band::Mapped && b.form == FORM_HOUSE {
-            crate::meshes::LOW_RISE_MESH
-        } else if self.carthage
-            && band != Band::CityBlock
-            && b.form == timefly_core::settlement::layout::FORM_COURTYARD_HOUSE
-        {
-            carthage_court(
-                b.material == timefly_core::settlement::layout::MATERIAL_MUD_BRICK,
-                b.footprint.half[0] < 8.0,
-            )
-        } else {
-            family.mesh(b.form, self.climate)
-        };
+        let mesh = self.mesh(source, &b, band);
         // A raised site's buildings stand on platforms up to its flood margin, where
         // the ground under them lies below it; a Tairona house on its own terrace,
         // level with the highest ground under it, walled down to the lowest under
@@ -871,32 +834,13 @@ impl Placement {
         // Drawn (and collided) at its mesh's height: a house on stilts stands taller
         // than the layout's house.
         let b = Building {
-            height_m: if band == Band::Mapped {
-                // Survey heights are measured from grade. Extend the foundation
-                // down without lowering the roof that supports a raised part.
-                b.height_m + BUILDING_EMBED_M + (grade - ground)
-            } else if crate::meshes::MESHES[usize::from(mesh)] == "round_house" {
-                // The floor is embedded downhill. Allow for the uphill ground
-                // when scaling the walls, so a doorway still fits below the eaves.
-                crate::meshes::round_house_height(b.height_m, highest - ground_m)
-            } else {
-                b.height_m * height_scale(mesh)
-            },
+            height_m: drawn_height_m(&b, band, mesh, grade - ground, highest - ground_m),
             ..b
-        };
-        // A street block's box carries its houses' grain in its seed.
-        let seed = match band {
-            Band::CityBlock => {
-                let g = timefly_core::settlement::city::fabric::grain(self.style);
-                let packed = g.fill == timefly_core::settlement::city::fabric::Fill::Packed;
-                city_block_seed(building_seed(&b), g.house_m, packed)
-            }
-            _ => building_seed(&b),
         };
         Some(PlacedBuilding {
             building: b,
             ground_m,
-            seed,
+            seed: self.seed(&b, band),
             kit: self.kit,
             mesh,
             platform_base_m,
@@ -905,6 +849,100 @@ impl Placement {
             band,
         })
     }
+
+    /// The mesh `b` draws with. Each measured wing is already solid: a kit's porch or
+    /// courtyard house would cut a second courtyard or add a porch outside that footprint.
+    fn mesh(&self, source: &SettlementSource, b: &Building, band: Band) -> u16 {
+        if band == Band::Mapped && b.form == FORM_HOUSE {
+            crate::meshes::LOW_RISE_MESH
+        } else if self.carthage
+            && band != Band::CityBlock
+            && b.form == timefly_core::settlement::layout::FORM_COURTYARD_HOUSE
+        {
+            carthage_court(
+                b.material == timefly_core::settlement::layout::MATERIAL_MUD_BRICK,
+                b.footprint.half[0] < 8.0,
+            )
+        } else {
+            source.kits.family(self.kit).mesh(b.form, self.climate)
+        }
+    }
+
+    /// `b`'s seed: a street block's box carries its houses' grain in its seed.
+    fn seed(&self, b: &Building, band: Band) -> u32 {
+        match band {
+            Band::CityBlock => {
+                let g = timefly_core::settlement::city::fabric::grain(self.style);
+                let packed = g.fill == timefly_core::settlement::city::fabric::Fill::Packed;
+                city_block_seed(building_seed(b), g.house_m, packed)
+            }
+            _ => building_seed(b),
+        }
+    }
+}
+
+/// The height `b` draws (and collides) at with `mesh`: a surveyed height is measured from
+/// grade (`above_ground_m` over the ground), so its foundation extends down without lowering
+/// the roof that supports a raised part; a round house's floor is embedded downhill, so its
+/// walls allow for the `uphill_m` ground and a doorway still fits below the eaves.
+fn drawn_height_m(b: &Building, band: Band, mesh: u16, above_ground_m: f32, uphill_m: f32) -> f32 {
+    if band == Band::Mapped {
+        b.height_m + BUILDING_EMBED_M + above_ground_m
+    } else if crate::meshes::MESHES[usize::from(mesh)] == "round_house" {
+        crate::meshes::round_house_height(b.height_m, uphill_m)
+    } else {
+        b.height_m * height_scale(mesh)
+    }
+}
+
+/// Whether `b` (seated in `band`) can't stand where it is: on a railway, a mapped roof, a
+/// surveyed block or generated-only ground (unless mapped), surveyed ground, reserved works, a
+/// precinct, non-urban surveyed land (unless mapped), a factory on drawn water, a landmark or a
+/// canal.
+fn blocked(
+    source: &SettlementSource,
+    survey: &crate::survey::Survey,
+    skyline: &SurveyGround<f32>,
+    b: &Building,
+    band: Band,
+) -> bool {
+    let f = &b.footprint;
+    let mapped = band == Band::Mapped;
+    let generated_blocked = || {
+        source
+            .rails
+            .as_ref()
+            .is_some_and(|rails| rails.overlaps_footprint(f.centre, f.half, f.yaw))
+            || skyline.overlaps(f)
+            || survey.blocks.overlaps(f)
+            || survey.generated_only.overlaps(f)
+    };
+    let factory = b.form == timefly_core::settlement::architecture::Design::Factory.form();
+    let point_blocked =
+        |[x, z]: [f64; 2]| {
+            source.works.reserved(x, z)
+                || (!mapped
+                    && source.grid.surveyed_land().at(x, z).is_some_and(|cover| {
+                        cover != timefly_core::region::land_cover::Cover::Urban
+                    }))
+                || source.works.in_precinct(x, z)
+                || (factory
+                    && timefly_core::maritime::harbours::drawn_water_depth(
+                        &source.grid,
+                        DVec2::new(x, z),
+                    )
+                    .1 > 0.)
+        };
+    let centre = DVec2::from(f.centre);
+    let axis = DVec2::new(f.yaw.cos(), -f.yaw.sin());
+    let half = DVec2::from(f.half);
+    (!mapped && generated_blocked())
+        || survey.ground.overlaps(f)
+        || std::iter::once(f.centre)
+            .chain(f.corners())
+            .any(point_blocked)
+        || source.works.overlaps_landmark(centre, axis, half)
+        || source.works.overlaps_canal(centre, axis, half)
 }
 
 impl TileJob {
@@ -957,65 +995,9 @@ impl TileJob {
         let basis = source.grid.spec.frame().basis();
         let stage = std::mem::replace(&mut self.stage, Stage::Done);
         self.stage = match stage {
-            Stage::Scan(mut scan) => {
-                if with_inputs(source, |inputs| scan.step(inputs)) {
-                    self.found = scan.into_sites();
-                    self.found.reverse();
-                    let has_generated = self.found.iter().any(|s| {
-                        !matches!(s.origin,
-                        SiteOrigin::Skyline(d) if skyline::has_mapped_footprints(d))
-                    });
-                    if has_generated || self.inputs.has_modern() {
-                        Stage::MappedNeighbours(source.mapped_neighbours(self.key))
-                    } else {
-                        Stage::Layout
-                    }
-                } else {
-                    Stage::Scan(scan)
-                }
-            }
-            Stage::MappedNeighbours(mut sites) => match sites.pop() {
-                Some(site) => {
-                    source.index_mapped_district(&site);
-                    Stage::MappedNeighbours(sites)
-                }
-                None if self.inputs.has_modern() => {
-                    self.step_modern(source);
-                    if !self.inputs.has_modern() {
-                        // The tile's present-day buildings are in: its mapped playgrounds
-                        // stand between them.
-                        self.seat_mapped_playgrounds(source);
-                    }
-                    Stage::MappedNeighbours(sites)
-                }
-                None => Stage::Layout,
-            },
-            Stage::Layout => match self.found.pop() {
-                Some(site) => {
-                    let age = source.grid.spec.snapshot;
-                    if let Some(d) = crate::suburbs::district(&site)
-                        && let Some(carry) = SiteCarry::new(&basis, &site)
-                    {
-                        Stage::Infill(Box::new(crate::suburbs::Infill::new(
-                            d,
-                            site,
-                            &basis,
-                            &carry,
-                            &self.survey,
-                        )))
-                    } else {
-                        let laid = regional_layout(&site, age);
-                        if StreetFit::eligible(&site, &self.survey.streets)
-                            && let Some(carry) = SiteCarry::new(&basis, &site)
-                        {
-                            Stage::Frontages(Box::new(StreetFit::new(site, laid, carry)))
-                        } else {
-                            Stage::Fit(site, WaterFit::new(&site, laid))
-                        }
-                    }
-                }
-                None => Stage::Field { next: 0 },
-            },
+            Stage::Scan(scan) => self.step_scan(source, scan),
+            Stage::MappedNeighbours(sites) => self.step_mapped_neighbours(source, sites),
+            Stage::Layout => self.step_layout(source, &basis),
             Stage::Infill(mut job) => match job.step(BUILDINGS_PER_STEP / 4) {
                 Some(layout) => Stage::Fit(job.site, WaterFit::new(&job.site, layout)),
                 None => Stage::Infill(job),
@@ -1028,124 +1010,260 @@ impl TileJob {
                     Stage::Frontages(fit)
                 }
             }
-            Stage::Fit(site, mut fit) => {
-                match with_inputs(source, |inputs| fit.step(inputs, BUILDINGS_PER_STEP)) {
-                    Some(fitted) => {
-                        if let Some(mut l) = fitted {
-                            with_inputs(source, |inputs| {
-                                add_landing(inputs, &site, &mut l);
-                                timefly_core::settlement::farms::fit_farm(inputs, &site, &mut l);
-                            });
-                            self.sites.push((site, l));
-                        }
-                        Stage::Layout
-                    }
-                    None => Stage::Fit(site, fit),
-                }
-            }
-            Stage::Field { next } => match self.sites.get(next) {
-                // A site with no place in the region seats nothing.
-                Some(pair) => match SiteCarry::new(&basis, &pair.0) {
-                    None => Stage::Field { next: next + 1 },
-                    Some(carry) => {
-                        let age = source.grid.spec.snapshot;
-                        let climate = basis
-                            .dir_to_local(pair.0.centre)
-                            .map_or(Climate::Temperate, |(x, z)| {
-                                climate_at(&source.grid, age, x, z, pair.0.seed)
-                            });
-                        Stage::Seat(Seating {
-                            index: next,
-                            carry,
-                            climate,
-                            first: self.buildings.len(),
-                            next: 0,
-                        })
-                    }
-                },
-                None => Stage::Done,
-            },
-            Stage::Seat(mut seat) => {
-                let (site, laid) = &self.sites[seat.index];
-                let placement = Placement {
-                    kit: site.kit,
-                    climate: seat.climate,
-                    style: site.style,
-                    platform_top_m: site.platform_top_m,
-                    carthage: matches!(site.origin, SiteOrigin::Fabric(d) if d.carthage),
-                    urban: site.tier >= timefly_core::settlement::Tier::MarketTown,
-                };
-                // The houses, then a city district's block boxes. A district's landmark (its
-                // parish church, a ringed city's temple) has no box of its own, so it draws as
-                // any building does, out to the block range, not only as near as the houses.
-                let houses = laid.buildings.len();
-                let structures = houses + laid.masses.len();
-                let city = matches!(site.origin, SiteOrigin::Fabric(_));
-                let detached = crate::suburbs::district(site).is_some();
-                let mapped = matches!(site.origin, SiteOrigin::Skyline(d)
-                    if timefly_core::settlement::city::skyline::has_mapped_footprints(d));
-                let skyline = source.mapped_skyline.read().unwrap();
-                let count = structures + if detached { laid.paths.len() } else { 0 };
-                let end = (seat.next + BUILDINGS_PER_STEP).min(count);
-                for (b, band) in (seat.next..end.min(structures))
-                    .map(|i| match i.checked_sub(houses) {
-                        None if detached => (&laid.buildings[i], Band::Detached),
-                        None if city && !city_landmark(&laid.buildings[i]) => {
-                            (&laid.buildings[i], Band::CityHouse)
-                        }
-                        None if mapped => (&laid.buildings[i], Band::Mapped),
-                        None => (&laid.buildings[i], Band::Any),
-                        Some(j) => (&laid.masses[j], Band::CityBlock),
-                    })
-                    .filter_map(|(b, band)| Some((seat.carry.building(&basis, b)?, band)))
-                {
-                    if band == Band::Mapped && self.replacements.overlaps(&b.footprint) {
-                        continue;
-                    }
-                    if let Some(mut placed) =
-                        placement.seat(source, &self.survey, &skyline.roofs, b, band)
-                    {
-                        if placed.band == Band::Mapped {
-                            placed.style_mapped_house(source, &self.survey);
-                            let family = source.kits.family(placed.kit);
-                            self.survey.paint_skyline_roof(
-                                &placed.building.footprint,
-                                family.material(placed.building.material),
-                            );
-                        }
-                        self.buildings.push(placed);
-                    }
-                }
-                for i in seat.next.max(structures)..end {
-                    let path = &laid.paths[i - structures];
-                    let region = |p| seat.carry.point(&basis, p).map(DVec2::from);
-                    for pair in path.points.windows(2) {
-                        if let (Some(a), Some(b)) = (region(pair[0]), region(pair[1])) {
-                            crate::roads::access_lane(
-                                source,
-                                &mut self.survey,
-                                &skyline.roofs,
-                                a,
-                                b,
-                                path.width_m,
-                            );
-                        }
-                    }
-                }
-                seat.next = end;
-                if end < count {
-                    Stage::Seat(seat)
-                } else {
-                    stand_on_mounds(&mut self.buildings[seat.first..]);
-                    self.seat_playgrounds(source, &basis, &seat, &placement, &skyline.roofs);
-                    Stage::Field {
-                        next: seat.index + 1,
-                    }
-                }
-            }
+            Stage::Fit(site, fit) => self.step_fit(source, site, fit),
+            Stage::Field { next } => self.step_field(source, &basis, next),
+            Stage::Seat(seat) => self.step_seat(source, &basis, seat),
             Stage::Done => Stage::Done,
         };
         matches!(self.stage, Stage::Done)
+    }
+
+    /// One lattice cell of the site scan; once it ends, the mapped neighbours next when any
+    /// site (or the tile's present-day survey) needs them, else the layouts.
+    fn step_scan(&mut self, source: &SettlementSource, mut scan: SiteScan) -> Stage {
+        if !with_inputs(source, |inputs| scan.step(inputs)) {
+            return Stage::Scan(scan);
+        }
+        self.found = scan.into_sites();
+        self.found.reverse();
+        let has_generated = self.found.iter().any(|s| {
+            !matches!(s.origin,
+            SiteOrigin::Skyline(d) if skyline::has_mapped_footprints(d))
+        });
+        if has_generated || self.inputs.has_modern() {
+            Stage::MappedNeighbours(source.mapped_neighbours(self.key))
+        } else {
+            Stage::Layout
+        }
+    }
+
+    /// Indexes one neighbouring mapped district, then seats the tile's present-day buildings
+    /// a batch at a time, then moves on to the layouts.
+    fn step_mapped_neighbours(&mut self, source: &SettlementSource, mut sites: Vec<Site>) -> Stage {
+        match sites.pop() {
+            Some(site) => {
+                source.index_mapped_district(&site);
+                Stage::MappedNeighbours(sites)
+            }
+            None if self.inputs.has_modern() => {
+                self.step_modern(source);
+                if !self.inputs.has_modern() {
+                    // The tile's present-day buildings are in: its mapped playgrounds
+                    // stand between them.
+                    self.seat_mapped_playgrounds(source);
+                }
+                Stage::MappedNeighbours(sites)
+            }
+            None => Stage::Layout,
+        }
+    }
+
+    /// Starts laying out the next found site: a suburb's infill, a street-fitted layout or a
+    /// plain one fitted to the water; the field stage once none are left.
+    fn step_layout(
+        &mut self,
+        source: &SettlementSource,
+        basis: &timefly_core::region::frame::FrameBasis,
+    ) -> Stage {
+        let Some(site) = self.found.pop() else {
+            return Stage::Field { next: 0 };
+        };
+        let age = source.grid.spec.snapshot;
+        if let Some(d) = crate::suburbs::district(&site)
+            && let Some(carry) = SiteCarry::new(basis, &site)
+        {
+            return Stage::Infill(Box::new(crate::suburbs::Infill::new(
+                d,
+                site,
+                basis,
+                &carry,
+                &self.survey,
+            )));
+        }
+        let laid = regional_layout(&site, age);
+        if StreetFit::eligible(&site, &self.survey.streets)
+            && let Some(carry) = SiteCarry::new(basis, &site)
+        {
+            Stage::Frontages(Box::new(StreetFit::new(site, laid, carry)))
+        } else {
+            Stage::Fit(site, WaterFit::new(&site, laid))
+        }
+    }
+
+    /// Fits a batch of `site`'s buildings to the water; once fitted, adds its landing and farm
+    /// and keeps it for seating.
+    fn step_fit(&mut self, source: &SettlementSource, site: Site, mut fit: WaterFit) -> Stage {
+        let Some(fitted) = with_inputs(source, |inputs| fit.step(inputs, BUILDINGS_PER_STEP))
+        else {
+            return Stage::Fit(site, fit);
+        };
+        if let Some(mut l) = fitted {
+            with_inputs(source, |inputs| {
+                add_landing(inputs, &site, &mut l);
+                timefly_core::settlement::farms::fit_farm(inputs, &site, &mut l);
+            });
+            self.sites.push((site, l));
+        }
+        Stage::Layout
+    }
+
+    /// Starts seating site `next` in its climate; a site with no place in the region seats
+    /// nothing. Done once every site is seated.
+    fn step_field(
+        &mut self,
+        source: &SettlementSource,
+        basis: &timefly_core::region::frame::FrameBasis,
+        next: usize,
+    ) -> Stage {
+        let Some(pair) = self.sites.get(next) else {
+            return Stage::Done;
+        };
+        let Some(carry) = SiteCarry::new(basis, &pair.0) else {
+            return Stage::Field { next: next + 1 };
+        };
+        let age = source.grid.spec.snapshot;
+        let climate = basis
+            .dir_to_local(pair.0.centre)
+            .map_or(Climate::Temperate, |(x, z)| {
+                climate_at(&source.grid, age, x, z, pair.0.seed)
+            });
+        Stage::Seat(Seating {
+            index: next,
+            carry,
+            climate,
+            first: self.buildings.len(),
+            next: 0,
+        })
+    }
+
+    /// Seats up to [`BUILDINGS_PER_STEP`] of a site's structures (houses, then a city
+    /// district's block boxes, then a suburb's access lanes); once all are in, stands them on
+    /// their mounds and seats the site's playgrounds.
+    fn step_seat(
+        &mut self,
+        source: &SettlementSource,
+        basis: &timefly_core::region::frame::FrameBasis,
+        mut seat: Seating,
+    ) -> Stage {
+        let site = &self.sites[seat.index].0;
+        let placement = Placement::of_site(site, seat.climate);
+        let structures =
+            self.sites[seat.index].1.buildings.len() + self.sites[seat.index].1.masses.len();
+        let detached = crate::suburbs::district(site).is_some();
+        let skyline = source.mapped_skyline.read().unwrap();
+        let count = structures
+            + if detached {
+                self.sites[seat.index].1.paths.len()
+            } else {
+                0
+            };
+        let end = (seat.next + BUILDINGS_PER_STEP).min(count);
+        self.seat_structures(
+            source,
+            basis,
+            &seat,
+            &placement,
+            &skyline.roofs,
+            end.min(structures),
+        );
+        self.seat_access_lanes(source, basis, &seat, &skyline.roofs, structures, end);
+        seat.next = end;
+        if end < count {
+            return Stage::Seat(seat);
+        }
+        stand_on_mounds(&mut self.buildings[seat.first..]);
+        self.seat_playgrounds(source, basis, &seat, &placement, &skyline.roofs);
+        Stage::Field {
+            next: seat.index + 1,
+        }
+    }
+
+    /// Seats site `seat.index`'s structures from `seat.next` up to `end`, each in its band:
+    /// a suburb's detached house, a city house, a mapped house, any other house, or a city
+    /// district's block box. A district's landmark (its parish church, a ringed city's
+    /// temple) has no box of its own, so it draws as any building does, out to the block
+    /// range, not only as near as the houses.
+    fn seat_structures(
+        &mut self,
+        source: &SettlementSource,
+        basis: &timefly_core::region::frame::FrameBasis,
+        seat: &Seating,
+        placement: &Placement,
+        roofs: &SurveyGround<f32>,
+        end: usize,
+    ) {
+        let (site, laid) = &self.sites[seat.index];
+        let houses = laid.buildings.len();
+        let city = matches!(site.origin, SiteOrigin::Fabric(_));
+        let detached = crate::suburbs::district(site).is_some();
+        let mapped = matches!(site.origin, SiteOrigin::Skyline(d)
+            if timefly_core::settlement::city::skyline::has_mapped_footprints(d));
+        let band_of = |i: usize| match i.checked_sub(houses) {
+            None if detached => (laid.buildings[i], Band::Detached),
+            None if city && !city_landmark(&laid.buildings[i]) => {
+                (laid.buildings[i], Band::CityHouse)
+            }
+            None if mapped => (laid.buildings[i], Band::Mapped),
+            None => (laid.buildings[i], Band::Any),
+            Some(j) => (laid.masses[j], Band::CityBlock),
+        };
+        let structures: Vec<(Building, Band)> = (seat.next..end)
+            .map(band_of)
+            .filter_map(|(b, band)| Some((seat.carry.building(basis, &b)?, band)))
+            .collect();
+        for (b, band) in structures {
+            self.seat_one(source, placement, roofs, b, band);
+        }
+    }
+
+    /// Seats one structure, unless it is a mapped house a ground-level part replaces; a seated
+    /// mapped house takes its surveyed style and paints its roof into the skyline.
+    fn seat_one(
+        &mut self,
+        source: &SettlementSource,
+        placement: &Placement,
+        roofs: &SurveyGround<f32>,
+        b: Building,
+        band: Band,
+    ) {
+        if band == Band::Mapped && self.replacements.overlaps(&b.footprint) {
+            return;
+        }
+        let Some(mut placed) = placement.seat(source, &self.survey, roofs, b, band) else {
+            return;
+        };
+        if placed.band == Band::Mapped {
+            placed.style_mapped_house(source, &self.survey);
+            let family = source.kits.family(placed.kit);
+            self.survey.paint_skyline_roof(
+                &placed.building.footprint,
+                family.material(placed.building.material),
+            );
+        }
+        self.buildings.push(placed);
+    }
+
+    /// Draws a suburb's access lanes `seat.next.max(structures)..end` (numbered after its
+    /// structures) into the survey.
+    fn seat_access_lanes(
+        &mut self,
+        source: &SettlementSource,
+        basis: &timefly_core::region::frame::FrameBasis,
+        seat: &Seating,
+        roofs: &SurveyGround<f32>,
+        structures: usize,
+        end: usize,
+    ) {
+        let laid = &self.sites[seat.index].1;
+        for i in seat.next.max(structures)..end {
+            let path = &laid.paths[i - structures];
+            let region = |p| seat.carry.point(basis, p).map(DVec2::from);
+            for pair in path.points.windows(2) {
+                if let (Some(a), Some(b)) = (region(pair[0]), region(pair[1])) {
+                    crate::roads::access_lane(source, &mut self.survey, roofs, a, b, path.width_m);
+                }
+            }
+        }
     }
 
     /// Stands site `seat.index`'s playgrounds where a house of the site could stand (off mapped
@@ -2084,6 +2202,64 @@ mod mapped_neighbour_tests {
 mod stream_tests {
     use super::*;
     use timefly_core::deep_time::CalendarYear;
+
+    fn playground(x: f64, z: f64) -> Playground {
+        Playground {
+            park: timefly_core::settlement::layout::OrientedRect {
+                centre: [x, z],
+                half: [20., 15.],
+                yaw: 0.3,
+            },
+            lawn_m: 4.,
+            era: timefly_core::settlement::city::playgrounds::Era::Painted,
+            seed: 7,
+        }
+    }
+
+    /// A tile with no sites scans, lays out nothing, seats no field and is done; a job
+    /// indexing its mapped neighbours says so.
+    #[test]
+    fn a_job_reports_each_stage_it_passes() {
+        let source = crate::test_support::flat_source_at(0., 0., 30.);
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let mut job = TileJob::new(&source, key);
+        let mut stages = vec![job.stage()];
+        while !job.step(&source) {
+            stages.push(job.stage());
+        }
+        stages.push(job.stage());
+        stages.dedup();
+        assert_eq!(stages, ["scan", "layout", "field", "done"]);
+        job.stage = Stage::MappedNeighbours(Vec::new());
+        assert_eq!(job.stage(), "mapped building footprints");
+        assert_eq!(job.key(), key);
+    }
+
+    /// A mapped playground whose middle lies in the tile on clear ground stands there; one just
+    /// outside the tile keeps generated houses off its park but stands with its own tile; a far
+    /// one does neither.
+    #[test]
+    fn mapped_playgrounds_stand_in_their_own_tile_and_keep_houses_off_near_ones() {
+        let source = crate::test_support::flat_source_at(0., 0., 30.);
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let inside = playground(1_000., 1_000.);
+        let near = playground(-100., 1_000.);
+        let far = playground(-10_000., 1_000.);
+        assert!(
+            source
+                .mapped_playgrounds
+                .set(vec![inside, near, far])
+                .is_ok()
+        );
+        let mut job = TileJob::new(&source, key);
+        job.seat_mapped_playgrounds(&source);
+        assert_eq!(job.mapped_playgrounds, [inside]);
+        assert_eq!(job.playgrounds.len(), 1);
+        let ground = &job.survey.generated_only;
+        assert!(ground.overlaps(&inside.park));
+        assert!(ground.overlaps(&near.park));
+        assert!(!ground.overlaps(&far.park));
+    }
 
     #[test]
     fn houses_wait_for_rail_reservations_only_where_rails_cross_them() {

@@ -119,7 +119,7 @@ const LINES: &[Row] = &[
     since(
         &[Korea],
         date(1910, 8, 29),
-        Text("Korea · Japanese colonial rule"),
+        Text("Korea · Japanese occupation"),
     )
     .until(date(1945, 8, 15)),
     since(&[Korea], date(1945, 8, 15), Text("Korea"))
@@ -310,7 +310,7 @@ impl Area {
         } else if y >= date(1975, 11, 14) {
             "Western Sahara · transitional administration"
         } else if y >= 1934. {
-            "Western Sahara · Spanish colonial rule"
+            "Western Sahara · Spanish occupation"
         } else if y >= 1884. && (lat < 26. || y >= 1912.) {
             "Western Sahara · Spanish claim"
         } else {

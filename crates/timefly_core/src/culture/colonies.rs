@@ -1,0 +1,1231 @@
+//! Colonial occupations worldwide, until independence (Tony, 16 December
+//! 2026). A colony reads "<power> occupation" in the state's slot, close up
+//! and from high up, and the occupation names the year it began. Dates,
+//! scope and sources in data/culture/political/README.md.
+
+use super::territories::{Area, date};
+
+/// The present, when the survey's country records name a point's country.
+pub(super) const NOW: f64 = 2026.5;
+
+/// Who held a colony, from when, until when.
+type Rule = (&'static str, f64, f64);
+
+/// A present-day country, or a box of it, and who held it as a colony.
+type Colony = (&'static str, [f64; 4], &'static [Rule]);
+
+const ALL: [f64; 4] = [-180., -90., 180., 90.];
+
+const fn y(year: u16) -> f64 {
+    year as f64
+}
+
+/// Read in order: a box inside a country comes before the whole country.
+const COLONIES: &[Colony] = &[
+    // North Africa and the Horn.
+    (
+        "Algeria",
+        ALL,
+        &[("French", date(1830, 7, 5), date(1962, 7, 5))],
+    ),
+    (
+        "Tunisia",
+        ALL,
+        &[("French", date(1881, 5, 12), date(1956, 3, 20))],
+    ),
+    // The Spanish protectorate's northern zone, then the French one.
+    (
+        "Morocco",
+        [-6.1, 34.75, -1.9, 35.95],
+        &[("Spanish", date(1912, 11, 27), date(1956, 4, 7))],
+    ),
+    (
+        "Morocco",
+        ALL,
+        &[("French", date(1912, 3, 30), date(1956, 3, 2))],
+    ),
+    (
+        "Libya",
+        ALL,
+        &[
+            ("Italian", date(1911, 10, 5), date(1943, 1, 23)),
+            ("British", date(1943, 1, 23), date(1951, 12, 24)),
+        ],
+    ),
+    (
+        "Egypt",
+        ALL,
+        &[("British", date(1882, 9, 13), date(1922, 2, 28))],
+    ),
+    (
+        "Sudan",
+        ALL,
+        &[("British", date(1899, 1, 19), date(1956, 1, 1))],
+    ),
+    (
+        "South Sudan",
+        ALL,
+        &[("British", date(1899, 1, 19), date(1956, 1, 1))],
+    ),
+    (
+        "Eritrea",
+        ALL,
+        &[
+            ("Italian", date(1890, 1, 1), date(1941, 4, 1)),
+            ("British", date(1941, 4, 1), date(1952, 9, 15)),
+        ],
+    ),
+    (
+        "Ethiopia (1993-)",
+        ALL,
+        &[("Italian", date(1936, 5, 5), date(1941, 5, 5))],
+    ),
+    // British Somaliland in the north, Italian Somaliland in the south.
+    (
+        "Somalia",
+        [42.6, 8., 51.5, 11.6],
+        &[("British", date(1884, 7, 20), date(1960, 6, 26))],
+    ),
+    (
+        "Somalia",
+        ALL,
+        &[
+            ("Italian", date(1889, 2, 9), date(1941, 2, 25)),
+            ("British", date(1941, 2, 25), date(1950, 4, 1)),
+            ("Italian", date(1950, 4, 1), date(1960, 7, 1)),
+        ],
+    ),
+    (
+        "Djibouti",
+        ALL,
+        &[("French", date(1862, 3, 11), date(1977, 6, 27))],
+    ),
+    // West Africa.
+    (
+        "Mauritania",
+        ALL,
+        &[("French", date(1903, 12, 27), date(1960, 11, 28))],
+    ),
+    ("Senegal", ALL, &[("French", y(1659), date(1960, 8, 20))]),
+    (
+        "The Gambia",
+        ALL,
+        &[("British", date(1816, 4, 23), date(1965, 2, 18))],
+    ),
+    (
+        "Guinea-Bissau",
+        ALL,
+        &[("Portuguese", y(1588), date(1974, 9, 10))],
+    ),
+    ("Guinea", ALL, &[("French", y(1882), date(1958, 10, 2))]),
+    (
+        "Sierra Leone",
+        ALL,
+        &[("British", date(1808, 1, 1), date(1961, 4, 27))],
+    ),
+    (
+        "Ivory Coast",
+        ALL,
+        &[("French", date(1893, 3, 10), date(1960, 8, 7))],
+    ),
+    ("Ghana", ALL, &[("British", y(1821), date(1957, 3, 6))]),
+    (
+        "Togo",
+        ALL,
+        &[
+            ("German", date(1884, 7, 5), date(1914, 8, 26)),
+            ("French", date(1914, 8, 26), date(1960, 4, 27)),
+        ],
+    ),
+    (
+        "Benin",
+        ALL,
+        &[("French", date(1894, 1, 15), date(1960, 8, 1))],
+    ),
+    (
+        "Burkina Faso",
+        ALL,
+        &[("French", y(1896), date(1960, 8, 5))],
+    ),
+    (
+        "Mali",
+        ALL,
+        &[("French", date(1892, 8, 18), date(1960, 9, 22))],
+    ),
+    ("Niger", ALL, &[("French", y(1900), date(1960, 8, 3))]),
+    (
+        "Nigeria",
+        ALL,
+        &[("British", date(1861, 8, 6), date(1960, 10, 1))],
+    ),
+    // Central Africa.
+    (
+        "Cameroon",
+        ALL,
+        &[
+            ("German", date(1884, 7, 14), date(1916, 2, 18)),
+            ("French", date(1916, 2, 18), date(1960, 1, 1)),
+        ],
+    ),
+    (
+        "Chad",
+        ALL,
+        &[("French", date(1900, 4, 22), date(1960, 8, 11))],
+    ),
+    (
+        "Central African Republic",
+        ALL,
+        &[("French", y(1889), date(1960, 8, 13))],
+    ),
+    (
+        "Gabon",
+        ALL,
+        &[("French", date(1839, 2, 9), date(1960, 8, 17))],
+    ),
+    (
+        "Republic of the Congo",
+        ALL,
+        &[("French", date(1880, 9, 10), date(1960, 8, 15))],
+    ),
+    // Leopold II's Congo Free State, then the Belgian Congo.
+    (
+        "Democratic Republic of the Congo",
+        ALL,
+        &[("Belgian", date(1885, 7, 1), date(1960, 6, 30))],
+    ),
+    (
+        "Equatorial Guinea",
+        ALL,
+        &[("Spanish", y(1778), date(1968, 10, 12))],
+    ),
+    (
+        "São Tomé and Príncipe",
+        ALL,
+        &[("Portuguese", y(1493), date(1975, 7, 12))],
+    ),
+    (
+        "Cape Verde",
+        ALL,
+        &[("Portuguese", y(1462), date(1975, 7, 5))],
+    ),
+    (
+        "Angola",
+        ALL,
+        &[("Portuguese", y(1575), date(1975, 11, 11))],
+    ),
+    // East Africa.
+    (
+        "Kenya",
+        [39.55, -4.15, 39.75, -3.95],
+        &[
+            ("Portuguese", y(1593), date(1698, 12, 13)),
+            ("British", date(1888, 9, 3), date(1963, 12, 12)),
+        ],
+    ),
+    (
+        "Kenya",
+        ALL,
+        &[("British", date(1888, 9, 3), date(1963, 12, 12))],
+    ),
+    (
+        "Uganda",
+        ALL,
+        &[("British", date(1894, 6, 18), date(1962, 10, 9))],
+    ),
+    (
+        "Tanzania",
+        [39., -6.6, 40., -4.8],
+        &[("British", date(1890, 11, 4), date(1963, 12, 10))],
+    ),
+    (
+        "Tanzania",
+        ALL,
+        &[
+            ("German", date(1885, 2, 27), date(1916, 9, 4)),
+            ("British", date(1916, 9, 4), date(1961, 12, 9)),
+        ],
+    ),
+    (
+        "Rwanda",
+        ALL,
+        &[
+            ("German", y(1897), date(1916, 5, 6)),
+            ("Belgian", date(1916, 5, 6), date(1962, 7, 1)),
+        ],
+    ),
+    (
+        "Burundi",
+        ALL,
+        &[
+            ("German", y(1897), date(1916, 6, 17)),
+            ("Belgian", date(1916, 6, 17), date(1962, 7, 1)),
+        ],
+    ),
+    (
+        "Madagascar",
+        ALL,
+        &[("French", date(1895, 9, 30), date(1960, 6, 26))],
+    ),
+    (
+        "Comoros",
+        ALL,
+        &[("French", date(1841, 4, 25), date(1975, 7, 6))],
+    ),
+    (
+        "Mauritius",
+        ALL,
+        &[
+            ("Dutch", y(1638), y(1710)),
+            ("French", y(1715), date(1810, 12, 3)),
+            ("British", date(1810, 12, 3), date(1968, 3, 12)),
+        ],
+    ),
+    (
+        "Seychelles",
+        ALL,
+        &[
+            ("French", y(1770), date(1814, 5, 30)),
+            ("British", date(1814, 5, 30), date(1976, 6, 29)),
+        ],
+    ),
+    // Southern Africa.
+    ("Zambia", ALL, &[("British", y(1891), date(1964, 10, 24))]),
+    (
+        "Malawi",
+        ALL,
+        &[("British", date(1891, 5, 14), date(1964, 7, 6))],
+    ),
+    (
+        "Zimbabwe",
+        ALL,
+        &[
+            ("British", date(1890, 9, 12), date(1965, 11, 11)),
+            ("Rhodesian", date(1965, 11, 11), date(1980, 4, 18)),
+        ],
+    ),
+    (
+        "Mozambique",
+        ALL,
+        &[("Portuguese", y(1505), date(1975, 6, 25))],
+    ),
+    (
+        "Botswana",
+        ALL,
+        &[("British", date(1885, 3, 31), date(1966, 9, 30))],
+    ),
+    (
+        "Lesotho",
+        ALL,
+        &[("British", date(1868, 3, 12), date(1966, 10, 4))],
+    ),
+    ("Eswatini", ALL, &[("British", y(1903), date(1968, 9, 6))]),
+    (
+        "Namibia",
+        ALL,
+        &[
+            ("German", date(1884, 8, 7), date(1915, 7, 9)),
+            ("South African", date(1915, 7, 9), date(1990, 3, 21)),
+        ],
+    ),
+    // The western Cape from 1652; the Batavian Republic's Cape (1803–06)
+    // reads Dutch with the VOC's. Natal from 1843, the Boer republics from
+    // the British conquest of 1900, the rest of the Cape from 1806.
+    (
+        "South Africa",
+        [17.5, -34.9, 21., -31.5],
+        &[
+            ("Dutch", date(1652, 4, 6), date(1795, 9, 16)),
+            ("British", date(1795, 9, 16), date(1803, 2, 21)),
+            ("Dutch", date(1803, 2, 21), date(1806, 1, 18)),
+            ("British", date(1806, 1, 18), date(1910, 5, 31)),
+            ("South African", date(1910, 5, 31), date(1994, 4, 27)),
+        ],
+    ),
+    (
+        "South Africa",
+        [29., -31.1, 32.95, -26.8],
+        &[
+            ("British", date(1843, 5, 12), date(1910, 5, 31)),
+            ("South African", date(1910, 5, 31), date(1994, 4, 27)),
+        ],
+    ),
+    (
+        "South Africa",
+        [24.5, -30.7, 32.1, -22.1],
+        &[
+            ("British", date(1900, 6, 5), date(1910, 5, 31)),
+            ("South African", date(1910, 5, 31), date(1994, 4, 27)),
+        ],
+    ),
+    (
+        "South Africa",
+        ALL,
+        &[
+            ("British", date(1806, 1, 18), date(1910, 5, 31)),
+            ("South African", date(1910, 5, 31), date(1994, 4, 27)),
+        ],
+    ),
+    // West and South Asia.
+    (
+        "Palestine",
+        ALL,
+        &[("British", date(1917, 12, 9), date(1948, 5, 14))],
+    ),
+    (
+        "Israel",
+        ALL,
+        &[("British", date(1917, 12, 9), date(1948, 5, 14))],
+    ),
+    (
+        "Cyprus",
+        ALL,
+        &[("British", date(1878, 7, 4), date(1960, 8, 16))],
+    ),
+    (
+        "Malta",
+        ALL,
+        &[
+            ("French", date(1798, 6, 12), date(1800, 9, 5)),
+            ("British", date(1800, 9, 5), date(1964, 9, 21)),
+        ],
+    ),
+    (
+        "Syria",
+        ALL,
+        &[("French", date(1920, 7, 24), date(1946, 4, 17))],
+    ),
+    (
+        "Lebanon",
+        ALL,
+        &[("French", date(1920, 9, 1), date(1943, 11, 22))],
+    ),
+    (
+        "Iraq",
+        ALL,
+        &[("British", date(1917, 3, 11), date(1932, 10, 3))],
+    ),
+    (
+        "Jordan",
+        ALL,
+        &[("British", date(1921, 4, 11), date(1946, 5, 25))],
+    ),
+    // Aden and its protectorate.
+    (
+        "Yemen",
+        [43.3, 12., 53.2, 16.],
+        &[("British", date(1839, 1, 19), date(1967, 11, 30))],
+    ),
+    (
+        "Kuwait",
+        ALL,
+        &[("British", date(1899, 1, 23), date(1961, 6, 19))],
+    ),
+    ("Bahrain", ALL, &[("British", y(1861), date(1971, 8, 15))]),
+    (
+        "Qatar",
+        ALL,
+        &[("British", date(1916, 11, 3), date(1971, 9, 3))],
+    ),
+    (
+        "United Arab Emirates",
+        ALL,
+        &[("British", y(1820), date(1971, 12, 2))],
+    ),
+    // Portuguese and French India, Bombay and Madras, then British India.
+    (
+        "India",
+        [73.6, 14.85, 74.4, 15.85],
+        &[("Portuguese", date(1510, 11, 25), date(1961, 12, 19))],
+    ),
+    (
+        "India",
+        [72.75, 20.3, 72.95, 20.5],
+        &[("Portuguese", y(1559), date(1961, 12, 19))],
+    ),
+    (
+        "India",
+        [70.8, 20.65, 71.05, 20.78],
+        &[("Portuguese", y(1535), date(1961, 12, 19))],
+    ),
+    (
+        "India",
+        [79.7, 11.8, 79.9, 12.08],
+        &[("French", date(1674, 2, 4), date(1954, 11, 1))],
+    ),
+    (
+        "India",
+        [79.75, 10.85, 79.9, 11.],
+        &[("French", y(1739), date(1954, 11, 1))],
+    ),
+    (
+        "India",
+        [88.33, 22.83, 88.4, 22.89],
+        &[("French", y(1696), date(1950, 5, 2))],
+    ),
+    (
+        "India",
+        [75.5, 11.68, 75.57, 11.73],
+        &[("French", y(1721), date(1954, 11, 1))],
+    ),
+    (
+        "India",
+        [82.18, 16.7, 82.25, 16.76],
+        &[("French", y(1731), date(1954, 11, 1))],
+    ),
+    // Bombay island, then Salsette and Bassein to its north.
+    (
+        "India",
+        [72.78, 18.88, 72.9, 19.0],
+        &[
+            ("Portuguese", date(1534, 12, 23), date(1665, 2, 18)),
+            ("British", date(1665, 2, 18), date(1947, 8, 15)),
+        ],
+    ),
+    (
+        "India",
+        [72.75, 19.0, 73.1, 19.5],
+        &[
+            ("Portuguese", date(1534, 12, 23), date(1739, 5, 16)),
+            ("British", date(1774, 12, 28), date(1947, 8, 15)),
+        ],
+    ),
+    (
+        "India",
+        [80.1, 12.9, 80.35, 13.25],
+        &[("British", date(1639, 8, 22), date(1947, 8, 15))],
+    ),
+    (
+        "India",
+        ALL,
+        &[("British", date(1757, 6, 23), date(1947, 8, 15))],
+    ),
+    (
+        "Pakistan",
+        ALL,
+        &[("British", date(1843, 2, 17), date(1947, 8, 14))],
+    ),
+    (
+        "Bangladesh",
+        ALL,
+        &[("British", date(1757, 6, 23), date(1947, 8, 14))],
+    ),
+    (
+        "Sri Lanka",
+        ALL,
+        &[
+            ("Portuguese", y(1505), date(1658, 6, 24)),
+            ("Dutch", date(1658, 6, 24), date(1796, 2, 16)),
+            ("British", date(1796, 2, 16), date(1948, 2, 4)),
+        ],
+    ),
+    // East and Southeast Asia.
+    // Arakan and Tenasserim in 1826, Lower Burma in 1852, the rest in 1885.
+    (
+        "Myanmar",
+        [92.2, 17., 94.8, 21.5],
+        &[
+            ("British", date(1826, 2, 24), date(1942, 3, 8)),
+            ("Japanese", date(1942, 3, 8), date(1945, 5, 3)),
+            ("British", date(1945, 5, 3), date(1948, 1, 4)),
+        ],
+    ),
+    (
+        "Myanmar",
+        [97.3, 9.5, 99.7, 16.6],
+        &[
+            ("British", date(1826, 2, 24), date(1942, 3, 8)),
+            ("Japanese", date(1942, 3, 8), date(1945, 5, 3)),
+            ("British", date(1945, 5, 3), date(1948, 1, 4)),
+        ],
+    ),
+    (
+        "Myanmar",
+        [94., 15.5, 97.8, 19.5],
+        &[
+            ("British", date(1852, 12, 20), date(1942, 3, 8)),
+            ("Japanese", date(1942, 3, 8), date(1945, 5, 3)),
+            ("British", date(1945, 5, 3), date(1948, 1, 4)),
+        ],
+    ),
+    (
+        "Myanmar",
+        ALL,
+        &[
+            ("British", date(1885, 11, 28), date(1942, 3, 8)),
+            ("Japanese", date(1942, 3, 8), date(1945, 5, 3)),
+            ("British", date(1945, 5, 3), date(1948, 1, 4)),
+        ],
+    ),
+    (
+        "Malaysia",
+        [101.9, 1.9, 102.7, 2.6],
+        &[
+            ("Portuguese", date(1511, 8, 24), date(1641, 1, 14)),
+            ("Dutch", date(1641, 1, 14), date(1824, 3, 17)),
+            ("British", date(1824, 3, 17), date(1941, 12, 8)),
+            ("Japanese", date(1941, 12, 8), date(1945, 9, 12)),
+            ("British", date(1945, 9, 12), date(1957, 8, 31)),
+        ],
+    ),
+    // Sabah and Sarawak joined Malaysia in 1963.
+    (
+        "Malaysia",
+        [109., 0., 120., 8.],
+        &[
+            ("British", y(1841), date(1941, 12, 16)),
+            ("Japanese", date(1941, 12, 16), date(1945, 9, 12)),
+            ("British", date(1945, 9, 12), date(1963, 9, 16)),
+        ],
+    ),
+    (
+        "Malaysia",
+        ALL,
+        &[
+            ("British", date(1786, 8, 11), date(1941, 12, 8)),
+            ("Japanese", date(1941, 12, 8), date(1945, 9, 12)),
+            ("British", date(1945, 9, 12), date(1957, 8, 31)),
+        ],
+    ),
+    (
+        "Singapore",
+        ALL,
+        &[
+            ("British", date(1819, 2, 6), date(1942, 2, 15)),
+            ("Japanese", date(1942, 2, 15), date(1945, 9, 12)),
+            ("British", date(1945, 9, 12), date(1963, 9, 16)),
+        ],
+    ),
+    (
+        "Brunei",
+        ALL,
+        &[
+            ("British", date(1888, 9, 17), date(1941, 12, 16)),
+            ("Japanese", date(1941, 12, 16), date(1945, 6, 10)),
+            ("British", date(1945, 6, 10), date(1984, 1, 1)),
+        ],
+    ),
+    (
+        "Indonesia",
+        ALL,
+        &[
+            ("Dutch", date(1619, 5, 30), date(1811, 8, 26)),
+            ("British", date(1811, 8, 26), date(1816, 8, 19)),
+            ("Dutch", date(1816, 8, 19), date(1942, 3, 8)),
+            ("Japanese", date(1942, 3, 8), date(1945, 8, 17)),
+            ("Dutch", date(1945, 8, 17), date(1949, 12, 27)),
+        ],
+    ),
+    (
+        "East Timor",
+        ALL,
+        &[
+            ("Portuguese", y(1702), date(1942, 2, 20)),
+            ("Japanese", date(1942, 2, 20), date(1945, 9, 11)),
+            ("Portuguese", date(1945, 9, 11), date(1975, 11, 28)),
+        ],
+    ),
+    (
+        "Philippines",
+        ALL,
+        &[
+            ("Spanish", date(1565, 4, 27), date(1898, 8, 13)),
+            ("US", date(1898, 8, 13), date(1942, 1, 2)),
+            ("Japanese", date(1942, 1, 2), date(1945, 3, 3)),
+            ("US", date(1945, 3, 3), date(1946, 7, 4)),
+        ],
+    ),
+    // Cochinchina first, then Tonkin and Annam.
+    (
+        "Vietnam",
+        [104.3, 8., 107.7, 11.5],
+        &[
+            ("French", date(1862, 6, 5), date(1945, 3, 9)),
+            ("Japanese", date(1945, 3, 9), date(1945, 9, 23)),
+            ("French", date(1945, 9, 23), date(1954, 7, 21)),
+        ],
+    ),
+    (
+        "Vietnam",
+        ALL,
+        &[
+            ("French", date(1883, 8, 25), date(1945, 3, 9)),
+            ("Japanese", date(1945, 3, 9), date(1945, 9, 23)),
+            ("French", date(1945, 9, 23), date(1954, 7, 21)),
+        ],
+    ),
+    (
+        "Cambodia",
+        ALL,
+        &[("French", date(1863, 8, 11), date(1953, 11, 9))],
+    ),
+    (
+        "Laos",
+        ALL,
+        &[("French", date(1893, 10, 3), date(1953, 10, 22))],
+    ),
+    // Spanish Keelung and Tamsui, Dutch Formosa, then Japanese Taiwan.
+    (
+        "Republic of China",
+        [121.2, 24.9, 122.1, 25.4],
+        &[
+            ("Spanish", date(1626, 5, 12), date(1642, 8, 26)),
+            ("Japanese", date(1895, 6, 17), date(1945, 10, 25)),
+        ],
+    ),
+    (
+        "Republic of China",
+        [119.2, 21.8, 121., 23.7],
+        &[
+            ("Dutch", y(1624), date(1662, 2, 1)),
+            ("Japanese", date(1895, 6, 17), date(1945, 10, 25)),
+        ],
+    ),
+    (
+        "Republic of China",
+        ALL,
+        &[("Japanese", date(1895, 6, 17), date(1945, 10, 25))],
+    ),
+    (
+        "Hong Kong",
+        ALL,
+        &[
+            ("British", date(1841, 1, 26), date(1941, 12, 25)),
+            ("Japanese", date(1941, 12, 25), date(1945, 8, 30)),
+            ("British", date(1945, 8, 30), date(1997, 7, 1)),
+        ],
+    ),
+    ("Macao", ALL, &[("Portuguese", y(1557), date(1999, 12, 20))]),
+    // The Kwantung Leased Territory, then Manchukuo.
+    (
+        "People's Republic of China",
+        [120.9, 38.7, 122.4, 39.6],
+        &[
+            ("Russian", date(1898, 3, 27), date(1905, 9, 5)),
+            ("Japanese", date(1905, 9, 5), date(1945, 8, 22)),
+        ],
+    ),
+    (
+        "People's Republic of China",
+        [119., 38.7, 135.1, 53.6],
+        &[("Japanese", date(1931, 9, 18), date(1945, 8, 20))],
+    ),
+    // The Americas.
+    (
+        "Mexico",
+        ALL,
+        &[("Spanish", date(1521, 8, 13), date(1821, 9, 27))],
+    ),
+    (
+        "Guatemala",
+        ALL,
+        &[("Spanish", date(1524, 7, 25), date(1821, 9, 15))],
+    ),
+    (
+        "El Salvador",
+        ALL,
+        &[("Spanish", y(1525), date(1821, 9, 15))],
+    ),
+    ("Honduras", ALL, &[("Spanish", y(1524), date(1821, 9, 15))]),
+    ("Nicaragua", ALL, &[("Spanish", y(1524), date(1821, 9, 15))]),
+    (
+        "Costa Rica",
+        ALL,
+        &[("Spanish", y(1561), date(1821, 9, 15))],
+    ),
+    ("Panama", ALL, &[("Spanish", y(1510), date(1821, 11, 28))]),
+    (
+        "Belize",
+        ALL,
+        &[("British", date(1862, 5, 12), date(1981, 9, 21))],
+    ),
+    (
+        "Cuba",
+        ALL,
+        &[
+            ("Spanish", y(1511), date(1898, 12, 10)),
+            ("US", date(1898, 12, 10), date(1902, 5, 20)),
+        ],
+    ),
+    (
+        "Dominican Republic",
+        ALL,
+        &[
+            ("Spanish", y(1493), date(1795, 7, 22)),
+            ("French", date(1795, 7, 22), date(1809, 7, 9)),
+            ("Spanish", date(1809, 7, 9), date(1821, 12, 1)),
+            ("Haitian", date(1822, 2, 9), date(1844, 2, 27)),
+            ("Spanish", date(1861, 3, 18), date(1865, 7, 11)),
+            ("US", date(1916, 5, 15), date(1924, 7, 12)),
+        ],
+    ),
+    (
+        "Haiti",
+        ALL,
+        &[
+            ("Spanish", y(1493), date(1697, 9, 20)),
+            ("French", date(1697, 9, 20), date(1804, 1, 1)),
+            ("US", date(1915, 7, 28), date(1934, 8, 1)),
+        ],
+    ),
+    (
+        "Jamaica",
+        ALL,
+        &[
+            ("Spanish", y(1509), date(1655, 5, 10)),
+            ("British", date(1655, 5, 10), date(1962, 8, 6)),
+        ],
+    ),
+    (
+        "The Bahamas",
+        ALL,
+        &[("British", y(1718), date(1973, 7, 10))],
+    ),
+    (
+        "Barbados",
+        ALL,
+        &[("British", date(1627, 2, 17), date(1966, 11, 30))],
+    ),
+    (
+        "Trinidad and Tobago",
+        ALL,
+        &[
+            ("Spanish", y(1592), date(1797, 2, 18)),
+            ("British", date(1797, 2, 18), date(1962, 8, 31)),
+        ],
+    ),
+    (
+        "Grenada",
+        ALL,
+        &[
+            ("French", y(1649), date(1763, 2, 10)),
+            ("British", date(1763, 2, 10), date(1974, 2, 7)),
+        ],
+    ),
+    (
+        "Saint Lucia",
+        ALL,
+        &[
+            ("French", y(1651), date(1814, 5, 30)),
+            ("British", date(1814, 5, 30), date(1979, 2, 22)),
+        ],
+    ),
+    (
+        "Dominica",
+        ALL,
+        &[
+            ("French", y(1715), date(1763, 2, 10)),
+            ("British", date(1763, 2, 10), date(1978, 11, 3)),
+        ],
+    ),
+    (
+        "St Vincent and the Grenadines",
+        ALL,
+        &[("British", date(1763, 2, 10), date(1979, 10, 27))],
+    ),
+    (
+        "Antigua and Barbuda",
+        ALL,
+        &[("British", y(1632), date(1981, 11, 1))],
+    ),
+    (
+        "Saint Kitts and Nevis",
+        ALL,
+        &[("British", date(1623, 1, 28), date(1983, 9, 19))],
+    ),
+    (
+        "Guyana",
+        ALL,
+        &[
+            ("Dutch", y(1616), date(1814, 8, 13)),
+            ("British", date(1814, 8, 13), date(1966, 5, 26)),
+        ],
+    ),
+    (
+        "Suriname",
+        ALL,
+        &[("Dutch", date(1667, 2, 26), date(1975, 11, 25))],
+    ),
+    ("Venezuela", ALL, &[("Spanish", y(1522), date(1821, 6, 24))]),
+    ("Colombia", ALL, &[("Spanish", y(1525), date(1819, 8, 7))]),
+    (
+        "Ecuador",
+        ALL,
+        &[("Spanish", date(1534, 12, 6), date(1822, 5, 24))],
+    ),
+    (
+        "Peru",
+        ALL,
+        &[("Spanish", date(1532, 11, 16), date(1821, 7, 28))],
+    ),
+    ("Bolivia", ALL, &[("Spanish", y(1538), date(1825, 8, 6))]),
+    (
+        "Chile",
+        ALL,
+        &[("Spanish", date(1541, 2, 12), date(1818, 2, 12))],
+    ),
+    ("Argentina", ALL, &[("Spanish", y(1536), date(1810, 5, 25))]),
+    (
+        "Paraguay",
+        ALL,
+        &[("Spanish", date(1537, 8, 15), date(1811, 5, 15))],
+    ),
+    (
+        "Uruguay",
+        ALL,
+        &[
+            ("Spanish", date(1726, 12, 24), date(1814, 6, 23)),
+            ("Portuguese", date(1817, 1, 20), date(1822, 9, 7)),
+            ("Brazilian", date(1822, 9, 7), date(1828, 8, 27)),
+        ],
+    ),
+    // Dutch Brazil in the northeast.
+    (
+        "Brazil",
+        [-41., -11., -34.5, -3.],
+        &[
+            ("Portuguese", date(1532, 1, 22), date(1630, 2, 15)),
+            ("Dutch", date(1630, 2, 15), date(1654, 1, 26)),
+            ("Portuguese", date(1654, 1, 26), date(1822, 9, 7)),
+        ],
+    ),
+    (
+        "Brazil",
+        ALL,
+        &[("Portuguese", date(1532, 1, 22), date(1822, 9, 7))],
+    ),
+    // The Pacific.
+    (
+        "Fiji",
+        ALL,
+        &[("British", date(1874, 10, 10), date(1970, 10, 10))],
+    ),
+    (
+        "Samoa",
+        ALL,
+        &[
+            ("German", date(1900, 3, 1), date(1914, 8, 29)),
+            ("New Zealand", date(1914, 8, 29), date(1962, 1, 1)),
+        ],
+    ),
+    (
+        "Kingdom of Tonga",
+        ALL,
+        &[("British", date(1900, 5, 18), date(1970, 6, 4))],
+    ),
+    // German New Guinea in the north, British New Guinea in the south.
+    (
+        "Papua New Guinea",
+        [140.8, -8., 160., 0.],
+        &[
+            ("German", date(1884, 11, 3), date(1914, 9, 17)),
+            ("Australian", date(1914, 9, 17), date(1975, 9, 16)),
+        ],
+    ),
+    (
+        "Papua New Guinea",
+        ALL,
+        &[
+            ("British", date(1884, 11, 6), date(1906, 9, 1)),
+            ("Australian", date(1906, 9, 1), date(1975, 9, 16)),
+        ],
+    ),
+    (
+        "Vanuatu",
+        ALL,
+        &[("British and French", date(1906, 10, 20), date(1980, 7, 30))],
+    ),
+    ("Kiribati", ALL, &[("British", y(1892), date(1979, 7, 12))]),
+    ("Tuvalu", ALL, &[("British", y(1892), date(1978, 10, 1))]),
+    (
+        "Naoero",
+        ALL,
+        &[
+            ("German", y(1888), date(1914, 11, 6)),
+            ("Australian", date(1914, 11, 6), date(1968, 1, 31)),
+        ],
+    ),
+    (
+        "Marshall Islands",
+        ALL,
+        &[
+            ("German", y(1885), date(1914, 9, 29)),
+            ("Japanese", date(1914, 9, 29), date(1944, 2, 4)),
+            ("US", date(1944, 2, 4), date(1986, 10, 21)),
+        ],
+    ),
+    (
+        "Micronesia",
+        ALL,
+        &[
+            ("Spanish", y(1886), date(1899, 6, 30)),
+            ("German", date(1899, 6, 30), date(1914, 10, 7)),
+            ("Japanese", date(1914, 10, 7), date(1945, 9, 2)),
+            ("US", date(1945, 9, 2), date(1986, 11, 3)),
+        ],
+    ),
+    (
+        "Palau",
+        ALL,
+        &[
+            ("Spanish", y(1886), date(1899, 6, 30)),
+            ("German", date(1899, 6, 30), date(1914, 10, 7)),
+            ("Japanese", date(1914, 10, 7), date(1944, 11, 25)),
+            ("US", date(1944, 11, 25), date(1994, 10, 1)),
+        ],
+    ),
+];
+
+/// Where the survey has no present-day country record: the regional
+/// outlines, then boxes. Neighbours in a box share their colonial dates.
+fn outline_country(area: Option<Area>) -> Option<&'static str> {
+    Some(match area? {
+        Area::SouthAfrica
+        | Area::WesternCape
+        | Area::EasternCape
+        | Area::Gauteng
+        | Area::KwaZuluNatal => "South Africa",
+        Area::Lesotho => "Lesotho",
+        Area::Eswatini => "Eswatini",
+        Area::Zimbabwe => "Zimbabwe",
+        Area::Botswana => "Botswana",
+        Area::Mozambique => "Mozambique",
+        Area::Malawi => "Malawi",
+        Area::Zambia => "Zambia",
+        Area::Namibia => "Namibia",
+        Area::Kinshasa => "Democratic Republic of the Congo",
+        Area::Kampala => "Uganda",
+        Area::Mombasa => "Kenya",
+        Area::Asante => "Ghana",
+        Area::HongKong => "Hong Kong",
+        Area::Macao => "Macao",
+        Area::TimorLeste => "East Timor",
+        // The princely state of Jammu and Kashmir was not under direct
+        // British rule; its regional lines name the later occupations.
+        Area::JammuKashmir
+        | Area::Ladakh
+        | Area::Azad
+        | Area::Gilgit
+        | Area::Siachen
+        | Area::Shaksgam
+        | Area::AksaiChin => "Kashmir",
+        _ => return None,
+    })
+}
+
+const BOXES: &[(&str, [f64; 4])] = &[
+    ("Ecuador", [-92.1, -5.1, -75.2, 1.5]),
+    ("Colombia", [-79.1, -4.3, -66.8, 12.6]),
+    ("Peru", [-81.4, -18.4, -68.6, -0.03]),
+    ("Honduras", [-89.4, 12.9, -83.1, 16.6]),
+    ("Nicaragua", [-87.7, 10.7, -82.7, 15.1]),
+];
+
+fn inside([w, s, e, n]: [f64; 4], lon: f64, lat: f64) -> bool {
+    w <= lon && lon <= e && s <= lat && lat <= n
+}
+
+/// The colonial rule over a point at a year, if any.
+fn rule(country: &str, (lon, lat, year): (f64, f64, f64)) -> Option<&'static Rule> {
+    COLONIES
+        .iter()
+        .find(|(name, area, _)| *name == country && inside(*area, lon, lat))
+        .and_then(|(_, _, rules)| {
+            rules
+                .iter()
+                .find(|(_, from, until)| *from <= year && year < *until)
+        })
+}
+
+/// Protectorates the survey names by their own rulers' states.
+const FIRM: &[&str] = &[
+    "Egypt",
+    "Iraq",
+    "Jordan",
+    "Kuwait",
+    "Bahrain",
+    "Qatar",
+    "United Arab Emirates",
+    "Kingdom of Tonga",
+];
+
+/// Words that mark a colonial administration in the survey's names.
+const COLONIAL: &[&str] = &[
+    "Colon",
+    "colonial",
+    "Protectorate",
+    "protectorate",
+    "Raj",
+    "Overseas",
+    "Viceroyalty",
+    "Captaincy",
+    "Governorate",
+    "Company",
+    "Mandate",
+    "British",
+    "English",
+    "French",
+    "Spanish",
+    "Portuguese",
+    "Dutch",
+    "Batavian",
+    "Belgian",
+    "Congo Free State",
+    "German",
+    "Italian",
+    "Japanese",
+    "Danish",
+    "Swedish",
+    "Indies",
+    "Spain",
+    "Portugal",
+    "Algarves",
+    "Union of South Africa",
+    "Rhodesia",
+    "US Philippines",
+    "United States",
+    "Karafuto",
+    "Manchukuo",
+    "Kwantung",
+    "Kvantun",
+    "Leased Territory",
+    "Occupied",
+    "Occupation",
+];
+
+pub(super) fn colonial(name: &str) -> bool {
+    COLONIAL.iter().any(|word| name.contains(word))
+}
+
+/// The powers' own names above a colony, which the occupation replaces.
+const METROPOLES: &[&str] = &[
+    "British Empire",
+    "United Kingdom",
+    "French Colonial Empire",
+    "France",
+    "French Republic",
+    "Second French Empire",
+    "French State",
+    "Spanish Empire",
+    "Spain",
+    "Portuguese Empire",
+    "Portugal",
+    "Kingdom of the Netherlands",
+    "Dutch Empire",
+    "Belgian colonial empire",
+    "Belgium",
+    "German colonial empire",
+    "German Empire",
+    "Italian Empire",
+    "Kingdom of Italy",
+    "Empire of Japan",
+    "Japan",
+    "United States",
+    "Dutch East India Company",
+    "Batavian Republic",
+    "unrecognised government",
+];
+
+fn replaced(label: &str, power: &str) -> bool {
+    METROPOLES.contains(&label)
+        || (label.ends_with(" rule") && colonial(label))
+        || (label.starts_with(power) && label.ends_with(" administration"))
+}
+
+/// Name a colony's occupier in its line, from the survey's first colonial
+/// line at the point until independence. `country` names the present-day
+/// country; `surveyed` says whether a colonial survey record covered the
+/// point at some time from the given year.
+pub(super) fn with_power<'a>(
+    labels: Vec<String>,
+    country: impl FnOnce() -> Option<&'a str>,
+    area: Option<Area>,
+    (lon, lat, year): (f64, f64, f64),
+    surveyed: impl FnOnce(f64) -> bool,
+) -> Vec<String> {
+    if super::settler::says_who_holds(&labels) || labels.iter().any(|l| l.ends_with(" partition")) {
+        return labels;
+    }
+    let country = outline_country(area).or_else(country).or_else(|| {
+        BOXES
+            .iter()
+            .find(|(_, area)| inside(*area, lon, lat))
+            .map(|(name, _)| *name)
+    });
+    let Some(&(power, from, _)) = country.and_then(|c| rule(c, (lon, lat, year))) else {
+        return labels;
+    };
+    // A local state the survey still names, such as the Zulu Kingdom, is not
+    // yet occupied until a colonial line has covered the point.
+    let held = FIRM.contains(&country.unwrap_or_default())
+        || labels.is_empty()
+        || labels.iter().any(|l| colonial(l))
+        || surveyed(from);
+    if !held {
+        return labels;
+    }
+    let mut labels: Vec<String> = labels.into_iter().filter(|l| !replaced(l, power)).collect();
+    labels.push(format!("{power} occupation"));
+    labels
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_rule_ends_after_it_begins_and_rules_follow_in_order() {
+        for (country, _, rules) in COLONIES {
+            for (power, from, until) in *rules {
+                assert!(from < until, "{country} {power}");
+            }
+            for pair in rules.windows(2) {
+                assert!(
+                    pair[0].2 <= pair[1].1,
+                    "{country}: {} then {}",
+                    pair[0].0,
+                    pair[1].0
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_colony_reads_its_occupier_in_the_states_slot() {
+        let line = |labels: &[&str], country, place| {
+            with_power(
+                labels.iter().map(|s| s.to_string()).collect(),
+                || Some(country),
+                None,
+                place,
+                |_| false,
+            )
+        };
+        assert_eq!(
+            line(
+                &["French West Africa", "French Colonial Empire"],
+                "Senegal",
+                (-17.45, 14.69, 1910.)
+            ),
+            ["French West Africa", "French occupation"]
+        );
+        assert_eq!(
+            line(&["Senegal"], "Senegal", (-17.45, 14.69, 1970.)),
+            ["Senegal"]
+        );
+        // Empty survey years between colonial records still read occupied.
+        assert_eq!(
+            line(&[], "Colombia", (-74.07, 4.71, 1750.)),
+            ["Spanish occupation"]
+        );
+        // A kingdom the survey names before any colonial line is not occupied.
+        assert_eq!(
+            line(&["Asante Kingdom"], "Ghana", (-1.62, 6.69, 1850.)),
+            ["Asante Kingdom"]
+        );
+        assert_eq!(
+            line(&["Goa"], "India", (73.9, 15.5, 1700.)),
+            ["Goa"],
+            "a named place with no colonial word or record stays as it is"
+        );
+    }
+}

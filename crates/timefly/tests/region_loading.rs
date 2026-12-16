@@ -2446,6 +2446,22 @@ fn update_until(app: &mut App, what: &str, done: impl Fn(&App) -> bool) {
     }
 }
 
+/// Like [`update_until`], but puts the [`LoadClock`] back after every update, so each frame
+/// sees it at most one frame's step past where it stood and no load deadline can pass.
+fn update_with_load_clock_held(app: &mut App, what: &str, done: impl Fn(&App) -> bool) {
+    let held = app.world().resource::<LoadClock>().elapsed_s;
+    let deadline = Instant::now() + REGION_TIMEOUT;
+    while !done(app) {
+        app.update();
+        app.world_mut().resource_mut::<LoadClock>().elapsed_s = held;
+        assert!(
+            Instant::now() < deadline,
+            "{what}: not after {REGION_TIMEOUT:?}"
+        );
+        std::thread::sleep(Duration::from_millis(1));
+    }
+}
+
 fn ka(k: f64) -> YearsBp {
     YearsBp(k * 1000.0)
 }
@@ -3458,7 +3474,12 @@ fn replacing_a_running_pass_stops_it_before_the_next_starts() {
         HydroStatus::Running
     );
     request(&mut app, 0.0, 0.0, 21.0e3);
-    run_until(&mut app, RegionState::InRegion);
+    // The 21 ka pass on this big lattice can take longer than HYDRO_WAIT_MAX_S on a busy
+    // runner; the region would then generate without it. Hold the load clock so only the wall
+    // limit applies.
+    update_with_load_clock_held(&mut app, "the 21 ka region with its pass", |app| {
+        state(app) == RegionState::InRegion && !hydro_seen(app).generated().is_empty()
+    });
     assert_eq!(
         app.world().resource::<HydroCache>().status(YearsBp(0.0)),
         HydroStatus::Absent

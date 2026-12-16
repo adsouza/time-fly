@@ -322,48 +322,32 @@ fn grow(
     seed: u32,
     inside: Option<&[bool]>,
     secondary: Option<(f64, f64)>,
-    mut ground: impl FnMut(f64, f64) -> Ground,
+    ground: impl FnMut(f64, f64) -> Ground,
 ) -> Vec<u8> {
     let side = half * 2;
     let n = (side * side) as usize;
-    let mut cells = vec![0u8; n];
-    let mut kind: Vec<Option<Ground>> = vec![None; n];
+    let mut g = Growth {
+        cell_m,
+        half,
+        side,
+        seed,
+        inside,
+        kind: vec![None; n],
+        ground,
+    };
     let mut cost = vec![f64::INFINITY; n];
     let mut taken = Vec::with_capacity(cells_wanted);
     let mut heap = BinaryHeap::new();
-    let mut ground_of = |k: usize, kind: &mut Vec<Option<Ground>>| {
-        *kind[k].get_or_insert_with(|| {
-            let (x, z) = cell_centre(cell_m, half, k as u32 % side, k as u32 / side);
-            ground(x, z)
-        })
-    };
-    // Start from the centre's four cells; the growth itself finds dry ground near them.
-    for (i, j) in [
-        (half - 1, half - 1),
-        (half, half - 1),
-        (half - 1, half),
-        (half, half),
-    ] {
-        let k = (j * side + i) as usize;
+    for k in g.starts(secondary) {
         cost[k] = 0.0;
         heap.push(Reverse((0u64, k)));
     }
-    if let Some((x, z)) = secondary {
-        let i = (x / cell_m + f64::from(half)).floor() as i32;
-        let j = (z / cell_m + f64::from(half)).floor() as i32;
-        if (0..side as i32).contains(&i) && (0..side as i32).contains(&j) {
-            let k = j as usize * side as usize + i as usize;
-            cost[k] = 0.0;
-            heap.push(Reverse((0u64, k)));
-        }
-    }
     let mut done = vec![false; n];
     while let Some(Reverse((_, k))) = heap.pop() {
-        if done[k] {
+        if std::mem::replace(&mut done[k], true) {
             continue;
         }
-        done[k] = true;
-        let here = ground_of(k, &mut kind);
+        let here = g.ground_of(k);
         if matches!(here, Ground::Off) {
             continue;
         }
@@ -386,45 +370,16 @@ fn grow(
             (-1, 1),
             (-1, -1),
         ] {
-            let (ni, nj) = (i + di, j + dj);
-            if ni < 0 || nj < 0 || ni >= i64::from(side) || nj >= i64::from(side) {
+            let Some(m) = g.index(i + di, j + dj) else {
                 continue;
-            }
-            let m = (nj as u32 * side + ni as u32) as usize;
+            };
             if done[m] {
                 continue;
             }
-            let step = if di != 0 && dj != 0 {
-                std::f64::consts::SQRT_2
-            } else {
-                1.0
+            let Some(step) = g.step_cost(k, m, (i, j), (di, dj)) else {
+                continue;
             };
-            let (x, z) = cell_centre(cell_m, half, ni as u32, nj as u32);
-            // A diagonal step past a water cell crosses the water: a river one cell wide
-            // running diagonally leaves no dry gap at its corners.
-            let corner_wet = di != 0 && dj != 0 && {
-                let a = (j as u32 * side + ni as u32) as usize;
-                let b = (nj as u32 * side + i as u32) as usize;
-                matches!(ground_of(a, &mut kind), Ground::Water)
-                    || matches!(ground_of(b, &mut kind), Ground::Water)
-            };
-            let factor = match ground_of(m, &mut kind) {
-                Ground::Off => continue,
-                Ground::Water => WATER_FACTOR,
-                Ground::Dry { .. } if corner_wet => WATER_FACTOR,
-                Ground::Dry { slope, bank } => {
-                    let steep = 1.0 + f64::from((slope - MAX_BUILT_SLOPE).max(0.0)) * SLOPE_COST;
-                    let bank = if bank { BANK_FACTOR } else { 1.0 };
-                    steep * bank * (1.0 + EDGE_NOISE * edge_noise(seed, x, z))
-                }
-            };
-            // Within a traced wall the city fills its enclosure first; leaving it costs.
-            let walled = inside.map_or(1.0, |inside| match (inside[k], inside[m]) {
-                (_, true) => INSIDE_WALL_FACTOR,
-                (true, false) => LEAVE_WALL_FACTOR,
-                (false, false) => 1.0,
-            });
-            let c = cost[k] + step * factor * walled;
+            let c = cost[k] + step;
             if c < cost[m] {
                 cost[m] = c;
                 // Costs are positive, so their bits order as the values do.
@@ -432,6 +387,7 @@ fn grow(
             }
         }
     }
+    let mut cells = vec![0u8; n];
     let total = taken.len().max(1) as f64;
     for (rank, &k) in taken.iter().enumerate() {
         cells[k] = (255.0 * (1.0 - rank as f64 / total))
@@ -439,6 +395,101 @@ fn grow(
             .clamp(1.0, 255.0) as u8;
     }
     cells
+}
+
+/// A growing footprint's grid ([`grow`]): each cell's ground, read once when first needed.
+struct Growth<'i, G> {
+    cell_m: f64,
+    half: u32,
+    side: u32,
+    seed: u32,
+    inside: Option<&'i [bool]>,
+    kind: Vec<Option<Ground>>,
+    ground: G,
+}
+
+impl<G: FnMut(f64, f64) -> Ground> Growth<'_, G> {
+    fn ground_of(&mut self, k: usize) -> Ground {
+        let (cell_m, half, side) = (self.cell_m, self.half, self.side);
+        let ground = &mut self.ground;
+        *self.kind[k].get_or_insert_with(|| {
+            let (x, z) = cell_centre(cell_m, half, k as u32 % side, k as u32 / side);
+            ground(x, z)
+        })
+    }
+
+    /// The cell at column `i`, row `j`, if on the grid.
+    fn index(&self, i: i64, j: i64) -> Option<usize> {
+        let side = i64::from(self.side);
+        ((0..side).contains(&i) && (0..side).contains(&j)).then(|| (j * side + i) as usize)
+    }
+
+    /// The cells growth starts from: the centre's four (the growth itself finds dry ground
+    /// near them), and a secondary centre's on the grid.
+    fn starts(&self, secondary: Option<(f64, f64)>) -> Vec<usize> {
+        let (half, side) = (self.half, self.side);
+        let mut starts: Vec<usize> = [
+            (half - 1, half - 1),
+            (half, half - 1),
+            (half - 1, half),
+            (half, half),
+        ]
+        .into_iter()
+        .map(|(i, j)| (j * side + i) as usize)
+        .collect();
+        if let Some((x, z)) = secondary {
+            let i = (x / self.cell_m + f64::from(half)).floor() as i64;
+            let j = (z / self.cell_m + f64::from(half)).floor() as i64;
+            starts.extend(self.index(i, j));
+        }
+        starts
+    }
+
+    /// The cost of a step from cell `k` at `(i, j)` to its neighbour `m` at `(i + di, j + dj)`;
+    /// `None` where `m` lies off the land the city may take.
+    fn step_cost(
+        &mut self,
+        k: usize,
+        m: usize,
+        (i, j): (i64, i64),
+        (di, dj): (i64, i64),
+    ) -> Option<f64> {
+        let diagonal = di != 0 && dj != 0;
+        let step = if diagonal {
+            std::f64::consts::SQRT_2
+        } else {
+            1.0
+        };
+        let (ni, nj) = (i + di, j + dj);
+        let (x, z) = cell_centre(self.cell_m, self.half, ni as u32, nj as u32);
+        // A diagonal step past a water cell crosses the water: a river one cell wide running
+        // diagonally leaves no dry gap at its corners.
+        let side = i64::from(self.side);
+        let corner_wet = diagonal && {
+            let a = (j * side + ni) as usize;
+            let b = (nj * side + i) as usize;
+            matches!(self.ground_of(a), Ground::Water) || matches!(self.ground_of(b), Ground::Water)
+        };
+        let factor = match self.ground_of(m) {
+            Ground::Off => return None,
+            Ground::Water => WATER_FACTOR,
+            Ground::Dry { .. } if corner_wet => WATER_FACTOR,
+            Ground::Dry { slope, bank } => {
+                let steep = 1.0 + f64::from((slope - MAX_BUILT_SLOPE).max(0.0)) * SLOPE_COST;
+                let bank = if bank { BANK_FACTOR } else { 1.0 };
+                steep * bank * (1.0 + EDGE_NOISE * edge_noise(self.seed, x, z))
+            }
+        };
+        // Within a traced wall the city fills its enclosure first; leaving it costs.
+        let walled = self
+            .inside
+            .map_or(1.0, |inside| match (inside[k], inside[m]) {
+                (_, true) => INSIDE_WALL_FACTOR,
+                (true, false) => LEAVE_WALL_FACTOR,
+                (false, false) => 1.0,
+            });
+        Some(step * factor * walled)
+    }
 }
 
 /// A planned capital's rectangle (module docs) of `cells_wanted` hectares: its dry cells, with

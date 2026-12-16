@@ -28,6 +28,50 @@ fn group(kind: usize) -> Option<(usize, usize, f64)> {
         _ => return None,
     })
 }
+/// A herd being gathered round its leader at `at`: its model, animal, the leader's heading and
+/// the gap kept between members.
+struct Herd {
+    kind: usize,
+    animal: Option<modern::Animal>,
+    at: DVec3,
+    yaw: f32,
+    gap: f64,
+}
+
+impl Herd {
+    /// Whether `pos` keeps the gap from every member `taken`.
+    fn free(&self, taken: &[DVec2], pos: DVec2) -> bool {
+        taken
+            .iter()
+            .all(|p| pos.distance_squared(*p) > self.gap * self.gap)
+    }
+}
+
+/// The scale of a herd's next member, `count` being stood already: an elephant's first calf,
+/// a lion's, roo's, zebra's or llama's second young, else an adult of a little varying size.
+fn member_scale(animal: Option<modern::Animal>, count: usize, id: u32) -> f32 {
+    if animal == Some(Elephant) && count == 1 {
+        0.53
+    } else if count == 2 && matches!(animal, Some(Lion | Roo | Zebra | Llama)) {
+        0.65
+    } else {
+        0.84 + (id % 151) as f32 * 0.001
+    }
+}
+
+/// Half an adult's footprint (m, along and across its heading), which must stand level.
+fn half_footprint(animal: Option<modern::Animal>) -> (f64, f64) {
+    match animal {
+        Some(Penguin) => (0.21, 0.19),
+        Some(Elephant) => (1.34, 0.76),
+        Some(Walrus) => (1.46, 0.57),
+        Some(Llama) => (0.47, 0.21),
+        Some(Roo) => (0.62, 0.32),
+        Some(Zebra | Lion | Giraffe) => (0.77, 0.4),
+        _ => (1.21, 0.66),
+    }
+}
+
 pub fn mix(mut n: u32) -> u32 {
     n = (n ^ (n >> 16)).wrapping_mul(0x7feb352d);
     n = (n ^ (n >> 15)).wrapping_mul(0x846ca68b);
@@ -56,88 +100,104 @@ impl Habitat<'_> {
             .checked_sub(modern::BASE)
             .and_then(|i| modern::ALL.get(i))
             .copied();
+        let herd = Herd {
+            kind,
+            animal,
+            at,
+            yaw,
+            gap,
+        };
         let mut out = Vec::with_capacity(n - 1);
         let mut taken = vec![at.xz()];
-        let polar = matches!(animal, Some(Penguin | Walrus));
         for i in 1..=n * 6 {
             if taken.len() >= n {
                 break;
             }
             let id = mix(seed.wrapping_add(i as u32));
-            let free = |pos: DVec2| taken.iter().all(|p| pos.distance_squared(*p) > gap * gap);
-            if animal == Some(Giraffe)
-                && i <= 4
-                && let Some((p, heading)) = modern::browse(
-                    Giraffe,
-                    self.view,
-                    self.forest,
-                    self.centre,
-                    self.trees,
-                    |x, z| {
-                        let pos = DVec2::new(x, z);
-                        !free(pos)
-                            || pos.distance_squared(at.xz()) > 19. * 19.
-                            || (self.cleared)(x, z)
-                    },
-                )
-            {
-                taken.push(p.xz());
-                out.push((kind, p, heading, 1., id));
-                continue;
-            }
-            // A companion can stand watch when there isn't a second reachable crown.
-            let angle = f64::from(yaw) + 2.399963 * i as f64 + f64::from(id % 100) * 0.004;
-            let distance = gap * (1.08 + ((i - 1) as f64 * 0.31).sqrt() * 0.64);
-            let p = at.xz() + DVec2::from_angle(angle) * distance;
-            if (p - self.centre).abs().max_element() > class_tile_m(SizeClass::Shrub) * 0.5 - 5.
-                || !free(p)
-            {
-                continue;
-            }
-            let h = self.ground(p);
-            if !self.dry(p, h) || (!polar && near_drawn_water(self.view.grid, p.x, p.y)) {
-                continue;
-            }
-            let heading = yaw + ((id >> 8) % 1000) as f32 * 0.0024 - 1.2;
-            let axis = (Quat::from_rotation_y(heading) * Vec3::X).as_dvec3().xz();
-            if clearance(p, axis, kind, self.trees) < 1.6 {
-                continue;
-            }
-            let scale = if animal == Some(Elephant) && taken.len() == 1 {
-                0.53
-            } else if taken.len() == 2 && matches!(animal, Some(Lion | Roo | Zebra | Llama)) {
-                0.65
+            let member = if animal == Some(Giraffe) && i <= 4 {
+                self.browsing(&herd, &taken, id)
             } else {
-                0.84 + (id % 151) as f32 * 0.001
+                None
             };
-            let (x, z) = match animal {
-                Some(Penguin) => (0.21, 0.19),
-                Some(Elephant) => (1.34, 0.76),
-                Some(Walrus) => (1.46, 0.57),
-                Some(Llama) => (0.47, 0.21),
-                Some(Roo) => (0.62, 0.32),
-                Some(Zebra | Lion | Giraffe) => (0.77, 0.4),
-                _ => (1.21, 0.66),
-            };
-            if ![-x, x].into_iter().all(|a| {
-                [-z, z].into_iter().all(|b| {
-                    let point = p + (axis * a + axis.perp() * b) * f64::from(scale);
-                    let y = self.ground(point);
-                    (y - h).abs() < 0.1 * f64::from(scale) && self.dry(point, y)
-                })
-            }) {
-                continue;
+            if let Some(m) = member.or_else(|| self.companion(&herd, &taken, i, id)) {
+                taken.push(m.1.xz());
+                out.push(m);
             }
-            let model = match animal {
-                Some(Lion) => LIONESS,
-                Some(Zebra) if id & 4 != 0 => drinking::BASE + 1,
-                _ => kind,
-            };
-            taken.push(p);
-            out.push((model, DVec3::new(p.x, h, p.y), heading, scale, id));
         }
         out
     }
+
+    /// A giraffe browsing a reachable crown within 19 m of the leader, clear of the others.
+    fn browsing(
+        &self,
+        herd: &Herd,
+        taken: &[DVec2],
+        id: u32,
+    ) -> Option<(usize, DVec3, f32, f32, u32)> {
+        let (p, heading) = modern::browse(
+            Giraffe,
+            self.view,
+            self.forest,
+            self.centre,
+            self.trees,
+            |x, z| {
+                let pos = DVec2::new(x, z);
+                !herd.free(taken, pos)
+                    || pos.distance_squared(herd.at.xz()) > 19. * 19.
+                    || (self.cleared)(x, z)
+            },
+        )?;
+        Some((herd.kind, p, heading, 1., id))
+    }
+
+    /// The `i`th try at a companion on a spiral round the leader: in the tile, clear of the
+    /// others, on dry level ground (penguins and walruses may stand by water) with room ahead.
+    /// A companion can stand watch when there isn't a second reachable crown.
+    fn companion(
+        &self,
+        herd: &Herd,
+        taken: &[DVec2],
+        i: usize,
+        id: u32,
+    ) -> Option<(usize, DVec3, f32, f32, u32)> {
+        let angle = f64::from(herd.yaw) + 2.399963 * i as f64 + f64::from(id % 100) * 0.004;
+        let distance = herd.gap * (1.08 + ((i - 1) as f64 * 0.31).sqrt() * 0.64);
+        let p = herd.at.xz() + DVec2::from_angle(angle) * distance;
+        if (p - self.centre).abs().max_element() > class_tile_m(SizeClass::Shrub) * 0.5 - 5.
+            || !herd.free(taken, p)
+        {
+            return None;
+        }
+        let h = self.ground(p);
+        let polar = matches!(herd.animal, Some(Penguin | Walrus));
+        if !self.dry(p, h) || (!polar && near_drawn_water(self.view.grid, p.x, p.y)) {
+            return None;
+        }
+        let heading = herd.yaw + ((id >> 8) % 1000) as f32 * 0.0024 - 1.2;
+        let axis = (Quat::from_rotation_y(heading) * Vec3::X).as_dvec3().xz();
+        if clearance(p, axis, herd.kind, self.trees) < 1.6 {
+            return None;
+        }
+        let scale = member_scale(herd.animal, taken.len(), id);
+        let (x, z) = half_footprint(herd.animal);
+        let level = [-x, x].into_iter().all(|a| {
+            [-z, z].into_iter().all(|b| {
+                let point = p + (axis * a + axis.perp() * b) * f64::from(scale);
+                let y = self.ground(point);
+                (y - h).abs() < 0.1 * f64::from(scale) && self.dry(point, y)
+            })
+        });
+        if !level {
+            return None;
+        }
+        let model = match herd.animal {
+            Some(Lion) => LIONESS,
+            Some(Zebra) if id & 4 != 0 => drinking::BASE + 1,
+            _ => herd.kind,
+        };
+        Some((model, DVec3::new(p.x, h, p.y), heading, scale, id))
+    }
+
     pub fn bamboo(&self, at: DVec3, yaw: f32, seed: u32) -> Vec<(DVec3, f32, f32)> {
         let mut clumps = Vec::new();
         for i in 0..12 {
@@ -264,5 +324,40 @@ mod tests {
             f.water_level_m_mut().fill(5.);
         }
         assert!(mangroves::sites(&fixture(&v.land()), 42).is_empty());
+    }
+
+    /// A panda's bamboo: up to five clumps round it on dry level ground in its tile, none
+    /// against a tree trunk.
+    #[test]
+    fn bamboo_clumps_stand_round_a_panda_off_the_trunks() {
+        let mut v = bank(120., 0., false);
+        let g = std::sync::Arc::get_mut(&mut v.grid).unwrap();
+        for f in [&mut g.inner, &mut g.apron] {
+            f.water_level_m_mut().fill(50.);
+        }
+        let land = v.land();
+        let at = DVec3::Y * 120.;
+        let clumps = fixture(&land).bamboo(at, 0.4, 9);
+        assert_eq!(clumps.len(), 5);
+        for (p, _, scale) in &clumps {
+            assert!(p.xz().length() < 6.5 && (p.y - 120.).abs() < 1e-3, "{p}");
+            assert!((0.7..1.25).contains(scale));
+        }
+        let trunks: Vec<(DVec2, f64)> = clumps.iter().map(|(p, ..)| (p.xz(), 0.5)).collect();
+        let h = Habitat {
+            trees: &trunks,
+            ..fixture(&land)
+        };
+        let moved = h.bamboo(at, 0.4, 9);
+        assert!(
+            moved
+                .iter()
+                .all(|(p, ..)| !clumps.iter().any(|(q, ..)| q == p))
+        );
+        let flooded = Habitat {
+            cleared: &|_, _| true,
+            ..fixture(&land)
+        };
+        assert!(flooded.bamboo(at, 0.4, 9).is_empty());
     }
 }

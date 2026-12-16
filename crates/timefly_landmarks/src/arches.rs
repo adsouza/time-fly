@@ -132,6 +132,11 @@ pub fn rail_profile(params: &ArchBridge, seat: &Seat) -> Option<impl Fn(f32) -> 
 }
 
 impl Arch {
+    /// A point on the arch at `x` along it (before its shift), height `y` and `z` across.
+    fn point(&self, x: f32, y: f32, z: f32) -> Vec3 {
+        Vec3::new(x + self.shift, y, z)
+    }
+
     fn from_params(params: &ArchBridge, seat: &Seat) -> Option<Arch> {
         let [bearing, bottom_crown, top_crown, end_depth] = params.arch_m;
         let [pl, pw, ph] = params.pylon_m;
@@ -342,15 +347,39 @@ pub fn arch_bridge(params: &ArchBridge, seat: &Seat, lod: Lod) -> Option<Model> 
 }
 
 fn arch(m: &mut Model, a: &Arch, lod: Lod) {
-    let s = a.shift;
-    let xs = a.panel_xs();
-    let paint = m.part(a.paint);
     let (web_r, brace_r) = match lod {
         Lod::Full => (0.45, 0.35),
         Lod::Mid => (0.6, 0.5),
         Lod::Far => (1.2, 0.0),
     };
-    let point = |x: f32, y: f32, z: f32| Vec3::new(x + s, y, z);
+    trusses(m, a, lod, web_r);
+    if lod != Lod::Far {
+        bracing(m, a, lod, brace_r);
+    }
+    // The hangers from the bottom chord down to the deck, and the posts up from it to the
+    // deck where the arch dips below.
+    if a.deck && lod != Lod::Far {
+        let paint = m.part(a.paint);
+        for (x0, x1) in hangers(a) {
+            for &z in &a.trusses {
+                wire(
+                    paint,
+                    a.point(x0, x1.0, z),
+                    a.point(x0, x1.1, z),
+                    web_r * 0.8,
+                );
+            }
+        }
+    }
+    if a.built > 0.0 && a.built < 1.0 {
+        construction(m, a);
+    }
+}
+
+/// Each truss's chords, posts and (nearer than far) diagonals, panel by panel.
+fn trusses(m: &mut Model, a: &Arch, lod: Lod, web_r: f32) {
+    let xs = a.panel_xs();
+    let paint = m.part(a.paint);
     for &z in &a.trusses {
         for (i, w) in xs.windows(2).enumerate() {
             let (x0, x1) = (w[0], w[1]);
@@ -360,8 +389,8 @@ fn arch(m: &mut Model, a: &Arch, lod: Lod) {
             for f in [Arch::bottom, Arch::top] {
                 chord_piece(
                     paint,
-                    Vec2::new(x0 + s, f(a, x0)),
-                    Vec2::new(x1 + s, f(a, x1)),
+                    Vec2::new(x0 + a.shift, f(a, x0)),
+                    Vec2::new(x1 + a.shift, f(a, x1)),
                     z,
                     a.chord,
                 );
@@ -378,8 +407,8 @@ fn arch(m: &mut Model, a: &Arch, lod: Lod) {
                 let h = a.chord.y / 2.0;
                 wire(
                     paint,
-                    point(x, a.bottom(x) + h, z),
-                    point(x, a.top(x) - h, z),
+                    a.point(x, a.bottom(x) + h, z),
+                    a.point(x, a.top(x) - h, z),
                     web_r,
                 );
             }
@@ -390,106 +419,103 @@ fn arch(m: &mut Model, a: &Arch, lod: Lod) {
             let (from, to) = if outer_first { (x0, x1) } else { (x1, x0) };
             wire(
                 paint,
-                point(from, a.top(from), z),
-                point(to, a.bottom(to), z),
+                a.point(from, a.top(from), z),
+                a.point(to, a.bottom(to), z),
                 web_r,
             );
         }
     }
-    // The bracing between the trusses: a strut across the top chords at each panel point,
-    // and at full detail crossed diagonals over the top chords and under the bottom chords
-    // where they clear the deck.
+}
+
+/// The bracing between the trusses: a strut across the top chords at each panel point, and at
+/// full detail crossed diagonals over the top chords and under the bottom chords where they
+/// clear the deck.
+fn bracing(m: &mut Model, a: &Arch, lod: Lod, brace_r: f32) {
+    let xs = a.panel_xs();
+    let paint = m.part(a.paint);
     let [z0, z1] = a.trusses;
     let clear = |x: f32| {
         a.bottom(x) - a.chord.y > a.road + OPENING_M
             || a.bottom(x) + a.chord.y < a.road - a.deck_depth
     };
-    if lod != Lod::Far {
-        for w in xs.windows(2) {
-            let (x0, x1) = (w[0], w[1]);
-            if !a.panel_built(x0, x1) {
-                continue;
-            }
-            for x in [x0, x1] {
+    for w in xs.windows(2) {
+        let (x0, x1) = (w[0], w[1]);
+        if !a.panel_built(x0, x1) {
+            continue;
+        }
+        for x in [x0, x1] {
+            wire(
+                paint,
+                a.point(x, a.top(x), z0),
+                a.point(x, a.top(x), z1),
+                brace_r,
+            );
+        }
+        if lod != Lod::Full {
+            continue;
+        }
+        for (za, zb) in [(z0, z1), (z1, z0)] {
+            wire(
+                paint,
+                a.point(x0, a.top(x0), za),
+                a.point(x1, a.top(x1), zb),
+                brace_r,
+            );
+            if clear(x0) && clear(x1) {
                 wire(
                     paint,
-                    point(x, a.top(x), z0),
-                    point(x, a.top(x), z1),
+                    a.point(x0, a.bottom(x0), za),
+                    a.point(x1, a.bottom(x1), zb),
                     brace_r,
                 );
             }
-            if lod != Lod::Full {
-                continue;
-            }
-            for (za, zb) in [(z0, z1), (z1, z0)] {
+        }
+    }
+}
+
+/// While the arch is open: the tie-back cables holding each half to its pylon's base, and a
+/// creeper crane on each half's tip.
+fn construction(m: &mut Model, a: &Arch) {
+    let xs = a.panel_xs();
+    let [z0, z1] = a.trusses;
+    let tip = xs
+        .windows(2)
+        .rev()
+        .find(|w| w[1] <= 0.0 && a.panel_built(w[0], w[1]))
+        .map(|w| w[1]);
+    let (inner, _) = a.pylon_faces();
+    let base_top = a.road - a.deck_depth;
+    let cables = m.part(a.paint);
+    for dir in [-1.0f32, 1.0] {
+        let end = dir * a.half;
+        for &z in &a.trusses {
+            for dz in [-0.6f32, 0.6] {
                 wire(
-                    paint,
-                    point(x0, a.top(x0), za),
-                    point(x1, a.top(x1), zb),
-                    brace_r,
+                    cables,
+                    a.point(end, a.top(end), z + dz),
+                    a.point(dir * inner, base_top, z + dz),
+                    0.35,
                 );
-                if clear(x0) && clear(x1) {
-                    wire(
-                        paint,
-                        point(x0, a.bottom(x0), za),
-                        point(x1, a.bottom(x1), zb),
-                        brace_r,
-                    );
-                }
             }
         }
     }
-    // The hangers from the bottom chord down to the deck, and the posts up from it to the
-    // deck where the arch dips below.
-    if a.deck && lod != Lod::Far {
-        for (x0, x1) in hangers(a) {
-            for &z in &a.trusses {
-                wire(paint, point(x0, x1.0, z), point(x0, x1.1, z), web_r * 0.8);
-            }
-        }
-    }
-    // While the arch is open: the tie-back cables holding each half to its pylon's base, and
-    // a creeper crane on each half's tip.
-    if a.built > 0.0 && a.built < 1.0 {
-        let tip = xs
-            .windows(2)
-            .rev()
-            .find(|w| w[1] <= 0.0 && a.panel_built(w[0], w[1]))
-            .map(|w| w[1]);
-        let (inner, _) = a.pylon_faces();
-        let base_top = a.road - a.deck_depth;
-        let cables = m.part(a.paint);
-        for dir in [-1.0f32, 1.0] {
-            let end = dir * a.half;
-            for &z in &a.trusses {
-                for dz in [-0.6f32, 0.6] {
-                    wire(
-                        cables,
-                        point(end, a.top(end), z + dz),
-                        point(dir * inner, base_top, z + dz),
-                        0.35,
-                    );
-                }
-            }
-        }
-        if let Some(t) = tip {
-            let crane = m.part(CRANE);
-            for x in [t, -t] {
-                let inward = -x.signum();
-                let y = a.top(x) + a.chord.y / 2.0;
-                let back = x - inward * CRANE_M.x;
-                block(
-                    crane,
-                    Vec3::new(back.min(x) + s, y, z0 - CRANE_M.z),
-                    Vec3::new(back.max(x) + s, y + CRANE_M.y, z1 + CRANE_M.z),
-                );
-                wire(
-                    crane,
-                    point(x, y + CRANE_M.y, 0.0),
-                    point(x + inward * JIB_M, y + CRANE_M.y + 0.4 * JIB_M, 0.0),
-                    0.5,
-                );
-            }
+    if let Some(t) = tip {
+        let crane = m.part(CRANE);
+        for x in [t, -t] {
+            let inward = -x.signum();
+            let y = a.top(x) + a.chord.y / 2.0;
+            let back = x - inward * CRANE_M.x;
+            block(
+                crane,
+                Vec3::new(back.min(x) + a.shift, y, z0 - CRANE_M.z),
+                Vec3::new(back.max(x) + a.shift, y + CRANE_M.y, z1 + CRANE_M.z),
+            );
+            wire(
+                crane,
+                a.point(x, y + CRANE_M.y, 0.0),
+                a.point(x + inward * JIB_M, y + CRANE_M.y + 0.4 * JIB_M, 0.0),
+                0.5,
+            );
         }
     }
 }

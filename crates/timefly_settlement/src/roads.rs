@@ -246,7 +246,80 @@ fn outside_modern(a: DVec2, b: DVec2, geo: &impl Fn(DVec2) -> DVec2) -> Vec<(DVe
         .map(|t| (a.lerp(b, t[0]), a.lerp(b, t[1])))
         .collect()
 }
+/// One clipped segment of a road to project: its ends, direction, paint, the tile's bounds
+/// (min, max) and its clearance.
+struct Segment {
+    ends: [DVec2; 2],
+    axis: DVec2,
+    colour: [u8; 3],
+    bounds: [DVec2; 2],
+    clearance: Clearance,
+}
+
+/// Whether the `prior` survey already holds the segment `a`–`b`: it covers the centreline
+/// along the segment, in either direction. A crossing is not a duplicate.
+fn duplicates(
+    prior: Option<&timefly_core::settlement::city::survey::SurveyGround>,
+    a: DVec2,
+    b: DVec2,
+) -> bool {
+    prior.is_some_and(|ground| {
+        !ground.is_empty()
+            && [0.1, 0.5, 0.9].into_iter().all(|t| {
+                let p = a.lerp(b, t);
+                ground.near(p.x, p.y, 0.01)
+            })
+    })
+}
+
 impl Road {
+    /// The road's paint in `year`: conjectural, by surface, a path, or a plain road before or
+    /// after 1850.
+    fn colour(&self, year: f64) -> [u8; 3] {
+        match (self.surface, self.path, self.conjectural) {
+            (_, _, 1) => [153, 136, 105],
+            (1, _, _) => [91, 91, 89],
+            (2, _, _) => [147, 140, 128],
+            (3, _, _) => [156, 147, 129],
+            (4, _, _) | (_, 1, _) => [159, 134, 104],
+            _ if year < 1850. => [157, 136, 111],
+            _ => [120, 116, 111],
+        }
+    }
+
+    /// Projects one segment: a street's frontage, the ground it reserves, and its edge in the
+    /// network, unless a landmark's deck replaces it.
+    fn project_segment(
+        &self,
+        source: &SettlementSource,
+        survey: &mut Survey,
+        network: &mut Network,
+        edge: Segment,
+    ) {
+        let [a, b] = edge.ends;
+        let side = edge.axis.perp() * (self.width * 0.5);
+        // Both road bakers classify pedestrian streets as streets (path == 0);
+        // footways, tracks and steps are paths. Bridges and tunnels do not
+        // control the frontage of a building on the ground below.
+        if self.path == 0 && self.crossing == 0 {
+            Arc::make_mut(&mut survey.streets).insert(self.id, a, b, self.width * 0.5);
+        }
+        self.reserve(
+            survey,
+            a,
+            b,
+            side,
+            source.grid.spec.snapshot.calendar_year(),
+        );
+        // A hidden generic deck must not also raise the streets at
+        // either abutment. Keep its placement reservation above.
+        if self.crossing == 1 && replaced_deck(source, a, b, edge.axis) {
+            return;
+        }
+        let [lo, hi] = edge.bounds;
+        network.add([a, b], self, edge.colour, lo, hi, edge.clearance);
+    }
+
     fn reserve(&self, survey: &mut Survey, a: DVec2, b: DVec2, side: DVec2, year: f64) {
         // A path can lead inside a building or pass under an overhang. Estimated
         // path and bridge widths should still keep generated lots and trees clear.
@@ -286,15 +359,7 @@ impl Road {
         let rect = key.rect();
         let lo = DVec2::from(rect.min_m);
         let hi = lo + rect.size_m;
-        let colour = match (self.surface, self.path, self.conjectural) {
-            (_, _, 1) => [153, 136, 105],
-            (1, _, _) => [91, 91, 89],
-            (2, _, _) => [147, 140, 128],
-            (3, _, _) => [156, 147, 129],
-            (4, _, _) | (_, 1, _) => [159, 134, 104],
-            _ if source.grid.spec.snapshot.calendar_year() < 1850. => [157, 136, 111],
-            _ => [120, 116, 111],
-        };
+        let colour = self.colour(source.grid.spec.snapshot.calendar_year());
         let present = source.grid.spec.snapshot.year() == CalendarYear::PRESENT;
         let mut prev = None;
         for (idx, &point) in self.points.iter().enumerate() {
@@ -312,34 +377,7 @@ impl Road {
                     vec![(a, b)]
                 };
                 for (a, b) in segments {
-                    // A crossing is not a duplicate. Require the prior survey to
-                    // cover the centreline along the segment, in either direction.
-                    if prior.is_some_and(|ground| {
-                        !ground.is_empty()
-                            && [0.1, 0.5, 0.9].into_iter().all(|t| {
-                                let p = a.lerp(b, t);
-                                ground.near(p.x, p.y, 0.01)
-                            })
-                    }) {
-                        continue;
-                    }
-                    let side = axis.perp() * (self.width * 0.5);
-                    // Both road bakers classify pedestrian streets as streets (path == 0);
-                    // footways, tracks and steps are paths. Bridges and tunnels do not
-                    // control the frontage of a building on the ground below.
-                    if self.path == 0 && self.crossing == 0 {
-                        Arc::make_mut(&mut survey.streets).insert(self.id, a, b, self.width * 0.5);
-                    }
-                    self.reserve(
-                        survey,
-                        a,
-                        b,
-                        side,
-                        source.grid.spec.snapshot.calendar_year(),
-                    );
-                    // A hidden generic deck must not also raise the streets at
-                    // either abutment. Keep its placement reservation above.
-                    if self.crossing == 1 && replaced_deck(source, a, b, axis) {
+                    if duplicates(prior, a, b) {
                         continue;
                     }
                     let clearance = if present && self.crossing != 3 {
@@ -348,7 +386,14 @@ impl Road {
                     } else {
                         Clearance::default()
                     };
-                    network.add([a, b], self, colour, lo, hi, clearance);
+                    let edge = Segment {
+                        ends: [a, b],
+                        axis,
+                        colour,
+                        bounds: [lo, hi],
+                        clearance,
+                    };
+                    self.project_segment(source, survey, network, edge);
                 }
             }
             prev = next;
@@ -466,6 +511,52 @@ fn follows_deck(p: &timefly_core::landmarks::Placed, mid: DVec2, axis: DVec2) ->
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A segment within one surveyed tile of the modern road survey is left to it; one within
+    /// an unsurveyed tile is kept whole; one leaving the survey is kept from the tile edge on;
+    /// one across the dateline is kept whole.
+    #[test]
+    fn historical_roads_stop_only_where_the_modern_survey_covers_them() {
+        let geo = |p: DVec2| p;
+        let at = |x: f64| DVec2::new(x, 7193.5);
+        assert!(surveyed(at(1005.5)) && surveyed(at(1006.5)) && !surveyed(at(1007.5)));
+        assert_eq!(outside_modern(at(1005.2), at(1005.8), &geo), []);
+        assert_eq!(
+            outside_modern(at(1007.2), at(1007.8), &geo),
+            [(at(1007.2), at(1007.8))]
+        );
+        assert_eq!(
+            outside_modern(at(1005.5), at(1007.5), &geo),
+            [(at(1007.), at(1007.5))]
+        );
+        let across = DVec2::new(16_380.5, 7193.5);
+        assert_eq!(outside_modern(at(3.5), across, &geo), [(at(3.5), across)]);
+    }
+
+    /// Paint by survey class: conjectural, by surface, a path, a plain road before 1850, else
+    /// asphalt grey.
+    #[test]
+    fn a_road_is_painted_by_its_surface_and_date() {
+        let road = |surface, path, conjectural| Road {
+            id: 1,
+            start: 0.,
+            end: 0.,
+            width: 4.,
+            surface,
+            crossing: 0,
+            conjectural,
+            path,
+            points: Vec::new(),
+            freeway: None,
+        };
+        assert_eq!(road(1, 0, 1).colour(2000.), [153, 136, 105]);
+        assert_eq!(road(1, 0, 0).colour(2000.), [91, 91, 89]);
+        assert_eq!(road(2, 0, 0).colour(2000.), [147, 140, 128]);
+        assert_eq!(road(3, 0, 0).colour(2000.), [156, 147, 129]);
+        assert_eq!(road(0, 1, 0).colour(2000.), [159, 134, 104]);
+        assert_eq!(road(0, 0, 0).colour(1800.), [157, 136, 111]);
+        assert_eq!(road(0, 0, 0).colour(1900.), [120, 116, 111]);
+    }
 
     #[test]
     fn transverse_walks_belong_to_the_deck_but_crossing_routes_do_not() {
