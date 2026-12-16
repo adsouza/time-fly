@@ -14,6 +14,31 @@ pub fn fly_speed(agl_m: f32) -> f32 {
     (agl_m * SPEED_PER_M_AGL).clamp(MIN_SPEED_MPS, MAX_SPEED_MPS)
 }
 
+/// At and below this height above the surface (m) the Minecraft keys' climb and descent
+/// (`Space` / `Shift`) are plain 1x [`fly_speed`] *(call)*: gentle near the ground.
+pub const HELD_CLIMB_GENTLE_AGL_M: f32 = 100.0;
+/// At and above this height (m) they reach [`HELD_CLIMB_MAX_MULTIPLE`] *(call)*.
+pub const HELD_CLIMB_FULL_AGL_M: f32 = 10_000.0;
+/// The held climb's multiple high up: the throttles' fastest descent (`CLIMB_RANGE`'s 4x), now
+/// both ways (owner's ask, 2026-12-16: "descent/ascent faster at higher altitudes").
+pub const HELD_CLIMB_MAX_MULTIPLE: f32 = 4.0;
+
+/// The multiple of [`fly_speed`] the Minecraft keys climb and descend at, `agl_m` above the
+/// surface (the globe's altitude above sea level on the globe): 1x up to
+/// [`HELD_CLIMB_GENTLE_AGL_M`], rising with the height's logarithm (the same step for each
+/// doubling) to [`HELD_CLIMB_MAX_MULTIPLE`] at [`HELD_CLIMB_FULL_AGL_M`] and above. On top of
+/// `fly_speed`'s own scaling with the height, so a long climb or descent high up takes a
+/// fraction of the time while the last hundred metres stay as slow as before. 1x for a height
+/// that is not a number.
+pub fn held_climb_multiple(agl_m: f32) -> f32 {
+    if agl_m.is_nan() || agl_m <= HELD_CLIMB_GENTLE_AGL_M {
+        return 1.0;
+    }
+    let t = (agl_m / HELD_CLIMB_GENTLE_AGL_M).ln()
+        / (HELD_CLIMB_FULL_AGL_M / HELD_CLIMB_GENTLE_AGL_M).ln();
+    1.0 + (HELD_CLIMB_MAX_MULTIPLE - 1.0) * t.min(1.0)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -23,5 +48,58 @@ mod tests {
         assert_eq!(fly_speed(0.0), MIN_SPEED_MPS);
         assert_eq!(fly_speed(150.0), 120.0);
         assert_eq!(fly_speed(1.0e9), MAX_SPEED_MPS);
+    }
+
+    #[test]
+    fn the_held_climb_is_gentle_low_and_quick_high() {
+        for agl in [-5.0, 0.0, 0.5, 50.0, HELD_CLIMB_GENTLE_AGL_M, f32::NAN] {
+            assert_eq!(held_climb_multiple(agl), 1.0, "{agl}");
+        }
+        for agl in [
+            HELD_CLIMB_FULL_AGL_M,
+            60_000.0,
+            400_000.0,
+            7.6e6,
+            f32::INFINITY,
+        ] {
+            assert_eq!(held_climb_multiple(agl), HELD_CLIMB_MAX_MULTIPLE, "{agl}");
+        }
+        // Halfway up the logarithm (1 km), halfway to the top multiple.
+        let mid = held_climb_multiple(1_000.0);
+        assert!((mid - 2.5).abs() < 1e-5, "{mid}");
+    }
+
+    #[test]
+    fn the_held_climb_never_falls_as_the_height_rises() {
+        let mut before = held_climb_multiple(0.0);
+        let mut agl = 1.0;
+        while agl < 1.0e7 {
+            let m = held_climb_multiple(agl);
+            assert!(m >= before, "{agl}: {m} < {before}");
+            assert!((1.0..=HELD_CLIMB_MAX_MULTIPLE).contains(&m), "{agl}: {m}");
+            before = m;
+            agl *= 1.1;
+        }
+    }
+
+    /// The point of it: a held climb from 100 m to the region's cloud base (300 km) takes
+    /// under half as long as at a steady 1x, and the last 100 m down take as long as before.
+    #[test]
+    fn a_long_climb_takes_under_half_the_time() {
+        let seconds = |from: f32, to: f32, boosted: bool| {
+            let (mut h, mut t, dt) = (from, 0.0f32, 1.0 / 240.0);
+            while h < to {
+                let m = if boosted { held_climb_multiple(h) } else { 1.0 };
+                h += fly_speed(h) * m * dt;
+                t += dt;
+            }
+            t
+        };
+        let (plain, boosted) = (
+            seconds(100.0, 300_000.0, false),
+            seconds(100.0, 300_000.0, true),
+        );
+        assert!(boosted < 0.5 * plain, "{boosted} s against {plain} s");
+        assert_eq!(seconds(2.0, 100.0, true), seconds(2.0, 100.0, false));
     }
 }
