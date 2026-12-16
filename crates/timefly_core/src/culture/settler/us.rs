@@ -214,9 +214,12 @@ const UN_LIST: f64 = date(1946, 12, 14);
 /// Puerto Rico keeps the survey's wording.
 const PUERTO_RICO: [f64; 4] = [-68.0, 17.8, -65.2, 18.6];
 
-/// The occupation in a US line, or none for Puerto Rico.
+/// The Philippines read as a colony (colonies.rs), not as US land.
+const PHILIPPINES: [f64; 4] = [116.0, 4.5, 127.0, 21.5];
+
+/// The occupation in a US line, or none for Puerto Rico and the Philippines.
 pub(super) fn status(labels: &[String], (lon, lat, year): (f64, f64, f64)) -> Option<Status> {
-    (!in_box(PUERTO_RICO, lon, lat))
+    (!in_box(PUERTO_RICO, lon, lat) && !in_box(PHILIPPINES, lon, lat))
         .then(|| settled(&US, labels, (lon, lat, year)))
         .flatten()
         .map(|status| listed(status, labels, year))

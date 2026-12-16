@@ -172,7 +172,7 @@ fn status(area: Option<Area>, labels: &[String], place: (f64, f64, f64)) -> Opti
 }
 
 /// A line that already says who holds the land, such as a claim or an invasion.
-fn says_who_holds(labels: &[String]) -> bool {
+pub(super) fn says_who_holds(labels: &[String]) -> bool {
     labels.iter().any(|label| {
         ["occupation", "claim", "invasion"]
             .iter()

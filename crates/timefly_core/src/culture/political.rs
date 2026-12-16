@@ -451,8 +451,65 @@ impl CaptionTile {
     }
 
     /// Select the closest attested name within its settlement radius. Keep peer
-    /// sovereign observations and explicit competing claims; show a local division when close.
+    /// sovereign observations and explicit competing claims; show a local division
+    /// when close. An occupation line names the year it began.
     pub fn at(&self, lon: f64, lat: f64, year: f64, lang: &str, local: bool) -> LocationCaption {
+        let caption = self.undated(lon, lat, year, lang, local);
+        if !english(lang) {
+            return caption;
+        }
+        LocationCaption {
+            jurisdictions: super::since::dated(caption.jurisdictions, year, |y| {
+                self.undated(lon, lat, y, lang, local).jurisdictions
+            }),
+            ..caption
+        }
+    }
+
+    /// The present-day country at a point, by the survey's latest level 2
+    /// record (some countries' records end a few years before the present).
+    fn country_now(&self, lon: f64, lat: f64) -> Option<&str> {
+        let now = super::colonies::NOW;
+        const LATEST: f64 = 1990.;
+        self.areas
+            .iter()
+            .zip(&self.polygons)
+            .filter(|(area, _)| {
+                let [w, s, e, n] = area.bounds;
+                w <= lon && lon <= e && s <= lat && lat <= n
+            })
+            .flat_map(|(area, rings)| area.owners.iter().map(move |&i| (i, rings)))
+            .map(|(i, rings)| (&self.jurisdictions[i], rings))
+            .filter(|(r, _)| r.level == 2 && !r.disputed && r.start <= now && r.end > LATEST)
+            .filter(|(_, rings)| within(rings, lon, lat))
+            .max_by(|(a, _), (b, _)| a.end.total_cmp(&b.end).then(a.start.total_cmp(&b.start)))
+            .and_then(|(r, _)| r.name_at(r.end.min(now) - 0.01, "en"))
+            .map(|(n, _)| n)
+    }
+
+    /// Whether a colonial survey record covered the point at some time
+    /// between `from` and `year`.
+    fn colonial_record(&self, lon: f64, lat: f64, from: f64, year: f64) -> bool {
+        self.areas
+            .iter()
+            .zip(&self.polygons)
+            .filter(|(area, _)| {
+                let [w, s, e, n] = area.bounds;
+                w <= lon && lon <= e && s <= lat && lat <= n
+            })
+            .any(|(area, rings)| {
+                area.owners.iter().any(|&i| {
+                    let r = &self.jurisdictions[i];
+                    !r.disputed
+                        && r.start <= year
+                        && r.end > from
+                        && r.name_at(r.start.max(from), "en")
+                            .is_some_and(|(n, _)| super::colonies::colonial(n))
+                }) && within(rings, lon, lat)
+            })
+    }
+
+    fn undated(&self, lon: f64, lat: f64, year: f64, lang: &str, local: bool) -> LocationCaption {
         let lon = (lon + 180.).rem_euclid(360.) - 180.;
         let frontier = regional::frontier(lon, lat, year);
         let (hits, in_siberia) = self.hits(lon, lat, year, frontier.is_some());
@@ -514,16 +571,37 @@ impl CaptionTile {
             jurisdictions.insert(0, county);
         }
         append_labels(&mut jurisdictions, labels, place.as_ref(), levels.us, lang);
+        let jurisdictions = super::settler::with_status(
+            jurisdictions,
+            territory,
+            (lon, lat, year),
+            local,
+            english(lang),
+        );
         LocationCaption {
             place,
-            jurisdictions: super::settler::with_status(
-                jurisdictions,
-                territory,
-                (lon, lat, year),
-                local,
-                english(lang),
-            ),
+            jurisdictions: self.with_power(jurisdictions, territory, (lon, lat, year), lang),
         }
+    }
+
+    /// English captions name the colonial power holding the place (see `colonies`).
+    fn with_power(
+        &self,
+        jurisdictions: Vec<String>,
+        territory: Option<super::territories::Area>,
+        (lon, lat, year): (f64, f64, f64),
+        lang: &str,
+    ) -> Vec<String> {
+        if !english(lang) {
+            return jurisdictions;
+        }
+        super::colonies::with_power(
+            jurisdictions,
+            || self.country_now(lon, lat),
+            territory,
+            (lon, lat, year),
+            |from| self.colonial_record(lon, lat, from, year),
+        )
     }
 
     /// The records live here in `year`, and whether the place lies in the editorial Siberian
@@ -1022,11 +1100,12 @@ mod tests {
 
     fn jurisdictions(lon: f64, lat: f64, year: f64, local: bool) -> String {
         let (x, y) = cell(lon, lat);
-        CaptionTile::decode(&map_pack(&format!("{x}-{y}.opm")))
+        let line = CaptionTile::decode(&map_pack(&format!("{x}-{y}.opm")))
             .unwrap()
             .at(lon, lat, year, "en", local)
             .jurisdictions
-            .join(" · ")
+            .join(" · ");
+        super::super::since::undated(&line)
     }
 
     #[test]
@@ -1464,12 +1543,12 @@ mod tests {
             for year in [1968., 1991., 1995., 2005., 2006., 2026.] {
                 assert_eq!(
                     tile.at(lon, lat, year, "en", true).jurisdictions,
-                    [division, "Palestine", "Israeli occupation"],
+                    [division, "Palestine", "Israeli occupation since 1967"],
                     "{lon}, {lat} in {year}"
                 );
                 assert_eq!(
                     tile.at(lon, lat, year, "en", false).jurisdictions,
-                    ["Palestine", "Israeli occupation"]
+                    ["Palestine", "Israeli occupation since 1967"]
                 );
             }
         }
@@ -1510,20 +1589,22 @@ mod tests {
     #[test]
     fn palestine_caption_transitions_are_date_bounded() {
         let tile = CaptionTile::decode(&map_pack("21-12.opm")).unwrap();
-        let labels = |x, y, year| tile.at(x, y, year, "en", true).jurisdictions.join(" · ");
+        let labels = |x, y, year| {
+            super::super::since::undated(&tile.at(x, y, year, "en", true).jurisdictions.join(" · "))
+        };
         for (lon, lat, day, before, after) in [
             (
                 35.22,
                 31.78,
                 1948. + 134. / 366.,
-                "Palestine Mandate",
+                "Palestine Mandate · British occupation",
                 "Occupied Palestine",
             ),
             (
                 34.4668,
                 31.5017,
                 1948. + 134. / 366.,
-                "Palestine Mandate",
+                "Palestine Mandate · British occupation",
                 "Egyptian administration",
             ),
             (
@@ -1582,9 +1663,9 @@ mod tests {
             (1200., "Palestine · Ayyubid and Crusader period"),
             (1870., "Ottoman Empire"),
             (1897., "Ottoman Empire"),
-            (1919., "Palestine · British military administration"),
-            (1921., "Palestine · British civil administration"),
-            (1929., "Palestine Mandate"),
+            (1919., "Palestine · British occupation"),
+            (1921., "Palestine · British occupation"),
+            (1929., "Palestine Mandate · British occupation"),
         ] {
             assert_eq!(labels(35.234, 31.778, year), expected, "{year}");
         }

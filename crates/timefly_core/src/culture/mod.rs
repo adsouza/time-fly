@@ -12,6 +12,7 @@
 mod africa;
 pub mod attribution;
 pub mod captions;
+mod colonies;
 mod dated;
 mod english_names;
 pub mod entries;
@@ -24,6 +25,7 @@ pub mod political;
 mod regional;
 pub mod regions;
 mod settler;
+mod since;
 mod territories;
 
 #[cfg(test)]
