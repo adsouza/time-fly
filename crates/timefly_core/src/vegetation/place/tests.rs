@@ -475,11 +475,11 @@ fn trees_come_back_where_the_sea_keeps_the_fields_off() {
         }
     }
     let share = (100.0 + 60.0) / 254.0;
-    let (mut kept, mut cleared) = (0, 0);
+    let (mut kept, mut cleared, mut grazed) = (0, 0, 0);
     for i in 0..400 {
         let x = f64::from(i) * 2.5 - 200.0;
         for z in [-3_000.0, 0.0, 1_777.7] {
-            let k = clearing_factor(SizeClass::Tree, &g, x, z, 0.01, 0.0);
+            let k = clearing_factor(SizeClass::Tree, &g, x, z, 0.01, 0.0, || false);
             if x > 0.0 && field_sea_margin(&g, x, z, share) < 0.5 {
                 assert!(
                     (k - (1.0 - 160.0 / 254.0)).abs() < 1e-3,
@@ -487,13 +487,21 @@ fn trees_come_back_where_the_sea_keeps_the_fields_off() {
                 );
                 kept += 1;
             } else if x > 500.0 && k == 0.0 {
-                let steep = clearing_factor(SizeClass::Tree, &g, x, z, 0.2, 0.0);
+                let steep = clearing_factor(SizeClass::Tree, &g, x, z, 0.2, 0.0, || false);
                 assert!((steep - (1.0 - 160.0 / 254.0)).abs() < 1e-3);
                 cleared += 1;
+            } else if x > 500.0 {
+                // A wild parcel a village grazes keeps no trees.
+                let by_town = clearing_factor(SizeClass::Tree, &g, x, z, 0.01, 0.0, || true);
+                assert_eq!(by_town, 0.0, "x {x}, z {z}");
+                grazed += 1;
             }
         }
     }
-    assert!(kept > 50 && cleared > 10, "{kept} kept, {cleared} cleared");
+    assert!(
+        kept > 50 && cleared > 10 && grazed > 10,
+        "{kept} kept, {cleared} cleared, {grazed} grazed"
+    );
 }
 
 /// River-heads step 4: a creek through farmland keeps a gallery of trees. Within
@@ -540,7 +548,7 @@ fn a_creek_keeps_a_gallery_of_trees_through_its_fields() {
             if (x.abs() as f32) < near - 0.01 {
                 assert!((gallery - 1.0).abs() < 1e-4, "x {x}: gallery {gallery}");
                 assert!(!cropland(&g, x, z), "a field at x {x}, z {z}");
-                let k = clearing_factor(SizeClass::Tree, &g, x, z, 0.01, gallery);
+                let k = clearing_factor(SizeClass::Tree, &g, x, z, 0.01, gallery, || false);
                 assert!((k - 1.0).abs() < 1e-6, "x {x}, z {z}: {k}");
                 farmed_points += usize::from(farmed);
             } else if (x.abs() as f32) > far + 0.01 {
@@ -777,7 +785,7 @@ fn the_shader_paints_the_same_gallery() {
         "let reach = GALLERY_REACH_M * share + vec2<f32>(out);".to_string(),
         "return (1.0 - smoothstep(reach.x, reach.y, -ribbon)) * inner;".to_string(),
         format!("const GALLERY_COVER: f32 = {GALLERY_COVER:.1};"),
-        "let cover = max(min(surf.flags.x * (1.0 + GALLERY_GAIN * gallery), 1.0), GALLERY_COVER * gallery)"
+        "let cover_free = max(min(surf.flags.x * (1.0 + GALLERY_GAIN * gallery), 1.0), GALLERY_COVER * gallery)"
             .to_string(),
         "let field_margin = sea_margin * (1.0 - gallery) * (1.0 - smoothstep(0.075, 0.16, slope));"
             .to_string(),

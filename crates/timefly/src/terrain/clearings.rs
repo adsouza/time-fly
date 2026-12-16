@@ -14,7 +14,7 @@
 //! | 1 | header: `cells = [rects, refs, 0, 0]`, `morph = [window min x, window min z, bucket m, buckets a side]` |
 //! | [`CLEARING_BUCKET_SLOTS`] | the window's buckets, four `u32`s a slot (in `cells`): `first ref << 16 | ref count` |
 //! | [`CLEARING_REF_SLOTS`] | the buckets' references, four rect indices a slot (in `cells`) |
-//! | [`MAX_CLEARINGS`] | the rects: `cells = [cos yaw, sin yaw, lane width, strip width]` as `f32` bits (a plain clearing: lane 0, and `cells.w` 1 where its edge wanders, a landmark's, 2 along a wall's verge, 3 a city district's paved ground with its street code in `cells.z`, 4 a ringed temple city's rings, centred on its temple, 5 a bazaar street from its gateway to its end), `morph = [centre x, centre z, half x, half z]` |
+//! | [`MAX_CLEARINGS`] | the rects: `cells = [cos yaw, sin yaw, lane width, strip width]` as `f32` bits (a plain clearing: lane 0, and `cells.w` 1 where its edge wanders, a landmark's, 2 along a wall's verge, 3 a city district's paved ground with its street code in `cells.z`, 4 a ringed temple city's rings, centred on its temple, 5 a bazaar street from its gateway to its end), `morph = [centre x, centre z, half x, half z]`; a village's outline round its houses instead: `cells` its [`OUTLINE_SECTORS`](timefly_core::settlement::outline::OUTLINE_SECTORS) radii, a byte each from the first's lowest (the radius over 255 of the farthest), and `cells.w` 6, `morph = [centre x, centre z, farthest radius, same]` |
 //!
 //! The window is [`CLEARING_BUCKETS`]² buckets of [`CLEARING_BUCKET_M`] round the camera,
 //! wider than the settlements' block range ([`crate::scene::BUILDING_BLOCK_RANGE_M`]), so
@@ -25,6 +25,9 @@
 
 use bevy::prelude::*;
 use timefly_core::settlement::layout::{FieldPatch, OrientedRect};
+#[cfg(test)]
+use timefly_core::settlement::outline::OUTLINE_SECTORS;
+use timefly_core::settlement::outline::Outline;
 
 use super::material::PatchInstance;
 
@@ -78,6 +81,9 @@ pub struct TerrainClearings {
     /// city's roofscape in its rings, or the street and its colonnades, there, and clears
     /// nothing.
     pub rings: [usize; 2],
+    /// Each rect's outline round its houses, where it has one (a village's or a town's), by
+    /// index into `rects`; shorter than `rects` where the rest have none.
+    pub outlines: Vec<Option<Outline>>,
     pub farms: Vec<FieldPatch>,
     /// The window's centre (region-local x, z; m).
     pub centre_m: [f64; 2],
@@ -87,16 +93,27 @@ pub struct TerrainClearings {
 impl TerrainClearings {
     /// Replaces the clearings (and bumps the version) unless they and the window are unchanged.
     pub fn set(&mut self, rects: Vec<OrientedRect>, centre_m: [f64; 2]) {
-        self.set_land(rects, 0, 0, Vec::new(), [0, 0], Vec::new(), centre_m);
+        self.set_land(
+            rects,
+            Vec::new(),
+            0,
+            0,
+            Vec::new(),
+            [0, 0],
+            Vec::new(),
+            centre_m,
+        );
     }
     /// As [`Self::set`], with the farms, the first `wandering` rects marked as landmarks', the
     /// `verges` after them as a wall's verge, the `paved.len()` after those as city
     /// districts' paved ground with their street codes, and the `rings` after those as ringed
-    /// temple cities' rings, then bazaar streets (`rings`: how many of each).
+    /// temple cities' rings, then bazaar streets (`rings`: how many of each), and the rects'
+    /// `outlines` round their houses.
     #[allow(clippy::too_many_arguments)]
     pub fn set_land(
         &mut self,
         rects: Vec<OrientedRect>,
+        outlines: Vec<Option<Outline>>,
         wandering: usize,
         verges: usize,
         paved: Vec<u32>,
@@ -105,6 +122,7 @@ impl TerrainClearings {
         centre_m: [f64; 2],
     ) {
         if rects == self.rects
+            && outlines == self.outlines
             && wandering == self.wandering
             && verges == self.verges
             && paved == self.paved
@@ -120,6 +138,7 @@ impl TerrainClearings {
         self.rings = rings;
         self.farms = farms;
         self.rects = rects;
+        self.outlines = outlines;
         self.centre_m = centre_m;
         self.version += 1;
     }
@@ -190,6 +209,32 @@ pub fn land_slots_paved(
     farms: &[FieldPatch],
     centre_m: [f64; 2],
 ) -> Vec<PatchInstance> {
+    land_slots_outlined(
+        clearings,
+        &[],
+        wandering,
+        verges,
+        paved,
+        rings,
+        farms,
+        centre_m,
+    )
+}
+
+/// [`land_slots_paved`] with the clearings' `outlines` round their houses (by index; missing
+/// ones have none): a clearing with one is that outline (`cells.w` 6), not its rect.
+#[allow(clippy::too_many_arguments)]
+pub fn land_slots_outlined(
+    clearings: &[OrientedRect],
+    outlines: &[Option<Outline>],
+    wandering: usize,
+    verges: usize,
+    paved: &[u32],
+    rings: [usize; 2],
+    farms: &[FieldPatch],
+    centre_m: [f64; 2],
+) -> Vec<PatchInstance> {
+    let outline = |i: usize| outlines.get(i).copied().flatten();
     let rects: Vec<_> = clearings
         .iter()
         .copied()
@@ -203,12 +248,18 @@ pub fn land_slots_paved(
     let reach = |i: usize, r: &OrientedRect| -> Option<[i64; 4]> {
         // The far corner of a regional parcel can lie across the bucket boundary
         // from the landmark it meets (terrain.wesl's parcel_meets_landmark).
+        // So can a parcel a village's outline grazes (terrain.wesl's parcel_meets_town).
         let swing = if i < wandering {
             CLEARING_SWING_M.max(timefly_core::landuse::parcels::MAX_PARCEL_DIAGONAL_M)
+        } else if outline(i).is_some() {
+            timefly_core::settlement::params::TOWN_PARCEL_MARGIN_M as f32
+                + timefly_core::landuse::parcels::MAX_PARCEL_DIAGONAL_M
         } else {
             0.0
         };
-        let radius = r.half[0].hypot(r.half[1]) as f32
+        let radius = r.half[0]
+            .hypot(r.half[1])
+            .max(outline(i).map_or(0.0, |o| o.reach_m())) as f32
             + CLEARING_EDGE_M
             + swing
             + timefly_core::settlement::farms::YARD_M as f32;
@@ -275,6 +326,10 @@ pub fn land_slots_paved(
     }
     for (k, &i) in kept.iter().enumerate() {
         let r = &rects[i];
+        if let Some(o) = outline(i) {
+            slots[rect0 + k] = outline_slot(&o);
+            continue;
+        }
         let (s, c) = r.yaw.sin_cos();
         let [lane, strip] = match i.checked_sub(clearings.len()) {
             Some(j) => [farms[j].lane_m as f32, farms[j].strip_m as f32].map(f32::to_bits),
@@ -297,6 +352,24 @@ pub fn land_slots_paved(
     }
     slots
 }
+
+/// A village's outline as the shader reads it: its radii a byte each over the farthest, rounded
+/// up so the read outline never falls inside the true one.
+fn outline_slot(o: &Outline) -> PatchInstance {
+    let far = o.reach_m().max(1.0) as f32;
+    let mut cells = [0u32, 0, 0, OUTLINE_CODE];
+    for (i, &r) in o.radii.iter().enumerate() {
+        let byte = ((r / far * 255.0).ceil() as u32).min(255);
+        cells[i / 4] |= byte << (8 * (i % 4));
+    }
+    PatchInstance {
+        cells,
+        morph: [o.centre[0] as f32, o.centre[1] as f32, far, far],
+    }
+}
+
+/// A village outline's `cells.w` (the shader's `OUTLINE_CODE`).
+pub const OUTLINE_CODE: u32 = 6;
 
 /// How much `(x, z)` is cleared, as the shader reads `slots` without its noise wobble: 1 inside
 /// a rect, fading to 0 over the [`CLEARING_EDGE_M`]'s inner part, and 0 beyond (the tests'
@@ -322,16 +395,33 @@ pub fn cleared_at(slots: &[PatchInstance], x: f32, z: f32) -> f32 {
     for r in start..start + count {
         let k = slots[ref0 + r / 4].cells[r % 4] as usize;
         let rect = slots[rect0 + k];
+        let (dx, dz) = (x - rect.morph[0], z - rect.morph[1]);
+        if rect.cells[3] == OUTLINE_CODE {
+            cleared = cleared.max(clearing_fade(dx.hypot(dz) - outline_radius(&rect, dx, dz)));
+            continue;
+        }
         if rect.cells[2] != 0 || rect.cells[3] >= 4 {
             continue;
         }
         let (c, s) = (f32::from_bits(rect.cells[0]), f32::from_bits(rect.cells[1]));
-        let (dx, dz) = (x - rect.morph[0], z - rect.morph[1]);
         let (u, v) = (dx * c - dz * s, dx * s + dz * c);
         let out = (u.abs() - rect.morph[2]).max(v.abs() - rect.morph[3]);
         cleared = cleared.max(clearing_fade(out));
     }
     cleared
+}
+
+/// `terrain.wesl`'s `outline_radius`: a village outline's radius (m) along `(dx, dz)` from its
+/// centre.
+#[cfg(test)]
+fn outline_radius(rect: &PatchInstance, dx: f32, dz: f32) -> f32 {
+    let n = OUTLINE_SECTORS as f32;
+    let t = (dz.atan2(dx) / std::f32::consts::TAU * n).rem_euclid(n);
+    let i = (t.floor() as usize) % OUTLINE_SECTORS;
+    let j = (i + 1) % OUTLINE_SECTORS;
+    let byte = |i: usize| ((rect.cells[i / 4] >> (8 * (i % 4))) & 0xff) as f32;
+    let r = byte(i) + (byte(j) - byte(i)) * t.fract();
+    r * rect.morph[2] / 255.0
 }
 
 /// The paint's fade by the signed distance outside a rect (m): 1 a few metres in, 0 at the edge
@@ -449,6 +539,52 @@ mod tests {
         assert_eq!(cleared_at(&none, -61_000.0, -59_000.0), 0.0);
     }
 
+    /// A village's clearing is the outline round its houses, not their box: every house's
+    /// corners are cleared in full, and the box's empty corners keep their fields and trees
+    /// (the round Malagasy town's pale rectangle, 2026-12-16).
+    #[test]
+    fn a_villages_clearing_follows_its_houses() {
+        use timefly_core::settlement::layout::Building;
+        let houses: Vec<Building> = (0..30)
+            .map(|k| {
+                let a = f64::from(k) * 0.21;
+                let r = 20.0 + 3.0 * f64::from(k);
+                timefly_core::settlement::city::skyline::mapped_building(
+                    rect(1_000.0 + r * a.cos(), -500.0 + r * a.sin(), 5.0, 4.0, a),
+                    6.0,
+                )
+            })
+            .collect();
+        let box_rect = rect(1_000.0, -500.0, 120.0, 120.0, 0.0);
+        let outline = Outline::around(box_rect.centre, &houses, 8.0).unwrap();
+        let slots = land_slots_outlined(
+            &[box_rect],
+            &[Some(outline)],
+            0,
+            0,
+            &[],
+            [0, 0],
+            &[],
+            [0.0, 0.0],
+        );
+        assert_eq!(
+            slots[1 + CLEARING_BUCKET_SLOTS + CLEARING_REF_SLOTS].cells[3],
+            OUTLINE_CODE
+        );
+        for h in &houses {
+            for [x, z] in h.footprint.corners() {
+                assert_eq!(cleared_at(&slots, x as f32, z as f32), 1.0, "({x}, {z})");
+            }
+        }
+        // Its box's corner, and a point just past the outline, are not cleared.
+        assert_eq!(cleared_at(&slots, 1_000.0 + 110.0, -500.0 - 110.0), 0.0);
+        let far = outline.radius_toward(1_000.0 - 1.0, -500.0) as f32;
+        assert_eq!(cleared_at(&slots, 1_000.0 - far - 4.0, -500.0), 0.0);
+        // Without its outline the same rect clears its whole box.
+        let boxed = clearing_slots(&[box_rect], [0.0, 0.0]);
+        assert_eq!(cleared_at(&boxed, 1_000.0 + 110.0, -500.0 - 110.0), 1.0);
+    }
+
     /// The shader reads the section where it is written, with the same fade and a wobble the
     /// buckets' edge allowance holds.
     #[test]
@@ -468,6 +604,8 @@ mod tests {
                 "STREET_OVER",
                 timefly_core::settlement::city::fabric::STREET_OVER as usize,
             ),
+            ("OUTLINE_SECTORS", OUTLINE_SECTORS),
+            ("OUTLINE_CODE", OUTLINE_CODE as usize),
         ] {
             let line = format!("const {name}: u32 = {v}u;");
             assert!(src.contains(&line), "terrain.wesl lacks `{line}`");
@@ -475,6 +613,10 @@ mod tests {
         for (name, v) in [
             ("CLEARING_FADE_M", CLEARING_FADE_M),
             ("CLEARING_WOBBLE_M", CLEARING_WOBBLE_M),
+            (
+                "TOWN_PARCEL_MARGIN_M",
+                timefly_core::settlement::params::TOWN_PARCEL_MARGIN_M as f32,
+            ),
         ] {
             let line = format!("const {name}: f32 = {v:?};");
             assert!(src.contains(&line), "terrain.wesl lacks `{line}`");

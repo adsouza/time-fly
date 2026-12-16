@@ -88,6 +88,11 @@ pub const CLEARING_MARGIN_M: f64 = 8.0;
 /// about half its height round its trunk) stay off its houses: the distant crowns of the bug
 /// shot of 2026-12-05 stood just outside a ring village's clearing and leaned over its houses.
 pub const CROWN_CLEARANCE_M: f64 = 10.0;
+/// A wild field parcel (one the land use leaves as it was) within this far (m) of a village's
+/// or town's outline is grazed: its people's stock keep the ground round it short, so no block
+/// of wood or scrub reaches in among its houses (the Malagasy town's dark green corner,
+/// 2026-12-16). The terrain shader's `TOWN_PARCEL_MARGIN_M`.
+pub const TOWN_PARCEL_MARGIN_M: f64 = 30.0;
 
 /// The farthest (m) a lattice site looks for its nearest neighbour ([`Site::room_m`]): twice
 /// the longest field track ([`TRACK_LENGTH_M`]) plus a market town's reach. A site with none

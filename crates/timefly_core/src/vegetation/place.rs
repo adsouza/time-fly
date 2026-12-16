@@ -728,7 +728,11 @@ impl<'a> Stand<'a> {
         let factor = gallery_factor(rule, riparian, gallery, floor);
         d.p = expected
             * f64::from(factor)
-            * clearing_factor(class, grid, x, z, slope, gallery)
+            * clearing_factor(class, grid, x, z, slope, gallery, || {
+                self.field
+                    .settlements
+                    .is_some_and(|s| s.grazes_parcel(x, z))
+            })
             * town_factor(grid, x, z);
         (d.keep < d.p).then_some(Ground {
             height,
@@ -1066,7 +1070,8 @@ fn in_creek(water: &WaterSample, mangrove: bool) -> bool {
 /// blended between the fields as the paint reads them, unknown texels counting as nothing
 /// cleared. On a river's gallery strip (`gallery`, [`gallery_of`]) the paint lays no field where
 /// it is at least half, and there the clearing takes only `1 − gallery` of its share: the
-/// bank's wood stands.
+/// bank's wood stands. Nor do they keep any in a parcel a village grazes (`grazed`,
+/// [`crate::settlement::SettlementField::grazes_parcel`]), which the paint lays as pasture.
 pub(crate) fn clearing_factor(
     class: SizeClass,
     grid: &RegionGrid,
@@ -1074,6 +1079,7 @@ pub(crate) fn clearing_factor(
     z: f64,
     slope: f32,
     gallery: f32,
+    grazed: impl FnOnce() -> bool,
 ) -> f64 {
     match class {
         SizeClass::Tree | SizeClass::Shrub => {
@@ -1094,6 +1100,7 @@ pub(crate) fn clearing_factor(
             if farmed >= 1.0
                 || parcels::farmed(xz, crop, pasture)
                 || parcels::in_wood_margin(xz, crop, pasture)
+                || (crop + pasture > parcels::MIN_FARMED && grazed())
             {
                 return 0.0;
             }
