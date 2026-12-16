@@ -340,6 +340,108 @@ impl StreetFit {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A site at the equator with its frame centred on it, and the street fit of `layout`.
+    fn street_fit(layout: Layout) -> (StreetFit, FrameBasis) {
+        use timefly_core::geo::{geo_to_render, latlon_to_geo};
+        use timefly_core::region::frame::RegionFrame;
+        use timefly_core::settlement::{KitId, Setting, Tier};
+        let site = Site {
+            origin: SiteOrigin::Documented(0),
+            tier: Tier::Town,
+            kit: KitId(0),
+            centre: geo_to_render(latlon_to_geo(0., 0.)),
+            seed: 5,
+            buildings: 4,
+            city: false,
+            farming: false,
+            platform_top_m: None,
+            setting: Setting::OPEN,
+            style: Style::Grid,
+            room_m: None,
+        };
+        let basis = RegionFrame {
+            center: site.centre,
+        }
+        .basis();
+        let carry = SiteCarry::new(&basis, &site).unwrap();
+        (StreetFit::new(site, layout, carry), basis)
+    }
+
+    fn building(centre: [f64; 2], half: [f64; 2], form: u16) -> Building {
+        Building {
+            footprint: OrientedRect {
+                centre,
+                half,
+                yaw: 0.,
+            },
+            height_m: 6.,
+            form: timefly_core::settlement::FormId(form),
+            material: timefly_core::settlement::MaterialId(0),
+        }
+    }
+
+    /// A block beside a street turns and sets back to its curb, and a house inside it moves
+    /// with it; a mound stays where it was laid; a house far from any street keeps its place.
+    /// A block that lands on surveyed ground is left out.
+    #[test]
+    fn a_street_fit_moves_blocks_to_their_curbs_and_their_houses_with_them() {
+        let block = building([0., 0.], [20., 10.], 1);
+        let inner = building([0., 0.], [3., 3.], 1);
+        let mound = building([0., 40.], [4., 4.], FORM_MOUND.0);
+        let far = building([600., 600.], [5., 3.], 1);
+        let layout = Layout {
+            masses: vec![block],
+            buildings: vec![inner, mound, far],
+            ..Layout::default()
+        };
+        let (mut fit, basis) = street_fit(layout.clone());
+        let carry = fit.carry;
+        let region = |b: &Building| carry.building(&basis, b).unwrap().footprint;
+        let (block_at, far_at) = (region(&block), region(&far));
+        // A street along the block's long side, a little way off it, at a slant.
+        let along = DVec2::new(block_at.yaw.cos(), -block_at.yaw.sin());
+        let across = along.perp();
+        let centre = DVec2::from(block_at.centre);
+        let turned = (along + across * 0.1).normalize();
+        let mid = centre + across * 16.;
+        let mut survey = crate::survey::Survey::default();
+        std::sync::Arc::make_mut(&mut survey.streets).insert(
+            1,
+            mid - turned * 200.,
+            mid + turned * 200.,
+            3.,
+        );
+        assert!(!fit.step(&survey, &basis, 2));
+        assert!(fit.step(&survey, &basis, 2));
+        let [moved_block] = fit.layout.masses[..] else {
+            panic!("{:?}", fit.layout.masses)
+        };
+        assert_ne!(moved_block, block);
+        assert_eq!(fit.layout.buildings.len(), 3);
+        assert!(fit.layout.buildings.contains(&mound));
+        let kept = fit
+            .layout
+            .buildings
+            .iter()
+            .find(|b| region(b).half == far_at.half);
+        assert_eq!(kept.map(region).map(|f| f.centre), Some(far_at.centre));
+        let moved_inner = fit
+            .layout
+            .buildings
+            .iter()
+            .find(|b| b.footprint.half == [3., 3.]);
+        assert_ne!(moved_inner, Some(&inner));
+        // The block on surveyed ground where it would move to: left out, its house fitted alone.
+        let fitted = region(&moved_block);
+        let [a, b, c, d] = fitted.corners().map(DVec2::from);
+        let ground = std::sync::Arc::make_mut(&mut survey.ground);
+        ground.insert([a, b, c]);
+        ground.insert([a, c, d]);
+        let (mut fit, _) = street_fit(layout);
+        assert!(fit.step(&survey, &basis, 8));
+        assert!(fit.layout.masses.is_empty());
+    }
     fn lot(p: DVec2) -> OrientedRect {
         OrientedRect {
             centre: p.to_array(),

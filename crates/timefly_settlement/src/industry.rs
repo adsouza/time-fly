@@ -199,140 +199,206 @@ pub fn project(
     if form == 14 || (form == 15 && shore.is_none()) {
         return;
     }
-    let pier_shore = form == PIER_SHORE;
-    let colour = match (form, inactive) {
+    let area = Works {
+        source,
+        form,
+        lo,
+        hi,
+        pier_shore: form == PIER_SHORE,
+        colour: works_colour(form, inactive),
+        factory_zone: form == 8
+            && mapped_area
+            && !inactive
+            && source.grid.spec.snapshot.calendar_year() >= FACTORY_FROM_CE,
+    };
+    if area.factory_zone {
+        area.bound_factory_zone(survey, rings);
+    }
+    for t in triangles {
+        let tri = t.map(|i| flat[i]);
+        area.reserve(survey, tri);
+        area.surface(survey, tri);
+    }
+}
+
+/// A works area's paint: grey when disused, else by its form.
+fn works_colour(form: u8, inactive: bool) -> [u8; 3] {
+    match (form, inactive) {
         (_, true) => [137, 130, 116],
         (7, _) => [165, 150, 130],
         (15, _) => [122, 98, 72],
         _ => [145, 134, 116],
-    };
-    let factory_zone = form == 8
-        && mapped_area
-        && !inactive
-        && source.grid.spec.snapshot.calendar_year() >= FACTORY_FROM_CE;
-    if factory_zone {
+    }
+}
+
+/// A works area of `form` being projected into the tile `lo`..`hi`: a pier's shore, a factory
+/// zone, or other works ground, painted `colour`.
+struct Works<'a> {
+    source: &'a SettlementSource,
+    form: u8,
+    lo: DVec2,
+    hi: DVec2,
+    pier_shore: bool,
+    factory_zone: bool,
+    colour: [u8; 3],
+}
+
+impl Works<'_> {
+    /// Marks the factory zone's outline (out to the site reach) for the houses fitted beside it.
+    fn bound_factory_zone(&self, survey: &mut Survey, rings: &[Vec<DVec2>]) {
         let boundary = Arc::make_mut(&mut survey.factory_zones.boundary);
         for ring in rings {
             for (&a, &b) in ring.iter().zip(ring.iter().cycle().skip(1)) {
-                if let Some((a, b)) = crate::roads::clip(a, b, lo - SITE_REACH_M, hi + SITE_REACH_M)
+                if let Some((a, b)) =
+                    crate::roads::clip(a, b, self.lo - SITE_REACH_M, self.hi + SITE_REACH_M)
                 {
                     boundary.insert([a, b, b]);
                 }
             }
         }
     }
-    for t in triangles {
-        let tri = t.map(|i| flat[i]);
-        for local in clip(tri, lo - SITE_REACH_M, hi + SITE_REACH_M) {
-            if pier_shore {
+
+    /// Reserves `tri` (out to the site reach): a pier's shore as deck, a factory zone's ground
+    /// for factories, else ground no house stands on; a wharf's also as deck.
+    fn reserve(&self, survey: &mut Survey, tri: [DVec2; 3]) {
+        for local in clip(tri, self.lo - SITE_REACH_M, self.hi + SITE_REACH_M) {
+            if self.pier_shore {
                 Arc::make_mut(&mut survey.decks).insert(local);
                 continue;
             }
-            let ground = if factory_zone {
+            let ground = if self.factory_zone {
                 &mut survey.factory_zones.area
             } else {
                 &mut survey.ground
             };
             Arc::make_mut(ground).insert(local);
-            if form == 15 {
+            if self.form == 15 {
                 Arc::make_mut(&mut survey.decks).insert(local);
             }
         }
-        // Subdivide a shore in the same order on both sides of a tile
-        // boundary. Keep nearby faces for road edges and building corners.
-        let mut faces = if pier_shore {
+    }
+
+    /// Draws `tri`'s surface, subdivided to 32 m edges: a shore is subdivided in the same order
+    /// on both sides of a tile boundary, keeping nearby faces for road edges and building
+    /// corners.
+    fn surface(&self, survey: &mut Survey, tri: [DVec2; 3]) {
+        let mut faces = if self.pier_shore {
             vec![tri]
         } else {
-            clip(tri, lo, hi)
+            clip(tri, self.lo, self.hi)
         };
         while let Some(face) = faces.pop() {
-            let [a, b, c] = face;
-            if pier_shore
-                && (a.min(b).min(c).cmpgt(hi + 100.).any()
-                    || a.max(b).max(c).cmplt(lo - 100.).any())
-            {
+            if self.pier_shore && self.far_from_tile(face) {
                 continue;
             }
-            let (u, v, w) = [(a, b, c), (b, c, a), (c, a, b)]
-                .into_iter()
-                .max_by(|(a, b, _), (c, d, _)| {
-                    a.distance_squared(*b).total_cmp(&c.distance_squared(*d))
-                })
-                .unwrap();
+            let [u, v, w] = longest_edge_first(face);
             if u.distance_squared(v) > 32. * 32. {
                 let mid = (u + v) * 0.5;
                 faces.extend([[u, mid, w], [mid, v, w]]);
                 continue;
             }
-            let centre = (a + b + c) / 3.;
-            if pier_shore {
-                // Water can wash over the resting shoreline. Cover its full
-                // reach on surveyed land so a wave cannot cut off a pier.
-                let level = |p: DVec2| {
-                    let water = blended_water(&source.grid, p.x, p.y);
-                    (water.ribbon_m >= 0.
-                        && (water.thickness_m > 0.
-                            || (water.thickness_m > -SWASH_MAX_AMPLITUDE_M
-                                && swash_crest_m(&source.grid, p.x, p.y) > 0.)))
-                        .then_some(water.level_m)
-                };
-                let levels = face.map(level);
-                match shore_face(levels.map(|v| v.is_some()), u.distance_squared(v), || {
-                    level(centre).is_some()
-                }) {
-                    ShoreFace::Dry => continue,
-                    ShoreFace::Refine => {
-                        let mid = (u + v) * 0.5;
-                        faces.extend([[u, mid, w], [mid, v, w]]);
-                        continue;
-                    }
-                    ShoreFace::Draw => {}
-                }
-                // Prefer a wet vertex when the centre is on the dry bank.
-                let Some(water_m) = levels
-                    .into_iter()
-                    .flatten()
-                    .next()
-                    .or_else(|| level(centre))
-                else {
-                    continue;
-                };
-                let height = water_m + SHORE_HEIGHT_M;
-                Arc::make_mut(&mut survey.shore).insert_with(face, height);
-                for part in clip(face, lo, hi) {
-                    let centre = (part[0] + part[1] + part[2]) / 3.;
-                    let cell = (centre / CHUNK_M).floor().as_ivec2();
-                    let face = part.map(|p| Vec3::new(p.x as f32, height, p.y as f32));
-                    Arc::make_mut(&mut survey.chunks)
-                        .entry((cell.x, cell.y))
-                        .or_default()
-                        .surfaces
-                        .push(Surface { face, colour: None });
-                }
-                continue;
-            } else if form != 15 && water(centre).1 > 0.5 {
-                continue;
+            let outcome = if self.pier_shore {
+                self.shore_face(survey, face, u.distance_squared(v))
+            } else {
+                self.ground_face(survey, face);
+                ShoreFace::Draw
+            };
+            if outcome == ShoreFace::Refine {
+                let mid = (u + v) * 0.5;
+                faces.extend([[u, mid, w], [mid, v, w]]);
             }
-            let face = face.map(|p| {
-                let ground = drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
-                let h = if form == 15 {
-                    ground.max(blended_surface_m(&source.grid, p.x, p.y)) + 1.
-                } else {
-                    ground + 0.38
-                };
-                Vec3::new(p.x as f32, h, p.y as f32)
-            });
+        }
+    }
+
+    /// Whether `face` lies wholly more than 100 m outside the tile.
+    fn far_from_tile(&self, [a, b, c]: [DVec2; 3]) -> bool {
+        a.min(b).min(c).cmpgt(self.hi + 100.).any() || a.max(b).max(c).cmplt(self.lo - 100.).any()
+    }
+
+    /// The water level at `p` where water washes over it: water can wash over the resting
+    /// shoreline, so a pier's shore covers its full reach on surveyed land and a wave cannot
+    /// cut it off.
+    fn wash_level(&self, p: DVec2) -> Option<f32> {
+        let grid = &self.source.grid;
+        let water = blended_water(grid, p.x, p.y);
+        (water.ribbon_m >= 0.
+            && (water.thickness_m > 0.
+                || (water.thickness_m > -SWASH_MAX_AMPLITUDE_M
+                    && swash_crest_m(grid, p.x, p.y) > 0.)))
+            .then_some(water.level_m)
+    }
+
+    /// A pier's shore face: left out where dry, refined at the join, else raised over the
+    /// washing water (a wet vertex's level, preferred when the centre is on the dry bank) and
+    /// drawn in the tile's chunks.
+    fn shore_face(&self, survey: &mut Survey, face: [DVec2; 3], longest: f64) -> ShoreFace {
+        let centre = (face[0] + face[1] + face[2]) / 3.;
+        let levels = face.map(|p| self.wash_level(p));
+        let outcome = shore_face(levels.map(|v| v.is_some()), longest, || {
+            self.wash_level(centre).is_some()
+        });
+        if outcome != ShoreFace::Draw {
+            return outcome;
+        }
+        let Some(water_m) = levels
+            .into_iter()
+            .flatten()
+            .next()
+            .or_else(|| self.wash_level(centre))
+        else {
+            return ShoreFace::Dry;
+        };
+        let height = water_m + SHORE_HEIGHT_M;
+        Arc::make_mut(&mut survey.shore).insert_with(face, height);
+        for part in clip(face, self.lo, self.hi) {
+            let centre = (part[0] + part[1] + part[2]) / 3.;
             let cell = (centre / CHUNK_M).floor().as_ivec2();
+            let face = part.map(|p| Vec3::new(p.x as f32, height, p.y as f32));
             Arc::make_mut(&mut survey.chunks)
                 .entry((cell.x, cell.y))
                 .or_default()
                 .surfaces
-                .push(Surface {
-                    face,
-                    colour: Some(colour),
-                });
+                .push(Surface { face, colour: None });
         }
+        ShoreFace::Draw
     }
+
+    /// A works ground face, on the ground (a wharf's a metre over the water surface), unless
+    /// it lies in water more than half a metre deep (a wharf's never does).
+    fn ground_face(&self, survey: &mut Survey, face: [DVec2; 3]) {
+        let grid = &self.source.grid;
+        let centre = (face[0] + face[1] + face[2]) / 3.;
+        if self.form != 15 && drawn_water_depth(grid, centre).1 > 0.5 {
+            return;
+        }
+        let face = face.map(|p| {
+            let ground = drawn_ground_m(grid, &self.source.settings, p.x, p.y, 0);
+            let h = if self.form == 15 {
+                ground.max(blended_surface_m(grid, p.x, p.y)) + 1.
+            } else {
+                ground + 0.38
+            };
+            Vec3::new(p.x as f32, h, p.y as f32)
+        });
+        let cell = (centre / CHUNK_M).floor().as_ivec2();
+        Arc::make_mut(&mut survey.chunks)
+            .entry((cell.x, cell.y))
+            .or_default()
+            .surfaces
+            .push(Surface {
+                face,
+                colour: Some(self.colour),
+            });
+    }
+}
+
+/// `face`'s corners turned so its longest edge comes first.
+fn longest_edge_first([a, b, c]: [DVec2; 3]) -> [DVec2; 3] {
+    let (u, v, w) = [(a, b, c), (b, c, a), (c, a, b)]
+        .into_iter()
+        .max_by(|(a, b, _), (c, d, _)| a.distance_squared(*b).total_cmp(&c.distance_squared(*d)))
+        .unwrap();
+    [u, v, w]
 }
 
 #[cfg(test)]

@@ -76,3 +76,74 @@ pub fn site(
     }
     None
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Level dry ground, its water drawn well down.
+    fn dry() -> crate::test_support::Bank {
+        let mut v = crate::test_support::bank(120., 0., false);
+        let g = std::sync::Arc::get_mut(&mut v.grid).unwrap();
+        for f in [&mut g.inner, &mut g.apron] {
+            f.water_level_m_mut().fill(56.);
+        }
+        v
+    }
+
+    fn tree(kind: PlantKind, x: f64, z: f64, height_m: f32, seed: u32) -> Plant {
+        Plant {
+            kind,
+            local_m: DVec3::new(x, 120., z),
+            height_m,
+            yaw: 0.3,
+            seed,
+            biome: timefly_core::region::biome::BiomeClass::MonsoonSavanna,
+            era: timefly_core::region::biome::VegetationEra::Modern,
+        }
+    }
+
+    /// An acacia whose trunk is bare and slim enough for a bough.
+    fn boughed(x: f64, z: f64) -> Plant {
+        (0..256)
+            .flat_map(|seed| [8., 10., 12., 14.].map(|h| tree(PlantKind::Acacia, x, z, h, seed)))
+            .find(|t| {
+                timefly_core::vegetation::kinds::trunk_shares(t.kind, plant_variant(t.seed))
+                    .is_some_and(|(r, bare)| {
+                        (bare * t.height_m - 0.6).min(BOUGH_M[1]) >= BOUGH_M[0]
+                            && r * t.height_m <= THICKEST_M
+                    })
+            })
+            .expect("an acacia with a bare, slim trunk")
+    }
+
+    /// A leopard lies out along a bough from a bare acacia trunk, above the ground and facing
+    /// away from it; it finds none on a shrub, on a tree outside the tile, or where other
+    /// trunks crowd the trunk.
+    #[test]
+    fn a_leopard_lies_out_along_a_bough_of_a_bare_trunk() {
+        let bank = dry();
+        let land = bank.land();
+        let acacia = boughed(3., 4.);
+        let trunk = acacia.local_m.xz();
+        let (at, yaw) = site(&land, &[acacia], DVec2::ZERO, &[], 3).unwrap();
+        let out = (at.xz() - trunk).normalize();
+        let facing = Quat::from_rotation_y(yaw) * Vec3::X;
+        assert!((f64::from(facing.x) - out.x).abs() < 1e-4);
+        assert!((f64::from(facing.z) - out.y).abs() < 1e-4);
+        assert!(at.y - 120. >= f64::from(BOUGH_M[0]));
+        let shrub = Plant {
+            kind: PlantKind::Shrub,
+            ..acacia
+        };
+        assert_eq!(site(&land, &[shrub], DVec2::ZERO, &[], 3), None);
+        assert_eq!(
+            site(&land, &[boughed(5_000., 4.)], DVec2::ZERO, &[], 3),
+            None
+        );
+        let ring: Vec<(DVec2, f64)> = (0..12)
+            .map(|i| (trunk + DVec2::from_angle(f64::from(i) * 0.524) * 1.6, 0.6))
+            .collect();
+        assert_eq!(site(&land, &[acacia], DVec2::ZERO, &ring, 3), None);
+    }
+}
