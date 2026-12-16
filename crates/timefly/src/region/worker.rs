@@ -619,9 +619,21 @@ impl Link {
     pub fn cancel(&mut self, id: u32) {
         self.finished.remove(&id);
         self.in_flight.remove(&id);
+        // A replacement can arrive before the next tick observes the idle link.
+        self.clear_idle_timer();
         if self.broken().is_none() {
             self.port.post(ToWorker::Cancel { id }.to_bytes());
         }
+    }
+
+    fn clear_idle_timer(&mut self) -> bool {
+        let idle = self.health == Health::Ready
+            && self.passes.is_empty()
+            && self.in_flight.len() == self.finished.len();
+        if idle {
+            self.waiting_since = None;
+        }
+        idle
     }
 
     /// Reads the worker's replies (each frame, so its state is current between regions).
@@ -630,11 +642,10 @@ impl Link {
         if self.broken().is_some() {
             return;
         }
-        let starting = self.health == Health::Starting;
-        if !starting && self.passes.is_empty() && self.in_flight.len() == self.finished.len() {
-            self.waiting_since = None;
+        if self.clear_idle_timer() {
             return;
         }
+        let starting = self.health == Health::Starting;
         // Count running frames, allowing a fresh window after setup and each completed job.
         let since = *self.waiting_since.get_or_insert(now_s);
         if crate::grid_load::load_timed_out(since, now_s, None) {
@@ -1427,19 +1438,73 @@ mod tests {
         }
     }
 
-    #[test]
-    fn silent_setup_and_silent_work_fall_back_but_idle_time_is_free() {
-        struct Silent(bool);
-        impl Port for Silent {
-            fn post(&mut self, _: Vec<u8>) {}
-            fn take(&mut self) -> Vec<Incoming> {
-                if std::mem::take(&mut self.0) {
-                    vec![Incoming::Message(FromWorker::Ready.to_bytes())]
-                } else {
-                    Vec::new()
-                }
+    struct Silent(bool);
+    impl Port for Silent {
+        fn post(&mut self, _: Vec<u8>) {}
+        fn take(&mut self) -> Vec<Incoming> {
+            if std::mem::take(&mut self.0) {
+                vec![Incoming::Message(FromWorker::Ready.to_bytes())]
+            } else {
+                Vec::new()
             }
         }
+    }
+    #[test]
+    fn a_replacement_can_finish_after_the_cancelled_deadline() {
+        let pass = crate::hydro::job::tests::tiny_inputs(
+            0.,
+            timefly_core::hydrology::LatticeSizes {
+                recent_n: 16,
+                deep_n: 8,
+            },
+        );
+        let state = std::rc::Rc::new(RefCell::new((timefly_worker::Engine::new(), Vec::new())));
+        let mut link = Link::new(Box::new(EnginePort(state.clone())), tiny_setup(&pass));
+        let inputs = tiny_region();
+        let timeout = crate::grid_load::LOAD_TIMEOUT_S;
+        let first = link.submit(&inputs, None).unwrap();
+        let late = std::mem::take(&mut state.borrow_mut().1);
+        link.tick(0.);
+        link.tick(timeout - 0.1);
+        link.cancel(first);
+        let next = link.submit(&inputs, None).unwrap();
+        // Let the cancelled reply arrive first. The replacement still has its own window.
+        let replacement = std::mem::replace(&mut state.borrow_mut().1, late);
+        link.tick(timeout + 0.1);
+        assert!(link.poll(next).is_none());
+        state.borrow_mut().1 = replacement;
+        link.tick(1.5 * timeout);
+        assert!(link.poll(next).unwrap().is_ok());
+        assert_eq!((link.made, link.fell_back), (1, 0));
+    }
+
+    #[test]
+    fn cancelling_the_last_job_resets_only_the_work_deadline() {
+        let inputs = tiny_region();
+        let timeout = crate::grid_load::LOAD_TIMEOUT_S;
+        let mut link = Link::new(Box::new(Silent(true)), vec![]);
+        let first = link.submit(&inputs, None).unwrap();
+        link.tick(0.);
+        link.tick(timeout - 0.1);
+        link.cancel(first);
+        let next = link.submit(&inputs, None).unwrap();
+        link.tick(timeout);
+        assert!(link.poll(next).is_none());
+        let other = link.submit(&inputs, None).unwrap();
+        link.cancel(other);
+        link.tick(2. * timeout);
+        assert!(link.poll(next).unwrap().is_err());
+
+        let mut link = Link::new(Box::new(Silent(false)), vec![]);
+        link.tick(0.);
+        let first = link.submit(&inputs, None).unwrap();
+        link.cancel(first);
+        link.tick(timeout);
+        assert!(link.broken().is_some());
+    }
+
+    #[test]
+    fn silent_setup_and_silent_work_fall_back_but_idle_time_is_free() {
         for ready in [false, true] {
             let mut link = Link::new(Box::new(Silent(ready)), vec![]);
             if ready {
