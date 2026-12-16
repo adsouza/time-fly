@@ -884,7 +884,7 @@ fn the_bank_beside_a_river_is_painted_wet_along_its_ribbon() {
     let src = include_str!("../../assets/shaders/terrain.wesl");
     for line in [
         "@group(constants::MATERIAL_BIND_GROUP) @binding(113) var inner_water: texture_2d<u32>;",
-        "const WET_BANK_REACH_M = vec2<f32>(20.0, 250.0);",
+        "const WET_BANK_REACH_M = vec2<f32>(8.0, 40.0);",
         "if inner <= 0.0 || textureDimensions(inner_water).x != u32(params.inner.z) {",
         "let water = field_water(inner_water, params.inner, xz);",
         "let ribbon = w.z - abs(w.w);",

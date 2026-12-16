@@ -398,11 +398,13 @@ const NATURAL_NORMAL_STRENGTH: f32 = 0.5;
 // the river's own smooth line at every distance. Less on steep ground (WET_BANK_SLOPE, rise over
 // run: a gorge's walls stay dry) and under snow. (It once followed the coarse vertices' river
 // floors, `river_drop`, which lower every quad a river crosses: from a few km up it painted
-// stair-stepped dark bands as wide as two quads, 2026-12-04.)
-const WET_BANK_REACH_M = vec2<f32>(20.0, 250.0);
+// stair-stepped dark bands as wide as two quads, 2026-12-04.) Only a damp margin: a 250 m reach
+// laid a dark band the width of the channel's dish along every river over 50 m across, which
+// read as a trench wall from the air (the Morocco and Cameroon renders, 2026-12-16).
+const WET_BANK_REACH_M = vec2<f32>(8.0, 40.0);
 // A river narrower than this half-width (m) wets a bank narrower in proportion, down to
-// WET_BANK_MIN_SHARE of the reach: a stream a few metres across laid the full 250 m dark band
-// along its course (the Morocco render, 2026-12-16).
+// WET_BANK_MIN_SHARE of the reach: a stream a few metres across laid the full dark band along
+// its course (the Morocco render, 2026-12-16).
 const WET_BANK_FULL_HALF_WIDTH_M: f32 = 25.0;
 const WET_BANK_MIN_SHARE: f32 = 0.05;
 const WET_BANK_SLOPE = vec2<f32>(0.3, 0.6);
