@@ -2086,6 +2086,63 @@
         "O'Rourke, S. (2000). Warriors and Peasants: The Don Cossacks in Late Imperial Russia. Macmillan.",
         "Mornement, A. & Holloway, S. (2007). Corrugated Iron: Building on the Frontier. Frances Lincoln."
       ]
+    },
+    {
+      "id": "japanese-timber",
+      "name": "Japanese machiya and minka",
+      "cultures": [],
+      "era_bce": [-1500, -2025],
+      "region": "Japan from 1500 (coverage table)",
+      "climate": "humid: hot wet summers, snowy winters on the Sea of Japan side",
+      "materials": {
+        "baked_brick": {
+          "wall": "timber",
+          "roof": "roof_tile",
+          "wall_tint": [0.62, 0.5, 0.42],
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "Under grey fired tile (kawara): the town house, and the better farmhouse; walls of dark timber posts, lattice and earth plaster."
+        },
+        "mud_brick": {
+          "wall": "timber",
+          "roof": "thatch",
+          "wall_tint": [0.66, 0.54, 0.44],
+          "roof_tint": [0.9, 0.86, 0.76],
+          "note": "The minka: a farmhouse of heavy timber posts and earth walls under a steep hipped roof of thick miscanthus thatch."
+        },
+        "reed": {
+          "wall": "timber",
+          "roof": "timber",
+          "wall_tint": [0.62, 0.5, 0.42],
+          "roof_tint": [0.62, 0.58, 0.54],
+          "note": "The town house under boards or shingles held down with stones, before tile was pressed on the towns after the fires of the 1720s."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [0.96, 0.95, 0.92],
+          "roof_tint": [0.8, 0.8, 0.8],
+          "note": "Not used; modern towns build with the modern family."
+        }
+      },
+      "forms": {
+        "house": "The minka under its steep hipped thatch or tile.",
+        "shelter": "The machiya: two storeys of timber and lattice under a gable of tile, its narrow front on the street.",
+        "courtyard_house": "Not built; drawn as the flat-roofed house.",
+        "stepped": "A castle's tower or a pagoda, not drawn here."
+      },
+      "meshes": {
+        "house": "thatched_house",
+        "shelter": "gabled_house",
+        "courtyard_house": "house"
+      },
+      "streets": "Castle towns: machiya wall to wall along a grid of streets, each on a lot deep and narrow with a garden and a storehouse behind, round the daimyo's castle and the samurai quarter; villages of farmhouses on their own plots among the paddies, along the road or at the foot of the hills.",
+      "not_yet_drawn": "The castles' towers and stone bases, the temples and shrines, the white plastered storehouses (kura), the lattice fronts, the paddies' terraces.",
+      "references": [
+        "Nishiyama, M. (1997). Edo Culture: Daily Life and Diversions in Urban Japan, 1600–1868. University of Hawai'i Press.",
+        "Coaldrake, W. H. (1996). Architecture and Authority in Japan. Routledge.",
+        "Itoh, T. (1980). Traditional Domestic Architecture of Japan. Weatherhill/Heibonsha.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
     }
   ]
 }

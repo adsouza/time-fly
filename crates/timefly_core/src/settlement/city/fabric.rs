@@ -483,6 +483,21 @@ pub fn grain(style: Style) -> Grain {
             rises: false,
             ..base
         },
+        // Edo, Kyoto and Osaka: machiya wall to wall on narrow frontages along a grid of
+        // streets, two storeys under tile (`japan::mix` keeps them under tile from 1720).
+        Style::Machi => Grain {
+            block_m: [120.0, 60.0],
+            street_m: 5.0,
+            main_m: 9.0,
+            house_m: [7.5, 14.0],
+            fill: Fill::Packed,
+            block_turn: 0.0,
+            block_shift_m: 0.0,
+            height_m: [6.0, 8.0],
+            form: FORM_SHELTER,
+            material: MATERIAL_BAKED_BRICK,
+            rises: false,
+        },
         // Madagascar's towns: gabled houses on their own plots on the hills, gardens and
         // rice terraces between (Antananarivo); each house's way of building is mixed by
         // `madagascar::mix`.

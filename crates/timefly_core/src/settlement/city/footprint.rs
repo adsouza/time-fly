@@ -106,7 +106,8 @@ pub fn density_per_ha(style: Style) -> f64 {
         | Style::Spheres
         | Style::Terraces
         | Style::Malagasy
-        | Style::Kampong => 100.0,
+        | Style::Kampong
+        | Style::Machi => 100.0,
     }
 }
 

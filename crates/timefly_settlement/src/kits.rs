@@ -1079,6 +1079,28 @@ mod tests {
         );
     }
 
+    /// Japan's family: minka under thatch, machiya under grey tile or boards.
+    #[test]
+    fn japan_builds_machiya_and_minka() {
+        use timefly_core::settlement::japan::FAMILY;
+        use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER};
+        let t = shipped_kits();
+        let family = t.family(t.kits.for_family(FAMILY));
+        assert_eq!(family.id, FAMILY);
+        let mesh = |form| crate::meshes::MESHES[usize::from(family.mesh(form, Climate::Temperate))];
+        assert_eq!(mesh(FORM_HOUSE), "thatched_house");
+        assert_eq!(mesh(FORM_SHELTER), "gabled_house");
+        assert_ne!(mesh(FORM_COURTYARD_HOUSE), "courtyard_house");
+        assert_eq!(family.material(MATERIAL_MUD_BRICK).roof, Surface::Thatch);
+        assert_eq!(family.material(MATERIAL_REED).roof, Surface::Timber);
+        let tile = family.material(MATERIAL_BAKED_BRICK);
+        assert_eq!(tile.roof, Surface::RoofTile);
+        let grey = crate::textures::mean_linear(Surface::RoofTile, tile.roof_tint);
+        let srgb = |c: f32| 255.0 * bevy_color::Color::linear_rgb(c, c, c).to_srgba().red;
+        let rgb = [srgb(grey.x), srgb(grey.y), srgb(grey.z)];
+        assert!(rgb.iter().all(|&c| (c - rgb[0]).abs() < 12.0), "{rgb:?}");
+    }
+
     /// Every family the coverage table names is built (Task 17 complete).
     #[test]
     fn every_coverage_family_is_built() {

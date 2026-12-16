@@ -205,6 +205,7 @@ pub const KIT_FAMILIES: &[(&str, &str)] = &[
         "east-slavic-khata",
         "Whitewashed houses of the forest-steppe and steppe",
     ),
+    ("japanese-timber", "Japanese machiya and minka"),
     (
         "eastern-woodlands",
         "Eastern Woodlands bark longhouses and wigwams",
@@ -1241,12 +1242,11 @@ pub const COVERAGE: &[CoverageRow] = &[
         STEINHARDT,
         "Nara and Heian laid out on Chang'an's plan, in timber on stone bases."
     ),
-    fallback!(
+    fam!(
         "japan-and-korea",
         Ce1500,
-        "chinese-earth-timber",
-        OLIVER,
-        "Timber minka under thatch or tile; castle towns; modern towns from 1950."
+        "japanese-timber",
+        "Machiya wall to wall in the castle towns, under boards and then tile; minka farmhouses under thatch, more under tile each century (`japan::mix`); modern towns from 1950."
     ),
     // Australia.
     fam!(

@@ -405,6 +405,9 @@ pub const REGION_DEFAULT_STYLES: &[(&str, Style)] = &[
     ("nilo-saharan", Style::Tell),
     ("steppes", Style::Ring),
     ("northern-eurasia", Style::Ring),
+    ("japan-and-korea", Style::Machi),
+    // Korea's towns and villages after the Joseon, as under it.
+    ("korea", Style::Wards),
 ];
 
 /// The [`REGION_DEFAULT_STYLES`] style of the first of `holding` that has one, at (`lat`,
