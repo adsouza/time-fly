@@ -10,6 +10,14 @@ debug = "line-tables-only"
 opt-level = 3
 debug = false
 
+# proptest 1.12's float sampler has a debug assertion with the wrong sign: for a range like
+# `0.02f32..60.0`, whose low end is off the high end's grid, about 1 draw in 15 million lands a
+# hair below the low end and trips `self.low - result < initial.step` (the step is negative
+# there) before the clamp to the low end that follows it. Without its debug assertions proptest
+# just clamps, as it intends. Every test profile inherits this from dev.
+[profile.dev.package.proptest]
+debug-assertions = false
+
 # CI test builds. Dependencies stay unoptimized: the tests are CPU-light, and compiling Bevy at
 # opt-level 3 (the dev profile's choice, so the game runs smoothly locally) dominated the test
 # job. Run with `cargo test --profile ci-test`.

@@ -5711,3 +5711,85 @@ fn qinghai_lakes_water_and_shoals_hold_no_fields() {
     println!("{lake} texels under water, {shore} farmed on land");
     assert!(lake > 10_000 && shore > 100_000, "{lake} {shore}");
 }
+
+/// Where a river meets the water it runs into, the two are one water (Tony's bug shots,
+/// 2026-12-16, Present, regions and seeds from their sidecars): up the Lom's and the Pangar's
+/// valleys into the Lom Pangar reservoir, where the rivers are held at the lake's level, and at
+/// the Sanaga's mouth, where the river runs within two metres of the sea beside its estuary's
+/// surveyed water. Each drew a slow, silty river strip through pieces of the lake or the sea,
+/// with dry holes under the water's level beside it: of the texels where water stands over the
+/// ground, a third were the river's. Now at most a twentieth are (a reach upstream of the held
+/// one, above the lake, still runs into the Lom Pangar box). Prints the counts.
+#[test]
+#[ignore = "needs the real bake, tiles and climate under assets/"]
+fn rivers_meet_their_reservoir_and_estuary_as_one_water() {
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_worldgen::generate::{RIVER_NONE, RegionPrep, river_tile_margin_m};
+    let h = past_pass(0.0, true);
+    let climate = baked_region_climate(0.0);
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+    for i in frames_needed(&b.timeline, 0.0) {
+        grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+    }
+    // (name, sidecar region centre, the box in region-local metres [x0, x1, z0, z1]).
+    let places = [
+        (
+            "Lom Pangar",
+            [0.23726797038961128, 0.08005338688306879, 0.9681401579708097],
+            [-16_000.0, -12_500.0, -103_000.0, -99_000.0],
+        ),
+        (
+            "Sanaga mouth",
+            [0.16056291946593806, 0.06995109004670476, 0.984543749101],
+            [52_000.0, 56_500.0, 42_000.0, 46_500.0],
+        ),
+    ];
+    for (name, c, [x0, x1, z0, z1]) in places {
+        let centre = RenderDir(bevy_math::DVec3::new(c[0], c[1], c[2]));
+        let frame = RegionFrame { center: centre };
+        let empty = TileSet::new();
+        let probe = snapshot_field(&b.timeline, &b.crust, &empty, false, 0.0, |i| {
+            grids[i].as_ref().unwrap()
+        })
+        .unwrap();
+        let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
+        let tiles = probe_tiles().load(&needed);
+        let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, 0.0, |i| {
+            grids[i].as_ref().unwrap()
+        })
+        .unwrap();
+        let spec = RegionSpec {
+            seed: 2132672514,
+            sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, 0.0),
+            ..RegionSpec::new(centre, YearsBp(0.0), 0)
+        };
+        let grid = RegionPrep::new(spec, &field, Some(&h), Some(&climate))
+            .finish()
+            .finish();
+        let f = &grid.inner;
+        let n = f.res();
+        let (mut wet, mut river) = (0, 0);
+        for r in 0..n {
+            for col in 0..n {
+                let (x, z) = f.local_of(r, col);
+                if !(x0..=x1).contains(&x) || !(z0..=z1).contains(&z) {
+                    continue;
+                }
+                let i = (r * n + col) as usize;
+                if f.water_level_m()[i] <= f.elevation_m()[i] + 0.05 {
+                    continue;
+                }
+                wet += 1;
+                river += usize::from(f.river()[i] != RIVER_NONE);
+            }
+        }
+        println!("{name}: {river} of {wet} wet texels are a river's");
+        assert!(wet > 40, "{name}: water in the box ({wet} texels)");
+        assert!(
+            20 * river <= wet,
+            "{name}: {river} of {wet} wet texels are a river's"
+        );
+    }
+}

@@ -1488,6 +1488,13 @@ impl<'a> PassPath<'a> {
         self.memo[&i].1
     }
 
+    /// Whether river `i` ends in a lake that holds water (not the sea, a sink or a dropped
+    /// lake's basin).
+    fn ends_in_lake(&self, i: u32) -> bool {
+        let (_, _, _, lake) = self.memo[&i];
+        lake.is_some_and(|l| !matches!(self.lake_fit(l), Some(LakeFit::Dry(_))))
+    }
+
     fn end_level(&self, i: u32) -> f32 {
         let (_, _, level, lake) = self.memo[&i];
         match lake.and_then(|l| self.lake_fit(l)) {
@@ -1690,6 +1697,8 @@ struct RiverSeg {
     /// Meandered endpoint, including any stagger at a multi-way junction.
     end_dir: DVec3,
     end_level_m: f32,
+    /// The water it ends in is a lake's ([`PassPath::ends_in_lake`]).
+    end_lake: bool,
 }
 
 /// Refines the rivers that can touch a region, resumably ([`step`](Self::step)). One unit of
@@ -2889,6 +2898,7 @@ impl<'a> RiverBuilder<'a> {
                     multi_join: false,
                     end_dir: head.dir,
                     end_level_m: seg.end_level_m,
+                    end_lake: seg.end_lake,
                 });
             }
             let first = self.subpoints.len() as u32;
@@ -3000,6 +3010,7 @@ impl<'a> RiverBuilder<'a> {
             multi_join: junction.is_some() && drawn == count,
             end_dir,
             end_level_m: self.path.end_level(seg.river),
+            end_lake: self.path.ends_in_lake(seg.river),
         });
     }
 
@@ -3165,7 +3176,13 @@ pub struct RiverHit {
     /// centreline, so it interpolates between texels on either side of a sub-texel river
     /// (Task 6).
     pub offset_m: f32,
+    /// Its level is held at the surface of the lake it runs into (module docs, Sea floor): the
+    /// lake's backwater up its valley, not a current of its own.
+    pub backwater: bool,
 }
+
+/// How close to its lake's surface (m) a river's level counts as held there ([`RiverHit::backwater`]).
+const BACKWATER_EPS_M: f64 = 0.01;
 
 /// A sub-segment in the index: its segment, its start's index along it, its reach and its
 /// local ends.
@@ -3411,6 +3428,7 @@ impl RegionRivers {
             speed: f64,
             tangent: DVec3,
             end_level: f32,
+            end_lake: bool,
             half_width: f64,
             offset: f64,
         }
@@ -3475,6 +3493,7 @@ impl RegionRivers {
                     speed: sa + (sb - sa) * u,
                     tangent: flow_tangent(p, a.tangent, b.tangent, u, travel),
                     end_level: self.segs[ss.seg as usize].end_level_m,
+                    end_lake: self.segs[ss.seg as usize].end_lake,
                     half_width,
                     offset: if left { d } else { -d },
                 });
@@ -3509,6 +3528,7 @@ impl RegionRivers {
                 fade,
                 half_width_m: b.half_width as f32,
                 offset_m: b.offset as f32,
+                backwater: b.end_lake && b.level <= f64::from(b.end_level) + BACKWATER_EPS_M,
             });
         }
         out.h_m = carved;
