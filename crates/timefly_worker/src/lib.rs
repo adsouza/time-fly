@@ -110,6 +110,11 @@ fn setup(s: Setup, sent: Option<TableBatch>) -> Result<(Arc<Timeline>, Arc<Crust
             batch.insert(&path, bytes).map_err(|e| e.to_string())?;
         }
         batch.publish().map_err(|e| e.to_string())?;
+        // Tables the passes and regions keep for the whole game, read now, before any pass:
+        // read during the first pass or region they landed among its scratch, and the gaps
+        // they left grew the worker's memory (which never shrinks) by about 15 MB.
+        timefly_core::hydrology::coastmask::inflate_boxes();
+        timefly_core::settlement::shipped_sites();
     }
     let footprints = read_tfplates(&s.footprints).map_err(|e| format!("plates: {e}"))?;
     let rotations = read_tfrot(&s.rotations).map_err(|e| format!("rotations: {e}"))?;
@@ -179,6 +184,9 @@ impl Engine {
                     Task::Generate(g) => g.id != id,
                     Task::Pass(p) => p.id != id,
                 });
+                if self.era.as_ref().is_some_and(|(pass, _)| *pass == id) {
+                    self.era = None;
+                }
                 if self.running.as_ref().is_some_and(|r| r.id == id) {
                     self.running = None;
                 }

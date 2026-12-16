@@ -101,5 +101,8 @@ pub(super) fn load(sites: &mut Vec<DocumentedSite>) -> (Vec<DatedFootprint>, Ove
             });
         }
     }
+    // Both grew by doubling and are kept for the whole game: give back the slack.
+    mapped.shrink_to_fit();
+    sites.shrink_to_fit();
     (mapped, overrides)
 }

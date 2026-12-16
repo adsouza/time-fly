@@ -266,6 +266,14 @@ fn read_pass_done(r: &mut Reader) -> Result<FromWorker, GridDecodeError> {
     } else {
         None
     };
+    if !age.0.is_finite()
+        || std::time::Duration::try_from_secs_f64(ms / 1000.).is_err()
+        || era
+            .as_ref()
+            .is_some_and(|pass| error.is_some() || pass.age != age)
+    {
+        return Err(GridDecodeError::Invalid("hydrology reply"));
+    }
     Ok(FromWorker::PassDone {
         id,
         age,
@@ -693,7 +701,24 @@ impl ToWorker {
     }
 }
 
+/// Routing information that fits in a reply header, before any grid or era bytes.
+pub enum ReplyOwner {
+    Link,
+    Region(u32),
+    Pass(u32),
+}
+
 impl FromWorker {
+    pub fn owner(bytes: &[u8]) -> Result<ReplyOwner, GridDecodeError> {
+        let (mut reader, tag) = open(bytes)?;
+        match tag {
+            DONE | FAILED => Ok(ReplyOwner::Region(reader.u32()?)),
+            PASS_DONE => Ok(ReplyOwner::Pass(reader.u32()?)),
+            READY | SETUP_FAILED | MEMORY => Ok(ReplyOwner::Link),
+            _ => Err(GridDecodeError::Header),
+        }
+    }
+
     pub fn to_bytes(&self) -> Vec<u8> {
         let mut w = Writer(Vec::new());
         match self {

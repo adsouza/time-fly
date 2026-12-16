@@ -2,6 +2,9 @@
 //! the core's, the shell's region and hydrology jobs, the shipped data and the lock file. A
 //! saved flight keeps its camera only while the digest matches.
 
+#[path = "src/generation_data.rs"]
+mod generation_data;
+
 #[path = "../timefly_core/src/sha256.rs"]
 #[allow(dead_code)]
 mod sha256;
@@ -11,6 +14,11 @@ use std::path::Path;
 // Hash names and contents in canonical order. Directory watches include additions and deletions.
 // A conservative revision is appropriate here: a false mismatch only releases a saved camera.
 fn fingerprint(path: &Path, entries: &mut Vec<u8>) {
+    if let Ok(data) = path.strip_prefix("../../data")
+        && !generation_data::included(data)
+    {
+        return;
+    }
     if path.is_dir() {
         let mut children: Vec<_> = path
             .read_dir()
@@ -32,6 +40,7 @@ fn fingerprint(path: &Path, entries: &mut Vec<u8>) {
 }
 
 fn main() {
+    println!("cargo::rerun-if-changed=build.rs");
     let mut inputs = Vec::new();
     for path in [
         "src",

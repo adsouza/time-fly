@@ -335,9 +335,11 @@ pub(super) fn install_settlement_tiles(
                 entity,
                 full: vec![None; n],
                 block: vec![None; n],
+                occupied_slots: 0,
             },
         );
         tiles.dirty = true;
+        tiles.draw_dirty |= n == 0;
         installed += 1;
     }
     tiles.ready = kept;
@@ -712,6 +714,8 @@ pub(super) fn apply_caps(
                     (Slot::Dropped, Some(entity)) => {
                         commands.entity(entity).despawn();
                         *slot = None;
+                        t.occupied_slots -= 1;
+                        tiles.draw_dirty |= t.occupied_slots == 0;
                     }
                     (wanted, Some(entity)) => {
                         let want = if wanted == Slot::Hidden {
@@ -756,6 +760,8 @@ pub(super) fn apply_caps(
             block,
             Visibility::Inherited,
         );
+        tiles.draw_dirty |= t.occupied_slots == 0;
+        t.occupied_slots += 1;
         if block {
             t.block[k] = Some(entity);
         } else {

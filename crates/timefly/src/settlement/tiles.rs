@@ -48,15 +48,16 @@ use crate::terrain::clearings::{CLEARING_BUCKET_M, TerrainClearings};
 pub use timefly_settlement::tiles::*;
 
 pub(super) fn publish_drawn(
-    tiles: Res<SettlementTiles>,
+    mut tiles: ResMut<SettlementTiles>,
     mut drawn: ResMut<crate::scene::DrawnSettlements>,
 ) {
-    if tiles.is_changed() {
+    let tiles = tiles.bypass_change_detection();
+    if std::mem::take(&mut tiles.draw_dirty) {
         drawn.publish(
             tiles.grid(),
             tiles
                 .shown()
-                .filter_map(|(&key, _)| tiles.drawing(tiles.grid()?, key).then_some(key)),
+                .filter_map(|(&key, tile)| tile.drawing().then_some(key)),
         );
     }
 }
@@ -106,6 +107,14 @@ pub struct ShownTile {
     /// tier (`super::pools::apply_caps`).
     pub full: Vec<Option<Entity>>,
     pub block: Vec<Option<Entity>>,
+    /// Both tiers count, including entities hidden within the keep margin.
+    pub(super) occupied_slots: usize,
+}
+
+impl ShownTile {
+    fn drawing(&self) -> bool {
+        self.layout.buildings.is_empty() || self.occupied_slots != 0
+    }
 }
 
 /// The streamed settlement tiles (module docs).
@@ -132,6 +141,8 @@ pub struct SettlementTiles {
     /// Whether the needed tiles have all been placed since the last change.
     settled: bool,
     pub(super) dirty: bool,
+    /// The grid or membership of the drawn set changed since publication.
+    pub(super) draw_dirty: bool,
 }
 
 impl SettlementTiles {
@@ -203,6 +214,7 @@ impl SettlementTiles {
             .collect();
         for k in evicted {
             if let Some(t) = self.shown.remove(&k) {
+                self.draw_dirty |= t.drawing();
                 self.forget_fields_reading(k);
                 commands.entity(t.entity).despawn();
                 self.dirty = true;
@@ -228,9 +240,7 @@ impl SettlementTiles {
     /// the town's ambient murmur waits for this (`crate::audio::beds`).
     pub fn drawing(&self, grid: &Arc<RegionGrid>, key: SettlementTileKey) -> bool {
         self.grid.as_ref().is_some_and(|g| Arc::ptr_eq(g, grid))
-            && self.shown.get(&key).is_some_and(|t| {
-                t.layout.buildings.is_empty() || t.full.iter().chain(&t.block).any(Option::is_some)
-            })
+            && self.shown.get(&key).is_some_and(ShownTile::drawing)
     }
 
     /// The region grid the tiles are placed from.
@@ -374,6 +384,7 @@ impl SettlementTiles {
         self.ready.clear();
         self.job = None;
         self.generation += 1;
+        self.draw_dirty = true;
         self.grid = None;
         self.source = None;
         self.fields
