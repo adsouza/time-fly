@@ -20,6 +20,29 @@ fn every_shipped_stage_parses_into_its_model() {
     }
 }
 
+/// A model that draws a surveyed site names it, and a ground lattice has a positive spacing.
+#[test]
+fn every_shipped_site_name_and_ground_step_is_usable() {
+    let table = crate::landmarks::table::shipped();
+    let (mut sites, mut steps) = (0, 0);
+    for e in &table.entries {
+        for s in &e.stages {
+            if let Some(site) = s.params.site() {
+                assert!(!site.is_empty(), "{}", e.id);
+                sites += 1;
+            }
+            if let Some(step) = s.params.ground_step_m() {
+                assert!(step.is_finite() && step > 0.0, "{} steps {step} m", e.id);
+                steps += 1;
+            }
+        }
+    }
+    assert!(
+        sites > 100 && steps > 0,
+        "{sites} sites, {steps} ground steps"
+    );
+}
+
 #[test]
 fn an_unknown_model_a_stray_key_or_a_wrong_type_is_a_table_error() {
     assert!(parse("no_such_model", json!({})).is_err());

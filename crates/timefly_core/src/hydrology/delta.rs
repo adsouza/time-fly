@@ -137,6 +137,21 @@ fn era_surveys(lattice: &CubeLattice, age: YearsBp) -> Vec<Survey> {
         .collect()
 }
 
+/// Whether a fork head is land the pass has reached, off the sea, and (in a past era) outside a
+/// closed basin.
+fn open_head(
+    routed: &Routed,
+    h: u32,
+    present: bool,
+    available: &impl Fn(u32) -> bool,
+    burnt: &impl Fn(u32) -> bool,
+) -> bool {
+    available(h)
+        && burnt(h)
+        && !routed.ocean[h as usize]
+        && (present || routed.basin_of[h as usize] == NO_BASIN)
+}
+
 impl Deltas {
     /// The forks at `age`: the surveyed ones that apply ([`Survey::applies`]), then the offtakes
     /// of the era's past distributaries ([`era_surveys`]).
@@ -154,95 +169,122 @@ impl Deltas {
         let present = is_present_day(age);
         let era = era_surveys(lattice, age);
         for survey in surveys().iter().chain(&era) {
-            let h = survey.head;
-            if !survey.applies(present)
-                || !available(h)
-                || !burnt(h)
-                || routed.ocean[h as usize]
-                || (!present && routed.basin_of[h as usize] != NO_BASIN)
-            {
-                continue;
-            }
-            let Some(primary) = receiver_of(lattice, routed, h) else {
-                continue;
-            };
-            for (share, course) in &survey.arms {
-                if course[0] == primary
-                    || course
-                        .iter()
-                        .any(|v| routed.ocean[*v as usize] || !available(*v))
-                {
-                    continue;
-                }
-                // A previous split can also be reached on ancient terrain.
-                // Follow every accepted outgoing edge when checking this arm.
-                let mut pending = vec![*course.last().unwrap()];
-                let mut visited = BTreeSet::new();
-                let mut valid = true;
-                while let Some(v) = pending.pop() {
-                    if v == h || course[..course.len() - 1].contains(&v) {
-                        valid = false;
-                        break;
-                    }
-                    if !visited.insert(v) {
-                        continue;
-                    }
-                    let connector = result
-                        .connectors
-                        .iter()
-                        .find(|(from, _)| *from == v)
-                        .map(|p| p.1);
-                    pending.extend(connector.or_else(|| receiver_of(lattice, routed, v)));
-                    if let Some(arms) = result.forks.get(&v) {
-                        pending.extend(arms.iter().map(|arm| arm.to));
-                    }
-                }
-                if valid {
-                    result
-                        .connectors
-                        .extend(course.windows(2).map(|p| (p[0], p[1])));
-                    result.forks.entry(h).or_default().push(Arm {
-                        to: course[0],
-                        share: *share,
-                        flow: 0.,
-                        area: 0.,
-                    });
-                }
-            }
-            // An era's offtake also holds the river above it to its head, unless the head
-            // already drains back to that node.
-            let Some(u) = survey.above.filter(|u| {
-                result.forks.contains_key(&h) && result.connectors.iter().all(|c| c.0 != *u)
-            }) else {
-                continue;
-            };
-            let mut pending: Vec<u32> = result.forks[&h].iter().map(|a| a.to).collect();
-            pending.push(primary);
-            let mut visited = BTreeSet::new();
-            let mut loops = false;
-            while let Some(v) = pending.pop() {
-                if v == u {
-                    loops = true;
-                    break;
-                }
-                if routed.ocean[v as usize] || !visited.insert(v) {
-                    continue;
-                }
-                let connector = result
-                    .connectors
-                    .iter()
-                    .find(|(from, _)| *from == v)
-                    .map(|p| p.1);
-                pending.extend(connector.or_else(|| receiver_of(lattice, routed, v)));
-                if let Some(arms) = result.forks.get(&v) {
-                    pending.extend(arms.iter().map(|arm| arm.to));
-                }
-            }
-            if !loops {
-                result.connectors.push((u, h));
-            }
+            result.add_survey(lattice, routed, survey, present, &available, &burnt);
         }
         result
+    }
+
+    /// One survey's fork, where its head is open land ([`open_head`]) that drains somewhere:
+    /// each arm that leaves the head's own channel and doesn't run back to it, then the river
+    /// above an era's offtake ([`Self::hold_above`]).
+    fn add_survey(
+        &mut self,
+        g: &impl HydroGraph,
+        routed: &Routed,
+        survey: &Survey,
+        present: bool,
+        available: &impl Fn(u32) -> bool,
+        burnt: &impl Fn(u32) -> bool,
+    ) {
+        let h = survey.head;
+        if !survey.applies(present) || !open_head(routed, h, present, available, burnt) {
+            return;
+        }
+        let Some(primary) = receiver_of(g, routed, h) else {
+            return;
+        };
+        for (share, course) in &survey.arms {
+            if self.takes_arm(g, routed, h, primary, course, available) {
+                self.connectors
+                    .extend(course.windows(2).map(|p| (p[0], p[1])));
+                self.forks.entry(h).or_default().push(Arm {
+                    to: course[0],
+                    share: *share,
+                    flow: 0.,
+                    area: 0.,
+                });
+            }
+        }
+        self.hold_above(g, routed, survey, primary);
+    }
+
+    /// Whether an arm along `course` leaves head `h` by a channel of its own over open land, and
+    /// its water never comes back to the head or its own course. A previous split can also be
+    /// reached on ancient terrain, so every accepted outgoing edge is followed.
+    fn takes_arm(
+        &self,
+        g: &impl HydroGraph,
+        routed: &Routed,
+        h: u32,
+        primary: u32,
+        course: &[u32],
+        available: &impl Fn(u32) -> bool,
+    ) -> bool {
+        let (last, upper) = course.split_last().expect("surveyed arms have a course");
+        course[0] != primary
+            && !course
+                .iter()
+                .any(|v| routed.ocean[*v as usize] || !available(*v))
+            && !self.reaches(
+                g,
+                routed,
+                vec![*last],
+                |v| v == h || upper.contains(&v),
+                |_| false,
+            )
+    }
+
+    /// An era's offtake also holds the river above it to its head, unless the head already
+    /// drains back to that node.
+    fn hold_above(&mut self, g: &impl HydroGraph, routed: &Routed, survey: &Survey, primary: u32) {
+        let h = survey.head;
+        let Some(u) = survey
+            .above
+            .filter(|u| self.forks.contains_key(&h) && self.connectors.iter().all(|c| c.0 != *u))
+        else {
+            return;
+        };
+        let mut from: Vec<u32> = self.forks[&h].iter().map(|a| a.to).collect();
+        from.push(primary);
+        if !self.reaches(g, routed, from, |v| v == u, |v| routed.ocean[v as usize]) {
+            self.connectors.push((u, h));
+        }
+    }
+
+    /// Whether the water from `from` reaches a node that `stop` picks, through the connectors,
+    /// receivers and forks so far; nodes `skip` picks end their branch.
+    fn reaches(
+        &self,
+        g: &impl HydroGraph,
+        routed: &Routed,
+        mut pending: Vec<u32>,
+        stop: impl Fn(u32) -> bool,
+        skip: impl Fn(u32) -> bool,
+    ) -> bool {
+        let mut visited = BTreeSet::new();
+        while let Some(v) = pending.pop() {
+            if stop(v) {
+                return true;
+            }
+            if skip(v) || !visited.insert(v) {
+                continue;
+            }
+            self.downstream(g, routed, v, &mut pending);
+        }
+        false
+    }
+
+    /// Push where `v`'s water goes: its connector or else its receiver, and its fork's arms.
+    fn downstream(&self, g: &impl HydroGraph, routed: &Routed, v: u32, pending: &mut Vec<u32>) {
+        let connector = self
+            .connectors
+            .iter()
+            .find(|(from, _)| *from == v)
+            .map(|p| p.1);
+        pending.extend(connector.or_else(|| receiver_of(g, routed, v)));
+        if let Some(arms) = self.forks.get(&v) {
+            pending.extend(arms.iter().map(|arm| arm.to));
+        }
     }
 
     pub fn connect(&self, g: &impl HydroGraph, routed: &mut Routed) {
@@ -468,6 +510,150 @@ mod tests {
         d.start_order(&grid, &r);
         while !d.order_step(&grid, &mut r, 1).0 {}
         assert_eq!(r.order, [1, 4, 3, 0]);
+    }
+
+    /// A 3 × 3 grid whose rows run east into a sea in the last column.
+    fn rows_to_the_sea() -> (crate::hydrology::GridGraph, Routed) {
+        use crate::hydrology::{GridGraph, RECEIVER_NONE};
+        let grid = GridGraph {
+            rows: 3,
+            cols: 3,
+            spacing_m: 1000.,
+        };
+        let ocean: Vec<bool> = (0..9).map(|v| v % 3 == 2).collect();
+        let receiver = (0..9u32)
+            .map(|v| {
+                if ocean[v as usize] {
+                    return RECEIVER_NONE;
+                }
+                let k = grid.neighbours(v).iter().position(|n| *n == Some(v + 1));
+                k.unwrap() as u8
+            })
+            .collect();
+        let routed = Routed {
+            elevation_m: vec![0.; 9],
+            ocean,
+            filled_m: vec![0.; 9],
+            receiver,
+            order: vec![1, 0, 4, 3, 7, 6],
+            basins: vec![],
+            basin_of: vec![NO_BASIN; 9],
+            held: vec![],
+            submerged: vec![],
+            blocked: vec![],
+        };
+        (grid, routed)
+    }
+
+    fn survey(head: u32, course: Vec<u32>, above: Option<u32>) -> Survey {
+        Survey {
+            head,
+            present_only: false,
+            past_only: false,
+            arms: vec![(0.25, course)],
+            above,
+        }
+    }
+
+    #[test]
+    fn a_survey_takes_only_arms_that_leave_their_head_for_good() {
+        let (grid, routed) = rows_to_the_sea();
+        let yes = |_| true;
+        let mut d = Deltas::default();
+        // 0 splits south to 3, whose row reaches the sea without coming back.
+        d.add_survey(&grid, &routed, &survey(0, vec![3], None), true, &yes, &yes);
+        assert_eq!(d.forks[&0].iter().map(|a| a.to).collect::<Vec<_>>(), [3]);
+        // 3's arm north to 0 would run back to 3 through 0's own fork.
+        d.add_survey(&grid, &routed, &survey(3, vec![0], None), true, &yes, &yes);
+        // 4's arm onto its own receiver, 7's into the sea and 6's over unreached land are dropped.
+        d.add_survey(&grid, &routed, &survey(4, vec![5], None), true, &yes, &yes);
+        d.add_survey(&grid, &routed, &survey(7, vec![5], None), true, &yes, &yes);
+        d.add_survey(
+            &grid,
+            &routed,
+            &survey(6, vec![3], None),
+            true,
+            &|v| v != 3,
+            &yes,
+        );
+        assert_eq!(d.forks.keys().copied().collect::<Vec<_>>(), [0]);
+        // A head off the reached land, in the sea or in a past closed basin forks nowhere.
+        let mut basin = routed.clone();
+        basin.basin_of[6] = 0;
+        let no_six = |v| v != 6;
+        d.add_survey(
+            &grid,
+            &routed,
+            &survey(6, vec![3], None),
+            true,
+            &no_six,
+            &yes,
+        );
+        d.add_survey(
+            &grid,
+            &routed,
+            &survey(6, vec![3], None),
+            true,
+            &yes,
+            &no_six,
+        );
+        d.add_survey(&grid, &basin, &survey(6, vec![3], None), false, &yes, &yes);
+        d.add_survey(&grid, &routed, &survey(2, vec![5], None), true, &yes, &yes);
+        assert_eq!(d.forks.len(), 1);
+        // In a past closed basin the present-day fork still applies.
+        d.add_survey(&grid, &basin, &survey(6, vec![3], None), true, &yes, &yes);
+        assert!(d.forks.contains_key(&6));
+    }
+
+    #[test]
+    fn an_era_offtake_holds_the_river_above_it_unless_its_water_comes_back() {
+        let (grid, routed) = rows_to_the_sea();
+        let yes = |_| true;
+        let mut d = Deltas::default();
+        // 0 drains east, away from 3: it is held to 3.
+        d.add_survey(
+            &grid,
+            &routed,
+            &survey(3, vec![6], Some(0)),
+            true,
+            &yes,
+            &yes,
+        );
+        assert_eq!(d.connectors, [(0, 3)]);
+        // 7 is downstream of 6's arm: holding it to 6 would make a loop.
+        let mut d = Deltas::default();
+        d.add_survey(
+            &grid,
+            &routed,
+            &survey(3, vec![6], Some(7)),
+            true,
+            &yes,
+            &yes,
+        );
+        assert!(d.connectors.is_empty());
+        // No arm taken, nothing held.
+        d.add_survey(
+            &grid,
+            &routed,
+            &survey(4, vec![5], Some(1)),
+            true,
+            &yes,
+            &yes,
+        );
+        assert!(d.connectors.is_empty());
+    }
+
+    #[test]
+    fn surveyed_forks_only_on_the_recent_lattice() {
+        let (_, routed) = rows_to_the_sea();
+        let d = Deltas::surveyed(
+            &CubeLattice { n: 4 },
+            YearsBp(0.),
+            &routed,
+            |_| true,
+            |_| true,
+        );
+        assert!(d.forks.is_empty() && d.connectors.is_empty());
     }
 
     #[test]

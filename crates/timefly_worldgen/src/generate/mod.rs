@@ -641,30 +641,8 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
                 return self.phase == Phase::Done;
             }
             match self.phase {
-                Phase::Plan(i) => {
-                    let used = self.lattices[i].plan(&self.basis, *budget);
-                    *budget -= used;
-                    used_any |= used > 0;
-                    if self.lattices[i].planned() {
-                        self.phase = if i + 1 < self.lattices.len() {
-                            Phase::Plan(i + 1)
-                        } else {
-                            Phase::Fill(0)
-                        };
-                    }
-                }
-                Phase::Fill(i) => {
-                    let used = self.lattices[i].fill(self.field, *budget);
-                    *budget -= used;
-                    used_any |= used > 0;
-                    if self.lattices[i].filled() {
-                        self.phase = if i + 1 < self.lattices.len() {
-                            Phase::Fill(i + 1)
-                        } else {
-                            Phase::Lakes
-                        };
-                    }
-                }
+                Phase::Plan(i) => self.plan_step(i, budget, &mut used_any),
+                Phase::Fill(i) => self.fill_step(i, budget, &mut used_any),
                 Phase::Lakes => {
                     if self.lakes_step(budget, &mut used_any) {
                         self.phase = Phase::Rivers(0);
@@ -688,22 +666,7 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
                         };
                     }
                 }
-                Phase::Mask => {
-                    let res = self.spec.apron_res;
-                    let total = (res * res) as usize;
-                    while *budget > 0 && self.coast.len() < total {
-                        let k = self.coast.len() as u32;
-                        let (x, z) = local_of(res, APRON_SIZE_M, k / res, k % res);
-                        let dir = self.basis.local_to_dir(x, z);
-                        let land = self.lattices[0].elevation(self.field, dir) > 0.0;
-                        self.coast.push(if land { f32::INFINITY } else { 0.0 });
-                        *budget -= 1;
-                        used_any = true;
-                    }
-                    if self.coast.len() == total {
-                        self.phase = Phase::Chamfer;
-                    }
-                }
+                Phase::Mask => self.mask_step(budget, &mut used_any),
                 Phase::Chamfer => {
                     if used_any {
                         return false;
@@ -717,6 +680,55 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
             }
         }
         self.phase == Phase::Done
+    }
+
+    /// Plan lattice `i`'s nodes within `budget`, moving on to the next lattice (then to filling)
+    /// once it is planned.
+    fn plan_step(&mut self, i: usize, budget: &mut u32, used_any: &mut bool) {
+        let used = self.lattices[i].plan(&self.basis, *budget);
+        *budget -= used;
+        *used_any |= used > 0;
+        if self.lattices[i].planned() {
+            self.phase = if i + 1 < self.lattices.len() {
+                Phase::Plan(i + 1)
+            } else {
+                Phase::Fill(0)
+            };
+        }
+    }
+
+    /// Fill lattice `i`'s heights within `budget`, moving on to the next lattice (then to the
+    /// lakes) once it is filled.
+    fn fill_step(&mut self, i: usize, budget: &mut u32, used_any: &mut bool) {
+        let used = self.lattices[i].fill(self.field, *budget);
+        *budget -= used;
+        *used_any |= used > 0;
+        if self.lattices[i].filled() {
+            self.phase = if i + 1 < self.lattices.len() {
+                Phase::Fill(i + 1)
+            } else {
+                Phase::Lakes
+            };
+        }
+    }
+
+    /// Mark the apron's texels land (infinite distance) or sea (0) within `budget`, moving on
+    /// to the chamfer once every texel is marked.
+    fn mask_step(&mut self, budget: &mut u32, used_any: &mut bool) {
+        let res = self.spec.apron_res;
+        let total = (res * res) as usize;
+        while *budget > 0 && self.coast.len() < total {
+            let k = self.coast.len() as u32;
+            let (x, z) = local_of(res, APRON_SIZE_M, k / res, k % res);
+            let dir = self.basis.local_to_dir(x, z);
+            let land = self.lattices[0].elevation(self.field, dir) > 0.0;
+            self.coast.push(if land { f32::INFINITY } else { 0.0 });
+            *budget -= 1;
+            *used_any = true;
+        }
+        if self.coast.len() == total {
+            self.phase = Phase::Chamfer;
+        }
     }
 
     /// The lakes near the inner square checked against the fine ground, one lake per unit of
@@ -1837,27 +1849,13 @@ impl<F: CoarseField> Sampler<'_, F> {
         carved: &mut Carved,
         ground: &mut Ground,
     ) {
-        use timefly_core::hydrology::coastmask;
-        let (dir, h0, below_sea) = (at.dir, at.h0, at.below_sea);
-        let level = |l: u16| self.lake_level(hydro, l);
-        // A harbour box that draws its lakes holds all the standing water here: the
-        // hydrology's lakes, three arc-minute lumps, are not drawn.
-        let harbour_lakes = hydro.data_lakes && {
-            let (lat, lon) = geo_to_latlon(render_to_geo(dir));
-            coastmask::harbours::draws_lakes(lat, lon)
-        };
+        let dir = at.dir;
+        let (harbour_lakes, surveyed) = self.harbour_water(at, hydro);
         carved.lake = hydro
-            .lake_tap_at_levels(dir, level)
+            .lake_tap_at_levels(dir, |l| self.lake_level(hydro, l))
             .filter(|_| !harbour_lakes);
-        // A harbour's water joined across this texel, where it would meet only at a corner.
-        let bridged = hydro.data_lakes
-            && !below_sea
-            && coastmask::harbour_bridge(dir, at.year_ce, |dx, dz| {
-                self.grid_neighbour(dir, at.texel_m, dx, dz)
-            });
-        let surveyed = bridged || coastmask::surveyed_water(dir, at.year_ce);
         let correction = self.sea_correction(at, hydro, surveyed, carved.coarse.ice);
-        carved.sea = self.reaches_sea(at, hydro, correction.unwrap_or(below_sea), surveyed);
+        carved.sea = self.reaches_sea(at, hydro, correction.unwrap_or(at.below_sea), surveyed);
         let h1 = self.lake_ground(at, hydro, harbour_lakes, carved);
         ground.m = h1;
         let (h, hit) = self.river_carve(at, h1, carved);
@@ -1868,6 +1866,57 @@ impl<F: CoarseField> Sampler<'_, F> {
             ground.m = ground.m.min(survey_bed_m(dir, at.year_ce));
             carved.h = carved.h.min(ground.m);
         }
+        let may_ramp = self.survey_beds(at, hydro, surveyed, correction, carved, ground);
+        // Land beside water the survey cut into the DEM's land ramps down to it.
+        if may_ramp
+            && hydro.data_lakes
+            && correction != Some(true)
+            && carved.lake.is_none()
+            && carved.h > 0.0
+            && let Some(cap) = self.survey_ramp_m(at.kind, dir, hydro, at.texel_m)
+        {
+            ground.m = ground.m.min(cap);
+            carved.h = carved.h.min(cap);
+        }
+    }
+
+    /// Whether a harbour box draws its own lakes at the texel, and whether the shore survey
+    /// marks it water (a harbour's water joined across it counts, where it would meet only at a
+    /// corner).
+    fn harbour_water(&self, at: &TexelAt, hydro: &EraHydrology) -> (bool, bool) {
+        use timefly_core::hydrology::coastmask;
+        let dir = at.dir;
+        // A harbour box that draws its lakes holds all the standing water here: the
+        // hydrology's lakes, three arc-minute lumps, are not drawn.
+        let harbour_lakes = hydro.data_lakes && {
+            let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+            coastmask::harbours::draws_lakes(lat, lon)
+        };
+        let bridged = hydro.data_lakes
+            && !at.below_sea
+            && coastmask::harbour_bridge(dir, at.year_ce, |dx, dz| {
+                self.grid_neighbour(dir, at.texel_m, dx, dz)
+            });
+        (
+            harbour_lakes,
+            bridged || coastmask::surveyed_water(dir, at.year_ce),
+        )
+    }
+
+    /// Lay the surveyed sea bed, a surveyed channel's bed or surveyed land where the shore
+    /// survey decides the texel. Returns whether land beside the survey's water may still ramp
+    /// down to it: not on its sea bed, nor under a fading river.
+    fn survey_beds(
+        &self,
+        at: &TexelAt,
+        hydro: &EraHydrology,
+        surveyed: bool,
+        correction: Option<bool>,
+        carved: &mut Carved,
+        ground: &mut Ground,
+    ) -> bool {
+        use timefly_core::hydrology::coastmask;
+        let (dir, h0, hit) = (at.dir, at.h0, carved.hit);
         // Apply the same height limit on both sides of a DEM corner sign change.
         // Otherwise all-positive cells are flooded even on hills while neighbouring
         // mixed cells stay dry, cutting a rectangular channel behind the coast.
@@ -1889,18 +1938,7 @@ impl<F: CoarseField> Sampler<'_, F> {
         {
             self.surveyed_land(at, surveyed, carved, ground);
         }
-        // Land beside water the survey cut into the DEM's land ramps down to it.
-        if hydro.data_lakes
-            && !surveyed_sea
-            && correction != Some(true)
-            && carved.lake.is_none()
-            && !fading
-            && carved.h > 0.0
-            && let Some(cap) = self.survey_ramp_m(at.kind, dir, hydro, at.texel_m)
-        {
-            ground.m = ground.m.min(cap);
-            carved.h = carved.h.min(cap);
-        }
+        !surveyed_sea && !fading
     }
 
     /// The shore survey's verdict on a texel: water (`Some(true)`), land (`Some(false)`), or

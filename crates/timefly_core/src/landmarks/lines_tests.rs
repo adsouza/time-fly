@@ -339,3 +339,17 @@ fn hadrians_wall_streams_between_the_tyne_and_solway_by_era() {
         .sum();
     assert!((107_000. ..121_000.).contains(&length), "{length}");
 }
+
+#[test]
+fn every_era_has_its_own_caption_name() {
+    let names: Vec<_> = Era::ALL.iter().map(|e| e.name()).collect();
+    assert_eq!(names[0], "Warring States");
+    assert_eq!(names[9], "Roman");
+    let distinct: std::collections::HashSet<_> = names.iter().collect();
+    assert_eq!(distinct.len(), Era::ALL.len());
+    assert!(
+        names
+            .iter()
+            .all(|n| !n.is_empty() && n.chars().next().unwrap().is_uppercase())
+    );
+}

@@ -223,4 +223,19 @@ mod tests {
                 .is_empty()
         );
     }
+
+    /// Forest leaves the land use alone; every other cover clears the ground and paints its own
+    /// channel, managed land only partly as pasture.
+    #[test]
+    fn each_cover_paints_its_own_channel() {
+        let shares = Cover::ALL.map(Cover::shares);
+        assert_eq!(shares[0], [0.; 4]);
+        for (i, cover) in Cover::ALL.iter().enumerate().skip(1) {
+            let [crops, pasture, built, clearing] = shares[i];
+            assert!(clearing > 0., "{cover:?}");
+            assert_eq!(crops + pasture + built, clearing, "{cover:?}");
+        }
+        assert_eq!(Cover::Managed.shares()[1], 0.65);
+        assert_eq!(Cover::Urban.shares()[2], 1.);
+    }
 }
