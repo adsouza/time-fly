@@ -227,6 +227,14 @@ pub(crate) struct GraphBuild {
 
 /// In addition to the primary receiver, the canonical vertex feeds the
 /// colocated outgoing arms at the same bed elevation.
+/// The near bucket (a square of [`NEAR_BUCKET_TEXELS`] on a face) that holds node `v`.
+fn near_bucket(lattice: &CubeLattice, v: u32) -> usize {
+    let side = lattice.n.div_ceil(NEAR_BUCKET_TEXELS);
+    let (face, col, row) = lattice.face_col_row(v);
+    let (bc, br) = (col / NEAR_BUCKET_TEXELS, row / NEAR_BUCKET_TEXELS);
+    ((face as u32 * side + br) * side + bc) as usize
+}
+
 fn outgoing(ids: &[u32], k: usize, down: Down) -> impl Iterator<Item = u32> + '_ {
     let primary = match down {
         Down::River(t) => Some(t),
@@ -363,321 +371,404 @@ impl GraphBuild {
         let r = self.river_nodes.len();
         let side = lattice.n.div_ceil(NEAR_BUCKET_TEXELS);
         let buckets = (6 * side * side) as usize;
-        let bucket = |v: u32| {
-            let (face, col, row) = lattice.face_col_row(v);
-            let (bc, br) = (col / NEAR_BUCKET_TEXELS, row / NEAR_BUCKET_TEXELS);
-            ((face as u32 * side + br) * side + bc) as usize
-        };
         let mut used: u32 = 0;
         while used < budget && self.phase != BuildPhase::Done {
             used += 1;
             let k = self.next;
-            match self.phase {
-                BuildPhase::Nodes => {
-                    if k == r {
-                        self.upstream_start = vec![0u32; r + 1];
-                        self.phase = BuildPhase::Count;
-                        self.next = 0;
-                        continue;
-                    }
-                    let v = self.river_nodes[k];
-                    let (q, a, elevation_m) = info(v);
-                    let (target, discharge_m3s, area_km2) =
-                        self.side.get(&k).copied().unwrap_or_else(|| {
-                            let (dq, da) = self.diverted.get(&k).copied().unwrap_or_default();
-                            (down_of(v), q - dq, a - da)
-                        });
-                    let down = match target {
-                        Down::River(j) => match self.river_nodes.partition_point(|&v| v < j) {
-                            t if self.river_nodes.get(t) == Some(&j) => Down::River(t as u32),
-                            _ => {
-                                // Discharge never shrinks off a lake, so a river's receiver is
-                                // a river unless it is ocean, lake or ice.
-                                debug_assert!(false, "river node {v} drains to non-river land {j}");
-                                Down::Ice(j)
-                            }
-                        },
-                        other => other,
-                    };
-                    self.nodes.push(RiverNode {
-                        node: v,
-                        down,
-                        area_km2,
-                        discharge_m3s,
-                        bed_m: elevation_m,
-                    });
-                }
-                BuildPhase::Count => {
-                    if k == r {
-                        self.phase = BuildPhase::Prefix;
-                        self.next = 0;
-                        continue;
-                    }
-                    for t in outgoing(&self.river_nodes, k, self.nodes[k].down) {
-                        self.upstream_start[t as usize + 1] += 1;
-                    }
-                }
-                BuildPhase::Prefix => {
-                    if k == r {
-                        self.fill = self.upstream_start.clone();
-                        self.upstream = vec![0u32; self.upstream_start[r] as usize];
-                        self.phase = BuildPhase::Link;
-                        self.next = 0;
-                        continue;
-                    }
-                    self.upstream_start[k + 1] += self.upstream_start[k];
-                }
-                BuildPhase::Link => {
-                    if k == r {
-                        self.fill = Vec::new();
-                        self.pending = Vec::with_capacity(r);
-                        self.phase = BuildPhase::Pending;
-                        self.next = 0;
-                        continue;
-                    }
-                    for t in outgoing(&self.river_nodes, k, self.nodes[k].down) {
-                        let t = t as usize;
-                        self.upstream[self.fill[t] as usize] = k as u32;
-                        self.fill[t] += 1;
-                    }
-                }
-                BuildPhase::Pending => {
-                    if k == r {
-                        self.phase = BuildPhase::Seed;
-                        self.next = 0;
-                        continue;
-                    }
-                    self.pending
-                        .push(self.upstream_start[k + 1] - self.upstream_start[k]);
-                }
-                BuildPhase::Seed => {
-                    if k == r {
-                        self.phase = BuildPhase::Beds;
-                        self.next = 0;
-                        continue;
-                    }
-                    if self.pending[k] == 0 {
-                        self.queue.push_back(k);
-                    }
-                }
+            let moved_on = match self.phase {
+                BuildPhase::Nodes => self.nodes_step(k, r, down_of, info),
+                BuildPhase::Count => self.count_step(k, r),
+                BuildPhase::Prefix => self.prefix_step(k, r),
+                BuildPhase::Link => self.link_step(k, r),
+                BuildPhase::Pending => self.pending_step(k, r),
+                BuildPhase::Seed => self.seed_step(k, r),
                 BuildPhase::Beds => {
-                    // `min` is exact, so any topological order gives the same beds.
-                    let Some(k) = self.queue.pop_front() else {
-                        debug_assert!(
-                            self.pending.iter().all(|&p| p == 0),
-                            "river links form a cycle"
-                        );
-                        self.pending = Vec::new();
-                        self.queue = VecDeque::new();
-                        self.flat_bed = self.nodes.iter().map(|n| n.bed_m).collect();
-                        self.run_up = vec![0.0; r];
-                        self.phase = BuildPhase::FlatRuns;
-                        self.next = 0;
-                        continue;
-                    };
-                    self.order.push(k as u32);
-                    for t in outgoing(&self.river_nodes, k, self.nodes[k].down) {
-                        let t = t as usize;
-                        self.nodes[t].bed_m = self.nodes[t].bed_m.min(self.nodes[k].bed_m);
-                        self.pending[t] -= 1;
-                        if self.pending[t] == 0 {
-                            self.queue.push_back(t);
-                        }
-                    }
-                    continue;
+                    self.beds_step(r);
+                    true
                 }
-                BuildPhase::FlatRuns => {
-                    if k == self.order.len() {
-                        self.flat_end_bed = vec![0.0; r];
-                        self.flat_end = vec![(0.0, 0.0, 0.0); r];
-                        self.line = HashMap::new();
-                        self.phase = BuildPhase::Grade;
-                        self.next = 0;
-                        continue;
-                    }
-                    let v = self.order[k] as usize;
-                    let bed = self.flat_bed[v];
-                    let ups = self.upstream_start[v] as usize..self.upstream_start[v + 1] as usize;
-                    let mut run = 0.0f64;
-                    for &u in &self.upstream[ups] {
-                        let u = u as usize;
-                        if self.nodes[u].down == Down::River(v as u32) && self.flat_bed[u] == bed {
-                            let step = lattice.distance_m(self.nodes[u].node, self.nodes[v].node);
-                            run = run.max(self.run_up[u] + step);
-                        }
-                    }
-                    self.run_up[v] = run;
-                }
-                BuildPhase::Grade => {
-                    if k == self.order.len() {
-                        self.run_up = Vec::new();
-                        self.phase = BuildPhase::Remin;
-                        self.next = 0;
-                        continue;
-                    }
-                    // Downstream first: the reverse of the beds' order.
-                    let v = self.order[self.order.len() - 1 - k] as usize;
-                    let bed = self.flat_bed[v];
-                    let end = match self.nodes[v].down {
-                        Down::River(t) => {
-                            let t = t as usize;
-                            let step = lattice.distance_m(self.nodes[v].node, self.nodes[t].node);
-                            if self.flat_bed[t] < bed {
-                                // The flat ends at `v`: its foot is the point within
-                                // FLAT_DROP_MAX_M below it that the steepest line from the
-                                // flat's top reaches, so every bed between lies on or above it.
-                                let top = self.run_up[v];
-                                let mut foot = (self.flat_bed[t], step);
-                                let mut z = t;
-                                let mut path = step;
-                                while let Down::River(n) = self.nodes[z].down {
-                                    let n = n as usize;
-                                    path +=
-                                        lattice.distance_m(self.nodes[z].node, self.nodes[n].node);
-                                    if path > FLAT_DROP_MAX_M {
-                                        break;
-                                    }
-                                    let steeper = f64::from(bed - self.flat_bed[n])
-                                        * (top + foot.1)
-                                        > f64::from(bed - foot.0) * (top + path);
-                                    if steeper {
-                                        foot = (self.flat_bed[n], path);
-                                    }
-                                    z = n;
-                                }
-                                (foot.0, foot.1, top + foot.1, top + step)
-                            } else {
-                                let (to_end, longest, flat) = self.flat_end[t];
-                                (self.flat_end_bed[t], to_end + step, longest, flat)
-                            }
-                        }
-                        _ => (bed, 0.0, 0.0, 0.0),
-                    };
-                    let (below, to_end, longest, flat) = end;
-                    self.flat_end_bed[v] = below;
-                    self.flat_end[v] = (to_end, longest, flat);
-                    if flat > FINE_FLOOR_WINDOW_M && below < bed {
-                        let slope = f64::from(bed - below) / longest;
-                        let graded = f64::from(below) + slope * to_end;
-                        self.nodes[v].bed_m = (graded as f32).min(bed);
-                        self.line.insert(v as u32, (slope, to_end));
-                    }
-                }
-                BuildPhase::Remin => {
-                    if k == self.order.len() {
-                        self.order = Vec::new();
-                        self.flat_bed = Vec::new();
-                        self.flat_end_bed = Vec::new();
-                        self.flat_end = Vec::new();
-                        self.line = HashMap::new();
-                        self.down_bed = Vec::with_capacity(r);
-                        self.phase = BuildPhase::DownBed;
-                        self.next = 0;
-                        continue;
-                    }
-                    let v = self.order[k] as usize;
-                    let bed = self.nodes[v].bed_m;
-                    // A graded flat's line runs on down its drop to the foot.
-                    let (slope, to_end) = self.line.get(&(v as u32)).copied().unwrap_or((0.0, 0.0));
-                    if let Down::River(t) = self.nodes[v].down
-                        && slope > 0.0
-                    {
-                        let t = t as usize;
-                        let step = lattice.distance_m(self.nodes[v].node, self.nodes[t].node);
-                        let rest = to_end - step;
-                        if rest > 0.0 {
-                            let on_line = f64::from(bed) - slope * step;
-                            if (on_line as f32) < self.nodes[t].bed_m {
-                                self.nodes[t].bed_m = on_line as f32;
-                                self.line.insert(t as u32, (slope, rest));
-                            }
-                        }
-                    }
-                    for t in outgoing(&self.river_nodes, v, self.nodes[v].down) {
-                        let t = t as usize;
-                        self.nodes[t].bed_m = self.nodes[t].bed_m.min(bed);
-                    }
-                }
-                BuildPhase::DownBed => {
-                    if k == r {
-                        self.bucket_start = vec![0u32; buckets + 1];
-                        self.phase = BuildPhase::BucketCount;
-                        self.next = 0;
-                        continue;
-                    }
-                    let n = &self.nodes[k];
-                    self.down_bed.push(match n.down {
-                        Down::River(t) => self.nodes[t as usize].bed_m,
-                        Down::Ocean(_) => n.bed_m.min(0.0),
-                        Down::Lake(l, _) => n.bed_m.min(lakes[l as usize].level_m),
-                        Down::Ice(_) | Down::Sink(_) => n.bed_m,
-                    });
-                }
-                BuildPhase::BucketCount => {
-                    if k == r {
-                        self.phase = BuildPhase::BucketPrefix;
-                        self.next = 0;
-                        continue;
-                    }
-                    self.bucket_start[bucket(self.nodes[k].node) + 1] += 1;
-                }
-                BuildPhase::BucketPrefix => {
-                    if k == buckets {
-                        self.fill = self.bucket_start.clone();
-                        self.bucket_items = vec![0u32; r];
-                        self.phase = BuildPhase::BucketFill;
-                        self.next = 0;
-                        continue;
-                    }
-                    self.bucket_start[k + 1] += self.bucket_start[k];
-                }
-                BuildPhase::BucketFill => {
-                    if k == r {
-                        self.fill = Vec::new();
-                        self.bucket_caps = Vec::with_capacity(buckets);
-                        self.phase = BuildPhase::Caps;
-                        self.next = 0;
-                        continue;
-                    }
-                    let b = bucket(self.nodes[k].node);
-                    self.bucket_items[self.fill[b] as usize] = k as u32;
-                    self.fill[b] += 1;
-                }
-                BuildPhase::Caps => {
-                    if k == buckets {
-                        self.phase = BuildPhase::Done;
-                        continue;
-                    }
-                    let items = &self.bucket_items
-                        [self.bucket_start[k] as usize..self.bucket_start[k + 1] as usize];
-                    used = used.saturating_add(items.len() as u32);
-                    let cap = match items.first() {
-                        None => [0.0; 4],
-                        Some(&first) => {
-                            let (face, col, row) =
-                                lattice.face_col_row(self.nodes[first as usize].node);
-                            let half = NEAR_BUCKET_TEXELS / 2;
-                            let mid = |c: u32| {
-                                ((c / NEAR_BUCKET_TEXELS) * NEAR_BUCKET_TEXELS + half)
-                                    .min(lattice.n - 1)
-                            };
-                            let centre =
-                                crate::cube::texel_center_dir(face, mid(col), mid(row), lattice.n)
-                                    .0;
-                            let radius = items
-                                .iter()
-                                .map(|&i| angle(centre, lattice.dir(self.nodes[i as usize].node).0))
-                                .fold(0.0, f64::max);
-                            [centre.x, centre.y, centre.z, radius]
-                        }
-                    };
-                    self.bucket_caps.push(cap);
-                }
+                BuildPhase::FlatRuns => self.flat_runs_step(k, r, lattice),
+                BuildPhase::Grade => self.grade_step(k, lattice),
+                BuildPhase::Remin => self.remin_step(k, r, lattice),
+                BuildPhase::DownBed => self.down_bed_step(k, r, buckets, lakes),
+                BuildPhase::BucketCount => self.bucket_count_step(k, r, lattice),
+                BuildPhase::BucketPrefix => self.bucket_prefix_step(k, r, buckets),
+                BuildPhase::BucketFill => self.bucket_fill_step(k, r, buckets, lattice),
+                BuildPhase::Caps => self.caps_step(k, buckets, lattice, &mut used),
                 BuildPhase::Done => unreachable!("the loop stops at Done"),
+            };
+            if !moved_on {
+                self.next += 1;
             }
-            self.next += 1;
         }
         (self.phase == BuildPhase::Done, used)
+    }
+
+    /// Takes the next river node in, with its receiver and flow. `true` once it moves on to the next phase.
+    fn nodes_step(
+        &mut self,
+        k: usize,
+        r: usize,
+        down_of: &impl Fn(u32) -> Down,
+        info: &impl Fn(u32) -> (f32, f32, f32),
+    ) -> bool {
+        if k == r {
+            self.upstream_start = vec![0u32; r + 1];
+            self.phase = BuildPhase::Count;
+            self.next = 0;
+            return true;
+        }
+        let v = self.river_nodes[k];
+        let (q, a, elevation_m) = info(v);
+        let (target, discharge_m3s, area_km2) = self.side.get(&k).copied().unwrap_or_else(|| {
+            let (dq, da) = self.diverted.get(&k).copied().unwrap_or_default();
+            (down_of(v), q - dq, a - da)
+        });
+        let down = match target {
+            Down::River(j) => match self.river_nodes.partition_point(|&v| v < j) {
+                t if self.river_nodes.get(t) == Some(&j) => Down::River(t as u32),
+                _ => {
+                    // Discharge never shrinks off a lake, so a river's receiver is
+                    // a river unless it is ocean, lake or ice.
+                    debug_assert!(false, "river node {v} drains to non-river land {j}");
+                    Down::Ice(j)
+                }
+            },
+            other => other,
+        };
+        self.nodes.push(RiverNode {
+            node: v,
+            down,
+            area_km2,
+            discharge_m3s,
+            bed_m: elevation_m,
+        });
+
+        false
+    }
+
+    /// Counts each node's upstream links. `true` once it moves on to the next phase.
+    fn count_step(&mut self, k: usize, r: usize) -> bool {
+        if k == r {
+            self.phase = BuildPhase::Prefix;
+            self.next = 0;
+            return true;
+        }
+        for t in outgoing(&self.river_nodes, k, self.nodes[k].down) {
+            self.upstream_start[t as usize + 1] += 1;
+        }
+
+        false
+    }
+
+    /// Sums the counts into the upstream lists' starts. `true` once it moves on to the next phase.
+    fn prefix_step(&mut self, k: usize, r: usize) -> bool {
+        if k == r {
+            self.fill = self.upstream_start.clone();
+            self.upstream = vec![0u32; self.upstream_start[r] as usize];
+            self.phase = BuildPhase::Link;
+            self.next = 0;
+            return true;
+        }
+        self.upstream_start[k + 1] += self.upstream_start[k];
+
+        false
+    }
+
+    /// Fills in the upstream lists. `true` once it moves on to the next phase.
+    fn link_step(&mut self, k: usize, r: usize) -> bool {
+        if k == r {
+            self.fill = Vec::new();
+            self.pending = Vec::with_capacity(r);
+            self.phase = BuildPhase::Pending;
+            self.next = 0;
+            return true;
+        }
+        for t in outgoing(&self.river_nodes, k, self.nodes[k].down) {
+            let t = t as usize;
+            self.upstream[self.fill[t] as usize] = k as u32;
+            self.fill[t] += 1;
+        }
+
+        false
+    }
+
+    /// Counts the links each node waits on. `true` once it moves on to the next phase.
+    fn pending_step(&mut self, k: usize, r: usize) -> bool {
+        if k == r {
+            self.phase = BuildPhase::Seed;
+            self.next = 0;
+            return true;
+        }
+        self.pending
+            .push(self.upstream_start[k + 1] - self.upstream_start[k]);
+
+        false
+    }
+
+    /// Queues the nodes with nothing upstream. `true` once it moves on to the next phase.
+    fn seed_step(&mut self, k: usize, r: usize) -> bool {
+        if k == r {
+            self.phase = BuildPhase::Beds;
+            self.next = 0;
+            return true;
+        }
+        if self.pending[k] == 0 {
+            self.queue.push_back(k);
+        }
+
+        false
+    }
+
+    /// Lowers the beds downstream in topological order: one node a call.
+    fn beds_step(&mut self, r: usize) {
+        // `min` is exact, so any topological order gives the same beds.
+        let Some(k) = self.queue.pop_front() else {
+            debug_assert!(
+                self.pending.iter().all(|&p| p == 0),
+                "river links form a cycle"
+            );
+            self.pending = Vec::new();
+            self.queue = VecDeque::new();
+            self.flat_bed = self.nodes.iter().map(|n| n.bed_m).collect();
+            self.run_up = vec![0.0; r];
+            self.phase = BuildPhase::FlatRuns;
+            self.next = 0;
+            return;
+        };
+        self.order.push(k as u32);
+        for t in outgoing(&self.river_nodes, k, self.nodes[k].down) {
+            let t = t as usize;
+            self.nodes[t].bed_m = self.nodes[t].bed_m.min(self.nodes[k].bed_m);
+            self.pending[t] -= 1;
+            if self.pending[t] == 0 {
+                self.queue.push_back(t);
+            }
+        }
+    }
+
+    /// Measures how far each flat bed runs up. `true` once it moves on to the next phase.
+    fn flat_runs_step(&mut self, k: usize, r: usize, lattice: &CubeLattice) -> bool {
+        if k == self.order.len() {
+            self.flat_end_bed = vec![0.0; r];
+            self.flat_end = vec![(0.0, 0.0, 0.0); r];
+            self.line = HashMap::new();
+            self.phase = BuildPhase::Grade;
+            self.next = 0;
+            return true;
+        }
+        let v = self.order[k] as usize;
+        let bed = self.flat_bed[v];
+        let ups = self.upstream_start[v] as usize..self.upstream_start[v + 1] as usize;
+        let mut run = 0.0f64;
+        for &u in &self.upstream[ups] {
+            let u = u as usize;
+            if self.nodes[u].down == Down::River(v as u32) && self.flat_bed[u] == bed {
+                let step = lattice.distance_m(self.nodes[u].node, self.nodes[v].node);
+                run = run.max(self.run_up[u] + step);
+            }
+        }
+        self.run_up[v] = run;
+
+        false
+    }
+
+    /// Grades long flats down to their foot, downstream first. `true` once it moves on to the next phase.
+    fn grade_step(&mut self, k: usize, lattice: &CubeLattice) -> bool {
+        if k == self.order.len() {
+            self.run_up = Vec::new();
+            self.phase = BuildPhase::Remin;
+            self.next = 0;
+            return true;
+        }
+        // Downstream first: the reverse of the beds' order.
+        let v = self.order[self.order.len() - 1 - k] as usize;
+        let bed = self.flat_bed[v];
+        let end = match self.nodes[v].down {
+            Down::River(t) => {
+                let t = t as usize;
+                let step = lattice.distance_m(self.nodes[v].node, self.nodes[t].node);
+                if self.flat_bed[t] < bed {
+                    // The flat ends at `v`: its foot is the point within
+                    // FLAT_DROP_MAX_M below it that the steepest line from the
+                    // flat's top reaches, so every bed between lies on or above it.
+                    let top = self.run_up[v];
+                    let mut foot = (self.flat_bed[t], step);
+                    let mut z = t;
+                    let mut path = step;
+                    while let Down::River(n) = self.nodes[z].down {
+                        let n = n as usize;
+                        path += lattice.distance_m(self.nodes[z].node, self.nodes[n].node);
+                        if path > FLAT_DROP_MAX_M {
+                            break;
+                        }
+                        let steeper = f64::from(bed - self.flat_bed[n]) * (top + foot.1)
+                            > f64::from(bed - foot.0) * (top + path);
+                        if steeper {
+                            foot = (self.flat_bed[n], path);
+                        }
+                        z = n;
+                    }
+                    (foot.0, foot.1, top + foot.1, top + step)
+                } else {
+                    let (to_end, longest, flat) = self.flat_end[t];
+                    (self.flat_end_bed[t], to_end + step, longest, flat)
+                }
+            }
+            _ => (bed, 0.0, 0.0, 0.0),
+        };
+        let (below, to_end, longest, flat) = end;
+        self.flat_end_bed[v] = below;
+        self.flat_end[v] = (to_end, longest, flat);
+        if flat > FINE_FLOOR_WINDOW_M && below < bed {
+            let slope = f64::from(bed - below) / longest;
+            let graded = f64::from(below) + slope * to_end;
+            self.nodes[v].bed_m = (graded as f32).min(bed);
+            self.line.insert(v as u32, (slope, to_end));
+        }
+
+        false
+    }
+
+    /// Carries graded lines down their drops and keeps beds falling. `true` once it moves on to the next phase.
+    fn remin_step(&mut self, k: usize, r: usize, lattice: &CubeLattice) -> bool {
+        if k == self.order.len() {
+            self.order = Vec::new();
+            self.flat_bed = Vec::new();
+            self.flat_end_bed = Vec::new();
+            self.flat_end = Vec::new();
+            self.line = HashMap::new();
+            self.down_bed = Vec::with_capacity(r);
+            self.phase = BuildPhase::DownBed;
+            self.next = 0;
+            return true;
+        }
+        let v = self.order[k] as usize;
+        let bed = self.nodes[v].bed_m;
+        // A graded flat's line runs on down its drop to the foot.
+        let (slope, to_end) = self.line.get(&(v as u32)).copied().unwrap_or((0.0, 0.0));
+        if let Down::River(t) = self.nodes[v].down
+            && slope > 0.0
+        {
+            let t = t as usize;
+            let step = lattice.distance_m(self.nodes[v].node, self.nodes[t].node);
+            let rest = to_end - step;
+            if rest > 0.0 {
+                let on_line = f64::from(bed) - slope * step;
+                if (on_line as f32) < self.nodes[t].bed_m {
+                    self.nodes[t].bed_m = on_line as f32;
+                    self.line.insert(t as u32, (slope, rest));
+                }
+            }
+        }
+        for t in outgoing(&self.river_nodes, v, self.nodes[v].down) {
+            let t = t as usize;
+            self.nodes[t].bed_m = self.nodes[t].bed_m.min(bed);
+        }
+
+        false
+    }
+
+    /// Records the bed each node drains to. `true` once it moves on to the next phase.
+    fn down_bed_step(&mut self, k: usize, r: usize, buckets: usize, lakes: &[Lake]) -> bool {
+        if k == r {
+            self.bucket_start = vec![0u32; buckets + 1];
+            self.phase = BuildPhase::BucketCount;
+            self.next = 0;
+            return true;
+        }
+        let n = &self.nodes[k];
+        self.down_bed.push(match n.down {
+            Down::River(t) => self.nodes[t as usize].bed_m,
+            Down::Ocean(_) => n.bed_m.min(0.0),
+            Down::Lake(l, _) => n.bed_m.min(lakes[l as usize].level_m),
+            Down::Ice(_) | Down::Sink(_) => n.bed_m,
+        });
+
+        false
+    }
+
+    /// Counts the nodes in each near bucket. `true` once it moves on to the next phase.
+    fn bucket_count_step(&mut self, k: usize, r: usize, lattice: &CubeLattice) -> bool {
+        if k == r {
+            self.phase = BuildPhase::BucketPrefix;
+            self.next = 0;
+            return true;
+        }
+        self.bucket_start[near_bucket(lattice, self.nodes[k].node) + 1] += 1;
+
+        false
+    }
+
+    /// Sums the bucket counts into their starts. `true` once it moves on to the next phase.
+    fn bucket_prefix_step(&mut self, k: usize, r: usize, buckets: usize) -> bool {
+        if k == buckets {
+            self.fill = self.bucket_start.clone();
+            self.bucket_items = vec![0u32; r];
+            self.phase = BuildPhase::BucketFill;
+            self.next = 0;
+            return true;
+        }
+        self.bucket_start[k + 1] += self.bucket_start[k];
+
+        false
+    }
+
+    /// Files each node in its bucket. `true` once it moves on to the next phase.
+    fn bucket_fill_step(
+        &mut self,
+        k: usize,
+        r: usize,
+        buckets: usize,
+        lattice: &CubeLattice,
+    ) -> bool {
+        if k == r {
+            self.fill = Vec::new();
+            self.bucket_caps = Vec::with_capacity(buckets);
+            self.phase = BuildPhase::Caps;
+            self.next = 0;
+            return true;
+        }
+        let b = near_bucket(lattice, self.nodes[k].node);
+        self.bucket_items[self.fill[b] as usize] = k as u32;
+        self.fill[b] += 1;
+
+        false
+    }
+
+    /// Bounds each bucket by a cap; charges its items to `used`. `true` once it moves on to the next phase.
+    fn caps_step(
+        &mut self,
+        k: usize,
+        buckets: usize,
+        lattice: &CubeLattice,
+        used: &mut u32,
+    ) -> bool {
+        if k == buckets {
+            self.phase = BuildPhase::Done;
+            return true;
+        }
+        let items =
+            &self.bucket_items[self.bucket_start[k] as usize..self.bucket_start[k + 1] as usize];
+        *used = used.saturating_add(items.len() as u32);
+        let cap = match items.first() {
+            None => [0.0; 4],
+            Some(&first) => {
+                let (face, col, row) = lattice.face_col_row(self.nodes[first as usize].node);
+                let half = NEAR_BUCKET_TEXELS / 2;
+                let mid = |c: u32| {
+                    ((c / NEAR_BUCKET_TEXELS) * NEAR_BUCKET_TEXELS + half).min(lattice.n - 1)
+                };
+                let centre = crate::cube::texel_center_dir(face, mid(col), mid(row), lattice.n).0;
+                let radius = items
+                    .iter()
+                    .map(|&i| angle(centre, lattice.dir(self.nodes[i as usize].node).0))
+                    .fold(0.0, f64::max);
+                [centre.x, centre.y, centre.z, radius]
+            }
+        };
+        self.bucket_caps.push(cap);
+
+        false
     }
 
     /// The graph, once [`step`](Self::step) has returned done.

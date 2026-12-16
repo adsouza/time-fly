@@ -234,22 +234,14 @@ impl StrataZone {
         r: &mut super::grid_codec::Reader,
     ) -> Result<StrataZone, super::grid_codec::GridDecodeError> {
         let id = r.string()?;
-        let rect_m = [r.f32()?, r.f32()?, r.f32()?, r.f32()?];
-        let (feather_m, warp_m, depth_m, period_m) = (r.f32()?, r.f32()?, r.f32()?, r.f32()?);
-        let basement_rgb = [r.f32()?, r.f32()?, r.f32()?];
+        let rect_m = r.floats()?;
+        let [feather_m, warp_m, depth_m, period_m] = r.floats()?;
+        let basement_rgb = r.floats()?;
         let n = r.len(40)?;
         let units = (0..n)
-            .map(|_| {
-                Ok(StrataUnit {
-                    rock: r.string()?,
-                    thickness_m: r.f32()?,
-                    cliff: r.f32()?,
-                    run: r.f32()?,
-                    cliff_rgb: [r.f32()?, r.f32()?, r.f32()?],
-                    slope_rgb: [r.f32()?, r.f32()?, r.f32()?],
-                })
-            })
+            .map(|_| StrataUnit::read(r))
             .collect::<Result<_, super::grid_codec::GridDecodeError>>()?;
+        let [x, z, datum_cell_m] = r.floats()?;
         Ok(StrataZone {
             id,
             rect_m,
@@ -259,11 +251,28 @@ impl StrataZone {
             period_m,
             basement_rgb,
             units,
-            datum_origin_m: [r.f32()?, r.f32()?],
-            datum_cell_m: r.f32()?,
+            datum_origin_m: [x, z],
+            datum_cell_m,
             datum_cols: r.u32()?,
             datum_rows: r.u32()?,
             datum_m: r.f32s()?,
+        })
+    }
+}
+
+impl StrataUnit {
+    fn read(
+        r: &mut super::grid_codec::Reader,
+    ) -> Result<StrataUnit, super::grid_codec::GridDecodeError> {
+        let rock = r.string()?;
+        let [thickness_m, cliff, run, cr, cg, cb, sr, sg, sb] = r.floats()?;
+        Ok(StrataUnit {
+            rock,
+            thickness_m,
+            cliff,
+            run,
+            cliff_rgb: [cr, cg, cb],
+            slope_rgb: [sr, sg, sb],
         })
     }
 }

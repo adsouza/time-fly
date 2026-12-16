@@ -149,6 +149,14 @@ impl<'a> Reader<'a> {
     pub fn f32(&mut self) -> Result<f32, GridDecodeError> {
         Ok(f32::from_le_bytes(self.array()?))
     }
+    /// `N` floats in a row.
+    pub fn floats<const N: usize>(&mut self) -> Result<[f32; N], GridDecodeError> {
+        let mut out = [0.0; N];
+        for v in &mut out {
+            *v = self.f32()?;
+        }
+        Ok(out)
+    }
     pub fn u64(&mut self) -> Result<u64, GridDecodeError> {
         Ok(u64::from_le_bytes(self.array()?))
     }
@@ -335,53 +343,73 @@ fn write_feature(w: &mut Writer, f: &GroundFeature) {
 }
 
 fn read_feature(r: &mut Reader) -> Result<GroundFeature, GridDecodeError> {
-    let centre = [r.f32()?, r.f32()?];
-    let half_span_m = r.f32()?;
-    let elevation_m = r.f32()?;
-    let shape = match r.u8()? {
-        0 => GroundShape::Cone {
-            depth_m: r.f32()?,
-            slope: r.f32()?,
-            extent_m: r.f32()?,
-        },
-        1 => GroundShape::Plug {
-            base_m: r.f32()?,
-            extent_m: r.f32()?,
-        },
-        2 => GroundShape::Dike {
-            axis: [r.f32()?, r.f32()?],
-            half_width_m: r.f32()?,
-        },
+    let [x, z, half_span_m, elevation_m] = r.floats()?;
+    Ok(GroundFeature {
+        centre: [x, z],
+        half_span_m,
+        elevation_m,
+        shape: read_shape(r)?,
+    })
+}
+
+/// A ground shape as [`write_feature`] tags it.
+fn read_shape(r: &mut Reader) -> Result<GroundShape, GridDecodeError> {
+    Ok(match r.u8()? {
+        0 => {
+            let [depth_m, slope, extent_m] = r.floats()?;
+            GroundShape::Cone {
+                depth_m,
+                slope,
+                extent_m,
+            }
+        }
+        1 => {
+            let [base_m, extent_m] = r.floats()?;
+            GroundShape::Plug { base_m, extent_m }
+        }
+        2 => {
+            let [ax, az, half_width_m] = r.floats()?;
+            GroundShape::Dike {
+                axis: [ax, az],
+                half_width_m,
+            }
+        }
         3 => GroundShape::Knob,
-        4 => GroundShape::Pit {
-            yaw_rad: r.f32()?,
-            depth_m: r.f32()?,
-            half_width_m: r.f32()?,
-        },
-        5 => GroundShape::Pad {
-            yaw_rad: r.f32()?,
-            shoulder_m: r.f32()?,
-            half_width_m: r.f32()?,
-        },
-        6 => GroundShape::Bank {
-            yaw_rad: r.f32()?,
-            shoulder_m: r.f32()?,
-            half_width_m: r.f32()?,
-        },
-        7 => GroundShape::Bed {
-            yaw_rad: r.f32()?,
-            shoulder_m: r.f32()?,
-            half_width_m: r.f32()?,
-        },
+        4 => {
+            let [yaw_rad, depth_m, half_width_m] = r.floats()?;
+            GroundShape::Pit {
+                yaw_rad,
+                depth_m,
+                half_width_m,
+            }
+        }
+        5 => {
+            let [yaw_rad, shoulder_m, half_width_m] = r.floats()?;
+            GroundShape::Pad {
+                yaw_rad,
+                shoulder_m,
+                half_width_m,
+            }
+        }
+        6 => {
+            let [yaw_rad, shoulder_m, half_width_m] = r.floats()?;
+            GroundShape::Bank {
+                yaw_rad,
+                shoulder_m,
+                half_width_m,
+            }
+        }
+        7 => {
+            let [yaw_rad, shoulder_m, half_width_m] = r.floats()?;
+            GroundShape::Bed {
+                yaw_rad,
+                shoulder_m,
+                half_width_m,
+            }
+        }
         8 => GroundShape::Gorge(read_segment(r)?),
         9 => GroundShape::GorgeWater(read_segment(r)?),
         _ => return Err(GridDecodeError::Invalid("ground shape")),
-    };
-    Ok(GroundFeature {
-        centre,
-        half_span_m,
-        elevation_m,
-        shape,
     })
 }
 
@@ -716,5 +744,77 @@ pub(crate) mod tests {
         other[4] = VERSION as u8 + 1;
         assert_eq!(RegionGrid::from_bytes(&other), Err(GridDecodeError::Header));
         assert_eq!(RegionGrid::from_bytes(&[]), Err(GridDecodeError::Header));
+    }
+
+    #[test]
+    fn every_ground_shape_reads_back_and_an_unknown_one_is_refused() {
+        let segment = Segment {
+            yaw_rad: 0.5,
+            half_width_m: 7.0,
+            grade: 0.02,
+        };
+        let shapes = [
+            GroundShape::Cone {
+                depth_m: 3.0,
+                slope: 0.4,
+                extent_m: 90.0,
+            },
+            GroundShape::Plug {
+                base_m: 4.0,
+                extent_m: 20.0,
+            },
+            GroundShape::Dike {
+                axis: [0.6, 0.8],
+                half_width_m: 5.0,
+            },
+            GroundShape::Knob,
+            GroundShape::Pit {
+                yaw_rad: 1.0,
+                depth_m: 2.0,
+                half_width_m: 3.0,
+            },
+            GroundShape::Pad {
+                yaw_rad: 1.5,
+                shoulder_m: 2.5,
+                half_width_m: 3.5,
+            },
+            GroundShape::Bank {
+                yaw_rad: -1.5,
+                shoulder_m: 4.5,
+                half_width_m: 5.5,
+            },
+            GroundShape::Bed {
+                yaw_rad: 0.25,
+                shoulder_m: 6.5,
+                half_width_m: 7.5,
+            },
+            GroundShape::Gorge(segment),
+            GroundShape::GorgeWater(segment),
+        ];
+        for (k, shape) in shapes.into_iter().enumerate() {
+            let feature = GroundFeature {
+                centre: [k as f32, -1.0],
+                half_span_m: 10.0,
+                elevation_m: 100.0 + k as f32,
+                shape,
+            };
+            let mut w = Writer(Vec::new());
+            write_feature(&mut w, &feature);
+            assert_eq!(read_feature(&mut Reader::new(&w.0)), Ok(feature));
+            // Every shape's fields are read in full: one byte short is refused.
+            assert_eq!(
+                read_feature(&mut Reader::new(&w.0[..w.0.len() - 1])),
+                Err(GridDecodeError::Truncated)
+            );
+        }
+        let mut w = Writer(Vec::new());
+        for v in [0.0, 0.0, 1.0, 1.0] {
+            w.f32(v);
+        }
+        w.u8(10);
+        assert_eq!(
+            read_feature(&mut Reader::new(&w.0)),
+            Err(GridDecodeError::Invalid("ground shape"))
+        );
     }
 }
