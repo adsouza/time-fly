@@ -998,24 +998,28 @@ impl TileJob {
             Stage::Scan(scan) => self.step_scan(source, scan),
             Stage::MappedNeighbours(sites) => self.step_mapped_neighbours(source, sites),
             Stage::Layout => self.step_layout(source, &basis),
-            Stage::Infill(mut job) => match job.step(BUILDINGS_PER_STEP / 4) {
-                Some(layout) => Stage::Fit(job.site, WaterFit::new(&job.site, layout)),
-                None => Stage::Infill(job),
-            },
-            Stage::Frontages(mut fit) => {
-                if fit.step(&self.survey, &basis, BUILDINGS_PER_STEP) {
-                    let StreetFit { site, layout, .. } = *fit;
-                    Stage::Fit(site, WaterFit::new(&site, layout))
-                } else {
-                    Stage::Frontages(fit)
-                }
-            }
+            Stage::Infill(job) => step_infill(job),
+            Stage::Frontages(fit) => self.step_frontages(fit, &basis),
             Stage::Fit(site, fit) => self.step_fit(source, site, fit),
             Stage::Field { next } => self.step_field(source, &basis, next),
             Stage::Seat(seat) => self.step_seat(source, &basis, seat),
             Stage::Done => Stage::Done,
         };
         matches!(self.stage, Stage::Done)
+    }
+
+    /// One batch of a street fit's frontages; the water fit next once they are all placed.
+    fn step_frontages(
+        &mut self,
+        mut fit: Box<StreetFit>,
+        basis: &timefly_core::region::frame::FrameBasis,
+    ) -> Stage {
+        if fit.step(&self.survey, basis, BUILDINGS_PER_STEP) {
+            let StreetFit { site, layout, .. } = *fit;
+            Stage::Fit(site, WaterFit::new(&site, layout))
+        } else {
+            Stage::Frontages(fit)
+        }
     }
 
     /// One lattice cell of the site scan; once it ends, the mapped neighbours next when any
@@ -1638,6 +1642,14 @@ pub fn area_clearing(a: &timefly_core::landmarks::Area) -> timefly_core::settlem
 /// never cached across a right of way.
 pub fn waits_for_rails(year: CalendarYear, landmark_carries_tracks: bool) -> bool {
     year == CalendarYear::PRESENT || landmark_carries_tracks
+}
+
+/// One batch of a suburb's infill; the water fit next once its layout is done.
+fn step_infill(mut job: Box<crate::suburbs::Infill>) -> Stage {
+    match job.step(BUILDINGS_PER_STEP / 4) {
+        Some(layout) => Stage::Fit(job.site, WaterFit::new(&job.site, layout)),
+        None => Stage::Infill(job),
+    }
 }
 
 #[cfg(test)]
