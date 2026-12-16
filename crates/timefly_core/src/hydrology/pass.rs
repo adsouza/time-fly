@@ -17,7 +17,7 @@ use super::graph::{Down, GraphBuild, RiverGraph};
 use super::lakemap::{
     canal_lake_year, shipped_lake_map, shipped_reservoir_lakes, shipped_reservoir_map,
 };
-use super::lakes::{Accumulation, Flats, place_levels};
+use super::lakes::{Accumulation, Flats, Lake, LakeNode, place_levels};
 use super::levels::{LakeLevel, shipped_lake_levels};
 use super::params::{
     HYDRO_DEEP_N, HYDRO_RECENT_N, ICE_NODE_FRACTION, PRESENT_FRAME_MAX_MYR,
@@ -434,12 +434,44 @@ enum Stage {
     Runoff(Box<Routed>, Vec<u16>, Accumulation),
     Floodplain(Box<Routed>, Vec<u16>, Accumulation),
     Walk(Box<Routed>, Vec<u16>, Accumulation),
-    Rivers(Box<Routed>, Accumulation, u32, Vec<u32>),
-    /// The river graph in steps, then the ocean bits, packed from this node on.
-    Build(Box<Routed>, Accumulation, Box<GraphBuild>, Vec<u64>, u32),
+    /// The river nodes found so far, and the ocean bits packed so far.
+    Rivers(Box<Routed>, Accumulation, u32, Vec<u32>, Vec<u64>),
+    /// The river graph in steps, with the ocean bits.
+    Build(BuildInputs, Box<GraphBuild>, Vec<u64>),
     Done(Box<EraHydrology>),
     /// Only while a step moves between stages.
     Moving,
+}
+
+/// What the river graph's build reads: the routing and the runoff while it gathers the nodes,
+/// then only the accumulation's lakes, which the result keeps. Dropping the rest there lowers
+/// the pass's peak (the web's region worker keeps the high-water mark of its memory).
+enum BuildInputs {
+    Gathering(Box<Routed>, Box<Accumulation>),
+    Kept(KeptLakes),
+}
+
+/// The accumulation's parts the result keeps ([`HydroPrep::assemble`]).
+struct KeptLakes {
+    lakes: Vec<Lake>,
+    lake_nodes: Vec<LakeNode>,
+    basin_routed: Vec<u32>,
+}
+
+impl KeptLakes {
+    fn of(acc: Accumulation) -> Self {
+        KeptLakes {
+            lakes: acc.lakes,
+            lake_nodes: acc.lake_nodes,
+            basin_routed: acc.basin_routed,
+        }
+    }
+
+    fn bytes(&self) -> usize {
+        self.lakes.capacity() * size_of::<Lake>()
+            + self.lake_nodes.capacity() * size_of::<LakeNode>()
+            + 4 * self.basin_routed.capacity()
+    }
 }
 
 /// The resumable pass. Call [`HydroPrep::step`] with the same sources until it returns `true`,
@@ -809,15 +841,19 @@ impl HydroPrep {
                         if !self.data_lakes {
                             self.biome_coast = coast;
                         }
-                        Stage::Rivers(routed, acc, 0, Vec::new())
+                        let words = len.div_ceil(64) as usize;
+                        Stage::Rivers(routed, acc, 0, Vec::new(), vec![0u64; words])
                     } else {
                         Stage::Walk(routed, coast, acc)
                     }
                 }
-                Stage::Rivers(routed, acc, next, mut list) => {
+                Stage::Rivers(routed, acc, next, mut list, mut ocean) => {
                     let end = next.saturating_add(left).min(len);
                     for i in next..end {
                         let iu = i as usize;
+                        if routed.ocean[iu] {
+                            ocean[iu / 64] |= 1 << (i % 64);
+                        }
                         if !routed.ocean[iu]
                             && !bit(&self.ice, i)
                             && acc.deltas.visible(i, acc.q[iu])
@@ -835,41 +871,27 @@ impl HydroPrep {
                     }
                     used += (end - next).max(1);
                     if end == len {
-                        let ocean = vec![0u64; len.div_ceil(64) as usize];
                         let graph = GraphBuild::new(list).with_deltas(
                             &acc.deltas,
                             |v| acc.q[v as usize],
                             |j| self.classify_receiver(&routed, &acc, j),
                         );
-                        Stage::Build(routed, acc, Box::new(graph), ocean, 0)
+                        let inputs = BuildInputs::Gathering(routed, Box::new(acc));
+                        Stage::Build(inputs, Box::new(graph), ocean)
                     } else {
-                        Stage::Rivers(routed, acc, end, list)
+                        Stage::Rivers(routed, acc, end, list, ocean)
                     }
                 }
-                Stage::Build(routed, acc, mut graph, mut ocean, next) => {
+                Stage::Build(inputs, mut graph, ocean) => {
                     if !graph.done() {
-                        let down_of = |v: u32| self.down_of(&routed, &acc, v);
-                        let beds = &self.beds;
-                        let info = |v: u32| {
-                            let i = v as usize;
-                            let bed = beds.get(v).unwrap_or(routed.elevation_m[i]);
-                            (acc.q[i], acc.area_km2[i], bed)
-                        };
-                        let (_, u) = graph.step(&lattice, &down_of, &info, &acc.lakes, left);
-                        used += u.max(1);
-                        Stage::Build(routed, acc, graph, ocean, next)
-                    } else if next < len {
-                        let end = next.saturating_add(left).min(len);
-                        for i in next..end {
-                            if routed.ocean[i as usize] {
-                                ocean[(i / 64) as usize] |= 1 << (i % 64);
-                            }
-                        }
-                        used += (end - next).max(1);
-                        Stage::Build(routed, acc, graph, ocean, end)
+                        let inputs = self.build_step(&mut graph, inputs, left, &mut used);
+                        Stage::Build(inputs, graph, ocean)
                     } else {
                         used += 1;
-                        let mut h = self.assemble(acc, graph.finish(), ocean);
+                        let BuildInputs::Kept(kept) = inputs else {
+                            unreachable!("the graph gathered its nodes before it was done")
+                        };
+                        let mut h = self.assemble(kept, graph.finish(), ocean);
                         self.beds = BurntNodes::default();
                         h.anchors = std::mem::take(&mut self.anchors);
                         Stage::Done(Box::new(h))
@@ -1187,8 +1209,44 @@ impl HydroPrep {
         }
     }
 
+    /// A step of the river graph's build, gathering its nodes from the routing and the runoff;
+    /// those are dropped as soon as it has them.
+    fn build_step(
+        &self,
+        graph: &mut GraphBuild,
+        inputs: BuildInputs,
+        left: u32,
+        used: &mut u32,
+    ) -> BuildInputs {
+        let lattice = self.lattice;
+        let u = match &inputs {
+            BuildInputs::Gathering(routed, acc) => {
+                let down_of = |v: u32| self.down_of(routed, acc, v);
+                let beds = &self.beds;
+                let info = |v: u32| {
+                    let i = v as usize;
+                    let bed = beds.get(v).unwrap_or(routed.elevation_m[i]);
+                    (acc.q[i], acc.area_km2[i], bed)
+                };
+                graph.step(&lattice, &down_of, &info, &acc.lakes, left).1
+            }
+            BuildInputs::Kept(kept) => {
+                let down_of = |_: u32| -> Down { unreachable!("the graph has its nodes") };
+                let info = |_: u32| -> (f32, f32, f32) { unreachable!("the graph has its nodes") };
+                graph.step(&lattice, &down_of, &info, &kept.lakes, left).1
+            }
+        };
+        *used += u.max(1);
+        match inputs {
+            BuildInputs::Gathering(_, acc) if !graph.needs_sources() => {
+                BuildInputs::Kept(KeptLakes::of(*acc))
+            }
+            inputs => inputs,
+        }
+    }
+
     /// The pass's result from the finished graph and the packed ocean bits.
-    fn assemble(&mut self, acc: Accumulation, rivers: RiverGraph, ocean: Vec<u64>) -> EraHydrology {
+    fn assemble(&mut self, acc: KeptLakes, rivers: RiverGraph, ocean: Vec<u64>) -> EraHydrology {
         EraHydrology {
             coast: std::mem::take(&mut self.biome_coast),
             age: self.age,
@@ -1313,11 +1371,15 @@ impl HydroPrep {
                 Stage::Runoff(r, c, a) | Stage::Floodplain(r, c, a) | Stage::Walk(r, c, a) => {
                     routed_bytes(r) + 2 * c.capacity() + a.working_bytes()
                 }
-                Stage::Build(r, a, g, ocean, _) => {
-                    routed_bytes(r) + a.working_bytes() + g.working_bytes() + 8 * ocean.capacity()
+                Stage::Build(inputs, g, ocean) => {
+                    let inputs = match inputs {
+                        BuildInputs::Gathering(r, a) => routed_bytes(r) + a.working_bytes(),
+                        BuildInputs::Kept(k) => k.bytes(),
+                    };
+                    inputs + g.working_bytes() + 8 * ocean.capacity()
                 }
-                Stage::Rivers(r, a, _, list) => {
-                    routed_bytes(r) + a.working_bytes() + 4 * list.capacity()
+                Stage::Rivers(r, a, _, list, ocean) => {
+                    routed_bytes(r) + a.working_bytes() + 4 * list.capacity() + 8 * ocean.capacity()
                 }
                 Stage::Done(h) => h.bytes(),
             }

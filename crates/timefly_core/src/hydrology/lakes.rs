@@ -309,8 +309,9 @@ pub(crate) struct Accumulation {
     /// The present-day snapshot with today's terrain: the map decides every lake
     /// ([`super::today`]).
     present: bool,
-    /// Present mode: each land node's own runoff and area, kept for the overlay.
-    own: Option<(Vec<f32>, Vec<f32>)>,
+    /// Present mode: each land node's own runoff, kept for the overlay (its own area it reads
+    /// off the graph again, [`own_areas_km2`]).
+    own: Option<Vec<f32>>,
     /// Present mode: the overlay, once the walk is done.
     today: Option<Box<Today>>,
     /// A large basin being gathered ([`GATHER_AT_ONCE`]); the walk waits for it.
@@ -324,6 +325,18 @@ pub(crate) struct Accumulation {
     /// Basins left to the balance alone though anchored, sorted
     /// ([`UNANCHORED_LAKES`](super::params::UNANCHORED_LAKES)).
     unanchored: Vec<u32>,
+}
+
+/// Each land node's own area (km²), as [`Accumulation::init_step`] sets it before the walk
+/// carries it down (0 on the ocean): the overlay's start, rebuilt rather than kept as a copy
+/// through the walk.
+fn own_areas_km2(g: &impl HydroGraph, routed: &Routed) -> Vec<f32> {
+    (0..g.len())
+        .map(|i| match routed.ocean[i as usize] {
+            true => 0.0,
+            false => (g.area_m2(i) * 1e-6) as f32,
+        })
+        .collect()
 }
 
 /// Places lake level table points `(nearest node, level)`: each point whose node lies in a
@@ -789,10 +802,7 @@ impl Accumulation {
         self.deltas.order_bytes()
             + 12 * self.mapped.capacity()
             + 4 * self.dammed.capacity()
-            + self
-                .own
-                .as_ref()
-                .map_or(0, |(q, a)| 4 * (q.capacity() + a.capacity()))
+            + self.own.as_ref().map_or(0, |q| 4 * q.capacity())
             + self.today.as_ref().map_or(0, |t| t.working_bytes())
             + self.gathering.as_ref().map_or(0, |i| i.bytes())
             + 4 * (self.q.capacity() + self.area_km2.capacity() + self.shadow.capacity())
@@ -846,7 +856,7 @@ impl Accumulation {
         }
         let done = self.next_init == g.len();
         if done && self.present && self.own.is_none() {
-            self.own = Some((self.q.clone(), self.area_km2.clone()));
+            self.own = Some(self.q.clone());
         }
         (done, used)
     }
@@ -955,9 +965,12 @@ impl Accumulation {
         let mut today = match self.today.take() {
             Some(t) => t,
             None => {
-                let (q, area) = self.own.take().expect("init_step kept the own runoff");
+                let q = self.own.take().expect("init_step kept the own runoff");
+                // The overlay puts its own areas in place of the walk's ([`Today`]), and reads
+                // none of these: freed, they leave the pass's peak.
+                self.area_km2 = Vec::new();
                 self.deltas.connect(g, routed);
-                Box::new(Today::new(q, area))
+                Box::new(Today::new(q, own_areas_km2(g, routed)))
             }
         };
         let mapped = std::mem::take(&mut self.mapped);

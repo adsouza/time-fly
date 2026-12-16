@@ -305,6 +305,12 @@ impl GraphBuild {
         self.phase == BuildPhase::Done
     }
 
+    /// Whether [`GraphBuild::step`] still reads its `down_of` and `info`: only while it gathers
+    /// the nodes. The pass frees its routing and runoff once it does not.
+    pub(crate) fn needs_sources(&self) -> bool {
+        self.phase == BuildPhase::Nodes
+    }
+
     /// The bytes it holds, by capacity.
     pub(crate) fn working_bytes(&self) -> usize {
         4 * (self.river_nodes.capacity()
