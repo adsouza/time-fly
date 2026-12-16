@@ -3,8 +3,8 @@
 //!
 //! Model space: `+x` along the footprint's length axis, `+z` across it (the region frame's
 //! [`timefly_core::landmarks::Placed::point`] `across`), `+y` up from the footprint's base.
-//! Colours are per part, generated, with no image files (O16); each colour draws as its own mesh
-//! and material ([`Model::meshes`]).
+//! Colours are per part, generated, with no image files (O16); each colour and finish draws as
+//! its own mesh and material ([`Model::looks`]).
 
 use super::Seat;
 use crate::prelude::*;
@@ -64,24 +64,65 @@ pub struct Collider {
     pub half: Vec3,
 }
 
+/// How a part's surface takes the light.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum Finish {
+    /// Stone, brick, metal, paint: rough, lit by the sun and the sky's ambient light alone.
+    #[default]
+    Matte,
+    /// A glass curtain wall: the part's colour is the glass's body seen through its face, and
+    /// the face mirrors the sky (tinted by that colour) more strongly toward grazing views, so
+    /// each facet reads its own share of the sky.
+    Glass,
+}
+
+/// What one of a model's meshes is drawn with: its colour (sRGB) and finish.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Look {
+    pub colour: [u8; 3],
+    pub finish: Finish,
+}
+
+impl Look {
+    pub const fn matte(colour: [u8; 3]) -> Self {
+        Look {
+            colour,
+            finish: Finish::Matte,
+        }
+    }
+}
+
 /// One generated model: its coloured parts and its colliders.
 #[derive(Default)]
 pub struct Model {
-    /// Each part's builder, colour, and whether it is smooth shaded.
-    parts: Vec<(Builder, [u8; 3], bool)>,
+    /// Each part's builder, look, and whether it is smooth shaded.
+    parts: Vec<(Builder, Look, bool)>,
     pub colliders: Vec<Collider>,
 }
 
 impl Model {
     pub(super) fn part(&mut self, colour: [u8; 3]) -> &mut Builder {
-        self.parts.push((Builder::default(), colour, false));
+        self.parts
+            .push((Builder::default(), Look::matte(colour), false));
+        &mut self.parts.last_mut().expect("just pushed").0
+    }
+
+    /// A part of glass ([`Finish::Glass`]): a curtain wall of `colour`, flat shaded so each
+    /// facet mirrors its own share of the sky.
+    pub(super) fn glass_part(&mut self, colour: [u8; 3]) -> &mut Builder {
+        let look = Look {
+            colour,
+            finish: Finish::Glass,
+        };
+        self.parts.push((Builder::default(), look, false));
         &mut self.parts.last_mut().expect("just pushed").0
     }
 
     /// A part shaded smooth across its facets (a carved or drifted surface), keeping creases
     /// sharper than 70°.
     pub(super) fn smooth_part(&mut self, colour: [u8; 3]) -> &mut Builder {
-        self.parts.push((Builder::default(), colour, true));
+        self.parts
+            .push((Builder::default(), Look::matte(colour), true));
         &mut self.parts.last_mut().expect("just pushed").0
     }
 
@@ -103,10 +144,10 @@ impl Model {
                 about.y + d.x * sin + d.y * cos,
             )
         };
-        for (b, colour, smooth) in other.parts {
+        for (b, look, smooth) in other.parts {
             let mut t = Builder::default();
             t.append_with(&b, turn);
-            self.parts.push((t, colour, smooth));
+            self.parts.push((t, look, smooth));
         }
         for c in other.colliders {
             // The model's +x toward +z is negative yaw about Bevy's +Y.
@@ -120,15 +161,14 @@ impl Model {
 
     /// Batch flat, matching materials before converting a compound's parts into GPU meshes.
     pub(super) fn batch_flat_parts(&mut self) {
-        let mut combined = Vec::<(Builder, [u8; 3], bool)>::new();
-        for (builder, colour, smooth) in self.parts.drain(..) {
+        let mut combined = Vec::<(Builder, Look, bool)>::new();
+        for (builder, look, smooth) in self.parts.drain(..) {
             if !smooth
-                && let Some((dest, _, _)) =
-                    combined.iter_mut().find(|(_, c, s)| *c == colour && !*s)
+                && let Some((dest, _, _)) = combined.iter_mut().find(|(_, l, s)| *l == look && !*s)
             {
                 dest.append_shifted(&builder, Vec3::ZERO);
             } else {
-                combined.push((builder, colour, smooth));
+                combined.push((builder, look, smooth));
             }
         }
         self.parts = combined;
@@ -160,12 +200,13 @@ impl Model {
         })
     }
 
-    /// The parts as meshes, flat shaded unless made smooth, one per colour (sRGB), in the order
-    /// the colours first appear. Each colour draws with its own material, whose emissive keeps the shade floor
-    /// the boats, birds and settlements keep: faces turned from the sun are not black.
-    pub fn meshes(&self) -> Vec<([u8; 3], Mesh)> {
-        let mut out: Vec<([u8; 3], Mesh)> = Vec::new();
-        for (b, colour, smooth) in &self.parts {
+    /// The parts as meshes, flat shaded unless made smooth, one per look (colour and finish), in
+    /// the order the looks first appear. Each look draws with its own material, whose emissive
+    /// keeps the shade floor the boats, birds and settlements keep: faces turned from the sun are
+    /// not black.
+    pub fn looks(&self) -> Vec<(Look, Mesh)> {
+        let mut out: Vec<(Look, Mesh)> = Vec::new();
+        for (b, look, smooth) in &self.parts {
             if b.is_empty() {
                 continue;
             }
@@ -177,12 +218,21 @@ impl Model {
             } else {
                 b.mesh()
             };
-            match out.iter_mut().find(|(c, _)| c == colour) {
+            match out.iter_mut().find(|(l, _)| l == look) {
                 Some((_, o)) => o.merge(&m).expect("landmark parts share attributes"),
-                None => out.push((*colour, m)),
+                None => out.push((*look, m)),
             }
         }
         out
+    }
+
+    /// [`Model::looks`] by colour alone, for the checks and the colour-keyed passes (a glass
+    /// part and a matte part of one colour stay two meshes).
+    pub fn meshes(&self) -> Vec<([u8; 3], Mesh)> {
+        self.looks()
+            .into_iter()
+            .map(|(look, m)| (look.colour, m))
+            .collect()
     }
 }
 
