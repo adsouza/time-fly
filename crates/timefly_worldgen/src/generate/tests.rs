@@ -2790,10 +2790,12 @@ mod water {
     /// Bromo/Tengger to this footprint. Disabling their stamps reproduces the old hash.
     /// Re-pinned on 2026-12-08: a river's water never stands below the water it ends in
     /// (`rivers`, Sea floor; the New Orleans shot), and a reach held so flows slowly.
+    /// Re-pinned on 2026-12-16: a source rises as a spring and draws a headwater above it
+    /// (`rivers`, Spring and Headwaters; the Cameroon and Morocco shots).
     #[test]
     fn a_region_at_the_2260_bce_stop_is_pinned() {
         const AGE: YearsBp = YearsBp(4285.0);
-        const GOLDEN: u64 = 0x8ff4_cb2c_58b3_055f;
+        const GOLDEN: u64 = 0x9007_4fb5_41c2_6d00;
         let c0 = DVec3::X;
         let f = move |d: RenderDir| continent(c0, d);
         let table = shipped_table();

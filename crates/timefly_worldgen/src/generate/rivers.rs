@@ -125,6 +125,29 @@
 //!   at its head, never stands over the ground it has passed, and reaches the pass bed by the
 //!   node. Still non-increasing downstream, and unchanged at the node, where the segment
 //!   below takes over.
+//! Headwaters (2026-12-16, with the fine floor only): a source (no river node upstream at all)
+//!   draws a stream above its head, as the graph holds no node under 20 m³/s and the river
+//!   otherwise began at full width mid-slope. Its length is at most Hack's L = 1.27·A^0.6 km (A
+//!   the node's catchment, km²), capped at HEADWATER_MAX_M; the gather's reach and the head's
+//!   fine floor term grow by it, and the source's segment carries its full discharge (q_head =
+//!   q). From the head's sub-point it steps subpoint_m up its valley, setting out away from the
+//!   source's next sub-point, on the fine ground (the floor where unknown): each step tries
+//!   headings 0, ±20°, ±40°, ±60° off straight on, skipping any within ¾ step of the course so
+//!   far or within a step of the source's first HEADWATER_OWN_SKIP sub-points below the head,
+//!   keeps those whose ground
+//!   is at most HEADWATER_DIP_M under the highest of the course so far and at most that over
+//!   the ground half
+//!   a step to either side (a valley floor), and takes the lowest (ties within HEADWATER_TIE_M:
+//!   the straightest); the first step goes straight on if none qualifies. It ends at the
+//!   valley's head, at L, or on a lattice node of a lake or the sea; a head on one draws none.
+//!   Discharge falls by Hack's law, Q(ℓ) = q·((T − ℓ + c)/(T + c))^(1/0.6) for the traced
+//!   length T, c = min(CHANNEL_HEAD_M, T/20); level = max(the lowest ground − SPRING_DEPTH_M at or above the
+//!   point, the head's level); bed = level + LEVEL_BELOW_BED·d, no lower than the bed below.
+//!   Then, top first, it is cut below its lowest point within HEADWATER_CLEAR_M (plus the
+//!   river's half-width) of another river's sub-point or of its own past HEADWATER_OWN_SKIP,
+//!   then of the so-cut headwater of a larger source (more q, ties lower river index). It is a
+//!   segment of its own just before its source's, with the head as its next point. Every input
+//!   is a pure function of the era's data, so regions agree.
 //! Bed: B(m) = the pass bed lerped along the segment (down bed + (bed − down bed) × clamped
 //!   fraction), non-increasing downstream; s ⊕ L walks the global graph.
 //!   τ(s') = max(floor_at(s'), B(s' ⊕ L)) at the relaxed sub-point.
@@ -224,6 +247,27 @@ const VALLEY_TEXELS: f64 = 3.0;
 /// (40–60 m below the ground at the head in the Cameroon and Morocco shots, 2026-12-16), so
 /// without a lift the river began in a flat-floored slot 600 m wide with a wall at its end.
 const SPRING_DEPTH_M: f64 = 2.0;
+/// The longest headwater traced above a river's source (m; module docs, Headwaters). Its reads
+/// lie within twice this of a gathered head, inside [`river_read_reach_m`]'s fine window.
+const HEADWATER_MAX_M: f64 = 40_000.0;
+/// Hack's law, L = HACK_KM · A^HACK_EXPONENT (km, km²; 1.4 mi per mi^1.2 in Hack's 1957 units):
+/// a headwater's length from its catchment, and the area draining past a point along it.
+const HACK_KM: f64 = 1.27;
+const HACK_EXPONENT: f64 = 0.6;
+/// How far above a headwater's top its channel head lies (m), at most a twentieth of the
+/// headwater: the top still drains this much.
+const CHANNEL_HEAD_M: f64 = 1_000.0;
+/// The headings (degrees off straight on) a headwater tries at each step up its valley.
+const HEADWATER_TURNS_DEG: [f64; 7] = [0.0, -20.0, 20.0, -40.0, 40.0, -60.0, 60.0];
+/// A headwater's next step may dip this far (m) below the ground it leaves: pits in a valley
+/// floor's fine ground do not end it.
+const HEADWATER_DIP_M: f64 = 6.0;
+/// Candidates within this of the lowest (m) tie; the straightest of them wins.
+const HEADWATER_TIE_M: f64 = 2.0;
+/// A headwater stops short of other rivers by this (m) beyond their half-width.
+const HEADWATER_CLEAR_M: f64 = 1_000.0;
+/// A headwater stops short of its own river past this many of its first sub-points too.
+const HEADWATER_OWN_SKIP: usize = 5;
 /// The longest lattice step, in mean spacings: a diagonal at a face centre is 1.95.
 const MAX_STEP_SPACINGS: f64 = 2.0;
 /// The gather samples each coarse arc this often (m).
@@ -446,6 +490,185 @@ fn tangent_toward(p: DVec3, q: DVec3) -> Option<DVec3> {
 /// NaN never wins a lowest-floor search.
 fn clean(f: f64) -> f64 {
     if f.is_nan() { f64::INFINITY } else { f }
+}
+
+/// What arrives at river node `i`'s head (module docs, Head taper): all of its discharge where
+/// a river refined at `min_q` flows in or it draws a headwater (module docs, Headwaters), else
+/// its unrefined upstream nodes' sum, capped at its discharge.
+fn head_discharge(hydro: &EraHydrology, i: u32, min_q: f32, headwater: bool) -> f32 {
+    let nodes = hydro.rivers.nodes();
+    let n = &nodes[i as usize];
+    let ups = hydro.rivers.upstream(i);
+    let full = headwater
+        || ups
+            .iter()
+            .any(|&u| nodes[u as usize].discharge_m3s >= min_q || nodes[u as usize].node == n.node);
+    if full {
+        n.discharge_m3s
+    } else {
+        ups.iter()
+            .map(|&u| nodes[u as usize].discharge_m3s)
+            .sum::<f32>()
+            .min(n.discharge_m3s)
+    }
+}
+
+/// The length of the headwater above a source draining `area_km2` (m): Hack's law, at most
+/// [`HEADWATER_MAX_M`] (module docs, Headwaters).
+fn headwater_len_m(area_km2: f32) -> f64 {
+    (HACK_KM * 1_000.0 * f64::from(area_km2).max(0.0).powf(HACK_EXPONENT)).min(HEADWATER_MAX_M)
+}
+
+/// A headwater's course up its valley from `head`, setting out along `up` (unit, tangent at
+/// `head`) in steps of `step_m` (module docs, Headwaters). Each step tries the headings
+/// [`HEADWATER_TURNS_DEG`] off straight on, skipping any within ¾ of a step of the course so
+/// far or within a step of `avoid` (its river's course below the head), and keeps those on a
+/// valley floor: ground no more than [`HEADWATER_DIP_M`] below the highest of the course so
+/// far (not the head's), and no more than that above the ground half a step to either side.
+/// The lowest of them wins (ties within [`HEADWATER_TIE_M`]: the straightest). It ends at the
+/// valley's head (no such heading), after `max_m`, or on the first point `stop` holds (a lake
+/// or the sea). The first step is taken straight on if nothing else is. Each point with its
+/// ground, the first a step above `head`.
+fn trace_headwater(
+    head: DVec3,
+    up: DVec3,
+    step_m: f64,
+    max_m: f64,
+    avoid: &[DVec3],
+    ground: &mut impl FnMut(DVec3) -> f64,
+    stop: &impl Fn(DVec3) -> bool,
+) -> Vec<(DVec3, f64)> {
+    let mut course: Vec<(DVec3, f64)> = Vec::new();
+    let (mut p, mut heading) = (head, up);
+    // The head often sits on the valley's bank, above its floor: the first step may go down.
+    let mut high = f64::NEG_INFINITY;
+    let near = 0.75 * step_m / EARTH_RADIUS_M;
+    while (course.len() + 1) as f64 * step_m <= max_m * (1.0 + 1e-9) {
+        // Climbing candidates, straightest first: (ground, point, heading).
+        let mut climbing: Vec<(f64, DVec3, DVec3)> = Vec::new();
+        let mut straight: Option<(f64, DVec3)> = None;
+        for deg in HEADWATER_TURNS_DEG {
+            let (sin, cos) = deg.to_radians().sin_cos();
+            let h = heading * cos + p.cross(heading) * sin;
+            let q = offset_point(p, h, step_m);
+            let folds = std::iter::once(head)
+                .chain(course.iter().map(|c| c.0))
+                .any(|o| o.distance(q) < near)
+                || avoid
+                    .iter()
+                    .any(|&o| o.distance(q) * EARTH_RADIUS_M < step_m);
+            if folds {
+                continue;
+            }
+            let f = ground(q);
+            if deg == 0.0 {
+                straight = Some((f, q));
+            }
+            if f >= high - HEADWATER_DIP_M {
+                climbing.push((f, q, h));
+            }
+        }
+        let mut next = None;
+        while !climbing.is_empty() {
+            let mut best = 0;
+            for (i, c) in climbing.iter().enumerate() {
+                if c.0 < climbing[best].0 - HEADWATER_TIE_M {
+                    best = i;
+                }
+            }
+            let (f, q, h) = climbing.remove(best);
+            let across = q.cross(h).normalize_or_zero();
+            let side = ground(offset_point(q, across, 0.5 * step_m)).min(ground(offset_point(
+                q,
+                across,
+                -0.5 * step_m,
+            )));
+            if f <= side + HEADWATER_DIP_M {
+                next = Some((f, q));
+                break;
+            }
+        }
+        let Some((f, q)) = next.or(straight.filter(|_| course.is_empty())) else {
+            break;
+        };
+        let Some(back) = tangent_toward(q, p) else {
+            break;
+        };
+        course.push((q, f));
+        if stop(q) {
+            break;
+        }
+        (p, heading, high) = (q, -back, high.max(f));
+    }
+    course
+}
+
+/// A headwater's sub-points, top first, from its `course` above `head` (each point with its
+/// ground, the first a step above the head) (module docs, Headwaters): discharge `q` at the
+/// head falling by Hack's law to the channel head ([`CHANNEL_HEAD_M`]) above the top; the level
+/// [`SPRING_DEPTH_M`] under the lowest ground at or above each point, never below the head's;
+/// the bed no lower than the head's.
+fn headwater_points(
+    course: &[(DVec3, f64)],
+    head: &SubPoint,
+    q: f32,
+    step_m: f64,
+    floor_at: &impl Fn(RenderDir) -> f64,
+) -> Vec<SubPoint> {
+    let n = course.len();
+    let total = n as f64 * step_m;
+    let h0 = f64::from(head.level_m);
+    // A short headwater still narrows to a creek at its top.
+    let channel_head = CHANNEL_HEAD_M.min(total / 20.0);
+    // Top first.
+    let mut levels = vec![0.0; n];
+    let mut low = f64::INFINITY;
+    for j in (0..n).rev() {
+        low = low.min(course[j].1 - SPRING_DEPTH_M);
+        levels[j] = low.max(h0);
+    }
+    let level = |j: isize| -> f64 {
+        if j < 0 {
+            h0
+        } else {
+            levels[(j as usize).min(n - 1)]
+        }
+    };
+    let mut bed = f64::from(head.bed_m);
+    let mut points: Vec<SubPoint> = Vec::with_capacity(n);
+    for j in 0..n {
+        let from_head = (j + 1) as f64 * step_m;
+        let share = (total - from_head + channel_head) / (total + channel_head);
+        let (w, d) = hydraulic_geometry((f64::from(q) * share.powf(1.0 / HACK_EXPONENT)) as f32);
+        bed = bed.max(levels[j] + LEVEL_BELOW_BED * f64::from(d));
+        let (above, below) = ((j + 1).min(n - 1) as isize, j as isize - 1);
+        let slope = (level(above) - level(below)) / ((above - below) as f64 * step_m);
+        let (speed, rapid) = river_speed_mps(d, slope as f32);
+        let dir = course[j].0;
+        points.push(SubPoint {
+            dir,
+            coarse_m: floor_at(RenderDir(dir)),
+            bed_m: bed as f32,
+            level_m: levels[j] as f32,
+            half_width_m: w / 2.0,
+            depth_m: d,
+            speed_mps: speed,
+            rapid,
+            tangent: DVec3::ZERO,
+            river: head.river,
+            k: 0,
+        });
+    }
+    points.reverse();
+    // Flow runs down the course: central differences, one-sided at the top, toward the head
+    // at the last.
+    let dirs: Vec<DVec3> = points.iter().map(|p| p.dir).chain([head.dir]).collect();
+    for k in 0..n {
+        let t = dirs[k + 1] - dirs[k.saturating_sub(1)];
+        let p = dirs[k];
+        points[k].tangent = (t - p * p.dot(t)).normalize_or_zero();
+    }
+    points
 }
 
 fn t_of(k: u32, k_max: u32) -> f64 {
@@ -1148,9 +1371,9 @@ pub struct SubPoint {
     /// The unit flow direction, tangent at `dir` (see the module's tangent rule). Texel flow
     /// lerps it along each sub-segment.
     pub tangent: DVec3,
-    /// The river node whose segment this is.
+    /// The river node whose segment this is (a headwater's: its source's).
     pub river: u32,
-    /// The index along the segment.
+    /// The index along the segment (0 along a headwater, module docs, Headwaters).
     pub k: u32,
 }
 
@@ -1250,6 +1473,8 @@ enum Phase {
     /// Lowering segment `s`'s floors onto the fine ground (when the builder has a fine reader).
     Fine(usize),
     Points(usize, u32),
+    /// Tracing the headwater of `heads[i]`.
+    Headwaters(usize),
     Done,
 }
 
@@ -1314,6 +1539,11 @@ pub struct RiverBuilder<'a> {
     phase: Phase,
     subpoints: Vec<SubPoint>,
     out: Vec<RiverSeg>,
+    /// Closed source segments that draw a headwater: their index in `out` and their segment
+    /// (module docs, Headwaters).
+    heads: Vec<(usize, usize)>,
+    /// Each of `heads`' headwater sub-points, top first, once traced.
+    headwaters: Vec<Vec<SubPoint>>,
     /// Work units done so far.
     units: u64,
 }
@@ -1384,10 +1614,23 @@ impl<'a> RiverBuilder<'a> {
 
         // R: segments within reach of the square.
         let cap = width_m(f32::MAX);
+        // With the fine floor a source draws its headwater (module docs, Headwaters).
+        let headwater = |i: u32| {
+            if fine_bank_m.is_some() && graph.upstream(i).is_empty() {
+                headwater_len_m(nodes[i as usize].area_km2)
+            } else {
+                0.0
+            }
+        };
         let radius = LOCAL_SLACK
             * (half_size_m * SQRT_2 + gather_reach_m(cap, cap, relax, subpoint_m))
             + step
-            + GATHER_SAMPLE_M;
+            + GATHER_SAMPLE_M
+            + if fine_bank_m.is_some() {
+                HEADWATER_MAX_M
+            } else {
+                0.0
+            };
         let mut near = Vec::new();
         graph.near(&lattice, frame.center, radius, &mut near);
         let mut reach: Vec<u32> = Vec::new();
@@ -1401,7 +1644,7 @@ impl<'a> RiverBuilder<'a> {
                 Down::River(j) => width_m(nodes[j as usize].discharge_m3s),
                 _ => w,
             };
-            let r = LOCAL_SLACK * gather_reach_m(w, w_down, relax, subpoint_m);
+            let r = LOCAL_SLACK * gather_reach_m(w, w_down, relax, subpoint_m) + headwater(i);
             let (a, b) = (lattice.dir(n.node).0, lattice.dir(end_node(n, nodes)).0);
             if arc_near_square(&basis, a, b, half_size_m, r) {
                 reach.push(i);
@@ -1481,25 +1724,9 @@ impl<'a> RiverBuilder<'a> {
                     ups: Vec::new(),
                     main_up: None,
                     role,
-                    source: !graph
-                        .upstream(i)
-                        .iter()
-                        .any(|&u| refined(u) || nodes[u as usize].node == n.node),
+                    source: graph.upstream(i).is_empty(),
                     q: n.discharge_m3s,
-                    q_head: {
-                        let ups = graph.upstream(i);
-                        if ups
-                            .iter()
-                            .any(|&u| refined(u) || nodes[u as usize].node == n.node)
-                        {
-                            n.discharge_m3s
-                        } else {
-                            ups.iter()
-                                .map(|&u| nodes[u as usize].discharge_m3s)
-                                .sum::<f32>()
-                                .min(n.discharge_m3s)
-                        }
-                    },
+                    q_head: head_discharge(hydro, i, min_q, headwater(i) > 0.0),
                     len,
                     m_down: path.m_down(i),
                     coast_m: 0.0,
@@ -1571,6 +1798,8 @@ impl<'a> RiverBuilder<'a> {
             phase: Phase::Relax(0),
             subpoints: Vec::new(),
             out: Vec::new(),
+            heads: Vec::new(),
+            headwaters: Vec::new(),
             units: 0,
         }
     }
@@ -1672,7 +1901,7 @@ impl<'a> RiverBuilder<'a> {
                 }
                 Phase::Points(r, k) => {
                     if r == self.reach.len() {
-                        self.phase = Phase::Done;
+                        self.phase = Phase::Headwaters(0);
                         continue;
                     }
                     used += 1;
@@ -1681,10 +1910,22 @@ impl<'a> RiverBuilder<'a> {
                     self.subpoints.push(sp);
                     self.phase = if k == self.segs[s].last_k() {
                         self.close_segment(s, key_at);
+                        if self.headwater_m(s) > 0.0 {
+                            self.heads.push((self.out.len() - 1, s));
+                        }
                         Phase::Points(r + 1, 0)
                     } else {
                         Phase::Points(r, k + 1)
                     };
+                }
+                Phase::Headwaters(i) => {
+                    if i == self.heads.len() {
+                        self.place_headwaters();
+                        self.phase = Phase::Done;
+                        continue;
+                    }
+                    used = used.saturating_add(self.trace_head(i, floor_at, fine_at));
+                    self.phase = Phase::Headwaters(i + 1);
                 }
                 Phase::Done => {
                     self.units += u64::from(used);
@@ -1916,7 +2157,8 @@ impl<'a> RiverBuilder<'a> {
     /// Whether segment `s`'s point `k` lies where its sub-point can shape the region's texels:
     /// within [`fine_near_m`](Self::fine_near_m) of its centre, in local metres.
     fn near_region(&self, s: usize, k: usize) -> bool {
-        let near = self.fine_near_m;
+        // A source's head sets its headwater's level (module docs, Headwaters).
+        let near = self.fine_near_m + if k == 0 { self.headwater_m(s) } else { 0.0 };
         self.basis
             .dir_to_local(RenderDir(self.segs[s].points[k]))
             .is_some_and(|(x, z)| x.abs() <= near && z.abs() <= near)
@@ -2040,8 +2282,8 @@ impl<'a> RiverBuilder<'a> {
         if !seg.source || seg.floor.is_empty() || seg.len <= 0.0 {
             return bed;
         }
-        let lift = (seg.floor[0] - SPRING_DEPTH_M - self.incised_bed_at(s, seg.m_at(0), fine))
-            .max(0.0);
+        let lift =
+            (seg.floor[0] - SPRING_DEPTH_M - self.incised_bed_at(s, seg.m_at(0), fine)).max(0.0);
         let u = ((m - seg.m_down) / seg.len).clamp(0.0, 1.0);
         // Never over the ground the water has passed: where the floor falls faster than the
         // lift, the spring's stream keeps SPRING_DEPTH_M under its lowest floor so far.
@@ -2280,6 +2522,182 @@ impl<'a> RiverBuilder<'a> {
             k
         } else {
             0
+        }
+    }
+
+    /// The length of segment `s`'s headwater (m; module docs, Headwaters): 0 unless it is a
+    /// source and the builder fits the fine ground.
+    fn headwater_m(&self, s: usize) -> f64 {
+        let seg = &self.segs[s];
+        if self.fine_bank_m.is_none() || !seg.source {
+            return 0.0;
+        }
+        headwater_len_m(self.hydro.rivers.nodes()[seg.river as usize].area_km2)
+    }
+
+    /// Traces the headwater above `heads[i]`'s head (module docs, Headwaters) into
+    /// `headwaters[i]`: empty where the river leaves a lake or the sea. One unit per ground
+    /// read, at least one.
+    fn trace_head(
+        &mut self,
+        i: usize,
+        floor_at: &impl Fn(RenderDir) -> f64,
+        fine_at: &mut impl FnMut(RenderDir) -> Option<f64>,
+    ) -> u32 {
+        let (o, s) = self.heads[i];
+        let hydro = self.hydro;
+        let stop = |p: DVec3| {
+            let n = hydro.lattice.nearest(RenderDir(p));
+            hydro.is_ocean(n) || hydro.lake_of(n).is_some()
+        };
+        let own = &self.out[o];
+        let head = self.subpoints[own.first as usize];
+        // Up the valley: away from the river's course below its head.
+        let below: Vec<DVec3> = (1..own.count.min(1 + HEADWATER_OWN_SKIP as u32))
+            .map(|k| self.subpoints[(own.first + k) as usize].dir)
+            .collect();
+        let up = below
+            .first()
+            .and_then(|&b| tangent_toward(head.dir, b))
+            .map(|t| -t);
+        // A river leaving a lake starts at its shore, full width.
+        let Some(up) = up.filter(|_| !stop(head.dir)) else {
+            self.headwaters.push(Vec::new());
+            return 1;
+        };
+        let mut reads = 0u32;
+        let mut ground = |d: DVec3| {
+            reads += 1;
+            clean(fine_at(RenderDir(d)).unwrap_or_else(|| floor_at(RenderDir(d))))
+        };
+        let max_m = self.headwater_m(s);
+        let trace = trace_headwater(
+            head.dir,
+            up,
+            self.subpoint_m,
+            max_m,
+            &below,
+            &mut ground,
+            &stop,
+        );
+        let points = headwater_points(&trace, &head, self.segs[s].q, self.subpoint_m, floor_at);
+        self.headwaters.push(points);
+        reads.max(1)
+    }
+
+    /// Cuts each headwater below its first point, from its head up, within
+    /// [`HEADWATER_CLEAR_M`] (plus that river's half-width) of another river's sub-point (or of
+    /// its own past [`HEADWATER_OWN_SKIP`]), then
+    /// of a headwater above a larger source (more discharge, ties lower river index) cut so,
+    /// and puts each just before its source's segment, so every river's sub-points stay in flow
+    /// order (module docs, Headwaters).
+    fn place_headwaters(&mut self) {
+        if self.heads.is_empty() {
+            return;
+        }
+        let cell = HEADWATER_CLEAR_M / EARTH_RADIUS_M;
+        let key = |d: DVec3| (d / cell).floor().as_ivec3().to_array();
+        // Each river sub-point's segment in `out`.
+        let mut owner = vec![usize::MAX; self.subpoints.len()];
+        for (o, seg) in self.out.iter().enumerate() {
+            for j in seg.first..seg.first + seg.count {
+                owner[j as usize] = o;
+            }
+        }
+        let index = |points: &[SubPoint]| {
+            let mut cells: HashMap<[i32; 3], Vec<u32>> = HashMap::new();
+            for (j, sp) in points.iter().enumerate() {
+                cells.entry(key(sp.dir)).or_default().push(j as u32);
+            }
+            cells
+        };
+        let widest = self
+            .subpoints
+            .iter()
+            .fold(0.0f64, |w, sp| w.max(f64::from(sp.half_width_m)));
+        // Whether `p` lies within the clearance of a point of `points` that `rival` accepts.
+        let clashes = |p: DVec3,
+                       points: &[SubPoint],
+                       cells: &HashMap<[i32; 3], Vec<u32>>,
+                       rival: &dyn Fn(usize) -> bool| {
+            let reach = 1 + (widest / HEADWATER_CLEAR_M).ceil() as i32;
+            let [x, y, z] = key(p);
+            (-reach..=reach).any(|dx| {
+                (-reach..=reach).any(|dy| {
+                    (-reach..=reach).any(|dz| {
+                        cells.get(&[x + dx, y + dy, z + dz]).is_some_and(|js| {
+                            js.iter().any(|&j| {
+                                let other = &points[j as usize];
+                                rival(j as usize)
+                                    && p.distance(other.dir) * EARTH_RADIUS_M
+                                        < HEADWATER_CLEAR_M + f64::from(other.half_width_m)
+                            })
+                        })
+                    })
+                })
+            })
+        };
+        // Top first: keep the points below the lowest clash.
+        let cut = |points: &mut Vec<SubPoint>, clash: &dyn Fn(DVec3) -> bool| {
+            if let Some(c) = points.iter().rposition(|p| clash(p.dir)) {
+                points.drain(..=c);
+            }
+        };
+        let rivers = index(&self.subpoints);
+        let mut heads: Vec<Vec<SubPoint>> = std::mem::take(&mut self.headwaters);
+        for (h, points) in heads.iter_mut().enumerate() {
+            let o = self.heads[h].0;
+            // Its own segment's first sub-points lie beside its head.
+            let own = self.out[o].first as usize + HEADWATER_OWN_SKIP;
+            cut(points, &|p| {
+                clashes(p, &self.subpoints, &rivers, &|j| owner[j] != o || j >= own)
+            });
+        }
+        let all: Vec<SubPoint> = heads.iter().flatten().copied().collect();
+        let mut of: Vec<usize> = Vec::with_capacity(all.len());
+        for (h, points) in heads.iter().enumerate() {
+            of.extend(std::iter::repeat_n(h, points.len()));
+        }
+        let cells = index(&all);
+        let rank = |h: usize| {
+            let seg = &self.segs[self.heads[h].1];
+            (seg.q, std::cmp::Reverse(seg.river))
+        };
+        let mut by_out: Vec<Option<Vec<SubPoint>>> = vec![None; self.out.len()];
+        for (h, points) in heads.iter_mut().enumerate() {
+            cut(points, &|p| {
+                clashes(p, &all, &cells, &|j| {
+                    of[j] != h
+                        && rank(of[j]).partial_cmp(&rank(h)) == Some(std::cmp::Ordering::Greater)
+                })
+            });
+            if !points.is_empty() {
+                by_out[self.heads[h].0] = Some(std::mem::take(points));
+            }
+        }
+        let old = std::mem::take(&mut self.subpoints);
+        let segs = std::mem::take(&mut self.out);
+        for (o, mut seg) in segs.into_iter().enumerate() {
+            if let Some(points) = by_out[o].take() {
+                let head = old[seg.first as usize];
+                let (first, count) = (self.subpoints.len() as u32, points.len() as u32);
+                self.subpoints.extend(points);
+                self.out.push(RiverSeg {
+                    river: head.river,
+                    first,
+                    count,
+                    next: Some(head),
+                    drawn: count,
+                    multi_join: false,
+                    end_dir: head.dir,
+                    end_level_m: seg.end_level_m,
+                });
+            }
+            let first = self.subpoints.len() as u32;
+            self.subpoints
+                .extend_from_slice(&old[seg.first as usize..(seg.first + seg.count) as usize]);
+            seg.first = first;
+            self.out.push(seg);
         }
     }
 
@@ -3195,12 +3613,126 @@ mod tests {
             "the level falls"
         );
         let below = f64::from(by[&next][0].level_m);
-        assert!(below < 110.0, "the node below stands at {below} m, near its pass bed");
+        assert!(
+            below < 110.0,
+            "the node below stands at {below} m, near its pass bed"
+        );
         let end = f64::from(head.last().unwrap().level_m);
         assert!(
             end >= below && end - below < 3.0,
             "the head's last sub-point {end} m, the node {below} m"
         );
+    }
+
+    /// Headwaters (2026-12-16, the Cameroon and Morocco shots): with the fine floor, a source
+    /// draws a thin stream up the valley above it, 2 m under the valley floor, narrowing from
+    /// the source's width to a creek at the top, flowing down into the head.
+    #[test]
+    fn a_source_draws_a_headwater_up_its_valley() {
+        let hydro = river_hydro(
+            LAT,
+            &[main_chain(|_| 20.0, |x| 60.0 - x * 1e-4)],
+            Vec::new(),
+        );
+        let x0 = col_along(380);
+        // West of the source the valley floor climbs 1 %; its sides climb 5 % across.
+        let ground = move |d: RenderDir| {
+            140.0 + 0.01 * (x0 - along_m(d.0)).max(0.0) + 0.05 * north_m(d.0).abs()
+        };
+        let mut b = RiverBuilder::new_fine(
+            &hydro,
+            &RegionFrame {
+                center: LAT.dir(eq(383)),
+            },
+            HALF,
+            SUBPOINT_M,
+            MIN_Q,
+            INNER_TEXEL_M,
+        );
+        while !b.step_fine(&ground, &key, &mut |d| Some(ground(d)), 4093) {}
+        let source = hydro.rivers.index_of(eq(380)).expect("the source");
+        let heads: Vec<&RiverSeg> = b
+            .out
+            .iter()
+            .filter(|o| o.next.is_some_and(|n| n.river == source && n.k == 0) && o.river == source)
+            .collect();
+        assert_eq!(heads.len(), 1, "one headwater");
+        let hw = heads[0];
+        let head = hw.next.unwrap();
+        let points = &b.subpoints[hw.first as usize..(hw.first + hw.count) as usize];
+        assert_eq!(hw.drawn, hw.count);
+        let length = f64::from(hw.count) * SUBPOINT_M;
+        assert!(
+            (39_000.0..=HEADWATER_MAX_M).contains(&length),
+            "{length} m: the catchment's Hack length, capped"
+        );
+        for p in points {
+            assert!(along_m(p.dir) < x0, "above the source");
+            assert!(
+                north_m(p.dir).abs() < 300.0,
+                "on the valley floor: {}",
+                north_m(p.dir)
+            );
+            let under = ground(RenderDir(p.dir)) - f64::from(p.level_m);
+            assert!(
+                (under - SPRING_DEPTH_M).abs() < 0.5,
+                "{under} m under the ground"
+            );
+        }
+        let chain: Vec<SubPoint> = points.iter().copied().chain([head]).collect();
+        for w in chain.windows(2) {
+            assert!(w[1].level_m <= w[0].level_m, "{:?} -> {:?}", w[0], w[1]);
+            assert!(w[1].bed_m <= w[0].bed_m);
+            assert!(w[1].half_width_m >= w[0].half_width_m);
+            assert!(w[0].tangent.dot(w[1].dir - w[0].dir) > 0.0, "flows down");
+        }
+        assert!(
+            2.0 * points[0].half_width_m < 2.0,
+            "a creek at the top: {} m",
+            2.0 * points[0].half_width_m
+        );
+        let (w20, _) = hydraulic_geometry(20.0);
+        assert_eq!(
+            head.half_width_m,
+            w20 / 2.0,
+            "the source starts at its full width"
+        );
+    }
+
+    /// A headwater ends at its divide: past a crest the ground falls away.
+    #[test]
+    fn a_headwater_ends_at_its_divide() {
+        let x0 = 0.0;
+        let crest = 10_000.0;
+        let mut ground = |d: DVec3| {
+            let up = x0 - along_m(d);
+            100.0 + 0.01 * up.min(2.0 * crest - up) + 0.05 * north_m(d).abs()
+        };
+        let course = trace_headwater(
+            at_m(x0, 0.0),
+            (at_m(-1.0, 0.0) - at_m(0.0, 0.0)).normalize(),
+            SUBPOINT_M,
+            HEADWATER_MAX_M,
+            &[],
+            &mut |d| ground(d),
+            &|_| false,
+        );
+        let length = course.len() as f64 * SUBPOINT_M;
+        assert!(
+            (crest..=crest + 500.0).contains(&length),
+            "{length} m for a crest {crest} m up"
+        );
+        // A lake ends it where it reaches it.
+        let course = trace_headwater(
+            at_m(x0, 0.0),
+            (at_m(-1.0, 0.0) - at_m(0.0, 0.0)).normalize(),
+            SUBPOINT_M,
+            HEADWATER_MAX_M,
+            &[],
+            &mut ground,
+            &|d| along_m(d) < -3_200.0,
+        );
+        assert_eq!(course.len(), 7);
     }
 
     /// The largest distance of `points` from the great circle through `a` and `b` (m).
