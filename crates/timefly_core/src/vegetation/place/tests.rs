@@ -777,7 +777,7 @@ fn the_shader_paints_the_same_gallery() {
         "let reach = GALLERY_REACH_M * share + vec2<f32>(out);".to_string(),
         "return (1.0 - smoothstep(reach.x, reach.y, -ribbon)) * inner;".to_string(),
         format!("const GALLERY_COVER: f32 = {GALLERY_COVER:.1};"),
-        "let cover = max(min(surf.flags.x * (1.0 + GALLERY_GAIN * gallery), 1.0), GALLERY_COVER * gallery)"
+        "let cover_free = max(min(surf.flags.x * (1.0 + GALLERY_GAIN * gallery), 1.0), GALLERY_COVER * gallery)"
             .to_string(),
         "let field_margin = sea_margin * (1.0 - gallery) * (1.0 - smoothstep(0.075, 0.16, slope));"
             .to_string(),

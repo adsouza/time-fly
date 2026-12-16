@@ -381,8 +381,9 @@ fn report_overflow(commands: &mut Commands, dropped: usize, reported: &mut bool)
 /// The buffer's clearing section: the land's clearings, or none.
 fn clearing_section(clearings: Option<&TerrainClearings>) -> Vec<PatchInstance> {
     match clearings {
-        Some(c) => clearings::land_slots_paved(
+        Some(c) => clearings::land_slots_outlined(
             &c.rects,
+            &c.outlines,
             c.wandering,
             c.verges,
             &c.paved,

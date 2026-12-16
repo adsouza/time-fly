@@ -361,10 +361,12 @@ const CLEARING_WOBBLE_SCALE_M: f32 = 35.0;
 const CLEARING_GRASS_COVER = vec2<f32>(0.15, 0.45);
 // The canopy or field share a clearing takes away at which its ground is grass in full.
 const CLEARING_REMOVED_FULL: f32 = 0.5;
-// A village clearing's corners are rounded to this radius (m; at most half its shorter side),
-// so its edge follows the houses rather than ruling a rectangle; CLEARING_MARGIN_M (8 m) still
-// clears a fade's width past the houses' own corners.
-const CLEARING_ROUND_M: f32 = 12.0;
+// A village's or town's clearing is the outline round its houses (cells.w OUTLINE_CODE): its
+// OUTLINE_SECTORS radii a byte each in cells.xyz, over the farthest in morph.z, read in straight
+// lines between them (settlement::outline), not its houses' box, whose corners reached far past
+// a round town's outer houses.
+const OUTLINE_SECTORS: u32 = 12u;
+const OUTLINE_CODE: u32 = 6u;
 // A landmark's clearing (a pad or precinct, marked by cells.w) whose shorter half-side passes
 // CLEARING_WIDE_M (m) swings its edge inward by up to CLEARING_SWING_SHARE of the excess, at most
 // CLEARING_SWING_M (m; terrain/clearings.rs widens its buckets by as much), over
@@ -1034,19 +1036,18 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
         let r = start + k;
         let i = terrain.patches[refs + r / 4u].cells[r % 4u];
         let rect = terrain.patches[rects + i];
+        let d = xz - rect.morph.xy;
+        if rect.cells.w == OUTLINE_CODE {
+            let fade = clearing_fade(length(d) - outline_radius(rect.cells, rect.morph.z, d) + wobble);
+            land.cover.x = max(land.cover.x, fade);
+            continue;
+        }
         let c = bitcast<f32>(rect.cells.x);
         let s = bitcast<f32>(rect.cells.y);
-        let d = xz - rect.morph.xy;
         // OrientedRect::to_local.
         let uv = vec2<f32>(d.x * c - d.y * s, d.x * s + d.y * c);
-        var out = abs(uv) - rect.morph.zw;
-        var dist = max(out.x, out.y);
-        if rect.cells.z == 0u && rect.cells.w == 0u {
-            // A village's clearing: its corners rounded (`clearings::cleared_at`).
-            let round = min(CLEARING_ROUND_M, 0.5 * min(rect.morph.z, rect.morph.w));
-            out += round;
-            dist = length(max(out, vec2<f32>(0.0))) + min(max(out.x, out.y), 0.0) - round;
-        }
+        let out = abs(uv) - rect.morph.zw;
+        let dist = max(out.x, out.y);
         // A plain clearing has no lane (cells.z 0); a district's cells.z is its street code, and
         // no field's strip width has the bits 3 (a denormal).
         if rect.cells.z == 0u || rect.cells.w == 3u {
@@ -1119,6 +1120,18 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
         }
     }
     return land;
+}
+
+// A village outline's radius (m) along `d` from its centre: the straight reading between the two
+// sectors round its bearing (Outline::radius_toward).
+fn outline_radius(cells: vec4<u32>, far_m: f32, d: vec2<f32>) -> f32 {
+    let n = f32(OUTLINE_SECTORS);
+    let t = fract(atan2(d.y, d.x) / (2.0 * PI) + 1.0) * n;
+    let i = min(u32(floor(t)), OUTLINE_SECTORS - 1u);
+    let j = (i + 1u) % OUTLINE_SECTORS;
+    let a = f32((cells[i / 4u] >> (8u * (i % 4u))) & 0xffu);
+    let b = f32((cells[j / 4u] >> (8u * (j % 4u))) & 0xffu);
+    return mix(a, b, fract(t)) * far_m / 255.0;
 }
 
 // The clearing's fade by the signed distance outside a rect (m): 1 CLEARING_FADE_M inside it,

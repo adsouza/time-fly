@@ -717,7 +717,7 @@ fn the_walls_verge_is_cleared_of_fields_near_the_camera() {
 /// leaving the region hands it none.
 #[test]
 fn the_terrain_paints_every_sites_clearing() {
-    use crate::terrain::clearings::{TerrainClearings, cleared_at, land_slots};
+    use crate::terrain::clearings::{TerrainClearings, cleared_at, land_slots_outlined};
     let grid = plain();
     let mut app = app(unbounded());
     app.init_resource::<TerrainClearings>();
@@ -740,9 +740,15 @@ fn the_terrain_paints_every_sites_clearing() {
     }
     let version = clearings.version;
     assert!(version > 0);
-    let slots = land_slots(
+    // Each village's clearing is its outline round its houses.
+    assert!(clearings.outlines.iter().flatten().count() > 0);
+    let slots = land_slots_outlined(
         &clearings.rects,
+        &clearings.outlines,
         clearings.wandering,
+        clearings.verges,
+        &clearings.paved,
+        clearings.rings,
         &clearings.farms,
         clearings.centre_m,
     );
