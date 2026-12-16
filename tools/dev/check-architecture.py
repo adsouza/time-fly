@@ -630,6 +630,7 @@ def violations(
     for crate, allowed in (
         ("timefly_settlement", SETTLEMENT_DEPS), ("timefly_texgen", TEXGEN_DEPS),
         ("timefly_worldgen", WORLDGEN_DEPS),
+        ("timefly_worker", {"timefly_core", "timefly_worldgen", "wasm-bindgen", "js-sys"}),
     ):
         package = next(p for p in metadata["packages"] if p["name"] == crate)
         for dep in package["dependencies"]:

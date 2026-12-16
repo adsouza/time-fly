@@ -10,7 +10,7 @@ Module docs (`//!`) in the code cite those specs by section, for example "M3 des
 
 ## The big picture
 
-Time Fly has eight parts.
+The main components are listed below.
 
 1. **The bake tool** (`tools/bake`, Python) downloads pinned scientific datasets and converts them
    into compact binary assets under `crates/timefly/assets/data/`.
@@ -47,6 +47,9 @@ Time Fly has eight parts.
 7. **`timefly`** (Rust, Bevy 0.20) is the game: the imperative shell that loads the assets, runs
    the core's functions from Bevy systems, renders with WESL shaders, and handles input, UI and
    diagnostics. It builds natively and for the web (WebGPU on `wasm32-unknown-unknown`).
+8. **`timefly_worker`** (Rust, WebAssembly) schedules generation and water passes for the web.
+   It depends only on the core, worldgen and the JavaScript bindings. The game tests its engine
+   natively using the same wire messages.
 
 ```
 data/sources.json ──timefly-fetch──▶ data/raw/ ──timefly-bake──▶ crates/timefly/assets/data/
@@ -73,6 +76,7 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 | Path | What it holds |
 |---|---|
 | `crates/timefly_core/` | The functional core library. |
+| `crates/timefly_worker/` | Web worker engine, request scheduling and transport bindings. |
 | `crates/timefly_worldgen/` | Region generation: the generator, its passes, the native and time-sliced runs and the worker's wire format; pure, like the core. |
 | `crates/timefly_flow/` | Pure application decisions and a JSON replay example. |
 | `crates/timefly_landmarks/` | The landmark models and the drawn-ground seat; no ECS. |
@@ -618,7 +622,7 @@ A `RegionRequested` event runs one job at a time through these stages (`region/j
    Wait for the land-use steps bracketing the age (`landuse::LandUseGate`); a step that fails to
    load leaves the region natural.
 5. **Generation.** Run `timefly_worldgen::generate`. Natively this runs on Bevy's async
-   compute pool. On the web it runs in time-boxed slices each frame, since there are no threads.
+   compute pool. On the web it runs in a worker or in slices on the page (see Native and web).
 
 The tile manifest, terrain overview and climate manifest load when the globe is ready. A
 transient failure lets jobs use fallback data. The load retries in the background after two and
@@ -865,8 +869,16 @@ a climb starts (`NavPhaseChanged`), a soft tick when a slider or key time change
 
 The same code builds for both targets. The main differences are:
 
-- **Concurrency.** Natively, region generation and the water pass run on Bevy's task pools. On the
-  web they run in time-boxed slices per frame.
+- **Concurrency.** Natively, region generation and the water pass run on Bevy's task pools.
+  Desktop browsers default to a dedicated worker. Phones and tablets default to time-boxed
+  slices on the page. Use `?worker=0` for page slices or `?worker=1` for the worker.
+  [The JavaScript pump](packaging/web/region-worker.js) transfers buffers and yields between
+  30 ms slices so the engine can receive cancellation. The shell's `region::worker` link
+  assigns request IDs to regions and water passes. Refinement names the exact pass whose
+  inputs match. Cancelling retires the ID on the page and asks the engine to stop.
+  Late replies for retired IDs are discarded. The page keeps the generation inputs while
+  waiting. A broken link or 20 seconds on the load clock without setup or work completing
+  retires the worker. Outstanding jobs can then restart through the page's sliced runners.
 - **Tracing spans.** The `system-spans` feature wraps every system in a span on native builds only.
   On the web those spans would leak browser memory, and CI checks the wasm build has none.
 - **Storage and files.** Native builds use the platform's log, data and pictures folders and
