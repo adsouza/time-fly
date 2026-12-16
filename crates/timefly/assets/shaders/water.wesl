@@ -27,7 +27,9 @@
 // A river's tidal mouth, drawn as standing sea (the Indus below Thatta, the Amazon's arms),
 // carries a tide along its channel (`WaterSample.tide`): there the water flows downstream as a
 // river's does, at TIDE_FLOW_MPS, with no swell, swash or shore foam, so its banks don't lap
-// like a beach (Tony's Indus bug shot, 2026-12-15); its silt plume tints it as before.
+// like a beach (Tony's Indus bug shot, 2026-12-15); its silt plume tints it as before. Tidal
+// creeks (sea channels under about 1 km across, at every era) carry a tide toward wider water
+// too: too narrow for the wind to raise waves, their water runs with the tide.
 //
 // White water in rapids (Task 11c), only where `rapid` > 0:
 // - Standing waves: a normal-only pattern that holds still while the foam runs through it, its

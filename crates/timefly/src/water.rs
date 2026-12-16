@@ -329,7 +329,7 @@ pub fn river_silt(speed_mps: f32) -> f32 {
 pub const TIDE_FLOW_MPS: f32 = 0.6;
 
 /// How much of a river's flowing look the tide `tide` (a texel's word 3 on standing sea, from
-/// `terrain::estuaries`) gives: the current's share (its length up to 1) eased in over its
+/// `terrain::estuaries`: a river's tidal mouth, or a tidal creek) gives: the current's share (its length up to 1) eased in over its
 /// first half, so a tidal channel flows to its banks and fades out beyond them. There the
 /// swell, the swash and the shore's foam give way (a river's banks don't lap like a beach).
 /// Mirrored in `water.wesl`.

@@ -41,10 +41,37 @@ pub fn tide_value(d: f64, radius: f64, reach: f64) -> f64 {
 // reviewed lines run toward the sea), as long as `tide_value`. Where several channels reach a
 // texel, the direction is their downstream directions weighted by their current, and the
 // length the largest value, so it turns smoothly round a line's bends and never cancels.
+//
+// Tidal creeks (`creeks`) carry a tide too, at every era: where a creek's current beats a
+// mouth's, its own direction (toward wider water) replaces the mouth's.
 pub(super) fn tint(spec: &RegionSpec, field: &Field, image: &mut Image) {
-    if spec.snapshot.0 != 0.0 {
-        return;
+    let mut tides = if spec.snapshot.0 == 0.0 {
+        estuary_tides(spec, field)
+    } else {
+        BTreeMap::new()
+    };
+    for (i, current, dir) in super::creeks::creek_tides(field) {
+        let tide = tides.entry(i).or_insert((0., [0.; 2]));
+        if tide.0 < current {
+            *tide = (current, dir);
+        }
     }
+    let bytes = image.data.as_mut().expect("CPU water texture");
+    for (i, (value, [x, z])) in tides {
+        let len = x.hypot(z);
+        if len <= 0. {
+            continue;
+        }
+        let p = i * 16 + 12;
+        let tide = [x / len * value, z / len * value].map(|c| f16::from_f64(c).to_bits());
+        bytes[p..p + 2].copy_from_slice(&tide[0].to_le_bytes());
+        bytes[p + 2..p + 4].copy_from_slice(&tide[1].to_le_bytes());
+    }
+}
+
+/// Per texel of standing sea the reviewed channels reach: the largest tidal value and the
+/// current-weighted sum of their downstream directions.
+fn estuary_tides(spec: &RegionSpec, field: &Field) -> BTreeMap<usize, (f64, [f64; 2])> {
     let basis = RegionFrame {
         center: spec.center,
     }
@@ -52,7 +79,6 @@ pub(super) fn tint(spec: &RegionSpec, field: &Field, image: &mut Image) {
     let n = field.res() as usize;
     let last = (n - 1) as f64;
     let step = field.spacing_m();
-    // Per texel: the largest tidal value and the current-weighted sum of downstream directions.
     let mut tides: BTreeMap<usize, (f64, [f64; 2])> = BTreeMap::new();
     for (q, lines) in channels().values() {
         // Visual half-width in metres, with a one-texel minimum for the apron.
@@ -108,17 +134,7 @@ pub(super) fn tint(spec: &RegionSpec, field: &Field, image: &mut Image) {
             }
         }
     }
-    let bytes = image.data.as_mut().expect("CPU water texture");
-    for (i, (value, [x, z])) in tides {
-        let len = x.hypot(z);
-        if len <= 0. {
-            continue;
-        }
-        let p = i * 16 + 12;
-        let tide = [x / len * value, z / len * value].map(|c| f16::from_f64(c).to_bits());
-        bytes[p..p + 2].copy_from_slice(&tide[0].to_le_bytes());
-        bytes[p + 2..p + 4].copy_from_slice(&tide[1].to_le_bytes());
-    }
+    tides
 }
 
 #[cfg(test)]
@@ -224,6 +240,30 @@ mod tests {
         assert!(tide_value(1200., radius, reach) >= 0.5);
         // A small river's channel flows at least TIDE_MIN_REACH_M / 2 out.
         assert!(tide_value(0.5 * TIDE_MIN_REACH_M, 90., TIDE_MIN_REACH_M) >= 0.5);
+    }
+
+    /// Tidal creeks carry their tide at every era, not just at Present as the mouths do.
+    #[test]
+    fn estuary_tint_carries_creeks_at_every_era() {
+        let n = 41usize;
+        // Open sea in rows 0–9; a creek two texels (200 m) wide down columns 20–21.
+        let elevation = (0..n * n)
+            .map(|i| {
+                if i / n < 10 || (20..=21).contains(&(i % n)) {
+                    -10.
+                } else {
+                    5.
+                }
+            })
+            .collect();
+        let mut field = Field::dry(n as u32, 4000., elevation, vec![[0; 4]; n * n]);
+        field.water_level_m_mut().fill(0.);
+        let spec = RegionSpec::new(geo_to_render(latlon_to_geo(10., 150.)), YearsBp(21_000.), 1);
+        let mut image = material::inner_water_image(&field);
+        tint(&spec, &field, &mut image);
+        let [x, z] = tide_at(image.data.as_ref().unwrap(), 35 * n + 20);
+        // Toward the open sea (−z), with the full current.
+        assert!(z < -0.95 && x.abs() < 0.2, "({x}, {z})");
     }
 
     #[test]
