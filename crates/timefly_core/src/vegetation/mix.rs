@@ -893,6 +893,37 @@ mod tables {
 mod tests {
     use super::*;
 
+    /// Every era's ground cover in every biome is a whole mix of low plants, and only the ice
+    /// cap goes bare once plants have land.
+    #[test]
+    fn every_ground_mix_shares_out_to_one() {
+        for era in VegetationEra::ALL {
+            for biome in BiomeClass::ALL {
+                let mix = tables::ground(era, biome);
+                let bare = biome == BiomeClass::IceCap && era.has_forests();
+                assert_eq!(mix.is_empty(), bare, "{era:?} {biome:?}");
+                if bare {
+                    continue;
+                }
+                let total: f32 = mix.iter().map(|m| m.share).sum();
+                assert!(
+                    (total - 1.0).abs() < 1e-4,
+                    "{era:?} {biome:?} sums to {total}"
+                );
+                for m in mix {
+                    assert!(
+                        0.0 < m.height_m[0] && m.height_m[0] < m.height_m[1],
+                        "{m:?}"
+                    );
+                    assert!(
+                        m.height_m[1] <= 1.5,
+                        "{era:?} {biome:?} {m:?} is not ground cover"
+                    );
+                }
+            }
+        }
+    }
+
     /// The map's needleleaved share picks the leaf, each group by its shares; a group the mix
     /// lacks takes a plain tree over the mix's heights; no share known keeps the plain shares.
     #[test]
