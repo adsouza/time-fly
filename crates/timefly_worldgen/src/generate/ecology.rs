@@ -17,17 +17,15 @@
 //!     smoothstep(0, DETAIL_WATER_MARGIN_M, d))`.
 //!   - **Riparian reach**, from rivers and lakes only (ruling R3-1): the sea, standing water at
 //!     level 0 (the generator's sea level; a lake whose level is exactly 0 counts as sea), is no
-//!     source. Each source carries its own floodplain band (a river's `B =
-//!     min(FLOODPLAIN_BAND_PER_WIDTH · width, FLOODPLAIN_MAX_BAND_M)`, `width` twice its
-//!     half-width, at least a centimetre; a lake's `2 · RIPARIAN_MIN_BAND_M`) and its water
-//!     level, and the transform keeps the least *normalised* distance `d / B` (ruling R3-3),
-//!     compared exactly as `d₁ · B₂ < d₂ · B₁`; ties go to the wider band. So a narrow tributary nearer than a wide river never cuts the wide
+//!     source. Each source carries its own floodplain band `B = clamp(FLOODPLAIN_BAND_PER_WIDTH
+//!     · width, 2 · RIPARIAN_MIN_BAND_M, FLOODPLAIN_MAX_BAND_M)` (`width` twice a river's
+//!     half-width, 0 for a lake) and its water level, and the transform keeps the least
+//!     *normalised* distance `d / B` (ruling R3-3), compared exactly as `d₁ · B₂ < d₂ · B₁`; ties
+//!     go to the wider band. So a narrow tributary nearer than a wide river never cuts the wide
 //!     river's band short. The bank band is `band = clamp(B / 2, RIPARIAN_MIN_BAND_M,
 //!     RIPARIAN_MAX_BAND_M)`, which is `clamp(RIPARIAN_BAND_PER_WIDTH · width, …)`.
 //!     `riparian = round(255 · dryness(biome) · era_vegetation(era) · max(1 − smoothstep(0, 1,
-//!     d / band), flood) · creek)` on land (and on dry river texels), `creek =
-//!     smoothstep(FLOODPLAIN_BAND_PER_WIDTH · CREEK_BAND_WIDTH_M, B)`: a creek's bank is its
-//!     gallery strip's, drawn finer than a texel. `flood` is the floodplain of a
+//!     d / band), flood))` on land (and on dry river texels). `flood` is the floodplain of a
 //!     river wider than about 150 m (the Indus and the Nile through their deserts are farmed
 //!     tens of km across, the owner's Harappan playtest of 2026-12-04): `smoothstep(6 km, 12 km,
 //!     B) · (1 − smoothstep(0, 1, d / B)) · (1 − smoothstep(FLOODPLAIN_RISE_M, h))`, `h` the
@@ -67,11 +65,6 @@ pub const RIPARIAN_BAND_PER_WIDTH: f64 = 20.0;
 pub const RIPARIAN_MIN_BAND_M: f64 = 300.0;
 /// The widest riparian band (m).
 pub const RIPARIAN_MAX_BAND_M: f64 = 3_000.0;
-/// A creek's bank is its gallery strip's (`timefly_core::vegetation::place::gallery_of`, drawn
-/// finer than a texel), not a riparian band: the band fades in over these river widths (m), none
-/// for a creek up to `.0` wide and all of it from `.1` (river heads: every creek drew a lawn
-/// 300 m wide, the narrowest band, in which its bank trees did not stand out).
-pub const CREEK_BAND_WIDTH_M: (f64, f64) = (6.0, 15.0);
 /// A river's floodplain band is this many river widths wide (twice the riparian band's).
 pub const FLOODPLAIN_BAND_PER_WIDTH: f64 = 2.0 * RIPARIAN_BAND_PER_WIDTH;
 /// The widest floodplain band (m): the Indus in Sindh (about 310 m wide in the regions) reaches
@@ -355,12 +348,7 @@ impl EcologyPass {
         } else {
             0.0
         };
-        let creek = smoothstep(
-            FLOODPLAIN_BAND_PER_WIDTH * CREEK_BAND_WIDTH_M.0,
-            FLOODPLAIN_BAND_PER_WIDTH * CREEK_BAND_WIDTH_M.1,
-            flood_band,
-        );
-        green(field.surface()[i]) * bank.max(flood) * creek
+        green(field.surface()[i]) * bank.max(flood)
     }
 
     /// Texel `(r, c)`'s riparian value: 0 at sea; under other drawn water, the highest of its
@@ -565,11 +553,9 @@ struct Source {
 
 /// Texel `i`'s water source, if it is one.
 fn source(field: &Field, i: usize) -> Option<Source> {
-    // A creek's band is narrower than the narrowest (down to a centimetre), so that
-    // `reach_riparian` can fade it out by its width ([`CREEK_BAND_WIDTH_M`]); a lake's is the
-    // narrowest.
     let band = |width_m: f64| {
-        (FLOODPLAIN_BAND_PER_WIDTH * width_m).clamp(1.0 / UNITS_PER_M, FLOODPLAIN_MAX_BAND_M)
+        (FLOODPLAIN_BAND_PER_WIDTH * width_m)
+            .clamp(2.0 * RIPARIAN_MIN_BAND_M, FLOODPLAIN_MAX_BAND_M)
     };
     if field.is_river(i) {
         let [ribbon, _, _, offset] = decode_river(field.sampled_river(i));
@@ -589,7 +575,7 @@ fn source(field: &Field, i: usize) -> Option<Source> {
         }),
         WaterKind::Drawn => Some(Source {
             d0_m: 0.0,
-            band_m: Some(2.0 * RIPARIAN_MIN_BAND_M),
+            band_m: Some(band(0.0)),
         }),
     }
 }
@@ -825,27 +811,6 @@ mod tests {
         let want = 255.0 * (1.0 - smoothstep(0.0, 400.0, 40.0));
         assert_eq!(next, (40.0, want.round() as u8));
         assert!(profile.iter().all(|&(d, v)| d < 400.0 || v == 0));
-    }
-
-    /// A creek's bank is its gallery strip's: no riparian band at all up to
-    /// `CREEK_BAND_WIDTH_M.0` wide, part of the narrowest band between, all of it from `.1`.
-    #[test]
-    fn a_creek_gets_no_riparian_band() {
-        let band_at = |width_m: f64| {
-            let mut f = river_field(BiomeClass::HotDesert, VegetationEra::Modern, width_m);
-            ecology_pass(&mut f);
-            let profile = across(&f, ECOLOGY_RIPARIAN, width_m / 2.0);
-            profile
-                .iter()
-                .filter(|&&(d, _)| d > 0.0)
-                .map(|&(_, v)| v)
-                .max()
-                .unwrap()
-        };
-        assert_eq!(band_at(4.0), 0);
-        assert_eq!(band_at(CREEK_BAND_WIDTH_M.0), 0);
-        let (part, whole) = (band_at(10.0), band_at(CREEK_BAND_WIDTH_M.1));
-        assert!(part > 0 && part < whole, "{part} {whole}");
     }
 
     /// A lake (standing water, no river) carries no width: the narrowest band.
