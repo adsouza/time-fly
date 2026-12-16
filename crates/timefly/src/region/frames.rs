@@ -151,6 +151,7 @@ struct PendingFrame {
 /// [`CpuGrid`]s. The region job and the continental pass each hold one; both may load the
 /// same file at once (the asset server shares the load), so a load whose grid another holder
 /// already took is answered from the cache.
+#[cfg_attr(test, derive(Default))]
 pub struct FrameLoads {
     /// The image slots this snapshot reads, kept in the [`FrameCache`].
     slots: Vec<u32>,

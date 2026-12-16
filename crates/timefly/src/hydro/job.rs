@@ -1406,6 +1406,54 @@ pub(crate) mod tests {
         }
     }
 
+    /// The diagnostics name each stage a pass goes through.
+    #[test]
+    fn progress_names_the_pass_stage() {
+        let inputs = tiny_inputs(
+            0.0,
+            LatticeSizes {
+                recent_n: 16,
+                deep_n: 8,
+            },
+        );
+        let age = inputs.age;
+        let job = |stage| HydroJob {
+            age,
+            started: Instant::now(),
+            stage,
+            missing: MissingInputs::default(),
+            inputs: None,
+        };
+        let loading = |ready, climate| Stage::Loading {
+            frames: FrameLoads::default(),
+            ready,
+            climate: Box::new(climate),
+        };
+        let stages = [
+            (
+                loading(None, ClimateLoads::Ready(None, None)),
+                "loading frames",
+            ),
+            (
+                loading(Some(Vec::new()), ClimateLoads::Manifest),
+                "loading climate",
+            ),
+            (
+                loading(Some(Vec::new()), ClimateLoads::Ready(None, None)),
+                "waiting for overview or previous task",
+            ),
+            (
+                Stage::Running(Run::Sliced(HydroRun::new(inputs, Duration::from_millis(2)))),
+                "running",
+            ),
+            #[cfg(not(target_arch = "wasm32"))]
+            (Stage::Replaced, "replaced"),
+        ];
+        for (stage, name) in stages {
+            assert_eq!(job(stage).progress(), (age, name));
+        }
+    }
+
     /// A running pass whose own task reports `Cancelled` leaves the era absent (a later request
     /// may run it), never failed, and sends no failure. The review of #34 found the old test of
     /// this arm could not reach it: a replaced task is polled by `poll_replaced` instead.

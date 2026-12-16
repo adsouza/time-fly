@@ -189,6 +189,15 @@ enum Health {
 /// An era the worker ran for the game and its compute there (ms), or why it could not.
 pub type EraBack = Result<(Arc<EraHydrology>, f64), String>;
 
+/// What a pass's reply gives whoever awaits it: the era with the worker's time, or why not.
+fn era_outcome(era: Option<Arc<EraHydrology>>, error: Option<String>, ms: f64) -> EraBack {
+    match (era, error) {
+        (Some(era), None) => Ok((era, ms)),
+        (_, Some(e)) => Err(e),
+        (None, None) => Err("the worker sent no era back".to_owned()),
+    }
+}
+
 struct RegionWork {
     seq: u64,
     spec: RegionSpec,
@@ -295,104 +304,116 @@ impl Link {
             if self.stale_reply(&bytes) {
                 continue;
             }
-            match FromWorker::from_bytes(&bytes) {
-                Ok(FromWorker::Ready) => {
-                    info!("region worker ready");
-                    if self.health == Health::Starting {
-                        self.health = Health::Ready;
-                        self.waiting_since = None;
-                    }
-                }
-                Ok(FromWorker::SetupFailed(why)) => {
-                    warn!(error = %why, "region worker setup failed");
-                    self.retire(why);
-                    return;
-                }
-                Ok(FromWorker::PassDone {
-                    id,
-                    age,
-                    error,
-                    ms,
-                    era,
-                }) => {
-                    let Some(expected) = self.passes.remove(&id) else {
-                        continue;
-                    };
-                    if !expected.matches(age, era.as_deref(), error.is_some()) {
-                        self.retire("hydrology reply did not match its request".into());
-                        return;
-                    }
-                    if error.is_some() && self.pass.as_ref().is_some_and(|p| p.id == id) {
-                        self.pass = None;
-                    }
-                    self.waiting_since = None;
-                    match &error {
-                        None => info!(
-                            age_years = age.0,
-                            worker_ms = format!("{ms:.0}"),
-                            for_the_page = era.is_some(),
-                            "region worker ran the era's pass"
-                        ),
-                        Some(e) => {
-                            warn!(age_years = age.0, error = %e, "region worker pass failed");
-                        }
-                    }
-                    if let Some(slot) = self.awaiting.get_mut(&id) {
-                        let outcome = match (era, error) {
-                            (Some(era), None) => Ok((era, ms)),
-                            (_, Some(e)) => Err(e),
-                            (None, None) => Err("the worker sent no era back".to_owned()),
-                        };
-                        *slot = Some(outcome);
-                    }
-                }
-                Ok(FromWorker::Done { id, run, ms }) => {
-                    // A result may already have been posted when its owner cancelled.
-                    let Some(expected) = self.in_flight.get(&id) else {
-                        continue;
-                    };
-                    if expected.spec != run.grid.spec {
-                        self.retire("region reply did not match its request".into());
-                        return;
-                    }
-                    self.waiting_since = None;
-                    self.finished.insert(
-                        id,
-                        Ok(Made {
-                            run: *run,
-                            worker_ms: ms,
-                        }),
-                    );
-                }
-                Ok(FromWorker::Failed { id, error }) => {
-                    if self.in_flight.contains_key(&id) {
-                        self.waiting_since = None;
-                        self.finished.insert(id, Err(error));
-                    }
-                }
-                Ok(FromWorker::Memory {
-                    bytes,
-                    live,
-                    peak,
-                    after,
-                }) => {
-                    info!(
-                        mib = bytes >> 20,
-                        live_mib = live >> 20,
-                        peak_mib = peak >> 20,
-                        after,
-                        grids = self.keys.len(),
-                        eras = usize::from(self.pass.is_some()),
-                        "region worker memory"
-                    );
-                    self.memory = self.memory.max(bytes);
-                }
-                Err(e) => {
-                    self.retire(format!("unreadable reply: {e}"));
-                    return;
-                }
+            let taken = match FromWorker::from_bytes(&bytes) {
+                Ok(reply) => self.take_reply(reply),
+                Err(e) => Err(format!("unreadable reply: {e}")),
+            };
+            if let Err(why) = taken {
+                self.retire(why);
+                return;
             }
         }
+    }
+
+    /// Takes one reply in; an `Err` names why the link must retire.
+    fn take_reply(&mut self, reply: FromWorker) -> Result<(), String> {
+        match reply {
+            FromWorker::Ready => {
+                info!("region worker ready");
+                if self.health == Health::Starting {
+                    self.health = Health::Ready;
+                    self.waiting_since = None;
+                }
+                Ok(())
+            }
+            FromWorker::SetupFailed(why) => {
+                warn!(error = %why, "region worker setup failed");
+                Err(why)
+            }
+            FromWorker::PassDone {
+                id,
+                age,
+                error,
+                ms,
+                era,
+            } => self.pass_done(id, age, error, ms, era),
+            FromWorker::Done { id, run, ms } => self.region_done(id, *run, ms),
+            FromWorker::Failed { id, error } => {
+                if self.in_flight.contains_key(&id) {
+                    self.waiting_since = None;
+                    self.finished.insert(id, Err(error));
+                }
+                Ok(())
+            }
+            FromWorker::Memory {
+                bytes,
+                live,
+                peak,
+                after,
+            } => {
+                info!(
+                    mib = bytes >> 20,
+                    live_mib = live >> 20,
+                    peak_mib = peak >> 20,
+                    after,
+                    grids = self.keys.len(),
+                    eras = usize::from(self.pass.is_some()),
+                    "region worker memory"
+                );
+                self.memory = self.memory.max(bytes);
+                Ok(())
+            }
+        }
+    }
+
+    /// A pass's reply: checked against its request, then handed to whoever awaits it.
+    fn pass_done(
+        &mut self,
+        id: u32,
+        age: YearsBp,
+        error: Option<String>,
+        ms: f64,
+        era: Option<Arc<EraHydrology>>,
+    ) -> Result<(), String> {
+        let Some(expected) = self.passes.remove(&id) else {
+            return Ok(());
+        };
+        if !expected.matches(age, era.as_deref(), error.is_some()) {
+            return Err("hydrology reply did not match its request".into());
+        }
+        if error.is_some() && self.pass.as_ref().is_some_and(|p| p.id == id) {
+            self.pass = None;
+        }
+        self.waiting_since = None;
+        match &error {
+            None => info!(
+                age_years = age.0,
+                worker_ms = format!("{ms:.0}"),
+                for_the_page = era.is_some(),
+                "region worker ran the era's pass"
+            ),
+            Some(e) => {
+                warn!(age_years = age.0, error = %e, "region worker pass failed");
+            }
+        }
+        if let Some(slot) = self.awaiting.get_mut(&id) {
+            *slot = Some(era_outcome(era, error, ms));
+        }
+        Ok(())
+    }
+
+    /// A region's reply, checked against its request.
+    fn region_done(&mut self, id: u32, run: RegionRun, ms: f64) -> Result<(), String> {
+        // A result may already have been posted when its owner cancelled.
+        let Some(expected) = self.in_flight.get(&id) else {
+            return Ok(());
+        };
+        if expected.spec != run.grid.spec {
+            return Err("region reply did not match its request".into());
+        }
+        self.waiting_since = None;
+        self.finished.insert(id, Ok(Made { run, worker_ms: ms }));
+        Ok(())
     }
 
     fn pass_request(
@@ -1373,6 +1394,96 @@ mod tests {
         assert_eq!(
             link.take_era(id).map(|r| r.map(|_| ())),
             Some(Err("gone".to_owned()))
+        );
+    }
+
+    /// Replies queued one batch per `take`.
+    struct Script(std::collections::VecDeque<Vec<Incoming>>);
+    impl Port for Script {
+        fn post(&mut self, _: Vec<u8>) {}
+        fn take(&mut self) -> Vec<Incoming> {
+            self.0.pop_front().unwrap_or_default()
+        }
+    }
+
+    fn scripted(batches: Vec<Vec<FromWorker>>) -> Link {
+        let batches = batches
+            .into_iter()
+            .map(|b| b.iter().map(|m| Incoming::Message(m.to_bytes())).collect())
+            .collect();
+        Link::new(Box::new(Script(batches)), Vec::new())
+    }
+
+    fn memory(bytes: u64) -> FromWorker {
+        FromWorker::Memory {
+            bytes,
+            live: bytes / 2,
+            peak: bytes,
+            after: "a region".into(),
+        }
+    }
+
+    /// Memory reports keep the largest, a failure for no region in flight and a second
+    /// `Ready` change nothing, and a failed setup retires the link with the worker's reason.
+    #[test]
+    fn link_replies_update_its_state_or_retire_it() {
+        let mut link = scripted(vec![
+            vec![
+                memory(64 << 20),
+                memory(32 << 20),
+                FromWorker::Failed {
+                    id: 9,
+                    error: "no grid".into(),
+                },
+                FromWorker::Ready,
+            ],
+            vec![FromWorker::Ready],
+            vec![FromWorker::SetupFailed("no tables".into()), memory(1 << 40)],
+        ]);
+        link.pump();
+        assert_eq!(link.memory, 64 << 20);
+        assert!(link.finished.is_empty());
+        assert!(link.health == Health::Ready);
+        link.pump();
+        assert!(link.health == Health::Ready && link.broken().is_none());
+        link.pump();
+        assert_eq!(link.broken(), Some("no tables"));
+        assert_eq!(link.memory, 64 << 20, "nothing read after it retired");
+        // A retired link reads nothing more.
+        link.pump();
+        assert_eq!(link.broken(), Some("no tables"));
+    }
+
+    #[test]
+    fn an_unreadable_reply_retires_the_link() {
+        let mut link = Link::new(
+            Box::new(Script(
+                vec![vec![Incoming::Message(vec![0xff, 0, 1])]].into(),
+            )),
+            Vec::new(),
+        );
+        link.pump();
+        let why = link.broken().expect("retired");
+        assert!(why.starts_with("unreadable reply: "), "{why}");
+    }
+
+    /// A reply to a pass no one sent, or a region no one awaits, is ignored.
+    #[test]
+    fn replies_to_unknown_work_are_ignored() {
+        let mut link = scripted(Vec::new());
+        assert_eq!(link.pass_done(7, YearsBp(0.0), None, 1.0, None), Ok(()));
+        assert!(link.awaiting.is_empty() && link.broken().is_none());
+    }
+
+    #[test]
+    fn a_pass_reply_without_its_era_is_an_error() {
+        assert_eq!(
+            era_outcome(None, Some("no frames".into()), 3.0).map(|_| ()),
+            Err("no frames".to_owned())
+        );
+        assert_eq!(
+            era_outcome(None, None, 3.0).map(|_| ()),
+            Err("the worker sent no era back".to_owned())
         );
     }
 
