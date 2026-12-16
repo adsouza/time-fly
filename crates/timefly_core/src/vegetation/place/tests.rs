@@ -479,7 +479,7 @@ fn trees_come_back_where_the_sea_keeps_the_fields_off() {
     for i in 0..400 {
         let x = f64::from(i) * 2.5 - 200.0;
         for z in [-3_000.0, 0.0, 1_777.7] {
-            let k = clearing_factor(SizeClass::Tree, &g, x, z, 0.01);
+            let k = clearing_factor(SizeClass::Tree, &g, x, z, 0.01, 0.0);
             if x > 0.0 && field_sea_margin(&g, x, z, share) < 0.5 {
                 assert!(
                     (k - (1.0 - 160.0 / 254.0)).abs() < 1e-3,
@@ -487,13 +487,114 @@ fn trees_come_back_where_the_sea_keeps_the_fields_off() {
                 );
                 kept += 1;
             } else if x > 500.0 && k == 0.0 {
-                let steep = clearing_factor(SizeClass::Tree, &g, x, z, 0.2);
+                let steep = clearing_factor(SizeClass::Tree, &g, x, z, 0.2, 0.0);
                 assert!((steep - (1.0 - 160.0 / 254.0)).abs() < 1e-3);
                 cleared += 1;
             }
         }
     }
     assert!(kept > 50 && cleared > 10, "{kept} kept, {cleared} cleared");
+}
+
+/// River-heads step 4: a creek through farmland keeps a gallery of trees. Within
+/// `GALLERY_REACH_M[0]` of its edge no field is laid (`cropland` false) and the clearing leaves
+/// the wood standing, so trees stand there in parcels the fields farm everywhere else; beyond
+/// `GALLERY_REACH_M[1]` nothing changes.
+#[test]
+fn a_creek_keeps_a_gallery_of_trees_through_its_fields() {
+    use super::{clearing_factor, cropland, gallery_of};
+    use crate::region::grid::encode_river;
+    use crate::vegetation::params::GALLERY_REACH_M;
+    const HALF_WIDTH_M: f32 = 3.0;
+    let half_farmed = [80u8, 47, 0, 127];
+    let (crop, pasture) = (80.0 / 254.0, 47.0 / 254.0);
+    let mut g = grid_with(
+        dir(48.0, 10.0),
+        YearsBp(0.0),
+        BiomeClass::TemperateBroadleaf,
+        Continent::Eurasia,
+        60,
+        |x, z| (0.001 * (x + z)) as f32,
+    );
+    // A creek running north–south along x = 0: every texel carries its offset from it.
+    for f in [&mut g.inner, &mut g.apron] {
+        f.landuse_mut().fill(half_farmed);
+        let (res, size) = (f.res() as usize, f.size_m);
+        let step = size / (res - 1) as f64;
+        for (i, r) in f.river_mut().iter_mut().enumerate() {
+            let x = (-size / 2.0 + (i % res) as f64 * step) as f32;
+            *r = encode_river(HALF_WIDTH_M - x.abs(), 0.0, 0.5, x);
+        }
+    }
+    let (near, far) = (
+        HALF_WIDTH_M + GALLERY_REACH_M[0],
+        HALF_WIDTH_M + GALLERY_REACH_M[1],
+    );
+    let (mut farmed_points, mut far_crops) = (0, 0);
+    for i in 0..400 {
+        let x = f64::from(i) * 0.5 - 100.0;
+        for z in [-3_000.0, 0.0, 1_777.7, 40_000.0] {
+            let gallery = gallery_of(&blended_water(&g, x, z));
+            let farmed = crate::landuse::parcels::farmed([x as f32, z as f32], crop, pasture);
+            if (x.abs() as f32) < near - 0.01 {
+                assert!((gallery - 1.0).abs() < 1e-4, "x {x}: gallery {gallery}");
+                assert!(!cropland(&g, x, z), "a field at x {x}, z {z}");
+                let k = clearing_factor(SizeClass::Tree, &g, x, z, 0.01, gallery);
+                assert!((k - 1.0).abs() < 1e-6, "x {x}, z {z}: {k}");
+                farmed_points += usize::from(farmed);
+            } else if (x.abs() as f32) > far + 0.01 {
+                assert_eq!(gallery, 0.0, "x {x}");
+                far_crops += usize::from(cropland(&g, x, z));
+            }
+        }
+    }
+    assert!(
+        farmed_points > 20 && far_crops > 20,
+        "{farmed_points} {far_crops}"
+    );
+    // The trees: some stand on the bank in a parcel the fields farm elsewhere, none beyond the
+    // strip.
+    let f = field_of(&g);
+    let step = class_tile_m(SizeClass::Tree);
+    let trees: Vec<Plant> = (0..12)
+        .flat_map(|k| {
+            let rect = tile(-step / 2.0, step * f64::from(k), SizeClass::Tree);
+            place_tile(&f, SizeClass::Tree, rect)
+        })
+        .collect();
+    let mut on_bank = 0;
+    for p in &trees {
+        let (x, z) = (p.local_m.x, p.local_m.z);
+        if !crate::landuse::parcels::farmed([x as f32, z as f32], crop, pasture) {
+            continue;
+        }
+        assert!((x.abs() as f32) < far, "a tree in a field at x {x}, z {z}");
+        on_bank += 1;
+    }
+    assert!(on_bank > 10, "{on_bank} bank trees in farmed parcels");
+}
+
+/// The terrain paint's gallery strip is the plants': the same reach, the same standing-water
+/// cut-off, and the fields and clearing give way to it as `clearing_factor` does.
+#[test]
+fn the_shader_paints_the_same_gallery() {
+    use crate::vegetation::params::GALLERY_REACH_M;
+    let wesl = include_str!("../../../../timefly/assets/shaders/terrain.wesl");
+    for line in [
+        format!(
+            "const GALLERY_REACH_M = vec2<f32>({:.1}, {:.1});",
+            GALLERY_REACH_M[0], GALLERY_REACH_M[1]
+        ),
+        "const WET_BANK_STANDING = vec2<f32>(0.3, 0.6);".to_string(),
+        "if ribbon >= WET_BANK_STANDING.x * TAP_RIBBON_NONE_M {".to_string(),
+        "return (1.0 - smoothstep(GALLERY_REACH_M.x, GALLERY_REACH_M.y, -ribbon)) * inner;"
+            .to_string(),
+        "let field_margin = sea_margin * (1.0 - gallery) * (1.0 - smoothstep(0.075, 0.16, slope));"
+            .to_string(),
+        "let wild = 1.0 - clamp(lu.w, 0.0, 1.0) * (1.0 - gallery);".to_string(),
+    ] {
+        assert!(wesl.contains(&line), "terrain.wesl lacks `{line}`");
+    }
 }
 
 /// Unknown land use (no HYDE value, a step not loaded, before HYDE) takes nothing away: the

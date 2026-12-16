@@ -148,6 +148,13 @@ const RIPARIAN_TINT: f32 = 0.8;
 // green outright where the stony plain's gravel only tints it, so a bank on an erg read as bare
 // beside a green one on the plain (Ganweriwala's Hakra, the owner's playtest of 2026-12-04).
 const RIPARIAN_DESERT_GONE: f32 = 0.4;
+// A river's gallery strip (`timefly_core::vegetation::params::GALLERY_REACH_M`): all gallery
+// within GALLERY_REACH_M.x (m) of the water's edge, none past GALLERY_REACH_M.y. No field is laid
+// on it and the clearing leaves its wood (as the plants keep their trees there), and it takes the
+// riparian green by GALLERY_TINT in every climate: willows and alders along a creek through
+// fields or steppe.
+const GALLERY_REACH_M = vec2<f32>(15.0, 35.0);
+const GALLERY_TINT: f32 = 0.6;
 // Mangroves (the ecology field's byte 1, high nibble: `timefly_core::vegetation::mangroves`):
 // where the map holds them, the canopy takes BiomeClass::TropicalRainforest's dark green (the
 // colour of the mangrove trees' leaves, `place::decide_cell`), closes to MANGROVE_COVER, and
@@ -674,6 +681,23 @@ fn wet_bank_at(params: TerrainParams, xz: vec2<f32>) -> f32 {
         WET_BANK_STANDING.x * TAP_RIBBON_NONE_M, WET_BANK_STANDING.y * TAP_RIBBON_NONE_M, ribbon,
     );
     return bank * river * inner;
+}
+
+// How much of a river's gallery strip xz lies in (0..1), from the inner field's ribbon as
+// `wet_bank_at` reads it (`timefly_core::vegetation::place::gallery_of`): none over standing
+// water, where no river is near or beyond the inner field.
+fn gallery_at(params: TerrainParams, xz: vec2<f32>) -> f32 {
+    let a = max(abs(xz.x), abs(xz.y));
+    let inner = 1.0 - smoothstep(params.inner.w, params.apron.w, a);
+    if inner <= 0.0 || textureDimensions(inner_water).x != u32(params.inner.z) {
+        return 0.0;
+    }
+    let w = field_water(inner_water, params.inner, xz).a;
+    let ribbon = w.z - abs(w.w);
+    if ribbon >= WET_BANK_STANDING.x * TAP_RIBBON_NONE_M {
+        return 0.0;
+    }
+    return (1.0 - smoothstep(GALLERY_REACH_M.x, GALLERY_REACH_M.y, -ribbon)) * inner;
 }
 
 // One land-use texel as shares (0..1), unknown (255) as none.
@@ -2033,8 +2057,9 @@ fn paint(
     // after it (the strata and rock bands on dry slopes, the desert's sand and stony plain) give
     // way to it by the same weight, so the ribbon reads on a carved valley side as on the flat.
     let tints = tints_at(params, xz);
-    let riparian = tints.x;
-    let lush = RIPARIAN_TINT * riparian;
+    let gallery = gallery_at(params, xz);
+    let riparian = max(tints.x, gallery);
+    let lush = max(RIPARIAN_TINT * tints.x, GALLERY_TINT * gallery);
     surf.ground = mix(surf.ground, surf.lush, lush);
     surf.canopy = mix(surf.canopy, surf.lush, lush);
     // The forest map's kind of trees, read unwarped like the riparian green (the map is finer
@@ -2116,11 +2141,12 @@ fn paint(
         sea_margin = field_sea_margin(params, xz);
     }
     // Give the canopy back where the slope excludes cultivation, just as on beaches.
-    let field_margin = sea_margin * (1.0 - smoothstep(0.075, 0.16, slope));
+    // Nor on a river's gallery strip, where the clearing leaves the bank's wood too.
+    let field_margin = sea_margin * (1.0 - gallery) * (1.0 - smoothstep(0.075, 0.16, slope));
     // A settlement's clearing carries neither forest nor fields: its own open ground.
     let settled = land.x;
-    let cover =
-        surf.flags.x * mix(1.0 - clamp(lu.w, 0.0, 1.0), farm.cover, field_margin) * (1.0 - settled);
+    let wild = 1.0 - clamp(lu.w, 0.0, 1.0) * (1.0 - gallery);
+    let cover = surf.flags.x * mix(wild, farm.cover, field_margin) * (1.0 - settled);
     let ice = surf.flags.y;
     let shore = surf.flags.z;
     let barren = surf.flags.w;

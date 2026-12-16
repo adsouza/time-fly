@@ -21,6 +21,8 @@
 //!    blended between the fields as the heights are. Trees and shrubs then keep none in a
 //!    parcel the terrain paint farms and enough elsewhere to keep `1 − clearing` of themselves
 //!    overall ([`clearing_factor`]; nothing taken where the land use is unknown, M5 Task 9).
+//!    On a river's gallery strip ([`gallery_of`], read from the drawn ribbon) they count it as
+//!    riparian and the fields and most of the clearing leave them be.
 //! 3. **The kind** by its share, from another seed stream (in the Americas' hot deserts, where
 //!    the riparian byte reaches `OASIS_RIPARIAN`, the oasis trees: fan palms; ruling R9-2), and
 //!    its height uniformly in the kind's range from a third (a barrel cactus's own range,
@@ -73,10 +75,11 @@ use crate::region::grid::{
 };
 use crate::region::grid::{Field, RegionGrid, SURFACE_SHORE, decode_snowline_raise};
 use crate::region::grid::{LANDUSE_BUILT, LANDUSE_CLEARING, LANDUSE_CROPLAND, LANDUSE_PASTURE};
+use crate::terrain::strata::smoothstep_f32;
 use crate::terrain::swash::swash_crest_m;
 use crate::terrain::{
-    LodSettings, blend_weight, blended_height_m, blended_surface_m, blended_water, drawn_ground_m,
-    taps,
+    LodSettings, WaterSample, blend_weight, blended_height_m, blended_surface_m, blended_water,
+    drawn_ground_m, taps,
 };
 use crate::vegetation::continent::Continent;
 use crate::vegetation::forests::{self, FOREST_COVER, FOREST_KIND};
@@ -88,7 +91,7 @@ use crate::vegetation::mix::{
     ClassMix, MANGROVES, MAPPED_TREE_PER_HA, MixEntry, ground_factor, oasis_trees, pick_by_leaf,
     plant_mix, variant_height_m,
 };
-use crate::vegetation::params::{MANGROVE_WATER_M, OASIS_RIPARIAN, RIPARIAN_GAIN};
+use crate::vegetation::params::{GALLERY_REACH_M, MANGROVE_WATER_M, OASIS_RIPARIAN, RIPARIAN_GAIN};
 use crate::vegetation::tree_heights;
 use crate::voxel::RockFeature;
 use crate::voxel::place::{RockField, features_near};
@@ -592,6 +595,10 @@ pub(crate) fn decide_cell(
     };
     let ice = blended_byte(grid, x, z, |f, i| f.surface()[i][2]);
     let riparian = blended_byte(grid, x, z, |f, i| f.ecology()[i][ECOLOGY_RIPARIAN]);
+    // The water, read here for the woody classes: a river's gallery strip is theirs.
+    let woody = matches!(class, SizeClass::Tree | SizeClass::Shrub);
+    let early_water = woody.then(|| blended_water(grid, x, z));
+    let gallery = early_water.as_ref().map_or(0.0, gallery_of);
     let paleolat = cell
         .dir
         .0
@@ -611,12 +618,12 @@ pub(crate) fn decide_cell(
         ice,
         f64::from(height),
         snowline,
-        riparian,
+        riparian.max(gallery),
         biome,
     );
     d.p = expected
         * f64::from(factor)
-        * clearing_factor(class, grid, x, z, slope)
+        * clearing_factor(class, grid, x, z, slope, gallery)
         * town_factor(grid, x, z);
     if d.keep >= d.p {
         return d;
@@ -629,7 +636,7 @@ pub(crate) fn decide_cell(
     let entry = &pick_entry(entries, seed_unit(seed, STREAM_KIND) as f32, mapped);
     d.kind = Some(entry.kind);
     // Water. Mangroves stand in the shallows on their stilt roots.
-    let water = blended_water(grid, x, z);
+    let water = early_water.unwrap_or_else(|| blended_water(grid, x, z));
     let wet_m = if mangrove { MANGROVE_WATER_M } else { 0.0 } + DRAWN_WATER_M;
     if water.ribbon_m >= 0.0 && water.level_m > height + wet_m {
         d.in_water = true;
@@ -742,8 +749,26 @@ pub fn cropland(grid: &RegionGrid, x: f64, z: f64) -> bool {
         return false;
     }
     let crop = land_share(grid, x, z, LANDUSE_CROPLAND);
-    parcels::farmed([x as f32, z as f32], crop, 0.) && field_sea_margin(grid, x, z, crop) >= 0.5
+    parcels::farmed([x as f32, z as f32], crop, 0.)
+        && field_sea_margin(grid, x, z, crop) >= 0.5
+        && gallery_of(&blended_water(grid, x, z)) < 0.5
 }
+
+/// How much of a river's gallery strip ([`GALLERY_REACH_M`]) a point with this drawn water lies
+/// in: 1 within `[0]` m of the river's edge (and in its channel), none from `[1]` m out, by the
+/// ribbon's distance to the edge; none by standing water (a ribbon of about
+/// [`RIBBON_NONE_M`]) or where no river is near (a dry tap's `−RIBBON_NONE_M`). Mirrored by
+/// `terrain.wesl`'s `gallery_at`.
+pub fn gallery_of(water: &WaterSample) -> f32 {
+    if water.ribbon_m >= GALLERY_STANDING * RIBBON_NONE_M as f32 {
+        return 0.0;
+    }
+    1.0 - smoothstep_f32(GALLERY_REACH_M[0], GALLERY_REACH_M[1], -water.ribbon_m)
+}
+
+/// Ribbons over this share of [`RIBBON_NONE_M`] are standing water's, not a river's (the wet
+/// bank's `WET_BANK_STANDING.x` in `terrain.wesl`).
+const GALLERY_STANDING: f32 = 0.3;
 
 /// What land use leaves of a class (M5 Task 9): ground plants and boulders keep their density
 /// (fields are the terrain paint's, ruling R17). Trees and shrubs keep none in a parcel the paint
@@ -752,19 +777,25 @@ pub fn cropland(grid: &RegionGrid, x: f64, z: f64) -> bool {
 /// ([`parcels::wood_margin_share`]), so that over many parcels they still keep `1 − clearing` of
 /// themselves. The shares are read bilinearly and
 /// blended between the fields as the paint reads them, unknown texels counting as nothing
-/// cleared.
+/// cleared. On a river's gallery strip (`gallery`, [`gallery_of`]) the paint lays no field where
+/// it is at least half, and there the clearing takes only `1 − gallery` of its share: the
+/// bank's wood stands.
 pub(crate) fn clearing_factor(
     class: SizeClass,
     grid: &RegionGrid,
     x: f64,
     z: f64,
     slope: f32,
+    gallery: f32,
 ) -> f64 {
     match class {
         SizeClass::Tree | SizeClass::Shrub => {
             let share = |c| land_share(grid, x, z, c);
             let (crop, pasture) = (share(LANDUSE_CROPLAND), share(LANDUSE_PASTURE));
             let clearing = share(LANDUSE_CLEARING).clamp(0.0, 1.0);
+            if gallery >= 0.5 {
+                return f64::from(1.0 - clearing * (1.0 - gallery));
+            }
             // At the sea's edge the paint lays no field and gives the canopy back
             // (`parcels::sea_margin`): the trees take it back too.
             // Midpoint of the terrain shader’s slope fade (0.075 to 0.16).
