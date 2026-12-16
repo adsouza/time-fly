@@ -187,13 +187,6 @@ pub fn project(
     } else {
         None
     };
-    if form == 15
-        && let Some(s) = shore
-        && s.at_m.cmpge(lo).all()
-        && s.at_m.cmplt(hi).all()
-    {
-        tracing::debug!(group, ?s, "surveyed pier at dated shore");
-    }
     if let Some(s) = shore
         && s.at_m.cmpge(lo).all()
         && s.at_m.cmplt(hi).all()

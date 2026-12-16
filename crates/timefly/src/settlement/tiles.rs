@@ -47,6 +47,20 @@ use crate::scene::PlantView;
 use crate::terrain::clearings::{CLEARING_BUCKET_M, TerrainClearings};
 pub use timefly_settlement::tiles::*;
 
+pub(super) fn publish_drawn(
+    tiles: Res<SettlementTiles>,
+    mut drawn: ResMut<crate::scene::DrawnSettlements>,
+) {
+    if tiles.is_changed() {
+        drawn.publish(
+            tiles.grid(),
+            tiles
+                .shown()
+                .filter_map(|(&key, _)| tiles.drawing(tiles.grid()?, key).then_some(key)),
+        );
+    }
+}
+
 /// How settlements are placed.
 #[derive(Resource, Clone, Debug, PartialEq)]
 pub struct SettlementSettings {
@@ -591,6 +605,14 @@ pub(super) fn stream_settlement_tiles(
     }
 }
 
+/// Report skipped frames at the same boundary in both execution modes.
+fn finish_tile(job: TileJob) -> TileLayout {
+    for failure in &job.inputs.failures {
+        warn!(pack = %failure.pack, frame = failure.index, error = %failure.reason, "skipping invalid survey frame");
+    }
+    job.finish()
+}
+
 /// A tile no step or task has started on, and not yet shown.
 fn pending(tiles: &SettlementTiles, k: &SettlementTileKey) -> bool {
     !tiles.shown.contains_key(k)
@@ -652,7 +674,7 @@ fn step_budgeted(
             longest = longest.max(start.elapsed() - spent);
             if done {
                 let (_, job) = tiles.job.take().expect("the job just stepped");
-                tiles.ready.push((generation, *k, job.finish()));
+                tiles.ready.push((generation, *k, finish_tile(job)));
                 continue 'tiles;
             }
         }
@@ -684,7 +706,7 @@ fn start_tasks(
                 let mut job = TileJob::new(&source, key);
                 job.inputs = inputs;
                 while !job.step(&source) {}
-                (generation, job.finish())
+                (generation, finish_tile(job))
             });
             tiles.placing.insert(key, task);
         }

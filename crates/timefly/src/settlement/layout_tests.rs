@@ -29,7 +29,7 @@ fn los_angeles_survey_keeps_ordinary_and_second_level_bridges_flyable() {
     for id in nearby_modern_road_frames(lat, lon, 0.015, 2026.) {
         let pack = Pack::parse(&std::fs::read(assets.join(format!("{id}.rds"))).unwrap()).unwrap();
         for frame in &pack.0 {
-            for road in frame.road_rows() {
+            for road in frame.road_rows().unwrap() {
                 let (i, lift) = match road.id {
                     1_483_566_852 => (0, 12.8),
                     1_759_630_532 => (1, 6.4),

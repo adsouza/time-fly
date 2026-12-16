@@ -9,7 +9,7 @@
 //!   [`SURVEY_RADIUS_M`] of the fly, a few times a second: the nearest shore, river and lake
 //!   shore, the shares of sea, ice, built land and each biome, and the nearest rapids boulder.
 //!   Built land counts only where its settlement tile has started to draw its buildings
-//!   (`SettlementTiles::drawing`): the land use is read at once, but on the web a town's houses
+//!   (`DrawnSettlements::contains`): the land use is read at once, but on the web a town's houses
 //!   are placed a millisecond a frame, and its chatter seconds before them was confusing (Tony,
 //!   2026-12-15).
 //! - **Mixing** ([`levels`]): pure rules from the survey, the height above ground, the speed
@@ -19,11 +19,7 @@
 //!   its level, panned toward its water; beds that fall silent fade out. On the globe all fade,
 //!   and so do they while the player has them off (`N`, `SoundSettings::ambient`). The placed
 //!   loops on the same channel (trains, ships, volcanoes, colonies) play on.
-use std::{
-    collections::{HashMap, HashSet},
-    sync::Arc,
-    time::Duration,
-};
+use std::{collections::HashMap, sync::Arc, time::Duration};
 
 use bevy::math::{DVec2, DVec3, Vec2, Vec3};
 use bevy::prelude::*;
@@ -37,10 +33,9 @@ use timefly_core::region::grid::{Field, RegionGrid, decode_landuse_share};
 
 use super::{Ambience, mix};
 use crate::region::ActiveRegion;
+use crate::scene::DrawnSettlements;
 use crate::scene::PlantView;
 use crate::scene::RegionCamera;
-use crate::settlement::SettlementTiles;
-use crate::settlement::tiles::{SettlementTileKey, needed_settlement_tiles};
 
 /// A long loop of a place's sound.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -539,21 +534,21 @@ pub(super) fn preload(
 pub(super) struct Sensing {
     last: Option<(f64, DVec3)>,
     speed_mps: f32,
-    boulders: Option<(Arc<RegionGrid>, Vec<DVec2>)>,
+    boulders: Option<(std::sync::Weak<RegionGrid>, Vec<DVec2>)>,
 }
 
 pub(super) fn sense(
     view: Option<Res<PlantView>>,
     region: Option<Res<ActiveRegion>>,
     sound: Option<Res<mix::SoundSettings>>,
-    settlements: Option<Res<SettlementTiles>>,
+    settlements: Option<Res<DrawnSettlements>>,
     time: Res<Time<Real>>,
     mut sensing: Local<Sensing>,
     mut mix: ResMut<BedMix>,
 ) {
     // Off (or on the globe): nothing to survey, and every bed fades out.
     let Some(view) = view.filter(|_| sound.is_none_or(|s| s.ambient)) else {
-        sensing.last = None;
+        *sensing = Sensing::default();
         mix.0.clear();
         return;
     };
@@ -575,7 +570,7 @@ pub(super) fn sense(
     let fresh = sensing
         .boulders
         .as_ref()
-        .is_none_or(|(g, _)| !Arc::ptr_eq(g, grid));
+        .is_none_or(|(g, _)| !g.ptr_eq(&Arc::downgrade(grid)));
     if fresh {
         let basis = region
             .as_ref()
@@ -588,23 +583,16 @@ pub(super) fn sense(
                 .map(|(x, z)| DVec2::new(x, z))
                 .collect()
         });
-        sensing.boulders = Some((grid.clone(), boulders));
+        sensing.boulders = Some((Arc::downgrade(grid), boulders));
     }
     let boulders = sensing.boulders.as_ref().map_or(&[][..], |(_, b)| b);
     let ground = timefly_core::terrain::blended_height_m(grid, at.x, at.z);
     // The settlement tiles round the fly whose buildings draw; without settlements at all
     // (headless tests) built land counts everywhere.
-    let drawing: Option<HashSet<SettlementTileKey>> = settlements.map(|tiles| {
-        needed_settlement_tiles(at.xz(), SHARE_RADIUS_M)
-            .into_iter()
-            .map(|(key, _)| key)
-            .filter(|key| tiles.drawing(grid, *key))
-            .collect()
-    });
     let drawn = |p: DVec2| {
-        drawing
+        settlements
             .as_ref()
-            .is_none_or(|keys| keys.contains(&SettlementTileKey::containing(p)))
+            .is_none_or(|tiles| tiles.contains(grid, p))
     };
     let mut s = survey(&grid.inner, at, ground, boulders, drawn);
     s.speed_mps = sensing.speed_mps;

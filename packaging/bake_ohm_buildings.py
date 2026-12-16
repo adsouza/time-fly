@@ -676,6 +676,18 @@ def _uncovered(row, exclusions):
         yield [row[0], start, row[2], *row[3:]]
 
 
+def _curated_buildings():
+    """Mapped outlines whose first vertex can lie outside their landmark base."""
+    ways = {
+        198_757_929: "oriental-pearl-tower",
+        198_757_933: "shanghai-convention-center",
+        198_757_934: "aurora-plaza",
+        198_552_980: "space-needle",
+        200_160_737: "carthage-baths",
+    }
+    return _encode({str(_token("w", way)): name for way, name in ways.items()}) + b"\n"
+
+
 @traced
 def pack(db, out, metadata, audit):
     details = _detail_index(db)
@@ -740,6 +752,7 @@ def pack(db, out, metadata, audit):
         frames.append(_write_pack(batch, out, index))
     if frames:
         _write_bundle(out, (len(index) - 1) // 32, frames)
+    (metadata / "curated_buildings.json").write_bytes(_curated_buildings())
     (metadata / "index.json").write_bytes(_encode(index) + b"\n")
     audit["indexed_frames"] = len(index)
     audit["packs"] = math.ceil(len(index) / 32)

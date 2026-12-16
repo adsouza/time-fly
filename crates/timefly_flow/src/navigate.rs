@@ -1602,3 +1602,107 @@ pub fn hold_slider(holding: bool, time: YearsBp, hold: SliderHold) -> (YearsBp, 
         (hold.queued.unwrap_or(time), SliderHold::default())
     }
 }
+
+/// Observations before navigation acts on a recovered continental pass.
+#[derive(Clone, Debug)]
+pub struct WaterObservation {
+    pub active: Option<timefly_core::region::grid::RegionSpec>,
+    pub generated: Option<(timefly_core::region::grid::RegionSpec, crate::Input<f64>)>,
+    pub enabled: bool,
+    pub ready: bool,
+    pub held: bool,
+    pub time: YearsBp,
+}
+
+impl WaterObservation {
+    pub fn refresh(&self, phase: NavPhase) -> bool {
+        let Some((
+            spec,
+            crate::Input::Fallback(crate::Fallback::Deadline | crate::Fallback::PassFailed),
+        )) = &self.generated
+        else {
+            return false;
+        };
+        self.active == Some(*spec)
+            && self.enabled
+            && self.ready
+            && !self.held
+            && spec.snapshot == self.time
+            && matches!(phase, NavPhase::Flying)
+    }
+}
+
+/// Keep the old terrain until placement, or through a climb that interrupted a change.
+pub fn hold_terrain(phase: NavPhase) -> bool {
+    matches!(
+        phase,
+        NavPhase::ChangingSnapshot { placed: false, .. } | NavPhase::Climbing { .. }
+    )
+}
+
+#[cfg(test)]
+mod recovery_tests {
+    use super::*;
+    use crate::{Fallback, Input};
+
+    #[test]
+    fn refresh_only_the_shown_era_after_recoverable_water_loss() {
+        let spec = timefly_core::region::grid::RegionSpec::new(RenderDir(DVec3::X), YearsBp(0.), 7);
+        let mut obs = WaterObservation {
+            active: Some(spec),
+            generated: Some((spec, Input::Fallback(Fallback::Deadline))),
+            enabled: true,
+            ready: true,
+            held: false,
+            time: spec.snapshot,
+        };
+        assert!(obs.refresh(NavPhase::Flying));
+        obs.generated = Some((spec, Input::Fallback(Fallback::PassFailed)));
+        assert!(obs.refresh(NavPhase::Flying));
+        for other in [
+            WaterObservation {
+                active: None,
+                ..obs.clone()
+            },
+            WaterObservation {
+                time: YearsBp(1.),
+                ..obs.clone()
+            },
+            WaterObservation {
+                held: true,
+                ..obs.clone()
+            },
+            WaterObservation {
+                ready: false,
+                ..obs.clone()
+            },
+            WaterObservation {
+                enabled: false,
+                ..obs.clone()
+            },
+            WaterObservation {
+                generated: Some((spec, Input::Used(0.))),
+                ..obs.clone()
+            },
+        ] {
+            assert!(!other.refresh(NavPhase::Flying));
+        }
+        let climb = NavPhase::Climbing {
+            elapsed_s: 0.,
+            centre: None,
+        };
+        assert!(!obs.refresh(climb));
+        assert!(hold_terrain(climb));
+        assert!(!hold_terrain(NavPhase::Flying));
+        let change = |placed| NavPhase::ChangingSnapshot {
+            fade: Fade::new(SNAPSHOT_FADE_S),
+            to: spec.snapshot,
+            requested: spec.center,
+            agl_m: 1.,
+            generated: true,
+            placed,
+        };
+        assert!(hold_terrain(change(false)));
+        assert!(!hold_terrain(change(true)));
+    }
+}

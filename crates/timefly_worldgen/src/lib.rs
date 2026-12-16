@@ -14,5 +14,43 @@ pub mod run;
 #[cfg(test)]
 mod tests;
 
-/// Revision of generation sources, dependencies and shipped data for saved flights.
-pub const GENERATION_DIGEST: &str = env!("TIMEFLY_GENERATION_DIGEST");
+/// Combine the build fingerprint with the core's verified table pins. New tables
+/// participate by default. Survey packs used only after generation are excluded.
+pub fn generation_digest() -> String {
+    digest_with_tables(timefly_core::packed::fetched_tables())
+}
+
+fn digest_with_tables(tables: &[timefly_core::packed::Table]) -> String {
+    let mut input = env!("TIMEFLY_GENERATION_DIGEST").to_owned();
+    for table in tables {
+        if ["buildings/", "industry/", "roads/", "osm/history/"]
+            .iter()
+            .any(|prefix| table.path.starts_with(prefix))
+        {
+            continue;
+        }
+        input.push_str(table.path);
+        input.push('\0');
+        input.push_str(table.sha256);
+    }
+    timefly_core::sha256::sha256_hex(input.as_bytes())
+}
+
+#[cfg(test)]
+#[test]
+fn vegetation_pins_change_the_saved_world_but_survey_packs_do_not() {
+    let tables = timefly_core::packed::fetched_tables();
+    for path in [
+        "vegetation/forests.bin",
+        "vegetation/mangroves.bin",
+        "vegetation/tree_heights.bin",
+        "roads/modern/index.json",
+    ] {
+        let mut changed = tables.to_vec();
+        changed.iter_mut().find(|t| t.path == path).unwrap().sha256 = "changed";
+        assert_eq!(
+            digest_with_tables(&changed) != generation_digest(),
+            path.starts_with("vegetation/")
+        );
+    }
+}

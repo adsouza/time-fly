@@ -21,8 +21,6 @@ bevy_asset = "0.20"
 bevy_transform = { version = "0.20", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-# A bad survey frame is logged and skipped.
-tracing = "0.1"
 # Survey packs are zstd frames.
 ruzstd = "0.9"
 

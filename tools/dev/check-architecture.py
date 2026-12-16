@@ -30,7 +30,7 @@ WILDLIFE_DEPS = ("timefly_core", "timefly_landmarks", "bevy_math", "bevy_mesh", 
 SETTLEMENT = ROOT / "timefly_settlement"
 SETTLEMENT_DEPS = (
     "timefly_core", "timefly_texgen", "timefly_landmarks", "bevy_math", "bevy_mesh", "bevy_asset",
-    "bevy_transform", "serde", "serde_json", "tracing", "ruzstd",
+    "bevy_transform", "serde", "serde_json", "ruzstd",
 )
 # Procedural texture texels shared by the shell and the feature crates: plain numbers, no Bevy.
 TEXGEN_DEPS = ()
@@ -630,6 +630,7 @@ def violations(
     for crate, allowed in (
         ("timefly_settlement", SETTLEMENT_DEPS), ("timefly_texgen", TEXGEN_DEPS),
         ("timefly_worldgen", WORLDGEN_DEPS),
+        ("timefly_worker", {"timefly_core", "timefly_worldgen", "wasm-bindgen", "js-sys"}),
     ):
         package = next(p for p in metadata["packages"] if p["name"] == crate)
         for dep in package["dependencies"]:
@@ -793,6 +794,15 @@ def violations(
     }
     for a, b in sorted(cycles):
         yield f"presentation modules {a} and {b} import each other; move what they share into {SHARED_PRESENTATION}"
+    graph = {
+        a: sorted(b for b in shell_imports.get(a, ()) if b in PRESENTATION
+                  and a not in shell_imports.get(b, ()))
+        for a in PRESENTATION
+    }
+    try:
+        tuple(TopologicalSorter(graph).static_order())
+    except CycleError as error:
+        yield "presentation cycle through " + ", ".join(sorted(set(error.args[1])))
     for target in sorted(shell_imports.get(SHARED_PRESENTATION, set()) & set(PRESENTATION)):
         yield f"{SHARED_PRESENTATION} imports {target}; the shared module imports no feature (move the piece into it)"
     if check_shell_modules:
@@ -1012,6 +1022,9 @@ def check_negative_examples():
             + "let s = \"if if if if\"; /* if if */ } "
             "fn lean(q: Query<&A>) { if a { } }"
         )
+        (app / "src/ships.rs").write_text("use crate::cloud::Cloud;")
+        (app / "src/cloud.rs").write_text("use crate::plants::Tree;")
+        (app / "src/plants.rs").write_text("use crate::ships::Hull;")
         (app / "src/airports.rs").write_text("use crate::art::Palette;")
         (app / "src/art.rs").write_text("fn hangar() -> crate::airports::Hangar { todo!() }")
         (app / "src/scene.rs").write_text("use crate::ships::Hull;")
@@ -1095,6 +1108,7 @@ def check_negative_examples():
             "railways.rs: `year: i32` should be a CalendarYear (YearsBp::year)",
             "railways.rs: `calendar_year().floor() as i32` should be a CalendarYear (YearsBp::year)",
             "railways.rs cannot import bench; a bench drives the game, the game never reads it",
+            "presentation cycle through cloud, plants, ships",
             "presentation modules airports and art import each other; move what they share into scene",
             "scene imports ships; the shared module imports no feature (move the piece into it)",
             "sky.rs reads FlyState; read the fly through application::flight::FlyEye",

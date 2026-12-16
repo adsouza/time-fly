@@ -523,6 +523,20 @@ mod regions {
     }
 
     #[test]
+    fn a_changed_generation_digest_releases_the_saved_camera() {
+        let mut pose = region_pose();
+        let age = YearsBp(pose.region.as_ref().unwrap().snapshot_years);
+        pose.generation = Some(crate::region::GenerationContract {
+            generation_digest: Some("before vegetation update".into()),
+            ..Default::default()
+        });
+        let pose = parse_shot(&serde_json::to_string(&pose).unwrap()).unwrap();
+        let app = resumed_pose(age, pose);
+        assert!(app.world().resource::<ShotRestore>().placed());
+        assert!(app.world().get_resource::<HeldCamera>().is_none());
+    }
+
+    #[test]
     fn a_changed_manifest_releases_the_camera_even_for_the_same_spec() {
         let mut pose = region_pose();
         let age = YearsBp(pose.region.as_ref().unwrap().snapshot_years);

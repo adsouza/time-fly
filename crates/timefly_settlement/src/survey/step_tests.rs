@@ -59,10 +59,12 @@ fn mapped(mut row: Row, w: f64, l: f64) -> Row {
 fn frame(rows: Vec<Row>) -> Arc<Frame> {
     Arc::new(Frame {
         bounds: None,
-        roads: std::sync::OnceLock::from(Vec::new()),
+        pack: "fixture".into(),
+        index: 0,
+        roads: std::sync::OnceLock::from(Ok(Vec::new())),
         modern: Default::default(),
         compressed: Vec::new(),
-        decoded: std::sync::OnceLock::from(rows),
+        decoded: std::sync::OnceLock::from(Ok(rows)),
     })
 }
 
@@ -297,4 +299,45 @@ fn piers_stand_at_the_water_their_deck_resolved() {
     assert_eq!(solids.len(), 2, "the deck and its terminal");
     assert!(!survey.decks.is_empty());
     assert!(placed.is_empty());
+}
+
+#[test]
+fn invalid_geometry_stops_at_the_frame_boundary() {
+    let valid = || mapped(row(1, 0., 0.), 10., 10.);
+    let mut missing = valid();
+    missing.caps.clear();
+    let mut outside = valid();
+    outside.caps[0][0][1] = 4;
+    let mut short = valid();
+    short.polygons[0][0].truncate(2);
+    for bad in [missing, outside, short] {
+        assert_eq!(
+            bad.validate().unwrap_err().kind(),
+            io::ErrorKind::InvalidData
+        );
+    }
+    assert!(valid().validate().is_ok());
+    assert!(frame(vec![]).rows().unwrap().is_empty());
+    let bad = Pack::parse_named(&[1, 0, 0, 0, 1, 0, 0, 0, 0], "broken.ohb")
+        .unwrap()
+        .0
+        .remove(0);
+    let source = flat_source_at(LAT, LON, 30.);
+    let mut inputs = Inputs {
+        frames: vec![
+            (Layer::Buildings, frame(vec![valid()])),
+            (Layer::Buildings, bad),
+        ],
+        ..Default::default()
+    };
+    let mut survey = Survey::default();
+    let key = key_of(&source);
+    let mut placed = Vec::new();
+    while inputs.pending() {
+        inputs.step(&source, key, &mut survey, &mut placed);
+    }
+    assert_eq!(inputs.failures.len(), 1);
+    assert_eq!(&*inputs.failures[0].pack, "broken.ohb");
+    assert_eq!(inputs.failures[0].index, 0);
+    assert!(!survey.ground.is_empty());
 }

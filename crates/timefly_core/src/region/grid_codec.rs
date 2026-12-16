@@ -442,7 +442,7 @@ fn read_field(r: &mut Reader) -> Result<Field, GridDecodeError> {
     } else {
         Survey::from_rows(rows)
     };
-    Ok(Field {
+    let field = Field {
         ground_features,
         strata,
         res,
@@ -459,7 +459,9 @@ fn read_field(r: &mut Reader) -> Result<Field, GridDecodeError> {
         river_mask: r.u64s()?,
         river_starts: r.u32s()?,
         river_geometry: r.u16s()?,
-    })
+    };
+    field.validate_shape().map_err(GridDecodeError::Invalid)?;
+    Ok(field)
 }
 
 fn write_boulder(w: &mut Writer, b: &Boulder) {
@@ -533,6 +535,9 @@ impl RegionGrid {
         let spec = read_spec(&mut r)?;
         let inner = read_field(&mut r)?;
         let apron = read_field(&mut r)?;
+        if inner.res != spec.inner_res || apron.res != spec.apron_res {
+            return Err(GridDecodeError::Invalid("field resolution"));
+        }
         let n = r.len(53)?;
         let boulders = (0..n)
             .map(|_| read_boulder(&mut r))
@@ -571,9 +576,6 @@ pub mod fixtures {
         field.forest = (0..n).map(|i| [7, i as u8, 2, 3]).collect();
         field.volcanic = (0..n).map(|i| VolcanicSurface((i % 97) as u8)).collect();
         field.river = (0..n).map(|i| [i as u16, 1, 2, u16::MAX]).collect();
-        field.river_mask = vec![0xDEAD_BEEF_0123_4567; n.div_ceil(64)];
-        field.river_starts = (0..n.div_ceil(64) as u32).collect();
-        field.river_geometry = vec![[5, 6]; 9];
         field.ground_features = vec![
             GroundFeature {
                 centre: [1.0, -2.0],
@@ -609,6 +611,8 @@ pub mod fixtures {
     /// A Fuji grid with every field set, for byte round trips.
     pub fn grid() -> RegionGrid {
         let spec = RegionSpec {
+            inner_res: 33,
+            apron_res: 17,
             sea_level_anomaly_m: -42.5,
             ..RegionSpec::new(
                 geo_to_render(latlon_to_geo(35.36, 138.73)),
@@ -647,6 +651,27 @@ pub(crate) mod tests {
         let g = grid();
         let bytes = g.to_bytes();
         assert_eq!(RegionGrid::from_bytes(&bytes), Ok(g));
+    }
+
+    #[test]
+    fn dense_and_compact_fields_must_match_the_spec() {
+        let mut g = grid();
+        g.inner.free_rivers();
+        assert_eq!(RegionGrid::from_bytes(&g.to_bytes()).unwrap(), g);
+        let invalid = |g: &RegionGrid| {
+            assert!(matches!(
+                RegionGrid::from_bytes(&g.to_bytes()),
+                Err(GridDecodeError::Invalid(_))
+            ))
+        };
+        g.spec.inner_res += 1;
+        invalid(&g);
+        g.spec.inner_res -= 1;
+        g.apron.river_mask.push(0);
+        invalid(&g);
+        g.apron.river_mask.clear();
+        g.inner.ecology.pop();
+        invalid(&g);
     }
 
     #[test]

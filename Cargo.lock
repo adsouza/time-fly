@@ -5798,7 +5798,6 @@ dependencies = [
  "timefly_core",
  "timefly_landmarks",
  "timefly_texgen",
- "tracing",
 ]
 
 [[package]]

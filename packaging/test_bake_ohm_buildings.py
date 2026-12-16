@@ -6,6 +6,8 @@ import shapely
 from shapely.geometry import MultiPolygon, Polygon, box, mapping
 
 from bake_ohm_buildings import (
+    DATA,
+    _curated_buildings,
     _cut_parts,
     _dates,
     _polygon,
@@ -21,6 +23,11 @@ def row(geometry, start=1800, end=1900):
 
 
 class BuildingEvidence(unittest.TestCase):
+    def test_curated_keys_match_the_shipped_building_encoding(self):
+        self.assertEqual(
+            (DATA / "curated_buildings.json").read_bytes(), _curated_buildings()
+        )
+
     def test_dates_do_not_bridge_uncertainty_or_imply_unobserved_years(self):
         self.assertEqual(
             _dates(

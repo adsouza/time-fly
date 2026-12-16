@@ -7,7 +7,6 @@ use timefly_core::geo::{geo_to_render, latlon_to_geo};
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::settlement::city::skyline;
 use timefly_core::settlement::{Building, OrientedRect};
-use tracing::error;
 
 // TMB2: centre (1e-7 degrees), half axes (dm), clockwise bearing from
 // geographic north (tenths of a degree) along the first axis, top and base
@@ -58,15 +57,10 @@ fn unpack(bytes: &[u8]) -> io::Result<Vec<Wing>> {
 }
 
 impl Frame {
-    fn modern_rows(&self) -> &[Wing] {
-        self.modern.get_or_init(|| {
-            self.inflate()
-                .and_then(|bytes| unpack(&bytes))
-                .unwrap_or_else(|error| {
-                    error!(%error, "invalid modern building frame");
-                    Vec::new()
-                })
-        })
+    fn modern_rows(&self) -> Result<&[Wing], &io::Error> {
+        self.modern
+            .get_or_init(|| self.inflate().and_then(|bytes| unpack(&bytes)))
+            .as_deref()
     }
 }
 
@@ -118,7 +112,10 @@ impl Inputs {
         let Some(frame) = self.modern.last() else {
             return;
         };
-        let rows = frame.modern_rows();
+        let rows = frame.modern_rows().unwrap_or_else(|error| {
+            self.failures.push(frame.failure(error));
+            &[]
+        });
         let tile = key.rect();
         let mut candidates = 0;
         for row in rows[self.next..].iter().take(64) {
@@ -169,7 +166,9 @@ mod tests {
             Self {
                 modern: vec![std::sync::Arc::new(Frame {
                     bounds: None,
-                    modern: rows
+                    pack: "fixture".into(),
+                    index: 0,
+                    modern: Ok(rows
                         .iter()
                         .map(|&(part_base, height)| Wing {
                             lon: 100,
@@ -178,8 +177,8 @@ mod tests {
                             base: part_base.map_or(0, |v| v | PART),
                             ..ROW
                         })
-                        .collect::<Vec<_>>()
-                        .into(),
+                        .collect::<Vec<_>>())
+                    .into(),
                     decoded: Default::default(),
                     roads: Default::default(),
                     compressed: vec![],
@@ -287,7 +286,7 @@ mod tests {
                 if !frame_covers(&b, 43.64, -79.39, 0.005, 2026.) {
                     continue;
                 }
-                let rows = frame.modern_rows();
+                let rows = frame.modern_rows().unwrap();
                 assert!(!rows.is_empty());
                 for row in rows {
                     assert!((b[0]..=b[2]).contains(&f64::from(row.lon)));

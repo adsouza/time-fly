@@ -18,7 +18,7 @@ pub(crate) use timefly_wildlife::sightings::*;
 /// The cells looked at so far in the current region, each with its rare animal, if any.
 #[derive(Resource, Default)]
 pub(crate) struct Sightings {
-    grid: Option<Arc<RegionGrid>>,
+    grid: Option<std::sync::Weak<RegionGrid>>,
     cells: HashMap<IVec2, Option<Sighting>>,
 }
 
@@ -140,15 +140,18 @@ const CELLS_PER_FRAME: usize = 24;
 /// Looks at the nearest cells not yet seen, and forgets cells the camera has left behind.
 pub(super) fn update(view: Option<Res<PlantView>>, mut sightings: ResMut<Sightings>) {
     let Some(view) = view else {
+        if sightings.grid.is_some() {
+            *sightings = default();
+        }
         return;
     };
-    if !sightings
+    if sightings
         .grid
         .as_ref()
-        .is_some_and(|g| Arc::ptr_eq(g, &view.grid))
+        .is_none_or(|g| !g.ptr_eq(&Arc::downgrade(&view.grid)))
     {
         sightings.cells.clear();
-        sightings.grid = Some(view.grid.clone());
+        sightings.grid = Some(Arc::downgrade(&view.grid));
     }
     if !has_land_fauna(view.grid.spec.snapshot) {
         return;
@@ -199,6 +202,27 @@ mod tests {
             .add_systems(Update, update);
         app.update();
         app
+    }
+
+    #[test]
+    fn leaving_releases_the_view_and_colony_sounds() {
+        use crate::wildlife::colonies::{self, Colonies, Din};
+        let mut app = App::new();
+        app.init_resource::<Sightings>()
+            .init_resource::<Colonies>()
+            .add_systems(Update, (update, colonies::update));
+        for _ in 0..2 {
+            let view = crate::wildlife::bank(120., 0., false);
+            let grid = Arc::downgrade(&view.grid);
+            app.insert_resource(view);
+            app.update();
+            let din = app.world_mut().spawn(Din).id();
+            app.world_mut().remove_resource::<PlantView>();
+            app.update();
+            assert!(grid.upgrade().is_none());
+            assert!(app.world().resource::<Sightings>().cells.is_empty());
+            assert!(app.world().get_entity(din).is_err());
+        }
     }
 
     fn plain(age: f64, continent: Continent, biome: BiomeClass) -> PlantView {
