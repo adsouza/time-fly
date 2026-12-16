@@ -975,41 +975,48 @@ const COLONIES: &[Colony] = &[
     ),
 ];
 
+/// The country a regional outline belongs to, where the area is a province, a city or a
+/// disputed part of a country.
+const OUTLINE_COUNTRIES: [(Area, &str); 27] = [
+    (Area::SouthAfrica, "South Africa"),
+    (Area::WesternCape, "South Africa"),
+    (Area::EasternCape, "South Africa"),
+    (Area::Gauteng, "South Africa"),
+    (Area::KwaZuluNatal, "South Africa"),
+    (Area::Lesotho, "Lesotho"),
+    (Area::Eswatini, "Eswatini"),
+    (Area::Zimbabwe, "Zimbabwe"),
+    (Area::Botswana, "Botswana"),
+    (Area::Mozambique, "Mozambique"),
+    (Area::Malawi, "Malawi"),
+    (Area::Zambia, "Zambia"),
+    (Area::Namibia, "Namibia"),
+    (Area::Kinshasa, "Democratic Republic of the Congo"),
+    (Area::Kampala, "Uganda"),
+    (Area::Mombasa, "Kenya"),
+    (Area::Asante, "Ghana"),
+    (Area::HongKong, "Hong Kong"),
+    (Area::Macao, "Macao"),
+    (Area::TimorLeste, "East Timor"),
+    // The princely state of Jammu and Kashmir was not under direct
+    // British rule; its regional lines name the later occupations.
+    (Area::JammuKashmir, "Kashmir"),
+    (Area::Ladakh, "Kashmir"),
+    (Area::Azad, "Kashmir"),
+    (Area::Gilgit, "Kashmir"),
+    (Area::Siachen, "Kashmir"),
+    (Area::Shaksgam, "Kashmir"),
+    (Area::AksaiChin, "Kashmir"),
+];
+
 /// Where the survey has no present-day country record: the regional
 /// outlines, then boxes. Neighbours in a box share their colonial dates.
 fn outline_country(area: Option<Area>) -> Option<&'static str> {
-    Some(match area? {
-        Area::SouthAfrica
-        | Area::WesternCape
-        | Area::EasternCape
-        | Area::Gauteng
-        | Area::KwaZuluNatal => "South Africa",
-        Area::Lesotho => "Lesotho",
-        Area::Eswatini => "Eswatini",
-        Area::Zimbabwe => "Zimbabwe",
-        Area::Botswana => "Botswana",
-        Area::Mozambique => "Mozambique",
-        Area::Malawi => "Malawi",
-        Area::Zambia => "Zambia",
-        Area::Namibia => "Namibia",
-        Area::Kinshasa => "Democratic Republic of the Congo",
-        Area::Kampala => "Uganda",
-        Area::Mombasa => "Kenya",
-        Area::Asante => "Ghana",
-        Area::HongKong => "Hong Kong",
-        Area::Macao => "Macao",
-        Area::TimorLeste => "East Timor",
-        // The princely state of Jammu and Kashmir was not under direct
-        // British rule; its regional lines name the later occupations.
-        Area::JammuKashmir
-        | Area::Ladakh
-        | Area::Azad
-        | Area::Gilgit
-        | Area::Siachen
-        | Area::Shaksgam
-        | Area::AksaiChin => "Kashmir",
-        _ => return None,
-    })
+    let area = area?;
+    OUTLINE_COUNTRIES
+        .iter()
+        .find(|(a, _)| *a == area)
+        .map(|(_, name)| *name)
 }
 
 const BOXES: &[(&str, [f64; 4])] = &[
@@ -1171,6 +1178,18 @@ pub(super) fn with_power<'a>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn regional_outlines_name_their_country_once_each() {
+        assert_eq!(outline_country(None), None);
+        assert_eq!(outline_country(Some(Area::Gauteng)), Some("South Africa"));
+        assert_eq!(outline_country(Some(Area::AksaiChin)), Some("Kashmir"));
+        assert_eq!(outline_country(Some(Area::Mombasa)), Some("Kenya"));
+        let mut areas: Vec<_> = OUTLINE_COUNTRIES.iter().map(|(a, _)| *a).collect();
+        areas.sort();
+        areas.dedup();
+        assert_eq!(areas.len(), OUTLINE_COUNTRIES.len());
+    }
 
     #[test]
     fn every_rule_ends_after_it_begins_and_rules_follow_in_order() {
