@@ -27,10 +27,6 @@ use timefly_worldgen::run::run_region;
 #[cfg(target_arch = "wasm32")]
 mod web;
 
-/// The most eras' passes the worker keeps, whatever the game asks: each is tens of MB, and the
-/// game makes regions of one era at a time (a time step starts the next era's pass).
-pub const MAX_ERAS: usize = 1;
-
 /// Milliseconds on a clock that only goes forward, for the run's own timings.
 #[cfg(target_arch = "wasm32")]
 pub fn now_ms() -> f64 {
@@ -78,13 +74,14 @@ enum Task {
 
 enum Outcome {
     /// The era, whether the game wants it back, and the pass's result.
-    Pass(YearsBp, bool, Result<Arc<EraHydrology>, String>),
+    Pass(u32, YearsBp, bool, Result<Arc<EraHydrology>, String>),
     Region(u32, Result<Box<timefly_worldgen::run::RegionRun>, String>),
 }
 
 struct Running {
-    /// The request id of a region run, to cancel it.
-    id: Option<u32>,
+    /// Region and pass requests share one ID sequence.
+    id: u32,
+    region: bool,
     future: Pin<Box<dyn Future<Output = Outcome> + Send>>,
     ms: f64,
 }
@@ -93,7 +90,7 @@ struct Running {
 #[derive(Default)]
 pub struct Engine {
     inputs: Inputs,
-    eras: Vec<(YearsBp, Arc<EraHydrology>)>,
+    era: Option<(u32, Arc<EraHydrology>)>,
     queue: VecDeque<Task>,
     running: Option<Running>,
     /// Tables sent one per message ahead of the setup, which publishes them.
@@ -146,7 +143,6 @@ impl Engine {
             ToWorker::Table { .. } => "table",
             ToWorker::Setup(_) => "setup",
             ToWorker::Grids { .. } => "grids",
-            ToWorker::KeepEras(_) => "keep eras",
             ToWorker::Pass(_) => "pass queued",
             ToWorker::Generate(_) => "region queued",
             ToWorker::Cancel { .. } => "cancel",
@@ -176,15 +172,14 @@ impl Engine {
                     self.inputs.grids.insert(k, g);
                 }
             }
-            ToWorker::KeepEras(ages) => {
-                self.eras.retain(|(a, _)| ages.iter().any(|k| k.0 == a.0));
-            }
             ToWorker::Pass(p) => self.queue.push_back(Task::Pass(p)),
             ToWorker::Generate(g) => self.queue.push_back(Task::Generate(g)),
             ToWorker::Cancel { id } => {
-                self.queue
-                    .retain(|t| !matches!(t, Task::Generate(g) if g.id == id));
-                if self.running.as_ref().is_some_and(|r| r.id == Some(id)) {
+                self.queue.retain(|t| match t {
+                    Task::Generate(g) => g.id != id,
+                    Task::Pass(p) => p.id != id,
+                });
+                if self.running.as_ref().is_some_and(|r| r.id == id) {
                     self.running = None;
                 }
             }
@@ -195,9 +190,12 @@ impl Engine {
     fn start(&mut self, task: Task) -> Result<Running, Vec<u8>> {
         match task {
             Task::Pass(p) => {
-                let (age, send_back) = (p.age, p.send_back);
+                // Keep only one completed pass, freeing it before the next starts.
+                self.era = None;
+                let (id, age, send_back) = (p.id, p.age, p.send_back);
                 let inputs = self.inputs.pass(&p).map_err(|e| {
                     FromWorker::PassDone {
+                        id,
                         age,
                         error: Some(e.to_string()),
                         ms: 0.0,
@@ -206,21 +204,22 @@ impl Engine {
                     .to_bytes()
                 })?;
                 Ok(Running {
-                    id: None,
+                    id,
+                    region: false,
                     future: Box::pin(async move {
                         let result = run_pass(Arc::new(inputs), &mut Yield).await;
                         let result = result.map(Arc::new).map_err(|e| e.to_string());
-                        Outcome::Pass(age, send_back, result)
+                        Outcome::Pass(id, age, send_back, result)
                     }),
                     ms: 0.0,
                 })
             }
             Task::Generate(g) => {
                 let id = g.id;
-                let era = |age: YearsBp| {
-                    self.eras
-                        .iter()
-                        .find(|(a, _)| a.0 == age.0)
+                let era = |id| {
+                    self.era
+                        .as_ref()
+                        .filter(|(k, _)| *k == id)
                         .map(|(_, h)| h.clone())
                 };
                 let inputs = self.inputs.region(&g, era).map_err(|e| {
@@ -232,7 +231,8 @@ impl Engine {
                 })?;
                 let step = g.prep_step.max(1);
                 Ok(Running {
-                    id: Some(id),
+                    id,
+                    region: true,
                     future: Box::pin(async move {
                         let result = run_region(inputs, step, &mut Yield, now_ms).await;
                         Outcome::Region(id, result.map(Box::new).map_err(|e| e.to_string()))
@@ -263,11 +263,7 @@ impl Engine {
                     None => break,
                 },
             };
-            self.last = if running.id.is_some() {
-                "region"
-            } else {
-                "pass"
-            };
+            self.last = if running.region { "region" } else { "pass" };
             let t = clock();
             let poll = running.future.as_mut().poll(&mut cx);
             running.ms += clock() - t;
@@ -276,20 +272,17 @@ impl Engine {
             }
             match poll {
                 Poll::Pending => self.running = Some(running),
-                Poll::Ready(Outcome::Pass(age, send_back, result)) => {
+                Poll::Ready(Outcome::Pass(id, age, send_back, result)) => {
                     let (error, era) = match result {
                         Ok(hydro) => {
-                            self.eras.retain(|(a, _)| a.0 != age.0);
-                            self.eras.push((age, hydro.clone()));
-                            if self.eras.len() > MAX_ERAS {
-                                self.eras.remove(0);
-                            }
+                            self.era = Some((id, hydro.clone()));
                             (None, send_back.then_some(hydro))
                         }
                         Err(e) => (Some(e), None),
                     };
                     replies.push(
                         FromWorker::PassDone {
+                            id,
                             age,
                             error,
                             ms: running.ms,
@@ -325,7 +318,7 @@ impl Engine {
 
     /// The ages of the eras whose passes it holds, oldest first.
     pub fn eras(&self) -> Vec<YearsBp> {
-        self.eras.iter().map(|(a, _)| *a).collect()
+        self.era.iter().map(|(_, h)| h.age).collect()
     }
 
     /// How many grids it holds.
@@ -366,7 +359,7 @@ mod tests {
             overview: Some(5),
             frames: Vec::new(),
             fallback: false,
-            era: None,
+            pass_id: None,
             climate: None,
             landuse: None,
         })

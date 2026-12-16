@@ -477,12 +477,12 @@ enum Run {
 
 /// A pass the region worker runs for the page ([`crate::region::worker::start_pass`]).
 struct RemoteRun {
-    age: YearsBp,
+    id: u32,
 }
 
 impl Drop for RemoteRun {
     fn drop(&mut self) {
-        crate::region::worker::forget_era(self.age);
+        crate::region::worker::forget_era(self.id);
     }
 }
 
@@ -922,8 +922,8 @@ pub(super) fn advance_hydro_job(
     };
     *kept = Some(Arc::new(inputs.clone()));
     let run = if cfg!(target_arch = "wasm32") {
-        if crate::region::worker::start_pass(&inputs) {
-            Run::Remote(RemoteRun { age })
+        if let Some(id) = crate::region::worker::start_pass(&inputs) {
+            Run::Remote(RemoteRun { id })
         } else {
             Run::Sliced(HydroRun::new(
                 inputs,
@@ -1005,7 +1005,7 @@ pub(super) fn poll_hydro_run(
     let result = match run {
         #[cfg(not(target_arch = "wasm32"))]
         Run::Task { task, .. } => bevy::tasks::futures::check_ready(task),
-        Run::Remote(remote) => match crate::region::worker::take_era(remote.age) {
+        Run::Remote(remote) => match crate::region::worker::take_era(remote.id) {
             None => return,
             Some(Ok((era, ms))) => {
                 platform = "web worker";

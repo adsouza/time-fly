@@ -5,7 +5,7 @@
 //!
 //! The game keeps one [`Link`] to the worker. A region job hands it its [`GenInputs`]
 //! ([`submit`]); the link sends each input grid once under a key ([`GridKeys`]), the era's pass
-//! inputs once per era (the worker runs its own pass: an [`EraHydrology`] has no byte form) and
+//! inputs by request ID (the worker sends back the page's hydrology) and
 //! then the region by keys. The job polls its [`WorkerRun`]; a region the worker could not make
 //! (a broken worker, a failed pass, a missing grid) falls back to the main thread's time-boxed
 //! run with the same inputs. Natively no link is ever made: native runs are already parallel.
@@ -21,6 +21,7 @@ use std::sync::{Arc, Weak};
 use std::time::Duration;
 
 use bevy::prelude::*;
+#[cfg(test)]
 use timefly_core::deep_time::YearsBp;
 use timefly_core::formats::Grid;
 use timefly_core::hydrology::EraHydrology;
@@ -34,9 +35,6 @@ use timefly_worldgen::run::{GenInputs, PrepTimes, RegionRun};
 /// Units per prep step in the worker: its checkpoints only need to come round often enough to
 /// cancel, so 16 times the main thread's step ([`super::generate::WEB_PREP_STEP`]).
 pub const WORKER_PREP_STEP: u32 = 4096;
-
-/// The most eras' passes the game keeps in the worker ([`timefly_worker::MAX_ERAS`]).
-pub const WORKER_ERAS: usize = 1;
 
 /// The worker holds the grids of the last this many submissions, plus those of any region or
 /// pass still in flight; older grids are dropped there and sent again when next used.
@@ -197,8 +195,7 @@ pub struct Link {
     keys: GridKeys,
     health: Health,
     next_id: u32,
-    /// Eras whose passes were sent, oldest first.
-    eras: Vec<YearsBp>,
+    pass: Option<PassRequest>,
     finished: HashMap<u32, Result<Made, String>>,
     made: u32,
     fell_back: u32,
@@ -206,12 +203,8 @@ pub struct Link {
     memory: u64,
     /// The submission of each region in flight there, by id.
     in_flight: HashMap<u32, u64>,
-    /// The submission of each era's pass in flight there.
-    passes: Vec<(YearsBp, u64)>,
-    /// Eras whose passes the game asked back ([`Link::start_pass`]) and has not taken yet.
-    awaiting: Vec<YearsBp>,
-    /// Their outcomes, as they come in, by age.
-    sent_back: Vec<(YearsBp, EraBack)>,
+    passes: HashMap<u32, u64>,
+    awaiting: HashMap<u32, Option<EraBack>>,
 }
 
 impl Link {
@@ -223,15 +216,14 @@ impl Link {
             keys: GridKeys::default(),
             health: Health::Starting,
             next_id: 1,
-            eras: Vec::new(),
+            pass: None,
             finished: HashMap::new(),
             made: 0,
             fell_back: 0,
             memory: 0,
             in_flight: HashMap::new(),
-            passes: Vec::new(),
-            awaiting: Vec::new(),
-            sent_back: Vec::new(),
+            passes: HashMap::new(),
+            awaiting: HashMap::new(),
         }
     }
 
@@ -264,13 +256,18 @@ impl Link {
                     self.health = Health::Broken(why);
                 }
                 Ok(FromWorker::PassDone {
+                    id,
                     age,
                     error,
                     ms,
                     era,
                 }) => {
-                    self.passes.retain(|(a, _)| a.0 != age.0);
-                    let wanted = self.awaiting.iter().any(|a| a.0 == age.0);
+                    if self.passes.remove(&id).is_none() {
+                        continue;
+                    }
+                    if error.is_some() && self.pass.as_ref().is_some_and(|p| p.id == id) {
+                        self.pass = None;
+                    }
                     match &error {
                         None => info!(
                             age_years = age.0,
@@ -282,14 +279,13 @@ impl Link {
                             warn!(age_years = age.0, error = %e, "region worker pass failed");
                         }
                     }
-                    if wanted {
+                    if let Some(slot) = self.awaiting.get_mut(&id) {
                         let outcome = match (era, error) {
                             (Some(era), _) => Ok((era, ms)),
                             (None, Some(e)) => Err(e),
                             (None, None) => Err("the worker sent no era back".to_owned()),
                         };
-                        self.sent_back.retain(|(a, _)| a.0 != age.0);
-                        self.sent_back.push((age, outcome));
+                        *slot = Some(outcome);
                     }
                 }
                 Ok(FromWorker::Done { id, run, ms }) => {
@@ -322,7 +318,7 @@ impl Link {
                         peak_mib = peak >> 20,
                         after,
                         grids = self.keys.len(),
-                        eras = self.eras.len(),
+                        eras = usize::from(self.pass.is_some()),
                         "region worker memory"
                     );
                     self.memory = self.memory.max(bytes);
@@ -345,6 +341,7 @@ impl Link {
             .as_ref()
             .map(|(g, w)| ([self.keys.key(&g[0], put), self.keys.key(&g[1], put)], *w));
         PassRequest {
+            id: self.allocate_id(),
             age: p.age,
             sizes: p.sizes,
             overview: self.keys.maybe(p.tiles.shared_overview(), put),
@@ -356,48 +353,54 @@ impl Link {
         }
     }
 
-    /// Runs the era's pass in the worker for the game, which then runs none of its own: the
-    /// worker sends the era back ([`Link::take_era`]) and keeps it for the era's regions.
-    /// `false` when the worker is broken: the game runs the pass itself.
-    pub fn start_pass(&mut self, p: &HydroInputs) -> bool {
+    fn allocate_id(&mut self) -> u32 {
+        let id = self.next_id;
+        self.next_id = self.next_id.wrapping_add(1).max(1);
+        id
+    }
+
+    /// Run a pass for the page. Repeated visits to an age have distinct owners.
+    pub fn start_pass(&mut self, p: &HydroInputs) -> Option<u32> {
         self.pump();
         if self.broken().is_some() {
-            return false;
+            return None;
         }
         let seq = self.keys.begin();
         let mut put = Vec::new();
         let request = self.pass_request(p, true, &mut put);
-        self.awaiting.retain(|a| a.0 != p.age.0);
-        self.awaiting.push(p.age);
+        let id = request.id;
+        self.awaiting.insert(id, None);
         self.send_pass(request, seq, put);
         info!(
             age_years = p.age.0,
-            "region worker runs the era's pass for the page"
+            id, "region worker runs the era's pass for the page"
         );
-        true
+        Some(id)
     }
 
-    /// The era [`Link::start_pass`] asked for and the worker's compute on it (ms), once it is
-    /// in: an error when the worker could not run it (or broke), and the game runs the pass
-    /// itself.
-    pub fn take_era(&mut self, age: YearsBp) -> Option<EraBack> {
+    pub fn take_era(&mut self, id: u32) -> Option<EraBack> {
         self.pump();
-        if let Some(k) = self.sent_back.iter().position(|(a, _)| a.0 == age.0) {
-            self.awaiting.retain(|a| a.0 != age.0);
-            return Some(self.sent_back.swap_remove(k).1);
+        match self.awaiting.get(&id) {
+            Some(Some(_)) => self.awaiting.remove(&id).flatten(),
+            Some(None) => {
+                let why = self.broken()?.to_owned();
+                self.forget_era(id);
+                Some(Err(why))
+            }
+            None => Some(Err("the worker was not asked for this pass".to_owned())),
         }
-        if !self.awaiting.iter().any(|a| a.0 == age.0) {
-            return Some(Err("the worker was not asked for this era".to_owned()));
-        }
-        let why = self.broken()?.to_owned();
-        self.awaiting.retain(|a| a.0 != age.0);
-        Some(Err(why))
     }
 
-    /// The game no longer wants the era [`Link::start_pass`] asked for (its job was replaced).
-    pub fn forget_era(&mut self, age: YearsBp) {
-        self.awaiting.retain(|a| a.0 != age.0);
-        self.sent_back.retain(|(a, _)| a.0 != age.0);
+    /// A completed pass remains available to its regions. A replaced job cancels only itself.
+    pub fn forget_era(&mut self, id: u32) {
+        if self.awaiting.remove(&id).is_none() {
+            return;
+        }
+        self.passes.remove(&id);
+        if self.pass.as_ref().is_some_and(|p| p.id == id) {
+            self.pass = None;
+        }
+        self.cancel(id);
     }
 
     /// Starts the era's pass in the worker with `p` (the main thread's own inputs), unless it
@@ -405,7 +408,7 @@ impl Link {
     /// era's regions need not wait for a second pass.
     pub fn prepass(&mut self, p: &HydroInputs) {
         self.pump();
-        if self.broken().is_some() || self.eras.iter().any(|a| a.0 == p.age.0) {
+        if self.broken().is_some() || self.pass.as_ref().is_some_and(|a| a.age == p.age) {
             return;
         }
         let seq = self.keys.begin();
@@ -422,7 +425,7 @@ impl Link {
     fn keep_from(&self, seq: u64) -> u64 {
         self.in_flight
             .values()
-            .chain(self.passes.iter().map(|(_, s)| s))
+            .chain(self.passes.values())
             .copied()
             .fold(seq.saturating_sub(WORKER_KEEP_SUBMISSIONS - 1), u64::min)
     }
@@ -454,14 +457,9 @@ impl Link {
     }
 
     fn send_pass(&mut self, p: PassRequest, seq: u64, put: Vec<(GridKey, Arc<Grid>)>) {
-        self.passes.push((p.age, seq));
+        self.passes.insert(p.id, seq);
         self.send_grids(seq, put);
-        self.eras.push(p.age);
-        if self.eras.len() > WORKER_ERAS {
-            self.eras.remove(0);
-        }
-        self.port
-            .post(ToWorker::KeepEras(self.eras.clone()).to_bytes());
+        self.pass = Some(p.clone());
         self.port.post(ToWorker::Pass(p).to_bytes());
     }
 
@@ -475,18 +473,29 @@ impl Link {
         let seq = self.keys.begin();
         let mut put = Vec::new();
         let mut pass_request = None;
-        let era = match &inputs.hydro {
+        let pass_id = match &inputs.hydro {
             Some(h) => {
-                let p = pass.filter(|p| p.age.0 == h.age.0)?;
-                if !self.eras.iter().any(|a| a.0 == p.age.0) {
-                    pass_request = Some(self.pass_request(p, false, &mut put));
+                let p = pass.filter(|p| p.age == h.age)?;
+                let request = self.pass_request(p, false, &mut put);
+                // Only the input keys matter, not the old job's delivery options.
+                if let Some(previous) = &self.pass
+                    && *previous
+                        == (PassRequest {
+                            id: previous.id,
+                            send_back: previous.send_back,
+                            ..request.clone()
+                        })
+                {
+                    Some(previous.id)
+                } else {
+                    let id = request.id;
+                    pass_request = Some(request);
+                    Some(id)
                 }
-                Some(h.age)
             }
             None => None,
         };
-        let id = self.next_id;
-        self.next_id = self.next_id.wrapping_add(1).max(1);
+        let id = self.allocate_id();
         let tiles = inputs
             .tiles
             .shared_tiles()
@@ -513,7 +522,7 @@ impl Link {
             overview: self.keys.maybe(inputs.tiles.shared_overview(), &mut put),
             frames: self.keys.list(&inputs.frames, &mut put),
             fallback: inputs.fallback,
-            era,
+            pass_id,
             climate,
             landuse,
         };
@@ -611,25 +620,25 @@ pub fn tick() {
     });
 }
 
-/// Runs the era's pass in the worker for the game ([`Link::start_pass`]); `false` without a
+/// Runs the era's pass in the worker for the game ([`Link::start_pass`]); `None` without a
 /// working worker.
-pub fn start_pass(p: &HydroInputs) -> bool {
-    LINK.with_borrow_mut(|l| l.as_mut().is_some_and(|l| l.start_pass(p)))
+pub fn start_pass(p: &HydroInputs) -> Option<u32> {
+    LINK.with_borrow_mut(|l| l.as_mut().and_then(|l| l.start_pass(p)))
 }
 
 /// The era [`start_pass`] asked for, once in ([`Link::take_era`]); an error without a worker.
-pub fn take_era(age: YearsBp) -> Option<EraBack> {
+pub fn take_era(id: u32) -> Option<EraBack> {
     LINK.with_borrow_mut(|l| match l.as_mut() {
-        Some(l) => l.take_era(age),
+        Some(l) => l.take_era(id),
         None => Some(Err("no worker".to_owned())),
     })
 }
 
 /// The game no longer wants that era ([`Link::forget_era`]).
-pub fn forget_era(age: YearsBp) {
+pub fn forget_era(id: u32) {
     LINK.with_borrow_mut(|l| {
         if let Some(l) = l.as_mut() {
-            l.forget_era(age);
+            l.forget_era(id);
         }
     });
 }
@@ -1089,16 +1098,45 @@ mod tests {
 
         let state = std::rc::Rc::new(RefCell::new((timefly_worker::Engine::new(), Vec::new())));
         let mut link = Link::new(Box::new(EnginePort(state.clone())), tiny_setup(&pass));
-        assert!(link.start_pass(&pass));
-        let (era, ms) = link.take_era(YearsBp(0.0)).expect("in-process").unwrap();
+        let id = link.start_pass(&pass).unwrap();
+        let (era, ms) = link.take_era(id).expect("in-process").unwrap();
         assert_eq!(*era, expected);
         assert!(ms >= 0.0);
         // Taken once; the worker keeps its own copy for the era's regions, so the page's
         // running inputs start no second pass there.
-        assert!(link.take_era(YearsBp(0.0)).unwrap().is_err());
+        assert!(link.take_era(id).unwrap().is_err());
         assert_eq!(state.borrow().0.eras(), vec![YearsBp(0.0)]);
         link.prepass(&pass);
         assert_eq!(state.borrow().0.finished(), 1, "no second pass");
+    }
+
+    #[test]
+    fn a_late_pass_cannot_satisfy_a_new_visit_to_the_same_age() {
+        let pass = crate::hydro::job::tests::tiny_inputs(
+            0.,
+            timefly_core::hydrology::LatticeSizes {
+                recent_n: 16,
+                deep_n: 8,
+            },
+        );
+        let mut partial = pass.clone();
+        partial.tiles = timefly_core::region::tiles::TileSet::new();
+        let state = std::rc::Rc::new(RefCell::new((timefly_worker::Engine::new(), Vec::new())));
+        let mut link = Link::new(Box::new(EnginePort(state.clone())), tiny_setup(&pass));
+        let old = link.start_pass(&partial).unwrap();
+        let delayed = std::mem::take(&mut state.borrow_mut().1);
+        link.forget_era(old);
+        let new = link.start_pass(&pass).unwrap();
+        assert_ne!(new, old);
+        let correct = std::mem::replace(&mut state.borrow_mut().1, delayed);
+        assert!(link.take_era(new).is_none());
+        assert!(link.passes.contains_key(&new));
+        state.borrow_mut().1 = correct;
+        let (era, _) = link.take_era(new).unwrap().unwrap();
+        let expected =
+            bevy::tasks::block_on(timefly_worldgen::pass::run_pass(Arc::new(pass), &mut ()))
+                .unwrap();
+        assert_eq!(*era, expected);
     }
 
     #[test]
@@ -1120,7 +1158,7 @@ mod tests {
             },
         );
         let mut link = Link::new(Box::new(Dead), Vec::new());
-        assert!(!link.start_pass(&pass), "broken before it starts");
+        assert!(link.start_pass(&pass).is_none(), "broken before it starts");
 
         struct Later(u32);
         impl Port for Later {
@@ -1135,9 +1173,9 @@ mod tests {
             }
         }
         let mut link = Link::new(Box::new(Later(0)), Vec::new());
-        assert!(link.start_pass(&pass));
+        let id = link.start_pass(&pass).unwrap();
         assert_eq!(
-            link.take_era(YearsBp(0.0)).map(|r| r.map(|_| ())),
+            link.take_era(id).map(|r| r.map(|_| ())),
             Some(Err("gone".to_owned()))
         );
     }

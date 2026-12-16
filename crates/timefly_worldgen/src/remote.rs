@@ -25,7 +25,7 @@ use timefly_core::region::tiles::TileSet;
 use timefly_core::surface::{FrameMeta, FrameSource, Timeline};
 
 const MAGIC: &[u8; 4] = b"TFWK";
-const VERSION: u32 = 1;
+const VERSION: u32 = 2;
 
 /// A grid's key: the game gives each grid it sends one, and drops it when it no longer holds
 /// the grid.
@@ -48,6 +48,7 @@ pub struct Setup {
 /// An era's pass inputs ([`HydroInputs`]) by key.
 #[derive(Clone, Debug, PartialEq)]
 pub struct PassRequest {
+    pub id: u32,
     pub age: YearsBp,
     pub sizes: LatticeSizes,
     pub overview: Option<GridKey>,
@@ -76,7 +77,7 @@ pub struct LandUseKeys {
     pub density_scale: f32,
 }
 
-/// A region's inputs ([`GenInputs`]) by key. `era` names the pass ([`PassRequest::age`]) the
+/// A region's inputs ([`GenInputs`]) by key. `pass_id` names the pass ([`PassRequest::id`]) the
 /// region refines, if it has one.
 #[derive(Clone, Debug, PartialEq)]
 pub struct GenerateRequest {
@@ -88,7 +89,7 @@ pub struct GenerateRequest {
     pub overview: Option<GridKey>,
     pub frames: Vec<Option<GridKey>>,
     pub fallback: bool,
-    pub era: Option<YearsBp>,
+    pub pass_id: Option<u32>,
     pub climate: Option<ClimateKeys>,
     pub landuse: Option<LandUseKeys>,
 }
@@ -102,8 +103,6 @@ pub enum ToWorker {
         drop: Vec<GridKey>,
     },
     Pass(PassRequest),
-    /// Passes older than these ages may go: the worker keeps the eras named here.
-    KeepEras(Vec<YearsBp>),
     Generate(GenerateRequest),
     Cancel {
         id: u32,
@@ -122,6 +121,7 @@ pub enum FromWorker {
     Ready,
     SetupFailed(String),
     PassDone {
+        id: u32,
         age: YearsBp,
         error: Option<String>,
         /// The pass's compute in the worker.
@@ -156,7 +156,7 @@ pub enum FromWorker {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum InputError {
     MissingGrid(GridKey),
-    MissingPass(u64),
+    MissingPass(u32),
     BadGrid(&'static str),
     NotSetUp,
 }
@@ -165,8 +165,8 @@ impl std::fmt::Display for InputError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             InputError::MissingGrid(k) => write!(f, "grid {k} was never sent"),
-            InputError::MissingPass(bits) => {
-                write!(f, "no pass for {} years", f64::from_bits(*bits))
+            InputError::MissingPass(id) => {
+                write!(f, "no pass with id {id}")
             }
             InputError::BadGrid(what) => write!(f, "a sent grid does not fit as {what}"),
             InputError::NotSetUp => f.write_str("the worker has no setup"),
@@ -229,6 +229,7 @@ fn flag(r: &mut Reader) -> Result<bool, GridDecodeError> {
 
 /// A [`ToWorker::Pass`]'s request, after its tag.
 fn read_pass(r: &mut Reader) -> Result<PassRequest, GridDecodeError> {
+    let id = r.u32()?;
     let age = YearsBp(r.f64()?);
     let sizes = LatticeSizes {
         recent_n: r.u32()?,
@@ -242,6 +243,7 @@ fn read_pass(r: &mut Reader) -> Result<PassRequest, GridDecodeError> {
         None
     };
     Ok(PassRequest {
+        id,
         age,
         sizes,
         overview,
@@ -255,6 +257,7 @@ fn read_pass(r: &mut Reader) -> Result<PassRequest, GridDecodeError> {
 
 /// A [`FromWorker::PassDone`], after its tag.
 fn read_pass_done(r: &mut Reader) -> Result<FromWorker, GridDecodeError> {
+    let id = r.u32()?;
     let age = YearsBp(r.f64()?);
     let error = read_opt_str(r)?;
     let ms = r.f64()?;
@@ -264,6 +267,7 @@ fn read_pass_done(r: &mut Reader) -> Result<FromWorker, GridDecodeError> {
         None
     };
     Ok(FromWorker::PassDone {
+        id,
         age,
         error,
         ms,
@@ -440,7 +444,6 @@ fn read_frame(r: &mut Reader) -> Result<FrameMeta, GridDecodeError> {
 const SETUP: u8 = 0;
 const GRIDS: u8 = 1;
 const PASS: u8 = 2;
-const KEEP_ERAS: u8 = 3;
 const GENERATE: u8 = 4;
 const CANCEL: u8 = 5;
 const TABLE: u8 = 6;
@@ -522,6 +525,7 @@ impl ToWorker {
             }
             ToWorker::Pass(p) => {
                 header(&mut w, PASS);
+                w.u32(p.id);
                 w.f64(p.age.0);
                 w.u32(p.sizes.recent_n);
                 w.u32(p.sizes.deep_n);
@@ -540,13 +544,6 @@ impl ToWorker {
                 write_table(&mut w, &p.table);
                 w.u8(u8::from(p.send_back));
             }
-            ToWorker::KeepEras(ages) => {
-                header(&mut w, KEEP_ERAS);
-                w.len(ages.len());
-                for a in ages {
-                    w.f64(a.0);
-                }
-            }
             ToWorker::Generate(g) => {
                 header(&mut w, GENERATE);
                 w.u32(g.id);
@@ -561,13 +558,7 @@ impl ToWorker {
                 write_key(&mut w, g.overview);
                 write_keys(&mut w, &g.frames);
                 w.u8(u8::from(g.fallback));
-                match g.era {
-                    Some(a) => {
-                        w.u8(1);
-                        w.f64(a.0);
-                    }
-                    None => w.u8(0),
-                }
+                write_key(&mut w, g.pass_id);
                 match &g.climate {
                     Some(c) => {
                         w.u8(1);
@@ -635,14 +626,6 @@ impl ToWorker {
                 ToWorker::Grids { put, drop }
             }
             PASS => ToWorker::Pass(read_pass(r)?),
-            KEEP_ERAS => {
-                let n = r.len(8)?;
-                ToWorker::KeepEras(
-                    (0..n)
-                        .map(|_| Ok(YearsBp(r.f64()?)))
-                        .collect::<Result<_, GridDecodeError>>()?,
-                )
-            }
             GENERATE => {
                 let id = r.u32()?;
                 let spec = read_spec(r)?;
@@ -654,11 +637,7 @@ impl ToWorker {
                 let overview = read_key(r)?;
                 let frames = read_keys(r)?;
                 let fallback = flag(r)?;
-                let era = if flag(r)? {
-                    Some(YearsBp(r.f64()?))
-                } else {
-                    None
-                };
+                let pass_id = read_key(r)?;
                 let climate = if flag(r)? {
                     Some(ClimateKeys {
                         today: r.u32()?,
@@ -689,7 +668,7 @@ impl ToWorker {
                     overview,
                     frames,
                     fallback,
-                    era,
+                    pass_id,
                     climate,
                     landuse,
                 })
@@ -724,12 +703,14 @@ impl FromWorker {
                 w.str(e);
             }
             FromWorker::PassDone {
+                id,
                 age,
                 error,
                 ms,
                 era,
             } => {
                 header(&mut w, PASS_DONE);
+                w.u32(*id);
                 w.f64(age.0);
                 write_opt_str(&mut w, error.as_deref());
                 w.f64(*ms);
@@ -898,11 +879,11 @@ impl Inputs {
     pub fn region(
         &self,
         g: &GenerateRequest,
-        era: impl FnOnce(YearsBp) -> Option<Arc<timefly_core::hydrology::EraHydrology>>,
+        era: impl FnOnce(u32) -> Option<Arc<timefly_core::hydrology::EraHydrology>>,
     ) -> Result<GenInputs, InputError> {
         let (timeline, crust) = self.globe()?;
-        let hydro = match g.era {
-            Some(age) => Some(era(age).ok_or(InputError::MissingPass(age.0.to_bits()))?),
+        let hydro = match g.pass_id {
+            Some(id) => Some(era(id).ok_or(InputError::MissingPass(id))?),
             None => None,
         };
         let climate = match &g.climate {
@@ -1017,6 +998,7 @@ mod tests {
                 drop: vec![1, 2],
             },
             ToWorker::Pass(PassRequest {
+                id: 11,
                 age: YearsBp(21_000.0),
                 sizes: LatticeSizes {
                     recent_n: 900,
@@ -1029,7 +1011,6 @@ mod tests {
                 table: table(),
                 send_back: true,
             }),
-            ToWorker::KeepEras(vec![YearsBp(0.0), YearsBp(21_000.0)]),
             ToWorker::Generate(GenerateRequest {
                 id: 12,
                 spec,
@@ -1038,7 +1019,7 @@ mod tests {
                 overview: None,
                 frames: vec![Some(3), None],
                 fallback: true,
-                era: Some(YearsBp(21_000.0)),
+                pass_id: Some(11),
                 climate: Some(ClimateKeys {
                     today: 7,
                     bracket: [5, 6],
@@ -1130,6 +1111,7 @@ mod tests {
             FromWorker::Ready,
             FromWorker::SetupFailed("no plates".into()),
             FromWorker::PassDone {
+                id: 11,
                 age: YearsBp(0.0),
                 error: None,
                 ms: 3.0,
