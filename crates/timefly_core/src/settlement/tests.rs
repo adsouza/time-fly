@@ -457,6 +457,7 @@ fn styles() -> impl Strategy<Value = Style> {
         Just(Style::Malagasy),
         Just(Style::Kampong),
         Just(Style::Homesteads),
+        Just(Style::Machi),
     ]
 }
 
@@ -3518,7 +3519,9 @@ fn architecture_japan_respects_era_and_tier() {
     assert!(designs(&site, 1700).starts_with(&[CastleKeep, Gatehouse]));
     site.tier = Tier::Hamlet;
     site.buildings = 5;
-    assert_eq!(designs(&site, 1700), vec![Minka; 5]);
+    assert_eq!(designs(&site, 1400), vec![Minka; 5]);
+    // From 1500 the houses are Japan's own kit houses, roofed by date ([`super::japan`]).
+    assert!(designs(&site, 1700).is_empty());
     site.tier = Tier::Camp;
     assert!(designs(&site, 1700).is_empty());
     site.tier = Tier::MarketTown;
@@ -5211,4 +5214,84 @@ fn the_steppe_and_russia_build_villages_and_yurt_camps_not_courtyard_blocks() {
         .filter(|b| b.material == MATERIAL_REED)
         .count();
     assert!(thatched > 30, "{thatched}");
+}
+
+/// Japan's towns and villages from the Muromachi to the Empire, Edo, Kyoto and Osaka included,
+/// fell back to the grid of courtyard blocks in the Chinese family (owner's ruling,
+/// 2026-12-16). Its towns are now machiya wall to wall along the streets, under boards and then
+/// tile; its villages minka under thatch, more under tile each century.
+#[test]
+fn japan_builds_machiya_and_minka_not_courtyard_blocks() {
+    use super::architecture::regional_layout;
+    use super::japan::FAMILY;
+    use super::layout::{MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK, MATERIAL_REED};
+    for (lat, lon) in [
+        (35.0, 135.77),
+        (35.68, 139.76),
+        (34.69, 135.5),
+        (38.27, 140.87),
+    ] {
+        let here = latlon_to_geo(lat, lon);
+        for tier in [Tier::Village, Tier::Town] {
+            for year in [1526, 1776, 1857, 1929, 1991, 2026] {
+                let style = style_at(here, YearsBp::of_year(year), tier);
+                assert_ne!(style, Style::Grid, "{lat},{lon} {tier:?} {year}");
+            }
+        }
+        let age = YearsBp::of_year(1857);
+        assert_eq!(
+            coverage::family_at(here, age, Tier::Town, Style::Machi),
+            FAMILY
+        );
+    }
+    // Korea's towns keep their wards, not Japan's machi.
+    let seoul = latlon_to_geo(37.57, 126.98);
+    for year in [1776, 1929] {
+        assert_eq!(
+            style_at(seoul, YearsBp::of_year(year), Tier::Town),
+            Style::Wards
+        );
+    }
+    let kyoto = latlon_to_geo(35.0, 135.77);
+    let mut site = a_site(Tier::Town, 4, 200, false);
+    site.centre = geo_to_render(kyoto);
+    site.style = Style::Machi;
+    let count = |l: &Layout, form, material| {
+        l.buildings
+            .iter()
+            .filter(|b| b.form == form && b.material == material)
+            .count()
+    };
+    let at = |year| regional_layout(&site, YearsBp::of_year(year));
+    for year in [1526, 1776, 1857, 1929] {
+        let l = at(year);
+        assert!(
+            l.buildings.iter().all(|b| b.form != FORM_COURTYARD_HOUSE),
+            "{year}"
+        );
+    }
+    let boards = |year| count(&at(year), FORM_SHELTER, MATERIAL_REED);
+    let tiled = |year| count(&at(year), FORM_SHELTER, MATERIAL_BAKED_BRICK);
+    assert!(
+        boards(1526) > tiled(1526) / 2,
+        "{} {}",
+        boards(1526),
+        tiled(1526)
+    );
+    assert!(
+        tiled(1857) > 8 * boards(1857).max(1),
+        "{} {}",
+        tiled(1857),
+        boards(1857)
+    );
+    site.tier = Tier::Village;
+    site.buildings = 60;
+    let village = |year| regional_layout(&site, YearsBp::of_year(year));
+    let thatch = |year| count(&village(year), FORM_HOUSE, MATERIAL_MUD_BRICK);
+    assert!(
+        thatch(1526) > 45 && thatch(1991) < 15,
+        "{} {}",
+        thatch(1526),
+        thatch(1991)
+    );
 }

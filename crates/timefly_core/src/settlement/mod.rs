@@ -37,6 +37,7 @@ pub mod coverage;
 pub mod documented;
 pub mod farms;
 pub mod field;
+pub mod japan;
 pub mod layout;
 pub mod madagascar;
 mod ohm;
@@ -292,6 +293,9 @@ pub enum Style {
     /// yard, scattered on a loose lattice of lots among gardens, paths wandering between them
     /// ([`africa::homesteads`]).
     Homesteads,
+    /// Japan from 1500: towns of *machiya* wall to wall along the streets on deep narrow lots,
+    /// villages of *minka* each on its own plot among the paddies ([`japan`]).
+    Machi,
 }
 
 /// How the ground round a site shapes its layout: read once, where the site is placed, from the

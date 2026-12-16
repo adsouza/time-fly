@@ -341,9 +341,10 @@ fn village_grid() -> Grid {
     }
 }
 
-fn grid_for(site: &Site) -> Grid {
-    let town = matches!(site.tier, Tier::Town | Tier::MarketTown);
-    match site.style {
+/// The villages of houses alone, whatever the tier: packed huts, the longhouse villages and
+/// their stockaded towns.
+fn house_village_grid(style: Style) -> Grid {
+    match style {
         Style::Packed => Grid {
             plot_m: [6.5, 6.5],
             street_m: 2.0,
@@ -384,6 +385,14 @@ fn grid_for(site: &Site) -> Grid {
             cross_in_gap: true,
             ..village_grid()
         },
+        _ => village_grid(),
+    }
+}
+
+fn grid_for(site: &Site) -> Grid {
+    let town = matches!(site.tier, Tier::Town | Tier::MarketTown);
+    match site.style {
+        Style::Packed | Style::Stockade | Style::Longhouses => house_village_grid(site.style),
         // Lanes that wander block by block, yards and waste plots between, and in a town a
         // temple at the core.
         Style::Tell => {
@@ -544,6 +553,7 @@ fn grid_for(site: &Site) -> Grid {
         },
         Style::Malagasy => malagasy_grid(site, town),
         Style::Kampong => kampong_grid(town),
+        Style::Machi => machi_grid(town),
         _ if town => town_grid(),
         _ => village_grid(),
     }
@@ -588,6 +598,43 @@ fn malagasy_grid(site: &Site, town: bool) -> Grid {
 /// Southeast Asia's grid ([`Style::Kampong`]): houses each on its own plot among gardens and
 /// fruit trees along lanes, the rows along the river, canal or shore nearby; a town's plots
 /// are narrower toward its centre's shophouses (`southeast_asia::mix`).
+/// Japan's grid ([`Style::Machi`]): a town's *machiya* two storeys high, wall to wall along
+/// the street on lots deep and narrow, gardens behind, on a grid nearly square to the
+/// compass (the castle towns); a village's farmhouses each on its own plot among the paddies,
+/// some plots left open.
+fn machi_grid(town: bool) -> Grid {
+    if town {
+        Grid {
+            plot_m: [7.5, 28.0],
+            street_m: 6.0,
+            max_yaw: 0.1,
+            fill: [0.86, 0.98],
+            fill_v: [0.35, 0.5],
+            height_m: [6.0, 8.0],
+            form: FORM_SHELTER,
+            material: MATERIAL_BAKED_BRICK,
+            rows_only: true,
+            cross_in_gap: true,
+            ..town_grid()
+        }
+    } else {
+        Grid {
+            plot_m: [24.0, 22.0],
+            street_m: 3.0,
+            max_yaw: 20f64.to_radians(),
+            fill: [0.4, 0.55],
+            fill_v: [0.4, 0.55],
+            height_m: [5.5, 7.5],
+            form: FORM_HOUSE,
+            material: MATERIAL_MUD_BRICK,
+            block_turn: 0.05,
+            empty_share: 0.2,
+            rows_only: true,
+            ..village_grid()
+        }
+    }
+}
+
 fn kampong_grid(town: bool) -> Grid {
     Grid {
         plot_m: if town { [12.0, 16.0] } else { [16.0, 14.0] },

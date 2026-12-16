@@ -322,18 +322,20 @@ fn single(civic: Design, house: Option<Design>) -> Option<Tradition> {
 }
 
 /// Japan (not Korea, south of 41.5° N): a castle town now and then from the Sengoku on, shrines
-/// from 900, temples otherwise.
+/// from 900, temples otherwise. Every house is a [`Minka`] until 1500; from then on the houses
+/// are the town's machiya and the village's minka of [`super::japan`], roofed by date.
 fn japan(at: &Place) -> Option<Tradition> {
     if at.within("korea") || at.lat >= 41.5 {
         return None;
     }
     let site = at.site;
+    let house = (!super::japan::builds_houses(site, at.year.age())).then_some(Minka);
     match site.seed % 5 {
         0 if at.year >= 1570 && site.tier >= Tier::MarketTown && site.buildings >= 200 => {
-            pair(CastleKeep, Gatehouse, Some(Minka))
+            pair(CastleKeep, Gatehouse, house)
         }
-        1 | 2 if at.year >= 900 => pair(Shrine, Torii, Some(Minka)),
-        _ => pair(Pagoda, TempleHall, Some(Minka)),
+        1 | 2 if at.year >= 900 => pair(Shrine, Torii, house),
+        _ => pair(Pagoda, TempleHall, house),
     }
 }
 
@@ -460,6 +462,7 @@ pub fn regional_layout(site: &Site, age: YearsBp) -> Layout {
     super::southeast_asia::mix(site, age, &mut out);
     super::africa::mix(site, age, &mut out);
     super::steppe::mix(site, age, &mut out);
+    super::japan::mix(site, age, &mut out);
     let Some(t) = tradition(site, age) else {
         return out;
     };
