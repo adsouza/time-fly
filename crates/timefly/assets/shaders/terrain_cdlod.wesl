@@ -952,6 +952,25 @@ struct WaterSample {
     // its length up to 1 is the current's share, past 1 the silt plume's (`tide_current`,
     // `tide_plume` in water.wesl). None on rivers, lakes and the open sea.
     tide: vec2<f32>,
+    // A river's half-width (m), interpolated as the ribbon's; RIBBON_NONE_M or more over
+    // standing water. Shader-only: the water draws a river narrower than a pixel not at all
+    // (the ground's stream line carries it, `stream_line_at` in terrain.wesl).
+    half_width: f32,
+}
+
+// How many metres across a river a pixel spans, from the pixel's steps `dx` and `dy` over the
+// ground (dpdx and dpdy of the region position) and the river's `flow` (across is
+// perpendicular to it): what `fwidth` of the signed distance to the centreline gives, without
+// that distance's fold at the centreline, where `fwidth(ribbon)` collapsed and let pixels
+// straddling a thin stream draw it in dots (the Morocco render, 2026-12-16). `fallback` (the
+// pixel's whole footprint) where the water does not flow, and at most that.
+fn across_span_m(flow: vec2<f32>, dx: vec2<f32>, dy: vec2<f32>, fallback: f32) -> f32 {
+    let speed = length(flow);
+    if speed < 1e-4 {
+        return fallback;
+    }
+    let across = vec2<f32>(-flow.y, flow.x) / speed;
+    return min(abs(dot(across, dx)) + abs(dot(across, dy)), fallback);
 }
 
 // One field's water before the fields are mixed: (level, thickness, half-width, offset) and the
@@ -1123,7 +1142,7 @@ fn blended_water(
             mix(wi.canal, wa.canal, s),
         );
     }
-    return WaterSample(w.a.x, w.a.y, w.a.z - abs(w.a.w), w.flow, w.tide);
+    return WaterSample(w.a.x, w.a.y, w.a.z - abs(w.a.w), w.flow, w.tide, w.a.z);
 }
 
 // One texel of the field that dominates at xz: the inner field's inside the blend's end, the
