@@ -391,19 +391,75 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
     let mut here = entries_here(chron, regions, geo);
     let in_region = |polygon: &str| here.iter().any(|&id| chron.get(id).polygon == polygon);
     let territory = super::territories::area(lon, lat);
+    let regional = regional_arrival(lon, lat, year, territory, in_region);
+    let colonies = (1732.0..1776.0 + 185. / 366.).contains(&year)
+        && (in_region("thirteen-colonies")
+            // The simplified Delaware River boundary misses part of Philadelphia.
+            || in_region("lenapehoking"));
+    let communities = super::homelands::communities(lon, lat, year, territory, in_region);
+    let q = Queue {
+        chron,
+        regions,
+        geo,
+        age,
+        next_older: stops.next(age),
+        nunaat: territory == Some(super::territories::Area::Nunaat),
+        has_regional_arrival: regional.is_some() || !communities.is_empty(),
+        local: local_arrival(geo, age),
+    };
+    // A local period replaces the broad Levant culture, but dated arrivals
+    // (for example the Persians in 539 BCE) still belong in the history.
+    here.retain(|&id| {
+        q.relevant(id)
+            || (chron.get(id).polygon == "levant" && chron.get(id).kind == EntryKind::Admixture)
+    });
+    let mut out: Vec<Caption> = Vec::new();
+    if let Some(epoch) = epoch_at(age) {
+        out.push(Caption {
+            subject: Subject::Epoch(epoch),
+            wording: Wording::Epoch,
+            text: epoch_caption(epoch),
+        });
+    }
+    let at_stop = input.in_region && stops.stops().iter().any(|s| same_age(s.age, age));
+    if at_stop {
+        q.stop_captions(&here, regional, communities, colonies, &mut out);
+    }
+    q.recent_captions(&here, changed_from, &mut out);
+    // Landmarks last, nearest first, so a culture's caption is never cut short (landmark plan
+    // D7). They stand only in a region's close-up detail.
+    if input.in_region {
+        out.extend(landmark_captions(input));
+    }
+    out
+}
+
+/// The region-wide arrival caption at a place, if any: a disputed or occupied territory's own,
+/// else the regional one, else the broad Southern Africa and Mainland China lines.
+fn regional_arrival(
+    lon: f64,
+    lat: f64,
+    year: f64,
+    territory: Option<super::territories::Area>,
+    in_region: impl Fn(&str) -> bool,
+) -> Option<&'static str> {
     let regional = super::regional::arrival(lon, lat, year).filter(|_| {
         // Some small islands and inlets fall outside the simplified regions.
         // Allow a coastal sample within about 5 km of the detailed shore.
-        in_region("northern-eurasia")
-            || in_region("steppes")
-            || in_region("north-america")
-            || in_region("isthmus")
-            || in_region("lesser-antilles")
+        [
+            "northern-eurasia",
+            "steppes",
+            "north-america",
+            "isthmus",
+            "lesser-antilles",
+        ]
+        .iter()
+        .any(|p| in_region(p))
             || [(0., 0.), (0.04, 0.), (-0.04, 0.), (0., 0.04), (0., -0.04)]
                 .iter()
                 .any(|&(dy, dx)| crate::hydrology::coastmask::land_at(lat + dy, lon + dx))
     });
-    let regional = territory
+    territory
         .and_then(|area| area.arrival(lon, lat, year))
         .or(regional)
         .or_else(|| {
@@ -417,47 +473,30 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
                 && year >= super::territories::date(1949, 10, 1)
                 && in_region("china"))
             .then_some("People's Republic · Mainland China · since 1949 CE")
-        });
-    let colonies = (1732.0..1776.0 + 185. / 366.).contains(&year)
-        && (in_region("thirteen-colonies")
-            // The simplified Delaware River boundary misses part of Philadelphia.
-            || in_region("lenapehoking"));
-    let nunaat = territory == Some(super::territories::Area::Nunaat);
-    let communities = super::homelands::communities(lon, lat, year, territory, in_region);
-    let has_regional_arrival = regional.is_some() || !communities.is_empty();
-    let local = local_arrival(geo, age);
-    // Apply this to both the arrival and the queued history. A second,
-    // continent-wide civilization would otherwise follow the local one.
-    let relevant = |id| {
-        let entry = chron.get(id);
-        if entry.polygon == "thirteen-colonies" {
-            // The 1607 entry marks Jamestown. It cannot date all thirteen
-            // colonies or serve as the cultural identity of the whole coast.
-            return false;
-        }
-        if has_regional_arrival && matches!(entry.kind, EntryKind::Civilization | EntryKind::End) {
-            return false;
-        }
-        local.is_none_or(|(_, polygon)| entry.polygon != polygon)
-    };
-    // A local period replaces the broad Levant culture, but dated arrivals
-    // (for example the Persians in 539 BCE) still belong in the history.
-    here.retain(|&id| {
-        relevant(id)
-            || (chron.get(id).polygon == "levant" && chron.get(id).kind == EntryKind::Admixture)
-    });
-    let mut out: Vec<Caption> = Vec::new();
-    if let Some(epoch) = epoch_at(age) {
-        out.push(Caption {
-            subject: Subject::Epoch(epoch),
-            wording: Wording::Epoch,
-            text: epoch_caption(epoch),
-        });
-    }
-    let caption = |id: EntryId, wording: Wording| {
-        let e = chron.get(id);
-        let mut text = caption_line(chron, regions, e, wording, age);
-        if nunaat && e.region == "arctic" {
+        })
+}
+
+/// What [`queue`] knows of the place and date while it lines up entry captions.
+struct Queue<'a> {
+    chron: &'a Chronology,
+    regions: &'a Regions,
+    geo: GeoDir,
+    age: YearsBp,
+    /// The next older stop.
+    next_older: YearsBp,
+    /// The place is in Nunaat (Arctic wording).
+    nunaat: bool,
+    /// A regional arrival or a community caption stands here.
+    has_regional_arrival: bool,
+    /// The local arrival here and the polygon it replaces ([`local_arrival`]).
+    local: Option<(&'static str, &'static str)>,
+}
+
+impl Queue<'_> {
+    fn caption(&self, id: EntryId, wording: Wording) -> Caption {
+        let e = self.chron.get(id);
+        let mut text = caption_line(self.chron, self.regions, e, wording, self.age);
+        if self.nunaat && e.region == "arctic" {
             text = text
                 .replace(" · Eastern Arctic · ", " · Nunaat · ")
                 .replace(" · Arctic · ", " · Nunaat · ");
@@ -467,37 +506,68 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
             wording,
             text,
         }
-    };
-    let next_older = stops.next(age);
-    // Began and ended since the next older stop, or the end of one that did: kept in the data,
-    // left out of captions (owner, 2026-12-04).
-    let came_and_went = |id: EntryId| {
-        let e = chron.get(id);
+    }
+
+    /// Applies to both the arrival and the queued history. A second, continent-wide
+    /// civilization would otherwise follow the local one.
+    fn relevant(&self, id: EntryId) -> bool {
+        let entry = self.chron.get(id);
+        if entry.polygon == "thirteen-colonies" {
+            // The 1607 entry marks Jamestown. It cannot date all thirteen
+            // colonies or serve as the cultural identity of the whole coast.
+            return false;
+        }
+        if self.has_regional_arrival
+            && matches!(entry.kind, EntryKind::Civilization | EntryKind::End)
+        {
+            return false;
+        }
+        self.local
+            .is_none_or(|(_, polygon)| entry.polygon != polygon)
+    }
+
+    /// Began and ended since the next older stop, or the end of one that did: kept in the data,
+    /// left out of captions (owner, 2026-12-04).
+    fn came_and_went(&self, id: EntryId) -> bool {
+        let e = self.chron.get(id);
         match e.kind {
             EntryKind::Civilization => {
-                e.game_age.0 < next_older.0
-                    && span_of(chron, id).end.is_some_and(|end| end.0 >= age.0)
+                e.game_age.0 < self.next_older.0
+                    && span_of(self.chron, id)
+                        .end
+                        .is_some_and(|end| end.0 >= self.age.0)
             }
             EntryKind::End => e
                 .ends
-                .is_some_and(|civ| chron.get(civ).game_age.0 < next_older.0),
+                .is_some_and(|civ| self.chron.get(civ).game_age.0 < self.next_older.0),
             _ => false,
         }
-    };
+    }
 
-    let at_stop = input.in_region && stops.stops().iter().any(|s| same_age(s.age, age));
-    if at_stop {
-        for (id, event, text) in
-            crate::region::volcano::eruptions(crate::geo::geo_to_render(geo), age, next_older)
-        {
+    /// A stop's captions in a region: eruptions, arrivals, the arriving civilization, what began
+    /// since the next older stop (oldest first) and the Thirteen Colonies.
+    fn stop_captions(
+        &self,
+        here: &[EntryId],
+        regional: Option<&'static str>,
+        communities: Vec<&'static str>,
+        colonies: bool,
+        out: &mut Vec<Caption>,
+    ) {
+        let (chron, age) = (self.chron, self.age);
+        for (id, event, text) in crate::region::volcano::eruptions(
+            crate::geo::geo_to_render(self.geo),
+            age,
+            self.next_older,
+        ) {
             out.push(Caption {
                 subject: Subject::Eruption(id, event),
                 wording: Wording::Entry,
                 text,
             });
         }
-        let arrivals = local.map(|(text, _)| text).or(regional);
-        let has_local_arrival = local.is_some() || has_regional_arrival;
+        let arrivals = self.local.map(|(text, _)| text).or(regional);
+        let has_local_arrival = self.local.is_some() || self.has_regional_arrival;
         for text in arrivals.into_iter().chain(communities) {
             out.push(Caption {
                 subject: Subject::Place(text),
@@ -505,12 +575,12 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
                 text: text.into(),
             });
         }
-        let arrival = culture_at(chron, regions, geo, age)
+        let arrival = culture_at(chron, self.regions, self.geo, age)
             .into_iter()
-            .find(|a| relevant(a.civilization))
+            .find(|a| self.relevant(a.civilization))
             .map(|a| a.civilization);
         if let Some(civ) = arrival {
-            out.push(caption(civ, Wording::Arrival));
+            out.push(self.caption(civ, Wording::Arrival));
         }
         let mut since: Vec<EntryId> = here
             .iter()
@@ -518,9 +588,9 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
             .filter(|&id| {
                 let e = chron.get(id);
                 Some(id) != arrival
-                    && e.game_age.0 < next_older.0
+                    && e.game_age.0 < self.next_older.0
                     && e.game_age.0 >= age.0
-                    && !came_and_went(id)
+                    && !self.came_and_went(id)
             })
             .collect();
         // Oldest first; the chronology is sorted oldest first, so ties keep its order.
@@ -532,7 +602,7 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
                 .total_cmp(&chron.get(*a).game_age.0)
                 .then(a.cmp(b))
         });
-        out.extend(since.into_iter().map(|id| caption(id, Wording::Ago)));
+        out.extend(since.into_iter().map(|id| self.caption(id, Wording::Ago)));
         if colonies {
             let text = "Thirteen Colonies · British America";
             out.push(Caption {
@@ -547,116 +617,104 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
         }
     }
 
-    let s_age = years_to_slider(age);
-    // Only since the next older stop: a long jump forward crosses whole eras.
-    let crossed = |e: &Entry| {
-        e.game_age.0 >= age.0 && e.game_age.0 < changed_from.0 && e.game_age.0 < next_older.0
-    };
-    // A civilization only while it lasts.
-    let current = |id: EntryId| {
-        chron.get(id).kind != EntryKind::Civilization || span_of(chron, id).covers(age)
-    };
-    let mut rest: Vec<(bool, EntryId)> = here
-        .iter()
-        .copied()
-        .filter(|id| out.iter().all(|c| c.entry() != Some(*id)))
-        .filter(|&id| current(id) && !came_and_went(id))
-        .filter_map(|id| {
-            let e = chron.get(id);
-            let windowed =
-                e.game_age.0 >= age.0 && years_to_slider(e.game_age) - s_age <= CAPTION_WINDOW_S;
-            (windowed || crossed(e)).then_some((crossed(e), id))
-        })
-        .collect();
-    let area = |id: EntryId| {
-        regions
-            .id(&chron.get(id).polygon)
-            .map_or(f64::INFINITY, |r| regions.area_km2(r))
-    };
-    rest.sort_by(|(ca, a), (cb, b)| {
-        let (ea, eb) = (chron.get(*a), chron.get(*b));
-        cb.cmp(ca)
-            .then(area(*a).total_cmp(&area(*b)))
-            .then(kind_rank(ea.kind).cmp(&kind_rank(eb.kind)))
-            .then((ea.game_age.0 - age.0).total_cmp(&(eb.game_age.0 - age.0)))
-            .then(a.cmp(b))
-    });
-    out.extend(rest.into_iter().map(|(_, id)| caption(id, Wording::Entry)));
-    // Landmarks last, nearest first, so a culture's caption is never cut short (landmark plan
-    // D7). They stand only in a region's close-up detail.
-    // The Great Wall, a line rather than a footprint, captions within its own reach of the
-    // nearest stretch, in the look there.
-    if input.in_region {
-        use crate::landmarks::lines;
-        let mut near: Vec<(f64, Caption)> = crate::landmarks::near(geo, age)
-            .into_iter()
-            .map(|n| {
-                let caption = Caption {
-                    subject: Subject::Landmark(n.entry.id.as_str(), n.stage),
-                    wording: Wording::Entry,
-                    text: crate::landmarks::caption_text(n.entry, &n.entry.stages[n.stage]),
-                };
-                (n.distance_m, caption)
+    /// The entries not yet captioned that began within the caption window or were crossed since
+    /// `changed_from`: crossed first, then the smallest polygon, kind, nearest date.
+    fn recent_captions(&self, here: &[EntryId], changed_from: YearsBp, out: &mut Vec<Caption>) {
+        let (chron, regions, age) = (self.chron, self.regions, self.age);
+        let s_age = years_to_slider(age);
+        // Only since the next older stop: a long jump forward crosses whole eras.
+        let crossed = |e: &Entry| {
+            e.game_age.0 >= age.0
+                && e.game_age.0 < changed_from.0
+                && e.game_age.0 < self.next_older.0
+        };
+        // A civilization only while it lasts.
+        let current = |id: EntryId| {
+            chron.get(id).kind != EntryKind::Civilization || span_of(chron, id).covers(age)
+        };
+        let mut rest: Vec<(bool, EntryId)> = here
+            .iter()
+            .copied()
+            .filter(|id| out.iter().all(|c| c.entry() != Some(*id)))
+            .filter(|&id| current(id) && !self.came_and_went(id))
+            .filter_map(|id| {
+                let e = chron.get(id);
+                let windowed = e.game_age.0 >= age.0
+                    && years_to_slider(e.game_age) - s_age <= CAPTION_WINDOW_S;
+                (windowed || crossed(e)).then_some((crossed(e), id))
             })
             .collect();
-        let (lat, lon) = crate::geo::geo_to_latlon(geo);
-        let wall = input
-            .wall
-            .and_then(|w| lines::near(w, [lat, lon], age, lines::CAPTION_RADIUS_M));
-        if let Some((look, d)) = wall {
-            near.push((
-                d,
-                Caption {
-                    subject: Subject::Landmark(look.landmark_id(), look.code()),
-                    wording: Wording::Entry,
-                    text: lines::caption_text(&look),
-                },
-            ));
-        }
-        let canal = input.canals.and_then(|c| {
-            crate::landmarks::canals::near(
-                c,
-                [lat, lon],
-                age,
-                crate::landmarks::canals::CAPTION_RADIUS_M,
-            )
+        let area = |id: EntryId| {
+            regions
+                .id(&chron.get(id).polygon)
+                .map_or(f64::INFINITY, |r| regions.area_km2(r))
+        };
+        rest.sort_by(|(ca, a), (cb, b)| {
+            let (ea, eb) = (chron.get(*a), chron.get(*b));
+            cb.cmp(ca)
+                .then(area(*a).total_cmp(&area(*b)))
+                .then(kind_rank(ea.kind).cmp(&kind_rank(eb.kind)))
+                .then((ea.game_age.0 - age.0).total_cmp(&(eb.game_age.0 - age.0)))
+                .then(a.cmp(b))
         });
-        if let Some((canal, text, d)) = canal {
-            near.push((
-                d,
-                Caption {
-                    subject: Subject::Landmark(
-                        canal.id.as_str(),
-                        crate::landmarks::canals::caption_code(&text),
-                    ),
-                    wording: Wording::Entry,
-                    text,
-                },
-            ));
-        }
-        // Ground marks (the Nazca lines) caption within their own reach of the nearest mark.
-        let marks = crate::landmarks::marks::near(
-            [lat, lon],
-            age,
-            crate::landmarks::marks::CAPTION_RADIUS_M,
+        out.extend(
+            rest.into_iter()
+                .map(|(_, id)| self.caption(id, Wording::Entry)),
         );
-        if let Some((site, text, d)) = marks {
-            near.push((
-                d,
-                Caption {
-                    subject: Subject::Landmark(
-                        site.id.as_str(),
-                        crate::landmarks::canals::caption_code(&text),
-                    ),
-                    wording: Wording::Entry,
-                    text,
-                },
-            ));
-        }
-        near.sort_by(|a, b| a.0.total_cmp(&b.0));
-        out.extend(near.into_iter().map(|(_, c)| c));
     }
-    out
+}
+
+/// The landmarks' captions near the fly, nearest first. The Great Wall, a line rather than a
+/// footprint, captions within its own reach of the nearest stretch, in the look there; ground
+/// marks (the Nazca lines) within theirs of the nearest mark.
+fn landmark_captions(input: &CaptionInput) -> Vec<Caption> {
+    use crate::landmarks::{canals, lines, marks};
+    let (geo, age) = (input.geo, input.age);
+    let mut near: Vec<(f64, Caption)> = crate::landmarks::near(geo, age)
+        .into_iter()
+        .map(|n| {
+            let caption = Caption {
+                subject: Subject::Landmark(n.entry.id.as_str(), n.stage),
+                wording: Wording::Entry,
+                text: crate::landmarks::caption_text(n.entry, &n.entry.stages[n.stage]),
+            };
+            (n.distance_m, caption)
+        })
+        .collect();
+    let (lat, lon) = crate::geo::geo_to_latlon(geo);
+    let wall = input
+        .wall
+        .and_then(|w| lines::near(w, [lat, lon], age, lines::CAPTION_RADIUS_M));
+    if let Some((look, d)) = wall {
+        near.push((
+            d,
+            Caption {
+                subject: Subject::Landmark(look.landmark_id(), look.code()),
+                wording: Wording::Entry,
+                text: lines::caption_text(&look),
+            },
+        ));
+    }
+    let canal = input
+        .canals
+        .and_then(|c| canals::near(c, [lat, lon], age, canals::CAPTION_RADIUS_M));
+    if let Some((canal, text, d)) = canal {
+        near.push((d, landmark_caption(canal.id.as_str(), text)));
+    }
+    if let Some((site, text, d)) = marks::near([lat, lon], age, marks::CAPTION_RADIUS_M) {
+        near.push((d, landmark_caption(site.id.as_str(), text)));
+    }
+    near.sort_by(|a, b| a.0.total_cmp(&b.0));
+    near.into_iter().map(|(_, c)| c).collect()
+}
+
+/// A canal's or ground mark's caption, coded by its text.
+fn landmark_caption(id: &'static str, text: String) -> Caption {
+    Caption {
+        subject: Subject::Landmark(id, crate::landmarks::canals::caption_code(&text)),
+        wording: Wording::Entry,
+        text,
+    }
 }
 
 /// One frame of D5: what the caption line should do, and the state for the next frame (see the

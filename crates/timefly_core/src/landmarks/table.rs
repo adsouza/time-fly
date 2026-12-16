@@ -323,124 +323,9 @@ impl Table {
     fn validate(&self, generic: bool) -> Result<(), TableError> {
         let mut ids = HashSet::new();
         for e in &self.entries {
-            let bad = |why| Err(TableError::Entry(e.id.clone(), why));
-            if e.id.is_empty()
-                || !e
-                    .id
-                    .bytes()
-                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
-            {
-                return bad("id must be lowercase letters, digits and hyphens");
-            }
-            if !ids.insert(e.id.as_str()) {
-                return bad("duplicate id");
-            }
-            if generic {
-                if e.rank != GENERIC_RANK {
-                    return bad("a generic entry's rank must be 0");
-                }
-            } else if !(1..=MAX_RANK).contains(&e.rank) {
-                return bad("rank outside the catalog");
-            }
-            if e.outside_city && (generic || e.part_of.is_some()) {
-                return bad("only independent catalog landmarks can have a navigation marker");
-            }
-            let expected_tier = if detailed_rank(e.rank) { 1 } else { 2 };
-            if e.tier != expected_tier {
-                return bad("tier must be 1 for ranks 1-79 and 92-99 and 2 otherwise (ruling L1)");
-            }
-            let [lat, lon] = e.anchor;
-            if !(lat.abs() <= 90.0 && lon.abs() <= 180.0) {
-                return bad("anchor out of range");
-            }
-            let [l, w] = e.footprint.rect;
-            if !(l > 0.0 && w > 0.0 && l.is_finite() && w.is_finite()) {
-                return bad("footprint must have positive sizes");
-            }
-            if let Some([cl, cw]) = e.footprint.clear_m
-                && !(cl > 0.0 && cw > 0.0 && cl <= l && cw <= w)
-            {
-                return bad("cleared ground must be positive and within the footprint");
-            }
-            if e.footprint
-                .spots_m
-                .iter()
-                .chain(e.stages.iter().filter_map(|s| s.spots_m.as_ref()))
-                .any(|spots| {
-                    spots.is_empty()
-                        || spots.iter().any(|&[a, c, r]| {
-                            !(r > 0.0 && a.abs() <= l / 2.0 && c.abs() <= w / 2.0)
-                        })
-                })
-            {
-                return bad("cleared spots must have a radius and lie within the footprint");
-            }
-            if !(0.0..=500.0).contains(&e.ground.cut_m)
-                || e.ground.cut_m > 0.0
-                    && (e.ground.height_m.is_some() || e.ground.kind != GroundKind::Pad)
-            {
-                return bad("a cut needs a local pad and a depth from 0 to 500 metres");
-            }
-            if !(e.ground.shoulder_m >= 0.0 && e.ground.shoulder_m.is_finite()) {
-                return bad("shoulder must be finite and not negative");
-            }
-            if e.ground.kind == GroundKind::Fixed && !e.ground.height_m.is_some_and(f64::is_finite)
-            {
-                return bad("fixed ground needs its height");
-            }
-            if e.stages.is_empty() {
-                return bad("no stages");
-            }
-            if let Some(p) = &e.precinct {
-                let [lat, lon] = p.anchor;
-                let [l, w] = p.rect;
-                if !(lat.abs() <= 90.0 && lon.abs() <= 180.0) {
-                    return bad("precinct anchor out of range");
-                }
-                if !(l > 0.0 && w > 0.0 && l.is_finite() && w.is_finite()) {
-                    return bad("precinct must have positive sizes");
-                }
-                if p.sources.iter().all(|src| src.trim().is_empty()) {
-                    return bad("the precinct cites no source");
-                }
-            }
-            if let Some(r) = &e.relief {
-                if r.knobs_m.is_empty() || r.knobs_m.len() > MAX_RELIEF_KNOBS {
-                    return bad("relief must hold 1 to 160 knobs");
-                }
-                if r.sources.iter().all(|src| src.trim().is_empty()) {
-                    return bad("the relief cites no source");
-                }
-                let [lo, hi] = RELIEF_RADIUS_M;
-                if !r.knobs_m.iter().all(|&[east, north, top, radius]| {
-                    east.hypot(north) <= RELIEF_REACH_M
-                        && top.is_finite()
-                        && top.abs() < 9000.0
-                        && (lo..=hi).contains(&radius)
-                }) {
-                    return bad("a relief knob lies too far, or its top or radius is out of range");
-                }
-            }
-            for (i, s) in e.stages.iter().enumerate() {
-                if s.from < OLDEST_YEAR {
-                    return bad("a stage starts before 12 ka");
-                }
-                if s.from > CalendarYear::PRESENT {
-                    return bad("a stage starts after the present");
-                }
-                if i > 0 && s.from <= e.stages[i - 1].from {
-                    return bad("stages out of date order");
-                }
-                if s.sources.iter().all(|src| src.trim().is_empty()) {
-                    return bad("a stage cites no source");
-                }
-                if s.caption.is_empty() {
-                    return bad("a stage needs a caption");
-                }
-                if s.top_m.is_some_and(|t| !(t > 0.0 && t.is_finite())) {
-                    return bad("a stage's top must be positive");
-                }
-            }
+            let fresh = ids.insert(e.id.as_str());
+            e.check(generic, fresh)
+                .map_err(|why| TableError::Entry(e.id.clone(), why))?;
         }
         for e in &self.entries {
             let Some(whole) = &e.part_of else { continue };
@@ -456,6 +341,178 @@ impl Table {
         }
         Ok(())
     }
+}
+
+/// Whether a latitude and longitude lie on the globe.
+fn on_globe([lat, lon]: [f64; 2]) -> bool {
+    lat.abs() <= 90.0 && lon.abs() <= 180.0
+}
+
+/// Whether a rectangle's sizes are finite and positive.
+fn positive([l, w]: [f64; 2]) -> bool {
+    l > 0.0 && w > 0.0 && l.is_finite() && w.is_finite()
+}
+
+/// Whether any source is cited.
+fn cited(sources: &[String]) -> bool {
+    !sources.iter().all(|src| src.trim().is_empty())
+}
+
+impl Entry {
+    /// D1's rules for one entry (`fresh`: its id is not taken), in order; the first broken
+    /// rule's reason.
+    fn check(&self, generic: bool, fresh: bool) -> Result<(), &'static str> {
+        if self.id.is_empty()
+            || !self
+                .id
+                .bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+        {
+            return Err("id must be lowercase letters, digits and hyphens");
+        }
+        if !fresh {
+            return Err("duplicate id");
+        }
+        self.check_rank(generic)?;
+        self.check_place()?;
+        self.check_ground()?;
+        if self.stages.is_empty() {
+            return Err("no stages");
+        }
+        if let Some(p) = &self.precinct {
+            p.check()?;
+        }
+        if let Some(r) = &self.relief {
+            r.check()?;
+        }
+        check_stages(&self.stages)
+    }
+
+    fn check_rank(&self, generic: bool) -> Result<(), &'static str> {
+        if generic {
+            if self.rank != GENERIC_RANK {
+                return Err("a generic entry's rank must be 0");
+            }
+        } else if !(1..=MAX_RANK).contains(&self.rank) {
+            return Err("rank outside the catalog");
+        }
+        if self.outside_city && (generic || self.part_of.is_some()) {
+            return Err("only independent catalog landmarks can have a navigation marker");
+        }
+        let expected_tier = if detailed_rank(self.rank) { 1 } else { 2 };
+        if self.tier != expected_tier {
+            return Err("tier must be 1 for ranks 1-79 and 92-99 and 2 otherwise (ruling L1)");
+        }
+        Ok(())
+    }
+
+    /// The anchor, footprint, cleared ground and cleared spots.
+    fn check_place(&self) -> Result<(), &'static str> {
+        if !on_globe(self.anchor) {
+            return Err("anchor out of range");
+        }
+        let [l, w] = self.footprint.rect;
+        if !positive([l, w]) {
+            return Err("footprint must have positive sizes");
+        }
+        if let Some([cl, cw]) = self.footprint.clear_m
+            && !(cl > 0.0 && cw > 0.0 && cl <= l && cw <= w)
+        {
+            return Err("cleared ground must be positive and within the footprint");
+        }
+        if self
+            .footprint
+            .spots_m
+            .iter()
+            .chain(self.stages.iter().filter_map(|s| s.spots_m.as_ref()))
+            .any(|spots| {
+                spots.is_empty()
+                    || spots
+                        .iter()
+                        .any(|&[a, c, r]| !(r > 0.0 && a.abs() <= l / 2.0 && c.abs() <= w / 2.0))
+            })
+        {
+            return Err("cleared spots must have a radius and lie within the footprint");
+        }
+        Ok(())
+    }
+
+    fn check_ground(&self) -> Result<(), &'static str> {
+        let g = &self.ground;
+        if !(0.0..=500.0).contains(&g.cut_m)
+            || g.cut_m > 0.0 && (g.height_m.is_some() || g.kind != GroundKind::Pad)
+        {
+            return Err("a cut needs a local pad and a depth from 0 to 500 metres");
+        }
+        if !(g.shoulder_m >= 0.0 && g.shoulder_m.is_finite()) {
+            return Err("shoulder must be finite and not negative");
+        }
+        if g.kind == GroundKind::Fixed && !g.height_m.is_some_and(f64::is_finite) {
+            return Err("fixed ground needs its height");
+        }
+        Ok(())
+    }
+}
+
+impl Precinct {
+    fn check(&self) -> Result<(), &'static str> {
+        if !on_globe(self.anchor) {
+            return Err("precinct anchor out of range");
+        }
+        if !positive(self.rect) {
+            return Err("precinct must have positive sizes");
+        }
+        if !cited(&self.sources) {
+            return Err("the precinct cites no source");
+        }
+        Ok(())
+    }
+}
+
+impl Relief {
+    fn check(&self) -> Result<(), &'static str> {
+        if self.knobs_m.is_empty() || self.knobs_m.len() > MAX_RELIEF_KNOBS {
+            return Err("relief must hold 1 to 160 knobs");
+        }
+        if !cited(&self.sources) {
+            return Err("the relief cites no source");
+        }
+        let [lo, hi] = RELIEF_RADIUS_M;
+        if !self.knobs_m.iter().all(|&[east, north, top, radius]| {
+            east.hypot(north) <= RELIEF_REACH_M
+                && top.is_finite()
+                && top.abs() < 9000.0
+                && (lo..=hi).contains(&radius)
+        }) {
+            return Err("a relief knob lies too far, or its top or radius is out of range");
+        }
+        Ok(())
+    }
+}
+
+/// The stages: dated in order within the game's span, each cited and captioned.
+fn check_stages(stages: &[Stage]) -> Result<(), &'static str> {
+    for (i, s) in stages.iter().enumerate() {
+        if s.from < OLDEST_YEAR {
+            return Err("a stage starts before 12 ka");
+        }
+        if s.from > CalendarYear::PRESENT {
+            return Err("a stage starts after the present");
+        }
+        if i > 0 && s.from <= stages[i - 1].from {
+            return Err("stages out of date order");
+        }
+        if !cited(&s.sources) {
+            return Err("a stage cites no source");
+        }
+        if s.caption.is_empty() {
+            return Err("a stage needs a caption");
+        }
+        if s.top_m.is_some_and(|t| !(t > 0.0 && t.is_finite())) {
+            return Err("a stage's top must be positive");
+        }
+    }
+    Ok(())
 }
 
 /// The shipped table's text.
