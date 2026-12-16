@@ -245,7 +245,7 @@ fn toggle_minimap(keys: Option<Res<ButtonInput<Key>>>, mut shown: ResMut<Minimap
 fn update_minimap(
     (shown, motion, scene): (Res<MinimapShown>, Res<FlyMotion>, Option<Res<TerrainScene>>),
     mut images: ResMut<Assets<Image>>,
-    mut drawn: Local<Option<Arc<RegionGrid>>>,
+    mut drawn: Local<std::sync::Weak<RegionGrid>>,
     mut map: Single<&mut Node, (With<Minimap>, Without<MinimapDot>)>,
     mut block: Single<(&mut ImageNode, &mut UiTransform), With<MinimapBlock>>,
     mut dot: Single<&mut Node, (With<MinimapDot>, Without<Minimap>)>,
@@ -266,7 +266,7 @@ fn update_minimap(
         return;
     };
     let (image, transform) = &mut *block;
-    if drawn.as_ref().is_none_or(|d| !Arc::ptr_eq(d, &grid)) {
+    if !drawn.ptr_eq(&Arc::downgrade(&grid)) {
         image.image = images.add(Image::new(
             Extent3d {
                 width: TEXELS,
@@ -278,7 +278,7 @@ fn update_minimap(
             TextureFormat::Rgba8UnormSrgb,
             RenderAssetUsages::RENDER_WORLD,
         ));
-        *drawn = Some(grid);
+        *drawn = Arc::downgrade(&grid);
     }
     let yaw = fly.yaw();
     let turn = map_turn(yaw);

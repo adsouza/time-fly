@@ -10,7 +10,7 @@ use timefly_core::region::grid::RegionGrid;
 /// The colonies' spots in the current region (region-local m), worked out once per region.
 #[derive(Resource, Default)]
 pub(crate) struct Colonies {
-    grid: Option<std::sync::Arc<RegionGrid>>,
+    grid: Option<std::sync::Weak<RegionGrid>>,
     pub spots: Vec<DVec3>,
 }
 
@@ -36,12 +36,18 @@ pub(super) fn update(
     dins: Query<Entity, With<Din>>,
 ) {
     let Some(view) = view else {
+        if colonies.grid.is_some() {
+            *colonies = default();
+            for din in &dins {
+                commands.entity(din).despawn();
+            }
+        }
         return;
     };
     if colonies
         .grid
         .as_ref()
-        .is_some_and(|g| std::sync::Arc::ptr_eq(g, &view.grid))
+        .is_some_and(|g| g.ptr_eq(&std::sync::Arc::downgrade(&view.grid)))
     {
         return;
     }
@@ -49,7 +55,7 @@ pub(super) fn update(
     colonies.spots = colony_spots(&view.grid, &view.settings, top)
         .map(|(_, p)| p)
         .collect();
-    colonies.grid = Some(view.grid.clone());
+    colonies.grid = Some(std::sync::Arc::downgrade(&view.grid));
     for din in &dins {
         commands.entity(din).despawn();
     }

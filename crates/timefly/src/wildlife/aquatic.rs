@@ -480,14 +480,17 @@ pub fn submerged(animal: Animal, height: f64) -> f64 {
 /// centres. They are the same animals the pool draws when the camera comes near ([`nearby`]).
 #[derive(Resource, Default)]
 pub(crate) struct SeaSightings {
-    grid: Option<Arc<RegionGrid>>,
+    grid: Option<Weak<RegionGrid>>,
     tiles: HashMap<IVec2, Vec<(Encounter, f64)>>,
 }
 
 impl SeaSightings {
     /// Every animal sought so far on `grid`, with the water's level at its centre (m).
     pub fn on(&self, grid: &Arc<RegionGrid>) -> impl Iterator<Item = &(Encounter, f64)> {
-        let shown = self.grid.as_ref().is_some_and(|g| Arc::ptr_eq(g, grid));
+        let shown = self
+            .grid
+            .as_ref()
+            .is_some_and(|g| g.ptr_eq(&Arc::downgrade(grid)));
         self.tiles.values().filter(move |_| shown).flatten()
     }
 }
@@ -510,11 +513,18 @@ fn seek(
         .zip(ships.grid())
         .filter(|(v, g)| Arc::ptr_eq(g, &v.grid))
     else {
+        if seen.grid.is_some() {
+            *seen = default();
+        }
         return;
     };
-    if !seen.grid.as_ref().is_some_and(|g| Arc::ptr_eq(g, grid)) {
+    if seen
+        .grid
+        .as_ref()
+        .is_none_or(|g| !g.ptr_eq(&Arc::downgrade(grid)))
+    {
         seen.tiles.clear();
-        seen.grid = Some(grid.clone());
+        seen.grid = Some(Arc::downgrade(grid));
     }
     let Some(HydroStatus::Ready(era)) = hydro.as_deref().map(|h| h.status(grid.spec.snapshot))
     else {

@@ -539,7 +539,7 @@ pub(super) fn preload(
 pub(super) struct Sensing {
     last: Option<(f64, DVec3)>,
     speed_mps: f32,
-    boulders: Option<(Arc<RegionGrid>, Vec<DVec2>)>,
+    boulders: Option<(std::sync::Weak<RegionGrid>, Vec<DVec2>)>,
 }
 
 pub(super) fn sense(
@@ -553,7 +553,7 @@ pub(super) fn sense(
 ) {
     // Off (or on the globe): nothing to survey, and every bed fades out.
     let Some(view) = view.filter(|_| sound.is_none_or(|s| s.ambient)) else {
-        sensing.last = None;
+        *sensing = Sensing::default();
         mix.0.clear();
         return;
     };
@@ -575,7 +575,7 @@ pub(super) fn sense(
     let fresh = sensing
         .boulders
         .as_ref()
-        .is_none_or(|(g, _)| !Arc::ptr_eq(g, grid));
+        .is_none_or(|(g, _)| !g.ptr_eq(&Arc::downgrade(grid)));
     if fresh {
         let basis = region
             .as_ref()
@@ -588,7 +588,7 @@ pub(super) fn sense(
                 .map(|(x, z)| DVec2::new(x, z))
                 .collect()
         });
-        sensing.boulders = Some((grid.clone(), boulders));
+        sensing.boulders = Some((Arc::downgrade(grid), boulders));
     }
     let boulders = sensing.boulders.as_ref().map_or(&[][..], |(_, b)| b);
     let ground = timefly_core::terrain::blended_height_m(grid, at.x, at.z);
