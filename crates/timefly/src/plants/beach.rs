@@ -10,6 +10,7 @@ use bevy::{
 };
 use std::sync::{Arc, Weak};
 use timefly_core::{
+    deep_time::YearsBp,
     region::grid::RegionGrid,
     terrain::{blended_water, drawn_ground_m},
     vegetation::place::beach_sand,
@@ -141,8 +142,8 @@ impl Patch {
         }
         self.grid = Arc::downgrade(&v.grid);
         self.cell = cell;
-        let age = v.grid.spec.snapshot.0;
-        self.items = if age > 500e6 {
+        let age = v.grid.spec.snapshot;
+        self.items = if age.0 > 500e6 {
             Default::default()
         } else {
             items_round(v, cell, age)
@@ -152,7 +153,7 @@ impl Patch {
 
 /// The details of the cells round `cell`: three whole cells beyond it cover the entire fade
 /// radius.
-fn items_round(v: &PlantView, cell: IVec2, age: f64) -> [Vec<Item>; 3] {
+fn items_round(v: &PlantView, cell: IVec2, age: YearsBp) -> [Vec<Item>; 3] {
     let mut items: [Vec<Item>; 3] = Default::default();
     for dz in -3..=3 {
         for dx in -3..=3 {
@@ -165,7 +166,7 @@ fn items_round(v: &PlantView, cell: IVec2, age: f64) -> [Vec<Item>; 3] {
 }
 
 /// The detail in cell `c` (its kind and placing), if one lies on dry, level beach sand there.
-fn item_in(v: &PlantView, c: IVec2, age: f64) -> Option<(usize, Item)> {
+fn item_in(v: &PlantView, c: IVec2, age: YearsBp) -> Option<(usize, Item)> {
     let mut random = cell_random(c);
     let x = (f64::from(c.x) + random()) * 3.;
     let z = (f64::from(c.y) + random()) * 3.;
@@ -207,8 +208,8 @@ fn cell_random(c: IVec2) -> impl FnMut() -> f64 {
 
 /// The detail a `roll` (0..1) gives: a crab (2) from the Cretaceous on, else a pale or a pink
 /// shell (0, 1).
-fn kind_of(roll: f64, age: f64) -> usize {
-    if roll < 0.14 && age <= 150e6 {
+fn kind_of(roll: f64, age: YearsBp) -> usize {
+    if roll < 0.14 && age.0 <= 150e6 {
         2
     } else if roll < 0.46 {
         1
@@ -271,10 +272,10 @@ mod tests {
 
     #[test]
     fn crabs_scuttle_only_from_the_cretaceous_on() {
-        assert_eq!(kind_of(0.1, 100e6), 2);
-        assert_eq!(kind_of(0.1, 200e6), 1);
-        assert_eq!(kind_of(0.3, 100e6), 1);
-        assert_eq!(kind_of(0.5, 100e6), 0);
+        assert_eq!(kind_of(0.1, YearsBp(100e6)), 2);
+        assert_eq!(kind_of(0.1, YearsBp(200e6)), 1);
+        assert_eq!(kind_of(0.3, YearsBp(100e6)), 1);
+        assert_eq!(kind_of(0.5, YearsBp(100e6)), 0);
     }
 
     #[test]

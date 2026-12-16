@@ -473,6 +473,7 @@ fn request_screenshot(world: &mut World, target: &Handle<Image>, slot: &Arc<Mute
 }
 
 /// The grid in the `.tfgrid` file at `path`.
+#[tracing::instrument(level = "debug")]
 fn read_grid(path: &std::path::Path) -> Result<Arc<Grid>, String> {
     let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
     read_tfgrid(&bytes)
@@ -509,6 +510,7 @@ fn read_climate(
 }
 
 /// The climate manifest under `root`.
+#[tracing::instrument(level = "debug")]
 fn read_climate_manifest(root: &std::path::Path) -> Result<ClimateManifest, String> {
     let manifest_path = root.join(CLIMATE_MANIFEST_PATH);
     let bytes =
@@ -551,6 +553,7 @@ fn preload_clip_tiles(world: &mut World, asset_root: &std::path::Path, eye: Vec3
 
 /// Reads tile `key` into `cache` unless it is there already (`keys` are the shot's tiles, which
 /// the cache keeps).
+#[tracing::instrument(level = "debug", skip(cache, manifest, keys))]
 fn preload_tile(
     cache: &mut TileCache,
     asset_root: &std::path::Path,
