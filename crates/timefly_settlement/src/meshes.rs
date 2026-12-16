@@ -267,40 +267,40 @@ pub struct Eaves {
     pub underside: f32,
 }
 
-/// The eaves of mesh `mesh` (an index in [`MESHES`]), read off the regional form's mesh itself
-/// so its colliders follow what is drawn: `None` for the other forms, and where the walls reach
-/// the footprint's edges or something stands beyond them on the ground.
+/// The eaves of mesh `mesh` (an index in [`MESHES`]), read off the form's mesh itself so its
+/// colliders follow what is drawn: a regional form's, or a kit family's house whose roof
+/// overhangs its walls (the gabled, thatched and round houses). `None` for the other forms and
+/// the measured wings, and where the walls reach the footprint's edges or something stands
+/// beyond them on the ground.
 pub fn eaves(mesh: u16) -> Option<Eaves> {
     static EAVES: std::sync::OnceLock<Vec<Option<Eaves>>> = std::sync::OnceLock::new();
-    let regional = BASE_MESHES.len()..usize::from(LOW_RISE_MESH);
     EAVES
         .get_or_init(|| {
-            Design::ALL
+            form_meshes()
                 .iter()
-                .map(|&design| eaves_of(&regional::mesh(design)))
+                .take(usize::from(LOW_RISE_MESH))
+                .map(eaves_of)
                 .collect()
         })
-        .get(usize::from(mesh).checked_sub(regional.start)?)
+        .get(usize::from(mesh))
         .copied()
         .flatten()
 }
 
-/// The solids of mesh `mesh` (an index in [`MESHES`]) when it is a regional form the fly can
-/// pass into or through between its parts ([`regional::open_solids`]), for its colliders.
+/// The solids of mesh `mesh` (an index in [`MESHES`]) when it is a form the fly can pass into
+/// or through between its parts: the porch house's veranda ([`porch_solids`]) or a regional
+/// form's ([`regional::open_solids`]), for its colliders.
 pub fn open_solids(mesh: u16) -> Option<&'static [Solid]> {
     static SOLIDS: std::sync::OnceLock<Vec<Option<Vec<Solid>>>> = std::sync::OnceLock::new();
-    let regional = BASE_MESHES.len()..usize::from(LOW_RISE_MESH);
-    if !regional.contains(&usize::from(mesh)) {
-        return None;
-    }
     SOLIDS
         .get_or_init(|| {
-            Design::ALL
+            let base = BASE_MESHES
                 .iter()
-                .map(|&d| regional::open_solids(d))
+                .map(|&name| (name == "porch_house").then(porch_solids));
+            base.chain(Design::ALL.iter().map(|&d| regional::open_solids(d)))
                 .collect()
         })
-        .get(usize::from(mesh) - regional.start)?
+        .get(usize::from(mesh))?
         .as_deref()
 }
 
@@ -878,6 +878,30 @@ const PORCH_DEPTH: f32 = 0.2;
 const PORCH_DECK: f32 = 0.03;
 const PORCH_POST: f32 = 0.035;
 const PORCH_POSTS: usize = 4;
+
+/// The porch house's solids, for its colliders: the house behind the porch up into its roof,
+/// the deck, the posts, and the roof over the whole footprint from the eaves' underside, so
+/// the fly passes between the posts and reaches the front wall.
+fn porch_solids() -> Vec<Solid> {
+    let w = 0.5 - ROOF_OVERHANG;
+    let wf = w - PORCH_DEPTH;
+    let edge = 0.5 - PORCH_POST;
+    let h = PORCH_POST / 2.0;
+    let mut s = vec![
+        Solid::new([0.0, (wf - w) / 2.0], [w, (wf + w) / 2.0], [0.0, 1.0]),
+        Solid::new(
+            [0.0, (wf - ROOF_EMBED + edge) / 2.0],
+            [w, (edge - wf + ROOF_EMBED) / 2.0],
+            [0.0, PORCH_DECK],
+        ),
+        Solid::new([0.0; 2], [0.5; 2], [GABLED_EAVES - TILE_THICK, 1.0]),
+    ];
+    for k in 0..PORCH_POSTS {
+        let x = -w + h + (2.0 * (w - h)) * k as f32 / (PORCH_POSTS - 1) as f32;
+        s.push(Solid::new([x, edge - 1.5 * h], [h; 2], [0.0, 1.0]));
+    }
+    s
+}
 
 /// The porch house: the gabled house with its front wall set back [`PORCH_DEPTH`] behind a
 /// veranda under the eaves, on posts (a present-day suburb's front porch; a Chinese hall's
@@ -1757,12 +1781,13 @@ mod tests {
     #[test]
     fn open_forms_solids_hold_all_they_draw() {
         let mut forms = 0;
-        for &design in Design::ALL {
-            let Some(solids) = open_solids(regional_index(design)) else {
+        for (i, mesh) in form_meshes().iter().enumerate() {
+            let Some(solids) = open_solids(i as u16) else {
                 continue;
             };
+            let design = MESHES[i];
             forms += 1;
-            for v in attribute3(&regional::mesh(design), Mesh::ATTRIBUTE_POSITION) {
+            for v in attribute3(mesh, Mesh::ATTRIBUTE_POSITION) {
                 let held = solids.iter().any(|s| {
                     let (sin, cos) = s.turn.sin_cos();
                     let [dx, dz] = [v.x - s.centre[0], v.z - s.centre[1]];
@@ -1774,7 +1799,7 @@ mod tests {
                 assert!(held, "{design:?}: {v:?} outside its solids");
             }
         }
-        assert_eq!(forms, 6);
+        assert_eq!(forms, 7);
     }
 
     fn triangles(mesh: &Mesh) -> Vec<[usize; 3]> {
