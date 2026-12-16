@@ -456,6 +456,7 @@ fn styles() -> impl Strategy<Value = Style> {
         Just(Style::TempleTown),
         Just(Style::Malagasy),
         Just(Style::Kampong),
+        Just(Style::Homesteads),
     ]
 }
 
@@ -5026,4 +5027,91 @@ fn southeast_asia_builds_kampongs_and_shophouses_not_courtyard_blocks() {
     let later = at(1929);
     assert!(count(&later, FORM_HOUSE, MATERIAL_REED) > 30);
     assert!(count(&later, FORM_HOUSE, MATERIAL_MUD_BRICK) > 30);
+}
+
+/// Africa south of the Sahara fell back to the grid of Harappan courtyard blocks for its towns
+/// and to rows of plots for its villages (owner's ruling, 2026-12-16: fix every such region).
+/// Its sites are now homesteads of round houses and a granary round a yard; square houses and
+/// iron come in from 1900; the towns of West Africa and the Sahel are modern from 1950.
+#[test]
+fn africa_builds_homesteads_not_courtyard_blocks() {
+    use super::africa::{ETHIOPIAN_FAMILY, FOREST_FAMILY, ROUND_FAMILY};
+    use super::architecture::regional_layout;
+    use super::layout::{MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MATERIAL_REED};
+    let places = [
+        (0.31, 32.58),  // Kampala (Buganda)
+        (9.03, 38.74),  // Addis Ababa
+        (12.61, 37.47), // Gondar
+        (-6.27, 14.25), // Mbanza Kongo
+        (-8.9, 25.0),   // the Luba heartland
+        (-28.5, 31.0),  // Zululand
+        (-17.8, 31.05), // Harare
+        (6.69, -1.62),  // Kumasi
+        (12.0, 8.5),    // Kano
+        (13.51, 2.11),  // Niamey
+        (12.65, -8.0),  // Bamako
+    ];
+    for (lat, lon) in places {
+        let here = latlon_to_geo(lat, lon);
+        for tier in [Tier::Village, Tier::Town] {
+            for year in [1, 1026, 1526, 1776, 1857, 1929, 1991, 2026] {
+                let style = style_at(here, YearsBp::of_year(year), tier);
+                assert_ne!(style, Style::Grid, "{lat},{lon} {tier:?} {year}");
+            }
+        }
+        assert!(
+            matches!(
+                style_at(here, YearsBp::of_year(2026), Tier::Town),
+                Style::Modern | Style::Metro
+            ),
+            "{lat},{lon}"
+        );
+    }
+    let kampala = latlon_to_geo(0.31, 32.58);
+    let family = |geo, year| {
+        coverage::family_at(
+            geo,
+            YearsBp::of_year(year),
+            Tier::Village,
+            Style::Homesteads,
+        )
+    };
+    assert_eq!(family(kampala, 1857), ROUND_FAMILY);
+    assert_eq!(family(latlon_to_geo(9.03, 38.74), 1857), ETHIOPIAN_FAMILY);
+    assert_eq!(family(latlon_to_geo(-6.27, 14.25), 1776), FOREST_FAMILY);
+    let mut site = a_site(Tier::Town, 5, 240, false);
+    site.centre = geo_to_render(kampala);
+    site.style = Style::Homesteads;
+    let count = |l: &Layout, form, material| {
+        l.buildings
+            .iter()
+            .filter(|b| b.form == form && b.material == material)
+            .count()
+    };
+    let at = |year| regional_layout(&site, YearsBp::of_year(year));
+    let old = at(1857);
+    assert_eq!(old.buildings.len(), 240);
+    assert!(
+        old.buildings.iter().all(|b| b.form == FORM_HOUSE),
+        "1857: round houses only"
+    );
+    // Every homestead has its granary: small round houses.
+    let granaries = old
+        .buildings
+        .iter()
+        .filter(|b| b.footprint.half[0] < 1.5)
+        .count();
+    assert!((40..90).contains(&granaries), "{granaries}");
+    let later = at(1929);
+    assert!(count(&later, FORM_SHELTER, MATERIAL_REED) > 30);
+    assert!(count(&later, FORM_HOUSE, MATERIAL_MUD_BRICK) > 60);
+    assert_eq!(count(&later, FORM_COURTYARD_HOUSE, MATERIAL_MONUMENT), 0);
+    site.tier = Tier::Village;
+    let now = regional_layout(&site, YearsBp::of_year(2026));
+    assert!(count(&now, FORM_COURTYARD_HOUSE, MATERIAL_MONUMENT) > 0);
+    assert!(
+        now.buildings
+            .iter()
+            .all(|b| b.form != FORM_COURTYARD_HOUSE || b.material == MATERIAL_MONUMENT)
+    );
 }

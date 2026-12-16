@@ -1798,6 +1798,180 @@
         "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press.",
         "Mornement, A. & Holloway, S. (2007). Corrugated Iron: Building on the Frontier. Frances Lincoln."
       ]
+    },
+    {
+      "id": "african-homestead",
+      "name": "African homesteads of round houses",
+      "cultures": [],
+      "era_bce": [3000, -2025],
+      "region": "Africa's savannas from Senegal to the Cape and the Great Lakes (settlement::africa), in place of the round-house family",
+      "climate": "savanna: a long dry season and summer rains",
+      "materials": {
+        "baked_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.0, 0.9, 0.8],
+          "roof_tint": [0.94, 0.92, 0.86],
+          "note": "A chief's or rich man's house: larger, its mud walls smoothed, burnished and painted, under a finer thatch."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.06, 0.84, 0.7],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Round houses of laterite mud or daub on a frame of poles, red-brown, under conical grass thatch; square houses of sun-dried brick under thatch from 1900."
+        },
+        "reed": {
+          "wall": "mud_plaster",
+          "roof": "roof_tile",
+          "wall_tint": [1.04, 0.86, 0.72],
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "Square houses of sun-dried brick or wattle and daub under corrugated iron, weathered grey (from 1900); the iron is drawn as the tile texture tinted dark grey."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [1.0, 0.96, 0.88],
+          "roof_tint": [0.86, 0.84, 0.82],
+          "note": "Houses of concrete block, rendered and painted, under flat roofs (from 1960)."
+        }
+      },
+      "forms": {
+        "house": "A round house: a wall of mud or daub under a conical thatch overhanging it; a granary is the same, small, raised a little off the ground.",
+        "shelter": "A square or rectangular house of sun-dried brick or wattle and daub under a gabled roof of thatch or iron (from 1900).",
+        "courtyard_house": "A house of concrete block under a flat roof (drawn as the flat-roofed house).",
+        "stepped": "Not drawn."
+      },
+      "meshes": {
+        "house": "round_house",
+        "shelter": "gabled_house",
+        "courtyard_house": "house"
+      },
+      "streets": "Homesteads of a family's houses and a granary round a swept yard, its gate on the path; the homesteads scattered among their fields, gardens and banana groves, closer together round the chief's or king's in a town.",
+      "not_yet_drawn": "The homestead's hedge or fence, the cattle byre, granaries on legs, Buganda's beehive houses thatched to the ground, the Ndebele's painted walls.",
+      "references": [
+        "Denyer, S. (1978). African Traditional Architecture. Heinemann.",
+        "Huffman, T. N. (2007). Handbook to the Iron Age. University of KwaZulu-Natal Press.",
+        "Reid, R. J. (2002). Political Power in Pre-Colonial Buganda: Economy, Society and Warfare in the Nineteenth Century. James Currey.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press.",
+        "Mornement, A. & Holloway, S. (2007). Corrugated Iron: Building on the Frontier. Frances Lincoln."
+      ]
+    },
+    {
+      "id": "ethiopian-highland",
+      "name": "Ethiopian highland tukuls",
+      "cultures": [],
+      "era_bce": [1000, -2025],
+      "region": "The Ethiopian and Eritrean highlands (settlement::africa)",
+      "climate": "the cool highlands above 1,800 m: summer rains, dry winters",
+      "materials": {
+        "baked_brick": {
+          "wall": "stone",
+          "roof": "thatch",
+          "wall_tint": [0.96, 0.9, 0.84],
+          "roof_tint": [0.92, 0.9, 0.84],
+          "note": "The better tukul of dry stone, plastered inside, under a steep conical thatch with a pot or cross on its peak (Tigray, Amhara)."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.02, 0.88, 0.76],
+          "roof_tint": [0.98, 0.96, 0.9],
+          "note": "The tukul: a round wall of wattle and daub or stone and mud on a ring of posts, under a steep conical thatch of grass."
+        },
+        "reed": {
+          "wall": "mud_plaster",
+          "roof": "roof_tile",
+          "wall_tint": [1.02, 0.9, 0.78],
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "The chika house: rectangular, of eucalyptus poles and daub (chika), under corrugated iron (Addis Ababa from the 1890s, everywhere after)."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [1.0, 0.96, 0.88],
+          "roof_tint": [0.86, 0.84, 0.82],
+          "note": "Houses of concrete block, rendered and painted, under flat roofs (from 1960)."
+        }
+      },
+      "forms": {
+        "house": "The round tukul under a steep conical thatch.",
+        "shelter": "A rectangular chika house of poles and daub under a gabled roof of thatch or iron.",
+        "courtyard_house": "A house of concrete block under a flat roof (drawn as the flat-roofed house).",
+        "stepped": "Not drawn."
+      },
+      "meshes": {
+        "house": "round_house",
+        "shelter": "gabled_house",
+        "courtyard_house": "house"
+      },
+      "streets": "Homesteads of tukuls fenced with euphorbia or stone among the teff fields, the round church in its grove of junipers on the hill; Gondar's castles and Lalibela's rock churches stand apart.",
+      "not_yet_drawn": "The round churches and their groves, Tigray's flat-roofed stone hidmo houses, the euphorbia hedges, Gondar's castles.",
+      "references": [
+        "Denyer, S. (1978). African Traditional Architecture. Heinemann.",
+        "Phillipson, D. W. (2009). Ancient Churches of Ethiopia. Yale University Press.",
+        "Pankhurst, R. (1990). A Social History of Ethiopia. Institute of Ethiopian Studies.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press.",
+        "Mornement, A. & Holloway, S. (2007). Corrugated Iron: Building on the Frontier. Frances Lincoln."
+      ]
+    },
+    {
+      "id": "african-forest",
+      "name": "African forest houses under gabled thatch",
+      "cultures": [],
+      "era_bce": [1000, -2025],
+      "region": "The Congo basin's forest and its southern fringe (Kongo, Kuba, Luba) and West Africa's forest from the Kru coast to the Niger delta (settlement::africa)",
+      "climate": "the rainforest and its fringe: rain most of the year",
+      "materials": {
+        "baked_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.04, 0.82, 0.66],
+          "roof_tint": [0.94, 0.92, 0.84],
+          "note": "The better house: in West Africa's forest a house of red mud round its courtyard, its walls carved and polished (Asante, Benin); in the Congo basin a chief's house of fine woven mats, under steep thatch."
+        },
+        "mud_brick": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [1.0, 0.94, 0.82],
+          "roof_tint": [0.94, 0.96, 0.86],
+          "note": "A rectangular house of palm-rib or bark walls, or wattle and daub, under a steep gabled thatch of palm leaves."
+        },
+        "reed": {
+          "wall": "mud_plaster",
+          "roof": "roof_tile",
+          "wall_tint": [1.04, 0.84, 0.7],
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "Rectangular houses of mud brick or wattle and daub under corrugated iron, weathered grey (from 1900)."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [1.0, 0.96, 0.88],
+          "roof_tint": [0.86, 0.84, 0.82],
+          "note": "Houses of concrete block, rendered and painted, under flat roofs (from 1960)."
+        }
+      },
+      "forms": {
+        "house": "A rectangular house under a steep gabled thatch.",
+        "shelter": "A rectangular house, under thatch or iron.",
+        "courtyard_house": "A house of concrete block under a flat roof (drawn as the flat-roofed house).",
+        "stepped": "Not drawn."
+      },
+      "meshes": {
+        "house": "gabled_house",
+        "shelter": "gabled_house",
+        "courtyard_house": "house"
+      },
+      "streets": "Homesteads of rectangular houses round their yards among the plantain and oil-palm groves; in West Africa's forest towns the compounds of red mud round courtyards along broad streets (Kumasi, Benin City, Ife).",
+      "not_yet_drawn": "The courtyard compounds' impluvia, the Kuba's patterned mat walls, Benin's palace walls, the street villages of the rainforest in two rows.",
+      "references": [
+        "Vansina, J. (1990). Paths in the Rainforests. University of Wisconsin Press.",
+        "Denyer, S. (1978). African Traditional Architecture. Heinemann.",
+        "Swithenbank, M. (1969). Ashanti Fetish Houses. Ghana Universities Press.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press.",
+        "Mornement, A. & Holloway, S. (2007). Corrugated Iron: Building on the Frontier. Frances Lincoln."
+      ]
     }
   ]
 }

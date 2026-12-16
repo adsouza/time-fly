@@ -458,6 +458,7 @@ pub fn regional_layout(site: &Site, age: YearsBp) -> Layout {
     super::south_asia::mix(site, age, &mut out);
     super::madagascar::mix(site, age, &mut out);
     super::southeast_asia::mix(site, age, &mut out);
+    super::africa::mix(site, age, &mut out);
     let Some(t) = tradition(site, age) else {
         return out;
     };

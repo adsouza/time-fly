@@ -219,6 +219,9 @@ pub const CULTURE_STYLES: &[(&str, Style)] = &[
     ("Al-Andalus", Style::Medina),
     ("Pueblo peoples", Style::Packed),
     ("Thirteen Colonies", Style::Colonial),
+    // Cape Town, Stellenbosch and Graaff-Reinet: gabled Cape Dutch houses on lots along
+    // grid streets round the church (Fransen & Cook 1980).
+    ("Cape Colony", Style::Colonial),
     ("Postclassic Maya", Style::Plaza),
     ("Aztecs", Style::Plaza),
     ("Nahua towns", Style::Plaza),
@@ -300,6 +303,10 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("great-lakes", METRO_FROM, true, Style::Metro),
     ("ethiopian-highlands", METRO_FROM, true, Style::Metro),
     ("central-africa", METRO_FROM, true, Style::Metro),
+    ("west-africa", METRO_FROM, true, Style::Metro),
+    ("sahel", METRO_FROM, true, Style::Metro),
+    ("western-sahel", METRO_FROM, true, Style::Metro),
+    ("nilo-saharan", METRO_FROM, true, Style::Metro),
     ("southern-cone", METRO_FROM, true, Style::Metro),
     ("isthmus", METRO_FROM, true, Style::Metro),
     ("sierra-nevada", METRO_FROM, true, Style::Metro),
@@ -336,6 +343,10 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("great-lakes", 76.0, true, Style::Modern),
     ("ethiopian-highlands", 76.0, true, Style::Modern),
     ("central-africa", 76.0, true, Style::Modern),
+    ("west-africa", 76.0, true, Style::Modern),
+    ("sahel", 76.0, true, Style::Modern),
+    ("western-sahel", 76.0, true, Style::Modern),
+    ("nilo-saharan", 76.0, true, Style::Modern),
     ("southern-cone", 76.0, true, Style::Modern),
     ("isthmus", 76.0, true, Style::Modern),
     ("sierra-nevada", 76.0, true, Style::Modern),
@@ -375,8 +386,22 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
 /// style, build in their own rather than the default [`Style::Grid`] (whose towns are the
 /// Harappan town's courtyard blocks): Southeast Asia's houses each on its own plot among
 /// gardens and fruit trees, along the rivers and canals (owner's ruling, 2026-12-16: fix every
-/// region whose towns fell back to the courtyard grid; [`super::southeast_asia`]).
-pub const REGION_DEFAULT_STYLES: &[(&str, Style)] = &[("southeast-asia", Style::Kampong)];
+/// region whose towns fell back to the courtyard grid; [`super::southeast_asia`]); Africa's
+/// homesteads south of the Sahara ([`super::africa`]); the Nubian Nile's mud-brick houses
+/// packed along lanes.
+pub const REGION_DEFAULT_STYLES: &[(&str, Style)] = &[
+    ("southeast-asia", Style::Kampong),
+    ("west-africa", Style::Homesteads),
+    ("sahel", Style::Homesteads),
+    ("western-sahel", Style::Homesteads),
+    ("east-africa", Style::Homesteads),
+    ("swahili-coast", Style::Homesteads),
+    ("great-lakes", Style::Homesteads),
+    ("ethiopian-highlands", Style::Homesteads),
+    ("central-africa", Style::Homesteads),
+    ("southern-africa", Style::Homesteads),
+    ("nilo-saharan", Style::Tell),
+];
 
 /// The [`REGION_DEFAULT_STYLES`] style of the first of `holding` that has one.
 fn region_default(regions: &Regions, holding: &[RegionId]) -> Option<Style> {

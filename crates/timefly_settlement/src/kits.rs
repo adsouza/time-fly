@@ -973,6 +973,39 @@ mod tests {
         }
     }
 
+    /// Africa's families draw no courtyard blocks: round houses (rectangular in the forest),
+    /// square houses under iron that reads grey, the Ethiopian better tukul of stone.
+    #[test]
+    fn africa_builds_its_own_houses() {
+        use timefly_core::settlement::africa::{ETHIOPIAN_FAMILY, FOREST_FAMILY, ROUND_FAMILY};
+        use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER};
+        let t = shipped_kits();
+        let family = |id| t.family(t.kits.for_family(id));
+        let mesh =
+            |id, form| crate::meshes::MESHES[usize::from(family(id).mesh(form, Climate::Warm))];
+        for id in [ROUND_FAMILY, ETHIOPIAN_FAMILY, FOREST_FAMILY] {
+            assert_eq!(family(id).id, id);
+            assert_eq!(mesh(id, FORM_COURTYARD_HOUSE), "house", "{id}");
+            assert_eq!(mesh(id, FORM_SHELTER), "gabled_house", "{id}");
+            let iron = family(id).material(MATERIAL_REED);
+            assert_eq!(iron.roof, Surface::RoofTile);
+            let grey = crate::textures::mean_linear(Surface::RoofTile, iron.roof_tint);
+            let srgb = |c: f32| 255.0 * bevy_color::Color::linear_rgb(c, c, c).to_srgba().red;
+            let rgb = [srgb(grey.x), srgb(grey.y), srgb(grey.z)];
+            assert!(
+                rgb.iter().all(|&c| (c - rgb[0]).abs() < 12.0),
+                "{id} {rgb:?}"
+            );
+        }
+        assert_eq!(mesh(ROUND_FAMILY, FORM_HOUSE), "round_house");
+        assert_eq!(mesh(ETHIOPIAN_FAMILY, FORM_HOUSE), "round_house");
+        assert_eq!(mesh(FOREST_FAMILY, FORM_HOUSE), "gabled_house");
+        assert_eq!(
+            family(ETHIOPIAN_FAMILY).material(MATERIAL_BAKED_BRICK).wall,
+            Surface::Stone
+        );
+    }
+
     /// Every family the coverage table names is built (Task 17 complete).
     #[test]
     fn every_coverage_family_is_built() {
