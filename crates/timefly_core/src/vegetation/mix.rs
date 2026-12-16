@@ -337,6 +337,28 @@ pub fn ground_factor(
     ground as f32 * riparian_gain
 }
 
+/// The biome whose leaf colour a gallery's own trees ([`gallery_trees`]) wear: the riparian
+/// green `terrain.wesl` paints the strip's canopy toward (TemperateBroadleaf's canopy).
+pub const GALLERY_BIOME: BiomeClass = BiomeClass::TemperateBroadleaf;
+
+/// The trees of a river's gallery strip where they differ from the land's (river heads, the
+/// bank trees that matched the scrub): in the Modern era's open biomes (savanna, steppe,
+/// Mediterranean, the deserts), a riverside wood of taller broadleaf trees, with raffia and
+/// oil palms along tropical streams and date palms in desert ones. Closed forests and the cold
+/// biomes keep their own trees.
+pub fn gallery_trees(era: VegetationEra, biome: BiomeClass) -> Option<&'static [MixEntry]> {
+    use BiomeClass::*;
+    if era != VegetationEra::Modern {
+        return None;
+    }
+    match effective_biome(era, biome) {
+        MonsoonSavanna => Some(tables::TROPICAL_GALLERY_TREES),
+        HotDesert => Some(tables::DESERT_GALLERY_TREES),
+        Mediterranean | Steppe | ColdDesert => Some(tables::GALLERY_TREES),
+        _ => None,
+    }
+}
+
 /// The mix tables (module docs). Deep eras see only `effective_biome`s: their steppe and
 /// savanna arms share the Mediterranean's and temperate broadleaf's tables.
 mod tables {
@@ -365,6 +387,15 @@ mod tables {
     /// Its oases: fan palms among the broadleaf trees.
     pub(super) const AMERICAN_OASIS_TREES: &[MixEntry] =
         &[e(Palm, 0.6, 6.0, 15.0), e(BroadleafTree, 0.4, 3.0, 8.0)];
+
+    /// A gallery strip's wood (`super::gallery_trees`): poplars, willows, ashes and planes.
+    pub(super) const GALLERY_TREES: &[MixEntry] = &[e(BroadleafTree, 1.0, 8.0, 22.0)];
+    /// Along a tropical stream: evergreen broadleaf trees taller than the savanna's, and palms.
+    pub(super) const TROPICAL_GALLERY_TREES: &[MixEntry] =
+        &[e(BroadleafTree, 0.75, 12.0, 28.0), e(Palm, 0.25, 8.0, 18.0)];
+    /// Along a desert stream: date palms among tamarisks and acacias.
+    pub(super) const DESERT_GALLERY_TREES: &[MixEntry] =
+        &[e(Palm, 0.6, 6.0, 18.0), e(BroadleafTree, 0.4, 4.0, 10.0)];
 
     // Shared ground covers before grass.
     const MOSS_WET: &[MixEntry] = &[e(Moss, 1.0, 0.02, 0.12)];

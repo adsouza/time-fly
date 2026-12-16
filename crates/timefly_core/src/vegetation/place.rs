@@ -22,15 +22,21 @@
 //!    parcel the terrain paint farms and enough elsewhere to keep `1 − clearing` of themselves
 //!    overall ([`clearing_factor`]; nothing taken where the land use is unknown, M5 Task 9).
 //!    On a river's gallery strip ([`gallery_of`], read from the drawn ribbon) they take the
-//!    riparian gain in every climate and the fields and most of the clearing leave them be.
+//!    riparian gain in every climate, trees keep at least a riverside wood's density
+//!    ([`GALLERY_TREE_PER_HA`]) times the gallery, and the fields and most of the clearing leave
+//!    them be.
 //! 3. **The kind** by its share, from another seed stream (in the Americas' hot deserts, where
-//!    the riparian byte reaches `OASIS_RIPARIAN`, the oasis trees: fan palms; ruling R9-2), and
+//!    the riparian byte reaches `OASIS_RIPARIAN`, the oasis trees: fan palms; ruling R9-2; on a
+//!    gallery strip in open land, with the gallery's chance, the riverside wood's
+//!    ([`gallery_trees`]), worn in the riparian green, [`GALLERY_BIOME`]), and
 //!    its height uniformly in the kind's range from a third (a barrel cactus's own range,
 //!    [`variant_height_m`], by the variant the plant draws; a Modern tree where the tree height
 //!    map knows its stand, round the stand's height, [`stand_heights`]); the yaw from a fourth.
 //! 4. **Water.** A point in drawn water (`blended_surface_m > blended_height_m + 0.05`) grows
 //!    nothing, nor does a point the swash washes over at the top of its waves
-//!    ([`swash_crest_m`] above 0), but for the shore plants below. Trees leave half their height plus two metres clear of the river bank.
+//!    ([`swash_crest_m`] above 0), but for the shore plants below. Trees leave half their height plus two metres clear of the river bank
+//!    (beside a creek at most two metres plus [`CREEK_CLEARANCE_PER_HALF_WIDTH`] times its
+//!    half-width).
 //!    Microbial mats and the early stalked plants grow only within [`SHORE_REACH_M`] of
 //!    drawn water ([`near_drawn_water`]). Modern bulrushes replace some ground cover on
 //!    gentle riverbanks and low lake margins.
@@ -79,7 +85,7 @@ use crate::terrain::strata::smoothstep_f32;
 use crate::terrain::swash::swash_crest_m;
 use crate::terrain::{
     LodSettings, WaterSample, blend_weight, blended_height_m, blended_surface_m, blended_water,
-    drawn_ground_m, taps,
+    drawn_ground_m, river_taps_near, taps,
 };
 use crate::vegetation::continent::Continent;
 use crate::vegetation::forests::{self, FOREST_COVER, FOREST_KIND};
@@ -88,12 +94,13 @@ use crate::vegetation::kinds::{PlantKind, SizeClass};
 use crate::vegetation::lattice::{LatticeCell, TileRect, lattice_cells, seed_unit};
 use crate::vegetation::mangroves;
 use crate::vegetation::mix::{
-    ClassMix, MANGROVES, MAPPED_TREE_PER_HA, MixEntry, ground_factor, oasis_trees, pick_by_leaf,
-    plant_mix, variant_height_m,
+    ClassMix, GALLERY_BIOME, MANGROVES, MAPPED_TREE_PER_HA, MixEntry, gallery_trees, ground_factor,
+    oasis_trees, pick_by_leaf, plant_mix, variant_height_m,
 };
 use crate::vegetation::params::{
-    GALLERY_FULL_HALF_WIDTH_M, GALLERY_HALF_WIDTH_CAP_M, GALLERY_HEAD_SHARE, GALLERY_REACH_M,
-    GALLERY_REACH_PER_HALF_WIDTH, MANGROVE_WATER_M, OASIS_RIPARIAN, RIPARIAN_GAIN,
+    CREEK_CLEARANCE_PER_HALF_WIDTH, GALLERY_FULL_HALF_WIDTH_M, GALLERY_HALF_WIDTH_CAP_M,
+    GALLERY_HEAD_SHARE, GALLERY_REACH_M, GALLERY_REACH_PER_HALF_WIDTH, GALLERY_TREE_PER_HA,
+    MANGROVE_WATER_M, OASIS_RIPARIAN, RIPARIAN_GAIN,
 };
 use crate::vegetation::tree_heights;
 use crate::voxel::RockFeature;
@@ -113,6 +120,7 @@ pub const STREAM_HEIGHT: u32 = 4;
 pub const STREAM_YAW: u32 = 5;
 const STREAM_BULRUSH: u32 = 6;
 const STREAM_MANGROVE: u32 = 7;
+const STREAM_GALLERY: u32 = 8;
 /// Where the tree height map knows a stand's height (its taller trees'), its trees stand this
 /// share of it, from the understorey's younger trees to a few emergents above it
 /// ([`stand_heights`]).
@@ -581,11 +589,13 @@ pub(crate) fn decide_cell(
     }
     let expected =
         ground.plant_factor() * f64::from(mix.per_ha) * cell.area_m2(class.cell_m()) / 1e4;
-    // The ground factor is at most the riparian gain's `1 + RIPARIAN_GAIN`: most cells of a
-    // sparse mix are decided before reading anything more.
-    if !exact_p && d.keep >= expected * f64::from(1.0 + RIPARIAN_GAIN) {
+    // The ground factor is at most the riparian gain's `1 + RIPARIAN_GAIN`, or a gallery's
+    // floor ([`gallery_floor`]) where a river's taps are near: most cells of a sparse mix are
+    // decided before reading anything more.
+    let floor = gallery_floor(class, mix.per_ha);
+    if !exact_p && let Some(p) = sparse_bound(grid, x, z, d.keep, expected, floor) {
         // `p` is then only bounded: at most this.
-        d.p = expected * f64::from(1.0 + RIPARIAN_GAIN);
+        d.p = p;
         return d;
     }
     // The ground rules.
@@ -623,7 +633,7 @@ pub(crate) fn decide_cell(
             biome,
         )
     };
-    let factor = gallery_factor(rule, riparian, gallery);
+    let factor = gallery_factor(rule, riparian, gallery, floor);
     d.p = expected
         * f64::from(factor)
         * clearing_factor(class, grid, x, z, slope, gallery)
@@ -631,17 +641,20 @@ pub(crate) fn decide_cell(
     if d.keep >= d.p {
         return d;
     }
-    // The kind, by its share (an oasis's own trees where they differ, ruling R9-2).
-    let entries = match oasis_trees(era, biome, continent) {
-        Some(oasis) if class == SizeClass::Tree && !mangrove && riparian >= OASIS_RIPARIAN => oasis,
-        _ => mix.entries,
+    // The kind, by its share (an oasis's own trees where they differ, ruling R9-2; on a
+    // gallery strip, by its share, the riverside wood's, in the riparian green).
+    let tree = class == SizeClass::Tree && !mangrove;
+    let (entries, riverside) = if tree {
+        tree_entries(era, biome, continent, mix.entries, riparian, gallery, seed)
+    } else {
+        (mix.entries, false)
     };
     let entry = &pick_entry(entries, seed_unit(seed, STREAM_KIND) as f32, mapped);
     d.kind = Some(entry.kind);
     // Water. Mangroves stand in the shallows on their stilt roots.
     let water = early_water.unwrap_or_else(|| blended_water(grid, x, z));
     let wet_m = if mangrove { MANGROVE_WATER_M } else { 0.0 } + DRAWN_WATER_M;
-    if water.ribbon_m >= 0.0 && water.level_m > height + wet_m {
+    if (water.ribbon_m >= 0.0 && water.level_m > height + wet_m) || in_creek(&water, mangrove) {
         d.in_water = true;
         return d;
     }
@@ -679,8 +692,8 @@ pub(crate) fn decide_cell(
     };
     d.kind = Some(kind);
     let height_m = lo + (hi - lo) * seed_unit(seed, STREAM_HEIGHT) as f32;
-    if class == SizeClass::Tree && !mangrove {
-        let clearance_m = 2.0 + 0.5 * height_m;
+    if tree {
+        let clearance_m = bank_clearance_m(height_m, water.half_width_m);
         let near = water.ribbon_m < RIBBON_NONE_M as f32
             && water.ribbon_m >= -clearance_m
             && water.thickness_m >= -clearance_m;
@@ -705,7 +718,7 @@ pub(crate) fn decide_cell(
         height_m,
         yaw,
         seed,
-        biome,
+        biome: if riverside { GALLERY_BIOME } else { biome },
         era,
     });
     d
@@ -796,19 +809,103 @@ fn woody_gallery(
 }
 
 /// A class's ground factor by `rule` at this riparian byte, raised on a gallery strip: the
-/// gallery's gain holds in every climate, and a dry bank keeps the larger of the two.
-fn gallery_factor(rule: impl Fn(f32) -> f32, riparian: f32, gallery: f32) -> f32 {
+/// gallery's gain holds in every climate, its trees keep at least `floor` ([`gallery_floor`])
+/// times the gallery, and a dry bank keeps the largest.
+fn gallery_factor(rule: impl Fn(f32) -> f32, riparian: f32, gallery: f32, floor: f32) -> f32 {
     let factor = rule(riparian);
     if gallery > 0.0 {
-        factor.max(rule(0.0) * (1.0 + RIPARIAN_GAIN * gallery))
+        let open = rule(0.0);
+        factor
+            .max(open * (1.0 + RIPARIAN_GAIN * gallery))
+            .max(open * floor * gallery)
     } else {
         factor
+    }
+}
+
+/// Where a sparse mix's cell is decided before the ground rules, the bound on its `p`: a `keep`
+/// at or over the riparian gain's `expected × (1 + RIPARIAN_GAIN)` keeps nothing unless a
+/// gallery's `floor` ([`gallery_floor`]) raises it, which it can only where a river's taps are
+/// near ([`river_taps_near`]). `None` where the rules must decide.
+fn sparse_bound(
+    grid: &RegionGrid,
+    x: f64,
+    z: f64,
+    keep: f64,
+    expected: f64,
+    floor: f32,
+) -> Option<f64> {
+    let bound = expected * f64::from(1.0 + RIPARIAN_GAIN);
+    let most = bound.max(expected * f64::from(floor));
+    if keep >= most {
+        Some(most)
+    } else if keep >= bound && !river_taps_near(grid, x, z) {
+        Some(bound)
+    } else {
+        None
+    }
+}
+
+/// A tree's entries (the mix's `entries` but where they differ) and whether it is a gallery's
+/// own: an American desert oasis's where the riparian byte reaches [`OASIS_RIPARIAN`] (ruling
+/// R9-2), else on a gallery strip, with the gallery's chance, the riverside wood's
+/// ([`gallery_trees`]).
+fn tree_entries(
+    era: VegetationEra,
+    biome: BiomeClass,
+    continent: Continent,
+    entries: &'static [MixEntry],
+    riparian: f32,
+    gallery: f32,
+    seed: u32,
+) -> (&'static [MixEntry], bool) {
+    if let Some(oasis) = oasis_trees(era, biome, continent)
+        && riparian >= OASIS_RIPARIAN
+    {
+        return (oasis, false);
+    }
+    match gallery_trees(era, biome) {
+        Some(wood) if seed_unit(seed, STREAM_GALLERY) < f64::from(gallery) => (wood, true),
+        _ => (entries, false),
+    }
+}
+
+/// How far (m) a tree of `height_m` keeps from the edge of a river `half_width_m` wide: half its
+/// height plus two metres, but beside a creek at most two metres plus
+/// [`CREEK_CLEARANCE_PER_HALF_WIDTH`] times its half-width.
+fn bank_clearance_m(height_m: f32, half_width_m: f32) -> f32 {
+    (2.0 + 0.5 * height_m).min(2.0 + CREEK_CLEARANCE_PER_HALF_WIDTH * half_width_m.max(0.0))
+}
+
+/// The factor over a class's density of `per_ha` that makes a full gallery's trees
+/// [`GALLERY_TREE_PER_HA`]: none for the other classes, nor where the land grows no trees.
+fn gallery_floor(class: SizeClass, per_ha: f32) -> f32 {
+    if class == SizeClass::Tree && per_ha > 0.0 {
+        GALLERY_TREE_PER_HA / per_ha
+    } else {
+        0.0
     }
 }
 
 /// Ribbons over this share of [`RIBBON_NONE_M`] are standing water's, not a river's (the wet
 /// bank's `WET_BANK_STANDING.x` in `terrain.wesl`).
 const GALLERY_STANDING: f32 = 0.3;
+
+/// How far beyond a river's edge (m) a plant's base keeps, so that a tuft's or a shrub's spread
+/// stays off the channel the terrain paints ([`in_creek`]).
+pub const CREEK_PLANT_MARGIN_M: f32 = 0.5;
+
+/// Whether a plant at `water` stands in a river's channel, or within [`CREEK_PLANT_MARGIN_M`] of
+/// its edge, whatever the water's level: a creek narrower than the carve's least width
+/// (`PAINTED_STREAM_W_M` in worldgen's rivers) is painted on ground left as it is (the terrain's
+/// `stream_line_at` stripe, across the ribbon), so its level need not stand over the ground, yet
+/// no plant grows in it (the 2026-12-16 Cameroon bug shot: grass and a succulent mid-creek).
+/// Mangroves stand in the shallows ([`MANGROVE_WATER_M`]) and keep the level test alone.
+fn in_creek(water: &WaterSample, mangrove: bool) -> bool {
+    !mangrove
+        && water.ribbon_m >= -CREEK_PLANT_MARGIN_M
+        && water.ribbon_m < GALLERY_STANDING * RIBBON_NONE_M as f32
+}
 
 /// What land use leaves of a class (M5 Task 9): ground plants and boulders keep their density
 /// (fields are the terrain paint's, ruling R17). Trees and shrubs keep none in a parcel the paint

@@ -154,16 +154,19 @@ const RIPARIAN_DESERT_GONE: f32 = 0.4;
 // both nearer toward a creek's head (scaled by its half-width's share of GALLERY_FULL_HALF_WIDTH_M,
 // at least GALLERY_HEAD_SHARE). No field is laid on it and the clearing leaves its wood (as the
 // plants keep their trees there), its canopy thickens by 1 + GALLERY_GAIN times it (the plants'
-// RIPARIAN_GAIN, which they take there in every climate), and it takes the riparian green by
-// GALLERY_TINT on its trees, GALLERY_GROUND_TINT on its grass: willows and alders along a creek
-// through fields or steppe.
+// RIPARIAN_GAIN, which they take there in every climate) and covers at least GALLERY_COVER times
+// it (the plants' GALLERY_TREE_PER_HA: a riverside wood however open the land beyond), and it
+// takes the riparian green by GALLERY_TINT on its trees (the gallery's own trees wear that green,
+// `vegetation::mix::GALLERY_BIOME`), GALLERY_GROUND_TINT on its grass: poplars and willows along
+// a creek through fields or steppe, a dark wood along a savanna stream.
 const GALLERY_REACH_M = vec2<f32>(15.0, 35.0);
 const GALLERY_REACH_PER_HALF_WIDTH: f32 = 1.0;
 const GALLERY_HALF_WIDTH_CAP_M: f32 = 100.0;
 const GALLERY_FULL_HALF_WIDTH_M: f32 = 3.0;
 const GALLERY_HEAD_SHARE: f32 = 0.25;
 const GALLERY_GAIN: f32 = 2.0;
-const GALLERY_TINT: f32 = 0.6;
+const GALLERY_TINT: f32 = 1.0;
+const GALLERY_COVER: f32 = 0.8;
 const GALLERY_GROUND_TINT: f32 = 0.3;
 // Mangroves (the ecology field's byte 1, high nibble: `timefly_core::vegetation::mangroves`):
 // where the map holds them, the canopy takes BiomeClass::TropicalRainforest's dark green (the
@@ -2200,7 +2203,7 @@ fn paint(
     // A settlement's clearing carries neither forest nor fields: its own open ground.
     let settled = land.x;
     let wild = 1.0 - clamp(lu.w, 0.0, 1.0) * (1.0 - gallery);
-    let cover = min(surf.flags.x * (1.0 + GALLERY_GAIN * gallery), 1.0)
+    let cover = max(min(surf.flags.x * (1.0 + GALLERY_GAIN * gallery), 1.0), GALLERY_COVER * gallery)
         * mix(wild, farm.cover, field_margin) * (1.0 - settled);
     let ice = surf.flags.y;
     let shore = surf.flags.z;
