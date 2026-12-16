@@ -65,4 +65,23 @@ for suite in all core game; do
 done
 diff -u <(sort "$tmp/all.args") <(sort "$tmp/core.args" "$tmp/game.args")
 if REAL_DATA_SUITE=typo "$script" run 2>/dev/null; then exit 1; fi
+
+# The test names an invocation file asks for, one a line, sorted.
+names() { sed 's/.* --exact //' "$@" | tr ' ' '\n' | grep . | sort; }
+
+# Shards split the suite: together they run each test exactly once.
+for k in 1 2 3; do
+  REAL_DATA_SUITE=core REAL_DATA_SHARD=$k/3 "$script" run 2>/dev/null >"$tmp/shard$k.args"
+  test -s "$tmp/shard$k.args"
+done
+diff -u <(names "$tmp/core.args") <(names "$tmp/shard"{1,2,3}.args)
+
+# REAL_DATA_RIVERS=false leaves out exactly the river-history tests.
+REAL_DATA_SUITE=core REAL_DATA_RIVERS=false "$script" run 2>/dev/null >"$tmp/norivers.args"
+rivers=$(sed -n '/^RIVER_HISTORY=(/,/^)/p' "$script" | sed '1d;$d' | tr -d ' ' | sort)
+test "$(wc -l <<<"$rivers")" -gt 1
+diff -u <(comm -23 <(names "$tmp/core.args") <(echo "$rivers")) <(names "$tmp/norivers.args")
+for bad in REAL_DATA_SHARD=3/2 REAL_DATA_SHARD=0/2 REAL_DATA_SHARD=x REAL_DATA_RIVERS=no; do
+  if env "$bad" "$script" run 2>/dev/null; then echo "FAIL: run accepted $bad" >&2; exit 1; fi
+done
 echo "test-real-data-tests: ok"

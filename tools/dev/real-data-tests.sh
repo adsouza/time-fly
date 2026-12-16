@@ -9,6 +9,13 @@
 #   real-data-tests.sh run [ARGS...]  run the CI list, one cargo test per test binary, with
 #                                     ARGS before `--` (e.g. --profile ci-test)
 #
+# `run` reads three variables:
+#   REAL_DATA_SUITE=all|core|game     core: the timefly_core and timefly_worldgen binaries;
+#                                     game: the rest (default all)
+#   REAL_DATA_SHARD=K/N               run the K-th of N shards of the suite, balanced by COST
+#                                     (default 1/1)
+#   REAL_DATA_RIVERS=true|false       false leaves out RIVER_HISTORY (default true)
+#
 # A new real-data test fails `check` until it is added to RUN or MANUAL below.
 set -euo pipefail
 
@@ -99,6 +106,53 @@ MANUAL=(
   "timefly region_loading ground_profile_probe"
 )
 
+# Roughly how long each test takes in CI (seconds, four at a time on a 4-vCPU runner, 2026-12-15),
+# for balancing REAL_DATA_SHARD; a test not listed counts as DEFAULT_COST. Only the order of
+# magnitude matters: a shard's tests run four at a time, so the longest one sets its floor.
+DEFAULT_COST=15
+COST=(
+  "metro_chronology_places_districts_at_the_occupied_site 345"
+  "every_vessel_sails_its_water_in_its_era_and_not_outside_it 317"
+  "the_niles_old_branches_ran_past_bubastis_and_naukratis 300"
+  "modern_path_on_the_real_bake 250"
+  "the_tigris_ran_past_girsu_and_lagash 235"
+  "ancient_towns_build_at_their_archaeological_sites 175"
+  "the_yellow_river_ran_north_past_dezhou 175"
+  "the_mississippi_ran_down_its_older_courses 170"
+  "the_yellow_river_ran_past_xuzhou_to_the_yellow_sea 132"
+  "beirut_has_one_port_landing_in_each_city_layout 131"
+  "the_brahmaputra_ran_past_mymensingh 130"
+  "every_penguin_colony_has_a_shore_on_the_real_bake 129"
+  "sumerian_towns_stand_by_the_euphrates 97"
+  "harappan_towns_stand_by_their_rivers 88"
+  "new_orleans_draws_its_lakes_and_keeps_the_mississippi 87"
+  "jericho_moves_between_the_tell_wadi_qelt_and_the_modern_oasis 84"
+  "the_indus_ran_past_nasarpur 65"
+  "no_shallow_sea_stands_on_the_ice_in_east_antarctica 65"
+  "past_closed_basins_keep_to_todays_lakes 64"
+  "narrow_harbours_draw_their_water_and_the_thames_is_drawn_once 63"
+  "rivers_stop_at_the_coast 57"
+  "sermermiut_stands_on_the_north_shore_in_1776 37"
+  "volcano_flight_floors_on_real_tiles 37"
+  "chittagong_has_a_riverside_market_in_1526 33"
+  "the_bare_shelf_coast_off_hainan_is_not_ruled_straight 32"
+  "rivers_do_not_cross_themselves_in_the_niger_delta 31"
+)
+
+# The rivers' older courses, checked stop by stop over many regions (about half the core suite's
+# CPU time on 2026-12-15). CI runs them on pushes to main and on PRs that can move a river
+# (ci.yml's `changes` job), and passes REAL_DATA_RIVERS=false otherwise.
+RIVER_HISTORY=(
+  the_niles_old_branches_ran_past_bubastis_and_naukratis
+  the_tigris_ran_past_girsu_and_lagash
+  the_yellow_river_ran_north_past_dezhou
+  the_yellow_river_ran_past_xuzhou_to_the_yellow_sea
+  the_brahmaputra_ran_past_mymensingh
+  the_mississippi_ran_down_its_older_courses
+  the_indus_ran_past_nasarpur
+  sumerian_towns_stand_by_the_euphrates
+)
+
 # Ignore reasons that mark a test as reading the real bake.
 REASON='real bake|climate grids|under assets/'
 
@@ -141,35 +195,110 @@ check() {
     echo "listed but not an ignored real-data test in $file: $fn" >&2
     bad=1
   done < <(comm -13 <(echo "$found") <(sort -u <<<"$listed"))
+  # COST and RIVER_HISTORY name tests on RUN, or a rename would silently stop balancing or
+  # gating them.
+  local runs
+  runs=$(printf '%s\n' "${RUN[@]}" | awk '{ print $3 }' | sort -u)
+  while read -r fn; do
+    [ -n "$fn" ] || continue
+    echo "COST or RIVER_HISTORY names a test not on RUN: $fn" >&2
+    bad=1
+  done < <(comm -23 <(printf '%s\n' "${COST[@]}" | awk '{ print $1 }' | cat - <(printf '%s\n' "${RIVER_HISTORY[@]}") | sort -u) <(echo "$runs"))
   return "$bad"
+}
+
+# COST's seconds for test function $1, else DEFAULT_COST.
+cost_of() {
+  local entry name secs
+  for entry in "${COST[@]}"; do
+    read -r name secs <<<"$entry"
+    if [[ $name == "$1" ]]; then
+      echo "$secs"
+      return
+    fi
+  done
+  echo "$DEFAULT_COST"
+}
+
+# The suite's RUN entries for this shard, one "package test-binary function" a line: the
+# suite's tests (less RIVER_HISTORY when REAL_DATA_RIVERS=false), longest first, each onto the
+# shard with the least COST so far (ties to the lowest), and the K-th shard's kept.
+shard_entries() {
+  local suite=$1 rivers=$2 k=$3 n=$4 entry pkg bin fn r i best secs
+  local -a picked loads
+  picked=()
+  for entry in "${RUN[@]}"; do
+    read -r pkg bin fn <<<"$entry"
+    if [[ $pkg == timefly_core || $pkg == timefly_worldgen ]]; then
+      [[ $suite != game ]] || continue
+    else
+      [[ $suite != core ]] || continue
+    fi
+    if [[ $rivers == false ]]; then
+      for r in "${RIVER_HISTORY[@]}"; do
+        [[ $r != "$fn" ]] || continue 2
+      done
+    fi
+    picked+=("$(cost_of "$fn") $entry")
+  done
+  [[ ${#picked[@]} -gt 0 ]] || return 0
+  loads=()
+  for ((i = 0; i < n; i++)); do loads+=(0); done
+  while read -r secs pkg bin fn; do
+    best=0
+    for ((i = 1; i < n; i++)); do
+      if [[ ${loads[i]} -lt ${loads[best]} ]]; then best=$i; fi
+    done
+    loads[best]=$((loads[best] + secs))
+    if [[ $best == $((k - 1)) ]]; then echo "$pkg $bin $fn"; fi
+  done < <(printf '%s\n' "${picked[@]}" | sort -k1,1nr -k4,4)
 }
 
 # One `cargo test` per test binary (bash 3 compatible: no associative arrays).
 run() {
-  local group pkg bin suite=${REAL_DATA_SUITE:-all} ran=0
+  local group pkg bin suite=${REAL_DATA_SUITE:-all} rivers=${REAL_DATA_RIVERS:-true}
+  local shard=${REAL_DATA_SHARD:-1/1} k n ran=0 entries
   case "$suite" in
     all|core|game) ;;
     *) echo "unknown real-data suite: $suite" >&2; return 2 ;;
   esac
+  case "$rivers" in
+    true|false) ;;
+    *) echo "REAL_DATA_RIVERS is true or false, not: $rivers" >&2; return 2 ;;
+  esac
+  if [[ ! $shard =~ ^[1-9][0-9]*/[1-9][0-9]*$ ]]; then
+    echo "REAL_DATA_SHARD is K/N, not: $shard" >&2
+    return 2
+  fi
+  k=${shard%/*}
+  n=${shard#*/}
+  if [[ $k -gt $n ]]; then
+    echo "REAL_DATA_SHARD $shard: no such shard" >&2
+    return 2
+  fi
+  entries=$(shard_entries "$suite" "$rivers" "$k" "$n")
+  echo "real-data suite $suite, shard $shard, river history $rivers:" \
+    "$(grep -c . <<<"$entries" || true) tests" >&2
   local -a names cargo_args
+  # Binaries in RUN's order; a binary with none of this shard's tests is skipped, since
+  # `cargo test -- --ignored --exact` with no names would run every ignored test in it.
   while read -r group; do
+    names=()
+    while read -r _ _ fn; do names+=("$fn"); done < <(grep "^$group " <<<"$entries" || true)
+    [[ ${#names[@]} -gt 0 ]] || continue
     read -r pkg bin <<<"$group"
     # Keep the two partitions complementary as new binaries are registered.
     if [[ $pkg == timefly_core || $pkg == timefly_worldgen ]]; then
-      [[ $suite != game ]] || continue
       cargo_args=(-p "$pkg")
     else
-      [[ $suite != core ]] || continue
       # Match the workspace features in the game runner's dependency cache.
       cargo_args=(--workspace)
     fi
     ran=1
-    names=()
-    while read -r _ _ fn; do names+=("$fn"); done < <(printf '%s\n' "${RUN[@]}" | grep "^$group ")
     (set -x; cargo test --locked "$@" "${cargo_args[@]}" --test "$bin" -- --ignored --exact "${names[@]}")
   done < <(printf '%s\n' "${RUN[@]}" | cut -d' ' -f1-2 | awk '!seen[$0]++')
   if [[ $ran == 0 ]]; then
-    echo "empty real-data suite: $suite" >&2
+    echo "empty real-data suite: $suite, shard $shard" >&2
     return 1
   fi
 }
