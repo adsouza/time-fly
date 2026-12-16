@@ -519,209 +519,320 @@ pub(crate) fn decide_cell(
     exact_p: bool,
 ) -> Decision {
     if class == SizeClass::Boulder {
-        // Boulders keep off settled ground, off a town's or a city's built-up ground, and off
-        // the roofscape the terrain paints.
-        let settled = |(x, z): (f64, f64)| {
-            field
-                .settlements
-                .is_some_and(|s| s.reserved(x, z) || s.urban(x, z) || s.cultivated(x, z))
-                || town_factor(field.grid, x, z) < 1.0
-        };
-        if field.basis.dir_to_local(cell.dir).is_some_and(settled) {
-            return Decision::undecided(seed_unit(cell.seed, STREAM_KEEP));
+        return boulder_cell(field, cell, rapids, exact_p);
+    }
+    let mut d = Decision::undecided(seed_unit(cell.seed, STREAM_KEEP));
+    let Some(stand) = Stand::read(field, class, cell, &mut d) else {
+        return d;
+    };
+    let Some(ground) = stand.ground(&mut d, exact_p) else {
+        return d;
+    };
+    stand.place(&ground, &mut d);
+    d
+}
+
+/// Boulders keep off settled ground, off a town's or a city's built-up ground, and off the
+/// roofscape the terrain paints.
+fn boulder_cell(
+    field: &PlantField,
+    cell: &LatticeCell,
+    rapids: &[boulders::RapidsRock],
+    exact_p: bool,
+) -> Decision {
+    let settled = |(x, z): (f64, f64)| {
+        field
+            .settlements
+            .is_some_and(|s| s.reserved(x, z) || s.urban(x, z) || s.cultivated(x, z))
+            || town_factor(field.grid, x, z) < 1.0
+    };
+    if field.basis.dir_to_local(cell.dir).is_some_and(settled) {
+        return Decision::undecided(seed_unit(cell.seed, STREAM_KEEP));
+    }
+    boulders::decide_boulder(field, cell, rapids, exact_p)
+}
+
+/// A cell that may grow its class: where it is, its texel's categories and its mix.
+struct Stand<'a> {
+    field: &'a PlantField<'a>,
+    class: SizeClass,
+    cell: &'a LatticeCell,
+    x: f64,
+    z: f64,
+    texel: &'a Field,
+    i: usize,
+    era: VegetationEra,
+    biome: BiomeClass,
+    continent: Continent,
+    mangrove: bool,
+    mix: ClassMix,
+    mapped: Option<(forests::Forest, u8)>,
+}
+
+/// The ground rules read at a cell that may keep a plant.
+struct Ground {
+    height: f32,
+    slope: f32,
+    riparian: f32,
+    gallery: f32,
+    early_water: Option<WaterSample>,
+}
+
+impl<'a> Stand<'a> {
+    /// The cell's stand, or `None` (with `d` as far as it got) where nothing of the class grows.
+    fn read(
+        field: &'a PlantField<'a>,
+        class: SizeClass,
+        cell: &'a LatticeCell,
+        d: &mut Decision,
+    ) -> Option<Self> {
+        let grid = field.grid;
+        let seed = cell.seed;
+        let (x, z) = field.basis.dir_to_local(cell.dir)?;
+        if field
+            .settlements
+            .is_some_and(|s| s.reserved(x, z) || s.cultivated(x, z))
+        {
+            return None;
         }
-        return boulders::decide_boulder(field, cell, rapids, exact_p);
-    }
-    let grid = field.grid;
-    let seed = cell.seed;
-    let mut d = Decision::undecided(seed_unit(seed, STREAM_KEEP));
-    let Some((x, z)) = field.basis.dir_to_local(cell.dir) else {
-        return d;
-    };
-    if field
-        .settlements
-        .is_some_and(|s| s.reserved(x, z) || s.cultivated(x, z))
-    {
-        return d;
-    }
-    // Trees keep off every site's clearing, and far enough beyond it that their crowns stay
-    // off its houses: no wood grows through a town or a camp.
-    if class == SizeClass::Tree && field.settlements.is_some_and(|s| s.in_crown_reach(x, z)) {
-        return d;
-    }
-    // The texel's categories.
-    let (f, i) = pick_texel(grid, x, z, seed);
-    let era = vegetation_era(field.age);
-    let Some(biome) = BiomeClass::from_u8(f.surface()[i][0]) else {
-        return d;
-    };
-    let biome = habitat_biome(grid, x, z, cell.dir, era, biome);
-    let continent =
-        Continent::of_ecology(f.ecology()[i][ECOLOGY_CONTINENT]).unwrap_or(Continent::Unknown);
-    (d.biome, d.continent) = (biome, continent);
-    // A share of the cells as the stand the texel's mangrove cover makes (the texel picked as
-    // the categories are, so the share blends between texels as they do) is mangrove forest:
-    // mangroves alone in the tree class, nothing below them on the mud.
-    let mangrove = era == VegetationEra::Modern
-        && seed_unit(seed, STREAM_MANGROVE)
-            < f64::from(mangroves::stand(ecology_mangrove(
-                f.ecology()[i][ECOLOGY_CONTINENT],
-            )));
-    if mangrove && class != SizeClass::Tree {
-        return d;
-    }
-    // The forest's leaves are the rainforest canopy's dark green, which the terrain paints under
-    // them (`terrain.wesl`'s MANGROVE_BIOME); the biome adds no riparian gain.
-    let (biome, mix) = if mangrove {
-        (BiomeClass::TropicalRainforest, MANGROVES)
-    } else {
-        (biome, plant_mix(era, biome, continent, field.age, class))
-    };
-    // The forest map, for the Modern era's trees (not the mangroves').
-    let mapped = mapped_forest(f.forest()[i], class, era, mangrove);
-    let mix = thicken_to_map(mix, mapped, biome);
-    if mix.per_ha <= 0.0 {
-        return d;
-    }
-    let ground = grid.volcanic_at(x, z);
-    if class == SizeClass::Tree && ground.treeless() {
-        return d;
-    }
-    let expected =
-        ground.plant_factor() * f64::from(mix.per_ha) * cell.area_m2(class.cell_m()) / 1e4;
-    // The ground factor is at most the riparian gain's `1 + RIPARIAN_GAIN`, or a gallery's
-    // floor ([`gallery_floor`]) where a river's taps are near: most cells of a sparse mix are
-    // decided before reading anything more.
-    let floor = gallery_floor(class, mix.per_ha);
-    if !exact_p && let Some(p) = sparse_bound(grid, x, z, d.keep, expected, floor) {
-        // `p` is then only bounded: at most this.
-        d.p = p;
-        return d;
-    }
-    // The ground rules.
-    let height = blended_height_m(grid, x, z);
-    let slope = {
-        const E: f64 = 1.0;
-        let dx = blended_height_m(grid, x + E, z) - blended_height_m(grid, x - E, z);
-        let dz = blended_height_m(grid, x, z + E) - blended_height_m(grid, x, z - E);
-        dx.hypot(dz) / (2.0 * E as f32)
-    };
-    let ice = blended_byte(grid, x, z, |f, i| f.surface()[i][2]);
-    let riparian = blended_byte(grid, x, z, |f, i| f.ecology()[i][ECOLOGY_RIPARIAN]);
-    let (early_water, gallery) = woody_gallery(class, grid, x, z);
-    let paleolat = cell
-        .dir
-        .0
-        .normalize()
-        .y
-        .clamp(-1.0, 1.0)
-        .asin()
-        .to_degrees();
-    let snowline = snowline_with_raise_m(
-        paleolat,
-        grid.spec.sea_level_anomaly_m,
-        decode_snowline_raise(f.surface()[i][3]),
-    );
-    let rule = |riparian| {
-        ground_factor(
-            class,
-            slope,
-            ice,
-            f64::from(height),
-            snowline,
-            riparian,
-            biome,
-        )
-    };
-    let factor = gallery_factor(rule, riparian, gallery, floor);
-    d.p = expected
-        * f64::from(factor)
-        * clearing_factor(class, grid, x, z, slope, gallery)
-        * town_factor(grid, x, z);
-    if d.keep >= d.p {
-        return d;
-    }
-    // The kind, by its share (an oasis's own trees where they differ, ruling R9-2; on a
-    // gallery strip, by its share, the riverside wood's, in the riparian green).
-    let tree = class == SizeClass::Tree && !mangrove;
-    let (entries, riverside) = if tree {
-        tree_entries(era, biome, continent, mix.entries, riparian, gallery, seed)
-    } else {
-        (mix.entries, false)
-    };
-    let entry = &pick_entry(entries, seed_unit(seed, STREAM_KIND) as f32, mapped);
-    d.kind = Some(entry.kind);
-    // Water. Mangroves stand in the shallows on their stilt roots.
-    let water = early_water.unwrap_or_else(|| blended_water(grid, x, z));
-    let wet_m = if mangrove { MANGROVE_WATER_M } else { 0.0 } + DRAWN_WATER_M;
-    if (water.ribbon_m >= 0.0 && water.level_m > height + wet_m) || in_creek(&water, mangrove) {
-        d.in_water = true;
-        return d;
-    }
-    // The beach the swash washes over: no tree, shrub or grass stands in its water at the top of
-    // each wave (bug shots of 2026-12-03, a forest on a Lake Erie shore). The shore's own
-    // plants, which grow only by the water, may.
-    // A river's signed ribbon gives the bank distance directly. At a lake, use
-    // the height above its surface and exclude the sea (level zero).
-    let standing = water.ribbon_m >= RIBBON_NONE_M as f32;
-    let bulrush = class == SizeClass::Ground
-        && era == VegetationEra::Modern
-        && slope < 0.15
-        && water.thickness_m >= -0.35
-        && seed_unit(seed, STREAM_BULRUSH) < 0.65
-        && if standing {
-            water.level_m > 0.0 && near_drawn_water(grid, x, z)
+        // Trees keep off every site's clearing, and far enough beyond it that their crowns stay
+        // off its houses: no wood grows through a town or a camp.
+        if class == SizeClass::Tree && field.settlements.is_some_and(|s| s.in_crown_reach(x, z)) {
+            return None;
+        }
+        // The texel's categories.
+        let (f, i) = pick_texel(grid, x, z, seed);
+        let era = vegetation_era(field.age);
+        let biome = BiomeClass::from_u8(f.surface()[i][0])?;
+        let biome = habitat_biome(grid, x, z, cell.dir, era, biome);
+        let continent =
+            Continent::of_ecology(f.ecology()[i][ECOLOGY_CONTINENT]).unwrap_or(Continent::Unknown);
+        (d.biome, d.continent) = (biome, continent);
+        // A share of the cells as the stand the texel's mangrove cover makes (the texel picked
+        // as the categories are, so the share blends between texels as they do) is mangrove
+        // forest: mangroves alone in the tree class, nothing below them on the mud.
+        let mangrove = era == VegetationEra::Modern
+            && seed_unit(seed, STREAM_MANGROVE)
+                < f64::from(mangroves::stand(ecology_mangrove(
+                    f.ecology()[i][ECOLOGY_CONTINENT],
+                )));
+        if mangrove && class != SizeClass::Tree {
+            return None;
+        }
+        // The forest's leaves are the rainforest canopy's dark green, which the terrain paints
+        // under them (`terrain.wesl`'s MANGROVE_BIOME); the biome adds no riparian gain.
+        let (biome, mix) = if mangrove {
+            (BiomeClass::TropicalRainforest, MANGROVES)
         } else {
-            water.ribbon_m >= -5.0 && water.thickness_m > DRAWN_WATER_M
+            (biome, plant_mix(era, biome, continent, field.age, class))
         };
-    let shore_plant = matches!(entry.kind, PlantKind::MicrobialMat | PlantKind::EarlyStalk);
-    // Standing water only: beside a river the blend of its texels' levels is no shore's.
-    if !shore_plant && !bulrush && !mangrove && standing && swash_crest_m(grid, x, z) > 0.0 {
-        d.in_swash = true;
-        return d;
+        // The forest map, for the Modern era's trees (not the mangroves').
+        let mapped = mapped_forest(f.forest()[i], class, era, mangrove);
+        let mix = thicken_to_map(mix, mapped, biome);
+        if mix.per_ha <= 0.0 {
+            return None;
+        }
+        Some(Stand {
+            field,
+            class,
+            cell,
+            x,
+            z,
+            texel: f,
+            i,
+            era,
+            biome,
+            continent,
+            mangrove,
+            mix,
+            mapped,
+        })
     }
-    let (kind, [lo, hi]) = if bulrush {
-        d.near_water = Some(true);
-        (PlantKind::Bulrush, [1.2, 2.2])
-    } else {
-        let range = variant_height_m(entry, plant_variant(seed));
-        (
-            entry.kind,
-            stand_heights(range, f.forest()[i], cell.dir, class, era),
+
+    /// Sets the keep test's probability `d.p`; the ground rules read where the cell passes it.
+    fn ground(&self, d: &mut Decision, exact_p: bool) -> Option<Ground> {
+        let (grid, class, x, z) = (self.field.grid, self.class, self.x, self.z);
+        let volcanic = grid.volcanic_at(x, z);
+        if class == SizeClass::Tree && volcanic.treeless() {
+            return None;
+        }
+        let expected = volcanic.plant_factor()
+            * f64::from(self.mix.per_ha)
+            * self.cell.area_m2(class.cell_m())
+            / 1e4;
+        // The ground factor is at most the riparian gain's `1 + RIPARIAN_GAIN`, or a gallery's
+        // floor ([`gallery_floor`]) where a river's taps are near: most cells of a sparse mix
+        // are decided before reading anything more.
+        let floor = gallery_floor(class, self.mix.per_ha);
+        if !exact_p && let Some(p) = sparse_bound(grid, x, z, d.keep, expected, floor) {
+            // `p` is then only bounded: at most this.
+            d.p = p;
+            return None;
+        }
+        // The ground rules.
+        let height = blended_height_m(grid, x, z);
+        let slope = {
+            const E: f64 = 1.0;
+            let dx = blended_height_m(grid, x + E, z) - blended_height_m(grid, x - E, z);
+            let dz = blended_height_m(grid, x, z + E) - blended_height_m(grid, x, z - E);
+            dx.hypot(dz) / (2.0 * E as f32)
+        };
+        let ice = blended_byte(grid, x, z, |f, i| f.surface()[i][2]);
+        let riparian = blended_byte(grid, x, z, |f, i| f.ecology()[i][ECOLOGY_RIPARIAN]);
+        let (early_water, gallery) = woody_gallery(class, grid, x, z);
+        let snowline = self.snowline_m();
+        let rule = |riparian| {
+            ground_factor(
+                class,
+                slope,
+                ice,
+                f64::from(height),
+                snowline,
+                riparian,
+                self.biome,
+            )
+        };
+        let factor = gallery_factor(rule, riparian, gallery, floor);
+        d.p = expected
+            * f64::from(factor)
+            * clearing_factor(class, grid, x, z, slope, gallery)
+            * town_factor(grid, x, z);
+        (d.keep < d.p).then_some(Ground {
+            height,
+            slope,
+            riparian,
+            gallery,
+            early_water,
+        })
+    }
+
+    /// The snowline at the cell's palaeolatitude, raised by its texel's byte.
+    fn snowline_m(&self) -> f64 {
+        let paleolat = self
+            .cell
+            .dir
+            .0
+            .normalize()
+            .y
+            .clamp(-1.0, 1.0)
+            .asin()
+            .to_degrees();
+        snowline_with_raise_m(
+            paleolat,
+            self.field.grid.spec.sea_level_anomaly_m,
+            decode_snowline_raise(self.texel.surface()[self.i][3]),
         )
-    };
-    d.kind = Some(kind);
-    let height_m = lo + (hi - lo) * seed_unit(seed, STREAM_HEIGHT) as f32;
-    if tree {
+    }
+
+    /// Picks the kept cell's kind and, unless water or the swash takes it, its plant.
+    fn place(&self, ground: &Ground, d: &mut Decision) {
+        let (grid, class, x, z, seed) =
+            (self.field.grid, self.class, self.x, self.z, self.cell.seed);
+        // The kind, by its share (an oasis's own trees where they differ, ruling R9-2; on a
+        // gallery strip, by its share, the riverside wood's, in the riparian green).
+        let tree = class == SizeClass::Tree && !self.mangrove;
+        let (entries, riverside) = if tree {
+            tree_entries(
+                self.era,
+                self.biome,
+                self.continent,
+                self.mix.entries,
+                ground.riparian,
+                ground.gallery,
+                seed,
+            )
+        } else {
+            (self.mix.entries, false)
+        };
+        let entry = &pick_entry(entries, seed_unit(seed, STREAM_KIND) as f32, self.mapped);
+        d.kind = Some(entry.kind);
+        // Water. Mangroves stand in the shallows on their stilt roots.
+        let water = ground
+            .early_water
+            .unwrap_or_else(|| blended_water(grid, x, z));
+        let height = ground.height;
+        let wet_m = if self.mangrove { MANGROVE_WATER_M } else { 0.0 } + DRAWN_WATER_M;
+        if (water.ribbon_m >= 0.0 && water.level_m > height + wet_m)
+            || in_creek(&water, self.mangrove)
+        {
+            d.in_water = true;
+            return;
+        }
+        // The beach the swash washes over: no tree, shrub or grass stands in its water at the
+        // top of each wave (bug shots of 2026-12-03, a forest on a Lake Erie shore). The
+        // shore's own plants, which grow only by the water, may.
+        let standing = water.ribbon_m >= RIBBON_NONE_M as f32;
+        let bulrush = self.bulrush(&water, ground.slope);
+        let shore_plant = matches!(entry.kind, PlantKind::MicrobialMat | PlantKind::EarlyStalk);
+        // Standing water only: beside a river the blend of its texels' levels is no shore's.
+        if !shore_plant && !bulrush && !self.mangrove && standing && swash_crest_m(grid, x, z) > 0.0
+        {
+            d.in_swash = true;
+            return;
+        }
+        let (kind, [lo, hi]) = if bulrush {
+            d.near_water = Some(true);
+            (PlantKind::Bulrush, [1.2, 2.2])
+        } else {
+            let range = variant_height_m(entry, plant_variant(seed));
+            let forest = self.texel.forest()[self.i];
+            (
+                entry.kind,
+                stand_heights(range, forest, self.cell.dir, class, self.era),
+            )
+        };
+        d.kind = Some(kind);
+        let height_m = lo + (hi - lo) * seed_unit(seed, STREAM_HEIGHT) as f32;
+        if tree && self.too_near_water(&water, height_m, d) {
+            return;
+        }
+        if shore_plant {
+            let near = near_drawn_water(grid, x, z);
+            d.near_water = Some(near);
+            if !near {
+                return;
+            }
+        }
+        // Turn and seat.
+        let yaw = (std::f64::consts::TAU * seed_unit(seed, STREAM_YAW)) as f32;
+        let seat = drawn_ground_m(grid, &self.field.settings, x, z, 0);
+        d.plant = Some(Plant {
+            kind,
+            local_m: DVec3::new(x, f64::from(seat) - f64::from(PLANT_EMBED * height_m), z),
+            height_m,
+            yaw,
+            seed,
+            biome: if riverside { GALLERY_BIOME } else { self.biome },
+            era: self.era,
+        });
+    }
+
+    /// Whether the ground class grows bulrushes here instead of its mix. A river's signed
+    /// ribbon gives the bank distance directly; at a lake, the height above its surface,
+    /// excluding the sea (level zero).
+    fn bulrush(&self, water: &WaterSample, slope: f32) -> bool {
+        let standing = water.ribbon_m >= RIBBON_NONE_M as f32;
+        self.class == SizeClass::Ground
+            && self.era == VegetationEra::Modern
+            && slope < 0.15
+            && water.thickness_m >= -0.35
+            && seed_unit(self.cell.seed, STREAM_BULRUSH) < 0.65
+            && if standing {
+                water.level_m > 0.0 && near_drawn_water(self.field.grid, self.x, self.z)
+            } else {
+                water.ribbon_m >= -5.0 && water.thickness_m > DRAWN_WATER_M
+            }
+    }
+
+    /// Whether a tree `height_m` tall would stand inside its bank clearance (noted in `d`).
+    fn too_near_water(&self, water: &WaterSample, height_m: f32, d: &mut Decision) -> bool {
         let clearance_m = bank_clearance_m(height_m, water.half_width_m);
         let near = water.ribbon_m < RIBBON_NONE_M as f32
             && water.ribbon_m >= -clearance_m
             && water.thickness_m >= -clearance_m;
         d.near_water = Some(near);
-        if near {
-            return d;
-        }
+        near
     }
-    if shore_plant {
-        let near = near_drawn_water(grid, x, z);
-        d.near_water = Some(near);
-        if !near {
-            return d;
-        }
-    }
-    // Turn and seat.
-    let yaw = (std::f64::consts::TAU * seed_unit(seed, STREAM_YAW)) as f32;
-    let ground = drawn_ground_m(grid, &field.settings, x, z, 0);
-    d.plant = Some(Plant {
-        kind,
-        local_m: DVec3::new(x, f64::from(ground) - f64::from(PLANT_EMBED * height_m), z),
-        height_m,
-        yaw,
-        seed,
-        biome: if riverside { GALLERY_BIOME } else { biome },
-        era,
-    });
-    d
 }
 
 fn land_share(grid: &RegionGrid, x: f64, z: f64, channel: usize) -> f32 {

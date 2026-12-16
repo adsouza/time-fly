@@ -603,84 +603,10 @@ impl ToWorker {
         let (mut r, tag) = open(bytes)?;
         let r = &mut r;
         let message = match tag {
-            SETUP => {
-                let n = r.len(13)?;
-                let frames = (0..n).map(|_| read_frame(r)).collect::<Result<_, _>>()?;
-                let n = r.len(16)?;
-                let sea_level = (0..n)
-                    .map(|_| Ok((r.f64()?, r.f64()?)))
-                    .collect::<Result<_, GridDecodeError>>()?;
-                let footprints = r.bytes()?;
-                let rotations = r.bytes()?;
-                let n = r.len(8)?;
-                let tables = (0..n)
-                    .map(|_| Ok((r.string()?, r.bytes()?)))
-                    .collect::<Result<_, GridDecodeError>>()?;
-                ToWorker::Setup(Setup {
-                    frames,
-                    sea_level,
-                    footprints,
-                    rotations,
-                    tables,
-                })
-            }
-            GRIDS => {
-                let n = r.len(17)?;
-                let put = (0..n)
-                    .map(|_| Ok((r.u32()?, Arc::new(read_grid(r)?))))
-                    .collect::<Result<_, GridDecodeError>>()?;
-                let n = r.len(4)?;
-                let drop = (0..n).map(|_| r.u32()).collect::<Result<_, _>>()?;
-                ToWorker::Grids { put, drop }
-            }
+            SETUP => ToWorker::Setup(read_setup(r)?),
+            GRIDS => read_grids(r)?,
             PASS => ToWorker::Pass(read_pass(r)?),
-            GENERATE => {
-                let id = r.u32()?;
-                let spec = read_spec(r)?;
-                let prep_step = r.u32()?;
-                let n = r.len(6)?;
-                let tiles = (0..n)
-                    .map(|_| Ok(((r.u8()?, r.u8()?), r.u32()?)))
-                    .collect::<Result<_, GridDecodeError>>()?;
-                let overview = read_key(r)?;
-                let frames = read_keys(r)?;
-                let fallback = flag(r)?;
-                let pass_id = read_key(r)?;
-                let climate = if flag(r)? {
-                    Some(ClimateKeys {
-                        today: r.u32()?,
-                        bracket: [r.u32()?, r.u32()?],
-                        older_weight: r.f64()?,
-                    })
-                } else {
-                    None
-                };
-                let landuse = if flag(r)? {
-                    let n = r.len(8)?;
-                    let ages = (0..n)
-                        .map(|_| Ok(YearsBp(r.f64()?)))
-                        .collect::<Result<_, GridDecodeError>>()?;
-                    Some(LandUseKeys {
-                        ages,
-                        grids: read_keys(r)?,
-                        density_scale: r.f32()?,
-                    })
-                } else {
-                    None
-                };
-                ToWorker::Generate(GenerateRequest {
-                    id,
-                    spec,
-                    prep_step,
-                    tiles,
-                    overview,
-                    frames,
-                    fallback,
-                    pass_id,
-                    climate,
-                    landuse,
-                })
-            }
+            GENERATE => ToWorker::Generate(read_generate(r)?),
             CANCEL => ToWorker::Cancel { id: r.u32()? },
             TABLE => ToWorker::Table {
                 path: r.string()?,
@@ -794,34 +720,7 @@ impl FromWorker {
             READY => FromWorker::Ready,
             SETUP_FAILED => FromWorker::SetupFailed(r.string()?),
             PASS_DONE => read_pass_done(r)?,
-            DONE => {
-                let id = r.u32()?;
-                let n = r.len(1)?;
-                let grid = RegionGrid::from_bytes(r.take(n)?)?;
-                let times = PrepTimes::read(r)?;
-                let boulder_warning = read_opt_str(r)?;
-                let city_footprints_year = match r.u8()? {
-                    0 => None,
-                    1 => Some(
-                        u16::try_from(r.u32()?)
-                            .map_err(|_| GridDecodeError::Invalid("city year"))?,
-                    ),
-                    _ => return Err(GridDecodeError::Invalid("option tag")),
-                };
-                let prep_ms = r.f64()?;
-                let ms = r.f64()?;
-                FromWorker::Done {
-                    id,
-                    run: Box::new(RegionRun {
-                        grid,
-                        times,
-                        boulder_warning,
-                        city_footprints_year,
-                        prep_ms,
-                    }),
-                    ms,
-                }
-            }
+            DONE => read_done(r)?,
             FAILED => FromWorker::Failed {
                 id: r.u32()?,
                 error: r.string()?,
@@ -836,6 +735,112 @@ impl FromWorker {
         };
         finish(r, message)
     }
+}
+
+fn read_setup(r: &mut Reader) -> Result<Setup, GridDecodeError> {
+    let n = r.len(13)?;
+    let frames = (0..n).map(|_| read_frame(r)).collect::<Result<_, _>>()?;
+    let n = r.len(16)?;
+    let sea_level = (0..n)
+        .map(|_| Ok((r.f64()?, r.f64()?)))
+        .collect::<Result<_, GridDecodeError>>()?;
+    let footprints = r.bytes()?;
+    let rotations = r.bytes()?;
+    let n = r.len(8)?;
+    let tables = (0..n)
+        .map(|_| Ok((r.string()?, r.bytes()?)))
+        .collect::<Result<_, GridDecodeError>>()?;
+    Ok(Setup {
+        frames,
+        sea_level,
+        footprints,
+        rotations,
+        tables,
+    })
+}
+
+fn read_grids(r: &mut Reader) -> Result<ToWorker, GridDecodeError> {
+    let n = r.len(17)?;
+    let put = (0..n)
+        .map(|_| Ok((r.u32()?, Arc::new(read_grid(r)?))))
+        .collect::<Result<_, GridDecodeError>>()?;
+    let n = r.len(4)?;
+    let drop = (0..n).map(|_| r.u32()).collect::<Result<_, _>>()?;
+    Ok(ToWorker::Grids { put, drop })
+}
+
+fn read_generate(r: &mut Reader) -> Result<GenerateRequest, GridDecodeError> {
+    let id = r.u32()?;
+    let spec = read_spec(r)?;
+    let prep_step = r.u32()?;
+    let n = r.len(6)?;
+    let tiles = (0..n)
+        .map(|_| Ok(((r.u8()?, r.u8()?), r.u32()?)))
+        .collect::<Result<_, GridDecodeError>>()?;
+    Ok(GenerateRequest {
+        id,
+        spec,
+        prep_step,
+        tiles,
+        overview: read_key(r)?,
+        frames: read_keys(r)?,
+        fallback: flag(r)?,
+        pass_id: read_key(r)?,
+        climate: read_climate(r)?,
+        landuse: read_landuse(r)?,
+    })
+}
+
+fn read_climate(r: &mut Reader) -> Result<Option<ClimateKeys>, GridDecodeError> {
+    if !flag(r)? {
+        return Ok(None);
+    }
+    Ok(Some(ClimateKeys {
+        today: r.u32()?,
+        bracket: [r.u32()?, r.u32()?],
+        older_weight: r.f64()?,
+    }))
+}
+
+fn read_landuse(r: &mut Reader) -> Result<Option<LandUseKeys>, GridDecodeError> {
+    if !flag(r)? {
+        return Ok(None);
+    }
+    let n = r.len(8)?;
+    let ages = (0..n)
+        .map(|_| Ok(YearsBp(r.f64()?)))
+        .collect::<Result<_, GridDecodeError>>()?;
+    Ok(Some(LandUseKeys {
+        ages,
+        grids: read_keys(r)?,
+        density_scale: r.f32()?,
+    }))
+}
+
+fn read_done(r: &mut Reader) -> Result<FromWorker, GridDecodeError> {
+    let id = r.u32()?;
+    let n = r.len(1)?;
+    let grid = RegionGrid::from_bytes(r.take(n)?)?;
+    let times = PrepTimes::read(r)?;
+    let boulder_warning = read_opt_str(r)?;
+    let city_footprints_year = match r.u8()? {
+        0 => None,
+        1 => Some(u16::try_from(r.u32()?).map_err(|_| GridDecodeError::Invalid("city year"))?),
+        _ => return Err(GridDecodeError::Invalid("option tag")),
+    };
+    let prep_ms = r.f64()?;
+    let ms = r.f64()?;
+    Ok(FromWorker::Done {
+        id,
+        run: Box::new(RegionRun {
+            grid,
+            times,
+            boulder_warning,
+            city_footprints_year,
+            prep_ms,
+        }),
+        ms,
+    })
 }
 
 /// The worker's side of the keys: the grids it holds, its timeline and plates.
