@@ -334,6 +334,67 @@ struct PatchCache {
 }
 
 impl PatchCache {
+    /// The ground under the camera: the last value while the camera hasn't moved across.
+    fn ground_at(&self, inputs: &PatchInputs, grid: &RegionGrid) -> f64 {
+        let still = self.inputs.is_some_and(|last| {
+            last.camera_m.x == inputs.camera_m.x && last.camera_m.z == inputs.camera_m.z
+        });
+        if still {
+            self.ground_m
+        } else {
+            ground_under_m(grid, inputs.camera_m)
+        }
+    }
+}
+
+/// The region's ground marks, made once per region. Painted canals' water (Amsterdam's,
+/// Venice's, the Rideau's) rides with the marks.
+fn mark_list_for(
+    cached: &mut Option<(
+        timefly_core::region::grid::RegionSpec,
+        Vec<timefly_core::landmarks::marks::Mark>,
+    )>,
+    spec: timefly_core::region::grid::RegionSpec,
+) -> &[timefly_core::landmarks::marks::Mark] {
+    if cached.as_ref().is_none_or(|(s, _)| *s != spec) {
+        let mut list = timefly_core::landmarks::marks::for_region(&spec);
+        list.extend(timefly_core::landmarks::canals::water_marks(
+            &timefly_core::landmarks::canals::for_region(crate::region::canals::courses(), &spec),
+        ));
+        list.extend(timefly_core::landmarks::waterways::for_region(&spec).marks());
+        *cached = Some((spec, list));
+    }
+    cached.as_ref().map_or(&[][..], |(_, l)| &l[..])
+}
+
+/// Reports patches past the pool once.
+fn report_overflow(commands: &mut Commands, dropped: usize, reported: &mut bool) {
+    if dropped > 0 && !*reported {
+        *reported = true;
+        commands.write_message(TerrainPatchOverflow {
+            dropped,
+            max: MAX_TERRAIN_PATCHES,
+        });
+    }
+}
+
+/// The buffer's clearing section: the land's clearings, or none.
+fn clearing_section(clearings: Option<&TerrainClearings>) -> Vec<PatchInstance> {
+    match clearings {
+        Some(c) => clearings::land_slots_paved(
+            &c.rects,
+            c.wandering,
+            c.verges,
+            &c.paved,
+            c.rings,
+            &c.farms,
+            c.centre_m,
+        ),
+        None => clearing_slots(&[], [0.0; 2]),
+    }
+}
+
+impl PatchCache {
     /// Updates the plan in place and reports whether its slots and bounds changed.
     fn replan(&mut self, inputs: PatchInputs, ground_m: f64, current_pool: usize) -> (bool, bool) {
         let PatchInputs {
@@ -1066,13 +1127,7 @@ fn update_patches(
     };
     let cached = &scene.patch_cache;
     let geometry_changed = cached.inputs != Some(inputs);
-    let ground_m = if cached.inputs.is_some_and(|last| {
-        last.camera_m.x == inputs.camera_m.x && last.camera_m.z == inputs.camera_m.z
-    }) {
-        cached.ground_m
-    } else {
-        ground_under_m(&scene.grid, inputs.camera_m)
-    };
+    let ground_m = cached.ground_at(&inputs, &scene.grid);
     let params = scene
         .params
         .with_origin(origin.cells(&scene.settings))
@@ -1105,13 +1160,7 @@ fn update_patches(
         (false, false)
     };
     let plan = &cached.plan;
-    if plan.dropped > 0 && !scene.overflow_reported {
-        scene.overflow_reported = true;
-        commands.write_message(TerrainPatchOverflow {
-            dropped: plan.dropped,
-            max: MAX_TERRAIN_PATCHES,
-        });
-    }
+    report_overflow(&mut commands, plan.dropped, &mut scene.overflow_reported);
     if (header_changed || slots_changed || clearings_changed || marks_changed)
         && let Some(mut buffer) = buffers.get_mut(&scene.buffer)
         && let Some(data) = buffer.cast_slice_mut::<u8>()
@@ -1128,37 +1177,13 @@ fn update_patches(
             write_patch_slots(slots, &plan.instances, previous_slots);
         }
         if clearings_changed {
-            let written = match clearings.as_deref() {
-                Some(c) => clearings::land_slots_paved(
-                    &c.rects,
-                    c.wandering,
-                    c.verges,
-                    &c.paved,
-                    c.rings,
-                    &c.farms,
-                    c.centre_m,
-                ),
-                None => clearing_slots(&[], [0.0; 2]),
-            };
+            let written = clearing_section(clearings.as_deref());
             section.copy_from_slice(bytemuck::cast_slice(&written));
             cached.clearings = Some(clearings_version);
         }
         if marks_changed {
             let spec = scene.grid.spec;
-            if cached.mark_list.as_ref().is_none_or(|(s, _)| *s != spec) {
-                let mut list = timefly_core::landmarks::marks::for_region(&spec);
-                // Painted canals' water (Amsterdam's, Venice's, the Rideau's) rides with the
-                // marks.
-                list.extend(timefly_core::landmarks::canals::water_marks(
-                    &timefly_core::landmarks::canals::for_region(
-                        crate::region::canals::courses(),
-                        &spec,
-                    ),
-                ));
-                list.extend(timefly_core::landmarks::waterways::for_region(&spec).marks());
-                cached.mark_list = Some((spec, list));
-            }
-            let list = cached.mark_list.as_ref().map_or(&[][..], |(_, l)| &l[..]);
+            let list = mark_list_for(&mut cached.mark_list, spec);
             let written = marks::mark_slots_at(list, DVec2::from(mark_focus));
             mark_section.copy_from_slice(bytemuck::cast_slice(&written));
             cached.marks = Some((spec, mark_focus));

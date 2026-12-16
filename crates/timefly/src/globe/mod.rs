@@ -949,70 +949,112 @@ fn update_globe_view(
     if let Some(mut m) = atmospheres_m.get_mut(&scene.atmosphere) {
         m.params = m.params.with_debug(dbg);
     }
-    if let Some(r) = view.recent
-        && let Some(mut m) = recents_m.get_mut(&scene.recent)
-    {
-        // The era's water and paint stay as their systems last set them.
-        m.params = GlobeParams::recent(r.older_weight, data.cube_size, sun)
+    if let Some(r) = view.recent {
+        apply_recent(&mut recents_m, &scene, &data, r, dbg);
+    }
+    plate_inputs.view = view.deep.map(|deep| {
+        apply_deep(&mut plates_m, &mut oceans_m, &scene, &data, &deep, dbg);
+        upload_plates(&mut buffers, &scene, &data, &deep)
+    });
+    plate_inputs.version += 1;
+    if let Some(mut m) = composites_m.get_mut(&scene.composite) {
+        m.params = GlobeParams::composite(view.deep_weight, sun).with_debug(dbg);
+    }
+    note_selection_change(scene.view.as_ref(), &view, context, &mut changes);
+    scene.applied_age_myr = Some(age_myr);
+    scene.applied_debug = dbg;
+    scene.view = Some(view);
+}
+
+/// Points the recent globe at the era's two frames `r` (its water and paint stay as their systems
+/// last set them).
+fn apply_recent(
+    recents_m: &mut Assets<RecentGlobeMaterial>,
+    scene: &GlobeScene,
+    data: &GlobeData,
+    r: RecentSampling,
+    dbg: bool,
+) {
+    if let Some(mut m) = recents_m.get_mut(&scene.recent) {
+        m.params = GlobeParams::recent(r.older_weight, data.cube_size, scene.sun)
             .with_debug(dbg)
             .keeping_live(&m.params);
         m.younger = data.frame_image(r.frames[0]).clone();
         m.older = data.frame_image(r.frames[1]).clone();
     }
-    if let Some(deep) = view.deep {
-        let params = GlobeParams::deep(&deep, data.cube_size, sun).with_debug(dbg);
-        let [young, old] = deep.endpoints.map(|e| data.frame_image(e.frame).clone());
-        if let Some(mut m) = plates_m.get_mut(&scene.plate) {
-            m.params = params.keeping_live(&m.params);
-            m.younger = young.clone();
-            m.older = old.clone();
-        }
-        if let Some(mut m) = oceans_m.get_mut(&scene.ocean) {
-            m.params = params.keeping_live(&m.params);
-            m.younger = young;
-            m.older = old;
-        }
-        let [source_young, source_old] = deep.source_ages_myr();
-        let flags = list_flags(&scene.lists, [deep.age_myr, source_young, source_old]);
-        if let Some(mut b) = buffers.get_mut(&scene.plates_buffer) {
-            *b = ShaderBuffer::from(plate_gpu_data(&data.crust, &deep));
-        }
-        if let Some(mut b) = buffers.get_mut(&scene.list_buffer) {
-            *b = ShaderBuffer::from(flags);
-        }
-        let rotations = data.crust.rotations();
-        let current = (0..rotations.plate_ids.len() as u32)
-            .map(|p| {
-                plate_rotations(rotations, timefly_core::geodynamics::PlateIndex(p), &deep)
-                    .current
-                    .map(Quat::normalize)
-            })
-            .collect::<Vec<_>>();
-        let age = scene.plate_coverage.at_age(&scene.lists, deep.age_myr);
-        if let Some(mut b) = buffers.get_mut(&scene.era_plates) {
-            *b = ShaderBuffer::from(scene.era_index.candidates(&age, &current).words);
-        }
-        plate_inputs.view = Some(patches::PlateView {
-            order: scene.plate_order.clone(),
-            current,
-            age,
-        });
-    } else {
-        plate_inputs.view = None;
+}
+
+/// Points the plate and ocean surfaces at the deep view's two frames.
+fn apply_deep(
+    plates_m: &mut Assets<PlateMaterial>,
+    oceans_m: &mut Assets<OceanMaterial>,
+    scene: &GlobeScene,
+    data: &GlobeData,
+    deep: &DeepSampling,
+    dbg: bool,
+) {
+    let params = GlobeParams::deep(deep, data.cube_size, scene.sun).with_debug(dbg);
+    let [young, old] = deep.endpoints.map(|e| data.frame_image(e.frame).clone());
+    if let Some(mut m) = plates_m.get_mut(&scene.plate) {
+        m.params = params.keeping_live(&m.params);
+        m.younger = young.clone();
+        m.older = old.clone();
     }
-    plate_inputs.version += 1;
-    if let Some(mut m) = composites_m.get_mut(&scene.composite) {
-        m.params = GlobeParams::composite(view.deep_weight, sun).with_debug(dbg);
+    if let Some(mut m) = oceans_m.get_mut(&scene.ocean) {
+        m.params = params.keeping_live(&m.params);
+        m.younger = young;
+        m.older = old;
     }
-    if let Some(change) = selection_change(scene.view.as_ref(), &view) {
+}
+
+/// Uploads the deep view's plates, interval flags and era candidates; the plate view the
+/// patches select with.
+fn upload_plates(
+    buffers: &mut Assets<ShaderBuffer>,
+    scene: &GlobeScene,
+    data: &GlobeData,
+    deep: &DeepSampling,
+) -> patches::PlateView {
+    let [source_young, source_old] = deep.source_ages_myr();
+    let flags = list_flags(&scene.lists, [deep.age_myr, source_young, source_old]);
+    if let Some(mut b) = buffers.get_mut(&scene.plates_buffer) {
+        *b = ShaderBuffer::from(plate_gpu_data(&data.crust, deep));
+    }
+    if let Some(mut b) = buffers.get_mut(&scene.list_buffer) {
+        *b = ShaderBuffer::from(flags);
+    }
+    let rotations = data.crust.rotations();
+    let current = (0..rotations.plate_ids.len() as u32)
+        .map(|p| {
+            plate_rotations(rotations, timefly_core::geodynamics::PlateIndex(p), deep)
+                .current
+                .map(Quat::normalize)
+        })
+        .collect::<Vec<_>>();
+    let age = scene.plate_coverage.at_age(&scene.lists, deep.age_myr);
+    if let Some(mut b) = buffers.get_mut(&scene.era_plates) {
+        *b = ShaderBuffer::from(scene.era_index.candidates(&age, &current).words);
+    }
+    patches::PlateView {
+        order: scene.plate_order.clone(),
+        current,
+        age,
+    }
+}
+
+/// Announces a change of the frames in use from `old` to `view`, noting it for diagnostics.
+fn note_selection_change(
+    old: Option<&GlobeView>,
+    view: &GlobeView,
+    context: Option<ResMut<DiagnosticsContext>>,
+    changes: &mut MessageWriter<FrameSelectionChanged>,
+) {
+    if let Some(change) = selection_change(old, view) {
         if let Some(mut context) = context {
             context.frame_selection = Some(format!("{:?} {:?}", change.mode, change.frames));
         }
         changes.write(change);
     }
-    scene.applied_age_myr = Some(age_myr);
-    scene.applied_debug = dbg;
-    scene.view = Some(view);
 }
 
 /// Copies [`GlobeExaggeration`] into the surfaces' `shape.y`, writing only a material whose
@@ -1285,36 +1327,16 @@ fn sync_bridge_cameras(
     };
     let warming_up = *status == GlobeRenderStatus::PreparingGpu;
     let mode = scene.view.map_or(GlobeMode::Recent, |v| v.mode);
-    let layer = match mode {
-        GlobeMode::Recent => RECENT_LAYER,
-        GlobeMode::Deep => DEEP_LAYER,
-        GlobeMode::Bridge => COMPOSITE_LAYER,
-    };
-    // The offscreen cameras prepare both inputs. Draw the composite on the actual
-    // presentation camera during loading so its target-specific pipeline warms up too.
-    let mut wanted = globe_view_layers(layer);
-    if warming_up {
-        wanted = wanted.with(COMPOSITE_LAYER);
-    }
+    let wanted = presentation_layers(mode, warming_up);
     if *layers != wanted {
         *layers = wanted;
     }
     let bridging = mode == GlobeMode::Bridge;
     // Not while the globe camera is off (a region view replaces it).
     let active = camera.is_active && (warming_up || bridging);
-    if active
-        && let Some(size) = camera.physical_target_size()
-        && size != scene.target_size
-        && size.x > 0
-        && size.y > 0
-    {
-        scene.recent_target = images.add(bridge_target(size));
-        scene.deep_target = images.add(bridge_target(size));
-        scene.target_size = size;
-        if let Some(mut m) = composites_m.get_mut(&scene.composite) {
-            m.recent_view = scene.recent_target.clone();
-            m.deep_view = scene.deep_target.clone();
-        }
+    let size = new_target_size(active, camera.physical_target_size(), scene.target_size);
+    if let Some(size) = size {
+        resize_bridge_targets(&mut scene, &mut images, &mut composites_m, size);
     }
     for (bridge_camera, mut cam, mut t, mut p, mut target) in &mut bridge {
         if cam.is_active != active {
@@ -1323,20 +1345,72 @@ fn sync_bridge_cameras(
         if !active {
             continue;
         }
-        if *t != *transform {
-            *t = *transform;
-        }
-        if !same_projection(&p, projection) {
-            *p = projection.clone();
-        }
-        let wanted = if bridge_camera.layer == RECENT_LAYER {
-            &scene.recent_target
-        } else {
-            &scene.deep_target
-        };
-        if target.as_image() != Some(wanted) {
-            *target = RenderTarget::Image(wanted.clone().into());
-        }
+        follow_view((&mut t, &mut p), (transform, projection));
+        aim_bridge(bridge_camera, &mut target, &scene);
+    }
+}
+
+/// The layers the presentation camera draws in `mode`. The offscreen cameras prepare both
+/// inputs; while `warming_up` the camera draws the composite too, so its target-specific
+/// pipeline warms up.
+fn presentation_layers(mode: GlobeMode, warming_up: bool) -> RenderLayers {
+    let layer = match mode {
+        GlobeMode::Recent => RECENT_LAYER,
+        GlobeMode::Deep => DEEP_LAYER,
+        GlobeMode::Bridge => COMPOSITE_LAYER,
+    };
+    let wanted = globe_view_layers(layer);
+    if warming_up {
+        wanted.with(COMPOSITE_LAYER)
+    } else {
+        wanted
+    }
+}
+
+/// The bridge targets' new size: the camera's `size` when the bridge is `active` and it has
+/// changed from `current` and is not empty.
+fn new_target_size(active: bool, size: Option<UVec2>, current: UVec2) -> Option<UVec2> {
+    size.filter(|&s| active && s != current && s.x > 0 && s.y > 0)
+}
+
+/// Makes new bridge targets of `size` and hands them to the composite.
+fn resize_bridge_targets(
+    scene: &mut GlobeScene,
+    images: &mut Assets<Image>,
+    composites_m: &mut Assets<CompositeMaterial>,
+    size: UVec2,
+) {
+    scene.recent_target = images.add(bridge_target(size));
+    scene.deep_target = images.add(bridge_target(size));
+    scene.target_size = size;
+    if let Some(mut m) = composites_m.get_mut(&scene.composite) {
+        m.recent_view = scene.recent_target.clone();
+        m.deep_view = scene.deep_target.clone();
+    }
+}
+
+/// Puts a bridge camera on the globe camera's view, writing only what differs.
+fn follow_view(
+    (t, p): (&mut Transform, &mut Projection),
+    (transform, projection): (&Transform, &Projection),
+) {
+    if *t != *transform {
+        *t = *transform;
+    }
+    if !same_projection(p, projection) {
+        *p = projection.clone();
+    }
+}
+
+/// Points a bridge camera at its layer's target.
+fn aim_bridge(bridge_camera: &BridgeCamera, target: &mut RenderTarget, scene: &GlobeScene) {
+    let wanted = if bridge_camera.layer == RECENT_LAYER {
+        &scene.recent_target
+    } else {
+        &scene.deep_target
+    };
+    if target.as_image() != Some(wanted) {
+        *target = RenderTarget::Image(wanted.clone().into());
     }
 }
 
@@ -1395,7 +1469,6 @@ fn probe_pipelines(
     probe: Res<RenderProbe>,
     mut watch: Local<PipelineWatch>,
 ) {
-    use bevy::render::render_resource::CachedPipelineState;
     let count = cache.pipelines().size_hint().0;
     let mut waiting = cache.waiting_pipelines().peekable();
     let has_waiting = waiting.peek().is_some();
@@ -1408,29 +1481,9 @@ fn probe_pipelines(
     let mut pending = 0;
     let mut error = None;
     if scan {
-        pending = waiting.count();
         watch.composite_ready = false;
-        for pipeline in cache.pipelines() {
-            match &pipeline.state {
-                CachedPipelineState::Queued | CachedPipelineState::Creating(_) => pending += 1,
-                // The pipeline cache retries these once the shader assets arrive.
-                CachedPipelineState::Err(
-                    ShaderCacheError::ShaderImportNotYetAvailable
-                    | ShaderCacheError::ShaderNotLoaded(_),
-                ) => pending += 1,
-                CachedPipelineState::Err(e) => {
-                    error.get_or_insert_with(|| e.to_string());
-                }
-                CachedPipelineState::Ok(_) => {
-                    use bevy::render::render_resource::PipelineDescriptor;
-                    if let PipelineDescriptor::RenderPipelineDescriptor(desc) = &pipeline.descriptor
-                        && desc.label.as_deref() == Some(material::COMPOSITE_PIPELINE_LABEL)
-                    {
-                        watch.composite_ready = true;
-                    }
-                }
-            }
-        }
+        (pending, error) = scan_pipelines(cache.pipelines(), &mut watch.composite_ready);
+        pending += waiting.count();
     }
     // An empty pipeline queue can also mean that visibility or asset preparation has
     // not queued the composite yet. Wait for positive confirmation of its compilation.
@@ -1440,15 +1493,78 @@ fn probe_pipelines(
     let Ok(mut report) = probe.0.lock() else {
         return;
     };
-    report.frames += 1;
-    report.pending = pending as u32;
-    report.clean_streak = if pending == 0 {
-        report.clean_streak.saturating_add(1)
+    report.record(pending, error);
+}
+
+/// What one cached pipeline tells the probe.
+#[derive(Clone, Debug, PartialEq)]
+enum PipelineSeen {
+    /// Queued, compiling, or waiting for its shaders.
+    Pending,
+    Failed(String),
+    /// The globe's composite pipeline, compiled.
+    Composite,
+    /// Any other compiled pipeline.
+    Ready,
+}
+
+/// The pipelines still pending among `pipelines` and the first error; sets `composite_ready`
+/// when the composite has compiled.
+fn scan_pipelines<'a>(
+    pipelines: impl Iterator<Item = &'a bevy::render::render_resource::CachedPipeline>,
+    composite_ready: &mut bool,
+) -> (usize, Option<String>) {
+    let mut pending = 0;
+    let mut error = None;
+    for pipeline in pipelines {
+        let seen = pipeline_seen(pipeline);
+        pending += usize::from(seen == PipelineSeen::Pending);
+        *composite_ready |= seen == PipelineSeen::Composite;
+        if let PipelineSeen::Failed(e) = seen {
+            error.get_or_insert(e);
+        }
+    }
+    (pending, error)
+}
+
+fn pipeline_seen(pipeline: &bevy::render::render_resource::CachedPipeline) -> PipelineSeen {
+    use bevy::render::render_resource::CachedPipelineState;
+    match &pipeline.state {
+        CachedPipelineState::Queued | CachedPipelineState::Creating(_) => PipelineSeen::Pending,
+        // The pipeline cache retries these once the shader assets arrive.
+        CachedPipelineState::Err(
+            ShaderCacheError::ShaderImportNotYetAvailable | ShaderCacheError::ShaderNotLoaded(_),
+        ) => PipelineSeen::Pending,
+        CachedPipelineState::Err(e) => PipelineSeen::Failed(e.to_string()),
+        CachedPipelineState::Ok(_) => composite_seen(&pipeline.descriptor),
+    }
+}
+
+/// Whether a compiled pipeline's `descriptor` is the globe's composite.
+fn composite_seen(descriptor: &bevy::render::render_resource::PipelineDescriptor) -> PipelineSeen {
+    use bevy::render::render_resource::PipelineDescriptor;
+    if let PipelineDescriptor::RenderPipelineDescriptor(desc) = descriptor
+        && desc.label.as_deref() == Some(material::COMPOSITE_PIPELINE_LABEL)
+    {
+        PipelineSeen::Composite
     } else {
-        0
-    };
-    if report.error.is_none() {
-        report.error = error;
+        PipelineSeen::Ready
+    }
+}
+
+impl RenderProbeReport {
+    /// Counts a render-world frame with `pending` pipelines, keeping the first `error`.
+    fn record(&mut self, pending: usize, error: Option<String>) {
+        self.frames += 1;
+        self.pending = pending as u32;
+        self.clean_streak = if pending == 0 {
+            self.clean_streak.saturating_add(1)
+        } else {
+            0
+        };
+        if self.error.is_none() {
+            self.error = error;
+        }
     }
 }
 
@@ -1459,6 +1575,71 @@ mod tests {
     use bevy::time::TimeUpdateStrategy;
 
     use super::*;
+
+    #[test]
+    fn the_presentation_camera_draws_its_modes_layer_and_the_composite_while_warming_up() {
+        assert_eq!(
+            presentation_layers(GlobeMode::Recent, false),
+            globe_view_layers(RECENT_LAYER)
+        );
+        assert_eq!(
+            presentation_layers(GlobeMode::Deep, false),
+            globe_view_layers(DEEP_LAYER)
+        );
+        assert_eq!(
+            presentation_layers(GlobeMode::Bridge, false),
+            globe_view_layers(COMPOSITE_LAYER)
+        );
+        let warming = presentation_layers(GlobeMode::Deep, true);
+        assert!(warming.intersects(&RenderLayers::layer(DEEP_LAYER)));
+        assert!(warming.intersects(&RenderLayers::layer(COMPOSITE_LAYER)));
+    }
+
+    #[test]
+    fn bridge_targets_resize_only_while_active_to_a_new_nonempty_size() {
+        let now = UVec2::new(800, 600);
+        let big = Some(UVec2::new(1600, 1200));
+        assert_eq!(new_target_size(true, big, now), big);
+        assert_eq!(new_target_size(false, big, now), None);
+        assert_eq!(new_target_size(true, Some(now), now), None);
+        assert_eq!(new_target_size(true, Some(UVec2::new(0, 600)), now), None);
+        assert_eq!(new_target_size(true, Some(UVec2::new(800, 0)), now), None);
+        assert_eq!(new_target_size(true, None, now), None);
+    }
+
+    #[test]
+    fn the_probe_report_counts_clean_frames_and_keeps_the_first_error() {
+        let mut report = RenderProbeReport::default();
+        report.record(0, None);
+        report.record(0, None);
+        assert_eq!(
+            (report.frames, report.clean_streak, report.pending),
+            (2, 2, 0)
+        );
+        report.record(3, Some("first".into()));
+        report.record(0, Some("second".into()));
+        assert_eq!(
+            (report.frames, report.clean_streak, report.pending),
+            (4, 1, 0)
+        );
+        assert_eq!(report.error.as_deref(), Some("first"));
+    }
+
+    #[test]
+    fn only_the_composite_label_marks_the_composite_compiled() {
+        use bevy::render::render_resource::{PipelineDescriptor, RenderPipelineDescriptor};
+        let labelled = |label: &'static str| {
+            PipelineDescriptor::RenderPipelineDescriptor(Box::new(RenderPipelineDescriptor {
+                label: Some(label.into()),
+                ..default()
+            }))
+        };
+        assert_eq!(
+            composite_seen(&labelled(material::COMPOSITE_PIPELINE_LABEL)),
+            PipelineSeen::Composite
+        );
+        assert_eq!(composite_seen(&labelled("other")), PipelineSeen::Ready);
+    }
 
     /// GPU preparation with three pipelines that never finish, tracked from the first update.
     fn preparing_app() -> App {

@@ -15,7 +15,8 @@ use timefly_core::region::clip::{CLIP_STRIDES, Clipmap, NodeRect};
 use timefly_core::region::tiles::{TILE_COLS, TILE_ROWS};
 
 use super::material::{
-    GlobeParams, PlateMaterial, RecentGlobeMaterial, clip_image, tile_weight_image,
+    GlobeParams, GlobeParamsMaterial, PlateMaterial, RecentGlobeMaterial, clip_image,
+    tile_weight_image,
 };
 use super::{EARTH_RADIUS_KM, GlobeScene, etopo_endpoints};
 use crate::data::GlobeData;
@@ -125,29 +126,11 @@ pub(super) fn follow_clip(
     time: Res<Time<Real>>,
 ) {
     let now_s = time.elapsed_secs_f64();
-    let present = scene.view.as_ref().is_some_and(|v| {
-        v.recent.is_some() || etopo_endpoints(&data.timeline, v.deep.as_ref()) != 0
-    });
-    let focus = cameras
-        .iter()
-        .find(|(camera, _)| camera.is_active)
-        .map(|(_, t)| {
-            clip_focus(
-                t.translation().as_dvec3(),
-                t.forward().as_vec3().as_dvec3(),
-                EARTH_RADIUS_KM,
-            )
-        })
+    let present = shows_present(&scene, &data);
+    let focus = active_focus(&cameras)
         .filter(|&(_, _, altitude_km)| present && altitude_km < CLIP_ACTIVE_KM);
     clip.active = focus.is_some() && cache.is_some();
-    let want = match (focus, clip.active) {
-        (Some((lat, lon, _)), true) => {
-            clip.map.follow(lat, lon);
-            clip.map
-                .tiles_wanted(lat, lon, CLIP_TILE_RADIUS_M, CLIP_MAX_TILES)
-        }
-        _ => Vec::new(),
-    };
+    let want = clip.follow(focus);
     if wants.0 != want {
         wants.0 = want;
     }
@@ -157,68 +140,130 @@ pub(super) fn follow_clip(
         let tiles = cache.peek_set(&wants.0);
         clip.map.step(&tiles, CLIP_STEP_BUDGET);
     }
-
-    // Upload changed levels, no more often than the interval.
-    for k in 0..CLIP_STRIDES.len() {
-        if clip.map.take_dirty(k) {
-            clip.upload_due[k] = true;
-        }
-        if clip.upload_due[k]
-            && now_s - clip.uploaded_s[k] >= CLIP_UPLOAD_INTERVAL_S
-            && let Some(mut slot) = images.get_mut(&scene.clip[k])
-        {
-            *slot = clip_image(clip.map.data(k));
-            clip.upload_due[k] = false;
-            clip.uploaded_s[k] = now_s;
-            clip.shown[k] = clip.map.valid(k);
-        }
-    }
-
-    // Tile weights: down at once, up over the fade.
-    let step = time.delta_secs() / TILE_FADE_S;
-    let GlobeClip { map, weights, .. } = &mut *clip;
-    for row in 0..TILE_ROWS {
-        for col in 0..TILE_COLS {
-            let w = &mut weights[tile_index((row, col))];
-            *w = if map.is_filled((row, col)) {
-                (*w + step).min(1.0)
-            } else {
-                0.0
-            };
-        }
-    }
-    let bytes: Vec<u8> = clip
-        .weights
-        .iter()
-        .map(|w| (w * 255.0).round() as u8)
-        .collect();
-    if bytes != clip.weight_bytes
-        && let Some(mut slot) = images.get_mut(&scene.tile_weights)
-    {
-        *slot = tile_weight_image(&bytes);
-        clip.weight_bytes = bytes;
-    }
-
+    clip.upload_levels(&scene, &mut images, now_s);
+    clip.fade_weights(time.delta_secs() / TILE_FADE_S);
+    clip.upload_weights(&scene, &mut images);
     // The valid rectangles, or none while the clipmap is off.
     let valid = if clip.active { clip.shown } else { [None; 2] };
-    let want = |p: GlobeParams| p.with_clip(valid);
-    if let Some(m) = plates_m.get(&scene.plate)
-        && want(m.params) != m.params
-        && let Some(mut m) = plates_m.get_mut(&scene.plate)
-    {
-        m.params = want(m.params);
+    set_clip(&mut plates_m, &scene.plate, valid);
+    set_clip(&mut recents_m, &scene.recent, valid);
+}
+
+/// Whether the globe shows the present day's terrain (the recent view, or a deep view that
+/// reaches an ETOPO endpoint).
+fn shows_present(scene: &GlobeScene, data: &GlobeData) -> bool {
+    scene.view.as_ref().is_some_and(|v| {
+        v.recent.is_some() || etopo_endpoints(&data.timeline, v.deep.as_ref()) != 0
+    })
+}
+
+/// Where the active globe camera looks, and its height.
+fn active_focus(
+    cameras: &Query<(&Camera, &GlobalTransform), With<GlobeCamera>>,
+) -> Option<(f64, f64, f64)> {
+    cameras
+        .iter()
+        .find(|(camera, _)| camera.is_active)
+        .map(|(_, t)| {
+            clip_focus(
+                t.translation().as_dvec3(),
+                t.forward().as_vec3().as_dvec3(),
+                EARTH_RADIUS_KM,
+            )
+        })
+}
+
+impl GlobeClip {
+    /// Recentres on the focus while active, returning the tiles it wants nearest first.
+    fn follow(&mut self, focus: Option<(f64, f64, f64)>) -> Vec<(u8, u8)> {
+        match (focus, self.active) {
+            (Some((lat, lon, _)), true) => {
+                self.map.follow(lat, lon);
+                self.map
+                    .tiles_wanted(lat, lon, CLIP_TILE_RADIUS_M, CLIP_MAX_TILES)
+            }
+            _ => Vec::new(),
+        }
     }
-    if let Some(m) = recents_m.get(&scene.recent)
-        && want(m.params) != m.params
-        && let Some(mut m) = recents_m.get_mut(&scene.recent)
+
+    /// Uploads changed levels, no more often than the interval.
+    fn upload_levels(&mut self, scene: &GlobeScene, images: &mut Assets<Image>, now_s: f64) {
+        for k in 0..CLIP_STRIDES.len() {
+            if self.map.take_dirty(k) {
+                self.upload_due[k] = true;
+            }
+            if self.upload_due[k]
+                && now_s - self.uploaded_s[k] >= CLIP_UPLOAD_INTERVAL_S
+                && let Some(mut slot) = images.get_mut(&scene.clip[k])
+            {
+                *slot = clip_image(self.map.data(k));
+                self.upload_due[k] = false;
+                self.uploaded_s[k] = now_s;
+                self.shown[k] = self.map.valid(k);
+            }
+        }
+    }
+
+    /// Tile weights: down at once, up over the fade (`step` of it this frame).
+    fn fade_weights(&mut self, step: f32) {
+        for row in 0..TILE_ROWS {
+            for col in 0..TILE_COLS {
+                let w = &mut self.weights[tile_index((row, col))];
+                *w = faded(*w, self.map.is_filled((row, col)), step);
+            }
+        }
+    }
+
+    fn upload_weights(&mut self, scene: &GlobeScene, images: &mut Assets<Image>) {
+        let bytes: Vec<u8> = self
+            .weights
+            .iter()
+            .map(|w| (w * 255.0).round() as u8)
+            .collect();
+        if bytes != self.weight_bytes
+            && let Some(mut slot) = images.get_mut(&scene.tile_weights)
+        {
+            *slot = tile_weight_image(&bytes);
+            self.weight_bytes = bytes;
+        }
+    }
+}
+
+/// A tile's weight after a frame: up by `step` while filled, else gone at once.
+fn faded(weight: f32, filled: bool, step: f32) -> f32 {
+    if filled {
+        (weight + step).min(1.0)
+    } else {
+        0.0
+    }
+}
+
+/// Sets a material's clipmap rectangles, writing it only when they differ.
+fn set_clip<M: GlobeParamsMaterial>(
+    materials: &mut Assets<M>,
+    handle: &Handle<M>,
+    valid: [Option<NodeRect>; 2],
+) {
+    let want = |p: GlobeParams| p.with_clip(valid);
+    if let Some(m) = materials.get(handle)
+        && want(*m.params()) != *m.params()
+        && let Some(mut m) = materials.get_mut(handle)
     {
-        m.params = want(m.params);
+        let params = m.params_mut();
+        *params = want(*params);
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_tile_fades_in_and_drops_out_at_once() {
+        assert_eq!(faded(0.0, true, 0.25), 0.25);
+        assert_eq!(faded(0.9, true, 0.25), 1.0);
+        assert_eq!(faded(0.9, false, 0.25), 0.0);
+    }
 
     #[test]
     fn the_focus_is_where_the_camera_looks() {

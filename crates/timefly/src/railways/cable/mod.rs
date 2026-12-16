@@ -21,44 +21,65 @@ pub(super) fn collect(build: &mut Build, scene: &TerrainScene, center: DVec2, ye
         if first.distance(center) > BUILDING_RADIUS + 6000. {
             continue;
         }
-        let path = |points: &[[u8; 9]]| {
-            points
-                .iter()
-                .map(|p| Some((project(&basis, p)?, p[8])))
-                .collect::<Option<Vec<_>>>()
-        };
-        let (Some(out), Some(back)) = (path(line.out), path(line.back)) else {
+        let (Some(out), Some(back)) = (path(&basis, line.out), path(&basis, line.back)) else {
             continue;
         };
-        let mut nearby = false;
-        for points in [&out, &back] {
-            for pair in points.windows(2) {
-                let [(a, _), (b, span)] = [pair[0], pair[1]];
-                if span != TUNNEL {
-                    build.clearance.add(a, b, true);
-                    nearby |= a.distance(center) < RADIUS || b.distance(center) < RADIUS;
-                }
+        if clear(build, [&out, &back], center) {
+            lay(build, scene, (center, &mut drawn), &line, (&out, &back));
+        }
+    }
+}
+
+/// A line's points in the region's frame, with each span's byte, if all lie on its side.
+fn path(basis: &FrameBasis, points: &[[u8; 9]]) -> Option<Vec<SpanPoint>> {
+    points
+        .iter()
+        .map(|p| Some((project(basis, p)?, p[8])))
+        .collect()
+}
+
+/// Keeps the line's open spans clear of other building; whether any comes within [`RADIUS`] of
+/// `center`.
+fn clear(build: &mut Build, paths: [&[SpanPoint]; 2], center: DVec2) -> bool {
+    let mut nearby = false;
+    for points in paths {
+        for pair in points.windows(2) {
+            let [(a, _), (b, span)] = [pair[0], pair[1]];
+            if span != TUNNEL {
+                build.clearance.add(a, b, true);
+                nearby |= a.distance(center) < RADIUS || b.distance(center) < RADIUS;
             }
         }
-        if !nearby {
-            continue;
-        }
-        let mut fit = |points: &[(DVec2, u8)]| {
-            Path::fit(
-                points,
-                center,
-                &mut build.structures,
-                &mut drawn,
-                line.kind,
-                |p| drawn_ground_m(&scene.grid, &scene.settings, p.x, p.y, 0),
-            )
-        };
-        let out = fit(&out);
-        let back = (!back.is_empty()).then(|| fit(&back));
-        let car = Car::new(line.kind, line.id, out, back);
-        car.reserve_beds(&mut build.beds);
-        build.cars.push(car);
     }
+    nearby
+}
+
+/// A line point in the region's frame and its span's byte.
+type SpanPoint = (DVec2, u8);
+
+/// Lays a line's track out and back (spans already `drawn` shared) and its car.
+fn lay(
+    build: &mut Build,
+    scene: &TerrainScene,
+    (center, drawn): (DVec2, &mut HashSet<(IVec2, IVec2)>),
+    line: &timefly_core::transport::cable::Line,
+    (out, back): (&[SpanPoint], &[SpanPoint]),
+) {
+    let mut fit = |points: &[SpanPoint]| {
+        Path::fit(
+            points,
+            center,
+            &mut build.structures,
+            drawn,
+            line.kind,
+            |p| drawn_ground_m(&scene.grid, &scene.settings, p.x, p.y, 0),
+        )
+    };
+    let out = fit(out);
+    let back = (!back.is_empty()).then(|| fit(back));
+    let car = Car::new(line.kind, line.id, out, back);
+    car.reserve_beds(&mut build.beds);
+    build.cars.push(car);
 }
 
 struct Path {
@@ -72,7 +93,7 @@ fn endpoint(p: Vec3) -> IVec2 {
 
 impl Path {
     fn fit(
-        points: &[(DVec2, u8)],
+        points: &[SpanPoint],
         center: DVec2,
         mesh: &mut Structure,
         drawn: &mut HashSet<(IVec2, IVec2)>,

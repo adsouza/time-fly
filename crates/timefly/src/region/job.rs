@@ -280,32 +280,53 @@ impl RegionJob {
     /// Its purpose and stage, for diagnostics: `neighbour/frames`, `enter/running`,
     /// `snapshot/hydro` (waiting for the era's continental pass) and so on.
     pub(crate) fn describe(&self) -> &'static str {
-        use RequestPurpose::{Approach, Enter, Neighbour, Snapshot};
-        let waiting = matches!(&self.stage, Stage::Tiles { hydro, .. } if hydro.waiting());
-        match (self.purpose, &self.stage) {
-            (Enter, Stage::Frames(_)) => "enter/frames",
-            (Enter, Stage::Tiles { .. }) if waiting => "enter/hydro",
-            (Enter, Stage::Tiles { .. }) => "enter/tiles",
-            (Enter, Stage::Climate { .. }) => "enter/climate",
-            (Enter, Stage::Running { .. }) => "enter/running",
-            (Snapshot, Stage::Frames(_)) => "snapshot/frames",
-            (Snapshot, Stage::Tiles { .. }) if waiting => "snapshot/hydro",
-            (Snapshot, Stage::Tiles { .. }) => "snapshot/tiles",
-            (Snapshot, Stage::Climate { .. }) => "snapshot/climate",
-            (Snapshot, Stage::Running { .. }) => "snapshot/running",
-            (Neighbour, Stage::Frames(_)) => "neighbour/frames",
-            (Neighbour, Stage::Tiles { .. }) if waiting => "neighbour/hydro",
-            (Neighbour, Stage::Tiles { .. }) => "neighbour/tiles",
-            (Neighbour, Stage::Climate { .. }) => "neighbour/climate",
-            (Neighbour, Stage::Running { .. }) => "neighbour/running",
-            (Approach, Stage::Frames(_)) => "approach/frames",
-            (Approach, Stage::Tiles { .. }) if waiting => "approach/hydro",
-            (Approach, Stage::Tiles { .. }) => "approach/tiles",
-            (Approach, Stage::Climate { .. }) => "approach/climate",
-            (Approach, Stage::Running { .. }) => "approach/running",
+        JOB_STAGE_NAMES[self.purpose as usize][self.stage_column()]
+    }
+
+    /// The column of [`JOB_STAGE_NAMES`] for the job's stage.
+    fn stage_column(&self) -> usize {
+        match &self.stage {
+            Stage::Frames(_) => 0,
+            Stage::Tiles { hydro, .. } if hydro.waiting() => 1,
+            Stage::Tiles { .. } => 2,
+            Stage::Climate { .. } => 3,
+            Stage::Running { .. } => 4,
         }
     }
 }
+
+/// [`RegionJob::describe`]'s names, by purpose (in [`RequestPurpose`]'s order) and stage
+/// (`hydro` is the tiles stage waiting for the era's continental pass).
+const JOB_STAGE_NAMES: [[&str; 5]; 4] = [
+    [
+        "enter/frames",
+        "enter/hydro",
+        "enter/tiles",
+        "enter/climate",
+        "enter/running",
+    ],
+    [
+        "snapshot/frames",
+        "snapshot/hydro",
+        "snapshot/tiles",
+        "snapshot/climate",
+        "snapshot/running",
+    ],
+    [
+        "neighbour/frames",
+        "neighbour/hydro",
+        "neighbour/tiles",
+        "neighbour/climate",
+        "neighbour/running",
+    ],
+    [
+        "approach/frames",
+        "approach/hydro",
+        "approach/tiles",
+        "approach/climate",
+        "approach/running",
+    ],
+];
 
 /// The spec a request asks for, or `None` for a direction that is not one. Its sea-level
 /// anomaly (for the glacial snowline, ruling R18) is the one its heights carry
@@ -1749,5 +1770,24 @@ mod tests {
         );
         assert!(spec_for(&at(DVec3::ZERO), &settings, &timeline).is_none());
         assert!(spec_for(&at(DVec3::new(f64::NAN, 0.0, 1.0)), &settings, &timeline).is_none());
+    }
+}
+
+#[cfg(test)]
+mod describe_tests {
+    use super::*;
+
+    #[test]
+    fn each_purpose_names_its_own_row() {
+        for (purpose, name) in [
+            (RequestPurpose::Enter, "enter"),
+            (RequestPurpose::Snapshot, "snapshot"),
+            (RequestPurpose::Neighbour, "neighbour"),
+            (RequestPurpose::Approach, "approach"),
+        ] {
+            let row = JOB_STAGE_NAMES[purpose as usize];
+            let stages = row.map(|n| n.strip_prefix(&format!("{name}/")).unwrap_or(n));
+            assert_eq!(stages, ["frames", "hydro", "tiles", "climate", "running"]);
+        }
     }
 }

@@ -347,80 +347,8 @@ pub fn wheel(radius_m: f32, width_m: f32) -> Builder {
     b
 }
 
-/// The kit's geometry for `hull` (module docs).
-pub fn kit_geometry(kit: &VesselKit, h: &Hull) -> KitGeometry {
-    let colours = kit.colours.len();
-    let mut body: Vec<Builder> = vec![Builder::default(); colours];
-    let (half_l, half_b) = (h.length_m as f32 / 2.0, h.beam_m as f32 / 2.0);
-    let deck = kit.form.deck_m;
-    if kit.twin || kit.outrigger.is_some() {
-        // A narrow hull (two, joined by a deck, for a double canoe; one, with a float on booms
-        // to starboard, for an outrigger) inside the beam.
-        let narrow = Hull {
-            beam_m: h.beam_m * 0.32,
-            ..*h
-        };
-        let mut one = Builder::default();
-        hull(&mut one, &narrow, &kit.form);
-        let offsets: &[f32] = if kit.twin { &[-0.66, 0.66] } else { &[-0.45] };
-        for z in offsets {
-            body[kit.hull_colour].append_shifted(&one, Vec3::Z * (z * half_b));
-        }
-        if kit.twin {
-            body[kit.spar_colour].cuboid(
-                Vec3::new(0.0, deck + 0.1, 0.0),
-                Vec3::new(0.5 * h.length_m as f32, 0.2, 1.5 * half_b),
-                Quat::IDENTITY,
-            );
-        }
-    } else {
-        hull(&mut body[kit.hull_colour], h, &kit.form);
-    }
-    // Banks of oars along the middle of the hull, pinned at the gunwale.
-    let oars = kit.oars.as_ref().map(|oars| {
-        let mut pins = Vec::new();
-        for k in 0..oars.per_side {
-            let u = -0.55 + 1.1 * (k as f32 + 0.5) / oars.per_side as f32;
-            let w = half_b * half_beam_share(&kit.form, u);
-            for side in [-1.0f32, 1.0] {
-                pins.push((Vec3::new(u * half_l, sheer_m(&kit.form, u), side * w), side));
-            }
-        }
-        (oar(oars.length_m), pins)
-    });
-    // An outrigger's float on booms to starboard.
-    if let Some(float_colour) = kit.outrigger {
-        let float_len = 0.6 * h.length_m as f32;
-        let z = half_b * 0.85;
-        body[float_colour].cuboid(
-            Vec3::new(0.0, 0.1, z),
-            Vec3::new(float_len, 0.35, 0.35),
-            Quat::IDENTITY,
-        );
-        for x in [-0.2 * half_l, 0.2 * half_l] {
-            body[float_colour].cuboid(
-                Vec3::new(x, deck + 0.1, 0.2 * half_b),
-                Vec3::new(0.15, 0.12, 1.3 * half_b),
-                Quat::IDENTITY,
-            );
-        }
-    }
-    for c in &kit.cabins {
-        let size = Vec3::new(
-            c.length_share * h.length_m as f32,
-            c.height_m,
-            c.beam_share * h.beam_m as f32,
-        );
-        body[c.colour].cuboid(
-            Vec3::new(
-                c.at * half_l,
-                deck - kit.form.deck_drop_m + c.base_m + size.y / 2.0,
-                0.0,
-            ),
-            size,
-            Quat::IDENTITY,
-        );
-    }
+/// The deck's detail: container stacks, a tanker's pipe runs, or a liner's windows.
+fn deck_detail(body: &mut [Builder], kit: &VesselKit, (half_l, half_b): (f32, f32), deck: f32) {
     match kit.detail {
         DeckDetail::Plain => {}
         DeckDetail::Containers => {
@@ -505,6 +433,83 @@ pub fn kit_geometry(kit: &VesselKit, h: &Hull) -> KitGeometry {
             }
         }
     }
+}
+
+/// The kit's geometry for `hull` (module docs).
+pub fn kit_geometry(kit: &VesselKit, h: &Hull) -> KitGeometry {
+    let colours = kit.colours.len();
+    let mut body: Vec<Builder> = vec![Builder::default(); colours];
+    let (half_l, half_b) = (h.length_m as f32 / 2.0, h.beam_m as f32 / 2.0);
+    let deck = kit.form.deck_m;
+    if kit.twin || kit.outrigger.is_some() {
+        // A narrow hull (two, joined by a deck, for a double canoe; one, with a float on booms
+        // to starboard, for an outrigger) inside the beam.
+        let narrow = Hull {
+            beam_m: h.beam_m * 0.32,
+            ..*h
+        };
+        let mut one = Builder::default();
+        hull(&mut one, &narrow, &kit.form);
+        let offsets: &[f32] = if kit.twin { &[-0.66, 0.66] } else { &[-0.45] };
+        for z in offsets {
+            body[kit.hull_colour].append_shifted(&one, Vec3::Z * (z * half_b));
+        }
+        if kit.twin {
+            body[kit.spar_colour].cuboid(
+                Vec3::new(0.0, deck + 0.1, 0.0),
+                Vec3::new(0.5 * h.length_m as f32, 0.2, 1.5 * half_b),
+                Quat::IDENTITY,
+            );
+        }
+    } else {
+        hull(&mut body[kit.hull_colour], h, &kit.form);
+    }
+    // Banks of oars along the middle of the hull, pinned at the gunwale.
+    let oars = kit.oars.as_ref().map(|oars| {
+        let mut pins = Vec::new();
+        for k in 0..oars.per_side {
+            let u = -0.55 + 1.1 * (k as f32 + 0.5) / oars.per_side as f32;
+            let w = half_b * half_beam_share(&kit.form, u);
+            for side in [-1.0f32, 1.0] {
+                pins.push((Vec3::new(u * half_l, sheer_m(&kit.form, u), side * w), side));
+            }
+        }
+        (oar(oars.length_m), pins)
+    });
+    // An outrigger's float on booms to starboard.
+    if let Some(float_colour) = kit.outrigger {
+        let float_len = 0.6 * h.length_m as f32;
+        let z = half_b * 0.85;
+        body[float_colour].cuboid(
+            Vec3::new(0.0, 0.1, z),
+            Vec3::new(float_len, 0.35, 0.35),
+            Quat::IDENTITY,
+        );
+        for x in [-0.2 * half_l, 0.2 * half_l] {
+            body[float_colour].cuboid(
+                Vec3::new(x, deck + 0.1, 0.2 * half_b),
+                Vec3::new(0.15, 0.12, 1.3 * half_b),
+                Quat::IDENTITY,
+            );
+        }
+    }
+    for c in &kit.cabins {
+        let size = Vec3::new(
+            c.length_share * h.length_m as f32,
+            c.height_m,
+            c.beam_share * h.beam_m as f32,
+        );
+        body[c.colour].cuboid(
+            Vec3::new(
+                c.at * half_l,
+                deck - kit.form.deck_drop_m + c.base_m + size.y / 2.0,
+                0.0,
+            ),
+            size,
+            Quat::IDENTITY,
+        );
+    }
+    deck_detail(&mut body, kit, (half_l, half_b), deck);
     for f in &kit.funnels {
         let foot = Vec3::new(f.at * half_l, deck + f.base_m, f.z_share * half_b);
         body[f.colour].prism(foot, foot + Vec3::Y * f.height_m, f.radius_m);

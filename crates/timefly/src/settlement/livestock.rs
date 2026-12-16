@@ -991,87 +991,140 @@ pub(super) fn stock(
     let half = b.building.footprint.half.map(|h| h as f32);
     let floor_m = b.ground_m + super::tiles::BUILDING_EMBED_M;
     let turn = Quat::from_rotation_y(b.building.footprint.yaw as f32);
-    let [cx, cz] = b.building.footprint.centre;
     for (i, (p, yaw)) in spots(kind, half, b.seed).into_iter().enumerate() {
-        let r = mix(b.seed ^ i as u32);
-        let (coat, pose) = (r as usize % COATS, (r >> 8) as usize % POSES);
-        let rise = if b.platform_base_m.is_some() {
-            0.0
-        } else {
-            let at = turn * Vec3::new(p.x, 0., p.y);
-            ground_at(cx + f64::from(at.x), cz + f64::from(at.z)) - floor_m
-        };
-        let heads = assets.heads[kind as usize][coat].as_ref();
-        let AnimalMesh(mesh, body) = match heads {
-            Some(heads) => &heads.body,
-            None => &assets.meshes[kind as usize][coat][pose],
-        };
-        let animal = commands.spawn((
-            Mesh3d(mesh.clone()),
-            body.clone(),
-            MeshMaterial3d(assets.hide.clone()),
+        let rise = rise_m(b, turn, p, ground_at, floor_m);
+        stand(
+            commands,
+            assets,
+            pivot,
+            kind,
+            mix(b.seed ^ i as u32),
             Transform::from_xyz(p.x, rise, p.y).with_rotation(Quat::from_rotation_y(yaw)),
-            ChildOf(pivot),
+        );
+    }
+}
+
+/// How far above the pen's floor (`floor_m`) the ground at pen spot `p` lies (m): none on a
+/// raised site, which the animals stand on the top of.
+fn rise_m(
+    b: &PlacedBuilding,
+    turn: Quat,
+    p: Vec2,
+    ground_at: &impl Fn(f64, f64) -> f32,
+    floor_m: f32,
+) -> f32 {
+    if b.platform_base_m.is_some() {
+        return 0.0;
+    }
+    let [cx, cz] = b.building.footprint.centre;
+    let at = turn * Vec3::new(p.x, 0., p.y);
+    ground_at(cx + f64::from(at.x), cz + f64::from(at.z)) - floor_m
+}
+
+/// Stands one animal of `kind` under `pivot` at `pose`, its coat, pose and phases from `r`.
+fn stand(
+    commands: &mut Commands,
+    assets: &LivestockAssets,
+    pivot: Entity,
+    kind: Livestock,
+    r: u32,
+    pose: Transform,
+) {
+    let (coat, posture) = (r as usize % COATS, (r >> 8) as usize % POSES);
+    let heads = assets.heads[kind as usize][coat].as_ref();
+    let AnimalMesh(mesh, body) = match heads {
+        Some(heads) => &heads.body,
+        None => &assets.meshes[kind as usize][coat][posture],
+    };
+    let animal = commands.spawn((
+        Mesh3d(mesh.clone()),
+        body.clone(),
+        MeshMaterial3d(assets.hide.clone()),
+        pose,
+        ChildOf(pivot),
+        RenderLayers::layer(TERRAIN_LAYER),
+        VisibilityRange {
+            start_margin: 0.0..0.0,
+            end_margin: ANIMAL_RANGE_M,
+            use_aabb: false,
+        },
+    ));
+    let animal = animal.id();
+    if matches!(
+        kind,
+        Livestock::Sheep | Livestock::Goat | Livestock::Pig | Livestock::Chicken
+    ) {
+        commands.entity(animal).insert(NotShadowCaster);
+    }
+    if let Some(heads) = heads {
+        attach_head(commands, assets, animal, heads, r);
+    }
+    attach_tail(commands, assets, animal, kind, coat, r);
+}
+
+/// The neck and head of a pecking bird, which fade with the body, so no bird is ever seen
+/// headless.
+fn attach_head(
+    commands: &mut Commands,
+    assets: &LivestockAssets,
+    animal: Entity,
+    heads: &Heads,
+    r: u32,
+) {
+    let phase = (mix(r ^ 0x9ec4) % 1000) as f32 * 0.01;
+    for (mesh, head) in [(&heads.neck, false), (&heads.head, true)] {
+        commands.spawn((
+            Mesh3d(mesh.clone()),
+            MeshMaterial3d(assets.hide.clone()),
+            Transform::IDENTITY,
+            ChildOf(animal),
             RenderLayers::layer(TERRAIN_LAYER),
             VisibilityRange {
                 start_margin: 0.0..0.0,
                 end_margin: ANIMAL_RANGE_M,
                 use_aabb: false,
             },
+            NotShadowCaster,
+            Peck {
+                rig: heads.rig,
+                phase,
+                head,
+            },
         ));
-        let animal = animal.id();
-        if matches!(
-            kind,
-            Livestock::Sheep | Livestock::Goat | Livestock::Pig | Livestock::Chicken
-        ) {
-            commands.entity(animal).insert(NotShadowCaster);
-        }
-        if let Some(heads) = heads {
-            // The neck and head fade with the body, so no bird is ever seen headless.
-            let phase = (mix(r ^ 0x9ec4) % 1000) as f32 * 0.01;
-            for (mesh, head) in [(&heads.neck, false), (&heads.head, true)] {
-                commands.spawn((
-                    Mesh3d(mesh.clone()),
-                    MeshMaterial3d(assets.hide.clone()),
-                    Transform::IDENTITY,
-                    ChildOf(animal),
-                    RenderLayers::layer(TERRAIN_LAYER),
-                    VisibilityRange {
-                        start_margin: 0.0..0.0,
-                        end_margin: ANIMAL_RANGE_M,
-                        use_aabb: false,
-                    },
-                    NotShadowCaster,
-                    Peck {
-                        rig: heads.rig,
-                        phase,
-                        head,
-                    },
-                ));
-            }
-        }
-        if let Some((AnimalMesh(mesh, body), root)) = &assets.tails[kind as usize][coat] {
-            // The thin tail fades out sooner than the body, and casts no shadow.
-            commands.spawn((
-                Mesh3d(mesh.clone()),
-                body.clone(),
-                MeshMaterial3d(assets.hide.clone()),
-                Transform::IDENTITY,
-                ChildOf(animal),
-                RenderLayers::layer(TERRAIN_LAYER),
-                VisibilityRange {
-                    start_margin: 0.0..0.0,
-                    end_margin: TAIL_RANGE_M,
-                    use_aabb: false,
-                },
-                NotShadowCaster,
-                Swish {
-                    root: *root,
-                    phase: (mix(r ^ 0x5157) % 1000) as f32 * 0.01,
-                },
-            ));
-        }
     }
+}
+
+/// The swishing tail of a `kind` in `coat`, if it has one: it fades out sooner than the body,
+/// and casts no shadow.
+fn attach_tail(
+    commands: &mut Commands,
+    assets: &LivestockAssets,
+    animal: Entity,
+    kind: Livestock,
+    coat: usize,
+    r: u32,
+) {
+    let Some((AnimalMesh(mesh, body), root)) = &assets.tails[kind as usize][coat] else {
+        return;
+    };
+    commands.spawn((
+        Mesh3d(mesh.clone()),
+        body.clone(),
+        MeshMaterial3d(assets.hide.clone()),
+        Transform::IDENTITY,
+        ChildOf(animal),
+        RenderLayers::layer(TERRAIN_LAYER),
+        VisibilityRange {
+            start_margin: 0.0..0.0,
+            end_margin: TAIL_RANGE_M,
+            use_aabb: false,
+        },
+        NotShadowCaster,
+        Swish {
+            root: *root,
+            phase: (mix(r ^ 0x5157) % 1000) as f32 * 0.01,
+        },
+    ));
 }
 
 /// Where a farm animal fades out (m).

@@ -3,6 +3,7 @@
 use super::PlantTiles;
 use super::material::{SWAY_AMPLITUDE, sway_offset};
 use super::meshes::trees::coconut_socket;
+use super::tiles::PlacedTile;
 use crate::render_origin::{RenderOrigin, RenderOriginSystems};
 use crate::scene::{PlantTileSystems, PlantView};
 use crate::scene::{TERRAIN_LAYER, shade_floor_emissive};
@@ -172,12 +173,7 @@ fn attach(
     husk: Res<Husk>,
 ) {
     let Some(v) = view else { return };
-    if !v.grid.spec.snapshot.is_recent()
-        || v.camera_local_m.y > 68.
-        || !tiles
-            .grid()
-            .is_some_and(|g| std::sync::Arc::ptr_eq(g, &v.grid))
-    {
+    if !in_reach(&v, &tiles) {
         return;
     }
     for t in tiles
@@ -185,20 +181,34 @@ fn attach(
         .filter(|t| t.nearby_tree(&v, RANGE) && !checked.contains(t.entity))
     {
         commands.entity(t.entity).insert(Checked);
-        for fruit in t.plants.iter().filter_map(|p| Coconut::new(&v, p)) {
-            commands.spawn((
-                ChildOf(t.entity),
-                fruit,
-                Mesh3d(husk.0.clone()),
-                MeshMaterial3d(husk.1.clone()),
-                RenderLayers::layer(TERRAIN_LAYER),
-                VisibilityRange {
-                    start_margin: 0.0..0.0,
-                    end_margin: 28.0..RANGE as f32,
-                    use_aabb: false,
-                },
-            ));
-        }
+        hang(&mut commands, &v, t, &husk);
+    }
+}
+
+/// Whether coconuts can be seen: a recent region whose plant tiles are placed, the camera low.
+fn in_reach(v: &PlantView, tiles: &PlantTiles) -> bool {
+    v.grid.spec.snapshot.is_recent()
+        && v.camera_local_m.y <= 68.
+        && tiles
+            .grid()
+            .is_some_and(|g| std::sync::Arc::ptr_eq(g, &v.grid))
+}
+
+/// Hangs the coconuts of tile `t`'s palms.
+fn hang(commands: &mut Commands, v: &PlantView, t: &PlacedTile, husk: &Husk) {
+    for fruit in t.plants.iter().filter_map(|p| Coconut::new(v, p)) {
+        commands.spawn((
+            ChildOf(t.entity),
+            fruit,
+            Mesh3d(husk.0.clone()),
+            MeshMaterial3d(husk.1.clone()),
+            RenderLayers::layer(TERRAIN_LAYER),
+            VisibilityRange {
+                start_margin: 0.0..0.0,
+                end_margin: 28.0..RANGE as f32,
+                use_aabb: false,
+            },
+        ));
     }
 }
 fn animate(

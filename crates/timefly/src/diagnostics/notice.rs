@@ -194,13 +194,17 @@ pub(crate) fn before_app(shared: &Arc<Shared>) -> (NoticeRoute, Option<PendingNo
 #[cfg(target_arch = "wasm32")]
 pub(crate) use web::show_web_notice;
 
+/// The system dialog's buttons.
+#[cfg(not(target_arch = "wasm32"))]
+const SHOW_LOG: &str = "Show log";
+#[cfg(not(target_arch = "wasm32"))]
+const NOT_NOW: &str = "Not now";
+
 /// The system dialog. Returns whether the player answered it; `false` means it couldn't open
 /// and the in-game notice should be shown instead.
 #[cfg(not(target_arch = "wasm32"))]
 fn show_dialog(shared: &Shared, pending: &PendingNotice) -> bool {
-    use rfd::{MessageButtons, MessageDialog, MessageDialogResult, MessageLevel};
-    const SHOW_LOG: &str = "Show log";
-    const NOT_NOW: &str = "Not now";
+    use rfd::{MessageButtons, MessageDialog, MessageLevel};
     let result = MessageDialog::new()
         .set_level(MessageLevel::Warning)
         .set_title("Time Fly")
@@ -210,19 +214,39 @@ fn show_dialog(shared: &Shared, pending: &PendingNotice) -> bool {
             NOT_NOW.into(),
         ))
         .show();
-    match result {
-        MessageDialogResult::Custom(label) if label == SHOW_LOG => {
+    match dialog_answer(&result, cfg!(target_os = "linux")) {
+        DialogAnswer::ShowLog => {
             pending.show_log(shared);
             pending.acknowledge(shared);
             true
         }
-        // On Linux without a portal the dialog can fail and report `Cancel`; fall through to
-        // the in-game notice there.
-        MessageDialogResult::Cancel if cfg!(target_os = "linux") => false,
-        _ => {
+        DialogAnswer::Unanswered => false,
+        DialogAnswer::Dismissed => {
             pending.acknowledge(shared);
             true
         }
+    }
+}
+
+/// What the player did with the system dialog.
+#[cfg(not(target_arch = "wasm32"))]
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum DialogAnswer {
+    ShowLog,
+    Dismissed,
+    /// It couldn't open: show the in-game notice instead.
+    Unanswered,
+}
+
+/// The answer the dialog's `result` gives. On Linux (`linux`) without a portal the dialog can
+/// fail and report `Cancel`; that falls through to the in-game notice.
+#[cfg(not(target_arch = "wasm32"))]
+fn dialog_answer(result: &rfd::MessageDialogResult, linux: bool) -> DialogAnswer {
+    use rfd::MessageDialogResult;
+    match result {
+        MessageDialogResult::Custom(label) if label == SHOW_LOG => DialogAnswer::ShowLog,
+        MessageDialogResult::Cancel if linux => DialogAnswer::Unanswered,
+        _ => DialogAnswer::Dismissed,
     }
 }
 
@@ -588,6 +612,21 @@ mod web {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn the_dialogs_buttons_show_the_log_dismiss_or_fall_back_on_linux() {
+        use rfd::MessageDialogResult as R;
+        let show = R::Custom(SHOW_LOG.into());
+        assert_eq!(dialog_answer(&show, false), DialogAnswer::ShowLog);
+        assert_eq!(
+            dialog_answer(&R::Custom(NOT_NOW.into()), false),
+            DialogAnswer::Dismissed
+        );
+        assert_eq!(dialog_answer(&R::Cancel, true), DialogAnswer::Unanswered);
+        assert_eq!(dialog_answer(&R::Cancel, false), DialogAnswer::Dismissed);
+        assert_eq!(dialog_answer(&R::Ok, true), DialogAnswer::Dismissed);
+    }
 
     #[test]
     fn a_session_without_a_log_still_says_when_and_how_far_it_got() {

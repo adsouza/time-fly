@@ -1215,3 +1215,23 @@ mod tests {
         assert_eq!(p.shape.x, EARTH_RADIUS_KM as f32);
     }
 }
+
+/// A globe material whose shader reads [`GlobeParams`].
+pub(super) trait GlobeParamsMaterial: Asset {
+    fn params(&self) -> &GlobeParams;
+    fn params_mut(&mut self) -> &mut GlobeParams;
+}
+
+macro_rules! globe_params_material {
+    ($($m:ty),*) => {$(
+        impl GlobeParamsMaterial for $m {
+            fn params(&self) -> &GlobeParams {
+                &self.params
+            }
+            fn params_mut(&mut self) -> &mut GlobeParams {
+                &mut self.params
+            }
+        }
+    )*};
+}
+globe_params_material!(PlateMaterial, RecentGlobeMaterial, OceanMaterial);

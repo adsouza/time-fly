@@ -18,7 +18,9 @@ use timefly_core::deep_time::YearsBp;
 use timefly_core::hydrology::globe_paint::{GlobeBiomes, NO_BIOME};
 use timefly_core::region::biome::{BiomeClass, VegetationEra, palette};
 
-use super::material::{OceanMaterial, PlateMaterial, RecentGlobeMaterial};
+use super::material::{
+    GlobeParams, GlobeParamsMaterial, OceanMaterial, PlateMaterial, RecentGlobeMaterial,
+};
 use super::water::water_strength;
 use super::{EARTH_RADIUS_KM, GlobeScene};
 use crate::globe_flight::GlobeFlightState;
@@ -319,71 +321,108 @@ pub(super) fn sync_paint(
 ) {
     let age = time.years();
     let stop = nearest_stop(age);
-    // A finished build is uploaded; a build for another stop is dropped (which cancels it).
-    if let Some((built, task)) = &mut scene.paint.task
-        && let Some(result) = bevy::tasks::futures::check_ready(task)
-    {
-        let built = *built;
-        scene.paint.task = None;
-        if let Some(texels) = result
-            && let Some(mut slot) = images.get_mut(&scene.paint.cube)
-        {
-            *slot = paint_image(&texels, PAINT_N);
-            scene.paint.stop = Some(built);
-            info!(
-                stop_years = built.0,
-                "globe paints the era's biomes near the dive"
-            );
-        }
-    }
+    take_built_paint(&mut scene.paint, &mut images);
+    // A build for another stop is dropped (which cancels it).
     if scene.paint.task.as_ref().is_some_and(|(s, _)| *s != stop) {
         scene.paint.task = None;
     }
-    if scene.paint.stop != Some(stop)
-        && scene.paint.task.is_none()
-        && let Some((hydro, inputs)) = cache.as_deref().and_then(|c| c.with_inputs(stop))
-    {
-        let task = AsyncComputeTaskPool::get().spawn(async move {
-            let biomes = inputs.globe_biomes(&hydro, PAINT_N)?;
-            Some(paint_texels(&biomes))
-        });
-        scene.paint.task = Some((stop, task));
+    if scene.paint.stop != Some(stop) && scene.paint.task.is_none() {
+        scene.paint.task = start_paint(cache.as_deref(), stop);
     }
+    let altitude_km = active_altitude_km(&cameras);
+    let strength = shown_paint(scene.paint.stop, stop, features.paint, age, altitude_km);
+    set_paint(&mut plates_m, &scene.plate, strength);
+    set_paint(&mut recents_m, &scene.recent, strength);
+    set_paint(&mut oceans_m, &scene.ocean, strength);
+}
 
-    let altitude_km = cameras
+/// Uploads a finished paint build.
+fn take_built_paint(paint: &mut PaintImages, images: &mut Assets<Image>) {
+    let Some((built, task)) = &mut paint.task else {
+        return;
+    };
+    let Some(result) = bevy::tasks::futures::check_ready(task) else {
+        return;
+    };
+    let built = *built;
+    paint.task = None;
+    if let Some(texels) = result
+        && let Some(mut slot) = images.get_mut(&paint.cube)
+    {
+        *slot = paint_image(&texels, PAINT_N);
+        paint.stop = Some(built);
+        info!(
+            stop_years = built.0,
+            "globe paints the era's biomes near the dive"
+        );
+    }
+}
+
+/// Starts building a stop's paint once its water pass is cached with its inputs.
+fn start_paint(
+    cache: Option<&HydroCache>,
+    stop: YearsBp,
+) -> Option<(YearsBp, Task<Option<Vec<u8>>>)> {
+    let (hydro, inputs) = cache?.with_inputs(stop)?;
+    let task = AsyncComputeTaskPool::get().spawn(async move {
+        let biomes = inputs.globe_biomes(&hydro, PAINT_N)?;
+        Some(paint_texels(&biomes))
+    });
+    Some((stop, task))
+}
+
+/// The active globe camera's height above the surface (infinite with none active).
+fn active_altitude_km(cameras: &Query<(&Camera, &GlobalTransform), With<GlobeCamera>>) -> f64 {
+    cameras
         .iter()
         .find(|(camera, _)| camera.is_active)
         .map_or(f64::INFINITY, |(_, t)| {
             t.translation().as_dvec3().length() - EARTH_RADIUS_KM
-        });
-    let strength = match scene.paint.stop {
-        Some(s) if s == stop && features.paint => paint_strength(age, stop, altitude_km),
+        })
+}
+
+/// How strongly the land takes the paint: only the built stop's, while paint is on.
+fn shown_paint(
+    built: Option<YearsBp>,
+    stop: YearsBp,
+    on: bool,
+    age: YearsBp,
+    altitude_km: f64,
+) -> f32 {
+    match built {
+        Some(s) if s == stop && on => paint_strength(age, stop, altitude_km),
         _ => 0.0,
-    };
-    let want = |p: super::material::GlobeParams| p.with_paint(strength);
-    if let Some(m) = plates_m.get(&scene.plate)
-        && want(m.params) != m.params
-        && let Some(mut m) = plates_m.get_mut(&scene.plate)
-    {
-        m.params = want(m.params);
     }
-    if let Some(m) = recents_m.get(&scene.recent)
-        && want(m.params) != m.params
-        && let Some(mut m) = recents_m.get_mut(&scene.recent)
+}
+
+/// Sets a material's paint strength, writing it only when it differs.
+fn set_paint<M: GlobeParamsMaterial>(materials: &mut Assets<M>, handle: &Handle<M>, strength: f32) {
+    let want = |p: GlobeParams| p.with_paint(strength);
+    if let Some(m) = materials.get(handle)
+        && want(*m.params()) != *m.params()
+        && let Some(mut m) = materials.get_mut(handle)
     {
-        m.params = want(m.params);
-    }
-    if let Some(m) = oceans_m.get(&scene.ocean)
-        && want(m.params) != m.params
-        && let Some(mut m) = oceans_m.get_mut(&scene.ocean)
-    {
-        m.params = want(m.params);
+        let params = m.params_mut();
+        *params = want(*params);
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_the_built_stop_paints_while_paint_is_on() {
+        let stop = YearsBp(0.0);
+        let full = paint_strength(stop, stop, 50.0);
+        assert_eq!(shown_paint(Some(stop), stop, true, stop, 50.0), full);
+        assert_eq!(shown_paint(Some(stop), stop, false, stop, 50.0), 0.0);
+        assert_eq!(shown_paint(None, stop, true, stop, 50.0), 0.0);
+        assert_eq!(
+            shown_paint(Some(YearsBp(21_000.0)), stop, true, stop, 50.0),
+            0.0
+        );
+    }
 
     #[test]
     fn far_colours_lie_between_the_ground_and_the_canopy() {

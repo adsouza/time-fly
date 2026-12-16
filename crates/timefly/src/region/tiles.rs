@@ -347,6 +347,27 @@ mod tests {
 
     use super::*;
 
+    #[test]
+    fn every_manifest_error_says_what_went_wrong() {
+        use TileManifestError as E;
+        let said = |e: E| e.to_string();
+        assert_eq!(said(E::Io("gone".into())), "could not read: gone");
+        assert_eq!(said(E::Json("eof".into())), "invalid tile manifest: eof");
+        assert_eq!(said(E::InvalidGeneration), "invalid tile generation digest");
+        assert!(said(E::Version(9)).starts_with("tile manifest version 9 is not supported"));
+        assert!(
+            said(E::Layout {
+                tile_deg: 2.5,
+                samples: 7
+            })
+            .starts_with("tiles of 2.5° with 7")
+        );
+        assert_eq!(
+            said(E::BadTile { row: 3, col: 41 }),
+            "tile r03c41 is outside the tile map"
+        );
+    }
+
     fn tile_grid() -> Arc<Grid> {
         let n = TILE_SAMPLES;
         Arc::new(Grid {

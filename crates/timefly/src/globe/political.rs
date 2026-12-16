@@ -14,7 +14,7 @@ use timefly_core::{
 };
 
 use super::{EARTH_RADIUS_KM, GlobeExaggeration, RECENT_LAYER};
-use crate::application::position::{FlyPlace, ShotWorld};
+use crate::application::position::{FlyPlace, Place, ShotWorld};
 use crate::region::tiles::TileCache;
 use crate::scene::GlobeCamera;
 use crate::scene::fonts::map_font;
@@ -102,10 +102,7 @@ fn update_flight_caption(
     mut last: Local<f64>,
     mut caption: ResMut<FlightCaption>,
 ) {
-    let current = fly.0.and_then(|p| {
-        let (key, h) = map.tile.as_ref()?;
-        (*key == cell(p.lon_deg, p.lat_deg)).then_some((p, tiles.get(h)?))
-    });
+    let current = fly.0.and_then(|p| Some((p, tile_under(&map, &tiles, p)?)));
     let Some((p, tile)) = current else {
         if previous.take().is_some() {
             *caption = FlightCaption::default();
@@ -115,14 +112,7 @@ fn update_flight_caption(
     let local = p.world == ShotWorld::Region || p.altitude_m < 2_500_000.;
     let key = (p.lon_deg, p.lat_deg, p.era_years, local);
     let now = time.elapsed_secs_f64();
-    if *previous == Some(key)
-        || previous.is_some_and(|(x, y, age, l)| {
-            age == p.era_years
-                && l == local
-                && cell(x, y) == cell(p.lon_deg, p.lat_deg)
-                && now - *last < 0.25
-        })
-    {
+    if caption_is_current(*previous, key, now - *last) {
         return;
     }
     *last = now;
@@ -138,6 +128,38 @@ fn update_flight_caption(
         place: geo.place,
         jurisdictions: geo.jurisdictions.join(" · "),
     };
+}
+
+/// The loaded caption tile of the cell under `p`, if the map holds that cell's.
+fn tile_under<'a>(map: &PoliticalMap, tiles: &'a Assets<Tile>, p: Place) -> Option<&'a Tile> {
+    let (key, h) = map.tile.as_ref()?;
+    (*key == cell(p.lon_deg, p.lat_deg)).then_some(())?;
+    tiles.get(h)
+}
+
+/// Whether the caption read at `previous` (longitude, latitude, era, local) still stands at
+/// `key`: the same spot, or the same cell, era and detail read under `since_s` (s) ago.
+fn caption_is_current(
+    previous: Option<(f64, f64, f64, bool)>,
+    key: (f64, f64, f64, bool),
+    since_s: f64,
+) -> bool {
+    let (lon, lat, era, local) = key;
+    previous == Some(key)
+        || previous.is_some_and(|(x, y, age, l)| {
+            age == era && l == local && cell(x, y) == cell(lon, lat) && since_s < 0.25
+        })
+}
+
+/// Whether the political pack has a caption tile for cell `key` (at `lon`, `lat`) in `year`:
+/// the cell's dated span holds it, or the place has regional history then.
+fn tile_available(key: (u16, u16), lon: f64, lat: f64, year: f64) -> bool {
+    CELLS
+        .binary_search_by_key(&(key.1 * 36 + key.0), |c| c.0)
+        .ok()
+        .is_some_and(|i| {
+            (CELLS[i].1 <= year && year < CELLS[i].2) || has_regional_history(lon, lat, year)
+        })
 }
 
 pub struct PoliticalMapPlugin;
@@ -191,14 +213,7 @@ fn request_map(place: Res<FlyPlace>, server: Res<AssetServer>, mut map: ResMut<P
     };
     let key = cell(p.lon_deg, p.lat_deg);
     let year = YearsBp(p.era_years).calendar_year();
-    let available = CELLS
-        .binary_search_by_key(&(key.1 * 36 + key.0), |c| c.0)
-        .ok()
-        .is_some_and(|i| {
-            (CELLS[i].1 <= year && year < CELLS[i].2)
-                || has_regional_history(p.lon_deg, p.lat_deg, year)
-        });
-    if !available {
+    if !tile_available(key, p.lon_deg, p.lat_deg, year) {
         map.tile = None;
     } else if map.tile.as_ref().map(|(k, _)| *k) != Some(key) {
         map.tile = Some((
@@ -554,6 +569,96 @@ fn position_labels(
 mod tests {
     use super::*;
     use crate::application::position::Place;
+
+    fn leipzig(world: ShotWorld, altitude_m: f64) -> Place {
+        Place {
+            world,
+            lat_deg: 51.34,
+            lon_deg: 12.37,
+            altitude_m,
+            heading_deg: 0.,
+            look_pitch_deg: 0.,
+            era_years: 36.,
+        }
+    }
+
+    #[test]
+    fn a_caption_stands_at_its_spot_and_briefly_within_its_cell() {
+        let key = (12.37, 51.34, 36., true);
+        assert!(caption_is_current(Some(key), key, 10.));
+        let nudged = (12.38, 51.34, 36., true);
+        assert!(caption_is_current(Some(key), nudged, 0.1));
+        assert!(!caption_is_current(Some(key), nudged, 0.3));
+        assert!(!caption_is_current(
+            Some(key),
+            (12.38, 51.34, 136., true),
+            0.1
+        ));
+        assert!(!caption_is_current(
+            Some(key),
+            (12.38, 51.34, 36., false),
+            0.1
+        ));
+        assert!(!caption_is_current(
+            Some(key),
+            (30.0, 51.34, 36., true),
+            0.1
+        ));
+        assert!(!caption_is_current(None, key, 0.0));
+    }
+
+    #[test]
+    fn caption_tiles_exist_on_land_with_history_not_mid_ocean() {
+        let at = |lon: f64, lat: f64, year: f64| tile_available(cell(lon, lat), lon, lat, year);
+        assert!(at(12.37, 51.34, 2000.));
+        assert!(!at(-150.0, -40.0, 2000.));
+    }
+
+    #[test]
+    fn the_flight_caption_reads_the_tile_under_the_fly_and_clears_off_it() {
+        let file = |name: &str| {
+            std::fs::read(
+                std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                    .join("assets/ohm-political")
+                    .join(name),
+            )
+            .expect("fetch historical packs with packaging/fetch_historical.py")
+        };
+        let key = cell(12.37, 51.34);
+        let mut tiles = Assets::<Tile>::default();
+        let tile = tiles.add(Tile(
+            CaptionTile::decode(&file(&format!("{}-{}.opm", key.0, key.1))).unwrap(),
+        ));
+        let mut app = App::new();
+        app.insert_resource(tiles)
+            .init_resource::<Time<Real>>()
+            .init_resource::<FlightCaption>()
+            .insert_resource(PoliticalMap {
+                language: "en".into(),
+                tile: Some((key, tile)),
+                ..default()
+            })
+            .insert_resource(FlyPlace(Some(leipzig(ShotWorld::Region, 500.))))
+            .add_systems(Update, update_flight_caption);
+        app.update();
+        let caption = app.world().resource::<FlightCaption>();
+        assert!(
+            caption.jurisdictions.contains("Germany"),
+            "{}",
+            caption.jurisdictions
+        );
+        // Off the tile's cell the caption clears.
+        app.world_mut().resource_mut::<FlyPlace>().0 = Some(Place {
+            lon_deg: 40.0,
+            ..leipzig(ShotWorld::Globe, 3_000_000.)
+        });
+        app.update();
+        let caption = app.world().resource::<FlightCaption>();
+        assert_eq!(
+            (caption.place.clone(), caption.jurisdictions.as_str()),
+            (None, "")
+        );
+    }
 
     #[test]
     fn borders_start_hidden_and_b_toggles_only_the_linework() {

@@ -1043,6 +1043,18 @@ fn within_cap(t: &NeededTile, cap_m: &[f32; 4]) -> bool {
     t.near_m < f64::from(cap_m[t.key.class as usize])
 }
 
+/// Stamps the placed tiles the camera needs this frame with the frame and their distances.
+fn mark_placed_needed(tiles: &mut PlantTiles, needed: &[NeededTile]) {
+    let frame = tiles.frame;
+    for t in needed {
+        if let Some(p) = tiles.tiles.get_mut(&t.key) {
+            p.last_needed = frame;
+            p.distance_m = t.distance_m;
+            p.priority_m = t.priority_m;
+        }
+    }
+}
+
 /// Lists, places, shows and evicts the plant tiles (module docs).
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn stream_plant_tiles(
@@ -1090,14 +1102,7 @@ fn stream_plant_tiles(
     // moves in real time.
     let lead = tiles.velocity * PLACEMENT_LEAD_S;
     let (needed, needed_per_class) = needed_by_class(&view, &settings, lead);
-    let frame = tiles.frame;
-    for t in &needed {
-        if let Some(p) = tiles.tiles.get_mut(&t.key) {
-            p.last_needed = frame;
-            p.distance_m = t.distance_m;
-            p.priority_m = t.priority_m;
-        }
-    }
+    mark_placed_needed(tiles, &needed);
 
     // Finished placements become tiles: natively as their tasks finish; time-boxed, stepped and
     // installed nearest first within the frame's budget.
