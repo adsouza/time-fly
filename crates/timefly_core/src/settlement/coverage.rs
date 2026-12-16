@@ -194,6 +194,12 @@ pub const KIT_FAMILIES: &[(&str, &str)] = &[
         "southeast-asian-town-ground",
         "Southeast Asian shophouse towns on the ground",
     ),
+    ("african-homestead", "African homesteads of round houses"),
+    ("ethiopian-highland", "Ethiopian highland tukuls"),
+    (
+        "african-forest",
+        "African forest houses under gabled thatch",
+    ),
     (
         "eastern-woodlands",
         "Eastern Woodlands bark longhouses and wigwams",
@@ -385,6 +391,7 @@ pub fn family_at(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'stati
     let row = super::south_asia::family_for(row_family(geo, age), geo, age);
     let row = super::madagascar::family_for(row, geo, age);
     let row = super::southeast_asia::family_for(row, geo, age);
+    let row = super::africa::family_for(row, geo);
     if let Some(native) = super::contact::native_family(geo, age, row) {
         return native;
     }

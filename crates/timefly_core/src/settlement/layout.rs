@@ -837,6 +837,9 @@ pub fn layout(site: &Site) -> Layout {
     if matches!(site.style, Style::Ring | Style::Spheres) {
         return ring(site);
     }
+    if site.style == Style::Homesteads {
+        return super::africa::homesteads(site);
+    }
     if site.style == Style::TempleTown && site.tier >= Tier::MarketTown {
         return super::temple_town::layout(site);
     }

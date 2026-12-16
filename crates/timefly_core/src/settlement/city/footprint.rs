@@ -102,6 +102,7 @@ pub fn density_per_ha(style: Style) -> f64 {
         Style::Longhouses
         | Style::Stockade
         | Style::Ring
+        | Style::Homesteads
         | Style::Spheres
         | Style::Terraces
         | Style::Malagasy

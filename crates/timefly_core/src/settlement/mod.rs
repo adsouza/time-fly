@@ -28,6 +28,7 @@
 //! query, the era's hydrology and the region grid's heights, water and ice. It never reads the
 //! regional dryness raise or the apron climate.
 
+pub mod africa;
 pub mod architecture;
 mod atlas;
 pub mod city;
@@ -286,6 +287,10 @@ pub enum Style {
     /// Java) each on its own plot among gardens, along the rivers, canals and shore; from 1850
     /// a town's centre of shophouses wall to wall ([`southeast_asia`]).
     Kampong,
+    /// Africa south of the Sahara: homesteads of round houses and a granary round a swept
+    /// yard, scattered on a loose lattice of lots among gardens, paths wandering between them
+    /// ([`africa::homesteads`]).
+    Homesteads,
 }
 
 /// How the ground round a site shapes its layout: read once, where the site is placed, from the

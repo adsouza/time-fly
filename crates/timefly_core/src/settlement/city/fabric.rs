@@ -466,6 +466,7 @@ pub fn grain(style: Style) -> Grain {
         // House lots with yards, loosely aligned.
         Style::Plaza
         | Style::Ring
+        | Style::Homesteads
         | Style::Spheres
         | Style::Terraces
         | Style::Longhouses
