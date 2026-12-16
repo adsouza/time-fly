@@ -87,7 +87,7 @@ use crate::terrain::{
     LodSettings, WaterSample, blend_weight, blended_height_m, blended_surface_m, blended_water,
     drawn_ground_m, river_taps_near, taps,
 };
-use crate::vegetation::continent::Continent;
+use crate::vegetation::continent::{Continent, conifers_native};
 use crate::vegetation::forests::{self, FOREST_COVER, FOREST_KIND};
 use crate::vegetation::kinds::plant_variant;
 use crate::vegetation::kinds::{PlantKind, SizeClass};
@@ -475,16 +475,46 @@ fn thicken_to_map(
     mix
 }
 
+/// Whether a tree cell (`tree`) of `era` at `dir`, `height_m` above the sea, may grow conifers
+/// ([`conifers_native`]): the rule is today's flora, so it holds in the Modern era only, read at
+/// the cell's own place (not its texel's, so overlapping regions agree).
+fn tree_conifers_native(
+    tree: bool,
+    era: VegetationEra,
+    dir: crate::geo::RenderDir,
+    height_m: f32,
+) -> bool {
+    if !tree || era != VegetationEra::Modern {
+        return true;
+    }
+    let (lat, lon) = crate::geo::geo_to_latlon(crate::geo::render_to_geo(dir));
+    conifers_native(lat, lon, f64::from(height_m))
+}
+
 /// The entry a cell's `pick` (uniform in 0..1) draws from `entries`: by the forest map's
 /// needleleaved share where the map knows the forest's kind ([`pick_by_leaf`]), its larch share
 /// of the picks ([`forests::Forest::larch`]: the first of the conifer picks, below `needle`)
 /// growing larches at the conifers' heights; else by the entries' shares.
-fn pick_entry(entries: &[MixEntry], pick: f32, mapped: Option<(forests::Forest, u8)>) -> MixEntry {
-    let kind = mapped
-        .filter(|&(_, flags)| flags & FOREST_KIND != 0)
-        .map(|(map, _)| map);
-    if let Some(map) = kind {
-        let entry = pick_by_leaf(entries, pick, Some(map.needle as f32));
+///
+/// Where conifers are not `native` ([`conifers_native`]) the climate's table grows none: its
+/// broadleaved entries share the picks. The map's needleleaved trees there are plantations, so
+/// they stand only at the stops the map was made for (its cover is the stop's own,
+/// [`FOREST_COVER`]), not at older stops that borrow the 1992 map's kind.
+fn pick_entry(
+    entries: &[MixEntry],
+    pick: f32,
+    mapped: Option<(forests::Forest, u8)>,
+    native: bool,
+) -> MixEntry {
+    let kind = mapped.filter(|&(_, flags)| flags & FOREST_KIND != 0);
+    if let Some((map, flags)) = kind {
+        let planted_now = flags & FOREST_COVER != 0;
+        let needle = if native || planted_now {
+            map.needle as f32
+        } else {
+            0.0
+        };
+        let entry = pick_by_leaf(entries, pick, Some(needle));
         return if entry.kind == PlantKind::ConiferTree && pick < map.larch() as f32 {
             MixEntry {
                 kind: PlantKind::Larch,
@@ -496,6 +526,9 @@ fn pick_entry(entries: &[MixEntry], pick: f32, mapped: Option<(forests::Forest, 
     }
     if entries.is_empty() {
         return pick_by_leaf(entries, pick, None);
+    }
+    if !native {
+        return pick_by_leaf(entries, pick, Some(0.0));
     }
     let mut acc = 0.0;
     *entries
@@ -649,7 +682,8 @@ pub(crate) fn decide_cell(
     } else {
         (mix.entries, false)
     };
-    let entry = &pick_entry(entries, seed_unit(seed, STREAM_KIND) as f32, mapped);
+    let native = tree_conifers_native(tree, era, cell.dir, height);
+    let entry = &pick_entry(entries, seed_unit(seed, STREAM_KIND) as f32, mapped, native);
     d.kind = Some(entry.kind);
     // Water. Mangroves stand in the shallows on their stilt roots.
     let water = early_water.unwrap_or_else(|| blended_water(grid, x, z));
