@@ -1414,6 +1414,225 @@
         "Asher, C. B. (1992). Architecture of Mughal India. The New Cambridge History of India I.4. Cambridge University Press.",
         "Habib, I. (1999). The Agrarian System of Mughal India, 1556-1707 (2nd ed.). Oxford University Press."
       ]
+    },
+    {
+      "id": "malagasy-highland",
+      "name": "Malagasy highland earth and timber",
+      "cultures": [],
+      "era_bce": [-500, -1869],
+      "region": "Madagascar's central highlands (Imerina, the Vakinankaratra, the Betsileo country) until 1869 (coverage table's madagascar rows; settlement::madagascar)",
+      "climate": "the cool, wet-summer plateau above about 800 m",
+      "materials": {
+        "baked_brick": {
+          "wall": "timber",
+          "roof": "thatch",
+          "wall_tint": [0.86, 0.8, 0.76],
+          "roof_tint": [0.92, 0.9, 0.86],
+          "note": "The nobles' (andriana) houses of hardwood planks on a frame round a central pillar, under steep thatch; wood was theirs alone."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.12, 0.8, 0.64],
+          "roof_tint": [1.0, 0.98, 0.94],
+          "note": "Commoners' houses of red laterite earth, cob or sun-dried brick, often two storeys, under steep rice-straw thatch."
+        },
+        "reed": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [0.96, 0.92, 0.84],
+          "roof_tint": [0.96, 0.94, 0.9],
+          "note": "Granaries, kitchens and the poorest houses of reed and rush under thatch."
+        }
+      },
+      "forms": {
+        "courtyard_house": "Never drawn: Madagascar built no courtyard houses (drawn as the house).",
+        "house": "A rectangular house flush with the ground under a steep thatched gable, its long axis north–south and its door in the west wall.",
+        "shelter": "A granary or kitchen hut under thatch.",
+        "stepped": "Not drawn."
+      },
+      "meshes": {
+        "house": "thatched_house",
+        "shelter": "thatched_house",
+        "courtyard_house": "thatched_house"
+      },
+      "streets": "Houses in rows on a hilltop, every one turned north–south with its door to the west, among gardens; rice terraces in the valleys below.",
+      "not_yet_drawn": "The ditches (hadivory) and cob walls (tamboho) round the hilltop villages and their rolling stone gates (vavahady), the gable horns (tandrotrano), tombs, rice terraces on the slopes.",
+      "references": [
+        "Acquier, J.-L. (1997). Architectures de Madagascar. Berger-Levrault.",
+        "Kus, S. & Raharijaona, V. (2000). House to palace, village to state: scaling up architecture and ideology. American Anthropologist 102.",
+        "Nativel, D. (2005). Maisons royales, demeures des grands à Madagascar. Karthala.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
+    },
+    {
+      "id": "malagasy-highland-brick",
+      "name": "Malagasy highland brick",
+      "cultures": [],
+      "era_bce": [-1869, -2025],
+      "region": "Madagascar's central highlands from 1869, when Ranavalona II's government lifted the bans on building in brick (settlement::madagascar)",
+      "climate": "the cool, wet-summer plateau above about 800 m",
+      "materials": {
+        "baked_brick": {
+          "wall": "baked_brick",
+          "roof": "roof_tile",
+          "wall_tint": [1.1, 0.86, 0.74],
+          "roof_tint": [0.96, 0.9, 0.86],
+          "note": "The trano gasy: two storeys of red brick, kiln-fired or sun-dried, under a steep roof of clay tile, a veranda on columns along the front with a balcony above."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.12, 0.8, 0.64],
+          "roof_tint": [1.0, 0.98, 0.94],
+          "note": "The poorer villagers' houses of red earth under rice-straw thatch, as before."
+        },
+        "reed": {
+          "wall": "baked_brick",
+          "roof": "roof_tile",
+          "wall_tint": [1.1, 0.86, 0.74],
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "The same brick house under corrugated iron, weathered grey (the twentieth century's); the iron is drawn as the tile texture tinted dark grey, as South Asia's is."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [1.0, 0.94, 0.84],
+          "roof_tint": [0.86, 0.84, 0.82],
+          "note": "Houses, shops and offices of concrete under a flat roof, painted, in the towns after independence."
+        }
+      },
+      "forms": {
+        "courtyard_house": "A concrete house or shop of a town under a flat roof (drawn as the flat-roofed house).",
+        "house": "The trano gasy: two storeys under a steep gable, the front wall behind a veranda of columns and a balcony, the door to the west in the villages.",
+        "shelter": "An earth house or hut under thatch.",
+        "stepped": "Not drawn."
+      },
+      "meshes": {
+        "house": "veranda_house",
+        "shelter": "thatched_house",
+        "courtyard_house": "house"
+      },
+      "streets": "Houses on their own plots along lanes and stairs up the hills, in the villages all turned north–south; rice terraces below; a brick church on the hill.",
+      "not_yet_drawn": "The churches of the London Missionary Society and the Catholic missions, the carved balustrades and ridge finials, the ground floor's pens, rice terraces on the slopes.",
+      "references": [
+        "Acquier, J.-L. (1997). Architectures de Madagascar. Berger-Levrault.",
+        "Nativel, D. (2005). Maisons royales, demeures des grands à Madagascar. Karthala.",
+        "Campbell, G. (2005). An Economic History of Imperial Madagascar, 1750–1895. Cambridge University Press.",
+        "Mornement, A. & Holloway, S. (2007). Corrugated Iron: Building on the Frontier. Frances Lincoln."
+      ]
+    },
+    {
+      "id": "malagasy-east",
+      "name": "Malagasy east coast palm on piles",
+      "cultures": [],
+      "era_bce": [-500, -2025],
+      "region": "Madagascar's east coast and rainforest (the Betsimisaraka, Antemoro, Tanala, Antanosy; settlement::madagascar)",
+      "climate": "the hot, rainy windward coast",
+      "materials": {
+        "baked_brick": {
+          "wall": "timber",
+          "roof": "thatch",
+          "wall_tint": [0.94, 0.88, 0.8],
+          "roof_tint": [0.94, 0.94, 0.88],
+          "note": "The better houses of planks under palm thatch, on the ground."
+        },
+        "mud_brick": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [1.0, 0.96, 0.86],
+          "roof_tint": [0.9, 0.92, 0.8],
+          "note": "Houses all of the traveller's palm (ravinala): its trunk pounded into planks for the floor, its leaf stalks for the walls and its leaves for the thatch; bamboo in the rainforest, raffia in the north."
+        },
+        "reed": {
+          "wall": "timber",
+          "roof": "roof_tile",
+          "wall_tint": [0.94, 0.88, 0.8],
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "Timber houses under corrugated iron, weathered grey, in the twentieth century's towns and villages."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [1.0, 0.96, 0.88],
+          "roof_tint": [0.86, 0.84, 0.82],
+          "note": "Concrete houses and shops under flat roofs, painted, in the towns after independence."
+        }
+      },
+      "forms": {
+        "courtyard_house": "A concrete house or shop of a town (drawn as the flat-roofed house).",
+        "house": "A low house of one storey raised on short piles under a steep thatched gable.",
+        "shelter": "A plank house on the ground under a gable.",
+        "stepped": "Not drawn."
+      },
+      "meshes": {
+        "house": "stilt_house",
+        "shelter": "gabled_house",
+        "courtyard_house": "house"
+      },
+      "streets": "Houses in rows along the beach, the lagoon or the river among coconut and ravinala palms.",
+      "not_yet_drawn": "The ravinala's fan-shaped trees round the houses, the clove and vanilla driers, the pirogues on the beach.",
+      "references": [
+        "Acquier, J.-L. (1997). Architectures de Madagascar. Berger-Levrault.",
+        "Rakotoarivelo, N. et al. (2014). Ethnobotanical and economic value of Ravenala madagascariensis Sonn. in Eastern Madagascar. Journal of Ethnobiology and Ethnomedicine 10, 57.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
+    },
+    {
+      "id": "malagasy-west",
+      "name": "Malagasy west and south cob and planks",
+      "cultures": [],
+      "era_bce": [-500, -2025],
+      "region": "Madagascar's west, north and far south (the Sakalava, Vezo, Bara, Antankarana, Mahafaly, Antandroy; settlement::madagascar)",
+      "climate": "the dry west and the semi-arid spiny thicket of the south",
+      "materials": {
+        "baked_brick": {
+          "wall": "timber",
+          "roof": "thatch",
+          "wall_tint": [0.9, 0.84, 0.78],
+          "roof_tint": [0.94, 0.92, 0.86],
+          "note": "Houses of upright planks under thatch: in the south the Antandroy's small square houses on low piles, without windows."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.04, 0.9, 0.76],
+          "roof_tint": [1.0, 0.98, 0.92],
+          "note": "One room of one storey: a frame of sticks filled with cob, or walled in reed, under a gable of grass thatch."
+        },
+        "reed": {
+          "wall": "timber",
+          "roof": "roof_tile",
+          "wall_tint": [0.92, 0.86, 0.8],
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "Timber houses under corrugated iron, weathered grey, in the twentieth century."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [1.0, 0.96, 0.88],
+          "roof_tint": [0.86, 0.84, 0.82],
+          "note": "Concrete houses and shops under flat roofs, painted, in the towns after independence."
+        }
+      },
+      "forms": {
+        "courtyard_house": "A concrete house or shop of a town (drawn as the flat-roofed house).",
+        "house": "A small house of one room and one storey under a steep thatched gable.",
+        "shelter": "A plank house on low piles (the Antandroy's), or a granary.",
+        "stepped": "Not drawn."
+      },
+      "meshes": {
+        "house": "thatched_house",
+        "shelter": "stilt_house",
+        "courtyard_house": "house"
+      },
+      "streets": "Houses in loose rows along the shore or the river; in the south behind fences of prickly pear.",
+      "not_yet_drawn": "The prickly pear fences, the Mahafaly and Antandroy tombs with their carved posts (aloalo) and zebu horns, the Vezo's outrigger canoes on the beach.",
+      "references": [
+        "Acquier, J.-L. (1997). Architectures de Madagascar. Berger-Levrault.",
+        "Linton, R. (1928). Culture areas in Madagascar. American Anthropologist 30, 363–390.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
     }
   ]
 }

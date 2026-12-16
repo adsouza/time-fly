@@ -99,9 +99,12 @@ pub fn density_per_ha(style: Style) -> f64 {
         Style::Wards | Style::Plaza => 150.0,
         Style::Colonial | Style::Modern => 120.0,
         Style::Metro => 100.0,
-        Style::Longhouses | Style::Stockade | Style::Ring | Style::Spheres | Style::Terraces => {
-            100.0
-        }
+        Style::Longhouses
+        | Style::Stockade
+        | Style::Ring
+        | Style::Spheres
+        | Style::Terraces
+        | Style::Malagasy => 100.0,
     }
 }
 

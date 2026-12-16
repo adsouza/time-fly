@@ -1657,7 +1657,7 @@ mod mapped_neighbour_tests {
         // (form, footprint half, height, open points, solid points), points in the unit form.
         type Points = &'static [[f32; 3]];
         let mesh = |name| crate::meshes::mesh_index(name).unwrap() as u16;
-        let cases: [(u16, [f64; 2], f32, Points, Points); 8] = [
+        let cases: [(u16, [f64; 2], f32, Points, Points); 9] = [
             // Houses whose roofs overhang their walls: under the eaves beside the walls.
             (
                 mesh("gabled_house"),
@@ -1692,6 +1692,27 @@ mod mapped_neighbour_tests {
                     [0.4375, 0.4, 0.4562],
                     [0., 0.02, 0.4],
                     [0., 0.73, 0.49],
+                ],
+            ),
+            (
+                mesh("veranda_house"),
+                [4., 5.],
+                9.,
+                // Between the posts below and above the balcony, under the veranda by the
+                // front wall, under the back eaves by the back wall.
+                &[
+                    [0., 0.15, 0.465],
+                    [0., 0.45, 0.465],
+                    [0., 0.2, 0.3],
+                    [0.2, 0.45, 0.3],
+                    [0., 0.5, -0.47],
+                ],
+                // The house, a post, the balcony and the roof over the veranda.
+                &[
+                    [0., 0.4, 0.2],
+                    [0.4375, 0.4, 0.4562],
+                    [0., 0.325, 0.4],
+                    [0., 0.8, 0.45],
                 ],
             ),
             (
