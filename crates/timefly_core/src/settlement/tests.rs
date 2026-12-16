@@ -5115,3 +5115,100 @@ fn africa_builds_homesteads_not_courtyard_blocks() {
             .all(|b| b.form != FORM_COURTYARD_HOUSE || b.material == MATERIAL_MONUMENT)
     );
 }
+
+/// The steppe region, from the Don over the Volga and southern Siberia to Manchuria, drew its
+/// every site as a grid of courtyard blocks in the yurt family, to the present (Novosibirsk,
+/// Kazan); the taiga's Russian towns the same in the timber family (owner's ruling,
+/// 2026-12-16). Now herders camp in rings of yurts; Russian, Ukrainian and Volga villages are
+/// street villages of log or whitewashed houses from when they were built; towns are modern
+/// from 1950.
+#[test]
+fn the_steppe_and_russia_build_villages_and_yurt_camps_not_courtyard_blocks() {
+    use super::architecture::regional_layout;
+    use super::layout::{MATERIAL_BAKED_BRICK, MATERIAL_REED};
+    use super::steppe::{IZBA_FAMILY, KHATA_FAMILY, YURT_FAMILY};
+    let places = [
+        (55.8, 49.1),   // Kazan
+        (48.7, 44.5),   // Volgograd
+        (51.77, 55.1),  // Orenburg
+        (54.98, 73.37), // Omsk
+        (55.0, 82.9),   // Novosibirsk
+        (52.3, 104.3),  // Irkutsk
+        (62.0, 129.7),  // Yakutsk
+        (58.0, 56.25),  // Perm
+        (51.17, 71.4),  // Astana
+        (43.25, 76.9),  // Almaty
+        (47.9, 106.9),  // Ulaanbaatar
+    ];
+    for (lat, lon) in places {
+        let here = latlon_to_geo(lat, lon);
+        for tier in [Tier::Village, Tier::Town] {
+            for year in [1, 1026, 1526, 1776, 1857, 1929, 1991, 2026] {
+                let style = style_at(here, YearsBp::of_year(year), tier);
+                assert_ne!(style, Style::Grid, "{lat},{lon} {tier:?} {year}");
+            }
+        }
+        assert!(
+            matches!(
+                style_at(here, YearsBp::of_year(2026), Tier::Town),
+                Style::Modern | Style::Metro
+            ),
+            "{lat},{lon}"
+        );
+    }
+    let novosibirsk = latlon_to_geo(55.0, 82.9);
+    let at = |geo, year, tier| {
+        let age = YearsBp::of_year(year);
+        let style = style_at(geo, age, tier);
+        (style, coverage::family_at(geo, age, tier, style))
+    };
+    assert_eq!(
+        at(novosibirsk, 1526, Tier::Village),
+        (Style::Ring, YURT_FAMILY)
+    );
+    assert_eq!(
+        at(novosibirsk, 1857, Tier::Village),
+        (Style::Medieval, IZBA_FAMILY)
+    );
+    assert_eq!(
+        at(novosibirsk, 1929, Tier::Town),
+        (Style::Medieval, IZBA_FAMILY)
+    );
+    let volgograd = latlon_to_geo(48.7, 44.5);
+    assert_eq!(
+        at(volgograd, 1776, Tier::Village),
+        (Style::Medieval, KHATA_FAMILY)
+    );
+    let ulaanbaatar = latlon_to_geo(47.9, 106.9);
+    assert_eq!(at(ulaanbaatar, 2026, Tier::Village).1, YURT_FAMILY);
+    // Moscow's villages keep their style and take the log family.
+    let moscow = latlon_to_geo(55.75, 37.6);
+    assert_eq!(
+        at(moscow, 1857, Tier::Village),
+        (Style::Medieval, IZBA_FAMILY)
+    );
+    // Iron comes onto the roofs from 1900.
+    let mut site = a_site(Tier::Village, 9, 60, false);
+    site.centre = geo_to_render(novosibirsk);
+    site.style = Style::Medieval;
+    let iron = |year| {
+        regional_layout(&site, YearsBp::of_year(year))
+            .buildings
+            .iter()
+            .filter(|b| b.form == FORM_SHELTER && b.material == MATERIAL_BAKED_BRICK)
+            .count()
+    };
+    assert_eq!(iron(1857), 0);
+    assert!(
+        iron(1929) > 5 && iron(2026) > iron(1929),
+        "{} {}",
+        iron(1929),
+        iron(2026)
+    );
+    let thatched = regional_layout(&site, YearsBp::of_year(1857))
+        .buildings
+        .iter()
+        .filter(|b| b.material == MATERIAL_REED)
+        .count();
+    assert!(thatched > 30, "{thatched}");
+}

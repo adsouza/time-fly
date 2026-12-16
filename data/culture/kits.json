@@ -1972,6 +1972,120 @@
         "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press.",
         "Mornement, A. & Holloway, S. (2007). Corrugated Iron: Building on the Frontier. Frances Lincoln."
       ]
+    },
+    {
+      "id": "russian-izba",
+      "name": "Russian log houses",
+      "cultures": [],
+      "era_bce": [-900, -2025],
+      "region": "The forest zone of the Rus' lands, the Volga and Siberia, where and from when houses were built there (settlement::steppe)",
+      "climate": "long snowy winters, short warm summers: the taiga and the mixed forest",
+      "materials": {
+        "baked_brick": {
+          "wall": "timber",
+          "roof": "roof_tile",
+          "wall_tint": [0.78, 0.66, 0.54],
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "The log house under sheet or corrugated iron, weathered grey (from 1900); the iron is drawn as the tile texture tinted dark grey."
+        },
+        "mud_brick": {
+          "wall": "timber",
+          "roof": "timber",
+          "wall_tint": [0.78, 0.66, 0.54],
+          "roof_tint": [0.7, 0.66, 0.62],
+          "note": "The log house under a gable of planks or shingles, weathered silver-grey: the north's and the towns'."
+        },
+        "reed": {
+          "wall": "timber",
+          "roof": "thatch",
+          "wall_tint": [0.78, 0.66, 0.54],
+          "roof_tint": [0.92, 0.88, 0.8],
+          "note": "The izba: walls of round pine or spruce logs notched at the corners, under a steep gable of rye-straw thatch, its gable end to the street."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [0.98, 0.96, 0.92],
+          "roof_tint": [0.86, 0.84, 0.82],
+          "note": "Houses, shops and offices of concrete panels or silicate brick under flat roofs (from 1960)."
+        }
+      },
+      "forms": {
+        "house": "A log house under a gable.",
+        "shelter": "The izba, gable end to the street, its yard and barns behind.",
+        "courtyard_house": "A house or shop of concrete or brick under a flat roof (drawn as the flat-roofed house).",
+        "stepped": "Not drawn."
+      },
+      "meshes": {
+        "house": "gabled_house",
+        "shelter": "gabled_house",
+        "courtyard_house": "house"
+      },
+      "streets": "Street villages: the houses in a row along each side of one long street, gable ends to it, the yards, barns and kitchen gardens behind; the wooden towns' houses on their plots inside and round the kremlin or the ostrog.",
+      "not_yet_drawn": "The carved window frames and gable boards, the barns and bathhouses, the fences, the wooden churches and their onion domes, the kremlins' walls.",
+      "references": [
+        "Opolovnikov, A. & Opolovnikova, Y. (1989). The Wooden Architecture of Russia: Houses, Fortifications, Churches. Thames and Hudson.",
+        "Brumfield, W. C. (1993). A History of Russian Architecture. Cambridge University Press.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press.",
+        "Mornement, A. & Holloway, S. (2007). Corrugated Iron: Building on the Frontier. Frances Lincoln."
+      ]
+    },
+    {
+      "id": "east-slavic-khata",
+      "name": "Whitewashed houses of the forest-steppe and steppe",
+      "cultures": [],
+      "era_bce": [-900, -2025],
+      "region": "Ukraine, the Don, the Kuban and the lower Volga, the southern Urals and the Kazakh steppe's settled villages, where and from when houses were built there (settlement::steppe)",
+      "climate": "the forest-steppe and the steppe: hot dry summers, cold winters, little timber",
+      "materials": {
+        "baked_brick": {
+          "wall": "whitewash",
+          "roof": "roof_tile",
+          "wall_tint": [1.0, 0.98, 0.94],
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "The whitewashed house under sheet or corrugated iron, weathered grey (from 1900)."
+        },
+        "mud_brick": {
+          "wall": "whitewash",
+          "roof": "thatch",
+          "wall_tint": [1.0, 0.98, 0.94],
+          "roof_tint": [0.94, 0.9, 0.82],
+          "note": "A town's whitewashed house under thatch or reed."
+        },
+        "reed": {
+          "wall": "whitewash",
+          "roof": "thatch",
+          "wall_tint": [1.0, 0.98, 0.94],
+          "roof_tint": [0.96, 0.92, 0.84],
+          "note": "The khata: walls of wattle and daub or adobe, limewashed white each spring, under a hipped or gabled roof of straw or reed thatch; on the Kazakh steppe the settled villages' adobe houses, whitewashed."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [0.98, 0.96, 0.92],
+          "roof_tint": [0.86, 0.84, 0.82],
+          "note": "Houses, shops and offices of concrete panels or silicate brick under flat roofs (from 1960)."
+        }
+      },
+      "forms": {
+        "house": "A whitewashed house under a gable.",
+        "shelter": "The khata, its long side to the lane behind a cherry orchard and a wattle fence.",
+        "courtyard_house": "A house or shop of concrete or brick under a flat roof (drawn as the flat-roofed house).",
+        "stepped": "Not drawn."
+      },
+      "meshes": {
+        "house": "gabled_house",
+        "shelter": "gabled_house",
+        "courtyard_house": "house"
+      },
+      "streets": "Villages along a river or a balka, the houses on their plots behind wattle fences and orchards; the Cossack stanitsa's broad straight streets; the steppe's settled villages in rows on a grid.",
+      "not_yet_drawn": "The wattle fences and orchards, the painted shutters and blue trim, the wells' sweeps, the windmills.",
+      "references": [
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press.",
+        "Brumfield, W. C. (1993). A History of Russian Architecture. Cambridge University Press.",
+        "O'Rourke, S. (2000). Warriors and Peasants: The Don Cossacks in Late Imperial Russia. Macmillan.",
+        "Mornement, A. & Holloway, S. (2007). Corrugated Iron: Building on the Frontier. Frances Lincoln."
+      ]
     }
   ]
 }
