@@ -147,10 +147,33 @@ fn survey_bed_m(dir: RenderDir, year_ce: f64) -> f64 {
 }
 /// Dry interior height of surveyed land the DEM reads as sea floor.
 const SURVEYED_LAND_FLOOR_M: f64 = 1.0;
+/// A river this little above the sea (m) where the survey holds water over land the DEM reads
+/// as land has reached its estuary: the sea's water, not a river's (`texel`).
+const ESTUARY_RIVER_RISE_M: f32 = 2.0;
+/// How near its estuary's surveyed water (m) such a river is the estuary's.
+const ESTUARY_REACH_M: f64 = 600.0;
 /// Grade of a beach where the shoreline survey raises land out of a deep DEM cell.
 const RAISED_BEACH_SLOPE: f64 = 0.015;
 
 /// Continue one signed slope across the coastline, rejoining the DEM or dry shelf farther out.
+/// Whether a texel's river has reached its estuary: within ESTUARY_RIVER_RISE_M of the sea,
+/// beside its estuary's surveyed water, in its channel or under its level. Its channel and the
+/// ground under its level there are the sea's water. The survey's estuary and the pass's course
+/// rarely line up, and the river ran a metre over the estuary's pieces as a slow, silty strip
+/// with dry holes beside it (the Sanaga's mouth, Tony's bug shot 2026-12-16).
+fn at_estuary(hydro: &EraHydrology, carved: &Carved, year_ce: f64) -> bool {
+    hydro.data_lakes
+        && !carved.sea
+        && carved.lake.is_none()
+        && carved.hit.is_some_and(|r| {
+            r.fade > 0.0
+                && r.level_m <= ESTUARY_RIVER_RISE_M
+                && (r.ribbon_m > 0.0 || carved.h < f64::from(r.level_m))
+        })
+        && timefly_core::hydrology::coastmask::surveyed_coast(carved.dir, ESTUARY_REACH_M, year_ce)
+            .is_some()
+        && water::surveyed_inlet(hydro, carved.dir, true)
+}
 fn raised_beach_height(margin: f64, interior: f64) -> f64 {
     let slope = margin * RAISED_BEACH_SLOPE;
     let weight = smoothstep(SURVEY_RAMP_M, 2.0 * SURVEY_RAMP_M, margin.abs());
@@ -1453,6 +1476,13 @@ struct Carved {
     hit: Option<RiverHit>,
 }
 
+impl Carved {
+    /// Whether ground at `h` lies under the texel's sea or lake water.
+    fn submerges(&self, h: f64) -> bool {
+        (self.sea && h < 0.0) || self.lake.is_some_and(|l| h < f64::from(l.level_m))
+    }
+}
+
 impl<F: CoarseField> Sampler<'_, F> {
     /// The coarse value and the four coastline corners at a direction.
     fn coarse_and_corners(&self, kind: FieldKind, dir: RenderDir) -> (Coarse, [f64; 4]) {
@@ -1817,14 +1847,24 @@ impl<F: CoarseField> Sampler<'_, F> {
                     let t = rivers.texel(dir, h1, layer.texel_m);
                     // A river can cross standing water other than its own outlet.
                     // Keep the submerged lake or sea bed when grading the channel.
-                    let submerged = (carved.sea && h1 < 0.0)
-                        || carved.lake.is_some_and(|l| h1 < f64::from(l.level_m));
-                    (if submerged { h1.min(t.h_m) } else { t.h_m }, t.hit)
+                    (
+                        if carved.submerges(h1) {
+                            h1.min(t.h_m)
+                        } else {
+                            t.h_m
+                        },
+                        t.hit,
+                    )
                 }
                 None => (h1, None),
             };
             carved.h = if h.is_finite() { h } else { -1.0 };
             carved.hit = hit;
+            if at_estuary(hydro, &carved, year_ce) {
+                carved.sea = true;
+                ground = ground.min(survey_bed_m(dir, year_ce));
+                carved.h = carved.h.min(ground);
+            }
             // Apply the same height limit on both sides of a DEM corner sign change.
             // Otherwise all-positive cells are flooded even on hills while neighbouring
             // mixed cells stay dry, cutting a rectangular channel behind the coast.
@@ -1840,9 +1880,15 @@ impl<F: CoarseField> Sampler<'_, F> {
                 // river stands above the sea. Where both read sea the river has reached the sea:
                 // its last segment runs on to the lattice's ocean node, and it drew a channel
                 // across the sea floor (2026-12-04: the Indus 16 km past its delta's coast). A
-                // river below the sea is the sea's water too (dashes off Bangladesh's coast).
+                // river below the sea is the sea's water too (dashes off Bangladesh's coast),
+                // and so is one within ESTUARY_RIVER_RISE_M of it: it has reached its estuary,
+                // whose surveyed water stands beside it at the sea's level. Kept as a river it
+                // was a slow, silty strip a metre over the estuary's water, through its pieces
+                // (the Sanaga's mouth, Tony's bug shot 2026-12-16).
                 if correction == Some(true)
-                    && hit.is_some_and(|r| r.fade > 0.0 && r.ribbon_m > 0.0 && r.level_m > 0.0)
+                    && hit.is_some_and(|r| {
+                        r.fade > 0.0 && r.ribbon_m > 0.0 && r.level_m > ESTUARY_RIVER_RISE_M
+                    })
                 {
                     carved.sea = false;
                 } else {

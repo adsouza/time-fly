@@ -30,7 +30,15 @@
 //! water = the highest level (ties: lake, sea, river), except that a river whose ribbon is ≤ 0
 //!   at the texel (its water is not over the texel's centre) yields to the highest lake or sea
 //!   standing above h; no candidate: (h − NO_WATER_DROP_M, RIVER_NONE).
+//!   A river held at the surface of the lake it runs into (hit.backwater) that wins and stands
+//!   above h is that lake's backwater: (hit.level, RIVER_NONE), in its ribbon or not.
 //! ```
+//!
+//! The backwater (2026-12-16, Tony's Lom Pangar bug shot): a river is held at its lake's level
+//! for kilometres up a drowned valley the lake map's cells only partly cover. Drawn as a river
+//! it was a slow, silty strip through the lake's pieces, and the ground beside it under that
+//! level showed as dry holes with dark rims (outside its ribbon no river water is drawn). As
+//! the lake's water the valley is one arm of the lake.
 //!
 //! A sea candidate over submerged uncarved ground wins at the coast. A terminal segment
 //! descends to sea level at its first submerged coarse sub-point, but the finer drawn coast
@@ -469,6 +477,12 @@ pub(super) fn choose_water(
     };
     if river_wins {
         let r = river.expect("the river won");
+        if r.backwater && r.level_m > h {
+            return Water {
+                level_m: r.level_m,
+                river: RIVER_NONE,
+            };
+        }
         return Water {
             level_m: r.level_m,
             river: encode_river(r.ribbon_m, r.flow_east_mps, r.flow_north_mps, r.offset_m),
@@ -1189,6 +1203,7 @@ mod tests {
             fade,
             half_width_m: 11.0,
             offset_m: 11.0 - ribbon_m,
+            backwater: false,
         }
     }
 
@@ -1505,6 +1520,43 @@ mod tests {
             assert_eq!(lake_bed_m(-500.0, Some(&tap(-28.0, kind, 3.0))), -500.0);
         }
         assert_eq!(lake_bed_m(12.0, None), 12.0);
+    }
+
+    /// A river held at its lake's surface is the lake's water wherever it stands over the
+    /// ground, in its channel and beside it (the Lom Pangar bug shot, 2026-12-16), and no
+    /// water where the ground is above it. A river not held so keeps its river texel.
+    #[test]
+    fn a_river_held_at_its_lakes_level_is_the_lakes_water() {
+        let held = RiverHit {
+            backwater: true,
+            ..hit(675.5, 3.0, 1.0)
+        };
+        let w = choose_water(672.0, 676.0, false, None, Some(&held));
+        assert_eq!((w.level_m, w.river), (675.5, RIVER_NONE), "in its channel");
+        let beside = RiverHit {
+            ribbon_m: -400.0,
+            offset_m: 411.0,
+            ..held
+        };
+        let w = choose_water(674.0, 674.0, false, None, Some(&beside));
+        assert_eq!(
+            (w.level_m, w.river),
+            (675.5, RIVER_NONE),
+            "beside it, under its level"
+        );
+        let w = choose_water(678.0, 678.0, false, None, Some(&beside));
+        assert_ne!(
+            w.river, RIVER_NONE,
+            "no standing water over ground above it"
+        );
+        let flowing = RiverHit {
+            backwater: false,
+            ..held
+        };
+        assert_ne!(
+            choose_water(672.0, 676.0, false, None, Some(&flowing)).river,
+            RIVER_NONE
+        );
     }
 
     #[test]
