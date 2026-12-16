@@ -173,6 +173,8 @@ pub const KIT_FAMILIES: &[(&str, &str)] = &[
     ("steppe-yurt", "Steppe yurts"),
     ("asian-stilts", "South and Southeast Asian timber on stilts"),
     ("pacific-islands", "Pacific islands"),
+    ("pacific-villages", "Pacific island villages after 1900"),
+    ("pacific-colonial", "Pacific colonial weatherboard and iron"),
     ("northern-arctic", "Northern and Arctic forms"),
     ("modern", "Modern towns"),
     ("chibchan", "Chibchan stone, cane and thatch"),
@@ -399,6 +401,7 @@ pub fn family_at(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'stati
     let row = super::southeast_asia::family_for(row, geo, age);
     let row = super::africa::family_for(row, geo);
     let row = super::steppe::family_for(row, geo, age);
+    let row = super::pacific::family_for(row, geo, age, style);
     if let Some(native) = super::contact::native_family(geo, age, row) {
         return native;
     }

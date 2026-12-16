@@ -5295,3 +5295,101 @@ fn japan_builds_machiya_and_minka_not_courtyard_blocks() {
         thatch(1991)
     );
 }
+
+#[test]
+fn the_pacific_builds_villages_round_a_green_not_courtyard_blocks() {
+    use super::architecture::regional_layout;
+    use super::layout::{MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK, MATERIAL_REED};
+    use super::pacific::{COLONIAL_FAMILY, ISLANDS_FAMILY, VILLAGE_FAMILY};
+    // Honolulu, Apia, Port Vila and Majuro lay in no region before: their islands are boxes now.
+    let places = [
+        ("Suva", -18.14, 178.44),
+        ("Port Moresby", -9.48, 147.15),
+        ("Papeete", -17.54, -149.57),
+        ("Honolulu", 21.31, -157.86),
+        ("Apia", -13.83, -171.76),
+        ("Nuku'alofa", -21.14, -175.2),
+        ("Rotorua", -38.14, 176.25),
+        ("Nouméa", -22.27, 166.44),
+        ("Honiara", -9.43, 159.95),
+        ("Goroka", -6.08, 145.39),
+        ("Port Vila", -17.73, 168.32),
+        ("Majuro", 7.09, 171.38),
+    ];
+    for (name, lat, lon) in places {
+        let here = latlon_to_geo(lat, lon);
+        for tier in [Tier::Village, Tier::Town] {
+            for year in [1526, 1776, 1857, 1929, 1991, 2026] {
+                let style = style_at(here, YearsBp::of_year(year), tier);
+                assert_ne!(style, Style::Grid, "{name} {tier:?} {year}");
+                let family = coverage::family_at(here, YearsBp::of_year(year), tier, style);
+                assert_ne!(family, "camps", "{name} {tier:?} {year}");
+            }
+        }
+        let age = YearsBp::of_year(1776);
+        assert_eq!(style_at(here, age, Tier::Village), Style::Ring, "{name}");
+        assert_eq!(
+            coverage::family_at(here, age, Tier::Village, Style::Ring),
+            ISLANDS_FAMILY,
+            "{name}"
+        );
+    }
+    let at = |lat, lon, year, tier| {
+        let here = latlon_to_geo(lat, lon);
+        let age = YearsBp::of_year(year);
+        let style = style_at(here, age, tier);
+        (style, coverage::family_at(here, age, tier, style))
+    };
+    assert_eq!(
+        at(-18.14, 178.44, 1929, Tier::Town),
+        (Style::Colonial, COLONIAL_FAMILY)
+    );
+    assert_eq!(
+        at(21.31, -157.86, 1857, Tier::Town),
+        (Style::Colonial, COLONIAL_FAMILY)
+    );
+    assert_eq!(at(21.31, -157.86, 2026, Tier::Town).0, Style::Metro);
+    assert_eq!(
+        at(-13.83, -171.76, 1991, Tier::Village),
+        (Style::Ring, VILLAGE_FAMILY)
+    );
+    // A Samoan village: fale round the green under thatch in 1776, under iron more and more
+    // from 1900, a church on the green; no courtyard blocks.
+    let mut site = a_site(Tier::Village, 7, 40, false);
+    site.centre = geo_to_render(latlon_to_geo(-13.85, -171.6));
+    site.style = Style::Ring;
+    let count = |l: &Layout, form, material| {
+        l.buildings
+            .iter()
+            .filter(|b| b.form == form && b.material == material)
+            .count()
+    };
+    let at = |year| regional_layout(&site, YearsBp::of_year(year));
+    for year in [1776, 1929, 2026] {
+        assert!(
+            at(year)
+                .buildings
+                .iter()
+                .all(|b| b.form != FORM_COURTYARD_HOUSE)
+        );
+    }
+    let thatch = |year| count(&at(year), FORM_HOUSE, MATERIAL_MUD_BRICK);
+    let iron = |year| count(&at(year), FORM_HOUSE, MATERIAL_BAKED_BRICK);
+    assert!(thatch(1776) >= 38, "{}", thatch(1776));
+    assert_eq!(iron(1857), 1, "the meeting house");
+    assert!(
+        iron(2026) > 20 && thatch(2026) > 5,
+        "{} {}",
+        iron(2026),
+        thatch(2026)
+    );
+    assert_eq!(
+        count(&at(2026), FORM_HOUSE, super::layout::MATERIAL_MONUMENT),
+        1
+    );
+    // On New Guinea's coast half the houses stand on stilts.
+    site.centre = geo_to_render(latlon_to_geo(-9.4, 147.1));
+    let papuan = regional_layout(&site, YearsBp::of_year(1776));
+    let stilts = count(&papuan, FORM_SHELTER, MATERIAL_REED);
+    assert!((12..=28).contains(&stilts), "{stilts}");
+}
