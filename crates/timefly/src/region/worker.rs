@@ -21,11 +21,10 @@ use std::sync::{Arc, Weak};
 use std::time::Duration;
 
 use bevy::prelude::*;
-#[cfg(test)]
 use timefly_core::deep_time::YearsBp;
 use timefly_core::formats::Grid;
 use timefly_core::hydrology::EraHydrology;
-use timefly_core::region::grid::RegionGrid;
+use timefly_core::region::grid::{RegionGrid, RegionSpec};
 use timefly_worldgen::pass::HydroInputs;
 use timefly_worldgen::remote::{
     ClimateKeys, FromWorker, GenerateRequest, GridKey, LandUseKeys, PassRequest, ToWorker,
@@ -190,6 +189,26 @@ enum Health {
 /// An era the worker ran for the game and its compute there (ms), or why it could not.
 pub type EraBack = Result<(Arc<EraHydrology>, f64), String>;
 
+struct RegionWork {
+    seq: u64,
+    spec: RegionSpec,
+}
+
+struct PassWork {
+    seq: u64,
+    age: YearsBp,
+    n: u32,
+    send_back: bool,
+}
+
+impl PassWork {
+    fn matches(&self, age: YearsBp, era: Option<&EraHydrology>, failed: bool) -> bool {
+        age == self.age
+            && era.is_some() == (self.send_back && !failed)
+            && era.is_none_or(|h| h.age == age && h.lattice.n == self.n)
+    }
+}
+
 /// The game's side of the worker.
 pub struct Link {
     port: Box<dyn Port>,
@@ -204,8 +223,8 @@ pub struct Link {
     /// The worker's wasm memory as it last reported it, in bytes.
     memory: u64,
     /// The submission of each region in flight there, by id.
-    in_flight: HashMap<u32, u64>,
-    passes: HashMap<u32, u64>,
+    in_flight: HashMap<u32, RegionWork>,
+    passes: HashMap<u32, PassWork>,
     awaiting: HashMap<u32, Option<EraBack>>,
 }
 
@@ -280,8 +299,12 @@ impl Link {
                     ms,
                     era,
                 }) => {
-                    if self.passes.remove(&id).is_none() {
+                    let Some(expected) = self.passes.remove(&id) else {
                         continue;
+                    };
+                    if !expected.matches(age, era.as_deref(), error.is_some()) {
+                        self.retire("hydrology reply did not match its request".into());
+                        return;
                     }
                     if error.is_some() && self.pass.as_ref().is_some_and(|p| p.id == id) {
                         self.pass = None;
@@ -300,8 +323,8 @@ impl Link {
                     }
                     if let Some(slot) = self.awaiting.get_mut(&id) {
                         let outcome = match (era, error) {
-                            (Some(era), _) => Ok((era, ms)),
-                            (None, Some(e)) => Err(e),
+                            (Some(era), None) => Ok((era, ms)),
+                            (_, Some(e)) => Err(e),
                             (None, None) => Err("the worker sent no era back".to_owned()),
                         };
                         *slot = Some(outcome);
@@ -309,8 +332,12 @@ impl Link {
                 }
                 Ok(FromWorker::Done { id, run, ms }) => {
                     // A result may already have been posted when its owner cancelled.
-                    if !self.in_flight.contains_key(&id) {
+                    let Some(expected) = self.in_flight.get(&id) else {
                         continue;
+                    };
+                    if expected.spec != run.grid.spec {
+                        self.retire("region reply did not match its request".into());
+                        return;
                     }
                     self.waiting_since = None;
                     self.finished.insert(
@@ -392,7 +419,7 @@ impl Link {
         let request = self.pass_request(p, true, &mut put);
         let id = request.id;
         self.awaiting.insert(id, None);
-        self.send_pass(request, seq, put);
+        self.send_pass(request, p.lattice().0.n, seq, put);
         info!(
             age_years = p.age.0,
             id, "region worker runs the era's pass for the page"
@@ -436,7 +463,7 @@ impl Link {
         let seq = self.keys.begin();
         let mut put = Vec::new();
         let request = self.pass_request(p, false, &mut put);
-        self.send_pass(request, seq, put);
+        self.send_pass(request, p.lattice().0.n, seq, put);
         info!(
             age_years = p.age.0,
             "region worker started the era's pass alongside"
@@ -447,8 +474,8 @@ impl Link {
     fn keep_from(&self, seq: u64) -> u64 {
         self.in_flight
             .values()
-            .chain(self.passes.values())
-            .copied()
+            .map(|work| work.seq)
+            .chain(self.passes.values().map(|work| work.seq))
             .fold(seq.saturating_sub(WORKER_KEEP_SUBMISSIONS - 1), u64::min)
     }
 
@@ -478,8 +505,16 @@ impl Link {
         }
     }
 
-    fn send_pass(&mut self, p: PassRequest, seq: u64, put: Vec<(GridKey, Arc<Grid>)>) {
-        self.passes.insert(p.id, seq);
+    fn send_pass(&mut self, p: PassRequest, n: u32, seq: u64, put: Vec<(GridKey, Arc<Grid>)>) {
+        self.passes.insert(
+            p.id,
+            PassWork {
+                seq,
+                age: p.age,
+                n,
+                send_back: p.send_back,
+            },
+        );
         self.send_grids(seq, put);
         self.pass = Some(p.clone());
         self.port.post(ToWorker::Pass(p).to_bytes());
@@ -511,7 +546,7 @@ impl Link {
                     Some(previous.id)
                 } else {
                     let id = request.id;
-                    pass_request = Some(request);
+                    pass_request = Some((request, p.lattice().0.n));
                     Some(id)
                 }
             }
@@ -548,9 +583,15 @@ impl Link {
             climate,
             landuse,
         };
-        self.in_flight.insert(id, seq);
+        self.in_flight.insert(
+            id,
+            RegionWork {
+                seq,
+                spec: inputs.spec,
+            },
+        );
         match pass_request {
-            Some(p) => self.send_pass(p, seq, put),
+            Some((p, n)) => self.send_pass(p, n, seq, put),
             None => self.send_grids(seq, put),
         }
         self.port.post(ToWorker::Generate(request).to_bytes());
@@ -1154,6 +1195,56 @@ mod tests {
         assert_eq!(state.borrow().0.eras(), vec![YearsBp(0.0)]);
         link.prepass(&pass);
         assert_eq!(state.borrow().0.finished(), 1, "no second pass");
+    }
+
+    #[test]
+    fn contradictory_worker_replies_return_the_original_inputs() {
+        let pass = crate::hydro::job::tests::tiny_inputs(
+            0.,
+            timefly_core::hydrology::LatticeSizes {
+                recent_n: 16,
+                deep_n: 8,
+            },
+        );
+        let state = std::rc::Rc::new(RefCell::new((timefly_worker::Engine::new(), Vec::new())));
+        let mut link = Link::new(Box::new(EnginePort(state.clone())), tiny_setup(&pass));
+        let mut inputs = tiny_region();
+        // Use the same fixture globe on the two sides.
+        inputs.timeline = pass.timeline.clone();
+        inputs.crust = pass.crust.clone();
+        let id = link.submit(&inputs, None).unwrap();
+        let bytes = state.borrow_mut().1.pop().unwrap();
+        let mut done = FromWorker::from_bytes(&bytes).unwrap();
+        let FromWorker::Done { run, .. } = &mut done else {
+            panic!("expected a grid")
+        };
+        run.grid.spec.seed += 1;
+        state.borrow_mut().1.push(done.to_bytes());
+        assert!(link.poll(id).unwrap().is_err());
+        assert_eq!(link.fell_back, 1);
+
+        for conflict in [false, true] {
+            let state = std::rc::Rc::new(RefCell::new((timefly_worker::Engine::new(), Vec::new())));
+            let mut link = Link::new(Box::new(EnginePort(state.clone())), tiny_setup(&pass));
+            let id = link.start_pass(&pass).unwrap();
+            let bytes = state.borrow_mut().1.pop().unwrap();
+            let mut reply = FromWorker::from_bytes(&bytes).unwrap();
+            let FromWorker::PassDone {
+                age, era, error, ..
+            } = &mut reply
+            else {
+                panic!("expected an era")
+            };
+            if conflict {
+                *error = Some("failed".into());
+            } else {
+                *age = YearsBp(100.);
+                Arc::make_mut(era.as_mut().unwrap()).age = *age;
+            }
+            state.borrow_mut().1.push(reply.to_bytes());
+            assert!(link.take_era(id).unwrap().is_err());
+            assert!(link.awaiting.is_empty());
+        }
     }
 
     #[test]

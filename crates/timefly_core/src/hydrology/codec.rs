@@ -109,7 +109,7 @@ impl EraHydrology {
         let anchors = read_list(r, 28, read_anchor)?;
         let basin_routed = r.u32s()?;
         let course_cycle_cuts = read_list(r, 8, read_cut)?;
-        Ok(EraHydrology {
+        let era = EraHydrology {
             age,
             lattice,
             lakes,
@@ -124,7 +124,45 @@ impl EraHydrology {
             course_cycle_cuts,
             memo: Default::default(),
             inlets: Default::default(),
-        })
+        };
+        era.validate_wire()?;
+        Ok(era)
+    }
+
+    fn validate_wire(&self) -> Result<(), GridDecodeError> {
+        let n = self.lattice.n;
+        let cells = n
+            .checked_mul(n)
+            .and_then(|size| size.checked_mul(6))
+            .filter(|&size| size > 0)
+            .ok_or(GridDecodeError::Invalid("lattice dimensions"))?;
+        if !self.age.0.is_finite()
+            || (!self.coast.is_empty() && self.coast.len() != cells as usize)
+            || self.ocean.len() != cells.div_ceil(64) as usize
+        {
+            return Err(GridDecodeError::Invalid("hydrology layers"));
+        }
+        if !self
+            .rivers
+            .valid_indices(self.lattice, cells, self.lakes.len())
+        {
+            return Err(GridDecodeError::Invalid("river graph"));
+        }
+        if self.lakes.iter().any(|lake| lake.exit >= cells)
+            || self
+                .lake_nodes
+                .iter()
+                .any(|p| p.node >= cells || p.lake as usize >= self.lakes.len())
+            || self.anchors.iter().any(|&(v, _)| v >= cells)
+            || self.basin_routed.iter().any(|&v| v >= cells)
+            || self
+                .course_cycle_cuts
+                .iter()
+                .any(|&(a, b)| a >= cells || b >= cells)
+        {
+            return Err(GridDecodeError::Invalid("hydrology node"));
+        }
+        Ok(())
     }
 }
 
@@ -198,4 +236,41 @@ fn read_cut(r: &mut Reader) -> Result<(u32, u32), GridDecodeError> {
 
 fn read_string(r: &mut Reader) -> Result<String, GridDecodeError> {
     r.string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn malformed_lattice_layers_and_references_are_rejected() {
+        let lattice = CubeLattice { n: 2 };
+        let rivers = RiverGraph::build(
+            &lattice,
+            vec![],
+            |_| unreachable!(),
+            |_| unreachable!(),
+            &[],
+        );
+        let era = EraHydrology::with_rivers(lattice, vec![], rivers);
+        assert_eq!(EraHydrology::from_bytes(&era.to_bytes()).unwrap(), era);
+        for corrupt in [
+            (|e: &mut EraHydrology| e.coast.push(1)) as fn(&mut EraHydrology),
+            |e| e.ocean.clear(),
+            |e| e.lattice.n = u32::MAX,
+            |e| e.lattice.n = 0,
+            |e| e.anchors.push((24, [0.; 3])),
+            |e| {
+                e.lake_nodes.push(LakeNode {
+                    node: 1,
+                    lake: 0,
+                    shore_steps: 1,
+                })
+            },
+        ] {
+            let mut bad = era.clone();
+            corrupt(&mut bad);
+            assert!(EraHydrology::from_bytes(&bad.to_bytes()).is_err());
+        }
+    }
 }

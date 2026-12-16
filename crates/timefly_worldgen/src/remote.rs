@@ -266,6 +266,14 @@ fn read_pass_done(r: &mut Reader) -> Result<FromWorker, GridDecodeError> {
     } else {
         None
     };
+    if !age.0.is_finite()
+        || std::time::Duration::try_from_secs_f64(ms / 1000.).is_err()
+        || era
+            .as_ref()
+            .is_some_and(|pass| error.is_some() || pass.age != age)
+    {
+        return Err(GridDecodeError::Invalid("hydrology reply"));
+    }
     Ok(FromWorker::PassDone {
         id,
         age,
