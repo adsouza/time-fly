@@ -7,6 +7,7 @@
 //! crate of its own so that an edit here rebuilds none of the core.
 
 pub mod generate;
+mod generation_data;
 pub mod pass;
 pub mod remote;
 pub mod run;
@@ -23,10 +24,7 @@ pub fn generation_digest() -> String {
 fn digest_with_tables(tables: &[timefly_core::packed::Table]) -> String {
     let mut input = env!("TIMEFLY_GENERATION_DIGEST").to_owned();
     for table in tables {
-        if ["buildings/", "industry/", "roads/", "osm/history/"]
-            .iter()
-            .any(|prefix| table.path.starts_with(prefix))
-        {
+        if !generation_data::included(std::path::Path::new(table.path)) {
             continue;
         }
         input.push_str(table.path);
@@ -45,6 +43,7 @@ fn vegetation_pins_change_the_saved_world_but_survey_packs_do_not() {
         "vegetation/mangroves.bin",
         "vegetation/tree_heights.bin",
         "roads/modern/index.json",
+        "landmarks/ohm/index.json",
     ] {
         let mut changed = tables.to_vec();
         changed.iter_mut().find(|t| t.path == path).unwrap().sha256 = "changed";

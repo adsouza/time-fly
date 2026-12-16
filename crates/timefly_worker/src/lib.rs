@@ -179,6 +179,9 @@ impl Engine {
                     Task::Generate(g) => g.id != id,
                     Task::Pass(p) => p.id != id,
                 });
+                if self.era.as_ref().is_some_and(|(pass, _)| *pass == id) {
+                    self.era = None;
+                }
                 if self.running.as_ref().is_some_and(|r| r.id == id) {
                     self.running = None;
                 }

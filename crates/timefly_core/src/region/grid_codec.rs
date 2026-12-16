@@ -437,11 +437,7 @@ fn read_field(r: &mut Reader) -> Result<Field, GridDecodeError> {
     let rows = (0..n)
         .map(|_| Ok([r.f32()?, r.f32()?, r.f32()?, r.f32()?]))
         .collect::<Result<Vec<_>, GridDecodeError>>()?;
-    let surveyed_land = if rows.is_empty() {
-        Survey::default()
-    } else {
-        Survey::from_rows(rows)
-    };
+    let surveyed_land = Survey::decode(rows).map_err(GridDecodeError::Invalid)?;
     let field = Field {
         ground_features,
         strata,
@@ -672,6 +668,35 @@ pub(crate) mod tests {
         g.apron.river_mask.clear();
         g.inner.ecology.pop();
         invalid(&g);
+    }
+
+    #[test]
+    fn surveyed_land_is_validated_before_traversal() {
+        let mut g = grid();
+        let bounds = [0., 0., 1., 1.];
+        let escape = |n| [0., 0., 0., n];
+        let tri = [[0., 0., 1., 0.], [0., 1., 1., 1.]];
+        let mut rows = vec![bounds, escape(6.), bounds, escape(4.), tri[0], tri[1]];
+        g.inner.surveyed_land = Survey::from_rows(rows.clone());
+        assert_eq!(RegionGrid::from_bytes(&g.to_bytes()).unwrap(), g);
+        for skip in [0., -2., 2.5, 3., 6., f32::NAN, f32::INFINITY] {
+            rows[3] = escape(skip);
+            g.inner.surveyed_land = Survey::from_rows(rows.clone());
+            assert!(matches!(
+                RegionGrid::from_bytes(&g.to_bytes()),
+                Err(GridDecodeError::Invalid(_))
+            ));
+        }
+        for invalid in [
+            vec![bounds],
+            vec![bounds, escape(4.), bounds, escape(4.), tri[0], tri[1]],
+        ] {
+            g.inner.surveyed_land = Survey::from_rows(invalid);
+            assert!(matches!(
+                RegionGrid::from_bytes(&g.to_bytes()),
+                Err(GridDecodeError::Invalid(_))
+            ));
+        }
     }
 
     #[test]

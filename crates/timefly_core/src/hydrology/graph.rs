@@ -704,6 +704,40 @@ impl RiverGraph {
         }
     }
 
+    /// Both adjacency and spatial lookup use offsets into lists of river indices.
+    /// Validate them once at the wire boundary, before any slices are taken.
+    pub(super) fn valid_indices(&self, lattice: CubeLattice, cells: u32, lakes: usize) -> bool {
+        let count = self.nodes.len();
+        let valid_list = |offsets: &[u32], items: &[u32], groups: usize| {
+            offsets.len() == groups + 1
+                && offsets.first() == Some(&0)
+                && offsets
+                    .last()
+                    .is_some_and(|&end| end as usize == items.len())
+                && offsets.is_sorted()
+                && items.iter().all(|&i| (i as usize) < count)
+        };
+        let side = lattice.n.div_ceil(NEAR_BUCKET_TEXELS) as usize;
+        self.down_bed.len() == count
+            && self.bucket_items.len() == count
+            && self.bucket_caps.len() == 6 * side * side
+            && valid_list(
+                &self.bucket_start,
+                &self.bucket_items,
+                self.bucket_caps.len(),
+            )
+            && valid_list(&self.upstream_start, &self.upstream, count)
+            && self.nodes.windows(2).all(|w| w[0].node < w[1].node)
+            && self.nodes.iter().all(|node| {
+                node.node < cells
+                    && match node.down {
+                        Down::River(i) => (i as usize) < count,
+                        Down::Lake(l, v) => (l as usize) < lakes && v < cells,
+                        Down::Ocean(v) | Down::Ice(v) | Down::Sink(v) => v < cells,
+                    }
+            })
+    }
+
     pub(crate) fn read(
         r: &mut crate::region::grid_codec::Reader,
     ) -> Result<RiverGraph, crate::region::grid_codec::GridDecodeError> {
@@ -828,5 +862,32 @@ mod tests {
         assert!((0..12).all(|k| got[k] == short(k as u32)), "{got:?}");
         let got = beds(30, |_| 200.0);
         assert!(got.iter().all(|&b| b == 200.0), "{got:?}");
+    }
+}
+
+#[cfg(test)]
+mod codec_tests {
+    use super::*;
+
+    #[test]
+    fn invalid_graph_indices_are_rejected_by_the_era_decoder() {
+        let lattice = CubeLattice { n: 2 };
+        let graph = RiverGraph::build(&lattice, vec![1], Down::Sink, |_| (0., 0., 0.), &[]);
+        let decode = |g| {
+            let era = crate::hydrology::EraHydrology::with_rivers(lattice, vec![], g);
+            crate::hydrology::EraHydrology::from_bytes(&era.to_bytes())
+        };
+        assert!(decode(graph.clone()).is_ok());
+        for corrupt in [
+            (|g: &mut RiverGraph| g.upstream_start[1] = 1) as fn(&mut RiverGraph),
+            |g| g.bucket_items[0] = 1,
+            |g| g.nodes[0].down = Down::River(1),
+            |g| g.nodes[0].down = Down::Lake(0, 0),
+            |g| g.down_bed.clear(),
+        ] {
+            let mut bad = graph.clone();
+            corrupt(&mut bad);
+            assert!(decode(bad).is_err());
+        }
     }
 }
