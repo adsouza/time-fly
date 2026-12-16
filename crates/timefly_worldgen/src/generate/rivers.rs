@@ -130,16 +130,21 @@
 //!   otherwise began at full width mid-slope. Its length is at most Hack's L = 1.27·A^0.6 km (A
 //!   the node's catchment, km²), capped at HEADWATER_MAX_M; the gather's reach and the head's
 //!   fine floor term grow by it, and the source's segment carries its full discharge (q_head =
-//!   q). From the head's sub-point it steps subpoint_m up its valley, setting out away from the
-//!   source's next sub-point, on the fine ground (the floor where unknown): each step tries
-//!   headings 0, ±20°, ±40°, ±60° off straight on, skipping any within ¾ step of the course so
-//!   far or within a step of the source's first HEADWATER_OWN_SKIP sub-points below the head,
-//!   keeps those whose ground
-//!   is at most HEADWATER_DIP_M under the highest of the course so far and at most that over
-//!   the ground half
-//!   a step to either side (a valley floor), and takes the lowest (ties within HEADWATER_TIE_M:
-//!   the straightest); the first step goes straight on if none qualifies. It ends at the
-//!   valley's head, at L, or on a lattice node of a lake or the sea; a head on one draws none.
+//!   q). It follows the valley that drains to the head, on the fine ground (the floor where
+//!   unknown) sampled on a grid of subpoint_m/2 cells laid along the way up (away from the
+//!   source's next sub-point), from HEADWATER_BACK_M below the head to L above it and
+//!   max(L/3, HEADWATER_SIDE_MIN_M) to either side: each cell drains to the neighbour a
+//!   priority flood from the grid's rim first reaches it from (pits and flats drain too), and
+//!   counts the cells draining through it. The course starts at the cell within
+//!   HEADWATER_START_M of the head, not below it, that most drains through, and climbs to the
+//!   inflowing neighbour that most drains through while that drains at least
+//!   HEADWATER_CHANNEL_AREA_M2 (its channel head). It ends there, at L, or on a lattice node of
+//!   a lake or the sea; a head on one draws none. Greedy climbing (2026-12-16, first try)
+//!   wandered up side slopes and over divides on noisy fine ground; the drainage lines follow
+//!   the valleys.
+//!   Its corners are then cut twice (Chaikin), it is resampled every subpoint_m/2 and wanders
+//!   across itself by HEADWATER_BEND_M·fbm(key_at, HEADWATER_BEND_WAVELENGTH_M), eased in over
+//!   HEADWATER_BEND_EASE_M above the head, and its ground is read again at the new points.
 //!   Discharge falls by Hack's law, Q(ℓ) = q·((T − ℓ + c)/(T + c))^(1/0.6) for the traced
 //!   length T, c = min(CHANNEL_HEAD_M, T/20); level = max(the lowest ground − SPRING_DEPTH_M at or above the
 //!   point, the head's level); bed = level + LEVEL_BELOW_BED·d, no lower than the bed below.
@@ -257,13 +262,24 @@ const HACK_EXPONENT: f64 = 0.6;
 /// How far above a headwater's top its channel head lies (m), at most a twentieth of the
 /// headwater: the top still drains this much.
 const CHANNEL_HEAD_M: f64 = 1_000.0;
-/// The headings (degrees off straight on) a headwater tries at each step up its valley.
-const HEADWATER_TURNS_DEG: [f64; 7] = [0.0, -20.0, 20.0, -40.0, 40.0, -60.0, 60.0];
-/// A headwater's next step may dip this far (m) below the ground it leaves: pits in a valley
-/// floor's fine ground do not end it.
-const HEADWATER_DIP_M: f64 = 6.0;
-/// Candidates within this of the lowest (m) tie; the straightest of them wins.
-const HEADWATER_TIE_M: f64 = 2.0;
+/// A headwater's grid (module docs, Headwaters) reaches this far (m) below its head, and at
+/// least HEADWATER_SIDE_MIN_M to either side.
+const HEADWATER_BACK_M: f64 = 1_000.0;
+const HEADWATER_SIDE_MIN_M: f64 = 2_000.0;
+/// A headwater starts at the cell within this (m) of its head that most drains through: the
+/// head often sits on the valley's bank, above its floor.
+const HEADWATER_START_M: f64 = 750.0;
+/// A headwater climbs while the cell above drains at least this (m²): its channel head.
+const HEADWATER_CHANNEL_AREA_M2: f64 = 1.0e6;
+/// The priority flood lifts each filled cell this far (m) over the one it drains to.
+const HEADWATER_FILL_M: f64 = 1e-3;
+/// A headwater's bends: its traced legs' corners are cut twice (Chaikin), it is resampled at
+/// half the sub-point spacing, and it wanders across its course by up to this (m) on noise of
+/// HEADWATER_BEND_WAVELENGTH_M, eased in over HEADWATER_BEND_EASE_M above the head. Without
+/// them it ran in straight 500 m legs with sharp corners (the Morocco render, 2026-12-16).
+const HEADWATER_BEND_M: f64 = 100.0;
+const HEADWATER_BEND_WAVELENGTH_M: f64 = 1_200.0;
+const HEADWATER_BEND_EASE_M: f64 = 1_000.0;
 /// A headwater stops short of other rivers by this (m) beyond their half-width.
 const HEADWATER_CLEAR_M: f64 = 1_000.0;
 /// A headwater stops short of its own river past this many of its first sub-points too.
@@ -519,88 +535,205 @@ fn headwater_len_m(area_km2: f32) -> f64 {
     (HACK_KM * 1_000.0 * f64::from(area_km2).max(0.0).powf(HACK_EXPONENT)).min(HEADWATER_MAX_M)
 }
 
-/// A headwater's course up its valley from `head`, setting out along `up` (unit, tangent at
-/// `head`) in steps of `step_m` (module docs, Headwaters). Each step tries the headings
-/// [`HEADWATER_TURNS_DEG`] off straight on, skipping any within ¾ of a step of the course so
-/// far or within a step of `avoid` (its river's course below the head), and keeps those on a
-/// valley floor: ground no more than [`HEADWATER_DIP_M`] below the highest of the course so
-/// far (not the head's), and no more than that above the ground half a step to either side.
-/// The lowest of them wins (ties within [`HEADWATER_TIE_M`]: the straightest). It ends at the
-/// valley's head (no such heading), after `max_m`, or on the first point `stop` holds (a lake
-/// or the sea). The first step is taken straight on if nothing else is. Each point with its
-/// ground, the first a step above `head`.
+/// A headwater's course up the valley that drains to `head` (module docs, Headwaters), on a
+/// grid of `cell_m` squares laid along `up` (unit, tangent at `head`): from
+/// [`HEADWATER_BACK_M`] below the head to `max_m` plus that above it, and
+/// max(`max_m`/3, [`HEADWATER_SIDE_MIN_M`]) to either side. Each cell drains to the neighbour
+/// a priority flood from the grid's rim first reaches it from (so pits and flats drain too),
+/// and counts the cells draining through it. The course starts at the cell within
+/// [`HEADWATER_START_M`] of the head, not below it, that most drains through, then climbs to
+/// the neighbour draining into it that most drains through (ties: the lower cell index) while
+/// that drains at least [`HEADWATER_CHANNEL_AREA_M2`], for at most `max_m`, ending on the
+/// first point `stop` holds (a lake or the sea). Cell centres above the head, from the head
+/// up; empty where nothing drains there.
 fn trace_headwater(
     head: DVec3,
     up: DVec3,
-    step_m: f64,
+    cell_m: f64,
     max_m: f64,
-    avoid: &[DVec3],
     ground: &mut impl FnMut(DVec3) -> f64,
     stop: &impl Fn(DVec3) -> bool,
-) -> Vec<(DVec3, f64)> {
-    let mut course: Vec<(DVec3, f64)> = Vec::new();
-    let (mut p, mut heading) = (head, up);
-    // The head often sits on the valley's bank, above its floor: the first step may go down.
-    let mut high = f64::NEG_INFINITY;
-    let near = 0.75 * step_m / EARTH_RADIUS_M;
-    while (course.len() + 1) as f64 * step_m <= max_m * (1.0 + 1e-9) {
-        // Climbing candidates, straightest first: (ground, point, heading).
-        let mut climbing: Vec<(f64, DVec3, DVec3)> = Vec::new();
-        let mut straight: Option<(f64, DVec3)> = None;
-        for deg in HEADWATER_TURNS_DEG {
-            let (sin, cos) = deg.to_radians().sin_cos();
-            let h = heading * cos + p.cross(heading) * sin;
-            let q = offset_point(p, h, step_m);
-            let folds = std::iter::once(head)
-                .chain(course.iter().map(|c| c.0))
-                .any(|o| o.distance(q) < near)
-                || avoid
-                    .iter()
-                    .any(|&o| o.distance(q) * EARTH_RADIUS_M < step_m);
-            if folds {
-                continue;
-            }
-            let f = ground(q);
-            if deg == 0.0 {
-                straight = Some((f, q));
-            }
-            if f >= high - HEADWATER_DIP_M {
-                climbing.push((f, q, h));
+) -> Vec<DVec3> {
+    let side = head.cross(up).normalize_or_zero();
+    let back = (HEADWATER_BACK_M / cell_m).ceil() as usize;
+    let half = ((max_m / 3.0).max(HEADWATER_SIDE_MIN_M) / cell_m).ceil() as usize;
+    let rows = back + (max_m / cell_m).ceil() as usize + back + 1;
+    let cols = 2 * half + 1;
+    let at = |k: usize| {
+        let a = (k / cols) as f64 - back as f64;
+        let s = (k % cols) as f64 - half as f64;
+        (head + (up * a + side * s) * (cell_m / EARTH_RADIUS_M)).normalize()
+    };
+    let n = rows * cols;
+    let height: Vec<f64> = (0..n).map(|k| clean(ground(at(k)))).collect();
+    let neighbours = |k: usize| {
+        let (r, c) = ((k / cols) as isize, (k % cols) as isize);
+        (-1isize..=1)
+            .flat_map(move |dr| (-1isize..=1).map(move |dc| (r + dr, c + dc)))
+            .filter(move |&(y, x)| {
+                (y, x) != (r, c) && y >= 0 && x >= 0 && (y as usize) < rows && (x as usize) < cols
+            })
+            .map(move |(y, x)| y as usize * cols + x as usize)
+    };
+    // Priority flood from the rim, lowest first: each cell drains to the one it is reached from.
+    let mut down = vec![u32::MAX; n];
+    let mut seen = vec![false; n];
+    let mut order: Vec<u32> = Vec::with_capacity(n);
+    let mut queue = std::collections::BinaryHeap::new();
+    for k in 0..n {
+        let (r, c) = (k / cols, k % cols);
+        if r == 0 || c == 0 || r + 1 == rows || c + 1 == cols {
+            seen[k] = true;
+            queue.push(Lowest(height[k], k as u32));
+        }
+    }
+    while let Some(Lowest(h, k)) = queue.pop() {
+        order.push(k);
+        for j in neighbours(k as usize) {
+            if !seen[j] {
+                seen[j] = true;
+                down[j] = k;
+                queue.push(Lowest(height[j].max(h + HEADWATER_FILL_M), j as u32));
             }
         }
-        let mut next = None;
-        while !climbing.is_empty() {
-            let mut best = 0;
-            for (i, c) in climbing.iter().enumerate() {
-                if c.0 < climbing[best].0 - HEADWATER_TIE_M {
-                    best = i;
-                }
+    }
+    let mut drains = vec![1u32; n];
+    for &k in order.iter().rev() {
+        if let Some(&d) = down.get(k as usize).filter(|&&d| d != u32::MAX) {
+            drains[d as usize] += drains[k as usize];
+        }
+    }
+    // Each cell's largest inflow.
+    let mut inflow = vec![u32::MAX; n];
+    for k in 0..n {
+        let d = down[k];
+        if d == u32::MAX {
+            continue;
+        }
+        let best = &mut inflow[d as usize];
+        if *best == u32::MAX || drains[k] > drains[*best as usize] {
+            *best = k as u32;
+        }
+    }
+    let channel = (HEADWATER_CHANNEL_AREA_M2 / (cell_m * cell_m)).ceil() as u32;
+    let head_k = back * cols + half;
+    let reach = (HEADWATER_START_M / cell_m).floor() as usize;
+    let Some(start) = (back..=(back + reach).min(rows - 1))
+        .flat_map(|r| {
+            (half.saturating_sub(reach)..=(half + reach).min(cols - 1)).map(move |c| r * cols + c)
+        })
+        .filter(|&k| at(k).distance(head) * EARTH_RADIUS_M <= HEADWATER_START_M)
+        .max_by(|&a, &b| drains[a].cmp(&drains[b]).then(b.cmp(&a)))
+    else {
+        return Vec::new();
+    };
+    let mut course = Vec::new();
+    let (mut k, mut length) = (start, 0.0);
+    let mut last = head;
+    loop {
+        if k != head_k {
+            let p = at(k);
+            length += last.distance(p) * EARTH_RADIUS_M;
+            if length > max_m * (1.0 + 1e-9) {
+                break;
             }
-            let (f, q, h) = climbing.remove(best);
-            let across = q.cross(h).normalize_or_zero();
-            let side = ground(offset_point(q, across, 0.5 * step_m)).min(ground(offset_point(
-                q,
-                across,
-                -0.5 * step_m,
-            )));
-            if f <= side + HEADWATER_DIP_M {
-                next = Some((f, q));
+            course.push(p);
+            last = p;
+            if stop(p) {
                 break;
             }
         }
-        let Some((f, q)) = next.or(straight.filter(|_| course.is_empty())) else {
-            break;
-        };
-        let Some(back) = tangent_toward(q, p) else {
-            break;
-        };
-        course.push((q, f));
-        if stop(q) {
+        let next = inflow[k];
+        if next == u32::MAX || drains[next as usize] < channel {
             break;
         }
-        (p, heading, high) = (q, -back, high.max(f));
+        k = next as usize;
     }
     course
+}
+
+/// A grid cell in a priority flood: the lowest height pops first, then the lower index.
+#[derive(PartialEq)]
+struct Lowest(f64, u32);
+
+impl Eq for Lowest {}
+
+impl PartialOrd for Lowest {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Lowest {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        other.0.total_cmp(&self.0).then(other.1.cmp(&self.1))
+    }
+}
+
+/// `course` (points above `head`, the first a step above it) with its corners cut twice, resampled
+/// every `spacing_m` from the head and wandering across itself (module docs, Headwaters;
+/// [`HEADWATER_BEND_M`]): the points above the head, the first `spacing_m` along.
+fn bend_course(
+    head: DVec3,
+    course: &[DVec3],
+    spacing_m: f64,
+    key_at: &impl Fn(RenderDir) -> (DVec3, u32),
+) -> Vec<DVec3> {
+    let mut line: Vec<DVec3> = std::iter::once(head)
+        .chain(course.iter().copied())
+        .collect();
+    for _ in 0..2 {
+        if line.len() < 3 {
+            break;
+        }
+        // Each inner corner gives way to points a quarter along its legs; the ends stay.
+        let n = line.len();
+        let mut cut = vec![line[0]];
+        for (i, pair) in line.windows(2).enumerate() {
+            if i > 0 {
+                cut.push((pair[0] * 0.75 + pair[1] * 0.25).normalize());
+            }
+            if i + 2 < n {
+                cut.push((pair[0] * 0.25 + pair[1] * 0.75).normalize());
+            }
+        }
+        cut.push(line[n - 1]);
+        line = cut;
+    }
+    // Resample by arc length from the head.
+    let mut even: Vec<DVec3> = Vec::new();
+    let mut want = spacing_m;
+    let mut walked = 0.0;
+    for pair in line.windows(2) {
+        let len = pair[0].angle_between(pair[1]) * EARTH_RADIUS_M;
+        while len > 0.0 && want <= walked + len {
+            even.push(chord_point(pair[0], pair[1], (want - walked) / len));
+            want += spacing_m;
+        }
+        walked += len;
+    }
+    let end = *line.last().expect("a course");
+    if even
+        .last()
+        .is_none_or(|&p| p.angle_between(end) * EARTH_RADIUS_M > 0.25 * spacing_m)
+    {
+        even.push(end);
+    }
+    let dirs: Vec<DVec3> = std::iter::once(head).chain(even.iter().copied()).collect();
+    (1..dirs.len())
+        .map(|k| {
+            let p = dirs[k];
+            let t = dirs[(k + 1).min(dirs.len() - 1)] - dirs[k - 1];
+            let ease = smoothstep(0.0, HEADWATER_BEND_EASE_M, k as f64 * spacing_m);
+            meander_point(
+                p,
+                HEADWATER_BEND_M * ease,
+                HEADWATER_BEND_WAVELENGTH_M,
+                p.cross(t),
+                key_at,
+            )
+        })
+        .collect()
 }
 
 /// A headwater's sub-points, top first, from its `course` above `head` (each point with its
@@ -1924,7 +2057,7 @@ impl<'a> RiverBuilder<'a> {
                         self.phase = Phase::Done;
                         continue;
                     }
-                    used = used.saturating_add(self.trace_head(i, floor_at, fine_at));
+                    used = used.saturating_add(self.trace_head(i, floor_at, key_at, fine_at));
                     self.phase = Phase::Headwaters(i + 1);
                 }
                 Phase::Done => {
@@ -2542,6 +2675,7 @@ impl<'a> RiverBuilder<'a> {
         &mut self,
         i: usize,
         floor_at: &impl Fn(RenderDir) -> f64,
+        key_at: &impl Fn(RenderDir) -> (DVec3, u32),
         fine_at: &mut impl FnMut(RenderDir) -> Option<f64>,
     ) -> u32 {
         let (o, s) = self.heads[i];
@@ -2571,16 +2705,13 @@ impl<'a> RiverBuilder<'a> {
             clean(fine_at(RenderDir(d)).unwrap_or_else(|| floor_at(RenderDir(d))))
         };
         let max_m = self.headwater_m(s);
-        let trace = trace_headwater(
-            head.dir,
-            up,
-            self.subpoint_m,
-            max_m,
-            &below,
-            &mut ground,
-            &stop,
-        );
-        let points = headwater_points(&trace, &head, self.segs[s].q, self.subpoint_m, floor_at);
+        let spacing = 0.5 * self.subpoint_m;
+        let course = trace_headwater(head.dir, up, spacing, max_m, &mut ground, &stop);
+        let bent: Vec<(DVec3, f64)> = bend_course(head.dir, &course, spacing, key_at)
+            .into_iter()
+            .map(|d| (d, ground(d)))
+            .collect();
+        let points = headwater_points(&bent, &head, self.segs[s].q, spacing, floor_at);
         self.headwaters.push(points);
         reads.max(1)
     }
@@ -3661,9 +3792,9 @@ mod tests {
         let head = hw.next.unwrap();
         let points = &b.subpoints[hw.first as usize..(hw.first + hw.count) as usize];
         assert_eq!(hw.drawn, hw.count);
-        let length = f64::from(hw.count) * SUBPOINT_M;
+        let length = f64::from(hw.count) * 0.5 * SUBPOINT_M;
         assert!(
-            (39_000.0..=HEADWATER_MAX_M).contains(&length),
+            (38_000.0..=HEADWATER_MAX_M + SUBPOINT_M).contains(&length),
             "{length} m: the catchment's Hack length, capped"
         );
         for p in points {
@@ -3673,9 +3804,11 @@ mod tests {
                 "on the valley floor: {}",
                 north_m(p.dir)
             );
+            // Its bends stray up to HEADWATER_BEND_M up the valley's 5 % sides.
             let under = ground(RenderDir(p.dir)) - f64::from(p.level_m);
+            let most = SPRING_DEPTH_M + 0.05 * HEADWATER_BEND_M + 0.5;
             assert!(
-                (under - SPRING_DEPTH_M).abs() < 0.5,
+                (SPRING_DEPTH_M - 0.5..most).contains(&under),
                 "{under} m under the ground"
             );
         }
@@ -3704,35 +3837,41 @@ mod tests {
     fn a_headwater_ends_at_its_divide() {
         let x0 = 0.0;
         let crest = 10_000.0;
+        let cell = 0.5 * SUBPOINT_M;
         let mut ground = |d: DVec3| {
             let up = x0 - along_m(d);
             100.0 + 0.01 * up.min(2.0 * crest - up) + 0.05 * north_m(d).abs()
         };
+        let up = (at_m(-1.0, 0.0) - at_m(0.0, 0.0)).normalize();
         let course = trace_headwater(
             at_m(x0, 0.0),
-            (at_m(-1.0, 0.0) - at_m(0.0, 0.0)).normalize(),
-            SUBPOINT_M,
+            up,
+            cell,
             HEADWATER_MAX_M,
-            &[],
-            &mut |d| ground(d),
+            &mut ground,
             &|_| false,
         );
-        let length = course.len() as f64 * SUBPOINT_M;
+        let top = course.last().copied().expect("a headwater");
+        // Its channel head: the cells above drain under a square kilometre.
         assert!(
-            (crest..=crest + 500.0).contains(&length),
-            "{length} m for a crest {crest} m up"
+            (crest - 1_000.0..=crest).contains(&-along_m(top)),
+            "ends {} m up for a crest {crest} m up",
+            -along_m(top)
+        );
+        assert!(
+            course.iter().all(|&p| north_m(p).abs() < 1.0),
+            "up the valley's floor"
         );
         // A lake ends it where it reaches it.
         let course = trace_headwater(
             at_m(x0, 0.0),
-            (at_m(-1.0, 0.0) - at_m(0.0, 0.0)).normalize(),
-            SUBPOINT_M,
+            up,
+            cell,
             HEADWATER_MAX_M,
-            &[],
             &mut ground,
             &|d| along_m(d) < -3_200.0,
         );
-        assert_eq!(course.len(), 7);
+        assert!((-3_500.0..-3_200.0).contains(&along_m(*course.last().unwrap())));
     }
 
     /// The largest distance of `points` from the great circle through `a` and `b` (m).

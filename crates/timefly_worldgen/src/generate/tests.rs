@@ -2795,7 +2795,7 @@ mod water {
     #[test]
     fn a_region_at_the_2260_bce_stop_is_pinned() {
         const AGE: YearsBp = YearsBp(4285.0);
-        const GOLDEN: u64 = 0x9007_4fb5_41c2_6d00;
+        const GOLDEN: u64 = 0x372b_8491_3402_d3e6;
         let c0 = DVec3::X;
         let f = move |d: RenderDir| continent(c0, d);
         let table = shipped_table();
