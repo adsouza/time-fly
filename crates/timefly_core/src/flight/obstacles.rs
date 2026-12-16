@@ -440,34 +440,14 @@ impl Obstacle {
                 height_m,
                 radius_m: r,
             } => {
-                let (lo, hi) = (base_m.y, base_m.y + f64::from(height_m));
-                let reach = f64::from(r) + radius_m;
-                let o = DVec3::new(from.x - base_m.x, 0.0, from.z - base_m.z);
-                let dh = DVec3::new(d.x, 0.0, d.z);
-                let within = |t: f64| {
-                    let p = o + dh * t;
-                    p.length_squared() <= reach * reach + 1e-12
-                };
-                let mut best: Option<f64> = None;
-                // The side, where the height is within the trunk's.
-                if let Some(t) = first_root(dh.length_squared(), 2.0 * o.dot(dh), {
-                    o.length_squared() - reach * reach
-                }) {
-                    let y = from.y + d.y * t;
-                    if (lo..=hi).contains(&y) {
-                        best = Some(t);
-                    }
-                }
-                // The top and the foot, where the horizontal distance is within the reach.
-                if d.y != 0.0 {
-                    for face in [lo, hi] {
-                        let t = (face - from.y) / d.y;
-                        if (0.0..=1.0).contains(&t) && within(t) {
-                            best = Some(best.map_or(t, |b: f64| b.min(t)));
-                        }
-                    }
-                }
-                best
+                let lo = base_m.y;
+                sweep_capsule(
+                    from,
+                    d,
+                    base_m,
+                    [lo, lo + f64::from(height_m)],
+                    f64::from(r) + radius_m,
+                )
             }
             Obstacle::Sphere {
                 centre_m,
@@ -480,93 +460,141 @@ impl Obstacle {
                 })
             }
             Obstacle::OrientedBox { centre_m, .. } | Obstacle::MovingBox { centre_m, .. } => {
-                // The bounding sphere first: a segment that misses it misses the box.
-                let reach = self.extent_m() + radius_m;
-                let o = from - centre_m;
-                let a = d.length_squared();
-                let closest = if a > 0.0 {
-                    (-o.dot(d) / a).clamp(0.0, 1.0)
-                } else {
-                    0.0
-                };
-                if (o + d * closest).length_squared() > reach * reach {
-                    return None;
-                }
-                // The distance to a convex box is convex along the segment, so its gap to the
-                // sphere's radius falls to its least and rises after: find the least, then the
-                // first root before it.
-                let gap = |t: f64| self.box_distance_m(from + d * t).unwrap_or(0.0) - radius_m;
-                let (mut lo, mut hi) = (0.0, 1.0);
-                for _ in 0..100 {
-                    let (m1, m2) = (lo + (hi - lo) / 3.0, hi - (hi - lo) / 3.0);
-                    if gap(m1) <= gap(m2) {
-                        hi = m2;
-                    } else {
-                        lo = m1;
-                    }
-                }
-                let least = (lo + hi) / 2.0;
-                if gap(least) > 0.0 {
-                    return None;
-                }
-                let (mut out, mut inside) = (0.0, least);
-                for _ in 0..100 {
-                    let mid = (out + inside) / 2.0;
-                    if gap(mid) > 0.0 {
-                        out = mid;
-                    } else {
-                        inside = mid;
-                    }
-                }
-                Some(out)
+                self.sweep_box(from, d, centre_m, radius_m)
             }
-            Obstacle::Slab { top, bottom } => {
-                let (mut enter, mut leave) = (0_f64, 1_f64);
-                for (point, normal) in slab_faces(top, bottom) {
-                    let gap = radius_m - (from - point).dot(normal);
-                    let speed = d.dot(normal);
-                    if speed < 0. {
-                        enter = enter.max(gap / speed);
-                    } else if speed > 0. {
-                        leave = leave.min(gap / speed);
-                    } else if gap < 0. {
-                        return None;
-                    }
-                    if enter > leave {
-                        return None;
-                    }
-                }
-                Some(enter)
+            Obstacle::Slab { top, bottom } => sweep_slab(from, d, top, bottom, radius_m),
+            Obstacle::Rock(f) => sweep_rock(&f, from, d, radius_m),
+        }
+    }
+
+    /// [`Obstacle::sweep`] for a box centred at `centre_m`.
+    fn sweep_box(&self, from: DVec3, d: DVec3, centre_m: DVec3, radius_m: f64) -> Option<f64> {
+        // The bounding sphere first: a segment that misses it misses the box.
+        let reach = self.extent_m() + radius_m;
+        let o = from - centre_m;
+        let a = d.length_squared();
+        let closest = if a > 0.0 {
+            (-o.dot(d) / a).clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        if (o + d * closest).length_squared() > reach * reach {
+            return None;
+        }
+        // The distance to a convex box is convex along the segment, so its gap to the
+        // sphere's radius falls to its least and rises after: find the least, then the
+        // first root before it.
+        let gap = |t: f64| self.box_distance_m(from + d * t).unwrap_or(0.0) - radius_m;
+        let (mut lo, mut hi) = (0.0, 1.0);
+        for _ in 0..100 {
+            let (m1, m2) = (lo + (hi - lo) / 3.0, hi - (hi - lo) / 3.0);
+            if gap(m1) <= gap(m2) {
+                hi = m2;
+            } else {
+                lo = m1;
             }
-            Obstacle::Rock(f) => {
-                let (centre, reach) = rock_sphere(&f);
-                let len = d.length();
-                let o = from - centre;
-                let closest = if len > 0.0 {
-                    (-o.dot(d) / (len * len)).clamp(0.0, 1.0)
-                } else {
-                    0.0
-                };
-                if (o + d * closest).length() >= reach + radius_m || len == 0.0 {
-                    return None;
-                }
-                // Sphere tracing: each step the distance over the bound less the radius.
-                let mut t = 0.0;
-                for _ in 0..ROCK_SWEEP_STEPS {
-                    let gap =
-                        f64::from(f.distance_m(from + d * t)) / f64::from(LIPSCHITZ) - radius_m;
-                    if gap <= ROCK_SWEEP_TOL_M {
-                        return Some(t);
-                    }
-                    t += gap.max(ROCK_MIN_STEP_M) / len;
-                    if t > 1.0 {
-                        return None;
-                    }
-                }
-                Some(t)
+        }
+        let least = (lo + hi) / 2.0;
+        if gap(least) > 0.0 {
+            return None;
+        }
+        let (mut out, mut inside) = (0.0, least);
+        for _ in 0..100 {
+            let mid = (out + inside) / 2.0;
+            if gap(mid) > 0.0 {
+                out = mid;
+            } else {
+                inside = mid;
+            }
+        }
+        Some(out)
+    }
+}
+
+/// [`Obstacle::sweep`] for a capsule standing on `base_m` between heights `lo` and `hi`,
+/// `reach` its radius plus the swept sphere's, along `d` from `from`.
+fn sweep_capsule(
+    from: DVec3,
+    d: DVec3,
+    base_m: DVec3,
+    [lo, hi]: [f64; 2],
+    reach: f64,
+) -> Option<f64> {
+    let o = DVec3::new(from.x - base_m.x, 0.0, from.z - base_m.z);
+    let dh = DVec3::new(d.x, 0.0, d.z);
+    let within = |t: f64| {
+        let p = o + dh * t;
+        p.length_squared() <= reach * reach + 1e-12
+    };
+    // The side, where the height is within the trunk's.
+    let mut best = first_root(dh.length_squared(), 2.0 * o.dot(dh), {
+        o.length_squared() - reach * reach
+    })
+    .filter(|t| (lo..=hi).contains(&(from.y + d.y * t)));
+    // The top and the foot, where the horizontal distance is within the reach.
+    if d.y != 0.0 {
+        for face in [lo, hi] {
+            let t = (face - from.y) / d.y;
+            if (0.0..=1.0).contains(&t) && within(t) {
+                best = Some(best.map_or(t, |b: f64| b.min(t)));
             }
         }
     }
+    best
+}
+
+/// [`Obstacle::sweep`] for a slab between `top` and `bottom`.
+fn sweep_slab(
+    from: DVec3,
+    d: DVec3,
+    top: [Vec3; 3],
+    bottom: SlabBottom,
+    radius_m: f64,
+) -> Option<f64> {
+    let (mut enter, mut leave) = (0_f64, 1_f64);
+    for (point, normal) in slab_faces(top, bottom) {
+        let gap = radius_m - (from - point).dot(normal);
+        let speed = d.dot(normal);
+        if speed < 0. {
+            enter = enter.max(gap / speed);
+        } else if speed > 0. {
+            leave = leave.min(gap / speed);
+        } else if gap < 0. {
+            return None;
+        }
+        if enter > leave {
+            return None;
+        }
+    }
+    Some(enter)
+}
+
+/// [`Obstacle::sweep`] for a rock feature.
+fn sweep_rock(f: &RockFeature, from: DVec3, d: DVec3, radius_m: f64) -> Option<f64> {
+    let (centre, reach) = rock_sphere(f);
+    let len = d.length();
+    let o = from - centre;
+    let closest = if len > 0.0 {
+        (-o.dot(d) / (len * len)).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    if (o + d * closest).length() >= reach + radius_m || len == 0.0 {
+        return None;
+    }
+    // Sphere tracing: each step the distance over the bound less the radius.
+    let mut t = 0.0;
+    for _ in 0..ROCK_SWEEP_STEPS {
+        let gap = f64::from(f.distance_m(from + d * t)) / f64::from(LIPSCHITZ) - radius_m;
+        if gap <= ROCK_SWEEP_TOL_M {
+            return Some(t);
+        }
+        t += gap.max(ROCK_MIN_STEP_M) / len;
+        if t > 1.0 {
+            return None;
+        }
+    }
+    Some(t)
 }
 
 /// The smaller root of `a t² + b t + c = 0` within `[0, 1]`, when the quadratic starts
