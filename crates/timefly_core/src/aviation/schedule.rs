@@ -189,6 +189,150 @@ struct Landing {
     crossings: Vec<usize>,
 }
 
+/// The day's runway reservations as [`Airport::schedule`] books them. `held` is each runway's
+/// whole occupancy by kind; `passing[r][q]` is when runway r's traffic holds its intersection
+/// with runway q.
+struct Bookings<'a> {
+    airport: &'a Airport,
+    day: i64,
+    end: f64,
+    reversed: Vec<bool>,
+    per: Vec<Vec<(i64, Model)>>,
+    held: Vec<[Vec<(f64, f64)>; 2]>,
+    passing: Vec<Vec<Vec<(f64, f64)>>>,
+    release: Vec<f64>,
+    landed: Vec<Vec<Option<Landing>>>,
+    out: DaySchedule,
+}
+
+/// The end of the reservation in `list` (sorted) that `a..b` would overlap within the
+/// separation, plus the separation: when `a..b` may start instead.
+fn clash(list: &[(f64, f64)], a: f64, b: f64) -> Option<f64> {
+    let p = list.partition_point(|iv| iv.0 < b + SEPARATION);
+    (p > 0 && list[p - 1].1 + SEPARATION > a).then(|| list[p - 1].1 + SEPARATION)
+}
+
+impl Bookings<'_> {
+    /// Books one movement of runway `r`'s visit `v` at or after `nominal`.
+    fn reserve(&mut self, nominal: f64, r: usize, v: usize, arrival: bool) {
+        let a = self.airport;
+        let (k, model) = self.per[r][v];
+        let strip = a.runways[r];
+        let rev = self.reversed[r];
+        let timing = a.timing(strip, rev, model, arrival);
+        let (s0, s1) = if arrival {
+            timing.arrival()
+        } else {
+            timing.departure()
+        };
+        let windows = self.windows(r, &timing, arrival);
+        let mut t = nominal.max(self.release[r] - s0);
+        if !arrival {
+            let Some(l) = &self.landed[r][v] else {
+                return;
+            };
+            t = t.max(l.at_stand + HOLD + timing.roll + timing.taxi);
+        }
+        let kind = usize::from(!arrival);
+        let t = self.earliest(t, r, kind, (s0, s1), &windows);
+        // The last movements may run into half the quiet margin.
+        if t + s1 > self.end + MARGIN / 2. {
+            self.drop_visit(r, v, arrival);
+            return;
+        }
+        self.held[r][kind].push((t + s0, t + s1));
+        for &(q, (w0, w1)) in &windows {
+            self.passing[r][q].push((t + w0, t + w1));
+        }
+        if arrival {
+            self.landed[r][v] = Some(Landing {
+                land: t,
+                at_stand: t + timing.roll + timing.taxi,
+                release: self.release[r],
+                crossings: windows.iter().map(|w| w.0).collect(),
+            });
+        } else if let Some(l) = &self.landed[r][v] {
+            self.out.turnarounds.push(Turnaround {
+                id: self.day * 100_000 + k,
+                strip,
+                model,
+                reversed: rev,
+                land: l.land,
+                depart: t,
+            });
+        }
+        self.release[r] = t + s1 + SEPARATION;
+    }
+
+    /// When runway `r`'s traffic holds each runway it crosses, relative to the movement.
+    fn windows(&self, r: usize, timing: &Timing, arrival: bool) -> Vec<(usize, (f64, f64))> {
+        let a = self.airport;
+        let rev = self.reversed[r];
+        let s = &a.strips[a.runways[r]];
+        let turnoff = a.stands[r][usize::from(rev)].turnoff;
+        let lift = s.length - timing.contact;
+        (0..a.runways.len())
+            .filter_map(|q| match a.relation[r][q] {
+                Relation::Crossing { here, .. } => {
+                    let x = if rev { s.length - here } else { here };
+                    timing.window(arrival, turnoff, lift, x).map(|w| (q, w))
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// The earliest start from `t` at which the movement's `span` on runway `r` and its
+    /// crossing `windows` clash with no booking.
+    fn earliest(
+        &self,
+        mut t: f64,
+        r: usize,
+        kind: usize,
+        (s0, s1): (f64, f64),
+        windows: &[(usize, (f64, f64))],
+    ) -> f64 {
+        let relation = &self.airport.relation;
+        loop {
+            let mut bump = t;
+            for q in 0..self.airport.runways.len() {
+                let kinds: &[usize] = match relation[r][q] {
+                    Relation::SameKind => std::slice::from_ref(&kind),
+                    Relation::All => &[0, 1],
+                    _ => &[],
+                };
+                for &kd in kinds {
+                    if let Some(e) = clash(&self.held[q][kd], t + s0, t + s1) {
+                        bump = bump.max(e - s0);
+                    }
+                }
+            }
+            for &(q, (w0, w1)) in windows {
+                if let Some(e) = clash(&self.passing[q][r], t + w0, t + w1) {
+                    bump = bump.max(e - w0);
+                }
+            }
+            if bump <= t {
+                return t;
+            }
+            t = bump;
+        }
+    }
+
+    /// A movement past the day's end: counted short, and a departure frees the arrival it
+    /// would have followed.
+    fn drop_visit(&mut self, r: usize, v: usize, arrival: bool) {
+        self.out.shortfall += 2;
+        if let Some(l) = self.landed[r][v].take().filter(|_| !arrival) {
+            self.held[r][0].pop();
+            for q in l.crossings {
+                self.passing[r][q].pop();
+            }
+            self.release[r] = l.release;
+        }
+    }
+}
+
 impl Airport {
     pub(super) fn new(
         key: &'static str,
@@ -352,12 +496,37 @@ impl Airport {
         let n = self.runways.len();
         let lead =
             self.strips[self.runways[0]].dir * if self.flow_reversed(day) { -1. } else { 1. };
-        let reversed: Vec<bool> = self
-            .runways
-            .iter()
-            .map(|&i| self.strips[i].dir.dot(lead) < -1e-9)
-            .collect();
-        // Draw each turnaround's type, then give it the least used runway that suits it.
+        let per = self.assign(day, count, &mut out);
+        let queue = self.queue(day, &per);
+        let mut book = Bookings {
+            airport: self,
+            day,
+            end: (day + 1) as f64 * DAY - MARGIN,
+            reversed: self
+                .runways
+                .iter()
+                .map(|&i| self.strips[i].dir.dot(lead) < -1e-9)
+                .collect(),
+            held: vec![[vec![], vec![]]; n],
+            passing: vec![vec![vec![]; n]; n],
+            release: vec![f64::MIN; n],
+            landed: per.iter().map(|v| vec![None; v.len()]).collect(),
+            per,
+            out,
+        };
+        // Greedy reservations in nominal order, the same order every time.
+        for (nominal, r, v, arrival) in queue {
+            book.reserve(nominal, r, v, arrival);
+        }
+        let mut out = book.out;
+        out.turnarounds.sort_by_key(|t| t.id);
+        out
+    }
+
+    /// Draws each turnaround's type, then gives it the least used runway that suits it: each
+    /// runway's turnarounds (index and type). Untyped and unsuited ones are counted in `out`.
+    fn assign(&self, day: i64, count: i64, out: &mut DaySchedule) -> Vec<Vec<(i64, Model)>> {
+        let n = self.runways.len();
         let mut per: Vec<Vec<(i64, Model)>> = vec![vec![]; n];
         for k in 0..count {
             let Some(model) = self.fleet.sample(unit(self.hash(day, 2, k as u64))) else {
@@ -375,14 +544,19 @@ impl Airport {
                 None => *out.suppressed.entry(model).or_default() += 2,
             }
         }
-        // Spread each runway's movements evenly, arrival then departure.
+        per
+    }
+
+    /// Each runway's movements spread evenly over the day, arrival then departure: (nominal
+    /// time, runway, visit, arrival) in nominal order.
+    fn queue(&self, day: i64, per: &[Vec<(i64, Model)>]) -> Vec<(f64, usize, usize, bool)> {
         let start = day as f64 * DAY + MARGIN;
         let end = (day + 1) as f64 * DAY - MARGIN;
         let mut queue = vec![];
         for (r, visits) in per.iter().enumerate() {
             let spacing = (end - start) / (2 * visits.len()).max(1) as f64;
             let phase = unit(self.hash(day, 3, r as u64));
-            for (v, _) in visits.iter().enumerate() {
+            for v in 0..visits.len() {
                 for leg in 0..2 {
                     let j = 2 * v + leg;
                     queue.push((start + (j as f64 + phase) * spacing, r, v, leg == 0));
@@ -393,110 +567,7 @@ impl Airport {
             a.0.total_cmp(&b.0)
                 .then((a.1, a.2, !a.3).cmp(&(b.1, b.2, !b.3)))
         });
-        // Greedy reservations in nominal order, the same order every time.
-        // `held` is each runway's whole occupancy by kind; `passing[r][q]` is
-        // when runway r's traffic holds its intersection with runway q.
-        let mut held: Vec<[Vec<(f64, f64)>; 2]> = vec![[vec![], vec![]]; n];
-        let mut passing: Vec<Vec<Vec<(f64, f64)>>> = vec![vec![vec![]; n]; n];
-        let mut release = vec![f64::MIN; n];
-        let mut landed: Vec<Vec<Option<Landing>>> =
-            per.iter().map(|v| vec![None; v.len()]).collect();
-        let free = |list: &[(f64, f64)], a: f64, b: f64| {
-            let p = list.partition_point(|iv| iv.0 < b + SEPARATION);
-            (p > 0 && list[p - 1].1 + SEPARATION > a).then(|| list[p - 1].1 + SEPARATION)
-        };
-        for (nominal, r, v, arrival) in queue {
-            let (k, model) = per[r][v];
-            let strip = self.runways[r];
-            let rev = reversed[r];
-            let timing = self.timing(strip, rev, model, arrival);
-            let (s0, s1) = if arrival {
-                timing.arrival()
-            } else {
-                timing.departure()
-            };
-            let s = &self.strips[strip];
-            let turnoff = self.stands[r][usize::from(rev)].turnoff;
-            let lift = s.length - timing.contact;
-            let windows: Vec<(usize, (f64, f64))> = (0..n)
-                .filter_map(|q| match self.relation[r][q] {
-                    Relation::Crossing { here, .. } => {
-                        let x = if rev { s.length - here } else { here };
-                        timing.window(arrival, turnoff, lift, x).map(|w| (q, w))
-                    }
-                    _ => None,
-                })
-                .collect();
-            let mut t = nominal.max(release[r] - s0);
-            if !arrival {
-                let Some(l) = &landed[r][v] else {
-                    continue;
-                };
-                t = t.max(l.at_stand + HOLD + timing.roll + timing.taxi);
-            }
-            let kind = usize::from(!arrival);
-            loop {
-                let mut bump = t;
-                for q in 0..n {
-                    let kinds: &[usize] = match self.relation[r][q] {
-                        Relation::SameKind => std::slice::from_ref(&kind),
-                        Relation::All => &[0, 1],
-                        _ => &[],
-                    };
-                    for &kd in kinds {
-                        if let Some(e) = free(&held[q][kd], t + s0, t + s1) {
-                            bump = bump.max(e - s0);
-                        }
-                    }
-                }
-                for &(q, (w0, w1)) in &windows {
-                    if let Some(e) = free(&passing[q][r], t + w0, t + w1) {
-                        bump = bump.max(e - w0);
-                    }
-                }
-                if bump <= t {
-                    break;
-                }
-                t = bump;
-            }
-            // The last movements may run into half the quiet margin.
-            if t + s1 > end + MARGIN / 2. {
-                out.shortfall += 2;
-                if let Some(l) = landed[r][v].take().filter(|_| !arrival) {
-                    // Free the arrival this departure would have followed.
-                    held[r][0].pop();
-                    for q in l.crossings {
-                        passing[r][q].pop();
-                    }
-                    release[r] = l.release;
-                }
-                continue;
-            }
-            held[r][kind].push((t + s0, t + s1));
-            for &(q, (w0, w1)) in &windows {
-                passing[r][q].push((t + w0, t + w1));
-            }
-            if arrival {
-                landed[r][v] = Some(Landing {
-                    land: t,
-                    at_stand: t + timing.roll + timing.taxi,
-                    release: release[r],
-                    crossings: windows.iter().map(|w| w.0).collect(),
-                });
-            } else if let Some(l) = &landed[r][v] {
-                out.turnarounds.push(Turnaround {
-                    id: day * 100_000 + k,
-                    strip,
-                    model,
-                    reversed: rev,
-                    land: l.land,
-                    depart: t,
-                });
-            }
-            release[r] = t + s1 + SEPARATION;
-        }
-        out.turnarounds.sort_by_key(|t| t.id);
-        out
+        queue
     }
     /// A deterministic type for a parked aircraft. Wide stands take heavy types where the fleet has them.
     pub fn parked(&self, index: u64, wide: bool) -> Option<Model> {

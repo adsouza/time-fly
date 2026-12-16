@@ -52,6 +52,21 @@ pub(super) fn communities(
     if year < 1280. {
         return Vec::new();
     }
+    let mut lines = polynesian(year, area, &in_region);
+    lines.extend(here(lon, lat, year).map(|community| community.caption));
+    if lines.is_empty() {
+        lines.extend(settler_state_fallback(lon, lat, year, area, &in_region));
+    }
+    lines.extend(african(year, area, &in_region));
+    lines
+}
+
+/// Aotearoa's and Rēkohu's peoples.
+fn polynesian(
+    year: f64,
+    area: Option<Area>,
+    in_region: &dyn Fn(&str) -> bool,
+) -> Vec<&'static str> {
     let mut lines = Vec::new();
     if area == Some(Area::Rekohu) {
         if year >= 1500. {
@@ -69,28 +84,36 @@ pub(super) fn communities(
             "Māori · Aotearoa"
         });
     }
-    lines.extend(here(lon, lat, year).map(|community| community.caption));
-    if lines.is_empty() && year >= 1788. && in_region("australia") {
-        lines.push("Aboriginal and Torres Strait Islander peoples · Australia");
+    lines
+}
+
+/// The broad line for a settler state's Indigenous peoples where nothing finer names them.
+fn settler_state_fallback(
+    lon: f64,
+    lat: f64,
+    year: f64,
+    area: Option<Area>,
+    in_region: &dyn Fn(&str) -> bool,
+) -> Option<&'static str> {
+    if year >= 1788. && in_region("australia") {
+        return Some("Aboriginal and Torres Strait Islander peoples · Australia");
     }
-    if lines.is_empty()
-        && year >= 1883.
-        && area != Some(Area::Araucania)
-        && in_region("southern-chile")
-    {
-        lines.push("Mapuche · Southern Chile");
+    if year >= 1883. && area != Some(Area::Araucania) && in_region("southern-chile") {
+        return Some("Mapuche · Southern Chile");
     }
     // The chronology's broad Iroquoia box also reaches Toronto. Keep
     // the general fallback on the New York side, away from Lake Ontario.
-    if lines.is_empty()
-        && year >= 1790.
+    (year >= 1790.
         && (-79.1..=-74.1).contains(&lon)
         && (42.0..=43.25).contains(&lat)
         && in_region("iroquoia")
-        && crate::hydrology::coastmask::land_at(lat, lon)
-    {
-        lines.push("Haudenosaunee homelands · New York");
-    }
+        && crate::hydrology::coastmask::land_at(lat, lon))
+    .then_some("Haudenosaunee homelands · New York")
+}
+
+/// African communities the chronology's regions name.
+fn african(year: f64, area: Option<Area>, in_region: &dyn Fn(&str) -> bool) -> Vec<&'static str> {
+    let mut lines = Vec::new();
     if year >= 1950. && in_region("swahili-coast") {
         lines.push("Swahili communities · East African coast");
     }

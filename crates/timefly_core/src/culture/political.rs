@@ -455,6 +455,80 @@ impl CaptionTile {
     pub fn at(&self, lon: f64, lat: f64, year: f64, lang: &str, local: bool) -> LocationCaption {
         let lon = (lon + 180.).rem_euclid(360.) - 180.;
         let frontier = regional::frontier(lon, lat, year);
+        let (hits, in_siberia) = self.hits(lon, lat, year, frontier.is_some());
+        let frontier = frontier.filter(|_| in_siberia);
+        let regional_label = frontier.and_then(|f| f.jurisdiction(year));
+        let region = super::palestine::area(lon, lat);
+        let replacement = region.and_then(|area| {
+            // OHM has the Crusader kingdom only in part of the region.
+            let kingdom = self.hit(&hits, "r2839736");
+            area.jurisdictions(year, lang, local, hits.is_empty(), kingdom)
+        });
+        let territory = super::territories::area(lon, lat);
+        let replacement = replacement
+            .or_else(|| territory.and_then(|area| area.jurisdictions(lon, lat, year, local, lang)));
+        let naming = Naming {
+            lon,
+            lat,
+            year,
+            lang,
+            replaced: replacement.is_some(),
+            frontier: frontier.is_some(),
+            regional: regional_label.is_some(),
+            new_hampshire: year >= 1741. && self.hit(&hits, "r2861371"),
+            delaware: DELAWARE.iter().any(|source| self.hit(&hits, source)),
+            region,
+        };
+        let named: Vec<_> = hits
+            .iter()
+            .filter_map(|&i| naming.name(&self.jurisdictions[i]))
+            .collect();
+        let levels = Levels::of(&named, year, local, lang, lon, lat, territory);
+        let occupied = regional_label.is_some();
+        let foreign = foreign_rule(named.iter().map(|(r, _)| *r), year);
+        let mut labels: Vec<_> = named
+            .into_iter()
+            .filter(|(r, _)| beside_occupation(r, occupied, foreign, local, year))
+            .filter(|(r, _)| levels.shows(r, local))
+            .map(|(r, (n, _))| levels.label(r, n, lang))
+            .collect();
+        if let Some(name) = levels.province {
+            labels.push((false, std::cmp::Reverse(4), name.to_owned()));
+        }
+        labels.sort();
+        if let Some(line) = regional_label {
+            let land = regional::land(lon, lat, year);
+            insert_regional_line(&mut labels, line, foreign, local, land);
+        }
+        let place = self.place(lon, lat, year, lang, in_siberia);
+        let replaced_county = replacement
+            .as_ref()
+            .filter(|line| {
+                local && line.len() >= 2 && line.last().is_some_and(|c| c == "United States")
+            })
+            .and_then(|_| self.county(&hits, year, lang));
+        let mut jurisdictions = replacement.unwrap_or_default();
+        if let Some(county) = replaced_county
+            && place.as_ref() != Some(&county)
+        {
+            jurisdictions.insert(0, county);
+        }
+        append_labels(&mut jurisdictions, labels, place.as_ref(), levels.us, lang);
+        LocationCaption {
+            place,
+            jurisdictions: super::settler::with_status(
+                jurisdictions,
+                territory,
+                (lon, lat, year),
+                local,
+                english(lang),
+            ),
+        }
+    }
+
+    /// The records live here in `year`, and whether the place lies in the editorial Siberian
+    /// overlay (`mask`: a frontier applies here).
+    fn hits(&self, lon: f64, lat: f64, year: f64, mask: bool) -> (BTreeSet<usize>, bool) {
         let mut in_siberia = false;
         let mut hits = BTreeSet::new();
         for (area, rings) in self.areas.iter().zip(&self.polygons) {
@@ -473,7 +547,7 @@ impl CaptionTile {
                 .peekable();
             // Clip the editorial overlay at the present-day coastline and
             // international boundary, including both sides of the date line.
-            let mask = frontier.is_some()
+            let mask = mask
                 && area
                     .owners
                     .iter()
@@ -483,110 +557,157 @@ impl CaptionTile {
                 hits.extend(live);
             }
         }
-        let frontier = frontier.filter(|_| in_siberia);
-        let regional_label = frontier.and_then(|f| f.jurisdiction(year));
-        let has = |source: &str| {
-            hits.iter()
-                .any(|&i| self.jurisdictions[i].source_id == source)
-        };
-        let new_hampshire = year >= 1741. && has("r2861371");
-        let delaware = [
-            "r2777817", "r2777818", "r2777828", "r2777829", "r2777839", "r2777840",
-        ]
-        .iter()
-        .any(|source| has(source));
-        let region = super::palestine::area(lon, lat);
-        let replacement = region.and_then(|area| {
-            // OHM has the Crusader kingdom only in part of the region.
-            let kingdom = hits
-                .iter()
-                .any(|&i| self.jurisdictions[i].source_id == "r2839736");
-            area.jurisdictions(year, lang, local, hits.is_empty(), kingdom)
-        });
-        let territory = super::territories::area(lon, lat);
-        let replacement = replacement
-            .or_else(|| territory.and_then(|area| area.jurisdictions(lon, lat, year, local, lang)));
-        let named: Vec<_> = hits
+        (hits, in_siberia)
+    }
+
+    /// Whether a hit is the survey's record `source`.
+    fn hit(&self, hits: &BTreeSet<usize>, source: &str) -> bool {
+        hits.iter()
+            .any(|&i| self.jurisdictions[i].source_id == source)
+    }
+
+    /// The nearest attested place whose settlement radius holds the spot.
+    fn place(&self, lon: f64, lat: f64, year: f64, lang: &str, in_siberia: bool) -> Option<String> {
+        self.places
             .iter()
-            .filter_map(|&i| {
-                let r = &self.jurisdictions[i];
-                if replacement.is_some() && !r.disputed {
-                    return None;
-                }
-                if !r.disputed {
-                    // A single 1640–1667 outline both anticipates the advance
-                    // and disappears mid-expansion. Keep dated local divisions.
-                    if frontier.is_some() && r.source_id == "r2961395" {
-                        return None;
-                    }
-                    if regional_label.is_some()
-                        && matches!(
-                            r.names
-                                .get("en")
-                                .or_else(|| r.names.get(""))
-                                .map(String::as_str),
-                            Some("Qing" | "Outer Mongolia" | "Kazakh Khanate" | "Dzungar Khanate")
-                        )
-                    {
-                        return None;
-                    }
-                    if new_hampshire && r.source_id == "r2861369" {
-                        return None;
-                    }
-                    // The survey groups the US with its territories as a
-                    // level 1 "United States Empire". The country leads instead.
-                    if r.level < 2
-                        && r.name_at(year, "en").map(|(n, _)| n) == Some("United States Empire")
-                    {
-                        return None;
-                    }
-                }
-                let (mut n, approximate) = r.name_at(year, lang)?;
-                if english(lang) {
-                    // Only the island footprints select "Taiwan". OHM also
-                    // places the Republic of China on Hainan into 1950.
-                    if r.level == 2 && !r.disputed && n == "People's Republic of China" {
-                        n = "China";
-                    }
-                    n = match r.source_id.as_str() {
-                        "r2847766" | "r2847767" if lat >= 38. => "Virginia charter claim",
-                        "r2847778" | "r2861342" if delaware => "Lower Counties on the Delaware",
-                        "r2841674" if lon < -88. && lat > 28. => "Spanish Louisiana",
-                        _ => n,
-                    };
-                }
-                if r.level == 2
-                    && !r.disputed
-                    && r.names.get("en").is_some_and(|s| s == "Israel")
-                    && let Some(country) = region.and_then(|area| area.country(year, lang))
-                {
-                    n = country;
-                }
-                Some((r, (n, approximate)))
+            .filter(|p| p.start <= year && year < p.end)
+            .filter_map(|p| {
+                let dx = ((p.lon - lon + 180.).rem_euclid(360.) - 180.) * lat.to_radians().cos();
+                let km = dx.hypot(p.lat - lat) * 111.195;
+                (km <= p.radius_km).then_some((km, p))
             })
-            .collect();
+            .min_by(|(a, _), (b, _)| a.total_cmp(b))
+            .and_then(|(_, p)| {
+                let n = place_name(name(&p.names, lang)?, in_siberia, lang);
+                Some(labelled(&n, false))
+            })
+    }
+
+    /// Hawaiʻi keeps its own state and country wording. The survey's county goes in front, as
+    /// for the other states: the latest-starting county-level record hit.
+    fn county(&self, hits: &BTreeSet<usize>, year: f64, lang: &str) -> Option<String> {
+        hits.iter()
+            .map(|&i| &self.jurisdictions[i])
+            .filter(|r| !r.disputed && r.level == 6)
+            .max_by(|a, b| a.start.total_cmp(&b.start))
+            .and_then(|r| r.name_at(year, lang))
+            .map(|(n, _)| labelled(n, false))
+    }
+}
+
+/// The survey's records for the Lower Counties on the Delaware.
+const DELAWARE: [&str; 6] = [
+    "r2777817", "r2777818", "r2777828", "r2777829", "r2777839", "r2777840",
+];
+
+/// A survey record kept for a caption, with its name and whether that is approximate.
+type Named<'t> = (&'t Jurisdiction, (&'t str, bool));
+
+/// What decides which survey records a caption names, and how ([`CaptionTile::at`]).
+struct Naming<'a> {
+    lon: f64,
+    lat: f64,
+    year: f64,
+    lang: &'a str,
+    /// An editorial replacement line applies here.
+    replaced: bool,
+    /// The Siberian frontier applies here.
+    frontier: bool,
+    /// A regional jurisdiction line applies here.
+    regional: bool,
+    new_hampshire: bool,
+    delaware: bool,
+    region: Option<super::palestine::Area>,
+}
+
+impl Naming<'_> {
+    fn name<'t>(&self, r: &'t Jurisdiction) -> Option<Named<'t>> {
+        if self.skips(r) {
+            return None;
+        }
+        let (n, approximate) = r.name_at(self.year, self.lang)?;
+        Some((r, (self.renamed(r, n), approximate)))
+    }
+
+    /// Whether the record gives way to another line here.
+    fn skips(&self, r: &Jurisdiction) -> bool {
+        if r.disputed {
+            return false;
+        }
+        self.replaced
+            // A single 1640–1667 outline both anticipates the advance
+            // and disappears mid-expansion. Keep dated local divisions.
+            || (self.frontier && r.source_id == "r2961395")
+            || (self.regional
+                && matches!(
+                    r.names
+                        .get("en")
+                        .or_else(|| r.names.get(""))
+                        .map(String::as_str),
+                    Some("Qing" | "Outer Mongolia" | "Kazakh Khanate" | "Dzungar Khanate")
+                ))
+            || (self.new_hampshire && r.source_id == "r2861369")
+            // The survey groups the US with its territories as a
+            // level 1 "United States Empire". The country leads instead.
+            || (r.level < 2
+                && r.name_at(self.year, "en").map(|(n, _)| n) == Some("United States Empire"))
+    }
+
+    fn renamed<'t>(&self, r: &Jurisdiction, mut n: &'t str) -> &'t str {
+        if english(self.lang) {
+            // Only the island footprints select "Taiwan". OHM also
+            // places the Republic of China on Hainan into 1950.
+            if r.level == 2 && !r.disputed && n == "People's Republic of China" {
+                n = "China";
+            }
+            n = match r.source_id.as_str() {
+                "r2847766" | "r2847767" if self.lat >= 38. => "Virginia charter claim",
+                "r2847778" | "r2861342" if self.delaware => "Lower Counties on the Delaware",
+                "r2841674" if self.lon < -88. && self.lat > 28. => "Spanish Louisiana",
+                _ => n,
+            };
+        }
+        if r.level == 2
+            && !r.disputed
+            && r.names.get("en").is_some_and(|s| s == "Israel")
+            && let Some(country) = self
+                .region
+                .and_then(|area| area.country(self.year, self.lang))
+        {
+            n = country;
+        }
+        n
+    }
+}
+
+/// Which administrative levels a caption shows ([`CaptionTile::at`]).
+struct Levels<'t> {
+    /// The highest level among the undisputed records.
+    top: Option<u16>,
+    /// The country, where it shows country, state/province and one local administration.
+    three_levels: bool,
+    russia: bool,
+    us: bool,
+    okrug: Option<&'t str>,
+    district: Option<&'t str>,
+    division: Option<u16>,
+    province: Option<&'static str>,
+}
+
+impl<'t> Levels<'t> {
+    fn of(
+        named: &[Named<'t>],
+        year: f64,
+        local: bool,
+        lang: &str,
+        lon: f64,
+        lat: f64,
+        territory: Option<super::territories::Area>,
+    ) -> Self {
         let levels = named
             .iter()
             .filter_map(|(r, _)| (r.level > 0 && !r.disputed).then_some(r.level));
-        let top = levels.clone().min();
-        // Use the active country record, never a modern border projected
-        // back onto the Raj, the Dominion, the Qing or the Republic of China.
-        // An editorial replacement has already removed ordinary survey hits.
-        let country = named.iter().find_map(|(r, _)| {
-            if r.level != 2 || r.disputed {
-                return None;
-            }
-            let (name, _) = r.name_at(year, "en")?;
-            match name {
-                "India" if year >= super::territories::date(1950, 1, 26) => Some("India"),
-                "People's Republic of China" if year >= super::territories::date(1949, 10, 1) => {
-                    Some("China")
-                }
-                "Russia" if year >= super::territories::date(1991, 12, 26) => Some("Russia"),
-                "United States" => Some("United States"),
-                _ => None,
-            }
-        });
+        let country = country(named, year);
         // Display country, state/province and one local administration.
         // OHM's own levels are 2, 3/4 and 5+ respectively. A district can
         // coexist with a supplemented province. Overlapping district records
@@ -607,40 +728,8 @@ impl CaptionTile {
         } else {
             None
         };
-        // OHM records Washington, D.C. as both a level 4 district and a
-        // level 6 "District Of Columbia Federal District". Show it once.
-        let us_state = named
-            .iter()
-            .find(|(r, _)| us && !r.disputed && r.level == 4)
-            .map(|(_, (n, _))| n.to_lowercase());
-        let repeats_state = |r: &Jurisdiction| {
-            us_state.as_ref().is_some_and(|state| {
-                r.name_at(year, lang).is_some_and(|(n, _)| {
-                    let n = n.to_lowercase();
-                    n.strip_prefix(state.as_str())
-                        .is_some_and(|rest| rest.is_empty() || rest == " federal district")
-                })
-            })
-        };
         let district = if local && three_levels {
-            named
-                .iter()
-                .map(|(r, _)| *r)
-                .filter(|r| {
-                    !r.disputed
-                        && r.level > 4
-                        && (!us || (r.level == 6 && !repeats_state(r)))
-                        && okrug != Some(r.source_id.as_str())
-                })
-                .max_by(|a, b| {
-                    // Moscow's districts sit inside administrative okrugs.
-                    if russia && a.level != b.level {
-                        a.level.cmp(&b.level)
-                    } else {
-                        a.start.total_cmp(&b.start)
-                    }
-                })
-                .map(|r| r.source_id.as_str())
+            district(named, year, lang, russia, us, okrug)
         } else {
             None
         };
@@ -653,15 +742,10 @@ impl CaptionTile {
         } else if three_levels {
             Some(3)
         } else {
-            levels.max()
+            levels.clone().max()
         };
-        let province = if local
-            && country == Some("China")
-            && (english(lang)
-                || !named
-                    .iter()
-                    .any(|(r, _)| !r.disputed && (3..=4).contains(&r.level)))
-        {
+        let china_local = local && country == Some("China");
+        let province = if china_local && (english(lang) || !has_province(named)) {
             match territory {
                 Some(super::territories::Area::HongKong) => Some("Hong Kong"),
                 Some(super::territories::Area::Macao) => Some("Macao"),
@@ -670,100 +754,136 @@ impl CaptionTile {
         } else {
             None
         };
-        let occupied = regional_label.is_some();
-        let foreign = foreign_rule(named.iter().map(|(r, _)| *r), year);
-        let mut labels: Vec<_> = named
-            .into_iter()
-            .filter(|(r, _)| beside_occupation(r, occupied, foreign, local, year))
-            .filter(|(r, _)| {
-                r.disputed
-                    || r.level == 2
-                    || (!three_levels && (top.is_none() || Some(r.level) == top))
-                    || (local && province.is_none() && Some(r.level) == division)
-                    || okrug == Some(r.source_id.as_str())
-                    || district == Some(r.source_id.as_str())
-            })
-            .map(|(r, (n, _))| {
-                let n = if russia && english(lang) && !r.disputed && !r.names.contains_key("en") {
-                    moscow_district(&r.source_id).unwrap_or(n)
-                } else {
-                    n
-                };
-                (
-                    r.disputed,
-                    std::cmp::Reverse(r.level),
-                    if r.claimants.is_empty() {
-                        labelled(n, r.disputed)
-                    } else {
-                        format!("{} (claimed by {})", labelled(n, false), r.claimants)
-                    },
-                )
-            })
-            .collect();
-        if let Some(name) = province {
-            labels.push((false, std::cmp::Reverse(4), name.to_owned()));
+        Levels {
+            top: levels.min(),
+            three_levels,
+            russia,
+            us,
+            okrug,
+            district,
+            division,
+            province,
         }
-        labels.sort();
-        if let Some(line) = regional_label {
-            let land = regional::land(lon, lat, year);
-            insert_regional_line(&mut labels, line, foreign, local, land);
+    }
+
+    /// Whether the caption shows this record's level.
+    fn shows(&self, r: &Jurisdiction, local: bool) -> bool {
+        r.disputed
+            || r.level == 2
+            || (!self.three_levels && (self.top.is_none() || Some(r.level) == self.top))
+            || (local && self.province.is_none() && Some(r.level) == self.division)
+            || self.okrug == Some(r.source_id.as_str())
+            || self.district == Some(r.source_id.as_str())
+    }
+
+    fn label(&self, r: &Jurisdiction, n: &str, lang: &str) -> Label {
+        let n = if self.russia && english(lang) && !r.disputed && !r.names.contains_key("en") {
+            moscow_district(&r.source_id).unwrap_or(n)
+        } else {
+            n
+        };
+        (
+            r.disputed,
+            std::cmp::Reverse(r.level),
+            if r.claimants.is_empty() {
+                labelled(n, r.disputed)
+            } else {
+                format!("{} (claimed by {})", labelled(n, false), r.claimants)
+            },
+        )
+    }
+}
+
+/// Use the active country record, never a modern border projected
+/// back onto the Raj, the Dominion, the Qing or the Republic of China.
+/// An editorial replacement has already removed ordinary survey hits.
+fn country(named: &[Named<'_>], year: f64) -> Option<&'static str> {
+    named.iter().find_map(|(r, _)| {
+        if r.level != 2 || r.disputed {
+            return None;
         }
-        let place = self
-            .places
-            .iter()
-            .filter(|p| p.start <= year && year < p.end)
-            .filter_map(|p| {
-                let dx = ((p.lon - lon + 180.).rem_euclid(360.) - 180.) * lat.to_radians().cos();
-                let km = dx.hypot(p.lat - lat) * 111.195;
-                (km <= p.radius_km).then_some((km, p))
-            })
-            .min_by(|(a, _), (b, _)| a.total_cmp(b))
-            .and_then(|(_, p)| {
-                let n = place_name(name(&p.names, lang)?, in_siberia, lang);
-                Some(labelled(&n, false))
-            });
-        // Hawaiʻi keeps its own state and country wording. Add the
-        // survey's county in front, as for the other states.
-        let replaced_county = replacement
-            .as_ref()
-            .filter(|line| {
-                local && line.len() >= 2 && line.last().is_some_and(|c| c == "United States")
-            })
-            .and_then(|_| {
-                hits.iter()
-                    .map(|&i| &self.jurisdictions[i])
-                    .filter(|r| !r.disputed && r.level == 6)
-                    .max_by(|a, b| a.start.total_cmp(&b.start))
-            })
-            .and_then(|r| r.name_at(year, lang))
-            .map(|(n, _)| labelled(n, false));
-        let mut jurisdictions = replacement.unwrap_or_default();
-        if let Some(county) = replaced_county
-            && place.as_ref() != Some(&county)
-        {
-            jurisdictions.insert(0, county);
-        }
-        for (_, std::cmp::Reverse(level), mut label) in labels {
-            if english(lang) && label.contains("Greenland") {
-                label = label.replace("Greenland", "Nunaat");
+        let (name, _) = r.name_at(year, "en")?;
+        match name {
+            "India" if year >= super::territories::date(1950, 1, 26) => Some("India"),
+            "People's Republic of China" if year >= super::territories::date(1949, 10, 1) => {
+                Some("China")
             }
-            // A US state keeps its slot beside a city of the same name
-            // (New York). A consolidated city-county named like the city
-            // on the place line is shown once, dated or not.
-            let echoes_place = place.as_ref().is_some_and(|p| *p == label);
-            if (!echoes_place || (us && level == 4)) && !jurisdictions.contains(&label) {
-                jurisdictions.push(label);
-            }
+            "Russia" if year >= super::territories::date(1991, 12, 26) => Some("Russia"),
+            "United States" => Some("United States"),
+            _ => None,
         }
-        LocationCaption {
-            place,
-            jurisdictions: super::settler::with_status(
-                jurisdictions,
-                territory,
-                (lon, lat, year),
-                local,
-                english(lang),
-            ),
+    })
+}
+
+/// Whether an undisputed state or province (level 3 or 4) is among the records.
+fn has_province(named: &[Named<'_>]) -> bool {
+    named
+        .iter()
+        .any(|(r, _)| !r.disputed && (3..=4).contains(&r.level))
+}
+
+/// The local administration a caption shows below the state or province.
+fn district<'t>(
+    named: &[Named<'t>],
+    year: f64,
+    lang: &str,
+    russia: bool,
+    us: bool,
+    okrug: Option<&str>,
+) -> Option<&'t str> {
+    // OHM records Washington, D.C. as both a level 4 district and a
+    // level 6 "District Of Columbia Federal District". Show it once.
+    let us_state = named
+        .iter()
+        .find(|(r, _)| us && !r.disputed && r.level == 4)
+        .map(|(_, (n, _))| n.to_lowercase());
+    let repeats_state = |r: &Jurisdiction| {
+        us_state.as_ref().is_some_and(|state| {
+            r.name_at(year, lang).is_some_and(|(n, _)| {
+                let n = n.to_lowercase();
+                n.strip_prefix(state.as_str())
+                    .is_some_and(|rest| rest.is_empty() || rest == " federal district")
+            })
+        })
+    };
+    named
+        .iter()
+        .map(|(r, _)| *r)
+        .filter(|r| {
+            !r.disputed
+                && r.level > 4
+                && (!us || (r.level == 6 && !repeats_state(r)))
+                && okrug != Some(r.source_id.as_str())
+        })
+        .max_by(|a, b| {
+            // Moscow's districts sit inside administrative okrugs.
+            if russia && a.level != b.level {
+                a.level.cmp(&b.level)
+            } else {
+                a.start.total_cmp(&b.start)
+            }
+        })
+        .map(|r| r.source_id.as_str())
+}
+
+/// Appends the sorted labels to the caption's jurisdictions, once each.
+fn append_labels(
+    jurisdictions: &mut Vec<String>,
+    labels: Vec<Label>,
+    place: Option<&String>,
+    us: bool,
+    lang: &str,
+) {
+    for (_, std::cmp::Reverse(level), mut label) in labels {
+        if english(lang) && label.contains("Greenland") {
+            label = label.replace("Greenland", "Nunaat");
+        }
+        // A US state keeps its slot beside a city of the same name
+        // (New York). A consolidated city-county named like the city
+        // on the place line is shown once, dated or not.
+        let echoes_place = place.is_some_and(|p| *p == label);
+        if (!echoes_place || (us && level == 4)) && !jurisdictions.contains(&label) {
+            jurisdictions.push(label);
         }
     }
 }

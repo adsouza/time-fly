@@ -2,6 +2,7 @@
 //! Display conventions and limits of the historical snapshots are documented
 //! in data/culture/political/README.md. These never alter globe linework.
 
+use super::dated::{At, Row, Says::Text, first, since};
 use super::political::{Ring, cell, within};
 use serde::Deserialize;
 use std::{collections::BTreeMap, sync::LazyLock};
@@ -214,41 +215,61 @@ fn localized<'a>(text: &'a str, lang: &str) -> &'a str {
         .next()
         .unwrap_or_default()
         .to_ascii_lowercase();
-    match (base.as_str(), text) {
-        ("uk", "Ukraine") => "Україна",
-        ("uk", "Crimea") => "Крим",
-        ("uk", "Sevastopol") => "Севастополь",
-        ("uk", "Russian occupation") => "російська окупація",
-        ("ru", "Ukraine") => "Украина",
-        ("ru", "Crimea") => "Крым",
-        ("ru", "Sevastopol") => "Севастополь",
-        ("ru", "Russian occupation") => "российская оккупация",
-        ("zh", "Taiwan") if traditional_chinese(lang) => "臺灣",
-        ("zh", "Taiwan") => "台湾",
-        ("zh", "Tibet") => "西藏",
-        ("zh", "Chinese occupation") if traditional_chinese(lang) => "中國佔領",
-        ("zh", "Chinese occupation") => "中国占领",
-        ("zh", "Kashmir") if traditional_chinese(lang) => "克什米爾",
-        ("zh", "Kashmir") => "克什米尔",
-        ("zh", "Aksai Chin") => "阿克赛钦",
-        ("zh", "Shaksgam Valley") => "沙克斯干谷地",
-        ("zh", "Japanese rule") if traditional_chinese(lang) => "日本統治",
-        ("zh", "Japanese rule") => "日本统治",
-        ("zh", "Qing") => "清朝",
-        ("hi", "Kashmir") => "कश्मीर",
-        ("hi", "Jammu and Kashmir") => "जम्मू और कश्मीर",
-        ("hi", "Ladakh") => "लद्दाख",
-        ("hi", "Indian occupation") => "भारतीय कब्ज़ा",
-        ("hi", "Pakistani occupation") => "पाकिस्तानी कब्ज़ा",
-        ("hi", "Chinese occupation") => "चीनी कब्ज़ा",
-        ("ur", "Kashmir") => "کشمیر",
-        ("ur", "Azad Jammu and Kashmir") => "آزاد جموں و کشمیر",
-        ("ur", "Gilgit-Baltistan") => "گلگت بلتستان",
-        ("ur", "Pakistani occupation") => "پاکستانی قبضہ",
-        ("ur", "Indian occupation") => "بھارتی قبضہ",
-        ("ur", "Chinese occupation") => "چینی قبضہ",
-        _ => text,
+    TRANSLATIONS
+        .iter()
+        .find(|&&(b, t, hant, _)| b == base && t == text && (!hant || traditional_chinese(lang)))
+        .map_or(text, |&(.., translated)| translated)
+}
+
+/// Translations of the jurisdiction labels, read in order: base language, English, whether
+/// only for traditional Chinese ([`traditional_chinese`]), and the translation.
+const TRANSLATIONS: &[(&str, &str, bool, &str)] = &[
+    ("uk", "Ukraine", false, "Україна"),
+    ("uk", "Crimea", false, "Крим"),
+    ("uk", "Sevastopol", false, "Севастополь"),
+    ("uk", "Russian occupation", false, "російська окупація"),
+    ("ru", "Ukraine", false, "Украина"),
+    ("ru", "Crimea", false, "Крым"),
+    ("ru", "Sevastopol", false, "Севастополь"),
+    ("ru", "Russian occupation", false, "российская оккупация"),
+    ("zh", "Taiwan", true, "臺灣"),
+    ("zh", "Taiwan", false, "台湾"),
+    ("zh", "Tibet", false, "西藏"),
+    ("zh", "Chinese occupation", true, "中國佔領"),
+    ("zh", "Chinese occupation", false, "中国占领"),
+    ("zh", "Kashmir", true, "克什米爾"),
+    ("zh", "Kashmir", false, "克什米尔"),
+    ("zh", "Aksai Chin", false, "阿克赛钦"),
+    ("zh", "Shaksgam Valley", false, "沙克斯干谷地"),
+    ("zh", "Japanese rule", true, "日本統治"),
+    ("zh", "Japanese rule", false, "日本统治"),
+    ("zh", "Qing", false, "清朝"),
+    ("hi", "Kashmir", false, "कश्मीर"),
+    ("hi", "Jammu and Kashmir", false, "जम्मू और कश्मीर"),
+    ("hi", "Ladakh", false, "लद्दाख"),
+    ("hi", "Indian occupation", false, "भारतीय कब्ज़ा"),
+    ("hi", "Pakistani occupation", false, "पाकिस्तानी कब्ज़ा"),
+    ("hi", "Chinese occupation", false, "चीनी कब्ज़ा"),
+    ("ur", "Kashmir", false, "کشمیر"),
+    ("ur", "Azad Jammu and Kashmir", false, "آزاد جموں و کشمیر"),
+    ("ur", "Gilgit-Baltistan", false, "گلگت بلتستان"),
+    ("ur", "Pakistani occupation", false, "پاکستانی قبضہ"),
+    ("ur", "Indian occupation", false, "بھارتی قبضہ"),
+    ("ur", "Chinese occupation", false, "چینی قبضہ"),
+];
+
+/// A Kashmir division's labels: the division in a local view, then Kashmir (unless the division
+/// names it), then its status.
+fn kashmir_labels(division: &'static str, status: &'static str, local: bool) -> Vec<&'static str> {
+    let mut labels = Vec::new();
+    if local {
+        labels.push(division);
     }
+    if !local || !division.ends_with("Kashmir") {
+        labels.push("Kashmir");
+    }
+    labels.push(status);
+    labels
 }
 
 impl Area {
@@ -323,54 +344,15 @@ impl Area {
         local: bool,
         lang: &str,
     ) -> Option<Vec<String>> {
-        use Area::*;
-        let mut labels = Vec::new();
-        if let Some(line) = self.historical_line(lon, lat, year, local) {
-            labels.extend(line.split(" · "));
+        let labels = if let Some(line) = self.historical_line(lon, lat, year, local) {
+            line.split(" · ").collect()
         } else if let Some(period) = self.himalayan_period(lon, lat, year) {
-            labels.extend(period.split(" · "));
+            period.split(" · ").collect()
         } else if let Some((division, status)) = self.kashmir(year) {
-            if local {
-                labels.push(division);
-            }
-            if !local || !division.ends_with("Kashmir") {
-                labels.push("Kashmir");
-            }
-            labels.push(status);
+            kashmir_labels(division, status, local)
         } else {
-            match self {
-                Ukraine | Donbas | Sevastopol | Crimea if year >= date(1991, 8, 24) => {
-                    if local && self == Crimea {
-                        labels.push("Crimea");
-                    }
-                    if local && self == Sevastopol {
-                        labels.push("Sevastopol");
-                    }
-                    labels.push("Ukraine");
-                    if self.russian_occupation(lon, lat, year) {
-                        labels.push("Russian occupation");
-                    }
-                }
-                Crimea | Sevastopol if (1774.0..1783.0).contains(&year) => {
-                    labels.push("Crimean Khanate")
-                }
-                Crimea | Sevastopol if (date(1954, 2, 19)..date(1991, 8, 24)).contains(&year) => {
-                    labels.extend(["Ukrainian SSR", "Soviet Union"]);
-                }
-                Tibet if year >= date(1951, 5, 23) => {
-                    labels.extend(["Tibet", "Chinese occupation"])
-                }
-                Tibet if year >= 1912. => labels.push("Tibet"),
-                // Preserve the regional government alongside Qing rule.
-                Tibet if (1720.0..1912.0).contains(&year) => labels.extend(["Tibet", "Qing"]),
-                Tibet if (618.0..842.0).contains(&year) => labels.push("Tibetan Empire"),
-                Tibet if (1368.0..1720.0).contains(&year) => labels.push("Tibet"),
-                Taiwan if year >= date(1945, 10, 25) => labels.push("Taiwan"),
-                Offshore if year >= date(1949, 10, 1) => labels.push("Taiwan"),
-                Taiwan if year >= date(1895, 5, 8) => labels.extend(["Taiwan", "Japanese rule"]),
-                _ => return None,
-            }
-        }
+            self.dated_jurisdictions(lon, lat, year, local)?
+        };
         Some(
             labels
                 .into_iter()
@@ -379,45 +361,148 @@ impl Area {
         )
     }
 
-    pub(super) fn arrival(self, lon: f64, lat: f64, year: f64) -> Option<&'static str> {
+    /// The jurisdictions of the areas with no historical line, Himalayan period or Kashmir
+    /// status, in English.
+    fn dated_jurisdictions(
+        self,
+        lon: f64,
+        lat: f64,
+        year: f64,
+        local: bool,
+    ) -> Option<Vec<&'static str>> {
         use Area::*;
+        Some(match self {
+            Ukraine | Donbas | Sevastopol | Crimea if year >= date(1991, 8, 24) => {
+                let mut labels = Vec::new();
+                if local && self == Crimea {
+                    labels.push("Crimea");
+                }
+                if local && self == Sevastopol {
+                    labels.push("Sevastopol");
+                }
+                labels.push("Ukraine");
+                if self.russian_occupation(lon, lat, year) {
+                    labels.push("Russian occupation");
+                }
+                labels
+            }
+            Crimea | Sevastopol if (1774.0..1783.0).contains(&year) => vec!["Crimean Khanate"],
+            Crimea | Sevastopol if (date(1954, 2, 19)..date(1991, 8, 24)).contains(&year) => {
+                vec!["Ukrainian SSR", "Soviet Union"]
+            }
+            Tibet if year >= date(1951, 5, 23) => vec!["Tibet", "Chinese occupation"],
+            Tibet if year >= 1912. => vec!["Tibet"],
+            // Preserve the regional government alongside Qing rule.
+            Tibet if (1720.0..1912.0).contains(&year) => vec!["Tibet", "Qing"],
+            Tibet if (618.0..842.0).contains(&year) => vec!["Tibetan Empire"],
+            Tibet if (1368.0..1720.0).contains(&year) => vec!["Tibet"],
+            Taiwan if year >= date(1945, 10, 25) => vec!["Taiwan"],
+            Offshore if year >= date(1949, 10, 1) => vec!["Taiwan"],
+            Taiwan if year >= date(1895, 5, 8) => vec!["Taiwan", "Japanese rule"],
+            _ => return None,
+        })
+    }
+
+    pub(super) fn arrival(self, lon: f64, lat: f64, year: f64) -> Option<&'static str> {
         if let Some(period) = self.himalayan_period(lon, lat, year) {
             return Some(period);
         }
-        let label = match self {
-            Tibet if (618.0..842.0).contains(&year) => "Tibetan Empire · Tibetan Plateau",
-            Tibet if (1642.0..date(1951, 5, 23)).contains(&year) => "Ganden Phodrang · Tibet",
-            Tibet if year >= date(1951, 5, 23) => "Tibet · Chinese occupation",
-            Tibet if year >= -3000. => "Tibetan Plateau communities · Tibet",
-            Taiwan if year >= date(1945, 10, 25) => "Republic of China · Taiwan",
-            Offshore if year >= date(1949, 10, 1) => "Republic of China · Taiwan",
-            Taiwan if year >= date(1895, 5, 8) => "Japanese rule · Taiwan",
-            Taiwan if year >= 1683. => "Qing period · Taiwan",
-            Taiwan if year >= 1000. => "Indigenous peoples · Taiwan",
-            JammuKashmir if year >= 1846. => "Jammu and Kashmir · Western Himalayas",
-            Ladakh if year >= 1000. => "Ladakhi communities · Ladakh",
-            Gilgit if year >= 1846. => "Gilgit and Baltistan · Karakoram",
-            Azad if year >= 1846. => "Western Kashmir · Jhelum Valley",
-            AksaiChin if year >= 1846. => "Aksai Chin · Kashmir",
-            Shaksgam if year >= 1846. => "Shaksgam Valley · Kashmir",
-            Siachen if year >= 1846. => "Siachen Glacier · Karakoram",
-            Crimea | Sevastopol if (1441.0..1783.0).contains(&year) => {
-                "Crimean Tatars · Crimean Khanate"
-            }
-            Crimea | Sevastopol if year >= date(1954, 2, 19) => "Crimea · Ukraine",
-            Donbas if year >= date(1991, 8, 24) => "Donbas · Ukraine",
-            Ukraine if year >= date(1991, 8, 24) => "Independence · Ukraine · since 1991 CE",
-            Macao if year >= date(1999, 12, 20) => "Macao · China",
-            HongKong if year >= date(1997, 7, 1) => "Hong Kong · China",
-            _ => {
-                return self
-                    .african_culture(lon, lat, year)
-                    .or_else(|| self.regional_culture(lat, year));
-            }
+        let at = At {
+            area: self,
+            lon,
+            lat,
+            y: year,
+            local: false,
         };
-        Some(label)
+        match first(ARRIVALS, at) {
+            Some(label) => label,
+            None => self
+                .african_culture(lon, lat, year)
+                .or_else(|| self.regional_culture(lat, year)),
+        }
     }
 }
+
+/// The arrival captions of the disputed and occupied areas, read in order
+/// ([`Area::arrival`]).
+const ARRIVALS: &[Row] = &[
+    since(
+        &[Area::Tibet],
+        618.,
+        Text("Tibetan Empire · Tibetan Plateau"),
+    )
+    .until(842.),
+    since(&[Area::Tibet], 1642., Text("Ganden Phodrang · Tibet")).until(date(1951, 5, 23)),
+    since(
+        &[Area::Tibet],
+        date(1951, 5, 23),
+        Text("Tibet · Chinese occupation"),
+    ),
+    since(
+        &[Area::Tibet],
+        -3000.,
+        Text("Tibetan Plateau communities · Tibet"),
+    ),
+    since(
+        &[Area::Taiwan],
+        date(1945, 10, 25),
+        Text("Republic of China · Taiwan"),
+    ),
+    since(
+        &[Area::Offshore],
+        date(1949, 10, 1),
+        Text("Republic of China · Taiwan"),
+    ),
+    since(
+        &[Area::Taiwan],
+        date(1895, 5, 8),
+        Text("Japanese rule · Taiwan"),
+    ),
+    since(&[Area::Taiwan], 1683., Text("Qing period · Taiwan")),
+    since(&[Area::Taiwan], 1000., Text("Indigenous peoples · Taiwan")),
+    since(
+        &[Area::JammuKashmir],
+        1846.,
+        Text("Jammu and Kashmir · Western Himalayas"),
+    ),
+    since(&[Area::Ladakh], 1000., Text("Ladakhi communities · Ladakh")),
+    since(
+        &[Area::Gilgit],
+        1846.,
+        Text("Gilgit and Baltistan · Karakoram"),
+    ),
+    since(
+        &[Area::Azad],
+        1846.,
+        Text("Western Kashmir · Jhelum Valley"),
+    ),
+    since(&[Area::AksaiChin], 1846., Text("Aksai Chin · Kashmir")),
+    since(&[Area::Shaksgam], 1846., Text("Shaksgam Valley · Kashmir")),
+    since(&[Area::Siachen], 1846., Text("Siachen Glacier · Karakoram")),
+    since(
+        &[Area::Crimea, Area::Sevastopol],
+        1441.,
+        Text("Crimean Tatars · Crimean Khanate"),
+    )
+    .until(1783.),
+    since(
+        &[Area::Crimea, Area::Sevastopol],
+        date(1954, 2, 19),
+        Text("Crimea · Ukraine"),
+    ),
+    since(&[Area::Donbas], date(1991, 8, 24), Text("Donbas · Ukraine")),
+    since(
+        &[Area::Ukraine],
+        date(1991, 8, 24),
+        Text("Independence · Ukraine · since 1991 CE"),
+    ),
+    since(&[Area::Macao], date(1999, 12, 20), Text("Macao · China")),
+    since(
+        &[Area::HongKong],
+        date(1997, 7, 1),
+        Text("Hong Kong · China"),
+    ),
+];
 
 #[cfg(test)]
 mod tests {

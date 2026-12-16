@@ -1093,70 +1093,99 @@ pub enum Region {
     Oceania,
 }
 pub fn region(key: &str, lat: f64, lon: f64, year: CalendarYear) -> Option<Region> {
-    use Region::*;
     // British Hong Kong's airlines, before China's carriers came to Kai Tak.
     if key == "KAI" && year < 1991 {
-        return Some(EastAsia);
+        return Some(Region::EastAsia);
     }
-    let b = key.as_bytes();
-    if b.len() == 4 && b.iter().all(u8::is_ascii_uppercase) {
-        let p = &key[..2];
-        let comecon = [
-            "EP", "EY", "EV", "EE", "LK", "LZ", "LH", "LR", "LB", "LA", "MU", "VV", "VL",
-        ];
-        if b[0] == b'U' || matches!(p, "ZM" | "ZK") || (year < 2000 && comecon.contains(&p)) {
-            return Some(Eastern);
-        }
-        return Some(match b[0] {
-            b'K' | b'C' | b'P' => NorthAmerica,
-            b'M' | b'T' | b'S' => LatinAmerica,
-            b'E' | b'L' | b'B' => Europe,
-            b'G' if p == "GC" => Europe,
-            b'G' | b'D' | b'F' | b'H' => Africa,
-            b'O' if matches!(p, "OP" | "OA") => SouthAsia,
-            b'O' => MiddleEast,
-            b'V' if matches!(p, "VH" | "VM") => EastAsia,
-            b'V' if matches!(
-                p,
-                "VA" | "VE" | "VI" | "VO" | "VC" | "VG" | "VN" | "VQ" | "VR"
-            ) =>
-            {
-                SouthAsia
-            }
-            b'V' | b'W' => SoutheastAsia,
-            b'R' if p == "RP" => SoutheastAsia,
-            b'R' => EastAsia,
-            b'Z' => China,
-            b'Y' | b'N' | b'A' => Oceania,
-            _ => return None,
-        });
+    if key.len() == 4 && key.bytes().all(|c| c.is_ascii_uppercase()) {
+        return icao_region(key, year);
     }
-    let within = |s: f64, n: f64, w: f64, e: f64| (s..=n).contains(&lat) && (w..=e).contains(&lon);
-    Some(if within(24., 75., -170., -50.) {
-        NorthAmerica
-    } else if within(-60., 24., -120., -30.) {
-        LatinAmerica
-    } else if within(41.5, 75., 27., 180.) {
-        Eastern
-    } else if within(35., 75., -25., 45.) {
-        Europe
-    } else if within(12., 42., 34., 63.) {
-        MiddleEast
-    } else if within(-36., 37., -20., 52.) {
-        Africa
-    } else if within(5., 37., 63., 92.) {
-        SouthAsia
-    } else if within(30., 46., 124., 146.) {
-        EastAsia
-    } else if within(18., 54., 73., 135.) {
-        China
-    } else if within(-11., 18., 92., 141.) {
-        SoutheastAsia
-    } else if lat < -10. && (lon > 110. || lon < -150.) {
-        Oceania
-    } else {
-        return None;
-    })
+    box_region(lat, lon)
+}
+
+/// ICAO prefixes of the Soviet Union's allies, Eastern until 2000.
+const COMECON: [&str; 13] = [
+    "EP", "EY", "EV", "EE", "LK", "LZ", "LH", "LR", "LB", "LA", "MU", "VV", "VL",
+];
+
+/// Two-letter prefixes whose region differs from their first letter's.
+const ICAO_PAIRS: &[(&str, Region)] = {
+    use Region::*;
+    &[
+        ("GC", Europe),
+        ("OP", SouthAsia),
+        ("OA", SouthAsia),
+        ("VH", EastAsia),
+        ("VM", EastAsia),
+        ("VA", SouthAsia),
+        ("VE", SouthAsia),
+        ("VI", SouthAsia),
+        ("VO", SouthAsia),
+        ("VC", SouthAsia),
+        ("VG", SouthAsia),
+        ("VN", SouthAsia),
+        ("VQ", SouthAsia),
+        ("VR", SouthAsia),
+        ("RP", SoutheastAsia),
+    ]
+};
+
+/// Each region's ICAO first letters.
+const ICAO_LETTERS: &[(&[u8], Region)] = {
+    use Region::*;
+    &[
+        (b"KCP", NorthAmerica),
+        (b"MTS", LatinAmerica),
+        (b"ELB", Europe),
+        (b"GDFH", Africa),
+        (b"O", MiddleEast),
+        (b"VW", SoutheastAsia),
+        (b"R", EastAsia),
+        (b"Z", China),
+        (b"YNA", Oceania),
+    ]
+};
+
+/// The region of a four-letter ICAO site ID.
+fn icao_region(key: &str, year: CalendarYear) -> Option<Region> {
+    let first = key.as_bytes()[0];
+    let p = &key[..2];
+    if first == b'U' || matches!(p, "ZM" | "ZK") || (year < 2000 && COMECON.contains(&p)) {
+        return Some(Region::Eastern);
+    }
+    if let Some(&(_, region)) = ICAO_PAIRS.iter().find(|(pair, _)| *pair == p) {
+        return Some(region);
+    }
+    ICAO_LETTERS
+        .iter()
+        .find(|(letters, _)| letters.contains(&first))
+        .map(|&(_, region)| region)
+}
+
+/// Coarse `[south, north, west, east]` boxes for historical and local IDs, the first that
+/// holds a field winning.
+const REGION_BOXES: &[([f64; 4], Region)] = {
+    use Region::*;
+    &[
+        ([24., 75., -170., -50.], NorthAmerica),
+        ([-60., 24., -120., -30.], LatinAmerica),
+        ([41.5, 75., 27., 180.], Eastern),
+        ([35., 75., -25., 45.], Europe),
+        ([12., 42., 34., 63.], MiddleEast),
+        ([-36., 37., -20., 52.], Africa),
+        ([5., 37., 63., 92.], SouthAsia),
+        ([30., 46., 124., 146.], EastAsia),
+        ([18., 54., 73., 135.], China),
+        ([-11., 18., 92., 141.], SoutheastAsia),
+    ]
+};
+
+fn box_region(lat: f64, lon: f64) -> Option<Region> {
+    let within = |[s, n, w, e]: [f64; 4]| (s..=n).contains(&lat) && (w..=e).contains(&lon);
+    if let Some(&(_, region)) = REGION_BOXES.iter().find(|&&(b, _)| within(b)) {
+        return Some(region);
+    }
+    (lat < -10. && (lon > 110. || lon < -150.)).then_some(Region::Oceania)
 }
 
 /// Field size classes. Each fleet table only lists types that suit its class.

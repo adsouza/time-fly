@@ -450,166 +450,214 @@ pub fn grade_channels(f: &mut Field, pieces: &[Piece], speed: f64, update_water_
     if step > MAX_STEP_M || pieces.is_empty() {
         return;
     }
-    let n = f.res() as usize;
-    let half_size = f.size_m / 2.0;
-    let texel_of = |v: f64| (v + half_size) / step;
-    // What each texel held before any canal: a river's water or a lake is never written; a
-    // texel beside a river (outside its width) goes to the canal only where the canal's course
-    // is nearer than the river's centreline, so each texel describes its nearer channel.
-    // Read where a course passes, not kept for the whole field: a region's field has a million
-    // texels and a course touches a few thousand, so per-texel scratch for the field cost
-    // ~64 MB a region (2026-12-15, the web worker's peak).
-    let held = |i: usize| -> Option<f64> {
-        if f.is_river(i) {
-            match f.river().get(i).map(|&r| decode_river(r)) {
-                Some([ribbon, _, _, offset]) if ribbon < 0.0 => Some(f64::from(offset.abs())),
-                _ => Some(-1.0),
-            }
-        } else if f.water_level_m()[i] > f.elevation_m()[i] {
-            Some(-1.0)
-        } else {
-            None
-        }
+    let grader = Grader {
+        f,
+        step,
+        n: f.res() as usize,
+        half_size: f.size_m / 2.0,
     };
     let mut claims: HashMap<usize, Claim> = HashMap::new();
     for piece in pieces
         .iter()
         .filter(|p| p.look.state == State::Water && !p.look.painted)
     {
-        let half = piece.look.width_m / 2.0;
-        // The course resampled every half texel, and the ground beside it there.
-        let mut course = vec![piece.points[0]];
-        for w in piece.points.windows(2) {
-            let k = (w[0].distance(w[1]) / (step / 2.0)).ceil().max(1.0) as usize;
-            course.extend((1..=k).map(|j| w[0].lerp(w[1], j as f64 / k as f64)));
-        }
-        let ground: Vec<f64> = course
-            .iter()
-            .map(|p| f.height_at(p.x, p.y).map_or(f64::NAN, f64::from))
-            .collect();
-        // Levels per unbroken run on the field: off it, the run starts again.
-        let mut level = vec![f64::NAN; course.len()];
-        let mut i = 0;
-        while i < course.len() {
-            let j = (i..course.len())
-                .find(|&j| ground[j].is_nan())
-                .unwrap_or(course.len());
-            match piece.look.level_m {
-                // Where the ground lies well under a surveyed pound, the water there is a
-                // lake's (Gatun's, Miraflores'), not the canal's to stand over the land.
-                Some(l) => {
-                    for (pound, &g) in level[i..j].iter_mut().zip(&ground[i..j]) {
-                        let low = g < l - MAX_CUT_M && !piece.look.embanked;
-                        *pound = if low { f64::NAN } else { l };
-                    }
-                }
-                None => {
-                    for (k, l) in levels(&ground[i..j]).into_iter().enumerate() {
-                        level[i + k] = l;
-                    }
-                }
-            }
-            i = j + 1;
-        }
-        // Where the course runs into a river or a lake, the pound meeting it takes the water's
-        // level, so the two join without a step (within a lock's rise; past it, the junction
-        // is a lock).
-        let touch: Vec<Option<f64>> = course
-            .iter()
-            .map(|p| {
-                let (c, r) = (texel_of(p.x).round(), texel_of(p.y).round());
-                if !(0.0..n as f64).contains(&c) || !(0.0..n as f64).contains(&r) {
-                    return None;
-                }
-                let i = r as usize * n + c as usize;
-                held(i)
-                    .is_some_and(|river| river < 0.0)
-                    .then(|| f64::from(f.water_level_m()[i]))
-            })
-            .collect();
-        meet_water(&mut level, &touch);
-        let reach = half + 1.5 * step;
-        for (k, w) in course.windows(2).enumerate() {
-            let pound = level[k];
-            if pound.is_nan() {
-                continue;
-            }
-            let (a, b) = (w[0], w[1]);
-            let d = b - a;
-            let len2 = d.length_squared().max(1e-12);
-            let lo = (a.min(b) - reach).map(texel_of);
-            let hi = (a.max(b) + reach).map(texel_of);
-            let span = |lo: f64, hi: f64| {
-                let first = lo.ceil().max(0.0);
-                let last = hi.floor().min((n - 1) as f64);
-                (first as usize)..=(last.max(first - 1.0) as usize)
-            };
-            if hi.x < 0.0 || hi.y < 0.0 || lo.x > (n - 1) as f64 || lo.y > (n - 1) as f64 {
-                continue;
-            }
-            for r in span(lo.y, hi.y) {
-                for c in span(lo.x, hi.x) {
-                    let i = r * n + c;
-                    let held = held(i);
-                    if held.is_some_and(|river| river < 0.0) {
-                        continue;
-                    }
-                    let (x, z) = f.local_of(r as u32, c as u32);
-                    let p = DVec2::new(x, z);
-                    let t = ((p - a).dot(d) / len2).clamp(0.0, 1.0);
-                    let foot = a + d * t;
-                    let dist = p.distance(foot);
-                    if dist > reach || held.is_some_and(|river| river <= dist) {
-                        continue;
-                    }
-                    // Left of the course, looking along it (`-z` is north): `perp` of `d`
-                    // negated, as `+x` east and `+z` south turn the plane over.
-                    let left = -d.perp().dot(p - a).signum();
-                    let offset = if dist < 1e-9 { 0.0 } else { left * dist };
-                    if claims.get(&i).is_none_or(|c| dist < c.offset.abs()) {
-                        claims.insert(
-                            i,
-                            Claim {
-                                offset,
-                                half,
-                                level: pound,
-                                along: d / len2.sqrt(),
-                                raise: piece.look.embanked && dist <= half + 0.5 * step,
-                            },
-                        );
-                    }
-                }
-            }
-        }
+        grader.claim_piece(piece, &mut claims);
     }
     // Each texel's write reads and writes only that texel, so any order makes the same field.
     for (i, c) in claims {
-        // Water never stands over land lying far under it (a valley beside the course, within
-        // the claim's reach): that would float, and its surface would cast a shadow over the
-        // land beside it. An embanked channel raises its ground instead.
-        let ground = f64::from(f.elevation_m()[i]);
-        if !c.raise && ground < c.level - MAX_CUT_M {
-            continue;
-        }
-        let level = c.level as f32;
-        let ribbon = (c.half - c.offset.abs()) as f32;
-        f.water_level_m_mut()[i] = level;
-        // Region-local `+x` is east and `-z` north.
-        let flow = c.along * speed;
-        f.river_mut()[i] = encode_river(ribbon, flow.x as f32, -flow.y as f32, c.offset as f32);
-        if update_water_fade {
-            let distance = (-ribbon).max(0.);
-            let fade = (distance / 600. * 255.).clamp(0., 255.) as u8;
-            let existing = &mut f.ecology_mut()[i][crate::region::grid::ECOLOGY_WATER_FADE];
-            *existing = (*existing).min(fade);
-        }
-        let h = &mut f.elevation_m_mut()[i];
-        *h = if c.raise {
-            level - CARVE_M
-        } else {
-            h.min(level - CARVE_M)
-        };
+        write_claim(f, i, &c, speed, update_water_fade);
     }
+}
+
+/// What a texel held before any canal: a river's water or a lake is never written; a texel
+/// beside a river (outside its width) goes to the canal only where the canal's course is nearer
+/// than the river's centreline, so each texel describes its nearer channel. `Some(-1)` for
+/// water, `Some(d)` for a texel `d` m from a river's centreline, `None` for dry land.
+///
+/// Read where a course passes, not kept for the whole field: a region's field has a million
+/// texels and a course touches a few thousand, so per-texel scratch for the field cost ~64 MB a
+/// region (2026-12-15, the web worker's peak).
+fn held(f: &Field, i: usize) -> Option<f64> {
+    if f.is_river(i) {
+        match f.river().get(i).map(|&r| decode_river(r)) {
+            Some([ribbon, _, _, offset]) if ribbon < 0.0 => Some(f64::from(offset.abs())),
+            _ => Some(-1.0),
+        }
+    } else if f.water_level_m()[i] > f.elevation_m()[i] {
+        Some(-1.0)
+    } else {
+        None
+    }
+}
+
+/// The course resampled every half texel of `step`.
+fn resample(points: &[DVec2], step: f64) -> Vec<DVec2> {
+    let mut course = vec![points[0]];
+    for w in points.windows(2) {
+        let k = (w[0].distance(w[1]) / (step / 2.0)).ceil().max(1.0) as usize;
+        course.extend((1..=k).map(|j| w[0].lerp(w[1], j as f64 / k as f64)));
+    }
+    course
+}
+
+/// The pound levels along a course from the `ground` beside it, per unbroken run on the field:
+/// off it (NaN ground), the run starts again.
+fn pound_levels(look_level: Option<f64>, embanked: bool, ground: &[f64]) -> Vec<f64> {
+    let mut level = vec![f64::NAN; ground.len()];
+    let mut i = 0;
+    while i < ground.len() {
+        let j = (i..ground.len())
+            .find(|&j| ground[j].is_nan())
+            .unwrap_or(ground.len());
+        match look_level {
+            // Where the ground lies well under a surveyed pound, the water there is a lake's
+            // (Gatun's, Miraflores'), not the canal's to stand over the land.
+            Some(l) => {
+                for (pound, &g) in level[i..j].iter_mut().zip(&ground[i..j]) {
+                    let low = g < l - MAX_CUT_M && !embanked;
+                    *pound = if low { f64::NAN } else { l };
+                }
+            }
+            None => level[i..j].copy_from_slice(&levels(&ground[i..j])),
+        }
+        i = j + 1;
+    }
+    level
+}
+
+/// The field being graded and its texel grid.
+struct Grader<'f> {
+    f: &'f Field,
+    step: f64,
+    n: usize,
+    half_size: f64,
+}
+
+impl Grader<'_> {
+    fn texel_of(&self, v: f64) -> f64 {
+        (v + self.half_size) / self.step
+    }
+
+    /// The water level of the river or lake at `p`, if it holds one.
+    fn touch(&self, p: DVec2) -> Option<f64> {
+        let n = self.n as f64;
+        let (c, r) = (self.texel_of(p.x).round(), self.texel_of(p.y).round());
+        if !(0.0..n).contains(&c) || !(0.0..n).contains(&r) {
+            return None;
+        }
+        let i = r as usize * self.n + c as usize;
+        held(self.f, i)
+            .is_some_and(|river| river < 0.0)
+            .then(|| f64::from(self.f.water_level_m()[i]))
+    }
+
+    /// Claims the texels along one piece's course for its pounds.
+    fn claim_piece(&self, piece: &Piece, claims: &mut HashMap<usize, Claim>) {
+        let course = resample(&piece.points, self.step);
+        let ground: Vec<f64> = course
+            .iter()
+            .map(|p| self.f.height_at(p.x, p.y).map_or(f64::NAN, f64::from))
+            .collect();
+        let mut level = pound_levels(piece.look.level_m, piece.look.embanked, &ground);
+        // Where the course runs into a river or a lake, the pound meeting it takes the water's
+        // level, so the two join without a step (within a lock's rise; past it, the junction
+        // is a lock).
+        let touch: Vec<Option<f64>> = course.iter().map(|&p| self.touch(p)).collect();
+        meet_water(&mut level, &touch);
+        for (k, w) in course.windows(2).enumerate() {
+            if !level[k].is_nan() {
+                self.claim_segment(piece, (w[0], w[1]), level[k], claims);
+            }
+        }
+    }
+
+    /// The texel indices `lo..=hi` (in texels) clipped to the field.
+    fn span(&self, lo: f64, hi: f64) -> std::ops::RangeInclusive<usize> {
+        let first = lo.ceil().max(0.0);
+        let last = hi.floor().min((self.n - 1) as f64);
+        (first as usize)..=(last.max(first - 1.0) as usize)
+    }
+
+    /// Claims the texels within reach of one segment `a`–`b` of a course at `pound`.
+    fn claim_segment(
+        &self,
+        piece: &Piece,
+        (a, b): (DVec2, DVec2),
+        pound: f64,
+        claims: &mut HashMap<usize, Claim>,
+    ) {
+        let half = piece.look.width_m / 2.0;
+        let reach = half + 1.5 * self.step;
+        let d = b - a;
+        let len2 = d.length_squared().max(1e-12);
+        let lo = (a.min(b) - reach).map(|v| self.texel_of(v));
+        let hi = (a.max(b) + reach).map(|v| self.texel_of(v));
+        let last = (self.n - 1) as f64;
+        if hi.x < 0.0 || hi.y < 0.0 || lo.x > last || lo.y > last {
+            return;
+        }
+        for r in self.span(lo.y, hi.y) {
+            for c in self.span(lo.x, hi.x) {
+                let i = r * self.n + c;
+                let held = held(self.f, i);
+                if held.is_some_and(|river| river < 0.0) {
+                    continue;
+                }
+                let (x, z) = self.f.local_of(r as u32, c as u32);
+                let p = DVec2::new(x, z);
+                let t = ((p - a).dot(d) / len2).clamp(0.0, 1.0);
+                let dist = p.distance(a + d * t);
+                if dist > reach || held.is_some_and(|river| river <= dist) {
+                    continue;
+                }
+                // Left of the course, looking along it (`-z` is north): `perp` of `d`
+                // negated, as `+x` east and `+z` south turn the plane over.
+                let left = -d.perp().dot(p - a).signum();
+                let offset = if dist < 1e-9 { 0.0 } else { left * dist };
+                if claims.get(&i).is_none_or(|c| dist < c.offset.abs()) {
+                    claims.insert(
+                        i,
+                        Claim {
+                            offset,
+                            half,
+                            level: pound,
+                            along: d / len2.sqrt(),
+                            raise: piece.look.embanked && dist <= half + 0.5 * self.step,
+                        },
+                    );
+                }
+            }
+        }
+    }
+}
+
+/// Writes one claimed texel's water, flow and carved ground.
+fn write_claim(f: &mut Field, i: usize, c: &Claim, speed: f64, update_water_fade: bool) {
+    // Water never stands over land lying far under it (a valley beside the course, within the
+    // claim's reach): that would float, and its surface would cast a shadow over the land
+    // beside it. An embanked channel raises its ground instead.
+    let ground = f64::from(f.elevation_m()[i]);
+    if !c.raise && ground < c.level - MAX_CUT_M {
+        return;
+    }
+    let level = c.level as f32;
+    let ribbon = (c.half - c.offset.abs()) as f32;
+    f.water_level_m_mut()[i] = level;
+    // Region-local `+x` is east and `-z` north.
+    let flow = c.along * speed;
+    f.river_mut()[i] = encode_river(ribbon, flow.x as f32, -flow.y as f32, c.offset as f32);
+    if update_water_fade {
+        let distance = (-ribbon).max(0.);
+        let fade = (distance / 600. * 255.).clamp(0., 255.) as u8;
+        let existing = &mut f.ecology_mut()[i][crate::region::grid::ECOLOGY_WATER_FADE];
+        *existing = (*existing).min(fade);
+    }
+    let h = &mut f.elevation_m_mut()[i];
+    *h = if c.raise {
+        level - CARVE_M
+    } else {
+        h.min(level - CARVE_M)
+    };
 }
 
 /// How far (m) past a canal's water no house or plant stands: its quay, the street along it.
