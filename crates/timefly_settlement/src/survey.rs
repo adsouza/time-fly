@@ -269,19 +269,22 @@ impl Layer {
     }
 }
 // A mapped polygon's first vertex can fall outside the curated base, as in Shanghai and Carthage.
-// The imported keys encode an OHM way ID as id * 4 + 1.
-fn curated_building(layer: Layer, key: u64) -> Option<&'static str> {
-    if layer != Layer::Buildings {
-        return None;
-    }
-    match key {
-        795_031_717 => Some("oriental-pearl-tower"),
-        795_031_733 => Some("shanghai-convention-center"),
-        795_031_737 => Some("aurora-plaza"),
-        794_211_921 => Some("space-needle"),
-        800_642_949 => Some("carthage-baths"),
-        _ => None,
-    }
+static CURATED: std::sync::LazyLock<HashMap<u64, String>> = std::sync::LazyLock::new(|| {
+    serde_json::from_str(include_str!(
+        "../../../data/landmarks/ohm/curated_buildings.json"
+    ))
+    .expect("baked building associations")
+});
+
+fn covered_by_landmark<'a>(
+    layer: Layer,
+    key: u64,
+    mut active: impl Iterator<Item = &'a timefly_core::landmarks::Placed>,
+) -> bool {
+    layer == Layer::Buildings
+        && CURATED
+            .get(&key)
+            .is_some_and(|id| active.any(|p| p.entry.id == *id))
 }
 
 // Neighboring outlines beyond the furthest generated lot may still be evidence for its block.
@@ -564,9 +567,7 @@ impl Inputs {
             self.styles.insert(row.id, (row.form, row.inactive));
             return;
         }
-        if curated_building(batch.layer, row.id)
-            .is_some_and(|id| batch.source.works.landmarks().any(|p| p.entry.id == id))
-        {
+        if covered_by_landmark(batch.layer, row.id, batch.source.works.landmarks()) {
             return;
         }
         let Some(site) = batch.site(row, self.style_of(row)) else {
@@ -1561,33 +1562,24 @@ mod tests {
     }
 
     #[test]
-    fn only_matching_ohm_building_identities_yield_to_curated_buildings() {
-        assert_eq!(
-            curated_building(Layer::Buildings, 198_757_929 * 4 + 1),
-            Some("oriental-pearl-tower")
-        );
-        assert_eq!(
-            curated_building(Layer::Buildings, 198_552_980 * 4 + 1),
-            Some("space-needle")
-        );
-        assert_eq!(
-            curated_building(Layer::Buildings, 198_757_933 * 4 + 1),
-            Some("shanghai-convention-center")
-        );
-        assert_eq!(
-            curated_building(Layer::Buildings, 198_757_934 * 4 + 1),
-            Some("aurora-plaza")
-        );
-        assert_eq!(
-            curated_building(Layer::Buildings, 198_552_979 * 4 + 1),
-            None
-        );
-        assert_eq!(curated_building(Layer::Industry, 198_757_929 * 4 + 1), None);
-        assert_eq!(
-            curated_building(Layer::Buildings, 200_160_737 * 4 + 1),
-            Some("carthage-baths")
-        );
-        assert_eq!(curated_building(Layer::Industry, 200_160_737 * 4 + 1), None);
+    fn only_active_landmarks_replace_their_mapped_building() {
+        let (&key, _) = CURATED
+            .iter()
+            .find(|(_, id)| id.as_str() == "space-needle")
+            .unwrap();
+        let covered = |year, layer, key| {
+            let spec = timefly_core::region::grid::RegionSpec::new(
+                geo_to_render(latlon_to_geo(47.6205063, -122.3493036)),
+                YearsBp::of_year(year),
+                7,
+            );
+            let placed = timefly_core::landmarks::for_region(&spec);
+            covered_by_landmark(layer, key, placed.iter())
+        };
+        assert!(!covered(1961, Layer::Buildings, key));
+        assert!(covered(1962, Layer::Buildings, key));
+        assert!(!covered(1962, Layer::Industry, key));
+        assert!(!covered(1962, Layer::Buildings, 0));
     }
 
     #[test]
