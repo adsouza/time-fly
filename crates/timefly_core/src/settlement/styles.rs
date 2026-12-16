@@ -282,6 +282,8 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("pacific-northwest", METRO_FROM, true, Style::Metro),
     ("australia", METRO_FROM, true, Style::Metro),
     ("new-zealand", METRO_FROM, true, Style::Metro),
+    ("hawaii", METRO_FROM, true, Style::Metro),
+    ("oceania", METRO_FROM, true, Style::Metro),
     ("mesoamerica", METRO_FROM, true, Style::Metro),
     ("central-mexico", METRO_FROM, true, Style::Metro),
     ("andes", METRO_FROM, true, Style::Metro),
@@ -323,6 +325,9 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("pacific-northwest", 146.0, true, Style::Modern),
     ("australia", 146.0, true, Style::Modern),
     ("new-zealand", 146.0, true, Style::Modern),
+    // Honolulu's towns modern from 1920, the other islands' from 1950.
+    ("hawaii", 106.0, true, Style::Modern),
+    ("oceania", 76.0, true, Style::Modern),
     ("mesoamerica", 76.0, true, Style::Modern),
     ("central-mexico", 76.0, true, Style::Modern),
     ("andes", 76.0, true, Style::Modern),
@@ -362,6 +367,9 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("pacific-northwest", 241.0, false, Style::Colonial),
     ("australia", 238.0, false, Style::Colonial),
     ("new-zealand", 186.0, false, Style::Colonial),
+    // The islands' colonial ports: Honolulu from 1850, the others from 1880 (`super::pacific`).
+    ("hawaii", 176.0, true, Style::Colonial),
+    ("oceania", 146.0, true, Style::Colonial),
     ("mesoamerica", 505.0, false, Style::Colonial),
     ("central-mexico", 505.0, false, Style::Colonial),
     ("andes", 505.0, false, Style::Colonial),
@@ -406,6 +414,11 @@ pub const REGION_DEFAULT_STYLES: &[(&str, Style)] = &[
     ("steppes", Style::Ring),
     ("northern-eurasia", Style::Ring),
     ("japan-and-korea", Style::Machi),
+    // The Pacific's villages round their green, and Aotearoa's kāinga before the settlements.
+    ("oceania", Style::Ring),
+    ("new-zealand", Style::Ring),
+    ("tonga", Style::Ring),
+    ("hawaii", Style::Ring),
     // Korea's towns and villages after the Joseon, as under it.
     ("korea", Style::Wards),
 ];

@@ -2143,6 +2143,118 @@
         "Itoh, T. (1980). Traditional Domestic Architecture of Japan. Weatherhill/Heibonsha.",
         "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
       ]
+    },
+    {
+      "id": "pacific-villages",
+      "name": "Pacific island villages after 1900",
+      "cultures": [],
+      "era_bce": [-1900, -2025],
+      "region": "Oceania's villages from 1900, and Aotearoa's Māori villages (settlement::pacific)",
+      "climate": "tropical islands: hot, wet, cyclones",
+      "materials": {
+        "baked_brick": {
+          "wall": "timber",
+          "roof": "roof_tile",
+          "wall_tint": [0.98, 0.96, 0.9],
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "A house of sawn timber, painted, under corrugated iron weathered grey: more each decade from 1900."
+        },
+        "mud_brick": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [1.02, 0.98, 0.9],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "The fale, bure or whare of a pole frame and woven mats under a steep thatch of sugar cane, pandanus or coconut leaf, still built."
+        },
+        "reed": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [0.96, 0.92, 0.86],
+          "roof_tint": [0.94, 0.92, 0.88],
+          "note": "New Guinea's and Island Melanesia's houses of poles and mats on stilts over the shore or the swamp."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "roof_tile",
+          "wall_tint": [1.0, 0.98, 0.94],
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "The village church, of coral lime or concrete whitewashed, under iron."
+        }
+      },
+      "forms": {
+        "house": "A house on the ground round the village green: under thatch, or of timber under iron; the church.",
+        "shelter": "A house on stilts (New Guinea and Island Melanesia).",
+        "courtyard_house": "Not built; drawn as the flat-roofed house.",
+        "stepped": "Not drawn."
+      },
+      "meshes": {
+        "house": "thatched_house",
+        "shelter": "stilt_house",
+        "courtyard_house": "house"
+      },
+      "streets": "Houses round the open green at the village's heart (the Samoan malae, the Fijian rara, the Māori marae), the church on it; on New Guinea's coasts houses in rows along the beach or over the water.",
+      "not_yet_drawn": "The house platforms of stone, the open sides of the Samoan fale, the cookhouses, the coconut palms and the canoes on the beach.",
+      "references": [
+        "Kirch, P. V. (2000). On the Road of the Winds: An Archaeological History of the Pacific Islands before European Contact. University of California Press.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press.",
+        "Mornement, A. & Holloway, S. (2007). Corrugated Iron: Building on the Frontier. Frances Lincoln."
+      ]
+    },
+    {
+      "id": "pacific-colonial",
+      "name": "Pacific colonial weatherboard and iron",
+      "cultures": [],
+      "era_bce": [-1850, -2025],
+      "region": "The Pacific islands' colonial towns: Honolulu from 1850, Papeete, Levuka and Suva, Apia, Nuku'alofa, Nouméa, Port Moresby and the rest from 1880 (settlement::pacific)",
+      "climate": "tropical islands: hot, wet, cyclones",
+      "materials": {
+        "baked_brick": {
+          "wall": "timber",
+          "roof": "roof_tile",
+          "wall_tint": [0.92, 0.86, 0.78],
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "Stores, warehouses and copra sheds of timber under corrugated iron."
+        },
+        "mud_brick": {
+          "wall": "whitewash",
+          "roof": "roof_tile",
+          "wall_tint": [1.0, 0.98, 0.94],
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "The colonial bungalow: painted weatherboard on low piles, a veranda round it, under a hipped roof of corrugated iron weathered grey."
+        },
+        "reed": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [0.96, 0.92, 0.86],
+          "roof_tint": [0.94, 0.92, 0.88],
+          "note": "The islanders' houses of mats under thatch at the town's edge."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [1.0, 0.96, 0.88],
+          "roof_tint": [0.86, 0.84, 0.82],
+          "note": "Churches, offices and courthouses of coral lime, stone or concrete."
+        }
+      },
+      "forms": {
+        "house": "A weatherboard house with its veranda.",
+        "shelter": "A weatherboard bungalow or store with its veranda along the street.",
+        "courtyard_house": "An office or shop of concrete (drawn as the flat-roofed house).",
+        "stepped": "Not drawn."
+      },
+      "meshes": {
+        "house": "veranda_house",
+        "shelter": "veranda_house",
+        "courtyard_house": "house"
+      },
+      "streets": "A grid of wide streets behind the harbour's wharves: the stores and offices along the waterfront, bungalows in gardens behind, the church and the government house on the square.",
+      "not_yet_drawn": "The wharves and copra sheds, the painted fretwork and shutters, the breadfruit and mango trees in the gardens.",
+      "references": [
+        "Mornement, A. & Holloway, S. (2007). Corrugated Iron: Building on the Frontier. Frances Lincoln.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press.",
+        "Lewis, M. (1977). Victorian Primitive. Greenhouse Publications."
+      ]
     }
   ]
 }

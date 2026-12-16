@@ -1079,6 +1079,36 @@ mod tests {
         );
     }
 
+    /// The Pacific's village family (thatch, iron, a church) and its colonial towns' veranda
+    /// houses under grey iron.
+    #[test]
+    fn the_pacific_builds_fale_and_veranda_houses() {
+        use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER};
+        use timefly_core::settlement::pacific::{COLONIAL_FAMILY, VILLAGE_FAMILY};
+        let t = shipped_kits();
+        let family = |id| t.family(t.kits.for_family(id));
+        let mesh =
+            |id, form| crate::meshes::MESHES[usize::from(family(id).mesh(form, Climate::Warm))];
+        assert_eq!(family(VILLAGE_FAMILY).id, VILLAGE_FAMILY);
+        assert_eq!(family(COLONIAL_FAMILY).id, COLONIAL_FAMILY);
+        assert_eq!(mesh(VILLAGE_FAMILY, FORM_HOUSE), "thatched_house");
+        assert_eq!(mesh(VILLAGE_FAMILY, FORM_SHELTER), "stilt_house");
+        assert_eq!(mesh(COLONIAL_FAMILY, FORM_SHELTER), "veranda_house");
+        let grey = |m: &KitMaterial| {
+            let c = crate::textures::mean_linear(Surface::RoofTile, m.roof_tint);
+            let srgb = |c: f32| 255.0 * bevy_color::Color::linear_rgb(c, c, c).to_srgba().red;
+            let rgb = [srgb(c.x), srgb(c.y), srgb(c.z)];
+            m.roof == Surface::RoofTile && rgb.iter().all(|&c| (c - rgb[0]).abs() < 12.0)
+        };
+        assert!(grey(family(VILLAGE_FAMILY).material(MATERIAL_BAKED_BRICK)));
+        assert!(grey(family(VILLAGE_FAMILY).material(MATERIAL_MONUMENT)));
+        assert!(grey(family(COLONIAL_FAMILY).material(MATERIAL_MUD_BRICK)));
+        assert_eq!(
+            family(VILLAGE_FAMILY).material(MATERIAL_MUD_BRICK).roof,
+            Surface::Thatch
+        );
+    }
+
     /// Japan's family: minka under thatch, machiya under grey tile or boards.
     #[test]
     fn japan_builds_machiya_and_minka() {
