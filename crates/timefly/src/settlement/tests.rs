@@ -346,6 +346,35 @@ fn a_tile_draws_once_its_buildings_spawn() {
     assert!(!tiles.drawing(&plain(), here));
     // Far beyond the tiles placed.
     assert!(!tiles.drawing(&grid, SettlementTileKey { ix: 50, iz: 50 }));
+    use crate::scene::DrawnSettlements;
+    let drawn = app.world().resource::<DrawnSettlements>();
+    assert!(drawn.contains(&grid, DVec2::ZERO));
+    assert!(!drawn.contains(&plain(), DVec2::ZERO));
+    // Wait until the caps have finished spawning, then a stationary view needs no publication.
+    for _ in 0..60 {
+        app.update();
+    }
+    let published = |app: &App| {
+        app.world()
+            .resource_ref::<DrawnSettlements>()
+            .last_changed()
+    };
+    let before = published(&app);
+    app.update();
+    assert_eq!(published(&app), before);
+    for (_, tile) in app.world().resource::<SettlementTiles>().shown() {
+        assert_eq!(
+            tile.occupied_slots,
+            tile.full.iter().chain(&tile.block).flatten().count()
+        );
+    }
+    app.world_mut().remove_resource::<PlantView>();
+    app.update();
+    assert!(
+        !app.world()
+            .resource::<DrawnSettlements>()
+            .contains(&grid, DVec2::ZERO)
+    );
 }
 
 /// How many buildings of the shown tiles are within the full tier's reach and the block tier's,

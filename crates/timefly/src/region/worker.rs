@@ -21,11 +21,10 @@ use std::sync::{Arc, Weak};
 use std::time::Duration;
 
 use bevy::prelude::*;
-#[cfg(test)]
 use timefly_core::deep_time::YearsBp;
 use timefly_core::formats::Grid;
 use timefly_core::hydrology::EraHydrology;
-use timefly_core::region::grid::RegionGrid;
+use timefly_core::region::grid::{RegionGrid, RegionSpec};
 use timefly_worldgen::pass::HydroInputs;
 use timefly_worldgen::remote::{
     ClimateKeys, FromWorker, GenerateRequest, GridKey, LandUseKeys, PassRequest, ToWorker,
@@ -190,6 +189,27 @@ enum Health {
 /// An era the worker ran for the game and its compute there (ms), or why it could not.
 pub type EraBack = Result<(Arc<EraHydrology>, f64), String>;
 
+struct RegionWork {
+    seq: u64,
+    spec: RegionSpec,
+    pass_id: Option<u32>,
+}
+
+struct PassWork {
+    seq: u64,
+    age: YearsBp,
+    n: u32,
+    send_back: bool,
+}
+
+impl PassWork {
+    fn matches(&self, age: YearsBp, era: Option<&EraHydrology>, failed: bool) -> bool {
+        age == self.age
+            && era.is_some() == (self.send_back && !failed)
+            && era.is_none_or(|h| h.age == age && h.lattice.n == self.n)
+    }
+}
+
 /// The game's side of the worker.
 pub struct Link {
     port: Box<dyn Port>,
@@ -204,8 +224,8 @@ pub struct Link {
     /// The worker's wasm memory as it last reported it, in bytes.
     memory: u64,
     /// The submission of each region in flight there, by id.
-    in_flight: HashMap<u32, u64>,
-    passes: HashMap<u32, u64>,
+    in_flight: HashMap<u32, RegionWork>,
+    passes: HashMap<u32, PassWork>,
     awaiting: HashMap<u32, Option<EraBack>>,
 }
 
@@ -247,6 +267,18 @@ impl Link {
         // Completed replies still have live owners. Other owners poll the broken link.
     }
 
+    fn stale_reply(&self, bytes: &[u8]) -> bool {
+        use timefly_worldgen::remote::ReplyOwner;
+        match FromWorker::owner(bytes) {
+            Ok(ReplyOwner::Pass(id)) => !self.passes.contains_key(&id),
+            Ok(ReplyOwner::Region(id)) => {
+                !self.in_flight.contains_key(&id) || self.finished.contains_key(&id)
+            }
+            // The full decoder handles link messages and reports invalid headers.
+            Ok(ReplyOwner::Link) | Err(_) => false,
+        }
+    }
+
     fn pump(&mut self) {
         if self.broken().is_some() {
             return;
@@ -260,6 +292,9 @@ impl Link {
                     return;
                 }
             };
+            if self.stale_reply(&bytes) {
+                continue;
+            }
             match FromWorker::from_bytes(&bytes) {
                 Ok(FromWorker::Ready) => {
                     info!("region worker ready");
@@ -280,8 +315,12 @@ impl Link {
                     ms,
                     era,
                 }) => {
-                    if self.passes.remove(&id).is_none() {
+                    let Some(expected) = self.passes.remove(&id) else {
                         continue;
+                    };
+                    if !expected.matches(age, era.as_deref(), error.is_some()) {
+                        self.retire("hydrology reply did not match its request".into());
+                        return;
                     }
                     if error.is_some() && self.pass.as_ref().is_some_and(|p| p.id == id) {
                         self.pass = None;
@@ -300,8 +339,8 @@ impl Link {
                     }
                     if let Some(slot) = self.awaiting.get_mut(&id) {
                         let outcome = match (era, error) {
-                            (Some(era), _) => Ok((era, ms)),
-                            (None, Some(e)) => Err(e),
+                            (Some(era), None) => Ok((era, ms)),
+                            (_, Some(e)) => Err(e),
                             (None, None) => Err("the worker sent no era back".to_owned()),
                         };
                         *slot = Some(outcome);
@@ -309,8 +348,12 @@ impl Link {
                 }
                 Ok(FromWorker::Done { id, run, ms }) => {
                     // A result may already have been posted when its owner cancelled.
-                    if !self.in_flight.contains_key(&id) {
+                    let Some(expected) = self.in_flight.get(&id) else {
                         continue;
+                    };
+                    if expected.spec != run.grid.spec {
+                        self.retire("region reply did not match its request".into());
+                        return;
                     }
                     self.waiting_since = None;
                     self.finished.insert(
@@ -392,7 +435,7 @@ impl Link {
         let request = self.pass_request(p, true, &mut put);
         let id = request.id;
         self.awaiting.insert(id, None);
-        self.send_pass(request, seq, put);
+        self.send_pass(request, p.lattice().0.n, seq, put);
         info!(
             age_years = p.age.0,
             id, "region worker runs the era's pass for the page"
@@ -413,42 +456,36 @@ impl Link {
         }
     }
 
-    /// A completed pass remains available to its regions. A replaced job cancels only itself.
+    /// A region can share a pass started for the page or for another region.
     pub fn forget_era(&mut self, id: u32) {
-        if self.awaiting.remove(&id).is_none() {
+        if self.awaiting.remove(&id).is_some() {
+            self.release_pass(id);
+        }
+    }
+
+    fn release_pass(&mut self, id: u32) {
+        if self.awaiting.contains_key(&id)
+            || self
+                .in_flight
+                .values()
+                .any(|region| region.pass_id == Some(id))
+            || self.passes.remove(&id).is_none()
+        {
             return;
         }
-        self.passes.remove(&id);
         if self.pass.as_ref().is_some_and(|p| p.id == id) {
             self.pass = None;
         }
-        self.cancel(id);
-    }
-
-    /// Starts the era's pass in the worker with `p` (the main thread's own inputs), unless it
-    /// has or is running it: the worker's copy then runs alongside the main thread's, and the
-    /// era's regions need not wait for a second pass.
-    pub fn prepass(&mut self, p: &HydroInputs) {
-        self.pump();
-        if self.broken().is_some() || self.pass.as_ref().is_some_and(|a| a.age == p.age) {
-            return;
-        }
-        let seq = self.keys.begin();
-        let mut put = Vec::new();
-        let request = self.pass_request(p, false, &mut put);
-        self.send_pass(request, seq, put);
-        info!(
-            age_years = p.age.0,
-            "region worker started the era's pass alongside"
-        );
+        self.port.post(ToWorker::Cancel { id }.to_bytes());
+        self.clear_idle_timer();
     }
 
     /// The oldest submission whose grids the worker must keep.
     fn keep_from(&self, seq: u64) -> u64 {
         self.in_flight
             .values()
-            .chain(self.passes.values())
-            .copied()
+            .map(|work| work.seq)
+            .chain(self.passes.values().map(|work| work.seq))
             .fold(seq.saturating_sub(WORKER_KEEP_SUBMISSIONS - 1), u64::min)
     }
 
@@ -478,8 +515,16 @@ impl Link {
         }
     }
 
-    fn send_pass(&mut self, p: PassRequest, seq: u64, put: Vec<(GridKey, Arc<Grid>)>) {
-        self.passes.insert(p.id, seq);
+    fn send_pass(&mut self, p: PassRequest, n: u32, seq: u64, put: Vec<(GridKey, Arc<Grid>)>) {
+        self.passes.insert(
+            p.id,
+            PassWork {
+                seq,
+                age: p.age,
+                n,
+                send_back: p.send_back,
+            },
+        );
         self.send_grids(seq, put);
         self.pass = Some(p.clone());
         self.port.post(ToWorker::Pass(p).to_bytes());
@@ -511,7 +556,7 @@ impl Link {
                     Some(previous.id)
                 } else {
                     let id = request.id;
-                    pass_request = Some(request);
+                    pass_request = Some((request, p.lattice().0.n));
                     Some(id)
                 }
             }
@@ -548,9 +593,16 @@ impl Link {
             climate,
             landuse,
         };
-        self.in_flight.insert(id, seq);
+        self.in_flight.insert(
+            id,
+            RegionWork {
+                seq,
+                spec: inputs.spec,
+                pass_id,
+            },
+        );
         match pass_request {
-            Some(p) => self.send_pass(p, seq, put),
+            Some((p, n)) => self.send_pass(p, n, seq, put),
             None => self.send_grids(seq, put),
         }
         self.port.post(ToWorker::Generate(request).to_bytes());
@@ -577,10 +629,24 @@ impl Link {
     /// Region `id` is no longer wanted.
     pub fn cancel(&mut self, id: u32) {
         self.finished.remove(&id);
-        self.in_flight.remove(&id);
-        if self.broken().is_none() {
+        if let Some(region) = self.in_flight.remove(&id) {
             self.port.post(ToWorker::Cancel { id }.to_bytes());
+            if let Some(pass) = region.pass_id {
+                self.release_pass(pass);
+            }
         }
+        // A replacement can arrive before the next tick observes the idle link.
+        self.clear_idle_timer();
+    }
+
+    fn clear_idle_timer(&mut self) -> bool {
+        let idle = self.health == Health::Ready
+            && self.passes.is_empty()
+            && self.in_flight.len() == self.finished.len();
+        if idle {
+            self.waiting_since = None;
+        }
+        idle
     }
 
     /// Reads the worker's replies (each frame, so its state is current between regions).
@@ -589,11 +655,10 @@ impl Link {
         if self.broken().is_some() {
             return;
         }
-        let starting = self.health == Health::Starting;
-        if !starting && self.passes.is_empty() && self.in_flight.len() == self.finished.len() {
-            self.waiting_since = None;
+        if self.clear_idle_timer() {
             return;
         }
+        let starting = self.health == Health::Starting;
         // Count running frames, allowing a fresh window after setup and each completed job.
         let since = *self.waiting_since.get_or_insert(now_s);
         if crate::grid_load::load_timed_out(since, now_s, None) {
@@ -680,26 +745,11 @@ pub fn forget_era(id: u32) {
     });
 }
 
-/// Starts the era's pass in the worker with the main thread's inputs, if there is a worker.
-pub fn prepass(p: &HydroInputs) {
-    LINK.with_borrow_mut(|l| {
-        if let Some(l) = l.as_mut() {
-            l.prepass(p);
-        }
-    });
-}
-
-/// Reads the worker's replies every frame, and starts the worker's copy of an era's pass as soon
-/// as the main thread starts its own.
+/// Passes start on a page request or when a region needs a missing replica.
+/// A sliced fallback on the page must not spawn another speculative copy.
 #[cfg(target_arch = "wasm32")]
-pub(crate) fn pump_worker(
-    clock: Res<crate::clock::LoadClock>,
-    hydro: Option<Res<crate::hydro::job::HydroJob>>,
-) {
+pub(crate) fn pump_worker(clock: Res<crate::clock::LoadClock>) {
     tick(clock.elapsed_s);
-    if let Some(p) = hydro.as_deref().and_then(|j| j.running_inputs()) {
-        prepass(p);
-    }
 }
 
 /// Where regions are made this launch, for bench reports.
@@ -1085,10 +1135,7 @@ mod tests {
         };
         let state = std::rc::Rc::new(RefCell::new((timefly_worker::Engine::new(), Vec::new())));
         let mut link = Link::new(Box::new(EnginePort(state.clone())), tiny_setup(&pass));
-        // The era's pass starts there as soon as the game's does, once.
-        link.prepass(&pass);
-        link.prepass(&pass);
-        assert_eq!(state.borrow().0.eras(), vec![YearsBp(0.0)]);
+        // The first region requests a replica. The second reuses it.
         for (lat, lon) in [(45.0, 7.0), (45.2, 7.4)] {
             let inputs = region(lat, lon);
             let expected =
@@ -1105,7 +1152,10 @@ mod tests {
         for _ in 0..2 {
             let id = link.submit(&region(45.0, 7.0), Some(&pass)).unwrap();
             link.cancel(id);
+            // Even an unreadable body is irrelevant once its ID is retired.
+            state.borrow_mut().1.last_mut().unwrap().pop();
             link.tick(0.);
+            assert!(link.broken().is_none());
             assert!(link.finished.is_empty() && link.in_flight.is_empty());
         }
         // The era's pass and its grids went once, for both regions.
@@ -1152,8 +1202,108 @@ mod tests {
         // running inputs start no second pass there.
         assert!(link.take_era(id).unwrap().is_err());
         assert_eq!(state.borrow().0.eras(), vec![YearsBp(0.0)]);
-        link.prepass(&pass);
-        assert_eq!(state.borrow().0.finished(), 1, "no second pass");
+        let mut region = tiny_region();
+        region.hydro = Some(era);
+        let id = link.submit(&region, Some(&pass)).unwrap();
+        assert!(link.poll(id).unwrap().is_ok());
+        assert_eq!(state.borrow().0.finished(), 2, "one pass and one region");
+    }
+
+    #[test]
+    fn contradictory_worker_replies_return_the_original_inputs() {
+        let pass = crate::hydro::job::tests::tiny_inputs(
+            0.,
+            timefly_core::hydrology::LatticeSizes {
+                recent_n: 16,
+                deep_n: 8,
+            },
+        );
+        let state = std::rc::Rc::new(RefCell::new((timefly_worker::Engine::new(), Vec::new())));
+        let mut link = Link::new(Box::new(EnginePort(state.clone())), tiny_setup(&pass));
+        let mut inputs = tiny_region();
+        // Use the same fixture globe on the two sides.
+        inputs.timeline = pass.timeline.clone();
+        inputs.crust = pass.crust.clone();
+        let id = link.submit(&inputs, None).unwrap();
+        let bytes = state.borrow_mut().1.pop().unwrap();
+        let mut done = FromWorker::from_bytes(&bytes).unwrap();
+        let FromWorker::Done { run, .. } = &mut done else {
+            panic!("expected a grid")
+        };
+        run.grid.spec.seed += 1;
+        state.borrow_mut().1.push(done.to_bytes());
+        assert!(link.poll(id).unwrap().is_err());
+        assert_eq!(link.fell_back, 1);
+
+        for conflict in [false, true] {
+            let state = std::rc::Rc::new(RefCell::new((timefly_worker::Engine::new(), Vec::new())));
+            let mut link = Link::new(Box::new(EnginePort(state.clone())), tiny_setup(&pass));
+            let id = link.start_pass(&pass).unwrap();
+            let bytes = state.borrow_mut().1.pop().unwrap();
+            let mut reply = FromWorker::from_bytes(&bytes).unwrap();
+            let FromWorker::PassDone {
+                age, era, error, ..
+            } = &mut reply
+            else {
+                panic!("expected an era")
+            };
+            if conflict {
+                *error = Some("failed".into());
+            } else {
+                *age = YearsBp(100.);
+                Arc::make_mut(era.as_mut().unwrap()).age = *age;
+            }
+            state.borrow_mut().1.push(reply.to_bytes());
+            assert!(link.take_era(id).unwrap().is_err());
+            assert!(link.awaiting.is_empty());
+        }
+    }
+
+    #[test]
+    fn cancelled_replicas_do_not_queue_behind_each_other() {
+        // Do not drain the engine until the requests have been superseded.
+        struct Queued(std::rc::Rc<RefCell<timefly_worker::Engine>>);
+        impl Port for Queued {
+            fn post(&mut self, bytes: Vec<u8>) {
+                self.0.borrow_mut().receive(&bytes);
+            }
+            fn take(&mut self) -> Vec<Incoming> {
+                vec![]
+            }
+        }
+        let sizes = timefly_core::hydrology::LatticeSizes {
+            recent_n: 16,
+            deep_n: 8,
+        };
+        let first = crate::hydro::job::tests::tiny_inputs(0., sizes);
+        let second = crate::hydro::job::tests::tiny_inputs(21000., sizes);
+        let engine = std::rc::Rc::new(RefCell::new(timefly_worker::Engine::new()));
+        let mut link = Link::new(Box::new(Queued(engine.clone())), tiny_setup(&first));
+        let mut region = tiny_region();
+        for pass in [&first, &second, &first] {
+            region.spec.snapshot = pass.age;
+            region.hydro = Some(Arc::new(
+                bevy::tasks::block_on(timefly_worldgen::pass::run_pass(
+                    Arc::new(pass.clone()),
+                    &mut (),
+                ))
+                .unwrap(),
+            ));
+            let a = link.submit(&region, Some(pass)).unwrap();
+            let b = link.submit(&region, Some(pass)).unwrap();
+            link.cancel(a);
+            assert_eq!(link.passes.len(), 1);
+            assert!(engine.borrow().busy());
+            link.cancel(b);
+            assert!(link.passes.is_empty() && link.pass.is_none());
+            assert!(!engine.borrow().busy());
+        }
+        let page = link.start_pass(&first).unwrap();
+        let id = link.submit(&region, Some(&first)).unwrap();
+        link.forget_era(page);
+        assert!(link.passes.contains_key(&page));
+        link.cancel(id);
+        assert!(!engine.borrow().busy());
     }
 
     #[test]
@@ -1336,19 +1486,73 @@ mod tests {
         }
     }
 
-    #[test]
-    fn silent_setup_and_silent_work_fall_back_but_idle_time_is_free() {
-        struct Silent(bool);
-        impl Port for Silent {
-            fn post(&mut self, _: Vec<u8>) {}
-            fn take(&mut self) -> Vec<Incoming> {
-                if std::mem::take(&mut self.0) {
-                    vec![Incoming::Message(FromWorker::Ready.to_bytes())]
-                } else {
-                    Vec::new()
-                }
+    struct Silent(bool);
+    impl Port for Silent {
+        fn post(&mut self, _: Vec<u8>) {}
+        fn take(&mut self) -> Vec<Incoming> {
+            if std::mem::take(&mut self.0) {
+                vec![Incoming::Message(FromWorker::Ready.to_bytes())]
+            } else {
+                Vec::new()
             }
         }
+    }
+    #[test]
+    fn a_replacement_can_finish_after_the_cancelled_deadline() {
+        let pass = crate::hydro::job::tests::tiny_inputs(
+            0.,
+            timefly_core::hydrology::LatticeSizes {
+                recent_n: 16,
+                deep_n: 8,
+            },
+        );
+        let state = std::rc::Rc::new(RefCell::new((timefly_worker::Engine::new(), Vec::new())));
+        let mut link = Link::new(Box::new(EnginePort(state.clone())), tiny_setup(&pass));
+        let inputs = tiny_region();
+        let timeout = crate::grid_load::LOAD_TIMEOUT_S;
+        let first = link.submit(&inputs, None).unwrap();
+        let late = std::mem::take(&mut state.borrow_mut().1);
+        link.tick(0.);
+        link.tick(timeout - 0.1);
+        link.cancel(first);
+        let next = link.submit(&inputs, None).unwrap();
+        // Let the cancelled reply arrive first. The replacement still has its own window.
+        let replacement = std::mem::replace(&mut state.borrow_mut().1, late);
+        link.tick(timeout + 0.1);
+        assert!(link.poll(next).is_none());
+        state.borrow_mut().1 = replacement;
+        link.tick(1.5 * timeout);
+        assert!(link.poll(next).unwrap().is_ok());
+        assert_eq!((link.made, link.fell_back), (1, 0));
+    }
+
+    #[test]
+    fn cancelling_the_last_job_resets_only_the_work_deadline() {
+        let inputs = tiny_region();
+        let timeout = crate::grid_load::LOAD_TIMEOUT_S;
+        let mut link = Link::new(Box::new(Silent(true)), vec![]);
+        let first = link.submit(&inputs, None).unwrap();
+        link.tick(0.);
+        link.tick(timeout - 0.1);
+        link.cancel(first);
+        let next = link.submit(&inputs, None).unwrap();
+        link.tick(timeout);
+        assert!(link.poll(next).is_none());
+        let other = link.submit(&inputs, None).unwrap();
+        link.cancel(other);
+        link.tick(2. * timeout);
+        assert!(link.poll(next).unwrap().is_err());
+
+        let mut link = Link::new(Box::new(Silent(false)), vec![]);
+        link.tick(0.);
+        let first = link.submit(&inputs, None).unwrap();
+        link.cancel(first);
+        link.tick(timeout);
+        assert!(link.broken().is_some());
+    }
+
+    #[test]
+    fn silent_setup_and_silent_work_fall_back_but_idle_time_is_free() {
         for ready in [false, true] {
             let mut link = Link::new(Box::new(Silent(ready)), vec![]);
             if ready {

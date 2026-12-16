@@ -332,10 +332,7 @@ EVENT_LOGGERS = {
 }
 LOUD_LOG = re.compile(r"\b(?:(?:tracing|log|bevy::log)::)?(?:info|warn|error)!")
 
-# Presentation modules import each other freely, but not both ways: a pair that imports each
-# other is one module split in two, or shares a piece that belongs in a module of its own (review
-# 3 §2.1). What the features share lives in `scene` (review 3 F5), which imports no other
-# presentation module, so it can never close a cycle.
+# Presentation imports are acyclic. Shared pieces live in scene, which imports no feature.
 SHARED_PRESENTATION = "scene"
 
 # The benches drive the game from outside: production code never reads them (review 3 §2.1).
@@ -572,6 +569,23 @@ def imports(tree, prefix=""):
                 yield full, alias or full.split("::")[-1]
 
 
+def absolute_siblings(source, depth):
+    """Resolve a chain of super paths only when it reaches the crate root."""
+    if "super" not in source:
+        return source
+    inline = []
+    for module in re.finditer(r"\bmod\s+\w+\s*\{", source):
+        end = block_end(source, module.end())
+        if end is not None:
+            inline.append((module.end(), end))
+
+    def resolve(match):
+        levels = depth + sum(start <= match.start() < end for start, end in inline)
+        return "crate::" if match.group().count("super") == levels else match.group()
+
+    return re.sub(r"(?<!:)\b(?:super\s*::\s*)+", resolve, source)
+
+
 def normalized(source):
     """Expose common use/type aliases to the path checks below."""
     source = re.sub(r"\s*::\s*", "::", source)
@@ -676,7 +690,13 @@ def violations(
             if "tests" in relative.parts or path.stem in ("tests", "testkit", "fixtures"):
                 continue
             module = relative.parts[0].removesuffix(".rs")
-            source = normalized(production(path))
+            source = production(path)
+            if crate == app_root:
+                depth = len(relative.parts)
+                if path.stem == "mod" or (depth == 1 and path.stem in ("main", "lib")):
+                    depth -= 1
+                source = absolute_siblings(source, depth)
+            source = normalized(source)
             denied = ()
             if crate == core_root and module in CONTEXTS:
                 denied = sorted(CONTEXTS.keys() - CONTEXTS[module] - {module})
@@ -937,6 +957,9 @@ def write_context_table(spec=SPEC, architecture=ARCHITECTURE):
 def check_negative_examples():
     """Exercise the scanner against tiny fixtures, independent of the real source tree."""
     from tempfile import TemporaryDirectory
+    assert absolute_siblings("use super::ships::Hull;", 1) == "use crate::ships::Hull;"
+    assert absolute_siblings("use super::ships::Hull;", 2) == "use super::ships::Hull;"
+    assert absolute_siblings("mod m { use super::super::ships; }", 1) == "mod m { use crate::ships; }"
     with TemporaryDirectory() as temp:
         core, app, lm = Path(temp) / "core", Path(temp) / "app", Path(temp) / "landmarks"
         wl = Path(temp) / "wildlife"
@@ -1022,8 +1045,10 @@ def check_negative_examples():
             + "let s = \"if if if if\"; /* if if */ } "
             "fn lean(q: Query<&A>) { if a { } }"
         )
-        (app / "src/ships.rs").write_text("use crate::cloud::Cloud;")
-        (app / "src/cloud.rs").write_text("use crate::plants::Tree;")
+        (app / "src/ships.rs").write_text("use super::cloud::Cloud;")
+        (app / "src/cloud").mkdir()
+        (app / "src/cloud/mod.rs").write_text("mod bank;")
+        (app / "src/cloud/bank.rs").write_text("use super::super::plants::{Tree, Leaf};")
         (app / "src/plants.rs").write_text("use crate::ships::Hull;")
         (app / "src/airports.rs").write_text("use crate::art::Palette;")
         (app / "src/art.rs").write_text("fn hangar() -> crate::airports::Hangar { todo!() }")

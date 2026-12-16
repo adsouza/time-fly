@@ -60,10 +60,17 @@ Score is caught (timeouts included) divided by caught plus missed.
 The core has since grown to 11,160 mutants (2026-12-02). At about 2 minutes each (a core
 rebuild and the whole suite) that is about two weeks on 4 vCPUs, so the full run now goes
 through the `mutants` workflow (`.github/workflows/mutants.yml`). Start it from the Actions tab
-with **Run workflow**. It splits the mutants into 80 shards by default; they take about 3 hours
-each, 20 at a time on GitHub's free runners for a public repo, so about 12 hours in all. The
-`summary` job puts the counts, the score and every missed mutant on the run page, and each
-shard's `mutants.out` is an artifact.
+with **Run workflow**. The `summary` job puts the counts, the score and every missed mutant on
+the run page, and each shard's `mutants.out` is an artifact.
+
+By 2026-12-16 the core had 34,851 mutants, and the first full run (49703028589, 256 shards of
+137) did not fit: on the slower hosted runners a mutant takes about 225 s even two at a time,
+so only 2 of the first 20 shards finished inside the 345-minute job limit, and the run held all
+20 of the account's runners, so PR checks waited. The workflow now splits the core into 512
+shards of about 68 (about 4.5 hours on a slow runner) and runs 10 at a time. GitHub allows 256
+jobs per run, so a full run is two dispatches: `from` 0 `to` 256, then `from` 256 `to` 512,
+each with `shards` 512. About a week in all. A shard that timed out or lost its runner runs
+again alone with `from` N `to` N + 1.
 
 The shell crate (`timefly`, 1,405 mutants) isn't run routinely. Each mutant relinks Bevy, so a full
 run takes hours. Its pure modules (`args`, `diagnostics/session`, `bench` decisions) are the best
