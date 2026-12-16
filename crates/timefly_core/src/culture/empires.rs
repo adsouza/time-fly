@@ -270,6 +270,75 @@ const MANCHURIA: &[[f64; 2]] = &[
     [117.8, 45.0],
 ];
 
+/// China proper, the eighteen provinces inside the Great Wall with Hainan
+/// (not Taiwan, Tibet, Kokonor, Xinjiang, Mongolia or Manchuria). The
+/// Republic and the People's Republic both count the Yuan and the Qing as
+/// Chinese dynasties, so their rule here is not occupation (Tony, 16
+/// December 2026, "be consistent").
+const CHINA_PROPER: &[[f64; 2]] = &[
+    [97.5, 24.2],
+    [98.9, 23.2],
+    [99.2, 22.1],
+    [100.2, 21.4],
+    [101.7, 21.1],
+    [102.4, 22.5],
+    [103.5, 22.6],
+    [104.5, 22.8],
+    [105.5, 23.2],
+    [106.7, 22.8],
+    [106.6, 22.0],
+    [107.9, 21.3],
+    [108.3, 18.0],
+    [111.3, 18.0],
+    [111.5, 20.2],
+    [112.5, 21.4],
+    [114.5, 22.0],
+    [116.5, 22.6],
+    [117.8, 23.3],
+    [118.9, 24.3],
+    [119.8, 25.3],
+    [120.1, 26.6],
+    [121.2, 27.8],
+    [122.4, 29.5],
+    [122.6, 31.0],
+    [121.5, 32.5],
+    [120.5, 34.5],
+    [122.8, 36.8],
+    [122.8, 37.6],
+    [120.5, 38.2],
+    [120.0, 39.8],
+    [119.6, 40.1],
+    [117.8, 40.7],
+    [116.5, 41.0],
+    [115.0, 40.9],
+    [114.0, 40.6],
+    [113.3, 40.4],
+    [111.2, 39.6],
+    [109.7, 38.6],
+    [108.0, 37.7],
+    [107.0, 37.8],
+    [106.5, 39.3],
+    [105.8, 38.9],
+    [103.5, 38.8],
+    [102.5, 39.2],
+    [100.0, 40.0],
+    [97.5, 40.8],
+    [94.5, 41.0],
+    [93.5, 40.0],
+    [95.0, 39.3],
+    [98.0, 38.8],
+    [100.3, 37.0],
+    [101.0, 35.8],
+    [103.5, 33.0],
+    [102.6, 31.5],
+    [102.3, 29.5],
+    [101.3, 28.2],
+    [100.2, 27.8],
+    [99.0, 28.6],
+    [98.6, 27.5],
+    [98.6, 25.8],
+];
+
 /// The ruling people's own lands, which never read occupation. Seleucid
 /// and Ptolemaic (Macedonian dynasties), Seljuk and Delhi Sultanate rulers
 /// came from outside every land they held, so they have none.
@@ -292,15 +361,26 @@ const HOMELANDS: &[Homeland] = &[
     home("Abbasid", ALWAYS, ARABIA),
     home("Fatimid", ALWAYS, &IFRIQIYA),
     home("Mongol", ALWAYS, &MONGOLIA),
+    // The Yuan from Kublai's proclamation of 1271; the Mongol conquest of
+    // the north before it reads occupation.
+    home("Mongol", (1271., f64::INFINITY), CHINA_PROPER),
     home("Mamluk", ALWAYS, EGYPT),
     home("Timurid", ALWAYS, &TRANSOXIANA),
     home("Ottoman", ALWAYS, ANATOLIA),
     home("Safavid", ALWAYS, IRAN),
     home("Mughal", ALWAYS, &KABUL),
     home("Qing", ALWAYS, MANCHURIA),
+    home("Qing", ALWAYS, CHINA_PROPER),
     home("Aztec", ALWAYS, &MEXICO_VALLEY),
     home("Inca", ALWAYS, &CUSCO),
 ];
+
+/// Names for a dynasty at home where the survey has no line for it: the
+/// survey has no Yuan, so China proper would otherwise read nothing.
+const HOME_NAMES: &[(Homeland, &str)] = &[(
+    home("Mongol", (1271., f64::INFINITY), CHINA_PROPER),
+    "Great Yuan",
+)];
 
 fn inside(outline: &[[f64; 2]], lon: f64, lat: f64) -> bool {
     let mut inside = false;
@@ -315,10 +395,24 @@ fn inside(outline: &[[f64; 2]], lon: f64, lat: f64) -> bool {
     inside
 }
 
+impl Homeland {
+    fn covers(&self, lon: f64, lat: f64, year: f64) -> bool {
+        self.from <= year && year < self.until && inside(self.outline, lon, lat)
+    }
+}
+
 fn at_home(occupier: &str, lon: f64, lat: f64, year: f64) -> bool {
-    HOMELANDS.iter().any(|h| {
-        h.occupier == occupier && h.from <= year && year < h.until && inside(h.outline, lon, lat)
-    })
+    HOMELANDS
+        .iter()
+        .any(|h| h.occupier == occupier && h.covers(lon, lat, year))
+}
+
+/// The dynasty's own name at home, while its empire holds the point.
+fn home_name(lon: f64, lat: f64, year: f64) -> Option<&'static str> {
+    HOME_NAMES
+        .iter()
+        .find(|(h, _)| h.covers(lon, lat, year) && began(h.occupier, lon, lat, year).is_some())
+        .map(|&(_, name)| name)
 }
 
 /// The empire holding a point outside its homeland, with the start of its
@@ -376,11 +470,18 @@ pub(super) fn with_empire(labels: Vec<String>, (lon, lat, year): (f64, f64, f64)
         return labels;
     }
     let Some((occupier, _)) = holder(lon, lat, year) else {
-        return labels;
+        return or_home_name(labels, (lon, lat, year));
     };
     let mut labels: Vec<String> = labels.into_iter().filter(|l| !names_empire(l)).collect();
     labels.push(format!("{occupier}{OCCUPATION}"));
     labels
+}
+
+fn or_home_name(labels: Vec<String>, (lon, lat, year): (f64, f64, f64)) -> Vec<String> {
+    match home_name(lon, lat, year) {
+        Some(name) if labels.is_empty() => vec![name.to_owned()],
+        _ => labels,
+    }
 }
 
 #[cfg(test)]
@@ -422,6 +523,17 @@ mod tests {
         assert_eq!(who(-78.47, -0.18, 1500.), Some("Inca"));
         assert_eq!(who(77.21, 28.61, 1400.), Some("Delhi Sultanate"));
         assert_eq!(who(77.21, 28.61, 1650.), Some("Mughal"));
+        // China proper is the Yuan's and the Qing's own; Tibet, Xinjiang,
+        // Mongol lands beyond the Wall and Taiwan are not.
+        assert_eq!(who(116.4, 39.9, 1260.), Some("Mongol"));
+        assert_eq!(who(116.4, 39.9, 1300.), None);
+        assert_eq!(who(116.4, 39.9, 1700.), None);
+        assert_eq!(who(102.71, 25.04, 1776.), None);
+        assert_eq!(who(91.13, 29.65, 1300.), Some("Mongol"));
+        assert_eq!(who(91.13, 29.65, 1857.), Some("Qing"));
+        assert_eq!(who(87.62, 43.83, 1776.), Some("Qing"));
+        assert_eq!(who(111.67, 40.82, 1776.), Some("Qing"));
+        assert_eq!(who(121.56, 25.04, 1776.), Some("Qing"));
         // Present: every empire has ended.
         assert_eq!(who(35.23, 31.78, 2026.), None);
     }
@@ -433,6 +545,8 @@ mod tests {
             with_empire(labels, (35.23, 31.78, 100.)),
             ["Province of Judaea", "Roman occupation"]
         );
+        assert_eq!(with_empire(vec![], (116.4, 39.9, 1300.)), ["Great Yuan"]);
+        assert!(with_empire(vec![], (116.4, 39.9, 1500.)).is_empty());
         let held = vec!["British occupation".to_owned()];
         assert_eq!(with_empire(held.clone(), (35.23, 31.78, 1920.)), held);
     }
