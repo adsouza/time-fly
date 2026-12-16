@@ -1023,454 +1023,548 @@ fn emerge_movement(world: World, elapsed_s: f32, i: &NavInputs) -> Option<NavAct
 /// The next phase and the actions to apply, from this frame's inputs.
 pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
     let mut actions = Vec::new();
-    // The gather starts where the cloud already is: it never thins on the way out.
-    let climb = |i: &NavInputs| NavPhase::Climbing {
+    let a = &mut actions;
+    let next = match phase {
+        NavPhase::Globe => step_globe(i, a),
+        NavPhase::Diving {
+            target,
+            snapshot,
+            since_s,
+            started,
+        } => step_diving(target, snapshot, since_s, started, i, a),
+        NavPhase::Emerging { world, elapsed_s } => step_emerging(world, elapsed_s, i, a),
+        NavPhase::Flying => step_flying(i, a),
+        NavPhase::ChangingSnapshot {
+            fade,
+            to,
+            requested,
+            agl_m,
+            generated,
+            placed,
+        } => step_changing(fade, (to, requested), agl_m, (generated, placed), i, a),
+        NavPhase::Climbing { elapsed_s, centre } => step_climbing(elapsed_s, centre, i, a),
+        NavPhase::Hopping { .. } => step_hopping(phase, i, a),
+    };
+    (next, actions)
+}
+
+/// The gather starts where the cloud already is: it never thins on the way out.
+fn climb(i: &NavInputs) -> NavPhase {
+    NavPhase::Climbing {
         elapsed_s: gather_elapsed_for(i.shown_density),
         centre: i.region_centre,
-    };
-    // Over the globe, out of the cloud: where a dive that fails leaves the fly.
-    let out_over_globe = NavPhase::Emerging {
+    }
+}
+
+/// Over the globe, out of the cloud: where a dive that fails leaves the fly.
+fn out_over_globe() -> NavPhase {
+    NavPhase::Emerging {
         world: World::Globe,
         elapsed_s: 0.0,
-    };
-    // A region lost from under the fly (its generation failed, or it is gone) leaves it over
-    // the globe above its place in the region at the dive altitude, as a climb does, not over
-    // the dive point, which may be a continent of hops away; not knowing the place, where the
-    // globe's fly is.
-    let lost_region = |actions: &mut Vec<NavAction>| {
-        if let Some((dir, heading)) = i.region_fly {
-            actions.push(NavAction::PlaceOnGlobe {
-                dir,
-                heading,
-                altitude_km: DIVE_ALTITUDE_KM,
-            });
+    }
+}
+
+/// A region lost from under the fly (its generation failed, or it is gone) leaves it over the
+/// globe above its place in the region at the dive altitude, as a climb does, not over the
+/// dive point, which may be a continent of hops away; not knowing the place, where the globe's
+/// fly is.
+fn lost_region(i: &NavInputs, actions: &mut Vec<NavAction>) -> NavPhase {
+    if let Some((dir, heading)) = i.region_fly {
+        actions.push(NavAction::PlaceOnGlobe {
+            dir,
+            heading,
+            altitude_km: DIVE_ALTITUDE_KM,
+        });
+    }
+    out_over_globe()
+}
+
+fn step_globe(i: &NavInputs, actions: &mut Vec<NavAction>) -> NavPhase {
+    if i.entered {
+        // A region entered without a dive: the launch argument or the bench.
+        actions.push(NavAction::PlaceAtStart);
+        NavPhase::Emerging {
+            world: World::Region,
+            elapsed_s: 0.0,
         }
-        out_over_globe
-    };
-    let next = match phase {
-        NavPhase::Globe => {
-            if i.entered {
-                // A region entered without a dive: the launch argument or the bench.
-                actions.push(NavAction::PlaceAtStart);
-                NavPhase::Emerging {
-                    world: World::Region,
-                    elapsed_s: 0.0,
-                }
-            } else if i.region_state == RegionStage::Globe
-                && !i.resuming
-                && i.globe_altitude_km <= DIVE_ALTITUDE_KM
-            {
-                let snapshot = nearest_stop(i.time);
-                if snapshot != i.time {
-                    actions.push(NavAction::SnapTime(snapshot));
-                }
-                let target = RenderDir(i.globe_dir.0.normalize());
-                // The approach's region when the dive lands near enough to its centre: the
-                // region plugin adopts its job (or its ready region) for this request.
-                let centre = i
-                    .approach
-                    .filter(|a| {
-                        a.snapshot == snapshot && ground_km(a.centre, target) <= APPROACH_KEEP_KM
-                    })
-                    .map_or(target, |a| a.centre);
-                actions.push(NavAction::Request(RegionRequest {
-                    era_dir: centre,
-                    snapshot,
-                    purpose: RequestPurpose::Enter,
-                }));
-                NavPhase::Diving {
-                    target,
-                    snapshot,
-                    since_s: i.load_s,
-                    started: false,
-                }
-            } else {
-                if i.region_state == RegionStage::Globe && !i.resuming {
-                    actions.extend(approach_step(i));
-                }
-                NavPhase::Globe
-            }
+    } else if i.region_state == RegionStage::Globe
+        && !i.resuming
+        && i.globe_altitude_km <= DIVE_ALTITUDE_KM
+    {
+        let snapshot = nearest_stop(i.time);
+        if snapshot != i.time {
+            actions.push(NavAction::SnapTime(snapshot));
+        }
+        let target = RenderDir(i.globe_dir.0.normalize());
+        // The approach's region when the dive lands near enough to its centre: the
+        // region plugin adopts its job (or its ready region) for this request.
+        let centre = i
+            .approach
+            .filter(|a| a.snapshot == snapshot && ground_km(a.centre, target) <= APPROACH_KEEP_KM)
+            .map_or(target, |a| a.centre);
+        actions.push(NavAction::Request(RegionRequest {
+            era_dir: centre,
+            snapshot,
+            purpose: RequestPurpose::Enter,
+        }));
+        NavPhase::Diving {
+            target,
+            snapshot,
+            since_s: i.load_s,
+            started: false,
+        }
+    } else {
+        if i.region_state == RegionStage::Globe && !i.resuming {
+            actions.extend(approach_step(i));
+        }
+        NavPhase::Globe
+    }
+}
+
+fn step_diving(
+    target: RenderDir,
+    snapshot: YearsBp,
+    since_s: f64,
+    started: bool,
+    i: &NavInputs,
+    actions: &mut Vec<NavAction>,
+) -> NavPhase {
+    let started = started || i.region_state != RegionStage::Globe;
+    let ready = i.region_state == RegionStage::InRegion && region_serves_dive(i, target, snapshot);
+    let failed = (started && i.region_state == RegionStage::Globe)
+        || (!started && i.load_s - since_s > START_TIMEOUT_S);
+    if i.climb_key {
+        actions.push(NavAction::CancelRequest);
+        out_over_globe()
+    } else if i.globe_altitude_km > CLOUD_TOP_KM {
+        // Climbed back out of the cloud before the swap: the dive is off.
+        actions.push(NavAction::CancelRequest);
+        NavPhase::Globe
+    } else if globe_density(i.globe_altitude_km) < 1.0
+        && i.globe_dir
+            .0
+            .normalize()
+            .angle_between(target.0.normalize())
+            * timefly_core::geo::EARTH_RADIUS_KM
+            > DIVE_LEAVE_KM
+    {
+        // Flown off the dive point out of the opaque cloud: the dive is off too, so a
+        // descent dives where the fly is, not into the old target.
+        actions.push(NavAction::CancelRequest);
+        NavPhase::Globe
+    } else if ready && i.shown_density == 1.0 && globe_density(i.globe_altitude_km) == 1.0 {
+        // After a frame drawn opaque (a boosted descent can cross the dive altitude in
+        // one frame), on a frame that is.
+        // Over the dive point: the centre, or its place in an adopted approach's region.
+        let pos_m = i
+            .region_centre
+            .and_then(|center| RegionFrame { center }.dir_to_local(target))
+            .map_or(Vec2::ZERO, |(x, z)| Vec2::new(x as f32, z as f32));
+        actions.push(NavAction::PlaceInRegion {
+            yaw: region_yaw(i.region_centre.unwrap_or(target), i.globe_heading),
+            height_m: REGION_CLOUD_BASE_M as f32,
+            pos_m,
+        });
+        NavPhase::Emerging {
+            world: World::Region,
+            elapsed_s: 0.0,
+        }
+    } else if failed {
+        // The generation failed (the region plugin logged why) or never started.
+        if !started {
+            actions.push(NavAction::CancelRequest);
+        }
+        out_over_globe()
+    } else {
+        if i.globe_altitude_km > DIVE_ALTITUDE_KM && i.dt_s > 0.0 {
+            let step_km = (CLOUD_TOP_KM - DIVE_ALTITUDE_KM) * f64::from(i.dt_s) / RESUME_DIVE_S;
+            actions.push(NavAction::SetGlobeAltitude {
+                altitude_km: (i.globe_altitude_km - step_km).max(DIVE_ALTITUDE_KM),
+            });
         }
         NavPhase::Diving {
             target,
             snapshot,
             since_s,
             started,
-        } => {
-            let started = started || i.region_state != RegionStage::Globe;
-            let ready =
-                i.region_state == RegionStage::InRegion && region_serves_dive(i, target, snapshot);
-            let failed = (started && i.region_state == RegionStage::Globe)
-                || (!started && i.load_s - since_s > START_TIMEOUT_S);
-            if i.climb_key {
-                actions.push(NavAction::CancelRequest);
-                out_over_globe
-            } else if i.globe_altitude_km > CLOUD_TOP_KM {
-                // Climbed back out of the cloud before the swap: the dive is off.
-                actions.push(NavAction::CancelRequest);
-                NavPhase::Globe
-            } else if globe_density(i.globe_altitude_km) < 1.0
-                && i.globe_dir
-                    .0
-                    .normalize()
-                    .angle_between(target.0.normalize())
-                    * timefly_core::geo::EARTH_RADIUS_KM
-                    > DIVE_LEAVE_KM
-            {
-                // Flown off the dive point out of the opaque cloud: the dive is off too, so a
-                // descent dives where the fly is, not into the old target.
-                actions.push(NavAction::CancelRequest);
-                NavPhase::Globe
-            } else if ready && i.shown_density == 1.0 && globe_density(i.globe_altitude_km) == 1.0 {
-                // After a frame drawn opaque (a boosted descent can cross the dive altitude in
-                // one frame), on a frame that is.
-                // Over the dive point: the centre, or its place in an adopted approach's region.
-                let pos_m = i
-                    .region_centre
-                    .and_then(|center| RegionFrame { center }.dir_to_local(target))
-                    .map_or(Vec2::ZERO, |(x, z)| Vec2::new(x as f32, z as f32));
-                actions.push(NavAction::PlaceInRegion {
-                    yaw: region_yaw(i.region_centre.unwrap_or(target), i.globe_heading),
-                    height_m: REGION_CLOUD_BASE_M as f32,
-                    pos_m,
-                });
-                NavPhase::Emerging {
-                    world: World::Region,
-                    elapsed_s: 0.0,
-                }
-            } else if failed {
-                // The generation failed (the region plugin logged why) or never started.
-                if !started {
-                    actions.push(NavAction::CancelRequest);
-                }
-                out_over_globe
-            } else {
-                if i.globe_altitude_km > DIVE_ALTITUDE_KM && i.dt_s > 0.0 {
-                    let step_km =
-                        (CLOUD_TOP_KM - DIVE_ALTITUDE_KM) * f64::from(i.dt_s) / RESUME_DIVE_S;
-                    actions.push(NavAction::SetGlobeAltitude {
-                        altitude_km: (i.globe_altitude_km - step_km).max(DIVE_ALTITUDE_KM),
-                    });
-                }
-                NavPhase::Diving {
-                    target,
-                    snapshot,
-                    since_s,
-                    started,
+        }
+    }
+}
+
+fn step_emerging(
+    world: World,
+    elapsed_s: f32,
+    i: &NavInputs,
+    actions: &mut Vec<NavAction>,
+) -> NavPhase {
+    let elapsed_s = (elapsed_s + i.dt_s.max(0.0)).min(EMERGE_S as f32);
+    if world == World::Region && i.region_state == RegionStage::Globe {
+        lost_region(i, actions)
+    } else if world == World::Region && i.climb_key {
+        climb(i)
+    } else {
+        actions.extend(emerge_movement(world, elapsed_s, i));
+        match world {
+            _ if elapsed_s < EMERGE_S as f32 => NavPhase::Emerging { world, elapsed_s },
+            World::Region => NavPhase::Flying,
+            World::Globe => NavPhase::Globe,
+        }
+    }
+}
+
+fn step_flying(i: &NavInputs, actions: &mut Vec<NavAction>) -> NavPhase {
+    if i.region_state == RegionStage::Globe {
+        lost_region(i, actions)
+    } else if i.climb_key || i.region_height_m >= CLIMB_OUT_M {
+        climb(i)
+    } else if let Some(change) = i.time_change {
+        match change.carried {
+            Some(era_dir) => {
+                actions.push(NavAction::Request(RegionRequest {
+                    era_dir,
+                    snapshot: change.to,
+                    purpose: RequestPurpose::Snapshot,
+                }));
+                NavPhase::ChangingSnapshot {
+                    fade: Fade::new(SNAPSHOT_FADE_S),
+                    to: change.to,
+                    requested: era_dir,
+                    agl_m: change.agl_m,
+                    generated: false,
+                    placed: false,
                 }
             }
+            None => climb(i),
         }
-        NavPhase::Emerging { world, elapsed_s } => {
-            let elapsed_s = (elapsed_s + i.dt_s.max(0.0)).min(EMERGE_S as f32);
-            if world == World::Region && i.region_state == RegionStage::Globe {
-                lost_region(&mut actions)
-            } else if world == World::Region && i.climb_key {
-                climb(i)
-            } else {
-                actions.extend(emerge_movement(world, elapsed_s, i));
-                match world {
-                    _ if elapsed_s < EMERGE_S as f32 => NavPhase::Emerging { world, elapsed_s },
-                    World::Region => NavPhase::Flying,
-                    World::Globe => NavPhase::Globe,
-                }
+    } else if let Some(centre) = neighbour_to_preload(i)
+        && let Some(region) = i.region_centre
+    {
+        actions.push(NavAction::Preload(centre));
+        hop_to(centre, HopEdge::toward(region, centre), i)
+    } else {
+        NavPhase::Flying
+    }
+}
+
+fn step_changing(
+    fade: Fade,
+    (mut to, mut requested): (YearsBp, RenderDir),
+    agl_m: f32,
+    (generated, placed): (bool, bool),
+    i: &NavInputs,
+    actions: &mut Vec<NavAction>,
+) -> NavPhase {
+    if i.region_state == RegionStage::Globe {
+        // The generation failed; the region plugin removed the region.
+        return lost_region(i, actions);
+    }
+    if i.climb_key {
+        return climb(i);
+    }
+    let mut generated = generated
+        || i.generated
+            .is_some_and(|(centre, snapshot)| same_region(centre, snapshot, requested, to));
+    if !placed
+        && !region_is(i, requested, to)
+        && let Some(change) = i.time_change
+    {
+        // The time moved again before the region was ready: carry from the region
+        // still shown, which supersedes the request in flight.
+        match change.carried {
+            Some(era_dir) => {
+                to = change.to;
+                requested = era_dir;
+                generated = i
+                    .generated
+                    .is_some_and(|(centre, snapshot)| same_region(centre, snapshot, requested, to));
+                actions.push(NavAction::Request(RegionRequest {
+                    era_dir,
+                    snapshot: to,
+                    purpose: RequestPurpose::Snapshot,
+                }));
             }
+            None => return climb(i),
         }
-        NavPhase::Flying => {
-            if i.region_state == RegionStage::Globe {
-                lost_region(&mut actions)
-            } else if i.climb_key || i.region_height_m >= CLIMB_OUT_M {
-                climb(i)
-            } else if let Some(change) = i.time_change {
-                match change.carried {
-                    Some(era_dir) => {
-                        actions.push(NavAction::Request(RegionRequest {
-                            era_dir,
-                            snapshot: change.to,
-                            purpose: RequestPurpose::Snapshot,
-                        }));
-                        NavPhase::ChangingSnapshot {
-                            fade: Fade::new(SNAPSHOT_FADE_S),
-                            to: change.to,
-                            requested: era_dir,
-                            agl_m: change.agl_m,
-                            generated: false,
-                            placed: false,
-                        }
-                    }
-                    None => climb(i),
-                }
-            } else if let Some(centre) = neighbour_to_preload(i)
-                && let Some(region) = i.region_centre
-            {
-                actions.push(NavAction::Preload(centre));
-                hop_to(centre, HopEdge::toward(region, centre), i)
-            } else {
-                NavPhase::Flying
-            }
+    }
+    // Ready once the job has generated the region asked for and it is the active one.
+    // `RegionGenerated` comes with every finished region: a request back at the
+    // snapshot shown ends in `RegionEntered`, not `RegionSnapshotChanged` (Task 5's
+    // semantics, kept), so neither of those alone will do.
+    let ready = generated && region_is(i, requested, to);
+    // Held at full cover until the camera moves. It moves once ready, after a frame
+    // already drawn exactly opaque, so the cloud is opaque on both sides of the swap.
+    let opaque = fade.opaque();
+    // Past the swap, held again while the scene's staged upload finishes.
+    let fade = fade.advance(i.dt_s, !placed || i.fields_settling);
+    let placed = placed || {
+        let swap = ready && opaque;
+        if swap {
+            actions.push(NavAction::PlaceAfterChange { agl_m });
         }
+        swap
+    };
+    if placed && fade.done() {
+        NavPhase::Flying
+    } else {
         NavPhase::ChangingSnapshot {
             fade,
-            mut to,
-            mut requested,
+            to,
+            requested,
             agl_m,
             generated,
             placed,
-        } => {
-            if i.region_state == RegionStage::Globe {
-                // The generation failed; the region plugin removed the region.
-                return (lost_region(&mut actions), actions);
-            }
-            if i.climb_key {
-                return (climb(i), actions);
-            }
-            let mut generated = generated
-                || i.generated
-                    .is_some_and(|(centre, snapshot)| same_region(centre, snapshot, requested, to));
-            if !placed
-                && !region_is(i, requested, to)
-                && let Some(change) = i.time_change
-            {
-                // The time moved again before the region was ready: carry from the region
-                // still shown, which supersedes the request in flight.
-                match change.carried {
-                    Some(era_dir) => {
-                        to = change.to;
-                        requested = era_dir;
-                        generated = i.generated.is_some_and(|(centre, snapshot)| {
-                            same_region(centre, snapshot, requested, to)
-                        });
-                        actions.push(NavAction::Request(RegionRequest {
-                            era_dir,
-                            snapshot: to,
-                            purpose: RequestPurpose::Snapshot,
-                        }));
-                    }
-                    None => return (climb(i), actions),
-                }
-            }
-            // Ready once the job has generated the region asked for and it is the active one.
-            // `RegionGenerated` comes with every finished region: a request back at the
-            // snapshot shown ends in `RegionEntered`, not `RegionSnapshotChanged` (Task 5's
-            // semantics, kept), so neither of those alone will do.
-            let ready = generated && region_is(i, requested, to);
-            // Held at full cover until the camera moves. It moves once ready, after a frame
-            // already drawn exactly opaque, so the cloud is opaque on both sides of the swap.
-            let opaque = fade.opaque();
-            // Past the swap, held again while the scene's staged upload finishes.
-            let fade = fade.advance(i.dt_s, !placed || i.fields_settling);
-            let placed = placed || {
-                let swap = ready && opaque;
-                if swap {
-                    actions.push(NavAction::PlaceAfterChange { agl_m });
-                }
-                swap
-            };
-            if placed && fade.done() {
-                NavPhase::Flying
-            } else {
-                NavPhase::ChangingSnapshot {
-                    fade,
-                    to,
-                    requested,
-                    agl_m,
-                    generated,
-                    placed,
-                }
-            }
         }
-        NavPhase::Climbing { elapsed_s, centre } => {
-            // The swap follows a frame already drawn exactly opaque.
-            let opaque = gather_density(elapsed_s) == 1.0;
-            let elapsed_s = (elapsed_s + i.dt_s.max(0.0)).min(CLOUD_GATHER_S as f32);
-            if i.region_state == RegionStage::Globe {
-                lost_region(&mut actions)
-            } else if opaque {
-                actions.push(NavAction::Leave);
-                // Over the fly's place; without one, over the region's centre heading north;
-                // without a region either, the globe's fly stays where it is.
-                let centred = centre.map(|c| (c, RegionFrame { center: c }.north_east().0));
-                if let Some((dir, heading)) = i.region_fly.or(centred) {
-                    actions.push(NavAction::PlaceOnGlobe {
-                        dir,
-                        heading,
-                        altitude_km: DIVE_ALTITUDE_KM,
-                    });
-                }
-                out_over_globe
-            } else {
-                // At the M2 speed for its height above the ground drawn.
-                actions.push(NavAction::EaseFly {
-                    vertical_mps: fly_speed(i.region_height_m - i.region_ground_m),
+    }
+}
+
+fn step_climbing(
+    elapsed_s: f32,
+    centre: Option<RenderDir>,
+    i: &NavInputs,
+    actions: &mut Vec<NavAction>,
+) -> NavPhase {
+    // The swap follows a frame already drawn exactly opaque.
+    let opaque = gather_density(elapsed_s) == 1.0;
+    let elapsed_s = (elapsed_s + i.dt_s.max(0.0)).min(CLOUD_GATHER_S as f32);
+    if i.region_state == RegionStage::Globe {
+        lost_region(i, actions)
+    } else if opaque {
+        actions.push(NavAction::Leave);
+        // Over the fly's place; without one, over the region's centre heading north;
+        // without a region either, the globe's fly stays where it is.
+        let centred = centre.map(|c| (c, RegionFrame { center: c }.north_east().0));
+        if let Some((dir, heading)) = i.region_fly.or(centred) {
+            actions.push(NavAction::PlaceOnGlobe {
+                dir,
+                heading,
+                altitude_km: DIVE_ALTITUDE_KM,
+            });
+        }
+        out_over_globe()
+    } else {
+        // At the M2 speed for its height above the ground drawn.
+        actions.push(NavAction::EaseFly {
+            vertical_mps: fly_speed(i.region_height_m - i.region_ground_m),
+        });
+        NavPhase::Climbing { elapsed_s, centre }
+    }
+}
+
+fn step_hopping(phase: NavPhase, i: &NavInputs, actions: &mut Vec<NavAction>) -> NavPhase {
+    let NavPhase::Hopping {
+        centre,
+        edge,
+        lift_from_agl_m,
+        swapped,
+        elapsed_s,
+        lift,
+        failed,
+        turned_back,
+    } = phase
+    else {
+        unreachable!("step_hopping takes a hop");
+    };
+    if i.region_state == RegionStage::Globe {
+        return lost_region(i, actions);
+    }
+    if i.climb_key || i.region_height_m >= CLIMB_OUT_M {
+        // Out to the globe, from the cloud already there. Leaving drops the neighbour
+        // too, but only at the climb's swap: stop its job now (minor 6).
+        if !(swapped || turned_back) {
+            actions.push(NavAction::CancelPreload);
+        }
+        return climb(i);
+    }
+    let agl = i.region_height_m - i.region_ground_m;
+    if swapped || turned_back {
+        return step_hop_end(phase, agl, i, actions);
+    }
+    let Some(region) = i.region_centre else {
+        return lost_region(i, actions);
+    };
+    if lift == 0.0 && i.time_queued {
+        // A slider change before the lift: the hop is off, the change applies in flight
+        // and drops the neighbour (built for the old snapshot) with its request.
+        actions.push(NavAction::CancelPreload);
+        return NavPhase::Flying;
+    }
+    // A job taking over for an enter or snapshot change drops the neighbour.
+    let hop = Hop {
+        centre,
+        edge,
+        lift_from_agl_m,
+        elapsed_s,
+        lift,
+        failed: failed || i.preload_failed || i.region_state != RegionStage::InRegion,
+    };
+    hop.retarget(region, i, actions)
+        .hold(region, agl, i, actions)
+}
+
+/// A hop's hold before its end ([`NavPhase::Hopping`] with neither `swapped` nor
+/// `turned_back`).
+#[derive(Copy, Clone)]
+struct Hop {
+    centre: RenderDir,
+    edge: HopEdge,
+    lift_from_agl_m: f32,
+    elapsed_s: f32,
+    lift: f32,
+    failed: bool,
+}
+
+impl Hop {
+    /// The hop asked again of a neighbour the fly now heads for.
+    fn retarget(mut self, region: RenderDir, i: &NavInputs, actions: &mut Vec<NavAction>) -> Self {
+        // Flying no longer out of the hop's edge, near another: retarget.
+        if self.edge.out(i.region_vel_mps) <= 0.0
+            && let Some(c) = neighbour_to_preload(i)
+            && HopEdge::toward(region, c) != self.edge
+        {
+            actions.push(NavAction::Preload(c));
+            self.centre = c;
+            self.failed = false;
+            self.edge = HopEdge::toward(region, c);
+        }
+        // The neighbour must carry the fly inside its field (I1). One asked for along an
+        // older heading lies level with where that heading crossed the edge; a fly that
+        // turned since (sliding along another edge to a corner, say) can come out more than
+        // a field's half from it along the edge, so ask again, level with the fly.
+        let along = carried_m(region, self.centre, i.region_pos_m)[1 - self.edge.axis];
+        if along.abs() > f64::from(EDGE_M) {
+            let c = neighbour_level(region, self.edge, i.region_pos_m);
+            actions.push(NavAction::Preload(c));
+            self.centre = c;
+            self.failed = false;
+        }
+        self
+    }
+
+    /// Ready, and near enough the edge to land inside the neighbour's field (a fly held out
+    /// past another edge may still be short of this one).
+    fn ready(&self, region: RenderDir, i: &NavInputs) -> bool {
+        i.region_state == RegionStage::InRegion
+            && i.neighbour.is_some_and(|(c, snapshot)| {
+                i.region_snapshot
+                    .is_some_and(|shown| same_region(c, snapshot, self.centre, shown))
+            })
+            && carried_m(region, self.centre, i.region_pos_m)
+                .abs()
+                .max_element()
+                <= f64::from(EDGE_M - HOP_LANDING_MARGIN_M)
+    }
+
+    /// The cloud's lift over the hold, and the hold's end: turned back, failed, or swapped.
+    fn hold(
+        self,
+        region: RenderDir,
+        agl: f32,
+        i: &NavInputs,
+        actions: &mut Vec<NavAction>,
+    ) -> NavPhase {
+        let Hop {
+            centre,
+            edge,
+            lift_from_agl_m,
+            elapsed_s,
+            lift,
+            failed,
+        } = self;
+        let out_m = edge.out(i.region_pos_m);
+        let outward = edge.out(i.region_vel_mps);
+        // Past an edge (the hold drifts out, and turning back or retargeting starts there),
+        // the cloud stays opaque: the fly is outside the field only under full cover (I1).
+        let outside = i.region_pos_m.abs().max_element() > EDGE_M;
+        let target = if outside {
+            1.0
+        } else if outward < 0.0 {
+            0.0
+        } else {
+            lift_target(EDGE_M - out_m)
+        };
+        let next_lift = lift_toward(lift, target, i.dt_s);
+        // The height above the ground the lift starts from follows the player until it does.
+        let lift_from_agl_m = if lift == 0.0 && next_lift == 0.0 {
+            agl
+        } else {
+            lift_from_agl_m
+        };
+        if next_lift == 0.0 && outward < 0.0 {
+            // Turned back, and the cloud has cleared: the hop is off, the region kept.
+            if lift > 0.0 {
+                actions.push(NavAction::LiftTo {
+                    height_m: i.region_ground_m + lift_from_agl_m,
                 });
-                NavPhase::Climbing { elapsed_s, centre }
             }
+            actions.push(NavAction::CancelPreload);
+            return NavPhase::Flying;
         }
-        NavPhase::Hopping {
+        if lift > 0.0 || next_lift > 0.0 {
+            actions.push(NavAction::LiftTo {
+                height_m: lift_height_m(i.region_ground_m + lift_from_agl_m, next_lift),
+            });
+        }
+        // Time at full cover, across retargets: past the budget the hold counts as failed
+        // (I2, whatever the job and the player do). Counted as the `LoadClock` counts the
+        // job's own timeouts, so a stalled frame (a hidden tab) is one short frame here too.
+        let elapsed_s = if next_lift >= 1.0 {
+            elapsed_s + i.dt_s.clamp(0.0, LOAD_CLOCK_MAX_DELTA_S as f32)
+        } else {
+            elapsed_s
+        };
+        let failed = failed || elapsed_s >= HOLD_MAX_S;
+        let opaque = ease01(next_lift) == 1.0 && i.shown_density == 1.0;
+        let ready = self.ready(region, i);
+        let ended = |swapped: bool, turned_back: bool| NavPhase::Hopping {
             centre,
             edge,
             lift_from_agl_m,
             swapped,
-            elapsed_s,
-            lift,
+            elapsed_s: 0.0,
+            lift: next_lift,
             failed,
             turned_back,
-        } => {
-            if i.region_state == RegionStage::Globe {
-                return (lost_region(&mut actions), actions);
-            }
-            if i.climb_key || i.region_height_m >= CLIMB_OUT_M {
-                // Out to the globe, from the cloud already there. Leaving drops the neighbour
-                // too, but only at the climb's swap: stop its job now (minor 6).
-                if !(swapped || turned_back) {
-                    actions.push(NavAction::CancelPreload);
-                }
-                return (climb(i), actions);
-            }
-            let agl = i.region_height_m - i.region_ground_m;
-            if swapped || turned_back {
-                return (step_hop_end(phase, agl, i, &mut actions), actions);
-            }
-            let Some(region) = i.region_centre else {
-                return (lost_region(&mut actions), actions);
-            };
-            if lift == 0.0 && i.time_queued {
-                // A slider change before the lift: the hop is off, the change applies in flight
-                // and drops the neighbour (built for the old snapshot) with its request.
-                actions.push(NavAction::CancelPreload);
-                return (NavPhase::Flying, actions);
-            }
-            let mut centre = centre;
-            // A job taking over for an enter or snapshot change drops the neighbour.
-            let mut failed = failed || i.preload_failed || i.region_state != RegionStage::InRegion;
-            let mut edge = edge;
-            // Flying no longer out of the hop's edge, near another: retarget.
-            if edge.out(i.region_vel_mps) <= 0.0
-                && let Some(c) = neighbour_to_preload(i)
-                && HopEdge::toward(region, c) != edge
-            {
-                actions.push(NavAction::Preload(c));
-                centre = c;
-                failed = false;
-                edge = HopEdge::toward(region, c);
-            }
-            // The neighbour must carry the fly inside its field (I1). One asked for along an
-            // older heading lies level with where that heading crossed the edge; a fly that
-            // turned since (sliding along another edge to a corner, say) can come out more than
-            // a field's half from it along the edge, so ask again, level with the fly.
-            let along = carried_m(region, centre, i.region_pos_m)[1 - edge.axis];
-            if along.abs() > f64::from(EDGE_M) {
-                let c = neighbour_level(region, edge, i.region_pos_m);
-                actions.push(NavAction::Preload(c));
-                centre = c;
-                failed = false;
-            }
-            let out_m = edge.out(i.region_pos_m);
-            let outward = edge.out(i.region_vel_mps);
-            // Past an edge (the hold drifts out, and turning back or retargeting starts there),
-            // the cloud stays opaque: the fly is outside the field only under full cover (I1).
-            let outside = i.region_pos_m.abs().max_element() > EDGE_M;
-            let target = if outside {
-                1.0
-            } else if outward < 0.0 {
-                0.0
-            } else {
-                lift_target(EDGE_M - out_m)
-            };
-            let next_lift = lift_toward(lift, target, i.dt_s);
-            // The height above the ground the lift starts from follows the player until it does.
-            let lift_from_agl_m = if lift == 0.0 && next_lift == 0.0 {
-                agl
-            } else {
-                lift_from_agl_m
-            };
-            if next_lift == 0.0 && outward < 0.0 {
-                // Turned back, and the cloud has cleared: the hop is off, the region kept.
-                if lift > 0.0 {
-                    actions.push(NavAction::LiftTo {
-                        height_m: i.region_ground_m + lift_from_agl_m,
-                    });
-                }
-                actions.push(NavAction::CancelPreload);
-                return (NavPhase::Flying, actions);
-            }
-            if lift > 0.0 || next_lift > 0.0 {
-                actions.push(NavAction::LiftTo {
-                    height_m: lift_height_m(i.region_ground_m + lift_from_agl_m, next_lift),
-                });
-            }
-            // Time at full cover, across retargets: past the budget the hold counts as failed
-            // (I2, whatever the job and the player do). Counted as the `LoadClock` counts the
-            // job's own timeouts, so a stalled frame (a hidden tab) is one short frame here too.
-            let elapsed_s = if next_lift >= 1.0 {
-                elapsed_s + i.dt_s.clamp(0.0, LOAD_CLOCK_MAX_DELTA_S as f32)
-            } else {
-                elapsed_s
-            };
-            let failed = failed || elapsed_s >= HOLD_MAX_S;
-            let opaque = ease01(next_lift) == 1.0 && i.shown_density == 1.0;
-            // Ready, and near enough the edge to land inside the neighbour's field (a fly held
-            // out past another edge may still be short of this one).
-            let ready = i.region_state == RegionStage::InRegion
-                && i.neighbour.is_some_and(|(c, snapshot)| {
-                    i.region_snapshot
-                        .is_some_and(|shown| same_region(c, snapshot, centre, shown))
-                })
-                && carried_m(region, centre, i.region_pos_m)
-                    .abs()
-                    .max_element()
-                    <= f64::from(EDGE_M - HOP_LANDING_MARGIN_M);
-            let ended = |swapped: bool, turned_back: bool| NavPhase::Hopping {
+        };
+        // The hold ends here, and only here: on a frame drawn opaque after one drawn opaque,
+        // with the fly put back inside the field on that frame (I1, I4), so the end that
+        // follows is always inside, confined, and clears at once (I2).
+        if opaque && outside && outward < 0.0 {
+            // Turned back out of the hold (fix rounds 3 and 4): the hop is off, so no swap
+            // can follow and a ready neighbour is dropped (I3). The fly is brought in to the
+            // edge, unseen, facing as the player has it but stopped: it drops the cruise and climb set in the cloud, and a throttle key
+            // held through it steps again only once pressed anew.
+            actions.push(NavAction::CancelPreload);
+            actions.push(NavAction::StopThrottles);
+            actions.push(NavAction::PlaceInside {
+                pos_m: into_field(i.region_pos_m),
+            });
+            ended(false, true)
+        } else if opaque && failed {
+            // Review Focus 4: round, inside the edge, under the opaque cloud.
+            actions.push(NavAction::CancelPreload);
+            actions.push(NavAction::StopThrottles);
+            actions.push(NavAction::TurnBack {
+                pos_m: turn_back_pos(edge, i.region_pos_m),
+                yaw: edge.inward_yaw(),
+            });
+            ended(false, true)
+        } else if opaque && ready {
+            // After a frame drawn opaque, on a frame that is.
+            actions.push(NavAction::SwapToNeighbour);
+            ended(true, false)
+        } else {
+            NavPhase::Hopping {
                 centre,
                 edge,
                 lift_from_agl_m,
-                swapped,
-                elapsed_s: 0.0,
+                swapped: false,
+                elapsed_s,
                 lift: next_lift,
                 failed,
-                turned_back,
-            };
-            // The hold ends here, and only here: on a frame drawn opaque after one drawn opaque,
-            // with the fly put back inside the field on that frame (I1, I4), so the end that
-            // follows is always inside, confined, and clears at once (I2).
-            if opaque && outside && outward < 0.0 {
-                // Turned back out of the hold (fix rounds 3 and 4): the hop is off, so no swap
-                // can follow and a ready neighbour is dropped (I3). The fly is brought in to the
-                // edge, unseen, facing as the player has it but stopped: it drops the cruise and climb set in the cloud, and a throttle key
-                // held through it steps again only once pressed anew.
-                actions.push(NavAction::CancelPreload);
-                actions.push(NavAction::StopThrottles);
-                actions.push(NavAction::PlaceInside {
-                    pos_m: into_field(i.region_pos_m),
-                });
-                ended(false, true)
-            } else if opaque && failed {
-                // Review Focus 4: round, inside the edge, under the opaque cloud.
-                actions.push(NavAction::CancelPreload);
-                actions.push(NavAction::StopThrottles);
-                actions.push(NavAction::TurnBack {
-                    pos_m: turn_back_pos(edge, i.region_pos_m),
-                    yaw: edge.inward_yaw(),
-                });
-                ended(false, true)
-            } else if opaque && ready {
-                // After a frame drawn opaque, on a frame that is.
-                actions.push(NavAction::SwapToNeighbour);
-                ended(true, false)
-            } else {
-                NavPhase::Hopping {
-                    centre,
-                    edge,
-                    lift_from_agl_m,
-                    swapped,
-                    elapsed_s,
-                    lift: next_lift,
-                    failed,
-                    turned_back,
-                }
+                turned_back: false,
             }
         }
-    };
-    (next, actions)
+    }
 }
 
 /// A hop that has ended under the cloud (`swapped`, or turned back): the cloud clears over

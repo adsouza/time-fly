@@ -175,25 +175,29 @@ pub fn has_regional_history(lon: f64, lat: f64, year: f64) -> bool {
 
 // These Moscow survey records only carry a Russian name. Keep it
 // for other map languages and use the English district name in English.
+const MOSCOW_DISTRICTS: [(&str, &str); 15] = [
+    ("r2835296", "Strogino District"),
+    ("r2835444", "Pokrovskoye-Streshnevo District"),
+    ("r2835446", "Severnoye Tushino District"),
+    ("r2835447", "Yuzhnoye Tushino District"),
+    ("r2835484", "Tverskoy District"),
+    ("r2835485", "Arbat District"),
+    ("r2835488", "Central Administrative Okrug"),
+    ("r2835490", "Khamovniki District"),
+    ("r2835491", "Presnensky District"),
+    ("r2835492", "Meshchansky District"),
+    ("r2835493", "Krasnoselsky District"),
+    ("r2835494", "Basmanny District"),
+    ("r2835495", "Tagansky District"),
+    ("r2835496", "Zamoskvorechye District"),
+    ("r2835497", "Yakimanka District"),
+];
+
 fn moscow_district(source: &str) -> Option<&'static str> {
-    Some(match source {
-        "r2835296" => "Strogino District",
-        "r2835444" => "Pokrovskoye-Streshnevo District",
-        "r2835446" => "Severnoye Tushino District",
-        "r2835447" => "Yuzhnoye Tushino District",
-        "r2835484" => "Tverskoy District",
-        "r2835485" => "Arbat District",
-        "r2835488" => "Central Administrative Okrug",
-        "r2835490" => "Khamovniki District",
-        "r2835491" => "Presnensky District",
-        "r2835492" => "Meshchansky District",
-        "r2835493" => "Krasnoselsky District",
-        "r2835494" => "Basmanny District",
-        "r2835495" => "Tagansky District",
-        "r2835496" => "Zamoskvorechye District",
-        "r2835497" => "Yakimanka District",
-        _ => return None,
-    })
+    MOSCOW_DISTRICTS
+        .iter()
+        .find(|(id, _)| *id == source)
+        .map(|(_, name)| *name)
 }
 
 fn english(lang: &str) -> bool {
@@ -1764,5 +1768,14 @@ mod tests {
                         && p.label("en").as_deref() == Some(expected))
             );
         }
+    }
+
+    #[test]
+    fn moscow_survey_ids_read_as_english_district_names() {
+        assert_eq!(moscow_district("r2835485"), Some("Arbat District"));
+        assert_eq!(moscow_district("r2835497"), Some("Yakimanka District"));
+        assert_eq!(moscow_district("r1"), None);
+        let ids: std::collections::HashSet<_> = MOSCOW_DISTRICTS.iter().map(|(id, _)| id).collect();
+        assert_eq!(ids.len(), MOSCOW_DISTRICTS.len());
     }
 }
