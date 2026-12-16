@@ -92,8 +92,8 @@ use crate::vegetation::mix::{
     plant_mix, variant_height_m,
 };
 use crate::vegetation::params::{
-    GALLERY_HALF_WIDTH_CAP_M, GALLERY_REACH_M, GALLERY_REACH_PER_HALF_WIDTH, MANGROVE_WATER_M,
-    OASIS_RIPARIAN, RIPARIAN_GAIN,
+    GALLERY_FULL_HALF_WIDTH_M, GALLERY_HALF_WIDTH_CAP_M, GALLERY_HEAD_SHARE, GALLERY_REACH_M,
+    GALLERY_REACH_PER_HALF_WIDTH, MANGROVE_WATER_M, OASIS_RIPARIAN, RIPARIAN_GAIN,
 };
 use crate::vegetation::tree_heights;
 use crate::voxel::RockFeature;
@@ -760,7 +760,9 @@ pub fn cropland(grid: &RegionGrid, x: f64, z: f64) -> bool {
 /// How much of a river's gallery strip ([`GALLERY_REACH_M`]) a point with this drawn water lies
 /// in: 1 within `[0]` m of the river's edge (and in its channel), none from `[1]` m out, both
 /// farther by [`GALLERY_REACH_PER_HALF_WIDTH`] times the river's half-width (at most
-/// [`GALLERY_HALF_WIDTH_CAP_M`]), by the ribbon's distance to the edge; none by standing water (a ribbon of about
+/// [`GALLERY_HALF_WIDTH_CAP_M`]) and nearer toward a creek's head (both scaled by its half-width's
+/// share of [`GALLERY_FULL_HALF_WIDTH_M`], at least [`GALLERY_HEAD_SHARE`]), by the ribbon's
+/// distance to the edge; none by standing water (a ribbon of about
 /// [`RIBBON_NONE_M`]) or where no river is near (a dry tap's `−RIBBON_NONE_M`). Mirrored by
 /// `terrain.wesl`'s `gallery_at`.
 pub fn gallery_of(water: &WaterSample) -> f32 {
@@ -769,9 +771,10 @@ pub fn gallery_of(water: &WaterSample) -> f32 {
     }
     let out =
         GALLERY_REACH_PER_HALF_WIDTH * water.half_width_m.clamp(0.0, GALLERY_HALF_WIDTH_CAP_M);
+    let share = (water.half_width_m / GALLERY_FULL_HALF_WIDTH_M).clamp(GALLERY_HEAD_SHARE, 1.0);
     1.0 - smoothstep_f32(
-        GALLERY_REACH_M[0] + out,
-        GALLERY_REACH_M[1] + out,
+        GALLERY_REACH_M[0] * share + out,
+        GALLERY_REACH_M[1] * share + out,
         -water.ribbon_m,
     )
 }

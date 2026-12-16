@@ -167,6 +167,11 @@ pub const GALLERY_REACH_M: [f32; 2] = [15.0, 35.0];
 /// the river's half-width, up to [`GALLERY_HALF_WIDTH_CAP_M`] of it.
 pub const GALLERY_REACH_PER_HALF_WIDTH: f32 = 1.0;
 pub const GALLERY_HALF_WIDTH_CAP_M: f32 = 100.0;
+/// A creek's strip narrows toward its head: under this half-width (m) both ends of the reach
+/// ([`GALLERY_REACH_M`]) scale with the half-width's share of it, down to
+/// [`GALLERY_HEAD_SHARE`] of themselves at a spring, so the green fringe tapers with the stream.
+pub const GALLERY_FULL_HALF_WIDTH_M: f32 = 3.0;
+pub const GALLERY_HEAD_SHARE: f32 = 0.25;
 
 /// Barrel cacti stand this high (m), whatever the cactus entry's range (ruling R9-2: drawn at
 /// saguaro height they read as giant eggs); an entry whose range is lower keeps it.

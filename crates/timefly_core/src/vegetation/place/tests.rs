@@ -599,11 +599,14 @@ fn grid_with_river(biome: BiomeClass, half_width_m: f32) -> RegionGrid {
 
 /// The gallery's trees: in an open woodland that is no dry biome (a Flowering-plants savanna,
 /// whose riparian byte grows nothing extra), the bank still grows about `1 + RIPARIAN_GAIN` times
-/// the trees of the land beyond; and a wide river's strip reaches farther out than a creek's.
+/// the trees of the land beyond; a wide river's strip reaches farther out than a creek's, and a
+/// creek's narrows toward its head.
 #[test]
 fn a_gallery_thickens_the_trees_in_every_climate_and_widens_with_the_river() {
     use super::gallery_of;
-    use crate::vegetation::params::{GALLERY_REACH_M, GALLERY_REACH_PER_HALF_WIDTH};
+    use crate::vegetation::params::{
+        GALLERY_HEAD_SHARE, GALLERY_REACH_M, GALLERY_REACH_PER_HALF_WIDTH,
+    };
     let g = grid_with_river(BiomeClass::MonsoonSavanna, 3.0);
     let f = field_of(&g);
     let step = class_tile_m(SizeClass::Tree);
@@ -635,6 +638,23 @@ fn a_gallery_thickens_the_trees_in_every_climate_and_widens_with_the_river() {
         let got = gallery_of(&blended_water(&wide, x, 500.0));
         assert!((got - want).abs() < 1e-3, "x {x}: {got}");
     }
+    // Near a spring (half-width 0.4 m) the strip is a quarter as deep: whole to 0.4 + 3.75 m
+    // out from the edge, none past 0.4 + 8.75 m, where a full creek's is still whole.
+    let head = grid_with_river(BiomeClass::MonsoonSavanna, 0.4);
+    let reach = GALLERY_REACH_M.map(|r| r * GALLERY_HEAD_SHARE + 0.4);
+    for (x, want) in [
+        (f64::from(0.4 + reach[0]) - 0.5, 1.0),
+        (f64::from(0.4 + reach[1]) + 0.5, 0.0),
+    ] {
+        let got = gallery_of(&blended_water(&head, x, 500.0));
+        assert!((got - want).abs() < 2e-2, "head x {x}: {got}");
+    }
+    let creek = gallery_of(&blended_water(
+        &grid_with_river(BiomeClass::MonsoonSavanna, 3.0),
+        12.0,
+        500.0,
+    ));
+    assert!((creek - 1.0).abs() < 1e-3, "creek at 12 m: {creek}");
 }
 
 /// The terrain paint's gallery strip is the plants': the same reach, the same standing-water
@@ -642,7 +662,8 @@ fn a_gallery_thickens_the_trees_in_every_climate_and_widens_with_the_river() {
 #[test]
 fn the_shader_paints_the_same_gallery() {
     use crate::vegetation::params::{
-        GALLERY_HALF_WIDTH_CAP_M, GALLERY_REACH_M, GALLERY_REACH_PER_HALF_WIDTH, RIPARIAN_GAIN,
+        GALLERY_FULL_HALF_WIDTH_M, GALLERY_HALF_WIDTH_CAP_M, GALLERY_HEAD_SHARE, GALLERY_REACH_M,
+        GALLERY_REACH_PER_HALF_WIDTH, RIPARIAN_GAIN,
     };
     let wesl = include_str!("../../../../timefly/assets/shaders/terrain.wesl");
     for line in [
@@ -652,15 +673,16 @@ fn the_shader_paints_the_same_gallery() {
         ),
         "const WET_BANK_STANDING = vec2<f32>(0.3, 0.6);".to_string(),
         "if ribbon >= WET_BANK_STANDING.x * TAP_RIBBON_NONE_M {".to_string(),
-        format!(
-            "const GALLERY_REACH_PER_HALF_WIDTH: f32 = {GALLERY_REACH_PER_HALF_WIDTH:.1};"
-        ),
+        format!("const GALLERY_REACH_PER_HALF_WIDTH: f32 = {GALLERY_REACH_PER_HALF_WIDTH:.1};"),
         format!("const GALLERY_HALF_WIDTH_CAP_M: f32 = {GALLERY_HALF_WIDTH_CAP_M:.1};"),
         format!("const GALLERY_GAIN: f32 = {RIPARIAN_GAIN:.1};"),
+        format!("const GALLERY_FULL_HALF_WIDTH_M: f32 = {GALLERY_FULL_HALF_WIDTH_M:.1};"),
+        format!("const GALLERY_HEAD_SHARE: f32 = {GALLERY_HEAD_SHARE:.2};"),
         "let out = GALLERY_REACH_PER_HALF_WIDTH * clamp(w.z, 0.0, GALLERY_HALF_WIDTH_CAP_M);"
             .to_string(),
-        "return (1.0 - smoothstep(GALLERY_REACH_M.x + out, GALLERY_REACH_M.y + out, -ribbon)) * inner;"
-            .to_string(),
+        "let share = clamp(w.z / GALLERY_FULL_HALF_WIDTH_M, GALLERY_HEAD_SHARE, 1.0);".to_string(),
+        "let reach = GALLERY_REACH_M * share + vec2<f32>(out);".to_string(),
+        "return (1.0 - smoothstep(reach.x, reach.y, -ribbon)) * inner;".to_string(),
         "let cover = min(surf.flags.x * (1.0 + GALLERY_GAIN * gallery), 1.0)".to_string(),
         "let field_margin = sea_margin * (1.0 - gallery) * (1.0 - smoothstep(0.075, 0.16, slope));"
             .to_string(),

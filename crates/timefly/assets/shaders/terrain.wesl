@@ -150,16 +150,21 @@ const RIPARIAN_TINT: f32 = 0.8;
 const RIPARIAN_DESERT_GONE: f32 = 0.4;
 // A river's gallery strip (`timefly_core::vegetation::params::GALLERY_REACH_M`): all gallery
 // within GALLERY_REACH_M.x (m) of the water's edge, none past GALLERY_REACH_M.y, both farther by
-// GALLERY_REACH_PER_HALF_WIDTH times the river's half-width (at most GALLERY_HALF_WIDTH_CAP_M). No
-// field is laid on it and the clearing leaves its wood (as the plants keep their trees there), its
-// canopy thickens by 1 + GALLERY_GAIN times it (the plants' RIPARIAN_GAIN, which they take there in
-// every climate), and it takes the riparian green by GALLERY_TINT: willows and alders along a
-// creek through fields or steppe.
+// GALLERY_REACH_PER_HALF_WIDTH times the river's half-width (at most GALLERY_HALF_WIDTH_CAP_M), and
+// both nearer toward a creek's head (scaled by its half-width's share of GALLERY_FULL_HALF_WIDTH_M,
+// at least GALLERY_HEAD_SHARE). No field is laid on it and the clearing leaves its wood (as the
+// plants keep their trees there), its canopy thickens by 1 + GALLERY_GAIN times it (the plants'
+// RIPARIAN_GAIN, which they take there in every climate), and it takes the riparian green by
+// GALLERY_TINT on its trees, GALLERY_GROUND_TINT on its grass: willows and alders along a creek
+// through fields or steppe.
 const GALLERY_REACH_M = vec2<f32>(15.0, 35.0);
 const GALLERY_REACH_PER_HALF_WIDTH: f32 = 1.0;
 const GALLERY_HALF_WIDTH_CAP_M: f32 = 100.0;
+const GALLERY_FULL_HALF_WIDTH_M: f32 = 3.0;
+const GALLERY_HEAD_SHARE: f32 = 0.25;
 const GALLERY_GAIN: f32 = 2.0;
 const GALLERY_TINT: f32 = 0.6;
+const GALLERY_GROUND_TINT: f32 = 0.3;
 // Mangroves (the ecology field's byte 1, high nibble: `timefly_core::vegetation::mangroves`):
 // where the map holds them, the canopy takes BiomeClass::TropicalRainforest's dark green (the
 // colour of the mangrove trees' leaves, `place::decide_cell`), closes to MANGROVE_COVER, and
@@ -711,7 +716,9 @@ fn gallery_at(params: TerrainParams, xz: vec2<f32>) -> f32 {
         return 0.0;
     }
     let out = GALLERY_REACH_PER_HALF_WIDTH * clamp(w.z, 0.0, GALLERY_HALF_WIDTH_CAP_M);
-    return (1.0 - smoothstep(GALLERY_REACH_M.x + out, GALLERY_REACH_M.y + out, -ribbon)) * inner;
+    let share = clamp(w.z / GALLERY_FULL_HALF_WIDTH_M, GALLERY_HEAD_SHARE, 1.0);
+    let reach = GALLERY_REACH_M * share + vec2<f32>(out);
+    return (1.0 - smoothstep(reach.x, reach.y, -ribbon)) * inner;
 }
 
 // A river narrower than a pixel draws no water (water.wesl); the ground carries it as a dark
@@ -2104,7 +2111,10 @@ fn paint(
     let gallery = gallery_at(params, xz);
     let riparian = max(tints.x, gallery);
     let lush = max(RIPARIAN_TINT * tints.x, GALLERY_TINT * gallery);
-    surf.ground = mix(surf.ground, surf.lush, lush);
+    // The gallery greens its grass less than its trees, so the bank's canopy stands out as dark
+    // clumps over a lighter sward instead of one even lawn.
+    let lush_ground = max(RIPARIAN_TINT * tints.x, GALLERY_GROUND_TINT * gallery);
+    surf.ground = mix(surf.ground, surf.lush, lush_ground);
     surf.canopy = mix(surf.canopy, surf.lush, lush);
     // The forest map's kind of trees, read unwarped like the riparian green (the map is finer
     // than the climate classes): conifer or broadleaf green, lighter where deciduous.
