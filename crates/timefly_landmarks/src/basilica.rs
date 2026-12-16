@@ -47,73 +47,98 @@ const MAX_ITEMS: usize = 200;
 
 /// Whether the parsed parameters are well formed (sizes and orders the types cannot say).
 fn valid(b: &Basilica) -> bool {
-    let fin = |v: &[f32]| v.iter().all(|x| x.is_finite());
-    let pos = |v: &[f32]| v.iter().all(|x| x.is_finite() && *x > 0.0);
-
-    b.old.as_ref().is_none_or(|o| {
-        fin(&o.nave_m)
-            && o.nave_m[0] < o.nave_m[1]
-            && pos(&o.width_m)
-            && o.width_m[0] < o.width_m[1]
-            && pos(&o.nave_h_m)
-            && pos(&o.aisle_h_m)
-            && o.transept_m
-                .is_none_or(|t| fin(&t) && t[0] < t[1] && pos(&t[2..]))
-            && o.apse_m.is_none_or(|a| fin(&a) && pos(&a[1..]))
-            && o.atrium_m
-                .is_none_or(|a| fin(&a) && a[0] < a[1] && pos(&a[2..]))
-            && o.tower_m.is_none_or(|t| fin(&t) && pos(&t[2..]))
-    }) && b.rotundas_m.len() <= MAX_ITEMS
-        && b.rotundas_m
-            .iter()
-            .all(|r| fin(r) && pos(&r[2..]) && r[3] < r[4])
-        && b.piers.as_ref().is_none_or(|p| {
-            fin(&p.centre_m)
-                && pos(&[p.offset_m, p.side_m, p.spring_m, p.top_m])
-                && p.spring_m < p.top_m
-                && p.side_m < 2.0 * p.offset_m
-                && p.choir_m.is_none_or(|c| fin(&c) && pos(&c[2..]))
-        })
-        && b.body.as_ref().is_none_or(|y| {
-            (3..=MAX_ITEMS).contains(&y.outline_m.len())
-                && y.outline_m.iter().all(|p| fin(p))
-                && y.top_m > 0.0
-                && fin(&y.nave_m)
-                && y.nave_m[0] < y.nave_m[1]
-                && y.nave_m[3] > y.top_m
-        })
-        && b.facade.as_ref().is_none_or(|f| {
-            f.x_m.is_finite() && pos(&[f.half_m, f.depth_m, f.top_m]) && f.statues_m >= 0.0
-        })
-        && b.dome.as_ref().is_none_or(|d| {
-            fin(&d.at_m)
-                && pos(&d.drum_m)
-                && d.drum_m[1] < d.drum_m[2]
-                && d.shell_m.len() >= 2
-                && d.shell_m.len() <= MAX_ITEMS
-                && d.shell_m.iter().all(|p| pos(p))
-                && d.shell_m.windows(2).all(|w| w[1][1] > w[0][1])
-                && d.shell_m[0][1] >= d.drum_m[2]
-                && pos(&d.lantern_m)
-                && d.lantern_m[1] > d.shell_m.last().map_or(0.0, |p| p[1])
-                && d.cross_m > d.lantern_m[1]
-        })
+    b.old.as_ref().is_none_or(old_ok)
+        && b.rotundas_m.len() <= MAX_ITEMS
+        && b.rotundas_m.iter().all(round_ok)
+        && b.piers.as_ref().is_none_or(piers_ok)
+        && b.body.as_ref().is_none_or(body_ok)
+        && b.facade.as_ref().is_none_or(facade_ok)
+        && b.dome.as_ref().is_none_or(dome_ok)
         && b.minor_domes_m.len() <= MAX_ITEMS
-        && b.minor_domes_m
-            .iter()
-            .all(|m| fin(m) && pos(&m[2..]) && m[3] < m[4])
-        && b.colonnade.as_ref().is_none_or(|c| {
-            c.centres_m.len() <= 4
-                && c.centres_m.iter().all(|p| fin(p))
-                && pos(&c.radii_m)
-                && c.radii_m[0] < c.radii_m[1]
-                && c.sweep_deg > 0.0
-                && c.sweep_deg < 90.0
-                && c.top_m > 3.0
-                && c.statues_m >= 0.0
-                && c.wings_m.iter().all(|w| fin(w) && w[4] > 0.0)
-        })
-        && b.paving_m.is_none_or(|p| fin(&p) && pos(&p[2..]))
+        && b.minor_domes_m.iter().all(round_ok)
+        && b.colonnade.as_ref().is_none_or(colonnade_ok)
+        && square_ok(b)
+}
+
+/// Every value finite.
+fn fin(v: &[f32]) -> bool {
+    v.iter().all(|x| x.is_finite())
+}
+
+/// Every value finite and above zero.
+fn pos(v: &[f32]) -> bool {
+    v.iter().all(|x| x.is_finite() && *x > 0.0)
+}
+
+/// A rotunda or lesser dome: `[x, z, radius, base, top]`.
+fn round_ok(r: &[f32; 5]) -> bool {
+    fin(r) && pos(&r[2..]) && r[3] < r[4]
+}
+
+fn old_ok(o: &Old) -> bool {
+    fin(&o.nave_m)
+        && o.nave_m[0] < o.nave_m[1]
+        && pos(&o.width_m)
+        && o.width_m[0] < o.width_m[1]
+        && pos(&o.nave_h_m)
+        && pos(&o.aisle_h_m)
+        && o.transept_m
+            .is_none_or(|t| fin(&t) && t[0] < t[1] && pos(&t[2..]))
+        && o.apse_m.is_none_or(|a| fin(&a) && pos(&a[1..]))
+        && o.atrium_m
+            .is_none_or(|a| fin(&a) && a[0] < a[1] && pos(&a[2..]))
+        && o.tower_m.is_none_or(|t| fin(&t) && pos(&t[2..]))
+}
+
+fn piers_ok(p: &Piers) -> bool {
+    fin(&p.centre_m)
+        && pos(&[p.offset_m, p.side_m, p.spring_m, p.top_m])
+        && p.spring_m < p.top_m
+        && p.side_m < 2.0 * p.offset_m
+        && p.choir_m.is_none_or(|c| fin(&c) && pos(&c[2..]))
+}
+
+fn body_ok(y: &Body) -> bool {
+    (3..=MAX_ITEMS).contains(&y.outline_m.len())
+        && y.outline_m.iter().all(|p| fin(p))
+        && y.top_m > 0.0
+        && fin(&y.nave_m)
+        && y.nave_m[0] < y.nave_m[1]
+        && y.nave_m[3] > y.top_m
+}
+
+fn facade_ok(f: &Facade) -> bool {
+    f.x_m.is_finite() && pos(&[f.half_m, f.depth_m, f.top_m]) && f.statues_m >= 0.0
+}
+
+fn dome_ok(d: &Dome) -> bool {
+    fin(&d.at_m)
+        && pos(&d.drum_m)
+        && d.drum_m[1] < d.drum_m[2]
+        && (2..=MAX_ITEMS).contains(&d.shell_m.len())
+        && d.shell_m.iter().all(|p| pos(p))
+        && d.shell_m.windows(2).all(|w| w[1][1] > w[0][1])
+        && d.shell_m[0][1] >= d.drum_m[2]
+        && pos(&d.lantern_m)
+        && d.lantern_m[1] > d.shell_m.last().map_or(0.0, |p| p[1])
+        && d.cross_m > d.lantern_m[1]
+}
+
+fn colonnade_ok(c: &Colonnade) -> bool {
+    c.centres_m.len() <= 4
+        && c.centres_m.iter().all(|p| fin(p))
+        && pos(&c.radii_m)
+        && c.radii_m[0] < c.radii_m[1]
+        && c.sweep_deg > 0.0
+        && c.sweep_deg < 90.0
+        && c.top_m > 3.0
+        && c.statues_m >= 0.0
+        && c.wings_m.iter().all(|w| fin(w) && w[4] > 0.0)
+}
+
+/// The paving, the obelisk and the fountains.
+fn square_ok(b: &Basilica) -> bool {
+    b.paving_m.is_none_or(|p| fin(&p) && pos(&p[2..]))
         && fin(&b.obelisk_m)
         && pos(&b.obelisk_m[2..])
         && b.fountains_m.iter().all(|f| fin(f) && f[2] > 0.0)

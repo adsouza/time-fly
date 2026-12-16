@@ -27,7 +27,6 @@ fn patch(m: &mut Model, centre: Vec2, size: Vec2, colour: [u8; 3], y: f32) {
 
 pub(super) fn draw(m: &mut Model, field: Field, inner: Vec2, bays: &[Bay], lod: Lod) {
     use Field::*;
-    let n = bays.len();
     let mut edge: Vec<_> = bays.iter().map(|b| b.front).collect();
     let track = field == Track;
     fan(
@@ -42,46 +41,58 @@ pub(super) fn draw(m: &mut Model, field: Field, inner: Vec2, bays: &[Bay], lod: 
         }
         fan(m.part(GRASS[0]), Vec2::ZERO, &edge, GROUND_TOP_M + 0.07);
     }
-    if field == Baseball {
-        let plate = vec2(-inner.x * 0.65, 0.);
-        let base = inner.min_element().min(76.) * 0.255;
-        let mid = plate + Vec2::X * base;
-        let dirt: Vec<_> = (0..n)
-            .map(|i| mid + radial(TAU * i as f32 / n as f32, 2.) * base * 1.53)
-            .collect();
-        fan(m.part(CLAY), mid, &dirt, PITCH_TOP_M);
-        let diamond = [-Vec2::X, Vec2::Y, Vec2::X, -Vec2::Y];
-        quad(
-            m.part(GRASS[1]),
-            diamond.map(|p| at(mid + p * base * 0.83, PITCH_TOP_M + 0.03)),
-            Vec3::Y,
-        );
-        if lod != Lod::Far {
-            for d in diamond {
-                patch(m, mid + d * base, Vec2::splat(0.74), CHALK, Y);
-            }
-            patch(m, mid, Vec2::splat(1.9), CLAY, Y);
-            for side in [-1., 1.] {
-                mark(m, plate, plate + vec2(1., side) * inner.y * 0.78);
-            }
+    match field {
+        Baseball => diamond(m, inner, bays.len(), lod),
+        Cricket => cricket(m, &edge, lod),
+        _ if lod != Lod::Far => pitch(m, field, inner, lod),
+        _ => {}
+    }
+}
+
+/// The infield's clay and grass diamond, the bases and the foul lines.
+fn diamond(m: &mut Model, inner: Vec2, n: usize, lod: Lod) {
+    let plate = vec2(-inner.x * 0.65, 0.);
+    let base = inner.min_element().min(76.) * 0.255;
+    let mid = plate + Vec2::X * base;
+    let dirt: Vec<_> = (0..n)
+        .map(|i| mid + radial(TAU * i as f32 / n as f32, 2.) * base * 1.53)
+        .collect();
+    fan(m.part(CLAY), mid, &dirt, PITCH_TOP_M);
+    let diamond = [-Vec2::X, Vec2::Y, Vec2::X, -Vec2::Y];
+    quad(
+        m.part(GRASS[1]),
+        diamond.map(|p| at(mid + p * base * 0.83, PITCH_TOP_M + 0.03)),
+        Vec3::Y,
+    );
+    if lod != Lod::Far {
+        for d in diamond {
+            patch(m, mid + d * base, Vec2::splat(0.74), CHALK, Y);
         }
-        return;
-    }
-    if field == Cricket {
-        patch(m, Vec2::ZERO, vec2(12., 3.7), SAND, PITCH_TOP_M);
-        if lod != Lod::Far {
-            for i in 0..n {
-                mark(m, edge[i] * 0.93, edge[(i + 1) % n] * 0.93);
-            }
-            for x in [-10., 10.] {
-                mark(m, vec2(x, -2.), vec2(x, 2.));
-            }
+        patch(m, mid, Vec2::splat(1.9), CLAY, Y);
+        for side in [-1., 1.] {
+            mark(m, plate, plate + vec2(1., side) * inner.y * 0.78);
         }
-        return;
     }
-    if lod == Lod::Far {
-        return;
+}
+
+/// The wicket's strip, the boundary rope inside the stands' front and the creases.
+fn cricket(m: &mut Model, edge: &[Vec2], lod: Lod) {
+    let n = edge.len();
+    patch(m, Vec2::ZERO, vec2(12., 3.7), SAND, PITCH_TOP_M);
+    if lod != Lod::Far {
+        for i in 0..n {
+            mark(m, edge[i] * 0.93, edge[(i + 1) % n] * 0.93);
+        }
+        for x in [-10., 10.] {
+            mark(m, vec2(x, -2.), vec2(x, 2.));
+        }
     }
+}
+
+/// A rectangular pitch: its mown stripes, touch and goal lines, halfway line and the
+/// markings and goals of its code.
+fn pitch(m: &mut Model, field: Field, inner: Vec2, lod: Lod) {
+    use Field::*;
     let size = match field {
         Gridiron => vec2(54.86, 24.38),
         Rugby => vec2(59., 35.),
@@ -90,7 +101,7 @@ pub(super) fn draw(m: &mut Model, field: Field, inner: Vec2, bays: &[Bay], lod: 
     };
     let Vec2 { x, y: z } = size.min(
         inner
-            * if track {
+            * if field == Track {
                 vec2(0.58, 0.68)
             } else {
                 vec2(0.86, 0.81)
@@ -107,27 +118,14 @@ pub(super) fn draw(m: &mut Model, field: Field, inner: Vec2, bays: &[Bay], lod: 
             PITCH_TOP_M,
         );
     }
-    let cross = |m: &mut Model, u: f32| mark(m, vec2(u, -z), vec2(u, z));
     for s in [-1., 1.] {
-        cross(m, s * x);
+        mark(m, vec2(s * x, -z), vec2(s * x, z));
         mark(m, vec2(-x, s * z), vec2(x, s * z));
         if matches!(field, Soccer | Track | Gaelic) {
-            let u = s * (x - 16.5);
-            mark(m, vec2(u, -20.), vec2(u, 20.));
-            for v in [-20., 20.] {
-                mark(m, vec2(u, v), vec2(s * x, v));
-            }
-            if lod == Lod::Full {
-                let post = |v| vec3(s * x, Y + 2.44, v);
-                let b = m.part(CHALK);
-                b.prism(post(-3.66), post(3.66), 0.14);
-                for v in [-3.66, 3.66] {
-                    b.prism(post(v).with_y(Y), post(v), 0.14);
-                }
-            }
+            penalty_area(m, s, x, lod);
         }
     }
-    cross(m, 0.);
+    mark(m, vec2(0., -z), vec2(0., z));
     match field {
         Soccer | Track => {
             for i in 0..24 {
@@ -137,35 +135,60 @@ pub(super) fn draw(m: &mut Model, field: Field, inner: Vec2, bays: &[Bay], lod: 
         }
         Gridiron | Rugby => {
             for s in [-1., 1.] {
-                let goal = s * x * 5. / 6.;
-                if field == Gridiron {
-                    for i in 1..5 {
-                        cross(m, s * x * i as f32 / 6.);
-                    }
-                }
-                cross(m, goal);
-                if lod == Lod::Full {
-                    let post = |v| vec3(if field == Gridiron { s * x } else { goal }, Y + 3., v);
-                    let b = m.part([242, 194, 52]);
-                    b.prism(post(-2.8), post(2.8), 0.17);
-                    if field == Gridiron {
-                        b.prism(post(0.).with_y(Y), post(0.), 0.2);
-                    }
-                    for v in [-2.8, 2.8] {
-                        b.prism(
-                            if field == Rugby {
-                                post(v).with_y(Y)
-                            } else {
-                                post(v)
-                            },
-                            post(v) + Vec3::Y * 7.,
-                            0.15,
-                        );
-                    }
-                }
+                posts(m, field, s, x, z, lod);
             }
         }
         _ => {}
+    }
+}
+
+/// The penalty area at end `s` of a pitch reaching `x` along, and its goal at full detail.
+fn penalty_area(m: &mut Model, s: f32, x: f32, lod: Lod) {
+    let u = s * (x - 16.5);
+    mark(m, vec2(u, -20.), vec2(u, 20.));
+    for v in [-20., 20.] {
+        mark(m, vec2(u, v), vec2(s * x, v));
+    }
+    if lod == Lod::Full {
+        let post = |v| vec3(s * x, Y + 2.44, v);
+        let b = m.part(CHALK);
+        b.prism(post(-3.66), post(3.66), 0.14);
+        for v in [-3.66, 3.66] {
+            b.prism(post(v).with_y(Y), post(v), 0.14);
+        }
+    }
+}
+
+/// End `s` of a gridiron or rugby pitch: the yard lines (gridiron), the goal line and, at full
+/// detail, the posts.
+fn posts(m: &mut Model, field: Field, s: f32, x: f32, z: f32, lod: Lod) {
+    use Field::*;
+    let cross = |m: &mut Model, u: f32| mark(m, vec2(u, -z), vec2(u, z));
+    let goal = s * x * 5. / 6.;
+    if field == Gridiron {
+        for i in 1..5 {
+            cross(m, s * x * i as f32 / 6.);
+        }
+    }
+    cross(m, goal);
+    if lod == Lod::Full {
+        let post = |v| vec3(if field == Gridiron { s * x } else { goal }, Y + 3., v);
+        let b = m.part([242, 194, 52]);
+        b.prism(post(-2.8), post(2.8), 0.17);
+        if field == Gridiron {
+            b.prism(post(0.).with_y(Y), post(0.), 0.2);
+        }
+        for v in [-2.8, 2.8] {
+            b.prism(
+                if field == Rugby {
+                    post(v).with_y(Y)
+                } else {
+                    post(v)
+                },
+                post(v) + Vec3::Y * 7.,
+                0.15,
+            );
+        }
     }
 }
 
