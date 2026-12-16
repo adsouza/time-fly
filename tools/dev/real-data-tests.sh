@@ -106,37 +106,46 @@ MANUAL=(
   "timefly region_loading ground_profile_probe"
 )
 
-# Roughly how long each test takes in CI (seconds, four at a time on a 4-vCPU runner, 2026-12-15),
-# for balancing REAL_DATA_SHARD; a test not listed counts as DEFAULT_COST. Only the order of
-# magnitude matters: a shard's tests run four at a time, so the longest one sets its floor.
-DEFAULT_COST=15
+# Roughly how long each test takes in CI (seconds, four at a time on a 4-vCPU runner, measured on
+# the two core shards of run 49683854182, 2026-12-16), for balancing REAL_DATA_SHARD; a test not
+# listed counts as DEFAULT_COST. Only the order of magnitude matters: a shard's tests run four at a
+# time, so the longest one sets its floor.
+DEFAULT_COST=10
 COST=(
-  "metro_chronology_places_districts_at_the_occupied_site 345"
-  "every_vessel_sails_its_water_in_its_era_and_not_outside_it 317"
-  "the_niles_old_branches_ran_past_bubastis_and_naukratis 300"
-  "modern_path_on_the_real_bake 250"
-  "the_tigris_ran_past_girsu_and_lagash 235"
-  "ancient_towns_build_at_their_archaeological_sites 175"
-  "the_yellow_river_ran_north_past_dezhou 175"
-  "the_mississippi_ran_down_its_older_courses 170"
-  "the_yellow_river_ran_past_xuzhou_to_the_yellow_sea 132"
-  "beirut_has_one_port_landing_in_each_city_layout 131"
-  "the_brahmaputra_ran_past_mymensingh 130"
-  "every_penguin_colony_has_a_shore_on_the_real_bake 129"
-  "sumerian_towns_stand_by_the_euphrates 97"
-  "harappan_towns_stand_by_their_rivers 88"
-  "new_orleans_draws_its_lakes_and_keeps_the_mississippi 87"
-  "jericho_moves_between_the_tell_wadi_qelt_and_the_modern_oasis 84"
-  "the_indus_ran_past_nasarpur 65"
-  "no_shallow_sea_stands_on_the_ice_in_east_antarctica 65"
-  "past_closed_basins_keep_to_todays_lakes 64"
-  "narrow_harbours_draw_their_water_and_the_thames_is_drawn_once 63"
-  "rivers_stop_at_the_coast 57"
-  "sermermiut_stands_on_the_north_shore_in_1776 37"
-  "volcano_flight_floors_on_real_tiles 37"
-  "chittagong_has_a_riverside_market_in_1526 33"
-  "the_bare_shelf_coast_off_hainan_is_not_ruled_straight 32"
-  "rivers_do_not_cross_themselves_in_the_niger_delta 31"
+  "metro_chronology_places_districts_at_the_occupied_site 341"
+  "modern_path_on_the_real_bake 247"
+  "the_tigris_ran_past_girsu_and_lagash 193"
+  "the_mississippi_ran_down_its_older_courses 183"
+  "every_vessel_sails_its_water_in_its_era_and_not_outside_it 172"
+  "the_niles_old_branches_ran_past_bubastis_and_naukratis 161"
+  "every_penguin_colony_has_a_shore_on_the_real_bake 140"
+  "beirut_has_one_port_landing_in_each_city_layout 136"
+  "ancient_towns_build_at_their_archaeological_sites 114"
+  "the_indus_ran_past_nasarpur 107"
+  "the_yellow_river_ran_north_past_dezhou 98"
+  "the_brahmaputra_ran_past_mymensingh 87"
+  "harappan_towns_stand_by_their_rivers 83"
+  "jericho_moves_between_the_tell_wadi_qelt_and_the_modern_oasis 83"
+  "the_yellow_river_ran_past_xuzhou_to_the_yellow_sea 77"
+  "narrow_harbours_draw_their_water_and_the_thames_is_drawn_once 66"
+  "sumerian_towns_stand_by_the_euphrates 62"
+  "sermermiut_stands_on_the_north_shore_in_1776 58"
+  "rivers_stop_at_the_coast 40"
+  "volcano_flight_floors_on_real_tiles 36"
+  "rivers_through_raised_survey_land_keep_their_water 34"
+  "new_orleans_draws_its_lakes_and_keeps_the_mississippi 32"
+  "rivers_do_not_cross_themselves_in_the_niger_delta 30"
+  "volcano_island_reconstructions_on_real_tiles 27"
+  "no_shallow_sea_stands_on_the_ice_in_east_antarctica 23"
+  "past_closed_basins_keep_to_todays_lakes 23"
+  "chittagong_has_a_riverside_market_in_1526 21"
+  "the_bare_shelf_coast_off_hainan_is_not_ruled_straight 20"
+  "ice_age_shelf_is_tundra_or_steppe 19"
+  "sahara_at_10_ka_is_greener_where_the_grids_are_wetter 17"
+  "todays_lakes_on_the_real_overview 16"
+  "sibling_streams_do_not_run_side_by_side 15"
+  "bioko_has_one_shoreline 14"
+  "gallipoli_beach_crosses_sea_level_between_texel_centres 13"
 )
 
 # The rivers' older courses, checked stop by stop over many regions (about half the core suite's
