@@ -2251,6 +2251,21 @@ mod tests {
             })
     }
 
+    /// `random_basin`'s headroom range, `0.02f32..60.0`, drew a value just below 0.02 from this
+    /// seed, and proptest's own debug assertion panicked on it before clamping it (see the
+    /// proptest entry in the workspace Cargo.toml). The draw now comes back clamped.
+    #[test]
+    fn a_draw_below_a_float_range_clamps_to_its_low_end() {
+        use proptest::strategy::ValueTree;
+        use proptest::test_runner::{RngAlgorithm, TestRng, TestRunner};
+        let mut seed = [0u8; 32];
+        seed[..8].copy_from_slice(&28_756_204u64.to_le_bytes());
+        let rng = TestRng::from_seed(RngAlgorithm::ChaCha, &seed);
+        let mut runner = TestRunner::new_with_rng(ProptestConfig::default(), rng);
+        let headroom = (0.02f32..60.0).new_tree(&mut runner).unwrap().current();
+        assert_eq!(headroom, 0.02);
+    }
+
     proptest! {
         #![proptest_config(ProptestConfig::with_cases(256))]
 
