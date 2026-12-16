@@ -203,8 +203,8 @@ to the pointer over UI, and `resume` checks `GlobeRenderStatus` before autosavin
 shrink: the checker fails on a seam that is no longer used. Every top-level Rust module in
 `timefly/src` must be classified into one of these layers.
 
-Presentation modules may import each other, but not both ways: a pair that does fails the
-check. What several features share lives in `scene`, which imports no other presentation
+Presentation imports must be acyclic. For example, audio reads the drawn settlement tiles
+through a snapshot in `scene`. What several features share lives in `scene`, which imports no other presentation
 module: the render layers, the region and globe cameras and suns, the region's light and air
 (`sky_tint`, `region_look`), `GlobeRenderStatus`, the shade floor, the shared noise shader and
 fonts, the plants' view, tier ranges and mesh tag, the obstacle types the fly collides with

@@ -47,6 +47,20 @@ use crate::scene::PlantView;
 use crate::terrain::clearings::{CLEARING_BUCKET_M, TerrainClearings};
 pub use timefly_settlement::tiles::*;
 
+pub(super) fn publish_drawn(
+    tiles: Res<SettlementTiles>,
+    mut drawn: ResMut<crate::scene::DrawnSettlements>,
+) {
+    if tiles.is_changed() {
+        drawn.publish(
+            tiles.grid(),
+            tiles
+                .shown()
+                .filter_map(|(&key, _)| tiles.drawing(tiles.grid()?, key).then_some(key)),
+        );
+    }
+}
+
 /// How settlements are placed.
 #[derive(Resource, Clone, Debug, PartialEq)]
 pub struct SettlementSettings {

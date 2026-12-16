@@ -34,3 +34,33 @@ impl RoadDecks {
         Some(Self { bounds, faces })
     }
 }
+
+/// Snapshot of the buildings visible to other features after settlement streaming.
+#[derive(Resource, Default)]
+pub(crate) struct DrawnSettlements {
+    grid: std::sync::Weak<timefly_core::region::grid::RegionGrid>,
+    tiles: std::collections::HashSet<timefly_settlement::tiles::SettlementTileKey>,
+}
+
+impl DrawnSettlements {
+    pub fn publish(
+        &mut self,
+        grid: Option<&std::sync::Arc<timefly_core::region::grid::RegionGrid>>,
+        keys: impl Iterator<Item = timefly_settlement::tiles::SettlementTileKey>,
+    ) {
+        self.grid = grid.map(std::sync::Arc::downgrade).unwrap_or_default();
+        self.tiles.clear();
+        self.tiles.extend(keys);
+    }
+
+    pub fn contains(
+        &self,
+        grid: &std::sync::Arc<timefly_core::region::grid::RegionGrid>,
+        p: bevy::math::DVec2,
+    ) -> bool {
+        std::ptr::eq(self.grid.as_ptr(), std::sync::Arc::as_ptr(grid))
+            && self
+                .tiles
+                .contains(&timefly_settlement::tiles::SettlementTileKey::containing(p))
+    }
+}

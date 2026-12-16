@@ -127,6 +127,7 @@ fn add_settlement_systems(app: &mut App) {
     app.add_message::<RegionSnapshotChanged>()
         .init_resource::<SettlementSettings>()
         .init_resource::<SettlementTiles>()
+        .init_resource::<crate::scene::DrawnSettlements>()
         .init_resource::<pools::CapState>()
         .init_resource::<crate::scene::obstacles::BoxObstacles>()
         .add_domain_event::<SettlementsReady>()
@@ -145,6 +146,7 @@ fn add_settlement_systems(app: &mut App) {
                 pools::install_settlement_tiles,
                 pools::apply_caps,
                 pools::fade_blocks_at_cap,
+                tiles::publish_drawn,
             )
                 .chain()
                 .in_set(SettlementTileSystems),
