@@ -1414,6 +1414,678 @@
         "Asher, C. B. (1992). Architecture of Mughal India. The New Cambridge History of India I.4. Cambridge University Press.",
         "Habib, I. (1999). The Agrarian System of Mughal India, 1556-1707 (2nd ed.). Oxford University Press."
       ]
+    },
+    {
+      "id": "malagasy-highland",
+      "name": "Malagasy highland earth and timber",
+      "cultures": [],
+      "era_bce": [-500, -1869],
+      "region": "Madagascar's central highlands (Imerina, the Vakinankaratra, the Betsileo country) until 1869 (coverage table's madagascar rows; settlement::madagascar)",
+      "climate": "the cool, wet-summer plateau above about 800 m",
+      "materials": {
+        "baked_brick": {
+          "wall": "timber",
+          "roof": "thatch",
+          "wall_tint": [0.86, 0.8, 0.76],
+          "roof_tint": [0.92, 0.9, 0.86],
+          "note": "The nobles' (andriana) houses of hardwood planks on a frame round a central pillar, under steep thatch; wood was theirs alone."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.12, 0.8, 0.64],
+          "roof_tint": [1.0, 0.98, 0.94],
+          "note": "Commoners' houses of red laterite earth, cob or sun-dried brick, often two storeys, under steep rice-straw thatch."
+        },
+        "reed": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [0.96, 0.92, 0.84],
+          "roof_tint": [0.96, 0.94, 0.9],
+          "note": "Granaries, kitchens and the poorest houses of reed and rush under thatch."
+        }
+      },
+      "forms": {
+        "courtyard_house": "Never drawn: Madagascar built no courtyard houses (drawn as the house).",
+        "house": "A rectangular house flush with the ground under a steep thatched gable, its long axis north–south and its door in the west wall.",
+        "shelter": "A granary or kitchen hut under thatch.",
+        "stepped": "Not drawn."
+      },
+      "meshes": {
+        "house": "thatched_house",
+        "shelter": "thatched_house",
+        "courtyard_house": "thatched_house"
+      },
+      "streets": "Houses in rows on a hilltop, every one turned north–south with its door to the west, among gardens; rice terraces in the valleys below.",
+      "not_yet_drawn": "The ditches (hadivory) and cob walls (tamboho) round the hilltop villages and their rolling stone gates (vavahady), the gable horns (tandrotrano), tombs, rice terraces on the slopes.",
+      "references": [
+        "Acquier, J.-L. (1997). Architectures de Madagascar. Berger-Levrault.",
+        "Kus, S. & Raharijaona, V. (2000). House to palace, village to state: scaling up architecture and ideology. American Anthropologist 102.",
+        "Nativel, D. (2005). Maisons royales, demeures des grands à Madagascar. Karthala.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
+    },
+    {
+      "id": "malagasy-highland-brick",
+      "name": "Malagasy highland brick",
+      "cultures": [],
+      "era_bce": [-1869, -2025],
+      "region": "Madagascar's central highlands from 1869, when Ranavalona II's government lifted the bans on building in brick (settlement::madagascar)",
+      "climate": "the cool, wet-summer plateau above about 800 m",
+      "materials": {
+        "baked_brick": {
+          "wall": "baked_brick",
+          "roof": "roof_tile",
+          "wall_tint": [1.1, 0.86, 0.74],
+          "roof_tint": [0.96, 0.9, 0.86],
+          "note": "The trano gasy: two storeys of red brick, kiln-fired or sun-dried, under a steep roof of clay tile, a veranda on columns along the front with a balcony above."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.12, 0.8, 0.64],
+          "roof_tint": [1.0, 0.98, 0.94],
+          "note": "The poorer villagers' houses of red earth under rice-straw thatch, as before."
+        },
+        "reed": {
+          "wall": "baked_brick",
+          "roof": "roof_tile",
+          "wall_tint": [1.1, 0.86, 0.74],
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "The same brick house under corrugated iron, weathered grey (the twentieth century's); the iron is drawn as the tile texture tinted dark grey, as South Asia's is."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [1.0, 0.94, 0.84],
+          "roof_tint": [0.86, 0.84, 0.82],
+          "note": "Houses, shops and offices of concrete under a flat roof, painted, in the towns after independence."
+        }
+      },
+      "forms": {
+        "courtyard_house": "A concrete house or shop of a town under a flat roof (drawn as the flat-roofed house).",
+        "house": "The trano gasy: two storeys under a steep gable, the front wall behind a veranda of columns and a balcony, the door to the west in the villages.",
+        "shelter": "An earth house or hut under thatch.",
+        "stepped": "Not drawn."
+      },
+      "meshes": {
+        "house": "veranda_house",
+        "shelter": "thatched_house",
+        "courtyard_house": "house"
+      },
+      "streets": "Houses on their own plots along lanes and stairs up the hills, in the villages all turned north–south; rice terraces below; a brick church on the hill.",
+      "not_yet_drawn": "The churches of the London Missionary Society and the Catholic missions, the carved balustrades and ridge finials, the ground floor's pens, rice terraces on the slopes.",
+      "references": [
+        "Acquier, J.-L. (1997). Architectures de Madagascar. Berger-Levrault.",
+        "Nativel, D. (2005). Maisons royales, demeures des grands à Madagascar. Karthala.",
+        "Campbell, G. (2005). An Economic History of Imperial Madagascar, 1750–1895. Cambridge University Press.",
+        "Mornement, A. & Holloway, S. (2007). Corrugated Iron: Building on the Frontier. Frances Lincoln."
+      ]
+    },
+    {
+      "id": "malagasy-east",
+      "name": "Malagasy east coast palm on piles",
+      "cultures": [],
+      "era_bce": [-500, -2025],
+      "region": "Madagascar's east coast and rainforest (the Betsimisaraka, Antemoro, Tanala, Antanosy; settlement::madagascar)",
+      "climate": "the hot, rainy windward coast",
+      "materials": {
+        "baked_brick": {
+          "wall": "timber",
+          "roof": "thatch",
+          "wall_tint": [0.94, 0.88, 0.8],
+          "roof_tint": [0.94, 0.94, 0.88],
+          "note": "The better houses of planks under palm thatch, on the ground."
+        },
+        "mud_brick": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [1.0, 0.96, 0.86],
+          "roof_tint": [0.9, 0.92, 0.8],
+          "note": "Houses all of the traveller's palm (ravinala): its trunk pounded into planks for the floor, its leaf stalks for the walls and its leaves for the thatch; bamboo in the rainforest, raffia in the north."
+        },
+        "reed": {
+          "wall": "timber",
+          "roof": "roof_tile",
+          "wall_tint": [0.94, 0.88, 0.8],
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "Timber houses under corrugated iron, weathered grey, in the twentieth century's towns and villages."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [1.0, 0.96, 0.88],
+          "roof_tint": [0.86, 0.84, 0.82],
+          "note": "Concrete houses and shops under flat roofs, painted, in the towns after independence."
+        }
+      },
+      "forms": {
+        "courtyard_house": "A concrete house or shop of a town (drawn as the flat-roofed house).",
+        "house": "A low house of one storey raised on short piles under a steep thatched gable.",
+        "shelter": "A plank house on the ground under a gable.",
+        "stepped": "Not drawn."
+      },
+      "meshes": {
+        "house": "stilt_house",
+        "shelter": "gabled_house",
+        "courtyard_house": "house"
+      },
+      "streets": "Houses in rows along the beach, the lagoon or the river among coconut and ravinala palms.",
+      "not_yet_drawn": "The ravinala's fan-shaped trees round the houses, the clove and vanilla driers, the pirogues on the beach.",
+      "references": [
+        "Acquier, J.-L. (1997). Architectures de Madagascar. Berger-Levrault.",
+        "Rakotoarivelo, N. et al. (2014). Ethnobotanical and economic value of Ravenala madagascariensis Sonn. in Eastern Madagascar. Journal of Ethnobiology and Ethnomedicine 10, 57.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
+    },
+    {
+      "id": "malagasy-west",
+      "name": "Malagasy west and south cob and planks",
+      "cultures": [],
+      "era_bce": [-500, -2025],
+      "region": "Madagascar's west, north and far south (the Sakalava, Vezo, Bara, Antankarana, Mahafaly, Antandroy; settlement::madagascar)",
+      "climate": "the dry west and the semi-arid spiny thicket of the south",
+      "materials": {
+        "baked_brick": {
+          "wall": "timber",
+          "roof": "thatch",
+          "wall_tint": [0.9, 0.84, 0.78],
+          "roof_tint": [0.94, 0.92, 0.86],
+          "note": "Houses of upright planks under thatch: in the south the Antandroy's small square houses on low piles, without windows."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.04, 0.9, 0.76],
+          "roof_tint": [1.0, 0.98, 0.92],
+          "note": "One room of one storey: a frame of sticks filled with cob, or walled in reed, under a gable of grass thatch."
+        },
+        "reed": {
+          "wall": "timber",
+          "roof": "roof_tile",
+          "wall_tint": [0.92, 0.86, 0.8],
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "Timber houses under corrugated iron, weathered grey, in the twentieth century."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [1.0, 0.96, 0.88],
+          "roof_tint": [0.86, 0.84, 0.82],
+          "note": "Concrete houses and shops under flat roofs, painted, in the towns after independence."
+        }
+      },
+      "forms": {
+        "courtyard_house": "A concrete house or shop of a town (drawn as the flat-roofed house).",
+        "house": "A small house of one room and one storey under a steep thatched gable.",
+        "shelter": "A plank house on low piles (the Antandroy's), or a granary.",
+        "stepped": "Not drawn."
+      },
+      "meshes": {
+        "house": "thatched_house",
+        "shelter": "stilt_house",
+        "courtyard_house": "house"
+      },
+      "streets": "Houses in loose rows along the shore or the river; in the south behind fences of prickly pear.",
+      "not_yet_drawn": "The prickly pear fences, the Mahafaly and Antandroy tombs with their carved posts (aloalo) and zebu horns, the Vezo's outrigger canoes on the beach.",
+      "references": [
+        "Acquier, J.-L. (1997). Architectures de Madagascar. Berger-Levrault.",
+        "Linton, R. (1928). Culture areas in Madagascar. American Anthropologist 30, 363–390.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
+    },
+    {
+      "id": "southeast-asian-ground",
+      "name": "Southeast Asian houses on the ground",
+      "cultures": [],
+      "era_bce": [-1300, -1849],
+      "region": "Vietnam's lowland deltas and coast; Java, Madura, Bali and Lombok (settlement::southeast_asia)",
+      "climate": "monsoon tropics: wet-rice deltas and volcanic plains",
+      "materials": {
+        "baked_brick": {
+          "wall": "timber",
+          "roof": "roof_tile",
+          "wall_tint": [0.9, 0.82, 0.74],
+          "roof_tint": [1.02, 0.88, 0.78],
+          "note": "The better houses: a frame of teak or ironwood on stone or brick footings, plank or plaster walls, under clay tile (the Javanese joglo and limasan, the Kinh house of three bays)."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.0, 0.92, 0.8],
+          "roof_tint": [1.0, 0.98, 0.92],
+          "note": "Village houses of wattle and daub or woven bamboo on the ground, under thatch of rice straw or alang-alang grass, in fenced gardens of bananas and areca palms."
+        },
+        "reed": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [1.02, 0.96, 0.86],
+          "roof_tint": [0.96, 0.94, 0.88],
+          "note": "Field huts and granaries of bamboo under thatch."
+        }
+      },
+      "forms": {
+        "house": "A house of one storey on the ground under a steep hipped or gabled roof.",
+        "shelter": "A field hut or granary under thatch.",
+        "courtyard_house": "Not built; drawn as the plain house.",
+        "stepped": "A temple of brick or stone in tiers (Borobudur, Prambanan, the Cham towers), not drawn here."
+      },
+      "meshes": {
+        "house": "thatched_house",
+        "shelter": "thatched_house",
+        "courtyard_house": "thatched_house"
+      },
+      "streets": "Houses each in its fenced garden along lanes between the rice fields, round a village common, a temple or a communal house (the Vietnamese dinh).",
+      "not_yet_drawn": "The village bamboo hedges, the joglo's stepped roof, the dinh's upswept eaves, Bali's walled family compounds of pavilions.",
+      "references": [
+        "Waterson, R. (1990). The Living House: An Anthropology of Architecture in South-East Asia. Oxford University Press.",
+        "Reid, A. (1988). Southeast Asia in the Age of Commerce, 1450–1680. Vol. 1: The Lands below the Winds. Yale University Press.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
+    },
+    {
+      "id": "southeast-asian-town",
+      "name": "Southeast Asian shophouse towns on piles",
+      "cultures": [],
+      "era_bce": [-1850, -2025],
+      "region": "Burma, Siam, Laos, Cambodia, the Malay peninsula, Sumatra, Borneo, Sulawesi and the Philippines from 1850 (settlement::southeast_asia)",
+      "climate": "monsoon tropics: floods in the wet season, river banks and coasts",
+      "materials": {
+        "baked_brick": {
+          "wall": "whitewash",
+          "roof": "roof_tile",
+          "wall_tint": [1.04, 0.96, 0.8],
+          "roof_tint": [1.0, 0.86, 0.76],
+          "note": "Shophouses: two storeys of brick plastered and washed in ochre, cream or pale green, under clay tile, wall to wall along the street, the shop open below and the family above, a covered five-foot way in front (the Straits Settlements, Bangkok, Saigon, Batavia, Manila)."
+        },
+        "mud_brick": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [1.04, 1.0, 0.92],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Houses of woven bamboo, split palm or planks on hardwood posts, under steep thatch of nipa or sago palm or alang-alang grass, as before."
+        },
+        "reed": {
+          "wall": "timber",
+          "roof": "roof_tile",
+          "wall_tint": [0.92, 0.86, 0.8],
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "Plank houses on posts under corrugated iron, weathered grey (from 1900); the iron is drawn as the tile texture tinted dark grey, as South Asia's is."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [1.0, 0.96, 0.9],
+          "roof_tint": [0.86, 0.84, 0.82],
+          "note": "Concrete shops and houses under flat roofs."
+        }
+      },
+      "forms": {
+        "house": "A house raised on posts above the floods, walls of bamboo or planks, under a steep gable of thatch or iron.",
+        "shelter": "A shophouse of two storeys under a tiled gable, its front on the street (a hut on the ground under thatch when built of the village's materials).",
+        "courtyard_house": "Not built; drawn as the flat-roofed house.",
+        "stepped": "Not drawn."
+      },
+      "meshes": {
+        "house": "stilt_house",
+        "shelter": "gabled_house",
+        "courtyard_house": "house"
+      },
+      "streets": "Shophouses wall to wall along the streets of the town's centre, the market and the wharves; houses on piles beyond them in gardens along the river, the canals and the shore.",
+      "not_yet_drawn": "The five-foot way's arcade, the shop signs, the Chinese temples and clan houses, the floating houses of Bangkok's canals, the water villages.",
+      "references": [
+        "Knapp, R. G. (2010). Chinese Houses of Southeast Asia: The Eclectic Architecture of Sojourners and Settlers. Tuttle.",
+        "Waterson, R. (1990). The Living House: An Anthropology of Architecture in South-East Asia. Oxford University Press.",
+        "Reid, A. (1988). Southeast Asia in the Age of Commerce, 1450–1680. Vol. 1: The Lands below the Winds. Yale University Press.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press.",
+        "Mornement, A. & Holloway, S. (2007). Corrugated Iron: Building on the Frontier. Frances Lincoln."
+      ]
+    },
+    {
+      "id": "southeast-asian-town-ground",
+      "name": "Southeast Asian shophouse towns on the ground",
+      "cultures": [],
+      "era_bce": [-1850, -2025],
+      "region": "Vietnam's lowland deltas and coast; Java, Madura, Bali and Lombok from 1850 (settlement::southeast_asia)",
+      "climate": "monsoon tropics: wet-rice deltas and volcanic plains",
+      "materials": {
+        "baked_brick": {
+          "wall": "whitewash",
+          "roof": "roof_tile",
+          "wall_tint": [1.04, 0.96, 0.8],
+          "roof_tint": [1.0, 0.86, 0.76],
+          "note": "Shophouses: two storeys of brick plastered and washed in ochre, cream or pale green, under clay tile, wall to wall along the street, the shop open below and the family above, a covered five-foot way in front (the Straits Settlements, Bangkok, Saigon, Batavia, Manila)."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.0, 0.92, 0.8],
+          "roof_tint": [1.0, 0.98, 0.92],
+          "note": "Village houses of wattle and daub or woven bamboo on the ground, under thatch of rice straw or alang-alang grass, in fenced gardens of bananas and areca palms."
+        },
+        "reed": {
+          "wall": "mud_plaster",
+          "roof": "roof_tile",
+          "wall_tint": [1.0, 0.92, 0.8],
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "Houses of plaster or planks on the ground under corrugated iron, weathered grey (from 1900)."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [1.0, 0.96, 0.9],
+          "roof_tint": [0.86, 0.84, 0.82],
+          "note": "Concrete shops and houses under flat roofs."
+        }
+      },
+      "forms": {
+        "house": "A house of one storey on the ground under a steep roof of thatch, tile or iron.",
+        "shelter": "A shophouse of two storeys under a tiled gable, its front on the street (a hut on the ground under thatch when built of the village's materials).",
+        "courtyard_house": "Not built; drawn as the flat-roofed house.",
+        "stepped": "Not drawn."
+      },
+      "meshes": {
+        "house": "thatched_house",
+        "shelter": "gabled_house",
+        "courtyard_house": "house"
+      },
+      "streets": "Shophouses wall to wall along the streets of the town's centre and the market (Hanoi's thirty-six streets, Hoi An, Batavia's Glodok, Semarang); houses on the ground in fenced gardens beyond.",
+      "not_yet_drawn": "The tube houses' narrow fronts, the five-foot way's arcade, the Chinese temples and clan houses, the kampung's lanes.",
+      "references": [
+        "Knapp, R. G. (2010). Chinese Houses of Southeast Asia: The Eclectic Architecture of Sojourners and Settlers. Tuttle.",
+        "Waterson, R. (1990). The Living House: An Anthropology of Architecture in South-East Asia. Oxford University Press.",
+        "Reid, A. (1988). Southeast Asia in the Age of Commerce, 1450–1680. Vol. 1: The Lands below the Winds. Yale University Press.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press.",
+        "Mornement, A. & Holloway, S. (2007). Corrugated Iron: Building on the Frontier. Frances Lincoln."
+      ]
+    },
+    {
+      "id": "african-homestead",
+      "name": "African homesteads of round houses",
+      "cultures": [],
+      "era_bce": [3000, -2025],
+      "region": "Africa's savannas from Senegal to the Cape and the Great Lakes (settlement::africa), in place of the round-house family",
+      "climate": "savanna: a long dry season and summer rains",
+      "materials": {
+        "baked_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.0, 0.9, 0.8],
+          "roof_tint": [0.94, 0.92, 0.86],
+          "note": "A chief's or rich man's house: larger, its mud walls smoothed, burnished and painted, under a finer thatch."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.06, 0.84, 0.7],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Round houses of laterite mud or daub on a frame of poles, red-brown, under conical grass thatch; square houses of sun-dried brick under thatch from 1900."
+        },
+        "reed": {
+          "wall": "mud_plaster",
+          "roof": "roof_tile",
+          "wall_tint": [1.04, 0.86, 0.72],
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "Square houses of sun-dried brick or wattle and daub under corrugated iron, weathered grey (from 1900); the iron is drawn as the tile texture tinted dark grey."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [1.0, 0.96, 0.88],
+          "roof_tint": [0.86, 0.84, 0.82],
+          "note": "Houses of concrete block, rendered and painted, under flat roofs (from 1960)."
+        }
+      },
+      "forms": {
+        "house": "A round house: a wall of mud or daub under a conical thatch overhanging it; a granary is the same, small, raised a little off the ground.",
+        "shelter": "A square or rectangular house of sun-dried brick or wattle and daub under a gabled roof of thatch or iron (from 1900).",
+        "courtyard_house": "A house of concrete block under a flat roof (drawn as the flat-roofed house).",
+        "stepped": "Not drawn."
+      },
+      "meshes": {
+        "house": "round_house",
+        "shelter": "gabled_house",
+        "courtyard_house": "house"
+      },
+      "streets": "Homesteads of a family's houses and a granary round a swept yard, its gate on the path; the homesteads scattered among their fields, gardens and banana groves, closer together round the chief's or king's in a town.",
+      "not_yet_drawn": "The homestead's hedge or fence, the cattle byre, granaries on legs, Buganda's beehive houses thatched to the ground, the Ndebele's painted walls.",
+      "references": [
+        "Denyer, S. (1978). African Traditional Architecture. Heinemann.",
+        "Huffman, T. N. (2007). Handbook to the Iron Age. University of KwaZulu-Natal Press.",
+        "Reid, R. J. (2002). Political Power in Pre-Colonial Buganda: Economy, Society and Warfare in the Nineteenth Century. James Currey.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press.",
+        "Mornement, A. & Holloway, S. (2007). Corrugated Iron: Building on the Frontier. Frances Lincoln."
+      ]
+    },
+    {
+      "id": "ethiopian-highland",
+      "name": "Ethiopian highland tukuls",
+      "cultures": [],
+      "era_bce": [1000, -2025],
+      "region": "The Ethiopian and Eritrean highlands (settlement::africa)",
+      "climate": "the cool highlands above 1,800 m: summer rains, dry winters",
+      "materials": {
+        "baked_brick": {
+          "wall": "stone",
+          "roof": "thatch",
+          "wall_tint": [0.96, 0.9, 0.84],
+          "roof_tint": [0.92, 0.9, 0.84],
+          "note": "The better tukul of dry stone, plastered inside, under a steep conical thatch with a pot or cross on its peak (Tigray, Amhara)."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.02, 0.88, 0.76],
+          "roof_tint": [0.98, 0.96, 0.9],
+          "note": "The tukul: a round wall of wattle and daub or stone and mud on a ring of posts, under a steep conical thatch of grass."
+        },
+        "reed": {
+          "wall": "mud_plaster",
+          "roof": "roof_tile",
+          "wall_tint": [1.02, 0.9, 0.78],
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "The chika house: rectangular, of eucalyptus poles and daub (chika), under corrugated iron (Addis Ababa from the 1890s, everywhere after)."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [1.0, 0.96, 0.88],
+          "roof_tint": [0.86, 0.84, 0.82],
+          "note": "Houses of concrete block, rendered and painted, under flat roofs (from 1960)."
+        }
+      },
+      "forms": {
+        "house": "The round tukul under a steep conical thatch.",
+        "shelter": "A rectangular chika house of poles and daub under a gabled roof of thatch or iron.",
+        "courtyard_house": "A house of concrete block under a flat roof (drawn as the flat-roofed house).",
+        "stepped": "Not drawn."
+      },
+      "meshes": {
+        "house": "round_house",
+        "shelter": "gabled_house",
+        "courtyard_house": "house"
+      },
+      "streets": "Homesteads of tukuls fenced with euphorbia or stone among the teff fields, the round church in its grove of junipers on the hill; Gondar's castles and Lalibela's rock churches stand apart.",
+      "not_yet_drawn": "The round churches and their groves, Tigray's flat-roofed stone hidmo houses, the euphorbia hedges, Gondar's castles.",
+      "references": [
+        "Denyer, S. (1978). African Traditional Architecture. Heinemann.",
+        "Phillipson, D. W. (2009). Ancient Churches of Ethiopia. Yale University Press.",
+        "Pankhurst, R. (1990). A Social History of Ethiopia. Institute of Ethiopian Studies.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press.",
+        "Mornement, A. & Holloway, S. (2007). Corrugated Iron: Building on the Frontier. Frances Lincoln."
+      ]
+    },
+    {
+      "id": "african-forest",
+      "name": "African forest houses under gabled thatch",
+      "cultures": [],
+      "era_bce": [1000, -2025],
+      "region": "The Congo basin's forest and its southern fringe (Kongo, Kuba, Luba) and West Africa's forest from the Kru coast to the Niger delta (settlement::africa)",
+      "climate": "the rainforest and its fringe: rain most of the year",
+      "materials": {
+        "baked_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.04, 0.82, 0.66],
+          "roof_tint": [0.94, 0.92, 0.84],
+          "note": "The better house: in West Africa's forest a house of red mud round its courtyard, its walls carved and polished (Asante, Benin); in the Congo basin a chief's house of fine woven mats, under steep thatch."
+        },
+        "mud_brick": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [1.0, 0.94, 0.82],
+          "roof_tint": [0.94, 0.96, 0.86],
+          "note": "A rectangular house of palm-rib or bark walls, or wattle and daub, under a steep gabled thatch of palm leaves."
+        },
+        "reed": {
+          "wall": "mud_plaster",
+          "roof": "roof_tile",
+          "wall_tint": [1.04, 0.84, 0.7],
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "Rectangular houses of mud brick or wattle and daub under corrugated iron, weathered grey (from 1900)."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [1.0, 0.96, 0.88],
+          "roof_tint": [0.86, 0.84, 0.82],
+          "note": "Houses of concrete block, rendered and painted, under flat roofs (from 1960)."
+        }
+      },
+      "forms": {
+        "house": "A rectangular house under a steep gabled thatch.",
+        "shelter": "A rectangular house, under thatch or iron.",
+        "courtyard_house": "A house of concrete block under a flat roof (drawn as the flat-roofed house).",
+        "stepped": "Not drawn."
+      },
+      "meshes": {
+        "house": "gabled_house",
+        "shelter": "gabled_house",
+        "courtyard_house": "house"
+      },
+      "streets": "Homesteads of rectangular houses round their yards among the plantain and oil-palm groves; in West Africa's forest towns the compounds of red mud round courtyards along broad streets (Kumasi, Benin City, Ife).",
+      "not_yet_drawn": "The courtyard compounds' impluvia, the Kuba's patterned mat walls, Benin's palace walls, the street villages of the rainforest in two rows.",
+      "references": [
+        "Vansina, J. (1990). Paths in the Rainforests. University of Wisconsin Press.",
+        "Denyer, S. (1978). African Traditional Architecture. Heinemann.",
+        "Swithenbank, M. (1969). Ashanti Fetish Houses. Ghana Universities Press.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press.",
+        "Mornement, A. & Holloway, S. (2007). Corrugated Iron: Building on the Frontier. Frances Lincoln."
+      ]
+    },
+    {
+      "id": "russian-izba",
+      "name": "Russian log houses",
+      "cultures": [],
+      "era_bce": [-900, -2025],
+      "region": "The forest zone of the Rus' lands, the Volga and Siberia, where and from when houses were built there (settlement::steppe)",
+      "climate": "long snowy winters, short warm summers: the taiga and the mixed forest",
+      "materials": {
+        "baked_brick": {
+          "wall": "timber",
+          "roof": "roof_tile",
+          "wall_tint": [0.78, 0.66, 0.54],
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "The log house under sheet or corrugated iron, weathered grey (from 1900); the iron is drawn as the tile texture tinted dark grey."
+        },
+        "mud_brick": {
+          "wall": "timber",
+          "roof": "timber",
+          "wall_tint": [0.78, 0.66, 0.54],
+          "roof_tint": [0.7, 0.66, 0.62],
+          "note": "The log house under a gable of planks or shingles, weathered silver-grey: the north's and the towns'."
+        },
+        "reed": {
+          "wall": "timber",
+          "roof": "thatch",
+          "wall_tint": [0.78, 0.66, 0.54],
+          "roof_tint": [0.92, 0.88, 0.8],
+          "note": "The izba: walls of round pine or spruce logs notched at the corners, under a steep gable of rye-straw thatch, its gable end to the street."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [0.98, 0.96, 0.92],
+          "roof_tint": [0.86, 0.84, 0.82],
+          "note": "Houses, shops and offices of concrete panels or silicate brick under flat roofs (from 1960)."
+        }
+      },
+      "forms": {
+        "house": "A log house under a gable.",
+        "shelter": "The izba, gable end to the street, its yard and barns behind.",
+        "courtyard_house": "A house or shop of concrete or brick under a flat roof (drawn as the flat-roofed house).",
+        "stepped": "Not drawn."
+      },
+      "meshes": {
+        "house": "gabled_house",
+        "shelter": "gabled_house",
+        "courtyard_house": "house"
+      },
+      "streets": "Street villages: the houses in a row along each side of one long street, gable ends to it, the yards, barns and kitchen gardens behind; the wooden towns' houses on their plots inside and round the kremlin or the ostrog.",
+      "not_yet_drawn": "The carved window frames and gable boards, the barns and bathhouses, the fences, the wooden churches and their onion domes, the kremlins' walls.",
+      "references": [
+        "Opolovnikov, A. & Opolovnikova, Y. (1989). The Wooden Architecture of Russia: Houses, Fortifications, Churches. Thames and Hudson.",
+        "Brumfield, W. C. (1993). A History of Russian Architecture. Cambridge University Press.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press.",
+        "Mornement, A. & Holloway, S. (2007). Corrugated Iron: Building on the Frontier. Frances Lincoln."
+      ]
+    },
+    {
+      "id": "east-slavic-khata",
+      "name": "Whitewashed houses of the forest-steppe and steppe",
+      "cultures": [],
+      "era_bce": [-900, -2025],
+      "region": "Ukraine, the Don, the Kuban and the lower Volga, the southern Urals and the Kazakh steppe's settled villages, where and from when houses were built there (settlement::steppe)",
+      "climate": "the forest-steppe and the steppe: hot dry summers, cold winters, little timber",
+      "materials": {
+        "baked_brick": {
+          "wall": "whitewash",
+          "roof": "roof_tile",
+          "wall_tint": [1.0, 0.98, 0.94],
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "The whitewashed house under sheet or corrugated iron, weathered grey (from 1900)."
+        },
+        "mud_brick": {
+          "wall": "whitewash",
+          "roof": "thatch",
+          "wall_tint": [1.0, 0.98, 0.94],
+          "roof_tint": [0.94, 0.9, 0.82],
+          "note": "A town's whitewashed house under thatch or reed."
+        },
+        "reed": {
+          "wall": "whitewash",
+          "roof": "thatch",
+          "wall_tint": [1.0, 0.98, 0.94],
+          "roof_tint": [0.96, 0.92, 0.84],
+          "note": "The khata: walls of wattle and daub or adobe, limewashed white each spring, under a hipped or gabled roof of straw or reed thatch; on the Kazakh steppe the settled villages' adobe houses, whitewashed."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [0.98, 0.96, 0.92],
+          "roof_tint": [0.86, 0.84, 0.82],
+          "note": "Houses, shops and offices of concrete panels or silicate brick under flat roofs (from 1960)."
+        }
+      },
+      "forms": {
+        "house": "A whitewashed house under a gable.",
+        "shelter": "The khata, its long side to the lane behind a cherry orchard and a wattle fence.",
+        "courtyard_house": "A house or shop of concrete or brick under a flat roof (drawn as the flat-roofed house).",
+        "stepped": "Not drawn."
+      },
+      "meshes": {
+        "house": "gabled_house",
+        "shelter": "gabled_house",
+        "courtyard_house": "house"
+      },
+      "streets": "Villages along a river or a balka, the houses on their plots behind wattle fences and orchards; the Cossack stanitsa's broad straight streets; the steppe's settled villages in rows on a grid.",
+      "not_yet_drawn": "The wattle fences and orchards, the painted shutters and blue trim, the wells' sweeps, the windmills.",
+      "references": [
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press.",
+        "Brumfield, W. C. (1993). A History of Russian Architecture. Cambridge University Press.",
+        "O'Rourke, S. (2000). Warriors and Peasants: The Don Cossacks in Late Imperial Russia. Macmillan.",
+        "Mornement, A. & Holloway, S. (2007). Corrugated Iron: Building on the Frontier. Frances Lincoln."
+      ]
     }
   ]
 }

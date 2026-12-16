@@ -216,7 +216,7 @@ Task 17 builds them in this order, after the Indus family of Task 12:
 | Southeast Asia | 4000–1000 BCE | South and Southeast Asian timber on stilts | family | Neolithic houses on piles (Khok Phanom Di, Ban Chiang; Higham 2002). |
 | Southeast Asia | 1000 BCE–500 CE | South and Southeast Asian timber on stilts | family | Dong Son and Funan: timber houses on stilts. |
 | Southeast Asia | 500–1500 CE | South and Southeast Asian timber on stilts | family | Khmer, Srivijaya and Pagan: timber houses on stilts round brick and stone temples. |
-| Southeast Asia | 1500 CE–present | South and Southeast Asian timber on stilts | family | Villages of timber and bamboo on stilts; modern towns from 1950 where the style rules give them. |
+| Southeast Asia | 1500 CE–present | South and Southeast Asian timber on stilts | family | Villages of timber and bamboo on stilts, on the ground in Vietnam's lowlands and Java (`southeast_asia::family_for`); shophouse towns from 1850; modern towns from 1950, present-day from 1970. |
 | Japan | before farming | Pre-farming camps | family | Palaeolithic and early Jōmon foragers. |
 | Japan | 4000–1000 BCE | Pre-farming camps | family | Jōmon pit-house villages (Sannai-Maruyama; Habu 2004). |
 | Japan | 1000 BCE–500 CE | Pre-farming camps | family | Jōmon and Yayoi pit houses with raised granaries, in moated villages (Yoshinogari). |
@@ -287,8 +287,8 @@ Task 17 builds them in this order, after the Indus family of Task 12:
 | Mississippi Valley | 1000 BCE–500 CE | North American longhouse, pueblo and earth lodge | family | Woodland villages; Hopewell. |
 | Mississippi Valley | 500–1500 CE | North American longhouse, pueblo and earth lodge | family | Mississippian towns of wattle and daub round mounds and plazas (Cahokia). |
 | Mississippi Valley | 1500 CE–present | Temperate European timber and thatch | fallback (Oliver 1997) | Colonial farms and towns of timber frame and log; modern towns from 1850. |
-| Madagascar | 500–1500 CE | South and Southeast Asian timber on stilts | fallback (Dewar 1993) | Rectangular houses of timber and plant fibre in the Austronesian manner, some on piles. |
-| Madagascar | 1500 CE–present | South and Southeast Asian timber on stilts | fallback (Dewar 1993) | Merina and Sakalava towns and villages of timber and fibre, later of brick in the highlands. |
+| Madagascar | 500–1500 CE | Malagasy highland earth and timber | family | Rectangular houses of earth, timber and plant fibre under steep thatch; on short piles on the east coast. |
+| Madagascar | 1500 CE–present | Malagasy highland earth and timber | family | Merina and Betsileo houses of earth and timber under thatch, two-storey brick with verandas from 1869; palm houses on piles on the east coast; cob, reed and planks in the west and south. |
 | Taiwan | before farming | Pre-farming camps | family | Palaeolithic foragers (Changbin). |
 | Taiwan | 4000–1000 BCE | South and Southeast Asian timber on stilts | fallback (Bellwood 1997) | Dabenkeng's Austronesian villages of timber houses, some on piles. |
 | Taiwan | 1000 BCE–500 CE | South and Southeast Asian timber on stilts | fallback (Bellwood 1997) | Austronesian villages of timber and thatch; slate houses in the south. |
@@ -398,7 +398,7 @@ Task 17 builds them in this order, after the Indus family of Task 12:
 | Lesser Antilles | 500–1500 CE | Caribbean palm and thatch houses | family | Island villages of palm and thatch. |
 | Lesser Antilles | 1500 CE–present | Mediterranean stone | fallback (Oliver 1997) | Colonial towns after settlement; Kalinago villages retain palm and thatch until local contact. |
 
-284 combinations: 209 with their own family, 75 with a fallback, 0 gaps.
+284 combinations: 211 with their own family, 73 with a fallback, 0 gaps.
 
 ### References
 
@@ -410,7 +410,6 @@ Task 17 builds them in this order, after the Indus family of Task 12:
 - Bickle, P. & Whittle, A. (eds.) (2013). The First Farmers of Central Europe. Oxbow Books.
 - Broodbank, C. (2013). The Making of the Middle Sea. Thames & Hudson.
 - Cooke, R. (2005). Prehistory of Native Americans on the Central American land bridge. Journal of Archaeological Research 13, 129–187.
-- Dewar, R. E. & Wright, H. T. (1993). The culture history of Madagascar. Journal of World Prehistory 7, 417–466.
 - Dillehay, T. D. (2007). Monuments, Empires, and Resistance: The Araucanian Polity and Ritual Narratives. Cambridge University Press.
 - Edwards, D. N. (2004). The Nubian Past: An Archaeology of the Sudan. Routledge.
 - Evans, S. T. (2013). Ancient Mexico and Central America: Archaeology and Culture History (3rd ed.). Thames & Hudson.

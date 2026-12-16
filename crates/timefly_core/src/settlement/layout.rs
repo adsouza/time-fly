@@ -542,8 +542,67 @@ fn grid_for(site: &Site) -> Grid {
             rows_only: true,
             ..village_grid()
         },
+        Style::Malagasy => malagasy_grid(site, town),
+        Style::Kampong => kampong_grid(town),
         _ if town => town_grid(),
         _ => village_grid(),
+    }
+}
+
+/// Madagascar's grid ([`Style::Malagasy`]): gabled houses each on its own plot, gardens
+/// between, along lanes; in the highlands tall houses of two storeys all turned north–south
+/// with the door to the west, on the coasts low houses of one storey along the shore or the
+/// river.
+fn malagasy_grid(site: &Site, town: bool) -> Grid {
+    let base = Grid {
+        form: FORM_HOUSE,
+        material: MATERIAL_MUD_BRICK,
+        block_turn: 0.04,
+        empty_share: 0.12,
+        rows_only: !town,
+        cross_in_gap: town,
+        ..village_grid()
+    };
+    if super::madagascar::highland(site) {
+        Grid {
+            plot_m: [14.0, 12.0],
+            street_m: if town { 5.0 } else { 3.0 },
+            fixed_yaw: Some((super::madagascar::HIGHLAND_YAW, 0.1)),
+            fill: [0.55, 0.72],
+            fill_v: [0.45, 0.58],
+            height_m: if town { [7.0, 9.5] } else { [5.5, 8.0] },
+            ..base
+        }
+    } else {
+        Grid {
+            plot_m: [15.0, 13.0],
+            street_m: if town { 5.0 } else { 3.0 },
+            fill: [0.45, 0.6],
+            fill_v: [0.4, 0.55],
+            height_m: if town { [4.0, 6.5] } else { [3.5, 5.0] },
+            ..base
+        }
+    }
+}
+
+/// Southeast Asia's grid ([`Style::Kampong`]): houses each on its own plot among gardens and
+/// fruit trees along lanes, the rows along the river, canal or shore nearby; a town's plots
+/// are narrower toward its centre's shophouses (`southeast_asia::mix`).
+fn kampong_grid(town: bool) -> Grid {
+    Grid {
+        plot_m: if town { [12.0, 16.0] } else { [16.0, 14.0] },
+        street_m: if town { 6.0 } else { 3.0 },
+        max_yaw: 25f64.to_radians(),
+        fill: [0.45, 0.62],
+        fill_v: [0.4, 0.55],
+        height_m: if town { [5.0, 7.5] } else { [4.0, 6.0] },
+        form: FORM_HOUSE,
+        material: MATERIAL_MUD_BRICK,
+        block_turn: 0.04,
+        empty_share: 0.1,
+        rows_only: !town,
+        cross_in_gap: town,
+        ..village_grid()
     }
 }
 
@@ -777,6 +836,9 @@ pub fn layout(site: &Site) -> Layout {
     }
     if matches!(site.style, Style::Ring | Style::Spheres) {
         return ring(site);
+    }
+    if site.style == Style::Homesteads {
+        return super::africa::homesteads(site);
     }
     if site.style == Style::TempleTown && site.tier >= Tier::MarketTown {
         return super::temple_town::layout(site);

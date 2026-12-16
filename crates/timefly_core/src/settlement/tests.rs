@@ -454,6 +454,9 @@ fn styles() -> impl Strategy<Value = Style> {
         Just(Style::Spheres),
         Just(Style::Terraces),
         Just(Style::TempleTown),
+        Just(Style::Malagasy),
+        Just(Style::Kampong),
+        Just(Style::Homesteads),
     ]
 }
 
@@ -4865,4 +4868,347 @@ fn ohm_index_finds_both_sides_of_the_antimeridian() {
             }
         }
     }
+}
+
+/// The owner's Ambositra bug shot (2026-12-16): a present-day highland town of Madagascar was
+/// a grid of identical courtyard blocks. It is now Malagasy: houses on their own plots, turned
+/// north–south with the door to the west, brick under tile or iron with a few concrete ones,
+/// and in 1857 earth and timber under thatch.
+#[test]
+fn madagascar_builds_its_own_houses_not_courtyard_blocks() {
+    use super::architecture::regional_layout;
+    use super::layout::{
+        MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MATERIAL_REED,
+    };
+    use super::madagascar::{BRICK_FAMILY, HIGHLAND_FAMILY, HIGHLAND_YAW};
+    let shot = latlon_to_geo(-20.411, 47.181);
+    for tier in [Tier::Village, Tier::Town] {
+        for year in [1026, 1857, 1929, 2026] {
+            assert_eq!(
+                style_at(shot, YearsBp::of_year(year), tier),
+                Style::Malagasy,
+                "{tier:?} {year}"
+            );
+        }
+    }
+    let family =
+        |year| coverage::family_at(shot, YearsBp::of_year(year), Tier::Town, Style::Malagasy);
+    assert_eq!(family(1857), HIGHLAND_FAMILY);
+    assert_eq!(family(2026), BRICK_FAMILY);
+    let mut site = a_site(Tier::Town, 7, 240, false);
+    site.centre = geo_to_render(shot);
+    site.style = Style::Malagasy;
+    let count = |l: &Layout, form, material| {
+        l.buildings
+            .iter()
+            .filter(|b| b.form == form && b.material == material)
+            .count()
+    };
+    let now = regional_layout(&site, YearsBp(0.0));
+    assert_eq!(now.buildings.len(), 240);
+    for b in &now.buildings {
+        let turn = (b.footprint.yaw - HIGHLAND_YAW).abs();
+        assert!(turn < 0.2, "{turn}");
+        // Courtyard houses only as concrete (drawn as flat-roofed blocks).
+        if b.form == FORM_COURTYARD_HOUSE {
+            assert_eq!(b.material, MATERIAL_MONUMENT);
+        }
+    }
+    let brick = count(&now, FORM_HOUSE, MATERIAL_BAKED_BRICK);
+    let iron = count(&now, FORM_HOUSE, MATERIAL_REED);
+    let concrete = count(&now, FORM_COURTYARD_HOUSE, MATERIAL_MONUMENT);
+    assert!(
+        brick > 50 && iron > 60 && (20..60).contains(&concrete),
+        "{brick} {iron} {concrete}"
+    );
+    // The concrete stands in the centre, round the market: every concrete block is nearer
+    // the centre than any brick or iron house.
+    let reach = |b: &super::layout::Building| b.footprint.centre[0].hypot(b.footprint.centre[1]);
+    let concrete_far = now
+        .buildings
+        .iter()
+        .filter(|b| b.material == MATERIAL_MONUMENT)
+        .map(reach)
+        .fold(0.0, f64::max);
+    let houses_near = now
+        .buildings
+        .iter()
+        .filter(|b| b.form == FORM_HOUSE)
+        .map(reach)
+        .fold(f64::INFINITY, f64::min);
+    assert!(concrete_far <= houses_near, "{concrete_far} {houses_near}");
+    let then = regional_layout(&site, YearsBp::of_year(1857));
+    assert_eq!(count(&then, FORM_COURTYARD_HOUSE, MATERIAL_MONUMENT), 0);
+    assert_eq!(count(&then, FORM_HOUSE, MATERIAL_REED), 0);
+    let earth = count(&then, FORM_HOUSE, MATERIAL_MUD_BRICK);
+    assert!(earth > 120, "{earth}");
+    // The east coast's villages turn with the shore, not north–south.
+    site.centre = geo_to_render(latlon_to_geo(-18.15, 49.40));
+    site.setting = Setting {
+        axis_yaw: Some(0.3),
+        stretch: 1.5,
+    };
+    site.tier = Tier::Village;
+    let coast = layout(&site);
+    assert!(
+        coast
+            .buildings
+            .iter()
+            .all(|b| (b.footprint.yaw - HIGHLAND_YAW).abs() > 0.5)
+    );
+}
+
+/// Southeast Asia's towns fell back to the grid of Harappan courtyard blocks at every date to
+/// the present (owner's ruling, 2026-12-16: fix every such region). Its houses now stand each on
+/// its own plot, on piles or on the ground; its towns gain shophouses from 1850 and are modern
+/// from 1950.
+#[test]
+fn southeast_asia_builds_kampongs_and_shophouses_not_courtyard_blocks() {
+    use super::architecture::regional_layout;
+    use super::layout::{MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK, MATERIAL_REED};
+    use super::southeast_asia::{GROUND_TOWN_FAMILY, PILES_FAMILY, TOWN_FAMILY};
+    let places = [
+        (13.75, 100.50), // Bangkok
+        (16.87, 96.20),  // Rangoon
+        (21.03, 105.85), // Hanoi
+        (-7.80, 110.36), // Yogyakarta
+        (14.60, 120.98), // Manila
+        (2.19, 102.25),  // Malacca
+        (-0.95, 100.35), // Padang
+    ];
+    for (lat, lon) in places {
+        let here = latlon_to_geo(lat, lon);
+        for tier in [Tier::Village, Tier::Town] {
+            for year in [1026, 1526, 1776, 1857, 1929, 1991, 2026] {
+                let style = style_at(here, YearsBp::of_year(year), tier);
+                assert_ne!(style, Style::Grid, "{lat},{lon} {tier:?} {year}");
+            }
+        }
+        assert!(matches!(
+            style_at(here, YearsBp::of_year(2026), Tier::Town),
+            Style::Modern | Style::Metro
+        ));
+    }
+    let bangkok = latlon_to_geo(13.75, 100.5);
+    let family =
+        |geo, year| coverage::family_at(geo, YearsBp::of_year(year), Tier::Town, Style::Kampong);
+    assert_eq!(family(bangkok, 1776), PILES_FAMILY);
+    assert_eq!(family(bangkok, 1857), TOWN_FAMILY);
+    assert_eq!(
+        family(latlon_to_geo(21.03, 105.85), 1929),
+        GROUND_TOWN_FAMILY
+    );
+    let mut site = a_site(Tier::Town, 11, 240, false);
+    site.centre = geo_to_render(bangkok);
+    site.style = Style::Kampong;
+    let count = |l: &Layout, form, material| {
+        l.buildings
+            .iter()
+            .filter(|b| b.form == form && b.material == material)
+            .count()
+    };
+    let at = |year| regional_layout(&site, YearsBp::of_year(year));
+    for year in [1526, 1776, 1857, 1929] {
+        let l = at(year);
+        assert_eq!(l.buildings.len(), 240);
+        assert!(
+            l.buildings.iter().all(|b| b.form != FORM_COURTYARD_HOUSE),
+            "{year}"
+        );
+    }
+    // Before 1850: houses on piles, a few of planks under tile; no shophouses or iron.
+    let old = at(1776);
+    assert_eq!(count(&old, FORM_SHELTER, MATERIAL_BAKED_BRICK), 0);
+    assert_eq!(count(&old, FORM_HOUSE, MATERIAL_REED), 0);
+    assert!(count(&old, FORM_HOUSE, MATERIAL_BAKED_BRICK) > 40);
+    // 1857: the centre is shophouses; 1929: iron on the houses beyond.
+    let shophouses = count(&at(1857), FORM_SHELTER, MATERIAL_BAKED_BRICK);
+    assert!((90..130).contains(&shophouses), "{shophouses}");
+    let later = at(1929);
+    assert!(count(&later, FORM_HOUSE, MATERIAL_REED) > 30);
+    assert!(count(&later, FORM_HOUSE, MATERIAL_MUD_BRICK) > 30);
+}
+
+/// Africa south of the Sahara fell back to the grid of Harappan courtyard blocks for its towns
+/// and to rows of plots for its villages (owner's ruling, 2026-12-16: fix every such region).
+/// Its sites are now homesteads of round houses and a granary round a yard; square houses and
+/// iron come in from 1900; the towns of West Africa and the Sahel are modern from 1950.
+#[test]
+fn africa_builds_homesteads_not_courtyard_blocks() {
+    use super::africa::{ETHIOPIAN_FAMILY, FOREST_FAMILY, ROUND_FAMILY};
+    use super::architecture::regional_layout;
+    use super::layout::{MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MATERIAL_REED};
+    let places = [
+        (0.31, 32.58),  // Kampala (Buganda)
+        (9.03, 38.74),  // Addis Ababa
+        (12.61, 37.47), // Gondar
+        (-6.27, 14.25), // Mbanza Kongo
+        (-8.9, 25.0),   // the Luba heartland
+        (-28.5, 31.0),  // Zululand
+        (-17.8, 31.05), // Harare
+        (6.69, -1.62),  // Kumasi
+        (12.0, 8.5),    // Kano
+        (13.51, 2.11),  // Niamey
+        (12.65, -8.0),  // Bamako
+    ];
+    for (lat, lon) in places {
+        let here = latlon_to_geo(lat, lon);
+        for tier in [Tier::Village, Tier::Town] {
+            for year in [1, 1026, 1526, 1776, 1857, 1929, 1991, 2026] {
+                let style = style_at(here, YearsBp::of_year(year), tier);
+                assert_ne!(style, Style::Grid, "{lat},{lon} {tier:?} {year}");
+            }
+        }
+        assert!(
+            matches!(
+                style_at(here, YearsBp::of_year(2026), Tier::Town),
+                Style::Modern | Style::Metro
+            ),
+            "{lat},{lon}"
+        );
+    }
+    let kampala = latlon_to_geo(0.31, 32.58);
+    let family = |geo, year| {
+        coverage::family_at(
+            geo,
+            YearsBp::of_year(year),
+            Tier::Village,
+            Style::Homesteads,
+        )
+    };
+    assert_eq!(family(kampala, 1857), ROUND_FAMILY);
+    assert_eq!(family(latlon_to_geo(9.03, 38.74), 1857), ETHIOPIAN_FAMILY);
+    assert_eq!(family(latlon_to_geo(-6.27, 14.25), 1776), FOREST_FAMILY);
+    let mut site = a_site(Tier::Town, 5, 240, false);
+    site.centre = geo_to_render(kampala);
+    site.style = Style::Homesteads;
+    let count = |l: &Layout, form, material| {
+        l.buildings
+            .iter()
+            .filter(|b| b.form == form && b.material == material)
+            .count()
+    };
+    let at = |year| regional_layout(&site, YearsBp::of_year(year));
+    let old = at(1857);
+    assert_eq!(old.buildings.len(), 240);
+    assert!(
+        old.buildings.iter().all(|b| b.form == FORM_HOUSE),
+        "1857: round houses only"
+    );
+    // Every homestead has its granary: small round houses.
+    let granaries = old
+        .buildings
+        .iter()
+        .filter(|b| b.footprint.half[0] < 1.5)
+        .count();
+    assert!((40..90).contains(&granaries), "{granaries}");
+    let later = at(1929);
+    assert!(count(&later, FORM_SHELTER, MATERIAL_REED) > 30);
+    assert!(count(&later, FORM_HOUSE, MATERIAL_MUD_BRICK) > 60);
+    assert_eq!(count(&later, FORM_COURTYARD_HOUSE, MATERIAL_MONUMENT), 0);
+    site.tier = Tier::Village;
+    let now = regional_layout(&site, YearsBp::of_year(2026));
+    assert!(count(&now, FORM_COURTYARD_HOUSE, MATERIAL_MONUMENT) > 0);
+    assert!(
+        now.buildings
+            .iter()
+            .all(|b| b.form != FORM_COURTYARD_HOUSE || b.material == MATERIAL_MONUMENT)
+    );
+}
+
+/// The steppe region, from the Don over the Volga and southern Siberia to Manchuria, drew its
+/// every site as a grid of courtyard blocks in the yurt family, to the present (Novosibirsk,
+/// Kazan); the taiga's Russian towns the same in the timber family (owner's ruling,
+/// 2026-12-16). Now herders camp in rings of yurts; Russian, Ukrainian and Volga villages are
+/// street villages of log or whitewashed houses from when they were built; towns are modern
+/// from 1950.
+#[test]
+fn the_steppe_and_russia_build_villages_and_yurt_camps_not_courtyard_blocks() {
+    use super::architecture::regional_layout;
+    use super::layout::{MATERIAL_BAKED_BRICK, MATERIAL_REED};
+    use super::steppe::{IZBA_FAMILY, KHATA_FAMILY, YURT_FAMILY};
+    let places = [
+        (55.8, 49.1),   // Kazan
+        (48.7, 44.5),   // Volgograd
+        (51.77, 55.1),  // Orenburg
+        (54.98, 73.37), // Omsk
+        (55.0, 82.9),   // Novosibirsk
+        (52.3, 104.3),  // Irkutsk
+        (62.0, 129.7),  // Yakutsk
+        (58.0, 56.25),  // Perm
+        (51.17, 71.4),  // Astana
+        (43.25, 76.9),  // Almaty
+        (47.9, 106.9),  // Ulaanbaatar
+    ];
+    for (lat, lon) in places {
+        let here = latlon_to_geo(lat, lon);
+        for tier in [Tier::Village, Tier::Town] {
+            for year in [1, 1026, 1526, 1776, 1857, 1929, 1991, 2026] {
+                let style = style_at(here, YearsBp::of_year(year), tier);
+                assert_ne!(style, Style::Grid, "{lat},{lon} {tier:?} {year}");
+            }
+        }
+        assert!(
+            matches!(
+                style_at(here, YearsBp::of_year(2026), Tier::Town),
+                Style::Modern | Style::Metro
+            ),
+            "{lat},{lon}"
+        );
+    }
+    let novosibirsk = latlon_to_geo(55.0, 82.9);
+    let at = |geo, year, tier| {
+        let age = YearsBp::of_year(year);
+        let style = style_at(geo, age, tier);
+        (style, coverage::family_at(geo, age, tier, style))
+    };
+    assert_eq!(
+        at(novosibirsk, 1526, Tier::Village),
+        (Style::Ring, YURT_FAMILY)
+    );
+    assert_eq!(
+        at(novosibirsk, 1857, Tier::Village),
+        (Style::Medieval, IZBA_FAMILY)
+    );
+    assert_eq!(
+        at(novosibirsk, 1929, Tier::Town),
+        (Style::Medieval, IZBA_FAMILY)
+    );
+    let volgograd = latlon_to_geo(48.7, 44.5);
+    assert_eq!(
+        at(volgograd, 1776, Tier::Village),
+        (Style::Medieval, KHATA_FAMILY)
+    );
+    let ulaanbaatar = latlon_to_geo(47.9, 106.9);
+    assert_eq!(at(ulaanbaatar, 2026, Tier::Village).1, YURT_FAMILY);
+    // Moscow's villages keep their style and take the log family.
+    let moscow = latlon_to_geo(55.75, 37.6);
+    assert_eq!(
+        at(moscow, 1857, Tier::Village),
+        (Style::Medieval, IZBA_FAMILY)
+    );
+    // Iron comes onto the roofs from 1900.
+    let mut site = a_site(Tier::Village, 9, 60, false);
+    site.centre = geo_to_render(novosibirsk);
+    site.style = Style::Medieval;
+    let iron = |year| {
+        regional_layout(&site, YearsBp::of_year(year))
+            .buildings
+            .iter()
+            .filter(|b| b.form == FORM_SHELTER && b.material == MATERIAL_BAKED_BRICK)
+            .count()
+    };
+    assert_eq!(iron(1857), 0);
+    assert!(
+        iron(1929) > 5 && iron(2026) > iron(1929),
+        "{} {}",
+        iron(1929),
+        iron(2026)
+    );
+    let thatched = regional_layout(&site, YearsBp::of_year(1857))
+        .buildings
+        .iter()
+        .filter(|b| b.material == MATERIAL_REED)
+        .count();
+    assert!(thatched > 30, "{thatched}");
 }

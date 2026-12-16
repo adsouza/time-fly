@@ -178,6 +178,33 @@ pub const KIT_FAMILIES: &[(&str, &str)] = &[
     ("chibchan", "Chibchan stone, cane and thatch"),
     ("metro", "Present-day towns"),
     ("metro-dense", "Present-day dense cities"),
+    ("malagasy-highland", "Malagasy highland earth and timber"),
+    ("malagasy-highland-brick", "Malagasy highland brick"),
+    ("malagasy-east", "Malagasy east coast palm on piles"),
+    ("malagasy-west", "Malagasy west and south cob and planks"),
+    (
+        "southeast-asian-ground",
+        "Southeast Asian houses on the ground",
+    ),
+    (
+        "southeast-asian-town",
+        "Southeast Asian shophouse towns on piles",
+    ),
+    (
+        "southeast-asian-town-ground",
+        "Southeast Asian shophouse towns on the ground",
+    ),
+    ("african-homestead", "African homesteads of round houses"),
+    ("ethiopian-highland", "Ethiopian highland tukuls"),
+    (
+        "african-forest",
+        "African forest houses under gabled thatch",
+    ),
+    ("russian-izba", "Russian log houses"),
+    (
+        "east-slavic-khata",
+        "Whitewashed houses of the forest-steppe and steppe",
+    ),
     (
         "eastern-woodlands",
         "Eastern Woodlands bark longhouses and wigwams",
@@ -367,6 +394,10 @@ pub fn family_at(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'stati
         };
     }
     let row = super::south_asia::family_for(row_family(geo, age), geo, age);
+    let row = super::madagascar::family_for(row, geo, age);
+    let row = super::southeast_asia::family_for(row, geo, age);
+    let row = super::africa::family_for(row, geo);
+    let row = super::steppe::family_for(row, geo, age);
     if let Some(native) = super::contact::native_family(geo, age, row) {
         return native;
     }
@@ -467,7 +498,6 @@ const STEINHARDT: &str =
     "Steinhardt, N. S. (1990). Chinese Imperial City Planning. University of Hawai'i Press.";
 const NELSON: &str = "Nelson, S. M. (1993). The Archaeology of Korea. Cambridge University Press.";
 const BELLWOOD: &str = "Bellwood, P. (1997). Prehistory of the Indo-Malaysian Archipelago (rev. ed.). University of Hawai'i Press.";
-const DEWAR: &str = "Dewar, R. E. & Wright, H. T. (1993). The culture history of Madagascar. Journal of World Prehistory 7, 417–466.";
 const ROUSE: &str = "Rouse, I. (1992). The Tainos: Rise and Decline of the People Who Greeted Columbus. Yale University Press.";
 const HORTON: &str = "Horton, M. & Middleton, J. (2000). The Swahili: The Social Landscape of a Mercantile Society. Blackwell.";
 const DILLEHAY: &str = "Dillehay, T. D. (2007). Monuments, Empires, and Resistance: The Araucanian Polity and Ritual Narratives. Cambridge University Press.";
@@ -1183,7 +1213,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         "southeast-asia",
         Ce1500,
         "asian-stilts",
-        "Villages of timber and bamboo on stilts; modern towns from 1950 where the style rules give them."
+        "Villages of timber and bamboo on stilts, on the ground in Vietnam's lowlands and Java (`southeast_asia::family_for`); shophouse towns from 1850; modern towns from 1950, present-day from 1970."
     ),
     // Japan.
     fam!(
@@ -1680,20 +1710,19 @@ pub const COVERAGE: &[CoverageRow] = &[
         OLIVER,
         "Colonial farms and towns of timber frame and log; modern towns from 1850."
     ),
-    // Madagascar.
-    fallback!(
+    // Madagascar: the highlands' family, which `madagascar::family_for` turns to the east
+    // coast's and the west's by zone and to brick in the highlands from 1869.
+    fam!(
         "madagascar",
         Ce500,
-        "asian-stilts",
-        DEWAR,
-        "Rectangular houses of timber and plant fibre in the Austronesian manner, some on piles."
+        "malagasy-highland",
+        "Rectangular houses of earth, timber and plant fibre under steep thatch; on short piles on the east coast."
     ),
-    fallback!(
+    fam!(
         "madagascar",
         Ce1500,
-        "asian-stilts",
-        DEWAR,
-        "Merina and Sakalava towns and villages of timber and fibre, later of brick in the highlands."
+        "malagasy-highland",
+        "Merina and Betsileo houses of earth and timber under thatch, two-storey brick with verandas from 1869; palm houses on piles on the east coast; cob, reed and planks in the west and south."
     ),
     // Taiwan.
     fam!(
@@ -2710,7 +2739,7 @@ mod tests {
     #[test]
     fn a_short_citation_is_surname_and_year() {
         assert_eq!(short_cite(OLIVER), "Oliver 1997");
-        assert_eq!(short_cite(DEWAR), "Dewar 1993");
+        assert_eq!(short_cite(BELLWOOD), "Bellwood 1997");
     }
 
     #[test]

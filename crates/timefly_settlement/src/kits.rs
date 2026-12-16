@@ -914,6 +914,171 @@ mod tests {
         assert_eq!(sv.era_bce, (1000.0, -1858.0));
     }
 
+    /// Madagascar (the owner's Ambositra shot, 2026-12-16): no family draws a courtyard block;
+    /// the highlands' houses are earth or timber under thatch before 1869 and the brick veranda
+    /// house after, under tile or iron (the tile greyed); the east coast's on piles.
+    #[test]
+    fn madagascar_builds_its_own_houses() {
+        use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER};
+        use timefly_core::settlement::madagascar::{
+            BRICK_FAMILY, EAST_FAMILY, HIGHLAND_FAMILY, WEST_FAMILY,
+        };
+        let t = shipped_kits();
+        let family = |id| t.family(t.kits.for_family(id));
+        for id in [HIGHLAND_FAMILY, BRICK_FAMILY, EAST_FAMILY, WEST_FAMILY] {
+            let f = family(id);
+            assert_eq!(f.id, id);
+            for c in Climate::ALL {
+                let mesh = crate::meshes::MESHES[usize::from(f.mesh(FORM_COURTYARD_HOUSE, c))];
+                assert_ne!(mesh, "courtyard_house", "{id}");
+            }
+        }
+        let mesh =
+            |id, form| crate::meshes::MESHES[usize::from(family(id).mesh(form, Climate::Warm))];
+        assert_eq!(mesh(HIGHLAND_FAMILY, FORM_HOUSE), "thatched_house");
+        assert_eq!(mesh(BRICK_FAMILY, FORM_HOUSE), "veranda_house");
+        assert_eq!(mesh(BRICK_FAMILY, FORM_COURTYARD_HOUSE), "house");
+        assert_eq!(mesh(EAST_FAMILY, FORM_HOUSE), "stilt_house");
+        assert_eq!(mesh(WEST_FAMILY, FORM_SHELTER), "stilt_house");
+        let surfaces = |id, m| {
+            let m = family(id).material(m);
+            (m.wall, m.roof)
+        };
+        assert_eq!(
+            surfaces(HIGHLAND_FAMILY, MATERIAL_MUD_BRICK),
+            (Surface::MudPlaster, Surface::Thatch)
+        );
+        assert_eq!(
+            surfaces(BRICK_FAMILY, MATERIAL_BAKED_BRICK),
+            (Surface::BakedBrick, Surface::RoofTile)
+        );
+        assert_eq!(
+            surfaces(EAST_FAMILY, MATERIAL_MUD_BRICK),
+            (Surface::Reed, Surface::Thatch)
+        );
+        for id in [BRICK_FAMILY, EAST_FAMILY, WEST_FAMILY] {
+            assert_eq!(
+                surfaces(id, MATERIAL_MONUMENT),
+                (Surface::Whitewash, Surface::Whitewash)
+            );
+            // The iron reads grey, as South Asia's does.
+            let iron = family(id).material(MATERIAL_REED);
+            assert_eq!(iron.roof, Surface::RoofTile);
+            let grey = crate::textures::mean_linear(Surface::RoofTile, iron.roof_tint);
+            let srgb = |c: f32| 255.0 * bevy_color::Color::linear_rgb(c, c, c).to_srgba().red;
+            let rgb = [srgb(grey.x), srgb(grey.y), srgb(grey.z)];
+            assert!(
+                rgb.iter().all(|&c| (c - rgb[0]).abs() < 12.0),
+                "{id} {rgb:?}"
+            );
+        }
+    }
+
+    /// Southeast Asia's families draw no courtyard blocks: houses on piles or the ground,
+    /// shophouses of plastered brick under tile, iron that reads grey.
+    #[test]
+    fn southeast_asia_builds_its_own_houses() {
+        use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER};
+        use timefly_core::settlement::southeast_asia::{
+            GROUND_FAMILY, GROUND_TOWN_FAMILY, TOWN_FAMILY,
+        };
+        let t = shipped_kits();
+        let family = |id| t.family(t.kits.for_family(id));
+        let mesh =
+            |id, form| crate::meshes::MESHES[usize::from(family(id).mesh(form, Climate::Warm))];
+        for id in [GROUND_FAMILY, TOWN_FAMILY, GROUND_TOWN_FAMILY] {
+            assert_eq!(family(id).id, id);
+            assert_ne!(mesh(id, FORM_COURTYARD_HOUSE), "courtyard_house", "{id}");
+        }
+        assert_eq!(mesh(GROUND_FAMILY, FORM_HOUSE), "thatched_house");
+        assert_eq!(mesh(TOWN_FAMILY, FORM_HOUSE), "stilt_house");
+        assert_eq!(mesh(GROUND_TOWN_FAMILY, FORM_HOUSE), "thatched_house");
+        for id in [TOWN_FAMILY, GROUND_TOWN_FAMILY] {
+            assert_eq!(mesh(id, FORM_SHELTER), "gabled_house");
+            let shop = family(id).material(MATERIAL_BAKED_BRICK);
+            assert_eq!(
+                (shop.wall, shop.roof),
+                (Surface::Whitewash, Surface::RoofTile)
+            );
+            let iron = family(id).material(MATERIAL_REED);
+            assert_eq!(iron.roof, Surface::RoofTile);
+            let grey = crate::textures::mean_linear(Surface::RoofTile, iron.roof_tint);
+            let srgb = |c: f32| 255.0 * bevy_color::Color::linear_rgb(c, c, c).to_srgba().red;
+            let rgb = [srgb(grey.x), srgb(grey.y), srgb(grey.z)];
+            assert!(
+                rgb.iter().all(|&c| (c - rgb[0]).abs() < 12.0),
+                "{id} {rgb:?}"
+            );
+        }
+    }
+
+    /// Africa's families draw no courtyard blocks: round houses (rectangular in the forest),
+    /// square houses under iron that reads grey, the Ethiopian better tukul of stone.
+    #[test]
+    fn africa_builds_its_own_houses() {
+        use timefly_core::settlement::africa::{ETHIOPIAN_FAMILY, FOREST_FAMILY, ROUND_FAMILY};
+        use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER};
+        let t = shipped_kits();
+        let family = |id| t.family(t.kits.for_family(id));
+        let mesh =
+            |id, form| crate::meshes::MESHES[usize::from(family(id).mesh(form, Climate::Warm))];
+        for id in [ROUND_FAMILY, ETHIOPIAN_FAMILY, FOREST_FAMILY] {
+            assert_eq!(family(id).id, id);
+            assert_eq!(mesh(id, FORM_COURTYARD_HOUSE), "house", "{id}");
+            assert_eq!(mesh(id, FORM_SHELTER), "gabled_house", "{id}");
+            let iron = family(id).material(MATERIAL_REED);
+            assert_eq!(iron.roof, Surface::RoofTile);
+            let grey = crate::textures::mean_linear(Surface::RoofTile, iron.roof_tint);
+            let srgb = |c: f32| 255.0 * bevy_color::Color::linear_rgb(c, c, c).to_srgba().red;
+            let rgb = [srgb(grey.x), srgb(grey.y), srgb(grey.z)];
+            assert!(
+                rgb.iter().all(|&c| (c - rgb[0]).abs() < 12.0),
+                "{id} {rgb:?}"
+            );
+        }
+        assert_eq!(mesh(ROUND_FAMILY, FORM_HOUSE), "round_house");
+        assert_eq!(mesh(ETHIOPIAN_FAMILY, FORM_HOUSE), "round_house");
+        assert_eq!(mesh(FOREST_FAMILY, FORM_HOUSE), "gabled_house");
+        assert_eq!(
+            family(ETHIOPIAN_FAMILY).material(MATERIAL_BAKED_BRICK).wall,
+            Surface::Stone
+        );
+    }
+
+    /// The steppe's and Russia's families: gabled log or whitewashed houses, iron that reads
+    /// grey, no courtyard blocks.
+    #[test]
+    fn russia_builds_log_and_whitewashed_houses() {
+        use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_SHELTER};
+        use timefly_core::settlement::steppe::{IZBA_FAMILY, KHATA_FAMILY};
+        let t = shipped_kits();
+        let family = |id| t.family(t.kits.for_family(id));
+        let mesh =
+            |id, form| crate::meshes::MESHES[usize::from(family(id).mesh(form, Climate::Cold))];
+        for id in [IZBA_FAMILY, KHATA_FAMILY] {
+            assert_eq!(family(id).id, id);
+            assert_eq!(mesh(id, FORM_SHELTER), "gabled_house", "{id}");
+            assert_eq!(mesh(id, FORM_COURTYARD_HOUSE), "house", "{id}");
+            let iron = family(id).material(MATERIAL_BAKED_BRICK);
+            assert_eq!(iron.roof, Surface::RoofTile);
+            let grey = crate::textures::mean_linear(Surface::RoofTile, iron.roof_tint);
+            let srgb = |c: f32| 255.0 * bevy_color::Color::linear_rgb(c, c, c).to_srgba().red;
+            let rgb = [srgb(grey.x), srgb(grey.y), srgb(grey.z)];
+            assert!(
+                rgb.iter().all(|&c| (c - rgb[0]).abs() < 12.0),
+                "{id} {rgb:?}"
+            );
+        }
+        assert_eq!(
+            family(IZBA_FAMILY).material(MATERIAL_REED).wall,
+            Surface::Timber
+        );
+        assert_eq!(
+            family(KHATA_FAMILY).material(MATERIAL_REED).wall,
+            Surface::Whitewash
+        );
+    }
+
     /// Every family the coverage table names is built (Task 17 complete).
     #[test]
     fn every_coverage_family_is_built() {

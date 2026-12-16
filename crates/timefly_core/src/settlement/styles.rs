@@ -64,6 +64,9 @@
 //! - **Terraces:** the Tairona towns of the Sierra Nevada de Santa Marta, round houses on
 //!   terraces walled in stone along the slopes, joined by stone paths and stairs (Ciudad
 //!   Perdida, Pueblito: Reichel-Dolmatoff 1951; Oyuela-Caycedo 1986).
+//! - **Malagasy:** gabled houses on their own plots along lanes, in the highlands all turned
+//!   north–south with the door to the west (Kus & Raharijaona 2000; Acquier 1997), all of
+//!   Madagascar's sites ([`REGION_ERA_STYLES`], [`super::madagascar`]).
 //! - **Temple towns:** the Cholas' and Vijayanagara's towns round their temple, rings of car
 //!   streets lined with row houses round its court and the axial streets out from its gates
 //!   (Madurai, Srirangam, Kanchipuram; Michell 1993; [`super::temple_town`]).
@@ -216,6 +219,9 @@ pub const CULTURE_STYLES: &[(&str, Style)] = &[
     ("Al-Andalus", Style::Medina),
     ("Pueblo peoples", Style::Packed),
     ("Thirteen Colonies", Style::Colonial),
+    // Cape Town, Stellenbosch and Graaff-Reinet: gabled Cape Dutch houses on lots along
+    // grid streets round the church (Fransen & Cook 1980).
+    ("Cape Colony", Style::Colonial),
     ("Postclassic Maya", Style::Plaza),
     ("Aztecs", Style::Plaza),
     ("Nahua towns", Style::Plaza),
@@ -251,7 +257,7 @@ pub const METRO_FROM: f64 = 56.0;
 ///   1850 (brick row houses filled Boston, New York, Philadelphia, Baltimore and the river
 ///   towns by then; Jackson 1985), the North American West, Australia and New Zealand from
 ///   1880, Latin America, the Near East, China, Japan and Korea, India, East, Central,
-///   Southern and Great Lakes Africa, and Russia east of the Urals from 1950.
+///   Southern and Great Lakes Africa, Russia east of the Urals and Southeast Asia from 1950.
 /// - **Colonial** grids round a square: the Spanish Americas from 1521 (the Laws of the Indies
 ///   codified their plan), Panama from 1519, the Río de la Plata from Asunción (1537) and the
 ///   Sierra Nevada de Santa Marta from the Tairona's conquest (about 1600),
@@ -263,6 +269,9 @@ pub const METRO_FROM: f64 = 56.0;
 /// - **Wards** in China from the Song (960) until the modern blocks: Yuan Dadu, Ming and Qing
 ///   Beijing, Xi'an and the provincial capitals kept the walled, compass-square plan with the
 ///   palace or yamen to the north (the Yuan, Ming and Qing rows are wards too).
+/// - **Malagasy** in Madagascar at every date, its towns too: the island never built courtyard
+///   blocks or the modern blocks' terraces, and its towns are still mostly brick and timber
+///   houses on their own plots (the owner's ruling, 2026-12-16; [`super::madagascar`]).
 pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("al-andalus", METRO_FROM, true, Style::Metro),
     ("frangistan", METRO_FROM, true, Style::Metro),
@@ -294,11 +303,17 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("great-lakes", METRO_FROM, true, Style::Metro),
     ("ethiopian-highlands", METRO_FROM, true, Style::Metro),
     ("central-africa", METRO_FROM, true, Style::Metro),
+    ("west-africa", METRO_FROM, true, Style::Metro),
+    ("sahel", METRO_FROM, true, Style::Metro),
+    ("western-sahel", METRO_FROM, true, Style::Metro),
+    ("nilo-saharan", METRO_FROM, true, Style::Metro),
+    ("steppes", METRO_FROM, true, Style::Metro),
     ("southern-cone", METRO_FROM, true, Style::Metro),
     ("isthmus", METRO_FROM, true, Style::Metro),
     ("sierra-nevada", METRO_FROM, true, Style::Metro),
     ("northern-eurasia", METRO_FROM, true, Style::Metro),
     ("india", METRO_FROM, true, Style::Metro),
+    ("southeast-asia", METRO_FROM, true, Style::Metro),
     ("al-andalus", 176.0, true, Style::Modern),
     ("frangistan", 176.0, true, Style::Modern),
     ("north-america", 176.0, true, Style::Modern),
@@ -329,11 +344,17 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("great-lakes", 76.0, true, Style::Modern),
     ("ethiopian-highlands", 76.0, true, Style::Modern),
     ("central-africa", 76.0, true, Style::Modern),
+    ("west-africa", 76.0, true, Style::Modern),
+    ("sahel", 76.0, true, Style::Modern),
+    ("western-sahel", 76.0, true, Style::Modern),
+    ("nilo-saharan", 76.0, true, Style::Modern),
+    ("steppes", 76.0, true, Style::Modern),
     ("southern-cone", 76.0, true, Style::Modern),
     ("isthmus", 76.0, true, Style::Modern),
     ("sierra-nevada", 76.0, true, Style::Modern),
     ("northern-eurasia", 76.0, true, Style::Modern),
     ("india", 76.0, true, Style::Modern),
+    ("southeast-asia", 76.0, true, Style::Modern),
     ("north-america", 241.0, false, Style::Colonial),
     ("mississippi", 241.0, false, Style::Colonial),
     ("ohio-valley", 241.0, false, Style::Colonial),
@@ -360,7 +381,60 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("central-asia", 1314.0, false, Style::Medina),
     ("anatolia", 955.0, false, Style::Medina),
     ("china", 1066.0, false, Style::Wards),
+    ("madagascar", f64::INFINITY, false, Style::Malagasy),
 ];
+
+/// Regions whose sites, where neither a [`REGION_ERA_STYLES`] rule nor their culture names a
+/// style, build in their own rather than the default [`Style::Grid`] (whose towns are the
+/// Harappan town's courtyard blocks): Southeast Asia's houses each on its own plot among
+/// gardens and fruit trees, along the rivers and canals (owner's ruling, 2026-12-16: fix every
+/// region whose towns fell back to the courtyard grid; [`super::southeast_asia`]); Africa's
+/// homesteads south of the Sahara ([`super::africa`]); the Nubian Nile's mud-brick houses
+/// packed along lanes.
+pub const REGION_DEFAULT_STYLES: &[(&str, Style)] = &[
+    ("southeast-asia", Style::Kampong),
+    ("west-africa", Style::Homesteads),
+    ("sahel", Style::Homesteads),
+    ("western-sahel", Style::Homesteads),
+    ("east-africa", Style::Homesteads),
+    ("swahili-coast", Style::Homesteads),
+    ("great-lakes", Style::Homesteads),
+    ("ethiopian-highlands", Style::Homesteads),
+    ("central-africa", Style::Homesteads),
+    ("southern-africa", Style::Homesteads),
+    ("nilo-saharan", Style::Tell),
+    ("steppes", Style::Ring),
+    ("northern-eurasia", Style::Ring),
+];
+
+/// The [`REGION_DEFAULT_STYLES`] style of the first of `holding` that has one, at (`lat`,
+/// `lon`) and `age`: the steppe's and the taiga's camps become street villages and wooden
+/// towns where and when houses were built there ([`super::steppe::style_for`]).
+fn region_default(
+    regions: &Regions,
+    holding: &[RegionId],
+    lat: f64,
+    lon: f64,
+    age: YearsBp,
+) -> Option<Style> {
+    holding.iter().find_map(|&r| {
+        let id = &regions.get(r).id;
+        REGION_DEFAULT_STYLES
+            .iter()
+            .find(|&&(rid, _)| rid == id)
+            .map(|&(rid, s)| {
+                if STEPPE_DEFAULTS.contains(&rid) {
+                    super::steppe::style_for(s, lat, lon, age)
+                } else {
+                    s
+                }
+            })
+    })
+}
+
+/// The regions whose default ([`REGION_DEFAULT_STYLES`]) yields to houses where they were
+/// built ([`super::steppe`]).
+const STEPPE_DEFAULTS: &[&str] = &["steppes", "northern-eurasia"];
 
 /// The style of the culture named `name` ([`Style::Grid`] for one not listed).
 pub fn style_for_culture(name: &str) -> Style {
@@ -617,7 +691,7 @@ pub fn style_at(geo: GeoDir, age: YearsBp, tier: Tier) -> Style {
     let by_region = place.or_else(|| {
         native.map_or_else(
             || {
-                holding.into_iter().find_map(|r| {
+                holding.iter().find_map(|&r| {
                     let id = &regions.get(r).id;
                     REGION_ERA_STYLES
                         .iter()
@@ -637,6 +711,11 @@ pub fn style_at(geo: GeoDir, age: YearsBp, tier: Tier) -> Style {
                 style_for_culture(&chron.get(a.civilization).name)
             })
     });
+    let style = if style == Style::Grid {
+        region_default(regions, &holding, lat, lon, age).unwrap_or(style)
+    } else {
+        style
+    };
     CACHE.with(|c| {
         let mut c = c.borrow_mut();
         if c.len() >= 4096 {

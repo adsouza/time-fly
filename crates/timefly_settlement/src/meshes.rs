@@ -123,7 +123,7 @@ pub const FORMS: [FormId; 7] = [
 
 /// Every mesh a kit family can draw a role with, by its `kits.json` name, in mesh order: the
 /// roles' own ([`FORMS`]) first, then the families' (Task 17).
-const BASE_MESHES: [&str; 23] = [
+const BASE_MESHES: [&str; 24] = [
     "courtyard_house",
     "house",
     "shelter",
@@ -147,6 +147,7 @@ const BASE_MESHES: [&str; 23] = [
     "plank_house",
     "pueblo_block",
     "pueblo_court",
+    "veranda_house",
 ];
 
 /// A solid measured wing with windows on every storey. The source footprint defines its yard.
@@ -294,9 +295,11 @@ pub fn open_solids(mesh: u16) -> Option<&'static [Solid]> {
     static SOLIDS: std::sync::OnceLock<Vec<Option<Vec<Solid>>>> = std::sync::OnceLock::new();
     SOLIDS
         .get_or_init(|| {
-            let base = BASE_MESHES
-                .iter()
-                .map(|&name| (name == "porch_house").then(porch_solids));
+            let base = BASE_MESHES.iter().map(|&name| match name {
+                "porch_house" => Some(porch_solids(GABLED_EAVES, None)),
+                "veranda_house" => Some(porch_solids(VERANDA_EAVES, Some(VERANDA_FLOOR))),
+                _ => None,
+            });
             base.chain(Design::ALL.iter().map(|&d| regional::open_solids(d)))
                 .collect()
         })
@@ -881,8 +884,9 @@ const PORCH_POSTS: usize = 4;
 
 /// The porch house's solids, for its colliders: the house behind the porch up into its roof,
 /// the deck, the posts, and the roof over the whole footprint from the eaves' underside, so
-/// the fly passes between the posts and reaches the front wall.
-fn porch_solids() -> Vec<Solid> {
+/// the fly passes between the posts and reaches the front wall. A roof with its eaves at `e`;
+/// an upper floor's balcony deck at `upper` (a veranda house's).
+fn porch_solids(e: f32, upper: Option<f32>) -> Vec<Solid> {
     let w = 0.5 - ROOF_OVERHANG;
     let wf = w - PORCH_DEPTH;
     let edge = 0.5 - PORCH_POST;
@@ -894,8 +898,15 @@ fn porch_solids() -> Vec<Solid> {
             [w, (edge - wf + ROOF_EMBED) / 2.0],
             [0.0, PORCH_DECK],
         ),
-        Solid::new([0.0; 2], [0.5; 2], [GABLED_EAVES - TILE_THICK, 1.0]),
+        Solid::new([0.0; 2], [0.5; 2], [e - TILE_THICK, 1.0]),
     ];
+    if let Some(y) = upper {
+        s.push(Solid::new(
+            [0.0, (wf - ROOF_EMBED + edge) / 2.0],
+            [w, (edge - wf + ROOF_EMBED) / 2.0],
+            [y, y + PORCH_DECK],
+        ));
+    }
     for k in 0..PORCH_POSTS {
         let x = -w + h + (2.0 * (w - h)) * k as f32 / (PORCH_POSTS - 1) as f32;
         s.push(Solid::new([x, edge - 1.5 * h], [h; 2], [0.0, 1.0]));
@@ -916,6 +927,38 @@ fn porch_house() -> Mesh {
         Openings::Door,
         Openings::Windows,
         PORCH_DEPTH,
+    );
+    b.mesh()
+}
+
+/// A veranda house's eaves (share of its height): a steep roof of about 45 degrees over two
+/// storeys, and its upper floor's height, where the balcony runs along the veranda.
+const VERANDA_EAVES: f32 = 0.62;
+const VERANDA_FLOOR: f32 = 0.31;
+
+/// The veranda house (the Malagasy highlands' *trano gasy*, from the 1870s): two storeys of
+/// brick under a steep gable, the front wall set back [`PORCH_DEPTH`] behind a veranda on
+/// columns with a balcony along it at the upper floor (Acquier 1997; Nativel 2005).
+fn veranda_house() -> Mesh {
+    let mut b = Builder::default();
+    gabled_into(
+        &mut b,
+        0.0,
+        VERANDA_EAVES,
+        TILE_THICK,
+        Openings::Door,
+        Openings::Windows,
+        PORCH_DEPTH,
+    );
+    let w = 0.5 - ROOF_OVERHANG;
+    let (wf, edge) = (w - PORCH_DEPTH, 0.5 - PORCH_POST);
+    b.openings = Openings::None;
+    b.cuboid(
+        Vec3::new(-w, VERANDA_FLOOR, wf - ROOF_EMBED),
+        Vec3::new(w, VERANDA_FLOOR + PORCH_DECK, edge),
+        Part::Wall,
+        Part::Wall,
+        false,
     );
     b.mesh()
 }
@@ -1644,6 +1687,7 @@ pub fn form_meshes() -> Vec<Mesh> {
         plank_house(),
         pueblo_block(),
         pueblo_court(),
+        veranda_house(),
     ];
     shapes.extend(Design::ALL.iter().copied().map(regional::mesh));
     let mut low_rise = Builder {
@@ -1799,7 +1843,7 @@ mod tests {
                 assert!(held, "{design:?}: {v:?} outside its solids");
             }
         }
-        assert_eq!(forms, 7);
+        assert_eq!(forms, 8);
     }
 
     fn triangles(mesh: &Mesh) -> Vec<[usize; 3]> {

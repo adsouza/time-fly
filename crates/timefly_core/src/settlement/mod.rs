@@ -28,6 +28,7 @@
 //! query, the era's hydrology and the region grid's heights, water and ice. It never reads the
 //! regional dryness raise or the apron climate.
 
+pub mod africa;
 pub mod architecture;
 mod atlas;
 pub mod city;
@@ -37,11 +38,14 @@ pub mod documented;
 pub mod farms;
 pub mod field;
 pub mod layout;
+pub mod madagascar;
 mod ohm;
 pub mod params;
 pub mod recorded;
 pub mod sites;
 pub mod south_asia;
+pub mod southeast_asia;
+pub mod steppe;
 pub mod styles;
 pub mod temple_town;
 
@@ -276,6 +280,18 @@ pub enum Style {
     /// the east, and rings of car streets round it lined with row houses wall to wall, the
     /// axial streets running out from the gates (the Cholas, Vijayanagara; [`temple_town`]).
     TempleTown,
+    /// Madagascar's villages and towns: gabled houses each on its own plot along lanes, no
+    /// courtyard blocks; in the highlands every house turned north–south with its door to the
+    /// west, as Malagasy cosmology set it (Kus & Raharijaona 2000; [`madagascar`]).
+    Malagasy,
+    /// Southeast Asia's villages and towns: houses on piles (or on the ground in Vietnam and
+    /// Java) each on its own plot among gardens, along the rivers, canals and shore; from 1850
+    /// a town's centre of shophouses wall to wall ([`southeast_asia`]).
+    Kampong,
+    /// Africa south of the Sahara: homesteads of round houses and a granary round a swept
+    /// yard, scattered on a loose lattice of lots among gardens, paths wandering between them
+    /// ([`africa::homesteads`]).
+    Homesteads,
 }
 
 /// How the ground round a site shapes its layout: read once, where the site is placed, from the
