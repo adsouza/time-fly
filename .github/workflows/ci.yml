@@ -300,6 +300,7 @@ jobs:
   #   world: the timefly lib's world_consistency tests, whose worlds settle against wall-clock
   #          limits; consistent_world_farmland alone took 122 s on a 4-vCPU machine (2026-12-11).
   #          On a runner of their own they no longer share its cores with the other 1,460 tests.
+  #          Then the railway coverage check, on the lib test binary this shard built.
   #   lib:   the rest of the timefly lib (plants' fade test, about 66 s, is its longest) and the
   #          feature crates' (timefly_landmarks, timefly_wildlife, timefly_settlement,
   #          timefly_texgen), which were part of it until they moved out.
@@ -323,6 +324,7 @@ jobs:
             filter: "world_consistency::"
             group: lib
             save: true
+            railways: true
           - shard: lib
             packages: -p timefly -p timefly_landmarks -p timefly_wildlife -p timefly_settlement -p timefly_texgen --lib
             filter: "--skip world_consistency::"
@@ -375,6 +377,27 @@ jobs:
 
       - name: Tests (${{ matrix.shard }})
         run: cargo test --locked --profile ci-test ${{ matrix.packages }} -- ${{ matrix.filter }}
+
+      # The railway coverage check runs here rather than in `real-data (game)`: its test is in
+      # the timefly lib, whose test binary this shard has just built (`-p timefly --lib` alone,
+      # so the features match), and it reads only the railway tiles, not the bake. In the game
+      # job it compiled that binary from scratch (about 3 minutes, 2026-12-15) to run 16 s.
+      # It runs after the tests, as it did there, so on a railway-cache miss the concurrent
+      # Pages build has had time to bake and save the tiles first.
+      - uses: astral-sh/setup-uv@v10.3.3
+        if: matrix.railways
+        with:
+          enable-cache: true
+          cache-dependency-glob: tools/bake/uv.lock
+      - uses: ./.github/actions/railways
+        if: matrix.railways
+      - name: Check railway coverage across continents and eras
+        if: matrix.railways
+        run: |
+          uv run --script packaging/test_urban_rail.py
+          export TIMEFLY_STAGED_RAILWAYS="$RUNNER_TEMP/staged-railways"
+          uv run --script packaging/stage_railways.py crates/timefly/assets/railways "$TIMEFLY_STAGED_RAILWAYS"
+          cargo test --locked --profile ci-test ${{ matrix.packages }} railways::tests::shipped_network_spans_six_continents_and_both_eras -- --ignored --exact
 
       - name: Check survey downloads, offline replay and historical dates
         if: matrix.shard == 'lib' && needs.changes.outputs.surveys == 'true'
@@ -612,8 +635,9 @@ jobs:
               if path.is_file() and path.relative_to(root).as_posix() not in pins:
                   path.unlink()
 
+      # Only the bakes need uv here (the railway check moved to `test (world)`).
       - uses: astral-sh/setup-uv@v10.3.3
-        if: (!startsWith(matrix.suite, 'core')) || steps.globe.outputs.cache-hit != 'true' || steps.tiles.outputs.cache-hit != 'true' || steps.climate.outputs.cache-hit != 'true'
+        if: steps.globe.outputs.cache-hit != 'true' || steps.tiles.outputs.cache-hit != 'true' || steps.climate.outputs.cache-hit != 'true'
         with:
           enable-cache: true
           cache-dependency-glob: tools/bake/uv.lock
@@ -739,18 +763,6 @@ jobs:
         env:
           REAL_DATA_SUITE: game
         run: tools/dev/real-data-tests.sh run --profile ci-test
-
-      # Let the concurrent Pages build populate the railway cache while
-      # the other real-data tests run, avoiding duplicate global queries.
-      - uses: ./.github/actions/railways
-        if: (!startsWith(matrix.suite, 'core'))
-      - name: Check railway coverage across continents and eras
-        if: (!startsWith(matrix.suite, 'core'))
-        run: |
-          uv run --script packaging/test_urban_rail.py
-          export TIMEFLY_STAGED_RAILWAYS="$RUNNER_TEMP/staged-railways"
-          uv run --script packaging/stage_railways.py crates/timefly/assets/railways "$TIMEFLY_STAGED_RAILWAYS"
-          cargo test --locked --profile ci-test -p timefly --lib railways::tests::shipped_network_spans_six_continents_and_both_eras -- --ignored --exact
 
   # After a push to main, once every job above has saved what it saves: keeps only the newest
   # cache of each family on main and deletes the rest. A family is a key without its last

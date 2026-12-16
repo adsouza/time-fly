@@ -1,6 +1,6 @@
 # /// script
-# requires-python = ">=3.10"
-# dependencies = ["zstandard==0.25.0"]
+# requires-python = ">=3.11"
+# dependencies = ["zstandard==0.26.0"]
 # ///
 """Stage one Zstandard frame per occupied tile, leaving the shared raw bake intact."""
 
