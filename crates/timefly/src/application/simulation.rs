@@ -15,7 +15,18 @@ pub struct SimulationTrace {
     pub truncated: bool,
 }
 
+use timefly_flow::navigate::{WaterObservation, hold_terrain};
+
+struct TerrainFrame {
+    before: NavPhase,
+    water: WaterObservation,
+    refresh: bool,
+    after: NavPhase,
+    hold: bool,
+}
+
 enum Step {
+    Terrain(Box<TerrainFrame>),
     Globe(GlobeFlight, GlobeInput, GlobeFlight),
     Region(Box<RegionFrame>),
     Navigation(Box<(NavPhase, NavInputs, NavPhase, Vec<NavAction>)>),
@@ -66,6 +77,25 @@ impl SimulationTrace {
         let frame = (phase, input, next, actions.to_vec());
         let bytes = size_of_val(&frame) + size_of_val(actions);
         self.push(Step::Navigation(Box::new(frame)), bytes);
+    }
+    pub(crate) fn terrain(
+        &mut self,
+        before: NavPhase,
+        water: WaterObservation,
+        refresh: bool,
+        after: NavPhase,
+        hold: bool,
+    ) {
+        self.push(
+            Step::Terrain(Box::new(TerrainFrame {
+                before,
+                water,
+                refresh,
+                after,
+                hold,
+            })),
+            size_of::<TerrainFrame>(),
+        );
     }
     pub(crate) fn time(
         &mut self,
@@ -119,6 +149,9 @@ impl SimulationTrace {
         self.steps.iter().position(|step| match step {
             Step::Globe(start, input, next) => globe_fly_step(*start, *input) != *next,
             Step::Time(holding, age, hold, result) => hold_slider(*holding, *age, *hold) != *result,
+            Step::Terrain(f) => {
+                f.water.refresh(f.before) != f.refresh || hold_terrain(f.after) != f.hold
+            }
             Step::Navigation(frame) => {
                 let (before, input, next, actions) = &**frame;
                 let (phase, got) = step_nav(*before, input);
@@ -152,6 +185,28 @@ impl SimulationTrace {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn replay_checks_the_water_and_visibility_decisions() {
+        let mut trace = SimulationTrace::default();
+        let water = WaterObservation {
+            active: None,
+            generated: None,
+            enabled: true,
+            ready: false,
+            held: false,
+            time: YearsBp(0.),
+        };
+        let before = NavPhase::Flying;
+        let after = NavPhase::Climbing {
+            centre: None,
+            elapsed_s: 0.,
+        };
+        trace.terrain(before, water.clone(), false, after, true);
+        assert_eq!(trace.first_divergence(), None);
+        trace.terrain(before, water, false, after, false);
+        assert_eq!(trace.first_divergence(), Some(1));
+    }
 
     #[test]
     fn replay_detects_the_first_changed_decision() {

@@ -605,7 +605,7 @@ fn gather_time_change(
     fly: &FlyState,
     globe: Option<&GlobeData>,
     frames: Option<&FrameCache>,
-    water_recovered: bool,
+    refresh: bool,
 ) -> Option<TimeChange> {
     let region = region?;
     let snapshot = region.grid.spec.snapshot;
@@ -621,7 +621,6 @@ fn gather_time_change(
         } if !same_region(region.frame.center, snapshot, requested, to) => to,
         _ => return None,
     };
-    let refresh = water_recovered && time == snapshot && matches!(phase, NavPhase::Flying);
     if time == expected && !refresh {
         return None;
     }
@@ -726,6 +725,27 @@ struct NavWorld<'w> {
     pending: Option<Res<'w, PendingRegion>>,
 }
 
+impl NavWorld<'_> {
+    fn water_observation(&self, time: YearsBp) -> timefly_flow::navigate::WaterObservation {
+        let generated = self
+            .provenance
+            .as_ref()
+            .map(|p| (p.spec, p.hydrology.clone()));
+        timefly_flow::navigate::WaterObservation {
+            active: self.region.as_ref().map(|r| r.grid.spec),
+            ready: generated.as_ref().is_some_and(|(spec, _)| {
+                self.hydro.as_ref().is_some_and(|c| {
+                    matches!(c.status(spec.snapshot), crate::hydro::HydroStatus::Ready(_))
+                })
+            }),
+            generated,
+            enabled: self.hydro_settings.as_ref().is_some_and(|s| s.enabled),
+            held: self.hold_water_refresh.is_some(),
+            time,
+        }
+    }
+}
+
 /// Gathers input, events and the region; decides with [`step_nav`]; applies the actions and
 /// the phase's view (which camera, the cloud, the caption).
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
@@ -811,21 +831,8 @@ fn navigate(
     );
     let velocity = velocity_at_edges(xz, measured, wish);
     let vertical = flies.intent.movement.move_local.y + flies.intent.scroll_climb();
-    let water_recovered = world.provenance.as_deref().is_some_and(|p| {
-        matches!(
-            p.hydrology,
-            timefly_flow::Input::Fallback(
-                timefly_flow::Fallback::Deadline | timefly_flow::Fallback::PassFailed
-            )
-        ) && region.is_some_and(|r| r.grid.spec == p.spec)
-            && world.hydro_settings.as_deref().is_some_and(|s| s.enabled)
-            && world.hydro.as_deref().is_some_and(|c| {
-                matches!(
-                    c.status(p.spec.snapshot),
-                    crate::hydro::HydroStatus::Ready(_)
-                )
-            })
-    });
+    let water = world.water_observation(time.years());
+    let refresh = water.refresh(nav.phase);
     let inputs = NavInputs {
         now_s,
         load_s: clock.elapsed_s,
@@ -844,8 +851,7 @@ fn navigate(
             flies.placer.fly(),
             world.globe.as_deref(),
             world.frames.as_deref(),
-            // A scripted benchmark measures one terrain build for its entire path.
-            water_recovered && world.hold_water_refresh.is_none(),
+            refresh,
         ),
         globe_altitude_km: flight.altitude_km,
         globe_dir: RenderDir(flight.dir),
@@ -923,7 +929,9 @@ fn navigate(
     nav.phase = phase;
     // Entering a transition holds the time it starts at; leaving one applies a queued change.
     let (shown_time, slider) = hold_slider(phase.holds_time(), time.years(), nav.slider);
+    let hold = timefly_flow::navigate::hold_terrain(phase);
     if let Some(mut trace) = trace {
+        trace.terrain(before, water, refresh, phase, hold);
         trace.time(
             phase.holds_time(),
             time.years(),
@@ -938,13 +946,6 @@ fn navigate(
     if out.terrain.visible != shown {
         out.terrain.visible = shown;
     }
-    // A snapshot change holds the new terrain back until the camera moves; a climb never shows
-    // it (a change left mid-way finishes behind the climb), so only one world swap happens,
-    // under the opaque cloud.
-    let hold = matches!(
-        phase,
-        NavPhase::ChangingSnapshot { placed: false, .. } | NavPhase::Climbing { .. }
-    );
     if out.terrain.hold_swap != hold {
         out.terrain.hold_swap = hold;
     }
