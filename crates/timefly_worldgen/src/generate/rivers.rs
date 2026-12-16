@@ -2040,8 +2040,8 @@ impl<'a> RiverBuilder<'a> {
         if !seg.source || seg.floor.is_empty() || seg.len <= 0.0 {
             return bed;
         }
-        let lift = (seg.floor[0] - SPRING_DEPTH_M - self.incised_bed_at(s, seg.m_at(0), fine))
-            .max(0.0);
+        let lift =
+            (seg.floor[0] - SPRING_DEPTH_M - self.incised_bed_at(s, seg.m_at(0), fine)).max(0.0);
         let u = ((m - seg.m_down) / seg.len).clamp(0.0, 1.0);
         // Never over the ground the water has passed: where the floor falls faster than the
         // lift, the spring's stream keeps SPRING_DEPTH_M under its lowest floor so far.
@@ -3195,7 +3195,10 @@ mod tests {
             "the level falls"
         );
         let below = f64::from(by[&next][0].level_m);
-        assert!(below < 110.0, "the node below stands at {below} m, near its pass bed");
+        assert!(
+            below < 110.0,
+            "the node below stands at {below} m, near its pass bed"
+        );
         let end = f64::from(head.last().unwrap().level_m);
         assert!(
             end >= below && end - below < 3.0,
