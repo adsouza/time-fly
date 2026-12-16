@@ -170,6 +170,7 @@ pub trait Port {
     fn post(&mut self, bytes: Vec<u8>);
     /// Everything that has come back since the last call.
     fn take(&mut self) -> Vec<Incoming>;
+    fn stop(&mut self) {}
 }
 
 /// A region the worker made, and its compute there.
@@ -194,6 +195,7 @@ pub struct Link {
     port: Box<dyn Port>,
     keys: GridKeys,
     health: Health,
+    waiting_since: Option<f64>,
     next_id: u32,
     pass: Option<PassRequest>,
     finished: HashMap<u32, Result<Made, String>>,
@@ -215,6 +217,7 @@ impl Link {
             port,
             keys: GridKeys::default(),
             health: Health::Starting,
+            waiting_since: None,
             next_id: 1,
             pass: None,
             finished: HashMap::new(),
@@ -234,14 +237,27 @@ impl Link {
         }
     }
 
+    fn retire(&mut self, why: String) {
+        self.port.stop();
+        self.health = Health::Broken(why);
+        self.keys = GridKeys::default();
+        self.pass = None;
+        self.passes.clear();
+        self.in_flight.clear();
+        // Completed replies still have live owners. Other owners poll the broken link.
+    }
+
     fn pump(&mut self) {
+        if self.broken().is_some() {
+            return;
+        }
         for incoming in self.port.take() {
             let bytes = match incoming {
                 Incoming::Message(bytes) => bytes,
                 Incoming::Broken(why) => {
                     warn!(error = %why, "region worker broke: regions go back to the main thread");
-                    self.health = Health::Broken(why);
-                    continue;
+                    self.retire(why);
+                    return;
                 }
             };
             match FromWorker::from_bytes(&bytes) {
@@ -249,11 +265,13 @@ impl Link {
                     info!("region worker ready");
                     if self.health == Health::Starting {
                         self.health = Health::Ready;
+                        self.waiting_since = None;
                     }
                 }
                 Ok(FromWorker::SetupFailed(why)) => {
                     warn!(error = %why, "region worker setup failed");
-                    self.health = Health::Broken(why);
+                    self.retire(why);
+                    return;
                 }
                 Ok(FromWorker::PassDone {
                     id,
@@ -268,6 +286,7 @@ impl Link {
                     if error.is_some() && self.pass.as_ref().is_some_and(|p| p.id == id) {
                         self.pass = None;
                     }
+                    self.waiting_since = None;
                     match &error {
                         None => info!(
                             age_years = age.0,
@@ -293,6 +312,7 @@ impl Link {
                     if !self.in_flight.contains_key(&id) {
                         continue;
                     }
+                    self.waiting_since = None;
                     self.finished.insert(
                         id,
                         Ok(Made {
@@ -303,6 +323,7 @@ impl Link {
                 }
                 Ok(FromWorker::Failed { id, error }) => {
                     if self.in_flight.contains_key(&id) {
+                        self.waiting_since = None;
                         self.finished.insert(id, Err(error));
                     }
                 }
@@ -324,7 +345,8 @@ impl Link {
                     self.memory = self.memory.max(bytes);
                 }
                 Err(e) => {
-                    self.health = Health::Broken(format!("unreadable reply: {e}"));
+                    self.retire(format!("unreadable reply: {e}"));
+                    return;
                 }
             }
         }
@@ -562,8 +584,23 @@ impl Link {
     }
 
     /// Reads the worker's replies (each frame, so its state is current between regions).
-    pub fn tick(&mut self) {
+    pub fn tick(&mut self, now_s: f64) {
         self.pump();
+        if self.broken().is_some() {
+            return;
+        }
+        let starting = self.health == Health::Starting;
+        if !starting && self.passes.is_empty() && self.in_flight.len() == self.finished.len() {
+            self.waiting_since = None;
+            return;
+        }
+        // Count running frames, allowing a fresh window after setup and each completed job.
+        let since = *self.waiting_since.get_or_insert(now_s);
+        if crate::grid_load::load_timed_out(since, now_s, None) {
+            let stage = if starting { "setup" } else { "generation" };
+            warn!(stage, "region worker timed out, falling back to the page");
+            self.retire(format!("worker {stage} timed out"));
+        }
     }
 
     /// How many grids the worker holds for the game.
@@ -612,10 +649,10 @@ pub fn set_why_not(why: &'static str) {
 }
 
 /// Reads the worker's replies, if there is one.
-pub fn tick() {
+pub fn tick(now_s: f64) {
     LINK.with_borrow_mut(|l| {
         if let Some(l) = l.as_mut() {
-            l.tick();
+            l.tick(now_s);
         }
     });
 }
@@ -655,8 +692,11 @@ pub fn prepass(p: &HydroInputs) {
 /// Reads the worker's replies every frame, and starts the worker's copy of an era's pass as soon
 /// as the main thread starts its own.
 #[cfg(target_arch = "wasm32")]
-pub(crate) fn pump_worker(hydro: Option<Res<crate::hydro::job::HydroJob>>) {
-    tick();
+pub(crate) fn pump_worker(
+    clock: Res<crate::clock::LoadClock>,
+    hydro: Option<Res<crate::hydro::job::HydroJob>>,
+) {
+    tick(clock.elapsed_s);
     if let Some(p) = hydro.as_deref().and_then(|j| j.running_inputs()) {
         prepass(p);
     }
@@ -744,6 +784,12 @@ mod web {
     }
 
     impl Port for WebPort {
+        fn stop(&mut self) {
+            self.worker.set_onmessage(None);
+            self.worker.set_onerror(None);
+            self.worker.terminate();
+            self.inbox.borrow_mut().clear();
+        }
         fn post(&mut self, bytes: Vec<u8>) {
             let buffer = js_sys::Uint8Array::from(bytes.as_slice()).buffer();
             drop(bytes);
@@ -1059,7 +1105,7 @@ mod tests {
         for _ in 0..2 {
             let id = link.submit(&region(45.0, 7.0), Some(&pass)).unwrap();
             link.cancel(id);
-            link.tick();
+            link.tick(0.);
             assert!(link.finished.is_empty() && link.in_flight.is_empty());
         }
         // The era's pass and its grids went once, for both regions.
@@ -1260,15 +1306,7 @@ mod tests {
         std::fs::write(dir.join("expected.bin"), expected.grid.to_bytes()).unwrap();
     }
 
-    #[test]
-    fn a_broken_worker_gives_its_regions_back() {
-        struct Dead;
-        impl Port for Dead {
-            fn post(&mut self, _: Vec<u8>) {}
-            fn take(&mut self) -> Vec<Incoming> {
-                vec![Incoming::Broken("RuntimeError: unreachable".into())]
-            }
-        }
+    fn tiny_region() -> GenInputs {
         let pass = crate::hydro::job::tests::tiny_inputs(
             0.0,
             timefly_core::hydrology::LatticeSizes {
@@ -1276,8 +1314,7 @@ mod tests {
                 deep_n: 8,
             },
         );
-        install(Link::new(Box::new(Dead), Vec::new()));
-        let inputs = GenInputs {
+        GenInputs {
             spec: timefly_core::region::grid::RegionSpec {
                 center: timefly_core::geo::geo_to_render(timefly_core::geo::latlon_to_geo(
                     45.0, 7.0,
@@ -1296,7 +1333,65 @@ mod tests {
             hydro: None,
             climate: None,
             landuse: None,
-        };
+        }
+    }
+
+    #[test]
+    fn silent_setup_and_silent_work_fall_back_but_idle_time_is_free() {
+        struct Silent(bool);
+        impl Port for Silent {
+            fn post(&mut self, _: Vec<u8>) {}
+            fn take(&mut self) -> Vec<Incoming> {
+                if std::mem::take(&mut self.0) {
+                    vec![Incoming::Message(FromWorker::Ready.to_bytes())]
+                } else {
+                    Vec::new()
+                }
+            }
+        }
+        for ready in [false, true] {
+            let mut link = Link::new(Box::new(Silent(ready)), vec![]);
+            if ready {
+                link.tick(0.);
+                link.tick(1000.);
+                assert!(link.broken().is_none());
+            }
+            install(link);
+            let inputs = tiny_region();
+            let spec = inputs.spec;
+            let probe = Duration::from_millis(2);
+            let Ok(mut job) = submit(inputs, None, probe) else {
+                panic!("silent worker should accept the job")
+            };
+            tick(1001.);
+            assert!(matches!(job.poll(), WorkerPoll::Pending));
+            tick(1002. + crate::grid_load::LOAD_TIMEOUT_S);
+            let WorkerPoll::Fallback(inputs, elapsed) = job.poll() else {
+                panic!("lost fallback")
+            };
+            assert_eq!(inputs.spec, spec);
+            assert_eq!(elapsed, probe);
+            drop(job);
+            LINK.with_borrow(|link| {
+                let link = link.as_ref().unwrap();
+                assert!(link.in_flight.is_empty() && link.finished.is_empty());
+                assert_eq!(link.fell_back, 1);
+            });
+            uninstall();
+        }
+    }
+
+    #[test]
+    fn a_broken_worker_gives_its_regions_back() {
+        struct Dead;
+        impl Port for Dead {
+            fn post(&mut self, _: Vec<u8>) {}
+            fn take(&mut self) -> Vec<Incoming> {
+                vec![Incoming::Broken("RuntimeError: unreachable".into())]
+            }
+        }
+        install(Link::new(Box::new(Dead), Vec::new()));
+        let inputs = tiny_region();
         // Broken before the region goes: it never leaves the game.
         assert!(submit(inputs, None, Duration::ZERO).is_err());
         assert!(describe().contains("native tasks") || describe().contains("broken"));
