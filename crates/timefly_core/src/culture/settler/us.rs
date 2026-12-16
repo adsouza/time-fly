@@ -1,11 +1,12 @@
 //! The United States and the colonies before it. A cession in Royce's survey
-//! only dates when the occupation reached an area; where no ratified treaty
-//! took the land it was never ceded.
+//! only dates when the US reached an area; where no ratified treaty took the
+//! land it was never ceded. The US is named an occupation only where it took
+//! the land by war or armed removal; elsewhere the line keeps its own name.
 
 use std::sync::LazyLock;
 
 use super::super::territories::date;
-use super::{Hold, Settler, Start, Status, boxed, find, settled};
+use super::{Hold, Own, Settler, Start, Status, boxed, find, settled};
 
 const NEVER: &str = "never ceded";
 
@@ -85,6 +86,26 @@ const EARLY: &[Hold] = &[
     ([-111.3, 31.3, -110.5, 32.6], date(1856, 11, 14), "", ""),
 ];
 
+/// Where the US took land with no cession, by force: the Hawaiian kingdom's
+/// overthrow, the islands seized in war, the conquest of California and
+/// Texas, and the Seminole wars. HELD's rows for the same places.
+const TAKEN: &[[f64; 4]] = &[
+    [-161.0, 18.5, -154.5, 22.5],
+    [144.5, 13.2, 145.1, 13.7],
+    [145.0, 14.0, 146.1, 20.6],
+    [-124.5, 32.5, -114.0, 42.0],
+    [-106.7, 25.8, -93.5, 36.6],
+    [-82.5, 24.4, -79.9, 28.0],
+];
+
+/// Taken by force whatever the cession says: the Black Hills and the Rio
+/// Grande pueblos Kearny's army entered. EARLY's rows for the same places.
+const SEIZED: &[[f64; 4]] = &[[-104.1, 43.4, -103.0, 44.7], [-107.2, 34.8, -105.7, 36.2]];
+
+/// How the grid tags a cession: 0 a negotiated treaty, 1 a treaty or act
+/// after a war, 2 armed removal.
+const HOW: u32 = 100_000_000;
+
 /// Royce's cessions on a quarter-degree grid: the earliest ratified cession
 /// in each cell, or none.
 struct Cessions {
@@ -130,39 +151,59 @@ static CESSIONS: LazyLock<Cessions> = LazyLock::new(|| {
 });
 
 impl Cessions {
+    /// The cell's cession: YYYYMMDD plus HOW times how the US took it.
     fn cell(&self, col: i64, row: i64) -> Option<u32> {
         let cells = self.rows.get(usize::try_from(row).ok()?)?;
         let value = *cells.get(usize::try_from(col).ok()?)?;
         (value > 0).then_some(value)
     }
 
-    /// The cession at a point, or at the earliest of its neighbours where
-    /// the point's own cell is water.
-    fn at(&self, lon: f64, lat: f64) -> Option<f64> {
+    /// The cession at a point, or the earliest of its neighbours' where the
+    /// point's own cell is water: when, and whether it was taken by force.
+    fn at(&self, lon: f64, lat: f64) -> Option<(f64, bool)> {
         let col = ((lon - self.west) / self.step).floor() as i64;
         let row = ((lat - self.south) / self.step).floor() as i64;
         let near = || (-1..=1).flat_map(|dy| (-1..=1).map(move |dx| (col + dx, row + dy)));
         debug_assert!(self.rows.iter().all(|cells| cells.len() == self.cols));
         self.cell(col, row)
-            .or_else(|| near().filter_map(|(c, r)| self.cell(c, r)).min())
-            .map(|yyyymmdd| {
+            .or_else(|| {
+                near()
+                    .filter_map(|(c, r)| self.cell(c, r))
+                    .min_by_key(|value| value % HOW)
+            })
+            .map(|value| {
+                let yyyymmdd = value % HOW;
                 let part = |div: u32, modulo: u32| (yyyymmdd / div % modulo) as u16;
-                date(
+                let when = date(
                     part(10_000, 10_000),
                     usize::from(part(100, 100)),
                     part(1, 100),
-                )
+                );
+                (when, value >= HOW)
             })
     }
 }
 
 fn start(lon: f64, lat: f64) -> Start {
-    let Some(ceded) = CESSIONS.at(lon, lat) else {
+    let Some((ceded, _)) = CESSIONS.at(lon, lat) else {
         return boxed(HELD, lon, lat);
     };
     find(EARLY, lon, lat).map_or((ceded, "", ""), |&(_, from, words, lands)| {
         (ceded.min(from), words, lands)
     })
+}
+
+fn in_box([w, s, e, n]: [f64; 4], lon: f64, lat: f64) -> bool {
+    (w..=e).contains(&lon) && (s..=n).contains(&lat)
+}
+
+/// The US took the land here by war or armed removal (Tony, 2026-12-16).
+fn taken(lon: f64, lat: f64) -> bool {
+    let inside = |areas: &[[f64; 4]]| areas.iter().any(|&area| in_box(area, lon, lat));
+    let by_cession = CESSIONS
+        .at(lon, lat)
+        .map_or_else(|| inside(TAKEN), |(_, forced)| forced);
+    by_cession || inside(SEIZED)
 }
 
 /// On the UN list of non-self-governing territories since its first year.
@@ -175,9 +216,7 @@ const PUERTO_RICO: [f64; 4] = [-68.0, 17.8, -65.2, 18.6];
 
 /// The occupation in a US line, or none for Puerto Rico.
 pub(super) fn status(labels: &[String], (lon, lat, year): (f64, f64, f64)) -> Option<Status> {
-    let [w, s, e, n] = PUERTO_RICO;
-    let puerto_rico = (w..=e).contains(&lon) && (s..=n).contains(&lat);
-    (!puerto_rico)
+    (!in_box(PUERTO_RICO, lon, lat))
         .then(|| settled(&US, labels, (lon, lat, year)))
         .flatten()
         .map(|status| listed(status, labels, year))
@@ -201,6 +240,7 @@ const US: Settler = Settler {
         "United States",
         "US annexation",
         "French Louisiana",
+        "Spanish Louisiana",
         "Upper Louisiana",
         "Illinois Country",
         // The colonies, as the survey names them.
@@ -240,9 +280,11 @@ const US: Settler = Settler {
         "United States (disputed)",
         // The joint occupation with Britain keeps its own line.
         "Oregon Country",
-        "Spanish Empire",
-        "Viceroyalty of New Spain",
-        "Captaincy General of Cuba",
+        // Spain's other provinces; Spanish Louisiana is the state's.
+        "Spanish Florida",
+        "Spanish East Florida",
+        "Spanish West Florida",
+        "Nuevo México",
         "Mexico",
         "Mexican Empire",
         "Republic of Texas",
@@ -253,6 +295,9 @@ const US: Settler = Settler {
         ("US annexation", "US"),
         ("New Sweden", "Swedish"),
         ("New Netherland", "Dutch"),
+        // Spain held Louisiana until the 1803 handover, after the 1800
+        // retrocession.
+        ("Spanish Louisiana", "Spanish"),
         ("French Louisiana", "French"),
         ("Upper Louisiana", "French"),
         ("Illinois Country", "French"),
@@ -260,4 +305,9 @@ const US: Settler = Settler {
     occupier: "British",
     start,
     lands: "Native nations’ lands",
+    own: Some(Own {
+        who: "US",
+        name: "United States",
+        taken,
+    }),
 };

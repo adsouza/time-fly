@@ -37,6 +37,19 @@ struct Settler {
     start: fn(f64, f64) -> Start,
     /// The peoples' lands where neither a community nor the row names them.
     lands: &'static str,
+    /// Where the state names itself rather than an occupation.
+    own: Option<Own>,
+}
+
+/// A state that took some land by force and the rest by treaty: its own
+/// name stands where it took the land without war or armed removal.
+struct Own {
+    /// The occupier's word for the state, as in `occupiers`.
+    who: &'static str,
+    /// The state's own name, in the occupier's slot.
+    name: &'static str,
+    /// Whether the state took the land at a point by force.
+    taken: fn(f64, f64) -> bool,
 }
 
 /// An area of the frontier: west, south, east, north in degrees; the year
@@ -48,7 +61,12 @@ type Hold = ([f64; 4], f64, &'static str, &'static str);
 type Start = (f64, &'static str, &'static str);
 
 /// Names of empires above the state, which the occupier also replaces.
-const EMPIRES: &[&str] = &["British Empire", "English Empire", "French Colonial Empire"];
+const EMPIRES: &[&str] = &[
+    "British Empire",
+    "English Empire",
+    "French Colonial Empire",
+    "Spanish Empire",
+];
 
 /// The Acts of Union made England's colonies British.
 const UNION: f64 = date(1707, 5, 1);
@@ -132,8 +150,14 @@ fn settled(
         who
     };
     let held = if year < from { "claim" } else { "occupation" };
+    let occupier = match &settler.own {
+        Some(own) if who == own.who && year >= from && !(own.taken)(lon, lat) => {
+            own.name.to_owned()
+        }
+        _ => format!("{who} {held}"),
+    };
     names_part_of(settler, labels).then(|| Status {
-        occupier: format!("{who} {held}"),
+        occupier,
         states: settler.states,
         lands: or(lands, settler.lands),
         words,
