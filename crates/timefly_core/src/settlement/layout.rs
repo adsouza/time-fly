@@ -542,8 +542,45 @@ fn grid_for(site: &Site) -> Grid {
             rows_only: true,
             ..village_grid()
         },
+        Style::Malagasy => malagasy_grid(site, town),
         _ if town => town_grid(),
         _ => village_grid(),
+    }
+}
+
+/// Madagascar's grid ([`Style::Malagasy`]): gabled houses each on its own plot, gardens
+/// between, along lanes; in the highlands tall houses of two storeys all turned north–south
+/// with the door to the west, on the coasts low houses of one storey along the shore or the
+/// river.
+fn malagasy_grid(site: &Site, town: bool) -> Grid {
+    let base = Grid {
+        form: FORM_HOUSE,
+        material: MATERIAL_MUD_BRICK,
+        block_turn: 0.04,
+        empty_share: 0.12,
+        rows_only: !town,
+        cross_in_gap: town,
+        ..village_grid()
+    };
+    if super::madagascar::highland(site) {
+        Grid {
+            plot_m: [14.0, 12.0],
+            street_m: if town { 5.0 } else { 3.0 },
+            fixed_yaw: Some((super::madagascar::HIGHLAND_YAW, 0.1)),
+            fill: [0.55, 0.72],
+            fill_v: [0.45, 0.58],
+            height_m: if town { [7.0, 9.5] } else { [5.5, 8.0] },
+            ..base
+        }
+    } else {
+        Grid {
+            plot_m: [15.0, 13.0],
+            street_m: if town { 5.0 } else { 3.0 },
+            fill: [0.45, 0.6],
+            fill_v: [0.4, 0.55],
+            height_m: if town { [4.0, 6.5] } else { [3.5, 5.0] },
+            ..base
+        }
     }
 }
 

@@ -64,6 +64,9 @@
 //! - **Terraces:** the Tairona towns of the Sierra Nevada de Santa Marta, round houses on
 //!   terraces walled in stone along the slopes, joined by stone paths and stairs (Ciudad
 //!   Perdida, Pueblito: Reichel-Dolmatoff 1951; Oyuela-Caycedo 1986).
+//! - **Malagasy:** gabled houses on their own plots along lanes, in the highlands all turned
+//!   north–south with the door to the west (Kus & Raharijaona 2000; Acquier 1997), all of
+//!   Madagascar's sites ([`REGION_ERA_STYLES`], [`super::madagascar`]).
 //! - **Temple towns:** the Cholas' and Vijayanagara's towns round their temple, rings of car
 //!   streets lined with row houses round its court and the axial streets out from its gates
 //!   (Madurai, Srirangam, Kanchipuram; Michell 1993; [`super::temple_town`]).
@@ -263,6 +266,9 @@ pub const METRO_FROM: f64 = 56.0;
 /// - **Wards** in China from the Song (960) until the modern blocks: Yuan Dadu, Ming and Qing
 ///   Beijing, Xi'an and the provincial capitals kept the walled, compass-square plan with the
 ///   palace or yamen to the north (the Yuan, Ming and Qing rows are wards too).
+/// - **Malagasy** in Madagascar at every date, its towns too: the island never built courtyard
+///   blocks or the modern blocks' terraces, and its towns are still mostly brick and timber
+///   houses on their own plots (the owner's ruling, 2026-12-16; [`super::madagascar`]).
 pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("al-andalus", METRO_FROM, true, Style::Metro),
     ("frangistan", METRO_FROM, true, Style::Metro),
@@ -360,6 +366,7 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("central-asia", 1314.0, false, Style::Medina),
     ("anatolia", 955.0, false, Style::Medina),
     ("china", 1066.0, false, Style::Wards),
+    ("madagascar", f64::INFINITY, false, Style::Malagasy),
 ];
 
 /// The style of the culture named `name` ([`Style::Grid`] for one not listed).

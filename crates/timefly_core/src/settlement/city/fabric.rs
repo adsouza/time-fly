@@ -482,6 +482,22 @@ pub fn grain(style: Style) -> Grain {
             rises: false,
             ..base
         },
+        // Madagascar's towns: gabled houses on their own plots on the hills, gardens and
+        // rice terraces between (Antananarivo); each house's way of building is mixed by
+        // `madagascar::mix`.
+        Style::Malagasy => Grain {
+            block_m: [70.0, 50.0],
+            street_m: 4.0,
+            main_m: 8.0,
+            house_m: [13.0, 11.0],
+            fill: Fill::Packed,
+            block_turn: 0.05,
+            block_shift_m: 12.0,
+            height_m: [7.0, 10.0],
+            material: MATERIAL_MUD_BRICK,
+            rises: false,
+            ..base
+        },
         // The cuadra: square blocks on wide streets, houses round their sides.
         Style::Colonial => Grain {
             block_m: [100.0, 100.0],

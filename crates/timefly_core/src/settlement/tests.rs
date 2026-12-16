@@ -454,6 +454,7 @@ fn styles() -> impl Strategy<Value = Style> {
         Just(Style::Spheres),
         Just(Style::Terraces),
         Just(Style::TempleTown),
+        Just(Style::Malagasy),
     ]
 }
 
@@ -4865,4 +4866,76 @@ fn ohm_index_finds_both_sides_of_the_antimeridian() {
             }
         }
     }
+}
+
+/// The owner's Ambositra bug shot (2026-12-16): a present-day highland town of Madagascar was
+/// a grid of identical courtyard blocks. It is now Malagasy: houses on their own plots, turned
+/// north–south with the door to the west, brick under tile or iron with a few concrete ones,
+/// and in 1857 earth and timber under thatch.
+#[test]
+fn madagascar_builds_its_own_houses_not_courtyard_blocks() {
+    use super::architecture::regional_layout;
+    use super::layout::{
+        MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MATERIAL_REED,
+    };
+    use super::madagascar::{BRICK_FAMILY, HIGHLAND_FAMILY, HIGHLAND_YAW};
+    let shot = latlon_to_geo(-20.411, 47.181);
+    for tier in [Tier::Village, Tier::Town] {
+        for year in [1026, 1857, 1929, 2026] {
+            assert_eq!(
+                style_at(shot, YearsBp::of_year(year), tier),
+                Style::Malagasy,
+                "{tier:?} {year}"
+            );
+        }
+    }
+    let family =
+        |year| coverage::family_at(shot, YearsBp::of_year(year), Tier::Town, Style::Malagasy);
+    assert_eq!(family(1857), HIGHLAND_FAMILY);
+    assert_eq!(family(2026), BRICK_FAMILY);
+    let mut site = a_site(Tier::Town, 7, 240, false);
+    site.centre = geo_to_render(shot);
+    site.style = Style::Malagasy;
+    let count = |l: &Layout, form, material| {
+        l.buildings
+            .iter()
+            .filter(|b| b.form == form && b.material == material)
+            .count()
+    };
+    let now = regional_layout(&site, YearsBp(0.0));
+    assert_eq!(now.buildings.len(), 240);
+    for b in &now.buildings {
+        let turn = (b.footprint.yaw - HIGHLAND_YAW).abs();
+        assert!(turn < 0.2, "{turn}");
+        // Courtyard houses only as concrete (drawn as flat-roofed blocks).
+        if b.form == FORM_COURTYARD_HOUSE {
+            assert_eq!(b.material, MATERIAL_MONUMENT);
+        }
+    }
+    let brick = count(&now, FORM_HOUSE, MATERIAL_BAKED_BRICK);
+    let iron = count(&now, FORM_HOUSE, MATERIAL_REED);
+    let concrete = count(&now, FORM_COURTYARD_HOUSE, MATERIAL_MONUMENT);
+    assert!(
+        brick > 50 && iron > 60 && (20..60).contains(&concrete),
+        "{brick} {iron} {concrete}"
+    );
+    let then = regional_layout(&site, YearsBp::of_year(1857));
+    assert_eq!(count(&then, FORM_COURTYARD_HOUSE, MATERIAL_MONUMENT), 0);
+    assert_eq!(count(&then, FORM_HOUSE, MATERIAL_REED), 0);
+    let earth = count(&then, FORM_HOUSE, MATERIAL_MUD_BRICK);
+    assert!(earth > 120, "{earth}");
+    // The east coast's villages turn with the shore, not north–south.
+    site.centre = geo_to_render(latlon_to_geo(-18.15, 49.40));
+    site.setting = Setting {
+        axis_yaw: Some(0.3),
+        stretch: 1.5,
+    };
+    site.tier = Tier::Village;
+    let coast = layout(&site);
+    assert!(
+        coast
+            .buildings
+            .iter()
+            .all(|b| (b.footprint.yaw - HIGHLAND_YAW).abs() > 0.5)
+    );
 }

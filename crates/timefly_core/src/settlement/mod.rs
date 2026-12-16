@@ -37,6 +37,7 @@ pub mod documented;
 pub mod farms;
 pub mod field;
 pub mod layout;
+pub mod madagascar;
 mod ohm;
 pub mod params;
 pub mod recorded;
@@ -276,6 +277,10 @@ pub enum Style {
     /// the east, and rings of car streets round it lined with row houses wall to wall, the
     /// axial streets running out from the gates (the Cholas, Vijayanagara; [`temple_town`]).
     TempleTown,
+    /// Madagascar's villages and towns: gabled houses each on its own plot along lanes, no
+    /// courtyard blocks; in the highlands every house turned north–south with its door to the
+    /// west, as Malagasy cosmology set it (Kus & Raharijaona 2000; [`madagascar`]).
+    Malagasy,
 }
 
 /// How the ground round a site shapes its layout: read once, where the site is placed, from the
