@@ -459,9 +459,12 @@ impl CaptionTile {
             return caption;
         }
         LocationCaption {
-            jurisdictions: super::since::dated(caption.jurisdictions, year, |y| {
-                self.undated(lon, lat, y, lang, local).jurisdictions
-            }),
+            jurisdictions: super::since::dated(
+                caption.jurisdictions,
+                year,
+                |y| self.undated(lon, lat, y, lang, local).jurisdictions,
+                |who, y| super::empires::began(who, lon, lat, y),
+            ),
             ..caption
         }
     }
@@ -595,13 +598,14 @@ impl CaptionTile {
         if !english(lang) {
             return jurisdictions;
         }
-        super::colonies::with_power(
+        let jurisdictions = super::colonies::with_power(
             jurisdictions,
             || self.country_now(lon, lat),
             territory,
             (lon, lat, year),
             |from| self.colonial_record(lon, lat, from, year),
-        )
+        );
+        super::empires::with_empire(jurisdictions, (lon, lat, year))
     }
 
     /// The records live here in `year`, and whether the place lies in the editorial Siberian
@@ -1654,15 +1658,15 @@ mod tests {
             "Palestine · Crusader period"
         );
         for (year, expected) in [
-            (-419., "Achaemenid Empire"),
-            (26., "Province of Judaea · Roman Empire"),
-            (250., "Province of Syria Palaestina · Roman Empire"),
-            (520., "Province of Palaestina Prima · Eastern Roman Empire"),
-            (640., "Rashidun Caliphate"),
+            (-419., "Achaemenid occupation"),
+            (26., "Province of Judaea · Roman occupation"),
+            (250., "Province of Syria Palaestina · Roman occupation"),
+            (520., "Province of Palaestina Prima · Roman occupation"),
+            (640., "Rashidun occupation"),
             (1100., "Kingdom of Jerusalem"),
             (1200., "Palestine · Ayyubid and Crusader period"),
-            (1870., "Ottoman Empire"),
-            (1897., "Ottoman Empire"),
+            (1870., "Ottoman occupation"),
+            (1897., "Ottoman occupation"),
             (1919., "Palestine · British occupation"),
             (1921., "Palestine · British occupation"),
             (1929., "Palestine Mandate · British occupation"),
