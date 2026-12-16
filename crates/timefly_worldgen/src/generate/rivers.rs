@@ -117,6 +117,14 @@
 //!   capped at q. A river therefore starts as a trickle rather than at its full width; w, d,
 //!   the level and the speed below read that discharge. A segment's start uses q_head for its
 //!   meander values, a terminal segment's end uses q.
+//! Spring (2026-12-16): on a segment no refined river flows into (a source), the bed below
+//!   (with or without the fine floor) is lifted by lift·u², u = (m − m_down) / len (1 at the
+//!   head, 0 at the node), lift = max(0, floor_at(head) − SPRING_DEPTH_M − bed(head)), and
+//!   capped at SPRING_DEPTH_M under the lowest floor of the segment's sub-points at or above
+//!   m (never below the bed itself), so the water rises SPRING_DEPTH_M under the coarse floor
+//!   at its head, never stands over the ground it has passed, and reaches the pass bed by the
+//!   node. Still non-increasing downstream, and unchanged at the node, where the segment
+//!   below takes over.
 //! Bed: B(m) = the pass bed lerped along the segment (down bed + (bed − down bed) × clamped
 //!   fraction), non-increasing downstream; s ⊕ L walks the global graph.
 //!   τ(s') = max(floor_at(s'), B(s' ⊕ L)) at the relaxed sub-point.
@@ -211,6 +219,11 @@ use timefly_core::region::noise::fbm;
 pub const SLOPE_HALF_M: f64 = 500.0;
 /// A valley reaches this many texels past the channel's edge.
 const VALLEY_TEXELS: f64 = 3.0;
+/// How far below the coarse floor at its head a river's water rises (m): a source is a spring
+/// in a shallow hollow. Its bed comes from the pass, the lowest ground in its 10 km lattice cell
+/// (40–60 m below the ground at the head in the Cameroon and Morocco shots, 2026-12-16), so
+/// without a lift the river began in a flat-floored slot 600 m wide with a wall at its end.
+const SPRING_DEPTH_M: f64 = 2.0;
 /// The longest lattice step, in mean spacings: a diagonal at a face centre is 1.95.
 const MAX_STEP_SPACINGS: f64 = 2.0;
 /// The gather samples each coarse arc this often (m).
@@ -1166,6 +1179,9 @@ struct Seg {
     ups: Vec<usize>,
     main_up: Option<usize>,
     role: Role,
+    /// No refined river flows in: the segment starts the river (its head rises as a spring,
+    /// [`SPRING_DEPTH_M`]).
+    source: bool,
     /// The node's discharge, and the segment's at its head: what refined rivers bring (all
     /// of `q` where one does; for a source, its unrefined tributaries' sum). Sub-point `k`
     /// carries `q_head + (q − q_head)·t`.
@@ -1465,6 +1481,10 @@ impl<'a> RiverBuilder<'a> {
                     ups: Vec::new(),
                     main_up: None,
                     role,
+                    source: !graph
+                        .upstream(i)
+                        .iter()
+                        .any(|&u| refined(u) || nodes[u as usize].node == n.node),
                     q: n.discharge_m3s,
                     q_head: {
                         let ups = graph.upstream(i);
@@ -2015,6 +2035,25 @@ impl<'a> RiverBuilder<'a> {
     /// The incised bed at `m` on segment `s`, with the fine floor terms or (`fine` false)
     /// without them.
     fn bed_at(&self, s: usize, m: f64, fine: bool) -> f64 {
+        let bed = self.incised_bed_at(s, m, fine);
+        let seg = &self.segs[s];
+        if !seg.source || seg.floor.is_empty() || seg.len <= 0.0 {
+            return bed;
+        }
+        let lift =
+            (seg.floor[0] - SPRING_DEPTH_M - self.incised_bed_at(s, seg.m_at(0), fine)).max(0.0);
+        let u = ((m - seg.m_down) / seg.len).clamp(0.0, 1.0);
+        // Never over the ground the water has passed: where the floor falls faster than the
+        // lift, the spring's stream keeps SPRING_DEPTH_M under its lowest floor so far.
+        let below_floor = (0..=seg.k_max)
+            .take_while(|&k| seg.m_at(k) >= m)
+            .filter_map(|k| seg.floor.get(k as usize))
+            .fold(f64::INFINITY, |low, &f| low.min(f - SPRING_DEPTH_M));
+        bed.max((bed + lift * u * u).min(below_floor))
+    }
+
+    /// [`bed_at`](Self::bed_at) before a source's spring lift.
+    fn incised_bed_at(&self, s: usize, m: f64, fine: bool) -> f64 {
         let mut best = f64::INFINITY;
         self.window_into(s, m, fine, &mut best);
         let seg = &self.segs[s];
@@ -3126,6 +3165,44 @@ mod tests {
         assert!(
             by[&next].iter().all(|p| p.half_width_m == full),
             "below the source"
+        );
+    }
+
+    /// The Cameroon and Morocco shots (2026-12-16): a river's head rises as a spring just
+    /// under the floor at its head, not in a slot cut down to the pass bed (40 m below the
+    /// floor here), and falls to the pass bed by its first node, where the segment below takes
+    /// over unchanged.
+    #[test]
+    fn a_source_rises_as_a_spring_under_the_floor() {
+        // The plain stands 40 m over the pass bed (about 100 m at the source).
+        let hydro = river_hydro(
+            LAT,
+            &[main_chain(|_| 200.0, |x| 60.0 - x * 1e-4)],
+            Vec::new(),
+        );
+        let rivers = build_at(&hydro, LAT.dir(eq(383)), &|_: RenderDir| 140.0, 997);
+        let source = hydro.rivers.index_of(eq(380)).expect("the source");
+        let next = hydro.rivers.index_of(eq(381)).expect("the next node");
+        let by = by_river(&rivers);
+        let head = &by[&source];
+        let top = f64::from(head[0].level_m);
+        assert!(
+            (top - (140.0 - SPRING_DEPTH_M)).abs() < 0.5,
+            "the head's water stands at {top} m under a 140 m floor"
+        );
+        assert!(
+            head.windows(2).all(|p| p[1].level_m <= p[0].level_m),
+            "the level falls"
+        );
+        let below = f64::from(by[&next][0].level_m);
+        assert!(
+            below < 110.0,
+            "the node below stands at {below} m, near its pass bed"
+        );
+        let end = f64::from(head.last().unwrap().level_m);
+        assert!(
+            end >= below && end - below < 3.0,
+            "the head's last sub-point {end} m, the node {below} m"
         );
     }
 
