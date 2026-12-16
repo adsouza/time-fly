@@ -875,8 +875,9 @@ The same code builds for both targets. The main differences are:
   [The JavaScript pump](packaging/web/region-worker.js) transfers buffers and yields between
   30 ms slices so the engine can receive cancellation. The shell's `region::worker` link
   assigns request IDs to regions and water passes. Refinement names the exact pass whose
-  inputs match. Cancelling retires the ID on the page and asks the engine to stop.
-  Late replies for retired IDs are discarded. The page keeps the generation inputs while
+  inputs match. A pass has a page waiter, one or more regions waiting on its replica, or both.
+  Cancelling the last owner stops the pass and releases its input keys for eviction.
+  The page discards retired replies by header before decoding their grid or era. The page keeps the generation inputs while
   waiting. A broken link or 20 seconds on the load clock without setup or work completing
   retires the worker. Outstanding jobs can then restart through the page's sliced runners.
 - **Tracing spans.** The `system-spans` feature wraps every system in a span on native builds only.

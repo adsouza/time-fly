@@ -701,7 +701,24 @@ impl ToWorker {
     }
 }
 
+/// Routing information that fits in a reply header, before any grid or era bytes.
+pub enum ReplyOwner {
+    Link,
+    Region(u32),
+    Pass(u32),
+}
+
 impl FromWorker {
+    pub fn owner(bytes: &[u8]) -> Result<ReplyOwner, GridDecodeError> {
+        let (mut reader, tag) = open(bytes)?;
+        match tag {
+            DONE | FAILED => Ok(ReplyOwner::Region(reader.u32()?)),
+            PASS_DONE => Ok(ReplyOwner::Pass(reader.u32()?)),
+            READY | SETUP_FAILED | MEMORY => Ok(ReplyOwner::Link),
+            _ => Err(GridDecodeError::Header),
+        }
+    }
+
     pub fn to_bytes(&self) -> Vec<u8> {
         let mut w = Writer(Vec::new());
         match self {

@@ -600,15 +600,6 @@ pub struct HydroJob {
 }
 
 impl HydroJob {
-    /// The inputs of the pass while it runs (the region worker starts its own copy of the era's
-    /// pass with them, alongside).
-    pub fn running_inputs(&self) -> Option<&Arc<HydroInputs>> {
-        match self.stage {
-            Stage::Running(_) => self.inputs.as_ref(),
-            _ => None,
-        }
-    }
-
     /// Snapshot and stage of the continental pass for diagnostics.
     pub fn progress(&self) -> (YearsBp, &'static str) {
         let stage = match &self.stage {
