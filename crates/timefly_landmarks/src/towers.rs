@@ -31,8 +31,11 @@ const ALUMINIUM: [u8; 3] = [188, 190, 192];
 const RUBBLE: [u8; 3] = [128, 122, 112];
 /// A building site's painted plywood hoarding.
 const HOARDING: [u8; 3] = [168, 158, 136];
-/// Blue-grey curtain-wall glass (One World Trade Center).
-const GLASS: [u8; 3] = [146, 168, 186];
+/// One World Trade Center's curtain wall: the blue-grey of its glass seen through the face. Drawn
+/// with the glass finish ([`super::models::Finish::Glass`]), which mirrors the sky over it,
+/// tinted by this blue, so the tower reads as bluish reflective glass, each facet a different
+/// share of the sky.
+const GLASS: [u8; 3] = [84, 106, 128];
 /// Black granite round a memorial pool, its water, and the void at its centre.
 const BLACK_GRANITE: [u8; 3] = [46, 46, 50];
 const POOL_WATER: [u8; 3] = [60, 78, 92];
@@ -152,7 +155,7 @@ pub fn setback_tower(params: &SetbackTower, lod: Lod) -> Option<Model> {
         }
     }
     if !twists.is_empty() {
-        let b = m.part(GLASS);
+        let b = m.glass_part(GLASS);
         for t in &twists {
             twist(b, t);
         }

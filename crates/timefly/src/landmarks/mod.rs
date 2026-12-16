@@ -8,14 +8,16 @@
 //!   and [`models::lod_at`] (which tier).
 //! - **Apply:** one entity per drawn landmark, anchored at its footprint's centre
 //!   ([`ScatterAnchor`]) and lowered by the Earth's curvature as seen from the fly, as airfields
-//!   are, with a child per colour of its model ([`Model::meshes`]); the children are swapped as
-//!   the tier changes. Each colour's material carries the shade floor
-//!   ([`crate::scene::shade_floor_emissive`]), so faces turned from the sun are not black.
+//!   are, with a child per look (colour and finish) of its model ([`Model::looks`]); the
+//!   children are swapped as the tier changes. Each look's material carries the shade floor
+//!   ([`crate::scene::shade_floor_emissive`]), so faces turned from the sun are not black; glass
+//!   ([`glass`]) also mirrors the sky.
 //!
 //! Where a landmark stands on the drawn ground is the crate's [`seat`] and [`seat_of`].
 
 pub use timefly_landmarks::*;
 
+pub mod glass;
 pub mod wall_scene;
 
 use std::collections::HashMap;
@@ -28,7 +30,7 @@ use timefly_core::landmarks::params::Params;
 use timefly_core::landmarks::{self, Placed};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::curvature_drop_m;
-use timefly_landmarks::models::Lod;
+use timefly_landmarks::models::{Finish, Lod, Look};
 
 use crate::application::flight::FlyEye;
 use crate::scatter::ScatterAnchor;
@@ -44,6 +46,7 @@ pub struct LandmarksPlugin;
 
 impl Plugin for LandmarksPlugin {
     fn build(&self, app: &mut App) {
+        glass::register(app);
         app.init_resource::<LandmarkObstacles>()
             .init_asset::<wall_scene::WallAsset>()
             .init_asset_loader::<wall_scene::WallLoader>()
@@ -72,15 +75,32 @@ struct Shown {
     colliders: Arc<Vec<models::Collider>>,
 }
 
-/// A model's meshes, one per colour (sRGB).
-type ColourMeshes = Vec<([u8; 3], Handle<Mesh>)>;
+/// A model's meshes, one per look (colour, sRGB, and finish).
+type ColourMeshes = Vec<(Look, Handle<Mesh>)>;
+
+/// A model's meshes before upload, by colour alone (for the colour-keyed water blends).
+type ColourParts = [([u8; 3], Mesh)];
+
+/// The meshes and the two kinds of material the landmarks draw with.
+type ModelAssets<'w> = (
+    ResMut<'w, Assets<Mesh>>,
+    ResMut<'w, Assets<StandardMaterial>>,
+    ResMut<'w, Assets<glass::GlassMaterial>>,
+);
+
+/// The landmarks' materials, one per look, shared by every landmark.
+#[derive(Default)]
+struct Materials {
+    matte: HashMap<[u8; 3], Handle<StandardMaterial>>,
+    glass: HashMap<[u8; 3], Handle<glass::GlassMaterial>>,
+}
 
 #[derive(Default)]
 struct Scene {
     grid: Weak<RegionGrid>,
     shown: Vec<Shown>,
     meshes: HashMap<(usize, Lod), ColourMeshes>,
-    materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
+    materials: Materials,
     eye_parts: HashMap<Lod, Vec<(london_eye::Motion, ColourMeshes)>>,
 }
 
@@ -105,7 +125,7 @@ fn animate_eye(time: Res<Time<Virtual>>, mut moving: Query<(&EyePart, &mut Trans
 /// set of meshes.
 fn eye_parts(lod: Lod, meshes: &mut Assets<Mesh>) -> Vec<(london_eye::Motion, ColourMeshes)> {
     let mut cache = |m: models::Model| {
-        m.meshes()
+        m.looks()
             .into_iter()
             .map(|(c, mesh)| (c, meshes.add(mesh)))
             .collect::<ColourMeshes>()
@@ -129,24 +149,39 @@ pub fn material([r, g, b]: [u8; 3]) -> StandardMaterial {
     }
 }
 
-#[allow(clippy::too_many_arguments)]
 fn spawn_meshes(
     commands: &mut Commands,
     parent: Entity,
     parts: &ColourMeshes,
-    colours: &mut HashMap<[u8; 3], Handle<StandardMaterial>>,
-    materials: &mut Assets<StandardMaterial>,
+    looks: &mut Materials,
+    (matte, glass): (
+        &mut Assets<StandardMaterial>,
+        &mut Assets<glass::GlassMaterial>,
+    ),
 ) {
-    for (colour, mesh) in parts {
-        let look = colours
-            .entry(*colour)
-            .or_insert_with(|| materials.add(material(*colour)));
-        commands.spawn((
+    for (look, mesh) in parts {
+        let mut child = commands.spawn((
             Mesh3d(mesh.clone()),
-            MeshMaterial3d(look.clone()),
             RenderLayers::layer(TERRAIN_LAYER),
             ChildOf(parent),
         ));
+        let colour = look.colour;
+        match look.finish {
+            Finish::Matte => child.insert(MeshMaterial3d(
+                looks
+                    .matte
+                    .entry(colour)
+                    .or_insert_with(|| matte.add(material(colour)))
+                    .clone(),
+            )),
+            Finish::Glass => child.insert(MeshMaterial3d(
+                looks
+                    .glass
+                    .entry(colour)
+                    .or_insert_with(|| glass.add(glass::material(colour)))
+                    .clone(),
+            )),
+        };
     }
 }
 
@@ -154,7 +189,7 @@ fn sync(
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
     fly: FlyEye,
-    (mut meshes, mut materials): (ResMut<Assets<Mesh>>, ResMut<Assets<StandardMaterial>>),
+    (mut meshes, mut materials, mut glass): ModelAssets,
     mut state: Local<Scene>,
     mut obstacles_out: ResMut<LandmarkObstacles>,
     time: Res<Time<Virtual>>,
@@ -205,15 +240,23 @@ fn sync(
                 let parts = s.meshes.entry((i, lod)).or_insert_with(|| {
                     model_of(p, lod, &shown.seat)
                         .map(|m| {
-                            let mut parts = m.meshes();
+                            // The water's colour bands blend by colour; these sites have no
+                            // glass.
+                            let blended = |blend: &dyn Fn(&mut ColourParts)| {
+                                let mut parts = m.meshes();
+                                blend(&mut parts);
+                                parts
+                                    .into_iter()
+                                    .map(|(c, mesh)| (Look::matte(c), mesh))
+                                    .collect()
+                            };
                             match &p.stage.params {
-                                Params::SemucChampey(_) => semuc::blend_water(&mut parts),
+                                Params::SemucChampey(_) => blended(&semuc::blend_water),
                                 Params::TerracedWater(t) => {
-                                    terraces::blend_water(&t.site, &mut parts)
+                                    blended(&|parts| terraces::blend_water(&t.site, parts))
                                 }
-                                _ => {}
+                                _ => m.looks(),
                             }
-                            parts
                         })
                         .unwrap_or_default()
                         .into_iter()
@@ -234,7 +277,13 @@ fn sync(
                 {
                     commands.entity(e).insert(PaddySurface(surface));
                 }
-                spawn_meshes(&mut commands, e, parts, &mut s.materials, &mut materials);
+                spawn_meshes(
+                    &mut commands,
+                    e,
+                    parts,
+                    &mut s.materials,
+                    (&mut materials, &mut glass),
+                );
                 if matches!(p.stage.params, Params::LondonEye(_)) {
                     let moving = s
                         .eye_parts
@@ -254,7 +303,7 @@ fn sync(
                             piece,
                             parts,
                             &mut s.materials,
-                            &mut materials,
+                            (&mut materials, &mut glass),
                         );
                     }
                 }

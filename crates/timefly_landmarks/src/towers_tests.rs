@@ -197,6 +197,32 @@ fn one_world_trade_center_twists_into_eight_outward_triangles() {
 }
 
 #[test]
+fn one_world_trade_center_is_glass_at_every_tier_and_nothing_else_is() {
+    use crate::models::{Finish, Look};
+    for lod in [Lod::Full, Lod::Mid, Lod::Far] {
+        let looks: Vec<Look> = setback_tower(&wtc(5), lod)
+            .unwrap()
+            .looks()
+            .into_iter()
+            .map(|(l, _)| l)
+            .collect();
+        let glass = Look {
+            colour: GLASS,
+            finish: Finish::Glass,
+        };
+        assert!(looks.contains(&glass), "{lod:?}: {looks:?}");
+        assert!(looks.contains(&Look::matte(STEEL)), "{lod:?}: the spire");
+        // The towers of 1973 and the Empire State Building stay matte.
+        for m in [
+            setback_tower(&wtc(1), lod).unwrap(),
+            setback_tower(&stage(3), lod).unwrap(),
+        ] {
+            assert!(m.looks().iter().all(|(l, _)| l.finish == Finish::Matte));
+        }
+    }
+}
+
+#[test]
 fn the_memorial_pools_lie_flat_in_the_towers_footprints() {
     let pools = setback_tower(&wtc(4), Lod::Full).unwrap();
     let towers = setback_tower(&wtc(1), Lod::Mid).unwrap();
