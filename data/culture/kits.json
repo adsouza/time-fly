@@ -2255,6 +2255,63 @@
         "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press.",
         "Lewis, M. (1977). Victorian Primitive. Greenhouse Publications."
       ]
+    },
+    {
+      "id": "caribbean-timber",
+      "name": "Caribbean timber, thatch and iron",
+      "cultures": [],
+      "era_bce": [-1510, -2025],
+      "region": "The Caribbean islands' villages, and the towns of Jamaica, Haiti, the Bahamas, the Lesser Antilles, Trinidad and the Guianas (settlement::caribbean)",
+      "climate": "tropical islands: hot, wet, hurricanes",
+      "materials": {
+        "baked_brick": {
+          "wall": "timber",
+          "roof": "roof_tile",
+          "wall_tint": [1.0, 0.94, 0.84],
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "A timber house, painted, under corrugated iron weathered grey: more each decade from 1880."
+        },
+        "mud_brick": {
+          "wall": "timber",
+          "roof": "timber",
+          "wall_tint": [1.02, 0.96, 0.86],
+          "roof_tint": [0.7, 0.62, 0.54],
+          "note": "The timber house of the towns and estates under a hipped or gabled roof of cedar or pine shingles: the Georgian town house, the chattel house, the Haitian gingerbread house."
+        },
+        "reed": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.08, 1.02, 0.92],
+          "roof_tint": [0.96, 0.92, 0.82],
+          "note": "The countryman's cottage of wattle and daub or palm boards under palm thatch: the Cuban bohío, the Haitian kay, the Jamaican and Windward cottage."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [1.0, 0.96, 0.9],
+          "roof_tint": [0.86, 0.84, 0.82],
+          "note": "A house of concrete block under a flat roof, painted (from 1960)."
+        }
+      },
+      "forms": {
+        "house": "A timber house under a gable.",
+        "shelter": "The island house of timber, thatch or iron, its gable or hip to the street or the road.",
+        "courtyard_house": "A concrete block house under a flat roof (drawn as the flat-roofed house).",
+        "stepped": "Not drawn."
+      },
+      "meshes": {
+        "house": "gabled_house",
+        "shelter": "gabled_house",
+        "courtyard_house": "house"
+      },
+      "streets": "Towns on a grid behind the harbour round a square with the church and the courthouse; villages along the road or round the church, each house on its own house-spot among breadfruit, bananas and the kitchen garden.",
+      "not_yet_drawn": "The galleries and verandas with their fretwork, the jalousies and the bright paint, the sugar estates' mills and great houses.",
+      "references": [
+        "Berthelot, J. & Gaumé, M. (1982). Kaz Antiyé jan moun ka rété. Éditions Perspectives Créoles.",
+        "Edwards, J. D. (1980). The evolution of vernacular architecture in the western Caribbean. In Wilkerson, S. J. K. (ed.), Cultural Traditions and Caribbean Identity. University of Florida.",
+        "Mornement, A. & Holloway, S. (2007). Corrugated Iron: Building on the Frontier. Frances Lincoln.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
     }
   ]
 }

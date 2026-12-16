@@ -284,6 +284,10 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("new-zealand", METRO_FROM, true, Style::Metro),
     ("hawaii", METRO_FROM, true, Style::Metro),
     ("oceania", METRO_FROM, true, Style::Metro),
+    ("greater-antilles", METRO_FROM, true, Style::Metro),
+    ("lesser-antilles", METRO_FROM, true, Style::Metro),
+    ("brazil-coast", METRO_FROM, true, Style::Metro),
+    ("amazonia-and-caribbean", METRO_FROM, true, Style::Metro),
     ("mesoamerica", METRO_FROM, true, Style::Metro),
     ("central-mexico", METRO_FROM, true, Style::Metro),
     ("andes", METRO_FROM, true, Style::Metro),
@@ -328,6 +332,11 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     // Honolulu's towns modern from 1920, the other islands' from 1950.
     ("hawaii", 106.0, true, Style::Modern),
     ("oceania", 76.0, true, Style::Modern),
+    // Havana's, Rio's and São Paulo's towns modern from 1920, the rest from 1950.
+    ("greater-antilles", 106.0, true, Style::Modern),
+    ("brazil-coast", 106.0, true, Style::Modern),
+    ("lesser-antilles", 76.0, true, Style::Modern),
+    ("amazonia-and-caribbean", 76.0, true, Style::Modern),
     ("mesoamerica", 76.0, true, Style::Modern),
     ("central-mexico", 76.0, true, Style::Modern),
     ("andes", 76.0, true, Style::Modern),
@@ -370,6 +379,12 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     // The islands' colonial ports: Honolulu from 1850, the others from 1880 (`super::pacific`).
     ("hawaii", 176.0, true, Style::Colonial),
     ("oceania", 146.0, true, Style::Colonial),
+    // The Antilles from 1510, Brazil's coast from 1540, the Lesser Antilles from 1630, the
+    // mainland's towns from 1616 (Belém); its villages as `super::caribbean::style_for`.
+    ("greater-antilles", 516.0, false, Style::Colonial),
+    ("brazil-coast", 486.0, false, Style::Colonial),
+    ("lesser-antilles", 396.0, false, Style::Colonial),
+    ("amazonia-and-caribbean", 410.0, true, Style::Colonial),
     ("mesoamerica", 505.0, false, Style::Colonial),
     ("central-mexico", 505.0, false, Style::Colonial),
     ("andes", 505.0, false, Style::Colonial),
@@ -419,6 +434,12 @@ pub const REGION_DEFAULT_STYLES: &[(&str, Style)] = &[
     ("new-zealand", Style::Ring),
     ("tonga", Style::Ring),
     ("hawaii", Style::Ring),
+    // The Taíno's, the Tupi's and the Amazon's villages round their plaza; colonists'
+    // villages on the mainland where they settled (`super::caribbean`).
+    ("greater-antilles", Style::Ring),
+    ("lesser-antilles", Style::Ring),
+    ("brazil-coast", Style::Ring),
+    ("amazonia-and-caribbean", Style::Ring),
     // Korea's towns and villages after the Joseon, as under it.
     ("korea", Style::Wards),
 ];
@@ -441,6 +462,8 @@ fn region_default(
             .map(|&(rid, s)| {
                 if STEPPE_DEFAULTS.contains(&rid) {
                     super::steppe::style_for(s, lat, lon, age)
+                } else if rid == "amazonia-and-caribbean" {
+                    super::caribbean::style_for(s, lat, lon, age)
                 } else {
                     s
                 }
