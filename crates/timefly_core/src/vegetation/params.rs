@@ -156,6 +156,23 @@ pub const GROUND_SNOW_FADE_M: f64 = 150.0;
 /// riparian)`.
 pub const RIPARIAN_GAIN: f32 = 2.0;
 
+/// A river's gallery strip (river-heads step 4): the bank within `[0]` m of a river's water is
+/// all gallery, fading to none `[1]` m out (farther by a wider river's half-width), read from the
+/// drawn ribbon ([`gallery_of`](super::place::gallery_of)). Its trees and shrubs take the
+/// riparian gain `1 + RIPARIAN_GAIN · gallery` in every climate, no field is laid on it and the
+/// land use's clearing leaves its wood standing; `terrain.wesl` mirrors it (`GALLERY_REACH_M`),
+/// thickens its canopy by the same gain and tints it the riparian green.
+pub const GALLERY_REACH_M: [f32; 2] = [15.0, 35.0];
+/// A wider river's strip reaches farther: both ends move out by this many metres per metre of
+/// the river's half-width, up to [`GALLERY_HALF_WIDTH_CAP_M`] of it.
+pub const GALLERY_REACH_PER_HALF_WIDTH: f32 = 1.0;
+pub const GALLERY_HALF_WIDTH_CAP_M: f32 = 100.0;
+/// A creek's strip narrows toward its head: under this half-width (m) both ends of the reach
+/// ([`GALLERY_REACH_M`]) scale with the half-width's share of it, down to
+/// [`GALLERY_HEAD_SHARE`] of themselves at a spring, so the green fringe tapers with the stream.
+pub const GALLERY_FULL_HALF_WIDTH_M: f32 = 3.0;
+pub const GALLERY_HEAD_SHARE: f32 = 0.25;
+
 /// Barrel cacti stand this high (m), whatever the cactus entry's range (ruling R9-2: drawn at
 /// saguaro height they read as giant eggs); an entry whose range is lower keeps it.
 pub const BARREL_CACTUS_HEIGHT_M: [f32; 2] = [0.3, 1.5];

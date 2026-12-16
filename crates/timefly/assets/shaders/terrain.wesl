@@ -148,6 +148,23 @@ const RIPARIAN_TINT: f32 = 0.8;
 // green outright where the stony plain's gravel only tints it, so a bank on an erg read as bare
 // beside a green one on the plain (Ganweriwala's Hakra, the owner's playtest of 2026-12-04).
 const RIPARIAN_DESERT_GONE: f32 = 0.4;
+// A river's gallery strip (`timefly_core::vegetation::params::GALLERY_REACH_M`): all gallery
+// within GALLERY_REACH_M.x (m) of the water's edge, none past GALLERY_REACH_M.y, both farther by
+// GALLERY_REACH_PER_HALF_WIDTH times the river's half-width (at most GALLERY_HALF_WIDTH_CAP_M), and
+// both nearer toward a creek's head (scaled by its half-width's share of GALLERY_FULL_HALF_WIDTH_M,
+// at least GALLERY_HEAD_SHARE). No field is laid on it and the clearing leaves its wood (as the
+// plants keep their trees there), its canopy thickens by 1 + GALLERY_GAIN times it (the plants'
+// RIPARIAN_GAIN, which they take there in every climate), and it takes the riparian green by
+// GALLERY_TINT on its trees, GALLERY_GROUND_TINT on its grass: willows and alders along a creek
+// through fields or steppe.
+const GALLERY_REACH_M = vec2<f32>(15.0, 35.0);
+const GALLERY_REACH_PER_HALF_WIDTH: f32 = 1.0;
+const GALLERY_HALF_WIDTH_CAP_M: f32 = 100.0;
+const GALLERY_FULL_HALF_WIDTH_M: f32 = 3.0;
+const GALLERY_HEAD_SHARE: f32 = 0.25;
+const GALLERY_GAIN: f32 = 2.0;
+const GALLERY_TINT: f32 = 0.6;
+const GALLERY_GROUND_TINT: f32 = 0.3;
 // Mangroves (the ecology field's byte 1, high nibble: `timefly_core::vegetation::mangroves`):
 // where the map holds them, the canopy takes BiomeClass::TropicalRainforest's dark green (the
 // colour of the mangrove trees' leaves, `place::decide_cell`), closes to MANGROVE_COVER, and
@@ -682,6 +699,26 @@ fn wet_bank_at(params: TerrainParams, xz: vec2<f32>) -> f32 {
         WET_BANK_STANDING.x * TAP_RIBBON_NONE_M, WET_BANK_STANDING.y * TAP_RIBBON_NONE_M, ribbon,
     );
     return bank * river * inner;
+}
+
+// How much of a river's gallery strip xz lies in (0..1), from the inner field's ribbon as
+// `wet_bank_at` reads it (`timefly_core::vegetation::place::gallery_of`): none over standing
+// water, where no river is near or beyond the inner field.
+fn gallery_at(params: TerrainParams, xz: vec2<f32>) -> f32 {
+    let a = max(abs(xz.x), abs(xz.y));
+    let inner = 1.0 - smoothstep(params.inner.w, params.apron.w, a);
+    if inner <= 0.0 || textureDimensions(inner_water).x != u32(params.inner.z) {
+        return 0.0;
+    }
+    let w = field_water(inner_water, params.inner, xz).a;
+    let ribbon = w.z - abs(w.w);
+    if ribbon >= WET_BANK_STANDING.x * TAP_RIBBON_NONE_M {
+        return 0.0;
+    }
+    let out = GALLERY_REACH_PER_HALF_WIDTH * clamp(w.z, 0.0, GALLERY_HALF_WIDTH_CAP_M);
+    let share = clamp(w.z / GALLERY_FULL_HALF_WIDTH_M, GALLERY_HEAD_SHARE, 1.0);
+    let reach = GALLERY_REACH_M * share + vec2<f32>(out);
+    return (1.0 - smoothstep(reach.x, reach.y, -ribbon)) * inner;
 }
 
 // A river narrower than a pixel draws no water (water.wesl); the ground carries it as a dark
@@ -2071,9 +2108,13 @@ fn paint(
     // after it (the strata and rock bands on dry slopes, the desert's sand and stony plain) give
     // way to it by the same weight, so the ribbon reads on a carved valley side as on the flat.
     let tints = tints_at(params, xz);
-    let riparian = tints.x;
-    let lush = RIPARIAN_TINT * riparian;
-    surf.ground = mix(surf.ground, surf.lush, lush);
+    let gallery = gallery_at(params, xz);
+    let riparian = max(tints.x, gallery);
+    let lush = max(RIPARIAN_TINT * tints.x, GALLERY_TINT * gallery);
+    // The gallery greens its grass less than its trees, so the bank's canopy stands out as dark
+    // clumps over a lighter sward instead of one even lawn.
+    let lush_ground = max(RIPARIAN_TINT * tints.x, GALLERY_GROUND_TINT * gallery);
+    surf.ground = mix(surf.ground, surf.lush, lush_ground);
     surf.canopy = mix(surf.canopy, surf.lush, lush);
     // The forest map's kind of trees, read unwarped like the riparian green (the map is finer
     // than the climate classes): conifer or broadleaf green, lighter where deciduous.
@@ -2154,11 +2195,13 @@ fn paint(
         sea_margin = field_sea_margin(params, xz);
     }
     // Give the canopy back where the slope excludes cultivation, just as on beaches.
-    let field_margin = sea_margin * (1.0 - smoothstep(0.075, 0.16, slope));
+    // Nor on a river's gallery strip, where the clearing leaves the bank's wood too.
+    let field_margin = sea_margin * (1.0 - gallery) * (1.0 - smoothstep(0.075, 0.16, slope));
     // A settlement's clearing carries neither forest nor fields: its own open ground.
     let settled = land.x;
-    let cover =
-        surf.flags.x * mix(1.0 - clamp(lu.w, 0.0, 1.0), farm.cover, field_margin) * (1.0 - settled);
+    let wild = 1.0 - clamp(lu.w, 0.0, 1.0) * (1.0 - gallery);
+    let cover = min(surf.flags.x * (1.0 + GALLERY_GAIN * gallery), 1.0)
+        * mix(wild, farm.cover, field_margin) * (1.0 - settled);
     let ice = surf.flags.y;
     let shore = surf.flags.z;
     let barren = surf.flags.w;

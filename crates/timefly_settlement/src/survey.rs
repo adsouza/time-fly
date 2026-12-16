@@ -1764,6 +1764,7 @@ mod tests {
             level_m,
             thickness_m,
             ribbon_m,
+            half_width_m: ribbon_m,
             flow: [0.; 2],
         };
         let dry = [sample(400., -64., 20.), sample(0., 20., -1.)];
