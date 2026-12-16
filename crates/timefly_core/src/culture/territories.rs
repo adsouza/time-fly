@@ -1544,14 +1544,23 @@ mod tests {
                 "Gallia Lugdunensis · Roman occupation since 50 BCE",
             ),
             ((77.21, 28.61), 1600., true, "Mughal occupation since 1556"),
-            ((116.4, 39.9), 1700., true, "Qing occupation since 1645"),
+            ((87.62, 43.83), 1776., true, "Qing occupation since 1757"),
+            (
+                (91.13, 29.65),
+                1857.,
+                true,
+                "Tibet · Qing occupation since 1794",
+            ),
             (
                 (-78.47, -0.18),
                 1600.,
                 true,
                 "Viceroyalty of Peru · Spanish occupation since 1534 (Inca since 1475)",
             ),
-            // Homelands: Rome, the Inca's Cusco.
+            // Homelands: Rome, the Inca's Cusco, the Yuan's and the Qing's
+            // China proper.
+            ((116.4, 39.9), 1300., true, "Great Yuan"),
+            ((116.4, 39.9), 1700., true, "Qing"),
             (
                 (12.48, 41.89),
                 100.,
