@@ -155,7 +155,6 @@ const ESTUARY_REACH_M: f64 = 600.0;
 /// Grade of a beach where the shoreline survey raises land out of a deep DEM cell.
 const RAISED_BEACH_SLOPE: f64 = 0.015;
 
-/// Continue one signed slope across the coastline, rejoining the DEM or dry shelf farther out.
 /// Whether a texel's river has reached its estuary: within ESTUARY_RIVER_RISE_M of the sea,
 /// beside its estuary's surveyed water, in its channel or under its level. Its channel and the
 /// ground under its level there are the sea's water. The survey's estuary and the pass's course
@@ -174,6 +173,8 @@ fn at_estuary(hydro: &EraHydrology, carved: &Carved, year_ce: f64) -> bool {
             .is_some()
         && water::surveyed_inlet(hydro, carved.dir, true)
 }
+
+/// Continue one signed slope across the coastline, rejoining the DEM or dry shelf farther out.
 fn raised_beach_height(margin: f64, interior: f64) -> f64 {
     let slope = margin * RAISED_BEACH_SLOPE;
     let weight = smoothstep(SURVEY_RAMP_M, 2.0 * SURVEY_RAMP_M, margin.abs());
