@@ -1299,7 +1299,7 @@ pub(super) fn advance_climate(
     let provenance = RegionProvenance {
         contract: super::GenerationContract {
             generator: super::GENERATOR_VERSION,
-            generation_digest: Some(timefly_worldgen::GENERATION_DIGEST.to_owned()),
+            generation_digest: Some(timefly_worldgen::generation_digest()),
             hydrology_resolution: inputs.hydro.as_ref().map(|h| h.lattice.n),
             hydrology_missing: hydro_missing.clone(),
             historical_climate: historical_biomes,

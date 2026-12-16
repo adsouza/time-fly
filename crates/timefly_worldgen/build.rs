@@ -1,4 +1,4 @@
-//! The generation digest (`GENERATION_DIGEST`): a fingerprint of the generation's sources,
+//! The generation digest (combined with the core pins by `generation_digest`): a fingerprint of the generation's sources,
 //! the core's, the shell's region and hydrology jobs, the shipped data and the lock file. A
 //! saved flight keeps its camera only while the digest matches.
 
