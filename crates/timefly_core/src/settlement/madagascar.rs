@@ -231,12 +231,37 @@ pub fn mix(site: &Site, age: YearsBp, out: &mut Layout) {
     } else {
         FORM_HOUSE
     };
+    // The concrete houses and shops stand in the town's centre, round the market.
+    concrete_centre(out, shares.concrete);
+    let rest = Shares {
+        concrete: 0.0,
+        ..shares
+    };
     // A golden-ratio sequence from a random start: every share holds in a small village too,
     // and the ways of building never fall in a regular pattern along the lane.
     let start = seed_unit_at(site.seed, STREAM_HOUSE, 0);
     for (k, b) in out.buildings.iter_mut().enumerate() {
         let roll = (start + k as f64 * GOLDEN).fract();
-        house(b, roll, shares, better_form);
+        house(b, roll, rest, better_form);
+    }
+}
+
+/// Builds the `share` of `out`'s plain houses nearest the site's centre in concrete:
+/// [`MATERIAL_MONUMENT`] on [`FORM_COURTYARD_HOUSE`] (the owner's card, 2026-12-16: "a few
+/// concrete blocks near the centre").
+fn concrete_centre(out: &mut Layout, share: f64) {
+    let mut plain: Vec<(f64, usize)> = out
+        .buildings
+        .iter()
+        .enumerate()
+        .filter(|(_, b)| b.form == FORM_HOUSE && b.material == MATERIAL_MUD_BRICK)
+        .map(|(k, b)| (b.footprint.centre[0].hypot(b.footprint.centre[1]), k))
+        .collect();
+    plain.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+    let n = (plain.len() as f64 * share).round() as usize;
+    for &(_, k) in &plain[..n] {
+        out.buildings[k].form = FORM_COURTYARD_HOUSE;
+        out.buildings[k].material = MATERIAL_MONUMENT;
     }
 }
 

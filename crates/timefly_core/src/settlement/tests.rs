@@ -4919,6 +4919,22 @@ fn madagascar_builds_its_own_houses_not_courtyard_blocks() {
         brick > 50 && iron > 60 && (20..60).contains(&concrete),
         "{brick} {iron} {concrete}"
     );
+    // The concrete stands in the centre, round the market: every concrete block is nearer
+    // the centre than any brick or iron house.
+    let reach = |b: &super::layout::Building| b.footprint.centre[0].hypot(b.footprint.centre[1]);
+    let concrete_far = now
+        .buildings
+        .iter()
+        .filter(|b| b.material == MATERIAL_MONUMENT)
+        .map(reach)
+        .fold(0.0, f64::max);
+    let houses_near = now
+        .buildings
+        .iter()
+        .filter(|b| b.form == FORM_HOUSE)
+        .map(reach)
+        .fold(f64::INFINITY, f64::min);
+    assert!(concrete_far <= houses_near, "{concrete_far} {houses_near}");
     let then = regional_layout(&site, YearsBp::of_year(1857));
     assert_eq!(count(&then, FORM_COURTYARD_HOUSE, MATERIAL_MONUMENT), 0);
     assert_eq!(count(&then, FORM_HOUSE, MATERIAL_REED), 0);
