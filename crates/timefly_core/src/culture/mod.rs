@@ -14,6 +14,7 @@ pub mod attribution;
 pub mod captions;
 mod colonies;
 mod dated;
+mod empires;
 mod english_names;
 pub mod entries;
 pub mod epochs;

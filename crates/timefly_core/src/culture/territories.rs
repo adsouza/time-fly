@@ -1474,7 +1474,7 @@ mod tests {
                 (121.56, 25.03),
                 1930.,
                 true,
-                "Taiwan · Japanese occupation since 1895",
+                "Taiwan · Japanese occupation since 1895 (Qing since 1683)",
             ),
             (
                 (120.98, 14.6),
@@ -1524,6 +1524,41 @@ mod tests {
                 false,
                 "Palestine · Israeli occupation since 1967",
             ),
+            // Empires' conquests, from Cliopatria's borders (BCE years too).
+            (
+                (35.234, 31.778),
+                26.,
+                true,
+                "Province of Judaea · Roman occupation since 6",
+            ),
+            (
+                (29.92, 31.2),
+                100.,
+                true,
+                "Province of Egypt · Roman occupation since 27 BCE (Achaemenid since 337 BCE)",
+            ),
+            (
+                (2.35, 48.86),
+                100.,
+                true,
+                "Gallia Lugdunensis · Roman occupation since 50 BCE",
+            ),
+            ((77.21, 28.61), 1600., true, "Mughal occupation since 1556"),
+            ((116.4, 39.9), 1700., true, "Qing occupation since 1645"),
+            (
+                (-78.47, -0.18),
+                1600.,
+                true,
+                "Viceroyalty of Peru · Spanish occupation since 1534 (Inca since 1475)",
+            ),
+            // Homelands: Rome, the Inca's Cusco.
+            (
+                (12.48, 41.89),
+                100.,
+                true,
+                "Regio I Latium and Campania · Roman Empire",
+            ),
+            ((-71.97, -13.53), 1500., true, "Inca Empire"),
             // A kingdom the survey names before any colonial line stays free.
             ((-1.62, 6.69), 1850., true, "Asante Kingdom"),
         ] {
