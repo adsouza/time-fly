@@ -138,118 +138,12 @@ fn tint(v: &serde_json::Value, what: &str) -> Result<[f32; 3], String> {
 /// must name a family.
 pub fn kits_from_json(text: &str) -> Result<KitTable, String> {
     let v: serde_json::Value = serde_json::from_str(text).map_err(|e| e.to_string())?;
-    let mut families = Vec::new();
-    for f in v["families"].as_array().ok_or("no families")? {
-        let id = f["id"]
-            .as_str()
-            .ok_or("a family without an id")?
-            .to_string();
-        let err = |why: &str| format!("{id}: {why}");
-        let strings = |key: &str| -> Result<Vec<String>, String> {
-            f[key]
-                .as_array()
-                .ok_or_else(|| err(key))?
-                .iter()
-                .map(|c| c.as_str().map(str::to_string).ok_or_else(|| err(key)))
-                .collect()
-        };
-        let cultures = strings("cultures")?;
-        let references = strings("references")?;
-        if references.is_empty() {
-            return Err(err("no references"));
-        }
-        let era = f["era_bce"].as_array().ok_or_else(|| err("era_bce"))?;
-        let (Some(start), Some(end)) = (
-            era.first().and_then(|x| x.as_f64()),
-            era.get(1).and_then(|x| x.as_f64()),
-        ) else {
-            return Err(err("era_bce"));
-        };
-        if start < end {
-            return Err(err("an era ending before it starts"));
-        }
-        let mut materials = Vec::new();
-        let (optional, optional_name) = OPTIONAL_MATERIAL;
-        let named = f["materials"][optional_name].is_object();
-        for (mid, name) in MATERIAL_NAMES
-            .into_iter()
-            .chain(named.then_some(OPTIONAL_MATERIAL))
-        {
-            let m = &f["materials"][name];
-            if m.is_null() {
-                return Err(err(&format!("no material {name}")));
-            }
-            let surface = |key: &str| {
-                m[key]
-                    .as_str()
-                    .and_then(Surface::from_name)
-                    .ok_or_else(|| err(&format!("{name}: an unknown {key} surface")))
-            };
-            let facade = match m["facade"].as_str() {
-                None => Facade::Plain,
-                Some(f) => {
-                    Facade::from_name(f).ok_or_else(|| err(&format!("{name}: facade {f}")))?
-                }
-            };
-            materials.push(KitMaterial {
-                id: mid,
-                facade,
-                wall: surface("wall")?,
-                roof: surface("roof")?,
-                wall_tint: tint(&m["wall_tint"], &err(name))?,
-                roof_tint: tint(&m["roof_tint"], &err(name))?,
-            });
-        }
-        if !named {
-            let brick = materials[0].clone();
-            materials.push(KitMaterial {
-                id: optional,
-                ..brick
-            });
-        }
-        // Each form its own mesh, unless `meshes` names one (for every climate, or one each).
-        let mut meshes: [[u16; 3]; FORMS.len()] = std::array::from_fn(|k| [k as u16; 3]);
-        if let Some(named) = f["meshes"].as_object() {
-            for (form, choice) in named {
-                let k = FORMS
-                    .iter()
-                    .position(|&id| mesh_index(form) == Some(form_index(id)))
-                    .ok_or_else(|| err(&format!("meshes: no form {form}")))?;
-                let pick = |name: Option<&str>| -> Result<u16, String> {
-                    name.and_then(mesh_index)
-                        .map(|m| m as u16)
-                        .ok_or_else(|| err(&format!("meshes: {form}: an unknown mesh")))
-                };
-                meshes[k] = match choice {
-                    serde_json::Value::String(name) => [pick(Some(name))?; 3],
-                    serde_json::Value::Object(by) => {
-                        let mut out = [0; 3];
-                        for (o, c) in out.iter_mut().zip(Climate::ALL) {
-                            *o = pick(by.get(c.name()).and_then(|v| v.as_str()))?;
-                        }
-                        out
-                    }
-                    _ => return Err(err(&format!("meshes: {form}"))),
-                };
-            }
-        }
-        let forms: Vec<String> = f["forms"]
-            .as_object()
-            .ok_or_else(|| err("forms"))?
-            .keys()
-            .cloned()
-            .collect();
-        families.push(KitFamily {
-            name: f["name"].as_str().unwrap_or(&id).to_string(),
-            id,
-            cultures,
-            era_bce: (start, end),
-            materials,
-            forms,
-            meshes,
-            references,
-        });
-    }
+    let families = v["families"]
+        .as_array()
+        .ok_or("no families")?
+        .iter()
+        .map(family_from_json)
+        .collect::<Result<Vec<_>, _>>()?;
     let default = v["default"].as_str().ok_or("no default")?;
     let index = families
         .iter()
@@ -269,6 +163,151 @@ pub fn kits_from_json(text: &str) -> Result<KitTable, String> {
         kits: Kits::new(KitId(index as u16), by_culture).with_families(by_family),
         families,
     })
+}
+
+/// One family of `kits.json` (see [`kits_from_json`]).
+fn family_from_json(f: &serde_json::Value) -> Result<KitFamily, String> {
+    let id = f["id"]
+        .as_str()
+        .ok_or("a family without an id")?
+        .to_string();
+    let err = |why: &str| format!("{id}: {why}");
+    let strings = |key: &str| -> Result<Vec<String>, String> {
+        f[key]
+            .as_array()
+            .ok_or_else(|| err(key))?
+            .iter()
+            .map(|c| c.as_str().map(str::to_string).ok_or_else(|| err(key)))
+            .collect()
+    };
+    let cultures = strings("cultures")?;
+    let references = strings("references")?;
+    if references.is_empty() {
+        return Err(err("no references"));
+    }
+    let era_bce = era_from_json(&f["era_bce"]).map_err(err)?;
+    let materials = materials_from_json(&f["materials"], &err)?;
+    let meshes = meshes_from_json(&f["meshes"], &err)?;
+    let forms: Vec<String> = f["forms"]
+        .as_object()
+        .ok_or_else(|| err("forms"))?
+        .keys()
+        .cloned()
+        .collect();
+    Ok(KitFamily {
+        name: f["name"].as_str().unwrap_or(&id).to_string(),
+        id,
+        cultures,
+        era_bce,
+        materials,
+        forms,
+        meshes,
+        references,
+    })
+}
+
+/// A family's era (start, end) in years BCE: two numbers, the start no later than the end.
+fn era_from_json(era: &serde_json::Value) -> Result<(f64, f64), &'static str> {
+    let era = era.as_array().ok_or("era_bce")?;
+    let (Some(start), Some(end)) = (
+        era.first().and_then(|x| x.as_f64()),
+        era.get(1).and_then(|x| x.as_f64()),
+    ) else {
+        return Err("era_bce");
+    };
+    if start < end {
+        return Err("an era ending before it starts");
+    }
+    Ok((start, end))
+}
+
+/// A family's materials: every layout material, and the optional one when named (else a copy
+/// of the first under its id).
+fn materials_from_json(
+    m: &serde_json::Value,
+    err: &impl Fn(&str) -> String,
+) -> Result<Vec<KitMaterial>, String> {
+    let (optional, optional_name) = OPTIONAL_MATERIAL;
+    let named = m[optional_name].is_object();
+    let mut materials = MATERIAL_NAMES
+        .into_iter()
+        .chain(named.then_some(OPTIONAL_MATERIAL))
+        .map(|(mid, name)| material_from_json(mid, name, &m[name], err))
+        .collect::<Result<Vec<_>, _>>()?;
+    if !named {
+        let brick = materials[0].clone();
+        materials.push(KitMaterial {
+            id: optional,
+            ..brick
+        });
+    }
+    Ok(materials)
+}
+
+/// Material `mid` (`name`): its known wall and roof surfaces, facade (plain when not named)
+/// and tints.
+fn material_from_json(
+    mid: MaterialId,
+    name: &str,
+    m: &serde_json::Value,
+    err: &impl Fn(&str) -> String,
+) -> Result<KitMaterial, String> {
+    if m.is_null() {
+        return Err(err(&format!("no material {name}")));
+    }
+    let surface = |key: &str| {
+        m[key]
+            .as_str()
+            .and_then(Surface::from_name)
+            .ok_or_else(|| err(&format!("{name}: an unknown {key} surface")))
+    };
+    let facade = match m["facade"].as_str() {
+        None => Facade::Plain,
+        Some(f) => Facade::from_name(f).ok_or_else(|| err(&format!("{name}: facade {f}")))?,
+    };
+    Ok(KitMaterial {
+        id: mid,
+        facade,
+        wall: surface("wall")?,
+        roof: surface("roof")?,
+        wall_tint: tint(&m["wall_tint"], &err(name))?,
+        roof_tint: tint(&m["roof_tint"], &err(name))?,
+    })
+}
+
+/// Each form's mesh per climate: its own, unless `meshes` names one (for every climate, or one
+/// each).
+fn meshes_from_json(
+    named: &serde_json::Value,
+    err: &impl Fn(&str) -> String,
+) -> Result<[[u16; 3]; FORMS.len()], String> {
+    let mut meshes: [[u16; 3]; FORMS.len()] = std::array::from_fn(|k| [k as u16; 3]);
+    let Some(named) = named.as_object() else {
+        return Ok(meshes);
+    };
+    for (form, choice) in named {
+        let k = FORMS
+            .iter()
+            .position(|&id| mesh_index(form) == Some(form_index(id)))
+            .ok_or_else(|| err(&format!("meshes: no form {form}")))?;
+        let pick = |name: Option<&str>| -> Result<u16, String> {
+            name.and_then(mesh_index)
+                .map(|m| m as u16)
+                .ok_or_else(|| err(&format!("meshes: {form}: an unknown mesh")))
+        };
+        meshes[k] = match choice {
+            serde_json::Value::String(name) => [pick(Some(name))?; 3],
+            serde_json::Value::Object(by) => {
+                let mut out = [0; 3];
+                for (o, c) in out.iter_mut().zip(Climate::ALL) {
+                    *o = pick(by.get(c.name()).and_then(|v| v.as_str()))?;
+                }
+                out
+            }
+            _ => return Err(err(&format!("meshes: {form}"))),
+        };
+    }
+    Ok(meshes)
 }
 
 /// The shipped table (`data/culture/kits.json`), parsed once.

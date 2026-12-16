@@ -842,67 +842,87 @@ pub fn piece_model(
         piece.build,
         Build::Masonry | Build::Rampart | Build::RomanCurtain | Build::RomanBuried
     ) {
-        let spacing = if roman { 493. } else { TOWER_SPACING_M };
-        for (along, p, t, g, base) in tower_sites(&s, spacing) {
-            // The milecastle occupies the mile boundary. Only reconstruct intermediate
-            // turrets while the frontier is manned.
-            if roman && (along < 1. || along > 1050. || piece.look.condition == Condition::Ruin) {
-                continue;
-            }
-            let (hollow, half, height) = match piece.look.condition {
-                _ if roman => (false, 2.7, 7.),
-                _ if piece.build == Build::Rampart => (false, BASTION_HALF_M, prof.height + 1.0),
-                _ if !piece.look.towers => (false, 4.0, prof.height + 2.0),
-                Condition::Standing | Condition::Restored => (true, 5.0, prof.height + 5.0),
-                Condition::Worn => (true, 5.0, prof.height + 3.4),
-                Condition::Ruin => (false, 4.5, 3.0 + 5.0 * hash01(along as u64 ^ 0x70)),
-            };
-            let height = height + (g - base);
-            let look = TowerLook {
-                hollow: hollow && piece.look.condition != Condition::Ruin,
-                full: lod == Lod::Full && piece.look.condition != Condition::Ruin,
-                walk: g + prof.height,
-                merlons: if piece.look.condition == Condition::Worn {
-                    0.6
-                } else {
-                    1.0
-                },
-                seed: along as u64 ^ (piece.section as u64 * 0x9E37),
-            };
-            tower(
-                p, t, base, height, half, look, prof.body, origin, &mut model,
-            );
-            boxes.push(Obstacle::OrientedBox {
-                centre_m: DVec3::new(p.x, base + height / 2.0, p.y),
-                half_m: Vec3::new(half as f32, (height / 2.0) as f32, half as f32),
-                yaw: -(t.y.atan2(t.x)) as f32,
-            });
-        }
+        towers(piece, &prof, &s, lod, origin, &mut model, &mut boxes);
     }
     if lod != Lod::Far {
-        for w in s.windows(2) {
-            let (a, b) = (w[0], w[1]);
-            let d = b.p - a.p;
-            let len = d.length();
-            if len < 1e-6 {
-                continue;
-            }
-            let lo = a.base.min(b.base);
-            let hi = a.top.max(b.top)
-                + if prof.outer > 0.0 { prof.outer } else { 0.0 } * prof.parapet_share.min(1.0);
-            let mid = (a.p + b.p) / 2.0;
-            boxes.push(Obstacle::OrientedBox {
-                centre_m: DVec3::new(mid.x, (lo + hi) / 2.0, mid.y),
-                half_m: Vec3::new(
-                    (len / 2.0) as f32,
-                    ((hi - lo) / 2.0) as f32,
-                    prof.base_half as f32,
-                ),
-                yaw: -(d.y.atan2(d.x)) as f32,
-            });
-        }
+        boxes.extend(curtain_boxes(&s, &prof));
     }
     (model, boxes)
+}
+
+/// The towers along a masonry or rampart piece (Roman turrets only between the milecastles
+/// while the frontier is manned), with the boxes the fly bounces off.
+fn towers(
+    piece: &Piece,
+    prof: &Profile,
+    s: &[Sample],
+    lod: Lod,
+    origin: DVec3,
+    model: &mut Model,
+    boxes: &mut Vec<Obstacle>,
+) {
+    let roman = piece.look.era == timefly_core::landmarks::lines::Era::Roman;
+    let spacing = if roman { 493. } else { TOWER_SPACING_M };
+    for (along, p, t, g, base) in tower_sites(s, spacing) {
+        // The milecastle occupies the mile boundary. Only reconstruct intermediate
+        // turrets while the frontier is manned.
+        if roman && (along < 1. || along > 1050. || piece.look.condition == Condition::Ruin) {
+            continue;
+        }
+        let (hollow, half, height) = match piece.look.condition {
+            _ if roman => (false, 2.7, 7.),
+            _ if piece.build == Build::Rampart => (false, BASTION_HALF_M, prof.height + 1.0),
+            _ if !piece.look.towers => (false, 4.0, prof.height + 2.0),
+            Condition::Standing | Condition::Restored => (true, 5.0, prof.height + 5.0),
+            Condition::Worn => (true, 5.0, prof.height + 3.4),
+            Condition::Ruin => (false, 4.5, 3.0 + 5.0 * hash01(along as u64 ^ 0x70)),
+        };
+        let height = height + (g - base);
+        let look = TowerLook {
+            hollow: hollow && piece.look.condition != Condition::Ruin,
+            full: lod == Lod::Full && piece.look.condition != Condition::Ruin,
+            walk: g + prof.height,
+            merlons: if piece.look.condition == Condition::Worn {
+                0.6
+            } else {
+                1.0
+            },
+            seed: along as u64 ^ (piece.section as u64 * 0x9E37),
+        };
+        tower(p, t, base, height, half, look, prof.body, origin, model);
+        boxes.push(Obstacle::OrientedBox {
+            centre_m: DVec3::new(p.x, base + height / 2.0, p.y),
+            half_m: Vec3::new(half as f32, (height / 2.0) as f32, half as f32),
+            yaw: -(t.y.atan2(t.x)) as f32,
+        });
+    }
+}
+
+/// A box round each span of the curtain, up to the top of its outer parapet.
+fn curtain_boxes(s: &[Sample], prof: &Profile) -> Vec<Obstacle> {
+    let mut boxes = Vec::new();
+    for w in s.windows(2) {
+        let (a, b) = (w[0], w[1]);
+        let d = b.p - a.p;
+        let len = d.length();
+        if len < 1e-6 {
+            continue;
+        }
+        let lo = a.base.min(b.base);
+        let hi = a.top.max(b.top)
+            + if prof.outer > 0.0 { prof.outer } else { 0.0 } * prof.parapet_share.min(1.0);
+        let mid = (a.p + b.p) / 2.0;
+        boxes.push(Obstacle::OrientedBox {
+            centre_m: DVec3::new(mid.x, (lo + hi) / 2.0, mid.y),
+            half_m: Vec3::new(
+                (len / 2.0) as f32,
+                ((hi - lo) / 2.0) as f32,
+                prof.base_half as f32,
+            ),
+            yaw: -(d.y.atan2(d.x)) as f32,
+        });
+    }
+    boxes
 }
 
 #[cfg(test)]

@@ -4,7 +4,8 @@
 //! - `W` / `S` fly forward and back, `A` / `D` sideways, and the arrows do the same (`↑` / `↓`
 //!   as `W` / `S`, `←` / `→` as `A` / `D`; owner's pick, 2026-12-14). No key turns or tilts, as in
 //!   Minecraft, where the mouse does;
-//! - `Space` climbs and `Shift` descends;
+//! - `Space` climbs and `Shift` descends, faster the higher the fly is ([`speed_up_climb`]:
+//!   1x up to 100 m above the surface, 4x from 10 km up; owner's ask, 2026-12-16);
 //! - `Ctrl` or `E` with `W` (or `↑`), or `W` tapped twice (held on the second tap), sprints at
 //!   [`SPRINT_MULTIPLE`] until forward is released (Minecraft's `E` opens an inventory, which the
 //!   game has none of).
@@ -14,6 +15,7 @@
 //! those. Pure, so the unit tests below cover every key.
 
 use bevy::prelude::*;
+use timefly_core::flight::speed::held_climb_multiple;
 
 use super::{CRUISE_RANGE, FlightAxes, KeyActivity};
 
@@ -109,6 +111,14 @@ pub fn limit_cruise(axes: &mut FlightAxes, max_cruise: f32) {
         .max(-max_cruise.min(1.0))
         .min(max_cruise);
     axes.move_local.z = -cruise;
+}
+
+/// The held climb or descent at `agl_m` above the surface: `Space` / `Shift`'s 1x times
+/// [`held_climb_multiple`], so climbing and descending high up is quick and near the ground stays
+/// gentle. Within the climb axis's range, as [`super::clamp_axes`] would leave it.
+pub fn speed_up_climb(axes: &mut FlightAxes, agl_m: f32) {
+    let y = axes.move_local.y * held_climb_multiple(agl_m);
+    axes.move_local.y = y.clamp(super::CLIMB_AXIS_RANGE.0, super::CLIMB_AXIS_RANGE.1);
 }
 
 #[cfg(test)]
@@ -357,6 +367,36 @@ mod tests {
             let (_, a) = s.step(&keys(&[key]), 0.0);
             assert!(a.any_held && a.climb_combo_held, "{key:?}");
         }
+    }
+
+    #[test]
+    fn the_climb_and_descent_speed_up_with_the_height() {
+        let held = |y: f32, agl_m: f32| {
+            let mut axes = FlightAxes {
+                move_local: Vec3::new(1.0, y, -SPRINT_MULTIPLE),
+                ..default()
+            };
+            speed_up_climb(&mut axes, agl_m);
+            axes.move_local
+        };
+        // Near the ground, as before.
+        for agl in [0.0, 1.0, 100.0, f32::NAN] {
+            assert_eq!(held(1.0, agl).y, 1.0, "{agl}");
+            assert_eq!(held(-1.0, agl).y, -1.0, "{agl}");
+        }
+        // High up, both ways at the throttle's fastest descent; the axes across stay as they were.
+        for agl in [10_000.0, 300_000.0, 7.5e6] {
+            assert_eq!(
+                held(1.0, agl),
+                Vec3::new(1.0, 4.0, -SPRINT_MULTIPLE),
+                "{agl}"
+            );
+            assert_eq!(held(-1.0, agl).y, -4.0, "{agl}");
+        }
+        // Between, the climb and the descent match, and neither key held stays still.
+        let (up, down) = (held(1.0, 1_000.0).y, held(-1.0, 1_000.0).y);
+        assert!(up > 1.0 && up < 4.0 && down == -up, "{up} {down}");
+        assert_eq!(held(0.0, 7.5e6).y, 0.0);
     }
 
     #[test]

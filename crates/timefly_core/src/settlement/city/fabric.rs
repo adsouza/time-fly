@@ -814,9 +814,6 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
     let g = district_grain(d, site);
     let unit = |stream: u32, k: u64| seed_unit_at(site.seed, stream, k);
     let turn = f64::from(d.turn);
-    let (s, c) = turn.sin_cos();
-    // District-local (east, south of the centre, in the city's axes) to the site's frame.
-    let to_site = |u: f64, v: f64| [u * c + v * s, -u * s + v * c];
     let side = d.side_m();
     let lo = -side / 2.0 + g.main_m / 2.0;
     let span = side - g.main_m;
@@ -827,17 +824,12 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
     };
     let (nu, nv) = (count(g.block_m[0]), count(g.block_m[1]));
     let pitch = [(span + g.street_m) / nu, (span + g.street_m) / nv];
-    let block = [pitch[0] - g.street_m, pitch[1] - g.street_m];
-    let mut houses: Vec<Building> = Vec::new();
-    // Each house's block (an index into `blocks`; the church none), and each block's frame.
-    let mut block_of: Vec<Option<usize>> = Vec::new();
-    let mut blocks: Vec<OrientedRect> = Vec::new();
-    let mut church_row = (unit(STREAM_CHURCH, 0) < CHURCH_SHARE
+    let church_row = (unit(STREAM_CHURCH, 0) < CHURCH_SHARE
         && matches!(site.style, Style::Medieval | Style::Lagoon))
     .then_some((nv / 2.0).floor() as u64);
     // The playground's park: in a block of a row the seed picks (not the church's), the one
     // holding a point the seed picks along the row ([`super::playgrounds`]).
-    let mut play = d.play.map(|era| {
+    let play = d.play.map(|era| {
         let row = (unit(STREAM_PLAY, 0) * nv).floor() as u64;
         let row = if church_row == Some(row) {
             (row + 1) % nv as u64
@@ -846,203 +838,330 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
         };
         (era, row, lo + span * (0.25 + 0.5 * unit(STREAM_PLAY, 1)))
     });
-    let mut park = None;
     let core = f32::from(d.core) / 255.0;
-    let rise = if g.rises { 1.0 + CORE_RISE * core } else { 1.0 };
+    let mut lay = GridLay {
+        d,
+        site,
+        share,
+        turn,
+        sin_cos: turn.sin_cos(),
+        lo,
+        span,
+        pitch,
+        block: [pitch[0] - g.street_m, pitch[1] - g.street_m],
+        rise: if g.rises { 1.0 + CORE_RISE * core } else { 1.0 },
+        dense: d.dense(site.style),
+        g,
+        church_row,
+        play,
+        out: (Vec::new(), Vec::new(), Vec::new(), None),
+    };
     for bj in 0..nv as u64 {
-        // The row's cross lanes jog: its cuts shift along it, the blocks at its ends clipped
-        // to the district.
-        let row = bj * 64 + 63;
-        let shift = g.block_shift_m * (2.0 * unit(STREAM_SHIFT, row) - 1.0);
-        let v = lo + (bj as f64 + 0.5) * pitch[1] - g.street_m / 2.0;
-        for bi in -1..=nu as i64 {
-            let k = bj * 64 + (bi + 1) as u64;
-            let start = (lo + bi as f64 * pitch[0] + shift).max(lo);
-            let end = (lo + bi as f64 * pitch[0] + shift + block[0]).min(lo + span);
-            if end - start < 2.0 * g.house_m[0].min(g.house_m[1]) {
-                continue;
-            }
-            let centre = [(start + end) / 2.0, v];
-            let full = [end - start, block[1]];
-            // A turned block shrinks to stay inside its own ground, so it never meets its
-            // neighbours across the lanes.
-            let yaw = g.block_turn * (2.0 * unit(STREAM_TURN, k) - 1.0);
-            let sin = yaw.sin().abs();
-            let size = [full[0] - full[1] * sin, full[1] - full[0] * sin];
-            if size[1] < g.house_m[1] {
-                continue;
-            }
-            // Pick whole blocks. Reserve the stoop within each lot and
-            // compute the far mass from the same houses and roof heights.
-            let brownstones = share > 0. && unit(7, k) < share && size[1] >= 32.;
-            let dense = d.dense(site.style);
-            // A dense district's blocks differ more in height than a terrace's, and each is
-            // painted as a whole, so its far box keeps both (the houses within a kilometre).
-            let scale = if dense {
-                rise * dense_block_rise(site.seed, k)
-            } else {
-                rise * block_rise(site.seed, k)
-            };
-            let block_paint = dense && unit(STREAM_PLASTER, k) < DENSE_PAINT_SHARE;
-            let slots = match g.fill {
-                Fill::Rows if brownstones => rows(size, [6.3, 16.]),
-                Fill::Rows => rows(size, g.house_m),
-                Fill::Packed if d.carthage => carthage_plots(size, g.house_m, site.seed, k),
-                Fill::Packed => packed(size, g.house_m),
-            };
-            let (bs, bc) = yaw.sin_cos();
-            let this_block = blocks.len();
-            blocks.push(OrientedRect {
-                centre: to_site(centre[0], centre[1]),
-                half: [0.0, 0.0],
-                yaw: turn + yaw,
-            });
-            // This block's park, in its own axes, where it holds the playground.
-            let mut kept_off = None;
-            if let Some((era, row, at)) = play
-                && row == bj
-                && (start..end).contains(&at)
-            {
-                play = None;
-                if let Some((half, lawn_m)) =
-                    super::playgrounds::fit(era, [size[0] / 2.0, size[1] / 2.0])
-                {
-                    let local = OrientedRect {
-                        centre: [0.0, 0.0],
-                        half,
-                        yaw: 0.0,
-                    };
-                    let built =
-                        std::iter::once(local.centre)
-                            .chain(local.corners())
-                            .all(|[x, z]| {
-                                d.built_at(centre[0] + x * bc + z * bs, centre[1] - x * bs + z * bc)
-                            });
-                    if built {
-                        kept_off = Some(local);
-                        park = Some(super::playgrounds::Playground {
-                            park: OrientedRect {
-                                centre: to_site(centre[0], centre[1]),
-                                half,
-                                yaw: turn + yaw,
-                            },
-                            lawn_m,
-                            era,
-                            seed: site.seed ^ k as u32,
-                        });
-                    }
-                }
-            }
-            for (n, slot) in slots.into_iter().enumerate() {
-                if let Some(local) = &kept_off {
-                    let house = OrientedRect {
-                        centre: slot.centre,
-                        half: slot.half,
-                        yaw: slot.yaw,
-                    };
-                    if super::playgrounds::overlaps(local, &house, super::playgrounds::PARK_CLEAR_M)
-                    {
-                        continue;
-                    }
-                }
-                let [u, v] = [
-                    centre[0] + slot.centre[0] * bc + slot.centre[1] * bs,
-                    centre[1] - slot.centre[0] * bs + slot.centre[1] * bc,
-                ];
-                if !d.built_at(u, v) {
-                    continue;
-                }
-                let h = k * 4096 + n as u64;
-                if brownstones {
-                    let flip = if slot.yaw != 0. {
-                        -slot.yaw
-                    } else if slot.centre[1] < 0. {
-                        std::f64::consts::PI
-                    } else {
-                        0.
-                    };
-                    houses.push(Building {
-                        footprint: OrientedRect {
-                            centre: to_site(u, v),
-                            half: [slot.half[0] + PARTY_GAP_M * 0.5 - 0.01, slot.half[1]],
-                            yaw: turn + yaw + flip,
-                        },
-                        height_m: 11.5 + 1.5 * unit(STREAM_HEIGHT, k) as f32,
-                        form: crate::settlement::architecture::Design::Brownstone.form(),
-                        material: MATERIAL_BAKED_BRICK,
-                    });
-                    block_of.push(Some(this_block));
-                    continue;
-                }
-                let width = 0.92 + 0.08 * unit(STREAM_WIDTH, h);
-                let draw = unit(STREAM_HEIGHT, h);
-                let mut height = house_height(g.height_m, draw) * scale;
-                let mut form = g.form;
-                let mut material = g.material;
-                // Most of a dense block's walk-ups take its paint, a few the other one.
-                if dense && (block_paint != (unit(STREAM_PLASTER, h) < DENSE_ODD_PAINT_SHARE)) {
-                    material = MATERIAL_MUD_BRICK;
-                }
-                if d.carthage {
-                    let draw = draw as f32;
-                    // An illustrative mix of low workshops, courtyard houses and
-                    // occasional upper floors. Keep the busier Roman centre taller.
-                    let narrow = slot.half[0] < 0.42 * g.house_m[0];
-                    if unit(STREAM_HOUSE_TYPE, h) < if narrow { 0.68 } else { 0.14 } {
-                        form = FORM_HOUSE;
-                        height = (3.8 + draw * 2.4) * rise;
-                    } else {
-                        let floors = if draw < 0.22 {
-                            1.
-                        } else if draw < 0.82 {
-                            2.
-                        } else {
-                            3.
-                        };
-                        height = (floors * 3.1 + unit(STREAM_PARAPET, h) as f32) * rise;
-                    }
-                    if unit(STREAM_PLASTER, h) < 0.32 {
-                        material = MATERIAL_MUD_BRICK;
-                    }
-                }
-                houses.push(Building {
-                    footprint: OrientedRect {
-                        centre: to_site(u, v),
-                        half: [slot.half[0] * width, slot.half[1]],
-                        yaw: turn + yaw + slot.yaw,
-                    },
-                    height_m: height,
-                    form,
-                    material,
-                });
-                block_of.push(Some(this_block));
-            }
-            // The parish church stands in the yard of the district's middle block.
-            let [l, w, h] = CHURCH_M;
-            if church_row == Some(bj)
-                && kept_off.is_none()
-                && centre[0] - 0.5 * pitch[0] <= 0.0
-                && 0.0 < centre[0] + 0.5 * pitch[0]
-                && size[0] >= l + 2.0 * g.house_m[1] + 4.0
-                && size[1] >= w + 2.0 * g.house_m[1] + 4.0
-                && d.built_at(centre[0], centre[1])
-            {
-                church_row = None;
-                houses.push(Building {
-                    footprint: OrientedRect {
-                        centre: to_site(centre[0], centre[1]),
-                        half: [l / 2.0, w / 2.0],
-                        yaw: turn + yaw,
-                    },
-                    height_m: h as f32,
-                    form: FORM_SHELTER,
-                    material: MATERIAL_MONUMENT,
-                });
-                block_of.push(None);
+        lay.row(bj, nu as i64);
+    }
+    lay.out
+}
+
+/// A district's grid as it is laid out, row by row (see [`grid`]).
+struct GridLay<'s> {
+    d: District,
+    site: &'s Site,
+    share: f64,
+    g: Grain,
+    turn: f64,
+    sin_cos: (f64, f64),
+    lo: f64,
+    span: f64,
+    pitch: [f64; 2],
+    block: [f64; 2],
+    rise: f32,
+    dense: bool,
+    /// The row whose middle block still waits for its parish church.
+    church_row: Option<u64>,
+    /// The playground still to place: its era, row and point along the row.
+    play: Option<(super::playgrounds::Era, u64, f64)>,
+    out: Blocks,
+}
+
+/// One block of a row, in the district's axes.
+struct GridBlock {
+    row: u64,
+    /// The block's seed index.
+    k: u64,
+    centre: [f64; 2],
+    size: [f64; 2],
+    /// Its turn off the grid, and that turn's sine and cosine.
+    yaw: f64,
+    sin: f64,
+    cos: f64,
+    index: usize,
+    brownstones: bool,
+    scale: f32,
+    paint: bool,
+}
+
+impl GridLay<'_> {
+    fn unit(&self, stream: u32, k: u64) -> f64 {
+        seed_unit_at(self.site.seed, stream, k)
+    }
+
+    /// District-local (east, south of the centre, in the city's axes) to the site's frame.
+    fn to_site(&self, u: f64, v: f64) -> [f64; 2] {
+        let (s, c) = self.sin_cos;
+        [u * c + v * s, -u * s + v * c]
+    }
+
+    /// A block-local point in the district's axes.
+    fn in_district(&self, b: &GridBlock, p: [f64; 2]) -> [f64; 2] {
+        [
+            b.centre[0] + p[0] * b.cos + p[1] * b.sin,
+            b.centre[1] - p[0] * b.sin + p[1] * b.cos,
+        ]
+    }
+
+    /// The row's cross lanes jog: its cuts shift along it, the blocks at its ends clipped to
+    /// the district.
+    fn row(&mut self, bj: u64, nu: i64) {
+        let g = &self.g;
+        let shift = g.block_shift_m * (2.0 * self.unit(STREAM_SHIFT, bj * 64 + 63) - 1.0);
+        let v = self.lo + (bj as f64 + 0.5) * self.pitch[1] - g.street_m / 2.0;
+        for bi in -1..=nu {
+            let start = (self.lo + bi as f64 * self.pitch[0] + shift).max(self.lo);
+            let end = (self.lo + bi as f64 * self.pitch[0] + shift + self.block[0])
+                .min(self.lo + self.span);
+            if let Some(b) = self.block_at(bj, bj * 64 + (bi + 1) as u64, start..end, v) {
+                self.fill_block(&b, start..end);
             }
         }
     }
-    (houses, block_of, blocks, park)
+
+    /// The block between `along` on row `row` at `v`, or `None` where it is too small.
+    fn block_at(&self, row: u64, k: u64, along: std::ops::Range<f64>, v: f64) -> Option<GridBlock> {
+        let g = &self.g;
+        if along.end - along.start < 2.0 * g.house_m[0].min(g.house_m[1]) {
+            return None;
+        }
+        let full = [along.end - along.start, self.block[1]];
+        // A turned block shrinks to stay inside its own ground, so it never meets its
+        // neighbours across the lanes.
+        let yaw = g.block_turn * (2.0 * self.unit(STREAM_TURN, k) - 1.0);
+        let sin = yaw.sin().abs();
+        let size = [full[0] - full[1] * sin, full[1] - full[0] * sin];
+        if size[1] < g.house_m[1] {
+            return None;
+        }
+        // Pick whole blocks. Reserve the stoop within each lot and
+        // compute the far mass from the same houses and roof heights.
+        let brownstones = self.share > 0. && self.unit(7, k) < self.share && size[1] >= 32.;
+        // A dense district's blocks differ more in height than a terrace's, and each is
+        // painted as a whole, so its far box keeps both (the houses within a kilometre).
+        let scale = if self.dense {
+            self.rise * dense_block_rise(self.site.seed, k)
+        } else {
+            self.rise * block_rise(self.site.seed, k)
+        };
+        let (bs, bc) = yaw.sin_cos();
+        Some(GridBlock {
+            row,
+            k,
+            centre: [(along.start + along.end) / 2.0, v],
+            size,
+            yaw,
+            sin: bs,
+            cos: bc,
+            index: self.out.2.len(),
+            brownstones,
+            scale,
+            paint: self.dense && self.unit(STREAM_PLASTER, k) < DENSE_PAINT_SHARE,
+        })
+    }
+
+    fn slots(&self, b: &GridBlock) -> Vec<Slot> {
+        let g = &self.g;
+        match g.fill {
+            Fill::Rows if b.brownstones => rows(b.size, [6.3, 16.]),
+            Fill::Rows => rows(b.size, g.house_m),
+            Fill::Packed if self.d.carthage => {
+                carthage_plots(b.size, g.house_m, self.site.seed, b.k)
+            }
+            Fill::Packed => packed(b.size, g.house_m),
+        }
+    }
+
+    /// Lays out one block: its frame, its playground's park, its houses and its church.
+    fn fill_block(&mut self, b: &GridBlock, along: std::ops::Range<f64>) {
+        let slots = self.slots(b);
+        let frame = OrientedRect {
+            centre: self.to_site(b.centre[0], b.centre[1]),
+            half: [0.0, 0.0],
+            yaw: self.turn + b.yaw,
+        };
+        self.out.2.push(frame);
+        let kept_off = self.playground(b, along);
+        for (n, slot) in slots.into_iter().enumerate() {
+            if let Some(local) = &kept_off {
+                let house = OrientedRect {
+                    centre: slot.centre,
+                    half: slot.half,
+                    yaw: slot.yaw,
+                };
+                if super::playgrounds::overlaps(local, &house, super::playgrounds::PARK_CLEAR_M) {
+                    continue;
+                }
+            }
+            let [u, v] = self.in_district(b, slot.centre);
+            if !self.d.built_at(u, v) {
+                continue;
+            }
+            let house = if b.brownstones {
+                self.brownstone(b, &slot, [u, v])
+            } else {
+                self.house(b, &slot, [u, v], b.k * 4096 + n as u64)
+            };
+            self.out.0.push(house);
+            self.out.1.push(Some(b.index));
+        }
+        if kept_off.is_none() {
+            self.church(b);
+        }
+    }
+
+    /// This block's park, in its own axes, where it holds the playground.
+    fn playground(&mut self, b: &GridBlock, along: std::ops::Range<f64>) -> Option<OrientedRect> {
+        let (era, row, at) = self.play?;
+        if row != b.row || !along.contains(&at) {
+            return None;
+        }
+        self.play = None;
+        let (half, lawn_m) = super::playgrounds::fit(era, [b.size[0] / 2.0, b.size[1] / 2.0])?;
+        let local = OrientedRect {
+            centre: [0.0, 0.0],
+            half,
+            yaw: 0.0,
+        };
+        let built = std::iter::once(local.centre)
+            .chain(local.corners())
+            .all(|p| {
+                let [u, v] = self.in_district(b, p);
+                self.d.built_at(u, v)
+            });
+        if !built {
+            return None;
+        }
+        self.out.3 = Some(super::playgrounds::Playground {
+            park: OrientedRect {
+                centre: self.to_site(b.centre[0], b.centre[1]),
+                half,
+                yaw: self.turn + b.yaw,
+            },
+            lawn_m,
+            era,
+            seed: self.site.seed ^ b.k as u32,
+        });
+        Some(local)
+    }
+
+    fn brownstone(&self, b: &GridBlock, slot: &Slot, [u, v]: [f64; 2]) -> Building {
+        let flip = if slot.yaw != 0. {
+            -slot.yaw
+        } else if slot.centre[1] < 0. {
+            std::f64::consts::PI
+        } else {
+            0.
+        };
+        Building {
+            footprint: OrientedRect {
+                centre: self.to_site(u, v),
+                half: [slot.half[0] + PARTY_GAP_M * 0.5 - 0.01, slot.half[1]],
+                yaw: self.turn + b.yaw + flip,
+            },
+            height_m: 11.5 + 1.5 * self.unit(STREAM_HEIGHT, b.k) as f32,
+            form: crate::settlement::architecture::Design::Brownstone.form(),
+            material: MATERIAL_BAKED_BRICK,
+        }
+    }
+
+    /// The house in `slot`, `h` its seed index.
+    fn house(&self, b: &GridBlock, slot: &Slot, [u, v]: [f64; 2], h: u64) -> Building {
+        let g = &self.g;
+        let width = 0.92 + 0.08 * self.unit(STREAM_WIDTH, h);
+        let draw = self.unit(STREAM_HEIGHT, h);
+        let mut height = house_height(g.height_m, draw) * b.scale;
+        let mut form = g.form;
+        let mut material = g.material;
+        // Most of a dense block's walk-ups take its paint, a few the other one.
+        if self.dense && (b.paint != (self.unit(STREAM_PLASTER, h) < DENSE_ODD_PAINT_SHARE)) {
+            material = MATERIAL_MUD_BRICK;
+        }
+        if self.d.carthage {
+            (form, height, material) = self.carthage_house(slot, h, draw as f32, (form, material));
+        }
+        Building {
+            footprint: OrientedRect {
+                centre: self.to_site(u, v),
+                half: [slot.half[0] * width, slot.half[1]],
+                yaw: self.turn + b.yaw + slot.yaw,
+            },
+            height_m: height,
+            form,
+            material,
+        }
+    }
+
+    /// An illustrative mix of low workshops, courtyard houses and occasional upper floors.
+    /// Keep the busier Roman centre taller.
+    fn carthage_house(
+        &self,
+        slot: &Slot,
+        h: u64,
+        draw: f32,
+        (mut form, mut material): (FormId, MaterialId),
+    ) -> (FormId, f32, MaterialId) {
+        let narrow = slot.half[0] < 0.42 * self.g.house_m[0];
+        let height = if self.unit(STREAM_HOUSE_TYPE, h) < if narrow { 0.68 } else { 0.14 } {
+            form = FORM_HOUSE;
+            (3.8 + draw * 2.4) * self.rise
+        } else {
+            let floors = if draw < 0.22 {
+                1.
+            } else if draw < 0.82 {
+                2.
+            } else {
+                3.
+            };
+            (floors * 3.1 + self.unit(STREAM_PARAPET, h) as f32) * self.rise
+        };
+        if self.unit(STREAM_PLASTER, h) < 0.32 {
+            material = MATERIAL_MUD_BRICK;
+        }
+        (form, height, material)
+    }
+
+    /// The parish church stands in the yard of the district's middle block.
+    fn church(&mut self, b: &GridBlock) {
+        let [l, w, h] = CHURCH_M;
+        let (g, centre, size) = (&self.g, b.centre, b.size);
+        if self.church_row == Some(b.row)
+            && centre[0] - 0.5 * self.pitch[0] <= 0.0
+            && 0.0 < centre[0] + 0.5 * self.pitch[0]
+            && size[0] >= l + 2.0 * g.house_m[1] + 4.0
+            && size[1] >= w + 2.0 * g.house_m[1] + 4.0
+            && self.d.built_at(centre[0], centre[1])
+        {
+            self.church_row = None;
+            self.out.0.push(Building {
+                footprint: OrientedRect {
+                    centre: self.to_site(centre[0], centre[1]),
+                    half: [l / 2.0, w / 2.0],
+                    yaw: self.turn + b.yaw,
+                },
+                height_m: h as f32,
+                form: FORM_SHELTER,
+                material: MATERIAL_MONUMENT,
+            });
+            self.out.1.push(None);
+        }
+    }
 }
 
 /// A bazaar street of `site`'s city in the site's frame (m east and south of its centre): its

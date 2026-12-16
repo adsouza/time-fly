@@ -112,3 +112,65 @@ fn mesozoic_encounters_skip_plants_below_browsing_height() {
     let plants: Vec<_> = (0..20).map(|i| shrub(f64::from(i), 0., 0.5, i)).collect();
     assert!(decide(&survey(&v, &plants)).is_empty());
 }
+
+fn tree(kind: PlantKind, x: f64, z: f64, height_m: f32, seed: u32) -> Plant {
+    Plant {
+        kind,
+        ..shrub(x, z, height_m, seed)
+    }
+}
+
+/// A tree of `kind` whose trunk `fits` (its radius and bare share, scaled by its height).
+fn tree_with(kind: PlantKind, heights: &[f32], fits: impl Fn(f32, f32) -> bool) -> Plant {
+    use timefly_core::vegetation::kinds::{plant_variant, trunk_shares};
+    (0..256)
+        .flat_map(|seed| heights.iter().map(move |&h| tree(kind, 3., 4., h, seed)))
+        .find(|t| {
+            trunk_shares(t.kind, plant_variant(t.seed))
+                .is_some_and(|(r, bare)| fits(r * t.height_m, bare * t.height_m))
+        })
+        .expect("a tree with such a trunk")
+}
+
+/// Posed animals: a leopard drapes on a bare acacia's bough, a grizzly claws a bare trunk; a
+/// giraffe with no crown to browse places nothing (but the tile is done), as a moose with none
+/// leaves the tile to its shrubs; a zebra with no water to drink at stands as usual.
+#[test]
+fn posed_animals_take_their_tree_or_leave_the_tile_as_their_kind_does() {
+    let bank = ground(YearsBp(0.));
+    let v = bank.land();
+    let acacia = tree_with(PlantKind::Acacia, &[8., 10., 12., 14.], |r, bare| {
+        r <= 0.38 && bare - 0.6 >= 2.6
+    });
+    let oak = tree_with(PlantKind::BroadleafTree, &[18.], |_, bare| bare >= 2.4);
+    let kind = |a: Animal| modern::BASE + a as usize;
+    let pose = |forest: &[Plant], a: Animal| {
+        let mut s = survey(&v, &[]);
+        s.habitat.forest = forest;
+        let mut plan = Plan {
+            s: &s,
+            out: Vec::new(),
+        };
+        let done = posed(
+            &mut plan,
+            kind(a),
+            &forest.first().copied().unwrap_or(acacia),
+        );
+        let models: Vec<usize> = plan
+            .out
+            .iter()
+            .map(|p| match *p {
+                Placement::Whole { kind, .. } | Placement::Dipped { kind, .. } => kind,
+            })
+            .collect();
+        (done, models)
+    };
+    assert_eq!(
+        pose(&[acacia], Animal::Leopard),
+        (true, vec![boughs::DRAPED])
+    );
+    assert_eq!(pose(&[oak], Animal::Grizzly), (true, vec![bears::CLAWING]));
+    assert_eq!(pose(&[], Animal::Giraffe), (true, vec![]));
+    assert_eq!(pose(&[], Animal::Moose), (false, vec![]));
+    assert_eq!(pose(&[], Animal::Zebra), (false, vec![]));
+}

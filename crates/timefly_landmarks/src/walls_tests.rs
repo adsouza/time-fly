@@ -368,3 +368,38 @@ fn a_city_rampart_stands_twelve_metres_with_wide_bastions() {
         timefly_core::works::RAMPART_RESERVE_M
     );
 }
+
+/// A standing Roman curtain at full detail is faced with coursed sandstone on both flanks,
+/// between its battered faces, and capped with stones across its top; nearer tiers than full
+/// show only the core.
+#[test]
+fn a_roman_curtain_is_faced_with_coursed_stone_at_full_detail() {
+    let mut p = piece(Build::RomanCurtain, Condition::Standing, true);
+    p.era = Era::Roman;
+    p.look.era = Era::Roman;
+    let origin = DVec3::new(100.0, 50.0, 0.0);
+    let facing = [
+        [118, 115, 100],
+        [133, 128, 110],
+        [143, 136, 117],
+        [124, 122, 107],
+    ];
+    let stones = |lod| -> Vec<Vec3> {
+        let (m, _) = piece_model(&p, lod, origin, &flat);
+        facing.iter().flat_map(|&c| positions(&m, c)).collect()
+    };
+    let full = stones(Lod::Full);
+    assert!(full.len() > 1000, "{}", full.len());
+    // The curtain stands 4.4 m; its faces lean in from 1.55 m to 1.13 m.
+    let flank = |z: f32| full.iter().filter(|q| q.z * z > 1.1 && q.y < 4.4).count();
+    assert!(flank(1.0) > 100 && flank(-1.0) > 100);
+    for q in &full {
+        assert!(q.z.abs() < 1.6 && (-0.01..4.5).contains(&q.y), "{q}");
+        assert!(
+            q.z.abs() > 1.1 || q.y > 4.39,
+            "a stone inside the core at {q}"
+        );
+    }
+    assert!(full.iter().any(|q| q.y > 4.42), "no cap stones");
+    assert!(stones(Lod::Mid).is_empty());
+}

@@ -368,6 +368,7 @@ fn step_fly(
         at_floor: input.move_local.y + input.scroll_climb < 0.0
             && input.dt_s > 0.0
             && q.y >= before.y - FLOOR_TOLERANCE_M,
+        agl_m: (q.y - ground(q.x, q.z)) as f32,
         ..default()
     };
     if *limits != at {

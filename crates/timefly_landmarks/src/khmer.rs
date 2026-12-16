@@ -81,48 +81,54 @@ fn valid(t: &Temple) -> bool {
         + t.stairs_m.len();
 
     count <= MAX_PARTS
-        && t.moat.as_ref().is_none_or(|m| {
-            rect_ok(&m.outer_m)
-                && rect_ok(&m.inner_m)
-                && inside(&m.inner_m, &m.outer_m)
-                && m.kerb_m > 0.0
-        })
+        && t.moat.as_ref().is_none_or(moat_ok)
         && t.slabs.iter().all(|s| rect_ok(&s.rect_m) && s.top_m > 0.0)
         && t.walls_m.iter().all(|w| w.len() >= 2)
         && (t.walls_m.is_empty() || t.wall_m.is_some_and(|[h, d]| h > 0.0 && d > 0.0))
-        && t.galleries.iter().all(|g| {
-            let r = g.rect_m;
-            rect_ok(&r)
-                && g.width_m > 0.0
-                && 2.0 * g.width_m < (r[2] - r[0]).min(r[3] - r[1])
-                && g.eaves_m > g.base_m
-                && g.top_m >= g.eaves_m
-                && g.gates_m
-                    .is_none_or(|[l, d, top]| l > 0.0 && d > 0.0 && top > g.base_m)
-                && g.corners_m.is_none_or(|[s, top]| s > 0.0 && top > g.base_m)
-        })
+        && t.galleries.iter().all(gallery_ok)
         && t.halls
             .iter()
             .all(|h| rect_ok(&h.rect_m) && h.eaves_m > h.base_m && h.top_m >= h.eaves_m)
-        && t.terraces.iter().all(|r| {
-            let half = (r.rect_m[2] - r.rect_m[0]).min(r.rect_m[3] - r.rect_m[1]) / 2.0;
-            rect_ok(&r.rect_m)
-                && r.top_m > r.base_m
-                && (1..=12).contains(&r.tiers)
-                && r.inset_m >= 0.0
-                && r.inset_m * r.tiers as f32 <= half
-        })
-        && t.towers.iter().all(|w| {
-            let mut y = w.base_m;
-            !w.tiers_m.is_empty()
-                && w.tiers_m.iter().all(|&[top, half]| {
-                    let up = top > y && half > 0.0;
-                    y = top;
-                    up
-                })
-                && w.tip_m > y
-        })
+        && t.terraces.iter().all(terrace_ok)
+        && t.towers.iter().all(tower_ok)
         && t.stairs_m.iter().all(|s| s[4] > 0.0 && s[6] > s[5])
+}
+
+fn moat_ok(m: &Moat) -> bool {
+    rect_ok(&m.outer_m) && rect_ok(&m.inner_m) && inside(&m.inner_m, &m.outer_m) && m.kerb_m > 0.0
+}
+
+fn gallery_ok(g: &Gallery) -> bool {
+    let r = g.rect_m;
+    rect_ok(&r)
+        && g.width_m > 0.0
+        && 2.0 * g.width_m < (r[2] - r[0]).min(r[3] - r[1])
+        && g.eaves_m > g.base_m
+        && g.top_m >= g.eaves_m
+        && g.gates_m
+            .is_none_or(|[l, d, top]| l > 0.0 && d > 0.0 && top > g.base_m)
+        && g.corners_m.is_none_or(|[s, top]| s > 0.0 && top > g.base_m)
+}
+
+fn terrace_ok(r: &Terrace) -> bool {
+    let half = (r.rect_m[2] - r.rect_m[0]).min(r.rect_m[3] - r.rect_m[1]) / 2.0;
+    rect_ok(&r.rect_m)
+        && r.top_m > r.base_m
+        && (1..=12).contains(&r.tiers)
+        && r.inset_m >= 0.0
+        && r.inset_m * r.tiers as f32 <= half
+}
+
+/// Tiers rising from the base, each above the last, and the tip above them all.
+fn tower_ok(w: &Tower) -> bool {
+    let mut y = w.base_m;
+    !w.tiers_m.is_empty()
+        && w.tiers_m.iter().all(|&[top, half]| {
+            let up = top > y && half > 0.0;
+            y = top;
+            up
+        })
+        && w.tip_m > y
 }
 
 fn rect_outline([x0, z0, x1, z1]: [f32; 4]) -> [Vec2; 4] {

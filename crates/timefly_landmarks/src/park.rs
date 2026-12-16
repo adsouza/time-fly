@@ -201,11 +201,47 @@ fn rim(b: &mut Builder, ring: &[Vec2], outer: &[Vec2]) {
 /// The park (module docs).
 pub fn park(params: &Park, lod: Lod) -> Option<Model> {
     let half = Vec2::from(params.half_m);
-    let seed = params.seed;
-    let (waters, lawns, woods) = (&params.waters, &params.lawns, &params.woods);
     let mut m = Model::default();
-    // The water's outlines, for the trees to keep off.
-    let mut wet: Vec<(Vec2, Vec2, f32)> = Vec::new();
+    let wet = ponds(&mut m, &params.waters, lod);
+    let shores = outlines(&params.water_outlines);
+    for (ring, rimmed) in &shores {
+        prism(m.part(WATER), ring, -SINK_M, WATER_Y, false);
+        if *rimmed && lod != Lod::Far {
+            rim(m.part(RIM), ring, &grown(ring, RIM_M[1]));
+        }
+    }
+    let meadows = outlines(&params.lawn_outlines);
+    if lod != Lod::Far {
+        for &[x, z, l, w] in params.lawns.iter() {
+            let ring = outline(Vec2::new(x, z), Vec2::new(l, w) / 2.0, 0.0, 2.0);
+            flat(m.part(MEADOW), &ring, MEADOW_Y);
+            band(m.part(MEADOW), &ring, -SINK_M, MEADOW_Y);
+        }
+        for (ring, _) in &meadows {
+            prism(m.part(MEADOW), ring, -SINK_M, MEADOW_Y, false);
+        }
+    }
+    let spots = tree_spots(params, &meadows, lod);
+    for (k, p) in spots.into_iter().enumerate() {
+        let k = k as u32;
+        let r = CROWN_M * (1.0 + CROWN_VARY * (2.0 * unit(params.seed ^ 0x51ed, k) - 1.0));
+        if !dry(p, &wet, &shores) || p.x.abs() > half.x - r || p.y.abs() > half.y - r {
+            continue;
+        }
+        tree(&mut m, p, r, params.seed ^ k, lod);
+    }
+    // The fly bounces off the woods' canopy, as a box over each wood.
+    for &[x, z, l, w, _] in params.woods.iter() {
+        let top = TRUNK_M + 1.6 * CROWN_M * (1.0 + CROWN_VARY);
+        m.collide(Vec3::new(x, top / 2.0, z), Vec3::new(l, top, w));
+    }
+    Some(m)
+}
+
+/// The ponds (`[x, z, length, width, turn°, square]`), rimmed where square, and the ellipses
+/// round them the trees keep out of (centre, half size, turn).
+fn ponds(m: &mut Model, waters: &[[f32; 6]], lod: Lod) -> Vec<(Vec2, Vec2, f32)> {
+    let mut wet = Vec::new();
     for &[x, z, l, w, turn, square] in waters.iter() {
         let (centre, h, turn) = (Vec2::new(x, z), Vec2::new(l, w) / 2.0, turn.to_radians());
         let power = if square > 0.5 { 8.0 } else { 2.0 };
@@ -218,42 +254,33 @@ pub fn park(params: &Park, lod: Lod) -> Option<Model> {
         }
         wet.push((centre, h + WATER_CLEAR_M, turn));
     }
-    let shores = outlines(&params.water_outlines);
-    for (ring, rimmed) in &shores {
-        prism(m.part(WATER), ring, -SINK_M, WATER_Y, false);
-        if *rimmed && lod != Lod::Far {
-            rim(m.part(RIM), ring, &grown(ring, RIM_M[1]));
-        }
-    }
-    let meadows = outlines(&params.lawn_outlines);
-    if lod != Lod::Far {
-        for &[x, z, l, w] in lawns.iter() {
-            let ring = outline(Vec2::new(x, z), Vec2::new(l, w) / 2.0, 0.0, 2.0);
-            flat(m.part(MEADOW), &ring, MEADOW_Y);
-            band(m.part(MEADOW), &ring, -SINK_M, MEADOW_Y);
-        }
-        for (ring, _) in &meadows {
-            prism(m.part(MEADOW), ring, -SINK_M, MEADOW_Y, false);
-        }
-    }
-    let dry = |p: Vec2| {
-        wet.iter().all(|&(c, h, turn)| {
-            let (s, co) = turn.sin_cos();
-            let d = p - c;
-            let q = Vec2::new(d.x * co + d.y * s, -d.x * s + d.y * co) / h;
-            q.length_squared() > 1.0
-        }) && shores
-            .iter()
-            .all(|(ring, _)| !within(ring, p) && edge_distance(ring, p) > WATER_CLEAR_M)
-    };
-    // Trees: the woods everywhere, the rows along the walls only nearer than the far tier.
+    wet
+}
+
+/// Whether `p` keeps clear of every pond and shore.
+fn dry(p: Vec2, wet: &[(Vec2, Vec2, f32)], shores: &[(Vec<Vec2>, bool)]) -> bool {
+    wet.iter().all(|&(c, h, turn)| {
+        let (s, co) = turn.sin_cos();
+        let d = p - c;
+        let q = Vec2::new(d.x * co + d.y * s, -d.x * s + d.y * co) / h;
+        q.length_squared() > 1.0
+    }) && shores
+        .iter()
+        .all(|(ring, _)| !within(ring, p) && edge_distance(ring, p) > WATER_CLEAR_M)
+}
+
+/// Where trees may stand: the woods everywhere, and nearer than the far tier the trees
+/// scattered over open ground and the rows along the walls. Farther tiers keep fewer.
+fn tree_spots(params: &Park, meadows: &[(Vec<Vec2>, bool)], lod: Lod) -> Vec<Vec2> {
+    let half = Vec2::from(params.half_m);
+    let seed = params.seed;
     let keep = match lod {
         Lod::Full => 1,
         Lod::Mid => 2,
         Lod::Far => 4,
     };
     let mut spots: Vec<Vec2> = Vec::new();
-    for (i, &[x, z, l, w, n]) in woods.iter().enumerate() {
+    for (i, &[x, z, l, w, n]) in params.woods.iter().enumerate() {
         for k in (0..n as u32).step_by(keep) {
             let key = (i as u32) << 16 | k;
             let r = unit(seed, 2 * key).sqrt();
@@ -264,67 +291,62 @@ pub fn park(params: &Park, lod: Lod) -> Option<Model> {
             ));
         }
     }
+    if lod == Lod::Far {
+        return spots;
+    }
     let open = |p: Vec2| {
-        lawns.iter().all(|&[x, z, l, w]| {
+        params.lawns.iter().all(|&[x, z, l, w]| {
             let q = (p - Vec2::new(x, z)) / (Vec2::new(l, w) / 2.0);
             q.length_squared() > 1.0
         }) && meadows.iter().all(|(ring, _)| !within(ring, p))
     };
-    if lod != Lod::Far {
-        let n = params.scatter;
-        for k in (0..n).step_by(keep) {
-            let key = 0x00ff_0000 | k;
-            let p = Vec2::new(
-                (2.0 * unit(seed, 2 * key) - 1.0) * half.x,
-                (2.0 * unit(seed, 2 * key + 1) - 1.0) * half.y,
-            );
-            if open(p) {
-                spots.push(p);
-            }
+    for k in (0..params.scatter).step_by(keep) {
+        let key = 0x00ff_0000 | k;
+        let p = Vec2::new(
+            (2.0 * unit(seed, 2 * key) - 1.0) * half.x,
+            (2.0 * unit(seed, 2 * key + 1) - 1.0) * half.y,
+        );
+        if open(p) {
+            spots.push(p);
         }
     }
-    if lod != Lod::Far
-        && let Some(step) = params.edge_trees_m
-    {
-        let inset = CROWN_M + 2.0;
-        let along = (2.0 * (half.x - inset) / step).floor() as i32;
-        for k in 0..=along {
-            let x = -half.x + inset + k as f32 * step;
-            for z in [-half.y + inset, half.y - inset] {
-                spots.push(Vec2::new(x, z));
-            }
-        }
-        let across = (2.0 * (half.y - inset) / step).floor() as i32;
-        for k in 1..across {
-            let z = -half.y + inset + k as f32 * step;
-            for x in [-half.x + inset, half.x - inset] {
-                spots.push(Vec2::new(x, z));
-            }
+    if let Some(step) = params.edge_trees_m {
+        edge_rows(&mut spots, half, step);
+    }
+    spots
+}
+
+/// Rows of trees `step` apart just inside the park's walls.
+fn edge_rows(spots: &mut Vec<Vec2>, half: Vec2, step: f32) {
+    let inset = CROWN_M + 2.0;
+    let along = (2.0 * (half.x - inset) / step).floor() as i32;
+    for k in 0..=along {
+        let x = -half.x + inset + k as f32 * step;
+        for z in [-half.y + inset, half.y - inset] {
+            spots.push(Vec2::new(x, z));
         }
     }
-    for (k, p) in spots.into_iter().enumerate() {
-        let k = k as u32;
-        let r = CROWN_M * (1.0 + CROWN_VARY * (2.0 * unit(seed ^ 0x51ed, k) - 1.0));
-        if !dry(p) || p.x.abs() > half.x - r || p.y.abs() > half.y - r {
-            continue;
-        }
-        let colour = jitter(CROWN, seed ^ k, 10);
-        crown(m.part(colour), Vec3::new(p.x, TRUNK_M + 0.8 * r, p.y), r);
-        if lod == Lod::Full {
-            let top = TRUNK_M + 0.3 * r;
-            m.part(TRUNK).cuboid(
-                Vec3::new(p.x, (top - SINK_M) / 2.0, p.y),
-                Vec3::new(0.6, top + SINK_M, 0.6),
-                Quat::IDENTITY,
-            );
+    let across = (2.0 * (half.y - inset) / step).floor() as i32;
+    for k in 1..across {
+        let z = -half.y + inset + k as f32 * step;
+        for x in [-half.x + inset, half.x - inset] {
+            spots.push(Vec2::new(x, z));
         }
     }
-    // The fly bounces off the woods' canopy, as a box over each wood.
-    for &[x, z, l, w, _] in woods.iter() {
-        let top = TRUNK_M + 1.6 * CROWN_M * (1.0 + CROWN_VARY);
-        m.collide(Vec3::new(x, top / 2.0, z), Vec3::new(l, top, w));
+}
+
+/// A tree at `p` with crown radius `r` (`seed` shades it), its trunk at full detail.
+fn tree(m: &mut Model, p: Vec2, r: f32, seed: u32, lod: Lod) {
+    let colour = jitter(CROWN, seed, 10);
+    crown(m.part(colour), Vec3::new(p.x, TRUNK_M + 0.8 * r, p.y), r);
+    if lod == Lod::Full {
+        let top = TRUNK_M + 0.3 * r;
+        m.part(TRUNK).cuboid(
+            Vec3::new(p.x, (top - SINK_M) / 2.0, p.y),
+            Vec3::new(0.6, top + SINK_M, 0.6),
+            Quat::IDENTITY,
+        );
     }
-    Some(m)
 }
 
 #[cfg(test)]

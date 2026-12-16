@@ -25,13 +25,13 @@ use crate::ui::credits::{CREDITS_KEY, CreditsOpen};
 use crate::ui::{BlocksCamera, PointerOverUi};
 
 pub use self::keyboard::{
-    CLIMB_RANGE, CRUISE_RANGE, FlightAxes, KEY_PITCH_DEG_PER_S, KeyActivity, REPEAT_DELAY_S,
-    REPEAT_EVERY_S, THROTTLE_STEP, Throttles, altitude_modifiers, altitude_modifiers_here,
-    clamp_axes, is_mac_platform, platform_is_mac, throttle_step,
+    CLIMB_AXIS_RANGE, CLIMB_RANGE, CRUISE_RANGE, FlightAxes, KEY_PITCH_DEG_PER_S, KeyActivity,
+    REPEAT_DELAY_S, REPEAT_EVERY_S, THROTTLE_STEP, Throttles, altitude_modifiers,
+    altitude_modifiers_here, clamp_axes, is_mac_platform, platform_is_mac, throttle_step,
 };
 
 use self::clicks::Clicks;
-use self::minecraft::{MinecraftKeys, limit_cruise};
+use self::minecraft::{MinecraftKeys, limit_cruise, speed_up_climb};
 use self::target::{Destination, TargetWorld};
 pub(crate) use self::throttle_rules::ThrottleLimits;
 use self::throttle_rules::{apply_limits, controls_handed_over};
@@ -624,6 +624,7 @@ fn finish_intent(
             held.move_local.z = 0.0;
         }
         limit_cruise(&mut held, limits.max_cruise);
+        speed_up_climb(&mut held, limits.agl_m);
     } else {
         // The axes carry the throttles as stopped and limited this frame.
         held.move_local.y = next.climb();
