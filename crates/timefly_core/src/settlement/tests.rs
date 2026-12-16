@@ -5596,3 +5596,31 @@ fn the_caribbean_and_brazil_build_plazas_and_colonial_towns_not_courtyard_blocks
     assert!(count(&l2026, FORM_SHELTER, MATERIAL_BAKED_BRICK) > 20);
     assert!(count(&l2026, FORM_COURTYARD_HOUSE, MATERIAL_MONUMENT) > 10);
 }
+
+/// A region paints its far built ground as garden-suburb lawn only where its city has garden
+/// suburbs (`footprint::garden_suburb_region`): thin post-war Western metros, not Karachi, and
+/// not before 1950.
+#[test]
+fn only_thin_post_war_metros_paint_garden_suburbs_to_the_horizon() {
+    for (name, lat, lon, year, garden) in [
+        ("Houston", 29.785, -95.740, 2026.0, true),
+        ("Atlanta", 33.935, -84.360, 1991.0, true),
+        ("London", 51.400, 0.015, 2026.0, true),
+        ("Karachi", 24.900, 67.080, 2026.0, false),
+        ("Houston", 29.785, -95.740, 1929.0, false),
+    ] {
+        let age = YearsBp(f64::from(crate::deep_time::PRESENT_YEAR_CE) - year);
+        let g = grid_at_age(
+            dir(lat, lon),
+            BiomeClass::TemperateBroadleaf,
+            0,
+            |_| 20.0,
+            age,
+        );
+        assert_eq!(
+            footprint::garden_suburb_region(&g),
+            garden,
+            "{name} in {year}"
+        );
+    }
+}

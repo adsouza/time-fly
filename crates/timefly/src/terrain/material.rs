@@ -182,7 +182,10 @@ pub struct TerrainLook {
     /// [`BAND_MIN_SLOPE`].
     pub patterns: Vec4,
     /// `xyz`: the unit direction toward the region's sun ([`REGION_SUN_DIRECTION`], the
-    /// direction the sun entity's transform gives its light), for `bound_dune_tilt`; `w`: 0.
+    /// direction the sun entity's transform gives its light), for `bound_dune_tilt`; `w`: 1
+    /// where the region's city has garden suburbs
+    /// (`timefly_core::settlement::city::footprint::garden_suburb_region`), so its built ground
+    /// past the settlement districts' window paints as their lawns, else 0.
     /// Passed here rather than read from Bevy's light list, whose order is not guaranteed.
     pub sun: Vec4,
     /// `x`: how far from the camera the canopy floor darkens (m) and `y`: the band it fades out

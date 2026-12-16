@@ -54,6 +54,16 @@ pub const SUBURB_MAX_PER_HA: f32 = 105.0;
 /// ([`District::suburban`]): the car suburbs of the post-war boom, so the 1991 stop has them as
 /// the Present does (Atlanta's Sandy Springs drew almost no houses at 1991, 2026-12-16).
 pub const GARDEN_SUBURBS_FROM_CE: f64 = 1950.0;
+/// Whether a city in `style` at `per_ha` people a built hectare in calendar `year` has garden
+/// suburbs: a thin post-war Metro, Modern or Grid city ([`GARDEN_SUBURBS_FROM_CE`],
+/// [`SUBURB_MAX_PER_HA`]). Its districts away from the core are laid as them
+/// ([`District::suburban`]), and the terrain paints its far built ground as their lawns.
+pub fn garden_suburbs(style: Style, year: f64, per_ha: f32) -> bool {
+    (GARDEN_SUBURBS_FROM_CE..2027.0).contains(&year)
+        && matches!(style, Style::Metro | Style::Modern | Style::Grid)
+        && per_ha <= SUBURB_MAX_PER_HA.max(super::footprint::density_per_ha(style) as f32)
+}
+
 /// The people a built hectare from which a present-day district is dense ([`District::dense`]):
 /// above every Western metro's GHS-POP density (New York 103, Paris 92, Tokyo 109, Beijing 117
 /// in 2020), below Delhi's (252) and Karachi's (236 in 1990).
@@ -246,10 +256,7 @@ impl District {
     }
 
     fn suburban(&self, style: Style, year: f64, distance: f64) -> bool {
-        (GARDEN_SUBURBS_FROM_CE..2027.0).contains(&year)
-            && matches!(style, Style::Metro | Style::Modern | Style::Grid)
-            && self.per_ha <= SUBURB_MAX_PER_HA.max(super::footprint::density_per_ha(style) as f32)
-            && (self.core < 160 || distance > 1200.)
+        garden_suburbs(style, year, self.per_ha) && (self.core < 160 || distance > 1200.)
     }
 
     /// Its side (m).

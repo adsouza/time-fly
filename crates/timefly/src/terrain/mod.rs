@@ -146,6 +146,7 @@ pub fn look_for(grid: &RegionGrid, options: TerrainOptions) -> TerrainLook {
         grid.spec.frame().center,
         grid.spec.snapshot,
     ));
+    look.sun.w = f32::from(timefly_core::settlement::city::footprint::garden_suburb_region(grid));
     look
 }
 

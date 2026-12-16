@@ -95,7 +95,7 @@ struct TerrainLook {
     // ground shows bands (BAND_FULL_SLOPE below is where they reach full weight).
     patterns: vec4<f32>,
     // xyz: the unit direction toward the region's sun (REGION_SUN_DIRECTION), for
-    // bound_dune_tilt; w: 0.
+    // bound_dune_tilt; w: 1 where the region's city has garden suburbs (`garden_suburb_region`).
     sun: vec4<f32>,
     // x: how far from the camera the canopy floor darkens (m: the shrubs' range); y: the band
     // it fades out over (m: their crossfade band). z: the era has forests. w: the city
@@ -347,8 +347,8 @@ const PLAY_KERB: vec3<f32> = vec3<f32>(0.55, 0.54, 0.51);
 const PLAY_KERB_M: f32 = 0.35;
 // A garden suburb's ground (`fabric::Surface::Garden`, `garden_lots`): its mown lawn, a shade
 // paler in patches; its hard standing's poured concrete, the noise scale (m) and band of its
-// patches' edges and about the share they cover (the mean once the pixel outgrows them); the
-// asphalt of its car parks and their coarse noise band. Where the land is too dry for a lawn
+// patches' edges and about the share they cover (the mean once the pixel outgrows them). Where
+// the land is too dry for a lawn
 // (`CLEARING_GRASS_COVER`), the yards are gravel and the land's own ground.
 const LAWN: vec3<f32> = vec3<f32>(0.15, 0.27, 0.075);
 const LAWN_PALE: vec3<f32> = vec3<f32>(0.24, 0.36, 0.12);
@@ -356,10 +356,8 @@ const CONCRETE: vec3<f32> = vec3<f32>(0.40, 0.39, 0.36);
 const HARD_SCALE_M: f32 = 9.0;
 const HARD_EDGE: vec2<f32> = vec2<f32>(0.28, 0.4);
 const HARD_SHARE: f32 = 0.12;
-const ASPHALT: vec3<f32> = vec3<f32>(0.075, 0.075, 0.08);
 // A garden suburb's far paint: this share lawn (`garden_lots`), the rest the roofscape.
 const SUBURB_LAWN_SHARE: f32 = 0.7;
-const PARK_EDGE: vec2<f32> = vec2<f32>(0.42, 0.5);
 const YARD_GRAVEL: vec3<f32> = vec3<f32>(0.40, 0.36, 0.30);
 const PLAY_TONE_SHIFT: u32 = 17u;
 // How much of a farmed parcel's colour replaces the ground's (the rest keeps its brush).
@@ -1526,9 +1524,9 @@ fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, footprint: f32) -> vec3<
 
 // A garden suburb's ground at xz (city fabric, near band, `Surface::Garden`): mown lawn, a
 // shade paler in patches, broken by small pale patches of hard standing (driveways, patios,
-// paths) and now and then a dark car park, all in loose noise shapes. The paint knows nothing
-// of the houses or streets, so nothing is laid out in rows: a ruled lot grid of driveways and
-// paved squares read as a painted car park over empty lawn (Houston render, 2026-12-16).
+// paths), in loose noise shapes. The paint knows nothing of the houses or streets, so nothing
+// is laid out in rows or blocks: a ruled lot grid of driveways read as rows of dashes, and dark
+// car-park blobs as oil slicks on empty lawn (Houston renders, 2026-12-16).
 // `grassy` (0..1, the land's canopy cover read through CLEARING_GRASS_COVER) turns the lawns to
 // gravel and the land's own `ground` where it is too dry for one. Far out, the patches blend to
 // their mean so they don't shimmer.
@@ -1541,10 +1539,7 @@ fn garden_lots(xz: vec2<f32>, footprint: f32, grassy: f32, ground: vec3<f32>) ->
     let w = xz + 5.0 * vec2<f32>(brush(xz, 23.0, 0x5ab2u), brush(xz, 23.0, 0x5ab3u));
     let hard_seen = octave_weight(footprint, HARD_SCALE_M);
     let hard = smoothstep(HARD_EDGE.x, HARD_EDGE.y, brush(w, HARD_SCALE_M, 0x5ab6u));
-    // Car parks: rare, broad and dark, on a coarser noise.
-    let lot = smoothstep(PARK_EDGE.x, PARK_EDGE.y, brush(xz, 160.0, 0x5ab7u));
-    var colour = mix(yard, CONCRETE, hard * hard_seen + HARD_SHARE * (1.0 - hard_seen));
-    colour = mix(colour, ASPHALT, lot);
+    let colour = mix(yard, CONCRETE, hard * hard_seen + HARD_SHARE * (1.0 - hard_seen));
     // Wear and dirt on the scale of a few metres.
     return colour * (0.92 + 0.1 * brush(xz, 6.0, 0x57e7u));
 }
@@ -2380,10 +2375,12 @@ fn paint(
     // sides of a survey boundary. Otherwise 12 m cells outline diagonal roofs.
     let near = district.paved * (1.0 - smoothstep(TOWN_NEAR_M.x, TOWN_NEAR_M.y, camera_distance));
     let detached = (district.street_code & 0xfu) == 6u;
-    // A garden suburb's lots reach as far as its district does (the clearing buckets' window),
-    // not only the near band: past it the lawn would stop in a ring round the camera, with the
-    // dense roofscape's dark ground beyond.
-    let garden = select(0.0, district.paved, detached);
+    // A garden suburb's lots reach as far as its built ground does, not only the near band:
+    // past it the lawn stopped in a ring round the camera, with the roofscape's brown beyond.
+    // Where a district is laid (the settlement tiles near the camera) it says; past them, the
+    // region's city does (`look.sun.w`), so the lawn carries to the horizon with no edge where
+    // the districts end. A laid district that isn't one (a dense core) keeps its roofscape.
+    let garden = select(look.sun.w * (1.0 - district.paved), district.paved, detached);
     var garden_ground = c;
     if garden > 0.0 && lu.z > TOWN_BUILT.x - 0.12 {
         let grassy = smoothstep(CLEARING_GRASS_COVER.x, CLEARING_GRASS_COVER.y, surf.flags.x);
@@ -2403,9 +2400,12 @@ fn paint(
         // regional ground and land cover remain visible in mapped courtyards.
         var urban = smoothstep(TOWN_BUILT.x, TOWN_BUILT.y, lu.z);
         var substrate = mix(TRACK, METRO_STREET, look.plants.w);
-        if garden > 0.0 {
-            urban = mix(urban, town_weight(xz, lu.z), garden);
-            substrate = mix(substrate, garden_ground, garden);
+        // Only a laid garden district: a surveyed skyline's far blocks (Manhattan from across
+        // the river) keep their paved substrate in a garden-suburb region.
+        let lots = select(0.0, district.paved, detached);
+        if lots > 0.0 {
+            urban = mix(urban, town_weight(xz, lu.z), lots);
+            substrate = mix(substrate, garden_ground, lots);
         }
         c = mix(c, substrate, urban * (1.0 - max(settled, verge)) * sea_margin);
         let mask = mapped & 65535u;
