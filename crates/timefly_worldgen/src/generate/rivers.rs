@@ -114,10 +114,13 @@
 //! Head taper (2026-11-29): a segment's discharge at sub-point k is q_head + (q − q_head)·t,
 //!   q its node's discharge and q_head what arrives at its head: q where a refined river
 //!   flows in, else the sum of its unrefined upstream nodes' discharges (0 for a true source),
-//!   capped at q. A river therefore starts as a trickle rather than at its full width; w, d,
-//!   the level and the speed below read that discharge. A segment's start uses q_head for its
-//!   meander values, a terminal segment's end uses q.
-//! Spring (2026-12-16): on a segment no refined river flows into (a source), the bed below
+//!   capped at q; all of q for a lake's outflow (a node with no river upstream at or beside a
+//!   lake's exit, [`leaves_lake`]), which leaves the lake at full width. A river therefore
+//!   starts as a trickle rather than at its full width; w, d, the level and the speed below
+//!   read that discharge. A segment's start uses q_head for its meander values, a terminal
+//!   segment's end uses q.
+//! Spring (2026-12-16): on a source's segment (no river node upstream, and not a lake's
+//!   outflow: that water is the lake's, which stands no spring under the ground), the bed below
 //!   (with or without the fine floor) is lifted by lift·u², u = (m − m_down) / len (1 at the
 //!   head, 0 at the node), lift = max(0, floor_at(head) − SPRING_DEPTH_M − bed(head)), and
 //!   capped at SPRING_DEPTH_M under the lowest floor of the segment's sub-points at or above
@@ -125,8 +128,8 @@
 //!   at its head, never stands over the ground it has passed, and reaches the pass bed by the
 //!   node. Still non-increasing downstream, and unchanged at the node, where the segment
 //!   below takes over.
-//! Headwaters (2026-12-16, with the fine floor only): a source (no river node upstream at all)
-//!   draws a stream above its head, as the graph holds no node under 20 m³/s and the river
+//! Headwaters (2026-12-16, with the fine floor only): a source (no river node upstream at all,
+//!   and not a lake's outflow) draws a stream above its head, as the graph holds no node under 20 m³/s and the river
 //!   otherwise began at full width mid-slope. Its length is at most Hack's L = 1.27·A^0.6 km (A
 //!   the node's catchment, km²), capped at HEADWATER_MAX_M; the gather's reach and the head's
 //!   fine floor term grow by it, and the source's segment carries its full discharge (q_head =
@@ -536,13 +539,15 @@ fn clean(f: f64) -> f64 {
 }
 
 /// What arrives at river node `i`'s head (module docs, Head taper): all of its discharge where
-/// a river refined at `min_q` flows in or it draws a headwater (module docs, Headwaters), else
-/// its unrefined upstream nodes' sum, capped at its discharge.
-fn head_discharge(hydro: &EraHydrology, i: u32, min_q: f32, headwater: bool) -> f32 {
+/// a river refined at `min_q` flows in, it draws a headwater (module docs, Headwaters) or it is
+/// a lake's outflow (`exits`, [`head_kind`]), else its unrefined upstream nodes' sum, capped
+/// at its discharge.
+fn head_discharge(hydro: &EraHydrology, i: u32, min_q: f32, exits: &[u32], headwater: bool) -> f32 {
     let nodes = hydro.rivers.nodes();
     let n = &nodes[i as usize];
     let ups = hydro.rivers.upstream(i);
     let full = headwater
+        || head_kind(hydro, exits, i) == Some(true)
         || ups
             .iter()
             .any(|&u| nodes[u as usize].discharge_m3s >= min_q || nodes[u as usize].node == n.node);
@@ -553,6 +558,52 @@ fn head_discharge(hydro: &EraHydrology, i: u32, min_q: f32, headwater: bool) -> 
             .map(|&u| nodes[u as usize].discharge_m3s)
             .sum::<f32>()
             .min(n.discharge_m3s)
+    }
+}
+
+/// The lattice nodes where a lake's outflow leaves it ([`Lake::exit`](timefly_core::hydrology::Lake)),
+/// of every lake with an outflow, sorted.
+fn lake_exits(hydro: &EraHydrology) -> Vec<u32> {
+    let mut exits: Vec<u32> = (hydro.lakes.iter())
+        .filter(|l| l.outflow_m3s > 0.0)
+        .map(|l| l.exit)
+        .collect();
+    exits.sort_unstable();
+    exits.dedup();
+    exits
+}
+
+/// Whether river node `i`, with no river node upstream, is a lake's outflow rather than a
+/// source: it stands at or beside a lake's exit (`exits`, [`lake_exits`]), the rule the globe's
+/// chains start a lake's outflow on its shore by. Its water is the lake's, so it rises as no
+/// spring and draws no headwater (module docs, Spring and Headwaters). The Uruguay below Salto
+/// Grande's lattice outlet (2026-12-16 bug shot) climbed 650 m onto the bank as a headwater
+/// and stood 0.7 m over the reservoir, a raised slab ringed by its gallery.
+fn leaves_lake(hydro: &EraHydrology, exits: &[u32], i: u32) -> bool {
+    let v = hydro.rivers.nodes()[i as usize].node;
+    std::iter::once(Some(v))
+        .chain(hydro.lattice.neighbours(v))
+        .flatten()
+        .any(|u| exits.binary_search(&u).is_ok())
+}
+
+/// Whether river node `i` has no river node upstream: a source, or a lake's outflow
+/// ([`leaves_lake`]); `Some(true)` for the outflow, `Some(false)` for a source.
+fn head_kind(hydro: &EraHydrology, exits: &[u32], i: u32) -> Option<bool> {
+    hydro
+        .rivers
+        .upstream(i)
+        .is_empty()
+        .then(|| leaves_lake(hydro, exits, i))
+}
+
+/// The length of the headwater river node `i` draws (m; module docs, Headwaters): a source's,
+/// with the fine floor (`fine`) only; 0 for every other node.
+fn headwater_of(hydro: &EraHydrology, exits: &[u32], fine: bool, i: u32) -> f64 {
+    if fine && head_kind(hydro, exits, i) == Some(false) {
+        headwater_len_m(hydro.rivers.nodes()[i as usize].area_km2)
+    } else {
+        0.0
     }
 }
 
@@ -1597,8 +1648,8 @@ struct Seg {
     ups: Vec<usize>,
     main_up: Option<usize>,
     role: Role,
-    /// No refined river flows in: the segment starts the river (its head rises as a spring,
-    /// [`SPRING_DEPTH_M`]).
+    /// No river node flows in and no lake's outflow feeds it ([`leaves_lake`]): the segment
+    /// starts the river (its head rises as a spring, [`SPRING_DEPTH_M`]).
     source: bool,
     /// The node's discharge, and the segment's at its head: what refined rivers bring (all
     /// of `q` where one does; for a source, its unrefined tributaries' sum). Sub-point `k`
@@ -1811,14 +1862,11 @@ impl<'a> RiverBuilder<'a> {
 
         // R: segments within reach of the square.
         let cap = width_m(f32::MAX);
-        // With the fine floor a source draws its headwater (module docs, Headwaters).
-        let headwater = |i: u32| {
-            if fine_bank_m.is_some() && graph.upstream(i).is_empty() {
-                headwater_len_m(nodes[i as usize].area_km2)
-            } else {
-                0.0
-            }
-        };
+        // A river with no river node upstream is a source unless a lake's outflow feeds it.
+        // With the fine floor a source draws its headwater (module docs, Headwaters); a lake's
+        // outflow is no source.
+        let exits = lake_exits(hydro);
+        let headwater = |i: u32| headwater_of(hydro, &exits, fine_bank_m.is_some(), i);
         let radius = LOCAL_SLACK
             * (half_size_m * SQRT_2 + gather_reach_m(cap, cap, relax, subpoint_m))
             + step
@@ -1921,9 +1969,11 @@ impl<'a> RiverBuilder<'a> {
                     ups: Vec::new(),
                     main_up: None,
                     role,
-                    source: graph.upstream(i).is_empty(),
+                    source: head_kind(hydro, &exits, i) == Some(false),
                     q: n.discharge_m3s,
-                    q_head: head_discharge(hydro, i, min_q, headwater(i) > 0.0),
+                    // A lake's outflow leaves it at full width, as a source with a headwater
+                    // carries its full discharge from its head.
+                    q_head: head_discharge(hydro, i, min_q, &exits, headwater(i) > 0.0),
                     len,
                     m_down: path.m_down(i),
                     coast_m: 0.0,
@@ -3916,6 +3966,68 @@ mod tests {
             head.half_width_m,
             w20 / 2.0,
             "the source starts at its full width"
+        );
+    }
+
+    /// The Salto Grande shot (2026-12-16): a river whose only water is a lake's outflow (its
+    /// node beside the lake's exit, no river upstream) is no source. It rises as no spring and
+    /// climbs no valley as a headwater: it leaves the lake at its pass bed and full width. Taken
+    /// for a source, the Uruguay below the reservoir's lattice outlet stood 0.7 m over the
+    /// reservoir on a headwater 650 m up the bank.
+    #[test]
+    fn a_lakes_outflow_rises_as_no_spring_and_draws_no_headwater() {
+        use timefly_core::hydrology::{Lake, LakeKind};
+        let lake = Lake {
+            level_m: 70.0,
+            spill_m: 70.0,
+            kind: LakeKind::Open,
+            inflow_m3s: 210.0,
+            evaporation_m3s: 10.0,
+            outflow_m3s: 200.0,
+            area_km2: 100.0,
+            exit: eq(379),
+            surplus_m3s: 0.0,
+        };
+        let bed = |x: f64| 60.0 - x * 1e-4;
+        let hydro = river_hydro(LAT, &[main_chain(|_| 200.0, bed)], vec![lake]);
+        let x0 = col_along(380);
+        // The same valley as a source's headwater climbs (above), about 35 m over the pass bed.
+        let ground = move |d: RenderDir| {
+            140.0 + 0.01 * (x0 - along_m(d.0)).max(0.0) + 0.05 * north_m(d.0).abs()
+        };
+        let mut b = RiverBuilder::new_fine(
+            &hydro,
+            &RegionFrame {
+                center: LAT.dir(eq(383)),
+            },
+            HALF,
+            SUBPOINT_M,
+            MIN_Q,
+            INNER_TEXEL_M,
+        );
+        while !b.step_fine(&ground, &key, &mut |d| Some(ground(d)), 4093) {}
+        let outflow = hydro.rivers.index_of(eq(380)).expect("the outflow");
+        let headwaters = b
+            .out
+            .iter()
+            .filter(|o| o.river == outflow && o.next.is_some_and(|n| n.river == outflow))
+            .count();
+        assert_eq!(headwaters, 0, "a lake's outflow draws no headwater");
+        let head = b
+            .subpoints
+            .iter()
+            .find(|p| p.river == outflow)
+            .expect("the outflow's head");
+        let pass = bed(x0);
+        assert!(
+            (f64::from(head.level_m) - pass).abs() < 3.0,
+            "the head's water stands at {} m: at its {pass} m pass bed, not under the 140 m floor",
+            head.level_m
+        );
+        assert_eq!(
+            head.half_width_m,
+            hydraulic_geometry(200.0).0 / 2.0,
+            "the outflow leaves the lake at its full width"
         );
     }
 

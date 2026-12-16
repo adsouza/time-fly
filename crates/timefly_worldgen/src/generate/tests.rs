@@ -2791,11 +2791,13 @@ mod water {
     /// Re-pinned on 2026-12-08: a river's water never stands below the water it ends in
     /// (`rivers`, Sea floor; the New Orleans shot), and a reach held so flows slowly.
     /// Re-pinned on 2026-12-16: a source rises as a spring and draws a headwater above it
-    /// (`rivers`, Spring and Headwaters; the Cameroon and Morocco shots).
+    /// (`rivers`, Spring and Headwaters; the Cameroon and Morocco shots). And again: a lake's
+    /// outflow is no source, so it rises as no spring and draws no headwater (`rivers`,
+    /// `leaves_lake`; the Salto Grande shot).
     #[test]
     fn a_region_at_the_2260_bce_stop_is_pinned() {
         const AGE: YearsBp = YearsBp(4285.0);
-        const GOLDEN: u64 = 0x3b72_b050_6794_7818;
+        const GOLDEN: u64 = 0xbb8d_7a80_8599_afc5;
         let c0 = DVec3::X;
         let f = move |d: RenderDir| continent(c0, d);
         let table = shipped_table();
