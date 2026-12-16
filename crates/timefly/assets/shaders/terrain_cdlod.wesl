@@ -952,6 +952,10 @@ struct WaterSample {
     // its length up to 1 is the current's share, past 1 the silt plume's (`tide_current`,
     // `tide_plume` in water.wesl). None on rivers, lakes and the open sea.
     tide: vec2<f32>,
+    // A river's half-width (m), interpolated as the ribbon's; RIBBON_NONE_M or more over
+    // standing water. Shader-only: the water draws a river narrower than a pixel not at all
+    // (the ground's stream line carries it, `stream_line_at` in terrain.wesl).
+    half_width: f32,
 }
 
 // One field's water before the fields are mixed: (level, thickness, half-width, offset) and the
@@ -1123,7 +1127,7 @@ fn blended_water(
             mix(wi.canal, wa.canal, s),
         );
     }
-    return WaterSample(w.a.x, w.a.y, w.a.z - abs(w.a.w), w.flow, w.tide);
+    return WaterSample(w.a.x, w.a.y, w.a.z - abs(w.a.w), w.flow, w.tide, w.a.z);
 }
 
 // One texel of the field that dominates at xz: the inner field's inside the blend's end, the

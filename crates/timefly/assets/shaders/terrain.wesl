@@ -676,6 +676,29 @@ fn wet_bank_at(params: TerrainParams, xz: vec2<f32>) -> f32 {
     return bank * river * inner;
 }
 
+// A river narrower than a pixel draws no water (water.wesl); the ground carries it as a dark
+// line instead: the share of the pixel's span `pixel_m` across the river that its channel
+// covers (an antialiased stripe, so it thins and fades with distance rather than breaking into
+// dashes), darkening the albedo by up to STREAM_LINE_DARKEN. Under a wider river the water
+// covers it. None on canals, standing water or beyond the inner field (as `wet_bank_at`).
+const STREAM_LINE_DARKEN: f32 = 0.7;
+fn stream_line_at(params: TerrainParams, xz: vec2<f32>, pixel_m: f32) -> f32 {
+    let a = max(abs(xz.x), abs(xz.y));
+    let inner = 1.0 - smoothstep(params.inner.w, params.apron.w, a);
+    if inner <= 0.0 || textureDimensions(inner_water).x != u32(params.inner.z) {
+        return 0.0;
+    }
+    let water = field_water(inner_water, params.inner, xz);
+    let half_width = water.a.z;
+    if half_width <= 0.0 || half_width >= 0.5 * TAP_RIBBON_NONE_M || water.canal > 0.5 {
+        return 0.0;
+    }
+    let p = max(pixel_m, 1e-3);
+    let offset = water.a.w;
+    let covered = min(half_width, offset + 0.5 * p) - max(-half_width, offset - 0.5 * p);
+    return clamp(covered / p, 0.0, 1.0) * inner;
+}
+
 // One land-use texel as shares (0..1), unknown (255) as none.
 // Same packed byte as RegionGrid::volcanic_at. Keep categorical placement
 // decisions discrete, then interpolate optical coverage across the four taps.
@@ -2773,6 +2796,7 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
     let wet_bank = wet_bank_at(params, xz)
         * (1.0 - smoothstep(WET_BANK_SLOPE.x, WET_BANK_SLOPE.y, slope)) * (1.0 - painted.snow);
     albedo *= 1.0 - WET_BANK_DARKEN * wet_bank;
+    albedo *= 1.0 - STREAM_LINE_DARKEN * stream_line_at(params, xz, footprint) * (1.0 - painted.snow);
     pbr_input.material.perceptual_roughness =
         mix(pbr_input.material.perceptual_roughness, WET_BANK_ROUGHNESS, wet_bank);
     if wireframe {

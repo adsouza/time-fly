@@ -192,7 +192,8 @@ fn water_at(params: TerrainParams, xz: vec2<f32>) -> WaterSample {
     }
     let ground = gorge_ground(xz, w.level - w.thickness);
     let running = g.z != 0.0 || g.w != 0.0;
-    return WaterSample(g.y, g.y - ground, select(RIBBON_NONE_M, GORGE_RIBBON_M, running), g.zw, vec2<f32>(0.0));
+    let ribbon = select(RIBBON_NONE_M, GORGE_RIBBON_M, running);
+    return WaterSample(g.y, g.y - ground, ribbon, g.zw, vec2<f32>(0.0), ribbon);
 }
 
 // `TIDE_FLOW_MPS` in water.rs: a river mouth's tidal channel flows downstream at this speed.
@@ -558,12 +559,17 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
         discard;
     }
     let depth = w.thickness;
+    let river = w.ribbon < RIBBON_NONE_M;
     // No swash lifts the water over ground this high; and outside a river's true width (drawn
-    // at least about a pixel wide, so a thin river stays a line from afar) there is no water.
-    if depth <= -SWASH_MAX_AMPLITUDE_M || w.ribbon + 0.5 * bank_pixel_m < 0.0 {
+    // at least about a pixel wide) there is no water. A river narrower than a pixel draws no
+    // water at all: forced to a pixel, a stream a few metres wide was a bright, broken thread
+    // that spread into a wedge toward the horizon (the Cameroon and Morocco shots,
+    // 2026-12-16). The ground draws it instead as an antialiased dark line
+    // (`stream_line_at` in terrain.wesl).
+    if depth <= -SWASH_MAX_AMPLITUDE_M || w.ribbon + 0.5 * bank_pixel_m < 0.0
+        || (river && 2.0 * w.half_width < bank_pixel_m) {
         discard;
     }
-    let river = w.ribbon < RIBBON_NONE_M;
     // How much of the river look applies: all of it on a river, none on standing water, ramped
     // across the cell where a river meets a lake (`RIVER_SPEED_MPS`).
     let river_w = select(0.0, smoothstep(RIVER_SPEED_MPS.x, RIVER_SPEED_MPS.y, length(w.flow)), river);
