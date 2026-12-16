@@ -254,7 +254,7 @@ pub const METRO_FROM: f64 = 56.0;
 ///   1850 (brick row houses filled Boston, New York, Philadelphia, Baltimore and the river
 ///   towns by then; Jackson 1985), the North American West, Australia and New Zealand from
 ///   1880, Latin America, the Near East, China, Japan and Korea, India, East, Central,
-///   Southern and Great Lakes Africa, and Russia east of the Urals from 1950.
+///   Southern and Great Lakes Africa, Russia east of the Urals and Southeast Asia from 1950.
 /// - **Colonial** grids round a square: the Spanish Americas from 1521 (the Laws of the Indies
 ///   codified their plan), Panama from 1519, the Río de la Plata from Asunción (1537) and the
 ///   Sierra Nevada de Santa Marta from the Tairona's conquest (about 1600),
@@ -305,6 +305,7 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("sierra-nevada", METRO_FROM, true, Style::Metro),
     ("northern-eurasia", METRO_FROM, true, Style::Metro),
     ("india", METRO_FROM, true, Style::Metro),
+    ("southeast-asia", METRO_FROM, true, Style::Metro),
     ("al-andalus", 176.0, true, Style::Modern),
     ("frangistan", 176.0, true, Style::Modern),
     ("north-america", 176.0, true, Style::Modern),
@@ -340,6 +341,7 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("sierra-nevada", 76.0, true, Style::Modern),
     ("northern-eurasia", 76.0, true, Style::Modern),
     ("india", 76.0, true, Style::Modern),
+    ("southeast-asia", 76.0, true, Style::Modern),
     ("north-america", 241.0, false, Style::Colonial),
     ("mississippi", 241.0, false, Style::Colonial),
     ("ohio-valley", 241.0, false, Style::Colonial),
@@ -368,6 +370,24 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("china", 1066.0, false, Style::Wards),
     ("madagascar", f64::INFINITY, false, Style::Malagasy),
 ];
+
+/// Regions whose sites, where neither a [`REGION_ERA_STYLES`] rule nor their culture names a
+/// style, build in their own rather than the default [`Style::Grid`] (whose towns are the
+/// Harappan town's courtyard blocks): Southeast Asia's houses each on its own plot among
+/// gardens and fruit trees, along the rivers and canals (owner's ruling, 2026-12-16: fix every
+/// region whose towns fell back to the courtyard grid; [`super::southeast_asia`]).
+pub const REGION_DEFAULT_STYLES: &[(&str, Style)] = &[("southeast-asia", Style::Kampong)];
+
+/// The [`REGION_DEFAULT_STYLES`] style of the first of `holding` that has one.
+fn region_default(regions: &Regions, holding: &[RegionId]) -> Option<Style> {
+    holding.iter().find_map(|&r| {
+        let id = &regions.get(r).id;
+        REGION_DEFAULT_STYLES
+            .iter()
+            .find(|&&(rid, _)| rid == id)
+            .map(|&(_, s)| s)
+    })
+}
 
 /// The style of the culture named `name` ([`Style::Grid`] for one not listed).
 pub fn style_for_culture(name: &str) -> Style {
@@ -624,7 +644,7 @@ pub fn style_at(geo: GeoDir, age: YearsBp, tier: Tier) -> Style {
     let by_region = place.or_else(|| {
         native.map_or_else(
             || {
-                holding.into_iter().find_map(|r| {
+                holding.iter().find_map(|&r| {
                     let id = &regions.get(r).id;
                     REGION_ERA_STYLES
                         .iter()
@@ -644,6 +664,11 @@ pub fn style_at(geo: GeoDir, age: YearsBp, tier: Tier) -> Style {
                 style_for_culture(&chron.get(a.civilization).name)
             })
     });
+    let style = if style == Style::Grid {
+        region_default(regions, &holding).unwrap_or(style)
+    } else {
+        style
+    };
     CACHE.with(|c| {
         let mut c = c.borrow_mut();
         if c.len() >= 4096 {

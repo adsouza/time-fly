@@ -485,7 +485,7 @@ pub fn grain(style: Style) -> Grain {
         // Madagascar's towns: gabled houses on their own plots on the hills, gardens and
         // rice terraces between (Antananarivo); each house's way of building is mixed by
         // `madagascar::mix`.
-        Style::Malagasy => Grain {
+        Style::Malagasy | Style::Kampong => Grain {
             block_m: [70.0, 50.0],
             street_m: 4.0,
             main_m: 8.0,

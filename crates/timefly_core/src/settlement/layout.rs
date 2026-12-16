@@ -543,6 +543,7 @@ fn grid_for(site: &Site) -> Grid {
             ..village_grid()
         },
         Style::Malagasy => malagasy_grid(site, town),
+        Style::Kampong => kampong_grid(town),
         _ if town => town_grid(),
         _ => village_grid(),
     }
@@ -581,6 +582,27 @@ fn malagasy_grid(site: &Site, town: bool) -> Grid {
             height_m: if town { [4.0, 6.5] } else { [3.5, 5.0] },
             ..base
         }
+    }
+}
+
+/// Southeast Asia's grid ([`Style::Kampong`]): houses each on its own plot among gardens and
+/// fruit trees along lanes, the rows along the river, canal or shore nearby; a town's plots
+/// are narrower toward its centre's shophouses (`southeast_asia::mix`).
+fn kampong_grid(town: bool) -> Grid {
+    Grid {
+        plot_m: if town { [12.0, 16.0] } else { [16.0, 14.0] },
+        street_m: if town { 6.0 } else { 3.0 },
+        max_yaw: 25f64.to_radians(),
+        fill: [0.45, 0.62],
+        fill_v: [0.4, 0.55],
+        height_m: if town { [5.0, 7.5] } else { [4.0, 6.0] },
+        form: FORM_HOUSE,
+        material: MATERIAL_MUD_BRICK,
+        block_turn: 0.04,
+        empty_share: 0.1,
+        rows_only: !town,
+        cross_in_gap: town,
+        ..village_grid()
     }
 }
 

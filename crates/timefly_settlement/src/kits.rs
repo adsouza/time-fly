@@ -974,6 +974,44 @@ mod tests {
         }
     }
 
+    /// Southeast Asia's families draw no courtyard blocks: houses on piles or the ground,
+    /// shophouses of plastered brick under tile, iron that reads grey.
+    #[test]
+    fn southeast_asia_builds_its_own_houses() {
+        use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER};
+        use timefly_core::settlement::southeast_asia::{
+            GROUND_FAMILY, GROUND_TOWN_FAMILY, TOWN_FAMILY,
+        };
+        let t = shipped_kits();
+        let family = |id| t.family(t.kits.for_family(id));
+        let mesh =
+            |id, form| crate::meshes::MESHES[usize::from(family(id).mesh(form, Climate::Warm))];
+        for id in [GROUND_FAMILY, TOWN_FAMILY, GROUND_TOWN_FAMILY] {
+            assert_eq!(family(id).id, id);
+            assert_ne!(mesh(id, FORM_COURTYARD_HOUSE), "courtyard_house", "{id}");
+        }
+        assert_eq!(mesh(GROUND_FAMILY, FORM_HOUSE), "thatched_house");
+        assert_eq!(mesh(TOWN_FAMILY, FORM_HOUSE), "stilt_house");
+        assert_eq!(mesh(GROUND_TOWN_FAMILY, FORM_HOUSE), "thatched_house");
+        for id in [TOWN_FAMILY, GROUND_TOWN_FAMILY] {
+            assert_eq!(mesh(id, FORM_SHELTER), "gabled_house");
+            let shop = family(id).material(MATERIAL_BAKED_BRICK);
+            assert_eq!(
+                (shop.wall, shop.roof),
+                (Surface::Whitewash, Surface::RoofTile)
+            );
+            let iron = family(id).material(MATERIAL_REED);
+            assert_eq!(iron.roof, Surface::RoofTile);
+            let grey = crate::textures::mean_linear(Surface::RoofTile, iron.roof_tint);
+            let srgb = |c: f32| 255.0 * bevy_color::Color::linear_rgb(c, c, c).to_srgba().red;
+            let rgb = [srgb(grey.x), srgb(grey.y), srgb(grey.z)];
+            assert!(
+                rgb.iter().all(|&c| (c - rgb[0]).abs() < 12.0),
+                "{id} {rgb:?}"
+            );
+        }
+    }
+
     /// Every family the coverage table names is built (Task 17 complete).
     #[test]
     fn every_coverage_family_is_built() {

@@ -43,6 +43,7 @@ pub mod params;
 pub mod recorded;
 pub mod sites;
 pub mod south_asia;
+pub mod southeast_asia;
 pub mod styles;
 pub mod temple_town;
 
@@ -281,6 +282,10 @@ pub enum Style {
     /// courtyard blocks; in the highlands every house turned north–south with its door to the
     /// west, as Malagasy cosmology set it (Kus & Raharijaona 2000; [`madagascar`]).
     Malagasy,
+    /// Southeast Asia's villages and towns: houses on piles (or on the ground in Vietnam and
+    /// Java) each on its own plot among gardens, along the rivers, canals and shore; from 1850
+    /// a town's centre of shophouses wall to wall ([`southeast_asia`]).
+    Kampong,
 }
 
 /// How the ground round a site shapes its layout: read once, where the site is placed, from the

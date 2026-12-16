@@ -455,6 +455,7 @@ fn styles() -> impl Strategy<Value = Style> {
         Just(Style::Terraces),
         Just(Style::TempleTown),
         Just(Style::Malagasy),
+        Just(Style::Kampong),
     ]
 }
 
@@ -4954,4 +4955,75 @@ fn madagascar_builds_its_own_houses_not_courtyard_blocks() {
             .iter()
             .all(|b| (b.footprint.yaw - HIGHLAND_YAW).abs() > 0.5)
     );
+}
+
+/// Southeast Asia's towns fell back to the grid of Harappan courtyard blocks at every date to
+/// the present (owner's ruling, 2026-12-16: fix every such region). Its houses now stand each on
+/// its own plot, on piles or on the ground; its towns gain shophouses from 1850 and are modern
+/// from 1950.
+#[test]
+fn southeast_asia_builds_kampongs_and_shophouses_not_courtyard_blocks() {
+    use super::architecture::regional_layout;
+    use super::layout::{MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK, MATERIAL_REED};
+    use super::southeast_asia::{GROUND_TOWN_FAMILY, PILES_FAMILY, TOWN_FAMILY};
+    let places = [
+        (13.75, 100.50), // Bangkok
+        (16.87, 96.20),  // Rangoon
+        (21.03, 105.85), // Hanoi
+        (-7.80, 110.36), // Yogyakarta
+        (14.60, 120.98), // Manila
+        (2.19, 102.25),  // Malacca
+        (-0.95, 100.35), // Padang
+    ];
+    for (lat, lon) in places {
+        let here = latlon_to_geo(lat, lon);
+        for tier in [Tier::Village, Tier::Town] {
+            for year in [1026, 1526, 1776, 1857, 1929, 1991, 2026] {
+                let style = style_at(here, YearsBp::of_year(year), tier);
+                assert_ne!(style, Style::Grid, "{lat},{lon} {tier:?} {year}");
+            }
+        }
+        assert!(matches!(
+            style_at(here, YearsBp::of_year(2026), Tier::Town),
+            Style::Modern | Style::Metro
+        ));
+    }
+    let bangkok = latlon_to_geo(13.75, 100.5);
+    let family =
+        |geo, year| coverage::family_at(geo, YearsBp::of_year(year), Tier::Town, Style::Kampong);
+    assert_eq!(family(bangkok, 1776), PILES_FAMILY);
+    assert_eq!(family(bangkok, 1857), TOWN_FAMILY);
+    assert_eq!(
+        family(latlon_to_geo(21.03, 105.85), 1929),
+        GROUND_TOWN_FAMILY
+    );
+    let mut site = a_site(Tier::Town, 11, 240, false);
+    site.centre = geo_to_render(bangkok);
+    site.style = Style::Kampong;
+    let count = |l: &Layout, form, material| {
+        l.buildings
+            .iter()
+            .filter(|b| b.form == form && b.material == material)
+            .count()
+    };
+    let at = |year| regional_layout(&site, YearsBp::of_year(year));
+    for year in [1526, 1776, 1857, 1929] {
+        let l = at(year);
+        assert_eq!(l.buildings.len(), 240);
+        assert!(
+            l.buildings.iter().all(|b| b.form != FORM_COURTYARD_HOUSE),
+            "{year}"
+        );
+    }
+    // Before 1850: houses on piles, a few of planks under tile; no shophouses or iron.
+    let old = at(1776);
+    assert_eq!(count(&old, FORM_SHELTER, MATERIAL_BAKED_BRICK), 0);
+    assert_eq!(count(&old, FORM_HOUSE, MATERIAL_REED), 0);
+    assert!(count(&old, FORM_HOUSE, MATERIAL_BAKED_BRICK) > 40);
+    // 1857: the centre is shophouses; 1929: iron on the houses beyond.
+    let shophouses = count(&at(1857), FORM_SHELTER, MATERIAL_BAKED_BRICK);
+    assert!((90..130).contains(&shophouses), "{shophouses}");
+    let later = at(1929);
+    assert!(count(&later, FORM_HOUSE, MATERIAL_REED) > 30);
+    assert!(count(&later, FORM_HOUSE, MATERIAL_MUD_BRICK) > 30);
 }
