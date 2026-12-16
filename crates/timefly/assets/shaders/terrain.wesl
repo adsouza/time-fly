@@ -349,9 +349,10 @@ const FIELD_STRENGTH: f32 = 0.75;
 // Settlement clearings (`crate::terrain::clearings`): the section of the patch buffer after its
 // MAX_TERRAIN_PATCHES slots (CLEARING_SLOT), its bucket table's and references' slots, the
 // fade's inner reach (m) and the edge's wobble (m, over CLEARING_WOBBLE_SCALE_M). Cleared ground
-// is grass as pasture is where the land's canopy cover passes CLEARING_GRASS_COVER (faded over
-// it) and as far as the clearing took trees or a field away (full at CLEARING_REMOVED_FULL),
-// else the land's own ground; below that cover the clearing keeps the painted canopy too.
+// is grazed grass as far as the clearing took a field away; where it took trees away it is grass
+// as pasture is where the land's canopy cover passes CLEARING_GRASS_COVER (faded over it), full
+// at CLEARING_REMOVED_FULL taken, else the land's own ground; below that cover the clearing
+// keeps the painted canopy too.
 const CLEARING_SLOT: u32 = 1344u;
 const CLEARING_BUCKET_SLOTS: u32 = 64u;
 const CLEARING_REF_SLOTS: u32 = 512u;
@@ -2359,18 +2360,22 @@ fn paint(
         c = mix(c, mix(surf.ground, PASTURE, MEADOW_GREEN), meadow * FIELD_STRENGTH);
     }
     // The clearing is the village's own ground, never field or forest (both are gone above).
-    // It is grass, as pasture is, only as far as it took trees or a field away, where the land
-    // grows wood: on open grass or in dry country it keeps the land's own colour, and
-    // everywhere the ground's mottle and grain, so it doesn't read as a flat lawn of a
-    // rectangle (the Giza plateau, 2026-12-08; the Malagasy highlands, 2026-12-16).
+    // Where it took a field away it is grazed grass, a pasture parcel's colour weighed as the
+    // field was, with the field's grain: from afar it has the farmland's tone round it, without
+    // parcels or crops (a pale bare-ground oval sat among the Malagasy highlands' pastures,
+    // 2026-12-16). Where it took trees away it is grass only where the land grows wood; on open
+    // grass or in dry country it keeps the land's own colour, so it doesn't read as a flat lawn
+    // (the Giza plateau, 2026-12-08).
     if settled > 0.0 {
+        let grazed = mix(surf.ground, PASTURE, 0.7) * (0.96 + 0.08 * (n400 + n60));
+        c = mix(c, grazed, field_cleared);
         let grassy = smoothstep(CLEARING_GRASS_COVER.x, CLEARING_GRASS_COVER.y, surf.flags.x);
-        let removed = smoothstep(0.0, CLEARING_REMOVED_FULL, max(canopy_cleared, field_cleared));
+        let removed = smoothstep(0.0, CLEARING_REMOVED_FULL, canopy_cleared);
         let tone = dot(c, LUMA) / max(dot(surf.ground, LUMA), 0.02);
         let green = mix(c, PASTURE * tone, 0.7);
         c = mix(c, green, grassy * removed * FIELD_STRENGTH);
     }
-    c *= 1.0 + grain * (0.16 * reduction + 0.78 * stands + 0.22 * field_weight);
+    c *= 1.0 + grain * (0.16 * reduction + 0.78 * stands + 0.22 * (field_weight + field_cleared));
     // A city's built-over ground: its roofscape (city fabric), outside the settlements' own
     // clearings, whose houses stand there themselves, and off a verge: a skyline's open ground
     // (Central Park), whose edge the land use's built cells straddle, is grass to its edge.
