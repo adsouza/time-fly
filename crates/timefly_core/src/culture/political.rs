@@ -1092,7 +1092,12 @@ mod tests {
                 "Lower Counties on the Delaware · British occupation",
             ),
             (-75.15, 39.95, 1775., "Pennsylvania · British occupation"),
-            (-90.07, 29.954, 1775., "Spanish Louisiana"),
+            (
+                -90.07,
+                29.954,
+                1775.,
+                "Spanish Louisiana · Spanish occupation",
+            ),
             (
                 -71.06,
                 42.36,
@@ -1111,8 +1116,12 @@ mod tests {
             jurisdictions(-71.06, 42.36, 1776. + 185. / 366., false)
                 .contains("United States (disputed)")
         );
-        // After the Treaty of Paris the occupation takes the country's slot.
-        assert!(jurisdictions(-71.06, 42.36, 1783. + 245. / 365., true).ends_with("US occupation"));
+        // After the Treaty of Paris the original states read "United States":
+        // Royce records no cession there, so nothing marks the land as taken.
+        assert!(
+            jurisdictions(-71.06, 42.36, 1783. + 245. / 365., true)
+                .ends_with("Massachusetts · United States")
+        );
     }
 
     #[test]
@@ -1158,10 +1167,10 @@ mod tests {
                 38.63,
                 1857.,
                 true,
-                "St. Louis County · Missouri · US occupation",
+                "St. Louis County · Missouri · United States",
             ),
             // The city-county shares the place line's name.
-            (-90.2, 38.63, 1929., true, "Missouri · US occupation"),
+            (-90.2, 38.63, 1929., true, "Missouri · United States"),
             (-122.42, 37.77, 1857., true, "California · US occupation"),
             (-122.42, 37.77, 1991., true, "California · US occupation"),
             (
@@ -1169,14 +1178,14 @@ mod tests {
                 40.73,
                 1991.,
                 true,
-                "New York County · New York · US occupation",
+                "New York County · New York · United States",
             ),
             (
                 -73.95,
                 40.65,
                 1857.,
                 true,
-                "Kings County · New York · US occupation",
+                "Kings County · New York · United States",
             ),
             (
                 -104.99,
@@ -1190,7 +1199,7 @@ mod tests {
                 38.9,
                 2026.,
                 true,
-                "District of Columbia · US occupation",
+                "District of Columbia · United States",
             ),
             (
                 -149.9,

@@ -157,4 +157,5 @@ pub(super) const CANADA: Settler = Settler {
     occupier: "British",
     start,
     lands: "First Nations lands",
+    own: None,
 };

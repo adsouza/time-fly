@@ -515,12 +515,12 @@ mod tests {
             );
             assert_eq!(at(point, 2026., false), country, "{point:?}");
         }
-        // In the United States the occupation takes the country's slot, and
-        // from high up the nations' lands lead.
+        // In the United States a treaty cession keeps the country's name in
+        // its slot, and from high up the nations' lands lead.
         let chicago = (-87.63, 41.88);
         assert_eq!(
             at(chicago, 2026., true),
-            "Cook County · Illinois · US occupation"
+            "Cook County · Illinois · United States"
         );
         assert_eq!(at(chicago, 2026., false), "Council of Three Fires lands");
         assert_eq!(province(113.26, 23.13, 2026., "zh-Hans"), Some("广东省"));
@@ -1152,7 +1152,7 @@ mod tests {
     }
 
     #[test]
-    fn the_us_is_occupied_and_cessions_date_it() {
+    fn the_us_occupies_land_it_took_by_force_and_cessions_date_it() {
         let nyc = (-74.0, 40.71);
         let philadelphia = (-75.16, 39.95);
         let rapid_city = (-103.23, 44.08);
@@ -1173,7 +1173,8 @@ mod tests {
                 1776.,
                 "New York County · Province of New York · British occupation",
             ),
-            (nyc, 2026., "New York County · New York · US occupation"),
+            // Colonial land and treaty cessions keep the country's own name.
+            (nyc, 2026., "New York County · New York · United States"),
             (
                 philadelphia,
                 1640.,
@@ -1206,6 +1207,33 @@ mod tests {
             (hagatna, 1929., "Guam · US occupation"),
             (hagatna, 2026., "Guam · US non-self-governing territory"),
             (san_juan, 2026., "Puerto Rico · United States"),
+            // Greenville (1795), after the Northwest Indian War.
+            (
+                (-83.0, 39.96),
+                2026.,
+                "Franklin County · Ohio · US occupation",
+            ),
+            // New Echota (1835) and the Trail of Tears.
+            (
+                (-83.99, 34.53),
+                2026.,
+                "Lumpkin County · Georgia · US occupation",
+            ),
+            // Atlanta, on the Creek cession of 1821.
+            (
+                (-84.39, 33.75),
+                2026.,
+                "Fulton County · Georgia · United States",
+            ),
+            // A negotiated cession: St. Louis (1808 and 1816).
+            ((-90.2, 38.63), 2026., "Missouri · United States"),
+            // Spain held Louisiana, its towns occupied and the rest claimed.
+            (
+                (-90.07, 29.95),
+                1776.,
+                "Spanish Louisiana · Spanish occupation",
+            ),
+            ((-90.2, 38.63), 1776., "Spanish Louisiana · Spanish claim"),
             // The joint occupation with Britain keeps its own line.
             (
                 (-122.33, 47.61),
