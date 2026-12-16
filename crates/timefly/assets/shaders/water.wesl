@@ -55,7 +55,7 @@
 //   its own height and the ground and plants in front of it keep it out by the depth test.
 
 import package::terrain_cdlod::{
-    GORGE_RIBBON_M, TerrainBuffer, TerrainParams, WaterSample, blended_water, cdlod_morph, cell_local,
+    GORGE_RIBBON_M, TerrainBuffer, TerrainParams, WaterSample, across_span_m, blended_water, cdlod_morph, cell_local,
     fog_position, gorge_ground, gorge_water, grid_index_of, river_surface, texel_step, to_local,
 };
 import package::noise::{gradient_noise2, gradient_noise3, hash3};
@@ -550,6 +550,8 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     let xz = to_local(params, render_xz);
     // Derivatives first, while every invocation of the quad is still running.
     let footprint = length(fwidth(render_xz));
+    let pixel_dx = dpdx(render_xz);
+    let pixel_dy = dpdy(render_xz);
     let w = water_at(params, xz);
     // Only the pixel span across the bank can cover the channel. Its span along
     // the river grows very large when looking downstream toward the horizon.
@@ -567,7 +569,7 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     // 2026-12-16). The ground draws it instead as an antialiased dark line
     // (`stream_line_at` in terrain.wesl).
     if depth <= -SWASH_MAX_AMPLITUDE_M || w.ribbon + 0.5 * bank_pixel_m < 0.0
-        || (river && 2.0 * w.half_width < bank_pixel_m) {
+        || (river && 2.0 * w.half_width < across_span_m(w.flow, pixel_dx, pixel_dy, footprint)) {
         discard;
     }
     // How much of the river look applies: all of it on a river, none on standing water, ramped

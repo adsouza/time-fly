@@ -958,6 +958,21 @@ struct WaterSample {
     half_width: f32,
 }
 
+// How many metres across a river a pixel spans, from the pixel's steps `dx` and `dy` over the
+// ground (dpdx and dpdy of the region position) and the river's `flow` (across is
+// perpendicular to it): what `fwidth` of the signed distance to the centreline gives, without
+// that distance's fold at the centreline, where `fwidth(ribbon)` collapsed and let pixels
+// straddling a thin stream draw it in dots (the Morocco render, 2026-12-16). `fallback` (the
+// pixel's whole footprint) where the water does not flow, and at most that.
+fn across_span_m(flow: vec2<f32>, dx: vec2<f32>, dy: vec2<f32>, fallback: f32) -> f32 {
+    let speed = length(flow);
+    if speed < 1e-4 {
+        return fallback;
+    }
+    let across = vec2<f32>(-flow.y, flow.x) / speed;
+    return min(abs(dot(across, dx)) + abs(dot(across, dy)), fallback);
+}
+
 // One field's water before the fields are mixed: (level, thickness, half-width, offset) and the
 // flow.
 struct FieldWater {
