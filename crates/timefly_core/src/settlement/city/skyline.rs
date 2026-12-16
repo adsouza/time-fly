@@ -920,18 +920,11 @@ fn green_from_json(
 fn parsed(plan: &serde_json::Value, baked: &str, baked_id: &str) -> Result<Skyline, SkylineError> {
     let id = plan["id"].as_str().unwrap_or("?").to_string();
     let r = Reader { id: &id };
-    let baked: serde_json::Value =
-        serde_json::from_str(baked).map_err(|e| r.bad(&format!("heights: {e}")))?;
-    if baked["id"].as_str() != Some(baked_id) {
-        return Err(r.bad("heights of another plan"));
-    }
+    let baked = r.baked(baked, baked_id)?;
     let [lat, lon] = r.pair(&plan["origin"], "origin")?;
     let (columns, rows, cells) = r.cells(&baked)?;
     let yaw = r.num(&plan["yaw_deg"], "yaw")?.to_radians();
-    let skew = match plan.get("skew_deg") {
-        None => 0.0,
-        Some(k) => r.num(k, "skew")?.to_radians(),
-    };
+    let skew = r.skew(plan)?;
     let (streets_v_m, street_widths_m) = r.streets(plan)?;
     let streets_listed = !streets_v_m.is_empty();
     let avenue_widths_m = r.list(plan, "avenue_widths_m")?;
@@ -1032,6 +1025,22 @@ impl Reader<'_> {
 
     fn num(&self, v: &serde_json::Value, what: &str) -> Result<f64, SkylineError> {
         v.as_f64().ok_or_else(|| self.bad(what))
+    }
+
+    /// The baked heights file, which must be this plan's.
+    fn baked(&self, baked: &str, baked_id: &str) -> Result<serde_json::Value, SkylineError> {
+        let baked: serde_json::Value =
+            serde_json::from_str(baked).map_err(|e| self.bad(&format!("heights: {e}")))?;
+        if baked["id"].as_str() != Some(baked_id) {
+            return Err(self.bad("heights of another plan"));
+        }
+        Ok(baked)
+    }
+
+    /// The cross streets' skew from square (radians), none where the plan gives none.
+    fn skew(&self, plan: &serde_json::Value) -> Result<f64, SkylineError> {
+        plan.get("skew_deg")
+            .map_or(Ok(0.0), |k| Ok(self.num(k, "skew")?.to_radians()))
     }
 
     fn pair(&self, v: &serde_json::Value, what: &str) -> Result<[f64; 2], SkylineError> {
