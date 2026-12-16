@@ -659,90 +659,126 @@ pub fn special(h: &herds::Habitat<'_>, seed: u32) -> Option<(Animal, DVec3, f32)
     if !dodo && (!g.spec.snapshot.is_recent() || (!gal && !turtle_nesting(lat, lon))) {
         return None;
     }
-    let ground = |p: DVec2| drawn_ground_m(g, h.view.settings, p.x, p.y, 0);
-    let dry = |p: DVec2| {
-        let w = blended_water(g, p.x, p.y);
-        let y = ground(p);
-        w.ribbon_m < 0. || (y > w.level_m && swash_crest_m(g, p.x, p.y) <= 0.)
-    };
-    let mut pos = c;
-    let mut yaw = (id % 628) as f32 * 0.01;
-    let kind = if dodo {
-        if ground(c) <= 0. {
+    let shore = Shore { h };
+    let (kind, pos, yaw) = if dodo {
+        if shore.ground(c) <= 0. {
             return None;
         }
-        Dodo
+        (Dodo, c, (id % 628) as f32 * 0.01)
     } else if gal {
-        let y = ground(c);
+        let kind = shore.galapagos(lat, lon, id)?;
+        (kind, c, (id % 628) as f32 * 0.01)
+    } else {
+        let (pos, yaw) = shore.nesting_beach()?;
+        (Turtle, pos, yaw)
+    };
+    shore.fits(kind, pos).then(|| {
+        let y = shore.ground(pos);
+        (kind, DVec3::new(pos.x, y as f64, pos.y), yaw)
+    })
+}
+
+/// The ground and water round a habitat's centre, for its island and shore animals.
+struct Shore<'a, 'b> {
+    h: &'a herds::Habitat<'b>,
+}
+
+impl Shore<'_, '_> {
+    fn ground(&self, p: DVec2) -> f32 {
+        drawn_ground_m(self.h.view.grid, self.h.view.settings, p.x, p.y, 0)
+    }
+
+    /// Off the water and above the swash.
+    fn dry(&self, p: DVec2) -> bool {
+        let g = &self.h.view.grid;
+        let w = blended_water(g, p.x, p.y);
+        w.ribbon_m < 0. || (self.ground(p) > w.level_m && swash_crest_m(g, p.x, p.y) <= 0.)
+    }
+
+    /// Calm, shallow-banked standing or slow water a turtle comes ashore from.
+    fn wet(&self, p: DVec2) -> bool {
+        let w = blended_water(self.h.view.grid, p.x, p.y);
+        w.level_m > 0.5
+            && w.ribbon_m >= 0.
+            && w.thickness_m > 0.
+            && w.flow[0].hypot(w.flow[1]) < 1.5
+    }
+
+    /// The Galápagos animal at the centre: by its height and whether the sea lies within 65 m.
+    fn galapagos(&self, lat: f64, lon: f64, id: u32) -> Option<Animal> {
+        let c = self.h.centre;
+        let y = self.ground(c);
         let coast = y < 14.
             && (0..8).any(|j| {
                 let p = c + DVec2::from_angle(j as f64 * std::f64::consts::FRAC_PI_4) * 65.;
-                let w = blended_water(g, p.x, p.y);
+                let w = blended_water(self.h.view.grid, p.x, p.y);
                 w.level_m.abs() < 0.05 && w.thickness_m > 0.
             });
-        galapagos_animal(lat, lon, y, coast, id)?
-    } else {
-        // Straddle the bank, then move just far enough inland for the entire shell.
-        let wet = |p: DVec2| {
-            let w = blended_water(g, p.x, p.y);
-            w.level_m > 0.5
-                && w.ribbon_m >= 0.
-                && w.thickness_m > 0.
-                && w.flow[0].hypot(w.flow[1]) < 1.5
-        };
-        let centre_wet = wet(c);
+        galapagos_animal(lat, lon, y, coast, id)
+    }
+
+    /// A nesting turtle's spot and heading: straddling the bank, then just far enough inland
+    /// for the whole shell (standing water can wash up a gentle bank, so the head keeps above
+    /// the crest too), facing the water, and near its level.
+    fn nesting_beach(&self) -> Option<(DVec2, f32)> {
+        let c = self.h.centre;
+        let centre_wet = self.wet(c);
         let end = (0..8).find_map(|i| {
             let p = c + DVec2::from_angle(i as f64 * std::f64::consts::FRAC_PI_4) * 23.;
-            (wet(p) != centre_wet).then_some(p)
+            (self.wet(p) != centre_wet).then_some(p)
         })?;
         let (mut a, mut b) = if centre_wet { (end, c) } else { (c, end) };
         let axis = (b - a).normalize();
         for _ in 0..10 {
             let mid = (a + b) * 0.5;
-            if wet(mid) {
+            if self.wet(mid) {
                 b = mid;
             } else {
                 a = mid;
             }
         }
-        if !wet(b + axis * 0.25) {
+        if !self.wet(b + axis * 0.25) {
             return None;
         }
-        // Standing water can wash up a gentle bank. Keep the head above the crest too.
-        pos = (0..=25)
+        let pos = (0..=25)
             .map(|step| a - axis * (0.59 + f64::from(step)))
             .take_while(|p| (*p - c).abs().max_element() < 29.)
-            .find(|&p| dry(p) && dry(p + axis * 0.23))?;
-        let level = blended_water(g, b.x, b.y).level_m;
-        if (ground(pos) - level).abs() > 0.85 {
+            .find(|&p| self.dry(p) && self.dry(p + axis * 0.23))?;
+        let level = blended_water(self.h.view.grid, b.x, b.y).level_m;
+        if (self.ground(pos) - level).abs() > 0.85 {
             return None;
         }
-        yaw = (-axis.y).atan2(axis.x) as f32;
-        Turtle
-    };
-    if !dry(pos) || (h.cleared)(pos.x, pos.y) {
-        return None;
+        Some((pos, (-axis.y).atan2(axis.x) as f32))
     }
-    let y = ground(pos);
-    let (radius, tolerance) = match kind {
-        Dodo => (0.46, 0.064),
-        Tortoise => (0.62, 0.086),
-        Turtle => (0.16, 0.023),
-        _ => (0.31, 0.049),
-    };
-    if h.trees
-        .iter()
-        .any(|(t, r)| pos.distance(*t) < radius + r + 0.46)
-    {
-        return None;
-    }
-    for dir in [DVec2::X, -DVec2::X, DVec2::Y, -DVec2::Y] {
-        let p = pos + dir * radius;
-        if !dry(p) || (ground(p) - y).abs() > tolerance {
-            return None;
+
+    /// Whether `kind` fits at `pos`: dry, not cleared, clear of trunks, and level and dry
+    /// across its body.
+    fn fits(&self, kind: Animal, pos: DVec2) -> bool {
+        if !self.dry(pos) || (self.h.cleared)(pos.x, pos.y) {
+            return false;
         }
+        let y = self.ground(pos);
+        let (radius, tolerance) = match kind {
+            Dodo => (0.46, 0.064),
+            Tortoise => (0.62, 0.086),
+            Turtle => (0.16, 0.023),
+            _ => (0.31, 0.049),
+        };
+        if self
+            .h
+            .trees
+            .iter()
+            .any(|(t, r)| pos.distance(*t) < radius + r + 0.46)
+        {
+            return false;
+        }
+        [DVec2::X, -DVec2::X, DVec2::Y, -DVec2::Y]
+            .into_iter()
+            .all(|dir| {
+                let p = pos + dir * radius;
+                self.dry(p) && (self.ground(p) - y).abs() <= tolerance
+            })
     }
-    Some((kind, DVec3::new(pos.x, y as f64, pos.y), yaw))
 }
 
 #[cfg(test)]

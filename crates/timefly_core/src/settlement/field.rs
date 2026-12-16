@@ -186,156 +186,175 @@ impl SettlementField {
     pub fn new(basis: &FrameBasis, sites: &[(Site, Layout)]) -> SettlementField {
         let mut f = SettlementField::default();
         for (site, layout) in sites {
-            let Some(carry) = SiteCarry::new(basis, site) else {
-                continue;
-            };
-            let to_region = |p: [f64; 2]| carry.point(basis, p);
-            let turn = carry.turn;
-            if let super::SiteOrigin::Fabric(d) = site.origin
-                && let Some(centre) = to_region([0.0, 0.0])
-            {
-                let half = d.side_m() / 2.0;
-                let main_m = super::city::grain(site.style).main_m;
-                f.paved.push((
-                    OrientedRect {
-                        centre: [centre.0, centre.1],
-                        half: [half, half],
-                        yaw: f64::from(d.turn) + turn,
-                    },
-                    super::city::Surface::code(d.main, d.lanes, main_m),
-                ));
-                if let Some(t) = d.temple {
-                    let [tu, tv] = t.map(f64::from);
-                    let (s, c) = f64::from(d.turn).sin_cos();
-                    if let Some(at) = to_region([tu * c + tv * s, -tu * s + tv * c]) {
-                        f.add_ring(OrientedRect {
-                            centre: [at.0, at.1],
-                            half: [tu.abs().max(tv.abs()) + half; 2],
-                            yaw: f64::from(d.turn) + turn,
-                        });
-                    }
-                }
-                if d.bazaars != 0 {
-                    for b in super::city::site_bazaars(d, site) {
-                        let r = bazaar_rect(&b);
-                        if let Some(at) = to_region(r.centre) {
-                            add_ring(
-                                &mut f.bazaars,
-                                OrientedRect {
-                                    centre: [at.0, at.1],
-                                    yaw: r.yaw + turn,
-                                    ..r
-                                },
-                            );
-                        }
-                    }
-                }
-            }
-            if let Some(bounds) = urban_bounds(site, layout)
-                && let Some(centre) = to_region(bounds.centre)
-            {
-                f.urban.push(OrientedRect {
-                    centre: [centre.0, centre.1],
-                    yaw: turn,
-                    ..bounds
-                });
-            }
-            // A city's districts clear no green round their houses: the roofscape and its
-            // streets run on under them ([`super::city::fabric`]). A skyline district clears its
-            // own ground out to its edges, turned with its grid.
-            let bounds = match site.origin {
-                super::SiteOrigin::Fabric(_) => None,
-                super::SiteOrigin::Skyline(d) => super::city::clearing(d, site.centre),
-                _ => built_bounds(layout, CLEARING_MARGIN_M),
-            };
-            if let Some(bounds) = bounds
-                && let Some(centre) = to_region(bounds.centre)
-            {
-                let rect = OrientedRect {
-                    centre: [centre.0, centre.1],
-                    yaw: bounds.yaw + turn,
-                    ..bounds
-                };
-                // A skyline district's ground is paved street and roof to its edges, not a
-                // village's grass: the paint lays its streets near the camera and the land
-                // use's roofscape beyond, where its towers are too small to see (Manhattan's
-                // drew as an olive slab, renders 2026-12-10).
-                let skyline = matches!(site.origin, super::SiteOrigin::Skyline(_));
-                if skyline {
-                    f.paved.push((rect, super::city::street_code()));
-                }
-                // Its green streets and squares, over its asphalt.
-                if let super::SiteOrigin::Skyline(d) = site.origin {
-                    for g in super::city::green_ground(d, site.centre) {
-                        if let Some(centre) = to_region(g.centre) {
-                            let rect = OrientedRect {
-                                centre: [centre.0, centre.1],
-                                yaw: g.yaw + turn,
-                                ..g
-                            };
-                            f.paved.push((rect, super::city::green_code()));
-                        }
-                    }
-                }
-                f.add_clearing(rect, !skyline);
-            }
-            // Its playgrounds' parks: the lawn and the play area painted over the district,
-            // trees kept off the play area ([`super::city::playgrounds`]).
-            for p in &layout.playgrounds {
-                if let Some(at) = to_region(p.park.centre) {
-                    let p = p.moved([at.0, at.1], turn);
-                    f.paved.push((p.park, p.code()));
-                    f.add_clearing(p.pad(), false);
-                }
-            }
-            for p in &layout.fields {
-                if p.lane_m == 0. {
-                    continue;
-                }
-                let Some((x, z)) = to_region(p.area.centre) else {
-                    continue;
-                };
-                let r = p.area.half[0].hypot(p.area.half[1]);
-                let (i0, j0) = bucket(x - r, z - r);
-                let (i1, j1) = bucket(x + r, z + r);
-                for j in j0..=j1 {
-                    for i in i0..=i1 {
-                        f.farm_buckets
-                            .entry((i, j))
-                            .or_default()
-                            .push(f.farms.len());
-                    }
-                }
-                f.farms.push(super::FieldPatch {
-                    area: OrientedRect {
-                        centre: [x, z],
-                        yaw: p.area.yaw + turn,
-                        ..p.area
-                    },
-                    ..*p
-                });
-            }
-            for b in &layout.buildings {
-                if let Some(b) = carry.building(basis, b) {
-                    f.add_building(b);
-                }
-            }
-            for p in &layout.paths {
-                let pts: Vec<[f64; 2]> = p
-                    .points
-                    .iter()
-                    .filter_map(|&q| to_region(q).map(|(x, z)| [x, z]))
-                    .collect();
-                for w in pts.windows(2) {
-                    f.add_segment(Segment {
-                        a: w[0],
-                        b: w[1],
-                        half_m: p.width_m / 2.0,
-                    });
-                }
+            if let Some(carry) = SiteCarry::new(basis, site) {
+                f.add_site(basis, &carry, site, layout);
             }
         }
         f
+    }
+
+    /// Adds one site's layout, carried onto the region's frame by `carry`.
+    fn add_site(&mut self, basis: &FrameBasis, carry: &SiteCarry, site: &Site, layout: &Layout) {
+        if let super::SiteOrigin::Fabric(d) = site.origin {
+            self.add_district(basis, carry, site, d);
+        }
+        if let Some(bounds) = urban_bounds(site, layout)
+            && let Some(centre) = carry.point(basis, bounds.centre)
+        {
+            self.urban.push(OrientedRect {
+                centre: [centre.0, centre.1],
+                yaw: carry.turn,
+                ..bounds
+            });
+        }
+        // A city's districts clear no green round their houses: the roofscape and its
+        // streets run on under them ([`super::city::fabric`]). A skyline district clears its
+        // own ground out to its edges, turned with its grid.
+        let bounds = match site.origin {
+            super::SiteOrigin::Fabric(_) => None,
+            super::SiteOrigin::Skyline(d) => super::city::clearing(d, site.centre),
+            _ => built_bounds(layout, CLEARING_MARGIN_M),
+        };
+        if let Some(bounds) = bounds
+            && let Some(centre) = carry.point(basis, bounds.centre)
+        {
+            let rect = OrientedRect {
+                centre: [centre.0, centre.1],
+                yaw: bounds.yaw + carry.turn,
+                ..bounds
+            };
+            // A skyline district's ground is paved street and roof to its edges, not a
+            // village's grass: the paint lays its streets near the camera and the land
+            // use's roofscape beyond, where its towers are too small to see (Manhattan's
+            // drew as an olive slab, renders 2026-12-10).
+            let skyline = matches!(site.origin, super::SiteOrigin::Skyline(_));
+            if skyline {
+                self.paved.push((rect, super::city::street_code()));
+            }
+            // Its green streets and squares, over its asphalt.
+            if let super::SiteOrigin::Skyline(d) = site.origin {
+                for g in super::city::green_ground(d, site.centre) {
+                    if let Some(centre) = carry.point(basis, g.centre) {
+                        let rect = OrientedRect {
+                            centre: [centre.0, centre.1],
+                            yaw: g.yaw + carry.turn,
+                            ..g
+                        };
+                        self.paved.push((rect, super::city::green_code()));
+                    }
+                }
+            }
+            self.add_clearing(rect, !skyline);
+        }
+        // Its playgrounds' parks: the lawn and the play area painted over the district,
+        // trees kept off the play area ([`super::city::playgrounds`]).
+        for p in &layout.playgrounds {
+            if let Some(at) = carry.point(basis, p.park.centre) {
+                let p = p.moved([at.0, at.1], carry.turn);
+                self.paved.push((p.park, p.code()));
+                self.add_clearing(p.pad(), false);
+            }
+        }
+        self.add_farms(basis, carry, layout);
+        for b in &layout.buildings {
+            if let Some(b) = carry.building(basis, b) {
+                self.add_building(b);
+            }
+        }
+        for p in &layout.paths {
+            let pts: Vec<[f64; 2]> = p
+                .points
+                .iter()
+                .filter_map(|&q| carry.point(basis, q).map(|(x, z)| [x, z]))
+                .collect();
+            for w in pts.windows(2) {
+                self.add_segment(Segment {
+                    a: w[0],
+                    b: w[1],
+                    half_m: p.width_m / 2.0,
+                });
+            }
+        }
+    }
+
+    /// A city district's paved square, its temple's rings and its bazaars.
+    fn add_district(
+        &mut self,
+        basis: &FrameBasis,
+        carry: &SiteCarry,
+        site: &Site,
+        d: super::city::FabricDistrict,
+    ) {
+        let Some(centre) = carry.point(basis, [0.0, 0.0]) else {
+            return;
+        };
+        let half = d.side_m() / 2.0;
+        let main_m = super::city::grain(site.style).main_m;
+        self.paved.push((
+            OrientedRect {
+                centre: [centre.0, centre.1],
+                half: [half, half],
+                yaw: f64::from(d.turn) + carry.turn,
+            },
+            super::city::Surface::code(d.main, d.lanes, main_m),
+        ));
+        if let Some(t) = d.temple {
+            let [tu, tv] = t.map(f64::from);
+            let (s, c) = f64::from(d.turn).sin_cos();
+            if let Some(at) = carry.point(basis, [tu * c + tv * s, -tu * s + tv * c]) {
+                self.add_ring(OrientedRect {
+                    centre: [at.0, at.1],
+                    half: [tu.abs().max(tv.abs()) + half; 2],
+                    yaw: f64::from(d.turn) + carry.turn,
+                });
+            }
+        }
+        if d.bazaars != 0 {
+            for b in super::city::site_bazaars(d, site) {
+                let r = bazaar_rect(&b);
+                if let Some(at) = carry.point(basis, r.centre) {
+                    add_ring(
+                        &mut self.bazaars,
+                        OrientedRect {
+                            centre: [at.0, at.1],
+                            yaw: r.yaw + carry.turn,
+                            ..r
+                        },
+                    );
+                }
+            }
+        }
+    }
+
+    /// The site's farms' fields, bucketed for [`SettlementField::cultivated`].
+    fn add_farms(&mut self, basis: &FrameBasis, carry: &SiteCarry, layout: &Layout) {
+        for p in &layout.fields {
+            if p.lane_m == 0. {
+                continue;
+            }
+            let Some((x, z)) = carry.point(basis, p.area.centre) else {
+                continue;
+            };
+            let r = p.area.half[0].hypot(p.area.half[1]);
+            let (i0, j0) = bucket(x - r, z - r);
+            let (i1, j1) = bucket(x + r, z + r);
+            for j in j0..=j1 {
+                for i in i0..=i1 {
+                    self.farm_buckets
+                        .entry((i, j))
+                        .or_default()
+                        .push(self.farms.len());
+                }
+            }
+            self.farms.push(super::FieldPatch {
+                area: OrientedRect {
+                    centre: [x, z],
+                    yaw: p.area.yaw + carry.turn,
+                    ..p.area
+                },
+                ..*p
+            });
+        }
     }
 
     /// The same field with the region's built works reserved too (landmark plan D3).

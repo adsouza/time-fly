@@ -166,7 +166,6 @@ impl Edge {
         let rect = key.rect();
         let lo = DVec2::from(rect.min_m);
         let hi = lo + rect.size_m;
-        let axis = (self.b - self.a).normalize();
         let length = self.a.distance(self.b);
         if self.crossing == 1
             && self.width <= 3.
@@ -176,166 +175,261 @@ impl Edge {
             return;
         }
         let [start, end] = [self.a, self.b].map(|p| nodes.get(&node(p)));
-        let along = |p: DVec2| (p - self.a).dot(axis);
-        let rise = |p: DVec2| {
-            if self.crossing == 3 {
-                return 0.;
-            }
-            let t = along(p);
-            let a = start.map_or(0., |n| n.lift);
-            let b = end.map_or(0., |n| n.lift);
-            let base = if self.crossing == 1 {
-                a + (b - a) * (t / length)
-            } else {
-                (a - GRADE * t).max(b - GRADE * (length - t)).max(0.)
-            };
-            base.max(self.clearance.at(t / length))
+        let mut drawn = Drawn {
+            edge: self,
+            source,
+            axis: (self.b - self.a).normalize(),
+            length,
+            lifts: [start, end].map(|n| n.map_or(0., |n| n.lift)),
+            half: self.width * 0.5,
+            normals: [DVec2::ZERO; 2],
+            in_valley: false,
+            near_shore: false,
         };
-        let half = self.width * 0.5;
-        let side = axis.perp() * half;
-        // Keep the placement reservations unchanged (including OHM priority).
-        // The separate column index distinguishes an approach from a ground
-        // street even when both reserve the same land. Include tile neighbours.
-        if let Some((a, b)) = clip(self.a, self.b, lo - half - 2., hi + half + 2.) {
-            let levels = Arc::make_mut(&mut survey.freeway_levels);
-            let steps = if !self.clearance.is_empty() || rise(a).max(rise(b)) > 0. {
-                (a.distance(b) / 12.).ceil().max(1.) as usize
-            } else {
-                1
-            };
-            for j in 0..steps {
-                let u = a.lerp(b, j as f64 / steps as f64);
-                let v = a.lerp(b, (j + 1) as f64 / steps as f64);
-                let level = -rise((u + v) * 0.5) as f32;
-                levels.insert_with([u + side, v - side, u - side], level);
-                levels.insert_with([u + side, v + side, v - side], level);
-            }
-        }
+        drawn.reserve_levels(survey, lo, hi);
         let Some((a, b)) = clip(self.a, self.b, lo, hi) else {
             return;
         };
         let centre = (a + b) * 0.5;
         let shore = &survey.shore;
-        let near_shore =
-            !shore.is_empty() && shore.near(centre.x, centre.y, a.distance(b) * 0.5 + half + 5.);
-        let raised = !self.clearance.is_empty() || rise(a).max(rise(b)) > 0.;
-        let normal = |p: DVec2, n: Option<&Node>, sign: f64| {
-            let other = n.filter(|n| n.neighbours.len() == 2).and_then(|n| {
-                n.neighbours.iter().find_map(|&(q, _)| {
-                    let d = ((p - q) * sign).try_normalize()?;
-                    (d.dot(axis) > -0.99999).then_some(d)
-                })
-            });
-            freeway::join(axis, other, 0)
-        };
-        let normals = if raised {
-            [normal(self.a, start, 1.), normal(self.b, end, -1.)]
+        drawn.near_shore = !shore.is_empty()
+            && shore.near(centre.x, centre.y, a.distance(b) * 0.5 + drawn.half + 5.);
+        let raised = drawn.raised(a, b);
+        drawn.normals = if raised {
+            [
+                drawn.normal(self.a, start, 1.),
+                drawn.normal(self.b, end, -1.),
+            ]
         } else {
-            [axis.perp(); 2]
+            [drawn.axis.perp(); 2]
         };
         // A long chord through a switchback disappears inside the hill.
         // Refine only ground strips in the terraced valleys. Leave the road
         // graph, bridge grades, and mapped reservations alone.
-        let in_valley = !raised
+        drawn.in_valley = !raised
             && self.crossing == 0
             && source
                 .terrace_slopes
                 .iter()
                 .any(|&(c, r)| centre.distance_squared(c) <= (r + a.distance(b) * 0.5).powi(2));
-        let ground = |p: DVec2| drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
-        let surface = |p: DVec2| blended_surface_m(&source.grid, p.x, p.y);
-        let section = |p: DVec2| {
-            let lift = rise(p) as f32;
-            let delta = normals[0].lerp(normals[1], along(p) / length) * half;
-            let grade = if lift > 0. {
-                ground(p).max(surface(p))
-            } else {
-                0.
-            };
-            [p + delta, p - delta].map(|q| {
-                let mut h = ground(q);
-                if in_valley {
-                    // From an aerial view, the wider terrain triangles span
-                    // dips between samples. Cover that discrepancy without
-                    // lifting the path by a full terrain step at close range.
-                    let coarse =
-                        |lod| drawn_ground_m(&source.grid, &source.settings, q.x, q.y, lod);
-                    h = h.max(coarse(4)).max(coarse(5)).min(h + 0.45);
-                }
-                let bank = if near_shore {
-                    shore.height_near(q.x, q.y, 5.).unwrap_or(h)
-                } else {
-                    h
-                };
-                let y = if self.crossing == 3 {
-                    h.max(surface(q)).max(bank)
-                } else if lift > 0. {
-                    h.max(bank).lerp(grade, lift.min(1.)) + lift
-                } else {
-                    h.max(bank)
-                };
-                Vec3::new(q.x as f32, y + 0.23, q.y as f32)
-            })
+        let spacing = drawn.spacing(raised);
+        let steps = (a.distance(b) / spacing).ceil().max(1.) as usize;
+        for j in 0..steps {
+            let u = a.lerp(b, j as f64 / steps as f64);
+            let v = a.lerp(b, (j + 1) as f64 / steps as f64);
+            drawn.step(survey, u, v);
+        }
+    }
+}
+
+/// An edge being drawn: its direction and length, the lifts of the nodes at its ends, its
+/// half width, the normals its sections turn between, and whether it runs through a terraced
+/// valley or near the shore.
+struct Drawn<'a> {
+    edge: &'a Edge,
+    source: &'a SettlementSource,
+    axis: DVec2,
+    length: f64,
+    lifts: [f64; 2],
+    half: f64,
+    normals: [DVec2; 2],
+    in_valley: bool,
+    near_shore: bool,
+}
+
+impl Drawn<'_> {
+    /// Distance along the edge from its start.
+    fn along(&self, p: DVec2) -> f64 {
+        (p - self.edge.a).dot(self.axis)
+    }
+
+    /// The road's lift (m) over the ground at `p`: none in a tunnel; on a bridge, straight
+    /// between its ends' lifts; else ramping down from each end's lift at [`GRADE`]; never
+    /// under the clearance it must keep.
+    fn rise(&self, p: DVec2) -> f64 {
+        if self.edge.crossing == 3 {
+            return 0.;
+        }
+        let t = self.along(p);
+        let [a, b] = self.lifts;
+        let base = if self.edge.crossing == 1 {
+            a + (b - a) * (t / self.length)
+        } else {
+            (a - GRADE * t).max(b - GRADE * (self.length - t)).max(0.)
         };
-        let spacing = if in_valley {
+        base.max(self.edge.clearance.at(t / self.length))
+    }
+
+    /// Whether the road is raised anywhere between `a` and `b`.
+    fn raised(&self, a: DVec2, b: DVec2) -> bool {
+        !self.edge.clearance.is_empty() || self.rise(a).max(self.rise(b)) > 0.
+    }
+
+    /// The section normal at end `p` (node `n`), mitred with the other edge of a node that
+    /// joins two.
+    fn normal(&self, p: DVec2, n: Option<&Node>, sign: f64) -> DVec2 {
+        let other = n.filter(|n| n.neighbours.len() == 2).and_then(|n| {
+            n.neighbours.iter().find_map(|&(q, _)| {
+                let d = ((p - q) * sign).try_normalize()?;
+                (d.dot(self.axis) > -0.99999).then_some(d)
+            })
+        });
+        freeway::join(self.axis, other, 0)
+    }
+
+    /// The strips' length: short in a terraced valley, then near the shore, then raised.
+    fn spacing(&self, raised: bool) -> f64 {
+        if self.in_valley {
             1.5
-        } else if near_shore {
+        } else if self.near_shore {
             5.
         } else if raised {
             10.
         } else {
             20.
+        }
+    }
+
+    /// Keeps the placement reservations unchanged (including OHM priority): the separate column
+    /// index distinguishes an approach from a ground street even when both reserve the same
+    /// land. Includes tile neighbours.
+    fn reserve_levels(&self, survey: &mut Survey, lo: DVec2, hi: DVec2) {
+        let half = self.half;
+        let Some((a, b)) = clip(self.edge.a, self.edge.b, lo - half - 2., hi + half + 2.) else {
+            return;
         };
-        let steps = (a.distance(b) / spacing).ceil().max(1.) as usize;
+        let side = self.axis.perp() * half;
+        let levels = Arc::make_mut(&mut survey.freeway_levels);
+        let steps = if self.raised(a, b) {
+            (a.distance(b) / 12.).ceil().max(1.) as usize
+        } else {
+            1
+        };
         for j in 0..steps {
             let u = a.lerp(b, j as f64 / steps as f64);
             let v = a.lerp(b, (j + 1) as f64 / steps as f64);
-            let mid = (u + v) * 0.5;
-            let lift = rise(mid);
-            if self.crossing == 0
-                && lift < 0.1
-                && surface(mid) - blended_height_m(&source.grid, mid.x, mid.y) > 1.
-                && !shore.near(mid.x, mid.y, 0.)
-            {
-                continue;
-            }
-            if lift > 0. && landmark_span(source, mid, axis) {
-                continue;
-            }
-            let [a0, a1] = section(u);
-            let [b0, b1] = section(v);
-            let corners = [a0, b0, b1, a1];
-            let cell = (mid / CHUNK_M).floor().as_ivec2();
-            let chunk = Arc::make_mut(&mut survey.chunks)
-                .entry((cell.x, cell.y))
-                .or_default();
-            if rise(u).max(rise(v)) > 0. {
-                // Anchor supports to the region grid, not the first point of
-                // each streamed row. Short rows can carry columns too.
-                let k = usize::from(axis.y.abs() > axis.x.abs());
-                let t = (16. - u[k].min(v[k])).rem_euclid(32.) / (v[k] - u[k]).abs();
-                let column = if t < 1. {
-                    let t = if u[k] < v[k] { t } else { 1. - t };
-                    let p = u.lerp(v, t);
-                    let top = (a0 + a1).lerp(b0 + b1, t as f32) * 0.5;
-                    (rise(p) > 3.).then(|| freeway::Column {
-                        top,
-                        floor: ground(p),
-                        lift: rise(p) as f32,
-                    })
-                } else {
-                    None
-                };
-                chunk
-                    .freeways
-                    .push(freeway::Span::ordinary(corners, self.colour, column));
-            } else {
-                chunk.roads.push(Strip {
-                    corners,
-                    colour: self.colour,
-                });
-            }
+            let level = -self.rise((u + v) * 0.5) as f32;
+            levels.insert_with([u + side, v - side, u - side], level);
+            levels.insert_with([u + side, v + side, v - side], level);
         }
+    }
+
+    fn ground(&self, p: DVec2) -> f32 {
+        drawn_ground_m(&self.source.grid, &self.source.settings, p.x, p.y, 0)
+    }
+
+    fn surface(&self, p: DVec2) -> f32 {
+        blended_surface_m(&self.source.grid, p.x, p.y)
+    }
+
+    /// The road's two edge points across `p`, on the ground, the bank, the water surface in a
+    /// tunnel's cut, or lifted toward the grade.
+    fn section(
+        &self,
+        shore: &timefly_core::settlement::city::survey::SurveyGround<f32>,
+        p: DVec2,
+    ) -> [Vec3; 2] {
+        let lift = self.rise(p) as f32;
+        let delta = self.normals[0].lerp(self.normals[1], self.along(p) / self.length) * self.half;
+        let grade = if lift > 0. {
+            self.ground(p).max(self.surface(p))
+        } else {
+            0.
+        };
+        [p + delta, p - delta].map(|q| {
+            let h = self.ground_under(q);
+            let bank = if self.near_shore {
+                shore.height_near(q.x, q.y, 5.).unwrap_or(h)
+            } else {
+                h
+            };
+            let y = if self.edge.crossing == 3 {
+                h.max(self.surface(q)).max(bank)
+            } else if lift > 0. {
+                h.max(bank).lerp(grade, lift.min(1.)) + lift
+            } else {
+                h.max(bank)
+            };
+            Vec3::new(q.x as f32, y + 0.23, q.y as f32)
+        })
+    }
+
+    /// The ground at `q`; in a terraced valley, raised over the coarser terrain's dips (from an
+    /// aerial view, the wider terrain triangles span dips between samples) without lifting the
+    /// path by a full terrain step at close range.
+    fn ground_under(&self, q: DVec2) -> f32 {
+        let h = self.ground(q);
+        if !self.in_valley {
+            return h;
+        }
+        let coarse = |lod| drawn_ground_m(&self.source.grid, &self.source.settings, q.x, q.y, lod);
+        h.max(coarse(4)).max(coarse(5)).min(h + 0.45)
+    }
+
+    /// Whether the strip at `mid` is left out: a ground road under a raised surface away from
+    /// the shore, or a raised road along a landmark's deck.
+    fn skipped(
+        &self,
+        shore: &timefly_core::settlement::city::survey::SurveyGround<f32>,
+        mid: DVec2,
+    ) -> bool {
+        let lift = self.rise(mid);
+        (self.edge.crossing == 0
+            && lift < 0.1
+            && self.surface(mid) - blended_height_m(&self.source.grid, mid.x, mid.y) > 1.
+            && !shore.near(mid.x, mid.y, 0.))
+            || (lift > 0. && landmark_span(self.source, mid, self.axis))
+    }
+
+    /// Draws the strip `u`–`v` into its chunk: a raised span (with a column where it crosses
+    /// the region grid's 32 m lines more than 3 m up) or a ground strip.
+    fn step(&self, survey: &mut Survey, u: DVec2, v: DVec2) {
+        let mid = (u + v) * 0.5;
+        if self.skipped(&survey.shore, mid) {
+            return;
+        }
+        let [a0, a1] = self.section(&survey.shore, u);
+        let [b0, b1] = self.section(&survey.shore, v);
+        let corners = [a0, b0, b1, a1];
+        let cell = (mid / CHUNK_M).floor().as_ivec2();
+        let raised = self.rise(u).max(self.rise(v)) > 0.;
+        let column = if raised {
+            self.column(u, v, [a0, a1, b0, b1])
+        } else {
+            None
+        };
+        let chunk = Arc::make_mut(&mut survey.chunks)
+            .entry((cell.x, cell.y))
+            .or_default();
+        if raised {
+            chunk
+                .freeways
+                .push(freeway::Span::ordinary(corners, self.edge.colour, column));
+        } else {
+            chunk.roads.push(Strip {
+                corners,
+                colour: self.edge.colour,
+            });
+        }
+    }
+
+    /// A column under the raised strip `u`–`v`, anchored to the region grid (not the first
+    /// point of each streamed row), where it crosses a 32 m line more than 3 m up. Short rows
+    /// can carry columns too.
+    fn column(&self, u: DVec2, v: DVec2, [a0, a1, b0, b1]: [Vec3; 4]) -> Option<freeway::Column> {
+        let k = usize::from(self.axis.y.abs() > self.axis.x.abs());
+        let t = (16. - u[k].min(v[k])).rem_euclid(32.) / (v[k] - u[k]).abs();
+        if t >= 1. {
+            return None;
+        }
+        let t = if u[k] < v[k] { t } else { 1. - t };
+        let p = u.lerp(v, t);
+        let top = (a0 + a1).lerp(b0 + b1, t as f32) * 0.5;
+        (self.rise(p) > 3.).then(|| freeway::Column {
+            top,
+            floor: self.ground(p),
+            lift: self.rise(p) as f32,
+        })
     }
 }
 

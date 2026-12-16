@@ -3,6 +3,7 @@
 //! frees it (spent, so the credits stay shut), and a right-click flies to the crosshair.
 
 use bevy::input::mouse::AccumulatedMouseMotion;
+use timefly_core::flight::globe::globe_speed_km_s;
 
 use super::*;
 
@@ -71,16 +72,22 @@ fn held_keys_fly_the_globe_and_leave_the_throttles() {
     keys(&mut app).release_all();
     keys(&mut app).press(KeyCode::Space);
     app.update();
-    assert_eq!(movement(&app).move_local, Vec3::new(0.0, 1.0, 0.0));
+    // 2,100 km up, the held climb is at its top multiple (owner's ask, 2026-12-16).
+    assert_eq!(movement(&app).move_local, Vec3::new(0.0, 4.0, 0.0));
     let before = flight(&app).altitude_km;
     app.update();
-    assert!(flight(&app).altitude_km > before, "Space climbs");
+    let rose = flight(&app).altitude_km - before;
+    let plain = globe_speed_km_s(before, 1.0) * app.world().resource::<FlightIntent>().dt_s;
+    assert!(
+        (rose / plain - 4.0).abs() < 1e-6,
+        "Space climbs at 4x: {rose} km"
+    );
 
     clear(&mut app);
     keys(&mut app).release_all();
     keys(&mut app).press(KeyCode::ShiftLeft);
     app.update();
-    assert_eq!(movement(&app).move_local.y, -1.0, "Shift descends");
+    assert_eq!(movement(&app).move_local.y, -4.0, "Shift descends at 4x");
 
     clear(&mut app);
     keys(&mut app).release_all();
@@ -100,8 +107,8 @@ fn the_throttle_keys_do_nothing() {
     assert_eq!(m.pitch, 0.0, "no key tilts the view");
     assert_eq!(
         m.move_local,
-        Vec3::new(0.0, -1.0, -1.0),
-        "descends and flies forward"
+        Vec3::new(0.0, -4.0, -1.0),
+        "descends (4x, high up) and flies forward"
     );
 }
 

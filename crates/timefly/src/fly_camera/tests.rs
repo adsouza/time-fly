@@ -2610,6 +2610,88 @@ mod chase {
         assert_eq!(climb, 0.0);
     }
 
+    /// The region fly under the Minecraft keys, `agl_m` over flat ground at sea level, with
+    /// `held` pressed.
+    fn minecraft_region(agl_m: f64, held: KeyCode) -> (App, f64) {
+        use crate::flight_input::ControlScheme;
+
+        let grid = grid(|_, _| 0.0);
+        let ground = flight_surface_m(&grid, &LodSettings::region(), 0.0, 0.0);
+        let start = FlyState {
+            pos_m: DVec3::new(0.0, ground + agl_m, 0.0),
+            ..skimming()
+        };
+        let mut app = app(&grid, start);
+        flying(&mut app, 0.0, 0.0);
+        app.insert_resource(ControlScheme::Minecraft)
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<ButtonInput<MouseButton>>();
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(held);
+        (app, ground)
+    }
+
+    /// The height (m) one frame of `held` moves the fly at `agl_m`, as a multiple of a 1x
+    /// climb there (after a first frame, which tells the keys the height).
+    fn minecraft_climb_multiple(agl_m: f64, held: KeyCode) -> f64 {
+        let (mut app, ground) = minecraft_region(agl_m, held);
+        app.update();
+        let before = fly_height(&app);
+        app.update();
+        let speed = f64::from(fly_speed((before - ground) as f32)) * STEP.as_secs_f64();
+        (fly_height(&app) - before) / speed
+    }
+
+    /// Owner's ask (2026-12-16): with the Minecraft keys, `Space` and `Shift` climb and descend
+    /// faster high up, while near the ground they stay at 1x.
+    #[test]
+    fn minecraft_keys_climb_and_descend_faster_high_up() {
+        use timefly_core::flight::speed::HELD_CLIMB_MAX_MULTIPLE;
+
+        let max = f64::from(HELD_CLIMB_MAX_MULTIPLE);
+        for (agl, expected) in [(30.0, 1.0), (20_000.0, max)] {
+            let up = minecraft_climb_multiple(agl, KeyCode::Space);
+            let down = minecraft_climb_multiple(agl, KeyCode::ShiftLeft);
+            assert!((up - expected).abs() < 0.02 * expected, "{agl} m: up {up}");
+            assert!(
+                (down + expected).abs() < 0.02 * expected,
+                "{agl} m: down {down}"
+            );
+        }
+        let mid = minecraft_climb_multiple(1_000.0, KeyCode::Space);
+        assert!(mid > 1.5 && mid < max - 0.5, "1 km: {mid}");
+    }
+
+    /// The fast descent eases off as the ground nears and still stops at the floor: a held
+    /// `Shift` from 20 km comes down in seconds, never below the clearance, and rests there.
+    #[test]
+    fn a_held_minecraft_descent_from_high_up_lands_on_the_floor() {
+        let (mut app, ground) = minecraft_region(20_000.0, KeyCode::ShiftLeft);
+        let floor = ground + f64::from(FLY_CLEARANCE_M);
+        let mut landed = None;
+        for frame in 0..(30.0 / STEP.as_secs_f64()) as usize {
+            app.update();
+            let h = fly_height(&app);
+            assert!(h >= floor - 1e-3, "frame {frame}: {h} under {floor}");
+            if (h - floor).abs() < 1e-3 {
+                landed = Some(frame);
+                break;
+            }
+        }
+        let seconds = landed.expect("landed") as f64 * STEP.as_secs_f64();
+        // At a steady 1x the same descent takes ln(20000 / 2.5) / 0.8 s plus the last 2 m at
+        // 2 m/s, about 12 s; held, about 8.5 s (most of it the gentle last 100 m).
+        assert!(seconds < 10.0, "{seconds} s");
+        for _ in 0..30 {
+            app.update();
+        }
+        assert!(
+            (fly_height(&app) - floor).abs() < 1e-3,
+            "rests on the floor"
+        );
+    }
+
     #[test]
     fn scrolling_up_descends_in_a_region_and_stops_at_the_floor() {
         let grid = grid(|_, _| 0.0);

@@ -87,6 +87,85 @@ pub fn site(
 mod tests {
     use super::*;
 
+    /// Level dry ground, its water drawn well down.
+    fn dry() -> crate::test_support::Bank {
+        let mut v = crate::test_support::bank(120., 0., false);
+        let g = std::sync::Arc::get_mut(&mut v.grid).unwrap();
+        for f in [&mut g.inner, &mut g.apron] {
+            f.water_level_m_mut().fill(56.);
+        }
+        v
+    }
+
+    fn tree(kind: PlantKind, x: f64, z: f64, height_m: f32, seed: u32) -> Plant {
+        Plant {
+            kind,
+            local_m: DVec3::new(x, 120., z),
+            height_m,
+            yaw: 0.3,
+            seed,
+            biome: timefly_core::region::biome::BiomeClass::MonsoonSavanna,
+            era: timefly_core::region::biome::VegetationEra::Modern,
+        }
+    }
+
+    /// A broadleaf whose trunk is bare to above a bear's reach.
+    fn climbable(x: f64, z: f64) -> Plant {
+        (0..256)
+            .map(|seed| tree(PlantKind::BroadleafTree, x, z, 18., seed))
+            .find(|t| {
+                timefly_core::vegetation::kinds::trunk_shares(t.kind, plant_variant(t.seed))
+                    .is_some_and(|(_, clear)| clear * t.height_m >= CLEAR_TRUNK_M)
+            })
+            .expect("a broadleaf with a bare trunk")
+    }
+
+    /// A grizzly rears against a bare trunk on open ground, facing it; it finds no spot where
+    /// the ground is cleared, by a shrub, by a tree outside the tile, or where another trunk
+    /// stands at its back.
+    #[test]
+    fn a_grizzly_rears_against_a_bare_trunk_on_clear_ground() {
+        let bank = dry();
+        let land = bank.land();
+        let open = |_: f64, _: f64| false;
+        let oak = climbable(3., 4.);
+        let trunk = oak.local_m.xz();
+        let (at, yaw) = site(Animal::Grizzly, &land, &[oak], DVec2::ZERO, &[], open).unwrap();
+        let toward = trunk - at.xz();
+        assert!(toward.length() > f64::from(modern::claw_reach(Animal::Grizzly)));
+        let facing = Quat::from_rotation_y(yaw) * Vec3::X;
+        let toward = toward.normalize();
+        assert!((f64::from(facing.x) - toward.x).abs() < 1e-4);
+        assert!((f64::from(facing.z) - toward.y).abs() < 1e-4);
+        assert_eq!(
+            site(Animal::Grizzly, &land, &[oak], DVec2::ZERO, &[], |_, _| {
+                true
+            }),
+            None
+        );
+        let shrub = Plant {
+            kind: PlantKind::Shrub,
+            ..oak
+        };
+        assert_eq!(
+            site(Animal::Grizzly, &land, &[shrub], DVec2::ZERO, &[], open),
+            None
+        );
+        let far = climbable(5_000., 4.);
+        assert_eq!(
+            site(Animal::Grizzly, &land, &[far], DVec2::ZERO, &[], open),
+            None
+        );
+        // Trunks all round where the bear would stand.
+        let ring: Vec<(DVec2, f64)> = (0..8)
+            .map(|i| (trunk + DVec2::from_angle(f64::from(i) * 0.785) * 1.5, 0.5))
+            .collect();
+        assert_eq!(
+            site(Animal::Grizzly, &land, &[oak], DVec2::ZERO, &ring, open),
+            None
+        );
+    }
+
     /// A clawing bear faces +X with its paws `claw_reach` ahead: the heading the site gives
     /// turns +X onto the way to the trunk.
     #[test]

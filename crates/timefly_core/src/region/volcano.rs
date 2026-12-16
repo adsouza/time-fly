@@ -733,111 +733,117 @@ fn profile(
     }
     let base = v.site.edifice();
     if r >= base {
-        // Past the edifice only a dated deposit changes the ground, and it
-        // keeps the DEM's height: the survey already holds today's deposit.
-        let mut stamp = Stamp {
-            buried: false,
-            height: original,
-            sea: None,
-            lake: None,
-            deposit: None,
-            small_crater: false,
-            owns_water: false,
-        };
-        features::deposits(&v.site, dir, age, &mut stamp);
-        return (stamp.deposit.is_some() || stamp.buried).then_some(stamp);
+        return beyond_edifice(v, dir, age, original);
     }
-    let d = if let Some(aspect) = s.aspect {
-        let (sin, cos) = s.bearing_deg.unwrap_or(0.).to_radians().sin_cos();
-        (x * sin - z * cos).hypot((x * cos + z * sin) * aspect)
-    } else {
-        r
+    let p = Point {
+        dir,
+        age,
+        x,
+        z,
+        r,
+        d: s.crater_distance(x, z, r),
     };
     let extent = s.extent_m.unwrap_or(base);
-    let flank = ((d - s.radius_m) / (extent - s.radius_m)).clamp(0., 1.);
-    let gradient = match s.form {
-        Form::Shield => flank * flank,
-        Form::Dome => 1. - (1. - flank * flank).sqrt(),
-        _ => flank,
-    };
-    let mut h = s.rim_m + (v.site.base_m - s.rim_m) * gradient;
-    if d < s.radius_m {
-        let t = d / s.radius_m;
-        let wall = if matches!(s.form, Form::Caldera | Form::Plateau) {
-            ramp(0.60, 1., t)
-        } else {
-            ramp(0.32, 1., t)
-        };
-        h = s.rim_m - s.depth_m * (1. - wall);
-    } else if s.form == Form::Cone {
-        // Radial erosion fades out at the summit and the foot.
-        let angle = z.atan2(x);
-        let groove = (17. * angle + 0.65 * (7. * angle).sin()).sin();
-        h -= 55. * groove.powi(4) * 4. * flank * (1. - flank);
-    }
-    if let Some(scar) = &s.collapse {
-        h = scar.cut(x, z, h);
-    }
-    // Retain the legacy calculation solely for the immutable 51-site fixture.
-    #[cfg(test)]
-    if s.form == Form::BreachNorth {
-        let cut = ramp(0., 600., -z) * (1. - ramp(360., 970., x.abs()));
-        h -= cut * (h - (s.rim_m - s.depth_m - 0.11 * (-z).max(0.))).max(0.);
-    }
-    // Resurgent islands and nested cones rise from the basin floor.
-    if let (Some(radius), Some(top)) = (s.island_radius_m, s.island_m)
-        && r < radius
-    {
-        let rim = s.inner_radius_m.unwrap_or(0.);
-        let t = ((r - rim) / (radius - rim)).clamp(0., 1.);
-        h = top + (h - top) * t;
-        if r < rim {
-            h -= s.inner_depth_m.unwrap_or(0.) * (1. - ramp(0.32, 1., r / rim));
-        }
-    }
-    let mut lake = s.lake_m.filter(|_| d <= s.radius_m);
+    let flank = ((p.d - s.radius_m) / (extent - s.radius_m)).clamp(0., 1.);
+    let mut h = s.edifice_height(&p, flank, v.site.base_m);
+    let mut lake = s.lake_m.filter(|_| p.d <= s.radius_m);
     if !v.site.landforms.is_empty() {
         (h, lake) = basin::apply(&v.site.landforms, age, x, z, h);
     }
-    let mut coast = v.site.coast.is_some();
+    let (h, coast) = coast_height(v, &p, h, original - shift)?;
+    if !coast && original <= 0. {
+        return None;
+    }
+    let height = blended_height(v, s, &p, h + shift, original, coast);
+    let mut stamp = Stamp {
+        buried: false,
+        height,
+        sea: coast.then_some(height < 0.),
+        lake: lake.map(|l| l + shift),
+        deposit: deposit_at(v, s, &p, extent, height),
+        small_crater: s.small() && r < 900.,
+        owns_water: coast || (r <= base * 0.68 && s.form != Form::Plateau),
+    };
+    if v.site.runout {
+        hold_runout(v, &p, extent, original, &mut stamp);
+    }
+    if s.form == Form::Terrain {
+        survey_terrain(v, &p, original, &mut stamp);
+    }
+    features::deposits(&v.site, dir, age, &mut stamp);
+    Some(stamp)
+}
+
+/// Where a sample sits in a vent's frame, and how far across its crater.
+struct Point {
+    dir: RenderDir,
+    age: YearsBp,
+    x: f64,
+    z: f64,
+    r: f64,
+    /// Distance from the vent scaled across an elongated crater.
+    d: f64,
+}
+
+/// Past the edifice only a dated deposit changes the ground, and it keeps the DEM's height:
+/// the survey already holds today's deposit.
+fn beyond_edifice(v: &Vent, dir: RenderDir, age: YearsBp, original: f64) -> Option<Stamp> {
+    let mut stamp = Stamp {
+        buried: false,
+        height: original,
+        sea: None,
+        lake: None,
+        deposit: None,
+        small_crater: false,
+        owns_water: false,
+    };
+    features::deposits(&v.site, dir, age, &mut stamp);
+    (stamp.deposit.is_some() || stamp.buried).then_some(stamp)
+}
+
+/// The coast a site draws itself, if any: the height there and whether it owns the shore.
+/// `ground` is the DEM height without the displacement added later.
+fn coast_height(v: &Vent, p: &Point, h: f64, ground: f64) -> Option<(f64, bool)> {
+    let (x, z, age) = (p.x, p.z, p.age);
     match v.site.coast {
-        Some(Coast::Mapped) => {
-            // The DEM already carries the displacement added to `h` below.
-            h = features::shore(&v.site, dir, age, h, original - shift)?;
-        }
+        Some(Coast::Mapped) => Some((features::shore(&v.site, p.dir, age, h, ground)?, true)),
         Some(Coast::Pair) => {
             // The two remnants flank a vent joined by the 2015 cone.
             let radius = if age.0 <= 4. { 350. } else { 950. };
+            let mut h = h;
             for side in [-1., 1.] {
                 let ridge = (x - side * 1150.).hypot(z + side * 780.);
                 h = h.max(114. - 220. * ridge / radius);
             }
+            Some((h, true))
         }
         Some(Coast::Isthmus) => {
             // The 1914 lava crossed the strait east of Sakurajima.
             let neck = ramp(3100., 4100., x) * (1. - ramp(550., 1450., (z - 1050.).abs()));
-            if neck > 0. {
-                let target = if age.0 <= 112. {
-                    h.max(24.)
-                } else {
-                    h.min(-28.)
-                };
-                h += (target - h) * neck;
-            } else {
-                coast = false;
+            if neck <= 0. {
+                return Some((h, false));
             }
+            let target = if age.0 <= 112. {
+                h.max(24.)
+            } else {
+                h.min(-28.)
+            };
+            Some((h + (target - h) * neck, true))
         }
-        _ => {}
+        Some(_) => Some((h, true)),
+        None => Some((h, false)),
     }
-    if !coast && original <= 0. {
-        return None;
-    }
-    let blend = ramp(0.68, 1., r / base);
+}
+
+/// The modelled height `h` (displacement included) blended into the DEM toward the
+/// edifice's edge.
+fn blended_height(v: &Vent, s: &State, p: &Point, h: f64, original: f64, coast: bool) -> f64 {
+    let blend = ramp(0.68, 1., p.r / v.site.edifice());
     let target = if s.form == Form::Plateau {
         // Keep Yellowstone's surveyed lake and resurgent relief.
-        original + (h + shift - original) * 0.18
+        original + (h - original) * 0.18
     } else {
-        h + shift
+        h
     };
     let height = if v.site.coast == Some(Coast::Mapped) {
         // These coastal reconstructions supply an absolute local reference bed.
@@ -845,71 +851,131 @@ fn profile(
     } else {
         target * (1. - blend) + original * blend
     };
-    let height = if coast || (s.lake_m.is_some() && d <= s.radius_m) {
+    if coast || (s.lake_m.is_some() && p.d <= s.radius_m) {
         height
     } else {
         height.max(1.)
-    };
-    let mut stamp = Stamp {
-        buried: false,
-        height,
-        sea: coast.then_some(height < 0.),
-        lake: lake.map(|l| l + shift),
-        deposit: if v
-            .site
-            .ice
+    }
+}
+
+/// Ice from a dated cap, else fresh ash or avalanche debris near the vent.
+fn deposit_at(v: &Vent, s: &State, p: &Point, extent: f64, height: f64) -> Option<(Deposit, f64)> {
+    if v.site
+        .ice
+        .iter()
+        .find(|c| p.age.0 <= c.through_years_ago)
+        .is_some_and(|c| c.covers(p.dir, p.age, p.x, p.z))
+    {
+        return Some((Deposit::Ice, 0.));
+    }
+    if p.r >= extent * 0.58 || height <= 0. {
+        return None;
+    }
+    let years = s.through_years_ago - p.age.0;
+    match s.form {
+        Form::Cinder => Some((Deposit::Ash, years)),
+        Form::Collapse if p.z < 0. => Some((Deposit::Avalanche, years)),
+        _ => None,
+    }
+}
+
+/// A long runout envelope must not replace the surrounding valley with the edifice base.
+/// Preserve existing sites' legacy blend width.
+fn hold_runout(v: &Vent, p: &Point, extent: f64, original: f64, stamp: &mut Stamp) {
+    let outer = extent.max(
+        v.site
+            .landforms
             .iter()
-            .find(|c| age.0 <= c.through_years_ago)
-            .is_some_and(|c| c.covers(dir, age, x, z))
-        {
-            Some((Deposit::Ice, 0.))
-        } else if r < extent * 0.58 && height > 0. {
-            let years = s.through_years_ago - age.0;
-            match s.form {
-                Form::Cinder => Some((Deposit::Ash, years)),
-                Form::Collapse if z < 0. => Some((Deposit::Avalanche, years)),
-                _ => None,
-            }
+            .filter(|f| f.active(p.age))
+            .map(|f| f.center_m[0].hypot(f.center_m[1]) + f.extent_m)
+            .fold(0., f64::max),
+    );
+    let weight = 1. - ramp(outer, outer + 400., p.r);
+    stamp.height = original + (stamp.height - original) * weight;
+    stamp.owns_water &= weight > 0.;
+    if weight == 0. {
+        stamp.lake = None;
+    }
+}
+
+/// Swaps in the surveyed terrain deposit for a site modelled from a later survey.
+fn survey_terrain(v: &Vent, p: &Point, original: f64, stamp: &mut Stamp) {
+    let survey_age = 2026. - f64::from(v.site.survey_year.expect("terrain deposit source epoch"));
+    let grid = v.survey.get_or_init(|| {
+        relief::Survey::new(v.site.lat, v.site.radius_m, |u, w| {
+            features::survey_delta(&v.site, v.frame.local_to_dir(u, w), survey_age)
+        })
+    });
+    // Leave the correction active even at stops before the eruption.
+    // The ordinary feature pass below adds the requested signed layers once.
+    let fade = 1. - ramp(0.95, 1., p.r / v.site.edifice());
+    stamp.height = relief::reconstruct(original, grid.at(p.x, p.z), 0., fade).max(1.);
+    stamp.owns_water = false;
+}
+
+impl State {
+    /// Distance from the vent, stretched across an elongated crater's short axis.
+    fn crater_distance(&self, x: f64, z: f64, r: f64) -> f64 {
+        let Some(aspect) = self.aspect else {
+            return r;
+        };
+        let (sin, cos) = self.bearing_deg.unwrap_or(0.).to_radians().sin_cos();
+        (x * sin - z * cos).hypot((x * cos + z * sin) * aspect)
+    }
+
+    /// The cone, caldera or dome surface before landforms and coast.
+    fn edifice_height(&self, p: &Point, flank: f64, base_m: f64) -> f64 {
+        let s = self;
+        let (x, z, d) = (p.x, p.z, p.d);
+        let gradient = match s.form {
+            Form::Shield => flank * flank,
+            Form::Dome => 1. - (1. - flank * flank).sqrt(),
+            _ => flank,
+        };
+        let mut h = s.rim_m + (base_m - s.rim_m) * gradient;
+        if d < s.radius_m {
+            let t = d / s.radius_m;
+            let wall = if matches!(s.form, Form::Caldera | Form::Plateau) {
+                ramp(0.60, 1., t)
+            } else {
+                ramp(0.32, 1., t)
+            };
+            h = s.rim_m - s.depth_m * (1. - wall);
+        } else if s.form == Form::Cone {
+            // Radial erosion fades out at the summit and the foot.
+            let angle = z.atan2(x);
+            let groove = (17. * angle + 0.65 * (7. * angle).sin()).sin();
+            h -= 55. * groove.powi(4) * 4. * flank * (1. - flank);
+        }
+        if let Some(scar) = &s.collapse {
+            h = scar.cut(x, z, h);
+        }
+        // Retain the legacy calculation solely for the immutable 51-site fixture.
+        #[cfg(test)]
+        if s.form == Form::BreachNorth {
+            let cut = ramp(0., 600., -z) * (1. - ramp(360., 970., x.abs()));
+            h -= cut * (h - (s.rim_m - s.depth_m - 0.11 * (-z).max(0.))).max(0.);
+        }
+        s.nested_cone(p.r, h)
+    }
+
+    /// Resurgent islands and nested cones rise from the basin floor.
+    fn nested_cone(&self, r: f64, h: f64) -> f64 {
+        let (Some(radius), Some(top)) = (self.island_radius_m, self.island_m) else {
+            return h;
+        };
+        if r >= radius {
+            return h;
+        }
+        let rim = self.inner_radius_m.unwrap_or(0.);
+        let t = ((r - rim) / (radius - rim)).clamp(0., 1.);
+        let h = top + (h - top) * t;
+        if r < rim {
+            h - self.inner_depth_m.unwrap_or(0.) * (1. - ramp(0.32, 1., r / rim))
         } else {
-            None
-        },
-        small_crater: s.small() && r < 900.,
-        owns_water: coast || (r <= base * 0.68 && s.form != Form::Plateau),
-    };
-    // A long runout envelope must not replace the surrounding valley with the
-    // edifice base. Preserve existing sites' legacy blend width.
-    if v.site.runout {
-        let outer = extent.max(
-            v.site
-                .landforms
-                .iter()
-                .filter(|f| f.active(age))
-                .map(|f| f.center_m[0].hypot(f.center_m[1]) + f.extent_m)
-                .fold(0., f64::max),
-        );
-        let weight = 1. - ramp(outer, outer + 400., r);
-        stamp.height = original + (stamp.height - original) * weight;
-        stamp.owns_water &= weight > 0.;
-        if weight == 0. {
-            stamp.lake = None;
+            h
         }
     }
-    if s.form == Form::Terrain {
-        let survey_age =
-            2026. - f64::from(v.site.survey_year.expect("terrain deposit source epoch"));
-        let grid = v.survey.get_or_init(|| {
-            relief::Survey::new(v.site.lat, v.site.radius_m, |u, w| {
-                features::survey_delta(&v.site, v.frame.local_to_dir(u, w), survey_age)
-            })
-        });
-        // Leave the correction active even at stops before the eruption.
-        // The ordinary feature pass below adds the requested signed layers once.
-        stamp.height =
-            relief::reconstruct(original, grid.at(x, z), 0., 1. - ramp(0.95, 1., r / base)).max(1.);
-        stamp.owns_water = false;
-    }
-    features::deposits(&v.site, dir, age, &mut stamp);
-    Some(stamp)
 }
 
 impl Site {

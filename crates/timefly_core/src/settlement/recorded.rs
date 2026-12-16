@@ -179,104 +179,42 @@ pub fn cities_from_json(text: &str) -> Result<Vec<RecordedCity>, CitiesError> {
     let mut out = Vec::new();
     for c in value["cities"].as_array().ok_or_else(|| bad("cities"))? {
         let name = c["name"].as_str().ok_or_else(|| bad("name"))?.to_string();
-        let refuse = |why: &'static str| CitiesError::City(name.clone(), why);
-        let lat = c["lat"].as_f64().ok_or_else(|| refuse("latitude"))?;
-        let lon = c["lon"].as_f64().ok_or_else(|| refuse("longitude"))?;
-        if !(-90.0..=90.0).contains(&lat) || !(-180.0..=180.0).contains(&lon) {
-            return Err(refuse("coordinates out of range"));
-        }
-        // Modern GHSL grids keep their baked frames. Historical districts can instead grow
-        // around the old town centre when the source point describes the later metropolis.
-        let [lat, lon] = match c.get("historical_at") {
-            Some(point) => serde_json::from_value::<[f64; 2]>(point.clone())
-                .ok()
-                .filter(|[lat, lon]| (-90.0..=90.0).contains(lat) && (-180.0..=180.0).contains(lon))
-                .ok_or_else(|| refuse("historical coordinates"))?,
-            None => [lat, lon],
-        };
-        let certainty = c["certainty"].as_u64().unwrap_or(1).clamp(1, 3) as u8;
-        let mut pop: Vec<(f64, f64)> = Vec::new();
-        for p in c["pop"].as_array().ok_or_else(|| refuse("pop"))? {
-            let (Some(year), Some(people)) = (p[0].as_f64(), p[1].as_f64()) else {
-                return Err(refuse("a figure"));
-            };
-            if people < 0.0 || !people.is_finite() {
-                return Err(refuse("a negative figure"));
-            }
-            if pop.last().is_some_and(|&(y, _)| y >= year) {
-                return Err(refuse("years out of order"));
-            }
-            pop.push((year, people));
-        }
-        if pop.is_empty() {
-            return Err(refuse("no figure"));
-        }
-        let mut years = f64::NEG_INFINITY..f64::INFINITY;
-        if let Some(bounds) = c.get("years") {
-            let bounds = bounds
-                .as_array()
-                .filter(|v| v.len() == 2)
-                .ok_or_else(|| refuse("years"))?;
-            for (value, bound) in bounds.iter().zip([&mut years.start, &mut years.end]) {
-                if !value.is_null() {
-                    *bound = value.as_f64().ok_or_else(|| refuse("year boundary"))?;
-                }
-            }
-        }
-        let occupation = c
-            .get("occupation")
-            .map(|o| serde_json::from_value::<Occupation>(o.clone()))
-            .transpose()
-            .map_err(|_| refuse("occupation"))?;
-        if let Some(o) = &occupation {
-            if o.people_per_ha.is_some_and(|v| !v.is_finite() || v < 1.0) {
-                return Err(refuse("invalid occupation density"));
-            }
-            if let Some(core) = &o.secondary_centre {
-                let [lat, lon] = core.at;
-                if !(-90.0..=90.0).contains(&lat)
-                    || !(-180.0..=180.0).contains(&lon)
-                    || core.from < o.from
-                    || o.until.is_some_and(|end| core.from >= end)
-                {
-                    return Err(refuse("invalid secondary centre"));
-                }
-            }
-            years.start = years.start.max(f64::from(o.from));
-            if let Some(end) = o.until {
-                years.end = years.end.min(f64::from(end));
-            }
-        }
+        let entry = Entry { c, name };
+        let city = entry.city()?;
+        entry.split_by_centre(city, &mut out)?;
+    }
+    Ok(out)
+}
+
+/// Whether a latitude and longitude lie on the globe.
+fn on_globe(lat: f64, lon: f64) -> bool {
+    (-90.0..=90.0).contains(&lat) && (-180.0..=180.0).contains(&lon)
+}
+
+/// One city of a table being read, refusing by its name.
+struct Entry<'a> {
+    c: &'a serde_json::Value,
+    name: String,
+}
+
+impl Entry<'_> {
+    fn refuse(&self, why: &'static str) -> CitiesError {
+        CitiesError::City(self.name.clone(), why)
+    }
+
+    /// The whole record, checked part by part in the order a reader meets them.
+    fn city(&self) -> Result<RecordedCity, CitiesError> {
+        let [lat, lon] = self.centre()?;
+        let certainty = self.c["certainty"].as_u64().unwrap_or(1).clamp(1, 3) as u8;
+        let pop = self.pop()?;
+        let mut years = self.bounds()?;
+        let occupation = self.occupation(&mut years)?;
         if !pop.iter().all(|(year, _)| years.contains(year)) {
-            return Err(refuse("observation outside the settlement span"));
+            return Err(self.refuse("observation outside the settlement span"));
         }
-        let lead_years = match c.get("grow_from_start").map(|v| v.as_bool()) {
-            Some(Some(true)) if years.start.is_finite() && years.start < pop[0].0 => {
-                pop[0].0 - years.start
-            }
-            None | Some(Some(false)) => LEAD_YEARS,
-            _ => return Err(refuse("growth must start before the first observation")),
-        };
-        let former_names: Vec<FormerName> = match (c.get("former_name"), c.get("former_names")) {
-            (Some(one), None) => {
-                vec![serde_json::from_value(one.clone()).map_err(|_| refuse("former name"))?]
-            }
-            (None, Some(many)) => {
-                serde_json::from_value(many.clone()).map_err(|_| refuse("former names"))?
-            }
-            (None, None) => Vec::new(),
-            _ => return Err(refuse("duplicate name histories")),
-        };
-        if former_names
-            .iter()
-            .any(|n| n.name.trim().is_empty() || !n.until.is_finite())
-            || former_names.windows(2).any(|w| w[0].until >= w[1].until)
-        {
-            return Err(refuse("invalid name history"));
-        }
-        let mut current = RecordedCity {
-            lead_years,
-            former_names,
+        Ok(RecordedCity {
+            lead_years: self.lead_years(&years, pop[0].0)?,
+            former_names: self.former_names()?,
             years,
             occupation,
             centre: latlon_to_geo(lat, lon),
@@ -284,26 +222,144 @@ pub fn cities_from_json(text: &str) -> Result<Vec<RecordedCity>, CitiesError> {
             lon_deg: lon,
             certainty,
             pop,
-            name,
+            name: self.name.clone(),
+        })
+    }
+
+    fn centre(&self) -> Result<[f64; 2], CitiesError> {
+        let lat = self.c["lat"]
+            .as_f64()
+            .ok_or_else(|| self.refuse("latitude"))?;
+        let lon = self.c["lon"]
+            .as_f64()
+            .ok_or_else(|| self.refuse("longitude"))?;
+        if !on_globe(lat, lon) {
+            return Err(self.refuse("coordinates out of range"));
+        }
+        // Modern GHSL grids keep their baked frames. Historical districts can instead grow
+        // around the old town centre when the source point describes the later metropolis.
+        match self.c.get("historical_at") {
+            Some(point) => serde_json::from_value::<[f64; 2]>(point.clone())
+                .ok()
+                .filter(|&[lat, lon]| on_globe(lat, lon))
+                .ok_or_else(|| self.refuse("historical coordinates")),
+            None => Ok([lat, lon]),
+        }
+    }
+
+    fn pop(&self) -> Result<Vec<(f64, f64)>, CitiesError> {
+        let mut pop: Vec<(f64, f64)> = Vec::new();
+        for p in self.c["pop"].as_array().ok_or_else(|| self.refuse("pop"))? {
+            let (Some(year), Some(people)) = (p[0].as_f64(), p[1].as_f64()) else {
+                return Err(self.refuse("a figure"));
+            };
+            if people < 0.0 || !people.is_finite() {
+                return Err(self.refuse("a negative figure"));
+            }
+            if pop.last().is_some_and(|&(y, _)| y >= year) {
+                return Err(self.refuse("years out of order"));
+            }
+            pop.push((year, people));
+        }
+        if pop.is_empty() {
+            return Err(self.refuse("no figure"));
+        }
+        Ok(pop)
+    }
+
+    /// The `years` field: a `[from, until]` pair, either end null for open.
+    fn bounds(&self) -> Result<std::ops::Range<f64>, CitiesError> {
+        let mut years = f64::NEG_INFINITY..f64::INFINITY;
+        let Some(bounds) = self.c.get("years") else {
+            return Ok(years);
         };
-        if let Some(earlier) = c.get("earlier_centres") {
+        let bounds = bounds
+            .as_array()
+            .filter(|v| v.len() == 2)
+            .ok_or_else(|| self.refuse("years"))?;
+        for (value, bound) in bounds.iter().zip([&mut years.start, &mut years.end]) {
+            if !value.is_null() {
+                *bound = value.as_f64().ok_or_else(|| self.refuse("year boundary"))?;
+            }
+        }
+        Ok(years)
+    }
+
+    /// The occupation, which also narrows `years` to its own span.
+    fn occupation(
+        &self,
+        years: &mut std::ops::Range<f64>,
+    ) -> Result<Option<Occupation>, CitiesError> {
+        let Some(o) = self.c.get("occupation") else {
+            return Ok(None);
+        };
+        let o: Occupation =
+            serde_json::from_value(o.clone()).map_err(|_| self.refuse("occupation"))?;
+        if o.people_per_ha.is_some_and(|v| !v.is_finite() || v < 1.0) {
+            return Err(self.refuse("invalid occupation density"));
+        }
+        if o.secondary_centre.as_ref().is_some_and(|core| {
+            let [lat, lon] = core.at;
+            !on_globe(lat, lon) || core.from < o.from || o.until.is_some_and(|end| core.from >= end)
+        }) {
+            return Err(self.refuse("invalid secondary centre"));
+        }
+        years.start = years.start.max(f64::from(o.from));
+        if let Some(end) = o.until {
+            years.end = years.end.min(f64::from(end));
+        }
+        Ok(Some(o))
+    }
+
+    fn lead_years(&self, years: &std::ops::Range<f64>, first: f64) -> Result<f64, CitiesError> {
+        match self.c.get("grow_from_start").map(|v| v.as_bool()) {
+            Some(Some(true)) if years.start.is_finite() && years.start < first => {
+                Ok(first - years.start)
+            }
+            None | Some(Some(false)) => Ok(LEAD_YEARS),
+            _ => Err(self.refuse("growth must start before the first observation")),
+        }
+    }
+
+    fn former_names(&self) -> Result<Vec<FormerName>, CitiesError> {
+        let names: Vec<FormerName> = match (self.c.get("former_name"), self.c.get("former_names")) {
+            (Some(one), None) => {
+                vec![serde_json::from_value(one.clone()).map_err(|_| self.refuse("former name"))?]
+            }
+            (None, Some(many)) => {
+                serde_json::from_value(many.clone()).map_err(|_| self.refuse("former names"))?
+            }
+            (None, None) => Vec::new(),
+            _ => return Err(self.refuse("duplicate name histories")),
+        };
+        if names
+            .iter()
+            .any(|n| n.name.trim().is_empty() || !n.until.is_finite())
+            || names.windows(2).any(|w| w[0].until >= w[1].until)
+        {
+            return Err(self.refuse("invalid name history"));
+        }
+        Ok(names)
+    }
+
+    /// Pushes the city, first split into one record per `earlier_centres` location.
+    fn split_by_centre(
+        &self,
+        mut current: RecordedCity,
+        out: &mut Vec<RecordedCity>,
+    ) -> Result<(), CitiesError> {
+        if let Some(earlier) = self.c.get("earlier_centres") {
             let centres: Vec<EarlierCentre> = serde_json::from_value(earlier.clone())
-                .map_err(|_| CitiesError::City(current.name.clone(), "earlier centres"))?;
+                .map_err(|_| self.refuse("earlier centres"))?;
             for EarlierCentre {
                 at: [lat, lon],
                 until,
             } in centres
             {
                 let until = f64::from(until);
-                if !(-90.0..=90.0).contains(&lat)
-                    || !(-180.0..=180.0).contains(&lon)
-                    || until <= current.years.start
-                    || until >= current.years.end
+                if !on_globe(lat, lon) || until <= current.years.start || until >= current.years.end
                 {
-                    return Err(CitiesError::City(
-                        current.name.clone(),
-                        "earlier centre span or location",
-                    ));
+                    return Err(self.refuse("earlier centre span or location"));
                 }
                 // Each location sees the whole population series. The exclusive span selects
                 // one footprint and preserves interpolation across a move between observations.
@@ -318,8 +374,8 @@ pub fn cities_from_json(text: &str) -> Result<Vec<RecordedCity>, CitiesError> {
             }
         }
         out.push(current);
+        Ok(())
     }
-    Ok(out)
 }
 
 /// The compiled-in recorded cities (`data/culture/cities/cities.json`), parsed once.

@@ -1040,3 +1040,70 @@ fn the_forest_map_sets_the_trees_kind_and_a_dry_biomes_forest() {
     let plain_old = trees(&at_age(BiomeClass::Steppe, [0; 4], old));
     assert_eq!(mapped, plain_old);
 }
+
+/// Madagascar's highland grassland (the 2026-12-16 bug shot, 21.1° S 46.6° E, 1,253 m, at
+/// Present): Africa's steppe table holds conifers for the Maghreb's junipers and pines, but none
+/// grow wild here, so its acacias and broadleaf trees take all the picks, as many trees as
+/// before. The Atlas's steppe keeps them. A pine plantation the forest map shows stands at the
+/// stop the map was made for, not at 1776, which borrows the 1992 map's kind.
+#[test]
+fn no_wild_conifers_south_of_the_sahara() {
+    use crate::vegetation::forests::{FOREST_COVER, FOREST_KIND};
+    let trees = |lat: f64, lon: f64, age: YearsBp, forest: [u8; 4]| {
+        let mut g = grid_with(
+            dir(lat, lon),
+            age,
+            BiomeClass::Steppe,
+            Continent::Africa,
+            0,
+            |_, _| 1_253.0,
+        );
+        for f in [&mut g.inner, &mut g.apron] {
+            f.forest_mut().fill(forest);
+        }
+        let f = field_of(&g);
+        (0..8)
+            .flat_map(|k| {
+                place_tile(
+                    &f,
+                    SizeClass::Tree,
+                    tile(256.0 * f64::from(k), 0.0, SizeClass::Tree),
+                )
+            })
+            .collect::<Vec<_>>()
+    };
+    let conifers = |v: &[Plant]| {
+        v.iter()
+            .filter(|p| p.kind == PlantKind::ConiferTree)
+            .count()
+    };
+    let present = YearsBp(0.0);
+    let madagascar = trees(-21.112, 46.609, present, [0, 0, 0, FOREST_COVER]);
+    let atlas = trees(33.0, -5.0, present, [0, 0, 0, FOREST_COVER]);
+    assert!(madagascar.len() > 20, "{}", madagascar.len());
+    assert_eq!(conifers(&madagascar), 0);
+    assert!(
+        madagascar
+            .iter()
+            .all(|p| matches!(p.kind, PlantKind::Acacia | PlantKind::BroadleafTree)),
+    );
+    assert!(
+        conifers(&atlas) * 5 > atlas.len(),
+        "{} of {}",
+        conifers(&atlas),
+        atlas.len()
+    );
+
+    let plantation = [255, 255, 0, FOREST_COVER | FOREST_KIND];
+    let planted = trees(-21.112, 46.609, present, plantation);
+    assert!(planted.len() > 20, "{}", planted.len());
+    assert_eq!(conifers(&planted), planted.len());
+    let before = trees(
+        -21.112,
+        46.609,
+        crate::deep_time::CalendarYear(1776).age(),
+        [0, 255, 0, FOREST_KIND],
+    );
+    assert!(!before.is_empty());
+    assert_eq!(conifers(&before), 0);
+}
