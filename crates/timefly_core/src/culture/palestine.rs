@@ -189,3 +189,76 @@ pub(super) fn arrival(lon: f64, lat: f64, year: f64) -> Option<&'static str> {
     };
     Some(period)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::historical;
+
+    #[test]
+    fn historical_periods_follow_the_dated_rows() {
+        let cases: [(f64, bool, bool, Option<&str>); 20] = [
+            (-400.0, true, false, Some("Achaemenid Empire")),
+            (-400.0, false, false, None),
+            (-200.0, true, false, Some("Palestine · Hellenistic period")),
+            (-10.0, true, false, Some("Palestine · Roman period")),
+            (
+                634.0,
+                false,
+                false,
+                Some("Palestine · Early Islamic conquests"),
+            ),
+            (870.0, false, false, Some("Abbasid Caliphate")),
+            (975.0, false, false, Some("Fatimid Caliphate")),
+            (1050.0, false, false, Some("Fatimid Caliphate")),
+            (
+                1080.0,
+                false,
+                false,
+                Some("Palestine · Seljuk and Fatimid period"),
+            ),
+            (1150.0, false, true, Some("Kingdom of Jerusalem")),
+            (1150.0, false, false, Some("Palestine · Crusader period")),
+            (
+                1188.0,
+                false,
+                true,
+                Some("Palestine · Ayyubid and Crusader period"),
+            ),
+            (
+                1260.0,
+                false,
+                false,
+                Some("Palestine · Mamluk and Crusader period"),
+            ),
+            (1300.0, false, false, None),
+            (1600.0, true, false, Some("Ottoman Empire")),
+            (1600.0, false, false, None),
+            (
+                1918.0,
+                false,
+                false,
+                Some("Palestine · Ottoman–British transition"),
+            ),
+            (
+                1920.0,
+                false,
+                false,
+                Some("Palestine · British military administration"),
+            ),
+            (
+                1922.0,
+                false,
+                false,
+                Some("Palestine · British civil administration"),
+            ),
+            (1924.0, false, false, None),
+        ];
+        for (year, gap, kingdom, label) in cases {
+            assert_eq!(
+                historical(year, gap, kingdom),
+                label,
+                "{year} gap {gap} kingdom {kingdom}"
+            );
+        }
+    }
+}

@@ -133,14 +133,11 @@ impl HydroInputs {
         })
     }
 
-    /// The era's biomes on an `n`-per-face cube for the globe's paint near the dive
-    /// ([`GlobeBiomes`]), from these inputs and their pass `hydro`: the field and climate the
-    /// era's regions read (the climate only up to [`CLIMATE_MAX_KA`], as region jobs take it).
-    /// `None` when the field cannot be built.
-    pub fn globe_biomes(&self, hydro: &EraHydrology, n: u32) -> Option<GlobeBiomes> {
-        let field = self.field().ok()?;
+    /// The climate a region job of this era takes: today's and the era's bracket, only past
+    /// the present and up to [`CLIMATE_MAX_KA`].
+    fn region_climate(&self) -> Option<RegionClimate> {
         let ka = self.age.0 / 1000.0;
-        let climate = match (&self.climate, &self.climate_today) {
+        match (&self.climate, &self.climate_today) {
             (Some((bracket, weight)), Some(today)) if ka > 0.0 && ka <= CLIMATE_MAX_KA => {
                 Some(RegionClimate {
                     today: today.clone(),
@@ -149,7 +146,16 @@ impl HydroInputs {
                 })
             }
             _ => None,
-        };
+        }
+    }
+
+    /// The era's biomes on an `n`-per-face cube for the globe's paint near the dive
+    /// ([`GlobeBiomes`]), from these inputs and their pass `hydro`: the field and climate the
+    /// era's regions read (the climate only up to [`CLIMATE_MAX_KA`], as region jobs take it).
+    /// `None` when the field cannot be built.
+    pub fn globe_biomes(&self, hydro: &EraHydrology, n: u32) -> Option<GlobeBiomes> {
+        let field = self.field().ok()?;
+        let climate = self.region_climate();
         let anomaly = snapshot_sea_level_anomaly_m(&self.timeline, self.age.myr());
         Some(GlobeBiomes::build(
             n,
