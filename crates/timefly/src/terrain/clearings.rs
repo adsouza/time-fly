@@ -248,8 +248,12 @@ pub fn land_slots_outlined(
     let reach = |i: usize, r: &OrientedRect| -> Option<[i64; 4]> {
         // The far corner of a regional parcel can lie across the bucket boundary
         // from the landmark it meets (terrain.wesl's parcel_meets_landmark).
+        // So can a parcel a village's outline grazes (terrain.wesl's parcel_meets_town).
         let swing = if i < wandering {
             CLEARING_SWING_M.max(timefly_core::landuse::parcels::MAX_PARCEL_DIAGONAL_M)
+        } else if outline(i).is_some() {
+            timefly_core::settlement::params::TOWN_PARCEL_MARGIN_M as f32
+                + timefly_core::landuse::parcels::MAX_PARCEL_DIAGONAL_M
         } else {
             0.0
         };
@@ -609,6 +613,10 @@ mod tests {
         for (name, v) in [
             ("CLEARING_FADE_M", CLEARING_FADE_M),
             ("CLEARING_WOBBLE_M", CLEARING_WOBBLE_M),
+            (
+                "TOWN_PARCEL_MARGIN_M",
+                timefly_core::settlement::params::TOWN_PARCEL_MARGIN_M as f32,
+            ),
         ] {
             let line = format!("const {name}: f32 = {v:?};");
             assert!(src.contains(&line), "terrain.wesl lacks `{line}`");

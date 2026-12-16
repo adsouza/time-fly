@@ -217,6 +217,9 @@ const OWN_NEEDLE: array<f32, 12> = array<f32, 12>(
 const PARCEL_M = vec2<f32>(95.0, 56.0);
 // Upper bound on a full parcel diagonal (parcels::MAX_PARCEL_DIAGONAL_M).
 const MAX_PARCEL_DIAGONAL_M: f32 = 152.0;
+// A wild parcel within this far (m) of a village's outline is grazed: pasture, no wood
+// (`settlement::params::TOWN_PARCEL_MARGIN_M`).
+const TOWN_PARCEL_MARGIN_M: f32 = 30.0;
 const PARCEL_BLOCK_M: f32 = 700.0;
 const BLOCK_WARP_M: f32 = 110.0;
 const BLOCK_WARP_SCALE_M: f32 = 1900.0;
@@ -997,6 +1000,9 @@ struct SettlementLand {
     open: f32,
     // References in this bucket, populated only within a parcel diagonal of an open landmark.
     parcel_refs: vec2<u32>,
+    // References in this bucket, populated only within a parcel diagonal (and the grazing
+    // margin) of a village's outline.
+    town_refs: vec2<u32>,
     // A city district's paved ground (cells.w 3): how much, its street code
     // (`fabric::Surface::code`) and how far inside its square's edge (m).
     paved: f32,
@@ -1041,6 +1047,9 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
         if rect.cells.w == OUTLINE_CODE {
             let fade = clearing_fade(length(d) - outline_radius(rect.cells, rect.morph.z, d) + wobble);
             land.cover.x = max(land.cover.x, fade);
+            if length(d) <= rect.morph.z + TOWN_PARCEL_MARGIN_M + MAX_PARCEL_DIAGONAL_M {
+                land.town_refs = vec2<u32>(start, count);
+            }
             continue;
         }
         let c = bitcast<f32>(rect.cells.x);
@@ -1566,6 +1575,30 @@ fn parcel_meets_landmark(centre: vec2<f32>, axis: vec2<f32>, half_size: vec2<f32
     return false;
 }
 
+// Whether the parcel (centre, unit long axis, half sizes) comes within TOWN_PARCEL_MARGIN_M of
+// a village outline in the bucket: its nearest point to the outline's centre lies inside the
+// outline's radius toward it plus the margin (`Outline::meets_rect`).
+fn parcel_meets_town(centre: vec2<f32>, axis: vec2<f32>, half_size: vec2<f32>, bucket: vec2<u32>) -> bool {
+    let refs = CLEARING_SLOT + 1u + CLEARING_BUCKET_SLOTS;
+    let side = vec2<f32>(-axis.y, axis.x);
+    for (var k = bucket.x; k < bucket.x + bucket.y; k++) {
+        let i = terrain.patches[refs + k / 4u].cells[k % 4u];
+        let town = terrain.patches[refs + CLEARING_REF_SLOTS + i];
+        if town.cells.w != OUTLINE_CODE { continue; }
+        let d = town.morph.xy - centre;
+        let local = vec2<f32>(dot(d, axis), dot(d, side));
+        let near = clamp(local, -half_size, half_size);
+        if all(near == local) {
+            return true;
+        }
+        let out = centre + axis * near.x + side * near.y - town.morph.xy;
+        if length(out) - outline_radius(town.cells, town.morph.z, out) <= TOWN_PARCEL_MARGIN_M {
+            return true;
+        }
+    }
+    return false;
+}
+
 // A mapped field is already one parcel. Its boundary and cover come from the
 // survey tree; only actual arable fields carry rows, parallel to their long axis.
 fn mapped_field(xz: vec2<f32>, code: u32, ground: vec3<f32>, footprint: f32) -> Fields {
@@ -1600,6 +1633,7 @@ fn fields_at(
     footprint: f32,
     strip: vec3<f32>,
     parcel_refs: vec2<u32>,
+    town_refs: vec2<u32>,
 ) -> Fields {
     var out: Fields;
     out.colour = ground;
@@ -1637,6 +1671,13 @@ fn fields_at(
             return out;
         }
     }
+    // A wild parcel by a village is its grazing (TOWN_PARCEL_MARGIN_M).
+    var grazed = false;
+    if town_refs.y > 0u && strip.y <= 0.0 && h >= crop + pasture {
+        let mid = (vec2<f32>(parcel) + 0.5) * size;
+        let centre = axis * mid.x + vec2<f32>(-axis.y, axis.x) * mid.y;
+        grazed = parcel_meets_town(centre, axis, size * 0.5, town_refs);
+    }
     var key = parcel + block * 4096;
     if strip.y > 0.0 {
         key = vec2<i32>(i32(floor(strip.x / strip.y)), i32(strip.z));
@@ -1664,7 +1705,7 @@ fn fields_at(
     }
     let edge = (1.0 - smoothstep(0.8, 2.5, edge_dist)) * octave_weight(footprint, 3.0);
     let is_crop = select(0.0, 1.0, h < crop);
-    let is_pasture = select(0.0, 1.0, h >= crop && h < crop + pasture);
+    let is_pasture = select(0.0, 1.0, h >= crop && (h < crop + pasture || grazed));
     var colour = rowed * is_crop + pasture_colour * is_pasture
         + ground * (1.0 - is_crop - is_pasture);
     var weight = (is_crop + is_pasture) * FIELD_STRENGTH;
@@ -2214,7 +2255,8 @@ fn paint(
         farm = mapped_field(xz, surveyed_code, surf.ground, footprint);
     } else {
         farm = fields_at(xz, lu.x, lu.y, lu.w, surf.flags.x, surf.ground, footprint, district.strip,
-            select(vec2<u32>(0u), district.parcel_refs, surveyed == 0u));
+            select(vec2<u32>(0u), district.parcel_refs, surveyed == 0u),
+            select(vec2<u32>(0u), district.town_refs, surveyed == 0u));
 
     }
     // Off the sea's edge: no field in the strip the swash washes over (the shore flag is read

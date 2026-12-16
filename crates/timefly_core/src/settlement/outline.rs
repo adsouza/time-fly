@@ -86,6 +86,37 @@ impl Outline {
         self.outside_m(x, z) <= margin
     }
 
+    /// Whether the rect at `centre` (region-local) with unit long `axis` and `half` sizes (m)
+    /// comes within `margin` (m) of the outline: its nearest point to the outline's centre lies
+    /// within the outline's radius toward that point plus the margin. The terrain shader's
+    /// `parcel_meets_town`.
+    pub fn meets_rect(
+        &self,
+        centre: [f64; 2],
+        axis: [f64; 2],
+        half: [f64; 2],
+        margin: f64,
+    ) -> bool {
+        let side = [-axis[1], axis[0]];
+        let d = [self.centre[0] - centre[0], self.centre[1] - centre[1]];
+        let local = [
+            d[0] * axis[0] + d[1] * axis[1],
+            d[0] * side[0] + d[1] * side[1],
+        ];
+        let near = [
+            local[0].clamp(-half[0], half[0]),
+            local[1].clamp(-half[1], half[1]),
+        ];
+        if near == local {
+            return true;
+        }
+        let p = [
+            centre[0] + axis[0] * near[0] + side[0] * near[1],
+            centre[1] + axis[1] * near[0] + side[1] * near[1],
+        ];
+        self.contains(p[0], p[1], margin)
+    }
+
     /// Its farthest radius (m).
     pub fn reach_m(&self) -> f64 {
         f64::from(self.radii.iter().copied().fold(0.0, f32::max))
@@ -230,5 +261,29 @@ mod tests {
         // gave its two neighbouring sectors the house's whole reach, a wedge 60 degrees wide.
         assert!(!outline.contains(56.4, 20.5, 0.0), "{:?}", outline.radii);
         assert!(!outline.contains(56.4, -20.5, 0.0), "{:?}", outline.radii);
+    }
+
+    /// A parcel meets the outline where its nearest point comes within the margin, however it
+    /// is turned, and wherever it covers the centre.
+    #[test]
+    fn a_parcel_meets_the_outline_within_the_margin() {
+        let ring = Outline {
+            centre: [10.0, -5.0],
+            radii: [100.0; OUTLINE_SECTORS],
+        };
+        let (axis, turned) = ([1.0, 0.0], [0.6, 0.8]);
+        // Its near edge 125 m out along +x: within 30 m, not within 20.
+        assert!(ring.meets_rect([10.0 + 125.0 + 40.0, -5.0], axis, [40.0, 25.0], 30.0));
+        assert!(!ring.meets_rect([10.0 + 125.0 + 40.0, -5.0], axis, [40.0, 25.0], 20.0));
+        // Its corner the nearest point: (135, 25) from the centre is ~137.3 m out.
+        assert!(ring.meets_rect([10.0 + 175.0, -5.0 + 50.0], axis, [40.0, 25.0], 38.0));
+        assert!(!ring.meets_rect([10.0 + 175.0, -5.0 + 50.0], axis, [40.0, 25.0], 36.0));
+        // Over the centre, turned.
+        assert!(ring.meets_rect([0.0, 0.0], turned, [40.0, 25.0], 0.0));
+        // Turned, its near edge 110 m out along its own short axis.
+        let side = [-turned[1], turned[0]];
+        let c = [10.0 + side[0] * 135.0, -5.0 + side[1] * 135.0];
+        assert!(ring.meets_rect(c, turned, [40.0, 25.0], 10.5));
+        assert!(!ring.meets_rect(c, turned, [40.0, 25.0], 9.5));
     }
 }

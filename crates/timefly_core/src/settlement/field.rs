@@ -9,7 +9,9 @@ use std::collections::HashMap;
 
 use super::layout::{Building, Layout, OrientedRect};
 use super::outline::Outline;
-use super::params::{CLEARING_MARGIN_M, CROWN_CLEARANCE_M, RESERVE_MARGIN_M, URBAN_MARGIN_M};
+use super::params::{
+    CLEARING_MARGIN_M, CROWN_CLEARANCE_M, RESERVE_MARGIN_M, TOWN_PARCEL_MARGIN_M, URBAN_MARGIN_M,
+};
 use super::{Site, Tier};
 use crate::region::frame::{FrameBasis, RegionFrame};
 
@@ -440,11 +442,18 @@ impl SettlementField {
 
     fn add_clearing(&mut self, r: OrientedRect, painted: bool, outline: Option<Outline>) {
         // Its buckets reach as far as a tree's crown clearance beyond it (its outline shares
-        // its centre, and may reach a little past its corners).
+        // its centre, and may reach a little past its corners), and a painted outline's as far
+        // as the far side of a parcel it grazes ([`Self::grazes_parcel`]).
+        let grazes = match outline {
+            Some(_) if painted => {
+                TOWN_PARCEL_MARGIN_M + f64::from(crate::landuse::parcels::MAX_PARCEL_DIAGONAL_M)
+            }
+            _ => 0.0,
+        };
         let reach = r.half[0]
             .hypot(r.half[1])
             .max(outline.map_or(0.0, |o| o.reach_m()))
-            + CROWN_CLEARANCE_M;
+            + CROWN_CLEARANCE_M.max(grazes);
         let [x, z] = r.centre;
         let id = self.clearings.len() as u32;
         self.clearings.push(r);
@@ -539,6 +548,32 @@ impl SettlementField {
         self.clearing_buckets.get(&bucket(x, z)).is_some_and(|ids| {
             ids.iter()
                 .any(|&k| self.in_clearing(k as usize, x, z, CROWN_CLEARANCE_M))
+        })
+    }
+
+    /// Whether the field parcel under region-local `(x, z)` comes within
+    /// [`TOWN_PARCEL_MARGIN_M`] of a painted village's or town's outline: the paint grazes it
+    /// (a wild parcel turns to pasture, `terrain.wesl`'s `parcel_meets_town`), so no tree or
+    /// shrub stands on it.
+    pub fn grazes_parcel(&self, x: f64, z: f64) -> bool {
+        let Some(ids) = self.clearing_buckets.get(&bucket(x, z)) else {
+            return false;
+        };
+        let mut towns = ids
+            .iter()
+            .filter_map(|&k| self.outlines[k as usize].filter(|_| self.painted[k as usize]))
+            .peekable();
+        if towns.peek().is_none() {
+            return false;
+        }
+        let (centre, axis, half) = crate::landuse::parcels::footprint([x as f32, z as f32]);
+        towns.any(|o| {
+            o.meets_rect(
+                centre.to_array(),
+                axis.to_array(),
+                half.to_array(),
+                TOWN_PARCEL_MARGIN_M,
+            )
         })
     }
 
