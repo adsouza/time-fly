@@ -76,6 +76,20 @@ for k in 1 2 3; do
 done
 diff -u <(names "$tmp/core.args") <(names "$tmp/shard"{1,2,3}.args)
 
+# A SHARE unit's tests all land on one shard.
+sed -n '/^SHARE=(/,/^)/p' "$script" | sed '1d;$d' | tr -d '"' | while read -r unit tests; do
+  test -n "$tests"
+  held=0
+  for k in 1 2 3; do
+    in=$(comm -12 <(tr ' ' '\n' <<<"$tests" | sort) <(names "$tmp/shard$k.args") | wc -l)
+    if [[ $in -gt 0 ]]; then
+      [[ $in == $(wc -w <<<"$tests") ]] || { echo "FAIL: $unit split across shards" >&2; exit 1; }
+      held=1
+    fi
+  done
+  [[ $held == 1 ]] || { echo "FAIL: $unit on no shard" >&2; exit 1; }
+done
+
 # REAL_DATA_RIVERS=false leaves out exactly the river-history tests.
 REAL_DATA_SUITE=core REAL_DATA_RIVERS=false "$script" run 2>/dev/null >"$tmp/norivers.args"
 rivers=$(sed -n '/^RIVER_HISTORY=(/,/^)/p' "$script" | sed '1d;$d' | tr -d ' ' | sort)

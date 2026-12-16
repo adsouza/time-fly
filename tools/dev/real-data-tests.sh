@@ -44,10 +44,15 @@ RUN=(
   "timefly_worldgen real_bake_region the_yellow_river_ran_north_past_dezhou"
   "timefly_worldgen real_bake_region the_indus_ran_past_nasarpur"
   "timefly_worldgen real_bake_region the_mississippi_ran_down_its_older_courses"
-  "timefly_worldgen real_bake_region ancient_towns_build_at_their_archaeological_sites"
+  "timefly_worldgen real_bake_region ancient_towns_build_at_their_archaeological_sites_in_eurasia"
+  "timefly_worldgen real_bake_region ancient_towns_build_at_their_archaeological_sites_in_africa"
+  "timefly_worldgen real_bake_region ancient_towns_build_at_their_archaeological_sites_in_the_americas"
   "timefly_worldgen real_bake_region saadiyat_joins_the_guggenheim_terrace"
   "timefly_worldgen real_bake_region sermermiut_stands_on_the_north_shore_in_1776"
-  "timefly_worldgen real_bake_region metro_chronology_places_districts_at_the_occupied_site"
+  "timefly_worldgen real_bake_region metro_chronology_places_districts_at_the_occupied_site_in_the_americas_and_asia"
+  "timefly_worldgen real_bake_region metro_chronology_places_districts_at_the_occupied_site_in_the_levant"
+  "timefly_worldgen real_bake_region metro_chronology_places_districts_at_the_occupied_site_elsewhere"
+  "timefly_worldgen real_bake_region serdica_stands_dry_above_the_iskar_gorge"
   "timefly_worldgen real_bake_region chittagong_has_a_riverside_market_in_1526"
   "timefly_worldgen real_bake_region beirut_has_one_port_landing_in_each_city_layout"
   "timefly_worldgen real_bake_region jericho_moves_between_the_tell_wadi_qelt_and_the_modern_oasis"
@@ -107,20 +112,26 @@ MANUAL=(
 )
 
 # Roughly how long each test takes in CI (seconds, four at a time on a 4-vCPU runner, measured on
-# the two core shards of run 49683854182, 2026-12-16), for balancing REAL_DATA_SHARD; a test not
-# listed counts as DEFAULT_COST. Only the order of magnitude matters: a shard's tests run four at a
+# the two core shards of run 49683854182, 2026-12-16; the split city tests, the vessels and the
+# modern path scaled from those by their work after the trims that day), for balancing
+# REAL_DATA_SHARD; a test not listed counts as DEFAULT_COST. Only the order of magnitude matters: a shard's tests run four at a
 # time, so the longest one sets its floor.
 DEFAULT_COST=10
 COST=(
-  "metro_chronology_places_districts_at_the_occupied_site 341"
-  "modern_path_on_the_real_bake 247"
+  "metro_chronology_places_districts_at_the_occupied_site_elsewhere 113"
+  "metro_chronology_places_districts_at_the_occupied_site_in_the_levant 99"
+  "metro_chronology_places_districts_at_the_occupied_site_in_the_americas_and_asia 92"
+  "serdica_stands_dry_above_the_iskar_gorge 37"
+  "modern_path_on_the_real_bake 40"
   "the_tigris_ran_past_girsu_and_lagash 193"
   "the_mississippi_ran_down_its_older_courses 183"
-  "every_vessel_sails_its_water_in_its_era_and_not_outside_it 172"
+  "every_vessel_sails_its_water_in_its_era_and_not_outside_it 115"
   "the_niles_old_branches_ran_past_bubastis_and_naukratis 161"
   "every_penguin_colony_has_a_shore_on_the_real_bake 140"
   "beirut_has_one_port_landing_in_each_city_layout 136"
-  "ancient_towns_build_at_their_archaeological_sites 114"
+  "ancient_towns_build_at_their_archaeological_sites_in_africa 52"
+  "ancient_towns_build_at_their_archaeological_sites_in_eurasia 37"
+  "ancient_towns_build_at_their_archaeological_sites_in_the_americas 25"
   "the_indus_ran_past_nasarpur 107"
   "the_yellow_river_ran_north_past_dezhou 98"
   "the_brahmaputra_ran_past_mymensingh 87"
@@ -146,6 +157,14 @@ COST=(
   "sibling_streams_do_not_run_side_by_side 15"
   "bioko_has_one_shoreline 14"
   "gallipoli_beach_crosses_sea_level_between_texel_centres 13"
+)
+
+# Tests that build the same continental passes (real_bake_region's past_pass keeps each one it
+# builds for the rest of the process, about 11 s each): each line's tests go to one shard, as one
+# unit of their summed COST, so the passes they share are built once. "unit-name test test ...".
+SHARE=(
+  "ancient-rivers the_niles_old_branches_ran_past_bubastis_and_naukratis the_tigris_ran_past_girsu_and_lagash the_yellow_river_ran_north_past_dezhou the_mississippi_ran_down_its_older_courses every_vessel_sails_its_water_in_its_era_and_not_outside_it"
+  "later-rivers the_yellow_river_ran_past_xuzhou_to_the_yellow_sea the_brahmaputra_ran_past_mymensingh the_indus_ran_past_nasarpur sermermiut_stands_on_the_north_shore_in_1776 new_orleans_draws_its_lakes_and_keeps_the_mississippi"
 )
 
 # The rivers' older courses, checked stop by stop over many regions (about half the core suite's
@@ -204,16 +223,37 @@ check() {
     echo "listed but not an ignored real-data test in $file: $fn" >&2
     bad=1
   done < <(comm -13 <(echo "$found") <(sort -u <<<"$listed"))
-  # COST and RIVER_HISTORY name tests on RUN, or a rename would silently stop balancing or
-  # gating them.
+  # COST, SHARE and RIVER_HISTORY name tests on RUN, or a rename would silently stop
+  # balancing, grouping or gating them; and a test is in at most one SHARE unit.
   local runs
   runs=$(printf '%s\n' "${RUN[@]}" | awk '{ print $3 }' | sort -u)
   while read -r fn; do
     [ -n "$fn" ] || continue
-    echo "COST or RIVER_HISTORY names a test not on RUN: $fn" >&2
+    echo "COST, SHARE or RIVER_HISTORY names a test not on RUN: $fn" >&2
     bad=1
-  done < <(comm -23 <(printf '%s\n' "${COST[@]}" | awk '{ print $1 }' | cat - <(printf '%s\n' "${RIVER_HISTORY[@]}") | sort -u) <(echo "$runs"))
+  done < <(comm -23 <(printf '%s\n' "${COST[@]}" | awk '{ print $1 }' | cat - <(printf '%s\n' "${RIVER_HISTORY[@]}") <(share_tests) | sort -u) <(echo "$runs"))
+  if dup=$(share_tests | sort | uniq -d) && [ -n "$dup" ]; then
+    echo "in more than one SHARE unit: $dup" >&2
+    bad=1
+  fi
   return "$bad"
+}
+
+# Every test SHARE names, one a line (a test may repeat if listed twice).
+share_tests() {
+  printf '%s\n' "${SHARE[@]}" | awk '{ for (i = 2; i <= NF; i++) print $i }'
+}
+
+# The SHARE unit test function $1 belongs to, else the function itself.
+unit_of() {
+  local entry
+  for entry in "${SHARE[@]}"; do
+    if [[ " $entry " == *" $1 "* ]]; then
+      echo "${entry%% *}"
+      return
+    fi
+  done
+  echo "$1"
 }
 
 # COST's seconds for test function $1, else DEFAULT_COST.
@@ -230,10 +270,11 @@ cost_of() {
 }
 
 # The suite's RUN entries for this shard, one "package test-binary function" a line: the
-# suite's tests (less RIVER_HISTORY when REAL_DATA_RIVERS=false), longest first, each onto the
-# shard with the least COST so far (ties to the lowest), and the K-th shard's kept.
+# suite's tests (less RIVER_HISTORY when REAL_DATA_RIVERS=false) in units (a SHARE line's tests
+# together, any other test alone), longest unit first, each onto the shard with the least COST
+# so far (ties to the lowest), and the K-th shard's kept.
 shard_entries() {
-  local suite=$1 rivers=$2 k=$3 n=$4 entry pkg bin fn r i best secs
+  local suite=$1 rivers=$2 k=$3 n=$4 entry pkg bin fn r i best secs unit
   local -a picked loads
   picked=()
   for entry in "${RUN[@]}"; do
@@ -248,19 +289,22 @@ shard_entries() {
         [[ $r != "$fn" ]] || continue 2
       done
     fi
-    picked+=("$(cost_of "$fn") $entry")
+    picked+=("$(unit_of "$fn") $(cost_of "$fn") $entry")
   done
   [[ ${#picked[@]} -gt 0 ]] || return 0
   loads=()
   for ((i = 0; i < n; i++)); do loads+=(0); done
-  while read -r secs pkg bin fn; do
+  # Each unit's summed cost, longest first (ties by name), then its tests.
+  while read -r secs unit; do
     best=0
     for ((i = 1; i < n; i++)); do
       if [[ ${loads[i]} -lt ${loads[best]} ]]; then best=$i; fi
     done
     loads[best]=$((loads[best] + secs))
-    if [[ $best == $((k - 1)) ]]; then echo "$pkg $bin $fn"; fi
-  done < <(printf '%s\n' "${picked[@]}" | sort -k1,1nr -k4,4)
+    if [[ $best == $((k - 1)) ]]; then
+      printf '%s\n' "${picked[@]}" | awk -v u="$unit" '$1 == u { print $3, $4, $5 }'
+    fi
+  done < <(printf '%s\n' "${picked[@]}" | awk '{ s[$1] += $2 } END { for (u in s) print s[u], u }' | sort -k1,1nr -k2,2)
 }
 
 # One `cargo test` per test binary (bash 3 compatible: no associative arrays).
