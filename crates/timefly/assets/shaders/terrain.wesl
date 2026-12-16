@@ -350,7 +350,8 @@ const FIELD_STRENGTH: f32 = 0.75;
 // MAX_TERRAIN_PATCHES slots (CLEARING_SLOT), its bucket table's and references' slots, the
 // fade's inner reach (m) and the edge's wobble (m, over CLEARING_WOBBLE_SCALE_M). Cleared ground
 // is grass as pasture is where the land's canopy cover passes CLEARING_GRASS_COVER (faded over
-// it), its own bare ground in dry country.
+// it) and as far as the clearing took trees or a field away (full at CLEARING_REMOVED_FULL),
+// else the land's own ground.
 const CLEARING_SLOT: u32 = 1344u;
 const CLEARING_BUCKET_SLOTS: u32 = 64u;
 const CLEARING_REF_SLOTS: u32 = 512u;
@@ -358,6 +359,12 @@ const CLEARING_FADE_M: f32 = 4.0;
 const CLEARING_WOBBLE_M: f32 = 2.5;
 const CLEARING_WOBBLE_SCALE_M: f32 = 35.0;
 const CLEARING_GRASS_COVER = vec2<f32>(0.15, 0.45);
+// The canopy or field share a clearing takes away at which its ground is grass in full.
+const CLEARING_REMOVED_FULL: f32 = 0.5;
+// A village clearing's corners are rounded to this radius (m; at most half its shorter side),
+// so its edge follows the houses rather than ruling a rectangle; CLEARING_MARGIN_M (8 m) still
+// clears a fade's width past the houses' own corners.
+const CLEARING_ROUND_M: f32 = 12.0;
 // A landmark's clearing (a pad or precinct, marked by cells.w) whose shorter half-side passes
 // CLEARING_WIDE_M (m) swings its edge inward by up to CLEARING_SWING_SHARE of the excess, at most
 // CLEARING_SWING_M (m; terrain/clearings.rs widens its buckets by as much), over
@@ -1032,8 +1039,14 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
         let d = xz - rect.morph.xy;
         // OrientedRect::to_local.
         let uv = vec2<f32>(d.x * c - d.y * s, d.x * s + d.y * c);
-        let out = abs(uv) - rect.morph.zw;
-        let dist = max(out.x, out.y);
+        var out = abs(uv) - rect.morph.zw;
+        var dist = max(out.x, out.y);
+        if rect.cells.z == 0u && rect.cells.w == 0u {
+            // A village's clearing: its corners rounded (`clearings::cleared_at`).
+            let round = min(CLEARING_ROUND_M, 0.5 * min(rect.morph.z, rect.morph.w));
+            out += round;
+            dist = length(max(out, vec2<f32>(0.0))) + min(max(out.x, out.y), 0.0) - round;
+        }
         // A plain clearing has no lane (cells.z 0); a district's cells.z is its street code, and
         // no field's strip width has the bits 3 (a denormal).
         if rect.cells.z == 0u || rect.cells.w == 3u {
@@ -2203,8 +2216,11 @@ fn paint(
     // A settlement's clearing carries neither forest nor fields: its own open ground.
     let settled = land.x;
     let wild = 1.0 - clamp(lu.w, 0.0, 1.0) * (1.0 - gallery);
-    let cover = max(min(surf.flags.x * (1.0 + GALLERY_GAIN * gallery), 1.0), GALLERY_COVER * gallery)
-        * mix(wild, farm.cover, field_margin) * (1.0 - settled);
+    // The cover the land would carry without the clearing, to paint the clearing's grass only
+    // where it took the trees away.
+    let cover_free = max(min(surf.flags.x * (1.0 + GALLERY_GAIN * gallery), 1.0), GALLERY_COVER * gallery)
+        * mix(wild, farm.cover, field_margin);
+    let cover = cover_free * (1.0 - settled);
     let ice = surf.flags.y;
     let shore = surf.flags.z;
     let barren = surf.flags.w;
@@ -2222,6 +2238,8 @@ fn paint(
     // The mask stays soft and never quite closes, so forests keep a few glades and light.
     let patches = 0.5 + 0.55 * (0.55 * n2k + 0.3 * n400 + 0.15 * n60);
     let canopy = 0.9 * smoothstep(-0.25, 0.25, cover - patches);
+    // The canopy the clearing took away.
+    let canopy_cleared = 0.9 * smoothstep(-0.25, 0.25, cover_free - patches) - canopy;
     var c = mix(surf.ground, surf.canopy, canopy);
     // Tree-scale breakup inside the canopy: crowns lit and shaded.
     c = c * (1.0 + canopy * 0.12 * (n60 + 0.8 * n9));
@@ -2306,7 +2324,10 @@ fn paint(
     let farmable = (1.0 - canopy) * (1.0 - beach) * (1.0 - mats) * (1.0 - dune_sea);
     var field_weight = 0.0;
     var field_tilled = 0.0;
+    // The field the clearing took away.
+    var field_cleared = 0.0;
     if farmable > 0.0 && lu.x + lu.y > 0.002 {
+        field_cleared = farm.weight * farmable * field_margin * settled;
         field_weight = farm.weight * farmable * field_margin * (1.0 - settled);
         field_tilled = farm.tilled;
         c = mix(c, farm.colour, field_weight);
@@ -2317,19 +2338,22 @@ fn paint(
     let wild_cleared = clamp((lu.w - farmed_share) / max(1.0 - farmed_share, 0.05), 0.0, 1.0);
     if wild_cleared > 0.0 {
         let grassy = smoothstep(CLEARING_GRASS_COVER.x, CLEARING_GRASS_COVER.y, surf.flags.x);
-        let meadow = wild_cleared * grassy * farmable * (1.0 - field_weight) * (1.0 - settled);
+        let meadow = wild_cleared * grassy * farmable * (1.0 - field_weight);
         c = mix(c, mix(surf.ground, PASTURE, MEADOW_GREEN), meadow * FIELD_STRENGTH);
     }
-    c *= 1.0 + grain * (0.16 * reduction + 0.78 * stands + 0.22 * field_weight);
-    // The clearing is the village's own ground: grass, as pasture is, where the land grows
-    // wood; in dry country its bare ground keeps the land's own mottle (the field and the
-    // canopy are already gone above), so a desert clearing doesn't read as a flat rectangle
-    // (the Giza plateau, 2026-12-08). Never field or forest.
+    // The clearing is the village's own ground, never field or forest (both are gone above).
+    // It is grass, as pasture is, only as far as it took trees or a field away, where the land
+    // grows wood: on open grass or in dry country it keeps the land's own colour, and
+    // everywhere the ground's mottle and grain, so it doesn't read as a flat lawn of a
+    // rectangle (the Giza plateau, 2026-12-08; the Malagasy highlands, 2026-12-16).
     if settled > 0.0 {
         let grassy = smoothstep(CLEARING_GRASS_COVER.x, CLEARING_GRASS_COVER.y, surf.flags.x);
-        let green = mix(surf.ground, PASTURE, 0.7);
-        c = mix(c, green, settled * grassy * FIELD_STRENGTH);
+        let removed = smoothstep(0.0, CLEARING_REMOVED_FULL, max(canopy_cleared, field_cleared));
+        let tone = dot(c, LUMA) / max(dot(surf.ground, LUMA), 0.02);
+        let green = mix(c, PASTURE * tone, 0.7);
+        c = mix(c, green, grassy * removed * FIELD_STRENGTH);
     }
+    c *= 1.0 + grain * (0.16 * reduction + 0.78 * stands + 0.22 * field_weight);
     // A city's built-over ground: its roofscape (city fabric), outside the settlements' own
     // clearings, whose houses stand there themselves, and off a verge: a skyline's open ground
     // (Central Park), whose edge the land use's built cells straddle, is grass to its edge.

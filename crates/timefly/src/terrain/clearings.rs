@@ -55,6 +55,10 @@ pub const CLEARING_EDGE_M: f32 = 6.0;
 pub const CLEARING_FADE_M: f32 = 4.0;
 /// The edge's wobble (m; the shader's `CLEARING_WOBBLE_M`).
 pub const CLEARING_WOBBLE_M: f32 = 2.5;
+/// A village clearing's corner radius (m; at most half its shorter side; the shader's
+/// `CLEARING_ROUND_M`): its edge follows the houses rather than ruling a rectangle, and
+/// [`CLEARING_MARGIN_M`] still clears a fade's width past the houses' own corners.
+pub const CLEARING_ROUND_M: f32 = 12.0;
 /// The farthest (m) a landmark's clearing edge wanders (the shader's `CLEARING_SWING_M`).
 pub const CLEARING_SWING_M: f32 = 90.0;
 
@@ -328,7 +332,15 @@ pub fn cleared_at(slots: &[PatchInstance], x: f32, z: f32) -> f32 {
         let (c, s) = (f32::from_bits(rect.cells[0]), f32::from_bits(rect.cells[1]));
         let (dx, dz) = (x - rect.morph[0], z - rect.morph[1]);
         let (u, v) = (dx * c - dz * s, dx * s + dz * c);
-        let out = (u.abs() - rect.morph[2]).max(v.abs() - rect.morph[3]);
+        let (hu, hv) = (rect.morph[2], rect.morph[3]);
+        let out = if rect.cells[2] == 0 && rect.cells[3] == 0 {
+            // A village's clearing: its corners rounded (`terrain.wesl`'s `CLEARING_ROUND_M`).
+            let round = CLEARING_ROUND_M.min(0.5 * hu.min(hv));
+            let (ou, ov) = (u.abs() - hu + round, v.abs() - hv + round);
+            ou.max(0.0).hypot(ov.max(0.0)) + ou.max(ov).min(0.0) - round
+        } else {
+            (u.abs() - hu).max(v.abs() - hv)
+        };
         cleared = cleared.max(clearing_fade(out));
     }
     cleared
@@ -449,6 +461,19 @@ mod tests {
         assert_eq!(cleared_at(&none, -61_000.0, -59_000.0), 0.0);
     }
 
+    /// A village's clearing rounds its corners: the middle of a side clears in full as far
+    /// in as its corner would on a ruled rectangle, but the corner itself thins out.
+    #[test]
+    fn a_villages_clearing_rounds_its_corners() {
+        let centre = [0.0, 0.0];
+        let slots = clearing_slots(&[rect(0.0, 0.0, 60.0, 30.0, 0.0)], centre);
+        assert_eq!(cleared_at(&slots, 55.0, 0.0), 1.0);
+        assert_eq!(cleared_at(&slots, 0.0, 25.0), 1.0);
+        let corner = cleared_at(&slots, 55.0, 25.0);
+        assert!(corner > 0.2 && corner < 0.8, "corner {corner}");
+        assert_eq!(cleared_at(&slots, 59.0, 29.0), 0.0);
+    }
+
     /// The shader reads the section where it is written, with the same fade and a wobble the
     /// buckets' edge allowance holds.
     #[test]
@@ -475,6 +500,7 @@ mod tests {
         for (name, v) in [
             ("CLEARING_FADE_M", CLEARING_FADE_M),
             ("CLEARING_WOBBLE_M", CLEARING_WOBBLE_M),
+            ("CLEARING_ROUND_M", CLEARING_ROUND_M),
         ] {
             let line = format!("const {name}: f32 = {v:?};");
             assert!(src.contains(&line), "terrain.wesl lacks `{line}`");
