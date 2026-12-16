@@ -413,7 +413,7 @@ by the controller).
 
 #### The two-level deep path on the real bake (finding 4)
 
-`cargo test --release -p timefly_core --test real_bake_region modern_path_on_the_real_bake -- --ignored --nocapture`
+`MODERN_PATH_TIMES=1 cargo test --release -p timefly_worldgen --test real_bake_region modern_path_on_the_real_bake -- --ignored --nocapture`
 (single-threaded generation, then land/sea against the globe's reference where
 |reference| > 150 m, about 8,300–12,900 checks per region):
 

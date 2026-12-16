@@ -957,8 +957,10 @@ with `cargo test --locked -p timefly --lib -- --ignored --exact downloads::tests
   Vulkan and checks that all seven comparisons ran and passed.
 - **Real-data tests** are `#[ignore]`d tests that read the full bake. `tools/dev/real-data-tests.sh`
   keeps the list of which ones CI runs, and CI's `real-data` job bakes (with caching) and runs them:
-  the core suite in two shards balanced by the script's cost table, and the rivers' older courses
-  (its `RIVER_HISTORY`) only on pushes to main and on PRs that touch river-drawing code or data.
+  the core suite in two shards balanced by the script's cost table (tests that build the same
+  continental passes, its `SHARE` units, stay on one shard, since a test process builds each pass
+  once), and the rivers' older courses (its `RIVER_HISTORY`) only on pushes to main and on PRs that
+  touch river-drawing code or data.
 - **Bake tool tests** run `pytest` over `tools/bake/tests` and `packaging` in required PR CI and the Linux package workflow. Both fetch the pinned city and Natural Earth inputs for the table reproducibility tests.
 - **Examples** in `crates/timefly/examples/` render review images: `globe_shot`, `region_tour`,
   `ui_tour`, `plant_sheet` and `coastline_diagnostic`. `town_draws` counts the draw calls a dense

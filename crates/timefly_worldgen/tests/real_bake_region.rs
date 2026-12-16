@@ -316,9 +316,13 @@ fn covered_land_fallback_survey() {
 
 /// The two-level deep path over the real bake at every standard snapshot on it (50 ka, 100 ka,
 /// 1 Ma), near its oldest end (2 Ma) and at Panama's 3 Ma (past the path: the field is the
-/// reference there): generation time per region, and land/sea against the globe's reference
-/// (plus the region's sliver rule) wherever the reference is clearly land or sea
-/// (|elevation| > 150 m), across each inner field and apron. Fails on any sign miss.
+/// reference there): land/sea against the globe's reference (plus the region's sliver rule)
+/// wherever the reference is clearly land or sea (|elevation| > 150 m), across each inner field
+/// and apron. Fails on any sign miss.
+///
+/// The check reads the coarse field alone, so only one region per age (a different one at each)
+/// is generated, as a smoke test, with its time; `MODERN_PATH_TIMES=1` generates and times all
+/// 55 (about 400 CPU-seconds, so not in CI).
 ///
 /// The 55 cases (5 ages x 11 regions) are independent, so they run on every core; each region
 /// still generates on one thread, and the report prints in the original order.
@@ -335,12 +339,15 @@ fn modern_path_on_the_real_bake() {
         .into_iter()
         .map(|age| ModernPathAge::new(&b, &globe, age))
         .collect();
-    let cases: Vec<(&ModernPathAge, &str, f64, f64)> = ages
+    let time_all = std::env::var_os("MODERN_PATH_TIMES").is_some();
+    let cases: Vec<(&ModernPathAge, &str, f64, f64, bool)> = ages
         .iter()
-        .flat_map(|a| {
+        .enumerate()
+        .flat_map(|(i, a)| {
             MODERN_PATH_REGIONS
                 .iter()
-                .map(move |&(n, lat, lon)| (a, n, lat, lon))
+                .enumerate()
+                .map(move |(j, &(n, lat, lon))| (a, n, lat, lon, time_all || j == i))
         })
         .collect();
     let results: Vec<Mutex<Option<(String, usize)>>> =
@@ -354,10 +361,10 @@ fn modern_path_on_the_real_bake() {
             scope.spawn(|| {
                 loop {
                     let i = next.fetch_add(1, Ordering::Relaxed);
-                    let Some(&(a, name, lat, lon)) = cases.get(i) else {
+                    let Some(&(a, name, lat, lon, generate)) = cases.get(i) else {
                         break;
                     };
-                    let out = modern_path_case(&b, a, &overview, name, lat, lon);
+                    let out = modern_path_case(&b, a, &overview, name, lat, lon, generate);
                     *results[i].lock().unwrap() = Some(out);
                 }
             });
@@ -420,6 +427,7 @@ impl ModernPathAge {
 }
 
 /// One region of [`modern_path_on_the_real_bake`] at one age: its report and its sign misses.
+/// With `generate`, the region is also generated (a smoke test) and its time reported.
 fn modern_path_case(
     b: &Bake,
     at: &ModernPathAge,
@@ -427,6 +435,7 @@ fn modern_path_case(
     name: &str,
     lat: f64,
     lon: f64,
+    generate: bool,
 ) -> (String, usize) {
     use timefly_core::globe::shell_surface_m;
     use timefly_core::region::coarse::SnapshotField;
@@ -459,13 +468,15 @@ fn modern_path_case(
     let SnapshotField::Deep(df) = &field else {
         panic!("{age} Ma is a deep bracket")
     };
-    let spec = RegionSpec {
-        seed: 0x7F1E_0002,
-        ..RegionSpec::new(centre, YearsBp::from_myr(age), 0)
-    };
-    let t0 = std::time::Instant::now();
-    let grid = RegionGenerator::new(spec, &field, None).finish();
-    let secs = t0.elapsed().as_secs_f64();
+    let generated = generate.then(|| {
+        let spec = RegionSpec {
+            seed: 0x7F1E_0002,
+            ..RegionSpec::new(centre, YearsBp::from_myr(age), 0)
+        };
+        let t0 = std::time::Instant::now();
+        let grid = RegionGenerator::new(spec, &field, None).finish();
+        (t0.elapsed().as_secs_f64(), grid)
+    });
     let sample = |e: usize, d: RenderDir| {
         let mut s = cube_rg(grids[sampling.endpoints[e].frame].as_ref().unwrap(), d);
         if sampling.endpoints[e].frame == bridge {
@@ -504,13 +515,17 @@ fn modern_path_case(
     let low = |f: &timefly_worldgen::generate::Field| {
         f.elevation_m().iter().copied().fold(f32::MAX, f32::min)
     };
+    let made = match &generated {
+        Some((secs, grid)) => format!(
+            "generated in {secs:.2} s on one thread (other cases ran alongside), inner min {:.0} m",
+            low(&grid.inner)
+        ),
+        None => "not generated".to_string(),
+    };
     let mut report = format!(
-        "{age} Ma {name}: {:.2} s on one thread (other cases ran alongside), {} tiles; \
-         {checked} off-node checks, {} sign misses; inner min {:.0} m",
-        secs,
+        "{age} Ma {name}: {} tiles; {checked} off-node checks, {} sign misses; {made}",
         tiles.len(),
         misses.len(),
-        low(&grid.inner)
     );
     for m in misses.iter().take(5) {
         report += &format!(
@@ -1609,12 +1624,31 @@ fn region_grid_with_water(
 }
 
 /// Small recorded towns must produce districts on their own terrain, including riverine
-/// Djenné-Djeno, the hillfort of Bibracte and the site of Pompeii before the eruption.
+/// Djenné-Djeno, the hillfort of Bibracte and the site of Pompeii before the eruption. Split by
+/// continent so CI's shards can spread the regions (about 3 s each).
+fn ancient_towns_build_at_their_sites(towns: &[(&str, f64, f64, i32)]) {
+    use timefly_core::settlement::city::{fabric, footprint};
+    for &(name, lat, lon, year) in towns {
+        let (grid, frame, _) = climate_region_grid(lat, lon, YearsBp::of_year(year).0, None);
+        let footprints = footprint::region_footprints(&grid);
+        let fp = footprints.iter().find(|fp| fp.name == name).expect(name);
+        let (x, z) = frame
+            .basis()
+            .dir_to_local(RenderDir(fp.frame.center))
+            .unwrap();
+        assert!(x.hypot(z) < 150.0, "{name} centre: {x}, {z}");
+        assert!(
+            !fabric::districts(fp).is_empty(),
+            "no buildable ground in {name} at {year}"
+        );
+    }
+}
+
+/// [`ancient_towns_build_at_their_sites`] in Europe and Asia.
 #[test]
 #[ignore = "needs the real bake and tiles under assets/"]
-fn ancient_towns_build_at_their_archaeological_sites() {
-    use timefly_core::settlement::city::{fabric, footprint};
-    for (name, lat, lon, year) in [
+fn ancient_towns_build_at_their_archaeological_sites_in_eurasia() {
+    ancient_towns_build_at_their_sites(&[
         ("Maidanetske", 48.8072, 30.6849, -3749),
         ("Bibracte", 46.923, 4.039, -49),
         ("Byzantion", 41.0125, 28.982, -656),
@@ -1622,21 +1656,21 @@ fn ancient_towns_build_at_their_archaeological_sites() {
         ("Constantinople", 41.00527, 28.97694, 330),
         ("Pompeii", 40.7504, 14.4868, 26),
         ("Viroconium", 52.6743, -2.644, 250),
-        ("Pacbitun", 17.092, -88.995, 800),
-        ("Pusilhá", 16.1129, -89.1948, 750),
-        ("Sayil", 20.1783, -89.6522, 900),
-        ("Djenné-Djeno", 13.8903, -4.5404, 800),
         ("Taosi", 35.8906, 111.49717, -2049),
         ("Shimao", 38.5657, 110.3252, -1999),
         ("Liangzhu", 30.39556, 119.99083, -2799),
-        ("Kerma", 19.6005, 30.40976, -1699),
         ("Sisupalgarh", 20.22916, 85.84948, 100),
         ("Koh Ker", 13.78306, 104.53722, 928),
-        ("Pampa Grande", -6.76256, -79.47396, 675),
-        ("Galindo", -8.07044, -78.90687, 750),
-        ("Huacas de Moche", -8.132, -78.994, 600),
-        ("Huari", -13.06137, -74.19403, 800),
-        ("Copán", 14.8384, -89.1415, 750),
+    ]);
+}
+
+/// [`ancient_towns_build_at_their_sites`] in Africa, Roman Egypt and North Africa included.
+#[test]
+#[ignore = "needs the real bake and tiles under assets/"]
+fn ancient_towns_build_at_their_archaeological_sites_in_africa() {
+    ancient_towns_build_at_their_sites(&[
+        ("Djenné-Djeno", 13.8903, -4.5404, 800),
+        ("Kerma", 19.6005, 30.40976, -1699),
         ("Diospolis Inferior", 31.25861, 31.57139, 200),
         ("Heracleopolis Parva", 30.982139, 32.167572, 200),
         ("Heroonpolis", 30.553048, 32.099207, 200),
@@ -1652,20 +1686,23 @@ fn ancient_towns_build_at_their_archaeological_sites() {
         ("Ammaedara", 35.565382, 8.455266, 200),
         ("Hippo Regius", 36.881305, 7.747415, 200),
         ("Thamugadi", 35.485017, 6.468525, 200),
-    ] {
-        let (grid, frame, _) = climate_region_grid(lat, lon, YearsBp::of_year(year).0, None);
-        let footprints = footprint::region_footprints(&grid);
-        let fp = footprints.iter().find(|fp| fp.name == name).expect(name);
-        let (x, z) = frame
-            .basis()
-            .dir_to_local(RenderDir(fp.frame.center))
-            .unwrap();
-        assert!(x.hypot(z) < 150.0, "{name} centre: {x}, {z}");
-        assert!(
-            !fabric::districts(fp).is_empty(),
-            "no buildable ground in {name} at {year}"
-        );
-    }
+    ]);
+}
+
+/// [`ancient_towns_build_at_their_sites`] in the Americas.
+#[test]
+#[ignore = "needs the real bake and tiles under assets/"]
+fn ancient_towns_build_at_their_archaeological_sites_in_the_americas() {
+    ancient_towns_build_at_their_sites(&[
+        ("Pacbitun", 17.092, -88.995, 800),
+        ("Pusilhá", 16.1129, -89.1948, 750),
+        ("Sayil", 20.1783, -89.6522, 900),
+        ("Pampa Grande", -6.76256, -79.47396, 675),
+        ("Galindo", -8.07044, -78.90687, 750),
+        ("Huacas de Moche", -8.132, -78.994, 600),
+        ("Huari", -13.06137, -74.19403, 800),
+        ("Copán", 14.8384, -89.1415, 750),
+    ]);
 }
 
 /// The Jordan Valley lies below sea level. Jericho’s sites and the modern satellite
@@ -1731,57 +1768,13 @@ fn jericho_moves_between_the_tell_wadi_qelt_and_the_modern_oasis() {
     }
 }
 
-/// Recorded districts follow the occupied historical centre and the modern satellite frame.
-#[test]
-#[ignore = "needs the real bake and tiles under assets/"]
-fn metro_chronology_places_districts_at_the_occupied_site() {
+/// Recorded districts follow the occupied historical centre and the modern satellite frame:
+/// each `(name, lat, lon, year, expected)` has a footprint of that name in its region exactly
+/// when `expected`, centred on the place, with districts. Split by area so CI's shards can spread
+/// the regions (about 3 s each).
+fn metro_chronology_places_districts(places: &[(&str, f64, f64, i32, bool)]) {
     use timefly_core::settlement::city::{fabric, footprint};
-
-    for (name, lat, lon, year, expected) in [
-        ("Brasilia", -15.77972, -47.92972, 1929, false),
-        ("Brasilia", -15.77972, -47.92972, 1991, true),
-        ("Brasilia", -15.77972, -47.92972, 2026, true),
-        ("Shanghai", 31.225, 121.49, -419, false),
-        ("City Song", 34.367, 115.599, -419, true),
-        ("Shanghai", 31.225, 121.49, 1526, true),
-        ("Hyderabad", 17.3614, 78.4744, 1526, false),
-        ("Golkonda", 17.38299, 78.402, 1526, true),
-        ("Hyderabad", 17.3614, 78.4744, 1776, true),
-        ("Halab", 36.19942, 37.16284, -999, true),
-        ("Beroia", 36.19942, 37.16284, 26, true),
-        ("Aleppo", 36.19942, 37.16284, 1300, true),
-        ("Damascus", 33.511612, 36.309102, -799, true),
-        ("Damascus", 33.511612, 36.309102, 26, true),
-        ("Jerusalem", 31.7732, 35.2352, -585, true),
-        ("Jerusalem", 31.77668, 35.23416, 70, true),
-        ("Aelia Capitolina", 31.77668, 35.23416, 150, true),
-        ("Jerusalem", 31.77668, 35.23416, 1538, true),
-        ("Waset", 25.699, 32.642, -1339, true),
-        ("Aksum", 14.1318, 38.7186, 390, true),
-        ("Yucu Dzaa", 16.133, -97.609, 1450, true),
-        ("Mālaqa", 36.721, -4.4178, 940, true),
-        ("Berytus", 33.8969, 35.5037, 390, true),
-        ("Berytus", 33.8969, 35.5037, 551, false),
-        ("Beirut", 33.8969, 35.5052, 1929, true),
-        ("Beirut", 33.88894, 35.49442, 1991, true),
-        ("Beirut", 33.88894, 35.49442, 2026, true),
-        ("Philippopolis", 42.1449, 24.7517, 250, true),
-        ("Philippopolis", 42.1496, 24.7521, 1301, true),
-        ("Filibe", 42.1471, 24.7484, 1433, true),
-        ("Plovdiv", 42.1471, 24.7484, 1929, true),
-        ("Timbuktu", 16.77348, -3.00742, 1353, true),
-        ("Timbuktu", 16.77348, -3.00742, 1850, true),
-        ("Marakanda", 39.66667, 66.98333, 26, true),
-        ("Samarkand", 39.66667, 66.98333, 1220, true),
-        ("Samarkand", 39.6547, 66.9758, 1221, true),
-        ("Chittagong", 22.3355, 91.843, 1526, false),
-        ("Chittagong", 22.3384, 91.83168, 1869, true),
-        ("Chittagong", 22.3384, 91.83168, 1991, true),
-        ("Tashkent", 41.3246, 69.2372, 1026, false),
-        ("Tashkent", 41.3238, 69.2373, 1526, false),
-        ("Tashkent", 41.3238, 69.2373, 1776, true),
-        ("Tashkent", 41.26465, 69.21627, 2026, true),
-    ] {
+    for &(name, lat, lon, year, expected) in places {
         let (grid, frame, _) = climate_region_grid(lat, lon, YearsBp::of_year(year).0, None);
         let footprints = footprint::region_footprints(&grid);
         let mut matches = footprints.iter().filter(|fp| fp.name == name);
@@ -1797,7 +1790,80 @@ fn metro_chronology_places_districts_at_the_occupied_site() {
             assert!(!fabric::districts(fp).is_empty(), "{name} in {year}");
         }
     }
-    // A closed Iskar Gorge on the coarse lattice used to flood the Roman centre.
+}
+
+/// [`metro_chronology_places_districts`] in the Americas, China and South Asia.
+#[test]
+#[ignore = "needs the real bake and tiles under assets/"]
+fn metro_chronology_places_districts_at_the_occupied_site_in_the_americas_and_asia() {
+    metro_chronology_places_districts(&[
+        ("Brasilia", -15.77972, -47.92972, 1929, false),
+        ("Brasilia", -15.77972, -47.92972, 1991, true),
+        ("Brasilia", -15.77972, -47.92972, 2026, true),
+        ("Shanghai", 31.225, 121.49, -419, false),
+        ("City Song", 34.367, 115.599, -419, true),
+        ("Shanghai", 31.225, 121.49, 1526, true),
+        ("Hyderabad", 17.3614, 78.4744, 1526, false),
+        ("Golkonda", 17.38299, 78.402, 1526, true),
+        ("Hyderabad", 17.3614, 78.4744, 1776, true),
+        ("Yucu Dzaa", 16.133, -97.609, 1450, true),
+        ("Chittagong", 22.3355, 91.843, 1526, false),
+        ("Chittagong", 22.3384, 91.83168, 1869, true),
+        ("Chittagong", 22.3384, 91.83168, 1991, true),
+    ]);
+}
+
+/// [`metro_chronology_places_districts`] in the Levant.
+#[test]
+#[ignore = "needs the real bake and tiles under assets/"]
+fn metro_chronology_places_districts_at_the_occupied_site_in_the_levant() {
+    metro_chronology_places_districts(&[
+        ("Halab", 36.19942, 37.16284, -999, true),
+        ("Beroia", 36.19942, 37.16284, 26, true),
+        ("Aleppo", 36.19942, 37.16284, 1300, true),
+        ("Damascus", 33.511612, 36.309102, -799, true),
+        ("Damascus", 33.511612, 36.309102, 26, true),
+        ("Jerusalem", 31.7732, 35.2352, -585, true),
+        ("Jerusalem", 31.77668, 35.23416, 70, true),
+        ("Aelia Capitolina", 31.77668, 35.23416, 150, true),
+        ("Jerusalem", 31.77668, 35.23416, 1538, true),
+        ("Berytus", 33.8969, 35.5037, 390, true),
+        ("Berytus", 33.8969, 35.5037, 551, false),
+        ("Beirut", 33.8969, 35.5052, 1929, true),
+        ("Beirut", 33.88894, 35.49442, 1991, true),
+        ("Beirut", 33.88894, 35.49442, 2026, true),
+    ]);
+}
+
+/// [`metro_chronology_places_districts`] in Africa, Europe and Central Asia.
+#[test]
+#[ignore = "needs the real bake and tiles under assets/"]
+fn metro_chronology_places_districts_at_the_occupied_site_elsewhere() {
+    metro_chronology_places_districts(&[
+        ("Waset", 25.699, 32.642, -1339, true),
+        ("Aksum", 14.1318, 38.7186, 390, true),
+        ("Mālaqa", 36.721, -4.4178, 940, true),
+        ("Philippopolis", 42.1449, 24.7517, 250, true),
+        ("Philippopolis", 42.1496, 24.7521, 1301, true),
+        ("Filibe", 42.1471, 24.7484, 1433, true),
+        ("Plovdiv", 42.1471, 24.7484, 1929, true),
+        ("Timbuktu", 16.77348, -3.00742, 1353, true),
+        ("Timbuktu", 16.77348, -3.00742, 1850, true),
+        ("Marakanda", 39.66667, 66.98333, 26, true),
+        ("Samarkand", 39.66667, 66.98333, 1220, true),
+        ("Samarkand", 39.6547, 66.9758, 1221, true),
+        ("Tashkent", 41.3246, 69.2372, 1026, false),
+        ("Tashkent", 41.3238, 69.2373, 1526, false),
+        ("Tashkent", 41.3238, 69.2373, 1776, true),
+        ("Tashkent", 41.26465, 69.21627, 2026, true),
+    ]);
+}
+
+/// A closed Iskar Gorge on the coarse lattice used to flood Roman Serdica's centre (Sofia).
+#[test]
+#[ignore = "needs the real bake and tiles under assets/"]
+fn serdica_stands_dry_above_the_iskar_gorge() {
+    use timefly_core::settlement::city::{fabric, footprint};
     let age = YearsBp::of_year(250);
     with_real_region(42.697, 23.322, age.myr(), |hydro, field, spec| {
         use timefly_worldgen::generate::RegionPrep;
@@ -3060,18 +3126,23 @@ fn river_fit_survey() {
 /// The continental pass at `ka` on the real overview and Beyer's bracketing grids, as the game
 /// runs it: anchored to today's lake map under Beyer's 0 ka grid, or not.
 fn past_pass(ka: f64, anchored: bool) -> timefly_core::hydrology::EraHydrology {
+    use std::collections::HashMap;
+    use std::sync::Mutex;
     use timefly_core::hydrology::EraHydrology;
-    // The river and vessel tests repeatedly build these two continental passes. Clone the
-    // finished pass for each caller so each test starts with empty region and inlet caches.
-    static TODAY: OnceLock<EraHydrology> = OnceLock::new();
-    static CENTURY_AGO: OnceLock<EraHydrology> = OnceLock::new();
-    match (ka, anchored) {
-        (0.0, true) => TODAY.get_or_init(|| build_past_pass(0.0, true)).clone(),
-        (0.1, true) => CENTURY_AGO
-            .get_or_init(|| build_past_pass(0.1, true))
-            .clone(),
-        _ => build_past_pass(ka, anchored),
-    }
+    type Built = Arc<OnceLock<EraHydrology>>;
+    // Many tests build the same passes (the 1776 stop's six times in the core suite, 2026-12-16;
+    // about 11 s each, about 16 MB kept), so each is built once per process: a second caller
+    // waits for the first one's build. Clone the finished pass for each caller so each test
+    // starts with empty region and inlet caches.
+    static BUILT: OnceLock<Mutex<HashMap<(u64, bool), Built>>> = OnceLock::new();
+    let slot: Built = BUILT
+        .get_or_init(Default::default)
+        .lock()
+        .unwrap()
+        .entry((ka.to_bits(), anchored))
+        .or_default()
+        .clone();
+    slot.get_or_init(|| build_past_pass(ka, anchored)).clone()
 }
 
 fn build_past_pass(ka: f64, anchored: bool) -> timefly_core::hydrology::EraHydrology {
@@ -4718,9 +4789,14 @@ fn bioko_has_one_shoreline() {
     });
 }
 
-/// M5 Task 21 (coverage cases): every vessel table entry has a supported case, the youngest stop
-/// of its era at which its water holds a route on the era's continental pass (river, lane or
-/// lake), and an exclusion case, the stops just outside its era, at which it sails nowhere.
+/// M5 Task 21 (coverage cases): every vessel table entry has a supported case, a stop of its era
+/// at which its water holds a route on the era's continental pass (river, lane or lake), and an
+/// exclusion case, the stops just outside its era, at which it sails nowhere.
+///
+/// The supported cases build as few passes as they can (about 11 s each): each pass is at the
+/// stop inside the most unsettled entries' eras (the youngest of a tie), and an entry whose water
+/// holds no route there tries its era's other stops. Ten passes cover the table's 214 entries
+/// (2026-12-16), where youngest-stop-first took fifteen.
 #[test]
 #[ignore = "needs the real bake"]
 fn every_vessel_sails_its_water_in_its_era_and_not_outside_it() {
@@ -4753,32 +4829,46 @@ fn every_vessel_sails_its_water_in_its_era_and_not_outside_it() {
             }
         }
     }
-    // Supported: youngest stop first, each pass built once.
-    let mut left: Vec<usize> = (0..vessels.len()).collect();
-    let mut found = Vec::new();
+    // Supported: each entry's era stops not yet tried; a pass at the stop most of them share.
     let mut ordered = stops.clone();
     ordered.sort_by(|a, b| a.0.total_cmp(&b.0));
-    for stop in ordered {
-        let here: Vec<usize> = left
+    let mut untried: Vec<Vec<YearsBp>> = vessels
+        .iter()
+        .map(|v| ordered.iter().copied().filter(|a| v.in_era(*a)).collect())
+        .collect();
+    let mut left: Vec<usize> = (0..vessels.len()).collect();
+    let mut found = Vec::new();
+    let mut passes = 0;
+    // The youngest stop with the most entries still to settle (`max_by_key` keeps the last
+    // maximum, so scan oldest first).
+    let next_stop = |left: &[usize], untried: &[Vec<YearsBp>]| {
+        ordered
             .iter()
+            .rev()
             .copied()
-            .filter(|&k| vessels[k].in_era(stop))
-            .collect();
-        if here.is_empty() {
-            continue;
-        }
+            .map(|a| (a, left.iter().filter(|&&k| untried[k].contains(&a)).count()))
+            .filter(|&(_, n)| n > 0)
+            .max_by_key(|&(_, n)| n)
+            .map(|(a, _)| a)
+    };
+    while let Some(stop) = next_stop(&left, &untried) {
         let h = past_pass(stop.0 / 1000.0, true);
-        for k in here {
+        passes += 1;
+        for k in left.clone() {
+            if !untried[k].contains(&stop) {
+                continue;
+            }
+            untried[k].retain(|a| *a != stop);
             if water_at(&vessels[k], &h).is_ok() {
                 found.push((k, stop));
                 left.retain(|&j| j != k);
             }
         }
-        if left.is_empty() {
-            break;
-        }
     }
-    println!("{} entries sail at a stop of their era", found.len());
+    println!(
+        "{} entries sail at a stop of their era ({passes} passes)",
+        found.len()
+    );
     for k in left {
         failed.push(format!(
             "{}: its water holds no route at any stop of its era",
