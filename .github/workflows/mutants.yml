@@ -4,6 +4,14 @@
 # the mutants into shards, the `shard` jobs run them in parallel (round-robin, so every shard
 # gets a mix of slow and fast files), and `summary` adds up the outcomes on the run page.
 #
+# Sizing (2026-12-16, run 49703028589): the core had 34,851 mutants, and on the slower hosted
+# runners one takes about 225 s even two at a time, so a shard must hold at most about 70 to
+# finish inside the 345-minute job limit: 512 shards. GitHub allows 256 jobs per run, so a full
+# run is two dispatches, `from` 0 `to` 256 and then `from` 256 `to` 512. `max-parallel` keeps
+# the run to 10 runners, leaving the rest of the account's 20 to PR checks; a full run takes
+# about a week. A shard that timed out or lost its runner can be run again alone (`from` N,
+# `to` N + 1) with the same `shards`.
+#
 # Each shard uploads its `mutants.out` (caught, missed, timeout and unviable lists and the logs)
 # as an artifact. The summary lists every missed mutant: kill it with a property or example
 # test, or, when no input can tell it apart, exclude it in `.cargo/mutants.toml` with why.
@@ -13,8 +21,14 @@ on:
   workflow_dispatch:
     inputs:
       shards:
-        description: "Shards (each must finish within the 6 h job limit; 80 take about 3 h each)"
-        default: "80"
+        description: "Shards in the whole run (512 keeps each under about 70 mutants, 4.5 h)"
+        default: "512"
+      from:
+        description: "First shard this dispatch runs (0-based)"
+        default: "0"
+      to:
+        description: "One past the last shard this dispatch runs (at most 256 more than from)"
+        default: "256"
 
 permissions:
   contents: read
@@ -36,10 +50,17 @@ jobs:
       - id: plan
         env:
           N: ${{ inputs.shards }}
+          FROM: ${{ inputs.from }}
+          TO: ${{ inputs.to }}
         run: |
-          [[ $N =~ ^[1-9][0-9]*$ && $N -le 256 ]] || { echo "shards must be 1 to 256"; exit 1; }
+          for v in "$N" "$FROM" "$TO"; do
+            [[ $v =~ ^[0-9]+$ ]] || { echo "shards, from and to must be whole numbers"; exit 1; }
+          done
+          (( N >= 1 && N <= 4096 )) || { echo "shards must be 1 to 4096"; exit 1; }
+          (( FROM < TO && TO <= N )) || { echo "need from < to <= shards"; exit 1; }
+          (( TO - FROM <= 256 )) || { echo "at most 256 shards per dispatch (GitHub's job limit)"; exit 1; }
           echo "count=$N" >> "$GITHUB_OUTPUT"
-          echo "shards=$(jq -cn --argjson n "$N" '[range($n)]')" >> "$GITHUB_OUTPUT"
+          echo "shards=$(jq -cn --argjson a "$FROM" --argjson b "$TO" '[range($a; $b)]')" >> "$GITHUB_OUTPUT"
 
   shard:
     needs: plan
@@ -47,6 +68,8 @@ jobs:
     timeout-minutes: 345
     strategy:
       fail-fast: false
+      # Ten at a time, so PR checks keep runners (the account runs 20 jobs at once).
+      max-parallel: 10
       matrix:
         shard: ${{ fromJSON(needs.plan.outputs.shards) }}
     steps:
@@ -93,6 +116,8 @@ jobs:
       - name: Score on the run page
         env:
           SHARDS: ${{ needs.plan.outputs.count }}
+          FROM: ${{ inputs.from }}
+          TO: ${{ inputs.to }}
         run: |
           count() { cat shards/*/"$1".txt 2>/dev/null | wc -l; }
           caught=$(count caught); missed=$(count missed)
@@ -106,7 +131,7 @@ jobs:
             echo
             echo "| Shards reported | Caught | Missed | Unviable | Timeout | Score |"
             echo "|---|---|---|---|---|---|"
-            echo "| $reported of $SHARDS | $caught | $missed | $unviable | $timeout | $score |"
+            echo "| $reported of $((TO - FROM)) (shards $FROM to $((TO - 1)) of $SHARDS) | $caught | $missed | $unviable | $timeout | $score |"
             echo
             echo "Score is caught (timeouts included) divided by caught plus missed."
             if [[ -s missed.txt ]]; then
