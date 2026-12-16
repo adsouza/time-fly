@@ -172,6 +172,17 @@ pub const GALLERY_HALF_WIDTH_CAP_M: f32 = 100.0;
 /// [`GALLERY_HEAD_SHARE`] of themselves at a spring, so the green fringe tapers with the stream.
 pub const GALLERY_FULL_HALF_WIDTH_M: f32 = 3.0;
 pub const GALLERY_HEAD_SHARE: f32 = 0.25;
+/// A gallery strip's trees stand as a riverside wood, however open the land beyond: on the
+/// strip a tree cell keeps at least this many per hectare times the gallery
+/// ([`gallery_of`](super::place::gallery_of)) and the ground rules without the riparian byte,
+/// a broadleaf forest's density ([`MAPPED_TREE_PER_HA`](super::mix::MAPPED_TREE_PER_HA)).
+/// `terrain.wesl` paints the same wood: its canopy cover is at least `GALLERY_COVER` times the
+/// gallery.
+pub const GALLERY_TREE_PER_HA: f32 = 250.0;
+pub const GALLERY_COVER: f32 = 0.8;
+/// Trees keep half their height plus two metres clear of a river's edge, but beside a creek at
+/// most two metres plus this many times its half-width: alders and willows lean over a brook.
+pub const CREEK_CLEARANCE_PER_HALF_WIDTH: f32 = 2.0;
 
 /// Barrel cacti stand this high (m), whatever the cactus entry's range (ruling R9-2: drawn at
 /// saguaro height they read as giant eggs); an entry whose range is lower keeps it.

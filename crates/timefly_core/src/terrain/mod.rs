@@ -200,6 +200,16 @@ fn sample_water(grid: &RegionGrid, x_m: f64, z_m: f64, ground: f32) -> WaterSamp
     }
 }
 
+/// Whether any of the four taps of either field at local `(x, z)` is a river texel
+/// ([`Field::is_river`]). Where none is, [`blended_water`]'s ribbon there is standing water's or
+/// no river's (`+RIBBON_NONE_M` from every tap), so no river bank is near: a cheap test before
+/// reading the water itself.
+pub fn river_taps_near(grid: &RegionGrid, x_m: f64, z_m: f64) -> bool {
+    [&grid.inner, &grid.apron]
+        .into_iter()
+        .any(|f| taps(f, x_m, z_m).0.iter().any(|&i| f.is_river(i)))
+}
+
 /// Within a gorge's water ([`GroundFeature::gorge_water_at`](crate::region::ground_feature::GroundFeature::gorge_water_at)): its level over the drawn ground,
 /// in place of the fields' water, which the texels drew over the land before the gorge was
 /// cut. Running water is a river's channel ([`GORGE_RIBBON_M`] in from its edge) flowing down

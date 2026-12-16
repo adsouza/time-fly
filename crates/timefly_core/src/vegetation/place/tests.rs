@@ -657,13 +657,73 @@ fn a_gallery_thickens_the_trees_in_every_climate_and_widens_with_the_river() {
     assert!((creek - 1.0).abs() < 1e-3, "creek at 12 m: {creek}");
 }
 
+/// A savanna stream's gallery is a riverside wood (river heads: the bank trees matched the
+/// scrub): its full strip grows about [`GALLERY_TREE_PER_HA`] trees a hectare, many times the
+/// open land's, of the gallery's own kinds in the riparian green, while the land beyond keeps
+/// its own; and by a spring the trees stand within a few metres of the trickle.
+#[test]
+fn a_savanna_stream_keeps_a_riverside_wood_of_its_own_trees() {
+    use crate::vegetation::mix::{GALLERY_BIOME, gallery_trees};
+    use crate::vegetation::params::GALLERY_TREE_PER_HA;
+    let trees_of = |half_width_m: f32| -> Vec<Plant> {
+        let g = grid_with_river(BiomeClass::MonsoonSavanna, half_width_m);
+        let f = field_of(&g);
+        let step = class_tile_m(SizeClass::Tree);
+        (0..40)
+            .flat_map(|k| {
+                let rect = tile(-step / 2.0, step * f64::from(k), SizeClass::Tree);
+                place_tile(&f, SizeClass::Tree, rect)
+            })
+            .collect()
+    };
+    let wood = gallery_trees(VegetationEra::Modern, BiomeClass::MonsoonSavanna).expect("a wood");
+    let trees = trees_of(3.0);
+    let z_span = trees.iter().map(|p| p.local_m.z).fold(0.0f64, f64::max)
+        - trees.iter().map(|p| p.local_m.z).fold(f64::MAX, f64::min);
+    let (mut bank, mut own, mut beyond) = (0, 0, 0);
+    for p in &trees {
+        let x = p.local_m.x.abs();
+        if (8.0..21.0).contains(&x) {
+            bank += 1;
+            if p.biome == GALLERY_BIOME {
+                assert!(
+                    wood.iter().any(|e| e.kind == p.kind),
+                    "{:?} on the bank",
+                    p.kind
+                );
+                own += 1;
+            }
+        } else if (80.0..93.0).contains(&x) {
+            assert_eq!(p.biome, BiomeClass::MonsoonSavanna, "beyond at x {x}");
+            beyond += 1;
+        }
+    }
+    // Both banks, 13 m each, along the tiles' run.
+    let per_ha = bank as f64 / (2.0 * 13.0 * z_span / 1e4);
+    println!("bank {bank} ({per_ha:.0}/ha, {own} the wood's), beyond {beyond}, z span {z_span:.0}");
+    assert!(
+        per_ha > 0.6 * f64::from(GALLERY_TREE_PER_HA) && bank > 5 * beyond.max(1),
+        "bank {bank} ({per_ha:.0}/ha), beyond {beyond}"
+    );
+    assert!(
+        own * 10 > bank * 9,
+        "{own} of {bank} bank trees are the wood's"
+    );
+    // By a spring (half-width 0.4 m): trees within 1.5–6 m of the water's edge.
+    let near_head = trees_of(0.4)
+        .iter()
+        .filter(|p| (1.9..6.4).contains(&p.local_m.x.abs()))
+        .count();
+    assert!(near_head > 20, "{near_head} trees by the spring");
+}
+
 /// The terrain paint's gallery strip is the plants': the same reach, the same standing-water
 /// cut-off, and the fields and clearing give way to it as `clearing_factor` does.
 #[test]
 fn the_shader_paints_the_same_gallery() {
     use crate::vegetation::params::{
-        GALLERY_FULL_HALF_WIDTH_M, GALLERY_HALF_WIDTH_CAP_M, GALLERY_HEAD_SHARE, GALLERY_REACH_M,
-        GALLERY_REACH_PER_HALF_WIDTH, RIPARIAN_GAIN,
+        GALLERY_COVER, GALLERY_FULL_HALF_WIDTH_M, GALLERY_HALF_WIDTH_CAP_M, GALLERY_HEAD_SHARE,
+        GALLERY_REACH_M, GALLERY_REACH_PER_HALF_WIDTH, RIPARIAN_GAIN,
     };
     let wesl = include_str!("../../../../timefly/assets/shaders/terrain.wesl");
     for line in [
@@ -683,7 +743,9 @@ fn the_shader_paints_the_same_gallery() {
         "let share = clamp(w.z / GALLERY_FULL_HALF_WIDTH_M, GALLERY_HEAD_SHARE, 1.0);".to_string(),
         "let reach = GALLERY_REACH_M * share + vec2<f32>(out);".to_string(),
         "return (1.0 - smoothstep(reach.x, reach.y, -ribbon)) * inner;".to_string(),
-        "let cover = min(surf.flags.x * (1.0 + GALLERY_GAIN * gallery), 1.0)".to_string(),
+        format!("const GALLERY_COVER: f32 = {GALLERY_COVER:.1};"),
+        "let cover = max(min(surf.flags.x * (1.0 + GALLERY_GAIN * gallery), 1.0), GALLERY_COVER * gallery)"
+            .to_string(),
         "let field_margin = sea_margin * (1.0 - gallery) * (1.0 - smoothstep(0.075, 0.16, slope));"
             .to_string(),
         "let wild = 1.0 - clamp(lu.w, 0.0, 1.0) * (1.0 - gallery);".to_string(),
