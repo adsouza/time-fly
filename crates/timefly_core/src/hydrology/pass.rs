@@ -529,6 +529,19 @@ fn is_ice_sample(s: &NodeSample) -> bool {
     f64::from(s.ice) >= ICE_NODE_FRACTION
 }
 
+/// Frees what of the routing the river graph's build does not read before it is dropped
+/// whole: the pop order, the held, submerged and blocked nodes and the basins' node lists.
+/// [`receiver_of`] reads only each node's receiver, its basin and that basin's exit.
+fn drop_unread_routing(r: &mut Routed) {
+    r.order = Vec::new();
+    r.held = Vec::new();
+    r.submerged = Vec::new();
+    r.blocked = Vec::new();
+    for b in &mut r.basins {
+        b.nodes = Vec::new();
+    }
+}
+
 fn routed_bytes(r: &Routed) -> usize {
     let basins: usize = r
         .basins
@@ -842,12 +855,16 @@ impl HydroPrep {
                             self.biome_coast = coast;
                         }
                         let words = len.div_ceil(64) as usize;
-                        Stage::Rivers(routed, acc, 0, Vec::new(), vec![0u64; words])
+                        // Rivers are land: reserved for every land node, the list never grows
+                        // by doubling (a doubling holds both lists at once, at the pass's peak).
+                        let land = routed.ocean.iter().filter(|&&o| !o).count();
+                        let list = Vec::with_capacity(land);
+                        Stage::Rivers(routed, acc, 0, list, vec![0u64; words])
                     } else {
                         Stage::Walk(routed, coast, acc)
                     }
                 }
-                Stage::Rivers(routed, acc, next, mut list, mut ocean) => {
+                Stage::Rivers(mut routed, acc, next, mut list, mut ocean) => {
                     let end = next.saturating_add(left).min(len);
                     for i in next..end {
                         let iu = i as usize;
@@ -871,7 +888,9 @@ impl HydroPrep {
                     }
                     used += (end - next).max(1);
                     if end == len {
-                        let graph = GraphBuild::new(list).with_deltas(
+                        drop_unread_routing(&mut routed);
+                        let graph = GraphBuild::with_forks(
+                            list,
                             &acc.deltas,
                             |v| acc.q[v as usize],
                             |j| self.classify_receiver(&routed, &acc, j),

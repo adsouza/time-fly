@@ -282,6 +282,10 @@ pub mod harbours {
     }
 
     impl Harbour {
+        /// Inflates the box's distances now.
+        pub(crate) fn inflate(&self) {
+            self.distance();
+        }
         fn distance(&self) -> &Tiles {
             self.distance.get_or_init(|| {
                 let mut out = Vec::with_capacity(self.cols * self.rows);
@@ -477,6 +481,17 @@ pub mod harbours {
 /// which would cut a chain of keys running aslant at every step. It ends no rivers either,
 /// unless it gives a `river_mouth_m` ([`delta_water`]): a delta whose channels OpenStreetMap
 /// draws as tidal water.
+/// Inflates every harbour and island box now rather than at its first lookup. The continental
+/// pass reads nearly every box anyway; the web's region worker calls this before its first pass.
+pub fn inflate_boxes() {
+    for h in harbours::all() {
+        h.inflate();
+    }
+    for (_, h) in islands::all() {
+        h.inflate();
+    }
+}
+
 pub(crate) mod islands {
     use super::harbours::{Harbour, parse_boxes};
     use std::sync::OnceLock;

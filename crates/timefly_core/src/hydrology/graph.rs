@@ -241,11 +241,19 @@ fn outgoing(ids: &[u32], k: usize, down: Down) -> impl Iterator<Item = u32> + '_
 }
 
 impl GraphBuild {
+    #[cfg(any(test, feature = "test-tables"))]
     pub(crate) fn new(river_nodes: Vec<u32>) -> GraphBuild {
+        let mut build = Self::unreserved(river_nodes);
+        build.nodes.reserve_exact(build.river_nodes.len());
+        build
+    }
+
+    /// A build whose nodes are not sized yet.
+    fn unreserved(river_nodes: Vec<u32>) -> GraphBuild {
         GraphBuild {
             side: Default::default(),
             diverted: Default::default(),
-            nodes: Vec::with_capacity(river_nodes.len()),
+            nodes: Vec::new(),
             river_nodes,
             phase: BuildPhase::Nodes,
             next: 0,
@@ -299,6 +307,22 @@ impl GraphBuild {
             self.diverted.insert(i, diverted);
         }
         self
+    }
+
+    /// A build of `river_nodes` with [`GraphBuild::with_deltas`]'s forks, its nodes sized once
+    /// their arms are in the list. Sized for the list without them, the nodes grew by doubling at the
+    /// first arm: the old and new lists at once were the pass's peak, and the era's graph kept
+    /// the slack. `river_nodes` may have room to spare (the pass reserves for every land node).
+    pub(crate) fn with_forks(
+        river_nodes: Vec<u32>,
+        deltas: &super::delta::Deltas,
+        total: impl Fn(u32) -> f32,
+        classify: impl Fn(u32) -> Down,
+    ) -> Self {
+        let mut build = Self::unreserved(river_nodes).with_deltas(deltas, total, classify);
+        build.river_nodes.shrink_to_fit();
+        build.nodes.reserve_exact(build.river_nodes.len());
+        build
     }
 
     pub(crate) fn done(&self) -> bool {
