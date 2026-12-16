@@ -90,3 +90,42 @@ fn show(
         });
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::time::{Duration, Instant};
+
+    use super::*;
+
+    #[test]
+    fn a_key_shows_the_new_level_for_a_moment() {
+        let mut app = App::new();
+        let start = Instant::now();
+        app.insert_resource(Time::<Real>::new(start))
+            .init_resource::<ShownAt>()
+            .insert_resource(SoundSettings::default())
+            .add_systems(Update, show);
+        let text = app
+            .world_mut()
+            .spawn((SoundLevelText, Text::default()))
+            .id();
+        let root = app
+            .world_mut()
+            .spawn((SoundLevelRoot, Visibility::Hidden))
+            .id();
+        let visibility = |app: &App| *app.world().get::<Visibility>(root).unwrap();
+        // The launch's own settings show nothing.
+        app.update();
+        assert_eq!(visibility(&app), Visibility::Hidden);
+        app.world_mut().resource_mut::<SoundSettings>().muted = true;
+        app.update();
+        assert_eq!(visibility(&app), Visibility::Visible);
+        assert_eq!(app.world().get::<Text>(text).unwrap().0, "Sound off");
+        // Past its moment it hides again (the clock's first tick starts it).
+        let mut time = app.world_mut().resource_mut::<Time<Real>>();
+        time.update_with_instant(start);
+        time.update_with_instant(start + Duration::from_secs(5));
+        app.update();
+        assert_eq!(visibility(&app), Visibility::Hidden);
+    }
+}

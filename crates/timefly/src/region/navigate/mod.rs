@@ -746,6 +746,26 @@ impl NavWorld<'_> {
     }
 }
 
+/// The fly's velocity from its last position (none on a still frame, or past what placement
+/// moves it: a jump, not flight).
+fn measured_velocity(last: Option<Vec2>, xz: Vec2, dt_s: f32) -> Vec2 {
+    match last {
+        Some(last) if dt_s > 0.0 => Some((xz - last) / dt_s),
+        _ => None,
+    }
+    .filter(|v| v.length() <= PLACEMENT_MPS)
+    .unwrap_or(Vec2::ZERO)
+}
+
+/// When generation started, while the region is generating.
+fn generating_since(state: RegionState, since: Option<f64>, now_s: f64) -> Option<f64> {
+    match (state, since) {
+        (RegionState::Generating, None) => Some(now_s),
+        (RegionState::Generating, since) => since,
+        _ => None,
+    }
+}
+
 /// Gathers input, events and the region; decides with [`step_nav`]; applies the actions and
 /// the phase's view (which camera, the cloud, the caption).
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
@@ -815,12 +835,7 @@ fn navigate(
     let pending = world.pending.as_deref().and_then(|p| p.region.as_ref());
     // Navigation's rules run in f32: hops and fades need no finer than centimetres.
     let xz = p.xz().as_vec2();
-    let measured = match nav.last_fly_m {
-        Some(last) if dt_s > 0.0 => Some((xz - last) / dt_s),
-        _ => None,
-    }
-    .filter(|v| v.length() <= PLACEMENT_MPS)
-    .unwrap_or(Vec2::ZERO);
+    let measured = measured_velocity(nav.last_fly_m, xz, dt_s);
     // Held at the field's edge (`FlyControls::confined`), the fly does not move out of it: what
     // the player asks for counts there on that axis, so pressing out of the edge, straight or at
     // an angle (sliding along it), still starts a hop.
@@ -884,11 +899,7 @@ fn navigate(
             )
         }),
     };
-    nav.generating_since = match (state, nav.generating_since) {
-        (RegionState::Generating, None) => Some(now_s),
-        (RegionState::Generating, since) => since,
-        _ => None,
-    };
+    nav.generating_since = generating_since(state, nav.generating_since, now_s);
     // A region that appeared: entered (a hop's swap included, whose `RegionGenerated` came at
     // the preload) or changed snapshot.
     let appeared =
@@ -1102,6 +1113,40 @@ struct Ease {
     ground_m: f32,
 }
 
+/// Places the fly at the region's start, or where a resumed flight was saved (it comes out of
+/// the cloud there).
+fn place_at_start(flies: &mut Flies, region: Option<&ActiveRegion>, resume_fly: Option<FlyState>) {
+    if let Some(fly) = resume_fly {
+        *flies.placer.place_in_region() = fly;
+    } else if let Some(region) = region {
+        *flies.placer.place_in_region() = FlyState::start(&region.grid);
+    } else {
+        flies.placer.place_in_region();
+    }
+    flies.clearance.pending = true;
+    reset_fly_chase(flies);
+}
+
+/// Places the fly on the globe, heading along the surface, with the look and chase reset.
+fn place_on_globe(flies: &mut Flies, dir: RenderDir, heading: DVec3, altitude_km: f64) {
+    let dir = dir.0.normalize();
+    let tangent = heading - dir * dir.dot(heading);
+    let heading = tangent
+        .try_normalize()
+        .unwrap_or_else(|| GlobeFlight::start(0.0, 0.0).heading);
+    *flies.placer.place_on_globe() = GlobeFlight {
+        dir,
+        heading,
+        altitude_km,
+    };
+    if flies.look.offset_deg != 0.0 {
+        flies.look.offset_deg = 0.0;
+    }
+    if let Some(chase) = flies.globe_chase.as_mut() {
+        chase.reset();
+    }
+}
+
 /// Applies one action. `pending` is the neighbour ready for a hop's swap; `resume_fly`, a
 /// resumed flight's saved place in the region it enters ([`ResumeDescent::fly`]).
 #[instrument(level = "debug", skip_all, fields(?action))]
@@ -1134,18 +1179,7 @@ fn apply_action(
         NavAction::Leave | NavAction::CancelRequest => {
             out.left.write(RegionLeaveRequested);
         }
-        NavAction::PlaceAtStart => {
-            if let Some(fly) = resume_fly {
-                // A resumed flight comes out of the cloud where it was saved.
-                *flies.placer.place_in_region() = fly;
-            } else if let Some(region) = region {
-                *flies.placer.place_in_region() = FlyState::start(&region.grid);
-            } else {
-                flies.placer.place_in_region();
-            }
-            flies.clearance.pending = true;
-            reset_fly_chase(flies);
-        }
+        NavAction::PlaceAtStart => place_at_start(flies, region, resume_fly),
         NavAction::PlaceAfterChange { agl_m } => {
             if let Some(region) = region {
                 let ground = surface_m(&region.grid, 0.0, 0.0);
@@ -1178,24 +1212,7 @@ fn apply_action(
             dir,
             heading,
             altitude_km,
-        } => {
-            let dir = dir.0.normalize();
-            let tangent = heading - dir * dir.dot(heading);
-            let heading = tangent
-                .try_normalize()
-                .unwrap_or_else(|| GlobeFlight::start(0.0, 0.0).heading);
-            *flies.placer.place_on_globe() = GlobeFlight {
-                dir,
-                heading,
-                altitude_km,
-            };
-            if flies.look.offset_deg != 0.0 {
-                flies.look.offset_deg = 0.0;
-            }
-            if let Some(chase) = flies.globe_chase.as_mut() {
-                chase.reset();
-            }
-        }
+        } => place_on_globe(flies, dir, heading, altitude_km),
         NavAction::EaseFly { vertical_mps } => {
             let p = flies.placer.fly().pos_m;
             let y = (p.y + f64::from(vertical_mps * ease.dt_s))

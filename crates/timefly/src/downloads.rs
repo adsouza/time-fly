@@ -191,7 +191,17 @@ pub(crate) fn fetch(
     url: &str,
     size: u64,
 ) -> Result<Vec<u8>, AssetReaderError> {
-    let mut response = agent.get(url).call().map_err(io::Error::other)?;
+    let response = agent.get(url).call().map_err(io::Error::other)?;
+    read_response(response, url, size)
+}
+
+/// The body of `url`'s `response`, read up to one byte past its expected `size` (so a longer
+/// body shows as a mismatch), or why there is none.
+fn read_response(
+    mut response: ureq::http::Response<ureq::Body>,
+    url: &str,
+    size: u64,
+) -> Result<Vec<u8>, AssetReaderError> {
     match response.status().as_u16() {
         200 => Ok(response
             .body_mut()

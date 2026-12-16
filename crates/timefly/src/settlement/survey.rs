@@ -101,17 +101,8 @@ impl SurveyPacks<'_, '_> {
         for &(layer, i) in ids.iter() {
             let bundle = i / FRAMES_PER_PACK;
             let handle = cache.handles.entry((layer, bundle)).or_insert_with(|| {
-                let prefix = if cfg!(target_arch = "wasm32") {
-                    layer.web_prefix()
-                } else {
-                    ""
-                };
                 crate::asset_retry::SceneryLoad::new(
-                    server.load(format!(
-                        "{prefix}{}/{bundle}.{}",
-                        layer.directory(),
-                        if !layer.is_road() { "ohb" } else { "rds" }
-                    )),
+                    server.load(pack_path(layer, bundle)),
                     self.clock.elapsed_s,
                 )
             });
@@ -120,24 +111,7 @@ impl SurveyPacks<'_, '_> {
                 continue;
             }
             if let Some(pack) = handle.get(assets) {
-                if layer.is_road() || matches!(layer, Layer::ModernBuildings | Layer::OsmBuildings)
-                {
-                    for frame in &pack.0.0 {
-                        if frame.bounds.is_some_and(|b| {
-                            timefly_core::settlement::city::survey::frame_covers(
-                                &b, lat, lon, dy, year,
-                            )
-                        }) {
-                            if layer == Layer::ModernBuildings {
-                                inputs.modern.push(frame.clone());
-                            } else {
-                                inputs.frames.push((layer, frame.clone()));
-                            }
-                        }
-                    }
-                } else if let Some(frame) = pack.0.0.get(i % FRAMES_PER_PACK) {
-                    inputs.frames.push((layer, frame.clone()));
-                }
+                take_frames(&mut inputs, layer, i, &pack.0, (lat, lon, dy, year));
             }
         }
         if waiting {
@@ -146,6 +120,49 @@ impl SurveyPacks<'_, '_> {
         inputs.roads.collect_landings(source, key);
         inputs.approaches = super::roads::historical::routes(source, key, year);
         Some(inputs)
+    }
+}
+
+/// Where a layer's pack `bundle` is served from.
+fn pack_path(layer: Layer, bundle: usize) -> String {
+    let prefix = if cfg!(target_arch = "wasm32") {
+        layer.web_prefix()
+    } else {
+        ""
+    };
+    let extension = if layer.is_road() { "rds" } else { "ohb" };
+    format!("{prefix}{}/{bundle}.{extension}", layer.directory())
+}
+
+/// The frames of `pack` a tile reads: every frame covering the tile for roads and mapped
+/// buildings, otherwise the one frame `i` names.
+fn take_frames(
+    inputs: &mut Inputs,
+    layer: Layer,
+    i: usize,
+    pack: &timefly_settlement::survey::Pack,
+    at: (f64, f64, f64, f64),
+) {
+    if layer.is_road() || matches!(layer, Layer::ModernBuildings | Layer::OsmBuildings) {
+        take_covering(inputs, layer, pack, at);
+    } else if let Some(frame) = pack.0.get(i % FRAMES_PER_PACK) {
+        inputs.frames.push((layer, frame.clone()));
+    }
+}
+
+fn take_covering(
+    inputs: &mut Inputs,
+    layer: Layer,
+    pack: &timefly_settlement::survey::Pack,
+    (lat, lon, dy, year): (f64, f64, f64, f64),
+) {
+    let covers = |b| timefly_core::settlement::city::survey::frame_covers(&b, lat, lon, dy, year);
+    for frame in pack.0.iter().filter(|f| f.bounds.is_some_and(covers)) {
+        if layer == Layer::ModernBuildings {
+            inputs.modern.push(frame.clone());
+        } else {
+            inputs.frames.push((layer, frame.clone()));
+        }
     }
 }
 

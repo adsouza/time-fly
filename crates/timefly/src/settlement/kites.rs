@@ -136,7 +136,7 @@ pub(super) fn roofs(
     if !kites::might_overlap(lat, lon, 0.1, 0.2, age) {
         return Default::default();
     }
-    let mut cells = std::collections::BTreeMap::new();
+    let mut cells = TallestRoofs::new();
     for (index, b) in layout.buildings.iter().enumerate() {
         let Some(point) = assets.roofs[usize::from(b.mesh)] else {
             continue;
@@ -148,15 +148,24 @@ pub(super) fn roofs(
             continue;
         }
         let height = point.y * b.building.height_m;
-        let entry = cells.entry(cell).or_insert((height, index, point));
-        if height > entry.0 {
-            *entry = (height, index, point);
-        }
+        keep_tallest(&mut cells, cell, (height, index, point));
     }
     cells
         .into_values()
         .map(|(_, index, point)| (index, point))
         .collect()
+}
+
+/// A roof in each 400 m cell: the tallest (its height, building index and kite point), the
+/// first of equals.
+type TallestRoofs = std::collections::BTreeMap<(i32, i32), (f32, usize, Vec3)>;
+
+/// Keeps `roof` as its `cell`'s roof if it is the tallest there yet.
+fn keep_tallest(cells: &mut TallestRoofs, cell: (i32, i32), roof: (f32, usize, Vec3)) {
+    let entry = cells.entry(cell).or_insert(roof);
+    if roof.0 > entry.0 {
+        *entry = roof;
+    }
 }
 
 pub(super) fn launch(
@@ -215,6 +224,18 @@ pub(super) fn fly(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn each_cell_keeps_its_tallest_roof_the_first_of_equals() {
+        let mut cells = TallestRoofs::new();
+        keep_tallest(&mut cells, (0, 0), (10.0, 1, Vec3::X));
+        keep_tallest(&mut cells, (0, 0), (8.0, 2, Vec3::Y));
+        keep_tallest(&mut cells, (0, 0), (10.0, 3, Vec3::Z));
+        keep_tallest(&mut cells, (1, 0), (4.0, 4, Vec3::Y));
+        keep_tallest(&mut cells, (1, 0), (12.0, 5, Vec3::Z));
+        assert_eq!(cells[&(0, 0)], (10.0, 1, Vec3::X));
+        assert_eq!(cells[&(1, 0)], (12.0, 5, Vec3::Z));
+    }
     #[test]
     fn launch_points_land_on_roofs_instead_of_open_courtyards() {
         let forms = super::super::meshes::form_meshes();

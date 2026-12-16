@@ -146,4 +146,27 @@ mod tests {
         assert_eq!(of_kind(bamboo::GROVE), None);
         assert_eq!(of_kind(mangroves::INDEX), None);
     }
+
+    #[test]
+    fn every_living_and_fossil_voice_is_a_call_at_a_plausible_rate() {
+        let calls = |voices: Vec<Option<Voice>>| {
+            let called: Vec<Voice> = voices.into_iter().flatten().collect();
+            for v in &called {
+                assert!((0.5..=2.0).contains(&v.rate), "{v:?}");
+                assert!(v.level_db <= 0.0, "{v:?}");
+            }
+            called.len()
+        };
+        let living_calls = calls(modern::ALL.iter().map(|&a| living(a)).collect());
+        let fossil_calls = calls(cenozoic::ALL.iter().map(|&s| fossil(s)).collect());
+        // Penguins (their colony calls), peacocks, turtles, armadillos and anteaters are silent;
+        // so are the fossil beds' bones.
+        assert_eq!(living_calls, modern::ALL.len() - 5);
+        assert_eq!(fossil_calls, cenozoic::ALL.len() - 4);
+        assert_eq!(living(Animal::Penguin), None);
+        assert_eq!(fossil(Species::CatBones), None);
+        // Extinct giants call lower than their living relatives.
+        assert!(fossil(Species::Woolly).unwrap().rate < living(Animal::Elephant).unwrap().rate);
+        assert!(fossil(Species::CaveBear).unwrap().rate < living(Animal::Grizzly).unwrap().rate);
+    }
 }

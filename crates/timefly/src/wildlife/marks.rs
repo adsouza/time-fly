@@ -371,23 +371,7 @@ impl Marked<'_, '_> {
         );
         if let Some(sea) = &self.sea {
             for &(e, level) in sea.on(grid) {
-                let p = e.pose(elapsed);
-                let at = DVec3::new(p.position.x, level, p.position.y);
-                let yaw = (-p.heading.y).atan2(p.heading.x) as f32;
-                let look = aquatic::look(e.animal);
-                // Where the dash has faded for the animal, its shape shows under the water
-                // while it is down.
-                if let Some(shape) = aquatic::under(e.animal) {
-                    let shown = (1.0 - opacity(look, eye.distance(at)))
-                        * aquatic::submerged(e.animal, p.height);
-                    if shown > 0.01 {
-                        marks.push(Mark {
-                            under: Some(shown),
-                            ..Mark::on_water(at, shape, yaw)
-                        });
-                    }
-                }
-                marks.push(Mark::on_water(at, look, yaw));
+                push_animal(&mut marks, &e, level, eye, elapsed);
             }
         }
         if let Some(ships) = self
@@ -395,21 +379,52 @@ impl Marked<'_, '_> {
             .as_deref()
             .filter(|s| s.grid().is_some_and(|g| Arc::ptr_eq(g, grid)))
         {
-            let vessels = shipped_vessels();
-            for ship in &self.boats {
-                let Some(shown) = ships.shown().get(ship.route) else {
-                    continue;
-                };
-                let Some(look) = ship_look(shown.vessel) else {
-                    continue;
-                };
-                let pose = boat_pose(grid, &shown.path, &vessels[shown.vessel], ship, elapsed);
-                let at = pose.at_m.with_y(f64::from(pose.level_m));
-                marks.push(Mark::on_water(at, look, pose.yaw()));
-            }
+            self.push_boats(&mut marks, ships, grid, elapsed);
         }
         marks
     }
+
+    /// The marks of the boats on the region's routes.
+    fn push_boats(&self, marks: &mut Vec<Mark>, ships: &Ships, grid: &RegionGrid, elapsed: f64) {
+        let vessels = shipped_vessels();
+        for ship in &self.boats {
+            let Some(shown) = ships.shown().get(ship.route) else {
+                continue;
+            };
+            let Some(look) = ship_look(shown.vessel) else {
+                continue;
+            };
+            let pose = boat_pose(grid, &shown.path, &vessels[shown.vessel], ship, elapsed);
+            let at = pose.at_m.with_y(f64::from(pose.level_m));
+            marks.push(Mark::on_water(at, look, pose.yaw()));
+        }
+    }
+}
+
+/// The mark of a sea animal met in encounter `e` on water at `level` (m), seen from `eye`. Where
+/// the dash has faded for the animal, its shape shows under the water while it is down.
+fn push_animal(
+    marks: &mut Vec<Mark>,
+    e: &timefly_core::maritime::wildlife::Encounter,
+    level: f64,
+    eye: DVec3,
+    elapsed: f64,
+) {
+    let p = e.pose(elapsed);
+    let at = DVec3::new(p.position.x, level, p.position.y);
+    let yaw = (-p.heading.y).atan2(p.heading.x) as f32;
+    let look = aquatic::look(e.animal);
+    if let Some(shape) = aquatic::under(e.animal) {
+        let shown =
+            (1.0 - opacity(look, eye.distance(at))) * aquatic::submerged(e.animal, p.height);
+        if shown > 0.01 {
+            marks.push(Mark {
+                under: Some(shown),
+                ..Mark::on_water(at, shape, yaw)
+            });
+        }
+    }
+    marks.push(Mark::on_water(at, look, yaw));
 }
 
 /// Draws every mark for the region camera.
@@ -433,32 +448,47 @@ fn draw(
         .next()
         .map_or(REGION_SUN_DIRECTION, |t| -t.forward().as_vec3());
     for mark in marked.all(&view.grid, eye) {
-        let (spot, look, yaw) = (mark.at, mark.look, mark.yaw);
-        let (strokes, opacity) = match mark.level {
-            Some(level) => strokes(spot, eye, look, yaw, |_, _| level),
-            None => strokes(spot, eye, look, yaw, ground),
-        };
+        let (strokes, opacity) = mark_strokes(&mark, eye, &ground);
         if strokes.is_empty() {
             continue;
         }
-        let opacity = mark.under.unwrap_or(opacity);
-        let fade = |c: Srgba| c.with_alpha(c.alpha * opacity as f32);
+        let opacity = mark.under.unwrap_or(opacity) as f32;
+        let fade = |c: Srgba| c.with_alpha(c.alpha * opacity);
         if mark.under.is_none() {
-            let px = eye.distance(spot) * PX_DEG.to_radians().tan();
+            let px = eye.distance(mark.at) * PX_DEG.to_radians().tan();
             let away = shadow_offset(sun, px);
-            for &stroke in &strokes {
-                put(
-                    &mut shadows,
-                    &origin,
-                    eye_render,
-                    stroke.moved(away),
-                    fade(SHADOW),
-                );
-            }
+            let shadow = fade(SHADOW);
+            let moved = strokes.iter().map(|s| s.moved(away));
+            put_all(&mut shadows, (&origin, eye_render), moved, shadow);
         }
-        for &stroke in &strokes {
-            put(&mut gizmos, &origin, eye_render, stroke, fade(look.color));
-        }
+        let colour = fade(mark.look.color);
+        put_all(
+            &mut gizmos,
+            (&origin, eye_render),
+            strokes.into_iter(),
+            colour,
+        );
+    }
+}
+
+/// A mark's strokes and opacity, standing on its water level or on the drawn `ground`.
+fn mark_strokes(mark: &Mark, eye: DVec3, ground: &impl Fn(f64, f64) -> f64) -> (Vec<Stroke>, f64) {
+    let (spot, look, yaw) = (mark.at, mark.look, mark.yaw);
+    match mark.level {
+        Some(level) => strokes(spot, eye, look, yaw, |_, _| level),
+        None => strokes(spot, eye, look, yaw, ground),
+    }
+}
+
+/// Draws `strokes` in `color` for the eye at `eye_render`.
+fn put_all<G: GizmoConfigGroup>(
+    g: &mut Gizmos<G>,
+    (origin, eye_render): (&RenderOrigin, Vec3),
+    strokes: impl Iterator<Item = Stroke>,
+    color: Srgba,
+) {
+    for stroke in strokes {
+        put(g, origin, eye_render, stroke, color);
     }
 }
 

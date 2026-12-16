@@ -288,121 +288,13 @@ pub fn parse_launch_args<I: IntoIterator<Item = String>>(args: I) -> LaunchArgs 
     let mut parsed = LaunchArgs::default();
     let mut args = args.into_iter().peekable();
     while let Some(arg) = args.next() {
-        if arg == BENCH_FLAG {
-            parsed.scrub_bench = true;
+        if parsed.switch(&arg) || parsed.output_path(&arg) {
             continue;
         }
-        if arg == REGION_BENCH_FLAG {
-            parsed.region_bench = true;
-            continue;
-        }
-        if arg == JOURNEY_BENCH_FLAG {
-            parsed.journey_bench = true;
-            continue;
-        }
-        if arg == GLOBE_BENCH_FLAG {
-            parsed.globe_bench = true;
-            continue;
-        }
-        if arg == LOW_FLIGHT_BENCH_FLAG {
-            parsed.low_flight_bench = true;
-            continue;
-        }
-        if arg == KEEP_GOING_FLAG {
-            parsed.keep_going = true;
-            continue;
-        }
-        if arg == OFFSCREEN_FLAG {
-            parsed.offscreen = true;
-            parsed.background = true;
-            continue;
-        }
-        if arg == "--night" {
-            parsed.night = true;
-            continue;
-        }
-        if let Some(value) = arg.strip_prefix("--worker=") {
-            match value {
-                "0" => parsed.worker = Some(false),
-                "1" => parsed.worker = Some(true),
-                _ => parsed.unknown.push(arg),
-            }
-            continue;
-        }
-        if arg == NO_DUNES_FLAG {
-            parsed.no_dunes = true;
-            continue;
-        }
-        if arg == NEW_FLIGHT_FLAG {
-            parsed.new_flight = true;
-            continue;
-        }
-        if arg == CHECK_DATA_FLAG {
-            parsed.check_data = Some(DataCheck::default());
-            continue;
-        }
-        if arg == HYDRO_CHECK_FLAG {
-            parsed.hydro_check = Some(HydroCheck::default());
-            continue;
-        }
-        if arg == BAKE_RIDGED_FLAG {
-            parsed.bake_ridged_steps = Some(RidgedBake::default());
-            continue;
-        }
-        if let Some(out) = arg
-            .strip_prefix(BAKE_RIDGED_FLAG)
-            .and_then(|r| r.strip_prefix('='))
-        {
-            if out.is_empty() {
-                parsed.unknown.push(arg);
-            } else {
-                parsed.bake_ridged_steps = Some(RidgedBake {
-                    out: Some(out.to_string()),
-                });
-            }
-            continue;
-        }
-        if let Some(dir) = arg
-            .strip_prefix(HYDRO_CHECK_FLAG)
-            .and_then(|r| r.strip_prefix('='))
-        {
-            if dir.is_empty() {
-                parsed.unknown.push(arg);
-            } else {
-                parsed.hydro_check = Some(HydroCheck {
-                    out_dir: Some(dir.to_string()),
-                });
-            }
-            continue;
-        }
-        if let Some(dir) = arg
-            .strip_prefix(CHECK_DATA_FLAG)
-            .and_then(|r| r.strip_prefix('='))
-        {
-            if dir.is_empty() {
-                parsed.unknown.push(arg);
-            } else {
-                parsed.check_data = Some(DataCheck {
-                    dir: Some(dir.to_string()),
-                });
-            }
-            continue;
-        }
-        let Some(flag) = [
-            PROBE_FLAG,
-            NOISE_FLAG,
-            CONTROLS_FLAG,
-            AMBIENT_FLAG,
-            MAP_LANGUAGE_FLAG,
-            RENDER_SCALE_FLAG,
-            TARGET_FPS_FLAG,
-            WINDOW_FLAG,
-            ASYNC_THREADS_FLAG,
-            REGION_FLAG,
-            FROM_SHOT_FLAG,
-        ]
-        .into_iter()
-        .find(|f| arg == *f || arg.strip_prefix(f).is_some_and(|r| r.starts_with('='))) else {
+        let Some(flag) = VALUE_FLAGS
+            .into_iter()
+            .find(|f| arg == *f || arg.strip_prefix(f).is_some_and(|r| r.starts_with('=')))
+        else {
             parsed.unknown.push(arg);
             continue;
         };
@@ -410,30 +302,7 @@ pub fn parse_launch_args<I: IntoIterator<Item = String>>(args: I) -> LaunchArgs 
             Some(value) => Some(value.to_string()),
             None => args.next_if(|next| !next.starts_with("--")),
         };
-        let accepted = value.as_deref().is_some_and(|v| {
-            match flag {
-                PROBE_FLAG => ProbeMode::parse(v).map(|m| parsed.diagnostics_probe = Some(m)),
-                MAP_LANGUAGE_FLAG => (!v.is_empty()
-                    && v.len() <= 35
-                    && v.split('-').all(|part| {
-                        !part.is_empty() && part.bytes().all(|b| b.is_ascii_alphanumeric())
-                    }))
-                .then(|| parsed.map_language = Some(v.to_owned())),
-                NOISE_FLAG => NoiseMode::parse(v).map(|m| parsed.noise = m),
-                CONTROLS_FLAG => ControlScheme::parse(v).map(|c| parsed.controls = Some(c)),
-                AMBIENT_FLAG => parse_on_off(v).map(|on| parsed.ambient = Some(on)),
-                RENDER_SCALE_FLAG => {
-                    RenderScaleArg::parse(v).map(|s| parsed.render_scale = Some(s))
-                }
-                TARGET_FPS_FLAG => parse_fps(v).map(|f| parsed.target_fps = Some(f)),
-                ASYNC_THREADS_FLAG => parse_threads(v).map(|n| parsed.async_threads = Some(n)),
-                REGION_FLAG => parse_region(v).map(|r| parsed.region = Some(r)),
-                FROM_SHOT_FLAG => (!v.is_empty()).then(|| parsed.from_shot = Some(v.to_string())),
-                _ => parse_window_size(v).map(|s| parsed.window = Some(s)),
-            }
-            .is_some()
-        });
-        if !accepted {
+        if !value.as_deref().is_some_and(|v| parsed.set_value(flag, v)) {
             parsed.unknown.push(match value {
                 Some(value) => format!("{flag}={value}"),
                 None => arg,
@@ -441,6 +310,127 @@ pub fn parse_launch_args<I: IntoIterator<Item = String>>(args: I) -> LaunchArgs 
         }
     }
     parsed
+}
+
+/// The flags that take a value, as `--flag=value` or `--flag value`.
+const VALUE_FLAGS: [&str; 11] = [
+    PROBE_FLAG,
+    NOISE_FLAG,
+    CONTROLS_FLAG,
+    AMBIENT_FLAG,
+    MAP_LANGUAGE_FLAG,
+    RENDER_SCALE_FLAG,
+    TARGET_FPS_FLAG,
+    WINDOW_FLAG,
+    ASYNC_THREADS_FLAG,
+    REGION_FLAG,
+    FROM_SHOT_FLAG,
+];
+
+/// What an on-off flag sets.
+type Switch = fn(&mut LaunchArgs);
+
+/// The on-off flags, each with what it sets.
+const SWITCHES: [(&str, Switch); 14] = [
+    (BENCH_FLAG, |p| p.scrub_bench = true),
+    (REGION_BENCH_FLAG, |p| p.region_bench = true),
+    (JOURNEY_BENCH_FLAG, |p| p.journey_bench = true),
+    (GLOBE_BENCH_FLAG, |p| p.globe_bench = true),
+    (LOW_FLIGHT_BENCH_FLAG, |p| p.low_flight_bench = true),
+    (KEEP_GOING_FLAG, |p| p.keep_going = true),
+    (OFFSCREEN_FLAG, |p| {
+        p.offscreen = true;
+        p.background = true;
+    }),
+    ("--night", |p| p.night = true),
+    (NO_DUNES_FLAG, |p| p.no_dunes = true),
+    (NEW_FLIGHT_FLAG, |p| p.new_flight = true),
+    (CHECK_DATA_FLAG, |p| {
+        p.check_data = Some(DataCheck::default())
+    }),
+    (HYDRO_CHECK_FLAG, |p| {
+        p.hydro_check = Some(HydroCheck::default())
+    }),
+    (BAKE_RIDGED_FLAG, |p| {
+        p.bake_ridged_steps = Some(RidgedBake::default())
+    }),
+    ("--worker=0", |p| p.worker = Some(false)),
+];
+
+impl LaunchArgs {
+    /// Sets an on-off flag (or `--worker=0`/`--worker=1`); whether `arg` was one. A malformed
+    /// `--worker=` value is noted as unknown.
+    fn switch(&mut self, arg: &str) -> bool {
+        if let Some((_, set)) = SWITCHES.iter().find(|(flag, _)| *flag == arg) {
+            set(self);
+            return true;
+        }
+        let Some(value) = arg.strip_prefix("--worker=") else {
+            return false;
+        };
+        match value {
+            "1" => self.worker = Some(true),
+            _ => self.unknown.push(arg.to_owned()),
+        }
+        true
+    }
+
+    /// Sets a tool's output path (`--bake-ridged=out`, `--hydro-check=dir`,
+    /// `--check-data=dir`); whether `arg` was one. An empty path is noted as unknown.
+    fn output_path(&mut self, arg: &str) -> bool {
+        let path = |flag: &str| {
+            arg.strip_prefix(flag)
+                .and_then(|r| r.strip_prefix('='))
+                .map(str::to_string)
+        };
+        let set = if let Some(out) = path(BAKE_RIDGED_FLAG) {
+            (!out.is_empty()).then(|| {
+                self.bake_ridged_steps = Some(RidgedBake { out: Some(out) });
+            })
+        } else if let Some(dir) = path(HYDRO_CHECK_FLAG) {
+            (!dir.is_empty()).then(|| {
+                self.hydro_check = Some(HydroCheck { out_dir: Some(dir) });
+            })
+        } else if let Some(dir) = path(CHECK_DATA_FLAG) {
+            (!dir.is_empty()).then(|| {
+                self.check_data = Some(DataCheck { dir: Some(dir) });
+            })
+        } else {
+            return false;
+        };
+        if set.is_none() {
+            self.unknown.push(arg.to_owned());
+        }
+        true
+    }
+
+    /// Sets the value `v` of `flag` (one of [`VALUE_FLAGS`]); whether it was a valid one.
+    fn set_value(&mut self, flag: &str, v: &str) -> bool {
+        match flag {
+            PROBE_FLAG => ProbeMode::parse(v).map(|m| self.diagnostics_probe = Some(m)),
+            MAP_LANGUAGE_FLAG => {
+                valid_language_tag(v).then(|| self.map_language = Some(v.to_owned()))
+            }
+            NOISE_FLAG => NoiseMode::parse(v).map(|m| self.noise = m),
+            CONTROLS_FLAG => ControlScheme::parse(v).map(|c| self.controls = Some(c)),
+            AMBIENT_FLAG => parse_on_off(v).map(|on| self.ambient = Some(on)),
+            RENDER_SCALE_FLAG => RenderScaleArg::parse(v).map(|s| self.render_scale = Some(s)),
+            TARGET_FPS_FLAG => parse_fps(v).map(|f| self.target_fps = Some(f)),
+            ASYNC_THREADS_FLAG => parse_threads(v).map(|n| self.async_threads = Some(n)),
+            REGION_FLAG => parse_region(v).map(|r| self.region = Some(r)),
+            FROM_SHOT_FLAG => (!v.is_empty()).then(|| self.from_shot = Some(v.to_string())),
+            _ => parse_window_size(v).map(|s| self.window = Some(s)),
+        }
+        .is_some()
+    }
+}
+
+/// A BCP 47-like language tag: alphanumeric parts joined by `-`, at most 35 bytes.
+fn valid_language_tag(v: &str) -> bool {
+    !v.is_empty()
+        && v.len() <= 35
+        && v.split('-')
+            .all(|part| !part.is_empty() && part.bytes().all(|b| b.is_ascii_alphanumeric()))
 }
 
 /// Builds [`LaunchArgs`] from a web URL query string (`location.search`, with or without the

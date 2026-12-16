@@ -298,4 +298,18 @@ mod tests {
         let dinosaur = Voice::pitched(Cue::Bellow, 0.6);
         assert!(dinosaur.reach_m() > croc.reach_m());
     }
+
+    #[test]
+    fn every_cue_carries_as_far_as_its_kind_of_source() {
+        for cue in Cue::ALL {
+            let reach = cue.reach_m();
+            assert!((25.0..=8000.0).contains(&reach), "{cue:?}: {reach} m");
+        }
+        // A bird's song is close; an engine carries; an eruption most of all.
+        assert!(Cue::Songbird.reach_m() < Cue::Trumpet.reach_m());
+        assert!(Cue::Trumpet.reach_m() < Cue::JetEngine.reach_m());
+        assert!(Cue::JetEngine.reach_m() < Cue::VolcanoBlast.reach_m());
+        assert_eq!(Cue::Spit.reach_m(), 25.0);
+        assert_eq!(Cue::SteamTrain.reach_m(), 700.0);
+    }
 }
