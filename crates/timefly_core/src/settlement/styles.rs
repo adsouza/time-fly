@@ -307,6 +307,7 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("sahel", METRO_FROM, true, Style::Metro),
     ("western-sahel", METRO_FROM, true, Style::Metro),
     ("nilo-saharan", METRO_FROM, true, Style::Metro),
+    ("steppes", METRO_FROM, true, Style::Metro),
     ("southern-cone", METRO_FROM, true, Style::Metro),
     ("isthmus", METRO_FROM, true, Style::Metro),
     ("sierra-nevada", METRO_FROM, true, Style::Metro),
@@ -347,6 +348,7 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("sahel", 76.0, true, Style::Modern),
     ("western-sahel", 76.0, true, Style::Modern),
     ("nilo-saharan", 76.0, true, Style::Modern),
+    ("steppes", 76.0, true, Style::Modern),
     ("southern-cone", 76.0, true, Style::Modern),
     ("isthmus", 76.0, true, Style::Modern),
     ("sierra-nevada", 76.0, true, Style::Modern),
@@ -401,18 +403,38 @@ pub const REGION_DEFAULT_STYLES: &[(&str, Style)] = &[
     ("central-africa", Style::Homesteads),
     ("southern-africa", Style::Homesteads),
     ("nilo-saharan", Style::Tell),
+    ("steppes", Style::Ring),
+    ("northern-eurasia", Style::Ring),
 ];
 
-/// The [`REGION_DEFAULT_STYLES`] style of the first of `holding` that has one.
-fn region_default(regions: &Regions, holding: &[RegionId]) -> Option<Style> {
+/// The [`REGION_DEFAULT_STYLES`] style of the first of `holding` that has one, at (`lat`,
+/// `lon`) and `age`: the steppe's and the taiga's camps become street villages and wooden
+/// towns where and when houses were built there ([`super::steppe::style_for`]).
+fn region_default(
+    regions: &Regions,
+    holding: &[RegionId],
+    lat: f64,
+    lon: f64,
+    age: YearsBp,
+) -> Option<Style> {
     holding.iter().find_map(|&r| {
         let id = &regions.get(r).id;
         REGION_DEFAULT_STYLES
             .iter()
             .find(|&&(rid, _)| rid == id)
-            .map(|&(_, s)| s)
+            .map(|&(rid, s)| {
+                if STEPPE_DEFAULTS.contains(&rid) {
+                    super::steppe::style_for(s, lat, lon, age)
+                } else {
+                    s
+                }
+            })
     })
 }
+
+/// The regions whose default ([`REGION_DEFAULT_STYLES`]) yields to houses where they were
+/// built ([`super::steppe`]).
+const STEPPE_DEFAULTS: &[&str] = &["steppes", "northern-eurasia"];
 
 /// The style of the culture named `name` ([`Style::Grid`] for one not listed).
 pub fn style_for_culture(name: &str) -> Style {
@@ -690,7 +712,7 @@ pub fn style_at(geo: GeoDir, age: YearsBp, tier: Tier) -> Style {
             })
     });
     let style = if style == Style::Grid {
-        region_default(regions, &holding).unwrap_or(style)
+        region_default(regions, &holding, lat, lon, age).unwrap_or(style)
     } else {
         style
     };

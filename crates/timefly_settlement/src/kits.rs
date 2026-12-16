@@ -1045,6 +1045,40 @@ mod tests {
         );
     }
 
+    /// The steppe's and Russia's families: gabled log or whitewashed houses, iron that reads
+    /// grey, no courtyard blocks.
+    #[test]
+    fn russia_builds_log_and_whitewashed_houses() {
+        use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_SHELTER};
+        use timefly_core::settlement::steppe::{IZBA_FAMILY, KHATA_FAMILY};
+        let t = shipped_kits();
+        let family = |id| t.family(t.kits.for_family(id));
+        let mesh =
+            |id, form| crate::meshes::MESHES[usize::from(family(id).mesh(form, Climate::Cold))];
+        for id in [IZBA_FAMILY, KHATA_FAMILY] {
+            assert_eq!(family(id).id, id);
+            assert_eq!(mesh(id, FORM_SHELTER), "gabled_house", "{id}");
+            assert_eq!(mesh(id, FORM_COURTYARD_HOUSE), "house", "{id}");
+            let iron = family(id).material(MATERIAL_BAKED_BRICK);
+            assert_eq!(iron.roof, Surface::RoofTile);
+            let grey = crate::textures::mean_linear(Surface::RoofTile, iron.roof_tint);
+            let srgb = |c: f32| 255.0 * bevy_color::Color::linear_rgb(c, c, c).to_srgba().red;
+            let rgb = [srgb(grey.x), srgb(grey.y), srgb(grey.z)];
+            assert!(
+                rgb.iter().all(|&c| (c - rgb[0]).abs() < 12.0),
+                "{id} {rgb:?}"
+            );
+        }
+        assert_eq!(
+            family(IZBA_FAMILY).material(MATERIAL_REED).wall,
+            Surface::Timber
+        );
+        assert_eq!(
+            family(KHATA_FAMILY).material(MATERIAL_REED).wall,
+            Surface::Whitewash
+        );
+    }
+
     /// Every family the coverage table names is built (Task 17 complete).
     #[test]
     fn every_coverage_family_is_built() {

@@ -45,6 +45,7 @@ pub mod recorded;
 pub mod sites;
 pub mod south_asia;
 pub mod southeast_asia;
+pub mod steppe;
 pub mod styles;
 pub mod temple_town;
 
