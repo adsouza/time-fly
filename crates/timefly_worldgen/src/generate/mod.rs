@@ -641,30 +641,8 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
                 return self.phase == Phase::Done;
             }
             match self.phase {
-                Phase::Plan(i) => {
-                    let used = self.lattices[i].plan(&self.basis, *budget);
-                    *budget -= used;
-                    used_any |= used > 0;
-                    if self.lattices[i].planned() {
-                        self.phase = if i + 1 < self.lattices.len() {
-                            Phase::Plan(i + 1)
-                        } else {
-                            Phase::Fill(0)
-                        };
-                    }
-                }
-                Phase::Fill(i) => {
-                    let used = self.lattices[i].fill(self.field, *budget);
-                    *budget -= used;
-                    used_any |= used > 0;
-                    if self.lattices[i].filled() {
-                        self.phase = if i + 1 < self.lattices.len() {
-                            Phase::Fill(i + 1)
-                        } else {
-                            Phase::Lakes
-                        };
-                    }
-                }
+                Phase::Plan(i) => self.plan_step(i, budget, &mut used_any),
+                Phase::Fill(i) => self.fill_step(i, budget, &mut used_any),
                 Phase::Lakes => {
                     if self.lakes_step(budget, &mut used_any) {
                         self.phase = Phase::Rivers(0);
@@ -688,22 +666,7 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
                         };
                     }
                 }
-                Phase::Mask => {
-                    let res = self.spec.apron_res;
-                    let total = (res * res) as usize;
-                    while *budget > 0 && self.coast.len() < total {
-                        let k = self.coast.len() as u32;
-                        let (x, z) = local_of(res, APRON_SIZE_M, k / res, k % res);
-                        let dir = self.basis.local_to_dir(x, z);
-                        let land = self.lattices[0].elevation(self.field, dir) > 0.0;
-                        self.coast.push(if land { f32::INFINITY } else { 0.0 });
-                        *budget -= 1;
-                        used_any = true;
-                    }
-                    if self.coast.len() == total {
-                        self.phase = Phase::Chamfer;
-                    }
-                }
+                Phase::Mask => self.mask_step(budget, &mut used_any),
                 Phase::Chamfer => {
                     if used_any {
                         return false;
@@ -717,6 +680,55 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
             }
         }
         self.phase == Phase::Done
+    }
+
+    /// Plan lattice `i`'s nodes within `budget`, moving on to the next lattice (then to filling)
+    /// once it is planned.
+    fn plan_step(&mut self, i: usize, budget: &mut u32, used_any: &mut bool) {
+        let used = self.lattices[i].plan(&self.basis, *budget);
+        *budget -= used;
+        *used_any |= used > 0;
+        if self.lattices[i].planned() {
+            self.phase = if i + 1 < self.lattices.len() {
+                Phase::Plan(i + 1)
+            } else {
+                Phase::Fill(0)
+            };
+        }
+    }
+
+    /// Fill lattice `i`'s heights within `budget`, moving on to the next lattice (then to the
+    /// lakes) once it is filled.
+    fn fill_step(&mut self, i: usize, budget: &mut u32, used_any: &mut bool) {
+        let used = self.lattices[i].fill(self.field, *budget);
+        *budget -= used;
+        *used_any |= used > 0;
+        if self.lattices[i].filled() {
+            self.phase = if i + 1 < self.lattices.len() {
+                Phase::Fill(i + 1)
+            } else {
+                Phase::Lakes
+            };
+        }
+    }
+
+    /// Mark the apron's texels land (infinite distance) or sea (0) within `budget`, moving on
+    /// to the chamfer once every texel is marked.
+    fn mask_step(&mut self, budget: &mut u32, used_any: &mut bool) {
+        let res = self.spec.apron_res;
+        let total = (res * res) as usize;
+        while *budget > 0 && self.coast.len() < total {
+            let k = self.coast.len() as u32;
+            let (x, z) = local_of(res, APRON_SIZE_M, k / res, k % res);
+            let dir = self.basis.local_to_dir(x, z);
+            let land = self.lattices[0].elevation(self.field, dir) > 0.0;
+            self.coast.push(if land { f32::INFINITY } else { 0.0 });
+            *budget -= 1;
+            *used_any = true;
+        }
+        if self.coast.len() == total {
+            self.phase = Phase::Chamfer;
+        }
     }
 
     /// The lakes near the inner square checked against the fine ground, one lake per unit of
@@ -1484,6 +1496,38 @@ impl Carved {
     }
 }
 
+/// A texel being sampled ([`Sampler::texel`]): where, at what spacing, and its DEM ground.
+struct TexelAt {
+    kind: FieldKind,
+    dir: RenderDir,
+    texel_m: f64,
+    h0: f64,
+    below_sea: bool,
+    year_ce: f64,
+}
+
+/// A texel's ground before any river's carve, and whether it is a beach the sea plane runs
+/// on beneath.
+struct Ground {
+    m: f64,
+    beach: bool,
+}
+
+/// Surveyed water over ground just above what it floods: lowered part of the way, so the
+/// flooding fades out over a band of heights rather than stepping at one.
+fn surveyed_water_bed(at: &TexelAt, channel_m: f64, carved: &mut Carved, ground: &mut Ground) {
+    let top =
+        channel_m + SURVEY_HILL_M - timefly_core::hydrology::coastmask::SURVEYED_CHANNEL_GROUND_M;
+    let keep = smoothstep(channel_m, top, at.h0);
+    let lowered = ground.m.min(survey_bed_m(at.dir, at.year_ce));
+    // Start with the DEM's own gradient. Blending directly from a flat
+    // bed to the full hill over 10 m amplified slopes into cliffs.
+    let rise = at.h0 - channel_m;
+    let beach = (lowered + rise).min(ground.m);
+    ground.m = beach + (ground.m - beach) * keep;
+    carved.h = carved.h.min(ground.m);
+}
+
 impl<F: CoarseField> Sampler<'_, F> {
     /// The coarse value and the four coastline corners at a direction.
     fn coarse_and_corners(&self, kind: FieldKind, dir: RenderDir) -> (Coarse, [f64; 4]) {
@@ -1735,11 +1779,7 @@ impl<F: CoarseField> Sampler<'_, F> {
     /// The texel at a direction: its terrain and its water.
     fn texel(&self, kind: FieldKind, era_dir: RenderDir) -> (Carved, Water) {
         let dir = RenderDir(era_dir.0.normalize());
-        let layer = self.layers[kind.index()];
         let (coarse, h0, below_sea, stamp) = self.terrain(kind, dir);
-        // The ground before any river's carve.
-        let mut ground = h0;
-        let mut beach = false;
         let mut carved = Carved {
             volcanic: stamp
                 .as_ref()
@@ -1763,231 +1803,317 @@ impl<F: CoarseField> Sampler<'_, F> {
             } else {
                 timefly_core::hydrology::params::NO_WATER_DROP_M
             };
-            return (
-                carved,
-                Water {
-                    level_m: if s.sea.is_some() {
-                        0.
-                    } else {
-                        s.lake.unwrap_or(h0 - drop) as f32
-                    },
-                    river: RIVER_NONE,
-                },
-            );
+            let level_m = if s.sea.is_some() {
+                0.
+            } else {
+                s.lake.unwrap_or(h0 - drop) as f32
+            };
+            let water = Water {
+                level_m,
+                river: RIVER_NONE,
+            };
+            return (carved, water);
         }
+        // The ground before any river's carve, and whether it is a beach under the sea plane.
+        let mut ground = Ground {
+            m: h0,
+            beach: false,
+        };
         if let Some(hydro) = self.hydro {
-            let year_ce = self.snapshot.calendar_year();
-            let level = |l: u16| self.lake_level(hydro, l);
-            // A harbour box that draws its lakes holds all the standing water here: the
-            // hydrology's lakes, three arc-minute lumps, are not drawn.
-            let harbour_lakes = hydro.data_lakes && {
-                let (lat, lon) = geo_to_latlon(render_to_geo(dir));
-                timefly_core::hydrology::coastmask::harbours::draws_lakes(lat, lon)
+            let at = TexelAt {
+                kind,
+                dir,
+                texel_m: self.layers[kind.index()].texel_m,
+                h0,
+                below_sea,
+                year_ce: self.snapshot.calendar_year(),
             };
-            carved.lake = hydro
-                .lake_tap_at_levels(dir, level)
-                .filter(|_| !harbour_lakes);
-            // A harbour's water joined across this texel, where it would meet only at a corner.
-            let bridged = hydro.data_lakes
-                && !below_sea
-                && timefly_core::hydrology::coastmask::harbour_bridge(dir, year_ce, |dx, dz| {
-                    self.grid_neighbour(dir, layer.texel_m, dx, dz)
-                });
-            let surveyed =
-                bridged || timefly_core::hydrology::coastmask::surveyed_water(dir, year_ce);
-            let correction = if hydro.data_lakes {
-                timefly_core::hydrology::coastmask::water_if(surveyed, below_sea, || {
-                    self.field.coast_shift_m(dir, self.sea_level_anomaly_m)
-                })
-            } else {
-                None
-            };
-            let correction = if (below_sea || correction == Some(true))
-                && ice_holds_land(h0, carved.coarse.ice)
-            {
-                Some(false)
-            } else {
-                correction
-            };
-            carved.sea = correction.unwrap_or(below_sea)
-                && (water::ocean_near(hydro, dir)
-                    || (self.paleo_coast()
-                        && h0 < 0.0
-                        && water::submerged_inlet(hydro, dir, |d| self.terrain(kind, d).1))
-                    || (hydro.data_lakes
-                        && h0 < timefly_core::hydrology::coastmask::channel_ground_m(dir)
-                        && water::surveyed_inlet(hydro, dir, surveyed)
-                        && self.survey_holds_if(dir, surveyed)));
-            let mut h1 = water::lake_bed_m(h0, carved.lake.as_ref());
-            // Past a lake's reach its water spreads over lower ground, and is dammed where the
-            // spread ends: ground above its level there, and no water.
-            if carved.lake.is_none() && !harbour_lakes {
-                match water::lake_spread(hydro, dir, h1, layer.texel_m, level) {
-                    water::Spread::Dry => {}
-                    water::Spread::Lake(tap) => carved.lake = Some(tap),
-                    water::Spread::Dam(tap) => h1 = water::dam_m(h1, &tap),
-                }
-            }
-            // A reservoir lake's surveyed shore beside a landmark (Abu Simbel's promontory, the
-            // High Dam's neck), or a natural lake's round its islands (the Thousand Islands,
-            // Toronto's): its water where the survey holds it, even past the lake's reach.
-            // It wins over a lower lake's tap there (a pool in the old river's valley).
-            if hydro.data_lakes
-                && !harbour_lakes
-                && let Some(tap) = water::reservoir_water(hydro, dir, level, year_ce)
-                && carved.lake.is_none_or(|t| t.level_m < tap.level_m)
-            {
-                carved.lake = Some(tap);
-            }
-            if let Some(tap) = carved.lake.filter(|_| hydro.data_lakes) {
-                h1 = water::reservoir_shore_m(dir, h0, h1, &tap, year_ce);
-            }
-            ground = h1;
-            let (h, hit) = match &self.rivers[kind.index()] {
-                Some(rivers) => {
-                    let t = rivers.texel(dir, h1, layer.texel_m);
-                    // A river can cross standing water other than its own outlet.
-                    // Keep the submerged lake or sea bed when grading the channel.
-                    (
-                        if carved.submerges(h1) {
-                            h1.min(t.h_m)
-                        } else {
-                            t.h_m
-                        },
-                        t.hit,
-                    )
-                }
-                None => (h1, None),
-            };
-            carved.h = if h.is_finite() { h } else { -1.0 };
-            carved.hit = hit;
-            if at_estuary(hydro, &carved, year_ce) {
-                carved.sea = true;
-                ground = ground.min(survey_bed_m(dir, year_ce));
-                carved.h = carved.h.min(ground);
-            }
-            // Apply the same height limit on both sides of a DEM corner sign change.
-            // Otherwise all-positive cells are flooded even on hills while neighbouring
-            // mixed cells stay dry, cutting a rectangular channel behind the coast.
-            let surveyed_water =
-                carved.sea && hydro.data_lakes && self.survey_holds_if(dir, surveyed);
-            let channel_m = timefly_core::hydrology::coastmask::channel_ground_m(dir);
-            let surveyed_sea = surveyed_water && h0 < channel_m;
-            if surveyed_sea {
-                // A wide river may also be a hole in the land polygon. Keep its
-                // carved channel through the estuary; lay down a shallow bed
-                // where only the mapped tidal water covers the sampled ground.
-                // Only where the survey overrode the DEM (ground it reads as land) and the
-                // river stands above the sea. Where both read sea the river has reached the sea:
-                // its last segment runs on to the lattice's ocean node, and it drew a channel
-                // across the sea floor (2026-12-04: the Indus 16 km past its delta's coast). A
-                // river below the sea is the sea's water too (dashes off Bangladesh's coast),
-                // and so is one within ESTUARY_RIVER_RISE_M of it: it has reached its estuary,
-                // whose surveyed water stands beside it at the sea's level. Kept as a river it
-                // was a slow, silty strip a metre over the estuary's water, through its pieces
-                // (the Sanaga's mouth, Tony's bug shot 2026-12-16).
-                if correction == Some(true)
-                    && hit.is_some_and(|r| {
-                        r.fade > 0.0 && r.ribbon_m > 0.0 && r.level_m > ESTUARY_RIVER_RISE_M
-                    })
-                {
-                    carved.sea = false;
-                } else {
-                    // Deeper away from the surveyed line, as the land beside it rises
-                    // (survey_ramp_m), so the drawn shore follows the line, not the texels.
-                    let bed = ground.min(survey_bed_m(dir, year_ce));
-                    if h0 < 0.0 && carved.lake.is_none() && hit.is_none() {
-                        ground = self.raised_shore_bed(kind, dir, bed);
-                        carved.h = ground;
-                    } else {
-                        ground = bed;
-                        carved.h = carved.h.min(ground);
-                    }
-                }
-            } else if surveyed_water
-                && carved.lake.is_none()
-                && !hit.is_some_and(|r| r.fade > 0.0)
-                && h0
-                    < channel_m + SURVEY_HILL_M
-                        - timefly_core::hydrology::coastmask::SURVEYED_CHANNEL_GROUND_M
-            {
-                // Surveyed water over ground just above what it floods: lowered part of the way,
-                // so the flooding fades out over a band of heights rather than stepping at one.
-                let keep = smoothstep(
-                    channel_m,
-                    channel_m + SURVEY_HILL_M
-                        - timefly_core::hydrology::coastmask::SURVEYED_CHANNEL_GROUND_M,
-                    h0,
-                );
-                let lowered = ground.min(survey_bed_m(dir, year_ce));
-                // Start with the DEM's own gradient. Blending directly from a flat
-                // bed to the full hill over 10 m amplified slopes into cliffs.
-                let rise = h0 - channel_m;
-                let beach = (lowered + rise).min(ground);
-                ground = beach + (ground - beach) * keep;
-                carved.h = carved.h.min(ground);
-            } else if correction == Some(false)
-                && carved.lake.is_none()
-                && !hit.is_some_and(|r| r.fade > 0.0 && r.ribbon_m > 0.0)
-            {
-                // Surveyed land the DEM reads as sea floor (a barrier island a cell wide):
-                // stand it above the sea, or the sea's surface cuts its edges into teeth
-                // along the mesh.
-                let mut floor = SURVEYED_LAND_FLOOR_M;
-                if h0 < 0.0
-                    && !surveyed
-                    && !ice_holds_land(h0, carved.coarse.ice)
-                    && let Some(coast) = timefly_core::hydrology::coastmask::surveyed_coast(
-                        dir,
-                        2.0 * SURVEY_RAMP_M,
-                        year_ce,
-                    )
-                {
-                    floor = raised_beach_height(coast.margin_m, floor).max(0.001);
-                    // Continue the sea plane beneath the beach. Dry vertices otherwise
-                    // pull the water triangles below the rising ground at oblique shores.
-                    beach = coast.margin_m < SURVEY_RAMP_M;
-                }
-                ground = ground.max(floor);
-                // A river's dish (a small river's lies on texels outside its own width) is carved
-                // again into the raised ground. Raised whole, it buried a stream held at the
-                // sea's level under the floor: its water never drew and only its wet bank
-                // showed, a dark band half a kilometre wide (New Orleans at 100 years ago,
-                // 2026-12-08).
-                let dish = match &self.rivers[kind.index()] {
-                    Some(rivers) if hit.is_some_and(|r| r.fade > 0.0) => {
-                        Some(rivers.texel(dir, ground, layer.texel_m).h_m)
-                    }
-                    _ => None,
-                };
-                carved.h = match dish {
-                    Some(h) if h.is_finite() => h,
-                    _ => carved.h.max(floor),
-                };
-            }
-            // Land beside water the survey cut into the DEM's land ramps down to it.
-            if hydro.data_lakes
-                && !surveyed_sea
-                && correction != Some(true)
-                && carved.lake.is_none()
-                && !hit.is_some_and(|r| r.fade > 0.0)
-                && carved.h > 0.0
-                && let Some(cap) = self.survey_ramp_m(kind, dir, hydro, layer.texel_m)
-            {
-                ground = ground.min(cap);
-                carved.h = carved.h.min(cap);
-            }
+            self.carve_water(&at, hydro, &mut carved, &mut ground);
         }
         let water = water::choose_water(
             carved.h as f32,
-            ground as f32,
-            carved.sea || beach,
+            ground.m as f32,
+            carved.sea || ground.beach,
             carved.lake.as_ref(),
             carved.hit.as_ref(),
         );
         (carved, water)
     }
 
+    /// The hydrology's water at a texel: its lake, the sea's reach, the river's carve and the
+    /// surveyed shore's corrections.
+    fn carve_water(
+        &self,
+        at: &TexelAt,
+        hydro: &EraHydrology,
+        carved: &mut Carved,
+        ground: &mut Ground,
+    ) {
+        let dir = at.dir;
+        let (harbour_lakes, surveyed) = self.harbour_water(at, hydro);
+        carved.lake = hydro
+            .lake_tap_at_levels(dir, |l| self.lake_level(hydro, l))
+            .filter(|_| !harbour_lakes);
+        let correction = self.sea_correction(at, hydro, surveyed, carved.coarse.ice);
+        carved.sea = self.reaches_sea(at, hydro, correction.unwrap_or(at.below_sea), surveyed);
+        let h1 = self.lake_ground(at, hydro, harbour_lakes, carved);
+        ground.m = h1;
+        let (h, hit) = self.river_carve(at, h1, carved);
+        carved.h = if h.is_finite() { h } else { -1.0 };
+        carved.hit = hit;
+        if at_estuary(hydro, carved, at.year_ce) {
+            carved.sea = true;
+            ground.m = ground.m.min(survey_bed_m(dir, at.year_ce));
+            carved.h = carved.h.min(ground.m);
+        }
+        let may_ramp = self.survey_beds(at, hydro, surveyed, correction, carved, ground);
+        // Land beside water the survey cut into the DEM's land ramps down to it.
+        if may_ramp
+            && hydro.data_lakes
+            && correction != Some(true)
+            && carved.lake.is_none()
+            && carved.h > 0.0
+            && let Some(cap) = self.survey_ramp_m(at.kind, dir, hydro, at.texel_m)
+        {
+            ground.m = ground.m.min(cap);
+            carved.h = carved.h.min(cap);
+        }
+    }
+
+    /// Whether a harbour box draws its own lakes at the texel, and whether the shore survey
+    /// marks it water (a harbour's water joined across it counts, where it would meet only at a
+    /// corner).
+    fn harbour_water(&self, at: &TexelAt, hydro: &EraHydrology) -> (bool, bool) {
+        use timefly_core::hydrology::coastmask;
+        let dir = at.dir;
+        // A harbour box that draws its lakes holds all the standing water here: the
+        // hydrology's lakes, three arc-minute lumps, are not drawn.
+        let harbour_lakes = hydro.data_lakes && {
+            let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+            coastmask::harbours::draws_lakes(lat, lon)
+        };
+        let bridged = hydro.data_lakes
+            && !at.below_sea
+            && coastmask::harbour_bridge(dir, at.year_ce, |dx, dz| {
+                self.grid_neighbour(dir, at.texel_m, dx, dz)
+            });
+        (
+            harbour_lakes,
+            bridged || coastmask::surveyed_water(dir, at.year_ce),
+        )
+    }
+
+    /// Lay the surveyed sea bed, a surveyed channel's bed or surveyed land where the shore
+    /// survey decides the texel. Returns whether land beside the survey's water may still ramp
+    /// down to it: not on its sea bed, nor under a fading river.
+    fn survey_beds(
+        &self,
+        at: &TexelAt,
+        hydro: &EraHydrology,
+        surveyed: bool,
+        correction: Option<bool>,
+        carved: &mut Carved,
+        ground: &mut Ground,
+    ) -> bool {
+        use timefly_core::hydrology::coastmask;
+        let (dir, h0, hit) = (at.dir, at.h0, carved.hit);
+        // Apply the same height limit on both sides of a DEM corner sign change.
+        // Otherwise all-positive cells are flooded even on hills while neighbouring
+        // mixed cells stay dry, cutting a rectangular channel behind the coast.
+        let surveyed_water = carved.sea && hydro.data_lakes && self.survey_holds_if(dir, surveyed);
+        let channel_m = coastmask::channel_ground_m(dir);
+        let surveyed_sea = surveyed_water && h0 < channel_m;
+        let fading = hit.is_some_and(|r| r.fade > 0.0);
+        if surveyed_sea {
+            self.surveyed_sea_bed(at, correction, carved, ground);
+        } else if surveyed_water
+            && carved.lake.is_none()
+            && !fading
+            && h0 < channel_m + SURVEY_HILL_M - coastmask::SURVEYED_CHANNEL_GROUND_M
+        {
+            surveyed_water_bed(at, channel_m, carved, ground);
+        } else if correction == Some(false)
+            && carved.lake.is_none()
+            && !hit.is_some_and(|r| r.fade > 0.0 && r.ribbon_m > 0.0)
+        {
+            self.surveyed_land(at, surveyed, carved, ground);
+        }
+        !surveyed_sea && !fading
+    }
+
+    /// The shore survey's verdict on a texel: water (`Some(true)`), land (`Some(false)`), or
+    /// the DEM's own (`None`). Ice holding land up keeps it land.
+    fn sea_correction(
+        &self,
+        at: &TexelAt,
+        hydro: &EraHydrology,
+        surveyed: bool,
+        ice: f64,
+    ) -> Option<bool> {
+        let correction = if hydro.data_lakes {
+            timefly_core::hydrology::coastmask::water_if(surveyed, at.below_sea, || {
+                self.field.coast_shift_m(at.dir, self.sea_level_anomaly_m)
+            })
+        } else {
+            None
+        };
+        if (at.below_sea || correction == Some(true)) && ice_holds_land(at.h0, ice) {
+            Some(false)
+        } else {
+            correction
+        }
+    }
+
+    /// Whether water at the texel (`wet`) is the sea's: open ocean near it, or an inlet the
+    /// sea reaches.
+    fn reaches_sea(&self, at: &TexelAt, hydro: &EraHydrology, wet: bool, surveyed: bool) -> bool {
+        let (dir, h0) = (at.dir, at.h0);
+        wet && (water::ocean_near(hydro, dir)
+            || (self.paleo_coast()
+                && h0 < 0.0
+                && water::submerged_inlet(hydro, dir, |d| self.terrain(at.kind, d).1))
+            || (hydro.data_lakes
+                && h0 < timefly_core::hydrology::coastmask::channel_ground_m(dir)
+                && water::surveyed_inlet(hydro, dir, surveyed)
+                && self.survey_holds_if(dir, surveyed)))
+    }
+
+    /// The ground under the texel's lake (set in `carved`), spread or dammed past its reach,
+    /// or a reservoir's surveyed shore.
+    fn lake_ground(
+        &self,
+        at: &TexelAt,
+        hydro: &EraHydrology,
+        harbour_lakes: bool,
+        carved: &mut Carved,
+    ) -> f64 {
+        let level = |l: u16| self.lake_level(hydro, l);
+        let mut h1 = water::lake_bed_m(at.h0, carved.lake.as_ref());
+        // Past a lake's reach its water spreads over lower ground, and is dammed where the
+        // spread ends: ground above its level there, and no water.
+        if carved.lake.is_none() && !harbour_lakes {
+            match water::lake_spread(hydro, at.dir, h1, at.texel_m, level) {
+                water::Spread::Dry => {}
+                water::Spread::Lake(tap) => carved.lake = Some(tap),
+                water::Spread::Dam(tap) => h1 = water::dam_m(h1, &tap),
+            }
+        }
+        if !hydro.data_lakes {
+            return h1;
+        }
+        // A reservoir lake's surveyed shore beside a landmark (Abu Simbel's promontory, the
+        // High Dam's neck), or a natural lake's round its islands (the Thousand Islands,
+        // Toronto's): its water where the survey holds it, even past the lake's reach.
+        // It wins over a lower lake's tap there (a pool in the old river's valley).
+        if !harbour_lakes
+            && let Some(tap) = water::reservoir_water(hydro, at.dir, level, at.year_ce)
+            && carved.lake.is_none_or(|t| t.level_m < tap.level_m)
+        {
+            carved.lake = Some(tap);
+        }
+        match carved.lake {
+            Some(tap) => water::reservoir_shore_m(at.dir, at.h0, h1, &tap, at.year_ce),
+            None => h1,
+        }
+    }
+
+    /// The river's carve into `h1`, and its hit.
+    fn river_carve(&self, at: &TexelAt, h1: f64, carved: &Carved) -> (f64, Option<RiverHit>) {
+        let Some(rivers) = &self.rivers[at.kind.index()] else {
+            return (h1, None);
+        };
+        let t = rivers.texel(at.dir, h1, at.texel_m);
+        // A river can cross standing water other than its own outlet.
+        // Keep the submerged lake or sea bed when grading the channel.
+        let h = if carved.submerges(h1) {
+            h1.min(t.h_m)
+        } else {
+            t.h_m
+        };
+        (h, t.hit)
+    }
+
+    /// Surveyed sea over ground the DEM holds low enough to flood.
+    fn surveyed_sea_bed(
+        &self,
+        at: &TexelAt,
+        correction: Option<bool>,
+        carved: &mut Carved,
+        ground: &mut Ground,
+    ) {
+        // A wide river may also be a hole in the land polygon. Keep its
+        // carved channel through the estuary; lay down a shallow bed
+        // where only the mapped tidal water covers the sampled ground.
+        // Only where the survey overrode the DEM (ground it reads as land) and the
+        // river stands above the sea. Where both read sea the river has reached the sea:
+        // its last segment runs on to the lattice's ocean node, and it drew a channel
+        // across the sea floor (2026-12-04: the Indus 16 km past its delta's coast). A
+        // river below the sea is the sea's water too (dashes off Bangladesh's coast),
+        // and so is one within ESTUARY_RIVER_RISE_M of it: it has reached its estuary,
+        // whose surveyed water stands beside it at the sea's level. Kept as a river it
+        // was a slow, silty strip a metre over the estuary's water, through its pieces
+        // (the Sanaga's mouth, Tony's bug shot 2026-12-16).
+        if correction == Some(true)
+            && carved.hit.is_some_and(|r| {
+                r.fade > 0.0 && r.ribbon_m > 0.0 && r.level_m > ESTUARY_RIVER_RISE_M
+            })
+        {
+            carved.sea = false;
+            return;
+        }
+        // Deeper away from the surveyed line, as the land beside it rises
+        // (survey_ramp_m), so the drawn shore follows the line, not the texels.
+        let bed = ground.m.min(survey_bed_m(at.dir, at.year_ce));
+        if at.h0 < 0.0 && carved.lake.is_none() && carved.hit.is_none() {
+            ground.m = self.raised_shore_bed(at.kind, at.dir, bed);
+            carved.h = ground.m;
+        } else {
+            ground.m = bed;
+            carved.h = carved.h.min(ground.m);
+        }
+    }
+
+    /// Surveyed land the DEM reads as sea floor (a barrier island a cell wide): stood above
+    /// the sea, or the sea's surface cuts its edges into teeth along the mesh.
+    fn surveyed_land(
+        &self,
+        at: &TexelAt,
+        surveyed: bool,
+        carved: &mut Carved,
+        ground: &mut Ground,
+    ) {
+        let mut floor = SURVEYED_LAND_FLOOR_M;
+        if at.h0 < 0.0
+            && !surveyed
+            && !ice_holds_land(at.h0, carved.coarse.ice)
+            && let Some(coast) = timefly_core::hydrology::coastmask::surveyed_coast(
+                at.dir,
+                2.0 * SURVEY_RAMP_M,
+                at.year_ce,
+            )
+        {
+            floor = raised_beach_height(coast.margin_m, floor).max(0.001);
+            // Continue the sea plane beneath the beach. Dry vertices otherwise
+            // pull the water triangles below the rising ground at oblique shores.
+            ground.beach = coast.margin_m < SURVEY_RAMP_M;
+        }
+        ground.m = ground.m.max(floor);
+        // A river's dish (a small river's lies on texels outside its own width) is carved
+        // again into the raised ground. Raised whole, it buried a stream held at the
+        // sea's level under the floor: its water never drew and only its wet bank
+        // showed, a dark band half a kilometre wide (New Orleans at 100 years ago,
+        // 2026-12-08).
+        let dish = match &self.rivers[at.kind.index()] {
+            Some(rivers) if carved.hit.is_some_and(|r| r.fade > 0.0) => {
+                Some(rivers.texel(at.dir, ground.m, at.texel_m).h_m)
+            }
+            _ => None,
+        };
+        carved.h = match dish {
+            Some(h) if h.is_finite() => h,
+            _ => carved.h.max(floor),
+        };
+    }
     /// The detail at a texel. Detail is seeded per lattice key (a plate's fixed frame, or the
     /// era-fixed key), so two keys give independent noise: where the cell's four taps carry
     /// different keys (a plate boundary, a footprint crack), each key's detail is weighted by

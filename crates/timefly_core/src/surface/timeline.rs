@@ -817,4 +817,33 @@ mod tests {
         );
         assert!(t.check_rotation_coverage(&[]).is_err());
     }
+
+    #[test]
+    fn every_timeline_error_says_which_frame_or_age() {
+        use TimelineError as E;
+        let messages = [
+            (E::NoFrames, "no frames"),
+            (E::BadAge { index: 3 }, "frame 3: age"),
+            (E::AgesNotAscending { index: 4 }, "frame 4: ages"),
+            (E::SourceOrder { index: 5 }, "frame 5: every ice6g"),
+            (E::NoBridge, "bridge"),
+            (
+                E::BadSourceRotationAge { index: 6 },
+                "frame 6: source rotation",
+            ),
+            (
+                E::BridgeNotModern {
+                    source_rotation_age_myr: 2.5,
+                },
+                "got 2.5 Myr",
+            ),
+            (E::EmptySeaLevelCurve, "sea-level curve is empty"),
+            (E::BadSeaLevelKnot { index: 7 }, "sea-level knot 7"),
+            (E::RotationCoverage { age_myr: 600.0 }, "age 600 Myr"),
+        ];
+        for (error, part) in messages {
+            let text = error.to_string();
+            assert!(text.contains(part), "{text:?} lacks {part:?}");
+        }
+    }
 }

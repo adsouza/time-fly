@@ -289,6 +289,55 @@ mod tests {
         assert_eq!(Boulder.class(), SizeClass::Boulder);
     }
 
+    /// Every kind grows in some era, place and age, and only boulders lie everywhere; the
+    /// regional and dated kinds keep to their continent or their span of the record.
+    #[test]
+    fn every_kind_has_its_eras_and_places() {
+        use PlantKind::*;
+        let ages = [0.0, 50.0, 100.0, 400.0].map(|ma| YearsBp(ma * 1e6));
+        let allowed = |k| {
+            let mut n = 0;
+            for era in VegetationEra::ALL {
+                for continent in Continent::ALL {
+                    for age in ages {
+                        n += usize::from(kind_allowed(k, era, continent, age));
+                    }
+                }
+            }
+            n
+        };
+        let everywhere = VegetationEra::ALL.len() * Continent::ALL.len() * ages.len();
+        for k in PlantKind::ALL {
+            let n = allowed(k);
+            assert!(n > 0, "{k:?} never grows");
+            assert_eq!(n == everywhere, k == Boulder, "{k:?}");
+        }
+        let modern = |k, c| kind_allowed(k, VegetationEra::Modern, c, YearsBp(0.0));
+        assert!(modern(Cactus, Continent::Americas) && !modern(Cactus, Continent::Africa));
+        assert!(
+            modern(Eucalyptus, Continent::Australia) && !modern(Eucalyptus, Continent::Eurasia)
+        );
+        assert!(modern(Succulent, Continent::Eurasia) && !modern(Succulent, Continent::Australia));
+        let first = |k, ma: f64| {
+            kind_allowed(
+                k,
+                VegetationEra::FirstForests,
+                Continent::Eurasia,
+                YearsBp(ma * 1e6),
+            )
+        };
+        assert!(first(Prototaxites, 400.0) && !first(Prototaxites, 300.0));
+        let flowering = |ma: f64| {
+            kind_allowed(
+                Palm,
+                VegetationEra::FloweringPlants,
+                Continent::Africa,
+                YearsBp(ma * 1e6),
+            )
+        };
+        assert!(flowering(50.0) && !flowering(100.0));
+    }
+
     #[test]
     fn class_cells_are_the_plans() {
         let cells: Vec<f64> = SizeClass::ALL.iter().map(|c| c.cell_m()).collect();
