@@ -656,6 +656,7 @@ mod tests {
         let mut app = app();
         for (age, title, year) in [
             (35., "A few decades ago", "1991 CE"),
+            (76., "About 75 years ago", "1950 CE"),
             (97., "About a century ago", "1929 CE"),
             (169., "About 170 years ago", "1857 CE"),
             (250., "250 years ago", "1776 CE"),

@@ -1255,9 +1255,9 @@ mod tests {
                                 s.lake.map_or(i64::MIN, mm),
                             ]
                         });
-                        // The reference hashes predate the 1857 stop (age 169): its probes
-                        // are checked only by the exact comparison above.
-                        if age == 169. {
+                        // The reference hashes predate the 1857 and 1950 stops (ages 169
+                        // and 76): their probes are checked only by the exact comparison above.
+                        if age == 169. || age == 76. {
                             continue;
                         }
                         for value in values {
