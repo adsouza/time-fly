@@ -1,7 +1,8 @@
-//! Names for lines the survey leaves blank in eastern Europe: the
+//! Names for lines the survey leaves blank: in eastern Europe the
 //! partitioned Commonwealth, the Baltic governorates, Crimea, and Poland
-//! and Belarus in the 20th century. A name fills only an empty line; the
-//! occupation rules then read it like any survey line.
+//! and Belarus in the 20th century; in the Alps Tyrol and Trent. A name
+//! fills only an empty line; the occupation rules then read it like any
+//! survey line.
 
 use super::super::empires::inside;
 use super::super::territories::date;
@@ -133,6 +134,21 @@ const BLANKS: &[Blank] = &[
         BELARUS_FREE,
     ),
     ("Belarus", &[BELARUS], BELARUS_FREE, f64::INFINITY),
+    // The Habsburgs' County of Tyrol, from Margaret's cession to the
+    // Peace of Pressburg, and the Prince-Bishopric of Trent from Conrad II's
+    // grant to its secularisation.
+    (
+        "County of Tyrol",
+        &[SOUTH_TYROL],
+        date(1363, 1, 26),
+        date(1805, 12, 26),
+    ),
+    (
+        "Prince-Bishopric of Trent",
+        &[TRENTINO],
+        1027.,
+        date(1803, 2, 25),
+    ),
 ];
 
 /// Belarus declared independence.
@@ -197,6 +213,12 @@ mod tests {
         assert_eq!(named(25.33, 50.75, 1857.), "Volhynian Governorate", "Lutsk");
         assert_eq!(named(27.56, 53.9, 1929.), "Byelorussian SSR", "Minsk");
         assert_eq!(named(23.83, 53.68, 2026.), "Belarus", "Hrodna");
+        assert_eq!(named(11.35, 46.5, 1526.), "County of Tyrol", "Bolzano");
+        assert_eq!(
+            named(11.12, 46.07, 1526.),
+            "Prince-Bishopric of Trent",
+            "Trento"
+        );
         assert_eq!(
             named(13.4, 52.5, 1857.),
             "",

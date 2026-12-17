@@ -10,7 +10,10 @@
 //! Nosy Be. In eastern Europe (the same day): the partitions of Poland,
 //! the Russian Baltic and Finland, Crimea, Bessarabia, Lombardy–Venetia, and
 //! Western Ukraine and Belarus under Poland and then the Soviet Union, each
-//! until independence. Dates and sources in
+//! until independence. In the south (the same day): Spanish Naples,
+//! Aragonese and Spanish Sardinia, Venetian Crete and Cyprus, British
+//! Gibraltar until its 1967 referendum, and Italian South Tyrol until the
+//! 1972 autonomy statute. Dates and sources in
 //! data/culture/political/README.md.
 
 mod blanks;
@@ -80,6 +83,10 @@ const PARTS: &[Part] = &[
     ("Old Finland", "Finland", &[OLD_FINLAND]),
     ("Lombardy", "Lombardy", &[LOMBARDY]),
     ("Venetia", "Venetia", &[VENETIA]),
+    ("Naples", "Kingdom of Naples", &[NAPLES_0, NAPLES_1]),
+    ("Sardinia", "Sardinia", &[SARDINIA]),
+    ("Crete", "Crete", &[CRETE_0, CRETE_1]),
+    ("South Tyrol", "South Tyrol", &[SOUTH_TYROL]),
 ];
 
 fn part(lon: f64, lat: f64) -> Option<&'static Part> {
@@ -136,7 +143,10 @@ const BERLIN: f64 = date(1878, 7, 13);
 /// the principality, then "Ottoman overlordship", as with the Ryūkyū
 /// Kingdom under Satsuma.
 pub(super) fn fill(labels: Vec<String>, (lon, lat, year): (f64, f64, f64)) -> Vec<String> {
-    let labels = blanks::fill(puerto_rico(labels, (lon, lat, year)), (lon, lat, year));
+    let labels = blanks::fill(
+        cyprus_tribute(puerto_rico(labels, (lon, lat, year)), (lon, lat, year)),
+        (lon, lat, year),
+    );
     let Some(&(name, ..)) = VASSALS.iter().find(|(_, outline, from, until)| {
         *from <= year && year < *until && inside(outline, lon, lat)
     }) else {
@@ -174,6 +184,29 @@ fn puerto_rico(labels: Vec<String>, (lon, lat, year): (f64, f64, f64)) -> Vec<St
         .collect()
 }
 
+/// Cyprus.
+const CYPRUS: [f64; 4] = [32.2, 34.5, 34.7, 35.75];
+/// The Ottoman conquest of Egypt passed the Mamluks' tribute from Venetian
+/// Cyprus to the sultan.
+const MAMLUKS_FALL: f64 = date(1517, 1, 22);
+/// Famagusta's surrender ended Venetian Cyprus.
+const FAMAGUSTA: f64 = date(1571, 8, 5);
+
+/// Venice paid the sultan tribute for Cyprus from 1517 but held and ruled
+/// it; the survey's "Ottoman Empire" there names the overlord, not the
+/// ruler, so the Venetian occupation line stands alone.
+fn cyprus_tribute(labels: Vec<String>, (lon, lat, year): (f64, f64, f64)) -> Vec<String> {
+    let [w, s, e, n] = CYPRUS;
+    if !(MAMLUKS_FALL..FAMAGUSTA).contains(&year) || !(w <= lon && lon <= e && s <= lat && lat <= n)
+    {
+        return labels;
+    }
+    labels
+        .into_iter()
+        .filter(|l| l != "Ottoman Empire")
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -205,6 +238,19 @@ mod tests {
         assert_eq!(region(36.16, 36.2), Some("Hatay"), "Antakya");
         assert_eq!(region(110.36, 21.27), Some("Kwangchowan"), "Zhanjiang");
         assert_eq!(region(48.27, -13.33), Some("Nosy Be"));
+        assert_eq!(region(14.25, 40.85), Some("Naples"));
+        assert_eq!(region(16.87, 41.12), Some("Naples"), "Bari");
+        assert_eq!(region(15.65, 38.11), Some("Naples"), "Reggio Calabria");
+        assert_eq!(region(13.4, 42.35), Some("Naples"), "L'Aquila");
+        assert_eq!(region(12.5, 41.9), None, "Rome");
+        assert_eq!(region(13.36, 38.12), None, "Palermo");
+        assert_eq!(region(9.11, 39.22), Some("Sardinia"), "Cagliari");
+        assert_eq!(region(8.32, 40.56), Some("Sardinia"), "Alghero");
+        assert_eq!(region(25.13, 35.34), Some("Crete"), "Heraklion");
+        assert_eq!(region(24.02, 35.51), Some("Crete"), "Chania");
+        assert_eq!(region(11.35, 46.5), Some("South Tyrol"), "Bolzano");
+        assert_eq!(region(11.66, 46.72), Some("South Tyrol"), "Brixen");
+        assert_eq!(region(11.12, 46.07), None, "Trento");
     }
 
     #[test]
