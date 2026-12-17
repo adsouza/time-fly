@@ -1104,6 +1104,7 @@ impl TileJob {
                 basis,
                 &carry,
                 &self.survey,
+                age.year() == CalendarYear::PRESENT,
             )));
         }
         let laid = regional_layout(&site, age);

@@ -16,7 +16,8 @@ reduces it to the footprint grid the game lays (`timefly_core::settlement::city:
    FINE_M cells of the city's frame (east and south of its point, metres).
 2. A fine cell nearer another baked city's point belongs to that city, so neighbours share no
    ground; an anchor also leaves every recorded city's whole box to it, so the recorded
-   cities' outlines are the same with or without anchors. A fine cell is built where its share is BUILT_SHARE or more; built pieces under
+   cities' outlines are the same with or without anchors. A fine cell is built where its share is
+   BUILT_SHARE[epoch] or more; built pieces under
    MIN_PIECE_HA (hamlets, which the game's villages draw) are left out, and so are pieces
    that come no nearer the point than PIECE_REACH_M unless they reach BIG_PIECE_HA (another
    town, not the city's suburb).
@@ -65,7 +66,15 @@ from timefly_bake.log import configure, traced
 REACH_M = 25_000.0
 FINE_M = 100.0
 MAX_CELLS = 10_000
-BUILT_SHARE = 0.15
+# The least built share of a built fine cell, by epoch. GHSL's 1990 layer rates the same
+# leafy, low-density suburb lower than its 2020 layer (the median 2020-built fine cell holds
+# 0.25 in Detroit's 1990 layer against 0.27 in 2020, Atlanta's 0.14 against 0.22): at 0.15,
+# half of the US's footprints lost over half their ground at 1990, Detroit's suburbs and
+# St. Louis's among them, which stood then. At 0.10 the cities that barely grew since keep
+# about their 2020 extent (Detroit 99 %, Chicago 100 %, Birmingham 99 %, Cleveland 92 %,
+# Hamburg 91 % of the fine cells at 0.15 in 2020) and the ones that grew stay smaller
+# (Atlanta and Richmond 74 %), with under 2 % of them built at 1990 that 2020 leaves open.
+BUILT_SHARE = {1990: 0.10, 2020: 0.15}
 MIN_PIECE_HA = 25
 PIECE_REACH_M = 8_000.0
 BIG_PIECE_HA = 300
@@ -177,7 +186,7 @@ def finish(city, others, epoch):
             continue
         d = ((la - o.lat) * M_PER_DEG) ** 2 + ((lo - o.lon) * k) ** 2
         share[d < own] = 0.0
-    built = share >= BUILT_SHARE
+    built = share >= BUILT_SHARE[epoch]
     labels, count = ndimage.label(built, structure=np.ones((3, 3)))
     if count == 0:
         return None

@@ -309,6 +309,11 @@ pub struct Infill {
     lots: Lots,
     tile: DVec2,
     metres: f64,
+    /// Whether the modern survey's own buildings stand (the Present): its tiles are left to
+    /// them. At a past stop they hold none, so the suburb lays its lanes and houses there too:
+    /// at 1991 Mississauga, inside a surveyed window, drew only houses along its few mapped
+    /// roads.
+    survey_stands: bool,
     streets: std::vec::IntoIter<(DVec2, DVec2, f64)>,
     /// The mapped streets again, for the playground's park to keep off.
     mapped: Vec<(DVec2, DVec2, f64)>,
@@ -326,6 +331,7 @@ impl Infill {
         basis: &FrameBasis,
         carry: &SiteCarry,
         survey: &Survey,
+        present: bool,
     ) -> Self {
         let (lat, lon) = geo_to_latlon(render_to_geo(site.centre));
         let radius = d.side_m() * 0.71 + 36.;
@@ -341,6 +347,7 @@ impl Infill {
             site,
             tile: tile_position(lat, lon),
             metres: 40_030_174. / 16384. * lat.to_radians().cos(),
+            survey_stands: present,
             lots: Lots {
                 district: d,
                 seed: site.seed,
@@ -358,6 +365,11 @@ impl Infill {
             car: civic::car_suburbs(lat, lon),
             lots_laid: None,
         }
+    }
+
+    /// Whether district-local `p` lies in a tile the modern survey's buildings stand in.
+    fn surveyed(&self, p: DVec2) -> bool {
+        self.survey_stands && surveyed(self.tile + p / self.metres)
     }
 
     fn prepare_lanes(&mut self) {
@@ -560,7 +572,7 @@ impl Infill {
             .chain(outline.corners())
             .all(|p| {
                 let p = DVec2::from(p);
-                self.lots.inside(p) && !surveyed(self.tile + p / self.metres)
+                self.lots.inside(p) && !self.surveyed(p)
             })
             && !self.lots.occupied.overlaps(outline)
             && !outlines
@@ -639,7 +651,8 @@ impl Infill {
         if self.lanes.is_none() {
             self.prepare_lanes();
         }
-        let covered = |p: DVec2| surveyed(self.tile + p / self.metres);
+        let (stands, tile, metres) = (self.survey_stands, self.tile, self.metres);
+        let covered = move |p: DVec2| stands && surveyed(tile + p / metres);
         let lanes = self.lanes.as_mut().unwrap();
         for (a, b, head) in lanes.by_ref().take(budget) {
             self.lots.frontage(a, b, 3., head, false, &covered);
@@ -667,6 +680,17 @@ mod tests {
     }
 
     fn scene_seeded(lat: f64, lon: f64, survey: &Survey, play: Option<Era>, seed: u32) -> Layout {
+        scene_at(lat, lon, survey, play, seed, true)
+    }
+
+    fn scene_at(
+        lat: f64,
+        lon: f64,
+        survey: &Survey,
+        play: Option<Era>,
+        seed: u32,
+        present: bool,
+    ) -> Layout {
         let d = District {
             mask: (1 << 25) - 1,
             core: 180,
@@ -701,7 +725,7 @@ mod tests {
         }
         .basis();
         let carry = SiteCarry::new(&basis, &site).unwrap();
-        let mut job = Infill::new(d, site, &basis, &carry, survey);
+        let mut job = Infill::new(d, site, &basis, &carry, survey, present);
         loop {
             if let Some(layout) = job.step(4) {
                 return layout;
@@ -729,6 +753,26 @@ mod tests {
             assert!(DVec2::new(s, c).dot(axis.perp()) * side.signum() < -0.9999);
         }
         assert!(sides.iter().all(|&n| n > 0));
+    }
+
+    /// At a past stop the modern survey's buildings don't stand, so a suburb inside a
+    /// surveyed tile lays its own lanes and houses there, not only those along the mapped
+    /// streets (Mississauga at 1991).
+    #[test]
+    fn a_surveyed_tile_fills_with_lanes_at_a_past_stop() {
+        let mut survey = Survey::default();
+        let axis = DVec2::new(3., 4.).normalize();
+        Arc::make_mut(&mut survey.streets).insert(1, -axis * 110., axis * 110., 4.);
+        let now = scene_at(32.716, -117.161, &survey, None, 55, true);
+        let then = scene_at(32.716, -117.161, &survey, None, 55, false);
+        assert!(now.paths.is_empty());
+        assert!(!then.paths.is_empty());
+        assert!(
+            then.buildings.len() > 4 * now.buildings.len(),
+            "{} against {}",
+            then.buildings.len(),
+            now.buildings.len()
+        );
     }
 
     /// A suburb with a playground lays its park clear of its lanes and the mapped streets,

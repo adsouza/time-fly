@@ -1410,7 +1410,8 @@ multitemporal (1975-2030). European Commission, Joint Research Centre,
 doi:10.2905/9F06F36F-4B11-47EC-ABB0-4F8B7B1D72EA), reused under the Commission's reuse notice (CC BY 4.0) with this acknowledgement. The bake reads the 3-arcsecond
 WGS84 tiles of each epoch within 25 km of each city, bins each pixel's built share into 100 m
 cells of the city's frame, gives each cell to the nearest city, keeps cells at least 15 %
-built in pieces of 25 ha or more that come within 8 km of the point (or reach 300 ha), and
+built (10 % in the 1990 epoch, whose layer rates the same leafy suburb lower: at 15 % Detroit's
+and St. Louis's 1990 suburbs went missing, and Atlanta's 1990 outline was a third of its 2020 one) in pieces of 25 ha or more that come within 8 km of the point (or reach 300 ha), and
 gathers them into the game's footprint cells (100 m, or a whole multiple for the biggest
 cities) with a coreness from their mean share. Run from the repository root (each epoch
 fetches about 2.2 GB of tiles, one at a time, from jeodpp.jrc.ec.europa.eu):
@@ -1427,7 +1428,7 @@ Freire, S., Carioli, A., MacManus, K. (2023): GHS-POP R2023A, GHS population gri
 reused under the Commission's reuse notice (CC BY 4.0) with this acknowledgement. The 1990
 footprints take the 1990 grid and the 2020 footprints, drawn at the Present stop, the 2025 grid;
 each 3-arcsecond pixel counts where its centre falls on a built cell. A footprint denser than
-its style's density takes this one (Karachi: 236 people a hectare in 1990, 462 in 2025, against
+its style's density takes this one (Karachi: 213 people a hectare in 1990, 462 in 2025, against
 a metro's 100), and only cities up to 105 a hectare (New York, London, Houston) lay garden
 suburbs at the Present stop. The bake reads the footprint files, so run it after them (it fetches
 about 5 GB of tiles per epoch, four at a time):
