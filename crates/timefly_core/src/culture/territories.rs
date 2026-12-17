@@ -1552,7 +1552,7 @@ mod tests {
                 (29.92, 31.2),
                 100.,
                 true,
-                "Province of Egypt · Roman occupation since 27 BCE (Achaemenid since 337 BCE, …, Ptolemaic since 307 BCE, Seleucid since 170 BCE)",
+                "Province of Egypt · Roman occupation since 27 BCE (Achaemenid since 337 BCE, Macedonian since 331 BCE, Ptolemaic since 307 BCE, Seleucid since 170 BCE)",
             ),
             (
                 (2.35, 48.86),

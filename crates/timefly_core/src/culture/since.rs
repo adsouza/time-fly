@@ -55,10 +55,6 @@ fn run_start(year: f64, holds: &mut impl FnMut(f64) -> bool) -> f64 {
 /// How many earlier occupiers the date walks back through.
 const LINKS: usize = 12;
 
-/// How many earlier occupiers the bracket names. A longer run names the
-/// first and the latest, with "…" between.
-const NAMED: usize = 3;
-
 /// A year as captions write it: "1788", or "63 BCE" for astronomical year −62.
 fn year_text(year: f64) -> String {
     let year = year.floor();
@@ -152,17 +148,14 @@ pub(super) fn dated(
     labels
 }
 
-/// The earlier occupiers, oldest first, at most `NAMED` of them.
+/// The earlier occupiers, oldest first, all of them (Tony, 17 December
+/// 2026: no cap).
 fn bracket(earlier: &[(String, f64)]) -> String {
-    let named = |(who, from): &(String, f64)| format!("{who} since {}", year_text(*from));
-    let mut list: Vec<String> = earlier.iter().map(named).collect();
-    if list.len() > NAMED {
-        let latest = list.split_off(list.len() - (NAMED - 1));
-        list.truncate(1);
-        list.push("…".to_owned());
-        list.extend(latest);
-    }
-    list.join(", ")
+    earlier
+        .iter()
+        .map(|(who, from)| format!("{who} since {}", year_text(*from)))
+        .collect::<Vec<_>>()
+        .join(", ")
 }
 
 /// A caption line without its occupation dates, for tests of the wording.
@@ -262,7 +255,7 @@ mod tests {
     }
 
     #[test]
-    fn a_long_run_names_the_first_and_latest_earlier_occupiers() {
+    fn a_long_run_names_every_earlier_occupier() {
         let at = |y: f64| {
             let who = match y {
                 y if y >= 1950. => "E",
@@ -276,7 +269,7 @@ mod tests {
         };
         assert_eq!(
             dated(at(1960.), 1960., at, |_, _| None),
-            ["E occupation since 1950 (A since 1750, …, C since 1850, D since 1900)"]
+            ["E occupation since 1950 (A since 1750, B since 1800, C since 1850, D since 1900)"]
         );
         assert_eq!(
             dated(at(1910.), 1910., at, |_, _| None),
