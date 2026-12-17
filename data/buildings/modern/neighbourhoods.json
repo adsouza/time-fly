@@ -1,0 +1,13 @@
+[
+  {"id": "bronx-zoo", "name": "Bronx Zoo", "center": [40.858, -73.84], "half_width_m": 5000, "sites": [["Bronx Zoo", 40.8506, -73.8769], ["New York Botanical Garden", 40.8623, -73.8775], ["Pelham Bay Park", 40.8656, -73.8065], ["Co-op City", 40.8743, -73.8297]]},
+  {"id": "coney-island", "name": "Coney Island", "center": [40.607, -73.965], "half_width_m": 5000, "sites": [["Luna Park", 40.5752, -73.9776], ["Brighton Beach", 40.5776, -73.9614], ["Sheepshead Bay", 40.5862, -73.9442], ["Flatbush", 40.6409, -73.957]]},
+  {"id": "midway", "name": "Midway", "center": [41.7868, -87.7522], "half_width_m": 5000, "sites": [["Midway Airport", 41.7868, -87.7522]]},
+  {"id": "galveston", "name": "Galveston", "center": [29.305, -94.8169], "half_width_m": 5000, "sites": [["The Strand", 29.3069, -94.7937], ["Pleasure Pier", 29.2856, -94.7894], ["Moody Gardens", 29.2716, -94.8536], ["Bishop's Palace", 29.3017, -94.7853]]},
+  {"id": "beverly-hills", "name": "Beverly Hills", "center": [34.07, -118.405], "half_width_m": 5000, "sites": [["Rodeo Drive", 34.0675, -118.4004], ["Beverly Hills Hotel", 34.0816, -118.4134]]},
+  {"id": "venice-beach", "name": "Venice Beach", "center": [33.9783, -118.4293], "half_width_m": 5000, "sites": [["Venice Beach Boardwalk", 33.985, -118.4695], ["Venice Canals", 33.985, -118.465]]},
+  {"id": "fort-worth", "name": "Fort Worth", "center": [32.7822, -97.3244], "half_width_m": 5000, "sites": [["Sundance Square", 32.755, -97.332], ["Fort Worth Stockyards", 32.7889, -97.3474], ["Kimbell Art Museum", 32.7486, -97.3649]]},
+  {"id": "coral-gables", "name": "Coral Gables", "center": [25.7156, -80.2972], "half_width_m": 5000, "sites": [["Biltmore Hotel", 25.7213, -80.2794], ["Miracle Mile", 25.7498, -80.26], ["Venetian Pool", 25.7464, -80.2736], ["University of Miami", 25.7173, -80.2779]]},
+  {"id": "fort-lauderdale", "name": "Fort Lauderdale", "center": [26.1028, -80.1425], "half_width_m": 5000, "sites": [["Las Olas Boulevard", 26.1194, -80.131], ["Fort Lauderdale Beach", 26.1224, -80.1043], ["Port Everglades", 26.092, -80.121], ["Fort Lauderdale Airport", 26.0742, -80.1506]]},
+  {"id": "buckhead", "name": "Buckhead", "center": [33.8548, -84.3571], "half_width_m": 5000, "sites": [["Buckhead Village", 33.839, -84.38], ["Lenox Square", 33.8463, -84.362], ["Atlanta History Center", 33.842, -84.386], ["Governor's Mansion", 33.8481, -84.3901]]},
+  {"id": "old-town-alexandria", "name": "Old Town Alexandria", "center": [38.8106, -77.0815], "half_width_m": 5000, "sites": [["King Street", 38.8048, -77.0469], ["Masonic National Memorial", 38.8075, -77.0659], ["Torpedo Factory", 38.8048, -77.0393]]}
+]

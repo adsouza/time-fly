@@ -19656,17 +19656,807 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "neighbourhood-bronx-zoo": {
+      "first_pack": 3436,
+      "packs": 4,
+      "buildings": 57101,
+      "heights": {
+        "reported": 55969,
+        "floors": 2,
+        "ghsl_2018": 1414,
+        "default": 1,
+        "podium": 1,
+        "part_height": 1
+      },
+      "street_fits": {
+        "large": 210,
+        "conflicts": 90,
+        "fitted": 68,
+        "wings": 354
+      }
+    },
+    "neighbourhood-coney-island": {
+      "first_pack": 3440,
+      "packs": 7,
+      "buildings": 98875,
+      "heights": {
+        "reported": 98846,
+        "floors": 53,
+        "ghsl_2018": 150,
+        "default": 0,
+        "part_height": 236,
+        "podium": 8,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 222,
+        "conflicts": 77,
+        "fitted": 66,
+        "wings": 304
+      }
+    },
+    "neighbourhood-midway": {
+      "first_pack": 3447,
+      "packs": 9,
+      "buildings": 132162,
+      "heights": {
+        "reported": 124211,
+        "floors": 323,
+        "ghsl_2018": 8305,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 635,
+        "conflicts": 186,
+        "fitted": 176,
+        "wings": 854
+      }
+    },
+    "neighbourhood-galveston": {
+      "first_pack": 3456,
+      "packs": 2,
+      "buildings": 18700,
+      "heights": {
+        "reported": 16352,
+        "floors": 9,
+        "ghsl_2018": 2543,
+        "default": 3
+      },
+      "street_fits": {
+        "large": 177,
+        "conflicts": 68,
+        "fitted": 57,
+        "wings": 264
+      }
+    },
+    "neighbourhood-beverly-hills": {
+      "first_pack": 3458,
+      "packs": 3,
+      "buildings": 40063,
+      "heights": {
+        "reported": 40216,
+        "floors": 23,
+        "ghsl_2018": 82,
+        "default": 0,
+        "part_floors": 27,
+        "part_height": 10,
+        "podium": 4
+      },
+      "street_fits": {
+        "large": 183,
+        "conflicts": 95,
+        "fitted": 72,
+        "wings": 343
+      }
+    },
+    "neighbourhood-venice-beach": {
+      "first_pack": 3461,
+      "packs": 3,
+      "buildings": 42387,
+      "heights": {
+        "reported": 42861,
+        "floors": 22,
+        "ghsl_2018": 142,
+        "default": 0,
+        "part_floors": 19,
+        "part_height": 6,
+        "podium": 2
+      },
+      "street_fits": {
+        "large": 451,
+        "conflicts": 215,
+        "fitted": 159,
+        "wings": 803
+      }
+    },
+    "neighbourhood-fort-worth": {
+      "first_pack": 3464,
+      "packs": 3,
+      "buildings": 37158,
+      "heights": {
+        "reported": 26005,
+        "floors": 51,
+        "ghsl_2018": 11582,
+        "default": 6,
+        "part_height": 76,
+        "podium": 2
+      },
+      "street_fits": {
+        "large": 446,
+        "conflicts": 136,
+        "fitted": 120,
+        "wings": 609
+      }
+    },
+    "neighbourhood-coral-gables": {
+      "first_pack": 3467,
+      "packs": 3,
+      "buildings": 34212,
+      "heights": {
+        "reported": 34208,
+        "floors": 24,
+        "ghsl_2018": 544,
+        "default": 0,
+        "podium": 9,
+        "part_floors": 27,
+        "part_height": 196
+      },
+      "street_fits": {
+        "large": 271,
+        "conflicts": 162,
+        "fitted": 129,
+        "wings": 709
+      }
+    },
+    "neighbourhood-fort-lauderdale": {
+      "first_pack": 3470,
+      "packs": 3,
+      "buildings": 37300,
+      "heights": {
+        "reported": 20946,
+        "floors": 94,
+        "ghsl_2018": 16634,
+        "default": 0,
+        "part_height": 39,
+        "podium": 3,
+        "part_floors": 26
+      },
+      "street_fits": {
+        "large": 467,
+        "conflicts": 170,
+        "fitted": 124,
+        "wings": 509
+      }
+    },
+    "neighbourhood-buckhead": {
+      "first_pack": 3473,
+      "packs": 3,
+      "buildings": 32984,
+      "heights": {
+        "reported": 27697,
+        "floors": 74,
+        "ghsl_2018": 6137,
+        "default": 2,
+        "podium": 12,
+        "part_height": 13,
+        "part_floors": 6
+      },
+      "street_fits": {
+        "large": 501,
+        "conflicts": 286,
+        "fitted": 214,
+        "wings": 1154
+      }
+    },
+    "neighbourhood-old-town-alexandria": {
+      "first_pack": 3476,
+      "packs": 4,
+      "buildings": 50074,
+      "heights": {
+        "reported": 28549,
+        "floors": 3931,
+        "ghsl_2018": 18502,
+        "default": 1,
+        "part_height": 14,
+        "podium": 4,
+        "part_floors": 7
+      },
+      "street_fits": {
+        "large": 505,
+        "conflicts": 281,
+        "fitted": 217,
+        "wings": 1132
+      }
+    },
+    "gap-delhi-gurgaon": {
+      "first_pack": 3480,
+      "packs": 5,
+      "buildings": 72649,
+      "heights": {
+        "reported": 13,
+        "floors": 207,
+        "ghsl_2018": 72565,
+        "default": 136,
+        "podium": 8,
+        "part_floors": 41
+      },
+      "street_fits": {
+        "large": 302,
+        "conflicts": 116,
+        "fitted": 85,
+        "wings": 366
+      }
+    },
+    "gap-delhi-noida": {
+      "first_pack": 3485,
+      "packs": 5,
+      "buildings": 71039,
+      "heights": {
+        "reported": 46,
+        "floors": 230,
+        "ghsl_2018": 71044,
+        "default": 118,
+        "part_floors": 17,
+        "podium": 3
+      },
+      "street_fits": {
+        "large": 508,
+        "conflicts": 174,
+        "fitted": 103,
+        "wings": 508
+      }
+    },
+    "gap-mumbai-haji-ali": {
+      "first_pack": 3490,
+      "packs": 2,
+      "buildings": 24082,
+      "heights": {
+        "reported": 42,
+        "floors": 1348,
+        "ghsl_2018": 22825,
+        "default": 66,
+        "podium": 8,
+        "part_floors": 12,
+        "part_height": 3
+      },
+      "street_fits": {
+        "large": 275,
+        "conflicts": 93,
+        "fitted": 70,
+        "wings": 278
+      }
+    },
+    "gap-mumbai-powai": {
+      "first_pack": 3492,
+      "packs": 4,
+      "buildings": 49733,
+      "heights": {
+        "reported": 27,
+        "floors": 536,
+        "ghsl_2018": 49497,
+        "default": 188,
+        "podium": 9,
+        "part_floors": 15,
+        "part_height": 1
+      },
+      "street_fits": {
+        "large": 438,
+        "conflicts": 195,
+        "fitted": 131,
+        "wings": 657
+      }
+    },
+    "gap-pune-koregaon-park": {
+      "first_pack": 3496,
+      "packs": 4,
+      "buildings": 63258,
+      "heights": {
+        "reported": 114,
+        "floors": 272,
+        "ghsl_2018": 62693,
+        "default": 433,
+        "part_floors": 12
+      },
+      "street_fits": {
+        "large": 284,
+        "conflicts": 106,
+        "fitted": 71,
+        "wings": 327
+      }
+    },
+    "gap-kolkata-dakshineswar": {
+      "first_pack": 3500,
+      "packs": 11,
+      "buildings": 176563,
+      "heights": {
+        "reported": 4,
+        "floors": 109,
+        "ghsl_2018": 176493,
+        "default": 45
+      },
+      "street_fits": {
+        "large": 174,
+        "conflicts": 51,
+        "fitted": 34,
+        "wings": 122
+      }
+    },
+    "gap-kolkata-new-town": {
+      "first_pack": 3511,
+      "packs": 4,
+      "buildings": 52390,
+      "heights": {
+        "reported": 10,
+        "floors": 11,
+        "ghsl_2018": 52011,
+        "default": 367
+      },
+      "street_fits": {
+        "large": 26,
+        "conflicts": 8,
+        "fitted": 3,
+        "wings": 12
+      }
+    },
+    "gap-kolkata-kalighat": {
+      "first_pack": 3515,
+      "packs": 12,
+      "buildings": 184233,
+      "heights": {
+        "reported": 5,
+        "floors": 78,
+        "ghsl_2018": 184291,
+        "default": 72
+      },
+      "street_fits": {
+        "large": 324,
+        "conflicts": 81,
+        "fitted": 64,
+        "wings": 277
+      }
+    },
+    "gap-bengaluru-electronic-city": {
+      "first_pack": 3527,
+      "packs": 4,
+      "buildings": 54285,
+      "heights": {
+        "reported": 19,
+        "floors": 242,
+        "ghsl_2018": 53842,
+        "default": 441
+      },
+      "street_fits": {
+        "large": 568,
+        "conflicts": 166,
+        "fitted": 101,
+        "wings": 360
+      }
+    },
+    "gap-bengaluru-whitefield": {
+      "first_pack": 3531,
+      "packs": 6,
+      "buildings": 87576,
+      "heights": {
+        "reported": 336,
+        "floors": 2741,
+        "ghsl_2018": 84902,
+        "default": 311,
+        "podium": 12,
+        "part_floors": 35,
+        "part_height": 10
+      },
+      "street_fits": {
+        "large": 688,
+        "conflicts": 307,
+        "fitted": 210,
+        "wings": 945
+      }
+    },
+    "gap-bengaluru-koramangala": {
+      "first_pack": 3537,
+      "packs": 11,
+      "buildings": 168269,
+      "heights": {
+        "reported": 80,
+        "floors": 1551,
+        "ghsl_2018": 167004,
+        "default": 49,
+        "podium": 8,
+        "part_floors": 15
+      },
+      "street_fits": {
+        "large": 384,
+        "conflicts": 209,
+        "fitted": 129,
+        "wings": 553
+      }
+    },
+    "gap-hyderabad-hitec-city": {
+      "first_pack": 3548,
+      "packs": 7,
+      "buildings": 100782,
+      "heights": {
+        "reported": 53,
+        "floors": 445,
+        "ghsl_2018": 100603,
+        "default": 148,
+        "podium": 5,
+        "part_height": 46,
+        "part_floors": 15
+      },
+      "street_fits": {
+        "large": 366,
+        "conflicts": 182,
+        "fitted": 140,
+        "wings": 615
+      }
+    },
+    "gap-hyderabad-hussain-sagar": {
+      "first_pack": 3555,
+      "packs": 8,
+      "buildings": 128399,
+      "heights": {
+        "reported": 39,
+        "floors": 246,
+        "ghsl_2018": 128320,
+        "default": 36,
+        "part_height": 5
+      },
+      "street_fits": {
+        "large": 302,
+        "conflicts": 126,
+        "fitted": 84,
+        "wings": 327
+      }
+    },
+    "gap-manila-makati": {
+      "first_pack": 3563,
+      "packs": 12,
+      "buildings": 194609,
+      "heights": {
+        "reported": 954,
+        "floors": 2312,
+        "ghsl_2018": 191977,
+        "default": 9,
+        "podium": 258,
+        "part_height": 543,
+        "part_floors": 93
+      },
+      "street_fits": {
+        "large": 835,
+        "conflicts": 428,
+        "fitted": 331,
+        "wings": 1279
+      }
+    },
+    "gap-manila-mall-of-asia": {
+      "first_pack": 3575,
+      "packs": 8,
+      "buildings": 129778,
+      "heights": {
+        "reported": 202,
+        "floors": 742,
+        "ghsl_2018": 129112,
+        "default": 130,
+        "podium": 52,
+        "part_floors": 137,
+        "part_height": 33
+      },
+      "street_fits": {
+        "large": 572,
+        "conflicts": 237,
+        "fitted": 175,
+        "wings": 643
+      }
+    },
+    "gap-rio-de-janeiro-barra": {
+      "first_pack": 3583,
+      "packs": 4,
+      "buildings": 50614,
+      "heights": {
+        "reported": 14,
+        "floors": 633,
+        "ghsl_2018": 50165,
+        "default": 100
+      },
+      "street_fits": {
+        "large": 194,
+        "conflicts": 90,
+        "fitted": 78,
+        "wings": 376
+      }
+    },
+    "gap-fortaleza-castelao": {
+      "first_pack": 3587,
+      "packs": 11,
+      "buildings": 117964,
+      "heights": {
+        "reported": 81094,
+        "floors": 36,
+        "ghsl_2018": 8509,
+        "default": 35,
+        "part_height": 80316,
+        "podium": 131,
+        "part_floors": 18
+      },
+      "street_fits": {
+        "large": 69,
+        "conflicts": 25,
+        "fitted": 18,
+        "wings": 77
+      }
+    },
+    "gap-medellin-poblado": {
+      "first_pack": 3598,
+      "packs": 4,
+      "buildings": 57600,
+      "heights": {
+        "reported": 34,
+        "floors": 395,
+        "ghsl_2018": 57395,
+        "default": 203,
+        "podium": 1,
+        "part_height": 1,
+        "part_floors": 3
+      },
+      "street_fits": {
+        "large": 366,
+        "conflicts": 156,
+        "fitted": 124,
+        "wings": 553
+      }
+    },
+    "gap-jeddah-corniche": {
+      "first_pack": 3602,
+      "packs": 3,
+      "buildings": 45031,
+      "heights": {
+        "reported": 31,
+        "floors": 142,
+        "ghsl_2018": 45128,
+        "default": 5,
+        "podium": 1,
+        "part_floors": 2
+      },
+      "street_fits": {
+        "large": 402,
+        "conflicts": 97,
+        "fitted": 86,
+        "wings": 362
+      }
+    },
+    "gap-lagos-lekki": {
+      "first_pack": 3605,
+      "packs": 4,
+      "buildings": 55660,
+      "heights": {
+        "reported": 63,
+        "floors": 35,
+        "ghsl_2018": 55221,
+        "default": 345
+      },
+      "street_fits": {
+        "large": 18,
+        "conflicts": 4,
+        "fitted": 3,
+        "wings": 7
+      }
+    },
+    "gap-lagos-ikoyi": {
+      "first_pack": 3609,
+      "packs": 3,
+      "buildings": 39906,
+      "heights": {
+        "reported": 1253,
+        "floors": 77,
+        "ghsl_2018": 38450,
+        "default": 117,
+        "podium": 44,
+        "part_height": 65
+      },
+      "street_fits": {
+        "large": 55,
+        "conflicts": 21,
+        "fitted": 12,
+        "wings": 49
+      }
+    },
+    "gap-lagos-ikeja": {
+      "first_pack": 3612,
+      "packs": 9,
+      "buildings": 131943,
+      "heights": {
+        "reported": 152,
+        "floors": 164,
+        "ghsl_2018": 131796,
+        "default": 8,
+        "podium": 5,
+        "part_height": 12,
+        "part_floors": 8
+      },
+      "street_fits": {
+        "large": 382,
+        "conflicts": 73,
+        "fitted": 53,
+        "wings": 237
+      }
+    },
+    "gap-karachi-clifton": {
+      "first_pack": 3621,
+      "packs": 5,
+      "buildings": 69268,
+      "heights": {
+        "reported": 38,
+        "floors": 15200,
+        "ghsl_2018": 54049,
+        "default": 79,
+        "podium": 1,
+        "part_floors": 2
+      },
+      "street_fits": {
+        "large": 184,
+        "conflicts": 41,
+        "fitted": 36,
+        "wings": 135
+      }
+    },
+    "gap-guadalajara-tlaquepaque": {
+      "first_pack": 3626,
+      "packs": 8,
+      "buildings": 122072,
+      "heights": {
+        "reported": 357,
+        "floors": 17,
+        "ghsl_2018": 122543,
+        "default": 69
+      },
+      "street_fits": {
+        "large": 644,
+        "conflicts": 235,
+        "fitted": 207,
+        "wings": 1121
+      }
+    },
+    "gap-guadalajara-zapopan": {
+      "first_pack": 3634,
+      "packs": 6,
+      "buildings": 87361,
+      "heights": {
+        "reported": 1761,
+        "floors": 347,
+        "ghsl_2018": 85198,
+        "default": 346
+      },
+      "street_fits": {
+        "large": 293,
+        "conflicts": 84,
+        "fitted": 72,
+        "wings": 363
+      }
+    },
+    "gap-monterrey-san-pedro": {
+      "first_pack": 3640,
+      "packs": 3,
+      "buildings": 40500,
+      "heights": {
+        "reported": 12,
+        "floors": 521,
+        "ghsl_2018": 40438,
+        "default": 24,
+        "podium": 1,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 485,
+        "conflicts": 162,
+        "fitted": 135,
+        "wings": 631
+      }
+    },
+    "gap-tehran-tajrish": {
+      "first_pack": 3643,
+      "packs": 2,
+      "buildings": 17935,
+      "heights": {
+        "reported": 105,
+        "floors": 170,
+        "ghsl_2018": 17584,
+        "default": 184,
+        "podium": 1,
+        "part_height": 1
+      },
+      "street_fits": {
+        "large": 109,
+        "conflicts": 43,
+        "fitted": 30,
+        "wings": 139
+      }
+    },
+    "gap-cape-town-robben-island": {
+      "first_pack": 3645,
+      "packs": 1,
+      "buildings": 2840,
+      "heights": {
+        "reported": 0,
+        "floors": 3,
+        "ghsl_2018": 2858,
+        "default": 2
+      },
+      "street_fits": {
+        "large": 6,
+        "conflicts": 3,
+        "fitted": 3,
+        "wings": 26
+      }
+    },
+    "gap-cape-town-muizenberg": {
+      "first_pack": 3646,
+      "packs": 2,
+      "buildings": 22636,
+      "heights": {
+        "reported": 7,
+        "floors": 211,
+        "ghsl_2018": 22541,
+        "default": 25
+      },
+      "street_fits": {
+        "large": 99,
+        "conflicts": 49,
+        "fitted": 39,
+        "wings": 187
+      }
+    },
+    "gap-moscow-vdnkh": {
+      "first_pack": 3648,
+      "packs": 2,
+      "buildings": 18848,
+      "heights": {
+        "reported": 266,
+        "floors": 9750,
+        "ghsl_2018": 8670,
+        "default": 6,
+        "part_floors": 1999,
+        "podium": 118,
+        "part_height": 1762
+      },
+      "street_fits": {
+        "large": 696,
+        "conflicts": 295,
+        "fitted": 206,
+        "wings": 821
+      }
+    },
+    "gap-moscow-kolomenskoye": {
+      "first_pack": 3650,
+      "packs": 2,
+      "buildings": 16441,
+      "heights": {
+        "reported": 216,
+        "floors": 5237,
+        "ghsl_2018": 11137,
+        "default": 18,
+        "part_floors": 532,
+        "podium": 22,
+        "part_height": 39
+      },
+      "street_fits": {
+        "large": 511,
+        "conflicts": 192,
+        "fitted": 118,
+        "wings": 484
+      }
     }
   },
-  "buildings": 46470038,
-  "records": 47319048,
-  "bytes": 402712862,
+  "buildings": 49505318,
+  "records": 50427125,
+  "bytes": 428869750,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 274508,
-    "conflicts": 102435,
-    "fitted": 77585,
-    "wings": 364152
+    "large": 289135,
+    "conflicts": 108250,
+    "fitted": 81938,
+    "wings": 384024
   }
 }

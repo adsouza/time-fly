@@ -38,7 +38,14 @@ EXTRA = [
 ]
 
 
-MODEL_FILES = ("models.json", "model-edges.json", "travel.json", "natural.json")
+MODEL_FILES = (
+    "models.json",
+    "model-edges.json",
+    "travel.json",
+    "natural.json",
+    "neighbourhoods.json",
+    "city-gaps.json",
+)
 
 
 def _tiles(model_files=MODEL_FILES):
@@ -143,7 +150,9 @@ def _bake_group(directory, coords, output, pins):
     with ThreadPoolExecutor(4) as pool:
         hashes = list(pool.map(fetch, coords))
     source = [[x, y, h] for (x, y), h in zip(coords, hashes)]
-    if pins is not None and any(pins.get((x, y)) != h for x, y, h in source):
+    if pins is not None and any(
+        pins.get((x, y), h) != h for x, y, h in source
+    ):
         raise ValueError("pinned transportation tile digest mismatch")
     counts = Counter()
     with tempfile.TemporaryDirectory() as temp:
@@ -286,7 +295,9 @@ def bake(directory):
     if manifest.exists():
         rows = json.loads(manifest.read_bytes())
         pins = {(x, y): h for x, y, h in rows}
-        if sorted(pins) != _tiles() or len(pins) != len(rows):
+        # A new survey adds tiles: they are pinned by this bake. Every pinned
+        # tile must still be wanted and must still match its digest.
+        if not set(pins) <= set(_tiles()) or len(pins) != len(rows):
             raise ValueError("pinned transportation tile set mismatch")
     with tempfile.TemporaryDirectory() as temp:
         groups = []

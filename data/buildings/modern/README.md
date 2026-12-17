@@ -28,24 +28,32 @@ The Tunis window includes the medina and Bardo. The Carthage window includes Byr
 
 The six [natural site surveys](natural.json) each span 10 km × 10 km. They cover Semuc Champey, Millpu, Huanglong, Pamukkale, Sastavci at Plitvice and the former Pink and White Terraces at Lake Rotomahana. The Semuc Champey window includes its pools, viewpoint and visitor entrance. The [pool model](../../landmarks/README.md#semuc-champey) supplies the limestone terraces.
 
+## Neighbourhood surveys
+
+The 11 [neighbourhood surveys](neighbourhoods.json) fill gaps inside US metros that already have surveyed-city and district coverage. Each spans 10 km × 10 km and lists the sites it must reach, with the same 1 km margin as the travel surveys. New York gains the Bronx Zoo (with the Botanical Garden, Pelham Bay Park and Co-op City) and Coney Island (with Brighton Beach, Sheepshead Bay and Flatbush). The others cover Midway in Chicago, Galveston, Beverly Hills and Venice Beach in Los Angeles, downtown Fort Worth with the Stockyards, Coral Gables and Fort Lauderdale, Buckhead in Atlanta and Old Town Alexandria. Each centre was placed to add the most land outside existing squares. They come last in the bake order, so buildings already in an earlier window stay there and the existing packs are unchanged.
+
+## City gap surveys
+
+The 31 [city gap surveys](city-gaps.json) cover well-known places that fell outside the existing squares in 18 surveyed cities outside the US. Each spans 10 km × 10 km and lists the places it must reach, with a 1 km margin. They add Makati, BGC, Ortigas and the Mall of Asia in Manila, HITEC City, Golconda Fort and Hussain Sagar in Hyderabad, Gurgaon and Noida near Delhi, Powai and Haji Ali in Mumbai, Koregaon Park in Pune, Koramangala, Whitefield and Electronic City in Bengaluru, and Kalighat, Dakshineswar, Belur Math and New Town in Kolkata. Others reach the Jeddah Corniche and its Formula One circuit, Lekki, Ikoyi and Ikeja in Lagos, VDNKh, Ostankino, Kolomenskoye and Tsaritsyno in Moscow, Barra da Tijuca in Rio, El Poblado and Comuna 13 in Medellín, Castelão and Praia do Futuro in Fortaleza, Tlaquepaque and Zapopan near Guadalajara, San Pedro Garza García near Monterrey, Clifton in Karachi, Tajrish and Darband in Tehran, and Robben Island and Muizenberg near Cape Town. They come after the neighbourhood surveys in the bake order.
+
 ## Geometry and heights
 
 The bake selects the largest polygon of each parent footprint with an area of at least 36 m². It joins [building parts](https://docs.overturemaps.org/schema/reference/buildings/building_part/) to that parent by Overture ID. Parts must intersect the parent and have a plausible top above their base. Each polygon down to 0.1 m² can supply a separate volume, including a narrow mast. A reported parent height takes precedence if the parts provide only floor counts or describe a lower annex.
 
 The default approximation uses an area-preserving rectangle aligned to the polygon's minimum rotated envelope. The centre uses the polygon centroid or an interior point for concave shapes and courtyards. This approximation loses irregular edges and can introduce gaps or overlaps. A part's height is its top above grade. Its base comes from its minimum height or floor. Floors use 3.6 m per storey, calibrated for estimated sections when a measured section in the same building has as many or more storeys. If ground-level parts cover less than 85% of the parent, a low podium fills the footprint. If every part is raised, the podium reaches the lowest mapped base.
 
-The bake produces 693,411 part volumes plus inferred podiums. Buildings without usable parts use the parent height, floor count, local raster estimate or default in that order. The bake rejects heights outside (0, 900] m. The [data credits](../../README.md#present-day-metro-buildings) describe the inputs and licence.
+The bake produces 779,909 part volumes plus inferred podiums. Buildings without usable parts use the parent height, floor count, local raster estimate or default in that order. The bake rejects heights outside (0, 900] m. The [data credits](../../README.md#present-day-metro-buildings) describe the inputs and licence.
 
 | Height source | Volumes |
 | --- | ---: |
-| Reported parent height | 10,527,992 |
-| Parent floor count | 2,426,288 |
-| 2018 GHS-BUILT-H cell mean | 33,536,781 |
-| 12 m fallback | 93,229 |
-| Reported part height | 243,650 |
-| Part floor count | 449,761 |
-| Inferred podium | 41,347 |
-| **Total** | **47,319,048** |
+| Reported parent height | 11,131,199 |
+| Parent floor count | 2,474,902 |
+| 2018 GHS-BUILT-H cell mean | 35,901,677 |
+| 12 m fallback | 97,358 |
+| Reported part height | 327,078 |
+| Part floor count | 452,831 |
+| Inferred podium | 42,080 |
+| **Total** | **50,427,125** |
 
 The game streams these volumes only at Present. Taller parts can replace lower mapped skyline roofs. Dated OHM buildings and named landmarks retain priority. The CN Tower and SkyDome have dedicated models, so the bake omits both Overture IDs. Placement checks for terrain, water and other reservations can reduce the visible count.
 
@@ -55,7 +63,7 @@ The [fitter](../../../packaging/metro_wings.py) checks single building rectangle
 
 The bake tries a new fit when the rectangle covers at least 0.5 m² of street outside the actual footprint. It leaves the original record alone if the street itself takes up more than 5% of the source area. It fits up to 12 rectangular wings inside the remaining polygon, preserving holes. Each wing inherits the original height and source. The packed sections must cover at least 60% of the original area, remain inside its outline and clear the streets after rounding. Narrow projections may be omitted.
 
-Across 1,043 windows, the audit records 274,508 eligible rectangles and 102,435 street conflicts. The bake replaces 77,585 conflicting rectangles with 364,152 wings. The other 24,850 keep their original placement checks. These are geometry counts. Water, named models and overlapping surveys still affect what appears on screen.
+Across 1,085 windows, the audit records 289,135 eligible rectangles and 108,250 street conflicts. The bake replaces 81,938 conflicting rectangles with 384,024 wings. The other 26,312 keep their original placement checks. These are geometry counts. Water, named models and overlapping surveys still affect what appears on screen.
 
 ## Reproduce
 
@@ -82,4 +90,4 @@ After that 32-byte header, a Zstandard stream holds up to 512 spatially sorted r
 
 ## Playgrounds
 
-[playgrounds.bin](playgrounds.bin) holds 72,955 mapped playgrounds inside the 1,043 windows above. They come from the OpenStreetMap `leisure=playground` areas that the Overture `2026-11-18.0` base theme carries as land use of class `playground`. The map data is © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Each area becomes one rectangle. The bake takes its minimum rotated rectangle and shrinks it until 90% lies inside the area. It drops areas under 60 m² or narrower than 5 m and caps each half at 60 m. Only areas whose centres fall inside a window are kept, and point-only playgrounds are left out. The game draws them at the Present stop, where it streams these windows' buildings. [The bake script](../../../packaging/bake_metro_playgrounds.py) documents the file layout.
+[playgrounds.bin](playgrounds.bin) holds 76,901 mapped playgrounds inside the 1,085 windows above. They come from the OpenStreetMap `leisure=playground` areas that the Overture `2026-11-18.0` base theme carries as land use of class `playground`. The map data is © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Each area becomes one rectangle. The bake takes its minimum rotated rectangle and shrinks it until 90% lies inside the area. It drops areas under 60 m² or narrower than 5 m and caps each half at 60 m. Only areas whose centres fall inside a window are kept, and point-only playgrounds are left out. The game draws them at the Present stop, where it streams these windows' buildings. [The bake script](../../../packaging/bake_metro_playgrounds.py) documents the file layout.

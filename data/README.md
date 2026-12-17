@@ -9,7 +9,7 @@ with file sizes and SHA-256 checksums. The sizes below cover each complete colle
 
 | Collection and rebuild guide | Pack directories in Time Fly Data | Installed size | Game pins |
 |---|---|---:|---|
-| [Modern](modern/) | `modern-buildings/`, `modern-roads/`, `modern-piers/` | 823 MB | [Revision](modern/revision.txt) · [Checksums](modern/packs.json) |
+| [Modern](modern/) | `modern-buildings/`, `modern-roads/`, `modern-piers/` | 866 MB | [Revision](modern/revision.txt) · [Checksums](modern/packs.json) |
 | [Dated OpenStreetMap](osm/history/) | `osm-buildings/`, `osm-roads/` | 247 MB | [Revision](osm/history/revision.txt) · [Checksums](osm/history/packs.json) |
 | [OpenHistoricalMap](historical/) | `ohm-buildings/`, `historical-roads/`, `ohm-industry/`, `ohm-political/` | 288 MB | [Revision](historical/revision.txt) · [Checksums](historical/packs.json) |
 
@@ -477,7 +477,9 @@ The [metro bake](../packaging/bake_metro_buildings.py) fits oriented rectangles 
 and building-part footprints near the [surveyed cities](../docs/testing/metros/approaches.json)
 and in [additional skyline districts](buildings/modern/districts.json),
 [model surveys](buildings/modern/README.md#model-coverage),
-[travel surveys](buildings/modern/travel.json) and [six natural site surveys](buildings/modern/natural.json). It uses
+[travel surveys](buildings/modern/travel.json), [six natural site surveys](buildings/modern/natural.json)
+[neighbourhood surveys](buildings/modern/neighbourhoods.json)
+and [city gap surveys](buildings/modern/city-gaps.json). It uses
 the [Overture Maps Foundation buildings theme](https://docs.overturemaps.org/attribution/#buildings)
 from release 2026-11-18.0. The [credits](../crates/timefly/assets/credits.txt) list the
 contributors and source licences. If the reported height and floor count are unavailable
