@@ -2205,6 +2205,49 @@ fn pumpkins_grow_on_cropland_but_not_pasture() {
 }
 
 #[test]
+fn pineapples_and_bananas_keep_out_of_fields() {
+    use crate::plants::fruit::{self, FruitPlant};
+    use timefly_core::vegetation::cultivated::Fruit;
+    let mut app = plant_app(GenMode::Parallel);
+    app.init_asset::<StandardMaterial>();
+    fruit::install(&mut app);
+    // São Tomé in the present, where a pineapple stood among a field's maize (Tony's
+    // 2026-12-17 shot).
+    let ground = |age, crop| {
+        let mut grid = region(
+            geo_to_render(latlon_to_geo(1.55, 7.4)),
+            YearsBp(age),
+            BiomeClass::TropicalRainforest,
+        );
+        let g = Arc::get_mut(&mut grid).unwrap();
+        for f in [&mut g.inner, &mut g.apron] {
+            f.elevation_m_mut().fill(110.);
+            f.water_level_m_mut().fill(0.);
+            f.landuse_mut().fill([crop, 0, 0, 254]);
+        }
+        grid
+    };
+    let open = ground(0., 0);
+    enter(&mut app, &open);
+    place_camera(&mut app, 0., 0., 2., DVec2::Y);
+    settle(&mut app, 400);
+    let mut q = app.world_mut().query::<&FruitPlant>();
+    assert!(
+        q.iter(app.world())
+            .any(|fruit| matches!(fruit.0, Fruit::Pineapple | Fruit::Banana))
+    );
+    let fields = ground(1., 254);
+    enter(&mut app, &fields);
+    app.world_mut().write_message(RegionSnapshotChanged {
+        from: open.spec.snapshot,
+        to: fields.spec.snapshot,
+        spec: fields.spec,
+    });
+    settle(&mut app, 400);
+    assert_eq!(q.iter(app.world()).count(), 0);
+}
+
+#[test]
 fn crop_rows_spawn_only_in_low_flight_over_planted_fields() {
     use crate::plants::crops::{self, CropRow};
     let mut app = plant_app(GenMode::Parallel);
