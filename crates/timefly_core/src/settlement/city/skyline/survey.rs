@@ -6,8 +6,9 @@ use std::collections::BTreeMap;
 
 const DISTRICT_M: i32 = 400;
 
-// East, north, half-length, half-width, bearing north of east, height, start, exclusive end.
-// Distances are metres. A zero end denotes a surviving building.
+// East, north, half-length, half-width, bearing north of east, height, start, exclusive end,
+// and a documented tower's facing ([`Facing`] code: 0 unrecorded, 1 brick, 2 stone; left off by
+// the surveys). Distances are metres. A zero end denotes a surviving building.
 #[derive(Deserialize)]
 struct Footprint {
     east: i32,
@@ -18,6 +19,8 @@ struct Footprint {
     height: i32,
     start: CalendarYear,
     end: CalendarYear,
+    #[serde(default)]
+    facing: Facing,
 }
 
 impl Footprint {
@@ -209,8 +212,12 @@ pub(super) fn layout(plan: u16, ij: [i32; 2], year: CalendarYear, centre: Render
         let (e, n) = project(x + 10.);
         footprint.centre = [u, v];
         footprint.yaw += (v - n).atan2(e - u);
-        out.buildings
-            .push(dated_building(footprint, b.height as f32, b.start));
+        out.buildings.push(dated_building(
+            footprint,
+            b.height as f32,
+            b.start,
+            masonry(b.facing, [b.east, b.north]),
+        ));
     }
     out
 }
@@ -340,10 +347,11 @@ mod tests {
         assert!(nearby(48.8919, 2.2437, 1950, 800.).is_empty());
     }
 
-    /// Towers built before glass curtain walls stand in brick and stone (Tony, 2026-12-17).
+    /// Towers built before glass curtain walls stand in pale stone or brick (Tony, 2026-12-17:
+    /// "pale limestone instead of brick for early stone towers like the Royal York").
     #[test]
     fn towers_before_curtain_walls_are_masonry() {
-        use crate::settlement::layout::{MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT};
+        use crate::settlement::layout::{MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_STONE};
         let tower = |lat, lon, year, height| {
             nearby_buildings(lat, lon, year, 75.)
                 .into_iter()
@@ -351,10 +359,14 @@ mod tests {
                 .unwrap_or_else(|| panic!("{lat} {lon}"))
                 .material
         };
-        // The Royal York (1929) and Chicago Temple (1924); Kotelnicheskaya (1952).
-        assert_eq!(tower(43.64613, -79.38156, 1950, 124.), MATERIAL_BAKED_BRICK);
-        assert_eq!(tower(41.88286, -87.63061, 1991, 173.), MATERIAL_BAKED_BRICK);
-        assert_eq!(tower(55.74722, 37.64278, 1991, 176.), MATERIAL_BAKED_BRICK);
+        // Documented facings: the Royal York (1929) and Kotelnicheskaya (1952) in pale stone,
+        // Shanghai's Park Hotel (1934) in dark brick.
+        assert_eq!(tower(43.64613, -79.38156, 1950, 124.), MATERIAL_STONE);
+        assert_eq!(tower(55.74722, 37.64278, 1991, 176.), MATERIAL_STONE);
+        assert_eq!(tower(31.23560, 121.46700, 1950, 84.), MATERIAL_BAKED_BRICK);
+        // A surveyed city's early tower (the Chicago Temple, 1924) is one or the other.
+        let temple = tower(41.88286, -87.63061, 1991, 173.);
+        assert!(temple == MATERIAL_STONE || temple == MATERIAL_BAKED_BRICK);
         // First Canadian Place (1975) and Tour Montparnasse (1973) are glass.
         assert_eq!(tower(43.64884, -79.38176, 1991, 298.), MATERIAL_MONUMENT);
         assert_eq!(tower(48.8421, 2.322, 1991, 210.), MATERIAL_MONUMENT);

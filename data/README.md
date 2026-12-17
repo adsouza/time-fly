@@ -571,7 +571,15 @@ in a podium (Keio Plaza, Hotel Ukraina, the Ministry of Foreign Affairs). Demoli
 Overture folds into Sunshine City, have boxes placed by hand. Every tower ends at the Present
 stop, where the surveyed metro buildings draw today's skyline. With no complete observation
 behind them these surveys never claim their bounds: the city's own fabric stands everywhere
-but on the towers. The bake needs no download:
+but on the towers. A tower from before glass curtain walls (1958) is masonry, and its `facing`
+records what it was clad in where that is clear from its photographs: `"stone"` for pale
+limestone, granite or terracotta (Sassoon House, the 1935 HSBC building, Moscow's six
+high-rises, the Martinelli, Altino Arantes and CBI Esplanada, the Sterling Tower, the Royal York
+and Commerce Court North) and `"brick"` for Shanghai's Park Hotel and Broadway Mansions. The
+bake writes it as a ninth column (1 brick, 2 stone); a tower without one (Toronto's Traders
+Bank, Canadian Pacific and Royal Bank buildings, every surveyed city's own early towers, the
+Manhattan eras' lots) is pale stone or brick by a hash of its position, stone for 60% of them
+(`STONE_SHARE` in `skyline.rs`). The bake needs no download:
 
 ```sh
 uv run --project tools/bake --with rasterio --with shapely --with pyarrow --with fsspec --with aiohttp \

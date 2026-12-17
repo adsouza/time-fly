@@ -39,10 +39,10 @@ pub use timefly_settlement::tiles::city_block_seed;
 #[derive(Clone, Copy, Debug, Default, PartialEq, ShaderType, Reflect)]
 pub struct SettlementLook {
     /// Per material and part (`material × 2 + part`): x the surface's layer, yzw its tint.
-    pub surfaces: [Vec4; 8],
+    pub surfaces: [Vec4; 2 * MAX_KIT_MATERIALS],
     /// The same entries' mean colours (linear RGB, tint applied), for the block tier; a wall
     /// entry's w is its material's [`super::kits::Facade`].
-    pub means: [Vec4; 8],
+    pub means: [Vec4; 2 * MAX_KIT_MATERIALS],
     /// x: the metres one texture spans; y: the shade floor (the terrain's); z: Earth's radius
     /// (m, the curvature drop); w: maximum roof brightness variation (± share).
     pub params: Vec4,

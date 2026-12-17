@@ -7,7 +7,7 @@
 //! family names takes the table's default.
 
 use timefly_core::settlement::layout::{
-    MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MATERIAL_REED,
+    MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MATERIAL_REED, MATERIAL_STONE,
 };
 use timefly_core::settlement::{Climate, FormId, KitId, Kits, MaterialId};
 
@@ -20,11 +20,15 @@ pub const MATERIAL_NAMES: [(MaterialId, &str); 3] = [
     (MATERIAL_MUD_BRICK, "mud_brick"),
     (MATERIAL_REED, "reed"),
 ];
-/// The material a family may name besides those (`kits.json`'s "monument": a carved stone
-/// monument's stone); a family that doesn't draws it as its baked brick.
-pub const OPTIONAL_MATERIAL: (MaterialId, &str) = (MATERIAL_MONUMENT, "monument");
+/// The materials a family may name besides those (`kits.json`'s "monument": a carved stone
+/// monument's stone, or concrete and glass; "dressed_stone": an early tower's pale stone); a
+/// family that doesn't draws each as its baked brick.
+pub const OPTIONAL_MATERIALS: [(MaterialId, &str); 2] = [
+    (MATERIAL_MONUMENT, "monument"),
+    (MATERIAL_STONE, "dressed_stone"),
+];
 /// The most materials a kit has (the shader's table holds this many, each a wall and a roof).
-pub const MAX_KIT_MATERIALS: usize = 4;
+pub const MAX_KIT_MATERIALS: usize = 5;
 
 /// One material of a kit: its wall and roof surfaces and their tints (multiplying the
 /// surface's palette colour).
@@ -221,25 +225,26 @@ fn era_from_json(era: &serde_json::Value) -> Result<(f64, f64), &'static str> {
     Ok((start, end))
 }
 
-/// A family's materials: every layout material, and the optional one when named (else a copy
-/// of the first under its id).
+/// A family's materials: every layout material, and each optional one, named or else a copy of
+/// the first under its id.
 fn materials_from_json(
     m: &serde_json::Value,
     err: &impl Fn(&str) -> String,
 ) -> Result<Vec<KitMaterial>, String> {
-    let (optional, optional_name) = OPTIONAL_MATERIAL;
-    let named = m[optional_name].is_object();
     let mut materials = MATERIAL_NAMES
         .into_iter()
-        .chain(named.then_some(OPTIONAL_MATERIAL))
         .map(|(mid, name)| material_from_json(mid, name, &m[name], err))
         .collect::<Result<Vec<_>, _>>()?;
-    if !named {
-        let brick = materials[0].clone();
-        materials.push(KitMaterial {
-            id: optional,
-            ..brick
-        });
+    for (optional, name) in OPTIONAL_MATERIALS {
+        let material = if m[name].is_object() {
+            material_from_json(optional, name, &m[name], err)?
+        } else {
+            KitMaterial {
+                id: optional,
+                ..materials[0].clone()
+            }
+        };
+        materials.push(material);
     }
     Ok(materials)
 }
@@ -757,6 +762,39 @@ mod tests {
         for m in [MATERIAL_MONUMENT, MATERIAL_REED] {
             assert_eq!(dense.material(m), metro.material(m));
         }
+    }
+
+    /// The present-day kits face an early tower in pale dressed stone, a window to each room;
+    /// a kit that names none draws it as its baked brick (Tony, 2026-12-17).
+    #[test]
+    fn present_day_kits_face_early_towers_in_pale_stone() {
+        use timefly_core::settlement::layout::MATERIAL_STONE;
+        let t = shipped_kits();
+        for id in ["metro", "metro-dense"] {
+            let kit = t.family(t.kits.for_family(id));
+            let stone = kit.material(MATERIAL_STONE);
+            assert_eq!(stone.id, MATERIAL_STONE, "{id}");
+            assert_eq!(
+                (stone.wall, stone.facade),
+                (Surface::Stone, Facade::Windows),
+                "{id}"
+            );
+            // Pale: brighter than the stone surface's own grey, warm rather than blue.
+            assert!(stone.wall_tint.iter().all(|&c| c > 1.2), "{id}");
+            assert!(stone.wall_tint[0] >= stone.wall_tint[2], "{id}");
+        }
+        let modern = t.family(t.kits.for_family("modern"));
+        let (brick, stone) = (
+            modern.material(MATERIAL_BAKED_BRICK),
+            modern.material(MATERIAL_STONE),
+        );
+        assert_eq!(stone.id, MATERIAL_STONE);
+        assert_eq!((stone.wall, stone.wall_tint), (brick.wall, brick.wall_tint));
+        assert!(
+            t.families
+                .iter()
+                .all(|f| f.materials.len() == MAX_KIT_MATERIALS)
+        );
     }
 
     /// Far off, the present-day towers show their glass and the lower blocks their brick and

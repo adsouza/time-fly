@@ -41,9 +41,9 @@ import bevy_pbr::render::forward_io::{VertexOutput, FragmentOutput};
 // `SettlementLook` in settlement/material.rs.
 struct SettlementLook {
     // Per material and part (material × 2 + part): x the layer, yzw the tint.
-    surfaces: array<vec4<f32>, 8>,
+    surfaces: array<vec4<f32>, 10>,
     // The same entries' mean colours (linear, tinted), for the block tier.
-    means: array<vec4<f32>, 8>,
+    means: array<vec4<f32>, 10>,
     // x: metres one texture spans; y: the shade floor; z: Earth's radius (m); w: the seed's
     // colour jitter (± share).
     params: vec4<f32>,
@@ -633,7 +633,7 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
     @if(VISIBILITY_RANGE_DITHER)
     visibility_range_dither(in.position, in.visibility_range_dither);
     let tag = in.tag;
-    let material = min((tag >> 24u) & 63u, 3u);
+    let material = min((tag >> 24u) & 63u, 4u);
     let seed = tag & 0xFFFFFFu;
     let face = normalize(in.world_normal);
     let block = in.part.y > 0.5;

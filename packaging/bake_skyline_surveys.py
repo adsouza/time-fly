@@ -100,12 +100,20 @@ def _city_match(geom, index, records):
     return record
 
 
+# A documented tower's facing as the game's code (skyline.rs `Facing`): a recorded pale stone or
+# brick for a tower from before glass curtain walls; unrecorded towers leave the column off.
+FACINGS = {"brick": 1, "stone": 2}
+
+
 def _boxes(frame, entries):
     rows = []
     for r in entries:
         x, y = frame.uv(np.array([r["latlon"][::-1]]))[0]
-        rows.append([round(x), round(y), *r["half_m"], r["yaw_deg"], r["height_m"],
-                     r["from_year"], r["until_year"]])
+        row = [round(x), round(y), *r["half_m"], r["yaw_deg"], r["height_m"],
+               r["from_year"], r["until_year"]]
+        if "facing" in r:
+            row.append(FACINGS[r["facing"]])
+        rows.append(row)
     return rows
 
 

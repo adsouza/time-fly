@@ -71,6 +71,11 @@ pub const MATERIAL_REED: MaterialId = MaterialId(2);
 /// concrete and glass ([`Style::Metro`]'s towers and flats); a kit without one draws it as its
 /// baked brick.
 pub const MATERIAL_MONUMENT: MaterialId = MaterialId(3);
+/// Pale dressed stone: the limestone, granite and pale terracotta of a tower from before glass
+/// curtain walls ([`super::city::skyline::CURTAIN_WALL_FROM_CE`]; Tony, 2026-12-17: "pale
+/// limestone instead of brick for early stone towers like the Royal York"); a kit without one
+/// draws it as its baked brick.
+pub const MATERIAL_STONE: MaterialId = MaterialId(4);
 
 /// A rectangle turned `yaw` radians (counter-clockwise seen from above, from `+x` towards
 /// `−z`) about its centre.

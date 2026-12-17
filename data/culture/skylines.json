@@ -471,9 +471,9 @@
       "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Shanghai",
       "origin": [31.235, 121.47],
       "dated": [
-        { "name": "Sassoon House", "overture": "bf84cdc1-0db3-47ec-a9c4-4faa9a109acf", "latlon": [31.241085, 121.485078], "half_m": [22, 22], "yaw_deg": 101, "height_m": 77, "from_year": 1929, "until_year": 2026 },
-        { "name": "Park Hotel", "overture": "64ff37d4-ed69-464b-af4c-3ba55de36d38", "latlon": [31.235596, 121.466995], "half_m": [31, 15], "yaw_deg": 131, "height_m": 84, "from_year": 1934, "until_year": 2026 },
-        { "name": "Broadway Mansions", "overture": "8dff7d94-53d9-406e-b208-dd8562bbdafe", "latlon": [31.246321, 121.485493], "half_m": [34, 15], "yaw_deg": 169, "height_m": 77, "from_year": 1934, "until_year": 2026 },
+        { "name": "Sassoon House", "overture": "bf84cdc1-0db3-47ec-a9c4-4faa9a109acf", "latlon": [31.241085, 121.485078], "half_m": [22, 22], "yaw_deg": 101, "height_m": 77, "from_year": 1929, "until_year": 2026, "facing": "stone" },
+        { "name": "Park Hotel", "overture": "64ff37d4-ed69-464b-af4c-3ba55de36d38", "latlon": [31.235596, 121.466995], "half_m": [31, 15], "yaw_deg": 131, "height_m": 84, "from_year": 1934, "until_year": 2026, "facing": "brick" },
+        { "name": "Broadway Mansions", "overture": "8dff7d94-53d9-406e-b208-dd8562bbdafe", "latlon": [31.246321, 121.485493], "half_m": [34, 15], "yaw_deg": 169, "height_m": 77, "from_year": 1934, "until_year": 2026, "facing": "brick" },
         { "name": "Shanghai Hotel", "overture": "95b8d41b-1871-470e-9933-d56d4911b965", "latlon": [31.22007, 121.439786], "half_m": [22, 22], "yaw_deg": 10, "height_m": 91, "from_year": 1983, "until_year": 2026 },
         { "name": "Union Friendship Tower", "overture": "7cf0841f-35cc-416e-8edb-e62cd28cfac4", "latlon": [31.235096, 121.485476], "half_m": [28, 16], "yaw_deg": 108, "height_m": 106, "from_year": 1985, "until_year": 2026 },
         { "name": "Shanghai Telecommunications Building", "overture": "90412bc9-6a26-44d5-bc67-1498e8c770e9", "latlon": [31.228742, 121.468913], "half_m": [25, 15], "yaw_deg": 24, "height_m": 123, "from_year": 1987, "until_year": 2026 },
@@ -486,7 +486,7 @@
       "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Hong_Kong",
       "origin": [22.28, 114.165],
       "dated": [
-        { "name": "HSBC Building (1935)", "latlon": [22.280285, 114.159537], "half_m": [30, 24], "yaw_deg": 165, "height_m": 70, "from_year": 1935, "until_year": 1981 },
+        { "name": "HSBC Building (1935)", "latlon": [22.280285, 114.159537], "half_m": [30, 24], "yaw_deg": 165, "height_m": 70, "from_year": 1935, "until_year": 1981, "facing": "stone" },
         { "name": "Jardine House", "overture": "e8a949f9-5736-45bd-bbb3-f4fb99a6f8f5", "latlon": [22.283, 114.159154], "half_m": [27, 18], "yaw_deg": 148, "height_m": 179, "from_year": 1972, "until_year": 2026 },
         { "name": "Hopewell Centre", "overture": "0fa198bd-a538-4ff5-8ae1-36a8c3558f65", "latlon": [22.274593, 114.1716], "half_m": [25, 25], "yaw_deg": 151, "height_m": 222, "from_year": 1980, "until_year": 2026 },
         { "name": "Sun Hung Kai Centre", "overture": "3c883ca5-3868-43ef-8347-1217eb5fdb15", "latlon": [22.280329, 114.176938], "half_m": [24, 16], "yaw_deg": 5, "height_m": 215, "from_year": 1981, "until_year": 2026 },
@@ -509,12 +509,12 @@
       "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Moscow",
       "origin": [55.755, 37.61],
       "dated": [
-        { "name": "Kotelnicheskaya Embankment Building", "overture": "ab2eb983-68f8-4205-9d37-f269e63fbf82", "latlon": [55.747095, 37.642816], "half_m": [25, 23], "yaw_deg": 59, "height_m": 176, "from_year": 1952, "until_year": 2026 },
-        { "name": "Ministry of Foreign Affairs", "overture": "10481a08-80ec-4c21-ade5-3abda0b654c6", "latlon": [55.746107, 37.584491], "half_m": [25, 25], "yaw_deg": 104, "height_m": 172, "from_year": 1953, "until_year": 2026 },
-        { "name": "Red Gates Building", "overture": "4dc61136-4849-4f4b-9845-a7ee161d0da5", "latlon": [55.769839, 37.648856], "half_m": [22, 22], "yaw_deg": 67, "height_m": 133, "from_year": 1953, "until_year": 2026 },
-        { "name": "Kudrinskaya Square Building", "overture": "f9b4b8a2-ccf6-4e18-85ef-82c1bcd999d4", "latlon": [55.759133, 37.580847], "half_m": [22, 22], "yaw_deg": 161, "height_m": 156, "from_year": 1954, "until_year": 2026 },
-        { "name": "Hilton Moscow Leningradskaya", "overture": "25577981-35e1-4d47-adda-6e037185a6ec", "latlon": [55.774035, 37.651518], "half_m": [20, 20], "yaw_deg": 119, "height_m": 136, "from_year": 1954, "until_year": 2026 },
-        { "name": "Hotel Ukraina", "overture": "b2fc69bc-39d5-4641-ba21-3af6731e5b67", "latlon": [55.751469, 37.565562], "half_m": [22, 22], "yaw_deg": 117, "height_m": 206, "from_year": 1957, "until_year": 2026 }
+        { "name": "Kotelnicheskaya Embankment Building", "overture": "ab2eb983-68f8-4205-9d37-f269e63fbf82", "latlon": [55.747095, 37.642816], "half_m": [25, 23], "yaw_deg": 59, "height_m": 176, "from_year": 1952, "until_year": 2026, "facing": "stone" },
+        { "name": "Ministry of Foreign Affairs", "overture": "10481a08-80ec-4c21-ade5-3abda0b654c6", "latlon": [55.746107, 37.584491], "half_m": [25, 25], "yaw_deg": 104, "height_m": 172, "from_year": 1953, "until_year": 2026, "facing": "stone" },
+        { "name": "Red Gates Building", "overture": "4dc61136-4849-4f4b-9845-a7ee161d0da5", "latlon": [55.769839, 37.648856], "half_m": [22, 22], "yaw_deg": 67, "height_m": 133, "from_year": 1953, "until_year": 2026, "facing": "stone" },
+        { "name": "Kudrinskaya Square Building", "overture": "f9b4b8a2-ccf6-4e18-85ef-82c1bcd999d4", "latlon": [55.759133, 37.580847], "half_m": [22, 22], "yaw_deg": 161, "height_m": 156, "from_year": 1954, "until_year": 2026, "facing": "stone" },
+        { "name": "Hilton Moscow Leningradskaya", "overture": "25577981-35e1-4d47-adda-6e037185a6ec", "latlon": [55.774035, 37.651518], "half_m": [20, 20], "yaw_deg": 119, "height_m": 136, "from_year": 1954, "until_year": 2026, "facing": "stone" },
+        { "name": "Hotel Ukraina", "overture": "b2fc69bc-39d5-4641-ba21-3af6731e5b67", "latlon": [55.751469, 37.565562], "half_m": [22, 22], "yaw_deg": 117, "height_m": 206, "from_year": 1957, "until_year": 2026, "facing": "stone" }
       ]
     },
     {
@@ -522,9 +522,9 @@
       "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_São_Paulo",
       "origin": [-23.545, -46.64],
       "dated": [
-        { "name": "Martinelli Building", "overture": "9fbba421-4ca3-4d49-bbe6-919c1ba84358", "latlon": [-23.545526, -46.635216], "half_m": [31, 13], "yaw_deg": 150, "height_m": 105, "from_year": 1929, "until_year": 2026 },
-        { "name": "Altino Arantes Building", "overture": "f1cd1afb-c135-454f-9972-e6603ff0e950", "latlon": [-23.545791, -46.634121], "half_m": [20, 7], "yaw_deg": 47, "height_m": 161, "from_year": 1947, "until_year": 2026 },
-        { "name": "CBI Esplanada", "overture": "29274433-baef-4750-916a-afaedab45f76", "latlon": [-23.545329, -46.637316], "half_m": [14, 15], "yaw_deg": 144, "height_m": 84, "from_year": 1948, "until_year": 2026 },
+        { "name": "Martinelli Building", "overture": "9fbba421-4ca3-4d49-bbe6-919c1ba84358", "latlon": [-23.545526, -46.635216], "half_m": [31, 13], "yaw_deg": 150, "height_m": 105, "from_year": 1929, "until_year": 2026, "facing": "stone" },
+        { "name": "Altino Arantes Building", "overture": "f1cd1afb-c135-454f-9972-e6603ff0e950", "latlon": [-23.545791, -46.634121], "half_m": [20, 7], "yaw_deg": 47, "height_m": 161, "from_year": 1947, "until_year": 2026, "facing": "stone" },
+        { "name": "CBI Esplanada", "overture": "29274433-baef-4750-916a-afaedab45f76", "latlon": [-23.545329, -46.637316], "half_m": [14, 15], "yaw_deg": 144, "height_m": 84, "from_year": 1948, "until_year": 2026, "facing": "stone" },
         { "name": "Mirante do Vale", "overture": "242f521b-221a-4a9d-a914-d8e9d5bf63d4", "latlon": [-23.54217, -46.635425], "half_m": [34, 9], "yaw_deg": 156, "height_m": 170, "from_year": 1960, "until_year": 2026 },
         { "name": "Edifício Itália", "overture": "333f5c2a-20e9-4cef-98f1-a7f9a6b17633", "latlon": [-23.545518, -46.643573], "half_m": [19, 23], "yaw_deg": 14, "height_m": 165, "from_year": 1965, "until_year": 2026 }
       ]
@@ -553,9 +553,9 @@
         { "name": "Traders Bank Building", "overture": "18aa7bd6-a614-47dd-9e71-a06d630f9ee5", "latlon": [43.648745, -79.3774], "half_m": [15, 13], "yaw_deg": 17, "height_m": 60, "from_year": 1906, "until_year": 2026 },
         { "name": "Canadian Pacific Building", "overture": "de16be62-9a99-4c20-b50f-b22d068f0fc9", "latlon": [43.649011, -79.377578], "half_m": [10, 14], "yaw_deg": 16, "height_m": 65, "from_year": 1912, "until_year": 2026 },
         { "name": "Royal Bank Building", "overture": "1d88d587-f62c-491c-8573-f77eb685ffb6", "latlon": [43.649449, -79.377737], "half_m": [13, 17], "yaw_deg": 16, "height_m": 89, "from_year": 1915, "until_year": 2026 },
-        { "name": "Sterling Tower", "overture": "4be6a710-2070-4424-b6ce-399ae1f3fe26", "latlon": [43.650955, -79.381517], "half_m": [9, 13], "yaw_deg": 106, "height_m": 90, "from_year": 1928, "until_year": 2026 },
-        { "name": "Royal York Hotel", "overture": "2d1aeded-c2c8-4ac5-b2c9-9fecf72e68a7", "latlon": [43.64591, -79.381499], "half_m": [25, 25], "yaw_deg": 106, "height_m": 124, "from_year": 1929, "until_year": 2026 },
-        { "name": "Commerce Court North", "overture": "3673676d-598a-4743-b746-7723e1c86496", "latlon": [43.64859, -79.379027], "half_m": [25, 22], "yaw_deg": 107, "height_m": 145, "from_year": 1931, "until_year": 2026 },
+        { "name": "Sterling Tower", "overture": "4be6a710-2070-4424-b6ce-399ae1f3fe26", "latlon": [43.650955, -79.381517], "half_m": [9, 13], "yaw_deg": 106, "height_m": 90, "from_year": 1928, "until_year": 2026, "facing": "stone" },
+        { "name": "Royal York Hotel", "overture": "2d1aeded-c2c8-4ac5-b2c9-9fecf72e68a7", "latlon": [43.64591, -79.381499], "half_m": [25, 25], "yaw_deg": 106, "height_m": 124, "from_year": 1929, "until_year": 2026, "facing": "stone" },
+        { "name": "Commerce Court North", "overture": "3673676d-598a-4743-b746-7723e1c86496", "latlon": [43.64859, -79.379027], "half_m": [25, 22], "yaw_deg": 107, "height_m": 145, "from_year": 1931, "until_year": 2026, "facing": "stone" },
         { "name": "Toronto-Dominion Bank Tower", "overture": "505ae93d-2d81-4572-8d2c-84668cc4a1cc", "latlon": [43.647528, -79.381071], "half_m": [20, 38], "yaw_deg": 106, "height_m": 223, "from_year": 1967, "until_year": 2026 },
         { "name": "Commerce Court West", "overture": "026ae08c-6563-4e6f-a114-149fe2cb4394", "latlon": [43.648178, -79.379529], "half_m": [34, 18], "yaw_deg": 107, "height_m": 239, "from_year": 1973, "until_year": 2026 },
         { "name": "First Canadian Place", "overture": "cc964f89-dd07-4eec-a0d1-8fc383c3b264", "latlon": [43.648766, -79.381691], "half_m": [28, 27], "yaw_deg": 16, "height_m": 298, "from_year": 1975, "until_year": 2026 },
