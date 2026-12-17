@@ -1,6 +1,6 @@
-# The same metro approaches in 1991 and Present
+# The same surveyed cities in 1991 and Present
 
-The plates pair all 108 named approaches in the two modern epochs. Each pair keeps its camera position, heading, altitude (800 m above ground) and viewport (960 × 600). The 1991 game uses the 1990 GHSL built-surface grid. Present uses the 2020 grid. Footprints can change between the two dates even when the building templates stay the same. The [present-day survey atlas](../README.md) places the modern view beside independent building geometry.
+The plates pair the flights at all 108 surveyed centres in the two modern epochs. Each pair keeps its camera position, heading, altitude (800 m above ground) and viewport (960 × 600). The 1991 game uses the 1990 GHSL built-surface grid. Present uses the 2020 grid. Footprints can change between the two dates even when the building templates stay the same. The [present-day survey atlas](../README.md) places the modern view beside independent building geometry.
 
 | Region | Components |
 |---|---:|

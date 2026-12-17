@@ -1,8 +1,8 @@
-# Present-day metro approaches
+# Present-day surveyed cities
 
 The 106 views cover every component of the 101 metros outside London. Each pair shows the game at the post-pilot integration commit `064a55c0` alongside a north-up building survey centred on the named feature. The camera is 800 m above the ground, about 1.6 km from the target. The original native frames are 960 × 600. The [flight fixture](../approaches.json) gives each camera, heading, target and reference. All 106 captures reached the requested location and date with regional terrain and hydrology.
 
-| Region | Approaches |
+| Region | Surveyed centres |
 |---|---:|
 | [China, Japan and Korea](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/china-japan-and-korea.jpg) | 14 |
 | [South and Central Asia](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/south-and-central-asia.jpg) | 17 |
