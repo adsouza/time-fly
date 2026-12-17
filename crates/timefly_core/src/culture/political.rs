@@ -1419,7 +1419,7 @@ mod tests {
                 "Third Judicial District · Alaska Territory · US claim",
             ),
             // Puerto Rico keeps the survey's wording.
-            (-66.1, 18.45, 1929., true, "Puerto Rico · United States"),
+            (-66.1, 18.45, 1929., true, "Puerto Rico · US occupation"),
             (-66.1, 18.45, 2026., false, "United States"),
             (
                 -157.86,

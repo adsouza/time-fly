@@ -40,6 +40,8 @@ const USSR: f64 = date(1922, 12, 29);
 const FINLAND_FREE: f64 = date(1917, 12, 6);
 const LATVIA_FREE: f64 = date(1918, 11, 18);
 const UKRAINE_FREE: f64 = date(1991, 8, 24);
+/// The law of 19 March 1946 made France's old colonies departments.
+const DEPARTMENTS: f64 = date(1946, 3, 19);
 /// Ferdinand II's accession in Aragon joined its crown to Castile's.
 const ARAGON_CASTILE: f64 = date(1479, 1, 20);
 
@@ -299,6 +301,54 @@ const COLONIES: &[Colony] = &[
         "South Tyrol",
         ALL,
         &[("Italian", date(1919, 9, 10), date(1972, 1, 20))],
+    ),
+    // Overseas lands France and the United States still hold (see
+    // `parts`), until the settlement their own people accepted: the 1946
+    // departments, Mayotte's 1976 vote, New Caledonia's 1998 vote on the
+    // Nouméa Accord, French Polynesia's 1958 vote and Puerto Rico's 1952
+    // commonwealth. Portugal held French Guiana from 1809 to 1817.
+    (
+        "French Guiana",
+        ALL,
+        &[
+            ("French", y(1664), date(1809, 1, 12)),
+            ("Portuguese", date(1809, 1, 12), date(1817, 11, 8)),
+            ("French", date(1817, 11, 8), DEPARTMENTS),
+        ],
+    ),
+    (
+        "Guadeloupe",
+        ALL,
+        &[("French", date(1635, 6, 28), DEPARTMENTS)],
+    ),
+    (
+        "Martinique",
+        ALL,
+        &[("French", date(1635, 9, 15), DEPARTMENTS)],
+    ),
+    ("Réunion", ALL, &[("French", y(1665), DEPARTMENTS)]),
+    (
+        "Mayotte",
+        ALL,
+        &[("French", date(1841, 4, 25), date(1976, 2, 8))],
+    ),
+    (
+        "New Caledonia",
+        ALL,
+        &[("French", date(1853, 9, 24), date(1998, 11, 8))],
+    ),
+    (
+        "French Polynesia",
+        ALL,
+        &[("French", date(1842, 9, 9), date(1958, 9, 28))],
+    ),
+    (
+        "Puerto Rico",
+        ALL,
+        &[
+            ("Spanish", date(1508, 8, 12), date(1898, 10, 18)),
+            ("US", date(1898, 10, 18), date(1952, 7, 25)),
+        ],
     ),
     // The Italian Dodecanese, German after Italy's armistice, then under
     // British administration until Greece took it over.
@@ -1404,6 +1454,14 @@ const FIRM: &[&str] = &[
     "Cyprus",
     "Gibraltar",
     "South Tyrol",
+    "French Guiana",
+    "Guadeloupe",
+    "Martinique",
+    "Réunion",
+    "Mayotte",
+    "New Caledonia",
+    "French Polynesia",
+    "Puerto Rico",
 ];
 
 /// Words that mark a colonial administration in the survey's names.

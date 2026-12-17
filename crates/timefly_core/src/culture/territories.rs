@@ -1034,10 +1034,10 @@ mod tests {
             (dili, date(1999, 10, 25), "Timor-Leste · UN administration"),
             (dili, date(2002, 5, 20), "Timor-Leste"),
             (naha, 1776., "Ryūkyū Kingdom · Satsuma overlordship"),
-            (naha, 1929., "Okinawa · Empire of Japan"),
-            (naha, 1960., "Ryūkyū Islands · US administration"),
+            (naha, 1929., "Okinawa · Japanese occupation"),
+            (naha, 1960., "Ryūkyū Islands · US occupation"),
             ((129.5, 28.38), 1960., "Amami Islands · Japan"),
-            (naha, date(1972, 5, 15), "Okinawa · Japan"),
+            (naha, date(1972, 5, 15), "Okinawa · Japanese occupation"),
             (honolulu, 1776., "Hawaiian chiefdoms"),
             (honolulu, 1890., "Hawaiian Kingdom"),
             (
@@ -1676,7 +1676,7 @@ mod tests {
             (
                 (-66.1, 18.4),
                 1857.,
-                "Captaincy General of Puerto Rico · Spanish Empire",
+                "Captaincy General of Puerto Rico · Spanish occupation",
             ),
         ] {
             assert_eq!(at(point, year, false), expected, "{point:?} {year}");
@@ -1784,6 +1784,36 @@ mod tests {
             ((9.19, 45.46), 1929., "Italy"),
             ((21.01, 52.23), 1950., "Poland"),
             ((23.83, 53.68), 2026., "Belarus"),
+        ] {
+            assert_eq!(at(point, year, false), expected, "{point:?} {year}");
+        }
+    }
+
+    #[test]
+    fn overseas_lands_read_occupation_for_their_colonial_years() {
+        for (point, year, expected) in [
+            (
+                (-52.33, 4.94),
+                1857.,
+                "Colony of French Guiana · French occupation",
+            ),
+            ((-52.33, 4.94), 1950., "France"),
+            ((-61.07, 14.6), 1929., "Martinique · French occupation"),
+            ((45.23, -12.78), 1950., "Mayotte · French occupation"),
+            ((45.23, -12.78), 1991., "France"),
+            ((166.44, -22.27), 1991., "New Caledonia · French occupation"),
+            ((166.44, -22.27), 2026., "France"),
+            (
+                (-149.57, -17.54),
+                1950.,
+                "French Polynesia · French occupation",
+            ),
+            ((-66.1, 18.45), 1950., "Puerto Rico · US occupation"),
+            ((-66.1, 18.45), 1991., "United States"),
+            ((127.68, 26.21), 1950., "Ryūkyū Islands · US occupation"),
+            ((127.68, 26.21), 2026., "Okinawa · Japanese occupation"),
+            ((141.35, 43.06), 1857., "Tokugawa Shogunate"),
+            ((141.35, 43.06), 1991., "Hokkaidō · Japanese occupation"),
         ] {
             assert_eq!(at(point, year, false), expected, "{point:?} {year}");
         }

@@ -38,18 +38,20 @@ fn ryukyu(at: At) -> Option<&'static str> {
         date(1972, 5, 15)
     };
     Some(if y >= handover {
-        if !local {
-            "Japan"
-        } else if amami {
-            "Amami Islands · Japan"
+        if amami {
+            if local {
+                "Amami Islands · Japan"
+            } else {
+                "Japan"
+            }
         } else {
-            "Okinawa · Japan"
+            "Okinawa · Japanese occupation"
         }
     } else if y >= date(1945, 9, 7) {
         if amami {
             "Amami Islands · US administration"
         } else {
-            "Ryūkyū Islands · US administration"
+            "Ryūkyū Islands · US occupation"
         }
     } else if amami && y >= 1609. {
         if y < 1871. {
@@ -58,7 +60,7 @@ fn ryukyu(at: At) -> Option<&'static str> {
             "Amami Islands · Japan"
         }
     } else if y >= date(1879, 4, 4) {
-        "Okinawa · Empire of Japan"
+        "Okinawa · Japanese occupation"
     } else if y >= 1872. {
         "Ryūkyū Domain · Empire of Japan"
     } else if y >= 1609. {
@@ -182,6 +184,13 @@ const LINES: &[Row] = &[
         Text("Timor-Leste · Indonesian occupation"),
     ),
     since(&[TimorLeste], date(1975, 11, 28), Text("Timor-Leste")),
+    // The Ainu homeland, annexed and renamed Hokkaidō on 20 September 1869
+    // (Tony, 17 December 2026: "Both, to the Present").
+    since(
+        &[Hokkaido],
+        date(1869, 9, 20),
+        Text("Hokkaidō · Japanese occupation"),
+    ),
     // Keep the Matsumae settlements on the Oshima Peninsula distinct from the Ainu interior
     // before direct shogunal rule.
     since(&[Hokkaido], 1500., Text("Ezo · Ainu homelands"))
