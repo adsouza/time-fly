@@ -114,10 +114,10 @@ fn settler_state_fallback(
 /// African communities the chronology's regions name.
 fn african(year: f64, area: Option<Area>, in_region: &dyn Fn(&str) -> bool) -> Vec<&'static str> {
     let mut lines = Vec::new();
-    if year >= 1950. && in_region("swahili-coast") {
+    if year >= 1965. && in_region("swahili-coast") {
         lines.push("Swahili communities · East African coast");
     }
-    if year >= 1950. && in_region("buganda") {
+    if year >= 1965. && in_region("buganda") {
         lines.push("Baganda · Buganda");
     }
     if year >= 1914. && in_region("kongo") && area != Some(Area::Kinshasa) {

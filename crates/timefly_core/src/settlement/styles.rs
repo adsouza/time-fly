@@ -256,8 +256,15 @@ pub const METRO_FROM: f64 = 56.0;
 /// - **Modern** towns of dense blocks: Europe and the North American east and river valleys from
 ///   1850 (brick row houses filled Boston, New York, Philadelphia, Baltimore and the river
 ///   towns by then; Jackson 1985), the North American West, Australia and New Zealand from
-///   1880, Latin America, the Near East, China, Japan and Korea, India, East, Central,
-///   Southern and Great Lakes Africa, Russia east of the Urals and Southeast Asia from 1950.
+///   1880, and elsewhere as each region's towns were rebuilt (the owner, 2026-12-17: the 1950
+///   stop asked for a year per region, not one switch): the Soviet lands, the Southern Cone and
+///   Southern Africa from 1935 (the five-year plans' towns; the interwar industry of Buenos
+///   Aires, Santiago and the Rand), Anatolia and Persia from 1940 (the republican and Pahlavi
+///   town plans of the 1930s), Mexico, Central America and the Andes from 1945 (import-
+///   substituting industry), Japan from 1950 (the burned cities' rebuilding), the Near East,
+///   the Maghreb and the Caribbean from 1955, China, Korea, India and Southeast Asia from 1960
+///   (the first plans' blocks and post-independence building), Arabia, Africa south of the
+///   Sahara and the Pacific islands from 1965 (oil-era and independence-era towns).
 /// - **Colonial** grids round a square: the Spanish Americas from 1521 (the Laws of the Indies
 ///   codified their plan), Panama from 1519, the Río de la Plata from Asunción (1537) and the
 ///   Sierra Nevada de Santa Marta from the Tairona's conquest (about 1600),
@@ -329,46 +336,46 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("pacific-northwest", 146.0, true, Style::Modern),
     ("australia", 146.0, true, Style::Modern),
     ("new-zealand", 146.0, true, Style::Modern),
-    // Honolulu's towns modern from 1920, the other islands' from 1950.
+    // Honolulu's towns modern from 1920, the other islands' from 1965.
     ("hawaii", 106.0, true, Style::Modern),
-    ("oceania", 76.0, true, Style::Modern),
-    // Havana's, Rio's and São Paulo's towns modern from 1920, the rest from 1950.
+    ("oceania", 61.0, true, Style::Modern),
+    // Havana's, Rio's and São Paulo's towns modern from 1920, the rest from 1955.
     ("greater-antilles", 106.0, true, Style::Modern),
     ("brazil-coast", 106.0, true, Style::Modern),
-    ("lesser-antilles", 76.0, true, Style::Modern),
-    ("amazonia-and-caribbean", 76.0, true, Style::Modern),
-    ("mesoamerica", 76.0, true, Style::Modern),
-    ("central-mexico", 76.0, true, Style::Modern),
-    ("andes", 76.0, true, Style::Modern),
-    ("arabia", 76.0, true, Style::Modern),
-    ("levant", 76.0, true, Style::Modern),
-    ("mesopotamia", 76.0, true, Style::Modern),
-    ("upper-mesopotamia", 76.0, true, Style::Modern),
-    ("egypt", 76.0, true, Style::Modern),
-    ("persia", 76.0, true, Style::Modern),
-    ("maghreb", 76.0, true, Style::Modern),
-    ("central-asia", 76.0, true, Style::Modern),
-    ("anatolia", 76.0, true, Style::Modern),
-    ("china", 76.0, true, Style::Modern),
+    ("lesser-antilles", 71.0, true, Style::Modern),
+    ("amazonia-and-caribbean", 71.0, true, Style::Modern),
+    ("mesoamerica", 81.0, true, Style::Modern),
+    ("central-mexico", 81.0, true, Style::Modern),
+    ("andes", 81.0, true, Style::Modern),
+    ("arabia", 61.0, true, Style::Modern),
+    ("levant", 71.0, true, Style::Modern),
+    ("mesopotamia", 71.0, true, Style::Modern),
+    ("upper-mesopotamia", 71.0, true, Style::Modern),
+    ("egypt", 71.0, true, Style::Modern),
+    ("persia", 86.0, true, Style::Modern),
+    ("maghreb", 71.0, true, Style::Modern),
+    ("central-asia", 91.0, true, Style::Modern),
+    ("anatolia", 86.0, true, Style::Modern),
+    ("china", 66.0, true, Style::Modern),
     ("japan-and-korea", 76.0, true, Style::Modern),
-    ("korea", 76.0, true, Style::Modern),
-    ("east-africa", 76.0, true, Style::Modern),
-    ("swahili-coast", 76.0, true, Style::Modern),
-    ("southern-africa", 76.0, true, Style::Modern),
-    ("great-lakes", 76.0, true, Style::Modern),
-    ("ethiopian-highlands", 76.0, true, Style::Modern),
-    ("central-africa", 76.0, true, Style::Modern),
-    ("west-africa", 76.0, true, Style::Modern),
-    ("sahel", 76.0, true, Style::Modern),
-    ("western-sahel", 76.0, true, Style::Modern),
-    ("nilo-saharan", 76.0, true, Style::Modern),
-    ("steppes", 76.0, true, Style::Modern),
-    ("southern-cone", 76.0, true, Style::Modern),
-    ("isthmus", 76.0, true, Style::Modern),
-    ("sierra-nevada", 76.0, true, Style::Modern),
-    ("northern-eurasia", 76.0, true, Style::Modern),
-    ("india", 76.0, true, Style::Modern),
-    ("southeast-asia", 76.0, true, Style::Modern),
+    ("korea", 66.0, true, Style::Modern),
+    ("east-africa", 61.0, true, Style::Modern),
+    ("swahili-coast", 61.0, true, Style::Modern),
+    ("southern-africa", 91.0, true, Style::Modern),
+    ("great-lakes", 61.0, true, Style::Modern),
+    ("ethiopian-highlands", 61.0, true, Style::Modern),
+    ("central-africa", 61.0, true, Style::Modern),
+    ("west-africa", 61.0, true, Style::Modern),
+    ("sahel", 61.0, true, Style::Modern),
+    ("western-sahel", 61.0, true, Style::Modern),
+    ("nilo-saharan", 61.0, true, Style::Modern),
+    ("steppes", 91.0, true, Style::Modern),
+    ("southern-cone", 91.0, true, Style::Modern),
+    ("isthmus", 81.0, true, Style::Modern),
+    ("sierra-nevada", 81.0, true, Style::Modern),
+    ("northern-eurasia", 91.0, true, Style::Modern),
+    ("india", 66.0, true, Style::Modern),
+    ("southeast-asia", 66.0, true, Style::Modern),
     ("north-america", 241.0, false, Style::Colonial),
     ("mississippi", 241.0, false, Style::Colonial),
     ("ohio-valley", 241.0, false, Style::Colonial),
