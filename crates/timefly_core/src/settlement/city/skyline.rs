@@ -1871,6 +1871,7 @@ mod tests {
         // One Manhattan at each stop from 1929 on, none before.
         for (year, id) in [
             (1929, Some("manhattan-1929")),
+            (1950, Some("manhattan-1950")),
             (1991, Some("manhattan-1991")),
             (2026, Some("manhattan")),
             (1776, None),
@@ -1887,6 +1888,12 @@ mod tests {
         // 245 m before the Chrysler and Empire State Buildings (1930, 1931).
         assert!(tallest_in(then, 40.7124, -74.0083, 200.0) > 150.0);
         assert!(tallest_in(then, 40.7484, -73.9857, 2_000.0) <= 245.0);
+        // The Empire State Building stands in 1950, Midtown's only tower over 320 m (the
+        // Chrysler Building's roof is lower); the World Trade Center not yet.
+        let mid = plan("manhattan-1950");
+        assert!(tallest_in(mid, 40.7484, -73.9857, 200.0) > 300.0);
+        assert!(tallest_in(mid, 40.7484, -73.9857, 2_000.0) <= 381.0);
+        assert!(tallest_in(mid, 40.7118, -74.0131, 200.0) < 300.0);
         // The Empire State Building by 1991; Billionaires' Row only today.
         assert!(tallest_in(between, 40.7484, -73.9857, 200.0) > 300.0);
         assert!(tallest_in(between, 40.7658, -73.9790, 300.0) < 300.0);
