@@ -19,6 +19,7 @@ mod english_names;
 pub mod entries;
 pub mod epochs;
 mod homelands;
+mod isles;
 pub mod kites;
 mod occupations;
 mod palestine;

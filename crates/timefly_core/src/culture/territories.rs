@@ -1578,4 +1578,85 @@ mod tests {
             );
         }
     }
+
+    #[test]
+    fn wales_and_ireland_read_english_then_british_occupation() {
+        let dated = |(lon, lat): (f64, f64), year: f64, local: bool| {
+            tile(lon, lat)
+                .at(lon, lat, year, "en", local)
+                .jurisdictions
+                .join(" · ")
+        };
+        let caernarfon = (-4.27, 53.14);
+        let cardiff = (-3.18, 51.48);
+        let dublin = (-6.26, 53.35);
+        let galway = (-9.05, 53.27);
+        let belfast = (-5.93, 54.6);
+        let edinburgh = (-3.19, 55.95);
+        let british_wales = "British occupation since 1707 (English since 1283)";
+        for (point, year, local, expected) in [
+            (caernarfon, 1026., true, "Arfon · Kingdom of Gwynedd"),
+            (
+                caernarfon,
+                1526.,
+                true,
+                "Caernarvonshire · English occupation since 1283",
+            ),
+            (
+                caernarfon,
+                1526.,
+                false,
+                "Wales · English occupation since 1283",
+            ),
+            (
+                cardiff,
+                1776.,
+                true,
+                &format!("Glamorgan · {british_wales}"),
+            ),
+            (cardiff, 2026., false, &format!("Wales · {british_wales}")),
+            (dublin, 1026., true, "Kingdom of Dublin · Kingdom of Meath"),
+            (
+                dublin,
+                1526.,
+                true,
+                "County Dublin · English occupation since 1171",
+            ),
+            (
+                dublin,
+                1857.,
+                false,
+                "Ireland · British occupation since 1707 (English since 1171)",
+            ),
+            (dublin, 1929., false, "Irish Free State"),
+            (galway, 1526., false, "Connacht"),
+            (
+                galway,
+                1776.,
+                true,
+                "County Galway · Kingdom of Ireland · British occupation since 1707 (English since 1603)",
+            ),
+            (
+                belfast,
+                1991.,
+                false,
+                "Northern Ireland · British occupation since 1707 (English since 1603)",
+            ),
+            (belfast, 2026., true, "Northern Ireland · United Kingdom"),
+            (edinburgh, 1026., false, "Kingdom of Scotland"),
+            (
+                edinburgh,
+                1776.,
+                true,
+                "Scotland · Kingdom of Great Britain",
+            ),
+            ((-0.13, 51.51), 1026., false, "Kingdom of England"),
+        ] {
+            assert_eq!(
+                dated(point, year + 0.5, local),
+                expected,
+                "{point:?} {year}"
+            );
+        }
+    }
 }
