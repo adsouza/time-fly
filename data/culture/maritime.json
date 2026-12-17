@@ -298,7 +298,7 @@
     {
       "id": "steamship",
       "name": "Steamship",
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1850 CE", "1965 CE"],
       "hull": { "length_m": 120.0, "beam_m": 15.0, "draft_m": 7.0 },
       "speed_mps": 6.0,
       "look": "A long iron or steel hull with a straight stem, one or two tall funnels amidships and a few masts.",
@@ -314,7 +314,7 @@
     {
       "id": "river-paddle-steamer",
       "name": "River paddle steamer",
-      "era": ["1820 CE", "1950 CE"],
+      "era": ["1820 CE", "1959 CE"],
       "hull": { "length_m": 70.0, "beam_m": 12.0, "draft_m": 1.5 },
       "speed_mps": 4.0,
       "look": "A long, shallow hull with tiers of decks, twin tall smokestacks and a paddle wheel at the stern or on each side.",
@@ -330,7 +330,7 @@
     {
       "id": "river-cargo-ship",
       "name": "River cargo ship",
-      "era": ["1950 CE", "present"],
+      "era": ["1960 CE", "present"],
       "hull": { "length_m": 90.0, "beam_m": 16.0, "draft_m": 3.5 },
       "speed_mps": 4.0,
       "look": "A long, low steel hull of covered holds, a white deckhouse and bridge at the stern with a short funnel.",
@@ -377,14 +377,14 @@
     {
       "id": "cargo-ship",
       "name": "Container ship",
-      "era": ["1950 CE", "present"],
+      "era": ["1966 CE", "present"],
       "hull": { "length_m": 300.0, "beam_m": 45.0, "draft_m": 13.0 },
       "speed_mps": 8.0,
       "look": "A long steel hull stacked with coloured containers, the bridge and funnel near the stern.",
       "calls": [
         "size: 300 m by 45 m",
         "speed: 8 m/s, about sixteen knots",
-        "range: from 1950, though container ships proper start in 1956"
+        "range: from 1966, when regular container services crossed the Atlantic (Sea-Land); the Ideal X carried the first boxes in 1956"
       ],
       "citations": [
         "Levinson, M. (2006). The Box: How the Shipping Container Made the World Smaller and the World Economy Bigger. Princeton: Princeton University Press.",
@@ -395,7 +395,7 @@
     {
       "id": "ferry",
       "name": "Ferry",
-      "era": ["1950 CE", "present"],
+      "era": ["1960 CE", "present"],
       "hull": { "length_m": 150.0, "beam_m": 28.0, "draft_m": 6.0 },
       "speed_mps": 8.0,
       "look": "A tall white steel hull with several passenger decks, a bow door and a funnel aft.",
@@ -1320,7 +1320,7 @@
         "to": null,
         "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
       },
-      "era": ["1870 CE", "1950 CE"],
+      "era": ["1870 CE", "1959 CE"],
       "traffic_per_100km": 0.5,
       "calls": [
         "look: most Yangtze steamers were screw-driven; the river steamer kit stands for them"
@@ -1341,7 +1341,7 @@
         "to": null,
         "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1960 CE", "present"],
       "traffic_per_100km": 3.0,
       "citations": [
         "Notteboom, T., Yang, D. & Xu, H. (2020). Container barge network development in inland rivers: a comparison between the Yangtze River and the Rhine River. Transportation Research Part A 132: 587-605. (The Yangtze as the world's busiest inland waterway, its self-propelled cargo ships and barges.)"
@@ -1449,7 +1449,7 @@
         ],
         "note": "down the Channel, past Finisterre and through the Strait of Gibraltar to Port Said"
       },
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1850 CE", "1965 CE"],
       "traffic_per_100km": 0.3,
       "citations": [
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
@@ -1471,7 +1471,7 @@
         ],
         "note": "from Suez down the Red Sea by Aden across the Arabian Sea to Bombay; the canal itself is too narrow for the lattice's sea, so it splits the route"
       },
-      "era": ["1869 CE", "1950 CE"],
+      "era": ["1869 CE", "1965 CE"],
       "traffic_per_100km": 0.3,
       "citations": [
         "Fletcher, M. E. (1958). The Suez Canal and world shipping, 1869-1914. Journal of Economic History 18(4): 556-573."
@@ -1495,7 +1495,7 @@
         ],
         "note": "from the Mersey by St George's Channel and Fastnet across the Atlantic to New York's lower bay"
       },
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1850 CE", "1965 CE"],
       "traffic_per_100km": 0.3,
       "citations": [
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
@@ -1513,7 +1513,7 @@
         "to": null,
         "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
       },
-      "era": ["1820 CE", "1950 CE"],
+      "era": ["1820 CE", "1959 CE"],
       "traffic_per_100km": 1.0,
       "citations": [
         "Hunter, L. C. (1949). Steamboats on the Western Rivers: An Economic and Technological History. Cambridge, MA: Harvard University Press. (Mississippi steamboats from the 1810s.)"
@@ -1531,7 +1531,7 @@
         "to": [51.86, 6.1],
         "to_note": "Lobith, at the Dutch border"
       },
-      "era": ["1825 CE", "1950 CE"],
+      "era": ["1825 CE", "1959 CE"],
       "traffic_per_100km": 1.0,
       "citations": [
         "Kunz, A. & Armstrong, J. (eds.) (1995). Inland Navigation and Economic Development in Nineteenth-Century Europe. Mainz: Philipp von Zabern. (Steam navigation on the Rhine from the 1820s.)"
@@ -1569,7 +1569,7 @@
         ],
         "note": "the Asia-Europe container route from Shanghai by Singapore and the Strait of Malacca, Sri Lanka and Bab-el-Mandeb up the Red Sea to Suez"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1966 CE", "present"],
       "traffic_per_100km": 2.7,
       "citations": [
         "UNCTAD (2023). Review of Maritime Transport 2023. Geneva: United Nations. (The main container routes: Asia-Europe through Suez and the trans-Pacific.)",
@@ -1599,7 +1599,7 @@
         ],
         "note": "on from Port Said through the Mediterranean and the Strait of Gibraltar, up the Channel to Rotterdam"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1966 CE", "present"],
       "traffic_per_100km": 3.2,
       "citations": [
         "UNCTAD (2023). Review of Maritime Transport 2023. Geneva: United Nations. (The main container routes: Asia-Europe through Suez and the trans-Pacific.)"
@@ -1622,7 +1622,7 @@
         ],
         "note": "the trans-Pacific route from Shanghai south of Japan across the North Pacific to Los Angeles"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1966 CE", "present"],
       "traffic_per_100km": 0.5,
       "citations": [
         "UNCTAD (2023). Review of Maritime Transport 2023. Geneva: United Nations. (The main container routes: Asia-Europe through Suez and the trans-Pacific.)",
@@ -1642,7 +1642,7 @@
         ],
         "note": "across the Strait of Dover"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1960 CE", "present"],
       "traffic_per_100km": 4.0,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -1661,7 +1661,7 @@
         ],
         "note": "across the Gulf of Finland"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1960 CE", "present"],
       "traffic_per_100km": 4.0,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -1923,7 +1923,7 @@
         ],
         "note": "from Cádiz through the Strait of Gibraltar along the Spanish coast to Barcelona, across the Gulf of Lion to Marseille, on to Genoa and down past Corsica and Elba to Ostia"
       },
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1850 CE", "1965 CE"],
       "traffic_per_100km": 0.3,
       "citations": [
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
@@ -1958,7 +1958,7 @@
         ],
         "note": "from Cádiz through the Strait of Gibraltar along the Spanish coast to Barcelona, across the Gulf of Lion to Marseille, on to Genoa and down past Corsica and Elba to Ostia"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1966 CE", "present"],
       "traffic_per_100km": 0.4,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -2045,7 +2045,7 @@
         ],
         "note": "from Ostia down the coast to the Bay of Naples, through the Strait of Messina to Syracuse, round Cape Passero and across the Sicilian channel to Carthage"
       },
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1850 CE", "1959 CE"],
       "traffic_per_100km": 0.3,
       "citations": [
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
@@ -2073,7 +2073,7 @@
         ],
         "note": "from Ostia down the coast to the Bay of Naples, through the Strait of Messina to Syracuse, round Cape Passero and across the Sicilian channel to Carthage"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1960 CE", "present"],
       "traffic_per_100km": 0.5,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -2166,7 +2166,7 @@
         ],
         "note": "from Alexandria up the coast to Tyre, Beirut and Byblos, west past Cyprus, through the Kasos strait north of Crete and up through the Cyclades to the Piraeus"
       },
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1850 CE", "1965 CE"],
       "traffic_per_100km": 0.3,
       "citations": [
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
@@ -2196,7 +2196,7 @@
         ],
         "note": "from Alexandria up the coast to Tyre, Beirut and Byblos, west past Cyprus, through the Kasos strait north of Crete and up through the Cyclades to the Piraeus"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1966 CE", "present"],
       "traffic_per_100km": 0.4,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -2332,7 +2332,7 @@
         ],
         "note": "across the Sea of Marmara from the Golden Horn to Gallipoli at the head of the Dardanelles; the straits themselves are too narrow for the lattice's sea"
       },
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1850 CE", "1965 CE"],
       "traffic_per_100km": 0.3,
       "citations": [
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
@@ -2353,7 +2353,7 @@
         ],
         "note": "across the Sea of Marmara from the Golden Horn to Gallipoli at the head of the Dardanelles; the straits themselves are too narrow for the lattice's sea"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1960 CE", "present"],
       "traffic_per_100km": 1.0,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -2418,7 +2418,7 @@
         ],
         "note": "the Venetian galleys' route down the Adriatic, past Corfu and round the Peloponnese to Crete and across to Alexandria"
       },
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1850 CE", "1959 CE"],
       "traffic_per_100km": 0.3,
       "citations": [
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
@@ -2450,7 +2450,7 @@
         ],
         "note": "the Venetian galleys' route down the Adriatic, past Corfu and round the Peloponnese to Crete and across to Alexandria"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1960 CE", "present"],
       "traffic_per_100km": 0.5,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -2482,7 +2482,7 @@
         ],
         "note": "from the Mersey down St George's Channel, across the Bay of Biscay past Finisterre to the Tagus, and on by Cape St Vincent and Cádiz to Gibraltar"
       },
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1850 CE", "1965 CE"],
       "traffic_per_100km": 0.3,
       "citations": [
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
@@ -2514,7 +2514,7 @@
         ],
         "note": "from the Mersey down St George's Channel, across the Bay of Biscay past Finisterre to the Tagus, and on by Cape St Vincent and Cádiz to Gibraltar"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1966 CE", "present"],
       "traffic_per_100km": 0.4,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -2681,7 +2681,7 @@
         ],
         "note": "from Dublin round Land's End, up the Channel, along the Dutch coast by Amsterdam's outlet, round the Skaw and through the Sound to Lübeck"
       },
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1850 CE", "1965 CE"],
       "traffic_per_100km": 0.3,
       "citations": [
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
@@ -2722,7 +2722,7 @@
         ],
         "note": "from Dublin round Land's End, up the Channel, along the Dutch coast by Amsterdam's outlet, round the Skaw and through the Sound to Lübeck"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1966 CE", "present"],
       "traffic_per_100km": 0.5,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -2801,7 +2801,7 @@
         ],
         "note": "along the south Baltic coast from Lübeck past Rügen and Bornholm, round the Hel peninsula to Gdańsk"
       },
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1850 CE", "1959 CE"],
       "traffic_per_100km": 0.3,
       "citations": [
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
@@ -2827,7 +2827,7 @@
         ],
         "note": "along the south Baltic coast from Lübeck past Rügen and Bornholm, round the Hel peninsula to Gdańsk"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1960 CE", "present"],
       "traffic_per_100km": 0.5,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -2873,7 +2873,7 @@
         ],
         "note": "from the Skaw along Norway's south coast round Lindesnes and up the west coast to the skerries off Bergen"
       },
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1850 CE", "1959 CE"],
       "traffic_per_100km": 0.3,
       "citations": [
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
@@ -2896,7 +2896,7 @@
         ],
         "note": "from the Skaw along Norway's south coast round Lindesnes and up the west coast to the skerries off Bergen"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1960 CE", "present"],
       "traffic_per_100km": 0.5,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -3029,7 +3029,7 @@
         "to": null,
         "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
       },
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1850 CE", "1959 CE"],
       "traffic_per_100km": 1.0,
       "citations": [
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press.",
@@ -3143,7 +3143,7 @@
         "to": null,
         "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
       },
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1850 CE", "1959 CE"],
       "traffic_per_100km": 1.0,
       "citations": [
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press.",
@@ -3162,7 +3162,7 @@
         "to": null,
         "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1960 CE", "present"],
       "traffic_per_100km": 2.0,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -3301,7 +3301,7 @@
         ],
         "note": "the mail steamers' and container ships' route from Suez by Jeddah and Aden to Bombay, down the Malabar coast round Ceylon by Galle, through the Strait of Malacca to Singapore, up the China Sea to Hong Kong and Shanghai, and on by Nagasaki and the Japanese coast to Tokyo Bay"
       },
-      "era": ["1869 CE", "1950 CE"],
+      "era": ["1869 CE", "1965 CE"],
       "traffic_per_100km": 0.3,
       "citations": [
         "Fletcher, M. E. (1958). The Suez Canal and world shipping, 1869-1914. Journal of Economic History 18(4): 556-573.",
@@ -3369,7 +3369,7 @@
         ],
         "note": "the mail steamers' and container ships' route from Suez by Jeddah and Aden to Bombay, down the Malabar coast round Ceylon by Galle, through the Strait of Malacca to Singapore, up the China Sea to Hong Kong and Shanghai, and on by Nagasaki and the Japanese coast to Tokyo Bay"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1966 CE", "present"],
       "traffic_per_100km": 0.4,
       "citations": [
         "UNCTAD (2023). Review of Maritime Transport 2023. Geneva: United Nations. (The main container routes: Asia-Europe through Suez and the trans-Pacific.)",
@@ -3393,7 +3393,7 @@
         ],
         "note": "from Singapore past Bintan and Lingga, through the Gaspar strait to Batavia"
       },
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1850 CE", "1959 CE"],
       "traffic_per_100km": 0.3,
       "citations": [
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
@@ -3416,7 +3416,7 @@
         ],
         "note": "from Singapore past Bintan and Lingga, through the Gaspar strait to Batavia"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1960 CE", "present"],
       "traffic_per_100km": 0.5,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -3470,7 +3470,7 @@
         ],
         "note": "from Table Bay round the Cape and up the east coast by Durban, Mozambique, Zanzibar and Mombasa, round Cape Guardafui to Aden"
       },
-      "era": ["1872 CE", "1950 CE"],
+      "era": ["1872 CE", "1965 CE"],
       "traffic_per_100km": 0.3,
       "calls": [
         "era: the first regular steamers up the east coast were the Union Line's Zanzibar mail and British India's Aden–Zanzibar service of 1872 (owner's 1857 stop, 2026-12-13)"
@@ -3528,7 +3528,7 @@
         ],
         "note": "from Table Bay round the Cape and up the east coast by Durban, Mozambique, Zanzibar and Mombasa, round Cape Guardafui to Aden"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1966 CE", "present"],
       "traffic_per_100km": 0.4,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -3609,7 +3609,7 @@
         ],
         "note": "from the Tagus by the Canaries and Cape Verde down the Guinea coast to Elmina and Lagos, past the Congo's mouth to Luanda and down to Table Bay"
       },
-      "era": ["1852 CE", "1950 CE"],
+      "era": ["1852 CE", "1965 CE"],
       "traffic_per_100km": 0.3,
       "calls": [
         "era: the African Steamship Company's first West African mail sailed in 1852 (owner's 1857 stop, 2026-12-13)"
@@ -3653,7 +3653,7 @@
         ],
         "note": "from the Tagus by the Canaries and Cape Verde down the Guinea coast to Elmina and Lagos, past the Congo's mouth to Luanda and down to Table Bay"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1966 CE", "present"],
       "traffic_per_100km": 0.4,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -3690,7 +3690,7 @@
         "to": null,
         "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1960 CE", "present"],
       "traffic_per_100km": 2.0,
       "citations": [
         "Notteboom, T., Yang, D. & Xu, H. (2020). Container barge network development in inland rivers: a comparison between the Yangtze River and the Rhine River. Transportation Research Part A 132: 587-605. (The Yangtze as the world's busiest inland waterway, its self-propelled cargo ships and barges.)"
@@ -3750,7 +3750,7 @@
         ],
         "note": "from Hakata through the Kanmon strait into the Suō sea, down the Bungo channel and round Shikoku's Pacific capes to the Kii channel and Osaka Bay; the Inland Sea's narrows are too tight for the lattice's sea, so the lane takes the outer coast"
       },
-      "era": ["1870 CE", "1950 CE"],
+      "era": ["1870 CE", "1959 CE"],
       "traffic_per_100km": 0.3,
       "calls": [
         "era: Japan's coastal steam lines began with Tsukumo Shokai (Mitsubishi) in 1870; before then the closed country's coastal trade sailed (owner's 1857 stop, 2026-12-13)"
@@ -3782,7 +3782,7 @@
         ],
         "note": "from Hakata through the Kanmon strait into the Suō sea, down the Bungo channel and round Shikoku's Pacific capes to the Kii channel and Osaka Bay; the Inland Sea's narrows are too tight for the lattice's sea, so the lane takes the outer coast"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1960 CE", "present"],
       "traffic_per_100km": 0.5,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -3827,7 +3827,7 @@
         ],
         "note": "from Busan past Tsushima and Iki to Hakata Bay"
       },
-      "era": ["1905 CE", "1950 CE"],
+      "era": ["1905 CE", "1959 CE"],
       "traffic_per_100km": 0.3,
       "citations": [
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
@@ -3848,7 +3848,7 @@
         ],
         "note": "from Busan past Tsushima and Iki to Hakata Bay"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1960 CE", "present"],
       "traffic_per_100km": 0.5,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -3871,7 +3871,7 @@
         ],
         "note": "from the Yong's mouth at Zhenhai past the Zhoushan islands to the Yangtze's mouth below Shanghai"
       },
-      "era": ["1860 CE", "1950 CE"],
+      "era": ["1860 CE", "1959 CE"],
       "traffic_per_100km": 0.3,
       "citations": [
         "Reinhardt, A. (2018). Navigating Semi-colonialism: Shipping, Sovereignty, and Nation-Building in China, 1860-1937. Cambridge, MA: Harvard University Asia Center. (Steamers on the Yangtze from Shanghai to Hankou from the 1860s and up to Yichang and the Gorges later.)"
@@ -3894,7 +3894,7 @@
         ],
         "note": "from the Yong's mouth at Zhenhai past the Zhoushan islands to the Yangtze's mouth below Shanghai"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1960 CE", "present"],
       "traffic_per_100km": 0.5,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -3943,7 +3943,7 @@
         ],
         "note": "from the Yangtze's mouth up the Yellow Sea round the Shandong promontory and through the Bohai strait to Tianjin"
       },
-      "era": ["1860 CE", "1950 CE"],
+      "era": ["1860 CE", "1965 CE"],
       "traffic_per_100km": 0.3,
       "citations": [
         "Reinhardt, A. (2018). Navigating Semi-colonialism: Shipping, Sovereignty, and Nation-Building in China, 1860-1937. Cambridge, MA: Harvard University Asia Center. (Steamers on the Yangtze from Shanghai to Hankou from the 1860s and up to Yichang and the Gorges later.)"
@@ -3966,7 +3966,7 @@
         ],
         "note": "from the Yangtze's mouth up the Yellow Sea round the Shandong promontory and through the Bohai strait to Tianjin"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1966 CE", "present"],
       "traffic_per_100km": 0.4,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -3988,7 +3988,7 @@
         ],
         "note": "from Hong Kong across the South China Sea and down the Luzon coast into Manila Bay"
       },
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1850 CE", "1965 CE"],
       "traffic_per_100km": 0.3,
       "citations": [
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
@@ -4010,7 +4010,7 @@
         ],
         "note": "from Hong Kong across the South China Sea and down the Luzon coast into Manila Bay"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1966 CE", "present"],
       "traffic_per_100km": 0.4,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -4056,7 +4056,7 @@
         ],
         "note": "from Havana round western Cuba, through the Yucatán channel and across the Campeche bank to Veracruz: the New Spain fleet's last leg"
       },
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1850 CE", "1965 CE"],
       "traffic_per_100km": 0.3,
       "citations": [
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
@@ -4079,7 +4079,7 @@
         ],
         "note": "from Havana round western Cuba, through the Yucatán channel and across the Campeche bank to Veracruz: the New Spain fleet's last leg"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1966 CE", "present"],
       "traffic_per_100km": 0.4,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -4103,7 +4103,7 @@
         ],
         "note": "from Havana round western Cuba, south past the Caymans to Colón at the Isthmus and along the coast to Cartagena"
       },
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1850 CE", "1965 CE"],
       "traffic_per_100km": 0.3,
       "citations": [
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
@@ -4127,7 +4127,7 @@
         ],
         "note": "from Havana round western Cuba, south past the Caymans to Colón at the Isthmus and along the coast to Cartagena"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1966 CE", "present"],
       "traffic_per_100km": 2.4,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -4151,7 +4151,7 @@
         ],
         "note": "from Boston Harbor round Cape Cod and Nantucket, along Long Island's south shore to New York's lower bay"
       },
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1850 CE", "1965 CE"],
       "traffic_per_100km": 0.3,
       "citations": [
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
@@ -4175,7 +4175,7 @@
         ],
         "note": "from Boston Harbor round Cape Cod and Nantucket, along Long Island's south shore to New York's lower bay"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1966 CE", "present"],
       "traffic_per_100km": 0.4,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -4204,7 +4204,7 @@
         ],
         "note": "from New York down the coast past Cape Hatteras to Charleston, along Florida and the Keys to Havana"
       },
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1850 CE", "1965 CE"],
       "traffic_per_100km": 0.3,
       "citations": [
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
@@ -4233,7 +4233,7 @@
         ],
         "note": "from New York down the coast past Cape Hatteras to Charleston, along Florida and the Keys to Havana"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1966 CE", "present"],
       "traffic_per_100km": 0.4,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -4257,7 +4257,7 @@
         ],
         "note": "from Panama out of its gulf and down the coast of Ecuador and Peru to Callao"
       },
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1850 CE", "1965 CE"],
       "traffic_per_100km": 0.3,
       "citations": [
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
@@ -4281,7 +4281,7 @@
         ],
         "note": "from Panama out of its gulf and down the coast of Ecuador and Peru to Callao"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1966 CE", "present"],
       "traffic_per_100km": 0.4,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -4328,7 +4328,7 @@
         ],
         "note": "from Panama up the Pacific coast by Acapulco and round Baja California to Los Angeles, San Francisco and through the Strait of Juan de Fuca to Seattle"
       },
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1850 CE", "1965 CE"],
       "traffic_per_100km": 0.3,
       "citations": [
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
@@ -4375,7 +4375,7 @@
         ],
         "note": "from Panama up the Pacific coast by Acapulco and round Baja California to Los Angeles, San Francisco and through the Strait of Juan de Fuca to Seattle"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1966 CE", "present"],
       "traffic_per_100km": 1.8,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -4412,7 +4412,7 @@
         ],
         "note": "from the Tagus by the Cape Verdes across the Atlantic to Recife and Salvador, down the Brazilian coast by Rio de Janeiro to the Río de la Plata and Buenos Aires"
       },
-      "era": ["1851 CE", "1950 CE"],
+      "era": ["1851 CE", "1965 CE"],
       "traffic_per_100km": 0.3,
       "calls": [
         "era: the Royal Mail Steam Packet Company's Brazil and River Plate mail began in 1851 (owner's 1857 stop, 2026-12-13)"
@@ -4453,7 +4453,7 @@
         ],
         "note": "from the Tagus by the Cape Verdes across the Atlantic to Recife and Salvador, down the Brazilian coast by Rio de Janeiro to the Río de la Plata and Buenos Aires"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1966 CE", "present"],
       "traffic_per_100km": 0.4,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -4478,7 +4478,7 @@
         ],
         "note": "from Port Phillip Heads through Bass Strait and up the coast to Sydney, across the Tasman to North Cape and into the Hauraki Gulf to Auckland"
       },
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1850 CE", "1965 CE"],
       "traffic_per_100km": 0.3,
       "citations": [
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
@@ -4503,7 +4503,7 @@
         ],
         "note": "from Port Phillip Heads through Bass Strait and up the coast to Sydney, across the Tasman to North Cape and into the Hauraki Gulf to Auckland"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1966 CE", "present"],
       "traffic_per_100km": 0.4,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -4521,7 +4521,7 @@
         "to": null,
         "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
       },
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1850 CE", "1959 CE"],
       "traffic_per_100km": 1.0,
       "citations": [
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
@@ -4539,7 +4539,7 @@
         "to": null,
         "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1960 CE", "present"],
       "traffic_per_100km": 2.0,
       "citations": [
         "Kunz, A. & Armstrong, J. (eds.) (1995). Inland Navigation and Economic Development in Nineteenth-Century Europe. Mainz: Philipp von Zabern. (Steam navigation on the Rhine from the 1820s.)",
@@ -4558,7 +4558,7 @@
         "to": [46.81, -71.21],
         "to_note": "Quebec"
       },
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1850 CE", "1959 CE"],
       "traffic_per_100km": 1.0,
       "citations": [
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
@@ -4576,7 +4576,7 @@
         "to": [46.81, -71.21],
         "to_note": "Quebec"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1960 CE", "present"],
       "traffic_per_100km": 2.0,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -4594,7 +4594,7 @@
         "to": null,
         "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
       },
-      "era": ["1850 CE", "1950 CE"],
+      "era": ["1850 CE", "1959 CE"],
       "traffic_per_100km": 1.0,
       "citations": [
         "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
@@ -4612,7 +4612,7 @@
         "to": null,
         "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1960 CE", "present"],
       "traffic_per_100km": 2.0,
       "citations": [
         "Kunz, A. & Armstrong, J. (eds.) (1995). Inland Navigation and Economic Development in Nineteenth-Century Europe. Mainz: Philipp von Zabern. (Steam navigation on the Rhine from the 1820s.)",
@@ -4631,7 +4631,7 @@
         "to": null,
         "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1960 CE", "present"],
       "traffic_per_100km": 2.0,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
@@ -4649,7 +4649,7 @@
         "to": null,
         "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
       },
-      "era": ["1950 CE", "present"],
+      "era": ["1960 CE", "present"],
       "traffic_per_100km": 2.0,
       "calls": [
         "look: the river's tows of barges, drawn as river cargo ships"
