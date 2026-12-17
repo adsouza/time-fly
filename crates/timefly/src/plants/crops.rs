@@ -23,7 +23,10 @@ use timefly_core::{
     settlement::FieldPatch,
     spatial::TileRect,
     terrain::{blended_water, drawn_ground_m, swash::swash_crest_m},
-    vegetation::{kinds::SizeClass, place::cropland},
+    vegetation::{
+        kinds::SizeClass,
+        place::{cropland, keeps_fields_off},
+    },
 };
 
 const LENGTH: f32 = 3.2;
@@ -412,7 +415,8 @@ impl<'a> Planter<'a> {
     }
 
     /// Ground the source doesn't farm: regional parcels keep off a settlement's cultivated
-    /// land and non-cropland, surveyed fields off non-cropland.
+    /// land and non-cropland, surveyed fields off non-cropland, a settlement's farms off a
+    /// river's bank and the headland past it.
     fn not_cropland_for(&self, x: f64, z: f64, source: FieldSource) -> bool {
         let g = &self.t.view.grid;
         match source {
@@ -420,7 +424,9 @@ impl<'a> Planter<'a> {
                 self.t.field.is_some_and(|f| f.cultivated(x, z)) || !cropland(g, x, z)
             }
             FieldSource::Surveyed => !cropland(g, x, z),
-            _ => false,
+            // A village's own field stops short of a river's bank as the paint's does.
+            FieldSource::Settlement => keeps_fields_off(&blended_water(g, x, z)),
+            FieldSource::Terrace => false,
         }
     }
 

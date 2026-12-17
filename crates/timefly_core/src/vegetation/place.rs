@@ -98,9 +98,9 @@ use crate::vegetation::mix::{
     oasis_trees, pick_by_leaf, plant_mix, variant_height_m,
 };
 use crate::vegetation::params::{
-    CREEK_CLEARANCE_PER_HALF_WIDTH, GALLERY_FULL_HALF_WIDTH_M, GALLERY_HALF_WIDTH_CAP_M,
-    GALLERY_HEAD_SHARE, GALLERY_REACH_M, GALLERY_REACH_PER_HALF_WIDTH, GALLERY_TREE_PER_HA,
-    MANGROVE_WATER_M, OASIS_RIPARIAN, RIPARIAN_GAIN,
+    CREEK_CLEARANCE_PER_HALF_WIDTH, FIELD_BANK_BUFFER_M, GALLERY_FULL_HALF_WIDTH_M,
+    GALLERY_HALF_WIDTH_CAP_M, GALLERY_HEAD_SHARE, GALLERY_REACH_M, GALLERY_REACH_PER_HALF_WIDTH,
+    GALLERY_TREE_PER_HA, MANGROVE_WATER_M, OASIS_RIPARIAN, RIPARIAN_GAIN,
 };
 use crate::vegetation::tree_heights;
 use crate::voxel::RockFeature;
@@ -712,7 +712,8 @@ impl<'a> Stand<'a> {
         };
         let ice = blended_byte(grid, x, z, |f, i| f.surface()[i][2]);
         let riparian = blended_byte(grid, x, z, |f, i| f.ecology()[i][ECOLOGY_RIPARIAN]);
-        let (early_water, gallery) = woody_gallery(class, grid, x, z);
+        let (early_water, bank) = woody_gallery(class, grid, x, z);
+        let gallery = bank.gallery;
         let snowline = self.snowline_m();
         let rule = |riparian| {
             ground_factor(
@@ -728,7 +729,7 @@ impl<'a> Stand<'a> {
         let factor = gallery_factor(rule, riparian, gallery, floor);
         d.p = expected
             * f64::from(factor)
-            * clearing_factor(class, grid, x, z, slope, gallery, || {
+            * clearing_factor(class, grid, x, z, slope, bank, || {
                 self.field
                     .settlements
                     .is_some_and(|s| s.grazes_parcel(x, z))
@@ -941,7 +942,7 @@ pub fn cropland(grid: &RegionGrid, x: f64, z: f64) -> bool {
     let crop = land_share(grid, x, z, LANDUSE_CROPLAND);
     parcels::farmed([x as f32, z as f32], crop, 0.)
         && field_sea_margin(grid, x, z, crop) >= 0.5
-        && gallery_of(&blended_water(grid, x, z)) < 0.5
+        && !keeps_fields_off(&blended_water(grid, x, z))
 }
 
 /// How much of a river's gallery strip ([`GALLERY_REACH_M`]) a point with this drawn water lies
@@ -951,35 +952,64 @@ pub fn cropland(grid: &RegionGrid, x: f64, z: f64) -> bool {
 /// share of [`GALLERY_FULL_HALF_WIDTH_M`], at least [`GALLERY_HEAD_SHARE`]), by the ribbon's
 /// distance to the edge; none by standing water (a ribbon of about
 /// [`RIBBON_NONE_M`]) or where no river is near (a dry tap's `−RIBBON_NONE_M`). Mirrored by
-/// `terrain.wesl`'s `gallery_at`.
+/// `terrain.wesl`'s `river_bank_at`.
 pub fn gallery_of(water: &WaterSample) -> f32 {
+    gallery_reach(water).map_or(0.0, |[near, far]| {
+        1.0 - smoothstep_f32(near, far, -water.ribbon_m)
+    })
+}
+
+/// Whether a point with this drawn water lies too near a river for a field: within its gallery
+/// strip's outer reach ([`gallery_of`]'s `[1]`) and [`FIELD_BANK_BUFFER_M`] beyond it, or in
+/// its channel. None by standing water or where no river is near, as [`gallery_of`]. Mirrored
+/// by `terrain.wesl`'s `river_bank_at`, which lays no field there.
+pub fn keeps_fields_off(water: &WaterSample) -> bool {
+    gallery_reach(water).is_some_and(|[_, far]| -water.ribbon_m < far + FIELD_BANK_BUFFER_M)
+}
+
+/// The distances from a river's edge (m) at which its gallery strip starts to fade and is gone
+/// ([`gallery_of`]); `None` by standing water or where no river is near.
+fn gallery_reach(water: &WaterSample) -> Option<[f32; 2]> {
     if water.ribbon_m >= GALLERY_STANDING * RIBBON_NONE_M as f32 {
-        return 0.0;
+        return None;
     }
     let out =
         GALLERY_REACH_PER_HALF_WIDTH * water.half_width_m.clamp(0.0, GALLERY_HALF_WIDTH_CAP_M);
     let share = (water.half_width_m / GALLERY_FULL_HALF_WIDTH_M).clamp(GALLERY_HEAD_SHARE, 1.0);
-    1.0 - smoothstep_f32(
-        GALLERY_REACH_M[0] * share + out,
-        GALLERY_REACH_M[1] * share + out,
-        -water.ribbon_m,
-    )
+    Some(GALLERY_REACH_M.map(|r| r * share + out))
+}
+
+/// A point's place on a river's bank: how much of the gallery strip it lies in
+/// ([`gallery_of`]) and whether the fields keep off it ([`keeps_fields_off`]).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub(crate) struct Bank {
+    pub gallery: f32,
+    pub fieldless: bool,
+}
+
+impl Bank {
+    pub fn of(water: &WaterSample) -> Self {
+        Self {
+            gallery: gallery_of(water),
+            fieldless: keeps_fields_off(water),
+        }
+    }
 }
 
 /// The water at a point for the woody classes, read early because a river's gallery strip is
-/// theirs, and how much of that strip the point lies in ([`gallery_of`]); none for other classes.
+/// theirs, and the point's place on the bank ([`Bank`]); none for other classes.
 fn woody_gallery(
     class: SizeClass,
     grid: &RegionGrid,
     x: f64,
     z: f64,
-) -> (Option<WaterSample>, f32) {
+) -> (Option<WaterSample>, Bank) {
     if !matches!(class, SizeClass::Tree | SizeClass::Shrub) {
-        return (None, 0.0);
+        return (None, Bank::default());
     }
     let water = blended_water(grid, x, z);
-    let gallery = gallery_of(&water);
-    (Some(water), gallery)
+    let bank = Bank::of(&water);
+    (Some(water), bank)
 }
 
 /// A class's ground factor by `rule` at this riparian byte, raised on a gallery strip: the
@@ -1088,9 +1118,10 @@ fn in_creek(water: &WaterSample, mangrove: bool) -> bool {
 /// ([`parcels::wood_margin_share`]), so that over many parcels they still keep `1 − clearing` of
 /// themselves. The shares are read bilinearly and
 /// blended between the fields as the paint reads them, unknown texels counting as nothing
-/// cleared. On a river's gallery strip (`gallery`, [`gallery_of`]) the paint lays no field where
-/// it is at least half, and there the clearing takes only `1 − gallery` of its share: the
-/// bank's wood stands. Nor do they keep any in a parcel a village grazes (`grazed`,
+/// cleared. Beside a river (`bank`) the paint lays no field on its gallery strip nor on the
+/// headland beyond it ([`keeps_fields_off`]), and there the clearing takes only
+/// `1 − gallery` ([`gallery_of`]) of its share: the bank's wood stands, and past it the land
+/// keeps its own cover. Nor do they keep any in a parcel a village grazes (`grazed`,
 /// [`crate::settlement::SettlementField::grazes_parcel`]), which the paint lays as pasture.
 pub(crate) fn clearing_factor(
     class: SizeClass,
@@ -1098,7 +1129,7 @@ pub(crate) fn clearing_factor(
     x: f64,
     z: f64,
     slope: f32,
-    gallery: f32,
+    bank: Bank,
     grazed: impl FnOnce() -> bool,
 ) -> f64 {
     match class {
@@ -1106,8 +1137,8 @@ pub(crate) fn clearing_factor(
             let share = |c| land_share(grid, x, z, c);
             let (crop, pasture) = (share(LANDUSE_CROPLAND), share(LANDUSE_PASTURE));
             let clearing = share(LANDUSE_CLEARING).clamp(0.0, 1.0);
-            if gallery >= 0.5 {
-                return f64::from(1.0 - clearing * (1.0 - gallery));
+            if bank.fieldless {
+                return f64::from(1.0 - clearing * (1.0 - bank.gallery));
             }
             // At the sea's edge the paint lays no field and gives the canopy back
             // (`parcels::sea_margin`): the trees take it back too.
