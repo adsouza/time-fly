@@ -410,30 +410,55 @@ pub fn grounds(spec: &RegionSpec) -> Vec<Grounds> {
         .filter(|a| matches!(a.tier, Tier::Trunk | Tier::Hub))
         .filter_map(|a| {
             let land: Vec<&Strip> = a.strips.iter().filter(|s| s.surface != 2).collect();
-            let first = land.first()?;
-            let (axis, origin) = (first.dir, first.a);
-            let mut lo = DVec2::splat(f64::INFINITY);
-            let mut hi = DVec2::splat(f64::NEG_INFINITY);
-            for s in &land {
-                for along in [0., s.length] {
-                    for side in [-1., 1.] {
-                        let d = s.point(along, side * s.clearance()) - origin;
-                        let q = DVec2::new(d.dot(axis), d.dot(axis.perp()));
-                        lo = lo.min(q);
-                        hi = hi.max(q);
-                    }
-                }
-            }
             let reach = DVec2::new(GROUNDS_ALONG_M, GROUNDS_ACROSS_M);
-            let (lo, hi) = (lo - reach, hi + reach);
-            let mid = 0.5 * (lo + hi);
-            Some(Grounds {
-                centre: origin + axis * mid.x + axis.perp() * mid.y,
-                axis,
-                half: 0.5 * (hi - lo),
-            })
+            around(&land, Strip::clearance, reach)
         })
         .collect()
+}
+/// The mown fields of the region's grass-era airports at its age: a 1929 or 1950 layout with two
+/// or more land strips was one cleared field round them, along its first strip, out to the
+/// strips' edges. Midway's square mile had no houses between its four strips (1950 render,
+/// 2026-12-17).
+pub fn fields(spec: &RegionSpec) -> Vec<Grounds> {
+    airports(spec)
+        .into_iter()
+        .filter_map(|a| {
+            let land: Vec<&Strip> = a
+                .strips
+                .iter()
+                .filter(|s| s.surface != 2 && s.layout.get() < 1991)
+                .collect();
+            if land.len() < 2 {
+                return None;
+            }
+            around(&land, |s| s.width / 2., DVec2::ZERO)
+        })
+        .collect()
+}
+/// The rectangle along `land`'s first strip round every strip's ends `across(strip)` either side
+/// of its centre line, grown by `reach` (along, across).
+fn around(land: &[&Strip], across: impl Fn(&Strip) -> f64, reach: DVec2) -> Option<Grounds> {
+    let first = land.first()?;
+    let (axis, origin) = (first.dir, first.a);
+    let mut lo = DVec2::splat(f64::INFINITY);
+    let mut hi = DVec2::splat(f64::NEG_INFINITY);
+    for s in land {
+        for along in [0., s.length] {
+            for side in [-1., 1.] {
+                let d = s.point(along, side * across(s)) - origin;
+                let q = DVec2::new(d.dot(axis), d.dot(axis.perp()));
+                lo = lo.min(q);
+                hi = hi.max(q);
+            }
+        }
+    }
+    let (lo, hi) = (lo - reach, hi + reach);
+    let mid = 0.5 * (lo + hi);
+    Some(Grounds {
+        centre: origin + axis * mid.x + axis.perp() * mid.y,
+        axis,
+        half: 0.5 * (hi - lo),
+    })
 }
 impl Strip {
     /// Whether the strip lies inside the region, where it is drawn and graded.
@@ -458,7 +483,7 @@ impl Strip {
     }
     /// The half-width (m) of the ground the strip reserves round its centre line.
     pub fn clearance(&self) -> f64 {
-        if self.key == "EGLL" {
+        if self.heathrow_central() {
             800.
         } else {
             self.width.max(175.)
