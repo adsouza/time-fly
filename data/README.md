@@ -474,7 +474,7 @@ The [historical OSM supplement](osm/history/) adds time-bounded footprints and h
 ## Present-day metro buildings
 
 The [metro bake](../packaging/bake_metro_buildings.py) fits oriented rectangles to building
-and building-part footprints near the [metro approaches](../docs/testing/metros/approaches.json)
+and building-part footprints near the [surveyed cities](../docs/testing/metros/approaches.json)
 and in [additional skyline districts](buildings/modern/districts.json),
 [model surveys](buildings/modern/README.md#model-coverage),
 [travel surveys](buildings/modern/travel.json) and [six natural site surveys](buildings/modern/natural.json). It uses
@@ -1087,7 +1087,7 @@ lists the areas in [frame order](industry/modern/index.json). Each line in the
 Overture pier IDs to versioned OpenStreetMap records and lists the contributing
 land, water and building IDs.
 
-The bake checks 109 city approaches, including the 2,500 m windows around
+The bake checks the 109 surveyed-city windows, the 2,500 m squares around
 each flight's target, core and eye. It extends 200 m beyond the building survey
 in each of the 116 skyline districts, giving a 5,200 m half-width. The wider
 Yokohama district includes the original port window. Five additional port
@@ -1831,7 +1831,7 @@ and can intersect streets, tracks or surveyed buildings.
 
 Outside the eight windows, [urban rail grades](railways/grades.zlib) follow
 the existing RailGlobe geometry. The survey looks for railway bridges in
-squares extending 25 km from each recorded city, modern anchor, metro approach
+squares extending 25 km from each recorded city, modern anchor, surveyed-city
 centre and skyline district. It projects a bridge onto a track only where they
 overlap, stay within 20 m and run within about 19 degrees of parallel.
 Parallel lines can share a deck. Missing map tags or simplified alignments can

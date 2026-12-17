@@ -1,12 +1,12 @@
 # Metro flight and settlement baseline
 
-The original fixture covers the 101 requested metros outside London. The Moscow and St. Petersburg extension brings the total to 103 metros. It includes separate approaches to Futian and Luohu, San Francisco, Oakland and San Jose, and Osaka, Kyoto and Kobe. Each approach looks towards a named feature from 1.6 km away at 800 m above ground. Coordinates are latitude and longitude in degrees, headings are clockwise from north. Each target and open-space probe links to the geographic reference used to place it. These references establish location. A present-day feature can be absent at an earlier stop.
+The [fixture](approaches.json) lists the **surveyed cities**: the 101 requested metros outside London, plus Moscow and St. Petersburg, 103 metros in all. With [London](atlas/historical/london-approach.json) that makes 104 surveyed cities and 109 surveyed centres, because Futian and Luohu, San Francisco, Oakland and San Jose, and Osaka, Kyoto and Kobe each have their own. Each centre has real buildings and streets at Present (see the Overture survey below) and a fixed flight approach that looks towards a named feature from 1.6 km away at 800 m above ground. Coordinates are latitude and longitude in degrees, headings are clockwise from north. Each target and open-space probe links to the geographic reference used to place it. These references establish location. A present-day feature can be absent at an earlier stop.
 
 The [historical metro survey](atlas/historical/README.md) includes London, the two Russian metros and the OpenHistoricalMap import. It covers all 53 playable stops.
 
-The [street-layout audit](streets/README.md) measures the mapped road geometry at the same 109 approaches and city cores across all 53 stops. It includes paired 1929 and present-day street maps and matched flights.
+The [street-layout audit](streets/README.md) measures the mapped road geometry at the same 109 surveyed centres and city cores across all 53 stops. It includes paired 1929 and present-day street maps and matched flights.
 
-The [Present-day Overture survey](../../../data/buildings/modern/README.md) covers all 109 approaches, including London, plus [116 additional districts](../../../data/buildings/modern/districts.json), [682 model surveys](../../../data/buildings/modern/README.md#model-coverage), [130 travel surveys](../../../data/buildings/modern/travel.json) and [six natural site surveys](../../../data/buildings/modern/natural.json). The [street measurements](streets/districts.csv) use the same district boundaries, with 116 squares of 10 km × 10 km. The building [audit](../../../data/buildings/modern/audit.json) gives the building count and the number of volumes by height source in each window.
+The [Present-day Overture survey](../../../data/buildings/modern/README.md) covers all 109 surveyed-city windows, including London, plus [116 additional districts](../../../data/buildings/modern/districts.json), [682 model surveys](../../../data/buildings/modern/README.md#model-coverage), [130 travel surveys](../../../data/buildings/modern/travel.json) and [six natural site surveys](../../../data/buildings/modern/natural.json). The [street measurements](streets/districts.csv) use the same district boundaries, with 116 squares of 10 km × 10 km. The building [audit](../../../data/buildings/modern/audit.json) gives the building count and the number of volumes by height source in each window.
 
 ## Cable transport
 
@@ -65,4 +65,4 @@ At the Brasília 1929 approach (−15.794°, −47.930°), a cold entry waited 3
 
 A later matched flight at Nantou reproduced the deadline. The continental pass finished in 21.16 s, after generation had already accepted a dry grid. Normal flight now requests a replacement around the player when that pass becomes available. A focused navigation test covers the same-year request and retained height. With strict capture enabled, Brasília’s 1929 cold/nearby/return series completed with hydrology on all three entries (4,728 ms, 0 ms, 0 ms).
 
-The [modern approach atlas](atlas/README.md) pairs a native flight with a measured footprint and height map at all 106 component centres.
+The [surveyed-city atlas](atlas/README.md) pairs a native flight with a measured footprint and height map at all 106 component centres.

@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["shapely==2.2.0","numpy==2.5.5","zstandard==0.25.0"]
 # ///
-"""Measure the street geometry in the shipped packs for metro approaches and skyline districts."""
+"""Measure the street geometry in the shipped packs for surveyed cities and skyline districts."""
 
 import argparse
 import csv
