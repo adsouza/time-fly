@@ -13,7 +13,11 @@
 //! until independence. In the south (the same day): Spanish Naples,
 //! Aragonese and Spanish Sardinia, Venetian Crete and Cyprus, British
 //! Gibraltar until its 1967 referendum, and Italian South Tyrol until the
-//! 1972 autonomy statute. Dates and sources in
+//! 1972 autonomy statute. Overseas (the same day, "colonial years only"):
+//! France's Caribbean and Indian Ocean colonies until they became
+//! departments in 1946, Mayotte until its 1976 vote, New Caledonia until
+//! the 1998 Nouméa Accord vote, French Polynesia until the 1958 vote, and
+//! Puerto Rico until the 1952 commonwealth. Dates and sources in
 //! data/culture/political/README.md.
 
 mod blanks;
@@ -87,6 +91,14 @@ const PARTS: &[Part] = &[
     ("Sardinia", "Sardinia", &[SARDINIA]),
     ("Crete", "Crete", &[CRETE_0, CRETE_1]),
     ("South Tyrol", "South Tyrol", &[SOUTH_TYROL]),
+    ("French Guiana", "French Guiana", &[FRENCH_GUIANA]),
+    ("Guadeloupe", "Guadeloupe", &[GUADELOUPE]),
+    ("Martinique", "Martinique", &[MARTINIQUE]),
+    ("Réunion", "Réunion", &[REUNION]),
+    ("Mayotte", "Mayotte", &[MAYOTTE]),
+    ("New Caledonia", "New Caledonia", &[NEW_CALEDONIA]),
+    ("French Polynesia", "French Polynesia", &[FRENCH_POLYNESIA]),
+    ("Puerto Rico", "Puerto Rico", &[PUERTO_RICO_ISLAND]),
 ];
 
 fn part(lon: f64, lat: f64) -> Option<&'static Part> {
@@ -251,6 +263,16 @@ mod tests {
         assert_eq!(region(11.35, 46.5), Some("South Tyrol"), "Bolzano");
         assert_eq!(region(11.66, 46.72), Some("South Tyrol"), "Brixen");
         assert_eq!(region(11.12, 46.07), None, "Trento");
+        assert_eq!(region(-52.33, 4.94), Some("French Guiana"), "Cayenne");
+        assert_eq!(region(-54.4, 5.62), None, "Moengo is in Suriname");
+        assert_eq!(region(-61.53, 16.24), Some("Guadeloupe"));
+        assert_eq!(region(-61.39, 15.3), None, "Dominica");
+        assert_eq!(region(-61.07, 14.6), Some("Martinique"));
+        assert_eq!(region(55.45, -20.88), Some("Réunion"));
+        assert_eq!(region(45.23, -12.78), Some("Mayotte"));
+        assert_eq!(region(166.44, -22.27), Some("New Caledonia"), "Nouméa");
+        assert_eq!(region(-149.57, -17.54), Some("French Polynesia"));
+        assert_eq!(region(-66.1, 18.45), Some("Puerto Rico"), "San Juan");
     }
 
     #[test]
