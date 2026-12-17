@@ -567,12 +567,17 @@ mod tests {
             ((119.94, 26.16), 2026., "Taiwan"),
             ((116.4, 39.9), 2026., "China"),
             ((121.47, 31.23), 2026., "China"),
-            ((75.98, 39.47), 2026., "China"),
+            // East Turkestan reads as held by force (Tony, 17 December 2026).
+            ((75.98, 39.47), 2026., "East Turkestan · Chinese occupation"),
             ((118.08, 24.48), 2026., "China"),
             ((110.3, 20.03), date(1949, 12, 1), "Republic of China"),
         ] {
             assert_eq!(at(point, year, false), expected, "{point:?} {year}");
         }
+        assert_eq!(
+            at((75.98, 39.47), 2026., true),
+            "Xinjiang · Chinese occupation"
+        );
         // At the city centre "Shanghai" already appears on the place line.
         assert_eq!(at((121.47, 31.23), 2026., true), "China");
         assert_eq!(at((121.32, 31.18), 2026., true), "Shanghai · China");
@@ -1898,6 +1903,43 @@ mod tests {
             ),
             ((68.78, 38.56), 1929., "Tajik ASSR · Soviet occupation"),
             ((69.24, 41.3), 2026., "Uzbekistan"),
+        ] {
+            assert_eq!(at(point, year, false), expected, "{point:?} {year}");
+        }
+    }
+
+    #[test]
+    fn lands_taken_by_force_read_occupation_to_the_present() {
+        for (point, year, expected) in [
+            ((87.62, 43.83), 1857., "Qing occupation"),
+            ((87.62, 43.83), 2026., "East Turkestan · Chinese occupation"),
+            (
+                (111.75, 40.84),
+                1929.,
+                "Southern Mongolia · Chinese occupation",
+            ),
+            (
+                (119.76, 49.21),
+                1991.,
+                "Southern Mongolia · Chinese occupation",
+            ),
+            ((101.78, 36.62), 1929., "China"),
+            ((101.78, 36.62), 1950., "Amdo · Chinese occupation"),
+            ((101.96, 30.05), 1950., "China"),
+            ((101.96, 30.05), 2026., "Kham · Chinese occupation"),
+            ((91.13, 29.65), 2026., "Tibet · Chinese occupation"),
+            ((140.72, -2.53), 1991., "West Papua · Indonesian occupation"),
+            ((101.25, 6.87), 1929., "Patani · Siamese occupation"),
+            ((101.25, 6.87), 2026., "Patani · Thai occupation"),
+            ((100.6, 7.2), 2026., "Thailand"),
+            ((108.99, 11.56), 1857., "Panduranga · Vietnamese occupation"),
+            ((108.99, 11.56), 1991., "Panduranga · Vietnamese occupation"),
+            ((109.19, 12.24), 1991., "Vietnam"),
+            ((92.9, 20.15), 1950., "Arakan · Burmese occupation"),
+            ((97.63, 16.89), 2026., "Karen State · Burmese occupation"),
+            ((93.94, 24.81), 1950., "Manipur · Indian occupation"),
+            ((94.11, 25.67), 1991., "Naga Hills · Indian occupation"),
+            ((91.88, 25.57), 2026., "India"),
         ] {
             assert_eq!(at(point, year, false), expected, "{point:?} {year}");
         }
