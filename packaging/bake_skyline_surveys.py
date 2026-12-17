@@ -100,8 +100,34 @@ def _city_match(geom, index, records):
     return record
 
 
+def _boxes(frame, entries):
+    rows = []
+    for r in entries:
+        x, y = frame.uv(np.array([r["latlon"][::-1]]))[0]
+        rows.append([round(x), round(y), *r["half_m"], r["yaw_deg"], r["height_m"],
+                     r["from_year"], r["until_year"]])
+    return rows
+
+
+@traced
+def bake_dated(plan):
+    """A city's documented towers alone, each an oriented box with its own years.
+
+    There is no complete observation behind it, so the bake has no survey year: the
+    city's own fabric stays everywhere but on the towers' footprints."""
+    frame = Frame(*plan["origin"], 0)
+    rows = _boxes(frame, plan["dated"])
+    reach = [max(r[2], r[3]) for r in rows]
+    bounds = [[min(r[0] - d for r, d in zip(rows, reach)), min(r[1] - d for r, d in zip(rows, reach)),
+               max(r[0] + d for r, d in zip(rows, reach)), max(r[1] + d for r, d in zip(rows, reach))]]
+    return dict(id=plan["id"], origin=plan["origin"], bounds=bounds,
+                sources={"documented": len(rows)}, buildings=sorted(rows))
+
+
 @traced
 def bake_survey(plan, cache):
+    if "dated" in plan:
+        return bake_dated(plan)
     bbox = plan["bbox"]
     key = f"{plan['id']}-{'_'.join(map(str, bbox))}"
     raw = _cached(cache, f"{key}-{RELEASE}.json", lambda: _footprints(bbox))
@@ -159,10 +185,7 @@ def bake_survey(plan, cache):
         rows.append([x, y, *[max(1, round(v)) for v in half], yaw, max(1, round(h)), year, 0])
     if controls:
         raise ValueError(f"Missing tower footprints: {list(controls)}")
-    for r in plan.get("retired", []):
-        x, y = frame.uv(np.array([r["latlon"][::-1]]))[0]
-        rows.append([round(x), round(y), *r["half_m"], r["yaw_deg"], r["height_m"],
-                     r["from_year"], r["until_year"]])
+    rows.extend(_boxes(frame, plan.get("retired", [])))
     bounds = []
     for region in areas.values():
         xy = frame.uv(np.array(region.exterior.coords))

@@ -37,9 +37,16 @@ impl Footprint {
 #[derive(Deserialize)]
 struct Bake {
     origin: [f64; 2],
+    /// The year the survey saw every building in its bounds. A city's documented towers alone
+    /// (`dated` in the plan) have none: they never claim their bounds whole.
+    #[serde(default = "never_complete")]
     survey_year: CalendarYear,
     bounds: Vec<[i32; 4]>,
     buildings: Vec<Footprint>,
+}
+
+fn never_complete() -> CalendarYear {
+    CalendarYear(i32::MAX)
 }
 
 struct Group {
@@ -280,6 +287,67 @@ mod tests {
         assert!(at_morrison(1991).contains(&260.));
         assert!(!nearby(41.8781, -87.6359, 1929, 100.).contains(&442.));
         assert!(nearby(41.8781, -87.6359, 1991, 100.).contains(&442.));
+    }
+
+    #[test]
+    fn documented_towers_rise_in_their_own_years() {
+        for (lat, lon, height, year) in [
+            (48.8421, 2.322, 210., 1973),       // Tour Montparnasse
+            (51.51528, -0.08389, 183., 1980),   // Tower 42
+            (35.68972, 139.69222, 243., 1991),  // Tokyo Metropolitan Government
+            (22.2793, 114.1617, 367., 1990),    // Bank of China Tower
+            (55.74722, 37.64278, 176., 1952),   // Kotelnicheskaya Embankment
+            (43.64884, -79.38176, 298., 1975),  // First Canadian Place
+            (-33.86520, 151.20766, 170., 1967), // Australia Square
+        ] {
+            assert!(
+                !nearby(lat, lon, year - 1, 75.).contains(&height),
+                "{lat} {lon}"
+            );
+            assert!(nearby(lat, lon, year, 75.).contains(&height), "{lat} {lon}");
+            assert!(nearby(lat, lon, 1991, 75.).contains(&height), "{lat} {lon}");
+            // The Present's surveyed metro buildings take over.
+            assert!(
+                !nearby(lat, lon, 2026, 75.).contains(&height),
+                "{lat} {lon}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_1950_stop_shows_the_few_towers_standing_then() {
+        for (lat, lon, height) in [
+            (31.23560, 121.46700, 84.),   // Park Hotel, Shanghai
+            (-23.54583, -46.63389, 161.), // Altino Arantes, São Paulo
+            (43.64613, -79.38156, 124.),  // Royal York, Toronto
+            (22.28, 114.1594, 70.),       // HSBC's 1935 building, Hong Kong
+        ] {
+            assert!(nearby(lat, lon, 1950, 75.).contains(&height), "{lat} {lon}");
+        }
+        // Demolished towers leave in their years.
+        assert!(!nearby(22.28, 114.1594, 1991, 75.).contains(&70.));
+        assert!(nearby(51.5158, -0.087, 1991, 75.).contains(&100.));
+        assert!(!nearby(51.5158, -0.087, 2010, 75.).contains(&100.));
+        // No dated tower stood in London or Paris at 1950.
+        assert!(nearby(51.5145, -0.105, 1950, 800.).is_empty());
+        assert!(nearby(48.8919, 2.2437, 1950, 800.).is_empty());
+    }
+
+    #[test]
+    fn documented_towers_claim_only_their_own_footprints() {
+        // Between La Défense's towers and in the City's streets the fabric stays.
+        for (lat, lon) in [(48.8790, 2.2700), (51.5120, -0.0950), (22.2820, 114.1700)] {
+            let d = geo_to_render(latlon_to_geo(lat, lon));
+            for year in [1950, 1991, 2026] {
+                assert!(
+                    !claims(d, YearsBp::of_year(year), 30.),
+                    "{lat} {lon} {year}"
+                );
+            }
+        }
+        let tower = geo_to_render(latlon_to_geo(48.8421, 2.322));
+        assert!(claims(tower, YearsBp::of_year(1991), 0.));
+        assert!(!claims(tower, YearsBp::of_year(1950), 0.));
     }
 
     #[test]
