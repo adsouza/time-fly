@@ -8,7 +8,10 @@
 use std::collections::HashMap;
 
 use super::layout::{Building, Layout, OrientedRect};
-use super::params::{CLEARING_MARGIN_M, CROWN_CLEARANCE_M, RESERVE_MARGIN_M, URBAN_MARGIN_M};
+use super::outline::Outline;
+use super::params::{
+    CLEARING_MARGIN_M, CROWN_CLEARANCE_M, RESERVE_MARGIN_M, TOWN_PARCEL_MARGIN_M, URBAN_MARGIN_M,
+};
 use super::{Site, Tier};
 use crate::region::frame::{FrameBasis, RegionFrame};
 
@@ -70,6 +73,9 @@ pub struct SettlementField {
     /// Every site's clearing: its buildings' bounds in its own frame, widened by
     /// [`CLEARING_MARGIN_M`], and the buckets each covers.
     clearings: Vec<OrientedRect>,
+    /// Each clearing's outline round its houses, where it has one (a village's, a town's): the
+    /// clearing is the outline then ([`super::outline`]).
+    outlines: Vec<Option<Outline>>,
     /// How many of [`Self::clearings`], from the first, the terrain paint clears too: a
     /// skyline district's clearing keeps trees off but is paved instead ([`Self::paved`]).
     painted: Vec<bool>,
@@ -174,7 +180,7 @@ impl SettlementField {
     ) -> Self {
         for p in playgrounds {
             self.paved.push((p.park, p.code()));
-            self.add_clearing(p.pad(), false);
+            self.add_clearing(p.pad(), false, None);
         }
         self
     }
@@ -255,7 +261,19 @@ impl SettlementField {
                     }
                 }
             }
-            self.add_clearing(rect, !skyline);
+            // A village's or town's clearing follows its houses (a skyline district's is its
+            // grid's square).
+            let outline = if skyline {
+                None
+            } else {
+                let houses: Vec<Building> = layout
+                    .buildings
+                    .iter()
+                    .filter_map(|b| carry.building(basis, b))
+                    .collect();
+                Outline::around(rect.centre, &houses, CLEARING_MARGIN_M)
+            };
+            self.add_clearing(rect, !skyline, outline);
         }
         // Its playgrounds' parks: the lawn and the play area painted over the district,
         // trees kept off the play area ([`super::city::playgrounds`]).
@@ -263,7 +281,7 @@ impl SettlementField {
             if let Some(at) = carry.point(basis, p.park.centre) {
                 let p = p.moved([at.0, at.1], carry.turn);
                 self.paved.push((p.park, p.code()));
-                self.add_clearing(p.pad(), false);
+                self.add_clearing(p.pad(), false, None);
             }
         }
         self.add_farms(basis, carry, layout);
@@ -475,12 +493,24 @@ impl SettlementField {
         self.cover([x - r, z - r], [x + r, z + r], id);
     }
 
-    fn add_clearing(&mut self, r: OrientedRect, painted: bool) {
-        // Its buckets reach as far as a tree's crown clearance beyond it.
-        let reach = r.half[0].hypot(r.half[1]) + CROWN_CLEARANCE_M;
+    fn add_clearing(&mut self, r: OrientedRect, painted: bool, outline: Option<Outline>) {
+        // Its buckets reach as far as a tree's crown clearance beyond it (its outline shares
+        // its centre, and may reach a little past its corners), and a painted outline's as far
+        // as the far side of a parcel it grazes ([`Self::grazes_parcel`]).
+        let grazes = match outline {
+            Some(_) if painted => {
+                TOWN_PARCEL_MARGIN_M + f64::from(crate::landuse::parcels::MAX_PARCEL_DIAGONAL_M)
+            }
+            _ => 0.0,
+        };
+        let reach = r.half[0]
+            .hypot(r.half[1])
+            .max(outline.map_or(0.0, |o| o.reach_m()))
+            + CROWN_CLEARANCE_M.max(grazes);
         let [x, z] = r.centre;
         let id = self.clearings.len() as u32;
         self.clearings.push(r);
+        self.outlines.push(outline);
         self.painted.push(painted);
         let (i0, j0) = bucket(x - reach, z - reach);
         let (i1, j1) = bucket(x + reach, z + reach);
@@ -535,7 +565,7 @@ impl SettlementField {
     }
 
     /// Whether region-local `(x, z)` lies in a site's clearing: within [`CLEARING_MARGIN_M`] of
-    /// the bounds of its buildings, where trees were felled for timber, fuel and fields.
+    /// its buildings (their outline, [`super::outline`]), where trees were felled for timber, fuel and fields.
     pub fn cleared(&self, x: f64, z: f64) -> bool {
         if self.surveys.iter().any(|s| s.near(x, z, 0.0)) {
             return true;
@@ -546,10 +576,9 @@ impl SettlementField {
         if self.surveyed_open(x, z) {
             return false;
         }
-        self.clearing_buckets.get(&bucket(x, z)).is_some_and(|ids| {
-            ids.iter()
-                .any(|&k| self.clearings[k as usize].contains(x, z, 0.0))
-        })
+        self.clearing_buckets
+            .get(&bucket(x, z))
+            .is_some_and(|ids| ids.iter().any(|&k| self.in_clearing(k as usize, x, z, 0.0)))
     }
 
     /// Whether a tree standing at region-local `(x, z)` would reach a site's houses: within
@@ -571,8 +600,43 @@ impl SettlementField {
         }
         self.clearing_buckets.get(&bucket(x, z)).is_some_and(|ids| {
             ids.iter()
-                .any(|&k| self.clearings[k as usize].contains(x, z, CROWN_CLEARANCE_M))
+                .any(|&k| self.in_clearing(k as usize, x, z, CROWN_CLEARANCE_M))
         })
+    }
+
+    /// Whether the field parcel under region-local `(x, z)` comes within
+    /// [`TOWN_PARCEL_MARGIN_M`] of a painted village's or town's outline: the paint grazes it
+    /// (a wild parcel turns to pasture, `terrain.wesl`'s `parcel_meets_town`), so no tree or
+    /// shrub stands on it.
+    pub fn grazes_parcel(&self, x: f64, z: f64) -> bool {
+        let Some(ids) = self.clearing_buckets.get(&bucket(x, z)) else {
+            return false;
+        };
+        let mut towns = ids
+            .iter()
+            .filter_map(|&k| self.outlines[k as usize].filter(|_| self.painted[k as usize]))
+            .peekable();
+        if towns.peek().is_none() {
+            return false;
+        }
+        let (centre, axis, half) = crate::landuse::parcels::footprint([x as f32, z as f32]);
+        towns.any(|o| {
+            o.meets_rect(
+                centre.to_array(),
+                axis.to_array(),
+                half.to_array(),
+                TOWN_PARCEL_MARGIN_M,
+            )
+        })
+    }
+
+    /// Whether `(x, z)` lies within `margin` of clearing `k`: its outline where it has one,
+    /// else its rect.
+    fn in_clearing(&self, k: usize, x: f64, z: f64, margin: f64) -> bool {
+        match &self.outlines[k] {
+            Some(o) => o.contains(x, z, margin),
+            None => self.clearings[k].contains(x, z, margin),
+        }
     }
 
     /// The buildings whose centres lie within `r` (m) of region-local `(x, z)`.
@@ -607,11 +671,17 @@ impl SettlementField {
     /// The clearings the terrain paint clears of fields, canopy and roofscape: all but the
     /// skyline districts', which it paves ([`Self::paved`]).
     pub fn painted_clearings(&self) -> impl Iterator<Item = &OrientedRect> {
+        self.painted_land().map(|(r, _)| r)
+    }
+
+    /// [`Self::painted_clearings`] with each one's outline round its houses, where it has one.
+    pub fn painted_land(&self) -> impl Iterator<Item = (&OrientedRect, Option<&Outline>)> {
         self.clearings
             .iter()
+            .zip(&self.outlines)
             .zip(&self.painted)
             .filter(|(_, p)| **p)
-            .map(|(r, _)| r)
+            .map(|((r, o), _)| (r, o.as_ref()))
     }
 }
 

@@ -490,12 +490,14 @@ pub(super) fn paint_clearings(
     }
     let bazaar_count = bazaars.len();
     rects.extend(bazaars);
-    rects.extend(
-        signature
-            .1
-            .iter()
-            .flat_map(|k| tiles.shown[k].field.painted_clearings().copied()),
-    );
+    // The villages' and towns' clearings, each the outline round its houses.
+    let mut outlines = vec![None; rects.len()];
+    for k in &signature.1 {
+        for (r, o) in tiles.shown[k].field.painted_land() {
+            rects.push(*r);
+            outlines.push(o.copied());
+        }
+    }
     let farms = signature
         .1
         .iter()
@@ -503,6 +505,7 @@ pub(super) fn paint_clearings(
         .collect();
     clearings.set_land(
         rects,
+        outlines,
         wandering,
         verges,
         paved,

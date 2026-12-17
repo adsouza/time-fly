@@ -718,6 +718,36 @@ fn boulders_keep_off_towns() {
     );
 }
 
+/// A village grazes the field parcels round its outline: any parcel within
+/// TOWN_PARCEL_MARGIN_M of it, and none far off.
+#[test]
+fn a_village_grazes_the_parcels_round_it() {
+    let g = grid_at(centre(), BiomeClass::TemperateBroadleaf, 0, rolling);
+    let basis = g.spec.frame().basis();
+    let mut village = a_site(Tier::Village, 3, 60, false);
+    village.centre = g.spec.frame().local_to_dir(100.0, 100.0);
+    let field = SettlementField::new(&basis, &[(village, layout(&village))]);
+    let (_, outline) = field.painted_land().find(|(_, o)| o.is_some()).unwrap();
+    let outline = *outline.unwrap();
+    let [cx, cz] = outline.centre;
+    for b in field.buildings() {
+        let [x, z] = b.footprint.centre;
+        assert!(field.grazes_parcel(x, z));
+    }
+    let margin = super::params::TOWN_PARCEL_MARGIN_M;
+    for k in 0..24 {
+        let a = f64::from(k) * std::f64::consts::TAU / 24.0;
+        let (dx, dz) = (a.cos(), a.sin());
+        let r = outline.radius_toward(cx + dx, cz + dz);
+        // Just past the outline, its parcel is within the margin.
+        let (x, z) = (cx + dx * (r + margin - 1.0), cz + dz * (r + margin - 1.0));
+        assert!(field.grazes_parcel(x, z), "{a}");
+        // A parcel diagonal past the margin, none is.
+        let far = r + margin + f64::from(crate::landuse::parcels::MAX_PARCEL_DIAGONAL_M) + 1.0;
+        assert!(!field.grazes_parcel(cx + dx * far, cz + dz * far), "{a}");
+    }
+}
+
 /// Trees keep off a village's clearing, between its houses and a few metres beyond, and their
 /// crowns' clearance round it, and stand as before outside that; shrubs and ground cover still
 /// grow between the houses.

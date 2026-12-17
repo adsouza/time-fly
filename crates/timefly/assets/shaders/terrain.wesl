@@ -217,6 +217,9 @@ const OWN_NEEDLE: array<f32, 12> = array<f32, 12>(
 const PARCEL_M = vec2<f32>(95.0, 56.0);
 // Upper bound on a full parcel diagonal (parcels::MAX_PARCEL_DIAGONAL_M).
 const MAX_PARCEL_DIAGONAL_M: f32 = 152.0;
+// A wild parcel within this far (m) of a village's outline is grazed: pasture, no wood
+// (`settlement::params::TOWN_PARCEL_MARGIN_M`).
+const TOWN_PARCEL_MARGIN_M: f32 = 30.0;
 const PARCEL_BLOCK_M: f32 = 700.0;
 const BLOCK_WARP_M: f32 = 110.0;
 const BLOCK_WARP_SCALE_M: f32 = 1900.0;
@@ -365,8 +368,10 @@ const FIELD_STRENGTH: f32 = 0.75;
 // Settlement clearings (`crate::terrain::clearings`): the section of the patch buffer after its
 // MAX_TERRAIN_PATCHES slots (CLEARING_SLOT), its bucket table's and references' slots, the
 // fade's inner reach (m) and the edge's wobble (m, over CLEARING_WOBBLE_SCALE_M). Cleared ground
-// is grass as pasture is where the land's canopy cover passes CLEARING_GRASS_COVER (faded over
-// it), its own bare ground in dry country.
+// is grazed grass as far as the clearing took a field away; where it took trees away it is grass
+// as pasture is where the land's canopy cover passes CLEARING_GRASS_COVER (faded over it), full
+// at CLEARING_REMOVED_FULL taken, else the land's own ground; below that cover the clearing
+// keeps the painted canopy too.
 const CLEARING_SLOT: u32 = 1344u;
 const CLEARING_BUCKET_SLOTS: u32 = 64u;
 const CLEARING_REF_SLOTS: u32 = 512u;
@@ -374,6 +379,14 @@ const CLEARING_FADE_M: f32 = 4.0;
 const CLEARING_WOBBLE_M: f32 = 2.5;
 const CLEARING_WOBBLE_SCALE_M: f32 = 35.0;
 const CLEARING_GRASS_COVER = vec2<f32>(0.15, 0.45);
+// The canopy or field share a clearing takes away at which its ground is grass in full.
+const CLEARING_REMOVED_FULL: f32 = 0.5;
+// A village's or town's clearing is the outline round its houses (cells.w OUTLINE_CODE): its
+// OUTLINE_SECTORS radii a byte each in cells.xyz, over the farthest in morph.z, read in straight
+// lines between them (settlement::outline), not its houses' box, whose corners reached far past
+// a round town's outer houses.
+const OUTLINE_SECTORS: u32 = 12u;
+const OUTLINE_CODE: u32 = 6u;
 // A landmark's clearing (a pad or precinct, marked by cells.w) whose shorter half-side passes
 // CLEARING_WIDE_M (m) swings its edge inward by up to CLEARING_SWING_SHARE of the excess, at most
 // CLEARING_SWING_M (m; terrain/clearings.rs widens its buckets by as much), over
@@ -1003,6 +1016,9 @@ struct SettlementLand {
     open: f32,
     // References in this bucket, populated only within a parcel diagonal of an open landmark.
     parcel_refs: vec2<u32>,
+    // References in this bucket, populated only within a parcel diagonal (and the grazing
+    // margin) of a village's outline.
+    town_refs: vec2<u32>,
     // A city district's paved ground (cells.w 3): how much, its street code
     // (`fabric::Surface::code`) and how far inside its square's edge (m).
     paved: f32,
@@ -1043,9 +1059,17 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
         let r = start + k;
         let i = terrain.patches[refs + r / 4u].cells[r % 4u];
         let rect = terrain.patches[rects + i];
+        let d = xz - rect.morph.xy;
+        if rect.cells.w == OUTLINE_CODE {
+            let fade = clearing_fade(length(d) - outline_radius(rect.cells, rect.morph.z, d) + wobble);
+            land.cover.x = max(land.cover.x, fade);
+            if length(d) <= rect.morph.z + TOWN_PARCEL_MARGIN_M + MAX_PARCEL_DIAGONAL_M {
+                land.town_refs = vec2<u32>(start, count);
+            }
+            continue;
+        }
         let c = bitcast<f32>(rect.cells.x);
         let s = bitcast<f32>(rect.cells.y);
-        let d = xz - rect.morph.xy;
         // OrientedRect::to_local.
         let uv = vec2<f32>(d.x * c - d.y * s, d.x * s + d.y * c);
         let out = abs(uv) - rect.morph.zw;
@@ -1122,6 +1146,18 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
         }
     }
     return land;
+}
+
+// A village outline's radius (m) along `d` from its centre: the straight reading between the two
+// sectors round its bearing (Outline::radius_toward).
+fn outline_radius(cells: vec4<u32>, far_m: f32, d: vec2<f32>) -> f32 {
+    let n = f32(OUTLINE_SECTORS);
+    let t = fract(atan2(d.y, d.x) / (2.0 * PI) + 1.0) * n;
+    let i = min(u32(floor(t)), OUTLINE_SECTORS - 1u);
+    let j = (i + 1u) % OUTLINE_SECTORS;
+    let a = f32((cells[i / 4u] >> (8u * (i % 4u))) & 0xffu);
+    let b = f32((cells[j / 4u] >> (8u * (j % 4u))) & 0xffu);
+    return mix(a, b, fract(t)) * far_m / 255.0;
 }
 
 // The clearing's fade by the signed distance outside a rect (m): 1 CLEARING_FADE_M inside it,
@@ -1577,6 +1613,30 @@ fn parcel_meets_landmark(centre: vec2<f32>, axis: vec2<f32>, half_size: vec2<f32
     return false;
 }
 
+// Whether the parcel (centre, unit long axis, half sizes) comes within TOWN_PARCEL_MARGIN_M of
+// a village outline in the bucket: its nearest point to the outline's centre lies inside the
+// outline's radius toward it plus the margin (`Outline::meets_rect`).
+fn parcel_meets_town(centre: vec2<f32>, axis: vec2<f32>, half_size: vec2<f32>, bucket: vec2<u32>) -> bool {
+    let refs = CLEARING_SLOT + 1u + CLEARING_BUCKET_SLOTS;
+    let side = vec2<f32>(-axis.y, axis.x);
+    for (var k = bucket.x; k < bucket.x + bucket.y; k++) {
+        let i = terrain.patches[refs + k / 4u].cells[k % 4u];
+        let town = terrain.patches[refs + CLEARING_REF_SLOTS + i];
+        if town.cells.w != OUTLINE_CODE { continue; }
+        let d = town.morph.xy - centre;
+        let local = vec2<f32>(dot(d, axis), dot(d, side));
+        let near = clamp(local, -half_size, half_size);
+        if all(near == local) {
+            return true;
+        }
+        let out = centre + axis * near.x + side * near.y - town.morph.xy;
+        if length(out) - outline_radius(town.cells, town.morph.z, out) <= TOWN_PARCEL_MARGIN_M {
+            return true;
+        }
+    }
+    return false;
+}
+
 // A mapped field is already one parcel. Its boundary and cover come from the
 // survey tree; only actual arable fields carry rows, parallel to their long axis.
 fn mapped_field(xz: vec2<f32>, code: u32, ground: vec3<f32>, footprint: f32) -> Fields {
@@ -1611,6 +1671,7 @@ fn fields_at(
     footprint: f32,
     strip: vec3<f32>,
     parcel_refs: vec2<u32>,
+    town_refs: vec2<u32>,
 ) -> Fields {
     var out: Fields;
     out.colour = ground;
@@ -1648,6 +1709,13 @@ fn fields_at(
             return out;
         }
     }
+    // A wild parcel by a village is its grazing (TOWN_PARCEL_MARGIN_M).
+    var grazed = false;
+    if town_refs.y > 0u && strip.y <= 0.0 && h >= crop + pasture {
+        let mid = (vec2<f32>(parcel) + 0.5) * size;
+        let centre = axis * mid.x + vec2<f32>(-axis.y, axis.x) * mid.y;
+        grazed = parcel_meets_town(centre, axis, size * 0.5, town_refs);
+    }
     var key = parcel + block * 4096;
     if strip.y > 0.0 {
         key = vec2<i32>(i32(floor(strip.x / strip.y)), i32(strip.z));
@@ -1675,7 +1743,7 @@ fn fields_at(
     }
     let edge = (1.0 - smoothstep(0.8, 2.5, edge_dist)) * octave_weight(footprint, 3.0);
     let is_crop = select(0.0, 1.0, h < crop);
-    let is_pasture = select(0.0, 1.0, h >= crop && h < crop + pasture);
+    let is_pasture = select(0.0, 1.0, h >= crop && (h < crop + pasture || grazed));
     var colour = rowed * is_crop + pasture_colour * is_pasture
         + ground * (1.0 - is_crop - is_pasture);
     var weight = (is_crop + is_pasture) * FIELD_STRENGTH;
@@ -2225,7 +2293,8 @@ fn paint(
         farm = mapped_field(xz, surveyed_code, surf.ground, footprint);
     } else {
         farm = fields_at(xz, lu.x, lu.y, lu.w, surf.flags.x, surf.ground, footprint, district.strip,
-            select(vec2<u32>(0u), district.parcel_refs, surveyed == 0u));
+            select(vec2<u32>(0u), district.parcel_refs, surveyed == 0u),
+            select(vec2<u32>(0u), district.town_refs, surveyed == 0u));
 
     }
     // Off the sea's edge: no field in the strip the swash washes over (the shore flag is read
@@ -2241,8 +2310,15 @@ fn paint(
     // A settlement's clearing carries neither forest nor fields: its own open ground.
     let settled = land.x;
     let wild = 1.0 - clamp(lu.w, 0.0, 1.0) * (1.0 - gallery);
-    let cover = max(min(surf.flags.x * (1.0 + GALLERY_GAIN * gallery), 1.0), GALLERY_COVER * gallery)
-        * mix(wild, farm.cover, field_margin) * (1.0 - settled);
+    // The cover the land would carry without the clearing, to paint the clearing's grass only
+    // where it took the trees away.
+    let cover_free = max(min(surf.flags.x * (1.0 + GALLERY_GAIN * gallery), 1.0), GALLERY_COVER * gallery)
+        * mix(wild, farm.cover, field_margin);
+    // The clearing takes the canopy away only where the land is wooded: on open grass or scrub
+    // its scattered trees' mottle stays, so the village's ground reads as the land round it
+    // rather than a smooth lawn (the Malagasy highlands, 2026-12-16).
+    let wooded = smoothstep(CLEARING_GRASS_COVER.x, CLEARING_GRASS_COVER.y, cover_free);
+    let cover = cover_free * (1.0 - settled * wooded);
     let ice = surf.flags.y;
     let shore = surf.flags.z;
     let barren = surf.flags.w;
@@ -2260,6 +2336,8 @@ fn paint(
     // The mask stays soft and never quite closes, so forests keep a few glades and light.
     let patches = 0.5 + 0.55 * (0.55 * n2k + 0.3 * n400 + 0.15 * n60);
     let canopy = 0.9 * smoothstep(-0.25, 0.25, cover - patches);
+    // The canopy the clearing took away.
+    let canopy_cleared = 0.9 * smoothstep(-0.25, 0.25, cover_free - patches) - canopy;
     var c = mix(surf.ground, surf.canopy, canopy);
     // Tree-scale breakup inside the canopy: crowns lit and shaded.
     c = c * (1.0 + canopy * 0.12 * (n60 + 0.8 * n9));
@@ -2344,7 +2422,10 @@ fn paint(
     let farmable = (1.0 - canopy) * (1.0 - beach) * (1.0 - mats) * (1.0 - dune_sea);
     var field_weight = 0.0;
     var field_tilled = 0.0;
+    // The field the clearing took away.
+    var field_cleared = 0.0;
     if farmable > 0.0 && lu.x + lu.y > 0.002 {
+        field_cleared = farm.weight * farmable * field_margin * settled;
         field_weight = farm.weight * farmable * field_margin * (1.0 - settled);
         field_tilled = farm.tilled;
         c = mix(c, farm.colour, field_weight);
@@ -2355,19 +2436,26 @@ fn paint(
     let wild_cleared = clamp((lu.w - farmed_share) / max(1.0 - farmed_share, 0.05), 0.0, 1.0);
     if wild_cleared > 0.0 {
         let grassy = smoothstep(CLEARING_GRASS_COVER.x, CLEARING_GRASS_COVER.y, surf.flags.x);
-        let meadow = wild_cleared * grassy * farmable * (1.0 - field_weight) * (1.0 - settled);
+        let meadow = wild_cleared * grassy * farmable * (1.0 - field_weight);
         c = mix(c, mix(surf.ground, PASTURE, MEADOW_GREEN), meadow * FIELD_STRENGTH);
     }
-    c *= 1.0 + grain * (0.16 * reduction + 0.78 * stands + 0.22 * field_weight);
-    // The clearing is the village's own ground: grass, as pasture is, where the land grows
-    // wood; in dry country its bare ground keeps the land's own mottle (the field and the
-    // canopy are already gone above), so a desert clearing doesn't read as a flat rectangle
-    // (the Giza plateau, 2026-12-08). Never field or forest.
+    // The clearing is the village's own ground, never field or forest (both are gone above).
+    // Where it took a field away it is grazed grass, a pasture parcel's colour weighed as the
+    // field was, with the field's grain: from afar it has the farmland's tone round it, without
+    // parcels or crops (a pale bare-ground oval sat among the Malagasy highlands' pastures,
+    // 2026-12-16). Where it took trees away it is grass only where the land grows wood; on open
+    // grass or in dry country it keeps the land's own colour, so it doesn't read as a flat lawn
+    // (the Giza plateau, 2026-12-08).
     if settled > 0.0 {
+        let grazed = mix(surf.ground, PASTURE, 0.7) * (0.96 + 0.08 * (n400 + n60));
+        c = mix(c, grazed, field_cleared);
         let grassy = smoothstep(CLEARING_GRASS_COVER.x, CLEARING_GRASS_COVER.y, surf.flags.x);
-        let green = mix(surf.ground, PASTURE, 0.7);
-        c = mix(c, green, settled * grassy * FIELD_STRENGTH);
+        let removed = smoothstep(0.0, CLEARING_REMOVED_FULL, canopy_cleared);
+        let tone = dot(c, LUMA) / max(dot(surf.ground, LUMA), 0.02);
+        let green = mix(c, PASTURE * tone, 0.7);
+        c = mix(c, green, grassy * removed * FIELD_STRENGTH);
     }
+    c *= 1.0 + grain * (0.16 * reduction + 0.78 * stands + 0.22 * (field_weight + field_cleared));
     // A city's built-over ground: its roofscape (city fabric), outside the settlements' own
     // clearings, whose houses stand there themselves, and off a verge: a skyline's open ground
     // (Central Park), whose edge the land use's built cells straddle, is grass to its edge.

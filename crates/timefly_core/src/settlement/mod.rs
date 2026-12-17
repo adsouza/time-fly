@@ -42,6 +42,7 @@ pub mod japan;
 pub mod layout;
 pub mod madagascar;
 mod ohm;
+pub mod outline;
 pub mod pacific;
 pub mod params;
 pub mod recorded;
