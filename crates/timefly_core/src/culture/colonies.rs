@@ -16,12 +16,53 @@ type Colony = (&'static str, [f64; 4], &'static [Rule]);
 
 const ALL: [f64; 4] = [-180., -90., 180., 90.];
 
+/// The Acts of Union of England and Scotland took effect.
+const UNION: f64 = date(1707, 5, 1);
+/// The Treaty of Mellifont ended the Nine Years' War.
+const MELLIFONT: f64 = date(1603, 3, 30);
+/// The Irish Free State was founded.
+const FREE_STATE: f64 = date(1922, 12, 6);
+
 const fn y(year: u16) -> f64 {
     year as f64
 }
 
 /// Read in order: a box inside a country comes before the whole country.
 const COLONIES: &[Colony] = &[
+    // The British Isles (see `isles`): England's conquests, British from
+    // the union with Scotland.
+    (
+        "Wales",
+        ALL,
+        &[
+            ("English", date(1283, 6, 22), UNION),
+            ("British", UNION, f64::INFINITY),
+        ],
+    ),
+    (
+        "the Pale",
+        ALL,
+        &[
+            ("English", date(1171, 10, 17), UNION),
+            ("British", UNION, FREE_STATE),
+        ],
+    ),
+    (
+        "Ireland",
+        ALL,
+        &[
+            ("English", MELLIFONT, UNION),
+            ("British", UNION, FREE_STATE),
+        ],
+    ),
+    (
+        "Northern Ireland",
+        ALL,
+        &[
+            ("English", MELLIFONT, UNION),
+            ("British", UNION, date(1998, 5, 22)),
+        ],
+    ),
     // North Africa and the Horn.
     (
         "Algeria",
@@ -1053,6 +1094,10 @@ const FIRM: &[&str] = &[
     "Qatar",
     "United Arab Emirates",
     "Kingdom of Tonga",
+    "Wales",
+    "the Pale",
+    "Ireland",
+    "Northern Ireland",
 ];
 
 /// Words that mark a colonial administration in the survey's names.
@@ -1107,6 +1152,10 @@ pub(super) fn colonial(name: &str) -> bool {
 const METROPOLES: &[&str] = &[
     "British Empire",
     "United Kingdom",
+    "United Kingdom of Great Britain and Ireland",
+    "Kingdom of Great Britain",
+    "Kingdom of England",
+    "English Empire",
     "French Colonial Empire",
     "France",
     "French Republic",
@@ -1152,12 +1201,15 @@ pub(super) fn with_power<'a>(
     if super::settler::says_who_holds(&labels) || labels.iter().any(|l| l.ends_with(" partition")) {
         return labels;
     }
-    let country = outline_country(area).or_else(country).or_else(|| {
-        BOXES
-            .iter()
-            .find(|(_, area)| inside(*area, lon, lat))
-            .map(|(name, _)| *name)
-    });
+    let country = outline_country(area)
+        .or_else(|| super::isles::region(lon, lat))
+        .or_else(country)
+        .or_else(|| {
+            BOXES
+                .iter()
+                .find(|(_, area)| inside(*area, lon, lat))
+                .map(|(name, _)| *name)
+        });
     let Some(&(power, from, _)) = country.and_then(|c| rule(c, (lon, lat, year))) else {
         return labels;
     };
@@ -1171,6 +1223,13 @@ pub(super) fn with_power<'a>(
         return labels;
     }
     let mut labels: Vec<String> = labels.into_iter().filter(|l| !replaced(l, power)).collect();
+    if labels.is_empty() {
+        labels.extend(
+            country
+                .and_then(|c| super::isles::own_name(c, year))
+                .map(str::to_owned),
+        );
+    }
     labels.push(format!("{power} occupation"));
     labels
 }

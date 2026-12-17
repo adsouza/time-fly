@@ -382,7 +382,7 @@ const HOME_NAMES: &[(Homeland, &str)] = &[(
     "Great Yuan",
 )];
 
-fn inside(outline: &[[f64; 2]], lon: f64, lat: f64) -> bool {
+pub(super) fn inside(outline: &[[f64; 2]], lon: f64, lat: f64) -> bool {
     let mut inside = false;
     let mut j = outline.len() - 1;
     for (i, &[x, y]) in outline.iter().enumerate() {
