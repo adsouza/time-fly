@@ -1345,8 +1345,13 @@ pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
             }
         }
     }
-    // A present-day city's parks and open ground keep no farmland ([`enclosed_farms`]).
-    let modern = super::ghsl::epoch_for(grid.spec.snapshot.calendar_year()).is_some();
+    // A present-day city's parks and open ground keep no farmland ([`enclosed_farms`]). Not a
+    // garden suburb's in the 1990 epoch: that layer misses much of a leafy suburb even at its
+    // lower cut-off (`packaging/bake_ghsl_cities.py`), so its gaps are mostly unseen houses,
+    // not parks. Taken for parks, they lost HYDE's built share and grew woods up to the cells'
+    // straight edges through Sandy Springs in 1991, lawn beyond.
+    let modern = super::ghsl::epoch_for(grid.spec.snapshot.calendar_year())
+        .is_some_and(|epoch| epoch.year != 1990 || !garden_suburb_region(grid));
     let enclosed = if modern && footprints.iter().any(|fp| fp.built().next().is_some()) {
         let local = |k: u32| (f64::from(k) / last - 0.5) * size_m;
         let wet = |c: u32, r: u32| {
@@ -1969,5 +1974,53 @@ mod tests {
         );
         assert_eq!(cordoba.style, Style::Medina);
         assert!(cordoba.area_ha() > 800.0, "{} ha", cordoba.area_ha());
+    }
+    /// Sandy Springs in 1991: the 1990 layer misses most of its leafy streets, so its gaps
+    /// keep HYDE's built share (the far lawn) rather than reading as parks; the Present's
+    /// footprints still take their enclosed ground for parks.
+    #[test]
+    fn a_garden_suburbs_1990_gaps_are_not_parks() {
+        use crate::geo::latlon_to_geo;
+        use crate::region::grid::{Field, RegionSpec};
+        use crate::region::{APRON_SIZE_M, REGION_SIZE_M};
+        let hyde = [
+            encode_landuse_share(Some(0.25)),
+            encode_landuse_share(Some(0.1)),
+            encode_landuse_share(Some(0.2)),
+            encode_landuse_share(Some(0.3)),
+        ];
+        let open = |year: i32| {
+            let spec = RegionSpec {
+                inner_res: 1025,
+                apron_res: 65,
+                ..RegionSpec::new(
+                    geo_to_render(latlon_to_geo(33.935, -84.360)),
+                    YearsBp::of_year(year),
+                    1,
+                )
+            };
+            let field = |res: u32, size: f64| {
+                let n = (res * res) as usize;
+                let mut f = Field::dry(res, size, vec![300.0; n], vec![[0; 4]; n]);
+                f.landuse_mut().fill(hyde);
+                f
+            };
+            let mut grid = RegionGrid {
+                spec,
+                inner: field(1025, REGION_SIZE_M),
+                apron: field(65, APRON_SIZE_M),
+                boulders: vec![],
+            };
+            assert!(garden_suburb_region(&grid), "{year}");
+            let fps = footprints(&grid, crate::settlement::recorded::shipped_cities());
+            paint_landuse(&mut grid, &fps);
+            grid.inner
+                .landuse()
+                .iter()
+                .filter(|t| decode_landuse_share(t[LANDUSE_BUILT]) == Some(0.0))
+                .count()
+        };
+        assert_eq!(open(1991), 0, "1991's gaps took for parks");
+        assert!(open(2026) > 0, "the Present's parks");
     }
 }
