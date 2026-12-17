@@ -11,6 +11,7 @@
 
 mod africa;
 mod asia;
+mod atlantic;
 pub mod attribution;
 pub mod captions;
 mod colonies;
