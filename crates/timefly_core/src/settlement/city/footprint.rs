@@ -1364,15 +1364,8 @@ pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
     } else {
         Vec::new()
     };
-    let open = open_in_1990(grid, footprints);
     let field = &mut grid.inner;
     for (k, (texel, &n)) in field.landuse_mut().iter_mut().zip(&covered).enumerate() {
-        if n <= 0.0 && open.get(k).copied().unwrap_or(false) {
-            if texel[LANDUSE_BUILT] != LANDUSE_UNKNOWN {
-                texel[LANDUSE_BUILT] = encode_landuse_share(Some(0.0));
-            }
-            continue;
-        }
         if enclosed.get(k).copied().unwrap_or(false) {
             // GHSL's ground, not HYDE's: its 15′ built share is a whole metro's mean (0.47 over
             // Montreal at Present), so a park drew as roofs and grew no trees (Mount Royal).
@@ -1405,59 +1398,6 @@ pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
         out[LANDUSE_CLEARING] = encode_landuse_share(Some(raise(texel[LANDUSE_CLEARING])));
         *texel = out;
     }
-}
-
-/// The texels (by index, as the inner field's) a garden suburb's footprints at the 1990 epoch
-/// survey: within one of their grids. HYDE's built share is a 5′ cell's mean over the whole
-/// metro, and a garden suburb's far lawn (`terrain.wesl`'s `garden`) spread over it: round
-/// Houston in 1991 it laid lawn over Katy's rice fields. GHSL's 1990 layer, its cut-off
-/// lowered to reach the leafy suburbs (`packaging/bake_ghsl_cities.py`), shows where the city
-/// stood, so [`paint_landuse`] gives the ground it leaves unbuilt there no built share. The
-/// Present keeps HYDE's: its lawn reaches the thinly built exurbs that GHSL's 2020 cut-off
-/// leaves out. Empty elsewhere.
-fn open_in_1990(grid: &RegionGrid, footprints: &[CityFootprint]) -> Vec<bool> {
-    let epoch = super::ghsl::epoch_for(grid.spec.snapshot.calendar_year());
-    if epoch.is_none_or(|e| e.year != 1990) || footprints.is_empty() || !garden_suburb_region(grid)
-    {
-        return Vec::new();
-    }
-    let region = grid.spec.frame().basis();
-    let res = grid.inner.res();
-    let size_m = grid.inner.size_m;
-    let last = f64::from(res - 1);
-    let local = |k: u32| (f64::from(k) / last - 0.5) * size_m;
-    let mut open = vec![false; (res * res) as usize];
-    for fp in footprints {
-        let reach = f64::from(fp.half) * fp.cell_m;
-        // The grid's corners in the region's frame bound the texels to test.
-        let corners: Vec<(f64, f64)> = [(-1.0, -1.0), (-1.0, 1.0), (1.0, -1.0), (1.0, 1.0)]
-            .iter()
-            .filter_map(|&(sx, sz)| {
-                region.dir_to_local(fp.frame.local_to_dir(sx * reach, sz * reach))
-            })
-            .collect();
-        if corners.len() < 4 {
-            continue;
-        }
-        let texel = |m: f64| (m / size_m + 0.5) * last;
-        let span = |a: fn(&(f64, f64)) -> f64| {
-            let lo = corners.iter().map(a).fold(f64::INFINITY, f64::min);
-            let hi = corners.iter().map(a).fold(f64::NEG_INFINITY, f64::max);
-            (texel(lo).floor().max(0.0) as u32)..=(texel(hi).ceil().min(last) as u32)
-        };
-        for r in span(|c| c.1) {
-            for c in span(|c| c.0) {
-                let inside = fp
-                    .frame
-                    .dir_to_local(region.local_to_dir(local(c), local(r)))
-                    .is_some_and(|(x, z)| x.abs() <= reach && z.abs() <= reach);
-                if inside {
-                    open[(r * res + c) as usize] = true;
-                }
-            }
-        }
-    }
-    open
 }
 
 /// The recorded cities' footprints at the region's age, written into its land use and kept
@@ -1760,71 +1700,6 @@ mod tests {
         paint_landuse(&mut then, &fps);
         let park = texel(&then, 40.7812, -73.9665);
         assert!(share(&then, park, LANDUSE_BUILT) >= 0.46, "HYDE's in 1929");
-    }
-
-    /// Round Houston in 1991 (a garden suburb), the ground GHSL's 1990 layer leaves unbuilt
-    /// within its footprints, Katy's rice fields, takes no built share from HYDE's metro-wide
-    /// mean, so no far lawn; the Present keeps HYDE's share there (but in its enclosed parks).
-    #[test]
-    fn a_garden_suburbs_1991_ground_is_built_only_where_ghsl_saw_it() {
-        use crate::geo::latlon_to_geo;
-        use crate::region::grid::{Field, RegionSpec};
-        use crate::region::{APRON_SIZE_M, REGION_SIZE_M};
-        let hyde = [
-            encode_landuse_share(Some(0.25)),
-            encode_landuse_share(Some(0.1)),
-            encode_landuse_share(Some(0.2)),
-            encode_landuse_share(Some(0.3)),
-        ];
-        let grid = |year: i32| {
-            let spec = RegionSpec {
-                inner_res: 1025,
-                apron_res: 65,
-                ..RegionSpec::new(
-                    geo_to_render(latlon_to_geo(29.785, -95.740)),
-                    YearsBp::of_year(year),
-                    1,
-                )
-            };
-            let field = |res: u32, size: f64| {
-                let n = (res * res) as usize;
-                let mut f = Field::dry(res, size, vec![30.0; n], vec![[0; 4]; n]);
-                f.landuse_mut().fill(hyde);
-                f
-            };
-            RegionGrid {
-                spec,
-                inner: field(1025, REGION_SIZE_M),
-                apron: field(65, APRON_SIZE_M),
-                boulders: vec![],
-            }
-        };
-        let built = |g: &RegionGrid| -> Vec<f32> {
-            g.inner
-                .landuse()
-                .iter()
-                .map(|t| decode_landuse_share(t[LANDUSE_BUILT]).unwrap())
-                .collect()
-        };
-        let mut then = grid(1991);
-        assert!(garden_suburb_region(&then));
-        let fps = footprints(&then, crate::settlement::recorded::shipped_cities());
-        paint_landuse(&mut then, &fps);
-        let then = built(&then);
-        let open = then.iter().filter(|&&b| b == 0.0).count();
-        let city = then.iter().filter(|&&b| b >= 0.2).count();
-        assert!(
-            open > then.len() / 20,
-            "1991: {open} open texels of {}",
-            then.len()
-        );
-        assert!(city > then.len() / 2, "1991: {city} built texels");
-        let mut now = grid(2026);
-        let fps = footprints(&now, crate::settlement::recorded::shipped_cities());
-        paint_landuse(&mut now, &fps);
-        // Only its enclosed parks and open ground (`enclosed_farms`) lose it then.
-        let now_open = built(&now).iter().filter(|&&b| b == 0.0).count();
-        assert!(now_open < open / 4, "the Present: {now_open} open texels");
     }
 
     #[test]
