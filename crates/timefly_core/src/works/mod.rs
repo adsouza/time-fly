@@ -182,30 +182,44 @@ pub use crate::landmarks::rects_overlap;
 pub use aviation::{Grounds as AirportGrounds, grounds as airport_grounds};
 
 /// Clears the crops and pasture off the region's trunk and hub airports' grounds
-/// ([`airport_grounds`]) and its grass-era airfields ([`aviation::fields`]) in its inner land
-/// use, so no painted field or crop shows on airport land between the city's houses.
+/// ([`airport_grounds`]) in its inner land use, so no painted field or crop shows on airport land
+/// between the city's houses. A grass-era airfield ([`aviation::fields`]) is cleared to meadow
+/// outright: no crops, pasture or built share, the whole texel cleared, which the terrain paints
+/// as grass (Midway 1950 drew as a brown lot under the city's built share, 2026-12-17).
 pub fn clear_airport_grounds(grid: &mut RegionGrid) {
     use crate::region::grid::{
-        LANDUSE_CROPLAND, LANDUSE_PASTURE, decode_landuse_share, encode_landuse_share,
+        LANDUSE_BUILT, LANDUSE_CLEARING, LANDUSE_CROPLAND, LANDUSE_PASTURE, decode_landuse_share,
+        encode_landuse_share,
     };
-    let mut grounds = airport_grounds(&grid.spec);
-    grounds.extend(aviation::fields(&grid.spec));
-    if grounds.is_empty() {
+    let grounds = airport_grounds(&grid.spec);
+    let fields = aviation::fields(&grid.spec);
+    if grounds.is_empty() && fields.is_empty() {
         return;
     }
     let res = grid.inner.res();
     let size_m = grid.inner.size_m;
     let last = f64::from(res - 1);
     let local = |k: u32| (f64::from(k) / last - 0.5) * size_m;
+    let (none, all) = (
+        encode_landuse_share(Some(0.0)),
+        encode_landuse_share(Some(1.0)),
+    );
     for (k, texel) in grid.inner.landuse_mut().iter_mut().enumerate() {
         let k = k as u32;
         let p = DVec2::new(local(k % res), local(k / res));
+        if fields.iter().any(|g| g.contains(p, 0.)) {
+            texel[LANDUSE_CROPLAND] = none;
+            texel[LANDUSE_PASTURE] = none;
+            texel[LANDUSE_BUILT] = none;
+            texel[LANDUSE_CLEARING] = all;
+            continue;
+        }
         if !grounds.iter().any(|g| g.contains(p, 0.)) {
             continue;
         }
         for band in [LANDUSE_CROPLAND, LANDUSE_PASTURE] {
             if decode_landuse_share(texel[band]).is_some() {
-                texel[band] = encode_landuse_share(Some(0.0));
+                texel[band] = none;
             }
         }
     }
@@ -521,6 +535,10 @@ mod tests {
     /// star kept only its strips' own clearance, not the central area's 800 m.
     #[test]
     fn grass_era_airfields_are_one_open_field() {
+        use crate::region::grid::{
+            Field, LANDUSE_BUILT, LANDUSE_CLEARING, decode_landuse_share, encode_landuse_share,
+        };
+        use crate::region::{APRON_SIZE_M, REGION_SIZE_M};
         let local = |s: &RegionSpec, lat: f64, lon: f64| {
             let (x, z) = s
                 .frame()
@@ -539,6 +557,36 @@ mod tests {
         }
         let out = local(&s, 41.7700, -87.7524);
         assert!(!works.in_precinct(out.x, out.y));
+        // Square to the streets like the real square mile (55th to 63rd, Cicero to Central), not
+        // along the diagonal first strip, whose rectangle took in the blocks past 55th Street.
+        let north = local(&s, 41.7950, -87.7524);
+        assert!(!works.in_precinct(north.x, north.y));
+        let corner = local(&s, 41.7921, -87.7598);
+        assert!(works.in_precinct(corner.x, corner.y));
+        // Its ground is meadow, not the city's built share round it.
+        let mut city = [encode_landuse_share(Some(0.0)); 4];
+        city[LANDUSE_BUILT] = encode_landuse_share(Some(0.8));
+        city[LANDUSE_CLEARING] = encode_landuse_share(Some(0.8));
+        let field = |res: u32, size: f64| {
+            let n = (res * res) as usize;
+            Field::dry(res, size, vec![200.0; n], vec![[0; 4]; n])
+        };
+        let mut grid = RegionGrid {
+            spec: s,
+            inner: field(1025, REGION_SIZE_M),
+            apron: field(65, APRON_SIZE_M),
+            boulders: vec![],
+        };
+        grid.inner.landuse_mut().fill(city);
+        clear_airport_grounds(&mut grid);
+        let texel = |p: DVec2| {
+            let k = |v: f64| ((v / REGION_SIZE_M + 0.5) * 1024.0).round() as usize;
+            grid.inner.landuse()[k(p.y) * 1025 + k(p.x)]
+        };
+        let gap = texel(local(&s, 41.7905, -87.7590));
+        assert_eq!(decode_landuse_share(gap[LANDUSE_BUILT]), Some(0.0));
+        assert_eq!(decode_landuse_share(gap[LANDUSE_CLEARING]), Some(1.0));
+        assert_eq!(texel(north), city);
         // Today's Midway is a jet-age layout: its strips keep their own clearances only.
         let today = midway(2026);
         let p = local(&today, 41.7905, -87.7590);

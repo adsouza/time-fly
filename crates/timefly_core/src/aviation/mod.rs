@@ -388,7 +388,7 @@ pub const GROUNDS_ALONG_M: f64 = 300.;
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Grounds {
     pub centre: DVec2,
-    /// The unit heading of its first strip.
+    /// Its unit heading: its first strip's, or east for a grass-era field ([`fields`]).
     pub axis: DVec2,
     /// Half its length along `axis` and its width across it.
     pub half: DVec2,
@@ -411,13 +411,14 @@ pub fn grounds(spec: &RegionSpec) -> Vec<Grounds> {
         .filter_map(|a| {
             let land: Vec<&Strip> = a.strips.iter().filter(|s| s.surface != 2).collect();
             let reach = DVec2::new(GROUNDS_ALONG_M, GROUNDS_ACROSS_M);
-            around(&land, Strip::clearance, reach)
+            around(&land, land.first()?.dir, Strip::clearance, reach)
         })
         .collect()
 }
 /// The mown fields of the region's grass-era airports at its age: a 1929 or 1950 layout with two
-/// or more land strips was one cleared field round them, along its first strip, out to the
-/// strips' edges. Midway's square mile had no houses between its four strips (1950 render,
+/// or more land strips was one cleared field round them, out to the strips' edges, square to the
+/// compass as the section-line fields were. Midway's square mile had no houses between its four
+/// strips and ran with the streets, not along its diagonal first strip (1950 renders,
 /// 2026-12-17).
 pub fn fields(spec: &RegionSpec) -> Vec<Grounds> {
     airports(spec)
@@ -431,15 +432,19 @@ pub fn fields(spec: &RegionSpec) -> Vec<Grounds> {
             if land.len() < 2 {
                 return None;
             }
-            around(&land, |s| s.width / 2., DVec2::ZERO)
+            around(&land, DVec2::X, |s| s.width / 2., DVec2::ZERO)
         })
         .collect()
 }
-/// The rectangle along `land`'s first strip round every strip's ends `across(strip)` either side
-/// of its centre line, grown by `reach` (along, across).
-fn around(land: &[&Strip], across: impl Fn(&Strip) -> f64, reach: DVec2) -> Option<Grounds> {
-    let first = land.first()?;
-    let (axis, origin) = (first.dir, first.a);
+/// The rectangle along unit `axis` round every one of `land`'s strips' ends `across(strip)` either
+/// side of its centre line, grown by `reach` (along, across).
+fn around(
+    land: &[&Strip],
+    axis: DVec2,
+    across: impl Fn(&Strip) -> f64,
+    reach: DVec2,
+) -> Option<Grounds> {
+    let origin = land.first()?.a;
     let mut lo = DVec2::splat(f64::INFINITY);
     let mut hi = DVec2::splat(f64::NEG_INFINITY);
     for s in land {
