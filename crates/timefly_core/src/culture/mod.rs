@@ -10,6 +10,7 @@
 //! - Here: [`format_entry_date`] and [`caption_text`], D2's wording.
 
 mod africa;
+mod asia;
 pub mod attribution;
 pub mod captions;
 mod colonies;

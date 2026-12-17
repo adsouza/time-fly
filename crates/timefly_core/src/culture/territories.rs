@@ -1820,6 +1820,47 @@ mod tests {
     }
 
     #[test]
+    fn asian_colonies_start_where_the_colonisers_arrived() {
+        for (point, year, expected) in [
+            ((94.11, 25.67), 1857., ""),
+            ((94.11, 25.67), 1929., "British Raj · British occupation"),
+            ((92.73, 11.62), 1776., ""),
+            ((80.63, 7.29), 1776., "Kingdom of Kandy"),
+            ((80.63, 7.29), 1857., "British Ceylon · British occupation"),
+            ((79.86, 6.93), 1526., "Kingdom of Kotte"),
+            ((95.32, 5.55), 1857., "Sultanate of Aceh"),
+            (
+                (140.72, -2.53),
+                1950.,
+                "Netherlands New Guinea · Dutch occupation",
+            ),
+            ((44.2, 15.35), 1929., "Kingdom of Yemen"),
+            ((45.04, 12.79), 1950., "Aden Colony · British occupation"),
+            (
+                (122.12, 37.51),
+                1929.,
+                "British Weihaiwei · British occupation",
+            ),
+            (
+                (102.63, 17.97),
+                1929.,
+                "Indochinese Union · French occupation",
+            ),
+            (
+                (106.7, 10.78),
+                1950.,
+                "State of Vietnam · French occupation",
+            ),
+            ((104.92, 11.56), 1950., "Cambodia · French occupation"),
+            ((78.47, 17.38), 1950., "Dominion of India"),
+            ((106.92, 47.92), 2026., "Mongolia"),
+            ((85.32, 27.7), 1526., ""),
+        ] {
+            assert_eq!(at(point, year, false), expected, "{point:?} {year}");
+        }
+    }
+
+    #[test]
     fn naples_sardinia_venice_gibraltar_and_south_tyrol_read_their_occupiers() {
         for (point, year, expected) in [
             (
