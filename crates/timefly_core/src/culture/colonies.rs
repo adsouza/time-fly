@@ -763,11 +763,23 @@ const COLONIES: &[Colony] = &[
         ALL,
         &[("British", date(1921, 4, 11), date(1946, 5, 25))],
     ),
-    // Aden and its protectorate.
+    // Aden from its capture; the western protectorate from 1872 and the
+    // Hadhramaut from the Qu'aiti treaty of 1888. Sana'a, Ta'izz and Marib
+    // were the imams' and the Ottomans', never British.
     (
         "Yemen",
-        [43.3, 12., 53.2, 16.],
+        [44.8, 12.6, 45.25, 12.95],
         &[("British", date(1839, 1, 19), date(1967, 11, 30))],
+    ),
+    (
+        "Yemen",
+        [43.3, 12., 46., 13.4],
+        &[("British", y(1872), date(1967, 11, 30))],
+    ),
+    (
+        "Yemen",
+        [46., 12., 53.2, 16.5],
+        &[("British", date(1888, 5, 1), date(1967, 11, 30))],
     ),
     (
         "Kuwait",
@@ -848,6 +860,44 @@ const COLONIES: &[Colony] = &[
         [80.1, 12.9, 80.35, 13.25],
         &[("British", date(1639, 8, 22), date(1947, 8, 15))],
     ),
+    // The north-east and the islands came later than Plassey: the Naga
+    // Hills district in 1866, the Khasi Hills after the 1829–33 war, Assam
+    // and the princely state of Tripura by the Treaty of Yandabo, the Lushai Hills in 1890, and the Andaman
+    // penal settlement in 1858, held by Japan from 1942 to 1945.
+    (
+        "India",
+        [93.3, 25.4, 95.3, 27.],
+        &[("British", y(1866), date(1947, 8, 15))],
+    ),
+    (
+        "India",
+        [90., 25., 92.8, 26.1],
+        &[("British", y(1833), date(1947, 8, 15))],
+    ),
+    (
+        "India",
+        [89.7, 25.9, 96.2, 28.],
+        &[("British", date(1826, 2, 24), date(1947, 8, 15))],
+    ),
+    (
+        "India",
+        [91.1, 22.9, 92.2, 24.6],
+        &[("British", date(1826, 2, 24), date(1947, 8, 15))],
+    ),
+    (
+        "India",
+        [92.2, 21.9, 93.5, 24.6],
+        &[("British", y(1890), date(1947, 8, 15))],
+    ),
+    (
+        "India",
+        [92., 6.5, 94.2, 14.],
+        &[
+            ("British", date(1858, 3, 10), date(1942, 3, 23)),
+            ("Japanese", date(1942, 3, 23), date(1945, 10, 7)),
+            ("British", date(1945, 10, 7), date(1947, 8, 15)),
+        ],
+    ),
     (
         "India",
         ALL,
@@ -863,11 +913,28 @@ const COLONIES: &[Colony] = &[
         ALL,
         &[("British", date(1757, 6, 23), date(1947, 8, 14))],
     ),
+    // The Kingdom of Kandy until the Kandyan Convention; Jaffna from the
+    // Portuguese conquest of 1619; the south-west from Dharmapala's bequest
+    // of Kotte in 1597 (the 1518 Colombo fort was given up in 1524).
+    (
+        "Sri Lanka",
+        [80.35, 6.75, 81.3, 7.95],
+        &[("British", date(1815, 3, 2), date(1948, 2, 4))],
+    ),
+    (
+        "Sri Lanka",
+        [79.6, 8.9, 80.6, 9.9],
+        &[
+            ("Portuguese", y(1619), date(1658, 6, 24)),
+            ("Dutch", date(1658, 6, 24), date(1796, 2, 16)),
+            ("British", date(1796, 2, 16), date(1948, 2, 4)),
+        ],
+    ),
     (
         "Sri Lanka",
         ALL,
         &[
-            ("Portuguese", y(1505), date(1658, 6, 24)),
+            ("Portuguese", date(1597, 5, 27), date(1658, 6, 24)),
             ("Dutch", date(1658, 6, 24), date(1796, 2, 16)),
             ("British", date(1796, 2, 16), date(1948, 2, 4)),
         ],
@@ -956,6 +1023,45 @@ const COLONIES: &[Colony] = &[
             ("British", date(1888, 9, 17), date(1941, 12, 16)),
             ("Japanese", date(1941, 12, 16), date(1945, 6, 10)),
             ("British", date(1945, 6, 10), date(1984, 1, 1)),
+        ],
+    ),
+    // Aceh from the fall of its capital in the Aceh War; Deli and the east
+    // Sumatran sultanates from the 1862 Deli contract; south Bali from
+    // the 1906 puputan; western New Guinea from the first posts in 1898
+    // until the UN took over in 1962. Japan held all three in the war.
+    (
+        "Indonesia",
+        [94.9, 2.2, 98.3, 6.1],
+        &[
+            ("Dutch", date(1874, 1, 24), date(1942, 3, 12)),
+            ("Japanese", date(1942, 3, 12), date(1945, 8, 17)),
+        ],
+    ),
+    (
+        "Indonesia",
+        [97., 0.9, 100.5, 4.4],
+        &[
+            ("Dutch", date(1862, 8, 22), date(1942, 3, 12)),
+            ("Japanese", date(1942, 3, 12), date(1945, 8, 17)),
+            ("Dutch", date(1945, 8, 17), date(1949, 12, 27)),
+        ],
+    ),
+    (
+        "Indonesia",
+        [114.4, -8.9, 115.75, -8.05],
+        &[
+            ("Dutch", date(1906, 9, 20), date(1942, 2, 19)),
+            ("Japanese", date(1942, 2, 19), date(1945, 8, 17)),
+            ("Dutch", date(1945, 8, 17), date(1949, 12, 27)),
+        ],
+    ),
+    (
+        "Indonesia",
+        [130.9, -9.2, 141.1, 0.5],
+        &[
+            ("Dutch", y(1898), date(1942, 4, 19)),
+            ("Japanese", date(1942, 4, 19), date(1944, 4, 22)),
+            ("Dutch", date(1944, 4, 22), date(1962, 10, 1)),
         ],
     ),
     (
@@ -1057,6 +1163,12 @@ const COLONIES: &[Colony] = &[
             ("French", date(1898, 4, 22), date(1943, 2, 21)),
             ("Japanese", date(1943, 2, 21), date(1945, 9, 2)),
         ],
+    ),
+    // Weihaiwei, leased to Britain until its return on 1 October 1930.
+    (
+        "People's Republic of China",
+        [121.6, 36.9, 122.7, 37.6],
+        &[("British", date(1898, 7, 1), date(1930, 10, 1))],
     ),
     // The Kwantung Leased Territory, then Manchukuo.
     (
@@ -1462,6 +1574,9 @@ const FIRM: &[&str] = &[
     "New Caledonia",
     "French Polynesia",
     "Puerto Rico",
+    "Vietnam",
+    "Laos",
+    "Cambodia",
 ];
 
 /// Words that mark a colonial administration in the survey's names.
@@ -1502,6 +1617,7 @@ const COLONIAL: &[&str] = &[
     "Karafuto",
     "Manchukuo",
     "Kwantung",
+    "Indochin",
     "Kvantun",
     "Leased Territory",
     "Occupied",
