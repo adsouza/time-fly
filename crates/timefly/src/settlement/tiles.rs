@@ -124,6 +124,10 @@ pub struct SettlementTiles {
     /// Bumped by every clear: a placement of another generation is stale.
     pub generation: u64,
     pub(super) shown: HashMap<SettlementTileKey, ShownTile>,
+    /// Bumped whenever a tile joins or leaves `shown`: the caps re-rank on a change of it, not
+    /// on Bevy's change flag, which the streaming systems raise every frame they look at the
+    /// tiles.
+    pub(super) shown_revision: u64,
     placing: HashMap<SettlementTileKey, Task<(u64, TileLayout)>>,
     /// Placed but not yet drawn (time-boxed, or a task's result before the install).
     pub(super) ready: Vec<(u64, SettlementTileKey, TileLayout)>,
@@ -214,6 +218,7 @@ impl SettlementTiles {
             .collect();
         for k in evicted {
             if let Some(t) = self.shown.remove(&k) {
+                self.shown_revision += 1;
                 self.draw_dirty |= t.drawing();
                 self.forget_fields_reading(k);
                 commands.entity(t.entity).despawn();
@@ -384,6 +389,7 @@ impl SettlementTiles {
         for (_, t) in self.shown.drain() {
             commands.entity(t.entity).despawn();
         }
+        self.shown_revision += 1;
         self.placing.clear();
         self.ready.clear();
         self.job = None;
