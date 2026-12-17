@@ -29,7 +29,7 @@ pub struct Strip {
     pub key: &'static str,
     /// The year shown.
     pub year: CalendarYear,
-    /// The stop whose table row gave the strip's layout (1929, 1991 or 2026).
+    /// The stop whose table row gave the strip's layout (1929, 1950, 1991 or 2026).
     pub layout: CalendarYear,
     pub a: DVec2,
     pub dir: DVec2,
@@ -73,10 +73,12 @@ struct Years {
     opened_after_1991: HashMap<String, (i32, String)>,
 }
 /// The stops the field table describes, oldest first.
-const STOPS: [i32; 3] = [1929, 1991, 2026];
+const STOPS: [i32; 4] = [1929, 1950, 1991, 2026];
 /// The year each stop's rows give way to the next stop's at a site that has both: the
-/// midpoint, the later stop on a tie.
-const HANDOVER: [i32; 2] = [1960, 2009];
+/// midpoint, the later stop on a tie. A site with no 1950 row hands its 1929 rows straight to
+/// its 1991 rows at the 1929–1991 midpoint, 1960.
+const HANDOVER: [i32; 3] = [1940, 1971, 2009];
+const HANDOVER_1929_1991: i32 = 1960;
 /// Within this distance (degrees of latitude, about 5 km) a 1929 field and a later one are
 /// the same site, the later one its successor.
 const SAME_SITE: f64 = 0.045;
@@ -86,7 +88,10 @@ fn centre(rows: &[[f64; 7]]) -> (f64, f64) {
 }
 /// Each row's window, in catalog order. Rows of one site hand over at [`HANDOVER`]; a site's
 /// first row starts at its opening year where one is recorded and its last ends at its
-/// closing, else at the handover. At a stop the rows shown are exactly that stop's rows.
+/// closing, else at the handover. At the 1929, 1991 and 2026 stops the rows shown are exactly
+/// that stop's rows; at 1950, a site's 1950 rows where it has them (the table lists only the
+/// fields whose 1950 layout differs from the next stop's), else the rows of its stops either
+/// side.
 fn windows() -> &'static [Window] {
     static DATA: OnceLock<Vec<Window>> = OnceLock::new();
     DATA.get_or_init(|| {
@@ -124,7 +129,7 @@ fn windows() -> &'static [Window] {
                 }
             };
         }
-        let mut stops = vec![[false; 3]; keys.len()];
+        let mut stops = vec![[false; 4]; keys.len()];
         for (i, r) in rows.iter().enumerate() {
             stops[site[i]][STOPS.iter().position(|&s| s == r.0).expect("a stop")] = true;
         }
@@ -132,40 +137,54 @@ fn windows() -> &'static [Window] {
         rows.iter()
             .enumerate()
             .map(|(i, r)| {
-                let has = stops[site[i]];
+                let [y1929, y1950, y1991, y2026] = stops[site[i]];
                 let key = r.1.as_str();
+                let opened = || year(&years.opened, key).or(year(&openings, key));
                 let (from, until) = match r.0 {
                     1929 => (
                         FIRST_AIRLINES,
-                        if has[1] || has[2] {
+                        if y1950 {
                             HANDOVER[0] - 1
+                        } else if y1991 || y2026 {
+                            HANDOVER_1929_1991 - 1
                         } else {
                             year(&years.closed, key)
-                                .unwrap_or(HANDOVER[0] - 1)
+                                .unwrap_or(HANDOVER_1929_1991 - 1)
                                 .min(1990)
                         },
                     ),
-                    1991 => (
-                        if has[0] {
+                    1950 => (
+                        if y1929 {
                             HANDOVER[0]
                         } else {
-                            year(&years.opened, key)
-                                .or(year(&openings, key))
-                                .map_or(HANDOVER[0], |y| y.clamp(1930, 1991))
+                            opened().map_or(HANDOVER[0], |y| y.clamp(1930, 1950))
                         },
-                        if has[2] {
-                            HANDOVER[1] - 1
+                        match year(&years.closed, key) {
+                            Some(y) if !y1991 => y.clamp(1950, 1990),
+                            _ => HANDOVER[1] - 1,
+                        },
+                    ),
+                    1991 => (
+                        if y1950 {
+                            HANDOVER[1]
+                        } else if y1929 {
+                            HANDOVER_1929_1991
+                        } else {
+                            opened().map_or(HANDOVER_1929_1991, |y| y.clamp(1930, 1991))
+                        },
+                        if y2026 {
+                            HANDOVER[2] - 1
                         } else {
                             year(&years.closed, key)
-                                .map_or(HANDOVER[1] - 1, |y| y.clamp(1991, 2025))
+                                .map_or(HANDOVER[2] - 1, |y| y.clamp(1991, 2025))
                         },
                     ),
                     _ => (
-                        if has[0] || has[1] {
-                            HANDOVER[1]
+                        if y1929 || y1950 || y1991 {
+                            HANDOVER[2]
                         } else {
                             year(&years.opened_after_1991, key)
-                                .map_or(HANDOVER[1], |y| y.clamp(1992, 2026))
+                                .map_or(HANDOVER[2], |y| y.clamp(1992, 2026))
                         },
                         i32::MAX,
                     ),
@@ -245,11 +264,14 @@ fn daily_in(i: usize, year: CalendarYear) -> f64 {
             .collect();
         (!rates.is_empty()).then(|| rates.iter().sum())
     };
-    let other = STOPS
-        .iter()
-        .copied()
-        .filter(|&s| if year > own.0 { s > own.0 } else { s < own.0 })
-        .find_map(|s| total(s).map(|d| (s, d)));
+    // The site's nearest stop on the year's side of the row.
+    let mut later = STOPS.iter().copied().filter(|&s| s > own.0);
+    let mut earlier = STOPS.iter().copied().filter(|&s| s < own.0).rev();
+    let other = if year > own.0 {
+        later.find_map(|s| total(s).map(|d| (s, d)))
+    } else {
+        earlier.find_map(|s| total(s).map(|d| (s, d)))
+    };
     let slump = SLUMP.iter().find(|s| s.0 == year).map_or(1., |s| s.1);
     slump
         * match other {
@@ -426,6 +448,13 @@ impl Strip {
     }
     pub fn reserve(&self, p: DVec2) -> bool {
         self.surface != 2 && self.distance(p) < self.clearance()
+    }
+    /// Whether the strip is Heathrow's in a layout from the 1991 table on: two parallel strips
+    /// round the central area, whose taxiways, terminals and stands are drawn in the northern
+    /// strip's frame ([`heathrow_blocks`]). The 1950 star of six runways, before the central
+    /// area opened in 1955, is drawn as a plain field.
+    pub fn heathrow_central(&self) -> bool {
+        self.key == "EGLL" && self.layout.get() >= 1991
     }
     /// The half-width (m) of the ground the strip reserves round its centre line.
     pub fn clearance(&self) -> f64 {
@@ -927,15 +956,53 @@ mod tests {
     }
     #[test]
     fn each_stop_shows_exactly_its_own_rows() {
-        for (Record(date, key, ..), w) in catalog().iter().zip(windows()) {
+        let w = windows();
+        let with_1950: std::collections::HashSet<usize> = catalog()
+            .iter()
+            .zip(w)
+            .filter(|(r, _)| r.0 == 1950)
+            .map(|(_, w)| w.site)
+            .collect();
+        for (Record(date, key, ..), w) in catalog().iter().zip(w) {
             for stop in STOPS {
+                // At 1950 only the sites with 1950 rows are pinned to them.
+                if stop == 1950 && !with_1950.contains(&w.site) {
+                    continue;
+                }
                 assert_eq!(
-                    (w.from..=w.until).contains(&stop),
+                    (w.from..=w.until).contains(&CalendarYear(stop)),
                     stop == *date,
                     "{date} {key} {w:?}"
                 );
             }
         }
+    }
+    #[test]
+    fn the_1950_stop_draws_its_own_fields() {
+        // Heathrow's star of six runways; the sixth (15L) was out of use by 1961.
+        let heathrow = field(1950, 51.47, -0.46, "EGLL");
+        assert_eq!(heathrow.strips.len(), 6);
+        assert_eq!(heathrow.strips.iter().filter(|s| s.active).count(), 5);
+        assert!(heathrow.strips.iter().all(|s| s.layout == 1950));
+        assert!(!heathrow.strips.iter().any(Strip::heathrow_central));
+        assert!(field(1991, 51.47, -0.46, "EGLL").strips[0].heathrow_central());
+        let london = |y| keys(y, 51.5, -0.45);
+        assert!(london(1950).contains(&"EGWU") && !london(1955).contains(&"EGWU"));
+        assert!(!london(1991).contains(&"EGWU") && london(2026).contains(&"EGWU"));
+        // Chicago flew from Midway; O'Hare took airlines from 1955.
+        let chicago = |y| keys(y, 41.85, -87.8);
+        assert!(chicago(1950).contains(&"KMDW") && !chicago(1950).contains(&"KORD"));
+        assert!(chicago(1955).contains(&"KORD"));
+        assert_eq!(field(1950, 41.785, -87.75, "KMDW").strips.len(), 4);
+        // Detroit flew from Willow Run until Metropolitan took over (1958 to 1966).
+        let detroit = |y| keys(y, 42.23, -83.45);
+        assert!(detroit(1950).contains(&"KYIP") && !detroit(1950).contains(&"KDTW"));
+        assert!(detroit(1960).contains(&"KYIP") && detroit(1960).contains(&"KDTW"));
+        assert!(!detroit(1967).contains(&"KYIP"));
+        // Le Bourget's 1929 grass field gives way to its 1950 runways.
+        let paris = |y| keys(y, 48.97, 2.44);
+        assert!(paris(1935).contains(&"BOURGET") && !paris(1950).contains(&"BOURGET"));
+        assert!(paris(1950).contains(&"LFPB"));
     }
     #[test]
     fn airports_open_and_close_in_their_years() {
@@ -951,10 +1018,14 @@ mod tests {
         let berlin = |y| keys(y, 52.45, 13.35);
         assert!(berlin(1990).contains(&"TEMPELHOF") && berlin(2020).contains(&"TEGEL"));
         assert!(!berlin(2021).contains(&"TEGEL") && berlin(2021).contains(&"EDDB"));
-        // A 1929 field hands over to the airport that grew on its site.
+        // A 1929 field hands over to the airport that grew on its site: at the midpoint of
+        // their stops (1940 to Midway's 1950 row, 1960 to Stapleton's 1991 row).
         let chicago = |y| keys(y, 41.85, -87.8);
-        assert!(chicago(1950).contains(&"CHICAGO-MUNICIPAL") && !chicago(1950).contains(&"KMDW"));
-        assert!(chicago(1960).contains(&"KMDW") && !chicago(1960).contains(&"CHICAGO-MUNICIPAL"));
+        assert!(chicago(1939).contains(&"CHICAGO-MUNICIPAL") && !chicago(1939).contains(&"KMDW"));
+        assert!(chicago(1940).contains(&"KMDW") && !chicago(1940).contains(&"CHICAGO-MUNICIPAL"));
+        let denver = |y| keys(y, 39.77, -104.88);
+        assert!(denver(1959).contains(&"DENVER-MUNICIPAL") && !denver(1959).contains(&"STAPLETON"));
+        assert!(denver(1960).contains(&"STAPLETON"));
         assert!(keys(1776, 51.42, -0.3).is_empty());
     }
     #[test]
