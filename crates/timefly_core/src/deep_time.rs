@@ -763,10 +763,12 @@ mod tests {
             StopCatalog::new(&standard, &[YearsBp(2.0e3), YearsBp(2.0e3)]),
             Err(CatalogError::Unsorted(2.0e3))
         );
-        let many: Vec<YearsBp> = (0..31).map(|i| YearsBp(2.0e4 * f64::from(i + 1))).collect();
+        let many: Vec<YearsBp> = (1..=MAX_CULTURAL_STOPS + 1)
+            .map(|i| YearsBp(2.0e4 * i as f64))
+            .collect();
         assert_eq!(
             StopCatalog::new(&standard, &many),
-            Err(CatalogError::TooManyCultural(31))
+            Err(CatalogError::TooManyCultural(MAX_CULTURAL_STOPS + 1))
         );
         assert_eq!(StopCatalog::new(&[], &[]), Err(CatalogError::Empty));
         // Thirty well-spaced cultural stops are allowed.
