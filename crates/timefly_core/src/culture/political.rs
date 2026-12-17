@@ -1543,8 +1543,8 @@ mod tests {
         // Egypt's occupation of Gaza carries the run back through the
         // mandate to the Ottomans; Jordan's administration of the West Bank
         // does not.
-        const GAZA: &str = "Israeli occupation since 1967 (Ottoman since 1842)";
-        const RAFAH: &str = "Israeli occupation since 1967 (Ottoman since 1915)";
+        const GAZA: &str = "Israeli occupation since 1967 (Ottoman since 1842, British since 1917, Egyptian since 1948)";
+        const RAFAH: &str = "Israeli occupation since 1967 (Ottoman since 1915, British since 1917, Egyptian since 1948)";
         const WEST_BANK: &str = "Israeli occupation since 1967";
         for (lon, lat, division, since) in [
             (34.4668, 31.5017, "Gaza Strip", GAZA),

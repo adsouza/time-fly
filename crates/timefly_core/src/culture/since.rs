@@ -1,7 +1,8 @@
 //! When an occupation began, read from the caption's own history: the line
-//! names the year the current occupier's run began, and where an earlier
-//! occupier began the occupation, that one too, as in "Australian occupation
-//! since 1901 (British since 1788)". See data/culture/political/README.md.
+//! names the year the current occupier's run began, and in brackets every
+//! earlier occupier of the unbroken occupation, oldest first, as in
+//! "Australian occupation since 1901 (British since 1788)". See
+//! data/culture/political/README.md.
 
 const OCCUPATION: &str = " occupation";
 
@@ -54,6 +55,10 @@ fn run_start(year: f64, holds: &mut impl FnMut(f64) -> bool) -> f64 {
 /// How many earlier occupiers the date walks back through.
 const LINKS: usize = 12;
 
+/// How many earlier occupiers the bracket names. A longer run names the
+/// first and the latest, with "…" between.
+const NAMED: usize = 3;
+
 /// A year as captions write it: "1788", or "63 BCE" for astronomical year −62.
 fn year_text(year: f64) -> String {
     let year = year.floor();
@@ -80,16 +85,16 @@ fn run_of(
     }
 }
 
-/// The first occupier of the unbroken occupation that includes the run
-/// starting at `since`, and when it began. A gap shorter than `STEP` does
-/// not break it.
-fn earliest(
+/// The runs of the unbroken occupation that includes the run starting at
+/// `since`, latest first: who held it and when each run began. A gap
+/// shorter than `STEP` does not break it.
+fn runs(
     current: &str,
     since: f64,
     at: &mut impl FnMut(f64) -> Vec<String>,
     start: &mut impl FnMut(&str, f64) -> Option<f64>,
-) -> (String, f64) {
-    let mut first = current.to_owned();
+) -> Vec<(String, f64)> {
+    let mut runs = vec![(current.to_owned(), since)];
     let mut began = since;
     for _ in 0..LINKS {
         let before = [began - DAY, began - STEP]
@@ -100,9 +105,22 @@ fn earliest(
         if from >= began {
             break;
         }
-        (first, began) = (who, from);
+        runs.push((who, from));
+        began = from;
     }
-    (first, began)
+    runs
+}
+
+/// Each occupier of the runs once, at the start of its first run, oldest
+/// first.
+fn occupiers(runs: Vec<(String, f64)>) -> Vec<(String, f64)> {
+    let mut firsts: Vec<(String, f64)> = Vec::new();
+    for (who, from) in runs.into_iter().rev() {
+        if !firsts.iter().any(|(w, _)| *w == who) {
+            firsts.push((who, from));
+        }
+    }
+    firsts
 }
 
 /// Date the occupation line in `labels` at `year`. `at` gives the caption's
@@ -118,22 +136,33 @@ pub(super) fn dated(
         return labels;
     };
     let since = run_of(&current, year, &mut at, &mut start);
-    let (first, began) = earliest(&current, since, &mut at, &mut start);
-    let text = if first == current {
-        // A return to the first occupier, as Russia after the Soviet Union,
-        // dates from the first run.
-        format!("{current}{OCCUPATION} since {}", year_text(began))
-    } else {
-        format!(
-            "{current}{OCCUPATION} since {} ({first} since {})",
-            year_text(since),
-            year_text(began)
-        )
-    };
+    // A return to an earlier occupier, as Russia after the Soviet Union,
+    // dates from its first run.
+    let (mine, earlier): (Vec<_>, Vec<_>) = occupiers(runs(&current, since, &mut at, &mut start))
+        .into_iter()
+        .partition(|(who, _)| *who == current);
+    let since = mine.first().map_or(since, |(_, from)| *from);
+    let mut text = format!("{current}{OCCUPATION} since {}", year_text(since));
+    if !earlier.is_empty() {
+        text.push_str(&format!(" ({})", bracket(&earlier)));
+    }
     if let Some(label) = labels.iter_mut().find(|l| l.ends_with(OCCUPATION)) {
         *label = text;
     }
     labels
+}
+
+/// The earlier occupiers, oldest first, at most `NAMED` of them.
+fn bracket(earlier: &[(String, f64)]) -> String {
+    let named = |(who, from): &(String, f64)| format!("{who} since {}", year_text(*from));
+    let mut list: Vec<String> = earlier.iter().map(named).collect();
+    if list.len() > NAMED {
+        let latest = list.split_off(list.len() - (NAMED - 1));
+        list.truncate(1);
+        list.push("…".to_owned());
+        list.extend(latest);
+    }
+    list.join(", ")
 }
 
 /// A caption line without its occupation dates, for tests of the wording.
@@ -180,7 +209,7 @@ mod tests {
             "NSW · Australian occupation · x"
         );
         assert_eq!(
-            undated("Estonia · Soviet occupation since 1940"),
+            undated("Estonia · Soviet occupation since 1940 (Nazi German since 1941)"),
             "Estonia · Soviet occupation"
         );
     }
@@ -205,7 +234,7 @@ mod tests {
     }
 
     #[test]
-    fn the_same_occupier_again_names_the_first_start() {
+    fn the_same_occupier_again_names_the_first_start_and_the_others_between() {
         let at = |year: f64| {
             let who = if (1922.99..1991.99).contains(&year) {
                 "Soviet"
@@ -218,7 +247,10 @@ mod tests {
         };
         assert_eq!(
             dated(at(2026.), 2026., at, |_, _| None),
-            ["Sakha lands", "Russian occupation since 1632"]
+            [
+                "Sakha lands",
+                "Russian occupation since 1632 (Soviet since 1922)"
+            ]
         );
         assert_eq!(
             dated(at(1950.), 1950., at, |_, _| None),
@@ -226,6 +258,29 @@ mod tests {
                 "Sakha lands",
                 "Soviet occupation since 1922 (Russian since 1632)"
             ]
+        );
+    }
+
+    #[test]
+    fn a_long_run_names_the_first_and_latest_earlier_occupiers() {
+        let at = |y: f64| {
+            let who = match y {
+                y if y >= 1950. => "E",
+                y if y >= 1900. => "D",
+                y if y >= 1850. => "C",
+                y if y >= 1800. => "B",
+                y if y >= 1750. => "A",
+                _ => return vec!["Land".to_owned()],
+            };
+            vec![format!("{who} occupation")]
+        };
+        assert_eq!(
+            dated(at(1960.), 1960., at, |_, _| None),
+            ["E occupation since 1950 (A since 1750, …, C since 1850, D since 1900)"]
+        );
+        assert_eq!(
+            dated(at(1910.), 1910., at, |_, _| None),
+            ["D occupation since 1900 (A since 1750, B since 1800, C since 1850)"]
         );
     }
 
