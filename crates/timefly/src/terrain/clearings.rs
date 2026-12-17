@@ -38,6 +38,10 @@ pub const MAX_CLEARINGS: usize = 1024;
 /// (`strip_m` 0) is the first rect left out, before any village or field nearer than this
 /// beyond it.
 pub const TRACK_DEFER_M: f64 = 6_000.0;
+/// How much farther a paved lot ground (a car park, pitch or yard: `civic`, `mapped_grounds`)
+/// counts: a metro has hundreds round the camera, and they yield to the districts, villages and
+/// fields before those do.
+pub const GROUND_DEFER_M: f64 = 1_500.0;
 /// Buckets along each side of the window.
 pub const CLEARING_BUCKETS: usize = 16;
 /// A bucket's side (m).
@@ -284,7 +288,13 @@ pub fn land_slots_outlined(
             let track = i
                 .checked_sub(clearings.len())
                 .is_some_and(|j| farms[j].strip_m <= 0.0);
-            let d = d + if track { TRACK_DEFER_M } else { 0.0 };
+            let ground = i
+                .checked_sub(wandering + verges)
+                .and_then(|j| paved.get(j))
+                .is_some_and(|&code| (code >> 4) & 0xf >= LOT_GROUND_CODE);
+            let d = d
+                + if track { TRACK_DEFER_M } else { 0.0 }
+                + if ground { GROUND_DEFER_M } else { 0.0 };
             reach(i, r).map(|b| (d, i, b))
         })
         .collect();
@@ -370,6 +380,9 @@ fn outline_slot(o: &Outline) -> PatchInstance {
 
 /// A village outline's `cells.w` (the shader's `OUTLINE_CODE`).
 pub const OUTLINE_CODE: u32 = 6;
+/// The least lanes surface (bits 4–7 of a paved rect's code) of a lot's ground
+/// ([`timefly_core::settlement::city::Surface::Asphalt`] and after; the shader's `lot_ground`).
+const LOT_GROUND_CODE: u32 = timefly_core::settlement::city::Surface::Asphalt as u32;
 
 /// How much `(x, z)` is cleared, as the shader reads `slots` without its noise wobble: 1 inside
 /// a rect, fading to 0 over the [`CLEARING_EDGE_M`]'s inner part, and 0 beyond (the tests'
@@ -974,6 +987,36 @@ mod tests {
         // The village, then the field, then the track nearest the centre.
         assert_eq!(lanes, [0.0, 2.0, 2.0]);
         assert_eq!(strips, [0.0, 40.0, 0.0]);
+    }
+
+    /// A car park near the camera is ordered after a district farther off (by less than the
+    /// lot ground's deferral), so a metro's hundreds of mapped car parks yield to its districts
+    /// when the window fills.
+    #[test]
+    fn lot_grounds_yield_to_districts() {
+        use timefly_core::settlement::city::{Surface, civic::Ground};
+        let car_park = Ground {
+            rect: rect(100.0, 0.0, 30.0, 20.0, 0.0),
+            surface: Surface::Asphalt,
+            verge_m: 0.0,
+        };
+        let district = rect(1_000.0, 0.0, 200.0, 200.0, 0.0);
+        let codes = [
+            car_park.code(),
+            timefly_core::settlement::city::street_code(),
+        ];
+        let slots = land_slots_paved(
+            &[car_park.rect, district],
+            0,
+            0,
+            &codes,
+            [0, 0],
+            &[],
+            [0.0, 0.0],
+        );
+        let rect0 = 1 + CLEARING_BUCKET_SLOTS + CLEARING_REF_SLOTS;
+        let order: Vec<u32> = (0..2).map(|k| slots[rect0 + k].cells[2]).collect();
+        assert_eq!(order, [codes[1], codes[0]]);
     }
 
     /// The window snaps to whole buckets and holds the settlements' block range round the

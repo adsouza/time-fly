@@ -39,6 +39,7 @@ use timefly_core::geo::render_to_geo;
 use timefly_core::landuse::{Arrival, LandUseSteps, sample};
 
 use timefly_core::region::grid::RegionGrid;
+use timefly_core::settlement::city::civic::Ground;
 use timefly_core::settlement::city::playgrounds::Playground;
 use timefly_core::settlement::city::survey::SurveyGround;
 use timefly_core::settlement::city::{footprint, harappan, skyline};
@@ -487,6 +488,9 @@ pub struct TileLayout {
     /// Its mapped playgrounds' parks, which belong to no site, for the paint
     /// ([`SettlementField::with_playgrounds`]).
     pub mapped_playgrounds: Vec<Playground>,
+    /// Its mapped car parks, pitches and schoolyards, for the paint
+    /// ([`SettlementField::with_grounds`]).
+    pub mapped_grounds: Vec<Ground>,
 }
 
 impl TileLayout {
@@ -520,6 +524,9 @@ pub struct SettlementSource {
     /// The region's mapped playgrounds ([`timefly_core::settlement::city::mapped_playgrounds`]), read
     /// when a tile first streams present-day buildings.
     mapped_playgrounds: std::sync::OnceLock<Vec<Playground>>,
+    /// The region's mapped grounds ([`timefly_core::settlement::city::mapped_grounds`]), read
+    /// with its mapped playgrounds.
+    mapped_grounds: std::sync::OnceLock<Vec<Ground>>,
 }
 
 impl SettlementSource {
@@ -560,6 +567,7 @@ impl SettlementSource {
             kits: shipped_kits(),
             documented: shipped_sites(),
             mapped_playgrounds: std::sync::OnceLock::new(),
+            mapped_grounds: std::sync::OnceLock::new(),
         }
     }
 
@@ -568,6 +576,17 @@ impl SettlementSource {
         self.mapped_playgrounds.get_or_init(|| {
             timefly_core::settlement::city::mapped_playgrounds::region_playgrounds(
                 timefly_core::settlement::city::mapped_playgrounds::shipped(),
+                &self.grid.spec.frame().basis(),
+                MAPPED_PLAYGROUND_REACH_M,
+            )
+        })
+    }
+
+    /// The region's mapped grounds (region-local).
+    fn mapped_grounds(&self) -> &[Ground] {
+        self.mapped_grounds.get_or_init(|| {
+            timefly_core::settlement::city::mapped_grounds::region_grounds(
+                timefly_core::settlement::city::mapped_grounds::shipped(),
                 &self.grid.spec.frame().basis(),
                 MAPPED_PLAYGROUND_REACH_M,
             )
@@ -722,6 +741,7 @@ pub struct TileJob {
     buildings: Vec<PlacedBuilding>,
     playgrounds: Vec<crate::playgrounds::PlacedPlayground>,
     mapped_playgrounds: Vec<Playground>,
+    mapped_grounds: Vec<Ground>,
 }
 
 #[derive(Clone)]
@@ -960,6 +980,7 @@ impl TileJob {
             buildings: Vec::new(),
             playgrounds: Vec::new(),
             mapped_playgrounds: Vec::new(),
+            mapped_grounds: Vec::new(),
         }
     }
 
@@ -1052,9 +1073,10 @@ impl TileJob {
             None if self.inputs.has_modern() => {
                 self.step_modern(source);
                 if !self.inputs.has_modern() {
-                    // The tile's present-day buildings are in: its mapped playgrounds
-                    // stand between them.
+                    // The tile's present-day buildings are in: its mapped playgrounds,
+                    // car parks and pitches lie between them.
                     self.seat_mapped_playgrounds(source);
+                    self.seat_mapped_grounds(source);
                 }
                 Stage::MappedNeighbours(sites)
             }
@@ -1356,6 +1378,48 @@ impl TileJob {
         }
     }
 
+    /// Paints the region's mapped grounds whose centres lie in this tile, where the middle of
+    /// each is clear of the railways, landmarks and water (a stadium's pitch is its landmark's),
+    /// and keeps every generated house and road off those in and near it. The mapped buildings
+    /// may stand on them: a multi-storey car park is mapped as both.
+    fn seat_mapped_grounds(&mut self, source: &SettlementSource) {
+        let tile = self.key.rect();
+        let [x0, z0] = tile.min_m;
+        let (x1, z1) = (x0 + SETTLEMENT_TILE_M, z0 + SETTLEMENT_TILE_M);
+        for g in source.mapped_grounds() {
+            let [x, z] = g.rect.centre;
+            let reach = MAPPED_PLAYGROUND_KEEP_OFF_M + g.rect.half[0].hypot(g.rect.half[1]);
+            if x < x0 - reach || x > x1 + reach || z < z0 - reach || z > z1 + reach {
+                continue;
+            }
+            let [a, b, c, d] = g.rect.corners().map(DVec2::from);
+            let ground = Arc::make_mut(&mut self.survey.generated_only);
+            ground.insert([a, b, c]);
+            ground.insert([a, c, d]);
+            if !tile.contains(x, z) {
+                continue;
+            }
+            let core = timefly_core::settlement::layout::OrientedRect {
+                half: g.rect.half.map(|h| h * MAPPED_PLAYGROUND_CORE),
+                ..g.rect
+            };
+            let axis = DVec2::new(core.yaw.cos(), -core.yaw.sin());
+            if source
+                .rails
+                .as_ref()
+                .is_some_and(|rails| rails.overlaps_footprint(core.centre, core.half, core.yaw))
+                || source.works.reserved(x, z)
+                || source
+                    .works
+                    .overlaps_landmark(DVec2::new(x, z), axis, DVec2::from(core.half))
+                || timefly_core::settlement::sites::drawn_water(&source.grid, x, z).is_some()
+            {
+                continue;
+            }
+            self.mapped_grounds.push(*g);
+        }
+    }
+
     fn step_modern(&mut self, source: &SettlementSource) {
         let skyline = source.mapped_skyline.read().unwrap();
         let basis = source.grid.spec.frame().basis();
@@ -1456,6 +1520,7 @@ impl TileJob {
             buildings: self.buildings,
             playgrounds: self.playgrounds,
             mapped_playgrounds: self.mapped_playgrounds,
+            mapped_grounds: self.mapped_grounds,
         }
     }
 }
@@ -2271,6 +2336,37 @@ mod stream_tests {
         assert!(ground.overlaps(&inside.park));
         assert!(ground.overlaps(&near.park));
         assert!(!ground.overlaps(&far.park));
+    }
+
+    /// A mapped car park whose middle lies in the tile on clear ground is painted there; one
+    /// just outside the tile keeps generated houses off it but is painted with its own tile; a
+    /// far one does neither.
+    #[test]
+    fn mapped_grounds_paint_in_their_own_tile_and_keep_houses_off_near_ones() {
+        let source = crate::test_support::flat_source_at(0., 0., 30.);
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let ground = |x: f64, z: f64| Ground {
+            rect: timefly_core::settlement::layout::OrientedRect {
+                centre: [x, z],
+                half: [40., 25.],
+                yaw: 0.3,
+            },
+            surface: timefly_core::settlement::city::Surface::Asphalt,
+            verge_m: 0.,
+        };
+        let (inside, near, far) = (
+            ground(1_000., 1_000.),
+            ground(-100., 1_000.),
+            ground(-10_000., 1_000.),
+        );
+        assert!(source.mapped_grounds.set(vec![inside, near, far]).is_ok());
+        let mut job = TileJob::new(&source, key);
+        job.seat_mapped_grounds(&source);
+        assert_eq!(job.mapped_grounds, [inside]);
+        let reserved = &job.survey.generated_only;
+        assert!(reserved.overlaps(&inside.rect));
+        assert!(reserved.overlaps(&near.rect));
+        assert!(!reserved.overlaps(&far.rect));
     }
 
     #[test]
