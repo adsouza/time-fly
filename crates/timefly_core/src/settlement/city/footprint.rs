@@ -779,6 +779,48 @@ fn with_people(
     fp
 }
 
+/// Whether region `grid`'s city has garden suburbs ([`super::fabric::garden_suburbs`]): the
+/// nearest baked GHSL footprint reaching the region, at its real density as [`with_people`]
+/// sets it, in the region centre's town style. Cheap enough for the render thread: it reads
+/// the baked tables, not the region's ground, so the terrain look can ask it (the far paint
+/// of a garden suburb past the settlement districts' window, 2026-12-16).
+pub fn garden_suburb_region(grid: &RegionGrid) -> bool {
+    let year = grid.spec.snapshot.calendar_year();
+    let Some(epoch) = super::ghsl::epoch_for(year) else {
+        return false;
+    };
+    let centre = grid.spec.frame().basis().center;
+    let style = style_at(
+        render_to_geo(RenderDir(centre)),
+        grid.spec.snapshot,
+        Tier::Town,
+    );
+    let reach = grid.inner.size_m / 2.0 * std::f64::consts::SQRT_2 + OUTSIDE_REACH_M;
+    let nearest = epoch
+        .cities
+        .iter()
+        .filter(|city| reaches(grid, city.at, city.cell_m, city.half, reach, false))
+        .min_by(|a, b| {
+            let angle = |at: [f64; 2]| {
+                crate::settlement::sites::angle_m(
+                    geo_to_render(latlon_to_geo(at[0], at[1])).0,
+                    centre,
+                )
+            };
+            angle(a.at).total_cmp(&angle(b.at))
+        });
+    let Some(city) = nearest else {
+        return false;
+    };
+    let city = city.unpack();
+    let hectares = city.cells.iter().filter(|&&v| v > 0).count() as f64 * city.cell_m.powi(2) / 1e4;
+    let real = super::ghsl::people(epoch.year, &city.name, city.at)
+        .filter(|_| hectares > 0.0)
+        .map_or(0.0, |people| (people / hectares).min(MODERN_MAX_PER_HA));
+    let per_ha = real.max(density_per_ha(style));
+    super::fabric::garden_suburbs(style, year, per_ha as f32)
+}
+
 /// Suppress a second layer of streets and houses in cells already claimed by a survey.
 fn uncovered(placed: &[CityFootprint], mut fp: CityFootprint) -> Option<CityFootprint> {
     let radius = |p: &CityFootprint| p.cell_m * f64::from(p.half) * std::f64::consts::SQRT_2;

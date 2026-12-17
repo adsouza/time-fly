@@ -94,7 +94,18 @@ pub struct SettlementField {
     /// it, out over its colonnades and the ground the houses leave beside them
     /// ([`bazaar_rect`]), where the terrain paint lays the street and its colonnades' roofs.
     bazaars: Vec<OrientedRect>,
+    /// Each garden suburb district's square ([`super::city::Surface::Garden`]), where a few yard
+    /// and street trees grow among the houses ([`Self::garden`]), and the buckets each covers.
+    gardens: Vec<OrientedRect>,
+    garden_buckets: HashMap<(i64, i64), Vec<u32>>,
 }
+
+/// The garden suburbs' bucket side (m): districts are 500 m or more across.
+const GARDEN_BUCKET_M: f64 = 512.0;
+
+/// How far (m) from a house's walls a garden suburb's yard tree stands, so its crown keeps off
+/// the roof.
+pub const YARD_TREE_CLEAR_M: f64 = 5.0;
 
 /// A site's tangent frame carried onto a region's: its points and its buildings' footprints,
 /// turned by the site's own east as the region's frame sees it.
@@ -308,14 +319,16 @@ impl SettlementField {
         };
         let half = d.side_m() / 2.0;
         let main_m = super::city::grain(site.style).main_m;
-        self.paved.push((
-            OrientedRect {
-                centre: [centre.0, centre.1],
-                half: [half, half],
-                yaw: f64::from(d.turn) + carry.turn,
-            },
-            super::city::Surface::code(d.main, d.lanes, main_m),
-        ));
+        let square = OrientedRect {
+            centre: [centre.0, centre.1],
+            half: [half, half],
+            yaw: f64::from(d.turn) + carry.turn,
+        };
+        self.paved
+            .push((square, super::city::Surface::code(d.main, d.lanes, main_m)));
+        if d.lanes == super::city::Surface::Garden {
+            self.add_garden(square);
+        }
         if let Some(t) = d.temple {
             let [tu, tv] = t.map(f64::from);
             let (s, c) = f64::from(d.turn).sin_cos();
@@ -432,8 +445,48 @@ impl SettlementField {
         }
     }
 
+    fn add_garden(&mut self, r: OrientedRect) {
+        let reach = r.half[0].hypot(r.half[1]);
+        let [x, z] = r.centre;
+        let id = self.gardens.len() as u32;
+        self.gardens.push(r);
+        let cell = |m: f64| (m / GARDEN_BUCKET_M).floor() as i64;
+        for j in cell(z - reach)..=cell(z + reach) {
+            for i in cell(x - reach)..=cell(x + reach) {
+                self.garden_buckets.entry((i, j)).or_default().push(id);
+            }
+        }
+    }
+
+    /// Whether region-local `(x, z)` lies in a garden suburb district: lawns, driveways and a
+    /// few yard trees among detached houses, not the roofscape's bare roofs.
+    pub fn garden(&self, x: f64, z: f64) -> bool {
+        let key = (
+            (x / GARDEN_BUCKET_M).floor() as i64,
+            (z / GARDEN_BUCKET_M).floor() as i64,
+        );
+        self.garden_buckets.get(&key).is_some_and(|ids| {
+            ids.iter()
+                .any(|&k| self.gardens[k as usize].contains(x, z, 0.0))
+        })
+    }
+
+    /// Whether region-local `(x, z)` lies within `margin_m` (at most [`YARD_TREE_CLEAR_M`]) of a
+    /// building's walls.
+    pub fn near_building(&self, x: f64, z: f64, margin_m: f64) -> bool {
+        self.buckets.get(&bucket(x, z)).is_some_and(|ids| {
+            ids.iter().any(|&id| {
+                id % 2 == 0
+                    && self.buildings[(id / 2) as usize]
+                        .footprint
+                        .contains(x, z, margin_m)
+            })
+        })
+    }
+
     fn add_building(&mut self, b: Building) {
-        let r = b.footprint.half[0].hypot(b.footprint.half[1]) + RESERVE_MARGIN_M;
+        let r = b.footprint.half[0].hypot(b.footprint.half[1])
+            + RESERVE_MARGIN_M.max(YARD_TREE_CLEAR_M);
         let [x, z] = b.footprint.centre;
         let id = 2 * self.buildings.len() as u32;
         self.buildings.push(b);
