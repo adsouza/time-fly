@@ -671,7 +671,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         "southern-africa",
         Ce1500,
         "african-round-house",
-        "Homesteads of round houses round a cattle byre; Cape Dutch and colonial towns from 1652, modern towns from 1950."
+        "Homesteads of round houses round a cattle byre; Cape Dutch and colonial towns from 1652, modern towns from 1935."
     ),
     // Egypt.
     fam!(
@@ -708,7 +708,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         "egypt",
         Ce1500,
         "egyptian-mud-brick",
-        "Mud-brick villages of the valley and the delta; modern towns from 1950."
+        "Mud-brick villages of the valley and the delta; modern towns from 1955."
     ),
     // Levant.
     fam!(
@@ -745,7 +745,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         "levant",
         Ce1500,
         "near-east-mud-brick",
-        "Ottoman villages and towns of stone and mud brick under flat roofs; modern towns from 1950."
+        "Ottoman villages and towns of stone and mud brick under flat roofs; modern towns from 1955."
     ),
     // Maghreb.
     fam!(
@@ -778,7 +778,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         Ce1500,
         "near-east-mud-brick",
         BIANCA,
-        "Medinas and ksour of rammed earth and mud brick; modern towns from 1950."
+        "Medinas and ksour of rammed earth and mud brick; modern towns from 1955."
     ),
     // Sahel.
     fam!(
@@ -858,7 +858,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         Ce1500,
         "indus",
         OLIVER,
-        "Mughal and later villages of mud and brick round courtyards; from 1858 pucca houses of burnt brick under tile or lime and sheds under corrugated iron among them; modern towns from 1950."
+        "Mughal and later villages of mud and brick round courtyards; from 1858 pucca houses of burnt brick under tile or lime and sheds under corrugated iron among them; modern towns from 1960."
     ),
     // China.
     fam!(
@@ -895,7 +895,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         "china",
         Ce1500,
         "chinese-earth-timber",
-        "Ming and Qing courtyard houses of brick, earth and timber; modern towns from 1950."
+        "Ming and Qing courtyard houses of brick, earth and timber; modern towns from 1960."
     ),
     // Mesopotamia.
     fam!(
@@ -932,7 +932,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         "mesopotamia",
         Ce1500,
         "near-east-mud-brick",
-        "Ottoman villages and towns of mud brick; modern towns from 1950."
+        "Ottoman villages and towns of mud brick; modern towns from 1955."
     ),
     // Anatolia.
     fam!(
@@ -972,7 +972,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         Ce1500,
         "mediterranean-stone",
         OLIVER,
-        "Ottoman houses: timber-framed upper storeys over stone ground floors; modern towns from 1950."
+        "Ottoman houses: timber-framed upper storeys over stone ground floors; modern towns from 1940."
     ),
     // Persia: Iran and the Caucasus.
     fam!(
@@ -1014,7 +1014,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         Ce1500,
         "near-east-mud-brick",
         OLIVER,
-        "Safavid and Qajar towns and villages of mud brick under domes and flat roofs; modern towns from 1950."
+        "Safavid and Qajar towns and villages of mud brick under domes and flat roofs; modern towns from 1940."
     ),
     // North America.
     fam!(
@@ -1089,7 +1089,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         "mesoamerica",
         Ce1500,
         "american-adobe-stone",
-        "Aztec, then Spanish colonial towns of adobe and stone round a square; modern towns from 1950."
+        "Aztec, then Spanish colonial towns of adobe and stone round a square; modern towns from 1945."
     ),
     // The Andes.
     fam!(
@@ -1120,7 +1120,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         "andes",
         Ce1500,
         "american-adobe-stone",
-        "Inca, then Spanish colonial towns of adobe and stone round a square; modern towns from 1950."
+        "Inca, then Spanish colonial towns of adobe and stone round a square; modern towns from 1945."
     ),
     // Europe.
     fam!(
@@ -1220,7 +1220,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         "southeast-asia",
         Ce1500,
         "asian-stilts",
-        "Villages of timber and bamboo on stilts, on the ground in Vietnam's lowlands and Java (`southeast_asia::family_for`); shophouse towns from 1850; modern towns from 1950, present-day from 1970."
+        "Villages of timber and bamboo on stilts, on the ground in Vietnam's lowlands and Java (`southeast_asia::family_for`); shophouse towns from 1850; modern towns from 1960, present-day from 1970."
     ),
     // Japan.
     fam!(
@@ -1377,7 +1377,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         Ce1500,
         "near-east-mud-brick",
         BIANCA,
-        "Oasis towns of mud brick; modern towns from 1950."
+        "Oasis towns of mud brick; modern towns from 1965."
     ),
     // East Africa.
     fam!(
@@ -1408,7 +1408,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         "east-africa",
         Ce1500,
         "african-round-house",
-        "Homesteads of round houses; modern towns from 1950."
+        "Homesteads of round houses; modern towns from 1965."
     ),
     // Central Asia.
     fam!(
@@ -1450,7 +1450,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         Ce1500,
         "near-east-mud-brick",
         OLIVER,
-        "Towns and villages of mud brick; yurts in the hills; modern towns from 1950."
+        "Towns and villages of mud brick; yurts in the hills; modern towns from 1935."
     ),
     // Arctic.
     fam!(
@@ -1833,7 +1833,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         "sumer",
         Ce1500,
         "near-east-mud-brick",
-        "Villages of mud brick and the marshes' reed mudhif; modern towns from 1950."
+        "Villages of mud brick and the marshes' reed mudhif; modern towns from 1955."
     ),
     // Upper Mesopotamia.
     fam!(
@@ -1870,7 +1870,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         "upper-mesopotamia",
         Ce1500,
         "near-east-mud-brick",
-        "Beehive-domed mud-brick villages; modern towns from 1950."
+        "Beehive-domed mud-brick villages; modern towns from 1955."
     ),
     // Italy.
     fam!(
@@ -1944,7 +1944,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         "central-mexico",
         Ce1500,
         "american-adobe-stone",
-        "Tenochtitlan, then Spanish colonial towns round a square; modern towns from 1950."
+        "Tenochtitlan, then Spanish colonial towns round a square; modern towns from 1945."
     ),
     // Korea.
     fam!("korea", BeforeFarming, "camps", "Palaeolithic foragers."),
@@ -1973,7 +1973,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         Ce1500,
         "chinese-earth-timber",
         OLIVER,
-        "Joseon hanok of timber, earth and tile; modern towns from 1950."
+        "Joseon hanok of timber, earth and tile; modern towns from 1960."
     ),
     // Indus Valley.
     fam!(
@@ -2014,7 +2014,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         Ce1500,
         "indus",
         OLIVER,
-        "Villages of mud brick round courtyards; from 1858 pucca houses of burnt brick under tile or lime and sheds under corrugated iron among them; modern towns from 1950."
+        "Villages of mud brick round courtyards; from 1858 pucca houses of burnt brick under tile or lime and sheds under corrugated iron among them; modern towns from 1960."
     ),
     // Western Sahel.
     fam!(
@@ -2086,7 +2086,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         Ce1500,
         "mediterranean-stone",
         HORTON,
-        "Stone towns (Lamu, Zanzibar) and villages of thatch; modern towns from 1950."
+        "Stone towns (Lamu, Zanzibar) and villages of thatch; modern towns from 1965."
     ),
     // Northern Eurasia.
     fam!(
@@ -2118,7 +2118,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         Ce1500,
         "european-timber",
         OLIVER,
-        "Russian log izbas and ostrog towns from Yermak's conquest (1582); tents of the reindeer herders in the north; modern towns from 1950."
+        "Russian log izbas and ostrog towns from Yermak's conquest (1582); tents of the reindeer herders in the north; modern towns from 1935."
     ),
     // Southern Cone.
     fam!(
@@ -2151,7 +2151,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         Ce1500,
         "mediterranean-stone",
         OLIVER,
-        "Spanish colonial towns of whitewashed adobe and brick round a square (Asunción, Buenos Aires) from 1537; modern towns from 1950."
+        "Spanish colonial towns of whitewashed adobe and brick round a square (Asunción, Buenos Aires) from 1537; modern towns from 1935."
     ),
     // Central Africa.
     fam!(
@@ -2182,7 +2182,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         "central-africa",
         Ce1500,
         "african-round-house",
-        "Kongo, Luba and Lunda villages of thatch; modern towns from 1950."
+        "Kongo, Luba and Lunda villages of thatch; modern towns from 1965."
     ),
     // Lower Central America.
     fam!(
@@ -2216,7 +2216,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         Ce1500,
         "mediterranean-stone",
         OLIVER,
-        "Spanish colonial towns of stone and adobe (Panamá Viejo, Cartagena) from 1519; modern towns from 1950."
+        "Spanish colonial towns of stone and adobe (Panamá Viejo, Cartagena) from 1519; modern towns from 1945."
     ),
     // Great Lakes.
     fam!(
@@ -2247,7 +2247,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         "great-lakes",
         Ce1500,
         "african-round-house",
-        "Buganda, Bunyoro and Rwanda: beehive and round houses under thatch; modern towns from 1950."
+        "Buganda, Bunyoro and Rwanda: beehive and round houses under thatch; modern towns from 1965."
     ),
     // Ethiopian Highlands.
     fam!(
@@ -2280,7 +2280,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         "ethiopian-highlands",
         Ce1500,
         "african-round-house",
-        "Villages of round tukuls of stone or wattle under conical thatch; Gondar's castles; modern towns from 1950."
+        "Villages of round tukuls of stone or wattle under conical thatch; Gondar's castles; modern towns from 1965."
     ),
     // Central Panama (Gran Coclé).
     fam!(
@@ -2314,7 +2314,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         Ce1500,
         "mediterranean-stone",
         OLIVER,
-        "Spanish colonial towns of stone and adobe (Natá) from 1519; modern towns from 1950."
+        "Spanish colonial towns of stone and adobe (Natá) from 1519; modern towns from 1945."
     ),
     // Southern Costa Rica (Diquís).
     fam!(
@@ -2348,7 +2348,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         Ce1500,
         "mediterranean-stone",
         OLIVER,
-        "Spanish colonial towns of stone and adobe from 1519; modern towns from 1950."
+        "Spanish colonial towns of stone and adobe from 1519; modern towns from 1945."
     ),
     // The Sierra Nevada de Santa Marta (Tairona).
     fam!(
@@ -2381,7 +2381,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         "sierra-nevada",
         Ce1500,
         "chibchan",
-        "Tairona towns until the conquest of 1600, then colonial grids; the Kogi and Arhuaco villages of round thatched houses in the Sierra; modern towns from 1950."
+        "Tairona towns until the conquest of 1600, then colonial grids; the Kogi and Arhuaco villages of round thatched houses in the Sierra; modern towns from 1945."
     ),
 ];
 

@@ -8,7 +8,7 @@
 //!   anchor, so San Jose, Dubai and Tokyo's far suburbs draw as city too), its point and a
 //!   footprint grid in its own frame (cell side, half-width, each cell's coreness), laid out as
 //!   [`super::footprint::CityFootprint`]'s cells.
-//! - **Which epoch:** from [`super::footprint::FOOTPRINTS_UNTIL_CE`] (1950), where the
+//! - **Which epoch:** from [`super::footprint::FOOTPRINTS_UNTIL_CE`] (1960), where the
 //!   population tables' footprints stop, [`epoch_for`] picks 1990 until [`LATER_EPOCH_FROM_CE`],
 //!   then 2020: the game's stops 1991 and Present draw each city as it stood.
 //! - **In memory:** a decoded epoch keeps each city's grid run-length packed ([`PackedCity`]):

@@ -2943,9 +2943,9 @@
    "game_age": 2525.0,
    "uncertain": false,
    "polygon": "great-lakes",
-   "end_year": 1950,
+   "end_year": 1965,
    "end_convention": "ce",
-   "end_game_age": 76.0
+   "end_game_age": 61.0
   },
   {
    "id": "arctic-dorset-bce500",
@@ -3541,9 +3541,9 @@
    "game_age": 1726.0,
    "uncertain": false,
    "polygon": "southern-africa",
-   "end_year": 1950,
+   "end_year": 1935,
    "end_convention": "ce",
-   "end_game_age": 76.0
+   "end_game_age": 91.0
   },
   {
    "id": "north-america-hohokam-ce300",
@@ -3805,9 +3805,9 @@
    "game_age": 1404.0,
    "uncertain": false,
    "polygon": "arabia",
-   "end_year": 1950,
+   "end_year": 1965,
    "end_convention": "ce",
-   "end_game_age": 76.0
+   "end_game_age": 61.0
   },
   {
    "id": "persia-muslims-ce651",
@@ -4021,9 +4021,9 @@
    "game_age": 1226.0,
    "uncertain": false,
    "polygon": "swahili-coast",
-   "end_year": 1950,
+   "end_year": 1965,
    "end_convention": "ce",
-   "end_game_age": 76.0
+   "end_game_age": 61.0
   },
   {
    "id": "southeast-asia-khmer-empire-ce802",
@@ -4917,9 +4917,9 @@
    "game_age": 756.0,
    "uncertain": false,
    "polygon": "ethiopian-highlands",
-   "end_year": 1950,
+   "end_year": 1965,
    "end_convention": "ce",
-   "end_game_age": 76.0
+   "end_game_age": 61.0
   },
   {
    "id": "china-yuan-ce1271",
@@ -5045,9 +5045,9 @@
    "game_age": 726.0,
    "uncertain": false,
    "polygon": "buganda",
-   "end_year": 1950,
+   "end_year": 1965,
    "end_convention": "ce",
-   "end_game_age": 76.0
+   "end_game_age": 61.0
   },
   {
    "id": "mesoamerica-aztecs-ce1325",
@@ -6114,9 +6114,9 @@
    "game_age": 371.0,
    "uncertain": false,
    "polygon": "jamaica",
-   "end_year": 1950,
+   "end_year": 1955,
    "end_convention": "ce",
-   "end_game_age": 76.0
+   "end_game_age": 71.0
   },
   {
    "id": "maghreb-alaouites-ce1666",
@@ -6130,9 +6130,9 @@
    "game_age": 360.0,
    "uncertain": false,
    "polygon": "morocco",
-   "end_year": 1950,
+   "end_year": 1955,
    "end_convention": "ce",
-   "end_game_age": 76.0
+   "end_game_age": 71.0
   },
   {
    "id": "india-marathas-ce1674",
@@ -6354,9 +6354,9 @@
    "game_age": 222.0,
    "uncertain": false,
    "polygon": "western-hispaniola",
-   "end_year": 1950,
+   "end_year": 1955,
    "end_convention": "ce",
-   "end_game_age": 76.0
+   "end_game_age": 71.0
   },
   {
    "id": "mesoamerica-mexico-ce1821",
@@ -6370,9 +6370,9 @@
    "game_age": 205.0,
    "uncertain": false,
    "polygon": "mexico",
-   "end_year": 1950,
+   "end_year": 1945,
    "end_convention": "ce",
-   "end_game_age": 76.0
+   "end_game_age": 81.0
   },
   {
    "id": "andes-republic-of-peru-ce1824",
@@ -6386,9 +6386,9 @@
    "game_age": 202.0,
    "uncertain": false,
    "polygon": "peru",
-   "end_year": 1950,
+   "end_year": 1945,
    "end_convention": "ce",
-   "end_game_age": 76.0
+   "end_game_age": 81.0
   },
   {
    "id": "amazonia-and-caribbean-dominican-republic-ce1844",
@@ -6402,9 +6402,9 @@
    "game_age": 182.0,
    "uncertain": false,
    "polygon": "eastern-hispaniola",
-   "end_year": 1950,
+   "end_year": 1955,
    "end_convention": "ce",
-   "end_game_age": 76.0
+   "end_game_age": 71.0
   },
   {
    "id": "india-british-raj-ce1858",
@@ -6450,9 +6450,9 @@
    "game_age": 128.0,
    "uncertain": false,
    "polygon": "puerto-rico",
-   "end_year": 1950,
+   "end_year": 1955,
    "end_convention": "ce",
-   "end_game_age": 76.0
+   "end_game_age": 71.0
   },
   {
    "id": "amazonia-and-caribbean-republic-of-cuba-ce1902",
@@ -6466,9 +6466,9 @@
    "game_age": 124.0,
    "uncertain": false,
    "polygon": "cuba",
-   "end_year": 1950,
+   "end_year": 1955,
    "end_convention": "ce",
-   "end_game_age": 76.0
+   "end_game_age": 71.0
   },
   {
    "id": "china-republic-of-china-ce1912",
@@ -6498,9 +6498,9 @@
    "game_age": 105.0,
    "uncertain": false,
    "polygon": "mesopotamia",
-   "end_year": 1950,
+   "end_year": 1955,
    "end_convention": "ce",
-   "end_game_age": 76.0
+   "end_game_age": 71.0
   },
   {
    "id": "egypt-kingdom-of-egypt-ce1922",
@@ -6514,9 +6514,9 @@
    "game_age": 104.0,
    "uncertain": false,
    "polygon": "egypt",
-   "end_year": 1950,
+   "end_year": 1953,
    "end_convention": "ce",
-   "end_game_age": 76.0
+   "end_game_age": 73.0
   },
   {
    "id": "steppes-soviet-union-ce1922",
@@ -6530,9 +6530,9 @@
    "game_age": 104.0,
    "uncertain": false,
    "polygon": "northern-eurasia",
-   "end_year": 1950,
+   "end_year": 1935,
    "end_convention": "ce",
-   "end_game_age": 76.0
+   "end_game_age": 91.0
   },
   {
    "id": "anatolia-republic-of-turkey-ce1923",
@@ -6546,9 +6546,9 @@
    "game_age": 103.0,
    "uncertain": false,
    "polygon": "anatolia",
-   "end_year": 1950,
+   "end_year": 1940,
    "end_convention": "ce",
-   "end_game_age": 76.0
+   "end_game_age": 86.0
   },
   {
    "id": "persia-pahlavi-iran-ce1925",
@@ -6562,9 +6562,9 @@
    "game_age": 101.0,
    "uncertain": false,
    "polygon": "persia",
-   "end_year": 1950,
+   "end_year": 1940,
    "end_convention": "ce",
-   "end_game_age": 76.0
+   "end_game_age": 86.0
   }
  ]
 }

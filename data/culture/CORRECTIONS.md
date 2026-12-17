@@ -358,12 +358,12 @@ now close when the game's settlements there turn to another style (`REGION_ERA_S
 | Entry | Ends | Why |
 |---|---|---|
 | `maghreb-berbers-bce9670` | 670 CE | The Maghreb's towns are medinas from Kairouan's founding in 670 CE, after the Arab conquest (Abun-Nasr 1987, *A History of the Maghrib in the Islamic Period*). |
-| `arabia-muslims-ce622` | 1950 CE | Arabia's towns are the game's modern towns from 1950, after the oil boom (Al-Rasheed 2010, *A History of Saudi Arabia*). |
+| `arabia-muslims-ce622` | 1965 CE | Arabia's towns are the game's modern towns from 1965, as the oil towns grew (Al-Rasheed 2010, *A History of Saudi Arabia*) (per-region modern-town years, owner 2026-12-17). |
 | `north-america-haida-bce8000` | 1785 CE | North America's settlements are the colonial township grids from the Land Ordinance of 1785; the game has no later style for the Northwest Coast's plank-house villages. |
 | `north-america-makah-bce2000` | 1785 CE | As for the Haida. |
 | `australia-first-australians-bce48000` | 1788 CE | Australia's settlements are colonial survey towns from the First Fleet, 1788. |
-| `east-africa-swahili-towns-ce800` | 1950 CE | East Africa's towns are the game's modern towns from 1950, as in the Near East and India (the owner, 2026-12-04: "Does it make sense for the game to still show Swahili towns in the present?"). |
-| `southern-africa-bantu-farmers-ce300` | 1950 CE | Southern Africa's towns are the game's modern towns from 1950, as for East Africa. |
+| `east-africa-swahili-towns-ce800` | 1965 CE | East Africa's towns are the game's modern towns from 1965, after independence (the owner, 2026-12-04: "Does it make sense for the game to still show Swahili towns in the present?") (per-region modern-town years, owner 2026-12-17). |
+| `southern-africa-bantu-farmers-ce300` | 1935 CE | Southern Africa's towns are the game's modern towns from 1935, as the mining towns grew (per-region modern-town years, owner 2026-12-17). |
 
 So no civilization is open today. East and Southern Africa gained the modern-town rule from 1950
 for this, and the Maya already close at the Classic collapse, 900 CE.
@@ -389,7 +389,7 @@ them over Uganda and Tanzania too.
 
 | Entry | Ends | Why |
 |---|---|---|
-| `east-africa-haya-ironworkers-bce500` | 1950 CE | The Great Lakes' towns are the game's modern towns from 1950, as for East Africa (captions follow the settlements). |
+| `east-africa-haya-ironworkers-bce500` | 1965 CE | The Great Lakes' towns are the game's modern towns from 1965, as for East Africa (captions follow the settlements) (per-region modern-town years, owner 2026-12-17). |
 
 ## Lower Central America (2026-12-04)
 
@@ -606,14 +606,14 @@ table's Region is the sheet's column, and `mapping.json` places each entry in it
 | `steppes-mongols-ce1206` | 1368 CE | The Yuan fell in 1368 (Morgan 2007). |
 | `sahel-mali-empire-ce1235` | 1468 CE | Songhai's Sunni Ali took Timbuktu in 1468 and Djenné by 1473; Mali kept only its Mande heartland (Levtzion 1973). |
 | `egypt-mamluks-ce1250` | 1517 CE | Selim I took Cairo in January 1517 (Winter, M. 1992, *Egyptian Society under Ottoman Rule*). |
-| `east-africa-ethiopian-empire-ce1270` | 1950 CE | The highlands' towns are the game's modern towns from 1950. |
+| `east-africa-ethiopian-empire-ce1270` | 1965 CE | The highlands' towns are the game's modern towns from 1965 (per-region modern-town years, owner 2026-12-17). |
 | `china-yuan-ce1271` | 1368 CE | The Ming took Dadu in 1368 (Mote 1999). |
 | `oceania-maori-ce1280` | 1840 CE | The Treaty of Waitangi, 1840. |
 | `frangistan-grand-duchy-of-moscow-ce1283` | 1547 CE | Ivan IV was crowned tsar in 1547 (Martin 2007). |
 | `levant-mamluks-ce1291` | 1516 CE | Selim I's victory at Marj Dabiq, 1516 (Winter 1992). |
 | `southeast-asia-majapahit-ce1293` | 1527 CE | Demak took the last Majapahit capital about 1527 (Ricklefs 2008). |
 | `anatolia-ottomans-ce1299` | 1922 CE | The sultanate was abolished in 1922 (Finkel 2005). |
-| `east-africa-buganda-ce1300` | 1950 CE | The Great Lakes' towns are the game's modern towns from 1950 (the kingdom survives). |
+| `east-africa-buganda-ce1300` | 1965 CE | The Great Lakes' towns are the game's modern towns from 1965 (the kingdom survives) (per-region modern-town years, owner 2026-12-17). |
 | `north-america-pueblo-peoples-ce1300` | 1785 CE | North America's settlements are the colonial township grids from 1785. |
 | `mesoamerica-aztecs-ce1325` | 1521 CE | Tenochtitlan fell in August 1521 (Smith 2012). |
 | `japan-and-korea-muromachi-ce1336` | 1573 CE | Oda Nobunaga drove out the last Ashikaga shogun in 1573 (Yamamura 1990). |
@@ -661,7 +661,7 @@ table's Region is the sheet's column, and `mapping.json` places each entry in it
 | `india-kingdom-of-mysore-ce1610` | 1950 CE | South Asia's towns are the game's modern towns from 1950 (Mysore joined India in 1950). |
 | `china-qing-ce1644` | 1912 CE | The last emperor abdicated in 1912 (Rowe 2009). |
 | `southern-africa-cape-colony-ce1652` | 1910 CE | The Cape joined the Union of South Africa in 1910. |
-| `maghreb-alaouites-ce1666` | 1950 CE | The Maghreb's towns are the game's modern towns from 1950 (the dynasty reigns still). |
+| `maghreb-alaouites-ce1666` | 1955 CE | The Maghreb's towns are the game's modern towns from 1955 (the dynasty reigns still) (per-region modern-town years, owner 2026-12-17). |
 | `india-marathas-ce1674` | 1818 CE | The British defeated the Peshwa in 1818 (Gordon 1993). |
 | `steppes-qing-ce1691` | 1911 CE | Outer Mongolia declared independence in 1911 (Atwood 2004). |
 | `west-africa-ashanti-empire-ce1701` | 1901 CE | Britain annexed Asante in 1901 (Wilks 1975). |
@@ -673,15 +673,15 @@ table's Region is the sheet's column, and `mapping.json` places each entry in it
 | `southeast-asia-konbaung-ce1752` | 1885 CE | Britain took Mandalay in 1885 (Myint-U 2001). |
 | `southeast-asia-siam-ce1782` | 1939 CE | Siam was renamed Thailand in 1939 (Baker & Phongpaichit 2014). |
 | `southeast-asia-dutch-east-indies-ce1800` | 1949 CE | The Netherlands recognised Indonesia in 1949 (Ricklefs 2008). |
-| `mesoamerica-mexico-ce1821` | 1950 CE | Mesoamerica's towns are the game's modern towns from 1950. |
+| `mesoamerica-mexico-ce1821` | 1945 CE | Mesoamerica's towns are the game's modern towns from 1945 (per-region modern-town years, owner 2026-12-17). |
 | `india-british-raj-ce1858` | 1947 CE | India and Pakistan became independent in 1947 (Metcalf & Metcalf 2006). |
 | `japan-and-korea-empire-of-japan-ce1868` | 1947 CE | The 1947 constitution (Jansen 2000); Japan's towns are modern from 1950. |
 | `china-republic-of-china-ce1912` | 1949 CE | The People's Republic was proclaimed in 1949 (Spence 1990); China's towns are modern from 1950. |
-| `mesopotamia-kingdom-of-iraq-ce1921` | 1950 CE | Mesopotamia's towns are the game's modern towns from 1950. |
-| `egypt-kingdom-of-egypt-ce1922` | 1950 CE | Egypt's towns are the game's modern towns from 1950. |
-| `steppes-soviet-union-ce1922` | 1950 CE | Northern Eurasia's towns are the game's modern towns from 1950. |
-| `anatolia-republic-of-turkey-ce1923` | 1950 CE | Anatolia's towns are the game's modern towns from 1950. |
-| `persia-pahlavi-iran-ce1925` | 1950 CE | Persia's towns are the game's modern towns from 1950. |
+| `mesopotamia-kingdom-of-iraq-ce1921` | 1955 CE | Mesopotamia's towns are the game's modern towns from 1955 (per-region modern-town years, owner 2026-12-17). |
+| `egypt-kingdom-of-egypt-ce1922` | 1953 CE | The monarchy ended with the republic of June 1953 (Egypt's towns are the game's modern towns from 1955) (per-region modern-town years, owner 2026-12-17). |
+| `steppes-soviet-union-ce1922` | 1935 CE | Northern Eurasia's towns are the game's modern towns from 1935, after the first five-year plans (per-region modern-town years, owner 2026-12-17). |
+| `anatolia-republic-of-turkey-ce1923` | 1940 CE | Anatolia's towns are the game's modern towns from 1940 (per-region modern-town years, owner 2026-12-17). |
+| `persia-pahlavi-iran-ce1925` | 1940 CE | Persia's towns are the game's modern towns from 1940, after Reza Shah's rebuilding (per-region modern-town years, owner 2026-12-17). |
 
 ## Flagged, not changed
 
@@ -717,13 +717,13 @@ towns (1950) or where the island changed hands.
 | `amazonia-and-caribbean-spanish-puerto-rico-ce1508` | 1898 CE | Spain ceded Puerto Rico to the United States in 1898 (Ayala & Bernabe 2007). |
 | `amazonia-and-caribbean-spanish-jamaica-ce1509` | 1655 CE | England took Jamaica in 1655 (Black 1983). |
 | `amazonia-and-caribbean-spanish-cuba-ce1511` | 1898 CE | Spain gave up Cuba by the Treaty of Paris, 1898 (Thomas 1971). |
-| `amazonia-and-caribbean-colony-of-jamaica-ce1655` | 1950 CE | The Caribbean's towns are the game's modern towns from 1950 (independence followed in 1962). |
+| `amazonia-and-caribbean-colony-of-jamaica-ce1655` | 1955 CE | The Caribbean's towns are the game's modern towns from 1955 (independence followed in 1962) (per-region modern-town years, owner 2026-12-17). |
 | `amazonia-and-caribbean-saint-domingue-ce1697` | 1804 CE | Haiti declared its independence on 1 January 1804 (Dubois 2004). |
 | `amazonia-and-caribbean-santo-domingo-ce1697` | 1821 CE | Santo Domingo broke from Spain in 1821 and Haiti took it in 1822 (Moya Pons 1998). |
-| `amazonia-and-caribbean-haiti-ce1804` | 1950 CE | The Caribbean's towns are the game's modern towns from 1950. |
-| `amazonia-and-caribbean-dominican-republic-ce1844` | 1950 CE | The Caribbean's towns are the game's modern towns from 1950. |
-| `amazonia-and-caribbean-us-puerto-rico-ce1898` | 1950 CE | The Caribbean's towns are the game's modern towns from 1950. |
-| `amazonia-and-caribbean-republic-of-cuba-ce1902` | 1950 CE | The Caribbean's towns are the game's modern towns from 1950. |
+| `amazonia-and-caribbean-haiti-ce1804` | 1955 CE | The Caribbean's towns are the game's modern towns from 1955 (per-region modern-town years, owner 2026-12-17). |
+| `amazonia-and-caribbean-dominican-republic-ce1844` | 1955 CE | The Caribbean's towns are the game's modern towns from 1955 (per-region modern-town years, owner 2026-12-17). |
+| `amazonia-and-caribbean-us-puerto-rico-ce1898` | 1955 CE | The Caribbean's towns are the game's modern towns from 1955 (per-region modern-town years, owner 2026-12-17). |
+| `amazonia-and-caribbean-republic-of-cuba-ce1902` | 1955 CE | The Caribbean's towns are the game's modern towns from 1955 (per-region modern-town years, owner 2026-12-17). |
 
 ## The 1857 stop (2026-12-13)
 
@@ -741,7 +741,7 @@ kingdom's from 1747 and Balkh fell to Kabul in 1849–50.
 
 | Entry | Ends | Why |
 |---|---|---|
-| `andes-republic-of-peru-ce1824` | 1950 CE | The Andes' towns are the game's modern towns from 1950. |
+| `andes-republic-of-peru-ce1824` | 1945 CE | The Andes' towns are the game's modern towns from 1945 (per-region modern-town years, owner 2026-12-17). |
 
 ## The Arctic outline (2026-12-15)
 
