@@ -44,6 +44,7 @@ MODEL_FILES = (
     "travel.json",
     "natural.json",
     "neighbourhoods.json",
+    "city-gaps.json",
 )
 
 

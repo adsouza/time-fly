@@ -60,6 +60,7 @@ def windows(*, include_models=True):
                 ("travel.json", "travel-"),
                 ("natural.json", "natural-"),
                 ("neighbourhoods.json", "neighbourhood-"),
+                ("city-gaps.json", "gap-"),
             ]
         )
     for filename, prefix in files:
