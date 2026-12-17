@@ -842,6 +842,14 @@
           "wall_tint": [0.62, 0.68, 0.78],
           "roof_tint": [0.7, 0.7, 0.72],
           "note": "Towers and blocks of flats: blue-grey steel and glass, flat roofs of gravel and membrane; far off, a tower's box shows its glass curtain wall and a lower block its windows."
+        },
+        "dressed_stone": {
+          "wall": "stone",
+          "roof": "stone",
+          "facade": "windows",
+          "wall_tint": [1.4, 1.37, 1.32],
+          "roof_tint": [0.7, 0.7, 0.72],
+          "note": "An early tower's dressed stone, before glass curtain walls (1958): pale limestone, granite and terracotta (the Royal York, Commerce Court North, Moscow's high-rises), about RGB 210 193 166, a window to each room; flat roofs of gravel."
         }
       },
       "forms": {
@@ -903,6 +911,14 @@
           "wall_tint": [0.62, 0.68, 0.78],
           "roof_tint": [0.7, 0.7, 0.72],
           "note": "Towers and blocks of flats: blue-grey steel and glass, flat roofs of gravel and membrane; far off, a tower's box shows its glass curtain wall and a lower block its windows."
+        },
+        "dressed_stone": {
+          "wall": "stone",
+          "roof": "stone",
+          "facade": "windows",
+          "wall_tint": [1.4, 1.37, 1.32],
+          "roof_tint": [0.7, 0.7, 0.72],
+          "note": "An early tower's dressed stone, before glass curtain walls (1958): pale limestone, granite and terracotta (the Royal York, Commerce Court North, Moscow's high-rises), about RGB 210 193 166, a window to each room; flat roofs of gravel."
         }
       },
       "forms": {

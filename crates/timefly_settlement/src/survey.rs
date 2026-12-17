@@ -948,7 +948,10 @@ impl<'a> Batch<'a> {
         let material = if matches!(form, 3..=6) {
             family.material(timefly_core::settlement::layout::MATERIAL_MONUMENT)
         } else {
-            &family.materials[(row.id as usize / 4) % family.materials.len()]
+            // The layout materials and the monument, not the early towers' dressed stone (a
+            // surveyed building's age is unknown).
+            let mixed = &family.materials[..crate::kits::MATERIAL_NAMES.len() + 1];
+            &mixed[(row.id as usize / 4) % mixed.len()]
         };
         let top = row.top(form);
         let roof_rise = if row.roof_height > 0. {

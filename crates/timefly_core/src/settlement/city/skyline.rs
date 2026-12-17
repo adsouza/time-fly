@@ -30,7 +30,8 @@
 //!   at a slant (`cuts`: the Diagonal, Passeig de Gràcia) cut blocks into pieces, each ringed in
 //!   turn ([`super::perimeter`]).
 //! - **Buildings:** a lot as tall as [`TOWER_M`] or more is a glass tower ([`FORM_STEPPED`] in
-//!   the kit's concrete and glass; brick and stone in an era before [`CURTAIN_WALL_FROM_CE`])
+//!   the kit's concrete and glass; in an era before [`CURTAIN_WALL_FROM_CE`] pale stone or brick,
+//!   [`masonry`])
 //!   set back from the lot's sides; a lower one fills its lot round
 //!   a yard ([`FORM_COURTYARD_HOUSE`]: the "flats"), brick up to [`BRICK_M`], steel and glass above.
 //! - **Sites:** each district (`district_m`, edges along the park's) is one [`Site`] of the
@@ -57,7 +58,8 @@ use crate::region::frame::{FrameBasis, RegionFrame};
 use crate::region::noise::hash3;
 use crate::settlement::layout::{
     Building, FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, FORM_STEPPED, Layout,
-    MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MATERIAL_REED, OrientedRect,
+    MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MATERIAL_REED, MATERIAL_STONE,
+    MaterialId, OrientedRect,
 };
 use crate::settlement::sites::seed_unit_at;
 use crate::settlement::{Kits, Setting, Site, SiteOrigin, Style, Tier};
@@ -72,12 +74,66 @@ pub const TOWER_M: f32 = 45.0;
 /// should render as stone or brick").
 pub const CURTAIN_WALL_FROM_CE: i32 = 1958;
 
+/// The share of masonry towers faced in pale stone rather than brick where no record names a
+/// tower's facing: most of Manhattan's 1920s and 1930s towers were clad in limestone, granite or
+/// pale terracotta and brick (the Empire State, Rockefeller Center, the Chrysler's white brick),
+/// the rest in darker brick.
+pub const STONE_SHARE: f64 = 0.6;
+
+/// What a masonry tower is faced with: as its record names it, or [`Facing::Mixed`] when it
+/// doesn't.
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq, serde::Deserialize)]
+#[serde(from = "u8")]
+pub enum Facing {
+    /// Unrecorded: stone for [`STONE_SHARE`] of towers, brick for the rest.
+    #[default]
+    Mixed,
+    /// Brick (Shanghai's Park Hotel and Broadway Mansions).
+    Brick,
+    /// Pale dressed stone, granite or terracotta (the Royal York, Moscow's high-rises).
+    Stone,
+}
+
+impl From<u8> for Facing {
+    fn from(code: u8) -> Facing {
+        match code {
+            1 => Facing::Brick,
+            2 => Facing::Stone,
+            _ => Facing::Mixed,
+        }
+    }
+}
+
+/// A masonry tower's material by its `facing`; a mixed one's by the hash of `key`, its position
+/// (m) in its plan's or survey's own frame, so a tower keeps its stone or brick from every
+/// region.
+pub fn masonry(facing: Facing, key: [i32; 2]) -> MaterialId {
+    let stone = match facing {
+        Facing::Brick => false,
+        Facing::Stone => true,
+        Facing::Mixed => {
+            f64::from(hash3([key[0], key[1], 0], STONE_SALT)) / f64::from(u32::MAX) < STONE_SHARE
+        }
+    };
+    if stone {
+        MATERIAL_STONE
+    } else {
+        MATERIAL_BAKED_BRICK
+    }
+}
+const STONE_SALT: u32 = 0x570E_FACE;
+
 /// [`mapped_building`] built in `built`: a tower from before [`CURTAIN_WALL_FROM_CE`] is
-/// brick and stone ([`MATERIAL_BAKED_BRICK`]), not glass.
-pub fn dated_building(footprint: OrientedRect, height_m: f32, built: CalendarYear) -> Building {
+/// `masonry` ([`masonry`]: pale stone or brick), not glass.
+pub fn dated_building(
+    footprint: OrientedRect,
+    height_m: f32,
+    built: CalendarYear,
+    masonry: MaterialId,
+) -> Building {
     let mut b = mapped_building(footprint, height_m);
-    if built < CURTAIN_WALL_FROM_CE {
-        b.material = MATERIAL_BAKED_BRICK;
+    if built < CURTAIN_WALL_FROM_CE && b.material == MATERIAL_MONUMENT {
+        b.material = masonry;
     }
     b
 }
@@ -1542,11 +1598,6 @@ pub fn layout(d: District, centre: RenderDir) -> Layout {
     let local = RegionFrame { center: centre }.basis();
     let to_local = |u: f64, v: f64| local.dir_to_local(s.dir(u, v));
     let rendered = s.perimeter.as_ref().is_some_and(|p| p.rendered);
-    let tall = if s.masonry {
-        MATERIAL_BAKED_BRICK
-    } else {
-        MATERIAL_MONUMENT
-    };
     let mut out = Layout::default();
     for b in s.district_buildings(ij).iter() {
         let [u, v] = b.centre;
@@ -1579,7 +1630,11 @@ pub fn layout(d: District, centre: RenderDir) -> Layout {
             material: if b.yard {
                 MATERIAL_REED
             } else if b.tower || b.height_m > BRICK_M {
-                tall
+                if s.masonry {
+                    masonry(Facing::Mixed, [u.round() as i32, v.round() as i32])
+                } else {
+                    MATERIAL_MONUMENT
+                }
             } else if rendered {
                 MATERIAL_MUD_BRICK
             } else {
@@ -1932,8 +1987,8 @@ mod tests {
         );
     }
 
-    /// Manhattan's towers of 1929 and 1950 were stone and brick; glass curtain walls came after
-    /// (Tony, 2026-12-17).
+    /// Manhattan's towers of 1929 and 1950 were pale stone and brick, most of them stone; glass
+    /// curtain walls came after (Tony, 2026-12-17).
     #[test]
     fn towers_before_curtain_walls_are_masonry() {
         let towers = |id: &str| {
@@ -1949,15 +2004,43 @@ mod tests {
                 .map(|b| b.material)
                 .collect::<Vec<_>>()
         };
-        for (id, material) in [
-            ("manhattan-1929", MATERIAL_BAKED_BRICK),
-            ("manhattan-1950", MATERIAL_BAKED_BRICK),
-            ("manhattan-1991", MATERIAL_MONUMENT),
-        ] {
+        for id in ["manhattan-1929", "manhattan-1950"] {
             let t = towers(id);
-            assert!(!t.is_empty(), "{id}");
-            assert!(t.iter().all(|&m| m == material), "{id}");
+            assert!(t.len() >= 20, "{id}: {}", t.len());
+            assert!(
+                t.iter()
+                    .all(|&m| m == MATERIAL_STONE || m == MATERIAL_BAKED_BRICK),
+                "{id}"
+            );
+            let stone = t.iter().filter(|&&m| m == MATERIAL_STONE).count() as f64 / t.len() as f64;
+            assert!(
+                (STONE_SHARE - 0.2..=STONE_SHARE + 0.2).contains(&stone),
+                "{id}: {stone}"
+            );
         }
+        let t = towers("manhattan-1991");
+        assert!(!t.is_empty() && t.iter().all(|&m| m == MATERIAL_MONUMENT));
+    }
+
+    /// A recorded facing wins; an unrecorded tower's is stable by its key and the mix comes near
+    /// [`STONE_SHARE`].
+    #[test]
+    fn masonry_follows_the_record_or_the_share() {
+        assert_eq!(masonry(Facing::Brick, [0, 0]), MATERIAL_BAKED_BRICK);
+        assert_eq!(masonry(Facing::Stone, [0, 0]), MATERIAL_STONE);
+        assert_eq!(Facing::from(1), Facing::Brick);
+        assert_eq!(Facing::from(2), Facing::Stone);
+        assert_eq!(Facing::from(0), Facing::Mixed);
+        let keys: Vec<[i32; 2]> = (0..2000).map(|k| [k * 37 % 911, k * 53 % 977]).collect();
+        let stone = keys
+            .iter()
+            .filter(|&&k| masonry(Facing::Mixed, k) == MATERIAL_STONE)
+            .count();
+        assert!((0.55..0.65).contains(&(stone as f64 / 2000.)), "{stone}");
+        assert!(
+            keys.iter()
+                .all(|&k| masonry(Facing::Mixed, k) == masonry(Facing::Mixed, k))
+        );
     }
 
     fn plan(id: &str) -> &'static Skyline {
