@@ -1,8 +1,8 @@
 # Present-day metro buildings
 
-The [approaches](../../../docs/testing/metros/approaches.json) and [London flight](../../../docs/testing/metros/atlas/historical/london-approach.json) define 109 routes across 104 metros. Each route uses the union of three squares, extending 2.5 km in each direction from the eye, target and core. Each of the [116 additional districts](districts.json) covers a 10 km × 10 km square with a 5,000 m half-width. Coordinates are latitude then longitude. Suburbs beyond these windows continue to use the existing settlement layers.
+The [surveyed cities](../../../docs/testing/metros/approaches.json) and [London](../../../docs/testing/metros/atlas/historical/london-approach.json) give 109 surveyed-city windows across 104 metros. Each window is the union of three squares, extending 2.5 km in each direction from the flight's eye, target and core. Each of the [116 additional districts](districts.json) covers a 10 km × 10 km square with a 5,000 m half-width. Coordinates are latitude then longitude. Suburbs beyond these windows continue to use the existing settlement layers.
 
-The [audit](audit.json) records the source version, exclusions, pack numbers, parent building count and height sources for each window. A building whose centroid belongs to two windows counts once, under the earlier window. The 109 original approaches take precedence. Within the districts, Shibuya owns the overlap with Shinjuku. The game uses the spatial index to find nearby roofs across all windows. Of 46,470,038 buildings, 8,273,804 belong to the additional districts, 29,478,594 to model surveys, 4,130,840 to travel surveys and 11,047 to natural site surveys.
+The [audit](audit.json) records the source version, exclusions, pack numbers, parent building count and height sources for each window. A building whose centroid belongs to two windows counts once, under the earlier window. The 109 surveyed-city windows take precedence. Within the districts, Shibuya owns the overlap with Shinjuku. The game uses the spatial index to find nearby roofs across all windows. Of 46,470,038 buildings, 8,273,804 belong to the additional districts, 29,478,594 to model surveys, 4,130,840 to travel surveys and 11,047 to natural site surveys.
 
 ## Model coverage
 
@@ -72,7 +72,7 @@ python3 packaging/fetch_modern.py crates/timefly/assets --write-pins
 
 Follow the [modern publication steps](../../modern/README.md#updating-the-data) to ship the new packs.
 
-The cache stores compressed source windows keyed by route, bounds and data releases. A full rebuild downloads only intersecting Parquet row groups and raster windows. Use `--discard-inputs` to release each window’s inputs after processing on a small disk. The tests decode every shipped frame and check every approach, district centre and outer kilometre on both district axes.
+The cache stores compressed source windows keyed by route, bounds and data releases. A full rebuild downloads only intersecting Parquet row groups and raster windows. Use `--discard-inputs` to release each window’s inputs after processing on a small disk. The tests decode every shipped frame and check every surveyed city, district centre and outer kilometre on both district axes.
 
 ## Bundle format
 

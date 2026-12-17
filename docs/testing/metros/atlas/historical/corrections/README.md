@@ -1,6 +1,6 @@
 # Historical metro corrections and flight replay
 
-The game now places early settlements where their evidence puts them, including cases where a modern-centre flight misses the older town. At the 1526 stop, 66 of the 109 survey approaches have at least one eligible settlement in range, up from 58. The 1929 count falls by one because the old Abuja emirate seat belongs at Suleja, outside the federal capital's 25 km search radius. [Implementation plan and merged PRs](../../../../../superpowers/plans/2026-12-11-historical-metro-fixes.md) · [Original survey](../README.md) · [Evidence and limits by place](evidence.md)
+The game now places early settlements where their evidence puts them, including cases where a modern-centre flight misses the older town. At the 1526 stop, 66 of the 109 surveyed centres have at least one eligible settlement in range, up from 58. The 1929 count falls by one because the old Abuja emirate seat belongs at Suleja, outside the federal capital's 25 km search radius. [Implementation plan and merged PRs](../../../../../superpowers/plans/2026-12-11-historical-metro-fixes.md) · [Original survey](../README.md) · [Evidence and limits by place](evidence.md)
 
 | Playable stop | Approaches with a settlement before | After |
 | --- | ---: | ---: |
@@ -22,9 +22,9 @@ This counts a region once when it has an eligible population district, occupied 
 
 ## Catalogue method
 
-The audit used the original 102 metros plus Moscow and St. Petersburg, splitting component approaches and including London at Bank. It compared the same 109 approaches at each of the 53 playable stops. Occupation names, dates, coordinates, district eligibility, mapped outlines, monuments, ports, walls and modern built-cell probes came from the game catalogues. In the row comparison, list order was ignored and site coordinates were rounded to eight decimal places to remove submillimetre trigonometric variation. The full archive retains the game coordinates. [Baseline catalogue](../catalogue.jsonl.gz) · [Game audit tool](../../../../../../crates/timefly_core/examples/metro_audit.rs)
+The audit used the original 102 metros plus Moscow and St. Petersburg, splitting component centres and including London at Bank. It compared the same 109 surveyed centres at each of the 53 playable stops. Occupation names, dates, coordinates, district eligibility, mapped outlines, monuments, ports, walls and modern built-cell probes came from the game catalogues. In the row comparison, list order was ignored and site coordinates were rounded to eight decimal places to remove submillimetre trigonometric variation. The full archive retains the game coordinates. [Baseline catalogue](../catalogue.jsonl.gz) · [Game audit tool](../../../../../../crates/timefly_core/examples/metro_audit.rs)
 
-The comparison found 53 changed rows across 23 approaches. Of those rows, 41 changed their site list, 13 their population records and three their port list. A row can change more than one field. Modern GHSL probe results matched throughout. Captions and the shape of a generated district are visible changes outside those catalogue counts. [Catalogue differences](catalogue-changes.csv)
+The comparison found 53 changed rows across 23 surveyed centres. Of those rows, 41 changed their site list, 13 their population records and three their port list. A row can change more than one field. Modern GHSL probe results matched throughout. Captions and the shape of a generated district are visible changes outside those catalogue counts. [Catalogue differences](catalogue-changes.csv)
 
 ## Flight comparisons
 

@@ -1,6 +1,6 @@
 # Evidence limits by place
 
-Read this alongside the [original 109-approach survey](../README.md). An occupied quarter in the model establishes a place to visit. Its area is an estimate unless the source measured it. A date ending a small-site record can mark the handover to the city population series or the end of the evidence window.
+Read this alongside the [original survey of the 109 centres](../README.md). An occupied quarter in the model establishes a place to visit. Its area is an estimate unless the source measured it. A date ending a small-site record can mark the handover to the city population series or the end of the evidence window.
 
 | Place | What the reconstruction supports |
 | --- | --- |
