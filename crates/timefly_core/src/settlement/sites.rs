@@ -908,7 +908,7 @@ pub struct WaterFit {
     kept_fields: Vec<super::FieldPatch>,
     masses: Vec<Building>,
     playgrounds: Vec<super::city::Playground>,
-    grounds: Vec<super::city::civic::Ground>,
+    grounds: Vec<super::city::CivicGround>,
 }
 
 impl WaterFit {
