@@ -146,6 +146,9 @@ pub struct Layout {
     pub masses: Vec<Building>,
     /// Its playgrounds' parks ([`super::city::playgrounds`]): a city district's, or a suburb's.
     pub playgrounds: Vec<super::city::Playground>,
+    /// Its civic lots' painted grounds ([`super::city::civic`]): a suburb's car parks,
+    /// forecourts and playing fields.
+    pub grounds: Vec<super::city::civic::Ground>,
 }
 
 /// A settlement's landing (site-local): the shore point where water a boat can lie in begins,

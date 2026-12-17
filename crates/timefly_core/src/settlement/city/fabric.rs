@@ -192,6 +192,12 @@ pub enum Surface {
     Sand = 9,
     /// A playground's rubber safety surface, poured or in tiles.
     Rubber = 10,
+    /// A car park's asphalt, its bays marked ([`super::civic`]).
+    Asphalt = 11,
+    /// A school's playing field: mown turf, a white line round it.
+    Pitch = 12,
+    /// Poured concrete: a filling station's forecourt, a school's playground.
+    Concrete = 13,
 }
 
 /// The year cobbled main streets give way to setts in Europe and its colonies (London's

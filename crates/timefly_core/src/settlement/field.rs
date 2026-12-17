@@ -284,6 +284,15 @@ impl SettlementField {
                 self.add_clearing(p.pad(), false, None);
             }
         }
+        // Its civic lots' car parks, forecourts and fields ([`super::city::civic`]): painted
+        // over the district, kept clear of trees.
+        for g in &layout.grounds {
+            if let Some(at) = carry.point(basis, g.rect.centre) {
+                let g = g.moved([at.0, at.1], carry.turn);
+                self.paved.push((g.rect, g.code()));
+                self.add_clearing(g.rect, false, None);
+            }
+        }
         self.add_farms(basis, carry, layout);
         for b in &layout.buildings {
             if let Some(b) = carry.building(basis, b) {

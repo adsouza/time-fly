@@ -8,7 +8,7 @@ use crate::geo::{geo_to_latlon, render_to_geo};
 
 macro_rules! designs {
     ($($name:ident),+ $(,)?) => {
-        #[derive(Debug, Copy, Clone, PartialEq, Eq)]
+        #[derive(Debug, Copy, Clone, PartialEq, Eq, Hash)]
         #[repr(u16)]
         pub enum Design { $($name),+ }
         impl Design {
@@ -86,6 +86,10 @@ designs!(
     Vimana,
     Factory,
     Brownstone,
+    StripMall,
+    School,
+    Chapel,
+    FuelStation,
 );
 
 impl Design {

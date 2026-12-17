@@ -8,6 +8,7 @@
 //! names re-exported here (review 3 F8); the architecture check refuses a path into a city
 //! module from outside it. The city reads the settlement's site model freely.
 
+pub mod civic;
 pub mod fabric;
 pub mod footprint;
 pub mod ghsl;
