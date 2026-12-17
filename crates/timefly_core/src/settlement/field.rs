@@ -238,6 +238,39 @@ impl SettlementField {
                 ..bounds
             });
         }
+        self.add_site_clearing(basis, carry, site, layout);
+        self.add_site_grounds(basis, carry, layout);
+        self.add_farms(basis, carry, layout);
+        for b in &layout.buildings {
+            if let Some(b) = carry.building(basis, b) {
+                self.add_building(b);
+            }
+        }
+        for p in &layout.paths {
+            let pts: Vec<[f64; 2]> = p
+                .points
+                .iter()
+                .filter_map(|&q| carry.point(basis, q).map(|(x, z)| [x, z]))
+                .collect();
+            for w in pts.windows(2) {
+                self.add_segment(Segment {
+                    a: w[0],
+                    b: w[1],
+                    half_m: p.width_m / 2.0,
+                });
+            }
+        }
+    }
+
+    /// Clears one site's ground of green (a village's round its houses, a skyline district's to
+    /// its edges, paved), carried onto the region's frame by `carry`.
+    fn add_site_clearing(
+        &mut self,
+        basis: &FrameBasis,
+        carry: &SiteCarry,
+        site: &Site,
+        layout: &Layout,
+    ) {
         // A city's districts clear no green round their houses: the roofscape and its
         // streets run on under them ([`super::city::fabric`]). A skyline district clears its
         // own ground out to its edges, turned with its grid.
@@ -289,6 +322,10 @@ impl SettlementField {
             };
             self.add_clearing(rect, !skyline, outline);
         }
+    }
+
+    /// Paints one site's playgrounds and civic grounds over its district, kept clear of trees.
+    fn add_site_grounds(&mut self, basis: &FrameBasis, carry: &SiteCarry, layout: &Layout) {
         // Its playgrounds' parks: the lawn and the play area painted over the district,
         // trees kept off the play area ([`super::city::playgrounds`]).
         for p in &layout.playgrounds {
@@ -305,26 +342,6 @@ impl SettlementField {
                 let g = g.moved([at.0, at.1], carry.turn);
                 self.paved.push((g.rect, g.code()));
                 self.add_clearing(g.rect, false, None);
-            }
-        }
-        self.add_farms(basis, carry, layout);
-        for b in &layout.buildings {
-            if let Some(b) = carry.building(basis, b) {
-                self.add_building(b);
-            }
-        }
-        for p in &layout.paths {
-            let pts: Vec<[f64; 2]> = p
-                .points
-                .iter()
-                .filter_map(|&q| carry.point(basis, q).map(|(x, z)| [x, z]))
-                .collect();
-            for w in pts.windows(2) {
-                self.add_segment(Segment {
-                    a: w[0],
-                    b: w[1],
-                    half_m: p.width_m / 2.0,
-                });
             }
         }
     }
