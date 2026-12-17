@@ -312,11 +312,11 @@ impl Builder {
     }
 }
 
-pub fn mesh(design: Design) -> Mesh {
+/// A suburb's civic lot's building (`civic`): a strip mall, a school, a chapel or a
+/// filling station.
+fn civic(design: Design, b: &mut Builder) {
     use Design::*;
-    let mut b = Builder::default();
     match design {
-        Brownstone => return super::brownstone(false),
         StripMall => {
             // A long low row of shops (`civic`): glazed shopfronts under a canopy along the
             // front (+z), a sign band over it, a flat roof.
@@ -366,6 +366,26 @@ pub fn mesh(design: Design) -> Mesh {
             }
             b.openings = Openings::None;
         }
+        _ => {}
+    }
+}
+
+/// A tiered tower's tiers, how much each shrinks and its roof (`Builder::tiers`).
+fn tiers(design: Design) -> (usize, f32, f32) {
+    match design {
+        Design::Pagoda => (5, 0.105, 0.22),
+        Design::Pavilion => (4, 0.066, 0.34),
+        Design::StonePagoda => (3, 0.18, 0.47),
+        _ => (6, 0.115, 0.18),
+    }
+}
+
+pub fn mesh(design: Design) -> Mesh {
+    use Design::*;
+    let mut b = Builder::default();
+    match design {
+        Brownstone => return super::brownstone(false),
+        StripMall | School | Chapel | FuelStation => civic(design, &mut b),
         Factory => {
             // Three northlight roof bays above a brick production hall. Each sloping
             // roof is a closed wedge, with a steep clerestory face along its high edge.
@@ -421,10 +441,10 @@ pub fn mesh(design: Design) -> Mesh {
                 b.block([s.centre[0], s.y[0], s.centre[1]], s.size(), Wall);
             }
         }
-        Pagoda => b.tiers(5, 0.105, 0.22),
-        Pavilion => b.tiers(4, 0.066, 0.34),
-        StonePagoda => b.tiers(3, 0.18, 0.47),
-        Meru => b.tiers(6, 0.115, 0.18),
+        Pagoda | Pavilion | StonePagoda | Meru => {
+            let (n, shrink, roof) = tiers(design);
+            b.tiers(n, shrink, roof);
+        }
         CastleKeep => {
             b.hip([1.; 2], [0.83; 2], 0., 0.29, Wall);
             for (y, w) in [(0.28, 0.96), (0.51, 0.76), (0.74, 0.56)] {
