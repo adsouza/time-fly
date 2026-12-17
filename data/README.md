@@ -521,12 +521,13 @@ Market held 4,081 buildings (3,772 bytes, SHA-256
 (2,896 bytes, SHA-256 `245913525393531569cbc548f8f006b6284e0c9cd8491db90a7e41b5fc78ff02`); a
 list of plan ids after the cache directory bakes only those.
 
-Manhattan's earlier eras (`eras` in the plan: `manhattan-1929.json`, standing 1900–1959, and
-`manhattan-1991.json`, 1960–1999) keep today's cells and scale their heights down to the
+Manhattan's earlier eras (`eras` in the plan: `manhattan-1929.json`, standing 1900–1939,
+`manhattan-1950.json`, 1940–1959, and `manhattan-1991.json`, 1960–1999) keep today's cells and scale their heights down to the
 buildings standing today that were built by the era's year, from [NYC Open
 Data](https://opendata.cityofnewyork.us)'s Building Footprints (dataset `5zhs-2jue`: construction
 year and roof height; NYC Open Data terms of use), held to the era's tallest (`cap_m`: the
-Woolworth Building's 241 m in 1929, the World Trade Center's 417 m in 1991). The dataset is read
+Woolworth Building's 241 m in 1929, the Empire State Building's 381 m in 1950, the World Trade
+Center's 417 m in 1991). The dataset is read
 as a CSV of `lat,lon,year,height_ft,area_sqft` (building centroids, 45,169 rows):
 
 ```sh
@@ -535,7 +536,12 @@ uv run --script packaging/bake_skyline_eras.py data/culture/skylines.json data/c
 
 The 1929 bake (34,647 buildings) had SHA-256
 `1d17fea48847f12a2e3459fcc2f24cab59bf423b4432b5c5aea3b6f35ae2f5da` and the 1991 bake (41,374)
-`5846fa00cb8c502f6a0911b67538566bea2b3f225b9cd9d6267ea98a99f88aeb`, each 75,723 bytes.
+`5846fa00cb8c502f6a0911b67538566bea2b3f225b9cd9d6267ea98a99f88aeb`, each 75,723 bytes. The 1950 bake (37,729 buildings; 2026-12-17, the
+dataset fetched from the `resource/5zhs-2jue.geojson` endpoint with
+`$where=starts_with(base_bbl,'1')`, centroids by shapely) had SHA-256
+`552127d3ae4741154784b50277b3354dd937e59f2e5a68e581e68c3472b7594a`; rebaking the 1929 and 1991
+eras from that download changes 14 and 15 of their 56,608 cells by one or two height steps (the survey's
+edits since), so they were kept.
 
 ## Harbour shores
 
