@@ -1,7 +1,8 @@
 # Airport data and limits
 
 The baked table is offline and covers three snapshots (1929, 1991 and the
-present); [Years between the stops](#years-between-the-stops) says how other
+present), plus 1950 rows for the few fields whose 1950 layout differs from the
+next stop's; [Years between the stops](#years-between-the-stops) says how other
 years are drawn from them. Each row is
 `[year, site ID, movements per operating day, strips]`. US land fields in 1929 also have a fifth column with estimated Ford Trimotor and Ryan M-1 shares. A strip gives latitude
 and longitude at both ends, width and elevation in metres, then a surface code
@@ -52,6 +53,30 @@ the same airports.csv and these inputs.
   had its new terminal by this stop. [Kai Tak](https://www.cad.gov.hk/english/kaitak.html)
   had early activity before scheduled services. Non-US rates and continued
   operation at sites carried over from 1926 are estimates.
+* **1950.** Only fields whose layout at the 1950 stop would otherwise be wrong
+  have rows. [Heathrow](https://en.wikipedia.org/wiki/History_of_Heathrow_Airport)
+  had its star of six runways round a central area that opened only in 1955.
+  The strips use the lengths in [Hansard, 11 May 1951](https://api.parliament.uk/historic-hansard/written-answers/1951/may/11/aerodrome-runways-length)
+  and the 1961 ones for matching (10L 9,300 ft, 10R 9,600 ft, 05R 7,700 ft,
+  15R 7,600 ft, 05L 6,300 ft, 15L 5,800 ft, unused by 1961 so inactive here),
+  headings 100°, 052° and 156° magnetic (about 90°, 42.5° and 146.5° true).
+  The 10 pair lies on today's 09L and 09R centre lines, ending at today's
+  eastern thresholds; each pair sits 695 m either side of the central area
+  (51.4713, −0.4540), centred on it, as a regular star would: an
+  approximation of the plan, not a survey. Widths are 61 m. The airport's
+  taxiways and terminals in the central area are drawn only from the 1991
+  layout on. [Northolt](https://en.wikipedia.org/wiki/RAF_Northolt) carried
+  London's European airlines from 1946 until Heathrow's central area opened
+  in 1954 (50,000 movements in 1952, 137 a day). [Willow Run](https://en.wikipedia.org/wiki/Willow_Run_Airport)
+  was Detroit's airport from 1946 until 1958–66 (209 weekday departures in
+  April 1957; 250 movements a day in 1950 is an estimate), and Detroit
+  Metropolitan and O'Hare are shown only from their airline years, 1958 and
+  1955 (`opened` in years.json). [Midway](https://en.wikipedia.org/wiki/Midway_International_Airport),
+  the world's busiest airport, had 3.2 million passengers in 1949; 440 a day
+  assumes about 20 passengers a movement. Midway (4), Willow Run (2), Le
+  Bourget (2), Los Angeles (2) and Atlanta (1) use that many longest modern
+  strips as proxies; Le Bourget's 90, Los Angeles' 150, Atlanta's 120 and
+  Heathrow's 100 a day are estimates.
 * **1991.** [UK CAA Table 6](https://www.caa.co.uk/Documents/Download/3087/6f7a65cc-848e-48bd-b5d6-b4daa56a3f9d/5917#page=21)
   gives annual air transport movements on PDF pages 21–22. [uk1991.json](uk1991.json)
   records 55 fixed-wing sites. Five lack usable runway geometry in this bake.
@@ -192,14 +217,16 @@ direction, dimensions and elevation are proxies.
 
 Regions only open at the slider's stops today, but the airports are keyed to
 the year so a new stop needs no airport work. At 1929, 1991 and the present
-the game draws exactly the rows of that stop, as before.
+the game draws exactly the rows of that stop, as before. At 1950 a site draws
+its 1950 rows where it has them, else the rows of the stops either side.
 
 * **Sites.** Rows with the same ID are one site. A 1929 field within about
   5 km of a later row is the same site; the later airport is its successor
   (Chicago Municipal becomes Midway, Denver Municipal becomes Stapleton, the
   three Barcelona fields become El Prat).
 * **Which row.** A site with rows at two stops shows the earlier row until the
-  midpoint (1960 between 1929 and 1991, 2009 between 1991 and the present) and
+  midpoint (1940 between 1929 and 1950, 1971 between 1950 and 1991, 1960
+  between 1929 and 1991, 2009 between 1991 and the present) and
   the later one from then on, so a layout comes from the nearest stop.
 * **Opening.** A site first seen in 1991 opens in the year
   [openings.json](openings.json) gives (from 1930, since the 1929 table does
@@ -212,11 +239,14 @@ the game draws exactly the rows of that stop, as before.
   rows as wikidata_after1991.csv in RAW (see the script). The `opened` table
   in years.json adds a few hand-checked years for sites the 1991 history list
   added. 1929 fields are shown from 1919, the first year of airline services.
+  A site first seen in 1950 opens in its `opened` or openings.json year (from
+  1930), else in 1940.
 * **Closing.** Kai Tak (1998), Stapleton (1995), Riem (1992), Tegel (2020),
   Coventry (2008) and Croydon (1959) close in their years (`closed` in
   years.json). A 1929 field with no successor and no closing year is shown
   until 1959; one with a later closing year (Tempelhof) only until 1990,
-  because the 1991 table does not list it.
+  because the 1991 table does not list it. A 1950 row with no 1991 row ends in
+  its closing year (Northolt 1954, Willow Run 1966), else in 1970.
 * **Traffic.** Between two stops of a site, movements move geometrically from
   one stop's rate to the other's as world airline departures grow (World Bank
   IS.AIR.DPRT for 1970 to 2019; earlier years and the trend to the present are

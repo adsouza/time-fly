@@ -28,6 +28,22 @@
   "VIDP": [
    1962,
    "Palam's civil terminal opened 1962"
+  ],
+  "KORD": [
+   1955,
+   "O'Hare (Orchard Field) opened to scheduled airlines in 1955; before that it was a military and cargo field"
+  ],
+  "KDTW": [
+   1958,
+   "airlines began moving from Willow Run to Detroit-Metropolitan in October 1958 (American first)"
+  ],
+  "EGWU": [
+   1946,
+   "Northolt carried civil airlines from 1946 while Heathrow was built"
+  ],
+  "KYIP": [
+   1946,
+   "Detroit's airlines moved from Detroit City Airport to Willow Run in 1946-47"
   ]
  },
  "closed": {
@@ -58,6 +74,14 @@
   "EGBE": [
    2008,
    "estimated: Coventry's scheduled passenger services ended in 2008"
+  ],
+  "EGWU": [
+   1954,
+   "civil flights at Northolt ceased when Heathrow's central area opened in 1954; RAF use since"
+  ],
+  "KYIP": [
+   1966,
+   "the last airlines left Willow Run for Detroit-Metropolitan in 1966"
   ]
  },
  "opened_after_1991": {

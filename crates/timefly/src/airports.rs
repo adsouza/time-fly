@@ -549,10 +549,10 @@ fn pavement(r: &Strip) -> Mesh {
         -0.045,
         0.,
         l + 80.,
-        if r.key == "EGLL" { 1540. } else { 315. },
+        if r.heathrow_central() { 1540. } else { 315. },
     );
     rect(&mut base, l / 2., 0., 0., l, w);
-    if r.key == "EGLL" && r.primary {
+    if r.heathrow_central() && r.primary {
         // The parallel strips enclose the old central area. T5 occupies
         // the western end only in the present layout.
         for z in [235., 1150., 1300.] {
@@ -709,7 +709,7 @@ fn stands(airport: &Airport, r: &Strip) -> Vec<Flight> {
             gear: 1.,
         });
     };
-    if r.key == "EGLL" {
+    if r.heathrow_central() {
         for (n, (x, z, w, d)) in aviation::heathrow_blocks(r.year).enumerate() {
             for j in -2..=2 {
                 let side = if (n as i32 + j) % 2 == 0 { 1. } else { -1. };
@@ -987,7 +987,7 @@ fn building_obstacles(r: &Strip, eye: DVec2, obstacles: &mut Vec<Obstacle>) {
             });
         }
     };
-    if r.key == "EGLL" {
+    if r.heathrow_central() {
         for (x, z, w, d) in aviation::heathrow_blocks(r.year) {
             block(x, z, w, 22., d);
         }

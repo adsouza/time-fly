@@ -26,6 +26,15 @@
       "SA": 1
     }
   },
+  "1950": {
+    "sites": 7,
+    "strips": 18,
+    "countries": 3,
+    "by_continent": {
+      "EU": 3,
+      "NA": 4
+    }
+  },
   "1991": {
     "sites": 1504,
     "strips": 1545,
