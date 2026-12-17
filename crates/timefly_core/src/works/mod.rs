@@ -182,13 +182,14 @@ pub use crate::landmarks::rects_overlap;
 pub use aviation::{Grounds as AirportGrounds, grounds as airport_grounds};
 
 /// Clears the crops and pasture off the region's trunk and hub airports' grounds
-/// ([`airport_grounds`]) in its inner land use, so no painted field or crop shows on airport
-/// land between the city's houses.
+/// ([`airport_grounds`]) and its grass-era airfields ([`aviation::fields`]) in its inner land
+/// use, so no painted field or crop shows on airport land between the city's houses.
 pub fn clear_airport_grounds(grid: &mut RegionGrid) {
     use crate::region::grid::{
         LANDUSE_CROPLAND, LANDUSE_PASTURE, decode_landuse_share, encode_landuse_share,
     };
-    let grounds = airport_grounds(&grid.spec);
+    let mut grounds = airport_grounds(&grid.spec);
+    grounds.extend(aviation::fields(&grid.spec));
     if grounds.is_empty() {
         return;
     }
@@ -225,7 +226,8 @@ fn bucket(p: DVec2) -> (i64, i64) {
 }
 
 impl Works {
-    /// The works of the region at its age: its airport strips and its landmarks.
+    /// The works of the region at its age: its airport strips, its grass-era airfields and its
+    /// landmarks.
     pub fn for_region(spec: &RegionSpec) -> Works {
         Works::for_region_with(spec, &[])
     }
@@ -242,6 +244,13 @@ impl Works {
             aviation::strips(spec)
                 .into_iter()
                 .map(Work::Strip)
+                .chain(aviation::fields(spec).into_iter().map(|g| {
+                    Work::Open(crate::landmarks::Area {
+                        centre: g.centre,
+                        axis: g.axis,
+                        half: g.half,
+                    })
+                }))
                 .chain(landmarks::for_region(spec).into_iter().map(Work::Landmark))
                 .chain(pieces.into_iter().map(Work::Wall))
                 .chain(
@@ -505,6 +514,49 @@ mod tests {
             let off = texel(local(&s, 24.9335, 67.1608));
             assert!(share(off, LANDUSE_CROPLAND).unwrap() > 0.3, "{year}");
         }
+    }
+
+    /// A grass-era airfield was one mown field round its strips (the 1950 render, 2026-12-17):
+    /// no house stood between Midway's four strips in its square mile, and wartime Heathrow's
+    /// star kept only its strips' own clearance, not the central area's 800 m.
+    #[test]
+    fn grass_era_airfields_are_one_open_field() {
+        let local = |s: &RegionSpec, lat: f64, lon: f64| {
+            let (x, z) = s
+                .frame()
+                .basis()
+                .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
+                .unwrap();
+            DVec2::new(x, z)
+        };
+        let midway = |year| spec(year, 41.7860, -87.7524);
+        let s = midway(1950);
+        let works = Works::for_region(&s);
+        // Two gaps between the arms, inside the square mile.
+        for (lat, lon) in [(41.7905, -87.7590), (41.7810, -87.7460)] {
+            let p = local(&s, lat, lon);
+            assert!(works.in_precinct(p.x, p.y), "{lat}, {lon}");
+        }
+        let out = local(&s, 41.7700, -87.7524);
+        assert!(!works.in_precinct(out.x, out.y));
+        // Today's Midway is a jet-age layout: its strips keep their own clearances only.
+        let today = midway(2026);
+        let p = local(&today, 41.7905, -87.7590);
+        assert!(!Works::for_region(&today).in_precinct(p.x, p.y));
+
+        let heathrow = |year| aviation::strips(&spec(year, 51.4713, -0.4540));
+        let star: Vec<_> = heathrow(1950)
+            .into_iter()
+            .filter(|r| r.key == "EGLL")
+            .collect();
+        assert!(!star.is_empty());
+        assert!(star.iter().all(|r| r.clearance() < 200.));
+        assert!(
+            heathrow(1991)
+                .iter()
+                .filter(|r| r.key == "EGLL")
+                .all(|r| r.clearance() == 800.)
+        );
     }
 
     #[test]
