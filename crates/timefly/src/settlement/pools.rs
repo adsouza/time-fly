@@ -339,6 +339,7 @@ pub(super) fn install_settlement_tiles(
                 occupied_slots: 0,
             },
         );
+        tiles.shown_revision += 1;
         tiles.dirty = true;
         tiles.draw_dirty |= n == 0;
         installed += 1;
@@ -489,7 +490,8 @@ pub(super) struct CapState {
     at: Option<DVec3>,
     generation: u64,
     warned: bool,
-    tiles: usize,
+    /// The shown tiles' revision ([`SettlementTiles::shown_revision`]) last ranked.
+    revision: u64,
     /// More building entities wait to be spawned ([`SLOTS_SPAWNED_PER_FRAME`]).
     pending: bool,
     /// Scratch lists kept between frames: the buildings' distances in each tier's band and the
@@ -499,6 +501,8 @@ pub(super) struct CapState {
     spawns: Vec<(bool, f32, SettlementTileKey, usize, bool)>,
     /// The warnings logged so far (tests).
     pub(super) warnings: u32,
+    /// The ranking passes made in this generation (tests).
+    pub(super) passes: u64,
     /// The block tier's cap rank (m) while it binds ([`fade_blocks_at_cap`]).
     pub(super) block_cap: Option<f32>,
 }
@@ -670,11 +674,12 @@ pub(super) fn apply_caps(
         };
     }
     let moved = state.at.is_none_or(|a| a.distance(camera) >= CAP_REFRESH_M);
-    if !moved && !state.pending && state.tiles == tiles.shown.len() && !tiles.is_changed() {
+    if !moved && !state.pending && state.revision == tiles.shown_revision {
         return;
     }
     state.at = Some(camera);
-    state.tiles = tiles.shown.len();
+    state.revision = tiles.shown_revision;
+    state.passes += 1;
     // The scratch lists live in the state, so a frame reuses the last one's memory (M5 Task 22).
     let mut full_d = std::mem::take(&mut state.full_d);
     let mut block_d = std::mem::take(&mut state.block_d);

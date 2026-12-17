@@ -554,6 +554,38 @@ fn caps_hold_and_warn_once() {
     assert_eq!(app.world().resource::<CapState>().warnings, 1);
 }
 
+/// The caps rank every building drawn, so they rank again only when a tile joins or leaves or
+/// the camera moves: not on every frame the streaming systems look at the tiles (each frame they
+/// run), which on the web's millisecond placement re-ranked a whole region thousands of times
+/// while it streamed in (`world_consistency`'s farmland world took minutes).
+#[test]
+fn caps_rank_again_only_when_the_tiles_or_the_camera_change() {
+    let grid = plain();
+    let mut app = app(unbounded());
+    look_from(&mut app, &grid, 0.0, 0.0);
+    settle(&mut app, 60);
+    // Every wanted building spawned: the caps' last pass left nothing pending.
+    for _ in 0..10 {
+        app.update();
+    }
+    let passes = app.world().resource::<CapState>().passes;
+    assert!(passes > 0);
+    for _ in 0..30 {
+        app.update();
+    }
+    assert_eq!(
+        app.world().resource::<CapState>().passes,
+        passes,
+        "a still camera"
+    );
+    look_from(&mut app, &grid, super::pools::CAP_REFRESH_M + 1.0, 0.0);
+    app.update();
+    assert!(
+        app.world().resource::<CapState>().passes > passes,
+        "a camera moved past the refresh distance"
+    );
+}
+
 #[test]
 fn leaving_the_region_despawns_every_building() {
     let grid = plain();
