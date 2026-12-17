@@ -36,6 +36,11 @@ const RIGA: f64 = date(1921, 3, 18);
 const SOVIET_INVASION: f64 = date(1939, 9, 17);
 /// The Soviet Union was founded.
 const USSR: f64 = date(1922, 12, 29);
+/// Israel's south Lebanon security zone.
+const LEBANON_ZONE: &[Rule] = &[
+    ("French", date(1920, 9, 1), date(1943, 11, 22)),
+    ("Israeli", date(1985, 6, 10), date(2000, 5, 24)),
+];
 /// Independence days.
 const FINLAND_FREE: f64 = date(1917, 12, 6);
 const LATVIA_FREE: f64 = date(1918, 11, 18);
@@ -748,6 +753,12 @@ const COLONIES: &[Colony] = &[
         ALL,
         &[("French", date(1920, 7, 24), date(1939, 7, 23))],
     ),
+    // Israel's security zone in the south, from the 1985 withdrawal to the
+    // pull-out of May 2000: the Naqoura strip, Bint Jbeil and Marjayoun, and
+    // Jezzine.
+    ("Lebanon", [35.1, 33.05, 35.35, 33.2], LEBANON_ZONE),
+    ("Lebanon", [35.35, 33.05, 35.85, 33.45], LEBANON_ZONE),
+    ("Lebanon", [35.5, 33.45, 35.7, 33.6], LEBANON_ZONE),
     (
         "Lebanon",
         ALL,
@@ -762,6 +773,213 @@ const COLONIES: &[Colony] = &[
         "Jordan",
         ALL,
         &[("British", date(1921, 4, 11), date(1946, 5, 25))],
+    ),
+    // Russian and then Soviet rule in the Caucasus: Kartli-Kakheti annexed
+    // in 1801, Imereti in 1810, Abkhazia in 1864 and Adjara in 1878; Erivan
+    // and Nakhchivan by the Treaty of Turkmenchay; Baku in 1806. The Red
+    // Army ended the three republics in 1920 and 1921; each declared
+    // independence again in 1991.
+    (
+        "Georgia",
+        [41.5, 41.3, 42.6, 41.9],
+        &[
+            ("Russian", date(1878, 8, 25), date(1918, 5, 26)),
+            ("Soviet", date(1921, 3, 19), date(1991, 4, 9)),
+        ],
+    ),
+    (
+        "Georgia",
+        [40., 42.4, 42.2, 43.6],
+        &[
+            ("Russian", y(1864), date(1918, 5, 26)),
+            ("Soviet", date(1921, 3, 4), date(1991, 4, 9)),
+        ],
+    ),
+    (
+        "Georgia",
+        [41.5, 41.9, 43.6, 43.],
+        &[
+            ("Russian", y(1810), date(1918, 5, 26)),
+            ("Soviet", date(1921, 3, 10), date(1991, 4, 9)),
+        ],
+    ),
+    (
+        "Georgia",
+        ALL,
+        &[
+            ("Russian", date(1801, 9, 12), date(1918, 5, 26)),
+            ("Soviet", date(1921, 2, 25), date(1991, 4, 9)),
+        ],
+    ),
+    (
+        "Armenia",
+        ALL,
+        &[
+            ("Russian", date(1828, 2, 22), date(1918, 5, 28)),
+            ("Soviet", date(1920, 12, 2), date(1991, 9, 21)),
+        ],
+    ),
+    (
+        "Azerbaijan",
+        [44.7, 38.8, 46.7, 39.8],
+        &[
+            ("Russian", date(1828, 2, 22), date(1918, 5, 28)),
+            ("Soviet", date(1920, 7, 28), date(1991, 10, 18)),
+        ],
+    ),
+    (
+        "Azerbaijan",
+        ALL,
+        &[
+            ("Russian", date(1806, 10, 3), date(1918, 5, 28)),
+            ("Soviet", date(1920, 4, 28), date(1991, 10, 18)),
+        ],
+    ),
+    // The Kazakh steppe from the abolition of the khans (the Middle Zhuz in
+    // 1822, the Junior in 1824, the Senior in 1848) and the Syr Darya forts
+    // taken from Kokand in 1864; Turkestan from the fall of Tashkent (1865),
+    // Samarkand (1868), Kokand (1876) and Geok Tepe (1881). Khiva and
+    // Bukhara kept their rulers under Russian protection until the Red Army
+    // took them in 1920. Soviet from the Union treaty to independence.
+    (
+        "Kazakhstan",
+        [65.5, 40.5, 71.5, 44.2],
+        &[
+            ("Russian", date(1864, 9, 22), USSR),
+            ("Soviet", USSR, date(1991, 12, 16)),
+        ],
+    ),
+    (
+        "Kazakhstan",
+        [74., 42., 85.5, 46.5],
+        &[
+            ("Russian", y(1848), USSR),
+            ("Soviet", USSR, date(1991, 12, 16)),
+        ],
+    ),
+    (
+        "Kazakhstan",
+        [46.5, 40.5, 61., 52.],
+        &[
+            ("Russian", y(1824), USSR),
+            ("Soviet", USSR, date(1991, 12, 16)),
+        ],
+    ),
+    (
+        "Kazakhstan",
+        ALL,
+        &[
+            ("Russian", date(1822, 7, 22), USSR),
+            ("Soviet", USSR, date(1991, 12, 16)),
+        ],
+    ),
+    (
+        "Uzbekistan",
+        [55.9, 40.6, 62.3, 45.6],
+        &[("Soviet", date(1920, 2, 2), date(1991, 8, 31))],
+    ),
+    (
+        "Uzbekistan",
+        [68.5, 40.4, 71., 42.],
+        &[
+            ("Russian", date(1865, 6, 29), USSR),
+            ("Soviet", USSR, date(1991, 8, 31)),
+        ],
+    ),
+    (
+        "Uzbekistan",
+        [65.5, 39., 68.3, 40.2],
+        &[
+            ("Russian", date(1868, 5, 14), USSR),
+            ("Soviet", USSR, date(1991, 8, 31)),
+        ],
+    ),
+    (
+        "Uzbekistan",
+        [70.5, 40., 73.2, 41.6],
+        &[
+            ("Russian", date(1876, 2, 19), USSR),
+            ("Soviet", USSR, date(1991, 8, 31)),
+        ],
+    ),
+    (
+        "Uzbekistan",
+        ALL,
+        &[("Soviet", date(1920, 9, 2), date(1991, 8, 31))],
+    ),
+    (
+        "Turkmenistan",
+        [52.5, 39., 54.5, 41.],
+        &[
+            ("Russian", y(1869), USSR),
+            ("Soviet", USSR, date(1991, 10, 27)),
+        ],
+    ),
+    (
+        "Turkmenistan",
+        [57.5, 40.8, 61.5, 42.8],
+        &[("Soviet", date(1920, 2, 2), date(1991, 10, 27))],
+    ),
+    (
+        "Turkmenistan",
+        [60.5, 35.5, 64.5, 38.8],
+        &[
+            ("Russian", date(1884, 1, 31), USSR),
+            ("Soviet", USSR, date(1991, 10, 27)),
+        ],
+    ),
+    (
+        "Turkmenistan",
+        ALL,
+        &[
+            ("Russian", date(1881, 1, 24), USSR),
+            ("Soviet", USSR, date(1991, 10, 27)),
+        ],
+    ),
+    (
+        "Kyrgyzstan",
+        [73., 42.2, 76.5, 43.3],
+        &[
+            ("Russian", y(1862), USSR),
+            ("Soviet", USSR, date(1991, 8, 31)),
+        ],
+    ),
+    (
+        "Kyrgyzstan",
+        [76.5, 41.5, 80.3, 43.3],
+        &[
+            ("Russian", y(1855), USSR),
+            ("Soviet", USSR, date(1991, 8, 31)),
+        ],
+    ),
+    (
+        "Kyrgyzstan",
+        ALL,
+        &[
+            ("Russian", date(1876, 2, 19), USSR),
+            ("Soviet", USSR, date(1991, 8, 31)),
+        ],
+    ),
+    (
+        "Tajikistan",
+        [68.5, 39.8, 71., 41.1],
+        &[
+            ("Russian", date(1866, 5, 24), USSR),
+            ("Soviet", USSR, date(1991, 9, 9)),
+        ],
+    ),
+    (
+        "Tajikistan",
+        [70., 36.6, 75.2, 39.5],
+        &[
+            ("Russian", date(1895, 3, 11), USSR),
+            ("Soviet", USSR, date(1991, 9, 9)),
+        ],
+    ),
+    (
+        "Tajikistan",
+        ALL,
+        &[("Soviet", date(1920, 9, 2), date(1991, 9, 9))],
     ),
     // Aden from its capture; the western protectorate from 1872 and the
     // Hadhramaut from the Qu'aiti treaty of 1888. Sana'a, Ta'izz and Marib
@@ -784,9 +1002,37 @@ const COLONIES: &[Colony] = &[
     (
         "Kuwait",
         ALL,
-        &[("British", date(1899, 1, 23), date(1961, 6, 19))],
+        &[
+            ("British", date(1899, 1, 23), date(1961, 6, 19)),
+            ("Iraqi", date(1990, 8, 2), date(1991, 2, 26)),
+        ],
     ),
-    ("Bahrain", ALL, &[("British", y(1861), date(1971, 8, 15))]),
+    // Portuguese Bahrain from the conquest of 1521 until Persia took it in
+    // 1602; Hormuz from Albuquerque's second siege to the Anglo-Persian
+    // capture; Muscat and Sohar until the Ya'rubid imams retook them.
+    (
+        "Bahrain",
+        ALL,
+        &[
+            ("Portuguese", y(1521), y(1602)),
+            ("British", y(1861), date(1971, 8, 15)),
+        ],
+    ),
+    (
+        "Iran",
+        [56.2, 26.9, 56.6, 27.2],
+        &[("Portuguese", y(1515), date(1622, 5, 3))],
+    ),
+    (
+        "Oman",
+        [58.2, 23.3, 59., 23.8],
+        &[("Portuguese", y(1507), date(1650, 1, 26))],
+    ),
+    (
+        "Oman",
+        [56.5, 24.2, 56.9, 24.5],
+        &[("Portuguese", y(1507), y(1643))],
+    ),
     (
         "Qatar",
         ALL,
@@ -1117,6 +1363,16 @@ const COLONIES: &[Colony] = &[
         "Cambodia",
         ALL,
         &[("French", date(1863, 8, 11), date(1953, 11, 9))],
+    ),
+    // Siam sacked Vientiane in 1828 and ruled it directly until the
+    // Franco-Siamese treaty; Luang Phrabang and Champasak kept their kings.
+    (
+        "Laos",
+        [101., 15., 105., 19.3],
+        &[
+            ("Siamese", y(1828), date(1893, 10, 3)),
+            ("French", date(1893, 10, 3), date(1953, 10, 22)),
+        ],
     ),
     (
         "Laos",
@@ -1577,6 +1833,16 @@ const FIRM: &[&str] = &[
     "Vietnam",
     "Laos",
     "Cambodia",
+    "Lebanon",
+    "Georgia",
+    "Armenia",
+    "Azerbaijan",
+    "Kazakhstan",
+    "Uzbekistan",
+    "Turkmenistan",
+    "Kyrgyzstan",
+    "Tajikistan",
+    "Oman",
 ];
 
 /// Words that mark a colonial administration in the survey's names.
@@ -1671,6 +1937,7 @@ const METROPOLES: &[&str] = &[
     "Poland",
     "Republic of Venice",
     "Italy",
+    "Rattanakosin Kingdom Mandala",
 ];
 
 fn replaced(label: &str, power: &str) -> bool {
@@ -1722,7 +1989,11 @@ pub(super) fn with_power<'a>(
     if labels.is_empty() {
         labels.extend(
             country
-                .and_then(|c| super::isles::own_name(c, year).or_else(|| super::parts::own_name(c)))
+                .and_then(|c| {
+                    super::isles::own_name(c, year)
+                        .or_else(|| super::parts::own_name(c))
+                        .or_else(|| super::asia::own_name(c, year))
+                })
                 .map(str::to_owned),
         );
     }

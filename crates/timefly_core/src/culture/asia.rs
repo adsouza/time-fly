@@ -1,11 +1,14 @@
 //! Survey fixes in Asia, found by the occupation survey of 17 December 2026:
 //! states for lines the survey leaves blank (Konbaung Burma, Mrauk-U, Ahom
-//! Assam, the Lao kingdoms, Nepal, Kandy, Kotte, Jaffna, Aceh, the Yemeni imams and
-//! present-day Mongolia), names the survey gives too late or too widely
-//! (the State of Vietnam under the French, Hyderabad after its annexation,
-//! Netherlands New Guinea, Aceh before the Dutch), and the Ming
-//! claim the survey draws south of the Himalaya. Dates and sources in
-//! data/culture/political/README.md.
+//! Assam, the Lao kingdoms, Nepal, Kandy, Kotte, Jaffna, Aceh, the Yemeni imams,
+//! Abkhazia, Imereti, Kokand and present-day Mongolia), names the survey gives too
+//! late or too widely (the State of Vietnam under the French, Hyderabad after
+//! its annexation, Netherlands New Guinea, Aceh before the Dutch, Bahrain's
+//! sheikhs, Kokand's Pishpek, Israel in Lebanon), claims it draws where they
+//! never ruled (the Ming south of the Himalaya, the Qing on the Kazakh and
+//! Kyrgyz steppe after Russia took it, the Ottomans in Bahrain), and the
+//! peoples' own names under Russian and Soviet rule in the Caucasus and
+//! Central Asia. Dates and sources in data/culture/political/README.md.
 
 mod outlines;
 
@@ -80,6 +83,18 @@ const BLANKS: &[Blank] = &[
         date(1918, 11, 1),
         date(1962, 9, 26),
     ),
+    // Abkhazia's princes under Russian protection until Russia abolished
+    // the principality; Kokand's Tashkent and Syr Darya towns until the
+    // fall of Tashkent.
+    (
+        "Principality of Abkhazia",
+        &[ABKHAZIA],
+        date(1810, 2, 17),
+        1864.,
+    ),
+    ("Khanate of Kokand", &[KOKAND], 1809., date(1865, 6, 29)),
+    // Imereti from the split of Georgia until Russia deposed Solomon II.
+    ("Kingdom of Imereti", &[IMERETI], 1490., date(1810, 2, 20)),
 ];
 
 /// A survey name that holds too long or reaches too far: the name, what it
@@ -91,6 +106,10 @@ const ALL: [f64; 4] = [-180., -90., 180., 90.];
 const NEW_GUINEA: [f64; 4] = [130.9, -9.2, 141.1, 0.5];
 /// Aceh.
 const ACEH: [f64; 4] = [94.9, 2.2, 98.3, 6.1];
+/// Bahrain's islands.
+const BAHRAIN: [f64; 4] = [50.3, 25.5, 50.9, 26.4];
+/// The Chüy valley round Pishpek (Bishkek).
+const CHUY: [f64; 4] = [73., 42.2, 76.5, 43.3];
 
 /// India annexed Hyderabad on 18 September 1948 and became a republic on
 /// 26 January 1950; the survey keeps the princely state through 1950. The
@@ -135,16 +154,51 @@ const RENAMED: &[Renamed] = &[
         1496.,
         date(1874, 1, 24),
     ),
+    // Persia took Bahrain from the Portuguese in 1602 and the Al Khalifa
+    // took it from Persia's governor in 1783; the Ottomans never held it. Kokand built Pishpek in 1825 and held the
+    // Chüy valley until Russia took the fort in 1862.
+    (
+        "Ottoman Empire",
+        "Persia",
+        BAHRAIN,
+        1602.,
+        date(1783, 7, 28),
+    ),
+    (
+        "Ottoman Empire",
+        "Sheikhdom of Bahrain",
+        BAHRAIN,
+        date(1783, 7, 28),
+        f64::INFINITY,
+    ),
+    ("Qing", "Khanate of Kokand", CHUY, 1825., 1862.),
 ];
 
-/// South of the Himalaya, where the survey's Great Ming reaches but the
-/// Ming never ruled: Nepal, Sikkim, Bhutan, Assam and its hills.
-const NOT_MING: &[[f64; 4]] = &[[80., 26.3, 88.2, 30.5], [88., 24., 96.2, 28.3]];
+/// The survey draws Israel over all of Lebanon from the 1982 invasion until
+/// the withdrawal of May 2000; after 1985 Israel held only the south.
+const ISRAEL_IN_LEBANON: (f64, f64) = (date(1982, 6, 6), date(2000, 5, 24));
+
+/// A claim the survey draws where the claimant did not rule: the name,
+/// where, and from when until when.
+type Dropped = (&'static str, [f64; 4], f64, f64);
+
+/// The Ming south of the Himalaya (Nepal, Sikkim, Bhutan, Assam and its
+/// hills); the Qing on the steppe Russia took (Semirechye from 1848,
+/// Issyk-Kul from 1855, the Chüy valley from 1862); and the Ottomans in
+/// Bahrain before the Persians.
+const DROPPED: &[Dropped] = &[
+    ("Great Ming", [80., 26.3, 88.2, 30.5], 1368., 1644.),
+    ("Great Ming", [88., 24., 96.2, 28.3], 1368., 1644.),
+    ("Qing", [74., 42.9, 80.2, 46.5], 1848., f64::INFINITY),
+    ("Qing", [76.5, 41.9, 79.6, 43.3], 1855., f64::INFINITY),
+    ("Qing", CHUY, 1862., f64::INFINITY),
+    ("Ottoman Empire", BAHRAIN, 1500., 1602.),
+];
 
 pub(super) fn fill(labels: Vec<String>, (lon, lat, year): (f64, f64, f64)) -> Vec<String> {
     let labels: Vec<String> = labels
         .into_iter()
-        .filter(|l| l != "Great Ming" || !NOT_MING.iter().any(|b| within(*b, lon, lat)))
+        .filter(|l| !dropped(l, (lon, lat, year)))
         .map(|l| renamed(l, (lon, lat, year)))
         .collect();
     if !labels.is_empty() {
@@ -163,13 +217,79 @@ fn within([w, s, e, n]: [f64; 4], lon: f64, lat: f64) -> bool {
     w <= lon && lon <= e && s <= lat && lat <= n
 }
 
+fn dropped(label: &str, (lon, lat, year): (f64, f64, f64)) -> bool {
+    DROPPED.iter().any(|(name, area, from, until)| {
+        *name == label && *from <= year && year < *until && within(*area, lon, lat)
+    })
+}
+
 fn renamed(label: String, (lon, lat, year): (f64, f64, f64)) -> String {
+    let (start, end) = ISRAEL_IN_LEBANON;
+    if label == "Israel" && start <= year && year < end && inside(LEBANON, lon, lat) {
+        return "Lebanon".to_owned();
+    }
     RENAMED
         .iter()
         .find(|(from, _, area, start, end)| {
             *from == label && *start <= year && year < *end && within(*area, lon, lat)
         })
         .map_or(label, |(_, to, ..)| (*to).to_owned())
+}
+
+/// The name a land Russia and then the Soviet Union held reads under the
+/// occupation, when the survey names only the Russian or Soviet state:
+/// the Caucasus Viceroyalty, the Kazakh and Kyrgyz lands, then each
+/// people's republic by its name of the day. Vientiane under Siam, and
+/// Bahrain under the Portuguese.
+pub(super) fn own_name(country: &str, year: f64) -> Option<&'static str> {
+    let names: &[(f64, &'static str)] = match country {
+        "Georgia" => &[
+            (1844., "Caucasus Viceroyalty"),
+            (1883., ""),
+            (date(1936, 12, 5), "Georgian SSR"),
+            (date(1990, 11, 14), "Republic of Georgia"),
+        ],
+        "Armenia" => &[
+            (1844., "Caucasus Viceroyalty"),
+            (1883., ""),
+            (date(1936, 12, 5), "Armenian SSR"),
+            (date(1990, 8, 23), "Republic of Armenia"),
+        ],
+        "Azerbaijan" => &[
+            (1844., "Caucasus Viceroyalty"),
+            (1883., ""),
+            (date(1936, 12, 5), "Azerbaijan SSR"),
+        ],
+        "Kazakhstan" => &[
+            (0., "Kazakh lands"),
+            (date(1920, 8, 26), "Kirghiz ASSR"),
+            (date(1925, 4, 19), "Kazak ASSR"),
+            (date(1936, 12, 5), "Kazakh SSR"),
+        ],
+        "Uzbekistan" => &[(0., ""), (date(1924, 10, 27), "Uzbek SSR")],
+        "Turkmenistan" => &[(0., ""), (date(1924, 10, 27), "Turkmen SSR")],
+        "Kyrgyzstan" => &[
+            (0., "Kyrgyz lands"),
+            (date(1924, 10, 14), "Kara-Kirghiz AO"),
+            (date(1926, 2, 1), "Kirghiz ASSR"),
+            (date(1936, 12, 5), "Kirghiz SSR"),
+            (date(1990, 12, 15), "Republic of Kyrgyzstan"),
+        ],
+        "Tajikistan" => &[
+            (0., ""),
+            (date(1924, 10, 14), "Tajik ASSR"),
+            (date(1929, 10, 16), "Tajik SSR"),
+        ],
+        "Laos" => &[(1828., "Vientiane"), (date(1893, 10, 3), "")],
+        "Bahrain" => &[(0., "Bahrain")],
+        _ => return None,
+    };
+    names
+        .iter()
+        .rev()
+        .find(|(from, _)| *from <= year)
+        .map(|(_, name)| *name)
+        .filter(|name| !name.is_empty())
 }
 
 #[cfg(test)]

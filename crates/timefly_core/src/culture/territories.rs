@@ -1861,6 +1861,76 @@ mod tests {
     }
 
     #[test]
+    fn russian_and_soviet_rule_ends_with_independence_in_the_caucasus_and_turkestan() {
+        for (point, year, expected) in [
+            (
+                (44.79, 41.72),
+                1857.,
+                "Caucasus Viceroyalty · Russian occupation",
+            ),
+            (
+                (44.79, 41.72),
+                1929.,
+                "Transcaucasian SFSR · Soviet occupation",
+            ),
+            (
+                (44.79, 41.72),
+                1991.,
+                "Republic of Georgia · Soviet occupation",
+            ),
+            ((44.79, 41.72), 2026., "Georgia"),
+            ((41., 43.), 1857., "Principality of Abkhazia"),
+            ((42.7, 42.27), 1776., "Kingdom of Imereti"),
+            ((44.51, 40.18), 1950., "Armenian SSR · Soviet occupation"),
+            ((49.87, 40.41), 1991., "Azerbaijan SSR · Soviet occupation"),
+            ((71.45, 51.17), 1857., "Kazakh lands · Russian occupation"),
+            ((76.95, 43.24), 1857., "Kazakh lands · Russian occupation"),
+            ((71.45, 51.17), 1929., "Kazak ASSR · Soviet occupation"),
+            ((69.24, 41.3), 1857., "Khanate of Kokand"),
+            ((69.24, 41.3), 1950., "Uzbek SSR · Soviet occupation"),
+            ((64.42, 39.77), 1857., "Emirate of Bukhara"),
+            ((58.38, 37.95), 1929., "Turkmen SSR · Soviet occupation"),
+            ((74.59, 42.87), 1857., "Khanate of Kokand"),
+            (
+                (74.59, 42.87),
+                1991.,
+                "Republic of Kyrgyzstan · Soviet occupation",
+            ),
+            ((68.78, 38.56), 1929., "Tajik ASSR · Soviet occupation"),
+            ((69.24, 41.3), 2026., "Uzbekistan"),
+        ] {
+            assert_eq!(at(point, year, false), expected, "{point:?} {year}");
+        }
+    }
+
+    #[test]
+    fn ended_conquests_read_occupation_at_their_stops() {
+        for (point, year, expected) in [
+            ((102.63, 17.97), 1857., "Vientiane · Siamese occupation"),
+            ((102.13, 19.89), 1857., "Rattanakosin Kingdom Mandala"),
+            ((50.58, 26.22), 1526., "Bahrain · Portuguese occupation"),
+            ((50.58, 26.22), 1776., "Persia"),
+            ((50.58, 26.22), 1857., "Sheikhdom of Bahrain"),
+            (
+                (56.46, 27.1),
+                1526.,
+                "Portuguese India · Portuguese occupation",
+            ),
+            ((47.98, 29.37), 1991., "Kuwait · Iraqi occupation"),
+            ((47.98, 29.37), 2026., "Kuwait"),
+            ((35.43, 33.12), 1991., "Lebanon · Israeli occupation"),
+            ((35.2, 33.27), 1991., "Lebanon"),
+            (
+                (34.4668, 31.5017),
+                1950.,
+                "All-Palestine Government · Egyptian occupation",
+            ),
+        ] {
+            assert_eq!(at(point, year, false), expected, "{point:?} {year}");
+        }
+    }
+
+    #[test]
     fn naples_sardinia_venice_gibraltar_and_south_tyrol_read_their_occupiers() {
         for (point, year, expected) in [
             (
