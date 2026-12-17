@@ -545,6 +545,23 @@ Tony, 16 December 2026: every colony, worldwide, reads **<power> occupation** un
 - **Ends.** Independence ends the line: the transfers of power and declarations most countries date it by, from the US State Department's [country histories](https://history.state.gov/countries). Latin America ends at each country's liberation (Argentina at the May Revolution, 1810; Peru at the declaration in Lima, 1821; Brazil 1822); Indonesia when the Netherlands recognised it (27 December 1949); South Africa at the first democratic election (27 April 1994), Zimbabwe in 1980 (**Rhodesian occupation since 1965 (British since 1890)** after UDI) and Namibia in 1990. Japan's Taiwan (1895), Korea (1910), Karafuto (1905), the Kwantung Leased Territory (1905) and Manchukuo (1931) end in 1945; Japanese wartime occupations of Burma, Malaya, Singapore, the Dutch East Indies, the Philippines, Hong Kong and Timor sit between the colonial runs. US rule in the Philippines (1898–1946), Cuba (1898–1902), Haiti (1915–34) and the Dominican Republic (1916–24) reads **US occupation**.
 - **Scope.** The princely state of Jammu and Kashmir keeps its regional lines. Today's dependencies (French overseas territories, Gibraltar, the Falklands) and the post-war occupations of Germany and Japan are not in the table. Start dates are conventional and box-wide: the first lasting colony or conquest (Algeria 5 July 1830, Bengal at Plassey 1757, Lower Burma 1852, Cochinchina 1862, Tonkin 1883).
 
+### Wales and Ireland
+
+Tony, 17 December 2026: England's conquests in the British Isles read occupation by the same rules as Siberia and the United States, land taken by war and still held reads occupation, a union agreed by treaty or by vote does not. The rules sit in the [colony table](../../../crates/timefly_core/src/culture/colonies.rs); [isles.rs](../../../crates/timefly_core/src/culture/isles.rs) draws the parts the survey's present-day countries do not tell apart. England's and Britain's own names (*Kingdom of England*, *Kingdom of Great Britain*, *United Kingdom of Great Britain and Ireland*, *United Kingdom*) give way to the occupier; where nothing else is left the line names the land (**Wales**, **Ireland**, **Northern Ireland** from 3 May 1921).
+
+| Where | Occupied | Ends | Line at the stops |
+| --- | --- | --- | --- |
+| Wales | 22 June 1283, Dafydd ap Gruffudd's capture ending Edward I's conquest | not ended | **Caernarvonshire · English occupation since 1283** (1526); **Wales · British occupation since 1707 (English since 1283)** (Present) |
+| The Pale (Dublin to Dalkey, Naas, Kilcullen, Trim, Kells, Ardee and Dundalk) | 17 October 1171, Henry II's landing | 6 December 1922, the Irish Free State | **County Dublin · English occupation since 1171** (1526) |
+| The rest of Ireland | 30 March 1603, the Treaty of Mellifont ending the Nine Years' War | 6 December 1922 | **County Galway · Kingdom of Ireland · British occupation since 1707 (English since 1603)** (1776) |
+| Northern Ireland | 30 March 1603 | 22 May 1998, the referendum on the Good Friday Agreement, which made its status rest on a vote (Northern Ireland Act 1998, s. 1) | **Northern Ireland · British occupation since 1707 (English since 1603)** (1991); **Northern Ireland · United Kingdom** (Present) |
+
+English becomes British on 1 May 1707, when the Acts of Union with Scotland took effect. Scotland joined by that treaty and voted to stay in 2014, so it reads no occupation. The Isle of Man keeps its own line.
+
+Where the survey names no state the line is filled: Ireland's provinces (**Ulster**, **Connacht**, **Munster**, **Leinster**) from 600 until 1603, the **Kingdom of England** from Æthelstan's kingdom of 927 and the **Kingdom of Scotland** from the battle of Carham (1018) until the union. The survey's **Kingdom of Norway** over Norse Dublin is dropped: Norway never held it. The culture line's England outline leaves out Wales.
+
+Sources: R. R. Davies, *The Age of Conquest: Wales 1063–1415* (Oxford, 2000); J. Lydon, *The Lordship of Ireland in the Middle Ages* (2nd ed., Dublin, 2003); S. G. Ellis, *Ireland in the Age of the Tudors, 1447–1603* (London, 1998); [Union with Scotland Act 1706](https://www.legislation.gov.uk/aep/Ann/6/11); [Irish Free State Constitution Act 1922](https://www.legislation.gov.uk/ukpga/Geo5/13/1); [Northern Ireland Act 1998, section 1](https://www.legislation.gov.uk/ukpga/1998/47/section/1).
+
 ### Empires' conquests
 
 Tony, 16 December 2026 ("every conquest, every era"): every land an empire conquered reads **<empire> occupation since <year>** from the conquest until the empire's rule there ended, in every era. The empire's homeland never reads occupation, as Moscow and European Russia do not in the Siberian lines.
