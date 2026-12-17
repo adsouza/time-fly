@@ -210,7 +210,7 @@ pub(super) fn layout(plan: u16, ij: [i32; 2], year: CalendarYear, centre: Render
         footprint.centre = [u, v];
         footprint.yaw += (v - n).atan2(e - u);
         out.buildings
-            .push(mapped_building(footprint, b.height as f32));
+            .push(dated_building(footprint, b.height as f32, b.start));
     }
     out
 }
@@ -222,6 +222,13 @@ mod tests {
     // Go through site enumeration and the shared layout entry point so the dates, projection,
     // district boundaries and metre-scale heights are all checked as the renderer sees them.
     fn nearby(lat: f64, lon: f64, year: i32, radius: f64) -> Vec<f32> {
+        nearby_buildings(lat, lon, year, radius)
+            .iter()
+            .map(|b| b.height_m)
+            .collect()
+    }
+
+    fn nearby_buildings(lat: f64, lon: f64, year: i32, radius: f64) -> Vec<Building> {
         let centre = geo_to_render(latlon_to_geo(lat, lon));
         let basis = RegionFrame { center: centre }.basis();
         let tile = TileRect {
@@ -246,7 +253,7 @@ mod tests {
                 let [x, z] = b.footprint.centre;
                 let (x, z) = basis.dir_to_local(local.local_to_dir(x, z)).unwrap();
                 if x.hypot(z) <= radius {
-                    heights.push(b.height_m);
+                    heights.push(b);
                 }
             }
         }
@@ -331,6 +338,26 @@ mod tests {
         // No dated tower stood in London or Paris at 1950.
         assert!(nearby(51.5145, -0.105, 1950, 800.).is_empty());
         assert!(nearby(48.8919, 2.2437, 1950, 800.).is_empty());
+    }
+
+    /// Towers built before glass curtain walls stand in brick and stone (Tony, 2026-12-17).
+    #[test]
+    fn towers_before_curtain_walls_are_masonry() {
+        use crate::settlement::layout::{MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT};
+        let tower = |lat, lon, year, height| {
+            nearby_buildings(lat, lon, year, 75.)
+                .into_iter()
+                .find(|b| b.height_m == height)
+                .unwrap_or_else(|| panic!("{lat} {lon}"))
+                .material
+        };
+        // The Royal York (1929) and Chicago Temple (1924); Kotelnicheskaya (1952).
+        assert_eq!(tower(43.64613, -79.38156, 1950, 124.), MATERIAL_BAKED_BRICK);
+        assert_eq!(tower(41.88286, -87.63061, 1991, 173.), MATERIAL_BAKED_BRICK);
+        assert_eq!(tower(55.74722, 37.64278, 1991, 176.), MATERIAL_BAKED_BRICK);
+        // First Canadian Place (1975) and Tour Montparnasse (1973) are glass.
+        assert_eq!(tower(43.64884, -79.38176, 1991, 298.), MATERIAL_MONUMENT);
+        assert_eq!(tower(48.8421, 2.322, 1991, 210.), MATERIAL_MONUMENT);
     }
 
     #[test]
