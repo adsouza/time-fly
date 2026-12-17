@@ -33,8 +33,12 @@ const LOT_STREAM: u32 = 44;
 const LOT_SPREAD: [f64; 2] = [0.55, 0.8];
 /// A lane is left out where it would come within this much (m) of a civic lot.
 const LOT_LANE_CLEAR_M: f64 = 2.0;
-/// A civic lot on a mapped street stands this far (m) back from the street's edge.
+/// A civic lot on a mapped street stands this far (m) back from the street's edge; on one of
+/// the suburb's own lanes, a little farther, clear of [`LOT_LANE_CLEAR_M`].
 const LOT_SETBACK_M: f64 = 2.0;
+const LOT_LANE_SETBACK_M: f64 = LOT_LANE_CLEAR_M + 1.0;
+/// A lane's half width (m), as `prepare_lanes` reserves it.
+const LANE_HALF_M: f64 = 4.0;
 
 pub fn district(site: &Site) -> Option<District> {
     match site.origin {
@@ -405,20 +409,38 @@ impl Infill {
     /// Real suburbs have a mapped street every 100 m or so, which leaves no room between them
     /// for a lot laid anywhere (Katy, Naperville and Bromley renders, 2026-12-17: 0–2 lots a
     /// view). A school too deep for its block keeps its classrooms and yard but not its field.
-    /// Without mapped streets (or a lot that finds no street room), a lot lies square to the
-    /// lanes, which are laid round it.
-    fn civic(&mut self, yaw: f64) -> Vec<OrientedRect> {
+    /// Without mapped streets (or a lot that finds no room on them), a lot fronts one of the
+    /// suburb's own through lanes (not a cul-de-sac), which are laid round it: a strip mall
+    /// stood in open lawn with no street to its car park (Katy render, 2026-12-17). Failing
+    /// that, it lies square to the lanes anywhere in the district.
+    fn civic(&mut self, plan: Plan) -> Vec<OrientedRect> {
+        let mut lanes = Vec::new();
+        plan.lanes(self.lots.district.side_m(), |a, b, head| {
+            if !head && self.lots.inside((a + b) * 0.5) {
+                lanes.push((a, b, LANE_HALF_M));
+            }
+        });
         let mut outlines: Vec<OrientedRect> = Vec::new();
         for (n, kind) in civic::chosen(self.site.seed).into_iter().enumerate() {
-            let fitted = (0..LOT_TRIES)
+            // Each try deep, then (a school) shallow.
+            let tries = (0..LOT_TRIES)
                 .flat_map(|k| [(k, true), (k, false)])
                 .filter(|&(_, deep)| deep || kind == civic::Kind::School)
+                .map(|(k, deep)| (n as u64 * LOT_TRIES + k, deep));
+            let fitted = tries
+                .clone()
                 .find_map(|(k, deep)| {
-                    self.on_street(kind, deep, n as u64 * LOT_TRIES + k, &outlines)
+                    self.on_street(kind, deep, k, &outlines, &self.mapped, LOT_SETBACK_M)
                 })
                 .or_else(|| {
-                    (0..LOT_TRIES)
-                        .find_map(|k| self.in_lanes(kind, yaw, n as u64 * LOT_TRIES + k, &outlines))
+                    tries.clone().find_map(|(k, deep)| {
+                        self.on_street(kind, deep, k, &outlines, &lanes, LOT_LANE_SETBACK_M)
+                    })
+                })
+                .or_else(|| {
+                    (0..LOT_TRIES).find_map(|k| {
+                        self.in_lanes(kind, plan.yaw, n as u64 * LOT_TRIES + k, &outlines)
+                    })
                 });
             let Some(lot) = fitted else {
                 continue;
@@ -433,25 +455,27 @@ impl Infill {
         outlines
     }
 
-    /// Lot `kind`'s try `k` fronting a mapped street: a point along the streets (by length,
-    /// the shops' and filling stations' by length and width), the lot on one side of it, its
-    /// front toward it.
+    /// Lot `kind`'s try `k` fronting one of `streets` (each its ends and half width), set back
+    /// `setback` m from its edge: a point along the streets (by length, the shops' and filling
+    /// stations' by length and width), the lot on one side of it, its front toward it.
     fn on_street(
         &self,
         kind: civic::Kind,
         deep: bool,
         k: u64,
         outlines: &[OrientedRect],
+        streets: &[(DVec2, DVec2, f64)],
+        setback: f64,
     ) -> Option<civic::Lot> {
         let main = matches!(kind, civic::Kind::Shops | civic::Kind::Fuel);
         let weight = |&(a, b, w): &(DVec2, DVec2, f64)| a.distance(b) * if main { w } else { 1.0 };
-        let total: f64 = self.mapped.iter().map(weight).sum();
+        let total: f64 = streets.iter().map(weight).sum();
         if total <= 0.0 {
             return None;
         }
         let unit = |stream| seed_unit_at(self.site.seed, LOT_STREAM + stream, k);
         let mut pick = unit(0) * total;
-        let &(a, b, w) = self.mapped.iter().find(|s| {
+        let &(a, b, w) = streets.iter().find(|s| {
             pick -= weight(s);
             pick <= 0.0
         })?;
@@ -476,7 +500,7 @@ impl Infill {
         } else {
             unit(2)
         };
-        let at = a.lerp(b, t) + side * (w + LOT_SETBACK_M + half[1]);
+        let at = a.lerp(b, t) + side * (w + setback + half[1]);
         // `OrientedRect`'s local +z is (sin yaw, cos yaw): its front, toward the street.
         let front = -side;
         let lot = civic::lay(
@@ -603,7 +627,7 @@ impl Infill {
     pub fn step(&mut self, budget: usize) -> Option<Layout> {
         if self.lots_laid.is_none() {
             let plan = Plan::nearest(self.tile, self.metres, self.site.seed);
-            self.lots_laid = Some(self.civic(plan.yaw));
+            self.lots_laid = Some(self.civic(plan));
             return None;
         }
         if self.streets.len() > 0 {
@@ -866,6 +890,57 @@ mod tests {
             assert!(
                 laid * 10 >= chosen * 9,
                 "{lat} {lon}: {laid} of {chosen} lots laid"
+            );
+        }
+    }
+
+    /// Without mapped streets, a lot fronts one of the suburb's own lanes: its outline comes
+    /// within a few metres of a laid lane (Katy's strip mall stood in open lawn).
+    #[test]
+    fn civic_lots_front_their_own_lanes_without_mapped_streets() {
+        let survey = Survey::default();
+        for (lat, lon) in [(44.37, -100.35), (52.95, -1.2)] {
+            let (mut lots, mut fronting) = (0, 0);
+            for seed in 0..60 {
+                let layout = scene_seeded(lat, lon, &survey, None, seed * 977 + 5);
+                let lanes: Vec<OrientedRect> = layout
+                    .paths
+                    .iter()
+                    .flat_map(|p| p.points.windows(2).map(move |w| (w[0], w[1], p.width_m)))
+                    .map(|(a, b, width)| {
+                        let (a, b) = (DVec2::from(a), DVec2::from(b));
+                        OrientedRect {
+                            centre: ((a + b) * 0.5).to_array(),
+                            half: [a.distance(b) * 0.5, width * 0.5],
+                            yaw: -(b - a).y.atan2((b - a).x),
+                        }
+                    })
+                    .collect();
+                for b in layout.buildings.iter().filter(|b| {
+                    b.form != timefly_core::settlement::layout::FORM_HOUSE
+                        && b.form != Design::Brownstone.form()
+                }) {
+                    lots += 1;
+                    // The lot's ground or building reaches to within its setback of a lane (a
+                    // school's classrooms and tarmac stand a few metres back from its front).
+                    let near = |r: &OrientedRect| {
+                        lanes
+                            .iter()
+                            .any(|l| playgrounds::overlaps(r, l, LOT_LANE_SETBACK_M + 6.0))
+                    };
+                    if near(&b.footprint)
+                        || layout.grounds.iter().any(|g| {
+                            playgrounds::overlaps(&g.rect, &b.footprint, 30.0) && near(&g.rect)
+                        })
+                    {
+                        fronting += 1;
+                    }
+                }
+            }
+            assert!(lots > 20, "{lots}");
+            assert!(
+                fronting * 10 >= lots * 8,
+                "{lat} {lon}: {fronting} of {lots} lots front a lane"
             );
         }
     }
