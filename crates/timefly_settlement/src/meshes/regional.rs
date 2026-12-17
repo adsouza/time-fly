@@ -51,6 +51,23 @@ const PEN_SIDE: f32 = 0.48;
 const PEN_RAIL: f32 = 0.008;
 const PEN_POST: f32 = 0.02;
 
+/// A filling station's solids ([`fuel`]): which is the canopy, which the kiosk.
+const FUEL_CANOPY: usize = 0;
+const FUEL_KIOSK: usize = 5;
+
+/// A filling station: its canopy, the four posts under it, its kiosk behind, and two pumps.
+fn fuel() -> impl Iterator<Item = Solid> {
+    let canopy = Solid::new([0., 0.17], [0.45, 0.3], [0.8, 0.92]);
+    let posts = [(-1., -1.), (-1., 1.), (1., -1.), (1., 1.)]
+        .map(|(x, z)| Solid::new([x * 0.3, 0.17 + z * 0.17], [0.02; 2], [0., 0.81]));
+    let kiosk = Solid::new([0., -0.33], [0.32, 0.15], [0., 0.62]);
+    let pumps = [-0.15, 0.15].map(|x| Solid::new([x, 0.17], [0.03, 0.06], [0., 0.28]));
+    std::iter::once(canopy)
+        .chain(posts)
+        .chain(std::iter::once(kiosk))
+        .chain(pumps)
+}
+
 /// The stockyard's post-and-rail fence: its rails, then its corner posts.
 fn pen() -> impl Iterator<Item = Solid> {
     let rails = PEN_RAILS.into_iter().flat_map(|y| {
@@ -78,6 +95,7 @@ pub fn open_solids(design: Design) -> Option<Vec<Solid>> {
     use Design::*;
     Some(match design {
         Stockyard => pen().collect(),
+        FuelStation => fuel().collect(),
         Granary => {
             let mut s: Vec<_> = [(-1., -1.), (-1., 1.), (1., -1.), (1., 1.)]
                 .map(|(x, z)| Solid::new([x * 0.32, z * 0.32], [0.06; 2], [0., 0.28]))
@@ -294,11 +312,80 @@ impl Builder {
     }
 }
 
+/// A suburb's civic lot's building (`civic`): a strip mall, a school, a chapel or a
+/// filling station.
+fn civic(design: Design, b: &mut Builder) {
+    use Design::*;
+    match design {
+        StripMall => {
+            // A long low row of shops (`civic`): glazed shopfronts under a canopy along the
+            // front (+z), a sign band over it, a flat roof.
+            b.openings = Openings::Curtain;
+            b.block([0., 0., -0.07], [1., 0.9, 0.84], Wall);
+            b.openings = Openings::None;
+            b.block([0., 0.58, 0.41], [1., 0.06, 0.18], Roof);
+            b.block([0., 0.6, 0.48], [1., 0.4, 0.04], Roof);
+        }
+        School => {
+            // An L of classrooms: two storeys along the front (+z), a one-storey wing back
+            // down the left, flat roofs.
+            b.openings = Openings::Flats;
+            b.block([0., 0., 0.28], [1., 1., 0.44], Wall);
+            b.block([-0.29, 0., -0.19], [0.42, 0.56, 0.62], Wall);
+            b.openings = Openings::Door;
+            b.block([0.18, 0., 0.48], [0.12, 0.48, 0.04], Wall);
+            b.openings = Openings::None;
+        }
+        Chapel => {
+            // A gabled hall, its ridge along its length, a square tower and steeple at its
+            // front (+z).
+            b.openings = Openings::Windows;
+            b.block([0., 0., -0.08], [0.86, 0.36, 0.8], Wall);
+            b.openings = Openings::None;
+            let mut gable = Builder::default();
+            gable.hip([0.98, 0.84], [0.02, 0.84], 0.34, 0.6, Roof);
+            b.append(gable, 0., -0.08);
+            b.openings = Openings::Door;
+            b.block([0., 0., 0.4], [0.36, 0.68, 0.18], Wall);
+            b.openings = Openings::None;
+            let mut steeple = Builder::default();
+            steeple.hip([0.4, 0.2], [0.02, 0.01], 0.67, 1., Roof);
+            b.append(steeple, 0., 0.4);
+        }
+        FuelStation => {
+            // The canopy on its posts over the pumps, the kiosk behind: an open form
+            // (`open_solids`), so the fly passes under the canopy.
+            for (i, s) in fuel().enumerate() {
+                b.openings = if i == FUEL_KIOSK {
+                    Openings::Curtain
+                } else {
+                    Openings::None
+                };
+                let part = if i == FUEL_CANOPY { Roof } else { Wall };
+                b.block([s.centre[0], s.y[0], s.centre[1]], s.size(), part);
+            }
+            b.openings = Openings::None;
+        }
+        _ => {}
+    }
+}
+
+/// A tiered tower's tiers, how much each shrinks and its roof (`Builder::tiers`).
+fn tiers(design: Design) -> (usize, f32, f32) {
+    match design {
+        Design::Pagoda => (5, 0.105, 0.22),
+        Design::Pavilion => (4, 0.066, 0.34),
+        Design::StonePagoda => (3, 0.18, 0.47),
+        _ => (6, 0.115, 0.18),
+    }
+}
+
 pub fn mesh(design: Design) -> Mesh {
     use Design::*;
     let mut b = Builder::default();
     match design {
         Brownstone => return super::brownstone(false),
+        StripMall | School | Chapel | FuelStation => civic(design, &mut b),
         Factory => {
             // Three northlight roof bays above a brick production hall. Each sloping
             // roof is a closed wedge, with a steep clerestory face along its high edge.
@@ -354,10 +441,10 @@ pub fn mesh(design: Design) -> Mesh {
                 b.block([s.centre[0], s.y[0], s.centre[1]], s.size(), Wall);
             }
         }
-        Pagoda => b.tiers(5, 0.105, 0.22),
-        Pavilion => b.tiers(4, 0.066, 0.34),
-        StonePagoda => b.tiers(3, 0.18, 0.47),
-        Meru => b.tiers(6, 0.115, 0.18),
+        Pagoda | Pavilion | StonePagoda | Meru => {
+            let (n, shrink, roof) = tiers(design);
+            b.tiers(n, shrink, roof);
+        }
         CastleKeep => {
             b.hip([1.; 2], [0.83; 2], 0., 0.29, Wall);
             for (y, w) in [(0.28, 0.96), (0.51, 0.76), (0.74, 0.56)] {

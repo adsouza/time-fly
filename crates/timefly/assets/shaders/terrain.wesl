@@ -346,6 +346,19 @@ const PARK_LAWN_PALE: vec3<f32> = vec3<f32>(0.30, 0.40, 0.16);
 const PARK_PATH: vec3<f32> = vec3<f32>(0.52, 0.49, 0.43);
 const PARK_PATH_M: f32 = 1.6;
 const PLAY_SAND: vec3<f32> = vec3<f32>(0.62, 0.55, 0.40);
+// A suburb's civic lots' grounds (`settlement::city::civic`): a car park's asphalt and the
+// pale line of its kerb; a playing field's turf, mown in rounds of its width, and the white
+// line round it this far (m) in from its surround; a forecourt's or school yard's concrete.
+const LOT_ASPHALT: vec3<f32> = vec3<f32>(0.085, 0.085, 0.09);
+const LOT_KERB: vec3<f32> = vec3<f32>(0.42, 0.41, 0.38);
+const LOT_KERB_M: f32 = 0.4;
+const PITCH_TURF: vec3<f32> = vec3<f32>(0.17, 0.31, 0.09);
+const PITCH_TURF_PALE: vec3<f32> = vec3<f32>(0.23, 0.38, 0.12);
+const PITCH_MOWN_M: f32 = 7.0;
+const PITCH_LINE: vec3<f32> = vec3<f32>(0.75, 0.76, 0.72);
+const PITCH_LINE_IN_M: f32 = 3.0;
+const PITCH_LINE_M: f32 = 0.15;
+const LOT_CONCRETE: vec3<f32> = vec3<f32>(0.44, 0.43, 0.40);
 const PLAY_RUBBER = array<vec3<f32>, 3>(
     vec3<f32>(0.50, 0.16, 0.11),
     vec3<f32>(0.16, 0.36, 0.18),
@@ -1541,6 +1554,23 @@ fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, footprint: f32) -> vec3<
             let path = 1.0 - smoothstep(PARK_PATH_M - 0.5 * footprint, PARK_PATH_M + 0.5 * footprint, inside_m);
             colour = mix(colour, PARK_PATH, path);
         }
+        case 11u, 13u: {
+            // A car park's asphalt, a forecourt's concrete; scuffed and stained, a kerb round it.
+            let stain = 0.9 + 0.12 * brush(xz, 4.0, 0x10a1u) * octave_weight(footprint, 4.0);
+            colour = select(LOT_CONCRETE, LOT_ASPHALT, surface == 11u) * stain;
+            let into = inside_m - 0.5 * main_m;
+            let kerb = 1.0 - smoothstep(LOT_KERB_M - 0.5 * footprint, LOT_KERB_M + 0.5 * footprint, into);
+            colour = mix(colour, LOT_KERB, kerb * min(1.0, LOT_KERB_M / max(footprint, 1e-3)));
+        }
+        case 12u: {
+            // A playing field: turf mown in rounds, its white line in from its surround.
+            let into = inside_m - 0.5 * main_m;
+            let round = smoothstep(0.35, 0.65, abs(fract(into / PITCH_MOWN_M) - 0.5) * 2.0);
+            colour = mix(PITCH_TURF, PITCH_TURF_PALE, mix(0.5, round, octave_weight(footprint, PITCH_MOWN_M)));
+            let off = abs(into - PITCH_LINE_IN_M);
+            let line = 1.0 - smoothstep(0.5 * PITCH_LINE_M, 0.5 * PITCH_LINE_M + footprint, off);
+            colour = mix(colour, PITCH_LINE, line * min(1.0, PITCH_LINE_M / max(footprint, 1e-3)));
+        }
         case 9u, 10u: {
             // A play area: sand and gravel, or rubber in one of its tones; a kerb round it.
             if surface == 9u {
@@ -2483,7 +2513,10 @@ fn paint(
     // Where a district is laid (the settlement tiles near the camera) it says; past them, the
     // region's city does (`look.sun.w`), so the lawn carries to the horizon with no edge where
     // the districts end. A laid district that isn't one (a dense core) keeps its roofscape.
-    let garden = select(look.sun.w * (1.0 - district.paved), district.paved, detached);
+    // A rect laid over its district (a park, a civic lot's ground) in a garden-suburb region
+    // keeps the lawn round it far off, not the roofscape.
+    let over = (district.street_code & STREET_OVER) != 0u;
+    let garden = select(select(look.sun.w * (1.0 - district.paved), look.sun.w, over), district.paved, detached);
     var garden_ground = c;
     if garden > 0.0 && lu.z > TOWN_BUILT.x - 0.12 {
         let grassy = smoothstep(CLEARING_GRASS_COVER.x, CLEARING_GRASS_COVER.y, surf.flags.x);
@@ -2544,9 +2577,12 @@ fn paint(
     // ground round it wherever it reaches, mapped blocks and open land too: the mapped ones
     // stand between present-day buildings, often in a park.
     let park_code = district.street_code & 0xfu;
-    if near > 0.0 && (district.street_code & STREET_OVER) != 0u && park_code >= 8u && park_code <= 10u {
+    // A civic lot's car park, forecourt or field (`civic`) is wide enough to read from far off.
+    let lot_ground = ((district.street_code >> 4u) & 0xfu) >= 11u;
+    let over_weight = select(near, district.paved, lot_ground);
+    if over_weight > 0.0 && (district.street_code & STREET_OVER) != 0u && park_code >= 8u && park_code <= 10u {
         let park = city_ground(xz, district.street_code, district.paved_inside_m, footprint);
-        c = mix(c, park, near * sea_margin);
+        c = mix(c, park, over_weight * sea_margin);
     }
 
     c = mix(c, TRACK, land.z * octave_weight(footprint, 4.0) * sea_margin * (1.0 - district.open));

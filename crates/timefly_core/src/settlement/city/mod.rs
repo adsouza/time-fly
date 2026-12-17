@@ -8,6 +8,7 @@
 //! names re-exported here (review 3 F8); the architecture check refuses a path into a city
 //! module from outside it. The city reads the settlement's site model freely.
 
+pub mod civic;
 pub mod fabric;
 pub mod footprint;
 pub mod ghsl;
@@ -27,6 +28,7 @@ use crate::{deep_time::YearsBp, geo::RenderDir};
 use super::layout::Layout;
 use super::{Site, SiteInputs, SiteOrigin, Tier};
 
+pub use civic::Ground as CivicGround;
 pub use fabric::District as FabricDistrict;
 pub(in crate::settlement) use fabric::layout_with_brownstones;
 pub use fabric::{BlockSurvey, SiteBazaar, Surface, grain, site_bazaars, temples_held};
