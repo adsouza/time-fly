@@ -294,7 +294,19 @@ def test_model_windows_cover_every_catalog_anchor():
     assert [site["id"] for site in natural] == [
         "semuc-champey", "millpu", "rotomahana", "huanglong", "pamukkale", "plitvice"
     ]
-    for prefix, sites in [("travel-", travel), ("natural-", natural)]:
+    neighbourhoods = json.loads(
+        (ROOT / "data/buildings/modern/neighbourhoods.json").read_bytes()
+    )
+    assert [site["id"] for site in neighbourhoods] == [
+        "bronx-zoo", "coney-island", "midway", "galveston", "beverly-hills",
+        "venice-beach", "fort-worth", "coral-gables", "fort-lauderdale", "buckhead",
+        "old-town-alexandria",
+    ]
+    for prefix, sites in [
+        ("travel-", travel),
+        ("natural-", natural),
+        ("neighbourhood-", neighbourhoods),
+    ]:
         for site in sites:
             boxes = routes[prefix + site["id"]]
             assert site["sites"]
@@ -344,11 +356,13 @@ def test_shipped_approaches():
     original = [
         key
         for key, _, _ in routes
-        if not key.startswith(("district-", "model-", "travel-", "natural-"))
+        if not key.startswith(
+            ("district-", "model-", "travel-", "natural-", "neighbourhood-")
+        )
     ]
     assert len({key.rsplit("-", 1)[0] for key in original}) == 104
     assert len(original) == 109
-    assert len(routes) == len(audit["approaches"]) == 1043
+    assert len(routes) == len(audit["approaches"]) == 1054
     assert len({key for key, _, _ in routes}) == len(routes)
     assert audit["district_margins_m"] == [5000, 7000]
     cursor = total = size = 0
@@ -400,7 +414,7 @@ def test_shipped_approaches():
                 & (np.abs(data["lat"] - 436490000) < 50000)
                 & (np.abs(data["lon"] + 793790000) < 50000)
             )
-        if key.startswith(("model-", "travel-", "natural-")):
+        if key.startswith(("model-", "travel-", "natural-", "neighbourhood-")):
             assert centre["half_width_m"] == (7000 if key == "travel-t118" else 5000)
         elif key.startswith("district-"):
             assert centre["half_width_m"] == 5000

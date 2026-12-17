@@ -19656,17 +19656,229 @@
         "fitted": 0,
         "wings": 0
       }
+    },
+    "neighbourhood-bronx-zoo": {
+      "first_pack": 3436,
+      "packs": 4,
+      "buildings": 57101,
+      "heights": {
+        "reported": 55969,
+        "floors": 2,
+        "ghsl_2018": 1414,
+        "default": 1,
+        "podium": 1,
+        "part_height": 1
+      },
+      "street_fits": {
+        "large": 210,
+        "conflicts": 90,
+        "fitted": 68,
+        "wings": 354
+      }
+    },
+    "neighbourhood-coney-island": {
+      "first_pack": 3440,
+      "packs": 7,
+      "buildings": 98875,
+      "heights": {
+        "reported": 98846,
+        "floors": 53,
+        "ghsl_2018": 150,
+        "default": 0,
+        "part_height": 236,
+        "podium": 8,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 222,
+        "conflicts": 77,
+        "fitted": 66,
+        "wings": 304
+      }
+    },
+    "neighbourhood-midway": {
+      "first_pack": 3447,
+      "packs": 9,
+      "buildings": 132162,
+      "heights": {
+        "reported": 124211,
+        "floors": 323,
+        "ghsl_2018": 8305,
+        "default": 1
+      },
+      "street_fits": {
+        "large": 635,
+        "conflicts": 186,
+        "fitted": 176,
+        "wings": 854
+      }
+    },
+    "neighbourhood-galveston": {
+      "first_pack": 3456,
+      "packs": 2,
+      "buildings": 18700,
+      "heights": {
+        "reported": 16352,
+        "floors": 9,
+        "ghsl_2018": 2543,
+        "default": 3
+      },
+      "street_fits": {
+        "large": 177,
+        "conflicts": 68,
+        "fitted": 57,
+        "wings": 264
+      }
+    },
+    "neighbourhood-beverly-hills": {
+      "first_pack": 3458,
+      "packs": 3,
+      "buildings": 40063,
+      "heights": {
+        "reported": 40216,
+        "floors": 23,
+        "ghsl_2018": 82,
+        "default": 0,
+        "part_floors": 27,
+        "part_height": 10,
+        "podium": 4
+      },
+      "street_fits": {
+        "large": 183,
+        "conflicts": 95,
+        "fitted": 72,
+        "wings": 343
+      }
+    },
+    "neighbourhood-venice-beach": {
+      "first_pack": 3461,
+      "packs": 3,
+      "buildings": 42387,
+      "heights": {
+        "reported": 42861,
+        "floors": 22,
+        "ghsl_2018": 142,
+        "default": 0,
+        "part_floors": 19,
+        "part_height": 6,
+        "podium": 2
+      },
+      "street_fits": {
+        "large": 451,
+        "conflicts": 215,
+        "fitted": 159,
+        "wings": 803
+      }
+    },
+    "neighbourhood-fort-worth": {
+      "first_pack": 3464,
+      "packs": 3,
+      "buildings": 37158,
+      "heights": {
+        "reported": 26005,
+        "floors": 51,
+        "ghsl_2018": 11582,
+        "default": 6,
+        "part_height": 76,
+        "podium": 2
+      },
+      "street_fits": {
+        "large": 446,
+        "conflicts": 136,
+        "fitted": 120,
+        "wings": 609
+      }
+    },
+    "neighbourhood-coral-gables": {
+      "first_pack": 3467,
+      "packs": 3,
+      "buildings": 34212,
+      "heights": {
+        "reported": 34208,
+        "floors": 24,
+        "ghsl_2018": 544,
+        "default": 0,
+        "podium": 9,
+        "part_floors": 27,
+        "part_height": 196
+      },
+      "street_fits": {
+        "large": 271,
+        "conflicts": 162,
+        "fitted": 129,
+        "wings": 709
+      }
+    },
+    "neighbourhood-fort-lauderdale": {
+      "first_pack": 3470,
+      "packs": 3,
+      "buildings": 37300,
+      "heights": {
+        "reported": 20946,
+        "floors": 94,
+        "ghsl_2018": 16634,
+        "default": 0,
+        "part_height": 39,
+        "podium": 3,
+        "part_floors": 26
+      },
+      "street_fits": {
+        "large": 467,
+        "conflicts": 170,
+        "fitted": 124,
+        "wings": 509
+      }
+    },
+    "neighbourhood-buckhead": {
+      "first_pack": 3473,
+      "packs": 3,
+      "buildings": 32984,
+      "heights": {
+        "reported": 27697,
+        "floors": 74,
+        "ghsl_2018": 6137,
+        "default": 2,
+        "podium": 12,
+        "part_height": 13,
+        "part_floors": 6
+      },
+      "street_fits": {
+        "large": 501,
+        "conflicts": 286,
+        "fitted": 214,
+        "wings": 1154
+      }
+    },
+    "neighbourhood-old-town-alexandria": {
+      "first_pack": 3476,
+      "packs": 4,
+      "buildings": 50074,
+      "heights": {
+        "reported": 28549,
+        "floors": 3931,
+        "ghsl_2018": 18502,
+        "default": 1,
+        "part_height": 14,
+        "podium": 4,
+        "part_floors": 7
+      },
+      "street_fits": {
+        "large": 505,
+        "conflicts": 281,
+        "fitted": 217,
+        "wings": 1132
+      }
     }
   },
-  "buildings": 46470038,
-  "records": 47319048,
-  "bytes": 402712862,
+  "buildings": 47051054,
+  "records": 47906312,
+  "bytes": 407687135,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 274508,
-    "conflicts": 102435,
-    "fitted": 77585,
-    "wings": 364152
+    "large": 278576,
+    "conflicts": 104201,
+    "fitted": 78987,
+    "wings": 371187
   }
 }
