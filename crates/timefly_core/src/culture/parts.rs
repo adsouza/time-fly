@@ -7,8 +7,13 @@
 //! 1876, Northern Catalonia from 1659 and Corsica from 1769, each to the
 //! present. Elsewhere, the colonies the survey's present-day countries hide:
 //! British Somaliland, the Italian Dodecanese, French Hatay, Kwangchowan and
-//! Nosy Be. Dates and sources in data/culture/political/README.md.
+//! Nosy Be. In eastern Europe (the same day): the partitions of Poland,
+//! the Russian Baltic and Finland, Crimea, Bessarabia, Lombardy–Venetia, and
+//! Western Ukraine and Belarus under Poland and then the Soviet Union, each
+//! until independence. Dates and sources in
+//! data/culture/political/README.md.
 
+mod blanks;
 mod outlines;
 
 use super::empires::inside;
@@ -44,6 +49,37 @@ const PARTS: &[Part] = &[
     ("Hatay", "Hatay", &[HATAY]),
     ("Kwangchowan", "Kwangchowan", &[KWANGCHOWAN]),
     ("Nosy Be", "Nosy Be", &[NOSY_BE]),
+    ("Crimea", "Crimea", &[CRIMEA]),
+    ("Eastern Galicia", "Eastern Galicia", &[EAST_GALICIA]),
+    ("Volhynia", "Volhynia", &[VOLHYNIA]),
+    ("Western Belarus", "Western Belarus", &[WESTERN_BELARUS]),
+    ("Kraków", "Galicia", &[KRAKOW]),
+    ("Galicia", "Galicia", &[GALICIA]),
+    ("Congress Poland", "Kingdom of Poland", &[CONGRESS_POLAND]),
+    ("Gdańsk", "Pomerelia", &[GDANSK]),
+    ("Pomerelia", "Pomerelia", &[POMERELIA]),
+    ("Greater Poland", "Greater Poland", &[GREATER_POLAND]),
+    ("Bessarabia", "Bessarabia", &[BESSARABIA]),
+    ("Lithuania", "Lithuania", &[LITHUANIA_RUSSIAN]),
+    ("Courland", "Courland", &[COURLAND]),
+    ("Livonia", "Livonia", &[LIVONIA_LV]),
+    ("Latgale", "Latgale", &[LATGALE]),
+    (
+        "Estonia",
+        "Estonia",
+        &[
+            REVAL_0,
+            REVAL_1,
+            REVAL_2,
+            LIVONIA_EE_0,
+            LIVONIA_EE_1,
+            LIVONIA_EE_2,
+            LIVONIA_EE_3,
+        ],
+    ),
+    ("Old Finland", "Finland", &[OLD_FINLAND]),
+    ("Lombardy", "Lombardy", &[LOMBARDY]),
+    ("Venetia", "Venetia", &[VENETIA]),
 ];
 
 fn part(lon: f64, lat: f64) -> Option<&'static Part> {
@@ -100,7 +136,7 @@ const BERLIN: f64 = date(1878, 7, 13);
 /// the principality, then "Ottoman overlordship", as with the Ryūkyū
 /// Kingdom under Satsuma.
 pub(super) fn fill(labels: Vec<String>, (lon, lat, year): (f64, f64, f64)) -> Vec<String> {
-    let labels = puerto_rico(labels, (lon, lat, year));
+    let labels = blanks::fill(puerto_rico(labels, (lon, lat, year)), (lon, lat, year));
     let Some(&(name, ..)) = VASSALS.iter().find(|(_, outline, from, until)| {
         *from <= year && year < *until && inside(outline, lon, lat)
     }) else {
