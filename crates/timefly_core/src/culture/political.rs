@@ -1544,25 +1544,31 @@ mod tests {
     #[test]
     fn palestine_separates_country_from_administration_on_both_sides_of_jerusalem() {
         let tile = CaptionTile::decode(&map_pack("21-12.opm")).unwrap();
-        for (lon, lat, division) in [
-            (34.4668, 31.5017, "Gaza Strip"),
-            (34.25, 31.287, "Gaza Strip"),
-            (35.204, 31.904, "West Bank"),
-            (35.202, 31.705, "West Bank"),
-            (35.096, 31.53, "West Bank"),
-            (35.262, 32.222, "West Bank"),
-            (35.46, 31.856, "West Bank"),
-            (35.234, 31.778, "East Jerusalem"),
+        // Egypt's occupation of Gaza carries the run back through the
+        // mandate to the Ottomans; Jordan's administration of the West Bank
+        // does not.
+        const GAZA: &str = "Israeli occupation since 1967 (Ottoman since 1842)";
+        const RAFAH: &str = "Israeli occupation since 1967 (Ottoman since 1915)";
+        const WEST_BANK: &str = "Israeli occupation since 1967";
+        for (lon, lat, division, since) in [
+            (34.4668, 31.5017, "Gaza Strip", GAZA),
+            (34.25, 31.287, "Gaza Strip", RAFAH),
+            (35.204, 31.904, "West Bank", WEST_BANK),
+            (35.202, 31.705, "West Bank", WEST_BANK),
+            (35.096, 31.53, "West Bank", WEST_BANK),
+            (35.262, 32.222, "West Bank", WEST_BANK),
+            (35.46, 31.856, "West Bank", WEST_BANK),
+            (35.234, 31.778, "East Jerusalem", WEST_BANK),
         ] {
             for year in [1968., 1991., 1995., 2005., 2006., 2026.] {
                 assert_eq!(
                     tile.at(lon, lat, year, "en", true).jurisdictions,
-                    [division, "Palestine", "Israeli occupation since 1967"],
+                    [division, "Palestine", since],
                     "{lon}, {lat} in {year}"
                 );
                 assert_eq!(
                     tile.at(lon, lat, year, "en", false).jurisdictions,
-                    ["Palestine", "Israeli occupation since 1967"]
+                    ["Palestine", since]
                 );
             }
         }
@@ -1619,27 +1625,27 @@ mod tests {
                 31.5017,
                 1948. + 134. / 366.,
                 "Palestine Mandate · British occupation",
-                "Egyptian administration",
+                "Palestine · Egyptian occupation",
             ),
             (
                 34.4668,
                 31.5017,
                 1956. + 307. / 366.,
-                "All-Palestine Government",
-                "Israeli occupation",
+                "All-Palestine Government · Egyptian occupation",
+                "Palestine · Israeli occupation",
             ),
             (
                 34.4668,
                 31.5017,
                 1957. + 65. / 365.,
                 "Israeli occupation",
-                "Egyptian administration",
+                "Palestine · Egyptian occupation",
             ),
             (
                 34.4668,
                 31.5017,
                 1967. + 156. / 365.,
-                "Egyptian administration",
+                "Palestine · Egyptian occupation",
                 "Israeli occupation",
             ),
             (

@@ -78,16 +78,15 @@ impl Area {
         })
     }
 
+    /// Egypt held Gaza by force from its May 1948 invasion to June 1967,
+    /// apart from Israel's months there in 1956–57.
+    fn egyptian(self, year: f64) -> bool {
+        self == Self::Gaza && (year < NOV_3_1956 || (MAR_7_1957..JUN_6_1967).contains(&year))
+    }
+
     fn administration(self, year: f64, lang: &str) -> &'static str {
         let label = match self {
-            Self::Gaza if (SEP_22_1948..NOV_3_1956).contains(&year) => [
-                "All-Palestine Government",
-                "حكومة عموم فلسطين",
-                "ממשלת כל פלסטין",
-            ],
-            Self::Gaza if year < NOV_3_1956 || (MAR_7_1957..JUN_6_1967).contains(&year) => {
-                ["Egyptian administration", "الإدارة المصرية", "ממשל מצרי"]
-            }
+            _ if self.egyptian(year) => ["Egyptian occupation", "الاحتلال المصري", "כיבוש מצרי"],
             Self::EastJerusalem if year < JUN_7_1967 => {
                 ["Jordanian administration", "الإدارة الأردنية", "ממשל ירדני"]
             }
@@ -122,7 +121,23 @@ impl Area {
         if local {
             labels.push(localized(lang, division).to_owned());
         }
-        labels.push(localized(lang, ["Palestine", "فلسطين", "פלסטין"]).to_owned());
+        // The All-Palestine Government's own name stands for Palestine
+        // while it sat in Gaza under the Egyptians.
+        if self == Self::Gaza && (SEP_22_1948..NOV_3_1956).contains(&year) {
+            labels.push(
+                localized(
+                    lang,
+                    [
+                        "All-Palestine Government",
+                        "حكومة عموم فلسطين",
+                        "ממשלת כל פלסטין",
+                    ],
+                )
+                .to_owned(),
+            );
+        } else {
+            labels.push(localized(lang, ["Palestine", "فلسطين", "פלסטין"]).to_owned());
+        }
         labels.push(self.administration(year, lang).to_owned());
         Some(labels)
     }
