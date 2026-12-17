@@ -30,7 +30,8 @@
 //!   at a slant (`cuts`: the Diagonal, Passeig de Gràcia) cut blocks into pieces, each ringed in
 //!   turn ([`super::perimeter`]).
 //! - **Buildings:** a lot as tall as [`TOWER_M`] or more is a glass tower ([`FORM_STEPPED`] in
-//!   the kit's concrete and glass) set back from the lot's sides; a lower one fills its lot round
+//!   the kit's concrete and glass; brick and stone in an era before [`CURTAIN_WALL_FROM_CE`])
+//!   set back from the lot's sides; a lower one fills its lot round
 //!   a yard ([`FORM_COURTYARD_HOUSE`]: the "flats"), brick up to [`BRICK_M`], steel and glass above.
 //! - **Sites:** each district (`district_m`, edges along the park's) is one [`Site`] of the
 //!   present-day kit, so its layout stays within a settlement tile's reach and its built
@@ -64,6 +65,22 @@ use crate::spatial::TileRect;
 
 /// A lot this tall (m) or taller is a tower.
 pub const TOWER_M: f32 = 45.0;
+
+/// The year glass curtain walls took over towers (the Seagram Building, 1958, after Lever House
+/// and the UN Secretariat in 1952). A tower built before it is masonry: brick or stone, not
+/// steel and glass (Tony, 2026-12-17: "towers constructed before steel & glass was in vogue
+/// should render as stone or brick").
+pub const CURTAIN_WALL_FROM_CE: i32 = 1958;
+
+/// [`mapped_building`] built in `built`: a tower from before [`CURTAIN_WALL_FROM_CE`] is
+/// brick and stone ([`MATERIAL_BAKED_BRICK`]), not glass.
+pub fn dated_building(footprint: OrientedRect, height_m: f32, built: CalendarYear) -> Building {
+    let mut b = mapped_building(footprint, height_m);
+    if built < CURTAIN_WALL_FROM_CE {
+        b.material = MATERIAL_BAKED_BRICK;
+    }
+    b
+}
 
 /// A measured wing is solid, with its recorded dimensions. Both dated skyline
 /// districts and streamed present-day surveys use the same forms and materials.
@@ -161,6 +178,9 @@ pub struct Skyline {
     /// Whether it is an earlier era of another plan (`eras` in `skylines.json`): the same
     /// streets and lots with the heights of its year, so its open ground is the plan's own.
     pub era: bool,
+    /// Whether its towers are masonry: an era from before [`CURTAIN_WALL_FROM_CE`], whose
+    /// towers were all built before glass curtain walls.
+    pub masonry: bool,
     origin: FrameBasis,
     yaw: (f64, f64),
     /// The sine and cosine of the cross streets' turn, `yaw_deg + skew_deg`.
@@ -835,6 +855,7 @@ pub fn era_from_json(
         return Err(bad("until_year not after from_year"));
     }
     s.era = true;
+    s.masonry = year < i64::from(CURTAIN_WALL_FROM_CE);
     // An earlier era's ground is green only where it was green when the era began.
     let from = s.from;
     s.green.retain(|g| g.from.0 >= from.0);
@@ -948,6 +969,7 @@ fn parsed(plan: &serde_json::Value, baked: &str, baked_id: &str) -> Result<Skyli
         from,
         until: None,
         era: false,
+        masonry: false,
         origin: RegionFrame {
             center: geo_to_render(latlon_to_geo(lat, lon)),
         }
@@ -1520,6 +1542,11 @@ pub fn layout(d: District, centre: RenderDir) -> Layout {
     let local = RegionFrame { center: centre }.basis();
     let to_local = |u: f64, v: f64| local.dir_to_local(s.dir(u, v));
     let rendered = s.perimeter.as_ref().is_some_and(|p| p.rendered);
+    let tall = if s.masonry {
+        MATERIAL_BAKED_BRICK
+    } else {
+        MATERIAL_MONUMENT
+    };
     let mut out = Layout::default();
     for b in s.district_buildings(ij).iter() {
         let [u, v] = b.centre;
@@ -1552,7 +1579,7 @@ pub fn layout(d: District, centre: RenderDir) -> Layout {
             material: if b.yard {
                 MATERIAL_REED
             } else if b.tower || b.height_m > BRICK_M {
-                MATERIAL_MONUMENT
+                tall
             } else if rendered {
                 MATERIAL_MUD_BRICK
             } else {
@@ -1903,6 +1930,34 @@ mod tests {
             then.blocks(then.districts()[0]),
             now.blocks(then.districts()[0])
         );
+    }
+
+    /// Manhattan's towers of 1929 and 1950 were stone and brick; glass curtain walls came after
+    /// (Tony, 2026-12-17).
+    #[test]
+    fn towers_before_curtain_walls_are_masonry() {
+        let towers = |id: &str| {
+            let p = shipped().iter().position(|s| s.id == id).unwrap();
+            let s = &shipped()[p];
+            s.districts()
+                .iter()
+                .take(40)
+                .flat_map(|&ij| {
+                    layout(District::Grid { plan: p as u16, ij }, s.district_centre(ij)).buildings
+                })
+                .filter(|b| b.form == FORM_STEPPED)
+                .map(|b| b.material)
+                .collect::<Vec<_>>()
+        };
+        for (id, material) in [
+            ("manhattan-1929", MATERIAL_BAKED_BRICK),
+            ("manhattan-1950", MATERIAL_BAKED_BRICK),
+            ("manhattan-1991", MATERIAL_MONUMENT),
+        ] {
+            let t = towers(id);
+            assert!(!t.is_empty(), "{id}");
+            assert!(t.iter().all(|&m| m == material), "{id}");
+        }
     }
 
     fn plan(id: &str) -> &'static Skyline {
