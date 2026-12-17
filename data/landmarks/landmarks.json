@@ -69492,9 +69492,37 @@
           "state": "built",
           "model": "world_site",
           "params": {
+            "site": "berlin-berlin-cathedral",
+            "phase": "imperial"
+          },
+          "caption": "Raschdorff's cathedral under its 114 m dome, 1905",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Berlin_Cathedral"
+          ],
+          "top_m": 114.0
+        },
+        {
+          "from": 1944,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "berlin-berlin-cathedral",
+            "phase": "ruin"
+          },
+          "caption": "the dome burnt out in 1944, its lantern lost",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Berlin_Cathedral"
+          ],
+          "top_m": 84.0
+        },
+        {
+          "from": 1993,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
             "site": "berlin-berlin-cathedral"
           },
-          "caption": "Berlin, 1905",
+          "caption": "restored with a lower dome, 1975-1993",
           "sources": [
             "https://en.wikipedia.org/wiki/Berlin_Cathedral"
           ],
@@ -69626,7 +69654,34 @@
           "params": {
             "site": "berlin-konzerthaus"
           },
-          "caption": "Berlin, 1821",
+          "caption": "Schinkel's Schauspielhaus, 1821",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Konzerthaus_Berlin"
+          ],
+          "top_m": 38.0
+        },
+        {
+          "from": 1945,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "berlin-konzerthaus",
+            "phase": "ruin"
+          },
+          "caption": "burnt out in 1945, a roofless shell behind the portico",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Konzerthaus_Berlin"
+          ],
+          "top_m": 32.0
+        },
+        {
+          "from": 1984,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "berlin-konzerthaus"
+          },
+          "caption": "rebuilt as the Konzerthaus, 1979-1984",
           "sources": [
             "https://en.wikipedia.org/wiki/Konzerthaus_Berlin"
           ],
@@ -69752,13 +69807,69 @@
       "kind": "schematic",
       "stages": [
         {
-          "from": 1999,
+          "from": 1894,
           "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "berlin-reichstag-building",
+            "phase": "imperial"
+          },
+          "caption": "Wallot's Reichstag under its glass and steel dome, 1894",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Reichstag_building"
+          ],
+          "top_m": 74.0
+        },
+        {
+          "from": 1945,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "berlin-reichstag-building",
+            "phase": "frame"
+          },
+          "caption": "burnt out in 1945, the dome a bare frame",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Reichstag_building"
+          ],
+          "top_m": 68.0
+        },
+        {
+          "from": 1955,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "berlin-reichstag-building",
+            "phase": "shell"
+          },
+          "caption": "the shell after the dome was blown up in 1954",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Reichstag_building"
+          ],
+          "top_m": 36.0
+        },
+        {
+          "from": 1961,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "berlin-reichstag-building",
+            "phase": "postwar"
+          },
+          "caption": "rebuilt without a dome, 1961-1973",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Reichstag_building"
+          ],
+          "top_m": 36.0
+        },
+        {
+          "from": 1999,
+          "state": "altered",
           "model": "world_site",
           "params": {
             "site": "berlin-reichstag-building"
           },
-          "caption": "Berlin, 1999",
+          "caption": "Foster's glass dome above the plenary hall, 1999",
           "sources": [
             "https://en.wikipedia.org/wiki/Reichstag_building"
           ],

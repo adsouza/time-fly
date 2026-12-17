@@ -506,3 +506,29 @@ fn suspension_approaches_have_supported_road_ends() {
         assert!(!occupied(&m, 140., 20., 0.), "{id}");
     }
 }
+
+/// Berlin's war-damaged landmarks stand at each stop as they then stood (the 1950 stop plan).
+#[test]
+fn berlins_landmarks_carry_their_war_damage() {
+    let top = |id: &str, year: i32| {
+        at(id, year)
+            .triangles()
+            .flat_map(|t| t.into_iter().map(|p| p.y))
+            .fold(0_f32, f32::max)
+    };
+    // The Reichstag: Wallot's dome, its bare frame, none, then Foster's.
+    for (year, height) in [(1929, 74.), (1950, 68.), (1991, 36.), (2026, 47.)] {
+        let t = top("berlin-reichstag-building", year);
+        assert!((t - height).abs() < 1.5, "Reichstag {year}: {t}");
+    }
+    // The cathedral's dome burnt out from 1944 and came back 16 m lower.
+    for (year, height) in [(1929, 114.), (1950, 84.), (1991, 84.), (2026, 98.)] {
+        let t = top("berlin-berlin-cathedral", year);
+        assert!((t - height).abs() < 1.5, "cathedral {year}: {t}");
+    }
+    // The Schauspielhaus: roofless, its Apollo group gone, from 1945 until 1984.
+    for (year, height) in [(1929, 38.), (1950, 32.), (1991, 38.)] {
+        let t = top("berlin-konzerthaus", year);
+        assert!((t - height).abs() < 1.5, "Schauspielhaus {year}: {t}");
+    }
+}
