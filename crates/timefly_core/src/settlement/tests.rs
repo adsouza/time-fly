@@ -5098,7 +5098,7 @@ fn madagascar_builds_its_own_houses_not_courtyard_blocks() {
 /// Southeast Asia's towns fell back to the grid of Harappan courtyard blocks at every date to
 /// the present (owner's ruling, 2026-12-16: fix every such region). Its houses now stand each on
 /// its own plot, on piles or on the ground; its towns gain shophouses from 1850 and are modern
-/// from 1950.
+/// from 1960.
 #[test]
 fn southeast_asia_builds_kampongs_and_shophouses_not_courtyard_blocks() {
     use super::architecture::regional_layout;
@@ -5169,7 +5169,7 @@ fn southeast_asia_builds_kampongs_and_shophouses_not_courtyard_blocks() {
 /// Africa south of the Sahara fell back to the grid of Harappan courtyard blocks for its towns
 /// and to rows of plots for its villages (owner's ruling, 2026-12-16: fix every such region).
 /// Its sites are now homesteads of round houses and a granary round a yard; square houses and
-/// iron come in from 1900; the towns of West Africa and the Sahel are modern from 1950.
+/// iron come in from 1900; the towns of West Africa and the Sahel are modern from 1965.
 #[test]
 fn africa_builds_homesteads_not_courtyard_blocks() {
     use super::africa::{ETHIOPIAN_FAMILY, FOREST_FAMILY, ROUND_FAMILY};
@@ -5258,7 +5258,7 @@ fn africa_builds_homesteads_not_courtyard_blocks() {
 /// Kazan); the taiga's Russian towns the same in the timber family (owner's ruling,
 /// 2026-12-16). Now herders camp in rings of yurts; Russian, Ukrainian and Volga villages are
 /// street villages of log or whitewashed houses from when they were built; towns are modern
-/// from 1950.
+/// from 1935.
 #[test]
 fn the_steppe_and_russia_build_villages_and_yurt_camps_not_courtyard_blocks() {
     use super::architecture::regional_layout;
@@ -5631,7 +5631,7 @@ fn the_caribbean_and_brazil_build_plazas_and_colonial_towns_not_courtyard_blocks
 
 /// A region paints its far built ground as garden-suburb lawn only where its city has garden
 /// suburbs (`footprint::garden_suburb_region`): thin post-war Western metros, not Karachi, and
-/// not before 1950.
+/// not before 1955 (not at the 1950 stop).
 #[test]
 fn only_thin_post_war_metros_paint_garden_suburbs_to_the_horizon() {
     for (name, lat, lon, year, garden) in [
@@ -5640,6 +5640,7 @@ fn only_thin_post_war_metros_paint_garden_suburbs_to_the_horizon() {
         ("London", 51.400, 0.015, 2026.0, true),
         ("Karachi", 24.900, 67.080, 2026.0, false),
         ("Houston", 29.785, -95.740, 1929.0, false),
+        ("Houston", 29.785, -95.740, 1950.0, false),
     ] {
         let age = YearsBp(f64::from(crate::deep_time::PRESENT_YEAR_CE) - year);
         let g = grid_at_age(

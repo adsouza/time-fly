@@ -52,8 +52,10 @@ use crate::spatial::TileRect;
 pub const SUBURB_MAX_PER_HA: f32 = 105.0;
 /// The year from which a thin Western city's outskirts are garden suburbs
 /// ([`District::suburban`]): the car suburbs of the post-war boom, so the 1991 stop has them as
-/// the Present does (Atlanta's Sandy Springs drew almost no houses at 1991, 2026-12-16).
-pub const GARDEN_SUBURBS_FROM_CE: f64 = 1950.0;
+/// the Present does (Atlanta's Sandy Springs drew almost no houses at 1991, 2026-12-16). From
+/// 1955, so the 1950 stop draws the compact pre-war city (Berlin-Mitte round the Reichstag drew
+/// detached houses on lawns at 1950, owner 2026-12-17).
+pub const GARDEN_SUBURBS_FROM_CE: f64 = 1955.0;
 /// Whether a city in `style` at `per_ha` people a built hectare in calendar `year` has garden
 /// suburbs: a thin post-war Metro, Modern or Grid city ([`GARDEN_SUBURBS_FROM_CE`],
 /// [`SUBURB_MAX_PER_HA`]). Its districts away from the core are laid as them
