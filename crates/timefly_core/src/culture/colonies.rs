@@ -40,6 +40,8 @@ const USSR: f64 = date(1922, 12, 29);
 const FINLAND_FREE: f64 = date(1917, 12, 6);
 const LATVIA_FREE: f64 = date(1918, 11, 18);
 const UKRAINE_FREE: f64 = date(1991, 8, 24);
+/// Ferdinand II's accession in Aragon joined its crown to Castile's.
+const ARAGON_CASTILE: f64 = date(1479, 1, 20);
 
 const fn y(year: u16) -> f64 {
     year as f64
@@ -265,6 +267,38 @@ const COLONIES: &[Colony] = &[
         "Venetia",
         ALL,
         &[("Austrian", date(1815, 6, 9), date(1866, 10, 19))],
+    ),
+    // Southern Europe (see `parts`): Spanish Naples, Aragonese and Spanish
+    // Sardinia, Venetian Crete (Cyprus is with the British rows), British
+    // Gibraltar until its referendum and Italian South Tyrol until its
+    // autonomy statute.
+    (
+        "Naples",
+        ALL,
+        &[("Spanish", date(1503, 5, 16), date(1707, 7, 7))],
+    ),
+    // Austria took Sardinia in the War of the Spanish Succession and Spain
+    // took it back before it passed to Savoy.
+    (
+        "Sardinia",
+        ALL,
+        &[
+            ("Aragonese", date(1323, 6, 13), ARAGON_CASTILE),
+            ("Spanish", ARAGON_CASTILE, y(1708)),
+            ("Austrian", y(1708), y(1717)),
+            ("Spanish", y(1717), date(1720, 8, 8)),
+        ],
+    ),
+    ("Crete", ALL, &[("Venetian", y(1211), date(1669, 9, 27))]),
+    (
+        "Gibraltar",
+        ALL,
+        &[("British", date(1704, 8, 4), date(1967, 9, 10))],
+    ),
+    (
+        "South Tyrol",
+        ALL,
+        &[("Italian", date(1919, 9, 10), date(1972, 1, 20))],
     ),
     // The Italian Dodecanese, German after Italy's armistice, then under
     // British administration until Greece took it over.
@@ -640,7 +674,10 @@ const COLONIES: &[Colony] = &[
     (
         "Cyprus",
         ALL,
-        &[("British", date(1878, 7, 4), date(1960, 8, 16))],
+        &[
+            ("Venetian", date(1489, 2, 26), date(1571, 8, 5)),
+            ("British", date(1878, 7, 4), date(1960, 8, 16)),
+        ],
     ),
     (
         "Malta",
@@ -1361,6 +1398,12 @@ const FIRM: &[&str] = &[
     "Finland",
     "Lombardy",
     "Venetia",
+    "Naples",
+    "Sardinia",
+    "Crete",
+    "Cyprus",
+    "Gibraltar",
+    "South Tyrol",
 ];
 
 /// Words that mark a colonial administration in the survey's names.
@@ -1452,6 +1495,8 @@ const METROPOLES: &[&str] = &[
     "Austrian Empire",
     "Austria-Hungary",
     "Poland",
+    "Republic of Venice",
+    "Italy",
 ];
 
 fn replaced(label: &str, power: &str) -> bool {

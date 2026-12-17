@@ -1790,6 +1790,32 @@ mod tests {
     }
 
     #[test]
+    fn naples_sardinia_venice_gibraltar_and_south_tyrol_read_their_occupiers() {
+        for (point, year, expected) in [
+            (
+                (14.25, 40.85),
+                1526.,
+                "Kingdom of Naples · Spanish occupation",
+            ),
+            ((14.25, 40.85), 1776., "Kingdom of Naples"),
+            ((13.36, 38.12), 1526., "Kingdom of Sicily · Spain"),
+            ((9.11, 39.22), 1526., "Sardinia · Spanish occupation"),
+            ((9.11, 39.22), 1776., "Kingdom of Sardinia"),
+            ((25.13, 35.34), 1526., "Crete · Venetian occupation"),
+            ((33.36, 35.17), 1526., "Venetian occupation"),
+            ((-5.35, 36.14), 1526., "Spain"),
+            ((-5.35, 36.14), 1857., "Gibraltar · British occupation"),
+            ((-5.35, 36.14), 1991., "Gibraltar"),
+            ((11.35, 46.5), 1526., "County of Tyrol"),
+            ((11.35, 46.5), 1929., "South Tyrol · Italian occupation"),
+            ((11.35, 46.5), 1991., "Italy"),
+            ((11.12, 46.07), 1929., "Italy"),
+        ] {
+            assert_eq!(at(point, year, false), expected, "{point:?} {year}");
+        }
+    }
+
+    #[test]
     fn wales_and_ireland_read_english_then_british_occupation() {
         let dated = |(lon, lat): (f64, f64), year: f64, local: bool| {
             tile(lon, lat)
