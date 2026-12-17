@@ -1580,6 +1580,145 @@ mod tests {
     }
 
     #[test]
+    fn spain_and_frances_conquests_read_occupation_to_the_present() {
+        let dated = |(lon, lat): (f64, f64), year: f64| {
+            tile(lon, lat)
+                .at(lon, lat, year, "en", false)
+                .jurisdictions
+                .join(" · ")
+        };
+        for (point, year, expected) in [
+            ((2.17, 41.39), 1526., "Spain"),
+            (
+                (2.17, 41.39),
+                1776.,
+                "Catalonia · Spanish occupation since 1714",
+            ),
+            (
+                (2.17, 41.39),
+                2026.,
+                "Catalonia · Spanish occupation since 1714 · European Union",
+            ),
+            (
+                (-0.38, 39.47),
+                1857.,
+                "Valencia · Spanish occupation since 1707",
+            ),
+            (
+                (2.65, 39.57),
+                1929.,
+                "Balearic Islands · Spanish occupation since 1715",
+            ),
+            (
+                (4.27, 39.89),
+                1776.,
+                "Menorca · British occupation since 1708",
+            ),
+            (
+                (4.27, 39.89),
+                1857.,
+                "Menorca · Spanish occupation since 1802 (British since 1708)",
+            ),
+            (
+                (-1.64, 42.81),
+                1526.,
+                "Navarre · Spanish occupation since 1512",
+            ),
+            ((-2.93, 43.26), 1857., "Spain"),
+            (
+                (-2.93, 43.26),
+                1929.,
+                "Basque Country · Spanish occupation since 1876",
+            ),
+            (
+                (2.9, 42.7),
+                1991.,
+                "Northern Catalonia · French occupation since 1659",
+            ),
+            (
+                (8.74, 41.92),
+                1776.,
+                "Corsica · French occupation since 1769",
+            ),
+            ((-3.7, 40.42), 1857., "Spain"),
+        ] {
+            assert_eq!(dated(point, year), expected, "{point:?} {year}");
+        }
+    }
+
+    #[test]
+    fn empires_drop_their_names_at_home_and_vassals_name_their_princes() {
+        for (point, year, expected) in [
+            ((-3.7, 40.42), 1526., "Spain"),
+            ((-9.14, 38.72), 1526., "Kingdom of Portugal"),
+            ((9.19, 45.46), 1929., "Italy"),
+            ((4.35, 50.85), 1950., "Belgium"),
+            (
+                (13.19, 32.89),
+                1929.,
+                "Italian Tripolitania · Italian occupation",
+            ),
+            (
+                (26.1, 44.43),
+                1776.,
+                "Principality of Wallachia · Ottoman overlordship",
+            ),
+            (
+                (20.46, 44.81),
+                1857.,
+                "Principality of Serbia · Ottoman overlordship",
+            ),
+            (
+                (28.86, 47.01),
+                1776.,
+                "Principality of Moldavia · Ottoman overlordship",
+            ),
+            (
+                (-66.1, 18.4),
+                1857.,
+                "Captaincy General of Puerto Rico · Spanish Empire",
+            ),
+        ] {
+            assert_eq!(at(point, year, false), expected, "{point:?} {year}");
+        }
+    }
+
+    #[test]
+    fn colonies_inside_todays_countries_read_their_occupier() {
+        for (point, year, expected) in [
+            (
+                (48.48, 8.4),
+                1929.,
+                "Italian Somaliland · Italian occupation",
+            ),
+            (
+                (44.06, 9.56),
+                1929.,
+                "British Somaliland · British occupation",
+            ),
+            (
+                (28.22, 36.43),
+                1929.,
+                "Italian Islands of the Aegean · Italian occupation",
+            ),
+            ((36.16, 36.2), 1929., "State of Syria · French occupation"),
+            ((36.16, 36.2), 1950., "Turkey"),
+            (
+                (110.36, 21.27),
+                1929.,
+                "China · Indochinese Union · Kwangchowan · French occupation",
+            ),
+            (
+                (48.27, -13.33),
+                1857.,
+                "French Nosy Be · Kingdom of Imerina · French occupation",
+            ),
+        ] {
+            assert_eq!(at(point, year, false), expected, "{point:?} {year}");
+        }
+    }
+
+    #[test]
     fn wales_and_ireland_read_english_then_british_occupation() {
         let dated = |(lon, lat): (f64, f64), year: f64, local: bool| {
             tile(lon, lat)

@@ -23,6 +23,7 @@ mod isles;
 pub mod kites;
 mod occupations;
 mod palestine;
+mod parts;
 pub mod political;
 mod regional;
 pub mod regions;

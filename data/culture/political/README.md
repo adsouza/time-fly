@@ -562,6 +562,31 @@ Where the survey names no state the line is filled: Ireland's provinces (**Ulste
 
 Sources: R. R. Davies, *The Age of Conquest: Wales 1063–1415* (Oxford, 2000); J. Lydon, *The Lordship of Ireland in the Middle Ages* (2nd ed., Dublin, 2003); S. G. Ellis, *Ireland in the Age of the Tudors, 1447–1603* (London, 1998); [Union with Scotland Act 1706](https://www.legislation.gov.uk/aep/Ann/6/11); [Irish Free State Constitution Act 1922](https://www.legislation.gov.uk/ukpga/Geo5/13/1); [Northern Ireland Act 1998, section 1](https://www.legislation.gov.uk/ukpga/1998/47/section/1).
 
+### Europe's conquests
+
+Tony, 17 December 2026 (the [Europe survey](https://claude.ai/artifact/8eVaqGYhBPLTEuV1Pt2c4c)): a European land reads occupation when it was taken by force, no treaty of union or vote of its people has settled it since, and its people are still a nation of their own, with their own language or national movement. The rows sit in the [colony table](../../../crates/timefly_core/src/culture/colonies.rs); [parts.rs](../../../crates/timefly_core/src/culture/parts.rs) draws the lands from Natural Earth 1:10m admin-1 units (v5.1.2). Where Spain's or France's own name was the whole line, the line names the land.
+
+| Where | Occupied | Line at the stops |
+| --- | --- | --- |
+| Catalonia | 11 September 1714, the fall of Barcelona (Nueva Planta decree 1716) | **Catalonia · Spanish occupation since 1714** (1776 on) |
+| Valencia (Castellón, Valencia, Alicante) | 29 June 1707, the Nueva Planta decree after Almansa | **Valencia · Spanish occupation since 1707** |
+| Majorca, Ibiza, Formentera | 2 July 1715, Majorca's surrender | **Balearic Islands · Spanish occupation since 1715** |
+| Menorca | British 29 September 1708, French 29 June 1756, British 10 February 1763, Spanish 5 February 1782, British 16 November 1798, Spanish 25 March 1802 (Peace of Amiens) | **Menorca · Spanish occupation since 1802 (British since 1708)** (1857) |
+| Upper Navarre | 25 July 1512, the fall of Pamplona to Castile | **Navarre · Spanish occupation since 1512** (1526 on) |
+| Biscay, Gipuzkoa, Álava | 21 July 1876, the law abolishing the fueros after the Third Carlist War | **Basque Country · Spanish occupation since 1876** (1929 on) |
+| Northern Catalonia (Pyrénées-Orientales) | 7 November 1659, the Treaty of the Pyrenees | **Northern Catalonia · French occupation since 1659** |
+| Corsica | 8 May 1769, Ponte Novu | **Corsica · French occupation since 1769** |
+
+None has ended. Granada, Lille and Alsace, and the German lands taken in 1945 (Germany accepted those borders by treaty in 1970 and 1990), are left out; reasons in the survey.
+
+**Ottoman vassals.** Where the survey reads the Ottoman Empire over a principality with its own princes, the line names the principality and **Ottoman overlordship**: Wallachia from 1417, Moldavia from 1456 (southern Bukovina until 1775, Bessarabia until 1812), Serbia from Miloš Obrenović's recognition (6 November 1817), the United Principalities from 24 January 1859, all until the Treaty of Berlin (13 July 1878). Serbia's outline is the 1833 frontier, drawn by hand.
+
+**Empires at home.** A colonial empire's name drops where the survey names its own state beside it: Spain at 1526 and 1857, Portugal at 1526, Italy at 1929 and Belgium at 1929 and 1950 read the state alone. *Italian colonial empire* also gives way to **Italian occupation** in Libya, Eritrea and Somalia.
+
+**Colonies inside today's countries.** British Somaliland ends at the old border running from 48° E, 8° N to the coast at 49° E, so Garowe reads Italian. Added rows: the Dodecanese (Italian from 4 May 1912, German from 11 September 1943, British from 9 May 1945 to 31 March 1947), Hatay (French with Syria from 24 July 1920 until it joined Turkey, 23 July 1939), Kwangchowan (French from 22 April 1898, Japanese from 21 February 1943 to 2 September 1945) and Nosy Be (French from 5 March 1841). The survey's *Viceroyalty of New Spain* over Puerto Rico after 1821 reads **Captaincy General of Puerto Rico**.
+
+Sources: J. H. Elliott, *Imperial Spain 1469–1716* (London, 1963); H. Kamen, *The War of Succession in Spain 1700–15* (London, 1969); [Treaty of the Pyrenees](https://en.wikipedia.org/wiki/Treaty_of_the_Pyrenees); D. Carrington, *Granite Island: A Portrait of Corsica* (London, 1971); [Ley de 21 de julio de 1876](https://es.wikipedia.org/wiki/Ley_de_21_de_julio_de_1876); K. Hitchins, *The Romanians, 1774–1866* (Oxford, 1996); [Principality of Serbia](https://en.wikipedia.org/wiki/Principality_of_Serbia); [Italian Islands of the Aegean](https://en.wikipedia.org/wiki/Italian_Islands_of_the_Aegean); [Hatay State](https://en.wikipedia.org/wiki/Hatay_State); [Kouang-Tchéou-Wan](https://en.wikipedia.org/wiki/Guangzhouwan); [Nosy Be](https://en.wikipedia.org/wiki/Nosy_Be).
+
 ### Empires' conquests
 
 Tony, 16 December 2026 ("every conquest, every era"): every land an empire conquered reads **<empire> occupation since <year>** from the conquest until the empire's rule there ended, in every era. The empire's homeland never reads occupation, as Moscow and European Russia do not in the Siberian lines.
