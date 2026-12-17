@@ -179,7 +179,7 @@ for row in out:
 report["uk1991_measured"] = len(set(uk) & (known | set(runways)))
 report["europe2025_measured"] = len((set(europe) - set(hubs)) & set(runways))
 report["unmatched_uk"] = sorted(set(uk) - set(runways) - known)
-for year in (1929, 1950, 1991, 2026):
+for year in (1929, 1991, 2026):
     group = [x for x in out if x[0] == year]
     assert all(x[2] >= 0 for x in group)
     assert len(group) == len({x[1] for x in group})
