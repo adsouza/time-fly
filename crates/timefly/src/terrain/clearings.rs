@@ -387,11 +387,7 @@ pub fn land_slots_outlined(
 type Split = (usize, Vec<Vec<u32>>);
 
 /// Writes the bucket table, the split buckets' sub-tables and their references into `slots`.
-fn write_buckets(
-    slots: &mut [PatchInstance],
-    buckets: &[Vec<u32>],
-    split: &[Split],
-) {
+fn write_buckets(slots: &mut [PatchInstance], buckets: &[Vec<u32>], split: &[Split]) {
     let (bucket0, sub0) = (1, 1 + CLEARING_BUCKET_SLOTS);
     let ref0 = sub0 + CLEARING_SUB_SLOTS;
     let mut next = 0usize;
