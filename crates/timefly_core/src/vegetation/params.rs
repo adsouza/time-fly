@@ -180,6 +180,13 @@ pub const GALLERY_HEAD_SHARE: f32 = 0.25;
 /// gallery.
 pub const GALLERY_TREE_PER_HA: f32 = 250.0;
 pub const GALLERY_COVER: f32 = 0.8;
+/// Fields keep this far (m) beyond a gallery strip's outer edge ([`GALLERY_REACH_M`]`[1]`, as
+/// the river widens and narrows it): a headland of the land's own uncut ground between the bank's
+/// green and the nearest field, whose edge there is as sharp as a parcel's
+/// ([`keeps_fields_off`](super::place::keeps_fields_off)). The paint used to fade a field out
+/// across the strip by `1 − gallery`, so the bank's green bled into the crop over tens of metres
+/// (the owner's Madagascar bug shot of 2026-12-17, a village's field beside a highland river).
+pub const FIELD_BANK_BUFFER_M: f32 = 20.0;
 /// Trees keep half their height plus two metres clear of a river's edge, but beside a creek at
 /// most two metres plus this many times its half-width: alders and willows lean over a brook.
 pub const CREEK_CLEARANCE_PER_HALF_WIDTH: f32 = 2.0;
