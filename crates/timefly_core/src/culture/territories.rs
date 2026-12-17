@@ -1719,6 +1719,77 @@ mod tests {
     }
 
     #[test]
+    fn the_partitions_baltic_and_crimea_read_their_occupiers() {
+        for (point, year, expected) in [
+            (
+                (21.01, 52.23),
+                1857.,
+                "Kingdom of Poland · Russian occupation",
+            ),
+            (
+                (16.93, 52.41),
+                1857.,
+                "Greater Poland · Prussian occupation",
+            ),
+            (
+                (22.0, 50.04),
+                1776.,
+                "Kingdom of Galicia and Lodomeria · Austrian occupation",
+            ),
+            ((19.94, 50.06), 1776., "Polish–Lithuanian Commonwealth"),
+            ((24.03, 49.84), 1929., "Eastern Galicia · Polish occupation"),
+            ((24.03, 49.84), 1950., "Eastern Galicia · Soviet occupation"),
+            ((25.33, 50.75), 1929., "Volhynia · Polish occupation"),
+            ((23.69, 52.1), 1991., "Western Belarus · Soviet occupation"),
+            ((27.56, 53.9), 1950., "Soviet Union"),
+            (
+                (34.1, 44.95),
+                1857.,
+                "Taurida Governorate · Russian occupation",
+            ),
+            ((34.1, 44.95), 1929., "Crimea · Soviet occupation"),
+            (
+                (28.86, 47.01),
+                1857.,
+                "Bessarabia Governorate · Russian occupation",
+            ),
+            ((28.86, 47.01), 1950., "Bessarabia · Soviet occupation"),
+            (
+                (25.28, 54.69),
+                1857.,
+                "Vilna Governorate · Russian occupation",
+            ),
+            (
+                (24.75, 59.44),
+                1776.,
+                "Reval Governorate · Russian occupation",
+            ),
+            ((23.72, 56.65), 1776., "Duchy of Courland and Semigallia"),
+            (
+                (23.72, 56.65),
+                1857.,
+                "Courland Governorate · Russian occupation",
+            ),
+            (
+                (24.94, 60.17),
+                1857.,
+                "Grand Duchy of Finland · Russian occupation",
+            ),
+            ((24.94, 60.17), 1929., "Finland"),
+            (
+                (9.19, 45.46),
+                1857.,
+                "Kingdom of Lombardy-Venetia · Austrian occupation",
+            ),
+            ((9.19, 45.46), 1929., "Italy"),
+            ((21.01, 52.23), 1950., "Poland"),
+            ((23.83, 53.68), 2026., "Belarus"),
+        ] {
+            assert_eq!(at(point, year, false), expected, "{point:?} {year}");
+        }
+    }
+
+    #[test]
     fn wales_and_ireland_read_english_then_british_occupation() {
         let dated = |(lon, lat): (f64, f64), year: f64, local: bool| {
             tile(lon, lat)

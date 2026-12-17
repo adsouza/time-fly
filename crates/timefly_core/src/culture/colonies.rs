@@ -23,6 +23,24 @@ const MELLIFONT: f64 = date(1603, 3, 30);
 /// The Irish Free State was founded.
 const FREE_STATE: f64 = date(1922, 12, 6);
 
+/// The first and third partitions of Poland.
+const FIRST_PARTITION: f64 = date(1772, 8, 5);
+const THIRD_PARTITION: f64 = date(1795, 10, 24);
+/// The Treaty of Tilsit made the Duchy of Warsaw and free Danzig.
+const DUCHY_OF_WARSAW: f64 = date(1807, 7, 9);
+/// The Treaty of Versailles took effect.
+const VERSAILLES: f64 = date(1920, 1, 10);
+/// The Peace of Riga ended the Polish–Soviet War.
+const RIGA: f64 = date(1921, 3, 18);
+/// The Soviet invasion of Poland.
+const SOVIET_INVASION: f64 = date(1939, 9, 17);
+/// The Soviet Union was founded.
+const USSR: f64 = date(1922, 12, 29);
+/// Independence days.
+const FINLAND_FREE: f64 = date(1917, 12, 6);
+const LATVIA_FREE: f64 = date(1918, 11, 18);
+const UKRAINE_FREE: f64 = date(1991, 8, 24);
+
 const fn y(year: u16) -> f64 {
     year as f64
 }
@@ -111,6 +129,142 @@ const COLONIES: &[Colony] = &[
         "Corsica",
         ALL,
         &[("French", date(1769, 5, 8), f64::INFINITY)],
+    ),
+    // Eastern Europe (see `parts`): the partitions of Poland, the Russian
+    // Baltic and Finland, Crimea, Bessarabia, Lombardy–Venetia, and the
+    // lands Poland and then the Soviet Union took from Ukrainians and
+    // Belarusians.
+    (
+        "Crimea",
+        ALL,
+        &[
+            ("Russian", date(1783, 4, 19), USSR),
+            ("Soviet", USSR, UKRAINE_FREE),
+        ],
+    ),
+    (
+        "Eastern Galicia",
+        ALL,
+        &[
+            ("Austrian", FIRST_PARTITION, date(1918, 11, 1)),
+            ("Polish", date(1919, 7, 17), SOVIET_INVASION),
+            ("Soviet", SOVIET_INVASION, date(1941, 6, 30)),
+            ("German", date(1941, 6, 30), date(1944, 7, 27)),
+            ("Soviet", date(1944, 7, 27), UKRAINE_FREE),
+        ],
+    ),
+    (
+        "Volhynia",
+        ALL,
+        &[
+            ("Russian", THIRD_PARTITION, date(1915, 9, 1)),
+            ("Polish", RIGA, SOVIET_INVASION),
+            ("Soviet", SOVIET_INVASION, date(1941, 6, 25)),
+            ("German", date(1941, 6, 25), date(1944, 2, 2)),
+            ("Soviet", date(1944, 2, 2), UKRAINE_FREE),
+        ],
+    ),
+    (
+        "Western Belarus",
+        ALL,
+        &[
+            ("Russian", THIRD_PARTITION, date(1915, 9, 1)),
+            ("Polish", RIGA, SOVIET_INVASION),
+            ("Soviet", SOVIET_INVASION, date(1941, 6, 22)),
+            ("German", date(1941, 6, 22), date(1944, 7, 16)),
+            ("Soviet", date(1944, 7, 16), date(1991, 8, 25)),
+        ],
+    ),
+    // Kraków was Austrian north of the Vistula only from the third
+    // partition, then in the Duchy of Warsaw and a free city until 1846.
+    (
+        "Kraków",
+        ALL,
+        &[
+            ("Austrian", THIRD_PARTITION, date(1809, 10, 14)),
+            ("Austrian", date(1846, 11, 16), date(1918, 10, 31)),
+        ],
+    ),
+    (
+        "Galicia",
+        ALL,
+        &[("Austrian", FIRST_PARTITION, date(1918, 10, 31))],
+    ),
+    (
+        "Congress Poland",
+        ALL,
+        &[("Russian", date(1815, 6, 9), date(1915, 8, 5))],
+    ),
+    (
+        "Gdańsk",
+        ALL,
+        &[
+            ("Prussian", date(1793, 4, 4), DUCHY_OF_WARSAW),
+            ("Prussian", date(1814, 1, 2), VERSAILLES),
+        ],
+    ),
+    (
+        "Pomerelia",
+        ALL,
+        &[("Prussian", FIRST_PARTITION, VERSAILLES)],
+    ),
+    (
+        "Greater Poland",
+        ALL,
+        &[
+            ("Prussian", date(1793, 1, 23), DUCHY_OF_WARSAW),
+            ("Prussian", date(1815, 6, 9), date(1919, 2, 16)),
+        ],
+    ),
+    (
+        "Bessarabia",
+        ALL,
+        &[
+            ("Russian", date(1812, 5, 28), date(1918, 4, 9)),
+            ("Soviet", date(1940, 6, 28), date(1941, 7, 16)),
+            ("Soviet", date(1944, 8, 24), date(1991, 8, 27)),
+        ],
+    ),
+    (
+        "Lithuania",
+        ALL,
+        &[("Russian", THIRD_PARTITION, date(1915, 9, 19))],
+    ),
+    (
+        "Courland",
+        ALL,
+        &[("Russian", date(1795, 3, 28), LATVIA_FREE)],
+    ),
+    (
+        "Livonia",
+        ALL,
+        &[("Russian", date(1710, 7, 4), LATVIA_FREE)],
+    ),
+    ("Latgale", ALL, &[("Russian", FIRST_PARTITION, LATVIA_FREE)]),
+    (
+        "Estonia",
+        ALL,
+        &[("Russian", date(1710, 9, 29), date(1918, 2, 24))],
+    ),
+    (
+        "Old Finland",
+        ALL,
+        &[("Russian", date(1743, 8, 18), FINLAND_FREE)],
+    ),
+    (
+        "Finland",
+        ALL,
+        &[("Russian", date(1809, 9, 17), FINLAND_FREE)],
+    ),
+    (
+        "Lombardy",
+        ALL,
+        &[("Austrian", date(1815, 6, 9), date(1859, 7, 12))],
+    ),
+    (
+        "Venetia",
+        ALL,
+        &[("Austrian", date(1815, 6, 9), date(1866, 10, 19))],
     ),
     // The Italian Dodecanese, German after Italy's armistice, then under
     // British administration until Greece took it over.
@@ -1187,6 +1341,26 @@ const FIRM: &[&str] = &[
     "Basque Country",
     "Northern Catalonia",
     "Corsica",
+    "Crimea",
+    "Eastern Galicia",
+    "Volhynia",
+    "Western Belarus",
+    "Kraków",
+    "Galicia",
+    "Congress Poland",
+    "Gdańsk",
+    "Pomerelia",
+    "Greater Poland",
+    "Bessarabia",
+    "Lithuania",
+    "Courland",
+    "Livonia",
+    "Latgale",
+    "Estonia",
+    "Old Finland",
+    "Finland",
+    "Lombardy",
+    "Venetia",
 ];
 
 /// Words that mark a colonial administration in the survey's names.
@@ -1270,6 +1444,14 @@ const METROPOLES: &[&str] = &[
     "Dutch East India Company",
     "Batavian Republic",
     "unrecognised government",
+    "Russian Empire",
+    "Russian Soviet Federative Socialist Republic",
+    "Soviet Union",
+    "Kingdom of Prussia",
+    "German Confederation",
+    "Austrian Empire",
+    "Austria-Hungary",
+    "Poland",
 ];
 
 fn replaced(label: &str, power: &str) -> bool {
