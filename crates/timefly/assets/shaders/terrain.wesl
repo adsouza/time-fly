@@ -168,10 +168,10 @@ const GALLERY_GAIN: f32 = 2.0;
 const GALLERY_TINT: f32 = 1.0;
 const GALLERY_COVER: f32 = 0.8;
 const GALLERY_GROUND_TINT: f32 = 0.3;
-// Nor is a field laid within FIELD_BANK_BUFFER_M past the strip's outer edge
-// (`timefly_core::vegetation::params::FIELD_BANK_BUFFER_M`): a headland of the land's own ground
-// between the bank's green and the field, whose edge there is cut sharp over the pixel instead of
-// fading across the strip (the green bled into the crop, the owner's Madagascar shot 2026-12-17).
+// Nor is a crop laid within FIELD_BANK_BUFFER_M past the strip's outer edge
+// (`timefly_core::vegetation::params::FIELD_BANK_BUFFER_M`): there a crop parcel turns to grass,
+// cut sharp over the pixel, a grassy headland between the bank's green and the crop instead of the
+// crop fading across the strip (the green bled into it, the owner's Madagascar shot 2026-12-17).
 const FIELD_BANK_BUFFER_M: f32 = 20.0;
 // Mangroves (the ecology field's byte 1, high nibble: `timefly_core::vegetation::mangroves`):
 // where the map holds them, the canopy takes BiomeClass::TropicalRainforest's dark green (the
@@ -757,9 +757,9 @@ fn wet_bank_at(params: TerrainParams, xz: vec2<f32>) -> f32 {
 // A river's bank at xz (`footprint` m a pixel): x how much of its gallery strip xz lies in
 // (0..1), from the inner field's ribbon as `wet_bank_at` reads it
 // (`timefly_core::vegetation::place::gallery_of`); y how much of the pixel lies far enough from
-// the river for a field (`place::keeps_fields_off`): none on the strip or within
+// the river for a crop (`place::keeps_fields_off`): none on the strip or within
 // FIELD_BANK_BUFFER_M past its outer edge, all beyond, cut over the pixel. No gallery and room
-// for fields (0, 1) over standing water, where no river is near, and beyond the inner field
+// for crops (0, 1) over standing water, where no river is near, and beyond the inner field
 // (both faded out over the apron blend).
 fn river_bank_at(params: TerrainParams, xz: vec2<f32>, footprint: f32) -> vec2<f32> {
     let a = max(abs(xz.x), abs(xz.y));
@@ -779,7 +779,7 @@ fn river_bank_at(params: TerrainParams, xz: vec2<f32>, footprint: f32) -> vec2<f
     let cut = reach.y + FIELD_BANK_BUFFER_M;
     let half_pixel = 0.5 * max(footprint, 0.01);
     let fieldless = (1.0 - smoothstep(cut - half_pixel, cut + half_pixel, -ribbon)) * inner;
-    return vec2<f32>(gallery, min(1.0 - gallery, 1.0 - fieldless));
+    return vec2<f32>(gallery, 1.0 - fieldless);
 }
 
 // A river narrower than a pixel draws no water (water.wesl); the ground carries it as a dark
@@ -2340,6 +2340,11 @@ fn paint(
     // instead bared the land's own ground: sand in Ningxia, forest floor at Badaling).
     let verge = district.verge;
     lu = vec4<f32>(lu.x * (1.0 - verge), lu.y + lu.x * verge, lu.zw);
+    // So too on a river's headland (`river_bank_at`): the crop stops short of the bank's green
+    // with a sharp edge and grass beyond it. Taking the fields away there instead bared the land's
+    // own ground, a dark band of red earth along Madagascar's banks.
+    let headland = 1.0 - bank.y;
+    lu = vec4<f32>(lu.x * bank.y, lu.y + lu.x * headland, lu.zw);
     if (volcanic_at(params, xz) & 32u) != 0u {
         lu = vec4<f32>(0.0);
     }
@@ -2360,9 +2365,8 @@ fn paint(
         sea_margin = field_sea_margin(params, xz);
     }
     // Give the canopy back where the slope excludes cultivation, just as on beaches.
-    // Nor on a river's gallery strip, where the clearing leaves the bank's wood too, or the
-    // headland past it (`river_bank_at`).
-    let field_margin = sea_margin * bank.y * (1.0 - smoothstep(0.075, 0.16, slope));
+    // Nor on a river's gallery strip, where the clearing leaves the bank's wood too.
+    let field_margin = sea_margin * (1.0 - gallery) * (1.0 - smoothstep(0.075, 0.16, slope));
     // A settlement's clearing carries neither forest nor fields: its own open ground.
     let settled = land.x;
     let wild = 1.0 - clamp(lu.w, 0.0, 1.0) * (1.0 - gallery);
