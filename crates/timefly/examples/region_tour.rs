@@ -71,7 +71,9 @@
 //! 20),
 //! `AZ` degrees round from astern (0 astern, 90 to starboard; default 30) and `0.35 D` above
 //! its waterline, facing it, every frame once the boats are on the water, so the chase camera
-//! frames the boat and the plants and buildings stream round it.
+//! frames the boat and the plants and buildings stream round it. The shaded shot waits until
+//! the fly has been held by its boat for a few seconds (the boats come only once the region's
+//! routes are traced), or as long as the settlement wait at most.
 //!
 //! `--render-scale=S`, anywhere among the arguments, pins the region view's render scale at `S`
 //! (0.25 to 1) as the game's flag does (M4 Task 13d); absent, it adapts to the load. Every saved
@@ -817,7 +819,10 @@ type Skim<'w, 's> = (
     ),
     MessageReader<'w, 's, FlyBumped>,
     Option<Res<'w, PlantTiles>>,
-    Option<Res<'w, SettlementTiles>>,
+    (
+        Option<Res<'w, SettlementTiles>>,
+        Option<Res<'w, BoatFollow>>,
+    ),
 );
 
 type TourFlight<'w> = (
@@ -848,7 +853,7 @@ fn tour(
     skim: Skim<'_, '_>,
 ) {
     let (nav, mut fly, region, time, provenance) = flight;
-    let ((near, tops), mut bumped, plants, settlements) = skim;
+    let ((near, tops), mut bumped, plants, (settlements, boat)) = skim;
     let bumps: Vec<FlyBumped> = bumped.read().copied().collect();
     for b in &bumps {
         info!(surface = ?b.surface, speed_mps = b.speed_mps, pos = ?fly.pos_m, "region tour bump");
@@ -963,7 +968,8 @@ fn tour(
                 tour.since = now;
                 tour.frames = 0;
             } else if now - tour.since >= SETTLE_SECS
-                && (settlements.as_deref().is_none_or(SettlementTiles::settled)
+                && ((settlements.as_deref().is_none_or(SettlementTiles::settled)
+                    && boat.as_deref().is_none_or(|b| b.ready(now)))
                     || now - tour.since >= SETTLE_SECS + SETTLEMENT_WAIT_SECS)
             {
                 shoot(&mut commands, &tour, "shaded");
@@ -2289,11 +2295,27 @@ struct BoatFollow {
     moored: bool,
     /// The batch's shot it is for (0 alone): a new shot chooses its boat afresh.
     shot: usize,
+    /// When (real seconds) the fly was first held by its boat. The shaded shot waits for it:
+    /// a region's boats come only once its routes are traced, in slices over many frames, and
+    /// the 1950 Channel shot (2026-12-17) was saved before any boat was on the water.
+    posed_at: Option<f32>,
+}
+
+/// After the fly is first held by its boat, the seconds the shaded shot waits for the ground
+/// round its new place to stream in.
+const BOAT_SETTLE_SECS: f32 = 3.0;
+
+impl BoatFollow {
+    /// Whether the fly has been held by its boat long enough for the shaded shot.
+    fn ready(&self, now: f32) -> bool {
+        self.posed_at.is_some_and(|at| now - at >= BOAT_SETTLE_SECS)
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
 fn follow_boat(
-    follow: Res<BoatFollow>,
+    mut follow: ResMut<BoatFollow>,
+    real: Res<Time<Real>>,
     ships: Res<timefly::ships::Ships>,
     boats: Query<&timefly::ships::Ship>,
     moored: Query<(Entity, &timefly::ships::harbour::Moored)>,
@@ -2386,6 +2408,9 @@ fn follow_boat(
     fly.pos_m = at;
     // The fly's yaw: about +y from north (−z), positive turning west.
     fly.yaw = (-look.x).atan2(-look.y) as f32;
+    if follow.posed_at.is_none() {
+        follow.posed_at = Some(real.elapsed_secs());
+    }
     if !*logged {
         *logged = true;
         let dir = grid.spec.frame().local_to_dir(pose.at_m.x, pose.at_m.z);
@@ -2524,6 +2549,7 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
                     vessel: raw.get(2).filter(|t| !t.is_empty()).map(|t| t.to_string()),
                     moored: raw.len() == 4,
                     shot: 0,
+                    posed_at: None,
                 })
             }
             _ => {
