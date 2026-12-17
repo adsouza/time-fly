@@ -472,6 +472,16 @@
       "citations": ["Titanic Historical Society, Olympic crossings. https://titanichistoricalsociety.org/wp-content/uploads/2023/01/Crossing-9-March-13-20-1912-V.-2.0-1.pdf"]
     },
     {
+      "id": "deco-liner",
+      "name": "Mid-century ocean liner",
+      "era": ["1935 CE", "1969 CE"],
+      "hull": {"length_m": 290, "beam_m": 34, "draft_m": 10.5},
+      "speed_mps": 12.5,
+      "look": "Three broad red funnels above stepped, streamlined white decks and a dark hull.",
+      "calls": ["size: 290 m by 34 m, between the Union-Castle and P&O mail ships (about 230 m) and the Queen Mary and the United States (about 300 m)", "speed: 12.5 m/s, about 24 knots, a mail-ship service speed; the record breakers ran at 28 to 35", "range: from the Normandie (1935) until jets took the passengers, about 1969 (the last Union-Castle and P&O liner services ran on into the 1970s)"],
+      "citations": ["Kludas, A. (2000). Record Breakers of the North Atlantic: Blue Riband Liners 1838-1952. London: Chatham Publishing.", "Miller, W. H. (1981). The Great Luxury Liners, 1927-1954: A Photographic Record. New York: Dover.", "https://www.ggarchives.com/OT/Ships/Normandie.html"]
+    },
+    {
       "id": "atlantic-liner",
       "name": "Modern Atlantic liner",
       "era": ["2004 CE", "present"],
@@ -1628,6 +1638,16 @@
         "UNCTAD (2023). Review of Maritime Transport 2023. Geneva: United Nations. (The main container routes: Asia-Europe through Suez and the trans-Pacific.)",
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
       ]
+    },
+    {
+      "id": "trans-pacific-steamer",
+      "type": "steamship",
+      "culture": "Global",
+      "water": {"kind": "sea_lane", "name": "Shanghai to Los Angeles", "points": [[31.2, 122.1], [31.0, 123.0], [30.0, 132.0], [40.0, 180.0], [36.0, -130.0], [33.6, -118.4]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
+      "era": ["1867 CE", "1965 CE"],
+      "traffic_per_100km": 0.3,
+      "calls": ["era: from the Pacific Mail's first crossing to Yokohama and Hong Kong (the Colorado, 1 January 1867) until the container ships"],
+      "citations": ["Tate, E. M. (1986). Transpacific Steam: The Story of Steam Navigation from the Pacific Coast of North America to the Far East and the Antipodes, 1867-1941. New York: Cornwall Books."]
     },
     {
       "id": "dover-calais-ferry",
@@ -4926,6 +4946,65 @@
       "citations": ["Titanic Historical Society, Olympic crossings. https://titanichistoricalsociety.org/wp-content/uploads/2023/01/Crossing-9-March-13-20-1912-V.-2.0-1.pdf"]
     },
     {
+      "id": "ocean-midcentury",
+      "type": "deco-liner",
+      "culture": "Global",
+      "water": {"kind": "sea_lane", "name": "Southampton to New York", "points": [[50.2, -1.5], [49.5, -3.5], [49, -6], [48, -15], [43, -45], [40.4, -69.5], [40.45, -73.85]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
+      "era": ["1936 CE", "1969 CE"],
+      "traffic_per_100km": 0.8,
+      "calls": ["traffic: the Cunard Queens, the United States and a dozen smaller liners each week (0.8 per 100 km)"],
+      "citations": ["Kludas, A. (2000). Record Breakers of the North Atlantic: Blue Riband Liners 1838-1952. London: Chatham Publishing.", "Miller, W. H. (1981). The Great Luxury Liners, 1927-1954: A Photographic Record. New York: Dover."]
+    },
+    {
+      "id": "ocean-normandie",
+      "type": "deco-liner",
+      "culture": "Global",
+      "water": {"kind": "sea_lane", "name": "Le Havre to New York", "points": [[49.6, -0.1], [50, -2], [49, -5], [47, -15], [42, -45], [40, -70], [40.45, -73.85]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
+      "era": ["1935 CE", "1969 CE"],
+      "traffic_per_100km": 0.4,
+      "calls": ["era: the Normandie (1935–1939), then the Liberté (1950) and the France (1962)"],
+      "citations": ["https://www.ggarchives.com/OT/Ships/Normandie.html", "Miller, W. H. (1981). The Great Luxury Liners, 1927-1954: A Photographic Record. New York: Dover."]
+    },
+    {
+      "id": "ocean-union-castle",
+      "type": "deco-liner",
+      "culture": "Global",
+      "water": {"kind": "sea_lane", "name": "Southampton to Cape Town", "points": [[50.2, -1.5], [49.5, -3.5], [48.5, -5.6], [43, -10], [34, -18.5], [30, -19], [12, -20], [0, -10], [-20, 5], [-32.5, 17.2], [-33.85, 18.35]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
+      "era": ["1936 CE", "1969 CE"],
+      "traffic_per_100km": 0.4,
+      "calls": ["traffic: the weekly Union-Castle mail ship each way, with the intermediate ships (0.4 per 100 km)"],
+      "citations": ["Harris, C. J. and Ingpen, B. D. (1994). Mailships of the Union-Castle Line. Cape Town: Fernwood Press."]
+    },
+    {
+      "id": "ocean-orient-west",
+      "type": "deco-liner",
+      "culture": "Global",
+      "water": {"kind": "sea_lane", "name": "Southampton to Port Said", "points": [[50.2, -1.5], [48.5, -5.6], [43.0, -10.0], [40.0, -9.5], [38.7, -9.9], [36.9, -9.3], [36.0, -6.5], [35.95, -5.75], [36.5, 0.0], [37.6, 9.0], [37.5, 11.3], [35.5, 15.0], [34.0, 24.0], [31.9, 31.0], [31.4, 32.3]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
+      "era": ["1936 CE", "1969 CE"],
+      "traffic_per_100km": 0.4,
+      "calls": ["route: the P&O and Orient Line mail run to India and Australia, through the canal (its transit omitted)"],
+      "citations": ["Howarth, D. and Howarth, S. (1986). The Story of P&O: The Peninsular and Oriental Steam Navigation Company. London: Weidenfeld and Nicolson."]
+    },
+    {
+      "id": "ocean-orient-east",
+      "type": "deco-liner",
+      "culture": "Global",
+      "water": {"kind": "sea_lane", "name": "Suez to Aden, Colombo, Fremantle, Melbourne and Sydney", "points": [[29.0, 32.9], [21.45, 39.05], [15.0, 42.0], [12.6, 43.45], [12.65, 45.0], [14.5, 52.0], [9.0, 70.0], [6.9, 79.75], [6.4, 79.85], [5.95, 80.15], [5.75, 80.6], [5.5, 82.0], [-20.0, 100.0], [-31.0, 114.0], [-32.15, 115.65], [-32.4, 115.2], [-33.5, 114.6], [-34.6, 114.6], [-35.4, 116.0], [-35.6, 123.0], [-35.5, 134.0], [-36.4, 137.0], [-38.6, 141.0], [-39.0, 143.5], [-38.55, 144.5], [-38.4, 144.65], [-39.3, 146.4], [-37.6, 150.3], [-33.85, 151.35]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
+      "era": ["1936 CE", "1969 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": ["Howarth, D. and Howarth, S. (1986). The Story of P&O: The Peninsular and Oriental Steam Navigation Company. London: Weidenfeld and Nicolson."]
+    },
+    {
+      "id": "ocean-transpacific",
+      "type": "deco-liner",
+      "culture": "Global",
+      "water": {"kind": "sea_lane", "name": "San Francisco to Honolulu and Yokohama", "points": [[37.75, -122.6], [36.5, -130.0], [22.6, -155.5], [21.6, -157.0], [21.25, -157.6], [21.25, -157.9], [21.1, -158.4], [21.3, -160.6], [30.0, -178.0], [33.5, 160.0], [34.3, 141.0], [34.6, 139.6], [35.1, 139.75], [35.55, 139.85]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
+      "era": ["1936 CE", "1969 CE"],
+      "traffic_per_100km": 0.3,
+      "calls": ["traffic: Matson to Honolulu and the American President Lines to Yokohama (0.3 per 100 km)"],
+      "citations": ["Worden, W. L. (1981). Cargoes: Matson's First Century in the Pacific. Honolulu: University Press of Hawaii.", "Tate, E. M. (1986). Transpacific Steam: The Story of Steam Navigation from the Pacific Coast of North America to the Far East and the Antipodes, 1867-1941. New York: Cornwall Books."]
+    },
+    {
       "id": "ocean-cunard",
       "type": "atlantic-liner",
       "culture": "Global",
@@ -5023,6 +5102,16 @@
       "era": ["1970 CE", "present"],
       "traffic_per_100km": 2,
       "citations": ["UNCTAD, Review of Maritime Transport 2023, container trade. https://unctad.org/publication/review-maritime-transport-2023"]
+    },
+    {
+      "id": "ocean-atlantic-steamer",
+      "type": "steamship",
+      "culture": "Global",
+      "water": {"kind": "sea_lane", "name": "Rotterdam to New York", "points": [[52, 3.9], [51.7, 2.5], [51, 1.5], [50.5, 0.5], [50, -2], [48.5, -6], [46, -18], [41, -48], [39.8, -70], [40.45, -73.85]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
+      "era": ["1873 CE", "1965 CE"],
+      "traffic_per_100km": 0.3,
+      "calls": ["era: from the Holland America Line's first sailing (1873) until the container ships"],
+      "citations": ["Bonsor, N. R. P. (1975-1980). North Atlantic Seaway, 5 vols. Prestbury: T. Stephenson; Jersey: Brookside."]
     },
     {
       "id": "ocean-panama",
