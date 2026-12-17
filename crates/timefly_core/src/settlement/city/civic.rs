@@ -118,23 +118,31 @@ fn part(centre: [f64; 2], yaw: f64, x: f64, z: f64, half: [f64; 2]) -> OrientedR
     }
 }
 
-/// Its outline's half sides (m) for a lot of `kind` whose draws are `unit` (0..1), so the
-/// shell can look for room before laying it.
-pub fn half_of(kind: Kind, car: bool, unit: f64) -> [f64; 2] {
+/// Its outline's half sides (m) for a lot of `kind` whose size draw is `unit` (0..1,
+/// [`size_unit`]), so the shell can look for room before laying it: a school not `deep` has no
+/// playing field behind it.
+pub fn half_of(kind: Kind, car: bool, deep: bool, unit: f64) -> [f64; 2] {
     match kind {
-        Kind::Shops if car => [40.0 + 20.0 * unit, 36.0],
+        Kind::Shops if car => [34.0 + 12.0 * unit, 36.0],
         Kind::Shops => [24.0 + 10.0 * unit, 22.0],
-        Kind::School => [68.0, 70.0],
+        Kind::School if deep => [68.0, 70.0],
+        Kind::School => [40.0, 26.0],
         Kind::Church => [26.0, 24.0],
         Kind::Fuel => [20.0, 17.0],
     }
 }
 
+/// The size draw (0..1) of a lot laid with `seed` ([`half_of`]).
+pub fn size_unit(seed: u32) -> f64 {
+    seed_unit_at(seed, STREAM + 10, 0)
+}
+
 /// The lot of `kind` centred on `centre`, its front turned `yaw` (as [`OrientedRect::yaw`]):
-/// `car` for a strip mall rather than a parade; `seed` picks its materials.
-pub fn lay(kind: Kind, car: bool, centre: [f64; 2], yaw: f64, seed: u32) -> Lot {
+/// `car` for a strip mall rather than a parade, `deep` for a school with its playing field;
+/// `seed` picks its size and materials.
+pub fn lay(kind: Kind, car: bool, deep: bool, centre: [f64; 2], yaw: f64, seed: u32) -> Lot {
     let unit = |stream: u32| seed_unit_at(seed, STREAM + 10 + stream, 0);
-    let half = half_of(kind, car, unit(0));
+    let half = half_of(kind, car, deep, size_unit(seed));
     let at = |x, z, h| part(centre, yaw, x, z, h);
     let brick = |k: u32| -> MaterialId {
         if unit(k) < 0.5 {
@@ -182,23 +190,31 @@ pub fn lay(kind: Kind, car: bool, centre: [f64; 2], yaw: f64, seed: u32) -> Lot 
             });
         }
         Kind::School => {
-            // The classrooms at the front, the tarmac beside them, the field behind.
+            // The classrooms at the front, the tarmac beside them, the field behind (if deep;
+            // a shallow lot's classrooms are shorter, its tarmac narrower).
+            let (block, yard) = if deep {
+                ([-18.0, 44.0], [46.0, 20.0])
+            } else {
+                ([-10.0, 28.0], [30.0, 9.0])
+            };
             buildings.push(building(
-                at(-18.0, half[1] - 26.0, [44.0, 22.0]),
+                at(block[0], half[1] - 26.0, [block[1], 22.0]),
                 Design::School,
                 7.0 + unit(1),
                 brick(2),
             ));
             grounds.push(Ground {
-                rect: at(46.0, half[1] - 24.0, [20.0, 22.0]),
+                rect: at(yard[0], half[1] - 24.0, [yard[1], 22.0]),
                 surface: Surface::Concrete,
                 verge_m: 1.0,
             });
-            grounds.push(Ground {
-                rect: at(0.0, -half[1] + 46.0, [half[0], 46.0]),
-                surface: Surface::Pitch,
-                verge_m: 5.0,
-            });
+            if deep {
+                grounds.push(Ground {
+                    rect: at(0.0, -half[1] + 46.0, [half[0], 46.0]),
+                    surface: Surface::Pitch,
+                    verge_m: 5.0,
+                });
+            }
         }
         Kind::Church => {
             // The church across the lot's left, its car park on the right.
@@ -258,9 +274,9 @@ mod tests {
     #[test]
     fn a_lot_keeps_its_buildings_and_grounds_inside_it() {
         for kind in Kind::ALL {
-            for car in [false, true] {
+            for (car, deep) in [(false, true), (true, true), (false, false)] {
                 for yaw in [0.0, 0.7, 2.0] {
-                    let lot = lay(kind, car, [120.0, -40.0], yaw, 7);
+                    let lot = lay(kind, car, deep, [120.0, -40.0], yaw, 7);
                     assert!(!lot.buildings.is_empty(), "{kind:?}");
                     for b in &lot.buildings {
                         assert!(inside(&lot.outline, &b.footprint), "{kind:?} {car} {yaw}");
@@ -283,7 +299,7 @@ mod tests {
             (Kind::Shops, true),
             (Kind::Shops, false),
         ] {
-            let lot = lay(kind, car, [0.0, 0.0], 0.4, 3);
+            let lot = lay(kind, car, true, [0.0, 0.0], 0.4, 3);
             for g in &lot.grounds {
                 for b in &lot.buildings {
                     assert!(!overlaps(&g.rect, &b.footprint, -0.5), "{kind:?}");
