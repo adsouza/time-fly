@@ -680,6 +680,19 @@ The third Asia pass (17 December 2026) marks lands taken by force and still held
 
 Sources: J. A. Millward, *Eurasian Crossroads: A History of Xinjiang* (New York, 2007); C. P. Atwood, *Young Mongols and Vigilantes in Inner Mongolia's Interregnum Decades* (Leiden, 2002); T. Shakya, *The Dragon in the Land of Snows* (London, 1999); J. Saltford, *The United Nations and the Indonesian Takeover of West Papua, 1962–1969* (London, 2003); W. K. Che Man, *Muslim Separatism* (Singapore, 1990); P.-B. Lafont, *Le Champa* (Paris, 2007); M. W. Charney, *A History of Modern Burma* (Cambridge, 2009); M. Smith, *Burma: Insurgency and the Politics of Ethnicity* (London, 1991); [Manipur Merger Agreement](https://en.wikipedia.org/wiki/Manipur_Merger_Agreement); [Naga National Council](https://en.wikipedia.org/wiki/Naga_National_Council).
 
+### Kurdistan, Western Armenia and Balochistan
+
+The last Asia pass (17 December 2026) marks the lands of the Kurds, the Armenians, the Baloch and the Ahwazi Arabs, by their own names in place of the holding state's.
+
+- **Northern Kurdistan** (Diyarbakır, Batman, Siirt, Şırnak, Hakkâri, Van, Bitlis, Muş, Bingöl, Tunceli, Mardin, Ağrı): **Ottoman occupation since 1847** from the fall of Bohtan, the last emirate (Soran fell in 1836), **Turkish** from the republic (29 October 1923). Van, also in the Armenian provinces, reads with Kurdistan, whose people live there now.
+- **Western Armenia** (Erzurum, Erzincan, Bayburt): Ottoman from Chaldiran (23 August 1514), Russian 1916–18, Turkish from 1923. **Kars and Ardahan**: Ottoman from 1534, Russian from the fall of Kars (18 November 1877) to April 1918, Turkish from the capture of Kars from the Republic of Armenia (30 October 1920). **Iğdır**: Russian from Turkmenchay (1828), Turkish from November 1920. A removed people's land reads occupation unless its own state ceded it by treaty: Soviet Armenia signed the 1921 Treaty of Kars under Bolshevik rule, and independent Armenia has ratified no border treaty since.
+- **Eastern Kurdistan** (Kordestan, Kermanshah, West Azerbaijan south of 37.3° N): **Persian occupation since 1867** from the end of the Ardalan emirate, Iranian from the renaming (21 March 1935).
+- **Iraqi Kurdistan** (Duhok, Erbil, Sulaymaniyah): Ottoman from the end of the Baban emirate (1850), British from the occupation of Mosul (15 November 1918), Iraqi from independence (3 October 1932), until the constitution vote of 15 October 2005 settled the Kurdistan Region.
+- **Balochistan**: British from the Jacobabad treaty (8 December 1876), **Pakistani occupation since 1948** from the Khan of Kalat's accession (27 March 1948); Gwadar Omani until Pakistan bought it (8 September 1958).
+- **Western Baluchestan** (Sistan and Baluchestan): **Persian occupation since 1928** from Reza Shah's defeat of Dost Mohammad Khan, Iranian from 1935. **Khuzestan**: **Persian occupation since 1925** from the arrest of Sheikh Khazal of Mohammerah (20 April 1925), Iranian from 1935.
+
+Sources: D. McDowall, *A Modern History of the Kurds* (3rd ed., London, 2004); R. G. Hovannisian, *The Republic of Armenia* (4 vols., Berkeley, 1971–96); S. S. Harrison, *In Afghanistan's Shadow: Baluch Nationalism and Soviet Temptations* (New York, 1981); [Treaty of Kars](https://en.wikipedia.org/wiki/Treaty_of_Kars); [Sheikh Khazal](https://en.wikipedia.org/wiki/Khaz%27al_al-Ka%27bi); [Khanate of Kalat](https://en.wikipedia.org/wiki/Khanate_of_Kalat).
+
 ### Empires' conquests
 
 Tony, 16 December 2026 ("every conquest, every era"): every land an empire conquered reads **<empire> occupation since <year>** from the conquest until the empire's rule there ended, in every era. The empire's homeland never reads occupation, as Moscow and European Russia do not in the Siberian lines.
