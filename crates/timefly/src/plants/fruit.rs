@@ -2,6 +2,7 @@
 //! most one, using the seed and footing of a short ground-cover plant.
 mod pumpkin;
 use super::PlantTiles;
+use crate::landmarks::PaddySurface;
 use crate::render_origin::RenderOriginSystems;
 use crate::scatter::ScatterAnchor;
 use crate::scene::TERRAIN_LAYER;
@@ -14,7 +15,8 @@ use bevy::{
 use std::f32::consts::{PI, TAU};
 use timefly_core::{
     geo::{geo_to_latlon, render_to_geo},
-    region::biome::BiomeClass,
+    region::{biome::BiomeClass, grid::RegionGrid},
+    settlement::SettlementField,
     spatial::seed_unit,
     terrain::{blended_water, drawn_ground_m, swash::swash_crest_m},
     vegetation::{
@@ -188,21 +190,46 @@ fn banana() -> Mesh {
     ])
 }
 
-fn site(
-    view: &PlantView,
-    p: &Plant,
-    settlements: Option<&crate::settlement::SettlementTiles>,
-) -> Option<(Fruit, DVec3)> {
+/// The farmed ground near a ground tile: the settlements, a village's own fields over it and a
+/// rice terrace, the sources [`crops`](super::crops) plants rows from.
+struct Farmed<'a> {
+    settlements: Option<&'a crate::settlement::SettlementTiles>,
+    field: Option<&'a SettlementField>,
+    terrace: Option<&'a PaddySurface>,
+}
+
+impl Farmed<'_> {
+    /// Whether crop rows may grow at `x`, `z`: a regional or surveyed field parcel, a village's
+    /// farm field or a rice terrace. Pineapples and bananas keep out of them.
+    fn field_at(&self, g: &RegionGrid, x: f64, z: f64) -> bool {
+        cropland(g, x, z)
+            || g.surveyed_land().crop_field_at(x, z).is_some()
+            || self.field.is_some_and(|f| f.cultivated(x, z))
+            || self
+                .terrace
+                .is_some_and(|t| t.height(DVec2::new(x, z)).is_some())
+    }
+}
+
+fn site(view: &PlantView, p: &Plant, farmed: &Farmed) -> Option<(Fruit, DVec3)> {
     let (x, z) = (p.local_m.x, p.local_m.z);
     let g = &view.grid;
     let (lat, lon) = geo_to_latlon(render_to_geo(g.spec.frame().local_to_dir(x, z)));
     let kind = if pumpkin_range(g.spec.snapshot, lat, lon, p.biome)
         && cropland(g, x, z)
-        && !settlements.is_some_and(|s| s.mapped_block_excludes_farming(g, DVec2::new(x, z)))
+        && !farmed
+            .settlements
+            .is_some_and(|s| s.mapped_block_excludes_farming(g, DVec2::new(x, z)))
     {
         Pumpkin
     } else {
-        tree_fruit(g.spec.snapshot, lat, lon, p.biome, p.local_m.y, p.seed)?
+        // A pineapple or banana among a field's rows of grain reads as a stray: they grow on
+        // open ground and in gardens off the fields.
+        let fruit = tree_fruit(g.spec.snapshot, lat, lon, p.biome, p.local_m.y, p.seed)?;
+        if farmed.field_at(g, x, z) {
+            return None;
+        }
+        fruit
     };
     let y = drawn_ground_m(g, &view.settings, x, z, 0);
     let w = blended_water(g, x, z);
@@ -229,7 +256,7 @@ fn attach(
     view: Option<Res<PlantView>>,
     tiles: Res<PlantTiles>,
     settlements: Option<Res<crate::settlement::SettlementTiles>>,
-    checked: Query<(), With<Checked>>,
+    (checked, paddies): (Query<(), With<Checked>>, Query<&PaddySurface>),
     art: Res<Models>,
 ) {
     let Some(v) = view else { return };
@@ -246,7 +273,7 @@ fn attach(
         .filter(|t| t.shown && t.key.class == SizeClass::Ground && !checked.contains(t.entity))
     {
         let centre = tile.key.centre();
-        let mut candidates = tile
+        let mut picks = tile
             .plants
             .iter()
             .filter(|p| {
@@ -262,7 +289,27 @@ fn attach(
                     && (p.local_m.xz() - centre).abs().max_element() < 5.
                     && seed_unit(p.seed, 33) < 0.055
             })
-            .filter_map(|p| site(&v, p, settlements.as_deref()).map(|(kind, at)| (p, kind, at)))
+            .peekable();
+        if picks.peek().is_none() {
+            commands.entity(tile.entity).insert(Checked);
+            continue;
+        }
+        // Wait while a settlement tile that reaches this one is not placed.
+        let rect = tile.key.rect();
+        let field = match settlements.as_ref().map(|s| s.field_for(rect, &v.grid)) {
+            None => None,
+            Some(Some(field)) => field,
+            Some(None) => continue,
+        };
+        let farmed = Farmed {
+            settlements: settlements.as_deref(),
+            field: field.as_deref(),
+            terrace: paddies
+                .iter()
+                .find(|s| s.near(centre, rect.size_m as f32 * 0.5)),
+        };
+        let mut candidates = picks
+            .filter_map(|p| site(&v, p, &farmed).map(|(kind, at)| (p, kind, at)))
             .peekable();
         if candidates.peek().is_none() {
             commands.entity(tile.entity).insert(Checked);
