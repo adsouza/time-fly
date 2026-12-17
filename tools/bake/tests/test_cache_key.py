@@ -36,6 +36,55 @@ def test_tiles_preset_names_the_raw_files_the_bake_reads():
     assert raw == (tile_bake.ETOPO_RAW, tile_bake.KOPPEN_RAW)
 
 
+def test_globe_and_climate_presets_skip_the_scripts_beside_the_package():
+    # tools/bake/airports.py edits rebaked the globe from raw data (2026-12-17).
+    for preset in ("globe", "climate"):
+        prefix, module, _ = cache_key.PRESETS[preset]
+        assert (prefix, module) == (f"baked-{preset}", "cli")
+        assert "airports" not in cache_key.closure(module)
+
+
+def test_globe_preset_hashes_every_raw_file_but_the_tiles(tree):
+    pkg, sources = tree
+    extra = (pkg.parent / "pyproject.toml",)
+    raw = cache_key.PRESETS["globe"][2]
+    lines = cache_key.digest("cli", raw, pkg, sources, extra)[1]
+    assert any("sources.json[other/o.zip]" in line for line in lines)
+    data = json.loads(sources.read_text())
+    data["files"].append({"path": tile_bake.ETOPO_RAW, "url": "u", "sha256": "f" * 64, "bytes": 4})
+    sources.write_text(json.dumps(data))
+    before = cache_key.digest("cli", raw, pkg, sources, extra)[0]
+    data["files"][-1]["sha256"] = "0" * 64
+    sources.write_text(json.dumps(data))
+    assert cache_key.digest("cli", raw, pkg, sources, extra)[0] == before
+
+
+def test_climate_preset_follows_its_range_read_entry(tree):
+    pkg, sources = tree
+    data = json.loads(sources.read_text())
+    data["range_read"] = [{"name": "beyer2020", "url": "u", "variables_sha256": {"t": "1"}}]
+    sources.write_text(json.dumps(data))
+    def key():
+        return cache_key.digest("cli", (), pkg, sources, (), ("beyer2020",))[0]
+
+    before = key()
+    data["range_read"][0]["variables_sha256"]["t"] = "2"
+    sources.write_text(json.dumps(data))
+    assert key() != before
+    with pytest.raises(KeyError, match="range_read"):
+        cache_key.digest("cli", (), pkg, sources, (), ("missing",))
+
+
+@pytest.mark.parametrize("preset", ["globe", "climate"])
+def test_script_prints_the_globe_and_climate_keys(preset):
+    script = PACKAGE_DIR / "cache_key.py"
+    out = subprocess.run(
+        [sys.executable, "-I", str(script), preset], check=True, capture_output=True, text=True, cwd="/"
+    )
+    assert re.fullmatch(rf"baked-{preset}-[0-9a-f]{{64}}\n", out.stdout)
+    assert "timefly_bake/cli.py" in out.stderr and "airports" not in out.stderr
+
+
 def test_cli_dispatches_tiles_to_tile_bake(monkeypatch):
     from timefly_bake import cli
 

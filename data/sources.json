@@ -219,10 +219,10 @@
       "licence": "NOAA NCEI public data; cite Spratt & Lisiecki 2016 and doi:10.25921/rd66-5820"
     },
     {
-      "path": "etopo/ETOPO_2022_v1_60s_N90W180_surface.nc",
-      "url": "https://www.ngdc.noaa.gov/thredds/fileServer/global/ETOPO2022/60s/60s_surface_elev_netcdf/ETOPO_2022_v1_60s_N90W180_surface.nc",
-      "sha256": "74bbc5c23e85188d93f0beba8116babf69e1a8f160e8dc9f053bf8df01b197b6",
-      "bytes": 478290125,
+      "path": "etopo/ETOPO_2022_v1_60s_N90W180_surface.tif",
+      "url": "https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data/60s/60s_surface_elev_gtif/ETOPO_2022_v1_60s_N90W180_surface.tif",
+      "sha256": "9d27d4b8ea8e76977e2988bca667d7c8fa68b927355feffcddd6b4875a7fd08e",
+      "bytes": 465969062,
       "licence": "NOAA NCEI public data; cite ETOPO 2022 (NOAA NCEI 2022), doi:10.25921/fd45-gt74"
     },
     {

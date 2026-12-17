@@ -28,7 +28,7 @@ _log = logging.getLogger(__name__)
 MANIFEST_NAME = "manifest.json"
 
 TILES_MANIFEST_VERSION = 2
-ETOPO_RAW = "etopo/ETOPO_2022_v1_60s_N90W180_surface.nc"
+ETOPO_RAW = "etopo/ETOPO_2022_v1_60s_N90W180_surface.tif"
 KOPPEN_RAW = "koppen/koppen_geiger_tif.zip"
 OVERVIEW_NAME = "overview.tfgrid"
 

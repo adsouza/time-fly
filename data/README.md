@@ -365,15 +365,25 @@ Inputs (both pinned in `data/sources.json`):
 
 | File | Size (bytes) | SHA-256 |
 |---|---|---|
-| `data/raw/etopo/ETOPO_2022_v1_60s_N90W180_surface.nc` | 478,290,125 | `74bbc5c23e85188d93f0beba8116babf69e1a8f160e8dc9f053bf8df01b197b6` |
+| `data/raw/etopo/ETOPO_2022_v1_60s_N90W180_surface.tif` | 465,969,062 | `9d27d4b8ea8e76977e2988bca667d7c8fa68b927355feffcddd6b4875a7fd08e` |
 | `data/raw/koppen/koppen_geiger_tif.zip` | 130,618,411 | `bb84453d4541f1a0bc5a804ead83f483c19ce70f16a5197f6d3a7b6a63e65562` |
 
-- **ETOPO 2022** 60 arc-second surface model (NOAA NCEI, doi:10.25921/fd45-gt74), URL
-  `https://www.ngdc.noaa.gov/thredds/fileServer/global/ETOPO2022/60s/60s_surface_elev_netcdf/ETOPO_2022_v1_60s_N90W180_surface.nc`.
-  Variable `z` (m, EGM2008 height), 10800 × 21600. The axes are **cell centres** (lat
-  −89.99167…89.99167, lon −179.99167…179.99167, `node_offset = 1`), so the bake averages the four
-  cells around each node onto the 60″ node lattice (the poles average their two nearest cells,
+- **ETOPO 2022** 60 arc-second surface model (NOAA NCEI, doi:10.25921/fd45-gt74), the GeoTIFF from
+  NOAA's plain file server,
+  `https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data/60s/60s_surface_elev_gtif/ETOPO_2022_v1_60s_N90W180_surface.tif`.
+  float32 m (EGM2008 height), 10800 × 21600, north to south from its corner at (90 N, 180 W),
+  pixel-is-area. The cells are **cell centres** (lat −89.99167…89.99167, lon
+  −179.99167…179.99167), so the bake flips them south to north and averages the four cells
+  around each node onto the 60″ node lattice (the poles average their two nearest cells,
   longitude wraps).
+  Until 2026-12-17 CI pinned the netCDF of the same grid from NOAA's THREDDS server
+  (`https://www.ngdc.noaa.gov/thredds/fileServer/global/ETOPO2022/60s/60s_surface_elev_netcdf/ETOPO_2022_v1_60s_N90W180_surface.nc`,
+  478,290,125 bytes, SHA-256 `74bbc5c23e85188d93f0beba8116babf69e1a8f160e8dc9f053bf8df01b197b6`,
+  variable `z`, south to north, `node_offset = 1`), which was down for hours that day. Baked from
+  the GeoTIFF, all 2,592 tiles and the overview are byte-identical to the netCDF bake; only the
+  manifest's `sources.etopo` digest (and so its generation and the native pin) changed. The
+  hand-run tools below (`lakemap`, `rivers-today`, `timefly-hydro-ref`, `trace_past_rivers.py`)
+  still read the netCDF.
 - **Köppen-Geiger** maps, Beck et al. (2023), Figshare article 21789074 (file
   `https://ndownloader.figshare.com/files/61012822`, md5 `7fc2f5a15d4f5fe0ce59c9a9b502aa09`
   per the figshare page). The zip holds a GeoTIFF per period, scenario and resolution plus

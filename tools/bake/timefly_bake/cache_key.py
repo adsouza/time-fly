@@ -1,7 +1,9 @@
 """Cache keys for baked outputs that hash only what the bake reads.
 
 CI keyed the region tiles on ``tools/bake/**``, so any baker change (a new land-use reader, say)
-threw away the tiles and spent about nine minutes baking identical ones again. A key from here
+threw away the tiles and spent about nine minutes baking identical ones again. The globe and
+climate keys did the same, so an edit to a script beside the package (``tools/bake/airports.py``,
+2026-12-17) rebaked the globe from raw data while NOAA's server was down. A key from here
 hashes instead:
 
 * the ``timefly_bake`` modules the bake's entry module imports, directly or through each other,
@@ -9,7 +11,11 @@ hashes instead:
   functions, so a lazy import cannot hide a dependency);
 * ``pyproject.toml`` and ``uv.lock``, since library versions can change the output;
 * the ``data/sources.json`` entries of the raw files the bake reads (their URL, size and SHA-256),
-  not the whole manifest.
+  not the whole manifest, and the ``range_read`` entries it streams;
+* any repository files the preset names (``data/paleodem_ages.csv`` for the globe).
+
+The globe and climate bakes start in ``cli``, whose subcommands import their modules lazily, so
+their closure is most of the package: what they leave out is the scripts beside it and the tests.
 
 Run from anywhere with the system Python (standard library only, Python 3.10 or later, no
 package imports) and print the key::
@@ -32,17 +38,28 @@ PACKAGE = "timefly_bake"
 _PACKAGE_DIR = Path(__file__).resolve().parent
 _REPO = _PACKAGE_DIR.parents[2]
 
-# name: (key prefix, entry module, raw paths in data/sources.json). The raw paths must match the
-# entry module's own constants (tests/test_cache_key.py checks).
+# Every raw file in data/sources.json except the tiles' own (the globe bake reads the rest).
+ALL_BUT_TILES = ("*",)
+
+# name: (key prefix, entry module, raw paths in data/sources.json). The tiles' raw paths must
+# match the tile bake's own constants (tests/test_cache_key.py checks).
 PRESETS = {
     "tiles": (
         "baked-tiles",
         "tile_bake",
         (
-            "etopo/ETOPO_2022_v1_60s_N90W180_surface.nc",
+            "etopo/ETOPO_2022_v1_60s_N90W180_surface.tif",
             "koppen/koppen_geiger_tif.zip",
         ),
     ),
+    "globe": ("baked-globe", "cli", ALL_BUT_TILES),
+    "climate": ("baked-climate", "cli", ()),
+}
+# name: (repository files, data/sources.json range_read entry names) a preset also hashes.
+INPUTS = {
+    "tiles": ((), ()),
+    "globe": (("data/paleodem_ages.csv", "tools/bake/.python-version"), ()),
+    "climate": (("tools/bake/.python-version",), ("beyer2020",)),
 }
 
 
@@ -97,8 +114,10 @@ def digest(
     package_dir: Path = _PACKAGE_DIR,
     sources: Path | None = None,
     extra: tuple[Path, ...] | None = None,
+    range_read: tuple[str, ...] = (),
 ) -> tuple[str, list[str]]:
-    """``(hex digest, lines naming each hashed input)`` for a bake whose entry is ``module``."""
+    """``(hex digest, lines naming each hashed input)`` for a bake whose entry is ``module``.
+    ``raw_paths`` [`ALL_BUT_TILES`] stands for every raw file but the tiles preset's."""
     sources = _REPO / "data" / "sources.json" if sources is None else sources
     if extra is None:
         extra = (package_dir.parent / "pyproject.toml", package_dir.parent / "uv.lock")
@@ -107,11 +126,20 @@ def digest(
         for name in closure(module, package_dir)
     ]
     lines += [f"{p.name} {_sha256(p)}" for p in extra]
-    entries = {e["path"]: e for e in json.loads(sources.read_text(encoding="utf-8"))["files"]}
+    doc = json.loads(sources.read_text(encoding="utf-8"))
+    entries = {e["path"]: e for e in doc["files"]}
+    if raw_paths == ALL_BUT_TILES:
+        raw_paths = tuple(sorted(set(entries) - set(PRESETS["tiles"][2])))
     for raw in raw_paths:
         if raw not in entries:
             raise KeyError(f"{raw} is not in {sources}")
         lines.append(f"sources.json[{raw}] {json.dumps(entries[raw], sort_keys=True)}")
+    streamed = {e.get("name"): e for e in doc.get("range_read", [])}
+    for name in range_read:
+        if name not in streamed:
+            raise KeyError(f"range_read {name} is not in {sources}")
+        entry = json.dumps(streamed[name], sort_keys=True)
+        lines.append(f"sources.json range_read[{name}] {entry}")
     return hashlib.sha256("\n".join(lines).encode()).hexdigest(), lines
 
 
@@ -120,7 +148,10 @@ def main(argv=None) -> int:
     p.add_argument("preset", choices=sorted(PRESETS))
     args = p.parse_args(argv)
     prefix, module, raw_paths = PRESETS[args.preset]
-    hexdigest, lines = digest(module, raw_paths)
+    repo_files, range_read = INPUTS[args.preset]
+    extra = (_PACKAGE_DIR.parent / "pyproject.toml", _PACKAGE_DIR.parent / "uv.lock")
+    extra += tuple(_REPO / f for f in repo_files)
+    hexdigest, lines = digest(module, raw_paths, extra=extra, range_read=range_read)
     for line in lines:
         print(line, file=sys.stderr)
     print(f"{prefix}-{hexdigest}")
