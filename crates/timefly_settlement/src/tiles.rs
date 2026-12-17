@@ -771,6 +771,8 @@ struct Seating {
     /// Its first building in the tile's list, and its next to seat.
     first: usize,
     next: usize,
+    /// Its next driveway or patio ([`Layout::hard_standing`], in its houses' order).
+    next_pad: usize,
 }
 
 /// Common seating for site layouts and streamed, region-local metro wings.
@@ -1160,6 +1162,7 @@ impl TileJob {
             climate,
             first: self.buildings.len(),
             next: 0,
+            next_pad: 0,
         })
     }
 
@@ -1188,7 +1191,7 @@ impl TileJob {
         self.seat_structures(
             source,
             basis,
-            &seat,
+            &mut seat,
             &placement,
             &skyline.roofs,
             end.min(structures),
@@ -1214,7 +1217,7 @@ impl TileJob {
         &mut self,
         source: &SettlementSource,
         basis: &timefly_core::region::frame::FrameBasis,
-        seat: &Seating,
+        seat: &mut Seating,
         placement: &Placement,
         roofs: &SurveyGround<f32>,
         end: usize,
@@ -1234,12 +1237,56 @@ impl TileJob {
             None => (laid.buildings[i], Band::Any),
             Some(j) => (laid.masses[j], Band::CityBlock),
         };
-        let structures: Vec<(Building, Band)> = (seat.next..end)
+        let structures: Vec<(Option<Building>, Band, [f64; 2])> = (seat.next..end)
             .map(band_of)
-            .filter_map(|(b, band)| Some((seat.carry.building(basis, &b)?, band)))
+            .map(|(b, band)| {
+                let house = b.footprint.centre;
+                (seat.carry.building(basis, &b), band, house)
+            })
             .collect();
-        for (b, band) in structures {
-            self.seat_one(source, placement, roofs, b, band);
+        for (b, band, house) in structures {
+            let seated = b.is_some_and(|b| self.seat_one(source, placement, roofs, b, band));
+            if band == Band::Detached {
+                self.seat_hard_standing(source, basis, seat, house, seated);
+            }
+        }
+    }
+
+    /// Lays the driveway and patio of a suburb's house at `house` (site-local), if it was
+    /// `seated`, and moves past them. They follow their houses in the layout's order.
+    fn seat_hard_standing(
+        &mut self,
+        source: &SettlementSource,
+        basis: &timefly_core::region::frame::FrameBasis,
+        seat: &mut Seating,
+        house: [f64; 2],
+        seated: bool,
+    ) {
+        let pads = &self.sites[seat.index].1.hard_standing;
+        let Some(first) = pads[seat.next_pad.min(pads.len())..]
+            .iter()
+            .position(|p| p.house == house)
+            .map(|i| seat.next_pad + i)
+        else {
+            return;
+        };
+        let end = first
+            + pads[first..]
+                .iter()
+                .take_while(|p| p.house == house)
+                .count();
+        seat.next_pad = end;
+        if !seated {
+            return;
+        }
+        for i in first..end {
+            let rect = self.sites[seat.index].1.hard_standing[i].rect;
+            let corners = rect
+                .corners()
+                .map(|q| seat.carry.point(basis, q).map(|(x, z)| DVec2::new(x, z)));
+            if let [Some(a), Some(b), Some(c), Some(d)] = corners {
+                crate::roads::hard_standing(source, &mut self.survey, [a, b, c, d]);
+            }
         }
     }
 
@@ -1252,12 +1299,12 @@ impl TileJob {
         roofs: &SurveyGround<f32>,
         b: Building,
         band: Band,
-    ) {
+    ) -> bool {
         if band == Band::Mapped && self.replacements.overlaps(&b.footprint) {
-            return;
+            return false;
         }
         let Some(mut placed) = placement.seat(source, &self.survey, roofs, b, band) else {
-            return;
+            return false;
         };
         if placed.band == Band::Mapped {
             placed.style_mapped_house(source, &self.survey);
@@ -1268,6 +1315,7 @@ impl TileJob {
             );
         }
         self.buildings.push(placed);
+        true
     }
 
     /// Draws a suburb's access lanes `seat.next.max(structures)..end` (numbered after its

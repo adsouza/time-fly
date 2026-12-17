@@ -15,7 +15,9 @@ use timefly_core::settlement::layout::{
     FORM_HOUSE, MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK, MATERIAL_REED,
 };
 use timefly_core::settlement::sites::seed_unit_at;
-use timefly_core::settlement::{Building, Layout, OrientedRect, Path, Site, SiteCarry, SiteOrigin};
+use timefly_core::settlement::{
+    Building, HardStanding, Layout, OrientedRect, Path, Site, SiteCarry, SiteOrigin,
+};
 
 use crate::{
     roads::{surveyed, tile_position},
@@ -39,6 +41,17 @@ const LOT_SETBACK_M: f64 = 2.0;
 const LOT_LANE_SETBACK_M: f64 = LOT_LANE_CLEAR_M + 1.0;
 /// A lane's half width (m), as `prepare_lanes` reserves it.
 const LANE_HALF_M: f64 = 4.0;
+/// A house's driveway ([`HardStanding`]): one car's width or two (m), the share with two, and
+/// the shortest laid (m); a patio's least half width and depth (m) and the share of houses with
+/// one. A turning head's houses stand this far (m) out from its middle, their driveways
+/// running on this far (m) past its edge.
+const DRIVEWAY_M: [f64; 2] = [3.0, 5.4];
+const DOUBLE_DRIVEWAY_SHARE: f64 = 0.35;
+const DRIVEWAY_MIN_M: f64 = 2.0;
+const PATIO_M: [f64; 2] = [1.8, 1.5];
+const PATIO_SHARE: f64 = 0.6;
+const HEAD_HOUSE_M: f64 = 22.0;
+const HEAD_RUN_ON_M: f64 = 3.0;
 
 pub fn district(site: &Site) -> Option<District> {
     match site.origin {
@@ -160,11 +173,15 @@ impl Lots {
         d.built_at(q.x, q.y) && q.abs().max_element() < d.side_m() * 0.5 - 10.
     }
 
-    fn house(&mut self, p: DVec2, front: DVec2, k: u64) {
+    /// A detached house at `p`, its porch towards `front` (unit), `reach` metres from its
+    /// centre to the street's edge; with its driveway out to the street and, behind most, a
+    /// patio ([`HardStanding`]).
+    fn house(&mut self, p: DVec2, front: DVec2, k: u64, reach: f64) {
         if !self.inside(p) {
             return;
         }
-        let unit = |stream| seed_unit_at(self.seed, stream, k);
+        let seed = self.seed;
+        let unit = move |stream| seed_unit_at(seed, stream, k);
         let footprint = OrientedRect {
             centre: p.to_array(),
             half: [4.6 + unit(1) * 2.6, 4.3 + unit(2) * 2.4],
@@ -192,6 +209,49 @@ impl Lots {
             material,
             height_m: (4.4 + unit(4) * 1.2 + if unit(5) < 0.48 { 2.8 } else { 0. }) as f32,
         });
+        self.hard_standing(&footprint, front, reach);
+    }
+
+    /// The house's driveway, from its front to the street's edge along one side of it (a
+    /// garage's width, or two), and its patio behind.
+    fn hard_standing(&mut self, house: &OrientedRect, front: DVec2, reach: f64) {
+        let p = DVec2::from(house.centre);
+        // Keyed by where the house stands: a house's own `k` repeats from lane to lane.
+        let seed = hash3([p.x.round() as i32, p.y.round() as i32, 0x9ad], self.seed);
+        let unit = |stream| seed_unit_at(seed, stream, 0);
+        // The house's own +x (`OrientedRect::corners`).
+        let right = DVec2::new(front.y, -front.x);
+        let [hx, hz] = house.half;
+        let side = if unit(21) < 0.5 { -1. } else { 1. };
+        let mut pad = |centre: DVec2, half: [f64; 2]| {
+            self.layout.hard_standing.push(HardStanding {
+                house: house.centre,
+                rect: OrientedRect {
+                    centre: centre.to_array(),
+                    half,
+                    yaw: house.yaw,
+                },
+            });
+        };
+        let length = reach - hz;
+        if length >= DRIVEWAY_MIN_M {
+            let width = if unit(20) < DOUBLE_DRIVEWAY_SHARE {
+                DRIVEWAY_M[1]
+            } else {
+                DRIVEWAY_M[0]
+            }
+            .min(2. * hx);
+            let centre = p + front * (hz + 0.5 * length) + right * side * (hx - 0.5 * width);
+            pad(centre, [0.5 * width, 0.5 * length]);
+        }
+        if unit(22) < PATIO_SHARE {
+            let half = [
+                (PATIO_M[0] + 1.2 * unit(23)).min(hx),
+                PATIO_M[1] + 0.8 * unit(24),
+            ];
+            let across = (2. * unit(25) - 1.) * (hx - half[0]);
+            pad(p - front * (hz + half[1]) + right * across, half);
+        }
     }
 
     /// A common building line, depth and roofline along each side of a
@@ -266,11 +326,12 @@ impl Lots {
                     continue;
                 }
                 let k = (u64::from(seed) << 32) | (i * 2 + j) as u64;
+                let setback = 9. + 4. * seed_unit_at(self.seed, 9, k);
                 let p = mid
-                    + side * (half + 9. + 4. * seed_unit_at(self.seed, 9, k))
+                    + side * (half + setback)
                     + step * (0.38 * seed_unit_at(self.seed, 7, k) - 0.19);
                 if mapped || !covered(p) {
-                    self.house(p, -side, k);
+                    self.house(p, -side, k, setback);
                 }
             }
             if !mapped {
@@ -292,9 +353,15 @@ impl Lots {
             });
             for i in -1..=1 {
                 let face = DVec2::from_angle(f64::from(i) * 0.98).rotate(axis);
-                let p = b + face * 22.;
+                let p = b + face * HEAD_HOUSE_M;
                 if !covered(p) {
-                    self.house(p, -face, u64::from(seed) + (i + 1) as u64);
+                    // Out along `face` to the head's edge (6 m along it, 6.5 across); a
+                    // driveway off to one side of a slanted house meets that edge farther out,
+                    // so it runs on under the head.
+                    let turn = f64::from(i) * 0.98;
+                    let edge = (6. / turn.cos().abs()).min(6.5 / turn.sin().abs().max(1e-6));
+                    let k = u64::from(seed) + (i + 1) as u64;
+                    self.house(p, -face, k, HEAD_HOUSE_M - edge + HEAD_RUN_ON_M);
                 }
             }
         }
@@ -1049,6 +1116,66 @@ mod tests {
             });
             assert_eq!(heads > 0, !grid);
         }
+    }
+
+    /// Each house has its driveway out to its lane, most a patio behind; no pad reaches
+    /// another house.
+    #[test]
+    fn houses_have_driveways_to_their_lanes_and_pads_keep_off_other_houses() {
+        let survey = Survey::default();
+        let lots = scene(0., 0., &survey);
+        let mut houses = SurveyGround::default();
+        for b in &lots.buildings {
+            let [a, b, c, d] = b.footprint.corners().map(DVec2::from);
+            houses.insert([a, b, c]);
+            houses.insert([a, c, d]);
+        }
+        let lane_edge_m = |p: DVec2| {
+            lots.paths
+                .iter()
+                .map(|path| {
+                    let (a, b) = (DVec2::from(path.points[0]), DVec2::from(path.points[1]));
+                    let t = ((p - a).dot(b - a) / (b - a).length_squared()).clamp(0., 1.);
+                    p.distance(a.lerp(b, t)) - 0.5 * path.width_m
+                })
+                .fold(f64::INFINITY, f64::min)
+        };
+        let (mut driveways, mut reaching) = (0, 0);
+        for pad in &lots.hard_standing {
+            let house = lots
+                .buildings
+                .iter()
+                .find(|b| b.footprint.centre == pad.house)
+                .expect("its house")
+                .footprint;
+            // Off every house, its own but for the edge it meets.
+            let inner = OrientedRect {
+                half: pad.rect.half.map(|h| h - 0.05),
+                ..pad.rect
+            };
+            assert!(!houses.overlaps(&inner), "{pad:?}");
+            let front = DVec2::new(house.yaw.sin(), house.yaw.cos());
+            let out = (DVec2::from(pad.rect.centre) - DVec2::from(house.centre)).dot(front);
+            if out > 0. {
+                driveways += 1;
+                let end = DVec2::from(pad.rect.centre) + front * pad.rect.half[1];
+                // On a lane, or at most a step short of one: one laid over a lane runs under it.
+                if lane_edge_m(end) < 0.5 {
+                    reaching += 1;
+                }
+            }
+        }
+        let n = lots.buildings.len();
+        assert_eq!(driveways, n, "a driveway each");
+        assert!(
+            reaching * 20 >= driveways * 19,
+            "{reaching} of {driveways} reach a lane"
+        );
+        let patios = lots.hard_standing.len() - driveways;
+        assert!(
+            patios * 2 > n && patios * 4 < n * 3,
+            "{patios} patios of {n}"
+        );
     }
 
     #[test]

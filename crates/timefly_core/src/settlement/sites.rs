@@ -909,6 +909,7 @@ pub struct WaterFit {
     masses: Vec<Building>,
     playgrounds: Vec<super::city::Playground>,
     grounds: Vec<super::city::CivicGround>,
+    hard_standing: Vec<super::HardStanding>,
 }
 
 impl WaterFit {
@@ -937,6 +938,7 @@ impl WaterFit {
             masses: layout.masses,
             playgrounds: layout.playgrounds,
             grounds: layout.grounds,
+            hard_standing: layout.hard_standing,
         }
     }
 
@@ -1030,6 +1032,7 @@ impl WaterFit {
             masses,
             playgrounds,
             grounds,
+            hard_standing: std::mem::take(&mut self.hard_standing),
         }))
     }
 }

@@ -367,18 +367,24 @@ const PLAY_RUBBER = array<vec3<f32>, 3>(
 const PLAY_KERB: vec3<f32> = vec3<f32>(0.55, 0.54, 0.51);
 const PLAY_KERB_M: f32 = 0.35;
 // A garden suburb's ground (`fabric::Surface::Garden`, `garden_lots`): its mown lawn, a shade
-// paler in patches; its hard standing's poured concrete, the noise scale (m) and band of its
-// patches' edges and about the share they cover (the mean once the pixel outgrows them). Where
-// the land is too dry for a lawn
-// (`CLEARING_GRASS_COVER`), the yards are gravel and the land's own ground.
+// paler in patches; its hard standing's poured concrete (the houses' driveways and patios,
+// `roads::hard_standing`'s colour), seen as a share of the ground once the pixel outgrows this
+// size (m). Where the land is too dry for a lawn (`CLEARING_GRASS_COVER`), the yards are gravel
+// and the land's own ground.
 const LAWN: vec3<f32> = vec3<f32>(0.15, 0.27, 0.075);
 const LAWN_PALE: vec3<f32> = vec3<f32>(0.24, 0.36, 0.12);
-const CONCRETE: vec3<f32> = vec3<f32>(0.40, 0.39, 0.36);
+const CONCRETE: vec3<f32> = vec3<f32>(0.40, 0.37, 0.32);
 const HARD_SCALE_M: f32 = 9.0;
-const HARD_EDGE: vec2<f32> = vec2<f32>(0.28, 0.4);
 const HARD_SHARE: f32 = 0.12;
-// A garden suburb's far paint: this share lawn (`garden_lots`), the rest the roofscape.
+// A garden suburb's far paint: this share lawn (`garden_lots`), the rest the roofscape; all lawn
+// in the near band, where its houses stand themselves (a laid district's lawn ended at its
+// square's ruled edge against the roof-flecked paint round it, Katy 1991 renders, 2026-12-17).
 const SUBURB_LAWN_SHARE: f32 = 0.7;
+// A garden suburb's paint yields to farmland where the land's cropland and pasture outweigh its
+// built share by this much (from none to all): HYDE's built share is a metro-wide mean, and the
+// far lawn covered Katy's rice fields in 1991 (farmed 0.55, built 0.34), one village's
+// ploughed field the only one left.
+const SUBURB_FARMS_YIELD: vec2<f32> = vec2<f32>(0.0, 0.2);
 const YARD_GRAVEL: vec3<f32> = vec3<f32>(0.40, 0.36, 0.30);
 const PLAY_TONE_SHIFT: u32 = 17u;
 // How much of a farmed parcel's colour replaces the ground's (the rest keeps its brush).
@@ -1613,23 +1619,19 @@ fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, footprint: f32) -> vec3<
 }
 
 // A garden suburb's ground at xz (city fabric, near band, `Surface::Garden`): mown lawn, a
-// shade paler in patches, broken by small pale patches of hard standing (driveways, patios,
-// paths), in loose noise shapes. The paint knows nothing of the houses or streets, so nothing
-// is laid out in rows or blocks: a ruled lot grid of driveways read as rows of dashes, and dark
-// car-park blobs as oil slicks on empty lawn (Houston renders, 2026-12-16).
+// shade paler in patches. Its hard standing is laid with its houses (`HardStanding`, drawn
+// as concrete beside each), not painted: noise patches of it lay anywhere on the lawn, houses
+// or none, and read from the air as pale stains (Katy 1991 renders, 2026-12-17). Far out,
+// where the pads are too small to see, the lawn takes on their mean.
 // `grassy` (0..1, the land's canopy cover read through CLEARING_GRASS_COVER) turns the lawns to
-// gravel and the land's own `ground` where it is too dry for one. Far out, the patches blend to
-// their mean so they don't shimmer.
+// gravel and the land's own `ground` where it is too dry for one.
 fn garden_lots(xz: vec2<f32>, footprint: f32, grassy: f32, ground: vec3<f32>) -> vec3<f32> {
     let mown = smoothstep(-0.4, 0.6, brush(xz, 7.0, 0x5ab5u)) * octave_weight(footprint, 7.0);
     let tone = brush(xz, 40.0, 0x5ab4u);
     let dry = mix(YARD_GRAVEL, ground, 0.5);
     let yard = mix(dry, mix(LAWN, LAWN_PALE, 0.35 * mown + 0.15 + 0.12 * tone), grassy);
-    // Hard standing: the highest few percent of a fine noise, warped so its patches wander.
-    let w = xz + 5.0 * vec2<f32>(brush(xz, 23.0, 0x5ab2u), brush(xz, 23.0, 0x5ab3u));
     let hard_seen = octave_weight(footprint, HARD_SCALE_M);
-    let hard = smoothstep(HARD_EDGE.x, HARD_EDGE.y, brush(w, HARD_SCALE_M, 0x5ab6u));
-    let colour = mix(yard, CONCRETE, hard * hard_seen + HARD_SHARE * (1.0 - hard_seen));
+    let colour = mix(yard, CONCRETE, HARD_SHARE * (1.0 - hard_seen));
     // Wear and dirt on the scale of a few metres.
     return colour * (0.92 + 0.1 * brush(xz, 6.0, 0x57e7u));
 }
@@ -2582,9 +2584,15 @@ fn paint(
         if garden > 0.0 {
             // Far off, a garden suburb is mostly its lawns between scattered roofs; and its
             // thinly built edges (GHSL built share under TOWN_BUILT) are suburb, not wild land.
-            far_colour = mix(town.rgb, garden_ground, SUBURB_LAWN_SHARE * garden);
+            // Near, where its houses stand themselves, all lawn, as its laid districts are.
+            let band = 1.0 - smoothstep(TOWN_NEAR_M.x, TOWN_NEAR_M.y, camera_distance);
+            far_colour = mix(town.rgb, garden_ground, mix(SUBURB_LAWN_SHARE, 1.0, band) * garden);
             weight = max(weight, garden * smoothstep(TOWN_BUILT.x - 0.12, TOWN_BUILT.x, lu.z));
         }
+        // In a garden-suburb region, its farmland stays farmland ([`SUBURB_FARMS_YIELD`]):
+        // a built footprint's cells (no crops left) keep their lawn and houses.
+        let farms = smoothstep(SUBURB_FARMS_YIELD.x, SUBURB_FARMS_YIELD.y, lu.x + lu.y - lu.z);
+        weight *= 1.0 - look.sun.w * farms;
         let town_colour = mix(far_colour, district_ground, near);
         c = mix(c, town_colour, weight * (1.0 - max(settled, verge)) * sea_margin);
     }

@@ -2391,6 +2391,7 @@ fn reservation_reaches_across_bucket_edges() {
         masses: vec![],
         playgrounds: vec![],
         grounds: vec![],
+        hard_standing: vec![],
     };
     let field = SettlementField::new(&basis, &[(site, l)]);
     for (x, z) in [
