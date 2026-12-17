@@ -375,6 +375,27 @@ const COLONIES: &[Colony] = &[
         ],
     ),
     // North Africa and the Horn.
+    // Spanish Oran and Mers-el-Kébir; the Sahara from the French conquest
+    // of In Salah and the Hoggar.
+    (
+        "Algeria",
+        [-0.8, 35.6, -0.5, 35.8],
+        &[
+            ("Spanish", date(1509, 5, 17), date(1708, 1, 20)),
+            ("Spanish", date(1732, 7, 1), date(1792, 2, 29)),
+            ("French", date(1830, 7, 5), date(1962, 7, 5)),
+        ],
+    ),
+    (
+        "Algeria",
+        [-9., 18.9, 12., 27.],
+        &[("French", date(1902, 5, 7), date(1962, 7, 5))],
+    ),
+    (
+        "Algeria",
+        [-9., 27., 12., 29.5],
+        &[("French", date(1900, 1, 5), date(1962, 7, 5))],
+    ),
     (
         "Algeria",
         ALL,
@@ -385,7 +406,13 @@ const COLONIES: &[Colony] = &[
         ALL,
         &[("French", date(1881, 5, 12), date(1956, 3, 20))],
     ),
-    // The Spanish protectorate's northern zone, then the French one.
+    // The Tangier International Zone, which Spain held during the war;
+    // the Spanish protectorate's northern zone, then the French one.
+    (
+        "Morocco",
+        [-6., 35.55, -5.6, 35.85],
+        &[("Spanish", date(1940, 6, 14), date(1945, 10, 11))],
+    ),
     (
         "Morocco",
         [-6.1, 34.75, -1.9, 35.95],
@@ -395,6 +422,16 @@ const COLONIES: &[Colony] = &[
         "Morocco",
         ALL,
         &[("French", date(1912, 3, 30), date(1956, 3, 2))],
+    ),
+    // Spanish Tripoli, until Charles V gave it to the Knights of St John.
+    (
+        "Libya",
+        [13., 32.7, 13.4, 33.],
+        &[
+            ("Spanish", date(1510, 7, 25), date(1530, 3, 24)),
+            ("Italian", date(1911, 10, 5), date(1943, 1, 23)),
+            ("British", date(1943, 1, 23), date(1951, 12, 24)),
+        ],
     ),
     (
         "Libya",
@@ -408,6 +445,12 @@ const COLONIES: &[Colony] = &[
         "Egypt",
         ALL,
         &[("British", date(1882, 9, 13), date(1922, 2, 28))],
+    ),
+    // Darfur stayed a sultanate under Ali Dinar until 1916.
+    (
+        "Sudan",
+        [21.8, 9.5, 27.9, 20.],
+        &[("British", date(1916, 11, 6), date(1956, 1, 1))],
     ),
     (
         "Sudan",
@@ -425,6 +468,15 @@ const COLONIES: &[Colony] = &[
         &[
             ("Italian", date(1890, 1, 1), date(1941, 4, 1)),
             ("British", date(1941, 4, 1), date(1952, 9, 15)),
+        ],
+    ),
+    // The Ogaden stayed under British military administration until 1948.
+    (
+        "Ogaden",
+        ALL,
+        &[
+            ("Italian", date(1936, 5, 5), date(1941, 3, 17)),
+            ("British", date(1941, 3, 17), date(1948, 9, 23)),
         ],
     ),
     (
@@ -459,6 +511,15 @@ const COLONIES: &[Colony] = &[
         ALL,
         &[("French", date(1903, 12, 27), date(1960, 11, 28))],
     ),
+    // Portuguese Ziguinchor until the convention of 1886 took effect.
+    (
+        "Senegal",
+        [-16.8, 12.3, -13.6, 13.05],
+        &[
+            ("Portuguese", y(1645), date(1888, 4, 22)),
+            ("French", date(1888, 4, 22), date(1960, 8, 20)),
+        ],
+    ),
     ("Senegal", ALL, &[("French", y(1659), date(1960, 8, 20))]),
     (
         "The Gambia",
@@ -480,6 +541,12 @@ const COLONIES: &[Colony] = &[
         "Ivory Coast",
         ALL,
         &[("French", date(1893, 3, 10), date(1960, 8, 7))],
+    ),
+    // The Northern Territories protectorate from 1901.
+    (
+        "Ghana",
+        [-3.3, 8.2, 0.6, 11.2],
+        &[("British", date(1901, 1, 1), date(1957, 3, 6))],
     ),
     ("Ghana", ALL, &[("British", y(1821), date(1957, 3, 6))]),
     (
@@ -506,12 +573,37 @@ const COLONIES: &[Colony] = &[
         &[("French", date(1892, 8, 18), date(1960, 9, 22))],
     ),
     ("Niger", ALL, &[("French", y(1900), date(1960, 8, 3))]),
+    // Lagos from its annexation, the Oil Rivers from 1885, Yorubaland
+    // from 1893, the rest from the protectorates of 1900.
+    (
+        "Nigeria",
+        [3.2, 6.35, 3.6, 6.65],
+        &[("British", date(1861, 8, 6), date(1960, 10, 1))],
+    ),
+    (
+        "Nigeria",
+        [5., 4.2, 9., 5.5],
+        &[("British", date(1885, 6, 5), date(1960, 10, 1))],
+    ),
+    (
+        "Nigeria",
+        [2.6, 6.3, 6., 9.],
+        &[("British", y(1893), date(1960, 10, 1))],
+    ),
     (
         "Nigeria",
         ALL,
-        &[("British", date(1861, 8, 6), date(1960, 10, 1))],
+        &[("British", date(1900, 1, 1), date(1960, 10, 1))],
     ),
-    // Central Africa.
+    // Central Africa. The British Southern Cameroons joined Cameroon in 1961.
+    (
+        "Southern Cameroons",
+        ALL,
+        &[
+            ("German", date(1884, 7, 14), date(1916, 2, 18)),
+            ("British", date(1916, 2, 18), date(1961, 10, 1)),
+        ],
+    ),
     (
         "Cameroon",
         ALL,
@@ -545,6 +637,12 @@ const COLONIES: &[Colony] = &[
         "Democratic Republic of the Congo",
         ALL,
         &[("Belgian", date(1885, 7, 1), date(1960, 6, 30))],
+    ),
+    // Río Muni from the Treaty of Paris.
+    (
+        "Equatorial Guinea",
+        [9.3, 0.9, 11.4, 2.4],
+        &[("Spanish", date(1900, 6, 27), date(1968, 10, 12))],
     ),
     (
         "Equatorial Guinea",
@@ -627,7 +725,7 @@ const COLONIES: &[Colony] = &[
     (
         "Comoros",
         ALL,
-        &[("French", date(1841, 4, 25), date(1975, 7, 6))],
+        &[("French", date(1886, 1, 6), date(1975, 7, 6))],
     ),
     (
         "Mauritius",
@@ -661,6 +759,18 @@ const COLONIES: &[Colony] = &[
             ("Rhodesian", date(1965, 11, 11), date(1980, 4, 18)),
         ],
     ),
+    // Lourenço Marques from 1787; the Gaza kingdom from Gungunhana's
+    // capture.
+    (
+        "Mozambique",
+        [32.3, -26.2, 32.8, -25.7],
+        &[("Portuguese", y(1787), date(1975, 6, 25))],
+    ),
+    (
+        "Mozambique",
+        [30., -27., 34.9, -21.],
+        &[("Portuguese", date(1895, 12, 28), date(1975, 6, 25))],
+    ),
     (
         "Mozambique",
         ALL,
@@ -677,6 +787,15 @@ const COLONIES: &[Colony] = &[
         &[("British", date(1868, 3, 12), date(1966, 10, 4))],
     ),
     ("Eswatini", ALL, &[("British", y(1903), date(1968, 9, 6))]),
+    // British Walvis Bay, handed to Namibia in 1994.
+    (
+        "Namibia",
+        [14.35, -23.2, 14.7, -22.75],
+        &[
+            ("British", date(1878, 3, 12), date(1910, 5, 31)),
+            ("South African", date(1910, 5, 31), date(1994, 3, 1)),
+        ],
+    ),
     (
         "Namibia",
         ALL,
@@ -1665,6 +1784,18 @@ const COLONIES: &[Colony] = &[
         ],
     ),
     // The Americas.
+    // Baja California from the Loreto mission, the north from Nueva
+    // Vizcaya.
+    (
+        "Mexico",
+        [-117.2, 22.8, -109.3, 32.8],
+        &[("Spanish", date(1697, 10, 19), date(1821, 9, 27))],
+    ),
+    (
+        "Mexico",
+        [-117.2, 23.5, -97., 32.8],
+        &[("Spanish", date(1563, 7, 8), date(1821, 9, 27))],
+    ),
     (
         "Mexico",
         ALL,
@@ -1680,6 +1811,7 @@ const COLONIES: &[Colony] = &[
         ALL,
         &[("Spanish", y(1525), date(1821, 9, 15))],
     ),
+    ("Mosquitia", ALL, &[]),
     ("Honduras", ALL, &[("Spanish", y(1524), date(1821, 9, 15))]),
     ("Nicaragua", ALL, &[("Spanish", y(1524), date(1821, 9, 15))]),
     (
@@ -1801,7 +1933,15 @@ const COLONIES: &[Colony] = &[
         &[("Dutch", date(1667, 2, 26), date(1975, 11, 25))],
     ),
     ("Venezuela", ALL, &[("Spanish", y(1522), date(1821, 6, 24))]),
+    // The interior from the founding of Bogotá.
+    (
+        "Colombia",
+        [-79.1, -4.3, -66.8, 10.],
+        &[("Spanish", date(1538, 8, 6), date(1819, 8, 7))],
+    ),
     ("Colombia", ALL, &[("Spanish", y(1525), date(1819, 8, 7))]),
+    // Spain never settled the Galápagos.
+    ("Ecuador", [-92.1, -1.6, -89., 0.8], &[]),
     (
         "Ecuador",
         ALL,
@@ -1813,11 +1953,17 @@ const COLONIES: &[Colony] = &[
         &[("Spanish", date(1532, 11, 16), date(1821, 7, 28))],
     ),
     ("Bolivia", ALL, &[("Spanish", y(1538), date(1825, 8, 6))]),
+    // Spain claimed but never held Patagonia, the Chaco, Acre, Rapa Nui
+    // or the Mosquito Coast.
+    ("Chile", [-76., -56., -66., -43.6], &[]),
+    ("Chile", [-109.5, -27.3, -109.2, -27.], &[]),
     (
         "Chile",
         ALL,
         &[("Spanish", date(1541, 2, 12), date(1818, 2, 12))],
     ),
+    ("Argentina", [-76., -56., -50., -35.6], &[]),
+    ("Argentina", [-63.5, -28., -58.9, -22.], &[]),
     ("Argentina", ALL, &[("Spanish", y(1536), date(1810, 5, 25))]),
     (
         "Paraguay",
@@ -1833,6 +1979,7 @@ const COLONIES: &[Colony] = &[
             ("Brazilian", date(1822, 9, 7), date(1828, 8, 27)),
         ],
     ),
+    ("Brazil", [-74., -11.2, -66.6, -7.1], &[]),
     // Dutch Brazil in the northeast.
     (
         "Brazil",
@@ -2085,6 +2232,9 @@ const FIRM: &[&str] = &[
     "Balochistan",
     "Western Baluchestan",
     "Khuzestan",
+    "Sudan",
+    "Namibia",
+    "Eswatini",
 ];
 
 /// Words that mark a colonial administration in the survey's names.
@@ -2118,7 +2268,8 @@ const COLONIAL: &[&str] = &[
     "Spain",
     "Portugal",
     "Algarves",
-    "Union of South Africa",
+    "South Africa",
+    "Gold Coast",
     "Rhodesia",
     "US Philippines",
     "United States",
@@ -2180,6 +2331,7 @@ const METROPOLES: &[&str] = &[
     "Republic of Venice",
     "Italy",
     "Rattanakosin Kingdom Mandala",
+    "South Africa",
 ];
 
 fn replaced(label: &str, power: &str) -> bool {
@@ -2204,6 +2356,7 @@ pub(super) fn with_power<'a>(
         return labels;
     }
     let country = outline_country(area)
+        .or_else(|| super::atlantic::region(lon, lat))
         .or_else(|| super::isles::region(lon, lat))
         .or_else(|| super::parts::region(lon, lat))
         .or_else(|| super::asia::region(lon, lat))
@@ -2241,6 +2394,7 @@ pub(super) fn with_power<'a>(
                         .or_else(|| super::parts::own_name(c))
                         .or_else(|| super::asia::own_name(c, year))
                 })
+                .or_else(|| super::atlantic::blank((lon, lat, year)))
                 .map(str::to_owned),
         );
     }

@@ -602,14 +602,10 @@ impl CaptionTile {
         if !english(lang) {
             return jurisdictions;
         }
+        let at = (lon, lat, year);
+        let filled = super::parts::fill(super::isles::fill(jurisdictions, at), at);
         let jurisdictions = super::colonies::with_power(
-            super::asia::fill(
-                super::parts::fill(
-                    super::isles::fill(jurisdictions, (lon, lat, year)),
-                    (lon, lat, year),
-                ),
-                (lon, lat, year),
-            ),
+            super::atlantic::fill(super::asia::fill(filled, at), at),
             || self.country_now(lon, lat),
             territory,
             (lon, lat, year),

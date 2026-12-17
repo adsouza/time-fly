@@ -114,11 +114,23 @@ static INDEX: LazyLock<Index> = LazyLock::new(|| {
     cells
 });
 
+/// Villa Cisneros (Dakhla), on a peninsula the Western Sahara outline
+/// misses; Spain held it from 1884.
+pub(super) const DAKHLA: [f64; 4] = [-16.1, 23.55, -15.75, 23.95];
+
 pub(super) fn area(lon: f64, lat: f64) -> Option<Area> {
     INDEX
-        .get(&cell(lon, lat))?
-        .iter()
-        .find_map(|&(key, polygon)| polygon.contains(lon, lat).then_some(key))
+        .get(&cell(lon, lat))
+        .and_then(|polygons| {
+            polygons
+                .iter()
+                .find_map(|&(key, polygon)| polygon.contains(lon, lat).then_some(key))
+        })
+        .or_else(|| in_box(DAKHLA, lon, lat).then_some(Area::SaharaWest))
+}
+
+pub(super) fn in_box([w, s, e, n]: [f64; 4], lon: f64, lat: f64) -> bool {
+    w <= lon && lon <= e && s <= lat && lat <= n
 }
 
 pub(super) const fn date(year: u16, month: usize, day: u16) -> f64 {
@@ -1384,7 +1396,7 @@ mod tests {
             (
                 ulundi,
                 date(1977, 2, 1),
-                "KwaZulu · South Africa · apartheid homeland",
+                "KwaZulu · apartheid homeland · South African occupation",
             ),
             (ulundi, 2026., "KwaZulu-Natal · South Africa"),
         ] {
@@ -1401,7 +1413,7 @@ mod tests {
             (
                 (28.78, -31.59),
                 1980.,
-                "Transkei · South Africa · apartheid homeland",
+                "Transkei · apartheid homeland · South African occupation",
             ),
             ((27.48, -29.31), 1840., "Basotho Kingdom"),
             ((27.48, -29.31), 1929., "Basutoland · British occupation"),
@@ -1467,7 +1479,7 @@ mod tests {
                 (17.08, -22.56),
                 1950.,
                 true,
-                "South African occupation since 1915 (German since 1884)",
+                "South West Africa · South African occupation since 1915 (German since 1884)",
             ),
             (
                 (106.85, -6.21),
@@ -2125,6 +2137,76 @@ mod tests {
                 expected,
                 "{point:?} {year}"
             );
+        }
+    }
+
+    #[test]
+    fn africa_and_americas_survey_fixes() {
+        let line = |(lon, lat): (f64, f64), year: f64| {
+            tile(lon, lat)
+                .at(lon, lat, year, "en", false)
+                .jurisdictions
+                .join(" · ")
+        };
+        for (point, year, expected) in [
+            (
+                (-15.93, 23.7),
+                1929.,
+                "Western Sahara · Spanish occupation since 1884",
+            ),
+            ((-5.8, 35.77), 1929., "Tangier International Zone"),
+            ((-0.64, 35.7), 1526., "Spanish occupation since 1509"),
+            ((13.19, 32.89), 1526., "Spanish occupation since 1510"),
+            ((25.35, 13.63), 1857., "Sultanate of Darfur"),
+            (
+                (32.53, 15.5),
+                1950.,
+                "Anglo-Egyptian Sudan · British occupation since 1899",
+            ),
+            ((42.8, 9.35), 1950., "Ethiopian Empire"),
+            (
+                (43.15, 11.59),
+                1950.,
+                "French Somaliland · French occupation since 1862",
+            ),
+            (
+                (9.24, 4.16),
+                1950.,
+                "British Cameroons · British occupation since 1916 (German since 1884)",
+            ),
+            ((3.38, 6.52), 1857., "Kingdom of Lagos"),
+            (
+                (-0.84, 9.4),
+                1950.,
+                "Northern Territories of the Gold Coast · British occupation since 1901",
+            ),
+            (
+                (-16.27, 12.58),
+                1950.,
+                "French West Africa · French occupation since 1888 (Portuguese since 1645)",
+            ),
+            (
+                (32.57, -25.97),
+                1950.,
+                "Portuguese East Africa · Portuguese occupation since 1787",
+            ),
+            (
+                (14.5, -22.96),
+                1991.,
+                "Walvis Bay · South African occupation since 1910 (British since 1878)",
+            ),
+            ((28.05, -26.2), 1991., "South African occupation since 1910"),
+            ((-57.85, -51.69), 1950., "Falkland Islands"),
+            ((-83.77, 12.01), 1776., "Miskito Kingdom · Spanish claim"),
+            ((-88.3, 18.5), 1857., "Chan Santa Cruz"),
+            ((-106.08, 28.63), 1526., ""),
+            ((-74.07, 4.71), 1857., "Republic of New Granada"),
+            ((-77.03, -12.05), 1950., "Peru"),
+            ((-61.52, 10.65), 1526., ""),
+            ((-64.93, 18.34), 1857., "Danish West Indies"),
+            ((-68.06, -38.95), 1776., "Spanish claim"),
+        ] {
+            assert_eq!(line(point, year), expected, "{point:?} {year}");
         }
     }
 }

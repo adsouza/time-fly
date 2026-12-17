@@ -2,7 +2,7 @@
 //! administration and identity. Dates and scope in data/culture/political/README.md.
 
 use super::dated::{At, NO, Row, Says::By, Says::Local, Says::Text, always, below, first, since};
-use super::territories::{Area, date};
+use super::territories::{Area, DAKHLA, date, in_box};
 use Area::*;
 
 fn northern_cyprus(at: At) -> Option<&'static str> {
@@ -318,7 +318,7 @@ impl Area {
             }
         } else if y >= date(1975, 11, 14) {
             "Western Sahara · transitional administration"
-        } else if y >= 1934. {
+        } else if y >= 1934. || (y >= date(1884, 12, 26) && in_box(DAKHLA, lon, lat)) {
             "Western Sahara · Spanish occupation"
         } else if y >= 1884. && (lat < 26. || y >= 1912.) {
             "Western Sahara · Spanish claim"
