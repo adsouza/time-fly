@@ -21,7 +21,7 @@ use crate::settlement::layout::OrientedRect;
 const MAGIC: &[u8; 4] = b"TPG1";
 const ROW_BYTES: usize = 14;
 /// Metres in a degree of latitude.
-const DEGREE_M: f64 = std::f64::consts::PI * 6_371_000.0 / 180.0;
+pub(super) const DEGREE_M: f64 = std::f64::consts::PI * 6_371_000.0 / 180.0;
 /// The lawn round a mapped play area: this share of its narrower side, at most [`MAX_LAWN_M`];
 /// none under [`MIN_LAWN_M`].
 const LAWN_SHARE: f64 = 0.12;
@@ -55,28 +55,54 @@ impl MappedPlayground {
 
     /// Its park in the region of `basis` (local metres), or `None` off its frame.
     pub fn in_region(&self, basis: &FrameBasis) -> Option<Playground> {
-        let local = |lat: f64, lon: f64| basis.dir_to_local(geo_to_render(latlon_to_geo(lat, lon)));
-        let (x, z) = local(self.lat, self.lon)?;
-        // The long side's far end, a few metres along its bearing (east, north), in the frame:
-        // the frame's north turns away from the meridians off its centre.
-        let (s, c) = self.bearing.sin_cos();
-        let lat = self.lat + BEARING_PROBE_M * s / DEGREE_M;
-        let lon = self.lon + BEARING_PROBE_M * c / (DEGREE_M * self.lat.to_radians().cos());
-        let (x1, z1) = local(lat, lon)?;
-        // `OrientedRect`'s yaw turns +x towards −z (north).
-        let yaw = (-(z1 - z)).atan2(x1 - x);
-        let lawn_m = lawn_m(self.half);
         Some(Playground {
-            park: OrientedRect {
-                centre: [x, z],
-                half: self.half,
-                yaw,
-            },
-            lawn_m,
+            park: placed(basis, self.lat, self.lon, self.half, self.bearing)?,
+            lawn_m: lawn_m(self.half),
             era: Era::Painted,
             seed: self.seed(),
         })
     }
+}
+
+/// A mapped rectangle centred at `(lat, lon)` (degrees), of `half` extents (m) along and across
+/// its long side, which runs at `bearing` (radians counter-clockwise from east), in the region
+/// of `basis` (local metres), or `None` off its frame.
+pub(super) fn placed(
+    basis: &FrameBasis,
+    lat: f64,
+    lon: f64,
+    half: [f64; 2],
+    bearing: f64,
+) -> Option<OrientedRect> {
+    let local = |lat: f64, lon: f64| basis.dir_to_local(geo_to_render(latlon_to_geo(lat, lon)));
+    let (x, z) = local(lat, lon)?;
+    // The long side's far end, a few metres along its bearing (east, north), in the frame:
+    // the frame's north turns away from the meridians off its centre.
+    let (s, c) = bearing.sin_cos();
+    let far_lat = lat + BEARING_PROBE_M * s / DEGREE_M;
+    let far_lon = lon + BEARING_PROBE_M * c / (DEGREE_M * lat.to_radians().cos());
+    let (x1, z1) = local(far_lat, far_lon)?;
+    // `OrientedRect`'s yaw turns +x towards −z (north).
+    Some(OrientedRect {
+        centre: [x, z],
+        half,
+        yaw: (-(z1 - z)).atan2(x1 - x),
+    })
+}
+
+/// The rows of `rows` (sorted by latitude, `lat` reads one) in the latitude band `reach_m`
+/// either side of the centre of the region of `basis`.
+pub(super) fn in_band<'a, T>(
+    rows: &'a [T],
+    basis: &FrameBasis,
+    reach_m: f64,
+    lat: impl Fn(&T) -> f64,
+) -> &'a [T] {
+    let (centre, _) = geo_to_latlon(render_to_geo(RenderDir(basis.center)));
+    let band = reach_m / DEGREE_M;
+    let from = rows.partition_point(|r| lat(r) < centre - band);
+    let to = rows.partition_point(|r| lat(r) <= centre + band);
+    &rows[from..to]
 }
 
 /// The lawn (m) round a mapped play area of `half` extents: a narrow edge, or, round a large
@@ -151,11 +177,7 @@ pub fn region_playgrounds(
     basis: &FrameBasis,
     reach_m: f64,
 ) -> Vec<Playground> {
-    let (lat, _) = geo_to_latlon(render_to_geo(RenderDir(basis.center)));
-    let band = reach_m / DEGREE_M;
-    let from = rows.partition_point(|r| r.lat < lat - band);
-    let to = rows.partition_point(|r| r.lat <= lat + band);
-    rows[from..to]
+    in_band(rows, basis, reach_m, |r| r.lat)
         .iter()
         .filter_map(|r| r.in_region(basis))
         .filter(|p| p.park.centre[0].abs() <= reach_m && p.park.centre[1].abs() <= reach_m)

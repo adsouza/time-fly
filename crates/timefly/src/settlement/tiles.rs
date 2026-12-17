@@ -340,10 +340,14 @@ impl SettlementTiles {
         let mapped = tiles_in(k0, k1)
             .filter_map(|k| self.shown.get(&k))
             .flat_map(|tile| tile.layout.mapped_playgrounds.iter());
+        let grounds = tiles_in(k0, k1)
+            .filter_map(|k| self.shown.get(&k))
+            .flat_map(|tile| tile.layout.mapped_grounds.iter());
         let field = SettlementField::new(&basis, &sites)
             .with_land_cover(source.grid.surveyed_land())
             .with_surveys(surveys)
-            .with_playgrounds(mapped);
+            .with_playgrounds(mapped)
+            .with_grounds(grounds);
         let field = Arc::new(if works {
             field.with_works(source.works.clone())
         } else {

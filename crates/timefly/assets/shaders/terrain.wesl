@@ -384,7 +384,8 @@ const PLAY_TONE_SHIFT: u32 = 17u;
 // How much of a farmed parcel's colour replaces the ground's (the rest keeps its brush).
 const FIELD_STRENGTH: f32 = 0.75;
 // Settlement clearings (`crate::terrain::clearings`): the section of the patch buffer after its
-// MAX_TERRAIN_PATCHES slots (CLEARING_SLOT), its bucket table's and references' slots, the
+// MAX_TERRAIN_PATCHES slots (CLEARING_SLOT), its bucket table's, a split bucket's sub-buckets a
+// side, its sub-tables' and references' slots, the
 // fade's inner reach (m) and the edge's wobble (m, over CLEARING_WOBBLE_SCALE_M). Cleared ground
 // is grazed grass as far as the clearing took a field away; where it took trees away it is grass
 // as pasture is where the land's canopy cover passes CLEARING_GRASS_COVER (faded over it), full
@@ -392,7 +393,9 @@ const FIELD_STRENGTH: f32 = 0.75;
 // keeps the painted canopy too.
 const CLEARING_SLOT: u32 = 1344u;
 const CLEARING_BUCKET_SLOTS: u32 = 64u;
-const CLEARING_REF_SLOTS: u32 = 512u;
+const CLEARING_SUB: u32 = 8u;
+const CLEARING_SUB_SLOTS: u32 = 512u;
+const CLEARING_REF_SLOTS: u32 = 4096u;
 const CLEARING_FADE_M: f32 = 4.0;
 const CLEARING_WOBBLE_M: f32 = 2.5;
 const CLEARING_WOBBLE_SCALE_M: f32 = 35.0;
@@ -416,11 +419,11 @@ const CLEARING_SWING_SHARE: f32 = 0.45;
 const CLEARING_SWING_M: f32 = 90.0;
 const CLEARING_SWING_SCALE_M: f32 = 260.0;
 // Ground marks (`crate::terrain::marks`: the Nazca lines): the section after the clearings'
-// (CLEARING_SLOT + their 1 + 64 + 512 + 1024 slots), its bucket table's, a split bucket's
+// (CLEARING_SLOT + their 1 + 64 + 512 + 4096 + 1024 slots), its bucket table's, a split bucket's
 // sub-buckets a side, and its sub-tables' and references' slots.
 // A marked pixel takes the paler, greyer subsoil under the desert's dark pebbles: its colour
 // lifted by MARK_LIFT toward its own grey by MARK_GREY, at MARK_STRENGTH.
-const MARK_SLOT: u32 = 2945u;
+const MARK_SLOT: u32 = 7041u;
 const MARK_BUCKET_SLOTS: u32 = 1024u;
 const MARK_SUB: u32 = 64u;
 const MARK_SUB_SLOTS: u32 = 16384u;
@@ -1072,13 +1075,21 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
         return land;
     }
     let bucket = u32(b.y * n + b.x);
-    let packed = terrain.patches[CLEARING_SLOT + 1u + bucket / 4u].cells[bucket % 4u];
+    var packed = terrain.patches[CLEARING_SLOT + 1u + bucket / 4u].cells[bucket % 4u];
+    let subs = CLEARING_SLOT + 1u + CLEARING_BUCKET_SLOTS;
+    if (packed & 0xffffu) == 0xffffu {
+        // A busy bucket (a metro's car parks), split: the sub-bucket's own list.
+        let corner = head.morph.xy + vec2<f32>(b) * head.morph.z;
+        let s = min(vec2<u32>(floor((xz - corner) / (head.morph.z / f32(CLEARING_SUB)))), vec2<u32>(CLEARING_SUB - 1u));
+        let e = (packed >> 16u) * CLEARING_SUB * CLEARING_SUB + s.y * CLEARING_SUB + s.x;
+        packed = terrain.patches[subs + e / 4u].cells[e % 4u];
+    }
     let count = packed & 0xffffu;
     if count == 0u {
         return land;
     }
     let start = packed >> 16u;
-    let refs = CLEARING_SLOT + 1u + CLEARING_BUCKET_SLOTS;
+    let refs = subs + CLEARING_SUB_SLOTS;
     let rects = refs + CLEARING_REF_SLOTS;
     let wobble = CLEARING_WOBBLE_M * brush(xz, CLEARING_WOBBLE_SCALE_M, 0x5e771eu);
     for (var k = 0u; k < count; k++) {
@@ -1634,7 +1645,7 @@ fn aa_line(dist: f32, width: f32, footprint: f32) -> f32 {
 // Check both pairs of separating axes. A parcel touching the grounds becomes meadow
 // all the way to its own field edges. The clearing itself keeps its original footprint.
 fn parcel_meets_landmark(centre: vec2<f32>, axis: vec2<f32>, half_size: vec2<f32>, bucket: vec2<u32>) -> bool {
-    let refs = CLEARING_SLOT + 1u + CLEARING_BUCKET_SLOTS;
+    let refs = CLEARING_SLOT + 1u + CLEARING_BUCKET_SLOTS + CLEARING_SUB_SLOTS;
     let side = vec2<f32>(-axis.y, axis.x);
     for (var k = bucket.x; k < bucket.x + bucket.y; k++) {
         let i = terrain.patches[refs + k / 4u].cells[k % 4u];
@@ -1660,7 +1671,7 @@ fn parcel_meets_landmark(centre: vec2<f32>, axis: vec2<f32>, half_size: vec2<f32
 // a village outline in the bucket: its nearest point to the outline's centre lies inside the
 // outline's radius toward it plus the margin (`Outline::meets_rect`).
 fn parcel_meets_town(centre: vec2<f32>, axis: vec2<f32>, half_size: vec2<f32>, bucket: vec2<u32>) -> bool {
-    let refs = CLEARING_SLOT + 1u + CLEARING_BUCKET_SLOTS;
+    let refs = CLEARING_SLOT + 1u + CLEARING_BUCKET_SLOTS + CLEARING_SUB_SLOTS;
     let side = vec2<f32>(-axis.y, axis.x);
     for (var k = bucket.x; k < bucket.x + bucket.y; k++) {
         let i = terrain.patches[refs + k / 4u].cells[k % 4u];

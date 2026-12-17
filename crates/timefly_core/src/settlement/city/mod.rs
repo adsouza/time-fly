@@ -1,8 +1,8 @@
 //! City fabric: the footprints of recorded cities through time and the districts drawn on them
 //! ([`footprint`], [`fabric`]), their walls ([`walls`]), modern skylines ([`skyline`],
 //! [`perimeter`]), GHSL outlines ([`ghsl`]), playgrounds ([`playgrounds`],
-//! [`mapped_playgrounds`]), surveyed ground ([`survey`]) and the Harappan city plan
-//! ([`harappan`]).
+//! [`mapped_playgrounds`]), mapped car parks and pitches ([`mapped_grounds`]), surveyed ground
+//! ([`survey`]) and the Harappan city plan ([`harappan`]).
 //!
 //! The rest of `settlement` (sites, villages, kits, farms) reaches the city only through the
 //! names re-exported here (review 3 F8); the architecture check refuses a path into a city
@@ -13,6 +13,7 @@ pub mod fabric;
 pub mod footprint;
 pub mod ghsl;
 pub mod harappan;
+pub mod mapped_grounds;
 pub mod mapped_playgrounds;
 pub mod perimeter;
 pub mod playgrounds;

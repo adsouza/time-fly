@@ -652,9 +652,7 @@ fn plants_wait_for_their_own_grids_settlements() {
 /// past [`tiles::WALL_VERGE_RANGE_M`] hands the paint nothing.
 #[test]
 fn the_walls_verge_is_cleared_of_fields_near_the_camera() {
-    use crate::terrain::clearings::{
-        CLEARING_BUCKET_SLOTS, CLEARING_REF_SLOTS, cleared_at, land_slots_with,
-    };
+    use crate::terrain::clearings::{CLEARING_RECT0, cleared_at, land_slots_with};
     use timefly_core::landmarks::lines::{Build, Condition, Era, Look, Piece};
     use timefly_core::works::{WALL_RESERVE_M, Work, Works};
     let piece = |x0: f64| Piece {
@@ -694,10 +692,7 @@ fn the_walls_verge_is_cleared_of_fields_near_the_camera() {
     let slots = land_slots_with(&rects, 0, rects.len(), &[], [0.0, 0.0]);
     // Marked as a verge: the paint drops the fields and keeps the land's own cover there (a
     // village's grass or bare ground read as a pale halo beside the Han wall).
-    assert_eq!(
-        slots[1 + CLEARING_BUCKET_SLOTS + CLEARING_REF_SLOTS].cells[3],
-        2
-    );
+    assert_eq!(slots[CLEARING_RECT0].cells[3], 2);
     for x in [0.0, 50.0, 100.0, 150.0, 200.0] {
         for z in [
             -(WALL_RESERVE_M as f32) + 2.0,

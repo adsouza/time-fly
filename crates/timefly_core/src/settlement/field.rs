@@ -185,6 +185,20 @@ impl SettlementField {
         self
     }
 
+    /// With region-local grounds that belong to no site (the mapped car parks, pitches and
+    /// schoolyards, [`super::city::mapped_grounds`]): painted over the land round them and kept
+    /// clear of trees, as a civic lot's are.
+    pub fn with_grounds<'a>(
+        mut self,
+        grounds: impl IntoIterator<Item = &'a super::city::CivicGround>,
+    ) -> Self {
+        for g in grounds {
+            self.paved.push((g.rect, g.code()));
+            self.add_clearing(g.rect, false, None);
+        }
+        self
+    }
+
     pub fn with_land_cover(mut self, survey: &crate::region::land_cover::Survey) -> Self {
         self.surveyed_land = survey.clone();
         self

@@ -12,13 +12,17 @@
 //! | slots | content |
 //! |---|---|
 //! | 1 | header: `cells = [rects, refs, 0, 0]`, `morph = [window min x, window min z, bucket m, buckets a side]` |
-//! | [`CLEARING_BUCKET_SLOTS`] | the window's buckets, four `u32`s a slot (in `cells`): `first ref << 16 | ref count` |
+//! | [`CLEARING_BUCKET_SLOTS`] | the window's buckets, four `u32`s a slot (in `cells`): `first ref << 16 | ref count`, or `sub-table << 16 | 0xffff` for a busy bucket split into [`CLEARING_SUB`]² sub-buckets |
+//! | [`CLEARING_SUB_SLOTS`] | the split buckets' sub-tables, [`CLEARING_SUB`]² entries each, row by row, packed as a bucket's |
 //! | [`CLEARING_REF_SLOTS`] | the buckets' references, four rect indices a slot (in `cells`) |
 //! | [`MAX_CLEARINGS`] | the rects: `cells = [cos yaw, sin yaw, lane width, strip width]` as `f32` bits (a plain clearing: lane 0, and `cells.w` 1 where its edge wanders, a landmark's, 2 along a wall's verge, 3 a city district's paved ground with its street code in `cells.z`, 4 a ringed temple city's rings, centred on its temple, 5 a bazaar street from its gateway to its end), `morph = [centre x, centre z, half x, half z]`; a village's outline round its houses instead: `cells` its [`OUTLINE_SECTORS`](timefly_core::settlement::outline::OUTLINE_SECTORS) radii, a byte each from the first's lowest (the radius over 255 of the farthest), and `cells.w` 6, `morph = [centre x, centre z, farthest radius, same]` |
 //!
 //! The window is [`CLEARING_BUCKETS`]² buckets of [`CLEARING_BUCKET_M`] round the camera,
 //! wider than the settlements' block range ([`crate::scene::BUILDING_BLOCK_RANGE_M`]), so
-//! the paint reads at most a bucket's few rects a pixel, and none outside the window.
+//! the paint reads at most a bucket's few rects a pixel, and none outside the window. A metro's
+//! bucket can reference hundreds (the Houston Galleria's 2 km holds 115 mapped car parks, each a
+//! paved rect and a clearing): the nearest such buckets past [`CLEARING_SUBDIVIDE_OVER`] are
+//! split, so a pixel there reads only its sub-bucket's few.
 //!
 //! [`CLEARING_MARGIN_M`]: timefly_core::settlement::params::CLEARING_MARGIN_M
 //! [`MAX_TERRAIN_PATCHES`]: super::MAX_TERRAIN_PATCHES
@@ -38,18 +42,36 @@ pub const MAX_CLEARINGS: usize = 1024;
 /// (`strip_m` 0) is the first rect left out, before any village or field nearer than this
 /// beyond it.
 pub const TRACK_DEFER_M: f64 = 6_000.0;
+/// How much farther a paved lot ground (a car park, pitch or yard: `civic`, `mapped_grounds`)
+/// counts: a metro has hundreds round the camera, and they yield to the districts, villages and
+/// fields before those do.
+pub const GROUND_DEFER_M: f64 = 1_500.0;
 /// Buckets along each side of the window.
 pub const CLEARING_BUCKETS: usize = 16;
 /// A bucket's side (m).
 pub const CLEARING_BUCKET_M: f32 = 2_000.0;
-/// The most bucket references (a rect is referenced by every bucket it may reach).
-pub const MAX_CLEARING_REFS: usize = 2_048;
+/// The most references the kept rects take in the window's own buckets (a rect is referenced by
+/// every bucket it may reach): past it the farthest rects are left out.
+pub const CLEARING_BUCKET_REFS: usize = 2_048;
+/// The most references, the split buckets' sub-buckets' included.
+pub const MAX_CLEARING_REFS: usize = 16_384;
+/// Sub-buckets along each side of a split bucket (250 m each).
+pub const CLEARING_SUB: usize = 8;
+/// The most split buckets.
+pub const MAX_CLEARING_SUB_TABLES: usize = 32;
+/// A bucket referencing more rects than this is split (the nearest the window's centre first).
+pub const CLEARING_SUBDIVIDE_OVER: usize = 24;
 /// Slots holding the bucket table.
 pub const CLEARING_BUCKET_SLOTS: usize = CLEARING_BUCKETS * CLEARING_BUCKETS / 4;
+/// Slots holding the split buckets' sub-tables.
+pub const CLEARING_SUB_SLOTS: usize = MAX_CLEARING_SUB_TABLES * CLEARING_SUB * CLEARING_SUB / 4;
 /// Slots holding the references.
 pub const CLEARING_REF_SLOTS: usize = MAX_CLEARING_REFS / 4;
-/// The section's slots: the header, the buckets, the references and the rects.
-pub const CLEARING_SLOTS: usize = 1 + CLEARING_BUCKET_SLOTS + CLEARING_REF_SLOTS + MAX_CLEARINGS;
+/// The first rect's slot.
+pub const CLEARING_RECT0: usize =
+    1 + CLEARING_BUCKET_SLOTS + CLEARING_SUB_SLOTS + CLEARING_REF_SLOTS;
+/// The section's slots: the header, the buckets, the sub-tables, the references and the rects.
+pub const CLEARING_SLOTS: usize = CLEARING_RECT0 + MAX_CLEARINGS;
 /// The paint's soft edge reaches this far (m) outside a rect (the noise wobble included), so a
 /// bucket references every rect within it.
 pub const CLEARING_EDGE_M: f32 = 6.0;
@@ -163,7 +185,7 @@ pub fn clearing_window_min(centre_m: [f64; 2]) -> [f32; 2] {
 
 /// The buffer section for `rects` in the window round `centre_m` (module docs): always
 /// [`CLEARING_SLOTS`] slots. The rects nearest the centre are kept when there are more than
-/// [`MAX_CLEARINGS`] or their references overflow [`MAX_CLEARING_REFS`]; rects wholly outside
+/// [`MAX_CLEARINGS`] or their references overflow [`CLEARING_BUCKET_REFS`]; rects wholly outside
 /// the window are left out. Without a clearing the section is all zeros.
 pub fn clearing_slots(rects: &[OrientedRect], centre_m: [f64; 2]) -> Vec<PatchInstance> {
     land_slots(rects, 0, &[], centre_m)
@@ -245,7 +267,7 @@ pub fn land_slots_outlined(
     let n = CLEARING_BUCKETS as i64;
     let side = CLEARING_BUCKET_M;
     // Each rect's buckets: its bounding square, widened by the edge, clipped to the window.
-    let reach = |i: usize, r: &OrientedRect| -> Option<[i64; 4]> {
+    let reach = |i: usize, r: &OrientedRect| -> Option<(f32, [i64; 4])> {
         // The far corner of a regional parcel can lie across the bucket boundary
         // from the landmark it meets (terrain.wesl's parcel_meets_landmark).
         // So can a parcel a village's outline grazes (terrain.wesl's parcel_meets_town).
@@ -268,14 +290,17 @@ pub fn land_slots_outlined(
         if hi[0] < 0 || hi[1] < 0 || lo[0] >= n || lo[1] >= n {
             return None;
         }
-        Some([
-            lo[0].max(0),
-            lo[1].max(0),
-            hi[0].min(n - 1),
-            hi[1].min(n - 1),
-        ])
+        Some((
+            radius,
+            [
+                lo[0].max(0),
+                lo[1].max(0),
+                hi[0].min(n - 1),
+                hi[1].min(n - 1),
+            ],
+        ))
     };
-    let mut order: Vec<(f64, usize, [i64; 4])> = rects
+    let mut order: Vec<(f64, usize, f32, [i64; 4])> = rects
         .iter()
         .enumerate()
         .filter_map(|(i, r)| {
@@ -284,21 +309,28 @@ pub fn land_slots_outlined(
             let track = i
                 .checked_sub(clearings.len())
                 .is_some_and(|j| farms[j].strip_m <= 0.0);
-            let d = d + if track { TRACK_DEFER_M } else { 0.0 };
-            reach(i, r).map(|b| (d, i, b))
+            let ground = i
+                .checked_sub(wandering + verges)
+                .and_then(|j| paved.get(j))
+                .is_some_and(|&code| (code >> 4) & 0xf >= LOT_GROUND_CODE);
+            let d = d
+                + if track { TRACK_DEFER_M } else { 0.0 }
+                + if ground { GROUND_DEFER_M } else { 0.0 };
+            reach(i, r).map(|(radius, b)| (d, i, radius, b))
         })
         .collect();
     order.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
     // Which rects each bucket references, nearest first, within the limits.
     let mut buckets: Vec<Vec<u32>> = vec![Vec::new(); CLEARING_BUCKETS * CLEARING_BUCKETS];
-    let (mut kept, mut refs) = (Vec::new(), 0usize);
-    for (_, i, [x0, z0, x1, z1]) in order {
+    let (mut kept, mut radii, mut refs) = (Vec::new(), Vec::new(), 0usize);
+    for (_, i, radius, [x0, z0, x1, z1]) in order {
         let cost = ((x1 - x0 + 1) * (z1 - z0 + 1)) as usize;
-        if kept.len() == MAX_CLEARINGS || refs + cost > MAX_CLEARING_REFS {
+        if kept.len() == MAX_CLEARINGS || refs + cost > CLEARING_BUCKET_REFS {
             break;
         }
         let k = kept.len() as u32;
         kept.push(i);
+        radii.push(radius);
         refs += cost;
         for z in z0..=z1 {
             for x in x0..=x1 {
@@ -310,20 +342,18 @@ pub fn land_slots_outlined(
     if kept.is_empty() {
         return slots;
     }
+    let kept_rects: Vec<(&OrientedRect, f32)> = kept
+        .iter()
+        .zip(&radii)
+        .map(|(&i, &r)| (&rects[i], r))
+        .collect();
+    let (split, refs) = split_busy(&buckets, &kept_rects, min, refs);
     slots[0] = PatchInstance {
         cells: [kept.len() as u32, refs as u32, 0, 0],
         morph: [min[0], min[1], side, CLEARING_BUCKETS as f32],
     };
-    let (bucket0, ref0) = (1, 1 + CLEARING_BUCKET_SLOTS);
-    let rect0 = ref0 + CLEARING_REF_SLOTS;
-    let mut next = 0usize;
-    for (b, list) in buckets.iter().enumerate() {
-        slots[bucket0 + b / 4].cells[b % 4] = ((next as u32) << 16) | list.len() as u32;
-        for &k in list {
-            slots[ref0 + next / 4].cells[next % 4] = k;
-            next += 1;
-        }
-    }
+    write_buckets(&mut slots, &buckets, &split);
+    let rect0 = CLEARING_RECT0;
     for (k, &i) in kept.iter().enumerate() {
         let r = &rects[i];
         if let Some(o) = outline(i) {
@@ -353,6 +383,99 @@ pub fn land_slots_outlined(
     slots
 }
 
+/// A split bucket's index and its sub-buckets' lists of rects, row by row.
+type Split = (usize, Vec<Vec<u32>>);
+
+/// Writes the bucket table, the split buckets' sub-tables and their references into `slots`.
+fn write_buckets(slots: &mut [PatchInstance], buckets: &[Vec<u32>], split: &[Split]) {
+    let (bucket0, sub0) = (1, 1 + CLEARING_BUCKET_SLOTS);
+    let ref0 = sub0 + CLEARING_SUB_SLOTS;
+    let mut next = 0usize;
+    let mut put = |slots: &mut [PatchInstance], list: &[u32]| -> u32 {
+        let first = next as u32;
+        for &k in list {
+            slots[ref0 + next / 4].cells[next % 4] = k;
+            next += 1;
+        }
+        (first << 16) | list.len() as u32
+    };
+    for (b, list) in buckets.iter().enumerate() {
+        let entry = match split.iter().position(|(sb, _)| *sb == b) {
+            Some(t) => {
+                for (s, sub) in split[t].1.iter().enumerate() {
+                    let e = t * CLEARING_SUB * CLEARING_SUB + s;
+                    slots[sub0 + e / 4].cells[e % 4] = put(slots, sub);
+                }
+                ((t as u32) << 16) | 0xffff
+            }
+            None => put(slots, list),
+        };
+        slots[bucket0 + b / 4].cells[b % 4] = entry;
+    }
+}
+
+/// The busy buckets' sub-buckets (module docs), the nearest the window's centre first, while
+/// the sub-tables and [`MAX_CLEARING_REFS`] last: each split bucket with its sub-buckets' lists
+/// of `kept` rects (each with its reach, m), and the references then taken in all.
+fn split_busy(
+    buckets: &[Vec<u32>],
+    kept: &[(&OrientedRect, f32)],
+    min: [f32; 2],
+    refs: usize,
+) -> (Vec<Split>, usize) {
+    // Split the busy buckets nearest the centre first (the camera's, where the most pixels
+    // read them), while the sub-tables and the references last. A sub-bucket references the
+    // bucket's rects whose reach meets its square, in the bucket's order.
+    let (n, side) = (CLEARING_BUCKETS as i64, CLEARING_BUCKET_M);
+    let sub_side = side / CLEARING_SUB as f32;
+    let mut refs = refs;
+    let mut busy: Vec<usize> = (0..buckets.len())
+        .filter(|&b| buckets[b].len() > CLEARING_SUBDIVIDE_OVER)
+        .collect();
+    let off_centre = |b: usize| {
+        let (x, z) = ((b as i64 % n) * 2 + 1 - n, (b as i64 / n) * 2 + 1 - n);
+        x * x + z * z
+    };
+    busy.sort_by_key(|&b| (off_centre(b), std::cmp::Reverse(buckets[b].len())));
+    let mut split: Vec<Split> = Vec::new();
+    for b in busy {
+        if split.len() == MAX_CLEARING_SUB_TABLES {
+            break;
+        }
+        let corner = [
+            min[0] + (b as i64 % n) as f32 * side,
+            min[1] + (b as i64 / n) as f32 * side,
+        ];
+        let subs: Vec<Vec<u32>> = (0..CLEARING_SUB * CLEARING_SUB)
+            .map(|s| {
+                let lo = [
+                    corner[0] + (s % CLEARING_SUB) as f32 * sub_side,
+                    corner[1] + (s / CLEARING_SUB) as f32 * sub_side,
+                ];
+                buckets[b]
+                    .iter()
+                    .copied()
+                    .filter(|&k| {
+                        let (r, radius) = kept[k as usize];
+                        let out = [0, 1].map(|a| {
+                            let c = r.centre[a] as f32;
+                            (lo[a] - c).max(c - lo[a] - sub_side).max(0.0)
+                        });
+                        out[0].hypot(out[1]) <= radius
+                    })
+                    .collect()
+            })
+            .collect();
+        let added: usize = subs.iter().map(Vec::len).sum();
+        if refs - buckets[b].len() + added > MAX_CLEARING_REFS {
+            continue;
+        }
+        refs = refs - buckets[b].len() + added;
+        split.push((b, subs));
+    }
+    (split, refs)
+}
+
 /// A village's outline as the shader reads it: its radii a byte each over the farthest, rounded
 /// up so the read outline never falls inside the true one.
 fn outline_slot(o: &Outline) -> PatchInstance {
@@ -370,6 +493,9 @@ fn outline_slot(o: &Outline) -> PatchInstance {
 
 /// A village outline's `cells.w` (the shader's `OUTLINE_CODE`).
 pub const OUTLINE_CODE: u32 = 6;
+/// The least lanes surface (bits 4–7 of a paved rect's code) of a lot's ground
+/// ([`timefly_core::settlement::city::Surface::Asphalt`] and after; the shader's `lot_ground`).
+const LOT_GROUND_CODE: u32 = timefly_core::settlement::city::Surface::Asphalt as u32;
 
 /// How much `(x, z)` is cleared, as the shader reads `slots` without its noise wobble: 1 inside
 /// a rect, fading to 0 over the [`CLEARING_EDGE_M`]'s inner part, and 0 beyond (the tests'
@@ -387,10 +513,22 @@ pub fn cleared_at(slots: &[PatchInstance], x: f32, z: f32) -> f32 {
         return 0.0;
     }
     let b = (bz * n + bx) as usize;
-    let packed = slots[1 + b / 4].cells[b % 4];
+    let mut packed = slots[1 + b / 4].cells[b % 4];
+    let sub0 = 1 + CLEARING_BUCKET_SLOTS;
+    if packed & 0xffff == 0xffff {
+        let sub_side = head.morph[2] / CLEARING_SUB as f32;
+        let corner = [
+            head.morph[0] + bx as f32 * head.morph[2],
+            head.morph[1] + bz as f32 * head.morph[2],
+        ];
+        let s = [x - corner[0], z - corner[1]]
+            .map(|d| ((d / sub_side).floor().max(0.0) as usize).min(CLEARING_SUB - 1));
+        let e = (packed >> 16) as usize * CLEARING_SUB * CLEARING_SUB + s[1] * CLEARING_SUB + s[0];
+        packed = slots[sub0 + e / 4].cells[e % 4];
+    }
     let (start, count) = ((packed >> 16) as usize, (packed & 0xffff) as usize);
-    let ref0 = 1 + CLEARING_BUCKET_SLOTS;
-    let rect0 = ref0 + CLEARING_REF_SLOTS;
+    let ref0 = sub0 + CLEARING_SUB_SLOTS;
+    let rect0 = CLEARING_RECT0;
     let mut cleared = 0.0f32;
     for r in start..start + count {
         let k = slots[ref0 + r / 4].cells[r % 4] as usize;
@@ -478,7 +616,7 @@ mod tests {
         let precinct = rect(edge - 60.0 - 300.0, 500.0, 300.0, 300.0, 0.0);
         let town = rect(-3_000.0, 500.0, 450.0, 450.0, 0.0);
         let slots = land_slots(&[precinct, town], 1, &[], centre);
-        let rect0 = 1 + CLEARING_BUCKET_SLOTS + CLEARING_REF_SLOTS;
+        let rect0 = CLEARING_RECT0;
         let flags: Vec<u32> = (0..2).map(|k| slots[rect0 + k].cells[3]).collect();
         // Kept nearest first: the precinct, then the town.
         assert_eq!(flags, [1, 0]);
@@ -567,10 +705,7 @@ mod tests {
             &[],
             [0.0, 0.0],
         );
-        assert_eq!(
-            slots[1 + CLEARING_BUCKET_SLOTS + CLEARING_REF_SLOTS].cells[3],
-            OUTLINE_CODE
-        );
+        assert_eq!(slots[CLEARING_RECT0].cells[3], OUTLINE_CODE);
         for h in &houses {
             for [x, z] in h.footprint.corners() {
                 assert_eq!(cleared_at(&slots, x as f32, z as f32), 1.0, "({x}, {z})");
@@ -599,6 +734,8 @@ mod tests {
         for (name, v) in [
             ("CLEARING_SLOT", super::super::MAX_TERRAIN_PATCHES),
             ("CLEARING_BUCKET_SLOTS", CLEARING_BUCKET_SLOTS),
+            ("CLEARING_SUB", CLEARING_SUB),
+            ("CLEARING_SUB_SLOTS", CLEARING_SUB_SLOTS),
             ("CLEARING_REF_SLOTS", CLEARING_REF_SLOTS),
             (
                 "STREET_OVER",
@@ -606,6 +743,10 @@ mod tests {
             ),
             ("OUTLINE_SECTORS", OUTLINE_SECTORS),
             ("OUTLINE_CODE", OUTLINE_CODE as usize),
+            (
+                "MARK_SLOT",
+                super::super::MAX_TERRAIN_PATCHES + CLEARING_SLOTS,
+            ),
         ] {
             let line = format!("const {name}: u32 = {v}u;");
             assert!(src.contains(&line), "terrain.wesl lacks `{line}`");
@@ -639,6 +780,54 @@ mod tests {
         assert!(CLEARING_FADE_M + CLEARING_WOBBLE_M * 1.5 <= margin);
     }
 
+    /// A metro's busy bucket (the Houston Galleria's 2 km holds 115 mapped car parks, each a
+    /// paved rect and a clearing) is split, so a pixel reads its sub-bucket's few rects, and the
+    /// paint reads the same cleared ground through them as through the whole bucket.
+    #[test]
+    fn a_busy_bucket_splits_and_reads_the_same() {
+        let mut rects = vec![rect(900.0, 1100.0, 420.0, 260.0, 0.3)];
+        for i in 0..150 {
+            let (x, z) = (
+                (i % 15) as f64 * 125.0 + 50.0,
+                (i / 15) as f64 * 190.0 + 40.0,
+            );
+            rects.push(rect(x, z, 30.0, 18.0, i as f64 * 0.4));
+        }
+        let slots = clearing_slots(&rects, [0.0, 0.0]);
+        // The window's minimum is -16 km: the rects lie in bucket (8, 8).
+        let b = 8 * CLEARING_BUCKETS + 8;
+        let packed = slots[1 + b / 4].cells[b % 4];
+        assert_eq!(packed & 0xffff, 0xffff, "the busy bucket is split");
+        let table = (packed >> 16) as usize;
+        let longest = (0..CLEARING_SUB * CLEARING_SUB)
+            .map(|s| {
+                let e = table * CLEARING_SUB * CLEARING_SUB + s;
+                slots[1 + CLEARING_BUCKET_SLOTS + e / 4].cells[e % 4] & 0xffff
+            })
+            .max()
+            .unwrap();
+        assert!(longest <= 12, "a sub-bucket references {longest} rects");
+        let naive = |x: f32, z: f32| {
+            rects.iter().fold(0.0f32, |m, r| {
+                let (s, c) = r.yaw.sin_cos();
+                let (dx, dz) = (x - r.centre[0] as f32, z - r.centre[1] as f32);
+                let (u, v) = (dx * c as f32 - dz * s as f32, dx * s as f32 + dz * c as f32);
+                let out = (u.abs() - r.half[0] as f32).max(v.abs() - r.half[1] as f32);
+                m.max(clearing_fade(out))
+            })
+        };
+        for i in 0..290 {
+            for j in 0..290 {
+                let (x, z) = (i as f32 * 7.3 - 30.0, j as f32 * 7.3 - 30.0);
+                let (got, want) = (cleared_at(&slots, x, z), naive(x, z));
+                assert!(
+                    (got - want).abs() < 1e-5,
+                    "({x}, {z}): {got} against {want}"
+                );
+            }
+        }
+    }
+
     /// A ringed temple city's rings are marked `cells.w` 4 after the paved districts, and clear
     /// nothing: the paint lays the city's roofscape in them.
     #[test]
@@ -647,7 +836,7 @@ mod tests {
         let district = rect(400.0, 0.0, 250.0, 250.0, 0.0);
         let ring = rect(300.0, 100.0, 900.0, 900.0, 0.2);
         let slots = land_slots_paved(&[district, ring], 0, 0, &[7], [1, 0], &[], centre);
-        let rect0 = 1 + CLEARING_BUCKET_SLOTS + CLEARING_REF_SLOTS;
+        let rect0 = CLEARING_RECT0;
         let kinds: Vec<[u32; 2]> = (0..2)
             .map(|k| [slots[rect0 + k].cells[2], slots[rect0 + k].cells[3]])
             .collect();
@@ -748,7 +937,7 @@ mod tests {
         let ring = rect(-2_000.0, 0.0, 600.0, 600.0, 0.0);
         let street = rect(300.0, 100.0, 375.0, 26.0, 0.2);
         let slots = land_slots_paved(&[ring, street], 0, 0, &[], [1, 1], &[], centre);
-        let rect0 = 1 + CLEARING_BUCKET_SLOTS + CLEARING_REF_SLOTS;
+        let rect0 = CLEARING_RECT0;
         let kinds: Vec<u32> = (0..2).map(|k| slots[rect0 + k].cells[3]).collect();
         assert!(kinds.contains(&4) && kinds.contains(&5), "{kinds:?}");
         assert_eq!(cleared_at(&slots, 300.0, 100.0), 0.0);
@@ -964,7 +1153,7 @@ mod tests {
         let village = rect(3_000.0, 0.0, 100.0, 100.0, 0.0);
         let farms = [farm(0.0, 100.0), farm(40.0, 4_000.0)];
         let slots = land_slots(&[village], 0, &farms, [0.0, 0.0]);
-        let rect0 = 1 + CLEARING_BUCKET_SLOTS + CLEARING_REF_SLOTS;
+        let rect0 = CLEARING_RECT0;
         let strips: Vec<f32> = (0..3)
             .map(|k| f32::from_bits(slots[rect0 + k].cells[3]))
             .collect();
@@ -974,6 +1163,36 @@ mod tests {
         // The village, then the field, then the track nearest the centre.
         assert_eq!(lanes, [0.0, 2.0, 2.0]);
         assert_eq!(strips, [0.0, 40.0, 0.0]);
+    }
+
+    /// A car park near the camera is ordered after a district farther off (by less than the
+    /// lot ground's deferral), so a metro's hundreds of mapped car parks yield to its districts
+    /// when the window fills.
+    #[test]
+    fn lot_grounds_yield_to_districts() {
+        use timefly_core::settlement::city::{Surface, civic::Ground};
+        let car_park = Ground {
+            rect: rect(100.0, 0.0, 30.0, 20.0, 0.0),
+            surface: Surface::Asphalt,
+            verge_m: 0.0,
+        };
+        let district = rect(1_000.0, 0.0, 200.0, 200.0, 0.0);
+        let codes = [
+            car_park.code(),
+            timefly_core::settlement::city::street_code(),
+        ];
+        let slots = land_slots_paved(
+            &[car_park.rect, district],
+            0,
+            0,
+            &codes,
+            [0, 0],
+            &[],
+            [0.0, 0.0],
+        );
+        let rect0 = CLEARING_RECT0;
+        let order: Vec<u32> = (0..2).map(|k| slots[rect0 + k].cells[2]).collect();
+        assert_eq!(order, [codes[1], codes[0]]);
     }
 
     /// The window snaps to whole buckets and holds the settlements' block range round the
