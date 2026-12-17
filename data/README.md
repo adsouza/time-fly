@@ -543,6 +543,32 @@ dataset fetched from the `resource/5zhs-2jue.geojson` endpoint with
 eras from that download changes 14 and 15 of their 56,608 cells by one or two height steps (the survey's
 edits since), so they were kept.
 
+### Dated towers
+
+Nine cities whose skylines rose before the Present stop have their documented towers alone,
+each with its own years (`dated` in the `surveys` of [`culture/skylines.json`](culture/skylines.json),
+2026-12-17): London (20), Paris (49), Tokyo (13), Shanghai west of the river (8), Hong Kong (16),
+Moscow (6), São Paulo (5), Sydney (9) and Toronto (12). Chicago's Loop survey already dates its
+own. Each tower comes from its city's list of tallest buildings on Wikipedia (linked as `list`):
+completion year and height, for buildings about 100 m and taller by 1991 plus the few that
+stood by 1950 (Shanghai's Bund and Nanjing Road, São Paulo's Martinelli and Altino Arantes,
+Toronto's Royal York and Commerce Court North, Hong Kong's 1935 HSBC building, Moscow's
+Stalin high-rises). Its box is today's footprint (`overture`: the Overture building id, release
+2026-11-18.0) fitted like the other surveys, held to at most 50 m across where the footprint takes
+in a podium (Keio Plaza, Hotel Ukraina, the Ministry of Foreign Affairs). Demolished towers
+(Drapers' Gardens 1967–2007, Southwark Towers 1976–2009, Tokyo's World Trade Center Building
+1970–2021, HSBC 1935–1981, Sydney's State Office Block 1965–1997) and Sunshine 60, which
+Overture folds into Sunshine City, have boxes placed by hand. Every tower ends at the Present
+stop, where the surveyed metro buildings draw today's skyline. With no complete observation
+behind them these surveys never claim their bounds: the city's own fabric stands everywhere
+but on the towers. The bake needs no download:
+
+```sh
+uv run --project tools/bake --with rasterio --with shapely --with pyarrow --with fsspec --with aiohttp \
+  python packaging/bake_skylines.py data/culture/skylines.json data/culture/skylines /tmp/sky-cache \
+  london-towers,paris-towers,tokyo-towers,shanghai-towers,hong-kong-towers,moscow-towers,sao-paulo-towers,sydney-towers,toronto-towers
+```
+
 ## Harbour shores
 
 The [harbour database](hydrology/harbours.bin) is distributed under
