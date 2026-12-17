@@ -20,7 +20,10 @@ Houston's suburbs keep their gardens.
     uv run --script packaging/bake_ghsl_people.py data/culture/cities OUT [CACHE_DIR]
 
 Tiles (10 degrees square, up to about 90 MB) are fetched from jeodpp.jrc.ec.europa.eu into
-CACHE_DIR/E<epoch> unless already there; four tiles are read at once.
+CACHE_DIR/E<epoch> unless already there; four tiles are read at once. With GHSL_EPOCHS
+(footprint epochs, comma-separated, e.g. 1990), only those epochs are counted again; the others
+keep their counts from the OUT already there (a re-baked 1990 footprint file without fetching
+the 2025 population).
 
 Output: {"version", "why", "source", "epochs": {"1990": {"population": 1990, "cities":
 [[name, lat, lon, people], ...]}, "2020": {...}}}, the cities in the footprint file's order.
@@ -168,8 +171,13 @@ def main():
         sys.exit(__doc__)
     cities_dir, out_path = Path(sys.argv[1]), Path(sys.argv[2])
     cache = sys.argv[3] if len(sys.argv) > 3 else tempfile.mkdtemp()
+    only = os.environ.get("GHSL_EPOCHS")
     epochs = {}
+    if only:
+        epochs = json.loads(out_path.read_text())["epochs"]
     for built, pop in EPOCHS.items():
+        if only and str(built) not in only.split(","):
+            continue
         cities = read_footprints(cities_dir / f"ghsl_E{built}.bin")
         tiles = {}
         for index, city in enumerate(cities):

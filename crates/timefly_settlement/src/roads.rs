@@ -167,6 +167,42 @@ pub fn access_lane(
         });
 }
 
+/// A house's driveway or patio ([`timefly_core::settlement::HardStanding`]), by its
+/// region-local corners: poured concrete, laid a little under the lanes so a driveway meets its
+/// street without the two flickering. None in a works' yard or precinct.
+pub fn hard_standing(source: &SettlementSource, survey: &mut Survey, corners: [DVec2; 4]) {
+    if corners
+        .iter()
+        .any(|p| source.works.reserved(p.x, p.y) || source.works.in_precinct(p.x, p.y))
+    {
+        return;
+    }
+    let mid = corners.iter().copied().sum::<DVec2>() / 4.0;
+    // Wound to face up, as the lanes' strips are.
+    let (a, b, c) = (corners[0], corners[1], corners[2]);
+    let up = (b - a).y * (c - a).x - (b - a).x * (c - a).y > 0.0;
+    let order = if up { [0, 1, 2, 3] } else { [0, 3, 2, 1] };
+    let corners = order.map(|i| {
+        let p = corners[i];
+        let h = drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
+        Vec3::new(p.x as f32, h + HARD_STANDING_RISE_M, p.y as f32)
+    });
+    let cell = (mid / CHUNK_M).floor().as_ivec2();
+    Arc::make_mut(&mut survey.chunks)
+        .entry((cell.x, cell.y))
+        .or_default()
+        .roads
+        .push(Strip {
+            corners,
+            colour: HARD_STANDING_COLOUR,
+        });
+}
+
+/// Hard standing's rise over the ground (m), under a lane's 0.18, and its colour: a light,
+/// warm concrete (a cooler grey read as mauve stains on the lawn).
+const HARD_STANDING_RISE_M: f32 = 0.15;
+const HARD_STANDING_COLOUR: [u8; 3] = [168, 163, 152];
+
 impl Strip {
     pub fn draw(&self, origin: DVec2, meshes: &mut HashMap<[u8; 3], Builder>) {
         let p = self

@@ -149,6 +149,19 @@ pub struct Layout {
     /// Its civic lots' painted grounds ([`super::city::CivicGround`]): a suburb's car parks,
     /// forecourts and playing fields.
     pub grounds: Vec<super::city::CivicGround>,
+    /// A suburb's driveways and patios ([`HardStanding`]), beside its detached houses.
+    pub hard_standing: Vec<HardStanding>,
+}
+
+/// A pad of poured concrete beside a detached house: its driveway out to the street, or its
+/// patio behind. The ground paint once laid hard standing as noise patches anywhere on a
+/// suburb's lawn, houses or none, which read from the air as pale stains (Katy, 1991 renders,
+/// 2026-12-17); each pad now belongs to a house.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct HardStanding {
+    /// Its house's footprint centre (site-local): the pad is laid only where its house stands.
+    pub house: [f64; 2],
+    pub rect: OrientedRect,
 }
 
 /// A settlement's landing (site-local): the shore point where water a boat can lie in begins,

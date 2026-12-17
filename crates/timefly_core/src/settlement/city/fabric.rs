@@ -66,7 +66,7 @@ pub fn garden_suburbs(style: Style, year: f64, per_ha: f32) -> bool {
 
 /// The people a built hectare from which a present-day district is dense ([`District::dense`]):
 /// above every Western metro's GHS-POP density (New York 103, Paris 92, Tokyo 109, Beijing 117
-/// in 2020), below Delhi's (252) and Karachi's (236 in 1990).
+/// in 2020), below Delhi's (252) and Karachi's (213 in 1990).
 pub const DENSE_MIN_PER_HA: f32 = 200.0;
 /// The kit family a dense district builds with: rendered concrete in pale paint under flat
 /// roof terraces (`data/culture/kits.json`).

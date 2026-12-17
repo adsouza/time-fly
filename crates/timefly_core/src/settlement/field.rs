@@ -246,6 +246,24 @@ impl SettlementField {
                 self.add_building(b);
             }
         }
+        // Its driveways and patios: no plant on the concrete, a yard tree beside a house least
+        // of all.
+        for pad in &layout.hard_standing {
+            let r = pad.rect;
+            let (s, c) = r.yaw.sin_cos();
+            let along = [r.half[1] * s, r.half[1] * c];
+            let ends = [
+                [r.centre[0] - along[0], r.centre[1] - along[1]],
+                [r.centre[0] + along[0], r.centre[1] + along[1]],
+            ];
+            if let [Some(a), Some(b)] = ends.map(|q| carry.point(basis, q)) {
+                self.add_segment(Segment {
+                    a: [a.0, a.1],
+                    b: [b.0, b.1],
+                    half_m: r.half[0],
+                });
+            }
+        }
         for p in &layout.paths {
             let pts: Vec<[f64; 2]> = p
                 .points
