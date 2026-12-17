@@ -38,6 +38,12 @@ const SOVIET_INVASION: f64 = date(1939, 9, 17);
 const USSR: f64 = date(1922, 12, 29);
 /// The last Qing emperor abdicated.
 const QING_ABDICATION: f64 = date(1912, 2, 12);
+/// The Republic of Turkey was proclaimed.
+const REPUBLIC_OF_TURKEY: f64 = date(1923, 10, 29);
+/// Persia asked to be called Iran.
+const IRAN: f64 = date(1935, 3, 21);
+/// The Khan of Kalat signed accession to Pakistan.
+const KALAT_ACCESSION: f64 = date(1948, 3, 27);
 /// Israel's south Lebanon security zone.
 const LEBANON_ZONE: &[Rule] = &[
     ("French", date(1920, 9, 1), date(1943, 11, 22)),
@@ -1564,6 +1570,100 @@ const COLONIES: &[Colony] = &[
             ("Indian", date(1947, 8, 15), f64::INFINITY),
         ],
     ),
+    // Kurdistan from the end of its emirates: in the Ottoman east from the
+    // fall of Bohtan (1847), Turkish from the republic; in Persia from the
+    // end of Ardalan (1867), Iranian from the 1935 renaming; in Iraq from
+    // the end of the Baban emirate (1850), British from the occupation of
+    // Mosul and Iraqi from independence, until the 2005 constitution vote
+    // settled the Kurdistan Region.
+    (
+        "Northern Kurdistan",
+        ALL,
+        &[
+            ("Ottoman", y(1847), REPUBLIC_OF_TURKEY),
+            ("Turkish", REPUBLIC_OF_TURKEY, f64::INFINITY),
+        ],
+    ),
+    (
+        "Eastern Kurdistan",
+        ALL,
+        &[("Persian", y(1867), IRAN), ("Iranian", IRAN, f64::INFINITY)],
+    ),
+    (
+        "Iraqi Kurdistan",
+        ALL,
+        &[
+            ("Ottoman", y(1850), date(1918, 11, 15)),
+            ("British", date(1918, 11, 15), date(1932, 10, 3)),
+            ("Iraqi", date(1932, 10, 3), date(2005, 10, 15)),
+        ],
+    ),
+    // Western Armenia, whose Armenians the 1915 genocide killed or drove
+    // out, Ottoman from Chaldiran and Turkish from the republic (Russian
+    // in the war, 1916–18). Kars and Ardahan Ottoman from 1534, Russian
+    // from 1877, and Iğdır Russian from Turkmenchay; Turkey took all three
+    // from the Republic of Armenia in 1920.
+    (
+        "Western Armenia",
+        [43.4, 39.6, 44.9, 40.25],
+        &[
+            ("Russian", date(1828, 2, 22), date(1918, 5, 20)),
+            ("Ottoman", date(1918, 5, 20), date(1918, 12, 1)),
+            ("Turkish", date(1920, 11, 14), f64::INFINITY),
+        ],
+    ),
+    (
+        "Western Armenia",
+        [41.5, 40.25, 44., 41.6],
+        &[
+            ("Ottoman", y(1534), date(1877, 11, 18)),
+            ("Russian", date(1877, 11, 18), date(1918, 4, 25)),
+            ("Ottoman", date(1918, 4, 25), date(1919, 4, 19)),
+            ("Turkish", date(1920, 10, 30), f64::INFINITY),
+        ],
+    ),
+    (
+        "Western Armenia",
+        ALL,
+        &[
+            ("Ottoman", date(1514, 8, 23), date(1916, 2, 16)),
+            ("Russian", date(1916, 2, 16), date(1918, 3, 12)),
+            ("Ottoman", date(1918, 3, 12), REPUBLIC_OF_TURKEY),
+            ("Turkish", REPUBLIC_OF_TURKEY, f64::INFINITY),
+        ],
+    ),
+    // Balochistan: British from the Jacobabad treaty that bound Kalat and
+    // put Quetta under an agent, Pakistani from the accession the Khan
+    // signed after the army moved in;
+    // Gwadar Omani until Pakistan bought it. Western Baluchestan from Reza
+    // Shah's defeat of Dost Mohammad Khan; Khuzestan from the arrest of
+    // Sheikh Khazal of Mohammerah.
+    (
+        "Balochistan",
+        [61.6, 24.9, 62.6, 25.4],
+        &[("Pakistani", date(1958, 9, 8), f64::INFINITY)],
+    ),
+    (
+        "Balochistan",
+        ALL,
+        &[
+            ("British", date(1876, 12, 8), date(1947, 8, 15)),
+            ("Pakistani", KALAT_ACCESSION, f64::INFINITY),
+        ],
+    ),
+    (
+        "Western Baluchestan",
+        ALL,
+        &[("Persian", y(1928), IRAN), ("Iranian", IRAN, f64::INFINITY)],
+    ),
+    (
+        "Khuzestan",
+        ALL,
+        &[
+            ("Persian", date(1925, 4, 20), IRAN),
+            ("Iranian", IRAN, f64::INFINITY),
+        ],
+    ),
     // The Americas.
     (
         "Mexico",
@@ -1978,6 +2078,13 @@ const FIRM: &[&str] = &[
     "Karen State",
     "Manipur",
     "Naga Hills",
+    "Northern Kurdistan",
+    "Western Armenia",
+    "Eastern Kurdistan",
+    "Iraqi Kurdistan",
+    "Balochistan",
+    "Western Baluchestan",
+    "Khuzestan",
 ];
 
 /// Words that mark a colonial administration in the survey's names.

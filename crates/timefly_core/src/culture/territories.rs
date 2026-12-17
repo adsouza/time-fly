@@ -1946,6 +1946,55 @@ mod tests {
     }
 
     #[test]
+    fn kurdistan_armenia_and_balochistan_read_occupation() {
+        for (point, year, expected) in [
+            ((40.22, 37.91), 1776., "Ottoman Empire"),
+            (
+                (40.22, 37.91),
+                1857.,
+                "Northern Kurdistan · Ottoman occupation",
+            ),
+            (
+                (43.38, 38.5),
+                2026.,
+                "Northern Kurdistan · Turkish occupation",
+            ),
+            (
+                (39.49, 39.75),
+                1929.,
+                "Western Armenia · Turkish occupation",
+            ),
+            ((43.1, 40.6), 1857., "Western Armenia · Ottoman occupation"),
+            ((43.1, 40.6), 2026., "Western Armenia · Turkish occupation"),
+            (
+                (44.04, 39.92),
+                1857.,
+                "Western Armenia · Russian occupation",
+            ),
+            (
+                (45.72, 36.76),
+                1950.,
+                "Eastern Kurdistan · Iranian occupation",
+            ),
+            ((46.29, 38.08), 2026., "Iran"),
+            ((44.01, 36.19), 1991., "Iraqi Kurdistan · Iraqi occupation"),
+            ((44.01, 36.19), 2026., "Iraq"),
+            ((43.13, 36.34), 1991., "Iraq"),
+            ((67., 30.18), 1950., "Balochistan · Pakistani occupation"),
+            ((66.59, 29.03), 1929., "British Raj · British occupation"),
+            ((62.33, 25.13), 1950., "Sultanate of Muscat and Oman"),
+            (
+                (62.33, 27.37),
+                1929.,
+                "Western Baluchestan · Persian occupation",
+            ),
+            ((48.67, 31.32), 2026., "Khuzestan · Iranian occupation"),
+        ] {
+            assert_eq!(at(point, year, false), expected, "{point:?} {year}");
+        }
+    }
+
+    #[test]
     fn ended_conquests_read_occupation_at_their_stops() {
         for (point, year, expected) in [
             ((102.63, 17.97), 1857., "Vientiane · Siamese occupation"),

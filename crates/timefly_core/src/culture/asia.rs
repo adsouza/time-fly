@@ -249,6 +249,16 @@ type Region = (
 const CHINA: &[&str] = &["China", "People's Republic of China", "Republic of China"];
 const BURMA: &[&str] = &["Burma", "Union of Burma", "Myanmar"];
 const INDIA: &[&str] = &["Dominion of India", "India"];
+const TURKEY: &[&str] = &["Ottoman Empire", "Turkey", "Türkiye"];
+const PERSIA: &[&str] = &["Persia", "Iran"];
+const IRAQ: &[&str] = &[
+    "Ottoman Empire",
+    "Hashemite Kingdom of Iraq",
+    "Kingdom of Iraq",
+    "Republic of Iraq",
+    "Iraq",
+];
+const PAKISTAN: &[&str] = &["Dominion of Pakistan", "Pakistan"];
 
 const REGIONS: &[Region] = &[
     ("East Turkestan", &[EAST_TURKESTAN], CHINA),
@@ -274,6 +284,13 @@ const REGIONS: &[Region] = &[
     ("Karen State", &[KAREN], BURMA),
     ("Manipur", &[MANIPUR], INDIA),
     ("Naga Hills", &[NAGA_HILLS], INDIA),
+    ("Northern Kurdistan", &[NORTHERN_KURDISTAN], TURKEY),
+    ("Western Armenia", &[WESTERN_ARMENIA, KARS], TURKEY),
+    ("Eastern Kurdistan", &[EASTERN_KURDISTAN], PERSIA),
+    ("Iraqi Kurdistan", &[IRAQI_KURDISTAN], IRAQ),
+    ("Balochistan", &[BALOCHISTAN], PAKISTAN),
+    ("Western Baluchestan", &[WESTERN_BALUCHESTAN], PERSIA),
+    ("Khuzestan", &[KHUZESTAN], PERSIA),
 ];
 
 /// The colony-table name for a held land the survey's country does not
