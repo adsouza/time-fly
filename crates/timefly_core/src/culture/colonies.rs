@@ -63,6 +63,66 @@ const COLONIES: &[Colony] = &[
             ("British", UNION, date(1998, 5, 22)),
         ],
     ),
+    // Spain's and France's conquests in Europe (see `parts`), still held.
+    (
+        "Catalonia",
+        ALL,
+        &[("Spanish", date(1714, 9, 11), f64::INFINITY)],
+    ),
+    (
+        "Valencia",
+        ALL,
+        &[("Spanish", date(1707, 6, 29), f64::INFINITY)],
+    ),
+    (
+        "Majorca",
+        ALL,
+        &[("Spanish", date(1715, 7, 2), f64::INFINITY)],
+    ),
+    // Menorca changed hands five times in the 18th century's wars.
+    (
+        "Menorca",
+        ALL,
+        &[
+            ("British", date(1708, 9, 29), date(1756, 6, 29)),
+            ("French", date(1756, 6, 29), date(1763, 2, 10)),
+            ("British", date(1763, 2, 10), date(1782, 2, 5)),
+            ("Spanish", date(1782, 2, 5), date(1798, 11, 16)),
+            ("British", date(1798, 11, 16), date(1802, 3, 25)),
+            ("Spanish", date(1802, 3, 25), f64::INFINITY),
+        ],
+    ),
+    (
+        "Navarre",
+        ALL,
+        &[("Spanish", date(1512, 7, 25), f64::INFINITY)],
+    ),
+    (
+        "Basque Country",
+        ALL,
+        &[("Spanish", date(1876, 7, 21), f64::INFINITY)],
+    ),
+    (
+        "Northern Catalonia",
+        ALL,
+        &[("French", date(1659, 11, 7), f64::INFINITY)],
+    ),
+    (
+        "Corsica",
+        ALL,
+        &[("French", date(1769, 5, 8), f64::INFINITY)],
+    ),
+    // The Italian Dodecanese, German after Italy's armistice, then under
+    // British administration until Greece took it over.
+    (
+        "Dodecanese",
+        ALL,
+        &[
+            ("Italian", date(1912, 5, 4), date(1943, 9, 11)),
+            ("German", date(1943, 9, 11), date(1945, 5, 9)),
+            ("British", date(1945, 5, 9), date(1947, 3, 31)),
+        ],
+    ),
     // North Africa and the Horn.
     (
         "Algeria",
@@ -121,10 +181,11 @@ const COLONIES: &[Colony] = &[
         ALL,
         &[("Italian", date(1936, 5, 5), date(1941, 5, 5))],
     ),
-    // British Somaliland in the north, Italian Somaliland in the south.
+    // British Somaliland in the north (see `parts`), Italian Somaliland in
+    // the south.
     (
-        "Somalia",
-        [42.6, 8., 51.5, 11.6],
+        "British Somaliland",
+        ALL,
         &[("British", date(1884, 7, 20), date(1960, 6, 26))],
     ),
     (
@@ -303,6 +364,11 @@ const COLONIES: &[Colony] = &[
         ],
     ),
     (
+        "Nosy Be",
+        ALL,
+        &[("French", date(1841, 3, 5), date(1960, 6, 26))],
+    ),
+    (
         "Madagascar",
         ALL,
         &[("French", date(1895, 9, 30), date(1960, 6, 26))],
@@ -434,6 +500,12 @@ const COLONIES: &[Colony] = &[
         "Syria",
         ALL,
         &[("French", date(1920, 7, 24), date(1946, 4, 17))],
+    ),
+    // The Sanjak of Alexandretta, French with Syria until it joined Turkey.
+    (
+        "Hatay",
+        ALL,
+        &[("French", date(1920, 7, 24), date(1939, 7, 23))],
     ),
     (
         "Lebanon",
@@ -736,6 +808,15 @@ const COLONIES: &[Colony] = &[
         ],
     ),
     ("Macao", ALL, &[("Portuguese", y(1557), date(1999, 12, 20))]),
+    // Kwangchowan, leased to France, then held by Japan.
+    (
+        "Kwangchowan",
+        ALL,
+        &[
+            ("French", date(1898, 4, 22), date(1943, 2, 21)),
+            ("Japanese", date(1943, 2, 21), date(1945, 9, 2)),
+        ],
+    ),
     // The Kwantung Leased Territory, then Manchukuo.
     (
         "People's Republic of China",
@@ -1098,6 +1179,14 @@ const FIRM: &[&str] = &[
     "the Pale",
     "Ireland",
     "Northern Ireland",
+    "Catalonia",
+    "Valencia",
+    "Majorca",
+    "Menorca",
+    "Navarre",
+    "Basque Country",
+    "Northern Catalonia",
+    "Corsica",
 ];
 
 /// Words that mark a colonial administration in the survey's names.
@@ -1158,6 +1247,7 @@ const METROPOLES: &[&str] = &[
     "English Empire",
     "French Colonial Empire",
     "France",
+    "Kingdom of France",
     "French Republic",
     "Second French Empire",
     "French State",
@@ -1172,6 +1262,7 @@ const METROPOLES: &[&str] = &[
     "German colonial empire",
     "German Empire",
     "Italian Empire",
+    "Italian colonial empire",
     "Kingdom of Italy",
     "Empire of Japan",
     "Japan",
@@ -1198,11 +1289,13 @@ pub(super) fn with_power<'a>(
     (lon, lat, year): (f64, f64, f64),
     surveyed: impl FnOnce(f64) -> bool,
 ) -> Vec<String> {
+    let labels = at_home(labels);
     if super::settler::says_who_holds(&labels) || labels.iter().any(|l| l.ends_with(" partition")) {
         return labels;
     }
     let country = outline_country(area)
         .or_else(|| super::isles::region(lon, lat))
+        .or_else(|| super::parts::region(lon, lat))
         .or_else(country)
         .or_else(|| {
             BOXES
@@ -1223,15 +1316,64 @@ pub(super) fn with_power<'a>(
         return labels;
     }
     let mut labels: Vec<String> = labels.into_iter().filter(|l| !replaced(l, power)).collect();
+    let (union, mut labels): (Vec<String>, Vec<String>) =
+        labels.drain(..).partition(|l| l == EUROPEAN_UNION);
     if labels.is_empty() {
         labels.extend(
             country
-                .and_then(|c| super::isles::own_name(c, year))
+                .and_then(|c| super::isles::own_name(c, year).or_else(|| super::parts::own_name(c)))
                 .map(str::to_owned),
         );
     }
     labels.push(format!("{power} occupation"));
+    labels.extend(union);
     labels
+}
+
+const EUROPEAN_UNION: &str = "European Union";
+
+/// Colonial empires and the states at their heart, where the survey names
+/// both: at home the empire's name goes, as Milan's "Italy · Italian
+/// colonial empire" at 1929 reads "Italy".
+const HOME_EMPIRES: &[(&str, &[&str])] = &[
+    ("Spanish Empire", &["Spain"]),
+    ("Portuguese Empire", &["Kingdom of Portugal", "Portugal"]),
+    ("Italian colonial empire", &["Italy", "Kingdom of Italy"]),
+    ("Belgian colonial empire", &["Belgium"]),
+    (
+        "French Colonial Empire",
+        &[
+            "France",
+            "Kingdom of France",
+            "French Republic",
+            "Second French Empire",
+        ],
+    ),
+    ("Dutch Empire", &["Kingdom of the Netherlands"]),
+    ("German colonial empire", &["German Empire", "German Reich"]),
+    (
+        "British Empire",
+        &[
+            "United Kingdom",
+            "United Kingdom of Great Britain and Ireland",
+        ],
+    ),
+];
+
+fn at_home(labels: Vec<String>) -> Vec<String> {
+    let home = |empire: &str| {
+        HOME_EMPIRES
+            .iter()
+            .find(|(name, _)| *name == empire)
+            .is_some_and(|(_, states)| labels.iter().any(|l| states.contains(&l.as_str())))
+    };
+    let drop: Vec<bool> = labels.iter().map(|l| home(l)).collect();
+    labels
+        .into_iter()
+        .zip(drop)
+        .filter(|(_, d)| !d)
+        .map(|(l, _)| l)
+        .collect()
 }
 
 #[cfg(test)]

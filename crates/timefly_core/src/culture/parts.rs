@@ -1,0 +1,202 @@
+//! Parts of present-day countries that the colony table (`colonies`) tells
+//! apart, and the Ottoman vassal principalities on the Danube.
+//!
+//! Europe's still-held conquests (Tony, 17 December 2026): Catalonia,
+//! Valencia and the Balearics from the Nueva Planta decrees, Upper Navarre
+//! from 1512, the Basque provinces from the abolition of their fueros in
+//! 1876, Northern Catalonia from 1659 and Corsica from 1769, each to the
+//! present. Elsewhere, the colonies the survey's present-day countries hide:
+//! British Somaliland, the Italian Dodecanese, French Hatay, Kwangchowan and
+//! Nosy Be. Dates and sources in data/culture/political/README.md.
+
+mod outlines;
+
+use super::empires::inside;
+use super::territories::date;
+use outlines::*;
+
+/// Colony-table name, the name it reads by, and its outlines.
+type Part = (&'static str, &'static str, &'static [&'static [[f64; 2]]]);
+
+const PARTS: &[Part] = &[
+    ("Catalonia", "Catalonia", &[CATALONIA]),
+    ("Valencia", "Valencia", &[VALENCIA_0, VALENCIA_1]),
+    ("Menorca", "Menorca", &[MENORCA]),
+    (
+        "Majorca",
+        "Balearic Islands",
+        &[MAJORCA, IBIZA, FORMENTERA, CABRERA],
+    ),
+    ("Navarre", "Navarre", &[NAVARRE_0, NAVARRE_1]),
+    ("Basque Country", "Basque Country", &[BASQUE]),
+    (
+        "Northern Catalonia",
+        "Northern Catalonia",
+        &[NORTHERN_CATALONIA],
+    ),
+    ("Corsica", "Corsica", &[CORSICA]),
+    (
+        "British Somaliland",
+        "British Somaliland",
+        &[BRITISH_SOMALILAND],
+    ),
+    ("Dodecanese", "Dodecanese", &[DODECANESE]),
+    ("Hatay", "Hatay", &[HATAY]),
+    ("Kwangchowan", "Kwangchowan", &[KWANGCHOWAN]),
+    ("Nosy Be", "Nosy Be", &[NOSY_BE]),
+];
+
+fn part(lon: f64, lat: f64) -> Option<&'static Part> {
+    PARTS
+        .iter()
+        .find(|(_, _, outlines)| outlines.iter().any(|o| inside(o, lon, lat)))
+}
+
+/// The colony-table name for a part the survey's present-day country does
+/// not tell apart.
+pub(super) fn region(lon: f64, lat: f64) -> Option<&'static str> {
+    part(lon, lat).map(|(name, _, _)| *name)
+}
+
+/// The name a part reads by where its line names nothing else once the
+/// occupier's own state is dropped, as Barcelona's "Spain".
+pub(super) fn own_name(country: &str) -> Option<&'static str> {
+    PARTS
+        .iter()
+        .find(|(name, _, _)| *name == country)
+        .map(|(_, own, _)| *own)
+}
+
+/// A principality under Ottoman overlordship: its name, outline and years.
+type Vassal = (&'static str, &'static [[f64; 2]], f64, f64);
+
+/// The Danubian principalities and Serbia, which kept their own princes
+/// under the sultan: Wallachia from Mircea's tribute (1417), Moldavia from
+/// Petru Aron's (1456), Serbia from Miloš Obrenović's recognition as
+/// prince (1817), the United Principalities from Cuza's double election
+/// (1859), all until the Treaty of Berlin (1878). Southern Bukovina left
+/// with Austria in 1775 and Bessarabia with Russia in 1812.
+const VASSALS: &[Vassal] = &[
+    ("Principality of Wallachia", WALLACHIA, 1417., UNITED),
+    ("United Principalities", WALLACHIA, UNITED, BERLIN),
+    ("Principality of Moldavia", MOLDAVIA, 1456., UNITED),
+    ("United Principalities", MOLDAVIA, UNITED, BERLIN),
+    ("Principality of Moldavia", SUCEAVA, 1456., date(1775, 5, 7)),
+    (
+        "Principality of Moldavia",
+        BESSARABIA,
+        1456.,
+        date(1812, 5, 28),
+    ),
+    ("Principality of Serbia", SERBIA, date(1817, 11, 6), BERLIN),
+];
+
+/// Cuza's election in Wallachia united the principalities.
+const UNITED: f64 = date(1859, 1, 24);
+/// The Treaty of Berlin made Romania and Serbia independent.
+const BERLIN: f64 = date(1878, 7, 13);
+
+/// Name a vassal principality where the survey reads the Ottoman Empire:
+/// the principality, then "Ottoman overlordship", as with the Ryūkyū
+/// Kingdom under Satsuma.
+pub(super) fn fill(labels: Vec<String>, (lon, lat, year): (f64, f64, f64)) -> Vec<String> {
+    let labels = puerto_rico(labels, (lon, lat, year));
+    let Some(&(name, ..)) = VASSALS.iter().find(|(_, outline, from, until)| {
+        *from <= year && year < *until && inside(outline, lon, lat)
+    }) else {
+        return labels;
+    };
+    let mut labels: Vec<String> = labels
+        .into_iter()
+        .filter(|l| l != "Ottoman Empire")
+        .collect();
+    if !labels.iter().any(|l| l == name) {
+        labels.insert(0, name.to_owned());
+    }
+    labels.push("Ottoman overlordship".to_owned());
+    labels
+}
+
+/// Puerto Rico, with Vieques and Culebra.
+const PUERTO_RICO: [f64; 4] = [-67.95, 17.85, -65.2, 18.55];
+/// Mexico's independence ended the Viceroyalty of New Spain.
+const MEXICO: f64 = date(1821, 9, 27);
+
+/// The survey keeps Puerto Rico in the Viceroyalty of New Spain after
+/// Mexico's independence; it was the Captaincy General of Puerto Rico.
+fn puerto_rico(labels: Vec<String>, (lon, lat, year): (f64, f64, f64)) -> Vec<String> {
+    let [w, s, e, n] = PUERTO_RICO;
+    if year < MEXICO || !(w <= lon && lon <= e && s <= lat && lat <= n) {
+        return labels;
+    }
+    labels
+        .into_iter()
+        .map(|l| match l.as_str() {
+            "Viceroyalty of New Spain" => "Captaincy General of Puerto Rico".to_owned(),
+            _ => l,
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_parts_are_told_apart() {
+        assert_eq!(region(2.17, 41.39), Some("Catalonia"), "Barcelona");
+        assert_eq!(region(-0.38, 39.47), Some("Valencia"));
+        assert_eq!(region(-0.48, 38.35), Some("Valencia"), "Alicante");
+        assert_eq!(region(2.65, 39.57), Some("Majorca"), "Palma");
+        assert_eq!(region(4.27, 39.89), Some("Menorca"), "Mahón");
+        assert_eq!(region(1.43, 38.91), Some("Majorca"), "Ibiza");
+        assert_eq!(region(-1.64, 42.81), Some("Navarre"), "Pamplona");
+        assert_eq!(region(-2.93, 43.26), Some("Basque Country"), "Bilbao");
+        assert_eq!(
+            region(-1.98, 43.32),
+            Some("Basque Country"),
+            "San Sebastián"
+        );
+        assert_eq!(region(-2.67, 42.85), Some("Basque Country"), "Vitoria");
+        assert_eq!(region(2.9, 42.7), Some("Northern Catalonia"), "Perpignan");
+        assert_eq!(region(8.74, 41.92), Some("Corsica"), "Ajaccio");
+        assert_eq!(region(-1.47, 43.49), None, "Bayonne is French Basque");
+        assert_eq!(region(-0.88, 41.65), None, "Zaragoza");
+        assert_eq!(region(44.06, 9.56), Some("British Somaliland"), "Hargeisa");
+        assert_eq!(region(47.37, 10.62), Some("British Somaliland"), "Erigavo");
+        assert_eq!(region(48.48, 8.4), None, "Garowe was Italian");
+        assert_eq!(region(28.22, 36.43), Some("Dodecanese"), "Rhodes");
+        assert_eq!(region(36.16, 36.2), Some("Hatay"), "Antakya");
+        assert_eq!(region(110.36, 21.27), Some("Kwangchowan"), "Zhanjiang");
+        assert_eq!(region(48.27, -13.33), Some("Nosy Be"));
+    }
+
+    #[test]
+    fn vassals_name_their_principality_under_the_sultan() {
+        let line = |lon, lat, year| fill(vec!["Ottoman Empire".to_owned()], (lon, lat, year));
+        let bucharest = (26.1, 44.43);
+        assert_eq!(
+            line(bucharest.0, bucharest.1, 1526.),
+            ["Principality of Wallachia", "Ottoman overlordship"]
+        );
+        assert_eq!(
+            line(bucharest.0, bucharest.1, 1857.),
+            ["Principality of Wallachia", "Ottoman overlordship"]
+        );
+        assert_eq!(
+            line(27.59, 47.16, 1860.),
+            ["United Principalities", "Ottoman overlordship"],
+            "Iași"
+        );
+        assert_eq!(line(26.1, 44.43, 1880.), ["Ottoman Empire"]);
+        assert_eq!(
+            line(20.46, 44.81, 1857.),
+            ["Principality of Serbia", "Ottoman overlordship"],
+            "Belgrade"
+        );
+        assert_eq!(line(21.9, 43.32, 1857.), ["Ottoman Empire"], "Niš");
+        assert_eq!(line(20.46, 44.81, 1776.), ["Ottoman Empire"]);
+        assert_eq!(line(28.86, 47.01, 1776.).len(), 2, "Chișinău was Moldavian");
+        assert_eq!(line(28.86, 47.01, 1857.), ["Ottoman Empire"]);
+    }
+}
