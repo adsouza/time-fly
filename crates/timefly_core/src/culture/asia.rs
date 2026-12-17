@@ -236,6 +236,63 @@ fn renamed(label: String, (lon, lat, year): (f64, f64, f64)) -> String {
         .map_or(label, |(_, to, ..)| (*to).to_owned())
 }
 
+/// A land the survey's present-day country does not tell apart, held
+/// against its people: the colony-table name (also the name it reads by),
+/// its outlines, and the survey's names for the holding state, which the
+/// occupation replaces there.
+type Region = (
+    &'static str,
+    &'static [&'static [[f64; 2]]],
+    &'static [&'static str],
+);
+
+const CHINA: &[&str] = &["China", "People's Republic of China", "Republic of China"];
+const BURMA: &[&str] = &["Burma", "Union of Burma", "Myanmar"];
+const INDIA: &[&str] = &["Dominion of India", "India"];
+
+const REGIONS: &[Region] = &[
+    ("East Turkestan", &[EAST_TURKESTAN], CHINA),
+    ("Southern Mongolia", &[SOUTHERN_MONGOLIA], CHINA),
+    ("Amdo", &[AMDO], CHINA),
+    ("Kham", &[KHAM], CHINA),
+    (
+        "West Papua",
+        &[
+            WEST_PAPUA_0,
+            WEST_PAPUA_1,
+            WEST_PAPUA_2,
+            WEST_PAPUA_3,
+            WEST_PAPUA_4,
+            WEST_PAPUA_5,
+            WEST_PAPUA_6,
+        ],
+        &["Indonesia"],
+    ),
+    ("Patani", &[PATANI], &["Siam", "Thailand"]),
+    ("Panduranga", &[PANDURANGA], &["Đại Nam", "Vietnam"]),
+    ("Arakan", &[ARAKAN], BURMA),
+    ("Karen State", &[KAREN], BURMA),
+    ("Manipur", &[MANIPUR], INDIA),
+    ("Naga Hills", &[NAGA_HILLS], INDIA),
+];
+
+/// The colony-table name for a held land the survey's country does not
+/// tell apart.
+pub(super) fn region(lon: f64, lat: f64) -> Option<&'static str> {
+    REGIONS
+        .iter()
+        .find(|(_, outlines, _)| outlines.iter().any(|o| inside(o, lon, lat)))
+        .map(|(name, ..)| *name)
+}
+
+/// Whether a label names the state holding one of those lands, which its
+/// occupation line replaces.
+pub(super) fn holder(country: &str, label: &str) -> bool {
+    REGIONS
+        .iter()
+        .any(|(name, _, states)| *name == country && states.contains(&label))
+}
+
 /// The name a land Russia and then the Soviet Union held reads under the
 /// occupation, when the survey names only the Russian or Soviet state:
 /// the Caucasus Viceroyalty, the Kazakh and Kyrgyz lands, then each
@@ -282,7 +339,12 @@ pub(super) fn own_name(country: &str, year: f64) -> Option<&'static str> {
         ],
         "Laos" => &[(1828., "Vientiane"), (date(1893, 10, 3), "")],
         "Bahrain" => &[(0., "Bahrain")],
-        _ => return None,
+        _ => {
+            return REGIONS
+                .iter()
+                .find(|(name, ..)| *name == country)
+                .map(|(name, ..)| *name);
+        }
     };
     names
         .iter()

@@ -36,6 +36,8 @@ const RIGA: f64 = date(1921, 3, 18);
 const SOVIET_INVASION: f64 = date(1939, 9, 17);
 /// The Soviet Union was founded.
 const USSR: f64 = date(1922, 12, 29);
+/// The last Qing emperor abdicated.
+const QING_ABDICATION: f64 = date(1912, 2, 12);
 /// Israel's south Lebanon security zone.
 const LEBANON_ZONE: &[Rule] = &[
     ("French", date(1920, 9, 1), date(1943, 11, 22)),
@@ -1440,6 +1442,128 @@ const COLONIES: &[Colony] = &[
         [119., 38.7, 135.1, 53.6],
         &[("Japanese", date(1931, 9, 18), date(1945, 8, 20))],
     ),
+    // Lands the new states of Asia (and Siam, Vietnam and China before
+    // them) took by force and still hold against a national movement.
+    // East Turkestan and Southern Mongolia from the Qing abdication (the
+    // empire's own conquest reads before it); Japan held the Manchukuo
+    // banners and Mengjiang in the war, and Hulunbuir broke away until 1920.
+    // Amdo from the fall of Xining, Kham from the PLA's entry to Kangding.
+    (
+        "East Turkestan",
+        ALL,
+        &[("Chinese", QING_ABDICATION, f64::INFINITY)],
+    ),
+    (
+        "Southern Mongolia",
+        [115., 47., 126.5, 53.5],
+        &[
+            ("Chinese", date(1920, 1, 28), date(1932, 12, 5)),
+            ("Japanese", date(1932, 12, 5), date(1945, 8, 20)),
+            ("Chinese", date(1945, 8, 20), f64::INFINITY),
+        ],
+    ),
+    (
+        "Southern Mongolia",
+        [117.5, 37., 127., 47.],
+        &[
+            ("Chinese", QING_ABDICATION, date(1932, 3, 1)),
+            ("Japanese", date(1932, 3, 1), date(1945, 8, 20)),
+            ("Chinese", date(1945, 8, 20), f64::INFINITY),
+        ],
+    ),
+    (
+        "Southern Mongolia",
+        ALL,
+        &[
+            ("Chinese", QING_ABDICATION, date(1937, 10, 14)),
+            ("Japanese", date(1937, 10, 14), date(1945, 8, 20)),
+            ("Chinese", date(1945, 8, 20), f64::INFINITY),
+        ],
+    ),
+    ("Amdo", ALL, &[("Chinese", date(1949, 9, 5), f64::INFINITY)]),
+    (
+        "Kham",
+        ALL,
+        &[("Chinese", date(1950, 3, 24), f64::INFINITY)],
+    ),
+    // West Papua from the first Dutch posts, under the UN from October
+    // 1962, Indonesian from the handover of 1 May 1963.
+    (
+        "West Papua",
+        ALL,
+        &[
+            ("Dutch", y(1898), date(1942, 4, 19)),
+            ("Japanese", date(1942, 4, 19), date(1944, 4, 22)),
+            ("Dutch", date(1944, 4, 22), date(1962, 10, 1)),
+            ("Indonesian", date(1963, 5, 1), f64::INFINITY),
+        ],
+    ),
+    // Siam annexed Patani when it deposed the last raja; Siam became
+    // Thailand on 24 June 1939.
+    (
+        "Patani",
+        ALL,
+        &[
+            ("Siamese", y(1902), date(1939, 6, 24)),
+            ("Thai", date(1939, 6, 24), f64::INFINITY),
+        ],
+    ),
+    // Minh Mạng abolished Panduranga, the last Cham principality, in 1832.
+    (
+        "Panduranga",
+        ALL,
+        &[
+            ("Vietnamese", y(1832), date(1883, 8, 25)),
+            ("French", date(1883, 8, 25), date(1945, 3, 9)),
+            ("Japanese", date(1945, 3, 9), date(1945, 9, 23)),
+            ("French", date(1945, 9, 23), date(1954, 7, 21)),
+            ("Vietnamese", date(1954, 7, 21), f64::INFINITY),
+        ],
+    ),
+    // Arakan from the Konbaung conquest of Mrauk-U; Karen State from the
+    // Treaty of Yandabo. Both Burmese from independence, held by war against
+    // the Arakanese and Karen movements.
+    (
+        "Arakan",
+        ALL,
+        &[
+            ("Burmese", date(1785, 1, 2), date(1826, 2, 24)),
+            ("British", date(1826, 2, 24), date(1942, 3, 8)),
+            ("Japanese", date(1942, 3, 8), date(1945, 5, 3)),
+            ("British", date(1945, 5, 3), date(1948, 1, 4)),
+            ("Burmese", date(1948, 1, 4), f64::INFINITY),
+        ],
+    ),
+    (
+        "Karen State",
+        ALL,
+        &[
+            ("British", date(1826, 2, 24), date(1942, 3, 8)),
+            ("Japanese", date(1942, 3, 8), date(1945, 5, 3)),
+            ("British", date(1945, 5, 3), date(1948, 1, 4)),
+            ("Burmese", date(1948, 1, 4), f64::INFINITY),
+        ],
+    ),
+    // Manipur from the Anglo-Manipur War; the maharaja signed the merger
+    // under guard on 21 September 1949. The Naga Hills from Kohima's
+    // founding as district headquarters, Indian from the transfer of power
+    // the day after the Naga National Council declared independence.
+    (
+        "Manipur",
+        ALL,
+        &[
+            ("British", date(1891, 4, 27), date(1947, 8, 15)),
+            ("Indian", date(1949, 9, 21), f64::INFINITY),
+        ],
+    ),
+    (
+        "Naga Hills",
+        ALL,
+        &[
+            ("British", y(1878), date(1947, 8, 15)),
+            ("Indian", date(1947, 8, 15), f64::INFINITY),
+        ],
+    ),
     // The Americas.
     (
         "Mexico",
@@ -1843,6 +1967,17 @@ const FIRM: &[&str] = &[
     "Kyrgyzstan",
     "Tajikistan",
     "Oman",
+    "East Turkestan",
+    "Southern Mongolia",
+    "Amdo",
+    "Kham",
+    "West Papua",
+    "Patani",
+    "Panduranga",
+    "Arakan",
+    "Karen State",
+    "Manipur",
+    "Naga Hills",
 ];
 
 /// Words that mark a colonial administration in the survey's names.
@@ -1964,6 +2099,7 @@ pub(super) fn with_power<'a>(
     let country = outline_country(area)
         .or_else(|| super::isles::region(lon, lat))
         .or_else(|| super::parts::region(lon, lat))
+        .or_else(|| super::asia::region(lon, lat))
         .or_else(country)
         .or_else(|| {
             BOXES
@@ -1983,7 +2119,11 @@ pub(super) fn with_power<'a>(
     if !held {
         return labels;
     }
-    let mut labels: Vec<String> = labels.into_iter().filter(|l| !replaced(l, power)).collect();
+    let holder = |l: &str| country.is_some_and(|c| super::asia::holder(c, l));
+    let mut labels: Vec<String> = labels
+        .into_iter()
+        .filter(|l| !replaced(l, power) && !holder(l))
+        .collect();
     let (union, mut labels): (Vec<String>, Vec<String>) =
         labels.drain(..).partition(|l| l == EUROPEAN_UNION);
     if labels.is_empty() {
