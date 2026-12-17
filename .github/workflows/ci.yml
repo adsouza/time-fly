@@ -544,16 +544,19 @@ jobs:
 
       # Before anything writes into tools/bake (uv's .venv), so the keys hash sources only.
       # Computed once: the save steps at the end must use the keys the restores looked up.
-      # The tiles key hashes only the tile bake's modules, lock and pinned inputs
-      # (tools/bake/timefly_bake/cache_key.py), so other baker changes don't rebake them.
+      # Each key hashes only its bake's modules, lock and pinned inputs
+      # (tools/bake/timefly_bake/cache_key.py), so other baker changes and the scripts beside
+      # the package (tools/bake/airports.py) don't rebake them.
       - name: Data cache keys
         id: keys
         run: |
           tiles=$(python3 -I tools/bake/timefly_bake/cache_key.py tiles)
+          globe=$(python3 -I tools/bake/timefly_bake/cache_key.py globe)
+          climate=$(python3 -I tools/bake/timefly_bake/cache_key.py climate)
           {
-            echo "globe=baked-globe-${{ hashFiles('data/sources.json', 'data/paleodem_ages.csv', 'tools/bake/**') }}"
+            echo "globe=$globe"
             echo "tiles=$tiles"
-            echo "climate=baked-climate-${{ hashFiles('data/sources.json', 'tools/bake/**') }}"
+            echo "climate=$climate"
             echo "raw=raw-data-${{ hashFiles('data/sources.json') }}"
           } | tee -a "$GITHUB_OUTPUT"
 
