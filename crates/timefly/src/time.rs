@@ -320,11 +320,11 @@ mod tests {
         );
 
         tap(&mut app, OLDER_KEY);
-        assert_eq!(years(&app), 97.0);
+        assert_eq!(years(&app), 76.0);
 
         let events = tap(&mut app, YOUNGER_KEY);
         assert_eq!(years(&app), 35.0);
-        assert_eq!(events[0].from, YearsBp(97.0));
+        assert_eq!(events[0].from, YearsBp(76.0));
 
         tap(&mut app, YOUNGER_KEY);
         assert_eq!(years(&app), 0.0);

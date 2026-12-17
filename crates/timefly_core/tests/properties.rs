@@ -95,9 +95,12 @@ fn label_value(label: &str) -> Option<(f64, f64)> {
     if label == "1 year ago" {
         return Some((1.0, 0.5));
     }
-    // The 1991, 1929 and 1857 stops' words (`format_years_bp`).
+    // The 1991, 1950, 1929 and 1857 stops' words (`format_years_bp`).
     if label == "a few decades ago" {
         return Some((35.0, 0.5));
+    }
+    if label == "about 75 years ago" {
+        return Some((76.0, 0.5));
     }
     if label == "about a century ago" {
         return Some((97.0, 0.5));

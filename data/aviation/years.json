@@ -1,6 +1,10 @@
 {
  "note": "When sites open and close between the stops. See README, 'Years between the stops'.",
  "opened": {
+  "KJFK": [
+   1948,
+   "New York International (Idlewild) opened to airline traffic on 1 July 1948; the FAA record's 1939 is not its opening"
+  ],
   "EGBE": [
    1936,
    "Coventry (Baginton) opened 1936"

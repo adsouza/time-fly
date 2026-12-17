@@ -661,12 +661,13 @@ fn volcano_caption_is_local_once_and_only_after_the_eruption() {
             .count()
     };
     let cone = (19.49306, -102.25139);
-    // The 1943 eruption falls between the 1929 and 1991 stops.
+    // The 1943 eruption falls between the 1929 and 1950 stops.
     assert_eq!(lines(cone, 97., true), 0);
-    assert_eq!(lines(cone, 35., true), 1);
+    assert_eq!(lines(cone, 76., true), 1);
+    assert_eq!(lines(cone, 35., true), 0);
     assert_eq!(lines(cone, 0., true), 0);
-    assert_eq!(lines(cone, 35., false), 0);
-    assert_eq!(lines((19.6, -102.25), 35., true), 0);
+    assert_eq!(lines(cone, 76., false), 0);
+    assert_eq!(lines((19.6, -102.25), 76., true), 0);
 }
 
 const KHUFU: (f64, f64) = (29.97917, 31.13417);

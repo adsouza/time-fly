@@ -1182,14 +1182,23 @@ mod tests {
         );
         let mut hash = 0xcbf29ce484222325u64;
         for v in &fixture {
-            let ages = v.site.states.iter().map(|s| s.through_years_ago).chain(
-                stops
-                    .stops()
-                    .iter()
-                    .map(|s| s.age.0)
-                    .filter(|&age| age < 26000.),
-            );
-            for age in ages {
+            // The reference hashes predate the 1857 and 1950 stops (ages 169 and 76): their
+            // probes are checked only by the exact comparison below. A site's own state ages
+            // are always hashed.
+            let ages = v
+                .site
+                .states
+                .iter()
+                .map(|s| (s.through_years_ago, true))
+                .chain(
+                    stops
+                        .stops()
+                        .iter()
+                        .map(|s| s.age.0)
+                        .filter(|&age| age < 26000.)
+                        .map(|age| (age, age != 169. && age != 76.)),
+                );
+            for (age, hashed) in ages {
                 let step = v.site.radius_m / 20.;
                 for x in -20..=20 {
                     for z in -20..=20 {
@@ -1255,9 +1264,7 @@ mod tests {
                                 s.lake.map_or(i64::MIN, mm),
                             ]
                         });
-                        // The reference hashes predate the 1857 stop (age 169): its probes
-                        // are checked only by the exact comparison above.
-                        if age == 169. {
+                        if !hashed {
                             continue;
                         }
                         for value in values {

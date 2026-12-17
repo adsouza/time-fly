@@ -280,7 +280,7 @@ pub const CULTURAL_STOP_INTERVALS: u32 = 31;
 /// The oldest cultural stop's age (years BP).
 pub const CULTURAL_STOP_MAX_AGE: f64 = 12_000.0;
 /// The most cultural stops a catalog may hold.
-pub const MAX_CULTURAL_STOPS: usize = 30;
+pub const MAX_CULTURAL_STOPS: usize = 40;
 
 /// Whether a stop is a baked snapshot or one of the cultural stops between them (M5 D4).
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -371,7 +371,7 @@ impl StopCatalog {
         static CATALOG: OnceLock<StopCatalog> = OnceLock::new();
         CATALOG.get_or_init(|| {
             // The modern dates sit outside the evenly spaced ancient grid.
-            let mut cultural = [1991, 1857, 1776]
+            let mut cultural = [1991, 1950, 1857, 1776]
                 .map(|year| YearsBp(f64::from(PRESENT_YEAR_CE - year)))
                 .to_vec();
             cultural.extend(cultural_stop_grid());
@@ -468,6 +468,9 @@ pub fn format_years_bp(y: YearsBp) -> String {
     // Keep these lowercase for the reconstruction sentence.
     if years == 35 {
         return "a few decades ago".into();
+    }
+    if years == 76 {
+        return "about 75 years ago".into();
     }
     if years == 97 {
         return "about a century ago".into();
@@ -632,7 +635,7 @@ mod tests {
     #[test]
     fn stop_stepping() {
         let c = catalog();
-        let recent = [0., 35., 97., 169., 250., 500., 1000.];
+        let recent = [0., 35., 76., 97., 169., 250., 500., 1000.];
         for pair in recent.windows(2) {
             assert_eq!(c.next(YearsBp(pair[0])).0, pair[1]);
             assert_eq!(c.prev(YearsBp(pair[1])).0, pair[0]);
@@ -677,8 +680,8 @@ mod tests {
 
     #[test]
     fn modern_and_ancient_cultural_stops() {
-        assert_eq!(cultural()[..3], [35., 169., 250.]);
-        assert_eq!(cultural()[3..], APPENDIX_A);
+        assert_eq!(cultural()[..4], [35., 76., 169., 250.]);
+        assert_eq!(cultural()[4..], APPENDIX_A);
         assert_eq!(cultural_stop_grid().len(), 27);
         assert!(cultural().len() <= MAX_CULTURAL_STOPS);
     }
@@ -760,10 +763,12 @@ mod tests {
             StopCatalog::new(&standard, &[YearsBp(2.0e3), YearsBp(2.0e3)]),
             Err(CatalogError::Unsorted(2.0e3))
         );
-        let many: Vec<YearsBp> = (0..31).map(|i| YearsBp(2.0e4 * f64::from(i + 1))).collect();
+        let many: Vec<YearsBp> = (1..=MAX_CULTURAL_STOPS + 1)
+            .map(|i| YearsBp(2.0e4 * i as f64))
+            .collect();
         assert_eq!(
             StopCatalog::new(&standard, &many),
-            Err(CatalogError::TooManyCultural(31))
+            Err(CatalogError::TooManyCultural(MAX_CULTURAL_STOPS + 1))
         );
         assert_eq!(StopCatalog::new(&[], &[]), Err(CatalogError::Empty));
         // Thirty well-spaced cultural stops are allowed.
