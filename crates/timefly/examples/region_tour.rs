@@ -2900,6 +2900,34 @@ fn shot_tour_for(shot: &ShotSpec) -> Option<ShotTour> {
     })
 }
 
+/// Keeps the tour at the user's priority while it runs. macOS gives a process with no visible
+/// window App Nap's background tier once it has run a while: after a batch's first shot, every
+/// later one loaded about 6x slower (the same Paris region twice: tiles settled in 15 s, then
+/// 76 s; terrain sampling went from 530 to 3,200 ns a call, 2026-12-18), so the timings and
+/// settle waits of every shot but the first were the throttle's, not the game's.
+struct KeepAwake {
+    #[cfg(target_os = "macos")]
+    _activity:
+        objc2::rc::Retained<objc2::runtime::ProtocolObject<dyn objc2::runtime::NSObjectProtocol>>,
+}
+
+impl KeepAwake {
+    fn begin() -> Self {
+        #[cfg(target_os = "macos")]
+        {
+            use objc2_foundation::{NSActivityOptions, NSProcessInfo, NSString};
+            let reason = NSString::from_str("region_tour renders and times its shots");
+            let options = NSActivityOptions::UserInitiated | NSActivityOptions::LatencyCritical;
+            Self {
+                _activity: NSProcessInfo::processInfo()
+                    .beginActivityWithOptions_reason(options, &reason),
+            }
+        }
+        #[cfg(not(target_os = "macos"))]
+        Self {}
+    }
+}
+
 fn main() -> AppExit {
     let mut argv: Vec<String> = std::env::args().skip(1).collect();
     let shots = match take_batch_flag(&mut argv) {
@@ -2940,6 +2968,7 @@ fn main() -> AppExit {
             return AppExit::error();
         }
     };
+    let _awake = KeepAwake::begin();
     let batch = shots.len() > 1;
     for shot in &shots {
         if let Err(e) = std::fs::create_dir_all(&shot.out) {

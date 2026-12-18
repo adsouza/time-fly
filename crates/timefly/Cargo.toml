@@ -163,6 +163,13 @@ web-sys = { version = "0.3", features = [
     "ErrorEvent",
 ] }
 
+# Keeps the hidden `region_tour` batch at normal priority on macOS: App Nap otherwise drops a
+# windowless process to the background tier after its first shot, and every later shot's loading
+# ran about 6x slower (2026-12-18). Already in the tree via winit.
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSProcessInfo", "NSString"] }
+
 [dev-dependencies]
 # Supply fixtures only for tests and examples, including integration tests.
 timefly_core = { path = "../timefly_core", features = ["test-tables"] }
