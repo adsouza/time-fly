@@ -410,11 +410,7 @@ fn civic(design: Design, b: &mut Builder) {
             let range = |b: &mut Builder, [x, z]: [f32; 2], [w, d]: [f32; 2], h: f32| {
                 b.block([x, 0., z], [w, h, d], Wall);
                 // The ridge runs along the range.
-                let ridge = if w >= d {
-                    [w - d, 0.02]
-                } else {
-                    [0.02, d - w]
-                };
+                let ridge = if w >= d { [w - d, 0.02] } else { [0.02, d - w] };
                 let mut roof = Builder::default();
                 roof.hip([w, d], ridge, h - 0.01, h + 0.16, Roof);
                 b.append(roof, x, z);
