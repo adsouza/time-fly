@@ -1467,7 +1467,7 @@ mod tests {
                 (18.42, -33.92),
                 1950.,
                 true,
-                "Union of South Africa · South African occupation since 1910 (Dutch since 1652)",
+                "Union of South Africa · South African occupation since 1910 (Dutch since 1652, British since 1795)",
             ),
             (
                 (31.05, -17.83),
@@ -1485,7 +1485,7 @@ mod tests {
                 (106.85, -6.21),
                 1930.,
                 true,
-                "Dutch East Indies · Dutch occupation since 1619",
+                "Dutch East Indies · Dutch occupation since 1619 (British since 1811)",
             ),
             (
                 (121.56, 25.03),
@@ -1509,7 +1509,7 @@ mod tests {
                 (114.17, 22.32),
                 1950.,
                 true,
-                "British Hong Kong · British occupation since 1860",
+                "British Hong Kong · British occupation since 1860 (Japanese since 1941)",
             ),
             (
                 (151.21, -33.87),
@@ -1527,13 +1527,13 @@ mod tests {
                 (129.73, 62.03),
                 2026.,
                 true,
-                "Republic of Sakha · Russian occupation since 1632",
+                "Republic of Sakha · Russian occupation since 1632 (Soviet since 1922)",
             ),
             (
                 (24.75, 59.44),
                 1970.,
                 true,
-                "Estonia · Soviet occupation since 1940",
+                "Estonia · Soviet occupation since 1940 (Nazi German since 1941)",
             ),
             (
                 (35.234, 31.778),
@@ -1552,7 +1552,7 @@ mod tests {
                 (29.92, 31.2),
                 100.,
                 true,
-                "Province of Egypt · Roman occupation since 27 BCE (Achaemenid since 337 BCE)",
+                "Province of Egypt · Roman occupation since 27 BCE (Achaemenid since 337 BCE, Macedonian since 331 BCE, Ptolemaic since 307 BCE, Seleucid since 170 BCE)",
             ),
             (
                 (2.35, 48.86),
@@ -1629,12 +1629,12 @@ mod tests {
             (
                 (4.27, 39.89),
                 1776.,
-                "Menorca · British occupation since 1708",
+                "Menorca · British occupation since 1708 (French since 1756)",
             ),
             (
                 (4.27, 39.89),
                 1857.,
-                "Menorca · Spanish occupation since 1802 (British since 1708)",
+                "Menorca · Spanish occupation since 1782 (British since 1708, French since 1756)",
             ),
             (
                 (-1.64, 42.81),

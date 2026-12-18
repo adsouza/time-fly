@@ -427,6 +427,26 @@ pub struct LocationCaption {
     pub jurisdictions: Vec<String>,
 }
 
+impl LocationCaption {
+    /// The caption as the screen shows it (Tony, 17 December 2026): the
+    /// line, with an occupation's bracket dropped, and each earlier
+    /// occupier the bracket named on a line of its own, oldest first.
+    pub fn lines(&self) -> (String, Vec<String>) {
+        let mut earlier = Vec::new();
+        let line = self
+            .jurisdictions
+            .iter()
+            .map(|label| {
+                let (head, before) = super::since::split(label);
+                earlier.extend(before.into_iter().map(str::to_owned));
+                head
+            })
+            .collect::<Vec<_>>()
+            .join(" · ");
+        (line, earlier)
+    }
+}
+
 impl CaptionTile {
     pub fn decode(bytes: &[u8]) -> io::Result<Self> {
         let Pack {
@@ -1543,8 +1563,8 @@ mod tests {
         // Egypt's occupation of Gaza carries the run back through the
         // mandate to the Ottomans; Jordan's administration of the West Bank
         // does not.
-        const GAZA: &str = "Israeli occupation since 1967 (Ottoman since 1842)";
-        const RAFAH: &str = "Israeli occupation since 1967 (Ottoman since 1915)";
+        const GAZA: &str = "Israeli occupation since 1967 (Ottoman since 1842, British since 1917, Egyptian since 1948)";
+        const RAFAH: &str = "Israeli occupation since 1967 (Ottoman since 1915, British since 1917, Egyptian since 1948)";
         const WEST_BANK: &str = "Israeli occupation since 1967";
         for (lon, lat, division, since) in [
             (34.4668, 31.5017, "Gaza Strip", GAZA),
@@ -1568,6 +1588,20 @@ mod tests {
                 );
             }
         }
+        // On screen each earlier occupier takes a line of its own.
+        assert_eq!(
+            tile.at(34.4668, 31.5017, 2026., "en", false).lines(),
+            (
+                "Palestine · Israeli occupation since 1967".to_owned(),
+                [
+                    "Ottoman since 1842",
+                    "British since 1917",
+                    "Egyptian since 1948"
+                ]
+                .map(str::to_owned)
+                .to_vec()
+            )
+        );
         for (lon, lat, district) in [
             (35.22, 31.78, "Jerusalem District"),
             (34.752, 32.054, "Tel Aviv District"),

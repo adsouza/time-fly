@@ -12,6 +12,10 @@
 //!
 //! It then fades the text node: in over [`CAPTION_FADE_IN_S`], held for [`CAPTION_HOLD_S`], out
 //! over [`CAPTION_FADE_OUT_S`] ([`caption_alpha`]), on the [`LoadClock`].
+//!
+//! In a region with no chronology caption showing, the line names the place's states instead; an
+//! occupation's earlier occupiers follow on lines of their own, oldest first, smaller and dimmer
+//! (Tony, 17 December 2026), and the block grows upward from the bottom anchor.
 
 use bevy::prelude::*;
 use timefly_core::culture::{
@@ -33,6 +37,11 @@ use crate::scene::fonts::FontRole;
 pub const CAPTION_FONT_PX: f32 = 22.0;
 /// Where the line sits: this far down the window, in the lower third, above the key strip.
 pub const CAPTION_TOP_PERCENT: f32 = 70.0;
+/// The geographic line's font size (px).
+const GEOGRAPHIC_FONT_PX: f32 = 16.0;
+/// The earlier occupiers' lines, against the geographic line.
+const HISTORY_SCALE: f32 = 0.8;
+const HISTORY_ALPHA: f32 = 0.7;
 
 /// The caption's opacity `elapsed_s` after it started: fading in, held at [`CAPTION_OPACITY`],
 /// fading out, then 0.
@@ -55,6 +64,10 @@ pub struct CaptionLine;
 /// The caption line's text.
 #[derive(Component)]
 pub struct CaptionLineText;
+
+/// The earlier occupiers below the geographic line, one per line.
+#[derive(Component)]
+pub struct CaptionHistoryText;
 
 /// What the caption shell keeps: the core's state, the stay count, and the caption showing
 /// (its text and start time).
@@ -94,19 +107,35 @@ fn spawn_caption(mut commands: Commands) {
                 left: px(0),
                 right: px(0),
                 top: percent(CAPTION_TOP_PERCENT),
-                justify_content: JustifyContent::Center,
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Center,
                 display: Display::None,
                 ..default()
             },
         ))
-        .with_child((
-            CaptionLineText,
-            BackgroundColor(Color::NONE),
-            Text::new(""),
-            FontRole::Narrative.text_font(CAPTION_FONT_PX),
-            TextColor(TEXT_COLOR.with_alpha(0.0)),
-            Pickable::IGNORE,
-        ));
+        .with_children(|line| {
+            line.spawn((
+                CaptionLineText,
+                BackgroundColor(Color::NONE),
+                Text::new(""),
+                FontRole::Narrative.text_font(CAPTION_FONT_PX),
+                TextColor(TEXT_COLOR.with_alpha(0.0)),
+                Pickable::IGNORE,
+            ));
+            line.spawn((
+                CaptionHistoryText,
+                Node {
+                    display: Display::None,
+                    ..default()
+                },
+                BackgroundColor(super::HUD_READOUT_COLOR),
+                Text::new(""),
+                crate::scene::fonts::map_font(GEOGRAPHIC_FONT_PX * HISTORY_SCALE),
+                TextLayout::justify(Justify::Center),
+                TextColor(TEXT_COLOR.with_alpha(HISTORY_ALPHA)),
+                Pickable::IGNORE,
+            ));
+        });
 }
 
 // A wrapped control strip can reach above the nominal 70% anchor.
@@ -117,10 +146,21 @@ fn caption_top(viewport: f32, bottom: f32, strip: f32, line: f32) -> f32 {
         .max(0.)
 }
 
-type Controls = (With<super::key_strip::KeyStrip>, Without<CaptionLine>);
+type Controls = (
+    With<super::key_strip::KeyStrip>,
+    Without<CaptionLine>,
+    Without<CaptionHistoryText>,
+);
 type BusyLine = (
     Or<(With<DescendingCaption>, With<ReconstructLine>)>,
     Without<CaptionLine>,
+    Without<CaptionHistoryText>,
+);
+type LineNode = (With<CaptionLine>, Without<CaptionHistoryText>);
+type HistoryText = (
+    With<CaptionHistoryText>,
+    Without<CaptionLine>,
+    Without<CaptionLineText>,
 );
 
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
@@ -134,7 +174,8 @@ fn update_caption(
     lines: Query<&Node, BusyLine>,
     mut captions: ResMut<Captions>,
     controls: Query<(&Node, &ComputedNode, &bevy::ui::ComputedUiRenderTargetInfo), Controls>,
-    mut node: Query<(&mut Node, &ComputedNode), With<CaptionLine>>,
+    mut node: Query<(&mut Node, &ComputedNode), LineNode>,
+    mut history: Query<(&mut Node, &mut Text), HistoryText>,
     mut text: Query<
         (
             &mut Text,
@@ -194,14 +235,15 @@ fn update_caption(
         .showing
         .as_ref()
         .map_or(0.0, |(_, start)| caption_alpha(now_s - start));
-    let region = geography
-        .as_ref()
-        .filter(|g| {
-            !busy
-                && !g.jurisdictions.is_empty()
-                && place.0.is_some_and(|p| p.world == ShotWorld::Region)
-        })
-        .map(|g| g.jurisdictions.as_str());
+    let region = geography.as_ref().filter(|g| {
+        !busy
+            && !g.jurisdictions.is_empty()
+            && place.0.is_some_and(|p| p.world == ShotWorld::Region)
+    });
+    let earlier = region
+        .filter(|_| captions.showing.is_none())
+        .map_or(&[][..], |g| g.history.as_slice());
+    let region = region.map(|g| g.jurisdictions.as_str());
     let line = captions
         .showing
         .as_ref()
@@ -233,10 +275,23 @@ fn update_caption(
             node.display = display;
         }
     }
+    if let Ok((mut node, mut t)) = history.single_mut() {
+        let display = if earlier.is_empty() {
+            Display::None
+        } else {
+            Display::Flex
+        };
+        if node.display != display {
+            node.display = display;
+        }
+        if t.0.lines().ne(earlier.iter().map(String::as_str)) {
+            t.0 = earlier.join("\n");
+        }
+    }
     if let (Ok((mut t, mut color, mut font, mut back)), Some(line)) = (text.single_mut(), line) {
         if geographic != (back.0 != Color::NONE) {
             *font = if geographic {
-                crate::scene::fonts::map_font(16.)
+                crate::scene::fonts::map_font(GEOGRAPHIC_FONT_PX)
             } else {
                 FontRole::Narrative.text_font(CAPTION_FONT_PX)
             };

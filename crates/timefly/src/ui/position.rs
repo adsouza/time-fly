@@ -268,6 +268,10 @@ fn update_readout(
     {
         scratch.push('\n');
         scratch.push_str(&g.jurisdictions);
+        for earlier in &g.history {
+            scratch.push('\n');
+            scratch.push_str(earlier);
+        }
     }
     set_text(text, &scratch);
     visibility.set_if_neq(Visibility::Visible);

@@ -88,6 +88,9 @@ pub(crate) struct PoliticalMap {
 pub(crate) struct FlightCaption {
     pub place: Option<String>,
     pub jurisdictions: String,
+    /// Each earlier occupier of the line's occupation, oldest first, for a
+    /// line of its own below it.
+    pub history: Vec<String>,
 }
 
 #[derive(SystemSet, Debug, Clone, Copy, Hash, PartialEq, Eq)]
@@ -124,9 +127,11 @@ fn update_flight_caption(
         &map.language,
         local,
     );
+    let (jurisdictions, history) = geo.lines();
     *caption = FlightCaption {
         place: geo.place,
-        jurisdictions: geo.jurisdictions.join(" · "),
+        jurisdictions,
+        history,
     };
 }
 
