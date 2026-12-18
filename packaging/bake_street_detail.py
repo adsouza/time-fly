@@ -357,7 +357,8 @@ def bake(cache, ne_zip):
     styles = Styles(ne_zip)
     nodes, ways = {}, {}
     for path in sorted(cache.glob("*.jsonl.gz")):
-        for line in gzip.decompress(path.read_bytes()).splitlines():
+        # A block with nothing mapped (sea, mountains) is cached as one empty line.
+        for line in filter(None, gzip.decompress(path.read_bytes()).splitlines()):
             el = json.loads(line)
             if el[0] == "n":
                 nodes[el[1]] = el[2:]
