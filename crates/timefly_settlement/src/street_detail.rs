@@ -1,0 +1,1068 @@
+//! Street detail at close range ([`timefly_core::settlement::city::street_detail`]) on the
+//! present-day streets of the street packs: sidewalks with their kerbs, cycle lanes and tracks,
+//! marked crossings, traffic signals and bus stops.
+//!
+//! The roads' network ([`crate::roads::Network`]) lays the pieces into its tile's survey chunks
+//! ([`Piece`]) as it draws each street: a street's sidewalks and cycle lanes along each of its
+//! strips, cut back at a junction to the kerb of the street across ([`Arm`]), and the mapped
+//! furniture of the tile ([`furnish`]), each piece on the street or junction nearest to where the
+//! map puts it. The shell builds the pieces' meshes ([`model`]) only near the camera.
+//!
+//! Nothing here is drawn for private cars alone (Tony, 2026-12-18): no parking lanes, parked
+//! cars or car parks.
+
+use std::collections::HashMap;
+use std::f64::consts::PI;
+
+use crate::prelude::*;
+use bevy_math::DVec2;
+use timefly_core::settlement::city::street_detail::{
+    CYCLE_LANE_M, CYCLE_TRACK_M, Cycle, KERB_M, Kind, Markings, Mounting, Placed, Sides, Sidewalk,
+    Style, sidewalk_m,
+};
+use timefly_landmarks::geometry::Builder;
+
+/// A street's pieces are built within this distance (m) of the camera and dropped past
+/// [`KEEP_M`]; they fade out over [`FADE_M`] before it.
+pub const SPAWN_M: f64 = 520.0;
+pub const KEEP_M: f64 = 600.0;
+/// The fade is measured from the middle of a chunk's pieces, up to 283 m from any of them.
+pub const FADE_M: std::ops::Range<f32> = 450.0..560.0;
+/// The most chunks' pieces built in one frame (the nearest first).
+pub const BUILT_PER_FRAME: usize = 2;
+
+/// How far (m) a mapped piece may lie from the street or junction it belongs to.
+const SIGNAL_REACH_M: f64 = 12.0;
+const JUNCTION_REACH_M: f64 = 4.0;
+const CROSSING_REACH_M: f64 = 6.0;
+const STOP_REACH_M: f64 = 30.0;
+/// A signalled junction's approach without a mapped crossing over it within this distance (m)
+/// of its corner gets a plain marked crossing: people cross there on the signals.
+const SIGNAL_CROSSING_M: f64 = 20.0;
+/// A crossing's depth along the street (m) and a zebra's bars (m wide, m apart).
+const CROSSING_DEPTH_M: f64 = 3.0;
+const ZEBRA_BAR_M: f64 = 0.5;
+const ZEBRA_GAP_M: f64 = 0.6;
+const LINE_M: f64 = 0.3;
+/// Paint's rise over the carriageway (m), enough to keep it off the road's strip.
+const PAINT_RISE: f32 = 0.025;
+/// How far (m) a cycle lane's bicycle symbols lie apart.
+const SYMBOL_EVERY_M: f64 = 40.0;
+
+const SIDEWALK: [u8; 3] = [176, 172, 164];
+const KERB: [u8; 3] = [150, 148, 143];
+const TRACK: [u8; 3] = [92, 92, 90];
+const RED_TRACK: [u8; 3] = [146, 74, 62];
+const PAINT: [u8; 3] = [228, 226, 218];
+const POLE: [u8; 3] = [72, 76, 78];
+const MAST_POLE: [u8; 3] = [118, 122, 120];
+const HEAD: [u8; 3] = [24, 24, 24];
+const NA_HEAD: [u8; 3] = [196, 160, 40];
+const RED: [u8; 3] = [210, 40, 30];
+const AMBER: [u8; 3] = [230, 150, 30];
+const GREEN: [u8; 3] = [40, 190, 90];
+const SHELTER_FRAME: [u8; 3] = [70, 74, 78];
+const GLASS: [u8; 3] = [150, 176, 182];
+const SIGN: [u8; 3] = [210, 214, 216];
+const SIGN_FACE: [u8; 3] = [40, 90, 160];
+const BENCH: [u8; 3] = [96, 74, 54];
+
+/// One street detail piece, region-local.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Piece {
+    /// A raised strip beside the carriageway (a sidewalk or a cycle track): its kerb's foot
+    /// along the carriageway's edge `edge`, its top `rise` (m) above it there, its far side
+    /// `outer` (top), its face dropping to the ground there by `back` (m).
+    Slab {
+        edge: [Vec3; 2],
+        rise: f32,
+        outer: [Vec3; 2],
+        back: f32,
+        colour: [u8; 3],
+    },
+    /// Paint on the carriageway, its corners round the quad.
+    Paint { corners: [Vec3; 4], colour: [u8; 3] },
+    /// A traffic signal's pole: on the ground at `at`, its arm reaching `reach` m toward `arm`
+    /// (radians, local yaw: 0 is +x, counter-clockwise seen from above toward −z), its heads
+    /// facing `faces` (yaw each), in `style`.
+    Signal {
+        at: Vec3,
+        arm: f32,
+        reach: f32,
+        faces: Vec<f32>,
+        pedestrian: Vec<f32>,
+        style: Style,
+    },
+    /// A bus stop facing the street at `facing` (yaw), its back to the buildings: a shelter
+    /// (and a bench in it), or a pole and sign.
+    BusStop {
+        at: Vec3,
+        facing: f32,
+        shelter: bool,
+        bench: bool,
+    },
+}
+
+impl Piece {
+    /// A point of the piece, which places it in a chunk.
+    pub fn anchor(&self) -> Vec3 {
+        match self {
+            Piece::Slab { edge, .. } => (edge[0] + edge[1]) * 0.5,
+            Piece::Paint { corners, .. } => (corners[0] + corners[2]) * 0.5,
+            Piece::Signal { at, .. } | Piece::BusStop { at, .. } => *at,
+        }
+    }
+}
+
+/// One street at a junction (or the street a node lies on): its direction away from the node,
+/// its half width (m), whether traffic on it reaches the node (one-way away from it: no), and its
+/// sidewalk's width on its left and right as seen leaving the node.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Arm {
+    pub dir: DVec2,
+    pub half: f64,
+    pub inbound: bool,
+}
+
+/// A street's sides as drawn: each side's sidewalk width (m, 0 for none) and cycle lane, from
+/// the way's left, then its right (as `Sides` reads them).
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Kerbs {
+    pub sidewalk_m: [f64; 2],
+    pub cycle: [Cycle; 2],
+    pub red: bool,
+}
+
+/// The kerbs of a street `width` m wide tagged `sides` (by side: is it a city street
+/// (`urban`)?), where traffic keeps left (`left_hand`).
+pub fn kerbs(width: f64, sides: Sides, urban: bool, style: Style) -> Kerbs {
+    let side = |left: bool| match sides.sidewalk(left) {
+        Sidewalk::Yes => sidewalk_m(width, true).unwrap_or(0.0),
+        Sidewalk::Unknown if urban => sidewalk_m(width, false).unwrap_or(0.0),
+        _ => 0.0,
+    };
+    let cycle = |left: bool| match sides.cycle(left, style.left_hand()) {
+        // A shared bus lane and a separately mapped cycleway draw nothing here.
+        Cycle::BusLane | Cycle::Separate => Cycle::None,
+        c => c,
+    };
+    Kerbs {
+        sidewalk_m: [side(true), side(false)],
+        cycle: [cycle(true), cycle(false)],
+        red: style.red_lanes(),
+    }
+}
+
+impl Kerbs {
+    pub fn any(&self) -> bool {
+        self.sidewalk_m.iter().any(|&w| w > 0.0) || self.cycle.iter().any(|&c| c != Cycle::None)
+    }
+}
+
+/// How far (m) from the node a street `arm` cuts its kerbs back: to the kerb line of the widest
+/// other street, met at its angle (at most three of its half widths). A street carrying straight
+/// on (within 15°) doesn't cut it.
+pub fn trim_m(arm: &Arm, others: &[Arm]) -> f64 {
+    others
+        .iter()
+        .filter(|o| o.dir.perp_dot(arm.dir).abs() >= 0.26)
+        .map(|o| {
+            let sin = o.dir.perp_dot(arm.dir).abs().max(0.33);
+            o.half / sin
+        })
+        .fold(0.0, f64::max)
+}
+
+/// The ground under `p` and the carriageway's top there, which the pieces sit on.
+pub trait Ground {
+    fn ground(&self, p: DVec2) -> f32;
+    /// The carriageway's top at `p` (the drawn road's rise over the ground).
+    fn road(&self, p: DVec2) -> f32 {
+        self.ground(p) + 0.23
+    }
+}
+
+fn v3(p: DVec2, y: f32) -> Vec3 {
+    Vec3::new(p.x as f32, y, p.y as f32)
+}
+
+/// Lays the kerbs of one strip `u`–`v` of a street running along `axis` (unit), `half` m to its
+/// carriageway's edge, its left and right normals at `u` and `v` (`normals[k]` points to the
+/// way's right).
+pub fn lay_strip(
+    pieces: &mut Vec<Piece>,
+    ground: &impl Ground,
+    (u, v): (DVec2, DVec2),
+    normals: [DVec2; 2],
+    half: f64,
+    kerbs: &Kerbs,
+    (symbol_from, symbol_to): (f64, f64),
+) {
+    for (k, sign) in [(0, -1.0), (1, 1.0)] {
+        let nu = normals[0] * sign;
+        let nv = normals[1] * sign;
+        let edge = [u + nu * half, v + nv * half];
+        let road = edge.map(|p| ground.road(p));
+        let mut out = 0.0;
+        match kerbs.cycle[k] {
+            Cycle::Lane => {
+                // A line 1.5 m in from the kerb, the lane between it and the kerb; red where
+                // lanes are surfaced red.
+                let inner = [
+                    u + nu * (half - CYCLE_LANE_M),
+                    v + nv * (half - CYCLE_LANE_M),
+                ];
+                if kerbs.red {
+                    pieces.push(paint_quad(
+                        ground,
+                        [inner[0], inner[1], edge[1], edge[0]],
+                        RED_TRACK,
+                    ));
+                }
+                let line = [
+                    inner[0] + nu * LINE_M * 0.5,
+                    inner[1] + nv * LINE_M * 0.5,
+                    inner[1] - nv * LINE_M * 0.5,
+                    inner[0] - nu * LINE_M * 0.5,
+                ];
+                pieces.push(paint_quad(ground, line, PAINT));
+                symbols(
+                    pieces,
+                    ground,
+                    (u, v),
+                    nu,
+                    half - CYCLE_LANE_M * 0.5,
+                    (symbol_from, symbol_to),
+                );
+            }
+            Cycle::SharedLane => {
+                symbols(
+                    pieces,
+                    ground,
+                    (u, v),
+                    nu,
+                    half - 1.2,
+                    (symbol_from, symbol_to),
+                );
+            }
+            Cycle::Track => {
+                let outer = [edge[0] + nu * CYCLE_TRACK_M, edge[1] + nv * CYCLE_TRACK_M];
+                let top = [0, 1].map(|i| (road[i] + 0.08).max(ground.road(outer[i]) + 0.02));
+                pieces.push(Piece::Slab {
+                    edge: [v3(edge[0], road[0]), v3(edge[1], road[1])],
+                    rise: 0.08,
+                    outer: [v3(outer[0], top[0]), v3(outer[1], top[1])],
+                    back: 0.0,
+                    colour: if kerbs.red { RED_TRACK } else { TRACK },
+                });
+                out = CYCLE_TRACK_M;
+            }
+            _ => {}
+        }
+        let w = kerbs.sidewalk_m[k];
+        if w <= 0.0 {
+            continue;
+        }
+        let inner = [edge[0] + nu * out, edge[1] + nv * out];
+        let base = [0, 1].map(|i| ground.road(inner[i]) + if out > 0.0 { 0.08 } else { 0.0 });
+        let rise = KERB_M as f32 - if out > 0.0 { 0.08 } else { 0.0 };
+        let outer = [inner[0] + nu * w, inner[1] + nv * w];
+        let top = [0, 1].map(|i| (base[i] + rise).max(ground.road(outer[i]) + 0.05));
+        let back = [0, 1]
+            .map(|i| top[i] - ground.ground(outer[i]))
+            .into_iter()
+            .fold(0.0, f32::max);
+        pieces.push(Piece::Slab {
+            edge: [v3(inner[0], base[0]), v3(inner[1], base[1])],
+            rise,
+            outer: [v3(outer[0], top[0]), v3(outer[1], top[1])],
+            back,
+            colour: SIDEWALK,
+        });
+    }
+}
+
+/// Paint on the carriageway over `corners`.
+fn paint_quad(ground: &impl Ground, corners: [DVec2; 4], colour: [u8; 3]) -> Piece {
+    Piece::Paint {
+        corners: corners.map(|p| v3(p, ground.road(p) + PAINT_RISE)),
+        colour,
+    }
+}
+
+/// A cycle lane's bicycle symbols `off` m out from the centreline, every
+/// [`SYMBOL_EVERY_M`] along the street, those whose distance along it (from its start: the
+/// strip runs from `from` to `to`) falls in this strip.
+fn symbols(
+    pieces: &mut Vec<Piece>,
+    ground: &impl Ground,
+    (u, v): (DVec2, DVec2),
+    n: DVec2,
+    off: f64,
+    (from, to): (f64, f64),
+) {
+    let Some(axis) = (v - u).try_normalize() else {
+        return;
+    };
+    let mut d = (from / SYMBOL_EVERY_M).ceil() * SYMBOL_EVERY_M + SYMBOL_EVERY_M * 0.5;
+    if d - SYMBOL_EVERY_M >= from {
+        d -= SYMBOL_EVERY_M;
+    }
+    while d < to {
+        let centre = u + axis * (d - from) + n * off;
+        // Two wheels and a frame between them, a stripe of paint each.
+        for (along, len) in [(-0.45, 0.5), (0.45, 0.5), (0.0, 0.5)] {
+            let c = centre + axis * along;
+            let a = axis * (len * 0.5);
+            let w = n * if along == 0.0 { 0.06 } else { 0.25 };
+            pieces.push(paint_quad(
+                ground,
+                [c - a - w, c + a - w, c + a + w, c - a + w],
+                PAINT,
+            ));
+        }
+        d += SYMBOL_EVERY_M;
+    }
+}
+
+/// A marked crossing over a street at `at`, the street running along `axis` (unit), `half` m to
+/// each kerb.
+pub fn crossing(
+    pieces: &mut Vec<Piece>,
+    ground: &impl Ground,
+    at: DVec2,
+    axis: DVec2,
+    half: f64,
+    markings: Markings,
+) {
+    let across = axis.perp();
+    match markings {
+        Markings::Zebra => {
+            // Bars along the street, laid across it.
+            let step = ZEBRA_BAR_M + ZEBRA_GAP_M;
+            let bars = ((2.0 * half - ZEBRA_GAP_M) / step).floor().max(1.0);
+            let first = -(bars - 1.0) * step * 0.5;
+            for i in 0..bars as usize {
+                let c = at + across * (first + i as f64 * step);
+                let a = axis * (CROSSING_DEPTH_M * 0.5);
+                let w = across * (ZEBRA_BAR_M * 0.5);
+                pieces.push(paint_quad(
+                    ground,
+                    [c - a - w, c + a - w, c + a + w, c - a + w],
+                    PAINT,
+                ));
+            }
+        }
+        Markings::Lines => {
+            for side in [-1.0, 1.0] {
+                let c = at + axis * (side * CROSSING_DEPTH_M * 0.5);
+                let a = across * half;
+                let w = axis * (LINE_M * 0.5);
+                pieces.push(paint_quad(
+                    ground,
+                    [c - a - w, c + a - w, c + a + w, c - a + w],
+                    PAINT,
+                ));
+            }
+        }
+    }
+}
+
+/// The yaw (local, [`Piece::Signal`]) of a horizontal direction `d`.
+fn yaw(d: DVec2) -> f32 {
+    (-d.y).atan2(d.x) as f32
+}
+
+/// The street a point lies on: its centreline from `a` to `b`, half width, and the street's kerbs.
+#[derive(Copy, Clone, Debug)]
+pub struct Street {
+    pub a: DVec2,
+    pub b: DVec2,
+    pub half: f64,
+    pub kerbs: Kerbs,
+    pub one_way: bool,
+}
+
+impl Street {
+    fn axis(&self) -> DVec2 {
+        (self.b - self.a).normalize_or_zero()
+    }
+    /// The nearest point on the centreline to `p`, and the distance to it.
+    fn nearest(&self, p: DVec2) -> (DVec2, f64) {
+        let d = self.b - self.a;
+        let t = ((p - self.a).dot(d) / d.length_squared().max(1e-9)).clamp(0.0, 1.0);
+        let q = self.a + d * t;
+        (q, q.distance(p))
+    }
+}
+
+/// A junction (or a street node): its place and its streets.
+#[derive(Clone, Debug)]
+pub struct Junction {
+    pub at: DVec2,
+    pub arms: Vec<Arm>,
+}
+
+/// The kerb corners round `junction`: between each street and the next counter-clockwise, the
+/// point where their kerb lines meet, and the yaw pointing out into the corner.
+fn corners(junction: &Junction) -> Vec<(DVec2, DVec2, usize, usize)> {
+    let mut order: Vec<usize> = (0..junction.arms.len()).collect();
+    let angle = |a: &Arm| a.dir.y.atan2(a.dir.x);
+    order.sort_by(|&i, &j| angle(&junction.arms[i]).total_cmp(&angle(&junction.arms[j])));
+    let mut out = Vec::new();
+    for k in 0..order.len() {
+        let (i, j) = (order[k], order[(k + 1) % order.len()]);
+        let (a, b) = (&junction.arms[i], &junction.arms[j]);
+        let mut turn = b.dir.y.atan2(b.dir.x) - a.dir.y.atan2(a.dir.x);
+        if turn <= 0.0 {
+            turn += 2.0 * PI;
+        }
+        if turn >= PI * 0.95 {
+            // A straight-through side (a T's top): its kerb runs straight past.
+            continue;
+        }
+        let bis = (a.dir + b.dir).normalize_or(a.dir.perp());
+        let sin = (turn * 0.5).sin().max(0.2);
+        // The kerbs' meeting point, `half / sin(θ/2)` out along the bisector for equal halves.
+        let reach = a.half.max(b.half) / sin;
+        out.push((junction.at + bis * reach, bis, i, j));
+    }
+    out
+}
+
+/// A signal pole being planned at a junction corner: its place, its arm's yaw and reach, its
+/// heads' yaws and its pedestrian heads' yaws.
+type Pole = (DVec2, f32, f32, Vec<f32>, Vec<f32>);
+
+/// Lays a signalled `junction`'s poles and, on each approach without a mapped crossing, a plain
+/// marked crossing (`crossings`: the mapped crossings' points).
+pub fn signal_junction(
+    pieces: &mut Vec<Piece>,
+    ground: &impl Ground,
+    junction: &Junction,
+    style: Style,
+    crossings: &[DVec2],
+) {
+    let corners = corners(junction);
+    if corners.is_empty() {
+        return;
+    }
+    // The kerb side of a direction of travel: its right (+perp) where traffic keeps right.
+    let keep = if style.left_hand() { -1.0 } else { 1.0 };
+    let mut poles: Vec<Pole> = corners
+        .iter()
+        .map(|&(c, bis, i, j)| {
+            let at = c + bis * 0.9;
+            // Pedestrian heads face across the two streets meeting at the corner.
+            let ped = [i, j]
+                .iter()
+                .map(|&k| {
+                    let d = junction.arms[k].dir;
+                    // Across the street, from this corner toward the next.
+                    let s = if (c - junction.at).perp_dot(d) > 0.0 {
+                        1.0
+                    } else {
+                        -1.0
+                    };
+                    yaw(d.perp() * s)
+                })
+                .collect();
+            (at, 0.0, 0.0, Vec::new(), ped)
+        })
+        .collect();
+    for arm in junction.arms.iter().filter(|a| a.inbound) {
+        // Traffic arriving on `arm` moves along `-dir`; its kerb side is to its right where it
+        // keeps right. Its heads face it, along `dir`.
+        let travel = -arm.dir;
+        let kerb = travel.perp() * keep;
+        let face = yaw(arm.dir);
+        let score = |p: DVec2, far: bool| {
+            let rel = p - junction.at;
+            let along = rel.dot(travel);
+            let side = rel.dot(kerb);
+            (side > 0.0 && (along > 0.0) == far).then_some(along.abs() + side * 0.1)
+        };
+        let pick = |poles: &[Pole], far: bool| {
+            poles
+                .iter()
+                .enumerate()
+                .filter_map(|(k, p)| score(p.0, far).map(|s| (k, s)))
+                .min_by(|a, b| a.1.total_cmp(&b.1))
+                .map(|(k, _)| k)
+        };
+        match style.mounting() {
+            Mounting::MastArms | Mounting::Horizontal => {
+                // The far kerb-side corner's arm reaches over the lanes toward the centre.
+                if let Some(k) = pick(&poles, true).or(pick(&poles, false)) {
+                    let p = &mut poles[k];
+                    let over = -kerb;
+                    p.1 = yaw(over);
+                    p.2 = (arm.half as f32 * 0.9 + 1.0).min(12.0);
+                    p.3.push(face);
+                }
+            }
+            Mounting::Posts => {
+                for far in [false, true] {
+                    if let Some(k) = pick(&poles, far) {
+                        poles[k].3.push(face);
+                    }
+                }
+            }
+        }
+        // A plain crossing over the approach unless one is mapped near its corner.
+        let others: Vec<Arm> = junction
+            .arms
+            .iter()
+            .filter(|o| *o != arm)
+            .copied()
+            .collect();
+        let back = trim_m(arm, &others) + CROSSING_DEPTH_M * 0.5 + 1.0;
+        let at = junction.at + arm.dir * back;
+        let on_arm = |c: &DVec2| {
+            let rel = *c - junction.at;
+            rel.dot(arm.dir) > 0.0
+                && rel.perp_dot(arm.dir).abs() <= arm.half + 2.0
+                && c.distance(at) < SIGNAL_CROSSING_M
+        };
+        if !crossings.iter().any(on_arm) {
+            crossing(pieces, ground, at, arm.dir, arm.half, Markings::Lines);
+        }
+    }
+    for (at, arm, reach, faces, pedestrian) in poles {
+        pieces.push(Piece::Signal {
+            at: v3(at, ground.ground(at)),
+            arm,
+            reach,
+            faces,
+            pedestrian,
+            style,
+        });
+    }
+}
+
+/// Lays signals that stand along a street rather than at a junction (a pedestrian crossing's,
+/// or one facing one way before a junction): a pole at each kerb, facing along the street.
+pub fn signal_street(
+    pieces: &mut Vec<Piece>,
+    ground: &impl Ground,
+    street: &Street,
+    at: DVec2,
+    facing: Option<bool>,
+    pedestrian: bool,
+    style: Style,
+) {
+    let axis = street.axis();
+    let n = axis.perp();
+    let faces: Vec<f32> = match facing {
+        Some(true) => vec![yaw(-axis)],
+        Some(false) => vec![yaw(axis)],
+        None => vec![yaw(axis), yaw(-axis)],
+    };
+    for s in [-1.0, 1.0] {
+        let p = at + n * s * (street.half + 0.6);
+        pieces.push(Piece::Signal {
+            at: v3(p, ground.ground(p)),
+            arm: yaw(-n * s),
+            reach: if style.mounting() == Mounting::Posts {
+                0.0
+            } else {
+                (street.half as f32 * 0.8).min(8.0)
+            },
+            faces: faces.clone(),
+            pedestrian: if pedestrian {
+                vec![yaw(-n * s)]
+            } else {
+                Vec::new()
+            },
+            style,
+        });
+    }
+}
+
+/// Lays a bus stop mapped at `at` beside `street`: on the kerb of the side it lies on (on the
+/// carriageway: the side traffic keeps to), facing the street.
+pub fn bus_stop(
+    pieces: &mut Vec<Piece>,
+    ground: &impl Ground,
+    street: &Street,
+    at: DVec2,
+    shelter: bool,
+    bench: bool,
+    style: Style,
+) {
+    let (q, _) = street.nearest(at);
+    let axis = street.axis();
+    let n = axis.perp();
+    let mut side = (at - q).dot(n).signum();
+    if (at - q).length() < street.half {
+        side = if style.left_hand() { -1.0 } else { 1.0 };
+    }
+    // Its sidewalk's width on that side (the way's right is +perp).
+    let walk = street.kerbs.sidewalk_m[usize::from(side > 0.0)].max(2.0);
+    let out = street.half
+        + if shelter {
+            (walk * 0.6).clamp(1.2, 2.4)
+        } else {
+            0.5
+        };
+    let p = q + n * side * out;
+    pieces.push(Piece::BusStop {
+        at: v3(p, ground.ground(p)),
+        facing: yaw(-n * side),
+        shelter,
+        bench,
+    });
+}
+
+/// Places the mapped `furniture` on the nearest street or junction (`streets`, `junctions`), in
+/// pieces of the owning tile (`owns`): signals at a junction or along a street, marked crossings,
+/// bus stops. Furniture too far from any street is left out.
+pub fn furnish(
+    pieces: &mut Vec<Piece>,
+    ground: &impl Ground,
+    furniture: &[Placed],
+    streets: &[Street],
+    junctions: &[Junction],
+) {
+    let nearest_street = |p: DVec2, reach: f64| {
+        streets
+            .iter()
+            .map(|s| (s, s.nearest(p).1))
+            .filter(|(_, d)| *d <= reach)
+            .min_by(|a, b| a.1.total_cmp(&b.1))
+            .map(|(s, _)| s)
+    };
+    let crossings: Vec<DVec2> = furniture
+        .iter()
+        .filter(|f| matches!(f.kind, Kind::Crossing { .. }))
+        .map(|f| DVec2::from(f.at))
+        .collect();
+    let mut signalled = Vec::new();
+    for f in furniture {
+        let p = DVec2::from(f.at);
+        match f.kind {
+            Kind::Crossing { markings, signals } => {
+                if let Some(s) = nearest_street(p, CROSSING_REACH_M) {
+                    let (q, _) = s.nearest(p);
+                    crossing(pieces, ground, q, s.axis(), s.half, markings);
+                    if signals {
+                        signal_street(pieces, ground, s, q, None, true, f.style);
+                    }
+                }
+            }
+            Kind::Signal { facing, pedestrian } => {
+                let junction = junctions
+                    .iter()
+                    .filter(|j| j.arms.len() >= 3)
+                    .map(|j| (j, j.at.distance(p)))
+                    .filter(|(_, d)| *d <= JUNCTION_REACH_M)
+                    .min_by(|a, b| a.1.total_cmp(&b.1));
+                if let Some((j, _)) = junction {
+                    // Several signal nodes round one junction (a dual carriageway's) share it.
+                    if !signalled.iter().any(|&q: &DVec2| q.distance(j.at) < 1.0) {
+                        signalled.push(j.at);
+                        signal_junction(pieces, ground, j, f.style, &crossings);
+                    }
+                } else if let Some(s) = nearest_street(p, SIGNAL_REACH_M) {
+                    let (q, _) = s.nearest(p);
+                    let facing = if s.one_way {
+                        facing.or(Some(true))
+                    } else {
+                        facing
+                    };
+                    signal_street(pieces, ground, s, q, facing, pedestrian, f.style);
+                }
+            }
+            Kind::BusStop { shelter, bench } => {
+                if let Some(s) = nearest_street(p, STOP_REACH_M) {
+                    bus_stop(pieces, ground, s, p, shelter, bench, f.style);
+                }
+            }
+        }
+    }
+}
+
+/// The meshes of `pieces`, relative to `origin` (region-local, metres), one per colour.
+pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
+    let mut out: HashMap<[u8; 3], Builder> = HashMap::new();
+    let o = Vec3::new(origin.x as f32, 0.0, origin.y as f32);
+    for piece in pieces {
+        match piece {
+            Piece::Slab {
+                edge,
+                rise,
+                outer,
+                back,
+                colour,
+            } => {
+                let [e0, e1] = edge.map(|p| p - o);
+                let [t0, t1] = [e0 + Vec3::Y * *rise, e1 + Vec3::Y * *rise];
+                let [o0, o1] = outer.map(|p| p - o);
+                quad_up(out.entry(*colour).or_default(), [t0, t1, o1, o0]);
+                // The kerb's face, from the carriageway up to the top.
+                wall(out.entry(KERB).or_default(), [e0, e1], *rise);
+                if *back > 0.02 {
+                    wall(
+                        out.entry(*colour).or_default(),
+                        [o0 - Vec3::Y * *back, o1 - Vec3::Y * *back],
+                        *back,
+                    );
+                }
+            }
+            Piece::Paint { corners, colour } => {
+                quad_up(out.entry(*colour).or_default(), corners.map(|p| p - o));
+            }
+            Piece::Signal {
+                at,
+                arm,
+                reach,
+                faces,
+                pedestrian,
+                style,
+            } => {
+                signal_model(&mut out, *at - o, *arm, *reach, faces, pedestrian, *style);
+            }
+            Piece::BusStop {
+                at,
+                facing,
+                shelter,
+                bench,
+            } => {
+                stop_model(&mut out, *at - o, *facing, *shelter, *bench);
+            }
+        }
+    }
+    out
+}
+
+/// A quad wound to face up.
+fn quad_up(b: &mut Builder, [a, c, d, e]: [Vec3; 4]) {
+    let up = (c - a).cross(d - a).y < 0.0;
+    let q = if up { [a, c, d, e] } else { [a, e, d, c] };
+    b.add(&q, &[[0, 1, 2], [0, 2, 3]]);
+}
+
+/// A vertical face along `foot`, `height` m tall, seen from both sides.
+fn wall(b: &mut Builder, [p, q]: [Vec3; 2], height: f32) {
+    let up = Vec3::Y * height;
+    let pts = [p, q, q + up, p + up];
+    b.add(&pts, &[[0, 1, 2], [0, 2, 3], [0, 2, 1], [0, 3, 2]]);
+}
+
+fn turn(yaw: f32) -> Quat {
+    Quat::from_rotation_y(yaw)
+}
+
+/// A direction (local) of `yaw`.
+fn heading(yaw: f32) -> Vec3 {
+    turn(yaw) * Vec3::X
+}
+
+fn signal_model(
+    out: &mut HashMap<[u8; 3], Builder>,
+    at: Vec3,
+    arm: f32,
+    reach: f32,
+    faces: &[f32],
+    pedestrian: &[f32],
+    style: Style,
+) {
+    let mounting = style.mounting();
+    let pole_colour = if mounting == Mounting::MastArms {
+        MAST_POLE
+    } else {
+        POLE
+    };
+    let tall = if reach > 0.0 { 6.0 } else { 3.6 };
+    out.entry(pole_colour).or_default().prism(
+        at - Vec3::Y * 0.3,
+        at + Vec3::Y * tall,
+        if reach > 0.0 { 0.12 } else { 0.06 },
+    );
+    let tip = at + Vec3::Y * (tall - 0.3) + heading(arm) * reach;
+    if reach > 0.0 {
+        out.entry(pole_colour)
+            .or_default()
+            .prism(at + Vec3::Y * (tall - 0.3), tip, 0.07);
+    }
+    let horizontal = mounting == Mounting::Horizontal;
+    let housing = if mounting == Mounting::MastArms {
+        NA_HEAD
+    } else {
+        HEAD
+    };
+    for (k, &face) in faces.iter().enumerate() {
+        // Heads hang along the arm (spread out on it), or sit on the post's side.
+        let along = if reach > 0.0 {
+            reach * (0.45 + 0.4 * k as f32 / faces.len().max(1) as f32)
+        } else {
+            0.0
+        };
+        let base = if reach > 0.0 {
+            at + Vec3::Y * (tall - 0.3) + heading(arm) * along
+                - Vec3::Y * if horizontal { 0.3 } else { 0.55 }
+        } else {
+            at + Vec3::Y * (2.6 + 0.0 * k as f32)
+        };
+        let dir = heading(face);
+        let centre = base + dir * 0.15;
+        let rot = turn(face);
+        let size = if horizontal {
+            Vec3::new(0.25, 0.35, 1.1)
+        } else {
+            Vec3::new(0.25, 1.0, 0.35)
+        };
+        out.entry(housing).or_default().cuboid(centre, size, rot);
+        // The lit lamps on the face toward the traffic: red, amber and green, top to bottom
+        // (left to right on a horizontal head); one lit at random would read as noise, so all
+        // three show their lenses.
+        for (i, colour) in [RED, AMBER, GREEN].into_iter().enumerate() {
+            let offset = (1.0 - i as f32) * 0.32;
+            let lamp = centre
+                + dir * 0.14
+                + if horizontal {
+                    rot * Vec3::new(0.0, 0.0, -offset)
+                } else {
+                    Vec3::Y * offset
+                };
+            out.entry(colour)
+                .or_default()
+                .cuboid(lamp, Vec3::new(0.03, 0.2, 0.2), rot);
+        }
+    }
+    for &face in pedestrian {
+        let dir = heading(face);
+        let centre = at + Vec3::Y * 2.3 + dir * 0.14;
+        let rot = turn(face);
+        out.entry(HEAD)
+            .or_default()
+            .cuboid(centre, Vec3::new(0.2, 0.55, 0.3), rot);
+        for (i, colour) in [RED, GREEN].into_iter().enumerate() {
+            let lamp = centre + dir * 0.11 + Vec3::Y * (0.12 - 0.24 * i as f32);
+            out.entry(colour)
+                .or_default()
+                .cuboid(lamp, Vec3::new(0.03, 0.18, 0.18), rot);
+        }
+    }
+}
+
+fn stop_model(
+    out: &mut HashMap<[u8; 3], Builder>,
+    at: Vec3,
+    facing: f32,
+    shelter: bool,
+    bench: bool,
+) {
+    let rot = turn(facing);
+    let local = |x: f32, y: f32, z: f32| at + rot * Vec3::new(x, y, z);
+    // The stop's sign on its pole, at the kerb end.
+    let pole = local(0.0, 0.0, -2.4);
+    let pole = if shelter { pole } else { at };
+    out.entry(SHELTER_FRAME)
+        .or_default()
+        .prism(pole - Vec3::Y * 0.3, pole + Vec3::Y * 2.7, 0.04);
+    out.entry(SIGN)
+        .or_default()
+        .cuboid(pole + Vec3::Y * 2.45, Vec3::new(0.04, 0.45, 0.45), rot);
+    out.entry(SIGN_FACE).or_default().cuboid(
+        pole + Vec3::Y * 2.45 + rot * Vec3::X * 0.025,
+        Vec3::new(0.01, 0.35, 0.35),
+        rot,
+    );
+    if !shelter {
+        return;
+    }
+    // A glass box open toward the street: roof, back and two ends, posts at the corners.
+    let (len, depth, height) = (3.6f32, 1.4f32, 2.4f32);
+    let frame = out.entry(SHELTER_FRAME).or_default();
+    for (x, z) in [(-1.0, -1.0), (-1.0, 1.0), (1.0, -1.0), (1.0, 1.0)] {
+        let p = local(x * depth * 0.5, 0.0, z * len * 0.5);
+        frame.prism(p - Vec3::Y * 0.3, p + Vec3::Y * height, 0.04);
+    }
+    frame.cuboid(
+        local(0.0, height + 0.05, 0.0),
+        Vec3::new(depth + 0.3, 0.1, len + 0.3),
+        rot,
+    );
+    let glass = out.entry(GLASS).or_default();
+    glass.cuboid(
+        local(-depth * 0.5, height * 0.5 + 0.1, 0.0),
+        Vec3::new(0.02, height - 0.2, len - 0.1),
+        rot,
+    );
+    for z in [-1.0, 1.0] {
+        glass.cuboid(
+            local(0.0, height * 0.5 + 0.1, z * len * 0.5),
+            Vec3::new(depth * 0.7, height - 0.2, 0.02),
+            rot,
+        );
+    }
+    if bench {
+        let seat = out.entry(BENCH).or_default();
+        seat.cuboid(
+            local(-depth * 0.5 + 0.3, 0.45, 0.0),
+            Vec3::new(0.4, 0.05, len * 0.7),
+            rot,
+        );
+    }
+}
+
+/// The street's normal (to its right, scaled to keep its width) at one end of a strip running
+/// along `axis`: mitred with the one other street at a plain bend (`other`: its far end), square
+/// otherwise. `start`: the end is the strip's start, where `other` leads in.
+pub fn mitre(axis: DVec2, at: DVec2, other: Option<DVec2>, start: bool) -> DVec2 {
+    let n = axis.perp();
+    let Some(q) = other else {
+        return n;
+    };
+    let Some(d) = (if start { at - q } else { q - at }).try_normalize() else {
+        return n;
+    };
+    if d.dot(axis) < 0.2 {
+        return n;
+    }
+    let mid = (axis + d).normalize_or(axis).perp();
+    mid / mid.dot(n).max(0.5)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    struct Flat;
+    impl Ground for Flat {
+        fn ground(&self, _p: DVec2) -> f32 {
+            0.0
+        }
+    }
+
+    fn arm(dx: f64, dz: f64, half: f64) -> Arm {
+        Arm {
+            dir: DVec2::new(dx, dz).normalize(),
+            half,
+            inbound: true,
+        }
+    }
+
+    #[test]
+    fn a_sidewalk_stops_at_the_kerb_of_the_street_across() {
+        let main = arm(1.0, 0.0, 4.0);
+        let side = arm(0.0, 1.0, 3.0);
+        assert!((trim_m(&side, &[main]) - 4.0).abs() < 1e-9);
+        assert!((trim_m(&main, &[side, arm(0.0, -1.0, 3.0)]) - 3.0).abs() < 1e-9);
+        // A street straight through doesn't cut its own kerbs.
+        assert_eq!(trim_m(&main, &[arm(-1.0, 0.0, 4.0)]), 0.0);
+    }
+
+    #[test]
+    fn a_city_street_gets_sidewalks_unless_tagged_otherwise() {
+        let k = kerbs(6.0, Sides::default(), true, Style::default());
+        assert_eq!(k.sidewalk_m, [2.2, 2.2]);
+        assert!(!kerbs(6.0, Sides::default(), false, Style::default()).any());
+        // sidewalk:left=no, right mapped separately.
+        let k = kerbs(8.0, Sides(2 | 3 << 2), true, Style::default());
+        assert_eq!(k.sidewalk_m, [0.0, 0.0]);
+    }
+
+    #[test]
+    fn a_strip_lays_two_raised_sidewalks_outside_the_carriageway() {
+        let mut pieces = Vec::new();
+        let k = kerbs(6.0, Sides::default(), true, Style::default());
+        let n = DVec2::new(0.0, 1.0);
+        lay_strip(
+            &mut pieces,
+            &Flat,
+            (DVec2::ZERO, DVec2::new(10.0, 0.0)),
+            [n, n],
+            3.0,
+            &k,
+            (0.0, 10.0),
+        );
+        let slabs: Vec<_> = pieces
+            .iter()
+            .filter_map(|p| match p {
+                Piece::Slab {
+                    edge, rise, outer, ..
+                } => Some((edge[0], *rise, outer[0])),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(slabs.len(), 2);
+        for (edge, rise, outer) in slabs {
+            assert!((edge.z.abs() - 3.0).abs() < 1e-5);
+            assert!((outer.z.abs() - 5.2).abs() < 1e-5);
+            assert!((rise - 0.15).abs() < 1e-6);
+            assert!((outer.y - 0.38).abs() < 1e-5, "{}", outer.y);
+        }
+    }
+
+    /// A four-way junction where traffic keeps right: posts stand at its four corners, each
+    /// approach's heads on its near and far kerb-side corners; mast arms put one head per
+    /// approach on its far kerb-side corner's arm; a plain crossing is painted on each approach.
+    #[test]
+    fn a_signalled_crossroads_has_four_corner_poles() {
+        let j = Junction {
+            at: DVec2::ZERO,
+            arms: vec![
+                arm(1.0, 0.0, 4.0),
+                arm(0.0, 1.0, 3.0),
+                arm(-1.0, 0.0, 4.0),
+                arm(0.0, -1.0, 3.0),
+            ],
+        };
+        for (style, heads) in [(Style(0), 8), (Style(2), 4)] {
+            let mut pieces = Vec::new();
+            signal_junction(&mut pieces, &Flat, &j, style, &[]);
+            let poles: Vec<_> = pieces
+                .iter()
+                .filter_map(|p| match p {
+                    Piece::Signal { at, faces, .. } => Some((*at, faces.len())),
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(poles.len(), 4);
+            assert_eq!(poles.iter().map(|p| p.1).sum::<usize>(), heads);
+            for (at, _) in &poles {
+                assert!(
+                    at.x.abs() > 3.0 && at.z.abs() > 4.0 || at.x.abs() > 4.0 && at.z.abs() > 3.0
+                );
+            }
+            let paint = pieces
+                .iter()
+                .filter(|p| matches!(p, Piece::Paint { .. }))
+                .count();
+            assert_eq!(paint, 8, "two lines on each approach");
+        }
+    }
+
+    #[test]
+    fn a_bus_stop_stands_on_the_kerb_of_its_side() {
+        let street = Street {
+            a: DVec2::new(-50.0, 0.0),
+            b: DVec2::new(50.0, 0.0),
+            half: 4.0,
+            kerbs: kerbs(8.0, Sides::default(), true, Style::default()),
+            one_way: false,
+        };
+        let mut pieces = Vec::new();
+        bus_stop(
+            &mut pieces,
+            &Flat,
+            &street,
+            DVec2::new(3.0, -9.0),
+            true,
+            true,
+            Style::default(),
+        );
+        let Piece::BusStop { at, facing, .. } = pieces[0] else {
+            panic!()
+        };
+        assert!(at.z < -5.0 && at.z > -7.0, "{at}");
+        // It faces the street (+z from the north side).
+        assert!(
+            (heading(facing).z - 1.0).abs() < 1e-5,
+            "{}",
+            heading(facing)
+        );
+    }
+}

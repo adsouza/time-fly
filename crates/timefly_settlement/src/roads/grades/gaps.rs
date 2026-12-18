@@ -119,6 +119,8 @@ mod tests {
                 path: false,
                 colour: [0; 3],
                 crossing,
+                kerbs: None,
+                one_way: None,
             });
         }
         net

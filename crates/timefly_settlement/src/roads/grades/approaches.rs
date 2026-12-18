@@ -598,6 +598,8 @@ mod tests {
             colour: [0; 3],
             path: false,
             crossing,
+            kerbs: None,
+            one_way: None,
         };
         network
             .edges
@@ -623,6 +625,8 @@ mod tests {
             width: 5.,
             colour: [0; 3],
             path: false,
+            kerbs: None,
+            one_way: None,
         });
     }
 

@@ -26,7 +26,7 @@
 //!   no building of the old region or era survives; tiles no longer needed are despawned.
 //! - **Reporting.** [`SettlementsReady`] once each time every needed tile is placed after a change.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, RwLock};
 use timefly_core::deep_time::CalendarYear;
 use timefly_core::landmarks::params::Params;
@@ -527,6 +527,13 @@ pub struct SettlementSource {
     /// The region's mapped grounds ([`timefly_core::settlement::city::mapped_grounds`]), read
     /// with its mapped playgrounds.
     mapped_grounds: std::sync::OnceLock<Vec<Ground>>,
+    /// The region's mapped street furniture
+    /// ([`timefly_core::settlement::city::street_detail`]), read with its present-day streets.
+    pub(crate) street_furniture:
+        std::sync::OnceLock<Vec<timefly_core::settlement::city::street_detail::Placed>>,
+    /// The streets' tagged sides (the shipped table but in tests).
+    pub(crate) street_sides:
+        std::sync::OnceLock<&'static [(u64, timefly_core::settlement::city::street_detail::Sides)]>,
 }
 
 impl SettlementSource {
@@ -568,7 +575,40 @@ impl SettlementSource {
             documented: shipped_sites(),
             mapped_playgrounds: std::sync::OnceLock::new(),
             mapped_grounds: std::sync::OnceLock::new(),
+            street_furniture: std::sync::OnceLock::new(),
+            street_sides: std::sync::OnceLock::new(),
         }
+    }
+
+    /// The region's mapped street furniture (region-local).
+    pub fn street_furniture(&self) -> &[timefly_core::settlement::city::street_detail::Placed] {
+        use timefly_core::settlement::city::street_detail as detail;
+        self.street_furniture.get_or_init(|| {
+            detail::region_furniture(
+                detail::shipped_furniture(),
+                &self.grid.spec.frame().basis(),
+                MAPPED_PLAYGROUND_REACH_M,
+            )
+        })
+    }
+
+    /// The tagged sides of the street pack row `id`.
+    pub fn street_sides(&self, id: u64) -> timefly_core::settlement::city::street_detail::Sides {
+        use timefly_core::settlement::city::street_detail as detail;
+        detail::sides_of(self.street_sides.get_or_init(detail::shipped_sides), id)
+    }
+
+    /// The region's street style: its furniture's most common one (a region lies in one
+    /// country but at a border).
+    pub fn street_style(&self) -> timefly_core::settlement::city::street_detail::Style {
+        let mut counts = HashMap::new();
+        for f in self.street_furniture() {
+            *counts.entry(f.style).or_insert(0_usize) += 1;
+        }
+        counts
+            .into_iter()
+            .max_by_key(|&(style, n)| (n, style.0))
+            .map_or_else(Default::default, |(style, _)| style)
     }
 
     /// The region's mapped playgrounds (region-local).

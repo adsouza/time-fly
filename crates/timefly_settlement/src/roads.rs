@@ -290,6 +290,8 @@ struct Segment {
     colour: [u8; 3],
     bounds: [DVec2; 2],
     clearance: Clearance,
+    /// A present-day street's kerbs and one-way direction ([`crate::street_detail`]).
+    street: Option<(crate::street_detail::Kerbs, Option<bool>)>,
 }
 
 /// Whether the `prior` survey already holds the segment `a`–`b`: it covers the centreline
@@ -353,7 +355,14 @@ impl Road {
             return;
         }
         let [lo, hi] = edge.bounds;
-        network.add([a, b], self, edge.colour, lo, hi, edge.clearance);
+        network.add(
+            [a, b],
+            self,
+            edge.colour,
+            [lo, hi],
+            edge.clearance,
+            edge.street,
+        );
     }
 
     fn reserve(&self, survey: &mut Survey, a: DVec2, b: DVec2, side: DVec2, year: f64) {
@@ -397,6 +406,9 @@ impl Road {
         let hi = lo + rect.size_m;
         let colour = self.colour(source.grid.spec.snapshot.calendar_year());
         let present = source.grid.spec.snapshot.year() == CalendarYear::PRESENT;
+        // A present-day street on the ground carries its kerbs; its tagged sides by its way.
+        let street = (present && self.path == 0 && self.crossing == 0 && !mask_modern_only(self))
+            .then(|| source.street_sides(self.id));
         let mut prev = None;
         for (idx, &point) in self.points.iter().enumerate() {
             let next = local(point);
@@ -428,6 +440,23 @@ impl Road {
                         colour,
                         bounds: [lo, hi],
                         clearance,
+                        street: street.and_then(|sides| {
+                            let mid = (a + b) * 0.5;
+                            let urban = timefly_core::settlement::city::footprint::covers(
+                                &source.city_footprints,
+                                basis.local_to_dir(mid.x, mid.y),
+                                0.,
+                            );
+                            let style = source.street_style();
+                            let kerbs =
+                                crate::street_detail::kerbs(self.width, sides, urban, style);
+                            let one_way = match (sides.0 >> 10) & 3 {
+                                1 => Some(true),
+                                2 => Some(false),
+                                _ => None,
+                            };
+                            (kerbs.any() || one_way.is_some()).then_some((kerbs, one_way))
+                        }),
                     };
                     self.project_segment(source, survey, network, edge);
                 }
@@ -435,6 +464,11 @@ impl Road {
             prev = next;
         }
     }
+}
+
+/// Whether a row is drawn by its own profile or is a link too short to carry kerbs: none.
+fn mask_modern_only(road: &Road) -> bool {
+    road.freeway.is_some() || road.width < 4.0
 }
 
 // Short footway links between the two sides of these decks are mapped
