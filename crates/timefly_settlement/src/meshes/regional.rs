@@ -412,19 +412,21 @@ fn civic(design: Design, b: &mut Builder) {
                 // The ridge runs along the range.
                 let ridge = if w >= d { [w - d, 0.02] } else { [0.02, d - w] };
                 let mut roof = Builder::default();
-                roof.hip([w, d], ridge, h - 0.01, h + 0.16, Roof);
+                roof.hip([w, d], ridge, h - 0.01, h + 0.13, Roof);
                 b.append(roof, x, z);
             };
-            range(b, [0., 0.37], [1., 0.22], 0.7);
-            range(b, [-0.42, -0.03], [0.14, 0.66], 0.66);
-            range(b, [0.42, -0.03], [0.14, 0.66], 0.66);
-            range(b, [0., -0.41], [0.72, 0.18], 0.66);
+            range(b, [0., 0.37], [1., 0.22], 0.56);
+            range(b, [-0.42, -0.03], [0.14, 0.66], 0.52);
+            range(b, [0.42, -0.03], [0.14, 0.66], 0.52);
+            range(b, [0., -0.41], [0.72, 0.18], 0.52);
+            // The entrance tower rises well clear of the ranges' roofs (renders, 2026-12-18:
+            // at the ranges' height it read as a bump).
             b.openings = Openings::Door;
-            b.block([0., 0., 0.45], [0.16, 0.92, 0.1], Wall);
+            b.block([0., 0., 0.44], [0.16, 0.9, 0.12], Wall);
             b.openings = Openings::None;
             let mut cap = Builder::default();
-            cap.hip([0.18, 0.1], [0.02, 0.02], 0.91, 1., Roof);
-            b.append(cap, 0., 0.45);
+            cap.hip([0.18, 0.12], [0.02, 0.02], 0.89, 1., Roof);
+            b.append(cap, 0., 0.44);
         }
         FuelStation => {
             // The canopy on its posts over the pumps, the kiosk behind: an open form

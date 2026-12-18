@@ -1273,6 +1273,24 @@ fn a_districts_hospital_takes_a_whole_block() {
                 );
             }
             assert!(l.buildings.len() > 50);
+            // A ward hospital's court is lawn, inside its footprint; a modern one has none.
+            let courts: Vec<_> = l
+                .grounds
+                .iter()
+                .filter(|g| g.surface == Surface::Lawn)
+                .collect();
+            if design == Design::WardHospital {
+                assert_eq!(courts.len(), 1);
+                assert!(
+                    courts[0]
+                        .rect
+                        .corners()
+                        .iter()
+                        .all(|p| h.footprint.contains(p[0], p[1], 1e-6))
+                );
+            } else {
+                assert!(courts.is_empty());
+            }
         }
     }
     assert!(laid >= 18, "{laid} of 24");

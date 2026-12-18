@@ -876,7 +876,34 @@ pub(in crate::settlement) fn layout_with_brownstones(
     }
     let mut layout = finish(d, site, houses, block_of, &blocks);
     layout.playgrounds.extend(play);
+    let courts: Vec<_> = layout
+        .buildings
+        .iter()
+        .filter(|b| b.form == Design::WardHospital.form())
+        .map(ward_court)
+        .collect();
+    layout.grounds.extend(courts);
     layout
+}
+
+/// A ward hospital's court: the lawn its ranges stand round (the shell's mesh, `regional`:
+/// across the middle 0.70 of its width, from 0.32 of its depth behind its middle to 0.26 in
+/// front), painted over the district's paving.
+pub fn ward_court(b: &Building) -> super::civic::Ground {
+    let f = &b.footprint;
+    let [w, d] = f.half.map(|h| 2.0 * h);
+    // `OrientedRect`'s local z is (sin yaw, cos yaw).
+    let (s, c) = f.yaw.sin_cos();
+    let dz = -0.03 * d;
+    super::civic::Ground {
+        rect: OrientedRect {
+            centre: [f.centre[0] + dz * s, f.centre[1] + dz * c],
+            half: [0.34 * w, 0.28 * d],
+            yaw: f.yaw,
+        },
+        surface: Surface::Lawn,
+        verge_m: 0.0,
+    }
 }
 
 /// A district's houses in blocks between its streets (module docs), each one's block (`None`
@@ -1299,7 +1326,8 @@ impl GridLay<'_> {
         self.hospital = None;
         let draw = self.unit(STREAM_HOSPITAL, 2 + b.k) as f32;
         let (height_m, material) = if design == Design::WardHospital {
-            (14.0 + 5.0 * draw, MATERIAL_BAKED_BRICK)
+            // Its entrance tower's top: the ranges stand about half as tall.
+            (20.0 + 6.0 * draw, MATERIAL_BAKED_BRICK)
         } else {
             (20.0 + 10.0 * draw, MATERIAL_MUD_BRICK)
         };

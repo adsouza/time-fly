@@ -1842,9 +1842,6 @@ pub fn area_clearing(a: &timefly_core::landmarks::Area) -> timefly_core::settlem
     }
 }
 
-/// Whether the settlements wait for the rail reservations before placing: at the present (its
-/// surveyed rights of way) and wherever a landmark carries tracks, so procedural houses are
-/// never cached across a right of way.
 /// The first stop that draws the mapped cemeteries (headstone rows and their trees) without
 /// the present-day buildings: Tony, 2026-12-18, "cemeteries at 1950 and 1991", then "we should
 /// cover 1929 too". The maps carry no founding year; most large cemeteries are a century old
@@ -1857,6 +1854,9 @@ pub fn past_cemeteries(year: CalendarYear) -> bool {
     year.0 >= MAPPED_CEMETERIES_FROM.0 && year != CalendarYear::PRESENT
 }
 
+/// Whether the settlements wait for the rail reservations before placing: at the present (its
+/// surveyed rights of way) and wherever a landmark carries tracks, so procedural houses are
+/// never cached across a right of way.
 pub fn waits_for_rails(year: CalendarYear, landmark_carries_tracks: bool) -> bool {
     year == CalendarYear::PRESENT || landmark_carries_tracks
 }
