@@ -60,3 +60,18 @@ The Present bake finds exposed centreline crossings at angles of at least 15°. 
 The initial targets are 7.5 m above the lower track or 7 m above the lower road, with a margin for crossing width and angle. Approaches propagate along shared nodes at 8% for roads and 5% for rail. If an extended rail approach would collide with another deck, it continues over that deck on an open span. These constraints describe rises above local grade. Water crossings, terrain fitting and landmark geometry can affect the rendered separation.
 
 The game embeds `road-clearance.bin` and `rail-clearance.bin` for use before clipping. Both contain sorted 20-byte little-endian records. Each has four signed 32-bit integers for the original start and end longitude and latitude in ten-millionths of a degree, followed by two unsigned 16-bit integers for the fraction along the edge (0 to 65535) and minimum rise in centimetres. This keeps traffic tile digests unchanged and makes road and rail streaming independent.
+
+## Street detail
+
+`street-furniture.bin` and `street-sides.bin` hold the close-range street detail the game draws at the Present stop within about 500 m of the camera: sidewalks with kerbs, cycle lanes and tracks, traffic signals, marked crossings and bus stops. They come from OpenStreetMap through the Overpass API, one query per zoom 11 block of the tiles in `tiles.json`, and are © OpenStreetMap contributors (ODbL 1.0).
+
+`street-furniture.bin` lists signals (`highway=traffic_signals`, without emergency, ramp-meter and level-crossing signals), marked crossings (`crossing:markings`, `crossing=zebra/marked/traffic_signals`) and bus stops (`highway=bus_stop`, or a bus `public_transport=platform`), with whether each stop has a shelter or bench. `street-sides.bin` gives the `sidewalk`, `cycleway` and `oneway` tags of the streets, keyed by OSM way id. Each street pack row whose id ends in 2 is the way id × 10 + 2, with the way's node order. Rows ending in 0 name no way, so they get the untagged rule. Where a street has no sidewalk tag, the game gives urban streets at least 5.5 m wide a sidewalk sized by the street width. Each furniture row carries its country's street style from Natural Earth admin-0: the side traffic keeps to, signal mounting (mast arms in the United States, Canada, Mexico and Puerto Rico, horizontal heads in Japan, posts elsewhere) and red cycle lanes in the Netherlands and Belgium. Car parks, parking lanes and parked cars are not drawn.
+
+Byte layouts are in the bake script's docstring. Rebake from the repository root:
+
+```sh
+uv run --script packaging/bake_street_detail.py fetch CACHE_DIR
+uv run --script packaging/bake_street_detail.py bake CACHE_DIR ne_10m_admin_0_countries.zip
+```
+
+The fetch resumes from its cache and takes the blocks holding the surveyed city centres first. Overpass admits busy-server queries only with a short timeout, so a full fetch of all 2,203 blocks takes about a day at two at a time.

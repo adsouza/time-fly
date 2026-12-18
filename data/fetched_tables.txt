@@ -34,6 +34,8 @@ buildings/modern/index.json
 buildings/modern/playgrounds.bin
 roads/historical/index.json
 roads/modern/index.json
+roads/modern/street-furniture.bin
+roads/modern/street-sides.bin
 osm/history/buildings/index.json
 osm/history/roads/index.json
 hydrology/ohm/waterways.bin
