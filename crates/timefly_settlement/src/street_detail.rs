@@ -49,6 +49,11 @@ const PAINT_RISE: f32 = 0.025;
 /// How far (m) a cycle lane's bicycle symbols lie apart.
 const SYMBOL_EVERY_M: f64 = 40.0;
 
+/// How far a pavement's back runs out for each metre it drops to the ground beyond, and the
+/// least and most it runs (m).
+const BACK_RUN: f32 = 3.0;
+const BACK_RUN_M: std::ops::Range<f32> = 0.3..3.0;
+
 const SIDEWALK: [u8; 3] = [176, 172, 164];
 const KERB: [u8; 3] = [150, 148, 143];
 const TRACK: [u8; 3] = [92, 92, 90];
@@ -768,10 +773,14 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
                 // The kerb's face, from the carriageway up to the top.
                 wall(out.entry(KERB).or_default(), [e0, e1], *rise);
                 if *back > 0.02 {
-                    wall(
+                    // Its back slopes down to the ground beyond rather than standing as a wall
+                    // (Governors Island, 2026-12-18: the drop read as low walls in the grass).
+                    let away = Vec3::new(o0.x - e0.x, 0.0, o0.z - e0.z).normalize_or_zero();
+                    let run = away * (*back * BACK_RUN).clamp(BACK_RUN_M.start, BACK_RUN_M.end);
+                    let down = Vec3::Y * *back;
+                    quad_up(
                         out.entry(*colour).or_default(),
-                        [o0 - Vec3::Y * *back, o1 - Vec3::Y * *back],
-                        *back,
+                        [o0, o1, o1 + run - down, o0 + run - down],
                     );
                 }
             }
