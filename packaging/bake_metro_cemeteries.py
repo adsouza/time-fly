@@ -61,9 +61,9 @@ CLASSES = {
 # cemetery's irregular outline takes several pieces.
 MIN_CEMETERY_M2 = 600.0
 MIN_SIDE_M = 8.0
-MAX_HALF_M = 600.0
+MAX_HALF_M = 650.0  # the table's u16 centimetres hold 655 m
 MAX_PIECES = 8
-PIECE_SHARE = 0.06
+PIECE_SHARE = 0.03
 INSIDE = 0.9
 TGR_KIND = 4
 # Building uses.
@@ -123,11 +123,15 @@ def fit(local):
         bearing, long_m, short_m = math.atan2(y2 - y1, x2 - x1), b, a
     centre = box.centroid
     scale = 1.0
-    while scale > 0.3:
+    while True:
         r = affinity.scale(box, scale, scale, origin=centre)
         if r.intersection(local).area >= INSIDE * r.area:
             break
         scale -= 0.05
+        if scale < 0.3:
+            # A ring of a piece round a hole (what a first rectangle leaves of a large cemetery):
+            # its box's middle is the hole, so no shrinking brings it inside.
+            return None
     long_m, short_m = long_m * scale, short_m * scale
     if short_m < MIN_SIDE_M or long_m * short_m < MIN_CEMETERY_M2 / 2:
         return None
@@ -154,20 +158,34 @@ def rects(part):
     if whole < MIN_CEMETERY_M2:
         return []
     out, left = [], local
-    for _ in range(MAX_PIECES):
+    for _ in range(4 * MAX_PIECES):
         pieces = [p for p in shapely.get_parts(left) if p.geom_type == "Polygon"]
-        if not pieces:
+        if not pieces or len(out) == MAX_PIECES:
             break
         piece = max(pieces, key=lambda p: p.area)
         if out and piece.area < PIECE_SHARE * whole:
             break
         got = fit(piece)
         if got is None:
-            break
+            # Cut in four through its middle, and the next largest piece tried: a ring round
+            # the first rectangle once fitted the same rectangle into its hole over and over
+            # (Green-Wood's renders, seven copies of one piece).
+            left = shapely.make_valid(left.difference(quarter_cuts(piece)))
+            continue
         r, x, y, hl, hs, bearing = got
         out.append((lat0 + y / METRES, lon0 + x / sx, hl, hs, bearing, TGR_KIND))
         left = shapely.make_valid(left.difference(r.buffer(1.0)))
     return out
+
+
+@traced
+def quarter_cuts(piece):
+    """Two strips a metre wide through `piece`'s middle along x and z, within it: taken from
+    it, they leave its quarters."""
+    x0, y0, x1, y1 = piece.bounds
+    c = piece.centroid
+    cuts = shapely.union(shapely.box(c.x - 0.5, y0, c.x + 0.5, y1), shapely.box(x0, c.y - 0.5, x1, c.y + 0.5))
+    return cuts.intersection(piece.buffer(1.0))
 
 
 @traced
@@ -252,7 +270,8 @@ def main():
     args = parser.parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
     polygons = areas(args.cache)
-    rows = [r for k, p in polygons if k in (CEMETERY, GRAVE_YARD) for r in rects(p)]
+    # A cemetery mapped twice (as `cemetery` and as `grave_yard`) is painted once.
+    rows = sorted({r for k, p in polygons if k in (CEMETERY, GRAVE_YARD) for r in rects(p)})
     data = grounds.encode(rows)
     (args.out_dir / "cemeteries.bin").write_bytes(data)
     print(f"{sum(k != PARK for k, _ in polygons)} cemeteries, {len(rows)} rectangles, {len(data):,} bytes")

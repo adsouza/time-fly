@@ -726,14 +726,19 @@ impl<'a> Stand<'a> {
             )
         };
         let factor = gallery_factor(rule, riparian, gallery, floor);
+        // A mapped cemetery keeps its share of the land's trees whatever the land's clearing
+        // (HYDE counts all of Brooklyn cleared) and the roofscape round it leave.
         d.p = expected
             * f64::from(factor)
-            * clearing_factor(class, grid, x, z, slope, gallery, || {
-                self.field
-                    .settlements
-                    .is_some_and(|s| s.grazes_parcel(x, z))
-            })
-            * self.town(x, z);
+            * if self.in_cemetery(x, z) {
+                CEMETERY_TREE_SHARE
+            } else {
+                clearing_factor(class, grid, x, z, slope, gallery, || {
+                    self.field
+                        .settlements
+                        .is_some_and(|s| s.grazes_parcel(x, z))
+                }) * self.town(x, z)
+            };
         (d.keep < d.p).then_some(Ground {
             height,
             slope,
@@ -744,18 +749,38 @@ impl<'a> Stand<'a> {
     }
 
     /// What the town leaves of the class at `(x, z)`: [`town_factor`], but a garden suburb
-    /// keeps [`YARD_TREE_SHARE`] of its land's trees in its yards and along its streets,
-    /// clear of the houses ([`crate::settlement::field::YARD_TREE_CLEAR_M`]); no shrub or wild
-    /// grass grows on its lawns.
+    /// keeps [`YARD_TREE_SHARE`] of its land's trees in its yards and along its streets, and a
+    /// mapped cemetery [`CEMETERY_TREE_SHARE`],
+    /// clear of the houses and tombs ([`crate::settlement::field::YARD_TREE_CLEAR_M`]); no
+    /// shrub or wild grass grows on their lawns.
     fn town(&self, x: f64, z: f64) -> f64 {
         let town = town_factor(self.field.grid, x, z);
-        if self.class != SizeClass::Tree || town >= YARD_TREE_SHARE {
+        if self.class != SizeClass::Tree || town >= CEMETERY_TREE_SHARE {
             return town;
         }
-        let yard = self.field.settlements.is_some_and(|s| {
-            s.garden(x, z) && !s.near_building(x, z, crate::settlement::field::YARD_TREE_CLEAR_M)
-        });
-        if yard { YARD_TREE_SHARE } else { town }
+        use crate::settlement::field::{Planting, YARD_TREE_CLEAR_M};
+        self.field
+            .settlements
+            .and_then(|s| {
+                s.planting(x, z)
+                    .filter(|_| !s.near_building(x, z, YARD_TREE_CLEAR_M))
+            })
+            .map_or(town, |planting| {
+                town.max(match planting {
+                    Planting::Yards => YARD_TREE_SHARE,
+                    Planting::Cemetery => CEMETERY_TREE_SHARE,
+                })
+            })
+    }
+
+    /// Whether a tree of this class at `(x, z)` stands in a mapped cemetery, clear of its tombs.
+    fn in_cemetery(&self, x: f64, z: f64) -> bool {
+        use crate::settlement::field::{Planting, YARD_TREE_CLEAR_M};
+        self.class == SizeClass::Tree
+            && self.field.settlements.is_some_and(|s| {
+                s.planting(x, z) == Some(Planting::Cemetery)
+                    && !s.near_building(x, z, YARD_TREE_CLEAR_M)
+            })
     }
 
     /// The snowline at the cell's palaeolatitude, raised by its texel's byte.
@@ -913,6 +938,11 @@ pub const TOWN_PLANT_BUILT: (f32, f32) = (0.18, 0.35);
 /// few yard and street trees on each block, about one to a lot in wooded country, not the
 /// wild wood the land would grow (Tony, 2026-12-16: suburbs read as too wild).
 pub const YARD_TREE_SHARE: f64 = 0.15;
+
+/// The share of its land's trees a mapped cemetery keeps among its tombs (Green-Wood's renders,
+/// 2026-12-18: a wooded cemetery drawn as open lawn): most of a wood's, its lawns and headstone
+/// rows between.
+pub const CEMETERY_TREE_SHARE: f64 = 0.6;
 
 /// What a roofscape leaves of the plants at region-local `(x, z)`: 1 where the built share is
 /// at most [`TOWN_PLANT_BUILT`]`.0`, falling to 0 at its `.1`.

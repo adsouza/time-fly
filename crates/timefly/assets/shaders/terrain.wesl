@@ -1667,10 +1667,17 @@ fn graves(xz: vec2<f32>, uv: vec2<f32>, footprint: f32) -> vec3<f32> {
     let shadow = (1.0 - smoothstep(-soft, soft, max(qs.x, qs.y))) * present;
     let tone = mix(GRAVE_GRANITE, GRAVE_MARBLE, unit_hash(key, 0x6a74u)) * (0.9 + 0.2 * unit_hash(key, 0x6a75u));
     var near = mix(lawn * (1.0 - GRAVE_SHADOW * shadow * (1.0 - stone)), tone, stone);
-    near = mix(near, PARK_LAWN_PALE * 1.08, path * 0.6);
-    // The stones' mean share of the lawn: (1 − empty) × stone area / plot area.
-    let share = (1.0 - GRAVE_EMPTY) * GRAVE_STONE_M.x * GRAVE_STONE_M.y / (GRAVE_PLOT_M.x * GRAVE_PLOT_M.y);
-    let far = mix(lawn, 0.5 * (GRAVE_MARBLE + GRAVE_GRANITE), 1.6 * share);
+    // The sections' grass walks: plain lawn (the mapped drives are the roads'; painted grey,
+    // the walks read as a street grid laid over the cemetery in the second renders).
+    near = mix(near, lawn, path);
+    // Past where the stones resolve, their rows: a line as deep as a stone and its shadow down
+    // each row, as much of it covered as the stones fill the row, thinned with distance to its
+    // mean (`aa_line`), so the rows still stripe the lawn from the air (Green-Wood's first
+    // renders read as plain lawn). The walks between sections stay lawn.
+    let fill = (1.0 - GRAVE_EMPTY) * GRAVE_STONE_M.x / GRAVE_PLOT_M.x;
+    let row = aa_line(abs(f.y - 0.3 * GRAVE_PLOT_M.y), 2.0 * GRAVE_STONE_M.y, footprint) * fill * (1.0 - path);
+    let row_tone = mix(lawn * (1.0 - GRAVE_SHADOW), 0.5 * (GRAVE_MARBLE + GRAVE_GRANITE), 0.6);
+    let far = mix(lawn, row_tone, row);
     let seen = octave_weight(footprint, GRAVE_STONE_M.y);
     return mix(far, near, seen) * (0.94 + 0.08 * brush(xz, 6.0, 0x57e7u));
 }

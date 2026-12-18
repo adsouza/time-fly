@@ -95,9 +95,23 @@ pub struct SettlementField {
     /// ([`bazaar_rect`]), where the terrain paint lays the street and its colonnades' roofs.
     bazaars: Vec<OrientedRect>,
     /// Each garden suburb district's square ([`super::city::Surface::Garden`]), where a few yard
-    /// and street trees grow among the houses ([`Self::garden`]), and the buckets each covers.
+    /// and street trees grow among the houses ([`Self::garden`]), and each mapped cemetery's
+    /// ground, which keeps more of its land's trees ([`Self::planting`]); how each is planted,
+    /// and the buckets each covers.
     gardens: Vec<OrientedRect>,
+    garden_plantings: Vec<Planting>,
     garden_buckets: HashMap<(i64, i64), Vec<u32>>,
+}
+
+/// How a town's ground is planted among its buildings, where it keeps more of its land's trees
+/// than the roofscape leaves (the shares are the plants' rules: `vegetation::place`).
+#[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Planting {
+    /// A garden suburb's yards and streets: a few trees on each block.
+    Yards,
+    /// A mapped cemetery (Green-Wood's renders, 2026-12-18: a wooded cemetery drawn as open
+    /// lawn): most of a wood's trees, its lawns and headstone rows between.
+    Cemetery,
 }
 
 /// The garden suburbs' bucket side (m): districts are 500 m or more across.
@@ -194,8 +208,11 @@ impl SettlementField {
     ) -> Self {
         for g in grounds {
             self.paved.push((g.rect, g.code()));
-            // A cemetery keeps its trees (Green-Wood is wooded): its headstones are painted.
-            if g.surface != super::city::Surface::Graves {
+            // A cemetery keeps its trees (Green-Wood is wooded): its headstones are painted, and
+            // the town's thinning leaves it more than a suburb's yards.
+            if g.surface == super::city::Surface::Graves {
+                self.add_planted(g.rect, Planting::Cemetery);
+            } else {
                 self.add_clearing(g.rect, false, None);
             }
         }
@@ -388,7 +405,7 @@ impl SettlementField {
         self.paved
             .push((square, super::city::Surface::code(d.main, d.lanes, main_m)));
         if d.lanes == super::city::Surface::Garden {
-            self.add_garden(square);
+            self.add_planted(square, Planting::Yards);
         }
         if let Some(t) = d.temple {
             let [tu, tv] = t.map(f64::from);
@@ -506,11 +523,13 @@ impl SettlementField {
         }
     }
 
-    fn add_garden(&mut self, r: OrientedRect) {
+    /// Plants `r` as `planting` says ([`Self::planting`]).
+    fn add_planted(&mut self, r: OrientedRect, planting: Planting) {
         let reach = r.half[0].hypot(r.half[1]);
         let [x, z] = r.centre;
         let id = self.gardens.len() as u32;
         self.gardens.push(r);
+        self.garden_plantings.push(planting);
         let cell = |m: f64| (m / GARDEN_BUCKET_M).floor() as i64;
         for j in cell(z - reach)..=cell(z + reach) {
             for i in cell(x - reach)..=cell(x + reach) {
@@ -522,14 +541,27 @@ impl SettlementField {
     /// Whether region-local `(x, z)` lies in a garden suburb district: lawns, driveways and a
     /// few yard trees among detached houses, not the roofscape's bare roofs.
     pub fn garden(&self, x: f64, z: f64) -> bool {
+        self.planted(x, z).any(|p| p == Planting::Yards)
+    }
+
+    /// How region-local `(x, z)` is planted among the town's buildings, where it keeps more of
+    /// its land's trees than the roofscape leaves: a garden suburb's yards, a cemetery; the
+    /// more wooded where they meet.
+    pub fn planting(&self, x: f64, z: f64) -> Option<Planting> {
+        self.planted(x, z).max()
+    }
+
+    fn planted(&self, x: f64, z: f64) -> impl Iterator<Item = Planting> + '_ {
         let key = (
             (x / GARDEN_BUCKET_M).floor() as i64,
             (z / GARDEN_BUCKET_M).floor() as i64,
         );
-        self.garden_buckets.get(&key).is_some_and(|ids| {
-            ids.iter()
-                .any(|&k| self.gardens[k as usize].contains(x, z, 0.0))
-        })
+        self.garden_buckets
+            .get(&key)
+            .into_iter()
+            .flatten()
+            .filter(move |&&k| self.gardens[k as usize].contains(x, z, 0.0))
+            .map(|&k| self.garden_plantings[k as usize])
     }
 
     /// Whether region-local `(x, z)` lies within `margin_m` (at most [`YARD_TREE_CLEAR_M`]) of a

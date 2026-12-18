@@ -4079,6 +4079,67 @@ fn garden_suburbs_keep_a_few_yard_trees_and_no_wild_cover() {
     assert_eq!(count(Surface::Macadam), (0, 0));
 }
 
+/// A mapped cemetery on fully built ground keeps most of its land's trees (about
+/// [`CEMETERY_TREE_SHARE`](crate::vegetation::place::CEMETERY_TREE_SHARE)): Green-Wood's renders showed a
+/// wooded cemetery as open lawn under the roofscape's thinning.
+#[test]
+fn a_mapped_cemetery_keeps_most_of_its_trees() {
+    use super::city::{CivicGround, Surface};
+    use super::field::Planting;
+    use crate::region::grid::{LANDUSE_BUILT, LANDUSE_CLEARING, encode_landuse_share};
+    use crate::vegetation::place::CEMETERY_TREE_SHARE;
+    let mut g = grid_at(centre(), BiomeClass::TemperateBroadleaf, 0, rolling);
+    let side = 400.0;
+    let s = class_tile_m(SizeClass::Tree);
+    let n = (side / s) as i32;
+    let tiles: Vec<SiteTile> = (0..n)
+        .flat_map(|k| (0..n).map(move |j| (k, j)))
+        .map(|(k, j)| SiteTile {
+            min_m: [
+                -side / 2.0 + s * f64::from(k),
+                -side / 2.0 + s * f64::from(j),
+            ],
+            size_m: s,
+        })
+        .collect();
+    let trees = |field: &PlantField| -> usize {
+        tiles
+            .iter()
+            .map(|t| place_tile(field, SizeClass::Tree, *t).len())
+            .sum()
+    };
+    let wild = trees(&PlantField::new(&g, LodSettings::region()));
+    // Built over, and all of it cleared once (HYDE's Brooklyn).
+    for texel in g.inner.landuse_mut().iter_mut() {
+        texel[LANDUSE_BUILT] = encode_landuse_share(Some(1.0));
+        texel[LANDUSE_CLEARING] = encode_landuse_share(Some(1.0));
+    }
+    let cemetery = CivicGround {
+        rect: super::layout::OrientedRect {
+            centre: [0.0, 0.0],
+            half: [side / 2.0, side / 2.0],
+            yaw: 0.0,
+        },
+        surface: Surface::Graves,
+        verge_m: 0.0,
+    };
+    let field = SettlementField::default().with_grounds([&cemetery]);
+    assert_eq!(field.planting(0.0, 0.0), Some(Planting::Cemetery));
+    assert!(!field.garden(0.0, 0.0));
+    let kept = trees(&PlantField {
+        settlements: Some(&field),
+        ..PlantField::new(&g, LodSettings::region())
+    });
+    let roofscape = trees(&PlantField::new(&g, LodSettings::region()));
+    assert!(wild > 50, "{wild}");
+    assert_eq!(roofscape, 0);
+    let share = kept as f64 / wild as f64;
+    assert!(
+        (0.7 * CEMETERY_TREE_SHARE..1.3 * CEMETERY_TREE_SHARE).contains(&share),
+        "{kept} of {wild} trees"
+    );
+}
+
 #[test]
 fn early_london_has_one_occupied_centre_and_the_roman_wall_outlasts_the_city() {
     let city = (51.5133, -0.089);
