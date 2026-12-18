@@ -478,16 +478,17 @@ impl Infill {
         }
     }
 
-    /// The district's civic lots ([`civic::chosen`]): each a school, shops, a church or a
-    /// filling station, where it finds room inside the district, clear of the mapped streets,
+    /// The district's civic lots ([`civic::chosen`]): each a school, shops, a church, a
+    /// filling station or a hospital, where it finds room inside the district, clear of the mapped streets,
     /// the surveyed tiles and each other. Laid first: the houses along the mapped streets and
     /// the lanes keep off them. Their outlines.
     ///
     /// Where the district has mapped streets, a lot fronts one, set back from its edge, as
-    /// shops, schools and churches do; the shops and filling stations prefer the wider streets.
-    /// Real suburbs have a mapped street every 100 m or so, which leaves no room between them
-    /// for a lot laid anywhere (Katy, Naperville and Bromley renders, 2026-12-17: 0–2 lots a
-    /// view). A school too deep for its block keeps its classrooms and yard but not its field.
+    /// shops, schools and churches do; the shops, filling stations and hospitals prefer the
+    /// wider streets. Real suburbs have a mapped street every 100 m or so, which leaves no room
+    /// between them for a lot laid anywhere (Katy, Naperville and Bromley renders, 2026-12-17:
+    /// 0–2 lots a view). A school too deep for its block keeps its classrooms and yard but not
+    /// its field, a hospital its wards but not its garden.
     /// Without mapped streets (or a lot that finds no room on them), a lot fronts one of the
     /// suburb's own through lanes (not a cul-de-sac), which are laid round it: a strip mall
     /// stood in open lawn with no street to its car park (Katy render, 2026-12-17). Failing
@@ -504,7 +505,9 @@ impl Infill {
             // Each try deep, then (a school) shallow.
             let tries = (0..LOT_TRIES)
                 .flat_map(|k| [(k, true), (k, false)])
-                .filter(|&(_, deep)| deep || kind == civic::Kind::School)
+                .filter(|&(_, deep)| {
+                    deep || matches!(kind, civic::Kind::School | civic::Kind::Hospital)
+                })
                 .map(|(k, deep)| (n as u64 * LOT_TRIES + k, deep));
             let fitted = tries
                 .clone()
@@ -546,7 +549,10 @@ impl Infill {
         streets: &[(DVec2, DVec2, f64)],
         setback: f64,
     ) -> Option<civic::Lot> {
-        let main = matches!(kind, civic::Kind::Shops | civic::Kind::Fuel);
+        let main = matches!(
+            kind,
+            civic::Kind::Shops | civic::Kind::Fuel | civic::Kind::Hospital
+        );
         let weight = |&(a, b, w): &(DVec2, DVec2, f64)| a.distance(b) * if main { w } else { 1.0 };
         let total: f64 = streets.iter().map(weight).sum();
         if total <= 0.0 {
@@ -602,7 +608,7 @@ impl Infill {
         outlines: &[OrientedRect],
     ) -> Option<civic::Lot> {
         let spread = match kind {
-            civic::Kind::School | civic::Kind::Church => LOT_SPREAD[0],
+            civic::Kind::School | civic::Kind::Church | civic::Kind::Hospital => LOT_SPREAD[0],
             civic::Kind::Shops | civic::Kind::Fuel => LOT_SPREAD[1],
         };
         let unit = |stream| seed_unit_at(self.site.seed, LOT_STREAM + 4 + stream, k);

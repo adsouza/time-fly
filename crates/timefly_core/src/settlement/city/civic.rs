@@ -10,13 +10,19 @@
 //! - **Church**: a gabled hall with a steeple at its front and its car park beside it.
 //! - **Fuel**: a filling station's canopy over its pumps and its kiosk behind, on a concrete
 //!   forecourt.
+//! - **Hospital**: a ward wing along the front with a taller block behind, its entrance's
+//!   drop-off on a paved forecourt (no car park: Tony, 2026-12-18, "I'd prefer not to depict
+//!   infrastructure dedicated to private automobiles"), a garden behind and, at some, a
+//!   helicopter pad in the garden. Real hospitals in the surveyed windows are the mapped
+//!   buildings `super::building_uses` restyles.
 //!
 //! Each [`Lot`] is laid in its own frame: local `+z` its front, toward the street. The shell
 //! (`timefly_settlement::suburbs`) finds room for them in a district before its lanes and
 //! houses, which keep off them; its playground's park stays as it is.
 //!
 //! How often: about one school and one church in a district of eight (two square kilometres,
-//! [`SHARES`]), shops about as often, a filling station a little less. A district takes at
+//! [`SHARES`]), shops about as often, a filling station a little less, a hospital in about
+//! one district of fifty (one for every twelve square kilometres or so). A district takes at
 //! most [`MAX_LOTS`] of them, so it stays mostly houses.
 
 use super::fabric::{STREET_OVER, Surface};
@@ -33,14 +39,23 @@ pub enum Kind {
     Shops,
     Church,
     Fuel,
+    Hospital,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 4] = [Kind::School, Kind::Shops, Kind::Church, Kind::Fuel];
+    pub const ALL: [Kind; 5] = [
+        Kind::School,
+        Kind::Shops,
+        Kind::Church,
+        Kind::Fuel,
+        Kind::Hospital,
+    ];
 }
 
 /// The share of districts that lay each kind ([`Kind::ALL`]'s order).
-pub const SHARES: [f64; 4] = [0.13, 0.15, 0.14, 0.11];
+pub const SHARES: [f64; 5] = [0.13, 0.15, 0.14, 0.11, 0.02];
+/// The share of generated hospitals with a helicopter pad in their garden.
+pub const HELIPAD_SHARE: f64 = 0.4;
 /// The most lots a district lays.
 pub const MAX_LOTS: usize = 2;
 /// The seed stream a district draws its lots from (one per kind, then their sizes).
@@ -120,7 +135,7 @@ fn part(centre: [f64; 2], yaw: f64, x: f64, z: f64, half: [f64; 2]) -> OrientedR
 
 /// Its outline's half sides (m) for a lot of `kind` whose size draw is `unit` (0..1,
 /// [`size_unit`]), so the shell can look for room before laying it: a school not `deep` has no
-/// playing field behind it.
+/// playing field behind it, a hospital no garden.
 pub fn half_of(kind: Kind, car: bool, deep: bool, unit: f64) -> [f64; 2] {
     match kind {
         Kind::Shops if car => [34.0 + 12.0 * unit, 36.0],
@@ -129,6 +144,8 @@ pub fn half_of(kind: Kind, car: bool, deep: bool, unit: f64) -> [f64; 2] {
         Kind::School => [40.0, 26.0],
         Kind::Church => [26.0, 24.0],
         Kind::Fuel => [20.0, 17.0],
+        Kind::Hospital if deep => [50.0, 44.0],
+        Kind::Hospital => [44.0, 28.0],
     }
 }
 
@@ -248,6 +265,42 @@ pub fn lay(kind: Kind, car: bool, deep: bool, centre: [f64; 2], yaw: f64, seed: 
                 verge_m: 1.5,
             });
         }
+        Kind::Hospital => {
+            // The drop-off's paving at the front, the wards behind it, their garden (if deep)
+            // at the back with, at some, the helicopter pad on its lawn.
+            let front = half[1] - 6.0;
+            grounds.push(Ground {
+                rect: at(0.0, front, [24.0, 6.0]),
+                surface: Surface::Concrete,
+                verge_m: 1.5,
+            });
+            let depth = if deep { 23.0 } else { 20.0 };
+            let centre = front - 8.0 - depth;
+            buildings.push(building(
+                at(0.0, centre, [40.0, depth]),
+                Design::Hospital,
+                if deep { 22.0 } else { 16.0 } + 8.0 * unit(1),
+                MATERIAL_MUD_BRICK,
+            ));
+            if deep {
+                let garden = centre - depth - 2.0;
+                let garden_half = (garden + half[1]) * 0.5;
+                let garden_at = garden - garden_half;
+                grounds.push(Ground {
+                    rect: at(0.0, garden_at, [half[0] - 2.0, garden_half]),
+                    surface: Surface::Lawn,
+                    verge_m: 2.0,
+                });
+                if unit(3) < HELIPAD_SHARE {
+                    buildings.push(building(
+                        at(half[0] - 16.0, garden_at, [11.0, 11.0]),
+                        Design::Helipad,
+                        0.5,
+                        MATERIAL_MUD_BRICK,
+                    ));
+                }
+            }
+        }
     }
     Lot {
         kind,
@@ -291,17 +344,23 @@ mod tests {
         }
     }
 
-    /// A school's field and a strip mall's car park don't lie under their buildings.
+    /// A school's field, a strip mall's car park and a hospital's forecourt and garden don't
+    /// lie under their buildings (a hospital's pad stands on its garden: skipped).
     #[test]
     fn fields_and_car_parks_keep_off_their_buildings() {
         for (kind, car) in [
             (Kind::School, true),
             (Kind::Shops, true),
             (Kind::Shops, false),
+            (Kind::Hospital, true),
         ] {
             let lot = lay(kind, car, true, [0.0, 0.0], 0.4, 3);
             for g in &lot.grounds {
-                for b in &lot.buildings {
+                for b in lot
+                    .buildings
+                    .iter()
+                    .filter(|b| b.form != Design::Helipad.form())
+                {
                     assert!(!overlaps(&g.rect, &b.footprint, -0.5), "{kind:?}");
                 }
             }
@@ -312,7 +371,7 @@ mod tests {
     #[test]
     fn districts_lay_a_few_lots_at_about_the_shares() {
         let n = 20_000;
-        let mut counts = [0usize; 4];
+        let mut counts = [0usize; Kind::ALL.len()];
         for seed in 0..n {
             let kinds = chosen(seed * 7919 + 13);
             assert!(kinds.len() <= MAX_LOTS);
@@ -324,6 +383,47 @@ mod tests {
             let got = counts[i] as f64 / f64::from(n);
             assert!((got - share).abs() < 0.03, "{:?}: {got}", Kind::ALL[i]);
         }
+    }
+
+    /// A hospital has no car park: paving only at its front, a garden behind, and a pad at
+    /// about [`HELIPAD_SHARE`] of them (on the garden, so only when deep).
+    #[test]
+    fn a_hospital_has_a_forecourt_and_a_garden_and_no_car_park() {
+        let mut pads = 0;
+        let n = 400;
+        for seed in 0..n {
+            let lot = lay(Kind::Hospital, true, true, [0.0, 0.0], 0.0, seed * 31 + 7);
+            assert!(lot.grounds.iter().all(|g| g.surface != Surface::Asphalt));
+            let paved: Vec<_> = lot
+                .grounds
+                .iter()
+                .filter(|g| g.surface == Surface::Concrete)
+                .collect();
+            assert_eq!(paved.len(), 1);
+            // The paving lies in the lot's front fifth, toward the street (+z).
+            assert!(paved[0].rect.centre[1] > lot.outline.half[1] * 0.6);
+            assert!(lot.grounds.iter().any(|g| g.surface == Surface::Lawn));
+            let hospital = lot
+                .buildings
+                .iter()
+                .find(|b| b.form == Design::Hospital.form())
+                .expect("the wards");
+            assert!(hospital.height_m >= 22.0);
+            pads += lot
+                .buildings
+                .iter()
+                .filter(|b| b.form == Design::Helipad.form())
+                .count();
+            let shallow = lay(Kind::Hospital, true, false, [0.0, 0.0], 0.0, seed * 31 + 7);
+            assert!(
+                shallow
+                    .buildings
+                    .iter()
+                    .all(|b| b.form != Design::Helipad.form())
+            );
+        }
+        let share = pads as f64 / f64::from(n);
+        assert!((share - HELIPAD_SHARE).abs() < 0.08, "{share}");
     }
 
     /// Strip malls in Houston, Sydney and Toronto; parades in London and Paris.

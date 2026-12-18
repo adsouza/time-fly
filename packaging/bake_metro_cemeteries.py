@@ -21,17 +21,24 @@ the windows of `bake_metro_grounds.py`.
 - **building_uses.bin** names the surveyed buildings (the numbered `modern-buildings` packs'
   rows, `data/buildings/modern/index.json`) that stand in a cemetery or a park: a small one in a
   cemetery is a tomb (kind 1), anything else there or in a large park a park building (kind 2).
+  With `--hospitals` and `--helipads` (caches of Overture land use class `hospital` and
+  infrastructure class `helipad`/`heliport`, fetched as the cemeteries are), every building or
+  part in a hospital's grounds is a hospital building (kind 3), and one whose footprint holds a
+  mapped helipad a hospital building with a pad on its roof (kind 4). A cemetery's use wins over
+  a hospital's, a hospital's over a park's.
   A row is found by its centre exactly as the pack holds it. Layout (little-endian):
   `b"TBU1"`, `u32` count, then the zstd-compressed rows sorted by latitude then longitude, 9
   bytes each: `i32` latitude and `i32` longitude (1e-7 degree), `u8` the kind.
 
-    uv run --script packaging/bake_metro_cemeteries.py data/buildings/modern CACHE_DIR PACKS_DIR
+    uv run --script packaging/bake_metro_cemeteries.py data/buildings/modern CACHE_DIR PACKS_DIR \
+        --hospitals HOSPITAL_CACHE --helipads HELIPAD_CACHE
 
 `PACKS_DIR` holds the pinned `modern-buildings/N.ohb` packs (`fetch_modern.py`). The map data is
 © OpenStreetMap contributors (ODbL 1.0), via Overture Maps.
 """
 
 import argparse
+import json
 from concurrent.futures import ThreadPoolExecutor
 import math
 from pathlib import Path
@@ -67,7 +74,11 @@ PIECE_SHARE = 0.03
 INSIDE = 0.9
 TGR_KIND = 4
 # Building uses.
-TOMB, PARK_HOUSE = 1, 2
+TOMB, PARK_HOUSE, HOSPITAL, HOSPITAL_HELIPAD = 1, 2, 3, 4
+# Which use wins where areas overlap: a cemetery's, then a hospital's, then a park's.
+RANK = {TOMB: 0, PARK_HOUSE: 2, HOSPITAL: 1, HOSPITAL_HELIPAD: 1}
+HOSPITAL_CLASSES = {("land_use", "hospital"): 7}
+HELIPAD_CLASSES = {("infrastructure", "helipad"): 8, ("infrastructure", "heliport"): 9}
 # A cemetery building up to this footprint (m²) is a tomb (Green-Wood's mausoleums: median 59);
 # a larger one (a chapel, a gatehouse, a crematory, the sheds) a park building.
 MAX_TOMB_M2 = 300.0
@@ -87,8 +98,9 @@ PART = 1 << 15
 @traced
 def unpack_pack(data):
     """The rows of one `TMB2` pack as arrays: latitude and longitude (1e-7 degree), half length
-    and half width (dm), base (dm, its high bit a part's) and top (dm), each frame's deltas
-    summed as the game does (`timefly_settlement::survey::modern`)."""
+    and half width (dm), base (dm, its high bit a part's), top (dm) and bearing (tenths of a
+    degree clockwise from north, along the half length), each frame's deltas summed as the game
+    does (`timefly_settlement::survey::modern`)."""
     assert data[:4] == b"TMB2", "not a TMB2 pack"
     frames = struct.unpack_from("<I", data, 4)[0]
     lengths = struct.unpack_from(f"<{frames}I", data, 8)
@@ -103,8 +115,8 @@ def unpack_pack(data):
         xy = np.cumsum(rows[:, :8].copy().view("<i4").astype(np.int64), axis=0)
         xy = (xy + (1 << 31)) % (1 << 32) - (1 << 31)
         words = rows[:, 8:].copy().view("<u2")
-        out.append(np.column_stack([xy[:, 1], xy[:, 0], words[:, 0], words[:, 1], words[:, 4], words[:, 3]]))
-    return np.concatenate(out) if out else np.zeros((0, 6), np.int64)
+        out.append(np.column_stack([xy[:, 1], xy[:, 0], words[:, 0], words[:, 1], words[:, 4], words[:, 3], words[:, 2]]))
+    return np.concatenate(out) if out else np.zeros((0, 7), np.int64)
 
 
 @traced
@@ -218,13 +230,39 @@ def areas(cache):
 
 
 @traced
-def building_uses(polygons, packs):
-    """The uses `(lat_e7, lon_e7, kind)` of the pack rows standing in a cemetery or a large park.
-    A "park" as built up as a town (a housing estate, a campus or a whole quarter mapped as
-    one, the Presidio) keeps its buildings as they are."""
+def footprint(lat_e7, lon_e7, hl, hs, bearing):
+    """A pack row's footprint as a lon/lat polygon."""
+    lat, lon = lat_e7 * 1e-7, lon_e7 * 1e-7
+    sx = METRES * math.cos(math.radians(lat))
+    b = math.radians(bearing * 0.1)
+    # Along the half length: clockwise from north, so east sin b, north cos b.
+    axis = (math.sin(b) * hl * 0.1, math.cos(b) * hl * 0.1)
+    across = (math.cos(b) * hs * 0.1, -math.sin(b) * hs * 0.1)
+    corners = [
+        (lon + (i * axis[0] + j * across[0]) / sx, lat + (i * axis[1] + j * across[1]) / METRES)
+        for i, j in [(-1, -1), (1, -1), (1, 1), (-1, 1)]
+    ]
+    return shapely.Polygon(corners)
+
+
+@traced
+def helipad_points(cache):
+    """Every cached helipad's and heliport's centre (lon/lat): a pad is often mapped as a point."""
+    found = {}
+    for path in sorted(cache.glob("*.json")):
+        found.update(json.loads(path.read_text()))
+    return [shapely.from_wkb(bytes.fromhex(wkb)).centroid for _, wkb in (found[g] for g in sorted(found))]
+
+
+@traced
+def building_uses(polygons, packs, hospitals=(), helipads=()):
+    """The uses `(lat_e7, lon_e7, kind)` of the pack rows standing in a cemetery, a hospital's
+    grounds or a large park. A "park" as built up as a town (a housing estate, a campus or a
+    whole quarter mapped as one, the Presidio) keeps its buildings as they are."""
     cemeteries = [p for k, p in polygons if k in (CEMETERY, GRAVE_YARD)]
     parks = [p for k, p in polygons if k == PARK and area_m2(p) >= MIN_PARK_M2]
-    trees = [shapely.STRtree(cemeteries), shapely.STRtree(parks)]
+    trees = [shapely.STRtree(cemeteries), shapely.STRtree(parks), shapely.STRtree(list(hospitals))]
+    pads = shapely.STRtree(list(helipads))
     found = []
     built = np.zeros(len(parks))
     for path in sorted(packs.glob("*.ohb"), key=lambda p: int(p.stem)):
@@ -233,25 +271,34 @@ def building_uses(polygons, packs):
         in_cemetery = set(trees[0].query(points, predicate="within")[0].tolist())
         row, park = trees[1].query(points, predicate="within")
         in_park = dict(zip(row.tolist(), park.tolist()))
-        for i in in_cemetery | set(in_park):
-            lat, lon, hl, hs, base, _ = (int(v) for v in rows[i])
-            if base & PART:
+        in_hospital = set(trees[2].query(points, predicate="within")[0].tolist()) if hospitals else set()
+        for i in in_cemetery | set(in_park) | in_hospital:
+            lat, lon, hl, hs, base, _, bearing = (int(v) for v in rows[i])
+            part = bool(base & PART)
+            if part and i not in in_hospital:
                 continue
             area = 4 * hl * hs * 0.01
-            if i in in_park:
+            if i in in_park and not part:
                 built[in_park[i]] += area
-            found.append((lat, lon, area, i in in_cemetery, in_park.get(i)))
-    shares = built / np.array([area_m2(p) for p in parks])
+            pad = False
+            if i in in_hospital and not part and len(helipads):
+                pad = bool(len(pads.query(footprint(lat, lon, hl, hs, bearing), predicate="contains")))
+            found.append((lat, lon, area, part, i in in_cemetery, i in in_hospital, pad, in_park.get(i)))
+    shares = built / np.array([area_m2(p) for p in parks]) if parks else np.zeros(0)
     print(f"{int((shares > MAX_PARK_BUILT).sum())} of {len(parks)} parks too built up", flush=True)
     uses = {}
-    for lat, lon, area, cemetery, park in found:
-        if cemetery:
+    for lat, lon, area, part, cemetery, hospital, pad, park in found:
+        if cemetery and not part:
             kind = TOMB if area <= MAX_TOMB_M2 else PARK_HOUSE
-        elif area <= MAX_PARK_HOUSE_M2 and shares[park] <= MAX_PARK_BUILT:
+        elif hospital:
+            kind = HOSPITAL_HELIPAD if pad else HOSPITAL
+        elif park is not None and area <= MAX_PARK_HOUSE_M2 and shares[park] <= MAX_PARK_BUILT:
             kind = PARK_HOUSE
         else:
             continue
-        uses[(lat, lon)] = min(kind, uses.get((lat, lon), kind))
+        held = uses.get((lat, lon))
+        if held is None or RANK[kind] < RANK[held] or (RANK[kind] == RANK[held] and kind > held):
+            uses[(lat, lon)] = kind
     return sorted((lat, lon, k) for (lat, lon), k in uses.items())
 
 
@@ -267,6 +314,8 @@ def main():
     parser.add_argument("out_dir", type=Path)
     parser.add_argument("cache", type=Path)
     parser.add_argument("packs", type=Path)
+    parser.add_argument("--hospitals", type=Path, help="cache of Overture land use class hospital")
+    parser.add_argument("--helipads", type=Path, help="cache of Overture infrastructure helipad/heliport")
     args = parser.parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
     polygons = areas(args.cache)
@@ -275,10 +324,16 @@ def main():
     data = grounds.encode(rows)
     (args.out_dir / "cemeteries.bin").write_bytes(data)
     print(f"{sum(k != PARK for k, _ in polygons)} cemeteries, {len(rows)} rectangles, {len(data):,} bytes")
-    uses = building_uses(polygons, args.packs)
+    hospitals = []
+    if args.hospitals:
+        grounds.CLASSES = HOSPITAL_CLASSES
+        hospitals = [p for _, p in areas(args.hospitals)]
+        print(f"{len(hospitals)} hospital grounds", flush=True)
+    helipads = helipad_points(args.helipads) if args.helipads else []
+    uses = building_uses(polygons, args.packs, hospitals, helipads)
     data = encode_uses(uses)
     (args.out_dir / "building_uses.bin").write_bytes(data)
-    counts = {k: sum(1 for *_, kind in uses if kind == k) for k in (TOMB, PARK_HOUSE)}
+    counts = {k: sum(1 for *_, kind in uses if kind == k) for k in (TOMB, PARK_HOUSE, HOSPITAL, HOSPITAL_HELIPAD)}
     print(f"{len(uses)} building uses {counts}, {len(data):,} bytes")
 
 
