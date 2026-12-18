@@ -1546,7 +1546,7 @@ mod tests {
                 (35.234, 31.778),
                 26.,
                 true,
-                "Province of Judaea · Roman occupation since 6",
+                "Province of Judaea · Roman occupation since 63 BCE (Parthian since 40 BCE)",
             ),
             (
                 (29.92, 31.2),

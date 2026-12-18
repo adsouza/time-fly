@@ -233,6 +233,67 @@ const EGYPT: &[[f64; 2]] = &[
     [24.7, 22.0],
 ];
 
+/// Syria, Lebanon, Palestine, Jordan and Iraq below the Kurdish hills, the
+/// Arab caliphates' lands outside Arabia.
+const LEVANT_IRAQ: &[[f64; 2]] = &[
+    [34.2, 31.32],
+    [35.1, 33.1],
+    [35.6, 34.5],
+    [35.9, 35.5],
+    [35.8, 36.3],
+    [36.6, 36.8],
+    [38.0, 36.8],
+    [40.0, 36.9],
+    [41.5, 36.6],
+    [42.5, 36.4],
+    [43.3, 36.2],
+    [44.0, 35.4],
+    [45.3, 34.3],
+    [46.2, 33.3],
+    [47.5, 32.3],
+    [48.0, 31.0],
+    [48.6, 29.95],
+    [47.7, 29.3],
+    [46.5, 29.1],
+    [42.0, 31.5],
+    [39.0, 32.0],
+    [37.5, 30.5],
+    [35.0, 29.5],
+    [34.9, 29.5],
+];
+
+/// The Maghreb from Cyrenaica to the Atlantic, north of the Sahara.
+const MAGHREB: &[[f64; 2]] = &[
+    [-13.2, 27.7],
+    [-9.8, 29.6],
+    [-9.6, 30.4],
+    [-9.8, 31.4],
+    [-8.5, 33.3],
+    [-6.8, 34.1],
+    [-5.9, 35.8],
+    [-5.3, 35.9],
+    [-2.2, 35.1],
+    [1.0, 36.5],
+    [3.0, 36.9],
+    [8.6, 36.95],
+    [10.3, 37.3],
+    [11.1, 36.9],
+    [10.3, 34.3],
+    [11.2, 33.2],
+    [13.2, 32.9],
+    [15.3, 32.3],
+    [19.9, 30.9],
+    [20.1, 32.2],
+    [22.5, 32.8],
+    [25.0, 31.7],
+    [25.0, 29.0],
+    [16.0, 29.0],
+    [10.0, 30.0],
+    [3.0, 30.0],
+    [-2.0, 29.5],
+    [-8.7, 27.7],
+];
+
 /// The Iranian plateau.
 const IRAN: &[[f64; 2]] = &[
     [44.0, 39.5],
@@ -360,6 +421,21 @@ const HOMELANDS: &[Homeland] = &[
     home("Umayyad", ALWAYS, ARABIA),
     home("Abbasid", ALWAYS, ARABIA),
     home("Fatimid", ALWAYS, &IFRIQIYA),
+    // The caliphates' states became their people's own where the people
+    // took their language and faith (Tony, 17 December 2026): Syria, Iraq,
+    // Egypt and the Maghreb.
+    home("Rashidun", ALWAYS, LEVANT_IRAQ),
+    home("Rashidun", ALWAYS, EGYPT),
+    home("Rashidun", ALWAYS, MAGHREB),
+    home("Umayyad", ALWAYS, LEVANT_IRAQ),
+    home("Umayyad", ALWAYS, EGYPT),
+    home("Umayyad", ALWAYS, MAGHREB),
+    home("Abbasid", ALWAYS, LEVANT_IRAQ),
+    home("Abbasid", ALWAYS, EGYPT),
+    home("Abbasid", ALWAYS, MAGHREB),
+    home("Fatimid", ALWAYS, LEVANT_IRAQ),
+    home("Fatimid", ALWAYS, EGYPT),
+    home("Fatimid", ALWAYS, MAGHREB),
     home("Mongol", ALWAYS, &MONGOLIA),
     // The Yuan from Kublai's proclamation of 1271; the Mongol conquest of
     // the north before it reads occupation.
@@ -453,7 +529,7 @@ const STATE_WORDS: &[&str] = &[
 /// The empire's own name goes, and so does another baked empire's where the
 /// survey's border and Cliopatria's disagree (the survey's Parthians hold
 /// Babylon a century before Cliopatria's).
-fn names_empire(label: &str) -> bool {
+pub(super) fn names_empire(label: &str) -> bool {
     let (_, empires) = &*EMPIRES;
     !label.starts_with("Holy Roman")
         && empires.iter().any(|e| {
@@ -510,9 +586,12 @@ mod tests {
 
     #[test]
     fn conquered_lands_read_their_empire_and_homelands_do_not() {
-        // Jerusalem under Rome, then the Rashidun, Umayyad and Ottoman.
+        // Jerusalem under Rome and the Ottomans; the Umayyad caliphate's
+        // state became its people's own.
         assert_eq!(who(35.23, 31.78, 100.), Some("Roman"));
-        assert_eq!(who(35.23, 31.78, 700.), Some("Umayyad"));
+        assert_eq!(who(35.23, 31.78, 700.), None);
+        // Isfahan under the Umayyads stays occupation.
+        assert_eq!(who(51.67, 32.65, 700.), Some("Umayyad"));
         assert_eq!(who(35.23, 31.78, 1700.), Some("Ottoman"));
         // Rome itself, Mecca, Cusco and Tenochtitlan are homelands.
         assert_eq!(who(12.48, 41.89, 100.), None);
