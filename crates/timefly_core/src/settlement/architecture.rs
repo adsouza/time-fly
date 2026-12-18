@@ -94,6 +94,7 @@ designs!(
     ParkHouse,
     Helipad,
     Hospital,
+    WardHospital,
 );
 
 impl Design {

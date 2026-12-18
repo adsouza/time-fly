@@ -401,6 +401,33 @@ fn civic(design: Design, b: &mut Builder) {
             b.openings = Openings::None;
             b.block([0., 0.14, 0.46], [0.26, 0.025, 0.08], Roof);
         }
+        WardHospital => {
+            // A pavilion-plan hospital of the late 19th and early 20th centuries (`fabric`):
+            // ranges of brick wards round a lawn court, under hipped roofs: the front range
+            // (+z) with its entrance tower in the middle, a wing down each side, the back range.
+            // The ranges overlap where they meet, so no two share an edge.
+            b.openings = Openings::Windows;
+            let range = |b: &mut Builder, [x, z]: [f32; 2], [w, d]: [f32; 2], h: f32| {
+                b.block([x, 0., z], [w, h, d], Wall);
+                // The ridge runs along the range.
+                let ridge = if w >= d { [w - d, 0.02] } else { [0.02, d - w] };
+                let mut roof = Builder::default();
+                roof.hip([w, d], ridge, h - 0.01, h + 0.11, Roof);
+                b.append(roof, x, z);
+            };
+            range(b, [0., 0.37], [1., 0.22], 0.42);
+            range(b, [-0.42, -0.03], [0.14, 0.66], 0.4);
+            range(b, [0.42, -0.03], [0.14, 0.66], 0.4);
+            range(b, [0., -0.41], [0.72, 0.18], 0.4);
+            // The entrance tower, slender, rises well clear of the ranges' roofs (renders,
+            // 2026-12-18: wider and at the ranges' height it read as a bump).
+            b.openings = Openings::Door;
+            b.block([0., 0., 0.44], [0.1, 0.86, 0.1], Wall);
+            b.openings = Openings::None;
+            let mut cap = Builder::default();
+            cap.hip([0.12, 0.12], [0.01, 0.01], 0.85, 1., Roof);
+            b.append(cap, 0., 0.44);
+        }
         FuelStation => {
             // The canopy on its posts over the pumps, the kiosk behind: an open form
             // (`open_solids`), so the fly passes under the canopy.
@@ -434,9 +461,8 @@ pub fn mesh(design: Design) -> Mesh {
     let mut b = Builder::default();
     match design {
         Brownstone => return super::brownstone(false),
-        StripMall | School | Chapel | FuelStation | Mausoleum | ParkHouse | Helipad | Hospital => {
-            civic(design, &mut b)
-        }
+        StripMall | School | Chapel | FuelStation | Mausoleum | ParkHouse | Helipad | Hospital
+        | WardHospital => civic(design, &mut b),
         Factory => {
             // Three northlight roof bays above a brick production hall. Each sloping
             // roof is a closed wedge, with a steep clerestory face along its high edge.

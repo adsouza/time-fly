@@ -69,6 +69,7 @@ fn full(style: Style) -> District {
         carthage: false,
         atlas: None,
         play: None,
+        hospital: None,
     }
 }
 
@@ -1176,4 +1177,121 @@ fn dense_districts_pack_painted_walk_ups_on_small_blocks() {
             .all(|m| m.material == MATERIAL_BAKED_BRICK)
     );
     assert!(longest(&terraces) > 110.0, "{}", longest(&terraces));
+}
+
+/// A central district with a square gives its middle block to it: paved, no lawn, every house
+/// off it, the district's houses round it (Tony, 2026-12-18, "town-centre squares").
+#[test]
+fn a_central_districts_square_takes_its_middle_block() {
+    use crate::settlement::city::playgrounds::{Era, PARK_CLEAR_M, overlaps};
+    let mut squares = 0;
+    for style in [Style::Modern, Style::Metro, Style::Grid] {
+        for seed in 0..8 {
+            let d = District {
+                play: Some(Era::Plaza),
+                core: 230,
+                ..full(style)
+            };
+            let l = layout(d, &site(style, d, 300 + seed));
+            let Some(p) = l.playgrounds.first() else {
+                continue;
+            };
+            squares += 1;
+            assert_eq!(p.era, Era::Plaza);
+            assert_eq!(p.lawn_m, 0.0);
+            assert!(p.park.half[0].min(p.park.half[1]) * 2.0 >= SQUARE_MIN_M);
+            // Near the district's middle.
+            assert!(p.park.centre[0].hypot(p.park.centre[1]) < 0.3 * d.side_m());
+            for b in &l.buildings {
+                assert!(
+                    !overlaps(&p.park, &b.footprint, PARK_CLEAR_M - 0.05),
+                    "{style:?} {seed}: a house in the square"
+                );
+            }
+            assert!(l.buildings.len() > 50, "{style:?} {seed}");
+        }
+    }
+    assert!(squares >= 18, "{squares} of 24");
+}
+
+/// Squares from 1880, only in a Modern, Metro or Grid city's central districts, at about
+/// their share; hospitals in any of their districts from 1880, brick wards until 1960.
+#[test]
+fn squares_and_hospitals_by_style_year_and_core() {
+    let n = 4_000u32;
+    let share = |f: &dyn Fn(u32) -> bool| {
+        (0..n).filter(|&s| f(s * 7_919 + 3)).count() as f64 / f64::from(n)
+    };
+    let got = share(&|s| square(Style::Modern, 1950.0, 230, s));
+    assert!((got - SQUARE_SHARE).abs() < 0.03, "{got}");
+    assert_eq!(share(&|s| square(Style::Modern, 1950.0, 100, s)), 0.0);
+    assert_eq!(share(&|s| square(Style::Modern, 1857.0, 230, s)), 0.0);
+    assert_eq!(share(&|s| square(Style::Medieval, 1950.0, 230, s)), 0.0);
+    let got = share(&|s| hospital(Style::Metro, 1991.0, s).is_some());
+    assert!((got - HOSPITAL_SHARE).abs() < 0.015, "{got}");
+    assert_eq!(share(&|s| hospital(Style::Wards, 1950.0, s).is_some()), 0.0);
+    assert_eq!(
+        share(&|s| hospital(Style::Modern, 1857.0, s).is_some()),
+        0.0
+    );
+    let design = |year| (0..n).find_map(|s| hospital(Style::Grid, year, s));
+    assert_eq!(design(1950.0), Some(Design::WardHospital));
+    assert_eq!(design(1991.0), Some(Design::Hospital));
+}
+
+/// A district with a hospital gives it a whole block on built ground: no house overlaps it,
+/// and the district's houses stand round it.
+#[test]
+fn a_districts_hospital_takes_a_whole_block() {
+    use crate::settlement::city::playgrounds::overlaps;
+    let mut laid = 0;
+    for style in [Style::Modern, Style::Metro, Style::Grid] {
+        for (seed, design) in
+            (0..8).zip([Design::Hospital, Design::WardHospital].into_iter().cycle())
+        {
+            let d = District {
+                hospital: Some(design),
+                ..full(style)
+            };
+            let l = layout(d, &site(style, d, 500 + seed));
+            let hospitals: Vec<_> = l
+                .buildings
+                .iter()
+                .filter(|b| b.form == design.form())
+                .collect();
+            assert!(hospitals.len() <= 1);
+            let Some(h) = hospitals.first() else {
+                continue;
+            };
+            laid += 1;
+            assert!(h.footprint.half[0] * 2.0 >= HOSPITAL_MIN_M[0] - 1e-9);
+            assert!(h.footprint.half[0] * 2.0 <= HOSPITAL_MAX_M[0] + 1e-9);
+            for b in l.buildings.iter().filter(|b| b.form != design.form()) {
+                assert!(
+                    !overlaps(&h.footprint, &b.footprint, -0.05),
+                    "{style:?} {seed}: a house in the hospital"
+                );
+            }
+            assert!(l.buildings.len() > 50);
+            // A ward hospital's court is lawn, inside its footprint; a modern one has none.
+            let courts: Vec<_> = l
+                .grounds
+                .iter()
+                .filter(|g| g.surface == Surface::Lawn)
+                .collect();
+            if design == Design::WardHospital {
+                assert_eq!(courts.len(), 1);
+                assert!(
+                    courts[0]
+                        .rect
+                        .corners()
+                        .iter()
+                        .all(|p| h.footprint.contains(p[0], p[1], 1e-6))
+                );
+            } else {
+                assert!(courts.is_empty());
+            }
+        }
+    }
+    assert!(laid >= 18, "{laid} of 24");
 }

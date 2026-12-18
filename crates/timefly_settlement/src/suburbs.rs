@@ -778,6 +778,7 @@ mod tests {
             carthage: false,
             atlas: None,
             play,
+            hospital: None,
         };
         let site = Site {
             origin: SiteOrigin::Fabric(d),

@@ -4022,6 +4022,7 @@ fn garden_suburbs_keep_a_few_yard_trees_and_no_wild_cover() {
         carthage: false,
         atlas: None,
         play: None,
+        hospital: None,
     };
     let basis = g.spec.frame().basis();
     let count = |lanes: Surface| {
@@ -4726,6 +4727,7 @@ fn a_bazaar_citys_districts_raise_their_own_temples_alone() {
         carthage: false,
         atlas: None,
         play: None,
+        hospital: None,
     };
     let mut site = a_site(Tier::Town, 5, 0, false);
     site.style = Style::TempleTown;
@@ -4783,6 +4785,7 @@ fn a_ringed_citys_temple_district_alone_raises_the_vimana_and_gopuram() {
         carthage: false,
         atlas: None,
         play: None,
+        hospital: None,
     };
     let mut site = a_site(Tier::Town, 5, 0, false);
     site.style = Style::TempleTown;
