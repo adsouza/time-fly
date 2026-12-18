@@ -40,7 +40,7 @@ impl AssetLoader for Loader {
         timefly_settlement::survey::Pack::parse_named(&bytes, &context.path().to_string()).map(Pack)
     }
     fn extensions(&self) -> &[&str] {
-        &["ohb", "rds"]
+        &["ohb", "rds", "sds"]
     }
 }
 
@@ -130,8 +130,11 @@ fn pack_path(layer: Layer, bundle: usize) -> String {
     } else {
         ""
     };
-    let extension = if layer.is_road() { "rds" } else { "ohb" };
-    format!("{prefix}{}/{bundle}.{extension}", layer.directory())
+    format!(
+        "{prefix}{}/{bundle}.{}",
+        layer.directory(),
+        layer.extension()
+    )
 }
 
 /// The frames of `pack` a tile reads: every frame covering the tile for roads and mapped
@@ -143,7 +146,7 @@ fn take_frames(
     pack: &timefly_settlement::survey::Pack,
     at: (f64, f64, f64, f64),
 ) {
-    if layer.is_road() || matches!(layer, Layer::ModernBuildings | Layer::OsmBuildings) {
+    if layer.covering() {
         take_covering(inputs, layer, pack, at);
     } else if let Some(frame) = pack.0.get(i % FRAMES_PER_PACK) {
         inputs.frames.push((layer, frame.clone()));

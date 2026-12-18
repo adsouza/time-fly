@@ -104,6 +104,8 @@ pub struct Frame {
     index: usize,
     roads: CachedRows<crate::roads::Road>,
     modern: CachedRows<modern::Wing>,
+    streets:
+        std::sync::OnceLock<io::Result<timefly_core::settlement::city::street_detail::FrameDetail>>,
     compressed: Vec<u8>,
     decoded: CachedRows<Row>,
 }
@@ -134,6 +136,18 @@ impl Frame {
             .get_or_init(|| crate::roads::decode(&self.inflate()?))
             .as_deref()
     }
+    /// A street pack frame's detail ([`Layer::ModernStreets`]).
+    pub fn street_detail(
+        &self,
+    ) -> Result<&timefly_core::settlement::city::street_detail::FrameDetail, &io::Error> {
+        self.streets
+            .get_or_init(|| {
+                timefly_core::settlement::city::street_detail::decode_frame(&self.inflate()?)
+                    .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))
+            })
+            .as_ref()
+    }
+
     fn inflate(&self) -> io::Result<Vec<u8>> {
         let mut bytes = Vec::new();
         ruzstd::decoding::StreamingDecoder::new(&self.compressed[..])
@@ -217,6 +231,7 @@ impl Pack {
                 decoded: default(),
                 roads: default(),
                 modern: default(),
+                streets: default(),
             }));
         }
         if !data.is_empty() {
@@ -240,6 +255,9 @@ pub enum Layer {
     HistoricalRoads,
     ModernRoads,
     ModernBuildings,
+    /// The present-day streets' close detail, one pack per [`Self::ModernRoads`] pack, frame for
+    /// frame ([`timefly_core::settlement::city::street_detail`]).
+    ModernStreets,
 }
 impl Layer {
     pub fn is_road(self) -> bool {
@@ -248,10 +266,29 @@ impl Layer {
             Self::HistoricalRoads | Self::ModernRoads | Self::OsmRoads
         )
     }
+    /// Whether a tile reads every frame of the layer's packs that covers it (by the frames'
+    /// bounds), not one numbered frame.
+    pub fn covering(self) -> bool {
+        self.is_road()
+            || matches!(
+                self,
+                Self::ModernBuildings | Self::OsmBuildings | Self::ModernStreets
+            )
+    }
+    /// The extension of the layer's pack files.
+    pub fn extension(self) -> &'static str {
+        match self {
+            Self::ModernStreets => "sds",
+            _ if self.is_road() => "rds",
+            _ => "ohb",
+        }
+    }
     pub fn web_prefix(self) -> &'static str {
         match self {
             Self::OsmBuildings | Self::OsmRoads => "osm://",
-            Self::ModernBuildings | Self::ModernRoads | Self::ModernPiers => "modern://",
+            Self::ModernBuildings | Self::ModernRoads | Self::ModernPiers | Self::ModernStreets => {
+                "modern://"
+            }
             Self::Buildings | Self::Industry | Self::HistoricalRoads => "ohm://",
         }
     }
@@ -264,6 +301,7 @@ impl Layer {
             Self::OsmRoads => "osm-roads",
             Self::ModernBuildings => "modern-buildings",
             Self::ModernRoads => "modern-roads",
+            Self::ModernStreets => "modern-streets",
             Self::HistoricalRoads => "historical-roads",
         }
     }
@@ -325,10 +363,12 @@ pub fn needed(source: &SettlementSource, key: SettlementTileKey) -> Vec<(Layer, 
             .into_iter()
             .map(|id| (Layer::HistoricalRoads, id * FRAMES_PER_PACK)),
     );
+    let modern_roads =
+        timefly_core::settlement::city::survey::nearby_modern_road_frames(lat, lon, dy, year);
     frames.extend(
-        timefly_core::settlement::city::survey::nearby_modern_road_frames(lat, lon, dy, year)
-            .into_iter()
-            .map(|id| (Layer::ModernRoads, id * FRAMES_PER_PACK)),
+        modern_roads
+            .iter()
+            .map(|&id| (Layer::ModernRoads, id * FRAMES_PER_PACK)),
     );
     frames.extend(
         timefly_core::settlement::city::survey::nearby_industry_frames(lat, lon, dy, year)
@@ -347,6 +387,15 @@ pub fn needed(source: &SettlementSource, key: SettlementTileKey) -> Vec<(Layer, 
             .into_iter()
             .map(|id| (Layer::ModernBuildings, id * FRAMES_PER_PACK)),
     );
+    // The street detail pairs the street packs one for one; it is read before any street, so
+    // each street finds its tagged sides.
+    if source.grid.spec.snapshot.year() == timefly_core::deep_time::CalendarYear::PRESENT {
+        frames.extend(
+            modern_roads
+                .into_iter()
+                .map(|id| (Layer::ModernStreets, id * FRAMES_PER_PACK)),
+        );
+    }
     frames
 }
 
@@ -496,6 +545,16 @@ impl Inputs {
             return;
         };
         let (layer, frame) = (*layer, frame.clone());
+        if layer == Layer::ModernStreets {
+            match frame.street_detail() {
+                Ok(detail) => self
+                    .roads
+                    .add_street_detail(&source.grid.spec.frame().basis(), detail),
+                Err(error) => self.failures.push(frame.failure(error)),
+            }
+            self.frames.pop();
+            return;
+        }
         if matches!(layer, Layer::OsmBuildings | Layer::OsmRoads) && self.prior.is_none() {
             self.prior = Some(survey.ground.clone());
         }

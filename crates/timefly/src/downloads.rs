@@ -43,7 +43,9 @@ static OSM_PACKS: LazyLock<Index> = LazyLock::new(|| {
 fn asset_url(name: &str) -> String {
     let base = match name.split_once('/').map(|(layer, _)| layer) {
         Some("osm-roads" | "osm-buildings") => crate::osm_assets(),
-        Some("modern-buildings" | "modern-roads" | "modern-piers") => crate::modern_assets(),
+        Some("modern-buildings" | "modern-roads" | "modern-piers" | "modern-streets") => {
+            crate::modern_assets()
+        }
         Some("historical-roads" | "ohm-buildings" | "ohm-industry" | "ohm-political") => {
             crate::ohm_assets()
         }

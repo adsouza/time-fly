@@ -1,14 +1,14 @@
 # Modern surveys
 
-[Time Fly Data](https://github.com/adsouza/time-fly-data/tree/b18de6c903f5446d1e429b2b71b71d7e4d29fa2d/sources/modern) distributes the [buildings](../buildings/modern/), [streets](../roads/modern/) and [piers](../README.md#modern-waterfront-piers) for the present-day survey. The game keeps the spatial indexes and the road coverage mask locally. [revision.txt](revision.txt) selects one immutable data commit for the three layers, independent of [dated OSM](../osm/history/) and [OpenHistoricalMap](../historical/). [packs.json](packs.json) lists the byte count and SHA-256 digest of each pack.
+[Time Fly Data](https://github.com/adsouza/time-fly-data/tree/02dd713d8bceba612b672e6f086a431cc3129a83/sources/modern) distributes the [buildings](../buildings/modern/), [streets](../roads/modern/), [street detail](../roads/modern/README.md#street-detail) and [piers](../README.md#modern-waterfront-piers) for the present-day survey. The game keeps the spatial indexes and the road coverage mask locally. [revision.txt](revision.txt) selects one immutable data commit for the four layers, independent of [dated OSM](../osm/history/) and [OpenHistoricalMap](../historical/). [packs.json](packs.json) lists the byte count and SHA-256 digest of each pack.
 
 The 1,085 street and building windows comprise 109 [surveyed-city](../../docs/testing/metros/README.md) windows, 116 [additional districts](../buildings/modern/districts.json), 682 [model surveys](../buildings/modern/README.md#model-coverage), 130 [travel surveys](../buildings/modern/travel.json), [six natural site surveys](../buildings/modern/natural.json) 11 [neighbourhood surveys](../buildings/modern/neighbourhoods.json) and 31 [city gap surveys](../buildings/modern/city-gaps.json). These additional squares each span 10 km × 10 km except for Cozumel at 14 km × 14 km. The pier survey retains the surveyed-city, district and port boundaries. Travel and natural site coverage adds 68.79 MB to the [previous collection](https://github.com/adsouza/time-fly-data/pull/6), bringing the total to 822.78 MB. The 11 neighbourhood surveys add 9.40 MB more, for 832.18 MB. The 31 city gap surveys add 33.95 MB, for 866.13 MB. The [storage table](../README.md#survey-storage) gives the full size of each collection.
 
-The browser requests nearby geometry from that commit. Desktop builds use installed files first, then the verified cache, then the same commit when online. The full Linux package includes every pack. The slim package includes piers and downloads nearby streets and buildings on demand. It keeps the verified packs for offline use. Areas you have never visited may lack surveyed streets and buildings when offline.
+The browser requests nearby geometry from that commit. Desktop builds use installed files first, then the verified cache, then the same commit when online. The full Linux package includes every pack. The slim package includes piers and downloads nearby streets, street detail and buildings on demand. It keeps the verified packs for offline use. Areas you have never visited may lack surveyed streets and buildings when offline.
 
 ## Offline use and testing
 
-Run these commands from the game checkout. The fetch requires Git and replaces the numbered modern packs after verifying all three layers. Refresh local copies when the revision changes. Preserve any unpublished local bakes before fetching.
+Run these commands from the game checkout. The fetch requires Git and replaces the numbered modern packs after verifying all four layers. Refresh local copies when the revision changes. Preserve any unpublished local bakes before fetching.
 
 ```sh
 python3 packaging/fetch_modern.py crates/timefly/assets
@@ -19,7 +19,7 @@ The [cross-layer survey tests](../README.md#survey-tests) also need OpenHistoric
 
 ## Updating the data
 
-1. Start with all three modern layers installed. Rebuild the affected layers. Fit buildings against the final street packs. Update the indexes, audits, coverage and source records in this checkout.
+1. Start with all four modern layers installed. Rebuild the affected layers. Fit buildings against the final street packs, then bake the street detail packs from them. Update the indexes, audits, coverage and source records in this checkout.
 2. Check the bundles and regenerate the manifest with `python3 packaging/fetch_modern.py crates/timefly/assets --write-pins`.
-3. Publish the numbered packs in `modern-buildings/`, `modern-roads/` and `modern-piers/` in the data repository. Include the manifest, source records and updated attribution under `sources/modern/`. Keep the revision reachable for older clients.
+3. Publish the numbered packs in `modern-buildings/`, `modern-roads/`, `modern-streets/` and `modern-piers/` in the data repository. Include the manifest, source records and updated attribution under `sources/modern/`. Keep the revision reachable for older clients.
 4. After the data PR merges, set `revision.txt` to the full published commit and update the source link above. Verify a clean fetch before shipping the game indexes and pins together.

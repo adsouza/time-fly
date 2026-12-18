@@ -202,6 +202,7 @@ mod tests {
                     .into(),
                     decoded: Default::default(),
                     roads: Default::default(),
+                    streets: Default::default(),
                     compressed: vec![],
                 })],
                 ..Default::default()

@@ -3,13 +3,17 @@
 //! what OpenStreetMap records about the streets of the present-day street packs, which the game
 //! draws at the Present stop within a few hundred metres of the camera.
 //!
-//! - **Furniture** (`data/roads/modern/street-furniture.bin`): traffic signals, marked crossings
-//!   and bus stops, each a point with its details and its country's street style ([`Style`]).
-//! - **Sides** (`data/roads/modern/street-sides.bin`): each tagged street's sidewalks and cycle
-//!   lanes, by its OSM way id, which the street packs carry ([`way_of_row`]).
+//! - **Furniture**: traffic signals, marked crossings and bus stops, each a point with its
+//!   details and its country's street style ([`Style`]).
+//! - **Sides**: each tagged street's sidewalks and cycle lanes, by its OSM way id, which the
+//!   street packs carry ([`way_of_row`]).
 //!
-//! Both come from `packaging/bake_street_detail.py`, which documents the layouts. © OpenStreetMap
-//! contributors (ODbL 1.0).
+//! Both stream with the street packs (Tony, 2026-12-18: "Stream by area", not tables loaded at
+//! start): each `modern-streets` pack pairs a `modern-roads` pack of the same number, frame for
+//! frame with the same bounds, so a tile reads the detail of exactly the streets it draws. A frame
+//! holds the sides of its road frame's ways and the furniture within its bounds (each piece in
+//! one frame only); [`decode_frame`] reads one. `packaging/bake_street_detail.py` writes them and
+//! documents the layout. © OpenStreetMap contributors (ODbL 1.0).
 //!
 //! The rules for streets the map says nothing about are here too: a city street's sidewalks
 //! ([`sidewalk_m`]), which the shell draws unless the street's tags rule them out.
@@ -20,15 +24,11 @@
 //! crossings on their approaches from [`LINES_FROM_CE`] ([`crossing_markings`]), each in its
 //! country's street style of the time ([`country_style`]).
 
-use std::io::Read;
-use std::sync::OnceLock;
-
-use super::mapped_playgrounds::in_band;
 use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::region::frame::FrameBasis;
 
-const FURNITURE_MAGIC: &[u8; 4] = b"TSF1";
-const SIDES_MAGIC: &[u8; 4] = b"TSS1";
+/// A street pack frame's payload (after its Zstandard inflate) starts with this.
+pub const FRAME_MAGIC: &[u8; 3] = b"MS1";
 const FURNITURE_BYTES: usize = 11;
 const SIDES_BYTES: usize = 10;
 
@@ -135,71 +135,72 @@ fn kind(code: u8, detail: u8) -> Option<Kind> {
     })
 }
 
-fn decompress(bytes: &[u8], magic: &[u8; 4], row: usize, what: &str) -> Result<Vec<u8>, String> {
-    let bad = |why: &str| format!("{what}: {why}");
-    if bytes.len() < 8 || &bytes[..4] != magic {
-        return Err(bad("wrong magic"));
-    }
-    let count = u32::from_le_bytes(bytes[4..8].try_into().unwrap()) as usize;
-    let mut raw = Vec::with_capacity(count * row);
-    ruzstd::decoding::StreamingDecoder::new(&bytes[8..])
-        .map_err(|e| bad(&e.to_string()))?
-        .read_to_end(&mut raw)
-        .map_err(|e| bad(&e.to_string()))?;
-    if raw.len() != count * row {
-        return Err(bad("row count disagrees with the body"));
-    }
-    Ok(raw)
+/// One street pack frame's detail: its ways' tagged sides and its furniture.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct FrameDetail {
+    pub sides: Vec<(u64, Sides)>,
+    pub furniture: Vec<Furniture>,
 }
 
-/// The furniture in a `TSF1` table, sorted by latitude.
-pub fn parse_furniture(bytes: &[u8]) -> Result<Vec<Furniture>, String> {
-    let raw = decompress(bytes, FURNITURE_MAGIC, FURNITURE_BYTES, "street furniture")?;
+/// Reads an inflated street pack frame: [`FRAME_MAGIC`], the u32 counts of its sides and its
+/// furniture (little-endian), then the rows. A side row is a u64 way id and a u16 [`Sides`]
+/// word; a furniture row is i32 latitude and longitude (ten-millionths of a degree), a kind code
+/// and its detail byte, and a [`Style`] byte. Furniture of a kind this build does not know (or a
+/// crossing without markings) is left out.
+pub fn decode_frame(raw: &[u8]) -> Result<FrameDetail, String> {
+    let bad = |why: &str| format!("street detail frame: {why}");
+    let body = raw
+        .strip_prefix(FRAME_MAGIC)
+        .ok_or_else(|| bad("wrong magic"))?;
+    let count = |k: usize| {
+        body.get(k..k + 4)
+            .map(|b| u32::from_le_bytes(b.try_into().unwrap()) as usize)
+    };
+    let (Some(sides), Some(furniture)) = (count(0), count(4)) else {
+        return Err(bad("truncated counts"));
+    };
+    let rows = &body[8..];
+    if rows.len() != sides * SIDES_BYTES + furniture * FURNITURE_BYTES {
+        return Err(bad("row counts disagree with the body"));
+    }
+    let (side_rows, furniture_rows) = rows.split_at(sides * SIDES_BYTES);
     let i32_at = |r: &[u8], k: usize| i32::from_le_bytes(r[k..k + 4].try_into().unwrap());
-    let rows: Vec<_> = raw
-        .as_chunks::<FURNITURE_BYTES>()
-        .0
-        .iter()
-        .filter_map(|r| {
-            Some(Furniture {
-                lat: f64::from(i32_at(r, 0)) * 1e-7,
-                lon: f64::from(i32_at(r, 4)) * 1e-7,
-                kind: kind(r[8], r[9])?,
-                style: Style(r[10]),
+    Ok(FrameDetail {
+        sides: side_rows
+            .as_chunks::<SIDES_BYTES>()
+            .0
+            .iter()
+            .map(|r| {
+                (
+                    u64::from_le_bytes(r[..8].try_into().unwrap()),
+                    Sides(u16::from_le_bytes([r[8], r[9]])),
+                )
             })
-        })
-        .collect();
-    if !rows.is_sorted_by(|a, b| a.lat <= b.lat) {
-        return Err("street furniture: rows not sorted by latitude".into());
-    }
-    Ok(rows)
-}
-
-/// The shipped furniture (module docs).
-pub fn shipped_furniture() -> &'static [Furniture] {
-    static ROWS: OnceLock<Vec<Furniture>> = OnceLock::new();
-    ROWS.get_or_init(|| {
-        parse_furniture(crate::packed::packed_bytes!(
-            "roads/modern/street-furniture.bin"
-        ))
-        .expect("the shipped street furniture parses")
+            .collect(),
+        furniture: furniture_rows
+            .as_chunks::<FURNITURE_BYTES>()
+            .0
+            .iter()
+            .filter_map(|r| {
+                Some(Furniture {
+                    lat: f64::from(i32_at(r, 0)) * 1e-7,
+                    lon: f64::from(i32_at(r, 4)) * 1e-7,
+                    kind: kind(r[8], r[9])?,
+                    style: Style(r[10]),
+                })
+            })
+            .collect(),
     })
 }
 
-/// The furniture of `rows` within `reach_m` of the centre of the region of `basis` (east and
-/// north), in its frame.
-pub fn region_furniture(rows: &[Furniture], basis: &FrameBasis, reach_m: f64) -> Vec<Placed> {
-    in_band(rows, basis, reach_m, |r| r.lat)
-        .iter()
-        .filter_map(|r| {
-            let (x, z) = basis.dir_to_local(geo_to_render(latlon_to_geo(r.lat, r.lon)))?;
-            (x.abs() <= reach_m && z.abs() <= reach_m).then_some(Placed {
-                at: [x, z],
-                kind: r.kind,
-                style: r.style,
-            })
-        })
-        .collect()
+/// A piece of furniture in the region of `basis`, in its frame (east and south).
+pub fn place(furniture: &Furniture, basis: &FrameBasis) -> Option<Placed> {
+    let (x, z) = basis.dir_to_local(geo_to_render(latlon_to_geo(furniture.lat, furniture.lon)))?;
+    Some(Placed {
+        at: [x, z],
+        kind: furniture.kind,
+        style: furniture.style,
+    })
 }
 
 /// A sidewalk's state on one side of a street, as tagged.
@@ -289,49 +290,11 @@ impl Sides {
     }
 }
 
-/// The streets' tagged sides in a `TSS1` table, sorted by way id.
-pub fn parse_sides(bytes: &[u8]) -> Result<Vec<(u64, Sides)>, String> {
-    let raw = decompress(bytes, SIDES_MAGIC, SIDES_BYTES, "street sides")?;
-    let rows: Vec<_> = raw
-        .as_chunks::<SIDES_BYTES>()
-        .0
-        .iter()
-        .map(|r| {
-            (
-                u64::from_le_bytes(r[..8].try_into().unwrap()),
-                Sides(u16::from_le_bytes([r[8], r[9]])),
-            )
-        })
-        .collect();
-    if !rows.is_sorted_by(|a, b| a.0 < b.0) {
-        return Err("street sides: rows not sorted by way id".into());
-    }
-    Ok(rows)
-}
-
-/// The shipped sides (module docs).
-pub fn shipped_sides() -> &'static [(u64, Sides)] {
-    static ROWS: OnceLock<Vec<(u64, Sides)>> = OnceLock::new();
-    ROWS.get_or_init(|| {
-        parse_sides(crate::packed::packed_bytes!(
-            "roads/modern/street-sides.bin"
-        ))
-        .expect("the shipped street sides parse")
-    })
-}
-
 /// The OSM way behind a present-day street pack row's id: the packs keep the tiles' feature ids,
 /// `way id × 10 + 2`, with the way's node order. Other ids (ending in 0: lines the tiles merged or
 /// renumbered, which name no way) have `None`.
 pub fn way_of_row(id: u64) -> Option<u64> {
     (id % 10 == 2).then_some(id / 10)
-}
-
-/// The tagged sides of the street pack row `id` in `rows` (untagged: [`Sides::default`]).
-pub fn sides_of(rows: &[(u64, Sides)], id: u64) -> Sides {
-    way_of_row(id)
-        .and_then(|way| rows.binary_search_by_key(&way, |r| r.0).ok())
-        .map_or(Sides::default(), |i| rows[i].1)
 }
 
 /// The kerb's height over the carriageway (m).
@@ -567,23 +530,23 @@ mod tests {
         assert_eq!(way_of_row(56_700_870), None);
         assert_eq!(way_of_row(115_115_436_681), None);
         assert_eq!(way_of_row(67_033_413), None);
-        let rows = vec![(34_080_508, Sides(5))];
-        assert_eq!(sides_of(&rows, 340_805_082), Sides(5));
-        assert_eq!(sides_of(&rows, 13), Sides::default());
     }
 
     #[test]
-    fn furniture_rows_decode_by_kind() {
-        let mut body = Vec::new();
-        for (lat, kind, detail) in [(1, 1u8, 1u8), (2, 2, 1 | 16), (3, 3, 3), (4, 2, 0)] {
-            body.extend_from_slice(&(lat * 10_000_000i32).to_le_bytes());
-            body.extend_from_slice(&0i32.to_le_bytes());
-            body.extend_from_slice(&[kind, detail, 1 | 2 << 1]);
-        }
-        let mut bytes = b"TSF1".to_vec();
+    fn frame_rows_decode_by_kind() {
+        let mut bytes = FRAME_MAGIC.to_vec();
+        bytes.extend_from_slice(&1u32.to_le_bytes());
         bytes.extend_from_slice(&4u32.to_le_bytes());
-        bytes.extend_from_slice(&zstd_frame(&body));
-        let rows = parse_furniture(&bytes).unwrap();
+        bytes.extend_from_slice(&34_080_508u64.to_le_bytes());
+        bytes.extend_from_slice(&5u16.to_le_bytes());
+        for (lat, kind, detail) in [(1, 1u8, 1u8), (2, 2, 1 | 16), (3, 3, 3), (4, 2, 0)] {
+            bytes.extend_from_slice(&(lat * 10_000_000i32).to_le_bytes());
+            bytes.extend_from_slice(&0i32.to_le_bytes());
+            bytes.extend_from_slice(&[kind, detail, 1 | 2 << 1]);
+        }
+        let frame = decode_frame(&bytes).unwrap();
+        assert_eq!(frame.sides, vec![(34_080_508, Sides(5))]);
+        let rows = frame.furniture;
         assert_eq!(rows.len(), 3, "an unmarked crossing is dropped");
         assert_eq!(
             rows[0].kind,
@@ -610,8 +573,15 @@ mod tests {
         assert_eq!(rows[0].style.mounting(), Mounting::Horizontal);
     }
 
-    fn zstd_frame(body: &[u8]) -> Vec<u8> {
-        ruzstd::encoding::compress_to_vec(body, ruzstd::encoding::CompressionLevel::Fastest)
+    #[test]
+    fn a_frame_whose_counts_disagree_is_refused() {
+        let mut bytes = FRAME_MAGIC.to_vec();
+        bytes.extend_from_slice(&1u32.to_le_bytes());
+        bytes.extend_from_slice(&0u32.to_le_bytes());
+        assert!(decode_frame(&bytes).is_err());
+        assert!(decode_frame(b"TSF1").is_err());
+        bytes.extend_from_slice(&[0; SIDES_BYTES]);
+        assert_eq!(decode_frame(&bytes).unwrap().sides.len(), 1);
     }
 
     #[test]

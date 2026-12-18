@@ -17,6 +17,8 @@ LAYERS = (
     ("historical-roads", "roads/historical", "rds", 1),
     ("modern-buildings", "buildings/modern", "ohb", 1),
     ("modern-roads", "roads/modern", "rds", 1),
+    # One street detail pack per street pack (crates/timefly_core/src/settlement/city/street_detail.rs).
+    ("modern-streets", "roads/modern", "sds", 1),
     ("ohm-buildings", "landmarks/ohm", "ohb", FRAMES_PER_PACK),
     ("modern-piers", "industry/modern", "ohb", FRAMES_PER_PACK),
     ("ohm-industry", "industry/ohm", "ohb", FRAMES_PER_PACK),

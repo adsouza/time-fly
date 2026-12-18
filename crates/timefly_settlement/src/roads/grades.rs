@@ -26,6 +26,18 @@ pub struct Network {
     /// carry the mapped street furniture ([`crate::street_detail`]).
     streets: HashMap<I64Vec2, Vec<StreetEnd>>,
     furnished: bool,
+    /// The mapped street detail of the tile's street pack frames.
+    detail: StreetDetail,
+}
+
+/// The mapped street detail a tile reads with its present-day streets
+/// ([`timefly_core::settlement::city::street_detail`]): its ways' tagged sides, its furniture in
+/// the region's frame, and how often each street style turns up in it.
+#[derive(Clone, Default)]
+struct StreetDetail {
+    sides: HashMap<u64, timefly_core::settlement::city::street_detail::Sides>,
+    furniture: Vec<timefly_core::settlement::city::street_detail::Placed>,
+    styles: HashMap<timefly_core::settlement::city::street_detail::Style, usize>,
 }
 
 /// A present-day street at a node: its far end, its half width, and whether its traffic
@@ -143,6 +155,41 @@ impl Network {
         });
     }
 
+    /// Takes in a street pack frame's detail ([`timefly_core::settlement::city::street_detail`]).
+    pub fn add_street_detail(
+        &mut self,
+        basis: &timefly_core::region::frame::FrameBasis,
+        frame: &timefly_core::settlement::city::street_detail::FrameDetail,
+    ) {
+        let detail = &mut self.detail;
+        detail.sides.extend(frame.sides.iter().copied());
+        for f in &frame.furniture {
+            *detail.styles.entry(f.style).or_default() += 1;
+            detail
+                .furniture
+                .extend(timefly_core::settlement::city::street_detail::place(
+                    f, basis,
+                ));
+        }
+    }
+
+    /// The tagged sides of the street pack row `id` (untagged: the default).
+    pub fn street_sides(&self, id: u64) -> timefly_core::settlement::city::street_detail::Sides {
+        timefly_core::settlement::city::street_detail::way_of_row(id)
+            .and_then(|way| self.detail.sides.get(&way).copied())
+            .unwrap_or_default()
+    }
+
+    /// The tile's street style: its furniture's most common one (a region lies in one country
+    /// but at a border).
+    pub fn street_style(&self) -> timefly_core::settlement::city::street_detail::Style {
+        self.detail
+            .styles
+            .iter()
+            .max_by_key(|&(style, n)| (n, style.0))
+            .map_or_else(Default::default, |(&style, _)| style)
+    }
+
     /// The street arms at `p`, but for the one running to `except`.
     fn arms(&self, p: DVec2, except: Option<DVec2>) -> Vec<street_detail::Arm> {
         self.streets.get(&node(p)).map_or(Vec::new(), |ends| {
@@ -170,14 +217,10 @@ impl Network {
         let snapshot = source.grid.spec.snapshot;
         let present = snapshot.year() == timefly_core::deep_time::CalendarYear::PRESENT;
         let year = snapshot.calendar_year();
-        // The mapped furniture is the Present's alone: an older stop reads no table.
+        // The mapped furniture is the Present's alone: an older stop reads no street pack.
         let mapped: Vec<_> = if present {
-            let all = source.street_furniture();
-            let (from, to) = (
-                all.partition_point(|f| f.at[0] < lo.x),
-                all.partition_point(|f| f.at[0] < hi.x),
-            );
-            all[from..to]
+            self.detail
+                .furniture
                 .iter()
                 .filter(|f| inside(DVec2::from(f.at)))
                 .copied()
@@ -838,8 +881,8 @@ fn a_signalled_crossroads_gets_its_kerbs_and_furniture() {
     let key = SettlementTileKey { ix: 0, iz: 0 };
     let o = DVec2::from(key.rect().min_m) + DVec2::splat(500.);
     let both = Sides(1 | 1 << 2);
-    let sides: &'static [(u64, Sides)] = Box::leak(Box::new([(1, both), (2, both)]));
-    assert!(source.street_sides.set(sides).is_ok());
+    let mut network = Network::default();
+    network.detail.sides.extend([(1, both), (2, both)]);
     let placed = |dx: f64, dz: f64, kind| Placed {
         at: (o + DVec2::new(dx, dz)).to_array(),
         kind,
@@ -871,9 +914,7 @@ fn a_signalled_crossroads_gets_its_kerbs_and_furniture() {
             },
         ),
     ];
-    let mut furniture = furniture;
-    furniture.sort_by(|a, b| a.at[0].total_cmp(&b.at[0]));
-    assert!(source.street_furniture.set(furniture).is_ok());
+    network.detail.furniture = furniture;
     let basis = source.grid.spec.frame().basis();
     let point = |dx: f64, dz: f64| {
         let p = o + DVec2::new(dx, dz);
@@ -895,7 +936,6 @@ fn a_signalled_crossroads_gets_its_kerbs_and_furniture() {
         row(22, 6., (0., -120.), (0., 0.), (0., 120.)),
     ];
     let mut survey = Survey::default();
-    let mut network = Network::default();
     for r in &rows {
         let road: Road = serde_json::from_str(r).unwrap();
         road.project(&source, key, &mut survey, &mut network, false, None);
