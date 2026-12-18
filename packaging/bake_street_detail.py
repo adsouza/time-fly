@@ -12,6 +12,8 @@ The source is OpenStreetMap through the Overpass API: one query per zoom-11 bloc
 street packs' zoom-14 tiles (`data/roads/modern/tiles.json`), cached as compact JSON lines
 (`fetch`). Nodes outside the street tiles are dropped; ways are kept by id, since the street
 packs carry each street's OSM way id (their row ids are `way id × 10 + 2`).
+Pedestrian and living streets count as tagged with no sidewalks unless mapped with them; a
+cache from before the query took them in gets them from `fetch --shared` (`*.shared.jsonl.gz`).
 
 Each row also carries the local street style of the country it lies in (Natural Earth 1:10m
 admin-0 polygons): the side traffic keeps to, the signal heads' mounting (mast arms in North
@@ -33,7 +35,7 @@ Layouts (little-endian), each `magic`, `u32` count, then zstd-compressed rows:
 * style (furniture): bit 0 traffic keeps left; bits 1-2 signals, 0 posts, 1 mast arms, 2 horizontal heads;
   bits 3-4 cycle lanes, 0 asphalt, 1 red.
 
-    uv run --script packaging/bake_street_detail.py fetch CACHE_DIR [--endpoint URL] [--jobs N] [--shard K/N]
+    uv run --script packaging/bake_street_detail.py fetch CACHE_DIR [--endpoint URL] [--jobs N] [--shard K/N] [--shared]
     uv run --script packaging/bake_street_detail.py bake CACHE_DIR NE_ADMIN0_ZIP
 
 The map data is © OpenStreetMap contributors (ODbL 1.0).
@@ -71,9 +73,16 @@ QUERY = """[out:json][timeout:180][bbox:{s:.6f},{w:.6f},{n:.6f},{e:.6f}];
 (node[highway~"^(traffic_signals|crossing|bus_stop)$"];
  node[public_transport=platform][bus=yes];);
 out qt;
-way[highway][~"^(sidewalk|cycleway|footway|oneway|busway|lanes)(:.*)?$"~"."];
+(way[highway][~"^(sidewalk|cycleway|footway|oneway|busway|lanes)(:.*)?$"~"."];
+ way[highway~"^(pedestrian|living_street)$"];);
 out tags qt;
 """
+# Pedestrian and living streets alone, for blocks fetched before the query took them in.
+SHARED_QUERY = """[out:json][timeout:180][bbox:{s:.6f},{w:.6f},{n:.6f},{e:.6f}];
+way[highway~"^(pedestrian|living_street)$"];
+out tags qt;
+"""
+SHARED_SUFFIX = ".shared"
 NODE_KEYS = (
     "highway", "public_transport", "bus", "shelter", "bench", "covered", "crossing",
     "crossing:markings", "crossing:signals", "crossing_ref", "traffic_signals",
@@ -137,7 +146,7 @@ def compact(elements):
 
 
 @traced
-def fetch(cache, endpoint, jobs, shard=(0, 1)):
+def fetch(cache, endpoint, jobs, shard=(0, 1), shared=False):
     import requests
 
     session = requests.Session()
@@ -145,7 +154,7 @@ def fetch(cache, endpoint, jobs, shard=(0, 1)):
     cache.mkdir(parents=True, exist_ok=True)
 
     def query(bb, depth=0):
-        q = QUERY.format(s=bb[0], w=bb[1], n=bb[2], e=bb[3])
+        q = (SHARED_QUERY if shared else QUERY).format(s=bb[0], w=bb[1], n=bb[2], e=bb[3])
         for attempt in range(3 if depth < 3 else 8):
             try:
                 r = session.post(endpoint, data={"data": q}, timeout=400)
@@ -173,7 +182,7 @@ def fetch(cache, endpoint, jobs, shard=(0, 1)):
 
     def one(job):
         (bx, by), bb = job
-        out = cache / f"{bx}_{by}.jsonl.gz"
+        out = cache / f"{bx}_{by}{SHARED_SUFFIX if shared else ''}.jsonl.gz"
         try:
             elements = query(bb)
         except RuntimeError as ex:
@@ -185,7 +194,8 @@ def fetch(cache, endpoint, jobs, shard=(0, 1)):
         print("block", bx, by, len(elements), flush=True)
         return len(elements)
 
-    todo = [b for b in blocks() if not (cache / f"{b[0][0]}_{b[0][1]}.jsonl.gz").exists()]
+    suffix = SHARED_SUFFIX if shared else ""
+    todo = [b for b in blocks() if not (cache / f"{b[0][0]}_{b[0][1]}{suffix}.jsonl.gz").exists()]
     # The surveyed cities' centres first, so a partial fetch covers where people fly most.
     first = set()
     metros = json.loads((ROOT / "docs/testing/metros/approaches.json").read_bytes())
@@ -273,6 +283,9 @@ def sides(tags):
     both = SIDEWALK.get(tags.get("sidewalk:both", ""), 0)
     left = SIDEWALK.get(tags.get("sidewalk:left", ""), both or left)
     right = SIDEWALK.get(tags.get("sidewalk:right", ""), both or right)
+    if not (left or right) and tags.get("highway") in ("pedestrian", "living_street"):
+        # A street shared by everyone on foot has no kerbs unless mapped with them.
+        left = right = 2
 
     oneway = {"yes": 1, "true": 1, "1": 1, "-1": 2, "reverse": 2}.get(tags.get("oneway", ""), 0)
     cl = cr = kept = 0
@@ -407,13 +420,14 @@ def main():
     f.add_argument("--endpoint", default=ENDPOINT)
     f.add_argument("--jobs", type=int, default=2)
     f.add_argument("--shard", default="0/1", help="K/N: fetch every N-th block from the K-th")
+    f.add_argument("--shared", action="store_true", help="only pedestrian and living streets")
     b = sub.add_parser("bake")
     b.add_argument("cache", type=Path)
     b.add_argument("ne_zip", type=Path)
     a = ap.parse_args()
     if a.cmd == "fetch":
         k, n = map(int, a.shard.split("/"))
-        fetch(a.cache, a.endpoint, a.jobs, (k, n))
+        fetch(a.cache, a.endpoint, a.jobs, (k, n), a.shared)
     else:
         bake(a.cache, a.ne_zip)
 

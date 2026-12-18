@@ -398,12 +398,16 @@ impl Drawn<'_> {
         let at = |t: f64| self.edge.a + self.axis * t;
         let normal = |t: f64| normals[0].lerp(normals[1], t / self.length);
         let mut pieces = Vec::new();
+        let ground = StreetGround {
+            drawn: self,
+            shore: &survey.shore,
+        };
         for j in 0..steps {
             let t0 = ta + (tb - ta) * j as f64 / steps as f64;
             let t1 = ta + (tb - ta) * (j + 1) as f64 / steps as f64;
             street_detail::lay_strip(
                 &mut pieces,
-                &SourceGround(self.source),
+                &ground,
                 (at(t0), at(t1)),
                 [normal(t0), normal(t1)],
                 self.half,
@@ -502,29 +506,33 @@ impl Drawn<'_> {
         shore: &timefly_core::settlement::city::survey::SurveyGround<f32>,
         p: DVec2,
     ) -> [Vec3; 2] {
-        let lift = self.rise(p) as f32;
         let delta = self.normals[0].lerp(self.normals[1], self.along(p) / self.length) * self.half;
-        let grade = if lift > 0. {
-            self.ground(p).max(self.surface(p))
+        [p + delta, p - delta].map(|q| Vec3::new(q.x as f32, self.top(shore, p, q), q.y as f32))
+    }
+
+    /// The road's surface height at `q`, across the centreline point `p` (see [`Self::section`]).
+    fn top(
+        &self,
+        shore: &timefly_core::settlement::city::survey::SurveyGround<f32>,
+        p: DVec2,
+        q: DVec2,
+    ) -> f32 {
+        let lift = self.rise(p) as f32;
+        let h = self.ground_under(q);
+        let bank = if self.near_shore {
+            shore.height_near(q.x, q.y, 5.).unwrap_or(h)
         } else {
-            0.
+            h
         };
-        [p + delta, p - delta].map(|q| {
-            let h = self.ground_under(q);
-            let bank = if self.near_shore {
-                shore.height_near(q.x, q.y, 5.).unwrap_or(h)
-            } else {
-                h
-            };
-            let y = if self.edge.crossing == 3 {
-                h.max(self.surface(q)).max(bank)
-            } else if lift > 0. {
-                h.max(bank).lerp(grade, lift.min(1.)) + lift
-            } else {
-                h.max(bank)
-            };
-            Vec3::new(q.x as f32, y + 0.23, q.y as f32)
-        })
+        let y = if self.edge.crossing == 3 {
+            h.max(self.surface(q)).max(bank)
+        } else if lift > 0. {
+            let grade = self.ground(p).max(self.surface(p));
+            h.max(bank).lerp(grade, lift.min(1.)) + lift
+        } else {
+            h.max(bank)
+        };
+        y + 0.23
     }
 
     /// The ground at `q`; in a terraced valley, raised over the coarser terrain's dips (from an
@@ -608,6 +616,25 @@ impl Drawn<'_> {
 
 /// The drawn ground of a source, for the street pieces.
 struct SourceGround<'a>(&'a SettlementSource);
+
+/// A drawn street's ground for its kerbs: the terrain beside it, and its carriageway at the
+/// height the road strip is drawn at (on a bank by the shore, in a valley, on a ramp).
+struct StreetGround<'a> {
+    drawn: &'a Drawn<'a>,
+    shore: &'a timefly_core::settlement::city::survey::SurveyGround<f32>,
+}
+
+impl street_detail::Ground for StreetGround<'_> {
+    fn ground(&self, p: DVec2) -> f32 {
+        self.drawn.ground(p)
+    }
+
+    fn road(&self, p: DVec2) -> f32 {
+        let d = self.drawn;
+        let along = d.along(p).clamp(0., d.length);
+        d.top(self.shore, d.edge.a + d.axis * along, p)
+    }
+}
 
 impl street_detail::Ground for SourceGround<'_> {
     fn ground(&self, p: DVec2) -> f32 {
