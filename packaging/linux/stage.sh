@@ -109,6 +109,8 @@ python3 "$root/packaging/fetch_historical.py" --check "$assets"
 mkdir -p "$lib/assets/modern-roads"
 cp "$assets"/modern-roads/*.rds "$lib/assets/modern-roads/"
 cp "$root/data/roads/modern/audit.json" "$root/data/roads/modern/tiles.json" "$lib/assets/modern-roads/"
+mkdir -p "$lib/assets/modern-streets"
+cp "$assets"/modern-streets/*.sds "$lib/assets/modern-streets/"
 mkdir -p "$lib/assets/modern-buildings"
 cp "$assets"/modern-buildings/*.ohb "$root/data/buildings/modern/audit.json" "$lib/assets/modern-buildings/"
 for layer in roads buildings; do

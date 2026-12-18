@@ -16,7 +16,7 @@ mkdir "$slim"
 # Keep survey metadata, dated roads, piers and industry.
 tar -C "$full" --exclude="./$assets/tables" --exclude="./$assets/data/tiles/*.tfgrid" \
   --exclude="./$assets/railways/*.rail" --exclude="./$assets/modern-buildings/*.ohb" \
-  --exclude="./$assets/modern-roads/*.rds" \
+  --exclude="./$assets/modern-roads/*.rds" --exclude="./$assets/modern-streets/*.sds" \
   --exclude="./$assets/ohm-buildings/*.ohb" --exclude="./$assets/osm-buildings/*.ohb" -cf - . |
   tar -C "$slim" -xf -
 test -f "$slim/$assets/data/tiles/manifest.json"
@@ -29,6 +29,7 @@ done
 test -f "$slim/$assets/modern-roads/audit.json"
 test -f "$slim/$assets/modern-roads/tiles.json"
 test -z "$(find "$slim/$assets/modern-roads" -name '*.rds' -print -quit)"
+test -z "$(find "$slim/$assets/modern-streets" -name '*.sds' -print -quit)"
 test -f "$slim/$assets/osm-roads/0.rds"
 test -f "$slim/$assets/historical-roads/0.rds"
 test -f "$slim/$assets/modern-piers/0.ohb"

@@ -3,10 +3,10 @@
 # dependencies = ["requests>=2.32", "shapely==2.2.0", "pyshp==2.3.1", "zstandard==0.25.0"]
 # ///
 """Street detail for the present-day street packs: traffic signals, marked crossings and bus
-stops (`data/roads/modern/street-furniture.bin`), and the sidewalks and cycle lanes tagged on
-the streets (`data/roads/modern/street-sides.bin`). The game draws them at the Present stop
-within a few hundred metres of the camera (`crates/timefly_core/src/settlement/city/
-street_detail.rs`).
+stops, and the sidewalks and cycle lanes tagged on the streets. The game draws them at the
+Present stop within a few hundred metres of the camera (`crates/timefly_core/src/settlement/city/
+street_detail.rs`). They stream with the street packs (Tony, 2026-12-18): `modern-streets/N.sds`
+holds the detail of the streets in `modern-roads/N.rds`.
 
 The source is OpenStreetMap through the Overpass API: one query per zoom-11 block of the
 street packs' zoom-14 tiles (`data/roads/modern/tiles.json`), cached as compact JSON lines
@@ -20,14 +20,19 @@ admin-0 polygons): the side traffic keeps to, the signal heads' mounting (mast a
 America, horizontal heads in Japan, posts elsewhere) and the colour of cycle lanes (red in the
 Netherlands and Belgium).
 
-Layouts (little-endian), each `magic`, `u32` count, then zstd-compressed rows:
+A street detail pack is a `TRD1` pack (`crates/timefly_settlement/src/survey.rs`) of one frame
+whose 32-byte bounds span its street pack's frames. Its Zstandard payload is `MS1`, the `u32`
+counts of its side and furniture rows, then the rows (little-endian): the sides of the ways its
+street pack draws, sorted by way id, then furniture within its bounds. Each piece of furniture
+lies in exactly one pack, the one with the smallest bounds that hold it, so a tile reading every
+pack that covers it reads each piece once.
 
-* `TSF1` furniture, sorted by latitude, 11 bytes: `i32` latitude and `i32` longitude (1e-7
+* furniture, 11 bytes: `i32` latitude and `i32` longitude (1e-7
   degree), `u8` kind (1 signal, 2 crossing, 3 bus stop), `u8` detail (signal: bits 0-1 the
   way's direction it faces, 1 forward, 2 backward; bit 2 a pedestrian crossing's signal.
   Crossing: bits 0-1 markings, 1 zebra, 2 lines; bit 4 signalled. Bus stop: bit 0 a shelter,
   bit 1 a bench), `u8` style.
-* `TSS1` sides, sorted by way id, 10 bytes: `u64` OSM way id, `u16` sides (bits 0-1 sidewalk
+* sides, 10 bytes: `u64` OSM way id, `u16` sides (bits 0-1 sidewalk
   left, 2-3 sidewalk right: 1 yes, 2 none, 3 mapped separately; bits 4-6 cycleway left, 7-9
   cycleway right: 1 lane, 2 track, 3 shared lane, 4 shared bus lane, 5 mapped separately;
   bits 10-11 one-way, 1 forward, 2 backward; bits 12-14 a one-way street's untagged-side
@@ -36,7 +41,10 @@ Layouts (little-endian), each `magic`, `u32` count, then zstd-compressed rows:
   bits 3-4 cycle lanes, 0 asphalt, 1 red.
 
     uv run --script packaging/bake_street_detail.py fetch CACHE_DIR [--endpoint URL] [--jobs N] [--shard K/N] [--shared]
-    uv run --script packaging/bake_street_detail.py bake CACHE_DIR NE_ADMIN0_ZIP
+    uv run --script packaging/bake_street_detail.py bake ASSETS NE_ADMIN0_ZIP CACHE_DIR [CACHE_DIR ...]
+
+`bake` reads the street packs in `ASSETS/modern-roads` and writes `ASSETS/modern-streets`; any
+number of caches in the fetch's line format are merged (an Overpass fetch, a Geofabrik one).
 
 The map data is © OpenStreetMap contributors (ODbL 1.0).
 """
@@ -59,7 +67,6 @@ ROOT = Path(os.environ.get("TIMEFLY_ROOT") or Path(__file__).resolve().parents[1
 sys.path.insert(0, str(ROOT / "tools/bake"))
 from timefly_bake.log import traced  # noqa: E402
 
-TABLES = ROOT / "data/roads/modern"
 ENDPOINT = "https://overpass-api.de/api/interpreter"
 USER_AGENT = "timefly-street-bake/1.0 (offline map bake for a game)"
 PASSES = 4
@@ -101,7 +108,7 @@ RED_LANES = {"NL", "BE"}
 
 @traced
 def tiles():
-    return [(x, y) for x, y, _ in json.loads((TABLES / "tiles.json").read_bytes())]
+    return [(x, y) for x, y, _ in json.loads((ROOT / "data/roads/modern/tiles.json").read_bytes())]
 
 
 @traced
@@ -356,27 +363,50 @@ class Styles:
         )
 
 
-@traced
-def table(magic, rows, row):
-    import zstandard
-
-    body = b"".join(row.pack(*r) for r in rows)
-    return magic + struct.pack("<I", len(rows)) + zstandard.ZstdCompressor(level=19).compress(body)
+FRAME_BOUNDS = struct.Struct("<4i2d")
+# Furniture finds the frames whose bounds may hold it in cells of this many 1e-7 degrees.
+CELL = 100_000
 
 
-@traced
-def bake(cache, ne_zip):
-    covered = set(tiles())
-    styles = Styles(ne_zip)
+def _road_frames(pack):
+    """The frames of a `TRD1` street pack: each one's 32 bounds bytes, its bounds and payload."""
+    if pack[:4] != b"TRD1":
+        raise ValueError("not a street pack")
+    count = struct.unpack_from("<I", pack, 4)[0]
+    offset = 8 + 4 * count
+    for size in struct.unpack_from(f"<{count}I", pack, 8):
+        head = pack[offset : offset + FRAME_BOUNDS.size]
+        yield head, FRAME_BOUNDS.unpack(head), pack[offset + FRAME_BOUNDS.size : offset + size]
+        offset += size
+
+
+def _row_ids(payload, inflate):
+    """The row ids of a street frame (its MR1 or MR2 header table alone)."""
+    sys.path.insert(0, str(ROOT / "packaging"))
+    import modern_road_codec as codec
+
+    data, _ = codec.split_profiles(inflate(payload))
+    n = data[3]
+    return [r[0] for r in codec._records(data[4 : 4 + n * codec.HEADER.size], codec.HEADER)]
+
+
+def _read_caches(caches):
     nodes, ways = {}, {}
-    for path in sorted(cache.glob("*.jsonl.gz")):
-        # A block with nothing mapped (sea, mountains) is cached as one empty line.
-        for line in filter(None, gzip.decompress(path.read_bytes()).splitlines()):
-            el = json.loads(line)
-            if el[0] == "n":
-                nodes[el[1]] = el[2:]
-            else:
-                ways[el[1]] = el[2]
+    for cache in caches:
+        for path in sorted(cache.glob("*.jsonl.gz")):
+            # A block with nothing mapped (sea, mountains) is cached as one empty line.
+            for line in filter(None, gzip.decompress(path.read_bytes()).splitlines()):
+                el = json.loads(line)
+                if el[0] == "n":
+                    nodes[el[1]] = el[2:]
+                else:
+                    # Merge, so a pedestrian-only pass (or another source) keeps a way's other tags.
+                    ways.setdefault(el[1], {}).update(el[2])
+    return nodes, ways
+
+
+def _furniture_rows(nodes, styles):
+    covered = set(tiles())
     furniture, counts = [], {}
     for lat, lon, tags in nodes.values():
         if tile_of(lat, lon) not in covered:
@@ -397,18 +427,66 @@ def bake(cache, ne_zip):
         counts[kind] = counts.get(kind, 0) + 1
         furniture.append((round(lat * 1e7), round(lon * 1e7), kind, detail, styles.style(lat, lon)))
     furniture.sort()
-    rows = []
-    for way, tags in ways.items():
-        if not tags.get("highway"):
-            continue
-        word = sides(tags)
-        if word == 0:
-            continue
-        rows.append((way, word))
-    rows.sort()
-    (TABLES / "street-furniture.bin").write_bytes(table(b"TSF1", furniture, FURNITURE))
-    (TABLES / "street-sides.bin").write_bytes(table(b"TSS1", rows, SIDES))
-    print("furniture", len(furniture), counts, "sides", len(rows))
+    return furniture, counts
+
+
+@traced
+def bake(assets, ne_zip, caches):
+    import zstandard
+
+    nodes, ways = _read_caches(caches)
+    words = {way: w for way, tags in ways.items() if tags.get("highway") and (w := sides(tags))}
+    furniture, counts = _furniture_rows(nodes, Styles(ne_zip))
+    roads = sorted((assets / "modern-roads").glob("*.rds"), key=lambda p: int(p.stem))
+    inflate = zstandard.ZstdDecompressor().decompress
+    # A pack's bounds span its frames'.
+    # A pack's bounds span its frames'. Each piece goes to the pack of the smallest frame that
+    # holds it.
+    spans, cells = [], {}
+    for k, path in enumerate(roads):
+        bounds = [b for _, b, _ in _road_frames(path.read_bytes())]
+        w, s_, e, n, start, end = zip(*bounds)
+        spans.append((min(w), min(s_), max(e), max(n), min(start), max(end)))
+        for frame in bounds:
+            for cx in range(frame[0] // CELL, frame[2] // CELL + 1):
+                for cy in range(frame[1] // CELL, frame[3] // CELL + 1):
+                    cells.setdefault((cx, cy), []).append((k, frame))
+    held = {}
+    for lat, lon, *rest in furniture:
+        best = None
+        for k, (w, s_, e, n, _, _) in cells.get((lon // CELL, lat // CELL), ()):
+            if w <= lon <= e and s_ <= lat <= n:
+                key = ((e - w) * (n - s_), k)
+                best = key if best is None or key < best else best
+        if best:
+            held.setdefault(best[1], []).append((lat, lon, *rest))
+    out = assets / "modern-streets"
+    out.mkdir(parents=True, exist_ok=True)
+    zstd = zstandard.ZstdCompressor(level=19)
+    totals = [0, 0, 0]
+    for k, path in enumerate(roads):
+        frames = _road_frames(path.read_bytes())
+        ids = {i for _, _, payload in frames for i in _row_ids(payload, inflate)}
+        ways_here = sorted({i // 10 for i in ids if i % 10 == 2})
+        side_rows = [(way, words[way]) for way in ways_here if way in words]
+        pieces = held.get(k, [])
+        raw = (
+            b"MS1"
+            + struct.pack("<II", len(side_rows), len(pieces))
+            + b"".join(SIDES.pack(*r) for r in side_rows)
+            + b"".join(FURNITURE.pack(*r) for r in pieces)
+        )
+        body = FRAME_BOUNDS.pack(*spans[k]) + zstd.compress(raw)
+        pack = b"TRD1" + struct.pack("<II", 1, len(body)) + body
+        (out / f"{path.stem}.sds").write_bytes(pack)
+        totals[0] += len(side_rows)
+        totals[1] += len(pieces)
+        totals[2] += len(pack)
+    dropped = len(furniture) - sum(map(len, held.values()))
+    print(
+        f"furniture {totals[1]} {counts} (outside every street frame: {dropped}), "
+        f"sides {totals[0]} of {len(words)} tagged ways, {len(roads)} packs, {totals[2]:,} bytes"
+    )
 
 
 @traced
@@ -422,14 +500,15 @@ def main():
     f.add_argument("--shard", default="0/1", help="K/N: fetch every N-th block from the K-th")
     f.add_argument("--shared", action="store_true", help="only pedestrian and living streets")
     b = sub.add_parser("bake")
-    b.add_argument("cache", type=Path)
+    b.add_argument("assets", type=Path)
     b.add_argument("ne_zip", type=Path)
+    b.add_argument("caches", type=Path, nargs="+")
     a = ap.parse_args()
     if a.cmd == "fetch":
         k, n = map(int, a.shard.split("/"))
         fetch(a.cache, a.endpoint, a.jobs, (k, n), a.shared)
     else:
-        bake(a.cache, a.ne_zip)
+        bake(a.assets, a.ne_zip, a.caches)
 
 
 if __name__ == "__main__":

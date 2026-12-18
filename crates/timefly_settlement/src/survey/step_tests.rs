@@ -63,6 +63,7 @@ fn frame(rows: Vec<Row>) -> Arc<Frame> {
         index: 0,
         roads: std::sync::OnceLock::from(Ok(Vec::new())),
         modern: Default::default(),
+        streets: Default::default(),
         compressed: Vec::new(),
         decoded: std::sync::OnceLock::from(Ok(rows)),
     })
@@ -340,4 +341,56 @@ fn invalid_geometry_stops_at_the_frame_boundary() {
     assert_eq!(&*inputs.failures[0].pack, "broken.ohb");
     assert_eq!(inputs.failures[0].index, 0);
     assert!(!survey.ground.is_empty());
+}
+
+/// A street detail pack as `packaging/bake_street_detail.py` writes it: one bounded frame whose
+/// `MS1` payload holds a way's sides and a signal. The tile reads it before its streets, so the
+/// network has the way's sides and the signal when they are projected.
+#[test]
+fn a_street_detail_frame_feeds_the_tiles_streets() {
+    let mut raw = timefly_core::settlement::city::street_detail::FRAME_MAGIC.to_vec();
+    raw.extend_from_slice(&1u32.to_le_bytes());
+    raw.extend_from_slice(&1u32.to_le_bytes());
+    raw.extend_from_slice(&34_080_508u64.to_le_bytes());
+    raw.extend_from_slice(&(1u16 | 1 << 2).to_le_bytes());
+    let (lat, lon) = (LAT + NORTH_M / 111_320., LON);
+    raw.extend_from_slice(&e7(lat).to_le_bytes());
+    raw.extend_from_slice(&e7(lon).to_le_bytes());
+    raw.extend_from_slice(&[1, 0, 0]);
+    let mut body = Vec::new();
+    for v in [
+        e7(LON) - 1000,
+        e7(LAT) - 1000,
+        e7(LON) + 1000,
+        e7(LAT) + 1000,
+    ] {
+        body.extend_from_slice(&v.to_le_bytes());
+    }
+    body.extend_from_slice(&2026f64.to_le_bytes());
+    body.extend_from_slice(&2027f64.to_le_bytes());
+    body.extend_from_slice(&ruzstd::encoding::compress_to_vec(
+        &raw[..],
+        ruzstd::encoding::CompressionLevel::Fastest,
+    ));
+    let mut pack = b"TRD1".to_vec();
+    pack.extend_from_slice(&1u32.to_le_bytes());
+    pack.extend_from_slice(&(body.len() as u32).to_le_bytes());
+    pack.extend_from_slice(&body);
+    let frame = Pack::parse_named(&pack, "modern-streets/0.sds").unwrap().0[0].clone();
+    assert!(frame.bounds.is_some());
+    let source = flat_source_at(LAT, LON, 30.);
+    let key = SettlementTileKey { ix: 0, iz: 0 };
+    let mut inputs = Inputs {
+        frames: vec![(Layer::ModernStreets, frame)],
+        ..Default::default()
+    };
+    let mut survey = Survey::default();
+    inputs.step(&source, key, &mut survey, &mut Vec::new());
+    assert!(inputs.frames.is_empty() && inputs.failures.is_empty());
+    let sides = inputs.roads.street_sides(340_805_082);
+    assert_eq!(
+        sides.sidewalk(true),
+        timefly_core::settlement::city::street_detail::Sidewalk::Yes
+    );
+    assert_eq!(inputs.roads.street_style().0, 0);
 }

@@ -423,11 +423,12 @@ impl Road {
             && !mask_modern_only(self))
         .then(|| {
             if present {
-                source.street_sides(self.id)
+                network.street_sides(self.id)
             } else {
                 street_detail::Sides::default()
             }
         });
+        let style = network.street_style();
         // Whether the street runs through a city, at its first segment in reach: once a way, as
         // the footprints test is too dear for every segment of a dense city's streets.
         let urban = std::cell::OnceCell::new();
@@ -473,7 +474,6 @@ impl Road {
                                 // An older city's streets are kerbed where they are paved.
                                 city.is_some_and(|fp| present || paved_in(fp.style, year))
                             });
-                            let style = source.street_style();
                             let kerbs =
                                 crate::street_detail::kerbs(self.width, sides, urban, style);
                             let one_way = match (sides.0 >> 10) & 3 {
