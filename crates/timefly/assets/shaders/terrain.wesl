@@ -365,6 +365,20 @@ const PLAY_RUBBER = array<vec3<f32>, 3>(
     vec3<f32>(0.13, 0.25, 0.45),
 );
 const PLAY_KERB: vec3<f32> = vec3<f32>(0.55, 0.54, 0.51);
+// A cemetery (`fabric::Surface::Graves`, `graves`): its lawn in sections between grass paths,
+// each section's rows of headstones along the mapped rect's long side. The stones' face (m,
+// along the row) and depth, the gap between neighbours and between rows (m), the share of
+// plots without a stone, a section's size (m, along and across the rows), the path round it
+// (m), and the stones' tones, pale marble to dark granite. A stone's shadow falls on the lawn
+// behind it.
+const GRAVE_STONE_M: vec2<f32> = vec2<f32>(0.9, 0.3);
+const GRAVE_PLOT_M: vec2<f32> = vec2<f32>(1.6, 3.2);
+const GRAVE_EMPTY: f32 = 0.22;
+const GRAVE_SECTION_M: vec2<f32> = vec2<f32>(46.0, 34.0);
+const GRAVE_PATH_M: f32 = 3.0;
+const GRAVE_MARBLE: vec3<f32> = vec3<f32>(0.62, 0.62, 0.60);
+const GRAVE_GRANITE: vec3<f32> = vec3<f32>(0.24, 0.24, 0.25);
+const GRAVE_SHADOW: f32 = 0.55;
 const PLAY_KERB_M: f32 = 0.35;
 // A garden suburb's ground (`fabric::Surface::Garden`, `garden_lots`): its mown lawn, a shade
 // paler in patches; its hard standing's poured concrete (the houses' driveways and patios,
@@ -1059,6 +1073,9 @@ struct SettlementLand {
     paved: f32,
     street_code: u32,
     paved_inside_m: f32,
+    // The paved rect's own axes at xz (OrientedRect::to_local; m): a cemetery's rows run
+    // along its first.
+    paved_uv: vec2<f32>,
     // A ringed temple city's rings (cells.w 4) over xz: 1 inside its square, and its temple
     // (centre x, z) with the city's axes (cos, sin of its turn).
     ringed: f32,
@@ -1154,6 +1171,7 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
                     land.paved = fade;
                     land.street_code = rect.cells.z;
                     land.paved_inside_m = -dist;
+                    land.paved_uv = uv;
                 }
             } else if rect.cells.w == 2u {
                 land.verge = max(land.verge, clearing_fade(dist + wobble));
@@ -1542,7 +1560,7 @@ fn town_at(xz: vec2<f32>, wander: mat2x2<f32>, built: f32, footprint: f32, land:
 // A city district's street ground at xz (city fabric, near band): the main streets' surface
 // within half their width of the district's edge, the lanes' elsewhere (`fabric::Surface::code`),
 // each with its stones where the pixel is small enough to see them.
-fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, footprint: f32) -> vec3<f32> {
+fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, uv: vec2<f32>, footprint: f32) -> vec3<f32> {
     let main_m = f32((code >> 8u) & 0xffu);
     let surface = select((code >> 4u) & 0xfu, code & 0xfu, inside_m < 0.5 * main_m);
     var colour = SURFACE_EARTH;
@@ -1588,6 +1606,10 @@ fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, footprint: f32) -> vec3<
             let line = 1.0 - smoothstep(0.5 * PITCH_LINE_M, 0.5 * PITCH_LINE_M + footprint, off);
             colour = mix(colour, PITCH_LINE, line * min(1.0, PITCH_LINE_M / max(footprint, 1e-3)));
         }
+        case 14u: {
+            // A cemetery: lawn in rows of headstones (`graves`).
+            colour = graves(xz, uv, footprint);
+        }
         case 9u, 10u: {
             // A play area: sand and gravel, or rubber in one of its tones; a kerb round it.
             if surface == 9u {
@@ -1616,6 +1638,41 @@ fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, footprint: f32) -> vec3<
         }
     }
     return colour;
+}
+
+// A cemetery's ground at xz (`Surface::Graves`), `uv` in its mapped rect's axes (m): lawn in
+// sections between grass paths, rows of headstones along the rect's long side in each, every
+// stone its own tone and a little off its plot's line, some plots empty. Far off, where the
+// stones are too small to see, the lawn takes on their mean.
+fn graves(xz: vec2<f32>, uv: vec2<f32>, footprint: f32) -> vec3<f32> {
+    let mown = smoothstep(-0.4, 0.6, brush(xz, 9.0, 0x6a7eu)) * octave_weight(footprint, 9.0);
+    let lawn = mix(PARK_LAWN, PARK_LAWN_PALE, 0.35 * mown);
+    // The sections and the paths between them.
+    let section = vec2<i32>(floor(uv / GRAVE_SECTION_M));
+    let sp = uv - vec2<f32>(section) * GRAVE_SECTION_M;
+    let to_path = min(min(sp.x, GRAVE_SECTION_M.x - sp.x), min(sp.y, GRAVE_SECTION_M.y - sp.y));
+    let path = aa_line(to_path, 2.0 * GRAVE_PATH_M, footprint);
+    // Each section's plots: a stone at the head of each, set off a little.
+    let plot = vec2<i32>(floor(sp / GRAVE_PLOT_M));
+    let key = plot + section * 997;
+    let f = sp - (vec2<f32>(plot) + 0.5) * GRAVE_PLOT_M;
+    let jitter = (vec2<f32>(unit_hash(key, 0x6a71u), unit_hash(key, 0x6a72u)) - 0.5) * vec2<f32>(0.3, 0.2);
+    // The stone stands at the head of its plot, its shadow a stone's depth behind it.
+    let at = f - jitter - vec2<f32>(0.0, 0.3 * GRAVE_PLOT_M.y);
+    let q = abs(at) - 0.5 * GRAVE_STONE_M;
+    let qs = abs(at - vec2<f32>(0.0, GRAVE_STONE_M.y)) - 0.5 * GRAVE_STONE_M;
+    let soft = 0.5 * footprint;
+    let present = select(0.0, 1.0, unit_hash(key, 0x6a73u) >= GRAVE_EMPTY) * (1.0 - path);
+    let stone = (1.0 - smoothstep(-soft, soft, max(q.x, q.y))) * present;
+    let shadow = (1.0 - smoothstep(-soft, soft, max(qs.x, qs.y))) * present;
+    let tone = mix(GRAVE_GRANITE, GRAVE_MARBLE, unit_hash(key, 0x6a74u)) * (0.9 + 0.2 * unit_hash(key, 0x6a75u));
+    var near = mix(lawn * (1.0 - GRAVE_SHADOW * shadow * (1.0 - stone)), tone, stone);
+    near = mix(near, PARK_LAWN_PALE * 1.08, path * 0.6);
+    // The stones' mean share of the lawn: (1 − empty) × stone area / plot area.
+    let share = (1.0 - GRAVE_EMPTY) * GRAVE_STONE_M.x * GRAVE_STONE_M.y / (GRAVE_PLOT_M.x * GRAVE_PLOT_M.y);
+    let far = mix(lawn, 0.5 * (GRAVE_MARBLE + GRAVE_GRANITE), 1.6 * share);
+    let seen = octave_weight(footprint, GRAVE_STONE_M.y);
+    return mix(far, near, seen) * (0.94 + 0.08 * brush(xz, 6.0, 0x57e7u));
 }
 
 // A garden suburb's ground at xz (city fabric, near band, `Surface::Garden`): mown lawn, a
@@ -2544,7 +2601,7 @@ fn paint(
         if detached {
             district_ground = garden_ground;
         } else {
-            district_ground = city_ground(xz, district.street_code, district.paved_inside_m, footprint);
+            district_ground = city_ground(xz, district.street_code, district.paved_inside_m, district.paved_uv, footprint);
         }
     }
     if mapped != 0u {
@@ -2604,7 +2661,7 @@ fn paint(
     let lot_ground = ((district.street_code >> 4u) & 0xfu) >= 11u;
     let over_weight = select(near, district.paved, lot_ground);
     if over_weight > 0.0 && (district.street_code & STREET_OVER) != 0u && park_code >= 8u && park_code <= 10u {
-        let park = city_ground(xz, district.street_code, district.paved_inside_m, footprint);
+        let park = city_ground(xz, district.street_code, district.paved_inside_m, district.paved_uv, footprint);
         c = mix(c, park, over_weight * sea_margin);
     }
 

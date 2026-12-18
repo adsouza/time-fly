@@ -313,7 +313,8 @@ impl Builder {
 }
 
 /// A suburb's civic lot's building (`civic`): a strip mall, a school, a chapel or a
-/// filling station.
+/// filling station; or a mapped building in a cemetery or a park (`building_uses`): a tomb, or
+/// a park's pavilion.
 fn civic(design: Design, b: &mut Builder) {
     use Design::*;
     match design {
@@ -352,6 +353,31 @@ fn civic(design: Design, b: &mut Builder) {
             steeple.hip([0.4, 0.2], [0.02, 0.01], 0.67, 1., Roof);
             b.append(steeple, 0., 0.4);
         }
+        Mausoleum => {
+            // A temple-front tomb (Green-Wood's mausoleums): a stone plinth, a windowless
+            // chamber, its bronze door at the front (+z) under a low pediment, the gable's
+            // ridge running back from it.
+            b.openings = Openings::None;
+            b.block([0., 0., 0.], [1., 0.12, 1.], Wall);
+            b.block([0., 0.11, -0.02], [0.86, 0.62, 0.86], Wall);
+            b.openings = Openings::Door;
+            b.block([0., 0.11, 0.41], [0.3, 0.46, 0.04], Wall);
+            b.openings = Openings::None;
+            let mut gable = Builder::default();
+            gable.hip([0.92, 0.94], [0.02, 0.94], 0.72, 1., Roof);
+            b.append(gable, 0., -0.02);
+        }
+        ParkHouse => {
+            // A park's pavilion (a boathouse, a comfort station, a keeper's lodge): one
+            // storey of plain walls, a few windows and a door, under a hipped roof that
+            // overhangs them a little.
+            b.openings = Openings::Windows;
+            b.block([0., 0., 0.], [0.9, 0.58, 0.9], Wall);
+            b.openings = Openings::Door;
+            b.block([0., 0., 0.45], [0.2, 0.42, 0.03], Wall);
+            b.openings = Openings::None;
+            b.hip([1., 1.], [0.5, 0.02], 0.56, 1., Roof);
+        }
         FuelStation => {
             // The canopy on its posts over the pumps, the kiosk behind: an open form
             // (`open_solids`), so the fly passes under the canopy.
@@ -385,7 +411,7 @@ pub fn mesh(design: Design) -> Mesh {
     let mut b = Builder::default();
     match design {
         Brownstone => return super::brownstone(false),
-        StripMall | School | Chapel | FuelStation => civic(design, &mut b),
+        StripMall | School | Chapel | FuelStation | Mausoleum | ParkHouse => civic(design, &mut b),
         Factory => {
             // Three northlight roof bays above a brick production hall. Each sloping
             // roof is a closed wedge, with a steep clerestory face along its high edge.

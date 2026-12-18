@@ -194,7 +194,10 @@ impl SettlementField {
     ) -> Self {
         for g in grounds {
             self.paved.push((g.rect, g.code()));
-            self.add_clearing(g.rect, false, None);
+            // A cemetery keeps its trees (Green-Wood is wooded): its headstones are painted.
+            if g.surface != super::city::Surface::Graves {
+                self.add_clearing(g.rect, false, None);
+            }
         }
         self
     }

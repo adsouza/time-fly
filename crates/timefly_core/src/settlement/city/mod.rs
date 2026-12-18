@@ -1,13 +1,15 @@
 //! City fabric: the footprints of recorded cities through time and the districts drawn on them
 //! ([`footprint`], [`fabric`]), their walls ([`walls`]), modern skylines ([`skyline`],
 //! [`perimeter`]), GHSL outlines ([`ghsl`]), playgrounds ([`playgrounds`],
-//! [`mapped_playgrounds`]), mapped car parks and pitches ([`mapped_grounds`]), surveyed ground
+//! [`mapped_playgrounds`]), mapped car parks, pitches and cemeteries ([`mapped_grounds`]), the
+//! uses of surveyed buildings in cemeteries and parks ([`building_uses`]), surveyed ground
 //! ([`survey`]) and the Harappan city plan ([`harappan`]).
 //!
 //! The rest of `settlement` (sites, villages, kits, farms) reaches the city only through the
 //! names re-exported here (review 3 F8); the architecture check refuses a path into a city
 //! module from outside it. The city reads the settlement's site model freely.
 
+pub mod building_uses;
 pub mod civic;
 pub mod fabric;
 pub mod footprint;
@@ -29,6 +31,7 @@ use crate::{deep_time::YearsBp, geo::RenderDir};
 use super::layout::Layout;
 use super::{Site, SiteInputs, SiteOrigin, Tier};
 
+pub use building_uses::BuildingUse;
 pub use civic::Ground as CivicGround;
 pub use fabric::District as FabricDistrict;
 pub(in crate::settlement) use fabric::layout_with_brownstones;
