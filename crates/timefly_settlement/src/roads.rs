@@ -138,6 +138,7 @@ pub fn access_lane(
     };
     if survey.ground.overlaps(&road)
         || survey.generated_only.overlaps(&road)
+        || survey.planted_only.overlaps(&road)
         || survey.blocks.overlaps(&road)
         || skyline.overlaps(&road)
         || [a, b, mid].into_iter().any(|p| {

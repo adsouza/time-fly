@@ -938,6 +938,7 @@ fn blocked(
             || skyline.overlaps(f)
             || survey.blocks.overlaps(f)
             || survey.generated_only.overlaps(f)
+            || survey.planted_only.overlaps(f)
     };
     let factory = b.form == timefly_core::settlement::architecture::Design::Factory.form();
     let point_blocked =
@@ -1442,7 +1443,14 @@ impl TileJob {
                 continue;
             }
             let [a, b, c, d] = g.rect.corners().map(DVec2::from);
-            let ground = Arc::make_mut(&mut self.survey.generated_only);
+            // A cemetery keeps generated houses off but not its trees.
+            let ground = Arc::make_mut(
+                if g.surface == timefly_core::settlement::city::Surface::Graves {
+                    &mut self.survey.planted_only
+                } else {
+                    &mut self.survey.generated_only
+                },
+            );
             ground.insert([a, b, c]);
             ground.insert([a, c, d]);
             if !tile.contains(x, z) {
@@ -2408,6 +2416,38 @@ mod stream_tests {
         assert!(ground.overlaps(&inside.park));
         assert!(ground.overlaps(&near.park));
         assert!(!ground.overlaps(&far.park));
+    }
+
+    /// A mapped cemetery keeps generated houses and roads off it but not its trees: its ground
+    /// is no vegetation reservation, and the field plants it (Green-Wood stood treeless in the
+    /// round 3 renders, 2026-12-18, its ground reserved as a car park's is).
+    #[test]
+    fn a_mapped_cemetery_keeps_houses_off_but_not_its_trees() {
+        use timefly_core::settlement::field::{Planting, SettlementField};
+        let source = crate::test_support::flat_source_at(0., 0., 30.);
+        let graves = Ground {
+            rect: timefly_core::settlement::layout::OrientedRect {
+                centre: [1_000., 1_000.],
+                half: [120., 80.],
+                yaw: 0.3,
+            },
+            surface: timefly_core::settlement::city::Surface::Graves,
+            verge_m: 0.,
+        };
+        assert!(source.mapped_grounds.set(vec![graves]).is_ok());
+        let mut job = TileJob::new(&source, SettlementTileKey { ix: 0, iz: 0 });
+        job.seat_mapped_grounds(&source);
+        assert_eq!(job.mapped_grounds, [graves]);
+        assert!(job.survey.planted_only.overlaps(&graves.rect));
+        assert!(!job.survey.generated_only.overlaps(&graves.rect));
+        let field = SettlementField::default()
+            .with_surveys(job.survey.reservations().cloned().collect())
+            .with_grounds(&job.mapped_grounds);
+        for [x, z] in [[1_000., 1_000.], [1_060., 1_030.], [950., 980.]] {
+            assert!(!field.reserved(x, z), "{x} {z}");
+            assert!(!field.in_crown_reach(x, z), "{x} {z}");
+            assert_eq!(field.planting(x, z), Some(Planting::Cemetery), "{x} {z}");
+        }
     }
 
     /// A mapped car park whose middle lies in the tile on clear ground is painted there; one
