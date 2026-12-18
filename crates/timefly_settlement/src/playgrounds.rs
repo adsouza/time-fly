@@ -92,7 +92,7 @@ impl PlacedPlayground {
 }
 
 /// Park-local `p` in `r`'s frame (`OrientedRect::corners`' axes).
-fn at(r: &OrientedRect, p: [f64; 2]) -> [f64; 2] {
+pub(crate) fn at(r: &OrientedRect, p: [f64; 2]) -> [f64; 2] {
     let (s, c) = r.yaw.sin_cos();
     [
         r.centre[0] + p[0] * c + p[1] * s,

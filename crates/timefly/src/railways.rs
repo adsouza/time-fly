@@ -387,7 +387,11 @@ impl Build {
             let Some(edge) = self.decode::<TRAM>(&basis, center, year, cell, raw, class) else {
                 continue;
             };
-            let radius = if edge.survey.is_some() {
+            // Before the present every drawn line keeps the generated buildings off: they have
+            // no surveyed rights of way to stand clear of (renders, 2026-12-18: a 1950
+            // hospital stood across Footscray's railway).
+            let keeps_buildings_off = edge.survey.is_some() || year != PRESENT_YEAR_CE;
+            let radius = if keeps_buildings_off {
                 BUILDING_RADIUS
             } else {
                 RESERVE_RADIUS
@@ -400,7 +404,7 @@ impl Build {
                     edge.b + center,
                     year,
                     TRAM,
-                    edge.survey.is_some(),
+                    keeps_buildings_off,
                 );
             }
             let range = if TRAM { TRAM_RADIUS } else { RADIUS };

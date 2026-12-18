@@ -63,6 +63,10 @@ pub const MAPPED_PLAYGROUND_REACH_M: f64 = 200_000.0;
 /// The share of a mapped playground's halves that must be clear of mapped buildings: a mapped
 /// play area may touch the buildings round it, but not stand on them.
 pub const MAPPED_PLAYGROUND_CORE: f64 = 0.6;
+
+/// How near (m) a seated building's centre stands to where its layout laid it, for its
+/// grounds to count it as seated ([`TileJob::seat_grounds`]).
+pub const GROUND_SEATED_M: f64 = 1.0;
 /// How far (m) past a tile's edge a mapped playground's park still keeps the tile's generated
 /// houses off it: as far as the tile's sites reach (Les Halles' houses came from a city district
 /// of the tile to the south, 150–190 m past its edge).
@@ -1262,6 +1266,7 @@ impl TileJob {
         }
         stand_on_mounds(&mut self.buildings[seat.first..]);
         self.seat_playgrounds(source, basis, &seat, &placement, &skyline.roofs);
+        self.seat_grounds(source, basis, &seat);
         Stage::Field {
             next: seat.index + 1,
         }
@@ -1439,6 +1444,58 @@ impl TileJob {
         self.sites[seat.index].1.playgrounds = kept;
     }
 
+    /// Keeps the site's civic grounds that stand (a ward hospital's court, a suburb lot's
+    /// forecourt and garden): those off the railways, and inside a building only where that
+    /// building was seated: a court with no hospital round it would be a lone lawn (renders,
+    /// 2026-12-18: a 1950 hospital and its court stood across Footscray's railway).
+    fn seat_grounds(
+        &mut self,
+        source: &SettlementSource,
+        basis: &timefly_core::region::frame::FrameBasis,
+        seat: &Seating,
+    ) {
+        let laid = &self.sites[seat.index].1;
+        if laid.grounds.is_empty() {
+            return;
+        }
+        let placed = &self.buildings[seat.first..];
+        let region = |rect: timefly_core::settlement::layout::OrientedRect| {
+            let (x, z) = seat.carry.point(basis, rect.centre)?;
+            Some(timefly_core::settlement::layout::OrientedRect {
+                centre: [x, z],
+                yaw: rect.yaw + seat.carry.turn,
+                ..rect
+            })
+        };
+        let seated = |b: &Building| {
+            region(b.footprint).is_some_and(|f| {
+                placed.iter().any(|p| {
+                    DVec2::from(p.building.footprint.centre).distance(DVec2::from(f.centre))
+                        < GROUND_SEATED_M
+                })
+            })
+        };
+        let kept =
+            laid.grounds
+                .iter()
+                .filter(|g| {
+                    let Some(rect) = region(g.rect) else {
+                        return false;
+                    };
+                    let [x, z] = g.rect.centre;
+                    !source.rails.as_ref().is_some_and(|rails| {
+                        rails.overlaps_footprint(rect.centre, rect.half, rect.yaw)
+                    }) && laid
+                        .buildings
+                        .iter()
+                        .filter(|b| b.footprint.contains(x, z, 0.0))
+                        .all(seated)
+                })
+                .copied()
+                .collect();
+        self.sites[seat.index].1.grounds = kept;
+    }
+
     /// Stands the region's mapped playgrounds whose centres lie in this tile, where the
     /// middle of each is clear of the mapped buildings, railways, landmarks and water, and keeps
     /// every generated house and road off the parks of those in and near it (Paris's and Tokyo's
@@ -1478,11 +1535,14 @@ impl TileJob {
             {
                 continue;
             }
+            let Some(p) = clear_of_paths(p, &self.survey.paths) else {
+                continue;
+            };
             self.playgrounds
-                .push(crate::playgrounds::PlacedPlayground::new(*p, |x, z| {
+                .push(crate::playgrounds::PlacedPlayground::new(p, |x, z| {
                     drawn_ground_m(&source.grid, &source.settings, x, z, 0)
                 }));
-            self.mapped_playgrounds.push(*p);
+            self.mapped_playgrounds.push(p);
         }
     }
 
@@ -1854,11 +1914,62 @@ pub fn past_cemeteries(year: CalendarYear) -> bool {
     year.0 >= MAPPED_CEMETERIES_FROM.0 && year != CalendarYear::PRESENT
 }
 
-/// Whether the settlements wait for the rail reservations before placing: at the present (its
-/// surveyed rights of way) and wherever a landmark carries tracks, so procedural houses are
-/// never cached across a right of way.
+/// The shares of a mapped playground's park tried, largest first, where a mapped path
+/// crosses its play area ([`clear_of_paths`]).
+pub const PATH_FREE_SCALES: [f64; 3] = [0.75, 0.6, 0.5];
+
+/// The least half-width (m) of a mapped playground's play area moved off a path.
+pub const PATH_FREE_MIN_HALF_M: f64 = 3.0;
+
+/// Mapped playground `p` with its play area clear of the mapped `paths`: as mapped where none
+/// crosses it, else the largest smaller park ([`PATH_FREE_SCALES`]) slid to the middle, an end
+/// or a corner of the mapped one whose play area none crosses; none where paths cross them all
+/// (Governors Island bug shot, 2026-12-18: a footpath ran corner to corner through a play
+/// area, under its play tower; the maps draw some play areas over the paths through them).
+pub fn clear_of_paths(p: &Playground, paths: &SurveyGround) -> Option<Playground> {
+    if paths.is_empty() || !paths.overlaps(&p.pad()) {
+        return Some(*p);
+    }
+    const SLIDES: [[f64; 2]; 9] = [
+        [0., 0.],
+        [-1., 0.],
+        [1., 0.],
+        [0., -1.],
+        [0., 1.],
+        [-1., -1.],
+        [1., -1.],
+        [-1., 1.],
+        [1., 1.],
+    ];
+    PATH_FREE_SCALES
+        .iter()
+        .map(|s| p.park.half.map(|h| h * s))
+        .take_while(|half| half[0].min(half[1]) - p.lawn_m >= PATH_FREE_MIN_HALF_M)
+        .flat_map(|half| {
+            SLIDES.iter().map(move |[i, j]| {
+                let off = [
+                    i * (p.park.half[0] - half[0]),
+                    j * (p.park.half[1] - half[1]),
+                ];
+                Playground {
+                    park: timefly_core::settlement::layout::OrientedRect {
+                        centre: crate::playgrounds::at(&p.park, off),
+                        half,
+                        ..p.park
+                    },
+                    ..*p
+                }
+            })
+        })
+        .find(|q| !paths.overlaps(&q.pad()))
+}
+
+/// Whether the settlements wait for the rail reservations before placing: from the first
+/// trains (the present's surveyed rights of way, the dated lines before it) and wherever a
+/// landmark carries tracks, so generated buildings are never cached across a right of way
+/// (renders, 2026-12-18: a 1950 hospital stood across Footscray's railway).
 pub fn waits_for_rails(year: CalendarYear, landmark_carries_tracks: bool) -> bool {
-    year == CalendarYear::PRESENT || landmark_carries_tracks
+    year.0 >= timefly_core::transport::FIRST_TRAINS.0 || landmark_carries_tracks
 }
 
 /// One batch of a suburb's infill; the water fit next once its layout is done.
@@ -2452,6 +2563,43 @@ mod stream_tests {
         }
     }
 
+    /// A mapped play area a path crosses moves to the largest part of its park the paths leave
+    /// clear, or is dropped where they cross it all; one no path crosses stays as mapped.
+    #[test]
+    fn a_mapped_play_area_keeps_off_the_paths_through_its_park() {
+        let p = playground(0., 0.);
+        let mut paths = SurveyGround::default();
+        let strip = |paths: &mut SurveyGround, a: DVec2, b: DVec2| {
+            let side = (b - a).normalize().perp() * 1.5;
+            paths.insert([a + side, b - side, a - side]);
+            paths.insert([a + side, b + side, b - side]);
+        };
+        assert_eq!(clear_of_paths(&p, &paths), Some(p));
+        // A path well clear of the park.
+        strip(&mut paths, DVec2::new(-200., 60.), DVec2::new(200., 60.));
+        assert_eq!(clear_of_paths(&p, &paths), Some(p));
+        // A path across one end of the play area: the play area slides off it, smaller.
+        let end = crate::playgrounds::at(&p.park, [14., 0.]);
+        let across = crate::playgrounds::at(&p.park, [0., 1.]);
+        let (end, across) = (
+            DVec2::from(end),
+            DVec2::from(across) - DVec2::from(p.park.centre),
+        );
+        strip(&mut paths, end - across * 40., end + across * 40.);
+        let moved = clear_of_paths(&p, &paths).expect("room beside the path");
+        assert!(moved.park.half[0] < p.park.half[0]);
+        assert!(!paths.overlaps(&moved.pad()));
+        for [x, z] in moved.park.corners() {
+            assert!(p.park.contains(x, z, 1e-6));
+        }
+        // Paths every few metres: no room for a play area.
+        for k in -8..=8 {
+            let c = DVec2::from(crate::playgrounds::at(&p.park, [f64::from(k) * 3., 0.]));
+            strip(&mut paths, c - across * 40., c + across * 40.);
+        }
+        assert_eq!(clear_of_paths(&p, &paths), None);
+    }
+
     /// A tile with no sites scans, lays out nothing, seats no field and is done; a job
     /// indexing its mapped neighbours says so.
     #[test]
@@ -2623,10 +2771,12 @@ mod stream_tests {
     }
 
     #[test]
-    fn houses_wait_for_rail_reservations_only_where_rails_cross_them() {
+    fn houses_wait_for_rail_reservations_from_the_first_trains_or_under_tracked_landmarks() {
         assert!(waits_for_rails(CalendarYear::PRESENT, false));
-        assert!(waits_for_rails(CalendarYear(1929), true));
-        assert!(!waits_for_rails(CalendarYear(1929), false));
+        assert!(waits_for_rails(CalendarYear(1950), false));
+        assert!(waits_for_rails(CalendarYear(1857), false));
+        assert!(waits_for_rails(CalendarYear(1776), true));
+        assert!(!waits_for_rails(CalendarYear(1776), false));
     }
 
     #[test]
