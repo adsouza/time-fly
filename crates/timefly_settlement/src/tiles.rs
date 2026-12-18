@@ -528,12 +528,15 @@ pub struct SettlementSource {
     /// with its mapped playgrounds.
     mapped_grounds: std::sync::OnceLock<Vec<Ground>>,
     /// The region's mapped street furniture
-    /// ([`timefly_core::settlement::city::street_detail`]), read with its present-day streets.
+    /// ([`timefly_core::settlement::city::street_detail`]), read with its present-day streets;
+    /// sorted by x.
     pub(crate) street_furniture:
         std::sync::OnceLock<Vec<timefly_core::settlement::city::street_detail::Placed>>,
     /// The streets' tagged sides (the shipped table but in tests).
     pub(crate) street_sides:
         std::sync::OnceLock<&'static [(u64, timefly_core::settlement::city::street_detail::Sides)]>,
+    /// The region's street style ([`Self::street_style`]), worked out once.
+    street_style: std::sync::OnceLock<timefly_core::settlement::city::street_detail::Style>,
 }
 
 impl SettlementSource {
@@ -577,6 +580,7 @@ impl SettlementSource {
             mapped_grounds: std::sync::OnceLock::new(),
             street_furniture: std::sync::OnceLock::new(),
             street_sides: std::sync::OnceLock::new(),
+            street_style: std::sync::OnceLock::new(),
         }
     }
 
@@ -584,11 +588,14 @@ impl SettlementSource {
     pub fn street_furniture(&self) -> &[timefly_core::settlement::city::street_detail::Placed] {
         use timefly_core::settlement::city::street_detail as detail;
         self.street_furniture.get_or_init(|| {
-            detail::region_furniture(
+            let mut placed = detail::region_furniture(
                 detail::shipped_furniture(),
                 &self.grid.spec.frame().basis(),
                 MAPPED_PLAYGROUND_REACH_M,
-            )
+            );
+            // By x, so a tile finds its own with two binary searches.
+            placed.sort_by(|a, b| a.at[0].total_cmp(&b.at[0]));
+            placed
         })
     }
 
@@ -601,14 +608,16 @@ impl SettlementSource {
     /// The region's street style: its furniture's most common one (a region lies in one
     /// country but at a border).
     pub fn street_style(&self) -> timefly_core::settlement::city::street_detail::Style {
-        let mut counts = HashMap::new();
-        for f in self.street_furniture() {
-            *counts.entry(f.style).or_insert(0_usize) += 1;
-        }
-        counts
-            .into_iter()
-            .max_by_key(|&(style, n)| (n, style.0))
-            .map_or_else(Default::default, |(style, _)| style)
+        *self.street_style.get_or_init(|| {
+            let mut counts = HashMap::new();
+            for f in self.street_furniture() {
+                *counts.entry(f.style).or_insert(0_usize) += 1;
+            }
+            counts
+                .into_iter()
+                .max_by_key(|&(style, n)| (n, style.0))
+                .map_or_else(Default::default, |(style, _)| style)
+        })
     }
 
     /// The region's mapped playgrounds (region-local).

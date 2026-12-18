@@ -165,8 +165,12 @@ impl Network {
         let lo = DVec2::from(rect.min_m);
         let hi = lo + rect.size_m;
         let inside = |p: DVec2| p.x >= lo.x && p.y >= lo.y && p.x < hi.x && p.y < hi.y;
-        let furniture: Vec<_> = source
-            .street_furniture()
+        let all = source.street_furniture();
+        let (from, to) = (
+            all.partition_point(|f| f.at[0] < lo.x),
+            all.partition_point(|f| f.at[0] < hi.x),
+        );
+        let furniture: Vec<_> = all[from..to]
             .iter()
             .filter(|f| inside(DVec2::from(f.at)))
             .copied()
@@ -712,6 +716,8 @@ fn a_signalled_crossroads_gets_its_kerbs_and_furniture() {
             },
         ),
     ];
+    let mut furniture = furniture;
+    furniture.sort_by(|a, b| a.at[0].total_cmp(&b.at[0]));
     assert!(source.street_furniture.set(furniture).is_ok());
     let basis = source.grid.spec.frame().basis();
     let point = |dx: f64, dz: f64| {

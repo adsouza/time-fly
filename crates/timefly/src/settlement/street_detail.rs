@@ -6,6 +6,7 @@
 use std::collections::{HashMap, HashSet};
 
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
+use bevy::light::NotShadowCaster;
 use bevy::math::DVec2;
 use bevy::prelude::*;
 
@@ -95,6 +96,9 @@ pub(super) fn draw(
                 MeshMaterial3d(material),
                 Transform::default(),
                 RenderLayers::layer(TERRAIN_LAYER),
+                // Kerbs, paint and street furniture are too low or thin for their shadows to
+                // show at the sun's cascade resolution, and would add a draw per cascade.
+                NotShadowCaster,
                 VisibilityRange {
                     start_margin: 0.0..0.0,
                     end_margin: FADE_M,
