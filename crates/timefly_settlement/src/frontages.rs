@@ -242,6 +242,8 @@ impl StreetFit {
     pub fn new(site: Site, mut layout: Layout, carry: SiteCarry) -> Self {
         let masses = std::mem::take(&mut layout.masses);
         let houses = std::mem::take(&mut layout.buildings);
+        // Its blocks turn to the mapped streets, which carry their own pavements.
+        layout.street_blocks.clear();
         Self {
             site,
             layout,

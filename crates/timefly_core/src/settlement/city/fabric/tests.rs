@@ -23,6 +23,7 @@ fn footprint_at(
         }
     }
     CityFootprint {
+        street_style: Default::default(),
         name: "Test".into(),
         people: 500_000.0,
         people_per_ha: density_per_ha(style),
@@ -681,6 +682,7 @@ fn a_ringed_citys_field_squares_its_rings_on_its_temple() {
 /// centre.
 fn vijayanagar() -> Vec<(Site, Layout)> {
     let fp = CityFootprint {
+        street_style: Default::default(),
         name: "Vijayanagar".into(),
         ..footprint_at([15.335, 76.462], Style::TempleTown, 50, |_, _| 200)
     };
@@ -1294,4 +1296,63 @@ fn a_districts_hospital_takes_a_whole_block() {
         }
     }
     assert!(laid >= 18, "{laid} of 24");
+}
+
+/// A paved district's blocks with houses carry their pavements: wider along the main streets at
+/// the district's edges than along its lanes; an unpaved district's carry none.
+#[test]
+fn a_paved_districts_blocks_carry_their_pavements() {
+    let d = District {
+        main: Surface::Macadam,
+        lanes: Surface::Setts,
+        ..full(Style::Metro)
+    };
+    let laid = layout(d, &site(Style::Metro, d, 7));
+    assert!(!laid.street_blocks.is_empty());
+    let g = grain(Style::Metro);
+    let main = super::super::street_detail::gap_sidewalk_m(g.main_m).unwrap() as f32;
+    let lane = super::super::street_detail::gap_sidewalk_m(g.street_m).unwrap() as f32;
+    let widths: Vec<f32> = laid
+        .street_blocks
+        .iter()
+        .flat_map(|b| b.sidewalk_m)
+        .collect();
+    assert!(widths.iter().all(|&w| w == main || w == lane), "{widths:?}");
+    assert!(
+        widths.contains(&main) && widths.contains(&lane),
+        "{main} {lane} {widths:?}"
+    );
+    // Every block with a pavement holds a house.
+    for b in &laid.street_blocks {
+        assert!(laid.buildings.iter().any(|h| {
+            let [x, z] = b
+                .rect
+                .to_local(h.footprint.centre[0], h.footprint.centre[1]);
+            x.abs() <= b.rect.half[0] && z.abs() <= b.rect.half[1]
+        }));
+    }
+    let earth = full(Style::Medieval);
+    let laid = layout(earth, &site(Style::Medieval, earth, 7));
+    assert!(laid.street_blocks.is_empty());
+}
+
+/// A macadam district central enough for its era's signals lays them at its north-west corner,
+/// where its main streets cross; an outer one only once signals have spread.
+#[test]
+fn central_districts_signal_their_corner_from_the_1920s() {
+    let d = |core| District {
+        main: Surface::Macadam,
+        lanes: Surface::Setts,
+        core,
+        ..full(Style::Metro)
+    };
+    let s = site(Style::Metro, d(200), 7);
+    let (at, dirs, half) = corner_signal(d(200), &s, 1929.0).unwrap();
+    let edge = d(200).side_m() / 2.0;
+    assert_eq!(at, [-edge, -edge]);
+    assert_eq!(dirs[0], [1.0, 0.0]);
+    assert!((half - grain(Style::Metro).main_m / 2.0).abs() < 1e-9);
+    assert!(corner_signal(d(200), &s, 1857.0).is_none());
+    assert!(corner_signal(d(120), &s, 1929.0).is_none());
+    assert!(corner_signal(d(120), &s, 1950.0).is_some());
 }

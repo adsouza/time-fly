@@ -31,6 +31,7 @@ fn flat_grid(lat: f64, lon: f64, year: i32) -> RegionGrid {
 fn footprint(half: u32, built: impl Fn(u32, u32) -> bool) -> CityFootprint {
     let side = half * 2;
     CityFootprint {
+        street_style: Default::default(),
         name: "Test".into(),
         people: 50_000.0,
         people_per_ha: 200.0,

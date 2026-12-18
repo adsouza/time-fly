@@ -94,6 +94,9 @@ pub struct RecordedCity {
     lead_years: f64,
     /// Known span of the recorded settlement at this location, in calendar years.
     pub years: std::ops::Range<f64>,
+    /// The country the tables place it in (today's, as they name it), for its streets' style
+    /// ([`super::city::street_detail::country_style`]).
+    pub country: String,
 }
 
 impl RecordedCity {
@@ -223,6 +226,7 @@ impl Entry<'_> {
             certainty,
             pop,
             name: self.name.clone(),
+            country: self.c["country"].as_str().unwrap_or_default().to_owned(),
         })
     }
 
@@ -428,6 +432,7 @@ mod tests {
             certainty: 1,
             occupation: None,
             pop: pop.to_vec(),
+            country: String::new(),
         }
     }
 

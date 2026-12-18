@@ -159,23 +159,33 @@ impl Network {
         })
     }
 
-    /// Lays the tile's mapped street furniture on its streets and junctions.
+    /// Lays the tile's street furniture on its streets and junctions: the mapped furniture at
+    /// the Present stop, an older stop's era signals ([`era_signals`]) before it.
     fn furnish(&self, source: &SettlementSource, key: SettlementTileKey, survey: &mut Survey) {
+        use timefly_core::settlement::city::street_detail as detail;
         let rect = key.rect();
         let lo = DVec2::from(rect.min_m);
         let hi = lo + rect.size_m;
         let inside = |p: DVec2| p.x >= lo.x && p.y >= lo.y && p.x < hi.x && p.y < hi.y;
-        let all = source.street_furniture();
-        let (from, to) = (
-            all.partition_point(|f| f.at[0] < lo.x),
-            all.partition_point(|f| f.at[0] < hi.x),
-        );
-        let furniture: Vec<_> = all[from..to]
-            .iter()
-            .filter(|f| inside(DVec2::from(f.at)))
-            .copied()
-            .collect();
-        if furniture.is_empty() {
+        let snapshot = source.grid.spec.snapshot;
+        let present = snapshot.year() == timefly_core::deep_time::CalendarYear::PRESENT;
+        let year = snapshot.calendar_year();
+        // The mapped furniture is the Present's alone: an older stop reads no table.
+        let mapped: Vec<_> = if present {
+            let all = source.street_furniture();
+            let (from, to) = (
+                all.partition_point(|f| f.at[0] < lo.x),
+                all.partition_point(|f| f.at[0] < hi.x),
+            );
+            all[from..to]
+                .iter()
+                .filter(|f| inside(DVec2::from(f.at)))
+                .copied()
+                .collect()
+        } else {
+            Vec::new()
+        };
+        if (present && mapped.is_empty()) || (!present && detail::signal_width_m(year).is_none()) {
             return;
         }
         let near = |p: DVec2| {
@@ -203,13 +213,24 @@ impl Network {
                 arms: self.arms(at, None),
             })
             .collect();
+        let furniture = if present {
+            mapped
+        } else {
+            era_signals(source, year, &streets, &junctions, inside)
+        };
         let mut pieces = Vec::new();
         street_detail::furnish(
             &mut pieces,
             &SourceGround(source),
             &furniture,
-            &streets,
-            &junctions,
+            (&streets, &junctions),
+            &|style| {
+                if present {
+                    Some(detail::Markings::Lines)
+                } else {
+                    detail::crossing_markings(year, style)
+                }
+            },
         );
         for piece in pieces {
             survey.lay_street_piece(piece);
@@ -267,6 +288,53 @@ impl Network {
             *self = Self::default();
         }
     }
+}
+
+/// An older stop's traffic signals ([`timefly_core::settlement::city::street_detail`]): at each
+/// junction of the tile (`inside`) where at least three kerbed street ends meet that are as wide
+/// as the year's signalled streets ([`signal_width_m`]: two main avenues crossing, or one
+/// meeting another), in a city, in its country's style of the time.
+///
+/// [`signal_width_m`]: timefly_core::settlement::city::street_detail::signal_width_m
+fn era_signals(
+    source: &SettlementSource,
+    year: f64,
+    streets: &[street_detail::Street],
+    junctions: &[street_detail::Junction],
+    inside: impl Fn(DVec2) -> bool,
+) -> Vec<timefly_core::settlement::city::street_detail::Placed> {
+    use timefly_core::settlement::city::street_detail::{Kind, Placed, signal_width_m};
+    let Some(wide_m) = signal_width_m(year) else {
+        return Vec::new();
+    };
+    let basis = source.grid.spec.frame().basis();
+    junctions
+        .iter()
+        .filter(|j| j.arms.len() >= 3 && inside(j.at))
+        .filter(|j| {
+            streets
+                .iter()
+                .filter(|s| s.half * 2.0 >= wide_m - 0.01)
+                .filter(|s| s.a.distance(j.at) < 0.5 || s.b.distance(j.at) < 0.5)
+                .count()
+                >= 3
+        })
+        .filter_map(|j| {
+            let city = timefly_core::settlement::city::footprint::covering(
+                &source.city_footprints,
+                basis.local_to_dir(j.at.x, j.at.y),
+                0.,
+            )?;
+            Some(Placed {
+                at: j.at.into(),
+                kind: Kind::Signal {
+                    facing: None,
+                    pedestrian: false,
+                },
+                style: city.street_style,
+            })
+        })
+        .collect()
 }
 
 impl Edge {

@@ -1140,7 +1140,7 @@ impl GridLay<'_> {
         let slots = self.slots(b);
         let frame = OrientedRect {
             centre: self.to_site(b.centre[0], b.centre[1]),
-            half: [0.0, 0.0],
+            half: [b.size[0] / 2.0, b.size[1] / 2.0],
             yaw: self.turn + b.yaw,
         };
         self.out.2.push(frame);
@@ -1689,11 +1689,124 @@ fn finish(
         g.material,
         d.dense(site.style),
     );
+    let street_blocks = street_blocks(d, &g, blocks, &block_of);
     Layout {
         buildings: houses,
         masses,
+        street_blocks,
         ..Layout::default()
     }
+}
+
+/// The least coreness ([`District::core`]) of a district whose corner junction has signals:
+/// the centre's only before [`super::street_detail::SIGNALS_SPREAD_CE`], most of the built city
+/// after.
+const EARLY_SIGNAL_CORE: u8 = 160;
+const LATE_SIGNAL_CORE: u8 = 96;
+
+/// The signalled junction a district lays at its north-west corner in calendar `year`, where
+/// its main streets cross the next districts' (Tony, 2026-12-18: signals from the 1920s): in a
+/// district whose main streets are macadam, as central as the era's signals reach, its corner
+/// cell built. Its point and the four main streets' directions from it (site frame), and their
+/// half width (m). Each corner is laid by the district south-east of it only, so once.
+pub fn corner_signal(
+    d: District,
+    site: &Site,
+    year: f64,
+) -> Option<([f64; 2], [[f64; 2]; 4], f64)> {
+    use super::street_detail::{SIGNALS_SPREAD_CE, signals_in};
+    let core = if year < SIGNALS_SPREAD_CE {
+        EARLY_SIGNAL_CORE
+    } else {
+        LATE_SIGNAL_CORE
+    };
+    if !signals_in(year) || d.main != Surface::Macadam || d.core < core || !d.built(0, 0) {
+        return None;
+    }
+    if d.temple.is_some() || d.bazaars != 0 {
+        return None;
+    }
+    let (s, c) = f64::from(d.turn).sin_cos();
+    let to_site = |u: f64, v: f64| [u * c + v * s, -u * s + v * c];
+    let half = d.side_m() / 2.0;
+    Some((
+        to_site(-half, -half),
+        [
+            to_site(1.0, 0.0),
+            to_site(0.0, 1.0),
+            to_site(-1.0, 0.0),
+            to_site(0.0, -1.0),
+        ],
+        district_grain(d, site).main_m / 2.0,
+    ))
+}
+
+/// A paved city district's block with houses standing in it, and the width (m) of the pavement
+/// along each of its sides outside it (in [`OrientedRect::corners`] order: side `k` runs from
+/// corner `k` to the next), 0 for none: wider on the main streets along the district's edges
+/// than on its lanes ([`super::street_detail::gap_sidewalk_m`]). The shell lays them from
+/// [`super::street_detail::SIDEWALKS_FROM_CE`] (Tony, 2026-12-18: older years by era).
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct StreetBlock {
+    pub rect: OrientedRect,
+    pub sidewalk_m: [f32; 4],
+}
+
+/// Whether a street laid with `surface` has kerbed pavements beside it once they are built:
+/// setts and macadam on a main street, cobbles too on a lane off one.
+pub fn kerbed(surface: Surface, main: bool) -> bool {
+    matches!(surface, Surface::Setts | Surface::Macadam) || (!main && surface == Surface::Cobbles)
+}
+
+/// The district's [`StreetBlock`]s: those of `blocks` (site frame) with a house in `block_of`,
+/// where its main streets are paved ([`kerbed`]).
+fn street_blocks(
+    d: District,
+    g: &Grain,
+    blocks: &[OrientedRect],
+    block_of: &[Option<usize>],
+) -> Vec<StreetBlock> {
+    if !kerbed(d.main, true) {
+        return Vec::new();
+    }
+    let main = super::street_detail::gap_sidewalk_m(g.main_m).unwrap_or(0.0) as f32;
+    let lane = if kerbed(d.lanes, false) {
+        super::street_detail::gap_sidewalk_m(g.street_m).unwrap_or(0.0) as f32
+    } else {
+        0.0
+    };
+    let mut lived = vec![false; blocks.len()];
+    for &k in block_of.iter().flatten() {
+        if let Some(l) = lived.get_mut(k) {
+            *l = true;
+        }
+    }
+    // A side within a lane's half width of the district's main street faces it: the site's
+    // frame turned back to the district's axes.
+    let (s, c) = f64::from(d.turn).sin_cos();
+    let edge = d.side_m() / 2.0 - g.main_m / 2.0 - g.street_m / 2.0;
+    blocks
+        .iter()
+        .zip(lived)
+        .filter(|(_, lived)| *lived)
+        .map(|(rect, _)| {
+            let corners = rect.corners();
+            let sidewalk_m = std::array::from_fn(|k| {
+                let [a, b] = [corners[k], corners[(k + 1) % 4]];
+                let (x, z) = ((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0);
+                let (u, v) = (x * c - z * s, x * s + z * c);
+                if u.abs().max(v.abs()) >= edge {
+                    main
+                } else {
+                    lane
+                }
+            });
+            StreetBlock {
+                rect: *rect,
+                sidewalk_m,
+            }
+        })
+        .collect()
 }
 
 /// A block's least and greatest corner in its own axes, its houses' heights' sum, their count

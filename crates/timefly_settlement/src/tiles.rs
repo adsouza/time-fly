@@ -956,6 +956,23 @@ impl Placement {
     }
 }
 
+/// The ground under a generated city's streets, whose carriageway is the terrain's paint
+/// ([`crate::street_detail::Ground`]).
+struct PaintedGround<'a>(&'a SettlementSource);
+
+impl crate::street_detail::Ground for PaintedGround<'_> {
+    fn ground(&self, p: DVec2) -> f32 {
+        drawn_ground_m(&self.0.grid, &self.0.settings, p.x, p.y, 0)
+    }
+    fn road(&self, p: DVec2) -> f32 {
+        self.ground(p) + 0.02
+    }
+    fn road_and_ground(&self, p: DVec2) -> (f32, f32) {
+        let g = self.ground(p);
+        (g + 0.02, g)
+    }
+}
+
 /// The height `b` draws (and collides) at with `mesh`: a surveyed height is measured from
 /// grade (`above_ground_m` over the ground), so its foundation extends down without lowering
 /// the roof that supports a raised part; a round house's floor is embedded downhill, so its
@@ -1266,6 +1283,7 @@ impl TileJob {
         }
         stand_on_mounds(&mut self.buildings[seat.first..]);
         self.seat_playgrounds(source, basis, &seat, &placement, &skyline.roofs);
+        self.seat_street_detail(source, basis, &seat);
         self.seat_grounds(source, basis, &seat);
         Stage::Field {
             next: seat.index + 1,
@@ -1494,6 +1512,92 @@ impl TileJob {
                 .copied()
                 .collect();
         self.sites[seat.index].1.grounds = kept;
+    }
+
+    /// Lays a paved city district's era street detail
+    /// ([`timefly_core::settlement::city::street_detail`]): the pavements round its blocks
+    /// from [`timefly_core::settlement::city::street_detail::SIDEWALKS_FROM_CE`], those clear of
+    /// the tile's surveyed ground, and the signals at its corner junction
+    /// ([`timefly_core::settlement::city::fabric::corner_signal`]).
+    fn seat_street_detail(
+        &mut self,
+        source: &SettlementSource,
+        basis: &timefly_core::region::frame::FrameBasis,
+        seat: &Seating,
+    ) {
+        use timefly_core::settlement::city::{fabric, street_detail as detail};
+        let (site, laid) = &self.sites[seat.index];
+        let SiteOrigin::Fabric(d) = site.origin else {
+            return;
+        };
+        let year = source.grid.spec.snapshot.calendar_year();
+        if !detail::sidewalks_in(year) {
+            return;
+        }
+        let ground = PaintedGround(source);
+        let mut pieces = Vec::new();
+        for block in &laid.street_blocks {
+            let reach = block.sidewalk_m.iter().copied().fold(0.0, f32::max);
+            let Some((x, z)) = seat.carry.point(basis, block.rect.centre) else {
+                continue;
+            };
+            let outer = timefly_core::settlement::layout::OrientedRect {
+                centre: [x, z],
+                half: block.rect.half.map(|h| h + f64::from(reach)),
+                yaw: block.rect.yaw + seat.carry.turn,
+            };
+            if self.survey.ground.overlaps(&outer) || self.survey.blocks.overlaps(&outer) {
+                continue;
+            }
+            let corners = block
+                .rect
+                .corners()
+                .map(|q| seat.carry.point(basis, q).map(|(x, z)| DVec2::new(x, z)));
+            if let [Some(a), Some(b), Some(c), Some(e)] = corners {
+                crate::street_detail::block_sidewalks(
+                    &mut pieces,
+                    &ground,
+                    [a, b, c, e],
+                    block.sidewalk_m,
+                );
+            }
+        }
+        if let Some((at, dirs, half)) = fabric::corner_signal(d, site, year)
+            && let Some((x, z)) = seat.carry.point(basis, at)
+        {
+            let at = DVec2::new(x, z);
+            // The streets' directions carried into the region's frame.
+            let arms = dirs
+                .iter()
+                .filter_map(|&[u, v]| {
+                    let (px, pz) = seat.carry.point(basis, [u * 10.0, v * 10.0])?;
+                    let (ox, oz) = seat.carry.point(basis, [0.0, 0.0])?;
+                    Some(crate::street_detail::Arm {
+                        dir: DVec2::new(px - ox, pz - oz).try_normalize()?,
+                        half,
+                        inbound: true,
+                    })
+                })
+                .collect();
+            let junction = crate::street_detail::Junction { at, arms };
+            let city = timefly_core::settlement::city::footprint::covering(
+                &source.city_footprints,
+                basis.local_to_dir(x, z),
+                0.,
+            );
+            let style = city.map_or_else(Default::default, |c| c.street_style);
+            crate::street_detail::signal_junction(
+                &mut pieces,
+                &ground,
+                &junction,
+                style,
+                &[],
+                detail::crossing_markings(year, style),
+            );
+        }
+        for piece in pieces {
+            self.survey.lay_street_piece(piece);
+        }
     }
 
     /// Stands the region's mapped playgrounds whose centres lie in this tile, where the

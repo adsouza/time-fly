@@ -156,6 +156,9 @@ pub struct Layout {
     pub grounds: Vec<super::city::CivicGround>,
     /// A suburb's driveways and patios ([`HardStanding`]), beside its detached houses.
     pub hard_standing: Vec<HardStanding>,
+    /// A paved city district's blocks with houses and the pavements round them
+    /// ([`super::city::StreetBlock`]).
+    pub street_blocks: Vec<super::city::StreetBlock>,
 }
 
 /// A pad of poured concrete beside a detached house: its driveway out to the street, or its

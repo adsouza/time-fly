@@ -910,6 +910,7 @@ pub struct WaterFit {
     playgrounds: Vec<super::city::Playground>,
     grounds: Vec<super::city::CivicGround>,
     hard_standing: Vec<super::HardStanding>,
+    street_blocks: Vec<super::city::StreetBlock>,
 }
 
 impl WaterFit {
@@ -939,6 +940,7 @@ impl WaterFit {
             playgrounds: layout.playgrounds,
             grounds: layout.grounds,
             hard_standing: layout.hard_standing,
+            street_blocks: layout.street_blocks,
         }
     }
 
@@ -1024,6 +1026,9 @@ impl WaterFit {
         playgrounds.retain(|p| !wet_rect(&p.park));
         let mut grounds = std::mem::take(&mut self.grounds);
         grounds.retain(|g| !wet_rect(&g.rect));
+        // A block with water in it lays no pavements.
+        let mut street_blocks = std::mem::take(&mut self.street_blocks);
+        street_blocks.retain(|b| !wet_rect(&b.rect));
         Some(Some(Layout {
             buildings: std::mem::take(&mut self.kept),
             paths: std::mem::take(&mut self.kept_paths),
@@ -1033,6 +1038,7 @@ impl WaterFit {
             playgrounds,
             grounds,
             hard_standing: std::mem::take(&mut self.hard_standing),
+            street_blocks,
         }))
     }
 }

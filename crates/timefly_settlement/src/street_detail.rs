@@ -452,6 +452,7 @@ pub fn signal_junction(
     junction: &Junction,
     style: Style,
     crossings: &[DVec2],
+    markings: Option<Markings>,
 ) {
     let corners = corners(junction);
     if corners.is_empty() {
@@ -534,8 +535,10 @@ pub fn signal_junction(
                 && rel.perp_dot(arm.dir).abs() <= arm.half + 2.0
                 && c.distance(at) < SIGNAL_CROSSING_M
         };
-        if !crossings.iter().any(on_arm) {
-            crossing(pieces, ground, at, arm.dir, arm.half, Markings::Lines);
+        if let Some(markings) = markings
+            && !crossings.iter().any(on_arm)
+        {
+            crossing(pieces, ground, at, arm.dir, arm.half, markings);
         }
     }
     for (at, arm, reach, faces, pedestrian) in poles {
@@ -626,13 +629,14 @@ pub fn bus_stop(
 
 /// Places the mapped `furniture` on the nearest street or junction (`streets`, `junctions`), in
 /// pieces of the owning tile (`owns`): signals at a junction or along a street, marked crossings,
-/// bus stops. Furniture too far from any street is left out.
+/// bus stops. Furniture too far from any street is left out. A signalled junction's approach
+/// with no mapped crossing gets one painted as `markings` says for the signals' style.
 pub fn furnish(
     pieces: &mut Vec<Piece>,
     ground: &impl Ground,
     furniture: &[Placed],
-    streets: &[Street],
-    junctions: &[Junction],
+    (streets, junctions): (&[Street], &[Junction]),
+    markings: &dyn Fn(Style) -> Option<Markings>,
 ) {
     let nearest_street = |p: DVec2, reach: f64| {
         streets
@@ -671,7 +675,7 @@ pub fn furnish(
                     // Several signal nodes round one junction (a dual carriageway's) share it.
                     if !signalled.iter().any(|&q: &DVec2| q.distance(j.at) < 1.0) {
                         signalled.push(j.at);
-                        signal_junction(pieces, ground, j, f.style, &crossings);
+                        signal_junction(pieces, ground, j, f.style, &crossings, markings(f.style));
                     }
                 } else if let Some(s) = nearest_street(p, SIGNAL_REACH_M) {
                     let (q, _) = s.nearest(p);
@@ -688,6 +692,58 @@ pub fn furnish(
                     bus_stop(pieces, ground, s, p, shelter, bench, f.style);
                 }
             }
+        }
+    }
+}
+
+/// The longest piece (m) a generated block's pavement is laid in, so it follows the ground.
+const BLOCK_PIECE_M: f64 = 30.0;
+
+/// Lays the kerbed pavements round a generated city block whose `corners` (region-local, in
+/// [`timefly_core::settlement::layout::OrientedRect::corners`] order) stand at the backs of
+/// its pavements, `sidewalk_m[k]` m wide outside side `k` (0: none): each side's pavement from
+/// its kerb on the street's paint out to the block, running on over the corners so they meet.
+pub fn block_sidewalks(
+    pieces: &mut Vec<Piece>,
+    ground: &impl Ground,
+    corners: [DVec2; 4],
+    sidewalk_m: [f32; 4],
+) {
+    let centre = corners.iter().copied().sum::<DVec2>() / 4.0;
+    for k in 0..4 {
+        let w = f64::from(sidewalk_m[k]);
+        let (a, b) = (corners[k], corners[(k + 1) % 4]);
+        let Some(axis) = (b - a).try_normalize() else {
+            continue;
+        };
+        if w <= 0.0 {
+            continue;
+        }
+        let mut n = axis.perp();
+        if n.dot((a + b) * 0.5 - centre) < 0.0 {
+            n = -n;
+        }
+        let (a, b) = (a - axis * w, b + axis * w);
+        let steps = (a.distance(b) / BLOCK_PIECE_M).ceil().max(1.0) as usize;
+        // One ground sample a point along the side, at the pavement's back by the block: the
+        // pavement is a few metres across, its kerb's foot on the street's paint level with it.
+        let points: Vec<_> = (0..=steps)
+            .map(|i| {
+                let back = a.lerp(b, i as f64 / steps as f64);
+                let (road, under) = ground.road_and_ground(back);
+                let top = road + KERB_M as f32;
+                (back + n * w, road, back, top, top - under)
+            })
+            .collect();
+        for pair in points.windows(2) {
+            let [(k0, b0, o0, t0, d0), (k1, b1, o1, t1, d1)] = [pair[0], pair[1]];
+            pieces.push(Piece::Slab {
+                edge: [v3(k0, b0), v3(k1, b1)],
+                rise: KERB_M as f32,
+                outer: [v3(o0, t0), v3(o1, t1)],
+                back: d0.max(d1).max(0.0),
+                colour: SIDEWALK,
+            });
         }
     }
 }
@@ -1054,7 +1110,7 @@ mod tests {
         };
         for (style, heads) in [(Style(0), 8), (Style(2), 4)] {
             let mut pieces = Vec::new();
-            signal_junction(&mut pieces, &Flat, &j, style, &[]);
+            signal_junction(&mut pieces, &Flat, &j, style, &[], Some(Markings::Lines));
             let poles: Vec<_> = pieces
                 .iter()
                 .filter_map(|p| match p {
@@ -1105,6 +1161,51 @@ mod tests {
             (heading(facing).z - 1.0).abs() < 1e-5,
             "{}",
             heading(facing)
+        );
+    }
+
+    /// A generated block's pavements stand outside it, as wide as each side says, the kerb's
+    /// foot on the street's paint and the top a kerb above it; a side of 0 lays none.
+    #[test]
+    fn a_blocks_pavements_ring_it_from_outside() {
+        let corners = [
+            DVec2::new(0.0, 0.0),
+            DVec2::new(40.0, 0.0),
+            DVec2::new(40.0, 20.0),
+            DVec2::new(0.0, 20.0),
+        ];
+        let mut pieces = Vec::new();
+        block_sidewalks(&mut pieces, &Flat, corners, [2.0, 1.0, 2.0, 0.0]);
+        let slabs: Vec<_> = pieces
+            .iter()
+            .map(|p| match p {
+                Piece::Slab {
+                    edge, outer, rise, ..
+                } => (*edge, *outer, *rise),
+                _ => panic!("{p:?}"),
+            })
+            .collect();
+        // 44 m north and south in 30 m pieces (2 each), 22 m east (1).
+        assert_eq!(slabs.len(), 5);
+        for (edge, outer, rise) in &slabs {
+            assert!((*rise - KERB_M as f32).abs() < 1e-6);
+            for (e, o) in edge.iter().zip(outer) {
+                // The kerb lies off the block, the back on its side.
+                let inside = |p: &Vec3| (0.0..=40.0).contains(&p.x) && (0.0..=20.0).contains(&p.z);
+                assert!(!inside(e) || e.x == 40.0 || e.z == 0.0, "{e:?}");
+                assert!(o.y > e.y);
+            }
+        }
+        let north: Vec<_> = slabs
+            .iter()
+            .filter(|s| s.0.iter().all(|p| p.z < -0.5))
+            .collect();
+        assert_eq!(north.len(), 2);
+        assert!(north.iter().all(|s| (s.0[0].z + 2.0).abs() < 1e-5));
+        assert!(
+            slabs
+                .iter()
+                .all(|s| s.0[0].x > -0.5 || s.0[0].z < -0.5 || s.0[0].z > 20.5)
         );
     }
 }
