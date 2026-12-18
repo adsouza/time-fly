@@ -1307,7 +1307,7 @@ mod tests {
     fn regional_north_american_jurisdictions_preserve_quebec_and_independence_dates() {
         for (lon, lat, year, expected) in [
             (-79.38, 43.65, 1775., "Province of Quebec · British claim"),
-            (-51.72, 64.18, 1775., "Nunaat · Denmark–Norway"),
+            (-51.72, 64.18, 1775., "Nunaat · Danish occupation"),
             (
                 -70.757,
                 43.077,
