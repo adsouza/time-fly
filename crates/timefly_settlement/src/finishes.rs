@@ -57,6 +57,8 @@ impl Finish {
             School => Self::FactoryBrick,
             Chapel => Self::Brick,
             FuelStation => Self::Marble,
+            Mausoleum => Self::Granite,
+            ParkHouse => Self::Lime,
             Factory => Self::FactoryBrick,
             Silo | Maya | Aztec | BallCourt | RoundChurch => Self::Lime,
             Bagan | Basilica | Aqueduct | Byzantine | RockChurch => Self::Brick,

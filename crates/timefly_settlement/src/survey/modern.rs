@@ -5,7 +5,7 @@ use bevy_math::DVec2;
 use std::io;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
 use timefly_core::region::frame::FrameBasis;
-use timefly_core::settlement::city::skyline;
+use timefly_core::settlement::city::{building_uses, skyline};
 use timefly_core::settlement::{Building, OrientedRect};
 
 // TMB2: centre (1e-7 degrees), half axes (dm), clockwise bearing from
@@ -74,6 +74,11 @@ fn building(row: &Wing, basis: &FrameBasis, key: SettlementTileKey) -> Option<Bu
         height,
         base,
     } = *row;
+    let used = if base & PART == 0 {
+        building_uses::use_at(building_uses::shipped(), lat, lon)
+    } else {
+        None
+    };
     let lon = f64::from(lon) * 1e-7;
     let lat = f64::from(lat) * 1e-7;
     if length == 0 || width == 0 || height <= (base & !PART) || bearing >= 1800 {
@@ -88,14 +93,20 @@ fn building(row: &Wing, basis: &FrameBasis, key: SettlementTileKey) -> Option<Bu
     // North turns across the region. Carry each angle at its own anchor.
     let (nx, nz) = project(lat + 0.0001)?;
     let yaw = (z - nz).atan2(nx - x) - (f64::from(bearing) * 0.1).to_radians();
-    Some(skyline::mapped_building(
+    let mut b = skyline::mapped_building(
         OrientedRect {
             centre: [x, z],
             half,
             yaw,
         },
         f32::from(height) * 0.1,
-    ))
+    );
+    // A mausoleum in a cemetery or a pavilion in a park, not a block of flats (Tony's
+    // Green-Wood Cemetery shots, 2026-12-18).
+    if let Some(kind) = used {
+        building_uses::restyle(&mut b, kind);
+    }
+    Some(b)
 }
 
 impl Inputs {

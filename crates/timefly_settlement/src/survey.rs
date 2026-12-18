@@ -372,6 +372,10 @@ pub struct Survey {
     pub ground: Arc<SurveyGround>,
     // Reserve these for vegetation and generated lots, without displacing mapped skylines.
     pub generated_only: Arc<SurveyGround>,
+    // Reserve these for generated lots and roads only: ground that keeps its trees (a mapped
+    // cemetery, `Surface::Graves`). Not a vegetation reservation ([`Self::reservations`]):
+    // in `generated_only`, Green-Wood stood treeless (round 3 renders, 2026-12-18).
+    pub planted_only: Arc<SurveyGround>,
     // Temporary column clearance index, released before streaming meshes.
     pub freeway_levels: Arc<SurveyGround<f32>>,
     pub blocks: Arc<MappedBlocks>,

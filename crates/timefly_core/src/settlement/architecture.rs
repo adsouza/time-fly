@@ -90,6 +90,8 @@ designs!(
     School,
     Chapel,
     FuelStation,
+    Mausoleum,
+    ParkHouse,
 );
 
 impl Design {

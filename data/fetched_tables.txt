@@ -28,6 +28,8 @@ landmarks/sites/landscapes.json
 landmarks/stadiums.json
 landmarks/ohm/index.json
 buildings/modern/grounds.bin
+buildings/modern/cemeteries.bin
+buildings/modern/building_uses.bin
 buildings/modern/index.json
 buildings/modern/playgrounds.bin
 roads/historical/index.json

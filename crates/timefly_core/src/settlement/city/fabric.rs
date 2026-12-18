@@ -200,6 +200,8 @@ pub enum Surface {
     Pitch = 12,
     /// Poured concrete: a filling station's forecourt, a school's playground.
     Concrete = 13,
+    /// A cemetery's lawn in rows of headstones ([`super::mapped_grounds`]).
+    Graves = 14,
 }
 
 /// The year cobbled main streets give way to setts in Europe and its colonies (London's

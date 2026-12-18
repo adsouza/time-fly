@@ -9,6 +9,9 @@
 //!   three rectangles per mapped area (an L-shaped car park is two), each shrunk until it lies
 //!   nearly all inside the area, sorted by latitude. © OpenStreetMap contributors (ODbL 1.0), via
 //!   Overture.
+//! - **Cemeteries** (`data/buildings/modern/cemeteries.bin`, `packaging/bake_metro_cemeteries.py`,
+//!   the same layout): up to eight rectangles per mapped cemetery, painted as lawn in rows of
+//!   headstones. Unlike the paved grounds they clear no trees: Green-Wood is wooded.
 //! - The surveys carry no building use, so a mapped school or supermarket is a plain footprint;
 //!   its car park and playing fields are what show what it is.
 
@@ -32,6 +35,9 @@ pub enum Kind {
     Pitch = 2,
     /// A schoolyard.
     Schoolyard = 3,
+    /// A cemetery (`landuse=cemetery`, `amenity=grave_yard`; `cemeteries.bin`), painted with
+    /// rows of headstones and left to its trees (Tony, 2026-12-18).
+    Cemetery = 4,
 }
 
 impl Kind {
@@ -40,6 +46,7 @@ impl Kind {
             1 => Some(Kind::CarPark),
             2 => Some(Kind::Pitch),
             3 => Some(Kind::Schoolyard),
+            4 => Some(Kind::Cemetery),
             _ => None,
         }
     }
@@ -50,6 +57,7 @@ impl Kind {
             Kind::CarPark => Surface::Asphalt,
             Kind::Pitch => Surface::Pitch,
             Kind::Schoolyard => Surface::Concrete,
+            Kind::Cemetery => Surface::Graves,
         }
     }
 }
@@ -131,12 +139,21 @@ pub fn parse(bytes: &[u8]) -> Result<Vec<MappedGround>, String> {
     Ok(rows)
 }
 
-/// The shipped table (module docs).
+/// The shipped tables (module docs): the car parks, pitches and schoolyards, and the
+/// cemeteries (`packaging/bake_metro_cemeteries.py`), one list sorted by latitude.
 pub fn shipped() -> &'static [MappedGround] {
     static ROWS: OnceLock<Vec<MappedGround>> = OnceLock::new();
     ROWS.get_or_init(|| {
-        parse(crate::packed::packed_bytes!("buildings/modern/grounds.bin"))
-            .expect("the shipped mapped grounds parse")
+        let mut rows = parse(crate::packed::packed_bytes!("buildings/modern/grounds.bin"))
+            .expect("the shipped mapped grounds parse");
+        rows.extend(
+            parse(crate::packed::packed_bytes!(
+                "buildings/modern/cemeteries.bin"
+            ))
+            .expect("the shipped mapped cemeteries parse"),
+        );
+        rows.sort_by_key(|r| r.lat_e7);
+        rows
     })
 }
 
