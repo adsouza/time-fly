@@ -152,7 +152,8 @@ fn historical(year: f64, gap: bool, kingdom: bool) -> Option<&'static str> {
     const MANDATE_IN_FORCE: f64 = 1923. + 271. / 365.;
     let label = match year {
         -538.0..-331.0 if gap => "Achaemenid Empire",
-        -331.0..-62.0 if gap => "Palestine · Hellenistic period",
+        -331.0..-139.0 if gap => "Palestine · Hellenistic period",
+        -139.0..-62.0 if gap => "Hasmonean Kingdom",
         -62.0..6.0 if gap => "Palestine · Roman period",
         632.0..637.0 => "Palestine · Early Islamic conquests",
         868.0..878.0 => "Abbasid Caliphate",
