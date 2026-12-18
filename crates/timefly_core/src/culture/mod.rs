@@ -20,6 +20,7 @@ mod empires;
 mod english_names;
 pub mod entries;
 pub mod epochs;
+mod eras;
 mod homelands;
 mod isles;
 pub mod kites;

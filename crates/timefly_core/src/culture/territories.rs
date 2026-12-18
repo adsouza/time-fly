@@ -1546,7 +1546,7 @@ mod tests {
                 (35.234, 31.778),
                 26.,
                 true,
-                "Province of Judaea · Roman occupation since 6",
+                "Province of Judaea · Roman occupation since 63 BCE (Parthian since 40 BCE)",
             ),
             (
                 (29.92, 31.2),
@@ -2200,14 +2200,22 @@ mod tests {
                 "Walvis Bay · South African occupation since 1910 (British since 1878)",
             ),
             ((28.05, -26.2), 1991., "South African occupation since 1910"),
-            ((-57.85, -51.69), 1950., "Falkland Islands"),
+            (
+                (-57.85, -51.69),
+                1950.,
+                "Falkland Islands · British occupation since 1833",
+            ),
             ((-83.77, 12.01), 1776., "Miskito Kingdom · Spanish claim"),
             ((-88.3, 18.5), 1857., "Chan Santa Cruz"),
             ((-106.08, 28.63), 1526., ""),
             ((-74.07, 4.71), 1857., "Republic of New Granada"),
             ((-77.03, -12.05), 1950., "Peru"),
             ((-61.52, 10.65), 1526., ""),
-            ((-64.93, 18.34), 1857., "Danish West Indies"),
+            (
+                (-64.93, 18.34),
+                1857.,
+                "Danish West Indies · Danish occupation since 1672",
+            ),
             ((-68.06, -38.95), 1776., "Spanish claim"),
         ] {
             assert_eq!(line(point, year), expected, "{point:?} {year}");
@@ -2301,6 +2309,113 @@ mod tests {
                 (32.53, 15.5),
                 1929.,
                 "Anglo-Egyptian Sudan · British occupation since 1899",
+            ),
+        ] {
+            assert_eq!(line(point, year), expected, "{point:?} {year}");
+        }
+    }
+
+    #[test]
+    fn americas_held_and_ended_occupations() {
+        let line = |(lon, lat): (f64, f64), year: f64| {
+            tile(lon, lat)
+                .at(lon, lat, year, "en", false)
+                .jurisdictions
+                .join(" · ")
+        };
+        for (point, year, expected) in [
+            // Still held (D4); Wallmapu's run starts with Chile's push into
+            // the Araucanía.
+            (
+                (-72.6, -38.74),
+                2026.,
+                "Wallmapu · Chilean occupation since 1862",
+            ),
+            ((-73.24, -39.81), 2026., "Chile"),
+            (
+                (-68.06, -38.95),
+                2026.,
+                "Puelmapu · Argentine occupation since 1879",
+            ),
+            (
+                (-109.43, -27.15),
+                2026.,
+                "Rapa Nui · Chilean occupation since 1888",
+            ),
+            (
+                (-83.77, 12.01),
+                2026.,
+                "Mosquitia · Nicaraguan occupation since 1894",
+            ),
+            (
+                (-83.78, 15.27),
+                2026.,
+                "Mosquitia · Honduran occupation since 1860",
+            ),
+            (
+                (-75.13, 19.9),
+                2026.,
+                "Guantánamo Bay Naval Base · US occupation since 1898 (Spanish since 1511)",
+            ),
+            ((-75.21, 20.14), 2026., "Cuba"),
+            (
+                (-64.93, 18.34),
+                2026.,
+                "United States Virgin Islands · US occupation since 1917 (Danish since 1672)",
+            ),
+            // Ended (D5).
+            (
+                (-79.57, 8.95),
+                1950.,
+                "Panama Canal Zone · US occupation since 1904",
+            ),
+            ((-79.57, 8.95), 2026., "Panama"),
+            ((-79.9, 9.36), 1950., "Panama"),
+            ((-70.3, -18.48), 1857., "Peru"),
+            (
+                (-70.3, -18.48),
+                1929.,
+                "Arica · Chilean occupation since 1880",
+            ),
+            ((-70.3, -18.48), 1950., "Chile"),
+            (
+                (-70.25, -18.01),
+                1929.,
+                "Tacna · Chilean occupation since 1880",
+            ),
+            ((-70.25, -18.01), 1950., "Peru"),
+            (
+                (-51.72, 64.18),
+                1929.,
+                "Nunaat · Danish occupation since 1721",
+            ),
+            ((-51.72, 64.18), 1991., "Nunaat · Danish Realm"),
+            (
+                (-68.93, 12.11),
+                1950.,
+                "Netherlands Antilles · Dutch occupation since 1634 (British since 1800)",
+            ),
+            (
+                (-63.05, 18.03),
+                1776.,
+                "Sint Maarten · Dutch occupation since 1648",
+            ),
+            (
+                (-64.78, 32.29),
+                1991.,
+                "Bermuda · British occupation since 1612",
+            ),
+            ((-64.78, 32.29), 2026., "Bermuda"),
+            (
+                (-57.85, -51.69),
+                1991.,
+                "Falkland Islands · British occupation since 1833",
+            ),
+            ((-57.85, -51.69), 2026., "Falkland Islands"),
+            (
+                (-64.62, 18.43),
+                1950.,
+                "British Virgin Islands · British occupation since 1672",
             ),
         ] {
             assert_eq!(line(point, year), expected, "{point:?} {year}");

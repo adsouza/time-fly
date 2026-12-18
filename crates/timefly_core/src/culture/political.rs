@@ -487,7 +487,11 @@ impl CaptionTile {
                 caption.jurisdictions,
                 year,
                 |y| self.undated(lon, lat, y, lang, local).jurisdictions,
-                |who, y| super::empires::began(who, lon, lat, y),
+                |who, y| {
+                    (!super::eras::covers(lon, lat, y))
+                        .then(|| super::empires::began(who, lon, lat, y))
+                        .flatten()
+                },
             ),
             ..caption
         }
@@ -623,6 +627,9 @@ impl CaptionTile {
             return jurisdictions;
         }
         let at = (lon, lat, year);
+        if super::eras::covers(lon, lat, year) {
+            return super::eras::with_occupier(jurisdictions, at);
+        }
         let filled = super::parts::fill(super::isles::fill(jurisdictions, at), at);
         let jurisdictions = super::colonies::with_power(
             super::atlantic::fill(super::asia::fill(filled, at), at),
@@ -1307,7 +1314,7 @@ mod tests {
     fn regional_north_american_jurisdictions_preserve_quebec_and_independence_dates() {
         for (lon, lat, year, expected) in [
             (-79.38, 43.65, 1775., "Province of Quebec · British claim"),
-            (-51.72, 64.18, 1775., "Nunaat · Denmark–Norway"),
+            (-51.72, 64.18, 1775., "Nunaat · Danish occupation"),
             (
                 -70.757,
                 43.077,
@@ -1563,8 +1570,8 @@ mod tests {
         // Egypt's occupation of Gaza carries the run back through the
         // mandate to the Ottomans; Jordan's administration of the West Bank
         // does not.
-        const GAZA: &str = "Israeli occupation since 1967 (Ottoman since 1842, British since 1917, Egyptian since 1948)";
-        const RAFAH: &str = "Israeli occupation since 1967 (Ottoman since 1915, British since 1917, Egyptian since 1948)";
+        const GAZA: &str = "Israeli occupation since 1967 (Crusader since 1099, Ayyubid since 1187, Mamluk since 1260, Ottoman since 1516, British since 1917, Egyptian since 1948)";
+        const RAFAH: &str = GAZA;
         const WEST_BANK: &str = "Israeli occupation since 1967";
         for (lon, lat, division, since) in [
             (34.4668, 31.5017, "Gaza Strip", GAZA),
@@ -1594,7 +1601,10 @@ mod tests {
             (
                 "Palestine · Israeli occupation since 1967".to_owned(),
                 [
-                    "Ottoman since 1842",
+                    "Crusader since 1099",
+                    "Ayyubid since 1187",
+                    "Mamluk since 1260",
+                    "Ottoman since 1516",
                     "British since 1917",
                     "Egyptian since 1948"
                 ]
@@ -1701,18 +1711,21 @@ mod tests {
         }
         assert_eq!(
             labels(34.4668, 31.5017, 1100.),
-            "Palestine · Crusader period"
+            "Palestine · Crusader occupation"
         );
+        // Palestine's earlier eras (Tony, survey doc D8): the Hasmonean
+        // kingdom and the caliphates are its own.
         for (year, expected) in [
-            (-419., "Achaemenid occupation"),
+            (-419., "Palestine · Achaemenid occupation"),
+            (-100., "Hasmonean Kingdom"),
             (26., "Province of Judaea · Roman occupation"),
             (250., "Province of Syria Palaestina · Roman occupation"),
-            (520., "Province of Palaestina Prima · Roman occupation"),
-            (640., "Rashidun occupation"),
-            (1100., "Kingdom of Jerusalem"),
-            (1200., "Palestine · Ayyubid and Crusader period"),
-            (1870., "Ottoman occupation"),
-            (1897., "Ottoman occupation"),
+            (520., "Province of Palaestina Prima · Byzantine occupation"),
+            (640., "Rashidun Caliphate"),
+            (1100., "Kingdom of Jerusalem · Crusader occupation"),
+            (1200., "Palestine · Ayyubid occupation"),
+            (1870., "Palestine · Ottoman occupation"),
+            (1897., "Palestine · Ottoman occupation"),
             (1919., "Palestine · British occupation"),
             (1921., "Palestine · British occupation"),
             (1929., "Palestine Mandate · British occupation"),

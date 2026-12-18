@@ -1930,7 +1930,39 @@ const COLONIES: &[Colony] = &[
         ALL,
         &[("Spanish", y(1525), date(1821, 9, 15))],
     ),
-    ("Mosquitia", ALL, &[]),
+    // The Mosquito Coast from Nicaragua's reincorporation of the Mosquito
+    // Reserve and from the Wyke–Cruz Treaty's handover to Honduras; Spain
+    // claimed it but never held it.
+    (
+        "Mosquitia",
+        ALL,
+        &[("Nicaraguan", date(1894, 11, 20), f64::INFINITY)],
+    ),
+    (
+        "Honduran Mosquitia",
+        ALL,
+        &[("Honduran", date(1860, 11, 28), f64::INFINITY)],
+    ),
+    // Guantánamo Bay, Spanish with Cuba and held by the US since the war of
+    // 1898.
+    (
+        "Guantánamo Bay Naval Base",
+        ALL,
+        &[
+            ("Spanish", y(1511), date(1898, 12, 10)),
+            ("US", date(1898, 12, 10), f64::INFINITY),
+        ],
+    ),
+    // The Canal Zone from the US takeover of the canal works until the
+    // Torrijos–Carter Treaties came into force.
+    (
+        "Panama Canal Zone",
+        ALL,
+        &[
+            ("Spanish", y(1510), date(1821, 11, 28)),
+            ("US", date(1904, 5, 4), date(1979, 10, 1)),
+        ],
+    ),
     ("Honduras", ALL, &[("Spanish", y(1524), date(1821, 9, 15))]),
     ("Nicaragua", ALL, &[("Spanish", y(1524), date(1821, 9, 15))]),
     (
@@ -2072,6 +2104,150 @@ const COLONIES: &[Colony] = &[
         &[("Spanish", date(1532, 11, 16), date(1821, 7, 28))],
     ),
     ("Bolivia", ALL, &[("Spanish", y(1538), date(1825, 8, 6))]),
+    // Arica and Tacna, Peruvian until the War of the Pacific and Chilean
+    // until the Treaty of Lima, which left Arica to Chile and returned
+    // Tacna.
+    (
+        "Arica",
+        ALL,
+        &[
+            ("Spanish", date(1532, 11, 16), date(1821, 7, 28)),
+            ("Chilean", date(1880, 6, 7), date(1929, 8, 28)),
+        ],
+    ),
+    (
+        "Tacna",
+        ALL,
+        &[
+            ("Spanish", date(1532, 11, 16), date(1821, 7, 28)),
+            ("Chilean", date(1880, 5, 26), date(1929, 8, 28)),
+        ],
+    ),
+    // Wallmapu from the end of Chile's occupation of the Araucanía, and
+    // Puelmapu from Roca's campaign reaching the Río Negro; Valdivia was a
+    // Spanish fort before either.
+    ("Wallmapu", [-73.5, -40.05, -73.1, -39.7], &[]),
+    (
+        "Wallmapu",
+        ALL,
+        &[("Chilean", date(1883, 1, 1), f64::INFINITY)],
+    ),
+    (
+        "Puelmapu",
+        ALL,
+        &[("Argentine", date(1879, 5, 25), f64::INFINITY)],
+    ),
+    // Rapa Nui from Chile's annexation.
+    (
+        "Rapa Nui",
+        ALL,
+        &[("Chilean", date(1888, 9, 9), f64::INFINITY)],
+    ),
+    // The Danish West Indies from the first settlement on St Thomas, the
+    // US Virgin Islands from their purchase.
+    (
+        "United States Virgin Islands",
+        ALL,
+        &[
+            ("Danish", date(1672, 5, 25), date(1917, 3, 31)),
+            ("US", date(1917, 3, 31), f64::INFINITY),
+        ],
+    ),
+    // Greenland from Hans Egede's mission until the Danish constitution
+    // of 1953 made it a county of Denmark.
+    (
+        "Greenland",
+        ALL,
+        &[("Danish", date(1721, 7, 3), date(1953, 6, 5))],
+    ),
+    // The Dutch Caribbean until the Charter for the Kingdom of the
+    // Netherlands, with Britain's wartime occupations.
+    (
+        "Dutch Leeward Islands",
+        ALL,
+        &[
+            ("Dutch", date(1634, 7, 28), date(1800, 9, 13)),
+            ("British", date(1800, 9, 13), y(1803)),
+            ("Dutch", y(1803), date(1807, 1, 1)),
+            ("British", date(1807, 1, 1), date(1816, 1, 27)),
+            ("Dutch", date(1816, 1, 27), date(1954, 12, 15)),
+        ],
+    ),
+    // Sint Maarten from the Treaty of Concordia, Sint Eustatius and Saba
+    // from their first settlement.
+    (
+        "Sint Maarten",
+        ALL,
+        &[
+            ("Dutch", date(1648, 3, 23), y(1810)),
+            ("British", y(1810), date(1816, 1, 27)),
+            ("Dutch", date(1816, 1, 27), date(1954, 12, 15)),
+        ],
+    ),
+    (
+        "Dutch Windward Islands",
+        ALL,
+        &[
+            ("Dutch", y(1636), y(1810)),
+            ("British", y(1810), date(1816, 1, 27)),
+            ("Dutch", date(1816, 1, 27), date(1954, 12, 15)),
+        ],
+    ),
+    // Britain's island territories: Bermuda until its independence vote,
+    // the rest until the British Overseas Territories Act gave their people
+    // British citizenship.
+    (
+        "Bermuda",
+        ALL,
+        &[("British", date(1612, 7, 11), date(1995, 8, 16))],
+    ),
+    (
+        "Cayman Islands",
+        ALL,
+        &[("British", y(1734), BRITISH_OVERSEAS_TERRITORIES_ACT)],
+    ),
+    (
+        "British Virgin Islands",
+        ALL,
+        &[("British", y(1672), BRITISH_OVERSEAS_TERRITORIES_ACT)],
+    ),
+    (
+        "Turks and Caicos Islands",
+        ALL,
+        &[("British", y(1681), BRITISH_OVERSEAS_TERRITORIES_ACT)],
+    ),
+    (
+        "Montserrat",
+        ALL,
+        &[("British", y(1632), BRITISH_OVERSEAS_TERRITORIES_ACT)],
+    ),
+    (
+        "Anguilla",
+        ALL,
+        &[("British", y(1650), BRITISH_OVERSEAS_TERRITORIES_ACT)],
+    ),
+    (
+        "Falkland Islands",
+        ALL,
+        &[
+            ("British", date(1833, 1, 3), date(1982, 4, 2)),
+            ("Argentine", date(1982, 4, 2), date(1982, 6, 14)),
+            (
+                "British",
+                date(1982, 6, 14),
+                BRITISH_OVERSEAS_TERRITORIES_ACT,
+            ),
+        ],
+    ),
+    (
+        "Saint Helena",
+        ALL,
+        &[(
+            "British",
+            date(1659, 5, 5),
+            BRITISH_OVERSEAS_TERRITORIES_ACT,
+        )],
+    ),
     // Spain claimed but never held Patagonia, the Chaco, Acre, Rapa Nui
     // or the Mosquito Coast.
     ("Chile", [-76., -56., -66., -43.6], &[]),
@@ -2264,6 +2440,9 @@ fn rule(country: &str, (lon, lat, year): (f64, f64, f64)) -> Option<&'static Rul
         })
 }
 
+/// The British Overseas Territories Act 2002 came into force.
+const BRITISH_OVERSEAS_TERRITORIES_ACT: f64 = date(2002, 5, 21);
+
 /// Protectorates the survey names by their own rulers' states.
 const FIRM: &[&str] = &[
     "Egypt",
@@ -2365,6 +2544,28 @@ const FIRM: &[&str] = &[
     "Biafra",
     "Casamance",
     "Chagos",
+    "Mosquitia",
+    "Honduran Mosquitia",
+    "Guantánamo Bay Naval Base",
+    "Panama Canal Zone",
+    "Arica",
+    "Tacna",
+    "Wallmapu",
+    "Puelmapu",
+    "Rapa Nui",
+    "United States Virgin Islands",
+    "Greenland",
+    "Dutch Leeward Islands",
+    "Sint Maarten",
+    "Dutch Windward Islands",
+    "Bermuda",
+    "Cayman Islands",
+    "British Virgin Islands",
+    "Turks and Caicos Islands",
+    "Montserrat",
+    "Anguilla",
+    "Falkland Islands",
+    "Saint Helena",
 ];
 
 /// Words that mark a colonial administration in the survey's names.
@@ -2525,7 +2726,7 @@ pub(super) fn with_power<'a>(
                     super::isles::own_name(c, year)
                         .or_else(|| super::parts::own_name(c))
                         .or_else(|| super::asia::own_name(c, year))
-                        .or_else(|| super::atlantic::own_name(c))
+                        .or_else(|| super::atlantic::own_name(c, year))
                 })
                 .or_else(|| super::atlantic::blank((lon, lat, year)))
                 .map(str::to_owned),
