@@ -84,7 +84,7 @@ impl Plugin for SettlementPlugin {
             )
             .add_systems(
                 PostUpdate,
-                (kites::fly, playgrounds::draw)
+                (kites::fly, playgrounds::draw, playgrounds::spray_fountains)
                     .after(SettlementTileSystems)
                     .before(RenderOriginSystems),
             )

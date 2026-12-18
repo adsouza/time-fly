@@ -610,6 +610,10 @@ pub fn model(p: &PlacedPlayground) -> Vec<(Colour, Builder)> {
     let play = &p.play;
     let look = Look::new(play.era, play.seed);
     let mut parts = Parts::default();
+    if play.era == Era::Plaza {
+        plaza(&mut parts, &look, p);
+        return by_colour(parts);
+    }
     let pad = play.pad();
     let unit = |stream: u32, k: u64| seed_unit_at(play.seed, stream, k);
     // The play area's cells (its quarters at the generated playgrounds' sizes), the longer way
@@ -705,6 +709,11 @@ pub fn model(p: &PlacedPlayground) -> Vec<(Colour, Builder)> {
             );
         }
     }
+    by_colour(parts)
+}
+
+/// The parts' builders that hold anything, in a fixed order.
+fn by_colour(parts: Parts) -> Vec<(Colour, Builder)> {
     let mut out: Vec<_> = parts
         .by_colour
         .into_iter()
@@ -712,6 +721,166 @@ pub fn model(p: &PlacedPlayground) -> Vec<(Colour, Builder)> {
         .collect();
     out.sort_by_key(|(c, _)| *c);
     out
+}
+
+/// A plaza's trees stand this far apart (m) at least, and this far (m) in from its edge.
+const PLAZA_TREE_M: f32 = 11.0;
+const PLAZA_EDGE_M: f32 = 4.0;
+/// The most trees on one plaza: a large one spaces them wider.
+const PLAZA_MAX_TREES: f32 = 36.0;
+/// The share of a plaza's tree spots left open, and of its trees with a bench beside them.
+const PLAZA_OPEN: f64 = 0.15;
+const PLAZA_BENCHES: f64 = 0.6;
+/// A planter's stone kerb: radius and height (m).
+const PLANTER_M: [f32; 2] = [1.3, 0.45];
+const PLANTER: Colour = [150, 146, 138];
+/// A plaza at least this wide (m, inside its edge margin) has a fountain in its middle: a round
+/// stone basin, its water, a pedestal bowl and the jet (Tony, 2026-12-18: "Maybe even
+/// fountains?"). Trees keep [`FOUNTAIN_CLEAR_M`] off its centre.
+const FOUNTAIN_PLAZA_M: f32 = 24.0;
+const FOUNTAIN_M: f32 = 3.6;
+const FOUNTAIN_CLEAR_M: f32 = 6.5;
+const FOUNTAIN_WATER: Colour = [84, 120, 140];
+const FOUNTAIN_JET: Colour = [214, 228, 236];
+
+/// Whether `play` is a plaza with a fountain in its middle (at its park-local origin, its bowl's
+/// water [`FOUNTAIN_BOWL_Y`] over the ground there).
+pub fn has_fountain(play: &Playground) -> bool {
+    play.era == Era::Plaza
+        && 2.0 * (play.park.half[0].min(play.park.half[1]) as f32 - PLAZA_EDGE_M)
+            >= FOUNTAIN_PLAZA_M
+}
+
+/// The fountain's upper bowl's water and the jet's top over the ground (m).
+pub const FOUNTAIN_BOWL_Y: f32 = 1.52;
+pub const FOUNTAIN_JET_Y: f32 = 3.4;
+/// The spray's drops: the central jet's, and each of the basin rim's jets'.
+const JET_DROPS: usize = 120;
+const RIM_JETS: usize = 8;
+const RIM_DROPS: usize = 14;
+const GRAVITY: f32 = 9.81;
+
+/// A fountain's spray at time `t` (s), close up (Tony, 2026-12-18: "At close range we can have
+/// the fountains spray water"): each drop's park-local position, size (m) and colour (linear
+/// RGBA). The central jet rises from the bowl to [`FOUNTAIN_JET_Y`] and falls back into the
+/// bowl as an umbrella; the basin's rim jets arc inward to land short of the pedestal. Every
+/// drop is in flight on a loop of its own phase, so the spray runs steadily.
+pub fn spray(t: f32) -> Vec<(Vec3, f32, [f32; 4])> {
+    let mut out = Vec::with_capacity(JET_DROPS + RIM_JETS * RIM_DROPS);
+    // The central jet: up the jet's height, out to land inside the bowl.
+    let rise = FOUNTAIN_JET_Y - FOUNTAIN_BOWL_Y;
+    let v = (2.0 * GRAVITY * rise).sqrt();
+    let flight = 2.0 * v / GRAVITY;
+    let out_speed = 0.85 / flight;
+    for i in 0..JET_DROPS {
+        let phase = (t / flight + i as f32 / JET_DROPS as f32 * 7.0).fract();
+        let age = phase * flight;
+        let a = i as f32 * 2.399_963;
+        let r = out_speed * age;
+        let y = FOUNTAIN_BOWL_Y + v * age - 0.5 * GRAVITY * age * age;
+        let rising = age < 0.5 * flight;
+        out.push((
+            Vec3::new(a.cos() * r, y, a.sin() * r),
+            if rising { 0.07 } else { 0.05 },
+            [0.86, 0.94, 1.0, if rising { 0.75 } else { 0.55 }],
+        ));
+    }
+    // The rim jets: from the basin's rim, inward, landing a metre and a half out.
+    let rim = FOUNTAIN_M - 0.45;
+    let lands = 1.6;
+    let up = (2.0 * GRAVITY * 1.1).sqrt();
+    let rim_flight = 2.0 * up / GRAVITY;
+    for j in 0..RIM_JETS {
+        let a = std::f32::consts::TAU * j as f32 / RIM_JETS as f32;
+        let dir = Vec3::new(a.cos(), 0.0, a.sin());
+        for i in 0..RIM_DROPS {
+            let phase = (t / rim_flight + i as f32 / RIM_DROPS as f32 + 0.37 * j as f32).fract();
+            let age = phase * rim_flight;
+            let r = rim - (rim - lands) * phase;
+            let y = 0.55 + up * age - 0.5 * GRAVITY * age * age;
+            out.push((dir * r + Vec3::Y * y, 0.05, [0.86, 0.94, 1.0, 0.6]));
+        }
+    }
+    out
+}
+
+/// A plaza ([`Era::Plaza`]): trees in round stone planters in rows across it, some spots left
+/// open, a bench beside most trees, its back to the planter, and a fountain in the middle of a
+/// large one.
+fn plaza(parts: &mut Parts, look: &Look, p: &PlacedPlayground) {
+    let play = &p.play;
+    let unit = |stream: u32, k: u64| seed_unit_at(play.seed, stream, k);
+    let ground = |x: f32, z: f32| p.ground_at([f64::from(x), f64::from(z)]) - p.ground[4];
+    let [a, b] = play.park.half.map(|h| h as f32 - PLAZA_EDGE_M);
+    if a <= 0.0 || b <= 0.0 {
+        return;
+    }
+    let fountain = has_fountain(play);
+    if fountain {
+        let y = ground(0.0, 0.0);
+        parts.disc(PLANTER, Vec2::ZERO, FOUNTAIN_M, y - SINK_M, y + 0.5, 20);
+        parts.disc(
+            FOUNTAIN_WATER,
+            Vec2::ZERO,
+            FOUNTAIN_M - 0.3,
+            y + 0.5,
+            y + 0.52,
+            20,
+        );
+        parts.disc(PLANTER, Vec2::ZERO, 0.35, y + 0.5, y + 1.3, 8);
+        parts.disc(PLANTER, Vec2::ZERO, 1.2, y + 1.3, y + 1.5, 12);
+        parts.disc(FOUNTAIN_WATER, Vec2::ZERO, 1.05, y + 1.5, y + 1.52, 12);
+        parts.disc(FOUNTAIN_JET, Vec2::ZERO, 0.12, y + 1.5, y + 3.4, 6);
+    }
+    let step = PLAZA_TREE_M.max((4.0 * a * b / PLAZA_MAX_TREES).sqrt());
+    let cols = ((2.0 * a / step).floor() as usize).max(1);
+    let rows = ((2.0 * b / step).floor() as usize).max(1);
+    for q in 0..cols * rows {
+        let (i, j) = ((q % cols) as f32, (q / cols) as f32);
+        let x = ((2.0 * i + 1.0) / cols as f32 - 1.0) * a;
+        let z = ((2.0 * j + 1.0) / rows as f32 - 1.0) * b;
+        if unit(80, q as u64) < PLAZA_OPEN || (fountain && x.hypot(z) < FOUNTAIN_CLEAR_M) {
+            continue;
+        }
+        let y = ground(x, z);
+        parts.disc(
+            PLANTER,
+            Vec2::new(x, z),
+            PLANTER_M[0],
+            y - SINK_M,
+            y + PLANTER_M[1],
+            10,
+        );
+        let h = 6.5 + 3.0 * unit(81, q as u64) as f32;
+        let r = 2.4 + 0.8 * unit(82, q as u64) as f32;
+        parts.bar(
+            TRUNK,
+            Vec3::new(x, y, z),
+            Vec3::new(x, y + h * 0.55, z),
+            0.16,
+        );
+        parts.ball(
+            CROWNS[q % 3],
+            Vec3::new(x, y + h * 0.62, z),
+            Vec3::new(r, h * 0.38, r),
+        );
+        if unit(83, q as u64) < PLAZA_BENCHES {
+            // On the planter's −z or +z side, facing away from it.
+            let side = if unit(84, q as u64) < 0.5 { -1.0 } else { 1.0 };
+            let bz = z + side * (PLANTER_M[0] + 0.6);
+            let mut one = Parts::default();
+            bench(&mut one, look);
+            let rotation = Quat::from_rotation_y(if side > 0.0 {
+                0.0
+            } else {
+                std::f32::consts::PI
+            });
+            let lift = Vec3::new(x, ground(x, bz), bz);
+            for (c, b) in one.by_colour {
+                parts.of(c).append_with(&b, |v| rotation * v + lift);
+            }
+        }
+    }
 }
 
 /// The play area's fence: timber pickets on two rails, or a painted railing, a gate in the
@@ -821,6 +990,7 @@ mod tests {
                     assert!(!colours.contains(&TIMBER));
                     assert!(colours.iter().filter(|c| PAINT.contains(c)).count() >= 2);
                 }
+                Era::Plaza => unreachable!("a_plaza_has_trees_and_benches_and_no_equipment"),
             }
             let [a, b] = p.play.park.half.map(|h| h as f32);
             let mut top = 0.0f32;
@@ -887,6 +1057,75 @@ mod tests {
             }
             assert!(vertices > last, "{half:?}: {vertices} after {last}");
             last = vertices;
+        }
+    }
+
+    /// A plaza holds trees in planters and benches, no play equipment, all within it; a large one
+    /// spaces its trees wider rather than holding hundreds.
+    #[test]
+    fn a_plaza_has_trees_and_benches_and_no_equipment() {
+        for half in [[18.0, 16.0], [60.0, 25.0], [150.0, 150.0]] {
+            let play = Playground {
+                park: OrientedRect {
+                    centre: [0.0, 0.0],
+                    half,
+                    yaw: 0.4,
+                },
+                lawn_m: 0.0,
+                era: Era::Plaza,
+                seed: 4242,
+            };
+            let parts = model(&PlacedPlayground::new(play, |_, _| 3.0));
+            let colours: Vec<Colour> = parts.iter().map(|(c, _)| *c).collect();
+            for c in [TRUNK, PLANTER, SLATS, PARK_GREEN] {
+                assert!(colours.contains(&c), "{half:?}: {c:?}");
+            }
+            assert!(
+                !colours
+                    .iter()
+                    .any(|c| PAINT.contains(c) || [TIMBER, SAND, RUBBER, CHAIN].contains(c)),
+                "{half:?}: {colours:?}"
+            );
+            // A crown is a ball of 34 vertices.
+            let trees: usize = parts
+                .iter()
+                .filter(|(c, _)| CROWNS.contains(c))
+                .map(|(_, b)| b.positions().len() / 34)
+                .sum();
+            assert!((1..=36).contains(&trees), "{half:?}: {trees} trees");
+            assert_eq!(
+                colours.contains(&FOUNTAIN_JET),
+                half[1] >= 16.0,
+                "{half:?}: a fountain in a large plaza"
+            );
+            for (c, builder) in &parts {
+                for v in builder.positions() {
+                    assert!(
+                        v.x.abs() <= half[0] as f32 && v.z.abs() <= half[1] as f32,
+                        "{half:?} {c:?}: {v}"
+                    );
+                }
+            }
+        }
+    }
+
+    /// The spray stays over the fountain's water: the jet's drops fall back inside the bowl, the
+    /// rim jets' inside the basin, none below its water or above the jet.
+    #[test]
+    fn the_spray_stays_over_the_fountain() {
+        for k in 0..40 {
+            let drops = spray(k as f32 * 0.137);
+            assert_eq!(drops.len(), JET_DROPS + RIM_JETS * RIM_DROPS);
+            for (p, size, _) in drops {
+                let r = p.x.hypot(p.z);
+                assert!(r <= FOUNTAIN_M - 0.3, "{p}");
+                assert!(p.y >= 0.5 - 0.01 && p.y <= FOUNTAIN_JET_Y + 0.01, "{p}");
+                assert!(size > 0.0 && size < 0.1);
+                if r < 1.05 {
+                    continue;
+                }
+                assert!(p.y < FOUNTAIN_JET_Y, "{p}");
+            }
         }
     }
 

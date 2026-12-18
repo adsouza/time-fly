@@ -329,6 +329,11 @@ const SURFACE_PLASTER: vec3<f32> = vec3<f32>(0.66, 0.62, 0.55);
 // A green street (`Surface::Greenway`): pale concrete paving with planting beds in it
 // (Barcelona's superblocks and green axes).
 const SURFACE_GREENWAY: vec3<f32> = vec3<f32>(0.56, 0.54, 0.50);
+// A city core's plaza (`Surface::Plaza`): stone slabs in a warm mid grey (a pale paving read as
+// snow over Atlanta's Gulch from the air), a few planting beds.
+const SURFACE_PLAZA: vec3<f32> = vec3<f32>(0.40, 0.38, 0.35);
+const PLAZA_SLAB_M: f32 = 1.2;
+const PLAZA_BEDS: f32 = 0.12;
 const SURFACE_PLANTING: vec3<f32> = vec3<f32>(0.20, 0.28, 0.12);
 // The planting beds' scale (m), the noise band of their edges, and about the share of the
 // street they cover (the colour they blend to once the pixel outgrows them).
@@ -1609,6 +1614,13 @@ fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, uv: vec2<f32>, footprint
         case 14u: {
             // A cemetery: lawn in rows of headstones (`graves`).
             colour = graves(xz, uv, footprint);
+        }
+        case 15u: {
+            // A plaza: slabs (their joints below), a few beds of shrubs and grass.
+            let bed = smoothstep(PLANTING_EDGE.x, PLANTING_EDGE.y, brush(xz, PLANTING_SCALE_M, 0x91a2u) - 0.35);
+            let seen = octave_weight(footprint, PLANTING_SCALE_M);
+            colour = mix(SURFACE_PLAZA, SURFACE_PLANTING, mix(PLAZA_BEDS, bed, seen));
+            stone_m = PLAZA_SLAB_M;
         }
         case 9u, 10u: {
             // A play area: sand and gravel, or rubber in one of its tones; a kerb round it.

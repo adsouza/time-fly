@@ -1466,6 +1466,22 @@ impl TileJob {
                 continue;
             }
             self.mapped_grounds.push(*g);
+            // A city core's plaza (a mapped car park, `mapped_grounds::Kind::Plaza`) has its
+            // trees and benches, unless a mapped building stands on it (a multi-storey car park).
+            if g.surface == timefly_core::settlement::city::Surface::Plaza
+                && !self.survey.blocks.overlaps(&core)
+            {
+                let plaza = timefly_core::settlement::city::playgrounds::Playground {
+                    park: g.rect,
+                    lawn_m: 0.0,
+                    era: timefly_core::settlement::city::playgrounds::Era::Plaza,
+                    seed: plaza_seed(g.rect.centre),
+                };
+                self.playgrounds
+                    .push(crate::playgrounds::PlacedPlayground::new(plaza, |x, z| {
+                        drawn_ground_m(&source.grid, &source.settings, x, z, 0)
+                    }));
+            }
         }
     }
 
@@ -1764,6 +1780,13 @@ fn step_infill(mut job: Box<crate::suburbs::Infill>) -> Stage {
         Some(layout) => Stage::Fit(job.site, WaterFit::new(&job.site, layout)),
         None => Stage::Infill(job),
     }
+}
+
+/// A plaza's seed for its trees and benches, from its region-local centre (decimetres).
+fn plaza_seed([x, z]: [f64; 2]) -> u32 {
+    let h = ((x * 10.0).round() as i64 as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15)
+        ^ ((z * 10.0).round() as i64 as u64).wrapping_mul(0xC2B2_AE3D_27D4_EB4F);
+    (h ^ (h >> 32)) as u32
 }
 
 #[cfg(test)]
@@ -2416,6 +2439,33 @@ mod stream_tests {
         assert!(reserved.overlaps(&inside.rect));
         assert!(reserved.overlaps(&near.rect));
         assert!(!reserved.overlaps(&far.rect));
+        assert!(job.playgrounds.is_empty(), "a car park has no benches");
+    }
+
+    /// A city core's plaza is painted as a mapped ground and stands its trees and benches.
+    #[test]
+    fn a_mapped_plaza_has_its_furniture() {
+        let source = crate::test_support::flat_source_at(0., 0., 30.);
+        let plaza = Ground {
+            rect: timefly_core::settlement::layout::OrientedRect {
+                centre: [1_000., 1_000.],
+                half: [40., 25.],
+                yaw: 0.3,
+            },
+            surface: timefly_core::settlement::city::Surface::Plaza,
+            verge_m: 0.,
+        };
+        assert!(source.mapped_grounds.set(vec![plaza]).is_ok());
+        let mut job = TileJob::new(&source, SettlementTileKey { ix: 0, iz: 0 });
+        job.seat_mapped_grounds(&source);
+        assert_eq!(job.mapped_grounds, [plaza]);
+        assert_eq!(job.playgrounds.len(), 1);
+        let p = &job.playgrounds[0].play;
+        assert_eq!(
+            p.era,
+            timefly_core::settlement::city::playgrounds::Era::Plaza
+        );
+        assert_eq!(p.park, plaza.rect);
     }
 
     #[test]
