@@ -5,7 +5,7 @@ use bevy_math::DVec2;
 use std::io;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
 use timefly_core::region::frame::FrameBasis;
-use timefly_core::settlement::city::{building_uses, skyline};
+use timefly_core::settlement::city::{BuildingUse, building_uses, skyline};
 use timefly_core::settlement::{Building, OrientedRect};
 
 // TMB2: centre (1e-7 degrees), half axes (dm), clockwise bearing from
@@ -64,7 +64,13 @@ impl Frame {
     }
 }
 
-fn building(row: &Wing, basis: &FrameBasis, key: SettlementTileKey) -> Option<Building> {
+/// The building of `row` in the region of `basis`, if near enough to tile `key` to matter, and
+/// its use ([`building_uses`]), restyled by it.
+fn building(
+    row: &Wing,
+    basis: &FrameBasis,
+    key: SettlementTileKey,
+) -> Option<(Building, Option<BuildingUse>)> {
     let Wing {
         lon,
         lat,
@@ -74,11 +80,7 @@ fn building(row: &Wing, basis: &FrameBasis, key: SettlementTileKey) -> Option<Bu
         height,
         base,
     } = *row;
-    let used = if base & PART == 0 {
-        building_uses::use_at(building_uses::shipped(), lat, lon)
-    } else {
-        None
-    };
+    let used = building_uses::use_at(building_uses::shipped(), lat, lon);
     let lon = f64::from(lon) * 1e-7;
     let lat = f64::from(lat) * 1e-7;
     if length == 0 || width == 0 || height <= (base & !PART) || bearing >= 1800 {
@@ -102,11 +104,11 @@ fn building(row: &Wing, basis: &FrameBasis, key: SettlementTileKey) -> Option<Bu
         f32::from(height) * 0.1,
     );
     // A mausoleum in a cemetery or a pavilion in a park, not a block of flats (Tony's
-    // Green-Wood Cemetery shots, 2026-12-18).
+    // Green-Wood Cemetery shots, 2026-12-18); a hospital in white render.
     if let Some(kind) = used {
         building_uses::restyle(&mut b, kind);
     }
-    Some(b)
+    Some((b, used))
 }
 
 impl Inputs {
@@ -131,15 +133,23 @@ impl Inputs {
         let mut candidates = 0;
         for row in rows[self.next..].iter().take(64) {
             self.next += 1;
-            if let Some(b) = building(row, basis, key) {
+            if let Some((b, used)) = building(row, basis, key) {
                 let [x, z] = b.footprint.centre;
                 let owns = tile.contains(x, z);
+                // A hospital's rooftop helipad stands on it as one of its parts.
+                let pad = (used == Some(BuildingUse::HospitalHelipad))
+                    .then(|| building_uses::helipad(&b))
+                    .flatten()
+                    .map(|pad| (pad, b.height_m));
                 place(
                     b,
                     owns,
                     row.base & PART != 0,
                     f32::from(row.base & !PART) * 0.1,
                 );
+                if let Some((pad, roof_m)) = pad {
+                    place(pad, owns, true, roof_m);
+                }
                 // Grounded parts across an edge can also require a seating check.
                 candidates += usize::from(owns || row.base == PART);
                 if candidates == super::super::tiles::BUILDINGS_PER_STEP {
@@ -240,7 +250,7 @@ mod tests {
         }
         .basis();
         let key = SettlementTileKey { ix: 0, iz: 0 };
-        let north = building(&ROW, &basis, key).unwrap();
+        let north = building(&ROW, &basis, key).unwrap().0;
         assert_eq!(north.footprint.half, [15., 8.]);
         assert!((north.footprint.yaw - std::f64::consts::FRAC_PI_2).abs() < 1e-7);
         assert_eq!(north.form, FORM_HOUSE);
@@ -253,7 +263,8 @@ mod tests {
             &basis,
             key,
         )
-        .unwrap();
+        .unwrap()
+        .0;
         assert!(east.footprint.yaw.abs() < 1e-7);
         assert_eq!(east.height_m, 50.);
         assert_eq!(east.form, FORM_STEPPED);
@@ -280,6 +291,47 @@ mod tests {
             .is_none()
         );
         assert!(building(&ROW, &basis, SettlementTileKey { ix: 2, iz: 0 }).is_none());
+    }
+
+    /// A row at a shipped hospital-with-helipad's centre comes out white with its use, and
+    /// `step_modern` stands its pad on its roof as a part.
+    #[test]
+    fn a_hospital_row_carries_its_helipad() {
+        use timefly_core::settlement::layout::MATERIAL_MUD_BRICK;
+        let &([lat, lon], _) = building_uses::shipped()
+            .iter()
+            .find(|(_, k)| *k == BuildingUse::HospitalHelipad)
+            .unwrap();
+        let basis = RegionFrame {
+            center: geo_to_render(latlon_to_geo(f64::from(lat) * 1e-7, f64::from(lon) * 1e-7)),
+        }
+        .basis();
+        let row = Wing {
+            lat,
+            lon,
+            length: 400,
+            width: 200,
+            height: 300,
+            ..ROW
+        };
+        let key = SettlementTileKey::containing(bevy_math::DVec2::ZERO);
+        let (b, used) = building(&row, &basis, key).unwrap();
+        assert_eq!(used, Some(BuildingUse::HospitalHelipad));
+        assert_eq!(b.material, MATERIAL_MUD_BRICK);
+        let mut inputs = Inputs::with_modern_test_rows(&[]);
+        std::sync::Arc::get_mut(&mut inputs.modern[0])
+            .unwrap()
+            .modern = Ok(vec![row]).into();
+        let mut placed = Vec::new();
+        inputs.step_modern(&basis, key, |b, owns, part, base| {
+            placed.push((b, owns, part, base))
+        });
+        assert_eq!(placed.len(), 2, "{placed:?}");
+        let (pad, owns, part, base) = placed[1];
+        assert!(owns && part);
+        assert_eq!(base, 30.0);
+        assert_eq!(pad.height_m, 30.0 + building_uses::HELIPAD_DECK_M);
+        assert_eq!(pad.footprint.half, [0.5 * building_uses::HELIPAD_M; 2]);
     }
 
     #[test]

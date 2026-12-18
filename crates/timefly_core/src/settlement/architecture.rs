@@ -92,6 +92,8 @@ designs!(
     FuelStation,
     Mausoleum,
     ParkHouse,
+    Helipad,
+    Hospital,
 );
 
 impl Design {
