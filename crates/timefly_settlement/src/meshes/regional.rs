@@ -360,7 +360,9 @@ fn civic(design: Design, b: &mut Builder) {
             b.openings = Openings::None;
             b.block([0., 0., 0.], [1., 0.12, 1.], Wall);
             b.block([0., 0.11, -0.02], [0.86, 0.62, 0.86], Wall);
-            b.openings = Openings::Door;
+            // The shelter's doorway: a plain door with no windows beside it, and no modern
+            // facade (`settlement.wesl`'s `opening`).
+            b.openings = Openings::ShelterDoor;
             b.block([0., 0.11, 0.41], [0.3, 0.46, 0.04], Wall);
             b.openings = Openings::None;
             let mut gable = Builder::default();
@@ -371,9 +373,9 @@ fn civic(design: Design, b: &mut Builder) {
             // A park's pavilion (a boathouse, a comfort station, a keeper's lodge): one
             // storey of plain walls, a few windows and a door, under a hipped roof that
             // overhangs them a little.
-            b.openings = Openings::Windows;
+            b.openings = Openings::Courtyard;
             b.block([0., 0., 0.], [0.9, 0.58, 0.9], Wall);
-            b.openings = Openings::Door;
+            b.openings = Openings::ShelterDoor;
             b.block([0., 0., 0.45], [0.2, 0.42, 0.03], Wall);
             b.openings = Openings::None;
             b.hip([1., 1.], [0.5, 0.02], 0.56, 1., Roof);

@@ -17,7 +17,7 @@ use std::sync::OnceLock;
 
 use crate::settlement::Building;
 use crate::settlement::architecture::Design;
-use crate::settlement::layout::MATERIAL_STONE;
+use crate::settlement::layout::MATERIAL_REED;
 
 const MAGIC: &[u8; 4] = b"TBU1";
 const ROW_BYTES: usize = 9;
@@ -53,15 +53,17 @@ impl BuildingUse {
 }
 
 /// Draws the surveyed building `b` as what it is: a tomb as a temple-front mausoleum, a park
-/// building as a pavilion ([`Design::Mausoleum`], [`Design::ParkHouse`]), both of pale stone
-/// for the far roof paint, at the height [`BuildingUse::height_m`] gives.
+/// building as a pavilion ([`Design::Mausoleum`], [`Design::ParkHouse`]; their finishes give
+/// their stone and render), at the height [`BuildingUse::height_m`] gives. Their material is the
+/// kits' shed material, whose present-day facade lays no rows of flats' windows on the far
+/// block tier's box (the surveyed brick's and dressed stone's do).
 pub fn restyle(b: &mut Building, kind: BuildingUse) {
     b.form = match kind {
         BuildingUse::Tomb => Design::Mausoleum,
         BuildingUse::ParkHouse => Design::ParkHouse,
     }
     .form();
-    b.material = MATERIAL_STONE;
+    b.material = MATERIAL_REED;
     b.height_m = kind.height_m(b.height_m);
 }
 
