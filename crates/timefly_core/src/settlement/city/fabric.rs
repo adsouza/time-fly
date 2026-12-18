@@ -1326,8 +1326,9 @@ impl GridLay<'_> {
         self.hospital = None;
         let draw = self.unit(STREAM_HOSPITAL, 2 + b.k) as f32;
         let (height_m, material) = if design == Design::WardHospital {
-            // Its entrance tower's top: the ranges stand about half as tall.
-            (20.0 + 6.0 * draw, MATERIAL_BAKED_BRICK)
+            // Its entrance tower's top: the ranges' eaves stand about two-fifths as tall
+            // (three storeys).
+            (26.0 + 6.0 * draw, MATERIAL_BAKED_BRICK)
         } else {
             (20.0 + 10.0 * draw, MATERIAL_MUD_BRICK)
         };
