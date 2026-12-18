@@ -87,8 +87,8 @@ PART = 1 << 15
 @traced
 def unpack_pack(data):
     """The rows of one `TMB2` pack as arrays: latitude and longitude (1e-7 degree), half length
-    and half width (dm) and base (dm, its high bit a part's), each frame's deltas summed as the
-    game does (`timefly_settlement::survey::modern`)."""
+    and half width (dm), base (dm, its high bit a part's) and top (dm), each frame's deltas
+    summed as the game does (`timefly_settlement::survey::modern`)."""
     assert data[:4] == b"TMB2", "not a TMB2 pack"
     frames = struct.unpack_from("<I", data, 4)[0]
     lengths = struct.unpack_from(f"<{frames}I", data, 8)
@@ -103,8 +103,8 @@ def unpack_pack(data):
         xy = np.cumsum(rows[:, :8].copy().view("<i4").astype(np.int64), axis=0)
         xy = (xy + (1 << 31)) % (1 << 32) - (1 << 31)
         words = rows[:, 8:].copy().view("<u2")
-        out.append(np.column_stack([xy[:, 1], xy[:, 0], words[:, 0], words[:, 1], words[:, 4]]))
-    return np.concatenate(out) if out else np.zeros((0, 5), np.int64)
+        out.append(np.column_stack([xy[:, 1], xy[:, 0], words[:, 0], words[:, 1], words[:, 4], words[:, 3]]))
+    return np.concatenate(out) if out else np.zeros((0, 6), np.int64)
 
 
 @traced
@@ -234,7 +234,7 @@ def building_uses(polygons, packs):
         row, park = trees[1].query(points, predicate="within")
         in_park = dict(zip(row.tolist(), park.tolist()))
         for i in in_cemetery | set(in_park):
-            lat, lon, hl, hs, base = (int(v) for v in rows[i])
+            lat, lon, hl, hs, base, _ = (int(v) for v in rows[i])
             if base & PART:
                 continue
             area = 4 * hl * hs * 0.01

@@ -12,6 +12,10 @@
 //! - **Cemeteries** (`data/buildings/modern/cemeteries.bin`, `packaging/bake_metro_cemeteries.py`,
 //!   the same layout): up to eight rectangles per mapped cemetery, painted as lawn in rows of
 //!   headstones. Unlike the paved grounds they clear no trees: Green-Wood is wooded.
+//! - **Plazas** (`packaging/bake_metro_plazas.py`, kind 6 in `grounds.bin`): the car parks of
+//!   city cores, where the surveyed buildings round them hold a floor area ratio of at least 2,
+//!   paved as plazas instead (Tony, 2026-12-18: no infrastructure for private cars in new work,
+//!   and plazas over parking lots in city cores; the suburbs keep theirs).
 //! - The surveys carry no building use, so a mapped school or supermarket is a plain footprint;
 //!   its car park and playing fields are what show what it is.
 
@@ -38,6 +42,11 @@ pub enum Kind {
     /// A cemetery (`landuse=cemetery`, `amenity=grave_yard`; `cemeteries.bin`), painted with
     /// rows of headstones and left to its trees (Tony, 2026-12-18).
     Cemetery = 4,
+    /// A city core's car park drawn as a plaza (`packaging/bake_metro_plazas.py`: Tony,
+    /// 2026-12-18, "I'd prefer not to depict infrastructure dedicated to private automobiles"
+    /// and "use plazas over parking lots in city cores"; the suburbs' keep their asphalt):
+    /// stone paving with a few planting beds, the shell's trees, benches and fountain on it.
+    Plaza = 6,
 }
 
 impl Kind {
@@ -47,6 +56,7 @@ impl Kind {
             2 => Some(Kind::Pitch),
             3 => Some(Kind::Schoolyard),
             4 => Some(Kind::Cemetery),
+            6 => Some(Kind::Plaza),
             _ => None,
         }
     }
@@ -58,6 +68,7 @@ impl Kind {
             Kind::Pitch => Surface::Pitch,
             Kind::Schoolyard => Surface::Concrete,
             Kind::Cemetery => Surface::Graves,
+            Kind::Plaza => Surface::Plaza,
         }
     }
 }
@@ -259,5 +270,27 @@ mod tests {
         assert_eq!(std::mem::size_of::<MappedGround>(), 16);
         // Schoolyards are mapped as such far more rarely: a thousand or so in all.
         assert!(rows.iter().filter(|r| r.kind == Kind::Schoolyard).count() > 500);
+    }
+
+    /// Downtown Houston's surface car parks are plazas (`bake_metro_plazas.py`: 96 against 37
+    /// car parks left within a kilometre of Main Street), and plazas are a city core's: a tenth
+    /// or less of all the car parks.
+    #[test]
+    fn a_city_cores_car_parks_are_plazas() {
+        let rows = shipped();
+        let downtown = region_grounds(rows, &frame_at(29.758, -95.366), 1_000.0);
+        let count = |s: Surface| downtown.iter().filter(|g| g.surface == s).count();
+        assert!(
+            count(Surface::Plaza) > 50 && count(Surface::Plaza) > count(Surface::Asphalt),
+            "{} plazas, {} car parks",
+            count(Surface::Plaza),
+            count(Surface::Asphalt)
+        );
+        let plazas = rows.iter().filter(|r| r.kind == Kind::Plaza).count();
+        let car_parks = rows.iter().filter(|r| r.kind == Kind::CarPark).count();
+        assert!(
+            plazas > 5_000 && plazas * 10 < car_parks + plazas,
+            "{plazas} of {car_parks}"
+        );
     }
 }

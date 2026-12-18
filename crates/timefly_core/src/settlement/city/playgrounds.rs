@@ -71,6 +71,11 @@ pub enum Era {
     /// Painted steel tube and moulded plastic: a play tower with a slide, swings, a roundabout,
     /// spring riders, a climbing dome, a railing, on a rubber safety surface.
     Painted,
+    /// No play equipment: a city core's plaza where a mapped car park was (Tony, 2026-12-18:
+    /// "use plazas over parking lots in city cores", "adding benches to them would be a nice
+    /// touch"), its whole park paved ([`super::mapped_grounds`] paints it), the shell's trees in
+    /// rows with benches beside them. [`era`] never returns it.
+    Plaza,
 }
 
 impl Era {
@@ -79,6 +84,7 @@ impl Era {
         match self {
             Era::Timber => [22.0, 15.0],
             Era::Painted => [28.0, 18.0],
+            Era::Plaza => [0.0, 0.0],
         }
     }
 
@@ -87,6 +93,7 @@ impl Era {
         match self {
             Era::Timber => Surface::Sand,
             Era::Painted => Surface::Rubber,
+            Era::Plaza => Surface::Plaza,
         }
     }
 }

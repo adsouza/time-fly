@@ -202,6 +202,9 @@ pub enum Surface {
     Concrete = 13,
     /// A cemetery's lawn in rows of headstones ([`super::mapped_grounds`]).
     Graves = 14,
+    /// A city core's plaza where a car park was ([`super::mapped_grounds`]): stone slabs in a
+    /// warm mid grey, a few planting beds.
+    Plaza = 15,
 }
 
 /// The year cobbled main streets give way to setts in Europe and its colonies (London's

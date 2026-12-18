@@ -18,11 +18,19 @@
 //! A playground's parts are built only while the camera is within [`SPAWN_M`] of it, one
 //! mesh per colour under one entity, and dropped past [`KEEP_M`]: a city of today holds
 //! thousands of them, and they are a few metres tall.
+//!
+//! A city core's plaza ([`Era::Plaza`](timefly_core::settlement::city::playgrounds::Era)) is
+//! furnished the same way: trees in planters, benches and, on a large one, a fountain. Within
+//! [`SPRAY_M`] its fountain sprays ([`spray`]): like a geyser's eruption, one translucent mesh of
+//! drops per fountain, rebuilt each frame, for the [`MAX_SPRAYS`] nearest ([`spray_fountains`]).
 
 use std::collections::{HashMap, HashSet};
 
-use bevy::camera::visibility::{RenderLayers, VisibilityRange};
+use bevy::asset::RenderAssetUsages;
+use bevy::camera::visibility::{NoFrustumCulling, RenderLayers, VisibilityRange};
+use bevy::light::NotShadowCaster;
 use bevy::math::DVec2;
+use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
 
 use super::tiles::{SettlementTileKey, SettlementTiles, ShownTile};
@@ -134,4 +142,141 @@ fn build(
         ));
     }
     parent
+}
+
+/// A fountain sprays within this distance (m) of the camera, fading out over the last
+/// [`SPRAY_FADE_M`].
+pub const SPRAY_M: f64 = 160.0;
+pub const SPRAY_FADE_M: f64 = 40.0;
+/// The most fountains spraying at once (the nearest).
+pub const MAX_SPRAYS: usize = 4;
+
+/// The fountains spraying: each one's mesh entity and mesh, by its playground's id, and their
+/// shared material.
+#[derive(Default)]
+pub(super) struct Sprays {
+    drawn: HashMap<(Entity, usize), (Entity, Handle<Mesh>)>,
+    material: Option<Handle<StandardMaterial>>,
+}
+
+/// Sprays the nearest plazas' fountains (module docs), dropping those that fall out of range.
+pub(super) fn spray_fountains(
+    mut commands: Commands,
+    tiles: Res<SettlementTiles>,
+    view: Option<Res<PlantView>>,
+    time: Res<Time>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+    mut sprays: Local<Sprays>,
+) {
+    let mut near: Vec<(f64, (Entity, usize), DVec2, &PlacedPlayground)> = Vec::new();
+    if let Some(view) = &view {
+        let camera = DVec2::new(view.camera_local_m.x, view.camera_local_m.z);
+        for (key, tile) in tiles.shown.iter() {
+            let r = key.rect();
+            for (i, p) in tile.layout.playgrounds.iter().enumerate() {
+                if !has_fountain(&p.play) {
+                    continue;
+                }
+                let d = DVec2::from(p.play.park.centre).distance(camera);
+                if d <= SPRAY_M {
+                    near.push((d, (tile.entity, i), DVec2::from(r.min_m), p));
+                }
+            }
+        }
+    }
+    near.sort_by(|a, b| a.0.total_cmp(&b.0));
+    near.truncate(MAX_SPRAYS);
+    let keep: HashSet<_> = near.iter().map(|n| n.1).collect();
+    sprays.drawn.retain(|id, (entity, _)| {
+        let kept = keep.contains(id);
+        if !kept {
+            commands.entity(*entity).try_despawn();
+        }
+        kept
+    });
+    let t = time.elapsed_secs();
+    for (d, id, anchor, p) in near {
+        let fade = ((SPRAY_M - d) / SPRAY_FADE_M).clamp(0.0, 1.0) as f32;
+        let mesh = spray_mesh(t + (p.play.seed % 997) as f32 * 0.01, fade);
+        if let Some((_, handle)) = sprays.drawn.get(&id) {
+            if let Some(mut current) = meshes.get_mut(handle) {
+                *current = mesh;
+            }
+            continue;
+        }
+        let material = sprays
+            .material
+            .get_or_insert_with(|| {
+                materials.add(StandardMaterial {
+                    unlit: true,
+                    alpha_mode: AlphaMode::Blend,
+                    cull_mode: None,
+                    ..default()
+                })
+            })
+            .clone();
+        let handle = meshes.add(mesh);
+        let entity = commands
+            .spawn((
+                Mesh3d(handle.clone()),
+                MeshMaterial3d(material),
+                p.transform(anchor),
+                NoFrustumCulling,
+                NotShadowCaster,
+                RenderLayers::layer(TERRAIN_LAYER),
+                ChildOf(id.0),
+            ))
+            .id();
+        sprays.drawn.insert(id, (entity, handle));
+    }
+}
+
+/// A fountain's spray at time `t` (s) as a mesh: each drop a small cross of three quads, so it
+/// reads from any side without facing the camera, its alpha scaled by `fade`.
+fn spray_mesh(t: f32, fade: f32) -> Mesh {
+    let drops = timefly_settlement::playgrounds::spray(t);
+    let mut positions = Vec::with_capacity(12 * drops.len());
+    let mut colors = Vec::with_capacity(12 * drops.len());
+    let mut indices = Vec::with_capacity(18 * drops.len());
+    for (p, size, [r, g, b, a]) in drops {
+        for (u, v) in [(Vec3::X, Vec3::Y), (Vec3::Z, Vec3::Y), (Vec3::X, Vec3::Z)] {
+            let base = positions.len() as u32;
+            // Drawn out along the fall a little: drops in flight read as streaks.
+            let (u, v) = (u * size, v * size * if v == Vec3::Y { 2.5 } else { 1.0 });
+            for corner in [-u - v, u - v, u + v, -u + v] {
+                positions.push((p + corner).to_array());
+                colors.push([r, g, b, a * fade]);
+            }
+            indices.extend([base, base + 1, base + 2, base, base + 2, base + 3]);
+        }
+    }
+    let normals = vec![[0.0, 1.0, 0.0]; positions.len()];
+    Mesh::new(
+        PrimitiveTopology::TriangleList,
+        RenderAssetUsages::default(),
+    )
+    .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions)
+    .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, normals)
+    .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, colors)
+    .with_inserted_indices(Indices::U32(indices))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The spray's mesh has a cross of three quads per drop, faded as asked.
+    #[test]
+    fn the_spray_mesh_holds_every_drop() {
+        let drops = timefly_settlement::playgrounds::spray(1.0).len();
+        let mesh = spray_mesh(1.0, 0.5);
+        assert_eq!(mesh.count_vertices(), 12 * drops);
+        let Some(bevy::mesh::VertexAttributeValues::Float32x4(colors)) =
+            mesh.attribute(Mesh::ATTRIBUTE_COLOR)
+        else {
+            panic!("vertex colours");
+        };
+        assert!(colors.iter().all(|c| c[3] <= 0.5 * 0.75 + 1e-6));
+    }
 }
