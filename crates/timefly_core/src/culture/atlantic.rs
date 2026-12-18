@@ -24,6 +24,8 @@ enum Where {
     Except([f64; 4], &'static [Area]),
     /// Any of these.
     Any(&'static [Where]),
+    /// The first, outside the second.
+    Minus(&'static Where, &'static Where),
 }
 use Where::*;
 
@@ -36,6 +38,7 @@ impl Where {
                 Box(bounds).covers(lon, lat) && area(lon, lat).is_none_or(|a| !others.contains(&a))
             }
             Any(places) => places.iter().any(|p| p.covers(lon, lat)),
+            Minus(land, hole) => land.covers(lon, lat) && !hole.covers(lon, lat),
         }
     }
 }
@@ -94,6 +97,17 @@ const GALAPAGOS: Where = Box([-92.1, -1.6, -89., 0.8]);
 const MOSQUITIA: Where = Outlines(&[MOSQUITIA_NI_0, MOSQUITIA_NI_1, MOSQUITIA_NI_2, MOSQUITIA_HN]);
 const MOSQUITIA_NICARAGUA: Where = Outlines(&[MOSQUITIA_NI_0, MOSQUITIA_NI_1, MOSQUITIA_NI_2]);
 const MOSQUITIA_HONDURAS: Where = Outlines(&[MOSQUITIA_HN]);
+/// Oromia, without Addis Ababa, Harar and Dire Dawa inside it.
+const OROMIA_LAND: Where = Minus(
+    &Outlines(&[OROMIA]),
+    &Outlines(&[
+        ETHIOPIA_ENCLAVES_0,
+        ETHIOPIA_ENCLAVES_1,
+        ETHIOPIA_ENCLAVES_2,
+    ]),
+);
+/// The Chagos Archipelago.
+const CHAGOS: Where = Box([70.8, -7.6, 72.7, -4.9]);
 
 /// Spain's independence-era neighbours: Mexico from the Treaty of Córdoba.
 const MEXICO_FREE: f64 = date(1821, 9, 27);
@@ -474,13 +488,23 @@ fn claimed((lon, lat, year): (f64, f64, f64)) -> bool {
 
 /// The colony-table name for a land the survey's country records miss or
 /// get wrong: Djibouti under the survey's British Somaliland, the British
-/// Southern Cameroons, Ethiopia's Ogaden, the Mosquito Coast, and the
-/// countries whose records are missing.
+/// Southern Cameroons, the Mosquito Coast, the lands held against their
+/// people (Ethiopia's Ogaden and Oromia, Ceuta and Melilla, Cabinda,
+/// Azawad, Biafra, the Casamance, the Chagos), and the countries whose
+/// records are missing.
 pub(super) fn region(lon: f64, lat: f64) -> Option<&'static str> {
-    const REGIONS: [(&str, Where); 10] = [
+    const REGIONS: [(&str, Where); 18] = [
         ("Djibouti", Outlines(&[DJIBOUTI])),
         ("Southern Cameroons", Outlines(&[SOUTHERN_CAMEROONS])),
         ("Ogaden", Outlines(&[OGADEN])),
+        ("Ceuta", CEUTA),
+        ("Melilla", MELILLA),
+        ("Cabinda", Outlines(&[CABINDA])),
+        ("Azawad", Outlines(&[AZAWAD])),
+        ("Oromia", OROMIA_LAND),
+        ("Biafra", Outlines(&[BIAFRA])),
+        ("Casamance", Outlines(&[CASAMANCE])),
+        ("Chagos", CHAGOS),
         ("Mosquitia", MOSQUITIA),
         ("Mozambique", MOZAMBIQUE_ALL),
         ("Colombia", Outlines(&[COLOMBIA])),
@@ -498,5 +522,50 @@ pub(super) fn region(lon: f64, lat: f64) -> Option<&'static str> {
     REGIONS
         .iter()
         .find(|(_, area)| area.covers(lon, lat))
+        .map(|(name, _)| *name)
+}
+
+const ETHIOPIA: &[&str] = &[
+    "Ethiopian Empire",
+    "Provisional Military Government of Socialist Ethiopia",
+    "People's Democratic Republic of Ethiopia",
+    "Transitional Government of Ethiopia",
+    "Ethiopia",
+];
+
+/// Lands held against their people that read by their own name in place
+/// of the holding state's: the colony-table name and the survey's names
+/// for the holding state, which the occupation replaces there.
+const HELD: &[(&str, &[&str])] = &[
+    ("Ceuta", &[]),
+    ("Melilla", &[]),
+    ("Cabinda", &["Angola", "People's Republic of Angola"]),
+    ("Ogaden", ETHIOPIA),
+    ("Oromia", ETHIOPIA),
+    ("Eritrea", ETHIOPIA),
+    ("Azawad", &["Mali", "Republic of Mali"]),
+    (
+        "Biafra",
+        &[
+            "Nigeria",
+            "Federal Military Government of Nigeria",
+            "Federal Republic of Nigeria",
+        ],
+    ),
+    ("Casamance", &["Senegal", "Republic of Senegal"]),
+    ("South Sudan", &["Sudan", "Republic of the Sudan"]),
+];
+
+/// Whether a label names the state holding one of those lands, which its
+/// occupation line replaces.
+pub(super) fn holder(country: &str, label: &str) -> bool {
+    HELD.iter()
+        .any(|(name, states)| *name == country && states.contains(&label))
+}
+
+/// The name one of those lands reads by under its occupation.
+pub(super) fn own_name(country: &str) -> Option<&'static str> {
+    HELD.iter()
+        .find(|(name, _)| *name == country)
         .map(|(name, _)| *name)
 }

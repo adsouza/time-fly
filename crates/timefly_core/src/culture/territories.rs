@@ -2163,7 +2163,11 @@ mod tests {
                 1950.,
                 "Anglo-Egyptian Sudan · British occupation since 1899",
             ),
-            ((42.8, 9.35), 1950., "Ethiopian Empire"),
+            (
+                (42.8, 9.35),
+                1950.,
+                "Ogaden · Ethiopian occupation since 1891 (Italian since 1936, British since 1941)",
+            ),
             (
                 (43.15, 11.59),
                 1950.,
@@ -2205,6 +2209,99 @@ mod tests {
             ((-61.52, 10.65), 1526., ""),
             ((-64.93, 18.34), 1857., "Danish West Indies"),
             ((-68.06, -38.95), 1776., "Spanish claim"),
+        ] {
+            assert_eq!(line(point, year), expected, "{point:?} {year}");
+        }
+    }
+
+    #[test]
+    fn africa_held_and_ended_occupations() {
+        let line = |(lon, lat): (f64, f64), year: f64| {
+            tile(lon, lat)
+                .at(lon, lat, year, "en", false)
+                .jurisdictions
+                .join(" · ")
+        };
+        for (point, year, expected) in [
+            // Still held (D1–D3).
+            (
+                (12.2, -5.55),
+                2026.,
+                "Cabinda · Angolan occupation since 1975 (Portuguese since 1885)",
+            ),
+            (
+                (42.8, 9.35),
+                2026.,
+                "Ogaden · Ethiopian occupation since 1891 (Italian since 1936, British since 1941)",
+            ),
+            (
+                (1.41, 18.44),
+                2026.,
+                "Azawad · Malian occupation since 1960 (French since 1894)",
+            ),
+            (
+                (72.42, -7.31),
+                2026.,
+                "British Indian Ocean Territory · British occupation since 1814 (French since 1783)",
+            ),
+            (
+                (36.55, 9.08),
+                2026.,
+                "Oromia · Ethiopian occupation since 1886 (Italian since 1936)",
+            ),
+            (
+                (36.83, 7.67),
+                1950.,
+                "Oromia · Ethiopian occupation since 1932 (Italian since 1936)",
+            ),
+            ((36.83, 7.67), 1929., "Ethiopian Empire"),
+            ((38.75, 9.03), 2026., "Ethiopia"),
+            (
+                (7.5, 6.45),
+                1991.,
+                "Biafra · Nigerian occupation since 1970",
+            ),
+            ((7.0, 4.82), 2026., "Nigeria"),
+            (
+                (-16.27, 12.58),
+                2026.,
+                "Casamance · Senegalese occupation since 1960 (Portuguese since 1645, French since 1888)",
+            ),
+            ((-17.44, 14.69), 2026., "Senegal"),
+            (
+                (-5.32, 35.89),
+                1950.,
+                "Ceuta · Spanish occupation since 1668 (Portuguese since 1415)",
+            ),
+            (
+                (-2.94, 35.29),
+                1776.,
+                "Melilla · Spanish occupation since 1497",
+            ),
+            // Ended (D5).
+            (
+                (38.93, 15.33),
+                1991.,
+                "Eritrea · Ethiopian occupation since 1962",
+            ),
+            ((38.93, 15.33), 2026., "Eritrea"),
+            (
+                (31.58, 4.85),
+                1991.,
+                "South Sudan · Sudanese occupation since 1956 (British since 1899)",
+            ),
+            ((31.58, 4.85), 2026., "South Sudan"),
+            (
+                (32.53, 15.5),
+                1857.,
+                "Turco-Egyptian Sudan · Egyptian occupation since 1821",
+            ),
+            // The Mahdist state (1885–98) breaks the run.
+            (
+                (32.53, 15.5),
+                1929.,
+                "Anglo-Egyptian Sudan · British occupation since 1899",
+            ),
         ] {
             assert_eq!(line(point, year), expected, "{point:?} {year}");
         }
