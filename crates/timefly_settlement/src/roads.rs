@@ -409,6 +409,9 @@ impl Road {
         // A present-day street on the ground carries its kerbs; its tagged sides by its way.
         let street = (present && self.path == 0 && self.crossing == 0 && !mask_modern_only(self))
             .then(|| source.street_sides(self.id));
+        // Whether the street runs through a city, at its first segment in reach: once a way, as
+        // the footprints test is too dear for every segment of a dense city's streets.
+        let urban = std::cell::OnceCell::new();
         let mut prev = None;
         for (idx, &point) in self.points.iter().enumerate() {
             let next = local(point);
@@ -441,12 +444,14 @@ impl Road {
                         bounds: [lo, hi],
                         clearance,
                         street: street.and_then(|sides| {
-                            let mid = (a + b) * 0.5;
-                            let urban = timefly_core::settlement::city::footprint::covers(
-                                &source.city_footprints,
-                                basis.local_to_dir(mid.x, mid.y),
-                                0.,
-                            );
+                            let urban = *urban.get_or_init(|| {
+                                let mid = (a + b) * 0.5;
+                                timefly_core::settlement::city::footprint::covers(
+                                    &source.city_footprints,
+                                    basis.local_to_dir(mid.x, mid.y),
+                                    0.,
+                                )
+                            });
                             let style = source.street_style();
                             let kerbs =
                                 crate::street_detail::kerbs(self.width, sides, urban, style);

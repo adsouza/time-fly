@@ -180,6 +180,10 @@ pub trait Ground {
     fn road(&self, p: DVec2) -> f32 {
         self.ground(p) + 0.23
     }
+    /// [`Self::road`] and [`Self::ground`] at `p`, from one terrain sample where they share it.
+    fn road_and_ground(&self, p: DVec2) -> (f32, f32) {
+        (self.road(p), self.ground(p))
+    }
 }
 
 fn v3(p: DVec2, y: f32) -> Vec3 {
@@ -264,12 +268,18 @@ pub fn lay_strip(
             continue;
         }
         let inner = [edge[0] + nu * out, edge[1] + nv * out];
-        let base = [0, 1].map(|i| ground.road(inner[i]) + if out > 0.0 { 0.08 } else { 0.0 });
+        // The carriageway's edge is the sidewalk's foot unless a track runs between them.
+        let base = if out > 0.0 {
+            [0, 1].map(|i| ground.road(inner[i]) + 0.08)
+        } else {
+            road
+        };
         let rise = KERB_M as f32 - if out > 0.0 { 0.08 } else { 0.0 };
         let outer = [inner[0] + nu * w, inner[1] + nv * w];
-        let top = [0, 1].map(|i| (base[i] + rise).max(ground.road(outer[i]) + 0.05));
+        let beyond = outer.map(|p| ground.road_and_ground(p));
+        let top = [0, 1].map(|i| (base[i] + rise).max(beyond[i].0 + 0.05));
         let back = [0, 1]
-            .map(|i| top[i] - ground.ground(outer[i]))
+            .map(|i| top[i] - beyond[i].1)
             .into_iter()
             .fold(0.0, f32::max);
         pieces.push(Piece::Slab {

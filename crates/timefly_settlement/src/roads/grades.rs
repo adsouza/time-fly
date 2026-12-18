@@ -402,10 +402,7 @@ impl Drawn<'_> {
         let at = |t: f64| self.edge.a + self.axis * t;
         let normal = |t: f64| normals[0].lerp(normals[1], t / self.length);
         let mut pieces = Vec::new();
-        let ground = StreetGround {
-            drawn: self,
-            shore: &survey.shore,
-        };
+        let ground = StreetGround::new(self, &survey.shore);
         for j in 0..steps {
             let t0 = ta + (tb - ta) * j as f64 / steps as f64;
             let t1 = ta + (tb - ta) * (j + 1) as f64 / steps as f64;
@@ -521,8 +518,18 @@ impl Drawn<'_> {
         p: DVec2,
         q: DVec2,
     ) -> f32 {
+        self.top_over(shore, p, q, self.ground_under(q))
+    }
+
+    /// [`Self::top`] over the ground `h` under `q` ([`Self::ground_under`]).
+    fn top_over(
+        &self,
+        shore: &timefly_core::settlement::city::survey::SurveyGround<f32>,
+        p: DVec2,
+        q: DVec2,
+        h: f32,
+    ) -> f32 {
         let lift = self.rise(p) as f32;
-        let h = self.ground_under(q);
         let bank = if self.near_shore {
             shore.height_near(q.x, q.y, 5.).unwrap_or(h)
         } else {
@@ -623,20 +630,60 @@ struct SourceGround<'a>(&'a SettlementSource);
 
 /// A drawn street's ground for its kerbs: the terrain beside it, and its carriageway at the
 /// height the road strip is drawn at (on a bank by the shore, in a valley, on a ramp).
+/// Neighbouring strips share their ends' points, so the last few samples are kept.
 struct StreetGround<'a> {
     drawn: &'a Drawn<'a>,
     shore: &'a timefly_core::settlement::city::survey::SurveyGround<f32>,
+    /// The latest samples: each point with its carriageway top and ground, oldest overwritten.
+    recent: std::cell::RefCell<Recent>,
+}
+
+/// [`StreetGround`]'s kept samples (point, carriageway top, ground) and the next slot to fill.
+type Recent = ([(DVec2, f32, f32); STREET_GROUND_KEPT], usize);
+
+/// How many samples [`StreetGround`] keeps: a strip end's points on both sides.
+const STREET_GROUND_KEPT: usize = 8;
+
+impl<'a> StreetGround<'a> {
+    fn new(
+        drawn: &'a Drawn<'a>,
+        shore: &'a timefly_core::settlement::city::survey::SurveyGround<f32>,
+    ) -> Self {
+        Self {
+            drawn,
+            shore,
+            recent: std::cell::RefCell::new(([(DVec2::NAN, 0., 0.); STREET_GROUND_KEPT], 0)),
+        }
+    }
 }
 
 impl street_detail::Ground for StreetGround<'_> {
     fn ground(&self, p: DVec2) -> f32 {
-        self.drawn.ground(p)
+        self.road_and_ground(p).1
     }
 
     fn road(&self, p: DVec2) -> f32 {
+        self.road_and_ground(p).0
+    }
+
+    fn road_and_ground(&self, p: DVec2) -> (f32, f32) {
+        let mut recent = self.recent.borrow_mut();
+        if let Some(&(_, road, ground)) = recent.0.iter().find(|r| r.0 == p) {
+            return (road, ground);
+        }
         let d = self.drawn;
         let along = d.along(p).clamp(0., d.length);
-        d.top(self.shore, d.edge.a + d.axis * along, p)
+        let ground = d.ground(p);
+        let under = if d.in_valley {
+            d.ground_under(p)
+        } else {
+            ground
+        };
+        let road = d.top_over(self.shore, d.edge.a + d.axis * along, p, under);
+        let slot = recent.1;
+        recent.0[slot] = (p, road, ground);
+        recent.1 = (slot + 1) % STREET_GROUND_KEPT;
+        (road, ground)
     }
 }
 
