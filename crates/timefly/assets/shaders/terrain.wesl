@@ -329,9 +329,10 @@ const SURFACE_PLASTER: vec3<f32> = vec3<f32>(0.66, 0.62, 0.55);
 // A green street (`Surface::Greenway`): pale concrete paving with planting beds in it
 // (Barcelona's superblocks and green axes).
 const SURFACE_GREENWAY: vec3<f32> = vec3<f32>(0.56, 0.54, 0.50);
-// A city core's plaza (`Surface::Plaza`): stone slabs in a warm mid grey (a pale paving read as
-// snow over Atlanta's Gulch from the air), a few planting beds.
-const SURFACE_PLAZA: vec3<f32> = vec3<f32>(0.40, 0.38, 0.35);
+// A city core's plaza (`Surface::Plaza`): stone slabs in a warm mid grey, a few planting beds.
+// Pale paving read as snow over Atlanta's Gulch from the air: the Greenway's (round 2) and
+// then 0.40 (round 3), so a shade darker than the setts.
+const SURFACE_PLAZA: vec3<f32> = vec3<f32>(0.30, 0.28, 0.25);
 const PLAZA_SLAB_M: f32 = 1.2;
 const PLAZA_BEDS: f32 = 0.12;
 const SURFACE_PLANTING: vec3<f32> = vec3<f32>(0.20, 0.28, 0.12);
