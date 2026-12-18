@@ -19,6 +19,7 @@ pub mod meshes;
 pub mod playgrounds;
 pub mod reach;
 pub mod roads;
+pub mod street_detail;
 pub mod suburbs;
 pub mod survey;
 #[cfg(any(test, feature = "test-support"))]

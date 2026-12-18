@@ -1,6 +1,7 @@
 //! A tile's ordinary and profiled roads, collected across dated frames before drawing.
 //! A grade travels along shared map vertices, never across intersecting lines.
 use super::*;
+use crate::street_detail;
 mod approaches;
 mod gaps;
 use bevy_math::I64Vec2;
@@ -21,6 +22,19 @@ pub struct Network {
     edges: Vec<Edge>,
     profiles: Vec<freeway::Segment>,
     landings: Vec<approaches::Landing>,
+    /// The present-day streets meeting at each node, which cut back each other's kerbs and
+    /// carry the mapped street furniture ([`crate::street_detail`]).
+    streets: HashMap<I64Vec2, Vec<StreetEnd>>,
+    furnished: bool,
+}
+
+/// A present-day street at a node: its far end, its half width, and whether its traffic
+/// reaches the node.
+#[derive(Clone, Copy)]
+struct StreetEnd {
+    other: DVec2,
+    half: f64,
+    inbound: bool,
 }
 
 #[derive(Clone, Default)]
@@ -38,6 +52,9 @@ struct Edge {
     crossing: u8,
     path: bool,
     clearance: Clearance,
+    /// A present-day street's kerbs (none on a path, bridge, tunnel or earlier road).
+    kerbs: Option<street_detail::Kerbs>,
+    one_way: Option<bool>,
 }
 
 fn node(p: DVec2) -> I64Vec2 {
@@ -81,9 +98,9 @@ impl Network {
         [a, b]: [DVec2; 2],
         road: &Road,
         colour: [u8; 3],
-        lo: DVec2,
-        hi: DVec2,
+        [lo, hi]: [DVec2; 2],
         clearance: Clearance,
+        street: Option<(street_detail::Kerbs, Option<bool>)>,
     ) {
         if clip(a, b, lo - HALO, hi + HALO).is_none() {
             return;
@@ -100,6 +117,19 @@ impl Network {
                 [lift.max(clearance.at(0.)), lift.max(clearance.at(1.))],
             );
         }
+        let (kerbs, one_way) = street.map_or((None, None), |(k, w)| (Some(k), w));
+        if kerbs.is_some() {
+            let half = road.width * 0.5;
+            for (p, q, start) in [(a, b, true), (b, a, false)] {
+                // One-way along the way (`Some(true)`): its traffic reaches its end, not its start.
+                let inbound = one_way.is_none_or(|forward| forward != start);
+                self.streets.entry(node(p)).or_default().push(StreetEnd {
+                    other: q,
+                    half,
+                    inbound,
+                });
+            }
+        }
         self.edges.push(Edge {
             a,
             b,
@@ -108,7 +138,82 @@ impl Network {
             crossing: road.crossing,
             path: road.path != 0,
             clearance,
+            kerbs,
+            one_way,
         });
+    }
+
+    /// The street arms at `p`, but for the one running to `except`.
+    fn arms(&self, p: DVec2, except: Option<DVec2>) -> Vec<street_detail::Arm> {
+        self.streets.get(&node(p)).map_or(Vec::new(), |ends| {
+            ends.iter()
+                .filter(|e| except.is_none_or(|x| node(x) != node(e.other)))
+                .filter_map(|e| {
+                    Some(street_detail::Arm {
+                        dir: (e.other - p).try_normalize()?,
+                        half: e.half,
+                        inbound: e.inbound,
+                    })
+                })
+                .collect()
+        })
+    }
+
+    /// Lays the tile's mapped street furniture on its streets and junctions.
+    fn furnish(&self, source: &SettlementSource, key: SettlementTileKey, survey: &mut Survey) {
+        let rect = key.rect();
+        let lo = DVec2::from(rect.min_m);
+        let hi = lo + rect.size_m;
+        let inside = |p: DVec2| p.x >= lo.x && p.y >= lo.y && p.x < hi.x && p.y < hi.y;
+        let all = source.street_furniture();
+        let (from, to) = (
+            all.partition_point(|f| f.at[0] < lo.x),
+            all.partition_point(|f| f.at[0] < hi.x),
+        );
+        let furniture: Vec<_> = all[from..to]
+            .iter()
+            .filter(|f| inside(DVec2::from(f.at)))
+            .copied()
+            .collect();
+        if furniture.is_empty() {
+            return;
+        }
+        let near = |p: DVec2| {
+            p.x >= lo.x - 60. && p.y >= lo.y - 60. && p.x < hi.x + 60. && p.y < hi.y + 60.
+        };
+        let streets: Vec<_> = self
+            .edges
+            .iter()
+            .filter(|e| e.kerbs.is_some() && (near(e.a) || near(e.b)))
+            .map(|e| street_detail::Street {
+                a: e.a,
+                b: e.b,
+                half: e.width * 0.5,
+                kerbs: e.kerbs.unwrap(),
+                one_way: e.one_way.is_some(),
+            })
+            .collect();
+        let junctions: Vec<_> = self
+            .streets
+            .keys()
+            .map(|k| k.as_dvec2() / 1000.)
+            .filter(|&p| near(p))
+            .map(|at| street_detail::Junction {
+                at,
+                arms: self.arms(at, None),
+            })
+            .collect();
+        let mut pieces = Vec::new();
+        street_detail::furnish(
+            &mut pieces,
+            &SourceGround(source),
+            &furniture,
+            &streets,
+            &junctions,
+        );
+        for piece in pieces {
+            survey.lay_street_piece(piece);
+        }
     }
 
     pub fn pending(&self) -> bool {
@@ -140,6 +245,12 @@ impl Network {
             return;
         }
         self.draw_landings(source, key, survey);
+        if !self.furnished {
+            self.furnished = true;
+            if !self.streets.is_empty() {
+                self.furnish(source, key, survey);
+            }
+        }
         for _ in 0..128 {
             if let Some(profile) = self.profiles.pop() {
                 let heights = [profile.start, profile.end].map(|p| self.nodes[&node(p)].lift);
@@ -147,7 +258,10 @@ impl Network {
                 continue;
             }
             let Some(edge) = self.edges.pop() else { break };
-            edge.draw(source, key, survey, &self.nodes);
+            let ends = edge
+                .kerbs
+                .map(|_| [(edge.a, edge.b), (edge.b, edge.a)].map(|(p, q)| self.arms(p, Some(q))));
+            edge.draw(source, key, survey, &self.nodes, ends);
         }
         if self.edges.is_empty() && self.profiles.is_empty() {
             *self = Self::default();
@@ -162,6 +276,7 @@ impl Edge {
         key: SettlementTileKey,
         survey: &mut Survey,
         nodes: &HashMap<I64Vec2, Node>,
+        ends: Option<[Vec<street_detail::Arm>; 2]>,
     ) {
         let rect = key.rect();
         let lo = DVec2::from(rect.min_m);
@@ -219,6 +334,9 @@ impl Edge {
             let v = a.lerp(b, (j + 1) as f64 / steps as f64);
             drawn.step(survey, u, v);
         }
+        if let (Some(kerbs), Some(ends), false, 0) = (self.kerbs, ends, raised, self.crossing) {
+            drawn.kerbs(survey, (a, b), &kerbs, ends);
+        }
     }
 }
 
@@ -241,6 +359,66 @@ impl Drawn<'_> {
     /// Distance along the edge from its start.
     fn along(&self, p: DVec2) -> f64 {
         (p - self.edge.a).dot(self.axis)
+    }
+
+    /// Lays the kerbs of the clipped stretch `a`–`b` of a present-day street: cut back at
+    /// junctions (`ends`: the other streets at its start and end), mitred at plain bends.
+    fn kerbs(
+        &self,
+        survey: &mut Survey,
+        (a, b): (DVec2, DVec2),
+        kerbs: &street_detail::Kerbs,
+        ends: [Vec<street_detail::Arm>; 2],
+    ) {
+        let arm = |dir: DVec2| street_detail::Arm {
+            dir,
+            half: self.half,
+            inbound: true,
+        };
+        let trim = |k: usize, dir: DVec2| {
+            if ends[k].len() >= 2 {
+                street_detail::trim_m(&arm(dir), &ends[k])
+            } else {
+                0.
+            }
+        };
+        let (from, to) = (trim(0, self.axis), self.length - trim(1, -self.axis));
+        let bend = |k: usize| {
+            (ends[k].len() == 1).then(|| {
+                let end = if k == 0 { self.edge.a } else { self.edge.b };
+                end + ends[k][0].dir
+            })
+        };
+        let normals = [
+            street_detail::mitre(self.axis, self.edge.a, bend(0), true),
+            street_detail::mitre(self.axis, self.edge.b, bend(1), false),
+        ];
+        let (ta, tb) = (self.along(a).max(from), self.along(b).min(to));
+        if tb - ta < 0.5 {
+            return;
+        }
+        // Strips of at most 16 m, so the kerbs follow the ground.
+        let steps = ((tb - ta) / 16.).ceil().max(1.) as usize;
+        let at = |t: f64| self.edge.a + self.axis * t;
+        let normal = |t: f64| normals[0].lerp(normals[1], t / self.length);
+        let mut pieces = Vec::new();
+        let ground = StreetGround::new(self, &survey.shore);
+        for j in 0..steps {
+            let t0 = ta + (tb - ta) * j as f64 / steps as f64;
+            let t1 = ta + (tb - ta) * (j + 1) as f64 / steps as f64;
+            street_detail::lay_strip(
+                &mut pieces,
+                &ground,
+                (at(t0), at(t1)),
+                [normal(t0), normal(t1)],
+                self.half,
+                kerbs,
+                (t0, t1),
+            );
+        }
+        for piece in pieces {
+            survey.lay_street_piece(piece);
+        }
     }
 
     /// The road's lift (m) over the ground at `p`: none in a tunnel; on a bridge, straight
@@ -329,29 +507,43 @@ impl Drawn<'_> {
         shore: &timefly_core::settlement::city::survey::SurveyGround<f32>,
         p: DVec2,
     ) -> [Vec3; 2] {
-        let lift = self.rise(p) as f32;
         let delta = self.normals[0].lerp(self.normals[1], self.along(p) / self.length) * self.half;
-        let grade = if lift > 0. {
-            self.ground(p).max(self.surface(p))
+        [p + delta, p - delta].map(|q| Vec3::new(q.x as f32, self.top(shore, p, q), q.y as f32))
+    }
+
+    /// The road's surface height at `q`, across the centreline point `p` (see [`Self::section`]).
+    fn top(
+        &self,
+        shore: &timefly_core::settlement::city::survey::SurveyGround<f32>,
+        p: DVec2,
+        q: DVec2,
+    ) -> f32 {
+        self.top_over(shore, p, q, self.ground_under(q))
+    }
+
+    /// [`Self::top`] over the ground `h` under `q` ([`Self::ground_under`]).
+    fn top_over(
+        &self,
+        shore: &timefly_core::settlement::city::survey::SurveyGround<f32>,
+        p: DVec2,
+        q: DVec2,
+        h: f32,
+    ) -> f32 {
+        let lift = self.rise(p) as f32;
+        let bank = if self.near_shore {
+            shore.height_near(q.x, q.y, 5.).unwrap_or(h)
         } else {
-            0.
+            h
         };
-        [p + delta, p - delta].map(|q| {
-            let h = self.ground_under(q);
-            let bank = if self.near_shore {
-                shore.height_near(q.x, q.y, 5.).unwrap_or(h)
-            } else {
-                h
-            };
-            let y = if self.edge.crossing == 3 {
-                h.max(self.surface(q)).max(bank)
-            } else if lift > 0. {
-                h.max(bank).lerp(grade, lift.min(1.)) + lift
-            } else {
-                h.max(bank)
-            };
-            Vec3::new(q.x as f32, y + 0.23, q.y as f32)
-        })
+        let y = if self.edge.crossing == 3 {
+            h.max(self.surface(q)).max(bank)
+        } else if lift > 0. {
+            let grade = self.ground(p).max(self.surface(p));
+            h.max(bank).lerp(grade, lift.min(1.)) + lift
+        } else {
+            h.max(bank)
+        };
+        y + 0.23
     }
 
     /// The ground at `q`; in a terraced valley, raised over the coarser terrain's dips (from an
@@ -433,6 +625,74 @@ impl Drawn<'_> {
     }
 }
 
+/// The drawn ground of a source, for the street pieces.
+struct SourceGround<'a>(&'a SettlementSource);
+
+/// A drawn street's ground for its kerbs: the terrain beside it, and its carriageway at the
+/// height the road strip is drawn at (on a bank by the shore, in a valley, on a ramp).
+/// Neighbouring strips share their ends' points, so the last few samples are kept.
+struct StreetGround<'a> {
+    drawn: &'a Drawn<'a>,
+    shore: &'a timefly_core::settlement::city::survey::SurveyGround<f32>,
+    /// The latest samples: each point with its carriageway top and ground, oldest overwritten.
+    recent: std::cell::RefCell<Recent>,
+}
+
+/// [`StreetGround`]'s kept samples (point, carriageway top, ground) and the next slot to fill.
+type Recent = ([(DVec2, f32, f32); STREET_GROUND_KEPT], usize);
+
+/// How many samples [`StreetGround`] keeps: a strip end's points on both sides.
+const STREET_GROUND_KEPT: usize = 8;
+
+impl<'a> StreetGround<'a> {
+    fn new(
+        drawn: &'a Drawn<'a>,
+        shore: &'a timefly_core::settlement::city::survey::SurveyGround<f32>,
+    ) -> Self {
+        Self {
+            drawn,
+            shore,
+            recent: std::cell::RefCell::new(([(DVec2::NAN, 0., 0.); STREET_GROUND_KEPT], 0)),
+        }
+    }
+}
+
+impl street_detail::Ground for StreetGround<'_> {
+    fn ground(&self, p: DVec2) -> f32 {
+        self.road_and_ground(p).1
+    }
+
+    fn road(&self, p: DVec2) -> f32 {
+        self.road_and_ground(p).0
+    }
+
+    fn road_and_ground(&self, p: DVec2) -> (f32, f32) {
+        let mut recent = self.recent.borrow_mut();
+        if let Some(&(_, road, ground)) = recent.0.iter().find(|r| r.0 == p) {
+            return (road, ground);
+        }
+        let d = self.drawn;
+        let along = d.along(p).clamp(0., d.length);
+        let ground = d.ground(p);
+        let under = if d.in_valley {
+            d.ground_under(p)
+        } else {
+            ground
+        };
+        let road = d.top_over(self.shore, d.edge.a + d.axis * along, p, under);
+        let slot = recent.1;
+        recent.0[slot] = (p, road, ground);
+        recent.1 = (slot + 1) % STREET_GROUND_KEPT;
+        (road, ground)
+    }
+}
+
+impl street_detail::Ground for SourceGround<'_> {
+    fn ground(&self, p: DVec2) -> f32 {
+        drawn_ground_m(&self.0.grid, &self.0.settings, p.x, p.y, 0)
+    }
+}
+
 #[test]
 fn valley_trails_follow_the_slopes_without_subdividing_distant_roads() {
     use crate::test_support::flat_source_at;
@@ -448,11 +708,137 @@ fn valley_trails_follow_the_slopes_without_subdividing_distant_roads() {
             crossing: 0,
             path: true,
             clearance: Clearance::default(),
+            kerbs: None,
+            one_way: None,
         };
         let mut survey = Survey::default();
-        edge.draw(&source, key, &mut survey, &HashMap::new());
+        edge.draw(&source, key, &mut survey, &HashMap::new(), None);
         survey.chunks.values().map(|c| c.roads.len()).sum::<usize>()
     };
     assert_eq!(strips(0), 40);
     assert_eq!(strips(2), 3);
+}
+
+/// A signalled crossroads of two tagged streets: sidewalks along both, none inside the junction
+/// (cut back to the kerb across), four signal poles at its corners, a plain crossing on each
+/// approach but the one with a mapped zebra; a sheltered bus stop on the north kerb.
+#[test]
+fn a_signalled_crossroads_gets_its_kerbs_and_furniture() {
+    use crate::test_support::flat_source_at;
+    use timefly_core::settlement::city::street_detail::{Kind, Markings, Placed, Sides, Style};
+    let source = flat_source_at(40.75, -73.99, 10.);
+    let key = SettlementTileKey { ix: 0, iz: 0 };
+    let o = DVec2::from(key.rect().min_m) + DVec2::splat(500.);
+    let both = Sides(1 | 1 << 2);
+    let sides: &'static [(u64, Sides)] = Box::leak(Box::new([(1, both), (2, both)]));
+    assert!(source.street_sides.set(sides).is_ok());
+    let placed = |dx: f64, dz: f64, kind| Placed {
+        at: (o + DVec2::new(dx, dz)).to_array(),
+        kind,
+        style: Style(0),
+    };
+    let furniture = vec![
+        placed(
+            0.5,
+            0.,
+            Kind::Signal {
+                facing: None,
+                pedestrian: false,
+            },
+        ),
+        placed(
+            -15.,
+            0.,
+            Kind::Crossing {
+                markings: Markings::Zebra,
+                signals: false,
+            },
+        ),
+        placed(
+            20.,
+            -7.,
+            Kind::BusStop {
+                shelter: true,
+                bench: true,
+            },
+        ),
+    ];
+    let mut furniture = furniture;
+    furniture.sort_by(|a, b| a.at[0].total_cmp(&b.at[0]));
+    assert!(source.street_furniture.set(furniture).is_ok());
+    let basis = source.grid.spec.frame().basis();
+    let point = |dx: f64, dz: f64| {
+        let p = o + DVec2::new(dx, dz);
+        let (lat, lon) = timefly_core::geo::geo_to_latlon(timefly_core::geo::render_to_geo(
+            basis.local_to_dir(p.x, p.y),
+        ));
+        format!("[{},{}]", (lon * 1e7).round(), (lat * 1e7).round())
+    };
+    let row = |id: u64, width: f64, a: (f64, f64), m: (f64, f64), b: (f64, f64)| {
+        format!(
+            r#"{{"id":{id},"start":2026,"end":2027,"width":{width},"surface":1,"crossing":0,"conjectural":0,"path":0,"points":[{},{},{}]}}"#,
+            point(a.0, a.1),
+            point(m.0, m.1),
+            point(b.0, b.1)
+        )
+    };
+    let rows = [
+        row(12, 8., (-120., 0.), (0., 0.), (120., 0.)),
+        row(22, 6., (0., -120.), (0., 0.), (0., 120.)),
+    ];
+    let mut survey = Survey::default();
+    let mut network = Network::default();
+    for r in &rows {
+        let road: Road = serde_json::from_str(r).unwrap();
+        road.project(&source, key, &mut survey, &mut network, false, None);
+    }
+    while network.pending() {
+        network.step(&source, key, &mut survey);
+    }
+    let pieces: Vec<_> = survey
+        .chunks
+        .values()
+        .flat_map(|c| c.street.iter())
+        .collect();
+    let local = |v: Vec3| DVec2::new(f64::from(v.x), f64::from(v.z)) - o;
+    let slabs: Vec<_> = pieces
+        .iter()
+        .filter_map(|p| match p {
+            street_detail::Piece::Slab { edge, outer, .. } => {
+                Some([edge[0], edge[1], outer[0], outer[1]].map(local))
+            }
+            _ => None,
+        })
+        .collect();
+    assert!(slabs.len() >= 8, "{}", slabs.len());
+    for corners in &slabs {
+        // Every slab corner lies outside the carriageways' crossing box (4 m by 3 m halves).
+        for c in corners {
+            assert!(c.x.abs() >= 2.99 || c.y.abs() >= 3.99, "{c}");
+        }
+    }
+    let poles = pieces
+        .iter()
+        .filter(|p| matches!(p, street_detail::Piece::Signal { .. }))
+        .count();
+    assert_eq!(poles, 4);
+    let stops: Vec<_> = pieces
+        .iter()
+        .filter_map(|p| match p {
+            street_detail::Piece::BusStop { at, shelter, .. } => Some((local(*at), *shelter)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(stops.len(), 1);
+    assert!(
+        stops[0].1 && stops[0].0.y < -4.5 && stops[0].0.y > -7.5,
+        "{:?}",
+        stops[0]
+    );
+    // The zebra's bars (6 across an 8 m street) plus plain lines on the three other approaches.
+    let paint = pieces
+        .iter()
+        .filter(|p| matches!(p, street_detail::Piece::Paint { .. }))
+        .count();
+    assert_eq!(paint, 6 + 3 * 2, "{paint}");
 }

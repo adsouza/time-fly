@@ -390,6 +390,19 @@ pub struct Survey {
 }
 
 impl Survey {
+    /// Lays a street detail piece into the chunk under it.
+    pub fn lay_street_piece(&mut self, piece: crate::street_detail::Piece) {
+        let at = piece.anchor();
+        let cell = (DVec2::new(f64::from(at.x), f64::from(at.z)) / CHUNK_M)
+            .floor()
+            .as_ivec2();
+        Arc::make_mut(&mut self.chunks)
+            .entry((cell.x, cell.y))
+            .or_default()
+            .street
+            .push(piece);
+    }
+
     pub fn reserve_building(&mut self, face: [DVec2; 3], point: bool) {
         Arc::make_mut(&mut self.ground).insert(face);
         // Point proxies have no outline in blocks. Keep a pier clear on
@@ -440,6 +453,8 @@ pub struct Chunk {
     pub surfaces: Vec<crate::industry::Surface>,
     pub roads: Vec<crate::roads::Strip>,
     pub freeways: Vec<crate::roads::freeway::Span>,
+    /// The present-day streets' close detail ([`crate::street_detail`]).
+    pub street: Vec<crate::street_detail::Piece>,
 }
 
 #[derive(Clone, Debug)]

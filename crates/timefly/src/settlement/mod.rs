@@ -31,6 +31,7 @@ pub mod material;
 pub use timefly_settlement::meshes;
 pub mod pools;
 mod roads;
+mod street_detail;
 mod survey;
 pub mod textures;
 pub mod tiles;
@@ -84,7 +85,12 @@ impl Plugin for SettlementPlugin {
             )
             .add_systems(
                 PostUpdate,
-                (kites::fly, playgrounds::draw, playgrounds::spray_fountains)
+                (
+                    kites::fly,
+                    playgrounds::draw,
+                    playgrounds::spray_fountains,
+                    street_detail::draw,
+                )
                     .after(SettlementTileSystems)
                     .before(RenderOriginSystems),
             )

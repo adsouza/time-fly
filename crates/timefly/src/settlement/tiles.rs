@@ -729,7 +729,11 @@ fn start_tasks(
             let task = AsyncComputeTaskPool::get().spawn(async move {
                 let mut job = TileJob::new(&source, key);
                 job.inputs = inputs;
-                while !job.step(&source) {}
+                // Yield between steps: a task dropped when its region is left (or its tile
+                // evicted) then stops at its next step instead of running to the end.
+                while !job.step(&source) {
+                    bevy::tasks::futures_lite::future::yield_now().await;
+                }
                 (generation, finish_tile(job))
             });
             tiles.placing.insert(key, task);
