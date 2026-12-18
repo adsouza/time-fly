@@ -62,6 +62,33 @@ const fn y(year: u16) -> f64 {
     year as f64
 }
 
+/// Independence days in Africa.
+const SENEGAL_FREE: f64 = date(1960, 8, 20);
+const MALI_FREE: f64 = date(1960, 9, 22);
+const NIGERIA_FREE: f64 = date(1960, 10, 1);
+const ANGOLA_FREE: f64 = date(1975, 11, 11);
+/// Biafra surrendered to Nigeria.
+const BIAFRA_SURRENDER: f64 = date(1970, 1, 15);
+
+/// Oromia: Ethiopian from Menelik's conquest of each area, Italian from the
+/// fall of Addis Ababa until its liberation.
+const fn oromia(from: f64) -> [Rule; 3] {
+    [
+        ("Ethiopian", from, ITALIAN_ETHIOPIA),
+        ("Italian", ITALIAN_ETHIOPIA, ETHIOPIA_FREED),
+        ("Ethiopian", ETHIOPIA_FREED, f64::INFINITY),
+    ]
+}
+const ITALIAN_ETHIOPIA: f64 = date(1936, 5, 5);
+const ETHIOPIA_FREED: f64 = date(1941, 5, 5);
+const OROMIA_JIMMA: &[Rule] = &oromia(1932.);
+const OROMIA_WEST: &[Rule] = &oromia(1886.);
+const OROMIA_SOUTH: &[Rule] = &oromia(1897.);
+const OROMIA_BALE: &[Rule] = &oromia(1893.);
+const OROMIA_HARAR: &[Rule] = &oromia(date(1887, 1, 6));
+const OROMIA_ARSI: &[Rule] = &oromia(1887.);
+const OROMIA_SHEWA: &[Rule] = &oromia(1881.);
+
 /// Read in order: a box inside a country comes before the whole country.
 const COLONIES: &[Colony] = &[
     // The British Isles (see `isles`): England's conquests, British from
@@ -406,6 +433,21 @@ const COLONIES: &[Colony] = &[
         ALL,
         &[("French", date(1881, 5, 12), date(1956, 3, 20))],
     ),
+    // Ceuta, Portuguese from its conquest and Spanish from the Treaty of
+    // Lisbon; Melilla, Spanish since 1497. Both still held.
+    (
+        "Ceuta",
+        ALL,
+        &[
+            ("Portuguese", date(1415, 8, 21), date(1668, 2, 13)),
+            ("Spanish", date(1668, 2, 13), f64::INFINITY),
+        ],
+    ),
+    (
+        "Melilla",
+        ALL,
+        &[("Spanish", date(1497, 9, 17), f64::INFINITY)],
+    ),
     // The Tangier International Zone, which Spain held during the war;
     // the Spanish protectorate's northern zone, then the French one.
     (
@@ -446,39 +488,68 @@ const COLONIES: &[Colony] = &[
         ALL,
         &[("British", date(1882, 9, 13), date(1922, 2, 28))],
     ),
-    // Darfur stayed a sultanate under Ali Dinar until 1916.
+    // Egypt's Sudan from the Funj surrender at Sennar until the fall of
+    // Khartoum to the Mahdi; Darfur from Manawashi until Slatin's
+    // surrender, and British only after Ali Dinar's fall.
     (
         "Sudan",
         [21.8, 9.5, 27.9, 20.],
-        &[("British", date(1916, 11, 6), date(1956, 1, 1))],
+        &[
+            ("Egyptian", date(1874, 10, 24), date(1883, 12, 23)),
+            ("British", date(1916, 11, 6), date(1956, 1, 1)),
+        ],
     ),
     (
         "Sudan",
         ALL,
-        &[("British", date(1899, 1, 19), date(1956, 1, 1))],
+        &[
+            ("Egyptian", date(1821, 6, 14), date(1885, 1, 26)),
+            ("British", date(1899, 1, 19), date(1956, 1, 1)),
+        ],
     ),
+    // The south under Khartoum from independence to its own in 2011.
     (
         "South Sudan",
         ALL,
-        &[("British", date(1899, 1, 19), date(1956, 1, 1))],
+        &[
+            ("British", date(1899, 1, 19), date(1956, 1, 1)),
+            ("Sudanese", date(1956, 1, 1), date(2011, 7, 9)),
+        ],
     ),
+    // Ethiopia ended the UN federation and annexed Eritrea; the EPLF took
+    // Asmara on 24 May 1991.
     (
         "Eritrea",
         ALL,
         &[
             ("Italian", date(1890, 1, 1), date(1941, 4, 1)),
             ("British", date(1941, 4, 1), date(1952, 9, 15)),
+            ("Ethiopian", date(1962, 11, 14), date(1991, 5, 24)),
         ],
     ),
-    // The Ogaden stayed under British military administration until 1948.
+    // Menelik's raids took the Ogaden in the 1890s; it stayed under British
+    // military administration until 1948, and Ethiopia has held it since.
     (
         "Ogaden",
         ALL,
         &[
+            ("Ethiopian", y(1891), date(1936, 5, 5)),
             ("Italian", date(1936, 5, 5), date(1941, 3, 17)),
             ("British", date(1941, 3, 17), date(1948, 9, 23)),
+            ("Ethiopian", date(1948, 9, 23), f64::INFINITY),
         ],
     ),
+    // Menelik's conquest of the Oromo, by area: Jimma, a tributary from
+    // 1882, until its annexation; Wellega and Illubabor (Gobana's
+    // campaigns); Borana and Guji; Bale; Hararghe from Chelenqo; Arsi;
+    // the Shewan lands from Menelik's first southern campaign.
+    ("Oromia", [36.2, 7.3, 37.3, 8.2], OROMIA_JIMMA),
+    ("Oromia", [34., 7., 37.3, 10.5], OROMIA_WEST),
+    ("Oromia", [36.5, 3.4, 42.5, 6.], OROMIA_SOUTH),
+    ("Oromia", [39., 6., 42.5, 7.6], OROMIA_BALE),
+    ("Oromia", [40.3, 7.6, 43.5, 10.5], OROMIA_HARAR),
+    ("Oromia", [38.3, 6., 40.3, 8.6], OROMIA_ARSI),
+    ("Oromia", ALL, OROMIA_SHEWA),
     (
         "Ethiopia (1993-)",
         ALL,
@@ -511,16 +582,26 @@ const COLONIES: &[Colony] = &[
         ALL,
         &[("French", date(1903, 12, 27), date(1960, 11, 28))],
     ),
+    // The Casamance, held by Senegal since independence.
+    (
+        "Casamance",
+        ALL,
+        &[
+            ("Portuguese", y(1645), date(1888, 4, 22)),
+            ("French", date(1888, 4, 22), SENEGAL_FREE),
+            ("Senegalese", SENEGAL_FREE, f64::INFINITY),
+        ],
+    ),
     // Portuguese Ziguinchor until the convention of 1886 took effect.
     (
         "Senegal",
         [-16.8, 12.3, -13.6, 13.05],
         &[
             ("Portuguese", y(1645), date(1888, 4, 22)),
-            ("French", date(1888, 4, 22), date(1960, 8, 20)),
+            ("French", date(1888, 4, 22), SENEGAL_FREE),
         ],
     ),
-    ("Senegal", ALL, &[("French", y(1659), date(1960, 8, 20))]),
+    ("Senegal", ALL, &[("French", y(1659), SENEGAL_FREE)]),
     (
         "The Gambia",
         ALL,
@@ -567,33 +648,55 @@ const COLONIES: &[Colony] = &[
         ALL,
         &[("French", y(1896), date(1960, 8, 5))],
     ),
+    // Azawad from the French arrival at Timbuktu, held by Mali since.
     (
-        "Mali",
+        "Azawad",
         ALL,
-        &[("French", date(1892, 8, 18), date(1960, 9, 22))],
+        &[
+            ("French", date(1894, 1, 10), MALI_FREE),
+            ("Malian", MALI_FREE, f64::INFINITY),
+        ],
     ),
+    ("Mali", ALL, &[("French", date(1892, 8, 18), MALI_FREE)]),
     ("Niger", ALL, &[("French", y(1900), date(1960, 8, 3))]),
     // Lagos from its annexation, the Oil Rivers from 1885, Yorubaland
     // from 1893, the rest from the protectorates of 1900.
+    // Biafra surrendered on 15 January 1970.
+    (
+        "Biafra",
+        [5., 4.2, 9., 5.5],
+        &[
+            ("British", date(1885, 6, 5), NIGERIA_FREE),
+            ("Nigerian", BIAFRA_SURRENDER, f64::INFINITY),
+        ],
+    ),
+    (
+        "Biafra",
+        ALL,
+        &[
+            ("British", date(1900, 1, 1), NIGERIA_FREE),
+            ("Nigerian", BIAFRA_SURRENDER, f64::INFINITY),
+        ],
+    ),
     (
         "Nigeria",
         [3.2, 6.35, 3.6, 6.65],
-        &[("British", date(1861, 8, 6), date(1960, 10, 1))],
+        &[("British", date(1861, 8, 6), NIGERIA_FREE)],
     ),
     (
         "Nigeria",
         [5., 4.2, 9., 5.5],
-        &[("British", date(1885, 6, 5), date(1960, 10, 1))],
+        &[("British", date(1885, 6, 5), NIGERIA_FREE)],
     ),
     (
         "Nigeria",
         [2.6, 6.3, 6., 9.],
-        &[("British", y(1893), date(1960, 10, 1))],
+        &[("British", y(1893), NIGERIA_FREE)],
     ),
     (
         "Nigeria",
         ALL,
-        &[("British", date(1900, 1, 1), date(1960, 10, 1))],
+        &[("British", date(1900, 1, 1), NIGERIA_FREE)],
     ),
     // Central Africa. The British Southern Cameroons joined Cameroon in 1961.
     (
@@ -659,11 +762,17 @@ const COLONIES: &[Colony] = &[
         ALL,
         &[("Portuguese", y(1462), date(1975, 7, 5))],
     ),
+    // Cabinda, a protectorate of its own under the Treaty of Simulambuco,
+    // held by Angola since independence.
     (
-        "Angola",
+        "Cabinda",
         ALL,
-        &[("Portuguese", y(1575), date(1975, 11, 11))],
+        &[
+            ("Portuguese", date(1885, 2, 1), ANGOLA_FREE),
+            ("Angolan", ANGOLA_FREE, f64::INFINITY),
+        ],
     ),
+    ("Angola", ALL, &[("Portuguese", y(1575), ANGOLA_FREE)]),
     // East Africa.
     (
         "Kenya",
@@ -734,6 +843,16 @@ const COLONIES: &[Colony] = &[
             ("Dutch", y(1638), y(1710)),
             ("French", y(1715), date(1810, 12, 3)),
             ("British", date(1810, 12, 3), date(1968, 3, 12)),
+        ],
+    ),
+    // The Chagos, French from the first plantations, British from the
+    // Treaty of Paris; Britain still holds them.
+    (
+        "Chagos",
+        ALL,
+        &[
+            ("French", y(1783), date(1814, 5, 30)),
+            ("British", date(1814, 5, 30), f64::INFINITY),
         ],
     ),
     (
@@ -2235,6 +2354,17 @@ const FIRM: &[&str] = &[
     "Sudan",
     "Namibia",
     "Eswatini",
+    "South Sudan",
+    "Eritrea",
+    "Ogaden",
+    "Oromia",
+    "Ceuta",
+    "Melilla",
+    "Cabinda",
+    "Azawad",
+    "Biafra",
+    "Casamance",
+    "Chagos",
 ];
 
 /// Words that mark a colonial administration in the survey's names.
@@ -2379,7 +2509,9 @@ pub(super) fn with_power<'a>(
     if !held {
         return labels;
     }
-    let holder = |l: &str| country.is_some_and(|c| super::asia::holder(c, l));
+    let holder = |l: &str| {
+        country.is_some_and(|c| super::asia::holder(c, l) || super::atlantic::holder(c, l))
+    };
     let mut labels: Vec<String> = labels
         .into_iter()
         .filter(|l| !replaced(l, power) && !holder(l))
@@ -2393,6 +2525,7 @@ pub(super) fn with_power<'a>(
                     super::isles::own_name(c, year)
                         .or_else(|| super::parts::own_name(c))
                         .or_else(|| super::asia::own_name(c, year))
+                        .or_else(|| super::atlantic::own_name(c))
                 })
                 .or_else(|| super::atlantic::blank((lon, lat, year)))
                 .map(str::to_owned),
