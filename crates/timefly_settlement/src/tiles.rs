@@ -1132,7 +1132,16 @@ impl TileJob {
                 }
                 Stage::MappedNeighbours(sites)
             }
-            None => Stage::Layout,
+            None => {
+                // Before today, no present-day buildings: the region's mapped cemeteries alone,
+                // which rarely move, from [`MAPPED_CEMETERIES_FROM`].
+                if past_cemeteries(source.grid.spec.snapshot.year()) {
+                    self.seat_mapped_grounds_where(source, |g| {
+                        g.surface == timefly_core::settlement::city::Surface::Graves
+                    });
+                }
+                Stage::Layout
+            }
         }
     }
 
@@ -1482,10 +1491,19 @@ impl TileJob {
     /// and keeps every generated house and road off those in and near it. The mapped buildings
     /// may stand on them: a multi-storey car park is mapped as both.
     fn seat_mapped_grounds(&mut self, source: &SettlementSource) {
+        self.seat_mapped_grounds_where(source, |_| true);
+    }
+
+    /// [`Self::seat_mapped_grounds`], only the grounds `keep` says.
+    fn seat_mapped_grounds_where(
+        &mut self,
+        source: &SettlementSource,
+        keep: impl Fn(&Ground) -> bool,
+    ) {
         let tile = self.key.rect();
         let [x0, z0] = tile.min_m;
         let (x1, z1) = (x0 + SETTLEMENT_TILE_M, z0 + SETTLEMENT_TILE_M);
-        for g in source.mapped_grounds() {
+        for g in source.mapped_grounds().iter().filter(|g| keep(g)) {
             let [x, z] = g.rect.centre;
             let reach = MAPPED_PLAYGROUND_KEEP_OFF_M + g.rect.half[0].hypot(g.rect.half[1]);
             if x < x0 - reach || x > x1 + reach || z < z0 - reach || z > z1 + reach {
@@ -1827,6 +1845,18 @@ pub fn area_clearing(a: &timefly_core::landmarks::Area) -> timefly_core::settlem
 /// Whether the settlements wait for the rail reservations before placing: at the present (its
 /// surveyed rights of way) and wherever a landmark carries tracks, so procedural houses are
 /// never cached across a right of way.
+/// The first stop that draws the mapped cemeteries (headstone rows and their trees) without
+/// the present-day buildings: Tony, 2026-12-18, "cemeteries at 1950 and 1991", then "we should
+/// cover 1929 too". The maps carry no founding year; most large cemeteries are a century old
+/// or more (Green-Wood, 1838).
+pub const MAPPED_CEMETERIES_FROM: CalendarYear = CalendarYear(1929);
+
+/// Whether a region at `year` seats its mapped cemeteries on their own, before today (today's
+/// come with every other mapped ground, after the present-day buildings).
+pub fn past_cemeteries(year: CalendarYear) -> bool {
+    year.0 >= MAPPED_CEMETERIES_FROM.0 && year != CalendarYear::PRESENT
+}
+
 pub fn waits_for_rails(year: CalendarYear, landmark_carries_tracks: bool) -> bool {
     year == CalendarYear::PRESENT || landmark_carries_tracks
 }
@@ -2555,6 +2585,41 @@ mod stream_tests {
             timefly_core::settlement::city::playgrounds::Era::Plaza
         );
         assert_eq!(p.park, plaza.rect);
+    }
+
+    /// 1929, 1950 and 1991 draw the mapped cemeteries alone; earlier stops none (today's come
+    /// with the other mapped grounds).
+    #[test]
+    fn past_stops_from_1929_draw_their_cemeteries_alone() {
+        assert!(past_cemeteries(CalendarYear(1929)));
+        assert!(past_cemeteries(CalendarYear(1950)));
+        assert!(past_cemeteries(CalendarYear(1991)));
+        assert!(!past_cemeteries(CalendarYear(1857)));
+        assert!(!past_cemeteries(CalendarYear::PRESENT));
+        let source = crate::test_support::flat_source_at(0., 0., 30.);
+        let rect = |x: f64| timefly_core::settlement::layout::OrientedRect {
+            centre: [x, 1_000.],
+            half: [60., 40.],
+            yaw: 0.2,
+        };
+        let graves = Ground {
+            rect: rect(1_000.),
+            surface: timefly_core::settlement::city::Surface::Graves,
+            verge_m: 0.,
+        };
+        let car_park = Ground {
+            rect: rect(2_000.),
+            surface: timefly_core::settlement::city::Surface::Asphalt,
+            verge_m: 0.,
+        };
+        assert!(source.mapped_grounds.set(vec![graves, car_park]).is_ok());
+        let mut job = TileJob::new(&source, SettlementTileKey { ix: 0, iz: 0 });
+        job.seat_mapped_grounds_where(&source, |g| {
+            g.surface == timefly_core::settlement::city::Surface::Graves
+        });
+        assert_eq!(job.mapped_grounds, [graves]);
+        assert!(job.survey.planted_only.overlaps(&graves.rect));
+        assert!(!job.survey.generated_only.overlaps(&car_park.rect));
     }
 
     #[test]
