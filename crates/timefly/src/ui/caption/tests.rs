@@ -125,6 +125,46 @@ fn geographic_line_yields_to_chronology_then_clears_in_a_gap() {
     assert_eq!(line(&mut app), None);
 }
 
+/// The earlier occupiers' lines under the geographic line, when they show.
+fn history(app: &mut App) -> Option<String> {
+    let world = app.world_mut();
+    let (node, text) = world
+        .query_filtered::<(&Node, &Text), With<CaptionHistoryText>>()
+        .single(world)
+        .expect("the history text");
+    (node.display != Display::None).then(|| text.0.clone())
+}
+
+#[test]
+fn earlier_occupiers_take_a_line_each_under_the_geographic_line() {
+    use crate::globe::political::FlightCaption;
+
+    let mut app = app();
+    // 1929 CE, before any chronology caption at the coast is due.
+    app.insert_resource(place_in_region(ECUADOR_COAST, 97.0));
+    app.insert_resource(FlightCaption {
+        jurisdictions: "Menorca · Spanish occupation since 1782".to_string(),
+        history: vec!["British since 1708".into(), "French since 1756".into()],
+        ..default()
+    });
+    let seen = frames(&mut app, 30.0);
+    assert_eq!(
+        seen.last().cloned().flatten().map(|(t, _)| t).as_deref(),
+        Some("Menorca · Spanish occupation since 1782")
+    );
+    assert_eq!(
+        history(&mut app).as_deref(),
+        Some("British since 1708\nFrench since 1756")
+    );
+
+    app.insert_resource(FlightCaption {
+        jurisdictions: "Spain".to_string(),
+        ..default()
+    });
+    app.update();
+    assert_eq!(history(&mut app), None);
+}
+
 #[test]
 fn a_hop_cancels_a_caption_in_flight() {
     let mut app = app();

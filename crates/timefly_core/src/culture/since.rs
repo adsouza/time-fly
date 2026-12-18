@@ -158,6 +158,23 @@ fn bracket(earlier: &[(String, f64)]) -> String {
         .join(", ")
 }
 
+/// A caption label as the screen shows it (Tony, 17 December 2026): the
+/// label without its bracket, and each earlier occupier the bracket names,
+/// oldest first, for a line of its own.
+pub(super) fn split(label: &str) -> (&str, Vec<&str>) {
+    let bracket = label
+        .find(concat!(" occupation", " since "))
+        .and_then(|at| label[at..].find(" (").map(|open| at + open))
+        .filter(|_| label.ends_with(')'));
+    match bracket {
+        Some(open) => (
+            &label[..open],
+            label[open + 2..label.len() - 1].split(", ").collect(),
+        ),
+        None => (label, Vec::new()),
+    }
+}
+
 /// A caption line without its occupation dates, for tests of the wording.
 #[cfg(test)]
 pub(super) fn undated(line: &str) -> String {
@@ -251,6 +268,40 @@ mod tests {
                 "Sakha lands",
                 "Soviet occupation since 1922 (Russian since 1632)"
             ]
+        );
+    }
+
+    #[test]
+    fn the_screen_puts_each_earlier_occupier_on_a_line_of_its_own() {
+        assert_eq!(
+            split("Spanish occupation since 1782 (British since 1708, French since 1756)"),
+            (
+                "Spanish occupation since 1782",
+                vec!["British since 1708", "French since 1756"]
+            )
+        );
+        assert_eq!(
+            split("Australian occupation since 1901 (British since 1788)"),
+            (
+                "Australian occupation since 1901",
+                vec!["British since 1788"]
+            )
+        );
+        assert_eq!(
+            split("Roman occupation since 27 BCE (Achaemenid since 337 BCE)"),
+            (
+                "Roman occupation since 27 BCE",
+                vec!["Achaemenid since 337 BCE"]
+            )
+        );
+        assert_eq!(
+            split("British occupation since 1800"),
+            ("British occupation since 1800", vec![])
+        );
+        // Only an occupation's bracket splits.
+        assert_eq!(
+            split("Duchy of Warsaw (1807)"),
+            ("Duchy of Warsaw (1807)", vec![])
         );
     }
 
