@@ -442,6 +442,7 @@ impl Survey {
         for (x, z) in std::mem::take(&mut self.painted_blocks).covered_cells() {
             raster.cover(x, z);
         }
+        raster.mark_paved();
     }
 
     pub fn reservations(&self) -> impl Iterator<Item = &Arc<SurveyGround>> {

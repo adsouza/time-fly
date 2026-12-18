@@ -289,6 +289,8 @@ const TOWN_MAIN_STREET_M: f32 = 14.0;
 const SURVEY_MESH_M: f32 = 3200.0;
 const SURVEY_CHUNK_M: f32 = 400.0;
 const TOWN_BUILT: vec2<f32> = vec2<f32>(0.18, 0.5);
+// A mapped roof cell's paved flag (`mapped_roofs::PAVED`).
+const MAPPED_PAVED: u32 = 0x40000000u;
 // Near the camera a city district's own houses stand (city fabric, near band) and the paint
 // lays its streets instead of roofs, giving way to the roofscape over this range (m) from the
 // camera (`settlement::tiles::PAVED_RANGE_M` sends the districts a little past it).
@@ -2628,7 +2630,10 @@ fn paint(
         // An OHM block's paved/earth substrate between real houses. Do not manufacture roofs,
         // streets or yard patches inside the surveyed neighborhood. Outside urban land the
         // regional ground and land cover remain visible in mapped courtyards.
-        var urban = smoothstep(TOWN_BUILT.x, TOWN_BUILT.y, lu.z);
+        // Only where its houses stand close (`mapped_roofs::PAVED`): round a lone house in a park
+        // or a garden the land's own ground runs to its walls, not a dark pad of its cells.
+        let paved = select(0.0, 1.0, (mapped & MAPPED_PAVED) != 0u);
+        var urban = smoothstep(TOWN_BUILT.x, TOWN_BUILT.y, lu.z) * paved;
         var substrate = mix(TRACK, METRO_STREET, look.plants.w);
         // Only a laid garden district: a surveyed skyline's far blocks (Manhattan from across
         // the river) keep their paved substrate in a garden-suburb region.
