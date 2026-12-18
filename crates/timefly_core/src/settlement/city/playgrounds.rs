@@ -74,7 +74,8 @@ pub enum Era {
     /// No play equipment: a city core's plaza where a mapped car park was (Tony, 2026-12-18:
     /// "use plazas over parking lots in city cores", "adding benches to them would be a nice
     /// touch"), its whole park paved ([`super::mapped_grounds`] paints it), the shell's trees in
-    /// rows with benches beside them. [`era`] never returns it.
+    /// rows with benches beside them; also a 20th-century town's square
+    /// ([`super::fabric::SQUARES_FROM_CE`]). [`era`] never returns it.
     Plaza,
 }
 

@@ -21,7 +21,12 @@
 //!   plaster on the main streets and on the lanes, by style and year; the terrain paint lays them
 //!   under the district's houses near the camera ([`crate::settlement::SettlementField::paved`]).
 //! - **Landmarks**: a parish church in about one medieval district in three, in its middle
-//!   block's yard.
+//!   block's yard. From [`SQUARES_FROM_CE`] a Modern, Metro or Grid city's central districts
+//!   often give their middle block to a paved square with trees, benches and a fountain (the
+//!   plaza kit, [`super::playgrounds::Era::Plaza`]), and a few of its districts give a block
+//!   to a hospital: wards of brick round a lawn court before [`WARD_HOSPITALS_UNTIL_CE`], a
+//!   pale block of wards after (Tony, 2026-12-18, "hospitals plus town-centre squares" for
+//!   the past stops).
 //! - **Temple cities**: a temple town whose car streets ring its great temple (Madurai,
 //!   Thanjavur, Kanchipuram, Kumbakonam: [`temple_town::CITY_TEMPLES`]) lays its houses in the
 //!   rings instead ([`rings`]): blocks of row houses back to back between car streets that
@@ -36,6 +41,7 @@ use super::footprint::{CELL_M, CityFootprint, region_footprints};
 use crate::geo::{RenderDir, geo_to_render, latlon_to_geo, render_to_geo};
 use crate::region::frame::{FrameBasis, RegionFrame};
 use crate::region::noise::hash3;
+use crate::settlement::architecture::Design;
 use crate::settlement::layout::{
     Building, FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, FORM_STEPPED, FormId, Layout,
     MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MaterialId, OrientedRect,
@@ -90,6 +96,27 @@ pub const CORE_RISE: f32 = 0.6;
 pub const CHURCH_SHARE: f64 = 0.35;
 /// A parish church: length, width and ridge height (m).
 const CHURCH_M: [f64; 3] = [32.0, 13.0, 17.0];
+/// The first year a Modern, Metro or Grid city's central districts lay a paved square
+/// ([`District::play`] [`super::playgrounds::Era::Plaza`]): the civic squares of the
+/// late-19th-century and 20th-century town.
+pub const SQUARES_FROM_CE: f64 = 1880.0;
+/// The share of central districts (coreness at least [`SQUARE_CORE`]) with a square.
+pub const SQUARE_SHARE: f64 = 0.3;
+pub const SQUARE_CORE: u8 = 192;
+/// The first year a Modern, Metro or Grid city's districts lay a hospital ([`District::hospital`]).
+pub const HOSPITALS_FROM_CE: f64 = 1880.0;
+/// The share of a city's districts with a hospital: about one in twenty-five, a hospital for
+/// each six square kilometres or so.
+pub const HOSPITAL_SHARE: f64 = 0.04;
+/// Until then a hospital is the pavilion plan's brick wards round a lawn court
+/// ([`Design::WardHospital`]); from then the pale block of wards ([`Design::Hospital`]).
+pub const WARD_HOSPITALS_UNTIL_CE: f64 = 1960.0;
+/// A hospital's footprint: at least, and at most (m), its block less a margin round it.
+const HOSPITAL_MIN_M: [f64; 2] = [44.0, 34.0];
+const HOSPITAL_MAX_M: [f64; 2] = [96.0, 72.0];
+const HOSPITAL_MARGIN_M: f64 = 3.0;
+/// A square's least side (m), within its block's edge.
+const SQUARE_MIN_M: f64 = 24.0;
 /// The gap (m) between neighbouring houses in a row: party walls, read as one terrace.
 const PARTY_GAP_M: f64 = 0.4;
 
@@ -108,6 +135,8 @@ const STREAM_DEPTH: u32 = 12;
 const STREAM_BLOCK_HEIGHT: u32 = 13;
 const STREAM_GRID: u32 = 14;
 const STREAM_PLAY: u32 = 15;
+const STREAM_SQUARE: u32 = 16;
+const STREAM_HOSPITAL: u32 = 17;
 
 /// Houses along one block share a modest rise or fall. This survives averaging
 /// their heights into a single distant box, even on a densely built block.
@@ -161,8 +190,12 @@ pub struct District {
     pub carthage: bool,
     /// None leaves the regional style in charge of the street layout.
     pub atlas: Option<BlockSurvey>,
-    /// A playground in one of its blocks, and how it is built ([`super::playgrounds`]).
+    /// A playground in one of its blocks, and how it is built ([`super::playgrounds`]); or,
+    /// [`super::playgrounds::Era::Plaza`], its middle block a paved square.
     pub play: Option<super::playgrounds::Era>,
+    /// A hospital in one of its blocks, and its design ([`Design::WardHospital`] or
+    /// [`Design::Hospital`]).
+    pub hospital: Option<Design>,
 }
 
 /// What a city's streets are laid with (Tony asked for cobbles, 2026-12-09), drawn by the
@@ -668,8 +701,15 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
                 temple: temple.map(|t| temple_from(fp, ab, t)),
                 bazaars,
                 port,
-                play: plain
-                    .then(|| super::playgrounds::hosts(style, age.calendar_year(), seed))
+                play: if plain && square(style, age.calendar_year(), district.core, seed) {
+                    Some(super::playgrounds::Era::Plaza)
+                } else {
+                    plain
+                        .then(|| super::playgrounds::hosts(style, age.calendar_year(), seed))
+                        .flatten()
+                },
+                hospital: plain
+                    .then(|| hospital(style, age.calendar_year(), seed))
                     .flatten(),
                 ..district
             };
@@ -699,6 +739,27 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
         }
     }
     out
+}
+
+/// Whether a district of `style` in `year` whose built cells' mean coreness is `core` gives its
+/// middle block to a paved square ([`SQUARES_FROM_CE`]).
+pub fn square(style: Style, year: f64, core: u8, seed: u32) -> bool {
+    matches!(style, Style::Modern | Style::Metro | Style::Grid)
+        && year >= SQUARES_FROM_CE
+        && core >= SQUARE_CORE
+        && seed_unit_at(seed, STREAM_SQUARE, 0) < SQUARE_SHARE
+}
+
+/// The hospital a district of `style` in `year` gives a block to, if any ([`HOSPITAL_SHARE`]).
+pub fn hospital(style: Style, year: f64, seed: u32) -> Option<Design> {
+    (matches!(style, Style::Modern | Style::Metro | Style::Grid)
+        && year >= HOSPITALS_FROM_CE
+        && seed_unit_at(seed, STREAM_HOSPITAL, 0) < HOSPITAL_SHARE)
+        .then_some(if year < WARD_HOSPITALS_UNTIL_CE {
+            Design::WardHospital
+        } else {
+            Design::Hospital
+        })
 }
 
 /// `fp`'s districts with a built cell, by their index `(a, b)` (east, south), their turn not
@@ -746,6 +807,7 @@ pub fn districts(fp: &CityFootprint) -> Vec<([i32; 2], District)> {
                     carthage: fp.name == "Carthage"
                         && matches!(fp.style, Style::Hippodamian | Style::Castrum),
                     play: None,
+                    hospital: None,
                 },
             ));
         }
@@ -869,7 +931,11 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
     .then_some((nv / 2.0).floor() as u64);
     // The playground's park: in a block of a row the seed picks (not the church's), the one
     // holding a point the seed picks along the row ([`super::playgrounds`]).
+    // A square takes the district's middle block.
     let play = d.play.map(|era| {
+        if era == super::playgrounds::Era::Plaza {
+            return (era, (nv / 2.0).floor() as u64, lo + span * 0.5);
+        }
         let row = (unit(STREAM_PLAY, 0) * nv).floor() as u64;
         let row = if church_row == Some(row) {
             (row + 1) % nv as u64
@@ -877,6 +943,17 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
             row
         };
         (era, row, lo + span * (0.25 + 0.5 * unit(STREAM_PLAY, 1)))
+    });
+    // The hospital's row: one of the first half the seed picks (the rows after it are its
+    // fallbacks), not the playground's or square's.
+    let hospital = d.hospital.map(|design| {
+        let row = (unit(STREAM_HOSPITAL, 1) * (nv / 2.0).ceil()).floor() as u64;
+        let row = if play.is_some_and(|p| p.1 == row) {
+            (row + 1) % nv as u64
+        } else {
+            row
+        };
+        (design, row)
     });
     let core = f32::from(d.core) / 255.0;
     let mut lay = GridLay {
@@ -894,6 +971,7 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
         g,
         church_row,
         play,
+        hospital,
         out: (Vec::new(), Vec::new(), Vec::new(), None),
     };
     for bj in 0..nv as u64 {
@@ -920,6 +998,8 @@ struct GridLay<'s> {
     church_row: Option<u64>,
     /// The playground still to place: its era, row and point along the row.
     play: Option<(super::playgrounds::Era, u64, f64)>,
+    /// The hospital still to place: its design and row (the first block it fits from there).
+    hospital: Option<(Design, u64)>,
     out: Blocks,
 }
 
@@ -1038,6 +1118,10 @@ impl GridLay<'_> {
         };
         self.out.2.push(frame);
         let kept_off = self.playground(b, along);
+        // A hospital takes its whole block: no houses round it.
+        if kept_off.is_none() && self.hospital(b) {
+            return;
+        }
         for (n, slot) in slots.into_iter().enumerate() {
             if let Some(local) = &kept_off {
                 let house = OrientedRect {
@@ -1073,7 +1157,14 @@ impl GridLay<'_> {
             return None;
         }
         self.play = None;
-        let (half, lawn_m) = super::playgrounds::fit(era, [b.size[0] / 2.0, b.size[1] / 2.0])?;
+        let room = [b.size[0] / 2.0, b.size[1] / 2.0];
+        let (half, lawn_m) = if era == super::playgrounds::Era::Plaza {
+            // A square: the whole block within its edge, all of it paved.
+            let half = room.map(|h| h - super::playgrounds::PARK_CLEAR_M);
+            (half[0].min(half[1]) * 2.0 >= SQUARE_MIN_M).then_some((half, 0.0))?
+        } else {
+            super::playgrounds::fit(era, room)?
+        };
         let local = OrientedRect {
             centre: [0.0, 0.0],
             half,
@@ -1175,6 +1266,55 @@ impl GridLay<'_> {
             material = MATERIAL_MUD_BRICK;
         }
         (form, height, material)
+    }
+
+    /// The hospital takes the first block from its row on that holds it, on built ground: true
+    /// if it took this one.
+    fn hospital(&mut self, b: &GridBlock) -> bool {
+        let Some((design, row)) = self.hospital else {
+            return false;
+        };
+        let half = [
+            (b.size[0] / 2.0 - HOSPITAL_MARGIN_M).min(HOSPITAL_MAX_M[0] / 2.0),
+            (b.size[1] / 2.0 - HOSPITAL_MARGIN_M).min(HOSPITAL_MAX_M[1] / 2.0),
+        ];
+        let local = OrientedRect {
+            centre: [0.0, 0.0],
+            half,
+            yaw: 0.0,
+        };
+        let built = std::iter::once(local.centre)
+            .chain(local.corners())
+            .all(|p| {
+                let [u, v] = self.in_district(b, p);
+                self.d.built_at(u, v)
+            });
+        if b.row < row
+            || 2.0 * half[0] < HOSPITAL_MIN_M[0]
+            || 2.0 * half[1] < HOSPITAL_MIN_M[1]
+            || !built
+        {
+            return false;
+        }
+        self.hospital = None;
+        let draw = self.unit(STREAM_HOSPITAL, 2 + b.k) as f32;
+        let (height_m, material) = if design == Design::WardHospital {
+            (14.0 + 5.0 * draw, MATERIAL_BAKED_BRICK)
+        } else {
+            (20.0 + 10.0 * draw, MATERIAL_MUD_BRICK)
+        };
+        self.out.0.push(Building {
+            footprint: OrientedRect {
+                centre: self.to_site(b.centre[0], b.centre[1]),
+                half,
+                yaw: self.turn + b.yaw,
+            },
+            height_m,
+            form: design.form(),
+            material,
+        });
+        self.out.1.push(None);
+        true
     }
 
     /// The parish church stands in the yard of the district's middle block.
@@ -1494,7 +1634,12 @@ fn finish(
         let kept: Vec<bool> = houses
             .iter()
             .enumerate()
-            .map(|(k, b)| b.material == MATERIAL_MONUMENT || unit(STREAM_KEEP, k as u64 + 1) < keep)
+            .map(|(k, b)| {
+                // Landmarks (a church, a hospital: no block of houses) always stand.
+                b.material == MATERIAL_MONUMENT
+                    || block_of[k].is_none()
+                    || unit(STREAM_KEEP, k as u64 + 1) < keep
+            })
             .collect();
         let mut i = 0;
         houses.retain(|_| {
