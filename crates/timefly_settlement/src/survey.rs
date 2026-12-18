@@ -376,6 +376,10 @@ pub struct Survey {
     // cemetery, `Surface::Graves`). Not a vegetation reservation ([`Self::reservations`]):
     // in `generated_only`, Green-Wood stood treeless (round 3 renders, 2026-12-18).
     pub planted_only: Arc<SurveyGround>,
+    // The mapped footways, tracks and steps alone (also reserved above), which a mapped
+    // playground's play area keeps off (Governors Island bug shot, 2026-12-18: a footpath ran
+    // corner to corner through one, under its play tower).
+    pub paths: Arc<SurveyGround>,
     // Temporary column clearance index, released before streaming meshes.
     pub freeway_levels: Arc<SurveyGround<f32>>,
     pub blocks: Arc<MappedBlocks>,

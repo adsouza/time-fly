@@ -376,6 +376,11 @@ impl Road {
         });
         ground.insert([a + side, b - side, a - side]);
         ground.insert([a + side, b + side, b - side]);
+        if self.path != 0 && self.crossing == 0 {
+            let paths = Arc::make_mut(&mut survey.paths);
+            paths.insert([a + side, b - side, a - side]);
+            paths.insert([a + side, b + side, b - side]);
+        }
     }
 
     pub fn project(
