@@ -108,6 +108,36 @@ const OROMIA_LAND: Where = Minus(
 );
 /// The Chagos Archipelago.
 const CHAGOS: Where = Box([70.8, -7.6, 72.7, -4.9]);
+/// The US naval base at Guantánamo Bay.
+const GUANTANAMO_BASE: Where = Box([-75.25, 19.85, -75.05, 19.99]);
+/// The Canal Zone, without Colón inside it.
+const CANAL_ZONE_LAND: Where = Minus(&Outlines(&[CANAL_ZONE]), &Outlines(&[COLON]));
+/// St Thomas, St John and St Croix, clear of the British Virgin Islands.
+const US_VIRGIN_ISLANDS: Where = Any(&[
+    Box([-65.1, 18.27, -64.82, 18.42]),
+    Box([-64.81, 18.29, -64.66, 18.37]),
+    Box([-64.92, 17.66, -64.55, 17.8]),
+]);
+/// The Dutch Caribbean: Aruba, Curaçao and Bonaire; Sint Maarten's Dutch
+/// side, Sint Eustatius and Saba.
+const DUTCH_LEEWARD: Where = Any(&[
+    Box([-70.1, 12.38, -69.84, 12.65]),
+    Box([-69.2, 12.0, -68.7, 12.42]),
+    Box([-68.45, 11.98, -68.18, 12.33]),
+]);
+const SINT_MAARTEN: Where = Box([-63.15, 18.0, -62.99, 18.06]);
+const DUTCH_WINDWARD: Where = Any(&[
+    Box([-63.0, 17.46, -62.94, 17.53]),
+    Box([-63.26, 17.6, -63.2, 17.66]),
+]);
+/// Britain's island territories in the Atlantic.
+const BERMUDA: Where = Box([-64.95, 32.2, -64.6, 32.45]);
+const CAYMAN: Where = Box([-81.45, 19.25, -79.7, 19.8]);
+const BRITISH_VIRGIN_ISLANDS: Where = Box([-64.85, 18.38, -64.25, 18.78]);
+const TURKS_AND_CAICOS: Where = Box([-72.5, 21.15, -71.05, 22.0]);
+const MONTSERRAT: Where = Box([-62.25, 16.66, -62.13, 16.83]);
+const ANGUILLA: Where = Box([-63.2, 18.15, -62.95, 18.3]);
+const ST_HELENA: Where = Box([-5.8, -16.05, -5.6, -15.85]);
 
 /// Spain's independence-era neighbours: Mexico from the Treaty of Córdoba.
 const MEXICO_FREE: f64 = date(1821, 9, 27);
@@ -229,6 +259,13 @@ const BLANKS: &[Blank] = &[
         date(1833, 1, 3),
         f64::INFINITY,
     ),
+    // Arica was Peru's from independence until the War of the Pacific.
+    (
+        "Peru",
+        Outlines(&[ARICA]),
+        date(1821, 7, 28),
+        date(1880, 6, 7),
+    ),
     // Chile annexed Rapa Nui on 9 September 1888.
     ("Rapa Nui", RAPA_NUI, 1000., date(1888, 9, 9)),
 ];
@@ -326,6 +363,7 @@ const DROPPED: &[Dropped] = &[
     ("Viceroyalty of New Spain", ALL, MEXICO_FREE, f64::INFINITY),
     ("State of Venezuela", TRINIDAD, 1797., f64::INFINITY),
     ("British Guiana", LESSER_ANTILLES, 0., f64::INFINITY),
+    ("British Guiana", BRITISH_VIRGIN_ISLANDS, 0., f64::INFINITY),
     // Spain never settled the Kalinago islands, Trinidad before 1592, or
     // the Bahamas after it carried off the Lucayans.
     ("Spanish Empire", LESSER_ANTILLES, 0., f64::INFINITY),
@@ -490,10 +528,11 @@ fn claimed((lon, lat, year): (f64, f64, f64)) -> bool {
 /// get wrong: Djibouti under the survey's British Somaliland, the British
 /// Southern Cameroons, the Mosquito Coast, the lands held against their
 /// people (Ethiopia's Ogaden and Oromia, Ceuta and Melilla, Cabinda,
-/// Azawad, Biafra, the Casamance, the Chagos), and the countries whose
-/// records are missing.
+/// Azawad, Biafra, the Casamance, the Chagos; Wallmapu, Puelmapu, Rapa
+/// Nui, Arica and Tacna, Guantánamo Bay, the Canal Zone and the island
+/// territories), and the countries whose records are missing.
 pub(super) fn region(lon: f64, lat: f64) -> Option<&'static str> {
-    const REGIONS: [(&str, Where); 18] = [
+    const REGIONS: [(&str, Where); 38] = [
         ("Djibouti", Outlines(&[DJIBOUTI])),
         ("Southern Cameroons", Outlines(&[SOUTHERN_CAMEROONS])),
         ("Ogaden", Outlines(&[OGADEN])),
@@ -505,7 +544,27 @@ pub(super) fn region(lon: f64, lat: f64) -> Option<&'static str> {
         ("Biafra", Outlines(&[BIAFRA])),
         ("Casamance", Outlines(&[CASAMANCE])),
         ("Chagos", CHAGOS),
-        ("Mosquitia", MOSQUITIA),
+        ("Wallmapu", Outlines(&[WALLMAPU_0, WALLMAPU_1])),
+        ("Puelmapu", Outlines(&[PUELMAPU])),
+        ("Rapa Nui", RAPA_NUI),
+        ("Arica", Outlines(&[ARICA])),
+        ("Tacna", TACNA),
+        ("Guantánamo Bay Naval Base", GUANTANAMO_BASE),
+        ("Panama Canal Zone", CANAL_ZONE_LAND),
+        ("United States Virgin Islands", US_VIRGIN_ISLANDS),
+        ("Dutch Leeward Islands", DUTCH_LEEWARD),
+        ("Sint Maarten", SINT_MAARTEN),
+        ("Dutch Windward Islands", DUTCH_WINDWARD),
+        ("Bermuda", BERMUDA),
+        ("Cayman Islands", CAYMAN),
+        ("British Virgin Islands", BRITISH_VIRGIN_ISLANDS),
+        ("Turks and Caicos Islands", TURKS_AND_CAICOS),
+        ("Montserrat", MONTSERRAT),
+        ("Anguilla", ANGUILLA),
+        ("Falkland Islands", FALKLANDS),
+        ("Saint Helena", ST_HELENA),
+        ("Mosquitia", MOSQUITIA_NICARAGUA),
+        ("Honduran Mosquitia", MOSQUITIA_HONDURAS),
         ("Mozambique", MOZAMBIQUE_ALL),
         ("Colombia", Outlines(&[COLOMBIA])),
         (
@@ -533,39 +592,153 @@ const ETHIOPIA: &[&str] = &[
     "Ethiopia",
 ];
 
+/// A held land's own names, each from a year.
+type Names = &'static [(f64, &'static str)];
+
 /// Lands held against their people that read by their own name in place
-/// of the holding state's: the colony-table name and the survey's names
-/// for the holding state, which the occupation replaces there.
-const HELD: &[(&str, &[&str])] = &[
-    ("Ceuta", &[]),
-    ("Melilla", &[]),
-    ("Cabinda", &["Angola", "People's Republic of Angola"]),
-    ("Ogaden", ETHIOPIA),
-    ("Oromia", ETHIOPIA),
-    ("Eritrea", ETHIOPIA),
-    ("Azawad", &["Mali", "Republic of Mali"]),
+/// of the holding state's: the colony-table name, its own names, and the
+/// survey's names for the holding state, which the occupation replaces
+/// there.
+const HELD: &[(&str, Names, &[&str])] = &[
+    ("Ceuta", &[(0., "Ceuta")], &[]),
+    ("Melilla", &[(0., "Melilla")], &[]),
+    (
+        "Cabinda",
+        &[(0., "Cabinda")],
+        &["Angola", "People's Republic of Angola"],
+    ),
+    ("Ogaden", &[(0., "Ogaden")], ETHIOPIA),
+    ("Oromia", &[(0., "Oromia")], ETHIOPIA),
+    ("Eritrea", &[(0., "Eritrea")], ETHIOPIA),
+    ("Azawad", &[(0., "Azawad")], &["Mali", "Republic of Mali"]),
     (
         "Biafra",
+        &[(0., "Biafra")],
         &[
             "Nigeria",
             "Federal Military Government of Nigeria",
             "Federal Republic of Nigeria",
         ],
     ),
-    ("Casamance", &["Senegal", "Republic of Senegal"]),
-    ("South Sudan", &["Sudan", "Republic of the Sudan"]),
+    (
+        "Casamance",
+        &[(0., "Casamance")],
+        &["Senegal", "Republic of Senegal"],
+    ),
+    (
+        "South Sudan",
+        &[(0., "South Sudan")],
+        &["Sudan", "Republic of the Sudan"],
+    ),
+    ("Wallmapu", &[(0., "Wallmapu")], CHILE),
+    (
+        "Puelmapu",
+        &[(0., "Puelmapu")],
+        &["Argentina", "Argentine Republic"],
+    ),
+    ("Rapa Nui", &[(0., "Rapa Nui")], CHILE),
+    ("Arica", &[(0., "Arica")], TACNA_ARICA),
+    ("Tacna", &[(0., "Tacna")], TACNA_ARICA),
+    (
+        "Mosquitia",
+        &[(0., "Mosquitia")],
+        &["Nicaragua", "Republic of Nicaragua"],
+    ),
+    (
+        "Honduran Mosquitia",
+        &[(0., "Mosquitia")],
+        &["Honduras", "Republic of Honduras"],
+    ),
+    (
+        "Guantánamo Bay Naval Base",
+        &[
+            (0., "Guantánamo"),
+            (date(1903, 12, 10), "Guantánamo Bay Naval Base"),
+        ],
+        &["Cuba", "Republic of Cuba"],
+    ),
+    (
+        "Panama Canal Zone",
+        &[(0., "Panamá"), (date(1904, 5, 4), "Panama Canal Zone")],
+        &["Panama", "Republic of Panama", "United States"],
+    ),
+    (
+        "United States Virgin Islands",
+        &[
+            (0., "Danish West Indies"),
+            (date(1917, 3, 31), "United States Virgin Islands"),
+        ],
+        &[],
+    ),
+    (
+        "Greenland",
+        &[(0., "Nunaat")],
+        &["Denmark–Norway", "Denmark", "Danish Realm"],
+    ),
+    (
+        "Dutch Leeward Islands",
+        &[
+            (0., "Curaçao"),
+            (1845., "Curaçao and Dependencies"),
+            (1948., "Netherlands Antilles"),
+        ],
+        &[],
+    ),
+    (
+        "Sint Maarten",
+        &[
+            (0., "Sint Maarten"),
+            (1845., "Curaçao and Dependencies"),
+            (1948., "Netherlands Antilles"),
+        ],
+        &[],
+    ),
+    (
+        "Dutch Windward Islands",
+        &[
+            (0., "Sint Eustatius and Saba"),
+            (1845., "Curaçao and Dependencies"),
+            (1948., "Netherlands Antilles"),
+        ],
+        &[],
+    ),
+    ("Bermuda", &[(0., "Bermuda")], &[]),
+    ("Cayman Islands", &[(0., "Cayman Islands")], &[]),
+    (
+        "British Virgin Islands",
+        &[(0., "British Virgin Islands")],
+        &[],
+    ),
+    (
+        "Turks and Caicos Islands",
+        &[(0., "Turks and Caicos Islands")],
+        &[],
+    ),
+    ("Montserrat", &[(0., "Montserrat")], &[]),
+    ("Anguilla", &[(0., "Anguilla")], &[]),
+    ("Falkland Islands", &[(0., "Falkland Islands")], &[]),
+    ("Saint Helena", &[(0., "Saint Helena")], &[]),
+];
+
+const CHILE: &[&str] = &["Chile", "Republic of Chile"];
+const TACNA_ARICA: &[&str] = &[
+    "Chile",
+    "Tacna-Arica territorial dispute (claimed by CL;PE)",
 ];
 
 /// Whether a label names the state holding one of those lands, which its
 /// occupation line replaces.
 pub(super) fn holder(country: &str, label: &str) -> bool {
     HELD.iter()
-        .any(|(name, states)| *name == country && states.contains(&label))
+        .any(|(name, _, states)| *name == country && states.contains(&label))
 }
 
 /// The name one of those lands reads by under its occupation.
-pub(super) fn own_name(country: &str) -> Option<&'static str> {
-    HELD.iter()
-        .find(|(name, _)| *name == country)
-        .map(|(name, _)| *name)
+pub(super) fn own_name(country: &str, year: f64) -> Option<&'static str> {
+    let (_, names, _) = HELD.iter().find(|(name, ..)| *name == country)?;
+    names
+        .iter()
+        .rev()
+        .find(|(from, _)| *from <= year)
+        .map(|(_, name)| *name)
 }

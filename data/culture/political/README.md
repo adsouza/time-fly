@@ -728,6 +728,29 @@ The Africa pass (17 December 2026) marks lands taken by force and still held aga
 
 Sources: H. Marcus, *A History of Ethiopia* (Berkeley, 1994); M. Hassen, *The Oromo of Ethiopia: A History 1570–1860* (Cambridge, 1990); [Menelik II's conquests](https://en.wikipedia.org/wiki/Menelik%27s_Invasions); P. M. Holt and M. W. Daly, *A History of the Sudan* (6th ed., Harlow, 2011); R. Iyob, *The Eritrean Struggle for Independence* (Cambridge, 1995); J. de St. Jorre, *The Nigerian Civil War* (London, 1972); M. Crowder, *West Africa under Colonial Rule* (London, 1968); [Treaty of Simulambuco](https://en.wikipedia.org/wiki/Treaty_of_Simulambuco); [Casamance conflict](https://en.wikipedia.org/wiki/Casamance_conflict); [Ceuta](https://en.wikipedia.org/wiki/Ceuta); [Chagos Archipelago sovereignty dispute](https://en.wikipedia.org/wiki/Chagos_Archipelago_sovereignty_dispute).
 
+### The Americas' held and ended occupations
+
+The Americas pass (17 December 2026) uses the same tests as Africa, inside Natural Earth admin-1 outlines, an OpenHistoricalMap outline for the Canal Zone and boxes for the islands (`culture/atlantic.rs`, rows in `culture/colonies.rs`). Spain's and Portugal's colonies already read occupation to independence; this pass adds the lands their successor states took by war, and the island territories.
+
+**Still held.**
+
+- **Wallmapu** (Chile's Araucanía and Los Ríos regions, without Valdivia, a Spanish fort from 1645): **Chilean occupation since 1862** from the first forts of the occupation of the Araucanía (the Araucanía's dated line), held from the refounding of Villarrica (1 January 1883).
+- **Puelmapu** (Argentina's Neuquén and Río Negro): **Argentine occupation since 1879** from Roca's campaign reaching the Río Negro (25 May 1879).
+- **Rapa Nui**: **Chilean occupation since 1888** from the annexation (9 September 1888).
+- **Mosquitia**: **Nicaraguan occupation since 1894** from the reincorporation of the Mosquito Reserve (20 November 1894), and in Honduras **Honduran occupation since 1860** from the Wyke–Cruz Treaty (28 November 1860).
+- **Guantánamo Bay**: **US occupation since 1898 (Spanish since 1511)**, from the Treaty of Paris (10 December 1898); the naval base under the 1903 lease, which Cuba has rejected since 1959.
+- **The US Virgin Islands**: Danish from the settlement of St Thomas (25 May 1672), **US occupation since 1917 (Danish since 1672)** from the purchase (31 March 1917). They no longer read as US settler land, like Puerto Rico.
+
+**Ended.**
+
+- **The Panama Canal Zone** (without Colón): **US occupation since 1904** from the takeover of the canal works (4 May 1904) to the Torrijos–Carter Treaties (1 October 1979).
+- **Arica and Tacna**: **Chilean occupation since 1880** from the battles of Tacna (26 May 1880) and Arica (7 June 1880) to the Treaty of Lima (28 August 1929), which returned Tacna to Peru and ceded Arica to Chile. Arica reads **Peru** between independence and the war, where the survey had no line.
+- **Greenland**: **Danish occupation since 1721** from Hans Egede's mission (3 July 1721) to the constitution of 5 June 1953, which made it a county of Denmark; it reads by its own name, Nunaat.
+- **The Dutch Caribbean**: Curaçao, Aruba and Bonaire from 1634, Sint Eustatius and Saba from 1636 and Sint Maarten from the Treaty of Concordia (23 March 1648), with Britain's wartime occupations (1800–03 and 1807–16 in the Leeward islands, 1810–16 in the Windward), to the Charter for the Kingdom of the Netherlands (15 December 1954): Willemstad 1950 reads **Dutch occupation since 1634 (British since 1800)**.
+- **Britain's island territories**: Bermuda (1612) until its independence vote (16 August 1995); the Cayman Islands (1734), the British Virgin Islands (1672), the Turks and Caicos (1681), Montserrat (1632), Anguilla (1650), the Falklands (1833) and Saint Helena (1659) until the British Overseas Territories Act gave their people full British citizenship (21 May 2002). Argentina's ten weeks on the Falklands in 1982 fall between stops and are too short to break the run.
+
+Sources: J. Bengoa, *Historia del pueblo mapuche* (Santiago, 1985); [Occupation of the Araucanía](https://en.wikipedia.org/wiki/Occupation_of_the_Araucan%C3%ADa); [Conquest of the Desert](https://en.wikipedia.org/wiki/Conquest_of_the_Desert); [Easter Island annexation](https://en.wikipedia.org/wiki/Easter_Island#Chilean_annexation); [Mosquito Coast](https://en.wikipedia.org/wiki/Mosquito_Coast); [Guantanamo Bay Naval Base](https://en.wikipedia.org/wiki/Guantanamo_Bay_Naval_Base); [Treaty of the Danish West Indies](https://en.wikipedia.org/wiki/Treaty_of_the_Danish_West_Indies); [Panama Canal Zone](https://en.wikipedia.org/wiki/Panama_Canal_Zone) (outline: [OpenHistoricalMap relation 2873302](https://www.openhistoricalmap.org/relation/2873302), ODbL); [Treaty of Lima (1929)](https://en.wikipedia.org/wiki/Treaty_of_Lima_(1929)); [History of Greenland](https://en.wikipedia.org/wiki/History_of_Greenland); [Charter for the Kingdom of the Netherlands](https://en.wikipedia.org/wiki/Charter_for_the_Kingdom_of_the_Netherlands); [British Overseas Territories Act 2002](https://www.legislation.gov.uk/ukpga/2002/8).
+
 ### Empires' conquests
 
 Tony, 16 December 2026 ("every conquest, every era"): every land an empire conquered reads **<empire> occupation since <year>** from the conquest until the empire's rule there ended, in every era. The empire's homeland never reads occupation, as Moscow and European Russia do not in the Siberian lines.

@@ -49,13 +49,6 @@ const HELD: &[Hold] = &[
         "",
         "Sāmoa",
     ),
-    // The Virgin Islands: bought from Denmark.
-    (
-        [-65.2, 17.6, -64.5, 18.5],
-        date(1917, 3, 31),
-        "",
-        "Virgin Islands",
-    ),
     // California: the Monterey landing. The Senate never ratified the
     // eighteen treaties of 1851–52.
     ([-124.5, 32.5, -114.0, 42.0], date(1846, 7, 7), NEVER, ""),
@@ -207,19 +200,27 @@ fn taken(lon: f64, lat: f64) -> bool {
 }
 
 /// On the UN list of non-self-governing territories since its first year.
-const LISTED: &[&str] = &["Guam", "American Samoa", "United States Virgin Islands"];
+const LISTED: &[&str] = &["Guam", "American Samoa"];
 
 const UN_LIST: f64 = date(1946, 12, 14);
 
 /// Puerto Rico keeps the survey's wording.
 const PUERTO_RICO: [f64; 4] = [-68.0, 17.8, -65.2, 18.6];
 
-/// The Philippines read as a colony (colonies.rs), not as US land.
-const PHILIPPINES: [f64; 4] = [116.0, 4.5, 127.0, 21.5];
+/// Lands that read as colonies (colonies.rs), not as US land: the
+/// Philippines, the Virgin Islands bought from Denmark, the Panama Canal
+/// Zone and Guantánamo Bay.
+const COLONIES: &[[f64; 4]] = &[
+    [116.0, 4.5, 127.0, 21.5],
+    [-65.2, 17.6, -64.5, 18.5],
+    [-80.2, 8.7, -79.3, 9.5],
+    [-75.3, 19.8, -75.0, 20.05],
+];
 
-/// The occupation in a US line, or none for Puerto Rico and the Philippines.
+/// The occupation in a US line, or none for Puerto Rico and the lands that
+/// read as colonies.
 pub(super) fn status(labels: &[String], (lon, lat, year): (f64, f64, f64)) -> Option<Status> {
-    (!in_box(PUERTO_RICO, lon, lat) && !in_box(PHILIPPINES, lon, lat))
+    (!in_box(PUERTO_RICO, lon, lat) && !COLONIES.iter().any(|&area| in_box(area, lon, lat)))
         .then(|| settled(&US, labels, (lon, lat, year)))
         .flatten()
         .map(|status| listed(status, labels, year))
