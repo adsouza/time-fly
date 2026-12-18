@@ -36,7 +36,9 @@ pub use building_uses::BuildingUse;
 pub use civic::Ground as CivicGround;
 pub use fabric::District as FabricDistrict;
 pub(in crate::settlement) use fabric::layout_with_brownstones;
-pub use fabric::{BlockSurvey, SiteBazaar, Surface, grain, site_bazaars, temples_held};
+pub use fabric::{
+    BlockSurvey, SiteBazaar, StreetBlock, Surface, grain, site_bazaars, temples_held,
+};
 pub use footprint::{CELL_M, CITY_CLEARANCE_M, density_per_ha, lay};
 pub use ghsl::{ModernCity, prepare_epoch};
 pub use playgrounds::Playground;

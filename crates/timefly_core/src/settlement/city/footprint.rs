@@ -139,6 +139,9 @@ pub struct CityFootprint {
     pub towers: Vec<u32>,
     /// Atlas street statistics for the old core and subsequent expansion.
     pub atlas: [Option<super::fabric::BlockSurvey>; 2],
+    /// Its streets' style at the footprint's date: the side its traffic keeps to and its
+    /// signals' mounting ([`super::street_detail::country_style`]).
+    pub street_style: super::street_detail::Style,
 }
 
 impl CityFootprint {
@@ -749,8 +752,39 @@ fn mapped_footprint(
         cells,
         towers,
         atlas: [None; 2],
+        street_style: street_style_near(&c.name, c.at, age.calendar_year()),
     })
 }
+
+/// The street style of a baked GHSL city named `name` anchored at `at` (`[lat, lon]`) in
+/// `year`: its recorded city's country (by name, else the nearest recorded city within
+/// [`STYLE_REACH_KM`]), or the default (keep right, signals on posts).
+fn street_style_near(name: &str, at: [f64; 2], year: f64) -> super::street_detail::Style {
+    let cities = crate::settlement::recorded::shipped_cities();
+    let km = |c: &RecordedCity| {
+        let (lat, lon) = (at[0].to_radians(), at[1].to_radians());
+        let (clat, clon) = (c.lat_deg.to_radians(), c.lon_deg.to_radians());
+        let cos = lat.sin() * clat.sin() + lat.cos() * clat.cos() * (lon - clon).cos();
+        cos.clamp(-1.0, 1.0).acos() * 6371.0
+    };
+    cities
+        .iter()
+        .find(|c| c.name == name && km(c) < STYLE_REACH_KM * 4.0)
+        .or_else(|| {
+            cities
+                .iter()
+                .map(|c| (c, km(c)))
+                .filter(|(_, d)| *d < STYLE_REACH_KM)
+                .min_by(|a, b| a.1.total_cmp(&b.1))
+                .map(|(c, _)| c)
+        })
+        .map_or_else(Default::default, |c| {
+            super::street_detail::country_style(name, &c.country, year)
+        })
+}
+
+/// How far (km) a baked GHSL city looks for the recorded city whose country it takes.
+const STYLE_REACH_KM: f64 = 40.0;
 
 /// The most people a hectare a modern footprint's built cells hold ([`with_people`]).
 pub const MODERN_MAX_PER_HA: f64 = 1_000.0;
@@ -989,6 +1023,11 @@ pub fn footprint_of(
         }
     }
     CityFootprint {
+        street_style: super::street_detail::country_style(
+            &city.name,
+            &city.country,
+            age.calendar_year(),
+        ),
         name: city.name_in(age.calendar_year()).to_owned(),
         people,
         people_per_ha,
@@ -1090,6 +1129,15 @@ pub fn region_footprints(grid: &RegionGrid) -> Arc<Vec<CityFootprint>> {
     ));
     keep(key, fps.clone());
     fps
+}
+
+/// The first footprint whose built cells lie within `margin_m` of direction `dir`.
+pub fn covering(fps: &[CityFootprint], dir: RenderDir, margin_m: f64) -> Option<&CityFootprint> {
+    fps.iter().find(|fp| {
+        fp.frame
+            .dir_to_local(dir)
+            .is_some_and(|(x, z)| fp.covers_local(x, z, margin_m))
+    })
 }
 
 /// Whether any footprint's built cells lie within `margin_m` of direction `dir`.

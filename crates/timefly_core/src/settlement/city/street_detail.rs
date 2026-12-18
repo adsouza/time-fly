@@ -13,6 +13,12 @@
 //!
 //! The rules for streets the map says nothing about are here too: a city street's sidewalks
 //! ([`sidewalk_m`]), which the shell draws unless the street's tags rule them out.
+//!
+//! **Older stops and generated streets** (Tony, 2026-12-18: older years too, by era) have no
+//! mapped detail, so it follows the era: kerbed pavements from [`SIDEWALKS_FROM_CE`] in cities
+//! whose streets are paved, signals at the busiest junctions from [`SIGNALS_FROM_CE`], painted
+//! crossings on their approaches from [`LINES_FROM_CE`] ([`crossing_markings`]), each in its
+//! country's street style of the time ([`country_style`]).
 
 use std::io::Read;
 use std::sync::OnceLock;
@@ -350,6 +356,170 @@ pub fn sidewalk_m(width: f64, tagged: bool) -> Option<f64> {
     }
 }
 
+/// The year (CE) from which a paved city's streets have kerbed pavements beside them: the
+/// raised, flagged footway of London's 1762 Paving Act and the European and American cities after
+/// it, general by the mid-1800s (Tony, 2026-12-18: "pavements from 1850").
+pub const SIDEWALKS_FROM_CE: f64 = 1850.0;
+/// The year from which a city's busiest junctions have traffic signals: electric signals from
+/// Cleveland (1914) and Detroit (1920), Berlin's Potsdamer Platz tower (1924), London's first
+/// automatic signals (1927); the 1929 stop has them at main junctions.
+pub const SIGNALS_FROM_CE: f64 = 1920.0;
+/// The years from which a signalled junction's approaches have painted crossings: two lines
+/// (from the 1930s), then zebra bars (Britain's 1951 zebra, continental Europe and Asia after
+/// it; North America keeps the two lines).
+pub const LINES_FROM_CE: f64 = 1930.0;
+pub const ZEBRAS_FROM_CE: f64 = 1951.0;
+/// The year from which signal heads hang from mast arms over North American junctions and
+/// horizontal heads over Japan's ([`Mounting`]); posts at the corners before.
+pub const OVERHEAD_SIGNALS_FROM_CE: f64 = 1955.0;
+/// The junctions an older stop's mapped streets signal: two of their streets at least this wide
+/// (m, the street packs' width by class: primary 9, secondary 8), by year
+/// ([`signal_width_m`]).
+const EARLY_SIGNAL_WIDTH_M: f64 = 9.0;
+const LATE_SIGNAL_WIDTH_M: f64 = 8.0;
+/// The year from which signals spread from the main avenues to the secondary streets.
+pub const SIGNALS_SPREAD_CE: f64 = 1945.0;
+
+/// Whether a paved city's streets have kerbed pavements in calendar `year`.
+pub fn sidewalks_in(year: f64) -> bool {
+    year >= SIDEWALKS_FROM_CE
+}
+
+/// Whether a city's busiest junctions have traffic signals in `year`.
+pub fn signals_in(year: f64) -> bool {
+    year >= SIGNALS_FROM_CE
+}
+
+/// How wide (m) two streets of a junction must both be for its signals in `year`: only the
+/// main avenues' before [`SIGNALS_SPREAD_CE`], the secondary streets' too after it; none before
+/// [`SIGNALS_FROM_CE`].
+pub fn signal_width_m(year: f64) -> Option<f64> {
+    if !signals_in(year) {
+        None
+    } else if year < SIGNALS_SPREAD_CE {
+        Some(EARLY_SIGNAL_WIDTH_M)
+    } else {
+        Some(LATE_SIGNAL_WIDTH_M)
+    }
+}
+
+/// The paint of the crossings over a signalled junction's approaches in `year`, in `style`:
+/// none before [`LINES_FROM_CE`], two lines, then zebra bars outside North America.
+pub fn crossing_markings(year: f64, style: Style) -> Option<Markings> {
+    if year < LINES_FROM_CE {
+        None
+    } else if year >= ZEBRAS_FROM_CE && style.0 & NORTH_AMERICA == 0 {
+        Some(Markings::Zebra)
+    } else {
+        Some(Markings::Lines)
+    }
+}
+
+/// [`Style`]'s bit for a North American country (its crossings keep two lines): above the bits
+/// the street packs use.
+const NORTH_AMERICA: u8 = 1 << 4;
+
+/// The countries (as `data/culture/cities/cities.json` names them) whose traffic keeps left
+/// today.
+const LEFT_HAND: &[&str] = &[
+    "Australia",
+    "Bangladesh",
+    "Britain",
+    "Brunei",
+    "Cyprus",
+    "Guyana",
+    "India",
+    "Indonesia",
+    "Ireland",
+    "Jamaica",
+    "Japan",
+    "Kenya",
+    "Malaysia",
+    "Malta",
+    "Mauritius",
+    "Mozambique",
+    "Nepal",
+    "New Zealand",
+    "Pakistan",
+    "Singapore",
+    "South Africa",
+    "Sri Lanka",
+    "Suriname",
+    "Tanzania",
+    "Thailand",
+    "Trinidad and Tobago",
+    "Uganda",
+    "United Kingdom",
+    "Wales",
+    "Zambia",
+    "Zimbabwe",
+];
+
+/// Countries whose traffic kept left until it changed over in the year given (Sweden's Dagen H,
+/// the Austrian, Czechoslovak and Hungarian changes under German occupation, China, Korea and
+/// the Philippines after the war, the River Plate countries in 1945, West Africa in the 1970s).
+const LEFT_UNTIL: &[(&str, f64)] = &[
+    ("Argentina", 1945.5),
+    ("Austria", 1938.3),
+    ("China", 1946.0),
+    ("Czech Republic", 1939.2),
+    ("Dem. People's Republic of Korea", 1946.0),
+    ("Ethiopia", 1964.0),
+    ("Ghana", 1974.6),
+    ("Hungary", 1941.6),
+    ("Italy", 1926.0),
+    ("Myanmar", 1970.9),
+    ("Nigeria", 1972.3),
+    ("Panama", 1943.0),
+    ("Paraguay", 1945.0),
+    ("Philippines", 1946.0),
+    ("Portugal", 1928.5),
+    ("Republic of Korea", 1946.0),
+    ("Sierra Leone", 1971.0),
+    ("Slovakia", 1939.2),
+    ("Spain", 1924.0),
+    ("Sudan", 1973.0),
+    ("Sweden", 1967.7),
+    ("Taiwan", 1946.0),
+    ("Uraguay", 1945.0),
+];
+
+/// The street style of the city `name` in `country` (`data/culture/cities/cities.json`) in
+/// calendar `year`: the side its traffic keeps to then, its signals' mounting (overhead in North
+/// America and Japan from [`OVERHEAD_SIGNALS_FROM_CE`], posts before and elsewhere). The street
+/// packs' furniture carries its own present-day style.
+pub fn country_style(name: &str, country: &str, year: f64) -> Style {
+    let left = match name {
+        // Kept left under Britain and Portugal and since; Gibraltar keeps right from 1929.
+        "Hong Kong" | "Macao" => true,
+        "Gibraltar" => year < 1929.0,
+        _ => {
+            LEFT_HAND.contains(&country)
+                || LEFT_UNTIL
+                    .iter()
+                    .any(|&(c, until)| c == country && year < until)
+        }
+    };
+    let american = matches!(
+        country,
+        "United States of America" | "Canada" | "Mexico" | "Puerto Rico"
+    );
+    let mounting = match country {
+        _ if year < OVERHEAD_SIGNALS_FROM_CE => 0,
+        _ if american => 1,
+        "Japan" => 2,
+        _ => 0,
+    };
+    Style(u8::from(left) | mounting << 1 | if american { NORTH_AMERICA } else { 0 })
+}
+
+/// The sidewalk's width (m) on each side of a generated city's street `gap_m` wide from block
+/// to block (its whole width, unlike [`sidewalk_m`]'s carriageway): a fifth of it, between
+/// 1.2 m and 3.5 m; none in a lane under 5 m.
+pub fn gap_sidewalk_m(gap_m: f64) -> Option<f64> {
+    (gap_m >= 5.0).then(|| (gap_m / 5.0).clamp(1.2, 3.5))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -450,5 +620,43 @@ mod tests {
         assert_eq!(sidewalk_m(6.0, false), Some(2.2));
         assert_eq!(sidewalk_m(4.0, false), None);
         assert_eq!(sidewalk_m(4.0, true), Some(2.2));
+    }
+
+    #[test]
+    fn each_country_keeps_to_its_side_of_the_time() {
+        let london = country_style("London", "United Kingdom", 1929.0);
+        assert!(london.left_hand());
+        assert_eq!(london.mounting(), Mounting::Posts);
+        let stockholm = |year| country_style("Stockholm", "Sweden", year).left_hand();
+        assert!(stockholm(1950.0) && !stockholm(1991.0));
+        assert!(country_style("Hong Kong", "China", 1991.0).left_hand());
+        assert!(!country_style("Shanghai", "China", 1991.0).left_hand());
+        assert!(country_style("Shanghai", "China", 1929.0).left_hand());
+        assert!(!country_style("Gibraltar", "Britain", 1991.0).left_hand());
+        let new_york = |year| country_style("New York", "United States of America", year);
+        assert_eq!(new_york(1929.0).mounting(), Mounting::Posts);
+        assert_eq!(new_york(1991.0).mounting(), Mounting::MastArms);
+        assert!(!new_york(1991.0).left_hand());
+        let tokyo = country_style("Tokyo", "Japan", 1991.0);
+        assert!(tokyo.left_hand());
+        assert_eq!(tokyo.mounting(), Mounting::Horizontal);
+    }
+
+    #[test]
+    fn the_era_sets_pavements_signals_and_their_crossings() {
+        let paris = country_style("Paris", "France", 1991.0);
+        let chicago = country_style("Chicago", "United States of America", 1991.0);
+        assert!(!sidewalks_in(1776.0) && sidewalks_in(1857.0));
+        assert_eq!(signal_width_m(1857.0), None);
+        assert_eq!(signal_width_m(1929.0), Some(EARLY_SIGNAL_WIDTH_M));
+        assert_eq!(signal_width_m(1991.0), Some(LATE_SIGNAL_WIDTH_M));
+        assert_eq!(crossing_markings(1929.0, paris), None);
+        assert_eq!(crossing_markings(1950.0, paris), Some(Markings::Lines));
+        assert_eq!(crossing_markings(1991.0, paris), Some(Markings::Zebra));
+        assert_eq!(crossing_markings(1991.0, chicago), Some(Markings::Lines));
+        assert_eq!(gap_sidewalk_m(4.0), None);
+        assert_eq!(gap_sidewalk_m(6.0), Some(1.2));
+        assert_eq!(gap_sidewalk_m(12.0), Some(2.4));
+        assert_eq!(gap_sidewalk_m(28.0), Some(3.5));
     }
 }

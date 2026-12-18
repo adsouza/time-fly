@@ -72,8 +72,11 @@ pub(super) fn draw(
     });
     queue.sort_by(|a, b| a.0.total_cmp(&b.0));
     for (_, id, origin, tile_origin, pieces) in queue.into_iter().take(BUILT_PER_FRAME) {
-        let offset = origin - tile_origin;
+        // The meshes stand at the chunk's middle: the shader fades a mesh by the camera's
+        // distance to its origin, whatever its bounds (Lyon and London 1929, 2026-12-18: from
+        // the chunk's corner, pavements by the camera faded out as sky-blue strips).
         let centre = origin + CHUNK_M / 2.;
+        let offset = centre - tile_origin;
         let drop = timefly_core::terrain::curvature_drop_m(eye.distance(centre)) as f32;
         let parent = commands
             .spawn((
@@ -82,7 +85,7 @@ pub(super) fn draw(
                 ChildOf(id.0),
             ))
             .id();
-        for (colour, builder) in model(pieces, origin) {
+        for (colour, builder) in model(pieces, centre) {
             if builder.is_empty() {
                 continue;
             }
@@ -102,7 +105,7 @@ pub(super) fn draw(
                 VisibilityRange {
                     start_margin: 0.0..0.0,
                     end_margin: FADE_M,
-                    // From the mesh's middle: the chunk's pieces spread over 400 m.
+                    // The culling from the mesh's middle too, as the fade measures.
                     use_aabb: true,
                 },
                 ChildOf(parent),

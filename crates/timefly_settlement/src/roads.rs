@@ -13,6 +13,7 @@ use timefly_core::{
 use crate::reach::SITE_REACH_M;
 use crate::survey::{CHUNK_M, Survey};
 use crate::tiles::{SettlementSource, SettlementTileKey};
+use timefly_core::settlement::city::street_detail;
 use timefly_core::works::Clearance;
 use timefly_landmarks::geometry::Builder;
 
@@ -412,9 +413,21 @@ impl Road {
         let hi = lo + rect.size_m;
         let colour = self.colour(source.grid.spec.snapshot.calendar_year());
         let present = source.grid.spec.snapshot.year() == CalendarYear::PRESENT;
-        // A present-day street on the ground carries its kerbs; its tagged sides by its way.
-        let street = (present && self.path == 0 && self.crossing == 0 && !mask_modern_only(self))
-            .then(|| source.street_sides(self.id));
+        let year = source.grid.spec.snapshot.calendar_year();
+        // A present-day street on the ground carries its kerbs, its tagged sides by its way; an
+        // older stop's city street its era's, untagged
+        // ([`timefly_core::settlement::city::street_detail::sidewalks_in`]).
+        let street = ((present || street_detail::sidewalks_in(year))
+            && self.path == 0
+            && self.crossing == 0
+            && !mask_modern_only(self))
+        .then(|| {
+            if present {
+                source.street_sides(self.id)
+            } else {
+                street_detail::Sides::default()
+            }
+        });
         // Whether the street runs through a city, at its first segment in reach: once a way, as
         // the footprints test is too dear for every segment of a dense city's streets.
         let urban = std::cell::OnceCell::new();
@@ -452,11 +465,13 @@ impl Road {
                         street: street.and_then(|sides| {
                             let urban = *urban.get_or_init(|| {
                                 let mid = (a + b) * 0.5;
-                                timefly_core::settlement::city::footprint::covers(
+                                let city = timefly_core::settlement::city::footprint::covering(
                                     &source.city_footprints,
                                     basis.local_to_dir(mid.x, mid.y),
                                     0.,
-                                )
+                                );
+                                // An older city's streets are kerbed where they are paved.
+                                city.is_some_and(|fp| present || paved_in(fp.style, year))
                             });
                             let style = source.street_style();
                             let kerbs =
@@ -475,6 +490,13 @@ impl Road {
             prev = next;
         }
     }
+}
+
+/// Whether a city of `style`'s main streets are paved with kerbs in calendar `year`
+/// ([`timefly_core::settlement::city::fabric::kerbed`]).
+fn paved_in(style: timefly_core::settlement::Style, year: f64) -> bool {
+    use timefly_core::settlement::city::fabric;
+    fabric::kerbed(fabric::surfaces(style, year).0, true)
 }
 
 /// Whether a row is drawn by its own profile or is a link too short to carry kerbs: none.
