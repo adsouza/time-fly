@@ -12,6 +12,13 @@ const MAPPED: u32 = 1 << 28;
 // Measured skyline pieces share an entity pool. Keep their projected roofs at all distances
 // so exhausting that pool never replaces them with invented houses or empty ground.
 const POOLED: u32 = 1 << 29;
+/// A mapped cell whose ground is paved between its houses: roofs cover at least
+/// [`PAVED_ROOF_SHARE`] of the square [`PAVED_REACH`] cells round it each way (a 60 m square).
+/// Round a lone building in a park or a garden the land's own ground runs up to its walls: its
+/// 12 m cells stood on a dark pad wider than the house (Governors Island bug shot, 2026-12-18).
+const PAVED: u32 = 1 << 30;
+const PAVED_REACH: i32 = 2;
+const PAVED_ROOF_SHARE: f64 = 0.3;
 pub type PageKey = (i32, i32);
 pub type Page = [u32; (PAGE * PAGE) as usize];
 
@@ -49,6 +56,47 @@ impl RoofPages {
         *self.cell(x, z) |= MAPPED;
     }
 
+    /// Marks the mapped cells set close among other roofs as [`PAVED`], once every roof is in.
+    pub fn mark_paved(&mut self) {
+        let n = PAGE + 2 * PAVED_REACH;
+        let side = 2 * PAVED_REACH + 1;
+        let least = (PAVED_ROOF_SHARE * f64::from(side * side * SAMPLES * SAMPLES)).ceil() as u32;
+        let keys: Vec<PageKey> = self.pages.keys().copied().collect();
+        let mut counts = vec![0_u32; (n * n) as usize];
+        for (px, pz) in keys {
+            // Each cell's roof samples over the page and a border from its neighbours.
+            counts.fill(0);
+            for dz in -1..=1 {
+                for dx in -1..=1 {
+                    let Some(page) = self.pages.get(&(px + dx, pz + dz)) else {
+                        continue;
+                    };
+                    for (i, &w) in (0..).zip(page.iter()) {
+                        let x = i % PAGE + dx * PAGE + PAVED_REACH;
+                        let z = i / PAGE + dz * PAGE + PAVED_REACH;
+                        if (0..n).contains(&x) && (0..n).contains(&z) {
+                            counts[(z * n + x) as usize] = (w & 0xffff).count_ones();
+                        }
+                    }
+                }
+            }
+            let page = self.pages.get_mut(&(px, pz)).expect("listed page");
+            for (i, w) in (0..).zip(page.iter_mut()) {
+                if *w & MAPPED == 0 {
+                    continue;
+                }
+                let (x, z) = (i % PAGE, i / PAGE);
+                let roofs: u32 = (z..z + side)
+                    .flat_map(|r| (x..x + side).map(move |c| (r * n + c) as usize))
+                    .map(|j| counts[j])
+                    .sum();
+                if roofs >= least {
+                    *w |= PAVED;
+                }
+            }
+        }
+    }
+
     /// Rasterize sample centres between the two crossings of each horizontal scanline. Caps
     /// already exclude all interior rings. OR joins wings and the independent building parts.
     pub fn triangle(&mut self, cap: [DVec2; 3], rgb: [u8; 3], pooled: bool) {
@@ -84,7 +132,7 @@ impl RoofPages {
 
 fn merge(a: u32, b: u32) -> u32 {
     // Where overlapping roofs at a pixel share a colour slot, use a stable representative.
-    ((a | b) & (MAPPED | POOLED | 0xffff)) | ((a & 0x0fff0000).max(b & 0x0fff0000))
+    ((a | b) & (MAPPED | POOLED | PAVED | 0xffff)) | ((a & 0x0fff0000).max(b & 0x0fff0000))
 }
 
 /// Absolute page directory and packed sample masks after the immutable terrain features. The
@@ -181,6 +229,44 @@ mod tests {
         assert_eq!(word(&rows, 0, 0) >> 16, (MAPPED | POOLED) >> 16 | 0xb52);
         assert_eq!(word(&rows, 19, 0), 0);
         assert_eq!(word(&rows, -50, 4), 0);
+    }
+
+    /// A lone house in a park keeps the land's ground round it; a block of close-set houses is
+    /// paved between them, its courtyard too, out to the next page.
+    #[test]
+    fn only_close_set_houses_stand_on_paved_ground() {
+        let mut roofs = RoofPages::default();
+        // A lone 17 m house, its cells covered round it.
+        rectangle(&mut roofs, -300., -300., 17., 17.);
+        for x in -26..=-24 {
+            for z in -26..=-24 {
+                roofs.cover(x, z);
+            }
+        }
+        // Terraces 9 m deep, 3 m apart, across a page edge (x = 192 m), round a courtyard.
+        for row in 0..6 {
+            rectangle(&mut roofs, 150., f64::from(row) * 12., 84., 9.);
+        }
+        for x in 12..19 {
+            for z in 0..6 {
+                roofs.cover(x, z);
+            }
+        }
+        roofs.mark_paved();
+        let word = |x: i32, z: i32| {
+            roofs
+                .pages
+                .get(&(x.div_euclid(PAGE), z.div_euclid(PAGE)))
+                .map_or(0, |p| {
+                    p[(z.rem_euclid(PAGE) * PAGE + x.rem_euclid(PAGE)) as usize]
+                })
+        };
+        let paved = |x: i32, z: i32| word(x, z) & PAVED != 0;
+        assert!((-26..=-24).all(|x| (-26..=-24).all(|z| !paved(x, z))));
+        assert!(paved(14, 2) && paved(16, 3), "the terraces' block");
+        assert_eq!(word(0, 0) & PAVED, 0, "no mapped cell, no flag");
+        let shader = include_str!("../../timefly/assets/shaders/terrain.wesl");
+        assert!(shader.contains(&format!("const MAPPED_PAVED: u32 = {PAVED:#x}u;")));
     }
 
     #[test]

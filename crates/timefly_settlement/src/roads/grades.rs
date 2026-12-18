@@ -428,7 +428,9 @@ impl Drawn<'_> {
         if self.edge.crossing == 3 {
             return 0.;
         }
-        let t = self.along(p);
+        // Clamped: an end point measured a hair past its end (rounding) would ramp a level way
+        // up by that hair, and any rise draws the strip as a deck with parapets.
+        let t = self.along(p).clamp(0., self.length);
         let [a, b] = self.lifts;
         let base = if self.edge.crossing == 1 {
             a + (b - a) * (t / self.length)
@@ -717,6 +719,44 @@ fn valley_trails_follow_the_slopes_without_subdividing_distant_roads() {
     };
     assert_eq!(strips(0), 40);
     assert_eq!(strips(2), 3);
+}
+
+/// A level street or path with no lift lies on the ground along its whole length: rounding at
+/// its far end must not raise its last strip into a deck with parapets (the paired low walls at
+/// path and street ends, Governors Island bug shot, 2026-12-18).
+#[test]
+fn level_ways_end_on_the_ground_not_on_a_deck() {
+    use crate::test_support::flat_source_at;
+    let source = flat_source_at(40.68614, -74.02338, 4000.);
+    let key = SettlementTileKey { ix: 0, iz: 0 };
+    let start = DVec2::from(key.rect().min_m) + DVec2::splat(10.);
+    let mut decks = 0;
+    let mut strips = 0;
+    for i in 0..48 {
+        let angle = f64::from(i) * 0.131;
+        let length = 3.7 + f64::from(i) * 4.913;
+        for path in [true, false] {
+            let edge = Edge {
+                a: start,
+                b: start + DVec2::from_angle(angle) * length,
+                width: if path { 1.6 } else { 6. },
+                colour: [159, 134, 104],
+                crossing: 0,
+                path,
+                clearance: Clearance::default(),
+                kerbs: None,
+                one_way: None,
+            };
+            let mut survey = Survey::default();
+            edge.draw(&source, key, &mut survey, &HashMap::new(), None);
+            for chunk in survey.chunks.values() {
+                decks += chunk.freeways.len();
+                strips += chunk.roads.len();
+            }
+        }
+    }
+    assert!(strips > 0);
+    assert_eq!(decks, 0, "level ways drawn as raised decks");
 }
 
 /// A signalled crossroads of two tagged streets: sidewalks along both, none inside the junction

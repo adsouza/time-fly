@@ -745,9 +745,12 @@ pub fn model(pieces: &[Piece], origin: DVec2) -> HashMap<[u8; 3], Builder> {
     out
 }
 
-/// A quad wound to face up.
+/// A quad wound to face up: counter-clockwise seen from above, so `(c - a) × (d - a)` points up
+/// (the builder's outward side, [`Builder::cuboid`]). Wound the other way, the sidewalks' tops
+/// and the road paint faced down and were culled: only the kerbs' faces and the sidewalks'
+/// backs stood, as pairs of low walls along the streets (Governors Island bug shot, 2026-12-18).
 fn quad_up(b: &mut Builder, [a, c, d, e]: [Vec3; 4]) {
-    let up = (c - a).cross(d - a).y < 0.0;
+    let up = (c - a).cross(d - a).y > 0.0;
     let q = if up { [a, c, d, e] } else { [a, e, d, c] };
     b.add(&q, &[[0, 1, 2], [0, 2, 3]]);
 }
@@ -1003,6 +1006,35 @@ mod tests {
             assert!((outer.z.abs() - 5.2).abs() < 1e-5);
             assert!((rise - 0.15).abs() < 1e-6);
             assert!((outer.y - 0.38).abs() < 1e-5, "{}", outer.y);
+        }
+    }
+
+    /// A strip's sidewalk tops and paint face up (the material culls back faces), whichever
+    /// way the strip runs.
+    #[test]
+    fn sidewalks_and_paint_face_up() {
+        use bevy_mesh::{Mesh, VertexAttributeValues};
+        let mut k = kerbs(8.0, Sides::default(), true, Style::default());
+        k.cycle = [Cycle::Lane, Cycle::Lane];
+        for (from, to) in [
+            (DVec2::ZERO, DVec2::new(10.0, 0.0)),
+            (DVec2::new(10.0, 0.0), DVec2::ZERO),
+            (DVec2::ZERO, DVec2::new(3.0, -9.0)),
+        ] {
+            let mut pieces = Vec::new();
+            let n = (to - from).normalize().perp();
+            lay_strip(&mut pieces, &Flat, (from, to), [n, n], 4.0, &k, (0.0, 10.0));
+            let meshes = model(&pieces, DVec2::ZERO);
+            for colour in [SIDEWALK, PAINT] {
+                let mesh = meshes[&colour].mesh();
+                let Some(VertexAttributeValues::Float32x3(normals)) =
+                    mesh.attribute(Mesh::ATTRIBUTE_NORMAL)
+                else {
+                    panic!("no normals");
+                };
+                assert!(normals.iter().any(|v| v[1] > 0.99), "{colour:?}");
+                assert!(normals.iter().all(|v| v[1] > -0.5), "{colour:?}");
+            }
         }
     }
 
