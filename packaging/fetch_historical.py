@@ -1,5 +1,13 @@
 """Stage pinned OpenHistoricalMap packs for offline play, packaging and tests."""
 
+import sys as _sys
+from pathlib import Path as _Path
+_BAKE = str(_Path(__file__).resolve().parents[1] / "tools" / "bake")
+if _BAKE not in _sys.path:
+    _sys.path.insert(0, _BAKE)
+from timefly_bake.log import traced  # noqa: E402
+
+
 import argparse
 import gzip
 import json
@@ -19,6 +27,7 @@ LAYERS_OHM = [
 ]
 
 
+@traced
 def paths():
     for directory, index_dir, extension, per_pack in LAYERS_OHM:
         index = json.loads((DATA / index_dir / "index.json").read_bytes())
@@ -29,12 +38,14 @@ def paths():
     yield "ohm-political/globe.opg"
 
 
+@traced
 def inputs():
     with gzip.open(POLITICAL / "blocks.jsonl.gz") as blocks:
         shards = {json.loads(line)[0] for line in blocks}
     return [f"areas-{i:02d}.bin" for i in sorted(shards)]
 
 
+@traced
 def targets(assets, with_inputs=False):
     result = {"": (assets, survey_packs.load_pins(PACKS, paths()))}
     if with_inputs:
@@ -45,11 +56,13 @@ def targets(assets, with_inputs=False):
     return result
 
 
+@traced
 def check(assets, with_inputs=False):
     for root, pins in targets(assets, with_inputs).values():
         survey_packs.check(root, pins)
 
 
+@traced
 def fetch(assets, with_inputs=False):
     dirs = [row[0] for row in LAYERS_OHM] + ["ohm-political"]
     if with_inputs:

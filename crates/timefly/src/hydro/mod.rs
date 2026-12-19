@@ -31,6 +31,7 @@
 //! [`HydroPassFailed`], and warns once for each lake level table entry it could not place.
 
 pub mod climate;
+mod events;
 pub mod job;
 
 use std::sync::Arc;
@@ -139,13 +140,7 @@ pub struct HydroPassFailed {
     pub retry_at_s: Option<f64>,
 }
 
-impl HydroPassFailed {
-    pub(crate) fn log(&self) {
-        warn!(event = std::any::type_name::<Self>(), age_years = self.age.0,
-            failure_kind = self.reason.classification().kind, retry_at_s = self.retry_at_s,
-            error = %self.reason, "continental pass failed");
-    }
-}
+pub use events::{ClimateFallback, HydroPassMetrics, HydroPassNotice};
 
 /// Continental pass settings (default on, at the plan's lattice sizes). Disabled, no pass runs
 /// and a region never waits: it generates with `hydro: None`. Tests lower the sizes.
@@ -514,6 +509,7 @@ pub struct HydroGate<'w> {
     settings: Option<Res<'w, HydroSettings>>,
     cache: Option<ResMut<'w, HydroCache>>,
     requests: Option<ResMut<'w, Messages<HydroRequested>>>,
+    notices: Option<ResMut<'w, Messages<HydroPassNotice>>>,
 }
 
 impl HydroGate<'_> {
@@ -533,12 +529,11 @@ impl HydroGate<'_> {
         let Some(cache) = self.cache.as_mut().filter(|_| enabled) else {
             return Some(wait.finish(None, now_s));
         };
-        if !shown_neighbour && cache.drop_stale(age) {
-            info!(
-                age_years = age.0,
-                "the era's pass did without an input that has loaded since; it runs again for \
-                 this region"
-            );
+        if !shown_neighbour
+            && cache.drop_stale(age)
+            && let Some(notices) = self.notices.as_mut()
+        {
+            notices.write(HydroPassNotice::StaleDroppedForRegion { age });
         }
         match cache.request_status(age, now_s) {
             HydroStatus::Ready(_) => {
@@ -563,12 +558,12 @@ impl HydroGate<'_> {
                 }
                 if now_s - since_s >= HYDRO_WAIT_MAX_S {
                     wait.fallback = timefly_flow::Fallback::Deadline;
-                    warn!(
-                        age_years = age.0,
-                        wait_s = HYDRO_WAIT_MAX_S,
-                        "the era's continental pass is taking too long; the region generates \
-                         without its rivers and lakes"
-                    );
+                    if let Some(notices) = self.notices.as_mut() {
+                        notices.write(HydroPassNotice::WaitDeadline {
+                            age,
+                            wait_s: HYDRO_WAIT_MAX_S,
+                        });
+                    }
                     return Some(wait.finish(None, now_s));
                 }
                 None
@@ -588,6 +583,7 @@ fn drop_passes_with_recovered_inputs(
     tiles: Option<Res<crate::region::tiles::TileCache>>,
     climate: Res<ClimateIndex>,
     grids: Res<ClimateGridCache>,
+    mut notices: MessageWriter<HydroPassNotice>,
 ) {
     let overview = tiles.is_some_and(|t| t.overview().is_some());
     let shown = active.map(|a| a.grid.spec.snapshot);
@@ -597,16 +593,12 @@ fn drop_passes_with_recovered_inputs(
     });
     for (age, recovery) in done {
         match recovery {
-            Recovery::Dropped => info!(
-                age_years = age.0,
-                "an input the era's continental pass did without has loaded; the pass runs \
-                 again for the era's next region"
-            ),
-            Recovery::KeptForShown => info!(
-                age_years = age.0,
-                "an input the era's continental pass did without has loaded; the shown \
-                 region's neighbours keep the pass, and the next entry runs it again"
-            ),
+            Recovery::Dropped => {
+                notices.write(HydroPassNotice::RecoveredDropped { age });
+            }
+            Recovery::KeptForShown => {
+                notices.write(HydroPassNotice::RecoveredKeptForShown { age });
+            }
         }
     }
 }
@@ -685,6 +677,9 @@ impl Plugin for HydroPlugin {
             .add_domain_event::<HydroRequested>()
             .add_domain_event::<HydroPassFinished>()
             .add_structured_domain_event(HydroPassFailed::log)
+            .add_structured_domain_event(HydroPassMetrics::log)
+            .add_structured_domain_event(HydroPassNotice::log)
+            .add_structured_domain_event(ClimateFallback::log)
             .configure_sets(Update, HydroSystems.after(RegionSystems))
             .add_systems(
                 Update,

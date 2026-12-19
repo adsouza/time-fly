@@ -12,6 +12,14 @@ natural (`LandUse::fetch`), so this is the check that every shipped build carrie
 the number of steps staged.
 """
 
+import sys as _sys
+from pathlib import Path as _Path
+_BAKE = str(_Path(__file__).resolve().parents[1] / "tools" / "bake")
+if _BAKE not in _sys.path:
+    _sys.path.insert(0, _BAKE)
+from timefly_bake.log import traced  # noqa: E402
+
+
 import argparse
 import hashlib
 import json
@@ -37,6 +45,7 @@ args = p.parse_args()
 source, dest = args.source, args.dest
 
 
+@traced
 def die(message):
     sys.exit(f"stage_landuse.py: {message}")
 

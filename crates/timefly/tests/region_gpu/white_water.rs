@@ -6,27 +6,39 @@ pub(super) const SCATTER: &str = include_str!("../../assets/shaders/scatter.wesl
 
 // Use the same WESL parser as Bevy. Take the original bytes, including nested blocks,
 // without depending on line breaks, comments or indentation.
-fn declaration(src: &str, name: &str, function: bool) -> String {
+fn declaration(src: &str, name: &str, kind: DeclKind) -> String {
     use wgsl_parse::syntax::{GlobalDeclaration, TranslationUnit};
     let module = src.parse::<TranslationUnit>().expect("parse shader");
     let decl = module
         .global_declarations
         .iter()
         .find(|decl| match decl.node() {
-            GlobalDeclaration::Function(f) => function && *f.ident.name() == name,
-            GlobalDeclaration::Declaration(d) => !function && *d.ident.name() == name,
+            GlobalDeclaration::Function(f) => kind == DeclKind::Function && *f.ident.name() == name,
+            GlobalDeclaration::Declaration(d) => kind == DeclKind::Const && *d.ident.name() == name,
+            GlobalDeclaration::Struct(s) => kind == DeclKind::Struct && *s.ident.name() == name,
             _ => false,
         })
         .unwrap_or_else(|| panic!("missing shader declaration {name}"));
     src[decl.span().range()].to_owned()
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum DeclKind {
+    Function,
+    Const,
+    Struct,
+}
+
 pub(super) fn wesl_fn(src: &str, name: &str) -> String {
-    declaration(src, name, true)
+    declaration(src, name, DeclKind::Function)
 }
 
 pub(super) fn wesl_const(src: &str, name: &str) -> String {
-    declaration(src, name, false)
+    declaration(src, name, DeclKind::Const)
+}
+
+pub(super) fn wesl_struct(src: &str, name: &str) -> String {
+    declaration(src, name, DeclKind::Struct)
 }
 
 #[test]
@@ -181,7 +193,7 @@ fn wesl_white_water_matches_rust() {
     );
 }
 
-fn evaluate(src: String, queries: &[[f32; 4]]) -> Vec<[f32; 4]> {
+pub(super) fn evaluate(src: String, queries: &[[f32; 4]]) -> Vec<[f32; 4]> {
     let (device, queue) = gpu();
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("water parity"),

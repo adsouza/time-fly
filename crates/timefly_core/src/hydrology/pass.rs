@@ -168,7 +168,7 @@ pub struct SnapshotSource<'a> {
     /// The sea-level anomaly the era's heights carry ([`snapshot_sea_level_anomaly_m`]).
     anomaly_m: f64,
     /// The era's calendar year (CE), for the reservoirs filled by then.
-    year_ce: f64,
+    year: crate::deep_time::CalendarYear,
 }
 
 impl<'a> SnapshotSource<'a> {
@@ -184,7 +184,7 @@ impl<'a> SnapshotSource<'a> {
             tiles,
             mode,
             anomaly_m: snapshot_sea_level_anomaly_m(timeline, age_myr),
-            year_ce: YearsBp::from_myr(age_myr).calendar_year(),
+            year: YearsBp::from_myr(age_myr).year(),
         }
     }
 
@@ -240,7 +240,7 @@ impl NodeSource for SnapshotSource<'_> {
         if !self.data_lakes() {
             return None;
         }
-        super::coastmask::water(dir, self.year_ce, elevation < 0.0, || {
+        super::coastmask::water(dir, self.year, elevation < 0.0, || {
             let (lat, lon) = geo_to_latlon(render_to_geo(dir));
             let (present, _) = self.tiles.sample_overview(lat, lon)?;
             Some(f64::from(elevation - present))
@@ -284,11 +284,11 @@ impl NodeSource for SnapshotSource<'_> {
         let (id, level, reservoir) = match map
             .lake_at(lat, lon)
             .filter(|_| replaced.is_none())
-            .filter(|&id| canal_lake_year(id).is_none_or(|y| y.as_f64() <= self.year_ce))
+            .filter(|&id| canal_lake_year(id).is_none_or(|y| y <= self.year))
         {
             Some(id) => (id, map.level(id), false),
             None => {
-                let (r, level) = listed.filled_at(lat, lon, self.year_ce)?;
+                let (r, level) = listed.filled_at(lat, lon, self.year)?;
                 (reservoir_lake_id(r), level, true)
             }
         };
@@ -1103,7 +1103,7 @@ impl HydroPrep {
             .collect();
         mouths.extend(ends.iter().copied().filter(outside).filter(|&v| {
             self.elevation[v as usize] < 0.0
-                && super::coastmask::surveyed_water(self.lattice.dir(v), self.age.calendar_year())
+                && super::coastmask::surveyed_water(self.lattice.dir(v), self.age.year())
         }));
         mouths.sort_unstable();
         mouths.dedup();
@@ -1218,10 +1218,10 @@ impl HydroPrep {
         if self.present() {
             return Vec::new();
         }
-        let year_ce = self.age.calendar_year();
+        let year = self.age.year();
         reservoirs
             .into_iter()
-            .filter(|&(_, year)| year.as_f64() > year_ce)
+            .filter(|&(_, y)| y > year)
             .map(|(v, _)| v)
             .collect()
     }

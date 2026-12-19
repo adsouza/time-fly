@@ -6,10 +6,12 @@
 use super::territories::{Area, date};
 
 /// The present, when the survey's country records name a point's country.
-pub(super) const NOW: f64 = 2026.5;
+use crate::deep_time::YearCe;
+
+pub(super) const NOW: YearCe = YearCe(2026.5);
 
 /// Who held a colony, from when, until when.
-type Rule = (&'static str, f64, f64);
+type Rule = (&'static str, YearCe, YearCe);
 
 /// A present-day country, or a box of it, and who held it as a colony.
 type Colony = (&'static str, [f64; 4], &'static [Rule]);
@@ -17,77 +19,77 @@ type Colony = (&'static str, [f64; 4], &'static [Rule]);
 const ALL: [f64; 4] = [-180., -90., 180., 90.];
 
 /// The Acts of Union of England and Scotland took effect.
-const UNION: f64 = date(1707, 5, 1);
+const UNION: YearCe = date(1707, 5, 1);
 /// The Treaty of Mellifont ended the Nine Years' War.
-const MELLIFONT: f64 = date(1603, 3, 30);
+const MELLIFONT: YearCe = date(1603, 3, 30);
 /// The Irish Free State was founded.
-const FREE_STATE: f64 = date(1922, 12, 6);
+const FREE_STATE: YearCe = date(1922, 12, 6);
 
 /// The first and third partitions of Poland.
-const FIRST_PARTITION: f64 = date(1772, 8, 5);
-const THIRD_PARTITION: f64 = date(1795, 10, 24);
+const FIRST_PARTITION: YearCe = date(1772, 8, 5);
+const THIRD_PARTITION: YearCe = date(1795, 10, 24);
 /// The Treaty of Tilsit made the Duchy of Warsaw and free Danzig.
-const DUCHY_OF_WARSAW: f64 = date(1807, 7, 9);
+const DUCHY_OF_WARSAW: YearCe = date(1807, 7, 9);
 /// The Treaty of Versailles took effect.
-const VERSAILLES: f64 = date(1920, 1, 10);
+const VERSAILLES: YearCe = date(1920, 1, 10);
 /// The Peace of Riga ended the Polish–Soviet War.
-const RIGA: f64 = date(1921, 3, 18);
+const RIGA: YearCe = date(1921, 3, 18);
 /// The Soviet invasion of Poland.
-const SOVIET_INVASION: f64 = date(1939, 9, 17);
+const SOVIET_INVASION: YearCe = date(1939, 9, 17);
 /// The Soviet Union was founded.
-const USSR: f64 = date(1922, 12, 29);
+const USSR: YearCe = date(1922, 12, 29);
 /// The last Qing emperor abdicated.
-const QING_ABDICATION: f64 = date(1912, 2, 12);
+const QING_ABDICATION: YearCe = date(1912, 2, 12);
 /// The Republic of Turkey was proclaimed.
-const REPUBLIC_OF_TURKEY: f64 = date(1923, 10, 29);
+const REPUBLIC_OF_TURKEY: YearCe = date(1923, 10, 29);
 /// Persia asked to be called Iran.
-const IRAN: f64 = date(1935, 3, 21);
+const IRAN: YearCe = date(1935, 3, 21);
 /// The Khan of Kalat signed accession to Pakistan.
-const KALAT_ACCESSION: f64 = date(1948, 3, 27);
+const KALAT_ACCESSION: YearCe = date(1948, 3, 27);
 /// Israel's south Lebanon security zone.
 const LEBANON_ZONE: &[Rule] = &[
     ("French", date(1920, 9, 1), date(1943, 11, 22)),
     ("Israeli", date(1985, 6, 10), date(2000, 5, 24)),
 ];
 /// Independence days.
-const FINLAND_FREE: f64 = date(1917, 12, 6);
-const LATVIA_FREE: f64 = date(1918, 11, 18);
-const UKRAINE_FREE: f64 = date(1991, 8, 24);
+const FINLAND_FREE: YearCe = date(1917, 12, 6);
+const LATVIA_FREE: YearCe = date(1918, 11, 18);
+const UKRAINE_FREE: YearCe = date(1991, 8, 24);
 /// The law of 19 March 1946 made France's old colonies departments.
-const DEPARTMENTS: f64 = date(1946, 3, 19);
+const DEPARTMENTS: YearCe = date(1946, 3, 19);
 /// Ferdinand II's accession in Aragon joined its crown to Castile's.
-const ARAGON_CASTILE: f64 = date(1479, 1, 20);
+const ARAGON_CASTILE: YearCe = date(1479, 1, 20);
 
-const fn y(year: u16) -> f64 {
-    year as f64
+const fn y(year: u16) -> YearCe {
+    YearCe(year as f64)
 }
 
 /// Independence days in Africa.
-const SENEGAL_FREE: f64 = date(1960, 8, 20);
-const MALI_FREE: f64 = date(1960, 9, 22);
-const NIGERIA_FREE: f64 = date(1960, 10, 1);
-const ANGOLA_FREE: f64 = date(1975, 11, 11);
+const SENEGAL_FREE: YearCe = date(1960, 8, 20);
+const MALI_FREE: YearCe = date(1960, 9, 22);
+const NIGERIA_FREE: YearCe = date(1960, 10, 1);
+const ANGOLA_FREE: YearCe = date(1975, 11, 11);
 /// Biafra surrendered to Nigeria.
-const BIAFRA_SURRENDER: f64 = date(1970, 1, 15);
+const BIAFRA_SURRENDER: YearCe = date(1970, 1, 15);
 
 /// Oromia: Ethiopian from Menelik's conquest of each area, Italian from the
 /// fall of Addis Ababa until its liberation.
-const fn oromia(from: f64) -> [Rule; 3] {
+const fn oromia(from: YearCe) -> [Rule; 3] {
     [
         ("Ethiopian", from, ITALIAN_ETHIOPIA),
         ("Italian", ITALIAN_ETHIOPIA, ETHIOPIA_FREED),
-        ("Ethiopian", ETHIOPIA_FREED, f64::INFINITY),
+        ("Ethiopian", ETHIOPIA_FREED, YearCe::INFINITY),
     ]
 }
-const ITALIAN_ETHIOPIA: f64 = date(1936, 5, 5);
-const ETHIOPIA_FREED: f64 = date(1941, 5, 5);
-const OROMIA_JIMMA: &[Rule] = &oromia(1932.);
-const OROMIA_WEST: &[Rule] = &oromia(1886.);
-const OROMIA_SOUTH: &[Rule] = &oromia(1897.);
-const OROMIA_BALE: &[Rule] = &oromia(1893.);
+const ITALIAN_ETHIOPIA: YearCe = date(1936, 5, 5);
+const ETHIOPIA_FREED: YearCe = date(1941, 5, 5);
+const OROMIA_JIMMA: &[Rule] = &oromia(y(1932));
+const OROMIA_WEST: &[Rule] = &oromia(y(1886));
+const OROMIA_SOUTH: &[Rule] = &oromia(y(1897));
+const OROMIA_BALE: &[Rule] = &oromia(y(1893));
 const OROMIA_HARAR: &[Rule] = &oromia(date(1887, 1, 6));
-const OROMIA_ARSI: &[Rule] = &oromia(1887.);
-const OROMIA_SHEWA: &[Rule] = &oromia(1881.);
+const OROMIA_ARSI: &[Rule] = &oromia(y(1887));
+const OROMIA_SHEWA: &[Rule] = &oromia(y(1881));
 
 /// Read in order: a box inside a country comes before the whole country.
 const COLONIES: &[Colony] = &[
@@ -98,7 +100,7 @@ const COLONIES: &[Colony] = &[
         ALL,
         &[
             ("English", date(1283, 6, 22), UNION),
-            ("British", UNION, f64::INFINITY),
+            ("British", UNION, YearCe::INFINITY),
         ],
     ),
     (
@@ -129,17 +131,17 @@ const COLONIES: &[Colony] = &[
     (
         "Catalonia",
         ALL,
-        &[("Spanish", date(1714, 9, 11), f64::INFINITY)],
+        &[("Spanish", date(1714, 9, 11), YearCe::INFINITY)],
     ),
     (
         "Valencia",
         ALL,
-        &[("Spanish", date(1707, 6, 29), f64::INFINITY)],
+        &[("Spanish", date(1707, 6, 29), YearCe::INFINITY)],
     ),
     (
         "Majorca",
         ALL,
-        &[("Spanish", date(1715, 7, 2), f64::INFINITY)],
+        &[("Spanish", date(1715, 7, 2), YearCe::INFINITY)],
     ),
     // Menorca changed hands five times in the 18th century's wars.
     (
@@ -151,28 +153,28 @@ const COLONIES: &[Colony] = &[
             ("British", date(1763, 2, 10), date(1782, 2, 5)),
             ("Spanish", date(1782, 2, 5), date(1798, 11, 16)),
             ("British", date(1798, 11, 16), date(1802, 3, 25)),
-            ("Spanish", date(1802, 3, 25), f64::INFINITY),
+            ("Spanish", date(1802, 3, 25), YearCe::INFINITY),
         ],
     ),
     (
         "Navarre",
         ALL,
-        &[("Spanish", date(1512, 7, 25), f64::INFINITY)],
+        &[("Spanish", date(1512, 7, 25), YearCe::INFINITY)],
     ),
     (
         "Basque Country",
         ALL,
-        &[("Spanish", date(1876, 7, 21), f64::INFINITY)],
+        &[("Spanish", date(1876, 7, 21), YearCe::INFINITY)],
     ),
     (
         "Northern Catalonia",
         ALL,
-        &[("French", date(1659, 11, 7), f64::INFINITY)],
+        &[("French", date(1659, 11, 7), YearCe::INFINITY)],
     ),
     (
         "Corsica",
         ALL,
-        &[("French", date(1769, 5, 8), f64::INFINITY)],
+        &[("French", date(1769, 5, 8), YearCe::INFINITY)],
     ),
     // Eastern Europe (see `parts`): the partitions of Poland, the Russian
     // Baltic and Finland, Crimea, Bessarabia, Lombardy–Venetia, and the
@@ -440,13 +442,13 @@ const COLONIES: &[Colony] = &[
         ALL,
         &[
             ("Portuguese", date(1415, 8, 21), date(1668, 2, 13)),
-            ("Spanish", date(1668, 2, 13), f64::INFINITY),
+            ("Spanish", date(1668, 2, 13), YearCe::INFINITY),
         ],
     ),
     (
         "Melilla",
         ALL,
-        &[("Spanish", date(1497, 9, 17), f64::INFINITY)],
+        &[("Spanish", date(1497, 9, 17), YearCe::INFINITY)],
     ),
     // The Tangier International Zone, which Spain held during the war;
     // the Spanish protectorate's northern zone, then the French one.
@@ -536,7 +538,7 @@ const COLONIES: &[Colony] = &[
             ("Ethiopian", y(1891), date(1936, 5, 5)),
             ("Italian", date(1936, 5, 5), date(1941, 3, 17)),
             ("British", date(1941, 3, 17), date(1948, 9, 23)),
-            ("Ethiopian", date(1948, 9, 23), f64::INFINITY),
+            ("Ethiopian", date(1948, 9, 23), YearCe::INFINITY),
         ],
     ),
     // Menelik's conquest of the Oromo, by area: Jimma, a tributary from
@@ -589,7 +591,7 @@ const COLONIES: &[Colony] = &[
         &[
             ("Portuguese", y(1645), date(1888, 4, 22)),
             ("French", date(1888, 4, 22), SENEGAL_FREE),
-            ("Senegalese", SENEGAL_FREE, f64::INFINITY),
+            ("Senegalese", SENEGAL_FREE, YearCe::INFINITY),
         ],
     ),
     // Portuguese Ziguinchor until the convention of 1886 took effect.
@@ -654,7 +656,7 @@ const COLONIES: &[Colony] = &[
         ALL,
         &[
             ("French", date(1894, 1, 10), MALI_FREE),
-            ("Malian", MALI_FREE, f64::INFINITY),
+            ("Malian", MALI_FREE, YearCe::INFINITY),
         ],
     ),
     ("Mali", ALL, &[("French", date(1892, 8, 18), MALI_FREE)]),
@@ -667,7 +669,7 @@ const COLONIES: &[Colony] = &[
         [5., 4.2, 9., 5.5],
         &[
             ("British", date(1885, 6, 5), NIGERIA_FREE),
-            ("Nigerian", BIAFRA_SURRENDER, f64::INFINITY),
+            ("Nigerian", BIAFRA_SURRENDER, YearCe::INFINITY),
         ],
     ),
     (
@@ -675,7 +677,7 @@ const COLONIES: &[Colony] = &[
         ALL,
         &[
             ("British", date(1900, 1, 1), NIGERIA_FREE),
-            ("Nigerian", BIAFRA_SURRENDER, f64::INFINITY),
+            ("Nigerian", BIAFRA_SURRENDER, YearCe::INFINITY),
         ],
     ),
     (
@@ -769,7 +771,7 @@ const COLONIES: &[Colony] = &[
         ALL,
         &[
             ("Portuguese", date(1885, 2, 1), ANGOLA_FREE),
-            ("Angolan", ANGOLA_FREE, f64::INFINITY),
+            ("Angolan", ANGOLA_FREE, YearCe::INFINITY),
         ],
     ),
     ("Angola", ALL, &[("Portuguese", y(1575), ANGOLA_FREE)]),
@@ -852,7 +854,7 @@ const COLONIES: &[Colony] = &[
         ALL,
         &[
             ("French", y(1783), date(1814, 5, 30)),
-            ("British", date(1814, 5, 30), f64::INFINITY),
+            ("British", date(1814, 5, 30), YearCe::INFINITY),
         ],
     ),
     (
@@ -1695,7 +1697,7 @@ const COLONIES: &[Colony] = &[
     (
         "East Turkestan",
         ALL,
-        &[("Chinese", QING_ABDICATION, f64::INFINITY)],
+        &[("Chinese", QING_ABDICATION, YearCe::INFINITY)],
     ),
     (
         "Southern Mongolia",
@@ -1703,7 +1705,7 @@ const COLONIES: &[Colony] = &[
         &[
             ("Chinese", date(1920, 1, 28), date(1932, 12, 5)),
             ("Japanese", date(1932, 12, 5), date(1945, 8, 20)),
-            ("Chinese", date(1945, 8, 20), f64::INFINITY),
+            ("Chinese", date(1945, 8, 20), YearCe::INFINITY),
         ],
     ),
     (
@@ -1712,7 +1714,7 @@ const COLONIES: &[Colony] = &[
         &[
             ("Chinese", QING_ABDICATION, date(1932, 3, 1)),
             ("Japanese", date(1932, 3, 1), date(1945, 8, 20)),
-            ("Chinese", date(1945, 8, 20), f64::INFINITY),
+            ("Chinese", date(1945, 8, 20), YearCe::INFINITY),
         ],
     ),
     (
@@ -1721,14 +1723,18 @@ const COLONIES: &[Colony] = &[
         &[
             ("Chinese", QING_ABDICATION, date(1937, 10, 14)),
             ("Japanese", date(1937, 10, 14), date(1945, 8, 20)),
-            ("Chinese", date(1945, 8, 20), f64::INFINITY),
+            ("Chinese", date(1945, 8, 20), YearCe::INFINITY),
         ],
     ),
-    ("Amdo", ALL, &[("Chinese", date(1949, 9, 5), f64::INFINITY)]),
+    (
+        "Amdo",
+        ALL,
+        &[("Chinese", date(1949, 9, 5), YearCe::INFINITY)],
+    ),
     (
         "Kham",
         ALL,
-        &[("Chinese", date(1950, 3, 24), f64::INFINITY)],
+        &[("Chinese", date(1950, 3, 24), YearCe::INFINITY)],
     ),
     // West Papua from the first Dutch posts, under the UN from October
     // 1962, Indonesian from the handover of 1 May 1963.
@@ -1739,7 +1745,7 @@ const COLONIES: &[Colony] = &[
             ("Dutch", y(1898), date(1942, 4, 19)),
             ("Japanese", date(1942, 4, 19), date(1944, 4, 22)),
             ("Dutch", date(1944, 4, 22), date(1962, 10, 1)),
-            ("Indonesian", date(1963, 5, 1), f64::INFINITY),
+            ("Indonesian", date(1963, 5, 1), YearCe::INFINITY),
         ],
     ),
     // Siam annexed Patani when it deposed the last raja; Siam became
@@ -1749,7 +1755,7 @@ const COLONIES: &[Colony] = &[
         ALL,
         &[
             ("Siamese", y(1902), date(1939, 6, 24)),
-            ("Thai", date(1939, 6, 24), f64::INFINITY),
+            ("Thai", date(1939, 6, 24), YearCe::INFINITY),
         ],
     ),
     // Minh Mạng abolished Panduranga, the last Cham principality, in 1832.
@@ -1761,7 +1767,7 @@ const COLONIES: &[Colony] = &[
             ("French", date(1883, 8, 25), date(1945, 3, 9)),
             ("Japanese", date(1945, 3, 9), date(1945, 9, 23)),
             ("French", date(1945, 9, 23), date(1954, 7, 21)),
-            ("Vietnamese", date(1954, 7, 21), f64::INFINITY),
+            ("Vietnamese", date(1954, 7, 21), YearCe::INFINITY),
         ],
     ),
     // Arakan from the Konbaung conquest of Mrauk-U; Karen State from the
@@ -1775,7 +1781,7 @@ const COLONIES: &[Colony] = &[
             ("British", date(1826, 2, 24), date(1942, 3, 8)),
             ("Japanese", date(1942, 3, 8), date(1945, 5, 3)),
             ("British", date(1945, 5, 3), date(1948, 1, 4)),
-            ("Burmese", date(1948, 1, 4), f64::INFINITY),
+            ("Burmese", date(1948, 1, 4), YearCe::INFINITY),
         ],
     ),
     (
@@ -1785,7 +1791,7 @@ const COLONIES: &[Colony] = &[
             ("British", date(1826, 2, 24), date(1942, 3, 8)),
             ("Japanese", date(1942, 3, 8), date(1945, 5, 3)),
             ("British", date(1945, 5, 3), date(1948, 1, 4)),
-            ("Burmese", date(1948, 1, 4), f64::INFINITY),
+            ("Burmese", date(1948, 1, 4), YearCe::INFINITY),
         ],
     ),
     // Manipur from the Anglo-Manipur War; the maharaja signed the merger
@@ -1797,7 +1803,7 @@ const COLONIES: &[Colony] = &[
         ALL,
         &[
             ("British", date(1891, 4, 27), date(1947, 8, 15)),
-            ("Indian", date(1949, 9, 21), f64::INFINITY),
+            ("Indian", date(1949, 9, 21), YearCe::INFINITY),
         ],
     ),
     (
@@ -1805,7 +1811,7 @@ const COLONIES: &[Colony] = &[
         ALL,
         &[
             ("British", y(1878), date(1947, 8, 15)),
-            ("Indian", date(1947, 8, 15), f64::INFINITY),
+            ("Indian", date(1947, 8, 15), YearCe::INFINITY),
         ],
     ),
     // Kurdistan from the end of its emirates: in the Ottoman east from the
@@ -1819,13 +1825,16 @@ const COLONIES: &[Colony] = &[
         ALL,
         &[
             ("Ottoman", y(1847), REPUBLIC_OF_TURKEY),
-            ("Turkish", REPUBLIC_OF_TURKEY, f64::INFINITY),
+            ("Turkish", REPUBLIC_OF_TURKEY, YearCe::INFINITY),
         ],
     ),
     (
         "Eastern Kurdistan",
         ALL,
-        &[("Persian", y(1867), IRAN), ("Iranian", IRAN, f64::INFINITY)],
+        &[
+            ("Persian", y(1867), IRAN),
+            ("Iranian", IRAN, YearCe::INFINITY),
+        ],
     ),
     (
         "Iraqi Kurdistan",
@@ -1847,7 +1856,7 @@ const COLONIES: &[Colony] = &[
         &[
             ("Russian", date(1828, 2, 22), date(1918, 5, 20)),
             ("Ottoman", date(1918, 5, 20), date(1918, 12, 1)),
-            ("Turkish", date(1920, 11, 14), f64::INFINITY),
+            ("Turkish", date(1920, 11, 14), YearCe::INFINITY),
         ],
     ),
     (
@@ -1857,7 +1866,7 @@ const COLONIES: &[Colony] = &[
             ("Ottoman", y(1534), date(1877, 11, 18)),
             ("Russian", date(1877, 11, 18), date(1918, 4, 25)),
             ("Ottoman", date(1918, 4, 25), date(1919, 4, 19)),
-            ("Turkish", date(1920, 10, 30), f64::INFINITY),
+            ("Turkish", date(1920, 10, 30), YearCe::INFINITY),
         ],
     ),
     (
@@ -1867,7 +1876,7 @@ const COLONIES: &[Colony] = &[
             ("Ottoman", date(1514, 8, 23), date(1916, 2, 16)),
             ("Russian", date(1916, 2, 16), date(1918, 3, 12)),
             ("Ottoman", date(1918, 3, 12), REPUBLIC_OF_TURKEY),
-            ("Turkish", REPUBLIC_OF_TURKEY, f64::INFINITY),
+            ("Turkish", REPUBLIC_OF_TURKEY, YearCe::INFINITY),
         ],
     ),
     // Balochistan: British from the Jacobabad treaty that bound Kalat and
@@ -1879,27 +1888,30 @@ const COLONIES: &[Colony] = &[
     (
         "Balochistan",
         [61.6, 24.9, 62.6, 25.4],
-        &[("Pakistani", date(1958, 9, 8), f64::INFINITY)],
+        &[("Pakistani", date(1958, 9, 8), YearCe::INFINITY)],
     ),
     (
         "Balochistan",
         ALL,
         &[
             ("British", date(1876, 12, 8), date(1947, 8, 15)),
-            ("Pakistani", KALAT_ACCESSION, f64::INFINITY),
+            ("Pakistani", KALAT_ACCESSION, YearCe::INFINITY),
         ],
     ),
     (
         "Western Baluchestan",
         ALL,
-        &[("Persian", y(1928), IRAN), ("Iranian", IRAN, f64::INFINITY)],
+        &[
+            ("Persian", y(1928), IRAN),
+            ("Iranian", IRAN, YearCe::INFINITY),
+        ],
     ),
     (
         "Khuzestan",
         ALL,
         &[
             ("Persian", date(1925, 4, 20), IRAN),
-            ("Iranian", IRAN, f64::INFINITY),
+            ("Iranian", IRAN, YearCe::INFINITY),
         ],
     ),
     // The Americas.
@@ -1936,12 +1948,12 @@ const COLONIES: &[Colony] = &[
     (
         "Mosquitia",
         ALL,
-        &[("Nicaraguan", date(1894, 11, 20), f64::INFINITY)],
+        &[("Nicaraguan", date(1894, 11, 20), YearCe::INFINITY)],
     ),
     (
         "Honduran Mosquitia",
         ALL,
-        &[("Honduran", date(1860, 11, 28), f64::INFINITY)],
+        &[("Honduran", date(1860, 11, 28), YearCe::INFINITY)],
     ),
     // Guantánamo Bay, Spanish with Cuba and held by the US since the war of
     // 1898.
@@ -1950,7 +1962,7 @@ const COLONIES: &[Colony] = &[
         ALL,
         &[
             ("Spanish", y(1511), date(1898, 12, 10)),
-            ("US", date(1898, 12, 10), f64::INFINITY),
+            ("US", date(1898, 12, 10), YearCe::INFINITY),
         ],
     ),
     // The Canal Zone from the US takeover of the canal works until the
@@ -2130,18 +2142,18 @@ const COLONIES: &[Colony] = &[
     (
         "Wallmapu",
         ALL,
-        &[("Chilean", date(1883, 1, 1), f64::INFINITY)],
+        &[("Chilean", date(1883, 1, 1), YearCe::INFINITY)],
     ),
     (
         "Puelmapu",
         ALL,
-        &[("Argentine", date(1879, 5, 25), f64::INFINITY)],
+        &[("Argentine", date(1879, 5, 25), YearCe::INFINITY)],
     ),
     // Rapa Nui from Chile's annexation.
     (
         "Rapa Nui",
         ALL,
-        &[("Chilean", date(1888, 9, 9), f64::INFINITY)],
+        &[("Chilean", date(1888, 9, 9), YearCe::INFINITY)],
     ),
     // The Danish West Indies from the first settlement on St Thomas, the
     // US Virgin Islands from their purchase.
@@ -2150,7 +2162,7 @@ const COLONIES: &[Colony] = &[
         ALL,
         &[
             ("Danish", date(1672, 5, 25), date(1917, 3, 31)),
-            ("US", date(1917, 3, 31), f64::INFINITY),
+            ("US", date(1917, 3, 31), YearCe::INFINITY),
         ],
     ),
     // Greenland from Hans Egede's mission until the Danish constitution
@@ -2429,7 +2441,7 @@ fn inside([w, s, e, n]: [f64; 4], lon: f64, lat: f64) -> bool {
 }
 
 /// The colonial rule over a point at a year, if any.
-fn rule(country: &str, (lon, lat, year): (f64, f64, f64)) -> Option<&'static Rule> {
+fn rule(country: &str, (lon, lat, year): (f64, f64, YearCe)) -> Option<&'static Rule> {
     COLONIES
         .iter()
         .find(|(name, area, _)| *name == country && inside(*area, lon, lat))
@@ -2441,7 +2453,7 @@ fn rule(country: &str, (lon, lat, year): (f64, f64, f64)) -> Option<&'static Rul
 }
 
 /// The British Overseas Territories Act 2002 came into force.
-const BRITISH_OVERSEAS_TERRITORIES_ACT: f64 = date(2002, 5, 21);
+const BRITISH_OVERSEAS_TERRITORIES_ACT: YearCe = date(2002, 5, 21);
 
 /// Protectorates the survey names by their own rulers' states.
 const FIRM: &[&str] = &[
@@ -2679,7 +2691,7 @@ pub(super) fn with_power<'a>(
     labels: Vec<String>,
     country: impl FnOnce() -> Option<&'a str>,
     area: Option<Area>,
-    (lon, lat, year): (f64, f64, f64),
+    (lon, lat, year): (f64, f64, YearCe),
     surveyed: impl FnOnce(f64) -> bool,
 ) -> Vec<String> {
     let labels = at_home(labels);
@@ -2706,7 +2718,7 @@ pub(super) fn with_power<'a>(
     let held = FIRM.contains(&country.unwrap_or_default())
         || labels.is_empty()
         || labels.iter().any(|l| colonial(l))
-        || surveyed(from);
+        || surveyed(from.0);
     if !held {
         return labels;
     }
@@ -2831,26 +2843,26 @@ mod tests {
             line(
                 &["French West Africa", "French Colonial Empire"],
                 "Senegal",
-                (-17.45, 14.69, 1910.)
+                (-17.45, 14.69, YearCe(1910.))
             ),
             ["French West Africa", "French occupation"]
         );
         assert_eq!(
-            line(&["Senegal"], "Senegal", (-17.45, 14.69, 1970.)),
+            line(&["Senegal"], "Senegal", (-17.45, 14.69, YearCe(1970.))),
             ["Senegal"]
         );
         // Empty survey years between colonial records still read occupied.
         assert_eq!(
-            line(&[], "Colombia", (-74.07, 4.71, 1750.)),
+            line(&[], "Colombia", (-74.07, 4.71, YearCe(1750.))),
             ["Spanish occupation"]
         );
         // A kingdom the survey names before any colonial line is not occupied.
         assert_eq!(
-            line(&["Asante Kingdom"], "Ghana", (-1.62, 6.69, 1850.)),
+            line(&["Asante Kingdom"], "Ghana", (-1.62, 6.69, YearCe(1850.))),
             ["Asante Kingdom"]
         );
         assert_eq!(
-            line(&["Goa"], "India", (73.9, 15.5, 1700.)),
+            line(&["Goa"], "India", (73.9, 15.5, YearCe(1700.))),
             ["Goa"],
             "a named place with no colonial word or record stays as it is"
         );

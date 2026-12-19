@@ -6,52 +6,7 @@ use bevy::prelude::*;
 
 use super::{DiagnosticsHandle, DiagnosticsPlugin, Session, lock, log_plugin};
 
-/// Hidden `--diagnostics-probe` modes, for tests and the manual checks.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ProbeMode {
-    /// Panics before opening a window.
-    Panic,
-    /// Opens the window, renders a frame, then panics.
-    PanicAfterFrame,
-    /// Produces a WebGPU validation error on the real game device.
-    #[cfg(target_arch = "wasm32")]
-    RenderError,
-    /// Calls `std::process::abort()`.
-    Abort,
-    /// Logs an error and exits cleanly.
-    Error,
-    /// Exits cleanly.
-    Clean,
-    /// Ends the `App` with `AppExit::Error`, as Bevy does after a render-thread panic or a
-    /// wgpu error.
-    ErrorExit,
-}
-
-impl ProbeMode {
-    pub fn parse(text: &str) -> Option<Self> {
-        Some(match text {
-            "panic" => Self::Panic,
-            "panic-after-frame" => Self::PanicAfterFrame,
-            #[cfg(target_arch = "wasm32")]
-            "render-error" => Self::RenderError,
-            "abort" => Self::Abort,
-            "error" => Self::Error,
-            "clean" => Self::Clean,
-            "error-exit" => Self::ErrorExit,
-            _ => return None,
-        })
-    }
-
-    /// Probes that never open a window run a headless `App`.
-    pub fn is_headless(self) -> bool {
-        match self {
-            Self::PanicAfterFrame => false,
-            #[cfg(target_arch = "wasm32")]
-            Self::RenderError => false,
-            _ => true,
-        }
-    }
-}
+pub use crate::args::ProbeMode;
 
 /// Adds the systems for a probe that runs in the real, windowed app.
 pub(crate) fn add_windowed_probe(app: &mut App, probe: Option<ProbeMode>) {

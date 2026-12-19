@@ -13,6 +13,7 @@ mod outlines;
 
 use super::empires::inside;
 use super::territories::{Area, area, date};
+use crate::deep_time::YearCe;
 use outlines::*;
 
 /// Where a fix applies: a box (west, south, east, north) or outlines.
@@ -140,28 +141,38 @@ const ANGUILLA: Where = Box([-63.2, 18.15, -62.95, 18.3]);
 const ST_HELENA: Where = Box([-5.8, -16.05, -5.6, -15.85]);
 
 /// Spain's independence-era neighbours: Mexico from the Treaty of Córdoba.
-const MEXICO_FREE: f64 = date(1821, 9, 27);
+const MEXICO_FREE: YearCe = date(1821, 9, 27);
 /// The Treaty of Managua (Nicaragua's Mosquito Reserve) and the Wyke–Cruz
 /// Treaty's ratification (Honduras's Mosquitia).
-const MANAGUA: f64 = date(1860, 1, 28);
-const WYKE_CRUZ: f64 = date(1860, 11, 28);
+const MANAGUA: YearCe = date(1860, 1, 28);
+const WYKE_CRUZ: YearCe = date(1860, 11, 28);
 /// Nicaragua's "reincorporation" of the Mosquito Reserve.
-const REINCORPORATION: f64 = date(1894, 11, 20);
+const REINCORPORATION: YearCe = date(1894, 11, 20);
 
 /// The state a blank line names, where, and from when until when.
-type Blank = (&'static str, Where, f64, f64);
+type Blank = (&'static str, Where, YearCe, YearCe);
 
 /// In order: the first that covers the point and year names it.
 const BLANKS: &[Blank] = &[
     // Spain held Ceuta from the Portuguese Restoration (confirmed by the
     // Treaty of Lisbon) and Melilla from 1497.
-    ("Spain", CEUTA, date(1668, 2, 13), f64::INFINITY),
-    ("Spain", MELILLA, date(1497, 9, 17), f64::INFINITY),
+    ("Spain", CEUTA, date(1668, 2, 13), YearCe::INFINITY),
+    ("Spain", MELILLA, date(1497, 9, 17), YearCe::INFINITY),
     // The Funj sultanate until Sennar surrendered to Ismail Pasha; Darfur
     // until Zubayr's victory at Manawashi, and again under Ali Dinar.
-    ("Funj Sultanate", SENNAR, 1504., date(1821, 6, 14)),
-    ("Sultanate of Darfur", DARFUR, 1603., date(1874, 10, 24)),
-    ("Sultanate of Darfur", DARFUR, 1898., date(1916, 11, 6)),
+    ("Funj Sultanate", SENNAR, YearCe(1504.), date(1821, 6, 14)),
+    (
+        "Sultanate of Darfur",
+        DARFUR,
+        YearCe(1603.),
+        date(1874, 10, 24),
+    ),
+    (
+        "Sultanate of Darfur",
+        DARFUR,
+        YearCe(1898.),
+        date(1916, 11, 6),
+    ),
     // French Djibouti, which the survey leaves blank: Obock from its
     // purchase, French Somaliland, then the Afars and the Issas.
     (
@@ -183,7 +194,7 @@ const BLANKS: &[Blank] = &[
         date(1977, 6, 27),
     ),
     // Britain annexed Lagos on 6 August 1861.
-    ("Kingdom of Lagos", LAGOS, 1600., date(1861, 8, 6)),
+    ("Kingdom of Lagos", LAGOS, YearCe(1600.), date(1861, 8, 6)),
     // Walvis Bay: annexed by Britain on 12 March 1878, handed to Namibia on
     // 1 March 1994.
     (
@@ -210,18 +221,33 @@ const BLANKS: &[Blank] = &[
         date(1885, 3, 31),
         date(1966, 9, 30),
     ),
-    ("Swaziland", Outlines(&[ESWATINI]), 1903., date(1968, 9, 6)),
+    (
+        "Swaziland",
+        Outlines(&[ESWATINI]),
+        YearCe(1903.),
+        date(1968, 9, 6),
+    ),
     // The Comoros as a French territory of their own, after Madagascar.
     ("Comoros", COMOROS, date(1946, 5, 9), date(1975, 7, 6)),
     // Portugal's fort at Lourenço Marques from 1787; Soshangane's Gaza
     // kingdom held the south until Gungunhana's capture.
-    ("Portuguese East Africa", MAPUTO, 1787., date(1975, 6, 25)),
-    ("Gaza Empire", GAZA, 1828., date(1895, 12, 28)),
-    ("Captaincy of Mozambique", NORTH_OF_SAVE, 1505., 1752.),
+    (
+        "Portuguese East Africa",
+        MAPUTO,
+        YearCe(1787.),
+        date(1975, 6, 25),
+    ),
+    ("Gaza Empire", GAZA, YearCe(1828.), date(1895, 12, 28)),
+    (
+        "Captaincy of Mozambique",
+        NORTH_OF_SAVE,
+        YearCe(1505.),
+        YearCe(1752.),
+    ),
     (
         "Portuguese East Africa",
         NORTH_OF_SAVE,
-        1752.,
+        YearCe(1752.),
         date(1895, 12, 28),
     ),
     (
@@ -240,12 +266,22 @@ const BLANKS: &[Blank] = &[
         "Mozambique",
         MOZAMBIQUE_ALL,
         date(1990, 11, 30),
-        f64::INFINITY,
+        YearCe::INFINITY,
     ),
     // The Miskito kings, under British protection from the 1650s; the
     // Mosquito Reserve after the Treaty of Managua.
-    ("Miskito Kingdom", MOSQUITIA_NICARAGUA, 1655., MANAGUA),
-    ("Miskito Kingdom", MOSQUITIA_HONDURAS, 1655., WYKE_CRUZ),
+    (
+        "Miskito Kingdom",
+        MOSQUITIA_NICARAGUA,
+        YearCe(1655.),
+        MANAGUA,
+    ),
+    (
+        "Miskito Kingdom",
+        MOSQUITIA_HONDURAS,
+        YearCe(1655.),
+        WYKE_CRUZ,
+    ),
     (
         "Mosquito Reserve",
         MOSQUITIA_NICARAGUA,
@@ -257,7 +293,7 @@ const BLANKS: &[Blank] = &[
         "Falkland Islands",
         FALKLANDS,
         date(1833, 1, 3),
-        f64::INFINITY,
+        YearCe::INFINITY,
     ),
     // Arica was Peru's from independence until the War of the Pacific.
     (
@@ -267,12 +303,12 @@ const BLANKS: &[Blank] = &[
         date(1880, 6, 7),
     ),
     // Chile annexed Rapa Nui on 9 September 1888.
-    ("Rapa Nui", RAPA_NUI, 1000., date(1888, 9, 9)),
+    ("Rapa Nui", RAPA_NUI, YearCe(1000.), date(1888, 9, 9)),
 ];
 
 /// A survey name that holds too long or reaches too far: the name, what it
 /// reads instead, where, and from when until when.
-type Renamed = (&'static str, &'static str, Where, f64, f64);
+type Renamed = (&'static str, &'static str, Where, YearCe, YearCe);
 
 const RENAMED: &[Renamed] = &[
     // Namibia took Walvis Bay only in 1994.
@@ -287,44 +323,54 @@ const RENAMED: &[Renamed] = &[
         "Turco-Egyptian Sudan",
         "Sultanate of Darfur",
         DARFUR,
-        1603.,
+        YearCe(1603.),
         date(1874, 10, 24),
     ),
     (
         "Anglo-Egyptian Sudan",
         "Sultanate of Darfur",
         DARFUR,
-        1898.,
+        YearCe(1898.),
         date(1916, 11, 6),
     ),
     (
         "Northern Territories",
         "Northern Territories of the Gold Coast",
         ALL,
-        1897.,
+        YearCe(1897.),
         date(1957, 3, 6),
     ),
     (
         "Danish Colonial Empire (1733-1917)",
         "Danish West Indies",
         ALL,
-        1672.,
+        YearCe(1672.),
         date(1917, 3, 31),
     ),
 ];
 
 /// A claim the survey draws where the claimant did not rule: the name,
 /// where, and from when until when.
-type Dropped = (&'static str, Where, f64, f64);
+type Dropped = (&'static str, Where, YearCe, YearCe);
 
 const DROPPED: &[Dropped] = &[
     // Belgium was one of the Tangier zone's eight powers, not its ruler.
-    ("Belgian colonial empire", TANGIER, 0., f64::INFINITY),
+    (
+        "Belgian colonial empire",
+        TANGIER,
+        YearCe(0.),
+        YearCe::INFINITY,
+    ),
     // Zanzibar was never part of Tanganyika Territory.
-    ("Tanganyika Territory", ZANZIBAR, 0., f64::INFINITY),
+    (
+        "Tanganyika Territory",
+        ZANZIBAR,
+        YearCe(0.),
+        YearCe::INFINITY,
+    ),
     // British consular districts, not states.
-    ("Bight of Benin", ALL, 0., f64::INFINITY),
-    ("Bight of Biafra", ALL, 0., f64::INFINITY),
+    ("Bight of Benin", ALL, YearCe(0.), YearCe::INFINITY),
+    ("Bight of Biafra", ALL, YearCe(0.), YearCe::INFINITY),
     // Spanish Oran and Tripoli.
     (
         "Regency of Algiers",
@@ -346,54 +392,84 @@ const DROPPED: &[Dropped] = &[
     ),
     // Argentina has claimed the Falklands since Britain took them in 1833;
     // it never ruled South Georgia.
-    ("Argentina", FALKLANDS, date(1833, 1, 3), f64::INFINITY),
+    ("Argentina", FALKLANDS, date(1833, 1, 3), YearCe::INFINITY),
     (
         "Argentine Confederation",
         FALKLANDS,
         date(1833, 1, 3),
-        f64::INFINITY,
+        YearCe::INFINITY,
     ),
-    ("Tierra del Fuego", SOUTH_GEORGIA, 0., f64::INFINITY),
+    (
+        "Tierra del Fuego",
+        SOUTH_GEORGIA,
+        YearCe(0.),
+        YearCe::INFINITY,
+    ),
     (
         "Territorio Nacional de la Tierra del Fuego",
         SOUTH_GEORGIA,
-        0.,
-        f64::INFINITY,
+        YearCe(0.),
+        YearCe::INFINITY,
     ),
-    ("Viceroyalty of New Spain", ALL, MEXICO_FREE, f64::INFINITY),
-    ("State of Venezuela", TRINIDAD, 1797., f64::INFINITY),
-    ("British Guiana", LESSER_ANTILLES, 0., f64::INFINITY),
-    ("British Guiana", BRITISH_VIRGIN_ISLANDS, 0., f64::INFINITY),
+    (
+        "Viceroyalty of New Spain",
+        ALL,
+        MEXICO_FREE,
+        YearCe::INFINITY,
+    ),
+    (
+        "State of Venezuela",
+        TRINIDAD,
+        YearCe(1797.),
+        YearCe::INFINITY,
+    ),
+    (
+        "British Guiana",
+        LESSER_ANTILLES,
+        YearCe(0.),
+        YearCe::INFINITY,
+    ),
+    (
+        "British Guiana",
+        BRITISH_VIRGIN_ISLANDS,
+        YearCe(0.),
+        YearCe::INFINITY,
+    ),
     // Spain never settled the Kalinago islands, Trinidad before 1592, or
     // the Bahamas after it carried off the Lucayans.
-    ("Spanish Empire", LESSER_ANTILLES, 0., f64::INFINITY),
-    ("Spanish Empire", TRINIDAD, 0., 1592.),
-    ("Spanish Empire", BAHAMAS_NORTH, 0., 1648.),
-    ("Spanish Empire", BAHAMAS_SOUTH, 0., 1648.),
-    ("Spanish Empire", MOSQUITIA, 0., f64::INFINITY),
+    (
+        "Spanish Empire",
+        LESSER_ANTILLES,
+        YearCe(0.),
+        YearCe::INFINITY,
+    ),
+    ("Spanish Empire", TRINIDAD, YearCe(0.), YearCe(1592.)),
+    ("Spanish Empire", BAHAMAS_NORTH, YearCe(0.), YearCe(1648.)),
+    ("Spanish Empire", BAHAMAS_SOUTH, YearCe(0.), YearCe(1648.)),
+    ("Spanish Empire", MOSQUITIA, YearCe(0.), YearCe::INFINITY),
     // The Maya of Chan Santa Cruz until Mexico took their capital.
-    ("Mexico", CHAN_SANTA_CRUZ, 1850., date(1901, 5, 4)),
+    ("Mexico", CHAN_SANTA_CRUZ, YearCe(1850.), date(1901, 5, 4)),
 ];
 
 /// Lands Spain claimed beyond its frontier, where the colonial table gives
 /// no occupation: where, and from when until independence.
-const SPANISH_CLAIMS: &[(Where, f64, f64)] = &[
-    (PATAGONIA_WEST, 1536., date(1810, 5, 25)),
-    (PATAGONIA_EAST, 1536., date(1810, 5, 25)),
-    (CHACO, 1536., date(1810, 5, 25)),
-    (ACRE, 1538., date(1825, 8, 6)),
-    (GALAPAGOS, 1535., date(1822, 5, 24)),
+const SPANISH_CLAIMS: &[(Where, YearCe, YearCe)] = &[
+    (PATAGONIA_WEST, YearCe(1536.), date(1810, 5, 25)),
+    (PATAGONIA_EAST, YearCe(1536.), date(1810, 5, 25)),
+    (CHACO, YearCe(1536.), date(1810, 5, 25)),
+    (ACRE, YearCe(1538.), date(1825, 8, 6)),
+    (GALAPAGOS, YearCe(1535.), date(1822, 5, 24)),
     (RAPA_NUI, date(1770, 11, 20), date(1818, 2, 12)),
-    (MOSQUITIA, 1524., date(1821, 9, 15)),
+    (MOSQUITIA, YearCe(1524.), date(1821, 9, 15)),
 ];
 
 /// The survey's provinces with no country above them: the country's names
 /// from independence, where, and a land inside it that another state held
 /// from one date until another.
 type Country = (
-    &'static [(f64, &'static str)],
+    &'static [(YearCe, &'static str)],
     Where,
-    Option<(Where, f64, f64)>,
+    Option<(Where, YearCe, YearCe)>,
 );
 
 const COUNTRIES: &[Country] = &[
@@ -422,16 +498,16 @@ const COUNTRIES: &[Country] = &[
     (
         &[(date(1838, 4, 30), "Nicaragua")],
         Outlines(&[NICARAGUA]),
-        Some((MOSQUITIA_NICARAGUA, 0., REINCORPORATION)),
+        Some((MOSQUITIA_NICARAGUA, YearCe(0.), REINCORPORATION)),
     ),
     (
         &[(date(1838, 11, 5), "Honduras")],
         Outlines(&[HONDURAS_0, HONDURAS_1]),
-        Some((MOSQUITIA_HONDURAS, 0., WYKE_CRUZ)),
+        Some((MOSQUITIA_HONDURAS, YearCe(0.), WYKE_CRUZ)),
     ),
 ];
 
-pub(super) fn fill(survey: Vec<String>, (lon, lat, year): (f64, f64, f64)) -> Vec<String> {
+pub(super) fn fill(survey: Vec<String>, (lon, lat, year): (f64, f64, YearCe)) -> Vec<String> {
     let at = (lon, lat, year);
     let mut labels: Vec<String> = Vec::new();
     for label in survey.into_iter().filter(|l| !dropped(l, at)) {
@@ -452,20 +528,20 @@ pub(super) fn fill(survey: Vec<String>, (lon, lat, year): (f64, f64, f64)) -> Ve
 
 /// The state of the day where the survey names none, or only the power
 /// above a colony.
-pub(super) fn blank((lon, lat, year): (f64, f64, f64)) -> Option<&'static str> {
+pub(super) fn blank((lon, lat, year): (f64, f64, YearCe)) -> Option<&'static str> {
     BLANKS
         .iter()
         .find(|(_, area, from, until)| *from <= year && year < *until && area.covers(lon, lat))
         .map(|(name, ..)| *name)
 }
 
-fn dropped(label: &str, (lon, lat, year): (f64, f64, f64)) -> bool {
+fn dropped(label: &str, (lon, lat, year): (f64, f64, YearCe)) -> bool {
     DROPPED.iter().any(|(name, area, from, until)| {
         *name == label && *from <= year && year < *until && area.covers(lon, lat)
     })
 }
 
-fn renamed(label: String, (lon, lat, year): (f64, f64, f64)) -> String {
+fn renamed(label: String, (lon, lat, year): (f64, f64, YearCe)) -> String {
     RENAMED
         .iter()
         .find(|(from, _, area, start, end)| {
@@ -476,11 +552,11 @@ fn renamed(label: String, (lon, lat, year): (f64, f64, f64)) -> String {
 
 /// The survey names Ethiopia's records by their years ("Ethiopia
 /// (1962-1991)"); they read by the government of the day.
-fn ethiopia(label: String, year: f64) -> String {
+fn ethiopia(label: String, year: YearCe) -> String {
     if !label.starts_with("Ethiopia (") {
         return label;
     }
-    const ERAS: [(f64, &str); 5] = [
+    const ERAS: [(YearCe, &str); 5] = [
         (date(1974, 9, 12), "Ethiopian Empire"),
         (
             date(1987, 9, 10),
@@ -491,7 +567,7 @@ fn ethiopia(label: String, year: f64) -> String {
             "People's Democratic Republic of Ethiopia",
         ),
         (date(1995, 8, 21), "Transitional Government of Ethiopia"),
-        (f64::INFINITY, "Ethiopia"),
+        (YearCe::INFINITY, "Ethiopia"),
     ];
     ERAS.iter()
         .find(|(until, _)| year < *until)
@@ -500,7 +576,7 @@ fn ethiopia(label: String, year: f64) -> String {
 
 /// The country the survey leaves out under its provinces, unless a label
 /// already names it or a land inside it still read its own state.
-fn country(labels: &[String], (lon, lat, year): (f64, f64, f64)) -> Option<&'static str> {
+fn country(labels: &[String], (lon, lat, year): (f64, f64, YearCe)) -> Option<&'static str> {
     let (names, ..) = COUNTRIES.iter().find(|(names, area, own)| {
         area.covers(lon, lat)
             && names.first().is_some_and(|(from, _)| *from <= year)
@@ -518,7 +594,7 @@ fn country(labels: &[String], (lon, lat, year): (f64, f64, f64)) -> Option<&'sta
         .map(|(_, n)| *n)
 }
 
-fn claimed((lon, lat, year): (f64, f64, f64)) -> bool {
+fn claimed((lon, lat, year): (f64, f64, YearCe)) -> bool {
     SPANISH_CLAIMS
         .iter()
         .any(|(area, from, until)| *from <= year && year < *until && area.covers(lon, lat))
@@ -593,27 +669,31 @@ const ETHIOPIA: &[&str] = &[
 ];
 
 /// A held land's own names, each from a year.
-type Names = &'static [(f64, &'static str)];
+type Names = &'static [(YearCe, &'static str)];
 
 /// Lands held against their people that read by their own name in place
 /// of the holding state's: the colony-table name, its own names, and the
 /// survey's names for the holding state, which the occupation replaces
 /// there.
 const HELD: &[(&str, Names, &[&str])] = &[
-    ("Ceuta", &[(0., "Ceuta")], &[]),
-    ("Melilla", &[(0., "Melilla")], &[]),
+    ("Ceuta", &[(YearCe(0.), "Ceuta")], &[]),
+    ("Melilla", &[(YearCe(0.), "Melilla")], &[]),
     (
         "Cabinda",
-        &[(0., "Cabinda")],
+        &[(YearCe(0.), "Cabinda")],
         &["Angola", "People's Republic of Angola"],
     ),
-    ("Ogaden", &[(0., "Ogaden")], ETHIOPIA),
-    ("Oromia", &[(0., "Oromia")], ETHIOPIA),
-    ("Eritrea", &[(0., "Eritrea")], ETHIOPIA),
-    ("Azawad", &[(0., "Azawad")], &["Mali", "Republic of Mali"]),
+    ("Ogaden", &[(YearCe(0.), "Ogaden")], ETHIOPIA),
+    ("Oromia", &[(YearCe(0.), "Oromia")], ETHIOPIA),
+    ("Eritrea", &[(YearCe(0.), "Eritrea")], ETHIOPIA),
+    (
+        "Azawad",
+        &[(YearCe(0.), "Azawad")],
+        &["Mali", "Republic of Mali"],
+    ),
     (
         "Biafra",
-        &[(0., "Biafra")],
+        &[(YearCe(0.), "Biafra")],
         &[
             "Nigeria",
             "Federal Military Government of Nigeria",
@@ -622,102 +702,105 @@ const HELD: &[(&str, Names, &[&str])] = &[
     ),
     (
         "Casamance",
-        &[(0., "Casamance")],
+        &[(YearCe(0.), "Casamance")],
         &["Senegal", "Republic of Senegal"],
     ),
     (
         "South Sudan",
-        &[(0., "South Sudan")],
+        &[(YearCe(0.), "South Sudan")],
         &["Sudan", "Republic of the Sudan"],
     ),
-    ("Wallmapu", &[(0., "Wallmapu")], CHILE),
+    ("Wallmapu", &[(YearCe(0.), "Wallmapu")], CHILE),
     (
         "Puelmapu",
-        &[(0., "Puelmapu")],
+        &[(YearCe(0.), "Puelmapu")],
         &["Argentina", "Argentine Republic"],
     ),
-    ("Rapa Nui", &[(0., "Rapa Nui")], CHILE),
-    ("Arica", &[(0., "Arica")], TACNA_ARICA),
-    ("Tacna", &[(0., "Tacna")], TACNA_ARICA),
+    ("Rapa Nui", &[(YearCe(0.), "Rapa Nui")], CHILE),
+    ("Arica", &[(YearCe(0.), "Arica")], TACNA_ARICA),
+    ("Tacna", &[(YearCe(0.), "Tacna")], TACNA_ARICA),
     (
         "Mosquitia",
-        &[(0., "Mosquitia")],
+        &[(YearCe(0.), "Mosquitia")],
         &["Nicaragua", "Republic of Nicaragua"],
     ),
     (
         "Honduran Mosquitia",
-        &[(0., "Mosquitia")],
+        &[(YearCe(0.), "Mosquitia")],
         &["Honduras", "Republic of Honduras"],
     ),
     (
         "Guantánamo Bay Naval Base",
         &[
-            (0., "Guantánamo"),
+            (YearCe(0.), "Guantánamo"),
             (date(1903, 12, 10), "Guantánamo Bay Naval Base"),
         ],
         &["Cuba", "Republic of Cuba"],
     ),
     (
         "Panama Canal Zone",
-        &[(0., "Panamá"), (date(1904, 5, 4), "Panama Canal Zone")],
+        &[
+            (YearCe(0.), "Panamá"),
+            (date(1904, 5, 4), "Panama Canal Zone"),
+        ],
         &["Panama", "Republic of Panama", "United States"],
     ),
     (
         "United States Virgin Islands",
         &[
-            (0., "Danish West Indies"),
+            (YearCe(0.), "Danish West Indies"),
             (date(1917, 3, 31), "United States Virgin Islands"),
         ],
         &[],
     ),
     (
         "Greenland",
-        &[(0., "Nunaat")],
+        &[(YearCe(0.), "Nunaat")],
         &["Denmark–Norway", "Denmark", "Danish Realm"],
     ),
     (
         "Dutch Leeward Islands",
         &[
-            (0., "Curaçao"),
-            (1845., "Curaçao and Dependencies"),
-            (1948., "Netherlands Antilles"),
+            (YearCe(0.), "Curaçao"),
+            (YearCe(1845.), "Curaçao and Dependencies"),
+            (YearCe(1948.), "Netherlands Antilles"),
         ],
         &[],
     ),
     (
         "Sint Maarten",
         &[
-            (0., "Sint Maarten"),
-            (1845., "Curaçao and Dependencies"),
-            (1948., "Netherlands Antilles"),
+            (YearCe(0.), "Sint Maarten"),
+            (YearCe(1845.), "Curaçao and Dependencies"),
+            (YearCe(1948.), "Netherlands Antilles"),
         ],
         &[],
     ),
     (
         "Dutch Windward Islands",
         &[
-            (0., "Sint Eustatius and Saba"),
-            (1845., "Curaçao and Dependencies"),
-            (1948., "Netherlands Antilles"),
+            (YearCe(0.), "Sint Eustatius and Saba"),
+            (YearCe(1845.), "Curaçao and Dependencies"),
+            (YearCe(1948.), "Netherlands Antilles"),
         ],
         &[],
     ),
-    ("Bermuda", &[(0., "Bermuda")], &[]),
-    ("Cayman Islands", &[(0., "Cayman Islands")], &[]),
+    ("Bermuda", &[(YearCe(0.), "Bermuda")], &[]),
+    ("Cayman Islands", &[(YearCe(0.), "Cayman Islands")], &[]),
     (
         "British Virgin Islands",
-        &[(0., "British Virgin Islands")],
+        &[(YearCe(0.), "British Virgin Islands")],
         &[],
     ),
     (
         "Turks and Caicos Islands",
-        &[(0., "Turks and Caicos Islands")],
+        &[(YearCe(0.), "Turks and Caicos Islands")],
         &[],
     ),
-    ("Montserrat", &[(0., "Montserrat")], &[]),
-    ("Anguilla", &[(0., "Anguilla")], &[]),
-    ("Falkland Islands", &[(0., "Falkland Islands")], &[]),
-    ("Saint Helena", &[(0., "Saint Helena")], &[]),
+    ("Montserrat", &[(YearCe(0.), "Montserrat")], &[]),
+    ("Anguilla", &[(YearCe(0.), "Anguilla")], &[]),
+    ("Falkland Islands", &[(YearCe(0.), "Falkland Islands")], &[]),
+    ("Saint Helena", &[(YearCe(0.), "Saint Helena")], &[]),
 ];
 
 const CHILE: &[&str] = &["Chile", "Republic of Chile"];
@@ -734,7 +817,7 @@ pub(super) fn holder(country: &str, label: &str) -> bool {
 }
 
 /// The name one of those lands reads by under its occupation.
-pub(super) fn own_name(country: &str, year: f64) -> Option<&'static str> {
+pub(super) fn own_name(country: &str, year: YearCe) -> Option<&'static str> {
     let (_, names, _) = HELD.iter().find(|(name, ..)| *name == country)?;
     names
         .iter()

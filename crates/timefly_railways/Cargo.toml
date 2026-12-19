@@ -1,0 +1,19 @@
+[package]
+name = "timefly_railways"
+version = "0.1.0"
+edition = "2024"
+
+# Pure railway geometry, tile decoding, bridge/approach fitting, urban beds, cuts,
+# cable-car paths, and train route/model builders. No ECS, no audio, no landmarks or
+# settlement dependencies: the shell's `railways` module spawns meshes and runs traffic.
+[dependencies]
+timefly_core = { path = "../timefly_core" }
+timefly_geom = { path = "../timefly_geom" }
+bevy_asset = "0.20"
+bevy_math = "0.20"
+bevy_mesh = "0.20"
+bevy_transform = { version = "0.20", default-features = false }
+ruzstd = "0.9"
+
+[dev-dependencies]
+timefly_core = { path = "../timefly_core", features = ["test-tables"] }

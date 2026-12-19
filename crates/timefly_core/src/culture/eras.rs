@@ -4,58 +4,59 @@
 //! 2026). See data/culture/political/README.md.
 
 use super::palestine;
+use crate::deep_time::YearCe;
 
 /// One era: from when, and who held the land then. An empty occupier is a
 /// state of the people's own, or a conquest whose state became their own
 /// (the Arab caliphates in Palestine), which ends a run.
-type Era = (f64, &'static str);
+type Era = (YearCe, &'static str);
 
 /// Palestine before the British Mandate ended. Astronomical years: 1 BCE
 /// is zero, so 586 BCE is −585.
 const PALESTINE: &[Era] = &[
-    (-585., "Babylonian"),
-    (-538., "Achaemenid"),
-    (-331., "Macedonian"),
-    (-300., "Ptolemaic"),
-    (-199., "Seleucid"),
+    (YearCe(-585.), "Babylonian"),
+    (YearCe(-538.), "Achaemenid"),
+    (YearCe(-331.), "Macedonian"),
+    (YearCe(-300.), "Ptolemaic"),
+    (YearCe(-199.), "Seleucid"),
     // The Hasmonean kingdom from Simon Thassi.
-    (-139., ""),
-    (-62., "Roman"),
+    (YearCe(-139.), ""),
+    (YearCe(-62.), "Roman"),
     // The Parthians' client Antigonus, until Herod took Jerusalem.
-    (-39., "Parthian"),
-    (-36., "Roman"),
-    (395., "Byzantine"),
-    (614.4, "Sasanian"),
-    (629., "Byzantine"),
+    (YearCe(-39.), "Parthian"),
+    (YearCe(-36.), "Roman"),
+    (YearCe(395.), "Byzantine"),
+    (YearCe(614.4), "Sasanian"),
+    (YearCe(629.), "Byzantine"),
     // The Arab conquest from Yarmouk: the caliphates, and the Seljuk
     // sultans who ruled in the Abbasid caliph's name, are not occupation.
-    (636.6, ""),
-    (1099.54, "Crusader"),
-    (1187.75, "Ayyubid"),
-    (1260.7, "Mamluk"),
-    (1516.9, "Ottoman"),
-    (1917.85, "British"),
+    (YearCe(636.6), ""),
+    (YearCe(1099.54), "Crusader"),
+    (YearCe(1187.75), "Ayyubid"),
+    (YearCe(1260.7), "Mamluk"),
+    (YearCe(1516.9), "Ottoman"),
+    (YearCe(1917.85), "British"),
 ];
 
 /// The Mandate's end; the lines after it are Palestine's own (palestine.rs).
-const MANDATE_ENDS: f64 = 1948. + 134. / 366.;
+const MANDATE_ENDS: YearCe = YearCe(1948. + 134. / 366.);
 
 /// Malta until independence. The Phoenicians settled among the islanders
 /// from about 700 BCE; the run starts when Carthage ruled them.
 const MALTA: &[Era] = &[
-    (-549., "Carthaginian"),
-    (-217., "Roman"),
-    (535., "Byzantine"),
-    (870.6, "Aghlabid"),
-    (909., "Fatimid"),
-    (1091., "Norman"),
-    (1194.9, "Hohenstaufen"),
-    (1266.15, "Angevin"),
-    (1283.5, "Aragonese"),
-    (1530.2, "Hospitaller"),
-    (1798.45, "French"),
-    (1800.68, "British"),
-    (1964.72, ""),
+    (YearCe(-549.), "Carthaginian"),
+    (YearCe(-217.), "Roman"),
+    (YearCe(535.), "Byzantine"),
+    (YearCe(870.6), "Aghlabid"),
+    (YearCe(909.), "Fatimid"),
+    (YearCe(1091.), "Norman"),
+    (YearCe(1194.9), "Hohenstaufen"),
+    (YearCe(1266.15), "Angevin"),
+    (YearCe(1283.5), "Aragonese"),
+    (YearCe(1530.2), "Hospitaller"),
+    (YearCe(1798.45), "French"),
+    (YearCe(1800.68), "British"),
+    (YearCe(1964.72), ""),
 ];
 
 /// Malta, Gozo and Comino.
@@ -66,7 +67,7 @@ const MALTA_BOX: [f64; 4] = [14.15, 35.78, 14.6, 36.1];
 /// holding states, which the occupation replaces.
 struct Land {
     eras: &'static [Era],
-    until: f64,
+    until: YearCe,
     name: &'static str,
     holders: &'static [&'static str],
 }
@@ -80,7 +81,7 @@ const PALESTINE_LAND: Land = Land {
 
 const MALTA_LAND: Land = Land {
     eras: MALTA,
-    until: f64::INFINITY,
+    until: YearCe::INFINITY,
     name: "Malta",
     holders: &[
         "Carthage",
@@ -99,7 +100,7 @@ const MALTA_LAND: Land = Land {
     ],
 };
 
-fn land(lon: f64, lat: f64, year: f64) -> Option<&'static Land> {
+fn land(lon: f64, lat: f64, year: YearCe) -> Option<&'static Land> {
     let [w, s, e, n] = MALTA_BOX;
     let land = if palestine::area(lon, lat).is_some() {
         &PALESTINE_LAND
@@ -108,14 +109,17 @@ fn land(lon: f64, lat: f64, year: f64) -> Option<&'static Land> {
     } else {
         return None;
     };
-    let first = land.eras.first().map_or(f64::INFINITY, |(from, _)| *from);
+    let first = land
+        .eras
+        .first()
+        .map_or(YearCe::INFINITY, |(from, _)| *from);
     (first <= year && year < land.until).then_some(land)
 }
 
 /// Whether the eras here speak for `year`: the colony table and the empire
 /// borders then stay silent, and the empire borders' own start dates are
 /// not used.
-pub(super) fn covers(lon: f64, lat: f64, year: f64) -> bool {
+pub(super) fn covers(lon: f64, lat: f64, year: YearCe) -> bool {
     land(lon, lat, year).is_some()
 }
 
@@ -139,7 +143,10 @@ fn replaced(label: &str, land: &Land) -> bool {
 /// The line for a land the eras cover: the survey's own names for the
 /// place, then the occupation. A line in an era of the people's own state
 /// stays as the survey has it.
-pub(super) fn with_occupier(labels: Vec<String>, (lon, lat, year): (f64, f64, f64)) -> Vec<String> {
+pub(super) fn with_occupier(
+    labels: Vec<String>,
+    (lon, lat, year): (f64, f64, YearCe),
+) -> Vec<String> {
     let Some(land) = land(lon, lat, year) else {
         return labels;
     };
@@ -164,8 +171,11 @@ pub(super) fn with_occupier(labels: Vec<String>, (lon, lat, year): (f64, f64, f6
 mod tests {
     use super::*;
 
-    fn line(labels: &[&str], at: (f64, f64, f64)) -> Vec<String> {
-        with_occupier(labels.iter().map(|&l| l.to_owned()).collect(), at)
+    fn line(labels: &[&str], (lon, lat, year): (f64, f64, f64)) -> Vec<String> {
+        with_occupier(
+            labels.iter().map(|&l| l.to_owned()).collect(),
+            (lon, lat, YearCe(year)),
+        )
     }
 
     #[test]
@@ -193,7 +203,7 @@ mod tests {
             ["Umayyad Caliphate"]
         );
         // From the Mandate's end palestine.rs writes the line.
-        assert!(!covers(35.23, 31.78, 1950.));
+        assert!(!covers(35.23, 31.78, YearCe(1950.)));
     }
 
     #[test]
@@ -211,6 +221,6 @@ mod tests {
             ["Crown Colony of Malta", "British occupation"]
         );
         assert_eq!(line(&["Malta"], valletta(1991.)), ["Malta"]);
-        assert!(!covers(14.51, 35.9, -700.));
+        assert!(!covers(14.51, 35.9, YearCe(-700.)));
     }
 }

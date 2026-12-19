@@ -236,6 +236,7 @@ pub struct Link {
     in_flight: HashMap<u32, RegionWork>,
     passes: HashMap<u32, PassWork>,
     awaiting: HashMap<u32, Option<EraBack>>,
+    events: Vec<super::RegionWorkerEvent>,
 }
 
 impl Link {
@@ -256,6 +257,7 @@ impl Link {
             in_flight: HashMap::new(),
             passes: HashMap::new(),
             awaiting: HashMap::new(),
+            events: Vec::new(),
         }
     }
 
@@ -296,7 +298,8 @@ impl Link {
             let bytes = match incoming {
                 Incoming::Message(bytes) => bytes,
                 Incoming::Broken(why) => {
-                    warn!(error = %why, "region worker broke: regions go back to the main thread");
+                    self.events
+                        .push(super::RegionWorkerEvent::Broke { error: why.clone() });
                     self.retire(why);
                     return;
                 }
@@ -319,7 +322,7 @@ impl Link {
     fn take_reply(&mut self, reply: FromWorker) -> Result<(), String> {
         match reply {
             FromWorker::Ready => {
-                info!("region worker ready");
+                self.events.push(super::RegionWorkerEvent::Ready);
                 if self.health == Health::Starting {
                     self.health = Health::Ready;
                     self.waiting_since = None;
@@ -327,7 +330,8 @@ impl Link {
                 Ok(())
             }
             FromWorker::SetupFailed(why) => {
-                warn!(error = %why, "region worker setup failed");
+                self.events
+                    .push(super::RegionWorkerEvent::SetupFailed { error: why.clone() });
                 Err(why)
             }
             FromWorker::PassDone {
@@ -351,15 +355,14 @@ impl Link {
                 peak,
                 after,
             } => {
-                info!(
-                    mib = bytes >> 20,
-                    live_mib = live >> 20,
-                    peak_mib = peak >> 20,
+                self.events.push(super::RegionWorkerEvent::Memory {
+                    mib: bytes >> 20,
+                    live_mib: live >> 20,
+                    peak_mib: peak >> 20,
                     after,
-                    grids = self.keys.len(),
-                    eras = usize::from(self.pass.is_some()),
-                    "region worker memory"
-                );
+                    grids: self.keys.len(),
+                    eras: usize::from(self.pass.is_some()),
+                });
                 self.memory = self.memory.max(bytes);
                 Ok(())
             }
@@ -386,14 +389,16 @@ impl Link {
         }
         self.waiting_since = None;
         match &error {
-            None => info!(
-                age_years = age.0,
-                worker_ms = format!("{ms:.0}"),
-                for_the_page = era.is_some(),
-                "region worker ran the era's pass"
-            ),
+            None => self.events.push(super::RegionWorkerEvent::PassDone {
+                age,
+                worker_ms: ms,
+                for_the_page: era.is_some(),
+            }),
             Some(e) => {
-                warn!(age_years = age.0, error = %e, "region worker pass failed");
+                self.events.push(super::RegionWorkerEvent::PassFailed {
+                    age,
+                    error: e.clone(),
+                });
             }
         }
         if let Some(slot) = self.awaiting.get_mut(&id) {
@@ -457,10 +462,8 @@ impl Link {
         let id = request.id;
         self.awaiting.insert(id, None);
         self.send_pass(request, p.lattice().0.n, seq, put);
-        info!(
-            age_years = p.age.0,
-            id, "region worker runs the era's pass for the page"
-        );
+        self.events
+            .push(super::RegionWorkerEvent::PassStartedForPage { age: p.age, id });
         Some(id)
     }
 
@@ -684,7 +687,8 @@ impl Link {
         let since = *self.waiting_since.get_or_insert(now_s);
         if crate::grid_load::load_timed_out(since, now_s, None) {
             let stage = if starting { "setup" } else { "generation" };
-            warn!(stage, "region worker timed out, falling back to the page");
+            self.events
+                .push(super::RegionWorkerEvent::TimedOut { stage });
             self.retire(format!("worker {stage} timed out"));
         }
     }
@@ -766,11 +770,28 @@ pub fn forget_era(id: u32) {
     });
 }
 
+/// Drains buffered worker domain events into Bevy messages so they log through
+/// [`RegionWorkerEvent::log`].
+pub(crate) fn drain_worker_events(mut events: MessageWriter<super::RegionWorkerEvent>) {
+    let drained = LINK.with_borrow_mut(|l| {
+        l.as_mut()
+            .map(|link| std::mem::take(&mut link.events))
+            .unwrap_or_default()
+    });
+    if !drained.is_empty() {
+        events.write_batch(drained);
+    }
+}
+
 /// Passes start on a page request or when a region needs a missing replica.
 /// A sliced fallback on the page must not spawn another speculative copy.
 #[cfg(target_arch = "wasm32")]
-pub(crate) fn pump_worker(clock: Res<crate::clock::LoadClock>) {
+pub(crate) fn pump_worker(
+    clock: Res<crate::clock::LoadClock>,
+    events: MessageWriter<super::RegionWorkerEvent>,
+) {
     tick(clock.elapsed_s);
+    drain_worker_events(events);
 }
 
 /// Where regions are made this launch, for bench reports.
@@ -886,6 +907,7 @@ pub(crate) fn start_worker(
     choice: Option<Res<WorkerChoice>>,
     globe: Option<Res<crate::data::GlobeData>>,
     plates: Option<Res<crate::data::PlateFiles>>,
+    mut events: MessageWriter<super::RegionWorkerEvent>,
     mut done: Local<bool>,
 ) {
     if *done {
@@ -910,14 +932,19 @@ pub(crate) fn start_worker(
         } else {
             "phone or tablet: ?worker=1 to use the worker"
         });
-        info!(?choice, mobile, "regions are made on the main thread");
+        events.write(super::RegionWorkerEvent::MainThreadOnly {
+            choice: format!("{choice:?}"),
+            mobile,
+        });
         return;
     }
     let mut port = match web::WebPort::start() {
         Ok(port) => port,
         Err(e) => {
             set_why_not("the worker could not start");
-            warn!(error = %e, "region worker could not start");
+            events.write(super::RegionWorkerEvent::CouldNotStart {
+                error: e.to_string(),
+            });
             return;
         }
     };
@@ -936,11 +963,10 @@ pub(crate) fn start_worker(
         &plates.rotations,
         std::iter::empty(),
     );
-    info!(
+    events.write(super::RegionWorkerEvent::Starting {
         table_bytes,
-        setup_bytes = setup.len(),
-        "region worker starting"
-    );
+        setup_bytes: setup.len(),
+    });
     install(Link::new(Box::new(port), setup));
 }
 
@@ -997,16 +1023,25 @@ impl WorkerRun {
                 if let Some(year) = made.run.city_footprints_year {
                     debug!(year, "city footprints decoded");
                 }
-                info!(
-                    worker_ms = format!("{:.0}", made.worker_ms),
-                    wall_ms = format!("{decoded_ms:.0}"),
-                    prep_ms = format!("{:.0}", made.run.prep_ms),
-                    "region generated in the worker"
-                );
+                let event = super::RegionWorkerEvent::RegionGenerated {
+                    worker_ms: made.worker_ms,
+                    wall_ms: decoded_ms,
+                    prep_ms: made.run.prep_ms,
+                };
+                LINK.with_borrow_mut(|l| {
+                    if let Some(l) = l.as_mut() {
+                        l.events.push(event);
+                    }
+                });
                 WorkerPoll::Done(Box::new((made.run.grid, made.run.times)))
             }
             Err(why) => {
-                warn!(error = %why, "region worker gave a region back: making it on the main thread");
+                let event = super::RegionWorkerEvent::RegionFallback { error: why };
+                LINK.with_borrow_mut(|l| {
+                    if let Some(l) = l.as_mut() {
+                        l.events.push(event);
+                    }
+                });
                 WorkerPoll::Fallback(Box::new(inputs), self.probe)
             }
         }

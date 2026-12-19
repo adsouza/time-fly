@@ -91,15 +91,17 @@ pub(crate) fn land_at(lat: f64, lon: f64) -> bool {
     land_metres(lat, lon, TODAY_CE) > 0.0
 }
 
+use crate::deep_time::CalendarYear;
+
 /// The year (CE) of today's shore: every piece of made land made.
-pub const TODAY_CE: f64 = crate::deep_time::PRESENT_YEAR_CE as f64;
+pub const TODAY_CE: CalendarYear = CalendarYear::PRESENT;
 
 /// The survey's land function in metres, positive on land: the coast mask's east-west
 /// distance ([`land_units`]), and a harbour's distance to OpenStreetMap's shore where a harbour
 /// box holds the point ([`harbours::shore_m`]) over an island box's ([`islands::shore_m`]),
-/// each blended across its box's edge; in `year_ce`,
+/// each blended across its box's edge; in `year`,
 /// no more than minus the distance into made land not yet made ([`super::made_land`]).
-fn land_metres(lat: f64, lon: f64, year_ce: f64) -> f64 {
+fn land_metres(lat: f64, lon: f64, year: CalendarYear) -> f64 {
     let coarse = land_units(lat, lon) * (1852.0 / LON_UNITS) * lat.to_radians().cos().max(0.01);
     let blend = |under: f64, over: Option<(f64, f64)>| match over {
         Some((fine, weight)) => under + (fine - under) * weight,
@@ -111,30 +113,30 @@ fn land_metres(lat: f64, lon: f64, year_ce: f64) -> f64 {
         blend(coarse, islands::shore_m(lat, lon)),
         harbours::shore_m(lat, lon),
     );
-    unmade(today, lat, lon, year_ce)
+    unmade(today, lat, lon, year)
 }
 
-/// The land function `land` at a point, in `year_ce`: no more than minus the distance into
+/// The land function `land` at a point, in `year`: no more than minus the distance into
 /// made land not yet made there, and no less than the distance into water not yet dug.
-fn unmade(land: f64, lat: f64, lon: f64, year_ce: f64) -> f64 {
-    if year_ce >= TODAY_CE {
+fn unmade(land: f64, lat: f64, lon: f64, year: CalendarYear) -> f64 {
+    if year >= TODAY_CE {
         return land;
     }
     let pieces = super::made_land::shipped();
-    let land = match super::made_land::unmade_m(pieces, lat, lon, year_ce) {
+    let land = match super::made_land::unmade_m(pieces, lat, lon, year) {
         Some(inside) => land.min(-inside),
         None => land,
     };
-    match super::made_land::undug_m(pieces, lat, lon, year_ce) {
+    match super::made_land::undug_m(pieces, lat, lon, year) {
         Some(inside) => land.max(inside),
         None => land,
     }
 }
 
 /// The survey's land function at `dir` in metres, positive on land ([`land_metres`]).
-fn land_m(dir: DVec3, year_ce: f64) -> f64 {
+fn land_m(dir: DVec3, year: CalendarYear) -> f64 {
     let (lat, lon) = geo_to_latlon(render_to_geo(RenderDir(dir)));
-    land_metres(lat, lon, year_ce)
+    land_metres(lat, lon, year)
 }
 
 /// Fine shores for harbours and straits (`data/hydrology/harbours.bin`, baked from
@@ -636,9 +638,9 @@ const MARGIN_STEP_M: f64 = 50.0;
 /// function divided by its gradient, so a distance to the line wherever the line is straight
 /// over a step, whichever way it runs (the function itself measures east-west, and between
 /// scanlines a coast running east-west reads a few times its distance). `None` farther off.
-pub fn surveyed_coast(dir: RenderDir, reach_m: f64, year_ce: f64) -> Option<SurveyedCoast> {
+pub fn surveyed_coast(dir: RenderDir, reach_m: f64, year: CalendarYear) -> Option<SurveyedCoast> {
     let p = dir.0.normalize();
-    let f = land_m(p, year_ce);
+    let f = land_m(p, year);
     // The function rises at most about five times faster than the distance (a coast running
     // east-west between scanlines a minute apart, its crossings clamped to four units).
     if f.abs() > 6.0 * reach_m {
@@ -646,7 +648,7 @@ pub fn surveyed_coast(dir: RenderDir, reach_m: f64, year_ce: f64) -> Option<Surv
     }
     let (north, east) = crate::region::frame::RegionFrame { center: dir }.north_east();
     let step = MARGIN_STEP_M / crate::region::frame::EARTH_RADIUS_M;
-    let at = |t: DVec3| land_m((p + t * step).normalize(), year_ce);
+    let at = |t: DVec3| land_m((p + t * step).normalize(), year);
     let gradient = DVec2::new(at(east) - f, at(north) - f) / MARGIN_STEP_M;
     let g = gradient.length();
     if g < 1e-3 {
@@ -663,10 +665,10 @@ pub fn surveyed_coast(dir: RenderDir, reach_m: f64, year_ce: f64) -> Option<Surv
     })
 }
 
-/// Whether the survey (Natural Earth's land) holds water at `dir` in `year_ce`.
-pub fn surveyed_water(dir: RenderDir, year_ce: f64) -> bool {
+/// Whether the survey (Natural Earth's land) holds water at `dir` in `year`.
+pub fn surveyed_water(dir: RenderDir, year: CalendarYear) -> bool {
     let (lat, lon) = geo_to_latlon(render_to_geo(dir));
-    land_metres(lat, lon, year_ce) <= 0.0
+    land_metres(lat, lon, year) <= 0.0
 }
 
 /// How deep surveyed water stands where the one-arcminute DEM reads it as ground. A channel
@@ -692,32 +694,31 @@ pub(crate) const HARBOUR_CHANNEL_GROUND_M: f64 = 80.0;
 /// Whether a harbour box's shore ([`harbours`]) holds water at `dir`, with the box's weight past
 /// a half (inside its edge band's middle), at least the box's river mouth depth from its shore
 /// ([`harbours::river_mouth_m`]): where a region's rivers end (the river builder's
-/// `end_in_harbours`), in `year_ce`.
-pub fn harbour_water(dir: RenderDir, year_ce: f64) -> bool {
+/// `end_in_harbours`), in `year`.
+pub fn harbour_water(dir: RenderDir, year: CalendarYear) -> bool {
     let (lat, lon) = geo_to_latlon(render_to_geo(dir));
     harbours::shore_m(lat, lon).is_some_and(|(fine, weight)| {
-        weight > 0.5 && unmade(fine, lat, lon, year_ce) < -harbours::river_mouth_m(lat, lon)
+        weight > 0.5 && unmade(fine, lat, lon, year) < -harbours::river_mouth_m(lat, lon)
     })
 }
 
 /// Whether a delta's island box (one with a [`islands::river_mouth_m`]) holds water at `dir`,
 /// with the box's weight past a half, at least that depth from its shore, where no harbour box
 /// holds the point: where a region's rivers end too (the river builder's `end_in_harbours`), in
-/// `year_ce`.
+/// `year`.
 ///
 /// OpenStreetMap draws the Indus's last 30 km as tidal water between the mangrove islands, a
 /// channel a kilometre wide that bends where it bends; the pass's course, from lattice nodes
 /// 10 km apart, ran on beside it and across its bends as a second river over the land (the
 /// owner's bug shots at the Indus mouth, 2026-12-15).
-pub fn delta_water(dir: RenderDir, year_ce: f64) -> bool {
+pub fn delta_water(dir: RenderDir, year: CalendarYear) -> bool {
     let (lat, lon) = geo_to_latlon(render_to_geo(dir));
     let Some(mouth_m) = islands::river_mouth_m(lat, lon) else {
         return false;
     };
     harbours::shore_m(lat, lon).is_none()
-        && islands::shore_m(lat, lon).is_some_and(|(fine, weight)| {
-            weight > 0.5 && unmade(fine, lat, lon, year_ce) < -mouth_m
-        })
+        && islands::shore_m(lat, lon)
+            .is_some_and(|(fine, weight)| weight > 0.5 && unmade(fine, lat, lon, year) < -mouth_m)
 }
 
 /// Whether a harbour box's land texel at `dir` joins harbour water that would otherwise meet
@@ -733,18 +734,18 @@ pub fn delta_water(dir: RenderDir, year_ce: f64) -> bool {
 /// read the same four points, so they agree on which one it is.
 pub fn harbour_bridge(
     dir: RenderDir,
-    year_ce: f64,
+    year: CalendarYear,
     neighbour: impl Fn(i32, i32) -> RenderDir,
 ) -> bool {
     let (lat, lon) = geo_to_latlon(render_to_geo(dir));
     if !harbours::shore_m(lat, lon).is_some_and(|(_, weight)| weight > 0.5) {
         return false;
     }
-    let here = land_metres(lat, lon, year_ce);
+    let here = land_metres(lat, lon, year);
     if here <= 0.0 {
         return false;
     }
-    let land = |dx: i32, dz: i32| land_m(neighbour(dx, dz).0, year_ce);
+    let land = |dx: i32, dz: i32| land_m(neighbour(dx, dz).0, year);
     // East, south, west, north: each with the next is a corner's two sides.
     const SIDES: [(i32, i32); 4] = [(1, 0), (0, 1), (-1, 0), (0, -1)];
     let wet = SIDES.map(|(dx, dz)| land(dx, dz) <= 0.0);
@@ -776,14 +777,14 @@ pub(crate) const SURVEYED_LAND_RISE_M: f64 = 1.0;
 /// Reconcile a surveyed coastline with DEM sign. Preserve flooding where relative sea
 /// level has risen by more than [`SURVEYED_LAND_RISE_M`], and exposed shelves where it has
 /// fallen since the survey by more than [`SURVEYED_WATER_DEPTH_M`]. The survey's shore is the
-/// one of `year_ce` ([`surveyed_water`]).
+/// one of `year` ([`surveyed_water`]).
 pub fn water(
     dir: RenderDir,
-    year_ce: f64,
+    year: CalendarYear,
     below: bool,
     shift: impl FnOnce() -> Option<f64>,
 ) -> Option<bool> {
-    water_if(surveyed_water(dir, year_ce), below, shift)
+    water_if(surveyed_water(dir, year), below, shift)
 }
 
 /// [`water`] where the survey holds water if `surveyed`.
@@ -941,8 +942,8 @@ mod harbour_tests {
     #[test]
     fn saadiyat_guggenheim_headland_joins_the_island_after_reclamation() {
         let lon = 54.39896;
-        assert!(land_metres(24.54018, lon, 1991.0) < 0.0);
-        assert!(land_metres(24.5375, lon, 1991.0) > 0.0);
+        assert!(land_metres(24.54018, lon, CalendarYear(1991)) < 0.0);
+        assert!(land_metres(24.5375, lon, CalendarYear(1991)) > 0.0);
         // Walk south from the museum onto Saadiyat.
         for i in 0..=14 {
             let lat = 24.54018 - f64::from(i) * 0.0002;
@@ -960,34 +961,34 @@ mod harbour_tests {
     /// Park City river until 1976.
     #[test]
     fn lower_manhattan_stands_on_its_old_shore_before_the_fill() {
-        let water = |lat: f64, lon: f64, year: f64| {
+        let water = |lat: f64, lon: f64, year: CalendarYear| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
         };
         // Along 74.006° W: Pearl Street at 40.7071° N, Water 40.7062, Front 40.7054, South
         // 40.7043 (today's shore).
         let (pearl_to_water, front_to_south, inland) = (40.7066, 40.7049, 40.7080);
         let lon = -74.006;
-        for year in [1526.0, 1700.0] {
+        for year in [CalendarYear(1526), CalendarYear(1700)] {
             assert!(water(pearl_to_water, lon, year), "{year}");
             assert!(!water(inland, lon, year), "{year}");
         }
-        assert!(!water(pearl_to_water, lon, 1776.0));
-        assert!(water(front_to_south, lon, 1776.0));
-        for year in [1929.0, TODAY_CE] {
+        assert!(!water(pearl_to_water, lon, CalendarYear(1776)));
+        assert!(water(front_to_south, lon, CalendarYear(1776)));
+        for year in [CalendarYear(1929), TODAY_CE] {
             assert!(!water(front_to_south, lon, year), "{year}");
             assert!(!water(pearl_to_water, lon, year), "{year}");
         }
         // Along 40.7095° N: Greenwich Street at 74.0130° W, West Street 74.0154; Battery Park
         // City out to today's shore.
         let (greenwich_to_west, battery_park_city) = (-74.0142, -74.0165);
-        assert!(water(40.7095, greenwich_to_west, 1776.0));
-        assert!(!water(40.7095, greenwich_to_west, 1929.0));
-        assert!(water(40.7095, battery_park_city, 1929.0));
-        for year in [1991.0, TODAY_CE] {
+        assert!(water(40.7095, greenwich_to_west, CalendarYear(1776)));
+        assert!(!water(40.7095, greenwich_to_west, CalendarYear(1929)));
+        assert!(water(40.7095, battery_park_city, CalendarYear(1929)));
+        for year in [CalendarYear(1991), TODAY_CE] {
             assert!(!water(40.7095, battery_park_city, year), "{year}");
         }
         // The far bank never floods: Brooklyn Heights in 1526.
-        assert!(!water(40.6990, -73.9950, 1526.0));
+        assert!(!water(40.6990, -73.9950, CalendarYear(1526)));
     }
 
     #[test]
@@ -1019,15 +1020,12 @@ mod harbour_tests {
     #[test]
     fn the_rotterdam_shipping_cuts_open_before_their_barriers() {
         for (lat, lon, year) in [
-            (51.968, 4.1368, 1872.0),
-            (51.9557, 4.1465, 1964.0),
-            (51.8661, 4.3094, 1968.0),
+            (51.968, 4.1368, CalendarYear(1872)),
+            (51.9557, 4.1465, CalendarYear(1964)),
+            (51.8661, 4.3094, CalendarYear(1968)),
         ] {
             let at = geo_to_render(latlon_to_geo(lat, lon));
-            assert!(
-                !surveyed_water(at, year - 1.0),
-                "{lat}, {lon} before {year}"
-            );
+            assert!(!surveyed_water(at, year - 1), "{lat}, {lon} before {year}");
             assert!(surveyed_water(at, year), "{lat}, {lon} in {year}");
         }
     }
@@ -1037,21 +1035,21 @@ mod harbour_tests {
     /// Flevoland in 1968; Urk and Schokland, islands until then, and the old shore stay land.
     #[test]
     fn the_zuiderzee_polders_are_sea_until_they_fell_dry() {
-        let water = |lat: f64, lon: f64, year: f64| {
+        let water = |lat: f64, lon: f64, year: CalendarYear| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
         };
         let polders = [
-            ("Wieringerwerf", 52.85, 5.03, 1930.0),
-            ("Emmeloord", 52.71, 5.75, 1942.0),
-            ("Dronten", 52.525, 5.72, 1957.0),
-            ("Lelystad", 52.51, 5.47, 1957.0),
-            ("Almere", 52.37, 5.22, 1968.0),
+            ("Wieringerwerf", 52.85, 5.03, CalendarYear(1930)),
+            ("Emmeloord", 52.71, 5.75, CalendarYear(1942)),
+            ("Dronten", 52.525, 5.72, CalendarYear(1957)),
+            ("Lelystad", 52.51, 5.47, CalendarYear(1957)),
+            ("Almere", 52.37, 5.22, CalendarYear(1968)),
         ];
         for (town, lat, lon, dry) in polders {
-            for year in [1526.0, 1929.0, dry - 1.0] {
+            for year in [CalendarYear(1526), CalendarYear(1929), dry - 1] {
                 assert!(water(lat, lon, year), "{town} in {year}");
             }
-            for year in [dry, 1991.0, TODAY_CE] {
+            for year in [dry, CalendarYear(1991), TODAY_CE] {
                 assert!(!water(lat, lon, year), "{town} in {year}");
             }
         }
@@ -1066,11 +1064,14 @@ mod harbour_tests {
             ("Harderwijk", 52.35, 5.62),
         ];
         for (town, lat, lon) in old_land {
-            assert!(!water(lat, lon, 1929.0), "{town}");
+            assert!(!water(lat, lon, CalendarYear(1929)), "{town}");
         }
         // The Zuiderzee either side of Schokland, a hole in the Noordoostpolder.
         for (lat, lon) in [(52.6385, 5.7640), (52.6385, 5.7880)] {
-            assert!(water(lat, lon, 1929.0), "beside Schokland at {lat}, {lon}");
+            assert!(
+                water(lat, lon, CalendarYear(1929)),
+                "beside Schokland at {lat}, {lon}"
+            );
         }
         // The IJsselmeer and the Markermeer are water at every stop (OpenStreetMap's lakes in
         // the `ijsselmeer` harbour box); their dikes and islands are sea before they were built.
@@ -1078,16 +1079,21 @@ mod harbour_tests {
             ("the IJsselmeer", 52.80, 5.30),
             ("the Markermeer", 52.55, 5.25),
         ] {
-            for year in [1526.0, 1929.0, 1991.0, TODAY_CE] {
+            for year in [
+                CalendarYear(1526),
+                CalendarYear(1929),
+                CalendarYear(1991),
+                TODAY_CE,
+            ] {
                 assert!(water(lat, lon, year), "{lake} in {year}");
             }
         }
         for (work, lat, lon, built) in [
-            ("the Afsluitdijk", 53.0039, 5.1744, 1932.0),
-            ("the Houtribdijk", 52.6200, 5.4289, 1975.0),
-            ("the Marker Wadden", 52.5783, 5.3944, 2018.0),
+            ("the Afsluitdijk", 53.0039, 5.1744, CalendarYear(1932)),
+            ("the Houtribdijk", 52.6200, 5.4289, CalendarYear(1975)),
+            ("the Marker Wadden", 52.5783, 5.3944, CalendarYear(2018)),
         ] {
-            assert!(water(lat, lon, built - 1.0), "{work} before {built}");
+            assert!(water(lat, lon, built - 1), "{work} before {built}");
             assert!(!water(lat, lon, TODAY_CE), "{work} today");
         }
     }
@@ -1127,7 +1133,7 @@ mod harbour_tests {
 
     #[test]
     fn carthage_stays_on_the_peninsula_above_the_gulf_of_tunis() {
-        for year in [-230.0, 250.0, TODAY_CE] {
+        for year in [CalendarYear(-230), CalendarYear(250), TODAY_CE] {
             for (site, lat, lon) in [
                 ("Byrsa", 36.853056, 10.323056),
                 ("Punic workshops", 36.85225, 10.3242),
@@ -1166,49 +1172,64 @@ mod harbour_tests {
     /// Bluewaters Island (2018).
     #[test]
     fn dubais_islands_are_sea_before_they_were_built() {
-        let water = |lat: f64, lon: f64, year: f64| {
+        let water = |lat: f64, lon: f64, year: CalendarYear| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
         };
         for (island, lat, lon, built) in [
-            ("the Palm Jumeirah's trunk", 25.110, 55.140, 2006.0),
-            ("a Palm Jumeirah frond", 25.1256, 55.1239, 2006.0),
-            ("the Palm Jebel Ali", 24.9922, 54.9978, 2008.0),
-            ("an island of The World", 25.2111, 55.1350, 2008.0),
-            ("Bluewaters Island", 25.0806, 55.1222, 2018.0),
-            ("a Deira Island", 25.3300, 55.3150, 2015.0),
+            (
+                "the Palm Jumeirah's trunk",
+                25.110,
+                55.140,
+                CalendarYear(2006),
+            ),
+            (
+                "a Palm Jumeirah frond",
+                25.1256,
+                55.1239,
+                CalendarYear(2006),
+            ),
+            ("the Palm Jebel Ali", 24.9922, 54.9978, CalendarYear(2008)),
+            (
+                "an island of The World",
+                25.2111,
+                55.1350,
+                CalendarYear(2008),
+            ),
+            ("Bluewaters Island", 25.0806, 55.1222, CalendarYear(2018)),
+            ("a Deira Island", 25.3300, 55.3150, CalendarYear(2015)),
         ] {
-            for year in [1929.0, 1991.0, built - 1.0] {
+            for year in [CalendarYear(1929), CalendarYear(1991), built - 1] {
                 assert!(water(lat, lon, year), "{island} in {year}");
             }
             assert!(!water(lat, lon, TODAY_CE), "{island} today");
         }
         // The beach behind them stays land: Jumeirah at Umm Suqeim, Jebel Ali.
-        assert!(!water(25.150, 55.205, 1929.0));
-        assert!(!water(24.975, 55.060, 1929.0));
+        assert!(!water(25.150, 55.205, CalendarYear(1929)));
+        assert!(!water(24.975, 55.060, CalendarYear(1929)));
         // Deira behind the Deira Islands, across the channel.
-        assert!(!water(25.2800, 55.3200, 1929.0));
+        assert!(!water(25.2800, 55.3200, CalendarYear(1929)));
     }
 
     /// Dubai Creek's dug reaches are ground before they were dug ([`super::super::made_land`]'s
     /// dug pieces): the Business Bay reach (2007) and the Water Canal on to the sea (2016).
     #[test]
     fn dubais_dug_creek_is_ground_before_it_was_dug() {
-        let water = |lat: f64, lon: f64, year: f64| {
+        let water = |lat: f64, lon: f64, year: CalendarYear| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
         };
         for (reach, lat, lon, dug) in [
-            ("the Water Canal", 25.1930, 55.2413, 2016.0),
-            ("Business Bay", 25.1835, 55.2751, 2007.0),
+            ("the Water Canal", 25.1930, 55.2413, CalendarYear(2016)),
+            ("Business Bay", 25.1835, 55.2751, CalendarYear(2007)),
         ] {
             assert!(water(lat, lon, TODAY_CE), "{reach} today");
-            for year in [1929.0, 1991.0, dug - 1.0] {
+            for year in [CalendarYear(1929), CalendarYear(1991), dug - 1] {
                 assert!(!water(lat, lon, year), "{reach} in {year}");
             }
         }
         // Business Bay was water before the Water Canal was dug on from it; the creek at
         // Ras Al Khor was always water.
-        assert!(water(25.1835, 55.2751, 2010.0));
-        assert!(water(25.2050, 55.3400, 1929.0));
+        assert!(water(25.1835, 55.2751, CalendarYear(2010)));
+        assert!(water(25.2050, 55.3400, CalendarYear(1929)));
     }
 
     /// Boston's filled land is water before it was filled ([`super::super::made_land`]): the
@@ -1217,7 +1238,7 @@ mod harbour_tests {
     /// itself stay land.
     #[test]
     fn bostons_filled_land_is_water_before_it_was_filled() {
-        let water = |lat: f64, lon: f64, year: f64| {
+        let water = |lat: f64, lon: f64, year: CalendarYear| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
         };
         for (place, lat, lon, filled) in [
@@ -1232,8 +1253,11 @@ mod harbour_tests {
             ("the Seaport", 42.3480, -71.0400, 1915.0),
             ("Logan Airport", 42.3650, -71.0100, 1970.0),
         ] {
-            assert!(water(lat, lon, 1776.0), "{place} in 1776");
-            assert!(water(lat, lon, filled - 1.0), "{place} before {filled}");
+            assert!(water(lat, lon, CalendarYear(1776)), "{place} in 1776");
+            assert!(
+                water(lat, lon, CalendarYear(filled as i32 - 1)),
+                "{place} before {filled}"
+            );
             assert!(!water(lat, lon, TODAY_CE), "{place} today");
         }
         for (place, lat, lon) in [
@@ -1244,7 +1268,7 @@ mod harbour_tests {
             ("the Neck at Dover Street", 42.3449, -71.0654),
             ("Dorchester Heights", 42.3330, -71.0450),
         ] {
-            assert!(!water(lat, lon, 1776.0), "{place} in 1776");
+            assert!(!water(lat, lon, CalendarYear(1776)), "{place} in 1776");
         }
     }
 
@@ -1253,7 +1277,7 @@ mod harbour_tests {
     /// platform (1998); Tsim Sha Tsui and Kowloon City stay land.
     #[test]
     fn hong_kongs_newer_fill_is_sea_before_it_was_made() {
-        let water = |lat: f64, lon: f64, year: f64| {
+        let water = |lat: f64, lon: f64, year: CalendarYear| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
         };
         for (place, lat, lon, made) in [
@@ -1261,21 +1285,24 @@ mod harbour_tests {
             ("West Kowloon", 22.3050, 114.1600, 1995.0),
             ("Chek Lap Kok", 22.3100, 113.9200, 1998.0),
         ] {
-            assert!(water(lat, lon, 1929.0), "{place} in 1929");
-            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(water(lat, lon, CalendarYear(1929)), "{place} in 1929");
+            assert!(
+                water(lat, lon, CalendarYear(made as i32 - 1)),
+                "{place} before {made}"
+            );
             assert!(!water(lat, lon, TODAY_CE), "{place} today");
         }
         for (place, lat, lon) in [
             ("Tsim Sha Tsui", 22.2975, 114.1720),
             ("Kowloon City", 22.3290, 114.1900),
         ] {
-            assert!(!water(lat, lon, 1929.0), "{place} in 1929");
+            assert!(!water(lat, lon, CalendarYear(1929)), "{place} in 1929");
         }
     }
 
     #[test]
     fn hong_kongs_old_harbour_fronts_are_sea_before_their_fill() {
-        let water = |lat: f64, lon: f64, year: f64| {
+        let water = |lat: f64, lon: f64, year: CalendarYear| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
         };
         for (place, lat, lon, made) in [
@@ -1293,7 +1320,10 @@ mod harbour_tests {
             ),
             ("Tamar", 22.2830, 114.1655, 1997.0),
         ] {
-            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(
+                water(lat, lon, CalendarYear(made as i32 - 1)),
+                "{place} before {made}"
+            );
             assert!(!water(lat, lon, TODAY_CE), "{place} today");
         }
         for (place, lat, lon) in [
@@ -1301,13 +1331,13 @@ mod harbour_tests {
             ("Hong Kong Park", 22.2775, 114.1615),
             ("Nathan Road at Jordan", 22.3045, 114.1717),
         ] {
-            assert!(!water(lat, lon, 1776.0), "{place} in 1776");
+            assert!(!water(lat, lon, CalendarYear(1776)), "{place} in 1776");
         }
     }
 
     #[test]
     fn new_yorks_later_fill_is_water_before_it_was_made() {
-        let water = |lat: f64, lon: f64, year: f64| {
+        let water = |lat: f64, lon: f64, year: CalendarYear| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
         };
         for (place, lat, lon, made) in [
@@ -1320,7 +1350,10 @@ mod harbour_tests {
             ("Governors Island's south half", 40.6870, -74.0220, 1910.0),
             ("LaGuardia's terminals", 40.7740, -73.8720, 1939.0),
         ] {
-            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(
+                water(lat, lon, CalendarYear(made as i32 - 1)),
+                "{place} before {made}"
+            );
             assert!(!water(lat, lon, TODAY_CE), "{place} today");
         }
         for (place, lat, lon) in [
@@ -1329,13 +1362,13 @@ mod harbour_tests {
             ("Stuyvesant Town", 40.7316, -73.9780),
             ("Tudor City", 40.7490, -73.9715),
         ] {
-            assert!(!water(lat, lon, 1526.0), "{place} in 1526");
+            assert!(!water(lat, lon, CalendarYear(1526)), "{place} in 1526");
         }
     }
 
     #[test]
     fn venices_new_islands_are_lagoon_before_they_were_built() {
-        let water = |lat: f64, lon: f64, year: f64| {
+        let water = |lat: f64, lon: f64, year: CalendarYear| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
         };
         for (place, lat, lon, made) in [
@@ -1345,7 +1378,10 @@ mod harbour_tests {
             ("Sacca Fisola", 45.4265, 12.3130, 1965.0),
             ("Sacca Sessola", 45.4060, 12.3210, 1870.0),
         ] {
-            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(
+                water(lat, lon, CalendarYear(made as i32 - 1)),
+                "{place} before {made}"
+            );
             assert!(!water(lat, lon, TODAY_CE), "{place} today");
         }
         for (place, lat, lon) in [
@@ -1353,13 +1389,13 @@ mod harbour_tests {
             ("the Molino Stucky", 45.4275, 12.3200),
             ("Sant'Elena's church", 45.4276, 12.3640),
         ] {
-            assert!(!water(lat, lon, 1526.0), "{place} in 1526");
+            assert!(!water(lat, lon, CalendarYear(1526)), "{place} in 1526");
         }
     }
 
     #[test]
     fn san_franciscos_fill_is_bay_before_it_was_made() {
-        let water = |lat: f64, lon: f64, year: f64| {
+        let water = |lat: f64, lon: f64, year: CalendarYear| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
         };
         for (place, lat, lon, made) in [
@@ -1368,7 +1404,10 @@ mod harbour_tests {
             ("the Marina", 37.8040, -122.4380, 1915.0),
             ("Treasure Island", 37.8250, -122.3700, 1937.0),
         ] {
-            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(
+                water(lat, lon, CalendarYear(made as i32 - 1)),
+                "{place} before {made}"
+            );
             assert!(!water(lat, lon, TODAY_CE), "{place} today");
         }
         for (place, lat, lon) in [
@@ -1376,13 +1415,13 @@ mod harbour_tests {
             ("Fort Mason", 37.8050, -122.4250),
             ("Yerba Buena Island", 37.8100, -122.3650),
         ] {
-            assert!(!water(lat, lon, 1776.0), "{place} in 1776");
+            assert!(!water(lat, lon, CalendarYear(1776)), "{place} in 1776");
         }
     }
 
     #[test]
     fn seattles_fill_is_bay_before_it_was_made() {
-        let water = |lat: f64, lon: f64, year: f64| {
+        let water = |lat: f64, lon: f64, year: CalendarYear| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
         };
         for (place, lat, lon, made) in [
@@ -1390,7 +1429,10 @@ mod harbour_tests {
             ("SoDo", 47.5850, -122.3350, 1915.0),
             ("the waterfront", 47.6083, -122.3436, 1934.0),
         ] {
-            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(
+                water(lat, lon, CalendarYear(made as i32 - 1)),
+                "{place} before {made}"
+            );
             assert!(!water(lat, lon, TODAY_CE), "{place} today");
         }
         for (place, lat, lon) in [
@@ -1398,20 +1440,23 @@ mod harbour_tests {
             ("First Hill", 47.6080, -122.3250),
             ("West Seattle", 47.5800, -122.3700),
         ] {
-            assert!(!water(lat, lon, 1776.0), "{place} in 1776");
+            assert!(!water(lat, lon, CalendarYear(1776)), "{place} in 1776");
         }
     }
 
     #[test]
     fn mont_saint_michels_polders_are_bay_before_they_were_diked() {
-        let water = |lat: f64, lon: f64, year: f64| {
+        let water = |lat: f64, lon: f64, year: CalendarYear| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
         };
         for (place, lat, lon, made) in [
             ("the west polders", 48.6150, -1.5700, 1880.0),
             ("the east polders", 48.6100, -1.4850, 1900.0),
         ] {
-            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(
+                water(lat, lon, CalendarYear(made as i32 - 1)),
+                "{place} before {made}"
+            );
             assert!(!water(lat, lon, TODAY_CE), "{place} today");
         }
         for (place, lat, lon) in [
@@ -1419,13 +1464,13 @@ mod harbour_tests {
             ("Pontorson", 48.5530, -1.5080),
             ("Huisnes-sur-Mer", 48.6100, -1.4430),
         ] {
-            assert!(!water(lat, lon, 1776.0), "{place} in 1776");
+            assert!(!water(lat, lon, CalendarYear(1776)), "{place} in 1776");
         }
     }
 
     #[test]
     fn sydneys_fill_is_harbour_before_it_was_made() {
-        let water = |lat: f64, lon: f64, year: f64| {
+        let water = |lat: f64, lon: f64, year: CalendarYear| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
         };
         for (place, lat, lon, made) in [
@@ -1433,7 +1478,10 @@ mod harbour_tests {
             ("the head of Darling Harbour", -33.8765, 151.2015, 1880.0),
             ("the Captain Cook Graving Dock", -33.8645, 151.2270, 1945.0),
         ] {
-            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(
+                water(lat, lon, CalendarYear(made as i32 - 1)),
+                "{place} before {made}"
+            );
             assert!(!water(lat, lon, TODAY_CE), "{place} today");
         }
         for (place, lat, lon) in [
@@ -1441,22 +1489,25 @@ mod harbour_tests {
             ("Garden Island", -33.8595, 151.2292),
             ("Potts Point", -33.8690, 151.2260),
         ] {
-            assert!(!water(lat, lon, 1776.0), "{place} in 1776");
+            assert!(!water(lat, lon, CalendarYear(1776)), "{place} in 1776");
         }
     }
 
     #[test]
     fn yenikapi_is_sea_before_it_was_filled() {
-        let water = |lat: f64, lon: f64, year: f64| {
+        let water = |lat: f64, lon: f64, year: CalendarYear| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
         };
-        assert!(water(40.9995, 28.9450, 2014.0), "Yenikapı before 2015");
+        assert!(
+            water(40.9995, 28.9450, CalendarYear(2014)),
+            "Yenikapı before 2015"
+        );
         assert!(!water(40.9995, 28.9450, TODAY_CE), "Yenikapı today");
         for (place, lat, lon) in [
             ("Aksaray", 41.0070, 28.9500),
             ("Sultanahmet", 41.0055, 28.9768),
         ] {
-            assert!(!water(lat, lon, 1776.0), "{place} in 1776");
+            assert!(!water(lat, lon, CalendarYear(1776)), "{place} in 1776");
         }
     }
 
@@ -1466,7 +1517,7 @@ mod harbour_tests {
     /// Harsimus and City Hall Park stay land.
     #[test]
     fn the_collect_pond_and_jersey_citys_coves_are_water_before_they_were_filled() {
-        let water = |lat: f64, lon: f64, year: f64| {
+        let water = |lat: f64, lon: f64, year: CalendarYear| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
         };
         for (place, lat, lon, made) in [
@@ -1475,8 +1526,11 @@ mod harbour_tests {
             ("Liberty State Park", 40.7000, -74.0520, 1900.0),
             ("the Central Railroad's terminal", 40.7075, -74.0370, 1900.0),
         ] {
-            assert!(water(lat, lon, 1526.0), "{place} in 1526");
-            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(water(lat, lon, CalendarYear(1526)), "{place} in 1526");
+            assert!(
+                water(lat, lon, CalendarYear(made as i32 - 1)),
+                "{place} before {made}"
+            );
             assert!(!water(lat, lon, TODAY_CE), "{place} today");
         }
         for (place, lat, lon) in [
@@ -1485,13 +1539,13 @@ mod harbour_tests {
             ("Harsimus", 40.7240, -74.0410),
             ("City Hall Park", 40.7127, -74.0059),
         ] {
-            assert!(!water(lat, lon, 1526.0), "{place} in 1526");
+            assert!(!water(lat, lon, CalendarYear(1526)), "{place} in 1526");
         }
     }
 
     #[test]
     fn east_river_park_and_brooklyns_basins_are_water_before_they_were_filled() {
-        let water = |lat: f64, lon: f64, year: f64| {
+        let water = |lat: f64, lon: f64, year: CalendarYear| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
         };
         for (place, lat, lon, made) in [
@@ -1505,35 +1559,38 @@ mod harbour_tests {
             ("the Atlantic Basin's piers", 40.6803, -74.0120, 1850.0),
             ("the Erie Basin's shore", 40.6720, -74.0130, 1870.0),
         ] {
-            assert!(water(lat, lon, 1776.0), "{place} in 1776");
-            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(water(lat, lon, CalendarYear(1776)), "{place} in 1776");
+            assert!(
+                water(lat, lon, CalendarYear(made as i32 - 1)),
+                "{place} before {made}"
+            );
             assert!(!water(lat, lon, TODAY_CE), "{place} today");
         }
         // The Lower East Side behind the FDR Drive was land by 1929, and Flushing Avenue was the
         // bay's shore.
-        assert!(!water(40.7160, -73.9790, 1929.0));
-        assert!(!water(40.6965, -73.9700, 1776.0));
+        assert!(!water(40.7160, -73.9790, CalendarYear(1929)));
+        assert!(!water(40.6965, -73.9700, CalendarYear(1776)));
     }
 
     /// Rikers Island was about 90 acres until landfill grew it to about 415 by 1943: the
     /// island of 1891 stands at every stop, the fill round it is the East River's before 1935.
     #[test]
     fn rikers_island_is_its_old_self_before_the_landfill() {
-        let water = |lat: f64, lon: f64, year: f64| {
+        let water = |lat: f64, lon: f64, year: CalendarYear| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
         };
         for (place, lat, lon) in [
             ("the old island's north end", 40.7965, -73.8865),
             ("the old island's south end", 40.7890, -73.8865),
         ] {
-            assert!(!water(lat, lon, 1776.0), "{place} in 1776");
+            assert!(!water(lat, lon, CalendarYear(1776)), "{place} in 1776");
             assert!(!water(lat, lon, TODAY_CE), "{place} today");
         }
         for (place, lat, lon) in [
             ("the fill's east end", 40.7900, -73.8750),
             ("the fill east of the old island", 40.7930, -73.8810),
         ] {
-            assert!(water(lat, lon, 1929.0), "{place} in 1929");
+            assert!(water(lat, lon, CalendarYear(1929)), "{place} in 1929");
             assert!(!water(lat, lon, TODAY_CE), "{place} today");
         }
     }
@@ -1547,7 +1604,7 @@ mod harbour_tests {
 
     #[test]
     fn singapores_fill_is_sea_before_it_was_made() {
-        let water = |lat: f64, lon: f64, year: f64| {
+        let water = |lat: f64, lon: f64, year: CalendarYear| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
         };
         for (place, lat, lon, made) in [
@@ -1573,7 +1630,10 @@ mod harbour_tests {
             ("Marine Parade", 1.3010, 103.9050, 1975.0),
             ("East Coast Park off Bedok", 1.3120, 103.9450, 1975.0),
         ] {
-            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(
+                water(lat, lon, CalendarYear(made as i32 - 1)),
+                "{place} before {made}"
+            );
             assert!(!water(lat, lon, TODAY_CE), "{place} today");
         }
         for (place, lat, lon) in [
@@ -1582,7 +1642,7 @@ mod harbour_tests {
             ("Katong", 1.3080, 103.9000),
             ("Bedok", 1.3240, 103.9450),
         ] {
-            assert!(!water(lat, lon, 1776.0), "{place} in 1776");
+            assert!(!water(lat, lon, CalendarYear(1776)), "{place} in 1776");
         }
     }
 
@@ -1604,7 +1664,7 @@ mod harbour_tests {
 
     #[test]
     fn bombays_seven_islands_stand_apart_until_the_flats_were_filled() {
-        let water = |lat: f64, lon: f64, year: f64| {
+        let water = |lat: f64, lon: f64, year: CalendarYear| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
         };
         for (place, lat, lon, made) in [
@@ -1615,7 +1675,10 @@ mod harbour_tests {
             ("Nariman Point", 18.9255, 72.8215, 1975.0),
             ("Cuffe Parade", 18.9150, 72.8170, 1975.0),
         ] {
-            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(
+                water(lat, lon, CalendarYear(made as i32 - 1)),
+                "{place} before {made}"
+            );
             assert!(!water(lat, lon, TODAY_CE), "{place} today");
         }
         for (place, lat, lon) in [
@@ -1627,13 +1690,13 @@ mod harbour_tests {
             ("Mahim", 19.038, 72.842),
             ("Colaba", 18.903, 72.815),
         ] {
-            assert!(!water(lat, lon, 1526.0), "{place} in 1526");
+            assert!(!water(lat, lon, CalendarYear(1526)), "{place} in 1526");
         }
     }
 
     #[test]
     fn tokyo_bays_fill_is_sea_before_each_era_made_it() {
-        let water = |lat: f64, lon: f64, year: f64| {
+        let water = |lat: f64, lon: f64, year: CalendarYear| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
         };
         for (place, lat, lon, made) in [
@@ -1646,17 +1709,23 @@ mod harbour_tests {
             ("Goi's waterfront, Ichihara", 35.5386, 140.0819, 1970.0),
             ("Haneda's runway D", 35.5365, 139.8167, 2000.0),
         ] {
-            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(
+                water(lat, lon, CalendarYear(made as i32 - 1)),
+                "{place} before {made}"
+            );
             assert!(!water(lat, lon, TODAY_CE), "{place} today");
         }
-        assert!(!water(35.6717, 139.7650, 1776.0), "Ginza in 1776");
+        assert!(
+            !water(35.6717, 139.7650, CalendarYear(1776)),
+            "Ginza in 1776"
+        );
         for (place, lat, lon) in [
             ("the Imperial Palace", 35.6852, 139.7528),
             ("Nihonbashi Muromachi", 35.6866, 139.7735),
             ("Funabashi", 35.7017, 139.9850),
             ("Chiba", 35.6130, 140.1135),
         ] {
-            assert!(!water(lat, lon, 1526.0), "{place} in 1526");
+            assert!(!water(lat, lon, CalendarYear(1526)), "{place} in 1526");
         }
     }
 

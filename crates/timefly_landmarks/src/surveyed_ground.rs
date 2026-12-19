@@ -72,14 +72,23 @@ const SURVEYED_SEAT_M: f64 = 0.25;
 thread_local! {
     static PLACEMENT:RefCell<Option<(RegionSpec,Vec<Placed>)>>=const {RefCell::new(None)};
 }
+fn has_surveyed_ground(stage: &landmarks::Stage) -> bool {
+    matches!(stage.params, Params::SurveyedMound(_))
+        || (matches!(stage.params, Params::ChannelTerminal(_)) && stage.from >= 1991)
+}
+
 pub fn floor(grid: &RegionGrid, settings: &LodSettings, point: DVec2) -> Option<f64> {
     PLACEMENT.with_borrow_mut(|cache| {
         if cache.as_ref().is_none_or(|(spec, _)| *spec != grid.spec) {
             // Most scenes need only this once-per-region distance check.
-            static SITES: LazyLock<[timefly_core::geo::RenderDir; 3]> = LazyLock::new(|| {
+            static SITES: LazyLock<Vec<timefly_core::geo::RenderDir>> = LazyLock::new(|| {
                 use timefly_core::geo::{geo_to_render, latlon_to_geo};
-                [(51.41578, -1.85748), (51.094, 1.129), (50.924, 1.8)]
-                    .map(|(lat, lon)| geo_to_render(latlon_to_geo(lat, lon)))
+                landmarks::table::shipped()
+                    .entries
+                    .iter()
+                    .filter(|e| e.stages.iter().any(has_surveyed_ground))
+                    .map(|e| geo_to_render(latlon_to_geo(e.anchor[0], e.anchor[1])))
+                    .collect()
             });
             let near = SITES
                 .iter()
@@ -87,11 +96,7 @@ pub fn floor(grid: &RegionGrid, settings: &LodSettings, point: DVec2) -> Option<
             let placements = if near {
                 landmarks::for_region_in(landmarks::table::shipped(), &grid.spec)
                     .into_iter()
-                    .filter(|p| {
-                        matches!(p.stage.params, Params::SurveyedMound(_))
-                            || (matches!(p.stage.params, Params::ChannelTerminal(_))
-                                && p.stage.from >= 1991)
-                    })
+                    .filter(|p| has_surveyed_ground(p.stage))
                     .collect::<Vec<_>>()
             } else {
                 Vec::new()

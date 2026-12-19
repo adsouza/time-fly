@@ -324,7 +324,7 @@ pub fn app(
         app.add_plugins(bench::offscreen::OffscreenPlugin);
     }
     // After `DefaultPlugins`, whose clipboard the notice's copyable text would otherwise add first.
-    diagnostics::add_pending_in_game_notice(&mut app);
+    ui::crash_notice::add_pending_in_game_notice(&mut app);
     app.add_plugins((
         (
             clusters::NoClusteringPlugin,

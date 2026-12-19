@@ -310,26 +310,45 @@ impl ClimateIndex {
     }
 
     /// Mark the climate index unavailable for the session and report its first permanent failure.
-    pub fn fail(&mut self, path: &str, why: &str) {
+    pub fn fail(
+        &mut self,
+        path: &str,
+        why: &str,
+        fallback: &mut Option<ResMut<Messages<super::ClimateFallback>>>,
+    ) {
         if matches!(self.state, ManifestState::Failed) && self.retry.retry_at_s.is_none() {
             return;
         }
-        self.record_failure(path, why, false, 0.0);
+        self.record_failure(path, why, false, 0.0, fallback);
     }
 
-    fn failed_load(&mut self, why: &str, transient: bool, now_s: f64) {
-        self.record_failure(CLIMATE_MANIFEST_PATH, why, transient, now_s);
+    fn failed_load(
+        &mut self,
+        why: &str,
+        transient: bool,
+        now_s: f64,
+        fallback: &mut Option<ResMut<Messages<super::ClimateFallback>>>,
+    ) {
+        self.record_failure(CLIMATE_MANIFEST_PATH, why, transient, now_s, fallback);
     }
 
-    fn record_failure(&mut self, path: &str, why: &str, transient: bool, now_s: f64) {
+    fn record_failure(
+        &mut self,
+        path: &str,
+        why: &str,
+        transient: bool,
+        now_s: f64,
+        fallback: &mut Option<ResMut<Messages<super::ClimateFallback>>>,
+    ) {
         self.retry.record(transient, now_s);
         self.state = ManifestState::Failed;
-        warn!(
-            path,
-            error = why,
-            retry_at_s = self.retry.retry_at_s,
-            "climate data unavailable; using fallback climate"
-        );
+        if let Some(fallback) = fallback.as_mut() {
+            fallback.write(super::ClimateFallback::ManifestUnavailable {
+                path: path.to_owned(),
+                error: why.to_owned(),
+                retry_at_s: self.retry.retry_at_s,
+            });
+        }
     }
 }
 
@@ -342,6 +361,7 @@ pub(super) fn poll_climate_manifest(
     mut manifests: ResMut<Assets<ClimateManifest>>,
     globe: Option<Res<GlobeData>>,
     clock: Res<LoadClock>,
+    mut fallback: Option<ResMut<Messages<super::ClimateFallback>>>,
 ) {
     let now_s = clock.elapsed_s;
     // A due retry of a temporary failure starts in the background.
@@ -361,7 +381,12 @@ pub(super) fn poll_climate_manifest(
                     debug!(ages = manifest.ages_ka.len(), "climate manifest loaded");
                     index.state = ManifestState::Ready(Arc::new(manifest));
                 }
-                None => index.failed_load("the manifest vanished after loading", true, now_s),
+                None => index.failed_load(
+                    "the manifest vanished after loading",
+                    true,
+                    now_s,
+                    &mut fallback,
+                ),
             },
             LoadState::Failed(e) => {
                 let why = describe_load_error(CLIMATE_MANIFEST_PATH, &e);
@@ -371,12 +396,14 @@ pub(super) fn poll_climate_manifest(
                         matches!(cause, ClimateManifestLoadError::Io(_))
                     }),
                     now_s,
+                    &mut fallback,
                 );
             }
             _ if load_timed_out(*started_s, now_s, None) => index.failed_load(
                 &format!("the load timed out after {LOAD_TIMEOUT_S:.0} s"),
                 true,
                 now_s,
+                &mut fallback,
             ),
             _ => {}
         },
@@ -509,6 +536,7 @@ impl ClimateWait {
 pub struct ClimateGate<'w> {
     index: Option<ResMut<'w, ClimateIndex>>,
     cache: Option<ResMut<'w, ClimateGridCache>>,
+    fallback: Option<ResMut<'w, Messages<super::ClimateFallback>>>,
 }
 
 impl ClimateGate<'_> {
@@ -540,8 +568,12 @@ impl ClimateGate<'_> {
     }
 
     /// The hop exhausted its own hold budget. Other jobs can still use these loads.
-    pub fn give_up(&self, wait: &mut ClimateWait, why: &str) {
-        warn!(reason = why, "region entered with today's biomes");
+    pub fn give_up(&mut self, wait: &mut ClimateWait, why: &str) {
+        if let Some(fallback) = self.fallback.as_mut() {
+            fallback.write(super::ClimateFallback::TodayBiomes {
+                reason: why.to_owned(),
+            });
+        }
         wait.fallback = timefly_flow::Fallback::Deadline;
         wait.settled = Some(None);
     }
@@ -576,6 +608,7 @@ impl ClimateGate<'_> {
             index.fail(
                 CLIMATE_MANIFEST_PATH,
                 "the climate manifest has no present-day grid",
+                &mut self.fallback,
             );
             return Some(None);
         };

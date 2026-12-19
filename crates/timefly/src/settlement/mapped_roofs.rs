@@ -1,15 +1,14 @@
 //! Terrain paint from the dated OHM cap triangles and skyline footprints used by the meshes.
 //! A 12 m survey cell holds sixteen 3 m roof samples. Only occupied 192 m pages are uploaded.
 
+use std::sync::Weak;
+
 use bevy::{asset::RenderAssetUsages, math::DVec2, prelude::*, render::storage::ShaderBuffer};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::vegetation::lattice::TileRect;
 
 use super::{SettlementTiles, tiles::SettlementTileKey};
-use crate::terrain::{
-    TerrainScene,
-    material::{TerrainMaterial, feature_rows},
-};
+use crate::terrain::{TerrainMappedFeatures, TerrainScene, material::feature_rows};
 pub(super) use timefly_settlement::mapped_roofs::*;
 
 impl SettlementTiles {
@@ -31,7 +30,7 @@ impl SettlementTiles {
 
 #[derive(Default)]
 pub(super) struct SurveyAtlas {
-    base: Option<(AssetId<TerrainMaterial>, Vec<[f32; 4]>)>,
+    base: Option<(Weak<RegionGrid>, Vec<[f32; 4]>)>,
     tiles: Vec<(SettlementTileKey, Entity)>,
 }
 
@@ -50,10 +49,13 @@ pub(super) fn paint(
     scene: Option<Res<TerrainScene>>,
     tiles: Res<SettlementTiles>,
     mut buffers: ResMut<Assets<ShaderBuffer>>,
-    mut materials: ResMut<Assets<TerrainMaterial>>,
+    mut features: Option<ResMut<TerrainMappedFeatures>>,
     mut atlas: Local<SurveyAtlas>,
 ) {
     let Some(scene) = scene else {
+        if let Some(features) = features.as_mut() {
+            features.clear();
+        }
         *atlas = SurveyAtlas::default();
         return;
     };
@@ -67,29 +69,27 @@ pub(super) fn paint(
         .map(|(k, t)| ((*k, t.entity), &*t.layout.survey.roofs))
         .collect();
     shown.sort_unstable_by_key(|(id, _)| *id);
-    let same_region = atlas
-        .base
-        .as_ref()
-        .is_some_and(|(id, _)| *id == scene.material.id());
+    let weak = std::sync::Arc::downgrade(&scene.grid);
+    let same_region = atlas.base.as_ref().is_some_and(|(g, _)| g.ptr_eq(&weak));
     if unchanged(&atlas, same_region, &shown) {
         return;
     }
-    let Some(mut material) = materials.get_mut(&scene.material) else {
+    let Some(features) = features.as_mut() else {
         return;
     };
     if shown.is_empty() {
-        material.extension.volcanic_features = scene.volcanic_features.clone();
+        features.clear();
         *atlas = SurveyAtlas::default();
         return;
     }
     if !same_region {
-        atlas.base = Some((scene.material.id(), feature_rows(&scene.grid)));
+        atlas.base = Some((weak, feature_rows(&scene.grid)));
     }
     let (ids, pages): (Vec<_>, Vec<_>) = shown.into_iter().unzip();
     let mut rows = atlas.base.as_ref().unwrap().1.clone();
     append_atlas(&mut rows, &pages);
     let mut buffer = ShaderBuffer::new(rows, RenderAssetUsages::RENDER_WORLD);
     buffer.label = "terrain features and mapped roof paint".into();
-    material.extension.volcanic_features = buffers.add(buffer);
+    features.set(&scene.grid, buffers.add(buffer));
     atlas.tiles = ids;
 }

@@ -130,12 +130,13 @@ def test_every_public_function_is_traced():
 
 
 def test_every_packaging_bake_script_is_traced():
-    packaging = Path(__file__).resolve().parents[3] / "packaging"
-    scripts = (
-        sorted(packaging.glob("bake_*.py"))
-        + sorted(packaging.glob("trace_*.py"))
-        + [packaging / "check_railways.py"]
-    )
+    root = Path(__file__).resolve().parents[3]
+    scripts = [
+        p
+        for folder in (root / "packaging", root / "tools" / "bakers")
+        for p in sorted(folder.rglob("*.py"))
+        if not p.name.startswith("test_") and "__pycache__" not in p.parts
+    ]
     missing = []
     for path in scripts:
         tree = ast.parse(path.read_text(), filename=str(path))
@@ -146,7 +147,7 @@ def test_every_packaging_bake_script_is_traced():
             for node in tree.body
         )
         if not imports_traced:
-            missing.append(f"{path.name}: missing `from timefly_bake.log import traced`")
+            missing.append(f"{path.relative_to(root)}: missing `from timefly_bake.log import traced`")
         for node in tree.body:
             if not isinstance(node, ast.FunctionDef) or node.name.startswith("_"):
                 continue
@@ -156,5 +157,5 @@ def test_every_packaging_bake_script_is_traced():
                 for d in node.decorator_list
             )
             if not decorated:
-                missing.append(f"{path.name}.{node.name}")
-    assert not missing, f"packaging bake scripts without @traced: {missing}"
+                missing.append(f"{path.relative_to(root)}.{node.name}")
+    assert not missing, f"scripts without @traced: {missing}"

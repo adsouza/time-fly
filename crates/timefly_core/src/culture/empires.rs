@@ -2,7 +2,7 @@
 //! its homeland reads "<empire> occupation" while the empire held it (Tony,
 //! 16 December 2026, "every conquest, every era"). The borders are
 //! Cliopatria's (Seshat Global History Databank, CC BY 4.0), baked onto a
-//! 0.1 degree grid by tools/dev/bake_empires.py. See
+//! 0.1 degree grid by tools/bakers/bake_empires.py. See
 //! data/culture/political/README.md.
 
 use crate::deep_time::CalendarYear;
@@ -106,28 +106,30 @@ impl Empire {
     }
 
     /// The start of the run that holds `year`, as an astronomical year.
-    fn began(&self, lon: f64, lat: f64, year: f64, resolution: f64) -> Option<f64> {
+    fn began(&self, lon: f64, lat: f64, year: YearCe, resolution: f64) -> Option<f64> {
         self.runs(lon, lat, resolution)
             .iter()
             .map(|&[from, to]| (astronomical(from), astronomical(to) + 1.))
-            .find(|&(from, until)| from <= year && year < until)
+            .find(|&(from, until)| from <= year.0 && year.0 < until)
             .map(|(from, _)| from)
     }
 }
 
+use crate::deep_time::YearCe;
+
 /// An empire's homeland in an era: lands there never read occupation.
 struct Homeland {
     occupier: &'static str,
-    from: f64,
-    until: f64,
+    from: YearCe,
+    until: YearCe,
     outline: &'static [[f64; 2]],
 }
 
-const ALWAYS: (f64, f64) = (f64::NEG_INFINITY, f64::INFINITY);
+const ALWAYS: (YearCe, YearCe) = (YearCe::NEG_INFINITY, YearCe::INFINITY);
 
 const fn home(
     occupier: &'static str,
-    (from, until): (f64, f64),
+    (from, until): (YearCe, YearCe),
     outline: &'static [[f64; 2]],
 ) -> Homeland {
     Homeland {
@@ -413,9 +415,9 @@ const HOMELANDS: &[Homeland] = &[
     home("Parthian", ALWAYS, &PARTHIA),
     // Rome's homeland is Italy until the West fell in 476; from the
     // division in 395 the East's Greek lands are Constantinople's own.
-    home("Roman", (f64::NEG_INFINITY, 476.7), ITALY),
-    home("Roman", (395., f64::INFINITY), &GREECE_THRACE),
-    home("Roman", (395., f64::INFINITY), ANATOLIA),
+    home("Roman", (YearCe::NEG_INFINITY, YearCe(476.7)), ITALY),
+    home("Roman", (YearCe(395.), YearCe::INFINITY), &GREECE_THRACE),
+    home("Roman", (YearCe(395.), YearCe::INFINITY), ANATOLIA),
     home("Sasanian", ALWAYS, &PERSIS),
     home("Rashidun", ALWAYS, ARABIA),
     home("Umayyad", ALWAYS, ARABIA),
@@ -439,7 +441,7 @@ const HOMELANDS: &[Homeland] = &[
     home("Mongol", ALWAYS, &MONGOLIA),
     // The Yuan from Kublai's proclamation of 1271; the Mongol conquest of
     // the north before it reads occupation.
-    home("Mongol", (1271., f64::INFINITY), CHINA_PROPER),
+    home("Mongol", (YearCe(1271.), YearCe::INFINITY), CHINA_PROPER),
     home("Mamluk", ALWAYS, EGYPT),
     home("Timurid", ALWAYS, &TRANSOXIANA),
     home("Ottoman", ALWAYS, ANATOLIA),
@@ -454,7 +456,7 @@ const HOMELANDS: &[Homeland] = &[
 /// Names for a dynasty at home where the survey has no line for it: the
 /// survey has no Yuan, so China proper would otherwise read nothing.
 const HOME_NAMES: &[(Homeland, &str)] = &[(
-    home("Mongol", (1271., f64::INFINITY), CHINA_PROPER),
+    home("Mongol", (YearCe(1271.), YearCe::INFINITY), CHINA_PROPER),
     "Great Yuan",
 )];
 
@@ -472,19 +474,19 @@ pub(super) fn inside(outline: &[[f64; 2]], lon: f64, lat: f64) -> bool {
 }
 
 impl Homeland {
-    fn covers(&self, lon: f64, lat: f64, year: f64) -> bool {
+    fn covers(&self, lon: f64, lat: f64, year: YearCe) -> bool {
         self.from <= year && year < self.until && inside(self.outline, lon, lat)
     }
 }
 
-fn at_home(occupier: &str, lon: f64, lat: f64, year: f64) -> bool {
+fn at_home(occupier: &str, lon: f64, lat: f64, year: YearCe) -> bool {
     HOMELANDS
         .iter()
         .any(|h| h.occupier == occupier && h.covers(lon, lat, year))
 }
 
 /// The dynasty's own name at home, while its empire holds the point.
-fn home_name(lon: f64, lat: f64, year: f64) -> Option<&'static str> {
+fn home_name(lon: f64, lat: f64, year: YearCe) -> Option<&'static str> {
     HOME_NAMES
         .iter()
         .find(|(h, _)| h.covers(lon, lat, year) && began(h.occupier, lon, lat, year).is_some())
@@ -493,7 +495,7 @@ fn home_name(lon: f64, lat: f64, year: f64) -> Option<&'static str> {
 
 /// The empire holding a point outside its homeland, with the start of its
 /// run there. Where two borders overlap the later conqueror holds it.
-fn holder(lon: f64, lat: f64, year: f64) -> Option<(&'static str, f64)> {
+fn holder(lon: f64, lat: f64, year: YearCe) -> Option<(&'static str, f64)> {
     let (resolution, empires) = &*EMPIRES;
     empires
         .iter()
@@ -506,7 +508,7 @@ fn holder(lon: f64, lat: f64, year: f64) -> Option<(&'static str, f64)> {
 }
 
 /// When `occupier`'s run at a point began, from its borders.
-pub(super) fn began(occupier: &str, lon: f64, lat: f64, year: f64) -> Option<f64> {
+pub(super) fn began(occupier: &str, lon: f64, lat: f64, year: YearCe) -> Option<f64> {
     let (resolution, empires) = &*EMPIRES;
     empires
         .iter()
@@ -541,7 +543,10 @@ pub(super) fn names_empire(label: &str) -> bool {
 
 /// Name the empire holding a conquered land in its line, unless the line
 /// already says who holds it (a colony, a settler state, an occupation row).
-pub(super) fn with_empire(labels: Vec<String>, (lon, lat, year): (f64, f64, f64)) -> Vec<String> {
+pub(super) fn with_empire(
+    labels: Vec<String>,
+    (lon, lat, year): (f64, f64, YearCe),
+) -> Vec<String> {
     if super::settler::says_who_holds(&labels) || labels.iter().any(|l| l.ends_with(" partition")) {
         return labels;
     }
@@ -553,7 +558,7 @@ pub(super) fn with_empire(labels: Vec<String>, (lon, lat, year): (f64, f64, f64)
     labels
 }
 
-fn or_home_name(labels: Vec<String>, (lon, lat, year): (f64, f64, f64)) -> Vec<String> {
+fn or_home_name(labels: Vec<String>, (lon, lat, year): (f64, f64, YearCe)) -> Vec<String> {
     match home_name(lon, lat, year) {
         Some(name) if labels.is_empty() => vec![name.to_owned()],
         _ => labels,
@@ -564,7 +569,7 @@ fn or_home_name(labels: Vec<String>, (lon, lat, year): (f64, f64, f64)) -> Vec<S
 mod tests {
     use super::*;
 
-    fn who(lon: f64, lat: f64, year: f64) -> Option<&'static str> {
+    fn who(lon: f64, lat: f64, year: YearCe) -> Option<&'static str> {
         holder(lon, lat, year).map(|(o, _)| o)
     }
 
@@ -588,45 +593,51 @@ mod tests {
     fn conquered_lands_read_their_empire_and_homelands_do_not() {
         // Jerusalem under Rome and the Ottomans; the Umayyad caliphate's
         // state became its people's own.
-        assert_eq!(who(35.23, 31.78, 100.), Some("Roman"));
-        assert_eq!(who(35.23, 31.78, 700.), None);
+        assert_eq!(who(35.23, 31.78, YearCe(100.)), Some("Roman"));
+        assert_eq!(who(35.23, 31.78, YearCe(700.)), None);
         // Isfahan under the Umayyads stays occupation.
-        assert_eq!(who(51.67, 32.65, 700.), Some("Umayyad"));
-        assert_eq!(who(35.23, 31.78, 1700.), Some("Ottoman"));
+        assert_eq!(who(51.67, 32.65, YearCe(700.)), Some("Umayyad"));
+        assert_eq!(who(35.23, 31.78, YearCe(1700.)), Some("Ottoman"));
         // Rome itself, Mecca, Cusco and Tenochtitlan are homelands.
-        assert_eq!(who(12.48, 41.89, 100.), None);
-        assert_eq!(who(39.83, 21.42, 700.), None);
-        assert_eq!(who(-71.97, -13.53, 1500.), None);
-        assert_eq!(who(-99.13, 19.43, 1500.), None);
+        assert_eq!(who(12.48, 41.89, YearCe(100.)), None);
+        assert_eq!(who(39.83, 21.42, YearCe(700.)), None);
+        assert_eq!(who(-71.97, -13.53, YearCe(1500.)), None);
+        assert_eq!(who(-99.13, 19.43, YearCe(1500.)), None);
         // Quito under the Inca; Delhi under the Sultanate and the Mughals.
-        assert_eq!(who(-78.47, -0.18, 1500.), Some("Inca"));
-        assert_eq!(who(77.21, 28.61, 1400.), Some("Delhi Sultanate"));
-        assert_eq!(who(77.21, 28.61, 1650.), Some("Mughal"));
+        assert_eq!(who(-78.47, -0.18, YearCe(1500.)), Some("Inca"));
+        assert_eq!(who(77.21, 28.61, YearCe(1400.)), Some("Delhi Sultanate"));
+        assert_eq!(who(77.21, 28.61, YearCe(1650.)), Some("Mughal"));
         // China proper is the Yuan's and the Qing's own; Tibet, Xinjiang,
         // Mongol lands beyond the Wall and Taiwan are not.
-        assert_eq!(who(116.4, 39.9, 1260.), Some("Mongol"));
-        assert_eq!(who(116.4, 39.9, 1300.), None);
-        assert_eq!(who(116.4, 39.9, 1700.), None);
-        assert_eq!(who(102.71, 25.04, 1776.), None);
-        assert_eq!(who(91.13, 29.65, 1300.), Some("Mongol"));
-        assert_eq!(who(91.13, 29.65, 1857.), Some("Qing"));
-        assert_eq!(who(87.62, 43.83, 1776.), Some("Qing"));
-        assert_eq!(who(111.67, 40.82, 1776.), Some("Qing"));
-        assert_eq!(who(121.56, 25.04, 1776.), Some("Qing"));
+        assert_eq!(who(116.4, 39.9, YearCe(1260.)), Some("Mongol"));
+        assert_eq!(who(116.4, 39.9, YearCe(1300.)), None);
+        assert_eq!(who(116.4, 39.9, YearCe(1700.)), None);
+        assert_eq!(who(102.71, 25.04, YearCe(1776.)), None);
+        assert_eq!(who(91.13, 29.65, YearCe(1300.)), Some("Mongol"));
+        assert_eq!(who(91.13, 29.65, YearCe(1857.)), Some("Qing"));
+        assert_eq!(who(87.62, 43.83, YearCe(1776.)), Some("Qing"));
+        assert_eq!(who(111.67, 40.82, YearCe(1776.)), Some("Qing"));
+        assert_eq!(who(121.56, 25.04, YearCe(1776.)), Some("Qing"));
         // Present: every empire has ended.
-        assert_eq!(who(35.23, 31.78, 2026.), None);
+        assert_eq!(who(35.23, 31.78, YearCe(2026.)), None);
     }
 
     #[test]
     fn the_occupier_replaces_the_empires_own_name() {
         let labels = vec!["Province of Judaea".to_owned(), "Roman Empire".to_owned()];
         assert_eq!(
-            with_empire(labels, (35.23, 31.78, 100.)),
+            with_empire(labels, (35.23, 31.78, YearCe(100.))),
             ["Province of Judaea", "Roman occupation"]
         );
-        assert_eq!(with_empire(vec![], (116.4, 39.9, 1300.)), ["Great Yuan"]);
-        assert!(with_empire(vec![], (116.4, 39.9, 1500.)).is_empty());
+        assert_eq!(
+            with_empire(vec![], (116.4, 39.9, YearCe(1300.))),
+            ["Great Yuan"]
+        );
+        assert!(with_empire(vec![], (116.4, 39.9, YearCe(1500.))).is_empty());
         let held = vec!["British occupation".to_owned()];
-        assert_eq!(with_empire(held.clone(), (35.23, 31.78, 1920.)), held);
+        assert_eq!(
+            with_empire(held.clone(), (35.23, 31.78, YearCe(1920.))),
+            held
+        );
     }
 }

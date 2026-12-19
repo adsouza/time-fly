@@ -59,20 +59,20 @@ bundle check without `--remote-osm`.
 | Climate classes (region worlds) | Köppen-Geiger 1991–2020, Beck et al. (2023); see [Region tiles](#region-tiles-etopo-2022-and-köppen-geiger) | CC BY 4.0 | M2 Task 1 (`timefly_bake.koppen`) |
 | Past climate, 0–120 ka (rivers) | Beyer, Krapp & Manica (2020), figshare 12293345; see [Past climate](#past-climate-beyer-et-al-2020) | CC BY 4.0 | Rivers and lakes Task 1 (`timefly_bake.beyer`) |
 | Present-day coastline | Natural Earth 1:10m land 5.1.1 | Public domain | `timefly_bake.coastmask` |
-| Harbour and strait shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Harbour shores](#harbour-shores) | ODbL 1.0, separate database (`hydrology/harbours.bin`) | [Harbour bake](../packaging/bake_harbours.py) |
-| Small-island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Island shores](#island-shores) | ODbL 1.0, separate database (`hydrology/islands.bin`) | [Island bake](../packaging/bake_islands.py) |
-| Mangrove forests (region vegetation, Holocene) | [ESA WorldCover](https://esa-worldcover.org) 2021 (v200) 10 m mangrove class (Zanaga et al. 2022, doi:10.5281/zenodo.7254221) via [Overture Maps](https://overturemaps.org) base theme `type=land_cover`, release 2026-11-18.0; see [Mangrove forests](#mangrove-forests) | CC BY 4.0 (`vegetation/mangroves.bin`) | [Mangrove bake](../packaging/bake_mangroves.py), fetched by the web build |
-| Forests and their kind of trees (region vegetation, 1991 and Present; kinds through the Holocene) | ESA Climate Change Initiative Land Cover plant functional type maps v2.0.81, 1992 and 2020 (300 m; Harper et al. 2023, doi:10.5285/26a0f46c95ee4c29b5c650b129aab788) from the [CEDA Archive](https://catalogue.ceda.ac.uk/uuid/313854aedcb04a5eb56f711401a87396); see [Forests](#forests) | Free for educational and scientific use with the credit "© ESA Climate Change Initiative - Land Cover led by UCLouvain (2017)" (`vegetation/forests.bin`) | [Forest bake](../packaging/bake_forests.py), fetched by the web build |
-| Tree heights (region vegetation, Holocene) | Meta and World Resources Institute global 1 m canopy height map (Tolan et al. 2024, doi:10.1016/j.rse.2023.113888; imagery mostly 2018–2020), 10° aggregate tiles' `p95` layer from [AWS open data](https://registry.opendata.aws/dataforgood-fb-forests/); see [Tree heights](#tree-heights) | CC BY 4.0, © Meta and World Resources Institute (`vegetation/tree_heights.bin`) | [Tree height bake](../packaging/bake_tree_heights.py), fetched by the web build |
-| Lake island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0, cut at the lake's level with [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA); Toronto's dates cited per piece; see [Lake shores](#lake-shores) | ODbL 1.0, separate database (`hydrology/lake_shores.bin`, `hydrology/lake_shores.json`) | [Lake shore bake](../packaging/bake_lake_shores.py) |
-| Made land (old harbour shores, Zuiderzee polders, Amsterdam's IJ and lakes, New Orleans' lakefront and canals) | Street lines, boundaries and water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) transportation, divisions and base themes, release 2026-11-18.0, dated from the sources each piece names; see [Made land](#made-land) | ODbL 1.0, separate database (`hydrology/made_land.json`) | [Made land trace](../packaging/trace_made_land.py), [polders](../packaging/trace_polders.py), [islands](../packaging/trace_islands.py), [canals](../packaging/trace_canals.py), [districts](../packaging/trace_districts.py), [Amsterdam](../packaging/trace_amsterdam.py), [New Orleans](../packaging/trace_new_orleans.py) |
-| Gorges cut at dams (Black Canyon at the Hoover Dam; the reservoir table's canyon dams) | Water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; Copernicus GLO-30 and GLO-90 DEMs; Bureau of Reclamation river levels; Global Dam Watch v1.0; see [Gorges at dams](#gorges-at-dams) | ODbL 1.0, separate database (`hydrology/gorges.json`); GLO-30/GLO-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the EU and ESA; Global Dam Watch CC BY 4.0 | Hand-run survey (Black Canyon), [dam gorges](../packaging/bake_dam_gorges.py) |
-| Simple dam walls (the reservoir table's canyon dams) | Global Dam Watch v1.0 (dam names, barrier points, lengths); Copernicus GLO-90 DEM (the wall's line, the gorge's floor); GRanD v1.3 fill years; see [Gorges at dams](#gorges-at-dams) | CC BY 4.0; GLO-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the EU and ESA (`landmarks/dam_walls.json`) | [Dam gorges](../packaging/bake_dam_gorges.py) |
-| Building heights (chosen skylines) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Microsoft ML Buildings and USGS lidar heights via [Overture Maps](https://overturemaps.org) buildings theme, release 2026-11-18.0; plans in [`culture/skylines.json`](culture/skylines.json); Manhattan's 1929 and 1991 heights scaled by [NYC Open Data](https://opendata.cityofnewyork.us)'s Building Footprints; see [Skylines](#skylines) | ODbL 1.0, separate database (`culture/skylines/`) | [Skyline bake](../packaging/bake_skylines.py), [eras](../packaging/bake_skyline_eras.py) |
-| [Present-day metro buildings](#present-day-metro-buildings) | [Overture Maps buildings](https://docs.overturemaps.org/attribution/#buildings) 2026-11-18.0 and [GHS-BUILT-H R2023A](https://doi.org/10.2905/85005901-3A49-48DD-9D19-6261354F56FE) | ODbL 1.0, separate database | [Metro bake](../packaging/bake_metro_buildings.py) |
+| Harbour and strait shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Harbour shores](#harbour-shores) | ODbL 1.0, separate database (`hydrology/harbours.bin`) | [Harbour bake](../tools/bakers/bake_harbours.py) |
+| Small-island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Island shores](#island-shores) | ODbL 1.0, separate database (`hydrology/islands.bin`) | [Island bake](../tools/bakers/bake_islands.py) |
+| Mangrove forests (region vegetation, Holocene) | [ESA WorldCover](https://esa-worldcover.org) 2021 (v200) 10 m mangrove class (Zanaga et al. 2022, doi:10.5281/zenodo.7254221) via [Overture Maps](https://overturemaps.org) base theme `type=land_cover`, release 2026-11-18.0; see [Mangrove forests](#mangrove-forests) | CC BY 4.0 (`vegetation/mangroves.bin`) | [Mangrove bake](../tools/bakers/bake_mangroves.py), fetched by the web build |
+| Forests and their kind of trees (region vegetation, 1991 and Present; kinds through the Holocene) | ESA Climate Change Initiative Land Cover plant functional type maps v2.0.81, 1992 and 2020 (300 m; Harper et al. 2023, doi:10.5285/26a0f46c95ee4c29b5c650b129aab788) from the [CEDA Archive](https://catalogue.ceda.ac.uk/uuid/313854aedcb04a5eb56f711401a87396); see [Forests](#forests) | Free for educational and scientific use with the credit "© ESA Climate Change Initiative - Land Cover led by UCLouvain (2017)" (`vegetation/forests.bin`) | [Forest bake](../tools/bakers/bake_forests.py), fetched by the web build |
+| Tree heights (region vegetation, Holocene) | Meta and World Resources Institute global 1 m canopy height map (Tolan et al. 2024, doi:10.1016/j.rse.2023.113888; imagery mostly 2018–2020), 10° aggregate tiles' `p95` layer from [AWS open data](https://registry.opendata.aws/dataforgood-fb-forests/); see [Tree heights](#tree-heights) | CC BY 4.0, © Meta and World Resources Institute (`vegetation/tree_heights.bin`) | [Tree height bake](../tools/bakers/bake_tree_heights.py), fetched by the web build |
+| Lake island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0, cut at the lake's level with [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA); Toronto's dates cited per piece; see [Lake shores](#lake-shores) | ODbL 1.0, separate database (`hydrology/lake_shores.bin`, `hydrology/lake_shores.json`) | [Lake shore bake](../tools/bakers/bake_lake_shores.py) |
+| Made land (old harbour shores, Zuiderzee polders, Amsterdam's IJ and lakes, New Orleans' lakefront and canals) | Street lines, boundaries and water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) transportation, divisions and base themes, release 2026-11-18.0, dated from the sources each piece names; see [Made land](#made-land) | ODbL 1.0, separate database (`hydrology/made_land.json`) | [Made land trace](../tools/bakers/trace_made_land.py), [polders](../tools/bakers/trace_polders.py), [islands](../tools/bakers/trace_islands.py), [canals](../tools/bakers/trace_canals.py), [districts](../tools/bakers/trace_districts.py), [Amsterdam](../tools/bakers/trace_amsterdam.py), [New Orleans](../tools/bakers/trace_new_orleans.py) |
+| Gorges cut at dams (Black Canyon at the Hoover Dam; the reservoir table's canyon dams) | Water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; Copernicus GLO-30 and GLO-90 DEMs; Bureau of Reclamation river levels; Global Dam Watch v1.0; see [Gorges at dams](#gorges-at-dams) | ODbL 1.0, separate database (`hydrology/gorges.json`); GLO-30/GLO-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the EU and ESA; Global Dam Watch CC BY 4.0 | Hand-run survey (Black Canyon), [dam gorges](../tools/bakers/bake_dam_gorges.py) |
+| Simple dam walls (the reservoir table's canyon dams) | Global Dam Watch v1.0 (dam names, barrier points, lengths); Copernicus GLO-90 DEM (the wall's line, the gorge's floor); GRanD v1.3 fill years; see [Gorges at dams](#gorges-at-dams) | CC BY 4.0; GLO-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the EU and ESA (`landmarks/dam_walls.json`) | [Dam gorges](../tools/bakers/bake_dam_gorges.py) |
+| Building heights (chosen skylines) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Microsoft ML Buildings and USGS lidar heights via [Overture Maps](https://overturemaps.org) buildings theme, release 2026-11-18.0; plans in [`culture/skylines.json`](culture/skylines.json); Manhattan's 1929 and 1991 heights scaled by [NYC Open Data](https://opendata.cityofnewyork.us)'s Building Footprints; see [Skylines](#skylines) | ODbL 1.0, separate database (`culture/skylines/`) | [Skyline bake](../tools/bakers/bake_skylines.py), [eras](../tools/bakers/bake_skyline_eras.py) |
+| [Present-day metro buildings](#present-day-metro-buildings) | [Overture Maps buildings](https://docs.overturemaps.org/attribution/#buildings) 2026-11-18.0 and [GHS-BUILT-H R2023A](https://doi.org/10.2905/85005901-3A49-48DD-9D19-6261354F56FE) | ODbL 1.0, separate database | [Metro bake](../tools/bakers/bake_metro_buildings.py) |
 | Present-day lakes (rivers, recent eras) | Natural Earth 1:10m lakes 5.0.0 and HydroLAKES v1.0; see [Present-day lake map](#present-day-lake-map-natural-earth) | Public domain and CC BY 4.0 | Rivers and lakes Task 8b (`timefly_bake.lakemap`) |
-| Present-day estuary rendering | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via OpenFreeMap and OpenMapTiles, reviewed against ESA WorldCover 2021, HydroRIVERS v1 discharge | ODbL 1.0, separate asset | [Estuary bake](../tools/dev/hybrid/estuaries.py) |
-| Modern hybrid routing | [HydroRIVERS v1](https://www.hydrosheds.org/products/hydrorivers), Lehner & Grill (2013), plus curated courses | HydroSHEDS attribution terms | [Hybrid bake](../tools/dev/hybrid/README.md) |
+| Present-day estuary rendering | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via OpenFreeMap and OpenMapTiles, reviewed against ESA WorldCover 2021, HydroRIVERS v1 discharge | ODbL 1.0, separate asset | [Estuary bake](../tools/bakers/hybrid/estuaries.py) |
+| Modern hybrid routing | [HydroRIVERS v1](https://www.hydrosheds.org/products/hydrorivers), Lehner & Grill (2013), plus curated courses | HydroSHEDS attribution terms | [Hybrid bake](../tools/bakers/hybrid/README.md) |
 | Curated river baseline | Natural Earth 1:10m rivers + lake centerlines 5.1.2; see [Today's river courses](#todays-river-courses-natural-earth) | Public domain | Rivers and lakes Task 11b (`timefly_bake.rivers_today`) |
 | Ridged steps into today's courses (rivers, recent eras) | Derived from the region tiles (ETOPO 2022 60″) and the river courses above; see [Ridged steps](#ridged-steps-into-todays-courses) | NOAA NCEI public data; cite doi:10.25921/fd45-gt74 | Rivers and lakes Task 11g (`timefly --bake-ridged-steps`) |
 | Cultural chronology | `data/culture/civilizations.csv`, the owner's hand-made sheet; corrections and flagged dates in [`culture/CORRECTIONS.md`](culture/CORRECTIONS.md) | The owner's own compilation; no separate licence (owner, 2026-12-02) | Milestone 5 import |
@@ -80,19 +80,19 @@ bundle check without `--remote-osm`.
 | Land use and population (HYDE 3.3) | HYDE 3.3, Klein Goldewijk et al., Utrecht University, doi:10.24416/UU01-94FNH0; see [Land use](#land-use-hyde-33) | CC BY 4.0; cite Klein Goldewijk et al. 2017 (ESSD 9, 927–953) | Milestone 5 Task 7 (`timefly_bake.landuse`), baked on the owner's machine and committed |
 | Forest clearance floor (KK09) | KK09 anthropogenic land cover change scenarios for Europe, Kaplan & Krumhardt 2018, doi:10.1594/PANGAEA.893758; see [Clearing floor](#clearing-floor-kk09) | CC BY 3.0; cite Kaplan, Krumhardt & Zimmermann 2009 (QSR 28, 3016–3034) | `timefly-bake landuse-kk09` (`timefly_bake.landuse`), read on the owner's machine and applied to the committed steps |
 | Human arrival (land use before HYDE, presence) | Hand-drawn landmass outlines in `culture/human_arrival_outlines.json`, each with a cited earliest-occupation age; see [Human arrival](#human-arrival) | Facts with citations; the outlines are the project's own | Milestone 5 Task 7 (`timefly_bake.landuse`) |
-| Great Wall course (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Great Wall course](#great-wall-course) | ODbL 1.0, separate asset | [Great Wall bake](../packaging/bake_great_wall.py) |
-| Canal courses (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); dates and widths in [`landmarks/canal_sources`](landmarks/canal_sources); see [Canal courses](#canal-courses) | ODbL 1.0, separate asset | [Canal bake](../packaging/bake_canals.py), [Panama bake](../packaging/bake_panama.py), [Amsterdam bake](../packaging/bake_amsterdam.py), [Venice rii bake](../packaging/bake_venice_rii.py), [Rideau bake](../packaging/bake_rideau.py) |
-| Nazca lines (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Nazca lines](#nazca-lines) | ODbL 1.0, separate database ([`landmarks/nazca.json`](landmarks/nazca.json)) | [Nazca bake](../packaging/bake_nazca.py) |
-| Surveyed city hills (region terrain) | Knobs fitted to [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA), over the region tiles (ETOPO 2022 60″); summit heights cited per hill in [`landmarks/hills.json`](landmarks/hills.json) | Copernicus DEM licence (free use with the attribution above); the knobs are the project's own fit | [Hill fit](../packaging/fit_hills.py), compiled in |
+| Great Wall course (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Great Wall course](#great-wall-course) | ODbL 1.0, separate asset | [Great Wall bake](../tools/bakers/bake_great_wall.py) |
+| Canal courses (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); dates and widths in [`landmarks/canal_sources`](landmarks/canal_sources); see [Canal courses](#canal-courses) | ODbL 1.0, separate asset | [Canal bake](../tools/bakers/bake_canals.py), [Panama bake](../tools/bakers/bake_panama.py), [Amsterdam bake](../tools/bakers/bake_amsterdam.py), [Venice rii bake](../tools/bakers/bake_venice_rii.py), [Rideau bake](../tools/bakers/bake_rideau.py) |
+| Nazca lines (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Nazca lines](#nazca-lines) | ODbL 1.0, separate database ([`landmarks/nazca.json`](landmarks/nazca.json)) | [Nazca bake](../tools/bakers/bake_nazca.py) |
+| Surveyed city hills (region terrain) | Knobs fitted to [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA), over the region tiles (ETOPO 2022 60″); summit heights cited per hill in [`landmarks/hills.json`](landmarks/hills.json) | Copernicus DEM licence (free use with the attribution above); the knobs are the project's own fit | [Hill fit](../tools/bakers/fit_hills.py), compiled in |
 | Castle Nick and the Whin Sill crags (region terrain) | [Environment Agency 1 m LiDAR composite DTM](https://www.arcgis.com/home/item.html?id=f9c4694d7d5140638536c4afe4119e6d), bare-earth elevations in metres ODN. Surveyed 8 January 2018 (composite index P_10668), cropped to 2 × 1.05 km and sampled at 2 m. The fit raises the milecastle saddle and its flanking crags in [the hills table](landmarks/hills.json). | © Environment Agency copyright and/or database right 2025. All rights reserved. [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) | Shared analytic ground and terrain mesh |
-| Fine relief boxes (canyon terrain) | [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved), its 6″ cell means less the region tiles' ETOPO 2022 60″ ground, per box in [`terrain/fine_relief.bin`](terrain/fine_relief.bin) (14 canyons, the tiles the bake lists, read 2026-12-11) | Copernicus DEM licence (free use with the attribution above) | [Fine relief bake](../packaging/bake_fine_relief.py), fetched by the web build |
+| Fine relief boxes (canyon terrain) | [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved), its 6″ cell means less the region tiles' ETOPO 2022 60″ ground, per box in [`terrain/fine_relief.bin`](terrain/fine_relief.bin) (14 canyons, the tiles the bake lists, read 2026-12-11) | Copernicus DEM licence (free use with the attribution above) | [Fine relief bake](../tools/bakers/bake_fine_relief.py), fetched by the web build |
 | Rock layers on canyon walls (canyon terrain) | Hand-written in [`terrain/strata.json`](terrain/strata.json): the Grand Canyon's units from the USGS Bright Angel Trail section, Canyonlands' from the NPS Island in the Sky section, the other eight canyons' dominant layered rock at a typical bed thickness; colours chosen to match photographs | Project data | none (hand-written) |
 | Recorded cities and their populations (city fabric) | Chandler (1987) and Modelski (2003) as digitised by Reba, Reitsma & Seto 2016; see [Recorded cities](#recorded-cities-reba-reitsma-and-seto-2016) | Openly shared with citation (SEDAC, doi:10.7927/H4ZG6QBX); cite Reba, Reitsma & Seto 2016 (Sci Data 3:160034) | `timefly-bake cities` (`timefly_bake.cities`), compiled in |
-| City walls (traced) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; dates in [`culture/cities/walls.json`](culture/cities/walls.json); see [City walls](#city-walls) | ODbL 1.0, separate database (`culture/cities/walls.tfl`) | [City wall bake](../packaging/bake_city_walls.py) |
-| Historical city outlines and blocks (1929) | [Atlas of Urban Expansion](https://atlasofurbanexpansion.org/historical-data), 2016. See [sources and limitations](#atlas-of-urban-expansion-1929) | Redistribution terms for derived data unconfirmed | [Atlas bake](../packaging/bake_atlas_cities.py) |
-| Modern city outlines (city fabric, 1991 and Present) | European Commission, Joint Research Centre: [GHS-BUILT-S R2023A](https://human-settlement.emergency.copernicus.eu/ghs_buS2023.php) (Pesaresi & Politis 2023), epochs 1990 and 2020, WGS84 at 3 arcseconds; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [GHSL bake](../packaging/bake_ghsl_cities.py) |
-| Modern city people (city fabric density, 1991 and Present) | European Commission, Joint Research Centre: [GHS-POP R2023A](https://human-settlement.emergency.copernicus.eu/ghs_pop2023.php) (Schiavina et al. 2023), epochs 1990 and 2025, WGS84 at 3 arcseconds; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [People bake](../packaging/bake_ghsl_people.py) |
-| Modern metro anchors (city fabric, 1991 and Present) | European Commission, Joint Research Centre: [GHS-UCDB R2024A](https://human-settlement.emergency.copernicus.eu/ghs_ucdb_2024.php) (Mari Rivero et al. 2024), urban centres of 500,000 people or more in 2025; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [Anchor script](../packaging/bake_modern_anchors.py) |
+| City walls (traced) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; dates in [`culture/cities/walls.json`](culture/cities/walls.json); see [City walls](#city-walls) | ODbL 1.0, separate database (`culture/cities/walls.tfl`) | [City wall bake](../tools/bakers/bake_city_walls.py) |
+| Historical city outlines and blocks (1929) | [Atlas of Urban Expansion](https://atlasofurbanexpansion.org/historical-data), 2016. See [sources and limitations](#atlas-of-urban-expansion-1929) | Redistribution terms for derived data unconfirmed | [Atlas bake](../tools/bakers/bake_atlas_cities.py) |
+| Modern city outlines (city fabric, 1991 and Present) | European Commission, Joint Research Centre: [GHS-BUILT-S R2023A](https://human-settlement.emergency.copernicus.eu/ghs_buS2023.php) (Pesaresi & Politis 2023), epochs 1990 and 2020, WGS84 at 3 arcseconds; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [GHSL bake](../tools/bakers/bake_ghsl_cities.py) |
+| Modern city people (city fabric density, 1991 and Present) | European Commission, Joint Research Centre: [GHS-POP R2023A](https://human-settlement.emergency.copernicus.eu/ghs_pop2023.php) (Schiavina et al. 2023), epochs 1990 and 2025, WGS84 at 3 arcseconds; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [People bake](../tools/bakers/bake_ghsl_people.py) |
+| Modern metro anchors (city fabric, 1991 and Present) | European Commission, Joint Research Centre: [GHS-UCDB R2024A](https://human-settlement.emergency.copernicus.eu/ghs_ucdb_2024.php) (Mari Rivero et al. 2024), urban centres of 500,000 people or more in 2025; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [Anchor script](../tools/bakers/bake_modern_anchors.py) |
 | Recorded clearings (islands HYDE leaves unknown) | Hand-kept boxes, years and shares in [`landuse/recorded_clearings.json`](landuse/recorded_clearings.json), each with its sources; see [Recorded clearings](#recorded-clearings) | The project's own approximations from the cited facts | Compiled in; no bake |
 | Animal, crop and livestock ranges | Hand-kept boxes and dates in [`ecology/`](ecology/README.md) | The project's own approximations | Compiled in; no bake |
 
@@ -483,7 +483,7 @@ The [historical OSM supplement](osm/history/) adds time-bounded footprints and h
 
 ## Present-day metro buildings
 
-The [metro bake](../packaging/bake_metro_buildings.py) fits oriented rectangles to building
+The [metro bake](../tools/bakers/bake_metro_buildings.py) fits oriented rectangles to building
 and building-part footprints near the [surveyed cities](../docs/testing/metros/approaches.json)
 and in [additional skyline districts](buildings/modern/districts.json),
 [model surveys](buildings/modern/README.md#model-coverage),
@@ -520,7 +520,7 @@ side). The game draws its own generic blocks and towers on the plan's street gri
 numbers, not the buildings themselves. Run from the repository root:
 
 ```sh
-uv run --script packaging/bake_skylines.py data/culture/skylines.json data/culture/skylines
+uv run --script tools/bakers/bake_skylines.py data/culture/skylines.json data/culture/skylines
 ```
 
 It reads only the Parquet row groups whose bounding boxes meet the plan's (about 2 minutes over
@@ -541,7 +541,7 @@ Center's 417 m in 1991). The dataset is read
 as a CSV of `lat,lon,year,height_ft,area_sqft` (building centroids, 45,169 rows):
 
 ```sh
-uv run --script packaging/bake_skyline_eras.py data/culture/skylines.json data/culture/skylines manhattan.csv
+uv run --script tools/bakers/bake_skyline_eras.py data/culture/skylines.json data/culture/skylines manhattan.csv
 ```
 
 The 1929 bake (34,647 buildings) had SHA-256
@@ -583,7 +583,7 @@ Manhattan eras' lots) is pale stone or brick by a hash of its position, stone fo
 
 ```sh
 uv run --project tools/bake --with rasterio --with shapely --with pyarrow --with fsspec --with aiohttp \
-  python packaging/bake_skylines.py data/culture/skylines.json data/culture/skylines /tmp/sky-cache \
+  python tools/bakers/bake_skylines.py data/culture/skylines.json data/culture/skylines /tmp/sky-cache \
   london-towers,paris-towers,tokyo-towers,shanghai-towers,hong-kong-towers,moscow-towers,sao-paulo-towers,sydney-towers,toronto-towers
 ```
 
@@ -668,7 +668,7 @@ clamped to ±1,016 m) on a grid 2 arcseconds apart, zstd-compressed; the game bl
 coast mask across the box's outer 1.5 km. Run from the repository root:
 
 ```sh
-uv run --script packaging/bake_harbours.py data/hydrology/harbours.json data/hydrology/harbours.bin
+uv run --script tools/bakers/bake_harbours.py data/hydrology/harbours.json data/hydrology/harbours.bin
 ```
 
 The bake reads only the Parquet row groups whose bounding boxes meet each box (about 7 minutes
@@ -726,7 +726,7 @@ OSM draws the river's last 30 km as tidal channel and a river drawn into it ends
 course runs that far (m) into the box's water, as in a harbour box. Run from the repository root:
 
 ```sh
-uv run --script packaging/bake_islands.py data/hydrology/islands.json data/hydrology/islands.bin [CACHE_DIR]
+uv run --script tools/bakers/bake_islands.py data/hydrology/islands.json data/hydrology/islands.bin [CACHE_DIR]
 ```
 
 The bake reads only the Parquet row groups whose bounding boxes meet each box (about a minute a
@@ -742,7 +742,7 @@ ESA WorldCover consortium), as [Overture Maps](https://overturemaps.org) traces 
 in its base theme's land cover (release 2026-11-18.0, `type=land_cover`, subtype `mangrove`).
 OpenStreetMap could not serve: the Indus delta's mangroves are mapped there as plain wetland,
 and mangroves elsewhere as wood, wetland or nothing. The bake
-(`uv run --script packaging/bake_mangroves.py data/vegetation/mangroves.bin CACHE_DIR`) reads
+(`uv run --script tools/bakers/bake_mangroves.py data/vegetation/mangroves.bin CACHE_DIR`) reads
 only the row groups between 40°S and 33°N whose `subtype` column holds a mangrove (670 of
 them, 5.6 GB of geometry, 100,806 polygons), rasterises them on 1° tiles at 3.75″ and keeps
 each 15″ cell's share under mangroves in 15 steps: 1,420 tiles, 1,529,103 cells with some
@@ -771,7 +771,7 @@ use for educational and scientific purposes with the credit above; the game, ope
 and free, is both (the owner, 2026-12-15). GLC_FCS30D (CC BY 4.0, 30 m, from 1985) was the
 other candidate, but Zenodo refuses the cloud's downloads.
 
-The bake (`uv run --script packaging/bake_forests.py data/vegetation/forests.bin
+The bake (`uv run --script tools/bakers/bake_forests.py data/vegetation/forests.bin
 PFT_1992.nc PFT_2020.nc`) averages 6 × 6 pixels into 60″ cells (1.85 km at the equator) and
 keeps per cell one byte: the tree cover's square root in 15 levels (high nibble; level `l` is
 a cover of `(l/15)²`, so sparse woods keep their steps), and the needleleaved and deciduous
@@ -807,7 +807,7 @@ the bake reads the `p95` layer, each pixel's 95th percentile height, which sees 
 than the gaps between them (the `avg` layer puts the central Amazon's stands near 21 m, the
 `p95` layer near 24–27 m).
 
-The bake (`uv run --script packaging/bake_tree_heights.py --reduce CELLS_DIR`, then `--pack
+The bake (`uv run --script tools/bakers/bake_tree_heights.py --reduce CELLS_DIR`, then `--pack
 CELLS_DIR data/vegetation/tree_heights.bin`) reads 8 of each 60″ cell's 67 rows of pixels across
 its middle, over HTTP ranges (the 189 GB of tiles never land on disk), and finds per cell the
 90th percentile height of the sampled pixels 3 m or taller, the height of the stand's taller
@@ -857,7 +857,7 @@ repository root, with the GLO-30 tiles under the boxes (`Copernicus_DSM_COG_10_N
 `DEM_DIR`:
 
 ```sh
-uv run --script packaging/bake_lake_shores.py data/hydrology/lake_shores.json data/hydrology/lake_shores.bin DEM_DIR
+uv run --script tools/bakers/bake_lake_shores.py data/hydrology/lake_shores.json data/hydrology/lake_shores.bin DEM_DIR
 ```
 
 The 65,150-byte output had SHA-256
@@ -880,7 +880,7 @@ from 1855, joined to Castle Garden about 1869) and Battery Park City (1976) stil
 from the repository root:
 
 ```sh
-uv run --script packaging/trace_made_land.py data/hydrology/harbours.bin data/hydrology/made_land.json
+uv run --script tools/bakers/trace_made_land.py data/hydrology/harbours.bin data/hydrology/made_land.json
 ```
 
 The Zuiderzee polders are pieces too, drained out of the sea: the Wieringermeer (dry 1930), the
@@ -900,7 +900,7 @@ along it, and the Marker Wadden islands (2018), the hull of their land in the IJ
 harbour box. Each script rewrites only its own pieces:
 
 ```sh
-uv run --script packaging/trace_polders.py data/hydrology/harbours.bin data/hydrology/made_land.json
+uv run --script tools/bakers/trace_polders.py data/hydrology/harbours.bin data/hydrology/made_land.json
 ```
 
 Islands built out at sea are pieces too: off Dubai, the Palm Jumeirah (2006), the Palm Jebel Ali
@@ -911,7 +911,7 @@ box of its own and seaward of the old beach, drawn 80 m out; the water the hull 
 fronds and islets is sea at every stop anyway:
 
 ```sh
-uv run --script packaging/trace_islands.py data/hydrology/harbours.bin data/hydrology/made_land.json
+uv run --script tools/bakers/trace_islands.py data/hydrology/harbours.bin data/hydrology/made_land.json
 ```
 
 Water dug out of the land is a piece the other way round (`"dug": true`): ground before its year,
@@ -920,7 +920,7 @@ Water Canal on to the sea (opened 2016) are OpenStreetMap's water named Dubai Ca
 base theme), cut at Shaikh Zayed Road and drawn 20 m out over their banks:
 
 ```sh
-uv run --script packaging/trace_canals.py data/hydrology/made_land.json
+uv run --script tools/bakers/trace_canals.py data/hydrology/made_land.json
 ```
 
 Amsterdam's shore is dated too (2026-12-11). Until the North Sea Canal (1865 to 1876) the IJ
@@ -938,7 +938,7 @@ cut through the dunes at IJmuiden (1876) and the Merwede Canal (1892, widened in
 Amsterdam-Rhine Canal) are dug pieces, the harbour grid's water inside their outlines:
 
 ```sh
-uv run --script packaging/trace_amsterdam.py data/hydrology/harbours.bin data/hydrology/made_land.json
+uv run --script tools/bakers/trace_amsterdam.py data/hydrology/harbours.bin data/hydrology/made_land.json
 ```
 
 New Orleans' lakefront, filled out into Lake Pontchartrain from 1926 to 1934 (seawall 1930), is a
@@ -950,7 +950,7 @@ Outlet (1965), the Harvey Canal (1839) and the Algiers Canal (1956). The city's 
 canals are narrower than the harbour grid draws and are left out:
 
 ```sh
-uv run --script packaging/trace_new_orleans.py data/hydrology/harbours.bin data/hydrology/made_land.json
+uv run --script tools/bakers/trace_new_orleans.py data/hydrology/harbours.bin data/hydrology/made_land.json
 ```
 
 City districts on filled land are pieces too: Boston's South End in three, cut from its
@@ -1000,7 +1000,7 @@ water and kept off the neighbourhoods beside it; the airport is the hull of its 
 taxiways (the Overture infrastructure theme), 150 m out:
 
 ```sh
-uv run --script packaging/trace_districts.py data/hydrology/harbours.bin data/hydrology/made_land.json
+uv run --script tools/bakers/trace_districts.py data/hydrology/harbours.bin data/hydrology/made_land.json
 ```
 
 
@@ -1044,7 +1044,7 @@ era) in 21,833 cells and occupies 33,004 bytes.
 
 `reservoir_lakes.json` lists reservoirs drawn as lakes from their fill year (M6 Task 20: Lake
 Nasser; Task 21: every other Global Dam Watch reservoir of 100 km² or more that is not a
-natural lake a dam regulates, 366 of them). `python3 -I tools/dev/reservoir_table.py --zip
+natural lake a dam regulates, 366 of them). `python3 -I tools/bakers/reservoir_table.py --zip
 <GDW_v1_0_shp.zip> --dem <tiles> --fetch` writes the Task 21 rows after Nasser's: it fetches the ~1,200 Copernicus
 GLO-90 tiles the outlines touch (about 5 GB, from `copernicus-dem-90m.s3.amazonaws.com`), takes
 each level from the elevation most cells inside the outline share (the DEM flattens water) or,
@@ -1104,7 +1104,7 @@ Use the shared filter before assembling geometry, inheriting dates from relation
 or matching features to the historical catalogue. It excludes objects tagged
 `testbed=yes` and reviewed node, way and relation IDs, including tests outside
 Greenland such as Canada's Test City (changeset 185162) and copied Romanian
-buildings. [Shared filter](../packaging/ohm_testbeds.py) · [Reviewed IDs](ohm-test-features.ids)
+buildings. [Shared filter](../tools/bakers/ohm_testbeds.py) · [Reviewed IDs](ohm-test-features.ids)
 
 When refreshing a snapshot, trace suspicious features to their source tags,
 changeset and relation members. Record confirmed test objects by typed ID
@@ -1114,7 +1114,7 @@ proximity to a test site is only a clue. After rebuilding affected layers,
 check the removed IDs against the reviewed list and inspect a nearby genuine
 feature. The settlement regression checks both the empty Greenland test site
 and the coastal settlements Godthåb, Neu-Herrnhut and Qeqertarsuaq in 1776.
-[Regression tests](../packaging/test_ohm_testbeds.py)
+[Regression tests](../tools/bakers/test_ohm_testbeds.py)
 
 ## Historical jurisdictions and place names
 
@@ -1128,7 +1128,7 @@ The worldwide OHM industry survey adds dated mines, quarries, mills, factories a
 
 The 2026 view streams 10,987 decks and 797 buildings across 177 survey areas.
 The [modern survey guide](modern/) covers offline installation and publication of the pier packs.
-Run `uv run --script packaging/bake_metro_piers.py /tmp/pier-cache` to rebuild the
+Run `uv run --script tools/bakers/bake_metro_piers.py /tmp/pier-cache` to rebuild the
 [compressed geometry](modern/) from
 [Overture Maps](https://docs.overturemaps.org/attribution/) release 2026-11-18.0,
 © OpenStreetMap contributors and Overture Maps Foundation,
@@ -1251,7 +1251,7 @@ in straight runs and 45° bends, so it is resampled every 100 m, smoothed (a Gau
 ends held) and given meanders (550 m across, a fixed sum of sines of 3.6, 6.1 and 11.3 km
 wavelength with phases from the river's name, faded out within 2.5 km of each waypoint), then
 simplified to 0.0007° and rounded to 0.001°:
-`uv run --project tools/bake python tools/dev/trace_past_rivers.py data/hydrology/rivers_past.json data/raw/etopo/ETOPO_2022_v1_60s_N90W180_surface.nc`.
+`uv run --project tools/bake python tools/bakers/trace_past_rivers.py data/hydrology/rivers_past.json data/raw/etopo/ETOPO_2022_v1_60s_N90W180_surface.nc`.
 Sumer's Euphrates (owner, 2026-12-15, R48) runs from today's course above Sippar past Kish,
 Nippur, Shuruppak, Uruk and Ur, 3500–1720 BCE. A pass whose age falls in a course's span burns it
 as it burns today's courses: a detour in place of the stretch of today's course between its ends,
@@ -1416,7 +1416,7 @@ existing historical or satellite-based footprints.
 
 **Rebuild.** Put the MP4s from [Historical data](https://atlasofurbanexpansion.org/historical-data)
 and the Areas and Densities GIS ZIPs from [Data](https://atlasofurbanexpansion.org/data)
-in the same directory. [The manifest](../packaging/atlas_maps.json) records their file names,
+in the same directory. [The manifest](../tools/bakers/atlas_maps.json) records their file names,
 SHA-256 hashes, zero-based frames and map transforms. The base URL is
 `https://atlasofurbanexpansion.org/file-manager/userfiles/data_page/` followed by
 `Animations/<animation>.mp4` or `Phase%20I%20GIS/<survey>`. Use the original
@@ -1424,7 +1424,7 @@ SHA-256 hashes, zero-based frames and map transforms. The base URL is
 without re-saving it.
 
 ```sh
-uv run --script packaging/bake_atlas_cities.py Blocks_and_Roads_Table_2.csv /path/to/atlas
+uv run --script tools/bakers/bake_atlas_cities.py Blocks_and_Roads_Table_2.csv /path/to/atlas
 ```
 
 **Position and uncertainty.** The historical masks are estimates extracted from the
@@ -1467,8 +1467,8 @@ cities) with a coreness from their mean share. Run from the repository root (eac
 fetches about 2.2 GB of tiles, one at a time, from jeodpp.jrc.ec.europa.eu):
 
 ```sh
-uv run --script packaging/bake_ghsl_cities.py data/culture/cities/cities.json 1990 data/culture/cities/ghsl_E1990.bin
-uv run --script packaging/bake_ghsl_cities.py data/culture/cities/cities.json 2020 data/culture/cities/ghsl_E2020.bin
+uv run --script tools/bakers/bake_ghsl_cities.py data/culture/cities/cities.json 1990 data/culture/cities/ghsl_E1990.bin
+uv run --script tools/bakers/bake_ghsl_cities.py data/culture/cities/cities.json 2020 data/culture/cities/ghsl_E2020.bin
 ```
 
 [`culture/cities/ghsl_people.json`](culture/cities/ghsl_people.json) holds how many people live in
@@ -1484,7 +1484,7 @@ suburbs at the Present stop. The bake reads the footprint files, so run it after
 about 5 GB of tiles per epoch, four at a time):
 
 ```sh
-uv run --script packaging/bake_ghsl_people.py data/culture/cities data/culture/cities/ghsl_people.json
+uv run --script tools/bakers/bake_ghsl_people.py data/culture/cities data/culture/cities/ghsl_people.json
 ```
 
 [Regional city centres](culture/cities/regional_centres.json) also participate in the nearest-city allocation. These identify contemporary towns independently of their ancient settlements and population series. Their occupied cells come from each satellite epoch. At Siem Reap the 1990 survey splits the town into small built clusters. The bake keeps those clusters within the documented two-kilometre urban core and applies the usual built-share cutoff to every pixel.
@@ -1506,7 +1506,7 @@ characteristics theme (`GHS_UCDB_THEME_GENERAL_CHARACTERISTICS_GLOBE_R2024A.gpkg
 the bake:
 
 ```sh
-uv run --script packaging/bake_modern_anchors.py GHS_UCDB_THEME_GENERAL_CHARACTERISTICS_GLOBE_R2024A.gpkg data/culture/cities/cities.json data/culture/cities/modern_anchors.json
+uv run --script tools/bakers/bake_modern_anchors.py GHS_UCDB_THEME_GENERAL_CHARACTERISTICS_GLOBE_R2024A.gpkg data/culture/cities/cities.json data/culture/cities/modern_anchors.json
 ```
 
 The game lays the 1990 outline from 1950 (where the population tables' footprints stop) to
@@ -1549,7 +1549,7 @@ boxes (Seoul's palaces and shrine), drops pieces under 50 m, and simplifies to 3
 line sections of the city era. Run from the repository root:
 
 ```sh
-uv run --script packaging/bake_city_walls.py data/culture/cities/walls.json data/culture/cities/walls.tfl
+uv run --script tools/bakers/bake_city_walls.py data/culture/cities/walls.json data/culture/cities/walls.tfl
 ```
 
 Seven walls that were pulled down left a ring road on their line, and are traced from those
@@ -1803,7 +1803,7 @@ only nearby tiles. The original RailGlobe and OHM snapshots were fetched Decembe
 Run from the repository root with uv and curl installed.
 
 ```sh
-uv run --script packaging/bake_railways.py
+uv run --script tools/bakers/bake_railways.py
 python3 packaging/check_railways.py crates/timefly/assets/railways
 ```
 
@@ -1908,8 +1908,8 @@ Preserve nested region names such as `us/illinois`. Older extracts can
 expire. Normal builds use the checked-in survey and need none of these files.
 
 ```sh
-uv run --script packaging/test_urban_rail.py
-uv run --script packaging/bake_urban_rail.py SOURCE
+uv run --script tools/bakers/test_urban_rail.py
+uv run --script tools/bakers/bake_urban_rail.py SOURCE
 ```
 
 Review the updated survey and source hashes before rebuilding the tiles with
@@ -1965,7 +1965,7 @@ an OSM base timestamp of 2026-12-13T11:24:21Z.
 [out:json][timeout:180];way[railway](37.78,-122.43,37.81,-122.39);out geom;
 ```
 
-Run `python3 packaging/bake_cable_rail.py SOURCE` from the repository root.
+Run `python3 tools/bakers/bake_cable_rail.py SOURCE` from the repository root.
 Review changes to way IDs and rerun the [metro coverage audit](../docs/testing/metros/cable-coverage.csv).
 Each little-endian `<IHBHH` header stores a representative OSM way ID,
 opening year (zero if unknown), type (0 funicular, 1 California, 2 Mason,
@@ -2001,7 +2001,7 @@ osmium tags-filter china-latest.osm.pbf 'wr/name,name:zh=*长城' 'wr/name,name:
   'wr/name,name:zh=*边墙' 'wr/name,name:zh=*邊牆' 'wr/name,name:zh=*界壕' \
   'wr/name:en=*Great Wall' -o wall.osm.pbf
 osmium cat wall.osm.pbf -o wall.opl
-python3 packaging/bake_great_wall.py wall.opl
+python3 tools/bakers/bake_great_wall.py wall.opl
 ```
 
 ## Canal courses
@@ -2032,7 +2032,7 @@ Rebuild the Grand Canal with the Overpass answers for the relations and their wa
 saved as JSON (the survey script is `grand_canal_survey.py` in the project files):
 
 ```sh
-python3 -I packaging/bake_canals.py osm.json relations.json
+python3 -I tools/bakers/bake_canals.py osm.json relations.json
 ```
 
 It also holds the Panama Canal's nine reaches (landmark plan Task 15), from OpenStreetMap
@@ -2051,7 +2051,7 @@ Lake's 16.5 m) in `canals.json`. The 2026-12-09 bake: 9 reaches, 88 km.
 `bake_panama.py` replaces the `panama-` reaches in its own source, using the Overpass answer `panama_survey.py` (project files) writes:
 
 ```sh
-python3 -I packaging/bake_panama.py osm.json
+python3 -I tools/bakers/bake_panama.py osm.json
 ```
 
 It also holds Venice's Grand Canal (`venice-canal-grande`): OpenStreetMap contributors' centreline
@@ -2064,7 +2064,7 @@ bake leaves Venice's narrow canals out of the shore. `bake_venice.py` replaces
 `venice-canal-grande` and keeps the rest:
 
 ```sh
-uv run --script packaging/bake_venice.py
+uv run --script tools/bakers/bake_venice.py
 ```
 
 It also holds the Suez Canal's five reaches (landmark plan Task 22): OpenStreetMap contributors'
@@ -2078,7 +2078,7 @@ is dated in [`hydrology/canal_lakes.json`](hydrology/canal_lakes.json): earlier 
 basin dry. `bake_suez.py` replaces the `suez-` reaches and keeps the rest:
 
 ```sh
-uv run --script packaging/bake_suez.py
+uv run --script tools/bakers/bake_suez.py
 ```
 
 It also holds Amsterdam's canals (`amsterdam-`, 2026-12-11): OpenStreetMap contributors' canal
@@ -2094,7 +2094,7 @@ drooglegging van Amsterdam*). `bake_amsterdam.py` replaces the `amsterdam-` reac
 and keeps the rest; re-bake the harbour grid after it ([Harbour shores](#harbour-shores)):
 
 ```sh
-uv run --script packaging/bake_amsterdam.py
+uv run --script tools/bakers/bake_amsterdam.py
 ```
 
 It also holds Venice's rii (`venice-rii-`, 2026-12-11): OpenStreetMap contributors' canal
@@ -2112,7 +2112,7 @@ city's districts no longer lay generic canal strips between their blocks.
 `bake_venice_rii.py` replaces the `venice-rii-` reaches in both files and keeps the rest:
 
 ```sh
-TRACE_CACHE=<dir> uv run --script packaging/bake_venice_rii.py data/hydrology/made_land.json
+TRACE_CACHE=<dir> uv run --script tools/bakers/bake_venice_rii.py data/hydrology/made_land.json
 ```
 
 The Rideau Canal (opened 1832) runs from Ottawa to Kingston through the Rideau River, the Rideau
@@ -2127,7 +2127,7 @@ stop, captioned as the canal's from 1832. `bake_rideau.py` replaces the `rideau-
 files and keeps the rest:
 
 ```sh
-TRACE_CACHE=<dir> uv run --script packaging/bake_rideau.py
+TRACE_CACHE=<dir> uv run --script tools/bakers/bake_rideau.py
 ```
 
 ## Nazca lines
@@ -2151,7 +2151,7 @@ millionth.
 Rebuild from the repository root:
 
 ```sh
-python3 -I packaging/bake_nazca.py nazca_overpass.json data/landmarks/nazca.json --mapped-only
+python3 -I tools/bakers/bake_nazca.py nazca_overpass.json data/landmarks/nazca.json --mapped-only
 ```
 
 ## Floating ice in ancient climates
@@ -2201,7 +2201,7 @@ upstream to 330 m to meet Boulder Basin, which the terrain draws at Lake Mead's 
 Mohave's level is Copernicus GLO-30's water surface (194.5 m). The line was traced by a
 hand-run script (`canyon.py`, `gen_gorge.py` in the 2026-12-11 Hoover thread's scratch).
 
-`gdw-N` (2026-12-11, [`packaging/bake_dam_gorges.py`](../packaging/bake_dam_gorges.py)): a gorge
+`gdw-N` (2026-12-11, [`tools/bakers/bake_dam_gorges.py`](../tools/bakers/bake_dam_gorges.py)): a gorge
 at each dam of the reservoir table where the 1′ terrain draws the ground at the dam at least
 30 m above the river below it (209 dams, from Copernicus GLO-90, 3″). The line below the wall
 follows the DSM's drainage (a priority flood) for up to 6 km, and ramps dry onto the drawn
@@ -2261,7 +2261,7 @@ At Neuschwanstein the Pöllat follows [OSM way 35209405](https://www.openstreetm
 
 The four dam landings use clipped OpenStreetMap water polygons for the reservoir shores (relations [1204940](https://www.openstreetmap.org/relation/1204940), [2315581](https://www.openstreetmap.org/relation/2315581), [898984](https://www.openstreetmap.org/relation/898984) and [318675](https://www.openstreetmap.org/relation/318675), ODbL 1.0). The shore baker samples their rings every 2 arcseconds. The downstream terrain cross-sections follow Copernicus GLO-30 surface samples near the foot of each mapped crest. The Jugend terrain grid around Neuschwanstein samples a 3.6 km square at 50 m intervals (73×73 signed little-endian metre elevations, west to east, south to north). It uses Bavarian DGM1 bare earth around the castle and [Copernicus DEM GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) in the surrounding foothills. Copernicus DEM © DLR e.V. and Airbus Defence and Space GmbH, provided under COPERNICUS by the European Union and ESA.
 
-The dam valley grids sample GLO-30 terrain every 80 to 110 m. Tarbela covers a 15.84 km square to include both flanks of the lower Indus valley and the dry ground west of the dam. The game enables each grid from its reservoir's listed fill year and uses its mapped OSM shore for the upper pool. The mapped shore bands within 1.1 km of each crest cap the water separately on either side of the embankment between regional grid samples. The lower level uses the tenth percentile of the local GLO-30 water elevations outside the upstream polygon. At Kariba the lower Zambezi follows OSM way 769041379 for 6.75 km downstream. Its surface falls from 388 m to 380 m along the mapped channel, sampled from GLO-30 over WorldCover water pixels. The four valleys and the Jugend grid complement the signed 16-bit elevation at permanent-water samples from the 2021 ESA WorldCover 10 m v200 map. This distinguishes the downstream rivers and natural lakes from the higher reservoirs. Rebuild the grids with `packaging/bake_dam_valleys.py`. © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, CC BY 4.0. [Zanaga et al., ESA WorldCover 10 m 2021 v200](https://doi.org/10.5281/zenodo.7254221)
+The dam valley grids sample GLO-30 terrain every 80 to 110 m. Tarbela covers a 15.84 km square to include both flanks of the lower Indus valley and the dry ground west of the dam. The game enables each grid from its reservoir's listed fill year and uses its mapped OSM shore for the upper pool. The mapped shore bands within 1.1 km of each crest cap the water separately on either side of the embankment between regional grid samples. The lower level uses the tenth percentile of the local GLO-30 water elevations outside the upstream polygon. At Kariba the lower Zambezi follows OSM way 769041379 for 6.75 km downstream. Its surface falls from 388 m to 380 m along the mapped channel, sampled from GLO-30 over WorldCover water pixels. The four valleys and the Jugend grid complement the signed 16-bit elevation at permanent-water samples from the 2021 ESA WorldCover 10 m v200 map. This distinguishes the downstream rivers and natural lakes from the higher reservoirs. Rebuild the grids with `tools/bakers/bake_dam_valleys.py`. © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, CC BY 4.0. [Zanaga et al., ESA WorldCover 10 m 2021 v200](https://doi.org/10.5281/zenodo.7254221)
 
 Singapore’s harbour grid includes the mapped basin of [Marina Reservoir](https://www.openstreetmap.org/relation/9542146), © OpenStreetMap contributors, ODbL 1.0. The reclamation table supplies the earlier coastline. The tidal barrier closed in 2008, and the freshwater reservoir was commissioned in 2010. [Singapore PUB](https://www.pub.gov.sg/Public/Places-of-Interest/Marina-Barrage)
 

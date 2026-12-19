@@ -337,7 +337,10 @@ fn carthage_baths_follow_the_shore_without_crossing_it() {
             let point = geo_to_render(in_frame(baths, along * length, across * width));
             for year in [250.0, 2026.0] {
                 assert!(
-                    !crate::hydrology::coastmask::surveyed_water(point, year),
+                    !crate::hydrology::coastmask::surveyed_water(
+                        point,
+                        crate::deep_time::CalendarYear(year as i32),
+                    ),
                     "baths at ({along}, {across}) in {year}"
                 );
             }

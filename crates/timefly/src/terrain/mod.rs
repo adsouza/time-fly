@@ -36,6 +36,7 @@ pub mod landing_mark;
 pub mod marks;
 pub mod material;
 mod noise_quality;
+pub mod overlays;
 pub mod render_scale;
 pub mod view;
 
@@ -74,6 +75,7 @@ use material::{
     write_patch_slots,
 };
 pub use noise_quality::{NoiseQuality, NoiseTally, WEB_NOISE_SIMPLIFY_BELOW_FPS};
+pub use overlays::{TerrainMappedFeatures, TerrainRailCuts};
 pub use render_scale::{RenderScale, ScaleTally};
 use render_scale::{add_render_scale, measure_frame_load, update_quality_ladder};
 use view::{apply_view_ranges, fly_view_ranges, spawn_region_view, sync_region_view};
@@ -221,6 +223,8 @@ pub struct TerrainScene {
     /// material binds and the water's too (a gorge's water, `water.wesl`). A replace makes the
     /// new grid's with its water, so the new water never reads the old grid's gorges.
     pub volcanic_features: Handle<ShaderBuffer>,
+    /// Cached empty rail-cutting buffer reused whenever railways clear their cuts.
+    pub(crate) no_rail_cuts: Handle<ShaderBuffer>,
     /// The header without the per-frame camera and debug values.
     pub params: TerrainParams,
     /// `[lowest, highest]` height in either field (m), for the patch bounds.
@@ -615,6 +619,8 @@ pub(crate) fn add_terrain_systems(app: &mut App) {
     app.init_resource::<TerrainSettings>()
         .init_resource::<NoiseQuality>()
         .init_resource::<TerrainClearings>()
+        .init_resource::<TerrainRailCuts>()
+        .init_resource::<TerrainMappedFeatures>()
         .add_structured_domain_event(TerrainSceneChanged::log)
         .add_structured_domain_event(TerrainPatchOverflow::log)
         .add_structured_domain_event(TerrainQualityChanged::log)
@@ -635,6 +641,7 @@ pub(crate) fn add_terrain_systems(app: &mut App) {
         .add_systems(
             PostUpdate,
             (
+                overlays::apply_material_overlays.after(crate::render_origin::RenderOriginSystems),
                 update_patches
                     .in_set(TerrainPatchSystems)
                     .before(VisibilitySystems::VisibilityPropagate),
@@ -800,13 +807,23 @@ fn sync_terrain_scene(
     mut meshes: ResMut<Assets<Mesh>>,
     mut buffers: ResMut<Assets<ShaderBuffer>>,
     mut materials: ResMut<Assets<TerrainMaterial>>,
+    rail_cuts: Option<Res<TerrainRailCuts>>,
+    features: Option<Res<TerrainMappedFeatures>>,
     options: Option<Res<TerrainOptions>>,
     mut origin: ResMut<RenderOrigin>,
 ) {
     let options = options.map_or_else(TerrainOptions::default, |o| *o);
     // A staged replace's next step comes first, whatever this frame brings.
     if let Some(scene) = scene.as_mut().filter(|s| s.fields_pending())
-        && advance_replace(scene, &mut images, &mut buffers, &mut materials, options)
+        && advance_replace(
+            scene,
+            &mut images,
+            &mut buffers,
+            &mut materials,
+            rail_cuts.as_deref(),
+            features.as_deref(),
+            options,
+        )
     {
         commands.write_message(TerrainSceneChanged::FieldsReplaced);
     }
@@ -872,11 +889,12 @@ fn build_scene(
     let palette = images.add(palette_image());
     let buffer = buffers.add(patch_buffer(&params, &[]));
     let volcanic_features = volcanic_buffer(grid, buffers);
+    let no_rail_cuts = buffers.add(material::no_rail_cuts());
     let material = materials.add(terrain_material(
         &fields,
         &palette,
         &buffer,
-        buffers.add(material::no_rail_cuts()),
+        no_rail_cuts.clone(),
         volcanic_features.clone(),
         look_for(grid, options),
     ));
@@ -904,6 +922,7 @@ fn build_scene(
         no_water: images.add(material::no_water_image()),
         palette,
         volcanic_features,
+        no_rail_cuts,
         params,
         height_range_m,
         pool: Vec::new(),
@@ -1016,6 +1035,8 @@ fn advance_replace(
     images: &mut Assets<Image>,
     buffers: &mut Assets<ShaderBuffer>,
     materials: &mut Assets<TerrainMaterial>,
+    rail_cuts: Option<&TerrainRailCuts>,
+    features: Option<&TerrainMappedFeatures>,
     options: TerrainOptions,
 ) -> bool {
     match std::mem::replace(&mut scene.staged, Staged::Done) {
@@ -1030,7 +1051,7 @@ fn advance_replace(
         }
         Staged::Drain => scene.staged = Staged::Heights,
         Staged::Heights => {
-            finish_replace(scene, images, materials, options);
+            finish_replace(scene, images, materials, rail_cuts, features, options);
             return true;
         }
     }
@@ -1051,6 +1072,8 @@ fn finish_replace(
     scene: &mut TerrainScene,
     images: &mut Assets<Image>,
     materials: &mut Assets<TerrainMaterial>,
+    rail_cuts: Option<&TerrainRailCuts>,
+    features: Option<&TerrainMappedFeatures>,
     options: TerrainOptions,
 ) {
     let grid = scene.grid.clone();
@@ -1081,10 +1104,10 @@ fn finish_replace(
         m.extension.apron_surface = apron_surface.clone();
         m.extension.inner_ecology = inner_ecology.clone();
         m.extension.apron_ecology = apron_ecology.clone();
-        m.extension.volcanic_features = scene.volcanic_features.clone();
         m.extension.landuse = landuse.clone();
         m.extension.inner_water = scene.inner_water.clone();
         m.extension.look = look_for(&grid, options);
+        overlays::apply_to_material(scene, &mut m, rail_cuts, features);
     }
     scene.inner_height = inner_height;
     scene.apron_height = apron_height;

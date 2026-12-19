@@ -5730,7 +5730,9 @@ dependencies = [
  "thiserror 2.0.21",
  "timefly_core",
  "timefly_flow",
+ "timefly_geom",
  "timefly_landmarks",
+ "timefly_railways",
  "timefly_settlement",
  "timefly_texgen",
  "timefly_wildlife",
@@ -5773,6 +5775,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "timefly_geom"
+version = "0.1.0"
+dependencies = [
+ "bevy_asset",
+ "bevy_color",
+ "bevy_math",
+ "bevy_mesh",
+]
+
+[[package]]
 name = "timefly_landmarks"
 version = "0.1.0"
 dependencies = [
@@ -5783,6 +5795,20 @@ dependencies = [
  "serde",
  "serde_json",
  "timefly_core",
+ "timefly_geom",
+]
+
+[[package]]
+name = "timefly_railways"
+version = "0.1.0"
+dependencies = [
+ "bevy_asset",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_transform",
+ "ruzstd",
+ "timefly_core",
+ "timefly_geom",
 ]
 
 [[package]]
@@ -5798,7 +5824,7 @@ dependencies = [
  "serde",
  "serde_json",
  "timefly_core",
- "timefly_landmarks",
+ "timefly_geom",
  "timefly_texgen",
 ]
 
@@ -5815,7 +5841,7 @@ dependencies = [
  "bevy_mesh",
  "bevy_transform",
  "timefly_core",
- "timefly_landmarks",
+ "timefly_geom",
 ]
 
 [[package]]

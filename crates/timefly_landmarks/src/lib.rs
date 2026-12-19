@@ -35,7 +35,7 @@ pub mod enclosures;
 pub mod engineering;
 mod european_castles;
 pub mod gaudi;
-pub mod geometry;
+pub use timefly_geom as geometry;
 pub mod gorges;
 mod guggenheim;
 mod historic_sanctuaries;
@@ -83,12 +83,7 @@ mod watercourse;
 mod world;
 
 // Shared by the motorway mesh and the railway beneath it.
-pub fn oresund_road(x: f32) -> Vec3 {
-    let d = (x.abs() - 546.).max(0.);
-    let bend = if x > 0. { -0.000022 } else { -0.000025 };
-    let run = if x > 0. { 3724. } else { 2994. };
-    Vec3::new(x, 67. - 54. * d / run, x * x * bend)
-}
+pub use timefly_core::landmarks::oresund_road;
 
 use bevy_math::DVec3;
 use timefly_core::flight::obstacles::Obstacle;
@@ -98,7 +93,6 @@ use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::{LodSettings, drawn_ground_m};
 
 use models::{Lod, Model};
-use prelude::*;
 pub use surveyed_ground::{EMBED_M, seat_m};
 
 /// The Bevy names the generators use, as `bevy::prelude` gave them in the shell.
@@ -279,6 +273,7 @@ pub fn seat_of(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::prelude::*;
     use timefly_core::deep_time::YearsBp;
     use timefly_core::flight::obstacles::Obstacle;
     use timefly_core::geo::{geo_to_render, latlon_to_geo};

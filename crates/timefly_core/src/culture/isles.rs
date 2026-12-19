@@ -11,6 +11,7 @@
 
 use super::empires::inside;
 use super::territories::date;
+use crate::deep_time::YearCe;
 
 /// Wales, with Anglesey, along the border with England from the Dee to
 /// the Wye.
@@ -198,11 +199,11 @@ pub(super) fn region(lon: f64, lat: f64) -> Option<&'static str> {
 }
 
 /// The day Northern Ireland was made, by the Government of Ireland Act.
-const PARTITION: f64 = date(1921, 5, 3);
+const PARTITION: YearCe = date(1921, 5, 3);
 
 /// The name an occupied part reads by where the survey's line leaves none,
 /// as from high up once the occupier's own state is dropped.
-pub(super) fn own_name(country: &str, year: f64) -> Option<&'static str> {
+pub(super) fn own_name(country: &str, year: YearCe) -> Option<&'static str> {
     match country {
         "Wales" => Some("Wales"),
         "Northern Ireland" if year >= PARTITION => Some("Northern Ireland"),
@@ -216,7 +217,7 @@ pub(super) fn own_name(country: &str, year: f64) -> Option<&'static str> {
 /// their union, and Ireland's provinces until the English conquest. The
 /// survey's Norse Dublin also reads "Kingdom of Norway", which never held
 /// it; that line goes.
-pub(super) fn fill(labels: Vec<String>, (lon, lat, year): (f64, f64, f64)) -> Vec<String> {
+pub(super) fn fill(labels: Vec<String>, (lon, lat, year): (f64, f64, YearCe)) -> Vec<String> {
     let in_ireland = inside(IRELAND, lon, lat);
     let labels: Vec<String> = labels
         .into_iter()
@@ -235,9 +236,9 @@ pub(super) fn fill(labels: Vec<String>, (lon, lat, year): (f64, f64, f64)) -> Ve
 
 /// The years Ireland's provinces name a blank line: from the earliest
 /// record of the provincial kingdoms to the end of the Nine Years' War.
-const PROVINCES: (f64, f64) = (600., date(1603, 3, 30));
+const PROVINCES: (YearCe, YearCe) = (YearCe(600.), date(1603, 3, 30));
 
-fn province(lon: f64, lat: f64, year: f64) -> Option<&'static str> {
+fn province(lon: f64, lat: f64, year: YearCe) -> Option<&'static str> {
     if !(PROVINCES.0..PROVINCES.1).contains(&year) {
         return None;
     }
@@ -252,9 +253,9 @@ fn province(lon: f64, lat: f64, year: f64) -> Option<&'static str> {
     Some(named.unwrap_or("Leinster"))
 }
 
-const UNION: f64 = date(1707, 5, 1);
+const UNION: YearCe = date(1707, 5, 1);
 
-fn kingdom(lon: f64, lat: f64, year: f64) -> Option<&'static str> {
+fn kingdom(lon: f64, lat: f64, year: YearCe) -> Option<&'static str> {
     if year >= UNION || !in_box(SOUTH_BRITAIN, lon, lat) && !inside(SCOTLAND, lon, lat) {
         return None;
     }
@@ -288,25 +289,28 @@ mod tests {
     #[test]
     fn blank_lines_name_the_kingdom_or_province() {
         let fill_at = |lon, lat, year| fill(vec![], (lon, lat, year));
-        assert_eq!(fill_at(-0.13, 51.51, 1026.), ["Kingdom of England"]);
-        assert_eq!(fill_at(-0.13, 51.51, 900.), Vec::<String>::new());
-        assert_eq!(fill_at(-3.19, 55.95, 1026.), ["Kingdom of Scotland"]);
-        assert_eq!(fill_at(-3.19, 55.95, 940.), Vec::<String>::new());
-        assert_eq!(fill_at(-4.27, 53.14, 1026.), Vec::<String>::new());
-        assert_eq!(fill_at(-4.48, 54.15, 1026.), Vec::<String>::new());
-        assert_eq!(fill_at(-9.05, 53.27, 1526.), ["Connacht"]);
-        assert_eq!(fill_at(-8.47, 54.27, 1526.), ["Connacht"]);
-        assert_eq!(fill_at(-7.31, 55.0, 1526.), ["Ulster"]);
-        assert_eq!(fill_at(-5.93, 54.6, 1026.), ["Ulster"]);
-        assert_eq!(fill_at(-8.47, 51.9, 1026.), ["Munster"]);
-        assert_eq!(fill_at(-6.26, 53.35, 1026.), ["Leinster"]);
-        assert_eq!(fill_at(-9.05, 53.27, 1700.), Vec::<String>::new());
+        assert_eq!(fill_at(-0.13, 51.51, YearCe(1026.)), ["Kingdom of England"]);
+        assert_eq!(fill_at(-0.13, 51.51, YearCe(900.)), Vec::<String>::new());
+        assert_eq!(
+            fill_at(-3.19, 55.95, YearCe(1026.)),
+            ["Kingdom of Scotland"]
+        );
+        assert_eq!(fill_at(-3.19, 55.95, YearCe(940.)), Vec::<String>::new());
+        assert_eq!(fill_at(-4.27, 53.14, YearCe(1026.)), Vec::<String>::new());
+        assert_eq!(fill_at(-4.48, 54.15, YearCe(1026.)), Vec::<String>::new());
+        assert_eq!(fill_at(-9.05, 53.27, YearCe(1526.)), ["Connacht"]);
+        assert_eq!(fill_at(-8.47, 54.27, YearCe(1526.)), ["Connacht"]);
+        assert_eq!(fill_at(-7.31, 55.0, YearCe(1526.)), ["Ulster"]);
+        assert_eq!(fill_at(-5.93, 54.6, YearCe(1026.)), ["Ulster"]);
+        assert_eq!(fill_at(-8.47, 51.9, YearCe(1026.)), ["Munster"]);
+        assert_eq!(fill_at(-6.26, 53.35, YearCe(1026.)), ["Leinster"]);
+        assert_eq!(fill_at(-9.05, 53.27, YearCe(1700.)), Vec::<String>::new());
         let norse = ["Kingdom of Dublin", "Kingdom of Norway"].map(String::from);
         assert_eq!(
-            fill(norse.to_vec(), (-6.26, 53.35, 1026.)),
+            fill(norse.to_vec(), (-6.26, 53.35, YearCe(1026.))),
             ["Kingdom of Dublin"]
         );
         let isles = ["Sodor", "Kingdom of Norway"].map(String::from);
-        assert_eq!(fill(isles.to_vec(), (-6.39, 58.21, 1100.)), isles);
+        assert_eq!(fill(isles.to_vec(), (-6.39, 58.21, YearCe(1100.))), isles);
     }
 }

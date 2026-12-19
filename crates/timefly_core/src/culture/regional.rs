@@ -7,6 +7,7 @@
 
 use super::political::{Ring, within};
 use super::territories::date;
+use crate::deep_time::YearCe;
 use serde::Deserialize;
 use std::sync::LazyLock;
 
@@ -71,7 +72,7 @@ static AMERICA: LazyLock<Vec<District>> = LazyLock::new(|| {
     .expect("North American caption districts")
 });
 
-fn district(lon: f64, lat: f64, year: f64) -> Option<&'static District<'static>> {
+fn district(lon: f64, lat: f64, year: YearCe) -> Option<&'static District<'static>> {
     let (areas, x) = if (41.0..=77.0).contains(&lat)
         && (36.5..=191.0).contains(&lon.rem_euclid(360.))
         && year >= 700.
@@ -80,7 +81,7 @@ fn district(lon: f64, lat: f64, year: f64) -> Option<&'static District<'static>>
         (&*SIBERIA, lon.rem_euclid(360.))
     } else if (-165.0..=-50.0).contains(&lon)
         && (8.0..=64.0).contains(&lat)
-        && (1000.0..1784.0).contains(&year)
+        && (1000.0..1784.0).contains(&year.0)
     {
         (&*AMERICA, lon)
     } else {
@@ -91,7 +92,7 @@ fn district(lon: f64, lat: f64, year: f64) -> Option<&'static District<'static>>
         .find(|a| within(std::slice::from_ref(&a.outline), x, lat))
 }
 
-pub(super) fn arrival(lon: f64, lat: f64, year: f64) -> Option<&'static str> {
+pub(super) fn arrival(lon: f64, lat: f64, year: YearCe) -> Option<&'static str> {
     let area = district(lon, lat, year)?;
     let &(_, text) = area
         .periods
@@ -102,11 +103,11 @@ pub(super) fn arrival(lon: f64, lat: f64, year: f64) -> Option<&'static str> {
 }
 
 /// The peoples' lands around a Siberian place, as the political line names them.
-pub(super) fn land(lon: f64, lat: f64, year: f64) -> Option<&'static str> {
+pub(super) fn land(lon: f64, lat: f64, year: YearCe) -> Option<&'static str> {
     district(lon, lat, year)?.land
 }
 
-pub(super) fn frontier(lon: f64, lat: f64, year: f64) -> Option<Frontier> {
+pub(super) fn frontier(lon: f64, lat: f64, year: YearCe) -> Option<Frontier> {
     if year < 1495. {
         return None;
     }
@@ -126,16 +127,16 @@ impl Frontier {
     /// sovereignty over all the communities along a river. From the foothold
     /// on, the line reads as an occupation: Russian under the tsars and since
     /// the Soviet Union's end, Soviet in between.
-    pub(super) fn jurisdiction(self, year: f64) -> Option<&'static str> {
+    pub(super) fn jurisdiction(self, year: YearCe) -> Option<&'static str> {
         use TreatyArea::*;
         let start = match self {
-            Self::Post(start) => f64::from(start),
+            Self::Post(start) => YearCe(f64::from(start)),
             Self::Special(Sibir) if year < 1582. => return Some("Khanate of Sibir"),
             Self::Special(Sibir) if year < 1598. => {
                 return Some("Khanate of Sibir · Russian conquest");
             }
-            Self::Special(Sibir) => 1598.,
-            Self::Special(Transbaikalia) => 1689.,
+            Self::Special(Sibir) => YearCe(1598.),
+            Self::Special(Transbaikalia) => YearCe(1689.),
             Self::Special(Tuva) if year < 1914. => return None,
             Self::Special(Tuva) if year < date(1921, 8, 14) => {
                 return Some("Uryankhay Krai · Russian protectorate");
@@ -145,9 +146,9 @@ impl Frontier {
             Self::Special(Chukotka) if year < 1778. => return None,
             Self::Special(Chukotka) if year < SOVIET => return Some("Russian claim"),
             Self::Special(Chukotka) => SOVIET,
-            Self::Special(Amur) => 1858. + 147. / 365.,
-            Self::Special(Primorye) => 1860. + 318. / 366.,
-            Self::Special(Sakhalin) => 1875.,
+            Self::Special(Amur) => YearCe(1858. + 147. / 365.),
+            Self::Special(Primorye) => YearCe(1860. + 318. / 366.),
+            Self::Special(Sakhalin) => YearCe(1875.),
         };
         match year {
             y if y < start => None,
@@ -160,5 +161,5 @@ impl Frontier {
 
 /// The Soviet Union's founding treaty, and the day after its dissolution
 /// (the date the survey's modern Russia record starts).
-const SOVIET: f64 = date(1922, 12, 30);
-const RUSSIA: f64 = date(1991, 12, 26);
+const SOVIET: YearCe = date(1922, 12, 30);
+const RUSSIA: YearCe = date(1991, 12, 26);

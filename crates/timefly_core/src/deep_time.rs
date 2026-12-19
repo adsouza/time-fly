@@ -38,6 +38,11 @@ impl YearsBp {
         f64::from(PRESENT_YEAR_CE) - self.0
     }
 
+    /// The date at this age as a typed continuous calendar year ([`YearCe`]).
+    pub fn date(self) -> YearCe {
+        YearCe(self.calendar_year())
+    }
+
     /// The calendar year this age falls in. The one rounding rule: a date in mid-1857 is
     /// in 1857, so the continuous date is floored. At the slider's stops (whole years) it is
     /// exact.
@@ -187,6 +192,122 @@ impl std::fmt::Display for CalendarYear {
         } else {
             write!(f, "{}", self.0)
         }
+    }
+}
+
+/// A continuous calendar date (fractional years CE; astronomical, so `0.0` is 1 BCE and `-1.0`
+/// is 2 BCE). Pairs with [`CalendarYear`] (whole years) and [`YearsBp`] (age before present)
+/// where day-level dates matter, such as historical borders, colonies and dated captions.
+#[derive(Copy, Clone, Debug, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize)]
+#[serde(transparent)]
+pub struct YearCe(pub f64);
+
+impl YearCe {
+    /// The game's present.
+    pub const PRESENT: YearCe = YearCe(PRESENT_YEAR_CE as f64);
+    /// No upper bound.
+    pub const INFINITY: YearCe = YearCe(f64::INFINITY);
+    /// No lower bound.
+    pub const NEG_INFINITY: YearCe = YearCe(f64::NEG_INFINITY);
+
+    /// A whole astronomical year as a continuous date.
+    pub const fn year(y: i32) -> Self {
+        Self(y as f64)
+    }
+
+    /// A proleptic Gregorian calendar date `(year, month, day)` as a fractional year CE.
+    pub const fn from_ymd(year: u16, month: usize, day: u16) -> Self {
+        let leap =
+            year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400));
+        let first: u16 = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334][month - 1];
+        let offset = first + day - 1 + (leap && month > 2) as u16;
+        Self(year as f64 + offset as f64 / if leap { 366. } else { 365. })
+    }
+
+    /// A whole [`CalendarYear`] at the start of that year.
+    pub const fn from_calendar(y: CalendarYear) -> Self {
+        Self(y.0 as f64)
+    }
+
+    /// Snap a raw fractional year CE to the nearest day of its year.
+    pub fn snap_day(raw: f64) -> Self {
+        let year = raw.floor() as i32;
+        let leap =
+            year.rem_euclid(4) == 0 && (year.rem_euclid(100) != 0 || year.rem_euclid(400) == 0);
+        let days = if leap { 366.0 } else { 365.0 };
+        Self(f64::from(year) + ((raw - f64::from(year)) * days).round() / days)
+    }
+
+    /// The game age corresponding to this date.
+    pub fn age(self) -> YearsBp {
+        YearsBp::of_date(self.0)
+    }
+
+    pub fn total_cmp(self, other: Self) -> std::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
+
+    pub fn min(self, other: Self) -> Self {
+        Self(self.0.min(other.0))
+    }
+
+    pub fn max(self, other: Self) -> Self {
+        Self(self.0.max(other.0))
+    }
+
+    /// The greatest representable date strictly below this one.
+    pub const fn next_down(self) -> Self {
+        Self(self.0.next_down())
+    }
+}
+
+impl From<CalendarYear> for YearCe {
+    fn from(year: CalendarYear) -> Self {
+        Self::from_calendar(year)
+    }
+}
+
+impl PartialEq<f64> for YearCe {
+    fn eq(&self, other: &f64) -> bool {
+        self.0 == *other
+    }
+}
+
+impl PartialOrd<f64> for YearCe {
+    fn partial_cmp(&self, other: &f64) -> Option<std::cmp::Ordering> {
+        self.0.partial_cmp(other)
+    }
+}
+
+impl PartialEq<CalendarYear> for YearCe {
+    fn eq(&self, other: &CalendarYear) -> bool {
+        self.0 == other.as_f64()
+    }
+}
+
+impl PartialOrd<CalendarYear> for YearCe {
+    fn partial_cmp(&self, other: &CalendarYear) -> Option<std::cmp::Ordering> {
+        self.0.partial_cmp(&other.as_f64())
+    }
+}
+
+impl std::fmt::Display for YearCe {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.0)
+    }
+}
+
+/// Serde for a fractional CE date snapped to the nearest day of its year.
+pub mod day_date {
+    use super::YearCe;
+    use serde::{Deserialize, Deserializer, Serializer};
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<YearCe, D::Error> {
+        Ok(YearCe::snap_day(f64::deserialize(d)?))
+    }
+
+    pub fn serialize<S: Serializer>(date: &YearCe, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_f64(date.0)
     }
 }
 

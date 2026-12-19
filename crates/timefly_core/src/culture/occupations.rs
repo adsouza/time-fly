@@ -3,6 +3,7 @@
 
 use super::dated::{At, NO, Row, Says::By, Says::Local, Says::Text, always, below, first, since};
 use super::territories::{Area, DAKHLA, date, in_box};
+use crate::deep_time::YearCe;
 use Area::*;
 
 fn northern_cyprus(at: At) -> Option<&'static str> {
@@ -193,26 +194,31 @@ const LINES: &[Row] = &[
     ),
     // Keep the Matsumae settlements on the Oshima Peninsula distinct from the Ainu interior
     // before direct shogunal rule.
-    since(&[Hokkaido], 1500., Text("Ezo · Ainu homelands"))
-        .until(1799.)
+    since(&[Hokkaido], YearCe(1500.), Text("Ezo · Ainu homelands"))
+        .until(YearCe(1799.))
         .lat(42.2, NO),
-    since(&[Hokkaido], 1500., Text("Ezo · Ainu homelands"))
-        .until(1799.)
+    since(&[Hokkaido], YearCe(1500.), Text("Ezo · Ainu homelands"))
+        .until(YearCe(1799.))
         .lon(141.3, NO),
-    since(&[Ryukyu, Amami], 1429., By(ryukyu)),
+    since(&[Ryukyu, Amami], YearCe(1429.), By(ryukyu)),
     since(
         &[Araucania],
-        1641.,
+        YearCe(1641.),
         Text("Mapuche territory · Spanish claim"),
     )
-    .until(1818.),
+    .until(YearCe(1818.)),
     since(
         &[Araucania],
-        1818.,
+        YearCe(1818.),
         Text("Mapuche territory · Chilean claim"),
     )
-    .until(1862.),
-    since(&[Araucania], 1862., Text("Araucanía · Chilean occupation")).until(1884.),
+    .until(YearCe(1862.)),
+    since(
+        &[Araucania],
+        YearCe(1862.),
+        Text("Araucanía · Chilean occupation"),
+    )
+    .until(YearCe(1884.)),
     since(
         &[Hawaii],
         date(1959, 8, 21),
@@ -234,18 +240,18 @@ const LINES: &[Row] = &[
         date(1893, 1, 17),
         Text("Hawaiʻi · Provisional Government"),
     ),
-    since(&[Hawaii], 1795., Text("Kingdom of Kauaʻi"))
-        .until(1810.)
+    since(&[Hawaii], YearCe(1795.), Text("Kingdom of Kauaʻi"))
+        .until(YearCe(1810.))
         .lon(-NO, below(-159.)),
-    since(&[Hawaii], 1795., Text("Hawaiian Kingdom")),
-    since(&[Hawaii], 1500., Text("Hawaiian chiefdoms")),
-    since(&[Rekohu], 1500., Text("Rēkohu · Moriori")).until(date(1835, 11, 17)),
+    since(&[Hawaii], YearCe(1795.), Text("Hawaiian Kingdom")),
+    since(&[Hawaii], YearCe(1500.), Text("Hawaiian chiefdoms")),
+    since(&[Rekohu], YearCe(1500.), Text("Rēkohu · Moriori")).until(date(1835, 11, 17)),
     since(
         &[Rekohu],
         date(1835, 11, 17),
         Text("Rēkohu · Ngāti Mutunga and Ngāti Tama occupation"),
     )
-    .until(1842.),
+    .until(YearCe(1842.)),
     always(&[Aotearoa, Northland, Waikato], By(aotearoa)),
 ];
 
@@ -257,7 +263,7 @@ impl Area {
         self,
         lon: f64,
         lat: f64,
-        y: f64,
+        y: YearCe,
         local: bool,
     ) -> Option<&'static str> {
         let at = At {
@@ -270,7 +276,7 @@ impl Area {
         first(LINES, at).unwrap_or_else(|| self.african_line(lon, lat, y, local))
     }
 
-    fn aotearoa(self, lon: f64, lat: f64, y: f64) -> Option<&'static str> {
+    fn aotearoa(self, lon: f64, lat: f64, y: YearCe) -> Option<&'static str> {
         // He Whakaputanga began with northern rangatira. The survey's
         // nationwide outline would carry that compact to the South Island.
         let north = self == Area::Northland;
@@ -287,9 +293,9 @@ impl Area {
             "Aotearoa · iwi and hapū"
         } else if y < date(1841, 5, 3) {
             "Aotearoa · Māori authority · British claim"
-        } else if waikato && (1858.0..date(1863, 7, 12)).contains(&y) {
+        } else if waikato && (YearCe(1858.0)..date(1863, 7, 12)).contains(&y) {
             "Waikato · Kīngitanga · British claim"
-        } else if waikato && (date(1863, 7, 12)..1865.).contains(&y) {
+        } else if waikato && (date(1863, 7, 12)..YearCe(1865.)).contains(&y) {
             "Waikato · Kīngitanga · British invasion"
         } else if y < date(1907, 9, 26) {
             "Aotearoa · Māori authority · British occupation"
@@ -298,7 +304,7 @@ impl Area {
         })
     }
 
-    fn western_sahara(self, lon: f64, lat: f64, y: f64) -> Option<&'static str> {
+    fn western_sahara(self, lon: f64, lat: f64, y: YearCe) -> Option<&'static str> {
         // The 1976 partition ran from the coast at 24° N through 13° W,
         // 23° N. The later berm must not determine the earlier division.
         let south = lat < 23. - (lon + 13.) / 2.8;
@@ -329,7 +335,7 @@ impl Area {
 
     // Capital transitions approximate the regional changes. The end of
     // occupation uses each country's own restoration of independence.
-    fn baltic(self, y: f64) -> Option<&'static str> {
+    fn baltic(self, y: YearCe) -> Option<&'static str> {
         let (start, invasion, return_date, independence, soviet, german, country) = match self {
             Area::Estonia => (
                 date(1940, 6, 17),
@@ -360,7 +366,7 @@ impl Area {
             ),
             _ => return None,
         };
-        if !(start..1992.).contains(&y) {
+        if !(start..YearCe(1992.)).contains(&y) {
             return None;
         }
         Some(if y >= independence {

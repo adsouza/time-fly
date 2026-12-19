@@ -15,7 +15,7 @@ use crate::survey::{CHUNK_M, Survey};
 use crate::tiles::{SettlementSource, SettlementTileKey};
 use timefly_core::settlement::city::street_detail;
 use timefly_core::works::Clearance;
-use timefly_landmarks::geometry::Builder;
+use timefly_geom::Builder;
 
 pub mod columns;
 mod grades;

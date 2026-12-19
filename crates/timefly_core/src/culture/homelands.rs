@@ -3,12 +3,13 @@
 
 use super::political::{Ring, within};
 use super::territories::{Area, date};
+use crate::deep_time::{CalendarYear, YearCe};
 use serde::Deserialize;
 use std::sync::LazyLock;
 
 #[derive(Deserialize)]
 struct Community<'a> {
-    from: u16,
+    from: CalendarYear,
     #[serde(default)]
     land_only: bool,
     caption: &'a str,
@@ -26,16 +27,16 @@ static COMMUNITIES: LazyLock<Vec<Community>> = LazyLock::new(|| {
     .expect("community captions")
 });
 
-fn here(lon: f64, lat: f64, year: f64) -> impl Iterator<Item = &'static Community<'static>> {
+fn here(lon: f64, lat: f64, year: YearCe) -> impl Iterator<Item = &'static Community<'static>> {
     COMMUNITIES.iter().filter(move |community| {
-        year >= f64::from(community.from)
+        year >= YearCe::from(community.from)
             && within(std::slice::from_ref(&community.outline), lon, lat)
             && (!community.land_only || crate::hydrology::coastmask::land_at(lat, lon))
     })
 }
 
 /// The first local community's lands, for the political line seen from high up.
-pub(super) fn land(lon: f64, lat: f64, year: f64) -> Option<&'static str> {
+pub(super) fn land(lon: f64, lat: f64, year: YearCe) -> Option<&'static str> {
     here(lon, lat, year).find_map(|community| community.land)
 }
 
@@ -45,7 +46,7 @@ pub(super) fn land(lon: f64, lat: f64, year: f64) -> Option<&'static str> {
 pub(super) fn communities(
     lon: f64,
     lat: f64,
-    year: f64,
+    year: YearCe,
     area: Option<Area>,
     in_region: impl Fn(&str) -> bool,
 ) -> Vec<&'static str> {
@@ -63,7 +64,7 @@ pub(super) fn communities(
 
 /// Aotearoa's and Rēkohu's peoples.
 fn polynesian(
-    year: f64,
+    year: YearCe,
     area: Option<Area>,
     in_region: &dyn Fn(&str) -> bool,
 ) -> Vec<&'static str> {
@@ -91,7 +92,7 @@ fn polynesian(
 fn settler_state_fallback(
     lon: f64,
     lat: f64,
-    year: f64,
+    year: YearCe,
     area: Option<Area>,
     in_region: &dyn Fn(&str) -> bool,
 ) -> Option<&'static str> {
@@ -112,7 +113,11 @@ fn settler_state_fallback(
 }
 
 /// African communities the chronology's regions name.
-fn african(year: f64, area: Option<Area>, in_region: &dyn Fn(&str) -> bool) -> Vec<&'static str> {
+fn african(
+    year: YearCe,
+    area: Option<Area>,
+    in_region: &dyn Fn(&str) -> bool,
+) -> Vec<&'static str> {
     let mut lines = Vec::new();
     if year >= 1965. && in_region("swahili-coast") {
         lines.push("Swahili communities · East African coast");
@@ -134,67 +139,116 @@ use Area::*;
 
 /// The peoples of an area, when no caption of the chronology names them (read in order).
 const REGIONAL: &[Row] = &[
-    since(&[HaidaGwaii], 1785., Text("Haida Nation · Haida Gwaii")),
-    since(&[Makah], 1785., Text("Makah · Cape Flattery and Neah Bay")),
-    since(&[Hawaii], 1795., Text("Kānaka Maoli · Hawaiʻi")),
-    since(&[Araucania], 1100., Text("Mapuche · Araucanía")),
-    since(&[Nunaat], 1950., Text("Inuit · Nunaat")),
-    since(&[Nunavut], 1950., Text("Inuit · Nunavut · Inuit Nunangat")),
+    since(
+        &[HaidaGwaii],
+        YearCe(1785.),
+        Text("Haida Nation · Haida Gwaii"),
+    ),
+    since(
+        &[Makah],
+        YearCe(1785.),
+        Text("Makah · Cape Flattery and Neah Bay"),
+    ),
+    since(&[Hawaii], YearCe(1795.), Text("Kānaka Maoli · Hawaiʻi")),
+    since(&[Araucania], YearCe(1100.), Text("Mapuche · Araucanía")),
+    since(&[Nunaat], YearCe(1950.), Text("Inuit · Nunaat")),
+    since(
+        &[Nunavut],
+        YearCe(1950.),
+        Text("Inuit · Nunavut · Inuit Nunangat"),
+    ),
     since(
         &[Inuvialuit],
-        1950.,
+        YearCe(1950.),
         Text("Inuvialuit · Inuvialuit Settlement Region · Inuit Nunangat"),
     ),
-    since(&[Nunavik], 1950., Text("Inuit · Nunavik · Inuit Nunangat")),
+    since(
+        &[Nunavik],
+        YearCe(1950.),
+        Text("Inuit · Nunavik · Inuit Nunangat"),
+    ),
     since(
         &[Nunatsiavut],
-        1950.,
+        YearCe(1950.),
         Text("Inuit · Nunatsiavut · Inuit Nunangat"),
     ),
-    since(&[Sapmi], 1000., Text("Sámi · Sápmi")),
-    since(&[Hokkaido], 1869., Text("Ainu · Hokkaidō")),
-    since(&[Hokkaido], 1300., Text("Ainu · Ezo")),
-    since(&[Kurils], 1945., Text("Ainu heritage · Kuril Islands")),
-    since(&[Kurils], 1884., Text("Ainu heritage · Kuril Islands")).lat(47., super::dated::NO),
-    since(&[Kurils], 1500., Text("Ainu · Kuril Islands")),
+    since(&[Sapmi], YearCe(1000.), Text("Sámi · Sápmi")),
+    since(&[Hokkaido], YearCe(1869.), Text("Ainu · Hokkaidō")),
+    since(&[Hokkaido], YearCe(1300.), Text("Ainu · Ezo")),
+    since(
+        &[Kurils],
+        YearCe(1945.),
+        Text("Ainu heritage · Kuril Islands"),
+    ),
+    since(
+        &[Kurils],
+        YearCe(1884.),
+        Text("Ainu heritage · Kuril Islands"),
+    )
+    .lat(47., super::dated::NO),
+    since(&[Kurils], YearCe(1500.), Text("Ainu · Kuril Islands")),
     since(
         &[SouthSakhalin],
-        1945.,
+        YearCe(1945.),
         Text("Ainu heritage · Southern Sakhalin"),
     ),
-    since(&[SouthSakhalin], 1500., Text("Ainu · Southern Sakhalin")),
+    since(
+        &[SouthSakhalin],
+        YearCe(1500.),
+        Text("Ainu · Southern Sakhalin"),
+    ),
     since(
         &[Ryukyu],
-        1429.,
+        YearCe(1429.),
         Text("Ryūkyūan peoples · Okinawa and the southern islands"),
     ),
-    since(&[Amami], 1429., Text("Ryūkyūan peoples · Amami Islands")),
-    since(&[Korea], 1897., Text("Korean people · Korean Peninsula")),
+    since(
+        &[Amami],
+        YearCe(1429.),
+        Text("Ryūkyūan peoples · Amami Islands"),
+    ),
+    since(
+        &[Korea],
+        YearCe(1897.),
+        Text("Korean people · Korean Peninsula"),
+    ),
     since(
         &[TimorLeste],
-        1859.,
+        YearCe(1859.),
         Text("Timorese communities · Timor-Leste"),
     ),
     since(
         &[SaharaWest, SaharaEast],
-        1800.,
+        YearCe(1800.),
         Text("Sahrawi people · Western Sahara"),
     ),
-    since(&[Golan, Separation], 1946., Text("Golan Heights · Syria")),
+    since(
+        &[Golan, Separation],
+        YearCe(1946.),
+        Text("Golan Heights · Syria"),
+    ),
     since(
         &[NorthernCyprus, CyprusBuffer],
-        1960.,
+        YearCe(1960.),
         Text("Cypriot communities · Cyprus"),
     ),
-    since(&[Abkhazia], 1991., Text("Abkhazia · Caucasus")),
-    since(&[SouthOssetia], 1991., Text("South Ossetia · Caucasus")),
-    since(&[Estonia], 1918., Text("Estonia · Baltic states")),
-    since(&[Latvia], 1918., Text("Latvia · Baltic states")),
-    since(&[Lithuania], 1918., Text("Lithuania · Baltic states")),
+    since(&[Abkhazia], YearCe(1991.), Text("Abkhazia · Caucasus")),
+    since(
+        &[SouthOssetia],
+        YearCe(1991.),
+        Text("South Ossetia · Caucasus"),
+    ),
+    since(&[Estonia], YearCe(1918.), Text("Estonia · Baltic states")),
+    since(&[Latvia], YearCe(1918.), Text("Latvia · Baltic states")),
+    since(
+        &[Lithuania],
+        YearCe(1918.),
+        Text("Lithuania · Baltic states"),
+    ),
 ];
 
 impl Area {
-    pub(super) fn regional_culture(self, lat: f64, year: f64) -> Option<&'static str> {
+    pub(super) fn regional_culture(self, lat: f64, year: YearCe) -> Option<&'static str> {
         let at = At {
             area: self,
             lon: 0.,

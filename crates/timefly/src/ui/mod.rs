@@ -10,6 +10,7 @@ pub mod altitude;
 pub mod bug_shot;
 pub mod caption;
 pub mod copyable;
+pub mod crash_notice;
 pub mod credits;
 pub mod crosshair;
 
@@ -126,7 +127,8 @@ mod fonts_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::diagnostics::notice::{PendingNotice, add_in_game_notice};
+    use crate::diagnostics::notice::PendingNotice;
+    use crate::ui::crash_notice::add_in_game_notice;
 
     fn pending() -> PendingNotice {
         PendingNotice {

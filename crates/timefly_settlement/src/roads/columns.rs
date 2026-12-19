@@ -2,7 +2,7 @@
 //! rail bed is in the way.
 use crate::prelude::*;
 use timefly_core::flight::obstacles::Obstacle;
-use timefly_landmarks::geometry::Builder;
+use timefly_geom::Builder;
 
 /// A column under an elevated road's deck.
 pub struct Support {

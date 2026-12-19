@@ -287,7 +287,7 @@ mod tests {
                 .count()
                 > 100
         );
-        // Civic and religious buildings from `packaging/bake_metro_civic.py`.
+        // Civic and religious buildings from `tools/bakers/bake_metro_civic.py`.
         assert!(within(40.68, 40.80, -74.02, -73.93, BuildingUse::Church) > 50);
         assert!(within(40.99, 41.06, 28.93, 29.02, BuildingUse::Mosque) > 50);
         assert!(within(34.97, 35.04, 135.73, 135.80, BuildingUse::Temple) > 50);

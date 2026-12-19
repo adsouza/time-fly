@@ -1,5 +1,13 @@
 """Fetch only the pinned modern survey directories for offline installs and tests."""
 
+import sys as _sys
+from pathlib import Path as _Path
+_BAKE = str(_Path(__file__).resolve().parents[1] / "tools" / "bake")
+if _BAKE not in _sys.path:
+    _sys.path.insert(0, _BAKE)
+from timefly_bake.log import traced  # noqa: E402
+
+
 import argparse
 import json
 from pathlib import Path
@@ -16,6 +24,7 @@ MODERN = {
 }
 
 
+@traced
 def paths():
     for directory, (index_dir, extension, per_pack) in MODERN.items():
         index = json.loads((DATA / index_dir / "index.json").read_bytes())
@@ -23,18 +32,22 @@ def paths():
             yield f"{directory}/{i}.{extension}"
 
 
+@traced
 def revision():
     return survey_packs.revision(SOURCE)
 
 
+@traced
 def load_pins():
     return survey_packs.load_pins(PINS, paths())
 
 
+@traced
 def check(assets):
     survey_packs.check(assets, load_pins())
 
 
+@traced
 def fetch(assets):
     survey_packs.fetch(revision(), MODERN, {"": (assets, load_pins())})
 

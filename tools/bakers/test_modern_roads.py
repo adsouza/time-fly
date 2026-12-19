@@ -1,0 +1,265 @@
+"""Check every present-day district against the shipped road geometry and tile mask."""
+
+import json
+import math
+from pathlib import Path
+import struct
+
+import pytest
+import zstandard
+
+import modern_road_codec as codec
+
+ROOT = Path(__file__).resolve().parents[2]
+DATA = ROOT / "data/roads/modern"
+ASSETS = ROOT / "crates/timefly/assets/modern-roads"
+
+
+def test_modern_roads_lossless_and_framed():
+    rows = [
+        [42, 2026, 2027, 6, 1, 0, 0, 0, [[100, -500], [101, -498]]],
+        [2**60 + 1, 2026, 2027, 1.625, 2, 1, 0, 1, [[-99, -491], [-95, -492]]],
+    ]
+    data = codec.encode(rows)
+    assert codec.decode(data) == rows
+    for n in range(len(data)):
+        with pytest.raises(ValueError):
+            codec.decode(data[:n])
+    with pytest.raises(ValueError):
+        codec.decode(data + bytes(8))
+    with pytest.raises(ValueError):
+        codec.encode([[1, 1929, *rows[0][2:]]])
+
+
+def _tile(lat, lon):
+    return int((lon + 180) / 360 * 16384), int(
+        (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) * 8192
+    )
+
+
+def _nearby_street(index, lon, lat, *, path=False):
+    # A surveyed tile alone doesn't guarantee streets. Require a non-tunnel
+    # street vertex within 1 km, from a pack the game's index would select.
+    x, y = lon * 1e7, lat * 1e7
+    dy = math.degrees(1000 / 6371000) * 1e7
+    dx = dy / math.cos(math.radians(lat))
+
+    def overlaps(rect):
+        w, s, e, n, start, end = rect
+        return (
+            w <= x + dx
+            and s <= y + dy
+            and e >= x - dx
+            and n >= y - dy
+            and (start, end) == (2026, 2027)
+        )
+
+    for i, rect in enumerate(index):
+        if not overlaps(rect):
+            continue
+        pack = (ASSETS / f"{i}.rds").read_bytes()
+        magic, count = struct.unpack_from("<4sI", pack)
+        assert magic == b"TRD1" and 1 <= count <= 32
+        offset = 8 + count * 4
+        for size in struct.unpack_from(f"<{count}I", pack, 8):
+            if overlaps(struct.unpack_from("<4i2d", pack, offset)):
+                data = zstandard.decompress(pack[offset + 32 : offset + size])
+                for row in codec.decode(data):
+                    if (
+                        row[5] != 2
+                        and not row[6]
+                        and bool(row[7]) == path
+                        and any(
+                            ((u - x) / dx) ** 2 + ((v - y) / dy) ** 2 <= 1
+                            for u, v in row[-1]
+                        )
+                    ):
+                        return True
+            offset += size
+    return False
+
+
+def test_shipped_district_roads_and_coverage():
+    pins = json.loads((DATA / "tiles.json").read_bytes())
+    tiles = {(x, y) for x, y, _ in pins}
+    assert len(tiles) == len(pins) == 36_171
+    assert (DATA / "coverage.bin").read_bytes() == b"".join(
+        struct.pack("<I", x << 16 | y) for x, y in sorted(tiles)
+    )
+    index = json.loads((DATA / "index.json").read_bytes())
+    tables = ROOT / "data/buildings/modern"
+    districts = json.loads((tables / "districts.json").read_bytes())
+    models = json.loads((tables / "models.json").read_bytes())
+    models += json.loads((tables / "model-edges.json").read_bytes())
+    models += json.loads((tables / "travel.json").read_bytes())
+    models += json.loads((tables / "natural.json").read_bytes())
+    models += json.loads((tables / "neighbourhoods.json").read_bytes())
+    models += json.loads((tables / "city-gaps.json").read_bytes())
+    for district in districts + models:
+        lat, lon = district["center"]
+        dy = math.degrees(district["half_width_m"] / 6371000)
+        dx = dy / math.cos(math.radians(lat))
+        left, top = _tile(lat + dy, lon - dx)
+        right, bottom = _tile(lat - dy, lon + dx)
+        for x in range(left, right + 1):
+            for y in range(top, bottom + 1):
+                assert (x, y) in tiles, district["id"]
+    for district in districts:
+        lat, lon = district["center"]
+        dy = math.degrees(district["half_width_m"] / 6371000)
+        dx = dy / math.cos(math.radians(lat))
+        assert _nearby_street(index, lon, lat), district["id"]
+        # Probe 4 km out on each axis. A coast can put both midpoints in
+        # water (Kuwait City), so also try points along the same edges.
+        for x, y in ((1, 0), (0, 1)):
+            assert any(
+                _nearby_street(
+                    index,
+                    lon + (along * x + offset * y) * dx,
+                    lat + (along * y + offset * x) * dy,
+                )
+                for offset in (0, -0.5, 0.5)
+                for along in (-0.8, 0.8)
+            ), district["id"]
+
+
+def test_model_streets_in_shipped_packs():
+    # The mine has no nearby transport line. Check the other seven sparse
+    # sites for their actual paths or tracks, without counting them as roads.
+    paths = {
+        "petra-treasury",
+        "luetzerath",
+        "kizhi",
+        "paro-taktsang",
+        "crossing-nongriat",
+        "pink-terrace",
+        "white-terrace",
+    }
+    index = json.loads((DATA / "index.json").read_bytes())
+    catalog = ROOT / "data/landmarks"
+    entries = json.loads((catalog / "landmarks.json").read_bytes())["entries"]
+    entries += json.loads((catalog / "stadiums.json").read_bytes())["stadiums"]
+    missing = set()
+    for site in entries:
+        lat, lon = site["anchor"]
+        if not _nearby_street(index, lon, lat):
+            missing.add(site["id"])
+            if site["id"] in paths:
+                assert _nearby_street(index, lon, lat, path=True), site["id"]
+    assert missing == paths | {"garzweiler-ii"}
+
+
+def test_fringe_grid_needs_length_and_perpendicular_support():
+    from bake_suburban_streets import _profile
+
+    bins = [0.0] * 180
+    bins[36] = 4000.0
+    assert _profile(bins) is None
+    bins[36] += 4000.0
+    assert _profile(bins) == (36, 100, 0)
+    bins[126] = 2000.0
+    assert _profile(bins) == (36, 100, 20)
+    assert _profile([100.0] * 180)[1] < 30
+
+
+def test_fringe_only_contains_survey_edges():
+    tiles = {(x, y) for x, y, _ in json.loads((DATA / "tiles.json").read_bytes())}
+    fringe = json.loads((DATA / "fringe.json").read_bytes())
+    assert fringe and len({(r[0], r[1]) for r in fringe}) == len(fringe)
+    for x, y, bearing, share, weaker in fringe:
+        assert (x, y) in tiles
+        assert any(
+            p not in tiles for p in [(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)]
+        )
+        assert 0 <= bearing < 90 and 0 <= weaker <= share <= 100
+
+
+def test_grade_follows_junctions_and_does_not_jump_to_a_crossing():
+    from metro_flyovers import grades
+
+    a, b, c, d = (0, 0), (1000, 0), (5000, 0), (10000, 0)
+    # The second deck crosses a lower one between its vertices.
+    u, v = (500, -500), (500, 500)
+    ways = [(2, [a, b]), (0, [b, c]), (0, [c, d]), (1, [u, v])]
+    lift = grades(ways)
+    assert lift == grades(reversed(ways))
+    assert lift[u] == lift[v] == 32
+    assert lift[a] == lift[b] == 64
+    assert 0 < lift[d] < lift[c] < lift[b]
+
+
+def test_freeway_profile_validation_and_legacy_geometry():
+    rows = [[42, 2026, 2027, 12, 1, 1, 0, 0, [[100, -500], [101, -498]]]]
+    body = codec.encode(rows)
+    profile = bytes([128, 10, 64, 66])
+    data = codec.with_profiles(body, profile)
+    assert codec.decode(data) == rows
+    assert codec.split_profiles(data) == (body, profile)
+    assert codec.profiles(body, profile) == {0: (10, bytes([64, 66]))}
+    for invalid in (
+        profile[:1],
+        profile[:-1],
+        profile * 2,
+        bytes([1, 8]),
+        bytes([0, 1]),
+        bytes([0, 64]),
+    ):
+        with pytest.raises(ValueError):
+            codec.decode(codec.with_profiles(body, invalid))
+    for n in range(len(data)):
+        with pytest.raises(ValueError):
+            codec.decode(data[:n])
+
+
+def test_shipped_freeway_layers_match_audit_and_four_level_interchange():
+    from collections import Counter
+    from metro_flyovers import _frames
+
+    la = {
+        247169132: 1,
+        1482526462: 1,
+        247168552: 2,
+        1483854842: 2,
+        1482527432: 3,
+        1482527532: 3,
+    }
+    seen = {}
+    levels = Counter()
+    decoder = zstandard.ZstdDecompressor()
+    for path in ASSETS.glob("*.rds"):
+        for _, raw in _frames(path):
+            body, extra = codec.split_profiles(decoder.decompress(raw))
+            if not extra:
+                continue
+            n = body[3]
+            for i, (flags, heights) in codec.profiles(body, extra).items():
+                level = flags & 7
+                levels[str(level)] += 1
+                key = int.from_bytes(body[4 + i : 4 + n * 8 : n], "little")
+                if key in la:
+                    assert flags & 8
+                    assert bool(flags & 16) == (level == 2)
+                    assert min(heights) >= level * 32
+                    seen[key] = level
+    assert seen == la
+    assert (
+        levels
+        == json.loads((DATA / "audit.json").read_bytes())["freeway_rows_by_layer"]
+    )
+
+
+def test_freeway_mitres_match_split_ways_and_leave_forks_square():
+    from metro_flyovers import end_cuts
+
+    a, b, c = (-500, 0), (0, 0), (300, -400)
+    assert end_cuts([[a, b], [b, c]]) == {(b, a): -32, (b, c): 32}
+    assert not end_cuts([[a, b], [b, c], [b, (500, 0)]])
+
+
+def test_high_trunk_decks_keep_their_order():
+    from metro_flyovers import _deck_level
+
+    assert _deck_level(12904560672, 8) == 6
+    assert _deck_level(12904560612, 11) == 7
+    assert _deck_level(12904560672, 3) == 3
+    assert _deck_level(42, 8) == 8

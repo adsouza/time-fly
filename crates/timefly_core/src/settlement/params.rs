@@ -51,7 +51,7 @@ pub const CITY_FABRIC_MIN_PEOPLE: f64 = 20_000.0;
 
 /// Minimum population for a recorded city to generate districts in the absence of a
 /// documented occupation. The first millennium and earlier include smaller urban centres.
-pub fn city_fabric_min_people(year_ce: f64) -> f64 {
+pub fn city_fabric_min_people(year_ce: crate::deep_time::YearCe) -> f64 {
     if year_ce < 1000.0 {
         5_000.0
     } else {

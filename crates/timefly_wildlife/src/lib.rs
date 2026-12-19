@@ -43,7 +43,7 @@ use timefly_core::vegetation::{
     kinds::SizeClass,
     place::{class_tile_m, near_drawn_water},
 };
-use timefly_landmarks::geometry::{Builder, oval, profile, taper};
+use timefly_geom::{Builder, oval, profile, taper};
 
 /// Rest positions of a plant mesh's full-detail leaf cards (mesh units), for `kind`'s mesh
 /// `variant`: what a browsing giraffe or moose reaches for.

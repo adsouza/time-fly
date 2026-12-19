@@ -1,5 +1,13 @@
 """Copy the active tile bake into a Linux package or Pages build."""
 
+import sys as _sys
+from pathlib import Path as _Path
+_BAKE = str(_Path(__file__).resolve().parents[1] / "tools" / "bake")
+if _BAKE not in _sys.path:
+    _sys.path.insert(0, _BAKE)
+from timefly_bake.log import traced  # noqa: E402
+
+
 import hashlib
 import json
 from pathlib import Path
@@ -21,6 +29,7 @@ elif data["version"] != 1:
     sys.exit("unsupported tile manifest version")
 
 
+@traced
 def copy(name, entry):
     payload = (source / name).read_bytes()
     if len(payload) != entry["bytes"]:

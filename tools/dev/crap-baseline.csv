@@ -1,8 +1,8 @@
 key,cc,crap
 crates/timefly/src/airports.rs::aircraft,72,72.0
 crates/timefly/src/audio/cues.rs::Cue::files,41,41.0
-crates/timefly/src/railways.rs::crossing_track,31,31.02
-crates/timefly/src/railways/traffic/models/trams.rs::Paint::tram,58,58.0
+crates/timefly_railways/src/lib.rs::crossing_track,31,31.02
+crates/timefly_railways/src/traffic/models/trams.rs::Paint::tram,58,58.0
 crates/timefly/src/ships/kits.rs::kit,45,45.0
 crates/timefly_core/src/aviation/fleet.rs::Model::airframe,55,55.0
 crates/timefly_core/src/landmarks/params/mod.rs::Params::model,88,88.0

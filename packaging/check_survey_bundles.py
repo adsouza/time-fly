@@ -1,5 +1,13 @@
 """Verify staged road, building and industry bundles against the game's indexes."""
 
+import sys as _sys
+from pathlib import Path as _Path
+_BAKE = str(_Path(__file__).resolve().parents[1] / "tools" / "bake")
+if _BAKE not in _sys.path:
+    _sys.path.insert(0, _BAKE)
+from timefly_bake.log import traced  # noqa: E402
+
+
 import json
 import struct
 import sys
@@ -25,6 +33,7 @@ LAYERS = (
 )
 
 
+@traced
 def check_modern_buildings(path, expected_bounds):
     _bounded_pack(path, expected_bounds, b"TMB2")
 
@@ -51,6 +60,7 @@ def _bounded_pack(path, expected_bounds, magic):
         raise ValueError(f"{path}: building bounds disagree with the index")
 
 
+@traced
 def check(assets, *, remote_osm=False, remote_modern=False, remote_historical=False):
     if remote_historical:
         for ext in ("opm", "opg"):
