@@ -52,6 +52,7 @@ struct StreetEnd {
 #[derive(Clone, Default)]
 struct Node {
     lift: f64,
+    has_level_edge: bool,
     neighbours: Vec<(DVec2, f64)>,
 }
 
@@ -116,6 +117,11 @@ impl Network {
     ) {
         if clip(a, b, lo - HALO, hi + HALO).is_none() {
             return;
+        }
+        if road.crossing == 0 {
+            for end in [a, b] {
+                self.nodes.entry(node(end)).or_default().has_level_edge = true;
+            }
         }
         if road.crossing != 3 {
             let lift = match (road.crossing, road.path) {
@@ -290,10 +296,48 @@ impl Network {
             || !self.queue.is_empty()
     }
 
+    /// Keeps dead-end waterfront `crossing == 1` pier stubs at quay height instead of lifting
+    /// them to highway/footbridge overpass height.
+    fn suppress_dead_end_piers(&mut self, source: &SettlementSource, survey: &Survey) {
+        let is_waterfront = |p: DVec2| {
+            timefly_core::settlement::sites::drawn_water(&source.grid, p.x, p.y).is_some()
+                || survey.shore.near(p.x, p.y, 2.0)
+        };
+        let is_dead_pier = |e: &Edge| {
+            e.crossing == 1
+                && e.path
+                && [e.a, e.b].into_iter().any(|p| {
+                    self.nodes
+                        .get(&node(p))
+                        .is_some_and(|n| n.neighbours.len() <= 1 && is_waterfront(p))
+                })
+        };
+        let mut real_bridges = std::collections::HashSet::new();
+        let mut pier_nodes = std::collections::HashSet::new();
+        for e in &self.edges {
+            if e.crossing != 1 {
+                continue;
+            }
+            if is_dead_pier(e) {
+                pier_nodes.insert(node(e.a));
+                pier_nodes.insert(node(e.b));
+            } else {
+                real_bridges.insert(node(e.a));
+                real_bridges.insert(node(e.b));
+            }
+        }
+        for k in pier_nodes.difference(&real_bridges) {
+            if let Some(n) = self.nodes.get_mut(k) {
+                n.lift = 0.0;
+            }
+        }
+    }
+
     // Keep both the graph walk and tessellation incremental on the browser.
     pub fn step(&mut self, source: &SettlementSource, key: SettlementTileKey, survey: &mut Survey) {
         if !self.checked_gaps {
             self.checked_gaps = true;
+            self.suppress_dead_end_piers(source, survey);
             if !self.queue.is_empty() {
                 self.close_gaps(source, survey);
             }
@@ -302,8 +346,15 @@ impl Network {
             let Some(p) = self.queue.pop_front() else {
                 break;
             };
-            let lift = self.nodes[&p].lift;
-            for i in 0..self.nodes[&p].neighbours.len() {
+            let (lift, has_level, degree) = {
+                let n = &self.nodes[&p];
+                (n.lift, n.has_level_edge, n.neighbours.len())
+            };
+            // Stop low ramp grade propagation where a ramp meets a level cross-path.
+            if lift <= 0.0 || (lift <= 1.2 && degree >= 3 && has_level) {
+                continue;
+            }
+            for i in 0..degree {
                 let (q, length) = self.nodes[&p].neighbours[i];
                 self.seed(q, lift - GRADE * length);
             }
@@ -717,7 +768,8 @@ impl Drawn<'_> {
         let [b0, b1] = self.section(&survey.shore, &survey.pier_decks, v);
         let corners = [a0, b0, b1, a1];
         let cell = (mid / CHUNK_M).floor().as_ivec2();
-        let raised = self.rise(u).max(self.rise(v)) > 0.;
+        let max_rise = self.rise(u).max(self.rise(v));
+        let raised = max_rise > 0.;
         let column = if raised {
             self.column(u, v, [a0, a1, b0, b1])
         } else {
@@ -727,9 +779,10 @@ impl Drawn<'_> {
             .entry((cell.x, cell.y))
             .or_default();
         if raised {
-            chunk
-                .freeways
-                .push(freeway::Span::ordinary(corners, self.edge.colour, column));
+            let parapets = !self.edge.path && max_rise >= 1.5;
+            chunk.freeways.push(
+                freeway::Span::ordinary(corners, self.edge.colour, column).with_parapets(parapets),
+            );
         } else {
             chunk.roads.push(Strip {
                 corners,
@@ -1020,4 +1073,93 @@ fn coarse_road_clearance_stays_bounded_above_ground() {
     assert_eq!(clamp_coarse_clearance(10.0, 9.5, 9.8), 10.0);
     assert!((clamp_coarse_clearance(10.0, 10.25, 9.9) - 10.25).abs() < 1e-6);
     assert!((clamp_coarse_clearance(10.0, 10.2, 12.0) - 10.45).abs() < 1e-6);
+}
+
+#[test]
+fn dead_end_waterfront_pier_and_low_ramp_stay_level() {
+    use crate::test_support::flat_source_at;
+    let source = flat_source_at(0., 0., 10.);
+    let key = SettlementTileKey { ix: 0, iz: 0 };
+    let mut survey = Survey::default();
+    let pier_tip = DVec2::new(40.0, 0.0);
+    let quay = DVec2::new(0.0, 0.0);
+    let mut network = Network::default();
+    // Mark shore at the pier tip so it counts as waterfront.
+    Arc::make_mut(&mut survey.shore).insert_with(
+        [
+            DVec2::new(35.0, -5.0),
+            DVec2::new(45.0, -5.0),
+            DVec2::new(40.0, 5.0),
+        ],
+        0.5,
+    );
+    let stub = Road {
+        crossing: 1,
+        path: 1,
+        width: 4.0,
+        ..serde_json::from_str::<Road>("[1,1900,2027,4,1,1,0,0,[[0,0],[40000,0]]]").unwrap()
+    };
+    let rect = key.rect();
+    let bounds = [
+        DVec2::from(rect.min_m),
+        DVec2::from(rect.min_m) + rect.size_m,
+    ];
+    network.add(
+        [quay, pier_tip],
+        &stub,
+        [120, 120, 120],
+        bounds,
+        Clearance::default(),
+        None,
+    );
+    while network.pending() {
+        network.step(&source, key, &mut survey);
+    }
+    assert_eq!(network.nodes.len(), 0); // drained cleanly
+    assert!(survey.chunks.values().all(|c| c.freeways.is_empty()));
+    // Verify low ramp stops at a level T-junction (degree 3 with level edge).
+    let mut net = Network::default();
+    let level_road: Road =
+        serde_json::from_str("[2,1900,2027,4,1,0,0,0,[[0,0],[10000,0]]]").unwrap();
+    net.add(
+        [DVec2::new(0.0, 0.0), DVec2::new(30.0, 0.0)],
+        &level_road,
+        [100, 100, 100],
+        bounds,
+        Clearance::default(),
+        None,
+    );
+    net.add(
+        [DVec2::new(0.0, 0.0), DVec2::new(-30.0, 0.0)],
+        &level_road,
+        [100, 100, 100],
+        bounds,
+        Clearance::default(),
+        None,
+    );
+    net.add(
+        [DVec2::new(0.0, 0.0), DVec2::new(0.0, 30.0)],
+        &level_road,
+        [100, 100, 100],
+        bounds,
+        Clearance::default(),
+        None,
+    );
+    net.seed(DVec2::new(0.0, 0.0), 1.0);
+    net.step(&source, key, &mut survey);
+    // Low ramp stopped at the level T-junction so the branch at (30, 0) stays on the ground.
+    let at_end = survey
+        .chunks
+        .values()
+        .flat_map(|c| {
+            c.roads
+                .iter()
+                .map(|r| r.corners)
+                .chain(c.freeways.iter().map(|s| s.corners))
+        })
+        .flatten()
+        .filter(|p| (p.x - 30.0).abs() < 0.5)
+        .collect::<Vec<_>>();
+    assert!(!at_end.is_empty());
+    assert!(at_end.iter().all(|p| (p.y - 10.23).abs() < 0.05));
 }

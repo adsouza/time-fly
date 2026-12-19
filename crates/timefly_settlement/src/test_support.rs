@@ -98,6 +98,7 @@ pub fn elevated_span() -> Span {
         colour: [70, 74, 78],
         two_way: false,
         deck: true,
+        parapets: true,
         column: Some(Column {
             top: Vec3::Y * 13.,
             floor: 0.,
