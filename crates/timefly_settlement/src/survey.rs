@@ -81,7 +81,7 @@ impl Row {
             3 => 6.,
             4 => 17.,
             5 => 12.,
-            6 => 14.,
+            6 => 8.,
             _ => 5.,
         };
         self.min_height + fallback
@@ -718,7 +718,7 @@ impl Inputs {
             );
             return;
         }
-        if form >= 9 && outline.on_landmark(batch.source) {
+        if outline.on_landmark(batch.source) {
             return;
         }
         for t in &outline.triangles {
@@ -796,7 +796,14 @@ impl Inputs {
             }
         }
         if site.owns {
-            let solid = Solid::pier(outline.rings, outline.triangles, deck, row.height, level);
+            let solid = Solid::pier(
+                row.id,
+                outline.rings,
+                outline.triangles,
+                deck,
+                row.height,
+                level,
+            );
             push_solid(survey, site.anchor, solid);
         }
     }
@@ -1028,7 +1035,11 @@ impl<'a> Batch<'a> {
         } = outline;
         let (form, point) = (site.form, site.point);
         let family = self.family;
-        let material = if matches!(form, 3..=6) {
+        let material = if form == 6 {
+            family.material(timefly_core::settlement::layout::MATERIAL_STONE)
+        } else if form == 5 {
+            family.material(timefly_core::settlement::layout::MATERIAL_BAKED_BRICK)
+        } else if matches!(form, 3 | 4) {
             family.material(timefly_core::settlement::layout::MATERIAL_MONUMENT)
         } else {
             // The layout materials and the monument, not the early towers' dressed stone (a
@@ -1165,11 +1176,19 @@ fn survey_facade(
         MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK,
     };
     use timefly_core::settlement::styles::METRO_FROM;
-    if age.0 > METRO_FROM || form != 0 || row.polygons.is_empty() || row.start < 1800. {
+    if age.0 > METRO_FROM
+        || !matches!(form, 0 | 4..=6)
+        || row.polygons.is_empty()
+        || row.start < 1800.
+    {
         return None;
     }
     let seed = (row.id ^ (row.id >> 32)) as u32;
-    let material = if top >= TOWER_M && row.start >= 1970. {
+    let material = if form == 6 {
+        timefly_core::settlement::layout::MATERIAL_STONE
+    } else if form == 5 {
+        MATERIAL_BAKED_BRICK
+    } else if top >= TOWER_M && row.start >= 1970. {
         MATERIAL_MONUMENT
     } else if matches!(
         wall,
@@ -1186,6 +1205,7 @@ impl Solid {
     /// A common freeboard keeps joined deck fingers and attached structures
     /// level even where the terrain grid smooths a narrow pier into open sea.
     fn pier(
+        id: u64,
         rings: Vec<Vec<DVec2>>,
         triangles: Vec<[usize; 3]>,
         deck: bool,
@@ -1193,6 +1213,10 @@ impl Solid {
         level: f32,
     ) -> Self {
         let freeboard = SHORE_HEIGHT_M + 0.25;
+        let facade = (!deck).then_some((
+            (id ^ (id >> 32)) as u32,
+            timefly_core::settlement::layout::MATERIAL_MUD_BRICK.0,
+        ));
         Self {
             rings,
             triangles,
@@ -1204,12 +1228,12 @@ impl Solid {
             point: false,
             roof_shape: 0,
             roof_rise: 0.,
-            facade: None,
-            wall: if deck { [84, 79, 73] } else { [193, 185, 165] },
+            facade,
+            wall: if deck { [84, 79, 73] } else { [138, 134, 128] },
             roof: if deck {
                 [157, 149, 134]
             } else {
-                [202, 204, 197]
+                [128, 130, 126]
             },
         }
     }
@@ -1451,7 +1475,8 @@ impl SolidDraw<'_> {
             self.fill(out, [self.bottom(a), self.top(a), self.top(b)]);
             self.fill(out, [self.bottom(a), self.top(b), self.bottom(b)]);
         }
-        if let Some((seed, material)) = s.facade
+        if !matches!(s.form, 1 | 2)
+            && let Some((seed, material)) = s.facade
             && self.eaves - s.base >= 2.6
         {
             facades.push(
@@ -1604,6 +1629,7 @@ mod tests {
     #[test]
     fn tapered_walls_and_exposed_timbers_follow_their_mesh() {
         let mut solid = Solid::pier(
+            1,
             vec![vec![
                 DVec2::new(-5., -5.),
                 DVec2::new(5., -5.),
@@ -1645,6 +1671,7 @@ mod tests {
         let corners =
             [(0., 0.), (12., 0.), (12., 6.), (0., 6.)].map(|(x, z)| origin + DVec2::new(x, z));
         let mut solid = Solid::pier(
+            1,
             vec![corners.to_vec()],
             vec![[0, 1, 2], [0, 2, 3]],
             false,
@@ -1699,7 +1726,7 @@ mod tests {
                 [[a, b, b + 4], [a, b + 4, a + 4]]
             })
             .collect();
-        let solid = Solid::pier(rings.to_vec(), triangles, false, 10., 0.);
+        let solid = Solid::pier(1, rings.to_vec(), triangles, false, 10., 0.);
         let mut out = Vec::new();
         solid.draw(
             DVec2::ZERO,
@@ -1750,10 +1777,16 @@ mod tests {
             survey_facade(&row, 0, YearsBp(0.), 12., Surface::Whitewash),
             Some((37, MATERIAL_MUD_BRICK.0))
         );
-        for form in 1..=16 {
+        for form in (1..=3).chain(7..=16) {
             assert_eq!(
                 survey_facade(&row, form, YearsBp(0.), 60., Surface::BakedBrick),
                 None
+            );
+        }
+        for form in 4..=6 {
+            assert!(
+                survey_facade(&row, form, YearsBp(0.), 60., Surface::BakedBrick).is_some(),
+                "form {form} should get a textured facade"
             );
         }
         row.start = 1900.;
@@ -2096,12 +2129,14 @@ mod tests {
     #[test]
     fn modern_deck_and_terminal_share_a_level_above_the_water() {
         for level in [0., 75., 176., -12.] {
-            let deck = Solid::pier(vec![], vec![], true, 0., level);
-            let terminal = Solid::pier(vec![], vec![], false, 12., level);
+            let deck = Solid::pier(1, vec![], vec![], true, 0., level);
+            let terminal = Solid::pier(2, vec![], vec![], false, 12., level);
             assert!(deck.foundation_m < level);
             assert!(deck.ground_m + deck.top > level + SHORE_HEIGHT_M);
             assert_eq!(deck.ground_m + deck.top, terminal.foundation_m);
             assert_eq!(terminal.top - terminal.base, 12.);
+            assert!(deck.facade.is_none());
+            assert!(terminal.facade.is_some());
         }
     }
 }
