@@ -647,6 +647,8 @@ reports reclamation and breakwater construction in progress in September 2009.
 
 At Sermermiut the one-arcminute mask placed the historical village in Ilulissat Icefjord. A local box follows the surveyed coast around the valley mouth. The game uses this modern shore as an approximation for 1776. The archaeological survey maps the winter houses on the north bank. [Ilulissat Icefjord nomination, map of the Sermermiut valley](https://whc.unesco.org/uploads/nominations/1149.pdf#page=76)
 
+At Nuuk the one-arcminute mask and ETOPO tile placed the downtown peninsula in the fjord, submerging the OpenHistoricalMap town point and most of its mapped buildings. A local box follows the mapped coast around the peninsula, Nuussuaq, the airport and Malenebugten.
+
 Water is OSM's sea outside the coastline's land and every river, canal, dock or other water
 area joined to it inside the box; lakes, reservoirs and ponds that touch no sea stay land, as
 in Natural Earth's land, unless one of the box's `seeds` lies in the lake (the IJsselmeer's). Water and land narrower than 60 m are left out, and channels narrower

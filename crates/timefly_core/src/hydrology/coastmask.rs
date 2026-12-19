@@ -2328,6 +2328,8 @@ mod harbour_tests {
             ("Hamilton Island, Whitsundays", -20.3500, 148.9560),
             ("Malé", 4.1755, 73.5093),
             ("Cát Bà town", 20.7270, 107.0480),
+            ("Nuuk centre", 64.1751612, -51.7356927),
+            ("Nuuk Kolonihavnen", 64.179, -51.744),
         ];
         for (name, lat, lon) in land {
             assert!(
@@ -2340,6 +2342,7 @@ mod harbour_tests {
             ("the Ems below Emden", 53.3230, 7.2940),
             ("the Ems at Knock", 53.3350, 7.0300),
             ("Hạ Long Bay among its towers", 20.8800, 107.1000),
+            ("fjord west of Nuuk", 64.175, -51.780),
         ];
         for (name, lat, lon) in water {
             assert!(

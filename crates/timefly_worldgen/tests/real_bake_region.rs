@@ -4765,6 +4765,77 @@ fn sermermiut_stands_on_the_north_shore_in_1776() {
     }
 }
 
+#[test]
+#[ignore = "reads the real bake and climate"]
+fn nuuk_stands_on_its_peninsula_in_the_present() {
+    use timefly_core::landuse::{Arrival, LandUseSteps, sample};
+    use timefly_core::maritime::drawn::{DrawnWater, drawn_water_at};
+    use timefly_core::settlement::{
+        KitId, Kits, SiteInputs, SiteOrigin, SiteTile, shipped_sites, sites_in,
+    };
+    let age = YearsBp(0.0);
+    let hydro = past_pass(0.0, true);
+    let (grid, frame, _) =
+        region_grid_with_water(64.1751612, -51.7356927, age.0, Some(&hydro), None);
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../timefly/assets/landuse");
+    let manifest: serde_json::Value =
+        serde_json::from_slice(&fs::read(dir.join("manifest.json")).unwrap()).unwrap();
+    let entries = manifest["steps"].as_array().unwrap();
+    let youngest = entries.last().unwrap();
+    let step_age = YearsBp(youngest["age_years"].as_f64().unwrap());
+    let mut steps = LandUseSteps::new(
+        &[step_age],
+        manifest["density_scale"].as_f64().unwrap() as f32,
+    );
+    let bytes = fs::read(dir.join(youngest["file"].as_str().unwrap())).unwrap();
+    steps.insert(step_age, Arc::new(read_tfgrid(&bytes).unwrap()));
+
+    let metro = KitId(1);
+    let kits = Kits::new(KitId(0), Vec::new()).with_families(vec![("metro".into(), metro)]);
+    let lu = |geo| sample(&steps, Arrival::shipped(), geo, age);
+    let inputs = SiteInputs {
+        grid: &grid,
+        hydro: Some(&hydro),
+        landuse: &lu,
+        kits: &kits,
+        documented: shipped_sites(),
+        first_farming: None,
+    };
+    let site = shipped_sites()
+        .iter()
+        .find(|s| s.name == "Nuuk" && s.occupied(age))
+        .expect("Nuuk in shipped OHM sites");
+    let placed = timefly_core::settlement::sites::place_documented(&inputs, &frame.basis(), site);
+    assert!(
+        placed.is_some_and(|p| p.0.distance(geo_to_render(site.centre).0) < 1e-9),
+        "Nuuk displaced or missing: {placed:?}"
+    );
+    for (place, lat, lon, expected) in [
+        ("Nuuk centre", 64.1751612, -51.7356927, DrawnWater::Dry),
+        ("open fjord west", 64.175, -51.780, DrawnWater::Standing),
+    ] {
+        let dir = geo_to_render(latlon_to_geo(lat, lon));
+        let (x, z) = frame.basis().dir_to_local(dir).unwrap();
+        assert_eq!(
+            drawn_water_at(&grid, bevy_math::DVec2::new(x, z)),
+            expected,
+            "{place}"
+        );
+    }
+    let tile = SiteTile {
+        min_m: [-2_000.0, -2_000.0],
+        size_m: 4_000.0,
+    };
+    let found = sites_in(&inputs, tile);
+    let nuuk_site = found
+        .iter()
+        .find(
+            |s| matches!(s.origin, SiteOrigin::Documented(i) if shipped_sites()[i].name == "Nuuk"),
+        )
+        .expect("Nuuk placed by sites_in");
+    assert_eq!(nuuk_site.kit, metro, "Nuuk uses metro kit in the present");
+}
+
 /// The 2026-12-05 Bioko capture showed a strip of raised terrain separated from
 /// the island by a spurious channel. Cross the north coast from land to sea.
 #[test]

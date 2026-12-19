@@ -62,6 +62,7 @@
     {"id": "kochi", "name": "Kochi harbour and Ernakulam waterfront", "bbox": [76.21, 9.91, 76.33, 10.04], "widen_channels": false},
     {"id": "accra", "name": "Accra and Jamestown harbour", "bbox": [-0.26, 5.5, -0.15, 5.59], "widen_channels": false},
     {"id": "yangon", "name": "Yangon River at the downtown docks", "bbox": [96.1, 16.72, 96.22, 16.82], "widen_channels": false, "seeds": [[96.158, 16.765]]},
-    {"id": "tunis", "name": "Gulf of Tunis and the Carthage peninsula", "bbox": [10.14, 36.74, 10.43, 36.94], "widen_channels": false}
+    {"id": "tunis", "name": "Gulf of Tunis and the Carthage peninsula", "bbox": [10.14, 36.74, 10.43, 36.94], "widen_channels": false},
+    {"id": "nuuk", "name": "Nuuk peninsula, Nuussuaq and Malenebugten", "bbox": [-51.85, 64.12, -51.58, 64.24], "widen_channels": false}
   ]
 }
