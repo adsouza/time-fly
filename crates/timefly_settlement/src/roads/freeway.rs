@@ -427,6 +427,7 @@ pub fn check_columns(survey: &mut Survey) {
             }
         }
     }
+    survey.viaduct_levels = levels;
 }
 
 impl Span {

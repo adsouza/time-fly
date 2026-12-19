@@ -431,6 +431,8 @@ pub struct Survey {
     pub paths: Arc<SurveyGround>,
     // Temporary column clearance index, released before streaming meshes.
     pub freeway_levels: Arc<SurveyGround<f32>>,
+    /// Retained copy of elevated road levels (`-lift`) for vertical building-viaduct checks.
+    pub viaduct_levels: Arc<SurveyGround<f32>>,
     pub blocks: Arc<MappedBlocks>,
     pub factory_zones: crate::industry::FactoryZones,
     pub decks: Arc<SurveyGround>,

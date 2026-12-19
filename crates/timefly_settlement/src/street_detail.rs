@@ -64,8 +64,10 @@ const MAST_POLE: [u8; 3] = [118, 122, 120];
 const HEAD: [u8; 3] = [24, 24, 24];
 const NA_HEAD: [u8; 3] = [196, 160, 40];
 const RED: [u8; 3] = [210, 40, 30];
-const AMBER: [u8; 3] = [230, 150, 30];
 const GREEN: [u8; 3] = [40, 190, 90];
+const UNLIT_RED: [u8; 3] = [44, 22, 22];
+const UNLIT_AMBER: [u8; 3] = [44, 36, 20];
+const UNLIT_GREEN: [u8; 3] = [20, 38, 26];
 const SHELTER_FRAME: [u8; 3] = [70, 74, 78];
 const GLASS: [u8; 3] = [150, 176, 182];
 const SIGN: [u8; 3] = [210, 214, 216];
@@ -432,8 +434,8 @@ fn corners(junction: &Junction) -> Vec<(DVec2, DVec2, usize, usize)> {
         if turn <= 0.0 {
             turn += 2.0 * PI;
         }
-        if turn >= PI * 0.95 {
-            // A straight-through side (a T's top): its kerb runs straight past.
+        if !(0.45..PI * 0.95).contains(&turn) {
+            // Skip straight-through sides (a T's top) and acute slivers that fling poles far out.
             continue;
         }
         let bis = (a.dir + b.dir).normalize_or(a.dir.perp());
@@ -486,6 +488,7 @@ pub fn signal_junction(
             (at, 0.0, 0.0, Vec::new(), ped)
         })
         .collect();
+    let mut extra_arms: Vec<Pole> = Vec::new();
     for arm in junction.arms.iter().filter(|a| a.inbound) {
         // Traffic arriving on `arm` moves along `-dir`; its kerb side is to its right where it
         // keeps right. Its heads face it, along `dir`.
@@ -510,11 +513,21 @@ pub fn signal_junction(
             Mounting::MastArms | Mounting::Horizontal => {
                 // The far kerb-side corner's arm reaches over the lanes toward the centre.
                 if let Some(k) = pick(&poles, true).or(pick(&poles, false)) {
-                    let p = &mut poles[k];
                     let over = -kerb;
-                    p.1 = yaw(over);
-                    p.2 = (arm.half as f32 * 0.9 + 1.0).min(12.0);
-                    p.3.push(face);
+                    let arm_yaw = yaw(over);
+                    let reach = (arm.half as f32 * 0.9 + 1.0).min(12.0);
+                    let p = &mut poles[k];
+                    if p.2 == 0.0 {
+                        p.1 = arm_yaw;
+                        p.2 = reach;
+                        p.3.push(face);
+                    } else if (p.1 - arm_yaw).cos() > 0.94 {
+                        p.3.push(face);
+                    } else {
+                        // Do not overwrite another inbound street's mast arm; give this arm its
+                        // own head/arm orientation anchored on the same corner post.
+                        extra_arms.push((p.0, arm_yaw, reach, vec![face], Vec::new()));
+                    }
                 }
             }
             Mounting::Posts => {
@@ -546,7 +559,11 @@ pub fn signal_junction(
             crossing(pieces, ground, at, arm.dir, arm.half, markings);
         }
     }
+    poles.extend(extra_arms);
     for (at, arm, reach, faces, pedestrian) in poles {
+        if faces.is_empty() && pedestrian.is_empty() {
+            continue;
+        }
         pieces.push(Piece::Signal {
             at: v3(at, ground.ground(at)),
             arm,
@@ -571,12 +588,16 @@ pub fn signal_street(
 ) {
     let axis = street.axis();
     let n = axis.perp();
-    let faces: Vec<f32> = match facing {
-        Some(true) => vec![yaw(-axis)],
-        Some(false) => vec![yaw(axis)],
-        None => vec![yaw(axis), yaw(-axis)],
-    };
-    for s in [-1.0, 1.0] {
+    let sides: &[f64] = if street.one_way { &[1.0] } else { &[-1.0, 1.0] };
+    for &s in sides {
+        // On a two-way street each kerb's mast arm carries a single head facing that kerb's
+        // approaching traffic, avoiding blank opposite-facing boxes side by side on one arm.
+        let face = match facing {
+            Some(true) => yaw(-axis),
+            Some(false) => yaw(axis),
+            None if s > 0.0 => yaw(axis),
+            None => yaw(-axis),
+        };
         let p = at + n * s * (street.half + 0.6);
         pieces.push(Piece::Signal {
             at: v3(p, ground.ground(p)),
@@ -586,7 +607,7 @@ pub fn signal_street(
             } else {
                 (street.half as f32 * 0.8).min(8.0)
             },
-            faces: faces.clone(),
+            faces: vec![face],
             pedestrian: if pedestrian {
                 vec![yaw(-n * s)]
             } else {
@@ -656,7 +677,19 @@ pub fn furnish(
         .filter(|f| matches!(f.kind, Kind::Crossing { .. }))
         .map(|f| DVec2::from(f.at))
         .collect();
+    let signal_nodes: Vec<DVec2> = furniture
+        .iter()
+        .filter(|f| matches!(f.kind, Kind::Signal { .. }))
+        .map(|f| DVec2::from(f.at))
+        .collect();
+    let major_junctions: Vec<DVec2> = junctions
+        .iter()
+        .filter(|j| j.arms.len() >= 3)
+        .map(|j| j.at)
+        .collect();
     let mut signalled = Vec::new();
+    let mut street_signals = Vec::new();
+    let start_pieces = pieces.len();
     for f in furniture {
         let p = DVec2::from(f.at);
         match f.kind {
@@ -664,7 +697,13 @@ pub fn furnish(
                 if let Some(s) = nearest_street(p, CROSSING_REACH_M) {
                     let (q, _) = s.nearest(p);
                     crossing(pieces, ground, q, s.axis(), s.half, markings);
-                    if signals {
+                    let near_junction_signal = signal_nodes.iter().any(|&sn| sn.distance(q) < 28.0)
+                        || major_junctions.iter().any(|&j| j.distance(q) < 28.0);
+                    let near_street_signal = street_signals
+                        .iter()
+                        .any(|&ss: &DVec2| ss.distance(q) < 18.0);
+                    if signals && !near_junction_signal && !near_street_signal {
+                        street_signals.push(q);
                         signal_street(pieces, ground, s, q, None, true, f.style);
                     }
                 }
@@ -677,19 +716,27 @@ pub fn furnish(
                     .filter(|(_, d)| *d <= JUNCTION_REACH_M)
                     .min_by(|a, b| a.1.total_cmp(&b.1));
                 if let Some((j, _)) = junction {
-                    // Several signal nodes round one junction (a dual carriageway's) share it.
-                    if !signalled.iter().any(|&q: &DVec2| q.distance(j.at) < 1.0) {
+                    // Several signal nodes round one junction (including a dual carriageway's)
+                    // share a single signal set.
+                    if !signalled.iter().any(|&q: &DVec2| q.distance(j.at) < 18.0) {
                         signalled.push(j.at);
                         signal_junction(pieces, ground, j, f.style, &crossings, markings(f.style));
                     }
                 } else if let Some(s) = nearest_street(p, SIGNAL_REACH_M) {
                     let (q, _) = s.nearest(p);
-                    let facing = if s.one_way {
-                        facing.or(Some(true))
-                    } else {
-                        facing
-                    };
-                    signal_street(pieces, ground, s, q, facing, pedestrian, f.style);
+                    if !street_signals
+                        .iter()
+                        .any(|&ss: &DVec2| ss.distance(q) < 18.0)
+                        && !signalled.iter().any(|&j: &DVec2| j.distance(q) < 22.0)
+                    {
+                        street_signals.push(q);
+                        let facing = if s.one_way {
+                            facing.or(Some(true))
+                        } else {
+                            facing
+                        };
+                        signal_street(pieces, ground, s, q, facing, pedestrian, f.style);
+                    }
                 }
             }
             Kind::BusStop { shelter, bench } => {
@@ -697,6 +744,22 @@ pub fn furnish(
                     bus_stop(pieces, ground, s, p, shelter, bench, f.style);
                 }
             }
+        }
+    }
+    // Reject any signal pole whose foot falls directly inside another street's carriageway.
+    let mut i = start_pieces;
+    while i < pieces.len() {
+        let on_road = match &pieces[i] {
+            Piece::Signal { at, .. } => {
+                let p = DVec2::new(f64::from(at.x), f64::from(at.z));
+                streets.iter().any(|s| s.nearest(p).1 < s.half + 0.15)
+            }
+            _ => false,
+        };
+        if on_road {
+            pieces.swap_remove(i);
+        } else {
+            i += 1;
         }
     }
 }
@@ -885,7 +948,19 @@ fn signal_model(
     }
 }
 
-/// One vehicle signal head and its three lit lenses, hanging along the arm or mounted on the post.
+/// Deterministic signal phase for a head at `at` facing `face`: one axis shows green while the
+/// perpendicular axis shows red, keyed to the surrounding junction cell.
+fn signal_is_green(at: Vec3, face: f32) -> bool {
+    let cell_x = (at.x / 24.0).floor() as i32;
+    let cell_z = (at.z / 24.0).floor() as i32;
+    let hash =
+        cell_x.wrapping_mul(0x9E37_79B9_u32 as i32) ^ cell_z.wrapping_mul(0x85EB_CA6B_u32 as i32);
+    let ew_green = (hash & 1) == 0;
+    let facing_ew = face.cos().abs() >= face.sin().abs();
+    facing_ew == ew_green
+}
+
+/// One vehicle signal head and its single active lens, hanging along the arm or mounted on the post.
 fn signal_head(
     out: &mut HashMap<[u8; 3], Builder>,
     at: Vec3,
@@ -910,10 +985,13 @@ fn signal_head(
         Vec3::new(0.25, 1.0, 0.35)
     };
     out.entry(housing).or_default().cuboid(centre, size, rot);
-    // The lit lamps on the face toward the traffic: red, amber and green, top to bottom
-    // (left to right on a horizontal head); one lit at random would read as noise, so all
-    // three show their lenses.
-    for (i, colour) in [RED, AMBER, GREEN].into_iter().enumerate() {
+    let green = signal_is_green(at, face);
+    let lamps = [
+        if green { UNLIT_RED } else { RED },
+        UNLIT_AMBER,
+        if green { GREEN } else { UNLIT_GREEN },
+    ];
+    for (i, colour) in lamps.into_iter().enumerate() {
         let offset = (1.0 - i as f32) * 0.32;
         let lamp = centre
             + dir * 0.14
@@ -928,7 +1006,7 @@ fn signal_head(
     }
 }
 
-/// One pedestrian signal head and its red and green lenses on the post.
+/// One pedestrian signal head showing either walk (green) or don't walk (red), never both.
 fn pedestrian_head(out: &mut HashMap<[u8; 3], Builder>, at: Vec3, face: f32) {
     let dir = heading(face);
     let centre = at + Vec3::Y * 2.3 + dir * 0.14;
@@ -936,7 +1014,12 @@ fn pedestrian_head(out: &mut HashMap<[u8; 3], Builder>, at: Vec3, face: f32) {
     out.entry(HEAD)
         .or_default()
         .cuboid(centre, Vec3::new(0.2, 0.55, 0.3), rot);
-    for (i, colour) in [RED, GREEN].into_iter().enumerate() {
+    let walk = signal_is_green(at, face);
+    let lamps = [
+        if walk { UNLIT_RED } else { RED },
+        if walk { GREEN } else { UNLIT_GREEN },
+    ];
+    for (i, colour) in lamps.into_iter().enumerate() {
         let lamp = centre + dir * 0.11 + Vec3::Y * (0.12 - 0.24 * i as f32);
         out.entry(colour)
             .or_default()
@@ -1325,7 +1408,7 @@ mod tests {
         for (facing, expected_faces, style, pedestrian, want_arm) in [
             (Some(true), 1, Style(0), false, false),
             (Some(false), 1, Style(2), true, true),
-            (None, 2, Style(4), true, true),
+            (None, 1, Style(4), true, true),
         ] {
             let mut pieces = Vec::new();
             signal_street(
@@ -1369,9 +1452,10 @@ mod tests {
             style: Style(0),
         };
         let post_m = model(&[post], DVec2::ZERO);
-        for c in [POLE, HEAD, RED, AMBER, GREEN] {
+        for c in [POLE, HEAD, UNLIT_AMBER] {
             assert!(!post_m[&c].is_empty(), "{c:?}");
         }
+        assert!(post_m.contains_key(&RED) || post_m.contains_key(&GREEN));
         assert!(!post_m.contains_key(&MAST_POLE));
         assert!(!post_m.contains_key(&NA_HEAD));
 
@@ -1384,9 +1468,10 @@ mod tests {
             style: Style(2),
         };
         let mast_m = model(&[mast], DVec2::ZERO);
-        for c in [MAST_POLE, NA_HEAD, RED, AMBER, GREEN] {
+        for c in [MAST_POLE, NA_HEAD, UNLIT_AMBER] {
             assert!(!mast_m[&c].is_empty(), "{c:?}");
         }
+        assert!(mast_m.contains_key(&RED) && mast_m.contains_key(&GREEN));
 
         let horiz = Piece::Signal {
             at: Vec3::new(20.0, 0.0, 0.0),
@@ -1397,9 +1482,10 @@ mod tests {
             style: Style(4),
         };
         let horiz_m = model(&[horiz], DVec2::ZERO);
-        for c in [POLE, HEAD, RED, AMBER, GREEN] {
+        for c in [POLE, HEAD, UNLIT_AMBER] {
             assert!(!horiz_m[&c].is_empty(), "{c:?}");
         }
+        assert!(horiz_m.contains_key(&RED) || horiz_m.contains_key(&GREEN));
 
         // Bus stops: pole-only, shelter without bench, shelter with bench.
         let pole_stop = model(
@@ -1454,5 +1540,110 @@ mod tests {
         );
         assert!(!track[&TRACK].is_empty());
         assert!(!track[&KERB].is_empty());
+    }
+
+    #[test]
+    fn crossing_signals_deduplicate_near_junction_and_reject_carriageway_poles() {
+        let ew = Street {
+            a: DVec2::new(-60.0, 0.0),
+            b: DVec2::new(60.0, 0.0),
+            half: 4.0,
+            kerbs: kerbs(8.0, Sides::default(), true, Style::default()),
+            one_way: false,
+        };
+        let ns = Street {
+            a: DVec2::new(0.0, -60.0),
+            b: DVec2::new(0.0, 60.0),
+            half: 4.0,
+            kerbs: kerbs(8.0, Sides::default(), true, Style::default()),
+            one_way: false,
+        };
+        let junction = Junction {
+            at: DVec2::ZERO,
+            arms: vec![
+                Arm {
+                    dir: DVec2::X,
+                    half: 4.0,
+                    inbound: true,
+                },
+                Arm {
+                    dir: -DVec2::X,
+                    half: 4.0,
+                    inbound: true,
+                },
+                Arm {
+                    dir: DVec2::Y,
+                    half: 4.0,
+                    inbound: true,
+                },
+                Arm {
+                    dir: -DVec2::Y,
+                    half: 4.0,
+                    inbound: true,
+                },
+            ],
+        };
+        let furniture = vec![
+            Placed {
+                at: [10.0, 0.0],
+                kind: Kind::Crossing {
+                    markings: Markings::Zebra,
+                    signals: true,
+                },
+                style: Style(2),
+            },
+            Placed {
+                at: [0.0, 0.0],
+                kind: Kind::Signal {
+                    facing: None,
+                    pedestrian: true,
+                },
+                style: Style(2),
+            },
+        ];
+        let mut pieces = Vec::new();
+        furnish(
+            &mut pieces,
+            &Flat,
+            &furniture,
+            (&[ew, ns], &[junction]),
+            &|_| Some(Markings::Zebra),
+        );
+        let poles: Vec<_> = pieces
+            .iter()
+            .filter_map(|p| match p {
+                Piece::Signal { at, .. } => Some(DVec2::new(f64::from(at.x), f64::from(at.z))),
+                _ => None,
+            })
+            .collect();
+        // Only the junction's corner poles should exist, never a duplicate crossing pole near (10, 0)
+        // and never a pole standing inside either carriageway.
+        assert!(!poles.is_empty());
+        assert!(
+            poles
+                .iter()
+                .all(|p| p.distance(DVec2::new(10.0, 0.0)) > 2.5)
+        );
+        assert!(poles.iter().all(|p| p.x.abs() >= 4.15 && p.y.abs() >= 4.15));
+
+        // One-way street mid-block signal emits a single kerb pole.
+        let one_way = Street {
+            a: DVec2::new(-50.0, 0.0),
+            b: DVec2::new(50.0, 0.0),
+            half: 4.0,
+            kerbs: kerbs(8.0, Sides::default(), true, Style::default()),
+            one_way: true,
+        };
+        let mut ow_pieces = Vec::new();
+        signal_street(
+            &mut ow_pieces,
+            &Flat,
+            &one_way,
+            DVec2::ZERO,
+            Some(true),
+            false,
+            Style(2),
+        );
+        assert_eq!(ow_pieces.len(), 1);
     }
 }

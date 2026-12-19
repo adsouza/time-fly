@@ -234,10 +234,13 @@ impl Network {
         let near = |p: DVec2| {
             p.x >= lo.x - 60. && p.y >= lo.y - 60. && p.x < hi.x + 60. && p.y < hi.y + 60.
         };
+        let is_raised = |p: DVec2| self.nodes.get(&node(p)).is_some_and(|n| n.lift > 0.3);
         let streets: Vec<_> = self
             .edges
             .iter()
-            .filter(|e| e.kerbs.is_some() && (near(e.a) || near(e.b)))
+            .filter(|e| {
+                e.kerbs.is_some() && (near(e.a) || near(e.b)) && !is_raised(e.a) && !is_raised(e.b)
+            })
             .map(|e| street_detail::Street {
                 a: e.a,
                 b: e.b,
@@ -250,7 +253,7 @@ impl Network {
             .streets
             .keys()
             .map(|k| k.as_dvec2() / 1000.)
-            .filter(|&p| near(p))
+            .filter(|&p| near(p) && !is_raised(p))
             .map(|at| street_detail::Junction {
                 at,
                 arms: self.arms(at, None),
@@ -675,11 +678,18 @@ impl Drawn<'_> {
         mid: DVec2,
     ) -> bool {
         let lift = self.rise(mid);
+        let on_building_landmark = self.edge.crossing == 1
+            && self
+                .source
+                .works
+                .landmarks()
+                .any(|p| p.contains(mid, 0.) && !super::is_bridge_landmark(p));
         (self.edge.crossing == 0
             && lift < 0.1
             && self.surface(mid) - blended_height_m(&self.source.grid, mid.x, mid.y) > 1.
             && !shore.near(mid.x, mid.y, 0.))
             || (lift > 0. && landmark_span(self.source, mid, self.axis))
+            || on_building_landmark
     }
 
     /// Draws the strip `u`–`v` into its chunk: a raised span (with a column where it crosses
