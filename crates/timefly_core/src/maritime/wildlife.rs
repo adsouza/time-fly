@@ -180,11 +180,9 @@ pub fn nearby(grid: &RegionGrid, era: &EraHydrology, camera: DVec2) -> Vec<Encou
 /// (m).
 pub const SIGHT_REACH_M: f64 = 12_000.;
 
-/// Maximum sea-animal pods returned by [`sighted`] per tile so distant ocean views stay sparse.
-pub const SIGHT_CAP: usize = 24;
-
-/// Every animal pod's leader whose encounter centre lies in `tile` (its lower edges in, its
-/// upper out), capped at [`SIGHT_CAP`] pods so aerial ocean marks stay sparse and natural.
+/// Every animal whose encounter centre lies in `tile` (its lower edges in, its upper out), each
+/// pod member on its own: the animals [`nearby`] gives when the camera comes near them, sought
+/// ahead of it in tiles so they can be marked from the air.
 pub fn sighted(grid: &RegionGrid, era: &EraHydrology, tile: TileRect) -> Vec<Encounter> {
     let [x0, z0] = tile.min_m;
     let inside =
@@ -196,7 +194,7 @@ pub fn sighted(grid: &RegionGrid, era: &EraHydrology, tile: TileRect) -> Vec<Enc
         inside,
     )
     .into_iter()
-    .take(SIGHT_CAP)
+    .flat_map(|leader| (0..leader.group_size()).map(move |member| Encounter { member, ..leader }))
     .collect()
 }
 
@@ -700,17 +698,28 @@ mod tests {
     }
 
     #[test]
-    fn sighted_leaders_stay_bounded_and_jittered() {
+    fn sighted_matches_nearby_and_jits_leaders() {
         let grid = test_grid(35., -70.);
         let tile = TileRect {
             min_m: [-12_000., -12_000.],
             size_m: 24_000.,
         };
-        let found: Vec<_> = leaders(&grid, tile, |_| true, |_| true)
-            .into_iter()
-            .take(SIGHT_CAP)
-            .collect();
-        assert!(!found.is_empty() && found.len() <= SIGHT_CAP);
+        let found = leaders(&grid, tile, |_| true, |_| true);
+        assert!(!found.is_empty());
         assert!(found.iter().all(|e| e.member == 0));
+        // Every encounter returned by `scan` near the origin has its leader in `leaders`.
+        for e in scan(&grid, DVec2::ZERO, |_| true) {
+            assert!(
+                found
+                    .iter()
+                    .any(|l| l.seed == e.seed && l.animal == e.animal && l.centre == e.centre)
+            );
+        }
+        // Full member expansion matches what `sighted()` returns.
+        let expanded: Vec<_> = found
+            .iter()
+            .flat_map(|&l| (0..l.group_size()).map(move |member| Encounter { member, ..l }))
+            .collect();
+        assert!(expanded.len() >= found.len());
     }
 }

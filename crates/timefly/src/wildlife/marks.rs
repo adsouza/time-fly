@@ -133,6 +133,8 @@ const SHADOW_PX: f64 = 2.5;
 /// to [`FAR_M`].
 pub const SEA_FADE_START_M: f64 = 2_500.0;
 pub const SEA_FADE_END_M: f64 = 5_500.0;
+/// Maximum number of aerial sea-animal pod leaders marked at once beyond close range.
+pub const MAX_AERIAL_SEA_MARKS: usize = 24;
 
 /// Softens the water/ground shadow under each mark.
 pub const SHADOW: Srgba = Srgba::new(0.38, 0.38, 0.4, 0.35);
@@ -384,7 +386,7 @@ impl Marked<'_, '_> {
                 .map(|s| Mark::on_land(s.at, sightings::look(s.sight, &self.models), s.yaw)),
         );
         if let Some(sea) = &self.sea {
-            for &(e, level) in sea.on(grid) {
+            for (e, level) in select_sea_marks(sea.on(grid), eye, elapsed) {
                 push_animal(&mut marks, &e, level, eye, elapsed);
             }
         }
@@ -413,6 +415,36 @@ impl Marked<'_, '_> {
             marks.push(Mark::on_water(at, look, pose.yaw()));
         }
     }
+}
+
+/// Selects which sea-animal encounters get marks: all pod members up close (`d <= look.fade_m`),
+/// and at aerial range (`look.fade_m < d < SEA_FADE_END_M`) only pod leaders, nearest first,
+/// capped at [`MAX_AERIAL_SEA_MARKS`].
+fn select_sea_marks<'a>(
+    encounters: impl IntoIterator<Item = &'a (timefly_core::maritime::wildlife::Encounter, f64)>,
+    eye: DVec3,
+    elapsed: f64,
+) -> Vec<(timefly_core::maritime::wildlife::Encounter, f64)> {
+    let mut out = Vec::new();
+    let mut aerial = Vec::new();
+    for &(e, level) in encounters {
+        let p = e.pose(elapsed);
+        let d = eye.distance(DVec3::new(p.position.x, level, p.position.y));
+        let fade_m = aquatic::look(e.animal).fade_m;
+        if d <= fade_m {
+            out.push((e, level));
+        } else if d < SEA_FADE_END_M && e.member == 0 {
+            aerial.push((d, e, level));
+        }
+    }
+    aerial.sort_by(|a, b| a.0.total_cmp(&b.0));
+    out.extend(
+        aerial
+            .into_iter()
+            .take(MAX_AERIAL_SEA_MARKS)
+            .map(|(_, e, level)| (e, level)),
+    );
+    out
 }
 
 /// The mark of a sea animal met in encounter `e` on water at `level` (m), seen from `eye`. Where
@@ -690,5 +722,45 @@ mod tests {
         assert!((mid - 0.5).abs() < 1e-6, "{mid}");
         assert_eq!(sea_far_opacity(SEA_FADE_END_M), 0.0);
         assert_eq!(sea_far_opacity(20_000.0), 0.0);
+    }
+
+    #[test]
+    fn select_sea_marks_keeps_all_members_close_and_caps_aerial_leaders() {
+        use timefly_core::maritime::wildlife::{Animal, Encounter};
+        let eye = DVec3::ZERO;
+        let mut all = Vec::new();
+        // Close pod (within dolphin fade_m): both leader and follower stay.
+        for member in [0u8, 1] {
+            all.push((
+                Encounter {
+                    animal: Animal::Dolphin,
+                    member,
+                    centre: DVec2::new(40.0, 0.0),
+                    seed: 1,
+                },
+                0.0,
+            ));
+        }
+        // 30 aerial pods (beyond fade_m = 1400 m, inside SEA_FADE_END_M), each with 2 members.
+        for i in 0..30u32 {
+            let x = 1_600.0 + f64::from(i) * 100.0;
+            for member in [0u8, 1] {
+                all.push((
+                    Encounter {
+                        animal: Animal::Dolphin,
+                        member,
+                        centre: DVec2::new(x, 0.0),
+                        seed: 100 + i,
+                    },
+                    0.0,
+                ));
+            }
+        }
+        let chosen = select_sea_marks(&all, eye, 0.0);
+        let close: Vec<_> = chosen.iter().filter(|(e, _)| e.seed == 1).collect();
+        let aerial: Vec<_> = chosen.iter().filter(|(e, _)| e.seed >= 100).collect();
+        assert_eq!(close.len(), 2);
+        assert_eq!(aerial.len(), MAX_AERIAL_SEA_MARKS);
+        assert!(aerial.iter().all(|(e, _)| e.member == 0));
     }
 }
