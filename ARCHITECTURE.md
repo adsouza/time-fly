@@ -906,7 +906,8 @@ The same code builds for both targets. The main differences are:
   by atomic rename. Existing local files always go through the game's normal loaders.
   Set `TIMEFLY_OFFLINE=1` to disable HTTPS. Benchmarks, background captures and headless checks
   bypass the wrapper and need local packs for surveyed scenery.
-- **Linux packages.** Full packages ship all runtime surveys. Slim packages retain dated
+- **Linux packages.** CI builds slim packages by default; full packages are opt-in via the
+  `full` `workflow_dispatch` input. Full packages ship all runtime surveys. Slim packages retain dated
   OSM and OpenHistoricalMap roads, industry, piers and political geography. They download
   modern streets, buildings, world tables, terrain grids and rail files as needed.
   Only the slim Flatpak adds network permission.
