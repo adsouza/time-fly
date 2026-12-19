@@ -430,7 +430,7 @@ pub fn check_columns(survey: &mut Survey) {
                 let x = f64::from(top.x);
                 let z = f64::from(top.z);
                 if levels
-                    .height_near(x, z, 1.6)
+                    .height_near(x, z, 2.5)
                     .is_some_and(|neg| -neg + 1.8 < lift)
                     || survey.blocks.overlaps(&OrientedRect {
                         centre: [x, z],
@@ -525,7 +525,11 @@ impl Span {
         let width = p[0].distance(p[3]).max(1.);
         if self.deck {
             let depth = if self.lanes == 0 {
-                (width * 0.14).clamp(0.4, 1.)
+                if width <= 2.5 {
+                    0.22
+                } else {
+                    (width * 0.14).clamp(0.4, 1.)
+                }
             } else {
                 1.
             };
@@ -843,5 +847,29 @@ mod tests {
         assert!(!concrete_without.is_empty());
         assert!(concrete_with.positions().len() > concrete_without.positions().len());
         assert!(obs_with.len() > obs_without.len());
+    }
+
+    #[test]
+    fn narrow_footpath_deck_uses_thin_slab_depth() {
+        let corners = [
+            Vec3::new(0.0, 3.0, -0.8),
+            Vec3::new(10.0, 3.0, -0.8),
+            Vec3::new(10.0, 3.0, 0.8),
+            Vec3::new(0.0, 3.0, 0.8),
+        ];
+        let mut meshes = HashMap::new();
+        let mut concrete = Builder::default();
+        Span::ordinary(corners, [144, 142, 136], None).draw(
+            DVec2::ZERO,
+            &mut meshes,
+            &mut concrete,
+            &mut Vec::new(),
+        );
+        let min_y = concrete
+            .positions()
+            .iter()
+            .map(|p| p[1])
+            .fold(f32::INFINITY, f32::min);
+        assert!(((3.0 - 0.22) - min_y).abs() < 1e-4, "min_y={min_y}");
     }
 }
