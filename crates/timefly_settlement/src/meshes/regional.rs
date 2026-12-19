@@ -360,7 +360,7 @@ fn civic(design: Design, b: &mut Builder) {
         Chapel => {
             // A gabled hall, its ridge along its length, a square tower and steeple at its
             // front (+z).
-            b.openings = Openings::Windows;
+            b.openings = Openings::Chapel;
             b.block([0., 0., -0.08], [0.86, 0.36, 0.8], Wall);
             b.openings = Openings::None;
             let mut gable = Builder::default();

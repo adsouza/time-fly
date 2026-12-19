@@ -3040,12 +3040,30 @@ fn cultures_pick_their_styles() {
     );
     assert_eq!(
         coverage::family_at(nuuk, YearsBp(0.0), Tier::Camp, Style::Grid),
-        "northern-arctic"
+        "metro"
     );
     assert_eq!(
         coverage::family_at(nuuk, YearsBp::of_year(1776), Tier::Village, Style::Grid),
         "northern-arctic"
     );
+}
+
+#[test]
+fn arctic_tundra_with_zero_hyde_has_no_farming_village() {
+    let chron = crate::culture::Chronology::shipped();
+    let regions = crate::culture::regions::Regions::shipped();
+    let quebec_tundra = latlon_to_geo(58.495, -64.876);
+    assert_eq!(first_farming(chron, regions, quebec_tundra), None);
+    let empty = LandUseSample {
+        density_per_km2: Some(0.0),
+        cropland: Some(0.0),
+        pasture: Some(0.0),
+        built: Some(0.0),
+        ..LandUseSample::default()
+    };
+    assert_eq!(sites::density_per_km2(&empty, true), 0.0);
+    assert_eq!(lattice_tier(&empty, 12.0, true, false), Tier::Camp);
+    assert_eq!(lattice_tier(&empty, 12.0, true, true), Tier::Camp);
 }
 
 /// A town of a style with a landmark gives it the place of one house: the largest building,

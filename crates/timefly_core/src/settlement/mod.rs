@@ -366,6 +366,12 @@ fn starts_farming(kind: EntryKind, name: &str) -> bool {
 /// "the region's first farming entry"). Older ages there have only camps unless the land use
 /// shows cropland.
 pub fn first_farming(chron: &Chronology, regions: &Regions, geo: GeoDir) -> Option<YearsBp> {
+    if regions
+        .id("arctic")
+        .is_some_and(|r| regions.contains(r, geo))
+    {
+        return None;
+    }
     chron
         .entries()
         .iter()

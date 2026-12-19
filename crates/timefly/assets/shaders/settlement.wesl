@@ -109,6 +109,7 @@ const GLASS: vec3<f32> = vec3<f32>(0.05, 0.075, 0.1);
 const GLASS_ROUGHNESS: f32 = 0.22;
 // `Openings::CityBlock`: a city street block's top.
 const OPENINGS_CITY_BLOCK: u32 = 7u;
+const OPENINGS_CHAPEL: u32 = 17u;
 // Openings on the two long walls of an apartment block (meshes/balconies.rs).
 const RECESSED: u32 = 8u;
 const PROJECTING: u32 = 9u;
@@ -160,6 +161,34 @@ const WEATHER_FOOT_M: f32 = 0.8;
 // a face of openings `code` (`Openings`), half width `half` and wall height `height`, on the
 // building of `seed`.
 fn opening(code: u32, p: vec2<f32>, half: f32, height: f32, seed: u32) -> vec2<f32> {
+    if code == OPENINGS_CHAPEL {
+        // A chapel's nave occupies only the lower ~36% of total steeple height; place tall
+        // arched windows inside that nave band rather than at 0.62 * steeple height.
+        let y0 = 0.08 * height;
+        let y1 = 0.30 * height;
+        if p.y < y0 || p.y >= y1 {
+            return vec2<f32>(0.0);
+        }
+        let spacing = 3.5;
+        let cells = floor(2.0 * half / spacing);
+        let x0 = -0.5 * cells * spacing;
+        let k = floor((p.x - x0) / spacing);
+        if cells < 1.0 || k < 0.0 || k >= cells {
+            return vec2<f32>(0.0);
+        }
+        let cx = x0 + (k + 0.5) * spacing;
+        let dx = abs(p.x - cx);
+        let win_half = 0.55;
+        let arch_y = y1 - win_half;
+        let in_rect = dx < win_half && p.y < arch_y;
+        let in_arch = p.y >= arch_y && length(vec2<f32>(dx, p.y - arch_y)) < win_half;
+        let in_trim = (dx < win_half + 0.08 && p.y < arch_y)
+            || (p.y >= arch_y && length(vec2<f32>(dx, p.y - arch_y)) < win_half + 0.08);
+        if in_rect || in_arch {
+            return vec2<f32>(1.0, 0.0);
+        }
+        return select(vec2<f32>(0.0), vec2<f32>(0.0, 1.0), in_trim);
+    }
     if code == 0u || code > 4u {
         return vec2<f32>(0.0);
     }
