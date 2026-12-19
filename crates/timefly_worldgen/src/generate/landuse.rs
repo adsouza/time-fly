@@ -74,8 +74,8 @@ use timefly_core::landuse::{LANDUSE_UNKNOWN, LandUseSample, LandUseSteps, values
 use timefly_core::region::biome::{BiomeClass, dryness};
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::region::grid::{
-    ECOLOGY_CONTINENT, LANDUSE_CLEARING, LANDUSE_NONE, RegionSpec, ecology_mangrove,
-    encode_landuse_share, local_of,
+    ECOLOGY_CONTINENT, ECOLOGY_WATER_FADE, LANDUSE_CLEARING, LANDUSE_NONE, RegionSpec,
+    ecology_mangrove, encode_landuse_share, local_of,
 };
 use timefly_core::settlement::params::SITE_CELL_M;
 use timefly_core::settlement::sites::{STREAM_KEEP, keep_bound, site_salt};
@@ -718,6 +718,13 @@ impl LandUsePass {
                     lu = unfarmed(&lu);
                 }
                 field.landuse_mut()[i] = encode_landuse(&lu);
+                if let Some(built) = lu.built
+                    && built > 0.05
+                {
+                    let urban = smoothstep(0.05, 0.35, f64::from(built));
+                    let fade = &mut field.ecology_mut()[i][ECOLOGY_WATER_FADE];
+                    *fade = (f64::from(*fade) * (1.0 - urban)).round().clamp(0.0, 255.0) as u8;
+                }
                 let clearing = &mut field.landuse_mut()[i][LANDUSE_CLEARING];
                 if let Some(cleared) = cleared
                     && *clearing != LANDUSE_UNKNOWN
