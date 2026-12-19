@@ -1297,6 +1297,15 @@ mod tests {
         ] {
             assert_eq!(at(point, YearCe(year), true), expected, "{point:?} {year}");
         }
+        // Nunavik (James Bay and Northern Québec Agreement, 1975) lists prior claims.
+        let nunavik = (-64.876, 58.495);
+        assert_eq!(
+            tile(nunavik.0, nunavik.1)
+                .at(nunavik.0, nunavik.1, YearCe(2026.), "en", true)
+                .jurisdictions
+                .join(" · "),
+            "Quebec · Canadian occupation since 1975 (French claim since 1603, British claim since 1763, Canadian claim since 1870)"
+        );
         // From high up the nations' lands lead; "unceded" where no treaty was signed.
         for (point, expected) in [
             (
@@ -2383,7 +2392,7 @@ mod tests {
             (
                 (-72.6, -38.74),
                 2026.,
-                "Wallmapu · Chilean occupation since 1862",
+                "Wallmapu · Chilean occupation since 1862 (Spanish claim since 1536, Chilean claim since 1818)",
             ),
             ((-73.24, -39.81), 2026., "Chile"),
             (

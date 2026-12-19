@@ -1,10 +1,18 @@
 //! When an occupation began, read from the caption's own history: the line
 //! names the year the current occupier's run began, and in brackets every
-//! earlier occupier of the unbroken occupation, oldest first, as in
-//! "Australian occupation since 1901 (British since 1788)". See
-//! data/culture/political/README.md.
+//! earlier occupier or claim of the unbroken hold, oldest first, as in
+//! "Australian occupation since 1901 (British since 1788)" or
+//! "Canadian occupation since 1975 (British claim since 1707, Canadian claim
+//! since 1870)". See data/culture/political/README.md.
 
 const OCCUPATION: &str = " occupation";
+const CLAIM: &str = " claim";
+
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+enum Hold {
+    Occupation,
+    Claim,
+}
 
 /// How far apart the backward probes are, in years. A gap in the occupation
 /// shorter than this is read as part of it.
@@ -21,6 +29,22 @@ pub(super) fn occupier(labels: &[String]) -> Option<&str> {
     labels
         .iter()
         .find_map(|label| label.strip_suffix(OCCUPATION))
+}
+
+/// The power and kind of hold a caption line names: an occupation takes
+/// precedence over a claim. Charter labels such as "Virginia charter claim"
+/// are not power claims.
+fn hold(labels: &[String]) -> Option<(&str, Hold)> {
+    occupier(labels)
+        .map(|who| (who, Hold::Occupation))
+        .or_else(|| {
+            labels.iter().find_map(|label| {
+                label
+                    .strip_suffix(CLAIM)
+                    .filter(|&who| who != "Virginia charter")
+                    .map(|who| (who, Hold::Claim))
+            })
+        })
 }
 
 /// The earliest time in (`before`, `after`] at which `holds` is still true,
@@ -65,55 +89,59 @@ fn year_text(year: f64) -> String {
     }
 }
 
-/// The start of `who`'s run of occupation through `year`. `start` may know
-/// it outright (an empire's borders record it); it is used when the caption
-/// agrees, else the caption is probed back.
+/// The start of `who`'s run of `kind` through `year`. `start` may know an
+/// occupation's start outright (an empire's borders record it); it is used when
+/// the caption agrees, else the caption is probed back.
 fn run_of(
     who: &str,
+    kind: Hold,
     year: f64,
     at: &mut impl FnMut(f64) -> Vec<String>,
     start: &mut impl FnMut(&str, f64) -> Option<f64>,
 ) -> f64 {
-    let mut same = |y: f64| occupier(&at(y)) == Some(who);
-    match start(who, year) {
+    let mut same = |y: f64| hold(&at(y)) == Some((who, kind));
+    match (kind == Hold::Occupation)
+        .then(|| start(who, year))
+        .flatten()
+    {
         Some(known) if known <= year && same(known) => known,
         _ => run_start(year, &mut same),
     }
 }
 
-/// The runs of the unbroken occupation that includes the run starting at
-/// `since`, latest first: who held it and when each run began. A gap
-/// shorter than `STEP` does not break it.
+/// The runs of the unbroken occupation or claim that includes the run starting
+/// at `since`, latest first: who held it, whether as occupation or claim, and
+/// when each run began. A gap shorter than `STEP` does not break it.
 fn runs(
     current: &str,
     since: f64,
     at: &mut impl FnMut(f64) -> Vec<String>,
     start: &mut impl FnMut(&str, f64) -> Option<f64>,
-) -> Vec<(String, f64)> {
-    let mut runs = vec![(current.to_owned(), since)];
+) -> Vec<(String, Hold, f64)> {
+    let mut runs = vec![(current.to_owned(), Hold::Occupation, since)];
     let mut began = since;
     for _ in 0..LINKS {
         let before = [began - DAY, began - STEP]
             .into_iter()
-            .find_map(|y| occupier(&at(y)).map(|who| (who.to_owned(), y)));
-        let Some((who, y)) = before else { break };
-        let from = run_of(&who, y, at, start);
+            .find_map(|y| hold(&at(y)).map(|(who, kind)| (who.to_owned(), kind, y)));
+        let Some((who, kind, y)) = before else { break };
+        let from = run_of(&who, kind, y, at, start);
         if from >= began {
             break;
         }
-        runs.push((who, from));
+        runs.push((who, kind, from));
         began = from;
     }
     runs
 }
 
-/// Each occupier of the runs once, at the start of its first run, oldest
+/// Each `(who, kind)` of the runs once, at the start of its first run, oldest
 /// first.
-fn occupiers(runs: Vec<(String, f64)>) -> Vec<(String, f64)> {
-    let mut firsts: Vec<(String, f64)> = Vec::new();
-    for (who, from) in runs.into_iter().rev() {
-        if !firsts.iter().any(|(w, _)| *w == who) {
-            firsts.push((who, from));
+fn holds(runs: Vec<(String, Hold, f64)>) -> Vec<(String, Hold, f64)> {
+    let mut firsts: Vec<(String, Hold, f64)> = Vec::new();
+    for (who, kind, from) in runs.into_iter().rev() {
+        if !firsts.iter().any(|(w, k, _)| *w == who && *k == kind) {
+            firsts.push((who, kind, from));
         }
     }
     firsts
@@ -131,13 +159,31 @@ pub(super) fn dated(
     let Some(current) = occupier(&labels).map(str::to_owned) else {
         return labels;
     };
-    let since = run_of(&current, year, &mut at, &mut start);
+    let since = run_of(&current, Hold::Occupation, year, &mut at, &mut start);
     // A return to an earlier occupier, as Russia after the Soviet Union,
-    // dates from its first run.
-    let (mine, earlier): (Vec<_>, Vec<_>) = occupiers(runs(&current, since, &mut at, &mut start))
+    // dates from its first occupation run (never from an earlier claim).
+    let (mine, earlier): (Vec<_>, Vec<_>) = holds(runs(&current, since, &mut at, &mut start))
         .into_iter()
-        .partition(|(who, _)| *who == current);
-    let since = mine.first().map_or(since, |(_, from)| *from);
+        .partition(|(who, kind, _)| *who == current && *kind == Hold::Occupation);
+    let since = mine.first().map_or(since, |(_, _, from)| *from);
+    let occupied_years: Vec<(String, String)> =
+        std::iter::once((current.clone(), year_text(since)))
+            .chain(
+                earlier
+                    .iter()
+                    .filter(|(_, kind, _)| *kind == Hold::Occupation)
+                    .map(|(who, _, from)| (who.clone(), year_text(*from))),
+            )
+            .collect();
+    let earlier: Vec<_> = earlier
+        .into_iter()
+        .filter(|(who, kind, from)| {
+            *kind == Hold::Occupation
+                || !occupied_years
+                    .iter()
+                    .any(|(w, y)| w == who && *y == year_text(*from))
+        })
+        .collect();
     let mut text = format!("{current}{OCCUPATION} since {}", year_text(since));
     if !earlier.is_empty() {
         text.push_str(&format!(" ({})", bracket(&earlier)));
@@ -148,12 +194,15 @@ pub(super) fn dated(
     labels
 }
 
-/// The earlier occupiers, oldest first, all of them (Tony, 17 December
-/// 2026: no cap).
-fn bracket(earlier: &[(String, f64)]) -> String {
+/// The earlier occupiers and claims, oldest first, all of them (Tony, 17
+/// December 2026: no cap).
+fn bracket(earlier: &[(String, Hold, f64)]) -> String {
     earlier
         .iter()
-        .map(|(who, from)| format!("{who} since {}", year_text(*from)))
+        .map(|(who, kind, from)| match kind {
+            Hold::Occupation => format!("{who} since {}", year_text(*from)),
+            Hold::Claim => format!("{who} claim since {}", year_text(*from)),
+        })
         .collect::<Vec<_>>()
         .join(", ")
 }
@@ -362,5 +411,100 @@ mod tests {
         );
         assert!(probes < 10, "{probes} probes");
         assert_eq!(undated(&line[0]), "Roman occupation");
+    }
+
+    #[test]
+    fn prior_claims_appear_without_pulling_back_the_occupation_year() {
+        let nunavik = |y: f64| {
+            let label = if y >= 1975.86 {
+                "Canadian occupation"
+            } else if y >= 1870.5 {
+                "Canadian claim"
+            } else if y >= 1707.33 {
+                "British claim"
+            } else if y >= 1670.33 {
+                "English claim"
+            } else {
+                return vec!["Inuit Nunangat".to_owned()];
+            };
+            vec!["Quebec".to_owned(), label.to_owned()]
+        };
+        let line = dated(nunavik(2026.), 2026., nunavik, |_, _| None);
+        assert_eq!(
+            line,
+            [
+                "Quebec",
+                "Canadian occupation since 1975 (English claim since 1670, British claim since 1707, Canadian claim since 1870)"
+            ]
+        );
+        assert_eq!(
+            split(&line[1]),
+            (
+                "Canadian occupation since 1975",
+                vec![
+                    "English claim since 1670",
+                    "British claim since 1707",
+                    "Canadian claim since 1870"
+                ]
+            )
+        );
+        // A current claim line stays undated.
+        assert_eq!(
+            dated(nunavik(1950.), 1950., nunavik, |_, _| None),
+            ["Quebec", "Canadian claim"]
+        );
+    }
+
+    #[test]
+    fn claim_then_occupation_by_the_same_power_keeps_both_when_years_differ() {
+        let at = |y: f64| {
+            let label = if y >= 1901. {
+                "Australian occupation"
+            } else if y >= 1835. {
+                "British occupation"
+            } else if y >= 1788.07 {
+                "British claim"
+            } else {
+                return vec!["Wurundjeri Country".to_owned()];
+            };
+            vec![label.to_owned()]
+        };
+        assert_eq!(
+            dated(at(1950.), 1950., at, |_, _| None),
+            ["Australian occupation since 1901 (British claim since 1788, British since 1835)"]
+        );
+    }
+
+    #[test]
+    fn same_year_claim_and_occupation_omits_the_redundant_claim() {
+        let dakhla = |y: f64| {
+            let label = if y >= 1884.98 {
+                "Spanish occupation"
+            } else if y >= 1884. {
+                "Spanish claim"
+            } else {
+                return vec!["Western Sahara".to_owned()];
+            };
+            vec!["Western Sahara".to_owned(), label.to_owned()]
+        };
+        assert_eq!(
+            dated(dakhla(1929.), 1929., dakhla, |_, _| None),
+            ["Western Sahara", "Spanish occupation since 1884"]
+        );
+    }
+
+    #[test]
+    fn virginia_charter_claim_is_ignored() {
+        let at = |y: f64| {
+            if y >= 1620. {
+                vec!["English occupation".to_owned()]
+            } else {
+                vec!["Virginia charter claim".to_owned()]
+            }
+        };
+        assert_eq!(
+            dated(at(1630.), 1630., at, |_, _| None),
+            ["English occupation since 1620"]
+        );
     }
 }
