@@ -233,7 +233,13 @@ fn leaders(
     }
     let basis = grid.spec.frame().basis();
     let mut encounters = Vec::new();
-    for cell in lattice_cells_salted(&basis, tile, CELL, SALT) {
+    // Pad the lattice query by one cell so jittered centres crossing a tile edge are still
+    // discovered by the owning tile (exact ownership is enforced by `keep(centre)`).
+    let padded = TileRect {
+        min_m: [tile.min_m[0] - CELL, tile.min_m[1] - CELL],
+        size_m: tile.size_m + 2.0 * CELL,
+    };
+    for cell in lattice_cells_salted(&basis, padded, CELL, SALT) {
         // Correct for the smaller projected cells near cube corners; keep open-ocean pods sparse.
         if seed_unit(cell.seed, 2) > cell.area_m2(CELL) / 3_000_000. {
             continue;
@@ -700,26 +706,43 @@ mod tests {
     #[test]
     fn sighted_matches_nearby_and_jits_leaders() {
         let grid = test_grid(35., -70.);
-        let tile = TileRect {
-            min_m: [-12_000., -12_000.],
-            size_m: 24_000.,
-        };
-        let found = leaders(&grid, tile, |_| true, |_| true);
-        assert!(!found.is_empty());
-        assert!(found.iter().all(|e| e.member == 0));
-        // Every encounter returned by `scan` near the origin has its leader in `leaders`.
-        for e in scan(&grid, DVec2::ZERO, |_| true) {
-            assert!(
-                found
-                    .iter()
-                    .any(|l| l.seed == e.seed && l.animal == e.animal && l.centre == e.centre)
-            );
+        let tile_m = 2_000.;
+        let mut seen_seeds = std::collections::HashSet::new();
+        let mut tiled_all = Vec::new();
+        for j in -2..2 {
+            for i in -2..2 {
+                let tile = TileRect {
+                    min_m: [f64::from(i) * tile_m, f64::from(j) * tile_m],
+                    size_m: tile_m,
+                };
+                let [x0, z0] = tile.min_m;
+                let inside = |c: DVec2| {
+                    (x0..x0 + tile.size_m).contains(&c.x) && (z0..z0 + tile.size_m).contains(&c.y)
+                };
+                for leader in leaders(&grid, tile, |_| true, inside) {
+                    assert_eq!(leader.member, 0);
+                    assert!(
+                        seen_seeds.insert(leader.seed),
+                        "duplicate leader across tiles: {leader:?}"
+                    );
+                    for member in 0..leader.group_size() {
+                        tiled_all.push(Encounter { member, ..leader });
+                    }
+                }
+            }
         }
-        // Full member expansion matches what `sighted()` returns.
-        let expanded: Vec<_> = found
-            .iter()
-            .flat_map(|&l| (0..l.group_size()).map(move |member| Encounter { member, ..l }))
-            .collect();
-        assert!(expanded.len() >= found.len());
+        assert!(!tiled_all.is_empty());
+        for camera in [
+            DVec2::ZERO,
+            DVec2::new(1_500., -1_500.),
+            DVec2::new(-2_000., 1_500.),
+        ] {
+            for e in scan(&grid, camera, |_| true) {
+                assert!(
+                    tiled_all.contains(&e),
+                    "{e:?} near {camera} missing from tiled union"
+                );
+            }
+        }
     }
 }
