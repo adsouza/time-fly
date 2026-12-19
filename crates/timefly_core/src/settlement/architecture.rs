@@ -95,6 +95,12 @@ designs!(
     Helipad,
     Hospital,
     WardHospital,
+    Mosque,
+    Synagogue,
+    FireStation,
+    PoliceStation,
+    WaterTower,
+    RoofWaterTower,
 );
 
 impl Design {
@@ -107,6 +113,24 @@ impl Design {
         Self::ALL
             .get(usize::from(form.0.checked_sub(Self::FIRST)?))
             .copied()
+    }
+    /// Whether this design is a standing civic or religious landmark (never thinned out or
+    /// replaced by a street-block box).
+    pub fn is_civic_landmark(self) -> bool {
+        matches!(
+            self,
+            Self::Chapel
+                | Self::Mosque
+                | Self::Synagogue
+                | Self::TempleHall
+                | Self::Shikhara
+                | Self::Vimana
+                | Self::FireStation
+                | Self::PoliceStation
+                | Self::WaterTower
+                | Self::Hospital
+                | Self::WardHospital
+        )
     }
 }
 
@@ -474,6 +498,7 @@ pub fn regional_layout(site: &Site, age: YearsBp) -> Layout {
     super::japan::mix(site, age, &mut out);
     super::pacific::mix(site, age, &mut out);
     super::caribbean::mix(site, age, &mut out);
+    modern_town_civic(site, age, &mut out);
     let Some(t) = tradition(site, age) else {
         return out;
     };
@@ -548,6 +573,108 @@ pub fn regional_layout(site: &Site, age: YearsBp) -> Layout {
         b.form = design.form();
     }
     out
+}
+
+/// Restyles a handful of buildings in a generated lattice or documented town of the recent past
+/// or present (`Modern`, `Metro`, `Colonial`, `Grid`) into a place of worship, fire station,
+/// police station and/or municipal water tower.
+fn modern_town_civic(site: &Site, age: YearsBp, out: &mut Layout) {
+    let year = age.calendar_year();
+    if !matches!(
+        site.origin,
+        super::SiteOrigin::Lattice(_) | super::SiteOrigin::Documented(_)
+    ) || !matches!(
+        site.style,
+        Style::Modern | Style::Metro | Style::Colonial | Style::Grid
+    ) || site.tier == Tier::Camp
+        || out.buildings.is_empty()
+        || year < super::city::WORSHIP_FROM_CE
+    {
+        return;
+    }
+    let (lat, lon) = geo_to_latlon(render_to_geo(site.centre));
+    let len = out.buildings.len();
+    let mut used = Vec::new();
+    let eligible = |b: &Building| {
+        !matches!(
+            b.form,
+            FORM_STEPPED | FORM_SPHERE | FORM_MOUND | FORM_PALISADE
+        ) && b.footprint.half[0].min(b.footprint.half[1]) >= 4.0
+    };
+    let pick = |start: usize, used: &[usize], buildings: &[Building]| -> Option<usize> {
+        (0..buildings.len())
+            .map(|d| (start + d) % buildings.len())
+            .find(|i| !used.contains(i) && eligible(&buildings[*i]))
+    };
+
+    // Place of worship: every market town/town, and ~35% of larger villages.
+    let wants_worship = site.tier >= Tier::MarketTown
+        || (site.tier == Tier::Village
+            && site.buildings >= 25
+            && super::sites::seed_unit_at(site.seed, 71, 0) < 0.35);
+    if wants_worship && let Some(idx) = pick(0, &used, &out.buildings) {
+        let design =
+            super::city::worship_design(super::city::faith_at(lat, lon, year, site.seed), lat, lon);
+        let b = &mut out.buildings[idx];
+        if design == Design::Chapel && b.footprint.half[0] > b.footprint.half[1] {
+            b.footprint.half.swap(0, 1);
+            b.footprint.yaw += std::f64::consts::FRAC_PI_2;
+        }
+        let draw = super::sites::seed_unit_at(site.seed, 71, 1) as f32;
+        b.height_m = if site.tier >= Tier::MarketTown {
+            16.0 + 8.0 * draw
+        } else {
+            11.0 + 4.0 * draw
+        };
+        b.form = design.form();
+        b.material = MATERIAL_MONUMENT;
+        used.push(idx);
+    }
+
+    if year >= super::city::STATIONS_FROM_CE
+        && matches!(site.style, Style::Modern | Style::Metro | Style::Grid)
+        && site.tier >= Tier::MarketTown
+        && site.buildings >= 40
+    {
+        if let Some(idx) = pick(len / 4, &used, &out.buildings) {
+            let b = &mut out.buildings[idx];
+            if b.footprint.half[0] < b.footprint.half[1] {
+                b.footprint.half.swap(0, 1);
+                b.footprint.yaw += std::f64::consts::FRAC_PI_2;
+            }
+            let draw = super::sites::seed_unit_at(site.seed, 71, 2) as f32;
+            b.height_m = 17.0 + 3.0 * draw;
+            b.form = Design::FireStation.form();
+            b.material = MATERIAL_BAKED_BRICK;
+            used.push(idx);
+        }
+        if site.tier == Tier::Town
+            && site.buildings >= 100
+            && let Some(idx) = pick(len / 2, &used, &out.buildings)
+        {
+            let b = &mut out.buildings[idx];
+            let draw = super::sites::seed_unit_at(site.seed, 71, 3) as f32;
+            b.height_m = 10.0 + 3.0 * draw;
+            b.form = Design::PoliceStation.form();
+            b.material = MATERIAL_STONE;
+            used.push(idx);
+        }
+    }
+
+    if year >= super::city::WATER_TOWERS_FROM_CE
+        && matches!(site.style, Style::Modern | Style::Metro | Style::Grid)
+        && site.tier >= Tier::MarketTown
+        && super::city::water_tower_region(lat, lon, year)
+        && super::sites::seed_unit_at(site.seed, 72, 0) < 0.4
+        && let Some(idx) = pick((3 * len) / 4, &used, &out.buildings)
+    {
+        let b = &mut out.buildings[idx];
+        let draw = super::sites::seed_unit_at(site.seed, 72, 1) as f32;
+        b.footprint.half = [5.5, 5.5];
+        b.height_m = 30.0 + 8.0 * draw;
+        b.form = Design::WaterTower.form();
+        b.material = MATERIAL_STONE;
+    }
 }
 
 /// Approximate share of residential blocks with high-stoop rowhouses. These

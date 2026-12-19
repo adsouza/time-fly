@@ -201,6 +201,8 @@ impl Band {
 /// in for, rather than a house.
 pub fn city_landmark(b: &Building) -> bool {
     b.material == MATERIAL_MONUMENT
+        || timefly_core::settlement::architecture::Design::from_form(b.form)
+            .is_some_and(timefly_core::settlement::architecture::Design::is_civic_landmark)
 }
 
 /// A terrace's least height (m) above the highest ground under its house: the Tairona's
@@ -1138,6 +1140,7 @@ impl TileJob {
                 &carry,
                 &self.survey,
                 age.year() == CalendarYear::PRESENT,
+                age.calendar_year(),
             )));
         }
         let laid = regional_layout(&site, age);
@@ -1233,6 +1236,7 @@ impl TileJob {
             return Stage::Seat(seat);
         }
         stand_on_mounds(&mut self.buildings[seat.first..]);
+        self.stand_rooftop_water_towers(source, basis, seat.first);
         self.seat_playgrounds(source, basis, &seat, &placement, &skyline.roofs);
         self.seat_street_detail(source, basis, &seat);
         self.seat_grounds(source, basis, &seat);
@@ -1463,6 +1467,57 @@ impl TileJob {
                 .copied()
                 .collect();
         self.sites[seat.index].1.grounds = kept;
+    }
+
+    /// Places wooden rooftop water tanks on tall flat-roofed buildings in cities where they belong
+    /// (e.g. NYC / US Northeast from 1880 onward). They draw in `Band::CityHouse` so they never
+    /// consume distant skyline block slots.
+    fn stand_rooftop_water_towers(
+        &mut self,
+        source: &SettlementSource,
+        basis: &timefly_core::region::frame::FrameBasis,
+        first: usize,
+    ) {
+        use timefly_core::geo::geo_to_latlon;
+        use timefly_core::settlement::architecture::Design;
+        use timefly_core::settlement::city::water_tower;
+        use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_STEPPED};
+
+        let year = source.grid.spec.snapshot.calendar_year();
+        if year < water_tower::WATER_TOWERS_FROM_CE {
+            return;
+        }
+        let tank_mesh = crate::meshes::regional_index(Design::RoofWaterTower);
+        let mut added = Vec::new();
+        for placed in &self.buildings[first..] {
+            if matches!(placed.band, Band::CityBlock | Band::Detached)
+                || !matches!(
+                    placed.building.form,
+                    FORM_HOUSE | FORM_COURTYARD_HOUSE | FORM_STEPPED
+                )
+            {
+                continue;
+            }
+            let [x, z] = placed.building.footprint.centre;
+            let (lat, lon) = geo_to_latlon(render_to_geo(basis.local_to_dir(x, z)));
+            if let Some(mut tank) =
+                water_tower::rooftop_on(&placed.building, lat, lon, year, placed.seed)
+            {
+                tank.height_m -= placed.building.height_m;
+                added.push(PlacedBuilding {
+                    building: tank,
+                    ground_m: placed.ground_m + placed.building.height_m,
+                    seed: placed.seed ^ 0x7A17_0001,
+                    kit: placed.kit,
+                    mesh: tank_mesh,
+                    platform_base_m: None,
+                    stone_platform: false,
+                    temperate: placed.temperate,
+                    band: Band::CityHouse,
+                });
+            }
+        }
+        self.buildings.extend(added);
     }
 
     /// Lays a paved city district's era street detail
@@ -1730,6 +1785,9 @@ impl TileJob {
                 else {
                     return;
                 };
+                if b.form == timefly_core::settlement::architecture::Design::RoofWaterTower.form() {
+                    placed.band = Band::CityHouse;
+                }
                 if base > 0. {
                     // The building's measured height is its top above ground, including
                     // the podium. Only the volume above its support is solid.
@@ -2851,5 +2909,78 @@ mod stream_tests {
             SettlementTileKey::containing(DVec2::new(-1.0, 4_000.0)),
             SettlementTileKey { ix: -1, iz: 1 }
         );
+    }
+
+    #[test]
+    fn city_landmark_recognizes_civic_and_worship_designs() {
+        use timefly_core::settlement::architecture::Design;
+        use timefly_core::settlement::layout::{FORM_HOUSE, MATERIAL_BAKED_BRICK, OrientedRect};
+        let b = |form| Building {
+            footprint: OrientedRect {
+                centre: [0.0, 0.0],
+                half: [10.0, 10.0],
+                yaw: 0.0,
+            },
+            height_m: 18.0,
+            form,
+            material: MATERIAL_BAKED_BRICK,
+        };
+        for d in [
+            Design::Chapel,
+            Design::Mosque,
+            Design::Synagogue,
+            Design::TempleHall,
+            Design::FireStation,
+            Design::PoliceStation,
+            Design::WaterTower,
+            Design::Hospital,
+            Design::WardHospital,
+        ] {
+            assert!(city_landmark(&b(d.form())), "{d:?}");
+        }
+        assert!(!city_landmark(&b(FORM_HOUSE)));
+        assert!(!city_landmark(&b(Design::RoofWaterTower.form())));
+        assert!(!city_landmark(&b(Design::Brownstone.form())));
+    }
+
+    #[test]
+    fn manhattan_skyline_places_rooftop_water_towers_on_host_roofs() {
+        use timefly_core::settlement::architecture::Design;
+        let source = crate::test_support::flat_source_at(40.75, -73.98, 10.0);
+        let basis = source.grid.spec.frame().basis();
+        let mut job = TileJob::new(&source, SettlementTileKey { ix: 0, iz: 0 });
+        for i in 0..80 {
+            job.buildings.push(PlacedBuilding {
+                building: Building {
+                    footprint: timefly_core::settlement::layout::OrientedRect {
+                        centre: [f64::from(i) * 30.0, 0.0],
+                        half: [12.0, 10.0],
+                        yaw: 0.0,
+                    },
+                    height_m: 32.0,
+                    form: FORM_HOUSE,
+                    material: timefly_core::settlement::layout::MATERIAL_BAKED_BRICK,
+                },
+                ground_m: 10.0,
+                seed: i * 31 + 7,
+                kit: timefly_core::settlement::KitId(0),
+                mesh: 1,
+                platform_base_m: None,
+                stone_platform: false,
+                temperate: true,
+                band: Band::Mapped,
+            });
+        }
+        job.stand_rooftop_water_towers(&source, &basis, 0);
+        let tanks: Vec<_> = job
+            .buildings
+            .iter()
+            .filter(|b| b.building.form == Design::RoofWaterTower.form())
+            .collect();
+        assert!(!tanks.is_empty());
+        for t in tanks {
+            assert_eq!(t.ground_m, 42.0);
+            assert_eq!(t.band, Band::CityHouse);
+        }
     }
 }

@@ -38,7 +38,7 @@
 //! [`super::footprint::CITY_CLEARANCE_M`] off the footprint.
 
 use super::footprint::{CELL_M, CityFootprint, region_footprints};
-use crate::geo::{RenderDir, geo_to_render, latlon_to_geo, render_to_geo};
+use crate::geo::{RenderDir, geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
 use crate::region::frame::{FrameBasis, RegionFrame};
 use crate::region::noise::hash3;
 use crate::settlement::architecture::Design;
@@ -117,6 +117,18 @@ const HOSPITAL_MAX_M: [f64; 2] = [96.0, 72.0];
 const HOSPITAL_MARGIN_M: f64 = 3.0;
 /// A square's least side (m), within its block's edge.
 const SQUARE_MIN_M: f64 = 24.0;
+/// The share of eligible districts from [`super::worship::WORSHIP_FROM_CE`] that hold a place of
+/// worship (church, mosque, temple or synagogue).
+pub const WORSHIP_SHARE: f64 = 0.24;
+/// The first year a Modern, Metro or Grid city lays fire and police stations.
+pub const STATIONS_FROM_CE: f64 = 1855.0;
+/// The shares of districts from [`STATIONS_FROM_CE`] that lay a fire or police station.
+pub const FIRE_STATION_SHARE: f64 = 0.06;
+pub const POLICE_STATION_SHARE: f64 = 0.04;
+/// The share of outer districts in eligible regions that hold a freestanding municipal water tower.
+pub const MUNICIPAL_WATER_TOWER_SHARE: f64 = 0.03;
+/// Maximum district coreness for a freestanding municipal water tower.
+pub const WATER_TOWER_MAX_CORE: u8 = 180;
 /// The gap (m) between neighbouring houses in a row: party walls, read as one terrace.
 const PARTY_GAP_M: f64 = 0.4;
 
@@ -137,6 +149,9 @@ const STREAM_GRID: u32 = 14;
 const STREAM_PLAY: u32 = 15;
 const STREAM_SQUARE: u32 = 16;
 const STREAM_HOSPITAL: u32 = 17;
+const STREAM_WORSHIP: u32 = 18;
+const STREAM_STATION: u32 = 19;
+const STREAM_WATER_TOWER: u32 = 20;
 
 /// Houses along one block share a modest rise or fall. This survives averaging
 /// their heights into a single distant box, even on a densely built block.
@@ -196,6 +211,12 @@ pub struct District {
     /// A hospital in one of its blocks, and its design ([`Design::WardHospital`] or
     /// [`Design::Hospital`]).
     pub hospital: Option<Design>,
+    /// A place of worship in one of its blocks (church, mosque, temple or synagogue).
+    pub worship: Option<Design>,
+    /// A fire or police station in one of its blocks.
+    pub station: Option<Design>,
+    /// Whether this district holds a freestanding municipal water tower.
+    pub water_tower: bool,
 }
 
 /// What a city's streets are laid with (Tony asked for cobbles, 2026-12-09), drawn by the
@@ -694,6 +715,9 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
             // A ringed temple city's districts are rings, a bazaar city's its streets, and the
             // port's its quays.
             let plain = temple.is_none() && bazaars == 0 && !port && !district.carthage;
+            let suburban = main == Surface::Garden;
+            let year = age.calendar_year();
+            let (lat, lon) = geo_to_latlon(render_to_geo(centre));
             let district = District {
                 turn,
                 main,
@@ -701,16 +725,23 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
                 temple: temple.map(|t| temple_from(fp, ab, t)),
                 bazaars,
                 port,
-                play: if plain && square(style, age.calendar_year(), district.core, seed) {
+                play: if plain && square(style, year, district.core, seed) {
                     Some(super::playgrounds::Era::Plaza)
                 } else {
                     plain
-                        .then(|| super::playgrounds::hosts(style, age.calendar_year(), seed))
+                        .then(|| super::playgrounds::hosts(style, year, seed))
                         .flatten()
                 },
-                hospital: plain
-                    .then(|| hospital(style, age.calendar_year(), seed))
+                hospital: plain.then(|| hospital(style, year, seed)).flatten(),
+                worship: (plain && !suburban)
+                    .then(|| worship(style, year, lat, lon, seed))
                     .flatten(),
+                station: (plain && !suburban)
+                    .then(|| station(style, year, seed))
+                    .flatten(),
+                water_tower: plain
+                    && !suburban
+                    && district_water_tower(style, year, district.core, lat, lon, seed),
                 ..district
             };
             let family = match crate::settlement::coverage::family_at(
@@ -762,6 +793,51 @@ pub fn hospital(style: Style, year: f64, seed: u32) -> Option<Design> {
         })
 }
 
+/// The place of worship a district of `style` in `year` at `(lat, lon)` gives a block to, if any
+/// ([`WORSHIP_SHARE`]).
+pub fn worship(style: Style, year: f64, lat: f64, lon: f64, seed: u32) -> Option<Design> {
+    (matches!(
+        style,
+        Style::Modern | Style::Metro | Style::Grid | Style::Colonial | Style::Medina
+    ) && year >= super::worship::WORSHIP_FROM_CE
+        && seed_unit_at(seed, STREAM_WORSHIP, 0) < WORSHIP_SHARE)
+        .then(|| {
+            super::worship::design_for(super::worship::faith_at(lat, lon, year, seed), lat, lon)
+        })
+}
+
+/// The fire or police station a district of `style` in `year` gives a block to, if any
+/// ([`STATIONS_FROM_CE`]).
+pub fn station(style: Style, year: f64, seed: u32) -> Option<Design> {
+    if !matches!(style, Style::Modern | Style::Metro | Style::Grid) || year < STATIONS_FROM_CE {
+        return None;
+    }
+    let draw = seed_unit_at(seed, STREAM_STATION, 0);
+    if draw < FIRE_STATION_SHARE {
+        Some(Design::FireStation)
+    } else if draw < FIRE_STATION_SHARE + POLICE_STATION_SHARE {
+        Some(Design::PoliceStation)
+    } else {
+        None
+    }
+}
+
+/// Whether a district of `style` in `year` with `core` at `(lat, lon)` holds a freestanding
+/// municipal water tower ([`MUNICIPAL_WATER_TOWER_SHARE`]).
+pub fn district_water_tower(
+    style: Style,
+    year: f64,
+    core: u8,
+    lat: f64,
+    lon: f64,
+    seed: u32,
+) -> bool {
+    matches!(style, Style::Modern | Style::Metro | Style::Grid)
+        && core < WATER_TOWER_MAX_CORE
+        && super::water_tower::municipal_region(lat, lon, year)
+        && seed_unit_at(seed, STREAM_WATER_TOWER, 0) < MUNICIPAL_WATER_TOWER_SHARE
+}
+
 /// `fp`'s districts with a built cell, by their index `(a, b)` (east, south), their turn not
 /// yet found.
 pub fn districts(fp: &CityFootprint) -> Vec<([i32; 2], District)> {
@@ -808,6 +884,9 @@ pub fn districts(fp: &CityFootprint) -> Vec<([i32; 2], District)> {
                         && matches!(fp.style, Style::Hippodamian | Style::Castrum),
                     play: None,
                     hospital: None,
+                    worship: None,
+                    station: None,
+                    water_tower: false,
                 },
             ));
         }
@@ -876,14 +955,56 @@ pub(in crate::settlement) fn layout_with_brownstones(
     }
     let mut layout = finish(d, site, houses, block_of, &blocks);
     layout.playgrounds.extend(play);
-    let courts: Vec<_> = layout
-        .buildings
-        .iter()
-        .filter(|b| b.form == Design::WardHospital.form())
-        .map(ward_court)
-        .collect();
-    layout.grounds.extend(courts);
+    for b in &layout.buildings {
+        match Design::from_form(b.form) {
+            Some(Design::WardHospital) => layout.grounds.push(ward_court(b)),
+            Some(Design::FireStation | Design::PoliceStation) => {
+                layout.grounds.push(station_apron(b))
+            }
+            Some(Design::WaterTower) => layout.grounds.push(civic_yard(b, Surface::Lawn, 14.0)),
+            Some(
+                Design::Chapel
+                | Design::Mosque
+                | Design::Synagogue
+                | Design::TempleHall
+                | Design::Shikhara
+                | Design::Vimana,
+            ) => layout.grounds.push(civic_yard(b, Surface::Plaza, 4.0)),
+            _ => {}
+        }
+    }
     layout
+}
+
+/// A fire or police station's concrete forecourt/apron along its front (`+z`).
+fn station_apron(b: &Building) -> super::civic::Ground {
+    let f = &b.footprint;
+    let depth = 4.0;
+    let (s, c) = f.yaw.sin_cos();
+    let dz = f.half[1] + depth;
+    super::civic::Ground {
+        rect: OrientedRect {
+            centre: [f.centre[0] + dz * s, f.centre[1] + dz * c],
+            half: [f.half[0] + 2.0, depth],
+            yaw: f.yaw,
+        },
+        surface: Surface::Concrete,
+        verge_m: 1.0,
+    }
+}
+
+/// A yard or plaza surround around a place of worship or municipal water tower.
+fn civic_yard(b: &Building, surface: Surface, margin: f64) -> super::civic::Ground {
+    let f = &b.footprint;
+    super::civic::Ground {
+        rect: OrientedRect {
+            centre: f.centre,
+            half: [f.half[0] + margin, f.half[1] + margin],
+            yaw: f.yaw,
+        },
+        surface,
+        verge_m: 1.5,
+    }
 }
 
 /// A ward hospital's court: the lawn its ranges stand round (the shell's mesh, `regional`:
@@ -971,16 +1092,39 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
         };
         (era, row, lo + span * (0.25 + 0.5 * unit(STREAM_PLAY, 1)))
     });
+    let nv_u64 = (nv as u64).max(1);
+    let mut used_rows: Vec<u64> = Vec::new();
+    if let Some((_, r, _)) = play {
+        used_rows.push(r);
+    }
+    let pick_row = |pref: u64, used: &mut Vec<u64>| {
+        let mut r = pref % nv_u64;
+        for _ in 0..nv_u64 {
+            if !used.contains(&r) {
+                break;
+            }
+            r = (r + 1) % nv_u64;
+        }
+        used.push(r);
+        r
+    };
     // The hospital's row: one of the first half the seed picks (the rows after it are its
     // fallbacks), not the playground's or square's.
     let hospital = d.hospital.map(|design| {
-        let row = (unit(STREAM_HOSPITAL, 1) * (nv / 2.0).ceil()).floor() as u64;
-        let row = if play.is_some_and(|p| p.1 == row) {
-            (row + 1) % nv as u64
-        } else {
-            row
-        };
-        (design, row)
+        let pref = (unit(STREAM_HOSPITAL, 1) * (nv / 2.0).ceil()).floor() as u64;
+        (design, pick_row(pref, &mut used_rows))
+    });
+    let worship = d.worship.map(|design| {
+        let pref = (unit(STREAM_WORSHIP, 1) * nv).floor() as u64;
+        (design, pick_row(pref, &mut used_rows))
+    });
+    let station = d.station.map(|design| {
+        let pref = (unit(STREAM_STATION, 1) * nv).floor() as u64;
+        (design, pick_row(pref, &mut used_rows))
+    });
+    let water_tower = d.water_tower.then(|| {
+        let pref = (unit(STREAM_WATER_TOWER, 1) * nv).floor() as u64;
+        (Design::WaterTower, pick_row(pref, &mut used_rows))
     });
     let core = f32::from(d.core) / 255.0;
     let mut lay = GridLay {
@@ -999,6 +1143,9 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
         church_row,
         play,
         hospital,
+        worship,
+        station,
+        water_tower,
         out: (Vec::new(), Vec::new(), Vec::new(), None),
     };
     for bj in 0..nv as u64 {
@@ -1027,6 +1174,12 @@ struct GridLay<'s> {
     play: Option<(super::playgrounds::Era, u64, f64)>,
     /// The hospital still to place: its design and row (the first block it fits from there).
     hospital: Option<(Design, u64)>,
+    /// The place of worship still to place: its design and preferred row.
+    worship: Option<(Design, u64)>,
+    /// The fire or police station still to place: its design and preferred row.
+    station: Option<(Design, u64)>,
+    /// The municipal water tower still to place: its design and preferred row.
+    water_tower: Option<(Design, u64)>,
     out: Blocks,
 }
 
@@ -1145,8 +1298,13 @@ impl GridLay<'_> {
         };
         self.out.2.push(frame);
         let kept_off = self.playground(b, along);
-        // A hospital takes its whole block: no houses round it.
-        if kept_off.is_none() && self.hospital(b) {
+        // A hospital or civic landmark takes its whole block: no houses round it.
+        if kept_off.is_none()
+            && (self.hospital(b)
+                || self.place_worship(b)
+                || self.place_station(b)
+                || self.place_water_tower(b))
+        {
             return;
         }
         for (n, slot) in slots.into_iter().enumerate() {
@@ -1343,6 +1501,108 @@ impl GridLay<'_> {
             material,
         });
         self.out.1.push(None);
+        true
+    }
+
+    fn built_rect(&self, b: &GridBlock, half: [f64; 2]) -> bool {
+        if b.size[0] < 2.0 * half[0] + 4.0 || b.size[1] < 2.0 * half[1] + 4.0 {
+            return false;
+        }
+        let local = OrientedRect {
+            centre: [0.0, 0.0],
+            half,
+            yaw: 0.0,
+        };
+        std::iter::once(local.centre)
+            .chain(local.corners())
+            .all(|p| {
+                let [u, v] = self.in_district(b, p);
+                self.d.built_at(u, v)
+            })
+    }
+
+    fn push_civic(
+        &mut self,
+        b: &GridBlock,
+        design: Design,
+        half: [f64; 2],
+        height_m: f32,
+        material: MaterialId,
+    ) {
+        self.out.0.push(Building {
+            footprint: OrientedRect {
+                centre: self.to_site(b.centre[0], b.centre[1]),
+                half,
+                yaw: self.turn + b.yaw,
+            },
+            height_m,
+            form: design.form(),
+            material,
+        });
+        self.out.1.push(None);
+    }
+
+    fn place_worship(&mut self, b: &GridBlock) -> bool {
+        let Some((design, row)) = self.worship else {
+            return false;
+        };
+        if b.row < row {
+            return false;
+        }
+        let draw = self.unit(STREAM_WORSHIP, 2 + b.k) as f32;
+        let (half, height_m): ([f64; 2], f32) = match design {
+            Design::Chapel => ([10.0, 18.0], 22.0 + 6.0 * draw),
+            Design::Mosque => ([18.0, 15.0], 20.0 + 8.0 * draw),
+            Design::Synagogue => ([15.0, 14.0], 14.0 + 4.0 * draw),
+            _ => ([16.0, 14.0], 16.0 + 8.0 * draw),
+        };
+        let half = [
+            half[0].min(b.size[0] / 2.0 - 5.0),
+            half[1].min(b.size[1] / 2.0 - 5.0),
+        ];
+        if half[0] < 7.0 || half[1] < 7.0 || !self.built_rect(b, half) {
+            return false;
+        }
+        self.worship = None;
+        self.push_civic(b, design, half, height_m, MATERIAL_MONUMENT);
+        true
+    }
+
+    fn place_station(&mut self, b: &GridBlock) -> bool {
+        let Some((design, row)) = self.station else {
+            return false;
+        };
+        if b.row < row {
+            return false;
+        }
+        let draw = self.unit(STREAM_STATION, 2 + b.k) as f32;
+        let (half, height_m, mat) = if design == Design::FireStation {
+            ([18.0, 11.0], 17.0 + 4.0 * draw, MATERIAL_BAKED_BRICK)
+        } else {
+            ([16.0, 10.0], 10.0 + 3.0 * draw, MATERIAL_MUD_BRICK)
+        };
+        if !self.built_rect(b, [half[0], half[1] + 8.0]) {
+            return false;
+        }
+        self.station = None;
+        self.push_civic(b, design, half, height_m, mat);
+        true
+    }
+
+    fn place_water_tower(&mut self, b: &GridBlock) -> bool {
+        let Some((design, row)) = self.water_tower else {
+            return false;
+        };
+        if b.row < row {
+            return false;
+        }
+        let half = [6.0, 6.0];
+        if !self.built_rect(b, [18.0, 18.0]) {
+            return false;
+        }
+        self.water_tower = None;
+        let draw = self.unit(STREAM_WATER_TOWER, 2 + b.k) as f32;
+        self.push_civic(b, design, half, 30.0 + 10.0 * draw, MATERIAL_MUD_BRICK);
         true
     }
 

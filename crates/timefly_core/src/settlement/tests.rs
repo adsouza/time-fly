@@ -3559,7 +3559,50 @@ fn architecture_japan_respects_era_and_tier() {
     assert!(designs(&site, 1700).is_empty());
     site.tier = Tier::MarketTown;
     site.style = Style::Modern;
-    assert!(designs(&site, 2026).is_empty());
+    assert!(
+        designs(&site, 2026)
+            .iter()
+            .all(|d| !matches!(d, Pagoda | Shrine | Torii | CastleKeep | Gatehouse | Minka))
+    );
+}
+
+#[test]
+fn modern_town_civic_places_worship_stations_and_water_towers() {
+    use super::architecture::{Design, regional_layout};
+    let check = |lat: f64, lon: f64, year: i32, tier: Tier, n: u32, seed: u32| {
+        let mut site = a_site(tier, seed, n, false);
+        site.style = Style::Modern;
+        site.centre = geo_to_render(latlon_to_geo(lat, lon));
+        regional_layout(&site, YearsBp(f64::from(2026 - year)))
+            .buildings
+            .into_iter()
+            .filter_map(|b| Design::from_form(b.form))
+            .collect::<Vec<_>>()
+    };
+    let ny = (0..12)
+        .flat_map(|s| check(40.73, -73.96, 1929, Tier::Town, 150, s * 31 + 7))
+        .collect::<Vec<_>>();
+    assert!(ny.contains(&Design::Chapel));
+    assert!(ny.contains(&Design::FireStation));
+    assert!(ny.contains(&Design::PoliceStation));
+    assert!(ny.contains(&Design::WaterTower));
+
+    let ist = check(41.01, 28.97, 1950, Tier::Town, 120, 1);
+    assert!(ist.contains(&Design::Mosque) || ist.contains(&Design::Chapel));
+    assert!(ist.contains(&Design::FireStation));
+
+    let kyoto = check(35.01, 135.76, 1991, Tier::MarketTown, 80, 1);
+    assert!(kyoto.contains(&Design::TempleHall) || kyoto.contains(&Design::Chapel));
+    assert!(kyoto.contains(&Design::FireStation));
+    assert!(!kyoto.contains(&Design::WaterTower));
+
+    let delhi = (0..10)
+        .flat_map(|s| check(28.61, 77.21, 1991, Tier::Town, 120, s * 17 + 3))
+        .collect::<Vec<_>>();
+    assert!(delhi.contains(&Design::Shikhara));
+
+    // Before 1700: no modern town civic restyling.
+    assert!(check(40.73, -73.96, 1650, Tier::Town, 150, 1).is_empty());
 }
 
 #[test]
@@ -4024,6 +4067,9 @@ fn garden_suburbs_keep_a_few_yard_trees_and_no_wild_cover() {
         atlas: None,
         play: None,
         hospital: None,
+        worship: None,
+        station: None,
+        water_tower: false,
     };
     let basis = g.spec.frame().basis();
     let count = |lanes: Surface| {
@@ -4729,6 +4775,9 @@ fn a_bazaar_citys_districts_raise_their_own_temples_alone() {
         atlas: None,
         play: None,
         hospital: None,
+        worship: None,
+        station: None,
+        water_tower: false,
     };
     let mut site = a_site(Tier::Town, 5, 0, false);
     site.style = Style::TempleTown;
@@ -4787,6 +4836,9 @@ fn a_ringed_citys_temple_district_alone_raises_the_vimana_and_gopuram() {
         atlas: None,
         play: None,
         hospital: None,
+        worship: None,
+        station: None,
+        water_tower: false,
     };
     let mut site = a_site(Tier::Town, 5, 0, false);
     site.style = Style::TempleTown;

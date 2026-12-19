@@ -1843,7 +1843,7 @@ mod tests {
                 assert!(held, "{design:?}: {v:?} outside its solids");
             }
         }
-        assert_eq!(forms, 9);
+        assert_eq!(forms, 12);
     }
 
     fn triangles(mesh: &Mesh) -> Vec<[usize; 3]> {

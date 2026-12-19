@@ -7,10 +7,10 @@ use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::region::frame::FrameBasis;
 use timefly_core::region::noise::hash3;
 use timefly_core::settlement::architecture::{Design, brownstone_share};
-use timefly_core::settlement::city::civic;
 use timefly_core::settlement::city::fabric::{District, Surface};
 use timefly_core::settlement::city::playgrounds::{self, Era, Playground};
 use timefly_core::settlement::city::survey::SurveyGround;
+use timefly_core::settlement::city::{civic, water_tower, worship};
 use timefly_core::settlement::layout::{
     FORM_HOUSE, MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK, MATERIAL_REED,
 };
@@ -387,11 +387,15 @@ pub struct Infill {
     lanes: Option<std::vec::IntoIter<(DVec2, DVec2, bool)>>,
     /// Whether its shops are a strip mall ([`civic::car_suburbs`]).
     car: bool,
+    lat: f64,
+    lon: f64,
+    year: f64,
     /// Its civic lots' outlines, once laid (before the houses along the mapped streets).
     lots_laid: Option<Vec<OrientedRect>>,
 }
 
 impl Infill {
+    #[allow(clippy::too_many_arguments)]
     pub fn new(
         d: District,
         site: Site,
@@ -399,6 +403,7 @@ impl Infill {
         carry: &SiteCarry,
         survey: &Survey,
         present: bool,
+        year: f64,
     ) -> Self {
         let (lat, lon) = geo_to_latlon(render_to_geo(site.centre));
         let radius = d.side_m() * 0.71 + 36.;
@@ -430,6 +435,9 @@ impl Infill {
             streets: streets.into_iter(),
             lanes: None,
             car: civic::car_suburbs(lat, lon),
+            lat,
+            lon,
+            year,
             lots_laid: None,
         }
     }
@@ -501,7 +509,11 @@ impl Infill {
             }
         });
         let mut outlines: Vec<OrientedRect> = Vec::new();
-        for (n, kind) in civic::chosen(self.site.seed).into_iter().enumerate() {
+        let water_towers = water_tower::municipal_region(self.lat, self.lon, self.year);
+        for (n, kind) in civic::chosen(self.site.seed, water_towers)
+            .into_iter()
+            .enumerate()
+        {
             // Each try deep, then (a school) shallow.
             let tries = (0..LOT_TRIES)
                 .flat_map(|k| [(k, true), (k, false)])
@@ -551,7 +563,11 @@ impl Infill {
     ) -> Option<civic::Lot> {
         let main = matches!(
             kind,
-            civic::Kind::Shops | civic::Kind::Fuel | civic::Kind::Hospital
+            civic::Kind::Shops
+                | civic::Kind::Fuel
+                | civic::Kind::Hospital
+                | civic::Kind::FireStation
+                | civic::Kind::PoliceStation
         );
         let weight = |&(a, b, w): &(DVec2, DVec2, f64)| a.distance(b) * if main { w } else { 1.0 };
         let total: f64 = streets.iter().map(weight).sum();
@@ -588,13 +604,18 @@ impl Infill {
         let at = a.lerp(b, t) + side * (w + setback + half[1]);
         // `OrientedRect`'s local +z is (sin yaw, cos yaw): its front, toward the street.
         let front = -side;
+        let lot_seed = self.site.seed ^ k as u32;
+        let faith = worship::faith_at(self.lat, self.lon, self.year, lot_seed);
         let lot = civic::lay(
             kind,
             self.car,
             deep,
+            faith,
+            self.lat,
+            self.lon,
             at.to_array(),
             front.x.atan2(front.y),
-            self.site.seed ^ k as u32,
+            lot_seed,
         );
         self.fits(&lot.outline, outlines).then_some(lot)
     }
@@ -608,8 +629,14 @@ impl Infill {
         outlines: &[OrientedRect],
     ) -> Option<civic::Lot> {
         let spread = match kind {
-            civic::Kind::School | civic::Kind::Church | civic::Kind::Hospital => LOT_SPREAD[0],
-            civic::Kind::Shops | civic::Kind::Fuel => LOT_SPREAD[1],
+            civic::Kind::School
+            | civic::Kind::Church
+            | civic::Kind::Hospital
+            | civic::Kind::WaterTower => LOT_SPREAD[0],
+            civic::Kind::Shops
+            | civic::Kind::Fuel
+            | civic::Kind::FireStation
+            | civic::Kind::PoliceStation => LOT_SPREAD[1],
         };
         let unit = |stream| seed_unit_at(self.site.seed, LOT_STREAM + 4 + stream, k);
         let dir = DVec2::from_angle(-yaw);
@@ -618,13 +645,18 @@ impl Infill {
         );
         // Its front toward one of the lanes' four ways.
         let turn = yaw + (unit(2) * 4.).floor() * std::f64::consts::FRAC_PI_2;
+        let lot_seed = self.site.seed ^ k as u32;
+        let faith = worship::faith_at(self.lat, self.lon, self.year, lot_seed);
         let lot = civic::lay(
             kind,
             self.car,
             true,
+            faith,
+            self.lat,
+            self.lon,
             at.to_array(),
             turn,
-            self.site.seed ^ k as u32,
+            lot_seed,
         );
         self.fits(&lot.outline, outlines).then_some(lot)
     }
@@ -779,6 +811,9 @@ mod tests {
             atlas: None,
             play,
             hospital: None,
+            worship: None,
+            station: None,
+            water_tower: false,
         };
         let site = Site {
             origin: SiteOrigin::Fabric(d),
@@ -799,7 +834,15 @@ mod tests {
         }
         .basis();
         let carry = SiteCarry::new(&basis, &site).unwrap();
-        let mut job = Infill::new(d, site, &basis, &carry, survey, present);
+        let mut job = Infill::new(
+            d,
+            site,
+            &basis,
+            &carry,
+            survey,
+            present,
+            f64::from(timefly_core::deep_time::PRESENT_YEAR_CE),
+        );
         loop {
             if let Some(layout) = job.step(4) {
                 return layout;
@@ -884,7 +927,7 @@ mod tests {
         let survey = Survey::default();
         for (lat, lon, car) in [(44.37, -100.35, true), (52.95, -1.2, false)] {
             let mut seen = std::collections::HashSet::new();
-            for seed in 0..60 {
+            for seed in 0..160 {
                 let layout = scene_seeded(lat, lon, &survey, Some(Era::Painted), seed * 977 + 5);
                 let civic: Vec<_> = layout
                     .buildings
@@ -930,11 +973,19 @@ mod tests {
             for d in [
                 Design::School,
                 Design::StripMall,
-                Design::Chapel,
                 Design::FuelStation,
+                Design::FireStation,
+                Design::PoliceStation,
             ] {
                 assert!(seen.contains(&d), "{lat} {lon}: no {d:?} in 60 districts");
             }
+            assert!(
+                seen.contains(&Design::Chapel)
+                    || seen.contains(&Design::Synagogue)
+                    || seen.contains(&Design::Mosque)
+                    || seen.contains(&Design::TempleHall),
+                "{lat} {lon}: no place of worship in 60 districts"
+            );
         }
     }
 
@@ -967,7 +1018,12 @@ mod tests {
             let (mut chosen, mut laid) = (0, 0);
             for seed in 0..60 {
                 let seed = seed * 977 + 5;
-                chosen += civic::chosen(seed).len();
+                let wt = water_tower::municipal_region(
+                    lat,
+                    lon,
+                    f64::from(timefly_core::deep_time::PRESENT_YEAR_CE),
+                );
+                chosen += civic::chosen(seed, wt).len();
                 let layout = scene_seeded(lat, lon, &survey, None, seed);
                 let lots: Vec<_> = layout
                     .buildings

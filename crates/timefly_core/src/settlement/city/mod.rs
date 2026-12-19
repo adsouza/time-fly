@@ -23,6 +23,8 @@ pub mod skyline;
 pub mod street_detail;
 pub mod survey;
 pub mod walls;
+pub mod water_tower;
+pub mod worship;
 
 use crate::region::frame::FrameBasis;
 use crate::region::grid::RegionGrid;
@@ -37,7 +39,8 @@ pub use civic::Ground as CivicGround;
 pub use fabric::District as FabricDistrict;
 pub(in crate::settlement) use fabric::layout_with_brownstones;
 pub use fabric::{
-    BlockSurvey, SiteBazaar, StreetBlock, Surface, grain, site_bazaars, temples_held,
+    BlockSurvey, STATIONS_FROM_CE, SiteBazaar, StreetBlock, Surface, grain, site_bazaars,
+    temples_held,
 };
 pub use footprint::{CELL_M, CITY_CLEARANCE_M, density_per_ha, lay};
 pub use ghsl::{ModernCity, prepare_epoch};
@@ -45,6 +48,8 @@ pub use playgrounds::Playground;
 pub use skyline::District as SkylineDistrict;
 pub use skyline::{clearing, green_code, green_ground, street_code};
 pub use survey::{SurveyGround, frame_covers};
+pub use water_tower::{WATER_TOWERS_FROM_CE, municipal_region as water_tower_region};
+pub use worship::{Faith, WORSHIP_FROM_CE, design_for as worship_design, faith_at, temple_design};
 
 /// Whether a city draws its own ground at `dir` at `age`: a chosen skyline, or a recorded city's
 /// footprint with [`CITY_CLEARANCE_M`] round it.
