@@ -645,7 +645,7 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
 pub fn eligible_record(city: &RecordedCity, people: f64, age: YearsBp) -> bool {
     age.calendar_year() < FOOTPRINTS_UNTIL_CE
         && people >= 1.0
-        && (people >= city_fabric_min_people(age.calendar_year())
+        && (people >= city_fabric_min_people(age.date())
             || city
                 .occupation
                 .as_ref()

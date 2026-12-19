@@ -94,9 +94,14 @@ pub(super) fn lake_bed_m(h0: f64, lake: Option<&LakeTap>) -> f64 {
 /// The distance (m, positive on land) to the surveyed shore in `year_ce` of a lake at about
 /// `level_m`, with its box's weight: a reservoir's shore box ([`reservoir_shores`]), else a
 /// natural lake's ([`lake_shores`], dated by the made land on its shore).
-fn fine_shore_m(lat: f64, lon: f64, level_m: f32, year_ce: f64) -> Option<(f64, f64)> {
+fn fine_shore_m(
+    lat: f64,
+    lon: f64,
+    level_m: f32,
+    year: timefly_core::deep_time::CalendarYear,
+) -> Option<(f64, f64)> {
     reservoir_shores::shore_m(lat, lon, level_m)
-        .or_else(|| lake_shores::shore_m(lat, lon, level_m, year_ce))
+        .or_else(|| lake_shores::shore_m(lat, lon, level_m, year))
 }
 
 /// Ground under a lake's tap where a reservoir's or a natural lake's shore box at its level
@@ -112,10 +117,10 @@ pub(super) fn reservoir_shore_m(
     h0: f64,
     h1: f64,
     lake: &LakeTap,
-    year_ce: f64,
+    year: timefly_core::deep_time::CalendarYear,
 ) -> f64 {
     let (lat, lon) = geo_to_latlon(render_to_geo(dir));
-    let Some((d, weight)) = fine_shore_m(lat, lon, lake.level_m, year_ce) else {
+    let Some((d, weight)) = fine_shore_m(lat, lon, lake.level_m, year) else {
         return h1;
     };
     let level = f64::from(lake.level_m);
@@ -142,7 +147,7 @@ pub(super) fn reservoir_water(
     hydro: &EraHydrology,
     dir: RenderDir,
     level: impl Fn(u16) -> Option<f32>,
-    year_ce: f64,
+    year: timefly_core::deep_time::CalendarYear,
 ) -> Option<LakeTap> {
     let (lat, lon) = geo_to_latlon(render_to_geo(dir));
     if !reservoir_shores::any_holds(lat, lon) && !lake_shores::any_holds(lat, lon) {
@@ -154,7 +159,7 @@ pub(super) fn reservoir_water(
         let Some(level_m) = level(id) else {
             return;
         };
-        let Some((fine, weight)) = fine_shore_m(lat, lon, level_m, year_ce) else {
+        let Some((fine, weight)) = fine_shore_m(lat, lon, level_m, year) else {
             return;
         };
         if fine >= 0.0 || weight <= 0.5 {
@@ -189,7 +194,7 @@ pub(super) fn reservoir_water(
         })
     };
     let surveyed_water = |box_level: f32| {
-        fine_shore_m(lat, lon, box_level, year_ce)
+        fine_shore_m(lat, lon, box_level, year)
             .is_some_and(|(fine, weight)| fine < 0.0 && weight > 0.5)
     };
     reservoir_shores::holding(lat, lon)
@@ -1177,7 +1182,9 @@ pub(super) fn boulder(dir: DVec3, radius_m: f32, seed: u32, bed: &BoulderBed) ->
 #[cfg(test)]
 mod tests {
     use super::*;
-    const TODAY: f64 = timefly_core::hydrology::coastmask::TODAY_CE;
+    use timefly_core::deep_time::CalendarYear;
+    const TODAY: timefly_core::deep_time::CalendarYear =
+        timefly_core::hydrology::coastmask::TODAY_CE;
     use timefly_core::hydrology::params::RIBBON_NONE_M;
 
     /// Each lake at its planned level.
@@ -1476,8 +1483,8 @@ mod tests {
         let nodes = shipped_lake_shore_nodes(lattice, 1);
         let ontario = hydro_on(nodes[0], 74.0);
         let lagoon = at(43.626, -79.393);
-        assert!(reservoir_water(&ontario, lagoon, planned(&ontario), 1929.0).is_some());
-        assert!(reservoir_water(&ontario, lagoon, planned(&ontario), 1991.0).is_none());
+        assert!(reservoir_water(&ontario, lagoon, planned(&ontario), CalendarYear(1929)).is_some());
+        assert!(reservoir_water(&ontario, lagoon, planned(&ontario), CalendarYear(1991)).is_none());
         // The shore raises the airport's ground over the lake in 1991, not in 1929.
         let tap = LakeTap {
             lake: 0,
@@ -1485,8 +1492,8 @@ mod tests {
             kind: LakeKind::Data,
             shore_steps: 1.0,
         };
-        assert!(reservoir_shore_m(lagoon, 70.0, 70.0, &tap, 1991.0) > 75.0);
-        assert!(reservoir_shore_m(lagoon, 70.0, 70.0, &tap, 1929.0) < 73.0);
+        assert!(reservoir_shore_m(lagoon, 70.0, 70.0, &tap, CalendarYear(1991)) > 75.0);
+        assert!(reservoir_shore_m(lagoon, 70.0, 70.0, &tap, CalendarYear(1929)) < 73.0);
     }
 
     #[test]

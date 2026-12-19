@@ -25,6 +25,7 @@ mod outlines;
 
 use super::empires::inside;
 use super::territories::date;
+use crate::deep_time::YearCe;
 use outlines::*;
 
 /// Colony-table name, the name it reads by, and its outlines.
@@ -123,7 +124,7 @@ pub(super) fn own_name(country: &str) -> Option<&'static str> {
 }
 
 /// A principality under Ottoman overlordship: its name, outline and years.
-type Vassal = (&'static str, &'static [[f64; 2]], f64, f64);
+type Vassal = (&'static str, &'static [[f64; 2]], YearCe, YearCe);
 
 /// The Danubian principalities and Serbia, which kept their own princes
 /// under the sultan: Wallachia from Mircea's tribute (1417), Moldavia from
@@ -132,29 +133,39 @@ type Vassal = (&'static str, &'static [[f64; 2]], f64, f64);
 /// (1859), all until the Treaty of Berlin (1878). Southern Bukovina left
 /// with Austria in 1775 and Bessarabia with Russia in 1812.
 const VASSALS: &[Vassal] = &[
-    ("Principality of Wallachia", WALLACHIA, 1417., UNITED),
+    (
+        "Principality of Wallachia",
+        WALLACHIA,
+        YearCe(1417.),
+        UNITED,
+    ),
     ("United Principalities", WALLACHIA, UNITED, BERLIN),
-    ("Principality of Moldavia", MOLDAVIA, 1456., UNITED),
+    ("Principality of Moldavia", MOLDAVIA, YearCe(1456.), UNITED),
     ("United Principalities", MOLDAVIA, UNITED, BERLIN),
-    ("Principality of Moldavia", SUCEAVA, 1456., date(1775, 5, 7)),
+    (
+        "Principality of Moldavia",
+        SUCEAVA,
+        YearCe(1456.),
+        date(1775, 5, 7),
+    ),
     (
         "Principality of Moldavia",
         BESSARABIA,
-        1456.,
+        YearCe(1456.),
         date(1812, 5, 28),
     ),
     ("Principality of Serbia", SERBIA, date(1817, 11, 6), BERLIN),
 ];
 
 /// Cuza's election in Wallachia united the principalities.
-const UNITED: f64 = date(1859, 1, 24);
+const UNITED: YearCe = date(1859, 1, 24);
 /// The Treaty of Berlin made Romania and Serbia independent.
-const BERLIN: f64 = date(1878, 7, 13);
+const BERLIN: YearCe = date(1878, 7, 13);
 
 /// Name a vassal principality where the survey reads the Ottoman Empire:
 /// the principality, then "Ottoman overlordship", as with the Ryūkyū
 /// Kingdom under Satsuma.
-pub(super) fn fill(labels: Vec<String>, (lon, lat, year): (f64, f64, f64)) -> Vec<String> {
+pub(super) fn fill(labels: Vec<String>, (lon, lat, year): (f64, f64, YearCe)) -> Vec<String> {
     let labels = blanks::fill(
         cyprus_tribute(puerto_rico(labels, (lon, lat, year)), (lon, lat, year)),
         (lon, lat, year),
@@ -178,11 +189,11 @@ pub(super) fn fill(labels: Vec<String>, (lon, lat, year): (f64, f64, f64)) -> Ve
 /// Puerto Rico, with Vieques and Culebra.
 const PUERTO_RICO: [f64; 4] = [-67.95, 17.85, -65.2, 18.55];
 /// Mexico's independence ended the Viceroyalty of New Spain.
-const MEXICO: f64 = date(1821, 9, 27);
+const MEXICO: YearCe = date(1821, 9, 27);
 
 /// The survey keeps Puerto Rico in the Viceroyalty of New Spain after
 /// Mexico's independence; it was the Captaincy General of Puerto Rico.
-fn puerto_rico(labels: Vec<String>, (lon, lat, year): (f64, f64, f64)) -> Vec<String> {
+fn puerto_rico(labels: Vec<String>, (lon, lat, year): (f64, f64, YearCe)) -> Vec<String> {
     let [w, s, e, n] = PUERTO_RICO;
     if year < MEXICO || !(w <= lon && lon <= e && s <= lat && lat <= n) {
         return labels;
@@ -200,14 +211,14 @@ fn puerto_rico(labels: Vec<String>, (lon, lat, year): (f64, f64, f64)) -> Vec<St
 const CYPRUS: [f64; 4] = [32.2, 34.5, 34.7, 35.75];
 /// The Ottoman conquest of Egypt passed the Mamluks' tribute from Venetian
 /// Cyprus to the sultan.
-const MAMLUKS_FALL: f64 = date(1517, 1, 22);
+const MAMLUKS_FALL: YearCe = date(1517, 1, 22);
 /// Famagusta's surrender ended Venetian Cyprus.
-const FAMAGUSTA: f64 = date(1571, 8, 5);
+const FAMAGUSTA: YearCe = date(1571, 8, 5);
 
 /// Venice paid the sultan tribute for Cyprus from 1517 but held and ruled
 /// it; the survey's "Ottoman Empire" there names the overlord, not the
 /// ruler, so the Venetian occupation line stands alone.
-fn cyprus_tribute(labels: Vec<String>, (lon, lat, year): (f64, f64, f64)) -> Vec<String> {
+fn cyprus_tribute(labels: Vec<String>, (lon, lat, year): (f64, f64, YearCe)) -> Vec<String> {
     let [w, s, e, n] = CYPRUS;
     if !(MAMLUKS_FALL..FAMAGUSTA).contains(&year) || !(w <= lon && lon <= e && s <= lat && lat <= n)
     {
@@ -280,27 +291,31 @@ mod tests {
         let line = |lon, lat, year| fill(vec!["Ottoman Empire".to_owned()], (lon, lat, year));
         let bucharest = (26.1, 44.43);
         assert_eq!(
-            line(bucharest.0, bucharest.1, 1526.),
+            line(bucharest.0, bucharest.1, YearCe(1526.)),
             ["Principality of Wallachia", "Ottoman overlordship"]
         );
         assert_eq!(
-            line(bucharest.0, bucharest.1, 1857.),
+            line(bucharest.0, bucharest.1, YearCe(1857.)),
             ["Principality of Wallachia", "Ottoman overlordship"]
         );
         assert_eq!(
-            line(27.59, 47.16, 1860.),
+            line(27.59, 47.16, YearCe(1860.)),
             ["United Principalities", "Ottoman overlordship"],
             "Iași"
         );
-        assert_eq!(line(26.1, 44.43, 1880.), ["Ottoman Empire"]);
+        assert_eq!(line(26.1, 44.43, YearCe(1880.)), ["Ottoman Empire"]);
         assert_eq!(
-            line(20.46, 44.81, 1857.),
+            line(20.46, 44.81, YearCe(1857.)),
             ["Principality of Serbia", "Ottoman overlordship"],
             "Belgrade"
         );
-        assert_eq!(line(21.9, 43.32, 1857.), ["Ottoman Empire"], "Niš");
-        assert_eq!(line(20.46, 44.81, 1776.), ["Ottoman Empire"]);
-        assert_eq!(line(28.86, 47.01, 1776.).len(), 2, "Chișinău was Moldavian");
-        assert_eq!(line(28.86, 47.01, 1857.), ["Ottoman Empire"]);
+        assert_eq!(line(21.9, 43.32, YearCe(1857.)), ["Ottoman Empire"], "Niš");
+        assert_eq!(line(20.46, 44.81, YearCe(1776.)), ["Ottoman Empire"]);
+        assert_eq!(
+            line(28.86, 47.01, YearCe(1776.)).len(),
+            2,
+            "Chișinău was Moldavian"
+        );
+        assert_eq!(line(28.86, 47.01, YearCe(1857.)), ["Ottoman Empire"]);
     }
 }

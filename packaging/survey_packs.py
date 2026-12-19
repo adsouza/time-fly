@@ -1,5 +1,13 @@
 """Stage selected directories from a pinned Time Fly Data commit."""
 
+import sys as _sys
+from pathlib import Path as _Path
+_BAKE = str(_Path(__file__).resolve().parents[1] / "tools" / "bake")
+if _BAKE not in _sys.path:
+    _sys.path.insert(0, _BAKE)
+from timefly_bake.log import traced  # noqa: E402
+
+
 import json
 from pathlib import Path
 import re
@@ -11,6 +19,7 @@ from fetch_osm_history import digest
 REPO = "https://github.com/adsouza/time-fly-data.git"
 
 
+@traced
 def revision(source):
     value = (source / "revision.txt").read_text().strip()
     if not re.fullmatch("[0-9a-f]{40}", value):
@@ -18,6 +27,7 @@ def revision(source):
     return value
 
 
+@traced
 def load_pins(manifest, paths):
     pins = json.loads(manifest.read_bytes())
     if set(paths) != pins.keys():
@@ -25,6 +35,7 @@ def load_pins(manifest, paths):
     return pins
 
 
+@traced
 def check(root, pins):
     for name, pin in pins.items():
         path = root / name
@@ -34,11 +45,13 @@ def check(root, pins):
             raise ValueError(f"Pack differs from its pin: {name}")
 
 
+@traced
 def write_pins(manifest, root, paths):
     entries = [f'  "{p}": {json.dumps(digest((root / p).read_bytes()))}' for p in paths]
     manifest.write_text("{\n" + ",\n".join(entries) + "\n}\n")
 
 
+@traced
 def fetch(commit, folders, targets):
     """Each target maps a repository prefix to (local directory, verified pins)."""
     with tempfile.TemporaryDirectory() as work:

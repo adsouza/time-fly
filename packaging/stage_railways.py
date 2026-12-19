@@ -4,6 +4,14 @@
 # ///
 """Stage one Zstandard frame per occupied tile, leaving the shared raw bake intact."""
 
+import sys as _sys
+from pathlib import Path as _Path
+_BAKE = str(_Path(__file__).resolve().parents[1] / "tools" / "bake")
+if _BAKE not in _sys.path:
+    _sys.path.insert(0, _BAKE)
+from timefly_bake.log import traced  # noqa: E402
+
+
 import argparse
 from pathlib import Path
 
@@ -12,6 +20,7 @@ import zstandard
 from check_railways import check
 
 
+@traced
 def stage(source: Path, target: Path) -> None:
     check(source)
     target.mkdir(parents=True, exist_ok=False)

@@ -5,6 +5,14 @@ Only the terrain manifest needs a pin: it authenticates every grid.
 Survey packs have independent pins in the data repository.
 """
 
+import sys as _sys
+from pathlib import Path as _Path
+_BAKE = str(_Path(__file__).resolve().parents[1] / "tools" / "bake")
+if _BAKE not in _sys.path:
+    _sys.path.insert(0, _BAKE)
+from timefly_bake.log import traced  # noqa: E402
+
+
 import argparse
 import hashlib
 import json
@@ -13,6 +21,7 @@ from pathlib import Path
 PINS = Path(__file__).resolve().parents[1] / "data/native_downloads.json"
 
 
+@traced
 def pins(assets: Path) -> str:
     index = (assets / "railways/index.bin").read_bytes()
     paths = ["data/tiles/manifest.json"]

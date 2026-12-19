@@ -1,5 +1,5 @@
 //! Hybrid modern courses: HydroRIVERS ≥20 m³/s in Africa, South America and Eurasia,
-//! with curated exceptions and Natural Earth elsewhere. See tools/dev/hybrid.
+//! with curated exceptions and Natural Earth elsewhere. See tools/bakers/hybrid.
 //!
 //! Where the terrain is today's ([`NodeSource::todays_terrain`](super::NodeSource)), the pass
 //! burns each course into its routing after the straits: along the course's nodes

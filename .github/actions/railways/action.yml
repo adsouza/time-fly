@@ -7,12 +7,12 @@ runs:
       id: tiles
       with:
         path: crates/timefly/assets/railways/*.rail
-        key: railway-tiles-${{ hashFiles('packaging/bake_railways.py', 'data/railways/**', 'packaging/ohm_testbeds.py', 'data/ohm-test-features.ids', 'packaging/check_railways.py', 'crates/timefly/assets/railways/index.bin') }}
+        key: railway-tiles-${{ hashFiles('tools/bakers/bake_railways.py', 'data/railways/**', 'tools/bakers/ohm_testbeds.py', 'data/ohm-test-features.ids', 'packaging/check_railways.py', 'crates/timefly/assets/railways/index.bin') }}
     - if: steps.tiles.outputs.cache-hit != 'true'
       shell: bash
       env:
         OVERPASS_ERRORS: ${{ runner.temp }}/overpass-errors
-      run: uv run --script packaging/bake_railways.py
+      run: uv run --script tools/bakers/bake_railways.py
     - if: always() && steps.tiles.outputs.cache-hit != 'true'
       uses: actions/upload-artifact@v7
       with:

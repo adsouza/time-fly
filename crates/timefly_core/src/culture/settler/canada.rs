@@ -4,6 +4,7 @@
 
 use super::super::territories::date;
 use super::{Hold, Settler, Start, boxed};
+use crate::deep_time::YearCe;
 
 const UNCEDED: &str = "unceded";
 
@@ -14,9 +15,14 @@ const INUIT: &str = "Inuit Nunangat";
 /// lasting settlement or post of government. First box first.
 const FRONTIER: &[Hold] = &[
     // Haida Gwaii: the first mission at Masset. The Haida never ceded it.
-    ([-133.3, 51.8, -131.0, 54.3], 1876., UNCEDED, "Haida Gwaii"),
+    (
+        [-133.3, 51.8, -131.0, 54.3],
+        YearCe(1876.),
+        UNCEDED,
+        "Haida Gwaii",
+    ),
     // The Douglas Treaties around Fort Victoria and Nanaimo, 1850–54.
-    ([-124.5, 48.2, -123.2, 49.3], 1850., "", ""),
+    ([-124.5, 48.2, -123.2, 49.3], YearCe(1850.), "", ""),
     // Nunatsiavut: the Labrador Inuit Land Claims Agreement.
     ([-64.5, 54.6, -58.0, 60.4], date(2005, 12, 1), "", INUIT),
     // Nunavik and Eeyou Istchee: the James Bay and Northern Québec Agreement.
@@ -28,58 +34,58 @@ const FRONTIER: &[Hold] = &[
     ([-102.0, 60.0, -60.0, 84.0], date(1993, 5, 25), "", INUIT),
     ([-120.0, 67.5, -102.0, 84.0], date(1993, 5, 25), "", INUIT),
     // The Yukon: the North-West Mounted Police posts of the Klondike rush.
-    ([-141.0, 60.0, -123.8, 69.7], 1898., "", ""),
+    ([-141.0, 60.0, -123.8, 69.7], YearCe(1898.), "", ""),
     // Treaty 10 in northern Saskatchewan.
-    ([-110.0, 54.5, -102.0, 60.0], 1906., "", ""),
+    ([-110.0, 54.5, -102.0, 60.0], YearCe(1906.), "", ""),
     // Treaty 8, from Lesser Slave Lake to Great Slave Lake.
-    ([-125.0, 54.5, -102.0, 62.6], 1899., "", ""),
+    ([-125.0, 54.5, -102.0, 62.6], YearCe(1899.), "", ""),
     // Treaty 11 on the Mackenzie.
-    ([-136.0, 60.0, -102.0, 69.0], 1921., "", ""),
+    ([-136.0, 60.0, -102.0, 69.0], YearCe(1921.), "", ""),
     // Treaty 9 in northern Ontario.
-    ([-89.0, 49.0, -79.5, 57.0], 1905., "", ""),
+    ([-89.0, 49.0, -79.5, 57.0], YearCe(1905.), "", ""),
     // Treaty 3 at Lake of the Woods.
-    ([-95.2, 48.5, -90.0, 50.5], 1873., "", ""),
+    ([-95.2, 48.5, -90.0, 50.5], YearCe(1873.), "", ""),
     // The Robinson Treaties on Lakes Huron and Superior.
-    ([-90.0, 45.8, -79.5, 49.0], 1850., "", ""),
+    ([-90.0, 45.8, -79.5, 49.0], YearCe(1850.), "", ""),
     // Red River: the Selkirk Treaty with Peguis.
-    ([-97.6, 49.6, -96.6, 50.3], 1817., "", ""),
+    ([-97.6, 49.6, -96.6, 50.3], YearCe(1817.), "", ""),
     // Treaties 1 and 2 in Manitoba.
-    ([-102.0, 49.0, -95.2, 52.0], 1871., "", ""),
+    ([-102.0, 49.0, -95.2, 52.0], YearCe(1871.), "", ""),
     // Treaty 5 around Lake Winnipeg and on Hudson Bay.
-    ([-102.0, 50.5, -89.0, 60.0], 1875., "", ""),
+    ([-102.0, 50.5, -89.0, 60.0], YearCe(1875.), "", ""),
     // Treaty 4 in southern Saskatchewan.
-    ([-110.0, 49.0, -102.0, 51.0], 1874., "", ""),
+    ([-110.0, 49.0, -102.0, 51.0], YearCe(1874.), "", ""),
     // Treaty 7 in southern Alberta.
-    ([-117.0, 49.0, -110.0, 51.3], 1877., "", ""),
+    ([-117.0, 49.0, -110.0, 51.3], YearCe(1877.), "", ""),
     // Treaty 6 across the parklands.
-    ([-117.0, 51.0, -102.0, 54.5], 1876., "", ""),
+    ([-117.0, 51.0, -102.0, 54.5], YearCe(1876.), "", ""),
     // British Columbia: the gold-rush colony of 1858. Almost no treaties.
-    ([-139.1, 48.2, -114.0, 60.0], 1858., UNCEDED, ""),
+    ([-139.1, 48.2, -114.0, 60.0], YearCe(1858.), UNCEDED, ""),
     // The Ottawa valley, Algonquin land never ceded: Wright's Town.
-    ([-78.0, 45.0, -74.3, 47.0], 1800., UNCEDED, ""),
+    ([-78.0, 45.0, -74.3, 47.0], YearCe(1800.), UNCEDED, ""),
     // Southern Ontario: the Crawford purchases and the Upper Canada surrenders.
-    ([-83.5, 41.6, -74.3, 45.8], 1783., "", ""),
+    ([-83.5, 41.6, -74.3, 45.8], YearCe(1783.), "", ""),
     // Montréal (Ville-Marie).
-    ([-74.5, 45.0, -72.5, 46.3], 1642., UNCEDED, ""),
+    ([-74.5, 45.0, -72.5, 46.3], YearCe(1642.), UNCEDED, ""),
     // The Eastern Townships.
-    ([-72.5, 45.0, -70.0, 46.0], 1792., UNCEDED, ""),
+    ([-72.5, 45.0, -70.0, 46.0], YearCe(1792.), UNCEDED, ""),
     // Québec and the lower St Lawrence.
-    ([-72.5, 46.0, -70.0, 47.5], 1608., UNCEDED, ""),
+    ([-72.5, 46.0, -70.0, 47.5], YearCe(1608.), UNCEDED, ""),
     // The Saguenay and Lac Saint-Jean.
-    ([-73.5, 47.5, -69.5, 49.5], 1838., UNCEDED, ""),
+    ([-73.5, 47.5, -69.5, 49.5], YearCe(1838.), UNCEDED, ""),
     // The Gaspé.
-    ([-67.5, 48.0, -64.0, 49.3], 1763., UNCEDED, ""),
+    ([-67.5, 48.0, -64.0, 49.3], YearCe(1763.), UNCEDED, ""),
     // The Côte-Nord of Nitassinan.
-    ([-70.0, 48.0, -57.0, 52.0], 1860., UNCEDED, ""),
+    ([-70.0, 48.0, -57.0, 52.0], YearCe(1860.), UNCEDED, ""),
     // Labrador's interior: the air base at Goose Bay.
-    ([-67.8, 51.4, -55.5, 60.4], 1941., UNCEDED, ""),
+    ([-67.8, 51.4, -55.5, 60.4], YearCe(1941.), UNCEDED, ""),
     // Mi'kma'ki and Wolastokuk: Port-Royal. The Peace and Friendship Treaties
     // ceded no land.
-    ([-67.5, 43.3, -59.6, 48.1], 1605., UNCEDED, ""),
+    ([-67.5, 43.3, -59.6, 48.1], YearCe(1605.), UNCEDED, ""),
     // Ktaqmkuk (Newfoundland): Cupids.
-    ([-59.5, 46.5, -52.5, 51.7], 1610., UNCEDED, ""),
+    ([-59.5, 46.5, -52.5, 51.7], YearCe(1610.), UNCEDED, ""),
     // Elsewhere: the Dominion's first years.
-    ([-180.0, -90.0, 180.0, 90.0], 1871., "", ""),
+    ([-180.0, -90.0, 180.0, 90.0], YearCe(1871.), "", ""),
 ];
 
 fn start(lon: f64, lat: f64) -> Start {

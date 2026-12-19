@@ -4,6 +4,7 @@
 
 use super::dated::{At, Row, Says::Text, first, since};
 use super::political::{Ring, cell, within};
+use crate::deep_time::YearCe;
 use serde::Deserialize;
 use std::{collections::BTreeMap, sync::LazyLock};
 
@@ -133,16 +134,13 @@ pub(super) fn in_box([w, s, e, n]: [f64; 4], lon: f64, lat: f64) -> bool {
     w <= lon && lon <= e && s <= lat && lat <= n
 }
 
-pub(super) const fn date(year: u16, month: usize, day: u16) -> f64 {
-    let leap = year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400));
-    let first: u16 = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334][month - 1];
-    let offset = first + day - 1 + (leap && month > 2) as u16;
-    year as f64 + offset as f64 / if leap { 366. } else { 365. }
+pub(super) const fn date(year: u16, month: usize, day: u16) -> crate::deep_time::YearCe {
+    crate::deep_time::YearCe::from_ymd(year, month, day)
 }
 
 #[derive(Deserialize)]
 #[serde(from = "String")]
-struct Date(f64);
+struct Date(crate::deep_time::YearCe);
 
 impl From<String> for Date {
     fn from(s: String) -> Self {
@@ -187,7 +185,7 @@ static PROVINCES: LazyLock<BTreeMap<String, Province>> = LazyLock::new(|| {
 
 // Only supplement modern PRC records. Taiwan, Tibet and Kashmir are
 // resolved earlier by their own dated jurisdiction selectors.
-pub(super) fn province(lon: f64, lat: f64, year: f64, lang: &str) -> Option<&'static str> {
+pub(super) fn province(lon: f64, lat: f64, year: YearCe, lang: &str) -> Option<&'static str> {
     if year < 1991. {
         return None;
     }
@@ -285,7 +283,7 @@ fn kashmir_labels(division: &'static str, status: &'static str, local: bool) -> 
 }
 
 impl Area {
-    fn russian_occupation(self, lon: f64, lat: f64, year: f64) -> bool {
+    fn russian_occupation(self, lon: f64, lat: f64, year: YearCe) -> bool {
         match self {
             Self::Crimea | Self::Sevastopol => year >= date(2014, 2, 27),
             Self::Donbas => year >= date(2014, 5, 11),
@@ -300,7 +298,7 @@ impl Area {
 
     // The dates are editorial period boundaries. The first and last changes
     // within each subregion were not simultaneous across its entire outline.
-    fn kashmir(self, year: f64) -> Option<(&'static str, &'static str)> {
+    fn kashmir(self, year: YearCe) -> Option<(&'static str, &'static str)> {
         use Area::*;
         match self {
             JammuKashmir if year >= date(1947, 10, 27) => {
@@ -329,8 +327,8 @@ impl Area {
 
     // The valley and Ladakh have separate histories. Do not extend a
     // dynasty from the valley across the whole later princely state.
-    fn himalayan_period(self, lon: f64, lat: f64, year: f64) -> Option<&'static str> {
-        if self == Self::Ladakh && (1000.0..1834.0).contains(&year) {
+    fn himalayan_period(self, lon: f64, lat: f64, year: YearCe) -> Option<&'static str> {
+        if self == Self::Ladakh && (1000.0..1834.0).contains(&year.0) {
             return Some("Kingdom of Ladakh");
         }
         if self != Self::JammuKashmir
@@ -339,7 +337,7 @@ impl Area {
         {
             return None;
         }
-        Some(match year {
+        Some(match year.0 {
             1339.0..1586.0 => "Kashmir Sultanate",
             1586.0..1752.0 => "Kashmir · Mughal Empire",
             1752.0..1819.0 => "Kashmir · Afghan rule",
@@ -352,7 +350,7 @@ impl Area {
         self,
         lon: f64,
         lat: f64,
-        year: f64,
+        year: YearCe,
         local: bool,
         lang: &str,
     ) -> Option<Vec<String>> {
@@ -379,7 +377,7 @@ impl Area {
         self,
         lon: f64,
         lat: f64,
-        year: f64,
+        year: YearCe,
         local: bool,
     ) -> Option<Vec<&'static str>> {
         use Area::*;
@@ -398,16 +396,16 @@ impl Area {
                 }
                 labels
             }
-            Crimea | Sevastopol if (1774.0..1783.0).contains(&year) => vec!["Crimean Khanate"],
+            Crimea | Sevastopol if (1774.0..1783.0).contains(&year.0) => vec!["Crimean Khanate"],
             Crimea | Sevastopol if (date(1954, 2, 19)..date(1991, 8, 24)).contains(&year) => {
                 vec!["Ukrainian SSR", "Soviet Union"]
             }
             Tibet if year >= date(1951, 5, 23) => vec!["Tibet", "Chinese occupation"],
             Tibet if year >= 1912. => vec!["Tibet"],
             // Preserve the regional government alongside Qing rule.
-            Tibet if (1720.0..1912.0).contains(&year) => vec!["Tibet", "Qing"],
-            Tibet if (618.0..842.0).contains(&year) => vec!["Tibetan Empire"],
-            Tibet if (1368.0..1720.0).contains(&year) => vec!["Tibet"],
+            Tibet if (1720.0..1912.0).contains(&year.0) => vec!["Tibet", "Qing"],
+            Tibet if (618.0..842.0).contains(&year.0) => vec!["Tibetan Empire"],
+            Tibet if (1368.0..1720.0).contains(&year.0) => vec!["Tibet"],
             Taiwan if year >= date(1945, 10, 25) => vec!["Taiwan"],
             Offshore if year >= date(1949, 10, 1) => vec!["Taiwan"],
             Taiwan if year >= date(1895, 5, 8) => vec!["Taiwan", "Japanese rule"],
@@ -415,7 +413,7 @@ impl Area {
         })
     }
 
-    pub(super) fn arrival(self, lon: f64, lat: f64, year: f64) -> Option<&'static str> {
+    pub(super) fn arrival(self, lon: f64, lat: f64, year: YearCe) -> Option<&'static str> {
         if let Some(period) = self.himalayan_period(lon, lat, year) {
             return Some(period);
         }
@@ -440,11 +438,16 @@ impl Area {
 const ARRIVALS: &[Row] = &[
     since(
         &[Area::Tibet],
-        618.,
+        YearCe(618.),
         Text("Tibetan Empire · Tibetan Plateau"),
     )
-    .until(842.),
-    since(&[Area::Tibet], 1642., Text("Ganden Phodrang · Tibet")).until(date(1951, 5, 23)),
+    .until(YearCe(842.)),
+    since(
+        &[Area::Tibet],
+        YearCe(1642.),
+        Text("Ganden Phodrang · Tibet"),
+    )
+    .until(date(1951, 5, 23)),
     since(
         &[Area::Tibet],
         date(1951, 5, 23),
@@ -452,7 +455,7 @@ const ARRIVALS: &[Row] = &[
     ),
     since(
         &[Area::Tibet],
-        -3000.,
+        YearCe(-3000.),
         Text("Tibetan Plateau communities · Tibet"),
     ),
     since(
@@ -470,33 +473,53 @@ const ARRIVALS: &[Row] = &[
         date(1895, 5, 8),
         Text("Japanese rule · Taiwan"),
     ),
-    since(&[Area::Taiwan], 1683., Text("Qing period · Taiwan")),
-    since(&[Area::Taiwan], 1000., Text("Indigenous peoples · Taiwan")),
+    since(&[Area::Taiwan], YearCe(1683.), Text("Qing period · Taiwan")),
+    since(
+        &[Area::Taiwan],
+        YearCe(1000.),
+        Text("Indigenous peoples · Taiwan"),
+    ),
     since(
         &[Area::JammuKashmir],
-        1846.,
+        YearCe(1846.),
         Text("Jammu and Kashmir · Western Himalayas"),
     ),
-    since(&[Area::Ladakh], 1000., Text("Ladakhi communities · Ladakh")),
+    since(
+        &[Area::Ladakh],
+        YearCe(1000.),
+        Text("Ladakhi communities · Ladakh"),
+    ),
     since(
         &[Area::Gilgit],
-        1846.,
+        YearCe(1846.),
         Text("Gilgit and Baltistan · Karakoram"),
     ),
     since(
         &[Area::Azad],
-        1846.,
+        YearCe(1846.),
         Text("Western Kashmir · Jhelum Valley"),
     ),
-    since(&[Area::AksaiChin], 1846., Text("Aksai Chin · Kashmir")),
-    since(&[Area::Shaksgam], 1846., Text("Shaksgam Valley · Kashmir")),
-    since(&[Area::Siachen], 1846., Text("Siachen Glacier · Karakoram")),
+    since(
+        &[Area::AksaiChin],
+        YearCe(1846.),
+        Text("Aksai Chin · Kashmir"),
+    ),
+    since(
+        &[Area::Shaksgam],
+        YearCe(1846.),
+        Text("Shaksgam Valley · Kashmir"),
+    ),
+    since(
+        &[Area::Siachen],
+        YearCe(1846.),
+        Text("Siachen Glacier · Karakoram"),
+    ),
     since(
         &[Area::Crimea, Area::Sevastopol],
-        1441.,
+        YearCe(1441.),
         Text("Crimean Tatars · Crimean Khanate"),
     )
-    .until(1783.),
+    .until(YearCe(1783.)),
     since(
         &[Area::Crimea, Area::Sevastopol],
         date(1954, 2, 19),
@@ -528,7 +551,7 @@ mod tests {
         CaptionTile::decode(&std::fs::read(file).unwrap()).unwrap()
     }
 
-    fn at((lon, lat): (f64, f64), year: f64, local: bool) -> String {
+    fn at((lon, lat): (f64, f64), year: YearCe, local: bool) -> String {
         let line = tile(lon, lat)
             .at(lon, lat, year, "en", local)
             .jurisdictions
@@ -541,7 +564,7 @@ mod tests {
         let line = |lon, lat, lang| {
             area(lon, lat)
                 .unwrap()
-                .jurisdictions(lon, lat, 2026., false, lang)
+                .jurisdictions(lon, lat, YearCe(2026.), false, lang)
                 .unwrap()
         };
         assert_eq!(
@@ -568,12 +591,12 @@ mod tests {
             (lh, 750., "Tibetan Empire"),
             (lh, 1526., "Tibet"),
             (lh, 1776., "Tibet · Qing"),
-            (lh, date(1951, 5, 22), "Tibet"),
-            (lh, date(1951, 5, 23), "Tibet · Chinese occupation"),
+            (lh, date(1951, 5, 22).0, "Tibet"),
+            (lh, date(1951, 5, 23).0, "Tibet · Chinese occupation"),
             ((88.88, 29.27), 2026., "Tibet · Chinese occupation"),
             (tw, 1929., "Taiwan · Japanese occupation"),
-            (tw, date(1945, 10, 24), "Taiwan · Japanese occupation"),
-            (tw, date(1945, 10, 25), "Taiwan"),
+            (tw, date(1945, 10, 24).0, "Taiwan · Japanese occupation"),
+            (tw, date(1945, 10, 25).0, "Taiwan"),
             (tw, 2026., "Taiwan"),
             ((118.32, 24.43), 2026., "Taiwan"),
             ((119.94, 26.16), 2026., "Taiwan"),
@@ -582,21 +605,23 @@ mod tests {
             // East Turkestan reads as held by force (Tony, 17 December 2026).
             ((75.98, 39.47), 2026., "East Turkestan · Chinese occupation"),
             ((118.08, 24.48), 2026., "China"),
-            ((110.3, 20.03), date(1949, 12, 1), "Republic of China"),
+            ((110.3, 20.03), date(1949, 12, 1).0, "Republic of China"),
         ] {
-            assert_eq!(at(point, year, false), expected, "{point:?} {year}");
+            assert_eq!(at(point, YearCe(year), false), expected, "{point:?} {year}");
         }
         assert_eq!(
-            at((75.98, 39.47), 2026., true),
+            at((75.98, 39.47), YearCe(2026.), true),
             "Xinjiang · Chinese occupation"
         );
         // At the city centre "Shanghai" already appears on the place line.
-        assert_eq!(at((121.47, 31.23), 2026., true), "China");
-        assert_eq!(at((121.32, 31.18), 2026., true), "Shanghai · China");
+        assert_eq!(at((121.47, 31.23), YearCe(2026.), true), "China");
+        assert_eq!(at((121.32, 31.18), YearCe(2026.), true), "Shanghai · China");
         assert!(super::super::political::has_regional_history(
-            88.88, 29.27, 750.
+            88.88,
+            29.27,
+            YearCe(750.)
         ));
-        assert!(!at((118.32, 24.43), 1929., true).contains("Japanese rule"));
+        assert!(!at((118.32, 24.43), YearCe(1929.), true).contains("Japanese rule"));
     }
 
     #[test]
@@ -612,23 +637,35 @@ mod tests {
             ((114.17, 22.304), "Hong Kong", "China"),
         ] {
             assert_eq!(
-                at(point, 2026., true),
+                at(point, YearCe(2026.), true),
                 format!("{division} · {country}"),
                 "{point:?}"
             );
-            assert_eq!(at(point, 2026., false), country, "{point:?}");
+            assert_eq!(at(point, YearCe(2026.), false), country, "{point:?}");
         }
         // In the United States a treaty cession keeps the country's name in
         // its slot, and from high up the nations' lands lead.
         let chicago = (-87.63, 41.88);
         assert_eq!(
-            at(chicago, 2026., true),
+            at(chicago, YearCe(2026.), true),
             "Cook County · Illinois · United States"
         );
-        assert_eq!(at(chicago, 2026., false), "Council of Three Fires lands");
-        assert_eq!(province(113.26, 23.13, 2026., "zh-Hans"), Some("广东省"));
-        assert_eq!(province(113.26, 23.13, 2026., "zh-Hant"), Some("廣東省"));
-        assert_eq!(province(106.55, 29.56, 1991., "en"), Some("Sichuan"));
+        assert_eq!(
+            at(chicago, YearCe(2026.), false),
+            "Council of Three Fires lands"
+        );
+        assert_eq!(
+            province(113.26, 23.13, YearCe(2026.), "zh-Hans"),
+            Some("广东省")
+        );
+        assert_eq!(
+            province(113.26, 23.13, YearCe(2026.), "zh-Hant"),
+            Some("廣東省")
+        );
+        assert_eq!(
+            province(106.55, 29.56, YearCe(1991.), "en"),
+            Some("Sichuan")
+        );
         assert_eq!(
             province(106.55, 29.56, date(1997, 6, 18), "en"),
             Some("Chongqing")
@@ -650,8 +687,8 @@ mod tests {
                 "China",
             ),
         ] {
-            assert_eq!(at(point, 2026., true), expected, "{point:?}");
-            assert_eq!(at(point, 2026., false), country, "{point:?}");
+            assert_eq!(at(point, YearCe(2026.), true), expected, "{point:?}");
+            assert_eq!(at(point, YearCe(2026.), false), country, "{point:?}");
         }
     }
 
@@ -662,7 +699,7 @@ mod tests {
             (72.88, 19.076, "Mumbai", "Maharashtra · India"),
             (113.26, 23.13, "Guangzhou", "Guangdong · China"),
         ] {
-            let caption = tile(lon, lat).at(lon, lat, 2026., "en", true);
+            let caption = tile(lon, lat).at(lon, lat, YearCe(2026.), "en", true);
             assert_eq!(caption.place.as_deref(), Some(place));
             assert_eq!(caption.jurisdictions.join(" · "), expected);
         }
@@ -674,22 +711,22 @@ mod tests {
         let beijing = (116.4, 39.9);
         for (point, year, expected) in [
             (delhi, 1929., "British Raj · British occupation"),
-            (delhi, date(1950, 1, 25), "Dominion of India"),
-            (delhi, date(1950, 1, 26), "India"),
+            (delhi, date(1950, 1, 25).0, "Dominion of India"),
+            (delhi, date(1950, 1, 26).0, "India"),
             (
                 (73.83, 15.49),
                 1951.,
                 "Portuguese India · Portuguese occupation",
             ),
-            (beijing, date(1949, 9, 30), "China"),
-            (beijing, date(1949, 10, 1), "China"),
+            (beijing, date(1949, 9, 30).0, "China"),
+            (beijing, date(1949, 10, 1).0, "China"),
             (
                 (114.17, 22.304),
                 1991.,
                 "British Hong Kong · British occupation",
             ),
         ] {
-            assert_eq!(at(point, year, false), expected, "{point:?} {year}");
+            assert_eq!(at(point, YearCe(year), false), expected, "{point:?} {year}");
         }
     }
 
@@ -699,8 +736,8 @@ mod tests {
             ((37.617, 55.755), "Tverskoy District · Moscow · Russia"),
             ((37.45, 55.89), "Moscow Oblast · Russia"),
         ] {
-            assert_eq!(at(point, 2026., true), expected, "{point:?}");
-            assert_eq!(at(point, 2026., false), "Russia", "{point:?}");
+            assert_eq!(at(point, YearCe(2026.), true), expected, "{point:?}");
+            assert_eq!(at(point, YearCe(2026.), false), "Russia", "{point:?}");
         }
         // In the lands taken from 1551 on (the Volga and Urals, Siberia, the
         // Far East and the North Caucasus) the federal subject stays and the
@@ -733,22 +770,24 @@ mod tests {
             ),
         ] {
             assert_eq!(
-                at(point, 2026., true),
+                at(point, YearCe(2026.), true),
                 format!("{subject} · Russian occupation"),
                 "{point:?}"
             );
             assert_eq!(
-                at(point, 2026., false),
+                at(point, YearCe(2026.), false),
                 format!("{lands} · Russian occupation"),
                 "{point:?}"
             );
         }
         let moscow = tile(37.617, 55.755);
         assert_eq!(
-            moscow.at(37.617, 55.755, 2026., "ru", true).jurisdictions,
+            moscow
+                .at(37.617, 55.755, YearCe(2026.), "ru", true)
+                .jurisdictions,
             ["Тверской район", "Москва", "Россия"]
         );
-        let petersburg = tile(30.35385, 59.9318).at(30.35385, 59.9318, 2026., "en", true);
+        let petersburg = tile(30.35385, 59.9318).at(30.35385, 59.9318, YearCe(2026.), "en", true);
         assert_eq!(petersburg.place.as_deref(), Some("Saint Petersburg"));
         assert_eq!(petersburg.jurisdictions, ["Russia"]);
     }
@@ -756,26 +795,26 @@ mod tests {
     #[test]
     fn russian_hierarchy_follows_the_dated_survey() {
         let moscow = (37.617, 55.755);
-        assert_eq!(at(moscow, 1991., false), "Soviet Union");
+        assert_eq!(at(moscow, YearCe(1991.), false), "Soviet Union");
         assert_eq!(
             at(moscow, date(1991, 12, 25), false),
             "Russian Soviet Federative Socialist Republic"
         );
         assert_eq!(at(moscow, date(1991, 12, 26), false), "Russia");
         assert_eq!(
-            at(moscow, 1994., true),
+            at(moscow, YearCe(1994.), true),
             "Central Administrative Okrug · Moscow · Russia"
         );
         assert_eq!(
-            at((69.02, 61.), 2002., true),
+            at((69.02, 61.), YearCe(2002.), true),
             "Khanty-Mansi Autonomous Okrug · Russian occupation"
         );
         assert_eq!(
-            at((69.02, 61.), 1991., true),
+            at((69.02, 61.), YearCe(1991.), true),
             "Khanty-Mansi Autonomous Okrug · Soviet occupation"
         );
         assert_eq!(
-            at((34.1, 44.95), 2026., true),
+            at((34.1, 44.95), YearCe(2026.), true),
             "Crimea · Ukraine · Russian occupation"
         );
     }
@@ -809,16 +848,16 @@ mod tests {
             ),
         ] {
             assert_eq!(
-                at(point, 2026., true),
+                at(point, YearCe(2026.), true),
                 format!("{local} · {status}"),
                 "{point:?}"
             );
             assert_eq!(
-                at(point, 2026., false),
+                at(point, YearCe(2026.), false),
                 format!("Kashmir · {status}"),
                 "{point:?}"
             );
-            assert!(!at(point, 1929., true).contains("occupation"));
+            assert!(!at(point, YearCe(1929.), true).contains("occupation"));
         }
         for (point, start, status) in [
             ((74.8, 34.08), date(1947, 10, 27), "Indian occupation"),
@@ -829,18 +868,21 @@ mod tests {
             ((77.1, 35.4), date(1984, 4, 13), "Indian occupation"),
         ] {
             assert!(
-                !at(point, start - 1. / 365., false).contains("occupation"),
+                !at(point, YearCe(start.0 - 1. / 365.), false).contains("occupation"),
                 "{point:?}"
             );
             assert_eq!(at(point, start, false), format!("Kashmir · {status}"));
         }
-        assert_eq!(at((74.8, 34.08), 1526., true), "Kashmir Sultanate");
-        assert_eq!(at((74.8, 34.08), 1776., true), "Kashmir · Afghan rule");
-        assert_eq!(at((77.58, 34.16), 1776., true), "Kingdom of Ladakh");
-        assert!(at((74.8, 34.08), 1947., true).contains("Princely State"));
-        assert!(!at((79., 35.1), 1961., true).contains("occupation"));
-        assert!(!at((76.5, 36.15), 1963., true).contains("occupation"));
-        assert!(!at((73.05, 33.69), 2026., true).contains("Kashmir"));
+        assert_eq!(at((74.8, 34.08), YearCe(1526.), true), "Kashmir Sultanate");
+        assert_eq!(
+            at((74.8, 34.08), YearCe(1776.), true),
+            "Kashmir · Afghan rule"
+        );
+        assert_eq!(at((77.58, 34.16), YearCe(1776.), true), "Kingdom of Ladakh");
+        assert!(at((74.8, 34.08), YearCe(1947.), true).contains("Princely State"));
+        assert!(!at((79., 35.1), YearCe(1961.), true).contains("occupation"));
+        assert!(!at((76.5, 36.15), YearCe(1963.), true).contains("occupation"));
+        assert!(!at((73.05, 33.69), YearCe(2026.), true).contains("Kashmir"));
     }
 
     #[test]
@@ -857,9 +899,13 @@ mod tests {
             ((37.75, 48.14), date(2024, 2, 17)),
             ((33.37, 46.75), date(2022, 3, 5)),
         ] {
-            assert_eq!(at(point, start - 1. / 365., false), "Ukraine", "{point:?}");
+            assert_eq!(
+                at(point, YearCe(start.0 - 1. / 365.), false),
+                "Ukraine",
+                "{point:?}"
+            );
             assert_eq!(at(point, start, false), occupied, "{point:?}");
-            assert_eq!(at(point, 2026., false), occupied, "{point:?}");
+            assert_eq!(at(point, YearCe(2026.), false), occupied, "{point:?}");
         }
         for (point, start, end) in [
             ((32.62, 46.63), date(2022, 3, 2), date(2022, 11, 11)),
@@ -870,11 +916,11 @@ mod tests {
             assert_eq!(at(point, end, true), "Ukraine", "{point:?}");
         }
         assert_eq!(
-            at(crimea, 2026., true),
+            at(crimea, YearCe(2026.), true),
             "Crimea · Ukraine · Russian occupation"
         );
         assert_eq!(
-            at((33.52, 44.59), 2026., true),
+            at((33.52, 44.59), YearCe(2026.), true),
             "Sevastopol · Ukraine · Russian occupation"
         );
         for point in [
@@ -884,11 +930,11 @@ mod tests {
             (37.58, 48.73),
             (32.62, 46.63),
         ] {
-            assert_eq!(at(point, 2026., true), "Ukraine", "{point:?}");
+            assert_eq!(at(point, YearCe(2026.), true), "Ukraine", "{point:?}");
         }
-        assert!(at((30.52, 50.45), 1985., true).contains("Soviet Union"));
+        assert!(at((30.52, 50.45), YearCe(1985.), true).contains("Soviet Union"));
         assert_eq!(at((30.52, 50.45), date(1991, 8, 24), true), "Ukraine");
-        assert!(!at((39.72, 47.23), 2026., true).contains("Ukraine"));
+        assert!(!at((39.72, 47.23), YearCe(2026.), true).contains("Ukraine"));
     }
 
     #[test]
@@ -906,12 +952,12 @@ mod tests {
             ),
             (
                 (35.82, 33.12),
-                date(1974, 6, 24),
+                date(1974, 6, 24).0,
                 "Golan Heights · Syria · Israeli occupation",
             ),
             (
                 (35.82, 33.12),
-                date(1974, 6, 25),
+                date(1974, 6, 25).0,
                 "Syria · UN separation area",
             ),
             (
@@ -962,23 +1008,23 @@ mod tests {
                 "Western Sahara · Polisario administration",
             ),
         ] {
-            assert_eq!(at(point, year, true), expected, "{point:?} {year}");
+            assert_eq!(at(point, YearCe(year), true), expected, "{point:?} {year}");
         }
         assert_eq!(
-            at((35.77, 33.27), 2026., false),
+            at((35.77, 33.27), YearCe(2026.), false),
             "Syria · Israeli occupation"
         );
-        assert!(!at((35.77, 33.27), 1966., false).contains("occupation"));
+        assert!(!at((35.77, 33.27), YearCe(1966.), false).contains("occupation"));
         assert!(at((33.32, 35.34), date(1974, 7, 22), true).contains("Turkish occupation"));
         assert!(!at((33.94, 35.12), date(1974, 7, 22), true).contains("Turkish occupation"));
-        let north = at((33.32, 35.34), 2026., true);
+        let north = at((33.32, 35.34), YearCe(2026.), true);
         assert!(north.starts_with("Cyprus · Turkish occupation"), "{north}");
         assert!(north.contains("Northern Cyprus (disputed)"), "{north}");
         for point in [(33.32, 35.34), (33.94, 35.12)] {
-            assert!(!at(point, 1970., true).contains("occupation"));
-            assert!(at(point, 2026., true).contains("Turkish occupation"));
+            assert!(!at(point, YearCe(1970.), true).contains("occupation"));
+            assert!(at(point, YearCe(2026.), true).contains("Turkish occupation"));
         }
-        let south = at((33.36, 35.16), 2026., true);
+        let south = at((33.36, 35.16), YearCe(2026.), true);
         assert!(
             !south.contains("occupation") && !south.contains("buffer"),
             "{south}"
@@ -1017,11 +1063,11 @@ mod tests {
             let german = format!("{country} · Nazi German occupation");
             for (year, expected) in [
                 (start, &soviet),
-                (1941., &soviet),
+                (YearCe(1941.), &soviet),
                 (invasion, &german),
-                (1943., &german),
+                (YearCe(1943.), &german),
                 (retake, &soviet),
-                (1960., &soviet),
+                (YearCe(1960.), &soviet),
             ] {
                 assert_eq!(&at(point, year, true), expected, "{country} {year}");
             }
@@ -1038,28 +1084,32 @@ mod tests {
         for (point, year, expected) in [
             ((141.35, 43.06), 1776., "Ezo · Ainu homelands"),
             (seoul, 1929., "Korea · Japanese occupation"),
-            (seoul, date(1945, 8, 15), "Korea"),
+            (seoul, date(1945, 8, 15).0, "Korea"),
             (seoul, 1946., "Korea · US military administration"),
             ((125.76, 39.01), 1946., "Korea · Soviet administration"),
-            (dili, date(1975, 12, 6), "Timor-Leste"),
+            (dili, date(1975, 12, 6).0, "Timor-Leste"),
             (
                 dili,
-                date(1975, 12, 7),
+                date(1975, 12, 7).0,
                 "Timor-Leste · Indonesian occupation",
             ),
             (dili, 1985., "Timor-Leste · Indonesian occupation"),
-            (dili, date(1999, 10, 25), "Timor-Leste · UN administration"),
-            (dili, date(2002, 5, 20), "Timor-Leste"),
+            (
+                dili,
+                date(1999, 10, 25).0,
+                "Timor-Leste · UN administration",
+            ),
+            (dili, date(2002, 5, 20).0, "Timor-Leste"),
             (naha, 1776., "Ryūkyū Kingdom · Satsuma overlordship"),
             (naha, 1929., "Okinawa · Japanese occupation"),
             (naha, 1960., "Ryūkyū Islands · US occupation"),
             ((129.5, 28.38), 1960., "Amami Islands · Japan"),
-            (naha, date(1972, 5, 15), "Okinawa · Japanese occupation"),
+            (naha, date(1972, 5, 15).0, "Okinawa · Japanese occupation"),
             (honolulu, 1776., "Hawaiian chiefdoms"),
             (honolulu, 1890., "Hawaiian Kingdom"),
             (
                 honolulu,
-                date(1893, 1, 17),
+                date(1893, 1, 17).0,
                 "Hawaiʻi · Provisional Government",
             ),
             (honolulu, 1896., "Republic of Hawaiʻi"),
@@ -1073,10 +1123,10 @@ mod tests {
             ((-72.59, -38.74), 1776., "Mapuche territory · Spanish claim"),
             ((-72.59, -38.74), 1870., "Araucanía · Chilean occupation"),
         ] {
-            assert_eq!(at(point, year, true), expected, "{point:?} {year}");
+            assert_eq!(at(point, YearCe(year), true), expected, "{point:?} {year}");
         }
-        assert_eq!(at(seoul, 2026., false), "South Korea");
-        assert!(!at((123.59, -10.17), 1985., true).contains("Timor-Leste"));
+        assert_eq!(at(seoul, YearCe(2026.), false), "South Korea");
+        assert!(!at((123.59, -10.17), YearCe(1985.), true).contains("Timor-Leste"));
     }
 
     #[test]
@@ -1091,11 +1141,11 @@ mod tests {
                 date(1835, 10, 28),
                 "He Whakaputanga · United Tribes of New Zealand",
             ),
-            (christchurch, 1836., "Aotearoa · iwi and hapū"),
+            (christchurch, YearCe(1836.), "Aotearoa · iwi and hapū"),
             ((-176.55, -43.95), date(1835, 11, 16), "Rēkohu · Moriori"),
             (
                 (-176.55, -43.95),
-                1836.,
+                YearCe(1836.),
                 "Rēkohu · Ngāti Mutunga and Ngāti Tama occupation",
             ),
             (
@@ -1110,7 +1160,7 @@ mod tests {
             ),
             (
                 christchurch,
-                1841.,
+                YearCe(1841.),
                 "Aotearoa · Māori authority · British claim",
             ),
             (
@@ -1118,14 +1168,18 @@ mod tests {
                 date(1841, 5, 3),
                 "Aotearoa · Māori authority · British occupation",
             ),
-            (waikato, 1860., "Waikato · Kīngitanga · British claim"),
+            (
+                waikato,
+                YearCe(1860.),
+                "Waikato · Kīngitanga · British claim",
+            ),
             (
                 waikato,
                 date(1863, 7, 12),
                 "Waikato · Kīngitanga · British invasion",
             ),
-            (christchurch, 1929., "New Zealand occupation"),
-            ((-176.56, -43.95), 2026., "New Zealand occupation"),
+            (christchurch, YearCe(1929.), "New Zealand occupation"),
+            ((-176.56, -43.95), YearCe(2026.), "New Zealand occupation"),
         ] {
             assert_eq!(at(point, year, true), expected, "{point:?} {year}");
         }
@@ -1140,7 +1194,7 @@ mod tests {
             ((172.0, -42.5), "Aotearoa · Te Tiriti o Waitangi"),
             ((-176.56, -43.95), "Rēkohu · Te Tiriti o Waitangi"),
         ] {
-            assert_eq!(at(point, 2026., false), expected, "{point:?}");
+            assert_eq!(at(point, YearCe(2026.), false), expected, "{point:?}");
         }
     }
 
@@ -1174,7 +1228,7 @@ mod tests {
             (sydney, 2026., "New South Wales · Australian occupation"),
             ((145.94, -30.09), 1830., "New South Wales · British claim"),
         ] {
-            assert_eq!(at(point, year, true), expected, "{point:?} {year}");
+            assert_eq!(at(point, YearCe(year), true), expected, "{point:?} {year}");
         }
         // From high up the nation's Country leads, in the Uluru Statement's words.
         for (point, expected) in [
@@ -1184,11 +1238,11 @@ mod tests {
             ((142.22, -10.58), "Kaurareg Country · never ceded"),
             ((121.47, -30.75), "First Nations Country · never ceded"),
         ] {
-            assert_eq!(at(point, 2026., false), expected, "{point:?}");
+            assert_eq!(at(point, YearCe(2026.), false), expected, "{point:?}");
         }
         // Papua was never Australian country, though Queensland once held
         // it: it reads as a British colony (colonies.rs).
-        assert!(at((147.18, -9.44), 1890., true).ends_with("British occupation"));
+        assert!(at((147.18, -9.44), YearCe(1890.), true).ends_with("British occupation"));
     }
 
     #[test]
@@ -1241,7 +1295,7 @@ mod tests {
                 "Oregon Country · Columbia District · United States",
             ),
         ] {
-            assert_eq!(at(point, year, true), expected, "{point:?} {year}");
+            assert_eq!(at(point, YearCe(year), true), expected, "{point:?} {year}");
         }
         // From high up the nations' lands lead; "unceded" where no treaty was signed.
         for (point, expected) in [
@@ -1255,7 +1309,7 @@ mod tests {
             ((-132.15, 54.01), "Haida Gwaii · unceded"),
             (iqaluit, "Inuit Nunangat"),
         ] {
-            assert_eq!(at(point, 2026., false), expected, "{point:?}");
+            assert_eq!(at(point, YearCe(2026.), false), expected, "{point:?}");
         }
     }
 
@@ -1349,7 +1403,7 @@ mod tests {
                 "Oregon Country · Columbia District · United States",
             ),
         ] {
-            assert_eq!(at(point, year, true), expected, "{point:?} {year}");
+            assert_eq!(at(point, YearCe(year), true), expected, "{point:?} {year}");
         }
         // From high up the nations' lands lead, with "never ceded" where no
         // ratified treaty took the land.
@@ -1364,17 +1418,17 @@ mod tests {
             (honolulu, "Hawaiʻi"),
             (hagatna, "Guåhan"),
         ] {
-            assert_eq!(at(point, 2026., false), expected, "{point:?}");
+            assert_eq!(at(point, YearCe(2026.), false), expected, "{point:?}");
         }
         // Georgia in the Caucasus is not a US state.
-        assert_eq!(at((44.79, 41.72), 2026., true), "Georgia");
+        assert_eq!(at((44.79, 41.72), YearCe(2026.), true), "Georgia");
     }
 
     #[test]
     fn zululand_and_port_natal_have_distinct_timelines() {
         let ulundi = (31.42, -28.3);
         let durban = (31.02, -29.86);
-        assert!(!at(ulundi, 1776., true).contains("Zulu Kingdom"));
+        assert!(!at(ulundi, YearCe(1776.), true).contains("Zulu Kingdom"));
         for (point, year, expected) in [
             ((31.29, -29.34), 1827., "Zulu Kingdom"),
             (durban, 1827., "Port Natal · trading settlement"),
@@ -1382,12 +1436,12 @@ mod tests {
             (ulundi, 1878., "Zulu Kingdom"),
             (
                 (30.65, -28.36),
-                date(1879, 1, 11),
+                date(1879, 1, 11).0,
                 "Zulu Kingdom · British invasion",
             ),
-            (ulundi, date(1879, 9, 2), "Zululand · British partition"),
+            (ulundi, date(1879, 9, 2).0, "Zululand · British partition"),
             (ulundi, 1885., "Zululand · contested rule"),
-            (ulundi, date(1887, 5, 19), "Zululand · British occupation"),
+            (ulundi, date(1887, 5, 19).0, "Zululand · British occupation"),
             (
                 ulundi,
                 1929.,
@@ -1395,14 +1449,14 @@ mod tests {
             ),
             (
                 ulundi,
-                date(1977, 2, 1),
+                date(1977, 2, 1).0,
                 "KwaZulu · apartheid homeland · South African occupation",
             ),
             (ulundi, 2026., "KwaZulu-Natal · South Africa"),
         ] {
-            assert_eq!(at(point, year, true), expected, "{point:?} {year}");
+            assert_eq!(at(point, YearCe(year), true), expected, "{point:?} {year}");
         }
-        assert_eq!(at(ulundi, 2026., false), "South Africa");
+        assert_eq!(at(ulundi, YearCe(2026.), false), "South Africa");
     }
 
     #[test]
@@ -1436,7 +1490,7 @@ mod tests {
             ),
             ((39.67, -4.05), 1776., "Mombasa · Mazrui dynasty"),
         ] {
-            assert_eq!(at(point, year, true), expected, "{point:?} {year}");
+            assert_eq!(at(point, YearCe(year), true), expected, "{point:?} {year}");
         }
     }
 
@@ -1444,7 +1498,7 @@ mod tests {
     /// occupier changed (Tony, 16 December 2026).
     #[test]
     fn occupations_name_the_year_they_began() {
-        let dated = |(lon, lat): (f64, f64), year: f64, local: bool| {
+        let dated = |(lon, lat): (f64, f64), year: YearCe, local: bool| {
             tile(lon, lat)
                 .at(lon, lat, year, "en", local)
                 .jurisdictions
@@ -1589,7 +1643,7 @@ mod tests {
             ((-1.62, 6.69), 1850., true, "Asante Kingdom"),
         ] {
             assert_eq!(
-                dated(point, year + 0.5, local),
+                dated(point, YearCe(year + 0.5), local),
                 expected,
                 "{point:?} {year}"
             );
@@ -1598,7 +1652,7 @@ mod tests {
 
     #[test]
     fn spain_and_frances_conquests_read_occupation_to_the_present() {
-        let dated = |(lon, lat): (f64, f64), year: f64| {
+        let dated = |(lon, lat): (f64, f64), year: YearCe| {
             tile(lon, lat)
                 .at(lon, lat, year, "en", false)
                 .jurisdictions
@@ -1659,7 +1713,7 @@ mod tests {
             ),
             ((-3.7, 40.42), 1857., "Spain"),
         ] {
-            assert_eq!(dated(point, year), expected, "{point:?} {year}");
+            assert_eq!(dated(point, YearCe(year)), expected, "{point:?} {year}");
         }
     }
 
@@ -1696,7 +1750,7 @@ mod tests {
                 "Captaincy General of Puerto Rico · Spanish occupation",
             ),
         ] {
-            assert_eq!(at(point, year, false), expected, "{point:?} {year}");
+            assert_eq!(at(point, YearCe(year), false), expected, "{point:?} {year}");
         }
     }
 
@@ -1731,7 +1785,7 @@ mod tests {
                 "French Nosy Be · Kingdom of Imerina · French occupation",
             ),
         ] {
-            assert_eq!(at(point, year, false), expected, "{point:?} {year}");
+            assert_eq!(at(point, YearCe(year), false), expected, "{point:?} {year}");
         }
     }
 
@@ -1802,7 +1856,7 @@ mod tests {
             ((21.01, 52.23), 1950., "Poland"),
             ((23.83, 53.68), 2026., "Belarus"),
         ] {
-            assert_eq!(at(point, year, false), expected, "{point:?} {year}");
+            assert_eq!(at(point, YearCe(year), false), expected, "{point:?} {year}");
         }
     }
 
@@ -1832,7 +1886,7 @@ mod tests {
             ((141.35, 43.06), 1857., "Tokugawa Shogunate"),
             ((141.35, 43.06), 1991., "Hokkaidō · Japanese occupation"),
         ] {
-            assert_eq!(at(point, year, false), expected, "{point:?} {year}");
+            assert_eq!(at(point, YearCe(year), false), expected, "{point:?} {year}");
         }
     }
 
@@ -1873,7 +1927,7 @@ mod tests {
             ((106.92, 47.92), 2026., "Mongolia"),
             ((85.32, 27.7), 1526., ""),
         ] {
-            assert_eq!(at(point, year, false), expected, "{point:?} {year}");
+            assert_eq!(at(point, YearCe(year), false), expected, "{point:?} {year}");
         }
     }
 
@@ -1916,7 +1970,7 @@ mod tests {
             ((68.78, 38.56), 1929., "Tajik ASSR · Soviet occupation"),
             ((69.24, 41.3), 2026., "Uzbekistan"),
         ] {
-            assert_eq!(at(point, year, false), expected, "{point:?} {year}");
+            assert_eq!(at(point, YearCe(year), false), expected, "{point:?} {year}");
         }
     }
 
@@ -1953,7 +2007,7 @@ mod tests {
             ((94.11, 25.67), 1991., "Naga Hills · Indian occupation"),
             ((91.88, 25.57), 2026., "India"),
         ] {
-            assert_eq!(at(point, year, false), expected, "{point:?} {year}");
+            assert_eq!(at(point, YearCe(year), false), expected, "{point:?} {year}");
         }
     }
 
@@ -2002,7 +2056,7 @@ mod tests {
             ),
             ((48.67, 31.32), 2026., "Khuzestan · Iranian occupation"),
         ] {
-            assert_eq!(at(point, year, false), expected, "{point:?} {year}");
+            assert_eq!(at(point, YearCe(year), false), expected, "{point:?} {year}");
         }
     }
 
@@ -2029,7 +2083,7 @@ mod tests {
                 "All-Palestine Government · Egyptian occupation",
             ),
         ] {
-            assert_eq!(at(point, year, false), expected, "{point:?} {year}");
+            assert_eq!(at(point, YearCe(year), false), expected, "{point:?} {year}");
         }
     }
 
@@ -2055,13 +2109,13 @@ mod tests {
             ((11.35, 46.5), 1991., "Italy"),
             ((11.12, 46.07), 1929., "Italy"),
         ] {
-            assert_eq!(at(point, year, false), expected, "{point:?} {year}");
+            assert_eq!(at(point, YearCe(year), false), expected, "{point:?} {year}");
         }
     }
 
     #[test]
     fn wales_and_ireland_read_english_then_british_occupation() {
-        let dated = |(lon, lat): (f64, f64), year: f64, local: bool| {
+        let dated = |(lon, lat): (f64, f64), year: YearCe, local: bool| {
             tile(lon, lat)
                 .at(lon, lat, year, "en", local)
                 .jurisdictions
@@ -2133,7 +2187,7 @@ mod tests {
             ((-0.13, 51.51), 1026., false, "Kingdom of England"),
         ] {
             assert_eq!(
-                dated(point, year + 0.5, local),
+                dated(point, YearCe(year + 0.5), local),
                 expected,
                 "{point:?} {year}"
             );
@@ -2142,7 +2196,7 @@ mod tests {
 
     #[test]
     fn africa_and_americas_survey_fixes() {
-        let line = |(lon, lat): (f64, f64), year: f64| {
+        let line = |(lon, lat): (f64, f64), year: YearCe| {
             tile(lon, lat)
                 .at(lon, lat, year, "en", false)
                 .jurisdictions
@@ -2218,13 +2272,13 @@ mod tests {
             ),
             ((-68.06, -38.95), 1776., "Spanish claim"),
         ] {
-            assert_eq!(line(point, year), expected, "{point:?} {year}");
+            assert_eq!(line(point, YearCe(year)), expected, "{point:?} {year}");
         }
     }
 
     #[test]
     fn africa_held_and_ended_occupations() {
-        let line = |(lon, lat): (f64, f64), year: f64| {
+        let line = |(lon, lat): (f64, f64), year: YearCe| {
             tile(lon, lat)
                 .at(lon, lat, year, "en", false)
                 .jurisdictions
@@ -2311,13 +2365,13 @@ mod tests {
                 "Anglo-Egyptian Sudan · British occupation since 1899",
             ),
         ] {
-            assert_eq!(line(point, year), expected, "{point:?} {year}");
+            assert_eq!(line(point, YearCe(year)), expected, "{point:?} {year}");
         }
     }
 
     #[test]
     fn americas_held_and_ended_occupations() {
-        let line = |(lon, lat): (f64, f64), year: f64| {
+        let line = |(lon, lat): (f64, f64), year: YearCe| {
             tile(lon, lat)
                 .at(lon, lat, year, "en", false)
                 .jurisdictions
@@ -2418,7 +2472,7 @@ mod tests {
                 "British Virgin Islands · British occupation since 1672",
             ),
         ] {
-            assert_eq!(line(point, year), expected, "{point:?} {year}");
+            assert_eq!(line(point, YearCe(year)), expected, "{point:?} {year}");
         }
     }
 }

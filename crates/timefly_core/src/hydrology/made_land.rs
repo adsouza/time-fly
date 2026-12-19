@@ -38,6 +38,8 @@ use std::sync::OnceLock;
 
 use serde::Deserialize;
 
+use crate::deep_time::CalendarYear;
+
 /// The shipped made land's JSON.
 pub fn made_land_json() -> &'static str {
     crate::packed::packed_text!("hydrology/made_land.json")
@@ -53,7 +55,7 @@ pub struct Piece {
     pub name: String,
     /// The year (CE) the fill reached the outline's seaward edge; water before it. For a dug
     /// piece, the year the cut was flooded; ground before it.
-    pub made_ce: i32,
+    pub made_ce: CalendarYear,
     pub source: String,
     /// Water dug out of the land (a canal, a basin) rather than land filled out of the water.
     #[serde(default)]
@@ -163,22 +165,22 @@ pub fn shipped() -> &'static [Piece] {
     PIECES.get_or_init(|| parse(made_land_json()).expect("the shipped made land parses"))
 }
 
-/// How far (m) `(lat, lon)` lies inside made land not yet made in `year_ce` (the most over
+/// How far (m) `(lat, lon)` lies inside made land not yet made in `year` (the most over
 /// every such piece holding it), or `None` where none holds it.
-pub fn unmade_m(pieces: &[Piece], lat: f64, lon: f64, year_ce: f64) -> Option<f64> {
-    pending(pieces, lat, lon, year_ce, false)
+pub fn unmade_m(pieces: &[Piece], lat: f64, lon: f64, year: CalendarYear) -> Option<f64> {
+    pending(pieces, lat, lon, year, false)
 }
 
-/// How far (m) `(lat, lon)` lies inside dug water not yet dug in `year_ce` (the most over
+/// How far (m) `(lat, lon)` lies inside dug water not yet dug in `year` (the most over
 /// every such piece holding it), or `None` where none holds it.
-pub fn undug_m(pieces: &[Piece], lat: f64, lon: f64, year_ce: f64) -> Option<f64> {
-    pending(pieces, lat, lon, year_ce, true)
+pub fn undug_m(pieces: &[Piece], lat: f64, lon: f64, year: CalendarYear) -> Option<f64> {
+    pending(pieces, lat, lon, year, true)
 }
 
-fn pending(pieces: &[Piece], lat: f64, lon: f64, year_ce: f64, dug: bool) -> Option<f64> {
+fn pending(pieces: &[Piece], lat: f64, lon: f64, year: CalendarYear, dug: bool) -> Option<f64> {
     pieces
         .iter()
-        .filter(|p| p.dug == dug && f64::from(p.made_ce) > year_ce)
+        .filter(|p| p.dug == dug && p.made_ce > year)
         .filter_map(|p| p.inside_m(lat, lon))
         .reduce(f64::max)
 }
@@ -199,13 +201,13 @@ mod tests {
         let p = parse(SQUARE).unwrap();
         // 0.005° east of the west edge: about 426 m in from it, 426 m from the east edge.
         let (lat, lon) = (40.005, -73.995);
-        let d = unmade_m(&p, lat, lon, 1700.0).expect("water in 1700");
+        let d = unmade_m(&p, lat, lon, CalendarYear(1700)).expect("water in 1700");
         assert!((d - 426.0).abs() < 5.0, "{d}");
         // Inside B (made 1900) only on its edge here; well inside it nearer the west.
-        assert!(unmade_m(&p, lat, -73.998, 1850.0).is_some());
-        assert!(unmade_m(&p, lat, -73.992, 1850.0).is_none());
-        assert_eq!(unmade_m(&p, lat, lon, 1900.0), None);
-        assert_eq!(unmade_m(&p, 40.02, lon, 1700.0), None);
+        assert!(unmade_m(&p, lat, -73.998, CalendarYear(1850)).is_some());
+        assert!(unmade_m(&p, lat, -73.992, CalendarYear(1850)).is_none());
+        assert_eq!(unmade_m(&p, lat, lon, CalendarYear(1900)), None);
+        assert_eq!(unmade_m(&p, 40.02, lon, CalendarYear(1700)), None);
     }
 
     #[test]
@@ -219,11 +221,11 @@ mod tests {
         let p = parse(&dug).unwrap();
         assert!(p[0].dug && !p[1].dug);
         let (lat, lon) = (40.005, -73.992);
-        assert!(undug_m(&p, lat, lon, 1700.0).is_some());
-        assert_eq!(undug_m(&p, lat, lon, 1800.0), None);
+        assert!(undug_m(&p, lat, lon, CalendarYear(1700)).is_some());
+        assert_eq!(undug_m(&p, lat, lon, CalendarYear(1800)), None);
         // The dug piece is no fill: only B (filled 1900) counts as unmade.
-        assert_eq!(unmade_m(&p, lat, lon, 1700.0), None);
-        assert!(unmade_m(&p, lat, -73.998, 1700.0).is_some());
+        assert_eq!(unmade_m(&p, lat, lon, CalendarYear(1700)), None);
+        assert!(unmade_m(&p, lat, -73.998, CalendarYear(1700)).is_some());
     }
 
     #[test]
@@ -236,9 +238,10 @@ mod tests {
         let p = parse(&holed).unwrap();
         assert_eq!(p[0].holes.len(), 1);
         // In the hole: no piece unmade there (B covers only the west half).
-        assert_eq!(unmade_m(&p, 40.005, -73.992, 1700.0), None);
+        assert_eq!(unmade_m(&p, 40.005, -73.992, CalendarYear(1700)), None);
         // Beside it, the distance runs to the hole's edge (0.0015° of longitude, about 128 m).
-        let d = unmade_m(&p, 40.005, -73.9945, 1700.0).expect("A's water beside the hole");
+        let d =
+            unmade_m(&p, 40.005, -73.9945, CalendarYear(1700)).expect("A's water beside the hole");
         assert!((d - 128.0).abs() < 5.0, "{d}");
     }
 
@@ -258,18 +261,21 @@ mod tests {
     #[test]
     fn delta_work_islands_and_flevoland_polders_appear_in_order() {
         for (lat, lon, year) in [
-            (51.6526, 3.7201, 1969.),
-            (51.6290, 3.6920, 1970.),
-            (51.6172, 3.6810, 1971.),
-            (52.740, 5.780, 1942.),
-            (52.517, 5.594, 1957.),
-            (52.380, 5.318, 1968.),
+            (51.6526, 3.7201, 1969),
+            (51.6290, 3.6920, 1970),
+            (51.6172, 3.6810, 1971),
+            (52.740, 5.780, 1942),
+            (52.517, 5.594, 1957),
+            (52.380, 5.318, 1968),
         ] {
             assert!(
-                unmade_m(shipped(), lat, lon, year - 1.).is_some(),
+                unmade_m(shipped(), lat, lon, CalendarYear(year - 1)).is_some(),
                 "{lat} {lon}"
             );
-            assert!(unmade_m(shipped(), lat, lon, year).is_none(), "{lat} {lon}");
+            assert!(
+                unmade_m(shipped(), lat, lon, CalendarYear(year)).is_none(),
+                "{lat} {lon}"
+            );
         }
     }
 
@@ -284,26 +290,28 @@ mod tests {
         // The IJ polders at Westpoort and the station islands: water in 1776, made by 1929.
         for (lat, lon) in [(52.405, 4.80), (52.379, 4.900)] {
             assert!(
-                water(lat, lon, 1776.0) && !water(lat, lon, 1929.0),
+                water(lat, lon, CalendarYear(1776)) && !water(lat, lon, CalendarYear(1929)),
                 "{lat} {lon}"
             );
         }
         // Prinseneiland and Wittenburg: water in 1526, made by 1776; the Dam never.
         for (lat, lon) in [(52.3875, 4.8865), (52.372, 4.925)] {
             assert!(
-                water(lat, lon, 1526.0) && !water(lat, lon, 1776.0),
+                water(lat, lon, CalendarYear(1526)) && !water(lat, lon, CalendarYear(1776)),
                 "{lat} {lon}"
             );
         }
-        assert!(!water(52.373, 4.893, 1526.0));
+        assert!(!water(52.373, 4.893, CalendarYear(1526)));
         // The Beemster a lake in 1526, the Haarlemmermeer until 1852, IJburg until the 2000s.
-        assert!(water(52.55, 4.91, 1526.0) && !water(52.55, 4.91, 1776.0));
-        assert!(water(52.30, 4.69, 1776.0) && !water(52.30, 4.69, 1929.0));
-        assert!(water(52.356, 5.00, 1991.0) && !water(52.356, 5.00, 2026.0));
+        assert!(water(52.55, 4.91, CalendarYear(1526)) && !water(52.55, 4.91, CalendarYear(1776)));
+        assert!(water(52.30, 4.69, CalendarYear(1776)) && !water(52.30, 4.69, CalendarYear(1929)));
+        assert!(
+            water(52.356, 5.00, CalendarYear(1991)) && !water(52.356, 5.00, CalendarYear(2026))
+        );
         // The North Sea Canal's cut through the dunes and the Merwede Canal: ground in 1776.
         for (lat, lon) in [(52.4645, 4.61), (52.33, 5.0164)] {
             assert!(
-                ground(lat, lon, 1776.0) && !ground(lat, lon, 1929.0),
+                ground(lat, lon, CalendarYear(1776)) && !ground(lat, lon, CalendarYear(1929)),
                 "{lat} {lon}"
             );
         }
@@ -324,7 +332,7 @@ mod tests {
             (37.7935, -122.4010),
         ] {
             assert!(
-                water(lat, lon, 1776.0) && !water(lat, lon, 1857.0),
+                water(lat, lon, CalendarYear(1776)) && !water(lat, lon, CalendarYear(1857)),
                 "{lat} {lon}"
             );
         }
@@ -341,7 +349,7 @@ mod tests {
             (-33.8765, 151.2015),
         ] {
             assert!(
-                water(lat, lon, 1857.0) && !water(lat, lon, 1929.0),
+                water(lat, lon, CalendarYear(1857)) && !water(lat, lon, CalendarYear(1929)),
                 "{lat} {lon}"
             );
         }
@@ -355,14 +363,20 @@ mod tests {
         // The lakefront fill and Shushan Airport: Lake Pontchartrain in 1929, ground by 1991.
         for (lat, lon) in [(30.048, -90.0802), (30.0532, -90.0222)] {
             assert!(
-                water(lat, lon, 1929.0) && !water(lat, lon, 1991.0),
+                water(lat, lon, CalendarYear(1929)) && !water(lat, lon, CalendarYear(1991)),
                 "{lat} {lon}"
             );
         }
         // The Industrial Canal, dug by 1923.
-        assert!(ground(30.0088, -90.027, 1776.0) && !ground(30.0088, -90.027, 1929.0));
+        assert!(
+            ground(30.0088, -90.027, CalendarYear(1776))
+                && !ground(30.0088, -90.027, CalendarYear(1929))
+        );
         // The Harvey Canal, begun in 1839: ground in 1776, dug by 1929.
-        assert!(ground(29.8655, -90.068, 1776.0) && !ground(29.8655, -90.068, 1929.0));
+        assert!(
+            ground(29.8655, -90.068, CalendarYear(1776))
+                && !ground(29.8655, -90.068, CalendarYear(1929))
+        );
         // The Intracoastal's swamp cut, the Gulf Outlet and the Algiers Canal: ground in 1929.
         for (lat, lon) in [
             (30.0452, -89.8259),
@@ -370,11 +384,14 @@ mod tests {
             (29.8495, -90.0237),
         ] {
             assert!(
-                ground(lat, lon, 1929.0) && !ground(lat, lon, 1991.0),
+                ground(lat, lon, CalendarYear(1929)) && !ground(lat, lon, CalendarYear(1991)),
                 "{lat} {lon}"
             );
         }
         // The French Quarter was never lake or canal.
-        assert!(!water(29.9584, -90.0644, 1526.0) && !ground(29.9584, -90.0644, 1526.0));
+        assert!(
+            !water(29.9584, -90.0644, CalendarYear(1526))
+                && !ground(29.9584, -90.0644, CalendarYear(1526))
+        );
     }
 }

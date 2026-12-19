@@ -48,7 +48,14 @@ fn centre_cell() -> Cell {
 /// Runs `advance` to the end, returning how many frames it took.
 fn finish(build: &mut Build, scene: &TerrainScene, center: DVec2) -> usize {
     (1..=10_000)
-        .find(|_| advance(build, scene, center))
+        .find(|_| {
+            build.advance(
+                &scene.grid,
+                &scene.settings,
+                center,
+                crate::scene::SHORE_HEIGHT_M,
+            )
+        })
         .unwrap()
 }
 
@@ -84,23 +91,26 @@ fn build_of(
     let data: Vec<u8> = edges.iter().flat_map(|(e, _)| *e).collect();
     let classes: Vec<u8> = edges.iter().map(|(_, c)| *c).collect();
     let mut build = Build::default();
+    let cfg = config();
     if tram {
         build.collect::<true>(
-            scene,
+            &scene.grid,
             DVec2::ZERO,
             CalendarYear(year),
             cell,
             &data,
             &classes,
+            &cfg,
         );
     } else {
         build.collect::<false>(
-            scene,
+            &scene.grid,
             DVec2::ZERO,
             CalendarYear(year),
             cell,
             &data,
             &classes,
+            &cfg,
         );
     }
     finish(&mut build, scene, DVec2::ZERO);
@@ -147,7 +157,7 @@ fn surveyed_modern_decks_raise_the_track_on_spans() {
         // Rises of 8 m at both ends (16 half metres).
         let word = style << 12 | 16 << 6 | 16;
         let build = build_of(
-            PRESENT_YEAR_CE,
+            timefly_core::deep_time::PRESENT_YEAR_CE,
             |_, _| 100.,
             &[(across(cell, 0, word), 0)],
             false,

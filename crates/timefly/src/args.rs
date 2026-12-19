@@ -11,11 +11,87 @@
 //! with `--` is the next flag, never a value.
 //! `--check-data` and `--hydro-check` take their optional values only as `--flag=VALUE`.
 
+use bevy::prelude::Resource;
 use timefly_core::render_scale::RENDER_SCALE_PIN_MIN;
 use timefly_core::{deep_time::YearsBp, geo::Coordinates};
 
-use crate::diagnostics::ProbeMode;
-use crate::flight_input::ControlScheme;
+/// Hidden `--diagnostics-probe` modes, for tests and the manual checks.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ProbeMode {
+    /// Panics before opening a window.
+    Panic,
+    /// Opens the window, renders a frame, then panics.
+    PanicAfterFrame,
+    /// Produces a WebGPU validation error on the real game device.
+    #[cfg(target_arch = "wasm32")]
+    RenderError,
+    /// Calls `std::process::abort()`.
+    Abort,
+    /// Logs an error and exits cleanly.
+    Error,
+    /// Exits cleanly.
+    Clean,
+    /// Ends the `App` with `AppExit::Error`, as Bevy does after a render-thread panic or a
+    /// wgpu error.
+    ErrorExit,
+}
+
+impl ProbeMode {
+    pub fn parse(text: &str) -> Option<Self> {
+        Some(match text {
+            "panic" => Self::Panic,
+            "panic-after-frame" => Self::PanicAfterFrame,
+            #[cfg(target_arch = "wasm32")]
+            "render-error" => Self::RenderError,
+            "abort" => Self::Abort,
+            "error" => Self::Error,
+            "clean" => Self::Clean,
+            "error-exit" => Self::ErrorExit,
+            _ => return None,
+        })
+    }
+
+    /// Probes that never open a window run a headless `App`.
+    pub fn is_headless(self) -> bool {
+        match self {
+            Self::PanicAfterFrame => false,
+            #[cfg(target_arch = "wasm32")]
+            Self::RenderError => false,
+            _ => true,
+        }
+    }
+}
+
+/// Which keys and mouse fly: the throttle keys (the default) or, opted into with
+/// `--controls=minecraft` (web `?controls=minecraft`), Minecraft's.
+#[derive(Resource, Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub enum ControlScheme {
+    /// The throttle keys, a drag looks and a double-click flies to a place.
+    #[default]
+    Classic,
+    /// Held `WASD` / `Space` / `Shift` move, `Ctrl` sprints, the grabbed mouse looks, `Esc`
+    /// frees it, and a right-click flies to the place under the crosshair.
+    Minecraft,
+}
+
+impl ControlScheme {
+    /// The word `--controls=` takes.
+    pub fn parse(text: &str) -> Option<ControlScheme> {
+        match text {
+            "classic" => Some(ControlScheme::Classic),
+            "minecraft" => Some(ControlScheme::Minecraft),
+            _ => None,
+        }
+    }
+
+    /// The scheme's name in logs and the launch flag.
+    pub fn name(self) -> &'static str {
+        match self {
+            ControlScheme::Classic => "classic",
+            ControlScheme::Minecraft => "minecraft",
+        }
+    }
+}
 
 /// What the game was asked to do at launch.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

@@ -279,8 +279,8 @@ fn early_london_caption(geo: GeoDir, age: YearsBp) -> Option<&'static str> {
     // the intervals when there is no town. 43 CE marks the invasion, before the foundation.
     #[derive(serde::Deserialize)]
     struct Dates {
-        from: f64,
-        until: f64,
+        from: crate::deep_time::YearCe,
+        until: crate::deep_time::YearCe,
     }
     #[derive(serde::Deserialize)]
     struct Phase {
@@ -300,7 +300,7 @@ fn early_london_caption(geo: GeoDir, age: YearsBp) -> Option<&'static str> {
     if let Some(phase) = HISTORY
         .phases
         .iter()
-        .find(|p| (p.occupation.from..p.occupation.until).contains(&year))
+        .find(|p| p.occupation.from.0 <= year && year < p.occupation.until.0)
     {
         return Some(&phase.caption);
     }
@@ -352,7 +352,7 @@ fn local_arrival(geo: GeoDir, age: YearsBp) -> Option<(&'static str, &'static st
         } else {
             1860.0 + 297.0 / 366.0
         };
-        if year >= cession && year < super::territories::date(1997, 7, 1) {
+        if year >= cession && year < super::territories::date(1997, 7, 1).0 {
             let text = if (1941.0 + 358.0 / 365.0..1945.0 + 241.0 / 365.0).contains(&year) {
                 "Japanese occupation · Hong Kong"
             } else {
@@ -391,12 +391,13 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
     let mut here = entries_here(chron, regions, geo);
     let in_region = |polygon: &str| here.iter().any(|&id| chron.get(id).polygon == polygon);
     let territory = super::territories::area(lon, lat);
-    let regional = regional_arrival(lon, lat, year, territory, in_region);
+    let year_ce = age.date();
+    let regional = regional_arrival(lon, lat, year_ce, territory, in_region);
     let colonies = (1732.0..1776.0 + 185. / 366.).contains(&year)
         && (in_region("thirteen-colonies")
             // The simplified Delaware River boundary misses part of Philadelphia.
             || in_region("lenapehoking"));
-    let communities = super::homelands::communities(lon, lat, year, territory, in_region);
+    let communities = super::homelands::communities(lon, lat, year_ce, territory, in_region);
     let q = Queue {
         chron,
         regions,
@@ -439,7 +440,7 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
 fn regional_arrival(
     lon: f64,
     lat: f64,
-    year: f64,
+    year: crate::deep_time::YearCe,
     territory: Option<super::territories::Area>,
     in_region: impl Fn(&str) -> bool,
 ) -> Option<&'static str> {
@@ -465,7 +466,7 @@ fn regional_arrival(
         .or_else(|| {
             // Toutswe and Schroda share the broad Southern Africa polygon
             // in the source. The local arrivals above locate each site.
-            ((700.0..1300.0).contains(&year) && in_region("southern-africa"))
+            ((700.0..1300.0).contains(&year.0) && in_region("southern-africa"))
                 .then_some("Farming and pastoral communities · Southern Africa")
         })
         .or_else(|| {

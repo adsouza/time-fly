@@ -139,9 +139,9 @@ const SURVEY_HILL_M: f64 = 70.0;
 
 /// Continue the beach slope underwater. Returning to a shallow shelf offshore
 /// made the foam shader draw a second shoreline across open water.
-fn survey_bed_m(dir: RenderDir, year_ce: f64) -> f64 {
+fn survey_bed_m(dir: RenderDir, year: timefly_core::deep_time::CalendarYear) -> f64 {
     let reach = SURVEY_RAMP_DEPTH_M / SURVEY_RAMP;
-    let away = timefly_core::hydrology::coastmask::surveyed_coast(dir, reach, year_ce)
+    let away = timefly_core::hydrology::coastmask::surveyed_coast(dir, reach, year)
         .map_or(reach, |coast| -coast.margin_m);
     (-SURVEY_RAMP * away).clamp(-SURVEY_RAMP_DEPTH_M, -0.25)
 }
@@ -160,7 +160,11 @@ const RAISED_BEACH_SLOPE: f64 = 0.015;
 /// ground under its level there are the sea's water. The survey's estuary and the pass's course
 /// rarely line up, and the river ran a metre over the estuary's pieces as a slow, silty strip
 /// with dry holes beside it (the Sanaga's mouth, Tony's bug shot 2026-12-16).
-fn at_estuary(hydro: &EraHydrology, carved: &Carved, year_ce: f64) -> bool {
+fn at_estuary(
+    hydro: &EraHydrology,
+    carved: &Carved,
+    year: timefly_core::deep_time::CalendarYear,
+) -> bool {
     hydro.data_lakes
         && !carved.sea
         && carved.lake.is_none()
@@ -169,7 +173,7 @@ fn at_estuary(hydro: &EraHydrology, carved: &Carved, year_ce: f64) -> bool {
                 && r.level_m <= ESTUARY_RIVER_RISE_M
                 && (r.ribbon_m > 0.0 || carved.h < f64::from(r.level_m))
         })
-        && timefly_core::hydrology::coastmask::surveyed_coast(carved.dir, ESTUARY_REACH_M, year_ce)
+        && timefly_core::hydrology::coastmask::surveyed_coast(carved.dir, ESTUARY_REACH_M, year)
             .is_some()
         && water::surveyed_inlet(hydro, carved.dir, true)
 }
@@ -878,10 +882,10 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
             let mut builder = self.builders[k].take().expect("a builder ran");
             if hydro.data_lakes {
                 let (field, anomaly) = (self.field, self.spec.sea_level_anomaly_m);
-                let year_ce = self.spec.snapshot.calendar_year();
+                let year = self.spec.snapshot.year();
                 builder.end_in_harbours(|d| {
-                    (timefly_core::hydrology::coastmask::harbour_water(d, year_ce)
-                        || timefly_core::hydrology::coastmask::delta_water(d, year_ce))
+                    (timefly_core::hydrology::coastmask::harbour_water(d, year)
+                        || timefly_core::hydrology::coastmask::delta_water(d, year))
                         && field.coast_shift_m(d, anomaly).is_none_or(|shift| {
                             shift <= timefly_core::hydrology::coastmask::SURVEYED_WATER_DEPTH_M
                         })
@@ -1503,7 +1507,7 @@ struct TexelAt {
     texel_m: f64,
     h0: f64,
     below_sea: bool,
-    year_ce: f64,
+    year: timefly_core::deep_time::CalendarYear,
 }
 
 /// A texel's ground before any river's carve, and whether it is a beach the sea plane runs
@@ -1519,7 +1523,7 @@ fn surveyed_water_bed(at: &TexelAt, channel_m: f64, carved: &mut Carved, ground:
     let top =
         channel_m + SURVEY_HILL_M - timefly_core::hydrology::coastmask::SURVEYED_CHANNEL_GROUND_M;
     let keep = smoothstep(channel_m, top, at.h0);
-    let lowered = ground.m.min(survey_bed_m(at.dir, at.year_ce));
+    let lowered = ground.m.min(survey_bed_m(at.dir, at.year));
     // Start with the DEM's own gradient. Blending directly from a flat
     // bed to the full hill over 10 m amplified slopes into cliffs.
     let rise = at.h0 - channel_m;
@@ -1600,7 +1604,7 @@ impl<F: CoarseField> Sampler<'_, F> {
     fn survey_holds(&self, dir: RenderDir) -> bool {
         self.survey_holds_if(
             dir,
-            timefly_core::hydrology::coastmask::surveyed_water(dir, self.snapshot.calendar_year()),
+            timefly_core::hydrology::coastmask::surveyed_water(dir, self.snapshot.year()),
         )
     }
 
@@ -1705,7 +1709,7 @@ impl<F: CoarseField> Sampler<'_, F> {
         texel_m: f64,
     ) -> Option<f64> {
         use timefly_core::hydrology::coastmask;
-        let coast = coastmask::surveyed_coast(dir, SURVEY_RAMP_M, self.snapshot.calendar_year())?;
+        let coast = coastmask::surveyed_coast(dir, SURVEY_RAMP_M, self.snapshot.year())?;
         let m = coast.margin_m;
         if !(0.0..SURVEY_RAMP_M).contains(&m) {
             return None;
@@ -1720,7 +1724,7 @@ impl<F: CoarseField> Sampler<'_, F> {
             if h0 <= -0.25 {
                 return false;
             }
-            let correction = coastmask::water(q, self.snapshot.calendar_year(), below, || {
+            let correction = coastmask::water(q, self.snapshot.year(), below, || {
                 self.field.coast_shift_m(q, self.sea_level_anomaly_m)
             });
             let surveyed =
@@ -1755,7 +1759,7 @@ impl<F: CoarseField> Sampler<'_, F> {
     /// for at least a texel diagonal, then rejoin the original bathymetry.
     fn raised_shore_bed(&self, kind: FieldKind, dir: RenderDir, depth: f64) -> f64 {
         use timefly_core::hydrology::coastmask;
-        let year = self.snapshot.calendar_year();
+        let year = self.snapshot.year();
         let Some(coast) = coastmask::surveyed_coast(dir, 2.0 * SURVEY_RAMP_M, year) else {
             return depth;
         };
@@ -1826,7 +1830,7 @@ impl<F: CoarseField> Sampler<'_, F> {
                 texel_m: self.layers[kind.index()].texel_m,
                 h0,
                 below_sea,
-                year_ce: self.snapshot.calendar_year(),
+                year: self.snapshot.year(),
             };
             self.carve_water(&at, hydro, &mut carved, &mut ground);
         }
@@ -1861,9 +1865,9 @@ impl<F: CoarseField> Sampler<'_, F> {
         let (h, hit) = self.river_carve(at, h1, carved);
         carved.h = if h.is_finite() { h } else { -1.0 };
         carved.hit = hit;
-        if at_estuary(hydro, carved, at.year_ce) {
+        if at_estuary(hydro, carved, at.year) {
             carved.sea = true;
-            ground.m = ground.m.min(survey_bed_m(dir, at.year_ce));
+            ground.m = ground.m.min(survey_bed_m(dir, at.year));
             carved.h = carved.h.min(ground.m);
         }
         let may_ramp = self.survey_beds(at, hydro, surveyed, correction, carved, ground);
@@ -1894,12 +1898,12 @@ impl<F: CoarseField> Sampler<'_, F> {
         };
         let bridged = hydro.data_lakes
             && !at.below_sea
-            && coastmask::harbour_bridge(dir, at.year_ce, |dx, dz| {
+            && coastmask::harbour_bridge(dir, at.year, |dx, dz| {
                 self.grid_neighbour(dir, at.texel_m, dx, dz)
             });
         (
             harbour_lakes,
-            bridged || coastmask::surveyed_water(dir, at.year_ce),
+            bridged || coastmask::surveyed_water(dir, at.year),
         )
     }
 
@@ -2006,13 +2010,13 @@ impl<F: CoarseField> Sampler<'_, F> {
         // Toronto's): its water where the survey holds it, even past the lake's reach.
         // It wins over a lower lake's tap there (a pool in the old river's valley).
         if !harbour_lakes
-            && let Some(tap) = water::reservoir_water(hydro, at.dir, level, at.year_ce)
+            && let Some(tap) = water::reservoir_water(hydro, at.dir, level, at.year)
             && carved.lake.is_none_or(|t| t.level_m < tap.level_m)
         {
             carved.lake = Some(tap);
         }
         match carved.lake {
-            Some(tap) => water::reservoir_shore_m(at.dir, at.h0, h1, &tap, at.year_ce),
+            Some(tap) => water::reservoir_shore_m(at.dir, at.h0, h1, &tap, at.year),
             None => h1,
         }
     }
@@ -2063,7 +2067,7 @@ impl<F: CoarseField> Sampler<'_, F> {
         }
         // Deeper away from the surveyed line, as the land beside it rises
         // (survey_ramp_m), so the drawn shore follows the line, not the texels.
-        let bed = ground.m.min(survey_bed_m(at.dir, at.year_ce));
+        let bed = ground.m.min(survey_bed_m(at.dir, at.year));
         if at.h0 < 0.0 && carved.lake.is_none() && carved.hit.is_none() {
             ground.m = self.raised_shore_bed(at.kind, at.dir, bed);
             carved.h = ground.m;
@@ -2089,7 +2093,7 @@ impl<F: CoarseField> Sampler<'_, F> {
             && let Some(coast) = timefly_core::hydrology::coastmask::surveyed_coast(
                 at.dir,
                 2.0 * SURVEY_RAMP_M,
-                at.year_ce,
+                at.year,
             )
         {
             floor = raised_beach_height(coast.margin_m, floor).max(0.001);

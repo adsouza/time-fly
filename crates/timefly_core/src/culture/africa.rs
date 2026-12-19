@@ -4,6 +4,7 @@
 
 use super::dated::{At, NO, Row, Says::By, Says::Text, always, below, first, since};
 use super::territories::{Area, date};
+use crate::deep_time::YearCe;
 use Area::*;
 
 fn mthatha(lon: f64, lat: f64) -> bool {
@@ -43,7 +44,7 @@ fn natal(lon: f64, lat: f64) -> NatalRegion {
 }
 
 impl NatalRegion {
-    fn political(self, y: f64, local: bool) -> Option<&'static str> {
+    fn political(self, y: YearCe, local: bool) -> Option<&'static str> {
         if y >= date(1910, 5, 31) {
             return Some(if y < date(1961, 5, 31) {
                 if local {
@@ -108,7 +109,7 @@ fn port_natal(lon: f64, lat: f64) -> bool {
 /// The chronology places three distinct sites on the same nine-country polygon. Keep their
 /// arrivals in the archaeological areas instead.
 fn limpopo(at: At) -> Option<&'static str> {
-    Some(match at.y {
+    Some(match at.y.0 {
         ..1000. => "Schroda · Shashe–Limpopo confluence",
         1020.0..1220.0 => "K2 · Shashe–Limpopo confluence",
         1220.0.. => "Mapungubwe · Limpopo Valley",
@@ -118,19 +119,27 @@ fn limpopo(at: At) -> Option<&'static str> {
 
 /// The peoples of southern and western Africa's areas (read in order).
 const CULTURES: &[Row] = &[
-    since(&[SouthAfrica, Botswana, Zimbabwe], 900., By(limpopo))
-        .until(1300.)
-        .lon(28.95, 29.75)
-        .lat(-22.55, -21.85),
-    since(&[Botswana], 700., Text("Toutswe · Eastern Botswana"))
-        .until(1300.)
-        .lon(26.45, 28.25)
-        .lat(-23.4, -21.6),
-    since(&[KwaZuluNatal], 1816., Text("amaZulu · Zululand")).place(zululand),
-    since(&[KwaZuluNatal], 1825., Text("amaZulu · KwaDukuza")).place(kwadukuza),
+    since(
+        &[SouthAfrica, Botswana, Zimbabwe],
+        YearCe(900.),
+        By(limpopo),
+    )
+    .until(YearCe(1300.))
+    .lon(28.95, 29.75)
+    .lat(-22.55, -21.85),
+    since(
+        &[Botswana],
+        YearCe(700.),
+        Text("Toutswe · Eastern Botswana"),
+    )
+    .until(YearCe(1300.))
+    .lon(26.45, 28.25)
+    .lat(-23.4, -21.6),
+    since(&[KwaZuluNatal], YearCe(1816.), Text("amaZulu · Zululand")).place(zululand),
+    since(&[KwaZuluNatal], YearCe(1825.), Text("amaZulu · KwaDukuza")).place(kwadukuza),
     since(
         &[KwaZuluNatal],
-        1824.,
+        YearCe(1824.),
         Text("amaZulu and other communities · eThekwini"),
     )
     .place(port_natal),
@@ -141,67 +150,77 @@ const CULTURES: &[Row] = &[
     ),
     since(
         &[KwaZuluNatal],
-        1500.,
+        YearCe(1500.),
         Text("Nguni-speaking communities · Southeast Africa"),
     ),
     since(
         &[Gauteng],
-        1500.,
+        YearCe(1500.),
         Text("Sotho-Tswana communities · Highveld"),
     ),
-    since(&[EasternCape], 1700., Text("abaThembu · Mthatha region")).place(mthatha),
     since(
         &[EasternCape],
-        1500.,
+        YearCe(1700.),
+        Text("abaThembu · Mthatha region"),
+    )
+    .place(mthatha),
+    since(
+        &[EasternCape],
+        YearCe(1500.),
         Text("Xhosa-speaking communities · Eastern Cape"),
     )
     .lon(26., NO),
     since(
         &[WesternCape],
-        1000.,
+        YearCe(1000.),
         Text("Khoekhoe communities · Cape Peninsula and surrounds"),
     )
     .lon(-NO, below(19.5))
     .lat(-NO, below(-33.)),
-    since(&[Lesotho], 1822., Text("Basotho · Lesotho")),
+    since(&[Lesotho], YearCe(1822.), Text("Basotho · Lesotho")),
     since(
         &[Lesotho],
-        1500.,
+        YearCe(1500.),
         Text("Sotho-speaking communities · Maloti Mountains"),
     ),
-    since(&[Eswatini], 1800., Text("emaSwati · Eswatini")),
+    since(&[Eswatini], YearCe(1800.), Text("emaSwati · Eswatini")),
     since(
         &[Zimbabwe],
-        1050.,
+        YearCe(1050.),
         Text("Great Zimbabwe · Ancestral Shona communities"),
     )
-    .until(1500.)
+    .until(YearCe(1500.))
     .place(great_zimbabwe),
     since(
         &[Zimbabwe],
-        1500.,
+        YearCe(1500.),
         Text("Shona communities · Great Zimbabwe"),
     )
     .place(great_zimbabwe),
     since(
         &[Zimbabwe],
-        1760.,
+        YearCe(1760.),
         Text("Shona communities · Northern Zimbabwe"),
     )
     .lat(-18.8, NO)
     .lon(29.5, NO),
     since(
         &[Zimbabwe],
-        1840.,
+        YearCe(1840.),
         Text("Ndebele communities · Matabeleland"),
     )
     .lat(-NO, below(-18.8))
     .lon(-NO, 29.3),
-    since(&[Asante], 1901., Text("Asante · Kumasi region")),
-    since(&[Asante], 1500., Text("Akan communities · Forest region")).until(1701.),
+    since(&[Asante], YearCe(1901.), Text("Asante · Kumasi region")),
+    since(
+        &[Asante],
+        YearCe(1500.),
+        Text("Akan communities · Forest region"),
+    )
+    .until(YearCe(1701.)),
     since(
         &[Kinshasa],
-        1600.,
+        YearCe(1600.),
         Text("Teke and Humbu communities · Pool Malebo"),
     ),
 ];
@@ -211,7 +230,7 @@ fn natal_line(at: At) -> Option<&'static str> {
 }
 
 fn cape_colony(at: At) -> Option<&'static str> {
-    Some(match at.y {
+    Some(match at.y.0 {
         ..1795. => "Cape Colony · Dutch East India Company",
         1795.0..1803.0 => "Cape Colony · British occupation",
         1803.0..1806.0 => "Cape Colony · Batavian Republic",
@@ -240,7 +259,7 @@ const LINES: &[Row] = &[
     )
     .until(date(1994, 4, 27))
     .place(mthatha),
-    since(&[Gauteng], 1995., Text("Gauteng · South Africa")).local(),
+    since(&[Gauteng], YearCe(1995.), Text("Gauteng · South Africa")).local(),
     since(
         &[WesternCape],
         date(1994, 4, 27),
@@ -262,11 +281,16 @@ const LINES: &[Row] = &[
     since(&[WesternCape], date(1652, 4, 6), By(cape_colony))
         .lon(-NO, below(19.5))
         .lat(-NO, below(-33.)),
-    since(&[EasternCape], 1885., Text("Thembuland · Cape Colony")).place(mthatha),
-    since(&[EasternCape], 1700., Text("Thembuland")).place(mthatha),
+    since(
+        &[EasternCape],
+        YearCe(1885.),
+        Text("Thembuland · Cape Colony"),
+    )
+    .place(mthatha),
+    since(&[EasternCape], YearCe(1700.), Text("Thembuland")).place(mthatha),
     since(&[Lesotho], date(1966, 10, 4), Text("Lesotho")),
-    since(&[Lesotho], 1868., Text("Basutoland · British rule")),
-    since(&[Lesotho], 1822., Text("Basotho Kingdom")),
+    since(&[Lesotho], YearCe(1868.), Text("Basutoland · British rule")),
+    since(&[Lesotho], YearCe(1822.), Text("Basotho Kingdom")),
     since(&[Eswatini], date(2018, 4, 19), Text("Eswatini")),
     since(&[Eswatini], date(1968, 9, 6), Text("Swaziland")),
     since(&[Zimbabwe], date(1980, 4, 18), Text("Zimbabwe")),
@@ -284,38 +308,63 @@ const LINES: &[Row] = &[
     .until(date(1979, 12, 12)),
     since(
         &[Zimbabwe],
-        1923.,
+        YearCe(1923.),
         Text("Southern Rhodesia · British colonial rule"),
     ),
     since(
         &[Zimbabwe],
-        1890.,
+        YearCe(1890.),
         Text("British South Africa Company administration"),
     )
     .place(great_zimbabwe),
-    since(&[Zimbabwe], 1100., Text("Kingdom of Zimbabwe"))
-        .until(1450.)
+    since(&[Zimbabwe], YearCe(1100.), Text("Kingdom of Zimbabwe"))
+        .until(YearCe(1450.))
         .place(great_zimbabwe),
     since(&[Botswana], date(1966, 9, 30), Text("Botswana")),
     since(&[Mozambique], date(1975, 6, 25), Text("Mozambique")),
     since(&[Malawi], date(1964, 7, 6), Text("Malawi")),
     since(&[Zambia], date(1964, 10, 24), Text("Zambia")),
     since(&[Namibia], date(1990, 3, 21), Text("Namibia")),
-    since(&[Asante], 1701., Text("Asante Kingdom")).until(1896.),
-    since(&[Asante], 1896., Text("Asante · British occupation")).until(1902.),
-    since(&[Asante], 1902., Text("Ashanti Colony · British rule")).until(date(1957, 3, 6)),
-    since(&[Kampala], 1300., Text("Kingdom of Buganda")).until(1894.),
-    since(&[Kampala], 1894., Text("Buganda · Uganda Protectorate")).until(date(1962, 10, 9)),
-    since(&[Mombasa], 1300., Text("Mombasa · Swahili city-state")).until(1593.),
-    since(&[Mombasa], 1593., Text("Mombasa · Portuguese rule")).until(1699.),
-    since(&[Mombasa], 1699., Text("Mombasa · Omani rule")).until(1746.),
-    since(&[Mombasa], 1746., Text("Mombasa · Mazrui dynasty")).until(1837.),
-    since(&[Mombasa], 1837., Text("Mombasa · Omani rule")).until(1856.),
-    since(&[Mombasa], 1856., Text("Mombasa · Sultanate of Zanzibar")).until(1888.),
+    since(&[Asante], YearCe(1701.), Text("Asante Kingdom")).until(YearCe(1896.)),
+    since(
+        &[Asante],
+        YearCe(1896.),
+        Text("Asante · British occupation"),
+    )
+    .until(YearCe(1902.)),
+    since(
+        &[Asante],
+        YearCe(1902.),
+        Text("Ashanti Colony · British rule"),
+    )
+    .until(date(1957, 3, 6)),
+    since(&[Kampala], YearCe(1300.), Text("Kingdom of Buganda")).until(YearCe(1894.)),
+    since(
+        &[Kampala],
+        YearCe(1894.),
+        Text("Buganda · Uganda Protectorate"),
+    )
+    .until(date(1962, 10, 9)),
+    since(
+        &[Mombasa],
+        YearCe(1300.),
+        Text("Mombasa · Swahili city-state"),
+    )
+    .until(YearCe(1593.)),
+    since(&[Mombasa], YearCe(1593.), Text("Mombasa · Portuguese rule")).until(YearCe(1699.)),
+    since(&[Mombasa], YearCe(1699.), Text("Mombasa · Omani rule")).until(YearCe(1746.)),
+    since(&[Mombasa], YearCe(1746.), Text("Mombasa · Mazrui dynasty")).until(YearCe(1837.)),
+    since(&[Mombasa], YearCe(1837.), Text("Mombasa · Omani rule")).until(YearCe(1856.)),
+    since(
+        &[Mombasa],
+        YearCe(1856.),
+        Text("Mombasa · Sultanate of Zanzibar"),
+    )
+    .until(YearCe(1888.)),
 ];
 
 impl Area {
-    pub(super) fn african_culture(self, lon: f64, lat: f64, y: f64) -> Option<&'static str> {
+    pub(super) fn african_culture(self, lon: f64, lat: f64, y: YearCe) -> Option<&'static str> {
         let at = At {
             area: self,
             lon,
@@ -330,7 +379,7 @@ impl Area {
         self,
         lon: f64,
         lat: f64,
-        y: f64,
+        y: YearCe,
         local: bool,
     ) -> Option<&'static str> {
         let at = At {

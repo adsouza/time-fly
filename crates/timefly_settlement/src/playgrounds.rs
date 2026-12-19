@@ -27,7 +27,7 @@ use timefly_core::settlement::city::playgrounds::{Era, Playground};
 use timefly_core::settlement::layout::OrientedRect;
 use timefly_core::settlement::sites::seed_unit_at;
 
-use timefly_landmarks::geometry::Builder;
+use timefly_geom::Builder;
 
 /// A playground's parts are built within this distance (m) of the camera, and dropped past
 /// [`KEEP_M`]; they fade out over [`FADE_M`] before it.

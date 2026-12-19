@@ -8,6 +8,7 @@ mod canada;
 mod us;
 
 use super::territories::{Area, date};
+use crate::deep_time::YearCe;
 
 struct Status {
     /// The occupying power, in the slot of the state's own name.
@@ -55,10 +56,10 @@ struct Own {
 /// An area of the frontier: west, south, east, north in degrees; the year
 /// the occupation began; the peoples' words for its status; and the peoples'
 /// lands where no community names them. Empty strings fall back to the state's.
-type Hold = ([f64; 4], f64, &'static str, &'static str);
+type Hold = ([f64; 4], YearCe, &'static str, &'static str);
 
 /// A Hold's year, words and lands.
-type Start = (f64, &'static str, &'static str);
+type Start = (YearCe, &'static str, &'static str);
 
 /// Names of empires above the state, which the occupier also replaces.
 const EMPIRES: &[&str] = &[
@@ -69,7 +70,7 @@ const EMPIRES: &[&str] = &[
 ];
 
 /// The Acts of Union made England's colonies British.
-const UNION: f64 = date(1707, 5, 1);
+const UNION: YearCe = date(1707, 5, 1);
 
 /// The survey's colonies keep their own names, without the prefix.
 const COLONY: &str = "Colony of ";
@@ -77,15 +78,15 @@ const COLONY: &str = "Colony of ";
 const NEW_ZEALAND: &[&str] = &["New Zealand", "Dominion of New Zealand"];
 
 /// The Dominion of New Zealand (survey record start).
-const DOMINION: f64 = date(1907, 9, 26);
+const DOMINION: YearCe = date(1907, 9, 26);
 
-fn aotearoa(area: Option<Area>, year: f64) -> Option<Status> {
+fn aotearoa(area: Option<Area>, year: YearCe) -> Option<Status> {
     use Area::*;
     let (start, lands) = match area? {
         // The Crown's proclamation of sovereignty over both main islands.
         Aotearoa | Northland | Waikato => (date(1840, 5, 21), "Aotearoa"),
         // Rēkohu was declared part of the colony in 1842.
-        Rekohu => (1842., "Rēkohu"),
+        Rekohu => (YearCe(1842.), "Rēkohu"),
         _ => return None,
     };
     let occupier = if year < DOMINION {
@@ -135,7 +136,7 @@ fn or<'a>(value: &'a str, default: &'a str) -> &'a str {
 fn settled(
     settler: &Settler,
     labels: &[String],
-    (lon, lat, year): (f64, f64, f64),
+    (lon, lat, year): (f64, f64, YearCe),
 ) -> Option<Status> {
     let (from, words, lands) = (settler.start)(lon, lat);
     let who = settler
@@ -164,7 +165,7 @@ fn settled(
     })
 }
 
-fn status(area: Option<Area>, labels: &[String], place: (f64, f64, f64)) -> Option<Status> {
+fn status(area: Option<Area>, labels: &[String], place: (f64, f64, YearCe)) -> Option<Status> {
     aotearoa(area, place.2)
         .or_else(|| settled(&australia::AUSTRALIA, labels, place))
         .or_else(|| us::status(labels, place))
@@ -184,7 +185,7 @@ pub(super) fn says_who_holds(labels: &[String]) -> bool {
 pub(super) fn with_status(
     labels: Vec<String>,
     area: Option<Area>,
-    (lon, lat, year): (f64, f64, f64),
+    (lon, lat, year): (f64, f64, YearCe),
     local: bool,
     english: bool,
 ) -> Vec<String> {

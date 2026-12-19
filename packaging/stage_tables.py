@@ -9,6 +9,14 @@ from the same checkout as the build is all it takes. Fails, copying nothing, whe
 missing or names a missing file or a path outside DATA. Prints the count and total size staged.
 """
 
+import sys as _sys
+from pathlib import Path as _Path
+_BAKE = str(_Path(__file__).resolve().parents[1] / "tools" / "bake")
+if _BAKE not in _sys.path:
+    _sys.path.insert(0, _BAKE)
+from timefly_bake.log import traced  # noqa: E402
+
+
 import argparse
 from pathlib import Path
 import shutil
@@ -20,10 +28,12 @@ p.add_argument("dest", type=Path)
 args = p.parse_args()
 
 
+@traced
 def die(message):
     sys.exit(f"stage_tables.py: {message}")
 
 
+@traced
 def listed(data):
     try:
         text = (data / "fetched_tables.txt").read_text(encoding="utf-8")

@@ -3,6 +3,7 @@
 //! the area with guards, read the same way: the first arm that matches decides.
 
 use super::territories::Area;
+use crate::deep_time::YearCe;
 
 /// What a row is asked about.
 #[derive(Clone, Copy)]
@@ -11,7 +12,7 @@ pub(super) struct At {
     pub lon: f64,
     pub lat: f64,
     /// The date (fractional years CE, [`super::territories::date`]).
-    pub y: f64,
+    pub y: YearCe,
     /// Whether the caption is for the place itself (a local view), not the wider country.
     pub local: bool,
 }
@@ -30,8 +31,8 @@ pub(super) enum Says {
 pub(super) struct Row {
     pub areas: &'static [Area],
     /// From this date (inclusive) until that one (exclusive).
-    pub from: f64,
-    pub until: f64,
+    pub from: YearCe,
+    pub until: YearCe,
     /// The longitude and latitude spans (inclusive).
     pub lon: (f64, f64),
     pub lat: (f64, f64),
@@ -45,11 +46,11 @@ pub(super) struct Row {
 const ANY: (f64, f64) = (f64::NEG_INFINITY, f64::INFINITY);
 
 /// A row for `areas` from `from` on, anywhere in them.
-pub(super) const fn since(areas: &'static [Area], from: f64, says: Says) -> Row {
+pub(super) const fn since(areas: &'static [Area], from: YearCe, says: Says) -> Row {
     Row {
         areas,
         from,
-        until: f64::INFINITY,
+        until: YearCe::INFINITY,
         lon: ANY,
         lat: ANY,
         local_only: false,
@@ -60,7 +61,7 @@ pub(super) const fn since(areas: &'static [Area], from: f64, says: Says) -> Row 
 
 /// A row for `areas` at any date.
 pub(super) const fn always(areas: &'static [Area], says: Says) -> Row {
-    since(areas, f64::NEG_INFINITY, says)
+    since(areas, YearCe::NEG_INFINITY, says)
 }
 
 /// Just below `x`: a strict `<` bound as an inclusive one.
@@ -73,7 +74,7 @@ pub(super) const NO: f64 = f64::INFINITY;
 
 impl Row {
     /// Until `until` (exclusive).
-    pub(super) const fn until(mut self, until: f64) -> Row {
+    pub(super) const fn until(mut self, until: YearCe) -> Row {
         self.until = until;
         self
     }
@@ -142,8 +143,8 @@ mod tests {
 
     #[test]
     fn rows_bound_dates_and_places_as_the_guards_did() {
-        let row = since(&[Area::Hawaii], 1795., Says::Text("x"))
-            .until(1810.)
+        let row = since(&[Area::Hawaii], YearCe(1795.), Says::Text("x"))
+            .until(YearCe(1810.))
             .lon(-NO, below(-159.));
         let at = |lon, y| At {
             area: Area::Hawaii,
@@ -152,10 +153,10 @@ mod tests {
             y,
             local: false,
         };
-        assert_eq!(first(&[row], at(-160., 1795.)), Some(Some("x")));
-        assert_eq!(first(&[row], at(-160., 1810.)), None);
-        assert_eq!(first(&[row], at(-159., 1800.)), None);
-        assert_eq!(first(&[row.local()], at(-160., 1800.)), None);
+        assert_eq!(first(&[row], at(-160., YearCe(1795.))), Some(Some("x")));
+        assert_eq!(first(&[row], at(-160., YearCe(1810.))), None);
+        assert_eq!(first(&[row], at(-159., YearCe(1800.))), None);
+        assert_eq!(first(&[row.local()], at(-160., YearCe(1800.))), None);
     }
 
     #[test]

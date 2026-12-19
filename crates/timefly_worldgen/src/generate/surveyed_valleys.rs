@@ -164,7 +164,7 @@ impl Survey {
                 .iter()
                 .find(|l| l.gdw_id == id)
         });
-        if lake.is_some_and(|l| grid.spec.snapshot.calendar_year() < l.fill_year.as_f64()) {
+        if lake.is_some_and(|l| grid.spec.snapshot.year() < l.fill_year) {
             return;
         }
         let Some(north) = local(lat + 0.001, lon).map(|n| (n - centre).normalize()) else {

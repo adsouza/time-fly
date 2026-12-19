@@ -14,15 +14,21 @@ mod outlines;
 
 use super::empires::inside;
 use super::territories::date;
+use crate::deep_time::YearCe;
 use outlines::*;
 
 /// The state a blank line names, where, and from when until when.
-type Blank = (&'static str, &'static [&'static [[f64; 2]]], f64, f64);
+type Blank = (&'static str, &'static [&'static [[f64; 2]]], YearCe, YearCe);
 
 /// In order: the first that covers the point and year names it.
 const BLANKS: &[Blank] = &[
     // Mrauk-U fell to the Konbaung army on 2 January 1785.
-    ("Kingdom of Mrauk-U", &[ARAKAN], 1429., date(1785, 1, 2)),
+    (
+        "Kingdom of Mrauk-U",
+        &[ARAKAN],
+        YearCe(1429.),
+        date(1785, 1, 2),
+    ),
     // From Alaungpaya's founding to Thibaw's surrender at Mandalay.
     (
         "Konbaung Kingdom",
@@ -35,48 +41,68 @@ const BLANKS: &[Blank] = &[
     (
         "Kingdom of Luang Phrabang",
         &[LUANG_PHRABANG],
-        1707.,
+        YearCe(1707.),
         date(1779, 6, 1),
     ),
     (
         "Kingdom of Vientiane",
         &[VIENTIANE],
-        1707.,
+        YearCe(1707.),
         date(1779, 6, 1),
     ),
     (
         "Kingdom of Champasak",
         &[CHAMPASAK],
-        1713.,
+        YearCe(1713.),
         date(1779, 6, 1),
     ),
     // The Ahom kingdom until the Treaty of Yandabo.
-    ("Ahom Kingdom", &[ASSAM], 1228., date(1826, 2, 24)),
+    ("Ahom Kingdom", &[ASSAM], YearCe(1228.), date(1826, 2, 24)),
     // Prithvi Narayan Shah took Kathmandu on 25 September 1768.
     (
         "Kingdom of Nepal",
         &[NEPAL],
         date(1768, 9, 25),
-        f64::INFINITY,
+        YearCe::INFINITY,
     ),
     // The 1992 constitution renamed the Mongolian People's Republic.
-    ("Mongolia", &[MONGOLIA], date(1992, 2, 12), f64::INFINITY),
+    ("Mongolia", &[MONGOLIA], date(1992, 2, 12), YearCe::INFINITY),
     // Kandy until the Kandyan Convention, Kotte until Dharmapala left it
     // to the Portuguese crown, Jaffna until the Portuguese took it.
-    ("Kingdom of Kandy", &[KANDY], 1469., date(1815, 3, 2)),
-    ("Kingdom of Kotte", &[KOTTE], 1412., date(1597, 5, 27)),
-    ("Jaffna Kingdom", &[JAFFNA_0, JAFFNA_1], 1350., 1619.),
+    (
+        "Kingdom of Kandy",
+        &[KANDY],
+        YearCe(1469.),
+        date(1815, 3, 2),
+    ),
+    (
+        "Kingdom of Kotte",
+        &[KOTTE],
+        YearCe(1412.),
+        date(1597, 5, 27),
+    ),
+    (
+        "Jaffna Kingdom",
+        &[JAFFNA_0, JAFFNA_1],
+        YearCe(1350.),
+        YearCe(1619.),
+    ),
     // Aceh until its sultan surrendered to the Dutch.
     (
         "Sultanate of Aceh",
         &[ACEH_0, ACEH_1, ACEH_2],
-        1496.,
+        YearCe(1496.),
         date(1903, 1, 10),
     ),
     // The Qasimid imams from the first Ottoman withdrawal to the second
     // conquest of Sana'a; the Mutawakkilite kingdom from the Ottoman
     // withdrawal after Mudros to the 1962 revolution.
-    ("Imamate of Yemen", &[NORTH_YEMEN], 1635., date(1872, 4, 1)),
+    (
+        "Imamate of Yemen",
+        &[NORTH_YEMEN],
+        YearCe(1635.),
+        date(1872, 4, 1),
+    ),
     (
         "Kingdom of Yemen",
         &[NORTH_YEMEN],
@@ -90,16 +116,26 @@ const BLANKS: &[Blank] = &[
         "Principality of Abkhazia",
         &[ABKHAZIA],
         date(1810, 2, 17),
-        1864.,
+        YearCe(1864.),
     ),
-    ("Khanate of Kokand", &[KOKAND], 1809., date(1865, 6, 29)),
+    (
+        "Khanate of Kokand",
+        &[KOKAND],
+        YearCe(1809.),
+        date(1865, 6, 29),
+    ),
     // Imereti from the split of Georgia until Russia deposed Solomon II.
-    ("Kingdom of Imereti", &[IMERETI], 1490., date(1810, 2, 20)),
+    (
+        "Kingdom of Imereti",
+        &[IMERETI],
+        YearCe(1490.),
+        date(1810, 2, 20),
+    ),
 ];
 
 /// A survey name that holds too long or reaches too far: the name, what it
 /// reads instead, where, and from when until when.
-type Renamed = (&'static str, &'static str, [f64; 4], f64, f64);
+type Renamed = (&'static str, &'static str, [f64; 4], YearCe, YearCe);
 
 const ALL: [f64; 4] = [-180., -90., 180., 90.];
 /// Western New Guinea.
@@ -131,7 +167,7 @@ const RENAMED: &[Renamed] = &[
         "India",
         ALL,
         date(1950, 1, 26),
-        f64::INFINITY,
+        YearCe::INFINITY,
     ),
     (
         "North Vietnam",
@@ -151,7 +187,7 @@ const RENAMED: &[Renamed] = &[
         "Dutch East Indies",
         "Sultanate of Aceh",
         ACEH,
-        1496.,
+        YearCe(1496.),
         date(1874, 1, 24),
     ),
     // Persia took Bahrain from the Portuguese in 1602 and the Al Khalifa
@@ -161,7 +197,7 @@ const RENAMED: &[Renamed] = &[
         "Ottoman Empire",
         "Persia",
         BAHRAIN,
-        1602.,
+        YearCe(1602.),
         date(1783, 7, 28),
     ),
     (
@@ -169,33 +205,59 @@ const RENAMED: &[Renamed] = &[
         "Sheikhdom of Bahrain",
         BAHRAIN,
         date(1783, 7, 28),
-        f64::INFINITY,
+        YearCe::INFINITY,
     ),
-    ("Qing", "Khanate of Kokand", CHUY, 1825., 1862.),
+    (
+        "Qing",
+        "Khanate of Kokand",
+        CHUY,
+        YearCe(1825.),
+        YearCe(1862.),
+    ),
 ];
 
 /// The survey draws Israel over all of Lebanon from the 1982 invasion until
 /// the withdrawal of May 2000; after 1985 Israel held only the south.
-const ISRAEL_IN_LEBANON: (f64, f64) = (date(1982, 6, 6), date(2000, 5, 24));
+const ISRAEL_IN_LEBANON: (YearCe, YearCe) = (date(1982, 6, 6), date(2000, 5, 24));
 
 /// A claim the survey draws where the claimant did not rule: the name,
 /// where, and from when until when.
-type Dropped = (&'static str, [f64; 4], f64, f64);
+type Dropped = (&'static str, [f64; 4], YearCe, YearCe);
 
 /// The Ming south of the Himalaya (Nepal, Sikkim, Bhutan, Assam and its
 /// hills); the Qing on the steppe Russia took (Semirechye from 1848,
 /// Issyk-Kul from 1855, the Chüy valley from 1862); and the Ottomans in
 /// Bahrain before the Persians.
 const DROPPED: &[Dropped] = &[
-    ("Great Ming", [80., 26.3, 88.2, 30.5], 1368., 1644.),
-    ("Great Ming", [88., 24., 96.2, 28.3], 1368., 1644.),
-    ("Qing", [74., 42.9, 80.2, 46.5], 1848., f64::INFINITY),
-    ("Qing", [76.5, 41.9, 79.6, 43.3], 1855., f64::INFINITY),
-    ("Qing", CHUY, 1862., f64::INFINITY),
-    ("Ottoman Empire", BAHRAIN, 1500., 1602.),
+    (
+        "Great Ming",
+        [80., 26.3, 88.2, 30.5],
+        YearCe(1368.),
+        YearCe(1644.),
+    ),
+    (
+        "Great Ming",
+        [88., 24., 96.2, 28.3],
+        YearCe(1368.),
+        YearCe(1644.),
+    ),
+    (
+        "Qing",
+        [74., 42.9, 80.2, 46.5],
+        YearCe(1848.),
+        YearCe::INFINITY,
+    ),
+    (
+        "Qing",
+        [76.5, 41.9, 79.6, 43.3],
+        YearCe(1855.),
+        YearCe::INFINITY,
+    ),
+    ("Qing", CHUY, YearCe(1862.), YearCe::INFINITY),
+    ("Ottoman Empire", BAHRAIN, YearCe(1500.), YearCe(1602.)),
 ];
 
-pub(super) fn fill(labels: Vec<String>, (lon, lat, year): (f64, f64, f64)) -> Vec<String> {
+pub(super) fn fill(labels: Vec<String>, (lon, lat, year): (f64, f64, YearCe)) -> Vec<String> {
     let labels: Vec<String> = labels
         .into_iter()
         .filter(|l| !dropped(l, (lon, lat, year)))
@@ -217,13 +279,13 @@ fn within([w, s, e, n]: [f64; 4], lon: f64, lat: f64) -> bool {
     w <= lon && lon <= e && s <= lat && lat <= n
 }
 
-fn dropped(label: &str, (lon, lat, year): (f64, f64, f64)) -> bool {
+fn dropped(label: &str, (lon, lat, year): (f64, f64, YearCe)) -> bool {
     DROPPED.iter().any(|(name, area, from, until)| {
         *name == label && *from <= year && year < *until && within(*area, lon, lat)
     })
 }
 
-fn renamed(label: String, (lon, lat, year): (f64, f64, f64)) -> String {
+fn renamed(label: String, (lon, lat, year): (f64, f64, YearCe)) -> String {
     let (start, end) = ISRAEL_IN_LEBANON;
     if label == "Israel" && start <= year && year < end && inside(LEBANON, lon, lat) {
         return "Lebanon".to_owned();
@@ -315,47 +377,47 @@ pub(super) fn holder(country: &str, label: &str) -> bool {
 /// the Caucasus Viceroyalty, the Kazakh and Kyrgyz lands, then each
 /// people's republic by its name of the day. Vientiane under Siam, and
 /// Bahrain under the Portuguese.
-pub(super) fn own_name(country: &str, year: f64) -> Option<&'static str> {
-    let names: &[(f64, &'static str)] = match country {
+pub(super) fn own_name(country: &str, year: YearCe) -> Option<&'static str> {
+    let names: &[(YearCe, &'static str)] = match country {
         "Georgia" => &[
-            (1844., "Caucasus Viceroyalty"),
-            (1883., ""),
+            (YearCe(1844.), "Caucasus Viceroyalty"),
+            (YearCe(1883.), ""),
             (date(1936, 12, 5), "Georgian SSR"),
             (date(1990, 11, 14), "Republic of Georgia"),
         ],
         "Armenia" => &[
-            (1844., "Caucasus Viceroyalty"),
-            (1883., ""),
+            (YearCe(1844.), "Caucasus Viceroyalty"),
+            (YearCe(1883.), ""),
             (date(1936, 12, 5), "Armenian SSR"),
             (date(1990, 8, 23), "Republic of Armenia"),
         ],
         "Azerbaijan" => &[
-            (1844., "Caucasus Viceroyalty"),
-            (1883., ""),
+            (YearCe(1844.), "Caucasus Viceroyalty"),
+            (YearCe(1883.), ""),
             (date(1936, 12, 5), "Azerbaijan SSR"),
         ],
         "Kazakhstan" => &[
-            (0., "Kazakh lands"),
+            (YearCe(0.), "Kazakh lands"),
             (date(1920, 8, 26), "Kirghiz ASSR"),
             (date(1925, 4, 19), "Kazak ASSR"),
             (date(1936, 12, 5), "Kazakh SSR"),
         ],
-        "Uzbekistan" => &[(0., ""), (date(1924, 10, 27), "Uzbek SSR")],
-        "Turkmenistan" => &[(0., ""), (date(1924, 10, 27), "Turkmen SSR")],
+        "Uzbekistan" => &[(YearCe(0.), ""), (date(1924, 10, 27), "Uzbek SSR")],
+        "Turkmenistan" => &[(YearCe(0.), ""), (date(1924, 10, 27), "Turkmen SSR")],
         "Kyrgyzstan" => &[
-            (0., "Kyrgyz lands"),
+            (YearCe(0.), "Kyrgyz lands"),
             (date(1924, 10, 14), "Kara-Kirghiz AO"),
             (date(1926, 2, 1), "Kirghiz ASSR"),
             (date(1936, 12, 5), "Kirghiz SSR"),
             (date(1990, 12, 15), "Republic of Kyrgyzstan"),
         ],
         "Tajikistan" => &[
-            (0., ""),
+            (YearCe(0.), ""),
             (date(1924, 10, 14), "Tajik ASSR"),
             (date(1929, 10, 16), "Tajik SSR"),
         ],
-        "Laos" => &[(1828., "Vientiane"), (date(1893, 10, 3), "")],
-        "Bahrain" => &[(0., "Bahrain")],
+        "Laos" => &[(YearCe(1828.), "Vientiane"), (date(1893, 10, 3), "")],
+        "Bahrain" => &[(YearCe(0.), "Bahrain")],
         _ => {
             return REGIONS
                 .iter()
@@ -375,7 +437,7 @@ pub(super) fn own_name(country: &str, year: f64) -> Option<&'static str> {
 mod tests {
     use super::*;
 
-    fn line(labels: &[&str], lon: f64, lat: f64, year: f64) -> String {
+    fn line(labels: &[&str], lon: f64, lat: f64, year: YearCe) -> String {
         let labels = labels.iter().map(|l| (*l).to_owned()).collect();
         fill(labels, (lon, lat, year)).join(" · ")
     }
@@ -383,42 +445,68 @@ mod tests {
     #[test]
     fn blank_lines_name_the_asian_state_of_the_day() {
         assert_eq!(
-            line(&[], 96.08, 21.97, 1776.),
+            line(&[], 96.08, 21.97, YearCe(1776.)),
             "Konbaung Kingdom",
             "Mandalay"
         );
-        assert_eq!(line(&[], 96.08, 21.97, 1929.), "");
-        assert_eq!(line(&[], 93.19, 20.59, 1776.), "Kingdom of Mrauk-U");
+        assert_eq!(line(&[], 96.08, 21.97, YearCe(1929.)), "");
+        assert_eq!(line(&[], 93.19, 20.59, YearCe(1776.)), "Kingdom of Mrauk-U");
         assert_eq!(
-            line(&[], 92.9, 20.15, 1776.),
+            line(&[], 92.9, 20.15, YearCe(1776.)),
             "Kingdom of Mrauk-U",
             "Sittwe"
         );
-        assert_eq!(line(&[], 91.74, 26.14, 1776.), "Ahom Kingdom", "Guwahati");
-        assert_eq!(line(&[], 102.63, 17.97, 1776.), "Kingdom of Vientiane");
-        assert_eq!(line(&[], 102.13, 19.89, 1776.), "Kingdom of Luang Phrabang");
         assert_eq!(
-            line(&[], 105.78, 15.12, 1776.),
+            line(&[], 91.74, 26.14, YearCe(1776.)),
+            "Ahom Kingdom",
+            "Guwahati"
+        );
+        assert_eq!(
+            line(&[], 102.63, 17.97, YearCe(1776.)),
+            "Kingdom of Vientiane"
+        );
+        assert_eq!(
+            line(&[], 102.13, 19.89, YearCe(1776.)),
+            "Kingdom of Luang Phrabang"
+        );
+        assert_eq!(
+            line(&[], 105.78, 15.12, YearCe(1776.)),
             "Kingdom of Champasak",
             "Pakse"
         );
         assert_eq!(
-            line(&[], 85.32, 27.7, 1776.),
+            line(&[], 85.32, 27.7, YearCe(1776.)),
             "Kingdom of Nepal",
             "Kathmandu"
         );
-        assert_eq!(line(&[], 106.92, 47.92, 2026.), "Mongolia", "Ulaanbaatar");
-        assert_eq!(line(&[], 80.63, 7.29, 1776.), "Kingdom of Kandy");
-        assert_eq!(line(&[], 79.86, 6.93, 1526.), "Kingdom of Kotte", "Colombo");
-        assert_eq!(line(&[], 80.02, 9.66, 1526.), "Jaffna Kingdom");
         assert_eq!(
-            line(&[], 95.32, 5.55, 1857.),
+            line(&[], 106.92, 47.92, YearCe(2026.)),
+            "Mongolia",
+            "Ulaanbaatar"
+        );
+        assert_eq!(line(&[], 80.63, 7.29, YearCe(1776.)), "Kingdom of Kandy");
+        assert_eq!(
+            line(&[], 79.86, 6.93, YearCe(1526.)),
+            "Kingdom of Kotte",
+            "Colombo"
+        );
+        assert_eq!(line(&[], 80.02, 9.66, YearCe(1526.)), "Jaffna Kingdom");
+        assert_eq!(
+            line(&[], 95.32, 5.55, YearCe(1857.)),
             "Sultanate of Aceh",
             "Banda Aceh"
         );
-        assert_eq!(line(&[], 44.2, 15.35, 1857.), "Imamate of Yemen", "Sana'a");
-        assert_eq!(line(&[], 44.2, 15.35, 1929.), "Kingdom of Yemen");
-        assert_eq!(line(&[], 45.04, 12.79, 1929.), "", "Aden was British");
+        assert_eq!(
+            line(&[], 44.2, 15.35, YearCe(1857.)),
+            "Imamate of Yemen",
+            "Sana'a"
+        );
+        assert_eq!(line(&[], 44.2, 15.35, YearCe(1929.)), "Kingdom of Yemen");
+        assert_eq!(
+            line(&[], 45.04, 12.79, YearCe(1929.)),
+            "",
+            "Aden was British"
+        );
     }
 
     #[test]
@@ -432,50 +520,67 @@ mod tests {
                 year,
             )
         };
-        assert_eq!(named(1776.), "Princely State of Hyderabad");
-        assert_eq!(named(1950.), "Dominion of India");
-        assert_eq!(named(1951.), "India");
+        assert_eq!(named(YearCe(1776.)), "Princely State of Hyderabad");
+        assert_eq!(named(YearCe(1950.)), "Dominion of India");
+        assert_eq!(named(YearCe(1951.)), "India");
         assert_eq!(
-            line(&["North Vietnam"], 106.7, 10.78, 1950.),
+            line(&["North Vietnam"], 106.7, 10.78, YearCe(1950.)),
             "State of Vietnam",
             "Saigon"
         );
         assert_eq!(
-            line(&["North Vietnam"], 105.85, 21.03, 1960.),
+            line(&["North Vietnam"], 105.85, 21.03, YearCe(1960.)),
             "North Vietnam"
         );
         assert_eq!(
-            line(&["Kingdom of the Netherlands"], 140.72, -2.53, 1950.),
+            line(
+                &["Kingdom of the Netherlands"],
+                140.72,
+                -2.53,
+                YearCe(1950.)
+            ),
             "Netherlands New Guinea",
             "Hollandia"
         );
         assert_eq!(
-            line(&["Kingdom of the Netherlands"], 4.9, 52.37, 1950.),
+            line(&["Kingdom of the Netherlands"], 4.9, 52.37, YearCe(1950.)),
             "Kingdom of the Netherlands",
             "Amsterdam"
         );
         assert_eq!(
-            line(&["Dutch East Indies"], 95.32, 5.55, 1857.),
+            line(&["Dutch East Indies"], 95.32, 5.55, YearCe(1857.)),
             "Sultanate of Aceh"
         );
         assert_eq!(
-            line(&["Dutch East Indies"], 95.32, 5.55, 1880.),
+            line(&["Dutch East Indies"], 95.32, 5.55, YearCe(1880.)),
             "Dutch East Indies"
         );
     }
 
     #[test]
     fn the_ming_stop_at_the_himalaya() {
-        assert_eq!(line(&["Great Ming"], 85.32, 27.7, 1526.), "", "Kathmandu");
-        assert_eq!(line(&["Great Ming"], 89.64, 27.47, 1526.), "", "Thimphu");
-        assert_eq!(line(&["Great Ming"], 91.88, 25.57, 1526.), "", "Shillong");
         assert_eq!(
-            line(&["Great Ming"], 116.4, 39.9, 1526.),
+            line(&["Great Ming"], 85.32, 27.7, YearCe(1526.)),
+            "",
+            "Kathmandu"
+        );
+        assert_eq!(
+            line(&["Great Ming"], 89.64, 27.47, YearCe(1526.)),
+            "",
+            "Thimphu"
+        );
+        assert_eq!(
+            line(&["Great Ming"], 91.88, 25.57, YearCe(1526.)),
+            "",
+            "Shillong"
+        );
+        assert_eq!(
+            line(&["Great Ming"], 116.4, 39.9, YearCe(1526.)),
             "Great Ming",
             "Beijing"
         );
         assert_eq!(
-            line(&["Great Ming"], 97.4, 25.38, 1526.),
+            line(&["Great Ming"], 97.4, 25.38, YearCe(1526.)),
             "Great Ming",
             "Myitkyina"
         );

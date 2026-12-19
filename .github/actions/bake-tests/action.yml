@@ -41,4 +41,4 @@ runs:
       working-directory: tools/bake
       run: |
         mkdir -p ../../ci-logs
-        uv run --locked pytest -q -rs tests ../../packaging 2>&1 | tee ../../ci-logs/pytest.txt
+        uv run --locked pytest -q -rs tests ../../packaging ../../tools/bakers 2>&1 | tee ../../ci-logs/pytest.txt

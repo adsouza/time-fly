@@ -70,7 +70,7 @@ fn curated_reservoir(spec: &RegionSpec, p: DVec2) -> bool {
     let map = lakemap::shipped_reservoir_map();
     map.reservoir_at(lat, lon)
         .and_then(|id| map.year(id))
-        .is_some_and(|fill| f64::from(fill) > spec.snapshot.calendar_year())
+        .is_some_and(|fill| fill > spec.snapshot.year())
         || lakemap::shipped_reservoir_lakes()
             .reservoir_at(lat, lon)
             .is_some()

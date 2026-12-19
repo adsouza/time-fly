@@ -398,7 +398,7 @@ A shell system follows *gather → decide → apply*: read components and resour
 
 This stops where it stops paying. Render pipelines, mesh upload and per-frame GPU plumbing are shell code by nature; don't wrap them in domain abstractions.
 
-**Bounded contexts** *(call)*. Each top-level module of the core is a context. "May use" is the rule `tools/dev/check-architecture.py` enforces on production imports; "shared" is the shared kernel (`geo`, `cube`, `deep_time`), and `region` is the shared kernel of a region world. Rows are in dependency order. The table is generated from the checker's `CONTEXTS` and `OWNS` (`--write-context-table`), and CI fails when the two drift.
+**Bounded contexts** *(call)*. Each top-level module of the core is a context. "May use" is the rule `tools/dev/check-architecture.py` enforces on production imports; "shared" is the shared kernel (`geo`, `deep_time`), and `region` is the shared kernel of a region world. Rows are in dependency order. The table is generated from the checker's `CONTEXTS` and `OWNS` (`--write-context-table`), and CI fails when the two drift.
 
 <!-- contexts: generated from tools/dev/check-architecture.py, do not edit by hand -->
 | Context | Owns | May use |
@@ -415,21 +415,21 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 | `geodynamics` | plates, rotations, footprints, crust positions, the resolver | cube, geo |
 | `formats` | readers for the bake's binary formats | geodynamics |
 | `globe` | globe sampling: rotations, endpoints, the visible surface | cube, formats, geo, geodynamics, surface |
-| `region` | the shared kernel of a region world: frame, grid, coarse field, tiles, noise, biome | shared, formats, geodynamics, globe, surface |
-| `aviation` | dated landing areas and movement windows | shared, region |
-| `hydrology` | the continental water pass: routing, rivers, lakes | shared, formats, region, surface |
-| `landmarks` | large human-made features, their dated stages, footprints and typed model params | shared, region |
+| `region` | the shared kernel of a region world: frame, grid, coarse field, tiles, noise, biome | shared, cube, formats, geodynamics, globe, packed, surface |
+| `aviation` | dated landing areas and movement windows | shared, packed, region |
+| `hydrology` | the continental water pass: routing, rivers, lakes | shared, cube, formats, packed, region, surface |
+| `landmarks` | large human-made features, their dated stages, footprints and typed model params | shared, packed, region |
 | `transport` | dated railways, streetcars, cable railways and ropeways: when each runs, its rolling stock | shared, region, sha256 |
-| `culture` | the chronology, the regions it captions and the captions' wording | shared, globe, hydrology, landmarks, region |
-| `terrain` | region terrain geometry, detail relief and the drawn ground | shared, hydrology, region |
+| `culture` | the chronology, the regions it captions and the captions' wording | shared, globe, hydrology, landmarks, packed, region |
+| `terrain` | region terrain geometry, detail relief and the drawn ground | geo, hydrology, region |
 | `works` | the ground built works take in a region: airport strips, landmarks and rail track | shared, aviation, landmarks, region |
-| `landuse` | population, cropland, grazing and built-up shares; arrival; field crops | shared, culture, formats, ranges, region |
-| `spatial` | the shared settlement and plant lattice | shared, region, terrain |
-| `maritime` | watercraft, their routes, sea life and sea ice | shared, hydrology, region, spatial, terrain, work |
-| `settlement` | where people lived at an age and what they built | shared, culture, hydrology, landmarks, landuse, maritime, ranges, region, spatial, terrain, work, works |
+| `landuse` | population, cropland, grazing and built-up shares; arrival; field crops | shared, culture, formats, packed, ranges, region |
+| `spatial` | the shared settlement and plant lattice | cube, geo, region, terrain |
+| `maritime` | watercraft, their routes, sea life and sea ice | shared, hydrology, packed, region, spatial, terrain, work |
+| `settlement` | where people lived at an age and what they built | shared, culture, hydrology, landmarks, landuse, maritime, packed, ranges, region, spatial, terrain, work, works |
 | `voxel` | the voxel tier's rock features: where they stand, their shapes and meshes | shared, hydrology, region, settlement, spatial, terrain |
-| `flight` | altitudes, cloud density, the chase camera, fly speed, the landing mark, position and compass | shared, globe, region, voxel |
-| `vegetation` | what grows where and when, cultivated plants included | shared, hydrology, landuse, ranges, region, settlement, spatial, terrain, voxel |
+| `flight` | altitudes, cloud density, the chase camera, fly speed, the landing mark, position and compass | geo, globe, region, voxel |
+| `vegetation` | what grows where and when, cultivated plants included | shared, cube, hydrology, landuse, packed, ranges, region, settlement, spatial, terrain, voxel |
 | `fauna` | which land animal turns up at a place and date | shared, ranges, region, terrain, vegetation |
 <!-- /contexts -->
 

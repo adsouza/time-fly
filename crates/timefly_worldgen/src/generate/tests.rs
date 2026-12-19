@@ -5320,4 +5320,4 @@ fn the_survey_bed_ramps_without_steps() {
 }
 
 /// Today's survey: every piece of made land made.
-const TODAY: f64 = timefly_core::hydrology::coastmask::TODAY_CE;
+const TODAY: timefly_core::deep_time::CalendarYear = timefly_core::hydrology::coastmask::TODAY_CE;

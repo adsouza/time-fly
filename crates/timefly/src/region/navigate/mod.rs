@@ -124,6 +124,7 @@ pub fn clear_placement(
     region: Option<Res<ActiveRegion>>,
     near: Option<Res<NearObstacles>>,
     mut placer: FlyPlacer,
+    mut events: Option<ResMut<Messages<events::NavigationEvent>>>,
 ) {
     if !clearance.pending {
         return;
@@ -141,11 +142,12 @@ pub fn clear_placement(
     let p = placer.fly().pos_m;
     let y = clear_height_m(p, f64::from(crate::fly_camera::FLY_RADIUS_M), obstacles);
     if y != p.y {
-        info!(
-            from_m = p.y,
-            to_m = y,
-            "placement lifted clear of a trunk or boulder"
-        );
+        if let Some(events) = events.as_mut() {
+            events.write(events::NavigationEvent::PlacementLifted {
+                from_m: p.y,
+                to_m: y,
+            });
+        }
         placer.place_in_region().pos_m.y = y;
     }
     clearance.pending = false;
@@ -510,6 +512,7 @@ impl Plugin for RegionNavigationPlugin {
             .init_resource::<NavigationNotices>()
             .init_resource::<HopRequest>()
             .add_domain_event::<NavPhaseChanged>()
+            .add_structured_domain_event(events::NavigationEvent::log)
             .add_message::<RegionOutcome>()
             .init_resource::<TerrainSettings>()
             .init_resource::<GlobeFlightState>()
@@ -693,6 +696,7 @@ struct NavWriters<'w> {
     left: MessageWriter<'w, RegionLeaveRequested>,
     cancels: MessageWriter<'w, RegionPreloadCancelRequested>,
     swaps: MessageWriter<'w, RegionSwapRequested>,
+    events: MessageWriter<'w, events::NavigationEvent>,
     terrain: ResMut<'w, TerrainSettings>,
     large_budget: Option<ResMut<'w, LargeGenBudget>>,
     cloud: ResMut<'w, CloudDensity>,
@@ -1256,7 +1260,7 @@ fn apply_action(
         }
         NavAction::SwapToNeighbour => {
             let (Some(old), Some(new)) = (region, pending) else {
-                warn!("a hop's swap with no region or no neighbour ready; ignored");
+                out.events.write(events::NavigationEvent::SwapIgnored);
                 return;
             };
             flies.throttles.cross_clouds();
@@ -1274,13 +1278,12 @@ fn apply_action(
             flies.clearance.pending = true;
             reset_fly_chase(flies);
             out.swaps.write(RegionSwapRequested);
-            info!(
-                from = ?old.grid.spec.center,
-                to = ?new.grid.spec.center,
-                x_m = q.x,
-                z_m = q.z,
-                "hop: swapped to the neighbour"
-            );
+            out.events.write(events::NavigationEvent::Swapped {
+                from: old.grid.spec.center,
+                to: new.grid.spec.center,
+                x_m: q.x,
+                z_m: q.z,
+            });
         }
         NavAction::ReturnToAgl { agl_m } => {
             let p = flies.placer.fly().pos_m;
@@ -1306,11 +1309,10 @@ fn apply_action(
             }
             flies.clearance.pending = true;
             reset_fly_chase(flies);
-            info!(
-                x_m = pos_m.x,
-                z_m = pos_m.y,
-                "hop: the neighbour failed; turned back"
-            );
+            out.events.write(events::NavigationEvent::TurnedBack {
+                x_m: pos_m.x,
+                z_m: pos_m.y,
+            });
         }
         NavAction::PlaceInside { pos_m } => {
             let fly = flies.placer.place_in_region();
@@ -1322,11 +1324,11 @@ fn apply_action(
             }
             flies.clearance.pending = true;
             reset_fly_chase(flies);
-            info!(
-                x_m = pos_m.x,
-                z_m = pos_m.y,
-                "hop: turned back in the cloud; the hop is off"
-            );
+            out.events
+                .write(events::NavigationEvent::TurnedBackInCloud {
+                    x_m: pos_m.x,
+                    z_m: pos_m.y,
+                });
         }
     }
 }
@@ -1367,5 +1369,6 @@ fn reset_fly_chase(flies: &mut Flies) {
     }
 }
 
+mod events;
 #[cfg(test)]
 mod tests;

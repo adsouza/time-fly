@@ -1,5 +1,13 @@
 """Stage pinned OSM surveys for full offline builds from a single GitHub archive."""
 
+import sys as _sys
+from pathlib import Path as _Path
+_BAKE = str(_Path(__file__).resolve().parents[1] / "tools" / "bake")
+if _BAKE not in _sys.path:
+    _sys.path.insert(0, _BAKE)
+from timefly_bake.log import traced  # noqa: E402
+
+
 import argparse
 import hashlib
 import json
@@ -13,6 +21,7 @@ SOURCE = Path(__file__).resolve().parents[1] / "data/osm/history"
 PINS = SOURCE / "packs.json"
 
 
+@traced
 def paths():
     for layer, extension in (("buildings", "ohb"), ("roads", "rds")):
         index = json.loads((SOURCE / layer / "index.json").read_bytes())
@@ -20,10 +29,12 @@ def paths():
             yield f"osm-{layer}/{i}.{extension}"
 
 
+@traced
 def digest(data):
     return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
 
 
+@traced
 def load_pins():
     pins = json.loads(PINS.read_bytes())
     if set(paths()) != pins.keys():
@@ -31,12 +42,14 @@ def load_pins():
     return pins
 
 
+@traced
 def check(assets):
     for name, pin in load_pins().items():
         if digest((assets / name).read_bytes()) != pin:
             raise ValueError(f"OSM pack differs from its pin: {name}")
 
 
+@traced
 def fetch(assets):
     pins = load_pins()
     revision = (SOURCE / "revision.txt").read_text().strip()

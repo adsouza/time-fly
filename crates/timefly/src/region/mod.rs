@@ -43,6 +43,8 @@ pub mod globe_tiles;
 mod job;
 mod job_events;
 pub mod launch;
+mod worker_events;
+pub use worker_events::RegionWorkerEvent;
 pub mod navigate;
 pub mod tiles;
 pub mod worker;
@@ -553,6 +555,8 @@ impl Plugin for RegionPlugin {
             .add_structured_domain_event(RegionDataFallback::log)
             .add_structured_domain_event(RegionJobProgress::log)
             .add_structured_domain_event(RegionGenerationMetrics::log)
+            .add_structured_domain_event(RegionWorkerEvent::log)
+            .add_systems(PostUpdate, worker::drain_worker_events)
             .add_systems(
                 Update,
                 (

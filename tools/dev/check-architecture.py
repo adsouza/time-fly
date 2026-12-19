@@ -15,23 +15,37 @@ ROOT = Path(__file__).resolve().parents[2] / "crates"
 CORE = ROOT / "timefly_core"
 FLOW = ROOT / "timefly_flow"
 APP = ROOT / "timefly"
+# Shared procedural mesh primitives: pure, no ECS, no domain dependencies.
+GEOM = ROOT / "timefly_geom"
+GEOM_DEPS = ("bevy_asset", "bevy_color", "bevy_math", "bevy_mesh")
 # The landmark models: pure generators from the core's typed stages to meshes and colliders. The
 # shell's `landmarks` module spawns them; the crate itself never touches the ECS.
 LANDMARKS = ROOT / "timefly_landmarks"
-LANDMARK_DEPS = ("timefly_core", "bevy_math", "bevy_mesh", "bevy_asset", "bevy_color", "serde", "serde_json")
+LANDMARK_DEPS = ("timefly_core", "timefly_geom", "bevy_math", "bevy_mesh", "bevy_asset", "bevy_color", "serde", "serde_json")
+LANDMARK_MEMOS = {
+    "surveyed_ground.rs": "thread-local memo of surveyed landmark seating heights",
+}
+# Pure railway geometry, tile decoding, bridge/approach fitting, urban beds, cuts, cable paths,
+# and train motion math. The shell's `railways` module spawns meshes and runs traffic.
+RAILWAYS = ROOT / "timefly_railways"
+RAILWAYS_DEPS = ("timefly_core", "timefly_geom", "bevy_asset", "bevy_math", "bevy_mesh", "bevy_transform", "ruzstd")
 # The animal models and the shrub-tile survey: pure builders and decisions from the core's fauna.
 # The shell's `wildlife` module spawns, animates and sounds them; the crate never touches the ECS.
 WILDLIFE = ROOT / "timefly_wildlife"
-WILDLIFE_DEPS = ("timefly_core", "timefly_landmarks", "bevy_math", "bevy_mesh", "bevy_color", "bevy_transform")
+WILDLIFE_DEPS = ("timefly_core", "timefly_geom", "bevy_math", "bevy_mesh", "bevy_color", "bevy_transform")
 # The settlements apart from the ECS: the building kits (form meshes, kit materials and
 # finishes, kit texture texels) and a tile's layout (placement, survey packs, roads, frontages,
 # suburbs, industry, playgrounds). The shell's `settlement` module streams, loads and draws them;
 # the crate never touches the ECS.
 SETTLEMENT = ROOT / "timefly_settlement"
 SETTLEMENT_DEPS = (
-    "timefly_core", "timefly_texgen", "timefly_landmarks", "bevy_math", "bevy_mesh", "bevy_asset",
+    "timefly_core", "timefly_texgen", "timefly_geom", "bevy_math", "bevy_mesh", "bevy_asset",
     "bevy_transform", "serde", "serde_json", "ruzstd",
 )
+SETTLEMENT_MEMOS = {
+    "roads/grades.rs": "deterministic memo of fitted road grades",
+    "tiles.rs": "cached placement lookup tables",
+}
 # Procedural texture texels shared by the shell and the feature crates: plain numbers, no Bevy.
 TEXGEN_DEPS = ()
 # Region generation: the one place that puts the core's contexts together into a region's grid.
@@ -53,7 +67,7 @@ ECS = re.compile(
 # the rules must stay acyclic. `region` is the shared kernel of a region world (frame, grid,
 # coarse field, tiles, noise, biome); only region generation, the `timefly_worldgen` crate
 # (WORLDGEN), may put the feature contexts together, and nothing in the core imports it.
-SHARED = {"geo", "cube", "deep_time", "packed"}
+SHARED = {"geo", "deep_time"}
 CONTEXTS = {
     "geo": set(),
     "cube": {"geo"},
@@ -66,23 +80,23 @@ CONTEXTS = {
     "geodynamics": {"geo", "cube"},
     "formats": {"geodynamics"},
     "globe": {"cube", "formats", "geo", "geodynamics", "surface"},
-    "region": SHARED | {"formats", "geodynamics", "globe", "surface"},
-    "aviation": SHARED | {"region"},
-    "landmarks": SHARED | {"region"},
+    "region": SHARED | {"cube", "formats", "geodynamics", "globe", "packed", "surface"},
+    "aviation": SHARED | {"packed", "region"},
+    "landmarks": SHARED | {"packed", "region"},
     "works": SHARED | {"aviation", "landmarks", "region"},
-    "culture": SHARED | {"globe", "hydrology", "landmarks", "region"},
-    "flight": SHARED | {"globe", "region", "voxel"},
-    "hydrology": SHARED | {"formats", "region", "surface"},
-    "terrain": SHARED | {"hydrology", "region"},
+    "culture": SHARED | {"globe", "hydrology", "landmarks", "packed", "region"},
+    "flight": {"geo", "globe", "region", "voxel"},
+    "hydrology": SHARED | {"cube", "formats", "packed", "region", "surface"},
+    "terrain": {"geo", "hydrology", "region"},
     "transport": SHARED | {"region", "sha256"},
-    "spatial": SHARED | {"region", "terrain"},
-    "landuse": SHARED | {"culture", "formats", "ranges", "region"},
+    "spatial": {"cube", "geo", "region", "terrain"},
+    "landuse": SHARED | {"culture", "formats", "packed", "ranges", "region"},
     "fauna": SHARED | {"ranges", "region", "terrain", "vegetation"},
-    "maritime": SHARED | {"hydrology", "region", "spatial", "terrain", "work"},
+    "maritime": SHARED | {"hydrology", "packed", "region", "spatial", "terrain", "work"},
     "ranges": {"deep_time"},
-    "settlement": SHARED | {"culture", "hydrology", "landmarks", "landuse", "maritime", "ranges", "region", "spatial",
+    "settlement": SHARED | {"culture", "hydrology", "landmarks", "landuse", "maritime", "packed", "ranges", "region", "spatial",
                             "terrain", "work", "works"},
-    "vegetation": SHARED | {"hydrology", "landuse", "ranges", "region", "settlement", "spatial", "terrain",
+    "vegetation": SHARED | {"cube", "hydrology", "landuse", "packed", "ranges", "region", "settlement", "spatial", "terrain",
                             "voxel"},
     "voxel": SHARED | {"hydrology", "region", "settlement", "spatial", "terrain"},
 }
@@ -185,6 +199,9 @@ WRITERS = {
     "SimulationTrace": {"fly_camera/mod.rs", "globe_flight.rs", "region/navigate/mod.rs"},
     # Presentation scene & spatial obstacle stores.
     "TerrainScene": {"terrain/mod.rs"},
+    "Assets<TerrainMaterial>": {"terrain/mod.rs", "terrain/overlays.rs", "warmup.rs"},
+    "TerrainRailCuts": {"railways.rs"},
+    "TerrainMappedFeatures": {"settlement/mapped_roofs.rs"},
     "SettlementTiles": {"settlement/pools.rs", "settlement/tiles.rs"},
     "LandmarkObstacles": {"landmarks/mod.rs", "landmarks/wall_scene.rs"},
     # The cameras: each world's camera system aims its own; navigation hands the look from one
@@ -210,7 +227,7 @@ WRITERS = {
     "PendingWindowRestore": {"window_memory.rs", "lib.rs"},
     "LaunchRegion": {"region/launch.rs", "lib.rs"},
     # A notice's buttons and the status line's fields take the keyboard focus.
-    "InputFocus": {"ui/status.rs", "diagnostics/notice.rs"},
+    "InputFocus": {"ui/status.rs", "ui/crash_notice.rs"},
     # A headless capture sets the globe's relief and debug view for its shot; the globe bench
     # turns layers off.
     "GlobeExaggeration": {"globe_flight.rs", "globe/capture.rs"},
@@ -281,6 +298,9 @@ RAW_YEARS = re.compile(
 )
 RAW_YEAR_FILES = ("deep_time.rs",)
 
+# Core/worldgen date fields and parameters use `YearCe` or `CalendarYear`, never bare scalars.
+RAW_DATES = re.compile(r"\byear_ce\s*:\s*f64\b|\bmade_ce\s*:\s*i32\b")
+
 # A shell system gathers from the ECS, hands the data to a decide fn that unit tests reach
 # without an App, and applies what it returns (review 3 §2.2). A system whose own body has more
 # than FAT_SYSTEM_BRANCHES branches (`if`, `match` arms, loops, `&&`, `||`, `?`) has grown a
@@ -319,12 +339,15 @@ FLY_WRITE_MODEL = re.compile(r"\bFlyState\b")
 CITY = "settlement/city/"
 CITY_DOOR = re.compile(r"\b(?:super|settlement)::city::(\w+)::")
 
-# The region job and the terrain report through domain events, each logged by the logger
-# registered with it (spec §20, review 3 F9): no hand-written `info!`, `warn!` or `error!` in
-# them outside their event files. `debug!` and `trace!` stay, as traces.
-EVENT_LOGGED = ("region/job.rs", "terrain/")
+# Region jobs, worker, navigation, hydrology and terrain report through domain events, each logged
+# by the logger registered with it (spec §20, review 3 F9): no hand-written `info!`, `warn!` or
+# `error!` in them outside their event files. `debug!` and `trace!` stay, as traces.
+EVENT_LOGGED = ("region/job.rs", "region/worker.rs", "region/navigate/", "hydro/", "terrain/")
 EVENT_LOGGERS = {
     "region/job_events.rs",
+    "region/worker_events.rs",
+    "region/navigate/events.rs",
+    "hydro/events.rs",
     "terrain/events.rs",
     # `TerrainParams::new` warns of a grid whose texels are not whole cells: a constructor, not
     # a system, so it has nothing to send an event through.
@@ -537,13 +560,14 @@ def system_branches(source):
 def production(path):
     # Test modules may construct arbitrary fixtures, including cross-context examples.
     source = path.read_text()
-    # Skip inline test modules without hiding production code that follows them.
+    # Skip inline test modules (`#[cfg(test)]` and `#[cfg(all(test, ...))]`, including nested parens).
     for match in reversed(list(re.finditer(
-        r"#\[cfg\(test\)\]\s*(?:pub(?:\([\w:]+\))?\s+)?mod\s+\w+\s*\{", source
+        r"#\[cfg\((?:test|all\([^)]*(?:\([^)]*\)[^)]*)*\))\)\]\s*(?:pub(?:\([\w:]+\))?\s+)?mod\s+\w+\s*\{", source
     ))):
-        end = block_end(source, match.end())
-        if end is not None:
-            source = source[:match.start()] + source[end + 1:]
+        if "test" in re.findall(r"\b\w+\b", match.group().split("]", 1)[0]):
+            end = block_end(source, match.end())
+            if end is not None:
+                source = source[:match.start()] + source[end + 1:]
     return re.sub(r"//[^\n]*", "", source)
 
 
@@ -622,6 +646,7 @@ def writes(source, state):
 def violations(
     core_root=CORE, app_root=APP, flow_root=FLOW, check_shell_modules=True, landmarks_root=LANDMARKS,
     wildlife_root=WILDLIFE, settlement_root=SETTLEMENT, worldgen_root=WORLDGEN,
+    geom_root=GEOM, railways_root=RAILWAYS,
 ):
     metadata = json.loads(subprocess.check_output(
         ["cargo", "metadata", "--locked", "--no-deps", "--format-version", "1"],
@@ -642,6 +667,7 @@ def violations(
         if dep["kind"] != "dev" and dep["name"] not in WILDLIFE_DEPS:
             yield f"animal models cannot depend on {dep['name']}"
     for crate, allowed in (
+        ("timefly_geom", GEOM_DEPS), ("timefly_railways", RAILWAYS_DEPS),
         ("timefly_settlement", SETTLEMENT_DEPS), ("timefly_texgen", TEXGEN_DEPS),
         ("timefly_worldgen", WORLDGEN_DEPS),
         ("timefly_worker", {"timefly_core", "timefly_worldgen", "wasm-bindgen", "js-sys"}),
@@ -684,7 +710,11 @@ def violations(
     landmark_roots = [landmarks_root] if landmarks_root and (landmarks_root / "src").exists() else []
     wildlife_roots = [wildlife_root] if wildlife_root and (wildlife_root / "src").exists() else []
     settlement_roots = [settlement_root] if settlement_root and (settlement_root / "src").exists() else []
-    for crate in (*pure_roots, app_root, *landmark_roots, *wildlife_roots, *settlement_roots):
+    geom_roots = [geom_root] if geom_root and (geom_root / "src").exists() else []
+    railways_roots = [railways_root] if railways_root and (railways_root / "src").exists() else []
+    feature_roots = (*landmark_roots, *wildlife_roots, *settlement_roots, *geom_roots, *railways_roots)
+    context_edges_used = set()
+    for crate in (*pure_roots, app_root, *feature_roots):
         for path in sorted((crate / "src").rglob("*.rs")):
             relative = path.relative_to(crate / "src")
             if "tests" in relative.parts or path.stem in ("tests", "testkit", "fixtures"):
@@ -700,13 +730,29 @@ def violations(
             denied = ()
             if crate == core_root and module in CONTEXTS:
                 denied = sorted(CONTEXTS.keys() - CONTEXTS[module] - {module})
-            if crate in pure_roots:
-                memos = MEMOS if crate == core_root else WORLDGEN_MEMOS if crate == worldgen_root else {}
+            if crate in pure_roots or crate in feature_roots:
+                if crate == core_root:
+                    memos = MEMOS
+                elif crate == worldgen_root:
+                    memos = WORLDGEN_MEMOS
+                elif crate in landmark_roots:
+                    memos = LANDMARK_MEMOS
+                elif crate in settlement_roots:
+                    memos = SETTLEMENT_MEMOS
+                else:
+                    memos = {}
                 if relative.as_posix() not in memos:
                     for found in sorted(set(IMPURE.findall(source))):
                         yield f"{relative} holds mutable state ({found}); pure core code keeps none"
                 for found in sorted(set(CORE_LOG.findall(source))):
                     yield f"{relative} logs in pure core ({found}); return data to the shell instead"
+            if crate == core_root and module in CONTEXTS:
+                for target in CONTEXTS[module]:
+                    if re.search(rf"\b(?:crate|super)::{target}\b", source):
+                        context_edges_used.add((module, target))
+            if crate in (core_root, worldgen_root) and not relative.as_posix().startswith(RAW_YEAR_FILES):
+                for raw in RAW_DATES.finditer(source):
+                    yield f"{relative}: `{raw.group()}` should be a YearCe or CalendarYear"
             if crate == app_root and module in ("application", "resume", "region"):
                 denied = ("ui",)
             if crate == app_root and module in ("asset_retry", "grid_load", "work", "storage"):
@@ -753,6 +799,12 @@ def violations(
             if crate in settlement_roots and not path.stem.endswith("_tests"):
                 for found in sorted(set(ECS.findall(source))):
                     yield f"timefly_settlement/{relative} uses the ECS ({found.strip()}); spawn in the shell's settlement"
+            if crate in geom_roots and not path.stem.endswith("_tests"):
+                for found in sorted(set(ECS.findall(source))):
+                    yield f"timefly_geom/{relative} uses the ECS ({found.strip()}); keep geometry pure"
+            if crate in railways_roots and not path.stem.endswith("_tests"):
+                for found in sorted(set(ECS.findall(source))):
+                    yield f"timefly_railways/{relative} uses the ECS ({found.strip()}); spawn in the shell's railways"
             if crate in (app_root, *landmark_roots, *wildlife_roots, *settlement_roots) and not relative.as_posix().startswith(
                 RAW_AGE_FILES
             ):
@@ -825,7 +877,21 @@ def violations(
         yield "presentation cycle through " + ", ".join(sorted(set(error.args[1])))
     for target in sorted(shell_imports.get(SHARED_PRESENTATION, set()) & set(PRESENTATION)):
         yield f"{SHARED_PRESENTATION} imports {target}; the shared module imports no feature (move the piece into it)"
+    # Acyclicity across SHELL_SUPPORT (including two-node and longer cycles).
+    support_set = set(SHELL_SUPPORT)
+    support_graph = {
+        a: sorted(b for b in shell_imports.get(a, ()) if b in support_set)
+        for a in SHELL_SUPPORT
+    }
+    try:
+        tuple(TopologicalSorter(support_graph).static_order())
+    except CycleError as error:
+        yield "SHELL_SUPPORT cycle through " + ", ".join(sorted(set(error.args[1])))
     if check_shell_modules:
+        for mod, deps in sorted(CONTEXTS.items()):
+            for dep in sorted(deps):
+                if (mod, dep) not in context_edges_used:
+                    yield f"CONTEXTS[{mod!r}] lists unused edge {dep!r}; remove it"
         for key in sorted(fat_slimmed):
             yield f"FAT_SYSTEMS lists {key}, which is no longer fat; remove it"
         for seams in (LAYER_SEAMS, ADAPTER_SEAMS):
@@ -896,16 +962,25 @@ def spec_table(text):
         return None
 
 
-def packaging_bake_violations(packaging_root=ROOT.parent / "packaging"):
-    """Spec §20: standalone packaging bake/check scripts share `timefly_bake.log.@traced` on
-    every public top-level function, matching `tools/bake/tests/test_log.py`."""
-    if not packaging_root.exists():
-        return
-    scripts = sorted(packaging_root.glob("bake_*.py")) + sorted(packaging_root.glob("trace_*.py"))
-    check = packaging_root / "check_railways.py"
-    if check.exists():
-        scripts.append(check)
+def packaging_bake_violations(
+    packaging_root=ROOT.parent / "packaging",
+    bakers_root=ROOT.parent / "tools" / "bakers",
+):
+    """Spec §20: non-test Python scripts under `packaging/` and `tools/bakers/` share
+    `timefly_bake.log.@traced` on every public top-level function, matching `test_log.py`."""
+    scripts = []
+    for base in (packaging_root, bakers_root):
+        if base and base.exists():
+            scripts.extend(
+                p for p in sorted(base.rglob("*.py"))
+                if not p.name.startswith("test_") and "__pycache__" not in p.parts
+            )
+    repo_root = ROOT.parent
     for path in scripts:
+        try:
+            label = path.relative_to(repo_root).as_posix()
+        except ValueError:
+            label = f"{path.parent.name}/{path.name}"
         tree = ast.parse(path.read_text(), filename=str(path))
         imports_traced = any(
             isinstance(node, ast.ImportFrom)
@@ -914,7 +989,7 @@ def packaging_bake_violations(packaging_root=ROOT.parent / "packaging"):
             for node in tree.body
         )
         if not imports_traced:
-            yield f"packaging/{path.name}: must import `traced` from timefly_bake.log (spec §20)"
+            yield f"{label}: must import `traced` from timefly_bake.log (spec §20)"
         for node in tree.body:
             if not isinstance(node, ast.FunctionDef) or node.name.startswith("_"):
                 continue
@@ -924,7 +999,7 @@ def packaging_bake_violations(packaging_root=ROOT.parent / "packaging"):
                 for d in node.decorator_list
             )
             if not decorated:
-                yield f"packaging/{path.name}: public function `{node.name}` needs @traced (spec §20)"
+                yield f"{label}: public function `{node.name}` needs @traced (spec §20)"
 
 
 def spec_violations(spec=SPEC, contexts=CONTEXTS, owns=OWNS):
@@ -1005,7 +1080,7 @@ def check_negative_examples():
         )
         (core / "src/landmarks.rs").write_text(
             "pub struct Site { pub from_year: i32, until_year: Option<i32> } "
-            "fn at(age: YearsBp) -> i32 { let y = age.calendar_year().round() as i32; "
+            "fn at(age: YearsBp, year_ce: f64, made_ce: i32) -> i32 { let y = age.calendar_year().round() as i32; "
             "f64::from(PRESENT_YEAR_CE) - 3.0; y } "
             "#[cfg(test)] mod tests { fn t(year: i32) {} }"
         )
@@ -1032,6 +1107,16 @@ def check_negative_examples():
             "#[cfg(test)] mod tests { fn t(q: Query<&A>) {} }"
         )
         (lm / "src/ages.rs").write_text("fn shown(age: f64) -> f64 { age }")
+        (app / "src/args.rs").write_text("use crate::diagnostics::probe;")
+        (app / "src/diagnostics").mkdir()
+        (app / "src/diagnostics/probe.rs").write_text("use crate::args::LaunchArgs;")
+        (app / "src/mat.rs").write_text("fn paint(m: ResMut<Assets<TerrainMaterial>>) {}")
+        (app / "src/cfg_all.rs").write_text(
+            "#[cfg(all(test, not(target_arch = \"wasm32\")))] mod tests { fn t() { std::fs::write(p, b); } }"
+        )
+        (lm / "src/impure.rs").write_text(
+            "static X: Mutex<u8> = Mutex::new(0); fn f() { warn!(\"loud\"); }"
+        )
         (wl / "src/herd.rs").write_text(
             "fn graze(q: Query<&mut Transform>) {} "
             "#[cfg(test)] mod tests { fn t(q: Query<&A>) {} }"
@@ -1149,6 +1234,12 @@ def check_negative_examples():
             "timefly_landmarks/eye.rs uses the ECS (Res<); spawn in the shell's landmarks",
             "timefly_landmarks/eye.rs uses the ECS (Query<); spawn in the shell's landmarks",
             "timefly_landmarks/eye.rs uses the ECS (Assets<); spawn in the shell's landmarks",
+            "impure.rs holds mutable state (Mutex); pure core code keeps none",
+            "impure.rs logs in pure core (warn!); return data to the shell instead",
+            "landmarks.rs: `year_ce: f64` should be a YearCe or CalendarYear",
+            "landmarks.rs: `made_ce: i32` should be a YearCe or CalendarYear",
+            "mat.rs must use the application writer for Assets<TerrainMaterial>",
+            "SHELL_SUPPORT cycle through args, diagnostics",
             "ages.rs: `age: f64` should be a YearsBp (or calendar_year)",
             "timefly_wildlife/herd.rs uses the ECS (Query<); spawn in the shell's wildlife",
             "timefly_settlement/kit.rs uses the ECS (Commands); spawn in the shell's settlement",
@@ -1170,10 +1261,15 @@ def check_negative_examples():
         pkg = Path(temp) / "packaging"
         pkg.mkdir()
         (pkg / "bake_demo.py").write_text("def run():\n    pass\n")
-        pkg_got = set(packaging_bake_violations(pkg))
+        bakers = Path(temp) / "tools" / "bakers"
+        bakers.mkdir(parents=True)
+        (bakers / "helper.py").write_text("def work():\n    pass\n")
+        pkg_got = set(packaging_bake_violations(pkg, bakers))
         pkg_expected = {
             "packaging/bake_demo.py: must import `traced` from timefly_bake.log (spec §20)",
             "packaging/bake_demo.py: public function `run` needs @traced (spec §20)",
+            "bakers/helper.py: must import `traced` from timefly_bake.log (spec §20)",
+            "bakers/helper.py: public function `work` needs @traced (spec §20)",
         }
         if pkg_got != pkg_expected:
             sys.exit(f"Architecture check fixture mismatch (packaging): {pkg_got ^ pkg_expected}")

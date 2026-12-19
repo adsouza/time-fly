@@ -333,8 +333,8 @@ impl ReservoirMap {
 
     /// Whether reservoir `id` is yet to fill in the year `year_ce`: its dam is later, or its
     /// year is unknown (taken to postdate every past era).
-    pub fn unfilled_in(&self, id: u16, year_ce: f64) -> bool {
-        self.year(id).is_none_or(|y| f64::from(y) > year_ce)
+    pub fn unfilled_in(&self, id: u16, year: CalendarYear) -> bool {
+        self.year(id).is_none_or(|y| y > year)
     }
 }
 
@@ -575,12 +575,12 @@ impl ReservoirLakes {
         out
     }
 
-    /// The reservoir holding water at (lat, lon) in the year `year_ce`: its id and level, if
+    /// The reservoir holding water at (lat, lon) in the year `year`: its id and level, if
     /// one holds the cell and has filled by then.
-    pub fn filled_at(&self, lat: f64, lon: f64, year_ce: f64) -> Option<(u16, f32)> {
+    pub fn filled_at(&self, lat: f64, lon: f64, year: CalendarYear) -> Option<(u16, f32)> {
         let id = self.reservoir_at(lat, lon)?;
         let lake = self.lake(id);
-        (lake.fill_year.as_f64() <= year_ce).then_some((id, lake.level_m))
+        (lake.fill_year <= year).then_some((id, lake.level_m))
     }
 }
 
@@ -756,25 +756,36 @@ pub mod lake_shores {
         boxes.iter().filter(move |b| b.shore.holds(lat, lon))
     }
 
-    /// The box's distance `d` (m, positive on land) at a point in `year_ce`: no more than minus
+    /// The box's distance `d` (m, positive on land) at a point in `year`: no more than minus
     /// the distance into a filled piece not yet made, and no less than the distance into a dug
     /// piece not yet dug.
-    fn dated(b: &ShoreBox, d: f64, lat: f64, lon: f64, year_ce: f64) -> f64 {
-        let d = match made_land::unmade_m(&b.pieces, lat, lon, year_ce) {
+    fn dated(
+        b: &ShoreBox,
+        d: f64,
+        lat: f64,
+        lon: f64,
+        year: crate::deep_time::CalendarYear,
+    ) -> f64 {
+        let d = match made_land::unmade_m(&b.pieces, lat, lon, year) {
             Some(inside) => d.min(-inside),
             None => d,
         };
-        match made_land::undug_m(&b.pieces, lat, lon, year_ce) {
+        match made_land::undug_m(&b.pieces, lat, lon, year) {
             Some(inside) => d.max(inside),
             None => d,
         }
     }
 
-    /// The distance (m, positive on land) to the surveyed shore in `year_ce` of a lake whose
+    /// The distance (m, positive on land) to the surveyed shore in `year` of a lake whose
     /// level stands within [`LEVEL_TOL_M`] of `level_m`, at a point one of its boxes holds, with
     /// the box's weight: 0 on its edge, 1 from the harbours' blend inside it on. Where boxes
     /// overlap, the one the point lies deepest inside.
-    pub fn shore_m(lat: f64, lon: f64, level_m: f32, year_ce: f64) -> Option<(f64, f64)> {
+    pub fn shore_m(
+        lat: f64,
+        lon: f64,
+        level_m: f32,
+        year: crate::deep_time::CalendarYear,
+    ) -> Option<(f64, f64)> {
         let lon = wrapped(lon);
         if !near(lat, lon) {
             return None;
@@ -784,7 +795,7 @@ pub mod lake_shores {
             .filter(|b| (b.level_m - level_m).abs() <= LEVEL_TOL_M && b.shore.holds(lat, lon))
             .filter_map(|b| {
                 let (d, weight) = b.shore.at(lat, lon)?;
-                Some((dated(b, d, lat, lon, year_ce), weight))
+                Some((dated(b, d, lat, lon, year), weight))
             })
             .max_by(|a, b| a.1.total_cmp(&b.1))
     }
@@ -833,7 +844,7 @@ mod tests {
     use super::*;
 
     /// The present year, for the lake shores' dates.
-    const TODAY: f64 = crate::hydrology::coastmask::TODAY_CE;
+    const TODAY: crate::deep_time::CalendarYear = crate::hydrology::coastmask::TODAY_CE;
 
     #[test]
     fn lake_shores_hold_their_lakes_at_the_lake_maps_level() {
@@ -853,7 +864,7 @@ mod tests {
 
     /// Land pieces (4-connected) of a box's shore at `year_ce` on a region's 293 m grid over
     /// [west, south, east, north].
-    fn lake_islands_on_grid(bbox: [f64; 4], year_ce: f64) -> usize {
+    fn lake_islands_on_grid(bbox: [f64; 4], year: crate::deep_time::CalendarYear) -> usize {
         let [w, s, e, n] = bbox;
         let step_lat = 293.0 / 111_195.0;
         let step_lon = step_lat / ((s + n) / 2.0).to_radians().cos();
@@ -864,7 +875,7 @@ mod tests {
                     s + (k / cols) as f64 * step_lat,
                     w + (k % cols) as f64 * step_lon,
                 );
-                lake_shores::shore_m(lat, lon, 74.0, year_ce).is_some_and(|(d, _)| d > 0.0)
+                lake_shores::shore_m(lat, lon, 74.0, year).is_some_and(|(d, _)| d > 0.0)
             })
             .collect();
         let mut seen = vec![false; land.len()];
@@ -932,12 +943,19 @@ mod tests {
     /// fill, the island airport from 1939 and the Leslie Street Spit after 1929.
     #[test]
     fn torontos_shore_follows_its_dates() {
-        let d = |lat: f64, lon: f64, year: f64| {
+        let d = |lat: f64, lon: f64, year: crate::deep_time::CalendarYear| {
             lake_shores::shore_m(lat, lon, 74.0, year)
                 .expect("the box holds it")
                 .0
         };
-        for year in [1526.0, 1776.0, 1857.0, 1929.0, 1991.0, TODAY] {
+        for year in [
+            crate::deep_time::CalendarYear(1526),
+            crate::deep_time::CalendarYear(1776),
+            crate::deep_time::CalendarYear(1857),
+            crate::deep_time::CalendarYear(1929),
+            crate::deep_time::CalendarYear(1991),
+            TODAY,
+        ] {
             assert!(d(43.617, -79.382, year) > 100.0, "Centre Island in {year}");
             assert!(d(43.6325, -79.353, year) > 100.0, "Ward's Island in {year}");
             assert!(d(43.63, -79.37, year) < -100.0, "the harbour in {year}");
@@ -971,7 +989,10 @@ mod tests {
             ),
         ];
         for (name, lat, lon, before, after, made) in changes {
-            let (was, is) = (d(lat, lon, before), d(lat, lon, after));
+            let (was, is) = (
+                d(lat, lon, crate::deep_time::CalendarYear(before as i32)),
+                d(lat, lon, crate::deep_time::CalendarYear(after as i32)),
+            );
             assert_eq!(
                 (was > 0.0, is > 0.0),
                 (!made, made),
@@ -1008,8 +1029,8 @@ mod tests {
         // Lake Powell (Glen Canyon Dam, 1966) and Gatun Lake (1913).
         let powell = at(37.06, -111.25);
         assert_eq!(map.year(powell), Some(CalendarYear(1966)));
-        assert!(map.unfilled_in(powell, 2026.0 - 2000.0));
-        assert!(!map.unfilled_in(powell, 1966.0));
+        assert!(map.unfilled_in(powell, crate::deep_time::CalendarYear(2026 - 2000)));
+        assert!(!map.unfilled_in(powell, CalendarYear(1966)));
         assert_eq!(map.year(at(9.2, -79.9)), Some(CalendarYear(1913)));
         // Not a natural lake, regulated or not: Lake Superior, Mjøsa.
         assert_eq!(map.reservoir_at(47.5, -87.5), None);
@@ -1124,14 +1145,17 @@ mod tests {
             RESERVOIR_LAKES.len()
         );
         let (id, level) = lakes
-            .filled_at(22.5, 31.8, 1991.0)
+            .filled_at(22.5, 31.8, CalendarYear(1991))
             .expect("Lake Nasser in 1991");
         let nasser = lakes.lake(id);
         assert_eq!((nasser.name.as_str(), nasser.gdw_id), ("Lake Nasser", 59));
         assert_eq!(level, 171.0);
-        assert_eq!(lakes.filled_at(23.5, 32.8, 2026.0).map(|l| l.0), Some(id));
+        assert_eq!(
+            lakes.filled_at(23.5, 32.8, CalendarYear(2026)).map(|l| l.0),
+            Some(id)
+        );
         // Not before the dam; not below it at Aswan.
-        assert_eq!(lakes.filled_at(22.5, 31.8, 1929.0), None);
+        assert_eq!(lakes.filled_at(22.5, 31.8, CalendarYear(1929)), None);
         assert_eq!(lakes.reservoir_at(22.5, 31.8), Some(id));
         assert_eq!(lakes.reservoir_at(24.1, 32.9), None);
     }
@@ -1166,14 +1190,16 @@ mod tests {
         }
         // Lake Volta began filling at closure in May 1964.
         assert_eq!(
-            lakes.filled_at(7.375, 0.225, 1964.0).map(|l| l.0),
+            lakes
+                .filled_at(7.375, 0.225, CalendarYear(1964))
+                .map(|l| l.0),
             Some(volta)
         );
-        assert_eq!(lakes.filled_at(7.375, 0.225, 1963.0), None);
+        assert_eq!(lakes.filled_at(7.375, 0.225, CalendarYear(1963)), None);
         let renaissance = named("Grand Ethiopian Renaissance Reservoir");
-        assert_eq!(lakes.filled_at(11.125, 35.225, 2019.), None);
+        assert_eq!(lakes.filled_at(11.125, 35.225, CalendarYear(2019)), None);
         assert_eq!(
-            lakes.filled_at(11.125, 35.225, 2026.),
+            lakes.filled_at(11.125, 35.225, CalendarYear(2026)),
             Some((renaissance, 640.))
         );
         let mut ids: Vec<u32> = lakes.lakes().iter().map(|l| l.gdw_id).collect();
@@ -1195,9 +1221,15 @@ mod tests {
         let a = r#"{"gdw_id": 1, "name": "A", "fill_year": 1950, "level_m": 10.0}"#;
         let b = r#"{"gdw_id": 2, "name": "B", "fill_year": 1960, "level_m": -5.0}"#;
         let lakes = ReservoirLakes::parse(&tiny(), &json(&format!("{a}, {b}"))).unwrap();
-        assert_eq!(lakes.filled_at(45.0, -135.0, 1950.0), Some((1, 10.0)));
-        assert_eq!(lakes.filled_at(45.0, 45.0, 1959.0), None);
-        assert_eq!(lakes.filled_at(45.0, 45.0, 1960.0), Some((2, -5.0)));
+        assert_eq!(
+            lakes.filled_at(45.0, -135.0, CalendarYear(1950)),
+            Some((1, 10.0))
+        );
+        assert_eq!(lakes.filled_at(45.0, 45.0, CalendarYear(1959)), None);
+        assert_eq!(
+            lakes.filled_at(45.0, 45.0, CalendarYear(1960)),
+            Some((2, -5.0))
+        );
         assert!(ReservoirLakes::parse(&tiny(), &json(a)).is_err());
         let wrong = b.replace("-5.0", "-4.0");
         assert!(ReservoirLakes::parse(&tiny(), &json(&format!("{a}, {wrong}"))).is_err());

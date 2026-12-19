@@ -25,7 +25,7 @@ use crate::reach::SHORE_HEIGHT_M;
 use crate::reach::SITE_REACH_M;
 use crate::tiles::{SettlementSource, SettlementTileKey};
 use timefly_core::flight::obstacles::{Obstacle, SlabBottom};
-use timefly_landmarks::geometry::Builder;
+use timefly_geom::Builder;
 
 pub mod modern;
 #[cfg(test)]

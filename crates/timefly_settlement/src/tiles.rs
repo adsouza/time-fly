@@ -2305,7 +2305,7 @@ mod mapped_neighbour_tests {
     fn surveyed_banks_keep_their_grade_and_use_the_ground_paint() {
         use crate::industry::{self, PIER_SHORE};
         use crate::reach::SHORE_HEIGHT_M;
-        use timefly_landmarks::geometry::Builder;
+        use timefly_geom::Builder;
 
         let key = SettlementTileKey { ix: 0, iz: 0 };
         let origin = DVec2::new(400., 0.);
@@ -2399,7 +2399,7 @@ mod mapped_neighbour_tests {
             span.draw(
                 DVec2::ZERO,
                 &mut meshes,
-                &mut timefly_landmarks::geometry::Builder::default(),
+                &mut timefly_geom::Builder::default(),
                 &mut Vec::new(),
             );
         }

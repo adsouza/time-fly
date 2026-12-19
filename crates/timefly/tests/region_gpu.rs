@@ -123,8 +123,12 @@ mod ground;
 mod morph;
 #[path = "region_gpu/noise.rs"]
 mod noise;
+#[path = "region_gpu/parcels.rs"]
+mod parcels;
 #[path = "region_gpu/plants.rs"]
 mod plants;
+#[path = "region_gpu/settlements.rs"]
+mod settlements;
 #[path = "region_gpu/timings.rs"]
 mod timings;
 #[path = "region_gpu/water.rs"]

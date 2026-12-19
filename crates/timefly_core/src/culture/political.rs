@@ -1,6 +1,7 @@
 //! Dated OHM jurisdictions and place names, independent of cultural chronology.
 //! The flight loads one ten-degree caption tile, while the globe uses uncut survey rings.
 use super::regional;
+use crate::deep_time::{YearCe, day_date};
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{self, Read};
@@ -9,23 +10,12 @@ type Names = BTreeMap<String, String>;
 type Bounds = [f64; 4];
 pub type Ring = Vec<[i32; 2]>;
 
-// OHM endpoints resolve at most to Gregorian days. Reconstruct the fractional
-// year from its day so a JSON decoder's last-bit rounding cannot delay a border
-// change at the precise date selected by the game.
-fn calendar_date<'de, D: serde::Deserializer<'de>>(d: D) -> Result<f64, D::Error> {
-    let date = f64::deserialize(d)?;
-    let year = date.floor() as i32;
-    let leap = year.rem_euclid(4) == 0 && (year.rem_euclid(100) != 0 || year.rem_euclid(400) == 0);
-    let days = if leap { 366.0 } else { 365.0 };
-    Ok(f64::from(year) + ((date - f64::from(year)) * days).round() / days)
-}
-
 #[derive(Deserialize)]
 struct Jurisdiction {
-    #[serde(deserialize_with = "calendar_date")]
-    start: f64,
-    #[serde(deserialize_with = "calendar_date")]
-    end: f64,
+    #[serde(deserialize_with = "day_date::deserialize")]
+    start: YearCe,
+    #[serde(deserialize_with = "day_date::deserialize")]
+    end: YearCe,
     level: u16,
     disputed: bool,
     approximate: bool,
@@ -39,10 +29,10 @@ struct Jurisdiction {
 
 #[derive(Deserialize)]
 struct NamePeriod {
-    #[serde(deserialize_with = "calendar_date")]
-    start: f64,
-    #[serde(deserialize_with = "calendar_date")]
-    end: f64,
+    #[serde(deserialize_with = "day_date::deserialize")]
+    start: YearCe,
+    #[serde(deserialize_with = "day_date::deserialize")]
+    end: YearCe,
     names: Names,
     approximate: bool,
 }
@@ -50,14 +40,14 @@ struct NamePeriod {
 impl Jurisdiction {
     // The survey nests some Russian federal subjects under an oblast.
     // City administrative okrugs share level 5 but are local divisions.
-    fn nested_autonomous_okrug(&self, year: f64) -> bool {
+    fn nested_autonomous_okrug(&self, year: YearCe) -> bool {
         self.level > 4
             && self
                 .name_at(year, "en")
                 .is_some_and(|(name, _)| name.contains("Autonomous Okrug"))
     }
 
-    fn name_at(&self, year: f64, lang: &str) -> Option<(&str, bool)> {
+    fn name_at(&self, year: YearCe, lang: &str) -> Option<(&str, bool)> {
         if self.history.is_empty() {
             return Some((name(&self.names, lang)?, self.approximate));
         }
@@ -77,10 +67,10 @@ struct PlaceName {
     lon: f64,
     lat: f64,
     radius_km: f64,
-    #[serde(deserialize_with = "calendar_date")]
-    start: f64,
-    #[serde(deserialize_with = "calendar_date")]
-    end: f64,
+    #[serde(deserialize_with = "day_date::deserialize")]
+    start: YearCe,
+    #[serde(deserialize_with = "day_date::deserialize")]
+    end: YearCe,
     names: Names,
     /// The record's date precision, which captions leave out.
     #[serde(rename = "approximate")]
@@ -92,7 +82,7 @@ struct PlaceName {
 /// hamlet of Kou (n2126682012) from about 1100 with no end, beside its own
 /// Honolulu node (n2126682013) from 1809, when Kamehameha I moved his court
 /// to the harbour. Kou sits nearer the fly, so it would otherwise win to 2026.
-const PLACE_ENDS: [(&str, f64); 1] = [("n2126682012", 1809.)];
+const PLACE_ENDS: [(&str, YearCe); 1] = [("n2126682012", YearCe(1809.))];
 
 #[derive(Deserialize)]
 struct Area {
@@ -164,7 +154,7 @@ pub fn cell(lon: f64, lat: f64) -> (u16, u16) {
 
 /// Some caption districts predate the first observation in their OHM tile.
 /// The caller still checks that the tile exists before requesting it.
-pub fn has_regional_history(lon: f64, lat: f64, year: f64) -> bool {
+pub fn has_regional_history(lon: f64, lat: f64, year: YearCe) -> bool {
     regional::frontier(lon, lat, year)
         .and_then(|f| f.jurisdiction(year))
         .is_some()
@@ -235,7 +225,7 @@ fn tagged<'a>(names: &'a Names, lang: &str) -> Option<&'a String> {
 
 /// The survey's records of the Russian state itself, which the occupation
 /// line replaces in the lands Russia took (see regional.rs). Divisions such as oblasts and republics stay.
-fn russian_state(r: &Jurisdiction, year: f64) -> bool {
+fn russian_state(r: &Jurisdiction, year: YearCe) -> bool {
     r.name_at(year, "en").is_some_and(|(name, _)| {
         matches!(
             name,
@@ -339,7 +329,7 @@ fn place_name(name: &str, occupied: bool, lang: &str) -> String {
 
 /// Whether the survey keeps a different, non-Russian administration here
 /// (Japan's on northern Sakhalin in 1920–25, Circassia until 1864).
-fn foreign_rule<'a>(records: impl IntoIterator<Item = &'a Jurisdiction>, year: f64) -> bool {
+fn foreign_rule<'a>(records: impl IntoIterator<Item = &'a Jurisdiction>, year: YearCe) -> bool {
     records
         .into_iter()
         .any(|r| !r.disputed && r.level == 2 && !russian_state(r, year))
@@ -353,7 +343,7 @@ fn beside_occupation(
     occupied: bool,
     foreign: bool,
     local: bool,
-    year: f64,
+    year: YearCe,
 ) -> bool {
     r.disputed || !occupied || foreign || (local && !russian_state(r, year))
 }
@@ -477,7 +467,7 @@ impl CaptionTile {
     /// Select the closest attested name within its settlement radius. Keep peer
     /// sovereign observations and explicit competing claims; show a local division
     /// when close. An occupation line names the year it began.
-    pub fn at(&self, lon: f64, lat: f64, year: f64, lang: &str, local: bool) -> LocationCaption {
+    pub fn at(&self, lon: f64, lat: f64, year: YearCe, lang: &str, local: bool) -> LocationCaption {
         let caption = self.undated(lon, lat, year, lang, local);
         if !english(lang) {
             return caption;
@@ -485,11 +475,11 @@ impl CaptionTile {
         LocationCaption {
             jurisdictions: super::since::dated(
                 caption.jurisdictions,
-                year,
-                |y| self.undated(lon, lat, y, lang, local).jurisdictions,
+                year.0,
+                |y| self.undated(lon, lat, YearCe(y), lang, local).jurisdictions,
                 |who, y| {
-                    (!super::eras::covers(lon, lat, y))
-                        .then(|| super::empires::began(who, lon, lat, y))
+                    (!super::eras::covers(lon, lat, YearCe(y)))
+                        .then(|| super::empires::began(who, lon, lat, YearCe(y)))
                         .flatten()
                 },
             ),
@@ -513,14 +503,14 @@ impl CaptionTile {
             .map(|(i, rings)| (&self.jurisdictions[i], rings))
             .filter(|(r, _)| r.level == 2 && !r.disputed && r.start <= now && r.end > LATEST)
             .filter(|(_, rings)| within(rings, lon, lat))
-            .max_by(|(a, _), (b, _)| a.end.total_cmp(&b.end).then(a.start.total_cmp(&b.start)))
-            .and_then(|(r, _)| r.name_at(r.end.min(now) - 0.01, "en"))
+            .max_by(|(a, _), (b, _)| a.end.total_cmp(b.end).then(a.start.total_cmp(b.start)))
+            .and_then(|(r, _)| r.name_at(YearCe(r.end.min(now).0 - 0.01), "en"))
             .map(|(n, _)| n)
     }
 
     /// Whether a colonial survey record covered the point at some time
     /// between `from` and `year`.
-    fn colonial_record(&self, lon: f64, lat: f64, from: f64, year: f64) -> bool {
+    fn colonial_record(&self, lon: f64, lat: f64, from: f64, year: YearCe) -> bool {
         self.areas
             .iter()
             .zip(&self.polygons)
@@ -534,13 +524,20 @@ impl CaptionTile {
                     !r.disputed
                         && r.start <= year
                         && r.end > from
-                        && r.name_at(r.start.max(from), "en")
+                        && r.name_at(r.start.max(YearCe(from)), "en")
                             .is_some_and(|(n, _)| super::colonies::colonial(n))
                 }) && within(rings, lon, lat)
             })
     }
 
-    fn undated(&self, lon: f64, lat: f64, year: f64, lang: &str, local: bool) -> LocationCaption {
+    fn undated(
+        &self,
+        lon: f64,
+        lat: f64,
+        year: YearCe,
+        lang: &str,
+        local: bool,
+    ) -> LocationCaption {
         let lon = (lon + 180.).rem_euclid(360.) - 180.;
         let frontier = regional::frontier(lon, lat, year);
         let (hits, in_siberia) = self.hits(lon, lat, year, frontier.is_some());
@@ -550,7 +547,7 @@ impl CaptionTile {
         let replacement = region.and_then(|area| {
             // OHM has the Crusader kingdom only in part of the region.
             let kingdom = self.hit(&hits, "r2839736");
-            area.jurisdictions(year, lang, local, hits.is_empty(), kingdom)
+            area.jurisdictions(year.0, lang, local, hits.is_empty(), kingdom)
         });
         let territory = super::territories::area(lon, lat);
         let replacement = replacement
@@ -620,7 +617,7 @@ impl CaptionTile {
         &self,
         jurisdictions: Vec<String>,
         territory: Option<super::territories::Area>,
-        (lon, lat, year): (f64, f64, f64),
+        (lon, lat, year): (f64, f64, YearCe),
         lang: &str,
     ) -> Vec<String> {
         if !english(lang) {
@@ -643,7 +640,7 @@ impl CaptionTile {
 
     /// The records live here in `year`, and whether the place lies in the editorial Siberian
     /// overlay (`mask`: a frontier applies here).
-    fn hits(&self, lon: f64, lat: f64, year: f64, mask: bool) -> (BTreeSet<usize>, bool) {
+    fn hits(&self, lon: f64, lat: f64, year: YearCe, mask: bool) -> (BTreeSet<usize>, bool) {
         let mut in_siberia = false;
         let mut hits = BTreeSet::new();
         for (area, rings) in self.areas.iter().zip(&self.polygons) {
@@ -682,7 +679,14 @@ impl CaptionTile {
     }
 
     /// The nearest attested place whose settlement radius holds the spot.
-    fn place(&self, lon: f64, lat: f64, year: f64, lang: &str, in_siberia: bool) -> Option<String> {
+    fn place(
+        &self,
+        lon: f64,
+        lat: f64,
+        year: YearCe,
+        lang: &str,
+        in_siberia: bool,
+    ) -> Option<String> {
         self.places
             .iter()
             .filter(|p| p.start <= year && year < p.end)
@@ -700,11 +704,11 @@ impl CaptionTile {
 
     /// Hawaiʻi keeps its own state and country wording. The survey's county goes in front, as
     /// for the other states: the latest-starting county-level record hit.
-    fn county(&self, hits: &BTreeSet<usize>, year: f64, lang: &str) -> Option<String> {
+    fn county(&self, hits: &BTreeSet<usize>, year: YearCe, lang: &str) -> Option<String> {
         hits.iter()
             .map(|&i| &self.jurisdictions[i])
             .filter(|r| !r.disputed && r.level == 6)
-            .max_by(|a, b| a.start.total_cmp(&b.start))
+            .max_by(|a, b| a.start.total_cmp(b.start))
             .and_then(|r| r.name_at(year, lang))
             .map(|(n, _)| labelled(n, false))
     }
@@ -722,7 +726,7 @@ type Named<'t> = (&'t Jurisdiction, (&'t str, bool));
 struct Naming<'a> {
     lon: f64,
     lat: f64,
-    year: f64,
+    year: YearCe,
     lang: &'a str,
     /// An editorial replacement line applies here.
     replaced: bool,
@@ -787,7 +791,7 @@ impl Naming<'_> {
             && r.names.get("en").is_some_and(|s| s == "Israel")
             && let Some(country) = self
                 .region
-                .and_then(|area| area.country(self.year, self.lang))
+                .and_then(|area| area.country(self.year.0, self.lang))
         {
             n = country;
         }
@@ -812,7 +816,7 @@ struct Levels<'t> {
 impl<'t> Levels<'t> {
     fn of(
         named: &[Named<'t>],
-        year: f64,
+        year: YearCe,
         local: bool,
         lang: &str,
         lon: f64,
@@ -912,7 +916,7 @@ impl<'t> Levels<'t> {
 /// Use the active country record, never a modern border projected
 /// back onto the Raj, the Dominion, the Qing or the Republic of China.
 /// An editorial replacement has already removed ordinary survey hits.
-fn country(named: &[Named<'_>], year: f64) -> Option<&'static str> {
+fn country(named: &[Named<'_>], year: YearCe) -> Option<&'static str> {
     named.iter().find_map(|(r, _)| {
         if r.level != 2 || r.disputed {
             return None;
@@ -940,7 +944,7 @@ fn has_province(named: &[Named<'_>]) -> bool {
 /// The local administration a caption shows below the state or province.
 fn district<'t>(
     named: &[Named<'t>],
-    year: f64,
+    year: YearCe,
     lang: &str,
     russia: bool,
     us: bool,
@@ -975,7 +979,7 @@ fn district<'t>(
             if russia && a.level != b.level {
                 a.level.cmp(&b.level)
             } else {
-                a.start.total_cmp(&b.start)
+                a.start.total_cmp(b.start)
             }
         })
         .map(|r| r.source_id.as_str())
@@ -1005,10 +1009,10 @@ fn append_labels(
 
 #[derive(Deserialize)]
 struct BoundaryDate {
-    #[serde(deserialize_with = "calendar_date")]
-    start: f64,
-    #[serde(deserialize_with = "calendar_date")]
-    end: f64,
+    #[serde(deserialize_with = "day_date::deserialize")]
+    start: YearCe,
+    #[serde(deserialize_with = "day_date::deserialize")]
+    end: YearCe,
     level: u16,
     disputed: bool,
 }
@@ -1017,10 +1021,10 @@ struct BoundaryDate {
 pub struct MapCity {
     pub lon: f64,
     pub lat: f64,
-    #[serde(deserialize_with = "calendar_date")]
-    start: f64,
-    #[serde(deserialize_with = "calendar_date")]
-    end: f64,
+    #[serde(deserialize_with = "day_date::deserialize")]
+    start: YearCe,
+    #[serde(deserialize_with = "day_date::deserialize")]
+    end: YearCe,
     pub city: bool,
     pub population: u64,
     names: Names,
@@ -1041,7 +1045,7 @@ pub struct GlobeBorders {
     pub cities: Vec<MapCity>,
     areas: Vec<Area>,
     pub polygons: Vec<Vec<Ring>>,
-    changes: Vec<f64>,
+    changes: Vec<YearCe>,
 }
 
 #[derive(Copy, Clone, Ord, PartialOrd, Eq, PartialEq)]
@@ -1065,12 +1069,12 @@ impl GlobeBorders {
         {
             return Err(invalid());
         }
-        let mut changes: Vec<_> = dates
+        let mut changes: Vec<YearCe> = dates
             .iter()
             .flat_map(|d| [d.start, d.end])
             .chain(cities.iter().flat_map(|p| [p.start, p.end]))
             .collect();
-        changes.sort_by(f64::total_cmp);
+        changes.sort_by(|a, b| a.total_cmp(*b));
         changes.dedup();
         Ok(Self {
             dates,
@@ -1082,13 +1086,13 @@ impl GlobeBorders {
     }
 
     /// Geometry is constant between adjacent source endpoints.
-    pub fn epoch(&self, year: f64) -> usize {
+    pub fn epoch(&self, year: YearCe) -> usize {
         self.changes.partition_point(|&t| t <= year)
     }
 
     pub fn active_cities(
         &self,
-        year: f64,
+        year: YearCe,
         detail: bool,
     ) -> impl Iterator<Item = (usize, &MapCity)> {
         self.cities
@@ -1099,7 +1103,7 @@ impl GlobeBorders {
 
     pub fn active(
         &self,
-        year: f64,
+        year: YearCe,
         detail: bool,
     ) -> impl Iterator<Item = (usize, BorderStyle)> + '_ {
         self.areas.iter().enumerate().filter_map(move |(i, a)| {
@@ -1135,7 +1139,7 @@ mod tests {
             .expect("fetch historical packs with packaging/fetch_historical.py")
     }
 
-    fn jurisdictions(lon: f64, lat: f64, year: f64, local: bool) -> String {
+    fn jurisdictions(lon: f64, lat: f64, year: YearCe, local: bool) -> String {
         let (x, y) = cell(lon, lat);
         let line = CaptionTile::decode(&map_pack(&format!("{x}-{y}.opm")))
             .unwrap()
@@ -1258,28 +1262,28 @@ mod tests {
             ),
         ] {
             assert_eq!(
-                jurisdictions(lon, lat, year, true),
+                jurisdictions(lon, lat, YearCe(year), true),
                 expected,
                 "{lon} {lat} {year}"
             );
         }
         // Seen from high up the peoples' lands lead.
         assert_eq!(
-            jurisdictions(129.73, 62.03, 2026., false),
+            jurisdictions(129.73, 62.03, YearCe(2026.), false),
             "Sakha lands · Russian occupation"
         );
         assert_eq!(
-            jurisdictions(129.73, 62.03, 1929., false),
+            jurisdictions(129.73, 62.03, YearCe(1929.), false),
             "Sakha lands · Soviet occupation"
         );
         assert_eq!(
-            jurisdictions(49.12, 55.79, 2026., false),
+            jurisdictions(49.12, 55.79, YearCe(2026.), false),
             "Tatar lands · Russian occupation"
         );
         // Moscow's own lands keep the survey's country.
-        assert!(!jurisdictions(37.617, 55.755, 1776., false).contains("occupation"));
-        assert!(has_regional_history(129.73, 62.03, 1632.));
-        assert!(!has_regional_history(129.73, 62.03, 1631.));
+        assert!(!jurisdictions(37.617, 55.755, YearCe(1776.), false).contains("occupation"));
+        assert!(has_regional_history(129.73, 62.03, YearCe(1632.)));
+        assert!(!has_regional_history(129.73, 62.03, YearCe(1631.)));
     }
 
     #[test]
@@ -1301,11 +1305,15 @@ mod tests {
         let (x, y) = cell(lon, lat);
         let tile = CaptionTile::decode(&map_pack(&format!("{x}-{y}.opm"))).unwrap();
         assert_eq!(
-            tile.at(lon, lat, 2026., "en", true).place.as_deref(),
+            tile.at(lon, lat, YearCe(2026.), "en", true)
+                .place
+                .as_deref(),
             Some("Krasnoyarsk")
         );
         assert_eq!(
-            tile.at(lon, lat, 2026., "ru", true).place.as_deref(),
+            tile.at(lon, lat, YearCe(2026.), "ru", true)
+                .place
+                .as_deref(),
             Some("Красноярск")
         );
     }
@@ -1341,21 +1349,21 @@ mod tests {
                 "Virginia charter claim · English Empire",
             ),
         ] {
-            let line = jurisdictions(lon, lat, year, true);
+            let line = jurisdictions(lon, lat, YearCe(year), true);
             assert!(line.ends_with(expected), "{lon} {lat} {year} {line}");
         }
         assert_eq!(
-            jurisdictions(-51.72, 64.18, 2026., false),
+            jurisdictions(-51.72, 64.18, YearCe(2026.), false),
             "Nunaat · Danish Realm"
         );
         assert!(
-            jurisdictions(-71.06, 42.36, 1776. + 185. / 366., false)
+            jurisdictions(-71.06, 42.36, YearCe(1776. + 185. / 366.), false)
                 .contains("United States (disputed)")
         );
         // After the Treaty of Paris the original states read "United States":
         // Royce records no cession there, so nothing marks the land as taken.
         assert!(
-            jurisdictions(-71.06, 42.36, 1783. + 245. / 365., true)
+            jurisdictions(-71.06, 42.36, YearCe(1783. + 245. / 365.), true)
                 .ends_with("Massachusetts · United States")
         );
     }
@@ -1464,7 +1472,7 @@ mod tests {
             ),
         ] {
             assert_eq!(
-                jurisdictions(lon, lat, year, local),
+                jurisdictions(lon, lat, YearCe(year), local),
                 expected,
                 "{lon} {lat} {year} {local}"
             );
@@ -1479,8 +1487,8 @@ mod tests {
     fn leipzig_changes_jurisdiction_on_the_reunification_date() {
         let tile = german_tile();
         let day = 1990.0 + 275.0 / 365.0;
-        let before = tile.at(12.37, 51.34, day - 1.0 / 365.0, "en", false);
-        let after = tile.at(12.37, 51.34, day, "en", false);
+        let before = tile.at(12.37, 51.34, YearCe(day - 1.0 / 365.0), "en", false);
+        let after = tile.at(12.37, 51.34, YearCe(day), "en", false);
         assert!(
             before.jurisdictions.iter().any(|s| s == "East Germany"),
             "{:?}",
@@ -1497,7 +1505,7 @@ mod tests {
     #[test]
     fn renamed_city_uses_active_source_and_requested_language() {
         let tile = CaptionTile::decode(&map_pack("21-14.opm")).unwrap();
-        let old = tile.at(30.33291, 59.93446, 1991.6, "en", true);
+        let old = tile.at(30.33291, 59.93446, YearCe(1991.6), "en", true);
         assert!(
             !old.jurisdictions.iter().any(|s| s == "Saint Petersburg"),
             "{:?}",
@@ -1505,19 +1513,19 @@ mod tests {
         );
         assert!(old.jurisdictions.contains(&"Soviet Union".to_string()));
         assert_eq!(
-            tile.at(30.33291, 59.93446, 1991.6, "en", true)
+            tile.at(30.33291, 59.93446, YearCe(1991.6), "en", true)
                 .place
                 .as_deref(),
             Some("Leningrad")
         );
         assert_eq!(
-            tile.at(30.35385, 59.93180, 1991.8, "en", true)
+            tile.at(30.35385, 59.93180, YearCe(1991.8), "en", true)
                 .place
                 .as_deref(),
             Some("Saint Petersburg")
         );
         assert_eq!(
-            tile.at(30.35385, 59.93180, 1991.8, "ru", true)
+            tile.at(30.35385, 59.93180, YearCe(1991.8), "ru", true)
                 .place
                 .as_deref(),
             Some("Санкт-Петербург")
@@ -1530,7 +1538,7 @@ mod tests {
         let (lon, lat) = (-157.8582036, 21.3043973);
         let (x, y) = cell(lon, lat);
         let tile = CaptionTile::decode(&map_pack(&format!("{x}-{y}.opm"))).unwrap();
-        let place = |year| tile.at(lon, lat, year, "en", true).place;
+        let place = |year| tile.at(lon, lat, YearCe(year), "en", true).place;
         for year in [1776., 1808.9] {
             // OHM dates the hamlet "1100~"; the caption leaves that out.
             assert_eq!(place(year).as_deref(), Some("Kou"), "{year}");
@@ -1543,7 +1551,10 @@ mod tests {
     #[test]
     fn competing_claims_retain_their_separate_intervals() {
         let tile = CaptionTile::decode(&map_pack("7-12.opm")).unwrap();
-        let labels = |y| tile.at(-103.26, 33.92, y, "en", false).jurisdictions;
+        let labels = |y| {
+            tile.at(-103.26, 33.92, YearCe(y), "en", false)
+                .jurisdictions
+        };
         for (year, expected) in [
             (1836. + 60. / 366., false),  // March 1
             (1836. + 61. / 366., true),   // March 2
@@ -1585,19 +1596,20 @@ mod tests {
         ] {
             for year in [1968., 1991., 1995., 2005., 2006., 2026.] {
                 assert_eq!(
-                    tile.at(lon, lat, year, "en", true).jurisdictions,
+                    tile.at(lon, lat, YearCe(year), "en", true).jurisdictions,
                     [division, "Palestine", since],
                     "{lon}, {lat} in {year}"
                 );
                 assert_eq!(
-                    tile.at(lon, lat, year, "en", false).jurisdictions,
+                    tile.at(lon, lat, YearCe(year), "en", false).jurisdictions,
                     ["Palestine", since]
                 );
             }
         }
         // On screen each earlier occupier takes a line of its own.
         assert_eq!(
-            tile.at(34.4668, 31.5017, 2026., "en", false).lines(),
+            tile.at(34.4668, 31.5017, YearCe(2026.), "en", false)
+                .lines(),
             (
                 "Palestine · Israeli occupation since 1967".to_owned(),
                 [
@@ -1618,28 +1630,31 @@ mod tests {
             (34.99, 32.81, "Haifa Subdistrict"),
         ] {
             assert_eq!(
-                tile.at(lon, lat, 2026., "en", true).jurisdictions,
+                tile.at(lon, lat, YearCe(2026.), "en", true).jurisdictions,
                 [district, "Occupied Palestine"]
             );
             assert_eq!(
-                tile.at(lon, lat, 2026., "en", false).jurisdictions,
+                tile.at(lon, lat, YearCe(2026.), "en", false).jurisdictions,
                 ["Occupied Palestine"]
             );
         }
         assert_eq!(
-            tile.at(35.234, 31.778, 2026., "ar-PS", true).jurisdictions,
+            tile.at(35.234, 31.778, YearCe(2026.), "ar-PS", true)
+                .jurisdictions,
             ["القدس الشرقية", "فلسطين", "الاحتلال الإسرائيلي"]
         );
         assert_eq!(
-            tile.at(35.22, 31.78, 2026., "he", false).jurisdictions,
+            tile.at(35.22, 31.78, YearCe(2026.), "he", false)
+                .jurisdictions,
             ["פלסטין הכבושה"]
         );
         assert_eq!(
-            tile.at(35.91, 31.95, 2026., "en", false).jurisdictions,
+            tile.at(35.91, 31.95, YearCe(2026.), "en", false)
+                .jurisdictions,
             ["Jordan"]
         );
         assert_eq!(
-            tile.at(34.4668, 31.5017, 2026., "en", true)
+            tile.at(34.4668, 31.5017, YearCe(2026.), "en", true)
                 .place
                 .as_deref(),
             Some("Gaza")
@@ -1650,7 +1665,12 @@ mod tests {
     fn palestine_caption_transitions_are_date_bounded() {
         let tile = CaptionTile::decode(&map_pack("21-12.opm")).unwrap();
         let labels = |x, y, year| {
-            super::super::since::undated(&tile.at(x, y, year, "en", true).jurisdictions.join(" · "))
+            super::super::since::undated(
+                &tile
+                    .at(x, y, YearCe(year), "en", true)
+                    .jurisdictions
+                    .join(" · "),
+            )
         };
         for (lon, lat, day, before, after) in [
             (
@@ -1745,7 +1765,7 @@ mod tests {
         assert_eq!(cell(180., 90.), cell(-180., 90.));
         assert!(
             german_tile()
-                .at(12.37, 51.34, -1e6, "en", true)
+                .at(12.37, 51.34, YearCe(-1e6), "en", true)
                 .jurisdictions
                 .is_empty()
         );
@@ -1812,12 +1832,12 @@ mod tests {
     #[test]
     fn globe_uses_dated_levels_and_attested_city_names() {
         let map = GlobeBorders::decode(&map_pack("globe.opg")).unwrap();
-        assert_eq!(map.active(-1e6, true).count(), 0);
-        let wide = map.active(1990., false).count();
-        assert!(wide > 0 && map.active(1990., true).count() > wide);
+        assert_eq!(map.active(YearCe(-1e6), true).count(), 0);
+        let wide = map.active(YearCe(1990.), false).count();
+        assert!(wide > 0 && map.active(YearCe(1990.), true).count() > wide);
         for (y, expected) in [(1991.6, "Leningrad"), (1991.8, "Saint Petersburg")] {
             assert!(
-                map.active_cities(y, false)
+                map.active_cities(YearCe(y), false)
                     .any(|(_, p)| (p.lon - 30.34).abs() < 0.02
                         && (p.lat - 59.93).abs() < 0.02
                         && p.label("en").as_deref() == Some(expected))

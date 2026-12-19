@@ -25,7 +25,15 @@ use crate::deep_time::YearsBp;
 use crate::geo::{EARTH_RADIUS_KM, GeoDir, geo_to_render, latlon_to_geo};
 use crate::region::REGION_SIZE_M;
 use crate::region::grid::RegionSpec;
-use bevy_math::DVec2;
+use bevy_math::{DVec2, Vec3};
+
+/// Deck centreline of the Øresund Bridge, shared by the motorway mesh and the railway beneath it.
+pub fn oresund_road(x: f32) -> Vec3 {
+    let d = (x.abs() - 546.).max(0.);
+    let bend = if x > 0. { -0.000022 } else { -0.000025 };
+    let run = if x > 0. { 3724. } else { 2994. };
+    Vec3::new(x, 67. - 54. * d / run, x * x * bend)
+}
 
 /// Dated architectural plans used by the shell's precinct generator.
 pub fn historic_precincts_json() -> &'static str {

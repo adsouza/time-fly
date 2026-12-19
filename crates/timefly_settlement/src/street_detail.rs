@@ -20,7 +20,7 @@ use timefly_core::settlement::city::street_detail::{
     CYCLE_LANE_M, CYCLE_TRACK_M, Cycle, KERB_M, Kind, Markings, Mounting, Placed, Sides, Sidewalk,
     Style, sidewalk_m,
 };
-use timefly_landmarks::geometry::Builder;
+use timefly_geom::Builder;
 
 /// A street's pieces are built within this distance (m) of the camera and dropped past
 /// [`KEEP_M`]; they fade out over [`FADE_M`] before it.

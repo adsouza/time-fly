@@ -11,8 +11,8 @@ edition = "2024"
 [dependencies]
 timefly_core = { path = "../timefly_core" }
 timefly_texgen = { path = "../timefly_texgen" }
-# Survey buildings and playgrounds build with the landmarks' geometry.
-timefly_landmarks = { path = "../timefly_landmarks" }
+# Survey buildings and playgrounds build with the shared geometry crate.
+timefly_geom = { path = "../timefly_geom" }
 bevy_math = "0.20"
 bevy_mesh = "0.20"
 # `RenderAssetUsages` for `Mesh::new`.

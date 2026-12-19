@@ -8,6 +8,7 @@ edition = "2024"
 # crates only (already in the tree under `bevy`).
 [dependencies]
 timefly_core = { path = "../timefly_core" }
+timefly_geom = { path = "../timefly_geom" }
 bevy_math = "0.20"
 bevy_mesh = "0.20"
 # `RenderAssetUsages` for `Mesh::new`.

@@ -26,16 +26,24 @@ The main components are listed below.
    saved flight returns to the world, and what navigation does each frame (`navigate::step_nav`).
    The game and headless replay share the decisions. It depends on `timefly_core` and
    `bevy_math` only, so its decisions build and test without Bevy.
-4. **`timefly_landmarks`** (Rust) generates each landmark stage's model, coloured meshes and
+4. **`timefly_geom`** (Rust) holds the shared procedural mesh primitives (flat, smooth and graded
+   meshes, profiles, ovals, tapers) with no ECS or domain dependencies.
+5. **`timefly_landmarks`** (Rust) generates each landmark stage's model, coloured meshes and
    colliders in three levels of detail, from the core's typed params, and seats it on the drawn
-   ground. It uses Bevy's math, mesh and colour crates but no ECS (`tools/dev/check-architecture.py`
-   holds it to that), so its models build and test without the game; the shell spawns them.
-5. **`timefly_wildlife`** (Rust) builds the animal models with their motions and decides what a
+   ground. It uses `timefly_geom` and Bevy's math, mesh and colour crates with no ECS
+   (`tools/dev/check-architecture.py` holds it to that), so its models build and test without the
+   game; the shell spawns them.
+6. **`timefly_railways`** (Rust) holds pure railway geometry, tile decoding, bridge and approach
+   fitting, urban beds, terrain cuts, cable-car paths, and train route/model/motion math. It
+   depends only on `timefly_core`, `timefly_geom`, `ruzstd`, and Bevy's math/mesh/transform crates
+   with no ECS, audio, landmark, or settlement dependencies; the shell's `railways` module spawns
+   meshes, streams `INDEX` tiles, and runs traffic.
+7. **`timefly_wildlife`** (Rust) builds the animal models with their motions and decides what a
    shrub tile shows (`survey::decide`): which animals, where they stand on the drawn ground and
-   what they feed at. Like the landmarks it uses Bevy's math, mesh and colour crates but no ECS;
-   the shell's `wildlife` module spawns, animates and sounds them, and gives it the plant meshes'
-   leaf cards (`Land::leaves`).
-6. **`timefly_settlement`** (Rust) builds the settlements' buildings from the core's layouts
+   what they feed at. Like the landmarks it uses `timefly_geom` and Bevy's math, mesh and colour
+   crates with no ECS; the shell's `wildlife` module spawns, animates and sounds them, and gives it
+   the plant meshes' leaf cards (`Land::leaves`).
+8. **`timefly_settlement`** (Rust) builds the settlements' buildings from the core's layouts
    (the form meshes, the kit families with their materials and finishes, the kit textures'
    texels) and lays out a settlement tile a step at a time (`tiles::TileJob`): its sites, the
    surveyed buildings and roads it reads from the survey packs, street frontages, suburban
@@ -44,10 +52,10 @@ The main components are listed below.
    buildings and roads, packing the textures into GPU arrays. The texels come from **`timefly_texgen`**,
    plain procedural texture helpers (periodic noise, cells, mips, the natural ground textures)
    with no dependencies, which the shell's ground and plant textures share.
-7. **`timefly`** (Rust, Bevy 0.20) is the game: the imperative shell that loads the assets, runs
+9. **`timefly`** (Rust, Bevy 0.20) is the game: the imperative shell that loads the assets, runs
    the core's functions from Bevy systems, renders with WESL shaders, and handles input, UI and
    diagnostics. It builds natively and for the web (WebGPU on `wasm32-unknown-unknown`).
-8. **`timefly_worker`** (Rust, WebAssembly) schedules generation and water passes for the web.
+10. **`timefly_worker`** (Rust, WebAssembly) schedules generation and water passes for the web.
    It depends only on the core, worldgen and the JavaScript bindings. The game tests its engine
    natively using the same wire messages.
 
@@ -66,7 +74,9 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
                                                   ▼
                                          timefly_core + timefly_flow (pure logic)
                                          timefly_worldgen (region generation)
+                                         timefly_geom (shared mesh primitives)
                                          timefly_landmarks (landmark models)
+                                         timefly_railways (railway geometry, tiles, routing, stock)
                                          timefly_wildlife (animal models and survey)
                                          timefly_settlement (building kits, tile layout) + timefly_texgen
 ```
@@ -79,7 +89,9 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 | `crates/timefly_worker/` | Web worker engine, request scheduling and transport bindings. |
 | `crates/timefly_worldgen/` | Region generation: the generator, its passes, the native and time-sliced runs and the worker's wire format; pure, like the core. |
 | `crates/timefly_flow/` | Pure application decisions and a JSON replay example. |
+| `crates/timefly_geom/` | Shared procedural mesh primitives; no ECS and no domain dependencies. |
 | `crates/timefly_landmarks/` | The landmark models and the drawn-ground seat; no ECS. |
+| `crates/timefly_railways/` | Pure railway geometry, tile decoding, bridge/approach fitting, urban beds, cuts, cable paths, and train motion math; no ECS. |
 | `crates/timefly_wildlife/` | The animal models, rosters and the shrub-tile survey; no ECS. |
 | `crates/timefly_settlement/` | The settlements' building kits and tile layout (placement, survey, roads, frontages); no ECS. |
 | `crates/timefly_texgen/` | Procedural texture texels (noise, cells, mips, natural ground textures); no dependencies. |
@@ -88,11 +100,12 @@ time-fly-data (pinned surveys) ── stream or install locally ─────�
 | `crates/timefly/assets/landuse/` | HYDE 3.3 land-use steps, baked on the owner's machine and committed (HYDE's host blocks automated downloads, ruling R21). |
 | `crates/timefly/tests/assets/` | A tiny committed bake and fixture tiles that the tests run against. |
 | `tools/bake/` | The Python bake tool (`timefly-fetch`, `timefly-bake`, `timefly-hydro-ref`), managed with `uv`. |
+| `tools/bakers/` | Standalone Python baker, tracer, codec scripts and their tests (all decorated with `@traced`). |
 | `tools/dev/` | Developer scripts: the `target/` disk guard, the real-data test lists, the browser shader check, screenshot helpers. |
 | `tools/shader-check/` | The browser shader check's Node script, with its pinned `webgpu` package (`npm ci`). |
 | `data/` | Dataset pins (`sources.json`), dataset documentation (`README.md`) and committed tables used by the game (`hydrology/`, and `culture/`: the chronology, culture regions, human arrival, documented sites, settlement kits and the vessel table). |
 | [Survey manifests](data/README.md#survey-storage) | The game pins three commits of [Time Fly Data](https://github.com/adsouza/time-fly-data). Local copies of the packs under `crates/timefly/assets/` are ignored by Git. |
-| `packaging/` | The web page (`web/index.html`), Linux packages and scripts for fetching surveys and staging assets. |
+| `packaging/` | The web page (`web/index.html`), Linux packages and scripts for fetching surveys, checking railway tiles and staging assets. |
 | `docs/` | Design specs and plans (`superpowers/`), test evidence and performance notes (`testing/`), and developer notes (`dev/`). |
 | `.github/workflows/` | CI (`ci.yml`), the GitHub Pages deploy (`pages.yml`), Linux packages (`linux-package.yml`) and cache cleanup. |
 
@@ -475,11 +488,12 @@ argv and the query string into one `LaunchArgs`.
 | Plugin | Module | Responsibility |
 |---|---|---|
 | `DiagnosticsPlugin` | `diagnostics` | Session records, log files, the flight recorder, the crash notice. |
+| `NoClusteringPlugin`, `IdleViewTexturesPlugin` | `clusters`, `idle_views` | Disables clustered lighting and holds shared idle view textures. |
 | `TimePlugin` | `time` | `GlobeTime`, stop stepping, the `TimeChanged` event. |
 | `GlobeDataPlugin` | `data` | Loads the globe manifest, frames, footprints and rotations; builds the `Timeline` and `CrustModel`. |
-| `GlobePlugin` | `globe` | Globe meshes, materials, cameras and render modes. |
+| `GlobePlugin`, `DiveOutlinePlugin`, `PoliticalMapPlugin` | `globe` | Globe meshes, materials, cameras, render modes, dive outlines and political map labels/borders. |
 | `RegionPlugin`, `HydroPlugin`, `LandUsePlugin` | `region`, `hydro`, `landuse` | Region generation jobs, the per-era continental water pass, and the land-use steps a region's age reads. |
-| `TerrainCdlodPlugin` | `terrain` | Draws the active region's terrain with CDLOD patches. |
+| `TerrainCdlodPlugin`, `LandingMarkPlugin`, `WildlifeMarkPlugin` | `terrain`, `wildlife::marks` | Draws the active region's terrain with CDLOD patches, landing marker, and wildlife markers. |
 | `SkyPlugin`, `WaterPlugin` | `sky`, `water` | The region's sky dome and fog, and its sea, lakes and rivers. |
 | `ScatterPlugin`, `BoulderPlugin`, `PlantPlugin` | `scatter`, `boulders`, `plants` | Instanced rocks and plants around the fly, and the obstacles the fly collides with near it. |
 | `SettlementPlugin` | `settlement` | Settlement tiles streamed around the camera, drawn with each culture's kit. |
@@ -496,7 +510,10 @@ argv and the query string into one `LaunchArgs`.
 | `RegionNavigationPlugin` | `region::navigate` | Diving, climbing, hopping and snapshot changes between the two worlds. |
 | `CreaturePlugin` | `creature` | The dragonfly's mesh and animation. |
 | `CloudPlugin` | `cloud` | The full-screen cloud every transition hides behind. |
-| `GameUiPlugins` | `ui` | Time slider, captions, loading status, credits, altitude, position and compass, measured speeds, frame-rate readouts, bug shots. |
+| `GameUiPlugins` | `ui` | Time slider, captions, loading status, crash notice, credits, altitude, position and compass, measured speeds, frame-rate readouts, bug shots. |
+| `ShotRestorePlugin` | `application::snapshot` | Restores captured bug-shot camera/pose state. |
+| `SoundPlugin` | `audio` | Kira audio beds and cues (enabled in plain play; silent in benches and headless tools). |
+| `WindowMemoryPlugin` | `window_memory` | Remembers and restores native window size/position across launches. |
 
 Benchmarks (`--scrub-bench`, `--region-bench`, `--low-flight-bench`, `--journey-bench`) add their
 own plugins from `bench/`. The low-flight bench flies the region bench's machinery low over the
@@ -721,7 +738,7 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
 - **Sky** (`sky.rs`): a gradient dome and distance fog, tinted by vegetation era and biome.
 - **Scatter** (`scatter.rs`): a generic instanced-drawing pool. Boulders (`boulders.rs`) and plants
   (`plants/`) use it with their own materials.
-- **Geometry** (`geometry.rs`) builds flat-shaded meshes from boxes, prisms, sheets, elliptical
+- **Geometry** (`timefly_geom`, re-exported as `timefly_landmarks::geometry`) builds flat-shaded meshes from boxes, prisms, sheets, elliptical
   profiles, ovals and tapers. Ships, wildlife and plant details share the builder.
 - **Wildlife** (`wildlife/`) owns animal models and animation. The plant plugin registers land
   encounters and perched birds because vegetation tiles determine their lifetime. The ship
@@ -955,8 +972,9 @@ with `cargo test --locked -p timefly --lib -- --ignored --exact downloads::tests
   needed). Tint enforces rules `naga` skips (fragment-stage uniformity for derivatives, f32 literal
   range), and one shader it rejects leaves the web build black.
 - **GPU tests** (`region_gpu`, the globe fixture's render test) are `#[ignore]`d and need an
-  adapter. CI selects the drawn ground, noise, water and globe reference comparisons on Mesa
-  Vulkan and checks that all seven comparisons ran and passed.
+  adapter. CI selects the drawn ground, noise, parcel, settlement (mapped roofs and city roofs),
+  water, white-water and globe reference comparisons on Mesa Vulkan and checks that all ten
+  comparisons ran and passed.
 - **Real-data tests** are `#[ignore]`d tests that read the full bake. `tools/dev/real-data-tests.sh`
   keeps the list of which ones CI runs, and CI's `real-data` job bakes (with caching) and runs them:
   the core suite in two shards balanced by the script's cost table (tests that build the same

@@ -15,7 +15,7 @@ use crate::reach::SHORE_HEIGHT_M;
 use crate::reach::SITE_REACH_M;
 use crate::survey::{CHUNK_M, Survey};
 use crate::tiles::{Band, SettlementSource, SettlementTileKey};
-use timefly_landmarks::geometry::Builder;
+use timefly_geom::Builder;
 
 /// A sawtooth hall and stack stand for an industrial-era works. Older uses keep their dated forms.
 pub const FACTORY_FROM_CE: f64 = 1800.;

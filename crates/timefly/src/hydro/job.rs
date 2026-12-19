@@ -973,12 +973,15 @@ fn start_task(inputs: HydroInputs, _tasks: &HydroTasks) -> Run {
 
 /// Polls the run (one slice on the web, at the large budget while no region is on screen) and
 /// takes in its result.
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn poll_hydro_run(
     job: Option<ResMut<HydroJob>>,
     mut commands: Commands,
     mut cache: ResMut<HydroCache>,
     mut finished: MessageWriter<HydroPassFinished>,
     mut failed: MessageWriter<HydroPassFailed>,
+    mut metrics: Option<ResMut<Messages<super::HydroPassMetrics>>>,
+    mut notices: Option<ResMut<Messages<super::HydroPassNotice>>>,
     clock: Res<LoadClock>,
     large_budget: Option<Res<LargeGenBudget>>,
 ) {
@@ -1004,11 +1007,12 @@ pub(super) fn poll_hydro_run(
             }
             Some(Err(why)) => {
                 // The page runs it after all, from the start.
-                warn!(
-                    age_years = age.0,
-                    error = %why,
-                    "the region worker could not run the era's pass; the page runs it"
-                );
+                if let Some(notices) = notices.as_mut() {
+                    notices.write(super::HydroPassNotice::WorkerFallback {
+                        age,
+                        error: why.clone(),
+                    });
+                }
                 let Some(inputs) = inputs.as_deref() else {
                     return;
                 };
@@ -1069,41 +1073,43 @@ pub(super) fn poll_hydro_run(
         lakes: u32::try_from(h.lakes.len()).unwrap_or(u32::MAX),
         platform,
     };
-    info!(
-        age_years = age.0,
-        wall_ms = event.wall_ms,
-        cpu_ms = event.cpu_ms,
-        sampling_ms = ms(out.sampling),
-        longest_sample_step_ms = out.longest_sample_step.map(|d| d.as_secs_f64() * 1e3),
-        slices = event.slices,
-        longest_slice_ms = format!("{:.1}", out.longest_slice.as_secs_f64() * 1e3),
-        longest_step_ms = format!("{:.1}", out.longest_step.as_secs_f64() * 1e3),
-        longest_step_stage = out.longest_step_stage.as_str(),
-        nodes = event.nodes,
-        river_nodes = event.river_nodes,
-        lakes = event.lakes,
-        units = out.units,
-        working_bytes = out.peak_bytes,
-        result_bytes = h.bytes(),
-        climate = if out.beyer { "beyer" } else { "zonal" },
-        platform,
-        "continental pass done"
-    );
-    for name in &h.unplaced_lake_levels {
-        warn!(
-            lake = name.as_str(),
-            age_years = age.0,
-            "the lake level table's entry fits no depression, sits below every land node or \
-             conflicts with another; the lake keeps the pass's own level"
-        );
+    if let Some(metrics) = metrics.as_mut() {
+        metrics.write(super::HydroPassMetrics {
+            age,
+            wall_ms: event.wall_ms,
+            cpu_ms: event.cpu_ms,
+            sampling_ms: ms(out.sampling),
+            longest_sample_step_ms: out.longest_sample_step.map(|d| d.as_secs_f64() * 1e3),
+            slices: event.slices,
+            longest_slice_ms: out.longest_slice.as_secs_f64() * 1e3,
+            longest_step_ms: out.longest_step.as_secs_f64() * 1e3,
+            longest_step_stage: out.longest_step_stage.clone(),
+            nodes: event.nodes,
+            river_nodes: event.river_nodes,
+            lakes: event.lakes,
+            units: out.units,
+            working_bytes: out.peak_bytes,
+            result_bytes: h.bytes(),
+            beyer_rainfall: out.beyer,
+            platform,
+        });
+    }
+    if let Some(notices) = notices.as_mut() {
+        for name in &h.unplaced_lake_levels {
+            notices.write(super::HydroPassNotice::UnplacedLakeLevel {
+                age,
+                lake: name.clone(),
+            });
+        }
     }
     cache.running = None;
-    if job.missing.any() {
-        info!(
-            age_years = age.0,
-            missing = ?job.missing,
-            "the continental pass did without inputs; it runs again once they load"
-        );
+    if job.missing.any()
+        && let Some(notices) = notices.as_mut()
+    {
+        notices.write(super::HydroPassNotice::MissingInputs {
+            age,
+            missing: format!("{:?}", job.missing),
+        });
     }
     cache.insert_with_inputs(
         Arc::new(out.hydrology),

@@ -69,12 +69,12 @@ pub fn road_obstacles(source: &SettlementSource, ix: i64, rows: &[&str]) -> Vec<
             if let Some(support) = span.draw(
                 origin,
                 &mut meshes,
-                &mut timefly_landmarks::geometry::Builder::default(),
+                &mut timefly_geom::Builder::default(),
                 &mut obstacles,
             ) {
                 support.draw(
                     origin,
-                    &mut timefly_landmarks::geometry::Builder::default(),
+                    &mut timefly_geom::Builder::default(),
                     &mut obstacles,
                 );
             }

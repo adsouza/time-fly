@@ -123,7 +123,7 @@ fn update_flight_caption(
     let geo = tile.0.at(
         p.lon_deg,
         p.lat_deg,
-        YearsBp(p.era_years).calendar_year(),
+        YearsBp(p.era_years).date(),
         &map.language,
         local,
     );
@@ -158,12 +158,17 @@ fn caption_is_current(
 
 /// Whether the political pack has a caption tile for cell `key` (at `lon`, `lat`) in `year`:
 /// the cell's dated span holds it, or the place has regional history then.
-fn tile_available(key: (u16, u16), lon: f64, lat: f64, year: f64) -> bool {
+fn tile_available(
+    key: (u16, u16),
+    lon: f64,
+    lat: f64,
+    year: timefly_core::deep_time::YearCe,
+) -> bool {
     CELLS
         .binary_search_by_key(&(key.1 * 36 + key.0), |c| c.0)
         .ok()
         .is_some_and(|i| {
-            (CELLS[i].1 <= year && year < CELLS[i].2) || has_regional_history(lon, lat, year)
+            (year >= CELLS[i].1 && year < CELLS[i].2) || has_regional_history(lon, lat, year)
         })
 }
 
@@ -217,7 +222,7 @@ fn request_map(place: Res<FlyPlace>, server: Res<AssetServer>, mut map: ResMut<P
         return;
     };
     let key = cell(p.lon_deg, p.lat_deg);
-    let year = YearsBp(p.era_years).calendar_year();
+    let year = YearsBp(p.era_years).date();
     if !tile_available(key, p.lon_deg, p.lat_deg, year) {
         map.tile = None;
     } else if map.tile.as_ref().map(|(k, _)| *k) != Some(key) {
@@ -274,7 +279,7 @@ fn build_lines(
         drawn.cities.clear();
         return;
     };
-    let year = YearsBp(p.era_years).calendar_year();
+    let year = YearsBp(p.era_years).date();
     let detail = p.altitude_m < 2_500_000.;
     let overview = overview.as_ref().and_then(|t| t.overview());
     let exaggeration = exaggeration.map_or(20., |e| e.0);
@@ -614,7 +619,14 @@ mod tests {
 
     #[test]
     fn caption_tiles_exist_on_land_with_history_not_mid_ocean() {
-        let at = |lon: f64, lat: f64, year: f64| tile_available(cell(lon, lat), lon, lat, year);
+        let at = |lon: f64, lat: f64, year: f64| {
+            tile_available(
+                cell(lon, lat),
+                lon,
+                lat,
+                timefly_core::deep_time::YearCe(year),
+            )
+        };
         assert!(at(12.37, 51.34, 2000.));
         assert!(!at(-150.0, -40.0, 2000.));
     }

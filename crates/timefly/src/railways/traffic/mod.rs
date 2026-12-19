@@ -1,39 +1,27 @@
-//! Dispatch one nearby service per network, with each vehicle following its own
-//! distance along the drawn track. Nothing is simulated on distant tiles.
-mod models;
-mod route;
-
-use super::{RegionGrid, ScatterAnchor, TERRAIN_LAYER, TerrainScene};
-use crate::application::flight::FlyEye;
-use crate::scene::obstacles::mobile::TrackOrigin;
-use bevy::{camera::visibility::RenderLayers, math::DVec3, prelude::*};
-use models::{
-    Car::{self, *},
-    Model,
-};
-#[cfg(test)]
-pub(super) use route::Graph;
-use route::Route;
+//! ECS dispatcher, audio, and mesh spawning around [`timefly_railways::traffic`].
 use std::{
     collections::{BTreeMap, HashMap},
     sync::{Arc, Weak},
 };
+
+use bevy::{camera::visibility::RenderLayers, math::DVec3, prelude::*};
 use timefly_core::deep_time::CalendarYear;
-
+use timefly_core::region::grid::RegionGrid;
+use timefly_railways::traffic::{
+    Car::{self, *},
+    Model, Networks as InnerNetworks, TrainMotion, service,
+};
 #[cfg(test)]
-use timefly_core::transport::stock::metro;
-pub(super) use timefly_core::transport::stock::{LIGHT_RAIL, STRADDLE, SUBWAY, SUSPENDED, classes};
+pub(super) use timefly_railways::traffic::{LIGHT_RAIL, STRADDLE, SUBWAY, SUSPENDED};
 
-/// The core's service for a line, as the dispatcher holds it: engine, cruising speed (m/s)
-/// and cars.
-fn service<const TRAM: bool>(
-    year: CalendarYear,
-    class: u8,
-    freight: bool,
-    location: (f64, f64),
-) -> (Car, f32, &'static [Car]) {
-    let service = timefly_core::transport::stock::service(TRAM, year, class, freight, location);
-    (service.engine(), service.cruise_mps, service.consist)
+use super::ScatterAnchor;
+use crate::application::flight::FlyEye;
+use crate::scene::TERRAIN_LAYER;
+use crate::scene::obstacles::mobile::TrackOrigin;
+use crate::terrain::TerrainScene;
+
+fn car_body(car: Car, mesh: &Mesh) -> crate::scene::obstacles::mobile::Body {
+    crate::scene::obstacles::mobile::Body::grouped::<9>(mesh, |p| car.body_group(p))
 }
 
 /// What a train led by `engine` sounds like as it runs (a loop) and as it comes on (a whistle,
@@ -61,44 +49,23 @@ fn sounds(engine: Car, tram: bool) -> (crate::audio::Voice, crate::audio::Voice)
     }
 }
 
-#[cfg(test)]
-impl Networks<false> {
-    pub(super) fn nearby_service(&self, class: u8, eye: Vec3) -> Option<u8> {
-        let graph = self.0.get(&route::network(class))?;
-        graph.route(eye, None).map(|route| route.class)
-    }
-}
+#[derive(Component, Deref, DerefMut)]
+pub(super) struct Networks<const TRAM: bool>(pub(super) InnerNetworks<TRAM>);
 
 struct Run {
     root: Entity,
-    route: Route,
-    nose: f32,
-    speed: f32,
-    cruise: f32,
-    stock: &'static [Car],
+    motion: TrainMotion,
     cars: Vec<Entity>,
     rods: Option<(Entity, f32)>,
     smoke: Vec<Entity>,
 }
 
 impl Run {
-    fn advance(&mut self, dt: f32) {
-        let here = self.route.heading(self.nose);
-        let turn = (self.route.heading(self.nose + self.speed * 2.) - here).length();
-        // Slow on tight bends and brake at the end of the visible line.
-        let bend_limit = (2.6 * self.speed / turn.max(0.001)).sqrt();
-        let stop_limit = (4. * (self.route.length() - self.nose).max(0.))
-            .sqrt()
-            .max(2.);
-        let target = self.cruise.min(bend_limit).min(stop_limit);
-        self.speed += (target - self.speed).clamp(-2. * dt, dt);
-        self.nose += self.speed * dt;
-    }
     fn place(&self, commands: &mut Commands, time: f32, origin: DVec3, tram: bool) {
-        let engine = self.stock[0];
+        let engine = self.motion.stock[0];
         let (voice, _) = sounds(engine, tram);
         // Chuffs (and motors) quicken with the train, from half rate at a crawl.
-        let pace = (self.speed / self.cruise.max(1.)).clamp(0., 1.);
+        let pace = (self.motion.speed / self.motion.cruise.max(1.)).clamp(0., 1.);
         let rate = if engine.funnel().is_some() {
             0.5 + 0.7 * pace
         } else {
@@ -108,51 +75,98 @@ impl Run {
             .entity(self.root)
             .try_insert(crate::audio::SoundLoop {
                 voice: crate::audio::Voice { rate, ..voice },
-                at_m: origin + self.route.at(self.nose - engine.length() / 2.).as_dvec3(),
+                at_m: origin
+                    + self
+                        .motion
+                        .route
+                        .at(self.motion.nose - engine.length() / 2.)
+                        .as_dvec3(),
             });
-        let mut front = self.nose;
-        for (i, (&id, &car)) in self.cars.iter().zip(self.stock).enumerate() {
-            let mut pose = self.route.pose(front - car.length() / 2., car.length());
-            if i != 0 && car == self.stock[0] {
-                pose.rotate_local_y(std::f32::consts::PI);
-            }
+        for (&id, pose) in self.cars.iter().zip(self.motion.car_poses()) {
             commands.entity(id).insert(pose);
-            front -= car.length();
         }
         if let Some((id, r)) = self.rods {
-            let (s, c) = (-self.nose / r).sin_cos();
+            let (s, c) = (-self.motion.nose / r).sin_cos();
             commands.entity(id).insert(Transform::from_translation(
                 Vec3::new(c, s, 0.) * (r * 0.54),
             ));
         }
-        if let Some(stack) = engine.funnel() {
-            for (i, &id) in self.smoke.iter().enumerate() {
-                let t = (time * 0.6 + i as f32 / self.smoke.len() as f32).fract();
-                let s = self.nose - engine.length() / 2. - t * self.speed * 1.65;
-                let p = self.route.pose(s, engine.length()).transform_point(stack);
-                let radius = (0.44 + 2.15 * t) * (1. - t.powi(5));
-                commands.entity(id).insert(
-                    Transform::from_translation(
-                        p + Vec3::new(0., t * 5. + (i as f32 * 5.).sin() * t * 0.6, t * t * 2.),
-                    )
-                    .with_scale(Vec3::new(1.4, 1., 1.1) * radius),
+        for (&id, pose) in self
+            .smoke
+            .iter()
+            .zip(self.motion.smoke_poses(time, self.smoke.len()))
+        {
+            commands.entity(id).insert(pose);
+        }
+    }
+
+    fn spawn(
+        &mut self,
+        commands: &mut Commands,
+        meshes: &mut Assets<Mesh>,
+        materials: &mut Assets<StandardMaterial>,
+        origin: DVec3,
+    ) {
+        let root = self.root;
+        let stock = self.motion.stock;
+        let material = materials.add(StandardMaterial {
+            unlit: true,
+            ..default()
+        });
+        let layer = RenderLayers::layer(TERRAIN_LAYER);
+        let engine = stock[0];
+        let mut built = HashMap::new();
+        for &car in stock {
+            let (mesh, body) = built.entry(car).or_insert_with(|| {
+                let mesh = car.mesh(engine);
+                let body = car_body(car, &mesh);
+                (meshes.add(mesh), body)
+            });
+            self.cars.push(
+                commands
+                    .spawn((
+                        ChildOf(root),
+                        Mesh3d(mesh.clone()),
+                        body.clone(),
+                        TrackOrigin(origin.xz()),
+                        MeshMaterial3d(material.clone()),
+                        layer.clone(),
+                    ))
+                    .id(),
+            );
+        }
+        if let Some((mesh, radius)) = engine.rods() {
+            let id = commands
+                .spawn((
+                    ChildOf(self.cars[0]),
+                    Mesh3d(meshes.add(mesh)),
+                    MeshMaterial3d(material),
+                    layer.clone(),
+                ))
+                .id();
+            self.rods = Some((id, radius));
+        }
+        if engine.funnel().is_some() {
+            let puff = meshes.add(Sphere::new(1.).mesh().uv(8, 5));
+            let vapour = materials.add(StandardMaterial {
+                base_color: Color::srgba(0.79, 0.8, 0.82, 0.32),
+                alpha_mode: AlphaMode::Blend,
+                unlit: true,
+                ..default()
+            });
+            for _ in 0..18 {
+                self.smoke.push(
+                    commands
+                        .spawn((
+                            ChildOf(root),
+                            Mesh3d(puff.clone()),
+                            MeshMaterial3d(vapour.clone()),
+                            layer.clone(),
+                        ))
+                        .id(),
                 );
             }
         }
-    }
-}
-
-// Partition once when the track mesh is built. Each search sees only its
-// own edges, including its own budget of 32 nearby starting points.
-#[derive(Component, Default)]
-pub(super) struct Networks<const TRAM: bool>(BTreeMap<u8, route::Graph<TRAM>>);
-
-impl<const TRAM: bool> Networks<TRAM> {
-    pub(super) fn add(&mut self, class: u8, points: Vec<Vec3>) {
-        // Streetcar class bytes describe rolling stock and direction, not
-        // separate networks. A tram can cross those boundaries on one run.
-        let key = if TRAM { 0 } else { route::network(class) };
-        self.0.entry(key).or_default().add(class, points);
     }
 }
 
@@ -226,7 +240,7 @@ pub(super) fn drive<const TRAM: bool>(
 impl Dispatcher {
     fn update<const TRAM: bool>(
         &mut self,
-        networks: &Networks<TRAM>,
+        networks: &InnerNetworks<TRAM>,
         view: &View,
         commands: &mut Commands,
         meshes: &mut Assets<Mesh>,
@@ -246,15 +260,22 @@ impl Dispatcher {
             let resume = shift.and_then(|delta| {
                 let old = state.run.take()?;
                 state.wait = 0.;
-                let p = old.route.at(old.nose) + delta;
-                let route = graph.route(p, Some((old.route.heading(old.nose), old.route.class)))?;
-                Some((route, old.stock, old.speed, old.cruise))
+                let p = old.motion.route.at(old.motion.nose) + delta;
+                let route = graph.route(
+                    p,
+                    Some((
+                        old.motion.route.heading(old.motion.nose),
+                        old.motion.route.class,
+                    )),
+                )?;
+                Some((route, old.motion.stock, old.motion.speed, old.motion.cruise))
             });
             let dt = view.time.delta_secs();
             if let Some(run) = &mut state.run {
-                run.advance(dt);
-                if run.nose >= run.route.length()
-                    || run.route.at(run.nose).distance(view.eye) > if TRAM { 420. } else { 1200. }
+                run.motion.advance(dt);
+                if run.motion.nose >= run.motion.route.length()
+                    || run.motion.route.at(run.motion.nose).distance(view.eye)
+                        > if TRAM { 420. } else { 1200. }
                 {
                     commands.entity(run.root).despawn();
                     state.run = None;
@@ -303,11 +324,13 @@ impl Dispatcher {
                 .id();
             let mut run = Run {
                 root,
-                route,
-                nose: nose.max(length),
-                speed,
-                cruise,
-                stock,
+                motion: TrainMotion {
+                    route,
+                    nose: nose.max(length),
+                    speed,
+                    cruise,
+                    stock,
+                },
                 cars: Vec::with_capacity(stock.len()),
                 rods: None,
                 smoke: vec![],
@@ -319,7 +342,7 @@ impl Dispatcher {
             if resumed.is_none() {
                 let call = crate::audio::SoundAt {
                     voice: sounds(stock[0], TRAM).1,
-                    at_m: view.origin + run.route.at(run.nose).as_dvec3(),
+                    at_m: view.origin + run.motion.route.at(run.motion.nose).as_dvec3(),
                 };
                 crate::audio::play_at(commands, call);
             }
@@ -328,80 +351,10 @@ impl Dispatcher {
     }
 }
 
-impl Run {
-    fn spawn(
-        &mut self,
-        commands: &mut Commands,
-        meshes: &mut Assets<Mesh>,
-        materials: &mut Assets<StandardMaterial>,
-        origin: DVec3,
-    ) {
-        let root = self.root;
-        let stock = self.stock;
-        let material = materials.add(StandardMaterial {
-            unlit: true,
-            ..default()
-        });
-        let layer = RenderLayers::layer(TERRAIN_LAYER);
-        let engine = stock[0];
-        let mut built = HashMap::new();
-        for &car in stock {
-            let (mesh, body) = built.entry(car).or_insert_with(|| {
-                let mesh = car.mesh(engine);
-                let body = car.body(&mesh);
-                (meshes.add(mesh), body)
-            });
-            self.cars.push(
-                commands
-                    .spawn((
-                        ChildOf(root),
-                        Mesh3d(mesh.clone()),
-                        body.clone(),
-                        TrackOrigin(origin.xz()),
-                        MeshMaterial3d(material.clone()),
-                        layer.clone(),
-                    ))
-                    .id(),
-            );
-        }
-        if let Some((mesh, radius)) = engine.rods() {
-            let id = commands
-                .spawn((
-                    ChildOf(self.cars[0]),
-                    Mesh3d(meshes.add(mesh)),
-                    MeshMaterial3d(material),
-                    layer.clone(),
-                ))
-                .id();
-            self.rods = Some((id, radius));
-        }
-        if engine.funnel().is_some() {
-            let puff = meshes.add(Sphere::new(1.).mesh().uv(8, 5));
-            let vapour = materials.add(StandardMaterial {
-                base_color: Color::srgba(0.79, 0.8, 0.82, 0.32),
-                alpha_mode: AlphaMode::Blend,
-                unlit: true,
-                ..default()
-            });
-            for _ in 0..18 {
-                self.smoke.push(
-                    commands
-                        .spawn((
-                            ChildOf(root),
-                            Mesh3d(puff.clone()),
-                            MeshMaterial3d(vapour.clone()),
-                            layer.clone(),
-                        ))
-                        .id(),
-                );
-            }
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use timefly_core::geo::{geo_to_render, latlon_to_geo};
 
     #[test]
     fn steam_chuffs_and_whistles_diesels_and_electrics_sound_horns_trams_ring() {
@@ -420,54 +373,35 @@ mod tests {
     }
 
     #[test]
-    fn metro_stock_follows_the_survey_and_fits_the_shortest_route() {
-        assert_eq!(
-            metro((3.09061, 101.74053)),
-            &[MetroCab, Metro, Metro, MetroCab]
-        );
-        for (location, expected) in [
-            ((41.88574, -87.62783), ChicagoCab),
-            ((40.74766, -73.88370), NewYorkCab),
-            ((49.25682, -123.06916), SkyTrainCab),
-            ((49.17262, -123.13651), SkyTrainCab),
+    fn individual_cars_cover_the_cabin_but_leave_the_track_ahead_open() {
+        for (car, engine) in [
+            (Coach, Diesel),
+            (Lisbon, Lisbon),
+            (Joint, Toronto),
+            (Centre, Tram),
+            (Pacific, Pacific),
+            (Chicago, ChicagoCab),
+            (NewYork, NewYorkCab),
+            (SkyTrain, SkyTrainCab),
+            (Metro, MetroCab),
+            (LightCab, LightCab),
+            (Mono, MonoCab),
+            (Hanging, HangingCab),
         ] {
-            let (engine, _, stock) = service::<false>(CalendarYear(2026), SUBWAY, false, location);
-            assert_eq!(engine, expected);
-            assert_eq!(stock, &[engine, stock[1], stock[1], engine]);
-            assert_ne!(engine, stock[1]);
-            assert!(stock.iter().map(|c| c.length()).sum::<f32>() <= route::margin(SUBWAY));
-            for car in &stock[..2] {
-                let mesh = car.mesh(engine);
-                let vertices = mesh
-                    .attribute(Mesh::ATTRIBUTE_POSITION)
-                    .unwrap()
-                    .as_float3()
-                    .unwrap();
-                assert!(
-                    vertices
-                        .iter()
-                        .all(|&[x, y, z]| x.abs() <= car.length() * 0.5 + 0.001
-                            && (-0.001..4.).contains(&y)
-                            && z.abs() < 1.5)
-                );
-                assert!(vertices.iter().any(|v| v[1].abs() < 0.001));
-            }
-            assert_eq!(
-                service::<false>(CalendarYear(2026), LIGHT_RAIL, false, location).0,
-                LightCab
-            );
-            assert_eq!(
-                service::<true>(CalendarYear(2026), 7, false, location).0,
-                Toronto
-            );
+            let mut body = car_body(car, &car.mesh(engine));
+            let mut boxes = vec![];
+            body.publish(default(), GlobalTransform::IDENTITY, 0., &mut boxes);
+            let hit = |x, y| boxes.iter().any(|o| o.holds(DVec3::new(x, y, 0.), 0.1));
+            assert!(hit(0., if car == Hanging { -2. } else { 1.8 }), "{car:?}");
+            assert!(!hit(f64::from(car.length()) / 2. + 1., 1.8), "{car:?}");
+            assert!(!hit(0., 8.), "{car:?}");
         }
     }
 
     #[test]
     fn simultaneous_trains_move_reanchor_and_retire_independently() {
-        use timefly_core::geo::{geo_to_render, latlon_to_geo};
         let tracks = |origin: Vec3| {
-            let mut networks = Networks::<false>::default();
+            let mut networks = InnerNetworks::<false>::default();
             // More mainline edges than the candidate limit, all closer than
             // the elevated metro. Ordinary, freight and electric form one run.
             for i in -500..500 {
@@ -504,7 +438,7 @@ mod tests {
         };
         let mut tick = |world: &mut World,
                         dispatcher: &mut Dispatcher,
-                        tracks: &Networks<false>,
+                        tracks: &InnerNetworks<false>,
                         view: &View| {
             dispatcher.update(
                 tracks,
@@ -530,7 +464,10 @@ mod tests {
                     let lead = world.get::<Transform>(run.cars[0]).unwrap();
                     Some((
                         key,
-                        (run.stock[0], lead.translation + view.origin.as_vec3()),
+                        (
+                            run.motion.stock[0],
+                            lead.translation + view.origin.as_vec3(),
+                        ),
                     ))
                 })
                 .collect::<BTreeMap<_, _>>()
@@ -562,7 +499,7 @@ mod tests {
             .run
             .as_mut()
             .unwrap();
-        metro.nose = metro.route.length() - 0.1;
+        metro.motion.nose = metro.motion.route.length() - 0.1;
         let old = metro.root;
         let remaining = tick(&mut world, &mut dispatcher, &rebuilt, &view);
         assert!(world.get_entity(old).is_err());
@@ -575,122 +512,5 @@ mod tests {
             assert_eq!(tick(&mut world, &mut dispatcher, &rebuilt, &view).len(), 4);
         }
         assert_eq!(tick(&mut world, &mut dispatcher, &rebuilt, &view).len(), 5);
-    }
-
-    #[test]
-    fn period_and_service_choose_distinct_stock_with_room_on_shortest_route() {
-        for (year, class, freight, expected) in [
-            (1830, 1, false, Pioneer),
-            (1890, 1, true, American),
-            (1930, 1, false, Pacific),
-            (1963, 5, false, Diesel),
-            (1964, 5, false, Bullet),
-            (1980, 2, false, Diesel),
-            (1981, 2, false, Express),
-            (2026, 1, true, Hood),
-            (2026, 3, false, Hood),
-            (2000, 4, false, Electric),
-            (2026, 1, false, Diesel),
-            (2026, SUBWAY, true, MetroCab),
-            (2026, LIGHT_RAIL, false, LightCab),
-            (2026, STRADDLE, true, MonoCab),
-            (2026, SUSPENDED, false, HangingCab),
-        ] {
-            let (engine, speed, stock) =
-                service::<false>(CalendarYear(year), class, freight, (0., 0.));
-            assert_eq!(engine, expected);
-            assert_eq!(stock[0], expected);
-            assert_eq!(engine.funnel().is_some(), year < 1955);
-            assert_eq!(speed > 50., matches!(engine, Bullet | Express));
-            assert!(stock.iter().map(|c| c.length()).sum::<f32>() <= route::margin(class));
-            for car in stock {
-                assert!(car.mesh(engine).count_vertices() > 100);
-            }
-        }
-    }
-
-    #[test]
-    fn streetcar_stock_matches_era_city_and_short_approach() {
-        for (year, class, expected) in [
-            (1910, 7, Trolley),
-            (1950, 7, Pcc),
-            (2014, 7, Toronto),
-            (2026, 6, Tram),
-            (2026, 8, Lisbon),
-            (2026, 9, Pcc),
-            (2026, 10, StCharles),
-            (2026, 11, Canal),
-        ] {
-            let (engine, speed, stock) = service::<true>(CalendarYear(year), class, true, (0., 0.));
-            assert_eq!(engine, expected);
-            assert_eq!(stock[0], engine);
-            assert!((5.0..=9.0).contains(&speed));
-            assert!(stock.iter().map(|c| c.length()).sum::<f32>() <= 32.);
-            for car in stock {
-                assert!(car.funnel().is_none());
-                assert!(car.mesh(engine).count_vertices() > 100);
-            }
-        }
-    }
-
-    #[test]
-    fn urban_cars_advance_together_with_outward_facing_cabs() {
-        let mut world = World::new();
-        for class in [SUBWAY, LIGHT_RAIL, STRADDLE, SUSPENDED] {
-            let mut graph = Graph::<false>::default();
-            let a = Vec3::Y * 8.;
-            graph.add(class, vec![a, a + Vec3::X * 500.]);
-            let route = graph.route(a + Vec3::X * 200., None).unwrap();
-            let (_, cruise, stock) = service::<false>(CalendarYear(2026), class, true, (0., 0.));
-            let mut run = Run {
-                root: Entity::PLACEHOLDER,
-                route,
-                nose: 200.,
-                speed: cruise,
-                cruise,
-                stock,
-                cars: stock.iter().map(|_| world.spawn_empty().id()).collect(),
-                rods: None,
-                smoke: vec![],
-            };
-            run.advance(1.);
-            run.place(&mut world.commands(), 1., DVec3::ZERO, false);
-            world.flush();
-            let mut front = 200. + cruise;
-            for (i, (&id, car)) in run.cars.iter().zip(stock).enumerate() {
-                let pose = world.get::<Transform>(id).unwrap();
-                let center = a + Vec3::X * (front - car.length() * 0.5);
-                assert!(pose.translation.distance(center) < 0.001);
-                assert_eq!(pose.local_x().x < 0., i == stock.len() - 1);
-                front -= car.length();
-            }
-        }
-    }
-
-    #[test]
-    fn movement_uses_elapsed_time_and_brakes_at_a_dead_end() {
-        let mut graph = Graph::<false>::default();
-        graph.add(1, vec![Vec3::ZERO, Vec3::X * 1000.]);
-        let route = graph.route(Vec3::X * 500., None).unwrap();
-        let mut run = Run {
-            root: Entity::PLACEHOLDER,
-            route,
-            nose: 300.,
-            speed: 23.,
-            cruise: 23.,
-            stock: &[Pacific],
-            cars: vec![],
-            rods: None,
-            smoke: vec![],
-        };
-        run.advance(0.);
-        assert_eq!(run.nose, 300.);
-        for _ in 0..60 {
-            run.advance(1. / 60.);
-        }
-        assert!((run.nose - 323.).abs() < 0.01);
-        run.nose = 900.;
-        run.advance(0.25);
-        assert!(run.speed < 23. && run.nose > 900.);
     }
 }

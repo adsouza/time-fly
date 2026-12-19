@@ -661,8 +661,8 @@ fn console_layer(app: &mut App) -> Option<BoxedFmtLayer> {
 /// Adds the diagnostics systems and resources. Add it before `DefaultPlugins`, so the log
 /// layers exist when `LogPlugin` builds.
 pub struct DiagnosticsPlugin {
-    shared: Arc<Shared>,
-    windowed: bool,
+    pub(crate) shared: Arc<Shared>,
+    pub(crate) windowed: bool,
 }
 
 impl DiagnosticsPlugin {
@@ -722,19 +722,9 @@ impl Plugin for DiagnosticsPlugin {
 }
 
 /// The in-game crash notice the diagnostics plugin found, until
-/// [`add_pending_in_game_notice`] shows it.
+/// `crate::ui::crash_notice::add_pending_in_game_notice` shows it.
 #[derive(Resource)]
-struct PendingInGameNotice(PendingNotice);
-
-/// Adds the in-game crash notice the diagnostics plugin found, if any. Call it after
-/// `DefaultPlugins` (the notice's copyable text adds bevy's clipboard only when it is absent).
-pub fn add_pending_in_game_notice(app: &mut App) {
-    if let Some(PendingInGameNotice(pending)) =
-        app.world_mut().remove_resource::<PendingInGameNotice>()
-    {
-        notice::add_in_game_notice(app, pending);
-    }
-}
+pub(crate) struct PendingInGameNotice(pub(crate) PendingNotice);
 
 fn log_findings(handle: Res<DiagnosticsHandle>) {
     let shared = &handle.0;
@@ -900,7 +890,7 @@ pub(crate) mod tests {
         })
     }
 
-    fn a_pending_notice() -> PendingNotice {
+    pub(crate) fn a_pending_notice() -> PendingNotice {
         PendingNotice {
             session_id: "0123abcd".into(),
             platform_summary: String::new(),
@@ -914,7 +904,7 @@ pub(crate) mod tests {
     /// add bevy's clipboard, so it only holds the in-game notice, and the app adds the notice
     /// (and its copyable text) after them without a duplicate-plugin panic.
     #[test]
-    fn the_crash_notice_waits_for_the_default_plugins_clipboard() {
+    fn the_crash_notice_stays_pending_until_ui_adds_it() {
         let shared = test_shared();
         *lock(&shared.pending_notice) = Some(a_pending_notice());
         let mut app = App::new();
@@ -922,19 +912,7 @@ pub(crate) mod tests {
             shared: shared.clone(),
             windowed: true,
         });
-        assert!(!app.is_plugin_added::<crate::ui::copyable::CopyableUiPlugin>());
         assert!(app.world().contains_resource::<PendingInGameNotice>());
-        // What the notice's `build` reads, with the clipboard added as `DefaultPlugins` add
-        // it (unguarded, before text): the plugin the notice used to add first.
-        app.add_plugins((
-            MinimalPlugins,
-            bevy::asset::AssetPlugin::default(),
-            bevy::clipboard::ClipboardPlugin,
-            bevy::text::TextPlugin,
-        ));
-        add_pending_in_game_notice(&mut app);
-        assert!(app.is_plugin_added::<crate::ui::copyable::CopyableUiPlugin>());
-        assert!(!app.world().contains_resource::<PendingInGameNotice>());
     }
 
     #[test]

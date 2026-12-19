@@ -153,7 +153,9 @@ pub fn append_atlas(rows: &mut Vec<[f32; 4]>, tiles: &[&RoofPages]) {
     rows.push([min_x as f32, min_z as f32, width as f32, height as f32]);
     rows.resize(rows.len() + (width * height).div_ceil(4), [0.; 4]);
     for tile in tiles {
-        for (&(x, z), page) in &tile.pages {
+        let mut pages: Vec<_> = tile.pages.iter().collect();
+        pages.sort_unstable_by_key(|(k, _)| *k);
+        for (&(x, z), page) in pages {
             let i = (z - min_z) as usize * width + (x - min_x) as usize;
             let first = rows[header + 1 + i / 4][i % 4] as usize;
             let (words, _) = page.as_chunks::<4>();

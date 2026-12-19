@@ -3,6 +3,7 @@
 //! land it was never ceded. The US is named an occupation only where it took
 //! the land by war or armed removal; elsewhere the line keeps its own name.
 
+use crate::deep_time::YearCe;
 use std::sync::LazyLock;
 
 use super::super::territories::date;
@@ -60,7 +61,7 @@ const HELD: &[Hold] = &[
     // New Orleans and the lower Mississippi: the French founding.
     ([-91.5, 28.9, -89.0, 30.6], date(1718, 5, 7), "", ""),
     // The colonies: from the survey's first line naming them.
-    ([-180.0, -90.0, 180.0, 90.0], f64::NEG_INFINITY, "", ""),
+    ([-180.0, -90.0, 180.0, 90.0], YearCe::NEG_INFINITY, "", ""),
 ];
 
 /// Towns the colonists held before the cession around them was signed.
@@ -153,7 +154,7 @@ impl Cessions {
 
     /// The cession at a point, or the earliest of its neighbours' where the
     /// point's own cell is water: when, and whether it was taken by force.
-    fn at(&self, lon: f64, lat: f64) -> Option<(f64, bool)> {
+    fn at(&self, lon: f64, lat: f64) -> Option<(YearCe, bool)> {
         let col = ((lon - self.west) / self.step).floor() as i64;
         let row = ((lat - self.south) / self.step).floor() as i64;
         let near = || (-1..=1).flat_map(|dy| (-1..=1).map(move |dx| (col + dx, row + dy)));
@@ -202,7 +203,7 @@ fn taken(lon: f64, lat: f64) -> bool {
 /// On the UN list of non-self-governing territories since its first year.
 const LISTED: &[&str] = &["Guam", "American Samoa"];
 
-const UN_LIST: f64 = date(1946, 12, 14);
+const UN_LIST: YearCe = date(1946, 12, 14);
 
 /// Puerto Rico keeps the survey's wording.
 const PUERTO_RICO: [f64; 4] = [-68.0, 17.8, -65.2, 18.6];
@@ -219,7 +220,7 @@ const COLONIES: &[[f64; 4]] = &[
 
 /// The occupation in a US line, or none for Puerto Rico and the lands that
 /// read as colonies.
-pub(super) fn status(labels: &[String], (lon, lat, year): (f64, f64, f64)) -> Option<Status> {
+pub(super) fn status(labels: &[String], (lon, lat, year): (f64, f64, YearCe)) -> Option<Status> {
     (!in_box(PUERTO_RICO, lon, lat) && !COLONIES.iter().any(|&area| in_box(area, lon, lat)))
         .then(|| settled(&US, labels, (lon, lat, year)))
         .flatten()
@@ -227,7 +228,7 @@ pub(super) fn status(labels: &[String], (lon, lat, year): (f64, f64, f64)) -> Op
 }
 
 /// The territories the UN lists are named so from 1946.
-fn listed(status: Status, labels: &[String], year: f64) -> Status {
+fn listed(status: Status, labels: &[String], year: YearCe) -> Status {
     let on_list = labels.iter().any(|label| LISTED.contains(&label.as_str()));
     if on_list && year >= UN_LIST {
         Status {

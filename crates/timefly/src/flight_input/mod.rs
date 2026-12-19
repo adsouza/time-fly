@@ -68,36 +68,7 @@ impl ThrottleControl<'_> {
     }
 }
 
-/// Which keys and mouse fly: the throttle keys (the default) or, opted into with
-/// `--controls=minecraft` (web `?controls=minecraft`), Minecraft's ([`minecraft`]).
-#[derive(Resource, Copy, Clone, Debug, Default, PartialEq, Eq)]
-pub enum ControlScheme {
-    /// The throttle keys ([`throttle_step`]), a drag looks and a double-click flies to a place.
-    #[default]
-    Classic,
-    /// Held `WASD` / `Space` / `Shift` move, `Ctrl` sprints, the grabbed mouse looks, `Esc`
-    /// frees it, and a right-click flies to the place under the crosshair.
-    Minecraft,
-}
-
-impl ControlScheme {
-    /// The word `--controls=` takes.
-    pub fn parse(text: &str) -> Option<ControlScheme> {
-        match text {
-            "classic" => Some(ControlScheme::Classic),
-            "minecraft" => Some(ControlScheme::Minecraft),
-            _ => None,
-        }
-    }
-
-    /// The scheme's name in logs and the launch flag.
-    pub fn name(self) -> &'static str {
-        match self {
-            ControlScheme::Classic => "classic",
-            ControlScheme::Minecraft => "minecraft",
-        }
-    }
-}
+pub use crate::args::ControlScheme;
 
 /// Whether the Minecraft controls hold the mouse: hidden and locked to the window, each motion
 /// a look. A click on the world grabs it; `Esc`, the window losing the focus or (on the web)
