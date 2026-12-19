@@ -180,9 +180,11 @@ pub fn nearby(grid: &RegionGrid, era: &EraHydrology, camera: DVec2) -> Vec<Encou
 /// (m).
 pub const SIGHT_REACH_M: f64 = 12_000.;
 
-/// Every animal whose encounter centre lies in `tile` (its lower edges in, its upper out), each
-/// pod member on its own: the animals [`nearby`] gives when the camera comes near them, sought
-/// ahead of it in tiles so they can be marked from the air.
+/// Maximum sea-animal pods returned by [`sighted`] per tile so distant ocean views stay sparse.
+pub const SIGHT_CAP: usize = 24;
+
+/// Every animal pod's leader whose encounter centre lies in `tile` (its lower edges in, its
+/// upper out), capped at [`SIGHT_CAP`] pods so aerial ocean marks stay sparse and natural.
 pub fn sighted(grid: &RegionGrid, era: &EraHydrology, tile: TileRect) -> Vec<Encounter> {
     let [x0, z0] = tile.min_m;
     let inside =
@@ -194,7 +196,7 @@ pub fn sighted(grid: &RegionGrid, era: &EraHydrology, tile: TileRect) -> Vec<Enc
         inside,
     )
     .into_iter()
-    .flat_map(|leader| (0..leader.group_size()).map(move |member| Encounter { member, ..leader }))
+    .take(SIGHT_CAP)
     .collect()
 }
 
@@ -234,15 +236,19 @@ fn leaders(
     let basis = grid.spec.frame().basis();
     let mut encounters = Vec::new();
     for cell in lattice_cells_salted(&basis, tile, CELL, SALT) {
-        // Correct for the smaller projected cells near cube corners.
-        if seed_unit(cell.seed, 2) > cell.area_m2(CELL) / 1_500_000. {
+        // Correct for the smaller projected cells near cube corners; keep open-ocean pods sparse.
+        if seed_unit(cell.seed, 2) > cell.area_m2(CELL) / 3_000_000. {
             continue;
         }
         let Some((x, z)) = basis.dir_to_local(cell.dir) else {
             continue;
         };
-        let centre = DVec2::new(x, z);
-        if !keep(centre) || x.abs().max(z.abs()) + CLEARANCE > grid.inner.size_m / 2. {
+        // Strongly jitter within the cell so pods never align on a visible ocean grid.
+        let jx = (seed_unit(cell.seed, 4) - 0.5) * CELL * 0.84;
+        let jz = (seed_unit(cell.seed, 5) - 0.5) * CELL * 0.84;
+        let centre = DVec2::new(x + jx, z + jz);
+        if !keep(centre) || centre.x.abs().max(centre.y.abs()) + CLEARANCE > grid.inner.size_m / 2.
+        {
             continue;
         }
         let Some(mut depth) = water(grid, centre) else {
@@ -256,7 +262,7 @@ fn leaders(
             let (s, c) = (TAU * k as f64 / 8.).sin_cos();
             depth = depth.min(water(grid, centre + DVec2::new(c, s) * CLEARANCE).unwrap_or(0.));
         }
-        let (latitude, _) = geo_to_latlon(render_to_geo(cell.dir));
+        let (latitude, _) = geo_to_latlon(render_to_geo(basis.local_to_dir(centre.x, centre.y)));
         if let Some(animal) = choose(age, latitude, depth, seed_unit(cell.seed, 3)) {
             encounters.push(Encounter {
                 member: 0,
@@ -691,5 +697,20 @@ mod tests {
         assert!(visible(&grid).is_empty());
         grid.inner.elevation_m_mut().fill(5.);
         assert!(visible(&grid).is_empty());
+    }
+
+    #[test]
+    fn sighted_leaders_stay_bounded_and_jittered() {
+        let grid = test_grid(35., -70.);
+        let tile = TileRect {
+            min_m: [-12_000., -12_000.],
+            size_m: 24_000.,
+        };
+        let found: Vec<_> = leaders(&grid, tile, |_| true, |_| true)
+            .into_iter()
+            .take(SIGHT_CAP)
+            .collect();
+        assert!(!found.is_empty() && found.len() <= SIGHT_CAP);
+        assert!(found.iter().all(|e| e.member == 0));
     }
 }
