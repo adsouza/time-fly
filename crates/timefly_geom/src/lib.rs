@@ -418,4 +418,135 @@ mod tests {
         let (_, n, _) = corners(&cube.smooth_mesh());
         assert!(n.iter().all(|n| n.abs().max_element() > 0.999));
     }
+
+    mod properties {
+        use super::*;
+        use proptest::prelude::*;
+
+        fn unit_quat() -> impl Strategy<Value = Quat> {
+            (
+                (-1.0f32..1.0, -1.0f32..1.0, -1.0f32..1.0)
+                    .prop_filter("non-zero axis", |&(x, y, z)| x * x + y * y + z * z > 1e-4),
+                -std::f32::consts::PI..std::f32::consts::PI,
+            )
+                .prop_map(|((x, y, z), angle)| {
+                    Quat::from_axis_angle(Vec3::new(x, y, z).normalize(), angle)
+                })
+        }
+
+        fn attr_f3(mesh: &Mesh, attr: bevy_mesh::MeshVertexAttribute) -> Vec<Vec3> {
+            match mesh.attribute(attr) {
+                Some(bevy_mesh::VertexAttributeValues::Float32x3(v)) => {
+                    v.iter().map(|&p| Vec3::from(p)).collect()
+                }
+                _ => panic!("missing float3 attribute"),
+            }
+        }
+
+        proptest! {
+            #[test]
+            fn cuboid_mesh_is_finite_unit_normal_and_within_rotated_bounds(
+                cx in -50.0f32..50.0,
+                cy in -50.0f32..50.0,
+                cz in -50.0f32..50.0,
+                sx in 0.05f32..20.0,
+                sy in 0.05f32..20.0,
+                sz in 0.05f32..20.0,
+                rot in unit_quat(),
+            ) {
+                let centre = Vec3::new(cx, cy, cz);
+                let size = Vec3::new(sx, sy, sz);
+                let half = size * 0.5;
+                let mut b = Builder::default();
+                b.cuboid(centre, size, rot);
+                for mesh in [b.mesh(), b.smooth_mesh()] {
+                    let pos = attr_f3(&mesh, Mesh::ATTRIBUTE_POSITION);
+                    let norm = attr_f3(&mesh, Mesh::ATTRIBUTE_NORMAL);
+                    prop_assert_eq!(pos.len(), 36);
+                    prop_assert_eq!(norm.len(), 36);
+                    for (p, n) in pos.iter().zip(&norm) {
+                        prop_assert!(p.is_finite() && n.is_finite());
+                        prop_assert!((n.length() - 1.0).abs() < 1e-4, "normal len {}", n.length());
+                        let local = rot.inverse() * (*p - centre);
+                        let tol = 1e-4 * (1.0 + size.max_element() + centre.abs().max_element());
+                        prop_assert!(local.x.abs() <= half.x + tol);
+                        prop_assert!(local.y.abs() <= half.y + tol);
+                        prop_assert!(local.z.abs() <= half.z + tol);
+                        let ln = rot.inverse() * *n;
+                        prop_assert!(ln.abs().max_element() > 0.999, "creased edge lost: {ln}");
+                    }
+                }
+            }
+
+            #[test]
+            fn prism_taper_oval_and_graded_meshes_keep_valid_geometry(
+                a in (-10.0f32..10.0, -10.0f32..10.0, -10.0f32..10.0),
+                delta in (-5.0f32..5.0, -5.0f32..5.0, -5.0f32..5.0)
+                    .prop_filter("distinct endpoints", |&(x, y, z)| x * x + y * y + z * z >= 0.05 * 0.05),
+                r in 0.05f32..3.0,
+                tip in 0.01f32..3.0,
+                rx in 0.05f32..3.0,
+                ry in 0.05f32..3.0,
+                rz in 0.05f32..3.0,
+                low in -10.0f32..5.0,
+                span in 0.1f32..15.0,
+            ) {
+                let a = Vec3::new(a.0, a.1, a.2);
+                let b_end = a + Vec3::new(delta.0, delta.1, delta.2);
+                let mut b = Builder::default();
+                b.prism(a, b_end, r);
+                taper(&mut b, a, b_end, r, tip);
+                oval(&mut b, a, Vec3::new(rx, ry, rz));
+                prop_assert!(!b.is_empty());
+
+                let smooth = b.smooth_mesh();
+                let sp = attr_f3(&smooth, Mesh::ATTRIBUTE_POSITION);
+                let sn = attr_f3(&smooth, Mesh::ATTRIBUTE_NORMAL);
+                prop_assert_eq!(sp.len(), sn.len());
+                let uv0 = match smooth.attribute(Mesh::ATTRIBUTE_UV_0) {
+                    Some(bevy_mesh::VertexAttributeValues::Float32x2(v)) => v.clone(),
+                    _ => panic!("missing UV_0"),
+                };
+                let uv1 = match smooth.attribute(Mesh::ATTRIBUTE_UV_1) {
+                    Some(bevy_mesh::VertexAttributeValues::Float32x2(v)) => v.clone(),
+                    _ => panic!("missing UV_1"),
+                };
+                for (((p, n), u0), u1) in sp.iter().zip(&sn).zip(&uv0).zip(&uv1) {
+                    prop_assert!(p.is_finite() && n.is_finite());
+                    prop_assert!(n.length() < 1e-5 || (n.length() - 1.0).abs() < 1e-4);
+                    prop_assert_eq!(*u0, [p.x, p.y]);
+                    prop_assert_eq!(*u1, [p.z, 0.0]);
+                }
+
+                for mesh in [b.graded_mesh(low, low + span), shaded_mesh(&[(b.clone(), [160, 140, 120])])] {
+                    let cols = match mesh.attribute(Mesh::ATTRIBUTE_COLOR) {
+                        Some(bevy_mesh::VertexAttributeValues::Float32x4(v)) => v.clone(),
+                        _ => panic!("missing colour"),
+                    };
+                    prop_assert_eq!(cols.len(), sp.len());
+                    for c in cols {
+                        prop_assert!(c.iter().all(|x| x.is_finite() && *x >= 0.0));
+                        prop_assert_eq!(c[3], 1.0);
+                    }
+                }
+            }
+
+            #[test]
+            fn append_shifted_translates_every_position(
+                pts in prop::collection::vec((-100.0f32..100.0, -100.0f32..100.0, -100.0f32..100.0), 1..12),
+                off in (-100.0f32..100.0, -100.0f32..100.0, -100.0f32..100.0),
+            ) {
+                let points: Vec<Vec3> = pts.into_iter().map(|(x, y, z)| Vec3::new(x, y, z)).collect();
+                let offset = Vec3::new(off.0, off.1, off.2);
+                let mut src = Builder::default();
+                src.add(&points, &[]);
+                let mut dst = Builder::default();
+                dst.append_shifted(&src, offset);
+                prop_assert_eq!(dst.positions().len(), points.len());
+                for (got, want) in dst.positions().iter().zip(&points) {
+                    prop_assert_eq!(*got, *want + offset);
+                }
+            }
+        }
+    }
 }

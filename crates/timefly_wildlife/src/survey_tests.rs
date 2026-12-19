@@ -174,3 +174,59 @@ fn posed_animals_take_their_tree_or_leave_the_tile_as_their_kind_does() {
     assert_eq!(pose(&[], Animal::Moose), (false, vec![]));
     assert_eq!(pose(&[], Animal::Zebra), (false, vec![]));
 }
+
+mod properties {
+    use super::*;
+    use proptest::prelude::*;
+
+    proptest! {
+        #[test]
+        fn survey_decide_is_deterministic_finite_and_bounded(
+            seed in any::<u32>(),
+            half in 20.0f64..150.0,
+            raw_plants in prop::collection::vec(
+                (-1.0f64..1.0, -1.0f64..1.0, 0.2f32..3.0, any::<u32>()),
+                0..16,
+            ),
+        ) {
+            let bank = ground(YearsBp(0.));
+            let v = bank.land();
+            let plants: Vec<Plant> = raw_plants
+                .into_iter()
+                .map(|(fx, fz, h, ps)| shrub(fx * half, fz * half, h, ps))
+                .collect();
+            let s = Survey {
+                habitat: herds::Habitat {
+                    view: &v,
+                    centre: bevy_math::DVec2::ZERO,
+                    forest: &[],
+                    trees: &[],
+                    cleared: &|_, _| false,
+                },
+                half,
+                seed,
+                plants: &plants,
+                field: None,
+                marked: None,
+                colony: None,
+                survey_shores: false,
+            };
+            let first = decide(&s);
+            let second = decide(&s);
+            prop_assert_eq!(&first, &second);
+            for p in &first {
+                match *p {
+                    Placement::Whole { at, yaw, scale, .. } => {
+                        prop_assert!(at.is_finite() && yaw.is_finite());
+                        prop_assert!(scale.is_finite() && scale > 0.0);
+                        prop_assert!(at.x.abs() <= half + 40.0 && at.z.abs() <= half + 40.0);
+                    }
+                    Placement::Dipped { at, yaw, angle, .. } => {
+                        prop_assert!(at.is_finite() && yaw.is_finite() && angle.is_finite());
+                        prop_assert!(at.x.abs() <= half + 40.0 && at.z.abs() <= half + 40.0);
+                    }
+                }
+            }
+        }
+    }
+}

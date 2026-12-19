@@ -460,4 +460,136 @@ mod tests {
         // than starting without tables.
         assert!(engine.tables.is_some());
     }
+
+    mod properties {
+        use super::*;
+        use proptest::prelude::*;
+        use std::collections::{HashSet, VecDeque};
+
+        #[derive(Clone, Debug)]
+        enum Action {
+            PutGrids(Vec<u32>),
+            DropGrids(Vec<u32>),
+            QueueGenerate,
+            Cancel(usize),
+            Corrupt(Vec<u8>),
+            RunSlice(f64),
+        }
+
+        fn any_action() -> impl Strategy<Value = Action> {
+            prop_oneof![
+                prop::collection::vec(0u32..8, 1..4).prop_map(Action::PutGrids),
+                prop::collection::vec(0u32..8, 1..4).prop_map(Action::DropGrids),
+                Just(Action::QueueGenerate),
+                (0usize..12).prop_map(Action::Cancel),
+                prop::collection::vec(any::<u8>(), 0..32).prop_map(Action::Corrupt),
+                (0.0f64..100.0).prop_map(Action::RunSlice),
+            ]
+        }
+
+        fn empty_grid() -> Arc<timefly_core::formats::Grid> {
+            Arc::new(timefly_core::formats::Grid {
+                kind: timefly_core::formats::GridKind::LatLon,
+                dtype: timefly_core::formats::DType::U8,
+                channels: 1,
+                width: 2,
+                height: 2,
+                data: vec![0; 4],
+            })
+        }
+
+        proptest! {
+            #[test]
+            fn engine_respects_cancellations_grid_lifecycle_and_corrupt_messages(
+                actions in prop::collection::vec(any_action(), 1..40),
+            ) {
+                let mut engine = Engine::new();
+                let mut grids: HashSet<u32> = HashSet::new();
+                let mut queued: VecDeque<u32> = VecDeque::new();
+                let mut cancelled: HashSet<u32> = HashSet::new();
+                let mut replied: HashSet<u32> = HashSet::new();
+                let mut next_id = 1u32;
+
+                let record = |replies: Vec<Vec<u8>>,
+                              cancelled: &HashSet<u32>,
+                              replied: &mut HashSet<u32>|
+                 -> Result<(), TestCaseError> {
+                    for bytes in replies {
+                        match FromWorker::from_bytes(&bytes).expect("valid worker reply") {
+                            FromWorker::Failed { id, .. } | FromWorker::Done { id, .. } => {
+                                prop_assert!(!cancelled.contains(&id), "cancelled id {id} answered");
+                                prop_assert!(replied.insert(id), "duplicate reply for {id}");
+                            }
+                            _ => {}
+                        }
+                    }
+                    Ok(())
+                };
+
+                for action in actions {
+                    match action {
+                        Action::PutGrids(keys) => {
+                            let put: Vec<_> = keys
+                                .iter()
+                                .map(|&k| {
+                                    grids.insert(k);
+                                    (k, empty_grid())
+                                })
+                                .collect();
+                            let out = engine.receive(
+                                &ToWorker::Grids { put, drop: Vec::new() }.to_bytes(),
+                            );
+                            prop_assert!(out.is_empty());
+                        }
+                        Action::DropGrids(keys) => {
+                            for &k in &keys {
+                                grids.remove(&k);
+                            }
+                            let out = engine.receive(
+                                &ToWorker::Grids { put: Vec::new(), drop: keys }.to_bytes(),
+                            );
+                            prop_assert!(out.is_empty());
+                        }
+                        Action::QueueGenerate => {
+                            let id = next_id;
+                            next_id += 1;
+                            queued.push_back(id);
+                            let out = engine.receive(&generate(id));
+                            prop_assert!(out.is_empty());
+                        }
+                        Action::Cancel(idx) => {
+                            if let Some(&id) = queued.get(idx % queued.len().max(1))
+                                && !replied.contains(&id)
+                            {
+                                cancelled.insert(id);
+                                let out = engine.receive(&ToWorker::Cancel { id }.to_bytes());
+                                prop_assert!(out.is_empty());
+                            }
+                        }
+                        Action::Corrupt(bytes) => {
+                            let out = engine.receive(&bytes);
+                            prop_assert_eq!(out.len(), 1);
+                            prop_assert!(matches!(
+                                FromWorker::from_bytes(&out[0]).expect("error reply"),
+                                FromWorker::SetupFailed(_)
+                            ));
+                        }
+                        Action::RunSlice(budget_ms) => {
+                            let out = engine.run_for(budget_ms, &now_ms);
+                            record(out, &cancelled, &mut replied)?;
+                        }
+                    }
+                    prop_assert_eq!(engine.grids(), grids.len());
+                }
+
+                record(engine.run_all(), &cancelled, &mut replied)?;
+                prop_assert!(!engine.busy());
+                let expected: HashSet<u32> = queued
+                    .into_iter()
+                    .filter(|id| !cancelled.contains(id))
+                    .collect();
+                prop_assert_eq!(replied, expected);
+            }
+        }
+    }
 }

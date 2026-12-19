@@ -5782,6 +5782,7 @@ dependencies = [
  "bevy_color",
  "bevy_math",
  "bevy_mesh",
+ "proptest",
 ]
 
 [[package]]
@@ -5792,6 +5793,7 @@ dependencies = [
  "bevy_color",
  "bevy_math",
  "bevy_mesh",
+ "proptest",
  "serde",
  "serde_json",
  "timefly_core",
@@ -5806,6 +5808,7 @@ dependencies = [
  "bevy_math",
  "bevy_mesh",
  "bevy_transform",
+ "proptest",
  "ruzstd",
  "timefly_core",
  "timefly_geom",
@@ -5820,6 +5823,7 @@ dependencies = [
  "bevy_math",
  "bevy_mesh",
  "bevy_transform",
+ "proptest",
  "ruzstd",
  "serde",
  "serde_json",
@@ -5831,6 +5835,9 @@ dependencies = [
 [[package]]
 name = "timefly_texgen"
 version = "0.1.0"
+dependencies = [
+ "proptest",
+]
 
 [[package]]
 name = "timefly_wildlife"
@@ -5840,6 +5847,7 @@ dependencies = [
  "bevy_math",
  "bevy_mesh",
  "bevy_transform",
+ "proptest",
  "timefly_core",
  "timefly_geom",
 ]
@@ -5850,6 +5858,7 @@ version = "0.1.0"
 dependencies = [
  "bevy_math",
  "js-sys",
+ "proptest",
  "timefly_core",
  "timefly_worldgen",
  "wasm-bindgen",

@@ -17,3 +17,4 @@ ruzstd = "0.9"
 
 [dev-dependencies]
 timefly_core = { path = "../timefly_core", features = ["test-tables"] }
+proptest = "1.12"

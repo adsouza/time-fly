@@ -175,7 +175,7 @@ fn site_named(
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig::with_cases(16))]
+    #![proptest_config(ProptestConfig::with_cases(crate::testkit::proptest_cases(16)))]
 
     /// Where nobody lived (the arrival table says not, or says nothing) no lattice site stands.
     #[test]
@@ -504,7 +504,7 @@ fn crosses(p1: [f64; 2], p2: [f64; 2], q1: [f64; 2], q2: [f64; 2]) -> bool {
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig::with_cases(48))]
+    #![proptest_config(ProptestConfig::with_cases(crate::testkit::proptest_cases(48)))]
 
     #[test]
     fn footprints_never_overlap(tier in tiers(), seed in any::<u32>(), n in 1u32..400, city in any::<bool>(), setting in settings(), style in styles()) {
@@ -912,7 +912,7 @@ fn overlapping_regions_keep_the_same_tier_at_the_hamlet_boundary() {
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig::with_cases(6))]
+    #![proptest_config(ProptestConfig::with_cases(crate::testkit::proptest_cases(6)))]
 
     #[test]
     fn overlapping_regions_place_the_same_sites_and_footprints(

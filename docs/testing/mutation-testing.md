@@ -27,6 +27,16 @@ Module properties live next to the code, in a `proptest!` block of its tests. Am
   (`flight::chase`), and the snowline and era biome (`region::biome`).
 - **Shell policy:** the region job's tile, climate and finish steps over random frames
   (`region::job`), the launch arguments (`args`) and the speed meter (`ui::measured_speed`).
+- **Feature crates and bakers:** pure geometry, textures, worker queue, railway tiles/motion,
+  settlement codecs/finishes, landmark LOD/seating, and wildlife survey rules each have `proptest!`
+  blocks in their crate; Python baker codecs and playground geometry are tested with Hypothesis in
+  `tools/bakers/test_baker_properties.py`.
+
+Low-case (`<= 64`) Rust suites scale via `TIMEFLY_PROPTEST_SCALE` (`timefly_core::testkit::proptest_cases`),
+default suites via `PROPTEST_CASES`, and Python suites via `HYPOTHESIS_PROFILE=deep`. The nightly
+`proptest` workflow (`.github/workflows/proptest.yml`) runs those deeper sweeps.
+`tools/dev/check-architecture.py` fails on any orphaned `proptest-regressions` file so moved
+modules never drop saved failure seeds silently.
 
 When a property fails, proptest prints a minimal failing input. Keep it as a named example test
 next to the code, as `format_years_bp` does for 42,498,528.9 years. Its first property run found

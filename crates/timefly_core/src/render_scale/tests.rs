@@ -500,46 +500,48 @@ fn a_probe_is_pending_until_a_full_wait_of_quiet() {
 proptest! {
     /// Every change is whole steps within `[RENDER_SCALE_MIN, 1]`, a drop at most
     /// `MAX_DROP_STEPS`, a raise one step, and no two changes closer than `MIN_CHANGE_SECS`,
-    /// whatever the input.
+    /// whatever the input. Driven by shrinkable run-length segments rather than an opaque seed so
+    /// a failing trace reduces to a minimal sequence of frames.
     #[test]
     fn changes_are_whole_steps_in_range_and_spaced(
-        seed in 1u64..u64::MAX,
-        base in 0.0f32..60.0,
-        spread in 0.0f32..1.0,
-        paced_share in 0.0f32..1.0,
-        drop_share in 0.0f32..1.0,
+        segments in prop::collection::vec(
+            (1usize..120, 0.002f32..0.06, 0.0f32..60.0, any::<bool>(), 0u8..10, any::<bool>()),
+            1..80,
+        ),
     ) {
         let mut c = RenderScaleController::dynamic();
-        let mut rng = Rng(seed);
         let mut t = 0.0f32;
         let mut last: Option<f32> = None;
-        for _ in 0..6_000 {
-            let dt = 0.002 + 0.06 * rng.next();
-            let ms = (base * (1.0 + spread * rng.signed())).max(0.0);
-            let load = (rng.next() < 0.9).then_some(if rng.next() < paced_share {
+        let mut frames = 0usize;
+        for (count, dt, ms, paced, present_roll, may_drop) in segments {
+            let load = (present_roll > 0).then_some(if paced {
                 FrameLoad::paced(ms, BUDGET)
             } else {
                 FrameLoad::gpu(ms)
             });
-            t += dt.min(LOAD_WINDOW_SECS);
-            let input = ScaleInput { dt_s: dt, load, budget_ms: BUDGET, may_drop: rng.next() < drop_share };
-            if let Some(change) = c.advance(input) {
-                let steps = |s: f32| (1.0 - s) * f32::from(STEPS_PER_UNIT);
-                prop_assert!((RENDER_SCALE_MIN..=1.0).contains(&change.to), "{change:?}");
-                prop_assert!((steps(change.to) - steps(change.to).round()).abs() < 1e-4);
-                let moved = steps(change.to) - steps(change.from);
-                if moved > 0.0 {
-                    prop_assert!(moved.round() >= 1.0 && moved.round() <= f32::from(MAX_DROP_STEPS), "{change:?}");
-                } else {
-                    prop_assert!((moved + 1.0).abs() < 1e-4, "{change:?}");
+            for _ in 0..count {
+                frames += 1;
+                t += dt.min(LOAD_WINDOW_SECS);
+                let input = ScaleInput { dt_s: dt, load, budget_ms: BUDGET, may_drop };
+                if let Some(change) = c.advance(input) {
+                    let steps = |s: f32| (1.0 - s) * f32::from(STEPS_PER_UNIT);
+                    prop_assert!((RENDER_SCALE_MIN..=1.0).contains(&change.to), "{change:?}");
+                    prop_assert!((steps(change.to) - steps(change.to).round()).abs() < 1e-4);
+                    let moved = steps(change.to) - steps(change.from);
+                    if moved > 0.0 {
+                        prop_assert!(moved.round() >= 1.0 && moved.round() <= f32::from(MAX_DROP_STEPS), "{change:?}");
+                    } else {
+                        prop_assert!((moved + 1.0).abs() < 1e-4, "{change:?}");
+                    }
+                    if let Some(last) = last {
+                        prop_assert!(t - last >= MIN_CHANGE_SECS - 1e-3, "{} after {}", t, last);
+                    }
+                    last = Some(t);
                 }
-                if let Some(last) = last {
-                    prop_assert!(t - last >= MIN_CHANGE_SECS - 1e-3, "{} after {}", t, last);
-                }
-                last = Some(t);
+                prop_assert!((RENDER_SCALE_MIN..=1.0).contains(&c.scale()));
             }
-            prop_assert!((RENDER_SCALE_MIN..=1.0).contains(&c.scale()));
         }
+        prop_assert!(frames > 0);
     }
 
     /// Noisy GPU load around the budget: the scale settles from above and never oscillates.

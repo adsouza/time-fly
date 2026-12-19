@@ -624,7 +624,7 @@ fn ages() -> Vec<YearsBp> {
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig::with_cases(64))]
+    #![proptest_config(ProptestConfig::with_cases(crate::testkit::proptest_cases(64)))]
 
     #[test]
     fn no_caption_before_its_date(

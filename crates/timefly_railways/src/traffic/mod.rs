@@ -261,4 +261,69 @@ mod tests {
         motion.advance(0.25);
         assert!(motion.speed < 23. && motion.nose > 900.);
     }
+
+    mod properties {
+        use super::*;
+        use proptest::prelude::*;
+
+        proptest! {
+            #[test]
+            fn train_motion_advances_monotonically_with_finite_car_poses(
+                turn_rates in prop::collection::vec(-0.18f32..0.18, 4..12),
+                seg_len in 25.0f32..80.0,
+                cruise in 2.0f32..60.0,
+                dts in prop::collection::vec(0.005f32..0.2, 1..40),
+            ) {
+                let mut pts = vec![Vec3::ZERO];
+                let mut heading = 0.0f32;
+                let mut p = Vec3::ZERO;
+                for rate in turn_rates {
+                    heading += rate;
+                    p += Vec3::new(heading.cos(), 0.0, heading.sin()) * seg_len;
+                    pts.push(p);
+                }
+                let mut graph = Graph::<false>::default();
+                graph.add(1, pts);
+                let Some(route) = graph.route(Vec3::ZERO, None) else {
+                    return Ok(());
+                };
+                let mut motion = TrainMotion {
+                    route,
+                    nose: 0.0,
+                    speed: 0.0,
+                    cruise,
+                    stock: &[Pacific],
+                };
+                for dt in dts {
+                    let prev_nose = motion.nose;
+                    motion.advance(dt);
+                    prop_assert!(motion.speed.is_finite() && motion.speed >= 0.0);
+                    prop_assert!(motion.nose.is_finite() && motion.nose >= prev_nose);
+                    let poses = motion.car_poses();
+                    prop_assert_eq!(poses.len(), motion.stock.len());
+                    for pose in poses {
+                        prop_assert!(pose.translation.is_finite());
+                        prop_assert!(pose.rotation.is_finite());
+                    }
+                }
+            }
+
+            #[test]
+            fn graph_never_bridges_incompatible_networks_or_large_vertical_jumps(
+                dy in 2.0f32..50.0,
+                sign in prop_oneof![Just(1.0f32), Just(-1.0f32)],
+                class_a in prop::sample::select(vec![1u8, SUBWAY, LIGHT_RAIL, STRADDLE, SUSPENDED]),
+                class_b in prop::sample::select(vec![1u8, SUBWAY, LIGHT_RAIL, STRADDLE, SUSPENDED]),
+            ) {
+                let mut graph = Graph::<false>::default();
+                // Two collinear edges meeting in XY with a vertical jump > 1 m.
+                graph.add(class_a, vec![Vec3::new(-300.0, 0.0, 0.0), Vec3::ZERO]);
+                graph.add(class_b, vec![Vec3::new(0.0, sign * dy, 0.0), Vec3::new(300.0, sign * dy, 0.0)]);
+                let route = graph.route(Vec3::new(-150.0, 0.0, 0.0), None);
+                if let Some(r) = route {
+                    prop_assert!(r.length() <= 301.0, "bridged jump {dy}: len {}", r.length());
+                }
+            }
+        }
+    }
 }

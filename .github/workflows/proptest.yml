@@ -1,0 +1,116 @@
+# Nightly deep property-based testing sweep across Rust crates and Python bake/baker tests.
+# Scales low-case proptest suites via TIMEFLY_PROPTEST_SCALE, default proptest suites via
+# PROPTEST_CASES, and Hypothesis suites via HYPOTHESIS_PROFILE=deep.
+name: proptest
+
+on:
+  schedule:
+    # Off the hour so scheduled runs avoid :00 contention.
+    - cron: "41 6 * * *" # 01:41 New York
+  workflow_dispatch:
+    inputs:
+      scale:
+        description: "Multiplier for low-case proptest suites (TIMEFLY_PROPTEST_SCALE)"
+        type: string
+        default: "4"
+      cases:
+        description: "Case count for default proptest suites (PROPTEST_CASES)"
+        type: string
+        default: "512"
+      hypothesis_profile:
+        description: "Hypothesis profile for Python property tests"
+        type: string
+        default: "deep"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: proptest
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CARGO_TERM_COLOR: always
+  TIMEFLY_PROPTEST_SCALE: ${{ inputs.scale || '4' }}
+  PROPTEST_CASES: ${{ inputs.cases || '512' }}
+  HYPOTHESIS_PROFILE: ${{ inputs.hypothesis_profile || 'deep' }}
+
+jobs:
+  rust-core:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
+
+      - name: Rust toolchain (rust-toolchain.toml)
+        run: rustup toolchain install && rustc --version
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: test-core
+          save-if: false
+
+      - name: Deep property tests (pure crates)
+        run: |
+          cargo test --locked --profile real-data \
+            -p timefly_core -p timefly_worldgen -p timefly_flow -p timefly_worker \
+            -p timefly_geom -p timefly_texgen -p timefly_railways \
+            -p timefly_settlement -p timefly_landmarks -p timefly_wildlife \
+            --lib --tests
+
+  rust-app:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/historical-surveys
+      - uses: ./.github/actions/modern-surveys
+
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
+
+      - name: Rust toolchain (rust-toolchain.toml)
+        run: rustup toolchain install && rustc --version
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: check
+          save-if: false
+
+      - name: Deep property tests (timefly shell modules)
+        run: |
+          cargo test --locked --profile ci-test -p timefly --lib -- \
+            args:: fly_camera:: hydro:: region::job:: region::navigate:: \
+            terrain::material:: ui::bug_shot:: ui::measured_speed:: \
+            ui::throttle:: world_consistency::
+
+  python:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          enable-cache: true
+          cache-dependency-glob: tools/bake/uv.lock
+
+      - name: Deep property tests (Python bake and bakers)
+        working-directory: tools/bake
+        run: |
+          uv run --locked pytest -q -rs \
+            tests/test_properties.py tests/test_chronology.py tests/test_sites.py \
+            ../../tools/bakers/test_baker_properties.py

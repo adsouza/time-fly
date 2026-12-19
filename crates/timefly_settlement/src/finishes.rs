@@ -103,3 +103,44 @@ impl Finish {
         family
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::kits::{Facade, KitMaterial};
+    use crate::meshes::FORMS;
+    use proptest::prelude::*;
+
+    proptest! {
+        #[test]
+        fn every_finish_produces_finite_positive_tints(
+            idx in 0usize..Finish::ALL.len(),
+            wt in (0.01f32..5.0, 0.01f32..5.0, 0.01f32..5.0),
+            rt in (0.01f32..5.0, 0.01f32..5.0, 0.01f32..5.0),
+        ) {
+            let base = KitFamily {
+                id: "test".into(),
+                name: "Test".into(),
+                cultures: vec![],
+                era_bce: (0.0, 0.0),
+                materials: vec![KitMaterial {
+                    id: timefly_core::settlement::MaterialId(0),
+                    facade: Facade::Plain,
+                    wall: Surface::Stone,
+                    roof: Surface::RoofTile,
+                    wall_tint: [wt.0, wt.1, wt.2],
+                    roof_tint: [rt.0, rt.1, rt.2],
+                }],
+                forms: vec![],
+                meshes: [[0; 3]; FORMS.len()],
+                references: vec![],
+            };
+            let out = Finish::ALL[idx].family(&base);
+            prop_assert_eq!(out.materials.len(), base.materials.len());
+            for m in &out.materials {
+                prop_assert!(m.wall_tint.iter().all(|c| c.is_finite() && *c > 0.0));
+                prop_assert!(m.roof_tint.iter().all(|c| c.is_finite() && *c > 0.0));
+            }
+        }
+    }
+}

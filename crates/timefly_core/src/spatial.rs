@@ -284,7 +284,7 @@ mod tests {
     }
 
     proptest! {
-        #![proptest_config(ProptestConfig::with_cases(24))]
+        #![proptest_config(ProptestConfig::with_cases(crate::testkit::proptest_cases(24)))]
 
         #[test]
         fn lattice_cells_partition_the_plane(

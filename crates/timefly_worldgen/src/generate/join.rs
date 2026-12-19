@@ -324,7 +324,7 @@ mod tests {
     }
 
     proptest! {
-        #![proptest_config(ProptestConfig::with_cases(48))]
+        #![proptest_config(ProptestConfig::with_cases(timefly_core::testkit::proptest_cases(48)))]
 
         /// Task 11e: on any field the joining path never costs more than the chord between its
         /// ends, it runs from end to end, and the same floors give the same path.

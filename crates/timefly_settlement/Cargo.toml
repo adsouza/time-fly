@@ -33,3 +33,4 @@ test-support = []
 bevy_color = "0.20"
 # Supply fixtures only for tests, as in the shell.
 timefly_core = { path = "../timefly_core", features = ["test-tables"] }
+proptest = "1.12"

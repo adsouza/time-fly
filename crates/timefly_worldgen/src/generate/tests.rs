@@ -286,7 +286,7 @@ fn rolling(freq: f64, relief: f64, sea_m: f64) -> impl Fn(RenderDir) -> f64 + Sy
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig::with_cases(64))]
+    #![proptest_config(ProptestConfig::with_cases(timefly_core::testkit::proptest_cases(64)))]
 
     /// Anywhere on the globe, in any deep era, for any rolling terrain and seed, a region is
     /// a function of its spec: the same generated twice, in chunks of any size, from row
@@ -4834,8 +4834,28 @@ mod water {
         assert!(wet > 100, "{wet} wet probes");
     }
 
+    #[test]
+    fn dry_apron_marker_equal_to_lake_level_has_no_wall() {
+        let t = TiltedLake {
+            offset: (-28_911.58, 18_069.08),
+            radius_m: 36_000.0,
+            rise_m: 23.57,
+            slope: 0.00556,
+            bearing: 2.32,
+            data: true,
+        };
+        let (grid, level, bare, _) = tilted_lake_region(t);
+        let (walls, _, _) = lake_walls(&grid, level, &bare);
+        assert!(
+            walls.is_empty(),
+            "{t:?}: {} walls, first {:?}",
+            walls.len(),
+            &walls[..walls.len().min(5)]
+        );
+    }
+
     proptest! {
-        #![proptest_config(ProptestConfig::with_cases(64))]
+        #![proptest_config(ProptestConfig::with_cases(timefly_core::testkit::proptest_cases(64)))]
 
         #[test]
         fn lake_water_never_stands_beside_lower_dry_ground(

@@ -134,7 +134,7 @@ fn bilinear(f: &Field, byte: usize, x: f64, z: f64) -> f64 {
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig::with_cases(24))]
+    #![proptest_config(ProptestConfig::with_cases(timefly_core::testkit::proptest_cases(24)))]
 
     /// Two regions whose centres lie up to 120 km apart read the same land use where they
     /// overlap, to their interpolation.
@@ -789,7 +789,7 @@ fn islet_texels(land: &[bool], res: usize, max: usize) -> Vec<bool> {
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig::with_cases(48))]
+    #![proptest_config(ProptestConfig::with_cases(timefly_core::testkit::proptest_cases(48)))]
 
     /// Fields never sit on water: over any desert lake shore and its islands, no texel under
     /// drawn water and no islet holds cropland or pasture, in strips of any size; and the land
