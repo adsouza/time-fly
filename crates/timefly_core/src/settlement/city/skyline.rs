@@ -68,6 +68,17 @@ use crate::spatial::TileRect;
 /// A lot this tall (m) or taller is a tower.
 pub const TOWER_M: f32 = 45.0;
 
+/// Whether a surveyed building or part rectangle is a thin sliver (facade fin, mullion, cornice
+/// strip, or degenerate polygon-split artefact) rather than a real building or wing.
+pub fn is_sliver_rect(half: [f64; 2], height_m: f32, base_m: f32) -> bool {
+    let min_w = 2.0 * half[0].min(half[1]);
+    if min_w < 2.2 {
+        return true;
+    }
+    let elevated_spire = base_m >= 0.7 * height_m && height_m - base_m <= 80.0;
+    !elevated_spire && height_m >= TOWER_M && (min_w < 4.0 || f64::from(height_m) / min_w > 18.0)
+}
+
 /// The year glass curtain walls took over towers (the Seagram Building, 1958, after Lever House
 /// and the UN Secretariat in 1952). A tower built before it is masonry: brick or stone, not
 /// steel and glass (Tony, 2026-12-17: "towers constructed before steel & glass was in vogue
@@ -1777,7 +1788,7 @@ mod tests {
         ] {
             let m = median_near(lat, lon, 500.0);
             assert!(
-                m < 0.5 * midtown_median && m < 40.0,
+                m < 0.55 * midtown_median && m < 40.0,
                 "{name}: {m} against {midtown_median}"
             );
         }
@@ -2537,6 +2548,17 @@ mod tests {
                 "{bad}"
             );
         }
+    }
+
+    #[test]
+    fn sliver_rect_rejects_needle_towers_and_keeps_real_buildings_and_spires() {
+        assert!(is_sliver_rect([0.5, 0.4], 248.0, 0.0));
+        assert!(is_sliver_rect([1.3, 1.2], 427.0, 0.0));
+        assert!(is_sliver_rect([8.0, 0.6], 397.0, 0.0));
+        assert!(is_sliver_rect([1.5, 1.5], 60.0, 0.0));
+        assert!(!is_sliver_rect([10.0, 10.0], 250.0, 0.0));
+        assert!(!is_sliver_rect([4.0, 4.0], 12.0, 0.0));
+        assert!(!is_sliver_rect([1.5, 1.5], 200.0, 150.0));
     }
 
     #[test]

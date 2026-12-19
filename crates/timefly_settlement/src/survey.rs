@@ -721,6 +721,16 @@ impl Inputs {
         if outline.on_landmark(batch.source) {
             return;
         }
+        // In the present day, heightless generic OHM outlines fall back to 4-6 m and block real
+        // Overture / mapped skyline skyscrapers underneath them (e.g. FiDi and Midtown Manhattan).
+        if batch.layer == Layer::Buildings
+            && batch.source.grid.spec.snapshot.0 <= 0.5
+            && self.has_modern()
+            && form == 0
+            && row.height <= row.min_height
+        {
+            return;
+        }
         for t in &outline.triangles {
             survey.reserve_building(t.map(|i| outline.flat[i]), site.point);
         }

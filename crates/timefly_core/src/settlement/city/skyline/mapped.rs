@@ -44,6 +44,9 @@ impl Mapped {
             if half.contains(&0.) || height_m == 0. || yaw >= 1800 {
                 return Err(bad());
             }
+            if super::is_sliver_rect(half, height_m, 0.0) {
+                continue;
+            }
             let building = PlanBuilding {
                 centre,
                 half,

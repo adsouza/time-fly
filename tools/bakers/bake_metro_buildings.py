@@ -343,14 +343,27 @@ def _with_parts(output, counts, related, parts, boxes, grid, retained):
             shape = shapely.from_wkb(bytes.fromhex(row["geometry"]))
             if not shape.is_valid:
                 shape = shapely.make_valid(shape)
+            elevated = bool(row.get("min_height") or row.get("min_floor"))
+            min_area = 0.1 if elevated else 12.0
             for poly in shapely.get_parts(shape):
-                # Preserve even narrow pinnacles. Reject slivers and detached
-                # shapes, and never stretch a small part over the entire parent.
+                # Preserve narrow elevated pinnacles/masts, while rejecting ground-level slivers
+                # (facade fins, mullions, cornice strips) and detached shapes.
+                poly_area = poly.area * scale.prod()
                 if (
                     poly.geom_type == "Polygon"
-                    and poly.area * scale.prod() >= 0.1
+                    and poly_area >= min_area
                     and poly.intersects(outline)
                 ):
+                    if not elevated:
+                        mrr = poly.minimum_rotated_rectangle
+                        if mrr.geom_type == "Polygon":
+                            c = np.array(mrr.exterior.coords) * scale
+                            min_w = min(
+                                float(np.linalg.norm(c[1] - c[0])),
+                                float(np.linalg.norm(c[2] - c[1])),
+                            )
+                            if min_w < 2.2:
+                                continue
                     candidates.append((poly, row))
                     floors = row["num_floors"]
                     if floors and floors > 0 and row["height"]:

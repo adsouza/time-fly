@@ -90,6 +90,11 @@ fn building(
     let project = |lat| basis.dir_to_local(geo_to_render(latlon_to_geo(lat, lon)));
     let (x, z) = project(lat)?;
     let half = [length, width].map(|v| f64::from(v) * 0.1);
+    let height_m = f32::from(height) * 0.1;
+    let base_m = f32::from(base & !PART) * 0.1;
+    if skyline::is_sliver_rect(half, height_m, base_m) {
+        return None;
+    }
     if key.distance_m(DVec2::new(x, z)) > SURVEY_REACH_M + half[0] + half[1] {
         return None;
     }
@@ -102,7 +107,7 @@ fn building(
             half,
             yaw,
         },
-        f32::from(height) * 0.1,
+        height_m,
     );
     // A mausoleum in a cemetery or a pavilion in a park, not a block of flats (Tony's
     // Green-Wood Cemetery shots, 2026-12-18); a hospital in white render; churches, mosques,
