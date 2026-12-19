@@ -394,11 +394,11 @@ fn civic(design: Design, b: &mut Builder) {
             // storey of plain walls, a few windows and a door, under a hipped roof that
             // overhangs them a little.
             b.openings = Openings::Courtyard;
-            b.block([0., 0., 0.], [0.9, 0.58, 0.9], Wall);
+            b.block([0., 0., 0.], [0.9, 0.74, 0.9], Wall);
             b.openings = Openings::ShelterDoor;
             b.block([0., 0., 0.45], [0.2, 0.42, 0.03], Wall);
             b.openings = Openings::None;
-            b.hip([1., 1.], [0.5, 0.02], 0.56, 1., Roof);
+            b.hip([1., 1.], [0.5, 0.02], 0.72, 1., Roof);
         }
         Helipad => {
             // A hospital's rooftop pad (`building_uses::helipad`): a dark deck, the white H

@@ -215,7 +215,7 @@ fn opening(code: u32, p: vec2<f32>, half: f32, height: f32, seed: u32) -> vec2<f
     // storey, and a second band onto its courtyard on the ground floor; its street walls stay
     // blank below.
     let upper = max(DOOR_HEIGHT + 0.3, 0.62 * height);
-    let lower = select(-1.0, GROUND_WINDOW_SILL, code == 3u && height >= TWO_STOREYS_M);
+    let lower = select(-1.0, GROUND_WINDOW_SILL, code == 3u && height >= 3.2);
     let y0 = select(upper, lower, lower >= 0.0 && p.y < upper);
     if y0 + WINDOW_HEIGHT > height - 0.25 || p.y < y0 || p.y >= y0 + WINDOW_HEIGHT {
         return vec2<f32>(0.0);

@@ -8,11 +8,14 @@ use bevy_math::I64Vec2;
 use std::collections::VecDeque;
 
 pub const GRADE: f64 = 0.08;
+pub const PATH_GRADE: f64 = 0.18;
 // Even the largest possible MR2 lift (255 fifths of a metre) runs out
 // inside the halo. Neighbours solve the same heights at a tile boundary.
 const HALO: f64 = 51. / GRADE + 2.;
 const ROAD_LIFT: f64 = 6.4;
-const PATH_LIFT: f64 = 4.2;
+const PATH_LIFT: f64 = 3.2;
+const ROAD_RISE: f32 = 0.23;
+const PATH_ROAD_RISE: f32 = 0.19;
 
 #[derive(Clone, Default)]
 pub struct Network {
@@ -53,7 +56,14 @@ struct StreetEnd {
 struct Node {
     lift: f64,
     has_level_edge: bool,
+    has_road_edge: bool,
     neighbours: Vec<(DVec2, f64)>,
+}
+
+impl Node {
+    fn all_path_edges(&self) -> bool {
+        !self.has_road_edge && !self.neighbours.is_empty()
+    }
 }
 
 #[derive(Clone)]
@@ -100,6 +110,9 @@ impl Network {
     }
 
     pub fn profile(&mut self, segment: freeway::Segment) {
+        for end in [segment.start, segment.end] {
+            self.nodes.entry(node(end)).or_default().has_road_edge = true;
+        }
         self.connect(segment.start, segment.end, segment.lifts);
         self.seed(segment.start, segment.clearance.at(0.));
         self.seed(segment.end, segment.clearance.at(1.));
@@ -121,6 +134,11 @@ impl Network {
         if road.crossing == 0 {
             for end in [a, b] {
                 self.nodes.entry(node(end)).or_default().has_level_edge = true;
+            }
+        }
+        if road.path == 0 {
+            for end in [a, b] {
+                self.nodes.entry(node(end)).or_default().has_road_edge = true;
             }
         }
         if road.crossing != 3 {
@@ -346,17 +364,25 @@ impl Network {
             let Some(p) = self.queue.pop_front() else {
                 break;
             };
-            let (lift, has_level, degree) = {
+            let (lift, has_level, degree, all_path) = {
                 let n = &self.nodes[&p];
-                (n.lift, n.has_level_edge, n.neighbours.len())
+                (
+                    n.lift,
+                    n.has_level_edge,
+                    n.neighbours.len(),
+                    n.all_path_edges(),
+                )
             };
-            // Stop low ramp grade propagation where a ramp meets a level cross-path.
-            if lift <= 0.0 || (lift <= 1.2 && degree >= 3 && has_level) {
+            // Stop ramp propagation where a ramp meets a level cross-path:
+            // footpaths stop at any lift so a single park footbridge never lifts
+            // an intersecting jogging track or 60+ m of flat paths.
+            if lift <= 0.0 || (degree >= 3 && has_level && (lift <= 1.2 || all_path)) {
                 continue;
             }
+            let grade = if all_path { PATH_GRADE } else { GRADE };
             for i in 0..degree {
                 let (q, length) = self.nodes[&p].neighbours[i];
-                self.seed(q, lift - GRADE * length);
+                self.seed(q, lift - grade * length);
             }
         }
         if !self.queue.is_empty() {
@@ -562,8 +588,8 @@ impl Drawn<'_> {
         if tb - ta < 0.5 {
             return;
         }
-        // Strips of at most 16 m, so the kerbs follow the ground.
-        let steps = ((tb - ta) / 16.).ceil().max(1.) as usize;
+        // Strips of at most 8 m, so the kerbs follow the ground.
+        let steps = ((tb - ta) / 8.).ceil().max(1.) as usize;
         let at = |t: f64| self.edge.a + self.axis * t;
         let normal = |t: f64| normals[0].lerp(normals[1], t / self.length);
         let mut pieces = Vec::new();
@@ -597,10 +623,11 @@ impl Drawn<'_> {
         // up by that hair, and any rise draws the strip as a deck with parapets.
         let t = self.along(p).clamp(0., self.length);
         let [a, b] = self.lifts;
+        let grade = if self.edge.path { PATH_GRADE } else { GRADE };
         let base = if self.edge.crossing == 1 {
             a + (b - a) * (t / self.length)
         } else {
-            (a - GRADE * t).max(b - GRADE * (self.length - t)).max(0.)
+            (a - grade * t).max(b - grade * (self.length - t)).max(0.)
         };
         base.max(self.edge.clearance.at(t / self.length))
     }
@@ -631,7 +658,7 @@ impl Drawn<'_> {
         } else if raised {
             10.
         } else {
-            20.
+            6.
         }
     }
 
@@ -719,7 +746,11 @@ impl Drawn<'_> {
         } else {
             h.max(bank)
         };
-        y + 0.23
+        y + if self.edge.path && lift <= 0. {
+            PATH_ROAD_RISE
+        } else {
+            ROAD_RISE
+        }
     }
 
     /// The ground at `q`, raised over coarser terrain LODs (which can span dips or crests from
@@ -770,7 +801,7 @@ impl Drawn<'_> {
         let cell = (mid / CHUNK_M).floor().as_ivec2();
         let max_rise = self.rise(u).max(self.rise(v));
         let raised = max_rise > 0.;
-        let column = if raised {
+        let column = if raised && !self.edge.path {
             self.column(u, v, [a0, a1, b0, b1])
         } else {
             None
@@ -864,11 +895,7 @@ impl street_detail::Ground for StreetGround<'_> {
         let d = self.drawn;
         let along = d.along(p).clamp(0., d.length);
         let ground = d.ground(p);
-        let under = if d.in_valley {
-            d.ground_under(p)
-        } else {
-            ground
-        };
+        let under = d.ground_under(p);
         let road = d.top_over(self.shore, d.edge.a + d.axis * along, p, under);
         let slot = recent.1;
         recent.0[slot] = (p, road, ground);
@@ -880,6 +907,12 @@ impl street_detail::Ground for StreetGround<'_> {
 impl street_detail::Ground for SourceGround<'_> {
     fn ground(&self, p: DVec2) -> f32 {
         drawn_ground_m(&self.0.grid, &self.0.settings, p.x, p.y, 0)
+    }
+
+    fn road(&self, p: DVec2) -> f32 {
+        let h = self.ground(p);
+        let coarse = |lod| drawn_ground_m(&self.0.grid, &self.0.settings, p.x, p.y, lod);
+        clamp_coarse_clearance(h, coarse(4), coarse(5)) + ROAD_RISE
     }
 }
 
@@ -906,7 +939,7 @@ fn valley_trails_follow_the_slopes_without_subdividing_distant_roads() {
         survey.chunks.values().map(|c| c.roads.len()).sum::<usize>()
     };
     assert_eq!(strips(0), 40);
-    assert_eq!(strips(2), 3);
+    assert_eq!(strips(2), 10);
 }
 
 /// A level street or path with no lift lies on the ground along its whole length: rounding at
@@ -1162,4 +1195,99 @@ fn dead_end_waterfront_pier_and_low_ramp_stay_level() {
         .collect::<Vec<_>>();
     assert!(!at_end.is_empty());
     assert!(at_end.iter().all(|p| (p.y - 10.23).abs() < 0.05));
+}
+
+#[test]
+fn source_ground_road_matches_drawn_clearance_and_rise() {
+    use crate::test_support::flat_source_at;
+    use street_detail::Ground;
+    let source = flat_source_at(0., 0., 10.);
+    let p = DVec2::new(12.0, -7.0);
+    let h = drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
+    let c4 = drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 4);
+    let c5 = drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 5);
+    let expected = clamp_coarse_clearance(h, c4, c5) + ROAD_RISE;
+    assert!((SourceGround(&source).road(p) - expected).abs() < 1e-6);
+}
+
+#[test]
+fn footpath_bridge_emits_no_columns_and_stops_at_level_cross_paths() {
+    use crate::test_support::flat_source_at;
+    let source = flat_source_at(0., 0., 10.);
+    let key = SettlementTileKey { ix: 0, iz: 0 };
+    let rect = key.rect();
+    let bounds = [
+        DVec2::from(rect.min_m),
+        DVec2::from(rect.min_m) + rect.size_m,
+    ];
+    let mut survey = Survey::default();
+    let mut net = Network::default();
+    let bridge: Road = serde_json::from_str("[1,1900,2027,2,1,1,0,0,[[0,0],[20000,0]]]").unwrap();
+    let path: Road = serde_json::from_str("[2,1900,2027,2,1,0,0,0,[[0,0],[20000,0]]]").unwrap();
+    let bridge = Road {
+        crossing: 1,
+        path: 1,
+        width: 2.0,
+        ..bridge
+    };
+    let path = Road {
+        crossing: 0,
+        path: 1,
+        width: 2.0,
+        ..path
+    };
+    net.add(
+        [DVec2::new(0.0, 0.0), DVec2::new(20.0, 0.0)],
+        &bridge,
+        [144, 142, 136],
+        bounds,
+        Clearance::default(),
+        None,
+    );
+    net.add(
+        [DVec2::new(20.0, 0.0), DVec2::new(50.0, 0.0)],
+        &path,
+        [144, 142, 136],
+        bounds,
+        Clearance::default(),
+        None,
+    );
+    net.add(
+        [DVec2::new(20.0, 0.0), DVec2::new(20.0, 30.0)],
+        &path,
+        [144, 142, 136],
+        bounds,
+        Clearance::default(),
+        None,
+    );
+    while net.pending() {
+        net.step(&source, key, &mut survey);
+    }
+    assert!(
+        survey
+            .chunks
+            .values()
+            .flat_map(|c| c.freeways.iter())
+            .all(|s| s.column.is_none()),
+        "footpath bridge must not emit highway columns"
+    );
+    let far_end: Vec<_> = survey
+        .chunks
+        .values()
+        .flat_map(|c| {
+            c.roads
+                .iter()
+                .map(|r| r.corners)
+                .chain(c.freeways.iter().map(|s| s.corners))
+        })
+        .flatten()
+        .filter(|p| (p.x - 50.0).abs() < 0.5)
+        .collect();
+    assert!(!far_end.is_empty());
+    assert!(
+        far_end
+            .iter()
+            .all(|p| (p.y - (10.0 + PATH_ROAD_RISE)).abs() < 0.05),
+        "level cross-path beyond junction stayed ground-level: {far_end:?}"
+    );
 }

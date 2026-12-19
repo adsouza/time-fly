@@ -25,7 +25,12 @@ type Queued<'a> = (f64, ChunkId, DVec2, DVec2, &'a [Piece]);
 pub(super) struct Drawn {
     built: HashMap<ChunkId, Entity>,
     materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
+    slab_materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
+    paint_materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
 }
+
+const SLAB_DEPTH_BIAS: f32 = super::survey::GROUND_ROAD_DEPTH_BIAS + 100.0;
+const PAINT_DEPTH_BIAS: f32 = super::survey::GROUND_ROAD_DEPTH_BIAS + 200.0;
 
 /// Builds the street detail of the survey chunks within [`SPAWN_M`] of the camera (at most
 /// [`BUILT_PER_FRAME`] a frame, nearest first) and drops it past [`KEEP_M`].
@@ -58,7 +63,7 @@ pub(super) fn draw(
         let parent = build(
             &mut commands,
             (&mut meshes, &mut materials),
-            &mut drawn.materials,
+            &mut drawn,
             (id, origin, tile_origin, eye, pieces),
         );
         drawn.built.insert(id, parent);
@@ -123,7 +128,7 @@ fn sort_chunk<'a>(
 fn build(
     commands: &mut Commands,
     (meshes, materials): (&mut Assets<Mesh>, &mut Assets<StandardMaterial>),
-    shared: &mut HashMap<[u8; 3], Handle<StandardMaterial>>,
+    drawn: &mut Drawn,
     (id, origin, tile_origin, eye, pieces): (ChunkId, DVec2, DVec2, DVec2, &[Piece]),
 ) -> Entity {
     // The meshes stand at the chunk's middle: the shader fades a mesh by the camera's
@@ -139,30 +144,55 @@ fn build(
             ChildOf(id.0),
         ))
         .id();
-    for (colour, builder) in model(pieces, centre)
-        .into_iter()
-        .filter(|(_, b)| !b.is_empty())
-    {
-        let material = shared
-            .entry(colour)
-            .or_insert_with(|| materials.add(crate::landmarks::material(colour)))
-            .clone();
-        commands.spawn((
-            Mesh3d(meshes.add(builder.mesh())),
-            MeshMaterial3d(material),
-            Transform::default(),
-            RenderLayers::layer(TERRAIN_LAYER),
-            // Kerbs, paint and street furniture are too low or thin for their shadows to
-            // show at the sun's cascade resolution, and would add a draw per cascade.
-            NotShadowCaster,
-            VisibilityRange {
-                start_margin: 0.0..0.0,
-                end_margin: FADE_M,
-                // The culling from the mesh's middle too, as the fade measures.
-                use_aabb: true,
-            },
-            ChildOf(parent),
-        ));
+    let mut paint = Vec::new();
+    let mut slabs = Vec::new();
+    let mut other = Vec::new();
+    for piece in pieces {
+        match piece {
+            Piece::Paint { .. } => paint.push(piece.clone()),
+            Piece::Slab { .. } => slabs.push(piece.clone()),
+            _ => other.push(piece.clone()),
+        }
+    }
+    let layers = [
+        (&paint, &mut drawn.paint_materials, PAINT_DEPTH_BIAS),
+        (&slabs, &mut drawn.slab_materials, SLAB_DEPTH_BIAS),
+        (&other, &mut drawn.materials, 0.0),
+    ];
+    for (slice, shared, depth_bias) in layers {
+        if slice.is_empty() {
+            continue;
+        }
+        for (colour, builder) in model(slice, centre)
+            .into_iter()
+            .filter(|(_, b)| !b.is_empty())
+        {
+            let material = shared
+                .entry(colour)
+                .or_insert_with(|| {
+                    materials.add(StandardMaterial {
+                        depth_bias,
+                        ..crate::landmarks::material(colour)
+                    })
+                })
+                .clone();
+            commands.spawn((
+                Mesh3d(meshes.add(builder.mesh())),
+                MeshMaterial3d(material),
+                Transform::default(),
+                RenderLayers::layer(TERRAIN_LAYER),
+                // Kerbs, paint and street furniture are too low or thin for their shadows to
+                // show at the sun's cascade resolution, and would add a draw per cascade.
+                NotShadowCaster,
+                VisibilityRange {
+                    start_margin: 0.0..0.0,
+                    end_margin: FADE_M,
+                    // The culling from the mesh's middle too, as the fade measures.
+                    use_aabb: true,
+                },
+                ChildOf(parent),
+            ));
+        }
     }
     parent
 }

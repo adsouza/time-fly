@@ -76,7 +76,15 @@ pub fn is_sliver_rect(half: [f64; 2], height_m: f32, base_m: f32) -> bool {
         return true;
     }
     let elevated_spire = base_m >= 0.7 * height_m && height_m - base_m <= 80.0;
-    !elevated_spire && height_m >= TOWER_M && (min_w < 4.0 || f64::from(height_m) / min_w > 18.0)
+    if elevated_spire {
+        return false;
+    }
+    let h = f64::from(height_m);
+    let area = 4.0 * half[0] * half[1];
+    (height_m >= 24.0 && min_w < 4.0)
+        || (height_m >= 20.0 && min_w < 4.5 && h / min_w > 8.0)
+        || (height_m >= 20.0 && area < 20.0)
+        || (height_m >= TOWER_M && h / min_w > 18.0)
 }
 
 /// The year glass curtain walls took over towers (the Seagram Building, 1958, after Lever House
@@ -2556,6 +2564,15 @@ mod tests {
         assert!(is_sliver_rect([1.3, 1.2], 427.0, 0.0));
         assert!(is_sliver_rect([8.0, 0.6], 397.0, 0.0));
         assert!(is_sliver_rect([1.5, 1.5], 60.0, 0.0));
+        // Sub-45 m Broadway median kiosks and narrow brick fins/pillars.
+        assert!(is_sliver_rect([1.3, 1.8], 44.0, 0.0));
+        assert!(is_sliver_rect([1.1, 19.9], 43.0, 0.0));
+        assert!(is_sliver_rect([1.5, 1.6], 33.4, 0.0));
+        assert!(is_sliver_rect([2.1, 2.2], 38.0, 0.0));
+        assert!(is_sliver_rect([2.0, 2.0], 22.0, 0.0));
+        // Real NYC rowhouses, small 4-storey buildings, towers, and rooftop spires.
+        assert!(!is_sliver_rect([2.25, 8.0], 14.0, 0.0));
+        assert!(!is_sliver_rect([2.0, 5.0], 16.0, 0.0));
         assert!(!is_sliver_rect([10.0, 10.0], 250.0, 0.0));
         assert!(!is_sliver_rect([4.0, 4.0], 12.0, 0.0));
         assert!(!is_sliver_rect([1.5, 1.5], 200.0, 150.0));

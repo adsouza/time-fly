@@ -27,6 +27,7 @@ mod fruit;
 pub mod material;
 pub mod meshes;
 pub mod obstacles;
+mod park;
 pub mod thinning;
 
 pub mod tiles;
@@ -52,6 +53,7 @@ impl Plugin for PlantPlugin {
         fruit::install(app);
         crops::install(app);
         beach::install(app);
+        park::install(app);
         tiles::add_plant_tile_systems(app);
         obstacles::add_obstacle_systems(app);
         app.add_systems(

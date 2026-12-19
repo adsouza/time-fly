@@ -171,7 +171,7 @@ fn take_covering(
 
 /// Keep only the low-altitude neighbourhood resident on the GPU. Chunks share materials,
 /// follow their settlement tile on recentres, and disappear with it on a snapshot change.
-const GROUND_ROAD_DEPTH_BIAS: f32 = 200.0;
+pub(super) const GROUND_ROAD_DEPTH_BIAS: f32 = 200.0;
 
 fn ground_road_material(colour: [u8; 3]) -> StandardMaterial {
     StandardMaterial {

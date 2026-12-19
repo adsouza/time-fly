@@ -37,14 +37,14 @@ const CROWN: [u8; 3] = [58, 92, 46];
 /// Trunks.
 const TRUNK: [u8; 3] = [72, 58, 46];
 /// How high (m) the water and the meadows lie over the pad, and how far (m) their sides, the
-/// rims and the trunks reach down under it. The terrain draws a relief of up to about 1.2 m on
-/// smooth ground near the camera (`terrain_cdlod.wesl`'s `DETAIL_SOFT_M`, summed) and none far
-/// off, so water laid just over the pad showed from 2.5 km and was buried at 600 m.
-const WATER_Y: f32 = 1.8;
-const MEADOW_Y: f32 = 1.5;
+/// rims and the trunks reach down under it. `grade_pad` zeroes terrain detail relief on the pad,
+/// so the meadows sit at [`GROUND_TOP_M`] and water just above it without floating into a raised
+/// mesa.
+const MEADOW_Y: f32 = super::models::GROUND_TOP_M;
+const WATER_Y: f32 = super::models::GROUND_TOP_M + 0.10;
 const SINK_M: f32 = 2.0;
 /// A reservoir's rim: its height (m) over the water and its width.
-const RIM_M: [f32; 2] = [1.2, 3.0];
+const RIM_M: [f32; 2] = [0.5, 2.5];
 /// The sides of an oval.
 const OVAL_SIDES: usize = 24;
 /// A crown's radius (m) and the share it varies by, its trunk's height (m), and how far (m) a
@@ -195,7 +195,49 @@ fn rim(b: &mut Builder, ring: &[Vec2], outer: &[Vec2]) {
         let p = [ring[k], ring[j], outer[j], outer[k]].map(|p| Vec3::new(p.x, top, p.y));
         b.add(&p, &[[0, 1, 2], [0, 2, 3]]);
     }
-    band(b, ring, top, WATER_Y);
+    // Extend the inner wall below the pad so it can never appear detached if viewed from below.
+    band(b, ring, top, -SINK_M);
+}
+
+/// A deterministic tree placement in park model space (`local_xz` in metres).
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct ParkTree {
+    pub local_xz: Vec2,
+    pub crown_r_m: f32,
+    pub seed: u32,
+}
+
+/// All full-detail tree placements for `params`, keeping clear of water and park edges.
+pub fn tree_placements(params: &Park) -> Vec<ParkTree> {
+    let half = Vec2::from(params.half_m);
+    let shores = outlines(&params.water_outlines);
+    let meadows = outlines(&params.lawn_outlines);
+    let wet: Vec<(Vec2, Vec2, f32)> = params
+        .waters
+        .iter()
+        .map(|&[x, z, l, w, turn, _]| {
+            (
+                Vec2::new(x, z),
+                Vec2::new(l, w) / 2.0 + WATER_CLEAR_M,
+                turn.to_radians(),
+            )
+        })
+        .collect();
+    tree_spots(params, &meadows, Lod::Full)
+        .into_iter()
+        .enumerate()
+        .filter_map(|(k, p)| {
+            let k = k as u32;
+            let r = CROWN_M * (1.0 + CROWN_VARY * (2.0 * unit(params.seed ^ 0x51ed, k) - 1.0));
+            (dry(p, &wet, &shores) && p.x.abs() <= half.x - r && p.y.abs() <= half.y - r).then_some(
+                ParkTree {
+                    local_xz: p,
+                    crown_r_m: r,
+                    seed: params.seed ^ k,
+                },
+            )
+        })
+        .collect()
 }
 
 /// The park (module docs).
@@ -221,14 +263,17 @@ pub fn park(params: &Park, lod: Lod) -> Option<Model> {
             prism(m.part(MEADOW), ring, -SINK_M, MEADOW_Y, false);
         }
     }
-    let spots = tree_spots(params, &meadows, lod);
-    for (k, p) in spots.into_iter().enumerate() {
-        let k = k as u32;
-        let r = CROWN_M * (1.0 + CROWN_VARY * (2.0 * unit(params.seed ^ 0x51ed, k) - 1.0));
-        if !dry(p, &wet, &shores) || p.x.abs() > half.x - r || p.y.abs() > half.y - r {
-            continue;
+    // At Lod::Full the shell spawns real BroadleafTree scatter pools from `tree_placements`.
+    if lod != Lod::Full {
+        let spots = tree_spots(params, &meadows, lod);
+        for (k, p) in spots.into_iter().enumerate() {
+            let k = k as u32;
+            let r = CROWN_M * (1.0 + CROWN_VARY * (2.0 * unit(params.seed ^ 0x51ed, k) - 1.0));
+            if !dry(p, &wet, &shores) || p.x.abs() > half.x - r || p.y.abs() > half.y - r {
+                continue;
+            }
+            tree(&mut m, p, r, params.seed ^ k, lod);
         }
-        tree(&mut m, p, r, params.seed ^ k, lod);
     }
     // The fly bounces off the woods' canopy, as a box over each wood.
     for &[x, z, l, w, _] in params.woods.iter() {
@@ -376,27 +421,65 @@ mod tests {
 
     #[test]
     fn the_park_draws_water_lawns_and_trees_inside_its_edge() {
-        let m = park(&typed(params()), Lod::Full).unwrap();
+        let p = typed(params());
+        let m = park(&p, Lod::Full).unwrap();
         let tris: Vec<_> = m.triangles().collect();
         assert!(!tris.is_empty());
         for t in &tris {
-            for p in t {
-                assert!(p.x.abs() <= 2050.0 && p.z.abs() <= 415.0, "{p:?}");
-                assert!(p.y >= -SINK_M && p.y < 20.0, "{p:?}");
+            for pt in t {
+                assert!(pt.x.abs() <= 2050.0 && pt.z.abs() <= 415.0, "{pt:?}");
+                assert!(pt.y >= -SINK_M && pt.y < 20.0, "{pt:?}");
             }
         }
         let colours: Vec<[u8; 3]> = m.meshes().into_iter().map(|(c, _)| c).collect();
-        for c in [WATER, RIM, MEADOW, TRUNK] {
+        for c in [WATER, RIM, MEADOW] {
             assert!(colours.contains(&c), "{c:?}");
         }
+        // At Lod::Full the shell spawns real broadleaf trees, not octahedra.
+        assert!(!colours.contains(&TRUNK));
+        // The reservoir sits low over the graded pad and its rim reaches below ground.
+        const { assert!(WATER_Y <= 0.7) };
+        let rim_min_y = m
+            .meshes()
+            .into_iter()
+            .find(|(c, _)| *c == RIM)
+            .unwrap()
+            .1
+            .attribute(bevy_mesh::Mesh::ATTRIBUTE_POSITION)
+            .unwrap()
+            .as_float3()
+            .unwrap()
+            .iter()
+            .map(|pt| pt[1])
+            .fold(f32::INFINITY, f32::min);
+        assert!(rim_min_y <= -SINK_M + 1e-4, "rim_min_y={rim_min_y}");
         // The water faces up.
         let up = tris.iter().filter(|t| {
             let n = (t[1] - t[0]).cross(t[2] - t[0]);
             n.y > 0.0 && (t[0].y - WATER_Y).abs() < 1e-4
         });
         assert!(up.count() > 0);
-        // No crown stands in the reservoir.
-        let crowns_in_lake = tris.iter().filter(|t| {
+        // Full-detail tree placements stay dry and inside the park.
+        let trees = tree_placements(&p);
+        assert!(!trees.is_empty());
+        for t in &trees {
+            assert!(
+                t.local_xz.x.abs() <= 2050.0 - t.crown_r_m
+                    && t.local_xz.y.abs() <= 415.0 - t.crown_r_m
+            );
+            assert!(
+                Vec2::new(
+                    (t.local_xz.x - 400.0) / 440.0,
+                    (t.local_xz.y + 30.0) / 300.0
+                )
+                .length()
+                    >= 1.0
+            );
+        }
+        // At Mid LOD the far-off park model keeps its simplified crowns.
+        let mid = park(&p, Lod::Mid).unwrap();
+        let mid_tris: Vec<_> = mid.triangles().collect();
+        let crowns_in_lake = mid_tris.iter().filter(|t| {
             t[0].y > TRUNK_M
                 && Vec2::new((t[0].x - 400.0) / 440.0, (t[0].z + 30.0) / 300.0).length() < 0.9
         });
@@ -433,7 +516,8 @@ mod tests {
             "lawn_outlines".into(),
             serde_json::json!([{ "name": "meadow", "ring": meadow }]),
         );
-        let m = park(&typed(params), Lod::Full).unwrap();
+        let parsed = typed(params);
+        let m = park(&parsed, Lod::Full).unwrap();
         let colours: Vec<[u8; 3]> = m.meshes().into_iter().map(|(c, _)| c).collect();
         for c in [WATER, RIM, MEADOW] {
             assert!(colours.contains(&c), "{c:?}");
@@ -453,10 +537,9 @@ mod tests {
             .sum();
         assert!((surface - 160_000.0).abs() < 1.0, "{surface}");
         // No crown in the water, the notch keeps its trees, none on the meadow.
-        let crowns: Vec<Vec2> = tris
-            .iter()
-            .filter(|t| t[0].y > TRUNK_M + 2.0)
-            .map(|t| Vec2::new(t[0].x, t[0].z))
+        let crowns: Vec<Vec2> = tree_placements(&parsed)
+            .into_iter()
+            .map(|t| t.local_xz)
             .collect();
         assert!(!crowns.iter().any(|&p| within(&lake, p)));
         assert!(
@@ -473,7 +556,7 @@ mod tests {
 
     #[test]
     fn far_off_only_water_and_some_woods_remain() {
-        let full = park(&typed(params()), Lod::Full)
+        let mid = park(&typed(params()), Lod::Mid)
             .unwrap()
             .triangles()
             .count();
@@ -481,6 +564,6 @@ mod tests {
         let colours: Vec<[u8; 3]> = far.meshes().into_iter().map(|(c, _)| c).collect();
         assert!(colours.contains(&WATER));
         assert!(!colours.contains(&MEADOW) && !colours.contains(&TRUNK));
-        assert!(far.triangles().count() * 4 < full);
+        assert!(far.triangles().count() * 4 < mid);
     }
 }

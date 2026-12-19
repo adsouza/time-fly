@@ -362,7 +362,8 @@ def _with_parts(output, counts, related, parts, boxes, grid, retained):
                                 float(np.linalg.norm(c[1] - c[0])),
                                 float(np.linalg.norm(c[2] - c[1])),
                             )
-                            if min_w < 2.2:
+                            part_h = float(row.get("height") or 0)
+                            if min_w < 2.2 or (part_h >= 24.0 and min_w < 4.0):
                                 continue
                     candidates.append((poly, row))
                     floors = row["num_floors"]

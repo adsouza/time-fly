@@ -113,6 +113,22 @@ struct EyePart(london_eye::Motion);
 #[derive(Component, Deref)]
 pub struct PaddySurface(landscapes::PaddySurface);
 
+/// One broadleaf tree placement inside a `Lod::Full` park landmark.
+#[derive(Copy, Clone, Debug)]
+pub struct ParkTreeInstance {
+    pub offset_m: Vec3,
+    pub height_m: f32,
+    pub seed: u32,
+}
+
+/// Real broadleaf tree placements for a `Lod::Full` park landmark, consumed by
+/// `crate::plants::park`.
+#[derive(Component, Debug)]
+pub struct ParkTrees {
+    pub anchor: DVec3,
+    pub instances: Vec<ParkTreeInstance>,
+}
+
 fn animate_eye(time: Res<Time<Virtual>>, mut moving: Query<(&EyePart, &mut Transform)>) {
     let phase = london_eye::phase(time.elapsed_secs_f64());
     for (part, mut transform) in &mut moving {
@@ -183,6 +199,33 @@ fn spawn_meshes(
             )),
         };
     }
+}
+
+/// Computes region-anchored `BroadleafTree` placements for a `Params::Park` at `Lod::Full`.
+fn park_trees_of(
+    scene: &TerrainScene,
+    placed: &Placed,
+    params: &timefly_core::landmarks::params::modern::Park,
+) -> Option<ParkTrees> {
+    let trees = park::tree_placements(params);
+    if trees.is_empty() {
+        return None;
+    }
+    let anchor = DVec3::new(placed.centre.x, 0.0, placed.centre.y);
+    let instances = trees
+        .into_iter()
+        .map(|t| {
+            let at = placed.point(f64::from(t.local_xz.x), f64::from(t.local_xz.y));
+            let y =
+                timefly_core::terrain::drawn_ground_m(&scene.grid, &scene.settings, at.x, at.y, 0);
+            ParkTreeInstance {
+                offset_m: Vec3::new((at.x - anchor.x) as f32, y, (at.y - anchor.z) as f32),
+                height_m: 3.0 + 1.6 * t.crown_r_m,
+                seed: t.seed,
+            }
+        })
+        .collect();
+    Some(ParkTrees { anchor, instances })
 }
 
 fn sync(
@@ -276,6 +319,13 @@ fn sync(
                         landscapes::PaddySurface::at_site(p, &shown.seat, shown.base_m)
                 {
                     commands.entity(e).insert(PaddySurface(surface));
+                }
+                if lod == Lod::Full
+                    && let Params::Park(park_params) = &p.stage.params
+                    && let Some(v) = scene.as_deref()
+                    && let Some(trees) = park_trees_of(v, p, park_params)
+                {
+                    commands.entity(e).insert(trees);
                 }
                 spawn_meshes(
                     &mut commands,

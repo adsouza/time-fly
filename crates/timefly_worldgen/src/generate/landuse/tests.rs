@@ -829,3 +829,42 @@ proptest! {
         prop_assert!(farmed_land > 0);
     }
 }
+
+#[test]
+fn built_up_texels_flatten_detail_relief_via_water_fade() {
+    let grid_with_built = |built: u8| -> LandUseSteps {
+        let (width, height) = (1440u32, 720u32);
+        let mut data = Vec::with_capacity((width * height * 4) as usize);
+        for _ in 0..width * height {
+            data.extend_from_slice(&[0, 0, 0, built]);
+        }
+        let grid = Arc::new(Grid {
+            kind: GridKind::LatLon,
+            dtype: DType::U8,
+            channels: 4,
+            width,
+            height,
+            data,
+        });
+        let mut s = LandUseSteps::new(&[YearsBp(1000.0), YearsBp(2000.0)], DEFAULT_DENSITY_SCALE);
+        assert!(s.insert(YearsBp(1000.0), grid.clone()));
+        assert!(s.insert(YearsBp(2000.0), grid));
+        s
+    };
+    let spec = spec_at(40.75, -73.98, 1500.0);
+    let mut rural = field(9);
+    rural.ecology_mut().fill([0, 0, 0, 200]);
+    landuse_pass(&mut rural, &spec, &grid_with_built(0));
+    assert!(rural.ecology().iter().all(|e| e[ECOLOGY_WATER_FADE] == 200));
+
+    let mut urban = field(9);
+    urban.ecology_mut().fill([0, 0, 0, 200]);
+    urban.ecology_mut()[0][ECOLOGY_WATER_FADE] = 0;
+    landuse_pass(&mut urban, &spec, &grid_with_built(250));
+    assert_eq!(urban.ecology()[0][ECOLOGY_WATER_FADE], 0);
+    assert!(
+        urban.ecology()[1..]
+            .iter()
+            .all(|e| e[ECOLOGY_WATER_FADE] == 0)
+    );
+}

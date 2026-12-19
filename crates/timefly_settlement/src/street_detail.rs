@@ -45,7 +45,7 @@ const ZEBRA_BAR_M: f64 = 0.5;
 const ZEBRA_GAP_M: f64 = 0.6;
 const LINE_M: f64 = 0.3;
 /// Paint's rise over the carriageway (m), enough to keep it off the road's strip.
-const PAINT_RISE: f32 = 0.025;
+const PAINT_RISE: f32 = 0.04;
 /// How far (m) a cycle lane's bicycle symbols lie apart.
 const SYMBOL_EVERY_M: f64 = 40.0;
 
@@ -589,14 +589,15 @@ pub fn signal_street(
     let axis = street.axis();
     let n = axis.perp();
     let sides: &[f64] = if street.one_way { &[1.0] } else { &[-1.0, 1.0] };
+    let keep = if style.left_hand() { -1.0 } else { 1.0 };
     for &s in sides {
         // On a two-way street each kerb's mast arm carries a single head facing that kerb's
         // approaching traffic, avoiding blank opposite-facing boxes side by side on one arm.
         let face = match facing {
             Some(true) => yaw(-axis),
             Some(false) => yaw(axis),
-            None if s > 0.0 => yaw(axis),
-            None => yaw(-axis),
+            None if s * keep > 0.0 => yaw(-axis),
+            None => yaw(axis),
         };
         let p = at + n * s * (street.half + 0.6);
         pieces.push(Piece::Signal {
@@ -984,7 +985,20 @@ fn signal_head(
     } else {
         Vec3::new(0.25, 1.0, 0.35)
     };
-    out.entry(housing).or_default().cuboid(centre, size, rot);
+    if housing == NA_HEAD {
+        // Split North American yellow housings so the rear half (-dir) reads as a matte dark
+        // backplate rather than a solid yellow slab when viewed from behind.
+        let half_depth = size.x * 0.5;
+        let front_size = Vec3::new(half_depth, size.y, size.z);
+        out.entry(housing)
+            .or_default()
+            .cuboid(centre + dir * (half_depth * 0.5), front_size, rot);
+        out.entry(HEAD)
+            .or_default()
+            .cuboid(centre - dir * (half_depth * 0.5), front_size, rot);
+    } else {
+        out.entry(housing).or_default().cuboid(centre, size, rot);
+    }
     let green = signal_is_green(at, face);
     let lamps = [
         if green { UNLIT_RED } else { RED },
@@ -1645,5 +1659,64 @@ mod tests {
             Style(2),
         );
         assert_eq!(ow_pieces.len(), 1);
+    }
+
+    #[test]
+    fn signal_street_without_facing_aims_at_approaching_traffic_and_na_head_has_dark_back() {
+        let two_way = Street {
+            a: DVec2::new(-50.0, 0.0),
+            b: DVec2::new(50.0, 0.0),
+            half: 4.0,
+            kerbs: kerbs(8.0, Sides::default(), true, Style::default()),
+            one_way: false,
+        };
+        let mut rh = Vec::new();
+        signal_street(&mut rh, &Flat, &two_way, DVec2::ZERO, None, false, Style(2));
+        assert_eq!(rh.len(), 2);
+        for piece in &rh {
+            if let Piece::Signal { at, faces, .. } = piece {
+                // On right-hand drive along +X, south kerb (+Z) serves eastbound traffic so faces -X.
+                let expected_x = if at.z > 0.0 { -1.0 } else { 1.0 };
+                assert_eq!(faces.len(), 1);
+                assert!(
+                    (faces[0].cos() - expected_x).abs() < 1e-4,
+                    "{at:?} {faces:?}"
+                );
+            }
+        }
+        let mut lh = Vec::new();
+        signal_street(&mut lh, &Flat, &two_way, DVec2::ZERO, None, false, Style(1));
+        assert_eq!(lh.len(), 2);
+        for piece in &lh {
+            if let Piece::Signal { at, faces, .. } = piece {
+                // On left-hand drive along +X, north kerb (-Z) serves eastbound traffic so faces -X.
+                let expected_x = if at.z < 0.0 { -1.0 } else { 1.0 };
+                assert_eq!(faces.len(), 1);
+                assert!(
+                    (faces[0].cos() - expected_x).abs() < 1e-4,
+                    "{at:?} {faces:?}"
+                );
+            }
+        }
+
+        let mut out = HashMap::new();
+        signal_head(
+            &mut out,
+            Vec3::ZERO,
+            5.5,
+            (0.0, 0.0),
+            (0, 1, 0.0),
+            (false, NA_HEAD),
+        );
+        assert!(out.contains_key(&NA_HEAD));
+        assert!(out.contains_key(&HEAD));
+        let front_x = out[&NA_HEAD].positions().iter().map(|p| p[0]).sum::<f32>()
+            / out[&NA_HEAD].positions().len() as f32;
+        let back_x = out[&HEAD].positions().iter().map(|p| p[0]).sum::<f32>()
+            / out[&HEAD].positions().len() as f32;
+        assert!(
+            front_x > back_x,
+            "front {front_x} must sit ahead of dark rear {back_x}"
+        );
     }
 }

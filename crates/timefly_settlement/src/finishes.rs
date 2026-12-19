@@ -63,7 +63,7 @@ impl Finish {
             FireStation => Self::CivicBrick,
             FuelStation | Hospital => Self::Marble,
             Mausoleum | Helipad | PoliceStation | WaterTower => Self::Granite,
-            ParkHouse => Self::Lime,
+            ParkHouse => Self::Granite,
             Factory => Self::FactoryBrick,
             Silo | Maya | Aztec | BallCourt | RoundChurch => Self::Lime,
             Bagan | Basilica | Aqueduct | Byzantine | RockChurch => Self::Brick,
