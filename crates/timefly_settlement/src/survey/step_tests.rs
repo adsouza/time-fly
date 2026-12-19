@@ -242,11 +242,11 @@ fn mapped_outlines_points_and_works_are_projected_in_batches() {
             .iter()
             .any(|s| s.form == 11 && s.base == 3. && s.roof_shape == 3)
     );
-    // Monuments without a roof shape get a spire or a gable.
+    // Monuments without a roof shape get a flat pedestal cap or a gable.
     assert!(
         solids
             .iter()
-            .any(|s| s.form == 3 && s.point && s.roof_shape == 4)
+            .any(|s| s.form == 3 && s.point && s.roof_shape == 0)
     );
     assert!(
         solids

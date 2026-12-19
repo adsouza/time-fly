@@ -78,7 +78,7 @@ impl Row {
             12 => 8.,
             1 => 2.,
             2 => 3.,
-            3 => 6.,
+            3 => 3.4,
             4 => 17.,
             5 => 12.,
             6 => 8.,
@@ -1051,11 +1051,11 @@ impl<'a> Batch<'a> {
         } = outline;
         let (form, point) = (site.form, site.point);
         let family = self.family;
-        let material = if form == 6 {
+        let material = if matches!(form, 3 | 6) {
             family.material(timefly_core::settlement::layout::MATERIAL_STONE)
         } else if form == 5 {
             family.material(timefly_core::settlement::layout::MATERIAL_BAKED_BRICK)
-        } else if matches!(form, 3 | 4) {
+        } else if form == 4 {
             family.material(timefly_core::settlement::layout::MATERIAL_MONUMENT)
         } else {
             // The layout materials and the monument, not the early towers' dressed stone (a
@@ -1077,7 +1077,12 @@ impl<'a> Batch<'a> {
         } else {
             flat.iter().map(|&p| sample(p)).fold(base, f32::min) - 0.35
         };
-        let roof = tinted(material.roof.palette(), material.roof_tint);
+        let wall = wall_colour(form, site.inactive, self.year, material);
+        let roof = if point && form == 3 {
+            wall
+        } else {
+            tinted(material.roof.palette(), material.roof_tint)
+        };
         if !point {
             survey.painted_blocks.insert_outline(&rings[0]);
             let raster = Arc::make_mut(&mut survey.roofs);
@@ -1097,7 +1102,7 @@ impl<'a> Batch<'a> {
             roof_shape: roof_shape(row.roof_shape, point, form, self.style),
             roof_rise: roof_rise.min((top - row.min_height) * 0.9),
             facade: survey_facade(row, form, self.age, top, material.wall),
-            wall: wall_colour(form, site.inactive, self.year, material),
+            wall,
             roof,
         }
     }
@@ -1106,7 +1111,7 @@ impl<'a> Batch<'a> {
 /// Half the width and length of a point's square: measured, a factory's, or by form.
 fn point_half_extents(row: &Row, form: u8, factory_point: bool) -> (f64, f64) {
     let half = match form {
-        3 => 1.5,
+        3 => 0.65,
         4 => 3.,
         5 => 6.,
         6 => 10.,
@@ -1140,7 +1145,8 @@ fn roof_shape(shape: u8, point: bool, form: u8, style: timefly_core::settlement:
     use timefly_core::settlement::Style;
     match (shape, point, form) {
         (0, _, 9..=12 | 16) => 2,
-        (0, true, 3..=4) => 4,
+        (0, true, 3) => 0,
+        (0, true, 4) => 4,
         (0, true, 5) => 2,
         (0, _, 0) if matches!(style, Style::Medieval | Style::Colonial) => 2,
         (shape, _, _) => shape,
@@ -1269,7 +1275,7 @@ impl Solid {
             .collect();
         let centre = flat.iter().copied().sum::<Vec2>() / flat.len() as f32;
         let taper = if self.point && self.form == 3 {
-            0.22
+            0.72
         } else {
             1.
         };
@@ -1673,6 +1679,9 @@ mod tests {
         };
         for x in [-2.9, 2.9] {
             assert!(hit(3, Vec3::new(x, 5., 0.)));
+            assert!(hit(3, Vec3::new(x, 8., 0.)));
+        }
+        for x in [-4.2, 4.2] {
             assert!(!hit(3, Vec3::new(x, 8., 0.)));
         }
         assert!(hit(9, Vec3::new(0., 14., 0.)));
@@ -2154,5 +2163,37 @@ mod tests {
             assert!(deck.facade.is_none());
             assert!(terminal.facade.is_some());
         }
+    }
+
+    #[test]
+    fn unmeasured_point_monuments_render_as_stone_pedestals() {
+        let row = Row {
+            id: 8_378_778_472,
+            start: 1856.5,
+            end: 2027.,
+            lon: 0,
+            lat: 0,
+            polygons: vec![],
+            caps: vec![],
+            height: 0.,
+            min_height: 0.,
+            form: 3,
+            _source: 0,
+            part: 0,
+            width: 0.,
+            length: 0.,
+            roof_shape: 0,
+            roof_height: 0.,
+            inactive: 0,
+            group: 0,
+            style_only: false,
+        };
+        assert!(row.top(3) <= 4.0);
+        let (hx, hz) = point_half_extents(&row, 3, false);
+        assert!(2.0 * hx <= 1.5 && 2.0 * hz <= 1.5);
+        assert_eq!(
+            roof_shape(0, true, 3, timefly_core::settlement::Style::Modern),
+            0
+        );
     }
 }
