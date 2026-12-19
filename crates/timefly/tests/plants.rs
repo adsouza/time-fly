@@ -3,7 +3,7 @@
 //! by the test.
 
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use bevy::asset::AssetPlugin;
 use bevy::math::Vec4;
@@ -100,15 +100,24 @@ fn view(grid: &Arc<RegionGrid>, x: f64, z: f64, agl_m: f64, heading: DVec2) -> P
     }
 }
 
-fn settle(app: &mut App, frames: usize) {
-    for _ in 0..frames {
+const SETTLE_TIMEOUT: Duration = Duration::from_secs(60);
+
+fn settle(app: &mut App) {
+    let deadline = Instant::now() + SETTLE_TIMEOUT;
+    loop {
         app.update();
-        if app.world().resource::<PlantTiles>().settled() {
+        let tiles = app.world().resource::<PlantTiles>();
+        if tiles.settled() {
             return;
         }
-        std::thread::sleep(Duration::from_millis(1));
+        let in_flight = tiles.in_flight();
+        assert!(
+            Instant::now() < deadline,
+            "not settled within {SETTLE_TIMEOUT:?} ({in_flight} in flight, {} placed)",
+            tiles.placed().count()
+        );
+        std::thread::sleep(Duration::from_millis(if in_flight > 0 { 5 } else { 1 }));
     }
-    panic!("not settled within {frames} frames");
 }
 
 /// Placed one tile a frame at most (a placement budget of a nanosecond steps a few cells of the
@@ -245,7 +254,7 @@ fn thinning_keeps_the_densest_forest_within_the_cap() {
     let v = view(&grid, 10.0, 10.0, 5.0, DVec2::X);
     let camera = v.camera_local_m;
     app.insert_resource(v);
-    settle(&mut app, 4_000);
+    settle(&mut app);
     let (drawn, thin) = drawn_trees(&app, camera);
     let tiles = app.world().resource::<PlantTiles>();
     let needed = needed_tiles(SizeClass::Tree, 1_200.0, camera, 300.0, DVec2::X).len();
@@ -293,7 +302,7 @@ fn the_cap_fades_the_farthest_instances() {
     let v = view(&grid, 10.0, 10.0, 5.0, DVec2::X);
     let camera = v.camera_local_m;
     app.insert_resource(v);
-    settle(&mut app, 2_000);
+    settle(&mut app);
     let warnings = app.world().resource::<PlantTiles>().cap_warnings();
     for _ in 0..10 {
         app.update();
@@ -436,7 +445,7 @@ fn the_densest_boulder_field_stays_within_its_cap() {
         let v = view(&grid, 10.0, 10.0, 2.0, DVec2::X);
         let camera = v.camera_local_m;
         app.insert_resource(v);
-        settle(&mut app, 4_000);
+        settle(&mut app);
         let (drawn, look) = drawn_boulders(&app, camera);
         let cap = tier.cap(SizeClass::Boulder);
         let tiles = app.world().resource::<PlantTiles>();
@@ -488,7 +497,7 @@ fn the_boulder_cap_fades_the_farthest() {
     let v = view(&grid, 10.0, 10.0, 2.0, DVec2::X);
     let camera = v.camera_local_m;
     app.insert_resource(v);
-    settle(&mut app, 2_000);
+    settle(&mut app);
     for _ in 0..10 {
         app.update();
     }
@@ -530,7 +539,7 @@ fn an_unplaced_tile_gives_no_obstacles() {
     assert!(tiles.in_flight() > 0, "tiles are being placed");
     assert_eq!(tiles.placed().count(), 0);
     assert!(app.world().resource::<NearObstacles>().0.is_empty());
-    settle(&mut app, 4_000);
+    settle(&mut app);
     app.update();
     let near = app.world().resource::<NearObstacles>().0.clone();
     assert!(near.len() > 10, "{} obstacles", near.len());
@@ -581,7 +590,7 @@ fn both_tiers_limit_visible_shrubs_and_ground_plants() {
         let v = view(&grid, 10.0, 10.0, 2.0, DVec2::X);
         let camera = v.camera_local_m;
         app.insert_resource(v);
-        settle(&mut app, 2000);
+        settle(&mut app);
         for class in [SizeClass::Shrub, SizeClass::Ground] {
             assert!(
                 app.world().resource::<PlantTiles>().cap_reached(class),

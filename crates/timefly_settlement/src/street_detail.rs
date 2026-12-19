@@ -857,8 +857,8 @@ fn signal_model(
         at + Vec3::Y * tall,
         if reach > 0.0 { 0.12 } else { 0.06 },
     );
-    let tip = at + Vec3::Y * (tall - 0.3) + heading(arm) * reach;
     if reach > 0.0 {
+        let tip = at + Vec3::Y * (tall - 0.3) + heading(arm) * reach;
         out.entry(pole_colour)
             .or_default()
             .prism(at + Vec3::Y * (tall - 0.3), tip, 0.07);
@@ -869,58 +869,78 @@ fn signal_model(
     } else {
         HEAD
     };
+    let count = faces.len().max(1);
     for (k, &face) in faces.iter().enumerate() {
-        // Heads hang along the arm (spread out on it), or sit on the post's side.
-        let along = if reach > 0.0 {
-            reach * (0.45 + 0.4 * k as f32 / faces.len().max(1) as f32)
-        } else {
-            0.0
-        };
-        let base = if reach > 0.0 {
-            at + Vec3::Y * (tall - 0.3) + heading(arm) * along
-                - Vec3::Y * if horizontal { 0.3 } else { 0.55 }
-        } else {
-            at + Vec3::Y * (2.6 + 0.0 * k as f32)
-        };
-        let dir = heading(face);
-        let centre = base + dir * 0.15;
-        let rot = turn(face);
-        let size = if horizontal {
-            Vec3::new(0.25, 0.35, 1.1)
-        } else {
-            Vec3::new(0.25, 1.0, 0.35)
-        };
-        out.entry(housing).or_default().cuboid(centre, size, rot);
-        // The lit lamps on the face toward the traffic: red, amber and green, top to bottom
-        // (left to right on a horizontal head); one lit at random would read as noise, so all
-        // three show their lenses.
-        for (i, colour) in [RED, AMBER, GREEN].into_iter().enumerate() {
-            let offset = (1.0 - i as f32) * 0.32;
-            let lamp = centre
-                + dir * 0.14
-                + if horizontal {
-                    rot * Vec3::new(0.0, 0.0, -offset)
-                } else {
-                    Vec3::Y * offset
-                };
-            out.entry(colour)
-                .or_default()
-                .cuboid(lamp, Vec3::new(0.03, 0.2, 0.2), rot);
-        }
+        signal_head(
+            out,
+            at,
+            tall,
+            (arm, reach),
+            (k, count, face),
+            (horizontal, housing),
+        );
     }
     for &face in pedestrian {
-        let dir = heading(face);
-        let centre = at + Vec3::Y * 2.3 + dir * 0.14;
-        let rot = turn(face);
-        out.entry(HEAD)
+        pedestrian_head(out, at, face);
+    }
+}
+
+/// One vehicle signal head and its three lit lenses, hanging along the arm or mounted on the post.
+fn signal_head(
+    out: &mut HashMap<[u8; 3], Builder>,
+    at: Vec3,
+    tall: f32,
+    (arm, reach): (f32, f32),
+    (k, count, face): (usize, usize, f32),
+    (horizontal, housing): (bool, [u8; 3]),
+) {
+    let base = if reach > 0.0 {
+        let along = reach * (0.45 + 0.4 * k as f32 / count as f32);
+        at + Vec3::Y * (tall - 0.3) + heading(arm) * along
+            - Vec3::Y * if horizontal { 0.3 } else { 0.55 }
+    } else {
+        at + Vec3::Y * 2.6
+    };
+    let dir = heading(face);
+    let centre = base + dir * 0.15;
+    let rot = turn(face);
+    let size = if horizontal {
+        Vec3::new(0.25, 0.35, 1.1)
+    } else {
+        Vec3::new(0.25, 1.0, 0.35)
+    };
+    out.entry(housing).or_default().cuboid(centre, size, rot);
+    // The lit lamps on the face toward the traffic: red, amber and green, top to bottom
+    // (left to right on a horizontal head); one lit at random would read as noise, so all
+    // three show their lenses.
+    for (i, colour) in [RED, AMBER, GREEN].into_iter().enumerate() {
+        let offset = (1.0 - i as f32) * 0.32;
+        let lamp = centre
+            + dir * 0.14
+            + if horizontal {
+                rot * Vec3::new(0.0, 0.0, -offset)
+            } else {
+                Vec3::Y * offset
+            };
+        out.entry(colour)
             .or_default()
-            .cuboid(centre, Vec3::new(0.2, 0.55, 0.3), rot);
-        for (i, colour) in [RED, GREEN].into_iter().enumerate() {
-            let lamp = centre + dir * 0.11 + Vec3::Y * (0.12 - 0.24 * i as f32);
-            out.entry(colour)
-                .or_default()
-                .cuboid(lamp, Vec3::new(0.03, 0.18, 0.18), rot);
-        }
+            .cuboid(lamp, Vec3::new(0.03, 0.2, 0.2), rot);
+    }
+}
+
+/// One pedestrian signal head and its red and green lenses on the post.
+fn pedestrian_head(out: &mut HashMap<[u8; 3], Builder>, at: Vec3, face: f32) {
+    let dir = heading(face);
+    let centre = at + Vec3::Y * 2.3 + dir * 0.14;
+    let rot = turn(face);
+    out.entry(HEAD)
+        .or_default()
+        .cuboid(centre, Vec3::new(0.2, 0.55, 0.3), rot);
+    for (i, colour) in [RED, GREEN].into_iter().enumerate() {
+        let lamp = centre + dir * 0.11 + Vec3::Y * (0.12 - 0.24 * i as f32);
+        out.entry(colour)
+            .or_default()
+            .cuboid(lamp, Vec3::new(0.03, 0.18, 0.18), rot);
     }
 }
 
@@ -1216,5 +1236,223 @@ mod tests {
                 .iter()
                 .all(|s| s.0[0].x > -0.5 || s.0[0].z < -0.5 || s.0[0].z > 20.5)
         );
+    }
+
+    #[test]
+    fn lay_strip_covers_cycle_lanes_tracks_shared_lanes_and_missing_sidewalks() {
+        let n = DVec2::new(0.0, 1.0);
+        let seg = (DVec2::ZERO, DVec2::new(60.0, 0.0));
+
+        // Red cycle lane (left, no sidewalk) and shared lane (right, no sidewalk).
+        let mut pieces = Vec::new();
+        let k = Kerbs {
+            sidewalk_m: [0.0, 0.0],
+            cycle: [Cycle::Lane, Cycle::SharedLane],
+            red: true,
+        };
+        lay_strip(&mut pieces, &Flat, seg, [n, n], 4.0, &k, (0.0, 60.0));
+        assert!(
+            pieces
+                .iter()
+                .any(|p| matches!(p, Piece::Paint { colour, .. } if *colour == RED_TRACK))
+        );
+        // Lane line + symbols on both sides.
+        let paint_count = pieces
+            .iter()
+            .filter(|p| matches!(p, Piece::Paint { colour, .. } if *colour == PAINT))
+            .count();
+        assert!(paint_count >= 7, "{paint_count}");
+        assert!(!pieces.iter().any(|p| matches!(p, Piece::Slab { .. })));
+
+        // Non-red cycle lane leaves out red surfacing.
+        let mut plain = Vec::new();
+        let plain_k = Kerbs {
+            sidewalk_m: [0.0, 0.0],
+            cycle: [Cycle::Lane, Cycle::None],
+            red: false,
+        };
+        lay_strip(&mut plain, &Flat, seg, [n, n], 4.0, &plain_k, (0.0, 60.0));
+        assert!(
+            !plain
+                .iter()
+                .any(|p| matches!(p, Piece::Paint { colour, .. } if *colour == RED_TRACK))
+        );
+        assert!(
+            plain
+                .iter()
+                .any(|p| matches!(p, Piece::Paint { colour, .. } if *colour == PAINT))
+        );
+
+        // Raised cycle tracks (dark and red) with sidewalks stepping up behind them.
+        for (red, track_colour) in [(false, TRACK), (true, RED_TRACK)] {
+            let mut pieces = Vec::new();
+            let k = Kerbs {
+                sidewalk_m: [2.0, 0.0],
+                cycle: [Cycle::Track, Cycle::Track],
+                red,
+            };
+            lay_strip(&mut pieces, &Flat, seg, [n, n], 4.0, &k, (0.0, 60.0));
+            let tracks: Vec<_> = pieces
+                .iter()
+                .filter(|p| matches!(p, Piece::Slab { colour, .. } if *colour == track_colour))
+                .collect();
+            assert_eq!(tracks.len(), 2);
+            let walks: Vec<_> = pieces
+                .iter()
+                .filter_map(|p| match p {
+                    Piece::Slab {
+                        colour, rise, edge, ..
+                    } if *colour == SIDEWALK => Some((*rise, edge[0].z.abs())),
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(walks.len(), 1);
+            // Sidewalk sits outside the cycle track and steps up by KERB_M - 0.08.
+            assert!((walks[0].0 - (KERB_M as f32 - 0.08)).abs() < 1e-6);
+            assert!((walks[0].1 - (4.0 + CYCLE_TRACK_M as f32)).abs() < 1e-5);
+        }
+    }
+
+    #[test]
+    fn signal_street_places_poles_for_every_facing_and_mounting() {
+        let street = Street {
+            a: DVec2::new(-50.0, 0.0),
+            b: DVec2::new(50.0, 0.0),
+            half: 4.0,
+            kerbs: kerbs(8.0, Sides::default(), true, Style::default()),
+            one_way: false,
+        };
+        for (facing, expected_faces, style, pedestrian, want_arm) in [
+            (Some(true), 1, Style(0), false, false),
+            (Some(false), 1, Style(2), true, true),
+            (None, 2, Style(4), true, true),
+        ] {
+            let mut pieces = Vec::new();
+            signal_street(
+                &mut pieces,
+                &Flat,
+                &street,
+                DVec2::ZERO,
+                facing,
+                pedestrian,
+                style,
+            );
+            assert_eq!(pieces.len(), 2);
+            for p in &pieces {
+                let Piece::Signal {
+                    at,
+                    reach,
+                    faces,
+                    pedestrian: ped,
+                    ..
+                } = p
+                else {
+                    panic!("{p:?}");
+                };
+                assert!((at.z.abs() - 4.6).abs() < 1e-5, "{at}");
+                assert_eq!(faces.len(), expected_faces);
+                assert_eq!(*reach > 0.0, want_arm);
+                assert_eq!(!ped.is_empty(), pedestrian);
+            }
+        }
+    }
+
+    #[test]
+    fn model_builds_signals_bus_stops_and_flat_slabs() {
+        // Signals: Posts (reach 0), MastArms (arm + NA_HEAD), Horizontal (arm + horizontal head).
+        let post = Piece::Signal {
+            at: Vec3::ZERO,
+            arm: 0.0,
+            reach: 0.0,
+            faces: vec![0.0],
+            pedestrian: vec![1.5],
+            style: Style(0),
+        };
+        let post_m = model(&[post], DVec2::ZERO);
+        for c in [POLE, HEAD, RED, AMBER, GREEN] {
+            assert!(!post_m[&c].is_empty(), "{c:?}");
+        }
+        assert!(!post_m.contains_key(&MAST_POLE));
+        assert!(!post_m.contains_key(&NA_HEAD));
+
+        let mast = Piece::Signal {
+            at: Vec3::new(10.0, 0.0, 0.0),
+            arm: 0.5,
+            reach: 4.5,
+            faces: vec![0.0, 1.5],
+            pedestrian: Vec::new(),
+            style: Style(2),
+        };
+        let mast_m = model(&[mast], DVec2::ZERO);
+        for c in [MAST_POLE, NA_HEAD, RED, AMBER, GREEN] {
+            assert!(!mast_m[&c].is_empty(), "{c:?}");
+        }
+
+        let horiz = Piece::Signal {
+            at: Vec3::new(20.0, 0.0, 0.0),
+            arm: 1.0,
+            reach: 4.0,
+            faces: vec![0.0],
+            pedestrian: vec![0.5],
+            style: Style(4),
+        };
+        let horiz_m = model(&[horiz], DVec2::ZERO);
+        for c in [POLE, HEAD, RED, AMBER, GREEN] {
+            assert!(!horiz_m[&c].is_empty(), "{c:?}");
+        }
+
+        // Bus stops: pole-only, shelter without bench, shelter with bench.
+        let pole_stop = model(
+            &[Piece::BusStop {
+                at: Vec3::ZERO,
+                facing: 0.0,
+                shelter: false,
+                bench: false,
+            }],
+            DVec2::ZERO,
+        );
+        for c in [SHELTER_FRAME, SIGN, SIGN_FACE] {
+            assert!(!pole_stop[&c].is_empty(), "{c:?}");
+        }
+        assert!(!pole_stop.contains_key(&GLASS));
+        assert!(!pole_stop.contains_key(&BENCH));
+
+        let shelter_only = model(
+            &[Piece::BusStop {
+                at: Vec3::ZERO,
+                facing: 0.0,
+                shelter: true,
+                bench: false,
+            }],
+            DVec2::ZERO,
+        );
+        assert!(!shelter_only[&GLASS].is_empty());
+        assert!(!shelter_only.contains_key(&BENCH));
+
+        let shelter_bench = model(
+            &[Piece::BusStop {
+                at: Vec3::ZERO,
+                facing: 0.0,
+                shelter: true,
+                bench: true,
+            }],
+            DVec2::ZERO,
+        );
+        assert!(!shelter_bench[&GLASS].is_empty());
+        assert!(!shelter_bench[&BENCH].is_empty());
+
+        // Slab with no back drop (`back <= 0.02`, e.g. a cycle track) builds top + kerb only.
+        let track = model(
+            &[Piece::Slab {
+                edge: [Vec3::ZERO, Vec3::new(10.0, 0.0, 0.0)],
+                rise: 0.08,
+                outer: [Vec3::new(0.0, 0.08, 1.5), Vec3::new(10.0, 0.08, 1.5)],
+                back: 0.0,
+                colour: TRACK,
+            }],
+            DVec2::ZERO,
+        );
+        assert!(!track[&TRACK].is_empty());
+        assert!(!track[&KERB].is_empty());
     }
 }
