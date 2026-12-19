@@ -1,4 +1,5 @@
-# Linux x86-64 test packages: full and slim .deb and Flatpak variants from one optimized build.
+# Linux x86-64 test packages: slim .deb and Flatpak variants by default from one optimized build;
+# full offline variants are opt-in via the `full` workflow_dispatch input.
 # Manual (workflow_dispatch) or on v* tags only, to save CI minutes. No secrets.
 #
 # Jobs: the `test` matrix runs in parallel with `build` (optimized binary: `dist`
@@ -12,6 +13,11 @@ name: linux-package
 
 on:
   workflow_dispatch:
+    inputs:
+      full:
+        description: Also build full offline .deb and Flatpak packages
+        type: boolean
+        default: false
   push:
     tags: ["v*"]
 
@@ -289,16 +295,28 @@ jobs:
           desktop-file-validate staged/share/applications/io.github.adsouza.TimeFly.desktop
           appstreamcli validate --no-net staged/share/metainfo/io.github.adsouza.TimeFly.metainfo.xml
 
-      - name: Build full and slim .deb packages
+      - name: Build .deb packages
+        env:
+          INCLUDE_FULL: ${{ inputs.full == true }}
+          VERSION: ${{ steps.meta.outputs.version }}
         run: |
-          packaging/linux/build-deb.sh staged "${{ steps.meta.outputs.version }}" dist
           packaging/linux/stage-slim.sh staged staged-slim
-          packaging/linux/build-deb.sh staged-slim "${{ steps.meta.outputs.version }}~slim" dist
-          du -sh staged staged-slim dist/*.deb
+          if [[ "$INCLUDE_FULL" != true ]]; then
+            rm -rf staged
+          fi
+          packaging/linux/build-deb.sh staged-slim "${VERSION}~slim" dist
           # Tarred so the Flatpak job keeps file modes (artifacts do not).
-          tar -C staged -czf dist/staged.tar.gz .
+          tar -C staged-slim -czf dist/staged-slim.tar.gz .
+          if [[ "$INCLUDE_FULL" == true ]]; then
+            packaging/linux/build-deb.sh staged "$VERSION" dist
+            tar -C staged -czf dist/staged.tar.gz .
+            du -sh staged staged-slim dist/*.deb
+          else
+            du -sh staged-slim dist/*.deb
+          fi
 
-      - uses: actions/upload-artifact@v7
+      - if: inputs.full == true
+        uses: actions/upload-artifact@v7
         with:
           name: time-fly_${{ steps.meta.outputs.version }}_amd64.deb
           path: dist/time-fly_${{ steps.meta.outputs.version }}_amd64.deb
@@ -315,6 +333,15 @@ jobs:
           compression-level: 0
 
       - uses: actions/upload-artifact@v7
+        with:
+          name: staged-tree-slim
+          path: dist/staged-slim.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+      - if: inputs.full == true
+        uses: actions/upload-artifact@v7
         with:
           name: staged-tree
           path: dist/staged.tar.gz
@@ -339,7 +366,7 @@ jobs:
     needs: [build, test]
     strategy:
       matrix:
-        suffix: ["", "-slim"]
+        suffix: ${{ fromJSON(inputs.full == true && '["", "-slim"]' || '["-slim"]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     # The image matches the manifest's runtime branch and ships org.freedesktop.Platform and
@@ -356,19 +383,18 @@ jobs:
 
       - uses: actions/download-artifact@v8
         with:
-          name: staged-tree
+          name: staged-tree${{ matrix.suffix }}
           path: dist
 
       - name: Unpack staged tree
+        env:
+          SUFFIX: ${{ matrix.suffix }}
         run: |
-          mkdir staged-full
-          tar -C staged-full -xzf dist/staged.tar.gz
-          if [[ '${{ matrix.suffix }}' == '-slim' ]]; then
-            packaging/linux/stage-slim.sh staged-full packaging/flatpak/staged
+          mkdir -p packaging/flatpak/staged
+          tar -C packaging/flatpak/staged -xzf "dist/staged${SUFFIX}.tar.gz"
+          if [[ "$SUFFIX" == '-slim' ]]; then
             # Only the slim sandbox needs network access.
             sed -i '/^finish-args:$/a\  - --share=network' packaging/flatpak/io.github.adsouza.TimeFly.yml
-          else
-            mv staged-full packaging/flatpak/staged
           fi
           ls -l packaging/flatpak/staged/bin packaging/flatpak/staged/lib/time-fly
 
