@@ -122,7 +122,7 @@ impl Inputs {
         &mut self,
         basis: &FrameBasis,
         key: SettlementTileKey,
-        mut place: impl FnMut(Building, bool, bool, f32),
+        mut place: impl FnMut(Building, bool, bool, f32, Option<Building>, Option<Building>),
     ) {
         let Some(frame) = self.modern.last() else {
             return;
@@ -142,8 +142,7 @@ impl Inputs {
                 // A hospital's rooftop helipad stands on it as one of its parts.
                 let pad = (used == Some(BuildingUse::HospitalHelipad))
                     .then(|| building_uses::helipad(&b))
-                    .flatten()
-                    .map(|pad| (pad, b.height_m));
+                    .flatten();
                 // Rooftop cedar water tanks on tall flat-roofed buildings in cities where they
                 // belong (e.g. NYC / US Northeast).
                 let tank = if !is_part && used.is_none() {
@@ -156,17 +155,17 @@ impl Inputs {
                         f64::from(PRESENT_YEAR_CE),
                         seed,
                     )
-                    .map(|t| (t, b.height_m))
                 } else {
                     None
                 };
-                place(b, owns, is_part, f32::from(row.base & !PART) * 0.1);
-                if let Some((pad, roof_m)) = pad {
-                    place(pad, owns, true, roof_m);
-                }
-                if let Some((tank, roof_m)) = tank {
-                    place(tank, owns, true, roof_m);
-                }
+                place(
+                    b,
+                    owns,
+                    is_part,
+                    f32::from(row.base & !PART) * 0.1,
+                    pad,
+                    tank,
+                );
                 // Grounded parts across an edge can also require a seating check.
                 candidates += usize::from(owns || row.base == PART);
                 if candidates == super::super::tiles::BUILDINGS_PER_STEP {
@@ -341,14 +340,14 @@ mod tests {
             .unwrap()
             .modern = Ok(vec![row]).into();
         let mut placed = Vec::new();
-        inputs.step_modern(&basis, key, |b, owns, part, base| {
-            placed.push((b, owns, part, base))
+        inputs.step_modern(&basis, key, |b, owns, part, base, pad, _tank| {
+            placed.push((b, owns, part, base, pad));
         });
-        assert_eq!(placed.len(), 2, "{placed:?}");
-        let (pad, owns, part, base) = placed[1];
-        assert!(owns && part);
-        assert_eq!(base, 30.0);
-        assert_eq!(pad.height_m, 30.0 + building_uses::HELIPAD_DECK_M);
+        assert_eq!(placed.len(), 1, "{placed:?}");
+        let (host, owns, part, base, pad) = placed[0];
+        assert!(owns && !part && base == 0.0);
+        let pad = pad.expect("hospital carries its helipad");
+        assert_eq!(pad.height_m, host.height_m + building_uses::HELIPAD_DECK_M);
         assert_eq!(pad.footprint.half, [0.5 * building_uses::HELIPAD_M; 2]);
     }
 
@@ -378,10 +377,11 @@ mod tests {
                 .modern = Ok(rows).into();
             let mut tanks = 0;
             while inputs.has_modern() {
-                inputs.step_modern(&basis, key, |b, owns, part, base| {
-                    if b.form == Design::RoofWaterTower.form() {
-                        assert!(owns && part);
-                        assert_eq!(base, 30.0);
+                inputs.step_modern(&basis, key, |b, owns, part, base, _pad, tank| {
+                    if let Some(tank) = tank {
+                        assert!(owns && !part && base == 0.0);
+                        assert_eq!(tank.form, Design::RoofWaterTower.form());
+                        assert!(tank.height_m > b.height_m);
                         tanks += 1;
                     }
                 });

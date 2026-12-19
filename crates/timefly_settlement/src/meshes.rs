@@ -187,6 +187,19 @@ pub fn mesh_index(name: &str) -> Option<usize> {
     MESHES.iter().position(|&m| m == name)
 }
 
+/// Fraction of a host building's height where a flat-roofed attachment (water tank, helipad)
+/// seats, or `None` for sloping, stepped, or otherwise unsuitable roof meshes.
+pub(crate) fn rooftop_seat_frac(mesh: u16) -> Option<f32> {
+    match MESHES.get(usize::from(mesh)).copied()? {
+        "low_rise" | "flats" | "small_court" | "lime_terrace" => Some(1.0),
+        "house" => Some(1.0 - PARAPET_HEIGHT),
+        // On a glazed tower the outer shaft stops below the inset mechanical penthouse; corner
+        // attachments rest on the shaft ledge rather than floating level with the penthouse top.
+        "tower" => Some(1.0 - TOWER_CROWN),
+        _ => None,
+    }
+}
+
 /// The sides of a round form (a tent, a hut): an octagon whose faces touch the unit square,
 /// one facing each way along the axes and one along each diagonal.
 const ROUND_SIDES: usize = 8;
