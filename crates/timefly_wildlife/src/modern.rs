@@ -36,6 +36,7 @@ pub fn footprint(s: Animal) -> (f32, f32, f32, f64) {
         Llama => (-0.79, 0.98, 0.34, 0.082),
         SnowLeopard => (-1.18, 0.92, 0.45, 0.1),
         Ostrich => (-0.83, 0.94, 0.49, 0.09),
+        Emu => (-0.70, 0.74, 0.38, 0.08),
         Elephant => (-2.5, 3.5, 1.3, 0.16),
         Giraffe => (-1.8, 2.5, 0.7, 0.13),
         Dragon | Peacock | Roo => (-2., 1., 0.45, 0.075),
@@ -76,7 +77,7 @@ pub fn skin(s: Animal) -> coat::Skin {
     use coat::Skin::*;
     match s {
         // Feathers. The kangaroo takes the cenozoic one's fur.
-        Peacock | Penguin | Ostrich | Dodo | Roo => Smooth,
+        Peacock | Penguin | Ostrich | Emu | Dodo | Roo => Smooth,
         Grizzly | Polar | Gorilla | Orangutan | Llama | Panda | GiantAnteater | SnowLeopard => Shag,
         Giraffe | Zebra | Moose | Tiger | Lion | Leopard => Fur,
         Elephant | Rhino | Tapir | Walrus | Armadillo => Hide,
@@ -95,6 +96,7 @@ fn bare_model(s: Animal) -> Model {
         GiantAnteater => fauna::giant_anteater(),
         Armadillo => fauna::armadillo(),
         Ostrich => fauna::ostrich(),
+        Emu => fauna::emu(),
         Llama => llama::model(),
         Dodo => fauna::dodo(),
         Python | Boa => snakes::model(s == Boa),

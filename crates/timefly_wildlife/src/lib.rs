@@ -804,6 +804,28 @@ mod tests {
         assert!(Size::Body(3.).casts_shadow(1.));
         assert!(!Size::Plant.casts_shadow(1.));
     }
+
+    #[test]
+    fn emu_stands_grounded_shorter_than_ostrich_with_moving_head() {
+        let span = |m: &Model| {
+            m.iter()
+                .filter_map(|(Painted(mesh, ..), _)| {
+                    mesh.attribute(Mesh::ATTRIBUTE_POSITION)?.as_float3()
+                })
+                .flatten()
+                .fold((Vec3::MAX, Vec3::MIN), |(lo, hi), &v| {
+                    (lo.min(v.into()), hi.max(v.into()))
+                })
+        };
+        let emu = modern::model(modern::Animal::Emu);
+        let ostrich = modern::model(modern::Animal::Ostrich);
+        let (lo, hi) = span(&emu);
+        let (_, ostrich_hi) = span(&ostrich);
+        assert!(lo.y.abs() < 0.03, "emu lowest {lo}");
+        assert!((1.6..2.0).contains(&hi.y), "emu height {hi}");
+        assert!(hi.y < ostrich_hi.y, "emu {hi} vs ostrich {ostrich_hi}");
+        assert!(emu.iter().any(|(_, m)| matches!(m, Motion::Head(..))));
+    }
     #[test]
     fn skull_has_paired_teeth_and_fits_the_skeleton_footprint() {
         let mut b = Builder::default();
@@ -910,6 +932,7 @@ mod tests {
         for name in [
             "modern_Penguin",
             "modern_Ostrich",
+            "modern_Emu",
             "dino_skeleton",
             "cenozoic_TerrorBird",
         ] {
