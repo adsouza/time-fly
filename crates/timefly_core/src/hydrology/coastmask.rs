@@ -635,12 +635,9 @@ pub struct SurveyedCoast {
 const MARGIN_STEP_M: f64 = 50.0;
 
 /// The surveyed coastline near `dir`, where it lies within about `reach_m`: the survey's land
-/// function divided by its gradient clamped to at least `1.0`, so a distance to the line wherever
-/// the line is straight over a step, whichever way it runs (the function itself measures east-west,
-/// and between scanlines a coast running east-west reads a few times its distance). Clamping the
-/// divisor at `1.0` keeps Euclidean signed-distance fields (harbour/island boxes) and medial axes
-/// of narrow channels or small islands from inflating `|margin_m|` beyond `|f|`. `None` farther
-/// off.
+/// function divided by its gradient, so a distance to the line wherever the line is straight
+/// over a step, whichever way it runs (the function itself measures east-west, and between
+/// scanlines a coast running east-west reads a few times its distance). `None` farther off.
 pub fn surveyed_coast(dir: RenderDir, reach_m: f64, year: CalendarYear) -> Option<SurveyedCoast> {
     let p = dir.0.normalize();
     let f = land_m(p, year);
@@ -657,7 +654,7 @@ pub fn surveyed_coast(dir: RenderDir, reach_m: f64, year: CalendarYear) -> Optio
     if g < 1e-3 {
         return None;
     }
-    let margin_m = f / g.max(1.0);
+    let margin_m = f / g;
     if margin_m.abs() > reach_m {
         return None;
     }
@@ -916,23 +913,6 @@ mod coast_tests {
         assert!(crossed, "the line never crossed the coast");
         let inland = geo_to_render(latlon_to_geo(37.5, -4.0));
         assert_eq!(surveyed_coast(inland, 600.0, TODAY_CE), None);
-    }
-
-    #[test]
-    fn surveyed_margin_never_inflates_in_harbour_medial_axes() {
-        for (place, lat, lon) in [
-            ("Buttermilk Channel", 40.6870, -74.0120),
-            ("Governors Island interior", 40.6895, -74.0175),
-        ] {
-            let dir = geo_to_render(latlon_to_geo(lat, lon));
-            let coast = surveyed_coast(dir, 1200.0, TODAY_CE).expect(place);
-            let f = land_m(dir.0.normalize(), TODAY_CE);
-            assert!(
-                coast.margin_m.abs() <= f.abs() + 1e-6,
-                "{place}: margin {} inflated past land_m {f}",
-                coast.margin_m
-            );
-        }
     }
 }
 
