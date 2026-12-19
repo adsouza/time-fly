@@ -66,180 +66,226 @@ fn pick(draw: f64, p_church: f64, p_mosque: f64, p_temple: f64) -> Faith {
     }
 }
 
-/// Picks the faith of a generated place of worship at `(lat, lon)` in calendar `year`
-/// using `seed`.
-pub fn faith_at(lat: f64, lon: f64, year: f64, seed: u32) -> Faith {
-    let draw = seed_unit_at(seed, STREAM_FAITH, 0);
-    let regions = Regions::shipped();
-    let geo = latlon_to_geo(lat, lon);
-    let has = |ids: &[&str]| in_any(regions, geo, ids);
+/// Whether `(lat, lon)` lies inside the inclusive latitude/longitude box.
+fn in_box(lat: f64, lon: f64, lat_r: [f64; 2], lon_r: [f64; 2]) -> bool {
+    (lat_r[0]..=lat_r[1]).contains(&lat) && (lon_r[0]..=lon_r[1]).contains(&lon)
+}
 
-    // Israel / Palestine: distinct mix before and after 1948.
-    if (29.5..=33.4).contains(&lat) && (34.2..=35.9).contains(&lon) {
-        return if year >= 1948.0 {
-            pick(draw, 0.15, 0.25, 0.0)
-        } else {
-            pick(draw, 0.20, 0.60, 0.0)
-        };
-    }
+/// Share triple `[church, mosque, temple]` for Western regions with a given synagogue share.
+fn western_mix(syn: f64, year: f64) -> [f64; 3] {
+    let mosque = if year >= 1965.0 { 0.07 } else { 0.01 };
+    let temple = if year >= 1970.0 { 0.04 } else { 0.0 };
+    [1.0 - syn - mosque - temple, mosque, temple]
+}
 
-    // Bali: predominantly Hindu temples inside Indonesia.
-    if (-8.9..=-8.0).contains(&lat) && (114.4..=115.8).contains(&lon) {
-        return pick(draw, 0.05, 0.10, 0.85);
-    }
-
+/// Faith shares for Muslim-majority regions, if `(lat, lon)` falls inside one.
+fn muslim_majority_mix(
+    lat: f64,
+    lon: f64,
+    year: f64,
+    regions: &Regions,
+    geo: crate::geo::GeoDir,
+) -> Option<[f64; 3]> {
     // Bangladesh, Malaysia, Turkey/Bosphorus and Pakistan (coastal polygons leave gaps such as
     // Istanbul, and `indus-valley` overlaps Delhi).
-    let bangladesh = (20.5..=26.7).contains(&lat) && (88.0..=92.7).contains(&lon);
-    let malaysia = (1.0..=7.0).contains(&lat) && (99.5..=119.0).contains(&lon);
-    let turkey = (36.0..=42.2).contains(&lat) && (26.0..=44.8).contains(&lon);
-    let pakistan =
-        (23.5..=37.0).contains(&lat) && (60.5..=74.8).contains(&lon) && !(lat < 29.5 && lon > 71.0);
-
-    // Muslim-majority regions.
-    if bangladesh
+    let bangladesh = in_box(lat, lon, [20.5, 26.7], [88.0, 92.7]);
+    let malaysia = in_box(lat, lon, [1.0, 7.0], [99.5, 119.0]);
+    let turkey = in_box(lat, lon, [36.0, 42.2], [26.0, 44.8]);
+    let pakistan = in_box(lat, lon, [23.5, 37.0], [60.5, 74.8]) && !(lat < 29.5 && lon > 71.0);
+    let in_muslim_region = bangladesh
         || malaysia
         || turkey
         || pakistan
-        || has(&[
-            "arabia",
-            "maghreb",
-            "egypt",
-            "levant",
-            "mesopotamia",
-            "persia",
-            "anatolia",
-            "central-asia",
-            "transoxiana",
-            "kazakhstan",
-            "sahel",
-            "western-sahel",
-            "swahili-coast",
-            "indonesia",
-            "java",
-        ])
-    {
-        let syn = if year < 1955.0
-            && (turkey || has(&["levant", "maghreb", "mesopotamia", "persia", "anatolia"]))
-        {
-            0.05
-        } else {
-            0.0
-        };
-        let church = if turkey || malaysia || has(&["levant", "egypt", "anatolia", "indonesia"]) {
-            0.08
-        } else {
-            0.03
-        };
-        let temple = if bangladesh || malaysia || has(&["indonesia", "java"]) {
-            0.04
-        } else {
-            0.0
-        };
-        let mosque = (1.0_f64 - church - temple - syn).max(0.0);
-        return pick(draw, church, mosque, temple);
+        || in_any(
+            regions,
+            geo,
+            &[
+                "arabia",
+                "maghreb",
+                "egypt",
+                "levant",
+                "mesopotamia",
+                "persia",
+                "anatolia",
+                "central-asia",
+                "transoxiana",
+                "kazakhstan",
+                "sahel",
+                "western-sahel",
+                "swahili-coast",
+                "indonesia",
+                "java",
+            ],
+        );
+    if !in_muslim_region {
+        return None;
     }
+    let syn = if year < 1955.0
+        && (turkey
+            || in_any(
+                regions,
+                geo,
+                &["levant", "maghreb", "mesopotamia", "persia", "anatolia"],
+            )) {
+        0.05
+    } else {
+        0.0
+    };
+    let church = if turkey
+        || malaysia
+        || in_any(regions, geo, &["levant", "egypt", "anatolia", "indonesia"])
+    {
+        0.08
+    } else {
+        0.03
+    };
+    let temple = if bangladesh || malaysia || in_any(regions, geo, &["indonesia", "java"]) {
+        0.04
+    } else {
+        0.0
+    };
+    let mosque = (1.0_f64 - church - temple - syn).max(0.0);
+    Some([church, mosque, temple])
+}
 
+/// Faith shares for South, East and Southeast Asia, if `(lat, lon)` falls inside one.
+fn asia_pacific_mix(
+    lat: f64,
+    lon: f64,
+    year: f64,
+    regions: &Regions,
+    geo: crate::geo::GeoDir,
+) -> Option<[f64; 3]> {
     // India & Sri Lanka (excluding Pakistan/Bangladesh handled above), including coasts like
     // Chennai and Mumbai where the inland polygons leave gaps.
-    if ((6.0..=35.5).contains(&lat) && (68.0..=89.0).contains(&lon))
-        || has(&["india", "south-india", "sri-lanka"])
+    if in_box(lat, lon, [6.0, 35.5], [68.0, 89.0])
+        || in_any(regions, geo, &["india", "south-india", "sri-lanka"])
     {
-        return pick(draw, 0.07, 0.18, 0.75);
+        return Some([0.07, 0.18, 0.75]);
     }
-
-    // Philippines.
-    if has(&["philippines"]) {
-        return if lat < 9.5 {
-            pick(draw, 0.65, 0.35, 0.0)
+    if in_any(regions, geo, &["philippines"]) {
+        return Some(if lat < 9.5 {
+            [0.65, 0.35, 0.0]
         } else {
-            pick(draw, 0.90, 0.08, 0.02)
-        };
+            [0.90, 0.08, 0.02]
+        });
     }
-
-    // East & mainland Southeast Asia.
-    if has(&[
-        "china",
-        "japan-and-korea",
-        "korea",
-        "taiwan",
-        "vietnam",
-        "thailand",
-        "myanmar",
-        "laos",
-        "southeast-asia",
-    ]) {
-        if has(&["korea"]) && year >= 1950.0 {
-            return pick(draw, 0.35, 0.01, 0.64);
-        }
-        let mosque = if has(&["china"]) && lon < 106.0 {
-            0.08
-        } else if has(&["thailand", "myanmar", "southeast-asia"]) {
-            0.05
-        } else {
-            0.01
-        };
-        let church = if has(&["vietnam", "china", "japan-and-korea"]) {
-            0.10
-        } else {
-            0.06
-        };
-        return pick(draw, church, mosque, 1.0 - church - mosque);
+    if !in_any(
+        regions,
+        geo,
+        &[
+            "china",
+            "japan-and-korea",
+            "korea",
+            "taiwan",
+            "vietnam",
+            "thailand",
+            "myanmar",
+            "laos",
+            "southeast-asia",
+        ],
+    ) {
+        return None;
     }
+    if in_any(regions, geo, &["korea"]) && year >= 1950.0 {
+        return Some([0.35, 0.01, 0.64]);
+    }
+    let mosque = if in_any(regions, geo, &["china"]) && lon < 106.0 {
+        0.08
+    } else if in_any(regions, geo, &["thailand", "myanmar", "southeast-asia"]) {
+        0.05
+    } else {
+        0.01
+    };
+    let church = if in_any(regions, geo, &["vietnam", "china", "japan-and-korea"]) {
+        0.10
+    } else {
+        0.06
+    };
+    Some([church, mosque, 1.0 - church - mosque])
+}
 
+/// Faith shares for Europe, Africa (non-Sahel), the Americas and Oceania.
+fn western_and_europe_mix(
+    lat: f64,
+    lon: f64,
+    year: f64,
+    regions: &Regions,
+    geo: crate::geo::GeoDir,
+) -> Option<[f64; 3]> {
     // Balkans, West Africa, East Africa: Christian majority with substantial Muslim minority.
-    if has(&["balkans", "west-africa", "east-africa"]) {
-        return pick(draw, 0.72, 0.25, 0.0);
+    if in_any(regions, geo, &["balkans", "west-africa", "east-africa"]) {
+        return Some([0.72, 0.25, 0.0]);
     }
-
     // Eastern & Central Europe / Russia: large historic Jewish share before 1945.
-    if has(&["poland-lithuania", "central-europe", "hungary", "rus"]) {
+    if in_any(
+        regions,
+        geo,
+        &["poland-lithuania", "central-europe", "hungary", "rus"],
+    ) {
         let syn = if year < 1945.0 { 0.12 } else { 0.02 };
-        let mosque = if has(&["rus"]) {
+        let mosque = if in_any(regions, geo, &["rus"]) {
             0.06
         } else if year >= 1965.0 {
             0.04
         } else {
             0.01
         };
-        return pick(draw, 1.0 - syn - mosque, mosque, 0.0);
+        return Some([1.0 - syn - mosque, mosque, 0.0]);
     }
-
     // US Northeast corridor (higher Jewish share).
-    let us_ne = (39.5..=43.0).contains(&lat) && (-76.0..=-70.5).contains(&lon);
-    if us_ne {
-        let syn = 0.12;
-        let mosque = if year >= 1965.0 { 0.07 } else { 0.01 };
-        let temple = if year >= 1970.0 { 0.04 } else { 0.0 };
-        return pick(draw, 1.0 - syn - mosque - temple, mosque, temple);
+    if in_box(lat, lon, [39.5, 43.0], [-76.0, -70.5]) {
+        return Some(western_mix(0.12, year));
     }
-
     // North America, Western Europe, Australia, New Zealand.
-    if ((24.0..=60.0).contains(&lat) && (-135.0..=-52.0).contains(&lon))
-        || has(&[
-            "north-america",
-            "france",
-            "england",
-            "great-britain",
-            "scotland",
-            "netherlands",
-            "australia",
-            "new-zealand",
-        ])
+    if in_box(lat, lon, [24.0, 60.0], [-135.0, -52.0])
+        || in_any(
+            regions,
+            geo,
+            &[
+                "north-america",
+                "france",
+                "england",
+                "great-britain",
+                "scotland",
+                "netherlands",
+                "australia",
+                "new-zealand",
+            ],
+        )
     {
-        let syn = 0.07;
-        let mosque = if year >= 1965.0 { 0.07 } else { 0.01 };
-        let temple = if year >= 1970.0 { 0.04 } else { 0.0 };
-        return pick(draw, 1.0 - syn - mosque - temple, mosque, temple);
+        return Some(western_mix(0.07, year));
     }
-
     // Southern Cone (Argentina/Uruguay): noticeable Jewish community.
-    if has(&["southern-cone"]) {
-        return pick(draw, 0.90, 0.02, 0.01);
+    if in_any(regions, geo, &["southern-cone"]) {
+        return Some([0.90, 0.02, 0.01]);
     }
+    None
+}
 
-    // Default: predominantly church with small synagogue minority.
-    pick(draw, 0.92, 0.03, 0.02)
+/// Picks the faith of a generated place of worship at `(lat, lon)` in calendar `year`
+/// using `seed`.
+pub fn faith_at(lat: f64, lon: f64, year: f64, seed: u32) -> Faith {
+    let draw = seed_unit_at(seed, STREAM_FAITH, 0);
+    // Israel / Palestine: distinct mix before and after 1948.
+    let [p_church, p_mosque, p_temple] = if in_box(lat, lon, [29.5, 33.4], [34.2, 35.9]) {
+        if year >= 1948.0 {
+            [0.15, 0.25, 0.0]
+        } else {
+            [0.20, 0.60, 0.0]
+        }
+    // Bali: predominantly Hindu temples inside Indonesia.
+    } else if in_box(lat, lon, [-8.9, -8.0], [114.4, 115.8]) {
+        [0.05, 0.10, 0.85]
+    } else {
+        let regions = Regions::shipped();
+        let geo = latlon_to_geo(lat, lon);
+        muslim_majority_mix(lat, lon, year, regions, geo)
+            .or_else(|| asia_pacific_mix(lat, lon, year, regions, geo))
+            .or_else(|| western_and_europe_mix(lat, lon, year, regions, geo))
+            .unwrap_or([0.92, 0.03, 0.02])
+    };
+    pick(draw, p_church, p_mosque, p_temple)
 }
 
 #[cfg(test)]
