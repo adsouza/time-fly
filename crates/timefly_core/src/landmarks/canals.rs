@@ -446,6 +446,26 @@ pub fn grade_pieces(f: &mut Field, pieces: &[Piece]) {
 
 /// Grade surface channels at their mapped width and characteristic flow speed.
 pub fn grade_channels(f: &mut Field, pieces: &[Piece], speed: f64, update_water_fade: bool) {
+    grade_channels_with(f, pieces, speed, update_water_fade, false);
+}
+
+/// Grade surface channels, skipping unlevelled channels whose course never touches water.
+pub fn grade_connected_channels(
+    f: &mut Field,
+    pieces: &[Piece],
+    speed: f64,
+    update_water_fade: bool,
+) {
+    grade_channels_with(f, pieces, speed, update_water_fade, true);
+}
+
+fn grade_channels_with(
+    f: &mut Field,
+    pieces: &[Piece],
+    speed: f64,
+    update_water_fade: bool,
+    require_water_touch: bool,
+) {
     let step = f.spacing_m();
     if step > MAX_STEP_M || pieces.is_empty() {
         return;
@@ -461,7 +481,7 @@ pub fn grade_channels(f: &mut Field, pieces: &[Piece], speed: f64, update_water_
         .iter()
         .filter(|p| p.look.state == State::Water && !p.look.painted)
     {
-        grader.claim_piece(piece, &mut claims);
+        grader.claim_piece(piece, &mut claims, require_water_touch);
     }
     // Each texel's write reads and writes only that texel, so any order makes the same field.
     for (i, c) in claims {
@@ -552,7 +572,12 @@ impl Grader<'_> {
     }
 
     /// Claims the texels along one piece's course for its pounds.
-    fn claim_piece(&self, piece: &Piece, claims: &mut HashMap<usize, Claim>) {
+    fn claim_piece(
+        &self,
+        piece: &Piece,
+        claims: &mut HashMap<usize, Claim>,
+        require_water_touch: bool,
+    ) {
         let course = resample(&piece.points, self.step);
         let ground: Vec<f64> = course
             .iter()
@@ -563,6 +588,10 @@ impl Grader<'_> {
         // level, so the two join without a step (within a lock's rise; past it, the junction
         // is a lock).
         let touch: Vec<Option<f64>> = course.iter().map(|&p| self.touch(p)).collect();
+        if require_water_touch && piece.look.level_m.is_none() && touch.iter().all(Option::is_none)
+        {
+            return;
+        }
         meet_water(&mut level, &touch);
         for (k, w) in course.windows(2).enumerate() {
             if !level[k].is_nan() {

@@ -571,3 +571,57 @@ fn painted_canals_go_to_the_paint_not_the_grade() {
         assert!(water_marks(&[p]).is_empty());
     }
 }
+
+#[test]
+fn grade_connected_channels_skips_unlevelled_dry_canals_only() {
+    let res = 101u32;
+    let n = res as usize;
+    let size = 29_300.0;
+    let base_piece = |level_m: Option<f64>, points: Vec<DVec2>| Piece {
+        reach: "test-canal".into(),
+        look: Look {
+            state: State::Water,
+            width_m: 30.0,
+            depth_m: 2.0,
+            level_m,
+            embanked: false,
+            painted: false,
+            caption: String::new(),
+        },
+        points,
+    };
+    let line = vec![DVec2::new(-1_000.0, 0.0), DVec2::new(1_000.0, 0.0)];
+
+    // 1. Unlevelled canal with zero water touches is skipped.
+    let mut dry_field = Field::dry(res, size, vec![10.0; n * n], vec![[0; 4]; n * n]);
+    grade_connected_channels(
+        &mut dry_field,
+        &[base_piece(None, line.clone())],
+        CANAL_FLOW_MPS,
+        true,
+    );
+    assert!((0..n * n).all(|i| dry_field.river()[i] == RIVER_NONE));
+
+    // 2. Curated levelled canal with zero water touches is still graded.
+    let mut levelled_field = Field::dry(res, size, vec![10.0; n * n], vec![[0; 4]; n * n]);
+    grade_connected_channels(
+        &mut levelled_field,
+        &[base_piece(Some(9.0), line.clone())],
+        CANAL_FLOW_MPS,
+        true,
+    );
+    assert!((0..n * n).any(|i| levelled_field.river()[i] != RIVER_NONE));
+
+    // 3. Unlevelled canal touching a river texel is graded.
+    let mut wet_field = Field::dry(res, size, vec![10.0; n * n], vec![[0; 4]; n * n]);
+    let touch_idx = 50 * n + 50;
+    wet_field.river_mut()[touch_idx] = crate::region::grid::encode_river(10.0, 1.0, 0.0, 0.0);
+    wet_field.water_level_m_mut()[touch_idx] = 9.5;
+    grade_connected_channels(
+        &mut wet_field,
+        &[base_piece(None, line)],
+        CANAL_FLOW_MPS,
+        true,
+    );
+    assert!((0..n * n).any(|i| i != touch_idx && wet_field.river()[i] != RIVER_NONE));
+}

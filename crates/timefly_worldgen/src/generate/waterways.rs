@@ -17,7 +17,7 @@ pub(super) fn grade(grid: &mut RegionGrid) {
         fill_pool(grid, pool);
     }
     canals::grade_channels(&mut grid.inner, &water.rivers, LOWLAND_SPEED_MS[0], true);
-    canals::grade_channels(&mut grid.inner, &water.canals, canals::CANAL_FLOW_MPS, true);
+    canals::grade_connected_channels(&mut grid.inner, &water.canals, canals::CANAL_FLOW_MPS, true);
     // Resolve banks against the already graded centreline. A sub-texel bank cannot
     // independently contribute a standing-water tap beside the same running water.
     for pool in water.pools.iter().filter(|p| !p.reservoir) {
