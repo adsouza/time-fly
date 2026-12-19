@@ -1849,8 +1849,11 @@ impl TileJob {
                     placed.building.height_m = host_height_m - bottom;
                 } else {
                     let [a, b, c, d] = corners;
-                    if prior.is_some() {
-                        // Only a part that passed the same water, OHM and landmark
+                    if prior.is_some()
+                        && 2.0 * f.half[0].min(f.half[1]) >= 4.0
+                        && 4.0 * f.half[0] * f.half[1] >= 25.0
+                    {
+                        // Only a substantial part that passed the same water, OHM and landmark
                         // checks as its owner may displace a neighbouring proxy.
                         self.replacements.insert([a, b, c]);
                         self.replacements.insert([a, c, d]);

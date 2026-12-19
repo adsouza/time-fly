@@ -274,7 +274,7 @@ def _inscribed(part, depth=0):
             else:
                 hi = mid
         scale = lo
-    if min(hx, hy) * scale >= 0.25:
+    if min(hx, hy) * scale >= 1.1:
         yield cx, cy, hx * scale, hy * scale
 
 
