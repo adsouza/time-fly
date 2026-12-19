@@ -585,7 +585,7 @@ impl CaptionTile {
             let land = regional::land(lon, lat, year);
             insert_regional_line(&mut labels, line, foreign, local, land);
         }
-        let place = self.place(lon, lat, year, lang, in_siberia);
+        let place = self.place((lon, lat, year), lang, in_siberia, &hits, levels.us);
         let replaced_county = replacement
             .as_ref()
             .filter(|line| {
@@ -678,16 +678,49 @@ impl CaptionTile {
             .any(|&i| self.jurisdictions[i].source_id == source)
     }
 
-    /// The nearest attested place whose settlement radius holds the spot.
+    /// The nearest attested place whose settlement radius holds the spot and
+    /// does not belong to a different country, state or municipality. Falls
+    /// back to a containing municipal polygon matched to an active city/town
+    /// place inside it when no place radius reaches the spot (e.g. uptown NYC).
     fn place(
         &self,
-        lon: f64,
-        lat: f64,
-        year: YearCe,
+        (lon, lat, year): (f64, f64, YearCe),
         lang: &str,
         in_siberia: bool,
+        here: &BTreeSet<usize>,
+        us: bool,
     ) -> Option<String> {
-        self.places
+        let same_jurisdiction = |cand: &BTreeSet<usize>| {
+            [2u16, 4, 8].into_iter().all(|level| {
+                let mut a = here
+                    .iter()
+                    .copied()
+                    .filter(|&i| {
+                        !self.jurisdictions[i].disputed && self.jurisdictions[i].level == level
+                    })
+                    .peekable();
+                let mut b = cand
+                    .iter()
+                    .copied()
+                    .filter(|&i| {
+                        !self.jurisdictions[i].disputed && self.jurisdictions[i].level == level
+                    })
+                    .peekable();
+                if a.peek().is_none() || b.peek().is_none() {
+                    return true;
+                }
+                let a_ids: BTreeSet<&str> = a
+                    .map(|i| self.jurisdictions[i].source_id.as_str())
+                    .collect();
+                b.any(|i| a_ids.contains(self.jurisdictions[i].source_id.as_str()))
+            })
+        };
+        let format_place = |p: &PlaceName| {
+            let n = place_name(name(&p.names, lang)?, in_siberia, lang);
+            Some(labelled(&n, false))
+        };
+        let mut candidates: Vec<(f64, &PlaceName)> = self
+            .places
             .iter()
             .filter(|p| p.start <= year && year < p.end)
             .filter_map(|p| {
@@ -695,11 +728,44 @@ impl CaptionTile {
                 let km = dx.hypot(p.lat - lat) * 111.195;
                 (km <= p.radius_km).then_some((km, p))
             })
-            .min_by(|(a, _), (b, _)| a.total_cmp(b))
-            .and_then(|(_, p)| {
-                let n = place_name(name(&p.names, lang)?, in_siberia, lang);
-                Some(labelled(&n, false))
+            .collect();
+        candidates.sort_by(|(a, _), (b, _)| a.total_cmp(b));
+        for (_, p) in candidates {
+            let (cand_hits, _) = self.hits(p.lon, p.lat, year, false);
+            if same_jurisdiction(&cand_hits) {
+                return format_place(p);
+            }
+        }
+        // Fallback: match the most specific containing undisputed municipal
+        // polygon (level 8, or level 5 in the US for consolidated cities like
+        // NYC where level 6 is the county) to an active city/town place
+        // (radius >= 4 km) inside it. Outside the US, level 5/6 may be a
+        // district (e.g. Indore) whose name belongs on the jurisdiction line.
+        let mut containing: Vec<usize> = here
+            .iter()
+            .copied()
+            .filter(|&i| {
+                let r = &self.jurisdictions[i];
+                !r.disputed && (r.level == 8 || (us && r.level == 5))
             })
+            .collect();
+        containing.sort_by_key(|&i| std::cmp::Reverse(self.jurisdictions[i].level));
+        for ji in containing {
+            let Some((jname, _)) = self.jurisdictions[ji].name_at(year, lang) else {
+                continue;
+            };
+            let jbase = labelled(jname, false);
+            if let Some(p) = self.places.iter().find(|p| {
+                p.start <= year
+                    && year < p.end
+                    && p.radius_km >= 4.0
+                    && format_place(p).as_deref() == Some(jbase.as_str())
+                    && self.hits(p.lon, p.lat, year, false).0.contains(&ji)
+            }) {
+                return format_place(p);
+            }
+        }
+        None
     }
 
     /// Hawaiʻi keeps its own state and country wording. The survey's county goes in front, as
@@ -1852,5 +1918,23 @@ mod tests {
         assert_eq!(moscow_district("r1"), None);
         let ids: std::collections::HashSet<_> = MOSCOW_DISTRICTS.iter().map(|(id, _)| id).collect();
         assert_eq!(ids.len(), MOSCOW_DISTRICTS.len());
+    }
+
+    #[test]
+    fn place_never_crosses_state_borders_and_falls_back_to_containing_city() {
+        let place_at = |lon: f64, lat: f64| {
+            let (x, y) = cell(lon, lat);
+            CaptionTile::decode(&map_pack(&format!("{x}-{y}.opm")))
+                .unwrap()
+                .at(lon, lat, YearCe(2026.), "en", true)
+                .place
+        };
+        // Union Square and Morningside Heights must not borrow Hoboken / Cliffside Park across the Hudson.
+        assert_eq!(place_at(-73.991, 40.735).as_deref(), Some("New York"));
+        assert_eq!(place_at(-73.966, 40.804).as_deref(), Some("New York"));
+        // Philadelphia waterfront (PA) must not read Camden (NJ).
+        assert_ne!(place_at(-75.140, 39.950).as_deref(), Some("Camden"));
+        // Georgetown (DC) must not read Arlington (VA).
+        assert_ne!(place_at(-77.063, 38.905).as_deref(), Some("Arlington"));
     }
 }

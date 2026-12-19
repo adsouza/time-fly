@@ -26,11 +26,30 @@ COMP = zstandard.ZstdCompressor(level=9)
 LAND = {
     "city": 6.0,
     "town": 4.0,
+    "borough": 4.0,
     "village": 2.0,
     "hamlet": 1.0,
     "suburb": 1.5,
+    "quarter": 1.0,
     "neighbourhood": 0.75,
     "locality": 1.0,
+}
+NON_SETTLEMENT_PLACES = {
+    "square",
+    "city_block",
+    "plot",
+    "farm",
+    "polder",
+    "island",
+    "islet",
+    "sea",
+    "ocean",
+    "state",
+    "county",
+    "country",
+    "region",
+    "province",
+    "territory",
 }
 LANG = re.compile(r"name:([a-z]{2,3}(?:-[\w-]+)?)$")
 
@@ -128,6 +147,8 @@ def bake():
         names = _names(t)
         lo, hi = r["span"]
         if r["kind"] == "place":
+            if t.get("place") in NON_SETTLEMENT_PLACES:
+                continue
             lon, lat = r["point"]
             radius = LAND.get(t.get("place"), 0.75)
             row = [lon, lat, radius, lo, hi, names, _uncertain(t), r["id"]]
