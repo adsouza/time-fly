@@ -152,8 +152,15 @@ const SURVEYED_LAND_FLOOR_M: f64 = 1.0;
 const ESTUARY_RIVER_RISE_M: f32 = 2.0;
 /// How near its estuary's surveyed water (m) such a river is the estuary's.
 const ESTUARY_REACH_M: f64 = 600.0;
-/// Grade of a beach where the shoreline survey raises land out of a deep DEM cell.
-const RAISED_BEACH_SLOPE: f64 = 0.015;
+/// Grade of a beach where the shoreline survey raises land out of a deep DEM cell: matches
+/// [`SURVEY_RAMP`] and `water::RESERVOIR_SHORE_SLOPE`.
+const RAISED_BEACH_SLOPE: f64 = SURVEY_RAMP;
+/// Minimum rise (m) of raised surveyed land at the shoreline, and matching step below sea level
+/// on the wet side: matches `water::RESERVOIR_SHORE_RISE_M`.
+const RAISED_SHORE_RISE_M: f64 = 1.0;
+/// Cap (m) on the sloped rise of raised surveyed land above [`RAISED_SHORE_RISE_M`]: matches
+/// `water::RESERVOIR_SHORE_MAX_M`.
+const RAISED_LAND_MAX_M: f64 = 12.0;
 
 /// Whether a texel's river has reached its estuary: within ESTUARY_RIVER_RISE_M of the sea,
 /// beside its estuary's surveyed water, in its channel or under its level. Its channel and the
@@ -180,7 +187,12 @@ fn at_estuary(
 
 /// Continue one signed slope across the coastline, rejoining the DEM or dry shelf farther out.
 fn raised_beach_height(margin: f64, interior: f64) -> f64 {
-    let slope = margin * RAISED_BEACH_SLOPE;
+    let rise = margin.abs() * RAISED_BEACH_SLOPE;
+    let slope = if margin >= 0.0 {
+        RAISED_SHORE_RISE_M + rise.min(RAISED_LAND_MAX_M)
+    } else {
+        -(RAISED_SHORE_RISE_M + rise)
+    };
     let weight = smoothstep(SURVEY_RAMP_M, 2.0 * SURVEY_RAMP_M, margin.abs());
     slope + (interior - slope) * weight
 }
