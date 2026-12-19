@@ -320,14 +320,28 @@ impl Segment {
             return;
         };
         let ground = |p: DVec2| drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
+        // Bias coplanar ramps slightly below mainlines to stop z-fighting, while preserving exact
+        // vertical joins where a ramp meets a solved bridge abutment.
+        let ramp_bias = if profile.flags & RAMP != 0 && solved[0] <= 0.01 && solved[1] <= 0.01 {
+            -0.04
+        } else {
+            0.0
+        };
         let section = |p: DVec2| {
             let side = normal_a.lerp(normal_b, along(p) / length) * profile.half_width();
             let lift = rise(p) as f32;
-            let grade = ground(p).max(blended_surface_m(&source.grid, p.x, p.y));
+            let centre_h = ground(p);
+            let grade = centre_h.max(blended_surface_m(&source.grid, p.x, p.y));
             [p + side, p - side].map(|v| {
-                let h = ground(v);
+                // Smooth side-to-centre ground sampling along steep bluffs when elevated.
+                let raw_h = ground(v);
+                let h = if lift > 0. {
+                    raw_h.clamp(centre_h - 1.5, centre_h + 1.5)
+                } else {
+                    raw_h
+                };
                 let shore = survey.shore.height_near(v.x, v.y, 5.).unwrap_or(h);
-                let y = h.max(shore).lerp(grade, lift.clamp(0., 1.)) + lift + 0.23;
+                let y = h.max(shore).lerp(grade, lift.clamp(0., 1.)) + lift + 0.23 + ramp_bias;
                 Vec3::new(v.x as f32, y, v.y as f32)
             })
         };

@@ -621,20 +621,29 @@ impl Drawn<'_> {
     fn section(
         &self,
         shore: &timefly_core::settlement::city::survey::SurveyGround<f32>,
+        pier_decks: &timefly_core::settlement::city::survey::SurveyGround<f32>,
         p: DVec2,
     ) -> [Vec3; 2] {
         let delta = self.normals[0].lerp(self.normals[1], self.along(p) / self.length) * self.half;
-        [p + delta, p - delta].map(|q| Vec3::new(q.x as f32, self.top(shore, p, q), q.y as f32))
+        [p + delta, p - delta]
+            .map(|q| Vec3::new(q.x as f32, self.top(shore, pier_decks, p, q), q.y as f32))
     }
 
     /// The road's surface height at `q`, across the centreline point `p` (see [`Self::section`]).
     fn top(
         &self,
         shore: &timefly_core::settlement::city::survey::SurveyGround<f32>,
+        pier_decks: &timefly_core::settlement::city::survey::SurveyGround<f32>,
         p: DVec2,
         q: DVec2,
     ) -> f32 {
-        self.top_over(shore, p, q, self.ground_under(q))
+        let mut y = self.top_over(shore, p, q, self.ground_under(q));
+        if !self.edge.path
+            && let Some(deck_top) = pier_decks.height_near(q.x, q.y, 0.5)
+        {
+            y = y.max(deck_top + 0.12);
+        }
+        y
     }
 
     /// [`Self::top`] over the ground `h` under `q` ([`Self::ground_under`]).
@@ -671,10 +680,12 @@ impl Drawn<'_> {
     }
 
     /// Whether the strip at `mid` is left out: a ground road under a raised surface away from
-    /// the shore, or a raised road along a landmark's deck.
+    /// the shore, a ground footpath across a raised pier deck, or a raised road along a landmark's
+    /// deck.
     fn skipped(
         &self,
         shore: &timefly_core::settlement::city::survey::SurveyGround<f32>,
+        pier_decks: &timefly_core::settlement::city::survey::SurveyGround<f32>,
         mid: DVec2,
     ) -> bool {
         let lift = self.rise(mid);
@@ -684,10 +695,13 @@ impl Drawn<'_> {
                 .works
                 .landmarks()
                 .any(|p| p.contains(mid, 0.) && !super::is_bridge_landmark(p));
-        (self.edge.crossing == 0
-            && lift < 0.1
-            && self.surface(mid) - blended_height_m(&self.source.grid, mid.x, mid.y) > 1.
-            && !shore.near(mid.x, mid.y, 0.))
+        let path_on_pier =
+            self.edge.path && self.edge.crossing == 0 && pier_decks.near(mid.x, mid.y, 0.);
+        path_on_pier
+            || (self.edge.crossing == 0
+                && lift < 0.1
+                && self.surface(mid) - blended_height_m(&self.source.grid, mid.x, mid.y) > 1.
+                && !shore.near(mid.x, mid.y, 0.))
             || (lift > 0. && landmark_span(self.source, mid, self.axis))
             || on_building_landmark
     }
@@ -696,11 +710,11 @@ impl Drawn<'_> {
     /// the region grid's 32 m lines more than 3 m up) or a ground strip.
     fn step(&self, survey: &mut Survey, u: DVec2, v: DVec2) {
         let mid = (u + v) * 0.5;
-        if self.skipped(&survey.shore, mid) {
+        if self.skipped(&survey.shore, &survey.pier_decks, mid) {
             return;
         }
-        let [a0, a1] = self.section(&survey.shore, u);
-        let [b0, b1] = self.section(&survey.shore, v);
+        let [a0, a1] = self.section(&survey.shore, &survey.pier_decks, u);
+        let [b0, b1] = self.section(&survey.shore, &survey.pier_decks, v);
         let corners = [a0, b0, b1, a1];
         let cell = (mid / CHUNK_M).floor().as_ivec2();
         let raised = self.rise(u).max(self.rise(v)) > 0.;

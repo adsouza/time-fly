@@ -48,6 +48,31 @@ fn closer_tiers_carry_more_detail() {
 }
 
 #[test]
+fn brooklyn_approaches_have_pierced_arches_without_painted_shadow_quads() {
+    let br = bridge();
+    let m = suspension_bridge(&brooklyn(), Lod::Full).unwrap();
+    let meshes = m.meshes();
+    // At full detail, neither towers nor approaches use flat painted shadow quads.
+    assert!(!meshes.iter().any(|(c, _)| *c == MASONRY_SHADOW));
+    // And the tall approach near the Manhattan anchorage uses varied stone blocks rather than
+    // a single continuous solid wall face.
+    let [a0, _] = br.anchors_x();
+    let pier_stone = [
+        MASONRY[0].saturating_sub(14),
+        MASONRY[1].saturating_sub(14),
+        MASONRY[2].saturating_sub(12),
+    ];
+    let has_approach_piers = meshes.iter().any(|(c, mesh)| {
+        *c == pier_stone
+            && mesh
+                .attribute(Mesh::ATTRIBUTE_POSITION)
+                .and_then(|a| a.as_float3())
+                .is_some_and(|pts| pts.iter().any(|p| p[0] < a0 + br.shift))
+    });
+    assert!(has_approach_piers);
+}
+
+#[test]
 fn the_model_centres_on_its_whole_length() {
     let tris = triangles(Lod::Far);
     let xs = tris.iter().flatten().map(|p| p.x);

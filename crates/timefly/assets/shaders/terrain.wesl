@@ -50,7 +50,7 @@ import package::terrain_cdlod::{
     TAP_RIBBON_NONE_M, SURVEY_SHORE_TAG, TerrainBuffer, TerrainParams, blended_height, cdlod_vertex,
     across_span_m, cell_octave_noise, detail_coarse_weight, detail_relief_gradient, field_water, fog_position,
     grid_index_of, lit_height, origin_cells, strata_datum, strata_rock, strata_terrace,
-    strata_wander, strata_wander_gradient, strata_weight, strata_zone, surveyed_land_at, surveyed_roof_cell, surveyed_shares, terrain_normal, to_local, volcanic_features,
+    strata_wander, strata_wander_gradient, strata_weight, strata_zone, surveyed_land_at, surveyed_roof_cell, surveyed_shares, terrain_normal, to_local, vertex_ecology, volcanic_features,
 };
 import package::noise::{fade, gradient_noise2, gradient_noise3, hash3, GRADIENTS, NOISE_SCALE};
 import package::planet::planet_position_m;
@@ -552,6 +552,10 @@ fn vertex(in: Vertex) -> TerrainVertexOutput {
         bank.instance_index = in.instance_index;
         bank.cells = bank.world_position.xz / params.lattice.x;
         bank.grid = bank.cells;
+        let cell_floor = floor(bank.cells);
+        let offset = bank.cells - cell_floor;
+        let cell = vec2<u32>(vec2<i32>(origin_cells(params)) + vec2<i32>(cell_floor));
+        bank.ecology = vertex_ecology(inner_ecology, apron_ecology, params, cell, -offset);
         return bank;
     }
     let inst = terrain.patches[tag];
@@ -3063,13 +3067,16 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
     // region-local position, so they stay put when the render origin moves.
     let render_xz = in.world_position.xz;
     let xz = to_local(params, render_xz);
-    // Per-pixel normals (with the curvature tilt), so the lighting does not depend on the
-    // patch's LOD. The vertex stage computes none.
-    let normal = terrain_normal(inner_height, apron_height, params, xz);
-
     // The terrain's own gradient (the normal's, less the curvature's d/R) and its slope.
     let d = render_xz - params.camera.xz;
     let curve = d / params.lattice.z;
+    // Flat surveyed shore faces use the curvature-tilted upward normal rather than the
+    // underlying bathymetry slope beneath the harbour edge.
+    let normal = select(
+        terrain_normal(inner_height, apron_height, params, xz),
+        normalize(vec3<f32>(curve.x, 1.0, curve.y)),
+        get_tag(in.instance_index) == SURVEY_SHORE_TAG,
+    );
     let gradient = normal.xz / max(normal.y, 1e-3) - curve;
     let slope = length(gradient);
 
