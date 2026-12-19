@@ -376,6 +376,13 @@ pub fn shipped_profiles() -> &'static [RegionProfile] {
 pub fn family_at(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'static str {
     if tier == Tier::Camp {
         let row = row_family(geo, age);
+        if MODERN_VILLAGE_ROWS.contains(&row) && age.0 <= MODERN_VILLAGES_FROM {
+            return if age.0 <= super::styles::METRO_FROM {
+                "metro"
+            } else {
+                "modern"
+            };
+        }
         if let Some(native) = super::contact::native_family(geo, age, row)
             && CAMP_FAMILIES.contains(&native)
         {

@@ -179,7 +179,11 @@ pub fn farming(lu: &LandUseSample, age: YearsBp, first_farming: Option<YearsBp>)
 /// (ruling R22): HYDE spreads a prehistoric region's people evenly over its land (about 3 per km²
 /// on the Indus plain in 2000 BCE), while farmers gathered in villages along the rivers.
 pub fn density_per_km2(lu: &LandUseSample, farming: bool) -> f32 {
+    let empty_land = lu.cropland == Some(0.0)
+        && lu.pasture.unwrap_or(0.0) == 0.0
+        && lu.built.unwrap_or(0.0) == 0.0;
     match (lu.density_per_km2, farming) {
+        (Some(d), true) if d <= 0.0 && empty_land => 0.0,
         (Some(d), true) => d.max(FALLBACK_FARMING_DENSITY),
         (Some(d), false) => d,
         (None, true) => FALLBACK_FARMING_DENSITY,
@@ -201,9 +205,9 @@ pub fn lattice_tier(lu: &LandUseSample, density: f32, farming: bool, water_near:
             (None, None) => true,
             (c, p) => c.unwrap_or(0.0) + p.unwrap_or(0.0) > 0.0,
         };
-    if density >= MARKET_TOWN_DENSITY && water_near {
+    if density >= MARKET_TOWN_DENSITY && water_near && tended {
         Tier::MarketTown
-    } else if density >= VILLAGE_DENSITY {
+    } else if density >= VILLAGE_DENSITY && tended {
         Tier::Village
     } else if density >= HAMLET_DENSITY && tended {
         Tier::Hamlet

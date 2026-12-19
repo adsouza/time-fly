@@ -100,6 +100,8 @@ pub enum Openings {
     Sandstone = 14,
     Iron = 15,
     Cornice = 16,
+    /// Tall nave windows set below a chapel's roofline (`settlement.wesl`).
+    Chapel = 17,
 }
 
 /// A face's part, for its surface.
