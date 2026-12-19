@@ -66,6 +66,7 @@ RUN=(
   "timefly_worldgen real_bake_region the_mississippi_reaches_the_gulf_past_new_orleans"
   "timefly_worldgen real_bake_region rivers_through_raised_survey_land_keep_their_water"
   "timefly_worldgen real_bake_region narrow_harbours_draw_their_water_and_the_thames_is_drawn_once"
+  "timefly_worldgen real_bake_region governors_island_stands_above_harbour_swash"
   "timefly_worldgen real_bake_region new_orleans_draws_its_lakes_and_keeps_the_mississippi"
   "timefly_worldgen real_bake_region rivers_do_not_cross_themselves_in_the_niger_delta"
   "timefly_worldgen real_bake_region no_shallow_sea_stands_on_the_ice_in_east_antarctica"
