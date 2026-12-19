@@ -715,33 +715,41 @@ fn tints_at(params: TerrainParams, xz: vec2<f32>) -> vec2<f32> {
     return mix(field_tints(inner_ecology, params.inner, xz), outer, s);
 }
 
-// Whether any of the four texels round xz in one field carries the shore flag (the sea's
-// coast, `SURFACE_SHORE`), read where the pixel is, not through the paint's warp.
-fn field_shore(tex: texture_2d<f32>, field: vec4<f32>, xz: vec2<f32>) -> bool {
+// Bilinear share of the four texels round xz in one field carrying the shore flag
+// (`SURFACE_SHORE`), read where the pixel is, not through the paint's warp.
+fn field_shore_weight(tex: texture_2d<f32>, field: vec4<f32>, xz: vec2<f32>) -> f32 {
     let last = field.z - 1.0;
     let uv = clamp((xz + vec2<f32>(field.x * 0.5)) / field.y, vec2<f32>(0.0), vec2<f32>(last));
-    let i = vec2<i32>(min(floor(uv), vec2<f32>(last - 1.0)));
+    let c0 = min(floor(uv), vec2<f32>(last - 1.0));
+    let f = uv - c0;
+    let i = vec2<i32>(c0);
     let w = vec4<f32>(
         textureLoad(tex, i, 0).w,
         textureLoad(tex, i + vec2<i32>(1, 0), 0).w,
         textureLoad(tex, i + vec2<i32>(0, 1), 0).w,
         textureLoad(tex, i + vec2<i32>(1, 1), 0).w,
     );
-    return any(round(w * 255.0) >= vec4<f32>(128.0));
+    let s = select(vec4<f32>(0.0), vec4<f32>(1.0), round(w * 255.0) >= vec4<f32>(128.0));
+    let top = s.x + (s.y - s.x) * f.x;
+    let bot = s.z + (s.w - s.z) * f.x;
+    return top + (bot - top) * f.y;
 }
 
-// Whether xz lies on the sea's shore, in whichever field shows there.
-fn shore_near(params: TerrainParams, xz: vec2<f32>) -> bool {
+// Smooth weight (0..1) of the sea's shore at xz, in whichever field shows there.
+fn shore_weight(params: TerrainParams, xz: vec2<f32>) -> f32 {
     let a = max(abs(xz.x), abs(xz.y));
     let s = smoothstep(params.inner.w, params.apron.w, a);
     if s <= 0.0 {
-        return field_shore(inner_surface, params.inner, xz);
+        return field_shore_weight(inner_surface, params.inner, xz);
     }
     if s >= 1.0 {
-        return field_shore(apron_surface, params.apron, xz);
+        return field_shore_weight(apron_surface, params.apron, xz);
     }
-    return field_shore(inner_surface, params.inner, xz)
-        || field_shore(apron_surface, params.apron, xz);
+    return mix(
+        field_shore_weight(inner_surface, params.inner, xz),
+        field_shore_weight(apron_surface, params.apron, xz),
+        s,
+    );
 }
 
 // How much of the fields stays at xz on the sea's shore (`parcels::sea_margin`): a smoothstep
@@ -771,15 +779,19 @@ fn wet_bank_at(params: TerrainParams, xz: vec2<f32>) -> f32 {
     }
     let water = field_water(inner_water, params.inner, xz);
     let w = water.a;
+    if water.river <= 0.0 || (water.standing > 0.0 && w.z > max(water.max_river_half, 0.0) + 50.0) {
+        return 0.0;
+    }
     let ribbon = w.z - abs(w.w);
     // A canal's dish is shallow (`CARVE_M` under its level), so its bank is only damp.
+    let canal_share = clamp(water.canal / max(water.river, 1e-4), 0.0, 1.0);
     let share = clamp(w.z / WET_BANK_FULL_HALF_WIDTH_M, WET_BANK_MIN_SHARE, 1.0);
-    let reach = mix(WET_BANK_REACH_M * share, CANAL_BANK_REACH_M, water.canal);
+    let reach = mix(WET_BANK_REACH_M * share, CANAL_BANK_REACH_M, canal_share);
     let bank = 1.0 - smoothstep(reach.x, reach.y, -ribbon);
     let river = 1.0 - smoothstep(
         WET_BANK_STANDING.x * TAP_RIBBON_NONE_M, WET_BANK_STANDING.y * TAP_RIBBON_NONE_M, ribbon,
     );
-    return bank * river * inner;
+    return bank * river * smoothstep(0.05, 0.35, water.river) * inner;
 }
 
 // A river's bank at xz (`footprint` m a pixel): x how much of its gallery strip xz lies in
@@ -831,7 +843,13 @@ fn stream_line_at(
     }
     let water = field_water(inner_water, params.inner, xz);
     let half_width = water.a.z;
-    if half_width <= 0.0 || half_width >= 0.5 * TAP_RIBBON_NONE_M || water.canal > 0.5 {
+    if water.river <= 0.0
+        || half_width <= 0.0
+        || half_width >= 0.5 * TAP_RIBBON_NONE_M
+        || water.canal > 0.5 * water.river
+        || half_width > max(water.max_river_half, 0.0) + 1.0
+        || (water.standing > 0.0 && half_width > 40.0)
+    {
         return 0.0;
     }
     let p = max(across_span_m(water.flow, pixel_dx, pixel_dy, footprint), 1e-3);
@@ -2442,8 +2460,11 @@ fn paint(
     // unwarped, so lake shores and low plains inland keep theirs). There the parcels give back
     // the canopy they took, so a removed field leaves no bare outline among its wild neighbours.
     var sea_margin = 1.0;
-    if (suppressed_fields || lu.x + lu.y > 0.002) && height < FIELD_SEA_CHECK_M && shore_near(params, xz) {
-        sea_margin = field_sea_margin(params, xz);
+    if (suppressed_fields || lu.x + lu.y > 0.002) && height < FIELD_SEA_CHECK_M {
+        let sw = shore_weight(params, xz);
+        if sw > 0.0 {
+            sea_margin = mix(1.0, field_sea_margin(params, xz), smoothstep(0.0, 0.35, sw));
+        }
     }
     // Give the canopy back where the slope excludes cultivation, just as on beaches.
     // Nor on a river's gallery strip, where the clearing leaves the bank's wood too.

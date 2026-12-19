@@ -890,7 +890,7 @@ fn the_bank_beside_a_river_is_painted_wet_along_its_ribbon() {
         "let ribbon = w.z - abs(w.w);",
         // A stream's bank is as much narrower as the stream (2026-12-16, the Morocco render).
         "let share = clamp(w.z / WET_BANK_FULL_HALF_WIDTH_M, WET_BANK_MIN_SHARE, 1.0);",
-        "let reach = mix(WET_BANK_REACH_M * share, CANAL_BANK_REACH_M, water.canal);",
+        "let reach = mix(WET_BANK_REACH_M * share, CANAL_BANK_REACH_M, canal_share);",
         "let bank = 1.0 - smoothstep(reach.x, reach.y, -ribbon);",
         "let wet_bank = wet_bank_at(params, xz)",
         "* (1.0 - smoothstep(WET_BANK_SLOPE.x, WET_BANK_SLOPE.y, slope)) * (1.0 - painted.snow);",
