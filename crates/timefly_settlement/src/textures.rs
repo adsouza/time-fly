@@ -19,8 +19,8 @@
 //!   every run makes the same bytes.
 
 use timefly_texgen::{
-    TEXTURE_PX, Texel, colour_mip, fbm, hash3, mean_shade, mip_chain, mip_levels, normal_mip,
-    normal_rough_layer, periodic_noise, smooth, texels, unit, worley,
+    Layer, TEXTURE_PX, Texel, colour_mip, fbm, hash3, layer_from_vec, mean_shade, mip_chain,
+    mip_levels, normal_mip, normal_rough_layer, periodic_noise, smooth, texels, unit, worley,
 };
 
 /// A kit texture's side (texels).
@@ -127,8 +127,8 @@ impl Surface {
 /// [`KIT_TEXTURE_PX`]² texels each.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SurfaceTexture {
-    pub colour: Vec<[u8; 4]>,
-    pub normal_rough: Vec<[u8; 4]>,
+    pub colour: Layer,
+    pub normal_rough: Layer,
 }
 
 /// The distance (in course units) from a point `along` a course of bricks `pitch` long, shifted
@@ -396,7 +396,7 @@ pub fn surface_texture(surface: Surface) -> SurfaceTexture {
         })
         .collect();
     SurfaceTexture {
-        colour,
+        colour: layer_from_vec(colour),
         normal_rough: normal_rough_layer(&all, surface.relief()),
     }
 }
@@ -447,7 +447,7 @@ mod tests {
 
     const N: usize = KIT_TEXTURE_PX as usize;
 
-    fn channel(layer: &[[u8; 4]], col: usize, row: usize, k: usize) -> f32 {
+    fn channel(layer: &Layer, col: usize, row: usize, k: usize) -> f32 {
         f32::from(layer[row * N + col][k])
     }
 

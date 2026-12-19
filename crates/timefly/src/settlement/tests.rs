@@ -1611,3 +1611,217 @@ fn rotated_stilt_houses_and_aqueducts_leave_the_bays_underneath_open() {
         }
     }
 }
+
+#[test]
+fn survey_draw_renders_shipped_buildings_roads_and_elevated_decks() {
+    use crate::textures::{TEXTURE_PX, layer_bytes, mip_levels};
+    use timefly_core::deep_time::YearsBp;
+    use timefly_core::settlement::city::survey::frame_covers;
+    use timefly_settlement::survey::{
+        FRAMES_PER_PACK, Inputs, Layer, Pack, Survey, needed, neighbourhood,
+    };
+    use timefly_settlement::tiles::SettlementSource;
+
+    let (lat, lon) = (40.706, -74.004);
+    let age = YearsBp(0.0);
+    let era = vegetation_era(age) as u8;
+    let field = |res: u32, size_m: f64| {
+        let n = (res * res) as usize;
+        let mut f = Field::dry(
+            res,
+            size_m,
+            vec![10.0; n],
+            vec![[BiomeClass::TemperateBroadleaf as u8, era, 0, 0]; n],
+        );
+        for e in f.ecology_mut().iter_mut() {
+            *e = [0, Continent::Americas as u8, 10, 255];
+        }
+        f
+    };
+    let grid = Arc::new(RegionGrid {
+        spec: RegionSpec {
+            inner_res: 129,
+            apron_res: 65,
+            ..RegionSpec::new(geo_to_render(latlon_to_geo(lat, lon)), age, 1)
+        },
+        inner: field(129, REGION_SIZE_M),
+        apron: field(65, APRON_SIZE_M),
+        boulders: Vec::new(),
+    });
+    let source = SettlementSource::of(grid.clone(), LodSettings::region(), default(), None);
+    let key = SettlementTileKey { ix: 0, iz: 0 };
+    let (nlat, nlon, dy, year) = neighbourhood(&source, key);
+    let assets_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets");
+
+    let mut inputs = Inputs::default();
+    let mut packs: std::collections::HashMap<(Layer, usize), Pack> = default();
+    for (layer, i) in needed(&source, key) {
+        // CI's `test (lib)` fetches historical and modern surveys, not OSM packs.
+        if matches!(layer, Layer::OsmBuildings | Layer::OsmRoads) {
+            continue;
+        }
+        let bundle = i / FRAMES_PER_PACK;
+        let pack = packs.entry((layer, bundle)).or_insert_with(|| {
+            let path = assets_dir.join(format!(
+                "{}/{bundle}.{}",
+                layer.directory(),
+                layer.extension()
+            ));
+            let bytes =
+                std::fs::read(&path).unwrap_or_else(|e| panic!("read {}: {e}", path.display()));
+            Pack::parse_named(&bytes, &path.display().to_string()).unwrap()
+        });
+        if layer.covering() {
+            let covers = |b| frame_covers(&b, nlat, nlon, dy, year);
+            for frame in pack.0.iter().filter(|f| f.bounds.is_some_and(covers)) {
+                if layer == Layer::ModernBuildings {
+                    inputs.modern.push(frame.clone());
+                } else {
+                    inputs.frames.push((layer, frame.clone()));
+                }
+            }
+        } else if let Some(frame) = pack.0.get(i % FRAMES_PER_PACK) {
+            inputs.frames.push((layer, frame.clone()));
+        }
+    }
+    inputs.roads.collect_landings(&source, key);
+
+    let mut survey = Survey::default();
+    let mut placed = Vec::new();
+    while inputs.pending() {
+        inputs.step(&source, key, &mut survey, &mut placed);
+    }
+    survey.finish_roof_paint();
+    assert!(
+        inputs.failures.is_empty(),
+        "frame failures: {:?}",
+        inputs.failures
+    );
+
+    let buildings = survey
+        .chunks
+        .values()
+        .map(|c| c.buildings.len())
+        .sum::<usize>();
+    let roads = survey.chunks.values().map(|c| c.roads.len()).sum::<usize>();
+    let freeways = survey
+        .chunks
+        .values()
+        .map(|c| c.freeways.len())
+        .sum::<usize>();
+    assert!(
+        buildings > 0,
+        "expected shipped buildings at ({lat}, {lon})"
+    );
+    assert!(roads > 0, "expected shipped roads at ({lat}, {lon})");
+    assert!(
+        freeways > 0,
+        "expected shipped elevated roads at ({lat}, {lon})"
+    );
+
+    let mut app = app(unbounded());
+    app.init_asset::<StandardMaterial>();
+    let rect = key.rect();
+    let centre = DVec2::new(
+        rect.min_m[0] + rect.size_m / 2.0,
+        rect.min_m[1] + rect.size_m / 2.0,
+    );
+    look_from(&mut app, &grid, centre.x, centre.y);
+    settle(&mut app, 60);
+    {
+        let mut tiles = app.world_mut().resource_mut::<SettlementTiles>();
+        let tile = tiles.shown.get_mut(&key).unwrap();
+        let layout = Arc::make_mut(&mut tile.layout);
+        layout.survey = survey.clone();
+    }
+    // Register survey::draw after settle() so it cannot cache empty chunk keys
+    // before layout.survey is installed.
+    app.add_systems(
+        PostUpdate,
+        (survey::draw, roads::columns::refresh)
+            .chain()
+            .after(SettlementTileSystems),
+    );
+    let mut prev = 0;
+    let mut stable = 0;
+    for _ in 0..200 {
+        app.update();
+        let now = count::<survey::SurveyChunk>(&mut app);
+        if now == prev {
+            stable += 1;
+            if stable >= 3 {
+                break;
+            }
+        } else {
+            prev = now;
+            stable = 0;
+        }
+    }
+
+    let chunk_count = count::<survey::SurveyChunk>(&mut app);
+    assert!(chunk_count > 0, "expected spawned SurveyChunk entities");
+    assert!(
+        count::<roads::columns::Columns>(&mut app) > 0,
+        "expected elevated road Columns on SurveyChunk"
+    );
+
+    let mut saw_solid_roof = false;
+    let mut saw_ground_road = false;
+    let mut saw_concrete = false;
+    let world = app.world_mut();
+    let std_rows: Vec<(Handle<Mesh>, Handle<StandardMaterial>, Entity)> = world
+        .query::<(&Mesh3d, &MeshMaterial3d<StandardMaterial>, &ChildOf)>()
+        .iter(world)
+        .map(|(mesh, mat, parent)| (mesh.0.clone(), mat.0.clone(), parent.parent()))
+        .collect();
+    let facade_parents: Vec<Entity> = world
+        .query::<(&MeshMaterial3d<SettlementMaterial>, &ChildOf)>()
+        .iter(world)
+        .map(|(_, parent)| parent.parent())
+        .collect();
+    let std_rows: Vec<(Handle<Mesh>, Handle<StandardMaterial>)> = std_rows
+        .into_iter()
+        .filter(|(_, _, parent)| world.get::<survey::SurveyChunk>(*parent).is_some())
+        .map(|(mesh, mat, _)| (mesh, mat))
+        .collect();
+    let saw_facades = facade_parents
+        .into_iter()
+        .any(|parent| world.get::<survey::SurveyChunk>(parent).is_some());
+    let materials = world.resource::<Assets<StandardMaterial>>();
+    let images = world.resource::<Assets<Image>>();
+    let meshes = world.resource::<Assets<Mesh>>();
+
+    for (mesh_handle, mat_handle) in std_rows {
+        let mat = materials.get(&mat_handle).expect("StandardMaterial asset");
+        if let Some(tex_handle) = &mat.base_color_texture {
+            let image = images.get(tex_handle).expect("texture Image asset");
+            assert_eq!(image.texture_descriptor.size.width, TEXTURE_PX);
+            assert_eq!(image.texture_descriptor.size.height, TEXTURE_PX);
+            assert_eq!(image.texture_descriptor.mip_level_count, mip_levels());
+            assert_eq!(image.data.as_ref().unwrap().len(), layer_bytes());
+            if mat.emissive_texture.as_ref() == Some(tex_handle) {
+                saw_concrete = true;
+            } else {
+                saw_solid_roof = true;
+                let mesh = meshes.get(&mesh_handle).expect("solid Mesh asset");
+                assert!(
+                    mesh.attribute(Mesh::ATTRIBUTE_UV_0).is_some(),
+                    "solid roof mesh missing UV_0"
+                );
+            }
+        } else if mat.depth_bias >= 1.0 {
+            saw_ground_road = true;
+        }
+    }
+
+    assert!(saw_solid_roof, "expected textured solid roof mesh");
+    assert!(
+        saw_ground_road,
+        "expected ground road material with depth_bias >= 1"
+    );
+    assert!(
+        saw_concrete,
+        "expected cast concrete elevated deck material"
+    );
+    assert!(saw_facades, "expected SurveyWalls facade mesh");
+}

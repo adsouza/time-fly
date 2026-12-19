@@ -193,20 +193,19 @@ pub(super) struct Drawn {
 /// A subtle neutral membrane/gravel speckle texture so flat OHM solid roofs do not render as
 /// untextured matte slabs.
 fn roof_membrane_texture() -> Image {
-    use crate::textures::{TEXTURE_PX, colour_mip, fbm, hash3, mip_chain, texture_array, unit};
+    use crate::textures::{
+        TEXTURE_PX, colour_mip, fbm, hash3, mip_chain, rgba_layer, texture_array, unit,
+    };
     use bevy::render::render_resource::TextureFormat;
-    let mut pixels = Vec::with_capacity((TEXTURE_PX * TEXTURE_PX) as usize);
-    for y in 0..TEXTURE_PX {
-        for x in 0..TEXTURE_PX {
-            let u = (x as f32 + 0.5) / TEXTURE_PX as f32;
-            let v = (y as f32 + 0.5) / TEXTURE_PX as f32;
-            let grain = unit(hash3(x, y, 107));
-            let patch = fbm(u, v, 5, 5, 3, 211);
-            let shade = (224.0 + 26.0 * (patch - 0.5) + 18.0 * (grain - 0.5)).clamp(190.0, 255.0);
-            let b = shade as u8;
-            pixels.push([b, b, b, 255]);
-        }
-    }
+    let pixels = rgba_layer(|x, y| {
+        let u = (x as f32 + 0.5) / TEXTURE_PX as f32;
+        let v = (y as f32 + 0.5) / TEXTURE_PX as f32;
+        let grain = unit(hash3(x, y, 107));
+        let patch = fbm(u, v, 5, 5, 3, 211);
+        let shade = (224.0 + 26.0 * (patch - 0.5) + 18.0 * (grain - 0.5)).clamp(190.0, 255.0);
+        let b = shade as u8;
+        [b, b, b, 255]
+    });
     texture_array(
         &[mip_chain(&pixels, colour_mip)],
         TextureFormat::Rgba8UnormSrgb,

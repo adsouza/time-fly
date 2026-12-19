@@ -20,9 +20,32 @@
 
 /// A generated texture's side (texels).
 pub const TEXTURE_PX: u32 = 256;
+/// The texel count of one mip-0 generated layer (`TEXTURE_PX²`).
+pub const LAYER_TEXELS: usize = (TEXTURE_PX * TEXTURE_PX) as usize;
+/// A boxed mip-0 RGBA8 layer of exactly [`TEXTURE_PX`]² texels.
+pub type Layer = Box<[[u8; 4]; LAYER_TEXELS]>;
 /// Every generated texture together (the kit's and the natural surfaces'), mips included, stays
 /// within this many bytes (plan: `GENERATED_TEXTURE_BUDGET_MB`, 12 MB).
 pub const GENERATED_TEXTURE_BUDGET_BYTES: usize = 12 * 1024 * 1024;
+
+/// Converts a row-major vector of texels into a fixed-size [`Layer`].
+pub fn layer_from_vec(pixels: Vec<[u8; 4]>) -> Layer {
+    let len = pixels.len();
+    pixels.into_boxed_slice().try_into().unwrap_or_else(|_| {
+        panic!("expected {LAYER_TEXELS} texels ({TEXTURE_PX}x{TEXTURE_PX}), got {len}")
+    })
+}
+
+/// Builds a [`Layer`] by calling `pixel(x, y)` for every texel in row-major order.
+pub fn rgba_layer(mut pixel: impl FnMut(u32, u32) -> [u8; 4]) -> Layer {
+    let mut pixels = Vec::with_capacity(LAYER_TEXELS);
+    for y in 0..TEXTURE_PX {
+        for x in 0..TEXTURE_PX {
+            pixels.push(pixel(x, y));
+        }
+    }
+    layer_from_vec(pixels)
+}
 
 /// A 32-bit hash of three words (PCG's output permutation over a mix).
 pub fn hash3(x: u32, y: u32, z: u32) -> u32 {
@@ -166,10 +189,10 @@ pub fn mean_shade(texels: &[Texel]) -> [f32; 3] {
 /// The normal-and-roughness layer of `texels`: the tangent-space normal of the height field
 /// (its slope scaled by `relief`, wrapping neighbours) in red, green and blue, the roughness in
 /// alpha.
-pub fn normal_rough_layer(texels: &[Texel], relief: f32) -> Vec<[u8; 4]> {
+pub fn normal_rough_layer(texels: &[Texel], relief: f32) -> Layer {
     let n = TEXTURE_PX as usize;
     let height = |col: usize, row: usize| texels[(row % n) * n + (col % n)].height;
-    (0..n * n)
+    let pixels = (0..n * n)
         .map(|i| {
             let (col, row) = (i % n, i / n);
             let dx = height(col + 1, row) - height(col + n - 1, row);
@@ -180,7 +203,8 @@ pub fn normal_rough_layer(texels: &[Texel], relief: f32) -> Vec<[u8; 4]> {
             let r = (texels[i].rough * 255.0).round().clamp(0.0, 255.0) as u8;
             [b(x), b(y), b(z), r]
         })
-        .collect()
+        .collect();
+    layer_from_vec(pixels)
 }
 
 fn srgb_to_linear(c: u8) -> f32 {
@@ -271,12 +295,7 @@ pub fn normal_mip(level: &[[u8; 4]], side: usize) -> Vec<[u8; 4]> {
 pub type MipStep = fn(&[[u8; 4]], usize) -> Vec<[u8; 4]>;
 
 /// A [`TEXTURE_PX`] layer and its mips, down to 1 × 1, in mip order.
-pub fn mip_chain(level0: &[[u8; 4]], next: MipStep) -> Vec<Vec<[u8; 4]>> {
-    assert_eq!(
-        level0.len(),
-        (TEXTURE_PX * TEXTURE_PX) as usize,
-        "mip_chain expects TEXTURE_PX^2 texels"
-    );
+pub fn mip_chain(level0: &[[u8; 4]; LAYER_TEXELS], next: MipStep) -> Vec<Vec<[u8; 4]>> {
     let mut levels = vec![level0.to_vec()];
     let mut side = TEXTURE_PX as usize;
     while side > 1 {
@@ -582,8 +601,8 @@ pub const DETAIL_SCALE: f32 = 2.0;
 /// the height) and normal-and-roughness, row-major, [`TEXTURE_PX`]² texels each.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct NaturalTexture {
-    pub detail: Vec<[u8; 4]>,
-    pub normal_rough: Vec<[u8; 4]>,
+    pub detail: Layer,
+    pub normal_rough: Layer,
 }
 
 /// The factor `detail` encodes (per channel).
@@ -608,7 +627,7 @@ pub fn natural_texture(surface: Natural) -> NaturalTexture {
         })
         .collect();
     NaturalTexture {
-        detail,
+        detail: layer_from_vec(detail),
         normal_rough: normal_rough_layer(&all, surface.relief()),
     }
 }
