@@ -991,6 +991,57 @@ fn blocked(
         || source.works.overlaps_canal(centre, axis, half)
 }
 
+/// Small downward embed (m) so rooftop water tank legs never show a gap above the roof deck.
+const ROOF_TANK_EMBED_M: f32 = 0.05;
+
+/// Seats rooftop attachments (hospital helipad, cedar water tank) directly from their seated host
+/// building rather than re-sampling the terrain under the attachment's own corner.
+fn seat_roof_attachments(
+    host: &PlacedBuilding,
+    host_top_m: f32,
+    pad: Option<Building>,
+    tank: Option<Building>,
+) -> Vec<PlacedBuilding> {
+    let mut out = Vec::new();
+    let Some(seat_frac) = crate::meshes::rooftop_seat_frac(host.mesh) else {
+        return out;
+    };
+    let roof_y = host.ground_m + host.building.height_m * seat_frac;
+    if let Some(mut pad) = pad {
+        pad.height_m = (pad.height_m - host_top_m).max(0.1);
+        out.push(PlacedBuilding {
+            building: pad,
+            ground_m: roof_y,
+            seed: host.seed ^ 0x4E11_0001,
+            kit: host.kit,
+            mesh: crate::meshes::regional_index(
+                timefly_core::settlement::architecture::Design::Helipad,
+            ),
+            platform_base_m: None,
+            stone_platform: false,
+            temperate: host.temperate,
+            band: Band::Mapped,
+        });
+    }
+    if let Some(mut tank) = tank {
+        tank.height_m = (tank.height_m - host_top_m).max(0.5);
+        out.push(PlacedBuilding {
+            building: tank,
+            ground_m: roof_y - ROOF_TANK_EMBED_M,
+            seed: host.seed ^ 0x7A17_0001,
+            kit: host.kit,
+            mesh: crate::meshes::regional_index(
+                timefly_core::settlement::architecture::Design::RoofWaterTower,
+            ),
+            platform_base_m: None,
+            stone_platform: false,
+            temperate: host.temperate,
+            band: Band::CityHouse,
+        });
+    }
+    out
+}
+
 impl TileJob {
     /// The job placing `key`.
     pub fn new(source: &SettlementSource, key: SettlementTileKey) -> TileJob {
@@ -1498,6 +1549,9 @@ impl TileJob {
             {
                 continue;
             }
+            let Some(seat_frac) = crate::meshes::rooftop_seat_frac(placed.mesh) else {
+                continue;
+            };
             let [x, z] = placed.building.footprint.centre;
             let (lat, lon) = geo_to_latlon(render_to_geo(basis.local_to_dir(x, z)));
             if let Some(mut tank) =
@@ -1506,7 +1560,8 @@ impl TileJob {
                 tank.height_m -= placed.building.height_m;
                 added.push(PlacedBuilding {
                     building: tank,
-                    ground_m: placed.ground_m + placed.building.height_m,
+                    ground_m: placed.ground_m + placed.building.height_m * seat_frac
+                        - ROOF_TANK_EMBED_M,
                     seed: placed.seed ^ 0x7A17_0001,
                     kit: placed.kit,
                     mesh: tank_mesh,
@@ -1736,7 +1791,7 @@ impl TileJob {
         let kit = source.kits.kits.for_family("metro");
         let survey = &mut self.survey;
         self.inputs
-            .step_modern(&basis, self.key, |b, owns, part, base| {
+            .step_modern(&basis, self.key, |b, owns, part, base, pad, tank| {
                 let f = &b.footprint;
                 let corners = f.corners().map(DVec2::from);
                 if base == 0. {
@@ -1780,20 +1835,18 @@ impl TileJob {
                         building_seed(&b),
                     ),
                 };
+                let host_height_m = b.height_m;
                 let Some(mut placed) =
                     placement.seat(source, survey, &skyline.roofs, b, Band::Mapped)
                 else {
                     return;
                 };
-                if b.form == timefly_core::settlement::architecture::Design::RoofWaterTower.form() {
-                    placed.band = Band::CityHouse;
-                }
                 if base > 0. {
                     // The building's measured height is its top above ground, including
                     // the podium. Only the volume above its support is solid.
                     let bottom = base.max(prior.unwrap_or_default());
-                    placed.ground_m += (placed.building.height_m - b.height_m) + bottom;
-                    placed.building.height_m = b.height_m - bottom;
+                    placed.ground_m += (placed.building.height_m - host_height_m) + bottom;
+                    placed.building.height_m = host_height_m - bottom;
                 } else {
                     let [a, b, c, d] = corners;
                     if prior.is_some() {
@@ -1817,7 +1870,9 @@ impl TileJob {
                         source.kits.family(kit).material(placed.building.material),
                     );
                 }
+                let attachments = seat_roof_attachments(&placed, host_height_m, pad, tank);
                 self.buildings.push(placed);
+                self.buildings.extend(attachments);
             });
     }
 
@@ -2978,9 +3033,70 @@ mod stream_tests {
             .filter(|b| b.building.form == Design::RoofWaterTower.form())
             .collect();
         assert!(!tanks.is_empty());
+        let expected_y =
+            10.0 + 32.0 * crate::meshes::rooftop_seat_frac(1).unwrap() - ROOF_TANK_EMBED_M;
         for t in tanks {
-            assert_eq!(t.ground_m, 42.0);
+            assert!((t.ground_m - expected_y).abs() < 1e-4);
             assert_eq!(t.band, Band::CityHouse);
         }
+    }
+
+    #[test]
+    fn rooftop_water_tower_seats_on_actual_mesh_roof_and_skips_unsuitable_meshes() {
+        use timefly_core::settlement::architecture::Design;
+        let seat = |mesh: u16, height_m: f32, ground_m: f32| {
+            let host = PlacedBuilding {
+                building: Building {
+                    footprint: timefly_core::settlement::layout::OrientedRect {
+                        centre: [0.0, 0.0],
+                        half: [15.0, 12.0],
+                        yaw: 0.0,
+                    },
+                    height_m,
+                    form: FORM_HOUSE,
+                    material: timefly_core::settlement::layout::MATERIAL_BAKED_BRICK,
+                },
+                ground_m,
+                seed: 42,
+                kit: timefly_core::settlement::KitId(0),
+                mesh,
+                platform_base_m: None,
+                stone_platform: false,
+                temperate: true,
+                band: Band::Mapped,
+            };
+            let tank = Building {
+                footprint: timefly_core::settlement::layout::OrientedRect {
+                    centre: [10.0, -8.0],
+                    half: [2.1, 2.1],
+                    yaw: 0.0,
+                },
+                height_m: height_m + 7.5,
+                form: Design::RoofWaterTower.form(),
+                material: timefly_core::settlement::layout::MATERIAL_REED,
+            };
+            seat_roof_attachments(&host, height_m, None, Some(tank))
+        };
+        let tower_idx = crate::meshes::mesh_index("tower").unwrap() as u16;
+        let house_idx = crate::meshes::mesh_index("house").unwrap() as u16;
+        let porch_idx = crate::meshes::mesh_index("porch_house").unwrap() as u16;
+        let stepped_idx = crate::meshes::mesh_index("stepped").unwrap() as u16;
+
+        let on_tower = seat(tower_idx, 60.0, 10.0);
+        assert_eq!(on_tower.len(), 1);
+        assert!((on_tower[0].ground_m - (10.0 + 60.0 * 0.95 - ROOF_TANK_EMBED_M)).abs() < 1e-4);
+        assert!((on_tower[0].building.height_m - 7.5).abs() < 1e-4);
+        assert_eq!(on_tower[0].band, Band::CityHouse);
+
+        let on_house = seat(house_idx, 25.0, 4.0);
+        assert_eq!(on_house.len(), 1);
+        assert!((on_house[0].ground_m - (4.0 + 25.0 * 0.88 - ROOF_TANK_EMBED_M)).abs() < 1e-4);
+
+        let on_low_rise = seat(crate::meshes::LOW_RISE_MESH, 20.0, 5.0);
+        assert_eq!(on_low_rise.len(), 1);
+        assert!((on_low_rise[0].ground_m - (5.0 + 20.0 - ROOF_TANK_EMBED_M)).abs() < 1e-4);
+
+        assert!(seat(porch_idx, 20.0, 5.0).is_empty());
+        assert!(seat(stepped_idx, 20.0, 5.0).is_empty());
     }
 }
