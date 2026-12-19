@@ -5446,6 +5446,101 @@ fn narrow_harbours_draw_their_water_and_the_thames_is_drawn_once() {
     }
 }
 
+/// Regression for the Governors Island bug shots (2026-12-18/19): the island's playground and
+/// foreground perimeter road must stand dry above harbour swash, while Buttermilk Channel and
+/// the East River remain wet.
+#[test]
+#[ignore = "reads the real bake (frames, tiles, climate grids)"]
+fn governors_island_stands_above_harbour_swash() {
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::terrain::swash::{SWASH_MAX_AMPLITUDE_M, swash_crest_m};
+    use timefly_core::terrain::{blended_height_m, blended_water};
+    use timefly_worldgen::generate::{RegionPrep, river_tile_margin_m};
+
+    let years = YearsBp(0.0);
+    let h = past_pass(0.0, true);
+    let climate = baked_region_climate(0.0);
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+    for i in frames_needed(&b.timeline, 0.0) {
+        grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+    }
+    let centre = RenderDir(
+        bevy_math::DVec3::new(
+            -0.728_197_808_090_885_5,
+            0.652_160_646_216_149_8,
+            0.210_747_345_934_804_51,
+        )
+        .normalize(),
+    );
+    let frame = RegionFrame { center: centre };
+    let empty = TileSet::new();
+    let probe = snapshot_field(&b.timeline, &b.crust, &empty, false, 0.0, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
+    let tiles = probe_tiles().load(&needed);
+    let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, 0.0, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    let spec = RegionSpec {
+        seed: 2132672514,
+        sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, 0.0),
+        ..RegionSpec::new(centre, years, 0)
+    };
+    let grid = RegionPrep::new(spec, &field, Some(&h), Some(&climate))
+        .finish()
+        .finish();
+
+    for (name, x, z) in [
+        ("playground center", -13_086.7, 1_844.9),
+        ("playground east edge", -13_066.7, 1_844.9),
+    ] {
+        let height = blended_height_m(&grid, x, z);
+        let crest = swash_crest_m(&grid, x, z);
+        println!("{name}: height={height:.3} m, swash_crest={crest:.3} m");
+        assert!(
+            height > SWASH_MAX_AMPLITUDE_M,
+            "{name}: height {height:.3} m is not above SWASH_MAX_AMPLITUDE_M ({SWASH_MAX_AMPLITUDE_M})"
+        );
+        assert!(
+            crest <= 0.0,
+            "{name}: swash crest {crest:.3} m reaches the playground"
+        );
+    }
+
+    let (road_x, road_z) = (-13_102.17, 1_885.31);
+    let road_height = blended_height_m(&grid, road_x, road_z);
+    let road_crest = swash_crest_m(&grid, road_x, road_z);
+    println!("perimeter road / fly pos: height={road_height:.3} m, swash_crest={road_crest:.3} m");
+    assert!(
+        road_height > 0.0,
+        "perimeter road height {road_height:.3} m is not above sea level"
+    );
+    assert!(
+        road_crest <= 0.0,
+        "swash crest {road_crest:.3} m reaches the perimeter road"
+    );
+
+    for (name, lat, lon) in [
+        ("Buttermilk Channel", 40.6880, -74.0120),
+        ("East River under the Brooklyn Bridge", 40.7055, -73.9975),
+    ] {
+        let (x, z) = frame
+            .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
+            .unwrap();
+        let thickness = blended_water(&grid, x, z).thickness_m;
+        println!("{name}: thickness={thickness:.3} m");
+        assert!(
+            thickness > 0.0,
+            "{name}: water thickness {thickness:.3} m is not positive"
+        );
+    }
+}
+
 /// The ground under each surveyed hill (`data/landmarks/hills.json`) without its knobs, as
 /// `packaging/fit_hills.py` fits them to: a Present region centred on the hill's anchor,
 /// finalised, its hill knobs taken out, read with `blended_height_m` every 30 m over 273 x 273

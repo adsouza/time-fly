@@ -5319,5 +5319,28 @@ fn the_survey_bed_ramps_without_steps() {
     }
 }
 
+#[test]
+fn raised_beach_height_has_shore_rise_symmetry_cap_and_blend() {
+    // Symmetric across zero within the capped land band.
+    for d in [10.0, 50.0, 200.0] {
+        let land = raised_beach_height(d, 1.0);
+        let sea = raised_beach_height(-d, -50.0);
+        assert!((land + sea).abs() < 1e-12, "d={d}: land={land}, sea={sea}");
+    }
+    // Positive shore rise at the shoreline on land.
+    assert!(raised_beach_height(0.0, 1.0) >= RAISED_SHORE_RISE_M);
+    assert!(raised_beach_height(25.0, 1.0) > RAISED_SHORE_RISE_M);
+    // Land caps at RAISED_SHORE_RISE_M + RAISED_LAND_MAX_M before blending back to interior.
+    let cap = RAISED_SHORE_RISE_M + RAISED_LAND_MAX_M;
+    assert!((raised_beach_height(SURVEY_RAMP_M, 1.0) - cap).abs() < 1e-12);
+    assert!(raised_beach_height(300.0, 1.0) <= cap + 1e-12);
+    // Sea side stays uncapped up to SURVEY_RAMP_M (avoiding a shallow shelf on deep coasts).
+    let expected_sea = -(RAISED_SHORE_RISE_M + SURVEY_RAMP_M * RAISED_BEACH_SLOPE);
+    assert!((raised_beach_height(-SURVEY_RAMP_M, -50.0) - expected_sea).abs() < 1e-12);
+    // Smooth blend back to interior by 2.0 * SURVEY_RAMP_M on both sides.
+    assert!((raised_beach_height(2.0 * SURVEY_RAMP_M, 1.0) - 1.0).abs() < 1e-12);
+    assert!((raised_beach_height(-2.0 * SURVEY_RAMP_M, -50.0) - (-50.0)).abs() < 1e-12);
+}
+
 /// Today's survey: every piece of made land made.
 const TODAY: timefly_core::deep_time::CalendarYear = timefly_core::hydrology::coastmask::TODAY_CE;
