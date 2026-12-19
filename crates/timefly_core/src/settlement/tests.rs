@@ -782,7 +782,13 @@ fn trees_keep_off_clearings() {
                 let expected: Vec<_> = a
                     .iter()
                     .filter(open)
-                    .filter(|p| !felled || !field.in_crown_reach(p.local_m.x, p.local_m.z))
+                    .filter(|p| {
+                        if felled {
+                            !field.in_crown_reach(p.local_m.x, p.local_m.z)
+                        } else {
+                            !field.near_building(p.local_m.x, p.local_m.z, 2.5)
+                        }
+                    })
                     .copied()
                     .collect();
                 assert_eq!(b, expected, "{class:?} {t:?}");
