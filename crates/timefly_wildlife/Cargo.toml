@@ -23,3 +23,4 @@ bevy_transform = { version = "0.20", default-features = false }
 [dev-dependencies]
 # Supply fixtures only for tests, as in the shell.
 timefly_core = { path = "../timefly_core", features = ["test-tables"] }
+proptest = "1.12"

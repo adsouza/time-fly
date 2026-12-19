@@ -732,4 +732,94 @@ mod tests {
             );
         }
     }
+
+    mod properties {
+        use super::*;
+        use proptest::prelude::*;
+
+        proptest! {
+            #[test]
+            fn periodic_noise_and_fbm_wrap_and_stay_in_unit_interval(
+                u in -10.0f32..10.0,
+                v in -10.0f32..10.0,
+                ku in -5i32..5,
+                kv in -5i32..5,
+                px in 1u32..=16,
+                py in 1u32..=16,
+                octaves in 1u32..=4,
+                seed in any::<u32>(),
+            ) {
+                let n0 = periodic_noise(u, v, px, py, seed);
+                let n1 = periodic_noise(u + ku as f32, v + kv as f32, px, py, seed);
+                prop_assert!((0.0..=1.0).contains(&n0) && (0.0..=1.0).contains(&n1));
+                prop_assert!((n0 - n1).abs() <= 1e-4, "{n0} vs {n1} at ({u},{v}) + ({ku},{kv})");
+
+                let f0 = fbm(u, v, px, py, octaves, seed);
+                let f1 = fbm(u + ku as f32, v + kv as f32, px, py, octaves, seed);
+                prop_assert!((0.0..=1.0).contains(&f0) && (0.0..=1.0).contains(&f1));
+                prop_assert!((f0 - f1).abs() <= 1e-4, "{f0} vs {f1} at ({u},{v}) + ({ku},{kv})");
+            }
+
+            #[test]
+            fn worley_wraps_and_orders_distances(
+                u in -5.0f32..5.0,
+                v in -5.0f32..5.0,
+                ku in -3i32..3,
+                kv in -3i32..3,
+                cells in 2u32..=16,
+                seed in any::<u32>(),
+            ) {
+                let c0 = worley(u, v, cells, seed);
+                let c1 = worley(u + ku as f32, v + kv as f32, cells, seed);
+                prop_assert!(c0.f1 >= 0.0 && c0.f1 <= c0.f2);
+                prop_assert!(c1.f1 >= 0.0 && c1.f1 <= c1.f2);
+                prop_assert!((c0.f1 - c1.f1).abs() <= 1e-3, "{c0:?} vs {c1:?}");
+                prop_assert!((c0.f2 - c1.f2).abs() <= 1e-3, "{c0:?} vs {c1:?}");
+            }
+
+            #[test]
+            fn ramp_is_monotone_and_clamped(
+                a in -100.0f32..100.0,
+                span in 0.01f32..100.0,
+                x in -200.0f32..200.0,
+                dx in 0.0f32..200.0,
+            ) {
+                let b = a + span;
+                let rx = ramp(a, b, x);
+                let ry = ramp(a, b, x + dx);
+                prop_assert!((0.0..=1.0).contains(&rx) && (0.0..=1.0).contains(&ry));
+                prop_assert!(rx <= ry, "{rx} > {ry} for [{a}, {b}] at {x}, {}", x + dx);
+                prop_assert_eq!(ramp(a, b, a), 0.0);
+                prop_assert_eq!(ramp(a, b, b), 1.0);
+            }
+
+            #[test]
+            fn mip_helpers_preserve_size_and_channel_bounds(
+                side in prop::sample::select(vec![2usize, 4, 8]),
+                data in prop::collection::vec(any::<[u8; 4]>(), 64),
+            ) {
+                let level = &data[..side * side];
+                let half = side / 2;
+                let expected = half * half;
+                let cm = colour_mip(level, side);
+                let lm = linear_mip(level, side);
+                let nm = normal_mip(level, side);
+                prop_assert_eq!(cm.len(), expected);
+                prop_assert_eq!(lm.len(), expected);
+                prop_assert_eq!(nm.len(), expected);
+                for (i, ((c, l), n)) in cm.iter().zip(&lm).zip(&nm).enumerate() {
+                    let q = quad(level, side, i);
+                    prop_assert_eq!(c[3], 255);
+                    for k in 0..4 {
+                        let lo = q.iter().map(|p| p[k]).min().unwrap();
+                        let hi = q.iter().map(|p| p[k]).max().unwrap();
+                        prop_assert!((lo..=hi).contains(&l[k]), "ch {k}: {} not in [{lo}, {hi}]", l[k]);
+                    }
+                    let rlo = q.iter().map(|p| p[3]).min().unwrap();
+                    let rhi = q.iter().map(|p| p[3]).max().unwrap();
+                    prop_assert!((rlo..=rhi).contains(&n[3]), "rough {} not in [{rlo}, {rhi}]", n[3]);
+                }
+            }
+        }
+    }
 }

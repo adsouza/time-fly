@@ -861,4 +861,105 @@ mod tests {
             .is_none()
         );
     }
+
+    mod properties {
+        use super::*;
+        use proptest::prelude::*;
+
+        type Mr1Row = (u64, f64, u8, u8, u8, u8, Vec<[i32; 2]>);
+
+        fn encode_mr1(rows: &[Mr1Row]) -> Vec<u8> {
+            let n = rows.len();
+            let mut bytes = Vec::with_capacity(4 + n * 21);
+            bytes.extend_from_slice(b"MR1");
+            bytes.push(n as u8);
+            let mut headers = Vec::with_capacity(n * 21);
+            for (id, width, surface, crossing, conjectural, path, pts) in rows {
+                headers.extend_from_slice(&id.to_le_bytes());
+                headers.extend_from_slice(&width.to_le_bytes());
+                headers.extend_from_slice(&[
+                    *surface,
+                    *crossing,
+                    *conjectural,
+                    *path,
+                    pts.len() as u8,
+                ]);
+            }
+            for field in 0..21 {
+                for row in 0..n {
+                    bytes.push(headers[row * 21 + field]);
+                }
+            }
+            let total_pts: usize = rows.iter().map(|r| r.6.len()).sum();
+            let mut deltas = Vec::with_capacity(total_pts * 8);
+            let (mut x, mut y) = (0i32, 0i32);
+            for r in rows {
+                for &[lon, lat] in &r.6 {
+                    deltas.extend_from_slice(&(lon - x).to_le_bytes());
+                    deltas.extend_from_slice(&(lat - y).to_le_bytes());
+                    x = lon;
+                    y = lat;
+                }
+            }
+            for b in 0..8 {
+                for i in 0..total_pts {
+                    bytes.push(deltas[i * 8 + b]);
+                }
+            }
+            bytes
+        }
+
+        fn row_strategy() -> impl Strategy<Value = Mr1Row> {
+            (
+                any::<u64>(),
+                0.5f64..=100.0,
+                0u8..8,
+                0u8..3,
+                0u8..2,
+                0u8..2,
+                prop::collection::vec(
+                    (-500_000i32..500_000, -500_000i32..500_000).prop_map(|(x, y)| [x, y]),
+                    2..=12,
+                ),
+            )
+        }
+
+        proptest! {
+            #[test]
+            fn modern_road_decode_round_trips_mr1_and_never_panics(
+                rows in prop::collection::vec(row_strategy(), 1..=24),
+                trunc_frac in 0.0f64..1.0,
+            ) {
+                let bytes = encode_mr1(&rows);
+                let decoded = decode(&bytes).expect("valid MR1 frame");
+                prop_assert_eq!(decoded.len(), rows.len());
+                for (got, (id, width, surface, crossing, conjectural, path, pts)) in
+                    decoded.iter().zip(&rows)
+                {
+                    prop_assert_eq!(got.id, *id);
+                    prop_assert_eq!(got.width.to_bits(), width.to_bits());
+                    prop_assert_eq!(got.surface, *surface);
+                    prop_assert_eq!(got.crossing, *crossing);
+                    prop_assert_eq!(got.conjectural, *conjectural);
+                    prop_assert_eq!(got.path, *path);
+                    prop_assert_eq!(&got.points, pts);
+                }
+                let cut = (trunc_frac * bytes.len() as f64) as usize;
+                prop_assert!(decode(&bytes[..cut]).is_err());
+            }
+
+            #[test]
+            fn modern_road_decode_never_panics_on_malformed_frames(
+                prefix in prop::sample::select(vec![&b"MR1"[..], &b"MR2"[..], &b""[..]]),
+                body in prop::collection::vec(any::<u8>(), 0..256),
+            ) {
+                let mut bytes = prefix.to_vec();
+                bytes.extend(body);
+                let result = decode(&bytes);
+                if !prefix.is_empty() && bytes.len() < 4 {
+                    prop_assert!(result.is_err());
+                }
+            }
+        }
+    }
 }

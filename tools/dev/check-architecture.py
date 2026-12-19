@@ -1287,6 +1287,46 @@ def check_negative_examples():
             "context region has no OWNS entry for the spec §19 table"
         ]:
             sys.exit("Architecture check fixture mismatch: a context without OWNS passed")
+        prop_crates = Path(temp) / "prop_crates"
+        (prop_crates / "demo/src").mkdir(parents=True)
+        (prop_crates / "demo/src/active.rs").write_text("proptest! { }")
+        (prop_crates / "demo/proptest-regressions").mkdir(parents=True)
+        (prop_crates / "demo/proptest-regressions/active.txt").write_text("cc deadbeef\n")
+        (prop_crates / "demo/proptest-regressions/orphan.txt").write_text("cc deadbeef\n")
+        prop_got = list(proptest_regression_violations(prop_crates))
+        prop_expected = [
+            "demo/proptest-regressions/orphan.txt: orphaned proptest regression file (demo/src/orphan.rs missing or has no proptest)"
+        ]
+        if prop_got != prop_expected:
+            sys.exit(f"Architecture check fixture mismatch (proptest): {prop_got} != {prop_expected}")
+
+
+def proptest_regression_violations(crates_root=ROOT):
+    """Every checked-in proptest regression file must correspond to an existing .rs file
+    containing a `proptest!` block or `TestRunner::new` so moved seeds are never silently dropped."""
+    files = sorted(set(
+        list(crates_root.glob("**/proptest-regressions/**/*.txt"))
+        + list(crates_root.glob("**/*.proptest-regressions"))
+    ))
+    for rf in files:
+        if not rf.is_file():
+            continue
+        rel = rf.relative_to(crates_root)
+        if rf.suffix == ".proptest-regressions":
+            src = rf.with_suffix(".rs")
+        else:
+            parts = rel.parts
+            crate = parts[0]
+            idx = parts.index("proptest-regressions")
+            inner = Path(*parts[idx + 1:]).with_suffix(".rs")
+            src = crates_root / crate / "src" / inner
+        has_prop = False
+        if src.is_file():
+            text = src.read_text()
+            has_prop = "proptest!" in text or "TestRunner::new" in text
+        if not has_prop:
+            src_label = src.relative_to(crates_root).as_posix()
+            yield f"{rel.as_posix()}: orphaned proptest regression file ({src_label} missing or has no proptest)"
 
 
 if __name__ == "__main__":
@@ -1296,7 +1336,7 @@ if __name__ == "__main__":
     if "--write-context-table" in sys.argv:
         write_context_table()
     errors = (list(violations()) + list(spec_violations()) + list(architecture_violations())
-              + list(packaging_bake_violations()))
+              + list(packaging_bake_violations()) + list(proptest_regression_violations()))
     if errors:
         sys.exit("\n".join(errors))
     check_negative_examples()

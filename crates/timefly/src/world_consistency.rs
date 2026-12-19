@@ -642,7 +642,7 @@ fn any_step() -> impl Strategy<Value = Step> {
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig::with_cases(16))]
+    #![proptest_config(ProptestConfig::with_cases(timefly_core::testkit::proptest_cases(16)))]
 
     /// Extending `finish_step`'s property (only a shown request's region is shown): over any
     /// sequence of shown grids, date changes, departures and late routes, every building drawn

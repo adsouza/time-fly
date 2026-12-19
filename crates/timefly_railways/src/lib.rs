@@ -1201,4 +1201,66 @@ mod tests {
             assert!(!column(-10.));
         }
     }
+
+    mod properties {
+        use super::*;
+        use proptest::prelude::*;
+
+        proptest! {
+            #[test]
+            fn tile_parse_never_panics_on_arbitrary_bytes(
+                zstd_prefix in any::<bool>(),
+                body in prop::collection::vec(any::<u8>(), 0..512),
+            ) {
+                let mut bytes = if zstd_prefix { ZSTD_MAGIC.to_vec() } else { Vec::new() };
+                bytes.extend(body);
+                let _ = Tile::parse(bytes);
+            }
+
+            #[test]
+            fn tile_parse_round_trips_valid_directories_and_rejects_corrupted_ones(
+                gaps in prop::collection::vec(0u32..4, 2500),
+                corrupt_slot in 0usize..2500,
+                corrupt_kind in 0u8..4,
+            ) {
+                let mut offsets = Vec::with_capacity(2501);
+                let mut cur = 0u32;
+                offsets.push(0);
+                for g in gaps {
+                    cur += g * 12;
+                    offsets.push(cur);
+                }
+                let mut bytes = Vec::with_capacity(HEADER + cur as usize);
+                for &o in &offsets {
+                    bytes.extend_from_slice(&o.to_le_bytes());
+                }
+                bytes.resize(HEADER + cur as usize, 0);
+                let parsed = Tile::parse(bytes.clone()).expect("valid directory");
+                for (i, &o) in offsets.iter().enumerate() {
+                    prop_assert_eq!(parsed.offset(i), o as usize);
+                }
+
+                // Corrupt one rule at a time and confirm rejection.
+                let mut bad = bytes;
+                match corrupt_kind {
+                    0 => bad[0..4].copy_from_slice(&12u32.to_le_bytes()), // offset(0) != 0
+                    1 => {
+                        let wrong = cur.wrapping_add(12);
+                        bad[2500 * 4..2501 * 4].copy_from_slice(&wrong.to_le_bytes());
+                    }
+                    2 => {
+                        // Break mod-12 alignment.
+                        let slot = (corrupt_slot % 2499) + 1;
+                        let val = offsets[slot] + 1;
+                        bad[slot * 4..(slot + 1) * 4].copy_from_slice(&val.to_le_bytes());
+                    }
+                    _ => {
+                        // Break monotonicity or payload length.
+                        bad.push(0);
+                    }
+                }
+                prop_assert!(Tile::parse(bad).is_err());
+            }
+        }
+    }
 }

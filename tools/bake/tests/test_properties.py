@@ -24,7 +24,8 @@ from timefly_bake import ages, cube, formats, geo, log, paleodem, plates
 
 # numpy's first call in a process can be slow; correctness, not speed, is under test here.
 settings.register_profile("bake", deadline=None)
-settings.load_profile("bake")
+settings.register_profile("deep", max_examples=500, deadline=None)
+settings.load_profile(os.environ.get("HYPOTHESIS_PROFILE", "bake"))
 
 finite = st.floats(allow_nan=False, allow_infinity=False)
 # A coordinate that is often exactly 0 or +-1, so face edges, corners and axis ties come up.

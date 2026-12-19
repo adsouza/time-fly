@@ -73,7 +73,7 @@ fn modern_water_grid() -> &'static RegionGrid {
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig::with_cases(24))]
+    #![proptest_config(ProptestConfig::with_cases(timefly_core::testkit::proptest_cases(24)))]
 
     /// Tiles over the lake's shore and across the river: no plant stands in drawn water.
     #[test]

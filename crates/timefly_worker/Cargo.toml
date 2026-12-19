@@ -20,3 +20,4 @@ js-sys = "0.3"
 [dev-dependencies]
 bevy_math = "0.20"
 timefly_core = { path = "../timefly_core", features = ["test-tables"] }
+proptest = "1.12"

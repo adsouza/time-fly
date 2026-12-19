@@ -118,3 +118,88 @@ pub fn floor(grid: &RegionGrid, settings: &LodSettings, point: DVec2) -> Option<
         })
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use proptest::prelude::*;
+    use timefly_core::deep_time::YearsBp;
+    use timefly_core::geo::RenderDir;
+    use timefly_core::landmarks::GroundKind;
+    use timefly_core::region::grid::Field;
+
+    fn tilted_grid(base: f32, gx: f32, gz: f32) -> RegionGrid {
+        let res = 17u32;
+        let size_m = 10_000.0;
+        let step = size_m / f64::from(res - 1);
+        let mut elev = Vec::with_capacity((res * res) as usize);
+        for row in 0..res {
+            for col in 0..res {
+                let x = -size_m * 0.5 + f64::from(col) * step;
+                let z = -size_m * 0.5 + f64::from(row) * step;
+                elev.push(base + gx * (x as f32) + gz * (z as f32));
+            }
+        }
+        let inner = Field::dry(res, size_m, elev, vec![[0; 4]; (res * res) as usize]);
+        let apron = Field::dry(
+            res,
+            size_m * 2.0,
+            vec![base; (res * res) as usize],
+            vec![[0; 4]; (res * res) as usize],
+        );
+        RegionGrid {
+            spec: RegionSpec {
+                center: RenderDir(bevy_math::DVec3::Z),
+                snapshot: YearsBp(0.0),
+                seed: 1,
+                inner_res: res,
+                apron_res: res,
+                sea_level_anomaly_m: 0.0,
+            },
+            inner,
+            apron,
+            boulders: Vec::new(),
+        }
+    }
+
+    proptest! {
+        #[test]
+        fn seat_m_is_no_higher_than_any_sampled_footprint_point_minus_embed(
+            base in -100.0f32..1000.0,
+            gx in -0.05f32..0.05,
+            gz in -0.05f32..0.05,
+            cx in -2_000.0f64..2_000.0,
+            cz in -2_000.0f64..2_000.0,
+            ha in 5.0f64..150.0,
+            hw in 5.0f64..150.0,
+            angle in 0.0f64..std::f64::consts::TAU,
+        ) {
+            let entry = landmarks::table::shipped()
+                .entries
+                .iter()
+                .find(|e| e.ground.kind == GroundKind::Pad && e.ground.height_m.is_none())
+                .expect("shipped pad entry without fixed height");
+            let stage = &entry.stages[0];
+            let grid = tilted_grid(base, gx, gz);
+            let settings = LodSettings::region();
+            let placed = Placed {
+                entry,
+                stage,
+                centre: DVec2::new(cx, cz),
+                axis: DVec2::new(angle.cos(), angle.sin()),
+                half: DVec2::new(ha, hw),
+                precinct: None,
+            };
+            let seated = seat_m(&grid, &settings, &placed);
+            prop_assert!(seated.is_finite());
+            for (u, v) in [
+                (0.0, 0.0), (ha, hw), (ha, -hw), (-ha, hw), (-ha, -hw),
+                (ha, 0.0), (-ha, 0.0), (0.0, hw), (0.0, -hw),
+            ] {
+                let q = placed.point(u, v);
+                let g = f64::from(drawn_ground_m(&grid, &settings, q.x, q.y, 0));
+                prop_assert!(seated <= g - EMBED_M + 1e-4, "{seated} > {} at ({u},{v})", g - EMBED_M);
+            }
+        }
+    }
+}

@@ -3468,7 +3468,7 @@ mod tests {
     }
 
     proptest::proptest! {
-        #![proptest_config(proptest::prelude::ProptestConfig::with_cases(6))]
+        #![proptest_config(proptest::prelude::ProptestConfig::with_cases(crate::testkit::proptest_cases(6)))]
 
         /// Task 11d fix round 3: whatever the estuary and lagoons beside it, no interior burnt
         /// node drains to the ocean, and none is ocean.
@@ -4356,7 +4356,7 @@ mod tests {
     }
 
     proptest::proptest! {
-        #![proptest_config(proptest::prelude::ProptestConfig::with_cases(16))]
+        #![proptest_config(proptest::prelude::ProptestConfig::with_cases(crate::testkit::proptest_cases(16)))]
 
         /// Whatever the islands, the era and the lattice, every chain ends where a river may
         /// (a closed-basin sink only at the present day or at a pit on today's terrain), reaches

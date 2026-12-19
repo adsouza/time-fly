@@ -987,4 +987,74 @@ mod tests {
         assert_eq!(lod_at(40_000.0, 230.0), None);
         assert_eq!(lod_at(5_000.0, 20.0), None);
     }
+
+    mod properties {
+        use super::*;
+        use proptest::prelude::*;
+
+        fn rank(lod: Option<Lod>) -> u8 {
+            match lod {
+                Some(Lod::Full) => 0,
+                Some(Lod::Mid) => 1,
+                Some(Lod::Far) => 2,
+                None => 3,
+            }
+        }
+
+        proptest! {
+            #[test]
+            fn lod_at_is_monotone_and_respects_range_bounds(
+                s1 in 0.0f64..5_000.0,
+                ds in 0.0f64..5_000.0,
+                d1 in 0.0f64..100_000.0,
+                dd in 0.0f64..100_000.0,
+            ) {
+                let s2 = s1 + ds;
+                let (r1, r2) = (far_range_m(s1), far_range_m(s2));
+                prop_assert!((MID_RANGE_M..=60_000.0).contains(&r1));
+                prop_assert!((MID_RANGE_M..=60_000.0).contains(&r2));
+                prop_assert!(r1 <= r2);
+                prop_assert!(rank(lod_at(d1, s1)) <= rank(lod_at(d1 + dd, s1)));
+            }
+
+            #[test]
+            fn extend_turned_preserves_heights_radii_and_collider_extents(
+                cx in -20.0f32..20.0,
+                cy in -5.0f32..20.0,
+                cz in -20.0f32..20.0,
+                sx in 0.5f32..10.0,
+                sy in 0.5f32..10.0,
+                sz in 0.5f32..10.0,
+                ax in -20.0f32..20.0,
+                az in -20.0f32..20.0,
+                yaw in -std::f32::consts::PI..std::f32::consts::PI,
+            ) {
+                let about = Vec2::new(ax, az);
+                let centre = Vec3::new(cx, cy, cz);
+                let size = Vec3::new(sx, sy, sz);
+                let mut child = Model::default();
+                child.part([200, 180, 150]).cuboid(centre, size, Quat::IDENTITY);
+                child.collide(centre, size);
+                let orig_verts: Vec<Vec3> = child.triangles().flatten().collect();
+                let orig_half = child.colliders[0].half;
+
+                let mut parent = Model::default();
+                parent.extend_turned(child, about, yaw);
+                let turned_verts: Vec<Vec3> = parent.triangles().flatten().collect();
+                prop_assert_eq!(turned_verts.len(), orig_verts.len());
+                for (a, b) in orig_verts.iter().zip(&turned_verts) {
+                    prop_assert!((a.y - b.y).abs() <= 1e-4);
+                    let ra = Vec2::new(a.x, a.z).distance(about);
+                    let rb = Vec2::new(b.x, b.z).distance(about);
+                    prop_assert!((ra - rb).abs() <= 1e-3, "{ra} vs {rb}");
+                }
+                let c = parent.colliders[0];
+                prop_assert_eq!(c.half, orig_half);
+                let (sin, cos) = yaw.sin_cos();
+                let d = Vec2::new(cx - ax, cz - az);
+                let expected = Vec3::new(ax + d.x * cos - d.y * sin, cy, az + d.x * sin + d.y * cos);
+                prop_assert!(c.centre.distance(expected) <= 1e-3);
+            }
+        }
+    }
 }

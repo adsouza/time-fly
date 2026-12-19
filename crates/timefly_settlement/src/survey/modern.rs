@@ -431,4 +431,81 @@ mod tests {
         }
         assert!(nearby > 0, "no downtown Toronto footprints");
     }
+
+    mod properties {
+        use super::*;
+        use proptest::prelude::*;
+
+        fn pack(rows: &[Wing]) -> Vec<u8> {
+            let n = rows.len();
+            let mut planes = vec![0u8; n * ROW_BYTES];
+            let (mut lon, mut lat) = (0i32, 0i32);
+            for (i, w) in rows.iter().enumerate() {
+                let dl = w.lon.wrapping_sub(lon).to_le_bytes();
+                let da = w.lat.wrapping_sub(lat).to_le_bytes();
+                lon = w.lon;
+                lat = w.lat;
+                let rec = [
+                    dl[0],
+                    dl[1],
+                    dl[2],
+                    dl[3],
+                    da[0],
+                    da[1],
+                    da[2],
+                    da[3],
+                    w.length.to_le_bytes()[0],
+                    w.length.to_le_bytes()[1],
+                    w.width.to_le_bytes()[0],
+                    w.width.to_le_bytes()[1],
+                    w.bearing.to_le_bytes()[0],
+                    w.bearing.to_le_bytes()[1],
+                    w.height.to_le_bytes()[0],
+                    w.height.to_le_bytes()[1],
+                    w.base.to_le_bytes()[0],
+                    w.base.to_le_bytes()[1],
+                ];
+                for j in 0..ROW_BYTES {
+                    planes[j * n + i] = rec[j];
+                }
+            }
+            planes
+        }
+
+        fn wing_strategy() -> impl Strategy<Value = Wing> {
+            (
+                any::<i32>(),
+                any::<i32>(),
+                any::<u16>(),
+                any::<u16>(),
+                any::<u16>(),
+                any::<u16>(),
+                any::<u16>(),
+            )
+                .prop_map(|(lon, lat, length, width, bearing, height, base)| Wing {
+                    lon,
+                    lat,
+                    length,
+                    width,
+                    bearing,
+                    height,
+                    base,
+                })
+        }
+
+        proptest! {
+            #[test]
+            fn tmb2_unpack_round_trips_and_rejects_partial_records(
+                rows in prop::collection::vec(wing_strategy(), 0..64),
+                extra in 1usize..ROW_BYTES,
+            ) {
+                let bytes = pack(&rows);
+                let back = unpack(&bytes).expect("valid TMB2 planes");
+                prop_assert_eq!(back, rows);
+                let mut bad = bytes;
+                bad.resize(bad.len() + extra, 0);
+                prop_assert!(unpack(&bad).is_err());
+            }
+        }
+    }
 }

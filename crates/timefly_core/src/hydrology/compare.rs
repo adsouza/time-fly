@@ -802,7 +802,7 @@ mod tests {
     }
 
     proptest! {
-        #![proptest_config(ProptestConfig::with_cases(64))]
+        #![proptest_config(ProptestConfig::with_cases(crate::testkit::proptest_cases(64)))]
 
         /// The index finds the same nearest segment as a search of all of them.
         #[test]

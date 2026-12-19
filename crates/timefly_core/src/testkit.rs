@@ -19,6 +19,17 @@ use crate::region::frame::{EARTH_RADIUS_M, RegionFrame};
 use crate::region::tiles::{TileSet, fixtures::tile_from};
 use crate::surface::{FrameMeta, FrameSource, Timeline};
 
+/// Scales a proptest case count by `TIMEFLY_PROPTEST_SCALE` (default 1) so nightly CI can
+/// sweep low-case suites more deeply without slowing PR checks.
+pub fn proptest_cases(base: u32) -> u32 {
+    let scale = std::env::var("TIMEFLY_PROPTEST_SCALE")
+        .ok()
+        .and_then(|s| s.parse::<u32>().ok())
+        .filter(|&n| n >= 1)
+        .unwrap_or(1);
+    base.saturating_mul(scale)
+}
+
 /// A synthetic coarse field: elevation from a function of the direction, geographic keys.
 pub struct FnField<G: Fn(RenderDir) -> f64 + Sync> {
     pub f: G,

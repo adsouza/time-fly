@@ -7,3 +7,6 @@ edition = "2024"
 # natural surfaces' detail. Pure functions to texel bytes, with no dependencies; the shell turns
 # the layers into GPU images.
 [dependencies]
+
+[dev-dependencies]
+proptest = "1.12"

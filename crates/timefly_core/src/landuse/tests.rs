@@ -252,7 +252,7 @@ fn bad_tables_are_refused() {
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig::with_cases(64))]
+    #![proptest_config(ProptestConfig::with_cases(crate::testkit::proptest_cases(64)))]
 
     /// Shares stay in [0, 1], and every value lies between the bracketing steps' own.
     #[test]

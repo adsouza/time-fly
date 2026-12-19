@@ -4955,7 +4955,7 @@ mod tests {
     }
 
     proptest! {
-        #![proptest_config(ProptestConfig { cases: 16, ..ProptestConfig::default() })]
+        #![proptest_config(ProptestConfig { cases: timefly_core::testkit::proptest_cases(16), ..ProptestConfig::default() })]
 
         /// The fine floor keeps the level and the bed from rising downstream, through
         /// confluences, over fine ground with pits the coarse floor does not see.
