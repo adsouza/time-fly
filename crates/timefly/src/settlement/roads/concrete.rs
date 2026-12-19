@@ -1,7 +1,7 @@
 //! Cast concrete for the parapets, deck undersides and piers of elevated roads.
 use super::*;
 use crate::textures::{
-    TEXTURE_PX, colour_mip, fbm, hash3, mip_chain, periodic_noise, texture_array, unit,
+    TEXTURE_PX, colour_mip, fbm, hash3, mip_chain, periodic_noise, rgba_layer, texture_array, unit,
 };
 use bevy::render::render_resource::TextureFormat;
 
@@ -10,33 +10,29 @@ use bevy::render::render_resource::TextureFormat;
 const REPEAT_M: f32 = 8.;
 
 fn texture() -> Image {
-    let mut pixels = Vec::with_capacity((TEXTURE_PX * TEXTURE_PX) as usize);
-    for y in 0..TEXTURE_PX {
-        for x in 0..TEXTURE_PX {
-            let u = (x as f32 + 0.5) / TEXTURE_PX as f32;
-            let v = (y as f32 + 0.5) / TEXTURE_PX as f32;
-            let panel = unit(hash3(x / 64, y / 32, 13));
-            let grain = unit(hash3(x, y, 27));
-            let mottling = fbm(u, v, 7, 7, 4, 41);
-            // Runoff varies slowly down the face, with finer streaks of dirt.
-            let rain = periodic_noise(u, v, 57, 3, 71);
-            let dirt = (rain - 0.5).max(0.) * periodic_noise(u, v, 110, 5, 91);
-            let mut shade =
-                122. + 13. * (panel - 0.5) + 39. * (mottling - 0.5) + 25. * (grain - 0.5)
-                    - 46. * dirt;
-            // Recessed joints, a worn lip and small paired form-tie holes.
-            if x.is_multiple_of(64) || y.is_multiple_of(32) {
-                shade -= 24.;
-            } else if x % 64 == 1 || y % 32 == 1 {
-                shade += 7.;
-            }
-            let hole = (x % 64).abs_diff(32).abs_diff(22).pow(2) + (y % 32).abs_diff(16).pow(2);
-            if hole <= 1 {
-                shade -= 42.;
-            }
-            pixels.push([(shade + 2.) as u8, shade as u8, (shade - 5.) as u8, 255]);
+    let pixels = rgba_layer(|x, y| {
+        let u = (x as f32 + 0.5) / TEXTURE_PX as f32;
+        let v = (y as f32 + 0.5) / TEXTURE_PX as f32;
+        let panel = unit(hash3(x / 64, y / 32, 13));
+        let grain = unit(hash3(x, y, 27));
+        let mottling = fbm(u, v, 7, 7, 4, 41);
+        // Runoff varies slowly down the face, with finer streaks of dirt.
+        let rain = periodic_noise(u, v, 57, 3, 71);
+        let dirt = (rain - 0.5).max(0.) * periodic_noise(u, v, 110, 5, 91);
+        let mut shade =
+            122. + 13. * (panel - 0.5) + 39. * (mottling - 0.5) + 25. * (grain - 0.5) - 46. * dirt;
+        // Recessed joints, a worn lip and small paired form-tie holes.
+        if x.is_multiple_of(64) || y.is_multiple_of(32) {
+            shade -= 24.;
+        } else if x % 64 == 1 || y % 32 == 1 {
+            shade += 7.;
         }
-    }
+        let hole = (x % 64).abs_diff(32).abs_diff(22).pow(2) + (y % 32).abs_diff(16).pow(2);
+        if hole <= 1 {
+            shade -= 42.;
+        }
+        [(shade + 2.) as u8, shade as u8, (shade - 5.) as u8, 255]
+    });
     texture_array(
         &[mip_chain(&pixels, colour_mip)],
         TextureFormat::Rgba8UnormSrgb,
