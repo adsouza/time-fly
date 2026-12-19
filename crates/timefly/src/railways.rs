@@ -391,17 +391,17 @@ fn collect(
 
 fn track_texture() -> Image {
     let atlas = track_atlas();
-    let mut img = Image::new(
+    let mut img = Image::new_uninit(
         Extent3d {
             width: atlas.width,
             height: atlas.height,
             depth_or_array_layers: 1,
         },
         TextureDimension::D2,
-        atlas.data,
         TextureFormat::Rgba8UnormSrgb,
         RenderAssetUsages::RENDER_WORLD,
     );
+    img.data = Some(atlas.data);
     img.texture_descriptor.mip_level_count = atlas.mip_level_count;
     img.sampler = ImageSampler::Descriptor(ImageSamplerDescriptor {
         address_mode_v: ImageAddressMode::Repeat,
@@ -513,6 +513,17 @@ fn spawn_tracks(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn track_texture_builds_with_all_mip_levels() {
+        let img = track_texture();
+        let atlas = track_atlas();
+        assert_eq!(
+            img.texture_descriptor.mip_level_count,
+            atlas.mip_level_count
+        );
+        assert_eq!(img.data.as_ref().map(Vec::len), Some(atlas.data.len()));
+    }
 
     #[test]
     fn no_cuts_is_the_terrains_empty_buffer() {
