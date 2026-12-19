@@ -1183,14 +1183,21 @@ pub(crate) fn field_sea_margin(grid: &RegionGrid, x: f64, z: f64, share: f32) ->
         return 1.0;
     }
     let shore = blended_byte(grid, x, z, |f: &Field, i: usize| {
-        f.surface()[i][3] & SURFACE_SHORE
+        if f.surface()[i][3] & SURFACE_SHORE != 0 {
+            255
+        } else {
+            0
+        }
     });
     if shore <= 0.0 {
         return 1.0;
     }
-    parcels::sea_margin([x as f32, z as f32], |p| {
+    let t = (shore / 0.35).clamp(0.0, 1.0);
+    let smooth = t * t * (3.0 - 2.0 * t);
+    let margin = parcels::sea_margin([x as f32, z as f32], |p| {
         blended_height_m(grid, f64::from(p[0]), f64::from(p[1]))
-    })
+    });
+    1.0 + (margin - 1.0) * smooth
 }
 
 /// Probe directions around a point for [`near_drawn_water`].

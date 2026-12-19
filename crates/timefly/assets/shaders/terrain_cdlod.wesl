@@ -981,6 +981,10 @@ struct FieldWater {
     tide: vec2<f32>,
     // The share of the taps that are a canal's (`canal_tap`).
     canal: f32,
+    // Bilinear share of river/canal taps, standing-water taps, and max river half-width (m).
+    river: f32,
+    standing: f32,
+    max_river_half: f32,
 }
 
 // `CANAL_FLOW_MPS` in timefly_core::landmarks::canals: a canal's texels flow at 0.2 m/s, a
@@ -1112,7 +1116,29 @@ fn field_water(tex: texture_2d<u32>, field: vec4<f32>, xz: vec2<f32>) -> FieldWa
     }
     let c_top = canal_tap(w00) + (canal_tap(w10) - canal_tap(w00)) * f.x;
     let c_bottom = canal_tap(w01) + (canal_tap(w11) - canal_tap(w01)) * f.x;
-    return FieldWater(a, flow.xy, flow.zw, c_top + (c_bottom - c_top) * f.y);
+    let r00_f = select(0.0, 1.0, w00.z != RIVER_NONE_WORD);
+    let r10_f = select(0.0, 1.0, w10.z != RIVER_NONE_WORD);
+    let r01_f = select(0.0, 1.0, w01.z != RIVER_NONE_WORD);
+    let r11_f = select(0.0, 1.0, w11.z != RIVER_NONE_WORD);
+    let rv_top = r00_f + (r10_f - r00_f) * f.x;
+    let rv_bottom = r01_f + (r11_f - r01_f) * f.x;
+    let river_share = rv_top + (rv_bottom - rv_top) * f.y;
+    let st_top = m00 + (m10 - m00) * f.x;
+    let st_bottom = m01 + (m11 - m01) * f.x;
+    let standing_share = st_top + (st_bottom - st_top) * f.y;
+    let max_rh = max(
+        max(a00.z * r00_f, a10.z * r10_f),
+        max(a01.z * r01_f, a11.z * r11_f),
+    );
+    return FieldWater(
+        a,
+        flow.xy,
+        flow.zw,
+        c_top + (c_bottom - c_top) * f.y,
+        river_share,
+        standing_share,
+        max_rh,
+    );
 }
 
 // `blended_water`: each field's water, mixed quantity by quantity with `blended_height`'s
@@ -1140,6 +1166,9 @@ fn blended_water(
             wi.flow + (wa.flow - wi.flow) * s,
             mix(wi.tide, wa.tide, s),
             mix(wi.canal, wa.canal, s),
+            mix(wi.river, wa.river, s),
+            mix(wi.standing, wa.standing, s),
+            mix(wi.max_river_half, wa.max_river_half, s),
         );
     }
     return WaterSample(w.a.x, w.a.y, w.a.z - abs(w.a.w), w.flow, w.tide, w.a.z);
