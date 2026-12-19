@@ -547,6 +547,22 @@ fn replaces_edge(p: &timefly_core::landmarks::Placed, a: DVec2, b: DVec2, axis: 
 
 // Do not hang a second low deck through a purpose-built bridge. Other roads
 // crossing its footprint still pass underneath it.
+/// Whether a landmark placement represents a bridge, viaduct, or causeway structure.
+pub(super) fn is_bridge_landmark(p: &timefly_core::landmarks::Placed) -> bool {
+    matches!(
+        p.stage.params,
+        Params::ArchBridge(_)
+            | Params::SuspensionBridge(_)
+            | Params::CantileverBridge(_)
+            | Params::BasculeBridge(_)
+            | Params::MillauViaduct(_)
+            | Params::PonteVecchio(_)
+            | Params::Causeway(_)
+    ) || (matches!(p.stage.params, Params::WorldSite(_))
+        && matches!(p.entry.category.as_str(), "bridges" | "bridge"))
+        || p.entry.id == "pont-du-gard"
+}
+
 fn landmark_span(source: &SettlementSource, mid: DVec2, axis: DVec2) -> bool {
     source.works.landmarks().any(|p| follows_deck(p, mid, axis))
 }
@@ -598,17 +614,8 @@ fn follows_deck(p: &timefly_core::landmarks::Placed, mid: DVec2, axis: DVec2) ->
             .any(|&[start, end]| aligned(point(start), point(end), 9.));
     }
     p.axis.dot(axis).abs() > 0.8
-        && (matches!(
-            p.stage.params,
-            Params::ArchBridge(_)
-                | Params::SuspensionBridge(_)
-                | Params::CantileverBridge(_)
-                | Params::BasculeBridge(_)
-                | Params::MillauViaduct(_)
-                | Params::PonteVecchio(_)
-        ) || (matches!(p.stage.params, Params::WorldSite(_))
-            && matches!(p.entry.category.as_str(), "bridges" | "bridge"))
-            || p.entry.id == "pont-du-gard")
+        && !matches!(p.stage.params, Params::Causeway(_))
+        && is_bridge_landmark(p)
 }
 
 #[cfg(test)]

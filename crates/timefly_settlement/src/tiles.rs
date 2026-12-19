@@ -1625,6 +1625,15 @@ impl TileJob {
         }
         if let Some((at, dirs, half)) = fabric::corner_signal(d, site, year)
             && let Some((x, z)) = seat.carry.point(basis, at)
+            && !self.survey.ground.near(x, z, 1.0)
+            && !self
+                .survey
+                .blocks
+                .overlaps(&timefly_core::settlement::layout::OrientedRect {
+                    centre: [x, z],
+                    half: [1.0, 1.0],
+                    yaw: 0.0,
+                })
         {
             let at = DVec2::new(x, z);
             // The streets' directions carried into the region's frame.
@@ -1811,7 +1820,17 @@ impl TileJob {
                 } else {
                     None
                 };
+                let [x, z] = f.centre;
+                let base_m = base;
+                let hits_viaduct = survey
+                    .viaduct_levels
+                    .height_near(x, z, f.half[0].max(f.half[1]))
+                    .is_some_and(|neg| {
+                        let lift = -neg;
+                        lift > 0.3 && base_m < lift + 3.0 && b.height_m > lift - 1.5
+                    });
                 if (!owns && prior.is_none())
+                    || hits_viaduct
                     || prior.is_some_and(|h| h >= b.height_m)
                     || std::iter::once(f.centre).chain(f.corners()).any(|[x, z]| {
                         timefly_core::settlement::sites::drawn_water(&source.grid, x, z).is_some()
@@ -1820,7 +1839,6 @@ impl TileJob {
                 {
                     return;
                 }
-                let [x, z] = f.centre;
                 let placement = Placement {
                     kit,
                     style: Style::Metro,
