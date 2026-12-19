@@ -341,7 +341,7 @@ def _mapped_footprints(plan, today, rows):
             g = g.intersection(clip)
         if exclusion is not None and exclusion.intersects(g):
             g = g.difference(exclusion)
-        if g.is_empty:
+        if g.is_empty() or g.area < 36.0:
             continue
         x, y = g.centroid.coords[0]
         i, j = math.floor((x - u0) / step), math.floor((y - v0) / step)
@@ -354,7 +354,20 @@ def _mapped_footprints(plan, today, rows):
             raise ValueError(f"{plan['id']}: unrepresentable height {h}")
         start = len(rectangles)
         for poly in _pieces(g):
-            rectangles.extend((*rect, hd) for rect in _mapped_rects(poly))
+            for rect in _mapped_rects(poly):
+                w = rect[2] * 0.1
+                l = rect[3] * 0.1
+                min_w = min(w, l)
+                area = w * l
+                if (
+                    min_w < 2.2
+                    or (h >= 24.0 and min_w < 4.0)
+                    or (h >= 20.0 and min_w < 4.5 and h / min_w > 8.0)
+                    or (h >= 20.0 and area < 20.0)
+                    or (h >= 45.0 and h / min_w > 18.0)
+                ):
+                    continue
+                rectangles.append((*rect, hd))
         buildings += len(rectangles) != start
     rectangles.sort()
     packed = b"".join(struct.pack("<iiHHHH", *r) for r in rectangles)
