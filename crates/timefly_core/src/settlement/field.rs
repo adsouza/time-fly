@@ -119,7 +119,7 @@ const GARDEN_BUCKET_M: f64 = 512.0;
 
 /// How far (m) from a house's walls a garden suburb's yard tree stands, so its crown keeps off
 /// the roof.
-pub const YARD_TREE_CLEAR_M: f64 = 5.0;
+pub const YARD_TREE_CLEAR_M: f64 = 8.5;
 
 /// A site's tangent frame carried onto a region's: its points and its buildings' footprints,
 /// turned by the site's own east as the region's frame sees it.

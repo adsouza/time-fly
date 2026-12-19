@@ -703,11 +703,15 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
                 continue;
             };
             let [u, v] = district_local(fp, ab);
+            let year = age.calendar_year();
+            let (lat, lon) = geo_to_latlon(render_to_geo(centre));
+            let has_brownstones =
+                crate::settlement::architecture::brownstone_share(lat, lon, year) > 0.0;
             let (style, main, lanes) =
-                if district.suburban(fp.style, age.calendar_year(), u.hypot(v)) {
+                if !has_brownstones && district.suburban(fp.style, year, u.hypot(v)) {
                     (Style::Metro, Surface::Garden, Surface::Garden)
                 } else {
-                    let (main, lanes) = surfaces(fp.style, age.calendar_year());
+                    let (main, lanes) = surfaces(fp.style, year);
                     (fp.style, main, lanes)
                 };
             let seed = hash3([ab[0], ab[1], fp.seed as i32], SEED);
@@ -716,8 +720,6 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
             // port's its quays.
             let plain = temple.is_none() && bazaars == 0 && !port && !district.carthage;
             let suburban = main == Surface::Garden;
-            let year = age.calendar_year();
-            let (lat, lon) = geo_to_latlon(render_to_geo(centre));
             let district = District {
                 turn,
                 main,

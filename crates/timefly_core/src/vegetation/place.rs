@@ -629,8 +629,13 @@ impl<'a> Stand<'a> {
             return None;
         }
         // Trees keep off every site's clearing, and far enough beyond it that their crowns stay
-        // off its houses: no wood grows through a town or a camp.
-        if class == SizeClass::Tree && field.settlements.is_some_and(|s| s.in_crown_reach(x, z)) {
+        // off its houses: no wood grows through a town or a camp. Shrubs also clear walls.
+        if (class == SizeClass::Tree && field.settlements.is_some_and(|s| s.in_crown_reach(x, z)))
+            || (class == SizeClass::Shrub
+                && field
+                    .settlements
+                    .is_some_and(|s| s.near_building(x, z, 2.5)))
+        {
             return None;
         }
         // The texel's categories.
@@ -759,18 +764,18 @@ impl<'a> Stand<'a> {
             return town;
         }
         use crate::settlement::field::{Planting, YARD_TREE_CLEAR_M};
-        self.field
-            .settlements
-            .and_then(|s| {
-                s.planting(x, z)
-                    .filter(|_| !s.near_building(x, z, YARD_TREE_CLEAR_M))
+        let Some(s) = self.field.settlements else {
+            return town;
+        };
+        if s.near_building(x, z, YARD_TREE_CLEAR_M) {
+            return 0.0;
+        }
+        s.planting(x, z).map_or(town, |planting| {
+            town.max(match planting {
+                Planting::Yards => YARD_TREE_SHARE,
+                Planting::Cemetery => CEMETERY_TREE_SHARE,
             })
-            .map_or(town, |planting| {
-                town.max(match planting {
-                    Planting::Yards => YARD_TREE_SHARE,
-                    Planting::Cemetery => CEMETERY_TREE_SHARE,
-                })
-            })
+        })
     }
 
     /// Whether a tree of this class at `(x, z)` stands in a mapped cemetery, clear of its tombs.

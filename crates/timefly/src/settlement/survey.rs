@@ -185,7 +185,52 @@ pub(super) struct Drawn {
     chunks: HashMap<(Entity, i32, i32), Entity>,
     materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
     road_materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
+    solid_materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
+    roof_texture: Option<Handle<Image>>,
     concrete: Option<Handle<StandardMaterial>>,
+}
+
+/// A subtle neutral membrane/gravel speckle texture so flat OHM solid roofs do not render as
+/// untextured matte slabs.
+fn roof_membrane_texture() -> Image {
+    use crate::textures::{colour_mip, fbm, hash3, mip_chain, texture_array, unit};
+    use bevy::render::render_resource::TextureFormat;
+    const PX: u32 = 64;
+    let mut pixels = Vec::with_capacity((PX * PX) as usize);
+    for y in 0..PX {
+        for x in 0..PX {
+            let u = (x as f32 + 0.5) / PX as f32;
+            let v = (y as f32 + 0.5) / PX as f32;
+            let grain = unit(hash3(x, y, 107));
+            let patch = fbm(u, v, 5, 5, 3, 211);
+            let shade = (224.0 + 26.0 * (patch - 0.5) + 18.0 * (grain - 0.5)).clamp(190.0, 255.0);
+            let b = shade as u8;
+            pixels.push([b, b, b, 255]);
+        }
+    }
+    texture_array(
+        &[mip_chain(&pixels, colour_mip)],
+        TextureFormat::Rgba8UnormSrgb,
+    )
+}
+
+fn solid_mesh(builder: &Builder) -> Mesh {
+    const REPEAT_M: f32 = 12.0;
+    let mesh = builder.mesh();
+    let vectors = |attr| mesh.attribute(attr).unwrap().as_float3().unwrap();
+    let uv: Vec<_> = vectors(Mesh::ATTRIBUTE_POSITION)
+        .iter()
+        .zip(vectors(Mesh::ATTRIBUTE_NORMAL))
+        .map(|(&[x, y, z], &[nx, ny, nz])| {
+            if ny.abs() > 0.7 {
+                [x / REPEAT_M, z / REPEAT_M]
+            } else {
+                let across = if nx.abs() > nz.abs() { z } else { x };
+                [across / REPEAT_M, -y / REPEAT_M]
+            }
+        })
+        .collect();
+    mesh.with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, uv)
 }
 
 #[derive(Component)]
@@ -264,8 +309,9 @@ pub(super) fn draw(
             face.draw(origin, &mut colours, &mut shore);
         }
         let mut facades = SurveyWalls::default();
+        let mut solid_colours = HashMap::new();
         for solid in &solids.buildings {
-            solid.draw(origin, &mut colours, &mut facades, &mut obstacles)
+            solid.draw(origin, &mut solid_colours, &mut facades, &mut obstacles)
         }
         let offset = origin - tile_origin;
         let chunk = commands
@@ -338,6 +384,27 @@ pub(super) fn draw(
                 bevy::camera::visibility::RenderLayers::layer(crate::scene::TERRAIN_LAYER),
                 ChildOf(chunk),
             ));
+        }
+        if !solid_colours.is_empty() {
+            let tex = drawn
+                .roof_texture
+                .get_or_insert_with(|| images.add(roof_membrane_texture()))
+                .clone();
+            for (colour, builder) in solid_colours {
+                let material = drawn.solid_materials.entry(colour).or_insert_with(|| {
+                    materials.add(StandardMaterial {
+                        base_color_texture: Some(tex.clone()),
+                        perceptual_roughness: 0.94,
+                        ..crate::landmarks::material(colour)
+                    })
+                });
+                commands.spawn((
+                    Mesh3d(meshes.add(solid_mesh(&builder))),
+                    MeshMaterial3d(material.clone()),
+                    bevy::camera::visibility::RenderLayers::layer(crate::scene::TERRAIN_LAYER),
+                    ChildOf(chunk),
+                ));
+            }
         }
         if !concrete.is_empty() {
             let material = drawn.concrete.get_or_insert_with(|| {

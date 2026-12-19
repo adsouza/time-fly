@@ -47,6 +47,7 @@ pub const SINK_M: f32 = 0.6;
 pub struct PlacedPlayground {
     pub play: Playground,
     pub ground: [f32; 9],
+    pub corner_trees_clear: [bool; 4],
 }
 
 impl PlacedPlayground {
@@ -59,7 +60,28 @@ impl PlacedPlayground {
             let [x, z] = at(r, [i * r.half[0], j * r.half[1]]);
             *g = ground_at(x, z);
         }
-        PlacedPlayground { play, ground }
+        PlacedPlayground {
+            play,
+            ground,
+            corner_trees_clear: [true; 4],
+        }
+    }
+
+    /// Marks which of the four corner lawn trees are clear of mapped buildings.
+    pub fn with_tree_clearance(mut self, clear: impl Fn(f64, f64) -> bool) -> Self {
+        let lawn = self.play.lawn_m;
+        let [pa, pb] = self.play.park.half;
+        for (k, (sx, sz)) in [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)]
+            .into_iter()
+            .enumerate()
+        {
+            let [x, z] = at(
+                &self.play.park,
+                [sx * (pa - lawn * 0.45), sz * (pb - lawn * 0.45)],
+            );
+            self.corner_trees_clear[k] = clear(x, z);
+        }
+        self
     }
 
     /// The ground (m) at park-local `p`, bilinear between the samples.
@@ -689,7 +711,7 @@ pub fn model(p: &PlacedPlayground) -> Vec<(Colour, Builder)> {
             .into_iter()
             .enumerate()
         {
-            if unit(73, k as u64) < 0.25 {
+            if !p.corner_trees_clear[k] || unit(73, k as u64) < 0.25 {
                 continue;
             }
             let (x, z) = (sx * (pa - lawn * 0.45), sz * (pb - lawn * 0.45));

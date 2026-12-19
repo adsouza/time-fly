@@ -162,6 +162,7 @@ struct Lots {
     district: District,
     seed: u32,
     brownstones: f64,
+    skip_detached_mapped: bool,
     occupied: SurveyGround,
     layout: Layout,
 }
@@ -325,6 +326,9 @@ impl Lots {
                     }
                     continue;
                 }
+                if mapped && self.skip_detached_mapped {
+                    continue;
+                }
                 let k = (u64::from(seed) << 32) | (i * 2 + j) as u64;
                 let setback = 9. + 4. * seed_unit_at(self.seed, 9, k);
                 let p = mid
@@ -428,6 +432,7 @@ impl Infill {
                     lon,
                     f64::from(timefly_core::deep_time::PRESENT_YEAR_CE),
                 ),
+                skip_detached_mapped: false,
                 occupied: SurveyGround::default(),
                 layout: Layout::default(),
             },
@@ -440,6 +445,12 @@ impl Infill {
             year,
             lots_laid: None,
         }
+    }
+
+    /// Marks whether the enclosing tile received present-day modern building footprints.
+    pub fn with_modern_survey(mut self, had_modern: bool) -> Self {
+        self.lots.skip_detached_mapped = had_modern;
+        self
     }
 
     /// Whether district-local `p` lies in a tile the modern survey's buildings stand in.

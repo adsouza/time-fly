@@ -748,6 +748,8 @@ pub struct TileJob {
     playgrounds: Vec<crate::playgrounds::PlacedPlayground>,
     mapped_playgrounds: Vec<Playground>,
     mapped_grounds: Vec<Ground>,
+    had_modern: bool,
+    placed_modern_ground: SurveyGround,
 }
 
 #[derive(Clone)]
@@ -1058,6 +1060,8 @@ impl TileJob {
             playgrounds: Vec::new(),
             mapped_playgrounds: Vec::new(),
             mapped_grounds: Vec::new(),
+            had_modern: false,
+            placed_modern_ground: SurveyGround::default(),
         }
     }
 
@@ -1184,15 +1188,18 @@ impl TileJob {
         if let Some(d) = crate::suburbs::district(&site)
             && let Some(carry) = SiteCarry::new(basis, &site)
         {
-            return Stage::Infill(Box::new(crate::suburbs::Infill::new(
-                d,
-                site,
-                basis,
-                &carry,
-                &self.survey,
-                age.year() == CalendarYear::PRESENT,
-                age.calendar_year(),
-            )));
+            return Stage::Infill(Box::new(
+                crate::suburbs::Infill::new(
+                    d,
+                    site,
+                    basis,
+                    &carry,
+                    &self.survey,
+                    age.year() == CalendarYear::PRESENT,
+                    age.calendar_year(),
+                )
+                .with_modern_survey(self.had_modern),
+            ));
         }
         let laid = regional_layout(&site, age);
         if StreetFit::eligible(&site, &self.survey.streets)
@@ -1712,10 +1719,18 @@ impl TileJob {
             let Some(p) = clear_of_paths(p, &self.survey.paths) else {
                 continue;
             };
-            self.playgrounds
-                .push(crate::playgrounds::PlacedPlayground::new(p, |x, z| {
-                    drawn_ground_m(&source.grid, &source.settings, x, z, 0)
-                }));
+            let blocks = &self.survey.blocks;
+            let placed = crate::playgrounds::PlacedPlayground::new(p, |x, z| {
+                drawn_ground_m(&source.grid, &source.settings, x, z, 0)
+            })
+            .with_tree_clearance(|tx, tz| {
+                !blocks.overlaps(&timefly_core::settlement::layout::OrientedRect {
+                    centre: [tx, tz],
+                    half: [3.0, 3.0],
+                    yaw: 0.0,
+                })
+            });
+            self.playgrounds.push(placed);
             self.mapped_playgrounds.push(p);
         }
     }
@@ -1795,10 +1810,12 @@ impl TileJob {
     }
 
     fn step_modern(&mut self, source: &SettlementSource) {
+        self.had_modern = true;
         let skyline = source.mapped_skyline.read().unwrap();
         let basis = source.grid.spec.frame().basis();
         let kit = source.kits.kits.for_family("metro");
         let survey = &mut self.survey;
+        let placed_ground = &mut self.placed_modern_ground;
         self.inputs
             .step_modern(&basis, self.key, |b, owns, part, base, pad, tank| {
                 let f = &b.footprint;
@@ -1810,6 +1827,15 @@ impl TileJob {
                 }
                 if !owns && (!part || base > 0. || skyline.roofs.is_empty()) {
                     return;
+                }
+                if base == 0. && !part {
+                    let core = timefly_core::settlement::layout::OrientedRect {
+                        half: f.half.map(|h| h * 0.7),
+                        ..*f
+                    };
+                    if placed_ground.overlaps(&core) {
+                        return;
+                    }
                 }
                 // Only an explicit part can improve a lower district proxy. Preserve
                 // controls of equal or greater height, including in adjacent tiles.
@@ -1882,6 +1908,8 @@ impl TileJob {
                     // Keep podiums, annexes and stacked parts intact.
                     if !part {
                         placed.style_mapped_house(source, survey);
+                        placed_ground.insert([a, b, c]);
+                        placed_ground.insert([a, c, d]);
                     }
                     let ground = Arc::make_mut(&mut survey.generated_only);
                     ground.insert([a, b, c]);
