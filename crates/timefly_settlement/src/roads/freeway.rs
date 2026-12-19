@@ -66,6 +66,7 @@ pub struct Span {
     pub(crate) station: f32,
     pub(crate) length: f32,
     pub(crate) deck: bool,
+    pub(crate) parapets: bool,
     pub(crate) column: Option<Column>,
 }
 
@@ -410,6 +411,7 @@ impl Segment {
                     station: at as f32,
                     length: len as f32,
                     deck: rise(u).max(rise(v)) > 0.01,
+                    parapets: true,
                     column,
                 });
         }
@@ -455,7 +457,13 @@ impl Span {
             station: 0.,
             length: 0.,
             deck: true,
+            parapets: true,
         }
+    }
+
+    pub fn with_parapets(mut self, parapets: bool) -> Self {
+        self.parapets = parapets;
+        self
     }
 
     // One set of vertices for the mesh, the fly and the chase camera.
@@ -522,11 +530,13 @@ impl Span {
                 1.
             };
             Self::slab(concrete, obstacles, p, depth, offset);
-            let w = (0.31 / width).min(0.10);
-            for edge in [ribbon(0., w), ribbon(1. - w, 1.)] {
-                let cap = edge.map(|v| v + Vec3::Y * 0.91);
-                quad(concrete, cap);
-                Self::slab(concrete, obstacles, cap, 0.91, offset);
+            if self.parapets {
+                let w = (0.31 / width).min(0.10);
+                for edge in [ribbon(0., w), ribbon(1. - w, 1.)] {
+                    let cap = edge.map(|v| v + Vec3::Y * 0.91);
+                    quad(concrete, cap);
+                    Self::slab(concrete, obstacles, cap, 0.91, offset);
+                }
             }
             if let Some(Column { top, floor, .. }) = self.column {
                 let axis = (p[0] - p[3]).normalize_or(Vec3::X);
@@ -780,6 +790,7 @@ mod tests {
                 colour: [70, 74, 78],
                 two_way: false,
                 deck: true,
+                parapets: true,
                 column: Some(Column {
                     top: point,
                     floor: 0.,
@@ -799,5 +810,38 @@ mod tests {
         assert!(!concrete.is_empty());
         assert_eq!(colours.len(), 2);
         assert!(colours.values().all(|builder| !builder.is_empty()));
+    }
+
+    #[test]
+    fn ordinary_span_without_parapets_omits_jersey_barriers() {
+        let corners = [
+            Vec3::new(0.0, 3.0, -2.0),
+            Vec3::new(10.0, 3.0, -2.0),
+            Vec3::new(10.0, 3.0, 2.0),
+            Vec3::new(0.0, 3.0, 2.0),
+        ];
+        let mut meshes_a = HashMap::new();
+        let mut concrete_with = Builder::default();
+        let mut obs_with = Vec::new();
+        Span::ordinary(corners, [90, 90, 90], None).draw(
+            DVec2::ZERO,
+            &mut meshes_a,
+            &mut concrete_with,
+            &mut obs_with,
+        );
+        let mut meshes_b = HashMap::new();
+        let mut concrete_without = Builder::default();
+        let mut obs_without = Vec::new();
+        Span::ordinary(corners, [90, 90, 90], None)
+            .with_parapets(false)
+            .draw(
+                DVec2::ZERO,
+                &mut meshes_b,
+                &mut concrete_without,
+                &mut obs_without,
+            );
+        assert!(!concrete_without.is_empty());
+        assert!(concrete_with.positions().len() > concrete_without.positions().len());
+        assert!(obs_with.len() > obs_without.len());
     }
 }
