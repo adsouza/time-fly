@@ -592,6 +592,55 @@ fn steel_towers(m: &mut Model, br: &Bridge) {
     }
 }
 
+/// Builds one pierced masonry arcade bay between `x0` and `x1`, leaving a real arch opening
+/// below `crown` so street views see through the approach vaults instead of dark painted quads.
+#[allow(clippy::too_many_arguments)]
+fn approach_bay(
+    m: &mut Model,
+    br: &Bridge,
+    s: f32,
+    hw: f32,
+    x0: f32,
+    x1: f32,
+    ground: f32,
+    crown: f32,
+    stone: [u8; 3],
+    pier_stone: [u8; 3],
+) {
+    let span = (x1 - x0).abs();
+    let (xa, xb) = (x0.min(x1), x0.max(x1));
+    let pier_w = (span * 0.22).clamp(2.8, 5.5);
+    let open_a = xa + pier_w;
+    let open_b = xb - pier_w;
+    let b = m.part(pier_stone);
+    block(
+        b,
+        Vec3::new(xa + s, -FOOTING_M, -hw),
+        Vec3::new(open_a + s, br.road(open_a), hw),
+    );
+    block(
+        b,
+        Vec3::new(open_b + s, -FOOTING_M, -hw),
+        Vec3::new(xb + s, br.road(open_b), hw),
+    );
+    let wall = m.part(stone);
+    let mid = (open_a + open_b) * 0.5;
+    let half_open = (open_b - open_a) * 0.5;
+    let spring = (crown - half_open * 0.65).max(ground + 2.0);
+    let steps = 6usize;
+    let xs: Vec<f32> = (0..=steps)
+        .map(|i| open_a + (open_b - open_a) * i as f32 / steps as f32)
+        .collect();
+    for w in xs.windows(2) {
+        let arch_y = |x: f32| {
+            let t = ((x - mid) / half_open.max(0.1)).clamp(-1.0, 1.0);
+            spring + (crown - spring) * (1.0 - t * t).sqrt()
+        };
+        let sx = [w[0] + s, w[1] + s];
+        ribbon(wall, &sx, 0.0, hw, |x| br.road(x - s), |x| arch_y(x - s));
+    }
+}
+
 fn anchorages_and_approaches(m: &mut Model, br: &Bridge, lod: Lod) {
     if br.style == Style::Steel {
         steel_anchorages_and_viaducts(m, br);
@@ -612,40 +661,52 @@ fn anchorages_and_approaches(m: &mut Model, br: &Bridge, lod: Lod) {
             Vec3::new(hi, a.z, a.y / 2.0),
         );
     }
-    // The approaches: solid masonry from below the street up to the road.
-    for (from, to) in [(e0, a0 - a.x), (a1 + a.x, e1)] {
-        let xs = samples(from, to, SEGMENT_M);
-        let shifted: Vec<f32> = xs.iter().map(|x| x + s).collect();
-        ribbon(b, &shifted, 0.0, hw, |x| br.road(x - s), |_| -FOOTING_M);
-    }
     if lod == Lod::Far {
+        for (from, to) in [(e0, a0 - a.x), (a1 + a.x, e1)] {
+            let xs = samples(from, to, SEGMENT_M);
+            let shifted: Vec<f32> = xs.iter().map(|x| x + s).collect();
+            ribbon(b, &shifted, 0.0, hw, |x| br.road(x - s), |_| -FOOTING_M);
+        }
         return;
     }
-    // The street arches under the approaches, where the road stands well above the street
-    // (taken to fall from the end's height to 2 m at the anchorage).
-    let shade = m.part(MASONRY_SHADOW);
+    let pier_stone = [
+        MASONRY[0].saturating_sub(14),
+        MASONRY[1].saturating_sub(14),
+        MASONRY[2].saturating_sub(12),
+    ];
     for (end, near, street) in [(e0, a0 - a.x, br.ends[0]), (e1, a1 + a.x, br.ends[1])] {
-        let n = ((near - end).abs() / 20.0).floor() as usize;
-        for k in 1..n {
-            let x = end + (near - end) * k as f32 / n as f32;
-            let u = (x - end) / (near - end);
+        let n = ((near - end).abs() / 20.0).floor().max(1.0) as usize;
+        for k in 0..n {
+            let x0 = end + (near - end) * k as f32 / n as f32;
+            let x1 = end + (near - end) * (k + 1) as f32 / n as f32;
+            let u = (k as f32 + 0.5) / n as f32;
             let ground = street + (2.0 - street) * u;
-            let top = br.road(x) - 3.0;
+            let mid = (x0 + x1) * 0.5;
+            let top = br.road(mid) - 3.0;
             if top - ground < 5.0 {
-                continue;
-            }
-            for (z, out) in [(-hw - 0.05, -1.0), (hw + 0.05, 1.0)] {
-                face(
-                    shade,
-                    &[
-                        Vec3::new(x + s - 4.5, ground, z),
-                        Vec3::new(x + s + 4.5, ground, z),
-                        Vec3::new(x + s + 4.5, top - 2.0, z),
-                        Vec3::new(x + s, top, z),
-                        Vec3::new(x + s - 4.5, top - 2.0, z),
-                    ],
-                    Vec3::new(0.0, 0.0, out),
+                let xs: Vec<f32> = samples(x0.min(x1), x0.max(x1), SEGMENT_M)
+                    .into_iter()
+                    .map(|x| x + s)
+                    .collect();
+                ribbon(
+                    m.part(MASONRY),
+                    &xs,
+                    0.0,
+                    hw,
+                    |x| br.road(x - s),
+                    |_| -FOOTING_M,
                 );
+            } else {
+                let stone = if k % 2 == 0 {
+                    MASONRY
+                } else {
+                    [
+                        MASONRY[0].saturating_add(6),
+                        MASONRY[1].saturating_add(4),
+                        MASONRY[2].saturating_add(2),
+                    ]
+                };
+                approach_bay(m, br, s, hw, x0, x1, ground, top, stone, pier_stone);
             }
         }
     }

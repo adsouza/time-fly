@@ -103,7 +103,8 @@ impl Surface {
     pub fn draw(&self, origin: DVec2, meshes: &mut HashMap<[u8; 3], Builder>, shore: &mut Builder) {
         let offset = Vec3::new(origin.x as f32, 0., origin.y as f32);
         let mut face = self.face.map(|p| p - offset);
-        if (face[1] - face[0]).cross(face[2] - face[0]).y < 0. {
+        let normal = (face[1] - face[0]).cross(face[2] - face[0]);
+        if self.colour.is_none() && normal.y < 0. {
             face.swap(1, 2);
         }
         let mesh = match self.colour {
@@ -328,6 +329,54 @@ impl Works<'_> {
             .then_some(water.level_m)
     }
 
+    /// Returns the drawn vertex height for a shore face corner: wet corners sit at the shore
+    /// band height, while dry corners conform upward to the terrain so the join never tears.
+    fn shore_vertex_y(&self, p: DVec2, shore_height: f32, is_wet: bool) -> f32 {
+        if is_wet {
+            shore_height
+        } else {
+            drawn_ground_m(&self.source.grid, &self.source.settings, p.x, p.y, 0).max(shore_height)
+        }
+    }
+
+    /// Emits a vertical quay-wall bulkhead skirt down into the water along any edge whose
+    /// endpoints are both wet, closing the vertical gap beneath the shore slab.
+    fn emit_shore_bulkhead(&self, survey: &mut Survey, part: [DVec2; 3], top_y: f32, water_m: f32) {
+        let bottom_y = water_m - 1.0;
+        if top_y <= bottom_y {
+            return;
+        }
+        // Only emit bulkhead skirts along shore-boundary triangles that mix wet and dry vertices,
+        // leaving all-wet submerged apron triangles purely on the terrain-painted shore mesh.
+        if !part.iter().any(|p| self.wash_level(*p).is_none()) {
+            return;
+        }
+        let wall_colour = Some([92, 88, 82]);
+        for (a, b) in [(part[0], part[1]), (part[1], part[2]), (part[2], part[0])] {
+            if self.wash_level(a).is_none() || self.wash_level(b).is_none() {
+                continue;
+            }
+            let mid = (a + b) * 0.5;
+            let cell = (mid / CHUNK_M).floor().as_ivec2();
+            let a_top = Vec3::new(a.x as f32, top_y, a.y as f32);
+            let b_top = Vec3::new(b.x as f32, top_y, b.y as f32);
+            let a_bot = Vec3::new(a.x as f32, bottom_y, a.y as f32);
+            let b_bot = Vec3::new(b.x as f32, bottom_y, b.y as f32);
+            let surfaces = &mut Arc::make_mut(&mut survey.chunks)
+                .entry((cell.x, cell.y))
+                .or_default()
+                .surfaces;
+            surfaces.push(Surface {
+                face: [a_top, b_top, b_bot],
+                colour: wall_colour,
+            });
+            surfaces.push(Surface {
+                face: [a_top, b_bot, a_bot],
+                colour: wall_colour,
+            });
+        }
+    }
+
     /// A pier's shore face: left out where dry, refined at the join, else raised over the
     /// washing water (a wet vertex's level, preferred when the centre is on the dry bank) and
     /// drawn in the tile's chunks.
@@ -353,12 +402,19 @@ impl Works<'_> {
         for part in clip(face, self.lo, self.hi) {
             let centre = (part[0] + part[1] + part[2]) / 3.;
             let cell = (centre / CHUNK_M).floor().as_ivec2();
-            let face = part.map(|p| Vec3::new(p.x as f32, height, p.y as f32));
+            let pts = part.map(|p| {
+                let y = self.shore_vertex_y(p, height, self.wash_level(p).is_some());
+                Vec3::new(p.x as f32, y, p.y as f32)
+            });
             Arc::make_mut(&mut survey.chunks)
                 .entry((cell.x, cell.y))
                 .or_default()
                 .surfaces
-                .push(Surface { face, colour: None });
+                .push(Surface {
+                    face: pts,
+                    colour: None,
+                });
+            self.emit_shore_bulkhead(survey, part, height, water_m);
         }
         ShoreFace::Draw
     }

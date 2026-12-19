@@ -436,6 +436,8 @@ pub struct Survey {
     pub blocks: Arc<MappedBlocks>,
     pub factory_zones: crate::industry::FactoryZones,
     pub decks: Arc<SurveyGround>,
+    // Pier deck top elevations (m) for suppressing ground footpaths and seating pier roads.
+    pub pier_decks: Arc<SurveyGround<f32>>,
     // Only the rendered land triangles, never the deck or its bounding box.
     pub shore: Arc<SurveyGround<f32>>,
     pub ports: Arc<Vec<(u64, timefly_core::maritime::harbours::Shore)>>,
@@ -804,7 +806,9 @@ impl Inputs {
             let face = t.map(|i| outline.flat[i]);
             Arc::make_mut(&mut survey.ground).insert(face);
             if deck {
+                let top = level + SHORE_HEIGHT_M + 0.25;
                 Arc::make_mut(&mut survey.decks).insert(face);
+                Arc::make_mut(&mut survey.pier_decks).insert_with(face, top);
             }
         }
         if site.owns {
