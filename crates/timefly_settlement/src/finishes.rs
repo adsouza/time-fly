@@ -20,10 +20,11 @@ pub enum Finish {
     Brick,
     FactoryBrick,
     Brownstone,
+    CivicBrick,
 }
 
 impl Finish {
-    pub const ALL: [Self; 14] = [
+    pub const ALL: [Self; 15] = [
         Self::Cedar,
         Self::Vermilion,
         Self::WhiteTile,
@@ -38,6 +39,7 @@ impl Finish {
         Self::Brick,
         Self::FactoryBrick,
         Self::Brownstone,
+        Self::CivicBrick,
     ];
 
     pub fn of(d: Design) -> Self {
@@ -48,16 +50,19 @@ impl Finish {
             Hanok | CastleKeep | ChineseHouse | TimberFrame => Self::WhiteTile,
             Palace | Pavilion | Gatehouse => Self::Gold,
             Torii | Shrine | Pagoda | TempleHall => Self::Vermilion,
-            PalaceGate | Meru => Self::Cedar,
-            Iwan | Ottoman => Self::Celadon,
+            PalaceGate | Meru | RoofWaterTower => Self::Cedar,
+            Iwan | Ottoman | Mosque => Self::Celadon,
             Stupa | Mughal | GreekTemple | Pantheon | Stele => Self::Marble,
-            Shikhara | Vimana | Gopuram | Khmer | Pylon | Pyramid | Obelisk => Self::Sandstone,
+            Shikhara | Vimana | Gopuram | Khmer | Pylon | Pyramid | Obelisk | Synagogue => {
+                Self::Sandstone
+            }
             Banco | SahelHouse | Pueblo | WindTower | EarthLodge | Mound => Self::Earth,
             Brownstone | StripMall => Self::Brownstone,
             School => Self::FactoryBrick,
             Chapel | WardHospital => Self::Brick,
+            FireStation => Self::CivicBrick,
             FuelStation | Hospital => Self::Marble,
-            Mausoleum | Helipad => Self::Granite,
+            Mausoleum | Helipad | PoliceStation | WaterTower => Self::Granite,
             ParkHouse => Self::Lime,
             Factory => Self::FactoryBrick,
             Silo | Maya | Aztec | BallCourt | RoundChurch => Self::Lime,
@@ -86,6 +91,7 @@ impl Finish {
             Self::Brownstone => (BakedBrick, [0.76, 0.73, 0.66], Stone, [0.34, 0.35, 0.38]),
             Self::FactoryBrick => (BakedBrick, [0.8, 0.73, 0.65], Stone, [0.55, 0.68, 0.8]),
             Self::Brick => (BakedBrick, neutral, RoofTile, neutral),
+            Self::CivicBrick => (BakedBrick, [1.1, 0.85, 0.78], Stone, [0.32, 0.34, 0.38]),
         };
         let mut family = base.clone();
         for material in &mut family.materials {

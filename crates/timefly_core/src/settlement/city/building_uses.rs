@@ -44,6 +44,20 @@ pub enum BuildingUse {
     /// A hospital building with a mapped helipad on its roof (`aeroway=helipad`): drawn as a
     /// [`BuildingUse::Hospital`], its pad on top ([`helipad`]).
     HospitalHelipad = 4,
+    /// A mapped church, cathedral or chapel (`building=church|cathedral|chapel`).
+    Church = 5,
+    /// A mapped mosque (`building=mosque`).
+    Mosque = 6,
+    /// A mapped temple or shrine (`building=temple|shrine`).
+    Temple = 7,
+    /// A mapped synagogue (`building=synagogue`).
+    Synagogue = 8,
+    /// A mapped fire station (`building=fire_station` or `amenity=fire_station`).
+    FireStation = 9,
+    /// A mapped police station (`amenity=police`).
+    PoliceStation = 10,
+    /// A mapped municipal water tower (`man_made=water_tower`).
+    WaterTower = 11,
 }
 
 impl BuildingUse {
@@ -53,6 +67,13 @@ impl BuildingUse {
             2 => Some(BuildingUse::ParkHouse),
             3 => Some(BuildingUse::Hospital),
             4 => Some(BuildingUse::HospitalHelipad),
+            5 => Some(BuildingUse::Church),
+            6 => Some(BuildingUse::Mosque),
+            7 => Some(BuildingUse::Temple),
+            8 => Some(BuildingUse::Synagogue),
+            9 => Some(BuildingUse::FireStation),
+            10 => Some(BuildingUse::PoliceStation),
+            11 => Some(BuildingUse::WaterTower),
             _ => None,
         }
     }
@@ -66,19 +87,27 @@ impl BuildingUse {
             BuildingUse::Tomb => surveyed_m.clamp(2.5, 6.0),
             BuildingUse::ParkHouse => surveyed_m.clamp(4.0, 9.0),
             BuildingUse::Hospital | BuildingUse::HospitalHelipad => surveyed_m,
+            BuildingUse::Church => surveyed_m.clamp(14.0, 48.0),
+            BuildingUse::Mosque => surveyed_m.clamp(14.0, 45.0),
+            BuildingUse::Temple => surveyed_m.clamp(10.0, 38.0),
+            BuildingUse::Synagogue => surveyed_m.clamp(11.0, 26.0),
+            BuildingUse::FireStation => (surveyed_m * 1.6).clamp(16.0, 24.0),
+            BuildingUse::PoliceStation => surveyed_m.clamp(9.0, 20.0),
+            BuildingUse::WaterTower => surveyed_m.clamp(24.0, 48.0),
         }
     }
 }
 
 /// Draws the surveyed building `b` as what it is: a tomb as a temple-front mausoleum, a park
 /// building as a pavilion ([`Design::Mausoleum`], [`Design::ParkHouse`]; their finishes give
-/// their stone and render), at the height [`BuildingUse::height_m`] gives. Their material is the
-/// kits' shed material, whose present-day facade lays no rows of flats' windows on the far
-/// block tier's box (the surveyed brick's and dressed stone's do).
+/// their stone and render), a place of worship, a fire or police station, or a municipal water
+/// tower, at the height [`BuildingUse::height_m`] gives. Their material is the kits' shed
+/// material, whose present-day facade lays no rows of flats' windows on the far block tier's box
+/// (the surveyed brick's and dressed stone's do).
 ///
 /// A hospital keeps its surveyed shape and height, in the present-day kits' rendered material
 /// (white render, a window to each room); a hospital tower keeps its glass.
-pub fn restyle(b: &mut Building, kind: BuildingUse) {
+pub fn restyle(b: &mut Building, kind: BuildingUse, lat: f64, lon: f64) {
     let design = match kind {
         BuildingUse::Tomb => Design::Mausoleum,
         BuildingUse::ParkHouse => Design::ParkHouse,
@@ -88,7 +117,21 @@ pub fn restyle(b: &mut Building, kind: BuildingUse) {
             }
             return;
         }
+        BuildingUse::Church => Design::Chapel,
+        BuildingUse::Mosque => Design::Mosque,
+        BuildingUse::Temple => super::worship::temple_design(lat, lon),
+        BuildingUse::Synagogue => Design::Synagogue,
+        BuildingUse::FireStation => Design::FireStation,
+        BuildingUse::PoliceStation => Design::PoliceStation,
+        BuildingUse::WaterTower => Design::WaterTower,
     };
+    if design == Design::Chapel && b.footprint.half[0] > b.footprint.half[1] {
+        b.footprint.half.swap(0, 1);
+        b.footprint.yaw += std::f64::consts::FRAC_PI_2;
+    } else if kind == BuildingUse::WaterTower {
+        let r = b.footprint.half[0].min(b.footprint.half[1]).clamp(4.0, 8.0);
+        b.footprint.half = [r, r];
+    }
     b.form = design.form();
     b.material = MATERIAL_REED;
     b.height_m = kind.height_m(b.height_m);
@@ -203,7 +246,7 @@ mod tests {
     #[test]
     fn a_bad_table_is_refused() {
         assert!(parse(b"TBU0\0\0\0\0").is_err());
-        assert!(parse(&table(&[(1, 1, 5)])).is_err());
+        assert!(parse(&table(&[(1, 1, 99)])).is_err());
         assert!(parse(&table(&[(2, 1, 1), (1, 1, 1)])).is_err());
         assert!(parse(&table(&[(1, 1, 1), (1, 1, 2)])).is_err());
         let mut t = table(&[(1, 1, 1)]);
@@ -244,6 +287,67 @@ mod tests {
                 .count()
                 > 100
         );
+        // Civic and religious buildings from `packaging/bake_metro_civic.py`.
+        assert!(within(40.68, 40.80, -74.02, -73.93, BuildingUse::Church) > 50);
+        assert!(within(40.99, 41.06, 28.93, 29.02, BuildingUse::Mosque) > 50);
+        assert!(within(34.97, 35.04, 135.73, 135.80, BuildingUse::Temple) > 50);
+        assert!(within(40.68, 40.80, -74.02, -73.93, BuildingUse::Synagogue) > 5);
+        assert!(within(40.68, 40.80, -74.02, -73.93, BuildingUse::FireStation) > 10);
+        assert!(
+            rows.iter()
+                .filter(|(_, k)| *k == BuildingUse::PoliceStation)
+                .count()
+                > 50
+        );
+        assert!(
+            rows.iter()
+                .filter(|(_, k)| *k == BuildingUse::WaterTower)
+                .count()
+                > 10
+        );
+    }
+
+    #[test]
+    fn civic_and_worship_restyle_shapes_orientations_and_heights() {
+        let base = Building {
+            footprint: OrientedRect {
+                centre: [0.0, 0.0],
+                half: [20.0, 10.0],
+                yaw: 0.25,
+            },
+            height_m: 10.0,
+            form: crate::settlement::layout::FORM_HOUSE,
+            material: crate::settlement::layout::MATERIAL_BAKED_BRICK,
+        };
+        let mut church = base;
+        restyle(&mut church, BuildingUse::Church, 40.73, -73.96);
+        assert_eq!(church.form, Design::Chapel.form());
+        assert_eq!(church.footprint.half, [10.0, 20.0]);
+        assert!((church.footprint.yaw - (0.25 + std::f64::consts::FRAC_PI_2)).abs() < 1e-9);
+        assert_eq!(church.height_m, 14.0);
+        assert_eq!(church.material, MATERIAL_REED);
+
+        let mut wt = base;
+        restyle(&mut wt, BuildingUse::WaterTower, 40.73, -73.96);
+        assert_eq!(wt.form, Design::WaterTower.form());
+        assert_eq!(wt.footprint.half, [8.0, 8.0]);
+        assert_eq!(wt.height_m, 24.0);
+
+        let mut fire = base;
+        fire.height_m = 11.0;
+        restyle(&mut fire, BuildingUse::FireStation, 40.73, -73.96);
+        assert_eq!(fire.form, Design::FireStation.form());
+        assert!((fire.height_m - 17.6).abs() < 1e-4);
+
+        let mut kyoto = base;
+        restyle(&mut kyoto, BuildingUse::Temple, 35.01, 135.76);
+        assert_eq!(kyoto.form, Design::TempleHall.form());
+        let mut delhi = base;
+        restyle(&mut delhi, BuildingUse::Temple, 28.61, 77.21);
+        assert_eq!(delhi.form, Design::Shikhara.form());
+        let mut chennai = base;
+        restyle(&mut chennai, BuildingUse::Temple, 13.08, 80.27);
+        assert_eq!(chennai.form, Design::Vimana.form());
     }
 
     /// A hospital keeps its shape and height in white render (a tower its glass); its rooftop
@@ -262,7 +366,7 @@ mod tests {
             material: crate::settlement::layout::MATERIAL_BAKED_BRICK,
         };
         let before = b;
-        restyle(&mut b, BuildingUse::HospitalHelipad);
+        restyle(&mut b, BuildingUse::HospitalHelipad, 29.71, -95.40);
         assert_eq!(
             (b.footprint, b.height_m, b.form),
             (before.footprint, 28.0, before.form)
@@ -282,7 +386,7 @@ mod tests {
             material: MATERIAL_MONUMENT,
             ..before
         };
-        restyle(&mut tower, BuildingUse::Hospital);
+        restyle(&mut tower, BuildingUse::Hospital, 29.71, -95.40);
         assert_eq!(tower.material, MATERIAL_MONUMENT);
     }
 }

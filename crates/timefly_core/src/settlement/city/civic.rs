@@ -26,6 +26,7 @@
 //! most [`MAX_LOTS`] of them, so it stays mostly houses.
 
 use super::fabric::{STREET_OVER, Surface};
+use super::worship::{Faith, design_for};
 use crate::settlement::architecture::Design;
 use crate::settlement::layout::{
     Building, MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK, MaterialId, OrientedRect,
@@ -40,20 +41,26 @@ pub enum Kind {
     Church,
     Fuel,
     Hospital,
+    FireStation,
+    PoliceStation,
+    WaterTower,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 5] = [
+    pub const ALL: [Kind; 8] = [
         Kind::School,
         Kind::Shops,
         Kind::Church,
         Kind::Fuel,
         Kind::Hospital,
+        Kind::FireStation,
+        Kind::PoliceStation,
+        Kind::WaterTower,
     ];
 }
 
 /// The share of districts that lay each kind ([`Kind::ALL`]'s order).
-pub const SHARES: [f64; 5] = [0.13, 0.15, 0.14, 0.11, 0.02];
+pub const SHARES: [f64; 8] = [0.13, 0.15, 0.14, 0.11, 0.02, 0.05, 0.03, 0.04];
 /// The share of generated hospitals with a helicopter pad in their garden.
 pub const HELIPAD_SHARE: f64 = 0.4;
 /// The most lots a district lays.
@@ -109,13 +116,17 @@ pub fn car_suburbs(lat: f64, lon: f64) -> bool {
     north_america || australasia
 }
 
-/// The kinds a district with `seed` lays, in order, at most [`MAX_LOTS`].
-pub fn chosen(seed: u32) -> Vec<Kind> {
+/// The kinds a district with `seed` lays, in order, at most [`MAX_LOTS`]; skips
+/// [`Kind::WaterTower`] when `!water_towers`.
+pub fn chosen(seed: u32, water_towers: bool) -> Vec<Kind> {
     Kind::ALL
         .iter()
         .zip(SHARES)
         .enumerate()
-        .filter(|&(i, (_, share))| seed_unit_at(seed, STREAM + i as u32, 0) < share)
+        .filter(|&(i, (&kind, share))| {
+            (water_towers || kind != Kind::WaterTower)
+                && seed_unit_at(seed, STREAM + i as u32, 0) < share
+        })
         .map(|(_, (&k, _))| k)
         .take(MAX_LOTS)
         .collect()
@@ -146,6 +157,9 @@ pub fn half_of(kind: Kind, car: bool, deep: bool, unit: f64) -> [f64; 2] {
         Kind::Fuel => [20.0, 17.0],
         Kind::Hospital if deep => [50.0, 44.0],
         Kind::Hospital => [44.0, 28.0],
+        Kind::FireStation => [22.0, 20.0],
+        Kind::PoliceStation => [20.0, 18.0],
+        Kind::WaterTower => [13.0, 13.0],
     }
 }
 
@@ -156,8 +170,20 @@ pub fn size_unit(seed: u32) -> f64 {
 
 /// The lot of `kind` centred on `centre`, its front turned `yaw` (as [`OrientedRect::yaw`]):
 /// `car` for a strip mall rather than a parade, `deep` for a school with its playing field;
-/// `seed` picks its size and materials.
-pub fn lay(kind: Kind, car: bool, deep: bool, centre: [f64; 2], yaw: f64, seed: u32) -> Lot {
+/// `faith` and `(lat, lon)` select the place of worship's design; `seed` picks its size and
+/// materials.
+#[allow(clippy::too_many_arguments)]
+pub fn lay(
+    kind: Kind,
+    car: bool,
+    deep: bool,
+    faith: Faith,
+    lat: f64,
+    lon: f64,
+    centre: [f64; 2],
+    yaw: f64,
+    seed: u32,
+) -> Lot {
     let unit = |stream: u32| seed_unit_at(seed, STREAM + 10 + stream, 0);
     let half = half_of(kind, car, deep, size_unit(seed));
     let at = |x, z, h| part(centre, yaw, x, z, h);
@@ -234,11 +260,18 @@ pub fn lay(kind: Kind, car: bool, deep: bool, centre: [f64; 2], yaw: f64, seed: 
             }
         }
         Kind::Church => {
-            // The church across the lot's left, its car park on the right.
+            // A place of worship (church, mosque, temple or synagogue) with a paved forecourt and
+            // lawn behind — no private-car parking lot.
+            let design = design_for(faith, lat, lon);
+            let (offset, b_half, height_m) = match design {
+                Design::Chapel => ([-4.0, -3.0], [9.0, 18.0], 19.0 + 6.0 * unit(1)),
+                Design::Synagogue => ([0.0, -4.0], [16.0, 14.0], 14.0 + 4.0 * unit(1)),
+                _ => ([0.0, -4.0], [16.0, 14.0], 16.0 + 8.0 * unit(1)),
+            };
             buildings.push(building(
-                at(-10.0, 0.0, [9.0, 18.0]),
-                Design::Chapel,
-                19.0 + 6.0 * unit(1),
+                at(offset[0], offset[1], b_half),
+                design,
+                height_m,
                 if unit(2) < 0.5 {
                     MATERIAL_BAKED_BRICK
                 } else {
@@ -246,9 +279,58 @@ pub fn lay(kind: Kind, car: bool, deep: bool, centre: [f64; 2], yaw: f64, seed: 
                 },
             ));
             grounds.push(Ground {
-                rect: at(14.0, 0.0, [12.0, half[1]]),
-                surface: Surface::Asphalt,
-                verge_m: 1.5,
+                rect: at(0.0, 19.5, [16.0, 4.0]),
+                surface: Surface::Concrete,
+                verge_m: 1.0,
+            });
+            if design != Design::Chapel {
+                grounds.push(Ground {
+                    rect: at(0.0, -21.0, [22.0, 2.5]),
+                    surface: Surface::Lawn,
+                    verge_m: 1.0,
+                });
+            }
+        }
+        Kind::FireStation => {
+            // Brick engine house set back behind its concrete apparatus apron.
+            buildings.push(building(
+                at(0.0, -7.0, [16.0, 10.0]),
+                Design::FireStation,
+                17.0 + 3.0 * unit(1),
+                MATERIAL_BAKED_BRICK,
+            ));
+            grounds.push(Ground {
+                rect: at(0.0, 12.0, [19.0, 7.0]),
+                surface: Surface::Concrete,
+                verge_m: 1.0,
+            });
+        }
+        Kind::PoliceStation => {
+            // Two-storey municipal station behind a concrete forecourt.
+            buildings.push(building(
+                at(0.0, -5.5, [15.0, 9.5]),
+                Design::PoliceStation,
+                9.5 + 2.5 * unit(1),
+                MATERIAL_MUD_BRICK,
+            ));
+            grounds.push(Ground {
+                rect: at(0.0, 11.5, [17.0, 5.5]),
+                surface: Surface::Concrete,
+                verge_m: 1.0,
+            });
+        }
+        Kind::WaterTower => {
+            // Elevated municipal steel water tower centered on a grassy utility lot.
+            buildings.push(building(
+                at(0.0, 0.0, [5.5, 5.5]),
+                Design::WaterTower,
+                28.0 + 10.0 * unit(1),
+                MATERIAL_MUD_BRICK,
+            ));
+            grounds.push(Ground {
+                rect: at(0.0, 0.0, [12.0, 12.0]),
+                surface: Surface::Lawn,
+                verge_m: 1.0,
             });
         }
         Kind::Fuel => {
@@ -329,7 +411,17 @@ mod tests {
         for kind in Kind::ALL {
             for (car, deep) in [(false, true), (true, true), (false, false)] {
                 for yaw in [0.0, 0.7, 2.0] {
-                    let lot = lay(kind, car, deep, [120.0, -40.0], yaw, 7);
+                    let lot = lay(
+                        kind,
+                        car,
+                        deep,
+                        Faith::Church,
+                        40.7,
+                        -74.0,
+                        [120.0, -40.0],
+                        yaw,
+                        7,
+                    );
                     assert!(!lot.buildings.is_empty(), "{kind:?}");
                     for b in &lot.buildings {
                         assert!(inside(&lot.outline, &b.footprint), "{kind:?} {car} {yaw}");
@@ -353,8 +445,21 @@ mod tests {
             (Kind::Shops, true),
             (Kind::Shops, false),
             (Kind::Hospital, true),
+            (Kind::Church, true),
+            (Kind::FireStation, true),
+            (Kind::PoliceStation, true),
         ] {
-            let lot = lay(kind, car, true, [0.0, 0.0], 0.4, 3);
+            let lot = lay(
+                kind,
+                car,
+                true,
+                Faith::Mosque,
+                41.0,
+                29.0,
+                [0.0, 0.0],
+                0.4,
+                3,
+            );
             for g in &lot.grounds {
                 for b in lot
                     .buildings
@@ -373,7 +478,7 @@ mod tests {
         let n = 20_000;
         let mut counts = [0usize; Kind::ALL.len()];
         for seed in 0..n {
-            let kinds = chosen(seed * 7919 + 13);
+            let kinds = chosen(seed * 7919 + 13, true);
             assert!(kinds.len() <= MAX_LOTS);
             for k in kinds {
                 counts[Kind::ALL.iter().position(|&a| a == k).unwrap()] += 1;
@@ -383,6 +488,7 @@ mod tests {
             let got = counts[i] as f64 / f64::from(n);
             assert!((got - share).abs() < 0.03, "{:?}: {got}", Kind::ALL[i]);
         }
+        assert!((0..500).all(|s| !chosen(s * 7919 + 13, false).contains(&Kind::WaterTower)));
     }
 
     /// A hospital has no car park: paving only at its front, a garden behind, and a pad at
@@ -392,7 +498,17 @@ mod tests {
         let mut pads = 0;
         let n = 400;
         for seed in 0..n {
-            let lot = lay(Kind::Hospital, true, true, [0.0, 0.0], 0.0, seed * 31 + 7);
+            let lot = lay(
+                Kind::Hospital,
+                true,
+                true,
+                Faith::Church,
+                40.7,
+                -74.0,
+                [0.0, 0.0],
+                0.0,
+                seed * 31 + 7,
+            );
             assert!(lot.grounds.iter().all(|g| g.surface != Surface::Asphalt));
             let paved: Vec<_> = lot
                 .grounds
@@ -414,7 +530,17 @@ mod tests {
                 .iter()
                 .filter(|b| b.form == Design::Helipad.form())
                 .count();
-            let shallow = lay(Kind::Hospital, true, false, [0.0, 0.0], 0.0, seed * 31 + 7);
+            let shallow = lay(
+                Kind::Hospital,
+                true,
+                false,
+                Faith::Church,
+                40.7,
+                -74.0,
+                [0.0, 0.0],
+                0.0,
+                seed * 31 + 7,
+            );
             assert!(
                 shallow
                     .buildings

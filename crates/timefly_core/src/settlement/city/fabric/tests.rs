@@ -71,6 +71,9 @@ fn full(style: Style) -> District {
         atlas: None,
         play: None,
         hospital: None,
+        worship: None,
+        station: None,
+        water_tower: false,
     }
 }
 
@@ -1296,6 +1299,78 @@ fn a_districts_hospital_takes_a_whole_block() {
         }
     }
     assert!(laid >= 18, "{laid} of 24");
+}
+
+#[test]
+fn worship_stations_and_water_towers_by_style_year_and_region() {
+    let n = 4_000u32;
+    let share = |f: &dyn Fn(u32) -> bool| {
+        (0..n).filter(|&s| f(s * 7_919 + 3)).count() as f64 / f64::from(n)
+    };
+    let w = share(&|s| worship(Style::Modern, 1929.0, 40.73, -73.96, s).is_some());
+    assert!((w - WORSHIP_SHARE).abs() < 0.03, "{w}");
+    assert_eq!(
+        share(&|s| worship(Style::Modern, 1650.0, 40.73, -73.96, s).is_some()),
+        0.0
+    );
+    assert_eq!(
+        share(&|s| worship(Style::Medieval, 1929.0, 48.86, 2.35, s).is_some()),
+        0.0
+    );
+
+    let f = share(&|s| station(Style::Modern, 1857.0, s) == Some(Design::FireStation));
+    let p = share(&|s| station(Style::Modern, 1857.0, s) == Some(Design::PoliceStation));
+    assert!((f - FIRE_STATION_SHARE).abs() < 0.02, "{f}");
+    assert!((p - POLICE_STATION_SHARE).abs() < 0.02, "{p}");
+    assert_eq!(share(&|s| station(Style::Modern, 1840.0, s).is_some()), 0.0);
+    assert_eq!(share(&|s| station(Style::Medina, 1950.0, s).is_some()), 0.0);
+
+    let wt = share(&|s| district_water_tower(Style::Metro, 1991.0, 100, 40.73, -73.96, s));
+    assert!((wt - MUNICIPAL_WATER_TOWER_SHARE).abs() < 0.015, "{wt}");
+    assert_eq!(
+        share(&|s| district_water_tower(Style::Metro, 1991.0, 220, 40.73, -73.96, s)),
+        0.0
+    );
+    assert_eq!(
+        share(&|s| district_water_tower(Style::Metro, 1857.0, 100, 40.73, -73.96, s)),
+        0.0
+    );
+    assert_eq!(
+        share(&|s| district_water_tower(Style::Metro, 1991.0, 100, 35.68, 139.77, s)),
+        0.0
+    );
+}
+
+#[test]
+fn a_districts_worship_station_and_water_tower_take_separate_blocks() {
+    use crate::settlement::city::playgrounds::overlaps;
+    let d = District {
+        worship: Some(Design::Mosque),
+        station: Some(Design::FireStation),
+        water_tower: true,
+        ..full(Style::Modern)
+    };
+    let l = layout(d, &site(Style::Modern, d, 501));
+    let find = |design: Design| l.buildings.iter().find(|b| b.form == design.form());
+    let mosque = find(Design::Mosque).expect("mosque");
+    let fire = find(Design::FireStation).expect("fire station");
+    let wt = find(Design::WaterTower).expect("water tower");
+    let civic = [mosque, fire, wt];
+    for (i, a) in civic.iter().enumerate() {
+        for b in &l.buildings {
+            if civic
+                .iter()
+                .enumerate()
+                .any(|(j, c)| j == i && std::ptr::eq(*c, b))
+            {
+                continue;
+            }
+            assert!(!overlaps(&a.footprint, &b.footprint, -0.05));
+        }
+    }
+    assert!(l.grounds.iter().any(|g| g.surface == Surface::Plaza));
+    assert!(l.grounds.iter().any(|g| g.surface == Surface::Concrete));
+    assert!(l.grounds.iter().any(|g| g.surface == Surface::Lawn));
 }
 
 /// A paved district's blocks with houses carry their pavements: wider along the main streets at

@@ -3,9 +3,10 @@
 use super::{Frame, Inputs, SURVEY_REACH_M, SettlementTileKey};
 use bevy_math::DVec2;
 use std::io;
+use timefly_core::deep_time::PRESENT_YEAR_CE;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
 use timefly_core::region::frame::FrameBasis;
-use timefly_core::settlement::city::{BuildingUse, building_uses, skyline};
+use timefly_core::settlement::city::{BuildingUse, building_uses, skyline, water_tower};
 use timefly_core::settlement::{Building, OrientedRect};
 
 // TMB2: centre (1e-7 degrees), half axes (dm), clockwise bearing from
@@ -104,9 +105,10 @@ fn building(
         f32::from(height) * 0.1,
     );
     // A mausoleum in a cemetery or a pavilion in a park, not a block of flats (Tony's
-    // Green-Wood Cemetery shots, 2026-12-18); a hospital in white render.
+    // Green-Wood Cemetery shots, 2026-12-18); a hospital in white render; churches, mosques,
+    // temples, synagogues, fire/police stations and water towers in their own kits.
     if let Some(kind) = used {
-        building_uses::restyle(&mut b, kind);
+        building_uses::restyle(&mut b, kind, lat, lon);
     }
     Some((b, used))
 }
@@ -136,19 +138,34 @@ impl Inputs {
             if let Some((b, used)) = building(row, basis, key) {
                 let [x, z] = b.footprint.centre;
                 let owns = tile.contains(x, z);
+                let is_part = row.base & PART != 0;
                 // A hospital's rooftop helipad stands on it as one of its parts.
                 let pad = (used == Some(BuildingUse::HospitalHelipad))
                     .then(|| building_uses::helipad(&b))
                     .flatten()
                     .map(|pad| (pad, b.height_m));
-                place(
-                    b,
-                    owns,
-                    row.base & PART != 0,
-                    f32::from(row.base & !PART) * 0.1,
-                );
+                // Rooftop cedar water tanks on tall flat-roofed buildings in cities where they
+                // belong (e.g. NYC / US Northeast).
+                let tank = if !is_part && used.is_none() {
+                    let seed = (row.lat as u32).wrapping_mul(0x9E37_79B9)
+                        ^ (row.lon as u32).wrapping_mul(0x85EB_CA6B);
+                    water_tower::rooftop_on(
+                        &b,
+                        f64::from(row.lat) * 1e-7,
+                        f64::from(row.lon) * 1e-7,
+                        f64::from(PRESENT_YEAR_CE),
+                        seed,
+                    )
+                    .map(|t| (t, b.height_m))
+                } else {
+                    None
+                };
+                place(b, owns, is_part, f32::from(row.base & !PART) * 0.1);
                 if let Some((pad, roof_m)) = pad {
                     place(pad, owns, true, roof_m);
+                }
+                if let Some((tank, roof_m)) = tank {
+                    place(tank, owns, true, roof_m);
                 }
                 // Grounded parts across an edge can also require a seating check.
                 candidates += usize::from(owns || row.base == PART);
@@ -333,6 +350,46 @@ mod tests {
         assert_eq!(base, 30.0);
         assert_eq!(pad.height_m, 30.0 + building_uses::HELIPAD_DECK_M);
         assert_eq!(pad.footprint.half, [0.5 * building_uses::HELIPAD_M; 2]);
+    }
+
+    #[test]
+    fn manhattan_rows_carry_rooftop_water_tanks_and_tokyo_rows_do_not() {
+        use timefly_core::settlement::architecture::Design;
+        let run = |lat: f64, lon: f64, count: i32| {
+            let basis = RegionFrame {
+                center: geo_to_render(latlon_to_geo(lat, lon)),
+            }
+            .basis();
+            let key = SettlementTileKey::containing(bevy_math::DVec2::ZERO);
+            let rows: Vec<Wing> = (0..count)
+                .map(|i| Wing {
+                    lat: (lat * 1e7) as i32 - (i + 1) * 500,
+                    lon: (lon * 1e7) as i32 + (i + 1) * 300,
+                    length: 140,
+                    width: 100,
+                    height: 300,
+                    base: 0,
+                    ..ROW
+                })
+                .collect();
+            let mut inputs = Inputs::with_modern_test_rows(&[]);
+            std::sync::Arc::get_mut(&mut inputs.modern[0])
+                .unwrap()
+                .modern = Ok(rows).into();
+            let mut tanks = 0;
+            while inputs.has_modern() {
+                inputs.step_modern(&basis, key, |b, owns, part, base| {
+                    if b.form == Design::RoofWaterTower.form() {
+                        assert!(owns && part);
+                        assert_eq!(base, 30.0);
+                        tanks += 1;
+                    }
+                });
+            }
+            tanks
+        };
+        assert!(run(40.75, -73.98, 40) > 0);
+        assert_eq!(run(35.68, 139.77, 40), 0);
     }
 
     #[test]
