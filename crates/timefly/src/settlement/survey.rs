@@ -193,14 +193,13 @@ pub(super) struct Drawn {
 /// A subtle neutral membrane/gravel speckle texture so flat OHM solid roofs do not render as
 /// untextured matte slabs.
 fn roof_membrane_texture() -> Image {
-    use crate::textures::{colour_mip, fbm, hash3, mip_chain, texture_array, unit};
+    use crate::textures::{TEXTURE_PX, colour_mip, fbm, hash3, mip_chain, texture_array, unit};
     use bevy::render::render_resource::TextureFormat;
-    const PX: u32 = 64;
-    let mut pixels = Vec::with_capacity((PX * PX) as usize);
-    for y in 0..PX {
-        for x in 0..PX {
-            let u = (x as f32 + 0.5) / PX as f32;
-            let v = (y as f32 + 0.5) / PX as f32;
+    let mut pixels = Vec::with_capacity((TEXTURE_PX * TEXTURE_PX) as usize);
+    for y in 0..TEXTURE_PX {
+        for x in 0..TEXTURE_PX {
+            let u = (x as f32 + 0.5) / TEXTURE_PX as f32;
+            let v = (y as f32 + 0.5) / TEXTURE_PX as f32;
             let grain = unit(hash3(x, y, 107));
             let patch = fbm(u, v, 5, 5, 3, 211);
             let shade = (224.0 + 26.0 * (patch - 0.5) + 18.0 * (grain - 0.5)).clamp(190.0, 255.0);
@@ -438,5 +437,15 @@ mod tests {
     fn ground_road_material_uses_positive_integer_depth_bias() {
         let m = ground_road_material([84, 84, 84]);
         assert!(m.depth_bias >= 1.0 && m.depth_bias.fract() == 0.0);
+    }
+
+    #[test]
+    fn roof_membrane_texture_matches_mip_chain_dimensions() {
+        use crate::textures::{TEXTURE_PX, layer_bytes, mip_levels};
+        let image = roof_membrane_texture();
+        assert_eq!(image.texture_descriptor.size.width, TEXTURE_PX);
+        assert_eq!(image.texture_descriptor.size.height, TEXTURE_PX);
+        assert_eq!(image.texture_descriptor.mip_level_count, mip_levels());
+        assert_eq!(image.data.as_ref().unwrap().len(), layer_bytes());
     }
 }

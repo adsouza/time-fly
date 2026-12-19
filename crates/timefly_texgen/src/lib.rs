@@ -272,6 +272,11 @@ pub type MipStep = fn(&[[u8; 4]], usize) -> Vec<[u8; 4]>;
 
 /// A [`TEXTURE_PX`] layer and its mips, down to 1 × 1, in mip order.
 pub fn mip_chain(level0: &[[u8; 4]], next: MipStep) -> Vec<Vec<[u8; 4]>> {
+    assert_eq!(
+        level0.len(),
+        (TEXTURE_PX * TEXTURE_PX) as usize,
+        "mip_chain expects TEXTURE_PX^2 texels"
+    );
     let mut levels = vec![level0.to_vec()];
     let mut side = TEXTURE_PX as usize;
     while side > 1 {
