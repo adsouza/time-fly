@@ -163,37 +163,14 @@ type HistoryText = (
     Without<CaptionLineText>,
 );
 
-#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
-fn update_caption(
-    place: Res<FlyPlace>,
-    geography: Option<Res<crate::globe::political::FlightCaption>>,
-    clock: Res<LoadClock>,
-    notices: Option<Res<NavigationNotices>>,
-    mut entered: MessageReader<RegionEntered>,
-    mut left: MessageReader<RegionLeft>,
-    lines: Query<&Node, BusyLine>,
-    mut captions: ResMut<Captions>,
-    controls: Query<(&Node, &ComputedNode, &bevy::ui::ComputedUiRenderTargetInfo), Controls>,
-    mut node: Query<(&mut Node, &ComputedNode), LineNode>,
-    mut history: Query<(&mut Node, &mut Text), HistoryText>,
-    mut text: Query<
-        (
-            &mut Text,
-            &mut TextColor,
-            &mut TextFont,
-            &mut BackgroundColor,
-        ),
-        With<CaptionLineText>,
-    >,
-    wall: crate::landmarks::wall_scene::WallData,
+fn step_chronology(
+    captions: &mut Captions,
+    place: Option<super::position::Place>,
+    busy: bool,
+    now_s: f64,
+    wall: &crate::landmarks::wall_scene::WallData,
 ) {
-    let moves = entered.read().count() + left.read().count();
-    captions.stay = captions.stay.wrapping_add(moves as u32);
-    let now_s = clock.elapsed_s;
-
-    let busy =
-        notices.is_some_and(|n| n.clouded) || lines.iter().any(|n| n.display != Display::None);
-    if let Some(place) = place.0 {
+    if let Some(place) = place {
         let age = YearsBp(place.era_years);
         let stay = captions.stay;
         let state = captions
@@ -231,6 +208,110 @@ fn update_caption(
     {
         captions.showing = None;
     }
+}
+
+fn shown_strip_bottom(style: &Node, target: &bevy::ui::ComputedUiRenderTargetInfo) -> Option<f32> {
+    if style.display == Display::None || target.logical_size().y <= 0. {
+        return None;
+    }
+    Some(if let Val::Px(v) = style.bottom { v } else { 0. })
+}
+
+fn caption_node_top(
+    controls: Option<(&Node, &ComputedNode, &bevy::ui::ComputedUiRenderTargetInfo)>,
+    layout: &ComputedNode,
+) -> Val {
+    let Some((style, strip, target)) = controls else {
+        return percent(CAPTION_TOP_PERCENT);
+    };
+    let Some(bottom) = shown_strip_bottom(style, target) else {
+        return percent(CAPTION_TOP_PERCENT);
+    };
+    px(caption_top(
+        target.logical_size().y,
+        bottom,
+        strip.size.y * strip.inverse_scale_factor,
+        (layout.size.y * layout.inverse_scale_factor).max(CAPTION_FONT_PX * 1.3),
+    ))
+}
+
+fn sync_caption_history(node: &mut Node, text: &mut Text, earlier: &[String]) {
+    let display = if earlier.is_empty() {
+        Display::None
+    } else {
+        Display::Flex
+    };
+    if node.display != display {
+        node.display = display;
+    }
+    if text.0.lines().ne(earlier.iter().map(String::as_str)) {
+        text.0 = earlier.join("\n");
+    }
+}
+
+fn sync_caption_text(
+    t: &mut Text,
+    color: &mut TextColor,
+    font: &mut TextFont,
+    back: &mut BackgroundColor,
+    line: &str,
+    geographic: bool,
+    alpha: f32,
+) {
+    if geographic != (back.0 != Color::NONE) {
+        *font = if geographic {
+            crate::scene::fonts::map_font(GEOGRAPHIC_FONT_PX)
+        } else {
+            FontRole::Narrative.text_font(CAPTION_FONT_PX)
+        };
+        back.0 = if geographic {
+            super::HUD_READOUT_COLOR
+        } else {
+            Color::NONE
+        };
+    }
+    if t.0 != line {
+        t.0.clear();
+        t.0.push_str(line);
+    }
+    let want = TEXT_COLOR.with_alpha(if geographic { 1. } else { alpha });
+    if color.0 != want {
+        color.0 = want;
+    }
+}
+
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
+fn update_caption(
+    place: Res<FlyPlace>,
+    geography: Option<Res<crate::globe::political::FlightCaption>>,
+    clock: Res<LoadClock>,
+    notices: Option<Res<NavigationNotices>>,
+    mut entered: MessageReader<RegionEntered>,
+    mut left: MessageReader<RegionLeft>,
+    lines: Query<&Node, BusyLine>,
+    mut captions: ResMut<Captions>,
+    controls: Query<(&Node, &ComputedNode, &bevy::ui::ComputedUiRenderTargetInfo), Controls>,
+    mut node: Query<(&mut Node, &ComputedNode), LineNode>,
+    mut history: Query<(&mut Node, &mut Text), HistoryText>,
+    mut text: Query<
+        (
+            &mut Text,
+            &mut TextColor,
+            &mut TextFont,
+            &mut BackgroundColor,
+        ),
+        With<CaptionLineText>,
+    >,
+    wall: crate::landmarks::wall_scene::WallData,
+) {
+    let moves = entered.read().count() + left.read().count();
+    captions.stay = captions.stay.wrapping_add(moves as u32);
+    let now_s = clock.elapsed_s;
+
+    let busy =
+        notices.is_some_and(|n| n.clouded) || lines.iter().any(|n| n.display != Display::None);
+    step_chronology(&mut captions, place.0, busy, now_s, &wall);
+
     let alpha = captions
         .showing
         .as_ref()
@@ -250,65 +331,27 @@ fn update_caption(
         .map(|(s, _)| s.as_str())
         .or(region);
     let geographic = captions.showing.is_none() && region.is_some();
-    let shown = line.is_some();
     if let Ok((mut node, layout)) = node.single_mut() {
-        let top = match controls.single() {
-            Ok((style, strip, target))
-                if style.display != Display::None && target.logical_size().y > 0. =>
-            {
-                let bottom = if let Val::Px(v) = style.bottom { v } else { 0. };
-                px(caption_top(
-                    target.logical_size().y,
-                    bottom,
-                    strip.size.y * strip.inverse_scale_factor,
-                    (layout.size.y * layout.inverse_scale_factor).max(CAPTION_FONT_PX * 1.3),
-                ))
-            }
-            _ => percent(CAPTION_TOP_PERCENT),
-        };
+        let top = caption_node_top(controls.single().ok(), layout);
         if node.top != top {
             node.top = top;
         }
-
-        let display = if shown { Display::Flex } else { Display::None };
+        let display = if line.is_some() {
+            Display::Flex
+        } else {
+            Display::None
+        };
         if node.display != display {
             node.display = display;
         }
     }
     if let Ok((mut node, mut t)) = history.single_mut() {
-        let display = if earlier.is_empty() {
-            Display::None
-        } else {
-            Display::Flex
-        };
-        if node.display != display {
-            node.display = display;
-        }
-        if t.0.lines().ne(earlier.iter().map(String::as_str)) {
-            t.0 = earlier.join("\n");
-        }
+        sync_caption_history(&mut node, &mut t, earlier);
     }
     if let (Ok((mut t, mut color, mut font, mut back)), Some(line)) = (text.single_mut(), line) {
-        if geographic != (back.0 != Color::NONE) {
-            *font = if geographic {
-                crate::scene::fonts::map_font(GEOGRAPHIC_FONT_PX)
-            } else {
-                FontRole::Narrative.text_font(CAPTION_FONT_PX)
-            };
-            back.0 = if geographic {
-                super::HUD_READOUT_COLOR
-            } else {
-                Color::NONE
-            };
-        }
-        if t.0 != line {
-            t.0.clear();
-            t.0.push_str(line);
-        }
-        let want = TEXT_COLOR.with_alpha(if geographic { 1. } else { alpha });
-        if color.0 != want {
-            color.0 = want;
-        }
+        sync_caption_text(
+            &mut t, &mut color, &mut font, &mut back, line, geographic, alpha,
+        );
     }
 }
 

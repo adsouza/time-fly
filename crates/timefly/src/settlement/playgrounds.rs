@@ -169,24 +169,7 @@ pub(super) fn spray_fountains(
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut sprays: Local<Sprays>,
 ) {
-    let mut near: Vec<(f64, (Entity, usize), DVec2, &PlacedPlayground)> = Vec::new();
-    if let Some(view) = &view {
-        let camera = DVec2::new(view.camera_local_m.x, view.camera_local_m.z);
-        for (key, tile) in tiles.shown.iter() {
-            let r = key.rect();
-            for (i, p) in tile.layout.playgrounds.iter().enumerate() {
-                if !has_fountain(&p.play) {
-                    continue;
-                }
-                let d = DVec2::from(p.play.park.centre).distance(camera);
-                if d <= SPRAY_M {
-                    near.push((d, (tile.entity, i), DVec2::from(r.min_m), p));
-                }
-            }
-        }
-    }
-    near.sort_by(|a, b| a.0.total_cmp(&b.0));
-    near.truncate(MAX_SPRAYS);
+    let near = nearest_fountains(&tiles, view.as_deref());
     let keep: HashSet<_> = near.iter().map(|n| n.1).collect();
     sprays.drawn.retain(|id, (entity, _)| {
         let kept = keep.contains(id);
@@ -196,40 +179,84 @@ pub(super) fn spray_fountains(
         kept
     });
     let t = time.elapsed_secs();
-    for (d, id, anchor, p) in near {
-        let fade = ((SPRAY_M - d) / SPRAY_FADE_M).clamp(0.0, 1.0) as f32;
-        let mesh = spray_mesh(t + (p.play.seed % 997) as f32 * 0.01, fade);
-        if let Some((_, handle)) = sprays.drawn.get(&id) {
-            if let Some(mut current) = meshes.get_mut(handle) {
-                *current = mesh;
-            }
-            continue;
-        }
-        let material = sprays
-            .material
-            .get_or_insert_with(|| {
-                materials.add(StandardMaterial {
-                    unlit: true,
-                    alpha_mode: AlphaMode::Blend,
-                    cull_mode: None,
-                    ..default()
-                })
-            })
-            .clone();
-        let handle = meshes.add(mesh);
-        let entity = commands
-            .spawn((
-                Mesh3d(handle.clone()),
-                MeshMaterial3d(material),
-                p.transform(anchor),
-                NoFrustumCulling,
-                NotShadowCaster,
-                RenderLayers::layer(TERRAIN_LAYER),
-                ChildOf(id.0),
-            ))
-            .id();
-        sprays.drawn.insert(id, (entity, handle));
+    for entry in near {
+        update_spray(
+            &mut commands,
+            (&mut meshes, &mut materials),
+            &mut sprays,
+            t,
+            entry,
+        );
     }
+}
+
+/// The [`MAX_SPRAYS`] nearest plazas with fountains within [`SPRAY_M`] of the camera.
+fn nearest_fountains<'a>(tiles: &'a SettlementTiles, view: Option<&PlantView>) -> Vec<Queued<'a>> {
+    let Some(view) = view else {
+        return Vec::new();
+    };
+    let camera = DVec2::new(view.camera_local_m.x, view.camera_local_m.z);
+    let mut near = Vec::new();
+    for (key, tile) in tiles.shown.iter() {
+        let anchor = DVec2::from(key.rect().min_m);
+        for (i, p) in tile
+            .layout
+            .playgrounds
+            .iter()
+            .enumerate()
+            .filter(|(_, p)| has_fountain(&p.play))
+        {
+            let d = DVec2::from(p.play.park.centre).distance(camera);
+            if d <= SPRAY_M {
+                near.push((d, (tile.entity, i), anchor, p));
+            }
+        }
+    }
+    near.sort_by(|a, b| a.0.total_cmp(&b.0));
+    near.truncate(MAX_SPRAYS);
+    near
+}
+
+/// Rebuilds one fountain's spray mesh, spawning its entity on first sight.
+fn update_spray(
+    commands: &mut Commands,
+    (meshes, materials): (&mut Assets<Mesh>, &mut Assets<StandardMaterial>),
+    sprays: &mut Sprays,
+    t: f32,
+    (d, id, anchor, p): Queued<'_>,
+) {
+    let fade = ((SPRAY_M - d) / SPRAY_FADE_M).clamp(0.0, 1.0) as f32;
+    let mesh = spray_mesh(t + (p.play.seed % 997) as f32 * 0.01, fade);
+    if let Some((_, handle)) = sprays.drawn.get(&id) {
+        if let Some(mut current) = meshes.get_mut(handle) {
+            *current = mesh;
+        }
+        return;
+    }
+    let material = sprays
+        .material
+        .get_or_insert_with(|| {
+            materials.add(StandardMaterial {
+                unlit: true,
+                alpha_mode: AlphaMode::Blend,
+                cull_mode: None,
+                ..default()
+            })
+        })
+        .clone();
+    let handle = meshes.add(mesh);
+    let entity = commands
+        .spawn((
+            Mesh3d(handle.clone()),
+            MeshMaterial3d(material),
+            p.transform(anchor),
+            NoFrustumCulling,
+            NotShadowCaster,
+            RenderLayers::layer(TERRAIN_LAYER),
+            ChildOf(id.0),
+        ))
+        .id();
+    sprays.drawn.insert(id, (entity, handle));
 }
 
 /// A fountain's spray at time `t` (s) as a mesh: each drop a small cross of three quads, so it
