@@ -567,3 +567,13 @@ def test_floor_estimate_uses_surveyed_storey_height_and_deduplicates():
     assert counts["part_floors"] == 1
     assert (PART + 662, 1257) in list(zip(rows["base"], rows["height"]))
     assert (PART + 1290, 1750) in list(zip(rows["base"], rows["height"]))
+
+
+def test_ground_level_slivers_are_rejected_while_elevated_masts_stay():
+    # A narrow ground-level fin (1 m wide, 15 m long) is dropped as a sliver,
+    # whereas an elevated rooftop mast of the same narrow width is preserved.
+    fin = _part("fin", 180, 0, geometry=shapely.box(-0.000005, -0.00007, 0.000005, 0.00007).wkb_hex)
+    mast = _part("mast", 210, 180, half=0.4)
+    rows, counts = _survey([fin, mast])
+    assert counts["part_height"] == 1
+    assert any(int(r["height"]) == 2100 for r in rows)
