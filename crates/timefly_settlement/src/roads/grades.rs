@@ -659,16 +659,12 @@ impl Drawn<'_> {
         y + 0.23
     }
 
-    /// The ground at `q`; in a terraced valley, raised over the coarser terrain's dips (from an
-    /// aerial view, the wider terrain triangles span dips between samples) without lifting the
-    /// path by a full terrain step at close range.
+    /// The ground at `q`, raised over coarser terrain LODs (which can span dips or crests from
+    /// aerial distance) without lifting the road by more than 45 cm.
     fn ground_under(&self, q: DVec2) -> f32 {
         let h = self.ground(q);
-        if !self.in_valley {
-            return h;
-        }
         let coarse = |lod| drawn_ground_m(&self.source.grid, &self.source.settings, q.x, q.y, lod);
-        h.max(coarse(4)).max(coarse(5)).min(h + 0.45)
+        clamp_coarse_clearance(h, coarse(4), coarse(5))
     }
 
     /// Whether the strip at `mid` is left out: a ground road under a raised surface away from
@@ -736,6 +732,10 @@ impl Drawn<'_> {
             lift: self.rise(p) as f32,
         })
     }
+}
+
+fn clamp_coarse_clearance(h: f32, coarse4: f32, coarse5: f32) -> f32 {
+    h.max(coarse4).max(coarse5).min(h + 0.45)
 }
 
 /// The drawn ground of a source, for the street pieces.
@@ -989,4 +989,11 @@ fn a_signalled_crossroads_gets_its_kerbs_and_furniture() {
         .filter(|p| matches!(p, street_detail::Piece::Paint { .. }))
         .count();
     assert_eq!(paint, 6 + 3 * 2, "{paint}");
+}
+
+#[test]
+fn coarse_road_clearance_stays_bounded_above_ground() {
+    assert_eq!(clamp_coarse_clearance(10.0, 9.5, 9.8), 10.0);
+    assert!((clamp_coarse_clearance(10.0, 10.25, 9.9) - 10.25).abs() < 1e-6);
+    assert!((clamp_coarse_clearance(10.0, 10.2, 12.0) - 10.45).abs() < 1e-6);
 }

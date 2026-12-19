@@ -171,10 +171,20 @@ fn take_covering(
 
 /// Keep only the low-altitude neighbourhood resident on the GPU. Chunks share materials,
 /// follow their settlement tile on recentres, and disappear with it on a snapshot change.
+const GROUND_ROAD_DEPTH_BIAS: f32 = 200.0;
+
+fn ground_road_material(colour: [u8; 3]) -> StandardMaterial {
+    StandardMaterial {
+        depth_bias: GROUND_ROAD_DEPTH_BIAS,
+        ..crate::landmarks::material(colour)
+    }
+}
+
 #[derive(Default)]
 pub(super) struct Drawn {
     chunks: HashMap<(Entity, i32, i32), Entity>,
     materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
+    road_materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
     concrete: Option<Handle<StandardMaterial>>,
 }
 
@@ -237,10 +247,11 @@ pub(super) fn draw(
     });
     queue.sort_unstable_by(|a, b| a.0.total_cmp(&b.0));
     for (dist, id, origin, tile_origin, solids) in queue.into_iter().take(3) {
-        let mut colours = HashMap::new();
+        let mut road_colours = HashMap::new();
         for road in &solids.roads {
-            road.draw(origin, &mut colours);
+            road.draw(origin, &mut road_colours);
         }
+        let mut colours = HashMap::new();
         let mut obstacles = Vec::new();
         let mut concrete = Builder::default();
         let supports: Vec<_> = solids
@@ -304,6 +315,18 @@ pub(super) fn draw(
                 ChildOf(chunk),
             ));
         }
+        for (colour, builder) in road_colours {
+            let material = drawn
+                .road_materials
+                .entry(colour)
+                .or_insert_with(|| materials.add(ground_road_material(colour)));
+            commands.spawn((
+                Mesh3d(meshes.add(builder.mesh())),
+                MeshMaterial3d(material.clone()),
+                bevy::camera::visibility::RenderLayers::layer(crate::scene::TERRAIN_LAYER),
+                ChildOf(chunk),
+            ));
+        }
         for (colour, builder) in colours {
             let material = drawn
                 .materials
@@ -337,5 +360,16 @@ pub(super) fn draw(
             }
         }
         drawn.chunks.insert(id, chunk);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ground_road_material_uses_positive_integer_depth_bias() {
+        let m = ground_road_material([84, 84, 84]);
+        assert!(m.depth_bias >= 1.0 && m.depth_bias.fract() == 0.0);
     }
 }
