@@ -1268,6 +1268,51 @@ fn a_covered_documented_site_is_moved_or_reported() {
     assert_eq!(covered_documented(&i), vec!["Drowned".to_string()]);
 }
 
+/// An unplaced (drowned or iced) documented site does not clear surrounding lattice sites within
+/// `DOCUMENTED_CLEARANCE_M`.
+#[test]
+fn an_unplaced_documented_site_does_not_clear_nearby_lattice_sites() {
+    let mut g = plain();
+    let mid_idx = (64 * g.inner.res() + 64) as usize;
+    g.inner.surface_mut()[mid_idx][2] = 255;
+    let lu = farmed(200.0);
+    let tile = SiteTile {
+        min_m: [-4_000.0, -4_000.0],
+        size_m: 8_000.0,
+    };
+    let origin = centre();
+    let (lat, lon) = geo_to_latlon(render_to_geo(origin));
+    let mut doc = site_named("Iced", lat, lon, 200.0, &[(2600.0, 1900.0)]);
+    doc.centre = render_to_geo(origin);
+    let reach = doc.radius_m() + DOCUMENTED_CLEARANCE_M;
+    let without_doc: Vec<RenderDir> = sites_in(&inputs(&g, &lu, &[]), tile)
+        .into_iter()
+        .filter(|s| matches!(s.origin, SiteOrigin::Lattice(_)))
+        .map(|s| s.centre)
+        .collect();
+    let inside_clearance: Vec<RenderDir> = without_doc
+        .iter()
+        .copied()
+        .filter(|&c| sites::angle_m(c.0, origin.0) < reach)
+        .collect();
+    assert!(
+        !inside_clearance.is_empty(),
+        "need lattice sites inside clearance"
+    );
+    let docs = [doc];
+    let i = inputs(&g, &lu, &docs);
+    assert_eq!(
+        place_documented(&i, &g.spec.frame().basis(), &docs[0]),
+        None
+    );
+    let with_doc: Vec<RenderDir> = sites_in(&i, tile)
+        .into_iter()
+        .filter(|s| matches!(s.origin, SiteOrigin::Lattice(_)))
+        .map(|s| s.centre)
+        .collect();
+    assert_eq!(with_doc, without_doc);
+}
+
 #[test]
 fn site_tables_are_checked() {
     let one = |extra: &str| {
@@ -2218,6 +2263,52 @@ fn farming_and_tiers_at_their_edges() {
         Tier::MarketTown
     );
     assert_eq!(lattice_tier(&lu(None, None), 1e4, false, true), Tier::Camp);
+    // Built-up non-agricultural cells (e.g. modern Arctic or coastal towns) graduate above Camp.
+    let built_lu = |built: Option<f32>| LandUseSample {
+        cropland: Some(0.0),
+        pasture: Some(0.0),
+        built,
+        density_per_km2: Some(140.0),
+        inhabited: Some(true),
+    };
+    assert_eq!(
+        lattice_tier(&built_lu(None), 140.0, false, true),
+        Tier::Camp
+    );
+    assert_eq!(
+        lattice_tier(&built_lu(Some(0.0)), 140.0, false, true),
+        Tier::Camp
+    );
+    assert_eq!(
+        lattice_tier(&built_lu(Some(0.05)), 3.0, false, false),
+        Tier::Hamlet
+    );
+    assert_eq!(
+        lattice_tier(&built_lu(Some(0.05)), 15.0, false, false),
+        Tier::Village
+    );
+    assert_eq!(
+        lattice_tier(&built_lu(Some(0.05)), 140.0, false, true),
+        Tier::MarketTown
+    );
+    // Built-up non-agricultural lattice sites stay `farming == false` (no fields or barns).
+    let g = plain();
+    let urban = |_geo: GeoDir| LandUseSample {
+        density_per_km2: Some(140.0),
+        cropland: Some(0.0),
+        pasture: Some(0.0),
+        built: Some(0.08),
+        inhabited: Some(true),
+    };
+    let mut inp = inputs(&g, &urban, &[]);
+    inp.first_farming = None;
+    let built_sites: Vec<Site> = sites_in(&inp, middle())
+        .into_iter()
+        .filter(|s| matches!(s.origin, SiteOrigin::Lattice(_)))
+        .collect();
+    assert!(!built_sites.is_empty());
+    assert!(built_sites.iter().any(|s| s.tier >= Tier::Village));
+    assert!(built_sites.iter().all(|s| !s.farming));
     // D7's building counts.
     assert_eq!(sites::building_range(Tier::Camp), (1, 6));
     assert_eq!(sites::building_range(Tier::Hamlet), (5, 20));
@@ -2935,6 +3026,26 @@ fn cultures_pick_their_styles() {
     // Tikal, 700 CE, and Cahokia, 1100 CE.
     assert_eq!(at(17.22, -89.62, -700.0), Style::Plaza);
     assert_eq!(at(38.66, -90.06, -1100.0), Style::Plaza);
+    // Modern Arctic towns and villages (Nuuk in 2026 vs 1776).
+    let nuuk = latlon_to_geo(64.175, -51.736);
+    assert_eq!(town_at(64.175, -51.736, -2026.0), Style::Metro);
+    assert_eq!(town_at(64.175, -51.736, -1960.0), Style::Modern);
+    assert_eq!(
+        coverage::family_at(nuuk, YearsBp(0.0), Tier::MarketTown, Style::Metro),
+        "metro"
+    );
+    assert_eq!(
+        coverage::family_at(nuuk, YearsBp(0.0), Tier::Village, Style::Grid),
+        "metro"
+    );
+    assert_eq!(
+        coverage::family_at(nuuk, YearsBp(0.0), Tier::Camp, Style::Grid),
+        "northern-arctic"
+    );
+    assert_eq!(
+        coverage::family_at(nuuk, YearsBp::of_year(1776), Tier::Village, Style::Grid),
+        "northern-arctic"
+    );
 }
 
 /// A town of a style with a landmark gives it the place of one house: the largest building,

@@ -187,17 +187,20 @@ pub fn density_per_km2(lu: &LandUseSample, farming: bool) -> f32 {
     }
 }
 
-/// A lattice site's tier from its density (D7's table): only camps before farming; a hamlet
-/// needs some cropland or pasture, which farming land is taken to have where HYDE says nothing;
-/// a market town needs water near.
+/// A lattice site's tier from its density (D7's table): only camps before farming unless HYDE
+/// reports built-up ground (`lu.built > 0`, e.g. modern Arctic or coastal towns); a hamlet
+/// needs built-up ground, cropland or pasture, which farming land is taken to have where HYDE says
+/// nothing; a market town needs water near.
 pub fn lattice_tier(lu: &LandUseSample, density: f32, farming: bool, water_near: bool) -> Tier {
-    if !farming {
+    let built = lu.built.is_some_and(|b| b > 0.0);
+    if !farming && !built {
         return Tier::Camp;
     }
-    let tended = match (lu.cropland, lu.pasture) {
-        (None, None) => true,
-        (c, p) => c.unwrap_or(0.0) + p.unwrap_or(0.0) > 0.0,
-    };
+    let tended = built
+        || match (lu.cropland, lu.pasture) {
+            (None, None) => true,
+            (c, p) => c.unwrap_or(0.0) + p.unwrap_or(0.0) > 0.0,
+        };
     if density >= MARKET_TOWN_DENSITY && water_near {
         Tier::MarketTown
     } else if density >= VILLAGE_DENSITY {
@@ -539,7 +542,7 @@ fn documented_near(
     basis: &FrameBasis,
     tile: SiteTile,
     reach_m: f64,
-) -> Vec<(usize, Option<RenderDir>)> {
+) -> Vec<(usize, RenderDir)> {
     let age = inputs.age();
     let [x0, z0] = tile.min_m;
     let mid = tile.size_m / 2.;
@@ -562,12 +565,9 @@ fn documented_near(
                 })
         })
         .filter_map(|(i, s)| {
-            let placed = place_documented(inputs, basis, s);
-            if s.gazetteer() {
-                let centre = placed.unwrap_or_else(|| geo_to_render(s.centre));
-                if super::city::claims(inputs.grid, centre, age) {
-                    return None;
-                }
+            let placed = place_documented(inputs, basis, s)?;
+            if s.gazetteer() && super::city::claims(inputs.grid, placed, age) {
+                return None;
             }
             Some((i, placed))
         })
@@ -630,7 +630,6 @@ impl SiteScan {
         let out: Vec<Site> = documented
             .iter()
             .filter_map(|&(i, c)| {
-                let c = c?;
                 let (x, z) = basis.dir_to_local(c)?;
                 tile.contains(x, z).then(|| documented_site(inputs, i, c))
             })
@@ -638,10 +637,7 @@ impl SiteScan {
             .collect();
         let placed: Vec<(DVec3, f64)> = documented
             .iter()
-            .map(|&(i, c)| {
-                let centre = c.unwrap_or_else(|| geo_to_render(inputs.documented[i].centre));
-                (centre.0.normalize(), inputs.documented[i].radius_m())
-            })
+            .map(|&(i, c)| (c.0.normalize(), inputs.documented[i].radius_m()))
             .collect();
         let cells = lattice_cells_salted(&basis, tile, SITE_CELL_M, site_salt()).collect();
         SiteScan {

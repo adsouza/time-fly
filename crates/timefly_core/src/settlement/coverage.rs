@@ -429,9 +429,10 @@ pub const MODERN_VILLAGES_FROM: f64 = 76.0;
 
 /// The rows whose villages build modern houses from [`MODERN_VILLAGES_FROM`]: Europe, North
 /// America, Australia, southern Chile and northern Eurasia, where houses of brick and frame
-/// under tile, slate or shingle had replaced thatched cottages by then. Elsewhere rural
-/// building keeps its own family.
-pub const MODERN_VILLAGE_ROWS: [&str; 1] = ["european-timber"];
+/// under tile, slate or shingle had replaced thatched cottages by then, and the Arctic, where
+/// post-war towns replaced sod houses and tents from 1950. Elsewhere rural building keeps its own
+/// family.
+pub const MODERN_VILLAGE_ROWS: [&str; 2] = ["european-timber", "northern-arctic"];
 
 /// The families whose people live in camps: a camp in a band one of these names builds with
 /// it (the herders' yurts, the Arctic's tents and winter houses, the Plains' and Pampas'

@@ -49,6 +49,7 @@ RUN=(
   "timefly_worldgen real_bake_region ancient_towns_build_at_their_archaeological_sites_in_the_americas"
   "timefly_worldgen real_bake_region saadiyat_joins_the_guggenheim_terrace"
   "timefly_worldgen real_bake_region sermermiut_stands_on_the_north_shore_in_1776"
+  "timefly_worldgen real_bake_region nuuk_stands_on_its_peninsula_in_the_present"
   "timefly_worldgen real_bake_region metro_chronology_places_districts_at_the_occupied_site_in_the_americas_and_asia"
   "timefly_worldgen real_bake_region metro_chronology_places_districts_at_the_occupied_site_in_the_levant"
   "timefly_worldgen real_bake_region metro_chronology_places_districts_at_the_occupied_site_elsewhere"
