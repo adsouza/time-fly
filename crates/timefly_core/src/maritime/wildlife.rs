@@ -233,16 +233,26 @@ fn leaders(
     }
     let basis = grid.spec.frame().basis();
     let mut encounters = Vec::new();
-    for cell in lattice_cells_salted(&basis, tile, CELL, SALT) {
-        // Correct for the smaller projected cells near cube corners.
-        if seed_unit(cell.seed, 2) > cell.area_m2(CELL) / 1_500_000. {
+    // Pad the lattice query by one cell so jittered centres crossing a tile edge are still
+    // discovered by the owning tile (exact ownership is enforced by `keep(centre)`).
+    let padded = TileRect {
+        min_m: [tile.min_m[0] - CELL, tile.min_m[1] - CELL],
+        size_m: tile.size_m + 2.0 * CELL,
+    };
+    for cell in lattice_cells_salted(&basis, padded, CELL, SALT) {
+        // Correct for the smaller projected cells near cube corners; keep open-ocean pods sparse.
+        if seed_unit(cell.seed, 2) > cell.area_m2(CELL) / 3_000_000. {
             continue;
         }
         let Some((x, z)) = basis.dir_to_local(cell.dir) else {
             continue;
         };
-        let centre = DVec2::new(x, z);
-        if !keep(centre) || x.abs().max(z.abs()) + CLEARANCE > grid.inner.size_m / 2. {
+        // Strongly jitter within the cell so pods never align on a visible ocean grid.
+        let jx = (seed_unit(cell.seed, 4) - 0.5) * CELL * 0.84;
+        let jz = (seed_unit(cell.seed, 5) - 0.5) * CELL * 0.84;
+        let centre = DVec2::new(x + jx, z + jz);
+        if !keep(centre) || centre.x.abs().max(centre.y.abs()) + CLEARANCE > grid.inner.size_m / 2.
+        {
             continue;
         }
         let Some(mut depth) = water(grid, centre) else {
@@ -256,7 +266,7 @@ fn leaders(
             let (s, c) = (TAU * k as f64 / 8.).sin_cos();
             depth = depth.min(water(grid, centre + DVec2::new(c, s) * CLEARANCE).unwrap_or(0.));
         }
-        let (latitude, _) = geo_to_latlon(render_to_geo(cell.dir));
+        let (latitude, _) = geo_to_latlon(render_to_geo(basis.local_to_dir(centre.x, centre.y)));
         if let Some(animal) = choose(age, latitude, depth, seed_unit(cell.seed, 3)) {
             encounters.push(Encounter {
                 member: 0,
@@ -691,5 +701,48 @@ mod tests {
         assert!(visible(&grid).is_empty());
         grid.inner.elevation_m_mut().fill(5.);
         assert!(visible(&grid).is_empty());
+    }
+
+    #[test]
+    fn sighted_matches_nearby_and_jits_leaders() {
+        let grid = test_grid(35., -70.);
+        let tile_m = 2_000.;
+        let mut seen_seeds = std::collections::HashSet::new();
+        let mut tiled_all = Vec::new();
+        for j in -2..2 {
+            for i in -2..2 {
+                let tile = TileRect {
+                    min_m: [f64::from(i) * tile_m, f64::from(j) * tile_m],
+                    size_m: tile_m,
+                };
+                let [x0, z0] = tile.min_m;
+                let inside = |c: DVec2| {
+                    (x0..x0 + tile.size_m).contains(&c.x) && (z0..z0 + tile.size_m).contains(&c.y)
+                };
+                for leader in leaders(&grid, tile, |_| true, inside) {
+                    assert_eq!(leader.member, 0);
+                    assert!(
+                        seen_seeds.insert(leader.seed),
+                        "duplicate leader across tiles: {leader:?}"
+                    );
+                    for member in 0..leader.group_size() {
+                        tiled_all.push(Encounter { member, ..leader });
+                    }
+                }
+            }
+        }
+        assert!(!tiled_all.is_empty());
+        for camera in [
+            DVec2::ZERO,
+            DVec2::new(1_500., -1_500.),
+            DVec2::new(-2_000., 1_500.),
+        ] {
+            for e in scan(&grid, camera, |_| true) {
+                assert!(
+                    tiled_all.contains(&e),
+                    "{e:?} near {camera} missing from tiled union"
+                );
+            }
+        }
     }
 }
