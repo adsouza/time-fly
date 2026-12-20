@@ -409,9 +409,9 @@ impl Network {
             if all_wet && dry_anchors == 0 && !on_shore && (all_path || !in_halo) {
                 drop_edges.extend(comp_edges);
                 pier_nodes.extend(comp_nodes.into_keys());
-            } else if all_path && (dry_anchors < 2 || has_dead_waterfront_leaf) {
-                pier_nodes.extend(comp_nodes.into_keys());
-            } else if !all_path && !in_halo && dry_anchors < 2 && has_dead_open_water_leaf {
+            } else if (all_path && (dry_anchors < 2 || has_dead_waterfront_leaf))
+                || (!all_path && !in_halo && dry_anchors < 2 && has_dead_open_water_leaf)
+            {
                 pier_nodes.extend(comp_nodes.into_keys());
             } else {
                 real_bridges.extend(comp_nodes.into_keys());

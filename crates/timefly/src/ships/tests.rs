@@ -442,7 +442,9 @@ fn cargo_ship_hull_closes_ends_and_extends_deck_to_bow_and_stern() {
     let positions = b.positions();
     let has_end_cap = |sign: f32| {
         positions
-            .chunks_exact(3)
+            .as_chunks::<3>()
+            .0
+            .iter()
             .any(|pts| pts.iter().all(|p| (p.x - sign * half_l).abs() < 1e-3))
     };
     assert!(has_end_cap(-1.0), "stern transom must be closed");

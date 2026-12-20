@@ -1955,10 +1955,10 @@ mod harbour_tests {
                 )
             };
             let mut wet = vec![vec![false; cols]; rows];
-            for j in 0..rows {
-                for i in 0..cols {
+            for (j, row) in wet.iter_mut().enumerate() {
+                for (i, cell) in row.iter_mut().enumerate() {
                     let d = at(i as i32, j as i32);
-                    wet[j][i] = surveyed_water(d, TODAY_CE)
+                    *cell = surveyed_water(d, TODAY_CE)
                         || harbour_bridge(d, TODAY_CE, |dx, dz| at(i as i32 + dx, j as i32 + dz));
                 }
             }

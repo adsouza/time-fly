@@ -699,7 +699,7 @@ mod tests {
             false,
             false,
             42,
-            &[ring.clone()],
+            std::slice::from_ref(&ring),
             &ring,
             &tris,
         );

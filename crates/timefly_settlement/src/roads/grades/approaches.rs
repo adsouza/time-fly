@@ -414,7 +414,7 @@ impl Landing {
         let n = (self.point.distance(end) / 4.).ceil() as usize;
         let h = |p: DVec2| drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
         let start_y = h(self.point) + 0.18;
-        let ramp_m = self.point.distance(end).min(32.).max(1e-3);
+        let ramp_m = self.point.distance(end).clamp(1e-3, 32.);
         let y_at = |p: DVec2| {
             let t = (p.distance(self.point) / ramp_m).clamp(0., 1.);
             let smooth = t * t * (3. - 2. * t);

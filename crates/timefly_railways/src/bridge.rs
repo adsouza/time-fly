@@ -140,7 +140,8 @@ pub(super) fn connect(edges: &mut [Profile]) {
     if !edges.iter().any(|e| e.samples.iter().any(Option::is_some)) {
         return;
     }
-    let mut ends: HashMap<(Key, bool), Vec<(usize, usize, DVec2)>> = HashMap::new();
+    type EndEntry = (usize, usize, DVec2);
+    let mut ends: HashMap<(Key, bool), Vec<EndEntry>> = HashMap::new();
     for (i, e) in edges.iter().enumerate() {
         let tram = e.class & streetcars::NETWORK != 0;
         ends.entry((bin(e.a), tram)).or_default().push((i, 0, e.a));
@@ -181,9 +182,9 @@ pub(super) fn connect(edges: &mut [Profile]) {
             let has_end_neighbor = neighbors(b, false, i).into_iter().any(|(j, _)| !pruned[j]);
             let mut cleared = false;
             if !has_start_neighbor && a.length() < RADIUS - 50. && edges[i].wet(0) {
-                for j in 0..=n {
-                    if edges[i].samples[j].is_some() {
-                        edges[i].samples[j] = None;
+                for sample in edges[i].samples.iter_mut().take(n + 1) {
+                    if sample.is_some() {
+                        *sample = None;
                         cleared = true;
                     } else {
                         break;
