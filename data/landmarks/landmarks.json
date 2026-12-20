@@ -81801,6 +81801,395 @@
           ]
         }
       ]
+    },
+    {
+      "id": "tiger-hill-pagoda",
+      "rank": 935,
+      "group": "suzhou",
+      "name": "Tiger Hill · Yunyan Pagoda",
+      "category": "temple",
+      "anchor": [
+        31.337995,
+        120.576355
+      ],
+      "yaw_deg": 90.0,
+      "footprint": {
+        "rect": [
+          110.0,
+          110.0
+        ]
+      },
+      "relief": {
+        "knobs_m": [
+          [
+            0.0,
+            0.0,
+            36.0,
+            140.0
+          ],
+          [
+            -120.0,
+            -40.0,
+            26.0,
+            180.0
+          ],
+          [
+            110.0,
+            -50.0,
+            24.0,
+            170.0
+          ],
+          [
+            -40.0,
+            -140.0,
+            18.0,
+            220.0
+          ],
+          [
+            40.0,
+            120.0,
+            20.0,
+            200.0
+          ]
+        ],
+        "sources": [
+          "https://en.wikipedia.org/wiki/Tiger_Hill,_Suzhou (hill rises about 36 m above the Suzhou plain)"
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -496,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tiger-hill-pagoda",
+            "phase": "tomb"
+          },
+          "caption": "Tomb of King Helü of Wu, from 496 BCE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tiger_Hill,_Suzhou (traditional burial site of King Helü of Wu, 496 BCE)",
+            "OpenStreetMap way 206069300 (WGS84 anchor)"
+          ]
+        },
+        {
+          "from": 327,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tiger-hill-pagoda",
+            "phase": "temple"
+          },
+          "caption": "Yunyan Monastery, founded 327",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Yunyan_Pagoda (monastery founded in 327 CE during the Eastern Jin dynasty)",
+            "OpenStreetMap way 206069300 (WGS84 anchor)"
+          ]
+        },
+        {
+          "from": 961,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tiger-hill-pagoda"
+          },
+          "top_m": 48.0,
+          "caption": "Yunyan Pagoda, completed 961",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Yunyan_Pagoda (7-storey 47.7 m octagonal brick leaning pagoda completed in 961 CE)",
+            "OpenStreetMap way 206069300 (WGS84 anchor)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beisi-pagoda",
+      "rank": 936,
+      "group": "suzhou",
+      "name": "Beisi Pagoda · Bao’en Temple",
+      "category": "temple",
+      "anchor": [
+        31.324543,
+        120.615402
+      ],
+      "yaw_deg": 90.0,
+      "footprint": {
+        "rect": [
+          100.0,
+          130.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 247,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "beisi-pagoda",
+            "phase": "early"
+          },
+          "caption": "Tongxuan Monastery, founded 247",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Beisi_Pagoda (monastery founded in 247 CE under Eastern Wu)",
+            "OpenStreetMap way 206076447 (WGS84 anchor)"
+          ]
+        },
+        {
+          "from": 1153,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "beisi-pagoda"
+          },
+          "top_m": 76.0,
+          "caption": "nine-storey pagoda of Bao’en Temple, completed 1153",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Beisi_Pagoda (76 m 9-storey Southern Song octagonal brick-and-wood pagoda, 1153–1162)",
+            "OpenStreetMap way 206076447 (WGS84 anchor)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "panmen-gate",
+      "rank": 937,
+      "group": "suzhou",
+      "name": "Panmen Gate & Ruiguang Pagoda",
+      "category": "building",
+      "anchor": [
+        31.290439,
+        120.613194
+      ],
+      "yaw_deg": 50.2,
+      "footprint": {
+        "rect": [
+          380.0,
+          140.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -514,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "panmen-gate",
+            "phase": "wu"
+          },
+          "caption": "Wu Zixu’s water-and-land gate, from 514 BCE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pan_Gate (southwest gate of Helü's Great City, 514 BCE)",
+            "OpenStreetMap ways 685088107 (Panmen) and 608471429 (Ruiguang Pagoda)"
+          ]
+        },
+        {
+          "from": 1009,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "panmen-gate",
+            "phase": "song"
+          },
+          "top_m": 43.5,
+          "caption": "Ruiguang Pagoda built 1004–1009 beside Panmen",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ruiguang_Pagoda (43.2 m 7-storey Song octagonal pagoda, reconstructed 1004–1009)",
+            "OpenStreetMap ways 685088107 and 608471429"
+          ]
+        },
+        {
+          "from": 1351,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "panmen-gate"
+          },
+          "top_m": 43.5,
+          "caption": "Yuan and Ming water-and-land gate, Ruiguang Pagoda and Wumen Bridge",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pan_Gate (surviving Yuan-dynasty 1351 stone-and-brick water-and-land barbican)",
+            "OpenStreetMap ways 685088107 and 608471429"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "humble-administrators-garden",
+      "rank": 938,
+      "group": "suzhou",
+      "name": "Humble Administrator’s Garden",
+      "category": "park",
+      "anchor": [
+        31.326487,
+        120.624945
+      ],
+      "yaw_deg": 90.0,
+      "footprint": {
+        "rect": [
+          220.0,
+          170.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1513,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "humble-administrators-garden"
+          },
+          "caption": "Ming classical water garden, laid out 1509–1513",
+          "sources": [
+            "https://whc.unesco.org/en/list/813/ (Classical Gardens of Suzhou)",
+            "https://en.wikipedia.org/wiki/Humble_Administrator%27s_Garden (laid out 1509–1513, about 5.2 ha)",
+            "Overture Maps base/land_use 2026-11-18.0 (WGS84 anchor)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baodai-bridge",
+      "rank": 939,
+      "group": "suzhou",
+      "name": "Baodai Bridge",
+      "category": "bridge",
+      "anchor": [
+        31.258771,
+        120.6495
+      ],
+      "yaw_deg": 164.0,
+      "footprint": {
+        "rect": [
+          340.0,
+          28.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 816,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "baodai-bridge",
+            "phase": "tang"
+          },
+          "caption": "built in 816 by Tang prefect Wang Zhongshu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Precious_Belt_Bridge (first built in 816 CE by prefect Wang Zhongshu)",
+            "OpenStreetMap way 460257370 (WGS84 anchor and bearing)"
+          ]
+        },
+        {
+          "from": 1446,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "baodai-bridge"
+          },
+          "caption": "Ming 53-arch granite bridge, rebuilt 1446",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Precious_Belt_Bridge (316.8 m 53-arch granite bridge rebuilt in 1446 CE)",
+            "OpenStreetMap way 460257370 (WGS84 anchor and bearing)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hanshan-temple",
+      "rank": 940,
+      "group": "suzhou",
+      "name": "Hanshan Temple & Maple Bridge",
+      "category": "temple",
+      "anchor": [
+        31.312518,
+        120.564285
+      ],
+      "yaw_deg": 90.0,
+      "footprint": {
+        "rect": [
+          150.0,
+          110.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 519,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hanshan-temple",
+            "phase": "early"
+          },
+          "caption": "founded in the Liang dynasty, c. 502–519",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hanshan_Temple (founded 502–519 CE beside Maple Bridge)",
+            "OpenStreetMap way 741882129 (WGS84 anchor)"
+          ]
+        },
+        {
+          "from": 1906,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "hanshan-temple",
+            "phase": "qing"
+          },
+          "caption": "rebuilt in 1906 beside Maple Bridge",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hanshan_Temple (late Qing reconstruction completed 1906)",
+            "OpenStreetMap way 741882129 (WGS84 anchor)"
+          ]
+        },
+        {
+          "from": 1995,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "hanshan-temple"
+          },
+          "top_m": 42.0,
+          "caption": "with the five-storey Puming Pagoda, 1995",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hanshan_Temple (42 m five-storey Puming Pagoda completed 1995)",
+            "OpenStreetMap way 741882129 (WGS84 anchor)"
+          ]
+        }
+      ]
     }
   ]
 }

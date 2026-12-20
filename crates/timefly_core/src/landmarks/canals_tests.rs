@@ -625,3 +625,35 @@ fn grade_connected_channels_skips_unlevelled_dry_canals_only() {
     );
     assert!((0..n * n).any(|i| i != touch_idx && wet_field.river()[i] != RIVER_NONE));
 }
+
+#[test]
+fn suzhou_canals_date_from_helu_and_shantang_from_bai_juyi() {
+    let t = table();
+    let (canal, moat) = t
+        .reach("suzhou-outer-moat-1")
+        .expect("Suzhou outer city moat");
+    assert_eq!(canal.id, "suzhou-canals");
+    assert!(moat.painted);
+    let (_, shantang) = t.reach("suzhou-shantang-1").expect("Shantang Canal");
+    assert_eq!(look_at(moat, CalendarYear(-514)), None);
+    assert_eq!(
+        look_at(moat, CalendarYear(-513)).map(|l| l.state),
+        Some(State::Water)
+    );
+    assert_eq!(look_at(shantang, CalendarYear(824)), None);
+    assert_eq!(
+        look_at(shantang, CalendarYear(825)).map(|l| l.state),
+        Some(State::Water)
+    );
+    let (_, bytes) = shipped_parts();
+    let courses = Courses::parse(bytes).unwrap();
+    let early = water_marks(&for_region(&courses, &spec(31.3108, 120.6211, 26)));
+    let song = water_marks(&for_region(&courses, &spec(31.3108, 120.6211, 1229)));
+    assert!(early.len() > 200, "early={}", early.len());
+    assert!(
+        song.len() > early.len(),
+        "song={} early={}",
+        song.len(),
+        early.len()
+    );
+}

@@ -18,6 +18,7 @@ mod mosques;
 mod parks;
 mod registan;
 mod stations;
+mod suzhou;
 mod temples;
 #[cfg(test)]
 mod tests;
@@ -204,6 +205,12 @@ pub(super) fn build(
         "tivoli-flyer" => theme_parks::tivoli_flyer(&mut s),
         "ferrari-world" => theme_parks::ferrari_world(&mut s),
         "lotte-adventure" => theme_parks::lotte_adventure(&mut s),
+        "tiger-hill-pagoda" => suzhou::tiger_hill_pagoda(&mut s),
+        "beisi-pagoda" => suzhou::beisi_pagoda(&mut s),
+        "panmen-gate" => suzhou::panmen_gate(&mut s),
+        "humble-administrators-garden" => suzhou::humble_administrators_garden(&mut s),
+        "baodai-bridge" => suzhou::baodai_bridge(&mut s),
+        "hanshan-temple" => suzhou::hanshan_temple(&mut s),
         id if id.starts_with("crossing-") => crossings::build(&mut s, id, ends)?,
         _ => city::build(&mut s, id)?,
     }

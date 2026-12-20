@@ -372,6 +372,24 @@
     ]},
     {"city": "Memphis", "country": "Egypt", "why": "The Chandler CSV attaches a 1975 population of 846,000 to the coordinate of the archaeological site at Mit Rahina. The Ministry of Antiquities identifies the modern settlement as a village beside the ancient capital. Remove this modern attribution. The original ancient observations and the distinct Tennessee row remain independently sourced. https://egymonuments.gov.eg/world-heritage/memphis-and-its-necropolis/", "phases": [{"years": [null, null]}], "drop_years": [1975]},
     {"city": "East Berlin", "country": "Germany", "why": "The 1975 figure counts the eastern capital of the GDR. Bound this political entity from its 1949 designation through reunification in 1990. The Berlin series includes the undivided city in 1929. https://www.berlin.de/en/history/8481782-8619314-berlin-after-1945.en.html", "phases": [{"years": [1949, 1990]}]},
-    {"city": "Cairo", "country": "Egypt", "why": "The source aliases Fostat and Fustat and predates the 969 foundation of al-Qahira. Centre the early estimates on Fustat near the mosque of Amr, founded in 641. The 969 observation covers the existing agglomeration, so keep it at Fustat through the foundation year. The subsequent series represents the combined city around the old Fatimid centre. The transition is between modeled population series, not a date of abandonment for Fustat. https://egymonuments.gov.eg/en/archaeological-sites/al-fustat-old-cairo https://whc.unesco.org/en/list/89/", "phases": [{"name": "Fustat", "years": [641, 970], "lat": 30.01, "lon": 31.2331, "grow_from_start": true}, {"years": [970, null], "historical_at": [30.0494, 31.2602]}]}
+    {"city": "Cairo", "country": "Egypt", "why": "The source aliases Fostat and Fustat and predates the 969 foundation of al-Qahira. Centre the early estimates on Fustat near the mosque of Amr, founded in 641. The 969 observation covers the existing agglomeration, so keep it at Fustat through the foundation year. The subsequent series represents the combined city around the old Fatimid centre. The transition is between modeled population series, not a date of abandonment for Fustat. https://egymonuments.gov.eg/en/archaeological-sites/al-fustat-old-cairo https://whc.unesco.org/en/list/89/", "phases": [{"name": "Fustat", "years": [641, 970], "lat": 30.01, "lon": 31.2331, "grow_from_start": true}, {"years": [970, null], "historical_at": [30.0494, 31.2602]}]},
+    {
+      "city": "Suzhou",
+      "country": "China",
+      "why": "Centre pre-1960 Suzhou on the historic walled enclosure inside the Outer City Moat (31.3108 N, 120.6211 E; Chandler's 31.3, 120.6 lies on the western moat edge and remains the GHSL anchor). Model continuous urban occupation from Wu Zixu's 514 BCE foundation of Helü's Great City across the 300 BCE–600 CE Chandler/Modelski gap (when Suzhou remained the Wu Commandery seat under Qin, Han, Eastern Wu, Jin and the Southern Dynasties). Record the historic names Wu (until the Sui renaming to Suzhou in 589), Suzhou (589–1113), Pingjiang (Song/Yuan prefecture 1113–1367, mapped on the 1229 Pingjiang Tu stele), and Suzhou (from 1367). https://en.wikipedia.org/wiki/Suzhou https://whc.unesco.org/en/list/813/ https://en.wikipedia.org/wiki/Pingjiang_Tu",
+      "phases": [
+        {
+          "years": [-513, null],
+          "historical_at": [31.3108, 120.6211],
+          "occupation": {"from": -513, "interpolate_gaps": true},
+          "former_names": [
+            {"name": "Wu", "until": 589},
+            {"name": "Suzhou", "until": 1113},
+            {"name": "Pingjiang", "until": 1367}
+          ],
+          "grow_from_start": true
+        }
+      ]
+    }
   ]
 }
