@@ -1138,3 +1138,119 @@ fn no_wild_conifers_south_of_the_sahara() {
     assert!(!before.is_empty());
     assert_eq!(conifers(&before), 0);
 }
+
+#[test]
+fn dry_beach_sand_keeps_off_swash_mangroves_ice_and_polar_shores() {
+    use super::dry_beach_sand;
+    use crate::region::grid::{SURFACE_SHORE, encode_continent_mangrove};
+    let beach = |biome: BiomeClass, h: f32, water: f32, ice: u8, shore: u8, mangrove: u8| {
+        let mut g = grid_with(
+            dir(36.0, -75.7),
+            YearsBp(0.0),
+            biome,
+            Continent::Americas,
+            40,
+            |_, _| h,
+        );
+        for f in [&mut g.inner, &mut g.apron] {
+            f.water_level_m_mut().fill(water);
+            for s in f.surface_mut() {
+                s[2] = ice;
+                s[3] = shore;
+            }
+            for e in f.ecology_mut() {
+                e[ECOLOGY_CONTINENT] =
+                    encode_continent_mangrove(Continent::Americas as u8, mangrove);
+            }
+        }
+        g
+    };
+
+    assert!(dry_beach_sand(
+        &beach(
+            BiomeClass::TemperateBroadleaf,
+            0.7,
+            0.0,
+            0,
+            SURFACE_SHORE,
+            0
+        ),
+        0.0,
+        0.0
+    ));
+    assert!(dry_beach_sand(
+        &beach(BiomeClass::MonsoonSavanna, 0.7, 0.0, 0, SURFACE_SHORE, 0),
+        0.0,
+        0.0
+    ));
+    // Inland without shore flag.
+    assert!(!dry_beach_sand(
+        &beach(BiomeClass::TemperateBroadleaf, 0.7, 0.0, 0, 0, 0),
+        0.0,
+        0.0
+    ));
+    // Underwater.
+    assert!(!dry_beach_sand(
+        &beach(
+            BiomeClass::TemperateBroadleaf,
+            0.7,
+            1.0,
+            0,
+            SURFACE_SHORE,
+            0
+        ),
+        0.0,
+        0.0
+    ));
+    // Icy / snowy.
+    assert!(!dry_beach_sand(
+        &beach(
+            BiomeClass::TemperateBroadleaf,
+            0.7,
+            0.0,
+            255,
+            SURFACE_SHORE,
+            0
+        ),
+        0.0,
+        0.0
+    ));
+    // Mangrove mudflat.
+    assert!(!dry_beach_sand(
+        &beach(BiomeClass::MonsoonSavanna, 0.7, 0.0, 0, SURFACE_SHORE, 6),
+        0.0,
+        0.0
+    ));
+    // Polar biomes.
+    assert!(!dry_beach_sand(
+        &beach(BiomeClass::Tundra, 0.7, 0.0, 0, SURFACE_SHORE, 0),
+        0.0,
+        0.0
+    ));
+    assert!(!dry_beach_sand(
+        &beach(BiomeClass::IceCap, 0.7, 0.0, 0, SURFACE_SHORE, 0),
+        0.0,
+        0.0
+    ));
+    // Swash zone on a gentle slope crossing sea level.
+    let mut slope = grid_with(
+        dir(36.0, -75.7),
+        YearsBp(0.0),
+        BiomeClass::TemperateBroadleaf,
+        Continent::Americas,
+        40,
+        |x, _| (0.02 * x) as f32,
+    );
+    for f in [&mut slope.inner, &mut slope.apron] {
+        f.water_level_m_mut().fill(0.0);
+        for s in f.surface_mut() {
+            s[3] = SURFACE_SHORE;
+        }
+    }
+    assert!(
+        swash_crest_m(&slope, 5.0, 0.0) > 0.0,
+        "expected gentle shore at x=5 to lie in swash"
+    );
+    assert!(!dry_beach_sand(&slope, 5.0, 0.0));
+    assert!(dry_beach_sand(&slope, 45.0, 0.0));
+}

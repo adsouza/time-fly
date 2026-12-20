@@ -77,7 +77,8 @@ use crate::region::biome::{
 };
 use crate::region::frame::FrameBasis;
 use crate::region::grid::{
-    ECOLOGY_CONTINENT, ECOLOGY_RIPARIAN, ECOLOGY_WATER_FADE, ecology_mangrove,
+    ECOLOGY_CONTINENT, ECOLOGY_MANGROVE_SHIFT, ECOLOGY_RIPARIAN, ECOLOGY_WATER_FADE,
+    ecology_mangrove,
 };
 use crate::region::grid::{Field, RegionGrid, SURFACE_SHORE, decode_snowline_raise};
 use crate::region::grid::{LANDUSE_BUILT, LANDUSE_CLEARING, LANDUSE_CROPLAND, LANDUSE_PASTURE};
@@ -1317,6 +1318,24 @@ pub fn beach_sand(grid: &RegionGrid, x: f64, z: f64) -> bool {
     let dx = blended_height_m(grid, x + 1., z) - blended_height_m(grid, x - 1., z);
     let dz = blended_height_m(grid, x, z + 1.) - blended_height_m(grid, x, z - 1.);
     dx.hypot(dz) < 0.32
+}
+
+/// Dry, ice-free, non-mangrove sandy sea beach outside the swash zone and polar biomes.
+pub fn dry_beach_sand(grid: &RegionGrid, x: f64, z: f64) -> bool {
+    if !beach_sand(grid, x, z) || swash_crest_m(grid, x, z) > 0.0 {
+        return false;
+    }
+    if blended_byte(grid, x, z, |f, i| {
+        (f.ecology()[i][ECOLOGY_CONTINENT] >> ECOLOGY_MANGROVE_SHIFT) * 17
+    }) > 0.1
+    {
+        return false;
+    }
+    let (f, i) = pick_texel(grid, x, z, 0);
+    !matches!(
+        BiomeClass::from_u8(f.surface()[i][0]),
+        Some(BiomeClass::Tundra | BiomeClass::IceCap)
+    )
 }
 
 #[cfg(any(test, feature = "test-tables"))]
