@@ -9,7 +9,6 @@ use serde::Deserialize;
 use std::f32::consts::{FRAC_PI_2, TAU};
 use timefly_core::landmarks::params::sites::GroundedSitePhase;
 
-const LEAD: Colour = [104, 119, 130];
 const ADOBE: Colour = [177, 126, 86];
 const ANDESITE: Colour = [106, 105, 99];
 
@@ -37,129 +36,6 @@ pub(super) fn dome(
         })
         .collect();
     round(m, c, p, &profile, n);
-}
-
-/// Open colonnade with a roof and a clear walk below.
-fn colonnade(m: &mut Model, a: Vec2, b: Vec2, height: f32, bays: usize, lod: Lod) {
-    segment(m, PALE, a, b, height - 0.8, height, 4.);
-    for i in 0..=bays {
-        let p = a.lerp(b, i as f32 / bays as f32);
-        round(
-            m,
-            WHITE,
-            p,
-            &[
-                (0.7, 0.),
-                (0.55, 0.8),
-                (0.5, height - 1.2),
-                (0.8, height - 0.8),
-            ],
-            8,
-        );
-        if lod != Lod::Far && i < bays {
-            dome(
-                m,
-                LEAD,
-                a.lerp(b, (i as f32 + 0.5) / bays as f32),
-                height,
-                2.,
-                1.7,
-                10,
-            );
-        }
-    }
-}
-
-fn blue_mosque(m: &mut Model, phase: &str, lod: Lod) {
-    let p = Vec2::new(34., 0.);
-    let built = phase == "complete";
-    let wall = if built { 13.5 } else { 4.5 };
-    block(m, PALE, p, 0., wall, Vec2::new(51., 57.));
-    if built {
-        block(m, WHITE, p, wall, 22., Vec2::splat(31.));
-        round(
-            m,
-            PALE,
-            p,
-            &[(13.2, 20.), (13., 30.), (12.2, 31.)],
-            sides(lod),
-        );
-        dome(m, LEAD, p, 31., 12.2, 12., sides(lod));
-        for axis in [Vec2::X, Vec2::NEG_X, Vec2::Y, Vec2::NEG_Y] {
-            let q = p + axis * 15.;
-            round(m, PALE, q, &[(11.3, wall), (11., 22.8)], sides(lod));
-            dome(m, LEAD, q, 22.8, 11.1, 9., sides(lod));
-            for sign in [-1., 1.] {
-                let t = q + axis * 3.8 + axis.perp() * sign * 9.9;
-                dome(m, LEAD, t, wall, 7.6, 6.1, sides(lod));
-            }
-        }
-        // Arched windows articulate the low prayer-hall facade below the domes.
-        if lod == Lod::Full {
-            for n in -5..=5 {
-                for z in [-28.53, 28.53] {
-                    let q = p + Vec2::new(n as f32 * 4.35, z);
-                    block(m, [71, 85, 93], q, 4., 8.6, Vec2::new(1.8, 0.16));
-                    block(m, [92, 108, 118], q, 10., 12.1, Vec2::new(1.1, 0.16));
-                }
-            }
-        }
-        // The marble court extends from the prayer hall to the three arcades.
-        block(
-            m,
-            [215, 208, 191],
-            Vec2::new(-20., 0.),
-            0.,
-            0.72,
-            Vec2::new(59., 56.),
-        );
-        for z in [-27., 27.] {
-            colonnade(m, Vec2::new(-48., z), Vec2::new(7., z), 7., 9, lod);
-        }
-        colonnade(m, Vec2::new(-48., -27.), Vec2::new(-48., 27.), 7., 9, lod);
-        let f = Vec2::new(-21., 0.);
-        round(m, WHITE, f, &[(3., 0.), (2.8, 1.3), (2.4, 1.5)], 6);
-        for k in 0..6 {
-            let a = k as f32 * TAU / 6.;
-            let q = f + 2.5 * Vec2::from_angle(a);
-            round(m, PALE, q, &[(0.2, 1.3), (0.2, 4.)], 6);
-        }
-        dome(m, LEAD, f, 4., 3.4, 2.1, 12);
-    }
-    for (x, z) in [
-        (7.5, -30.7),
-        (60.8, -31.),
-        (61.2, 30.65),
-        (6.5, 29.6),
-        (-50.2, 29.4),
-        (-49.3, -33.4),
-    ] {
-        let q = Vec2::new(x, z);
-        if !built {
-            round(m, PALE, q, &[(2.2, 0.), (1.7, 5.)], 8);
-            continue;
-        }
-        let count = if x < 0. { 2 } else { 3 };
-        let h = if count == 2 { 59. } else { 66. };
-        round(
-            m,
-            PALE,
-            q,
-            &[(2.1, 0.), (2., 8.), (1.42, 12.), (1., h - 9.)],
-            sides(lod) / 2,
-        );
-        for k in 0..count {
-            let y = 21. + k as f32 * 12.;
-            round(
-                m,
-                WHITE,
-                q,
-                &[(1.3, y - 1.), (2.05, y), (2.05, y + 0.65), (1.25, y + 0.95)],
-                12,
-            );
-        }
-        round(m, LEAD, q, &[(1.45, h - 9.), (0.16, h)], 12);
-    }
 }
 
 /// Surviving rammed earth keeps its square plan while erosion softens the shoulders.
@@ -839,7 +715,7 @@ pub fn build(st: &GroundedSitePhase, seat: &Seat, lod: Lod) -> Option<Model> {
     let mut m = Model::default();
     let phase = st.phase.as_str();
     match st.site.as_str() {
-        "sultan-ahmed-mosque" => blue_mosque(&mut m, phase, lod),
+        "sultan-ahmed-mosque" => super::blue_mosque::build(&mut m, phase, lod),
         "qin-mausoleum" => qin(&mut m, phase, lod),
         "harmandir-sahib" => {
             // The mapped plan uses east/south metres. Align it with the tank's own footprint.

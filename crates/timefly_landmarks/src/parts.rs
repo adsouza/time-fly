@@ -295,3 +295,171 @@ pub(super) fn paved_surface(
         }
     }
 }
+
+/// Closed thick annular shell segment between angles `[a, b]` around `c`, from bottom cross-section
+/// `(r_in0, r_out0, y0)` to top cross-section `(r_in1, r_out1, y1)`. Outer face uses `outer_c`,
+/// inner face uses `inner_c`, and thickness caps use `edge_c`.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn shell_seg(
+    m: &mut super::models::Model,
+    c: Vec2,
+    [a, b]: [f32; 2],
+    (r_in0, r_out0, y0): (f32, f32, f32),
+    (r_in1, r_out1, y1): (f32, f32, f32),
+    outer_c: [u8; 3],
+    inner_c: [u8; 3],
+    edge_c: [u8; 3],
+    cap_a: bool,
+    cap_b: bool,
+    cap_bot: bool,
+    cap_top: bool,
+) {
+    let at = |t: f32, r: f32, y: f32| Vec3::new(c.x + r * t.cos(), y, c.y + r * t.sin());
+    let mid_t = (a + b) * 0.5;
+    let rad = Vec2::from_angle(mid_t);
+    let dy = y1 - y0;
+    let dr_out = r_out0 - r_out1;
+    let dr_in = r_in0 - r_in1;
+
+    let (ai0, ao0, bi0, bo0) = (
+        at(a, r_in0, y0),
+        at(a, r_out0, y0),
+        at(b, r_in0, y0),
+        at(b, r_out0, y0),
+    );
+    let (ai1, ao1, bi1, bo1) = (
+        at(a, r_in1, y1),
+        at(a, r_out1, y1),
+        at(b, r_in1, y1),
+        at(b, r_out1, y1),
+    );
+
+    let out_n = Vec3::new(rad.x * dy, dr_out, rad.y * dy);
+    face(m.part(outer_c), &[ao0, bo0, bo1, ao1], out_n);
+
+    let in_n = Vec3::new(-rad.x * dy, -dr_in, -rad.y * dy);
+    face(m.part(inner_c), &[ai0, ai1, bi1, bi0], in_n);
+
+    if cap_bot && r_out0 > r_in0 {
+        face(m.part(edge_c), &[ai0, bi0, bo0, ao0], Vec3::NEG_Y);
+    }
+    if cap_top && r_out1 > r_in1 {
+        face(m.part(edge_c), &[ai1, ao1, bo1, bi1], Vec3::Y);
+    }
+    if cap_a {
+        let dir = Vec2::from_angle(a).perp() * -1.0;
+        face(
+            m.part(edge_c),
+            &[ai0, ao0, ao1, ai1],
+            Vec3::new(dir.x, 0.0, dir.y),
+        );
+    }
+    if cap_b {
+        let dir = Vec2::from_angle(b).perp();
+        face(
+            m.part(edge_c),
+            &[ai0, ai1, ao1, ao0],
+            Vec3::new(dir.x, 0.0, dir.y),
+        );
+    }
+}
+
+/// Add an oriented collider along a shell arc segment so hollow interiors stay clear.
+pub(super) fn shell_collide(
+    m: &mut super::models::Model,
+    c: Vec2,
+    [a, b]: [f32; 2],
+    (r_in0, r_out0, y0): (f32, f32, f32),
+    (r_in1, r_out1, y1): (f32, f32, f32),
+) {
+    let mid_t = (a + b) * 0.5;
+    let r_mid = 0.25 * (r_in0 + r_out0 + r_in1 + r_out1);
+    let thick = 0.5 * ((r_out0 - r_in0) + (r_out1 - r_in1)).max(0.5);
+    let r_out = r_out0.max(r_out1);
+    let half_ang = (0.5 * (b - a).abs()).min(1.2);
+    let half_arc = (r_out * half_ang.tan()).max(0.25);
+    let h = (y1 - y0).abs().max(0.5);
+    let pos = Vec3::new(
+        c.x + r_mid * mid_t.cos(),
+        0.5 * (y0 + y1),
+        c.y + r_mid * mid_t.sin(),
+    );
+    m.colliders.push(super::models::Collider {
+        yaw: -mid_t,
+        centre: pos,
+        half: Vec3::new(thick * 0.5, h * 0.5, half_arc),
+    });
+}
+
+/// Thick-walled hollow dome or partial dome whose outer crown reaches `base_y + rise` and inner
+/// crown reaches `base_y + (rise - (r_out - r_in) * 0.7).max(0.5)`. When `collide_segs > 0`,
+/// emits oriented colliders over `collide_segs` radial intervals and at most 4 vertical tiers.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn hollow_dome(
+    m: &mut super::models::Model,
+    c: Vec2,
+    angle_start: f32,
+    angle_span: f32,
+    r_in: f32,
+    r_out: f32,
+    base_y: f32,
+    rise: f32,
+    segs: usize,
+    rings: usize,
+    outer_c: [u8; 3],
+    inner_c: [u8; 3],
+    edge_c: [u8; 3],
+    collide_segs: usize,
+) {
+    let full_circle = (angle_span - std::f32::consts::TAU).abs() < 1e-3;
+    let rise_in = (rise - (r_out - r_in) * 0.7).max(0.5);
+    let section = |j: usize, total: usize| {
+        let p = std::f32::consts::FRAC_PI_2 * j as f32 / total as f32;
+        let ri = (r_in * p.cos()).max(0.0);
+        let ro = (r_out * p.cos()).max(0.15);
+        let y = if j == total {
+            base_y + rise
+        } else if j == 0 {
+            base_y
+        } else {
+            base_y + 0.5 * (rise + rise_in) * p.sin()
+        };
+        (ri, ro, y)
+    };
+    for i in 0..segs {
+        let a = angle_start + i as f32 * angle_span / segs as f32;
+        let b = a + angle_span / segs as f32;
+        let cap_a = !full_circle && i == 0;
+        let cap_b = !full_circle && i + 1 == segs;
+        for j in 0..rings {
+            let s0 = section(j, rings);
+            let s1 = section(j + 1, rings);
+            shell_seg(
+                m,
+                c,
+                [a, b],
+                s0,
+                s1,
+                outer_c,
+                inner_c,
+                edge_c,
+                cap_a,
+                cap_b,
+                j == 0,
+                j + 1 == rings,
+            );
+        }
+    }
+    if collide_segs > 0 {
+        let c_rings = rings.clamp(1, 4);
+        for i in 0..collide_segs {
+            let a = angle_start + i as f32 * angle_span / collide_segs as f32;
+            let b = a + angle_span / collide_segs as f32;
+            for j in 0..c_rings {
+                let s0 = section(j, c_rings);
+                let s1 = section(j + 1, c_rings);
+                shell_collide(m, c, [a, b], s0, s1);
+            }
+        }
+    }
+}
