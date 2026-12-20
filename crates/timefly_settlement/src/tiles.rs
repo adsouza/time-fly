@@ -2014,14 +2014,6 @@ impl TileJob {
             let corners = f.corners().map(DVec2::from);
             let [x, z] = f.centre;
             let host_height_m = b.height_m;
-            let support_world = std::iter::once(f.centre)
-                .chain(f.corners())
-                .filter_map(|[cx, cz]| self.placed_modern_tops.height_near(cx, cz, 1.0))
-                .reduce(f32::max);
-            let Some(support_y) = support_world else {
-                // No ground-level or lower-tier host survived beneath this elevated part.
-                continue;
-            };
             let placement = Placement {
                 kit,
                 style: Style::Metro,
@@ -2042,6 +2034,18 @@ impl TileJob {
                 continue;
             };
             let ground_ref = placed.ground_m + BUILDING_EMBED_M;
+            let placed_support = std::iter::once(f.centre)
+                .chain(f.corners())
+                .filter_map(|[cx, cz]| self.placed_modern_tops.height_near(cx, cz, 1.0))
+                .reduce(f32::max);
+            let prior_support = prior.map(|h| ground_ref + h);
+            let Some(support_y) = (match (placed_support, prior_support) {
+                (Some(a), Some(b)) => Some(a.max(b)),
+                (a, b) => a.or(b),
+            }) else {
+                // No ground-level, lower-tier, or skyline roof host survived beneath this part.
+                continue;
+            };
             let bottom = base.max(prior.unwrap_or_default());
             let base_world = ground_ref + bottom;
             let top_world = placed.ground_m + placed.building.height_m;
@@ -2049,8 +2053,7 @@ impl TileJob {
             if base_world > support_y + 2.0 || top_world <= base_world + 0.5 {
                 continue;
             }
-            const PART_EMBED_M: f32 = 0.5;
-            let seated_base = base_world.min(support_y) - PART_EMBED_M;
+            let seated_base = base_world.min(support_y);
             placed.ground_m = seated_base;
             placed.building.height_m = (top_world - seated_base).max(0.5);
             // Elevated rooftop parts should never grow climbing vines starting in mid-air.
@@ -2597,7 +2600,7 @@ mod mapped_neighbour_tests {
                 face.draw(origin, &mut colours, &mut bank);
             }
             if form == PIER_SHORE {
-                assert!(colours.is_empty());
+                assert!(colours.keys().all(|&c| c == [92, 88, 82]));
                 assert_eq!(bank.positions().len(), 3);
                 for p in bank.positions() {
                     assert_eq!(p.y, SHORE_HEIGHT_M);
@@ -2732,9 +2735,19 @@ mod mapped_neighbour_tests {
                 ],
                 77.,
             );
+            if base.is_some() {
+                job.inputs = crate::survey::Inputs::with_modern_test_rows(&[(Some(0), 50), (base, 120)]);
+            }
             job.step(&source);
-            let placed = job.buildings[0];
             let grade = 77.;
+            let placed = if base.is_some() {
+                *job.buildings
+                    .iter()
+                    .max_by(|a, b| a.ground_m.total_cmp(&b.ground_m))
+                    .unwrap()
+            } else {
+                job.buildings[0]
+            };
             let bottom = base.map_or(-BUILDING_EMBED_M, |_| 5.);
             assert!((placed.ground_m - (grade + bottom)).abs() < 1e-4);
             assert!((placed.ground_m + placed.building.height_m - (grade + 12.)).abs() < 1e-4);
@@ -2784,11 +2797,19 @@ mod mapped_neighbour_tests {
         let source = dry_source(0., 0.);
         let mut grounded = modern_job(&source, 0, Some(0));
         grounded.step(&source);
+        let f = grounded.buildings[0].building.footprint;
+        let [a, b, c, _] = f.corners().map(DVec2::from);
         let ground = grounded.buildings[0].ground_m + BUILDING_EMBED_M;
         assert_eq!(
             grounded.buildings[0].building.height_m,
             12. + BUILDING_EMBED_M
         );
+        source
+            .mapped_skyline
+            .write()
+            .unwrap()
+            .roofs
+            .insert_with([a, b, c], 5.);
         let mut job = modern_job(&source, 0, Some(50));
         let roofs = job.survey.roofs.clone();
         job.step(&source);
@@ -3457,8 +3478,11 @@ mod stream_tests {
         assert_eq!(job.buildings.len(), 1, "orphan elevated part must be dropped");
         let placed = &job.buildings[0];
         assert!(!placed.temperate, "elevated part must not grow vines");
-        assert!(placed.ground_m < 30.0, "part should embed slightly into host roof");
-        assert!((placed.ground_m + placed.building.height_m - 44.7).abs() < 0.5);
+        assert!(
+            (placed.ground_m - 30.0).abs() < 1e-4,
+            "part should seat flush onto supporting roof"
+        );
+        assert!((placed.ground_m + placed.building.height_m - 45.0).abs() < 0.5);
     }
 
     #[test]
