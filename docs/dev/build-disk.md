@@ -52,7 +52,7 @@ If both limits hold it does nothing. Otherwise it prunes, re-measuring after eac
    `tmutil listlocalsnapshots /` and `lsof +L1`. A dir that can't be deleted (permissions) is
    reported as such and the next one is tried.
 
-Steps 1b, 3 and 4 are skipped while a `cargo` or `rustc` process is running. Steps 1-4 run under a
+All pruning steps (1–4) are skipped while a `cargo` or `rustc` process is running. Steps 1-4 run under a
 lock, the directory `target/.guard-lock`, so overlapping hook runs don't prune at once. A run
 that finds the lock held skips pruning (the hook still warns about low free space). A lock older
 than 10 minutes is a leftover from a killed run and is taken over: renamed away, then re-checked
@@ -107,8 +107,9 @@ incremental caches behind (while the main checkout keeps incremental builds enab
 
 On macOS, Claude hooks alone do not cover Antigravity worktrees or manual shells; an hourly
 `launchd` agent (`~/Library/LaunchAgents/io.github.adsouza.timefly-target-guard.plist`) runs
-`tools/dev/target-guard.sh` with `TIMEFLY_GUARD_ROOT=/Users/adsouza/Code/time-fly` so stale
-workspace hashes and incremental sessions stay pruned automatically whenever no build is running.
+`tools/dev/target-guard.sh` with `TIMEFLY_GUARD_ROOT=/Users/adsouza/Code/time-fly` and `PATH`
+including `/opt/homebrew/bin` (so `cargo-sweep` is found) so stale workspace hashes, incremental
+sessions, and old build artifacts stay pruned automatically whenever no build is running.
 
 ### Incidents behind the current rules (2026-11-24)
 

@@ -602,12 +602,16 @@ newest_mtime() {   # newest mtime (epoch) of a dir and its subdirs down to depth
 }
 
 # Step 1: stale incremental-compilation sessions (older than INCR_STALE_MIN).
-for d in "$TARGET"/*/incremental/* "$TARGET"/*/*/incremental/*; do
-  [ -d "$d" ] && [ ! -L "$d" ] || continue
-  fresh_within "$d" "$INCR_STALE_MIN" && continue
-  need_prune || break
-  remove "$d"
-done
+if build_running; then
+  SKIPPED+=("removing stale incremental sessions (cargo/rustc is running)")
+else
+  for d in "$TARGET"/*/incremental/* "$TARGET"/*/*/incremental/*; do
+    [ -d "$d" ] && [ ! -L "$d" ] || continue
+    fresh_within "$d" "$INCR_STALE_MIN" && continue
+    need_prune || break
+    remove "$d"
+  done
+fi
 
 # Step 1b: excess workspace-crate build hashes (keep newest KEEP_WORKSPACE_HASHES per crate,
 # skip hashes modified within WORKSPACE_FRESH_MIN, never touch third-party crates).
@@ -647,7 +651,11 @@ fi
 
 # Step 2: cargo sweep, if installed.
 if need_prune && command -v cargo-sweep >/dev/null 2>&1; then
-  (cd "$ROOT" && env CARGO_TARGET_DIR="$TARGET" cargo sweep --time 2 >/dev/null 2>&1) && REMOVED+=("cargo sweep --time 2")
+  if build_running; then
+    SKIPPED+=("cargo sweep (cargo/rustc is running)")
+  else
+    (cd "$ROOT" && env CARGO_TARGET_DIR="$TARGET" cargo sweep --time 2 >/dev/null 2>&1) && REMOVED+=("cargo sweep --time 2")
+  fi
 fi
 
 # Step 3: whole build dirs, least recently modified first, never the newest.
