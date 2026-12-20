@@ -105,13 +105,27 @@ pub(super) fn load_settlement_assets(
         detached: meshes.add(super::meshes::detached_mesh()),
         brownstone: meshes.add(super::meshes::brownstone(true)),
         platform: meshes.add(platform_mesh()),
-        finishes: Finish::ALL
-            .into_iter()
-            .map(|finish| {
-                let palette = finish.family(&kits.families[0]);
-                materials.add(settlement_material(&palette, &colour, &normal))
-            })
-            .collect(),
+        finishes: {
+            let modern_base = kits
+                .families
+                .iter()
+                .find(|f| f.id == "metro")
+                .unwrap_or(&kits.families[0]);
+            Finish::ALL
+                .into_iter()
+                .map(|finish| {
+                    let base = match finish {
+                        Finish::Limestone
+                        | Finish::CivicBrick
+                        | Finish::FactoryBrick
+                        | Finish::Brownstone => modern_base,
+                        _ => &kits.families[0],
+                    };
+                    let palette = finish.family(base);
+                    materials.add(settlement_material(&palette, &colour, &normal))
+                })
+                .collect()
+        },
         materials: kits
             .families
             .iter()
@@ -161,9 +175,11 @@ pub fn spawn_building(
         let tag = building_tag(material, b.seed, temperate);
         MeshTag::new(tag | (u32::from(b.band == Band::Mapped) << 30))
     };
-    let tag = tagged(b.building.material.0, b.temperate);
-    let finish = Design::from_form(b.building.form)
-        .and_then(|d| assets.finishes.get(Finish::of(d) as usize));
+    let design = Design::from_form(b.building.form);
+    // Avoid climbing ivy on modern restyled civic/religious buildings (e.g. Coney Island synagogue).
+    let temperate = b.temperate && !(b.band == Band::Mapped && design.is_some());
+    let tag = tagged(b.building.material.0, temperate);
+    let finish = design.and_then(|d| assets.finishes.get(Finish::of(d) as usize));
     let material = MeshMaterial3d(finish.unwrap_or_else(|| assets.material(b.kit)).clone());
     let balcony = balconies::variant(b.mesh, &b.building, block)
         .and_then(|index| assets.balconies.get(index));

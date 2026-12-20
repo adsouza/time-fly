@@ -21,10 +21,11 @@ pub enum Finish {
     FactoryBrick,
     Brownstone,
     CivicBrick,
+    Limestone,
 }
 
 impl Finish {
-    pub const ALL: [Self; 15] = [
+    pub const ALL: [Self; 16] = [
         Self::Cedar,
         Self::Vermilion,
         Self::WhiteTile,
@@ -40,6 +41,7 @@ impl Finish {
         Self::FactoryBrick,
         Self::Brownstone,
         Self::CivicBrick,
+        Self::Limestone,
     ];
 
     pub fn of(d: Design) -> Self {
@@ -53,9 +55,8 @@ impl Finish {
             PalaceGate | Meru | RoofWaterTower => Self::Cedar,
             Iwan | Ottoman | Mosque => Self::Celadon,
             Stupa | Mughal | GreekTemple | Pantheon | Stele => Self::Marble,
-            Shikhara | Vimana | Gopuram | Khmer | Pylon | Pyramid | Obelisk | Synagogue => {
-                Self::Sandstone
-            }
+            Shikhara | Vimana | Gopuram | Khmer | Pylon | Pyramid | Obelisk => Self::Sandstone,
+            Synagogue => Self::Limestone,
             Banco | SahelHouse | Pueblo | WindTower | EarthLodge | Mound => Self::Earth,
             Brownstone | StripMall => Self::Brownstone,
             School => Self::FactoryBrick,
@@ -92,6 +93,7 @@ impl Finish {
             Self::FactoryBrick => (BakedBrick, [0.8, 0.73, 0.65], Stone, [0.55, 0.68, 0.8]),
             Self::Brick => (BakedBrick, neutral, RoofTile, neutral),
             Self::CivicBrick => (BakedBrick, [1.1, 0.85, 0.78], Stone, [0.32, 0.34, 0.38]),
+            Self::Limestone => (Whitewash, [0.92, 0.90, 0.85], RoofTile, slate),
         };
         let mut family = base.clone();
         for material in &mut family.materials {
@@ -142,5 +144,32 @@ mod tests {
                 prop_assert!(m.roof_tint.iter().all(|c| c.is_finite() && *c > 0.0));
             }
         }
+    }
+
+    #[test]
+    fn synagogue_uses_limestone_walls_and_non_stone_roof() {
+        let base = KitFamily {
+            id: "metro".into(),
+            name: "Metro".into(),
+            cultures: vec![],
+            era_bce: (0.0, 0.0),
+            materials: vec![KitMaterial {
+                id: timefly_core::settlement::MaterialId(0),
+                facade: Facade::Windows,
+                wall: Surface::Whitewash,
+                roof: Surface::Stone,
+                wall_tint: [1.0; 3],
+                roof_tint: [1.0; 3],
+            }],
+            forms: vec![],
+            meshes: [[0; 3]; FORMS.len()],
+            references: vec![],
+        };
+        let finish = Finish::of(Design::Synagogue);
+        assert_eq!(finish, Finish::Limestone);
+        let family = finish.family(&base);
+        assert_eq!(family.materials[0].wall, Surface::Whitewash);
+        assert_ne!(family.materials[0].roof, Surface::Stone);
+        assert_eq!(family.materials[0].facade, Facade::Windows);
     }
 }
