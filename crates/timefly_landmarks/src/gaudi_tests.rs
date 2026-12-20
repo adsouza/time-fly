@@ -119,3 +119,47 @@ fn a_tower_still_rising_has_no_pinnacle() {
     bad.insert("spires".into(), Value::from(1));
     assert!(sagrada_familia(&bad, Lod::Full).is_none());
 }
+
+#[test]
+fn the_fly_enters_the_vaulted_church_and_rises_into_the_crossing() {
+    use crate::interiors::probe::{blocked, volume};
+    for from in [2010, 2026] {
+        for lod in [Lod::Full, Lod::Mid] {
+            let m = sagrada_familia(&params(from), lod).unwrap();
+            assert!(volume(&m) > 0.0, "{from} {lod:?}");
+            let fly = |a: [f32; 3], b: [f32; 3]| {
+                let (a, b) = (Vec3::from(a), Vec3::from(b));
+                if let Some(p) = blocked(&m, a, b) {
+                    panic!("{from} {lod:?}: blocked at {p} from {a} to {b}");
+                }
+            };
+            // Through the Glory portal and down the central nave to the crossing.
+            fly([62.0, 5.0, 0.0], [0.0, 5.0, 0.0]);
+            // In at the Nativity's and the Passion's Charity portals.
+            fly([1.0, 5.0, -46.0], [1.0, 5.0, 0.0]);
+            fly([-0.5, 5.0, 46.0], [-0.5, 5.0, 0.0]);
+            // Up through the crossing to its ceiling, and along under the nave's vault.
+            fly([0.0, 3.0, 0.0], [0.0, 56.0, 0.0]);
+            fly([0.0, 44.0, 0.0], [50.0, 44.0, 0.0]);
+            fly([-2.0, 44.0, 0.0], [-2.0, 44.0, 29.0]);
+            // Into the apse and through the aisles.
+            fly([0.0, 5.0, 0.0], [-40.0, 5.0, 0.0]);
+            fly([22.0, 12.0, 12.0], [50.0, 12.0, 12.0]);
+            // The shell holds: the crossing's ceiling, the nave's vault and walls, the columns.
+            for p in [
+                [0.0, 59.0, 0.0],
+                [30.0, 47.6, 0.0],
+                [30.0, 10.0, 22.0],
+                [30.5, 10.0, 8.5],
+                [10.9, 10.0, -10.7],
+                [-37.5, 10.0, 14.1],
+            ] {
+                let shut = crate::interiors::probe::hits(&m.colliders, Vec3::from(p), 0.1);
+                assert!(shut, "{from} {lod:?}: {p:?} open");
+            }
+        }
+    }
+    // Far away the church stays one closed mass.
+    let far = sagrada_familia(&params(2026), Lod::Far).unwrap();
+    assert!(hits(&far, Vec3::new(30.0, 10.0, 0.0)));
+}

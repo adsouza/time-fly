@@ -24,6 +24,7 @@
 
 use crate::prelude::*;
 
+use super::gaudi_interior as interior;
 use super::models::{Lod, Model, jitter};
 use super::parts::{block, face, lathe, prism};
 use crate::geometry::Builder;
@@ -168,9 +169,12 @@ fn profile(t: &Tower) -> (Vec<(f32, f32)>, f32) {
     }
 }
 
-fn tower(m: &mut Model, t: &Tower, lod: Lod, seed: u32) {
+fn tower(m: &mut Model, t: &Tower, lod: Lod, seed: u32, foot: f32) {
     let c = Vec2::from(t.at_m);
     let (mut prof, stone_top) = profile(t);
+    // Over a hollow church a tower stands on the vault under it.
+    prof[0].1 = foot;
+    let base = foot.max(0.0);
     let n = match t.kind {
         Kind::Apostle | Kind::Evangelist => sides(lod, 12),
         Kind::Mary | Kind::Jesus => sides(lod, 12),
@@ -196,8 +200,8 @@ fn tower(m: &mut Model, t: &Tower, lod: Lod, seed: u32) {
         prof.push((r, cut));
         lathe(m.part(colour), c, &prof, n, 0.0);
         m.collide(
-            Vec3::new(c.x, cut / 2.0, c.y),
-            Vec3::new(2.0 * t.radius_m, cut, 2.0 * t.radius_m),
+            Vec3::new(c.x, (base + cut) / 2.0, c.y),
+            Vec3::new(2.0 * t.radius_m, cut - base, 2.0 * t.radius_m),
         );
         return;
     }
@@ -253,8 +257,8 @@ fn tower(m: &mut Model, t: &Tower, lod: Lod, seed: u32) {
         Kind::Jesus => cross(m.part(GLASS), c, stone_top, top),
     }
     m.collide(
-        Vec3::new(c.x, top / 2.0, c.y),
-        Vec3::new(2.0 * t.radius_m, top, 2.0 * t.radius_m),
+        Vec3::new(c.x, (base + top) / 2.0, c.y),
+        Vec3::new(2.0 * t.radius_m, top - base, 2.0 * t.radius_m),
     );
 }
 
@@ -281,7 +285,7 @@ fn cross(b: &mut Builder, c: Vec2, y0: f32, y1: f32) {
     );
 }
 
-fn apse(m: &mut Model, a: &Apse, lod: Lod) {
+fn apse(m: &mut Model, a: &Apse, lod: Lod, hollow: bool) {
     let n = sides(lod, 24);
     let c = Vec2::new(a.centre_x_m, 0.0);
     // The half disc behind the centre, closed along it.
@@ -292,13 +296,17 @@ fn apse(m: &mut Model, a: &Apse, lod: Lod) {
         })
         .collect();
     outline.reverse();
-    prism(
-        m.part(a.stone.colour()),
-        &outline,
-        -FOOTING_M,
-        a.wall_m,
-        false,
-    );
+    if hollow {
+        interior::apse(m, a, lod, a.stone.colour());
+    } else {
+        prism(
+            m.part(a.stone.colour()),
+            &outline,
+            -FOOTING_M,
+            a.wall_m,
+            false,
+        );
+    }
     if let Some(roof) = a.roof_m {
         // The vault's roof: a half cone from the walls' top to the roof's peak at the centre.
         let b = m.part(NEW_STONE);
@@ -335,7 +343,10 @@ fn apse(m: &mut Model, a: &Apse, lod: Lod) {
         for k in 0..a.chapels {
             let t = std::f32::consts::FRAC_PI_2
                 + std::f32::consts::PI * (k as f32 + 0.5) / a.chapels as f32;
-            let p = c + Vec2::new(t.cos(), t.sin()) * (a.radius_m - r);
+            // Over a hollow apse the pinnacles stand on the wall's outer face, clear of the
+            // half dome inside.
+            let at = if hollow { a.radius_m } else { a.radius_m - r };
+            let p = c + Vec2::new(t.cos(), t.sin()) * at;
             lathe(
                 m.part(a.stone.colour()),
                 p,
@@ -349,10 +360,12 @@ fn apse(m: &mut Model, a: &Apse, lod: Lod) {
             );
         }
     }
-    m.collide(
-        Vec3::new(c.x - a.radius_m / 2.0, a.wall_m / 2.0, 0.0),
-        Vec3::new(a.radius_m, a.wall_m, 2.0 * a.radius_m),
-    );
+    if !hollow {
+        m.collide(
+            Vec3::new(c.x - a.radius_m / 2.0, a.wall_m / 2.0, 0.0),
+            Vec3::new(a.radius_m, a.wall_m, 2.0 * a.radius_m),
+        );
+    }
 }
 
 /// A nave or the transept: `along_x` runs its length along the axis, else across it.
@@ -379,43 +392,10 @@ fn body(m: &mut Model, b: &Body, along_x: bool) {
     } else {
         let (lo, hi) = rect(x0, x1, -h, h);
         block(part, lo.with_y(-FOOTING_M), hi.with_y(b.wall_m));
-        if let Some([clere, ridge]) = b.clerestory_m {
+        if let Some([clere, _]) = b.clerestory_m {
             let (lo, hi) = rect(x0, x1, -NAVE_HALF_M, NAVE_HALF_M);
             block(part, lo.with_y(b.wall_m), hi.with_y(clere));
-            // The ridged roof over the central nave.
-            let v = |x: f32, z: f32, y: f32| {
-                let z = z + o;
-                if along_x {
-                    Vec3::new(x, y, z)
-                } else {
-                    Vec3::new(z, y, x)
-                }
-            };
-            let n = NAVE_HALF_M;
-            for s in [-1.0f32, 1.0] {
-                let out = if along_x {
-                    Vec3::new(0.0, n, s * (ridge - clere))
-                } else {
-                    Vec3::new(s * (ridge - clere), n, 0.0)
-                };
-                face(
-                    part,
-                    &[
-                        v(x0, s * n, clere),
-                        v(x1, s * n, clere),
-                        v(x1, 0.0, ridge),
-                        v(x0, 0.0, ridge),
-                    ],
-                    out,
-                );
-            }
-            for (x, d) in [(x0, -1.0f32), (x1, 1.0)] {
-                face(
-                    part,
-                    &[v(x, -n, clere), v(x, n, clere), v(x, 0.0, ridge)],
-                    if along_x { Vec3::X * d } else { Vec3::Z * d },
-                );
-            }
+            roof(part, b, along_x, [x0, x1]);
         }
     }
     let top = b.clerestory_m.map_or(b.wall_m, |[c, _]| c);
@@ -426,12 +406,71 @@ fn body(m: &mut Model, b: &Body, along_x: bool) {
     );
 }
 
-fn crossing(m: &mut Model, steps: &[[f32; 2]], lod: Lod) {
+/// The ridged roof over a body's central nave from `x0` to `x1` along it.
+fn roof(part: &mut Builder, b: &Body, along_x: bool, [x0, x1]: [f32; 2]) {
+    let Some([clere, ridge]) = b.clerestory_m else {
+        return;
+    };
+    let o = b.centre_m;
+    let v = |x: f32, z: f32, y: f32| {
+        let z = z + o;
+        if along_x {
+            Vec3::new(x, y, z)
+        } else {
+            Vec3::new(z, y, x)
+        }
+    };
+    let n = NAVE_HALF_M;
+    for s in [-1.0f32, 1.0] {
+        let out = if along_x {
+            Vec3::new(0.0, n, s * (ridge - clere))
+        } else {
+            Vec3::new(s * (ridge - clere), n, 0.0)
+        };
+        face(
+            part,
+            &[
+                v(x0, s * n, clere),
+                v(x1, s * n, clere),
+                v(x1, 0.0, ridge),
+                v(x0, 0.0, ridge),
+            ],
+            out,
+        );
+    }
+    for (x, d) in [(x0, -1.0f32), (x1, 1.0)] {
+        face(
+            part,
+            &[v(x, -n, clere), v(x, n, clere), v(x, 0.0, ridge)],
+            if along_x { Vec3::X * d } else { Vec3::Z * d },
+        );
+    }
+}
+
+/// The roofs of a hollow church: the nave's from the crossing's octagon to the Glory façade,
+/// the transept's either side of it.
+fn roofs_round_crossing(m: &mut Model, c: &Church) {
+    let (Some(nave), Some(tr), Some(&[_, apothem])) = (&c.nave, &c.transept, c.crossing_m.first())
+    else {
+        return;
+    };
+    let part = m.part(NEW_STONE);
+    roof(part, nave, true, [apothem, nave.x_m[1]]);
+    roof(part, tr, false, [tr.x_m[0], -apothem]);
+    roof(part, tr, false, [apothem, tr.x_m[1]]);
+}
+
+fn crossing(m: &mut Model, steps: &[[f32; 2]], lod: Lod, hollow: bool) {
     // Octagons with their flats to the axes, each step from the last one's top to its own.
+    // Over a hollow church the first step is the crossing's octagon, built hollow.
+    let (steps, mut foot) = match (hollow, steps.split_first()) {
+        (true, Some((&[top, _], rest))) => (rest, top),
+        _ => (steps, -FOOTING_M),
+    };
+    let floor = foot.max(0.0);
     let n = if lod == Lod::Far { 4 } else { 8 };
     let k = 1.0 / (std::f32::consts::PI / n as f32).cos();
     let mut prof = Vec::new();
-    let mut foot = -FOOTING_M;
     for &[top, half] in steps {
         prof.push((half * k, foot));
         prof.push((half * k, top));
@@ -448,23 +487,27 @@ fn crossing(m: &mut Model, steps: &[[f32; 2]], lod: Lod) {
         std::f32::consts::PI / n as f32,
     );
     m.collide(
-        Vec3::new(0.0, top / 2.0, 0.0),
-        Vec3::new(2.0 * base, top, 2.0 * base),
+        Vec3::new(0.0, (floor + top) / 2.0, 0.0),
+        Vec3::new(2.0 * base, top - floor, 2.0 * base),
     );
 }
 
-fn facade(m: &mut Model, f: &Facade, lod: Lod) {
+fn facade(m: &mut Model, f: &Facade, lod: Lod, hollow: bool) {
     let [x0, x1] = f.x_m;
     let out = f.z_m.signum();
     let z_out = f.z_m;
     let z_in = f.z_m - out * f.depth_m;
     let (za, zb) = (z_out.min(z_in), z_out.max(z_in));
     let colour = f.stone.colour();
-    block(
-        m.part(colour),
-        Vec3::new(x0, -FOOTING_M, za),
-        Vec3::new(x1, f.porch_m, zb),
-    );
+    if hollow {
+        interior::porch(m, f, colour);
+    } else {
+        block(
+            m.part(colour),
+            Vec3::new(x0, -FOOTING_M, za),
+            Vec3::new(x1, f.porch_m, zb),
+        );
+    }
     // The gable rising over the porch's middle: the cypress or the pediment.
     let mid = (x0 + x1) / 2.0;
     let half = (x1 - x0) / 4.0;
@@ -503,6 +546,10 @@ fn facade(m: &mut Model, f: &Facade, lod: Lod) {
             .iter()
             .enumerate()
         {
+            // Over a hollow church the Charity portal stands open.
+            if hollow && k == 1 {
+                continue;
+            }
             let cx = x0 + span * (0.22 + 0.28 * k as f32);
             let hw = span * w / 2.0;
             face(
@@ -517,10 +564,12 @@ fn facade(m: &mut Model, f: &Facade, lod: Lod) {
             );
         }
     }
-    m.collide(
-        Vec3::new(mid, f.porch_m / 2.0, (za + zb) / 2.0),
-        Vec3::new(x1 - x0, f.porch_m, zb - za),
-    );
+    if !hollow {
+        m.collide(
+            Vec3::new(mid, f.porch_m / 2.0, (za + zb) / 2.0),
+            Vec3::new(x1 - x0, f.porch_m, zb - za),
+        );
+    }
 }
 
 /// The Sagrada Família at one stage (see the module docs).
@@ -529,21 +578,33 @@ pub fn sagrada_familia(c: &Church, lod: Lod) -> Option<Model> {
         return None;
     }
     let mut m = Model::default();
+    // Once vaulted, the church is hollow and open to the fly up close.
+    let hollow = lod != Lod::Far && interior::vaulted(c);
     if let Some(a) = &c.apse {
-        apse(&mut m, a, lod);
+        apse(&mut m, a, lod, hollow);
     }
-    if let Some(b) = &c.nave {
-        body(&mut m, b, true);
+    if hollow {
+        interior::build(&mut m, c, lod);
+        roofs_round_crossing(&mut m, c);
+    } else {
+        if let Some(b) = &c.nave {
+            body(&mut m, b, true);
+        }
+        if let Some(b) = &c.transept {
+            body(&mut m, b, false);
+        }
     }
-    if let Some(b) = &c.transept {
-        body(&mut m, b, false);
-    }
-    crossing(&mut m, &c.crossing_m, lod);
+    crossing(&mut m, &c.crossing_m, lod, hollow);
     for f in &c.facades {
-        facade(&mut m, f, lod);
+        facade(&mut m, f, lod, hollow);
     }
     for (k, t) in c.towers.iter().enumerate() {
-        tower(&mut m, t, lod, k as u32);
+        let foot = if hollow {
+            interior::tower_foot(c, t)
+        } else {
+            -FOOTING_M
+        };
+        tower(&mut m, t, lod, k as u32, foot);
     }
     Some(m)
 }
