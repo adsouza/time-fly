@@ -1135,10 +1135,12 @@ impl<'a> Batch<'a> {
         let sample =
             |p: DVec2| drawn_ground_m(&self.source.grid, &self.source.settings, p.x, p.y, 0);
         let base = sample((min + max) * 0.5);
-        let foundation_m = if row.min_height > 0. {
-            base + row.min_height
+        let (foundation_m, ground_m) = if row.min_height > 0. {
+            (base + row.min_height, base)
         } else {
-            flat.iter().map(|&p| sample(p)).fold(base, f32::min) - 0.35
+            let lo = flat.iter().map(|&p| sample(p)).fold(base, f32::min);
+            let hi = flat.iter().map(|&p| sample(p)).fold(base, f32::max);
+            (lo - 0.35, hi)
         };
         let wall = wall_colour(form, site.inactive, self.year, material);
         let roof = if point && form == 3 {
@@ -1158,7 +1160,7 @@ impl<'a> Batch<'a> {
             triangles,
             base: row.min_height,
             top,
-            ground_m: base,
+            ground_m,
             foundation_m,
             form,
             point,

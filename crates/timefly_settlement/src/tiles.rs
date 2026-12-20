@@ -860,7 +860,7 @@ impl Placement {
             survey
                 .shore
                 .roof_height(&b.footprint)
-                .map_or(ground, |h| ground.max(h))
+                .map_or(highest, |h| highest.max(h))
         } else {
             ground
         };
@@ -955,7 +955,7 @@ fn drawn_height_m(b: &Building, band: Band, mesh: u16, above_ground_m: f32, uphi
     } else if crate::meshes::MESHES[usize::from(mesh)] == "round_house" {
         crate::meshes::round_house_height(b.height_m, uphill_m)
     } else {
-        b.height_m * height_scale(mesh)
+        b.height_m * height_scale(mesh) + (uphill_m - BUILDING_EMBED_M).max(0.0)
     }
 }
 
@@ -3459,6 +3459,32 @@ mod stream_tests {
         assert!(!placed.temperate, "elevated part must not grow vines");
         assert!(placed.ground_m < 30.0, "part should embed slightly into host roof");
         assert!((placed.ground_m + placed.building.height_m - 44.7).abs() < 0.5);
+    }
+
+    #[test]
+    fn sloped_hillside_buildings_lift_roofs_above_highest_corner() {
+        let b = Building {
+            form: FORM_HOUSE,
+            material: timefly_core::settlement::layout::MATERIAL_BAKED_BRICK,
+            height_m: 8.0,
+            footprint: timefly_core::settlement::OrientedRect {
+                centre: [0.0, 0.0],
+                half: [6.0, 6.0],
+                yaw: 0.0,
+            },
+        };
+        let mesh = 0; // non-round_house procedural mesh
+        let flat_h = drawn_height_m(&b, Band::Any, mesh, 0.0, BUILDING_EMBED_M);
+        let slope_h = drawn_height_m(&b, Band::Any, mesh, 0.0, 5.0 + BUILDING_EMBED_M);
+        assert!(
+            (slope_h - flat_h - 5.0).abs() < 1e-4,
+            "procedural hillside building must rise by uphill delta above embed"
+        );
+        let mapped_h = drawn_height_m(&b, Band::Mapped, mesh, 5.0, 5.0 + BUILDING_EMBED_M);
+        assert!(
+            (mapped_h - (8.0 + BUILDING_EMBED_M + 5.0)).abs() < 1e-4,
+            "mapped hillside building roof must clear highest corner"
+        );
     }
 
     #[test]
