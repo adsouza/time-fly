@@ -751,7 +751,7 @@ pub struct TileJob {
     playgrounds: Vec<crate::playgrounds::PlacedPlayground>,
     mapped_playgrounds: Vec<Playground>,
     mapped_grounds: Vec<Ground>,
-    had_modern: bool,
+    modern_coverage: Option<Vec<[DVec2; 2]>>,
     placed_modern_ground: SurveyGround,
     /// World-space roof tops of accepted modern buildings, used to verify elevated `base > 0`
     /// parts actually have a supporting structure beneath them.
@@ -1106,7 +1106,7 @@ impl TileJob {
             playgrounds: Vec::new(),
             mapped_playgrounds: Vec::new(),
             mapped_grounds: Vec::new(),
-            had_modern: false,
+            modern_coverage: None,
             placed_modern_ground: SurveyGround::default(),
             placed_modern_tops: SurveyGround::default(),
             pending_modern_elevated: Vec::new(),
@@ -1249,7 +1249,11 @@ impl TileJob {
                     age.year() == CalendarYear::PRESENT,
                     age.calendar_year(),
                 )
-                .with_modern_survey(self.had_modern),
+                .with_modern_coverage(
+                    self.modern_coverage.as_deref().unwrap_or(&[]),
+                    DVec2::from(basis.dir_to_local(site.centre).unwrap_or_default()),
+                    carry.turn,
+                ),
             ));
         }
         let laid = regional_layout(&site, age);
@@ -1864,9 +1868,11 @@ impl TileJob {
     }
 
     fn step_modern(&mut self, source: &SettlementSource) {
-        self.had_modern = true;
-        let skyline = source.mapped_skyline.read().unwrap();
         let basis = source.grid.spec.frame().basis();
+        if self.modern_coverage.is_none() {
+            self.modern_coverage = Some(self.inputs.modern_coverage(&basis));
+        }
+        let skyline = source.mapped_skyline.read().unwrap();
         let kit = source.kits.kits.for_family("metro");
         let survey = &mut self.survey;
         let placed_ground = &mut self.placed_modern_ground;

@@ -162,12 +162,24 @@ struct Lots {
     district: District,
     seed: u32,
     brownstones: f64,
-    skip_detached_mapped: bool,
+    modern_coverage: Vec<[DVec2; 2]>,
+    region_origin: DVec2,
+    region_rot: DVec2,
     occupied: SurveyGround,
     layout: Layout,
 }
 
 impl Lots {
+    fn modern_covered(&self, p: DVec2) -> bool {
+        if self.modern_coverage.is_empty() {
+            return false;
+        }
+        let q = self.region_origin + self.region_rot.rotate(p);
+        self.modern_coverage
+            .iter()
+            .any(|&[lo, hi]| q.x >= lo.x && q.x <= hi.x && q.y >= lo.y && q.y <= hi.y)
+    }
+
     fn inside(&self, p: DVec2) -> bool {
         let d = self.district;
         let q = DVec2::from_angle(f64::from(d.turn)).rotate(p);
@@ -326,14 +338,14 @@ impl Lots {
                     }
                     continue;
                 }
-                if mapped && self.skip_detached_mapped {
-                    continue;
-                }
                 let k = (u64::from(seed) << 32) | (i * 2 + j) as u64;
                 let setback = 9. + 4. * seed_unit_at(self.seed, 9, k);
                 let p = mid
                     + side * (half + setback)
                     + step * (0.38 * seed_unit_at(self.seed, 7, k) - 0.19);
+                if mapped && self.modern_covered(p) {
+                    continue;
+                }
                 if mapped || !covered(p) {
                     self.house(p, -side, k, setback);
                 }
@@ -432,7 +444,9 @@ impl Infill {
                     lon,
                     f64::from(timefly_core::deep_time::PRESENT_YEAR_CE),
                 ),
-                skip_detached_mapped: false,
+                modern_coverage: Vec::new(),
+                region_origin: DVec2::ZERO,
+                region_rot: DVec2::X,
                 occupied: SurveyGround::default(),
                 layout: Layout::default(),
             },
@@ -447,9 +461,17 @@ impl Infill {
         }
     }
 
-    /// Marks whether the enclosing tile received present-day modern building footprints.
-    pub fn with_modern_survey(mut self, had_modern: bool) -> Self {
-        self.lots.skip_detached_mapped = had_modern;
+    /// Limits skipping detached houses along mapped streets to loaded `ModernBuildings`
+    /// coverage boxes (in region coordinates), so gaps in pack coverage keep street infill.
+    pub fn with_modern_coverage(
+        mut self,
+        coverage: &[[DVec2; 2]],
+        region_origin: DVec2,
+        turn: f64,
+    ) -> Self {
+        self.lots.modern_coverage = coverage.to_vec();
+        self.lots.region_origin = region_origin;
+        self.lots.region_rot = DVec2::from_angle(-turn);
         self
     }
 
@@ -1274,5 +1296,83 @@ mod tests {
             occupied.insert([a, b, c]);
             occupied.insert([a, c, d]);
         }
+    }
+
+    #[test]
+    fn mapped_infill_only_skips_inside_modern_coverage_boxes() {
+        let centre = geo_to_render(latlon_to_geo(0., 0.));
+        let d = District {
+            mask: (1 << 25) - 1,
+            core: 100,
+            cell_m: 100.,
+            turn: 0.,
+            per_ha: 25.,
+            main: Surface::Garden,
+            lanes: Surface::Garden,
+            temple: None,
+            bazaars: 0,
+            port: false,
+            carthage: false,
+            atlas: None,
+            play: None,
+            hospital: None,
+            worship: None,
+            station: None,
+            water_tower: false,
+        };
+        let site = Site {
+            origin: SiteOrigin::Fabric(d),
+            tier: Tier::Town,
+            kit: KitId(0),
+            centre,
+            seed: 7,
+            buildings: 300,
+            city: false,
+            farming: false,
+            platform_top_m: None,
+            setting: Setting::OPEN,
+            style: Style::Metro,
+            room_m: None,
+        };
+        let basis = RegionFrame {
+            center: site.centre,
+        }
+        .basis();
+        let mut survey = Survey::default();
+        Arc::make_mut(&mut survey.streets).insert(
+            1,
+            DVec2::new(-120., 0.),
+            DVec2::new(120., 0.),
+            4.,
+        );
+        let carry = SiteCarry::new(&basis, &site).unwrap();
+        // Cover only the west half (x < 0); east half (x > 0) stays uncovered.
+        let mut infill = Infill::new(d, site, &basis, &carry, &survey, true, 2026.)
+            .with_modern_coverage(
+                &[[DVec2::new(-200., -200.), DVec2::new(0., 200.)]],
+                DVec2::ZERO,
+                0.,
+            );
+        infill.lots.frontage(
+            DVec2::new(-120., 0.),
+            DVec2::new(120., 0.),
+            4.,
+            false,
+            true,
+            &|_| false,
+        );
+        assert!(
+            !infill.lots.layout.buildings.is_empty(),
+            "uncovered east side of mapped street must still receive detached infill"
+        );
+        assert!(
+            infill
+                .lots
+                .layout
+                .buildings
+                .iter()
+                .all(|b| b.footprint.centre[0] > 0.),
+            "covered west side must not receive duplicate detached infill"
+        );
     }
 }
