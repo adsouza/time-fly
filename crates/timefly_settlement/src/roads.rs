@@ -552,6 +552,8 @@ fn replaces_edge(p: &timefly_core::landmarks::Placed, a: DVec2, b: DVec2, axis: 
         "crossing-sea-cliff" => (40., 0.6),
         "crossing-bixby" => (14., 0.8),
         "crossing-golden" => (2., 0.3),
+        // Offset historical OHM deck (w198571976) drifts ~4 m east and ~19 m past the ends.
+        "crossing-old-london" => (22., 0.8),
         _ => return p.contains(a, 2.) && p.contains(b, 2.) && follows_deck(p, (a + b) * 0.5, axis),
     };
     p.axis.dot(axis).abs() > alignment && p.contains(a, margin) && p.contains(b, margin)
@@ -809,6 +811,38 @@ mod tests {
             dam.point(0., 120.),
             dam.axis.perp()
         ));
+    }
+
+    #[test]
+    fn old_london_bridge_suppresses_offset_duplicate_deck() {
+        let entry = timefly_core::landmarks::table::shipped()
+            .entries
+            .iter()
+            .find(|e| e.id == "crossing-old-london")
+            .unwrap();
+        let stage = timefly_core::landmarks::standing_at(
+            entry,
+            timefly_core::deep_time::YearsBp::of_year(1526),
+        )
+        .unwrap();
+        let bridge = timefly_core::landmarks::Placed {
+            entry,
+            stage,
+            centre: DVec2::ZERO,
+            axis: DVec2::X,
+            half: DVec2::new(145.5, 14.0),
+            precinct: None,
+        };
+        let a = bridge.point(-157.2, 17.9);
+        let b = bridge.point(164.6, 11.0);
+        assert!(replaces_edge(&bridge, a, b, (b - a).normalize()));
+        // Perpendicular streets (e.g. Thames Street) and approaches well beyond the bank stay.
+        let cross_a = bridge.point(175.0, -30.0);
+        let cross_b = bridge.point(175.0, 30.0);
+        assert!(!replaces_edge(&bridge, cross_a, cross_b, DVec2::Y));
+        let far_a = bridge.point(200.0, 12.0);
+        let far_b = bridge.point(260.0, 12.0);
+        assert!(!replaces_edge(&bridge, far_a, far_b, DVec2::X));
     }
 
     #[test]

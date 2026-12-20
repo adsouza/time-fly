@@ -81,6 +81,18 @@ pub enum Finish {
     /// the face mirrors the sky (tinted by that colour) more strongly toward grazing views, so
     /// each facet reads its own share of the sky.
     Glass,
+    /// Coursed stone masonry (kit `Surface::Stone`).
+    Stone,
+    /// Weathered brickwork in English bond (kit `Surface::BakedBrick`).
+    Brick,
+    /// Hand-trowelled lime/mud plaster (kit `Surface::MudPlaster`).
+    Plaster,
+    /// Bright limewash plaster (kit `Surface::Whitewash`).
+    Whitewash,
+    /// Timber planks and framing (kit `Surface::Timber`).
+    Timber,
+    /// Fired clay roof tiles (kit `Surface::RoofTile`).
+    RoofTile,
 }
 
 /// What one of a model's meshes is drawn with: its colour (sRGB) and finish.
@@ -105,12 +117,21 @@ pub struct Model {
     /// Each part's builder, look, and whether it is smooth shaded.
     parts: Vec<(Builder, Look, bool)>,
     pub colliders: Vec<Collider>,
+    /// Default finish applied to subsequent [`Model::part`] calls.
+    finish: Finish,
 }
 
 impl Model {
+    pub(super) fn set_finish(&mut self, finish: Finish) -> Finish {
+        std::mem::replace(&mut self.finish, finish)
+    }
+
     pub(super) fn part(&mut self, colour: [u8; 3]) -> &mut Builder {
-        self.parts
-            .push((Builder::default(), Look::matte(colour), false));
+        let look = Look {
+            colour,
+            finish: self.finish,
+        };
+        self.parts.push((Builder::default(), look, false));
         &mut self.parts.last_mut().expect("just pushed").0
     }
 
@@ -217,13 +238,26 @@ impl Model {
             if b.is_empty() {
                 continue;
             }
+            let is_surface = !matches!(look.finish, Finish::Matte | Finish::Glass);
             let m = if *smooth {
-                // The flat meshes carry no second UV set: drop it so the two merge.
                 let mut m = b.smooth_mesh();
-                m.remove_attribute(Mesh::ATTRIBUTE_UV_1);
+                if !is_surface {
+                    // The flat matte/glass meshes carry no second UV set: drop it so the two merge.
+                    m.remove_attribute(Mesh::ATTRIBUTE_UV_1);
+                }
                 m
             } else {
-                b.mesh()
+                let mut m = b.mesh();
+                if is_surface
+                    && let Some(bevy_mesh::VertexAttributeValues::Float32x3(pos)) =
+                        m.attribute(Mesh::ATTRIBUTE_POSITION)
+                {
+                    let uv0: Vec<[f32; 2]> = pos.iter().map(|q| [q[0], q[1]]).collect();
+                    let uv1: Vec<[f32; 2]> = pos.iter().map(|q| [q[2], 0.0]).collect();
+                    m.insert_attribute(Mesh::ATTRIBUTE_UV_0, uv0);
+                    m.insert_attribute(Mesh::ATTRIBUTE_UV_1, uv1);
+                }
+                m
             };
             match out.iter_mut().find(|(l, _)| l == look) {
                 Some((_, o)) => o.merge(&m).expect("landmark parts share attributes"),

@@ -430,6 +430,92 @@ fn london_loses_the_houses_then_the_crossing() {
 }
 
 #[test]
+fn old_london_bridge_1526_is_flyable_through_the_street_and_under_arches() {
+    let id = "crossing-old-london";
+    let e = shipped().entries.iter().find(|e| e.id == id).unwrap();
+    let stage = standing_at(e, YearsBp::of_year(1526)).unwrap();
+    for lod in [Lod::Full, Lod::Mid, Lod::Far] {
+        let m = models::build(&stage.params, &Seat::default(), lod).unwrap();
+        // Continuous unobstructed street corridor between the houses and under gates/galleries.
+        for x in -140..=140 {
+            for z in [-2.0, 0.0, 2.0] {
+                for y in [10.0, 12.0, 14.0] {
+                    assert!(
+                        !occupied(&m, x as f32, y, z),
+                        "{lod:?} blocked street at ({x}, {y}, {z})"
+                    );
+                }
+            }
+        }
+    }
+    let m = at(id, 1526);
+    // Bridge deck floor supports the entire roadway including the drawbridge.
+    for x in [-133.0, -63.0, 0.0, 63.0, 133.0] {
+        assert!(occupied(&m, x, 8.6, 0.0), "missing deck at x={x}");
+    }
+    // Gatehouses and cross-bridge galleries span overhead.
+    for (x, y, label) in [
+        (-126.0, 18.0, "Southwark Gate"),
+        (-50.0, 19.0, "Drawbridge Gate Tower"),
+        (-93.0, 18.0, "Cross-Bridge Gallery #1"),
+        (56.0, 18.0, "Cross-Bridge Gallery #3"),
+    ] {
+        assert!(occupied(&m, x, y, 0.0), "missing {label}");
+    }
+    // Chapel of St Thomas, its spire, cantilevered houses, and boat-shaped starlings.
+    assert!(occupied(&m, 14.0, 18.0, 8.0), "missing chapel nave");
+    assert!(occupied(&m, 9.5, 31.0, 7.2), "missing chapel spire");
+    assert!(occupied(&m, -105.0, 14.0, 6.5), "missing south-row house");
+    assert!(
+        occupied(&m, 40.0, 14.0, -6.5),
+        "missing north-central house"
+    );
+    assert!(occupied(&m, 0.0, 1.0, 11.5), "missing downstream starling");
+    assert!(occupied(&m, 0.0, 1.0, -11.5), "missing upstream starling");
+    // Drawbridge bay has no flanking houses and arches remain open underneath.
+    assert!(!occupied(&m, -63.0, 14.0, 4.0));
+    assert!(!occupied(&m, -63.0, 4.0, 0.0));
+    assert!(!occupied(&m, 7.0, 4.5, 0.0));
+    // Surface-finished meshes must carry real model-space coordinates in UV_0 and UV_1.
+    let mut saw_surface = false;
+    for (look, mesh) in m.looks() {
+        if matches!(look.finish, models::Finish::Matte | models::Finish::Glass) {
+            continue;
+        }
+        saw_surface = true;
+        let Some(bevy_mesh::VertexAttributeValues::Float32x3(pos)) =
+            mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+        else {
+            panic!("missing positions for {look:?}");
+        };
+        let Some(bevy_mesh::VertexAttributeValues::Float32x2(uv0)) =
+            mesh.attribute(Mesh::ATTRIBUTE_UV_0)
+        else {
+            panic!("missing UV_0 for {look:?}");
+        };
+        let Some(bevy_mesh::VertexAttributeValues::Float32x2(uv1)) =
+            mesh.attribute(Mesh::ATTRIBUTE_UV_1)
+        else {
+            panic!("missing UV_1 for {look:?}");
+        };
+        assert_eq!(uv0.len(), pos.len());
+        assert_eq!(uv1.len(), pos.len());
+        assert!(
+            uv0.iter().zip(pos).all(|(u, p)| *u == [p[0], p[1]]),
+            "UV_0 mismatch for {look:?}"
+        );
+        assert!(
+            uv1.iter().zip(pos).all(|(u, p)| *u == [p[2], 0.0]),
+            "UV_1 mismatch for {look:?}"
+        );
+    }
+    assert!(
+        saw_surface,
+        "expected textured finishes on Old London Bridge"
+    );
+}
+
+#[test]
 fn avignon_keeps_only_the_four_bays_next_to_the_chapel() {
     let full = at("crossing-avignon", 1400);
     let remnant = at("crossing-avignon", 2026);
