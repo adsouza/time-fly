@@ -136,6 +136,68 @@ fn improve(dst: &mut Option<Level>, src: Level) -> bool {
         false
     }
 }
+fn clear_wet_prefix(samples: &mut [Option<Level>], reverse: bool) -> bool {
+    let mut cleared = false;
+    let mut visit = |s: &mut Option<Level>| {
+        if s.is_some() {
+            *s = None;
+            cleared = true;
+            true
+        } else {
+            false
+        }
+    };
+    if reverse {
+        for s in samples.iter_mut().rev() {
+            if !visit(s) {
+                break;
+            }
+        }
+    } else {
+        for s in samples.iter_mut() {
+            if !visit(s) {
+                break;
+            }
+        }
+    }
+    cleared
+}
+
+fn prune_dead_end_wet_stubs(
+    edges: &mut [Profile],
+    neighbors: impl Fn(DVec2, bool, usize) -> Vec<(usize, usize)>,
+) -> Vec<bool> {
+    // Iteratively prune dead-end wet non-tram rail bridge stubs (e.g. disused piers or spurs)
+    // whose loose wet end lies strictly inside the draw RADIUS.
+    let mut pruned = vec![false; edges.len()];
+    loop {
+        let mut changed = false;
+        for i in 0..edges.len() {
+            if pruned[i] || edges[i].class & streetcars::NETWORK != 0 {
+                continue;
+            }
+            let n = edges[i].panels();
+            let (a, b) = (edges[i].a, edges[i].b);
+            let linked = |p| neighbors(p, false, i).into_iter().any(|(j, _)| !pruned[j]);
+            let mut cleared = false;
+            if !linked(a) && a.length() < RADIUS - 50. && edges[i].wet(0) {
+                cleared |= clear_wet_prefix(&mut edges[i].samples, false);
+            }
+            if !linked(b) && b.length() < RADIUS - 50. && edges[i].wet(n) {
+                cleared |= clear_wet_prefix(&mut edges[i].samples, true);
+            }
+            if cleared {
+                changed = true;
+                pruned[i] |= edges[i].samples.iter().all(Option::is_none);
+            }
+        }
+        if !changed {
+            break;
+        }
+    }
+    pruned
+}
+
 pub(super) fn connect(edges: &mut [Profile]) {
     if !edges.iter().any(|e| e.samples.iter().any(Option::is_some)) {
         return;
@@ -152,72 +214,21 @@ pub(super) fn connect(edges: &mut [Profile]) {
     let tol2 = SEAM_TOL_M * SEAM_TOL_M;
     let neighbors = |p: DVec2, tram: bool, self_idx: usize| -> Vec<(usize, usize)> {
         let (bx, by) = bin(p);
-        let mut out = Vec::new();
-        for dx in -1..=1 {
-            for dy in -1..=1 {
-                if let Some(list) = ends.get(&((bx + dx, by + dy), tram)) {
-                    for &(other, j, q) in list {
-                        if other != self_idx && p.distance_squared(q) <= tol2 {
-                            out.push((other, j));
-                        }
-                    }
-                }
-            }
-        }
-        out
+        (-1..=1)
+            .flat_map(|dx| (-1..=1).map(move |dy| (bx + dx, by + dy)))
+            .filter_map(|k| ends.get(&(k, tram)))
+            .flatten()
+            .filter(|&&(other, _, q)| other != self_idx && p.distance_squared(q) <= tol2)
+            .map(|&(other, j, _)| (other, j))
+            .collect()
     };
-    // Iteratively prune dead-end wet non-tram rail bridge stubs (e.g. disused piers or spurs)
-    // whose loose wet end lies strictly inside the draw RADIUS.
-    let mut pruned = vec![false; edges.len()];
-    loop {
-        let mut changed = false;
-        for i in 0..edges.len() {
-            if pruned[i] || edges[i].class & streetcars::NETWORK != 0 {
-                continue;
-            }
-            let n = edges[i].panels();
-            let a = edges[i].a;
-            let b = edges[i].b;
-            let has_start_neighbor = neighbors(a, false, i).into_iter().any(|(j, _)| !pruned[j]);
-            let has_end_neighbor = neighbors(b, false, i).into_iter().any(|(j, _)| !pruned[j]);
-            let mut cleared = false;
-            if !has_start_neighbor && a.length() < RADIUS - 50. && edges[i].wet(0) {
-                for sample in edges[i].samples.iter_mut().take(n + 1) {
-                    if sample.is_some() {
-                        *sample = None;
-                        cleared = true;
-                    } else {
-                        break;
-                    }
-                }
-            }
-            if !has_end_neighbor && b.length() < RADIUS - 50. && edges[i].wet(n) {
-                for j in (0..=n).rev() {
-                    if edges[i].samples[j].is_some() {
-                        edges[i].samples[j] = None;
-                        cleared = true;
-                    } else {
-                        break;
-                    }
-                }
-            }
-            if cleared {
-                changed = true;
-                if edges[i].samples.iter().all(Option::is_none) {
-                    pruned[i] = true;
-                }
-            }
-        }
-        if !changed {
-            break;
-        }
-    }
-    let mut queue = VecDeque::new();
-    for (i, e) in edges.iter().enumerate() {
-        if e.samples.iter().any(Option::is_some) {
-            queue.push_back(i);
-        }
-    }
+    let pruned = prune_dead_end_wet_stubs(edges, neighbors);
+    let mut queue: VecDeque<usize> = edges
+        .iter()
+        .enumerate()
+        .filter(|(_, e)| e.samples.iter().any(Option::is_some))
+        .map(|(i, _)| i)
+        .collect();
     while let Some(i) = queue.pop_front() {
         let e = &mut edges[i];
         let n = e.panels();

@@ -288,6 +288,15 @@ pub struct Segment {
     profile: Profile,
 }
 
+fn is_shallow_coastal(
+    shore: &timefly_core::settlement::city::survey::SurveyGround<f32>,
+    p: DVec2,
+    lift: f32,
+    water_depth: f32,
+) -> bool {
+    lift < 0.1 && water_depth > -0.3 && water_depth <= 1.5 && !shore.near(p.x, p.y, 0.)
+}
+
 impl Segment {
     pub fn draw(
         self,
@@ -344,10 +353,7 @@ impl Segment {
             let centre_h = ground(p);
             let water_level = blended_surface_m(&source.grid, p.x, p.y);
             let water_depth = water_level - blended_height_m(&source.grid, p.x, p.y);
-            let shallow_wet = lift < 0.1
-                && water_depth > -0.3
-                && water_depth <= 1.5
-                && !survey.shore.near(p.x, p.y, 0.);
+            let shallow_wet = is_shallow_coastal(&survey.shore, p, lift, water_depth);
             let grade = centre_h.max(water_level);
             [p + side, p - side].map(|v| {
                 // Smooth side-to-centre ground sampling along steep bluffs when elevated.
