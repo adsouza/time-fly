@@ -628,3 +628,63 @@ imperial capital along the Khosr River:
   [`world/nineveh.rs`](../../crates/timefly_landmarks/src/world/nineveh.rs)): Southwest Palace of
   Sennacherib (1059), North Palace of Ashurbanipal (1060), Nebi Yunus & Ekal Masharti Arsenal
   (1061), and Nergal Gate (1062).
+
+## Historic Hattusa
+
+Historic Hattusa (Boğazkale, Turkey) models the Hittite capital from Hattusili I's refoundation to
+its abandonment after the Bronze Age collapse:
+
+- **Settlement history** (`data/culture/cities/histories.json` and `cities.json`): occupation from
+  1650 BCE to 1180 BCE, centred between the Lower City and the Upper City (`40.0148, 34.617`).
+- **City walls** (`walls.json` and `walls.tfl`): the stone-socled mud-brick casemate circuit
+  (`hattusa-walls`, 1550–1180 BCE, masonry) round the Lower and Upper City, a schematic course
+  split at the Lion, Sphinx (Yerkapı), and King's Gates.
+- **Landmarks** (`landmarks.json`, ranks 1063–1067,
+  [`world/hattusa.rs`](../../crates/timefly_landmarks/src/world/hattusa.rs)): Büyükkale royal
+  citadel (1063, Old Kingdom and Empire phases), Great Temple of the Storm God and Sun Goddess of
+  Arinna (1064), Lion Gate (1065), Yerkapı rampart with its postern tunnel and Sphinx Gate (1066),
+  and the Upper City temple quarter (1067). All stand ruined after 1180 BCE.
+
+## Historic Thebes (Waset)
+
+Historic Thebes (Luxor, Egypt) adds the New Kingdom and Late Period monuments of both banks beside
+the existing `karnak` and `hatshepsut` (Deir el-Bahari) landmarks, which are unchanged:
+
+- **Settlement history**: Waset's existing history (2054–662 BCE) already covers it.
+- **Waterways** (`canal_sources/thebes.json`, compiled into `canals.tfc2`): Amenhotep III's
+  Birket Habu harbour basin and its channel to the Nile, holding water for his jubilees
+  (1361–1330 BCE) and gone after.
+- **Landmarks** (`landmarks.json`, ranks 1068–1073,
+  [`world/thebes.rs`](../../crates/timefly_landmarks/src/world/thebes.rs)): Luxor Temple (1068,
+  Amenhotep III's core, then Ramesses II's pylon, obelisks, and court; one obelisk gone to Paris
+  from 1836), the 2.7 km Avenue of Sphinxes to Karnak (1069, Nectanebo I, buried, then restored and
+  reopened in 2021), Medinet Habu (1070), the Ramesseum (1071), Malkata palace (1072), and the
+  walled workmen's village of Deir el-Medina (1073).
+
+## Zhengzhou Shang City
+
+The Erligang-period Shang capital under modern Zhengzhou (Henan, China):
+
+- **Settlement history**: the existing Zhengzhou phase (1599–1299 BCE) already covers it.
+- **City walls** (`walls.json` and `walls.tfl`): the ~7 km rammed-earth inner wall
+  (`zhengzhou-shang-wall`, 1550–1300 BCE, rampart) traced from its surviving sections mapped as
+  OpenStreetMap `historic=city_wall` ways, with schematic joins across the lost stretches.
+- **Landmarks** (`landmarks.json`, rank 1074,
+  [`world/zhengzhou.rs`](../../crates/timefly_landmarks/src/world/zhengzhou.rs)): the palace
+  platforms in the north-east of the walled city (1074), thatched halls on rammed-earth
+  foundations, ruined after 1300 BCE.
+
+## Historic Linzi
+
+Linzi (Zibo, Shandong, China), capital of the state of Qi:
+
+- **Settlement history** (`data/culture/cities/histories.json` and `cities.json`): occupation from
+  Duke Xian's move c. 859 BCE to the end of the Western Jin (300 CE), centred on the Great City
+  (`36.87, 118.356`).
+- **City walls** (`walls.json` and `walls.tfl`): the Great City rampart (`linzi-great-city`,
+  550 BCE–300 CE) and the Tian Qi Small City (`linzi-small-city`, 386 BCE–300 CE) reaching into
+  its south-west corner. Both courses are schematic.
+- **Landmarks** (`landmarks.json`, ranks 1075–1076,
+  [`world/linzi.rs`](../../crates/timefly_landmarks/src/world/linzi.rs)): Huangongtai, the
+  terraced palace platform in the Small City (1075), and the Jixia Academy halls by the west gate
+  (1076).
