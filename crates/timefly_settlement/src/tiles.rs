@@ -1931,6 +1931,11 @@ impl TileJob {
         self.survey.finish_roof_paint();
         self.survey.streets = Default::default();
         self.survey.shore = Default::default();
+        self.survey.viaduct_levels = Default::default();
+        self.survey.paths = Default::default();
+        self.survey.planted_only = Default::default();
+        self.survey.pier_decks = Default::default();
+        self.survey.factory_zones.clear_boundary();
         TileLayout {
             survey: self.survey,
             sites: self.sites,
@@ -3147,5 +3152,28 @@ mod stream_tests {
 
         assert!(seat(porch_idx, 20.0, 5.0).is_empty());
         assert!(seat(stepped_idx, 20.0, 5.0).is_empty());
+    }
+
+    #[test]
+    fn finish_clears_placement_only_survey_indices() {
+        let source = crate::test_support::flat_source_at(0., 0., 30.);
+        let mut job = TileJob::new(&source, SettlementTileKey { ix: 0, iz: 0 });
+        let tri = [[10.0, 10.0], [20.0, 10.0], [10.0, 20.0]].map(DVec2::from);
+        Arc::make_mut(&mut job.survey.ground).insert(tri);
+        Arc::make_mut(&mut job.survey.generated_only).insert(tri);
+        Arc::make_mut(&mut job.survey.viaduct_levels).insert_with(tri, -5.0);
+        Arc::make_mut(&mut job.survey.paths).insert(tri);
+        Arc::make_mut(&mut job.survey.planted_only).insert(tri);
+        Arc::make_mut(&mut job.survey.pier_decks).insert_with(tri, 2.0);
+        job.survey.factory_zones.insert_boundary_for_test(tri);
+
+        let layout = job.finish();
+        assert!(layout.survey.viaduct_levels.is_empty());
+        assert!(layout.survey.paths.is_empty());
+        assert!(layout.survey.planted_only.is_empty());
+        assert!(layout.survey.pier_decks.is_empty());
+        assert!(layout.survey.factory_zones.boundary_is_empty());
+        assert!(!layout.survey.ground.is_empty());
+        assert!(!layout.survey.generated_only.is_empty());
     }
 }

@@ -56,6 +56,21 @@ pub struct FactoryZones {
 }
 
 impl FactoryZones {
+    /// Drops the parcel-boundary index once building placement has finished.
+    pub fn clear_boundary(&mut self) {
+        self.boundary = Default::default();
+    }
+
+    #[cfg(test)]
+    pub(crate) fn insert_boundary_for_test(&mut self, face: [DVec2; 3]) {
+        Arc::make_mut(&mut self.boundary).insert(face);
+    }
+
+    #[cfg(test)]
+    pub(crate) fn boundary_is_empty(&self) -> bool {
+        self.boundary.is_empty()
+    }
+
     /// Use a complete city plot. An edge inside the rectangle also detects a courtyard
     /// entirely enclosed by it. Internal triangulation and tile seams are not parcel edges.
     pub fn fit(&self, b: Building, band: Band, urban: bool) -> Option<(Building, Band)> {
