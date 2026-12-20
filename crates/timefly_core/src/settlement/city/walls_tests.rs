@@ -325,7 +325,7 @@ fn print_walls() {
 #[test]
 fn every_traced_section_belongs_to_a_wall_in_the_table() {
     let (walls, sections) = traced();
-    assert_eq!(walls.len(), 41);
+    assert_eq!(walls.len(), 43);
     let all = Sections::parse(include_bytes!(
         "../../../../../data/culture/cities/walls.tfl"
     ))
@@ -579,4 +579,28 @@ fn a_rule_walls_sections_know_the_town_inside_them() {
             .iter()
             .all(|s| s.inside.is_some())
     );
+}
+
+#[test]
+fn yazd_switches_from_kakuyid_to_muzaffarid_wall_and_opens_after_1935() {
+    let standing_id = |year: i32| {
+        let grid = flat_grid(31.9005, 54.3685, year);
+        let fps = region_footprints(&grid);
+        let fp = fps.iter().find(|f| f.name == "Yazd").expect("Yazd");
+        let city = city_of(fp, f64::from(year)).expect("recorded Yazd");
+        traced_standing_for(city, f64::from(year)).map(|i| traced().0[i].id.as_str())
+    };
+    assert_eq!(standing_id(1000), None);
+    assert_eq!(standing_id(1150), Some("yazd-kakuyid"));
+    assert_eq!(standing_id(1526), Some("yazd-muzaffarid"));
+    assert_eq!(standing_id(1857), Some("yazd-muzaffarid"));
+    assert_eq!(standing_id(1950), None);
+    assert!(
+        traced_standing(2026.0, [31.9005, 54.3685], 2000.0)
+            .next()
+            .is_none()
+    );
+
+    let (muzaffarid_in, _) = walled_shares("Yazd", 31.9005, 54.3685, 1526);
+    assert!(muzaffarid_in > 0.85, "{muzaffarid_in}");
 }

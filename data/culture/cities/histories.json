@@ -390,6 +390,7 @@
           "grow_from_start": true
         }
       ]
-    }
+    },
+    {"city": "Yadz", "country": "Iran", "why": "Chandler records Yazd under the spelling Yadz with a gap between 1396 and 1800. Model continuous urban settlement from classical Issatis (Pleiades 29811, attested from the Achaemenid/Hellenistic era) through Sasanian, Kakuyid (wall built 1037-1041), Muzaffarid (outer wall built 1346-1347), Safavid, Qajar, and Pahlavi eras. Anchor pre-1960 footprints on the UNESCO Historic City core [31.9005, 54.3685] while preserving [31.89661, 54.36068] for modern GHSL alignment. https://whc.unesco.org/en/list/1544/ https://pleiades.stoa.org/places/29811 https://www.archnet.org/sites/1617", "add_pop": [[-500, 2500], [1, 4000], [400, 6000], [750, 10000], [1040, 18000], [1150, 28000], [1500, 28000], [1650, 30000], [1750, 26000]], "phases": [{"years": [-500, null], "name": "Yazd", "other": ["Yezd", "Yadz"], "former_names": [{"name": "Issatis", "until": 400}], "historical_at": [31.9005, 54.3685], "occupation": {"from": -500, "interpolate_gaps": true}, "source": ["chandler1987", "pleiades29811", "unesco-yazd"]}]}
   ]
 }

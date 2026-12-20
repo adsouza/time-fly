@@ -101,6 +101,7 @@ designs!(
     PoliceStation,
     WaterTower,
     RoofWaterTower,
+    RoofBadgir,
 );
 
 impl Design {

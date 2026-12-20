@@ -202,6 +202,17 @@ pub(crate) fn rooftop_seat_frac(mesh: u16) -> Option<f32> {
     }
 }
 
+/// Fraction of a host building's height where a rooftop badgir seats, plus whether the host is
+/// a courtyard annulus (so the badgir stays over one outer wing).
+pub(crate) fn badgir_seat_frac(mesh: u16) -> Option<(f32, bool)> {
+    match MESHES.get(usize::from(mesh)).copied()? {
+        "courtyard_house" | "small_court" | "lime_terrace" | "flats" => Some((1.0, true)),
+        "house" => Some((1.0 - PARAPET_HEIGHT, false)),
+        "low_rise" => Some((1.0, false)),
+        _ => None,
+    }
+}
+
 /// The sides of a round form (a tent, a hut): an octagon whose faces touch the unit square,
 /// one facing each way along the axes and one along each diagonal.
 const ROUND_SIDES: usize = 8;
@@ -1858,7 +1869,7 @@ mod tests {
                 assert!(held, "{design:?}: {v:?} outside its solids");
             }
         }
-        assert_eq!(forms, 12);
+        assert_eq!(forms, 13);
     }
 
     fn triangles(mesh: &Mesh) -> Vec<[usize; 3]> {

@@ -407,3 +407,29 @@ painted canal network and six multi-era landmarks (ranks 935–940,
   Tiger Hill and Yunyan Pagoda (935), Beisi Pagoda at Bao’en Temple (936), Panmen Gate and Ruiguang
   Pagoda (937), the Humble Administrator’s Garden (938), Baodai Bridge (939), and Hanshan Temple
   with Maple Bridge (940).
+
+## Historic Yazd and Badgirs
+
+Yazd's historical model combines continuous settlement records, sequential earthen city walls,
+city-wide custom rooftop windcatchers (*badgirs*), and seven multi-era landmarks (ranks 941–947,
+[`world/yazd.rs`](../../crates/timefly_landmarks/src/world/yazd.rs)) textured with triplanar PBR
+finishes:
+
+- **Settlement history** (`data/culture/cities/histories.json` and `cities.json`): corrects
+  Chandler's `"Yadz"` spelling to `"Yazd"` (former name *Issatis* until 400 CE), bridges the
+  1396–1800 observation gap, and anchors pre-1960 footprints on the UNESCO Historic City core
+  (`[31.9005, 54.3685]`) while preserving `[31.89661, 54.36068]` for modern GHSL alignment.
+- **City walls** (`data/culture/cities/walls.json` and `walls.tfl`): sequential adobe circuits
+  with gate openings — the inner Kakuyid wall (`yazd-kakuyid`, 1040–1346 CE) enclosing Fahadan and
+  the Jameh Mosque, and the expanded Muzaffarid outer rampart (`yazd-muzaffarid`, 1346–1935 CE)
+  enclosing Amir Chakhmaq while leaving Dowlat Abad Garden outside the western wall.
+- **Rooftop badgirs** (`crates/timefly_core/src/settlement/city/badgir.rs` and
+  `Design::RoofBadgir`): sculpted mud-brick windcatchers with battered shafts, brick frieze
+  collars, open corner piers, crossed louver baffles, and stepped Yazdi crowns placed across
+  Yazd's historic fabric from 1000 CE onward (and retained across the UNESCO core today), plus
+  neighbouring Iranian plateau desert towns (Meybod, Ardakan, Kerman, Kashan, and pre-2004 Bam).
+- **Landmarks** (`landmarks.json`, ranks 941–947): Dowlat Abad Garden and its 33.8 m octagonal
+  badgir (941), Shesh Badgir Ab Anbar (942: three badgirs in 1834, six in 1865), Jameh Mosque of
+  Yazd (943: Kakuyid, Muzaffarid dome, and 52 m twin Safavid minarets), Amir Chakhmaq Complex
+  (944), Fahadan Quarter & Ziya’iyya Madrasa (945), the twin Zoroastrian Towers of Silence (946),
+  and Yazd Atash Behram (947).

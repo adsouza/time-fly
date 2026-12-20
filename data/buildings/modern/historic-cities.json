@@ -20,5 +20,28 @@
     "sites": [
       ["Baodai Bridge", 31.258771, 120.6495]
     ]
+  },
+  {
+    "id": "yazd-old-town",
+    "name": "Yazd: Historic City, Dowlat Abad, Jameh Mosque, Amir Chakhmaq, Atash Behram",
+    "center": [31.895, 54.364],
+    "half_width_m": 5000,
+    "sites": [
+      ["Dowlat Abad Garden", 31.90181, 54.35377],
+      ["Shesh Badgir Ab Anbar", 31.88756, 54.36778],
+      ["Jameh Mosque of Yazd", 31.90139, 54.36861],
+      ["Amir Chakhmaq Complex", 31.89389, 54.36944],
+      ["Fahadan Badgir Quarter", 31.9051, 54.3705],
+      ["Yazd Atash Behram", 31.88114, 54.37331]
+    ]
+  },
+  {
+    "id": "yazd-towers-of-silence",
+    "name": "Yazd: Towers of Silence",
+    "center": [31.8219, 54.357],
+    "half_width_m": 5000,
+    "sites": [
+      ["Yazd Towers of Silence", 31.8219, 54.357]
+    ]
   }
 ]

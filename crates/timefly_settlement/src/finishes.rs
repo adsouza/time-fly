@@ -57,7 +57,9 @@ impl Finish {
             Stupa | Mughal | GreekTemple | Pantheon | Stele => Self::Marble,
             Shikhara | Vimana | Gopuram | Khmer | Pylon | Pyramid | Obelisk => Self::Sandstone,
             Synagogue => Self::Limestone,
-            Banco | SahelHouse | Pueblo | WindTower | EarthLodge | Mound => Self::Earth,
+            Banco | SahelHouse | Pueblo | WindTower | RoofBadgir | EarthLodge | Mound => {
+                Self::Earth
+            }
             Brownstone | StripMall => Self::Brownstone,
             School => Self::FactoryBrick,
             Chapel | WardHospital => Self::Brick,

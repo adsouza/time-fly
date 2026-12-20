@@ -24,6 +24,7 @@ mod temples;
 mod tests;
 mod theme_parks;
 mod towers;
+mod yazd;
 
 const GLASS: Colour = [61, 109, 129];
 const METAL: Colour = [172, 186, 192];
@@ -212,7 +213,9 @@ pub(super) fn build(
 }
 
 fn fallback(s: &mut Site, id: &str) -> Option<()> {
-    suzhou::build(s, id).or_else(|| city::build(s, id))
+    suzhou::build(s, id)
+        .or_else(|| yazd::build(s, id))
+        .or_else(|| city::build(s, id))
 }
 
 fn point(p: Vec2, y: f32) -> Vec3 {

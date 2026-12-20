@@ -69,7 +69,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 786);
+    assert_eq!(tested.len(), 793);
 }
 #[test]
 fn suzhou_landmarks_evolve_across_their_historical_stages() {
@@ -673,4 +673,85 @@ fn rialto_evolves_from_pontoon_and_timber_to_stone_arch() {
         assert!(occupied(&stone, side * 24.0, 1.0, 0.));
         assert!(occupied(&stone, side * 20.0, 2.5, 0.));
     }
+}
+
+#[test]
+fn yazd_monuments_and_badgirs_evolve_accurately_over_time() {
+    let top = |id: &str, year: i32| {
+        at(id, year)
+            .triangles()
+            .flat_map(|t| t.into_iter().map(|p| p.y))
+            .fold(0_f32, f32::max)
+    };
+    let absent = |id: &str, year: i32| {
+        let e = shipped().entries.iter().find(|e| e.id == id).unwrap();
+        standing_at(e, YearsBp::of_year(year)).is_none()
+    };
+
+    // Dowlat Abad Garden: 33.8 m octagonal adobe badgir across all LODs.
+    let e_dowlat = shipped()
+        .entries
+        .iter()
+        .find(|e| e.id == "dowlat-abad-garden")
+        .unwrap();
+    for lod in [Lod::Full, Lod::Mid, Lod::Far] {
+        let stage = standing_at(e_dowlat, YearsBp::of_year(2026)).unwrap();
+        let m = models::build(&stage.params, &Seat::default(), lod).unwrap();
+        let h = m
+            .triangles()
+            .flat_map(|t| t.into_iter().map(|p| p.y))
+            .fold(0_f32, f32::max);
+        assert!((h - 33.8).abs() < 0.25, "Dowlat Abad {lod:?}: {h}");
+    }
+
+    // Shesh Badgir Ab Anbar: 3 badgirs in 1850, expanded to 6 in 1865 (at 60°, 180°, 300°).
+    let early = at("shesh-badgir-ab-anbar", 1850);
+    let later = at("shesh-badgir-ab-anbar", 1870);
+    for deg in [0.0f32, 120.0, 240.0] {
+        let a = deg.to_radians();
+        assert!(occupied(&early, a.sin() * 18.2, 8.0, a.cos() * 18.2));
+        assert!(occupied(&later, a.sin() * 18.2, 8.0, a.cos() * 18.2));
+    }
+    for deg in [60.0f32, 180.0, 300.0] {
+        let a = deg.to_radians();
+        assert!(!occupied(&early, a.sin() * 18.2, 8.0, a.cos() * 18.2));
+        assert!(occupied(&later, a.sin() * 18.2, 8.0, a.cos() * 18.2));
+    }
+
+    // Jameh Mosque: Kakuyid (15 m) -> Muzaffarid dome (28 m) -> Safavid minarets (52 m).
+    for (year, expected) in [(1150, 15.0), (1400, 28.0), (1600, 52.0), (2026, 52.0)] {
+        let h = top("jameh-mosque-yazd", year);
+        assert!((h - expected).abs() < 0.5, "Jameh {year}: {h}");
+    }
+
+    // Amir Chakhmaq: Setti Fatemeh badgirs stand in 1526; Tekyeh facade appears in 1830.
+    let timurid = at("amir-chakhmaq-complex", 1526);
+    let qajar = at("amir-chakhmaq-complex", 1857);
+    assert!(occupied(&timurid, 44.0, 10.0, -40.0));
+    assert!(!occupied(&timurid, 36.0, 24.0, 7.2));
+    assert!(occupied(&qajar, 36.0, 24.0, 7.2));
+    assert!((top("amir-chakhmaq-complex", 1526) - 16.0).abs() < 0.5);
+    assert!((top("amir-chakhmaq-complex", 1857) - 28.0).abs() < 0.5);
+
+    // Fahadan: Ziya'iyya dome stands from 1234; double-tier Qajar badgir added in 1869.
+    let med = at("fahadan-badgir-quarter", 1400);
+    let qaj = at("fahadan-badgir-quarter", 1900);
+    assert!(occupied(&med, -20.0, 12.0, -16.0));
+    assert!(!occupied(&med, 35.0, 18.0, 5.0));
+    assert!(occupied(&qaj, 35.0, 18.0, 5.0));
+    assert!((top("fahadan-badgir-quarter", 1900) - 19.5).abs() < 0.5);
+
+    // Towers of Silence: western dakhma added in 1856; interior ossuary wells stay open.
+    let one = at("yazd-towers-of-silence", 1700);
+    let two = at("yazd-towers-of-silence", 1860);
+    assert!(occupied(&one, 76.0 + 16.0, 22.0, 0.0));
+    assert!(!occupied(&one, -76.0 + 16.0, 22.0, 0.0));
+    assert!(occupied(&two, -76.0 + 16.0, 22.0, 0.0));
+    assert!(!occupied(&two, 76.0, 21.0, 0.0));
+    assert!(!occupied(&two, -76.0, 21.0, 0.0));
+
+    // Atash Behram: absent before 1934, standing in 1950 and 2026.
+    assert!(absent("yazd-atash-behram", 1929));
+    assert!((top("yazd-atash-behram", 1950) - 12.5).abs() < 0.5);
+    assert!((top("yazd-atash-behram", 2026) - 12.5).abs() < 0.5);
 }

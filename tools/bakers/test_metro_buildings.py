@@ -339,7 +339,12 @@ def test_model_windows_cover_every_catalog_anchor():
     historic = json.loads(
         (ROOT / "data/buildings/modern/historic-cities.json").read_bytes()
     )
-    assert [site["id"] for site in historic] == ["suzhou-old-town", "suzhou-baodai"]
+    assert [site["id"] for site in historic] == [
+        "suzhou-old-town",
+        "suzhou-baodai",
+        "yazd-old-town",
+        "yazd-towers-of-silence",
+    ]
     for prefix, sites in [
         ("travel-", travel),
         ("natural-", natural),
@@ -402,7 +407,7 @@ def test_shipped_approaches():
     ]
     assert len({key.rsplit("-", 1)[0] for key in original}) == 104
     assert len(original) == 109
-    assert len(routes) == len(audit["approaches"]) == 1087
+    assert len(routes) == len(audit["approaches"]) == 1089
     assert len({key for key, _, _ in routes}) == len(routes)
     assert audit["district_margins_m"] == [5000, 7000]
     cursor = total = size = 0

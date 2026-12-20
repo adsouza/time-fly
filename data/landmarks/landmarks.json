@@ -82401,6 +82401,397 @@
           ]
         }
       ]
+    },
+    {
+      "id": "dowlat-abad-garden",
+      "rank": 941,
+      "group": "yazd",
+      "name": "Dowlat Abad Garden",
+      "category": "park",
+      "anchor": [
+        31.90181,
+        54.35377
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          260.0,
+          120.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1750,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dowlat-abad-garden",
+            "phase": "zand"
+          },
+          "top_m": 33.8,
+          "caption": "Zand-era Persian garden with its 33.8 m octagonal adobe badgir",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dowlat_Abad_Garden (laid out c. 1747-1750 by Mohammad Taqi Khan Bafqi; octagonal adobe windcatcher 33.8 m high, tallest in the world)",
+            "https://whc.unesco.org/en/list/1372/ (The Persian Garden)"
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "dowlat-abad-garden"
+          },
+          "top_m": 33.8,
+          "caption": "restored pavilion, axial reflecting pool, and 33.8 m octagonal badgir",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dowlat_Abad_Garden (33.8 m octagonal adobe windcatcher, long axial pool, and southern Hasht-Behesht pavilion)",
+            "https://whc.unesco.org/en/list/1372/ (The Persian Garden)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shesh-badgir-ab-anbar",
+      "rank": 942,
+      "group": "yazd",
+      "name": "Shesh Badgir Ab Anbar",
+      "category": "water",
+      "anchor": [
+        31.88756,
+        54.36778
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          56.0,
+          56.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1834,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "shesh-badgir-ab-anbar",
+            "phase": "three"
+          },
+          "top_m": 16.5,
+          "caption": "Qajar cistern dome first built with three octagonal windcatchers",
+          "sources": [
+            "https://www.archnet.org/sites/3849 (Qajar-era cistern built c. 1834, originally with three windcatchers)",
+            "https://whc.unesco.org/en/list/1544/ (Historic City of Yazd)"
+          ]
+        },
+        {
+          "from": 1865,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "shesh-badgir-ab-anbar"
+          },
+          "top_m": 16.5,
+          "caption": "expanded to six octagonal windcatchers around the egg-shaped dome",
+          "sources": [
+            "https://www.archnet.org/sites/3849 (six octagonal badgirs ventilating a subterranean cistern dome with twin pashir staircases)",
+            "https://whc.unesco.org/en/list/1544/ (Historic City of Yazd)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jameh-mosque-yazd",
+      "rank": 943,
+      "group": "yazd",
+      "name": "Jameh Mosque of Yazd",
+      "category": "mosque",
+      "anchor": [
+        31.90139,
+        54.36861
+      ],
+      "yaw_deg": 225.0,
+      "footprint": {
+        "rect": [
+          110.0,
+          88.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1119,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jameh-mosque-yazd",
+            "phase": "kakuyid"
+          },
+          "top_m": 15.0,
+          "caption": "Kakuyid congregational mosque on the site of a Sasanian fire temple",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jameh_Mosque_of_Yazd (12th-century Kakuyid foundation over a Sasanian fire temple)"
+          ]
+        },
+        {
+          "from": 1365,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jameh-mosque-yazd",
+            "phase": "muzaffarid"
+          },
+          "top_m": 28.0,
+          "caption": "Muzaffarid four-iwan mosque and turquoise tiled sanctuary dome",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jameh_Mosque_of_Yazd (rebuilt 1324-1365 with tiled dome chamber, deep qibla iwan, and courtyard)"
+          ]
+        },
+        {
+          "from": 1550,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "jameh-mosque-yazd"
+          },
+          "top_m": 52.0,
+          "caption": "crowned by twin 52 m mosaic-tiled minarets",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jameh_Mosque_of_Yazd (Safavid-era twin 52 m tapering minarets, tallest in Iran)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amir-chakhmaq-complex",
+      "rank": 944,
+      "group": "yazd",
+      "name": "Amir Chakhmaq Complex",
+      "category": "mosque",
+      "anchor": [
+        31.89389,
+        54.36944
+      ],
+      "yaw_deg": 90.0,
+      "footprint": {
+        "rect": [
+          116.0,
+          96.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1438,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "amir-chakhmaq-complex",
+            "phase": "timurid"
+          },
+          "top_m": 16.0,
+          "caption": "Timurid mosque, caravanserai, and Setti Fatemeh windcatcher cistern",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Amir_Chakhmaq_Complex (completed 1437-1438 under Jalal ed-Din Amir Chakhmaq Shami and Setti Fatemeh Khatoon)"
+          ]
+        },
+        {
+          "from": 1830,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "amir-chakhmaq-complex",
+            "phase": "qajar"
+          },
+          "top_m": 28.0,
+          "caption": "with the three-storey symmetrical Qajar Tekyeh facade",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Amir_Chakhmaq_Complex (Qajar three-storey arched Tekyeh facade facing west across the square)"
+          ]
+        },
+        {
+          "from": 1955,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "amir-chakhmaq-complex"
+          },
+          "top_m": 28.0,
+          "caption": "with formal square plaza and central reflecting pool",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Amir_Chakhmaq_Complex (modern plaza layout around the Tekyeh and central fountain pool)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fahadan-badgir-quarter",
+      "rank": 945,
+      "group": "yazd",
+      "name": "Fahadan Quarter & Ziya’iyya Madrasa",
+      "category": "civic",
+      "anchor": [
+        31.9051,
+        54.3705
+      ],
+      "yaw_deg": 20.0,
+      "footprint": {
+        "rect": [
+          92.0,
+          82.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1234,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fahadan-badgir-quarter",
+            "phase": "medieval"
+          },
+          "top_m": 18.0,
+          "caption": "Ziya’iyya Madrasa dome, sabat lanes, and early windcatchers",
+          "sources": [
+            "https://whc.unesco.org/en/list/1544/ (Historic City of Yazd, Fahadan quarter and mud-brick sabat passages)",
+            "https://en.wikipedia.org/wiki/Alexander%27s_Prison (13th-15th century Ziya’iyya Madrasa adobe dome)"
+          ]
+        },
+        {
+          "from": 1869,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fahadan-badgir-quarter"
+          },
+          "top_m": 19.5,
+          "caption": "Qajar courtyard mansions with multi-directional double-tier badgirs",
+          "sources": [
+            "https://whc.unesco.org/en/list/1544/ (Historic City of Yazd, Qajar courtyard houses such as Khan-e Lari and multi-directional badgirs)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yazd-towers-of-silence",
+      "outside_city": true,
+      "rank": 946,
+      "group": "yazd",
+      "name": "Towers of Silence",
+      "category": "funerary",
+      "anchor": [
+        31.8219,
+        54.357
+      ],
+      "yaw_deg": 65.0,
+      "footprint": {
+        "rect": [
+          260.0,
+          140.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1650,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "yazd-towers-of-silence",
+            "phase": "single"
+          },
+          "top_m": 24.0,
+          "caption": "earlier hilltop Zoroastrian dakhma and adobe kheileh compound",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tower_of_Silence (Zoroastrian dakhmas south of Yazd, open circular exposure rings)"
+          ]
+        },
+        {
+          "from": 1856,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "yazd-towers-of-silence"
+          },
+          "top_m": 24.0,
+          "caption": "twin hilltop dakhmas flanking the kheileh and cistern badgir",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tower_of_Silence (second western tower built in 1856 beside the older eastern dakhma)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yazd-atash-behram",
+      "rank": 947,
+      "group": "yazd",
+      "name": "Yazd Atash Behram",
+      "category": "temple",
+      "anchor": [
+        31.88114,
+        54.37331
+      ],
+      "yaw_deg": 180.0,
+      "footprint": {
+        "rect": [
+          76.0,
+          64.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1934,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "yazd-atash-behram"
+          },
+          "top_m": 12.5,
+          "caption": "Neo-Achaemenid Zoroastrian fire temple housing the Atash Behram",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Yazd_Atash_Behram (completed 1934 in Neo-Achaemenid style over a circular reflecting pool)"
+          ]
+        }
+      ]
     }
   ]
 }
