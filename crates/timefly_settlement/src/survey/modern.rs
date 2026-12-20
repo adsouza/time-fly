@@ -6,7 +6,9 @@ use std::io;
 use timefly_core::deep_time::PRESENT_YEAR_CE;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
 use timefly_core::region::frame::FrameBasis;
-use timefly_core::settlement::city::{BuildingUse, badgir, building_uses, skyline, water_tower};
+use timefly_core::settlement::city::{
+    BuildingUse, badgir, building_uses, cairo, skyline, water_tower,
+};
 use timefly_core::settlement::{Building, OrientedRect};
 
 // TMB2: centre (1e-7 degrees), half axes (dm), clockwise bearing from
@@ -118,6 +120,11 @@ fn building(
         // Keep Yazd's UNESCO historic core as flat mud-brick houses with rooftop badgirs
         // even under present-day Overture surveys.
         b.material = timefly_core::settlement::layout::MATERIAL_MUD_BRICK;
+        b.form = timefly_core::settlement::layout::FORM_HOUSE;
+    } else if cairo::in_cairo_historic_core(lat, lon) && height_m <= 18.0 {
+        // Keep UNESCO Historic Cairo as warm flat-roofed limestone/plaster houses
+        // under present-day Overture surveys while Downtown & outer Cairo stay metro.
+        b.material = timefly_core::settlement::layout::MATERIAL_BAKED_BRICK;
         b.form = timefly_core::settlement::layout::FORM_HOUSE;
     }
     Some((b, used))
@@ -518,6 +525,40 @@ mod tests {
             }
         });
         assert!(badgirs > 0, "expected rooftop badgirs in Yazd UNESCO core");
+    }
+
+    #[test]
+    fn cairo_unesco_core_keeps_historic_fabric_in_modern_surveys() {
+        use timefly_core::settlement::layout::{FORM_HOUSE, MATERIAL_BAKED_BRICK};
+        let core_lat = 30.0457;
+        let core_lon = 31.2627;
+        let basis = RegionFrame {
+            center: geo_to_render(latlon_to_geo(core_lat, core_lon)),
+        }
+        .basis();
+        let key = SettlementTileKey::containing(bevy_math::DVec2::ZERO);
+        let core_row = Wing {
+            lat: (core_lat * 1e7) as i32,
+            lon: (core_lon * 1e7) as i32,
+            length: 120,
+            width: 100,
+            height: 110,
+            bearing: 0,
+            base: 0,
+        };
+        let (b, used) = building(&core_row, &basis, key).unwrap();
+        assert!(used.is_none());
+        assert_eq!(b.material, MATERIAL_BAKED_BRICK);
+        assert_eq!(b.form, FORM_HOUSE);
+
+        // Downtown Tahrir Square lies outside Historic Cairo's boundary, and tall towers stay metro.
+        assert!(!cairo::in_cairo_historic_core(30.0478, 31.2336));
+        let tower_row = Wing {
+            height: 600,
+            ..core_row
+        };
+        let (tower, _) = building(&tower_row, &basis, key).unwrap();
+        assert_ne!(tower.material, MATERIAL_BAKED_BRICK);
     }
 
     mod properties {

@@ -689,3 +689,30 @@ fn suzhou_canals_date_from_helu_and_shantang_from_bai_juyi() {
         early.len()
     );
 }
+
+#[test]
+fn cairo_khalij_and_ponds_follow_their_historical_dates() {
+    let t = table();
+    let state = |id: &str, year: i32| {
+        t.reach(id)
+            .unwrap()
+            .1
+            .painted
+            .then(|| look_at(t.reach(id).unwrap().1, CalendarYear(year)).map(|l| l.state))
+            .flatten()
+    };
+    assert_eq!(state("cairo-khalij-south", 50), None);
+    assert_eq!(state("cairo-khalij-south", 1526), Some(State::Water));
+    assert_eq!(state("cairo-khalij-south", 1857), Some(State::Water));
+    assert_eq!(state("cairo-khalij-south", 1929), None);
+    assert_eq!(state("cairo-khalij-south", 2026), None);
+
+    assert_eq!(state("cairo-birkat-al-fil", 1526), Some(State::Water));
+    assert_eq!(state("cairo-birkat-al-fil", 1857), None);
+    assert_eq!(state("cairo-birkat-al-fil", 1929), None);
+
+    assert_eq!(state("cairo-birkat-al-azbakiyya", 1400), None);
+    assert_eq!(state("cairo-birkat-al-azbakiyya", 1526), Some(State::Water));
+    assert_eq!(state("cairo-birkat-al-azbakiyya", 1929), None);
+    assert_eq!(state("cairo-birkat-al-azbakiyya", 2026), None);
+}

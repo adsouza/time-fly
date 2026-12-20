@@ -2005,20 +2005,36 @@ impl TileJob {
                     });
                     return;
                 }
-                let (host_kit, host_style) =
-                    if b.material == timefly_core::settlement::layout::MATERIAL_MUD_BRICK && {
+                let (host_kit, host_style) = {
+                    let mat = b.material;
+                    if mat == timefly_core::settlement::layout::MATERIAL_MUD_BRICK {
                         let (lat, lon) = timefly_core::geo::geo_to_latlon(
                             timefly_core::geo::render_to_geo(basis.local_to_dir(x, z)),
                         );
-                        timefly_core::settlement::city::badgir::in_yazd_historic_core(lat, lon)
-                    } {
-                        (
-                            source.kits.kits.for_family("near-east-mud-brick"),
-                            Style::Medina,
-                        )
+                        if timefly_core::settlement::city::badgir::in_yazd_historic_core(lat, lon) {
+                            (
+                                source.kits.kits.for_family("near-east-mud-brick"),
+                                Style::Medina,
+                            )
+                        } else {
+                            (kit, Style::Metro)
+                        }
+                    } else if mat == timefly_core::settlement::layout::MATERIAL_BAKED_BRICK {
+                        let (lat, lon) = timefly_core::geo::geo_to_latlon(
+                            timefly_core::geo::render_to_geo(basis.local_to_dir(x, z)),
+                        );
+                        if timefly_core::settlement::city::cairo::in_cairo_historic_core(lat, lon) {
+                            (
+                                source.kits.kits.for_family("egyptian-mud-brick"),
+                                Style::Medina,
+                            )
+                        } else {
+                            (kit, Style::Metro)
+                        }
                     } else {
                         (kit, Style::Metro)
-                    };
+                    }
+                };
                 let placement = Placement {
                     kit: host_kit,
                     style: host_style,

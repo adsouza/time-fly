@@ -69,7 +69,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 793);
+    assert_eq!(tested.len(), 803);
 }
 #[test]
 fn suzhou_landmarks_evolve_across_their_historical_stages() {
@@ -85,6 +85,85 @@ fn suzhou_landmarks_evolve_across_their_historical_stages() {
     assert!(occupied(&at("panmen-gate", 1526), -142.0, 4.0, -52.0));
     assert!(!occupied(&at("hanshan-temple", 1929), 42.0, 28.0, -6.0));
     assert!(occupied(&at("hanshan-temple", 2026), 42.0, 28.0, -6.0));
+}
+
+#[test]
+fn cairo_monuments_evolve_accurately_across_eras() {
+    // Babylon Fortress (100 CE Roman towers -> 690 CE Hanging Church & St. George rotunda).
+    assert!(occupied(
+        &at("babylon-fortress-old-cairo", 150),
+        -22.0,
+        12.0,
+        -14.0
+    ));
+    assert!(!occupied(
+        &at("babylon-fortress-old-cairo", 150),
+        0.0,
+        20.0,
+        24.0
+    ));
+    assert!(occupied(
+        &at("babylon-fortress-old-cairo", 750),
+        0.0,
+        20.0,
+        24.0
+    ));
+    assert!(occupied(
+        &at("babylon-fortress-old-cairo", 1526),
+        22.0,
+        22.0,
+        -14.0
+    ));
+
+    // Citadel of Saladin (1176 Ayyubid -> 1318 Mamluk -> 1848 Muhammad Ali twin pencil minarets).
+    assert!(occupied(&at("cairo-citadel", 1200), 0.0, 18.0, 10.0));
+    assert!(!occupied(&at("cairo-citadel", 1200), -52.0, 70.0, -18.0));
+    assert!(occupied(&at("cairo-citadel", 1526), 44.0, 28.0, -44.0));
+    assert!(!occupied(&at("cairo-citadel", 1526), -52.0, 70.0, -18.0));
+    assert!(occupied(&at("cairo-citadel", 1857), -52.0, 70.0, -18.0));
+    assert!(occupied(&at("cairo-citadel", 2026), -24.0, 52.0, 12.0));
+
+    // Sultan Hassan (1356) -> twin Al-Rifa'i Mosque (1912).
+    assert!(occupied(
+        &at("sultan-hassan-rifai", 1526),
+        -60.0,
+        68.0,
+        -54.0
+    ));
+    assert!(!occupied(&at("sultan-hassan-rifai", 1526), 48.0, 18.0, 0.0));
+    assert!(occupied(&at("sultan-hassan-rifai", 1929), 48.0, 18.0, 0.0));
+
+    // Bab Zuwayla (1092) -> Al-Mu'ayyad twin minarets atop gate towers (1420).
+    assert!(occupied(&at("bab-zuwayla-muayyad", 1120), -15.0, 15.0, 0.0));
+    assert!(!occupied(
+        &at("bab-zuwayla-muayyad", 1120),
+        -15.0,
+        50.0,
+        0.0
+    ));
+    assert!(occupied(&at("bab-zuwayla-muayyad", 1526), -15.0, 50.0, 0.0));
+
+    // Al-Azhar (972 Fatimid -> 1510 Mamluk minarets), Qaytbay (1411 -> 1474), Egyptian Museum (1902).
+    assert!(!occupied(&at("al-azhar-mosque", 1120), -14.0, 38.0, 32.0));
+    assert!(occupied(&at("al-azhar-mosque", 1526), -14.0, 38.0, 32.0));
+    assert!(!occupied(
+        &at("cairo-northern-cemetery-qaytbay", 1420),
+        44.0,
+        26.0,
+        -2.0
+    ));
+    assert!(occupied(
+        &at("cairo-northern-cemetery-qaytbay", 1526),
+        44.0,
+        26.0,
+        -2.0
+    ));
+    assert!(occupied(
+        &at("egyptian-museum-tahrir", 1929),
+        0.0,
+        28.0,
+        -14.0
+    ));
 }
 
 #[test]

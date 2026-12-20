@@ -1520,3 +1520,123 @@ fn yazd_unesco_core_stays_mud_brick_medina_in_1950_1991_and_2026() {
         }
     }
 }
+
+#[test]
+fn cairo_unesco_core_mosque_density_and_khedivial_downtown_across_eras() {
+    use crate::deep_time::YearsBp;
+    use crate::region::grid::{Field, RegionGrid, RegionSpec};
+    use crate::region::{APRON_SIZE_M, REGION_SIZE_M};
+    use crate::settlement::{KitId, Kits};
+
+    let field = |res: u32, size: f64| {
+        let n = (res * res) as usize;
+        Field::dry(res, size, vec![25.0; n], vec![[0; 4]; n])
+    };
+    let egypt_kit = KitId(51);
+    let modern_kit = KitId(52);
+    let kits = Kits::single().with_families(vec![
+        ("egyptian-mud-brick".into(), egypt_kit),
+        ("metro-dense".into(), modern_kit),
+    ]);
+    let lu = |_: crate::geo::GeoDir| crate::landuse::LandUseSample::default();
+    let tile = TileRect {
+        min_m: [-4000.0, -4000.0],
+        size_m: 8000.0,
+    };
+
+    // Medieval Mamluk Cairo (1526): Historic Cairo districts place dense neighbourhood mosques.
+    let mut mosques = 0usize;
+    let core_1526 = 80usize;
+    for seed in 0..core_1526 as u32 {
+        if worship(Style::Medina, 1526.0, 30.0457, 31.2627, seed)
+            == Some(crate::settlement::architecture::Design::Mosque)
+        {
+            mosques += 1;
+        }
+    }
+    assert!(
+        mosques > core_1526 / 2,
+        "expected dense mosque skyline in Mamluk Cairo, got {mosques}/{core_1526}"
+    );
+
+    // 1950, 1991, and 2026: Historic Cairo stays Style::Medina + egyptian-mud-brick.
+    let core_centre = geo_to_render(latlon_to_geo(30.0457, 31.2627));
+    for year in [1950, 1991, 2026] {
+        let grid = RegionGrid {
+            spec: RegionSpec {
+                inner_res: 65,
+                apron_res: 33,
+                ..RegionSpec::new(core_centre, YearsBp::of_year(year), 1)
+            },
+            inner: field(65, REGION_SIZE_M),
+            apron: field(33, APRON_SIZE_M),
+            boulders: vec![],
+        };
+        let basis = grid.spec.frame().basis();
+        let inputs = SiteInputs {
+            grid: &grid,
+            hydro: None,
+            landuse: &lu,
+            kits: &kits,
+            documented: &[],
+            first_farming: None,
+        };
+        let sites = sites_in(&inputs, &basis, tile);
+        let mut inside = 0usize;
+        for s in sites {
+            let (lat, lon) = geo_to_latlon(render_to_geo(s.centre));
+            if !matches!(s.origin, SiteOrigin::Fabric(_)) {
+                continue;
+            }
+            if super::super::cairo::in_cairo_historic_core(lat, lon) {
+                assert_eq!(s.style, Style::Medina, "year {year} at ({lat}, {lon})");
+                assert_eq!(s.kit, egypt_kit, "year {year} at ({lat}, {lon})");
+                inside += 1;
+            }
+        }
+        assert!(inside > 0, "expected Historic Cairo districts in {year}");
+    }
+
+    // 1929: Khedivial Downtown shifts to Style::Modern + modern kit while Historic Cairo stays Medina.
+    let dt_centre = geo_to_render(latlon_to_geo(30.0460, 31.2480));
+    let grid = RegionGrid {
+        spec: RegionSpec {
+            inner_res: 65,
+            apron_res: 33,
+            ..RegionSpec::new(dt_centre, YearsBp::of_year(1929), 1)
+        },
+        inner: field(65, REGION_SIZE_M),
+        apron: field(33, APRON_SIZE_M),
+        boulders: vec![],
+    };
+    let basis = grid.spec.frame().basis();
+    let inputs = SiteInputs {
+        grid: &grid,
+        hydro: None,
+        landuse: &lu,
+        kits: &kits,
+        documented: &[],
+        first_farming: None,
+    };
+    let sites = sites_in(&inputs, &basis, tile);
+    let mut downtown = 0usize;
+    let mut medina = 0usize;
+    for s in sites {
+        if !matches!(s.origin, SiteOrigin::Fabric(_)) {
+            continue;
+        }
+        let (lat, lon) = geo_to_latlon(render_to_geo(s.centre));
+        if super::super::cairo::in_cairo_khedivial_downtown(lat, lon) {
+            assert_eq!(s.style, Style::Metro, "Downtown at ({lat}, {lon})");
+            assert_eq!(s.kit, modern_kit, "Downtown at ({lat}, {lon})");
+            downtown += 1;
+        } else if super::super::cairo::in_cairo_historic_core(lat, lon) {
+            assert_eq!(s.style, Style::Medina, "Historic core at ({lat}, {lon})");
+            medina += 1;
+        }
+    }
+    assert!(
+        downtown > 0 && medina > 0,
+        "downtown={downtown}, medina={medina}"
+    );
+}
