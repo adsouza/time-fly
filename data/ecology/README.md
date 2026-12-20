@@ -43,7 +43,7 @@ A spot is in a range when any of its boxes holds it.
   `biomes` (the game's `BiomeClass` names), `elevation_m` and shared `regions`. Every
   row that holds a spot adds its animal, in table order, and the seed picks one of
   them. Rows for the same animal (Lion in Africa, Lion in the Maghreb) can sit side by side.
-  Undated areas default to the last 21,000 years. Ostrich and peacock areas need explicit start dates.
+  Undated areas default to the last 21,000 years. Ostrich, emu and peacock areas need explicit start dates.
 - `animals.json`, `cenozoic`: rows are tried in order and the first that holds gives the
   choice of animals (repeat an animal to make it more likely). `except_biomes` excludes
   biomes. Deep-time boxes use the present-day latitude and longitude of the crust under
@@ -95,7 +95,7 @@ The game does not reproduce seasonal migration or every island population.
   around the Moluccas, New Guinea and Cape York. Each also requires suitable forest
   trees. Applying these ranges across the last 21,000 years is a game assumption.
   The sources describe modern distributions.
-- Existing windows are preserved for ostriches and peacocks in `modern`, penguins
+- Existing windows are preserved for ostriches, emus (with Tasmania's extinction around 1865) and peacocks in `modern`, penguins
   and their colonies in `penguin`, the Mauritius dodo in `dodo`, and Gastornis and
   terror birds in `cenozoic`. Chickens follow the dated regional farm herds in
   `livestock.json`. These windows describe the game's coverage. They do not

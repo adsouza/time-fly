@@ -404,6 +404,15 @@
       "areas": [{"lat": [-39, -12], "lon": [113, 154]}]
     },
     {
+      "animals": ["Emu"],
+      "continents": ["Australia"],
+      "biomes": ["MonsoonSavanna", "Steppe", "Mediterranean", "TemperateBroadleaf"],
+      "areas": [
+        {"lat": [-39, -12], "lon": [113, 154], "since": 21000, "note": "mainland Australia"},
+        {"lat": [-44, -40], "lon": [144, 149], "since": 21000, "until_ce": 1865, "note": "Tasmanian emu before its extinction"}
+      ]
+    },
+    {
       "animals": ["Boa"],
       "continents": ["Americas"],
       "biomes": ["TropicalRainforest", "MonsoonSavanna"],

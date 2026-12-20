@@ -541,6 +541,120 @@ pub fn ostrich() -> Model {
     ])
 }
 
+pub fn emu() -> Model {
+    let [
+        mut plumage,
+        mut mantle,
+        mut neck_skin,
+        mut nape,
+        mut thighs,
+        mut legs,
+        mut head_skin,
+        mut crown,
+        mut beak,
+        mut eyes,
+    ] = std::array::from_fn(|_| Builder::default());
+    let v = V::new;
+    oval(&mut plumage, v(-0.06, 0.98, 0.), v(0.48, 0.34, 0.33));
+    oval(&mut plumage, v(0.22, 1.07, 0.), v(0.24, 0.23, 0.24));
+    oval(&mut plumage, v(-0.38, 0.91, 0.), v(0.28, 0.28, 0.28));
+    oval(&mut mantle, v(-0.14, 1.12, 0.), v(0.42, 0.22, 0.28));
+    oval(&mut mantle, v(-0.46, 0.84, 0.), v(0.22, 0.24, 0.24));
+    for i in -2..=2 {
+        let fi = i as f32;
+        let z = fi * 0.088;
+        taper(
+            &mut mantle,
+            v(-0.44, 0.88, z),
+            v(-0.62 + 0.03 * fi.abs(), 0.50 + 0.04 * fi.abs(), z * 1.1),
+            0.095,
+            0.018,
+        );
+    }
+    cenozoic::curve(
+        &mut mantle,
+        &[v(0.24, 1.10, 0.), v(0.35, 1.24, 0.), v(0.39, 1.36, 0.)],
+        0.15,
+        0.086,
+    );
+    let pivot = v(0.45, 1.66, 0.);
+    cenozoic::curve(
+        &mut neck_skin,
+        &[v(0.38, 1.32, 0.), v(0.43, 1.50, 0.), pivot],
+        0.088,
+        0.060,
+    );
+    cenozoic::curve(
+        &mut nape,
+        &[v(0.34, 1.32, 0.), v(0.39, 1.50, 0.), v(0.41, 1.65, 0.)],
+        0.056,
+        0.036,
+    );
+    for d in [-1., 1.] {
+        taper(
+            &mut thighs,
+            v(-0.02, 0.86, 0.165 * d),
+            v(0.04, 0.68, 0.17 * d),
+            0.11,
+            0.070,
+        );
+        let foot = v(0.0, 0.046, 0.165 * d);
+        cenozoic::curve(
+            &mut legs,
+            &[v(0.04, 0.72, 0.17 * d), v(-0.11, 0.44, 0.175 * d), foot],
+            0.066,
+            0.034,
+        );
+        for (len, z_off) in [(0.19, 0.), (0.145, -0.068), (0.145, 0.068)] {
+            taper(&mut legs, foot, foot + v(len, -0.028, z_off), 0.036, 0.012);
+        }
+    }
+    oval(
+        &mut head_skin,
+        pivot + v(0.04, 0.045, 0.),
+        v(0.118, 0.088, 0.082),
+    );
+    oval(
+        &mut crown,
+        pivot + v(0.015, 0.092, 0.),
+        v(0.108, 0.056, 0.076),
+    );
+    taper(
+        &mut crown,
+        pivot + v(-0.01, 0.11, 0.),
+        pivot + v(-0.07, 0.125, 0.),
+        0.042,
+        0.016,
+    );
+    taper(
+        &mut beak,
+        pivot + v(0.115, 0.035, 0.),
+        pivot + v(0.255, 0.012, 0.),
+        0.052,
+        0.014,
+    );
+    for d in [-1., 1.] {
+        oval(
+            &mut eyes,
+            pivot + v(0.082, 0.066, d * 0.072),
+            V::splat(0.024),
+        );
+    }
+    let look = Motion::Head(pivot, Style::Bird);
+    layers([
+        (plumage, [92, 76, 60], Motion::Breathe),
+        (mantle, [58, 47, 38], Motion::Breathe),
+        (neck_skin, [124, 136, 152], Motion::Still),
+        (nape, [44, 38, 34], Motion::Still),
+        (thighs, [72, 59, 47], Motion::Still),
+        (legs, [88, 82, 76], Motion::Still),
+        (head_skin, [124, 136, 152], look),
+        (crown, [44, 38, 34], look),
+        (beak, [48, 46, 48], look),
+        (eyes, DARK, look),
+    ])
+}
+
 pub fn dodo() -> Model {
     let v = V::new;
     let [

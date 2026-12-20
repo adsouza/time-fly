@@ -141,7 +141,7 @@ pub fn load(json: &str) -> Result<Tables, String> {
             if area.since.is_none()
                 && r.animals
                     .iter()
-                    .any(|a| matches!(a, Animal::Ostrich | Animal::Peacock))
+                    .any(|a| matches!(a, Animal::Ostrich | Animal::Emu | Animal::Peacock))
             {
                 return Err(format!("modern[{i}]: missing bird start date"));
             }
@@ -210,7 +210,7 @@ mod tests {
         for r in &RANGES.modern {
             if r.animals
                 .iter()
-                .any(|a| matches!(a, Animal::Ostrich | Animal::Peacock))
+                .any(|a| matches!(a, Animal::Ostrich | Animal::Emu | Animal::Peacock))
             {
                 dated(&r.areas);
             }

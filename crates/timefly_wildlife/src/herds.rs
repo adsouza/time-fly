@@ -18,6 +18,7 @@ fn group(kind: usize) -> Option<(usize, usize, f64)> {
     Some(match *modern::ALL.get(kind.checked_sub(modern::BASE)?)? {
         Llama => (3, 7, 2.8),
         Ostrich => (2, 5, 2.5),
+        Emu => (2, 5, 2.2),
         Zebra => (5, 12, 4.6),
         Elephant => (3, 7, 7.1),
         Giraffe => (2, 5, 5.7),
@@ -66,6 +67,7 @@ fn half_footprint(animal: Option<modern::Animal>) -> (f64, f64) {
         Some(Elephant) => (1.34, 0.76),
         Some(Walrus) => (1.46, 0.57),
         Some(Llama) => (0.47, 0.21),
+        Some(Emu) => (0.70, 0.38),
         Some(Roo) => (0.62, 0.32),
         Some(Zebra | Lion | Giraffe) => (0.77, 0.4),
         _ => (1.21, 0.66),
@@ -265,10 +267,12 @@ mod tests {
         let land = v.land();
         let h = fixture(&land);
         let at = DVec3::Y * 120.;
-        for kind in [Zebra, Elephant, Giraffe, Roo, Penguin, Walrus, Lion, Llama]
-            .map(|s| modern::BASE + s as usize)
-            .into_iter()
-            .chain([cenozoic::BASE + cenozoic::Species::Bison as usize])
+        for kind in [
+            Zebra, Elephant, Giraffe, Roo, Penguin, Walrus, Lion, Llama, Emu,
+        ]
+        .map(|s| modern::BASE + s as usize)
+        .into_iter()
+        .chain([cenozoic::BASE + cenozoic::Species::Bison as usize])
         {
             let (lo, hi, gap) = group(kind).unwrap();
             for seed in 0..16 {

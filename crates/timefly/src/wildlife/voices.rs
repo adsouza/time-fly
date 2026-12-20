@@ -110,6 +110,7 @@ fn living(animal: Animal) -> Option<Voice> {
         Leopard => v(Growl, 1.1).at(-3.),
         SnowLeopard => v(Growl, 1.15).at(-3.),
         Ostrich => Voice::of(Boom),
+        Emu => v(Boom, 1.12).at(-2.),
         Dodo => v(Boom, 1.6).at(-6.),
         Llama => Voice::of(LlamaHum),
         // A colony's din stands for its penguins (colonies.rs).

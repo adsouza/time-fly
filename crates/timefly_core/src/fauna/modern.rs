@@ -39,6 +39,7 @@ pub enum Animal {
     Boa,
     GiantAnteater,
     SnowLeopard,
+    Emu,
 }
 pub const ALL: &[Animal] = &[
     Dragon,
@@ -72,6 +73,7 @@ pub const ALL: &[Animal] = &[
     Boa,
     GiantAnteater,
     SnowLeopard,
+    Emu,
 ];
 
 /// A living animal on land at `age`, or `None`; `seed` rolls the encounter, the pick among the
@@ -253,5 +255,42 @@ mod tests {
         // Barbary lions before the 1920s.
         assert!(has(seen(500., Africa, 34., 3., Mediterranean), Lion));
         assert!(!has(seen(0., Africa, 34., 3., Mediterranean), Lion));
+    }
+
+    #[test]
+    fn emus_roam_mainland_australia_and_historical_tasmania() {
+        for (lat, lon, biome) in [
+            (-27., 142., Steppe),
+            (-18., 135., MonsoonSavanna),
+            (-34., 116., Mediterranean),
+            (-36., 148., TemperateBroadleaf),
+        ] {
+            for age in [0., 21000.] {
+                assert!(
+                    seen(age, Australia, lat, lon, biome).contains(&Emu),
+                    "{age} {lat} {lon} {biome:?}"
+                );
+            }
+            assert!(!seen(21001., Australia, lat, lon, biome).contains(&Emu));
+        }
+        assert!(!seen(0., Australia, -16., 145., TropicalRainforest).contains(&Emu));
+        assert!(!seen(0., Australia, -25., 128., HotDesert).contains(&Emu));
+        assert!(!seen(0., Americas, -27., 142., Steppe).contains(&Emu));
+        assert!(!seen(0., Africa, -27., 142., Steppe).contains(&Emu));
+        assert!(!seen(0., Australia, -42., 172., TemperateBroadleaf).contains(&Emu));
+
+        let cutoff = YearsBp::of_year(1865).0;
+        for age in [21000., 500., cutoff] {
+            assert!(
+                seen(age, Australia, -42., 146.5, TemperateBroadleaf).contains(&Emu),
+                "{age}"
+            );
+        }
+        for age in [YearsBp::of_year(1866).0, 0.] {
+            assert!(
+                !seen(age, Australia, -42., 146.5, TemperateBroadleaf).contains(&Emu),
+                "{age}"
+            );
+        }
     }
 }
