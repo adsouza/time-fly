@@ -347,7 +347,7 @@ fn print_walls() {
 #[test]
 fn every_traced_section_belongs_to_a_wall_in_the_table() {
     let (walls, sections) = traced();
-    assert_eq!(walls.len(), 68);
+    assert_eq!(walls.len(), 70);
     let all = Sections::parse(include_bytes!(
         "../../../../../data/culture/cities/walls.tfl"
     ))
@@ -888,4 +888,36 @@ fn babylon_keeps_inner_and_outer_walls_without_touching_egyptian_babylon() {
     assert!(!traced_standing(300.0, [32.5509, 44.4373], 3000.0).any(|s| s.built == outer_built));
     // Egypt's Babylon must never inherit Iraq's walls.
     assert!(!traced_standing(100.0, [30.0058, 31.2303], 3000.0).any(|s| s.built == inner_built));
+}
+
+#[test]
+fn nineveh_switches_from_citadel_to_sennacherib_stone_walls_until_612_bce() {
+    let standing = |year: i32| {
+        let grid = flat_grid(36.3571, 43.1555, year);
+        let fps = region_footprints(&grid);
+        let fp = fps
+            .iter()
+            .find(|f| matches!(f.name.as_str(), "Nineveh" | "Ninua"))
+            .expect("Nineveh");
+        let city = city_of(fp, f64::from(year)).expect("recorded Nineveh");
+        traced_standing_for(city, f64::from(year))
+            .map(|i| (traced().0[i].id.as_str(), traced().0[i].build))
+    };
+    assert_eq!(standing(-2000), None);
+    for year in [-1500, -850] {
+        assert_eq!(
+            standing(year),
+            Some(("nineveh-citadel", Build::Earth)),
+            "{year}"
+        );
+    }
+    assert_eq!(
+        standing(-650),
+        Some(("nineveh-sennacherib", Build::Masonry))
+    );
+    assert!(
+        traced_standing(-500.0, [36.3571, 43.1555], 3000.0)
+            .next()
+            .is_none()
+    );
 }

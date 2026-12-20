@@ -610,3 +610,21 @@ and Parthian city across both banks of the Euphrates:
   [`world/babylon.rs`](../../crates/timefly_landmarks/src/world/babylon.rs)): Etemenanki Ziggurat
   (1054), Esagila Temple (1055), Ishtar Gate & Processional Way (1056), Southern Palace of
   Nebuchadnezzar II (1057), and Greek Theatre of Babylon (1058).
+
+## Historic Nineveh
+
+Historic Nineveh (Ninua / Kuyunjik, Mosul, Iraq) models the Bronze Age citadel and Neo-Assyrian
+imperial capital along the Khosr River:
+
+- **Settlement history** (`data/culture/cities/histories.json` and `cities.json`): continuous
+  occupation from 2500 BCE to 612 BCE with former name *Ninua*.
+- **City walls** (`walls.json` and `walls.tfl`): Kuyunjik citadel earthwork (`nineveh-citadel`,
+  1800–700 BCE, OSM way `559435626`) and Sennacherib's 12 km limestone-faced wall
+  (`nineveh-sennacherib`, 700–612 BCE, OSM way `202644722`, split at mapped gates and Khosr river
+  crossings).
+- **Waterways** (`canal_sources/nineveh.json`, compiled into `canals.tfc2`): Khosr River
+  (continuous to present) and Sennacherib's eastern defensive moat (700–612 BCE).
+- **Landmarks** (`landmarks.json`, ranks 1059–1062,
+  [`world/nineveh.rs`](../../crates/timefly_landmarks/src/world/nineveh.rs)): Southwest Palace of
+  Sennacherib (1059), North Palace of Ashurbanipal (1060), Nebi Yunus & Ekal Masharti Arsenal
+  (1061), and Nergal Gate (1062).

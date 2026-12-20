@@ -92123,6 +92123,275 @@
           ]
         }
       ]
+    },
+    {
+      "id": "nineveh-sennacherib-palace",
+      "group": "nineveh",
+      "rank": 1059,
+      "name": "Southwest Palace of Sennacherib (Palace Without Rival)",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.357126,
+        43.151412
+      ],
+      "yaw_deg": 25.0,
+      "footprint": {
+        "rect": [
+          220,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nineveh-sennacherib-palace",
+            "phase": "assyrian"
+          },
+          "top_m": 22,
+          "caption": "Sennacherib's Kuyunjik terrace palace with cedar-roofed state halls and lamassu portals",
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6172/",
+            "https://en.wikipedia.org/wiki/Nineveh"
+          ]
+        },
+        {
+          "from": -611,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "nineveh-sennacherib-palace",
+            "phase": "ruin"
+          },
+          "top_m": 8,
+          "caption": "burnt mud-brick tell of the Southwest Palace",
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6172/",
+            "https://en.wikipedia.org/wiki/Nineveh"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nineveh-ashurbanipal-palace",
+      "group": "nineveh",
+      "rank": 1060,
+      "name": "North Palace of Ashurbanipal",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.3615,
+        43.152411
+      ],
+      "yaw_deg": 25.0,
+      "footprint": {
+        "rect": [
+          170,
+          140
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 7
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -645,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nineveh-ashurbanipal-palace",
+            "phase": "assyrian"
+          },
+          "top_m": 20,
+          "caption": "North Palace of Ashurbanipal housing the royal library and lion-hunt reliefs",
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6172/",
+            "https://en.wikipedia.org/wiki/Nineveh"
+          ]
+        },
+        {
+          "from": -611,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "nineveh-ashurbanipal-palace",
+            "phase": "ruin"
+          },
+          "top_m": 6,
+          "caption": "collapsed mound of the North Palace",
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6172/",
+            "https://en.wikipedia.org/wiki/Nineveh"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nineveh-nebi-yunus",
+      "group": "nineveh",
+      "rank": 1061,
+      "name": "Nebi Yunus & Ekal Masharti Arsenal",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.347828,
+        43.159443
+      ],
+      "yaw_deg": 20.0,
+      "footprint": {
+        "rect": [
+          160,
+          130
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 7
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -690,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nineveh-nebi-yunus",
+            "phase": "arsenal"
+          },
+          "top_m": 18,
+          "caption": "Assyrian ekal masharti royal arsenal and review palace on Tell Nebi Yunus",
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6172/",
+            "https://en.wikipedia.org/wiki/Nineveh"
+          ]
+        },
+        {
+          "from": -611,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "nineveh-nebi-yunus",
+            "phase": "ruin"
+          },
+          "top_m": 7,
+          "caption": "ruined arsenal mound south of the Khosr",
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6172/",
+            "https://en.wikipedia.org/wiki/Nineveh"
+          ]
+        },
+        {
+          "from": 1365,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "nineveh-nebi-yunus",
+            "phase": "shrine"
+          },
+          "top_m": 24,
+          "caption": "Mosque of the Prophet Jonah (Nebi Yunus) with fluted conical dome and minaret",
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6172/",
+            "https://en.wikipedia.org/wiki/Nineveh"
+          ]
+        },
+        {
+          "from": 2014,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "nineveh-nebi-yunus",
+            "phase": "modern_ruin"
+          },
+          "top_m": 7,
+          "caption": "damaged mound of Nebi Yunus after the 2014 destruction",
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6172/",
+            "https://en.wikipedia.org/wiki/Nineveh"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nineveh-nergal-gate",
+      "group": "nineveh",
+      "rank": 1062,
+      "name": "Nergal Gate of Nineveh",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        36.371132,
+        43.147728
+      ],
+      "yaw_deg": 330.0,
+      "footprint": {
+        "rect": [
+          56,
+          42
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -700,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "nineveh-nergal-gate",
+            "phase": "assyrian"
+          },
+          "top_m": 16,
+          "caption": "crenellated limestone-faced Assyrian gatehouse with winged-bull portal bastions",
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6172/",
+            "https://en.wikipedia.org/wiki/Nineveh"
+          ]
+        },
+        {
+          "from": -611,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "nineveh-nergal-gate",
+            "phase": "ruin"
+          },
+          "top_m": 4,
+          "caption": "collapsed mud-brick gatehouse piers",
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6172/",
+            "https://en.wikipedia.org/wiki/Nineveh"
+          ]
+        },
+        {
+          "from": 1968,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "nineveh-nergal-gate",
+            "phase": "reconstructed"
+          },
+          "top_m": 14,
+          "caption": "reconstructed Nergal Gate arch and flanking towers",
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6172/",
+            "https://en.wikipedia.org/wiki/Nineveh"
+          ]
+        }
+      ]
     }
   ]
 }

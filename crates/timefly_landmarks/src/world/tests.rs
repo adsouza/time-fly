@@ -69,7 +69,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 904);
+    assert_eq!(tested.len(), 908);
 }
 #[test]
 fn xian_landmarks_evolve_across_their_historical_stages() {
@@ -1305,4 +1305,28 @@ fn babylon_monuments_evolve_across_eras() {
     assert!((top("babylon-southern-palace", 2000) - 13.0).abs() < 1.5);
     assert!(standing_at(e("babylon-greek-theatre"), YearsBp::of_year(-550)).is_none());
     assert!((top("babylon-greek-theatre", -250) - 12.0).abs() < 1.5);
+}
+
+#[test]
+fn nineveh_monuments_evolve_across_eras() {
+    let e = |id: &str| shipped().entries.iter().find(|e| e.id == id).unwrap();
+    let top = |id, year| {
+        at(id, year)
+            .triangles()
+            .flatten()
+            .fold(0.0_f32, |m, p| m.max(p.y))
+    };
+    assert!(standing_at(e("nineveh-sennacherib-palace"), YearsBp::of_year(-680)).is_some());
+    assert!((top("nineveh-sennacherib-palace", -680) - 22.0).abs() < 1.5);
+    assert!((top("nineveh-sennacherib-palace", -500) - 8.0).abs() < 1.5);
+    assert!(standing_at(e("nineveh-ashurbanipal-palace"), YearsBp::of_year(-680)).is_none());
+    assert!((top("nineveh-ashurbanipal-palace", -630) - 20.0).abs() < 1.5);
+    assert!((top("nineveh-ashurbanipal-palace", -500) - 6.0).abs() < 1.5);
+    assert!((top("nineveh-nebi-yunus", -680) - 18.0).abs() < 1.5);
+    assert!((top("nineveh-nebi-yunus", -500) - 7.0).abs() < 1.5);
+    assert!((top("nineveh-nebi-yunus", 1500) - 24.0).abs() < 1.5);
+    assert!((top("nineveh-nebi-yunus", 2020) - 7.0).abs() < 1.5);
+    assert!((top("nineveh-nergal-gate", -680) - 16.0).abs() < 1.5);
+    assert!((top("nineveh-nergal-gate", -500) - 4.0).abs() < 1.5);
+    assert!((top("nineveh-nergal-gate", 1980) - 14.0).abs() < 1.5);
 }

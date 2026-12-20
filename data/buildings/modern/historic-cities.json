@@ -655,5 +655,36 @@
         44.430137
       ]
     ]
+  },
+  {
+    "id": "nineveh-mosul",
+    "name": "Nineveh (Mosul): Sennacherib Palace, Ashurbanipal Palace, Nebi Yunus, Nergal Gate",
+    "center": [
+      36.359,
+      43.155
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Southwest Palace of Sennacherib",
+        36.357126,
+        43.151412
+      ],
+      [
+        "North Palace of Ashurbanipal",
+        36.3615,
+        43.152411
+      ],
+      [
+        "Nebi Yunus & Ekal Masharti Arsenal",
+        36.347828,
+        43.159443
+      ],
+      [
+        "Nergal Gate of Nineveh",
+        36.371132,
+        43.147728
+      ]
+    ]
   }
 ]

@@ -24,6 +24,7 @@ mod konark;
 mod lima;
 mod mexico;
 mod mosques;
+mod nineveh;
 mod parks;
 mod registan;
 mod stations;
@@ -239,6 +240,7 @@ fn fallback(s: &mut Site, id: &str) -> Option<()> {
         .or_else(|| ur::build(s, id))
         .or_else(|| uruk::build(s, id))
         .or_else(|| babylon::build(s, id))
+        .or_else(|| nineveh::build(s, id))
         .or_else(|| city::build(s, id))
 }
 

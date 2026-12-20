@@ -21021,17 +21021,36 @@
         "fitted": 5,
         "wings": 22
       }
+    },
+    "historic-nineveh-mosul": {
+      "first_pack": 3763,
+      "packs": 5,
+      "buildings": 71420,
+      "heights": {
+        "reported": 49,
+        "floors": 20,
+        "ghsl_2018": 71374,
+        "default": 72,
+        "podium": 3,
+        "part_height": 41
+      },
+      "street_fits": {
+        "large": 173,
+        "conflicts": 41,
+        "fitted": 28,
+        "wings": 126
+      }
     }
   },
-  "buildings": 51050270,
-  "records": 51981702,
-  "bytes": 441980931,
+  "buildings": 51121690,
+  "records": 52053261,
+  "bytes": 442597726,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 300940,
-    "conflicts": 111640,
-    "fitted": 84627,
-    "wings": 395741
+    "large": 301113,
+    "conflicts": 111681,
+    "fitted": 84655,
+    "wings": 395867
   }
 }
