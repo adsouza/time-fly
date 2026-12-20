@@ -347,7 +347,7 @@ fn print_walls() {
 #[test]
 fn every_traced_section_belongs_to_a_wall_in_the_table() {
     let (walls, sections) = traced();
-    assert_eq!(walls.len(), 76);
+    assert_eq!(walls.len(), 79);
     let all = Sections::parse(include_bytes!(
         "../../../../../data/culture/cities/walls.tfl"
     ))
@@ -1011,4 +1011,37 @@ fn mari_keeps_its_circular_rampart_until_hammurabi() {
     };
     assert!(built(-2000.0).contains(&Build::Earth));
     assert!(built(-1500.0).is_empty());
+}
+
+#[test]
+fn mycenae_and_nimrud_keep_their_citadel_walls() {
+    let standing = |name: &str, at: [f64; 2], year: i32| {
+        let grid = flat_grid(at[0], at[1], year);
+        let fps = region_footprints(&grid);
+        let fp = fps.iter().find(|f| f.name == name).expect(name);
+        let city = city_of(fp, f64::from(year)).expect(name);
+        traced_standing_for(city, f64::from(year))
+            .map(|i| (traced().0[i].id.as_str(), traced().0[i].build))
+    };
+    assert_eq!(
+        standing("Mycenae", [37.7304, 22.757], -1300),
+        Some(("mycenae-cyclopean", Build::Masonry))
+    );
+    assert_eq!(
+        standing("Nimrud", [36.099, 43.3289], -800),
+        Some(("nimrud-citadel", Build::Masonry))
+    );
+    assert!(
+        traced_standing(-500.0, [36.099, 43.3289], 1500.0)
+            .next()
+            .is_none()
+    );
+}
+
+#[test]
+fn dur_sharrukin_stands_walled_from_sargon_to_the_fall_of_assyria() {
+    let near = |year: f64| traced_standing(year, [36.5036, 43.2338], 1500.0).count();
+    assert_eq!(near(-720.0), 0);
+    assert!(near(-700.0) >= 10);
+    assert_eq!(near(-600.0), 0);
 }
