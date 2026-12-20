@@ -206,13 +206,6 @@ pub(super) fn build(
         "tivoli-flyer" => theme_parks::tivoli_flyer(&mut s),
         "ferrari-world" => theme_parks::ferrari_world(&mut s),
         "lotte-adventure" => theme_parks::lotte_adventure(&mut s),
-        "dowlat-abad-garden" => yazd::dowlat_abad_garden(&mut s),
-        "shesh-badgir-ab-anbar" => yazd::shesh_badgir_ab_anbar(&mut s),
-        "jameh-mosque-yazd" => yazd::jameh_mosque_yazd(&mut s),
-        "amir-chakhmaq-complex" => yazd::amir_chakhmaq_complex(&mut s),
-        "fahadan-badgir-quarter" => yazd::fahadan_badgir_quarter(&mut s),
-        "yazd-towers-of-silence" => yazd::yazd_towers_of_silence(&mut s),
-        "yazd-atash-behram" => yazd::yazd_atash_behram(&mut s),
         id if id.starts_with("crossing-") => crossings::build(&mut s, id, ends)?,
         _ => fallback(&mut s, id)?,
     }
@@ -220,7 +213,9 @@ pub(super) fn build(
 }
 
 fn fallback(s: &mut Site, id: &str) -> Option<()> {
-    suzhou::build(s, id).or_else(|| city::build(s, id))
+    suzhou::build(s, id)
+        .or_else(|| yazd::build(s, id))
+        .or_else(|| city::build(s, id))
 }
 
 fn point(p: Vec2, y: f32) -> Vec3 {

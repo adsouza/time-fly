@@ -6,7 +6,7 @@ use std::io;
 use timefly_core::deep_time::PRESENT_YEAR_CE;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
 use timefly_core::region::frame::FrameBasis;
-use timefly_core::settlement::city::{BuildingUse, building_uses, skyline, water_tower};
+use timefly_core::settlement::city::{BuildingUse, badgir, building_uses, skyline, water_tower};
 use timefly_core::settlement::{Building, OrientedRect};
 
 // TMB2: centre (1e-7 degrees), half axes (dm), clockwise bearing from
@@ -114,6 +114,11 @@ fn building(
     // temples, synagogues, fire/police stations and water towers in their own kits.
     if let Some(kind) = used {
         building_uses::restyle(&mut b, kind, lat, lon);
+    } else if badgir::in_yazd_historic_core(lat, lon) && height_m <= badgir::ROOF_MAX_HEIGHT_M {
+        // Keep Yazd's UNESCO historic core as flat mud-brick houses with rooftop badgirs
+        // even under present-day Overture surveys.
+        b.material = timefly_core::settlement::layout::MATERIAL_MUD_BRICK;
+        b.form = timefly_core::settlement::layout::FORM_HOUSE;
     }
     Some((b, used))
 }
@@ -169,17 +174,24 @@ impl Inputs {
                     .then(|| building_uses::helipad(&b))
                     .flatten();
                 // Rooftop cedar water tanks on tall flat-roofed buildings in cities where they
-                // belong (e.g. NYC / US Northeast).
+                // belong (e.g. NYC / US Northeast), or sculpted mud-brick windcatchers (badgirs)
+                // across Yazd's UNESCO historic core.
                 let tank = if !is_part && used.is_none() {
                     let seed = (row.lat as u32).wrapping_mul(0x9E37_79B9)
                         ^ (row.lon as u32).wrapping_mul(0x85EB_CA6B);
-                    water_tower::rooftop_on(
-                        &b,
-                        f64::from(row.lat) * 1e-7,
-                        f64::from(row.lon) * 1e-7,
-                        f64::from(PRESENT_YEAR_CE),
-                        seed,
-                    )
+                    let lat_deg = f64::from(row.lat) * 1e-7;
+                    let lon_deg = f64::from(row.lon) * 1e-7;
+                    water_tower::rooftop_on(&b, lat_deg, lon_deg, f64::from(PRESENT_YEAR_CE), seed)
+                        .or_else(|| {
+                            badgir::rooftop_on(
+                                &b,
+                                false,
+                                lat_deg,
+                                lon_deg,
+                                f64::from(PRESENT_YEAR_CE),
+                                seed,
+                            )
+                        })
                 } else {
                     None
                 };
@@ -450,6 +462,62 @@ mod tests {
             }
         }
         assert!(nearby > 0, "no downtown Toronto footprints");
+    }
+
+    #[test]
+    fn yazd_unesco_core_keeps_mud_brick_and_rooftop_badgirs_in_modern_surveys() {
+        use timefly_core::settlement::architecture::Design;
+        use timefly_core::settlement::layout::{FORM_HOUSE, MATERIAL_MUD_BRICK};
+        let core_lat = 31.9005;
+        let core_lon = 54.3685;
+        let basis = RegionFrame {
+            center: geo_to_render(latlon_to_geo(core_lat, core_lon)),
+        }
+        .basis();
+        let key = SettlementTileKey::containing(bevy_math::DVec2::ZERO);
+        let core_row = Wing {
+            lat: (core_lat * 1e7) as i32,
+            lon: (core_lon * 1e7) as i32,
+            length: 120,
+            width: 100,
+            height: 65,
+            bearing: 0,
+            base: 0,
+        };
+        let (b, used) = building(&core_row, &basis, key).unwrap();
+        assert!(used.is_none());
+        assert_eq!(b.material, MATERIAL_MUD_BRICK);
+        assert_eq!(b.form, FORM_HOUSE);
+
+        // Outer modern Yazd (Atash Behram area, ~2.2 km SE) stays standard metro.
+        let outer_row = Wing {
+            lat: (31.88114 * 1e7) as i32,
+            lon: (54.37331 * 1e7) as i32,
+            ..core_row
+        };
+        let (outer, _) = building(&outer_row, &basis, key).unwrap();
+        assert_ne!(outer.material, MATERIAL_MUD_BRICK);
+
+        // At least some core houses receive sculpted rooftop badgir attachments.
+        let rows: Vec<_> = (0..40)
+            .map(|i| Wing {
+                lat: core_row.lat + i * 100,
+                lon: core_row.lon + i * 73,
+                ..core_row
+            })
+            .collect();
+        let mut inputs = Inputs::with_modern_test_rows(&[]);
+        std::sync::Arc::get_mut(&mut inputs.modern[0])
+            .unwrap()
+            .modern = Ok(rows).into();
+        let mut badgirs = 0;
+        inputs.step_modern(&basis, key, |_b, _owns, _part, _base, _pad, tank| {
+            if let Some(t) = tank {
+                assert_eq!(t.form, Design::RoofBadgir.form());
+                badgirs += 1;
+            }
+        });
+        assert!(badgirs > 0, "expected rooftop badgirs in Yazd UNESCO core");
     }
 
     mod properties {

@@ -1068,15 +1068,19 @@ fn seat_roof_attachments(
         });
     }
     if let Some(mut tank) = tank {
+        let is_badgir =
+            tank.form == timefly_core::settlement::architecture::Design::RoofBadgir.form();
         tank.height_m = (tank.height_m - host_top_m).max(0.5);
         out.push(PlacedBuilding {
             building: tank,
             ground_m: roof_y - ROOF_TANK_EMBED_M,
-            seed: host.seed ^ 0x7A17_0001,
+            seed: host.seed ^ if is_badgir { 0xBAD9_1201 } else { 0x7A17_0001 },
             kit: host.kit,
-            mesh: crate::meshes::regional_index(
-                timefly_core::settlement::architecture::Design::RoofWaterTower,
-            ),
+            mesh: crate::meshes::regional_index(if is_badgir {
+                timefly_core::settlement::architecture::Design::RoofBadgir
+            } else {
+                timefly_core::settlement::architecture::Design::RoofWaterTower
+            }),
             platform_base_m: None,
             stone_platform: false,
             temperate: host.temperate,
@@ -2001,9 +2005,23 @@ impl TileJob {
                     });
                     return;
                 }
+                let (host_kit, host_style) =
+                    if b.material == timefly_core::settlement::layout::MATERIAL_MUD_BRICK && {
+                        let (lat, lon) = timefly_core::geo::geo_to_latlon(
+                            timefly_core::geo::render_to_geo(basis.local_to_dir(x, z)),
+                        );
+                        timefly_core::settlement::city::badgir::in_yazd_historic_core(lat, lon)
+                    } {
+                        (
+                            source.kits.kits.for_family("near-east-mud-brick"),
+                            Style::Medina,
+                        )
+                    } else {
+                        (kit, Style::Metro)
+                    };
                 let placement = Placement {
-                    kit,
-                    style: Style::Metro,
+                    kit: host_kit,
+                    style: host_style,
                     urban: true,
                     carthage: false,
                     platform_top_m: None,
@@ -2048,7 +2066,10 @@ impl TileJob {
                 ground.insert([a, c, d]);
                 survey.paint_mapped_roof(
                     corners,
-                    source.kits.family(kit).material(placed.building.material),
+                    source
+                        .kits
+                        .family(host_kit)
+                        .material(placed.building.material),
                 );
                 let attachments = seat_roof_attachments(&placed, host_height_m, pad, tank);
                 self.buildings.push(placed);

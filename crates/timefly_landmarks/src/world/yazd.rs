@@ -1,4 +1,4 @@
-//! Historic Yazd monuments and badgirs (ranks 935–941):
+//! Historic Yazd monuments and badgirs (ranks 941–947):
 //! Dowlat Abad Garden's 33.8 m octagonal windcatcher, Shesh Badgir Ab Anbar,
 //! Jameh Mosque of Yazd, Amir Chakhmaq Complex, Fahadan badgir quarter with
 //! Ziya'iyya Madrasa, the Zoroastrian Towers of Silence, and Yazd Atash Behram.
@@ -20,6 +20,20 @@ const CYPRESS: Colour = [44, 78, 42];
 const GARDEN_LAWN: Colour = [82, 118, 62];
 const GOLD_RELIEF: Colour = [196, 158, 68];
 const VENT_DARK: Colour = [34, 28, 22];
+
+pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
+    match id {
+        "dowlat-abad-garden" => dowlat_abad_garden(s),
+        "shesh-badgir-ab-anbar" => shesh_badgir_ab_anbar(s),
+        "jameh-mosque-yazd" => jameh_mosque_yazd(s),
+        "amir-chakhmaq-complex" => amir_chakhmaq_complex(s),
+        "fahadan-badgir-quarter" => fahadan_badgir_quarter(s),
+        "yazd-towers-of-silence" => yazd_towers_of_silence(s),
+        "yazd-atash-behram" => yazd_atash_behram(s),
+        _ => return None,
+    }
+    Some(())
+}
 
 const PAD_Y: f32 = 0.65;
 
