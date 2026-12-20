@@ -1042,6 +1042,17 @@ mod tests {
         assert_eq!(field(1991, 40.976, 28.814, "LTBA").strips.len(), 2);
         assert_eq!(field(2026, 40.976, 28.814, "LTBA").strips.len(), 1);
     }
+
+    #[test]
+    fn delhi_airports_match_safdarjung_and_palam_1991_runways() {
+        assert!(keys(1950, 28.58, 77.21).contains(&"VIDD"));
+        assert!(keys(1991, 28.58, 77.21).contains(&"VIDD"));
+        assert!(keys(1991, 28.71, 77.36).contains(&"VIDX"));
+        let vidp_1991 = field(1991, 28.565, 77.105, "VIDP");
+        assert_eq!(vidp_1991.strips.len(), 2);
+        assert!(vidp_1991.strips.iter().all(|s| s.length > 2500.0));
+        assert!(field(2026, 28.565, 77.105, "VIDP").strips.len() >= 3);
+    }
     #[test]
     fn airports_open_and_close_in_their_years() {
         let denver = |y| keys(y, 39.8, -104.8);

@@ -88935,6 +88935,812 @@
           ]
         }
       ]
+    },
+    {
+      "id": "delhi-qutb-minar",
+      "rank": 1002,
+      "group": "delhi-qutb-minar",
+      "name": "Qutb Minar complex",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        28.5244,
+        77.1855
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          130,
+          110
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 400,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "delhi-qutb-minar",
+            "phase": "pillar"
+          },
+          "caption": "Gupta-era rustless Iron Pillar",
+          "sources": [
+            "https://whc.unesco.org/en/list/233/ (Iron Pillar c. 400 CE)"
+          ]
+        },
+        {
+          "from": 1193,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "delhi-qutb-minar",
+            "phase": "aibak"
+          },
+          "caption": "Quwwat-ul-Islam Mosque and lower Qutb Minar storey",
+          "sources": [
+            "https://whc.unesco.org/en/list/233/ (1193-1199 under Qutb-ud-din Aibak)"
+          ]
+        },
+        {
+          "from": 1220,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "delhi-qutb-minar",
+            "phase": "iltutmish"
+          },
+          "caption": "Three sandstone and marble storeys added by Iltutmish",
+          "sources": [
+            "https://whc.unesco.org/en/list/233/ (c. 1220)"
+          ]
+        },
+        {
+          "from": 1311,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "delhi-qutb-minar",
+            "phase": "alai"
+          },
+          "caption": "Alai Darwaza gateway and unfinished Alai Minar base",
+          "sources": [
+            "https://whc.unesco.org/en/list/233/ (1311 under Alauddin Khilji)"
+          ]
+        },
+        {
+          "from": 1369,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "delhi-qutb-minar",
+            "phase": "final"
+          },
+          "caption": "72.5 m five-storey minaret with Firoz Shah Tughlaq's marble crown",
+          "sources": [
+            "https://whc.unesco.org/en/list/233/ (1369)"
+          ],
+          "top_m": 72.5
+        }
+      ]
+    },
+    {
+      "id": "delhi-tughlaqabad-fort",
+      "rank": 1003,
+      "group": "delhi-tughlaqabad-fort",
+      "name": "Tughlaqabad Fort and Tomb of Ghiyasuddin Tughlaq",
+      "category": "fortress",
+      "anchor": [
+        28.513,
+        77.2606
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          190,
+          260
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1321,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "delhi-tughlaqabad-fort",
+            "phase": "fort"
+          },
+          "caption": "Battered quartzite citadel and bastions",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tughlaqabad_Fort (built 1321)"
+          ]
+        },
+        {
+          "from": 1325,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "delhi-tughlaqabad-fort",
+            "phase": "with_tomb"
+          },
+          "caption": "Fortified causeway and red-sandstone Tomb of Ghiyasuddin Tughlaq",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tughlaqabad_Fort (tomb 1325)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delhi-hauz-khas",
+      "rank": 1004,
+      "group": "delhi-hauz-khas",
+      "name": "Hauz Khas complex",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        28.5535,
+        77.1945
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          130,
+          120
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "delhi-hauz-khas",
+            "phase": "tank"
+          },
+          "caption": "Royal stepped water reservoir (Hauz-i-Alai)",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hauz_Khas_Complex (c. 1300)"
+          ]
+        },
+        {
+          "from": 1354,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "delhi-hauz-khas",
+            "phase": "madrasa"
+          },
+          "caption": "Firoz Shah's stone madrasa, chhatris and tomb",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hauz_Khas_Complex (1354)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delhi-firoz-shah-kotla",
+      "rank": 1005,
+      "group": "delhi-firoz-shah-kotla",
+      "name": "Firoz Shah Kotla",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        28.6353,
+        77.2431
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          160,
+          116
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1354,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "delhi-firoz-shah-kotla"
+          },
+          "caption": "Citadel terrace, Jami Masjid and Ashokan Pillar pavilion",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Feroz_Shah_Kotla (1354)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delhi-purana-qila",
+      "rank": 1006,
+      "group": "delhi-purana-qila",
+      "name": "Purana Qila",
+      "category": "fortress",
+      "anchor": [
+        28.6096,
+        77.2437
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          196,
+          150
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1533,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "delhi-purana-qila",
+            "phase": "walls"
+          },
+          "caption": "Dinpanah / Shergarh ramparts and Bada Darwaza",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Purana_Qila (1533-1540)"
+          ]
+        },
+        {
+          "from": 1541,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "delhi-purana-qila",
+            "phase": "interior"
+          },
+          "caption": "Qila-i-Kuhna Mosque and Sher Mandal octagonal tower",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Purana_Qila (1541)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delhi-lodhi-gardens",
+      "rank": 1007,
+      "group": "delhi-lodhi-gardens",
+      "name": "Lodhi Gardens",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        28.5931,
+        77.2197
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          160,
+          116
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1444,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "delhi-lodhi-gardens",
+            "phase": "sayyid"
+          },
+          "caption": "Octagonal Tomb of Muhammad Shah",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lodi_Gardens (1444)"
+          ]
+        },
+        {
+          "from": 1494,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "delhi-lodhi-gardens",
+            "phase": "complete"
+          },
+          "caption": "Bada Gumbad, mosque and glazed-tile Shisha Gumbad",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lodi_Gardens (1494)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delhi-humayuns-tomb",
+      "rank": 1008,
+      "group": "delhi-humayuns-tomb",
+      "name": "Humayun's Tomb",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        28.5933,
+        77.2507
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          200,
+          200
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1570,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "delhi-humayuns-tomb"
+          },
+          "caption": "Mughal red-sandstone and white-marble double-domed charbagh mausoleum",
+          "sources": [
+            "https://whc.unesco.org/en/list/232/ (1569-1570)"
+          ],
+          "top_m": 47.0
+        }
+      ]
+    },
+    {
+      "id": "delhi-jantar-mantar",
+      "rank": 1009,
+      "group": "delhi-jantar-mantar",
+      "name": "Jantar Mantar, Delhi",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        28.6271,
+        77.2166
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          140,
+          120
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1724,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "delhi-jantar-mantar"
+          },
+          "caption": "Masonry Samrat, Misra, Jai Prakash and Rama Yantra instruments",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jantar_Mantar,_New_Delhi (1724)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delhi-safdarjung-tomb",
+      "rank": 1010,
+      "group": "delhi-safdarjung-tomb",
+      "name": "Safdarjung's Tomb",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        28.5893,
+        77.2106
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          150,
+          150
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1754,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "delhi-safdarjung-tomb"
+          },
+          "caption": "Late Mughal sandstone and marble charbagh mausoleum",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Safdarjung%27s_Tomb (1754)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delhi-gurudwara-bangla-sahib",
+      "rank": 1011,
+      "group": "delhi-gurudwara-bangla-sahib",
+      "name": "Gurudwara Bangla Sahib",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        28.6264,
+        77.2091
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          145,
+          90
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1783,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "delhi-gurudwara-bangla-sahib",
+            "phase": "marble"
+          },
+          "caption": "White marble Sikh shrine and sacred sarovar",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gurudwara_Bangla_Sahib (1783)"
+          ]
+        },
+        {
+          "from": 1947,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "delhi-gurudwara-bangla-sahib",
+            "phase": "gilded"
+          },
+          "caption": "Gilded central and corner domes",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gurudwara_Bangla_Sahib (20th c. gilding)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delhi-rashtrapati-bhavan",
+      "rank": 1012,
+      "group": "delhi-rashtrapati-bhavan",
+      "name": "Rashtrapati Bhavan",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        28.6143,
+        77.1994
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          210,
+          140
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1929,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "delhi-rashtrapati-bhavan"
+          },
+          "caption": "Lutyens' Viceroy's House with sandstone drum and copper dome",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rashtrapati_Bhavan (1929)"
+          ],
+          "top_m": 55.5
+        }
+      ]
+    },
+    {
+      "id": "delhi-parliament-house",
+      "rank": 1013,
+      "group": "delhi-parliament-house",
+      "name": "Parliament House, New Delhi",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        28.6172,
+        77.2081
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          280,
+          180
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1927,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "delhi-parliament-house",
+            "phase": "old"
+          },
+          "caption": "Circular colonnaded Sansad Bhavan",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Old_Parliament_House,_New_Delhi (1927)"
+          ]
+        },
+        {
+          "from": 2023,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "delhi-parliament-house",
+            "phase": "with_new"
+          },
+          "caption": "Old circular Parliament alongside the triangular New Parliament building",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Parliament_House,_New_Delhi (2023)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delhi-india-gate",
+      "rank": 1014,
+      "group": "delhi-india-gate",
+      "name": "India Gate",
+      "category": "monument",
+      "anchor": [
+        28.6129,
+        77.2295
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          160,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1931,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "delhi-india-gate",
+            "phase": "arch"
+          },
+          "caption": "42 m sandstone triumphal arch",
+          "sources": [
+            "https://en.wikipedia.org/wiki/India_Gate (1931)"
+          ],
+          "top_m": 42.2
+        },
+        {
+          "from": 1936,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "delhi-india-gate",
+            "phase": "with_canopy"
+          },
+          "caption": "Triumphal arch and eastern sandstone canopy",
+          "sources": [
+            "https://en.wikipedia.org/wiki/India_Gate (canopy 1936)"
+          ],
+          "top_m": 42.2
+        }
+      ]
+    },
+    {
+      "id": "delhi-connaught-place",
+      "rank": 1015,
+      "group": "delhi-connaught-place",
+      "name": "Connaught Place",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        28.6315,
+        77.2167
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          210,
+          210
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1933,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "delhi-connaught-place"
+          },
+          "caption": "Concentric Georgian white-colonnaded rings around Central Park",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Connaught_Place,_New_Delhi (1933)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delhi-akshardham",
+      "rank": 1016,
+      "group": "delhi-akshardham",
+      "name": "Swaminarayan Akshardham",
+      "category": "temple",
+      "anchor": [
+        28.6127,
+        77.2773
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          160,
+          130
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2005,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "delhi-akshardham"
+          },
+          "caption": "Carved pink sandstone and white marble temple complex",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Swaminarayan_Akshardham_(Delhi) (2005)"
+          ],
+          "top_m": 43.0
+        }
+      ]
+    },
+    {
+      "id": "crossing-old-yamuna",
+      "rank": 1017,
+      "group": "crossing-old-yamuna",
+      "name": "Old Yamuna Iron Bridge",
+      "category": "bridge",
+      "anchor": [
+        28.663,
+        77.2512
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          860,
+          32
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0.0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1866,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-old-yamuna"
+          },
+          "caption": "Double-deck iron through-truss rail and road bridge (Loha Pul)",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Old_Yamuna_Bridge (1866)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crossing-signature-bridge",
+      "rank": 1018,
+      "group": "crossing-signature-bridge",
+      "name": "Signature Bridge",
+      "category": "bridge",
+      "anchor": [
+        28.7055,
+        77.232
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          720,
+          48
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0.0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2018,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-signature-bridge"
+          },
+          "caption": "154 m inclined bow-pylon cable-stayed bridge across the Yamuna",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Signature_Bridge (2018)"
+          ],
+          "top_m": 154.0
+        }
+      ]
     }
   ]
 }

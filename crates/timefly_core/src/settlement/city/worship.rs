@@ -156,6 +156,19 @@ fn asia_pacific_mix(
     regions: &Regions,
     geo: crate::geo::GeoDir,
 ) -> Option<[f64; 3]> {
+    // Delhi corridor: time-varying mix across pre-Sultanate, Sultanate/Mughal,
+    // British Raj, and post-Partition eras.
+    if in_box(lat, lon, [28.3, 28.9], [76.8, 77.6]) {
+        return Some(if year < 1193.0 {
+            [0.0, 0.0, 1.0]
+        } else if year < 1803.0 {
+            [0.0, 0.40, 0.60]
+        } else if year < 1947.0 {
+            [0.04, 0.36, 0.60]
+        } else {
+            [0.04, 0.14, 0.82]
+        });
+    }
     // India & Sri Lanka (excluding Pakistan/Bangladesh handled above), including coasts like
     // Chennai and Mumbai where the inland polygons leave gaps.
     if in_box(lat, lon, [6.0, 35.5], [68.0, 89.0])
@@ -316,6 +329,10 @@ mod tests {
         // Kyoto, Delhi, Chennai & Bali: predominantly temples; Karachi: predominantly mosques.
         assert!(share(35.01, 135.76, 2026.0, Faith::Temple) > 0.80);
         assert!(share(28.61, 77.21, 2026.0, Faith::Temple) > 0.65);
+        assert_eq!(share(28.61, 77.21, 1000.0, Faith::Temple), 1.0);
+        assert!(share(28.61, 77.21, 1400.0, Faith::Mosque) > 0.30);
+        assert_eq!(share(28.61, 77.21, 1400.0, Faith::Church), 0.0);
+        assert!(share(28.61, 77.21, 1850.0, Faith::Mosque) > 0.25);
         assert!(share(13.08, 80.27, 2026.0, Faith::Temple) > 0.65);
         assert!(share(-8.50, 115.26, 2026.0, Faith::Temple) > 0.75);
         assert!(share(24.86, 67.01, 2026.0, Faith::Mosque) > 0.80);

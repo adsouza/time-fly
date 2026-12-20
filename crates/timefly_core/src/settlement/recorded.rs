@@ -562,6 +562,21 @@ mod tests {
         assert_eq!(delhi.people_in(1526.0), Some(90_000.0));
         assert_eq!([delhi.lat_deg, delhi.lon_deg], [28.636, 77.245]);
         assert_eq!(at("Delhi", 1776.0).lat_deg, 28.6515);
+        assert_eq!(at("Delhi", 1375.0).people_in(1375.0), Some(250_000.0));
+        assert_eq!(at("Delhi", 1596.0).people_in(1596.0), Some(80_000.0));
+        let indraprastha = at("Delhi", -250.0);
+        assert_eq!(indraprastha.people_in(-250.0), Some(20_000.0));
+        assert_eq!(
+            [indraprastha.lat_deg, indraprastha.lon_deg],
+            [28.61, 77.244]
+        );
+        let garhgaon = at("Garhgaon", 1662.0);
+        assert!(garhgaon.lon_deg > 94.0);
+        assert!(
+            shipped_cities().iter().all(
+                |c| !((c.lat_deg - 28.4595).abs() < 0.05 && (c.lon_deg - 77.0266).abs() < 0.05)
+            )
+        );
         let mexico = at("Mexico City", 1520.0);
         assert_eq!(mexico.name_in(1520.0), "Tenochtitlan");
         assert_eq!(mexico.name_in(1526.0), "Mexico City");

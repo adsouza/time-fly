@@ -259,6 +259,34 @@ mod tests {
     }
 
     #[test]
+    fn both_course_tables_carry_the_yamuna_east_of_the_red_fort() {
+        use crate::hydrology::today_rivers::{parse_today_rivers, today_rivers_json};
+        let delhi = shipped().iter().find(|r| r.id == "delhi").expect("Delhi");
+        let pts: Vec<(f64, f64)> = delhi.points.iter().map(|&[a, b]| (a, b)).collect();
+        // At Red Fort (28.656, 77.241), the Yamuna centreline lies east (> 77.255 at Red Fort latitude).
+        let (i, t, d) = locate(&pts, (28.656, 77.241));
+        let (p, q) = (pts[i], pts[i + 1]);
+        let foot = (p.0 + t * (q.0 - p.0), p.1 + t * (q.1 - p.1));
+        assert!(foot.1 > 77.242 && d > 500.0, "{foot:?} ({d} m)");
+        let at_fort_lat = pts
+            .iter()
+            .min_by(|a, b| (a.0 - 28.656).abs().total_cmp(&(b.0 - 28.656).abs()))
+            .unwrap();
+        assert!(at_fort_lat.1 > 77.255, "{at_fort_lat:?}");
+        for json in [
+            today_rivers_json(),
+            crate::packed::packed_text!("hydrology/rivers_today.json"),
+        ] {
+            let rivers = parse_today_rivers(json).expect("the table parses");
+            let taking: Vec<_> = rivers
+                .iter()
+                .filter(|r| r.points.windows(pts.len()).any(|w| w == pts.as_slice()))
+                .collect();
+            assert_eq!(taking.len(), 1, "expected 1 Yamuna taking Delhi reach");
+        }
+    }
+
+    #[test]
     fn the_arda_and_maritsa_take_the_surveyed_bends_in_thrace() {
         use crate::hydrology::today_rivers::{parse_today_rivers, today_rivers_json};
         let rivers = parse_today_rivers(today_rivers_json()).unwrap();

@@ -69,7 +69,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 847);
+    assert_eq!(tested.len(), 864);
 }
 #[test]
 fn suzhou_landmarks_evolve_across_their_historical_stages() {
@@ -1082,4 +1082,42 @@ fn lima_landmarks_evolve_accurately_over_time() {
     assert!(standing_at(e("real-felipe-fortress"), YearsBp::of_year(1774)).is_some());
     assert!(standing_at(e("huaca-mateo-salado"), YearsBp::of_year(1100)).is_some());
     assert!(standing_at(e("puente-de-piedra-lima"), YearsBp::of_year(1610)).is_some());
+}
+
+#[test]
+fn delhi_landmarks_and_crossings_evolve_across_eras() {
+    let absent = |id, year| {
+        let e = shipped().entries.iter().find(|e| e.id == id).unwrap();
+        standing_at(e, YearsBp::of_year(year)).is_none()
+    };
+    let top = |id, year| {
+        at(id, year)
+            .triangles()
+            .flatten()
+            .fold(0.0_f32, |m, p| m.max(p.y))
+    };
+
+    // Qutb Minar: Iron Pillar (400), lower storey (1193), 72.5 m crown (1369).
+    assert!(absent("delhi-qutb-minar", 399));
+    assert!(top("delhi-qutb-minar", 400) < 12.0);
+    assert!(top("delhi-qutb-minar", 1193) > 28.0 && top("delhi-qutb-minar", 1193) < 35.0);
+    assert!((top("delhi-qutb-minar", 1369) - 72.5).abs() < 1.0);
+
+    // Humayun's Tomb (1570), Rashtrapati Bhavan (1929), India Gate (1931/1936).
+    assert!(absent("delhi-humayuns-tomb", 1569));
+    assert!(top("delhi-humayuns-tomb", 1570) > 40.0);
+    assert!(absent("delhi-rashtrapati-bhavan", 1928));
+    assert!((top("delhi-rashtrapati-bhavan", 1929) - 55.5).abs() < 1.0);
+    assert!(!occupied(&at("delhi-india-gate", 1931), 62., 12., 0.));
+    assert!(occupied(&at("delhi-india-gate", 1936), 62., 12., 0.));
+
+    // Parliament House: old circular (1927), New Parliament triangle added (2023).
+    assert!(!occupied(&at("delhi-parliament-house", 1927), 88., 10., 0.));
+    assert!(occupied(&at("delhi-parliament-house", 2023), 88., 10., 0.));
+
+    // Yamuna crossings: Old Yamuna Iron Bridge (1866), Signature Bridge (2018).
+    assert!(absent("crossing-old-yamuna", 1865));
+    assert!(top("crossing-old-yamuna", 1866) > 20.0);
+    assert!(absent("crossing-signature-bridge", 2017));
+    assert!((top("crossing-signature-bridge", 2018) - 154.0).abs() < 2.0);
 }

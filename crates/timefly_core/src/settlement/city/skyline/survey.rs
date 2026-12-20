@@ -425,4 +425,14 @@ mod tests {
         assert!(claims(cbrt, YearsBp::of_year(2025), 0.));
         assert!(claims(cbrt, YearsBp::of_year(2026), 0.));
     }
+
+    #[test]
+    fn delhi_towers_appear_by_completion_year() {
+        let civic = geo_to_render(latlon_to_geo(28.6426, 77.2268));
+        let supernova = geo_to_render(latlon_to_geo(28.5458, 77.3198));
+        assert!(!claims(civic, YearsBp::of_year(1991), 0.));
+        assert!(claims(civic, YearsBp::of_year(2015), 0.));
+        assert!(!claims(supernova, YearsBp::of_year(2020), 0.));
+        assert!(claims(supernova, YearsBp::of_year(2025), 0.));
+    }
 }

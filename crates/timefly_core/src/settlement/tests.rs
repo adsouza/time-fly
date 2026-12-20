@@ -6037,3 +6037,14 @@ fn lima_uses_pre_colonial_style_at_1526_and_colonial_stone_by_1600() {
         "mediterranean-stone"
     );
 }
+
+#[test]
+fn lutyens_new_delhi_is_modern_while_shahjahanabad_stays_medina() {
+    let style = |lat: f64, lon: f64, year: f64| {
+        styles::style_at(latlon_to_geo(lat, lon), YearsBp::of_date(year), Tier::Town)
+    };
+    assert_eq!(style(28.614, 77.210, 1929.0), Style::Modern);
+    assert_eq!(style(28.614, 77.210, 1950.0), Style::Modern);
+    assert_eq!(style(28.655, 77.235, 1929.0), Style::Medina);
+    assert_eq!(style(28.655, 77.235, 1950.0), Style::Medina);
+}

@@ -325,7 +325,7 @@ fn print_walls() {
 #[test]
 fn every_traced_section_belongs_to_a_wall_in_the_table() {
     let (walls, sections) = traced();
-    assert_eq!(walls.len(), 53);
+    assert_eq!(walls.len(), 57);
     let all = Sections::parse(include_bytes!(
         "../../../../../data/culture/cities/walls.tfl"
     ))
@@ -715,4 +715,19 @@ fn damascus_keeps_traced_stone_walls_from_roman_antiquity_to_present() {
     );
     let (_, walled_filled) = walled_shares("Damascus", 33.511612, 36.309102, 1526);
     assert!(walled_filled > 0.7, "{walled_filled}");
+}
+
+#[test]
+fn delhi_walls_follow_their_seven_city_eras() {
+    let has = |year: f64, lat: f64, lon: f64, built: i32| {
+        traced_standing(year, [lat, lon], 3000.0).any(|s| s.built == CalendarYear(built))
+    };
+    assert!(has(1200.0, 28.524, 77.181, 1052));
+    assert!(!has(1350.0, 28.524, 77.181, 1052));
+    assert!(has(1325.0, 28.513, 77.261, 1321));
+    assert!(has(2026.0, 28.513, 77.261, 1321));
+    assert!(has(1540.0, 28.6096, 77.2437, 1533));
+    assert!(has(2026.0, 28.6096, 77.2437, 1533));
+    assert!(has(1776.0, 28.6515, 77.2304, 1650));
+    assert!(!has(1900.0, 28.6515, 77.2304, 1650));
 }

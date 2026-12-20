@@ -494,7 +494,9 @@ pub(super) fn modern(id: &str) -> Option<Plan> {
 #[rustfmt::skip]
 fn modern_added(id: &str) -> Option<Plan> {
     Some(match id {
+        "arun-jaitley-stadium" => Plan(Cricket, Sides, 2.0, [18, 26, 20, 28], Blue, Concrete),
         "estadio-nacional-del-peru" => Plan(Track, Ring, 3.0, [28, 34, 28, 34], Red, Louvers),
+        "jawaharlal-nehru-stadium-delhi" => Plan(Track, Ring, 2.1, [26, 34, 26, 34], Blue, Truss),
         _ => return None,
     })
 }

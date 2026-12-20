@@ -725,6 +725,20 @@ pub const PLACE_STYLES: &[PlaceStyle] = &[
         [196.0, 1453.0],
         Style::Castrum,
     ),
+    (
+        "Shahjahanabad",
+        [28.641, 28.670],
+        [77.215, 77.250],
+        [1648.0, 1960.0],
+        Style::Medina,
+    ),
+    (
+        "Lutyens' New Delhi",
+        [28.580, 28.640],
+        [77.180, 77.255],
+        [1911.0, 1960.0],
+        Style::Modern,
+    ),
 ];
 
 /// The [`PLACE_STYLES`] style holding `(lat, lon)` in calendar `year`, if any.
