@@ -7,6 +7,7 @@ use crate::prelude::*;
 use std::f32::consts::{PI, TAU};
 mod angkor;
 mod architecture;
+mod cairo;
 mod campuses;
 mod churches;
 mod city;
@@ -215,6 +216,7 @@ pub(super) fn build(
 fn fallback(s: &mut Site, id: &str) -> Option<()> {
     suzhou::build(s, id)
         .or_else(|| yazd::build(s, id))
+        .or_else(|| cairo::build(s, id))
         .or_else(|| city::build(s, id))
 }
 

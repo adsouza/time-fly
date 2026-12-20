@@ -1,0 +1,113 @@
+{
+"canal": {
+  "id": "cairo-canals",
+  "name": "Khalij al-Misri and Historic Cairo Ponds",
+  "reaches": [
+    {
+      "id": "cairo-khalij-south",
+      "name": "Khalij al-Misri (southern reach)",
+      "width_m": 18.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": 100,
+          "state": "water",
+          "caption": "ancient Red Sea canal course along the western flank of Fustat and al-Qahira",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Al-Khalig (canal re-excavated by Trajan c. 100 CE and Amir ibn al-As in 641 CE, running north from Fumm al-Khalig along what is now Port Said Street)"
+          ]
+        },
+        {
+          "from": 1897,
+          "state": "gone",
+          "caption": "filled in 1897 CE to become Port Said Street",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Al-Khalig (canal filled in 1897 for public health and Cairo's tramway)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cairo-khalij-north",
+      "name": "Khalij al-Misri (northern reach)",
+      "width_m": 18.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": 100,
+          "state": "water",
+          "caption": "canal channel flanking Fatimid al-Qahira's western wall north toward the delta",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Al-Khalig"
+          ]
+        },
+        {
+          "from": 1897,
+          "state": "gone",
+          "caption": "filled in 1897 CE to become Port Said Street",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Al-Khalig"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cairo-birkat-al-fil",
+      "name": "Birkat al-Fil (Elephant Pond)",
+      "width_m": 110.0,
+      "depth_m": 1.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 970,
+          "state": "water",
+          "caption": "historic flood-fed pond ringed by Mamluk and Ottoman palaces",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Birkat_al-Fil"
+          ]
+        },
+        {
+          "from": 1825,
+          "state": "gone",
+          "caption": "drained and built over during Muhammad Ali's reforms",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Birkat_al-Fil"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cairo-birkat-al-azbakiyya",
+      "name": "Birkat al-Azbakiyya",
+      "width_m": 140.0,
+      "depth_m": 1.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1476,
+          "state": "water",
+          "caption": "seasonal Mamluk and Ottoman lake west of the Khalij al-Misri",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Azbakeya"
+          ]
+        },
+        {
+          "from": 1869,
+          "state": "gone",
+          "caption": "drained for Khedive Ismail's Azbakiyya Gardens and Opera Square",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Azbakeya"
+          ]
+        }
+      ]
+    }
+  ]
+},
+"courses": [
+["cairo-khalij-south",[[30017000,31229800],[30024200,31236800],[30031500,31242500],[30038000,31248800],[30042200,31252800]]],
+["cairo-khalij-north",[[30042200,31252800],[30049800,31255500],[30056800,31260200],[30062500,31264500],[30068000,31268500]]],
+["cairo-birkat-al-fil",[[30033800,31249800],[30036500,31252200]]],
+["cairo-birkat-al-azbakiyya",[[30051000,31246200],[30053200,31248500]]]
+]}

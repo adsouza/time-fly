@@ -82792,6 +82792,538 @@
           ]
         }
       ]
+    },
+    {
+      "id": "cairo-citadel",
+      "rank": 948,
+      "group": "cairo-citadel",
+      "name": "Citadel of Saladin and Mosque of Muhammad Ali",
+      "category": "fortress",
+      "anchor": [
+        30.0287,
+        31.2599
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          240,
+          220
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1176,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cairo-citadel",
+            "phase": "ayyubid"
+          },
+          "caption": "Saladin raises limestone ramparts atop the Muqattam spur",
+          "top_m": 27,
+          "sources": [
+            "https://whc.unesco.org/en/list/89/",
+            "https://en.wikipedia.org/wiki/Cairo_Citadel"
+          ]
+        },
+        {
+          "from": 1318,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cairo-citadel",
+            "phase": "mamluk"
+          },
+          "caption": "The Mamluk Mosque of al-Nasir Muhammad crowns the upper court",
+          "top_m": 51,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Al-Nasir_Muhammad_Mosque"
+          ]
+        },
+        {
+          "from": 1848,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cairo-citadel"
+          },
+          "caption": "The Mosque of Muhammad Ali lifts its great dome and twin pencil minarets over Cairo",
+          "top_m": 95,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mosque_of_Muhammad_Ali"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sultan-hassan-rifai",
+      "rank": 949,
+      "group": "sultan-hassan-rifai",
+      "name": "Mosque-Madrasa of Sultan Hassan and Al-Rifa’i",
+      "category": "mosque",
+      "anchor": [
+        30.0321,
+        31.2564
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          210,
+          150
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1356,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sultan-hassan-rifai",
+            "phase": "hassan"
+          },
+          "caption": "Sultan Hassan’s monumental four-iwan madrasa rises in Giza limestone",
+          "top_m": 82,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mosque-Madrasa_of_Sultan_Hassan"
+          ]
+        },
+        {
+          "from": 1912,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sultan-hassan-rifai"
+          },
+          "caption": "The Al-Rifa’i Mosque completes the royal pair across the street",
+          "top_m": 82,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Al-Rifa%27i_Mosque"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "al-azhar-mosque",
+      "rank": 950,
+      "group": "al-azhar-mosque",
+      "name": "Al-Azhar Mosque",
+      "category": "mosque",
+      "anchor": [
+        30.0457,
+        31.2627
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          115,
+          105
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 972,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "al-azhar-mosque",
+            "phase": "fatimid"
+          },
+          "caption": "The Fatimid congregational mosque anchors the new city of al-Qahira",
+          "top_m": 22,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Al-Azhar_Mosque"
+          ]
+        },
+        {
+          "from": 1510,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "al-azhar-mosque"
+          },
+          "caption": "Mamluk minarets including al-Ghuri’s double-finial tower crown the court",
+          "top_m": 53,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Al-Azhar_Mosque"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qalawun-bayn-al-qasrayn",
+      "rank": 951,
+      "group": "qalawun-bayn-al-qasrayn",
+      "name": "Qalawun Complex and Bayn al-Qasrayn",
+      "category": "mosque",
+      "anchor": [
+        30.0496,
+        31.261
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          130,
+          100
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1285,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "qalawun-bayn-al-qasrayn",
+            "phase": "qalawun"
+          },
+          "caption": "Sultan Qalawun’s domed mausoleum and ablaq facade line al-Muizz Street",
+          "top_m": 56,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Qalawun_complex"
+          ]
+        },
+        {
+          "from": 1386,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "qalawun-bayn-al-qasrayn"
+          },
+          "caption": "The madrasas of al-Nasir Muhammad and Sultan Barquq form the royal streetscape",
+          "top_m": 56,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Al-Muizz_Street"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bab-al-futuh-al-hakim",
+      "rank": 952,
+      "group": "bab-al-futuh-al-hakim",
+      "name": "Al-Hakim Mosque and Bab al-Futuh",
+      "category": "gate",
+      "anchor": [
+        30.0545,
+        31.2637
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          140,
+          120
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1013,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bab-al-futuh-al-hakim",
+            "phase": "hakim"
+          },
+          "caption": "Al-Hakim’s broad courtyard mosque raises its battered bastion minarets",
+          "top_m": 40,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Al-Hakim_Mosque"
+          ]
+        },
+        {
+          "from": 1087,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bab-al-futuh-al-hakim"
+          },
+          "caption": "Badr al-Jamali builds the cut-stone twin towers of Bab al-Futuh",
+          "top_m": 40,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bab_al-Futuh"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bab-zuwayla-muayyad",
+      "rank": 953,
+      "group": "bab-zuwayla-muayyad",
+      "name": "Bab Zuwayla and Al-Mu’ayyad Mosque",
+      "category": "gate",
+      "anchor": [
+        30.0428,
+        31.2578
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          100,
+          90
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1092,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bab-zuwayla-muayyad",
+            "phase": "fatimid"
+          },
+          "caption": "Fatimid rounded stone towers guard the southern gate of al-Qahira",
+          "top_m": 24,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bab_Zuwayla"
+          ]
+        },
+        {
+          "from": 1420,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bab-zuwayla-muayyad"
+          },
+          "caption": "Twin Mamluk minarets of Al-Mu’ayyad rise straight from the gate towers",
+          "top_m": 67,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bab_Zuwayla",
+            "https://en.wikipedia.org/wiki/Mosque_of_Sultan_al-Mu%27ayyad"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mosque-of-amr-fustat",
+      "rank": 954,
+      "group": "mosque-of-amr-fustat",
+      "name": "Mosque of Amr ibn al-As",
+      "category": "mosque",
+      "anchor": [
+        30.0101,
+        31.2331
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          130,
+          125
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 642,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mosque-of-amr-fustat",
+            "phase": "early"
+          },
+          "caption": "The first mosque in Egypt and Africa anchors early Fustat",
+          "top_m": 7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mosque_of_Amr_ibn_al-As"
+          ]
+        },
+        {
+          "from": 827,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mosque-of-amr-fustat"
+          },
+          "caption": "Abbasid expansion doubles the colonnaded courtyard and adds corner minarets",
+          "top_m": 35,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mosque_of_Amr_ibn_al-As"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "babylon-fortress-old-cairo",
+      "rank": 955,
+      "group": "babylon-fortress-old-cairo",
+      "name": "Babylon Fortress and Hanging Church",
+      "category": "fortress",
+      "anchor": [
+        30.0054,
+        31.2302
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          140,
+          110
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 100,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-fortress-old-cairo",
+            "phase": "roman"
+          },
+          "caption": "Roman brick-and-limestone walls and round water-gate towers guard the Nile",
+          "top_m": 17,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Babylon_Fortress"
+          ]
+        },
+        {
+          "from": 690,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "babylon-fortress-old-cairo"
+          },
+          "caption": "The Coptic Hanging Church and St. George rotunda rise above the Roman towers",
+          "top_m": 37,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hanging_Church"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cairo-northern-cemetery-qaytbay",
+      "rank": 956,
+      "group": "cairo-northern-cemetery-qaytbay",
+      "name": "Northern Cemetery (Faraj ibn Barquq and Qaytbay)",
+      "category": "mosque",
+      "anchor": [
+        30.044,
+        31.2749
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          180,
+          150
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1411,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cairo-northern-cemetery-qaytbay",
+            "phase": "barquq"
+          },
+          "caption": "Twin ribbed stone domes of Faraj ibn Barquq rise in the desert necropolis",
+          "top_m": 48,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Khanqah-Mausoleum_of_Sultan_Faraj_ibn_Barquq"
+          ]
+        },
+        {
+          "from": 1474,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cairo-northern-cemetery-qaytbay"
+          },
+          "caption": "Sultan Qaytbay adds his intricately carved stone dome and minaret",
+          "top_m": 48,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Funerary_complex_of_Sultan_Qaytbay"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "egyptian-museum-tahrir",
+      "rank": 957,
+      "group": "egyptian-museum-tahrir",
+      "name": "Egyptian Museum at Tahrir",
+      "category": "museum",
+      "anchor": [
+        30.0478,
+        31.2336
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          160,
+          135
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1902,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "egyptian-museum-tahrir"
+          },
+          "caption": "A terracotta-pink neoclassical palace and domed rotunda open on Tahrir Square",
+          "top_m": 37,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Egyptian_Museum"
+          ]
+        }
+      ]
     }
   ]
 }

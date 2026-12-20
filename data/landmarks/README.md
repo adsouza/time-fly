@@ -433,3 +433,30 @@ finishes:
   Yazd (943: Kakuyid, Muzaffarid dome, and 52 m twin Safavid minarets), Amir Chakhmaq Complex
   (944), Fahadan Quarter & Ziya’iyya Madrasa (945), the twin Zoroastrian Towers of Silence (946),
   and Yazd Atash Behram (947).
+
+## Historic Cairo
+
+Historic Cairo's multi-era model closes the Roman/Byzantine gap between Memphis and Fustat,
+replaces the generic procedural stone ring with traced Fatimid and Ayyubid ashlar walls, restores
+the Khalij al-Misri canal and historic ponds, preserves UNESCO Historic Cairo under modern surveys,
+and adds ten triplanar-PBR landmarks (ranks 948–957,
+[`world/cairo.rs`](../../crates/timefly_landmarks/src/world/cairo.rs)):
+
+- **Settlement history** (`data/culture/cities/histories.json` and `cities.json`): models Memphis's
+  decline through 400 CE, adds Roman/Byzantine **Babylon** (30 BCE–641 CE, Old Cairo), bridges
+  Fustat (641–970 CE), and names Cairo's Fatimid/Mamluk phase *al-Qahira* until 1517 CE.
+- **City walls** (`data/culture/cities/walls.json` and `walls.tfl`): sequential cut-stone circuits
+  with gate openings — Badr al-Jamali's Fatimid enclosure (`cairo-fatimid`, 1087–1176 CE) and
+  Saladin's expanded Ayyubid ramparts (`cairo-ayyubid`, 1176–1870 CE).
+- **Canal and ponds** (`canal_sources/cairo.json`, compiled into `canals.tfc2`): the painted
+  **Khalij al-Misri** (100–1897 CE), **Birkat al-Fil** (970–1825 CE), and **Birkat al-Azbakiyya**
+  (1476–1869 CE).
+- **Urban fabric** (`crates/timefly_core/src/settlement/city/cairo.rs`): dense neighbourhood mosque
+  skyline (`CAIRO_MOSQUE_SHARE = 0.62`) from 970 CE onward, Khedivial Downtown transition to
+  `Style::Modern` from 1870 CE, and UNESCO Historic Cairo core preservation (1950, 1991, and 2026
+  including Present-day Overture surveys).
+- **Landmarks** (`landmarks.json`, ranks 948–957): Citadel of Saladin & Mosque of Muhammad Ali
+  (948), Mosque-Madrasa of Sultan Hassan & Al-Rifa’i (949), Al-Azhar Mosque (950), Qalawun Complex
+  & Bayn al-Qasrayn (951), Bab al-Futuh & Al-Hakim Mosque (952), Bab Zuwayla & Al-Mu’ayyad Mosque
+  (953), Mosque of Amr ibn al-As (954), Babylon Fortress & Hanging Church (955), Northern Cemetery
+  (Faraj ibn Barquq & Sultan Qaytbay, 956), and the Egyptian Museum at Tahrir (957).

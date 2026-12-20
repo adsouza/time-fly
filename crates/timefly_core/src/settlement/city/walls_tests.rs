@@ -325,7 +325,7 @@ fn print_walls() {
 #[test]
 fn every_traced_section_belongs_to_a_wall_in_the_table() {
     let (walls, sections) = traced();
-    assert_eq!(walls.len(), 43);
+    assert_eq!(walls.len(), 45);
     let all = Sections::parse(include_bytes!(
         "../../../../../data/culture/cities/walls.tfl"
     ))
@@ -492,19 +492,20 @@ fn alexandrias_medieval_wall_stays_with_the_old_city() {
 }
 
 #[test]
-fn cairo_walls_in_stone_and_baghdad_in_mud_brick() {
+fn damascus_walls_in_stone_and_baghdad_in_mud_brick() {
     let build = |lat, lon| {
         walls(&flat_grid(lat, lon, 1500))
             .into_iter()
             .map(|w| (w.name, w.build))
             .collect::<Vec<_>>()
     };
-    let cairo = build(30.05, 31.25);
+    // Untraced STONE_MEDINA procedural stone wall check (Cairo uses traced ashlar walls).
+    let damascus = build(33.51, 36.31);
     assert!(
-        cairo
+        damascus
             .iter()
-            .any(|(n, b)| n == "Cairo" && *b == Build::Masonry),
-        "{cairo:?}"
+            .any(|(n, b)| n == "Damascus" && *b == Build::Masonry),
+        "{damascus:?}"
     );
     let baghdad = build(33.34, 44.4);
     assert!(
@@ -603,4 +604,33 @@ fn yazd_switches_from_kakuyid_to_muzaffarid_wall_and_opens_after_1935() {
 
     let (muzaffarid_in, _) = walled_shares("Yazd", 31.9005, 54.3685, 1526);
     assert!(muzaffarid_in > 0.85, "{muzaffarid_in}");
+}
+
+#[test]
+fn cairo_switches_from_fatimid_to_ayyubid_stone_walls_and_opens_after_1870() {
+    let standing = |year: i32| {
+        let grid = flat_grid(30.0494, 31.2602, year);
+        let fps = region_footprints(&grid);
+        let fp = fps
+            .iter()
+            .find(|f| f.name == "Cairo" || f.name == "al-Qahira")
+            .expect("Cairo");
+        let city = city_of(fp, f64::from(year)).expect("recorded Cairo");
+        traced_standing_for(city, f64::from(year))
+            .map(|i| (traced().0[i].id.as_str(), traced().0[i].build))
+    };
+    assert_eq!(standing(1000), None);
+    assert_eq!(standing(1120), Some(("cairo-fatimid", Build::Masonry)));
+    assert_eq!(standing(1526), Some(("cairo-ayyubid", Build::Masonry)));
+    assert_eq!(standing(1857), Some(("cairo-ayyubid", Build::Masonry)));
+    assert_eq!(standing(1929), None);
+    assert!(
+        traced_standing(2026.0, [30.0494, 31.2602], 2000.0)
+            .next()
+            .is_none()
+    );
+
+    let (ayyubid_in, walled_filled) = walled_shares("Cairo", 30.0494, 31.2602, 1526);
+    assert!(ayyubid_in > 0.35, "{ayyubid_in}");
+    assert!(walled_filled > 0.9, "{walled_filled}");
 }

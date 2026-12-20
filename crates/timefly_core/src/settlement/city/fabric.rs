@@ -710,9 +710,17 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
                 crate::settlement::architecture::brownstone_share(lat, lon, year) > 0.0;
             let yazd_core = matches!(fp.style, Style::Modern | Style::Metro)
                 && super::badgir::in_yazd_historic_core(lat, lon);
-            let (style, main, lanes) = if yazd_core {
+            let cairo_core = matches!(fp.style, Style::Modern | Style::Metro)
+                && super::cairo::in_cairo_historic_core(lat, lon);
+            let cairo_khedivial = fp.style == Style::Medina
+                && year >= super::cairo::KHEDIVIAL_DOWNTOWN_FROM_CE
+                && super::cairo::in_cairo_khedivial_downtown(lat, lon);
+            let (style, main, lanes) = if yazd_core || cairo_core {
                 let (main, lanes) = surfaces(Style::Medina, year);
                 (Style::Medina, main, lanes)
+            } else if cairo_khedivial {
+                let (main, lanes) = surfaces(Style::Metro, year);
+                (Style::Metro, main, lanes)
             } else if !has_brownstones && district.suburban(fp.style, year, u.hypot(v)) {
                 (Style::Metro, Surface::Garden, Surface::Garden)
             } else {
@@ -753,6 +761,10 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
             };
             let family = if yazd_core {
                 "near-east-mud-brick"
+            } else if cairo_core {
+                "egyptian-mud-brick"
+            } else if cairo_khedivial {
+                DENSE_FAMILY
             } else {
                 match crate::settlement::coverage::family_at(
                     render_to_geo(centre),
@@ -807,6 +819,13 @@ pub fn hospital(style: Style, year: f64, seed: u32) -> Option<Design> {
 /// The place of worship a district of `style` in `year` at `(lat, lon)` gives a block to, if any
 /// ([`WORSHIP_SHARE`]).
 pub fn worship(style: Style, year: f64, lat: f64, lon: f64, seed: u32) -> Option<Design> {
+    if super::cairo::in_cairo_historic_core(lat, lon)
+        && year >= super::cairo::THOUSAND_MINARETS_FROM_CE
+        && matches!(style, Style::Medina | Style::Modern | Style::Metro)
+    {
+        return (seed_unit_at(seed, STREAM_WORSHIP, 0) < super::cairo::CAIRO_MOSQUE_SHARE)
+            .then_some(Design::Mosque);
+    }
     (matches!(
         style,
         Style::Modern | Style::Metro | Style::Grid | Style::Colonial | Style::Medina

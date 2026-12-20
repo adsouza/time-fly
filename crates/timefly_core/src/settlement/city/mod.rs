@@ -11,6 +11,7 @@
 
 pub mod badgir;
 pub mod building_uses;
+pub mod cairo;
 pub mod civic;
 pub mod fabric;
 pub mod footprint;
