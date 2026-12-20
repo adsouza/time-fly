@@ -678,14 +678,17 @@ def _uncovered(row, exclusions):
 
 def _curated_buildings():
     """Mapped outlines whose first vertex can lie outside their landmark base."""
-    ways = {
-        198_757_929: "oriental-pearl-tower",
-        198_757_933: "shanghai-convention-center",
-        198_757_934: "aurora-plaza",
-        198_552_980: "space-needle",
-        200_160_737: "carthage-baths",
-    }
-    return _encode({str(_token("w", way)): name for way, name in ways.items()}) + b"\n"
+    entries = (
+        ("w", 198_757_929, "oriental-pearl-tower"),
+        ("w", 198_757_933, "shanghai-convention-center"),
+        ("w", 198_757_934, "aurora-plaza"),
+        ("w", 198_552_980, "space-needle"),
+        ("w", 200_160_737, "carthage-baths"),
+        # Chapel of St Thomas on the Bridge lies east of Old London Bridge's 28 m footprint.
+        ("w", 198_639_963, "crossing-old-london"),
+        ("n", 2_093_040_848, "crossing-old-london"),
+    )
+    return _encode({str(_token(kind, oid)): name for kind, oid, name in entries}) + b"\n"
 
 
 @traced

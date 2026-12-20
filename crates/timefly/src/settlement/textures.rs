@@ -1,23 +1,12 @@
-//! The kit textures as GPU arrays. The texels themselves are made in
-//! [`timefly_settlement::textures`]; this packs them into the two texture arrays the settlement
-//! material samples.
+//! The kit textures as GPU arrays (re-exported from [`crate::textures`] so settlements and
+//! landmarks share one GPU copy). The texels themselves are made in
+//! [`timefly_settlement::textures`].
 
-use bevy::image::Image;
-use bevy::render::render_resource::TextureFormat;
-
+pub use crate::textures::{
+    KIT_COLOUR_TEXTURES, KIT_NORMAL_TEXTURES, add_kit_textures, ensure_kit_textures,
+    kit_texture_arrays,
+};
 pub use timefly_settlement::textures::*;
-
-use crate::textures::texture_array;
-
-/// The kit textures' two arrays: colour (`Rgba8UnormSrgb`) and normal-and-roughness
-/// (`Rgba8Unorm`), one layer per surface in [`Surface::ALL`] order, each with a full mip chain.
-pub fn kit_texture_arrays() -> (Image, Image) {
-    let [colour, normal] = kit_texture_layers();
-    (
-        texture_array(&colour, TextureFormat::Rgba8UnormSrgb),
-        texture_array(&normal, TextureFormat::Rgba8Unorm),
-    )
-}
 
 #[cfg(test)]
 mod tests {
