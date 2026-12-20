@@ -336,6 +336,7 @@ mod tests {
                 .collect(),
             samples: vec![None; n + 1],
             grade: vec![0.; n + 1],
+            connected_wet_end: false,
         }
     }
     #[test]

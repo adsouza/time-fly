@@ -992,7 +992,9 @@ fn next_station_s(
 /// Whether a bridge's run ends at `panel`: at the strip's last panel, off an elevated station,
 /// or where a wet panel's water is not the profile's.
 fn span_ends(plan: &StripPlan, profile: &bridge::Profile, st: &Station, panel: &Panel) -> bool {
-    panel.index == plan.panels || !st.elevated || (panel.wet && !profile.wet(panel.index))
+    (panel.index == plan.panels && !(panel.wet && profile.connected_wet_end))
+        || !st.elevated
+        || (panel.wet && !profile.wet(panel.index))
 }
 
 /// Whether a pier stands under `panel`: where support begins, every fifth panel and at each
