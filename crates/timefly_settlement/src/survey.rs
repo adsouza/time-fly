@@ -2261,4 +2261,50 @@ mod tests {
             0
         );
     }
+
+    #[test]
+    fn prune_orphan_elevated_solids_keeps_supported_and_drops_orphans() {
+        let make = |x0: f64, z0: f64, x1: f64, z1: f64, base: f32, top: f32| {
+            let ring = vec![
+                DVec2::new(x0, z0),
+                DVec2::new(x1, z0),
+                DVec2::new(x1, z1),
+                DVec2::new(x0, z1),
+            ];
+            let mut s = Solid::pier(1, vec![ring], vec![[0, 1, 2], [0, 2, 3]], false, 10., 10.);
+            s.base = base;
+            s.top = top;
+            s.foundation_m = 10. + base;
+            s
+        };
+
+        let mut survey = Survey::default();
+        let ground = make(0., 0., 10., 10., 0., 12.);
+        Arc::make_mut(&mut survey.chunks)
+            .entry((0, 0))
+            .or_default()
+            .buildings
+            .push(ground.clone());
+        survey.prune_orphan_elevated_solids();
+        assert_eq!(survey.chunks[&(0, 0)].buildings.len(), 1);
+
+        let supported = make(2., 2., 8., 8., 12., 20.);
+        let disjoint = make(50., 50., 60., 60., 12., 20.);
+        let too_high = make(2., 2., 8., 8., 30., 40.);
+        let mut empty_ring = make(2., 2., 8., 8., 12., 20.);
+        empty_ring.rings.clear();
+
+        Arc::make_mut(&mut survey.chunks)
+            .entry((0, 0))
+            .or_default()
+            .buildings
+            .extend([supported, disjoint, too_high, empty_ring]);
+        survey.prune_orphan_elevated_solids();
+        let bases: Vec<f32> = survey.chunks[&(0, 0)]
+            .buildings
+            .iter()
+            .map(|s| s.base)
+            .collect();
+        assert_eq!(bases, vec![0.0, 12.0]);
+    }
 }

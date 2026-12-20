@@ -1282,6 +1282,90 @@ mod tests {
         );
     }
 
+    #[test]
+    fn span_ends_tracks_last_panel_elevation_and_water() {
+        let plan = StripPlan {
+            a: DVec2::ZERO,
+            delta: DVec2::new(40., 0.),
+            length: 40.,
+            side: DVec2::Y,
+            tram: false,
+            monorail: false,
+            mapped: None,
+            panels: 4,
+            step: 10.,
+            year: CalendarYear(2026),
+        };
+        let mut profile = bridge::Profile {
+            survey: None,
+            class: 0,
+            a: DVec2::ZERO,
+            b: DVec2::new(40., 0.),
+            samples: vec![
+                None,
+                None,
+                Some(bridge::Level {
+                    water: 0.,
+                    distance: 0.,
+                }),
+                Some(bridge::Level {
+                    water: 0.,
+                    distance: 10.,
+                }),
+                Some(bridge::Level {
+                    water: 0.,
+                    distance: 0.,
+                }),
+            ],
+            ground: vec![0.; 5],
+            grade: vec![0.; 5],
+            step: 10.,
+            connected_wet_end: false,
+        };
+        let station = |elevated| Station {
+            p: DVec2::ZERO,
+            dist: 0.,
+            width: 2.,
+            deck: None,
+            shift: 0.,
+            rise: 0.,
+            fitted: None,
+            shared: None,
+            heights: [0.; 2],
+            terrain: 0.,
+            elevated,
+            lift: 0.,
+        };
+        let panel = |index, wet| Panel {
+            prev: Vec3::ZERO,
+            here: Vec3::X * 10.,
+            across: Vec3::Z,
+            wet,
+            index,
+            raised: false,
+            prior: 0.,
+            delta: 0.,
+        };
+        assert!(!span_ends(
+            &plan,
+            &profile,
+            &station(true),
+            &panel(1, false)
+        ));
+        assert!(span_ends(
+            &plan,
+            &profile,
+            &station(false),
+            &panel(1, false)
+        ));
+        assert!(!span_ends(&plan, &profile, &station(true), &panel(2, true)));
+        assert!(span_ends(&plan, &profile, &station(true), &panel(3, true)));
+        assert!(span_ends(&plan, &profile, &station(true), &panel(4, false)));
+        assert!(span_ends(&plan, &profile, &station(true), &panel(4, true)));
+        profile.connected_wet_end = true;
+        assert!(!span_ends(&plan, &profile, &station(true), &panel(4, true)));
+    }
+
     mod properties {
         use super::*;
         use proptest::prelude::*;
