@@ -386,3 +386,24 @@ Compare 1850 CE with today. The [historic locations](https://doi.org/10.1080/030
 are approximate. The models do not reconstruct the old lake basin or any
 submerged remnants. Present-day paths and buildings for both locations
 share a single [survey window](../buildings/modern/natural.json).
+
+## Historic Suzhou
+
+Suzhou's historic city model combines continuous settlement records, sequential city walls, a
+painted canal network and six multi-era landmarks (ranks 935–940,
+[`world/suzhou.rs`](../../crates/timefly_landmarks/src/world/suzhou.rs)):
+
+- **Canals** (`canal_sources/suzhou.json`, baked by `tools/bakers/bake_suzhou.py`): painted
+  reaches from [OpenStreetMap contributor data](https://www.openstreetmap.org/copyright) (ODbL
+  1.0) via Overture Maps release `2026-11-18.0`, covering the 514 BCE Outer City Moat (`外城河`),
+  Xujiang (`胥江`), Shangtang Canal (`上塘河`), the 825 CE Shantang Canal (`山塘河`), radiating
+  approach waterways (`娄江`, `相门塘`, `葑门塘`, `西塘河`) and the internal Pingjiang-era
+  canal grid skeletonized from elongated water polygons inside the moat.
+- **City walls** (`data/culture/cities/walls.json` and `walls.tfl`): two sequential traced
+  enclosures on the moat-inset circuit fitted to the surviving `barrier=city_wall` polygons, with
+  openings at the nine historic gates — rammed earth (`suzhou-earth`, 514 BCE–922 CE) and brick
+  ramparts (`suzhou-brick`, 922–1958 CE).
+- **Landmarks** (`landmarks.json`, WGS84 anchors verified against OpenStreetMap / Overture Maps):
+  Tiger Hill and Yunyan Pagoda (935), Beisi Pagoda at Bao’en Temple (936), Panmen Gate and Ruiguang
+  Pagoda (937), the Humble Administrator’s Garden (938), Baodai Bridge (939), and Hanshan Temple
+  with Maple Bridge (940).

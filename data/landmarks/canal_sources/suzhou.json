@@ -1,0 +1,1849 @@
+{
+"canal": {
+  "id": "suzhou-canals",
+  "name": "Canals of Suzhou",
+  "reaches": [
+    {
+      "id": "suzhou-outer-moat-1",
+      "name": "Huancheng He (Outer City Moat)",
+      "width_m": 58.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "outer moat dug with Helü's walled city in 514 BCE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "measured mean width from OpenStreetMap water: 58 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-outer-moat-2",
+      "name": "Huancheng He (Outer City Moat)",
+      "width_m": 58.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "outer moat dug with Helü's walled city in 514 BCE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "measured mean width from OpenStreetMap water: 58 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-xujiang-1",
+      "name": "胥江",
+      "width_m": 55.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "dug from 514 BCE to link the city with Lake Tai",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wu_Zixu (Xu River dug out from Xumen toward Lake Tai in the late Spring and Autumn period); https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "measured mean width from OpenStreetMap water: 55 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-xujiang-2",
+      "name": "胥江",
+      "width_m": 55.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "dug from 514 BCE to link the city with Lake Tai",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wu_Zixu (Xu River dug out from Xumen toward Lake Tai in the late Spring and Autumn period); https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "measured mean width from OpenStreetMap water: 55 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-shantang-1",
+      "name": "山塘河",
+      "width_m": 21.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 825,
+          "state": "water",
+          "caption": "dug in 825 by Bai Juyi from Changmen to Tiger Hill",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shantang_Street (Seven-li Shantang Canal dug in 825 under Tang prefect Bai Juyi)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "measured mean width from OpenStreetMap water: 21 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-shangtang-1",
+      "name": "上塘河",
+      "width_m": 27.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 610,
+          "state": "water",
+          "caption": "western waterway linking Changmen to the Jiangnan Grand Canal",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Grand_Canal_(China) (Jiangnan Canal completed by the Sui by 610, joined to Changmen by the Shangtang Canal)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "measured mean width from OpenStreetMap water: 27 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-loujiang-1",
+      "name": "娄江",
+      "width_m": 33.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "eastern outlet from Loumen toward the Yangtze delta",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "measured mean width from OpenStreetMap water: 33 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-xiangmentang-1",
+      "name": "相门塘",
+      "width_m": 25.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "eastern waterway leaving Xiangmen Gate",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "measured mean width from OpenStreetMap water: 25 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-fengmentang-1",
+      "name": "葑门塘",
+      "width_m": 21.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "southeastern waterway leaving Fengmen Gate",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "measured mean width from OpenStreetMap water: 21 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-xitanghe-1",
+      "name": "西塘河",
+      "width_m": 42.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 610,
+          "state": "water",
+          "caption": "northern approach canal joining the city moat at Pingmen",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "measured mean width from OpenStreetMap water: 42 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-1",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-2",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-3",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-4",
+      "name": "Old City Canal",
+      "width_m": 16.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 16 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-5",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-6",
+      "name": "Old City Canal",
+      "width_m": 16.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 16 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-7",
+      "name": "Old City Canal",
+      "width_m": 16.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 16 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-8",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-9",
+      "name": "Old City Canal",
+      "width_m": 16.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 16 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-10",
+      "name": "Old City Canal",
+      "width_m": 11.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 11 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-11",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-12",
+      "name": "Old City Canal",
+      "width_m": 16.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 16 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-13",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-14",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-15",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-16",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-17",
+      "name": "Old City Canal",
+      "width_m": 16.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 16 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-18",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-19",
+      "name": "Old City Canal",
+      "width_m": 16.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 16 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-20",
+      "name": "Old City Canal",
+      "width_m": 18.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 18 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-21",
+      "name": "Old City Canal",
+      "width_m": 18.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 18 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-22",
+      "name": "Old City Canal",
+      "width_m": 16.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 16 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-23",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-24",
+      "name": "Old City Canal",
+      "width_m": 18.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 18 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-25",
+      "name": "Old City Canal",
+      "width_m": 18.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 18 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-26",
+      "name": "Old City Canal",
+      "width_m": 18.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 18 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-27",
+      "name": "Old City Canal",
+      "width_m": 16.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 16 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-28",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-29",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-30",
+      "name": "Old City Canal",
+      "width_m": 16.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 16 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-31",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-32",
+      "name": "Old City Canal",
+      "width_m": 16.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 16 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-33",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-34",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-35",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-36",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-37",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-38",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-39",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-40",
+      "name": "Old City Canal",
+      "width_m": 11.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 11 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-41",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-42",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-43",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-44",
+      "name": "Old City Canal",
+      "width_m": 11.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 11 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-45",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-46",
+      "name": "Old City Canal",
+      "width_m": 11.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 11 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-47",
+      "name": "Old City Canal",
+      "width_m": 16.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 16 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-48",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-49",
+      "name": "Old City Canal",
+      "width_m": 16.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 16 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-50",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-51",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-52",
+      "name": "Old City Canal",
+      "width_m": 16.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 16 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-53",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-54",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-55",
+      "name": "Old City Canal",
+      "width_m": 16.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 16 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-56",
+      "name": "Old City Canal",
+      "width_m": 16.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 16 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-57",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-58",
+      "name": "Old City Canal",
+      "width_m": 16.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 16 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-59",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-60",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-61",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-62",
+      "name": "Old City Canal",
+      "width_m": 16.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 16 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-63",
+      "name": "Old City Canal",
+      "width_m": 16.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 16 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-64",
+      "name": "Old City Canal",
+      "width_m": 18.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 18 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-65",
+      "name": "Old City Canal",
+      "width_m": 16.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 16 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-66",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-67",
+      "name": "Old City Canal",
+      "width_m": 16.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 16 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-68",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-69",
+      "name": "Old City Canal",
+      "width_m": 16.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 16 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-70",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-71",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-72",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-73",
+      "name": "Old City Canal",
+      "width_m": 11.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 11 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-74",
+      "name": "Old City Canal",
+      "width_m": 16.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 16 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-75",
+      "name": "Old City Canal",
+      "width_m": 18.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 18 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-76",
+      "name": "Old City Canal",
+      "width_m": 18.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 18 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-77",
+      "name": "Old City Canal",
+      "width_m": 11.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 11 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-78",
+      "name": "Old City Canal",
+      "width_m": 18.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 18 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-79",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-80",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-81",
+      "name": "Old City Canal",
+      "width_m": 8.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 8 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suzhou-inner-82",
+      "name": "Old City Canal",
+      "width_m": 16.0,
+      "depth_m": 2.5,
+      "painted": true,
+      "stages": [
+        {
+          "from": -514,
+          "state": "water",
+          "caption": "internal canal of the old walled city, mapped on the 1229 Pingjiang Tu",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suzhou (Great City of Helü founded by Wu Zixu in 514 BCE with a dual grid of streets and canals enclosed by moat and walls); https://en.wikipedia.org/wiki/Pingjiang_Tu (1229 Southern Song stone plan recording the same walled canal layout)",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (tools/bakers/bake_suzhou.py)",
+            "median skeleton width from OpenStreetMap water: 16 m"
+          ]
+        }
+      ]
+    }
+  ]
+},
+"courses": [
+["suzhou-outer-moat-1",[[31292450,120641185],[31292266,120641159],[31291760,120639871],[31291650,120637770],[31290123,120626068],[31289928,120623523],[31289475,120620060],[31289507,120618446],[31289212,120614779],[31288859,120613664],[31288675,120610540],[31288990,120609671],[31289817,120609301],[31293645,120608549],[31295288,120607871],[31302944,120606546],[31305098,120605764],[31306766,120604827],[31307814,120604427],[31308446,120603582],[31308799,120602720],[31309825,120601869],[31312115,120601450],[31315032,120601173],[31315843,120600939],[31317144,120600100],[31317774,120600210],[31318875,120600717],[31319538,120600773],[31324297,120599996],[31324860,120600034]]],
+["suzhou-outer-moat-2",[[31324860,120600034],[31325153,120600268],[31325392,120600709],[31325766,120602880],[31325966,120603385],[31328287,120605024],[31328682,120605708],[31328892,120606590],[31329911,120612670],[31331582,120621342],[31331740,120624238],[31332671,120628878],[31332382,120630357],[31332524,120634553],[31332045,120635040],[31330945,120635330],[31328460,120635681],[31322165,120637067],[31321338,120636765],[31320391,120636131],[31319664,120635890],[31316306,120636346],[31314506,120636901],[31313300,120637505],[31309409,120638442],[31307414,120638713],[31304518,120639335],[31297574,120640296],[31294525,120640838],[31292971,120641258],[31292450,120641185]]],
+["suzhou-xujiang-1",[[31298500,120607326],[31298099,120605195],[31296874,120602500],[31296176,120601249],[31292844,120596920],[31289676,120592243],[31288283,120590561],[31286552,120587853],[31285434,120586376],[31282363,120582872],[31280509,120581160],[31278630,120580439],[31277305,120580512]]],
+["suzhou-xujiang-2",[[31258549,120555000],[31259923,120559771],[31260943,120564327],[31262338,120571878],[31263505,120574584],[31266388,120578674],[31267975,120580385],[31271208,120582740]]],
+["suzhou-shantang-1",[[31336706,120571268],[31335148,120573673],[31333676,120577197],[31330018,120581722],[31328804,120583434],[31328458,120584265],[31328062,120585846],[31324468,120592168],[31322607,120594369],[31321700,120595075],[31320499,120596871],[31318094,120599435],[31317824,120600229]]],
+["suzhou-shangtang-1",[[31315477,120561856],[31313557,120562948],[31313258,120563497],[31313194,120564197],[31314339,120573524],[31314756,120579696],[31316260,120595323],[31316838,120598971],[31317144,120600100]]],
+["suzhou-loujiang-1",[[31326398,120636104],[31327063,120639914],[31327109,120641384],[31327642,120644096],[31328126,120645456],[31328589,120648176],[31330038,120655000]]],
+["suzhou-xiangmentang-1",[[31312300,120637778],[31312634,120639390],[31312750,120640771],[31314998,120655000]]],
+["suzhou-fengmentang-1",[[31300656,120640933],[31300668,120642224],[31300827,120643426],[31300759,120644118],[31301048,120644923],[31301499,120647216],[31301614,120648926],[31301864,120649902],[31302389,120655000]]],
+["suzhou-xitanghe-1",[[31345000,120579533],[31337984,120584089],[31334542,120588784],[31331903,120591916],[31329776,120594890],[31328485,120596304],[31328425,120596428],[31328804,120598461],[31328968,120600872],[31328948,120605106],[31328682,120605708]]],
+["suzhou-inner-1",[[31310870,120630168],[31310349,120627820],[31309917,120625125],[31309377,120622936],[31309413,120622768],[31308874,120619483],[31308011,120615399],[31307795,120613462],[31307615,120612662],[31307507,120611273],[31307363,120610894],[31307039,120607989]]],
+["suzhou-inner-2",[[31291292,120624889],[31290995,120622641],[31290851,120620620],[31290456,120618683],[31290348,120617083],[31290168,120616199],[31290132,120615062],[31289880,120613715],[31289844,120612452],[31289880,120612157],[31290096,120611694],[31290015,120610615]]],
+["suzhou-inner-3",[[31302579,120637083],[31303622,120634852],[31304737,120633252],[31306931,120631820],[31310870,120630168]]],
+["suzhou-inner-4",[[31310421,120626178],[31312723,120625547],[31315601,120624999],[31317256,120624410],[31320097,120623862]]],
+["suzhou-inner-5",[[31291733,120610178],[31292075,120610052],[31293046,120610010],[31293801,120609799],[31295996,120609673],[31296931,120609378],[31300636,120608873]]],
+["suzhou-inner-6",[[31291796,120629399],[31296643,120628662],[31298046,120628704],[31298226,120628325],[31298370,120627610],[31298586,120627357],[31298945,120626599]]],
+["suzhou-inner-7",[[31322288,120612584],[31322364,120612452],[31322580,120612368],[31324270,120612073],[31324522,120611947],[31325170,120611905],[31325529,120611736],[31326465,120611652],[31326824,120611526],[31327508,120611652],[31329055,120611315]]],
+["suzhou-inner-8",[[31331033,120621125],[31330278,120621083],[31330098,120621210],[31328479,120621631],[31326680,120621925],[31324558,120622431]]],
+["suzhou-inner-9",[[31325381,120627583],[31325457,120628746],[31325997,120631525],[31326033,120632073],[31326285,120632704],[31326213,120633336],[31326285,120634810],[31326195,120635083]]],
+["suzhou-inner-10",[[31312291,120637210],[31311968,120635652],[31311536,120634346],[31311536,120633968],[31311752,120633589],[31311320,120631357],[31311086,120630610]]],
+["suzhou-inner-11",[[31317903,120606220],[31315565,120606473],[31311932,120607062]]],
+["suzhou-inner-12",[[31292290,120634515],[31292362,120634431],[31294557,120634094],[31294665,120634262],[31294773,120634852],[31295024,120634894],[31296715,120634641],[31297327,120634346],[31297605,120634368]]],
+["suzhou-inner-13",[[31331896,120631104],[31331213,120631189],[31330961,120631062],[31330601,120631062],[31326321,120631441]]],
+["suzhou-inner-14",[[31302048,120608683],[31303298,120608326],[31306320,120607820],[31307017,120607826]]],
+["suzhou-inner-15",[[31311680,120607147],[31309198,120607399],[31307017,120607826]]],
+["suzhou-inner-16",[[31318065,120634820],[31317939,120634389],[31317256,120629673]]],
+["suzhou-inner-17",[[31306356,120637925],[31302399,120638810],[31301949,120638757]]],
+["suzhou-inner-18",[[31325381,120627583],[31325277,120626683],[31324954,120625715],[31324846,120624915],[31324594,120624157],[31324522,120623483],[31324342,120622810],[31324243,120622710]]],
+["suzhou-inner-19",[[31292290,120634515],[31291895,120630136],[31291751,120629546],[31291796,120629399]]],
+["suzhou-inner-20",[[31298280,120639304],[31298226,120638599],[31298154,120638515],[31298190,120637925],[31297866,120636873],[31297830,120635862],[31297686,120635273],[31297605,120634368]]],
+["suzhou-inner-21",[[31292290,120634515],[31292506,120637589],[31292722,120638810],[31292938,120639294]]],
+["suzhou-inner-22",[[31293010,120609126],[31293981,120608957],[31295636,120608326],[31296967,120608031]]],
+["suzhou-inner-23",[[31318263,120606599],[31318047,120605294],[31317903,120603105],[31317680,120601899]]],
+["suzhou-inner-24",[[31291796,120629399],[31291355,120626010],[31291292,120624889]]],
+["suzhou-inner-25",[[31292686,120640746],[31292542,120640494],[31292290,120639567],[31291967,120636873]]],
+["suzhou-inner-26",[[31312147,120637294],[31311320,120637336],[31308766,120637883]]],
+["suzhou-inner-27",[[31314405,120629946],[31311086,120630610]]],
+["suzhou-inner-28",[[31322544,120627904],[31320925,120628283],[31320637,120628199],[31320097,120628452],[31319355,120628625]]],
+["suzhou-inner-29",[[31321356,120608115],[31321464,120609126],[31322004,120611736]]],
+["suzhou-inner-30",[[31308370,120637967],[31307507,120638094],[31307435,120638178],[31307147,120638178],[31305313,120638683]]],
+["suzhou-inner-31",[[31296526,120623920],[31294449,120624325],[31293513,120624410]]],
+["suzhou-inner-32",[[31318065,120634820],[31317975,120634936],[31317148,120635231],[31315396,120635661]]],
+["suzhou-inner-33",[[31323695,120619399],[31323695,120619062],[31323515,120618726],[31323119,120616999],[31323047,120616241]]],
+["suzhou-inner-34",[[31324243,120622710],[31323731,120619947],[31323731,120619483]]],
+["suzhou-inner-35",[[31317124,120629235],[31315529,120629546],[31314405,120629946]]],
+["suzhou-inner-36",[[31325381,120627583],[31323587,120627694],[31322615,120627862]]],
+["suzhou-inner-37",[[31324054,120631441],[31324450,120634010],[31324378,120634515]]],
+["suzhou-inner-38",[[31302048,120608683],[31302363,120611820]]],
+["suzhou-inner-39",[[31319355,120628625],[31319810,120631652]]],
+["suzhou-inner-40",[[31324243,120622710],[31324198,120622810],[31323587,120623062],[31321802,120623436]]],
+["suzhou-inner-41",[[31323011,120616157],[31322472,120613252]]],
+["suzhou-inner-42",[[31314953,120632831],[31314405,120629946]]],
+["suzhou-inner-43",[[31317680,120601899],[31317795,120601799],[31319450,120601757],[31320259,120601620]]],
+["suzhou-inner-44",[[31312939,120636283],[31315396,120635661]]],
+["suzhou-inner-45",[[31301922,120638536],[31301212,120638515],[31300996,120638599],[31300744,120638936],[31300312,120639231],[31299683,120639273]]],
+["suzhou-inner-46",[[31307723,120607441],[31307579,120605841],[31307795,120605336],[31307831,120604999],[31307975,120604831]]],
+["suzhou-inner-47",[[31319810,120631736],[31320277,120634346]]],
+["suzhou-inner-48",[[31317124,120629235],[31319355,120628625]]],
+["suzhou-inner-49",[[31319176,120635394],[31316896,120635778]]],
+["suzhou-inner-50",[[31320853,120605462],[31320961,120606599],[31321320,120608031]]],
+["suzhou-inner-51",[[31317124,120629235],[31317004,120629168],[31316932,120627525],[31316716,120626725]]],
+["suzhou-inner-52",[[31296715,120622557],[31297111,120622431],[31297075,120621968],[31297183,120621420],[31297111,120620283]]],
+["suzhou-inner-53",[[31322288,120612584],[31320097,120612999]]],
+["suzhou-inner-54",[[31291292,120624889],[31292830,120624620],[31293406,120624410]]],
+["suzhou-inner-55",[[31323276,120633425],[31323587,120633462],[31323695,120633631],[31323875,120634725],[31323875,120635146],[31323731,120635525]]],
+["suzhou-inner-56",[[31312291,120637210],[31312831,120637083],[31313155,120636873],[31314270,120636494]]],
+["suzhou-inner-57",[[31321824,120600873],[31321860,120601168],[31321788,120601252],[31320457,120601462],[31320259,120601620]]],
+["suzhou-inner-58",[[31326195,120635083],[31326069,120635231],[31325349,120635483],[31324392,120635562]]],
+["suzhou-inner-59",[[31297578,120624747],[31298873,120624578],[31299017,120624704],[31299017,120625210]]],
+["suzhou-inner-60",[[31290015,120610615],[31290096,120610473],[31291733,120610178]]],
+["suzhou-inner-61",[[31315061,120633799],[31315396,120635661]]],
+["suzhou-inner-62",[[31318551,120632873],[31318811,120634673]]],
+["suzhou-inner-63",[[31323276,120633425],[31321770,120633652]]],
+["suzhou-inner-64",[[31299683,120639273],[31298981,120639441],[31298622,120639441],[31298280,120639304]]],
+["suzhou-inner-65",[[31321802,120623436],[31320457,120623778]]],
+["suzhou-inner-66",[[31301176,120627862],[31301284,120629504]]],
+["suzhou-inner-67",[[31320277,120634346],[31319009,120634746]]],
+["suzhou-inner-68",[[31318838,120610936],[31318874,120610347],[31318658,120609462]]],
+["suzhou-inner-69",[[31289485,120610894],[31289341,120611399],[31289305,120612115],[31289197,120612326]]],
+["suzhou-inner-70",[[31323767,120629673],[31323839,120630557],[31323982,120631104]]],
+["suzhou-inner-71",[[31297111,120624915],[31296859,120624957],[31296643,120624789],[31296526,120623920]]],
+["suzhou-inner-72",[[31318982,120612410],[31318838,120611020]]],
+["suzhou-inner-73",[[31326608,120623525],[31326321,120623652],[31326213,120623399],[31326069,120623315],[31325637,120623441]]],
+["suzhou-inner-74",[[31319176,120635394],[31319522,120635315],[31319989,120635357],[31320277,120635567]]],
+["suzhou-inner-75",[[31321615,120634489],[31322148,120634768],[31322364,120635146],[31322303,120635287]]],
+["suzhou-inner-76",[[31322303,120635287],[31321824,120635146],[31321644,120634852],[31321615,120634489]]],
+["suzhou-inner-77",[[31317680,120601899],[31317507,120601505],[31317435,120600662]]],
+["suzhou-inner-78",[[31297614,120633083],[31297605,120634368]]],
+["suzhou-inner-79",[[31301140,120620494],[31300960,120620620],[31300816,120620915],[31300816,120621589]]],
+["suzhou-inner-80",[[31301463,120631694],[31301499,120632957]]],
+["suzhou-inner-81",[[31320637,120603905],[31320457,120602726]]],
+["suzhou-inner-82",[[31292938,120639294],[31293100,120640441]]]
+]}

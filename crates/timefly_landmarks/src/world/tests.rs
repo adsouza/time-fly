@@ -69,8 +69,24 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 780);
+    assert_eq!(tested.len(), 786);
 }
+#[test]
+fn suzhou_landmarks_evolve_across_their_historical_stages() {
+    assert!(occupied(&at("tiger-hill-pagoda", 26), 0.0, 4.0, -8.0));
+    assert!(!occupied(&at("tiger-hill-pagoda", 26), 0.0, 40.0, -8.0));
+    assert!(occupied(&at("tiger-hill-pagoda", 1026), -1.68, 40.0, -9.44));
+    assert!(occupied(&at("beisi-pagoda", 1026), 0.0, 30.0, -14.0));
+    assert!(!occupied(&at("beisi-pagoda", 1026), 0.0, 62.0, -14.0));
+    assert!(occupied(&at("beisi-pagoda", 1229), 0.0, 62.0, -14.0));
+    assert!(!occupied(&at("panmen-gate", 26), 146.0, 25.0, 0.0));
+    assert!(occupied(&at("panmen-gate", 1229), 146.0, 25.0, 0.0));
+    assert!(!occupied(&at("panmen-gate", 1229), -142.0, 4.0, -52.0));
+    assert!(occupied(&at("panmen-gate", 1526), -142.0, 4.0, -52.0));
+    assert!(!occupied(&at("hanshan-temple", 1929), 42.0, 28.0, -6.0));
+    assert!(occupied(&at("hanshan-temple", 2026), 42.0, 28.0, -6.0));
+}
+
 #[test]
 fn goryokaku_office_leaves_and_returns() {
     for (year, present) in [(1866, true), (1929, false), (1991, false), (2026, true)] {

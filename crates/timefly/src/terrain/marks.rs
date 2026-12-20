@@ -558,6 +558,24 @@ mod tests {
         assert!(water(&old, 45.441845, 12.323017) > 0.99);
     }
 
+    #[test]
+    fn suzhous_canals_fit_the_section() {
+        use timefly_core::deep_time::YearsBp;
+        use timefly_core::geo::{geo_to_render, latlon_to_geo};
+        use timefly_core::landmarks::canals::{for_region, water_marks};
+        use timefly_core::region::grid::RegionSpec;
+        let spec = RegionSpec::new(
+            geo_to_render(latlon_to_geo(31.3108, 120.6211)),
+            YearsBp::of_year(1229),
+            7,
+        );
+        let marks = water_marks(&for_region(crate::region::canals::courses(), &spec));
+        let slots = mark_slots(&marks);
+        assert!(marks.len() > 200, "{}", marks.len());
+        assert_eq!(slots[0].cells[0] as usize, marks.len());
+        assert!((slots[0].cells[1] as usize) < MAX_MARK_REFS / 2);
+    }
+
     /// The Rideau Canal's Ottawa cut and the Rideau River, painted from a region centred on
     /// Ottawa: both water at Present, the cut not yet dug in 1776 while the river runs. The
     /// canal runs 125 km, past one window, so the window follows the camera: the river at

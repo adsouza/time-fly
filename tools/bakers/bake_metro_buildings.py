@@ -61,6 +61,7 @@ def windows(*, include_models=True):
                 ("natural.json", "natural-"),
                 ("neighbourhoods.json", "neighbourhood-"),
                 ("city-gaps.json", "gap-"),
+                ("historic-cities.json", "historic-"),
             ]
         )
     for filename, prefix in files:

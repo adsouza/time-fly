@@ -1,0 +1,24 @@
+[
+  {
+    "id": "suzhou-old-town",
+    "name": "Suzhou: Historic Walled City, Tiger Hill, Hanshan Temple",
+    "center": [31.314, 120.595],
+    "half_width_m": 5000,
+    "sites": [
+      ["Tiger Hill Pagoda", 31.337995, 120.576355],
+      ["Beisi Pagoda", 31.324543, 120.615402],
+      ["Panmen Gate", 31.290439, 120.613194],
+      ["Humble Administrator's Garden", 31.326487, 120.624945],
+      ["Hanshan Temple", 31.312518, 120.564285]
+    ]
+  },
+  {
+    "id": "suzhou-baodai",
+    "name": "Suzhou: Baodai Bridge",
+    "center": [31.2588, 120.6495],
+    "half_width_m": 5000,
+    "sites": [
+      ["Baodai Bridge", 31.258771, 120.6495]
+    ]
+  }
+]

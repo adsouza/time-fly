@@ -18,6 +18,7 @@ mod mosques;
 mod parks;
 mod registan;
 mod stations;
+mod suzhou;
 mod temples;
 #[cfg(test)]
 mod tests;
@@ -205,9 +206,13 @@ pub(super) fn build(
         "ferrari-world" => theme_parks::ferrari_world(&mut s),
         "lotte-adventure" => theme_parks::lotte_adventure(&mut s),
         id if id.starts_with("crossing-") => crossings::build(&mut s, id, ends)?,
-        _ => city::build(&mut s, id)?,
+        _ => fallback(&mut s, id)?,
     }
     Some(s.m)
+}
+
+fn fallback(s: &mut Site, id: &str) -> Option<()> {
+    suzhou::build(s, id).or_else(|| city::build(s, id))
 }
 
 fn point(p: Vec2, y: f32) -> Vec3 {

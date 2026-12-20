@@ -325,7 +325,7 @@ fn print_walls() {
 #[test]
 fn every_traced_section_belongs_to_a_wall_in_the_table() {
     let (walls, sections) = traced();
-    assert_eq!(walls.len(), 39);
+    assert_eq!(walls.len(), 41);
     let all = Sections::parse(include_bytes!(
         "../../../../../data/culture/cities/walls.tfl"
     ))
@@ -510,6 +510,43 @@ fn cairo_walls_in_stone_and_baghdad_in_mud_brick() {
     assert!(
         baghdad.iter().all(|(_, b)| *b != Build::Masonry),
         "{baghdad:?}"
+    );
+}
+
+#[test]
+fn suzhou_keeps_its_earth_then_brick_traced_walls_and_encloses_its_footprint() {
+    let at = [31.3108, 120.6211];
+    let suzhou = |year: i32| {
+        shipped_cities()
+            .iter()
+            .find(|c| c.name == "Suzhou" && c.years.contains(&f64::from(year)))
+            .expect("Suzhou")
+    };
+    let (earth_idx, brick_idx) = (
+        traced_standing_for(suzhou(26), 26.0).expect("earth wall in 26 CE"),
+        traced_standing_for(suzhou(1526), 1526.0).expect("brick wall in 1526 CE"),
+    );
+    assert_eq!(traced().0[earth_idx].id, "suzhou-earth");
+    assert_eq!(traced().0[earth_idx].build, Build::Earth);
+    assert_eq!(traced().0[brick_idx].id, "suzhou-brick");
+    assert_eq!(traced().0[brick_idx].build, Build::Rampart);
+    assert_eq!(traced_standing_for(suzhou(1026), 1026.0), Some(brick_idx));
+    assert_eq!(traced_standing_for(suzhou(1950), 1950.0), Some(brick_idx));
+    assert_eq!(traced_standing_for(suzhou(1991), 1991.0), None);
+    assert_eq!(traced_standing_for(suzhou(2026), 2026.0), None);
+    assert_eq!(suzhou(26).name_in(26.0), "Wu");
+    assert_eq!(suzhou(700).name_in(700.0), "Suzhou");
+    assert_eq!(suzhou(1229).name_in(1229.0), "Pingjiang");
+    assert_eq!(suzhou(1526).name_in(1526.0), "Suzhou");
+    assert!(
+        !walls(&flat_grid(at[0], at[1], 1526))
+            .iter()
+            .any(|w| w.name == "Suzhou")
+    );
+    let (in_wall, filled) = walled_shares("Suzhou", at[0], at[1], 1526);
+    assert!(
+        in_wall > 0.7 && filled > 0.4,
+        "in_wall={in_wall:.2} filled={filled:.2}"
     );
 }
 
