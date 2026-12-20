@@ -73,16 +73,15 @@ fn canal_reach_m(p: &canals::Piece) -> f64 {
     p.look.width_m / 2.0 + canals::BANK_M
 }
 
-/// The distance (m) from `p` to the polyline `points`.
-fn polyline_distance(points: &[DVec2], p: DVec2) -> f64 {
-    points
-        .windows(2)
-        .map(|w| {
-            let d = w[1] - w[0];
-            let t = ((p - w[0]).dot(d) / d.length_squared().max(1e-12)).clamp(0.0, 1.0);
-            p.distance(w[0] + d * t)
-        })
-        .fold(f64::INFINITY, f64::min)
+/// Whether `p` is within a canal piece's interpolated half-width plus `bank_margin`.
+fn hits_canal(c: &canals::Piece, p: DVec2, bank_margin: f64) -> bool {
+    c.points.windows(2).enumerate().any(|(i, w)| {
+        let d = w[1] - w[0];
+        let t = ((p - w[0]).dot(d) / d.length_squared().max(1e-12)).clamp(0.0, 1.0);
+        let hw = c.segment_half_widths(i);
+        let h = hw[0] + (hw[1] - hw[0]) * t;
+        p.distance(w[0] + d * t) < h + bank_margin
+    })
 }
 
 /// Whether the segment `a`–`b` comes within `r` of a rectangle (`centre`, unit `axis` of its
@@ -131,7 +130,7 @@ impl Work {
             Work::Strip(s) => s.surface != 2 && s.distance(p) < s.clearance() + margin,
             Work::Landmark(l) => l.in_clearing(p, LANDMARK_MARGIN_M + margin),
             Work::Wall(w) => w.distance(p) < wall_reserve_m(w.build) + margin,
-            Work::Canal(c) => polyline_distance(&c.points, p) < canal_reach_m(c) + margin,
+            Work::Canal(c) => hits_canal(c, p, canals::BANK_M + margin),
             Work::Open(a) => {
                 let d = p - a.centre;
                 d.dot(a.axis).abs() <= a.half.x + margin
@@ -387,10 +386,15 @@ impl Works {
         ids.sort_unstable();
         ids.dedup();
         ids.iter().any(|&k| match &self.works[k as usize] {
-            Work::Canal(c) => c
-                .points
-                .windows(2)
-                .any(|w| segment_meets_rect(w[0], w[1], (centre, axis, half), canal_reach_m(c))),
+            Work::Canal(c) => c.points.windows(2).enumerate().any(|(i, w)| {
+                let hw = c.segment_half_widths(i);
+                segment_meets_rect(
+                    w[0],
+                    w[1],
+                    (centre, axis, half),
+                    hw[0].max(hw[1]) + canals::BANK_M,
+                )
+            }),
             _ => false,
         })
     }

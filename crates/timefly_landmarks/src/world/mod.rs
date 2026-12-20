@@ -1,7 +1,7 @@
 //! Site-specific architecture. Plans use [x, z, length, width] in metres and
 //! absolute elevations above the site datum. The catalog selects the visible phase.
 use super::castles::{self, Colour, PALE, RED, STONE, TILE, WHITE};
-use super::models::{Lod, Model};
+use super::models::{Finish, Lod, Model};
 use super::parts::{face, prism, prism_colliders, wire};
 use crate::prelude::*;
 use std::f32::consts::{PI, TAU};
@@ -223,6 +223,11 @@ fn radial(i: usize, n: usize) -> Vec2 {
 }
 
 impl Site<'_> {
+    fn with_finish(&mut self, finish: Finish, f: impl FnOnce(&mut Self)) {
+        let previous = self.m.set_finish(finish);
+        f(self);
+        self.m.set_finish(previous);
+    }
     fn full(&self) -> bool {
         self.lod == Lod::Full
     }

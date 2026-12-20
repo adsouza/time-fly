@@ -18,6 +18,7 @@
 pub use timefly_landmarks::*;
 
 pub mod glass;
+pub mod surface;
 pub mod wall_scene;
 
 use std::collections::HashMap;
@@ -48,6 +49,7 @@ pub struct LandmarksPlugin;
 impl Plugin for LandmarksPlugin {
     fn build(&self, app: &mut App) {
         glass::register(app);
+        surface::register(app);
         app.init_resource::<LandmarkObstacles>()
             .init_asset::<wall_scene::WallAsset>()
             .init_asset_loader::<wall_scene::WallLoader>()
@@ -83,11 +85,12 @@ type ColourMeshes = Vec<(Look, Handle<Mesh>)>;
 /// A model's meshes before upload, by colour alone (for the colour-keyed water blends).
 type ColourParts = [([u8; 3], Mesh)];
 
-/// The meshes and the two kinds of material the landmarks draw with.
+/// The meshes and the three kinds of material the landmarks draw with.
 type ModelAssets<'w> = (
     ResMut<'w, Assets<Mesh>>,
     ResMut<'w, Assets<StandardMaterial>>,
     ResMut<'w, Assets<glass::GlassMaterial>>,
+    ResMut<'w, Assets<surface::SurfaceMaterial>>,
 );
 
 /// The landmarks' materials, one per look, shared by every landmark.
@@ -95,6 +98,7 @@ type ModelAssets<'w> = (
 struct Materials {
     matte: HashMap<[u8; 3], Handle<StandardMaterial>>,
     glass: HashMap<[u8; 3], Handle<glass::GlassMaterial>>,
+    surface: HashMap<Look, Handle<surface::SurfaceMaterial>>,
 }
 
 #[derive(Default)]
@@ -172,9 +176,10 @@ fn spawn_meshes(
     parent: Entity,
     parts: &ColourMeshes,
     looks: &mut Materials,
-    (matte, glass): (
+    (matte, glass, surface): (
         &mut Assets<StandardMaterial>,
         &mut Assets<glass::GlassMaterial>,
+        &mut Assets<surface::SurfaceMaterial>,
     ),
 ) {
     for (look, mesh) in parts {
@@ -197,6 +202,13 @@ fn spawn_meshes(
                     .glass
                     .entry(colour)
                     .or_insert_with(|| glass.add(glass::material(colour)))
+                    .clone(),
+            )),
+            finish => child.insert(MeshMaterial3d(
+                looks
+                    .surface
+                    .entry(*look)
+                    .or_insert_with(|| surface.add(surface::material(finish, colour)))
                     .clone(),
             )),
         };
@@ -235,7 +247,7 @@ fn sync(
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
     fly: FlyEye,
-    (mut meshes, mut materials, mut glass): ModelAssets,
+    (mut meshes, mut materials, mut glass, mut surface): ModelAssets,
     mut state: Local<Scene>,
     mut obstacles_out: ResMut<LandmarkObstacles>,
     time: Res<Time<Virtual>>,
@@ -337,7 +349,7 @@ fn sync(
                     e,
                     parts,
                     &mut s.materials,
-                    (&mut materials, &mut glass),
+                    (&mut materials, &mut glass, &mut surface),
                 );
                 if matches!(p.stage.params, Params::LondonEye(_)) {
                     let moving = s
@@ -358,7 +370,7 @@ fn sync(
                             piece,
                             parts,
                             &mut s.materials,
-                            (&mut materials, &mut glass),
+                            (&mut materials, &mut glass, &mut surface),
                         );
                     }
                 }
@@ -410,6 +422,7 @@ mod tests {
         let grid = region(lat, lon, 2026, move |_, _| ground_m);
         let mut app = scene_app(&grid);
         app.init_asset::<glass::GlassMaterial>()
+            .init_asset::<surface::SurfaceMaterial>()
             .init_resource::<LandmarkObstacles>()
             .add_systems(Update, (sync, animate_eye).chain());
         let placed = landmarks::for_region(&grid.spec)

@@ -265,6 +265,7 @@ mod tests {
                 caption: String::new(),
             },
             points: vec![DVec2::new(-600., 0.), DVec2::new(600., 0.)],
+            half_widths: Vec::new(),
         };
         remove_displaced(&mut f, &[reach]);
         assert!(!f.is_river(i) && f.water_level_m()[i] < f.elevation_m()[i]);

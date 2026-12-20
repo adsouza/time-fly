@@ -198,6 +198,7 @@ impl Waterways {
                         reach: id.clone(),
                         look: look.clone(),
                         points: std::mem::take(points),
+                        half_widths: Vec::new(),
                     });
                 }
             };

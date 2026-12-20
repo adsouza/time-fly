@@ -86,6 +86,38 @@ pub const NATURAL_TEXTURES: Handle<Image> = uuid_handle!("4f0c6a52-2d1e-4b7a-9a4
 /// `natural.wesl`: the natural detail's sampling, imported as `package::natural`.
 pub const NATURAL_SHADER: Handle<Shader> = uuid_handle!("4f0c6a52-2d1e-4b7a-9a43-6c1e8d2b5a72");
 
+/// Shared kit colour texture array (`Rgba8UnormSrgb`), reused by settlements and landmarks.
+pub const KIT_COLOUR_TEXTURES: Handle<Image> = uuid_handle!("8c4d2e91-7b3a-4f10-9e65-2a7c1d8b4e31");
+/// Shared kit normal-and-roughness texture array (`Rgba8Unorm`), reused by settlements and landmarks.
+pub const KIT_NORMAL_TEXTURES: Handle<Image> = uuid_handle!("8c4d2e91-7b3a-4f10-9e65-2a7c1d8b4e32");
+
+/// The kit textures' two arrays: colour (`Rgba8UnormSrgb`) and normal-and-roughness
+/// (`Rgba8Unorm`), one layer per surface in `timefly_settlement::textures::Surface::ALL` order.
+pub fn kit_texture_arrays() -> (Image, Image) {
+    let [colour, normal] = timefly_settlement::textures::kit_texture_layers();
+    (
+        texture_array(&colour, TextureFormat::Rgba8UnormSrgb),
+        texture_array(&normal, TextureFormat::Rgba8Unorm),
+    )
+}
+
+/// Inserts the shared kit texture arrays once (if missing) and returns both handles.
+pub fn ensure_kit_textures(images: &mut Assets<Image>) -> (Handle<Image>, Handle<Image>) {
+    if !images.contains(KIT_COLOUR_TEXTURES.id()) || !images.contains(KIT_NORMAL_TEXTURES.id()) {
+        let (colour, normal) = kit_texture_arrays();
+        let _ = images.insert(KIT_COLOUR_TEXTURES.id(), colour);
+        let _ = images.insert(KIT_NORMAL_TEXTURES.id(), normal);
+    }
+    (KIT_COLOUR_TEXTURES, KIT_NORMAL_TEXTURES)
+}
+
+/// Ensures the shared kit texture arrays are registered on `app`. Idempotent.
+pub fn add_kit_textures(app: &mut App) {
+    if let Some(mut images) = app.world_mut().get_resource_mut::<Assets<Image>>() {
+        let _ = ensure_kit_textures(&mut images);
+    }
+}
+
 /// Adds `natural.wesl` and, once, the natural surfaces' array at [`NATURAL_TEXTURES`].
 /// Idempotent: the terrain, scatter and plant plugins each call it, so their order does not
 /// matter and the array is built once.

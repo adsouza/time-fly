@@ -5,6 +5,7 @@ mod heritage;
 mod masonry;
 mod metal;
 mod modern;
+mod old_london;
 mod suspension;
 mod timber;
 
@@ -45,7 +46,7 @@ pub(super) fn build(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         "huajiang" => suspension::huajiang(s),
         "sea-cliff" => modern::sea_cliff(s, ends),
         "maputo" => suspension::maputo(s, ends),
-        "old-london" => heritage::london(s),
+        "old-london" => old_london::build(s),
         "avignon" => heritage::avignon(s),
         _ => return None,
     }

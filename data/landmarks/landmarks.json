@@ -79716,7 +79716,7 @@
       "anchor": [45.438036, 12.3359744],
       "yaw_deg": 129,
       "footprint": {
-        "rect": [86, 28]
+        "rect": [52, 26]
       },
       "ground": {
         "kind": "fixed",
@@ -79726,6 +79726,51 @@
       "tier": 2,
       "kind": "schematic",
       "stages": [
+        {
+          "from": 1181,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-rialto",
+            "phase": "pontoon"
+          },
+          "caption": "Ponte della Moneta pontoon bridge, 1181",
+          "sources": [
+            "https://tour.venice.it/venice/what-to-see/details/ponte-di-rialto",
+            "https://en.wikipedia.org/wiki/Rialto_Bridge"
+          ],
+          "top_m": 3.1
+        },
+        {
+          "from": 1255,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-rialto",
+            "phase": "timber"
+          },
+          "caption": "Wooden drawbridge, 1255",
+          "sources": [
+            "https://tour.venice.it/venice/what-to-see/details/ponte-di-rialto",
+            "https://en.wikipedia.org/wiki/Rialto_Bridge"
+          ],
+          "top_m": 10.6
+        },
+        {
+          "from": 1444,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "crossing-rialto",
+            "phase": "timber-shops"
+          },
+          "caption": "Shop-lined wooden drawbridge, 1444",
+          "sources": [
+            "https://tour.venice.it/venice/what-to-see/details/ponte-di-rialto",
+            "https://en.wikipedia.org/wiki/Rialto_Bridge"
+          ],
+          "top_m": 11.5
+        },
         {
           "from": 1591,
           "state": "built",
@@ -79738,7 +79783,7 @@
             "https://tour.venice.it/venice/what-to-see/details/ponte-di-rialto",
             "https://en.wikipedia.org/wiki/Rialto_Bridge"
           ],
-          "top_m": 17.3
+          "top_m": 16.9
         }
       ]
     },

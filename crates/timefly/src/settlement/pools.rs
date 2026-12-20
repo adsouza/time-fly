@@ -37,7 +37,7 @@ use super::finishes::Finish;
 use super::material::{SettlementMaterial, building_tag, settlement_material};
 use super::meshes::balconies;
 use super::meshes::{block_mesh, building_transform, city_block_mesh, form_meshes, platform_mesh};
-use super::textures::kit_texture_arrays;
+use super::textures::ensure_kit_textures;
 use super::tiles::{
     Band, PLATFORM_MARGIN_M, PlacedBuilding, SettlementSettings, SettlementTileKey,
     SettlementTiles, ShownTile, TileLayout, tier_ranges_scaled,
@@ -95,8 +95,7 @@ pub(super) fn load_settlement_assets(
     mut images: ResMut<Assets<Image>>,
     mut materials: ResMut<Assets<SettlementMaterial>>,
 ) {
-    let (colour, normal) = kit_texture_arrays();
-    let (colour, normal) = (images.add(colour), images.add(normal));
+    let (colour, normal) = ensure_kit_textures(&mut images);
     let kits = super::kits::shipped_kits();
     commands.insert_resource(SettlementAssets {
         forms: form_meshes().into_iter().map(|m| meshes.add(m)).collect(),
