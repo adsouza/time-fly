@@ -1382,7 +1382,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
         let ice = coarse.ice.max(snow).max(cap).clamp(0.0, 1.0);
         // The sea's shore only: a coast's coarse cell, where its texel's water rule lets the sea
         // stand. A low plain inland (Kanto's along the Tone) is no shore, however near sea level.
-        let shore = if sea && h > -SHORE_BAND_M && h <= SHORE_BAND_M {
+        let shore = if sea && h > -SHORE_BAND_M && (h <= SHORE_BAND_M || coast_km <= 0.35) {
             SURFACE_SHORE
         } else {
             0

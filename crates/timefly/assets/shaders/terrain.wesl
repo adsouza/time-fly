@@ -2464,7 +2464,7 @@ fn paint(
     // unwarped, so lake shores and low plains inland keep theirs). There the parcels give back
     // the canopy they took, so a removed field leaves no bare outline among its wild neighbours.
     var sea_margin = 1.0;
-    if (suppressed_fields || lu.x + lu.y > 0.002) && height < FIELD_SEA_CHECK_M {
+    if height < FIELD_SEA_CHECK_M {
         let sw = shore_weight(params, xz);
         if sw > 0.0 {
             sea_margin = mix(1.0, field_sea_margin(params, xz), smoothstep(0.0, 0.35, sw));
@@ -2525,7 +2525,8 @@ fn paint(
     // level in a coast's coarse cells, where the sea may stand (the generator's own sea test),
     // so a low plain inland gets none; it is read through the warp, so the height bounds keep
     // the sand at the coast.
-    let beach = shore * (1.0 - barren) * (1.0 - smoothstep(1.0, 9.0, height + 6.0 * n60))
+    let beach_shore = max(shore, shore_weight(params, xz));
+    let beach = beach_shore * (1.0 - barren) * (1.0 - smoothstep(1.0, 9.0, height + 6.0 * n60))
         * (1.0 - mangrove);
     c = mix(c, BEACH_SAND, beach * 0.6);
 
@@ -2614,12 +2615,12 @@ fn paint(
     // (the Giza plateau, 2026-12-08).
     if settled > 0.0 {
         let grazed = mix(surf.ground, PASTURE, 0.7) * (0.96 + 0.08 * (n400 + n60));
-        c = mix(c, grazed, field_cleared);
+        c = mix(c, grazed, field_cleared * (1.0 - beach));
         let grassy = smoothstep(CLEARING_GRASS_COVER.x, CLEARING_GRASS_COVER.y, surf.flags.x);
         let removed = smoothstep(0.0, CLEARING_REMOVED_FULL, canopy_cleared);
         let tone = dot(c, LUMA) / max(dot(surf.ground, LUMA), 0.02);
         let green = mix(c, PASTURE * tone, 0.7);
-        c = mix(c, green, grassy * removed * FIELD_STRENGTH);
+        c = mix(c, green, grassy * removed * FIELD_STRENGTH * (1.0 - beach));
     }
     c *= 1.0 + grain * (0.16 * reduction + 0.78 * stands + 0.22 * (field_weight + field_cleared));
     // A city's built-over ground: its roofscape (city fabric), outside the settlements' own
@@ -2670,7 +2671,7 @@ fn paint(
             urban = mix(urban, town_weight(xz, lu.z), lots);
             substrate = mix(substrate, garden_ground, lots);
         }
-        c = mix(c, substrate, urban * (1.0 - max(settled, verge)) * sea_margin);
+        c = mix(c, substrate, urban * (1.0 - max(settled, verge)) * sea_margin * (1.0 - beach));
         let mask = mapped & 65535u;
         if mask != 0u {
             // Mesh chunks end at a horizontal 3.2 km measured to the chunk centre. Paint the
@@ -2704,7 +2705,7 @@ fn paint(
         let farms = smoothstep(SUBURB_FARMS_YIELD.x, SUBURB_FARMS_YIELD.y, lu.x + lu.y - lu.z);
         weight *= 1.0 - look.sun.w * farms;
         let town_colour = mix(far_colour, district_ground, near);
-        c = mix(c, town_colour, weight * (1.0 - max(settled, verge)) * sea_margin);
+        c = mix(c, town_colour, weight * (1.0 - max(settled, verge)) * sea_margin * (1.0 - beach));
     }
     // A playground's park (its lawn and play area, `settlement::playgrounds`) is laid over the
     // ground round it wherever it reaches, mapped blocks and open land too: the mapped ones
@@ -2715,7 +2716,7 @@ fn paint(
     let over_weight = select(near, district.paved, lot_ground);
     if over_weight > 0.0 && (district.street_code & STREET_OVER) != 0u && park_code >= 8u && park_code <= 10u {
         let park = city_ground(xz, district.street_code, district.paved_inside_m, district.paved_uv, footprint);
-        c = mix(c, park, over_weight * sea_margin);
+        c = mix(c, park, over_weight * sea_margin * (1.0 - beach));
     }
 
     c = mix(c, TRACK, land.z * octave_weight(footprint, 4.0) * sea_margin * (1.0 - district.open));
