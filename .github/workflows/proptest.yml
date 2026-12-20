@@ -45,6 +45,8 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/historical-surveys
+      - uses: ./.github/actions/modern-surveys
 
       - name: Install system packages
         run: |
