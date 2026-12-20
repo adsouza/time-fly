@@ -25,7 +25,7 @@ use crate::ui::copyable::{COPIED_LABEL, COPY_LABEL};
 use crate::ui::crash_notice::NoticeButton;
 use crate::ui::credits::{CREDITS_TEXT, CREDITS_TITLE};
 use crate::ui::fps::{
-    fps_label, noise_label, polygons_label, render_scale_label, window_size_label,
+    fps_label, model_lod_label, noise_label, polygons_label, render_scale_label, window_size_label,
 };
 use crate::ui::position::{Place, ShotWorld, THEN_LABEL, write_readout};
 use crate::ui::slider::{OLDEST_CAPTION, PRESENT_CAPTION, slider_labels};
@@ -200,6 +200,9 @@ fn drawn() -> Vec<Drawn> {
         for thousandth in 0..=1000_u16 {
             if let Some(label) = render_scale_label(f32::from(thousandth) / 1000.0, pinned) {
                 add(Readout, "render scale", label);
+            }
+            if let Some(label) = model_lod_label(f32::from(thousandth) / 1000.0, pinned) {
+                add(Readout, "model detail", label);
             }
         }
     }

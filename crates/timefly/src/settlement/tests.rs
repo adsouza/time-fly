@@ -1462,6 +1462,29 @@ fn a_city_districts_houses_hand_over_to_its_block_boxes() {
 }
 
 #[test]
+fn scaled_tier_ranges_pull_transitions_inward_and_keep_outer_end() {
+    use super::tiles::tier_ranges_scaled;
+    for &scale in &crate::scene::MODEL_LOD_STEPS {
+        let (house_full, house_block) = tier_ranges_scaled(Band::CityHouse, scale);
+        let (_, mass_block) = tier_ranges_scaled(Band::CityBlock, scale);
+        let (any_full, any_block) = tier_ranges_scaled(Band::Any, scale);
+        assert_eq!(any_full.end_margin, any_block.start_margin);
+        assert!(house_full == any_full);
+        assert_eq!(house_block.start_margin, any_block.start_margin);
+        assert_eq!(house_block.end_margin, mass_block.start_margin);
+        assert_eq!(any_block.end_margin.end, BUILDING_BLOCK_RANGE_M);
+        assert_eq!(mass_block.end_margin.end, BUILDING_BLOCK_RANGE_M);
+        assert!(!any_full.is_abrupt());
+        assert!(!any_block.is_abrupt());
+        assert!(!house_block.is_abrupt());
+        assert!(!mass_block.is_abrupt());
+    }
+    let (half_full, _) = tier_ranges_scaled(Band::Any, 0.5);
+    let (full_full, _) = tier_ranges_scaled(Band::Any, 1.0);
+    assert!(half_full.end_margin.end < full_full.end_margin.start);
+}
+
+#[test]
 fn a_city_districts_landmarks_draw_as_far_as_any_building() {
     use timefly_core::settlement::layout::{
         FORM_HOUSE, FORM_STEPPED, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK,
@@ -1907,5 +1930,55 @@ fn tiles_upgrade_in_place_and_downgrade_past_keep_ranges() {
         assert_eq!(tile.entity, entity);
         assert_eq!(tile.layout.survey.detail, TileDetail::Far);
         assert!(tile.layout.survey.chunks.is_empty());
+    }
+}
+
+#[test]
+fn live_model_lod_scale_drop_updates_settlement_building_ranges_and_tier_counts() {
+    use super::tiles::tier_ranges_scaled;
+    use crate::scene::ModelLodScale;
+
+    let grid = plain();
+    let mut app = app(unbounded());
+    app.insert_resource(ModelLodScale::pinned(1.0));
+    look_from(&mut app, &grid, 0.0, 0.0);
+    settle(&mut app, 60);
+
+    let counts = |app: &mut App| {
+        let mut q = app.world_mut().query::<&SettlementBuilding>();
+        let (mut full, mut block) = (0usize, 0usize);
+        for b in q.iter(app.world()) {
+            if b.block {
+                block += 1;
+            } else {
+                full += 1;
+            }
+        }
+        (full, block)
+    };
+    let (full_before, block_before) = counts(&mut app);
+    assert!(full_before > 0);
+    assert!(block_before > 0);
+
+    app.insert_resource(ModelLodScale::pinned(0.30));
+    app.update();
+
+    let (full_after, block_after) = counts(&mut app);
+    assert!(
+        full_after < full_before,
+        "expected fewer full buildings after LOD drop: {full_after} vs {full_before}"
+    );
+    assert!(
+        block_after >= block_before,
+        "expected block tier to cover nearer ring: {block_after} vs {block_before}"
+    );
+
+    let (want_full, want_block) = tier_ranges_scaled(Band::Any, 0.30);
+    let mut q = app
+        .world_mut()
+        .query::<(&SettlementBuilding, &VisibilityRange)>();
+    for (b, range) in q.iter(app.world()) {
+        let expected = if b.block { &want_block } else { &want_full };
+        assert!(range == expected, "building range did not rescale");
     }
 }

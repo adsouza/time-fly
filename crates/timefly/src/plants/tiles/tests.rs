@@ -22,7 +22,7 @@ use crate::render_origin::RENDER_ORIGIN_STEP_M;
 use crate::scatter::{ScatterMaterial, ScatterSlot, add_scatter_systems};
 use crate::scene::GlobeCamera;
 use crate::scene::plant_tag_parts;
-use crate::scene::{PlantTileSystems, PlantView, canopy_floor_range};
+use crate::scene::{PlantTileSystems, PlantView, canopy_floor_range, plant_range};
 use crate::terrain::add_terrain_systems;
 use crate::terrain::material::TerrainMaterial;
 use timefly_core::vegetation::kinds::PlantKind;
@@ -618,6 +618,45 @@ fn plant_ranges_share_their_crossfade_bands() {
     assert_eq!(PlantTier::Web.caps(), [6_000, 6_000, 12_000, 3_000]);
 }
 
+#[test]
+fn scaled_plant_ranges_share_crossfade_bands_and_keep_outer_end() {
+    use crate::scene::{MODEL_LOD_STEPS, plant_range_scaled};
+    for &scale in &MODEL_LOD_STEPS {
+        for tier in [PlantTier::Native, PlantTier::Web] {
+            for class in STREAMED_CLASSES {
+                let lods: Vec<PlantLod> = match (full_mesh_range_m(class), class) {
+                    (Some(_), SizeClass::Tree) => {
+                        vec![PlantLod::Full, PlantLod::Mid, PlantLod::Low]
+                    }
+                    (Some(_), _) => vec![PlantLod::Full, PlantLod::Low],
+                    (None, _) => vec![PlantLod::Full],
+                };
+                let ranges: Vec<_> = lods
+                    .iter()
+                    .map(|&l| plant_range_scaled(tier, class, l, scale).visibility_range())
+                    .collect();
+                assert_eq!(
+                    ranges[0].start_margin,
+                    0.0..0.0,
+                    "{scale} {tier:?} {class:?}"
+                );
+                for pair in ranges.windows(2) {
+                    assert_eq!(
+                        pair[0].end_margin, pair[1].start_margin,
+                        "{scale} {tier:?} {class:?}"
+                    );
+                }
+                let end = ranges.last().unwrap().end_margin.clone();
+                let range = tier.range_m(class);
+                assert!(
+                    end.start < range && end.end > range,
+                    "{scale} {tier:?} {class:?}"
+                );
+            }
+        }
+    }
+}
+
 /// A kind's opaque and foliage pools hold its three variants in the same order, so each
 /// instance draws the same variant's wood and leaves; an instance whose variant has no mesh of
 /// a material is left out of that material's pool.
@@ -910,6 +949,7 @@ fn longest_place_unit_ms(grid: &Arc<RegionGrid>, camera: DVec3, slowdown: u32) -
                                 key,
                                 plants.clone(),
                                 camera,
+                                1.0,
                             );
                         });
                         ms(t)
@@ -2312,4 +2352,68 @@ fn only_tiles_inside_their_class_cap_are_placed() {
     assert!(within_cap(&tile(SizeClass::Shrub, 299.), &caps));
     assert!(!within_cap(&tile(SizeClass::Shrub, 300.), &caps));
     assert!(within_cap(&tile(SizeClass::Tree, 5_000.), &caps));
+}
+
+#[test]
+fn live_model_lod_scale_drop_refreshes_plant_pool_ranges_and_slots() {
+    use crate::scene::{ModelLodScale, plant_range_scaled};
+    use bevy::camera::visibility::VisibilityRange;
+
+    let mut app = plant_app(GenMode::Parallel);
+    app.insert_resource(ModelLodScale::pinned(1.0));
+    let grid = region(
+        geo_to_render(latlon_to_geo(-3.5, -62.0)),
+        YearsBp(0.0),
+        BiomeClass::TropicalRainforest,
+    );
+    enter(&mut app, &grid);
+    place_camera(&mut app, 500.0, 500.0, 5.0, DVec2::X);
+    settle(&mut app, 400);
+
+    let full_before = app
+        .world()
+        .resource::<PlantTiles>()
+        .placed()
+        .filter(|t| t.shown && t.key.class == SizeClass::Tree)
+        .flat_map(|t| &t.pools)
+        .find(|p| p.key.lod == PlantLod::Full && !p.instances.is_empty())
+        .map(|p| p.lod_m)
+        .expect("at least one shown full-LOD tree pool");
+
+    app.insert_resource(ModelLodScale::pinned(0.30));
+    app.update();
+
+    let tier = app.world().resource::<PlantSettings>().tier;
+    let mut checked_pools = 0usize;
+    let mut checked_slots = 0usize;
+    let pools_info: Vec<_> = app
+        .world()
+        .resource::<PlantTiles>()
+        .placed()
+        .filter(|t| t.shown)
+        .flat_map(|t| {
+            t.pools
+                .iter()
+                .filter(|p| p.key.kind != PlantKind::Boulder)
+                .map(|p| (t.key.class, p.key.lod, p.lod_m, p.entity))
+        })
+        .collect();
+    for (class, lod, lod_m, pool_entity) in pools_info {
+        let want = plant_range_scaled(tier, class, lod, 0.30).visibility_range();
+        assert_eq!(lod_m, [want.start_margin.start, want.end_margin.end]);
+        if lod == PlantLod::Full && class == SizeClass::Tree {
+            assert!(lod_m[1] < full_before[1]);
+        }
+        checked_pools += 1;
+        if let Some(pool) = app.world().get::<ScatterPool<PlantMaterial>>(pool_entity) {
+            for &slot in pool.slots() {
+                if let Some(range) = app.world().get::<VisibilityRange>(slot) {
+                    assert!(range == &want, "slot VisibilityRange did not rescale");
+                    checked_slots += 1;
+                }
+            }
+        }
+    }
+    assert!(checked_pools > 0);
+    assert!(checked_slots > 0);
 }

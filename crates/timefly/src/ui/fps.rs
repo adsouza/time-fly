@@ -8,10 +8,11 @@ use bevy::camera::visibility::VisibilitySystems;
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 
+use crate::scene::{ModelLodScale, PolygonCount};
 use crate::terrain::NoiseQuality;
 use crate::terrain::render_scale::{RenderScale, ScaledView};
 
-use super::polygons::{PolygonCount, add_polygon_count};
+use super::polygons::add_polygon_count;
 use super::{
     CORNER_BUTTON_PX, CORNER_GAP_PX, GUTTER_PX, HUD_READOUT_COLOR, TEXT_COLOR, hud_readout_node,
 };
@@ -54,6 +55,10 @@ struct SimplifiedNoiseStatus;
 #[derive(Component)]
 struct RenderScaleStatus;
 
+/// The distant-model LOD scale readout, the row under the render scale line.
+#[derive(Component)]
+struct ModelLodStatus;
+
 /// Frames and real seconds counted since the last refresh.
 #[derive(Default)]
 struct FpsWindow {
@@ -71,7 +76,11 @@ impl Plugin for FpsOverlayPlugin {
             .add_systems(Update, (update_fps, update_window_size, update_polygons))
             .add_systems(
                 PostUpdate,
-                (update_noise_status, update_render_scale_status)
+                (
+                    update_noise_status,
+                    update_render_scale_status,
+                    update_model_lod_status,
+                )
                     .before(VisibilitySystems::VisibilityPropagate),
             );
     }
@@ -111,6 +120,48 @@ fn spawn_fps_overlay(mut commands: Commands) {
         Visibility::Hidden,
         corner_readout("", GUTTER_PX + 4.0 * row_step, GUTTER_PX),
     ));
+    commands.spawn((
+        Name::new("Model detail status"),
+        ModelLodStatus,
+        Visibility::Hidden,
+        corner_readout("", GUTTER_PX + 5.0 * row_step, GUTTER_PX),
+    ));
+}
+
+/// The model detail readout's text: `Model detail 50%` (whole percent), with ` (pinned)` for a
+/// pinned scale; `None` (hidden) at 100%.
+pub fn model_lod_label(scale: f32, pinned: bool) -> Option<String> {
+    let percent = (scale * 100.0).round() as u32;
+    (percent < 100).then(|| {
+        format!(
+            "Model detail {percent}%{}",
+            if pinned { " (pinned)" } else { "" }
+        )
+    })
+}
+
+fn update_model_lod_status(
+    lod_scale: Option<Res<ModelLodScale>>,
+    mut shown: Local<Option<Option<String>>>,
+    mut status: Query<(&mut Visibility, &mut Text), With<ModelLodStatus>>,
+) {
+    let label = lod_scale
+        .as_deref()
+        .and_then(|s| model_lod_label(s.scale(), s.is_pinned()));
+    if shown.as_ref() == Some(&label) {
+        return;
+    }
+    for (mut visibility, mut text) in &mut status {
+        visibility.set_if_neq(if label.is_some() {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        });
+        if let Some(label) = &label {
+            text.0.clone_from(label);
+        }
+    }
+    *shown = Some(label);
 }
 
 /// The render scale readout's text: `Render scale 75%` (whole percent), with ` (pinned)` for a
@@ -305,13 +356,14 @@ mod tests {
                 With<PolygonText>,
                 With<SimplifiedNoiseStatus>,
                 With<RenderScaleStatus>,
+                With<ModelLodStatus>,
             )>>()
             .iter(world)
             .map(|f| f.font.clone())
             .collect();
         assert_eq!(
             fonts,
-            vec![FontSource::Handle(FontRole::Readout.handle()); 5]
+            vec![FontSource::Handle(FontRole::Readout.handle()); 6]
         );
     }
 
@@ -521,6 +573,34 @@ mod tests {
             Some("Render scale 80%")
         );
         assert_eq!(render_scale_label(0.996, true), None);
+    }
+
+    #[test]
+    fn the_model_lod_status_shows_below_render_scale_and_hides_at_full() {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, FpsOverlayPlugin))
+            .init_resource::<ModelLodScale>();
+        app.update();
+        let mut status = app
+            .world_mut()
+            .query_filtered::<(&Node, &Text, &Visibility), With<ModelLodStatus>>();
+        let (node, _, visibility) = status.single(app.world()).unwrap();
+        let row_step = CORNER_BUTTON_PX.y + READOUT_GAP_PX;
+        assert_eq!(node.top, px(GUTTER_PX + 5.0 * row_step));
+        assert_eq!(*visibility, Visibility::Hidden);
+
+        app.insert_resource(ModelLodScale::pinned(0.5));
+        app.update();
+        let (_, text, visibility) = status.single(app.world()).unwrap();
+        assert_eq!(*visibility, Visibility::Inherited);
+        assert_eq!(text.0, "Model detail 50% (pinned)");
+
+        assert_eq!(
+            model_lod_label(0.65, false).as_deref(),
+            Some("Model detail 65%")
+        );
+        assert_eq!(model_lod_label(1.0, false), None);
+        assert_eq!(model_lod_label(0.996, true), None);
     }
 
     /// Final review Minor 3 (ledger L379): the readout names what the region view draws at, so

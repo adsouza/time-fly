@@ -43,7 +43,7 @@
 use std::sync::Arc;
 
 use bevy::asset::uuid_handle;
-use bevy::camera::visibility::RenderLayers;
+use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::light::NotShadowCaster;
 use bevy::mesh::MeshTag;
 use bevy::pbr::{ExtendedMaterial, MaterialExtension, MaterialPlugin};
@@ -202,6 +202,8 @@ pub struct ScatterPool<M: Material = ScatterMaterial> {
     sparse: bool,
     /// The slots a sparse retarget left to write.
     dirty: Vec<usize>,
+    /// True after [`set_range`](Self::set_range) changed `range` and existing slots need updating.
+    range_dirty: bool,
 }
 
 impl<M: Material> ScatterPool<M> {
@@ -225,6 +227,7 @@ impl<M: Material> ScatterPool<M> {
             in_place: false,
             sparse: false,
             dirty: Vec::new(),
+            range_dirty: false,
         }
     }
 
@@ -273,6 +276,15 @@ impl<M: Material> ScatterPool<M> {
     /// How far from the camera its slots draw.
     pub fn range(&self) -> ScatterRange {
         self.range
+    }
+
+    /// Updates the pool's draw range; existing slot entities are updated on the next pool tick.
+    pub fn set_range(&mut self, range: ScatterRange) {
+        let _ = range.visibility_range();
+        if self.range != range {
+            self.range = range;
+            self.range_dirty = true;
+        }
     }
 
     /// Whether every slot shows its set's instance (or is hidden past the set's end).
@@ -626,7 +638,13 @@ pub fn update_scatter_pools<M: Material>(
         Without<ScatterSlot>,
     >,
     mut slots: Query<
-        (&mut Transform, &mut MeshTag, &mut Mesh3d, &mut Visibility),
+        (
+            &mut Transform,
+            &mut MeshTag,
+            &mut Mesh3d,
+            &mut Visibility,
+            &mut VisibilityRange,
+        ),
         With<ScatterSlot>,
     >,
     mut stats: ResMut<ScatterPoolStats<M>>,
@@ -642,6 +660,14 @@ pub fn update_scatter_pools<M: Material>(
             debug!(kind = ?set.kind, slots = pool.slots.len(), "scatter pool released");
             pool.release(&mut commands);
         }
+        if std::mem::take(&mut pool.range_dirty) {
+            let bevy_range = pool.range.visibility_range();
+            for &slot_entity in &pool.slots {
+                if let Ok((_, _, _, _, mut crange)) = slots.get_mut(slot_entity) {
+                    crange.set_if_neq(bevy_range.clone());
+                }
+            }
+        }
         if pool.sparse {
             let dirty = std::mem::take(&mut pool.dirty);
             let existing = pool.slots.len();
@@ -656,7 +682,8 @@ pub fn update_scatter_pools<M: Material>(
             for &slot in dirty.iter().filter(|&&i| i < existing) {
                 visited += 1;
                 let (t, tag, mesh, vis) = pool.drawn(pool.wanted(slot));
-                if let Ok((mut ct, mut ctag, mut cmesh, mut cvis)) = slots.get_mut(pool.slots[slot])
+                if let Ok((mut ct, mut ctag, mut cmesh, mut cvis, _)) =
+                    slots.get_mut(pool.slots[slot])
                 {
                     let a = ct.set_if_neq(t);
                     let b = ctag.set_if_neq(tag);
@@ -684,7 +711,8 @@ pub fn update_scatter_pools<M: Material>(
         changed += pool.slots.len().saturating_sub(existing).min(writing.len());
         for slot in writing.start..writing.end.min(existing) {
             let (t, tag, mesh, vis) = pool.drawn(pool.wanted(slot));
-            if let Ok((mut ct, mut ctag, mut cmesh, mut cvis)) = slots.get_mut(pool.slots[slot]) {
+            if let Ok((mut ct, mut ctag, mut cmesh, mut cvis, _)) = slots.get_mut(pool.slots[slot])
+            {
                 let a = ct.set_if_neq(t);
                 let b = ctag.set_if_neq(tag);
                 let c = cmesh.set_if_neq(mesh);
@@ -712,7 +740,6 @@ pub fn update_scatter_pools<M: Material>(
 #[cfg(test)]
 mod tests {
     use bevy::asset::AssetPlugin;
-    use bevy::camera::visibility::VisibilityRange;
 
     use super::*;
 
@@ -1444,5 +1471,39 @@ mod tests {
             SCATTER_WESL
                 .contains("color = vec4<f32>(max(color.rgb, albedo * look.light.x), color.a);")
         );
+    }
+
+    #[test]
+    fn set_range_updates_existing_and_new_slot_visibility_ranges() {
+        let (mut app, pool_entity) = scatter_app();
+        let initial = ScatterRange::Dithered {
+            start_m: 0.0,
+            end_m: 150.0,
+            margin_m: 30.0,
+        };
+        app.world_mut()
+            .get_mut::<ScatterPool<ScatterMaterial>>(pool_entity)
+            .unwrap()
+            .set_range(initial);
+        show(&mut app, pool_entity, &instances(2, 1));
+        app.update();
+        let next = ScatterRange::Dithered {
+            start_m: 0.0,
+            end_m: 75.0,
+            margin_m: 15.0,
+        };
+        app.world_mut()
+            .get_mut::<ScatterPool<ScatterMaterial>>(pool_entity)
+            .unwrap()
+            .set_range(next);
+        app.update();
+        for &slot in app
+            .world()
+            .get::<ScatterPool<ScatterMaterial>>(pool_entity)
+            .unwrap()
+            .slots()
+        {
+            assert!(*app.world().get::<VisibilityRange>(slot).unwrap() == next.visibility_range());
+        }
     }
 }

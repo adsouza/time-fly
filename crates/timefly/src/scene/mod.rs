@@ -10,6 +10,7 @@
 mod atmosphere;
 pub mod fonts;
 mod geyser;
+mod model_lod;
 pub mod obstacles;
 pub(crate) mod peck;
 mod plant_ranges;
@@ -19,6 +20,7 @@ mod towns;
 
 pub use atmosphere::*;
 pub(crate) use geyser::GeyserClearings;
+pub use model_lod::*;
 pub use plant_ranges::*;
 pub use plant_view::*;
 pub use towns::*;

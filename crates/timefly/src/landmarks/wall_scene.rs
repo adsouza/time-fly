@@ -33,6 +33,7 @@ use super::walls::piece_model;
 use super::{COLLIDER_RANGE_M, material};
 use crate::application::flight::FlyEye;
 use crate::scatter::ScatterAnchor;
+use crate::scene::ModelLodScale;
 use crate::scene::TERRAIN_LAYER;
 use crate::scene::obstacles::LandmarkObstacles;
 use crate::terrain::TerrainScene;
@@ -110,9 +111,11 @@ pub enum CellTier {
     Hidden,
 }
 
-/// The tier of a cell whose nearest piece lies `d` m from the fly.
-pub fn cell_tier(d: f64) -> CellTier {
-    if d <= MID_RANGE_M {
+/// The tier of a cell whose nearest piece lies `d` m from the fly, with the piece-vs-far threshold
+/// scaled by `lod_scale` (clamped to `[0, 1]`).
+pub fn cell_tier_scaled(d: f64, lod_scale: f64) -> CellTier {
+    let s = lod_scale.clamp(0.0, 1.0);
+    if d <= MID_RANGE_M * s {
         CellTier::Pieces
     } else if d <= FAR_RANGE_M {
         CellTier::Far
@@ -121,13 +124,25 @@ pub fn cell_tier(d: f64) -> CellTier {
     }
 }
 
-/// The tier of one piece of a near cell, `d` m from the fly.
-pub fn piece_lod(d: f64) -> Lod {
-    if d <= FULL_RANGE_M {
+/// The tier of a cell whose nearest piece lies `d` m from the fly.
+pub fn cell_tier(d: f64) -> CellTier {
+    cell_tier_scaled(d, 1.0)
+}
+
+/// The tier of one piece of a near cell, `d` m from the fly, with the full-vs-mid threshold
+/// scaled by `lod_scale` (clamped to `[0, 1]`).
+pub fn piece_lod_scaled(d: f64, lod_scale: f64) -> Lod {
+    let s = lod_scale.clamp(0.0, 1.0);
+    if d <= FULL_RANGE_M * s {
         Lod::Full
     } else {
         Lod::Mid
     }
+}
+
+/// The tier of one piece of a near cell, `d` m from the fly.
+pub fn piece_lod(d: f64) -> Lod {
+    piece_lod_scaled(d, 1.0)
 }
 
 /// The distance (m) from `p` to the square `(lo, hi)`; 0 inside.
@@ -255,6 +270,7 @@ fn upload(model: &Model, meshes: &mut Assets<Mesh>) -> ColourMeshes {
         .collect()
 }
 
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn sync(
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
@@ -263,7 +279,9 @@ pub(super) fn sync(
     mut state: Local<WallScene>,
     mut obstacles_out: ResMut<LandmarkObstacles>,
     wall: WallData,
+    lod_scale: Option<Res<ModelLodScale>>,
 ) {
+    let scale = f64::from(lod_scale.as_deref().map_or(1.0, ModelLodScale::scale));
     let fly = fly.spot();
     let s = &mut *state;
     // The region's pieces are cut once the wall has loaded.
@@ -292,9 +310,10 @@ pub(super) fn sync(
         eye: fly.pos_m.xz(),
         ground: &ground,
         far_built: 0,
+        lod_scale: scale,
     };
     for (key, d) in s.cells_by_distance(out.eye) {
-        s.update_cell(key, cell_tier(d), &mut out);
+        s.update_cell(key, cell_tier_scaled(d, scale), &mut out);
     }
 }
 
@@ -308,6 +327,7 @@ struct WallOut<'a, 'w, 's> {
     ground: &'a dyn Fn(DVec2) -> f64,
     /// Far cells built so far this frame.
     far_built: usize,
+    lod_scale: f64,
 }
 
 impl WallScene {
@@ -387,7 +407,7 @@ impl WallScene {
             let shown = &mut pieces[i];
             let pd = box_distance(shown.bounds, out.eye);
             let want = match tier {
-                CellTier::Pieces => Some(piece_lod(pd)),
+                CellTier::Pieces => Some(piece_lod_scaled(pd, out.lod_scale)),
                 _ if waiting => shown.drawn.map(|x| x.0),
                 _ => None,
             };
@@ -559,6 +579,15 @@ mod tests {
         assert_eq!(cell_tier(FAR_RANGE_M + 1.0), CellTier::Hidden);
         assert_eq!(piece_lod(100.0), Lod::Full);
         assert_eq!(piece_lod(FULL_RANGE_M + 1.0), Lod::Mid);
+
+        assert_eq!(
+            cell_tier_scaled(MID_RANGE_M * 0.5 + 1.0, 0.5),
+            CellTier::Far
+        );
+        assert_eq!(cell_tier_scaled(FAR_RANGE_M, 0.3), CellTier::Far);
+        assert_eq!(cell_tier_scaled(FAR_RANGE_M + 1.0, 0.3), CellTier::Hidden);
+        assert_eq!(piece_lod_scaled(FULL_RANGE_M * 0.5 + 1.0, 0.5), Lod::Mid);
+        assert_eq!(piece_lod_scaled(FULL_RANGE_M * 0.5, 0.5), Lod::Full);
     }
 
     #[test]

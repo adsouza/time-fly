@@ -149,17 +149,34 @@ pub fn mid_mesh_range_m(tier: PlantTier, class: SizeClass) -> Option<f32> {
     }
 }
 
+/// How far a class's full meshes draw (m) before its low LOD takes over, scaled by `lod_scale`.
+pub fn full_mesh_range_scaled_m(class: SizeClass, lod_scale: f32) -> Option<f32> {
+    let s = lod_scale.clamp(super::MODEL_LOD_MIN, 1.0);
+    full_mesh_range_m(class).map(|m| m * s)
+}
+
+/// How far a class's middle meshes draw (m) before its low LOD takes over in `tier`, scaled by
+/// `lod_scale`.
+pub fn mid_mesh_range_scaled_m(tier: PlantTier, class: SizeClass, lod_scale: f32) -> Option<f32> {
+    let s = lod_scale.clamp(super::MODEL_LOD_MIN, 1.0);
+    mid_mesh_range_m(tier, class).map(|m| m * s)
+}
+
 /// A pool's crossfade margins are this share of the class's full-mesh range (its range for a
 /// one-LOD class), at both ends of a LOD's range, so adjacent LODs share one band.
 pub const PLANT_FADE_SHARE: f32 = 0.2;
 
-/// The dithered range a class's `lod` draws over in `tier`: the full mesh from the camera to the
-/// full-mesh range, a tree's middle mesh from there to its middle range, the low LOD from
-/// there to the class's range, each pair sharing one crossfade band; a one-LOD class from the
-/// camera to its range.
-pub fn plant_range(tier: PlantTier, class: SizeClass, lod: PlantLod) -> ScatterRange {
+/// The dithered range a class's `lod` draws over in `tier`, with transition distances scaled by
+/// `lod_scale` (clamped to `[MODEL_LOD_MIN, 1.0]`). The outer draw range stays fixed so distant
+/// plants keep drawing as low-poly meshes.
+pub fn plant_range_scaled(
+    tier: PlantTier,
+    class: SizeClass,
+    lod: PlantLod,
+    lod_scale: f32,
+) -> ScatterRange {
     let end = tier.range_m(class);
-    match (full_mesh_range_m(class), lod) {
+    match (full_mesh_range_scaled_m(class, lod_scale), lod) {
         (None, _) => ScatterRange::Dithered {
             start_m: 0.0,
             end_m: end,
@@ -172,15 +189,23 @@ pub fn plant_range(tier: PlantTier, class: SizeClass, lod: PlantLod) -> ScatterR
         },
         (Some(full), PlantLod::Mid) => ScatterRange::Dithered {
             start_m: full,
-            end_m: mid_mesh_range_m(tier, class).unwrap_or(full),
+            end_m: mid_mesh_range_scaled_m(tier, class, lod_scale).unwrap_or(full),
             margin_m: PLANT_FADE_SHARE * full,
         },
         (Some(full), PlantLod::Low) => ScatterRange::Dithered {
-            start_m: mid_mesh_range_m(tier, class).unwrap_or(full),
+            start_m: mid_mesh_range_scaled_m(tier, class, lod_scale).unwrap_or(full),
             end_m: end,
             margin_m: PLANT_FADE_SHARE * full,
         },
     }
+}
+
+/// The dithered range a class's `lod` draws over in `tier`: the full mesh from the camera to the
+/// full-mesh range, a tree's middle mesh from there to its middle range, the low LOD from
+/// there to the class's range, each pair sharing one crossfade band; a one-LOD class from the
+/// camera to its range.
+pub fn plant_range(tier: PlantTier, class: SizeClass, lod: PlantLod) -> ScatterRange {
+    plant_range_scaled(tier, class, lod, 1.0)
 }
 
 /// How far from the camera the terrain's canopy floor darkens, and the band it fades out over
