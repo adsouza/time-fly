@@ -107,7 +107,7 @@ const LANES: &[(&str, &[Lane])] = &[
     ("crossing-gateshead", &pair(63.0, 4.)),
     ("crossing-jk", &pair(600.0, 16.)),
     ("crossing-vizcaya", &pair(80.0, 6.)),
-    ("crossing-rialto", &span([-40.0, 0.0], [34.0, 0.0], 5.)),
+    ("crossing-rialto", &pair(24.0, 5.)),
     ("crossing-charles", &pair(256., 8.)),
     (
         "crossing-qeswachaka",

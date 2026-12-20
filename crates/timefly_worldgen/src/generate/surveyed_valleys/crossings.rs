@@ -369,21 +369,18 @@ impl Site<'_> {
                 }
             }
             "rialto" => {
-                // Follow the painted Grand Canal around both bends. The
-                // centreline comes from canal_sources/venice.json.
-                self.bank([-51., 47.], [-23., 23.], 2.9, 12.);
+                // Venetian stone quays stand ~1.5 m above the lagoon. Follow the
+                // Grand Canal around both bends, pinching to ~29 m through the
+                // Rialto narrows so the 48 m bridge lands directly on the quays.
+                self.bank([-44., 44.], [-28., 28.], 1.5, 12.);
+                self.bed(&[[-155., -115.], [-90., -99.], [-60., -84.]], 28., 4.);
+                self.bed(&[[-9., 93.], [-52., 230.]], 28., 4.);
+                self.bed(&[[-60., -84.], [-10., -40.]], 22., 4.);
+                self.bed(&[[-4., 45.], [-9., 93.]], 22., 4.);
                 self.bed(
-                    &[
-                        [-155., -115.],
-                        [-90., -99.],
-                        [-60., -84.],
-                        [-10., -40.],
-                        [-4., -11.],
-                        [-9., 93.],
-                        [-52., 230.],
-                    ],
-                    29.,
-                    4.,
+                    &[[-10., -40.], [-3.6, -11.3], [0., 0.], [-4., 45.]],
+                    13.,
+                    3.5,
                 );
             }
             "charles" => {
@@ -643,7 +640,7 @@ mod tests {
             ("jk", 600., 6.),
             ("vizcaya", 80., 2.),
             ("octavio-frias", 370., 16.),
-            ("rialto", 40., 2.9),
+            ("rialto", 24., 1.5),
             ("charles", 256., 14.),
             ("qeswachaka", 14., 17.),
             ("akashi", 2380., 67.),
@@ -743,7 +740,7 @@ mod tests {
                 }
                 "rialto" => {
                     check(-x, 0., h);
-                    check(34., 0., h);
+                    check(x, 0., h);
                     for (x, z) in [(-60., -84.), (-10., -40.), (-9., 93.)] {
                         assert!(wet(x, z), "dry canal at {x},{z}");
                     }
@@ -1131,6 +1128,30 @@ mod tests {
                 }
                 "paris-pont-de-bir-hakeim" => assert!(wet(59.) && !wet(0.)),
                 _ => {}
+            }
+        }
+    }
+
+    #[test]
+    fn rialto_keeps_narrow_channel_and_low_quays_in_early_stages() {
+        for year in [1181, 1526, 2026] {
+            let (grid, p) = graded_site("crossing-rialto", year);
+            let wet = |x, z| {
+                let v = p.point(x, z);
+                drawn_wet(&grid, v.x, v.y)
+            };
+            let y = |x, z| {
+                let v = p.point(x, z);
+                f64::from(blended_height_m(&grid, v.x, v.y)) - p.entry.ground.height_m.unwrap()
+            };
+            assert!(wet(0., 0.), "dry channel in {year}");
+            for x in [-24., 24.] {
+                assert!(
+                    !wet(x, 0.) && (y(x, 0.) - 1.5).abs() < 0.35,
+                    "rialto {year} at {x}: wet={}, y={}",
+                    wet(x, 0.),
+                    y(x, 0.)
+                );
             }
         }
     }
