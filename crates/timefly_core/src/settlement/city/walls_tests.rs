@@ -325,7 +325,7 @@ fn print_walls() {
 #[test]
 fn every_traced_section_belongs_to_a_wall_in_the_table() {
     let (walls, sections) = traced();
-    assert_eq!(walls.len(), 45);
+    assert_eq!(walls.len(), 49);
     let all = Sections::parse(include_bytes!(
         "../../../../../data/culture/cities/walls.tfl"
     ))
@@ -478,6 +478,33 @@ fn a_walled_shore_closes_against_the_water() {
         wall, &fp.frame, fp.cell_m, fp.half, reach, &sea,
     ));
     assert!(shut > open * 2 && shut > 800, "{open} → {shut}");
+}
+
+#[test]
+fn istanbul_walls_follow_their_historical_eras_without_stray_segments() {
+    let has_built = |year: f64, built: i32| {
+        traced_standing(year, [41.015, 28.955], 5000.0).any(|s| s.built == CalendarYear(built))
+    };
+    // Constantine's Wall (330–412) replaced by Theodosian land walls (413+).
+    assert!(has_built(350.0, 330));
+    assert!(!has_built(420.0, 330));
+    assert!(!has_built(400.0, 413));
+    assert!(has_built(413.0, 413));
+    // Sea Walls (439–1870) and Genoese Galata Walls (1348–1863).
+    assert!(has_built(1026.0, 439));
+    assert!(!has_built(1900.0, 439));
+    assert!(has_built(1500.0, 1348));
+    assert!(!has_built(1900.0, 1348));
+    // Topkapı Sur-ı Sultani walls (1459+).
+    assert!(!has_built(1450.0, 1459));
+    assert!(has_built(1470.0, 1459));
+    // Stray Ortaköy/Yıldız segment removed.
+    let stray = traced().1.iter().any(|(_, s)| {
+        s.points
+            .iter()
+            .any(|p| (41.04..41.10).contains(&p[0]) && (28.995..29.10).contains(&p[1]))
+    });
+    assert!(!stray, "stray Ortaköy wall segment remains");
 }
 
 #[test]

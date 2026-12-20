@@ -235,7 +235,7 @@
         "house": "gabled_house"
       },
       "streets": "Towns: Hippodamian grids of streets and blocks in the planned towns (Miletus, Priene, Olynthus) and the Roman street grid; lanes climbing the hill in the towns that grew.",
-      "not_yet_drawn": "Columns, porticoes and temple roofs; town walls; the courtyard's pent roofs; the Neolithic and Bronze Age houses' flat roofs of earth and reed draw as tile; the Ottoman timber-framed upper storeys.",
+      "not_yet_drawn": "Columns, porticoes and temple roofs; town walls; the courtyard's pent roofs; the Neolithic and Bronze Age houses' flat roofs of earth and reed draw as tile.",
       "references": [
         "Broodbank, C. (2013). The Making of the Middle Sea: A History of the Mediterranean from the Beginning to the Emergence of the Classical World. Thames & Hudson.",
         "Robinson, D. M. & Graham, J. W. (1938). Excavations at Olynthus, Part VIII: The Hellenic House. Johns Hopkins Press.",
@@ -2326,6 +2326,53 @@
         "Berthelot, J. & Gaumé, M. (1982). Kaz Antiyé jan moun ka rété. Éditions Perspectives Créoles.",
         "Edwards, J. D. (1980). The evolution of vernacular architecture in the western Caribbean. In Wilkerson, S. J. K. (ed.), Cultural Traditions and Caribbean Identity. University of Florida.",
         "Mornement, A. & Holloway, S. (2007). Corrugated Iron: Building on the Frontier. Frances Lincoln.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
+    },
+    {
+      "id": "ottoman-timber",
+      "name": "Ottoman timber-framed (ahşap)",
+      "cultures": [],
+      "era_bce": [-1500, -1950],
+      "region": "Anatolia, the Bosphorus and Marmara towns in the Ottoman era (coverage table)",
+      "climate": "Temperate Mediterranean and Anatolian: wet winters, warm dry summers, abundant timber in the northern hills",
+      "materials": {
+        "baked_brick": {
+          "wall": "timber",
+          "roof": "roof_tile",
+          "wall_tint": [1.06, 0.96, 0.84],
+          "roof_tint": [0.98, 0.90, 0.84],
+          "note": "Ottoman ahşap town houses with timber-framed upper storeys (cumba projections) over stone or masonry ground floors, clad in lime-plastered lath or painted timber siding under wide-eaved terracotta tile roofs."
+        },
+        "mud_brick": {
+          "wall": "whitewash",
+          "roof": "roof_tile",
+          "wall_tint": [1.04, 1.00, 0.94],
+          "roof_tint": [0.96, 0.89, 0.82],
+          "note": "Limewashed timber-and-infill (bağdadi / hımış) houses on stone footings under terracotta tile roofs."
+        },
+        "reed": {
+          "wall": "timber",
+          "roof": "thatch",
+          "wall_tint": [0.96, 0.90, 0.82],
+          "roof_tint": [0.98, 0.95, 0.90],
+          "note": "Small rural outbuildings and timber-framed shelters."
+        }
+      },
+      "forms": {
+        "courtyard_house": "Walled garden house with stone lower walls and overhanging timber upper rooms under a hipped tile roof.",
+        "house": "Two- or three-storey ahşap house with timber framing and terracotta tile roof.",
+        "shelter": "Simple timber-framed outbuilding under thatch.",
+        "stepped": "Stone civic masonry on stepped terraces."
+      },
+      "meshes": {
+        "house": "gabled_house"
+      },
+      "streets": "Winding lanes and cul-de-sacs (mahalle) around neighbourhood mosques, fountains and market squares; Europeanized apartment avenues in Pera and Galata after 1860.",
+      "not_yet_drawn": "Projecting corbelled cumba bay windows, timber lattice screens (kafes) and painted yalı waterfront porches.",
+      "references": [
+        "Cerasi, M. (1998). The Formation of Ottoman House Types: A Comparative Study in Interaction with Neighboring Cultures. Muqarnas 15:116–156.",
+        "Eldem, S. H. (1984). Türk Evi: Osmanlı Dönemi (Turkish Houses: Ottoman Period). Türkiye Anıt Çevre Turizm Değerlerini Koruma Vakfı.",
         "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
       ]
     }

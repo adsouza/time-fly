@@ -265,6 +265,7 @@ mod detroit;
 mod features;
 mod hamburg;
 mod houston;
+mod istanbul;
 mod kansas_city;
 mod las_vegas;
 mod lisbon;
@@ -337,6 +338,13 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "detroit" => detroit::build(s, name),
         "austin" => austin::build(s, name),
         "phoenix" => phoenix::build(s, name),
+        _ => build_more(s, city, name),
+    }
+}
+
+fn build_more(s: &mut Site, city: &str, name: &str) -> Option<()> {
+    match city {
+        "istanbul" => istanbul::build(s, name),
         _ => None,
     }
 }

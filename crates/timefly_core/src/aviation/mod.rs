@@ -1034,6 +1034,14 @@ mod tests {
         assert!(paris(1935).contains(&"BOURGET") && !paris(1950).contains(&"BOURGET"));
         assert!(paris(1950).contains(&"LFPB"));
     }
+
+    #[test]
+    fn istanbul_ataturk_airport_has_parallel_runway_in_1991_and_opens_1933() {
+        assert!(!keys(1929, 40.98, 28.82).contains(&"LTBA"));
+        assert!(keys(1935, 40.98, 28.82).contains(&"LTBA"));
+        assert_eq!(field(1991, 40.976, 28.814, "LTBA").strips.len(), 2);
+        assert_eq!(field(2026, 40.976, 28.814, "LTBA").strips.len(), 1);
+    }
     #[test]
     fn airports_open_and_close_in_their_years() {
         let denver = |y| keys(y, 39.8, -104.8);

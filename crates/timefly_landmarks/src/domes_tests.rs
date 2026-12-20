@@ -102,7 +102,7 @@ fn every_stage_builds_inside_its_footprint() {
         .iter()
         .find(|e| e.id == "hagia-sophia")
         .unwrap();
-    assert_eq!(e.stages.len(), 23);
+    assert_eq!(e.stages.len(), 24);
     let [l, w] = e.footprint.rect;
     for s in &e.stages {
         for lod in [Lod::Full, Lod::Mid, Lod::Far] {

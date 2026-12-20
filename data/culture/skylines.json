@@ -3674,6 +3674,316 @@
           "until_year": 2026
         }
       ]
+    },
+    {
+      "id": "istanbul-towers",
+      "list": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Istanbul",
+      "origin": [
+        41.08,
+        29.01
+      ],
+      "dated": [
+        {
+          "name": "Odakule",
+          "latlon": [
+            41.0315,
+            28.9765
+          ],
+          "half_m": [
+            16,
+            12
+          ],
+          "yaw_deg": 30,
+          "height_m": 85,
+          "from_year": 1976,
+          "until_year": 2026
+        },
+        {
+          "name": "Sabancı Center Tower 1",
+          "latlon": [
+            41.0789,
+            29.0092
+          ],
+          "half_m": [
+            18,
+            16
+          ],
+          "yaw_deg": 12,
+          "height_m": 158,
+          "from_year": 1993,
+          "until_year": 2026
+        },
+        {
+          "name": "Sabancı Center Tower 2",
+          "latlon": [
+            41.0783,
+            29.0098
+          ],
+          "half_m": [
+            18,
+            16
+          ],
+          "yaw_deg": 12,
+          "height_m": 140,
+          "from_year": 1993,
+          "until_year": 2026
+        },
+        {
+          "name": "İş Bankası Tower 1",
+          "latlon": [
+            41.0825,
+            29.0124
+          ],
+          "half_m": [
+            22,
+            18
+          ],
+          "yaw_deg": 15,
+          "height_m": 181,
+          "from_year": 2000,
+          "until_year": 2026
+        },
+        {
+          "name": "Metrocity Tower 1",
+          "latlon": [
+            41.0764,
+            29.0129
+          ],
+          "half_m": [
+            17,
+            17
+          ],
+          "yaw_deg": 10,
+          "height_m": 143,
+          "from_year": 2000,
+          "until_year": 2026
+        },
+        {
+          "name": "Metrocity Tower 2",
+          "latlon": [
+            41.0758,
+            29.0135
+          ],
+          "half_m": [
+            17,
+            17
+          ],
+          "yaw_deg": 10,
+          "height_m": 143,
+          "from_year": 2000,
+          "until_year": 2026
+        },
+        {
+          "name": "Tekfen Tower",
+          "latlon": [
+            41.0772,
+            29.0079
+          ],
+          "half_m": [
+            20,
+            14
+          ],
+          "yaw_deg": 15,
+          "height_m": 118,
+          "from_year": 2003,
+          "until_year": 2026
+        },
+        {
+          "name": "Kanyon Tower",
+          "latlon": [
+            41.0783,
+            29.0113
+          ],
+          "half_m": [
+            18,
+            15
+          ],
+          "yaw_deg": 15,
+          "height_m": 118,
+          "from_year": 2006,
+          "until_year": 2026
+        },
+        {
+          "name": "Istanbul Sapphire",
+          "latlon": [
+            41.085,
+            29.0067
+          ],
+          "half_m": [
+            26,
+            20
+          ],
+          "yaw_deg": 10,
+          "height_m": 261,
+          "from_year": 2010,
+          "until_year": 2026
+        },
+        {
+          "name": "Anthill Residence 1",
+          "latlon": [
+            41.0578,
+            28.9781
+          ],
+          "half_m": [
+            20,
+            18
+          ],
+          "yaw_deg": 20,
+          "height_m": 210,
+          "from_year": 2010,
+          "until_year": 2026
+        },
+        {
+          "name": "Anthill Residence 2",
+          "latlon": [
+            41.0573,
+            28.9788
+          ],
+          "half_m": [
+            20,
+            18
+          ],
+          "yaw_deg": 20,
+          "height_m": 210,
+          "from_year": 2010,
+          "until_year": 2026
+        },
+        {
+          "name": "Varyap Meridian Grand Tower 1",
+          "latlon": [
+            40.9965,
+            29.1045
+          ],
+          "half_m": [
+            22,
+            20
+          ],
+          "yaw_deg": 25,
+          "height_m": 199,
+          "from_year": 2012,
+          "until_year": 2026
+        },
+        {
+          "name": "Spine Tower",
+          "latlon": [
+            41.1095,
+            29.0205
+          ],
+          "half_m": [
+            22,
+            16
+          ],
+          "yaw_deg": 5,
+          "height_m": 202,
+          "from_year": 2014,
+          "until_year": 2026
+        },
+        {
+          "name": "42 Maslak Tower A",
+          "latlon": [
+            41.1135,
+            29.0195
+          ],
+          "half_m": [
+            18,
+            18
+          ],
+          "yaw_deg": 0,
+          "height_m": 167,
+          "from_year": 2014,
+          "until_year": 2026
+        },
+        {
+          "name": "42 Maslak Tower B",
+          "latlon": [
+            41.1131,
+            29.0202
+          ],
+          "half_m": [
+            18,
+            18
+          ],
+          "yaw_deg": 0,
+          "height_m": 167,
+          "from_year": 2014,
+          "until_year": 2026
+        },
+        {
+          "name": "Skyland Office Tower",
+          "latlon": [
+            41.1019,
+            28.9896
+          ],
+          "half_m": [
+            24,
+            20
+          ],
+          "yaw_deg": 35,
+          "height_m": 284,
+          "from_year": 2017,
+          "until_year": 2026
+        },
+        {
+          "name": "Skyland Residence Tower",
+          "latlon": [
+            41.1012,
+            28.9901
+          ],
+          "half_m": [
+            24,
+            20
+          ],
+          "yaw_deg": 35,
+          "height_m": 284,
+          "from_year": 2017,
+          "until_year": 2026
+        },
+        {
+          "name": "Metropol Istanbul Tower A",
+          "latlon": [
+            40.9935,
+            29.1241
+          ],
+          "half_m": [
+            24,
+            20
+          ],
+          "yaw_deg": 15,
+          "height_m": 280,
+          "from_year": 2017,
+          "until_year": 2026
+        },
+        {
+          "name": "Nurol Life",
+          "latlon": [
+            41.1032,
+            28.9939
+          ],
+          "half_m": [
+            20,
+            18
+          ],
+          "yaw_deg": 25,
+          "height_m": 220,
+          "from_year": 2018,
+          "until_year": 2026
+        },
+        {
+          "name": "Central Bank of Turkey Tower",
+          "latlon": [
+            40.9985,
+            29.1105
+          ],
+          "half_m": [
+            28,
+            24
+          ],
+          "yaw_deg": 15,
+          "height_m": 352,
+          "from_year": 2024,
+          "until_year": 2026
+        }
+      ]
     }
   ]
 }

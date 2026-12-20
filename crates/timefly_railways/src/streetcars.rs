@@ -177,4 +177,34 @@ mod tests {
             assert!(route.at(route.nearest).length() < 2.);
         }
     }
+
+    #[test]
+    fn istanbul_historical_trams_run_in_their_active_years() {
+        let count_active = |lat: f64, lon: f64, year: i32| {
+            let mut cache = Cache::default();
+            let cells = nearby(lat, lon, 600.);
+            cache.retain(&cells);
+            let mut n = 0;
+            for cell in cells {
+                let Some((edges, _)) = cache.get(&cell) else {
+                    continue;
+                };
+                for e in edges.as_chunks::<12>().0 {
+                    let read = |i: usize| u16::from_le_bytes([e[i], e[i + 1]]);
+                    if active(read(8), read(10), CalendarYear(year)) {
+                        n += 1;
+                    }
+                }
+            }
+            n
+        };
+        // T2 İstiklal runs in 1929 and 2026, not in 1975.
+        assert!(count_active(41.0329, 28.9778, 1929) > 0);
+        assert_eq!(count_active(41.0329, 28.9778, 1975), 0);
+        assert!(count_active(41.0329, 28.9778, 2026) > 0);
+        // T3 Kadıköy–Moda runs in 1950 and 2026, not in 1975.
+        assert!(count_active(40.9866, 29.0285, 1950) > 0);
+        assert_eq!(count_active(40.9866, 29.0285, 1975), 0);
+        assert!(count_active(40.9866, 29.0285, 2026) > 0);
+    }
 }

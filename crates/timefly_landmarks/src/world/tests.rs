@@ -69,7 +69,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 811);
+    assert_eq!(tested.len(), 827);
 }
 #[test]
 fn suzhou_landmarks_evolve_across_their_historical_stages() {
@@ -833,4 +833,73 @@ fn yazd_monuments_and_badgirs_evolve_accurately_over_time() {
     assert!(absent("yazd-atash-behram", 1929));
     assert!((top("yazd-atash-behram", 1950) - 12.5).abs() < 0.5);
     assert!((top("yazd-atash-behram", 2026) - 12.5).abs() < 0.5);
+}
+
+#[test]
+fn istanbul_landmarks_and_crossings_evolve_across_eras() {
+    let absent = |id, year| {
+        let e = shipped().entries.iter().find(|e| e.id == id).unwrap();
+        standing_at(e, YearsBp::of_year(year)).is_none()
+    };
+    let top = |id, year| {
+        at(id, year)
+            .triangles()
+            .flatten()
+            .fold(0.0_f32, |m, p| m.max(p.y))
+    };
+
+    // Hippodrome: stands & Serpent Column in 330, Obelisk of Theodosius in 390, stands gone by 1617.
+    assert!(absent("istanbul-hippodrome", 329));
+    assert!(!occupied(&at("istanbul-hippodrome", 330), -38., 10., 0.));
+    assert!(occupied(&at("istanbul-hippodrome", 390), -38., 10., 0.));
+    assert!(occupied(&at("istanbul-hippodrome", 390), -10., 8., 48.));
+    assert!(!occupied(&at("istanbul-hippodrome", 1617), -10., 8., 48.));
+    assert!(occupied(&at("istanbul-hippodrome", 1617), -38., 10., 0.));
+
+    // Galata Tower: Genoese parapet in 1348, conical Ottoman roof reaching 63 m in 1832.
+    assert!(absent("istanbul-galata-tower", 1347));
+    assert!((top("istanbul-galata-tower", 1348) - 44.0).abs() < 0.5);
+    assert!((top("istanbul-galata-tower", 1832) - 63.0).abs() < 0.5);
+
+    // Fatih Mosque: original 1470, ruined 1766 earthquake, rebuilt 1771.
+    assert!(absent("istanbul-fatih-mosque", 1469));
+    assert!(top("istanbul-fatih-mosque", 1470) > 40.0);
+    assert!(top("istanbul-fatih-mosque", 1766) < 20.0);
+    assert!(top("istanbul-fatih-mosque", 1771) > 50.0);
+
+    // Süleymaniye Mosque: foundation 1550, completed 1557 with 74 m minarets.
+    assert!(top("istanbul-suleymaniye-mosque", 1550) < 10.0);
+    assert!((top("istanbul-suleymaniye-mosque", 1557) - 74.0).abs() < 1.0);
+
+    // Dolmabahçe Palace & Clock Tower (1856 / 1895).
+    assert!(!occupied(
+        &at("istanbul-dolmabahce-palace", 1856),
+        -138.,
+        15.,
+        22.
+    ));
+    assert!(occupied(
+        &at("istanbul-dolmabahce-palace", 1895),
+        -138.,
+        15.,
+        22.
+    ));
+
+    // Haydarpaşa Station: 1909 built, 1917 explosion, 1933 restored, 2010 fire, 2022 restored.
+    assert!(top("haydarpasa", 1909) > 55.0);
+    assert!(top("haydarpasa", 1917) > 55.0);
+    assert!(!occupied(&at("haydarpasa", 1917), 49., 45., 41.));
+    assert!(occupied(&at("haydarpasa", 1933), 49., 45., 41.));
+    assert!(!occupied(&at("haydarpasa", 2010), 0., 33., 34.));
+    assert!(occupied(&at("haydarpasa", 2022), 0., 33., 34.));
+
+    // Galata Bridge & three Bosphorus bridges.
+    assert!(absent("crossing-galata", 1844));
+    assert!(top("crossing-galata", 1994) > top("crossing-galata", 1845));
+    assert!(absent("crossing-bosphorus", 1972));
+    assert!((top("crossing-bosphorus", 1973) - 165.0).abs() < 1.5);
+    assert!(absent("crossing-fsm", 1987));
+    assert!((top("crossing-fsm", 1988) - 165.0).abs() < 1.5);
+    assert!(absent("crossing-yss", 2015));
+    assert!((top("crossing-yss", 2016) - 322.0).abs() < 1.5);
 }

@@ -680,28 +680,61 @@ pub(crate) fn style_regions(regions: &Regions, cell: (i32, i32)) -> (GeoDir, Vec
     (read_at.unwrap_or(shore), found)
 }
 
-/// A [`PLACE_STYLES`] row: name, latitude and longitude ranges, from calendar year, style.
-pub type PlaceStyle = (&'static str, [f64; 2], [f64; 2], f64, Style);
+/// A [`PLACE_STYLES`] row: name, latitude and longitude ranges, `[from, until)` calendar years, style.
+pub type PlaceStyle = (&'static str, [f64; 2], [f64; 2], [f64; 2], Style);
 
 /// Places whose towns follow a plan of their own, whatever their region's: `(name, latitude
-/// range, longitude range, from calendar year, style)`. Venice's islands from the Rialto's
-/// founding as the doge's seat (811; Madden, T. F. 2012, *Venice: A New History*): a lagoon
-/// city of canals, not the region's medieval or modern blocks (renders 2026-12-09: straight
-/// rows over the islands at 1526).
-pub const PLACE_STYLES: &[PlaceStyle] = &[(
-    "Venice",
-    [45.420, 45.450],
-    [12.300, 12.370],
-    811.0,
-    Style::Lagoon,
-)];
+/// range, longitude range, [from, until) calendar years, style)`. Entries are ordered most
+/// specific first so sub-district rules (Pera/Galata) override broader city rules.
+/// - Venice's islands from the Rialto's founding as the doge's seat (811; Madden, T. F. 2012,
+///   *Venice: A New History*): a lagoon city of canals, not the region's medieval or modern blocks
+///   (renders 2026-12-09: straight rows over the islands at 1526).
+/// - Pera and Galata north of the Golden Horn (1860–1940): European-style masonry apartment
+///   districts before Anatolia's 1940 modern-town rule.
+/// - Byzantion (657 BCE–195 CE): Megarian Greek colony (Hippodamian plan instead of the default
+///   courtyard grid).
+/// - Constantinople (196–1452 CE): Severan Roman and Byzantine imperial capital (Castrum plan;
+///   avoids coastal snapping into Anatolia's 1071 CE Manzikert medina switch).
+pub const PLACE_STYLES: &[PlaceStyle] = &[
+    (
+        "Venice",
+        [45.420, 45.450],
+        [12.300, 12.370],
+        [811.0, f64::INFINITY],
+        Style::Lagoon,
+    ),
+    (
+        "Pera and Galata",
+        [41.022, 41.055],
+        [28.965, 29.005],
+        [1860.0, 1940.0],
+        Style::Modern,
+    ),
+    (
+        "Byzantion",
+        [40.85, 41.25],
+        [28.60, 29.35],
+        [-656.0, 196.0],
+        Style::Hippodamian,
+    ),
+    (
+        "Constantinople",
+        [40.85, 41.25],
+        [28.60, 29.35],
+        [196.0, 1453.0],
+        Style::Castrum,
+    ),
+];
 
 /// The [`PLACE_STYLES`] style holding `(lat, lon)` in calendar `year`, if any.
 pub fn place_style(lat: f64, lon: f64, year: f64) -> Option<Style> {
     PLACE_STYLES
         .iter()
-        .find(|&&(_, la, lo, from, _)| {
-            (la[0]..=la[1]).contains(&lat) && (lo[0]..=lo[1]).contains(&lon) && year >= from
+        .find(|&&(_, la, lo, [from, until], _)| {
+            (la[0]..=la[1]).contains(&lat)
+                && (lo[0]..=lo[1]).contains(&lon)
+                && year >= from
+                && year < until
         })
         .map(|&(.., s)| s)
 }
